@@ -10,7 +10,7 @@ A bin name is typed, every time, and `npx ds-report audit.tsx` is the thing
 somebody actually runs. `typescript` shipping `tsc` is the same trade.
 
 Package manager is **pnpm** (`node >=22`). This is one package in a workspace —
-see the [root AGENTS.md](../../AGENTS.md) for how the two fit together, and
+see the [root README](../../README.md) for how the two fit together, and
 [`packages/design-system/AGENTS.md`](../design-system/AGENTS.md) for the rules
 every report is held to.
 
