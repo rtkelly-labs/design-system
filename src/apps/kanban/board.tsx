@@ -498,7 +498,7 @@ export default function KanbanBoard() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="m-0 text-xs font-bold tracking-widest text-accent-primary uppercase">&gt; PROJECT / DS-CORE</p>
-            <h1 className="m-0 font-display text-3xl font-bold uppercase tracking-tight">[ SPRINT_42 BOARD ]</h1>
+            <h1 className="m-0 font-display text-5xl font-extrabold uppercase tracking-tight text-accent-primary">[ SPRINT_42 BOARD ]</h1>
           </div>
           <div className="w-full max-w-xs print:max-w-[16rem]">
             <Progress
