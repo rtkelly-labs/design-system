@@ -172,7 +172,9 @@ const CASES = [
     // +1,566 B: the Button weight ladder above (65,466 B).
     // +55 B: Button's pending Spinner is the stepped quadrant, with a `still`
     // variant for the one-live-mark rule (DESIGN.md §8): 66,255 B.
-    maxBytes: 66_300,
+    // +646 B: `PageHeader` takes part in shape mode (ADR 0008) — the
+    // `shapeClass` placeholder utilities for every kind: 66,901 B.
+    maxBytes: 66_950,
     forbid: HEAVY,
   },
 ];

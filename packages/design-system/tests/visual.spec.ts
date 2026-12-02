@@ -256,6 +256,11 @@ const CASES: readonly VisualCase[] = [
   { id: 'saas-pullrequest--default', snapshot: 'pull-request-default.png', fullPage: true },
   { id: 'saas-pullrequest--sketch-theme', snapshot: 'pull-request-sketch.png', fullPage: true },
   { id: 'saas-admindashboard--content-studio', snapshot: 'admin-content-studio.png', fullPage: true },
+  // The first application shape (docs/adr/0008-application-shapes.md): a record-list page with its
+  // content, and the same page as its shape. The shape's baseline changes only when the page's
+  // structure, spacing or tokens do — never its copy — and the suite below proves that.
+  { id: 'saas-recordlist--content', snapshot: 'recordlist-content.png', fullPage: true },
+  { id: 'saas-recordlist--shape', snapshot: 'recordlist-shape.png', fullPage: true },
   { id: 'saas-landingpage--dark-mode', snapshot: 'saas-landing-midnight.png', fullPage: true },
   { id: 'saas-landingpage--sketch-mode', snapshot: 'saas-landing-sketch.png', fullPage: true },
   // Two more landing pages from the same sections as `SaasLandingPage` (issue
@@ -716,4 +721,32 @@ test.describe('Design System Visual Regression - Components', () => {
       await expect(page).toHaveScreenshot(snapshot, fullPage ? { fullPage: true } : undefined);
     });
   }
+});
+
+/**
+ * An application shape does not depend on its content (docs/adr/0008-application-shapes.md).
+ *
+ * The record-list page is rendered as its shape twice, with two content sets that share a structure
+ * and nothing else, and the two captures must be the same image. No baseline is involved: both are
+ * taken in this run, so the claim holds wherever the suite runs, and a failure means a component
+ * let its content's size through a placeholder. The content renders are compared too, and must
+ * differ, so the test cannot pass by capturing two empty frames.
+ */
+test.describe('Application shapes', () => {
+  const capture = async (page: import('@playwright/test').Page, id: string) => {
+    await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+    await waitForStoryReady(page, id);
+    return page.screenshot({ fullPage: true, animations: 'disabled' });
+  };
+
+  test('a record list has one shape, whatever it says', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium', 'Desktop shapes are the chromium project');
+    const content = await capture(page, 'saas-recordlist--content');
+    const long = await capture(page, 'saas-recordlist--long-content');
+    expect(long.equals(content), 'the two content sets render differently').toBe(false);
+
+    const shape = await capture(page, 'saas-recordlist--shape');
+    const shapeOfLong = await capture(page, 'saas-recordlist--shape-of-long-content');
+    expect(shapeOfLong.equals(shape), 'the shape of the long content is the shape of the typical content').toBe(true);
+  });
 });

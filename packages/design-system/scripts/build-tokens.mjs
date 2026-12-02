@@ -216,6 +216,13 @@ function polarityVariant(levels) {
   return `&:where(${inside}):not(:where(${excluded}))`;
 }
 
+/** `shape:` — inside the nearest `data-render`, when that one says `shape`. */
+function shapeVariant() {
+  const self = '[data-render="shape"]';
+  const other = `[data-render]:not(${self})`;
+  return `&:where(${self}, ${self} *):not(:where(${self} ${other}, ${self} ${other} *))`;
+}
+
 /**
  * The web Medium's geometry and time, as `--ds-*` custom properties.
  *
@@ -406,6 +413,22 @@ ${(['dark', 'light'])
 /* \`light:\` is not declared here: a level named \`light\` already declares it
  * above, and the two would be the same rule. \`dark:\` still spans polarity
  * rather than naming a level, which is why it survives the collapse. */`);
+
+  sections.push(`
+/* ==========================================================================
+   Variant — the shape render mode
+   ==========================================================================
+
+   \`data-render="shape"\` on any ancestor renders the subtree as its shape:
+   every element marked \`data-shape\` becomes a placeholder of a fixed size
+   for its kind, whatever content it was given, so two renders of one page
+   with different content lay out identically. The nearest \`data-render\`
+   wins, as the nearest \`data-theme\` does, so \`data-render="content"\`
+   inside a shaped page keeps a region real. Not a Level and not a Medium: it
+   changes neither colour nor geometry tokens, only whether content is drawn.
+   See \`docs/adr/0008-application-shapes.md\`. */
+
+@custom-variant shape (${shapeVariant()});`);
 
   sections.push(`
 /* ==========================================================================
