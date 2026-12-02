@@ -1,0 +1,14 @@
+{
+  "pr": "495",
+  "head": "f8953df70409442b7e215824bac302da93033771",
+  "base": "ebc4bd06ed0311c59a37ffb4ad1e6f27534a7845",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 229,
+  "changed": [],
+  "added": [
+    "recordlist-content",
+    "recordlist-shape"
+  ],
+  "failures": []
+}
