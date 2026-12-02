@@ -1,0 +1,26 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
+*.log
+.vercel
+
+# Written by scripts/build-info.mjs on every dev and build: the commit and
+# package version a running variant reports to the judging harness.
+public/build-info.json
+
+# Verdicts. The repo is public and a verdict carries free-text reasons, so
+# results stay on this machine unless one is deliberately committed with -f.
+results/*
+!results/README.md
+
+# Temporary files, local databases, scratch files, and git worktrees
+/temp/
+temp/
+.claude/worktrees/
+
+# Local TODO file
+todo.md
+TODO.md
