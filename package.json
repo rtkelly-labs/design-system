@@ -1,0 +1,46 @@
+{
+  "name": "@rtkelly-labs/design-system-samples",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Whole product pages built on @rtkelly-labs/design-system, and a harness for blind side-by-side trials of their variants.",
+  "type": "module",
+  "packageManager": "pnpm@10.30.1",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "node scripts/build-info.mjs && next dev -p 8131",
+    "build": "node scripts/build-info.mjs && next build",
+    "start": "node harness/cli.ts serve out --port 8132",
+    "judge": "node harness/cli.ts judge",
+    "report": "node harness/cli.ts report",
+    "test": "node --test \"harness/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint --max-warnings 0 .",
+    "check:tokens": "node scripts/check-tokens.mjs",
+    "ds": "node scripts/design-system.mjs"
+  },
+  "dependencies": {
+    "@rtkelly-labs/design-system": "file:temp/design-system.tgz",
+    "lucide-react": "^1.28.0",
+    "next": "^16.3.6",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
+    "@tailwindcss/typography": "^0.5.20",
+    "@types/node": "^26.2.0",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "eslint": "^10.8.1",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.67.0"
+  },
+  "config": {
+    "designSystem": "git:origin/main"
+  }
+}
