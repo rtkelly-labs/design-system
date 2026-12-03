@@ -10,6 +10,7 @@ pnpm ds                      # install the design-system from package.json confi
 pnpm ds npm:0.21.0           # ... or a published version, git:<ref>, or path:<design-system checkout>
 pnpm dev                     # http://localhost:8131
 pnpm build                   # static export to out/
+pnpm check:parity            # the latest release built from git packs to the registry's tarball, byte for byte
 pnpm lint && pnpm typecheck && pnpm check:tokens
 ```
 
@@ -21,7 +22,8 @@ installed as a packed tarball (`temp/design-system.tgz`), exactly as npm consume
 1. **The package arrives as a tarball, never a link.** `scripts/design-system.mjs` packs the source
    with `npm pack` (or downloads the registry's own tarball for `npm:`) and `package.json` depends on
    the tarball it writes (a `file:` dependency). Do not change the dependency to `link:`, `workspace:` or a path:
-   that skips the `files` allow-list and brings a second React.
+   that skips the `files` allow-list and brings a second React. `pnpm check:parity` (and the
+   Parity workflow) holds the git path to the npm path: same files, same bytes.
 2. **The lockfile's design-system entry moves.** Its integrity changes with the source, so
    `pnpm ds` installs without `--frozen-lockfile`. Commit the lockfile change with the source change.
 3. **Colour by role, budget zero.** `pnpm check:tokens` runs the package's own `scanTokenRules` over
