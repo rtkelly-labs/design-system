@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return sample ? { title: sample.title, description: sample.lede } : {};
 }
 
-/** A sample, full page. The only furniture is the bar. */
+/** A sample, full page. The only furniture is the bar, and `?embed=1` hides that too. */
 export default async function Page({ params }: Params) {
   const { slug } = await params;
   const sample = SAMPLES.find((s) => s.slug === slug);

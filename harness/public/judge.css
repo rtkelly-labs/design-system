@@ -1,0 +1,47 @@
+/* The judging page. Colour comes from the design system's own roles
+ * (theme.css custom properties), so the harness sits in the same visual
+ * language as what it judges without competing with it. */
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: var(--ds-surface-sunken);
+  color: var(--ds-text-primary);
+  font-family: var(--ds-font-body, system-ui, sans-serif);
+}
+.bar {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+  padding: 0.5rem 1rem; border-bottom: 2px solid var(--ds-border-strong); background: var(--ds-surface-raised);
+}
+.bar h1 { margin: 0; font-size: 1.125rem; font-family: var(--ds-font-display, inherit); }
+#progress { color: var(--ds-text-muted); font-variant-numeric: tabular-nums; }
+.panes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; padding: 0.75rem; min-height: 0; }
+.pane { position: relative; overflow: hidden; border: 2px solid var(--ds-border-strong); background: var(--ds-surface-base); }
+.frame { position: absolute; inset: 0; }
+.frame iframe { border: 0; transform-origin: 0 0; visibility: hidden; display: block; background: var(--ds-surface-base); }
+.frame.ready iframe { visibility: visible; }
+.vote { padding: 0.75rem 1rem 1rem; border-top: 2px solid var(--ds-border-strong); background: var(--ds-surface-raised); display: grid; gap: 0.5rem; }
+fieldset { border: 1px solid var(--ds-border-default); display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; padding: 0.5rem 0.75rem; margin: 0; }
+legend { color: var(--ds-text-secondary); padding: 0 0.25rem; }
+.criterion { display: flex; gap: 0.5rem; align-items: center; }
+.criterion span { min-width: 7rem; }
+.reason { display: grid; gap: 0.25rem; color: var(--ds-text-secondary); }
+textarea {
+  font: inherit; color: var(--ds-text-primary); background: var(--ds-surface-base);
+  border: 2px solid var(--ds-border-default); padding: 0.5rem; resize: vertical;
+}
+.choices { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0.75rem; }
+button {
+  font: inherit; font-weight: 700; padding: 0.75rem 1rem; cursor: pointer;
+  color: var(--ds-text-inverse); background: var(--ds-accent-primary); border: 2px solid var(--ds-border-strong);
+}
+button.quiet { color: var(--ds-text-secondary); background: transparent; }
+button:disabled { opacity: 0.4; cursor: wait; }
+button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px solid var(--ds-accent-primary); outline-offset: 2px; }
+.hint { margin: 0; color: var(--ds-text-muted); font-size: 0.875rem; }
+.reveal { position: fixed; inset: 0; display: grid; place-items: center; background: var(--ds-surface-overlay); }
+.card { background: var(--ds-surface-raised); border: 2px solid var(--ds-border-strong); padding: 1.5rem; max-width: 36rem; }
+.card h2 { margin-top: 0; }

@@ -2,8 +2,9 @@
  * The samples: whole product pages composed from `@rtkelly-labs/design-system`,
  * each served full-page at `/<slug>/`.
  *
- * Metadata only, so server code (the index, `generateStaticParams`) can read it
- * without importing client components. The renderers live in `./index.tsx`, keyed by
+ * Metadata only, so server code (the index, `generateStaticParams`, the
+ * harness's manifest validation through `samples.json`) can read it without
+ * importing client components. The renderers live in `./index.tsx`, keyed by
  * the same slug.
  *
  * `source` says where the composition lives. `local` samples are code in this

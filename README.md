@@ -1,7 +1,7 @@
 # design-system-samples
 
 Whole product pages built on [`@rtkelly-labs/design-system`](https://github.com/rtkelly-labs/design-system),
-consumed exactly as npm users get it.
+and a harness for judging variants of them **blind, side by side**, while they run.
 
 | Sample | Source |
 |---|---|
@@ -18,6 +18,27 @@ pnpm dev   # http://localhost:8131
 `pnpm ds npm:0.21.0`, `pnpm ds git:<ref>` and `pnpm ds path:../design-system` switch the source. Each
 one is packed into the same tarball npm would serve, so what the samples see is what any consumer of
 the package gets.
+
+## Blind trials
+
+```bash
+pnpm judge experiments/example.json   # http://localhost:8130
+pnpm report experiments/example.json
+```
+
+Each trial shows two variants at the same width and theme level, sides drawn at random. You choose,
+optionally mark criteria and say why, and only then see which was which. Control trials put one
+variant on both sides: a preference there is for a position, not a design. The report gives win rates
+with 95% Wilson intervals, head-to-head results, position bias and, for more than two variants, a
+Bradley–Terry ranking.
+
+A variant is a commit of this repo (optionally against another design-system release or ref), built
+and served statically, or the URL of a dev server you already run. See [AGENTS.md](AGENTS.md#experiments).
+
+**How blind it is.** The harness keeps the mapping server-side and shuffles ports per session, and both
+panes appear together. Devtools still show the URLs, and you may recognise your own variant: blinding is
+strongest when the differences are subtle, when someone (or something) else made the variants, and
+with several trials per pair.
 
 ## License
 

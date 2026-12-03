@@ -1,13 +1,17 @@
 import type { NextConfig } from 'next';
 
 const config: NextConfig = {
-  // A static export: any static server can host it, and nothing runs per visitor.
+  // A static export: the judging harness serves each variant's `out/` from its
+  // own port, so a trial costs no Next.js server per side.
   output: 'export',
-  // Emit `<page>/index.html` rather than `<page>.html`, so a plain static
-  // server resolves a path without extension rewriting.
+  // Emit `kanban/index.html` rather than `kanban.html`, so the harness's static
+  // server needs no extension rewriting.
   trailingSlash: true,
   reactStrictMode: true,
   images: { unoptimized: true },
+  // The dev indicator badge would mark a live (`url`) variant in a blind trial:
+  // a built variant has none, so the badge alone would say which pane is which.
+  devIndicators: false,
   experimental: { optimizePackageImports: ['@rtkelly-labs/design-system'] },
 };
 

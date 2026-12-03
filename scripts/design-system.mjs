@@ -17,8 +17,8 @@
  *   node scripts/design-system.mjs --parity [v]  # check git:v<v> packs to the registry's <v> (default: latest)
  *
  * `--pin` turns a moving name into a fixed one (`git:origin/main` into
- * `git:<sha>`, `npm:latest` into `npm:0.21.0`), so a build can be keyed by
- * what it was built against.
+ * `git:<sha>`, `npm:latest` into `npm:0.21.0`), so the judging harness can key
+ * a cached variant build by what it was built against.
  *
  * `npm:` downloads the registry's own tarball (`npm pack <spec>`), byte for byte
  * what `pnpm add` would fetch. `git:` and `path:` build the package the way the
@@ -34,7 +34,8 @@
  * registry serves for that version. Any difference (a file in one and not the
  * other, or the same path with other bytes) fails it.
  *
- * `temp/design-system.json` records what was installed.
+ * `temp/design-system.json` records what was installed; `scripts/build-info.mjs`
+ * reports it to the judging harness.
  */
 
 import { execFileSync } from 'node:child_process';
