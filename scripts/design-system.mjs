@@ -14,6 +14,7 @@
  *   node scripts/design-system.mjs git:<ref>     # any design-system branch, tag or commit
  *   node scripts/design-system.mjs path:<dir>    # a design-system checkout, uncommitted edits included
  *   node scripts/design-system.mjs --pin <spec>  # print the source pinned to what it names now; install nothing
+ *   node scripts/design-system.mjs --parity [v]  # check git:v<v> packs to the registry's <v> (default: latest)
  *
  * `--pin` turns a moving name into a fixed one (`git:origin/main` into
  * `git:<sha>`, `npm:latest` into `npm:0.21.0`), so a build can be keyed by
@@ -28,11 +29,17 @@
  * (`~/.cache/design-system-samples`, or `DS_SAMPLES_CACHE`): one blobless clone
  * and one detached worktree per commit, packed once.
  *
+ * `--parity` is the evidence that the two paths agree: it builds and packs the
+ * release tag from git and compares every file, by content, with the tarball the
+ * registry serves for that version. Any difference (a file in one and not the
+ * other, or the same path with other bytes) fails it.
+ *
  * `temp/design-system.json` records what was installed.
  */
 
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -133,6 +140,44 @@ function pin(spec) {
   throw new Error(`design-system source ${spec}: a path cannot be pinned, it changes under a build`);
 }
 
+/** Every file in a tarball, by path, as a sha256 of its bytes. */
+function contents(tarball) {
+  // Under this repo's gitignored temp/, where its scratch files go (AGENTS.md).
+  const scratch = path.join(ROOT, 'temp');
+  mkdirSync(scratch, { recursive: true });
+  const dir = mkdtempSync(path.join(scratch, 'ds-parity-'));
+  try {
+    run('tar', ['-xzf', tarball, '-C', dir], dir);
+    const walk = (at) =>
+      readdirSync(at, { withFileTypes: true }).flatMap((e) =>
+        e.isDirectory() ? walk(path.join(at, e.name)) : [path.join(at, e.name)],
+      );
+    return new Map(
+      walk(dir).map((file) => [path.relative(dir, file), createHash('sha256').update(readFileSync(file)).digest('hex')]),
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function parity(version) {
+  const registry = contents(fromNpm(version).file);
+  const built = contents(fromGit(`v${version}`).file);
+  const paths = [...new Set([...registry.keys(), ...built.keys()])].sort();
+  const differences = paths.flatMap((p) => {
+    if (!built.has(p)) return [`  only in the registry tarball: ${p}`];
+    if (!registry.has(p)) return [`  only in the git build:        ${p}`];
+    return registry.get(p) === built.get(p) ? [] : [`  different bytes:              ${p}`];
+  });
+  if (differences.length) {
+    console.error(`parity: git:v${version} does not pack to npm:${version} (${differences.length} of ${paths.length} files):`);
+    console.error(differences.join('\n'));
+    return 1;
+  }
+  console.log(`parity: git:v${version} packs to npm:${version} exactly (${paths.length} files, identical bytes).`);
+  return 0;
+}
+
 const manifest = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 const args = process.argv.slice(2);
 if (args[0] === '--pin') {
@@ -140,6 +185,11 @@ if (args[0] === '--pin') {
   // stdout carries only the answer; git and npm progress go to stderr.
   process.stdout.write(pin(args[1] ?? manifest.config?.designSystem) + '\n');
   process.exit(0);
+}
+if (args[0] === '--parity') {
+  mkdirSync(CACHE, { recursive: true });
+  const version = args[1] ?? JSON.parse(read('npm', ['view', PACKAGE, 'version', '--json'], CACHE));
+  process.exit(parity(version));
 }
 const { kind, value } = parse(args[0] ?? manifest.config?.designSystem);
 const installed = kind === 'npm' ? fromNpm(value) : kind === 'git' ? fromGit(value) : fromPath(value);

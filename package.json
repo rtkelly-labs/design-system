@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint --max-warnings 0 .",
     "check:tokens": "node scripts/check-tokens.mjs",
-    "ds": "node scripts/design-system.mjs"
+    "ds": "node scripts/design-system.mjs",
+    "check:parity": "node scripts/design-system.mjs --parity"
   },
   "dependencies": {
     "@rtkelly-labs/design-system": "file:temp/design-system.tgz",
