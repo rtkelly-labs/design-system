@@ -1,3 +1,19 @@
 # design-system-samples
 
-Whole product pages built on `@rtkelly-labs/design-system`, and a harness for judging variants of them blind, side by side.
+Whole product pages built on [`@rtkelly-labs/design-system`](https://github.com/rtkelly-labs/design-system),
+consumed exactly as npm users get it.
+
+## Quick start
+
+```bash
+pnpm ds    # pack the design-system (default: its main branch), then install everything
+pnpm dev   # http://localhost:8131
+```
+
+`pnpm ds npm:0.21.0`, `pnpm ds git:<ref>` and `pnpm ds path:../design-system` switch the source. Each
+one is packed into the same tarball npm would serve, so what the samples see is what any consumer of
+the package gets.
+
+## License
+
+MIT
