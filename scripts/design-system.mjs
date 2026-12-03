@@ -40,7 +40,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { homedir, tmpdir } from 'node:os';
+import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -142,7 +142,10 @@ function pin(spec) {
 
 /** Every file in a tarball, by path, as a sha256 of its bytes. */
 function contents(tarball) {
-  const dir = mkdtempSync(path.join(tmpdir(), 'ds-parity-'));
+  // Under this repo's gitignored temp/, where its scratch files go (AGENTS.md).
+  const scratch = path.join(ROOT, 'temp');
+  mkdirSync(scratch, { recursive: true });
+  const dir = mkdtempSync(path.join(scratch, 'ds-parity-'));
   try {
     run('tar', ['-xzf', tarball, '-C', dir], dir);
     const walk = (at) =>
