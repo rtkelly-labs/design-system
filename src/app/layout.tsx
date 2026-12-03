@@ -1,12 +1,12 @@
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { getThemeInitScript } from '@rtkelly-labs/design-system';
 import { Providers } from './Providers';
+import { initScript } from './initScript';
 
 export const metadata: Metadata = {
   title: { default: 'Design system samples', template: '%s · Design system samples' },
-  description: 'Whole product pages built on @rtkelly-labs/design-system.',
+  description: 'Whole product pages built on @rtkelly-labs/design-system, and a harness for blind side-by-side trials of their variants.',
 };
 
 export const viewport: Viewport = {
@@ -23,7 +23,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" data-theme="midnight" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: getThemeInitScript({ defaultLevel: 'midnight' }) }} />
+        <script dangerouslySetInnerHTML={{ __html: initScript() }} />
       </head>
       <body className="bg-surface-base text-content-primary">
         <Providers>{children}</Providers>

@@ -4,7 +4,8 @@
  * A seeded PRNG and a fixed epoch, so the server render, the client hydration,
  * every rebuild and every screenshot see the same rows. No `Math.random`, no
  * `Date.now`, and no locale-dependent formatting anywhere a render can reach:
- * each one is a hydration mismatch and an unstable screenshot.
+ * each one is a hydration mismatch, and in a blind trial it is also a visible
+ * difference between two panes that has nothing to do with the design.
  */
 
 /** mulberry32: small, fast, and good enough for fixtures. */

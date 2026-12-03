@@ -50,5 +50,8 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Harness tests
+        run: pnpm test
+
       - name: Static export
         run: pnpm build

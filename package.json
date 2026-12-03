@@ -2,15 +2,19 @@
   "name": "@rtkelly-labs/design-system-samples",
   "version": "0.0.0",
   "private": true,
-  "description": "Whole product pages built on @rtkelly-labs/design-system, consumed exactly as npm users get it.",
+  "description": "Whole product pages built on @rtkelly-labs/design-system, and a harness for blind side-by-side trials of their variants.",
   "type": "module",
   "packageManager": "pnpm@10.30.1",
   "engines": {
     "node": ">=22.18"
   },
   "scripts": {
-    "dev": "next dev -p 8131",
-    "build": "next build",
+    "dev": "node scripts/build-info.mjs && next dev -p 8131",
+    "build": "node scripts/build-info.mjs && next build",
+    "start": "node harness/cli.ts serve out --port 8132",
+    "judge": "node harness/cli.ts judge",
+    "report": "node harness/cli.ts report",
+    "test": "node --test \"harness/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "lint": "eslint --max-warnings 0 .",
     "check:tokens": "node scripts/check-tokens.mjs",
