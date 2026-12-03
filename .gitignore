@@ -7,15 +7,6 @@ next-env.d.ts
 *.log
 .vercel
 
-# Written by scripts/build-info.mjs on every dev and build: the commit and
-# package version a running variant reports to the judging harness.
-public/build-info.json
-
-# Verdicts. The repo is public and a verdict carries free-text reasons, so
-# results stay on this machine unless one is deliberately committed with -f.
-results/*
-!results/README.md
-
 # Temporary files, local databases, scratch files, and git worktrees
 /temp/
 temp/
@@ -24,3 +15,24 @@ temp/
 # Local TODO file
 todo.md
 TODO.md
+
+# Bespoke agent instruction files. AGENTS.md is the single source of truth, and a per-tool copy shadows it.
+.github/copilot-instructions.md
+.github/instructions/
+.cursorrules
+.cursor/rules/
+.windsurfrules
+.windsurf/rules/
+.clinerules
+GEMINI.md
+codex.md
+.aider.conf.yml
+.aiderignore
+.continuerules
+.continue/rules/
+.roorules
+.roo/rules/
+.kiro/steering/
+.amazonq/rules/
+.junie/guidelines.md
+AGENT.md
