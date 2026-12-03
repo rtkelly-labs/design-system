@@ -26,11 +26,18 @@ installed as a packed tarball (`temp/design-system.tgz`), exactly as npm consume
    Parity workflow) holds the git path to the npm path: same files, same bytes.
 2. **The lockfile's design-system entry moves.** Its integrity changes with the source, so
    `pnpm ds` installs without `--frozen-lockfile`. Commit the lockfile change with the source change.
-3. **Colour by role, budget zero.** `pnpm check:tokens` runs the package's own `scanTokenRules` over
+3. **Samples are deterministic.** Fake data comes from `src/data/fixtures.ts` (fixed seed, fixed
+   epoch, dates formatted by hand in UTC). No `Math.random`, `Date.now` or `toLocaleString` anywhere a
+   render can reach: each is a hydration mismatch and an unstable screenshot.
+4. **A sample is registered in two places, one file each.** Metadata in `src/samples/registry.ts`,
+   the renderer in `src/samples/index.tsx`, keyed by the same slug. `local` samples live under
+   `src/apps/<slug>/`; `package` samples render a composition the package exports and are changed in
+   design-system, not here.
+5. **Colour by role, budget zero.** `pnpm check:tokens` runs the package's own `scanTokenRules` over
    `src/`. No hex, no hue classes, no `dark:` for a level.
-4. **Ports 8130–8139 are this repo's** (rig `managed-projects.json`): 8131 is `pnpm dev`. Do not
+6. **Ports 8130–8139 are this repo's** (rig `managed-projects.json`): 8131 is `pnpm dev`. Do not
    start anything on a framework default.
-5. **Build caches live outside the checkout**, in `~/.cache/design-system-samples` (or
+7. **Build caches live outside the checkout**, in `~/.cache/design-system-samples` (or
    `DS_SAMPLES_CACHE`): a design-system clone, and one worktree and tarball per commit. A worktree
    nested in this checkout would resolve this repo's `node_modules` and config. Delete the folder to
    reclaim the space; everything in it is rebuilt.

@@ -1,0 +1,22 @@
+'use client';
+
+import Link from 'next/link';
+import { ThemeMenu } from './ThemeMenu';
+
+/** The one strip of site on a sample page: a way back and the level picker. */
+export function SampleBar({ title }: { title: string }) {
+  return (
+    <nav
+      aria-label="Sample"
+      className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-edge-strong bg-surface-raised px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider"
+    >
+      <div className="flex min-w-0 items-center gap-3">
+        <Link href="/" className="text-accent-primary no-underline hover:underline">
+          ← Samples
+        </Link>
+        <span className="truncate text-content-muted">{title}</span>
+      </div>
+      <ThemeMenu />
+    </nav>
+  );
+}

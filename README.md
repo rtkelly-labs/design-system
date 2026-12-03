@@ -3,6 +3,11 @@
 Whole product pages built on [`@rtkelly-labs/design-system`](https://github.com/rtkelly-labs/design-system),
 consumed exactly as npm users get it.
 
+| Sample | Source |
+|---|---|
+| Kanban board, Inbox, Settings, Calendar, Editor workbench | this repo (`src/apps/`) |
+| SaaS landing page, Observability console, Review report, Pull request review | compositions the package exports |
+
 ## Quick start
 
 ```bash
