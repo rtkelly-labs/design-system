@@ -164,8 +164,14 @@ export default function RepositorySettings() {
       >
         <AppMain label="Repository settings">
           <div className="flex max-w-3xl flex-col gap-8">
-            {section === 'keys' ? <ApiKeys /> : null}
-            {section === 'danger' ? <DangerZone /> : null}
+            {/* Kept mounted and hidden, not unmounted: their keys and completed actions
+                live in their own state, and leaving the section must not undo them. */}
+            <div hidden={section !== 'keys'}>
+              <ApiKeys />
+            </div>
+            <div hidden={section !== 'danger'}>
+              <DangerZone />
+            </div>
             {section === 'general' || section === 'features' ? (
               <form noValidate onSubmit={save} className="flex flex-col gap-8">
                 <ErrorSummary key={`${attempt}-${section}`} errors={sectionErrors} />
