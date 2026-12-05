@@ -385,7 +385,7 @@
   --ds-intent-danger: #ff8585;
   --ds-delta-added: #68da78;
   --ds-delta-removed: #ff8585;
-  --ds-delta-moved: #b9a6ff;
+  --ds-delta-moved: #b9b9bf;
   --ds-delta-ground-added: #0f2a17;
   --ds-delta-ground-removed: #2e1020;
   --ds-delta-ground-hunk: #1c1c38;
@@ -506,7 +506,7 @@
   --ds-intent-danger: #bd0010;
   --ds-delta-added: #006b2e;
   --ds-delta-removed: #bd0010;
-  --ds-delta-moved: #7d00f4;
+  --ds-delta-moved: #33373f;
   --ds-delta-ground-added: #dcefdc;
   --ds-delta-ground-removed: #f6dcd8;
   --ds-delta-ground-hunk: #e7e2d4;

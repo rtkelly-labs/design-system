@@ -250,7 +250,12 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     delta: {
       added: '#68da78',
       removed: '#ff8585', // red, the same Hue as intent.danger, as on sketch
-      moved: '#b9a6ff',
+      // DECISION (owner, 2026-12): a move is neither good nor bad, so it has no
+      // hue. It is drawn in text.secondary and told apart by its mark. Was
+      // palette.violet, which is accent.secondary: a keyword and a moved line
+      // were one colour, and no Hue is free of an accent or a status on both
+      // Levels.
+      moved: '#b9b9bf', // text.secondary
     },
     deltaGround: {
       added: '#0f2a17',
@@ -272,7 +277,7 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     deltaHue: {
       added: 'green',
       removed: 'red',
-      moved: 'violet',
+      moved: 'neutral',
     },
     palette: {
       red: '#ff8585', // 16deg — levelled from #ff586e
@@ -349,7 +354,7 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     delta: {
       added: '#006b2e',
       removed: '#bd0010',
-      moved: '#7d00f4',
+      moved: '#33373f', // text.secondary; see the decision on midnight
     },
     deltaGround: {
       added: '#dcefdc',
@@ -371,7 +376,7 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     deltaHue: {
       added: 'green',
       removed: 'red',
-      moved: 'violet',
+      moved: 'neutral',
     },
     palette: {
       red: '#bd0010', // 16deg — was #dc2626, 4.03:1 — failed WCAG AA

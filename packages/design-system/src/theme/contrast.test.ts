@@ -101,6 +101,17 @@ describe('restraint', () => {
     expect(failing).toEqual([]);
   });
 
+  it('catches a change colour that is an accent', () => {
+    // As shipped before "moved" lost its hue: the violet of accent.secondary.
+    const shared = {
+      ...LEVELS,
+      sketch: { ...LEVELS.sketch, delta: { ...LEVELS.sketch.delta, moved: LEVELS.sketch.accent.secondary } },
+    };
+    const failed = auditRestraint(shared).filter((r) => !r.passes);
+    expect(failed.map((r) => `${r.level} ${r.rule}`)).toEqual(['sketch change distance']);
+    expect(failed[0]!.detail).toContain('accent.secondary and delta.moved are 0.000 apart');
+  });
+
   it('catches the Level this was written for', () => {
     // midnight as it shipped in 0.20: white text, white frame and shadow,
     // dividers in the muted ink, neon accents with pink beside red.

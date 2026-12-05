@@ -635,6 +635,8 @@ export const RESTRAINT = {
   ruleBelowMuted: 0.5,
   /** OKLab distance between any accent and any of success, warning, danger. */
   minimumAccentStatusDistance: 0.1,
+  /** OKLab distance between any accent and any change colour: a keyword is not a moved line. */
+  minimumAccentChangeDistance: 0.1,
   /** OKLab lightness spread across accents and intents on a dark Level. */
   maximumLightnessSpread: 0.1,
   /** `surface.raised` against `surface.base` on a dark Level, where tone carries elevation. */
@@ -643,7 +645,7 @@ export const RESTRAINT = {
 
 export interface RestraintCheck {
   readonly level: ThemeLevel;
-  readonly rule: 'text ceiling' | 'quiet rules' | 'accent distance' | 'lightness band' | 'shadow direction' | 'elevation step';
+  readonly rule: 'text ceiling' | 'quiet rules' | 'accent distance' | 'change distance' | 'lightness band' | 'shadow direction' | 'elevation step';
   readonly detail: string;
   readonly passes: boolean;
 }
@@ -706,6 +708,21 @@ export function auditRestraint(
       rule: 'accent distance',
       detail: `${nearest.pair} are ${nearest.d.toFixed(3)} apart (min ${RESTRAINT.minimumAccentStatusDistance})`,
       passes: nearest.d >= RESTRAINT.minimumAccentStatusDistance,
+    });
+
+    const changes = ['added', 'removed', 'moved'] as const;
+    let nearestChange = { d: Number.POSITIVE_INFINITY, pair: '' };
+    for (const a of accents) {
+      for (const c of changes) {
+        const d = distance(def.accent[a], def.delta[c]);
+        if (d < nearestChange.d) nearestChange = { d, pair: `accent.${a} and delta.${c}` };
+      }
+    }
+    out.push({
+      level,
+      rule: 'change distance',
+      detail: `${nearestChange.pair} are ${nearestChange.d.toFixed(3)} apart (min ${RESTRAINT.minimumAccentChangeDistance})`,
+      passes: nearestChange.d >= RESTRAINT.minimumAccentChangeDistance,
     });
 
     const shadowDarker = relativeLuminance(parseColor(def.shadow)) < relativeLuminance(parseColor(def.surface.raised));
