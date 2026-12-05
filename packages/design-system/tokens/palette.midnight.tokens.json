@@ -480,6 +480,47 @@
       }
     }
   },
+  "syntax": {
+    "$type": "color",
+    "$description": "Source code, by what each token is. Aliased onto Hues by the declared `syntaxHue` map; independent of the accents and statuses.",
+    "keyword": {
+      "$value": "{palette.violet}"
+    },
+    "string": {
+      "$value": "{palette.green}"
+    },
+    "constant": {
+      "$value": "{palette.orange}"
+    },
+    "function": {
+      "$value": "{palette.blue}"
+    },
+    "type": {
+      "$value": "{palette.pink}"
+    },
+    "comment": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.6622,
+          0.0102,
+          286.12
+        ],
+        "hex": "#929299"
+      }
+    },
+    "punctuation": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.7876,
+          0.0084,
+          286.21
+        ],
+        "hex": "#b9b9bf"
+      }
+    }
+  },
   "deltaGround": {
     "$type": "color",
     "$description": "The grounds a diff paints behind changed rows and hunk headers.",

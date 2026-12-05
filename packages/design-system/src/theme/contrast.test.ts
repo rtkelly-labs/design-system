@@ -137,6 +137,17 @@ describe('restraint', () => {
     expect(failed.map((r) => r.rule)).toEqual(['palette band', 'bright lift']);
   });
 
+  it('catches two code colours too close to tell apart', () => {
+    // Keyword violet beside a magenta constant, as code looked when it borrowed the accents.
+    const blurred = {
+      ...LEVELS,
+      midnight: { ...LEVELS.midnight, syntax: { ...LEVELS.midnight.syntax, type: LEVELS.midnight.palette.magenta } },
+    };
+    const failed = auditRestraint(blurred).filter((r) => !r.passes);
+    expect(failed.map((r) => `${r.level} ${r.rule}`)).toEqual(['midnight syntax distance']);
+    expect(failed[0]!.detail).toContain('syntax.keyword and syntax.type are 0.091 apart');
+  });
+
   it('catches the Level this was written for', () => {
     // midnight as it shipped in 0.20: white text, white frame and shadow,
     // dividers in the muted ink, neon accents with pink beside red.

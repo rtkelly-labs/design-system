@@ -124,7 +124,8 @@ const CASES = [
     imports: ['LEVELS', 'isThemeLevel'],
     // +360 B: the `delta`, `deltaGround` and `deltaHue` maps on both levels — six
     // colours and three Hue references per level, which is what LEVELS is.
-    maxBytes: 2_560,
+    // +470 B: the `syntax` and `syntaxHue` maps on both levels (3,030 B).
+    maxBytes: 3_120,
     forbid: [...HEAVY, 'tailwind-variants', 'lucide-react'],
   },
   {
@@ -172,7 +173,9 @@ const CASES = [
     // +1,566 B: the Button weight ladder above (65,466 B).
     // +55 B: Button's pending Spinner is the stepped quadrant, with a `still`
     // variant for the one-live-mark rule (DESIGN.md §8): 66,255 B.
-    maxBytes: 66_300,
+    // +930 B: LEVELS carries the `syntax` role group (see the `tokens` case)
+    // and NoteBlock its quiet drawing: 67,230 B.
+    maxBytes: 68_000,
     forbid: HEAVY,
   },
 ];

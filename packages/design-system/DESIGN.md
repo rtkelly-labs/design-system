@@ -85,6 +85,7 @@ than skipped.
 | `intent` | `info` `success` `warning` `danger` | meaning |
 | `delta` | `added` `removed` `moved` | change, as a comparison reports it |
 | `deltaGround` | `added` `removed` `hunk` | the grounds behind diff rows |
+| `syntax` | `keyword` `string` `constant` `function` `type` `comment` `punctuation` | source code, by what each token is |
 
 `accent` and `intent` are deliberately separate. Emphasis is not meaning: a red *accent* is a
 visual choice, a red *intent* says something is wrong.
@@ -94,6 +95,12 @@ danger: whether a change is acceptable is a policy's decision, and a diff painte
 has made it for the reader. The groups may share a Hue (`delta.added` and `intent.success`
 are both green, `delta.removed` and `intent.danger` both red) without sharing a meaning: the
 Role a renderer asks for says which job the colour is doing.
+
+`syntax` is separate too. Code used to borrow the accents and `intent.success`, so a change to
+an accent recoloured every code block and a string was drawn as a success. The five that carry a
+Hue (violet, green, orange, blue, pink) stay at least ΔE 0.1 apart; comments and punctuation are
+ink. `delta.moved` is ink as well: a move is neither good nor bad, and it is told apart by its
+mark.
 
 The aliases are the same on every Level. `intent.info` is `accent.primary`, `delta.added` is
 `intent.success` and `delta.removed` is `intent.danger`. No accent shares a colour with
@@ -141,7 +148,7 @@ alias is still the wrong shape.
 ## 4. Contrast is arithmetic, and it is a gate
 
 Colour is the one axis with a machine-checkable definition of correct, so it is checked.
-`pnpm check:contrast` audits **296 pairs — 148 per theme** on every build and fails CI, plus 24 selection devices and 22 Role→Hue agreement checks. The per-theme figure is the one to reason from: it is what a third theme would add.
+`pnpm check:contrast` audits **338 pairs — 169 per theme** on every build and fails CI, plus 24 selection devices and 36 Role→Hue agreement checks. The per-theme figure is the one to reason from: it is what a third theme would add.
 
 | | Floor | Why |
 |---|---|---|
@@ -255,9 +262,9 @@ whole frames because a fractional frame lands a render mid-transition. See
 **The contrast floor is Medium-keyed too**, which is the part most easily got wrong: colour
 values do not vary by Medium, but the floors they must clear do. `pnpm check:contrast` defaults
 to the web floors; `--medium=video` and `--medium=graphic` enforce the stricter 7:1 frame floors
-and report **41 of 296 pairs below minimum**. That is deliberate, not a regression — no video or
+and report **42 of 338 pairs below minimum**. That is deliberate, not a regression — no video or
 graphic artifact is emitted yet, and only the `web` run gates CI. If palette values ever move,
-those 41 are the number that moves first.
+those 42 are the number that moves first.
 
 ## 8. Motion
 

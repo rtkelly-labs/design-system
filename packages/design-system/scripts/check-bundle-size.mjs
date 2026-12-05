@@ -47,8 +47,11 @@ const BUDGETS = {
     // `track` and `pulse` on Progress, Skeleton and FreshnessIndicator; the old
     // tokens stay as consumer contract: 30,153 B raw, 5,532 B gzip. Same
     // ~2% headroom over the quadrant's measurement plus this addition.
-    maxRaw: 30_760,
-    maxGzip: 5_640,
+    // The `syntax` role group (seven roles, declared per level and aliased
+    // into @theme) gives code its own colours: 32,324 B raw, 5,843 B gzip
+    // locally. Same ~2% headroom.
+    maxRaw: 32_970,
+    maxGzip: 5_960,
     desc: 'Design token CSS',
   },
 };

@@ -33,6 +33,16 @@ export type Intent = 'info' | 'success' | 'warning' | 'danger';
  */
 export type Delta = 'added' | 'removed' | 'moved';
 
+/**
+ * What a token of source code is. Use for highlighted code and nothing else.
+ *
+ * DECISION (owner, 2026-12): code has its own Roles, drawn from the Hues, and
+ * does not borrow the accents or the statuses. It did, so every change to an
+ * accent recoloured code, a string was "success" and a constant was whichever
+ * accent came third. `comment` and `punctuation` are neutral ink.
+ */
+export type Syntax = 'keyword' | 'string' | 'constant' | 'function' | 'type' | 'comment' | 'punctuation';
+
 /** The grounds a diff paints behind its rows. `hunk` sits behind a hunk header. */
 export type DeltaGround = 'added' | 'removed' | 'hunk';
 
@@ -156,6 +166,16 @@ const DELTA_VARS: Record<Delta, string> = {
   moved: 'var(--ds-delta-moved)',
 };
 
+const SYNTAX_VARS: Record<Syntax, string> = {
+  keyword: 'var(--ds-syntax-keyword)',
+  string: 'var(--ds-syntax-string)',
+  constant: 'var(--ds-syntax-constant)',
+  function: 'var(--ds-syntax-function)',
+  type: 'var(--ds-syntax-type)',
+  comment: 'var(--ds-syntax-comment)',
+  punctuation: 'var(--ds-syntax-punctuation)',
+};
+
 const DELTA_GROUND_VARS: Record<DeltaGround, string> = {
   added: 'var(--ds-delta-ground-added)',
   removed: 'var(--ds-delta-ground-removed)',
@@ -240,6 +260,7 @@ export const semanticTokens = {
   intent: INTENT_VARS,
   delta: DELTA_VARS,
   deltaGround: DELTA_GROUND_VARS,
+  syntax: SYNTAX_VARS,
   surface: SURFACE_VARS,
   text: TEXT_VARS,
   border: BORDER_VARS,

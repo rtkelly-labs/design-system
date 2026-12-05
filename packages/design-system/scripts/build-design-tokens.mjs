@@ -209,6 +209,16 @@ function levelDocument(level) {
         }),
       ),
     },
+    syntax: {
+      $type: 'color',
+      $description: 'Source code, by what each token is. Aliased onto Hues by the declared `syntaxHue` map; independent of the accents and statuses.',
+      ...Object.fromEntries(
+        Object.entries(def.syntax).map(([key, value]) => {
+          const ref = def.syntaxHue[key];
+          return [key, ref === 'neutral' ? colour(value) : alias(ref)];
+        }),
+      ),
+    },
     deltaGround: {
       $type: 'color',
       $description: 'The grounds a diff paints behind changed rows and hunk headers.',

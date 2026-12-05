@@ -38,7 +38,7 @@
  * hold at the light end — `border-subtle` at 28% is a visible hairline on
  * black and invisible on paper. Literals also make the ladder *checkable*:
  * `pnpm check:contrast` can compute every text-on-surface ratio without a
- * browser — 296 pairs, 148 per Level, including every Hue against every
+ * browser — 338 pairs, 169 per Level, including every Hue against every
  * ground, which is what makes hand-tuned literals sustainable rather than
  * twenty times the manual review. Stated per Level deliberately: 440 was
  * written here in the commit that collapsed four Levels to two, so the total
@@ -47,7 +47,7 @@
  * The one exception is `surface.overlay`, which is a scrim and needs alpha.
  */
 
-import type { BorderTone, Delta, DeltaGround, Emphasis, Hue, HueRef, Intent, Surface, TextTone } from '../lib/theme';
+import type { BorderTone, Delta, DeltaGround, Emphasis, Hue, HueRef, Intent, Surface, Syntax, TextTone } from '../lib/theme';
 
 /**
  * The ladder, ordered from darkest to lightest. Order is meaningful: it is what
@@ -145,6 +145,12 @@ export interface LevelDefinition {
    */
   readonly deltaGround: Readonly<Record<DeltaGround, string>>;
   /**
+   * Source code, by what each token is. Its own Roles on purpose: see
+   * {@link Syntax}. Every one clears the text floor on all three grounds, and
+   * the five that carry a Hue stay at least 0.1 apart (`auditRestraint`).
+   */
+  readonly syntax: Readonly<Record<Syntax, string>>;
+  /**
    * The Hue vocabulary — appearance, not job. Declared *below* the Roles above
    * and referenced by them, never derived from them. Only a Target with no
    * notion of jobs addresses these: a terminal's sixteen ANSI slots, half a
@@ -174,6 +180,8 @@ export interface LevelDefinition {
   readonly intentHue: Readonly<Record<Intent, HueRef>>;
   /** As `accentHue`, for the change Roles. */
   readonly deltaHue: Readonly<Record<Delta, HueRef>>;
+  /** As `accentHue`, for the code Roles. */
+  readonly syntaxHue: Readonly<Record<Syntax, HueRef>>;
   /** Colour of the hard offset shadows. Normally tracks `border.strong`. */
   readonly shadow: string;
 }
@@ -257,6 +265,15 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       // Levels.
       moved: '#b9b9bf', // text.secondary
     },
+    syntax: {
+      keyword: '#b9a6ff', // palette.violet
+      string: '#68da78', // palette.green
+      constant: '#fe9b45', // palette.orange
+      function: '#47c5ff', // palette.blue
+      type: '#ff8bbf', // palette.pink
+      comment: '#929299', // text.muted
+      punctuation: '#b9b9bf', // text.secondary
+    },
     deltaGround: {
       // DECISION (owner, 2026-12): on a dark Level these follow a rule and are
       // not tuned by hand: 16% of the change colour over surface.base, and 9%
@@ -283,6 +300,15 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       added: 'green',
       removed: 'red',
       moved: 'neutral',
+    },
+    syntaxHue: {
+      keyword: 'violet',
+      string: 'green',
+      constant: 'orange',
+      function: 'blue',
+      type: 'pink',
+      comment: 'neutral',
+      punctuation: 'neutral',
     },
     // DECISION (owner, 2026-12): all ten Hues sit in one lightness band (OKLab
     // L 0.75 to 0.80), so a chart or a terminal has no Hue that shouts.
@@ -368,6 +394,15 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       removed: '#bd0010',
       moved: '#33373f', // text.secondary; see the decision on midnight
     },
+    syntax: {
+      keyword: '#7d00f4', // palette.violet
+      string: '#006b2e', // palette.green
+      constant: '#974503', // palette.orange
+      function: '#1450d7', // palette.blue
+      type: '#b4006c', // palette.pink
+      comment: '#5c5546', // text.muted
+      punctuation: '#33373f', // text.secondary
+    },
     deltaGround: {
       added: '#dcefdc',
       removed: '#f6dcd8',
@@ -389,6 +424,15 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       added: 'green',
       removed: 'red',
       moved: 'neutral',
+    },
+    syntaxHue: {
+      keyword: 'violet',
+      string: 'green',
+      constant: 'orange',
+      function: 'blue',
+      type: 'pink',
+      comment: 'neutral',
+      punctuation: 'neutral',
     },
     palette: {
       red: '#bd0010', // 16deg — was #dc2626, 4.03:1 — failed WCAG AA
