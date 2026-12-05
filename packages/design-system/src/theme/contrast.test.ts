@@ -112,6 +112,17 @@ describe('restraint', () => {
     expect(failed[0]!.detail).toContain('accent.secondary and delta.moved are 0.000 apart');
   });
 
+  it('catches diff grounds left behind by a new page colour', () => {
+    // The literals solved for the 0.20 page, on the lifted one.
+    const stale = {
+      ...LEVELS,
+      midnight: { ...LEVELS.midnight, deltaGround: { added: '#0f2a17', removed: '#2e1020', hunk: '#1c1c38' } },
+    };
+    const failed = auditRestraint(stale).filter((r) => !r.passes);
+    expect(failed.map((r) => r.rule)).toEqual(['diff tint', 'diff tint', 'diff tint']);
+    expect(failed[1]!.detail).toContain('deltaGround.removed is #2e1020, 1.07:1');
+  });
+
   it('catches the Level this was written for', () => {
     // midnight as it shipped in 0.20: white text, white frame and shadow,
     // dividers in the muted ink, neon accents with pink beside red.
@@ -127,12 +138,10 @@ describe('restraint', () => {
         shadow: '#ffffff',
       },
     };
-    const failed = auditRestraint(loud)
-      .filter((r) => !r.passes)
-      .map((r) => r.rule)
-      .sort();
+    const failed = [...new Set(auditRestraint(loud).filter((r) => !r.passes).map((r) => r.rule))].sort();
     expect(failed).toEqual([
       'accent distance',
+      'diff tint',
       'elevation step',
       'lightness band',
       'quiet rules',

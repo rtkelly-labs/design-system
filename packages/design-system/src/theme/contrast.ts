@@ -641,11 +641,17 @@ export const RESTRAINT = {
   maximumLightnessSpread: 0.1,
   /** `surface.raised` against `surface.base` on a dark Level, where tone carries elevation. */
   minimumDarkElevationStep: 1.2,
+  /** Share of the change colour in a diff row's ground on a dark Level. */
+  darkDeltaGroundMix: 0.16,
+  /** Share of `text.primary` in a hunk header's ground on a dark Level. */
+  darkHunkGroundMix: 0.09,
+  /** A changed row's ground against `surface.base` on a dark Level. */
+  minimumDarkDeltaGroundStep: 1.25,
 } as const;
 
 export interface RestraintCheck {
   readonly level: ThemeLevel;
-  readonly rule: 'text ceiling' | 'quiet rules' | 'accent distance' | 'change distance' | 'lightness band' | 'shadow direction' | 'elevation step';
+  readonly rule: 'text ceiling' | 'quiet rules' | 'accent distance' | 'change distance' | 'lightness band' | 'shadow direction' | 'elevation step' | 'diff tint';
   readonly detail: string;
   readonly passes: boolean;
 }
@@ -661,6 +667,24 @@ function oklab(hex: string): readonly [number, number, number] {
     1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
     0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
   ];
+}
+
+/** `share` of `over` laid on `ground`, per sRGB channel: what a flat tint at that opacity paints. */
+function tint(ground: string, over: string, share: number): string {
+  const channel = (hex: string, i: number) => Number.parseInt(hex.slice(i, i + 2), 16);
+  return `#${[1, 3, 5]
+    .map((i) => Math.round(channel(ground, i) + (channel(over, i) - channel(ground, i)) * share))
+    .map((v) => v.toString(16).padStart(2, '0'))
+    .join('')}`;
+}
+
+/** The diff grounds a dark Level must declare. See the decision at `deltaGround` in levels.ts. */
+export function darkDeltaGround(def: LevelDefinition): LevelDefinition['deltaGround'] {
+  return {
+    added: tint(def.surface.base, def.delta.added, RESTRAINT.darkDeltaGroundMix),
+    removed: tint(def.surface.base, def.delta.removed, RESTRAINT.darkDeltaGroundMix),
+    hunk: tint(def.surface.base, def.text.primary, RESTRAINT.darkHunkGroundMix),
+  };
 }
 
 /** What a Level may not overdo. See {@link RESTRAINT}. */
@@ -751,6 +775,18 @@ export function auditRestraint(
         detail: `surface.raised is ${step.toFixed(2)}:1 on surface.base (min ${RESTRAINT.minimumDarkElevationStep})`,
         passes: step >= RESTRAINT.minimumDarkElevationStep,
       });
+      const solved = darkDeltaGround(def);
+      for (const tone of ['added', 'removed', 'hunk'] as const) {
+        const declared = def.deltaGround[tone].toLowerCase();
+        const against = contrastRatio(declared, base);
+        const visible = tone === 'hunk' || against >= RESTRAINT.minimumDarkDeltaGroundStep;
+        out.push({
+          level,
+          rule: 'diff tint',
+          detail: `deltaGround.${tone} is ${declared}, ${against.toFixed(2)}:1 on surface.base; the rule gives ${solved[tone]} (min ${RESTRAINT.minimumDarkDeltaGroundStep} for a changed row)`,
+          passes: declared === solved[tone] && visible,
+        });
+      }
     }
   }
   return out;

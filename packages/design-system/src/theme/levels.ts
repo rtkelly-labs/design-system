@@ -258,9 +258,14 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       moved: '#b9b9bf', // text.secondary
     },
     deltaGround: {
-      added: '#0f2a17',
-      removed: '#2e1020',
-      hunk: '#1c1c38',
+      // DECISION (owner, 2026-12): on a dark Level these follow a rule and are
+      // not tuned by hand: 16% of the change colour over surface.base, and 9%
+      // of text.primary for the hunk. `auditRestraint` recomputes them, so a
+      // new page colour cannot leave them behind. The old literals were solved
+      // for #0a0a1a; on the lifted page `removed` was 1.07:1.
+      added: '#20322d',
+      removed: '#38242f',
+      hunk: '#252531',
     },
     accentHue: {
       primary: 'cyan',

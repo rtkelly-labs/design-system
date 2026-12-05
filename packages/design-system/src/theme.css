@@ -386,9 +386,9 @@
   --ds-delta-added: #68da78;
   --ds-delta-removed: #ff8585;
   --ds-delta-moved: #b9b9bf;
-  --ds-delta-ground-added: #0f2a17;
-  --ds-delta-ground-removed: #2e1020;
-  --ds-delta-ground-hunk: #1c1c38;
+  --ds-delta-ground-added: #20322d;
+  --ds-delta-ground-removed: #38242f;
+  --ds-delta-ground-hunk: #252531;
   --ds-palette-red: #ff8585;
   --ds-palette-orange: #ff8c00;
   --ds-palette-yellow: #dcb548;
