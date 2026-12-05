@@ -13,12 +13,10 @@ on:
   # aimed. The push trigger keeps its filter because that one is the post-merge
   # signal for the default branch specifically.
   pull_request:
-  # Manual re-run, for the one case the two triggers above cannot cover: the
-  # snapshot workflow commits baselines with `GITHUB_TOKEN`, and GitHub does not
-  # start workflow runs from those pushes. The PR then holds its previous visual
-  # result with no way to refresh it short of an empty commit. See AGENTS.md
-  # rule 8. Dispatch requires this file on the default branch, so it helps the
-  # next branch rather than the one that adds it.
+  # Manual re-run, for a commit pushed with `GITHUB_TOKEN` (a bot's commit),
+  # from which GitHub starts no workflow run: the PR would otherwise hold its
+  # previous result with no way to refresh it short of an empty commit.
+  # Dispatch requires this file on the default branch.
   workflow_dispatch:
   # The full regression, from `regression.yml` once a pull request is labelled
   # `ready-to-merge`. On `pull_request` this file is the smoke suite: the same
@@ -598,7 +596,7 @@ jobs:
         run: pnpm check:docgen-props
 
       # Title vocabulary, one-level-deep titles, and an autodocs decision per
-      # component. A retitled story orphans its committed baseline.
+      # component. A retitled story changes its id, and every case that names it.
       - name: Story Conventions
         if: steps.verdict.outputs.cache-hit != 'true' && matrix.shard == 1
         run: pnpm check:story-conventions

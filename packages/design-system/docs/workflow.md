@@ -15,13 +15,11 @@ The rules in `AGENTS.md` § *Conventions*, with the reasoning and the incidents 
    - Stable releases publish automatically from pushes to `main` via `publish-package.yml`, using npm **Trusted Publishing** (OIDC) — no tokens anywhere. Bump `package.json` version in the PR; the workflow skips already-published versions.
    - Dev prereleases: comment **`/publish-dev`** on a PR to publish `<version>-dev.<pr>.<sha>` under the `dev` dist-tag (`publish-dev-command.yml` dispatches the trusted workflow on the PR branch). Consumers test with `pnpm add @rtkelly-labs/design-system@dev`.
    - The Tailwind contract consumers import is **`theme.css`** (`@theme` tokens, per-level and polarity variants, `@source`) — now **generated** from `src/theme/levels.ts`; `styles.css` layers fonts + global resets on top. There is no JS tailwind preset — do not reintroduce one.
-5. **Visual Regression Testing** — the standards, the determinism contract and the operating instructions live in [`docs/visual-regression.md`](./visual-regression.md); these are the rules:
-   - Powered by Playwright snapshot testing (`tests/visual.spec.ts`).
-   - Runs strictly on **Linux CI** to avoid OS font rendering diffs. Tolerance is `maxDiffPixels: 0` with `threshold: 0.2`, and **this suite does not gate colour**. `maxDiffPixels` bounds how many pixels may count as different; `threshold` decides whether a pixel counts at all. `threshold: 0` was tried and failed 21 snapshots on unchanged code — and no other number works either: catching a brand accent moving `#ec4899` → `#f955a4` needs below 0.0023, absorbing a 10% anti-aliasing shift on a high-contrast edge needs above 0.0042, and those overlap. Arithmetic gates colour (`check:contrast`, including `auditHueAgreement`); this suite gates structure. #125 has the working. It was `maxDiffPixelRatio: 0.05`, which let ~46,000 pixels of a 1280x720 shot differ freely and was only ever exercised against a placeholder image. Raise it only to the smallest number a real run demands, and say which story forced it.
-   - **Clean URLs must stay off in the static server.** `serve` enables them by default, which 301s `/iframe.html?id=<story>` to `/iframe` and **drops the query string**. Storybook then has no story to select and renders its "No Preview" placeholder — and because `--update-snapshots` will happily bake that placeholder in as the baseline, the whole suite silently passes while testing nothing. That is exactly what happened up to `0.0.5`: all five baselines were the same error page. Both Playwright configs therefore pass `--config ../serve.json`, which sets `cleanUrls: false`; see "`serve.json` is load-bearing" below. `tests/story-ready.ts` is the second line of defence, asserting on Storybook's `sb-show-main` / `sb-show-nopreview` / `sb-show-errordisplay` body classes so a non-render fails loudly rather than being screenshotted.
-   - Run manual snapshot updates via GitHub Actions `Update Visual Regression Snapshots` workflow (dispatch it on your branch; it commits regenerated baselines back to that branch — this repo blocks Actions from creating PRs).
-   - **The update runs in `missing` mode by default**, writing only baselines that do not exist. That matters: a bare `--update-snapshots` presets to `changed`, so a run intended to add one new story would also re-record every baseline whose render had drifted — which is exactly how a regression becomes the expectation. Say **`/update-snapshots all`** (or `changed`) when a change is *meant* to alter rendering; the mode is echoed back in the PR comment so a reviewer can tell "two added" from "everything re-recorded".
-   - Note that the snapshot workflow pushes as `github-actions[bot]`, and CI runs on bot-authored commits land in **`action_required`** — they need an "Approve and run" click before the PR shows a green check.
+5. **No Golden Images** — the reasoning is [ADR 0009](./adr/0009-no-golden-images.md), and the operating reference is [`docs/visual-regression.md`](./visual-regression.md); these are the rules:
+   - Nothing is asserted against a committed image, and `tests/__snapshots__/` is gitignored. 229 baselines and the `/update-snapshots` workflows were removed because re-baselining was the slowest step in landing a change, for people and for agents, on a pre-release package.
+   - A visual change is **shown, not gated**: `pr-evidence.yml` renders the PR's merge base in a worktree, then the head, in the same pinned image and the same job, and posts every changed case as before/after/diff. Both sides share one environment, so the comparison is exact without anything committed.
+   - Colour is gated by arithmetic (`check:contrast`, including `auditHueAgreement`); structure that has a right answer by text (application-shape outlines, `api/slots.txt`) or by renders compared within one run (`test:visual`).
+   - **Clean URLs must stay off in the static server.** `serve` enables them by default, which 301s `/iframe.html?id=<story>` to `/iframe` and **drops the query string**; Storybook then renders "No Preview", and evidence would compare two placeholders. Both Playwright configs pass `--config ../serve.json` (`cleanUrls: false`), and `tests/story-ready.ts` fails a run that reaches a non-render.
 6. **Required Checks** — all of these run on every PR, spread across four
    parallel jobs in `ci.yml`; see § *CI Shape* for which job runs what and why.
    One exception, and only one: the `visual` job's gates may be satisfied by a
@@ -48,8 +46,8 @@ The rules in `AGENTS.md` § *Conventions*, with the reasoning and the incidents 
    `if:` reports Success, and a required check that reports Success merges.
    This exists because `SwatchCompare` and `TokenTable` failed the narrow scan
    only on `main`, nine days after their PR passed. Commits pushed with
-   `GITHUB_TOKEN` start no workflow, so after `/update-snapshots` remove and
-   re-add the label to run the gate on the new head.
+   `GITHUB_TOKEN` start no workflow, so after a bot's commit remove and re-add
+   the label to run the gate on the new head.
 
    Branch protection requires the aggregate check named **`ci`** and the status
    **`regression`**. `ci` is the `verify` job (the
@@ -108,43 +106,23 @@ The rules in `AGENTS.md` § *Conventions*, with the reasoning and the incidents 
    compares this list, the table in `docs/ci.md` and the workflow itself, in
    both directions. Adding a gate means adding it in three places, and the third
    is a required check rather than a courtesy.
-7. **New Components Need Baselines**: adding a story without a snapshot leaves
-   `test:visual` unable to assert it. Add the story and its `CASES` row, comment
-   **`/update-snapshots`** on the PR to generate the baseline, then push.
-   `missing` mode writes only what does not exist, so this cannot re-record an
-   existing baseline that has drifted.
-   Note that Playwright reports a test that *creates* a baseline as failed, on
-   purpose — `missing` mode attaches a soft error so a new baseline is never
-   silent. So the update workflow's generate step is expected to exit non-zero
-   whenever it does its job, and tolerates it; the **verify** step that follows,
-   which re-runs the suite with no update flag, is the gate that decides whether
-   the baselines get committed.
+7. **New Components Are Enrolled**: add the story and one `CASES` row in
+   `tests/visual.spec.ts`. The row enrols the component in the a11y and edge
+   suites and in PR evidence, where it shows as *new*; there is nothing to
+   generate or approve.
    This is not a convention you have to remember: `pnpm check:visual-coverage`
    reads Storybook's own build index and fails when a **component** has no
    asserted story and no `EXCLUDED` entry giving a reason. The budget is **0** and
-   should stay there.
-   It counts components, not stories, and that distinction is the rule: the suite
-   asserts **one representative story per component**, because every row is a
-   committed PNG a human reviews whenever it changes, so breadth across
-   components is worth more than depth within one. A second story on a covered
-   component is therefore free — the old story-counting budget got angrier at it
-   while coverage improved not at all. It also catches the reverse: an `id` in the
-   spec that Storybook no longer builds, i.e. a test asserting nothing.
-   `tests/visual.spec.ts` is a table for this reason — adding a component means
-   adding a row, and the id appears exactly once.
-8. **Re-baselining Happens In The PR**: any change that legitimately alters
-   rendering turns the visual check red. Comment **`/update-snapshots`** on the
-   PR — it regenerates on Linux, verifies the suite passes against the new
-   baselines, commits them back to the branch, and reports what changed. No
-   merge required. `workflow_dispatch` still works for baselining `main`.
-   Caveat: the baseline commit is pushed with `GITHUB_TOKEN`, and GitHub does
-   not start workflow runs from those pushes, so the PR's own visual check keeps
-   its previous result until you re-run it or push again. The verification step
-   inside the update run is what tells you the new baselines are good.
-   Closing that last gap needs a push identity that is not `GITHUB_TOKEN` —
-   designed, with the exact token to create, in
-   [`docs/ci-dispatch-token.md`](./ci-dispatch-token.md). Not implemented;
-   nothing reads `CI_DISPATCH_TOKEN` yet.
+   should stay there. It counts components, not stories: **one representative
+   story per component**, because breadth across components is worth more than
+   depth within one. It also catches the reverse: an `id` in the spec that
+   Storybook no longer builds. `tests/visual.spec.ts` is a table for this reason
+   — adding a component means adding a row, and the id appears exactly once.
+8. **Nothing Is Re-baselined**: a change that alters rendering merges with its
+   evidence comment, and the next PR's "before" is this one's "after". There is
+   no approval step, no `/update-snapshots`, and no image to commit. If a
+   rendering change needs a decision, the reviewer makes it on the evidence, not
+   by approving a new picture.
 9. **Every CI Job Has A Ceiling, And Browser Installs Retry**: a job with no
    `timeout-minutes` inherits GitHub's six-hour default, and a run killed at
    that limit is reported as **`cancelled`**, not failed — a red mark that
@@ -172,9 +150,7 @@ The rules in `AGENTS.md` § *Conventions*, with the reasoning and the incidents 
 10. **Direct Push Protection**: direct pushes to `main` are blocked; every change
     arrives as a pull request. This is the rule the other nine hang off — squash
     merge, linear history and the required check are all settings on a branch
-    nothing can bypass. Note the one legitimate bot push, `update-snapshots.yml`
-    committing baselines back to a *feature* branch, which is why rule 8's caveat
-    exists rather than an exception here.
+    nothing can bypass.
 11. **Local Temp & Worktree Directory**: temporary files, local databases, scratch
     files and git worktrees go in the root `/temp/` directory, which is gitignored.
     One ignored directory rather than a growing list of patterns: a worktree is a

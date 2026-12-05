@@ -17,9 +17,9 @@ name: Full Regression
 # which caught `SwatchCompare` and `TokenTable` only on `main`, nine days after
 # they merged. Everything else in `ci.yml` already runs in full on every PR.
 #
-# Commits pushed with `GITHUB_TOKEN` (the `/update-snapshots` baselines) start
-# no workflow, so they get no status and the PR waits. Remove and re-add the
-# label to run the gate on them.
+# Commits pushed with `GITHUB_TOKEN` (a bot's commit) start no workflow, so
+# they get no status and the PR waits. Remove and re-add the label to run the
+# gate on them.
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]

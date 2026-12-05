@@ -384,6 +384,41 @@ interface FormatBytesOptions {
 
 declare function formatBytes(bytes: number, options?: FormatBytesOptions): string;
 
+declare const SHAPE_KINDS: readonly ["label", "title", "phrase", "figure", "line", "cell"];
+
+type ShapeKind = (typeof SHAPE_KINDS)[number];
+
+declare function shapeClass(kind: ShapeKind): string;
+
+interface ShapeBox {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+}
+
+interface ShapeNode {
+
+    slot: string | null;
+
+    shape: ShapeKind | null;
+
+    box: ShapeBox | null;
+    children: ShapeNode[];
+}
+interface CaptureShapeOptions {
+
+    geometry?: boolean;
+}
+
+declare function captureShape(root: Element, { geometry }?: CaptureShapeOptions): ShapeNode;
+interface FormatShapeOptions {
+
+    geometry?: boolean;
+}
+
+declare function formatShape(node: ShapeNode, { geometry }?: FormatShapeOptions): string;
+
 interface UseCopyToClipboardResult {
 
     copied: boolean;
@@ -4994,6 +5029,7 @@ export {
   CTASection,
   type CTASectionAccent,
   type CTASectionProps,
+  type CaptureShapeOptions,
   Card,
   type CardProps,
   type CardVariant,
@@ -5129,6 +5165,7 @@ export {
   type FlowRow,
   type FlowTone,
   type FormatBytesOptions,
+  type FormatShapeOptions,
   FreshnessIndicator,
   type FreshnessIndicatorProps,
   type FreshnessState,
@@ -5325,6 +5362,7 @@ export {
   SAMPLE_DUPLICATION_HUNKS,
   SAMPLE_METRICS_HUNKS,
   SEVERITY_ACCENTS,
+  SHAPE_KINDS,
   SLIDE_DECK_HOTKEYS,
   SLOTS,
   STATUS_APPEARANCE,
@@ -5357,6 +5395,9 @@ export {
   type Severity,
   SeverityBadge,
   type SeverityBadgeProps,
+  type ShapeBox,
+  type ShapeKind,
+  type ShapeNode,
   SiteFooter,
   type SiteFooterProps,
   SiteHeader,
@@ -5568,6 +5609,7 @@ export {
   buildRunTree,
   buildTrace,
   buttonGroupContext,
+  captureShape,
   childrenToText,
   clampToRange,
   cn,
@@ -5600,6 +5642,7 @@ export {
   formatRequests,
   formatServiceCount,
   formatServiceErrorRate,
+  formatShape,
   formatShare,
   formatTimeTick,
   formatTimestamp,
@@ -5652,6 +5695,7 @@ export {
   serviceEdgePath,
   serviceGraph,
   severityAccent,
+  shapeClass,
   shareAbove,
   slugify,
   sortAlerts,

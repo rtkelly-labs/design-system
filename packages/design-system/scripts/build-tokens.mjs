@@ -216,6 +216,13 @@ function polarityVariant(levels) {
   return `&:where(${inside}):not(:where(${excluded}))`;
 }
 
+/** `shape:` — inside the nearest `data-render`, when that one says `shape`. */
+function shapeVariant() {
+  const self = '[data-render="shape"]';
+  const other = `[data-render]:not(${self})`;
+  return `&:where(${self}, ${self} *):not(:where(${self} ${other}, ${self} ${other} *))`;
+}
+
 /**
  * The web Medium's geometry and time, as `--ds-*` custom properties.
  *
@@ -406,6 +413,12 @@ ${(['dark', 'light'])
 /* \`light:\` is not declared here: a level named \`light\` already declares it
  * above, and the two would be the same rule. \`dark:\` still spans polarity
  * rather than naming a level, which is why it survives the collapse. */`);
+
+  sections.push(`
+/* \`shape:\` — inside the nearest \`data-render="shape"\`, content draws as
+   fixed-size placeholders (\`src/lib/shape.ts\`, ADR 0008). */
+
+@custom-variant shape (${shapeVariant()});`);
 
   sections.push(`
 /* ==========================================================================

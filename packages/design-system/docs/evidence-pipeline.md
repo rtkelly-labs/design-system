@@ -88,12 +88,10 @@ Blocked by nothing.
 ### Piece 2 — before and after
 
 **Built as stills:** `.github/workflows/pr-evidence.yml` and
-`scripts/pr-evidence.mjs`. Against `main` it needs one Storybook build: it checks out the
-PR head, swaps in the merge base's committed baselines (rendered in the pinned
-image, and passing, or main could not have merged), and runs the visual suite
-once. A stacked PR's base branch is rendered too, because its committed
-baselines are only as current as its last `/update-snapshots`. Every mismatch is what the
-PR changes, every missing baseline is a story it adds. Images go to an orphan
+`scripts/pr-evidence.mjs`. No baseline is committed ([ADR 0009](./adr/0009-no-golden-images.md)),
+so it renders the PR's merge base in a worktree, then the head, in the same pinned
+image and job, with the visual suite's screenshot cases (`DS_EVIDENCE=1`). Every
+mismatch is what the PR changes, every case with no "before" is a story it adds. Images go to an orphan
 `evidence/pr-<n>` branch and one sticky comment per PR is edited in place. Runs
 on every PR push, on a `/evidence` comment, and on dispatch with `pr: <n>` for
 branches that predate it. Stacked PRs compare against their lower branch.
