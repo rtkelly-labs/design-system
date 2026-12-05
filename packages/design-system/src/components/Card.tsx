@@ -2,7 +2,7 @@ import { forwardRef } from 'react';
 import type { ReactNode, HTMLAttributes, CSSProperties } from 'react';
 import { cn } from '../lib/recipe';
 import { accentVar, semanticTokens } from '../lib/theme';
-import type { AccentToken } from '../lib/theme';
+import type { AccentToken, Weight } from '../lib/theme';
 
 
 /**
@@ -18,8 +18,11 @@ export type CardVariant = 'panel' | 'card';
  * How heavily the card is drawn. `strong` is the brand's 2px `border.strong` box. `quiet` is a
  * 1px `border.default` frame, for a card that sits beside or inside other boxes and should not
  * compete with the one that matters — see `docs/edge-hierarchy.md`. The accent stripe is kept.
+ *
+ * The card writes it as `data-weight`, so a `Badge` or `Button` inside follows the card rather
+ * than being set one by one. See {@link Weight}.
  */
-export type CardWeight = 'strong' | 'quiet';
+export type CardWeight = Weight;
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   /**
@@ -166,6 +169,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
   if (form === 'panel') {
     return (
       <div data-slot="card"
+        data-weight={weight}
         ref={ref}
         className={cn(className)}
         style={{ ...baseCardStyle, padding: '1.5rem' }}
@@ -217,7 +221,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
   const computedFilename = filename || (title ? `${title.toLowerCase().replace(/\s+/g, '_')}.md` : 'card.md');
 
   return (
-    <div data-slot="card" ref={ref} className={cn('p-4 md:w-1/2', className)} style={{ maxWidth: '544px' }} {...props}>
+    <div data-slot="card" data-weight={weight} ref={ref} className={cn('p-4 md:w-1/2', className)} style={{ maxWidth: '544px' }} {...props}>
       <div
         style={{
           height: '100%',

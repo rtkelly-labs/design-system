@@ -207,6 +207,17 @@ function levelVariant(level) {
   return `&:where(${self}, ${self} *):not(:where(${self} ${other}, ${self} ${other} *))`;
 }
 
+/**
+ * The nearest-ancestor test again, for `data-weight`. A molecule says whether it
+ * is drawn strong or quiet and the atoms inside follow it, so the variant has
+ * to match the closest declaration, exactly as a Level does.
+ */
+function weightVariant(weight) {
+  const self = `[data-weight="${weight}"]`;
+  const other = `[data-weight]:not(${self})`;
+  return `&:where(${self}, ${self} *):not(:where(${self} ${other}, ${self} ${other} *))`;
+}
+
 /** The same test, for a set of levels — used for the polarity variants. */
 function polarityVariant(levels) {
   const selves = levels.map((level) => `[data-theme="${level}"]`);
@@ -402,6 +413,10 @@ ${(['dark', 'light'])
   })
   .map((polarity) => `@custom-variant ${polarity} (${polarityVariant(byPolarity(polarity))});`)
   .join('\n')}
+
+/* Weight: how heavily a molecule is drawn. See \`Weight\` in lib/theme.ts for the
+ * decision. Colour and shadow only: a quiet atom keeps its box. */
+${['strong', 'quiet'].map((weight) => `@custom-variant ${weight} (${weightVariant(weight)});`).join('\n')}
 
 /* \`light:\` is not declared here: a level named \`light\` already declares it
  * above, and the two would be the same rule. \`dark:\` still spans polarity
