@@ -225,3 +225,42 @@ describe('level variants match the nearest themed ancestor', () => {
     }
   });
 });
+
+/**
+ * `strong:` and `quiet:` follow the nearest `data-weight`, as the Level variants
+ * follow the nearest `data-theme`. A strong card inside a quiet section is
+ * strong, and its atoms with it.
+ */
+describe('weight variants match the nearest declared weight', () => {
+  const variant = (weight: string): string => {
+    const line = css.split('\n').find((l) => l.startsWith(`@custom-variant ${weight} (`));
+    if (!line) throw new Error(`no @custom-variant for ${weight}`);
+    return line.slice(`@custom-variant ${weight} (`.length, -2).replaceAll('&', '*');
+  };
+  const leafIn = (...weights: string[]): Element => {
+    const root = document.createElement('div');
+    let at: Element = root;
+    for (const weight of weights) {
+      const box = document.createElement('div');
+      box.setAttribute('data-weight', weight);
+      at.appendChild(box);
+      at = box;
+    }
+    const leaf = document.createElement('span');
+    at.appendChild(leaf);
+    document.body.appendChild(root);
+    return leaf;
+  };
+
+  it.each([
+    ['nothing declared', [], null],
+    ['a quiet molecule', ['quiet'], 'quiet'],
+    ['a strong card inside a quiet section', ['quiet', 'strong'], 'strong'],
+    ['a quiet card inside a strong one', ['strong', 'quiet'], 'quiet'],
+  ] as const)('%s', (_, chain, expected) => {
+    const leaf = leafIn(...chain);
+    for (const weight of ['strong', 'quiet']) {
+      expect(leaf.matches(variant(weight)), `${weight} variant on ${chain.join(' > ') || 'bare'}`).toBe(weight === expected);
+    }
+  });
+});
