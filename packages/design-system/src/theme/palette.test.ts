@@ -161,3 +161,26 @@ describe('Role -> Hue agreement', () => {
     expect(failures[0]?.expected).toBe(LEVELS.midnight.palette.pink);
   });
 });
+
+describe('aliases match across Levels', () => {
+  // One Role borrowing another's colour is an alias. Every Level makes the
+  // same ones, so a component that looks right on one is not surprised on the
+  // other.
+  it.each(THEME_LEVELS)('%s: info is accent.primary, and the deltas follow their intents', (level) => {
+    const def = LEVELS[level];
+    expect(def.intent.info).toBe(def.accent.primary);
+    expect(def.intentHue.info).toBe(def.accentHue.primary);
+    expect(def.delta.added).toBe(def.intent.success);
+    expect(def.delta.removed).toBe(def.intent.danger);
+  });
+
+  it.each(THEME_LEVELS)('%s: no accent shares a colour or a Hue with success, warning or danger', (level) => {
+    const def = LEVELS[level];
+    for (const accent of ['primary', 'secondary', 'tertiary', 'quiet'] as const) {
+      for (const intent of ['success', 'warning', 'danger'] as const) {
+        expect(def.accent[accent], `${accent} vs ${intent}`).not.toBe(def.intent[intent]);
+        expect(def.accentHue[accent], `${accent} vs ${intent}`).not.toBe(def.intentHue[intent]);
+      }
+    }
+  });
+});

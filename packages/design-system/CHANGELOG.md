@@ -18,6 +18,8 @@ default was wanted, and re-baseline anything showing a button. New: `variant="da
 in development when a danger button sits beside a same-hue one. Modal and AlertDialog footers
 are ButtonGroups. `sm` is 40px tall, as measured.
 
+Aliases now match on both Levels: no accent shares a colour with `intent.success`, `intent.warning` or `intent.danger`; `intent.info` is `accent.primary`; `delta.added` is `intent.success` and `delta.removed` is `intent.danger`. On midnight `intent.warning` is orange (`#ff8c00`, was `accent.secondary`'s yellow) and `intent.danger` is red (`#ff586e`, was `accent.tertiary`'s pink, #398). On sketch `accent.secondary` is magenta (`#a300ad`, was success green) and `accent.tertiary` is cyan (`#006675`, was danger red). Re-baseline anything showing a warning or danger on midnight, or a secondary or tertiary accent on sketch. Nothing collides with danger any more, so the `ButtonGroup` story `HueCollision` is now `DangerBesideAccent`.
+
 `BarChart` with `onBarClick` renders `role="group"` with bar buttons named "LABEL: VALUE" instead of `role="img"`. Update any test that finds that chart by `img` role. Without `onBarClick` the bars no longer show a pointer cursor or hover fade.
 
 ## 0.20.0
