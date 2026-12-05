@@ -148,8 +148,8 @@ Colour is the one axis with a machine-checkable definition of correct, so it is 
 | text, `accent`, `intent` | 4.5:1 | WCAG AA |
 | **`palette`** | **5.5:1** | above AA on purpose — an editor draws selection, diff and find-match backgrounds *behind* the same tokens, and a palette solved to exactly 4.5 has no room left to tint the ground |
 | `palette.bright` | 4.5:1 | emphasis, not body text |
-| `border.strong`, `border.default` | 3:1 | non-text UI, WCAG 1.4.11 |
-| `border.subtle` | 1.4:1 | decorative hairline — must be visible, not accessible |
+| `border.strong`, `border.default` | 3:1 | non-text UI, WCAG 1.4.11: a frame, the outline of a control, the rule under a table header |
+| `border.subtle` | 1.4:1 | a plain divider between two regions, and decorative hairlines — must be visible, not accessible |
 
 **Separation is measured in OKLab ΔE, not luma.** Solving a set of hues to the same contrast
 against one ground equalises their luma by construction — the measured spread across these ten
