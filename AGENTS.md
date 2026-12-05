@@ -15,6 +15,7 @@ pnpm start                   # serve out/ at http://localhost:8132
 pnpm judge experiments/<id>.json   # blind session at http://localhost:8130
 pnpm report experiments/<id>.json  # win rates, position bias, ranking
 pnpm test                    # harness unit tests (node --test)
+pnpm cards                   # every design-choice card as PNGs in temp/cards/ (needs pnpm start running)
 pnpm check:parity            # the latest release built from git packs to the registry's tarball, byte for byte
 pnpm lint && pnpm typecheck && pnpm check:tokens
 ```
@@ -38,9 +39,15 @@ installed as a packed tarball (`temp/design-system.tgz`), exactly as npm consume
 4. **A sample is registered in two places, one file each.** Metadata in `src/samples/registry.ts`,
    the renderer in `src/samples/index.tsx`, keyed by the same slug. `local` samples live under
    `src/apps/<slug>/`; `package` samples render a composition the package exports and are changed in
-   design-system, not here.
+   design-system, not here. Every sample has a `group`, which is how the index sorts it: `pages`
+   (whole product pages), `tiers` (`src/tiers/`), `cards` (`src/cards/`) or `proposals`
+   (`src/proposals/`).
 5. **Colour by role, budget zero.** `pnpm check:tokens` runs the package's own `scanTokenRules` over
-   `src/`. No hex, no hue classes, no `dark:` for a level.
+   `src/`. No hex, no hue classes, no `dark:` for a level. The one exemption is
+   `src/proposals/candidates.ts`: colours under comparison that the package does not hold yet. A
+   proposal applies them as custom properties on an element that also carries `data-theme`
+   (`src/proposals/Scope.tsx`), never as classes. When a candidate is accepted it is written into
+   design-system and deleted from that file; when it is rejected it is deleted.
 6. **The harness pins the level and hides the bar through the URL.** `?level=<level>` and `?embed=1`
    are read by the head script in `src/app/initScript.ts` before first paint. Keep both working:
    each pane is a different origin and cannot share `localStorage`.
@@ -52,6 +59,20 @@ installed as a packed tarball (`temp/design-system.tgz`), exactly as npm consume
    `DS_SAMPLES_CACHE`): a design-system clone, one worktree and tarball per commit, and one samples
    worktree per variant build. A worktree nested in this checkout would resolve this repo's
    `node_modules` and config. Delete the folder to reclaim the space; everything in it is rebuilt.
+
+## Tiers, cards and proposals
+
+- **Tiers** (`src/tiers/`). `manifest.ts` defines the six tiers (tokens, atoms, molecules, organisms,
+  templates, pages) by what each is allowed to know, and puts each of the package's components on
+  one. The names are type-checked against the installed package, so a rename fails `pnpm typecheck`.
+  `/atomic-ladder/` follows one API-key row up all six.
+- **Cards** (`src/cards/`). One design choice per frame, drawn from the installed package at a fixed
+  size (`formats.ts`: 16:9, 4:5, 1:1). `?format=<format>` pins the frame as `?level=` pins the Level.
+  `pnpm cards [base-url]` captures every card on every Level in every format to `temp/cards/` at
+  twice the frame size, from a served build (`pnpm build && pnpm start`). A card states its numbers
+  from the package (`LEVELS`, `contrastRatio`), so it changes when the package does.
+- **Proposals** (`src/proposals/`). Candidates side by side, each with its measurements, before
+  anything is written into design-system. A proposal page draws its own Level, whatever the page is on.
 
 ## Experiments
 
