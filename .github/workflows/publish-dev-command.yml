@@ -1,15 +1,18 @@
 name: Publish dev version (command)
 
-# Comment `/publish-dev` on a PR to publish that branch to npm as
+# Comment `/publish-dev` on a PR to STAGE that branch on npm as
 # `<version>-dev.<pr>.<short-sha>` under the `dev` dist-tag, for trialling
-# design-system changes in a consumer (e.g. the blog) before merging:
+# design-system changes in a consumer (e.g. the blog) before merging. A staged
+# version is not installable: a maintainer approves it with 2FA first
+# (`npm stage approve <stage-id>`, or the Staged Packages tab on npmjs.com).
+# Then:
 #
 #   pnpm add @rtkelly-labs/design-system@<exact-version>   # pin the build
 #   pnpm add @rtkelly-labs/design-system@dev               # latest dev build
 #
 # npm trusted publishing only trusts publish-package.yml, so this workflow
-# doesn't publish itself — it dispatches publish-package.yml on the PR's head
-# branch with dev=true and reports back on the PR.
+# doesn't stage anything itself — it dispatches publish-package.yml on the PR's
+# head branch with dev=true. That workflow comments the stage id on the PR.
 #
 # Human-gated: only OWNER/MEMBER/COLLABORATOR comments trigger it.
 
@@ -26,7 +29,7 @@ permissions:
 
 jobs:
   publish-dev:
-    name: Dispatch dev publish
+    name: Dispatch dev staging
     if: >-
       github.event.issue.pull_request &&
       startsWith(github.event.comment.body, '/publish-dev') &&
@@ -92,9 +95,11 @@ jobs:
             const prNum = context.issue.number;
             const runsUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/workflows/publish-package.yml`;
             const body = [
-              `### 🚀 Dev publish dispatched for \`${ref}\` @ \`${sha}\``,
+              `### Dev build of \`${ref}\` @ \`${sha}\` is being staged`,
               '',
-              `Watch the [publish workflow](${runsUrl}) — once green, install with:`,
+              `Watch the [staging workflow](${runsUrl}). When it is green it comments the stage id here.`,
+              'The build is not installable until a maintainer approves it with 2FA',
+              '(`npm stage approve <stage-id>`, or the Staged Packages tab on npmjs.com). After that:',
               '',
               '```bash',
               `pnpm add @rtkelly-labs/design-system@dev            # latest dev build`,
