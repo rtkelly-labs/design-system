@@ -39,5 +39,5 @@ and the review report's measurement tables both use them.
 the merge status panel (headline, reason, checks and reviews tallied worst first) and the
 comparison verdict; before, it ended on the verdict band and the merge state sat in the side
 rail, below the whole conversation, more than a screen down. Census at 1280 px, before → after: frames 28 → 25, ink 16.2‰ → 13.9‰,
-heavy panels 1 → 1. Heavy edge share rose 0.113 → 0.148: the status panel's coloured rule is
+strong panels 1 → 1. Heavy edge share rose 0.113 → 0.148: the status panel's coloured rule is
 the one heavy edge the page is meant to have.

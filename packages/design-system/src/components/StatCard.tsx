@@ -1,7 +1,7 @@
 import type { ElementType } from 'react';
 import { accentHoverEdgeClass, accentTextClass } from '../lib/accentClasses';
 import { cn } from '../lib/recipe';
-import type { AccentToken } from '../lib/theme';
+import type { AccentToken, Weight } from '../lib/theme';
 
 /**
  * Accepted accents. Widened from the four palette names to the full role set;
@@ -25,7 +25,12 @@ export interface StatCardProps {
   subtitle?: string;
   icon?: ElementType<{ className?: string }>;
   accent?: StatCardAccent;
-  /** `boxed` by default. `quiet` for a card in a row of cards. */
+  /**
+   * `strong` by default: the 2px panel. `quiet` for a card in a row of cards.
+   * Written as `data-weight`, so atoms inside follow it. See {@link Weight}.
+   */
+  weight?: Weight;
+  /** @deprecated Use `weight`: `boxed` is `strong`, `quiet` is `quiet`. */
   appearance?: StatCardAppearance;
   className?: string;
 }
@@ -49,13 +54,15 @@ export function StatCard({
   subtitle,
   icon: Icon,
   accent = 'primary',
-  appearance = 'boxed',
+  weight,
+  appearance,
   className,
 }: StatCardProps) {
+  const resolved: Weight = weight ?? (appearance === 'quiet' ? 'quiet' : 'strong');
   return (
-    <div data-slot="stat-card"
+    <div data-slot="stat-card" data-weight={resolved}
       className={cn(
-        appearance === 'boxed'
+        resolved === 'strong'
           ? ['bg-surface-raised border-2 border-edge-strong p-6 transition-all duration-200', accentHoverEdgeClass(accent)]
           : 'border-l border-dashed border-edge-subtle px-6 py-4 first:border-l-0 first:pl-0',
         className,

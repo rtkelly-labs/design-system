@@ -1,16 +1,24 @@
 import type React from 'react';
 import { AlertCircle, CheckCircle2, Info, AlertTriangle } from 'lucide-react';
 import { semanticTokens } from '../lib/theme';
+import type { Weight } from '../lib/theme';
 
 export interface NoteBlockProps {
   type?: 'note' | 'tip' | 'warning' | 'important';
   title?: string;
+  /**
+   * DECISION (owner, 2026-12): `quiet` by default, a coloured rule down the
+   * left edge. `strong` is the framed box with the offset shadow, for the one
+   * note a page cannot let the reader miss.
+   */
+  weight?: Weight;
   children: React.ReactNode;
 }
 
 export const NoteBlock: React.FC<NoteBlockProps> = ({
   type = 'note',
   title,
+  weight = 'quiet',
   children
 }) => {
   const getStyle = () => {
@@ -50,13 +58,17 @@ export const NoteBlock: React.FC<NoteBlockProps> = ({
   const Icon = config.icon;
 
   return (
-    <div data-slot="note-block"
+    <div data-slot="note-block" data-weight={weight}
       style={{
         margin: '1.5rem 0',
         padding: '1.25rem 1.5rem',
-        border: `2px solid ${config.borderColor}`,
-        backgroundColor: semanticTokens.surface.base,
-        boxShadow: `4px 4px 0px 0px ${config.borderColor}`,
+        ...(weight === 'strong'
+          ? {
+              border: `2px solid ${config.borderColor}`,
+              backgroundColor: semanticTokens.surface.base,
+              boxShadow: `4px 4px 0px 0px ${config.borderColor}`,
+            }
+          : { borderLeft: `4px solid ${config.borderColor}` }),
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.6rem' }}>

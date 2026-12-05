@@ -188,6 +188,7 @@ the opposite of `midnight`. No gate can currently see this; it is tracked in #81
 | **Shadows** | Hard offsets, never blurred: `2px 2px 0`, `4px 4px 0`, `6px 6px 0`, in `--ds-shadow-color`. Per-role variants exist so a card can lift in its own accent without naming a hue. |
 | **Borders** | 2px is the load-bearing weight. Edges are drawn, not implied. |
 | **Glow** | `--shadow-glow-accent` exists and is for the neon surfaces only. Not for UI chrome. |
+| **Weight** | A molecule is drawn `strong` (2px frame, offset shadow) or `quiet` (a thin rule, no shadow), set with its `weight` prop and written as `data-weight` so the atoms inside follow. Strong is spent sparingly: at most two strong panels a screen. Code blocks and notes are quiet unless a page says otherwise. |
 
 ## 7. Type
 

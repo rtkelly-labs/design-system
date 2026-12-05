@@ -3,7 +3,7 @@
  * Fold an edge census into `tests/edges.baseline.json`.
  *
  *   pnpm edges:census                   clear temp/edges/, then measure asserted stories into it
- *   node scripts/edges-baseline.mjs     record heavy panels and depth per story
+ *   node scripts/edges-baseline.mjs     record strong panels and depth per story
  *
  * Re-record on purpose, in the PR that changes a story's edges, the way `/update-snapshots`
  * re-baselines pixels: the diff of the JSON is the change under review. A story the census did
@@ -22,11 +22,11 @@ const FILE = path.join(ROOT, 'tests', 'edges.baseline.json');
 const baseline = JSON.parse(readFileSync(FILE, 'utf8'));
 let changed = 0;
 for (const name of readdirSync(CENSUS).filter((f) => f.endsWith('.json'))) {
-  const { heavyPanels, maxDepth } = JSON.parse(readFileSync(path.join(CENSUS, name), 'utf8'));
+  const { strongPanels, maxDepth } = JSON.parse(readFileSync(path.join(CENSUS, name), 'utf8'));
   const id = name.slice(0, -'.json'.length);
   const before = baseline[id];
-  if (!before || before.heavyPanels !== heavyPanels || before.maxDepth !== maxDepth) changed += 1;
-  baseline[id] = { heavyPanels, maxDepth };
+  if (!before || before.strongPanels !== strongPanels || before.maxDepth !== maxDepth) changed += 1;
+  baseline[id] = { strongPanels, maxDepth };
 }
 const sorted = Object.fromEntries(Object.keys(baseline).sort().map((id) => [id, baseline[id]]));
 writeFileSync(FILE, `${JSON.stringify(sorted, null, 2)}\n`);

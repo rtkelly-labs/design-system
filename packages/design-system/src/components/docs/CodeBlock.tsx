@@ -5,6 +5,7 @@ import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
 import { cn } from '../../lib/recipe';
+import type { Weight } from '../../lib/theme';
 
 export interface CodeBlockProps extends HTMLAttributes<HTMLPreElement> {
   children: ReactNode;
@@ -22,6 +23,13 @@ export interface CodeBlockProps extends HTMLAttributes<HTMLPreElement> {
    * inside a tab panel attaches without the author knowing the prop exists.
    */
   attached?: boolean;
+  /**
+   * DECISION (owner, 2026-12): code is read, not glanced at, so a block is
+   * `quiet` unless the page says otherwise: a thin rule on a sunken ground.
+   * `strong` is the 2px frame, for the one block a page is about. A block
+   * attached under a `CodeTabs` strip is `strong`, to meet the strip's edge.
+   */
+  weight?: Weight;
 }
 
 /**
@@ -37,6 +45,19 @@ export const CodeBlockAttachment = createContext(false);
  * to a `recipe`, the override has to be inline. Delete this with the migration.
  */
 const ATTACHED_STYLE: CSSProperties = { marginTop: 0, borderTopWidth: 0 };
+
+/**
+ * The quiet drawing: a thin rule on a sunken ground, labels in muted ink, so
+ * the code is the brightest thing in its own box. Custom properties that
+ * `prose.css` reads, for the reason given above; the stylesheet's fallbacks are
+ * the strong drawing.
+ */
+const QUIET_STYLE = {
+  '--codeblock-edge': '1px solid var(--ds-border-subtle)',
+  '--codeblock-ground': 'var(--ds-surface-sunken)',
+  '--codeblock-label': 'var(--ds-text-muted)',
+  '--codeblock-label-weight': '500',
+} as CSSProperties;
 
 /**
  * Fenced code block with a copy button and an optional filename bar.
@@ -55,11 +76,17 @@ export function CodeBlock({
   language,
   copyable = true,
   attached,
+  weight,
   className = '',
   ...rest
 }: CodeBlockProps) {
   const attachedByContext = useContext(CodeBlockAttachment);
   const isAttached = attached ?? attachedByContext;
+  const resolvedWeight: Weight = weight ?? (isAttached ? 'strong' : 'quiet');
+  const style: CSSProperties = {
+    ...(resolvedWeight === 'quiet' ? QUIET_STYLE : null),
+    ...(isAttached ? ATTACHED_STYLE : null),
+  };
   const preRef = useRef<HTMLPreElement>(null);
   const { copied, copy } = useCopyToClipboard();
 
@@ -71,8 +98,9 @@ export function CodeBlock({
   return (
     <div data-slot="code-block"
       className={cn('docs-codeblock', className)}
-      style={isAttached ? ATTACHED_STYLE : undefined}
+      style={style}
       data-attached={isAttached ? 'true' : undefined}
+      data-weight={resolvedWeight}
     >
       {(title || language) && (
         <div className="docs-codeblock-bar">

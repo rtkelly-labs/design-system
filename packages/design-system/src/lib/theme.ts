@@ -117,8 +117,15 @@ export type HueRef = Hue | 'neutral';
  *
  * Weight changes colour and shadow only. A quiet atom occupies the same box.
  *
- * `strong` is still the default everywhere so nothing moves on merge. The
- * intent is that `quiet` becomes the default once every component has both
+ * DECISION (owner, 2026-12): `weight` is the one word for this. `Card`,
+ * `StatCard`, `Table`, `CodeBlock` and `NoteBlock` take it; older spellings
+ * (`StatCard`/`Table` `appearance`) resolve to it. `Button`'s `quiet` variant
+ * is a colour (neutral ink, no fill) and not a weight, and `accent.quiet` is a
+ * grey. The edge census counts "strong panels".
+ *
+ * `strong` is the default except where the content is read at length:
+ * `CodeBlock` and `NoteBlock` are `quiet` unless told otherwise. The intent is
+ * that `quiet` becomes the default everywhere once every component has both
  * drawings; that release is breaking.
  */
 export type Weight = 'strong' | 'quiet';

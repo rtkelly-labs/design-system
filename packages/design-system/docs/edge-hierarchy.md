@@ -21,7 +21,7 @@ style, so it sees what a reader sees whatever wrote the class.
 |---|---|
 | side | a border edge that is drawn, opaque, and at least 1.15:1 against the ground behind it |
 | frame | an element with three or four visible sides — a box. Table cells are not counted as frames, but their edges count toward ink and the heavy share |
-| heavy panel | a frame of at least 15,000 px² whose sides are all ≥2px and ≥3:1 (WCAG's non-text floor), or any frame that size with a hard offset shadow. A card, not a tag — and not a control: buttons and fields are frames but never heavy panels, because their edge is the affordance and every benchmark system draws them as heavily |
+| strong panel | a frame of at least 15,000 px² whose sides are all ≥2px and ≥3:1 (WCAG's non-text floor), or any frame that size with a hard offset shadow. A card, not a tag — and not a control: buttons and fields are frames but never strong panels, because their edge is the affordance and every benchmark system draws them as heavily |
 | depth | how many frames enclose a frame: 0 on the page, 1 for a box in a box |
 | heavy edge share | of all visible border length, the share drawn ≥2px and ≥3:1 |
 | ink | border pixel area per thousand pixels of surface |
@@ -44,7 +44,7 @@ them at the gate's 1280px viewport. The pages are shaped like this package's: a 
   so its two pages are written from those documented class patterns — the one benchmark here
   whose markup is ours rather than the system's.
 
-| System | Page | Heavy panels | Depth | Frames / screen | Heavy panels / screen | Heavy edge share | Ink ‰ |
+| System | Page | Strong panels | Depth | Frames / screen | Strong panels / screen | Heavy edge share | Ink ‰ |
 |---|---|---:|---:|---:|---:|---:|---:|
 | GOV.UK Frontend | check answers | 0 | 0 | 1.4 | 0 | 0.117 | 14 |
 | GOV.UK Frontend | checks and tasks | 1 | 0 | 1.5 | 0.7 | 0.291 | 21 |
@@ -71,8 +71,8 @@ The asserted stories at the first census (180; the set has grown since, and `pnp
 
 | | Median | 90th percentile | Max |
 |---|---:|---:|---:|
-| Heavy panels | 1 | 2.1 | 11 |
-| Heavy panels / screen | 1 | 2.1 | 6 |
+| Strong panels | 1 | 2.1 | 11 |
+| Strong panels / screen | 1 | 2.1 | 6 |
 | Depth | 0 | 1 | 2 |
 | Frames / screen | 2 | 9 | 26 |
 | Heavy edge share | 1.0 | 1.0 | 1.0 |
@@ -88,7 +88,7 @@ its own.
 The same function, run on the review pages as they were before and after the edges were
 stepped down (commits `cf23c92` and `1a7796e`):
 
-| Story | Heavy panels | / screen | Heavy edge share |
+| Story | Strong panels | / screen | Heavy edge share |
 |---|---:|---:|---:|
 | `SaaS/ReviewReport`, before | 14 | 4.8 | 0.672 |
 | `SaaS/ReviewReport`, after | 1 | 0.3 | 0.222 |
@@ -101,10 +101,10 @@ agrees with the eye, which is what makes it worth gating.
 
 ## Other elements
 
-Ranked by heavy panels a screen, the compositions furthest from the benchmark, as they stand after
+Ranked by strong panels a screen, the compositions furthest from the benchmark, as they stand after
 the changes below:
 
-| Story | Heavy panels | / screen | Depth | Why |
+| Story | Strong panels | / screen | Depth | Why |
 |---|---:|---:|---:|---|
 | `Components/Marketing/PricingGrid` | 6 | 6.0 | 1 | three tiers, each a strong box; the story does not use `weight` |
 | `Docs/Figures/DrawingSheet` | 5–6 | 5.0–5.4 | **2** | the only story nested two deep: a sheet, a frame, a box |
@@ -117,7 +117,7 @@ the changes below:
 And the primitives that are heavy by default, which is where those pages get their weight:
 `Card`, `StatCard`, `NoteBlock`, `IndexedSection`, `PricingTier`, `Feature`, `Hero`,
 `CTASection`, `TLDR`, a grid `DataTable`, `CodeBlock`, `Terminal`, and `FigureFrame` (its dashed
-edge is 2px strong, so it counts). At that census, 102 of the 180 stories carried at least one heavy panel; 78 carried
+edge is 2px strong, so it counts). At that census, 102 of the 180 stories carried at least one strong panel; 78 carried
 none.
 
 `VerdictBand/AllOutcomes` and `Foundations/ThemeLadder` also rank high, and are not problems:
@@ -144,7 +144,7 @@ figures), and `Card weight="quiet"` (a 1px `border.default` frame that keeps the
 which `Feature` and `PricingTier` pass through. Defaults are unchanged, so a consumer that does
 not opt in renders exactly as before.
 
-| Story | Change | Heavy panels |
+| Story | Change | Strong panels |
 |---|---|---:|
 | `ReportDocument` — quality gate | stat cards as one ruled strip; `DataTable appearance="quiet"` | 7 → 3 |
 | `AdminDashboard` — finance console | stat cards as one ruled strip; the grid table stays, it is the page's data | 4 → 1 |
@@ -157,7 +157,7 @@ Before this change `SaasLandingPage` had three heavy objects: the double-ruled h
 shadowed terminal, and the recommended plan. Three ways to keep one, mocked by overriding styles
 in the browser and measured the same way against that earlier state:
 
-| Option | What changes | Heavy panels | / screen | Heavy edge share |
+| Option | What changes | Strong panels | / screen | Heavy edge share |
 |---|---|---:|---:|---:|
 | before (all three heavy) | — | 3 | 1.4 | 0.68 |
 | A — the terminal leads | headline unboxed, the secondary hero button loses its shadow | 2 | 1.0 | 0.63 |
@@ -172,7 +172,7 @@ each option moves it.
 **A is applied** to `SaasLandingPage`: its hero passes `framed={false}`, so the deploy terminal is
 the hero's one heavy object. Both hero buttons keep their press shadow — mocked flat, the
 secondary action looked unlike every other button on the page, which reads as a defect rather
-than as hierarchy, and controls are not heavy panels anyway. The page carries two heavy
+than as hierarchy, and controls are not strong panels anyway. The page carries two heavy
 objects — the terminal and the recommended plan — at 0.9 a screen. The right answer depends on
 the page: `Hero` and `PageTitle` keep the frame by default, and a page whose headline is the point
 leaves it on.
@@ -180,9 +180,9 @@ leaves it on.
 ## The gate
 
 `pnpm test:edges` (`tests/edges.spec.ts`) measures every asserted story on `midnight` and holds
-two numbers as a ratchet against `tests/edges.baseline.json`: heavy panels, and depth. A story may
+two numbers as a ratchet against `tests/edges.baseline.json`: strong panels, and depth. A story may
 not rise above its record. A story with no record — a new one — is held to the benchmark's shape
-with a little room for the brand: **at most two heavy panels, and no box deeper than a box in a
+with a little room for the brand: **at most two strong panels, and no box deeper than a box in a
 box.**
 
 It runs in CI's `visual` job beside `test:a11y`, on the same Storybook build and browser.

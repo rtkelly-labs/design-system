@@ -12,7 +12,7 @@ import { waitForStoryRendered } from './story-ready';
  * Every asserted story is measured on `midnight` with `measureEdges` (see `edges.ts` for what
  * counts). Two numbers gate, as a ratchet against `edges.baseline.json`:
  *
- *   - **heavy panels** — 2px, 3:1 boxes of card size or larger, or anything with a hard offset
+ *   - **strong panels** — 2px, 3:1 boxes of card size or larger, or anything with a hard offset
  *     shadow. The brand's emphasis device; it reads as emphasis only while it is rare;
  *   - **depth** — boxes inside boxes. Each level is a frame the eye has to resolve.
  *
@@ -34,7 +34,7 @@ const CENSUS = process.env.EDGES_CENSUS === '1';
  * at most one level deep. The brand is heavier on purpose, so a new story may carry two — the
  * object it is about and one more — but nothing deeper than a box in a box.
  */
-export const LIMITS = { heavyPanels: 2, maxDepth: 1 } as const;
+export const LIMITS = { strongPanels: 2, maxDepth: 1 } as const;
 
 const VISUAL_SPEC = readFileSync(path.join(ROOT, 'tests/visual.spec.ts'), 'utf8');
 
@@ -46,7 +46,7 @@ function assertedStoryIds(): string[] {
 /** Every `id:` property in the visual spec other than the `VisualCase` type's own `id: string`. */
 const idProperties = () => [...VISUAL_SPEC.matchAll(/\bid: (?!string;)/g)].length;
 
-type Recorded = Pick<EdgeCensus, 'heavyPanels' | 'maxDepth'>;
+type Recorded = Pick<EdgeCensus, 'strongPanels' | 'maxDepth'>;
 const baseline: Record<string, Recorded> = JSON.parse(readFileSync(path.join(ROOT, 'tests/edges.baseline.json'), 'utf8'));
 
 test.describe('Edge hierarchy', () => {
@@ -84,7 +84,7 @@ test.describe('Edge hierarchy', () => {
 
       const limit = baseline[id] ?? LIMITS;
       const where = baseline[id] ? 'its recorded baseline' : 'the limit for a new story';
-      expect(census.heavyPanels, `${id}: heavy panels above ${where}`).toBeLessThanOrEqual(limit.heavyPanels);
+      expect(census.strongPanels, `${id}: strong panels above ${where}`).toBeLessThanOrEqual(limit.strongPanels);
       expect(census.maxDepth, `${id}: boxes nested deeper than ${where}`).toBeLessThanOrEqual(limit.maxDepth);
     });
   }

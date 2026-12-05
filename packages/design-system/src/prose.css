@@ -168,10 +168,14 @@ html {
    Code block
    ========================================================================== */
 
+/*
+ * The `--codeblock-*` properties are set by `CodeBlock` for its quiet weight;
+ * each fallback is the strong drawing.
+ */
 .docs-codeblock {
   margin: 1.5rem 0;
-  border: 2px solid var(--ds-border-strong);
-  background-color: var(--ds-surface-base);
+  border: var(--codeblock-edge, 2px solid var(--ds-border-strong));
+  background-color: var(--codeblock-ground, var(--ds-surface-base));
 }
 
 .docs-codeblock-bar {
@@ -180,19 +184,19 @@ html {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.4rem 0.85rem;
-  border-bottom: 2px solid var(--ds-border-strong);
+  border-bottom: var(--codeblock-edge, 2px solid var(--ds-border-strong));
   font-family: var(--ds-font-mono);
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: var(--codeblock-label-weight, 700);
   text-transform: uppercase;
 }
 
 .docs-codeblock-title {
-  color: var(--ds-accent-secondary);
+  color: var(--codeblock-label, var(--ds-accent-secondary));
 }
 
 .docs-codeblock-lang {
-  color: var(--ds-accent-tertiary);
+  color: var(--codeblock-label, var(--ds-accent-tertiary));
 }
 
 .docs-codeblock-body {

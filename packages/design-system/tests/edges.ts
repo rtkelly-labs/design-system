@@ -15,9 +15,9 @@
  *     out of the frame count (a grid table would otherwise score one box per cell) but their
  *     edges still count toward ink and the heavy share;
  *   - a frame is **heavy** when every visible side is at least 2px and 3:1 against its ground,
- *     the WCAG non-text floor, and a **heavy panel** is a heavy frame of at least 15,000 px²: a
- *     card, not a tag. A hard offset shadow (no blur) makes any frame of that size a heavy panel.
- *     Controls — buttons, fields, comboboxes — are frames but never heavy panels: their edge is
+ *     the WCAG non-text floor, and a **strong panel** is a heavy frame of at least 15,000 px²: a
+ *     card, not a tag. A hard offset shadow (no blur) makes any frame of that size a strong panel.
+ *     Controls — buttons, fields, comboboxes — are frames but never strong panels: their edge is
  *     the affordance, and every benchmark system draws them just as heavily;
  *   - **depth** is how many frames enclose a frame: 0 for a box on the page, 1 for a box in a box.
  *
@@ -33,7 +33,7 @@ export interface EdgeCensus {
   height: number;
   frames: number;
   heavyFrames: number;
-  heavyPanels: number;
+  strongPanels: number;
   shadowed: number;
   maxDepth: number;
   /** Share of all visible border length drawn at ≥2px and ≥3:1, 0–1. */
@@ -41,7 +41,7 @@ export interface EdgeCensus {
   /** Border pixel area per thousand pixels of surface. */
   inkPermille: number;
   framesPerScreen: number;
-  heavyPanelsPerScreen: number;
+  strongPanelsPerScreen: number;
 }
 
 export function measureEdges(rootSelector: string): EdgeCensus {
@@ -91,14 +91,14 @@ export function measureEdges(rootSelector: string): EdgeCensus {
   const frames: Element[] = [];
   const isFrame = new Set<Element>();
   let heavyFrames = 0;
-  let heavyPanels = 0;
+  let strongPanels = 0;
   let shadowed = 0;
   let edgeLength = 0;
   let heavyLength = 0;
   let ink = 0;
 
   // A modal, drawer or popover portals to <body>, outside the story root, and is
-  // exactly the kind of heavy panel this counts. Take body-level surfaces too,
+  // exactly the kind of strong panel this counts. Take body-level surfaces too,
   // by the rule story-ready's IS_STORY_SURFACE uses (kept inline: this function
   // runs in the page and can close over nothing).
   const ignored = ['SCRIPT', 'STYLE', 'LINK', 'TEMPLATE', 'NOSCRIPT'];
@@ -160,9 +160,9 @@ export function measureEdges(rootSelector: string): EdgeCensus {
       const heavy = visible.every((s) => s.w >= 2 && s.contrast >= 3);
       if (heavy) heavyFrames += 1;
       // A control's edge is its affordance — GOV.UK's inputs and buttons are as heavy as this
-      // system's — so a full-width button or field is a frame but never a heavy panel.
+      // system's — so a full-width button or field is a frame but never a strong panel.
       const control = el.matches('button, input, select, textarea, [role="button"], [role="combobox"], [role="textbox"]');
-      if (!control && (heavy || hardShadow) && rect.width * rect.height >= 15000) heavyPanels += 1;
+      if (!control && (heavy || hardShadow) && rect.width * rect.height >= 15000) strongPanels += 1;
     }
   }
 
@@ -179,12 +179,12 @@ export function measureEdges(rootSelector: string): EdgeCensus {
     height,
     frames: frames.length,
     heavyFrames,
-    heavyPanels,
+    strongPanels,
     shadowed,
     maxDepth,
     heavyEdgeShare: edgeLength === 0 ? 0 : Math.round((heavyLength / edgeLength) * 1000) / 1000,
     inkPermille: Math.round((ink / (width * height)) * 10000) / 10,
     framesPerScreen: Math.round((frames.length / screens) * 10) / 10,
-    heavyPanelsPerScreen: Math.round((heavyPanels / screens) * 10) / 10,
+    strongPanelsPerScreen: Math.round((strongPanels / screens) * 10) / 10,
   };
 }

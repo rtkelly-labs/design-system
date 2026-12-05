@@ -625,7 +625,7 @@ jobs:
           A11Y_FULL_MATRIX: ${{ (github.event_name != 'pull_request' || inputs.full) && '1' || '0' }}
         run: pnpm test:a11y
 
-      # Edge hierarchy (`tests/edges.spec.ts`): heavy panels and box nesting per asserted
+      # Edge hierarchy (`tests/edges.spec.ts`): strong panels and box nesting per asserted
       # story, as a ratchet against `tests/edges.baseline.json`, with limits for a new story
       # taken from the GOV.UK / Primer / Carbon benchmark in `docs/edge-hierarchy.md`. Same
       # build, same browser, one `page.evaluate` a story, so it rides along with the suites.
