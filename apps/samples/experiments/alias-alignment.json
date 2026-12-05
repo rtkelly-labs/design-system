@@ -1,0 +1,19 @@
+{
+  "id": "alias-alignment",
+  "question": "Which reads more clearly: accents that share colours with status, or accents that do not?",
+  "samples": ["card-status", "settings", "kanban"],
+  "levels": ["midnight", "sketch"],
+  "widths": [1440],
+  "criteria": ["status is unmistakable", "accents feel like one family", "nothing looks like an error that is not one"],
+  "repeats": 2,
+  "controls": 0.25,
+  "variants": [
+    { "id": "shared", "ref": "origin/main", "designSystem": "git:origin/main", "note": "design-system main" },
+    {
+      "id": "separate",
+      "ref": "origin/main",
+      "designSystem": "git:origin/ccr-c6e56a81-9ff7fh",
+      "note": "design-system pull request 497: no accent shares a status colour"
+    }
+  ]
+}
