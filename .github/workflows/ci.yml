@@ -188,6 +188,12 @@ jobs:
       - name: Slot contract
         run: pnpm check:slots
 
+      # Every story meta carries the Atomic Design tier src/tiers.ts gives its
+      # component, and an atom imports no other system component. Source-only,
+      # no build; that every export has a tier is in the unit tests.
+      - name: Atomic tiers
+        run: pnpm check:tiers
+
       # Default-deny: every shipped package, and the licence it had last time.
       - name: Shipped licences
         run: pnpm check:licences

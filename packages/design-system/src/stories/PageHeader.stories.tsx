@@ -7,7 +7,7 @@ import { Badge } from '../components/Badge';
 const meta: Meta<typeof PageHeader> = {
   title: 'Components/Layout/PageHeader',
   component: PageHeader,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
 };
 
 export default meta;

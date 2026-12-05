@@ -79,7 +79,7 @@ const large = makeLogs(5000, NOW, 700, 42);
 const meta: Meta<typeof LogViewer> = {
   title: 'Components/Data/LogViewer',
   component: LogViewer,
-  tags: ['autodocs', 'preview'],
+  tags: ['autodocs', 'preview', 'tier:organism'],
   parameters: {
     docs: {
       description: {

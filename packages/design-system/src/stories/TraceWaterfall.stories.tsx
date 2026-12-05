@@ -9,7 +9,7 @@ import { AGENT_RUN_NOW, agentRunTrace, checkoutTrace, deployTrace, orderTrace, s
 const meta: Meta<typeof TraceWaterfall> = {
   title: 'Components/Data/TraceWaterfall',
   component: TraceWaterfall,
-  tags: ['autodocs', 'preview'],
+  tags: ['autodocs', 'preview', 'tier:organism'],
   parameters: {
     docs: {
       description: {

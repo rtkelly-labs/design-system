@@ -6,7 +6,7 @@ import { Button } from '../components/Button';
 const meta: Meta<typeof Modal> = {
   title: 'Components/Overlays/Modal',
   component: Modal,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:organism'],
   parameters: { layout: 'fullscreen' },
 };
 

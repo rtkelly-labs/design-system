@@ -5,7 +5,7 @@ import { Avatar } from '../components/Avatar';
 const meta: Meta<typeof Avatar> = {
   title: 'Components/Content/Avatar',
   component: Avatar,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:atom'],
 };
 
 export default meta;

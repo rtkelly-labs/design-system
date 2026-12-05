@@ -6,7 +6,7 @@ import { SitePage, blog, marketing, portfolio, projectSite } from './siteChrome/
 const meta: Meta<typeof SiteHeader> = {
   title: 'Components/Navigation/SiteHeader',
   component: SiteHeader,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:organism'],
   parameters: { layout: 'fullscreen' },
   argTypes: {
     brand: { control: false },

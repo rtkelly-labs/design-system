@@ -6,7 +6,7 @@ const meta: Meta<typeof FeatureGrid> = {
   title: 'Components/Marketing/FeatureGrid',
   component: FeatureGrid,
   subcomponents: { Feature },
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:organism'],
   parameters: { layout: 'padded' },
   argTypes: {
     title: { control: 'text' },

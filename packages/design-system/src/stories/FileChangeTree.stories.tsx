@@ -6,7 +6,7 @@ import { MATH_CHANGESET } from './figures/fixtures';
 const meta: Meta<typeof FileChangeTree> = {
   title: 'Docs/Figures/FileChangeTree',
   component: FileChangeTree,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
   args: { nodes: MATH_CHANGESET },
   parameters: { docs: { description: { component: 'A changeset drawn as its directory layout. Each top-level directory is a boxed column under one connector, files hang from a ruled tree with a change mark and a one-line note, and the footer tallies the change and switches between before, the change, and after. Use it in PR write-ups and release notes where a reader needs to see *where* a change landed, not just how big it was — for sizes alone, `ChangeSummary` is lighter.' } } },
 };

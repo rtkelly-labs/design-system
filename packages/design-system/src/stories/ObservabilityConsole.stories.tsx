@@ -4,7 +4,7 @@ import { ObservabilityConsole } from '../components/saas/ObservabilityConsole';
 const meta: Meta<typeof ObservabilityConsole> = {
   title: 'SaaS/ObservabilityConsole',
   component: ObservabilityConsole,
-  tags: ['autodocs', 'experimental'],
+  tags: ['autodocs', 'experimental', 'tier:page'],
   parameters: {
     layout: 'fullscreen',
     docs: {

@@ -5,7 +5,7 @@ import { Checkbox } from '../components/Checkbox';
 const meta: Meta<typeof Checkbox> = {
   title: 'Components/Actions & Forms/Checkbox',
   component: Checkbox,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:atom'],
 };
 
 export default meta;

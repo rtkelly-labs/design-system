@@ -4,7 +4,7 @@ import { MetadataGrid } from '../components/MetadataGrid';
 const meta: Meta<typeof MetadataGrid> = {
   title: 'Blog/MetadataGrid',
   component: MetadataGrid,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
 };
 
 export default meta;

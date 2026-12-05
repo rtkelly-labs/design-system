@@ -42,7 +42,7 @@ const select = (options: readonly (string | number | boolean)[], category: strin
 
 const meta: Meta<LabArgs> = {
   title: 'Showcase/ChartLab',
-  tags: ['autodocs', 'experimental'],
+  tags: ['autodocs', 'experimental', 'tier:page'],
   parameters: {
     layout: 'padded',
     docs: {

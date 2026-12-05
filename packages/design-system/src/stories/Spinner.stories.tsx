@@ -6,7 +6,7 @@ import { Card } from '../components/Card';
 const meta: Meta<typeof Spinner> = {
   title: 'Components/Feedback/Spinner',
   component: Spinner,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:atom'],
 };
 
 export default meta;

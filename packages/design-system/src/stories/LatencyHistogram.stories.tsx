@@ -36,7 +36,7 @@ const bimodal = mixture(11, [{ count: 1800, median: 4, spread: 0.35 }, { count: 
 const meta: Meta<typeof LatencyHistogram> = {
   title: 'Components/Data/LatencyHistogram',
   component: LatencyHistogram,
-  tags: ['autodocs', 'preview'],
+  tags: ['autodocs', 'preview', 'tier:molecule'],
   argTypes: {
     scale: { control: 'inline-radio', options: [...LATENCY_HISTOGRAM_VARIANTS.scale] },
     binning: { control: 'inline-radio', options: [...LATENCY_HISTOGRAM_VARIANTS.binning] },

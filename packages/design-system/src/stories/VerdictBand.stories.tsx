@@ -4,7 +4,7 @@ import { VerdictBand } from '../components/review/VerdictBand';
 const meta: Meta<typeof VerdictBand> = {
   title: 'Components/Reports/VerdictBand',
   component: VerdictBand,
-  tags: ['autodocs', 'preview'],
+  tags: ['autodocs', 'preview', 'tier:organism'],
   parameters: {
     docs: {
       description: {

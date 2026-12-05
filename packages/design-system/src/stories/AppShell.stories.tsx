@@ -21,7 +21,7 @@ const meta: Meta<typeof AppShell> = {
   title: 'Components/Layout/AppShell',
   component: AppShell,
   subcomponents: { AppSidebar, AppSidebarNav, AppTopbar, AppMain },
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:template'],
   parameters: { layout: 'fullscreen' },
   argTypes: {
     sidebar: { control: false },

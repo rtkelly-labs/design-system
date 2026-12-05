@@ -5,7 +5,7 @@ import { TickerTape } from '../components/TickerTape';
 const meta: Meta<typeof TickerTape> = {
   title: 'Foundations/TickerTape',
   component: TickerTape,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
 };
 
 export default meta;

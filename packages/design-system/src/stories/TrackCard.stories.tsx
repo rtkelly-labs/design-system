@@ -4,7 +4,7 @@ import { TrackCard } from '../components/TrackCard';
 const meta: Meta<typeof TrackCard> = {
   title: 'Blog/TrackCard',
   component: TrackCard,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
 };
 
 export default meta;

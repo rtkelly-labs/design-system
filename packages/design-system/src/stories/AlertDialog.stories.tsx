@@ -7,7 +7,7 @@ import { Button } from '../components/Button';
 const meta: Meta<typeof AlertDialog> = {
   title: 'Components/Overlays/AlertDialog',
   component: AlertDialog,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:organism'],
   parameters: { layout: 'fullscreen' },
 };
 

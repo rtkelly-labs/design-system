@@ -6,7 +6,7 @@ const now = Date.UTC(2026, 9, 22, 14, 0);
 const meta: Meta<typeof FreshnessIndicator> = {
   title: 'Components/Feedback/FreshnessIndicator',
   component: FreshnessIndicator,
-  tags: ['autodocs', 'preview'],
+  tags: ['autodocs', 'preview', 'tier:atom'],
   args: { now },
   parameters: {
     docs: {

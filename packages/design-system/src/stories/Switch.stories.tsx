@@ -5,7 +5,7 @@ import { Switch } from '../components/Switch';
 const meta: Meta<typeof Switch> = {
   title: 'Components/Actions & Forms/Switch',
   component: Switch,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:atom'],
 };
 
 export default meta;

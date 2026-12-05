@@ -10,7 +10,7 @@ import { Tabs, TabsList, TabsPanel, TabsTab } from '../components/Tabs';
 const meta: Meta<typeof Tabs> = {
   title: 'Components/Navigation/Tabs',
   component: Tabs,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
   argTypes: {
     variant: { control: 'select', options: ['merged', 'underline', 'segmented'] },
     orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },

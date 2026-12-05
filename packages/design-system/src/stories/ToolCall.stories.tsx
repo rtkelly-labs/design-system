@@ -7,7 +7,7 @@ const meta: Meta<typeof ToolCall> = {
   title: 'Components/Data/ToolCall',
   component: ToolCall,
   subcomponents: { ToolCallGroup },
-  tags: ['autodocs', 'preview'],
+  tags: ['autodocs', 'preview', 'tier:molecule'],
   parameters: {
     docs: {
       description: {

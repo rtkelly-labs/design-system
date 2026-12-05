@@ -4,7 +4,7 @@ import { TelemetryGauge } from '../components/TelemetryGauge';
 const meta: Meta<typeof TelemetryGauge> = {
   title: 'Foundations/TelemetryGauge',
   component: TelemetryGauge,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
 };
 
 export default meta;
