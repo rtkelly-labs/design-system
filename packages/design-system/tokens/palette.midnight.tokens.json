@@ -453,10 +453,10 @@
       "$value": "{palette.green}"
     },
     "warning": {
-      "$value": "{palette.yellow}"
+      "$value": "{palette.orange}"
     },
     "danger": {
-      "$value": "{palette.pink}"
+      "$value": "{palette.red}"
     }
   },
   "delta": {

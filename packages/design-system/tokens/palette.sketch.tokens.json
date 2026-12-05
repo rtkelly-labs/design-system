@@ -426,10 +426,10 @@
       "$value": "{palette.blue}"
     },
     "secondary": {
-      "$value": "{palette.green}"
+      "$value": "{palette.magenta}"
     },
     "tertiary": {
-      "$value": "{palette.red}"
+      "$value": "{palette.cyan}"
     },
     "quiet": {
       "$value": {

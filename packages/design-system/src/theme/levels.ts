@@ -133,8 +133,8 @@ export interface LevelDefinition {
    * and a removed one is not a danger; whether a change is acceptable is a
    * policy's call, and a renderer that paints it green or red has made that
    * call for the reader. The two groups may share a Hue, as `added` and
-   * `intent.success` do, and still diverge where the meanings would clash:
-   * `midnight`'s `removed` is red while its `danger` is pink.
+   * `intent.success` do, or `removed` and `intent.danger`, without sharing a
+   * meaning: the Role a renderer asks for says which job the colour is doing.
    */
   readonly delta: Readonly<Record<Delta, string>>;
   /**
@@ -228,12 +228,15 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     intent: {
       info: '#22d3ee',
       success: '#39ff14',
-      warning: '#facc15',
-      danger: '#f955a4',
+      // Was #facc15, accent.secondary's yellow. An accent does not share a
+      // colour with success, warning or danger on either Level.
+      warning: '#ff8c00', // palette.orange
+      // Was #f955a4, accent.tertiary's pink, so danger read as decoration (#398).
+      danger: '#ff586e', // palette.red
     },
     delta: {
       added: '#39ff14',
-      removed: '#ff586e', // red, not intent.danger's pink: a removal is not an alarm
+      removed: '#ff586e', // red, the same Hue as intent.danger, as on sketch
       moved: '#c3afff',
     },
     deltaGround: {
@@ -250,8 +253,8 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     intentHue: {
       info: 'cyan',
       success: 'green',
-      warning: 'yellow',
-      danger: 'pink',
+      warning: 'orange',
+      danger: 'red',
     },
     deltaHue: {
       added: 'green',
@@ -312,8 +315,12 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     },
     accent: {
       primary: '#1450d7', // palette.blue
-      secondary: '#006b2e', // palette.green
-      tertiary: '#bd0010', // palette.red
+      // Were palette.green and palette.red, which are intent.success and
+      // intent.danger: a default Button painted in tertiary read as destructive.
+      // An accent does not share a colour with success, warning or danger on
+      // either Level.
+      secondary: '#a300ad', // palette.magenta
+      tertiary: '#006675', // palette.cyan
       quiet: '#6a6252',
     },
     intent: {
@@ -334,8 +341,8 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     },
     accentHue: {
       primary: 'blue',
-      secondary: 'green',
-      tertiary: 'red',
+      secondary: 'magenta',
+      tertiary: 'cyan',
       quiet: 'neutral',
     },
     intentHue: {
