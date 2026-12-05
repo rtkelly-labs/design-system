@@ -123,6 +123,20 @@ describe('restraint', () => {
     expect(failed[1]!.detail).toContain('deltaGround.removed is #2e1020, 1.07:1');
   });
 
+  it('catches a half-levelled palette and a bright Hue that is not brighter', () => {
+    // As shipped for one commit: four Hues left at their neon-era lightness.
+    const uneven = {
+      ...LEVELS,
+      midnight: {
+        ...LEVELS.midnight,
+        palette: { ...LEVELS.midnight.palette, pink: '#fa69af' },
+        paletteBright: { ...LEVELS.midnight.paletteBright, red: '#ff939b' },
+      },
+    };
+    const failed = auditRestraint(uneven).filter((r) => !r.passes);
+    expect(failed.map((r) => r.rule)).toEqual(['palette band', 'bright lift']);
+  });
+
   it('catches the Level this was written for', () => {
     // midnight as it shipped in 0.20: white text, white frame and shadow,
     // dividers in the muted ink, neon accents with pink beside red.

@@ -639,6 +639,10 @@ export const RESTRAINT = {
   minimumAccentChangeDistance: 0.1,
   /** OKLab lightness spread across accents and intents on a dark Level. */
   maximumLightnessSpread: 0.1,
+  /** OKLab lightness spread across the ten Hues on a dark Level. */
+  maximumPaletteLightnessSpread: 0.06,
+  /** How much lighter (OKLab) a bright Hue must be than its Hue on a dark Level. */
+  minimumBrightLift: 0.05,
   /** `surface.raised` against `surface.base` on a dark Level, where tone carries elevation. */
   minimumDarkElevationStep: 1.2,
   /** Share of the change colour in a diff row's ground on a dark Level. */
@@ -651,7 +655,7 @@ export const RESTRAINT = {
 
 export interface RestraintCheck {
   readonly level: ThemeLevel;
-  readonly rule: 'text ceiling' | 'quiet rules' | 'accent distance' | 'change distance' | 'lightness band' | 'shadow direction' | 'elevation step' | 'diff tint';
+  readonly rule: 'text ceiling' | 'quiet rules' | 'accent distance' | 'change distance' | 'lightness band' | 'shadow direction' | 'elevation step' | 'diff tint' | 'palette band' | 'bright lift';
   readonly detail: string;
   readonly passes: boolean;
 }
@@ -767,6 +771,24 @@ export function auditRestraint(
         rule: 'lightness band',
         detail: `accents and intents span ${spread.toFixed(3)} in OKLab lightness (max ${RESTRAINT.maximumLightnessSpread})`,
         passes: spread <= RESTRAINT.maximumLightnessSpread,
+      });
+      const hues = Object.keys(def.palette) as (keyof typeof def.palette)[];
+      const hueLightness = hues.map((h) => oklab(def.palette[h])[0]);
+      const hueSpread = Math.max(...hueLightness) - Math.min(...hueLightness);
+      out.push({
+        level,
+        rule: 'palette band',
+        detail: `the Hues span ${hueSpread.toFixed(3)} in OKLab lightness (max ${RESTRAINT.maximumPaletteLightnessSpread})`,
+        passes: hueSpread <= RESTRAINT.maximumPaletteLightnessSpread,
+      });
+      const flattest = hues
+        .map((h) => ({ h, lift: oklab(def.paletteBright[h])[0] - oklab(def.palette[h])[0] }))
+        .reduce((a, b) => (b.lift < a.lift ? b : a));
+      out.push({
+        level,
+        rule: 'bright lift',
+        detail: `bright ${flattest.h} is ${flattest.lift.toFixed(3)} lighter than ${flattest.h} (min ${RESTRAINT.minimumBrightLift})`,
+        passes: flattest.lift >= RESTRAINT.minimumBrightLift,
       });
       const step = contrastRatio(def.surface.raised, base);
       out.push({

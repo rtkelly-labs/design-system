@@ -284,29 +284,36 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       removed: 'red',
       moved: 'neutral',
     },
+    // DECISION (owner, 2026-12): all ten Hues sit in one lightness band (OKLab
+    // L 0.75 to 0.80), so a chart or a terminal has no Hue that shouts.
+    // `auditRestraint` holds the band. Orange, teal, blue and pink were moved
+    // to the mean lightness of the other six, hue kept.
     palette: {
       red: '#ff8585', // 16deg — levelled from #ff586e
-      orange: '#ff8c00', // 58deg — kept — 410 commits
+      orange: '#fe9b45', // 58deg — levelled from #ff8c00
       yellow: '#dcb548', // 92deg — levelled from #facc15 (brand)
       green: '#68da78', // 142deg — levelled from #39ff14 (brand)
-      teal: '#34d399', // 163deg — kept — 364 commits
+      teal: '#37d59b', // 163deg — levelled from #34d399
       cyan: '#38c8e0', // 212deg — levelled from #22d3ee (brand)
-      blue: '#38bdf8', // 233deg — kept — dim accent.primary, 233deg (a sky blue by heritage)
+      blue: '#47c5ff', // 233deg — levelled from #38bdf8
       violet: '#b9a6ff', // 295deg — levelled from #c3afff
       magenta: '#ee92ea', // 328deg — levelled from #ff1cff
-      pink: '#fa69af', // 354deg — lifted from #f955a4 to clear 5.5:1 on the lighter `raised`
+      pink: '#ff8bbf', // 354deg — levelled from #f955a4
     },
+    // Each Hue 0.09 lighter in OKLab, hue kept, chroma reduced only as far as
+    // the gamut needs. The old set was derived from the neon palette: bright
+    // red sat 0.035 from red and bright pink 0.007 from pink.
     paletteBright: {
-      red: '#ff939b',
-      orange: '#ffba85',
-      yellow: '#ffeaab',
-      green: '#c0ffb8',
-      teal: '#00f7ae',
-      cyan: '#88ebff',
-      blue: '#8cd7ff',
-      violet: '#ddd4ff',
-      magenta: '#ff88fd',
-      pink: '#ff8ebe',
+      red: '#ffc2c0',
+      orange: '#fec69c',
+      yellow: '#f7cf64',
+      green: '#7ff18e',
+      teal: '#5ef3b7',
+      cyan: '#6be8ff',
+      blue: '#a0ddfe',
+      violet: '#d5ccff',
+      magenta: '#ffb7fb',
+      pink: '#febed8',
     },
     // Was #ffffff: an outline, not a shadow. Darker than what casts it; see
     // the decision at `surface.base`.
