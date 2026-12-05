@@ -426,10 +426,10 @@
       "$value": "{palette.blue}"
     },
     "secondary": {
-      "$value": "{palette.magenta}"
+      "$value": "{palette.violet}"
     },
     "tertiary": {
-      "$value": "{palette.cyan}"
+      "$value": "{palette.pink}"
     },
     "quiet": {
       "$value": {
@@ -453,7 +453,7 @@
       "$value": "{palette.green}"
     },
     "warning": {
-      "$value": "{palette.orange}"
+      "$value": "{palette.yellow}"
     },
     "danger": {
       "$value": "{palette.red}"

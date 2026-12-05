@@ -158,7 +158,7 @@ describe('Role -> Hue agreement', () => {
     expect(failures).toHaveLength(1);
     expect(failures[0]?.role).toBe('accent.tertiary');
     expect(failures[0]?.value).toBe('#ec4899');
-    expect(failures[0]?.expected).toBe(LEVELS.midnight.palette.pink);
+    expect(failures[0]?.expected).toBe(LEVELS.midnight.palette.magenta);
   });
 });
 

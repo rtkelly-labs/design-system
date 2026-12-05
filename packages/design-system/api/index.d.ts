@@ -267,6 +267,27 @@ interface SelectionDeviceCheck {
 
 declare function auditSelectionDevices(ladder: Readonly<Record<ThemeLevel, LevelDefinition>>): SelectionDeviceCheck[];
 
+declare const RESTRAINT: {
+
+    readonly maximumTextRatio: 16;
+
+    readonly ruleBelowMuted: 0.5;
+
+    readonly minimumAccentStatusDistance: 0.1;
+
+    readonly maximumLightnessSpread: 0.1;
+
+    readonly minimumDarkElevationStep: 1.2;
+};
+interface RestraintCheck {
+    readonly level: ThemeLevel;
+    readonly rule: 'text ceiling' | 'quiet rules' | 'accent distance' | 'lightness band' | 'shadow direction' | 'elevation step';
+    readonly detail: string;
+    readonly passes: boolean;
+}
+
+declare function auditRestraint(levels: Readonly<Record<ThemeLevel, LevelDefinition>>): RestraintCheck[];
+
 declare const ANSI_SLOTS: readonly ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white", "brightBlack", "brightRed", "brightGreen", "brightYellow", "brightBlue", "brightMagenta", "brightCyan", "brightWhite"];
 type AnsiSlot = (typeof ANSI_SLOTS)[number];
 
@@ -5285,6 +5306,7 @@ export {
   RECOMMENDED_COLOUR_PROPERTIES,
   RECOMMENDED_COLOUR_ROLES,
   RECOMMENDED_COLOUR_VARS,
+  RESTRAINT,
   Radio,
   RadioGroup,
   type RadioGroupProps,
@@ -5305,6 +5327,7 @@ export {
   type ResourceStateProps,
   type ResourceStateValue,
   type ResourceStatus,
+  type RestraintCheck,
   type ReviewColumn,
   type ReviewFileGroup,
   type ReviewMeasurementTable,
@@ -5559,6 +5582,7 @@ export {
   assertNever,
   auditContrast,
   auditHueAgreement,
+  auditRestraint,
   auditSelectionDevices,
   auditTextHierarchy,
   borderVar,
