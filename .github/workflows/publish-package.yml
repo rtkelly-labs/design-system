@@ -234,6 +234,8 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
+      # To start reports.yml on the new tag (see the last lines of the script).
+      actions: write
     steps:
       # No checkout, install or branch-controlled build runs with this token.
       - name: Tag the approved release
@@ -281,4 +283,17 @@ jobs:
             if (object.type !== 'commit' || object.sha !== sha) {
               throw new Error(`v${version} already points somewhere other than published commit ${sha}; refusing to move it`);
             }
-            await core.summary.addRaw(`Release v${version} points to published commit ${sha}`).write();
+            // A tag created with this workflow's token starts no `push` workflow,
+            // so the tag trigger in reports.yml never sees it. Start that
+            // workflow on the tag by hand: it renders the Design Manifesto and
+            // the Compendium from the tagged commit and attaches the HTML and
+            // PDF files to the GitHub release. They are release assets only;
+            // the npm tarball never contains them.
+            await github.rest.actions.createWorkflowDispatch({
+              ...context.repo,
+              workflow_id: 'reports.yml',
+              ref: `v${version}`,
+            });
+            await core.summary
+              .addRaw(`Release v${version} points to published commit ${sha}. Started reports.yml on the tag to attach the printed reports to the release.`)
+              .write();

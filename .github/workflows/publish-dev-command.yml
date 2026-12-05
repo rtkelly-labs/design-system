@@ -97,7 +97,8 @@ jobs:
             const body = [
               `### Dev build of \`${ref}\` @ \`${sha}\` is being staged`,
               '',
-              `Watch the [staging workflow](${runsUrl}). When it is green it comments the stage id here.`,
+              `Watch the [staging workflow](${runsUrl}). If it stages a new version it comments the stage id here.`,
+              'If this commit\'s dev version is already staged or public, there is no new comment: the workflow summary says which.',
               'The build is not installable until a maintainer approves it with 2FA',
               '(`npm stage approve <stage-id>`, or the Staged Packages tab on npmjs.com). After that:',
               '',
