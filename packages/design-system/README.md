@@ -2,7 +2,7 @@
 
 The foundational visual design system for **ryankelly.dev** and every personal surface that has
 to look like it. Built around a **brutalist / neon-terminal** aesthetic: hard edges, zero
-border-radius, offset shadows, and two themes — `midnight`, neon on blue-black, and `sketch`,
+border-radius, offset shadows, and two themes — `midnight`, levelled colour on lifted indigo, and `sketch`,
 warm paper and pen ink.
 
 ## This is a multi-surface system, and that is the foundational decision
@@ -170,7 +170,7 @@ import { ThemeProvider, Button, Card, PageTitle, Badge, Divider } from '@rtkelly
 
 export function App() {
   return (
-    <ThemeProvider defaultLevel="midnight">
+    <ThemeProvider>
       <main style={{ padding: '2rem' }}>
         <PageTitle subtitle="Foundation Design System Surface">
           [ MY APPLICATION ]

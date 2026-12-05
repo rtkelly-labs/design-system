@@ -10,7 +10,7 @@ This document is the visual contract and design judgment guide for `@rtkelly-lab
 
 ## 1. Product Feel & Identity
 
-The aesthetic is **Brutalist Neon Terminal** (`midnight` dark default) meets **Architectural Drafting Table** (`sketch` warm paper light).
+The aesthetic is **Brutalist Neon Terminal** (`midnight`, the dark theme) meets **Architectural Drafting Table** (`sketch` warm paper light).
 
 * **Information Density:** High. Favor compact data presentations, technical grids, and dense command surfaces over sprawling whitespace.
 * **Structural Edges:** Edges are razor-sharp and drawn with high contrast. Never imply boundaries with background gradients; draw them with 1px or 2px solid rules.
@@ -41,7 +41,7 @@ When constructing a screen or report:
 
 Do not treat themes as an inverted "light and dark" switch. Neither theme is derived from the other:
 
-* **`midnight` (Dark Default):** Neon accents on deep slate/blue-black ground (`#0a0a1a`). High-chroma technical accents (Teal, Cyan, Pink).
+* **`midnight` (Dark):** Levelled colour on a lifted indigo ground (`#12121f`). Accents and status colours share one lightness band (Cyan, Violet, Magenta), so hue carries the meaning and none shouts.
 * **`sketch` (Warm Paper Light):** Deep graphite ink on warm architectural drafting paper (`#f5f3ec`). Pen-colored accents (India ink, 2H pencil, technical ochre).
 
 ---
@@ -69,7 +69,7 @@ Do not treat themes as an inverted "light and dark" switch. Neither theme is der
 * ❌ **DON'T** use emoji as section markers or bullet icons. Use ASCII glyphs (`>`, `✓`, `•`) or the form itself.
 * ❌ **DON'T** bracket every heading or set dashboards in small mono labels. A bracket on every heading is noise, and the page reads as a costume.
 * ❌ **DON'T** hardcode arbitrary Tailwind color classes (`bg-blue-500`, `text-purple-400`). Use semantic role tokens (`bg-surface-raised`, `text-accent-primary`).
-* ✅ **DO** verify designs in both `midnight` (neon on dark slate) and `sketch` (ink on warm paper).
+* ✅ **DO** verify designs in both `midnight` (levelled colour on indigo) and `sketch` (ink on warm paper).
 * ✅ **DO** keep information density compact, structured, and legible for developer workflows.
 * ✅ **DO** ensure high contrast: all text-to-ground pairs must clear WCAG AA (4.5:1) floor minimums.
 * ❌ **DON'T** animate with glides, fades, shimmer or easing on a loop. A loop steps, like a cursor.

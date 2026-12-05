@@ -418,8 +418,15 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
   },
 };
 
-/** The level applied when nothing else has been chosen or persisted. */
-export const DEFAULT_LEVEL: ThemeLevel = 'midnight';
+/**
+ * The level applied when nothing has been chosen or persisted and the system
+ * gives no answer.
+ *
+ * DECISION (owner, 2026-12): the theme follows the system (`SYSTEM_LEVEL`), and
+ * falls back to `sketch`. The fallback is what print, a server render and an
+ * old browser get, and print was already `sketch`. Was `midnight`.
+ */
+export const DEFAULT_LEVEL: ThemeLevel = 'sketch';
 
 /**
  * Which level each OS colour-scheme preference maps to. `prefers-color-scheme`
