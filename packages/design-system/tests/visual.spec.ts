@@ -733,9 +733,10 @@ test.describe('Design System Visual Regression - Components', () => {
  * differ, so the test cannot pass by capturing two empty frames.
  */
 test.describe('Application shapes', () => {
-  const capture = async (page: import('@playwright/test').Page, id: string) => {
-    await page.goto(`/iframe.html?id=${id}&viewMode=story`);
-    await waitForStoryReady(page, id);
+  // `story`, not `id`: the edge gate counts every `id:` in this file as a visual case.
+  const capture = async (page: import('@playwright/test').Page, story: string) => {
+    await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+    await waitForStoryReady(page, story);
     return page.screenshot({ fullPage: true, animations: 'disabled' });
   };
 

@@ -415,18 +415,8 @@ ${(['dark', 'light'])
  * rather than naming a level, which is why it survives the collapse. */`);
 
   sections.push(`
-/* ==========================================================================
-   Variant — the shape render mode
-   ==========================================================================
-
-   \`data-render="shape"\` on any ancestor renders the subtree as its shape:
-   every element marked \`data-shape\` becomes a placeholder of a fixed size
-   for its kind, whatever content it was given, so two renders of one page
-   with different content lay out identically. The nearest \`data-render\`
-   wins, as the nearest \`data-theme\` does, so \`data-render="content"\`
-   inside a shaped page keeps a region real. Not a Level and not a Medium: it
-   changes neither colour nor geometry tokens, only whether content is drawn.
-   See \`docs/adr/0008-application-shapes.md\`. */
+/* \`shape:\` — inside the nearest \`data-render="shape"\`, content draws as
+   fixed-size placeholders (\`src/lib/shape.ts\`, ADR 0008). */
 
 @custom-variant shape (${shapeVariant()});`);
 

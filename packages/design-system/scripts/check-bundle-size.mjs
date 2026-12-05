@@ -47,8 +47,10 @@ const BUDGETS = {
     // `track` and `pulse` on Progress, Skeleton and FreshnessIndicator; the old
     // tokens stay as consumer contract: 30,153 B raw, 5,532 B gzip. Same
     // ~2% headroom over the quadrant's measurement plus this addition.
-    maxRaw: 30_760,
-    maxGzip: 5_640,
+    // The `shape:` render-mode variant (ADR 0008), one anchored selector like
+    // the level variants: 30,515 B raw, 5,640 B gzip locally. Same ~2% headroom.
+    maxRaw: 31_100,
+    maxGzip: 5_750,
     desc: 'Design token CSS',
   },
 };
