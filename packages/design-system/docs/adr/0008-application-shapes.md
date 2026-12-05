@@ -59,13 +59,13 @@ read it back as text.**
    `SaaS/RecordList`, with `stories/shapes/record-list.shape.txt`. A unit test renders it with two
    content sets that share a structure and nothing else, and requires both to produce the committed
    outline. The visual suite renders both as shapes and requires the two images to be identical,
-   with no baseline involved; the shape story then carries the page's one pixel baseline, which
-   changes when its structure, spacing or tokens do and never when its copy does.
+   with no baseline involved. In PR evidence (ADR 0009) the shape story's render changes when the
+   page's structure, spacing or tokens do and never when its copy does.
 
 ## Consequences
 
-- **A page has two kinds of visual test, and they divide the work.** The shape baseline holds
-  structure and is stable. What only real content can break — a long string, wrapping, overflow,
+- **A page has two kinds of visual test, and they divide the work.** The shape — its outline, and
+  its render in PR evidence — holds structure and is stable. What only real content can break — a long string, wrapping, overflow,
   an empty state — needs content fixtures chosen to be extreme, and there should be few of them.
   Shape mode hides exactly those bugs, so it never replaces them.
 - **Every component that renders content owes a `data-shape`.** This change marks the ones the
@@ -74,7 +74,7 @@ read it back as text.**
   unmarked and draw their content in shape mode, which a shape test notices as a difference
   between two content sets. Extending the marking, and a gate that holds it as `check:slots`
   holds slots, are the follow-up.
-- **The placeholder sizes are a contract.** Changing a kind's width re-baselines every shape, so
+- **The placeholder sizes are a contract.** Changing a kind's width changes every shape's render, so
   the widths are named in one place, `src/lib/shape.ts`, and changed deliberately.
 - **A loading state falls out of it.** A page rendered as its shape is its own skeleton, laid out
   exactly where the content will land. Using it that way is not part of this decision, but nothing

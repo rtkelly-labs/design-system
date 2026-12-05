@@ -3,10 +3,10 @@
  * Before and after, on the pull request — Piece 2 of `docs/evidence-pipeline.md`,
  * as stills rather than video.
  *
- * The visual suite already renders every asserted story in the pinned image and
- * compares it with a committed baseline. `pr-evidence.yml` points that machinery
- * at a different question: it checks out the PR head, swaps in the baselines
- * from the PR's *merge base*, and runs the suite once. Every mismatch Playwright
+ * The visual suite's screenshot cases render every asserted story in the pinned
+ * image. No baseline is committed (ADR 0009): `pr-evidence.yml` renders the PR's
+ * *merge base* first, uses those renders as the expectation, and runs the
+ * suite once against the PR head. Every mismatch Playwright
  * writes is then exactly "what this PR changes", and every missing baseline is a
  * story this PR adds. For a stacked PR the merge base is the lower branch, so
  * each PR shows only its own increment.
@@ -194,7 +194,7 @@ export function renderComment(manifest, { raw, runUrl = '', dir = null } = {}) {
   } else if (!changed.length && !added.length) {
     lines.push('', `No asserted story renders differently: ${range}${manifest.total ? `, ${manifest.total} captures compared` : ''}.`);
   } else {
-    lines.push('', `${range}: **${changed.length}** changed, **${added.length}** new${manifest.total ? `, of ${manifest.total} captures` : ''}. Rendered in the pinned image against the merge base's baselines.`);
+    lines.push('', `${range}: **${changed.length}** changed, **${added.length}** new${manifest.total ? `, of ${manifest.total} captures` : ''}. Rendered in the pinned image against the merge base's render.`);
   }
 
   const entries = [
