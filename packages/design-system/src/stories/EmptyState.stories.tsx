@@ -7,7 +7,7 @@ import { Card } from '../components/Card';
 const meta: Meta<typeof EmptyState> = {
   title: 'Components/Feedback/EmptyState',
   component: EmptyState,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
 };
 
 export default meta;

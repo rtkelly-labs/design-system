@@ -7,7 +7,7 @@ import { NERD_GLYPHS, NerdIcon, type NerdIconName } from '../components/NerdIcon
 const meta: Meta<typeof NerdIcon> = {
   title: 'Components/Icons/NerdIcon',
   component: NerdIcon,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:atom'],
 };
 
 export default meta;

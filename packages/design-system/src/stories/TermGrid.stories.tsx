@@ -5,7 +5,7 @@ import { FigureFrame } from '../components/docs/figures/FigureFrame';
 const meta: Meta<typeof TermGrid> = {
   title: 'Docs/Figures/TermGrid',
   component: TermGrid,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
   parameters: { docs: { description: { component: 'A glossary of the words a page depends on, each with a plain-language scale. Write `<Term>` children in MDX, or pass `terms` as data.' } } },
 };
 

@@ -6,7 +6,7 @@ import { LEVELS, PALETTE_HUES } from '../theme/levels';
 const meta: Meta<typeof SwatchCompare> = {
   title: 'Docs/Figures/SwatchCompare',
   component: SwatchCompare,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
   parameters: { docs: { description: { component: 'Rows of colour across named columns, with a verdict per column. Colours arrive as data and are drawn by `Swatch`, so a page renders `LEVELS` rather than copying hex values.' } } },
 };
 

@@ -8,7 +8,7 @@ import { Badge } from '../components/Badge';
 
 const meta: Meta<typeof SlideDeck> = {
   title: 'Presentation/SlideDeck',
-  tags: ['experimental'],
+  tags: ['experimental', 'tier:template'],
   component: SlideDeck,
 };
 

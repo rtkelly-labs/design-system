@@ -5,7 +5,7 @@ import { CodeTab, CodeTabs } from '../components/docs/CodeTabs';
 const meta: Meta<typeof CodeTabs> = {
   title: 'Docs/Content/CodeTabs',
   component: CodeTabs,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
   argTypes: {
     variant: { control: 'select', options: ['merged', 'underline', 'segmented'] },
     accent: {

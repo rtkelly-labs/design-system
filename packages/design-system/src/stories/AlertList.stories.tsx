@@ -19,7 +19,7 @@ const mixed: Alert[] = [
 const meta: Meta<typeof AlertList> = {
   title: 'Components/Data/AlertList',
   component: AlertList,
-  tags: ['autodocs', 'preview'],
+  tags: ['autodocs', 'preview', 'tier:organism'],
   args: { now },
   parameters: {
     docs: {

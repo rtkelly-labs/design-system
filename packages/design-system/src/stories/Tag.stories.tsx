@@ -5,7 +5,7 @@ import { Tag } from '../components/Tag';
 const meta: Meta<typeof Tag> = {
   title: 'Components/Content/Tag',
   component: Tag,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:atom'],
 };
 
 export default meta;

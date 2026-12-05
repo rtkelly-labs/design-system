@@ -74,7 +74,7 @@ const wideGraph: ServiceGraph = {
 const meta: Meta<typeof ServiceMap> = {
   title: 'Components/Data/ServiceMap',
   component: ServiceMap,
-  tags: ['autodocs', 'preview'],
+  tags: ['autodocs', 'preview', 'tier:organism'],
   parameters: {
     docs: {
       description: {

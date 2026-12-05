@@ -15,7 +15,7 @@ const REGIONS: SelectOption[] = [
 const meta: Meta<typeof Select> = {
   title: 'Components/Actions & Forms/Select',
   component: Select,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:atom'],
   args: {
     label: 'Deployment region',
     name: 'region',

@@ -6,7 +6,7 @@ import { SitePage, marketing } from './siteChrome/fixtures';
 const meta: Meta<typeof ServerErrorPage> = {
   title: 'Components/Feedback/ServerErrorPage',
   component: ServerErrorPage,
-  tags: ['autodocs', 'preview'],
+  tags: ['autodocs', 'preview', 'tier:page'],
   parameters: { layout: 'fullscreen' },
   argTypes: {
     action: { control: false },

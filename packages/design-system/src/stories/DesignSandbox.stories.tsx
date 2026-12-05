@@ -3,7 +3,7 @@ import { DesignSandbox } from '../components/experiments/DesignSandbox';
 
 const meta: Meta<typeof DesignSandbox> = {
   title: 'Showcase/DesignSandbox',
-  tags: ['experimental'],
+  tags: ['experimental', 'tier:page'],
   component: DesignSandbox,
   parameters: {
     layout: 'fullscreen',

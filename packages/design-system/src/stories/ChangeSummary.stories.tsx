@@ -5,7 +5,7 @@ import { FigureFrame } from '../components/docs/figures/FigureFrame';
 const meta: Meta<typeof ChangeSummary> = {
   title: 'Docs/Figures/ChangeSummary',
   component: ChangeSummary,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
   parameters: { docs: { description: { component: 'A readable additions/removals summary for technical writing. Adapted from [mdxcn](https://github.com/keshav-exe/mdxcn), `registry/default/graph-diff/graph-diff.tsx`.' } } },
 };
 

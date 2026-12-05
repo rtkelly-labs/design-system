@@ -4,7 +4,7 @@ import { Decision, Option } from '../components/docs/figures/Decision';
 const meta: Meta<typeof Decision> = {
   title: 'Docs/Figures/Decision',
   component: Decision,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
   parameters: { docs: { description: { component: 'A standalone documentation block, not a figure renderer: a decision laid out as options with costs, with the recommended one marked. Write `<Option>` children in MDX, or pass `options` as data.' } } },
 };
 

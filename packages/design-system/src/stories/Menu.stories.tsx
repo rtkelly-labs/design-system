@@ -10,7 +10,7 @@ const meta: Meta<typeof Menu> = {
   title: 'Components/Overlays/Menu',
   component: Menu,
   subcomponents: { MenuItem, MenuRadioGroup, MenuRadioItem, MenuSeparator },
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
   parameters: { layout: 'fullscreen' },
   argTypes: {
     trigger: { control: false, description: 'The control that opens it — one element that forwards its ref.' },
