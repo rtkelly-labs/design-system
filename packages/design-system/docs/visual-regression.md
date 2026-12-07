@@ -16,13 +16,16 @@ short version.
 | | PR evidence (`pr-evidence.yml`) | `pnpm test:visual` | `pnpm walkthrough` | `pnpm check:visual-coverage` |
 |---|---|---|---|---|
 | **Question** | what does this PR change visually? | do baseline-free visual claims hold? | what does it look like? | is anything unwatched? |
-| **Asserts** | **nothing** — a before/after report | yes — renders compared within one run (application shapes) | **nothing** | yes — component enrolment |
-| **Scope** | the `CASES`, `MOBILE_CASES` and `INTERACTIONS` tables | the shape checks | every story × every level | every component in the index |
+| **Asserts** | **nothing** — a before/after report | yes — renders compared within one run (application shapes), and each case's non-image claims | **nothing** | yes — component enrolment |
+| **Scope** | the `CASES`, `MOBILE_CASES` and `INTERACTIONS` tables | the shape checks; the cases that assert bounds, layers, focus or paint order | every story × every level | every component in the index |
 | **Gate** | none: a sticky PR comment with before/after/diff | part of the required `visual` job | artifact on every PR | required check |
 
 The tables in `tests/visual.spec.ts` are the **asserted stories**: the a11y suite, the edge
-hierarchy and story selection all enrol from them, and PR evidence renders them. Their screenshot
-cases run only under `DS_EVIDENCE=1` (`pnpm evidence:render`), which the evidence workflow sets.
+hierarchy and story selection all enrol from them, and PR evidence renders them. Their screenshots
+are taken only under `DS_EVIDENCE=1` (`pnpm evidence:render`), which the evidence workflow sets; a
+case that asserts something besides its picture — a mobile case's on-screen bounds and compositor
+layers, a focus or an open listbox, the sticky header's paint order — runs that assertion in
+`test:visual` as well.
 
 Unit tests (`pnpm test`) are the other half of the split: logic with a right answer independent of
 pixels — token resolution, slug generation, hook state, a page's outline — belongs in Vitest, where

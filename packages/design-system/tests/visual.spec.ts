@@ -6,20 +6,22 @@ import { waitForStoryRendered } from './story-ready';
  *
  * **No baseline image is committed** (ADR 0009). The tables below are the stories this system
  * asserts — `test:a11y`, `test:edges`, `check:visual-coverage` and story selection all enrol from
- * them — and the screenshot cases render each one. They run only under `DS_EVIDENCE=1`, which
- * `pr-evidence.yml` sets when it renders a PR's merge base and then its head: the merge base's
- * renders are the "before", and every case the head renders differently is the PR's visual
- * change, posted as evidence. Nothing is gated on it and nothing is re-baselined.
+ * them — and the screenshot cases render each one. The screenshots are taken only under
+ * `DS_EVIDENCE=1`, which `pr-evidence.yml` sets when it renders a PR's merge base and then its head:
+ * the merge base's renders are the "before", and every case the head renders differently is the
+ * PR's visual change, posted as evidence. Nothing is gated on it and nothing is re-baselined.
  *
  * What runs in CI is what needs no image: the application-shape check at the bottom, which compares
- * two renders taken in the same run.
+ * two renders taken in the same run, and every case's non-image assertions — the narrow viewport's
+ * on-screen bounds and compositor-layer check, focus and an open listbox, the sticky header's paint
+ * order. A case with nothing to assert but its picture skips without `DS_EVIDENCE`.
  *
  * Linux only, because font rasterisation differs by OS.
  */
 
 test.skip(process.platform !== 'linux', 'Visual tests run on Linux CI');
 
-/** Rendering for PR evidence (`pr-evidence.yml`); without it the screenshot cases skip. */
+/** Rendering for PR evidence (`pr-evidence.yml`); without it no screenshot is taken. */
 const EVIDENCE = process.env.DS_EVIDENCE === '1';
 const EVIDENCE_ONLY = 'Screenshot cases render for PR evidence only (DS_EVIDENCE=1): no baselines are committed (ADR 0009)';
 
@@ -612,7 +614,6 @@ const MOBILE_CASES: readonly VisualCase[] = [
 test.describe('Design System Visual Regression - Narrow viewport', () => {
   for (const { id, snapshot, fullPage, onScreen } of MOBILE_CASES) {
     test(`${id} — mobile`, { tag: '@mobile-only' }, async ({ page }, testInfo) => {
-      test.skip(!EVIDENCE, EVIDENCE_ONLY);
       test.skip(testInfo.project.name !== 'mobile', 'Narrow-viewport cases run in the mobile project');
       await page.goto(`/iframe.html?id=${id}&viewMode=story`);
       await waitForStoryReady(page, id);
@@ -641,7 +642,8 @@ test.describe('Design System Visual Regression - Narrow viewport', () => {
           .map((el) => `<${el.tagName.toLowerCase()} data-slot="${el.getAttribute('data-slot') ?? ''}">`),
       );
       expect(layered, 'elements promoted to their own compositor layer').toEqual([]);
-      await expect(page).toHaveScreenshot(snapshot, fullPage ? { fullPage: true } : undefined);
+      // The bounds and the layer check above need no image, so they run in `test:visual` too.
+      if (EVIDENCE) await expect(page).toHaveScreenshot(snapshot, fullPage ? { fullPage: true } : undefined);
     });
   }
 });
@@ -649,7 +651,8 @@ test.describe('Design System Visual Regression - Narrow viewport', () => {
 test.describe('Design System Visual Regression - Interaction states', () => {
   for (const { id, snapshot, act, target, keys, level } of INTERACTIONS) {
     test(`${id} — ${act}${level ? ` — ${level}` : ''}`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
-      test.skip(!EVIDENCE, EVIDENCE_ONLY);
+      // A hover or a press asserts nothing but its picture; focus and an open list assert state.
+      test.skip(!EVIDENCE && (act === 'hover' || act === 'press'), EVIDENCE_ONLY);
       test.skip(testInfo.project.name !== 'chromium', 'Interaction cases are the chromium project');
       await page.goto(`/iframe.html?id=${id}&viewMode=story${level ? `&globals=level:${level}` : ''}`);
       await waitForStoryReady(page, id);
@@ -694,7 +697,7 @@ test.describe('Design System Visual Regression - Interaction states', () => {
         await page.mouse.down();
       }
 
-      await expect(page).toHaveScreenshot(snapshot);
+      if (EVIDENCE) await expect(page).toHaveScreenshot(snapshot);
       if (act === 'press') await page.mouse.up();
     });
   }
@@ -703,7 +706,8 @@ test.describe('Design System Visual Regression - Interaction states', () => {
 test.describe('Design System Visual Regression - Components', () => {
   for (const { id, snapshot, fullPage, scrollUnderHeader } of CASES) {
     test(`${id}`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
-      test.skip(!EVIDENCE, EVIDENCE_ONLY);
+      // Only the sticky-header row asserts anything besides its picture (its paint order).
+      test.skip(!EVIDENCE && !scrollUnderHeader, EVIDENCE_ONLY);
       test.skip(testInfo.project.name !== 'chromium', 'Desktop cases are the chromium project');
       await page.goto(`/iframe.html?id=${id}&viewMode=story`);
       await waitForStoryReady(page, id);
@@ -727,7 +731,7 @@ test.describe('Design System Visual Regression - Components', () => {
         await expect(header).toBeVisible();
         expect(coveredByHeader, 'Sticky banner paints above the scrolled selected tab').toBe(true);
       }
-      await expect(page).toHaveScreenshot(snapshot, fullPage ? { fullPage: true } : undefined);
+      if (EVIDENCE) await expect(page).toHaveScreenshot(snapshot, fullPage ? { fullPage: true } : undefined);
     });
   }
 });

@@ -43,10 +43,13 @@ Its visual comparison is not built yet.
 3. **The story tables stay.** `CASES`, `MOBILE_CASES` and `INTERACTIONS` in `tests/visual.spec.ts`
    remain the asserted stories, which the a11y suite, the edge hierarchy, story selection and PR
    evidence enrol from, and `check:visual-coverage` still requires every component to have one. Their
-   screenshot cases run only under `DS_EVIDENCE=1`, which the evidence workflow sets.
+   screenshots are taken only under `DS_EVIDENCE=1`, which the evidence workflow sets.
 
 4. **What runs as `test:visual` in CI is what needs no image**: claims proved by comparing renders
-   taken in the same run, the first being that an application shape does not depend on its content.
+   taken in the same run, the first being that an application shape does not depend on its content,
+   and every case's assertions that are not a picture — a floating element inside the viewport, no
+   compositor layer at the narrow width, focus landing and a listbox opening, a sticky header
+   painting above what scrolls under it. Only the screenshot waits for `DS_EVIDENCE=1`.
 
 5. **The rules change, not their numbers.** Rule 5 becomes *No Golden Images*, rule 7 *New Components
    Are Enrolled*, rule 8 *Nothing Is Re-baselined*. The required check names `ci` and `regression`
