@@ -70,7 +70,7 @@ hand are not worth one kilobyte.
 `src/index.ts` reaches, asked of esbuild, so a file only a story imports never
 ships. `tsup.config.ts` keeps each import between two of those modules an
 import between their output files, with the extension Node's own resolver
-needs. `pnpm check:import-cost` holds the result in bytes.
+needs. `pnpm check:import-graph` holds the result: a subset of imports reaches only the packages it uses.
 
 ### ESM only
 
@@ -112,7 +112,7 @@ an import between two output files. A value imported only for its type
 "react"`, and between two of this package's modules the same thing is a real
 edge — enough to put a `'use client'` module in a server component's graph.
 `import type` is the fix; the `design-system/type-imports` lint rule catches
-the mistake in source, and `check:import-cost` fails on any side-effect-only
+the mistake in source, and `check:import-graph` fails on any side-effect-only
 import left in `dist/`.
 
 ### `'use client'`, per module
@@ -152,7 +152,7 @@ those in the ESM output as the named list it stands for
 server graph does not. Measured in a Next 16 App Router build, a server
 component importing the blog's twelve names from a star barrel shipped every
 client module in the package to the browser under Turbopack, +699 KB of
-client JavaScript. Named, it ships +46 KB. `check:import-cost` fails if a
+client JavaScript. Named, it ships +46 KB. `check:import-graph` fails if a
 star re-export survives.
 
 **webpack needs one line of consumer config.** `next build --webpack`

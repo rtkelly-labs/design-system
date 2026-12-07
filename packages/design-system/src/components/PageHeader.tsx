@@ -1,6 +1,7 @@
 import type { ReactNode, ElementType } from 'react';
 import { cn } from '../lib/recipe';
 import { accentTextClass } from '../lib/accentClasses';
+import { shapeClass } from '../lib/shape';
 import type { AccentToken } from '../lib/theme';
 
 
@@ -33,12 +34,15 @@ export function PageHeader({
     <header data-slot="page-header" className={cn('bg-surface-raised px-6 pt-8 pb-10', className)}>
       <div className="mb-4 flex items-center gap-4">
         {Icon && <Icon className={cn('h-10 w-10', accentText)} />}
-        <h1 className="font-display text-4xl font-bold uppercase text-content-primary md:text-6xl">
+        <h1
+          data-shape="title"
+          className={cn('font-display text-4xl font-bold uppercase text-content-primary md:text-6xl', shapeClass('title'))}
+        >
           [ {title} ]
         </h1>
       </div>
       {subtitle && (
-        <p className="mt-4 font-mono text-lg text-content-muted">
+        <p data-shape="phrase" className={cn('mt-4 font-mono text-lg text-content-muted', shapeClass('phrase'))}>
           <span className={accentText}>&gt;</span> {subtitle}
         </p>
       )}
