@@ -25,6 +25,10 @@ type AnsiHue = Extract<Hue, 'red' | 'green' | 'yellow' | 'blue' | 'magenta' | 'c
 
 type HueRef = Hue | 'neutral';
 
+type Weight = 'strong' | 'quiet';
+
+declare const WEIGHT_ATTRIBUTE = "data-weight";
+
 type AccentToken = Emphasis | Intent;
 
 declare function accentVar(token: AccentToken | undefined, fallback?: AccentToken): string;
@@ -683,7 +687,7 @@ declare const ButtonGroup: react.ForwardRefExoticComponent<ButtonGroupProps & re
 
 type CardVariant = 'panel' | 'card';
 
-type CardWeight = 'strong' | 'quiet';
+type CardWeight = Weight;
 interface CardProps extends HTMLAttributes<HTMLDivElement> {
 
     title?: string;
@@ -5613,6 +5617,8 @@ export {
   type VerdictBandProps,
   type VerdictTone,
   WEB_FLOOR,
+  WEIGHT_ATTRIBUTE,
+  type Weight,
   WorkingLine,
   type WorkingLineProps,
   type WorkingLineStatus,
