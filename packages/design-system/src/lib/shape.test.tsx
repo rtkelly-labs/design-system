@@ -4,7 +4,7 @@ import { Badge } from '../components/Badge';
 import { PageHeader } from '../components/PageHeader';
 import { StatCard } from '../components/StatCard';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/Table';
-import { SHAPE_KINDS, captureShape, formatShape, shapeClass } from './shape';
+import { SHAPE_KINDS, type ShapeNode, captureShape, formatShape, shapeClass } from './shape';
 
 /** A table of `rows` rows, each holding whatever `cell` returns. */
 function Rows({ rows, cell }: { rows: number; cell: (row: number, column: number) => string }) {
@@ -134,6 +134,24 @@ describe('formatShape', () => {
     };
 
     expect(formatShape(node)).toBe(['list', '  a', '  b', '  a ×2'].join('\n'));
+  });
+
+  it('formats each subtree once, so a deep page is linear rather than exponential in its depth', () => {
+    // Formatting every child twice — once to compare, once to write — was 2^depth calls: forty
+    // levels would not finish.
+    const depth = 40;
+    let node: ShapeNode = { slot: 'leaf', shape: 'label', box: null, children: [] };
+    for (let level = depth - 1; level >= 0; level -= 1) {
+      node = { slot: `level-${level}`, shape: null, box: null, children: [node] };
+    }
+
+    const started = performance.now();
+    const lines = formatShape(node).split('\n');
+    expect(performance.now() - started).toBeLessThan(1000);
+
+    expect(lines).toHaveLength(depth + 1);
+    expect(lines[0]).toBe('level-0');
+    expect(lines[depth]).toBe(`${'  '.repeat(depth)}leaf [label]`);
   });
 });
 

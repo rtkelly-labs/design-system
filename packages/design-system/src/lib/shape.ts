@@ -184,25 +184,30 @@ const labelOf = (node: ShapeNode) =>
  * ```
  */
 export function formatShape(node: ShapeNode, { geometry = false }: FormatShapeOptions = {}): string {
-  const lines = (n: ShapeNode, depth: number, count: number): string[] => {
+  // Each subtree is formatted exactly once and its lines reused for both the comparison and the
+  // output: formatting a child again to write it out doubled the work at every level, which is
+  // exponential in depth.
+  const lines = (n: ShapeNode, depth: number): string[] => {
     const box = geometry && n.box ? ` @${n.box.x},${n.box.y} ${n.box.width}x${n.box.height}` : '';
-    const head = `${'  '.repeat(depth)}${labelOf(n)}${count > 1 ? ` ×${count}` : ''}${box}`;
-    return [head, ...block(n.children, depth + 1)];
+    return [`${'  '.repeat(depth)}${labelOf(n)}${box}`, ...block(n.children, depth + 1)];
   };
 
   const block = (children: ShapeNode[], depth: number): string[] => {
-    if (geometry) return children.flatMap((child) => lines(child, depth, 1));
+    const formatted = children.map((child) => lines(child, depth));
+    if (geometry) return formatted.flat();
+    const keys = formatted.map((child) => child.join('\n'));
     const out: string[] = [];
     let i = 0;
-    while (i < children.length) {
-      const text = lines(children[i]!, depth, 1).join('\n');
+    while (i < formatted.length) {
       let run = 1;
-      while (i + run < children.length && lines(children[i + run]!, depth, 1).join('\n') === text) run += 1;
-      out.push(...lines(children[i]!, depth, run));
+      while (i + run < formatted.length && keys[i + run] === keys[i]) run += 1;
+      const [head, ...rest] = formatted[i]!;
+      // Without geometry a head line has no box, so the count goes at its end.
+      out.push(run > 1 ? `${head} ×${run}` : head!, ...rest);
       i += run;
     }
     return out;
   };
 
-  return lines(node, 0, 1).join('\n');
+  return lines(node, 0).join('\n');
 }
