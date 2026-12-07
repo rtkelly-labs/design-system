@@ -131,7 +131,7 @@ export const projectPrinciples: readonly FeatureFixture[] = [
     title: 'Gated',
     icon: <ShieldCheck size={28} />,
     accent: 'success',
-    body: 'Contrast, bundle size and the public API are all checked on every change.',
+    body: 'Contrast and the public API are both checked on every change.',
   },
   {
     title: 'One primitive layer',

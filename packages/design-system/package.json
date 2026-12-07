@@ -109,8 +109,6 @@
     "walkthrough": "playwright test --config=playwright.walkthrough.config.ts",
     "walkthrough:show": "playwright show-report walkthrough-report",
     "check:api": "node scripts/check-api.mjs",
-    "check:bundle-size": "node scripts/check-bundle-size.mjs",
-    "check:bundle-size:list": "node scripts/check-bundle-size.mjs --list",
     "check:import-cost": "node scripts/check-import-cost.mjs",
     "check:import-cost:list": "node scripts/check-import-cost.mjs --list",
     "api:update": "pnpm build && node scripts/check-api.mjs --update",

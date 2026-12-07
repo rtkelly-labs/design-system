@@ -535,8 +535,7 @@ ${TAILWIND_ALIASES}
   // Applied on every themed root, not only the document, so a nested panel of the
   // other polarity takes its own weight. In the base layer because the level
   // blocks above are unlayered: written there, the weight would beat `font-bold`
-  // on the element that carries data-theme. The comment emitted below stays one
-  // line, because theme.css is inside a gzip budget.
+  // on the element that carries data-theme.
   sections.push(`/* Running-text weight by polarity — INK_WEIGHT in src/theme/levels.ts. */
 @layer base {
   :root, [data-theme] {

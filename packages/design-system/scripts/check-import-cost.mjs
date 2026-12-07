@@ -4,9 +4,8 @@
  *
  * ## The gap this fills
  *
- * `check:bundle-size` weighs what the package ships and `check:dep-cost`
- * weighs what each dependency costs when *everything* is imported. Neither
- * asks the question a consumer's build asks: I import `Button`, what arrives?
+ * `check:dep-cost` weighs what each dependency costs when *everything* is
+ * imported. It does not ask the question a consumer's build asks: I import `Button`, what arrives?
  * That question had a very bad answer for five releases and no gate noticed.
  *
  * 0.12.0 built `dist/` as one flat file with 131 unannotated module-level
@@ -30,8 +29,8 @@
  * Two assertions per case:
  *
  *   - **A ceiling on minified bytes.** Minified output is deterministic across
- *     platforms, where gzip is not (`check:bundle-size` explains the 149-byte
- *     macOS/Linux spread that bit it) — so the ceiling is on the number that
+ *     platforms, where gzip is not (it spread by 149 bytes between macOS and
+ *     Linux) — so the ceiling is on the number that
  *     does not move under you. gzip is printed alongside, for reading.
  *   - **Packages the case must not contain.** A byte ceiling says "too big";
  *     this says *why* — `Button` pulling in `@base-ui/react` is a structural

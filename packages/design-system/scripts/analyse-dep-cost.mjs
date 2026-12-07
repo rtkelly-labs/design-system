@@ -4,8 +4,8 @@
  *
  * ## The gap this fills
  *
- * `check:bundle-size` weighs `dist/`. That is the whole of what this package
- * authors and none of what it charges. `tsup` externalises everything in
+ * `dist/` is the whole of what this package authors and none of what it
+ * charges. `tsup` externalises everything in
  * `dependencies`, so `dist/index.js` carries `import { Dialog } from
  * "@base-ui/react/dialog"` and stops there — the bytes arrive in the
  * consumer's bundle, at their build, under their bundler, and no gate in this

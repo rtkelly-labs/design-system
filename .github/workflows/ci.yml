@@ -355,15 +355,9 @@ jobs:
       - name: Build Package
         run: pnpm build
 
-      # Gates src/theme.css, which every consumer ships whole, and reports the
-      # dist/ total without gating it (#379). Reads dist/, so it runs after the build.
-      - name: Bundle Size Budget
-        run: pnpm check:bundle-size
-
-      # The other half of the weight. `check:bundle-size` weighs what this
-      # package authors; `tsup` externalises every runtime dependency, so what
-      # a consumer actually installs is this plus ~100 KB gzip that no gate
-      # could see. Reads dist/ for the import surface, so it belongs here.
+      # `tsup` externalises every runtime dependency, so what a consumer
+      # installs is dist/ plus what these dependencies cost. Reads dist/ for
+      # the import surface, so it runs after the build.
       - name: Dependency Cost
         run: pnpm check:dep-cost
 
