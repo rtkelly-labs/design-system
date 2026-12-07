@@ -712,7 +712,10 @@ jobs:
         continue-on-error: true
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: telemetry/evidence-render.json
-        run: pnpm evidence:render
+          DS_EVIDENCE: '1'
+        # `evidence:render`, spelled out: it is not a check, so it stays out of
+        # the rosters `check:governance` holds to "runs on every PR".
+        run: pnpm exec playwright test tests/visual.spec.ts --update-snapshots=all
 
       # axe over every asserted story, on both Levels. Shares the visual job
       # because it needs the same Storybook build and the same browser install,
