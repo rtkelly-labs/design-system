@@ -47,11 +47,8 @@ const BUDGETS = {
     // `track` and `pulse` on Progress, Skeleton and FreshnessIndicator; the old
     // tokens stay as consumer contract: 30,153 B raw, 5,532 B gzip. Same
     // ~2% headroom over the quadrant's measurement plus this addition.
-    // The `strong` and `quiet` weight variants (the molecule decides how it is
-    // drawn, and its atoms follow) on top of the re-authored Midnight and the
-    // restraint checks: 30,768 B raw, 5,692 B gzip locally. Same ~2% headroom.
-    maxRaw: 31_380,
-    maxGzip: 5_810,
+    maxRaw: 30_760,
+    maxGzip: 5_640,
     desc: 'Design token CSS',
   },
 };
