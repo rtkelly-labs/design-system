@@ -266,8 +266,10 @@ jobs:
           [ -f "${RUNNER_TEMP}/evidence-run.json" ] && cp "${RUNNER_TEMP}/evidence-run.json" "${out}/head-run.json"
           ls -la "${out}"
 
+      # Only when the head was rendered: after a failed Storybook build there
+      # is nothing to stage, and `collect` already records `build-failed`.
       - name: Upload Renders
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: evidence-visual-${{ needs.resolve.outputs.head_sha }}
