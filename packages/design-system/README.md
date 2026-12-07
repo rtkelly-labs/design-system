@@ -77,55 +77,26 @@ links to its upstream source in the file header. See the
 
 ---
 
-## 📸 Visual Regression Layer
+## 📸 Visual Layer — no golden images
 
-Playwright screenshots of Storybook stories, asserted on every PR. The determinism contract and
-operating instructions are in [`docs/visual-regression.md`](./docs/visual-regression.md).
+Nothing is asserted against a committed image ([ADR 0009](./docs/adr/0009-no-golden-images.md)).
+The reference is [`docs/visual-regression.md`](./docs/visual-regression.md).
 
-- **What is asserted**: three tables in `tests/visual.spec.ts`: `CASES` (desktop), `MOBILE_CASES`
-  (narrow viewport) and `INTERACTIONS` (hover, focus and open states). They run against a static
-  Storybook build served on `http://localhost:8103`. `pnpm check:visual-coverage` requires every component to
-  have an asserted story or a stated reason.
-- **Two projects**: `chromium` (desktop) and `mobile`. Baselines live in `tests/__snapshots__/`,
-  named by file rather than story id, so retitling a story does not orphan one.
-- **Tolerance**: `maxDiffPixels: 0` at Playwright's default per-pixel `threshold` of `0.2`. A
-  flaky case is a defect to fix, not a threshold to loosen.
-- **Linux only**: baselines are rendered on the CI runner, and font rasterisation differs by OS. On
-  macOS or Windows the suite skips every case (`test.skip(process.platform !== 'linux')`), so an
-  all-skipped run there has asserted nothing.
+- **Before and after, on every PR**: `pr-evidence.yml` renders the PR's merge base and its head in the
+  same pinned Playwright image and posts each changed story as before/after/diff. It gates nothing,
+  and nothing is ever re-baselined.
+- **The asserted stories** are three tables in `tests/visual.spec.ts`: `CASES` (desktop),
+  `MOBILE_CASES` (narrow viewport) and `INTERACTIONS` (hover, focus and open states). The a11y suite,
+  the edge hierarchy and PR evidence enrol from them, and `pnpm check:visual-coverage` requires every
+  component to have one or a stated reason.
+- **Baseline-free checks** run in CI as `pnpm test:visual`: claims proved by comparing renders taken
+  in the same run, such as an application shape being independent of its content.
+- **Colour** is gated by arithmetic (`pnpm check:contrast`), never by pixels.
 
 ```bash
-# Regenerate baselines: comment on the PR (owner/member/collaborator only)
-/update-snapshots            # writes only missing baselines (new cases); never overwrites
-/update-snapshots changed    # also overwrites baselines that now differ: an intended visual change
-/update-snapshots all        # regenerates every baseline
-
-# On a Linux machine matching CI:
-pnpm test:visual            # assert
-pnpm test:visual:missing    # write baselines only for new cases
+pnpm test:visual        # the baseline-free checks
+pnpm evidence:render    # the screenshot cases: writes images, compares none
 ```
-
-The bot's snapshot commit does not trigger CI. Push a fresh commit afterwards so the new baselines
-are asserted.
-
-### Capturing this package deterministically
-
-If you screenshot, print, or render outside a live browser session, three switches decide whether
-you get the same output twice:
-
-```tsx
-<ThemeProvider defaultLevel="midnight" scoped>   {/* 1. no storage, no matchMedia, no documentElement */}
-```
-
-```ts
-await document.fonts.ready;                       // 2. or you capture the fallback face
-// 3. suppress transitions:
-// *, *::before, *::after { transition: none !important; animation: none !important }
-```
-
-`scoped` is the one that does the work — `persist={false} followSystem={false}` look like the
-determinism controls and are redundant under it. Full reasoning in
-[`docs/deterministic-rendering.md`](./docs/deterministic-rendering.md).
 
 ---
 
@@ -314,7 +285,6 @@ misconfigured `@source` would half-break a sidebar rather than fail loudly.
 - **Repository**: `https://github.com/rtkelly-labs/design-system`
 - **npm**: `@rtkelly-labs/design-system` on `https://registry.npmjs.org`
 - **CI Pipelines**:
-  - `ci.yml`: Typecheck, package build, Storybook build, and Linux visual regression testing.
+  - `ci.yml`: Typecheck, package build, Storybook build, and the Linux visual, a11y and edge suites.
   - `publish-package.yml`: npm staging (stable on main, dev prereleases via dispatch); a maintainer approves each staged version.
   - `publish-dev-command.yml`: `/publish-dev` PR comment handler.
-  - `update-snapshots.yml`: On-demand visual snapshot regeneration.

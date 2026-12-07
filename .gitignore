@@ -65,3 +65,6 @@ packages/design-system-report/.pdf-e2e-tmp/
 
 # Mutation testing (stryker.config.mjs) reports. Its scratch goes under /temp/.
 reports/mutation/
+
+# Visual renders are PR evidence, never committed baselines (packages/design-system ADR 0009).
+packages/design-system/tests/__snapshots__/
