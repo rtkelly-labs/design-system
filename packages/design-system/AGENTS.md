@@ -152,7 +152,7 @@ citation names a rule that does not exist.
 1. **Squash Merge Only**: all pull requests merge into `main` using **Squash and Merge**.
 2. **Delete Branch on Merge**: feature branches are deleted immediately on merge.
 3. **Linear History**: rebase onto `main` before merging; no merge commits.
-4. **Publishing**: stable releases publish from `main` via npm Trusted Publishing — no tokens. Bump `package.json` in the PR. Comment `/publish-dev` for a prerelease.
+4. **Publishing**: CI only stages. A push to `main` stages the release via npm Trusted Publishing — no tokens — and it becomes public when a maintainer approves it with 2FA (`npm stage approve <stage-id>`). Bump `package.json` in the PR. Comment `/publish-dev` to stage a prerelease; it needs the same approval before anyone can install it.
 5. **Visual Regression Testing**: Playwright snapshots, rendered **only in the pinned Playwright image** (`mcr.microsoft.com/playwright:v1.62.1-noble@sha256:…`, in CI), `maxDiffPixels: 0` — and this suite does **not** gate colour; arithmetic does.
 6. **Required Checks**: branch protection requires the aggregate check named **`ci`** (the smoke suite, every push) and the status **`regression`** (the full suite, once the PR is labelled **`ready-to-merge`**; pending until then). Both names are content-free and **must stay that way** — `shared-utilities` governance matches on the strings.
 7. **New Components Need Baselines**: a story without a snapshot asserts nothing. `pnpm check:visual-coverage` is the gate, and its budget is **0**.

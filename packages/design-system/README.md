@@ -37,7 +37,7 @@ Two decisions carry this, and they are worth reading before changing anything ab
 [`docs/theme-taxonomy.md`](./docs/theme-taxonomy.md) is the full matrix: what every Level must
 declare, which target needs which group, what is generated, and which gate covers each.
 
-Published to the public **npm registry** as `@rtkelly-labs/design-system` (via npm trusted publishing — see `.github/workflows/publish-package.yml`).
+Published to the public **npm registry** as `@rtkelly-labs/design-system` (via npm trusted publishing and staged publishing: CI stages a version, a maintainer approves it with 2FA — see `.github/workflows/publish-package.yml`).
 
 **📖 Browse it: [design-system.ryankelly.dev](https://design-system.ryankelly.dev)** — the
 full Storybook, with the blog's own Storybook composed into the sidebar. Unreleased work
@@ -148,8 +148,10 @@ server.
 
 ### Dev Prerelease Testing
 
-Comment `/publish-dev` on a Pull Request and CI publishes that branch as
-`<version>-dev.<pr>.<short-sha>` under the `dev` dist-tag:
+Comment `/publish-dev` on a Pull Request and CI stages that branch as
+`<version>-dev.<pr>.<short-sha>` under the `dev` dist-tag, then comments the stage id on the
+PR. A staged version is not installable until a maintainer approves it with 2FA
+(`npm stage approve <stage-id>`, or the Staged Packages tab on npmjs.com). After that:
 
 ```bash
 pnpm add @rtkelly-labs/design-system@dev          # latest dev build
@@ -313,6 +315,6 @@ misconfigured `@source` would half-break a sidebar rather than fail loudly.
 - **npm**: `@rtkelly-labs/design-system` on `https://registry.npmjs.org`
 - **CI Pipelines**:
   - `ci.yml`: Typecheck, package build, Storybook build, and Linux visual regression testing.
-  - `publish-package.yml`: npm publishing (stable on main, dev prereleases via dispatch).
+  - `publish-package.yml`: npm staging (stable on main, dev prereleases via dispatch); a maintainer approves each staged version.
   - `publish-dev-command.yml`: `/publish-dev` PR comment handler.
   - `update-snapshots.yml`: On-demand visual snapshot regeneration.

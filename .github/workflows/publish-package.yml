@@ -1,25 +1,43 @@
 name: Publish Design System to npm
 
-# Publishes via npm Trusted Publishing (OIDC) — no NPM_TOKEN secret. npm
-# trusts this exact workflow file (configured on the package's npmjs.com
-# settings page), and npm >= 11.5 exchanges the Actions OIDC token for a
-# publish credential and attaches provenance automatically.
+# STAGES via npm Trusted Publishing (OIDC) — no NPM_TOKEN secret. npm trusts
+# this exact workflow file (configured on the package's npmjs.com settings
+# page), and npm >= 11.15 exchanges the Actions OIDC token for a credential
+# that can run `npm stage publish` and attaches provenance automatically.
+#
+# Nothing this workflow does makes a version public. `npm stage publish` puts
+# the version in the registry's staging area, where nobody can install it,
+# until a maintainer approves it with 2FA:
+#
+#   npm stage approve <stage-id>          # or the Staged Packages tab on npmjs.com
+#   npm stage reject <stage-id>           # discard it
+#   npm stage download <stage-id>         # inspect the tarball first
+#
+# The OIDC credential cannot approve, so whoever or whatever starts a run — a
+# person, a PR comment, an agent — only ever proposes a release. The trust
+# relationship on npmjs.com should allow stage publish only (`npm trust github
+# --allow-stage-publish`, without `--allow-publish`), so an edit that puts
+# `npm publish` back in this file is refused by the registry.
 #
 # Two modes:
-#   - Stable: push to main / v* tag (or a plain workflow_dispatch) publishes
-#     package.json's version under the `latest` dist-tag, skipping if it
-#     already exists. When this run published, a separate job tags
-#     v<version> at the commit it built. A successful `npm publish` is the
-#     registry accepting that version, so the tag does not wait for npm to
-#     serve it (the registry lags, and polling it lost that race). Rerunning
-#     the job retries a failed tag. Only main and v* refs can run the
+#   - Stable: push to main / v* tag (or a plain workflow_dispatch) stages
+#     package.json's version under the `latest` dist-tag. A version that is
+#     already public, or already staged and waiting, is skipped. The v<version>
+#     tag is created once the version is public, by the first run after the
+#     approval: that run reads the commit npm recorded for the version
+#     (`gitHead`) and a separate job tags it. Rerun the workflow after
+#     approving to tag at once. Only main and v* refs can run the
 #     write-permitted tagging job.
 #   - Dev: workflow_dispatch with dev=true (usually via the `/publish-dev` PR
-#     comment — see publish-dev-command.yml) publishes
-#     `<version>-dev.<pr>.<short-sha>` under the `dev` dist-tag so consumers
-#     can trial a branch: `pnpm add @rtkelly-labs/design-system@dev`.
+#     comment — see publish-dev-command.yml) stages
+#     `<version>-dev.<pr>.<short-sha>` under the `dev` dist-tag. Once approved,
+#     consumers can trial the branch: `pnpm add @rtkelly-labs/design-system@dev`.
 #     Trusted publishing is scoped to this workflow FILE, not a branch, so
-#     dispatching it on a PR branch still authenticates.
+#     dispatching it on a PR branch still authenticates. With a PR number, a
+#     separate job comments the stage id on that PR.
+#
+# The dist-tag is fixed when a version is staged. To change it, reject the
+# staged version and stage again.
 
 on:
   push:
@@ -30,7 +48,7 @@ on:
   workflow_dispatch:
     inputs:
       dev:
-        description: 'Publish a dev prerelease (<version>-dev.<pr>.<sha>) under the `dev` dist-tag'
+        description: 'Stage a dev prerelease (<version>-dev.<pr>.<sha>) under the `dev` dist-tag'
         type: boolean
         default: false
       pr-number:
@@ -39,7 +57,7 @@ on:
         default: ''
 
 jobs:
-  build-and-publish:
+  build-and-stage:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -51,10 +69,14 @@ jobs:
       id-token: write # OIDC for npm trusted publishing + provenance
 
     outputs:
-      version: ${{ steps.publish.outputs.version }}
-      # Set only when this run's `npm publish` succeeded.
-      published: ${{ steps.publish.outputs.published }}
-      sha: ${{ steps.publish.outputs.sha }}
+      version: ${{ steps.stage.outputs.version }}
+      # Set only when this run's `npm stage publish` succeeded.
+      staged: ${{ steps.stage.outputs.staged }}
+      stage-id: ${{ steps.stage.outputs.stage-id }}
+      # Set only when the version is public and v<version> does not exist yet.
+      needs-tag: ${{ steps.stage.outputs.needs-tag }}
+      # The commit npm recorded for the public version.
+      sha: ${{ steps.stage.outputs.sha }}
 
     steps:
       - name: Checkout Repository
@@ -66,7 +88,7 @@ jobs:
           node-version: 22
           registry-url: 'https://registry.npmjs.org'
 
-      # Trusted publishing needs npm >= 11.5; Node 22 bundles an older npm.
+      # `npm stage` needs npm >= 11.15; Node 22 bundles an older npm.
       - name: Update npm
         run: npm install -g npm@latest
 
@@ -87,54 +109,140 @@ jobs:
           PR_SEGMENT="${{ inputs.pr-number }}"
           DEV_VERSION="${BASE_VERSION}-dev.${PR_SEGMENT:-0}.${SHORT_SHA}"
           npm version "${DEV_VERSION}" --no-git-tag-version
-          echo "Publishing as ${DEV_VERSION}"
+          echo "Staging as ${DEV_VERSION}"
 
       - name: Run Build
         run: pnpm build
 
-      - name: Publish Package to npm
-        id: publish
+      - name: Stage Package on npm
+        id: stage
         shell: bash
         run: |
           VERSION=$(node -p "require('./package.json').version")
           TAG="${{ inputs.dev == true && 'dev' || 'latest' }}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
           if npm view "@rtkelly-labs/design-system@${VERSION}" version > /dev/null 2>&1; then
-            echo "Version ${VERSION} is already published to npm. Skipping publish step."
-          else
-            echo "Publishing version ${VERSION} to npm (dist-tag: ${TAG})..."
-            npm publish --tag "${TAG}"
-            # bash -e: reached only when the registry accepted the publish.
-            echo "published=true" >> "$GITHUB_OUTPUT"
-            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+            echo "Version ${VERSION} is already public on npm. Nothing to stage."
+            echo "state=public" >> "$GITHUB_OUTPUT"
+            # An approved release is tagged by the first run that finds it public.
+            if [ "${TAG}" = "latest" ] && [ -z "$(git ls-remote --tags origin "refs/tags/v${VERSION}")" ]; then
+              echo "sha=$(npm view "@rtkelly-labs/design-system@${VERSION}" gitHead)" >> "$GITHUB_OUTPUT"
+              echo "needs-tag=true" >> "$GITHUB_OUTPUT"
+            fi
+            exit 0
           fi
 
-          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Staging version ${VERSION} on npm (dist-tag: ${TAG})..."
+          set +e
+          npm stage publish --tag "${TAG}" 2>&1 | tee stage.log
+          STATUS=${PIPESTATUS[0]}
+          set -e
+          if [ "${STATUS}" -ne 0 ]; then
+            # Staged versions share the version index with public ones, and the
+            # OIDC credential cannot list them, so a version already waiting for
+            # approval is only visible as this refusal.
+            if grep -qiE 'E409|EPUBLISHCONFLICT|already (staged|exists|been staged|been published)|cannot (stage|publish) over' stage.log; then
+              echo "::notice::Version ${VERSION} is already staged and waiting for approval."
+              echo "state=waiting" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            exit "${STATUS}"
+          fi
+
+          STAGE_ID=$(sed -nE 's/.*\(staged with id ([^)]+)\).*/\1/p' stage.log | tail -n 1)
+          echo "state=staged" >> "$GITHUB_OUTPUT"
+          echo "staged=true" >> "$GITHUB_OUTPUT"
+          echo "stage-id=${STAGE_ID}" >> "$GITHUB_OUTPUT"
 
       - name: Job summary
         shell: bash
+        env:
+          VERSION: ${{ steps.stage.outputs.version }}
+          STATE: ${{ steps.stage.outputs.state }}
+          STAGE_ID: ${{ steps.stage.outputs.stage-id }}
         run: |
-          VERSION=$(node -p "require('./package.json').version")
-          echo "Published (or found existing) **@rtkelly-labs/design-system@${VERSION}**" >> "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
-          echo "pnpm add @rtkelly-labs/design-system@${VERSION}" >> "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          {
+            case "${STATE}" in
+              staged)
+                echo "Staged **@rtkelly-labs/design-system@${VERSION}**. It is not public until a maintainer approves it with 2FA:"
+                echo '```'
+                echo "npm stage approve ${STAGE_ID:-<stage-id>}"
+                echo '```'
+                echo "Or approve it in the Staged Packages tab on npmjs.com. \`npm stage list @rtkelly-labs/design-system\` shows what is waiting."
+                ;;
+              waiting)
+                echo "**@rtkelly-labs/design-system@${VERSION}** is already staged and waiting for approval. \`npm stage list @rtkelly-labs/design-system\` shows its id."
+                ;;
+              *)
+                echo "**@rtkelly-labs/design-system@${VERSION}** is already public."
+                echo '```'
+                echo "pnpm add @rtkelly-labs/design-system@${VERSION}"
+                echo '```'
+                ;;
+            esac
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # Tells the PR that asked for a dev build what to approve. No checkout,
+  # install or branch-controlled build runs with this token.
+  report-stage:
+    needs: build-and-stage
+    if: inputs.dev == true && inputs.pr-number != '' && needs.build-and-stage.outputs.staged == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Comment the stage id on the PR
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        env:
+          STAGE_VERSION: ${{ needs.build-and-stage.outputs.version }}
+          STAGE_ID: ${{ needs.build-and-stage.outputs.stage-id }}
+          PR_NUMBER: ${{ inputs.pr-number }}
+        with:
+          script: |
+            const version = process.env.STAGE_VERSION;
+            const id = process.env.STAGE_ID;
+            const pr = Number(process.env.PR_NUMBER);
+            if (!Number.isInteger(pr) || pr <= 0) {
+              throw new Error(`Expected a PR number, got ${process.env.PR_NUMBER}`);
+            }
+            const body = [
+              `### Staged \`@rtkelly-labs/design-system@${version}\``,
+              '',
+              'Nobody can install it until a maintainer approves it with 2FA:',
+              '',
+              '```bash',
+              `npm stage approve ${id || '<stage-id>'}    # or the Staged Packages tab on npmjs.com`,
+              `npm stage reject ${id || '<stage-id>'}     # discard it`,
+              '```',
+              '',
+              'Once approved:',
+              '',
+              '```bash',
+              `pnpm add @rtkelly-labs/design-system@${version}`,
+              '```',
+            ].join('\n');
+            await github.rest.issues.createComment({ ...context.repo, issue_number: pr, body });
 
   tag-release:
-    needs: build-and-publish
+    needs: build-and-stage
     if: >-
-      inputs.dev != true && needs.build-and-publish.outputs.published == 'true' &&
+      inputs.dev != true && needs.build-and-stage.outputs.needs-tag == 'true' &&
       (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
+      # To start reports.yml on the new tag (see the last lines of the script).
+      actions: write
     steps:
       # No checkout, install or branch-controlled build runs with this token.
-      - name: Tag the published release
+      - name: Tag the approved release
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         env:
-          RELEASE_VERSION: ${{ needs.build-and-publish.outputs.version }}
-          RELEASE_SHA: ${{ needs.build-and-publish.outputs.sha }}
+          RELEASE_VERSION: ${{ needs.build-and-stage.outputs.version }}
+          RELEASE_SHA: ${{ needs.build-and-stage.outputs.sha }}
         with:
           script: |
             const version = process.env.RELEASE_VERSION;
@@ -175,4 +283,17 @@ jobs:
             if (object.type !== 'commit' || object.sha !== sha) {
               throw new Error(`v${version} already points somewhere other than published commit ${sha}; refusing to move it`);
             }
-            await core.summary.addRaw(`Release v${version} points to published commit ${sha}`).write();
+            // A tag created with this workflow's token starts no `push` workflow,
+            // so the tag trigger in reports.yml never sees it. Start that
+            // workflow on the tag by hand: it renders the Design Manifesto and
+            // the Compendium from the tagged commit and attaches the HTML and
+            // PDF files to the GitHub release. They are release assets only;
+            // the npm tarball never contains them.
+            await github.rest.actions.createWorkflowDispatch({
+              ...context.repo,
+              workflow_id: 'reports.yml',
+              ref: `v${version}`,
+            });
+            await core.summary
+              .addRaw(`Release v${version} points to published commit ${sha}. Started reports.yml on the tag to attach the printed reports to the release.`)
+              .write();
