@@ -40,6 +40,14 @@ permissions:
 # The commit evidence is filed under — see ci.yml.
 env:
   EVIDENCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  # Two tiers (docs/evidence-pipeline.md): a pull request's or the merge
+  # queue's artifacts are the only copy, kept 14 days; main's are a convenience
+  # on the run page for 7, because `evidence-archive.yml` publishes them as
+  # release assets that do not expire.
+  EVIDENCE_RETENTION: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 14 || 7 }}
+  # Which weekly release a main commit's evidence goes to is its commit time's
+  # ISO week; the manifest records it so the archive and readers agree.
+  EVIDENCE_COMMIT_TIME: ${{ github.event.head_commit.timestamp }}
 
 jobs:
   walkthrough:
@@ -91,8 +99,9 @@ jobs:
       # Level: ~3 minutes, and the report a reviewer downloads is byte-for-byte
       # the one those inputs produce. `main` looks the report up too: a merge
       # that changed nothing a story renders reuses the last main render set
-      # instead of capturing an identical one, and its evidence manifest says
-      # `sameAs` the commit that rendered it. A merge that did change one
+      # instead of capturing an identical one, and since its capture listing
+      # then equals the previous main commit's, its evidence manifest says
+      # `sameAs` and nothing is uploaded again. A merge that did change one
       # renders and saves, which is what most pull requests restore from.
       - name: Rendering Inputs
         id: inputs
@@ -132,12 +141,6 @@ jobs:
         if: steps.report.outputs.cache-hit != 'true'
         run: pnpm walkthrough
 
-      # Which commit rendered this report, so a later run that restores it can
-      # point its evidence at that commit's artifact instead of storing a copy.
-      - name: Record Source
-        if: steps.report.outputs.cache-hit != 'true'
-        run: printf '%s\n' "${EVIDENCE_SHA}" > walkthrough-report/evidence-source
-
       # Only a complete report is worth reusing, so only on success.
       - name: Save Report
         if: steps.report.outputs.cache-hit != 'true'
@@ -161,36 +164,33 @@ jobs:
             --run walkthrough-results/run.json --out evidence/walkthrough-index/walkthrough-index.json
           if [ -f walkthrough-results/run.json ]; then cp walkthrough-results/run.json evidence/walkthrough-index/run.json; fi
 
-      # Main stores the full set, or points at the main commit whose set it
-      # restored. A pull request whose listing equals its merge base's stores
-      # nothing; one that differs stores only the captures the base lacks.
+      # Compared with the base's listing — the merge base on a pull request,
+      # the previous main commit on main: equal stores nothing and records
+      # `sameAs`; different stores the set (on a pull request, only the
+      # captures the base lacks).
       - name: Evidence Plan
         id: plan
         if: success() || failure()
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-          HIT: ${{ steps.report.outputs.cache-hit }}
-        run: |
-          reuse=()
-          if [ "${HIT}" = "true" ] && [ "${GITHUB_EVENT_NAME}" != "pull_request" ] && [ -f walkthrough-report/evidence-source ]; then
-            reuse=(--reuse "walkthrough=$(cat walkthrough-report/evidence-source)")
-          fi
-          node scripts/evidence.mjs plan --source walkthrough --dir evidence/fragments \
-            --part walkthrough=evidence/walkthrough-index/walkthrough-index.json \
-            --always walkthrough-index=evidence/walkthrough-index/walkthrough-index.json \
-            --complement "${reuse[@]}"
+        run: >-
+          node scripts/evidence.mjs plan --source walkthrough --dir evidence/fragments
+          --part walkthrough=evidence/walkthrough-index/walkthrough-index.json
+          --always walkthrough-index=evidence/walkthrough-index/walkthrough-index.json
+          --complement
 
-      # Without a base (main, or no recorded merge base) this copies the whole
-      # report. With one, it leaves out every capture the base already holds;
+      # On main, or with no recorded merge base, this copies the whole report.
+      # On a pull request it leaves out every capture the base already holds;
       # the report's index.html still lists them, and they resolve from the
-      # base's artifact (see docs/evidence-pipeline.md).
+      # base's release asset (see docs/evidence-pipeline.md).
       - name: Evidence Captures
         if: (success() || failure()) && steps.plan.outputs.store-walkthrough != 'false'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-          BASE: ${{ steps.plan.outputs.base-sha }}
+          # Main stores the full set; only a pull request or queue run prunes.
+          BASE: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && steps.plan.outputs.base-sha || '' }}
         run: node scripts/evidence.mjs prune --report walkthrough-report --out evidence/walkthrough ${BASE:+--base-sha "$BASE"}
 
       - name: Upload Walkthrough Report
@@ -210,7 +210,7 @@ jobs:
         with:
           name: evidence-walkthrough-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/evidence/walkthrough/
-          retention-days: 90
+          retention-days: ${{ env.EVIDENCE_RETENTION }}
           if-no-files-found: warn
           overwrite: true
 
@@ -221,7 +221,7 @@ jobs:
         with:
           name: evidence-walkthrough-index-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/evidence/walkthrough-index/
-          retention-days: 90
+          retention-days: ${{ env.EVIDENCE_RETENTION }}
           if-no-files-found: error
           overwrite: true
 
@@ -241,7 +241,7 @@ jobs:
         with:
           name: evidence-manifest-walkthrough-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/evidence/manifest.json
-          retention-days: 90
+          retention-days: ${{ env.EVIDENCE_RETENTION }}
           if-no-files-found: error
           overwrite: true
 

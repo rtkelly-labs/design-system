@@ -6,27 +6,32 @@ import { describe, expect, it } from 'vitest';
 
 import {
   KNOWN_PARTS,
+  RELEASE_ASSET_LIMIT,
   SCHEMA,
   artifactName,
+  assetGroup,
   buildManifest,
   canonical,
   capturesToKeep,
   complementTarget,
   contentHash,
-  dataBranchPath,
+  durableLocation,
   envelope,
   hashDirectory,
   hashOf,
-  isFullRun,
   planPart,
+  publishPlan,
+  releaseTag,
   resolve,
+  storesEverything,
+  tierOf,
   walkthroughIndex,
-  withinRetention,
 } from './evidence.mjs';
 
 const SHA = 'a'.repeat(40);
 const BASE = 'b'.repeat(40);
 const OLDER = 'c'.repeat(40);
+const WEEK = 'evidence-2026-W49';
 
 describe('content hashing', () => {
   it('ignores key order, so equal data hashes equal', () => {
@@ -44,8 +49,7 @@ describe('content hashing', () => {
   });
 
   it('files evidence under the PR head on a pull request', () => {
-    const env = { GITHUB_SHA: 'merge-commit', EVIDENCE_SHA: SHA };
-    expect(envelope('bytes', {}, env).meta.sha).toBe(SHA);
+    expect(envelope('bytes', {}, { GITHUB_SHA: 'merge-commit', EVIDENCE_SHA: SHA }).meta.sha).toBe(SHA);
   });
 
   it('hashes a directory by relative path and content, and can leave timestamped files out', () => {
@@ -63,7 +67,7 @@ describe('content hashing', () => {
     expect(hashDirectory(one, { exclude }).files.map((f) => f.path)).toEqual(['sub/manifesto.html']);
   });
 
-  it('reads a JSON part\'s own content hash rather than hashing its bytes', () => {
+  it("reads a JSON part's own content hash rather than hashing its bytes", () => {
     const dir = mkdtempSync(path.join(os.tmpdir(), 'evidence-test-'));
     const part = envelope('bytes', { a: 1 });
     writeFileSync(path.join(dir, 'bytes.json'), JSON.stringify(part));
@@ -72,21 +76,54 @@ describe('content hashing', () => {
   });
 });
 
-describe('planPart — the dedupe rule', () => {
-  const stored = { sha: BASE, manifest: { parts: { bytes: { status: 'stored', contentHash: 'sha256:x', artifact: artifactName('bytes', BASE) } } } };
+describe('durable locations', () => {
+  it('rolls releases weekly by ISO week', () => {
+    expect(releaseTag(new Date('2026-12-07T10:00:00Z'))).toBe('evidence-2026-W50');
+    expect(releaseTag(new Date('2026-12-06T23:59:00Z'))).toBe('evidence-2026-W49');
+    // ISO weeks belong to the year their Thursday is in.
+    expect(releaseTag(new Date('2027-01-01T00:00:00Z'))).toBe('evidence-2026-W53');
+    expect(releaseTag(new Date('2025-12-29T00:00:00Z'))).toBe('evidence-2026-W01');
+  });
 
-  it('stores everything on a full run (main is the spine)', () => {
+  it('publishes JSON parts plainly and packs the rest by group, shards together', () => {
+    expect(durableLocation('bytes', SHA, WEEK)).toEqual({ release: WEEK, asset: `${SHA}-bytes.json`, member: null });
+    expect(durableLocation('api', SHA, WEEK)).toEqual({ release: WEEK, asset: `${SHA}-api.tar.gz`, member: 'api/' });
+    expect(durableLocation('snapshots-2', SHA, WEEK)).toEqual({ release: WEEK, asset: `${SHA}-snapshots.tar.gz`, member: 'snapshots-2/' });
+    expect(assetGroup('telemetry-unit')).toBe('telemetry');
+    expect(assetGroup('telemetry-visual-3')).toBe('telemetry');
+    expect(assetGroup('playwright-report-1')).toBe('playwright-report');
+  });
+
+  it('separates the ephemeral tier from the durable one', () => {
+    expect(tierOf('pull_request')).toBe('ephemeral');
+    expect(tierOf('merge_group')).toBe('ephemeral');
+    expect(tierOf('push')).toBe('durable');
+    expect(storesEverything({ GITHUB_EVENT_NAME: 'push', GITHUB_REF: 'refs/tags/v1.0.0' })).toBe(true);
+    expect(storesEverything({ GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF: 'refs/heads/main' })).toBe(true);
+    expect(storesEverything({ GITHUB_EVENT_NAME: 'push', GITHUB_REF: 'refs/heads/main' })).toBe(false);
+  });
+});
+
+describe('planPart — the dedupe rule', () => {
+  const stored = {
+    sha: BASE,
+    manifest: { parts: { bytes: { status: 'stored', contentHash: 'sha256:x', ...durableLocation('bytes', BASE, WEEK) } } },
+  };
+
+  it('stores everything on a tag or dispatch', () => {
     expect(planPart({ part: 'bytes', hash: 'sha256:x', full: true, base: stored })).toMatchObject({ status: 'stored', store: true });
   });
 
-  it('points an unchanged PR part at the base that stored it', () => {
+  it('points an unchanged part at the release asset its base stored', () => {
     expect(planPart({ part: 'bytes', hash: 'sha256:x', full: false, base: stored })).toEqual({
       part: 'bytes',
       status: 'same-as',
       store: false,
       contentHash: 'sha256:x',
       sameAs: BASE,
-      artifact: `evidence-bytes-${BASE}`,
+      release: WEEK,
+      asset: `${BASE}-bytes.json`,
+      member: null,
     });
   });
 
@@ -96,48 +133,63 @@ describe('planPart — the dedupe rule', () => {
     expect(planPart({ part: 'bytes', hash: 'sha256:x', full: false, base: null }).store).toBe(true);
   });
 
-  it('fails open when the base artifact has expired', () => {
-    const decision = planPart({ part: 'bytes', hash: 'sha256:x', full: false, base: stored, artifactAlive: () => false });
-    expect(decision).toMatchObject({ status: 'stored', store: true });
+  it('never points at an ephemeral entry, which has no release', () => {
+    const ephemeral = { sha: BASE, manifest: { parts: { bytes: { status: 'stored', contentHash: 'sha256:x', artifact: artifactName('bytes', BASE) } } } };
+    expect(planPart({ part: 'bytes', hash: 'sha256:x', full: false, base: ephemeral }).store).toBe(true);
   });
 
-  it('copies a same-as base\'s target, so a chain is one hop', () => {
-    const chained = { sha: BASE, manifest: { parts: { bytes: { status: 'same-as', contentHash: 'sha256:x', sameAs: OLDER, artifact: artifactName('bytes', OLDER) } } } };
-    expect(planPart({ part: 'bytes', hash: 'sha256:x', full: false, base: chained })).toMatchObject({ sameAs: OLDER, artifact: `evidence-bytes-${OLDER}` });
+  it("copies a same-as base's target, so a chain is one hop", () => {
+    const chained = {
+      sha: BASE,
+      manifest: { parts: { bytes: { status: 'same-as', contentHash: 'sha256:x', sameAs: OLDER, ...durableLocation('bytes', OLDER, 'evidence-2026-W48') } } },
+    };
+    expect(planPart({ part: 'bytes', hash: 'sha256:x', full: false, base: chained })).toMatchObject({
+      sameAs: OLDER,
+      release: 'evidence-2026-W48',
+      asset: `${OLDER}-bytes.json`,
+    });
   });
 
   it('always stores a part that never dedupes, and records an unproduced one as absent', () => {
     expect(planPart({ part: 'telemetry-unit', hash: 'sha256:t', full: false, dedupe: false, base: stored }).store).toBe(true);
     expect(planPart({ part: 'bytes', hash: null, full: false, base: stored })).toEqual({ part: 'bytes', status: 'absent', store: false });
   });
+});
 
-  it('treats pull requests and the merge queue as deduped, everything else as full', () => {
-    expect(isFullRun('push')).toBe(true);
-    expect(isFullRun('workflow_dispatch')).toBe(true);
-    expect(isFullRun('pull_request')).toBe(false);
-    expect(isFullRun('merge_group')).toBe(false);
+describe('complementTarget', () => {
+  it('completes a partial walkthrough from wherever the base set durably lives', () => {
+    const stored = { sha: BASE, manifest: { parts: { walkthrough: { status: 'stored', ...durableLocation('walkthrough', BASE, WEEK) } } } };
+    expect(complementTarget('walkthrough', stored)).toEqual({ sha: BASE, release: WEEK, asset: `${BASE}-walkthrough.tar.gz`, member: 'walkthrough/' });
+    const reused = { sha: BASE, manifest: { parts: { walkthrough: { status: 'same-as', sameAs: OLDER, ...durableLocation('walkthrough', OLDER, WEEK) } } } };
+    expect(complementTarget('walkthrough', reused)).toMatchObject({ sha: OLDER, asset: `${OLDER}-walkthrough.tar.gz` });
+    expect(complementTarget('walkthrough', { sha: BASE, manifest: { parts: {} } })).toBeNull();
   });
 });
 
 describe('buildManifest', () => {
-  const meta = { sha: SHA, ref: 'refs/pull/1/merge', event: 'pull_request', runId: '9', generatedAt: 't' };
-  const manifest = buildManifest({
-    source: 'ci',
-    mode: 'smoke',
-    meta,
-    fragments: [
-      { part: 'bytes', status: 'stored', contentHash: 'sha256:1', store: true },
-      { part: 'api', status: 'same-as', contentHash: 'sha256:2', sameAs: BASE, artifact: artifactName('api', BASE) },
-    ],
+  const meta = { sha: SHA, ref: 'refs/heads/main', event: 'push', runId: '9', generatedAt: 't' };
+  const fragments = [
+    { part: 'bytes', status: 'stored', contentHash: 'sha256:1', store: true },
+    { part: 'snapshots-1', status: 'stored', contentHash: 'sha256:3', store: true },
+    { part: 'api', status: 'same-as', contentHash: 'sha256:2', sameAs: BASE, ...durableLocation('api', BASE, WEEK) },
+  ];
+  const manifest = buildManifest({ source: 'ci', mode: 'full', storage: 'durable', release: WEEK, meta, fragments });
+
+  it('carries schema, run metadata, tier and release', () => {
+    expect(manifest).toMatchObject({ schema: SCHEMA, kind: 'evidence-manifest', source: 'ci', mode: 'full', storage: 'durable', release: WEEK, meta, retentionDays: 7 });
   });
 
-  it('carries schema, run metadata and mode', () => {
-    expect(manifest).toMatchObject({ schema: SCHEMA, kind: 'evidence-manifest', source: 'ci', mode: 'smoke', meta, retentionDays: 90, dataBranch: 'evidence/data' });
+  it("gives a stored part its artifact and its release asset, and a same-as part its target's", () => {
+    expect(manifest.parts.bytes).toMatchObject({ status: 'stored', artifact: `evidence-bytes-${SHA}`, release: WEEK, asset: `${SHA}-bytes.json`, member: null });
+    expect(manifest.parts['snapshots-1']).toMatchObject({ asset: `${SHA}-snapshots.tar.gz`, member: 'snapshots-1/' });
+    expect(manifest.parts.api).toMatchObject({ status: 'same-as', sameAs: BASE, asset: `${BASE}-api.tar.gz`, member: 'api/' });
   });
 
-  it('names a stored part\'s artifact for this sha, and a same-as part\'s for its target', () => {
-    expect(manifest.parts.bytes).toMatchObject({ status: 'stored', artifact: `evidence-bytes-${SHA}`, contentHash: 'sha256:1' });
-    expect(manifest.parts['api']).toMatchObject({ status: 'same-as', sameAs: BASE, artifact: `evidence-api-${BASE}` });
+  it('keeps an ephemeral run to artifacts only', () => {
+    const pr = buildManifest({ source: 'ci', mode: 'smoke', storage: 'ephemeral', meta, fragments });
+    expect(pr).toMatchObject({ storage: 'ephemeral', release: null, retentionDays: 14 });
+    expect(pr.parts.bytes.asset).toBeUndefined();
+    expect(pr.parts.bytes.artifact).toBe(`evidence-bytes-${SHA}`);
   });
 
   it('lists every known part, so an absent one is stated rather than missing', () => {
@@ -149,68 +201,84 @@ describe('buildManifest', () => {
     const checked = buildManifest({
       source: 'ci',
       mode: 'smoke',
-      storage: 'dedupe',
+      storage: 'durable',
+      release: WEEK,
       meta,
       uploaded: new Set([`evidence-telemetry-unit-${SHA}`]),
       fragments: [{ part: 'bytes', status: 'stored', contentHash: 'sha256:1' }],
     });
-    expect(checked.storage).toBe('dedupe');
-    expect(checked.parts['telemetry-unit']).toMatchObject({ status: 'stored', artifact: `evidence-telemetry-unit-${SHA}` });
+    expect(checked.parts['telemetry-unit']).toMatchObject({ status: 'stored', asset: `${SHA}-telemetry.tar.gz`, member: 'telemetry-unit/' });
     expect(checked.parts.bytes.status).toBe('missing');
+    expect(checked.parts.bytes.asset).toBeUndefined();
     expect(checked.parts['playwright-report-1'].status).toBe('absent');
   });
 
-  it('points at the other workflows\' evidence for the same commit, not at itself', () => {
+  it("points at the other workflows' evidence for the same commit, not at itself", () => {
     expect(manifest.elsewhere.visual.artifact).toBe(`evidence-visual-${SHA}`);
-    expect(manifest.elsewhere['manifest-reports'].artifact).toBe(`evidence-manifest-reports-${SHA}`);
     expect(manifest.elsewhere['manifest-ci']).toBeUndefined();
   });
 });
 
-describe('complementTarget', () => {
-  it('completes a partial walkthrough from the base, or from what the base pointed at', () => {
-    const stored = { sha: BASE, manifest: { parts: { walkthrough: { status: 'stored', artifact: artifactName('walkthrough', BASE) } } } };
-    expect(complementTarget('walkthrough', stored)).toEqual({ sha: BASE, artifact: `evidence-walkthrough-${BASE}` });
-    const reused = { sha: BASE, manifest: { parts: { walkthrough: { status: 'same-as', sameAs: OLDER, artifact: artifactName('walkthrough', OLDER) } } } };
-    expect(complementTarget('walkthrough', reused)).toEqual({ sha: OLDER, artifact: `evidence-walkthrough-${OLDER}` });
-    expect(complementTarget('walkthrough', { sha: BASE, manifest: { parts: {} } })).toBeNull();
+describe('publishPlan', () => {
+  it('counts one asset per JSON part, one per group, and the manifest', () => {
+    const manifest = buildManifest({
+      source: 'ci',
+      mode: 'full',
+      storage: 'durable',
+      release: WEEK,
+      meta: { sha: SHA },
+      fragments: [
+        { part: 'bytes', status: 'stored', contentHash: 'h' },
+        { part: 'import-graph', status: 'same-as', contentHash: 'h', sameAs: BASE, ...durableLocation('import-graph', BASE, WEEK) },
+        { part: 'api', status: 'stored', contentHash: 'h' },
+        { part: 'snapshots-1', status: 'stored', contentHash: 'h' },
+        { part: 'snapshots-2', status: 'stored', contentHash: 'h' },
+        { part: 'telemetry-unit', status: 'stored', contentHash: 'h' },
+        { part: 'telemetry-visual-1', status: 'stored', contentHash: 'h' },
+      ],
+    });
+    const plan = publishPlan(manifest);
+    expect(plan.json).toEqual([{ part: 'bytes', asset: `${SHA}-bytes.json` }]);
+    expect(plan.tarballs).toEqual([
+      { asset: `${SHA}-api.tar.gz`, members: ['api'] },
+      { asset: `${SHA}-snapshots.tar.gz`, members: ['snapshots-1', 'snapshots-2'] },
+      { asset: `${SHA}-telemetry.tar.gz`, members: ['telemetry-unit', 'telemetry-visual-1'] },
+    ]);
+    expect(plan.manifest).toBe(`${SHA}-manifest-ci.json`);
+    expect(plan.count).toBe(5);
   });
-});
 
-describe('dataBranchPath', () => {
-  it('files one JSON part, or a raw .d.ts report, under the commit', () => {
-    expect(dataBranchPath(SHA, 'bytes', ['parts/bytes/bytes.json'])).toEqual({ from: 'parts/bytes/bytes.json', to: `${SHA}/bytes.json` });
-    expect(dataBranchPath(SHA, 'manifest-ci', ['parts/manifest-ci/manifest.json']).to).toBe(`${SHA}/manifest-ci.json`);
-    expect(dataBranchPath(SHA, 'api-report', ['p/api-report/api-report.d.ts']).to).toBe(`${SHA}/api-report.d.ts`);
-    expect(dataBranchPath(SHA, `evidence-bytes-${SHA}`, ['x/bytes.json']).to).toBe(`${SHA}/evidence-bytes.json`);
-  });
-
-  it('skips a part that is not exactly one file it understands', () => {
-    expect(dataBranchPath(SHA, 'bytes', [])).toBeNull();
-    expect(dataBranchPath(SHA, 'walkthrough-index', ['a/walkthrough-index.json', 'a/run.json'])).toBeNull();
-    expect(dataBranchPath(SHA, 'reports', ['r/manifesto.pdf'])).toBeNull();
-  });
-});
-
-describe('withinRetention', () => {
-  it('trusts an artifact inside the 90-day window, with a margin, when the API cannot say', () => {
-    const now = new Date('2026-12-07T00:00:00Z');
-    expect(withinRetention('2026-11-01T00:00:00Z', now)).toBe(true);
-    expect(withinRetention('2026-09-10T00:00:00Z', now)).toBe(false);
-    expect(withinRetention(undefined, now)).toBe(false);
+  it('keeps the worst-case commit far enough under the limit for the busiest week on record', () => {
+    // Every part stored, every shard failed: the most assets one commit can add.
+    const all = (source) =>
+      publishPlan(
+        buildManifest({
+          source,
+          mode: 'full',
+          storage: 'durable',
+          release: WEEK,
+          meta: { sha: SHA },
+          fragments: Object.keys(KNOWN_PARTS[source]).map((part) => ({ part, status: 'stored', contentHash: 'h' })),
+        }),
+      ).count;
+    const perCommit = all('ci') + all('reports') + all('walkthrough');
+    expect(perCommit).toBe(12);
+    // 70 main commits in ISO week 2026-W37, the most in any week so far.
+    expect(70 * perCommit).toBeLessThan(RELEASE_ASSET_LIMIT);
   });
 });
 
 describe('resolve', () => {
+  const at = (sha, part) => ({ status: 'stored', ...durableLocation(part, sha, WEEK) });
   const manifests = {
     [SHA]: { parts: { bytes: { status: 'same-as', sameAs: BASE } } },
     [BASE]: { parts: { bytes: { status: 'same-as', sameAs: OLDER } } },
-    [OLDER]: { parts: { bytes: { status: 'stored', artifact: artifactName('bytes', OLDER) } } },
+    [OLDER]: { parts: { bytes: at(OLDER, 'bytes') } },
   };
   const load = async (sha) => manifests[sha] ?? null;
 
-  it('follows same-as to the commit that stored the part', async () => {
-    await expect(resolve('bytes', SHA, load)).resolves.toEqual({ sha: OLDER, artifact: `evidence-bytes-${OLDER}` });
+  it('follows same-as to the release asset of the commit that stored the part', async () => {
+    await expect(resolve('bytes', SHA, load)).resolves.toMatchObject({ sha: OLDER, release: WEEK, asset: `${OLDER}-bytes.json`, member: null });
   });
 
   it('returns null for a part nobody stored, and refuses a cycle', async () => {

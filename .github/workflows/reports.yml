@@ -58,6 +58,14 @@ permissions:
 # tagged commit, which is what `publish` downloads by.
 env:
   EVIDENCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  # Two tiers (docs/evidence-pipeline.md): a pull request's or the merge
+  # queue's artifacts are the only copy, kept 14 days; main's are a convenience
+  # on the run page for 7, because `evidence-archive.yml` publishes them as
+  # release assets that do not expire.
+  EVIDENCE_RETENTION: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 14 || 7 }}
+  # Which weekly release a main commit's evidence goes to is its commit time's
+  # ISO week; the manifest records it so the archive and readers agree.
+  EVIDENCE_COMMIT_TIME: ${{ github.event.head_commit.timestamp }}
 
 jobs:
   build:
@@ -153,7 +161,7 @@ jobs:
           name: evidence-reports-${{ env.EVIDENCE_SHA }}
           path: evidence/reports/
           if-no-files-found: ${{ job.status == 'success' && 'error' || 'warn' }}
-          retention-days: 90
+          retention-days: ${{ env.EVIDENCE_RETENTION }}
           overwrite: true
 
       - name: Evidence Manifest
@@ -172,7 +180,7 @@ jobs:
         with:
           name: evidence-manifest-reports-${{ env.EVIDENCE_SHA }}
           path: evidence/manifest.json
-          retention-days: 90
+          retention-days: ${{ env.EVIDENCE_RETENTION }}
           if-no-files-found: error
           overwrite: true
 

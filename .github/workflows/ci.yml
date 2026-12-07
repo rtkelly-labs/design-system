@@ -57,6 +57,14 @@ concurrency:
 # `evidence-<part>-<sha>` artifact below is named with it.
 env:
   EVIDENCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  # Two tiers (docs/evidence-pipeline.md): a pull request's or the merge
+  # queue's artifacts are the only copy, kept 14 days; main's are a convenience
+  # on the run page for 7, because `evidence-archive.yml` publishes them as
+  # release assets that do not expire.
+  EVIDENCE_RETENTION: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 14 || 7 }}
+  # Which weekly release a main commit's evidence goes to is its commit time's
+  # ISO week; the manifest records it so the archive and readers agree.
+  EVIDENCE_COMMIT_TIME: ${{ github.event.head_commit.timestamp }}
 
 # Five jobs in parallel, then one that reports their verdict.
 #
@@ -329,7 +337,7 @@ jobs:
         with:
           name: evidence-telemetry-unit-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/telemetry/
-          retention-days: 90
+          retention-days: ${{ env.EVIDENCE_RETENTION }}
           overwrite: true
 
   # The half of the old `test` job that needs `dist/`: the build, the three
@@ -415,7 +423,8 @@ jobs:
         run: node scripts/evidence-api.mjs --out evidence/api
 
       # Hash each part; on a pull request or the merge queue, compare with the
-      # merge base's manifest on `evidence/data` and upload only what differs.
+      # merge base's manifest (on a push to main, the previous main commit's),
+      # read from its weekly evidence release, and upload only what differs.
       # Main stores everything. Writes `store-<part>` for the uploads below and
       # one fragment per part for the `evidence` job's manifest.
       - name: Evidence Plan
@@ -437,7 +446,7 @@ jobs:
         with:
           name: evidence-bytes-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/evidence/bytes.json
-          retention-days: 90
+          retention-days: ${{ env.EVIDENCE_RETENTION }}
           if-no-files-found: error
           overwrite: true
 
@@ -448,7 +457,7 @@ jobs:
         with:
           name: evidence-import-graph-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/evidence/import-graph.json
-          retention-days: 90
+          retention-days: ${{ env.EVIDENCE_RETENTION }}
           if-no-files-found: error
           overwrite: true
 
@@ -459,7 +468,7 @@ jobs:
         with:
           name: evidence-api-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/evidence/api/
-          retention-days: 90
+          retention-days: ${{ env.EVIDENCE_RETENTION }}
           if-no-files-found: error
           overwrite: true
 
@@ -756,7 +765,7 @@ jobs:
         with:
           name: evidence-telemetry-visual-${{ matrix.shard }}-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/telemetry/
-          retention-days: 90
+          retention-days: ${{ env.EVIDENCE_RETENTION }}
           overwrite: true
 
       - name: Upload Playwright Report on Failure
@@ -765,7 +774,7 @@ jobs:
         with:
           name: evidence-playwright-report-${{ matrix.shard }}-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/playwright-report/
-          retention-days: 90
+          retention-days: ${{ env.EVIDENCE_RETENTION }}
           overwrite: true
 
       - name: Evidence Plan
@@ -795,7 +804,7 @@ jobs:
         with:
           name: evidence-snapshots-${{ matrix.shard }}-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/tests/__snapshots__/
-          retention-days: 90
+          retention-days: ${{ env.EVIDENCE_RETENTION }}
           overwrite: true
 
       # Plumbing, not evidence: this shard's plan, for the `evidence` job.
@@ -888,7 +897,7 @@ jobs:
   #
   # No `permissions:` here or anywhere in this file: `regression.yml` calls it,
   # and a nested job asking for more than its caller grants fails the whole
-  # called run. The data-branch writer is `evidence-archive.yml`, alone.
+  # called run. The release-asset publisher is `evidence-archive.yml`, alone.
   evidence:
     name: evidence
     runs-on: ubuntu-latest
@@ -932,7 +941,7 @@ jobs:
         with:
           name: evidence-manifest-ci-${{ env.EVIDENCE_SHA }}
           path: evidence/manifest.json
-          retention-days: 90
+          retention-days: ${{ env.EVIDENCE_RETENTION }}
           if-no-files-found: error
           overwrite: true
 

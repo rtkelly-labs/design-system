@@ -1,27 +1,32 @@
 name: Evidence Archive
 
-# Artifacts expire after 90 days. This keeps the small JSON evidence of every
-# `main` commit for good, on the orphan branch `evidence/data`, at
-# `<sha>/<part>.json`: the manifests, `bytes`, `import-graph` and the
-# walkthrough's capture listing. No images, no reports, no declaration files —
-# those live in artifacts, and a manifest names them.
+# The durable tier (docs/evidence-pipeline.md § Release assets). Actions
+# artifacts expire; release assets do not. After every `main` run of `ci.yml`,
+# `reports.yml` and `storybook-walkthrough.yml`, this publishes the parts that
+# run *stored* — never the ones its manifest marks `same-as` — to the week's
+# rolling prerelease `evidence-<ISO week>` (`evidence-2026-W49`):
 #
-# It is also what pull requests deduplicate against: the evidence plan in each
-# producing workflow reads the merge base's `manifest-<source>.json` from this
-# branch and uploads only the parts whose hash differs.
+#   <sha>-<part>.json          bytes, import-graph, walkthrough-index
+#   <sha>-<group>.tar.gz       api, snapshots, telemetry, playwright-report,
+#                              reports, walkthrough — one folder per part inside
+#   <sha>-manifest-<source>.json   uploaded last, so a manifest on a release
+#                                  always means its parts are there
 #
-# The only workflow that can write to the repository for evidence, and the only
-# job with `contents: write`. It runs on `workflow_run`, so it executes this
-# file as it is on the default branch — never a pull request's copy — and only
-# for runs that a push to `main` started.
+# Created with `--prerelease --latest=false`, so the package's own `v*`
+# releases (and the "Latest" badge) are undisturbed, and with `GITHUB_TOKEN`,
+# which starts no workflow — nothing here keys on release events anyway.
 #
-# No `concurrency` group, deliberately: GitHub keeps one *pending* run per group
-# and cancels the rest, so three workflows finishing together would drop two
-# commits' evidence. Writers race instead, and each retries on a rejected push
-# from a fresh fetch (`scripts/evidence.mjs store`). Every writer touches only
-# its own `<sha>/<part>.json` paths, so a retry never conflicts.
+# Weekly, not monthly: 2026-09 had 161 main commits, and at up to 12 assets a
+# commit that crosses GitHub's 1000-asset limit. The busiest week so far (70
+# commits) is 840 at worst; `publish` counts first and fails loudly rather
+# than cross the limit.
 #
-# Reading it back: docs/evidence-pipeline.md § Evidence per commit.
+# The only job in the evidence pipeline with `contents: write`. It runs on
+# `workflow_run`, so it executes this file as it is on the default branch —
+# never a pull request's copy — and only for runs a push to `main` started.
+# No `concurrency` group: GitHub keeps one *pending* run per group and cancels
+# the rest, which would drop commits. Runs for different commits write
+# different asset names; release creation tolerates a race.
 
 on:
   workflow_run:
@@ -40,8 +45,8 @@ jobs:
     # A red run's evidence is kept; a cancelled one has nothing worth keeping.
     if: github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion != 'cancelled'
     runs-on: ubuntu-latest
-    # A handful of small downloads and one push, retried at most six times.
-    timeout-minutes: 10
+    # Downloads up to ~50 MB of artifacts, packs them, one upload.
+    timeout-minutes: 15
     permissions:
       contents: write
       actions: read
@@ -53,29 +58,12 @@ jobs:
           sparse-checkout: packages/design-system/scripts
           persist-credentials: false
 
-      # Only the small JSON parts. A part a workflow did not produce (each
-      # workflow makes only its own) is simply not there.
-      - name: Download Parts
+      - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.event.workflow_run.id }}
           SHA: ${{ github.event.workflow_run.head_sha }}
-        run: |
-          set -uo pipefail
-          for part in manifest-ci manifest-reports manifest-walkthrough bytes import-graph walkthrough-index; do
-            if gh run download "${RUN_ID}" -R "${GITHUB_REPOSITORY}" -n "evidence-${part}-${SHA}" -D "parts/${part}" 2>/dev/null; then
-              # The walkthrough index artifact carries the run JSON too; keep only the part.
-              find "parts/${part}" -name '*.json' ! -name "${part}.json" ! -name manifest.json -delete
-              echo "evidence-${part}-${SHA}: downloaded"
-            fi
-          done
-
-      - name: Store
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ github.event.workflow_run.id }}
-          SHA: ${{ github.event.workflow_run.head_sha }}
-          SOURCE: ${{ github.event.workflow_run.name }}
+          TIMESTAMP: ${{ github.event.workflow_run.head_commit.timestamp }}
         run: >-
-          node packages/design-system/scripts/evidence.mjs store
-          --dir parts --sha "${SHA}" --source "${SOURCE}" --run-id "${RUN_ID}"
+          node packages/design-system/scripts/evidence.mjs publish
+          --run-id "${RUN_ID}" --sha "${SHA}" --timestamp "${TIMESTAMP}"

@@ -137,9 +137,9 @@ measurements rather than a guess:
 **Every run keeps its evidence, and a gate never reads it.** `package` also writes
 byte sizes, the import-graph census and the type surface; `visual` keeps its
 snapshot directory; the `evidence` job writes a manifest naming every part. All
-of it is `evidence-<part>-<sha>`, kept 90 days, deduplicated against the merge
-base on pull requests, and archived for `main` on the `evidence/data` branch by
-`evidence-archive.yml`. The parts, names and how to read the history back are in
+of it is `evidence-<part>-<sha>`: 14 days on a pull request, deduplicated against
+the merge base; on `main`, published for good as assets of a weekly
+`evidence-<ISO week>` prerelease by `evidence-archive.yml`. The parts, names and how to read the history back are in
 [`evidence-pipeline.md`](./evidence-pipeline.md#evidence-per-commit).
 
 - **The walkthrough is the long pole of the whole PR**, not `ci.yml` — one test

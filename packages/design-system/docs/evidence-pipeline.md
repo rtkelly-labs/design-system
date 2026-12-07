@@ -214,98 +214,135 @@ red run.
   (`github.event.pull_request.head.sha`, not the merge commit GitHub tests) and
   `github.sha` on `main`, a tag, the merge queue or a dispatch. Each workflow sets
   it once as `EVIDENCE_SHA`.
-- **90 days**, every part. Uploaded on `success() || failure()` — the same as
-  `!cancelled()`, written the way rule 9 asks — so a red run keeps what it got.
-  Every evidence step is `continue-on-error`.
+- Uploaded on `success() || failure()` — the same as `!cancelled()`, written the
+  way rule 9 asks — so a red run keeps what it got. Every evidence step is
+  `continue-on-error`.
 - `manifest-fragment-*` (one day) and `verdict-key-*` are plumbing, not evidence.
 - A run of the full regression (`regression.yml` calls `ci.yml`) uploads under the
   same names in its own run, so one sha can list two artifacts of a name. Take the
   newest, or read `mode` (`smoke` or `full`) in each run's manifest.
 
-### Deduplication: content-addressed, `main` is the spine
+### Two tiers: ephemeral and durable
+
+| Tier | Runs | Where | Kept |
+|---|---|---|---|
+| **Ephemeral** | `pull_request`, `merge_group` | Actions artifacts only | 14 days — a superseded push's evidence has no lasting value |
+| **Durable** | pushes to `main` | release assets on the weekly prerelease `evidence-<ISO week>`; the same artifacts for 7 days, for the run page | for good |
+
+Tags and dispatches upload artifacts (7 days) and store every part, but are not
+published: only `main` is the history. `EVIDENCE_RETENTION` in each workflow is
+the switch.
+
+### Release assets
+
+`evidence-archive.yml` runs after every `main` run of the three producing
+workflows (`workflow_run`; the only job with `contents: write`) and publishes
+what that run's manifest marks **stored** to the week's prerelease, creating it
+if needed (`gh release create --prerelease --latest=false`, so the package's
+`v*` releases and the "Latest" badge are untouched; `gh release upload --clobber`
+for re-runs):
+
+```
+<sha>-bytes.json  <sha>-import-graph.json  <sha>-walkthrough-index.json
+<sha>-api.tar.gz  <sha>-snapshots.tar.gz  <sha>-telemetry.tar.gz
+<sha>-playwright-report.tar.gz  <sha>-reports.tar.gz  <sha>-walkthrough.tar.gz
+<sha>-manifest-ci.json  <sha>-manifest-reports.json  <sha>-manifest-walkthrough.json
+```
+
+A JSON part is its own asset. Every other part is packed into its group's
+tarball as a folder named for the part (`snapshots-1/`, `telemetry-unit/`,
+`api/`), so the shards of one kind are one asset. The manifests go up last: a
+manifest on a release means its parts are there, and a part that could not be
+fetched is published as `missing`. Each manifest entry names its `release`,
+`asset` and `member` (the folder inside the tarball, or null for a JSON asset).
+There is one manifest per producing workflow, not one per commit, because the
+three finish independently and a shared file would be a race.
+
+**The asset limit.** GitHub allows 1000 assets per release. A commit adds at most
+12 (every part stored, every shard failed), usually fewer — an unchanged part is
+`same-as` and adds nothing. Monthly releases would not fit: 2026-09 had 161 main
+commits. The busiest ISO week so far, 2026-W37, had 70: at most 840. `publish`
+counts the release's assets before uploading and fails the archive job with an
+error rather than cross the limit; if that ever fires, shorten the period in
+`releaseTag()` (daily would do). The test in `evidence.test.mjs` pins the
+per-commit count against that week.
+
+Nothing keys on release events: `release-train.yml` and `publish-package.yml`
+run on schedules, pushes and dispatches, and a release made with `GITHUB_TOKEN`
+starts no workflow regardless. `reports.yml`'s `v*` asset upload is unchanged.
+
+### Deduplication: content-addressed
 
 Each part has a content hash: a JSON part's `contentHash` is sha256 over its
 canonical `data` (never the run metadata, which changes every run); a directory's
 is sha256 over its sorted `path<TAB>sha256` lines.
 
-- **`main`, tags and dispatches store every part in full.**
-- **A pull request or merge-queue run looks up its merge base** (the compare API on
-  a PR, `merge_group.base_sha` in the queue) and reads that commit's
-  `manifest-<source>.json` from `evidence/data`. A part whose hash matches, and
-  whose artifact still exists, is **not uploaded**: the run's manifest records
-  `status: same-as`, `sameAs: <sha>` and the `artifact` to fetch instead. Anything
-  else is stored. It fails open — no base, no manifest, a different hash or an
-  expired artifact all mean store.
-- **Only the manifest is always uploaded** (and the small always-parts above).
+- **Every run compares each part with its base's manifest**, read from the base's
+  weekly release: on a pull request the merge base (the compare API), in the
+  queue `merge_group.base_sha`, on a push to `main` the previous main commit
+  (`before`). A part whose hash matches is **not uploaded**: the manifest records
+  `status: same-as`, `sameAs: <main sha>`, and the `release`, `asset` and `member`
+  to fetch instead. Anything else is stored. It fails open — no base, no manifest
+  yet (the base's runs may still be going), or a different hash all mean store.
+- **Tags and dispatches store every part.**
+- **Never-deduplicated parts** (telemetry, failure reports, the walkthrough index)
+  carry timings and are always stored; each is small.
 - **The walkthrough is deduplicated by capture.** The HTML reporter names every
   capture by its own hash (`data/<sha1>.png`), so the listing is a content
   address. On `main` the walkthrough looks its cache up by `render-inputs.mjs`
-  hash too: a merge that changed nothing a story renders restores the last main
-  render set, stores no copy, and records `sameAs` the main commit that rendered
-  it (`walkthrough-report/evidence-source`). A pull request whose listing equals
-  its base's stores nothing; one that differs stores the report with only the
-  captures its base lacks, marked `complementOf: { sha: <base> }`.
+  hash, so a merge that changed nothing a story renders restores the last render
+  set rather than capturing it again — and its listing then equals the previous
+  commit's, so it is `same-as`. A pull request whose listing equals its base's
+  stores nothing; one that differs stores the report with only the captures its
+  base lacks, marked `complementOf` with where the base's full set lives. `main`
+  never prunes.
 
 Measured on the artifacts of December 2026: the walkthrough is ~22 MB, the three
 snapshot shards ~6 MB each, the reports ~2.5 MB, everything else under 0.5 MB.
-`main` merged 10 times in the 30 days before, 7 of them touching `src/`, so a full
-render set per render-affecting main commit costs roughly 300 MB a month and
-1 GB at 90-day steady state — and the repository is public, where artifact
-storage is not billed. Rendering on every main push is therefore kept, with the
-cache reuse above for the merges that change nothing visible.
+With render-affecting merges at 7 of the 10 in the 30 days before, a full render
+set per render-affecting main commit is roughly 300 MB a month of release assets,
+and nothing for a merge that changes nothing visible. The repository is public,
+and GitHub does not bill release-asset storage.
 
 ### Resolving `same-as`
 
 A writer always copies its base's target rather than pointing at the base, so a
-chain is **one hop**: `sameAs` names a commit whose manifest says `stored`. A
-reader should still follow it to a `stored` entry and refuse a cycle —
-`node scripts/evidence.mjs resolve --part bytes --sha <main sha>` does (a PR's
-manifest is not on the data branch: download it and pass `--manifest manifest.json`
-instead of `--sha`), and `resolve()` in `scripts/evidence.mjs` is the reference.
-A `complementOf` names the commit whose artifact actually holds the base's full
-set — the base's own target when the base reused one. For a `complementOf`
-walkthrough, unzip the complement's artifact first and the PR's on top: the
-names are content hashes, so nothing collides.
+chain is **one hop**: `sameAs` names a main commit whose manifest says `stored`,
+and the entry already carries that commit's `release` and `asset` — which may be
+an earlier week's release than the one the pointing manifest is in. A reader can
+fetch it directly, and should still check by following the chain to a `stored`
+entry and refusing a cycle:
 
-### The `evidence/data` branch
-
-Artifacts expire; this does not. After every `main` run of `ci.yml`,
-`reports.yml` and `storybook-walkthrough.yml`, `evidence-archive.yml`
-(`workflow_run`, the only job with `contents: write`) commits the small JSON parts
-to the orphan branch `evidence/data`:
-
-```
-<sha>/manifest-ci.json  <sha>/manifest-reports.json  <sha>/manifest-walkthrough.json
-<sha>/bytes.json  <sha>/import-graph.json  <sha>/walkthrough-index.json
+```bash
+node scripts/evidence.mjs resolve --part bytes --sha <main sha>
+node scripts/evidence.mjs resolve --part api --manifest manifest.json   # a PR's, from its run
 ```
 
-No images, reports or declaration files — the manifests name their artifacts.
-A push that loses a race re-fetches and re-applies (every writer touches only its
-own paths), up to six times. There is no `concurrency` group, because GitHub
-cancels all but one pending run in a group.
+`resolve()` in `scripts/evidence.mjs` is the reference. To find a main commit's
+manifest with only its sha, take the ISO week of its commit date
+(`evidence-YYYY-Www`) and try the weeks either side (`loadManifest()` does). For
+a `complementOf` walkthrough, unpack the complement's asset first and the PR's
+artifact on top: the names are content hashes, so nothing collides.
 
 ### Reading the history back
 
 ```bash
-# Every artifact of one part, newest first (name filter is exact)
-gh api "repos/rtkelly-labs/design-system/actions/artifacts?name=evidence-bytes-<sha>"
-# All evidence artifacts, paged; filter by prefix client-side
-gh api --paginate "repos/rtkelly-labs/design-system/actions/artifacts?per_page=100" \
-  --jq '.artifacts[] | select(.name | startswith("evidence-")) | [.name, .size_in_bytes, .expired, .workflow_run.head_sha] | @tsv'
-# One commit's evidence from a run
-gh run download <run-id> -n evidence-manifest-ci-<sha>
+# The weekly evidence releases (prereleases, never "Latest")
+gh release list --repo rtkelly-labs/design-system --limit 100 | grep evidence-
+# Every asset of one week, with sizes
+gh api repos/rtkelly-labs/design-system/releases/tags/evidence-2026-W49 \
+  --jq '.assets[] | [.name, .size] | @tsv'
+# Everything one main commit published
+gh release download evidence-2026-W49 --repo rtkelly-labs/design-system -p '<sha>-*'
+# One part, unpacked
+gh release download evidence-2026-W49 -p '<sha>-snapshots.tar.gz' && tar -xzf <sha>-snapshots.tar.gz snapshots-1/
+# A series: dist gzip total per main commit this week
+gh release download evidence-2026-W49 -p '*-bytes.json' -D bytes/
+jq -r '[.meta.sha, .data.dist.totals.all.gzip] | @tsv' bytes/*.json
 
-# The permanent series, from the data branch
-git fetch origin evidence/data
-git ls-tree --name-only origin/evidence/data              # every recorded main commit
-git show origin/evidence/data:<sha>/bytes.json | jq '.data.css'
-gh api "repos/rtkelly-labs/design-system/contents/<sha>/manifest-ci.json?ref=evidence/data" \
-  -H 'Accept: application/vnd.github.raw+json'
-# Walk main's history and pull a series (dist gzip total per commit)
-for sha in $(git rev-list --first-parent origin/main -n 50); do
-  git show "origin/evidence/data:${sha}/bytes.json" 2>/dev/null \
-    | jq -r --arg s "$sha" '[$s, .data.dist.totals.all.gzip] | @tsv'
-done
+# The ephemeral tier: a pull request's artifacts (name filter is exact)
+gh api "repos/rtkelly-labs/design-system/actions/artifacts?name=evidence-manifest-ci-<pr head sha>"
+gh run download <run-id> -n evidence-manifest-ci-<pr head sha>
 ```
 
 Locally, `pnpm evidence:bytes` and `pnpm evidence:api` print the same

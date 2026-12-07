@@ -318,5 +318,5 @@ misconfigured `@source` would half-break a sidebar rather than fail loudly.
   - `publish-package.yml`: npm staging (stable on main, dev prereleases via dispatch); a maintainer approves each staged version.
   - `publish-dev-command.yml`: `/publish-dev` PR comment handler.
   - `update-snapshots.yml`: On-demand visual snapshot regeneration.
-  - `evidence-archive.yml`: after each `main` run, commits its small JSON evidence (manifests, byte sizes, import graph, walkthrough listing) to the `evidence/data` branch.
-- **Evidence**: every run of `ci.yml`, `reports.yml` and `storybook-walkthrough.yml` uploads `evidence-<part>-<sha>` artifacts (90 days) and a manifest naming them; pull requests store only what differs from their merge base. See [`docs/evidence-pipeline.md`](./docs/evidence-pipeline.md#evidence-per-commit).
+  - `evidence-archive.yml`: after each `main` run, publishes its stored evidence parts as assets of the weekly `evidence-<ISO week>` prerelease (never "Latest").
+- **Evidence**: every run of `ci.yml`, `reports.yml` and `storybook-walkthrough.yml` uploads `evidence-<part>-<sha>` artifacts and a manifest naming them — 14 days on a pull request, deduplicated against the merge base; `main` keeps them for good as release assets. See [`docs/evidence-pipeline.md`](./docs/evidence-pipeline.md#evidence-per-commit).
