@@ -20,6 +20,8 @@ are ButtonGroups. `sm` is 40px tall, as measured.
 
 `NoteBlock` `type="warning"` draws in `intent.warning`, not `intent.danger`, and `type="important"` draws in `accent.secondary`, not `intent.warning`. Re-baseline any warning or important note.
 
+On `sketch`, `accent.secondary` is violet (`#7d00f4`, was success green), `accent.tertiary` is pink (`#b4006c`, was danger red) and `intent.warning` is the palette yellow (`#705a00`, was orange). No accent on `sketch` shares a colour with a status any more, so a default `tertiary` Button no longer reads as destructive. Re-baseline anything on `sketch` showing a secondary or tertiary accent or a warning.
+
 `BarChart` with `onBarClick` renders `role="group"` with bar buttons named "LABEL: VALUE" instead of `role="img"`. Update any test that finds that chart by `img` role. Without `onBarClick` the bars no longer show a pointer cursor or hover fade.
 
 ## 0.20.0

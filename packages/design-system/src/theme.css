@@ -497,12 +497,12 @@
   --ds-border-default: #8f8672;
   --ds-border-subtle: #c8c3b4;
   --ds-accent-primary: #1450d7;
-  --ds-accent-secondary: #006b2e;
-  --ds-accent-tertiary: #bd0010;
+  --ds-accent-secondary: #7d00f4;
+  --ds-accent-tertiary: #b4006c;
   --ds-accent-quiet: #6a6252;
   --ds-intent-info: #1450d7;
   --ds-intent-success: #006b2e;
-  --ds-intent-warning: #974503;
+  --ds-intent-warning: #705a00;
   --ds-intent-danger: #bd0010;
   --ds-delta-added: #006b2e;
   --ds-delta-removed: #bd0010;

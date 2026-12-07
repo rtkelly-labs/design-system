@@ -100,7 +100,7 @@ component**.
 | Hue | Midnight | Midnight bright | Sketch | Sketch bright | Angle | Note |
 |---|---|---|---|---|---|---|
 | `red` | `#ff586e` | `#ff939b` | `#bd0010` | `#8f002a` | 17° | Danger and ANSI red.
-| `orange` | `#ff8c00` | `#ffba85` | `#974503` | `#6c3700` | 58° | Warning, and the ANSI slot between red and yellow.
+| `orange` | `#ff8c00` | `#ffba85` | `#974503` | `#6c3700` | 58° | The ANSI slot between red and yellow.
 | `yellow` | `#facc15` | `#ffeaab` | `#705a00` | `#534200` | 92° | Brand. Attention without alarm.
 | `green` | `#39ff14` | `#c0ffb8` | `#006b2e` | `#024f00` | 142° | Brand. Success and ANSI green.
 | `teal` | `#34d399` | `#00f7ae` | `#006859` | `#004d34` | 163° | The cool half of green; ANSI has no slot for it.
