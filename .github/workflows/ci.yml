@@ -438,6 +438,7 @@ jobs:
           name: evidence-bytes-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/evidence/bytes.json
           retention-days: 90
+          if-no-files-found: error
           overwrite: true
 
       - name: Upload Import Graph
@@ -448,6 +449,7 @@ jobs:
           name: evidence-import-graph-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/evidence/import-graph.json
           retention-days: 90
+          if-no-files-found: error
           overwrite: true
 
       - name: Upload API Surface
@@ -458,6 +460,7 @@ jobs:
           name: evidence-api-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/evidence/api/
           retention-days: 90
+          if-no-files-found: error
           overwrite: true
 
       # Plumbing, not evidence: the plan's decisions, for the `evidence` job.
@@ -891,6 +894,10 @@ jobs:
     runs-on: ubuntu-latest
     needs: [unit, package, visual]
     if: ${{ !cancelled() }}
+    # Never fails the run: `regression.yml` reads the whole called workflow's
+    # result for the required `regression` status, and evidence must not be
+    # able to turn that red. The release train ignores this job too.
+    continue-on-error: true
     # Two API calls, one small file.
     timeout-minutes: 5
 
@@ -926,6 +933,7 @@ jobs:
           name: evidence-manifest-ci-${{ env.EVIDENCE_SHA }}
           path: evidence/manifest.json
           retention-days: 90
+          if-no-files-found: error
           overwrite: true
 
   # The applied site (`apps/site`): a Next.js App Router consumer built only

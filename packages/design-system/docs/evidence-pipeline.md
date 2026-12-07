@@ -187,6 +187,29 @@ gates, and nothing here brings a threshold back.
 
 ### Naming and retention
 
+**Each part is one folder or one file, with a fixed layout.** Several `path:`
+lines would root an artifact at their common ancestor — in a container that can
+be `/`, which silently drops files — so a multi-file part is staged into one
+folder first and that folder is uploaded:
+
+| Artifact | Layout at its root |
+|---|---|
+| `evidence-bytes-<sha>` | `bytes.json` |
+| `evidence-import-graph-<sha>` | `import-graph.json` |
+| `evidence-api-<sha>` | `surface/dist/index.d.ts`, `surface/report.d.ts`, and on a PR `diff.json`, `diff.md` |
+| `evidence-snapshots-<shard>-<sha>` | the contents of `tests/__snapshots__/` |
+| `evidence-telemetry-<job>[-<shard>]-<sha>` | the contents of `telemetry/` |
+| `evidence-playwright-report-<shard>-<sha>` | Playwright's HTML report |
+| `evidence-reports-<sha>` | `manifesto.html`, `manifesto.pdf`, `compendium.html`, `compendium.pdf` |
+| `evidence-walkthrough-<sha>` | Playwright's HTML report (`index.html`, `data/<sha1>.png`, …) |
+| `evidence-walkthrough-index-<sha>` | `walkthrough-index.json`, and `run.json` when the run rendered |
+| `evidence-manifest-<source>-<sha>` | `manifest.json` |
+
+A part that must exist (the manifests, `bytes`, `import-graph`, `api`, the
+walkthrough index, reports on success) uploads with `if-no-files-found: error`;
+the step is `continue-on-error`, so a missing part reads as a red step, never a
+red run.
+
 - **`evidence-<part>-<sha>`**, where `<sha>` is the PR head on a pull request
   (`github.event.pull_request.head.sha`, not the merge commit GitHub tests) and
   `github.sha` on `main`, a tag, the merge queue or a dispatch. Each workflow sets
@@ -236,8 +259,11 @@ cache reuse above for the merges that change nothing visible.
 A writer always copies its base's target rather than pointing at the base, so a
 chain is **one hop**: `sameAs` names a commit whose manifest says `stored`. A
 reader should still follow it to a `stored` entry and refuse a cycle —
-`node scripts/evidence.mjs resolve --sha <sha> --part bytes --source ci` does, and
-`resolve()` in `scripts/evidence.mjs` is the reference. For a `complementOf`
+`node scripts/evidence.mjs resolve --part bytes --sha <main sha>` does (a PR's
+manifest is not on the data branch: download it and pass `--manifest manifest.json`
+instead of `--sha`), and `resolve()` in `scripts/evidence.mjs` is the reference.
+A `complementOf` names the commit whose artifact actually holds the base's full
+set — the base's own target when the base reused one. For a `complementOf`
 walkthrough, unzip the complement's artifact first and the PR's on top: the
 names are content hashes, so nothing collides.
 

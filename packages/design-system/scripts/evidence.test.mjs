@@ -11,7 +11,9 @@ import {
   buildManifest,
   canonical,
   capturesToKeep,
+  complementTarget,
   contentHash,
+  dataBranchPath,
   envelope,
   hashDirectory,
   hashOf,
@@ -162,6 +164,31 @@ describe('buildManifest', () => {
     expect(manifest.elsewhere.visual.artifact).toBe(`evidence-visual-${SHA}`);
     expect(manifest.elsewhere['manifest-reports'].artifact).toBe(`evidence-manifest-reports-${SHA}`);
     expect(manifest.elsewhere['manifest-ci']).toBeUndefined();
+  });
+});
+
+describe('complementTarget', () => {
+  it('completes a partial walkthrough from the base, or from what the base pointed at', () => {
+    const stored = { sha: BASE, manifest: { parts: { walkthrough: { status: 'stored', artifact: artifactName('walkthrough', BASE) } } } };
+    expect(complementTarget('walkthrough', stored)).toEqual({ sha: BASE, artifact: `evidence-walkthrough-${BASE}` });
+    const reused = { sha: BASE, manifest: { parts: { walkthrough: { status: 'same-as', sameAs: OLDER, artifact: artifactName('walkthrough', OLDER) } } } };
+    expect(complementTarget('walkthrough', reused)).toEqual({ sha: OLDER, artifact: `evidence-walkthrough-${OLDER}` });
+    expect(complementTarget('walkthrough', { sha: BASE, manifest: { parts: {} } })).toBeNull();
+  });
+});
+
+describe('dataBranchPath', () => {
+  it('files one JSON part, or a raw .d.ts report, under the commit', () => {
+    expect(dataBranchPath(SHA, 'bytes', ['parts/bytes/bytes.json'])).toEqual({ from: 'parts/bytes/bytes.json', to: `${SHA}/bytes.json` });
+    expect(dataBranchPath(SHA, 'manifest-ci', ['parts/manifest-ci/manifest.json']).to).toBe(`${SHA}/manifest-ci.json`);
+    expect(dataBranchPath(SHA, 'api-report', ['p/api-report/api-report.d.ts']).to).toBe(`${SHA}/api-report.d.ts`);
+    expect(dataBranchPath(SHA, `evidence-bytes-${SHA}`, ['x/bytes.json']).to).toBe(`${SHA}/evidence-bytes.json`);
+  });
+
+  it('skips a part that is not exactly one file it understands', () => {
+    expect(dataBranchPath(SHA, 'bytes', [])).toBeNull();
+    expect(dataBranchPath(SHA, 'walkthrough-index', ['a/walkthrough-index.json', 'a/run.json'])).toBeNull();
+    expect(dataBranchPath(SHA, 'reports', ['r/manifesto.pdf'])).toBeNull();
   });
 });
 

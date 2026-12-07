@@ -94,8 +94,9 @@ cost real time:
    advances the pointer even when the SHAs already match. `pnpm release:train --dry-run` runs
    the same assessment locally and is the fastest way to find out why a train did not depart.
 
-   Two checks are deliberately excluded from the CI it consults — `deployment-drift` and
-   `backup-main` — because they observe the deployment rather than judge the code. Leaving
+   Four checks are deliberately excluded from the CI it consults — `deployment-drift`,
+   `backup-main`, and the evidence jobs `evidence` and `archive` — because they observe the
+   deployment or record CI's output rather than judge the code. Leaving
    `deployment-drift` in could deadlock: it fails when the live site is behind the pointer, and
    a redeploy is what fixes that.
 

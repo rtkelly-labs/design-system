@@ -11,7 +11,9 @@ Which job runs what and why, and how to review what a change looks like.
 `ci.yml` runs **five jobs in parallel**, then a sixth that reports their
 combined verdict. `visual` is itself three runners — a matrix of shards, each
 taking a third of both browser suites — and `record` saves its verdict once all
-three have passed.
+three have passed. A seventh, `evidence`, writes the run's evidence manifest
+after `unit`, `package` and `visual`; it can neither fail the run nor hold a
+release train.
 
 **Shards are cut by test count, so a test must not exist where it would only
 skip.** Playwright slices the collected list in declaration order, chromium
@@ -122,8 +124,10 @@ measurements rather than a guess:
   A reused run is visible: the job's summary opens with *Visual verdict reused*
   and names the key, and every step after the lookup reports skipped.
 - **The walkthrough reuses a report the same way.** Same hash, keyed
-  `walkthrough-report-*`: on a pull request whose inputs already rendered one, the
-  ~9 MB report is restored from cache and attached again instead of re-captured.
+  `walkthrough-report-*`: on a pull request — and on `main` — whose inputs already
+  rendered one, the report (~22 MB) is restored from cache instead of re-captured.
+  On `main` that restored set is not uploaded again: the evidence manifest points
+  at the main commit that rendered it.
 - **Below the step, the `Telemetry` step.** `test` and `visual` end with
   `scripts/ci-telemetry.mjs tests`, which reads the JSON reports Vitest and
   Playwright write under `CI`. It puts the slowest tests, retries, worker

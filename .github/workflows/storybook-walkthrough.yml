@@ -23,8 +23,12 @@ on:
 # render set is evidence (docs/evidence-pipeline.md), the history a pull
 # request's captures are deduplicated against, and a cancelled run leaves a
 # hole in it.
+#
+# Keyed by commit on `main`, not by ref: GitHub keeps one *pending* run per
+# group and cancels the rest, so a ref-wide group would still drop a commit
+# when three merges land together.
 concurrency:
-  group: walkthrough-${{ github.ref }}
+  group: walkthrough-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # `actions: read` lets the evidence plan confirm a base's artifact still exists
@@ -146,12 +150,16 @@ jobs:
       # capture by its content hash (`data/<sha1>.png`), so the capture listing
       # *is* the identity of the render set: `walkthrough-index` is that listing
       # plus the run's JSON, always uploaded, a few kilobytes.
+      #
+      # Staged as one folder with a fixed layout — `walkthrough-index.json` and,
+      # when this run rendered, `run.json` — and uploaded as that folder.
       - name: Evidence Index
         if: success() || failure()
         continue-on-error: true
-        run: >-
-          node scripts/evidence.mjs walkthrough-index --report walkthrough-report
-          --run walkthrough-results/run.json --out evidence/walkthrough-index.json
+        run: |
+          node scripts/evidence.mjs walkthrough-index --report walkthrough-report \
+            --run walkthrough-results/run.json --out evidence/walkthrough-index/walkthrough-index.json
+          if [ -f walkthrough-results/run.json ]; then cp walkthrough-results/run.json evidence/walkthrough-index/run.json; fi
 
       # Main stores the full set, or points at the main commit whose set it
       # restored. A pull request whose listing equals its merge base's stores
@@ -169,8 +177,8 @@ jobs:
             reuse=(--reuse "walkthrough=$(cat walkthrough-report/evidence-source)")
           fi
           node scripts/evidence.mjs plan --source walkthrough --dir evidence/fragments \
-            --part walkthrough=evidence/walkthrough-index.json \
-            --always walkthrough-index=evidence/walkthrough-index.json \
+            --part walkthrough=evidence/walkthrough-index/walkthrough-index.json \
+            --always walkthrough-index=evidence/walkthrough-index/walkthrough-index.json \
             --complement "${reuse[@]}"
 
       # Without a base (main, or no recorded merge base) this copies the whole
@@ -212,19 +220,19 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: evidence-walkthrough-index-${{ env.EVIDENCE_SHA }}
-          path: |
-            packages/design-system/evidence/walkthrough-index.json
-            packages/design-system/walkthrough-results/run.json
+          path: packages/design-system/evidence/walkthrough-index/
           retention-days: 90
-          if-no-files-found: warn
+          if-no-files-found: error
           overwrite: true
 
       - name: Evidence Manifest
         if: success() || failure()
         continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: >-
           node scripts/evidence.mjs manifest --source walkthrough
-          --fragments evidence/fragments --out evidence/manifest.json
+          --fragments evidence/fragments --out evidence/manifest.json --run-artifacts
 
       - name: Upload Manifest
         if: success() || failure()
@@ -234,6 +242,7 @@ jobs:
           name: evidence-manifest-walkthrough-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/evidence/manifest.json
           retention-days: 90
+          if-no-files-found: error
           overwrite: true
 
       - name: Summary

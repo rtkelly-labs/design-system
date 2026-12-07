@@ -45,8 +45,9 @@
  *   node scripts/evidence.mjs store --dir <parts> --sha <sha> [--source ci --run-id N]
  *     Commit `<dir>/<part>/*.json` to `evidence/data` at `<sha>/<part>.json`,
  *     retrying on a non-fast-forward. Main only; needs `contents: write`.
- *   node scripts/evidence.mjs resolve --sha <sha> --part <part> [--source ci]
- *     Follow `sameAs` to the commit whose artifact holds the part.
+ *   node scripts/evidence.mjs resolve --part <part> (--sha <main sha> | --manifest <file>) [--source ci]
+ *     Follow `sameAs` to the commit whose artifact holds the part. A PR's
+ *     manifest is not on the data branch: download it and pass `--manifest`.
  *
  * Node built-ins only: the manifest and archive jobs run it without an install.
  */
@@ -475,7 +476,8 @@ async function plan(values) {
         ? { part, status: 'same-as', store: false, contentHash: hash, sameAs: from, artifact: artifactName(part, from) }
         : planPart({ part, hash, full, dedupe, base, artifactAlive: alive });
     if (decision.status === 'stored' && dedupe && base && !full && values['complement']) {
-      decision.complementOf = { sha: base.sha };
+      const target = complementTarget(part, base);
+      if (target) decision.complementOf = target;
     }
     writeFileSync(path.join(values.dir, `${part}.json`), `${JSON.stringify({ ...decision, dedupe }, null, 2)}\n`);
     output(`store-${part}`, String(decision.store));
@@ -590,6 +592,33 @@ async function prune(values) {
   );
 }
 
+/**
+ * Where one downloaded part goes on the data branch: `<sha>/<part>.json`, or
+ * `<sha>/<part>.d.ts` for a raw declaration report. A part directory must hold
+ * exactly one such file; anything else is skipped rather than guessed at. A
+ * trailing `-<40 hex>` on the directory name (an artifact name) is dropped.
+ */
+export function dataBranchPath(sha, partDir, files) {
+  const found = files.filter((f) => f.endsWith('.json') || f.endsWith('.d.ts'));
+  if (found.length !== 1) return null;
+  const ext = found[0].endsWith('.d.ts') ? '.d.ts' : '.json';
+  return { from: found[0], to: `${sha}/${partDir.replace(/-[0-9a-f]{40}$/, '')}${ext}` };
+}
+
+/**
+ * What a partially stored part (the walkthrough's PR captures) is completed
+ * by: the commit whose artifact holds the base's full set. When the base
+ * itself only pointed elsewhere (main reused a render set), that is its
+ * target, not the base — the base has no artifact of its own.
+ */
+export function complementTarget(part, base) {
+  const entry = base?.manifest?.parts?.[part];
+  if (!entry) return null;
+  if (entry.status === 'same-as' && entry.sameAs) return { sha: entry.sameAs, artifact: entry.artifact ?? artifactName(part, entry.sameAs) };
+  if (entry.status === 'stored') return { sha: base.sha, artifact: entry.artifact ?? artifactName(part, base.sha) };
+  return null;
+}
+
 const git = (cwd, args, options = {}) =>
   execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...options });
 
@@ -608,11 +637,11 @@ async function store(values) {
   }
   const files = [];
   for (const part of existsSync(values.dir) ? readdirSync(values.dir) : []) {
-    const jsons = walk(path.join(values.dir, part)).filter((f) => f.endsWith('.json'));
-    if (jsons.length === 1) files.push({ from: jsons[0], to: `${values.sha}/${part.replace(/-[0-9a-f]{40}$/, '')}.json` });
+    const to = dataBranchPath(values.sha, part, walk(path.join(values.dir, part)));
+    if (to) files.push(to);
   }
   if (!files.length) {
-    console.log('store: no JSON parts to commit.');
+    console.log('store: no parts to commit.');
     return;
   }
   const server = process.env.GITHUB_SERVER_URL ?? 'https://github.com';
@@ -658,8 +687,17 @@ async function store(values) {
   console.log('::warning::store: could not push to the evidence data branch after 6 attempts.');
 }
 
+/**
+ * `--manifest <file>` starts from a manifest on disk — a PR's, downloaded from
+ * its run, since only main commits are on the data branch. Every hop after the
+ * first is a main commit, read from `evidence/data`.
+ */
 async function resolveCommand(values) {
-  const found = await resolve(values.part, values.sha, (sha) => loadManifest(sha, values.source));
+  const first = values.manifest ? JSON.parse(readFileSync(values.manifest, 'utf8')) : null;
+  const start = values.sha ?? first?.meta?.sha;
+  const found = await resolve(values.part, start, (sha) =>
+    first && sha === start ? first : loadManifest(sha, values.source),
+  );
   console.log(found ? `${found.sha} ${found.artifact}` : 'not found');
 }
 
@@ -676,6 +714,7 @@ async function main() {
       exclude: { type: 'string' },
       full: { type: 'boolean', default: false },
       complement: { type: 'boolean', default: false },
+      manifest: { type: 'string' },
       fragments: { type: 'string' },
       mode: { type: 'string' },
       out: { type: 'string' },
