@@ -230,7 +230,8 @@ red run.
 | **Durable** | pushes to `main` | release assets on the weekly prerelease `evidence-<ISO week>`; the same artifacts for 7 days, for the run page | for good |
 
 Tags and dispatches upload artifacts (7 days) and store every part, but are not
-published: only `main` is the history. `EVIDENCE_RETENTION` in each workflow is
+published, and their manifests name no release asset: only `main` is the
+history. `EVIDENCE_RETENTION` in each workflow is
 the switch.
 
 ### Release assets

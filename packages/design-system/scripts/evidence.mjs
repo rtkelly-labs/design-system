@@ -285,6 +285,13 @@ export function complementTarget(part, base) {
 /** Ephemeral (PR, queue) or durable (everything else; only main pushes are published). */
 export const tierOf = (eventName) => (['pull_request', 'pull_request_target', 'merge_group'].includes(eventName) ? 'ephemeral' : 'durable');
 
+/**
+ * Whether `evidence-archive.yml` publishes this run: a push to `main` only. A
+ * tag or dispatch run is durable in what it stores, but nothing publishes it,
+ * so its manifest names no release asset that will never exist.
+ */
+export const publishedRun = (env = process.env) => env.GITHUB_EVENT_NAME === 'push' && env.GITHUB_REF === 'refs/heads/main';
+
 /** One run's manifest, from the per-part fragments its jobs wrote. */
 export function buildManifest({ source, fragments, meta, mode, storage = 'durable', release = null, uploaded = null }) {
   const known = KNOWN_PARTS[source] ?? {};
@@ -557,7 +564,7 @@ async function manifest(values) {
     if (listed) uploaded = new Set(listed.artifacts.map((a) => a.name));
   }
   const meta = runMeta();
-  const release = storage === 'durable' ? releaseTag(new Date(meta.commitTime ?? Date.now())) : null;
+  const release = storage === 'durable' && publishedRun() ? releaseTag(new Date(meta.commitTime ?? Date.now())) : null;
   const built = buildManifest({
     source: values.source,
     fragments,
@@ -704,7 +711,9 @@ async function publish(values) {
     writeFileSync(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
 
     ensureRelease(gh, release, values.sha);
-    const existing = new Set(JSON.parse(gh(['release', 'view', release, '--json', 'assets'])).assets.map((a) => a.name));
+    // Counted through the paginated assets endpoint, so nothing near the limit is truncated.
+    const id = run('gh', ['api', `repos/${repo}/releases/tags/${release}`, '--jq', '.id']).trim();
+    const existing = new Set(run('gh', ['api', '--paginate', `repos/${repo}/releases/${id}/assets?per_page=100`, '--jq', '.[].name']).split('\n').filter(Boolean));
     const adding = [...files, manifestFile].map((f) => path.basename(f)).filter((name) => !existing.has(name)).length;
     if (existing.size + adding > RELEASE_ASSET_LIMIT) {
       console.log(

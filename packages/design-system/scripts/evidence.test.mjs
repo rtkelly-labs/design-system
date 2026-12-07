@@ -24,6 +24,7 @@ import {
   releaseTag,
   resolve,
   storesEverything,
+  publishedRun,
   tierOf,
   walkthroughIndex,
 } from './evidence.mjs';
@@ -98,6 +99,9 @@ describe('durable locations', () => {
     expect(tierOf('pull_request')).toBe('ephemeral');
     expect(tierOf('merge_group')).toBe('ephemeral');
     expect(tierOf('push')).toBe('durable');
+    expect(publishedRun({ GITHUB_EVENT_NAME: 'push', GITHUB_REF: 'refs/heads/main' })).toBe(true);
+    expect(publishedRun({ GITHUB_EVENT_NAME: 'push', GITHUB_REF: 'refs/tags/v1.0.0' })).toBe(false);
+    expect(publishedRun({ GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF: 'refs/heads/main' })).toBe(false);
     expect(storesEverything({ GITHUB_EVENT_NAME: 'push', GITHUB_REF: 'refs/tags/v1.0.0' })).toBe(true);
     expect(storesEverything({ GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF: 'refs/heads/main' })).toBe(true);
     expect(storesEverything({ GITHUB_EVENT_NAME: 'push', GITHUB_REF: 'refs/heads/main' })).toBe(false);
