@@ -52,8 +52,8 @@
 
 /* Weight: how heavily a molecule is drawn. See `Weight` in lib/theme.ts for the
  * decision. Colour and shadow only: a quiet atom keeps its box. */
-@custom-variant strong (&:where([data-weight="strong"], [data-weight="strong"] *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]), [data-weight="strong"] [data-weight]:not([data-weight="strong"]) *)));
-@custom-variant quiet (&:where([data-weight="quiet"], [data-weight="quiet"] *):not(:where([data-weight="quiet"] [data-weight]:not([data-weight="quiet"]), [data-weight="quiet"] [data-weight]:not([data-weight="quiet"]) *)));
+@custom-variant strong (&:where([data-weight="strong"], [data-weight="strong"] *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]), [data-weight="strong"] [data-weight]:not([data-weight="strong"]) *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"], [data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"] *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"] [data-weight]:not([data-weight="strong"]), [data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"] [data-weight]:not([data-weight="strong"]) *)))));
+@custom-variant quiet (&:where([data-weight="quiet"], [data-weight="quiet"] *):not(:where([data-weight="quiet"] [data-weight]:not([data-weight="quiet"]), [data-weight="quiet"] [data-weight]:not([data-weight="quiet"]) *):not(:where([data-weight="quiet"] [data-weight]:not([data-weight="quiet"]) [data-weight="quiet"], [data-weight="quiet"] [data-weight]:not([data-weight="quiet"]) [data-weight="quiet"] *):not(:where([data-weight="quiet"] [data-weight]:not([data-weight="quiet"]) [data-weight="quiet"] [data-weight]:not([data-weight="quiet"]), [data-weight="quiet"] [data-weight]:not([data-weight="quiet"]) [data-weight="quiet"] [data-weight]:not([data-weight="quiet"]) *)))));
 
 /* `light:` is not declared here: a level named `light` already declares it
  * above, and the two would be the same rule. `dark:` still spans polarity

@@ -310,6 +310,10 @@ describe('weight variants match the nearest declared weight', () => {
     ['a quiet molecule', ['quiet'], 'quiet'],
     ['a strong card inside a quiet section', ['quiet', 'strong'], 'strong'],
     ['a quiet card inside a strong one', ['strong', 'quiet'], 'quiet'],
+    ['quiet > strong > quiet resumes quiet', ['quiet', 'strong', 'quiet'], 'quiet'],
+    ['strong > quiet > strong resumes strong', ['strong', 'quiet', 'strong'], 'strong'],
+    ['four alternations deep', ['quiet', 'strong', 'quiet', 'strong'], 'strong'],
+    ['the same weight declared twice', ['quiet', 'quiet'], 'quiet'],
   ] as const)('%s', (_, chain, expected) => {
     const leaf = leafIn(...chain);
     for (const weight of ['strong', 'quiet']) {

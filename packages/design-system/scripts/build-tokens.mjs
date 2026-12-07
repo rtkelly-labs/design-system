@@ -210,12 +210,13 @@ function levelVariant(level) {
 /**
  * The nearest-ancestor test again, for `data-weight`. A molecule says whether it
  * is drawn strong or quiet and the atoms inside follow it, so the variant has
- * to match the closest declaration, exactly as a Level does.
+ * to match the closest declaration, exactly as a Level does. Weights nest and
+ * alternate (a quiet card in a strong section in a quiet page), so this is the
+ * unrolled alternation of {@link nearestVariant}, not `levelVariant`'s single
+ * exclusion, which left quiet > strong > quiet matching neither variant.
  */
 function weightVariant(weight) {
-  const self = `[data-weight="${weight}"]`;
-  const other = `[data-weight]:not(${self})`;
-  return `&:where(${self}, ${self} *):not(:where(${self} ${other}, ${self} ${other} *))`;
+  return nearestVariant('data-weight', weight, WEIGHT_VARIANT_DEPTH);
 }
 
 /** The same test, for a set of levels — used for the polarity variants. */
@@ -248,8 +249,23 @@ const SHAPE_VARIANT_DEPTH = 4;
  * exact up to {@link SHAPE_VARIANT_DEPTH} boundaries. `theme.css.test.ts` pins the cases.
  */
 function shapeVariant(depth = SHAPE_VARIANT_DEPTH) {
-  const self = '[data-render="shape"]';
-  const other = `[data-render]:not(${self})`;
+  return nearestVariant('data-render', 'shape', depth);
+}
+
+/**
+ * How many nested `data-weight` declarations `strong:` and `quiet:` resolve exactly. Past it the
+ * innermost subtree matches neither variant and draws at its default weight.
+ */
+const WEIGHT_VARIANT_DEPTH = 4;
+
+/**
+ * Matches an element whose nearest ancestor-or-self carrying `attr` has `attr="value"`, exact to
+ * `depth` alternations: with `Cₖ` the chain `self other self …` of length k (and anything inside
+ * it), `C1 and not (C2 and not (C3 and not C4))`.
+ */
+function nearestVariant(attr, value, depth) {
+  const self = `[${attr}="${value}"]`;
+  const other = `[${attr}]:not(${self})`;
   const chain = (length) => Array.from({ length }, (_, i) => (i % 2 === 0 ? self : other)).join(' ');
   const within = (length) => `:where(${chain(length)}, ${chain(length)} *)`;
   let selector = '';
