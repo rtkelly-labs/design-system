@@ -1,0 +1,289 @@
+/**
+ * CLI runner for `pnpm compendium`:
+ *
+ *   pnpm compendium                                              # render installed `pnpm ds` source
+ *   pnpm compendium --variant git:origin/main --variant npm:0.21.0
+ *   pnpm compendium --variant a=git:origin/main --variant b=path:../design-system
+ *   pnpm compendium --samples kanban,inbox --levels sketch,midnight --widths desktop,phone --weights strong,quiet
+ *   pnpm compendium --out compendium --no-build
+ */
+
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import type { Server } from 'node:http';
+import path from 'node:path';
+import { SAMPLES } from '../../src/samples/registry.ts';
+import { installedLevels } from '../levels.ts';
+import { serveStatic } from '../static.ts';
+import { builtInfo, prepare, type BuildInfo } from '../variants.ts';
+import {
+  captureAllPlates,
+  detectWeightSupport,
+  launchChromium,
+  printCompendiumPdf,
+  type ServedVariant,
+} from './capture.ts';
+import { renderCompendiumHtml } from './html.ts';
+import {
+  DEFAULT_WIDTHS,
+  WIDTH_PRESETS,
+  paginatePlates,
+  type VariantMetadata,
+  type WeightValue,
+  type WidthPresetId,
+} from './layout.ts';
+
+const SINGLE_PORT = 8132;
+const VARIANT_PORTS = [8133, 8134, 8135, 8136, 8137, 8138] as const;
+
+export interface ParsedVariantArg {
+  id: string;
+  label: string;
+  designSystem: string;
+}
+
+export interface CompendiumCliOptions {
+  variants: ParsedVariantArg[];
+  samples: string[] | null;
+  levels: string[] | null;
+  widths: WidthPresetId[];
+  weights: WeightValue[] | null;
+  outDir: string;
+  noBuild: boolean;
+  ref: string;
+}
+
+const VALID_WEIGHTS = new Set<WeightValue>(['strong', 'quiet']);
+const SOURCE_RE = /^(npm|git|path):.+$/;
+
+export function parseVariantArg(raw: string, index: number): ParsedVariantArg {
+  let label: string;
+  let designSystem: string;
+  const eq = raw.indexOf('=');
+  if (eq !== -1 && !raw.slice(0, eq).includes(':')) {
+    label = raw.slice(0, eq).trim();
+    designSystem = raw.slice(eq + 1).trim();
+  } else {
+    designSystem = raw.trim();
+    label = designSystem;
+  }
+  if (!SOURCE_RE.test(designSystem)) {
+    throw new Error(
+      `--variant ${JSON.stringify(raw)}: expected git:<ref>, npm:<version>, or path:<dir> (optionally prefixed with <label>=)`,
+    );
+  }
+  const id = `v${index + 1}-${label.replace(/[^A-Za-z0-9._-]+/g, '_')}`;
+  return { id, label, designSystem };
+}
+
+export function parseCompendiumArgs(argv: readonly string[], repo: string): CompendiumCliOptions {
+  const variants: ParsedVariantArg[] = [];
+  let samples: string[] | null = null;
+  let levels: string[] | null = null;
+  let widths: WidthPresetId[] = [...DEFAULT_WIDTHS];
+  let weights: WeightValue[] | null = null;
+  let outDir = path.join(repo, 'compendium');
+  let noBuild = false;
+  let ref = 'HEAD';
+
+  const nextValue = (i: number, flag: string): string => {
+    const val = argv[i + 1];
+    if (!val || val.startsWith('--')) throw new Error(`${flag} requires a value`);
+    return val;
+  };
+
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i]!;
+    if (arg === '--variant' || arg === '-v') {
+      variants.push(parseVariantArg(nextValue(i, arg), variants.length));
+      i += 1;
+    } else if (arg === '--samples') {
+      samples = nextValue(i, arg).split(',').map((s) => s.trim()).filter(Boolean);
+      i += 1;
+    } else if (arg === '--levels') {
+      levels = nextValue(i, arg).split(',').map((s) => s.trim()).filter(Boolean);
+      i += 1;
+    } else if (arg === '--widths') {
+      const parsed = nextValue(i, arg).split(',').map((s) => s.trim()).filter(Boolean);
+      for (const w of parsed) {
+        if (!(w in WIDTH_PRESETS)) {
+          throw new Error(`--widths: unknown width ${JSON.stringify(w)} (expected ${Object.keys(WIDTH_PRESETS).join(', ')})`);
+        }
+      }
+      widths = parsed as WidthPresetId[];
+      i += 1;
+    } else if (arg === '--weights' || arg === '--weight') {
+      const parsed = nextValue(i, arg).split(',').map((s) => s.trim()).filter(Boolean);
+      for (const w of parsed) {
+        if (!VALID_WEIGHTS.has(w as WeightValue)) {
+          throw new Error(`${arg}: unknown weight ${JSON.stringify(w)} (expected strong, quiet)`);
+        }
+      }
+      weights = parsed as WeightValue[];
+      i += 1;
+    } else if (arg === '--out') {
+      outDir = path.resolve(repo, nextValue(i, arg));
+      i += 1;
+    } else if (arg === '--ref') {
+      ref = nextValue(i, arg);
+      i += 1;
+    } else if (arg === '--no-build') {
+      noBuild = true;
+    } else {
+      throw new Error(`Unknown compendium option: ${arg}`);
+    }
+  }
+
+  if (variants.length > VARIANT_PORTS.length) {
+    throw new Error(`At most ${VARIANT_PORTS.length} --variant sources are supported per run (ports 8133–8138).`);
+  }
+
+  return { variants, samples, levels, widths, weights, outDir, noBuild, ref };
+}
+
+function toVariantMetadata(id: string, label: string, info: BuildInfo, outDir: string): VariantMetadata {
+  return {
+    id,
+    label,
+    samplesSha: info.sha,
+    samplesDirty: info.dirty,
+    designSystemSource: info.designSystem.source ?? 'installed',
+    designSystemVersion: info.designSystem.version,
+    designSystemSha: info.designSystem.sha,
+    designSystemDirty: info.designSystem.dirty,
+    weightSupported: detectWeightSupport(outDir),
+  };
+}
+
+/** Order levels with light (`sketch`) before dark (`midnight`), then alphabetically. */
+function orderLevels(levels: readonly string[]): string[] {
+  const rank = (l: string) => (l === 'sketch' ? 0 : l === 'midnight' ? 1 : 2);
+  return [...levels].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+}
+
+export async function runCompendium(argv: readonly string[], repo: string): Promise<number> {
+  const opts = parseCompendiumArgs(argv, repo);
+  const allSampleSlugs = SAMPLES.map((s) => s.slug);
+  const samples = opts.samples ?? allSampleSlugs;
+  for (const s of samples) {
+    if (!allSampleSlugs.includes(s)) {
+      throw new Error(`Unknown sample "${s}". Known samples: ${allSampleSlugs.join(', ')}`);
+    }
+  }
+
+  const availableLevels = orderLevels(installedLevels(repo));
+  const levels = opts.levels ?? availableLevels;
+  for (const l of levels) {
+    if (!availableLevels.includes(l)) {
+      throw new Error(`Unknown theme level "${l}". Installed levels: ${availableLevels.join(', ')}`);
+    }
+  }
+
+  const manifest = JSON.parse(readFileSync(path.join(repo, 'package.json'), 'utf8')) as {
+    config?: { designSystem?: string };
+  };
+  const defaultDs = manifest.config?.designSystem ?? 'git:origin/main';
+
+  const servers: Server[] = [];
+  const served: ServedVariant[] = [];
+
+  try {
+    if (opts.variants.length === 0) {
+      const outDir = path.join(repo, 'out');
+      if (!opts.noBuild || !existsSync(path.join(outDir, 'index.html'))) {
+        console.log('compendium: building static export (pnpm build)...');
+        execFileSync('pnpm', ['build'], { cwd: repo, stdio: 'inherit' });
+      }
+      const server = await serveStatic(outDir, SINGLE_PORT);
+      servers.push(server);
+      const info = builtInfo(outDir);
+      const label = info.designSystem.source ?? `design-system ${info.designSystem.version}`;
+      served.push({
+        meta: toVariantMetadata('installed', label, info, outDir),
+        origin: `http://127.0.0.1:${SINGLE_PORT}`,
+      });
+    } else {
+      for (let i = 0; i < opts.variants.length; i += 1) {
+        const v = opts.variants[i]!;
+        const prepared = prepare(
+          { id: v.id, ref: opts.ref, designSystem: v.designSystem },
+          repo,
+          defaultDs,
+        );
+        const dir = prepared.dir!;
+        const port = VARIANT_PORTS[i]!;
+        const server = await serveStatic(dir, port);
+        servers.push(server);
+        const info = builtInfo(dir);
+        served.push({
+          meta: toVariantMetadata(v.id, v.label, info, dir),
+          origin: `http://127.0.0.1:${port}`,
+        });
+      }
+    }
+
+    const anyWeightSupported = served.some((v) => v.meta.weightSupported);
+    const weights: WeightValue[] = opts.weights ?? (anyWeightSupported ? ['strong', 'quiet'] : ['default']);
+
+    console.log(
+      `compendium: capturing ${samples.length} sample(s) × ${levels.length} level(s) × ${opts.widths.length} width(s) × ${weights.length} weight(s) × ${served.length} variant(s)` +
+        (anyWeightSupported ? '' : ' (weight axis: no-op — not yet supported by source)'),
+    );
+
+    mkdirSync(opts.outDir, { recursive: true });
+    const browser = await launchChromium();
+    try {
+      const plates = await captureAllPlates(browser, {
+        variants: served,
+        samples,
+        levels,
+        widths: opts.widths,
+        weights,
+        outDir: opts.outDir,
+      });
+
+      const failures = plates.filter((p) => Boolean(p.error));
+      const sheets = paginatePlates(plates, served.length, 2);
+
+      const htmlPath = path.join(opts.outDir, 'index.html');
+      const pdfPath = path.join(opts.outDir, 'compendium.pdf');
+
+      const html = renderCompendiumHtml({
+        title: served.length > 1 ? 'Samples Compendium — Variant Comparison' : 'Samples Compendium',
+        variants: served.map((v) => v.meta),
+        levels,
+        widths: opts.widths,
+        weights,
+        sheets,
+        failures,
+      });
+      writeFileSync(htmlPath, html, 'utf8');
+
+      const { pages } = await printCompendiumPdf(browser, htmlPath, pdfPath);
+      const expectedPages = 1 + sheets.length;
+
+      console.log(`compendium: wrote ${path.relative(repo, htmlPath)} and ${path.relative(repo, pdfPath)} (${pages} A4 pages, expected ${expectedPages})`);
+      if (pages !== expectedPages) {
+        console.warn(`compendium: warning: PDF printed ${pages} pages, expected ${expectedPages}`);
+      }
+      if (failures.length > 0) {
+        console.warn(`compendium: ${failures.length} plate(s) failed to capture deterministically:`);
+        for (const f of failures) {
+          console.warn(`  - [${f.variantId}] ${f.sample}/${f.pathId} (${f.level}, ${f.widthId}): ${f.error}`);
+        }
+      }
+      return 0;
+    } finally {
+      await browser.close();
+    }
+  } finally {
+    await Promise.all(
+      servers.map(
+        (s) =>
+          new Promise<void>((resolve) => {
+            s.close(() => resolve());
+          }),
+      ),
+    );
+  }
+}

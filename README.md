@@ -40,6 +40,24 @@ panes appear together. Devtools still show the URLs, and you may recognise your 
 strongest when the differences are subtle, when someone (or something) else made the variants, and
 with several trials per pair.
 
+## Samples Compendium (A4 HTML & PDF)
+
+```bash
+pnpm compendium                                            # installed design-system -> compendium/{index.html,compendium.pdf}
+pnpm compendium --variant git:origin/main --variant npm:0.21.0   # side-by-side comparison plate by plate
+pnpm compendium --variant a=git:origin/main --variant b=path:../design-system
+pnpm compendium --samples kanban,inbox --widths phone --weights strong,quiet
+```
+
+`pnpm compendium` builds the static export (or reuses cached variant builds via `harness/variants.ts`),
+captures every reachable application path listed in `harness/compendium/paths.ts` across every theme
+level (`?level=`) and two viewport widths (`desktop` 1280×800 and `phone` 390×844), and prints an A4
+compendium to `compendium/index.html` and `compendium/compendium.pdf` (gitignored).
+
+Each plate carries its sample, path, level, width, weight axis status, and design-system source and
+commit. When a design-system source does not yet declare `data-weight` rules (PR #509), the weight axis
+runs as a no-op and is labelled as such on the cover and on every plate.
+
 ## License
 
 MIT

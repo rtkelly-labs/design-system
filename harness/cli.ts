@@ -8,6 +8,7 @@
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { runCompendium } from './compendium/run.ts';
 import { loadExperiment, ManifestError } from './experiment.ts';
 import { installedLevels } from './levels.ts';
 import { report } from './report.ts';
@@ -18,6 +19,7 @@ const REPO = path.resolve(import.meta.dirname, '..');
 const USAGE = `usage:
   pnpm judge  <experiment.json> [--port ${JUDGE_PORT}]   run a blind session
   pnpm report <experiment.json>                  summarise its verdicts
+  pnpm compendium [--variant <src>...]           build A4 HTML + PDF compendium
   node harness/cli.ts serve <dir> [--port 8132]  serve a static export`;
 
 function option(args: string[], name: string, fallback: number): number {
@@ -30,6 +32,9 @@ function option(args: string[], name: string, fallback: number): number {
 
 async function main(argv: string[]) {
   const [command, target, ...rest] = argv;
+  if (command === 'compendium') {
+    return runCompendium(argv.slice(1), REPO);
+  }
   if (!command || !target) {
     console.error(USAGE);
     return 2;

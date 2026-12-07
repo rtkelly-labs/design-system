@@ -45,12 +45,16 @@ export function prepare(spec: VariantSpec, repo: string, defaultDesignSystem: st
   if (spec.url) return { spec };
   const ref = spec.ref!;
   const sha = read('git', ['rev-parse', '--verify', `${ref}^{commit}`], repo);
-  // Pinned, so `git:origin/main` builds again once main moves rather than
-  // serving whatever main was the first time.
-  const ds = read('node', ['scripts/design-system.mjs', '--pin', spec.designSystem ?? defaultDesignSystem], repo);
+  const rawDs = spec.designSystem ?? defaultDesignSystem;
+  const isPath = rawDs.startsWith('path:');
+  // Pinned for git/npm so `git:origin/main` rebuilds when main moves. Local `path:`
+  // checkouts may hold uncommitted edits, so they are resolved and rebuilt on demand.
+  const ds = isPath
+    ? `path:${path.resolve(repo, rawDs.slice('path:'.length))}`
+    : read('node', ['scripts/design-system.mjs', '--pin', rawDs], repo);
   const checkout = path.join(CACHE, 'variants', `${sha.slice(0, 12)}--${safe(ds)}`);
   const out = path.join(checkout, 'out');
-  if (existsSync(path.join(out, 'index.html'))) {
+  if (!isPath && existsSync(path.join(out, 'index.html'))) {
     console.log(`variant ${spec.id}: ${ref} (${sha.slice(0, 12)}) on design-system ${ds}, cached`);
     return { spec, dir: out };
   }

@@ -8,7 +8,7 @@ import jsxA11y from 'eslint-plugin-jsx-a11y';
  * warnings. Colour rules are `check:tokens`, the package's own scanner.
  */
 export default tseslint.config(
-  { ignores: ['.next/**', 'out/**', 'temp/**', 'next-env.d.ts'] },
+  { ignores: ['.next/**', 'out/**', 'compendium/**', 'temp/**', 'next-env.d.ts'] },
   {
     files: ['src/**/*.{ts,tsx}', 'harness/**/*.{ts,js}', 'scripts/**/*.mjs'],
     extends: [tseslint.configs.recommended],

@@ -48,6 +48,9 @@ importers:
       eslint-plugin-react-hooks:
         specifier: ^7.1.1
         version: 7.1.1(eslint@10.16.0(jiti@2.7.0))
+      playwright:
+        specifier: ^1.65.2
+        version: 1.65.2
       tailwindcss:
         specifier: ^4.3.3
         version: 4.3.5
@@ -566,7 +569,7 @@ packages:
     os: [win32]
 
   '@rtkelly-labs/design-system@file:temp/design-system.tgz':
-    resolution: {integrity: sha512-WlrGb9QV8uWtu1ordzhei0UehtBj55o+S62E6qlFGLiek1qGJ01+7gLk+ZlxhQ3515A3yJ2iU6rlzIev6Z76Gw==, tarball: file:temp/design-system.tgz}
+    resolution: {integrity: sha512-ARo6wHFbl18ueU4YHKxSXoDifvIsQ9wDZ72Rqpcp0Jxo+GAVyEaJ6c2Wa3bswVUV2Mmy8P9XTFliH5kWjnDXWA==, tarball: file:temp/design-system.tgz}
     version: 0.20.0
     engines: {node: '>=22'}
     peerDependencies:
@@ -1728,6 +1731,16 @@ packages:
   picomatch@4.0.7:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
+
+  playwright-core@1.65.2:
+    resolution: {integrity: sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  playwright@1.65.2:
+    resolution: {integrity: sha512-Bfg9lfUnqknFzjWrvz2GMckl656TWYwDHiR+T8MQK1V+Sp1D+ODuxpcsnMQ31BYH+LBiKs6kXRMInesqO8F41w==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   possible-typed-array-names@1.1.0:
     resolution: {integrity: sha512-/+5VFTchJDoVj3bhoqi6UeymcD00DAwb1nJwamzPvHEszJ4FpF6SNNbUbOS8yI56qHzdV8eK0qEfOSiodkTdxg==}
@@ -3747,6 +3760,12 @@ snapshots:
   picocolors@1.1.1: {}
 
   picomatch@4.0.7: {}
+
+  playwright-core@1.65.2: {}
+
+  playwright@1.65.2:
+    dependencies:
+      playwright-core: 1.65.2
 
   possible-typed-array-names@1.1.0: {}
 

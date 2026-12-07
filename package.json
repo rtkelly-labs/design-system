@@ -14,6 +14,7 @@
     "start": "node harness/cli.ts serve out --port 8132",
     "judge": "node harness/cli.ts judge",
     "report": "node harness/cli.ts report",
+    "compendium": "node harness/cli.ts compendium",
     "test": "node --test \"harness/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "lint": "eslint --max-warnings 0 .",
@@ -37,6 +38,7 @@
     "eslint": "^10.8.1",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "playwright": "^1.65.2",
     "tailwindcss": "^4.3.3",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.67.0"

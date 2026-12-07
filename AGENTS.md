@@ -14,7 +14,8 @@ pnpm build                   # static export to out/
 pnpm start                   # serve out/ at http://localhost:8132
 pnpm judge experiments/<id>.json   # blind session at http://localhost:8130
 pnpm report experiments/<id>.json  # win rates, position bias, ranking
-pnpm test                    # harness unit tests (node --test)
+pnpm compendium                    # A4 HTML + PDF compendium of all sample paths (compendium/)
+pnpm test                          # harness unit tests (node --test)
 pnpm check:parity            # the latest release built from git packs to the registry's tarball, byte for byte
 pnpm lint && pnpm typecheck && pnpm check:tokens
 ```
@@ -41,11 +42,13 @@ installed as a packed tarball (`temp/design-system.tgz`), exactly as npm consume
    design-system, not here.
 5. **Colour by role, budget zero.** `pnpm check:tokens` runs the package's own `scanTokenRules` over
    `src/`. No hex, no hue classes, no `dark:` for a level.
-6. **The harness pins the level and hides the bar through the URL.** `?level=<level>` and `?embed=1`
-   are read by the head script in `src/app/initScript.ts` before first paint. Keep both working:
-   each pane is a different origin and cannot share `localStorage`.
-7. **Verdicts stay local.** `results/*.jsonl` is gitignored: the repo is public and a verdict carries
-   free-text reasons. Commit one only on purpose (`git add -f`).
+6. **The harness pins the level, weight and embed mode through the URL.** `?level=<level>`,
+   `?weight=<strong|quiet>` and `?embed=1` are read by the head script in `src/app/initScript.ts`
+   before first paint. Keep all three working: each pane is a different origin and cannot share
+   `localStorage`.
+7. **Verdicts and compendium output stay local.** `results/*.jsonl` and `compendium/` are gitignored:
+   the repo is public and verdicts carry free-text reasons, while compendium plates/PDFs are generated
+   build artifacts. Commit only the generator (`harness/compendium/`), its tests and docs.
 8. **Ports 8130–8139 are this repo's** (rig `managed-projects.json`): 8130 judge, 8131 dev, 8132
    start, 8133–8138 ref variants. Do not start anything on a framework default.
 9. **Build caches live outside the checkout**, in `~/.cache/design-system-samples` (or
