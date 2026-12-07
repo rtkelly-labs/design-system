@@ -68,6 +68,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { gunzipSync } from 'node:zlib';
 
 /** Bumped when a part's or the manifest's shape changes incompatibly. */
 export const SCHEMA = 2;
@@ -87,7 +88,7 @@ export const KNOWN_PARTS = {
   ci: {
     bytes: { dedupe: true, json: true, job: 'package', what: 'raw/gzip/brotli bytes: shipped CSS, every dist/ file, each consumer import case, each runtime dependency' },
     'import-graph': { dedupe: true, json: true, job: 'package', what: 'what each consumer import case reaches (check:import-graph --list, as JSON)' },
-    api: { dedupe: true, job: 'package', what: 'the type surface: every dist/ declaration file and the API report; on a PR, its diff against the merge base (diff.json, diff.md)' },
+    api: { dedupe: true, job: 'package', what: 'the type surface: every dist/ declaration file and the API report (scripts/api-report.mjs); on a PR, its diff against the merge base (diff.json, diff.md)' },
     ...shards('snapshots', { dedupe: true, job: 'visual', what: 'tests/__snapshots__ after the visual suite' }),
     'telemetry-unit': { dedupe: false, job: 'unit', what: 'Vitest JSON report and per-test timings' },
     ...shards('telemetry-visual', { dedupe: false, job: 'visual', what: 'visual, a11y and edges Playwright JSON reports and timings' }),
@@ -496,6 +497,48 @@ export async function loadDurableJson(part, sha, source) {
   const bytes = await fetchAsset(found.release, found.asset);
   try {
     return bytes ? JSON.parse(bytes.toString('utf8')) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * One file out of a `.tar.gz` asset, or null. Enough of ustar for what
+ * `tar -czf` writes here: regular files, the `prefix` field, and long
+ * names as GNU tar (`L`) or bsdtar (pax `path=`) records them. `name` is matched without a leading `./`.
+ */
+export function tarMember(gz, name) {
+  const tar = gunzipSync(gz);
+  const text = (from, to) => tar.subarray(from, to).toString('utf8').replace(/\0.*$/s, '');
+  let longName = null;
+  for (let at = 0; at + 512 <= tar.length; ) {
+    if (tar[at] === 0) break;
+    const size = Number.parseInt(text(at + 124, at + 136).trim() || '0', 8);
+    const type = String.fromCharCode(tar[at + 156]);
+    const body = tar.subarray(at + 512, at + 512 + size);
+    const prefix = text(at + 345, at + 500);
+    const entry = (longName ?? (prefix ? `${prefix}/${text(at, at + 100)}` : text(at, at + 100))).replace(/^\.\//, '');
+    longName = null;
+    if (type === 'L') longName = body.toString('utf8').replace(/\0.*$/s, '');
+    else if (type === 'x') longName = /(?:^|\n)\d+ path=([^\n]*)\n/.exec(body.toString('utf8'))?.[1] ?? null;
+    else if ((type === '0' || type === '\0') && entry === name) return Buffer.from(body);
+    at += 512 + Math.ceil(size / 512) * 512;
+  }
+  return null;
+}
+
+/**
+ * A file inside a main commit's tarball part (`api`, `snapshots-1`, …),
+ * following `sameAs` to whichever commit stored it. `file` is relative to
+ * the part's folder, e.g. `surface/report.d.ts` in `api`.
+ */
+export async function loadDurableFile(part, sha, source, file) {
+  const found = await resolve(part, sha, (at) => loadManifest(at, source)).catch(() => null);
+  if (!found?.release || !found.asset || !found.member) return null;
+  const bytes = await fetchAsset(found.release, found.asset);
+  if (!bytes) return null;
+  try {
+    return tarMember(bytes, `${found.member}${file}`)?.toString('utf8') ?? null;
   } catch {
     return null;
   }

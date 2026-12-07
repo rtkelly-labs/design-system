@@ -1,4 +1,5 @@
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -23,6 +24,7 @@ import {
   publishPlan,
   releaseTag,
   resolve,
+  tarMember,
   storesEverything,
   publishedRun,
   tierOf,
@@ -307,5 +309,21 @@ describe('walkthrough captures', () => {
     expect(index.totals).toEqual({ files: 2, bytes: 8 });
     expect(capturesToKeep(index, { captures: [{ name: 'aaa.png', bytes: 3 }] })).toEqual(['bbb.png']);
     expect(capturesToKeep(index, null)).toEqual(['aaa.png', 'bbb.png']);
+  });
+});
+
+describe('tarMember', () => {
+  it('reads one file out of a tarball packed the way publish packs one, long paths included', () => {
+    const stage = mkdtempSync(path.join(os.tmpdir(), 'evidence-tar-'));
+    const deep = `api/surface/dist/${'nested/'.repeat(40)}index.d.ts`;
+    mkdirSync(path.join(stage, 'api/surface', path.dirname(deep.slice('api/surface/'.length))), { recursive: true });
+    writeFileSync(path.join(stage, 'api/surface/report.d.ts'), 'export { Button };\n');
+    writeFileSync(path.join(stage, deep), 'declare const deep: 1;\n');
+    const out = path.join(mkdtempSync(path.join(os.tmpdir(), 'evidence-tgz-')), 'api.tar.gz');
+    execFileSync('tar', ['-czf', out, '-C', stage, '.']);
+    const gz = readFileSync(out);
+    expect(tarMember(gz, 'api/surface/report.d.ts')?.toString()).toBe('export { Button };\n');
+    expect(tarMember(gz, deep)?.toString()).toBe('declare const deep: 1;\n');
+    expect(tarMember(gz, 'api/surface/missing.d.ts')).toBeNull();
   });
 });

@@ -51,7 +51,7 @@ Naming, exactly:
 **Slot names are a quasi-public contract.** Renaming or removing one is a breaking change for anyone
 who selects on it. Pre-1.0 the policy is still to break freely, with no compatibility shims and no
 per-version notes; that is a deliberate choice, not an oversight. What the contract adds is
-visibility: `api/slots.txt` is the committed inventory (like `api/index.d.ts` for types), so every
+visibility: `api/slots.txt` is the committed inventory, so every
 add, rename or removal is a reviewable diff in the PR.
 
 How it is enforced, from cheapest up:

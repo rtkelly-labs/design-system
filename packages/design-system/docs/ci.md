@@ -36,9 +36,9 @@ trigger is the post-merge signal for the default branch specifically.
 
 | Job | What it runs | Roughly | Ceiling |
 | --- | --- | --- | --- |
-| `gates` | `tokens:check`, `tokens:design:check`, `check:contrast`, `check:docs`, `check:doc-snippets`, `check:skills`, `check:component-docs`, `check:story-docs`, `check:component-contract`, `check:slots`, `check:licences`, `check:reference-material`, `check:lint-budget`, `check:css`, `check:tokens`, `ansi:check`, `check:fonts`, `check:deps`, `check:governance` | 55s | 10m |
+| `gates` | `tokens:check`, `tokens:design:check`, `check:contrast`, `check:docs`, `check:skills`, `check:component-docs`, `check:story-docs`, `check:component-contract`, `check:slots`, `check:licences`, `check:reference-material`, `check:lint-budget`, `check:css`, `check:tokens`, `ansi:check`, `check:fonts`, `check:deps`, `check:governance` | 55s | 10m |
 | `unit` | `typecheck`, `test:coverage` | 95s | 10m |
-| `package` | `build`, `check:import-graph`, `check:api`, and the report generator | 85s | 10m |
+| `package` | `build`, `check:import-graph`, `check:doc-snippets` (reads the built `dist/index.d.ts`), the byte and API evidence, and the report generator | 85s | 10m |
 | `visual` | `build-storybook`, `check:visual-coverage`, `check:docgen-props`, `check:story-conventions`, `test:visual`, `test:a11y`, `test:edges` | 430s | 25m |
 | `record` | nothing — saves the verdict key once every `visual` shard passed; not in `verify`'s `needs` | 5s | 5m |
 | `site` | builds this package, then the applied site in `apps/site` against its `dist/`: docgen, lint and the published colour scanner at zero, a typecheck and the static Next.js export | 90s | 15m |
@@ -63,7 +63,7 @@ waiting out a browser-shaped timeout.
 
 **This table is checked.** It is a copy of the roster in `ci.yml`, and it had
 drifted in two rows — `check:tokens` and `ansi:check` had been running in
-`gates` for some time, `check:api` in `unit`, and none of the three appeared
+`gates` for some time, the since-retired API-surface gate in `unit`, and none of the three appeared
 here. `pnpm check:governance` now fails when a job runs a gate this table omits,
 or claims one it does not run, and asks the same of rule 6 in
 [`docs/workflow.md`](./workflow.md). It also asks the reverse question, which is
