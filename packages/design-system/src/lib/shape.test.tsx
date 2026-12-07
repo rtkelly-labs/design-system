@@ -37,6 +37,18 @@ describe('shapeClass', () => {
     }
   });
 
+  it('gives every kind but a table cell one line of block size, so an empty element does not collapse', () => {
+    for (const kind of SHAPE_KINDS) {
+      const utilities = shapeClass(kind).split(' ');
+      if (kind === 'cell') {
+        expect(utilities).not.toContain('shape:h-lh');
+        continue;
+      }
+      expect(utilities).toContain('shape:h-lh');
+      expect(utilities).toContain('shape:box-content');
+    }
+  });
+
   it('sizes every inline kind by a fixed width, never by its content', () => {
     for (const kind of ['label', 'title', 'phrase', 'figure'] as const) {
       expect(shapeClass(kind)).toMatch(/shape:w-\[\d+ch\]/);

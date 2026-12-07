@@ -45,8 +45,9 @@ read it back as text.**
    it with `shapeClass(kind)`.** In shape mode that element draws as a placeholder of a fixed size
    for its kind, whatever it was given; outside shape mode the classes do nothing. The kinds are a
    closed list, `SHAPE_KINDS` — `label`, `title`, `phrase`, `figure`, `line`, `cell` — each sized in
-   the element's own type (`10ch` of a label's mono, `14ch` of a title's display face) and never by
-   its content. A table in shape mode lays out with fixed columns, so a column's width comes from
+   the element's own type (`10ch` of a label's mono, `14ch` of a title's display face; every kind
+   but `cell` one line of its own line-height tall, so an empty element does not collapse) and never
+   by its content. A table in shape mode lays out with fixed columns, so a column's width comes from
    how many there are, not from the longest value in it. Shape mode changes what is drawn, never
    where: the placeholder's edge is an outline, not a border, and nothing else moves.
 

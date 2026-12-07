@@ -32,6 +32,9 @@
  * - `phrase`: a sentence-length run on one line — a subtitle, a stat's detail. `28ch`.
  * - `figure`: a number or a short code — a stat's value, a delta. `5ch`.
  * - `line`: a block of prose, as one line the full width of its container.
+ *
+ * Every kind but `cell` is also one line tall, in its own line-height (`1lh`), so an empty element
+ * draws the same box as a full one.
  * - `cell`: a table cell. The cell keeps its box and draws a bar inside its padding; the table
  *   lays out with fixed columns, so widths come from the column count rather than the content.
  */
@@ -56,7 +59,14 @@ const HIDE = 'shape:text-transparent! shape:select-none shape:[&>*]:invisible sh
  */
 const EDGE = 'shape:outline shape:-outline-offset-1 shape:outline-edge-subtle';
 const ONE_LINE = 'shape:overflow-hidden shape:whitespace-nowrap';
-const INLINE = `shape:inline-block shape:max-w-full shape:align-bottom ${ONE_LINE}`;
+/*
+ * One line of the element's own type, tall whatever it holds: an empty element would otherwise
+ * collapse to nothing, and a taller child would stretch it. `box-content`, so the line is the
+ * content box and an element's own padding and border (`Badge` has both) still sit around it
+ * rather than squeezing it. Table cells are not given it: a row's height is the table's to set.
+ */
+const ONE_LINE_TALL = 'shape:box-content shape:h-lh';
+const INLINE = `shape:inline-block shape:max-w-full shape:align-bottom ${ONE_LINE_TALL} ${ONE_LINE}`;
 
 /*
  * Written out in full, one literal per kind: Tailwind finds utilities by scanning source for them,
@@ -67,7 +77,7 @@ const CLASSES: Record<ShapeKind, string> = {
   title: `${HIDE} ${EDGE} ${INLINE} shape:w-[14ch]`,
   phrase: `${HIDE} ${EDGE} ${INLINE} shape:w-[28ch]`,
   figure: `${HIDE} ${EDGE} ${INLINE} shape:w-[5ch]`,
-  line: `${HIDE} ${EDGE} shape:block shape:w-full ${ONE_LINE}`,
+  line: `${HIDE} ${EDGE} shape:block shape:w-auto ${ONE_LINE_TALL} ${ONE_LINE}`,
   cell: `${HIDE} shape:bg-clip-content ${ONE_LINE}`,
 };
 
