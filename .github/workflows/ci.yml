@@ -51,6 +51,13 @@ concurrency:
   group: ci-${{ github.event_name }}-${{ inputs.full && 'full' || 'smoke' }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# The commit evidence is filed under (docs/evidence-pipeline.md § Evidence per
+# commit): the PR head on a pull request — not the merge commit GitHub tests,
+# which nobody can check out — and `github.sha` everywhere else. Every
+# `evidence-<part>-<sha>` artifact below is named with it.
+env:
+  EVIDENCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
 # Five jobs in parallel, then one that reports their verdict.
 #
 # This was a single job of nineteen serial steps. Nothing in it needed to be
@@ -313,14 +320,17 @@ jobs:
           node scripts/ci-telemetry.mjs tests
           --vitest unit=telemetry/vitest.json
 
+      # Evidence part `telemetry-unit`: timings change every run, so it is
+      # never deduplicated — always uploaded, and listed in the manifest.
       - name: Upload Telemetry
         if: success() || failure()
         continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: ci-telemetry-${{ github.job }}
+          name: evidence-telemetry-unit-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/telemetry/
-          retention-days: 30
+          retention-days: 90
+          overwrite: true
 
   # The half of the old `test` job that needs `dist/`: the build, the three
   # gates that read it, and the second package, which builds against it.
@@ -360,7 +370,12 @@ jobs:
       # with esbuild, so `exports` and `sideEffects` decide what is reachable,
       # and fails on a package a set does not use (#301), an `export *` or a
       # side-effect-only import left in dist/.
+      #
+      # With `EVIDENCE_DIR` set it also writes what each set reaches as the
+      # `import-graph` evidence part, pass or fail.
       - name: Import Graph
+        env:
+          EVIDENCE_DIR: evidence
         run: pnpm check:import-graph
 
       # Reads dist/index.d.ts, so it belongs in this job, after the build.
@@ -371,19 +386,90 @@ jobs:
         run: pnpm check:api
 
       # `api:update` needs a local build. When the surface moved, write the
-      # accepted file here from the dist/ just built and upload it: download
-      # `api-surface`, review it, and commit it as api/index.d.ts.
+      # accepted file here from the dist/ just built; it is uploaded as part of
+      # the `api` evidence part below (`evidence-api-<sha>`, file
+      # `surface/report.d.ts`): download it, review it, and commit it as
+      # api/index.d.ts.
       - name: Regenerate API Surface
         if: failure() && steps.check-api.outcome == 'failure'
         run: node scripts/check-api.mjs --update
 
-      - name: Upload API Surface
-        if: failure() && steps.check-api.outcome == 'failure'
+      # Evidence, from the dist/ this job just built — none of it builds again,
+      # and none of it gates: every step is `continue-on-error`, and sizes are
+      # data, never a ceiling (#510). See docs/evidence-pipeline.md.
+      #
+      # `bytes`: shipped CSS, every dist/ file, each consumer import case and
+      # each runtime dependency, raw/gzip/brotli. `api`: every declaration file
+      # and the API report as check:api left it, with a diff against the merge
+      # base's report on a pull request.
+      - name: Evidence Bytes
+        if: success() || failure()
+        continue-on-error: true
+        run: node scripts/evidence-bytes.mjs --out evidence/bytes.json
+
+      - name: Evidence API
+        if: success() || failure()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/evidence-api.mjs --out evidence/api
+
+      # Hash each part; on a pull request or the merge queue, compare with the
+      # merge base's manifest on `evidence/data` and upload only what differs.
+      # Main stores everything. Writes `store-<part>` for the uploads below and
+      # one fragment per part for the `evidence` job's manifest.
+      - name: Evidence Plan
+        id: plan
+        if: success() || failure()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          node scripts/evidence.mjs plan --source ci --dir evidence/fragments
+          --part bytes=evidence/bytes.json
+          --part import-graph=evidence/import-graph.json
+          --part api=evidence/api/surface
+
+      - name: Upload Bytes
+        if: (success() || failure()) && steps.plan.outputs.store-bytes != 'false'
+        continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: api-surface
-          path: packages/design-system/api/index.d.ts
-          retention-days: 7
+          name: evidence-bytes-${{ env.EVIDENCE_SHA }}
+          path: packages/design-system/evidence/bytes.json
+          retention-days: 90
+          overwrite: true
+
+      - name: Upload Import Graph
+        if: (success() || failure()) && steps.plan.outputs.store-import-graph != 'false'
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: evidence-import-graph-${{ env.EVIDENCE_SHA }}
+          path: packages/design-system/evidence/import-graph.json
+          retention-days: 90
+          overwrite: true
+
+      - name: Upload API Surface
+        if: (success() || failure()) && steps.plan.outputs.store-api != 'false'
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: evidence-api-${{ env.EVIDENCE_SHA }}
+          path: packages/design-system/evidence/api/
+          retention-days: 90
+          overwrite: true
+
+      # Plumbing, not evidence: the plan's decisions, for the `evidence` job.
+      - name: Upload Manifest Fragments
+        if: success() || failure()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: manifest-fragment-${{ github.job }}
+          path: packages/design-system/evidence/fragments/
+          retention-days: 1
+          overwrite: true
 
       # The second package. It builds against the first one's `dist/`, so it
       # runs after `Build Package` and inside its own directory — the job's
@@ -665,17 +751,29 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: ci-telemetry-${{ github.job }}-${{ matrix.shard }}
+          name: evidence-telemetry-visual-${{ matrix.shard }}-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/telemetry/
-          retention-days: 30
+          retention-days: 90
+          overwrite: true
 
       - name: Upload Playwright Report on Failure
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: playwright-report-${{ matrix.shard }}
+          name: evidence-playwright-report-${{ matrix.shard }}-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/playwright-report/
-          retention-days: 7
+          retention-days: 90
+          overwrite: true
+
+      - name: Evidence Plan
+        id: plan
+        if: (success() || failure()) && steps.verdict.outputs.cache-hit != 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          node scripts/evidence.mjs plan --source ci --dir evidence/fragments
+          --part snapshots-${{ matrix.shard }}=tests/__snapshots__
 
       - name: Upload Generated Snapshots Artifact
         # Not `always()`, per rule 9: that fires on cancellation too, and this
@@ -684,12 +782,29 @@ jobs:
         # at — and the moment this step gains `if-no-files-found: error`, every
         # superseded run reports a failing step. `storybook-walkthrough.yml`
         # already had the correct condition; this one did not.
-        if: (success() || failure()) && steps.verdict.outputs.cache-hit != 'true'
+        #
+        # Evidence part `snapshots-<shard>`, deduplicated like the others: a
+        # pull request whose snapshot directory hashes the same as its merge
+        # base's uploads nothing and records `sameAs` in the manifest.
+        if: (success() || failure()) && steps.verdict.outputs.cache-hit != 'true' && steps.plan.outputs.store != 'false'
+        continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: playwright-snapshots-${{ matrix.shard }}
+          name: evidence-snapshots-${{ matrix.shard }}-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/tests/__snapshots__/
-          retention-days: 7
+          retention-days: 90
+          overwrite: true
+
+      # Plumbing, not evidence: this shard's plan, for the `evidence` job.
+      - name: Upload Manifest Fragments
+        if: (success() || failure()) && steps.verdict.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: manifest-fragment-${{ github.job }}-${{ matrix.shard }}
+          path: packages/design-system/evidence/fragments/
+          retention-days: 1
+          overwrite: true
 
   # The verdict, recorded once every shard has passed.
   #
@@ -756,6 +871,62 @@ jobs:
         with:
           path: packages/design-system/telemetry/verdict
           key: ${{ needs.visual.outputs.key }}
+
+  # The run's evidence manifest (docs/evidence-pipeline.md): which parts this
+  # run produced, which it pointed at its merge base for instead (`sameAs`),
+  # and which are absent, with each artifact's name. Built from the fragments
+  # `package` and the `visual` shards wrote, and checked against the run's
+  # actual artifact list, so a failed upload reads as `missing`, not stored.
+  #
+  # Runs whatever the jobs above concluded — a red run's evidence is the
+  # evidence most worth having — but not on cancellation. Not in `verify`'s
+  # `needs`: evidence never decides a merge. No install: `evidence.mjs` is Node
+  # built-ins only, and only the scripts directory is checked out.
+  #
+  # No `permissions:` here or anywhere in this file: `regression.yml` calls it,
+  # and a nested job asking for more than its caller grants fails the whole
+  # called run. The data-branch writer is `evidence-archive.yml`, alone.
+  evidence:
+    name: evidence
+    runs-on: ubuntu-latest
+    needs: [unit, package, visual]
+    if: ${{ !cancelled() }}
+    # Two API calls, one small file.
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout Scripts
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          sparse-checkout: packages/design-system/scripts
+
+      - name: Manifest Fragments
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: manifest-fragment-*
+          merge-multiple: true
+          path: evidence/fragments
+
+      - name: Evidence Manifest
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ (github.event_name != 'pull_request' || inputs.full) && 'full' || 'smoke' }}
+        run: >-
+          node packages/design-system/scripts/evidence.mjs manifest --source ci
+          --fragments evidence/fragments --out evidence/manifest.json
+          --mode "${MODE}" --run-artifacts
+
+      - name: Upload Manifest
+        if: success() || failure()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: evidence-manifest-ci-${{ env.EVIDENCE_SHA }}
+          path: evidence/manifest.json
+          retention-days: 90
+          overwrite: true
 
   # The applied site (`apps/site`): a Next.js App Router consumer built only
   # from this package. It is the one place a Server Component, a client

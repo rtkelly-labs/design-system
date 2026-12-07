@@ -27,6 +27,7 @@ Everything is a `pnpm` script; these are the ones whose names do not give them a
 | `pnpm check:reference-material` | unlicensed reference artwork stays out of the tree, and its catalogue stays in it |
 | `pnpm check:lint-budget` | `react-hooks`, `jsx-a11y` and `no-explicit-any` as a per-rule ratchet |
 | `pnpm check:api` | the built type surface against the committed `api/index.d.ts` |
+| `pnpm evidence:bytes` | byte sizes of shipped CSS, `dist/`, each import case and each dependency, from a local build — data for comparison, **never a gate**; `--out` writes the CI evidence part |
 | `pnpm check:import-graph` | what a *subset* of imports reaches, bundled through the package name: fails on a package the subset does not use, an `export *` or a side-effect-only import left in `dist/` — `--list` for what each set reaches |
 | `pnpm check:governance` | the repo's own rules: pinned SHAs, job ceilings, every gate wired, `rule N` resolving — `--list` for the census |
 | `pnpm check:visual-coverage` | every component has an asserted story, or a stated reason |
@@ -118,7 +119,7 @@ Load these when the task is in them, not before.
 | Edge hierarchy — the census, the gate, and the GOV.UK / Primer / Carbon benchmark | [`docs/edge-hierarchy.md`](./docs/edge-hierarchy.md) |
 | Visual regression — determinism contract, operating instructions | [`docs/visual-regression.md`](./docs/visual-regression.md) |
 | CI shape, and the screenshot walkthrough | [`docs/ci.md`](./docs/ci.md) |
-| Evidence on a PR — before/after stills built (`/evidence`), video still a design | [`docs/evidence-pipeline.md`](./docs/evidence-pipeline.md) |
+| Evidence on a PR — before/after stills built (`/evidence`), video still a design; **evidence per commit** — `evidence-<part>-<sha>` artifacts, manifests, dedupe against the merge base, the `evidence/data` branch | [`docs/evidence-pipeline.md`](./docs/evidence-pipeline.md) |
 | Unit tests | [`docs/testing.md`](./docs/testing.md) |
 | The published API surface | [`docs/api-surface.md`](./docs/api-surface.md) |
 | Dependencies, and the ones held back | [`docs/dependencies.md`](./docs/dependencies.md) |

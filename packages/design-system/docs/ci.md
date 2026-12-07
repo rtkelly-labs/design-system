@@ -40,6 +40,7 @@ trigger is the post-merge signal for the default branch specifically.
 | `visual` | `build-storybook`, `check:visual-coverage`, `check:docgen-props`, `check:story-conventions`, `test:visual`, `test:a11y`, `test:edges` | 430s | 25m |
 | `record` | nothing — saves the verdict key once every `visual` shard passed; not in `verify`'s `needs` | 5s | 5m |
 | `site` | builds this package, then the applied site in `apps/site` against its `dist/`: docgen, lint and the published colour scanner at zero, a typecheck and the static Next.js export | 90s | 15m |
+| `evidence` | nothing — writes the run's evidence manifest from what `unit`, `package` and `visual` uploaded; not in `verify`'s `needs` (see [`evidence-pipeline.md`](./evidence-pipeline.md#evidence-per-commit)) | 10s | 5m |
 | `verify` | nothing — fails unless the five above succeeded | 10s | 5m |
 
 **Check names are lowercase, snake_case, and at most two words**, taken from the
@@ -126,8 +127,16 @@ measurements rather than a guess:
 - **Below the step, the `Telemetry` step.** `test` and `visual` end with
   `scripts/ci-telemetry.mjs tests`, which reads the JSON reports Vitest and
   Playwright write under `CI`. It puts the slowest tests, retries, worker
-  utilisation and cache hits in the job summary, and uploads them as
-  `ci-telemetry-<job>`. It is not a gate and cannot fail one.
+  utilisation and cache hits in the job summary, and uploads them as the
+  `evidence-telemetry-<job>[-<shard>]-<sha>` evidence part. It is not a gate and cannot fail one.
+
+**Every run keeps its evidence, and a gate never reads it.** `package` also writes
+byte sizes, the import-graph census and the type surface; `visual` keeps its
+snapshot directory; the `evidence` job writes a manifest naming every part. All
+of it is `evidence-<part>-<sha>`, kept 90 days, deduplicated against the merge
+base on pull requests, and archived for `main` on the `evidence/data` branch by
+`evidence-archive.yml`. The parts, names and how to read the history back are in
+[`evidence-pipeline.md`](./evidence-pipeline.md#evidence-per-commit).
 
 - **The walkthrough is the long pole of the whole PR**, not `ci.yml` — one test
   per story, four captures each, and it grows by four screenshots per component.
@@ -202,7 +211,11 @@ another 30s, at the cost of a merge job and three times the runner minutes.
 `pnpm walkthrough` captures every Storybook story on **every level**
 (derived from `THEME_LEVELS`, so a new rung widens the matrix automatically)
 and publishes Playwright's own HTML report to
-`walkthrough-report/`. CI attaches it as `storybook-walkthrough-<sha>` on every PR.
+`walkthrough-report/`. CI attaches it as `evidence-walkthrough-<sha>`: the full
+render set for every `main` commit (or a pointer to the main commit whose set it
+restored, when nothing a story renders changed), and on a pull request only the
+captures its merge base lacks — unzip the base's artifact into the same folder for
+the rest. The [evidence manifest](./evidence-pipeline.md#evidence-per-commit) says which.
 
 Download it, unzip, open `index.html` — it works straight from `file://`, no
 server needed. `pnpm walkthrough:show` serves it locally.

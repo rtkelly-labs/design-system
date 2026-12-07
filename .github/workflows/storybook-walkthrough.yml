@@ -18,11 +18,24 @@ on:
     types: [opened, synchronize, reopened, labeled, unlabeled]
   workflow_dispatch:
 
-# A walkthrough for an outdated commit is noise — drop in-flight runs when the
-# branch moves on.
+# A walkthrough for an outdated commit is noise on a pull request — drop
+# in-flight runs when the branch moves on. Not on `main`: every main commit's
+# render set is evidence (docs/evidence-pipeline.md), the history a pull
+# request's captures are deduplicated against, and a cancelled run leaves a
+# hole in it.
 concurrency:
   group: walkthrough-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# `actions: read` lets the evidence plan confirm a base's artifact still exists
+# before pointing at it; otherwise it falls back on the base manifest's age.
+permissions:
+  contents: read
+  actions: read
+
+# The commit evidence is filed under — see ci.yml.
+env:
+  EVIDENCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
 
 jobs:
   walkthrough:
@@ -72,8 +85,11 @@ jobs:
       # identical inputs already produced a report, a pull request restores it
       # and attaches it again rather than re-rendering every story on every
       # Level: ~3 minutes, and the report a reviewer downloads is byte-for-byte
-      # the one those inputs produce. `main` always renders and saves, which is
-      # what most pull requests restore from.
+      # the one those inputs produce. `main` looks the report up too: a merge
+      # that changed nothing a story renders reuses the last main render set
+      # instead of capturing an identical one, and its evidence manifest says
+      # `sameAs` the commit that rendered it. A merge that did change one
+      # renders and saves, which is what most pull requests restore from.
       - name: Rendering Inputs
         id: inputs
         # Fail closed. A bare `$(...)` inside `echo` swallows a failing script and
@@ -92,7 +108,6 @@ jobs:
 
       - name: Previous Report
         id: report
-        if: github.event_name == 'pull_request'
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: packages/design-system/walkthrough-report
@@ -113,6 +128,12 @@ jobs:
         if: steps.report.outputs.cache-hit != 'true'
         run: pnpm walkthrough
 
+      # Which commit rendered this report, so a later run that restores it can
+      # point its evidence at that commit's artifact instead of storing a copy.
+      - name: Record Source
+        if: steps.report.outputs.cache-hit != 'true'
+        run: printf '%s\n' "${EVIDENCE_SHA}" > walkthrough-report/evidence-source
+
       # Only a complete report is worth reusing, so only on success.
       - name: Save Report
         if: steps.report.outputs.cache-hit != 'true'
@@ -120,6 +141,49 @@ jobs:
         with:
           path: packages/design-system/walkthrough-report
           key: ${{ steps.inputs.outputs.key }}
+
+      # Evidence (docs/evidence-pipeline.md). The HTML reporter names every
+      # capture by its content hash (`data/<sha1>.png`), so the capture listing
+      # *is* the identity of the render set: `walkthrough-index` is that listing
+      # plus the run's JSON, always uploaded, a few kilobytes.
+      - name: Evidence Index
+        if: success() || failure()
+        continue-on-error: true
+        run: >-
+          node scripts/evidence.mjs walkthrough-index --report walkthrough-report
+          --run walkthrough-results/run.json --out evidence/walkthrough-index.json
+
+      # Main stores the full set, or points at the main commit whose set it
+      # restored. A pull request whose listing equals its merge base's stores
+      # nothing; one that differs stores only the captures the base lacks.
+      - name: Evidence Plan
+        id: plan
+        if: success() || failure()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HIT: ${{ steps.report.outputs.cache-hit }}
+        run: |
+          reuse=()
+          if [ "${HIT}" = "true" ] && [ "${GITHUB_EVENT_NAME}" != "pull_request" ] && [ -f walkthrough-report/evidence-source ]; then
+            reuse=(--reuse "walkthrough=$(cat walkthrough-report/evidence-source)")
+          fi
+          node scripts/evidence.mjs plan --source walkthrough --dir evidence/fragments \
+            --part walkthrough=evidence/walkthrough-index.json \
+            --always walkthrough-index=evidence/walkthrough-index.json \
+            --complement "${reuse[@]}"
+
+      # Without a base (main, or no recorded merge base) this copies the whole
+      # report. With one, it leaves out every capture the base already holds;
+      # the report's index.html still lists them, and they resolve from the
+      # base's artifact (see docs/evidence-pipeline.md).
+      - name: Evidence Captures
+        if: (success() || failure()) && steps.plan.outputs.store-walkthrough != 'false'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ steps.plan.outputs.base-sha }}
+        run: node scripts/evidence.mjs prune --report walkthrough-report --out evidence/walkthrough ${BASE:+--base-sha "$BASE"}
 
       - name: Upload Walkthrough Report
         id: upload
@@ -130,18 +194,53 @@ jobs:
         # turned every cancelled run into a *failing* step. This workflow
         # cancels its own in-flight runs by design (see `concurrency` above),
         # so that was a self-inflicted red mark on routine behaviour.
-        if: success() || failure()
+        #
+        # The `walkthrough` evidence part. `warn`, not `error`, now that a
+        # pruned set can legitimately be small and a failed render is evidence.
+        if: (success() || failure()) && steps.plan.outputs.store-walkthrough != 'false'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: storybook-walkthrough-${{ github.event.pull_request.head.sha || github.sha }}
-          path: packages/design-system/walkthrough-report/
-          retention-days: 14
-          if-no-files-found: error
+          name: evidence-walkthrough-${{ env.EVIDENCE_SHA }}
+          path: packages/design-system/evidence/walkthrough/
+          retention-days: 90
+          if-no-files-found: warn
+          overwrite: true
+
+      - name: Upload Walkthrough Index
+        if: success() || failure()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: evidence-walkthrough-index-${{ env.EVIDENCE_SHA }}
+          path: |
+            packages/design-system/evidence/walkthrough-index.json
+            packages/design-system/walkthrough-results/run.json
+          retention-days: 90
+          if-no-files-found: warn
+          overwrite: true
+
+      - name: Evidence Manifest
+        if: success() || failure()
+        continue-on-error: true
+        run: >-
+          node scripts/evidence.mjs manifest --source walkthrough
+          --fragments evidence/fragments --out evidence/manifest.json
+
+      - name: Upload Manifest
+        if: success() || failure()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: evidence-manifest-walkthrough-${{ env.EVIDENCE_SHA }}
+          path: packages/design-system/evidence/manifest.json
+          retention-days: 90
+          overwrite: true
 
       - name: Summary
         if: always()
         env:
-          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          SHA: ${{ env.EVIDENCE_SHA }}
+          STATUS: ${{ steps.plan.outputs.status-walkthrough }}
         run: |
           {
             echo "## Storybook Walkthrough"
@@ -158,9 +257,16 @@ jobs:
               echo "No screenshots were produced."
             fi
             echo
-            echo "Download **storybook-walkthrough-${SHA}** below, unzip, and open"
-            echo "\`index.html\` directly — it works from \`file://\`, no server needed."
-            echo "Each test is one story; open it to see dark / dim / sketch together."
+            if [ "${STATUS}" = "same-as" ]; then
+              echo "Nothing a story renders changed: no copy was stored. The evidence manifest"
+              echo "(**evidence-manifest-walkthrough-${SHA}**) names the artifact holding this render set."
+            else
+              echo "Download **evidence-walkthrough-${SHA}** below, unzip, and open"
+              echo "\`index.html\` directly — it works from \`file://\`, no server needed."
+              echo "Each test is one story; open it to see dark / dim / sketch together."
+              echo "On a pull request it holds only the captures the merge base lacks; unzip the"
+              echo "base's artifact into the same folder to fill in the rest."
+            fi
             if [ -n "${{ steps.upload.outputs.artifact-url }}" ]; then
               echo
               echo "[Artifact download](${{ steps.upload.outputs.artifact-url }})"

@@ -4,6 +4,10 @@
 [`visual-regression.md`](./visual-regression.md) (the gate, which is a different job) ·
 `remotion-evaluation.md` (the groundwork, on `claude/design-system-remotion-videos-bcdy4i`)
 
+**Built, and separate from the video below:** every CI run keeps what it produced,
+per commit, for a comparison tool to read back — see
+[Evidence per commit](#evidence-per-commit) at the end.
+
 A pull request that changes what something looks like should carry a short video
 showing the change working, **bespoke to that change**, on the PR itself.
 
@@ -157,3 +161,126 @@ The cost is that it can be forgotten, so the convention has to carry it.
 - **Not narration.** Captions come from the diff. A voice track was considered
   and rejected for now: it adds a dependency and a register that would need
   tuning, and the caption text is the part that carries the meaning.
+
+## Evidence per commit
+
+Every kind of output CI produces is kept, per commit, under one naming rule, so a
+comparison tool (Diffra, or anyone with `gh`) can list it and pull the history
+back. None of it is a gate. Sizes in particular are **data, never a ceiling**:
+#510 removed the bundle-size, import-cost and dependency-cost checks as
+gates, and nothing here brings a threshold back.
+
+### The parts
+
+| Part | Workflow / job | What it holds | Deduplicated |
+|---|---|---|---|
+| `bytes` | `ci.yml` / `package` | `bytes.json`: raw, gzip and brotli of every stylesheet the `exports` map ships; path, raw and gzip of every file under `dist/` with totals by kind; each consumer import case (the `CASES` of `scripts/import-cases.mjs`) bundled with esbuild, and the minified bytes each package left in it; each runtime dependency standalone and marginal, and each `@scope/*` marginal — the method of the retired `analyse-dep-cost.mjs` | yes |
+| `import-graph` | `ci.yml` / `package` | `import-graph.json`: what `pnpm check:import-graph --list` prints, as data — the packages each case reaches, any `export *` or side-effect-only import left in `dist/` | yes |
+| `api` | `ci.yml` / `package` | `surface/dist/**/*.d.ts` verbatim, `surface/report.d.ts` (the API report `check:api` compares; the regenerated one when it failed), and on a pull request `diff.json` + `diff.md`: exports added, removed and changed, and internal declarations changed, against the merge base's committed report. The hash covers `surface/` only | yes |
+| `snapshots-<shard>` | `ci.yml` / `visual` | `tests/__snapshots__/` after that shard's run | yes |
+| `telemetry-unit`, `telemetry-visual-<shard>` | `ci.yml` / `unit`, `visual` | Vitest and Playwright JSON reports (test results, a11y and edges included) and timings | no — timings |
+| `playwright-report-<shard>` | `ci.yml` / `visual` | the HTML report, only when the shard failed | no |
+| `manifest-ci` | `ci.yml` / `evidence` | the run's manifest | — |
+| `reports`, `manifest-reports` | `reports.yml` | manifesto and compendium, HTML and PDF; hashed on the HTML (the PDF carries a CreationDate) | yes |
+| `walkthrough`, `walkthrough-index`, `manifest-walkthrough` | `storybook-walkthrough.yml` | the walkthrough report; its capture listing and the run's JSON | yes (captures) |
+| `visual` | `pr-evidence.yml` (#495) | before/after captures for what a PR changes, and both runs' JSON | its own rule |
+
+### Naming and retention
+
+- **`evidence-<part>-<sha>`**, where `<sha>` is the PR head on a pull request
+  (`github.event.pull_request.head.sha`, not the merge commit GitHub tests) and
+  `github.sha` on `main`, a tag, the merge queue or a dispatch. Each workflow sets
+  it once as `EVIDENCE_SHA`.
+- **90 days**, every part. Uploaded on `success() || failure()` — the same as
+  `!cancelled()`, written the way rule 9 asks — so a red run keeps what it got.
+  Every evidence step is `continue-on-error`.
+- `manifest-fragment-*` (one day) and `verdict-key-*` are plumbing, not evidence.
+- A run of the full regression (`regression.yml` calls `ci.yml`) uploads under the
+  same names in its own run, so one sha can list two artifacts of a name. Take the
+  newest, or read `mode` (`smoke` or `full`) in each run's manifest.
+
+### Deduplication: content-addressed, `main` is the spine
+
+Each part has a content hash: a JSON part's `contentHash` is sha256 over its
+canonical `data` (never the run metadata, which changes every run); a directory's
+is sha256 over its sorted `path<TAB>sha256` lines.
+
+- **`main`, tags and dispatches store every part in full.**
+- **A pull request or merge-queue run looks up its merge base** (the compare API on
+  a PR, `merge_group.base_sha` in the queue) and reads that commit's
+  `manifest-<source>.json` from `evidence/data`. A part whose hash matches, and
+  whose artifact still exists, is **not uploaded**: the run's manifest records
+  `status: same-as`, `sameAs: <sha>` and the `artifact` to fetch instead. Anything
+  else is stored. It fails open — no base, no manifest, a different hash or an
+  expired artifact all mean store.
+- **Only the manifest is always uploaded** (and the small always-parts above).
+- **The walkthrough is deduplicated by capture.** The HTML reporter names every
+  capture by its own hash (`data/<sha1>.png`), so the listing is a content
+  address. On `main` the walkthrough looks its cache up by `render-inputs.mjs`
+  hash too: a merge that changed nothing a story renders restores the last main
+  render set, stores no copy, and records `sameAs` the main commit that rendered
+  it (`walkthrough-report/evidence-source`). A pull request whose listing equals
+  its base's stores nothing; one that differs stores the report with only the
+  captures its base lacks, marked `complementOf: { sha: <base> }`.
+
+Measured on the artifacts of December 2026: the walkthrough is ~22 MB, the three
+snapshot shards ~6 MB each, the reports ~2.5 MB, everything else under 0.5 MB.
+`main` merged 10 times in the 30 days before, 7 of them touching `src/`, so a full
+render set per render-affecting main commit costs roughly 300 MB a month and
+1 GB at 90-day steady state — and the repository is public, where artifact
+storage is not billed. Rendering on every main push is therefore kept, with the
+cache reuse above for the merges that change nothing visible.
+
+### Resolving `same-as`
+
+A writer always copies its base's target rather than pointing at the base, so a
+chain is **one hop**: `sameAs` names a commit whose manifest says `stored`. A
+reader should still follow it to a `stored` entry and refuse a cycle —
+`node scripts/evidence.mjs resolve --sha <sha> --part bytes --source ci` does, and
+`resolve()` in `scripts/evidence.mjs` is the reference. For a `complementOf`
+walkthrough, unzip the complement's artifact first and the PR's on top: the
+names are content hashes, so nothing collides.
+
+### The `evidence/data` branch
+
+Artifacts expire; this does not. After every `main` run of `ci.yml`,
+`reports.yml` and `storybook-walkthrough.yml`, `evidence-archive.yml`
+(`workflow_run`, the only job with `contents: write`) commits the small JSON parts
+to the orphan branch `evidence/data`:
+
+```
+<sha>/manifest-ci.json  <sha>/manifest-reports.json  <sha>/manifest-walkthrough.json
+<sha>/bytes.json  <sha>/import-graph.json  <sha>/walkthrough-index.json
+```
+
+No images, reports or declaration files — the manifests name their artifacts.
+A push that loses a race re-fetches and re-applies (every writer touches only its
+own paths), up to six times. There is no `concurrency` group, because GitHub
+cancels all but one pending run in a group.
+
+### Reading the history back
+
+```bash
+# Every artifact of one part, newest first (name filter is exact)
+gh api "repos/rtkelly-labs/design-system/actions/artifacts?name=evidence-bytes-<sha>"
+# All evidence artifacts, paged; filter by prefix client-side
+gh api --paginate "repos/rtkelly-labs/design-system/actions/artifacts?per_page=100" \
+  --jq '.artifacts[] | select(.name | startswith("evidence-")) | [.name, .size_in_bytes, .expired, .workflow_run.head_sha] | @tsv'
+# One commit's evidence from a run
+gh run download <run-id> -n evidence-manifest-ci-<sha>
+
+# The permanent series, from the data branch
+git fetch origin evidence/data
+git ls-tree --name-only origin/evidence/data              # every recorded main commit
+git show origin/evidence/data:<sha>/bytes.json | jq '.data.css'
+gh api "repos/rtkelly-labs/design-system/contents/<sha>/manifest-ci.json?ref=evidence/data" \
+  -H 'Accept: application/vnd.github.raw+json'
+# Walk main's history and pull a series (dist gzip total per commit)
+for sha in $(git rev-list --first-parent origin/main -n 50); do
+  git show "origin/evidence/data:${sha}/bytes.json" 2>/dev/null \
+    | jq -r --arg s "$sha" '[$s, .data.dist.totals.all.gzip] | @tsv'
+done
+```
+
+Locally, `pnpm evidence:bytes` and `pnpm evidence:api` print the same
+measurements from a local `pnpm build`; `--out` writes the part.
