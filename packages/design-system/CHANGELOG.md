@@ -18,6 +18,8 @@ default was wanted, and re-baseline anything showing a button. New: `variant="da
 in development when a danger button sits beside a same-hue one. Modal and AlertDialog footers
 are ButtonGroups. `sm` is 40px tall, as measured.
 
+`NoteBlock` `type="warning"` draws in `intent.warning`, not `intent.danger`, and `type="important"` draws in `accent.secondary`, not `intent.warning`. Re-baseline any warning or important note.
+
 `BarChart` with `onBarClick` renders `role="group"` with bar buttons named "LABEL: VALUE" instead of `role="img"`. Update any test that finds that chart by `img` role. Without `onBarClick` the bars no longer show a pointer cursor or hover fade.
 
 ## 0.20.0
