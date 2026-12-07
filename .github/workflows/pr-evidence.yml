@@ -242,17 +242,34 @@ jobs:
       # nothing changed they duplicate the base, which is main's to keep.
       # Uploaded on every run that was not cancelled, whatever the renders or
       # the collector did.
+      #
+      # Staged into one folder first. Given several paths, upload-artifact
+      # roots the artifact at their common ancestor, which in this container
+      # was `/`: the JSON reports went missing and the captures sat under
+      # `__w/design-system/…`. One folder gives a fixed layout a reader can
+      # rely on: `captures/<test>/…` and `base-run.json`, `head-run.json`.
+      - name: Stage Renders
+        if: ${{ !cancelled() }}
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -uo pipefail
+          out="${RUNNER_TEMP}/renders"
+          rm -rf "${out}" && mkdir -p "${out}/captures"
+          if [ -d packages/design-system/test-results ]; then
+            cp -R packages/design-system/test-results/. "${out}/captures/"
+          fi
+          [ -f "${RUNNER_TEMP}/base-run.json" ] && cp "${RUNNER_TEMP}/base-run.json" "${out}/base-run.json"
+          [ -f "${RUNNER_TEMP}/evidence-run.json" ] && cp "${RUNNER_TEMP}/evidence-run.json" "${out}/head-run.json"
+          ls -la "${out}"
+
       - name: Upload Renders
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: evidence-visual-${{ needs.resolve.outputs.head_sha }}
-          path: |
-            packages/design-system/test-results/
-            ${{ runner.temp }}/base-run.json
-            ${{ runner.temp }}/evidence-run.json
+          path: ${{ runner.temp }}/renders/
           retention-days: 90
-          if-no-files-found: warn
+          if-no-files-found: error
 
   publish:
     name: Post to the PR
