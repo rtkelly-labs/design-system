@@ -107,9 +107,10 @@ const TOOLTIP_WIDTH = 196;
 /**
  * Series colours, cycling, addressed by role — and only two of them.
  *
- * The roles name fewer distinct colours than they look like: `intent.info`
- * is `accent.primary` on both levels, `intent.warning` is `accent.secondary`
- * on midnight, and `accent.tertiary` is `intent.danger` on midnight (#398). Only primary and secondary are a pair that
+ * `intent.info` is `accent.primary` on both levels, so info is not a series
+ * colour, and `accent.tertiary` is the accent nearest `intent.danger`'s red
+ * (0.12 to 0.14 in OKLab), so a series in it would sit beside a 5xx series in
+ * a related hue. Only primary and secondary are a pair that
  * differs, and means nothing, on every level. So the cycle is those two and a
  * neutral, and from the fourth series on lines are told apart by dash pattern
  * rather than by a colour that would collide or claim a meaning. A series

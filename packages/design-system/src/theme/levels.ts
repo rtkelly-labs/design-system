@@ -133,8 +133,8 @@ export interface LevelDefinition {
    * and a removed one is not a danger; whether a change is acceptable is a
    * policy's call, and a renderer that paints it green or red has made that
    * call for the reader. The two groups may share a Hue, as `added` and
-   * `intent.success` do, and still diverge where the meanings would clash:
-   * `midnight`'s `removed` is red while its `danger` is pink.
+   * `intent.success` do, or `removed` and `intent.danger`, without sharing a
+   * meaning: the Role a renderer asks for says which job the colour is doing.
    */
   readonly delta: Readonly<Record<Delta, string>>;
   /**
@@ -193,48 +193,64 @@ export interface LevelDefinition {
 export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
   midnight: {
     label: 'Midnight',
-    description: 'Neon on blue-black. The maximal end of the ladder.',
+    description: 'Levelled colour on lifted indigo. The dark half of the pair.',
     polarity: 'dark',
     surface: {
-      base: '#0a0a1a',
-      raised: '#14142a',
-      sunken: '#050510',
-      overlay: 'rgba(5, 5, 16, 0.82)',
+      // DECISION (owner, 2026-12): on this Level elevation is carried by tone
+      // first. A raised surface is visibly lighter than the page, and the
+      // offset shadow is darker than the surface that casts it. `sketch` keeps
+      // elevation in the shadow. Do not point `shadow` back at the ink.
+      //
+      // Was #0a0a1a, 0.4% luminance: no room below it for a well or a shadow,
+      // none above it for a card. Lifted, same hue.
+      base: '#12121f',
+      // Was #14142a, 1.08:1 on the page. Now 1.23:1: on this Level the tone
+      // carries elevation, and the shadow follows it.
+      raised: '#252531',
+      sunken: '#0b0b15',
+      overlay: 'rgba(11, 11, 21, 0.82)',
     },
     text: {
-      primary: '#ffffff',
-      secondary: '#c3c3d4',
+      // Was #ffffff, 19.6:1. The floor has no ceiling, but pure white on
+      // near-black blooms; off-white is 14.6:1 and the steps below follow it.
+      primary: '#e4e4e7',
+      secondary: '#b9b9bf',
       // Was #8b8ba3: 5.90:1, but APCA Lc -41, the weakest text pair in the
       // system. WCAG 2 overrates light-on-dark. Now 7.39:1 / Lc -50, still 21 Lc
       // below `secondary`. accent.quiet keeps the old value — a fill, not text.
-      muted: '#9d9db4',
-      inverse: '#0a0a1a',
+      muted: '#929299',
+      inverse: '#12121f',
     },
     border: {
-      strong: '#ffffff',
-      default: '#9d9db4',
-      subtle: '#33334d',
+      // Was the ink itself, so the frame round every cell was the brightest
+      // thing on the screen. 4.5:1: clear on every control, under the text.
+      strong: '#7d7d84',
+      // Was #9d9db4, the same colour as muted text. Now the least that clears
+      // 3:1 on `raised`, because chips and small controls are outlined in it.
+      default: '#6f6f77',
+      // DECISION (owner, 2026-12): a plain divider is quiet, about 1.7:1 on the
+      // page, and is drawn in this tone. A divider is not content.
+      subtle: '#3e3e49',
     },
     accent: {
-      primary: '#22d3ee',
-      secondary: '#facc15',
-      // Was #ec4899 — the brand pink, and 5.12:1, which cleared the 4.5 Role
-      // floor while `palette.pink` sat at 5.90:1. Two pinks 0.036 apart in one
-      // level, invisibly different and therefore worse than visibly. Now the
-      // Hue's value, per `accentHue` below.
-      tertiary: '#f955a4',
+      primary: '#38c8e0', // palette.cyan
+      secondary: '#b9a6ff', // palette.violet
+      // Was palette.pink, 0.080 from intent.danger. Magenta is 0.139 away.
+      tertiary: '#ee92ea', // palette.magenta
       quiet: '#8b8ba3',
     },
     intent: {
-      info: '#22d3ee',
-      success: '#39ff14',
-      warning: '#facc15',
-      danger: '#f955a4',
+      // One lightness band (OKLab L 0.75 to 0.79), so hue carries the meaning
+      // and none of the four outshines the others. The neon green was L 0.87.
+      info: '#38c8e0',
+      success: '#68da78', // palette.green
+      warning: '#dcb548', // palette.yellow
+      danger: '#ff8585', // palette.red
     },
     delta: {
-      added: '#39ff14',
-      removed: '#ff586e', // red, not intent.danger's pink: a removal is not an alarm
-      moved: '#c3afff',
+      added: '#68da78',
+      removed: '#ff8585', // red, the same Hue as intent.danger, as on sketch
+      moved: '#b9a6ff',
     },
     deltaGround: {
       added: '#0f2a17',
@@ -243,15 +259,15 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     },
     accentHue: {
       primary: 'cyan',
-      secondary: 'yellow',
-      tertiary: 'pink',
+      secondary: 'violet',
+      tertiary: 'magenta',
       quiet: 'neutral',
     },
     intentHue: {
       info: 'cyan',
       success: 'green',
       warning: 'yellow',
-      danger: 'pink',
+      danger: 'red',
     },
     deltaHue: {
       added: 'green',
@@ -259,16 +275,16 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       moved: 'violet',
     },
     palette: {
-      red: '#ff586e', // 16deg — lifted from #f43f5e (dim accent.tertiary), 4.59:1
+      red: '#ff8585', // 16deg — levelled from #ff586e
       orange: '#ff8c00', // 58deg — kept — 410 commits
-      yellow: '#facc15', // 92deg — kept — 533 commits, brand
-      green: '#39ff14', // 142deg — kept — 533 commits, brand
+      yellow: '#dcb548', // 92deg — levelled from #facc15 (brand)
+      green: '#68da78', // 142deg — levelled from #39ff14 (brand)
       teal: '#34d399', // 163deg — kept — 364 commits
-      cyan: '#22d3ee', // 212deg — kept — 534 commits, brand
+      cyan: '#38c8e0', // 212deg — levelled from #22d3ee (brand)
       blue: '#38bdf8', // 233deg — kept — dim accent.primary, 233deg (a sky blue by heritage)
-      violet: '#c3afff', // 295deg — new — 57 tried across six years, none canonical
-      magenta: '#ff1cff', // 328deg — lifted from #ff00ff, 5.37:1
-      pink: '#f955a4', // 354deg — lifted from #ec4899 (brand), 4.77:1 — deltaE 0.036
+      violet: '#b9a6ff', // 295deg — levelled from #c3afff
+      magenta: '#ee92ea', // 328deg — levelled from #ff1cff
+      pink: '#fa69af', // 354deg — lifted from #f955a4 to clear 5.5:1 on the lighter `raised`
     },
     paletteBright: {
       red: '#ff939b',
@@ -282,7 +298,9 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       magenta: '#ff88fd',
       pink: '#ff8ebe',
     },
-    shadow: '#ffffff',
+    // Was #ffffff: an outline, not a shadow. Darker than what casts it; see
+    // the decision at `surface.base`.
+    shadow: '#040408',
   },
 
   sketch: {
@@ -314,8 +332,9 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       primary: '#1450d7', // palette.blue
       // Were palette.green and palette.red, which are intent.success and
       // intent.danger: a default Button painted in tertiary read as destructive.
-      // Violet and pink: neither is near green, and the nearest status colour to
-      // either is 0.118 away.
+      // An accent does not share a colour with success, warning or danger on
+      // either Level. Violet and pink: neither is near green, and the nearest
+      // status colour to either is 0.118 away.
       secondary: '#7d00f4', // palette.violet
       tertiary: '#b4006c', // palette.pink
       quiet: '#6a6252',

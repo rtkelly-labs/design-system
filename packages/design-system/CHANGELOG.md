@@ -20,6 +20,8 @@ are ButtonGroups. `sm` is 40px tall, as measured.
 
 `NoteBlock` `type="warning"` draws in `intent.warning`, not `intent.danger`, and `type="important"` draws in `accent.secondary`, not `intent.warning`. Re-baseline any warning or important note.
 
+`midnight` is re-authored as levelled colour on lifted indigo. The page is `#12121f` (was `#0a0a1a`), text is off-white `#e4e4e7` (was white), `border.strong` is grey `#7d7d84` (was white), `border.default` is `#6f6f77` and the offset shadow is near-black `#040408` (was white). Accents are cyan `#38c8e0`, violet `#b9a6ff` and magenta `#ee92ea`; intents are green `#68da78`, yellow `#dcb548` and red `#ff8585`, on one lightness band. Aliases now match on both Levels: `intent.info` is `accent.primary`, `delta.added` is `intent.success`, `delta.removed` is `intent.danger`, and no accent shares a colour with success, warning or danger. The `ButtonGroup` story `HueCollision` is now `DangerBesideAccent`; the danger-hue rule stays as a guard. Terminal schemes for midnight are regenerated. Re-baseline everything on `midnight`.
+
 On `sketch`, `accent.secondary` is violet (`#7d00f4`, was success green), `accent.tertiary` is pink (`#b4006c`, was danger red) and `intent.warning` is the palette yellow (`#705a00`, was orange). No accent on `sketch` shares a colour with a status any more, so a default `tertiary` Button no longer reads as destructive. Re-baseline anything on `sketch` showing a secondary or tertiary accent or a warning.
 
 `BarChart` with `onBarClick` renders `role="group"` with bar buttons named "LABEL: VALUE" instead of `role="img"`. Update any test that finds that chart by `img` role. Without `onBarClick` the bars no longer show a pointer cursor or hover fade.
