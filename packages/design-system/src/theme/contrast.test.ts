@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   apcaContrast,
   auditContrast,
+  auditRestraint,
   auditSelectionDevices,
   auditTextHierarchy,
   contrastRatio,
@@ -89,5 +90,43 @@ describe('text hierarchy', () => {
       .filter((s) => s.mutedStep < 10)
       .map((s) => `${s.level} ${s.ground}: ${s.mutedStep.toFixed(1)}`);
     expect(tight).toEqual([]);
+  });
+});
+
+describe('restraint', () => {
+  it('holds on every shipped Level', () => {
+    const failing = auditRestraint(LEVELS)
+      .filter((r) => !r.passes)
+      .map((r) => `${r.level} ${r.rule}: ${r.detail}`);
+    expect(failing).toEqual([]);
+  });
+
+  it('catches the Level this was written for', () => {
+    // midnight as it shipped in 0.20: white text, white frame and shadow,
+    // dividers in the muted ink, neon accents with pink beside red.
+    const loud = {
+      ...LEVELS,
+      midnight: {
+        ...LEVELS.midnight,
+        surface: { ...LEVELS.midnight.surface, base: '#0a0a1a', raised: '#14142a' },
+        text: { ...LEVELS.midnight.text, primary: '#ffffff', muted: '#9d9db4' },
+        border: { ...LEVELS.midnight.border, default: '#9d9db4' },
+        accent: { ...LEVELS.midnight.accent, primary: '#22d3ee', secondary: '#facc15', tertiary: '#f955a4' },
+        intent: { ...LEVELS.midnight.intent, success: '#39ff14', warning: '#ff8c00', danger: '#ff586e' },
+        shadow: '#ffffff',
+      },
+    };
+    const failed = auditRestraint(loud)
+      .filter((r) => !r.passes)
+      .map((r) => r.rule)
+      .sort();
+    expect(failed).toEqual([
+      'accent distance',
+      'elevation step',
+      'lightness band',
+      'quiet rules',
+      'shadow direction',
+      'text ceiling',
+    ]);
   });
 });

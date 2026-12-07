@@ -168,7 +168,8 @@ Two things that are not obvious:
 background: the `base → raised` step is ΔE 0.037, barely visible on its own, and a `6px 6px 0`
 offset shadow with a 2px border does the work a subtle fill does in a soft design. On `midnight`
 it is the tone first: `raised` is visibly lighter than the page (1.23:1), and the offset shadow is
-kept but is darker than the surface that casts it. Do not widen `sketch`'s ramp or invent a fourth
+kept but is darker than the surface that casts it. A shadow is never lighter than what casts it;
+`pnpm check:contrast` asserts that on both Levels. Do not widen `sketch`'s ramp or invent a fourth
 surface.
 
 **The light scrim inverts which ink applies.** `surface.overlay` composited over `sketch`'s page becomes a mid-grey, on which `text.primary` scores 2.3–2.5:1 and *fails*, while
