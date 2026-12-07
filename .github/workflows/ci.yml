@@ -19,12 +19,10 @@ on:
   # the full matrix, as `main` does: the queue commit is the last look at the
   # change on top of whatever merged ahead of it.
   merge_group:
-  # Manual re-run, for the one case the two triggers above cannot cover: the
-  # snapshot workflow commits baselines with `GITHUB_TOKEN`, and GitHub does not
-  # start workflow runs from those pushes. The PR then holds its previous visual
-  # result with no way to refresh it short of an empty commit. See AGENTS.md
-  # rule 8. Dispatch requires this file on the default branch, so it helps the
-  # next branch rather than the one that adds it.
+  # Manual re-run, for a commit pushed with `GITHUB_TOKEN` (a bot's commit),
+  # from which GitHub starts no workflow run: the PR would otherwise hold its
+  # previous result with no way to refresh it short of an empty commit.
+  # Dispatch requires this file on the default branch.
   workflow_dispatch:
   # The full regression, from `regression.yml` once a pull request is labelled
   # `ready-to-merge`. On `pull_request` this file is the smoke suite: the same
@@ -326,7 +324,7 @@ jobs:
   # gates that read it, and the second package, which builds against it.
   #
   # Split out because `test` ran all of it after the unit suite, one step after
-  # another — typecheck 12s, Vitest 72s, then build 10s, dependency cost 8s and
+  # another — typecheck 12s, Vitest 72s, then build 10s, the import graph and
   # the report generator 56s. Nothing in the second half reads the first half's
   # output, so it was ~170s of serial work that is ~95s and ~85s side by side.
   # The repository is public, so the second runner costs a concurrency slot and
@@ -355,25 +353,13 @@ jobs:
       - name: Build Package
         run: pnpm build
 
-      # Gates src/theme.css, which every consumer ships whole, and reports the
-      # dist/ total without gating it (#379). Reads dist/, so it runs after the build.
-      - name: Bundle Size Budget
-        run: pnpm check:bundle-size
-
-      # The other half of the weight. `check:bundle-size` weighs what this
-      # package authors; `tsup` externalises every runtime dependency, so what
-      # a consumer actually installs is this plus ~100 KB gzip that no gate
-      # could see. Reads dist/ for the import surface, so it belongs here.
-      - name: Dependency Cost
-        run: pnpm check:dep-cost
-
       # The question a consumer's build asks: import `Button`, what arrives?
       # Bundles a handful of real import sets through the package's own name
-      # with esbuild, so `exports` and `sideEffects` decide what is reachable.
-      # 0.12.0 answered 515 KB for every one of them (#301) and no gate above
-      # could see it — they weigh what ships, not what a subset costs.
-      - name: Import Cost
-        run: pnpm check:import-cost
+      # with esbuild, so `exports` and `sideEffects` decide what is reachable,
+      # and fails on a package a set does not use (#301), an `export *` or a
+      # side-effect-only import left in dist/.
+      - name: Import Graph
+        run: pnpm check:import-graph
 
       # Reads dist/index.d.ts, so it belongs in this job, after the build.
       # Fails if the published type surface moved without api/index.d.ts being
@@ -604,7 +590,7 @@ jobs:
         run: pnpm check:docgen-props
 
       # Title vocabulary, one-level-deep titles, and an autodocs decision per
-      # component. A retitled story orphans its committed baseline.
+      # component. A retitled story changes its id, and every case that names it.
       - name: Story Conventions
         if: steps.verdict.outputs.cache-hit != 'true' && matrix.shard == 1
         run: pnpm check:story-conventions

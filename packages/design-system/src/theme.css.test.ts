@@ -227,6 +227,59 @@ describe('level variants match the nearest themed ancestor', () => {
 });
 
 /**
+ * `shape:` resolves by the nearest `data-render` (ADR 0008), including a shape re-entered inside a
+ * content island that is itself inside a shape. The selector is unrolled to a fixed depth
+ * (`SHAPE_VARIANT_DEPTH` in `build-tokens.mjs`); past it, an element draws as content.
+ */
+describe('the shape variant matches the nearest data-render', () => {
+  const line = css.split('\n').find((l) => l.startsWith('@custom-variant shape ('));
+  if (!line) throw new Error('no @custom-variant for shape');
+  const shape = line.slice('@custom-variant shape ('.length, -2).replaceAll('&', '*');
+
+  /** Builds nested `data-render` wrappers from the outside in and returns the innermost leaf. */
+  const leafIn = (...modes: string[]): Element => {
+    const root = document.createElement('div');
+    let at: Element = root;
+    for (const mode of modes) {
+      const box = document.createElement('div');
+      box.setAttribute('data-render', mode);
+      at.appendChild(box);
+      at = box;
+    }
+    const leaf = document.createElement('span');
+    at.appendChild(leaf);
+    document.body.appendChild(root);
+    return leaf;
+  };
+
+  it.each([
+    ['no data-render at all', [], false],
+    ['a shaped page', ['shape'], true],
+    ['a content island in a shaped page', ['shape', 'content'], false],
+    ['a shaped region in a content page', ['content', 'shape'], true],
+    ['a shape inside a content island inside a shape', ['shape', 'content', 'shape'], true],
+    ['content again, four boundaries deep', ['shape', 'content', 'shape', 'content'], false],
+    ['two shapes in a row', ['shape', 'shape'], true],
+    ['a content island inside two shapes', ['shape', 'shape', 'content'], false],
+    ['a shape inside two content islands', ['content', 'content', 'shape'], true],
+  ] as const)('%s', (_, chain, expected) => {
+    expect(leafIn(...chain).matches(shape), chain.join(' > ') || '(none)').toBe(expected);
+  });
+
+  it('fails closed past its depth: a fifth boundary re-entering shape draws as content', () => {
+    expect(leafIn('shape', 'content', 'shape', 'content', 'shape').matches(shape)).toBe(false);
+  });
+
+  it('also matches the element carrying data-render="shape" itself', () => {
+    const leaf = leafIn('shape', 'content');
+    const inner = leaf.parentElement!;
+    const outer = inner.parentElement!;
+    expect(outer.matches(shape)).toBe(true);
+    expect(inner.matches(shape)).toBe(false);
+  });
+});
+
+/**
  * `strong:` and `quiet:` follow the nearest `data-weight`, as the Level variants
  * follow the nearest `data-theme`. A strong card inside a quiet section is
  * strong, and its atoms with it.

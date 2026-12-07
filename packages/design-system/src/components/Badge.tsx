@@ -3,6 +3,7 @@ import type React from 'react';
 import { accentVar } from '../lib/theme';
 import type { AccentToken } from '../lib/theme';
 import { cn } from '../lib/recipe';
+import { shapeClass } from '../lib/shape';
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   /**
@@ -40,9 +41,11 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
 ) {
   return (
     <span data-slot="badge"
+      data-shape="label"
       ref={ref}
       className={cn(
         'inline-flex items-center gap-[0.4rem] border-2 border-edge-strong quiet:border-edge-default bg-surface-base px-[0.6rem] py-[0.2rem] font-mono text-[0.75rem] font-bold',
+        shapeClass('label'),
         className
       )}
       // `text-[0.75rem]` rather than `text-xs`: the named size ships a paired
