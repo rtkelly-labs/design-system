@@ -93,7 +93,7 @@ reach.
 
 ## 💰 What They Cost, and Whether It Is Worth It
 
-The figures below were measured when each dependency was added or changed. They are a record of the judgement, not kept current: size is reported per pull request, not gated.
+The figures below were measured when each dependency was added or changed. They are a record of the judgement, not kept current: size is no longer gated, and per-PR size reporting (for example in Diffra) is not built yet.
 
 **A runtime dependency has to load from an ES module.** `dist/` is ESM only, and without a bundler
 — the report CLI, a Vitest consumer, plain `node` — Node's own loader runs it, including the named

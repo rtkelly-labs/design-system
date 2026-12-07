@@ -19,12 +19,10 @@ on:
   # the full matrix, as `main` does: the queue commit is the last look at the
   # change on top of whatever merged ahead of it.
   merge_group:
-  # Manual re-run, for the one case the two triggers above cannot cover: the
-  # snapshot workflow commits baselines with `GITHUB_TOKEN`, and GitHub does not
-  # start workflow runs from those pushes. The PR then holds its previous visual
-  # result with no way to refresh it short of an empty commit. See AGENTS.md
-  # rule 8. Dispatch requires this file on the default branch, so it helps the
-  # next branch rather than the one that adds it.
+  # Manual re-run, for a commit pushed with `GITHUB_TOKEN` (a bot's commit),
+  # from which GitHub starts no workflow run: the PR would otherwise hold its
+  # previous result with no way to refresh it short of an empty commit.
+  # Dispatch requires this file on the default branch.
   workflow_dispatch:
   # The full regression, from `regression.yml` once a pull request is labelled
   # `ready-to-merge`. On `pull_request` this file is the smoke suite: the same
@@ -690,7 +688,7 @@ jobs:
         run: pnpm check:docgen-props
 
       # Title vocabulary, one-level-deep titles, and an autodocs decision per
-      # component. A retitled story orphans its committed baseline.
+      # component. A retitled story changes its id, and every case that names it.
       - name: Story Conventions
         if: steps.verdict.outputs.cache-hit != 'true' && matrix.shard == 1
         run: pnpm check:story-conventions
@@ -702,6 +700,19 @@ jobs:
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: telemetry/visual.json
         run: pnpm test:visual
+
+      # Main is the durable record, so on a push to main this shard also writes
+      # every screenshot case (ADR 0009: images are written, compared against
+      # nothing) into `tests/__snapshots__/`, the `snapshots-<shard>` part. Pull
+      # requests skip it: `pr-evidence.yml` renders their before and after, and
+      # anything unchanged is main's copy. A verdict-cache hit means the inputs
+      # match a run already recorded, which the manifest's `sameAs` covers.
+      - name: Render Evidence on Main
+        if: steps.verdict.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: telemetry/evidence-render.json
+        run: pnpm evidence:render
 
       # axe over every asserted story, on both Levels. Shares the visual job
       # because it needs the same Storybook build and the same browser install,
