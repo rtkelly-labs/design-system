@@ -232,9 +232,13 @@ jobs:
         with:
           name: pr-evidence-${{ needs.resolve.outputs.number }}
           path: ${{ runner.temp }}/evidence/
-          retention-days: 90
+          retention-days: 14
           if-no-files-found: error
 
+      # PR evidence is the ephemeral tier: kept 14 days, since a superseded
+      # push's renders have no lasting value. The durable record is what main
+      # keeps per merged commit.
+      #
       # The raw material behind the comment, named by head commit so a
       # comparison tool can list it and pull it back later: the head's actual
       # and diff for every capture that differs from the merge base, and both
@@ -242,17 +246,36 @@ jobs:
       # nothing changed they duplicate the base, which is main's to keep.
       # Uploaded on every run that was not cancelled, whatever the renders or
       # the collector did.
-      - name: Upload Renders
+      #
+      # Staged into one folder first. Given several paths, upload-artifact
+      # roots the artifact at their common ancestor, which in this container
+      # was `/`: the JSON reports went missing and the captures sat under
+      # `__w/design-system/…`. One folder gives a fixed layout a reader can
+      # rely on: `captures/<test>/…` and `base-run.json`, `head-run.json`.
+      - name: Stage Renders
         if: ${{ !cancelled() }}
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -uo pipefail
+          out="${RUNNER_TEMP}/renders"
+          rm -rf "${out}" && mkdir -p "${out}/captures"
+          if [ -d packages/design-system/test-results ]; then
+            cp -R packages/design-system/test-results/. "${out}/captures/"
+          fi
+          [ -f "${RUNNER_TEMP}/base-run.json" ] && cp "${RUNNER_TEMP}/base-run.json" "${out}/base-run.json"
+          [ -f "${RUNNER_TEMP}/evidence-run.json" ] && cp "${RUNNER_TEMP}/evidence-run.json" "${out}/head-run.json"
+          ls -la "${out}"
+
+      # Only when the head was rendered: after a failed Storybook build there
+      # is nothing to stage, and `collect` already records `build-failed`.
+      - name: Upload Renders
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: evidence-visual-${{ needs.resolve.outputs.head_sha }}
-          path: |
-            packages/design-system/test-results/
-            ${{ runner.temp }}/base-run.json
-            ${{ runner.temp }}/evidence-run.json
-          retention-days: 90
-          if-no-files-found: warn
+          path: ${{ runner.temp }}/renders/
+          retention-days: 14
+          if-no-files-found: error
 
   publish:
     name: Post to the PR
