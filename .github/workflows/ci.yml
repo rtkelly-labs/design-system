@@ -13,6 +13,12 @@ on:
   # aimed. The push trigger keeps its filter because that one is the post-merge
   # signal for the default branch specifically.
   pull_request:
+  # The merge queue. `ci` is a required check, so it has to report on the
+  # queue's merge commit as well as on the PR, or every entry waits out the
+  # queue's timeout and is thrown out. Not a `pull_request` event, so it runs
+  # the full matrix, as `main` does: the queue commit is the last look at the
+  # change on top of whatever merged ahead of it.
+  merge_group:
   # Manual re-run, for the one case the two triggers above cannot cover: the
   # snapshot workflow commits baselines with `GITHUB_TOKEN`, and GitHub does not
   # start workflow runs from those pushes. The PR then holds its previous visual
