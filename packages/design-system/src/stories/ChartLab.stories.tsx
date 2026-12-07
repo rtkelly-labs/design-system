@@ -175,7 +175,7 @@ const ROLE_PAIRS: Array<[string, string, string]> = [
   ['accent-primary', 'intent-info', 'the same colour on both levels, by design'],
   ['accent-secondary', 'intent-success', 'different on both levels'],
   ['accent-secondary', 'intent-warning', 'different on both levels'],
-  ['accent-tertiary', 'intent-danger', 'different, but near enough on both levels to be misread (issue 398)'],
+  ['accent-tertiary', 'intent-danger', 'different on both levels; the accent nearest danger (issue 398)'],
 ];
 const SWATCH: Record<string, string> = {
   'accent-primary': 'bg-accent-primary', 'accent-secondary': 'bg-accent-secondary', 'accent-tertiary': 'bg-accent-tertiary',
@@ -198,5 +198,5 @@ export const Palette: Story = {
       <TimeSeriesChart title="Twelve series on the categorical cycle" series={datasetById('many').series} height={220} legend="bottom" />
     </div>
   ),
-  parameters: { docs: { description: { story: 'The roles name fewer colours than they appear to. Only `accent-primary` and `accent-secondary` differ on every level without meaning something, so the chart cycles those two and a neutral, then tells series apart by dash. Switch the level in the toolbar: info is primary everywhere, and tertiary sits close to danger. A categorical palette is a token gap this lab exposes, not one a chart can paper over.' } } },
+  parameters: { docs: { description: { story: 'The roles name fewer colours than they appear to. Only `accent-primary` and `accent-secondary` differ on every level without meaning something, so the chart cycles those two and a neutral, then tells series apart by dash. Switch the level in the toolbar: info is primary everywhere, and tertiary is the accent nearest danger. A categorical palette is a token gap this lab exposes, not one a chart can paper over.' } } },
 };
