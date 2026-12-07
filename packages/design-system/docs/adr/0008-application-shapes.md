@@ -35,7 +35,9 @@ read it back as text.**
 1. **`data-render="shape"` on any ancestor renders the subtree as its shape.** It works through a
    generated `shape:` variant in `theme.css`, resolved by the nearest `data-render` the way
    `midnight:` is by the nearest `data-theme`, so `data-render="content"` inside a shaped page keeps
-   a region real. It is CSS and not React context because most components here are server
+   a region real, and a shape inside that region is a shape again. A selector cannot find a nearest
+   ancestor, so the variant is unrolled: it is exact through four nested `data-render` boundaries
+   (shape > content > shape > content), and a fifth that re-enters shape draws as content. It is CSS and not React context because most components here are server
    components, which cannot read context, and because a variant reaches a consumer's own markup as
    well as the package's.
 

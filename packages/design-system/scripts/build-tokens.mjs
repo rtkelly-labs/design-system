@@ -216,11 +216,36 @@ function polarityVariant(levels) {
   return `&:where(${inside}):not(:where(${excluded}))`;
 }
 
-/** `shape:` — inside the nearest `data-render`, when that one says `shape`. */
-function shapeVariant() {
+/**
+ * How many nested `data-render` boundaries `shape:` resolves exactly: shape > content > shape >
+ * content. A fifth that re-enters shape mode (shape > content > shape > content > shape) is drawn
+ * as content — the variant fails closed, never into a placeholder.
+ */
+const SHAPE_VARIANT_DEPTH = 4;
+
+/**
+ * `shape:` — inside the nearest `data-render`, when that one says `shape`.
+ *
+ * `levelVariant`'s single exclusion would leave shape > content > shape drawing as content, since
+ * the innermost subtree is still inside a content island under a shape. Selectors cannot find the
+ * nearest ancestor with an attribute, so the alternation is unrolled instead. With `Cₖ` the chain
+ * `shape content shape …` of length k (and anything inside it), an element is in shape mode when
+ * the longest such chain above it has odd length:
+ *
+ *   C1 and not (C2 and not (C3 and not C4))
+ *
+ * exact up to {@link SHAPE_VARIANT_DEPTH} boundaries. `theme.css.test.ts` pins the cases.
+ */
+function shapeVariant(depth = SHAPE_VARIANT_DEPTH) {
   const self = '[data-render="shape"]';
   const other = `[data-render]:not(${self})`;
-  return `&:where(${self}, ${self} *):not(:where(${self} ${other}, ${self} ${other} *))`;
+  const chain = (length) => Array.from({ length }, (_, i) => (i % 2 === 0 ? self : other)).join(' ');
+  const within = (length) => `:where(${chain(length)}, ${chain(length)} *)`;
+  let selector = '';
+  for (let length = depth; length >= 1; length -= 1) {
+    selector = length === depth ? within(length) : `${within(length)}:not(${selector})`;
+  }
+  return `&${selector}`;
 }
 
 /**

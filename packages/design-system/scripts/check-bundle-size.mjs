@@ -49,8 +49,11 @@ const BUDGETS = {
     // ~2% headroom over the quadrant's measurement plus this addition.
     // The `shape:` render-mode variant (ADR 0008), one anchored selector like
     // the level variants: 30,515 B raw, 5,640 B gzip locally. Same ~2% headroom.
-    maxRaw: 31_100,
-    maxGzip: 5_750,
+    // `shape:` unrolled to four nested `data-render` boundaries, so a shape
+    // inside a content island inside a shape resolves: 30,969 B raw, 5,674 B
+    // gzip locally. Same ~2% headroom.
+    maxRaw: 31_600,
+    maxGzip: 5_800,
     desc: 'Design token CSS',
   },
 };
