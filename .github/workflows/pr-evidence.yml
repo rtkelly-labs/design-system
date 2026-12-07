@@ -232,8 +232,27 @@ jobs:
         with:
           name: pr-evidence-${{ needs.resolve.outputs.number }}
           path: ${{ runner.temp }}/evidence/
-          retention-days: 7
+          retention-days: 90
           if-no-files-found: error
+
+      # Every capture of the run, not only the changed ones: the merge base's
+      # render of every case (which is also the head's wherever the two
+      # matched), the head's actual and diff for every mismatch, and both runs'
+      # JSON reports. Uploaded on every run that was not cancelled, whatever the
+      # renders or the collector did, and named by head commit, so each push
+      # leaves a complete set a comparison tool can list and pull back later.
+      - name: Upload Renders
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: evidence-visual-${{ needs.resolve.outputs.head_sha }}
+          path: |
+            packages/design-system/tests/__snapshots__/
+            packages/design-system/test-results/
+            ${{ runner.temp }}/base-run.json
+            ${{ runner.temp }}/evidence-run.json
+          retention-days: 90
+          if-no-files-found: warn
 
   publish:
     name: Post to the PR
