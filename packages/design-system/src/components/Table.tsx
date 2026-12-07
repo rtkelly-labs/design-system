@@ -10,6 +10,7 @@ import {
   type ThHTMLAttributes,
 } from 'react';
 import { cn, recipe } from '../lib/recipe';
+import type { Weight } from '../lib/theme';
 
 /** The visual treatment of a table. `grid` preserves the original framed style. */
 export type TableAppearance = 'grid' | 'quiet' | 'index';
@@ -92,7 +93,8 @@ export function Table({
   className,
   containerClassName,
   label = 'Table',
-  appearance = 'grid',
+  weight,
+  appearance: appearanceProp,
   density = 'comfortable',
   ...props
 }: TableHTMLAttributes<HTMLTableElement> & {
@@ -109,11 +111,19 @@ export function Table({
    */
   appearance?: TableAppearance;
   /**
+   * The one word the system uses for how much a molecule asserts itself.
+   * `strong` is the `grid` appearance and `quiet` the `quiet` one; an explicit
+   * `appearance` wins, since `index` has no weight of its own. Written as
+   * `data-weight`, so a `Badge` in a cell follows the table.
+   */
+  weight?: Weight;
+  /**
    * `comfortable` preserves the existing cell spacing. `compact` reduces it
    * for reference tables with many rows.
    */
   density?: TableDensity;
 }) {
+  const appearance: TableAppearance = appearanceProp ?? (weight === 'quiet' ? 'quiet' : 'grid');
   const presentation = { appearance, density };
   const styles = tableStyles(presentation);
   /*
@@ -139,6 +149,7 @@ export function Table({
     <TablePresentationContext.Provider value={presentation}>
       <div
         data-slot="table-container"
+        data-weight={weight ?? (appearance === 'grid' ? 'strong' : 'quiet')}
         tabIndex={0}
         role="region"
         aria-label={label}

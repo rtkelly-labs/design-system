@@ -38,7 +38,7 @@
  * hold at the light end — `border-subtle` at 28% is a visible hairline on
  * black and invisible on paper. Literals also make the ladder *checkable*:
  * `pnpm check:contrast` can compute every text-on-surface ratio without a
- * browser — 296 pairs, 148 per Level, including every Hue against every
+ * browser — 338 pairs, 169 per Level, including every Hue against every
  * ground, which is what makes hand-tuned literals sustainable rather than
  * twenty times the manual review. Stated per Level deliberately: 440 was
  * written here in the commit that collapsed four Levels to two, so the total
@@ -47,7 +47,7 @@
  * The one exception is `surface.overlay`, which is a scrim and needs alpha.
  */
 
-import type { BorderTone, Delta, DeltaGround, Emphasis, Hue, HueRef, Intent, Surface, TextTone } from '../lib/theme';
+import type { BorderTone, Delta, DeltaGround, Emphasis, Hue, HueRef, Intent, Surface, Syntax, TextTone } from '../lib/theme';
 
 /**
  * The ladder, ordered from darkest to lightest. Order is meaningful: it is what
@@ -145,6 +145,12 @@ export interface LevelDefinition {
    */
   readonly deltaGround: Readonly<Record<DeltaGround, string>>;
   /**
+   * Source code, by what each token is. Its own Roles on purpose: see
+   * {@link Syntax}. Every one clears the text floor on all three grounds, and
+   * the five that carry a Hue stay at least 0.1 apart (`auditRestraint`).
+   */
+  readonly syntax: Readonly<Record<Syntax, string>>;
+  /**
    * The Hue vocabulary — appearance, not job. Declared *below* the Roles above
    * and referenced by them, never derived from them. Only a Target with no
    * notion of jobs addresses these: a terminal's sixteen ANSI slots, half a
@@ -174,6 +180,8 @@ export interface LevelDefinition {
   readonly intentHue: Readonly<Record<Intent, HueRef>>;
   /** As `accentHue`, for the change Roles. */
   readonly deltaHue: Readonly<Record<Delta, HueRef>>;
+  /** As `accentHue`, for the code Roles. */
+  readonly syntaxHue: Readonly<Record<Syntax, HueRef>>;
   /** Colour of the hard offset shadows. Normally tracks `border.strong`. */
   readonly shadow: string;
 }
@@ -250,12 +258,31 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     delta: {
       added: '#68da78',
       removed: '#ff8585', // red, the same Hue as intent.danger, as on sketch
-      moved: '#b9a6ff',
+      // DECISION (owner, 2026-12): a move is neither good nor bad, so it has no
+      // hue. It is drawn in text.secondary and told apart by its mark. Was
+      // palette.violet, which is accent.secondary: a keyword and a moved line
+      // were one colour, and no Hue is free of an accent or a status on both
+      // Levels.
+      moved: '#b9b9bf', // text.secondary
+    },
+    syntax: {
+      keyword: '#b9a6ff', // palette.violet
+      string: '#68da78', // palette.green
+      constant: '#fe9b45', // palette.orange
+      function: '#47c5ff', // palette.blue
+      type: '#ff8bbf', // palette.pink
+      comment: '#929299', // text.muted
+      punctuation: '#b9b9bf', // text.secondary
     },
     deltaGround: {
-      added: '#0f2a17',
-      removed: '#2e1020',
-      hunk: '#1c1c38',
+      // DECISION (owner, 2026-12): on a dark Level these follow a rule and are
+      // not tuned by hand: 16% of the change colour over surface.base, and 9%
+      // of text.primary for the hunk. `auditRestraint` recomputes them, so a
+      // new page colour cannot leave them behind. The old literals were solved
+      // for #0a0a1a; on the lifted page `removed` was 1.07:1.
+      added: '#20322d',
+      removed: '#38242f',
+      hunk: '#252531',
     },
     accentHue: {
       primary: 'cyan',
@@ -272,31 +299,47 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     deltaHue: {
       added: 'green',
       removed: 'red',
-      moved: 'violet',
+      moved: 'neutral',
     },
+    syntaxHue: {
+      keyword: 'violet',
+      string: 'green',
+      constant: 'orange',
+      function: 'blue',
+      type: 'pink',
+      comment: 'neutral',
+      punctuation: 'neutral',
+    },
+    // DECISION (owner, 2026-12): all ten Hues sit in one lightness band (OKLab
+    // L 0.75 to 0.80), so a chart or a terminal has no Hue that shouts.
+    // `auditRestraint` holds the band. Orange, teal, blue and pink were moved
+    // to the mean lightness of the other six, hue kept.
     palette: {
       red: '#ff8585', // 16deg — levelled from #ff586e
-      orange: '#ff8c00', // 58deg — kept — 410 commits
+      orange: '#fe9b45', // 58deg — levelled from #ff8c00
       yellow: '#dcb548', // 92deg — levelled from #facc15 (brand)
       green: '#68da78', // 142deg — levelled from #39ff14 (brand)
-      teal: '#34d399', // 163deg — kept — 364 commits
+      teal: '#37d59b', // 163deg — levelled from #34d399
       cyan: '#38c8e0', // 212deg — levelled from #22d3ee (brand)
-      blue: '#38bdf8', // 233deg — kept — dim accent.primary, 233deg (a sky blue by heritage)
+      blue: '#47c5ff', // 233deg — levelled from #38bdf8
       violet: '#b9a6ff', // 295deg — levelled from #c3afff
       magenta: '#ee92ea', // 328deg — levelled from #ff1cff
-      pink: '#fa69af', // 354deg — lifted from #f955a4 to clear 5.5:1 on the lighter `raised`
+      pink: '#ff8bbf', // 354deg — levelled from #f955a4
     },
+    // Each Hue 0.09 lighter in OKLab, hue kept, chroma reduced only as far as
+    // the gamut needs. The old set was derived from the neon palette: bright
+    // red sat 0.035 from red and bright pink 0.007 from pink.
     paletteBright: {
-      red: '#ff939b',
-      orange: '#ffba85',
-      yellow: '#ffeaab',
-      green: '#c0ffb8',
-      teal: '#00f7ae',
-      cyan: '#88ebff',
-      blue: '#8cd7ff',
-      violet: '#ddd4ff',
-      magenta: '#ff88fd',
-      pink: '#ff8ebe',
+      red: '#ffc2c0',
+      orange: '#fec69c',
+      yellow: '#f7cf64',
+      green: '#7ff18e',
+      teal: '#5ef3b7',
+      cyan: '#6be8ff',
+      blue: '#a0ddfe',
+      violet: '#d5ccff',
+      magenta: '#ffb7fb',
+      pink: '#febed8',
     },
     // Was #ffffff: an outline, not a shadow. Darker than what casts it; see
     // the decision at `surface.base`.
@@ -349,7 +392,16 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     delta: {
       added: '#006b2e',
       removed: '#bd0010',
-      moved: '#7d00f4',
+      moved: '#33373f', // text.secondary; see the decision on midnight
+    },
+    syntax: {
+      keyword: '#7d00f4', // palette.violet
+      string: '#006b2e', // palette.green
+      constant: '#974503', // palette.orange
+      function: '#1450d7', // palette.blue
+      type: '#b4006c', // palette.pink
+      comment: '#5c5546', // text.muted
+      punctuation: '#33373f', // text.secondary
     },
     deltaGround: {
       added: '#dcefdc',
@@ -371,7 +423,16 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     deltaHue: {
       added: 'green',
       removed: 'red',
-      moved: 'violet',
+      moved: 'neutral',
+    },
+    syntaxHue: {
+      keyword: 'violet',
+      string: 'green',
+      constant: 'orange',
+      function: 'blue',
+      type: 'pink',
+      comment: 'neutral',
+      punctuation: 'neutral',
     },
     palette: {
       red: '#bd0010', // 16deg — was #dc2626, 4.03:1 — failed WCAG AA
@@ -401,8 +462,15 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
   },
 };
 
-/** The level applied when nothing else has been chosen or persisted. */
-export const DEFAULT_LEVEL: ThemeLevel = 'midnight';
+/**
+ * The level applied when nothing has been chosen or persisted and the system
+ * gives no answer.
+ *
+ * DECISION (owner, 2026-12): the theme follows the system (`SYSTEM_LEVEL`), and
+ * falls back to `sketch`. The fallback is what print, a server render and an
+ * old browser get, and print was already `sketch`. Was `midnight`.
+ */
+export const DEFAULT_LEVEL: ThemeLevel = 'sketch';
 
 /**
  * Which level each OS colour-scheme preference maps to. `prefers-color-scheme`

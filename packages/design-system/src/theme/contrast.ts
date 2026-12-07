@@ -15,7 +15,7 @@
  * 5.90:1 while scoring Lc -41, the weakest text pair in the system (#372).
  */
 
-import type { Delta, DeltaGround, Emphasis, Hue, HueRef, Intent, TextTone } from '../lib/theme';
+import type { Delta, DeltaGround, Emphasis, Hue, HueRef, Intent, Syntax, TextTone } from '../lib/theme';
 import type { LevelDefinition, ThemeLevel } from './levels';
 
 export interface Rgb {
@@ -333,6 +333,9 @@ export function auditHueAgreement(
     for (const [role, ref] of Object.entries(def.deltaHue)) {
       check(`delta.${role}`, def.delta[role as Delta], ref);
     }
+    for (const [role, ref] of Object.entries(def.syntaxHue)) {
+      check(`syntax.${role}`, def.syntax[role as Syntax], ref);
+    }
   }
 
   return results;
@@ -397,6 +400,9 @@ export function auditContrast(
       }
       for (const tone of ['added', 'removed', 'moved'] as const satisfies readonly Delta[]) {
         check(`delta.${tone} on ${groundName}`, def.delta[tone], ground, floor.role);
+      }
+      for (const tone of Object.keys(def.syntax) as Syntax[]) {
+        check(`syntax.${tone} on ${groundName}`, def.syntax[tone], ground, floor.role);
       }
       // ADR 0001: gate `palette` once per Hue rather than once per Role that
       // consumes it. Separate the palette, not each of its consumers.
@@ -635,15 +641,29 @@ export const RESTRAINT = {
   ruleBelowMuted: 0.5,
   /** OKLab distance between any accent and any of success, warning, danger. */
   minimumAccentStatusDistance: 0.1,
+  /** OKLab distance between any accent and any change colour: a keyword is not a moved line. */
+  minimumAccentChangeDistance: 0.1,
+  /** OKLab distance between any two code colours that carry a Hue. */
+  minimumSyntaxDistance: 0.1,
   /** OKLab lightness spread across accents and intents on a dark Level. */
   maximumLightnessSpread: 0.1,
+  /** OKLab lightness spread across the ten Hues on a dark Level. */
+  maximumPaletteLightnessSpread: 0.06,
+  /** How much lighter (OKLab) a bright Hue must be than its Hue on a dark Level. */
+  minimumBrightLift: 0.05,
   /** `surface.raised` against `surface.base` on a dark Level, where tone carries elevation. */
   minimumDarkElevationStep: 1.2,
+  /** Share of the change colour in a diff row's ground on a dark Level. */
+  darkDeltaGroundMix: 0.16,
+  /** Share of `text.primary` in a hunk header's ground on a dark Level. */
+  darkHunkGroundMix: 0.09,
+  /** A changed row's ground against `surface.base` on a dark Level. */
+  minimumDarkDeltaGroundStep: 1.25,
 } as const;
 
 export interface RestraintCheck {
   readonly level: ThemeLevel;
-  readonly rule: 'text ceiling' | 'quiet rules' | 'accent distance' | 'lightness band' | 'shadow direction' | 'elevation step';
+  readonly rule: 'text ceiling' | 'quiet rules' | 'accent distance' | 'change distance' | 'syntax distance' | 'lightness band' | 'shadow direction' | 'elevation step' | 'diff tint' | 'palette band' | 'bright lift';
   readonly detail: string;
   readonly passes: boolean;
 }
@@ -659,6 +679,24 @@ function oklab(hex: string): readonly [number, number, number] {
     1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
     0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
   ];
+}
+
+/** `share` of `over` laid on `ground`, per sRGB channel: what a flat tint at that opacity paints. */
+function tint(ground: string, over: string, share: number): string {
+  const channel = (hex: string, i: number) => Number.parseInt(hex.slice(i, i + 2), 16);
+  return `#${[1, 3, 5]
+    .map((i) => Math.round(channel(ground, i) + (channel(over, i) - channel(ground, i)) * share))
+    .map((v) => v.toString(16).padStart(2, '0'))
+    .join('')}`;
+}
+
+/** The diff grounds a dark Level must declare. See the decision at `deltaGround` in levels.ts. */
+export function darkDeltaGround(def: LevelDefinition): LevelDefinition['deltaGround'] {
+  return {
+    added: tint(def.surface.base, def.delta.added, RESTRAINT.darkDeltaGroundMix),
+    removed: tint(def.surface.base, def.delta.removed, RESTRAINT.darkDeltaGroundMix),
+    hunk: tint(def.surface.base, def.text.primary, RESTRAINT.darkHunkGroundMix),
+  };
 }
 
 /** What a Level may not overdo. See {@link RESTRAINT}. */
@@ -708,6 +746,36 @@ export function auditRestraint(
       passes: nearest.d >= RESTRAINT.minimumAccentStatusDistance,
     });
 
+    const changes = ['added', 'removed', 'moved'] as const;
+    let nearestChange = { d: Number.POSITIVE_INFINITY, pair: '' };
+    for (const a of accents) {
+      for (const c of changes) {
+        const d = distance(def.accent[a], def.delta[c]);
+        if (d < nearestChange.d) nearestChange = { d, pair: `accent.${a} and delta.${c}` };
+      }
+    }
+    out.push({
+      level,
+      rule: 'change distance',
+      detail: `${nearestChange.pair} are ${nearestChange.d.toFixed(3)} apart (min ${RESTRAINT.minimumAccentChangeDistance})`,
+      passes: nearestChange.d >= RESTRAINT.minimumAccentChangeDistance,
+    });
+
+    const hued = (Object.keys(def.syntax) as Syntax[]).filter((s) => def.syntaxHue[s] !== 'neutral');
+    let nearestSyntax = { d: Number.POSITIVE_INFINITY, pair: '' };
+    for (const [i, a] of hued.entries()) {
+      for (const b of hued.slice(i + 1)) {
+        const d = distance(def.syntax[a], def.syntax[b]);
+        if (d < nearestSyntax.d) nearestSyntax = { d, pair: `syntax.${a} and syntax.${b}` };
+      }
+    }
+    out.push({
+      level,
+      rule: 'syntax distance',
+      detail: `${nearestSyntax.pair} are ${nearestSyntax.d.toFixed(3)} apart (min ${RESTRAINT.minimumSyntaxDistance})`,
+      passes: nearestSyntax.d >= RESTRAINT.minimumSyntaxDistance,
+    });
+
     const shadowDarker = relativeLuminance(parseColor(def.shadow)) < relativeLuminance(parseColor(def.surface.raised));
     out.push({
       level,
@@ -727,6 +795,24 @@ export function auditRestraint(
         detail: `accents and intents span ${spread.toFixed(3)} in OKLab lightness (max ${RESTRAINT.maximumLightnessSpread})`,
         passes: spread <= RESTRAINT.maximumLightnessSpread,
       });
+      const hues = Object.keys(def.palette) as (keyof typeof def.palette)[];
+      const hueLightness = hues.map((h) => oklab(def.palette[h])[0]);
+      const hueSpread = Math.max(...hueLightness) - Math.min(...hueLightness);
+      out.push({
+        level,
+        rule: 'palette band',
+        detail: `the Hues span ${hueSpread.toFixed(3)} in OKLab lightness (max ${RESTRAINT.maximumPaletteLightnessSpread})`,
+        passes: hueSpread <= RESTRAINT.maximumPaletteLightnessSpread,
+      });
+      const flattest = hues
+        .map((h) => ({ h, lift: oklab(def.paletteBright[h])[0] - oklab(def.palette[h])[0] }))
+        .reduce((a, b) => (b.lift < a.lift ? b : a));
+      out.push({
+        level,
+        rule: 'bright lift',
+        detail: `bright ${flattest.h} is ${flattest.lift.toFixed(3)} lighter than ${flattest.h} (min ${RESTRAINT.minimumBrightLift})`,
+        passes: flattest.lift >= RESTRAINT.minimumBrightLift,
+      });
       const step = contrastRatio(def.surface.raised, base);
       out.push({
         level,
@@ -734,6 +820,18 @@ export function auditRestraint(
         detail: `surface.raised is ${step.toFixed(2)}:1 on surface.base (min ${RESTRAINT.minimumDarkElevationStep})`,
         passes: step >= RESTRAINT.minimumDarkElevationStep,
       });
+      const solved = darkDeltaGround(def);
+      for (const tone of ['added', 'removed', 'hunk'] as const) {
+        const declared = def.deltaGround[tone].toLowerCase();
+        const against = contrastRatio(declared, base);
+        const visible = tone === 'hunk' || against >= RESTRAINT.minimumDarkDeltaGroundStep;
+        out.push({
+          level,
+          rule: 'diff tint',
+          detail: `deltaGround.${tone} is ${declared}, ${against.toFixed(2)}:1 on surface.base; the rule gives ${solved[tone]} (min ${RESTRAINT.minimumDarkDeltaGroundStep} for a changed row)`,
+          passes: declared === solved[tone] && visible,
+        });
+      }
     }
   }
   return out;

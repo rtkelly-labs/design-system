@@ -64,7 +64,7 @@ export default function Home() {
 
         <section className="py-16" aria-labelledby="levels">
           <SectionHead id="levels" eyebrow="LEVELS" title="One markup, two drawings">
-            Midnight is neon on blue-black. Sketch is warm paper and pen ink. The same classes produce both, and a scoped
+            Midnight is levelled colour on lifted indigo. Sketch is warm paper and pen ink. The same classes produce both, and a scoped
             provider can nest one inside the other.
           </SectionHead>
           <LevelsDemo />

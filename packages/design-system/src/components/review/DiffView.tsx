@@ -29,7 +29,7 @@ const SPOKEN: Record<DiffLineKind, string> = { added: 'added', removed: 'removed
 const diffStyles = recipe({
   slots: {
     root: 'border border-edge-default bg-surface-raised scroll-mt-3',
-    summary: 'grid cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 font-mono text-sm sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] [&::-webkit-details-marker]:hidden group-open:border-b group-open:border-edge-default group-open:bg-surface-sunken',
+    summary: 'grid cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 font-mono text-sm sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] [&::-webkit-details-marker]:hidden group-open:border-b group-open:border-edge-subtle group-open:bg-surface-sunken',
     scroll: 'overflow-x-auto',
     table: 'w-full border-collapse font-mono text-xs leading-relaxed',
     gutter: 'w-px select-none whitespace-nowrap border-r border-edge-subtle px-2.5 text-right align-top tabular-nums text-content-muted',
@@ -150,7 +150,7 @@ export const DiffView = React.forwardRef<HTMLElement, DiffViewProps>(function Di
   if (!collapsible) {
     return (
       <section ref={ref} id={anchor} aria-label={path} data-slot="diff-view" {...rest} className={cn(styles.root(), className)}>
-        <div className={cn(styles.summary(), 'cursor-auto border-b border-edge-default bg-surface-sunken')}>{summary}</div>
+        <div className={cn(styles.summary(), 'cursor-auto border-b border-edge-subtle bg-surface-sunken')}>{summary}</div>
         {body}
       </section>
     );

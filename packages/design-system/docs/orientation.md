@@ -55,7 +55,7 @@ remembers. That is **Gate**.
 | Term | In plain terms | Example here |
 |---|---|---|
 | **Token** | One named design decision, used instead of a literal value. | `accent.primary` rather than `#22d3ee` |
-| **Level** | One complete theme. The *reader* picks it, live, in the browser. | `midnight` (neon on near-black), `sketch` (ink on warm paper) |
+| **Level** | One complete theme. The *reader* picks it, live, in the browser. | `midnight` (levelled colour on lifted indigo), `sketch` (ink on warm paper) |
 | **Polarity** | Just "is this theme dark or light". | `midnight` is `dark`; `sketch` is `light` |
 | **Group** | A bundle of tokens answering one question. | `surface` = backgrounds, `text` = text colours, `intent` = meaning |
 | **Role** | A name for a colour's **job**. What a component is allowed to ask for. | `intent.danger`, `text.muted` |

@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: article.title, description: article.l
 const PRINCIPLES: [string, string][] = [
   ['Zero radius, hard shadows, 2px edges', 'The most recognisable property of the system, and a token rather than a reset. `rounded-lg` is square in a consumer\'s own markup too.'],
   ['Colour by role, never by hue', 'A component asks for `bg-surface-raised` or `text-intent-danger`, never `cyan`. A lint rule keeps the hue-named call-site count at zero.'],
-  ['Two levels, drawn separately', '`midnight` is neon on blue-black. `sketch` is warm paper and pen ink. Neither is the other inverted, which is why a sketch preview sits beside every example here.'],
+  ['Two levels, drawn separately', '`midnight` is levelled colour on lifted indigo. `sketch` is warm paper and pen ink. Neither is the other inverted, which is why a sketch preview sits beside every example here.'],
   ['Contrast is a gate', 'Every role pair on every level is checked as arithmetic in CI: 260 pairs, WCAG AA for text, 3:1 for UI edges.'],
   ['One interaction library', 'Focus, dialogs, menus and popups come from Base UI and nothing else. Two focus models in one tree is worse than either one.'],
 ];

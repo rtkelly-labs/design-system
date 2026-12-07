@@ -53,7 +53,7 @@ export const DrawingSheet = React.forwardRef<HTMLDivElement, DrawingSheetProps>(
       {top > 0 ? (
         <div aria-hidden="true" data-slot="drawing-sheet-columns" className="flex select-none border-b-2 border-edge-strong font-mono text-xs text-content-muted">
           {Array.from({ length: top }, (_, index) => (
-            <span key={index} className={cn('flex-1 py-1 text-center', index > 0 && 'border-l border-edge-default')}>
+            <span key={index} className={cn('flex-1 py-1 text-center', index > 0 && 'border-l border-edge-subtle')}>
               {index + 1}
             </span>
           ))}
@@ -62,7 +62,7 @@ export const DrawingSheet = React.forwardRef<HTMLDivElement, DrawingSheetProps>(
       {side > 0 ? (
         <div aria-hidden="true" data-slot="drawing-sheet-rows" className="flex select-none flex-col border-r-2 border-edge-strong font-mono text-xs text-content-muted">
           {Array.from({ length: side }, (_, index) => (
-            <span key={index} className={cn('flex flex-1 items-center justify-center', index > 0 && 'border-t border-edge-default')}>
+            <span key={index} className={cn('flex flex-1 items-center justify-center', index > 0 && 'border-t border-edge-subtle')}>
               {sheetRowLabel(index)}
             </span>
           ))}

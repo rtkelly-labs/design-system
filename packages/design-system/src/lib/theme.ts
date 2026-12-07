@@ -33,6 +33,16 @@ export type Intent = 'info' | 'success' | 'warning' | 'danger';
  */
 export type Delta = 'added' | 'removed' | 'moved';
 
+/**
+ * What a token of source code is. Use for highlighted code and nothing else.
+ *
+ * DECISION (owner, 2026-12): code has its own Roles, drawn from the Hues, and
+ * does not borrow the accents or the statuses. It did, so every change to an
+ * accent recoloured code, a string was "success" and a constant was whichever
+ * accent came third. `comment` and `punctuation` are neutral ink.
+ */
+export type Syntax = 'keyword' | 'string' | 'constant' | 'function' | 'type' | 'comment' | 'punctuation';
+
 /** The grounds a diff paints behind its rows. `hunk` sits behind a hunk header. */
 export type DeltaGround = 'added' | 'removed' | 'hunk';
 
@@ -117,8 +127,15 @@ export type HueRef = Hue | 'neutral';
  *
  * Weight changes colour and shadow only. A quiet atom occupies the same box.
  *
- * `strong` is still the default everywhere so nothing moves on merge. The
- * intent is that `quiet` becomes the default once every component has both
+ * DECISION (owner, 2026-12): `weight` is the one word for this. `Card`,
+ * `StatCard`, `Table`, `CodeBlock` and `NoteBlock` take it; older spellings
+ * (`StatCard`/`Table` `appearance`) resolve to it. `Button`'s `quiet` variant
+ * is a colour (neutral ink, no fill) and not a weight, and `accent.quiet` is a
+ * grey. The edge census counts "strong panels".
+ *
+ * `strong` is the default except where the content is read at length:
+ * `CodeBlock` and `NoteBlock` are `quiet` unless told otherwise. The intent is
+ * that `quiet` becomes the default everywhere once every component has both
  * drawings; that release is breaking.
  */
 export type Weight = 'strong' | 'quiet';
@@ -147,6 +164,16 @@ const DELTA_VARS: Record<Delta, string> = {
   added: 'var(--ds-delta-added)',
   removed: 'var(--ds-delta-removed)',
   moved: 'var(--ds-delta-moved)',
+};
+
+const SYNTAX_VARS: Record<Syntax, string> = {
+  keyword: 'var(--ds-syntax-keyword)',
+  string: 'var(--ds-syntax-string)',
+  constant: 'var(--ds-syntax-constant)',
+  function: 'var(--ds-syntax-function)',
+  type: 'var(--ds-syntax-type)',
+  comment: 'var(--ds-syntax-comment)',
+  punctuation: 'var(--ds-syntax-punctuation)',
 };
 
 const DELTA_GROUND_VARS: Record<DeltaGround, string> = {
@@ -233,6 +260,7 @@ export const semanticTokens = {
   intent: INTENT_VARS,
   delta: DELTA_VARS,
   deltaGround: DELTA_GROUND_VARS,
+  syntax: SYNTAX_VARS,
   surface: SURFACE_VARS,
   text: TEXT_VARS,
   border: BORDER_VARS,

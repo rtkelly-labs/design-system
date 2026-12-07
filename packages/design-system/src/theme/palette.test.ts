@@ -135,8 +135,10 @@ describe('Role -> Hue agreement', () => {
 
   it('proves a `neutral` Role really is neutral rather than skipping it', () => {
     const neutrals = auditHueAgreement(LEVELS).filter((r) => r.declared === 'neutral');
-    // Both levels declare exactly one: accent.quiet.
-    expect(neutrals).toHaveLength(THEME_LEVELS.length);
+    // Both levels declare four: a grey accent, a move, and the two code Roles drawn in ink.
+    expect(neutrals.map((r) => r.role).sort()).toEqual(
+      THEME_LEVELS.flatMap(() => ['accent.quiet', 'delta.moved', 'syntax.comment', 'syntax.punctuation']).sort(),
+    );
     for (const r of neutrals) {
       expect(r.expected).toBeNull();
       expect(r.passes, `${r.level} ${r.role}: ${r.detail}`).toBe(true);

@@ -101,6 +101,53 @@ describe('restraint', () => {
     expect(failing).toEqual([]);
   });
 
+  it('catches a change colour that is an accent', () => {
+    // As shipped before "moved" lost its hue: the violet of accent.secondary.
+    const shared = {
+      ...LEVELS,
+      sketch: { ...LEVELS.sketch, delta: { ...LEVELS.sketch.delta, moved: LEVELS.sketch.accent.secondary } },
+    };
+    const failed = auditRestraint(shared).filter((r) => !r.passes);
+    expect(failed.map((r) => `${r.level} ${r.rule}`)).toEqual(['sketch change distance']);
+    expect(failed[0]!.detail).toContain('accent.secondary and delta.moved are 0.000 apart');
+  });
+
+  it('catches diff grounds left behind by a new page colour', () => {
+    // The literals solved for the 0.20 page, on the lifted one.
+    const stale = {
+      ...LEVELS,
+      midnight: { ...LEVELS.midnight, deltaGround: { added: '#0f2a17', removed: '#2e1020', hunk: '#1c1c38' } },
+    };
+    const failed = auditRestraint(stale).filter((r) => !r.passes);
+    expect(failed.map((r) => r.rule)).toEqual(['diff tint', 'diff tint', 'diff tint']);
+    expect(failed[1]!.detail).toContain('deltaGround.removed is #2e1020, 1.07:1');
+  });
+
+  it('catches a half-levelled palette and a bright Hue that is not brighter', () => {
+    // As shipped for one commit: four Hues left at their neon-era lightness.
+    const uneven = {
+      ...LEVELS,
+      midnight: {
+        ...LEVELS.midnight,
+        palette: { ...LEVELS.midnight.palette, pink: '#fa69af' },
+        paletteBright: { ...LEVELS.midnight.paletteBright, red: '#ff939b' },
+      },
+    };
+    const failed = auditRestraint(uneven).filter((r) => !r.passes);
+    expect(failed.map((r) => r.rule)).toEqual(['palette band', 'bright lift']);
+  });
+
+  it('catches two code colours too close to tell apart', () => {
+    // Keyword violet beside a magenta constant, as code looked when it borrowed the accents.
+    const blurred = {
+      ...LEVELS,
+      midnight: { ...LEVELS.midnight, syntax: { ...LEVELS.midnight.syntax, type: LEVELS.midnight.palette.magenta } },
+    };
+    const failed = auditRestraint(blurred).filter((r) => !r.passes);
+    expect(failed.map((r) => `${r.level} ${r.rule}`)).toEqual(['midnight syntax distance']);
+    expect(failed[0]!.detail).toContain('syntax.keyword and syntax.type are 0.091 apart');
+  });
+
   it('catches the Level this was written for', () => {
     // midnight as it shipped in 0.20: white text, white frame and shadow,
     // dividers in the muted ink, neon accents with pink beside red.
@@ -116,12 +163,10 @@ describe('restraint', () => {
         shadow: '#ffffff',
       },
     };
-    const failed = auditRestraint(loud)
-      .filter((r) => !r.passes)
-      .map((r) => r.rule)
-      .sort();
+    const failed = [...new Set(auditRestraint(loud).filter((r) => !r.passes).map((r) => r.rule))].sort();
     expect(failed).toEqual([
       'accent distance',
+      'diff tint',
       'elevation step',
       'lightness band',
       'quiet rules',

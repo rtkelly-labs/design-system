@@ -47,6 +47,10 @@ survive alongside `midnight:` and `sketch:`.
 `sketch` is also the name `rtkelly13/blog` has used for its light theme since 2026-07-14, so the
 consumer's existing `.sketch` rules keep their selector.
 
+The theme follows the reader's system setting: `midnight` when it asks for dark, `sketch` when
+it asks for light. When the system gives no answer (print, a server render, an old browser) it
+is `sketch`. A choice the reader makes with the toggle is stored and wins over both.
+
 An inversion of neon-on-ink is neon-on-white, which is a third thing nobody wants. The two
 themes also have opposite tightest grounds — dark's is its `raised` surface, light's is its
 `sunken` — so no single transform produces one from the other.
@@ -81,6 +85,7 @@ than skipped.
 | `intent` | `info` `success` `warning` `danger` | meaning |
 | `delta` | `added` `removed` `moved` | change, as a comparison reports it |
 | `deltaGround` | `added` `removed` `hunk` | the grounds behind diff rows |
+| `syntax` | `keyword` `string` `constant` `function` `type` `comment` `punctuation` | source code, by what each token is |
 
 `accent` and `intent` are deliberately separate. Emphasis is not meaning: a red *accent* is a
 visual choice, a red *intent* says something is wrong.
@@ -90,6 +95,12 @@ danger: whether a change is acceptable is a policy's decision, and a diff painte
 has made it for the reader. The groups may share a Hue (`delta.added` and `intent.success`
 are both green, `delta.removed` and `intent.danger` both red) without sharing a meaning: the
 Role a renderer asks for says which job the colour is doing.
+
+`syntax` is separate too. Code used to borrow the accents and `intent.success`, so a change to
+an accent recoloured every code block and a string was drawn as a success. The five that carry a
+Hue (violet, green, orange, blue, pink) stay at least ΔE 0.1 apart; comments and punctuation are
+ink. `delta.moved` is ink as well: a move is neither good nor bad, and it is told apart by its
+mark.
 
 The aliases are the same on every Level. `intent.info` is `accent.primary`, `delta.added` is
 `intent.success` and `delta.removed` is `intent.danger`. No accent shares a colour with
@@ -103,16 +114,16 @@ component**.
 
 | Hue | Midnight | Midnight bright | Sketch | Sketch bright | Angle | Note |
 |---|---|---|---|---|---|---|
-| `red` | `#ff8585` | `#ff939b` | `#bd0010` | `#8f002a` | 17° | Danger and ANSI red.
-| `orange` | `#ff8c00` | `#ffba85` | `#974503` | `#6c3700` | 58° | Warning, and the ANSI slot between red and yellow.
-| `yellow` | `#dcb548` | `#ffeaab` | `#705a00` | `#534200` | 92° | Brand. Attention without alarm.
-| `green` | `#68da78` | `#c0ffb8` | `#006b2e` | `#024f00` | 142° | Brand. Success and ANSI green.
-| `teal` | `#34d399` | `#00f7ae` | `#006859` | `#004d34` | 163° | The cool half of green; ANSI has no slot for it.
-| `cyan` | `#38c8e0` | `#88ebff` | `#006675` | `#004b56` | 212° | Brand, and the most-used hue in the estate.
-| `blue` | `#38bdf8` | `#8cd7ff` | `#1450d7` | `#004e6d` | 233° | Information. A sky blue at 233 degrees by heritage rather than a true blue.
-| `violet` | `#b9a6ff` | `#ddd4ff` | `#7d00f4` | `#6000bd` | 295° | Added by this work — no canonical violet existed. Fills ANSI magenta-adjacent space.
-| `magenta` | `#ee92ea` | `#ff88fd` | `#a300ad` | `#7f0080` | 328° | ANSI magenta, which no Role previously reached.
-| `pink` | `#fa69af` | `#ff8ebe` | `#b4006c` | `#8a0052` | 354° | Brand. Emphasis, and the neon-terminal signature.
+| `red` | `#ff8585` | `#ffc2c0` | `#bd0010` | `#8f002a` | 17° | Danger and ANSI red.
+| `orange` | `#fe9b45` | `#fec69c` | `#974503` | `#6c3700` | 58° | Warning, and the ANSI slot between red and yellow.
+| `yellow` | `#dcb548` | `#f7cf64` | `#705a00` | `#534200` | 92° | Brand. Attention without alarm.
+| `green` | `#68da78` | `#7ff18e` | `#006b2e` | `#024f00` | 142° | Brand. Success and ANSI green.
+| `teal` | `#37d59b` | `#5ef3b7` | `#006859` | `#004d34` | 163° | The cool half of green; ANSI has no slot for it.
+| `cyan` | `#38c8e0` | `#6be8ff` | `#006675` | `#004b56` | 212° | Brand, and the most-used hue in the estate.
+| `blue` | `#47c5ff` | `#a0ddfe` | `#1450d7` | `#004e6d` | 233° | Information. A sky blue at 233 degrees by heritage rather than a true blue.
+| `violet` | `#b9a6ff` | `#d5ccff` | `#7d00f4` | `#6000bd` | 295° | Added by this work — no canonical violet existed. Fills ANSI magenta-adjacent space.
+| `magenta` | `#ee92ea` | `#ffb7fb` | `#a300ad` | `#7f0080` | 328° | ANSI magenta, which no Role previously reached.
+| `pink` | `#ff8bbf` | `#febed8` | `#b4006c` | `#8a0052` | 354° | Brand. Emphasis, and the neon-terminal signature.
 Ten is the **ceiling**, not a comfortable middle: the tightest pair already sits at ΔE 0.049,
 and an eleventh candidate was dropped during derivation for landing 13° from the measured blue
 at ΔE 0.024. Adding one means re-running the separation gate, not just extending the list.
@@ -137,15 +148,15 @@ alias is still the wrong shape.
 ## 4. Contrast is arithmetic, and it is a gate
 
 Colour is the one axis with a machine-checkable definition of correct, so it is checked.
-`pnpm check:contrast` audits **296 pairs — 148 per theme** on every build and fails CI, plus 24 selection devices and 22 Role→Hue agreement checks. The per-theme figure is the one to reason from: it is what a third theme would add.
+`pnpm check:contrast` audits **338 pairs — 169 per theme** on every build and fails CI, plus 24 selection devices and 36 Role→Hue agreement checks. The per-theme figure is the one to reason from: it is what a third theme would add.
 
 | | Floor | Why |
 |---|---|---|
 | text, `accent`, `intent` | 4.5:1 | WCAG AA |
 | **`palette`** | **5.5:1** | above AA on purpose — an editor draws selection, diff and find-match backgrounds *behind* the same tokens, and a palette solved to exactly 4.5 has no room left to tint the ground |
 | `palette.bright` | 4.5:1 | emphasis, not body text |
-| `border.strong`, `border.default` | 3:1 | non-text UI, WCAG 1.4.11 |
-| `border.subtle` | 1.4:1 | decorative hairline — must be visible, not accessible |
+| `border.strong`, `border.default` | 3:1 | non-text UI, WCAG 1.4.11: a frame, the outline of a control, the rule under a table header |
+| `border.subtle` | 1.4:1 | a plain divider between two regions, and decorative hairlines — must be visible, not accessible |
 
 **Separation is measured in OKLab ΔE, not luma.** Solving a set of hues to the same contrast
 against one ground equalises their luma by construction — the measured spread across these ten
@@ -184,6 +195,7 @@ the opposite of `midnight`. No gate can currently see this; it is tracked in #81
 | **Shadows** | Hard offsets, never blurred: `2px 2px 0`, `4px 4px 0`, `6px 6px 0`, in `--ds-shadow-color`. Per-role variants exist so a card can lift in its own accent without naming a hue. |
 | **Borders** | 2px is the load-bearing weight. Edges are drawn, not implied. |
 | **Glow** | `--shadow-glow-accent` exists and is for the neon surfaces only. Not for UI chrome. |
+| **Weight** | A molecule is drawn `strong` (2px frame, offset shadow) or `quiet` (a thin rule, no shadow), set with its `weight` prop and written as `data-weight` so the atoms inside follow. Strong is spent sparingly: at most two strong panels a screen. Code blocks and notes are quiet unless a page says otherwise. |
 
 ## 7. Type
 
@@ -250,9 +262,9 @@ whole frames because a fractional frame lands a render mid-transition. See
 **The contrast floor is Medium-keyed too**, which is the part most easily got wrong: colour
 values do not vary by Medium, but the floors they must clear do. `pnpm check:contrast` defaults
 to the web floors; `--medium=video` and `--medium=graphic` enforce the stricter 7:1 frame floors
-and report **43 of 296 pairs below minimum**. That is deliberate, not a regression — no video or
+and report **42 of 338 pairs below minimum**. That is deliberate, not a regression — no video or
 graphic artifact is emitted yet, and only the `web` run gates CI. If palette values ever move,
-those 43 are the number that moves first.
+those 42 are the number that moves first.
 
 ## 8. Motion
 

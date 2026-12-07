@@ -124,6 +124,7 @@ describe('semanticTokens', () => {
       'intent',
       'shadowColor',
       'surface',
+      'syntax',
       'text',
     ]);
   });

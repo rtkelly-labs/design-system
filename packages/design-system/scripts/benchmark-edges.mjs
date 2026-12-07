@@ -224,7 +224,7 @@ for (const [system, name, html] of pages) {
 }
 await browser.close();
 
-const cols = ['heavyPanels', 'maxDepth', 'framesPerScreen', 'heavyPanelsPerScreen', 'heavyEdgeShare', 'inkPermille'];
+const cols = ['strongPanels', 'maxDepth', 'framesPerScreen', 'strongPanelsPerScreen', 'heavyEdgeShare', 'inkPermille'];
 console.log(`| System | Page | ${cols.join(' | ')} |\n|---|---|${cols.map(() => '---:').join('|')}|`);
 for (const r of results) console.log(`| ${r.system} | ${r.page} | ${cols.map((k) => r[k]).join(' | ')} |`);
 if (process.argv.includes('--json')) writeFileSync(path.join(WORK, 'results.json'), `${JSON.stringify(results, null, 2)}\n`);

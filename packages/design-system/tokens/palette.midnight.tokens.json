@@ -33,11 +33,11 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.7505,
-          0.1791,
-          58.28
+          0.7772,
+          0.1537,
+          58.21
         ],
-        "hex": "#ff8c00"
+        "hex": "#fe9b45"
       },
       "$description": "Warning, and the ANSI slot between red and yellow."
     },
@@ -69,11 +69,11 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.7729,
-          0.1535,
-          163.22
+          0.779,
+          0.1534,
+          163.28
         ],
-        "hex": "#34d399"
+        "hex": "#37d59b"
       },
       "$description": "The cool half of green; ANSI has no slot for it."
     },
@@ -93,11 +93,11 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.7535,
-          0.139,
-          232.66
+          0.7785,
+          0.1362,
+          232.55
         ],
-        "hex": "#38bdf8"
+        "hex": "#47c5ff"
       },
       "$description": "Information. A sky blue at 233 degrees by heritage rather than a true blue."
     },
@@ -129,11 +129,11 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.7196,
-          0.1904,
-          352.86
+          0.7773,
+          0.1512,
+          352.91
         ],
-        "hex": "#fa69af"
+        "hex": "#ff8bbf"
       },
       "$description": "Brand. Emphasis, and the neon-terminal signature."
     },
@@ -143,110 +143,110 @@
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.7793,
-            0.1301,
-            15.8
+            0.8684,
+            0.0704,
+            20.77
           ],
-          "hex": "#ff939b"
+          "hex": "#ffc2c0"
         }
       },
       "orange": {
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.8413,
-            0.1053,
-            58.24
+            0.8666,
+            0.0846,
+            58.21
           ],
-          "hex": "#ffba85"
+          "hex": "#fec69c"
         }
       },
       "yellow": {
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.9394,
-            0.0831,
-            91.81
+            0.8685,
+            0.1329,
+            88.89
           ],
-          "hex": "#ffeaab"
+          "hex": "#f7cf64"
         }
       },
       "green": {
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.9401,
-            0.1135,
-            141.8
+            0.8671,
+            0.171,
+            146.76
           ],
-          "hex": "#c0ffb8"
+          "hex": "#7ff18e"
         }
       },
       "teal": {
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.8634,
-            0.1868,
-            162.93
+            0.8687,
+            0.1537,
+            163.24
           ],
-          "hex": "#00f7ae"
+          "hex": "#5ef3b7"
         }
       },
       "cyan": {
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.8864,
-            0.097,
-            212.12
+            0.8686,
+            0.1149,
+            211.44
           ],
-          "hex": "#88ebff"
+          "hex": "#6be8ff"
         }
       },
       "blue": {
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.8445,
-            0.0931,
-            232.71
+            0.8675,
+            0.0771,
+            232.44
           ],
-          "hex": "#8cd7ff"
+          "hex": "#a0ddfe"
         }
       },
       "violet": {
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.8908,
-            0.0592,
-            294.76
+            0.8692,
+            0.0705,
+            292.96
           ],
-          "hex": "#ddd4ff"
+          "hex": "#d5ccff"
         }
       },
       "magenta": {
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.7968,
-            0.2002,
-            327.87
+            0.8676,
+            0.12,
+            328.43
           ],
-          "hex": "#ff88fd"
+          "hex": "#ffb7fb"
         }
       },
       "pink": {
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.7814,
-            0.146,
-            354.11
+            0.8669,
+            0.0802,
+            352.74
           ],
-          "hex": "#ff8ebe"
+          "hex": "#febed8"
         }
       }
     }
@@ -469,7 +469,56 @@
       "$value": "{palette.red}"
     },
     "moved": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.7876,
+          0.0084,
+          286.21
+        ],
+        "hex": "#b9b9bf"
+      }
+    }
+  },
+  "syntax": {
+    "$type": "color",
+    "$description": "Source code, by what each token is. Aliased onto Hues by the declared `syntaxHue` map; independent of the accents and statuses.",
+    "keyword": {
       "$value": "{palette.violet}"
+    },
+    "string": {
+      "$value": "{palette.green}"
+    },
+    "constant": {
+      "$value": "{palette.orange}"
+    },
+    "function": {
+      "$value": "{palette.blue}"
+    },
+    "type": {
+      "$value": "{palette.pink}"
+    },
+    "comment": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.6622,
+          0.0102,
+          286.12
+        ],
+        "hex": "#929299"
+      }
+    },
+    "punctuation": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.7876,
+          0.0084,
+          286.21
+        ],
+        "hex": "#b9b9bf"
+      }
     }
   },
   "deltaGround": {
@@ -479,33 +528,33 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.2576,
-          0.0488,
-          151.26
+          0.2996,
+          0.0253,
+          175.32
         ],
-        "hex": "#0f2a17"
+        "hex": "#20322d"
       }
     },
     "removed": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.2265,
-          0.0544,
-          349.12
+          0.2892,
+          0.0353,
+          345.41
         ],
-        "hex": "#2e1020"
+        "hex": "#38242f"
       }
     },
     "hunk": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.2423,
-          0.0527,
-          281.74
+          0.2698,
+          0.0222,
+          284.82
         ],
-        "hex": "#1c1c38"
+        "hex": "#252531"
       }
     }
   },

@@ -11,6 +11,8 @@ type Intent = 'info' | 'success' | 'warning' | 'danger';
 
 type Delta = 'added' | 'removed' | 'moved';
 
+type Syntax = 'keyword' | 'string' | 'constant' | 'function' | 'type' | 'comment' | 'punctuation';
+
 type DeltaGround = 'added' | 'removed' | 'hunk';
 
 type Surface = 'base' | 'raised' | 'sunken' | 'overlay';
@@ -50,6 +52,7 @@ declare const semanticTokens: {
     readonly intent: Record<Intent, string>;
     readonly delta: Record<Delta, string>;
     readonly deltaGround: Record<DeltaGround, string>;
+    readonly syntax: Record<Syntax, string>;
     readonly surface: Record<Surface, string>;
     readonly text: Record<TextTone, string>;
     readonly border: Record<BorderTone, string>;
@@ -93,6 +96,8 @@ interface LevelDefinition {
 
     readonly deltaGround: Readonly<Record<DeltaGround, string>>;
 
+    readonly syntax: Readonly<Record<Syntax, string>>;
+
     readonly palette: Readonly<Record<Hue, string>>;
 
     readonly paletteBright: Readonly<Record<Hue, string>>;
@@ -102,6 +107,8 @@ interface LevelDefinition {
     readonly intentHue: Readonly<Record<Intent, HueRef>>;
 
     readonly deltaHue: Readonly<Record<Delta, HueRef>>;
+
+    readonly syntaxHue: Readonly<Record<Syntax, HueRef>>;
 
     readonly shadow: string;
 }
@@ -279,16 +286,32 @@ declare const RESTRAINT: {
 
     readonly minimumAccentStatusDistance: 0.1;
 
+    readonly minimumAccentChangeDistance: 0.1;
+
+    readonly minimumSyntaxDistance: 0.1;
+
     readonly maximumLightnessSpread: 0.1;
 
+    readonly maximumPaletteLightnessSpread: 0.06;
+
+    readonly minimumBrightLift: 0.05;
+
     readonly minimumDarkElevationStep: 1.2;
+
+    readonly darkDeltaGroundMix: 0.16;
+
+    readonly darkHunkGroundMix: 0.09;
+
+    readonly minimumDarkDeltaGroundStep: 1.25;
 };
 interface RestraintCheck {
     readonly level: ThemeLevel;
-    readonly rule: 'text ceiling' | 'quiet rules' | 'accent distance' | 'lightness band' | 'shadow direction' | 'elevation step';
+    readonly rule: 'text ceiling' | 'quiet rules' | 'accent distance' | 'change distance' | 'syntax distance' | 'lightness band' | 'shadow direction' | 'elevation step' | 'diff tint' | 'palette band' | 'bright lift';
     readonly detail: string;
     readonly passes: boolean;
 }
+
+declare function darkDeltaGround(def: LevelDefinition): LevelDefinition['deltaGround'];
 
 declare function auditRestraint(levels: Readonly<Record<ThemeLevel, LevelDefinition>>): RestraintCheck[];
 
@@ -1385,6 +1408,8 @@ declare function BracketText({ children, accent, className, ...props }: BracketT
 interface NoteBlockProps {
     type?: 'note' | 'tip' | 'warning' | 'important';
     title?: string;
+
+    weight?: Weight;
     children: react__default.ReactNode;
 }
 declare const NoteBlock: react__default.FC<NoteBlockProps>;
@@ -1621,20 +1646,24 @@ interface StatCardProps {
     }>;
     accent?: StatCardAccent;
 
+    weight?: Weight;
+
     appearance?: StatCardAppearance;
     className?: string;
 }
-declare function StatCard({ title, value, change, changeType, subtitle, icon: Icon, accent, appearance, className, }: StatCardProps): react.JSX.Element;
+declare function StatCard({ title, value, change, changeType, subtitle, icon: Icon, accent, weight, appearance, className, }: StatCardProps): react.JSX.Element;
 
 type TableAppearance = 'grid' | 'quiet' | 'index';
 
 type TableDensity = 'comfortable' | 'compact';
-declare function Table({ className, containerClassName, label, appearance, density, ...props }: TableHTMLAttributes<HTMLTableElement> & {
+declare function Table({ className, containerClassName, label, weight, appearance: appearanceProp, density, ...props }: TableHTMLAttributes<HTMLTableElement> & {
     containerClassName?: string;
 
     label?: string;
 
     appearance?: TableAppearance;
+
+    weight?: Weight;
 
     density?: TableDensity;
 }): react.JSX.Element;
@@ -4165,11 +4194,13 @@ interface CodeBlockProps extends HTMLAttributes<HTMLPreElement> {
     copyable?: boolean;
 
     attached?: boolean;
+
+    weight?: Weight;
 }
 
 declare const CodeBlockAttachment: react.Context<boolean>;
 
-declare function CodeBlock({ children, title, language, copyable, attached, className, ...rest }: CodeBlockProps): react.JSX.Element;
+declare function CodeBlock({ children, title, language, copyable, attached, weight, className, ...rest }: CodeBlockProps): react.JSX.Element;
 
 type CodeTabsVariant = TabsVariant;
 interface CodeTabProps {
@@ -5444,6 +5475,7 @@ export {
   type SwatchRow,
   Switch,
   type SwitchProps,
+  type Syntax,
   THEME_ATTRIBUTE,
   THEME_LEVELS,
   THEME_STORAGE_KEY,
@@ -5606,6 +5638,7 @@ export {
   contrastRatio,
   countDiff,
   createAnchorHeading,
+  darkDeltaGround,
   deltaSignificance,
   deltaTrend,
   describeFilter,

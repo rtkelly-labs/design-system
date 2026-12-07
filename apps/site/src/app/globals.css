@@ -13,21 +13,23 @@
  * level and a block inside a scoped `sketch` panel would keep midnight's ink.
  * Declared here, it resolves against whatever level the block sits in.
  *
- * A stand-in for a syntax Group the package does not have yet (issue 148). */
+ * The package's `syntax` Roles. Shiki's css-variables theme has no slot for a
+ * type, so `--ds-syntax-type` is unused here; a highlighter that tells types
+ * from functions should use it. */
 .docs-codeblock,
 [data-slot='inline-code'] {
   --shiki-foreground: var(--ds-text-primary);
   --shiki-background: transparent;
-  --shiki-token-keyword: var(--ds-accent-secondary);
-  --shiki-token-constant: var(--ds-accent-tertiary);
-  --shiki-token-string: var(--ds-intent-success);
-  --shiki-token-string-expression: var(--ds-intent-success);
-  --shiki-token-comment: var(--ds-text-muted);
-  --shiki-token-function: var(--ds-accent-primary);
+  --shiki-token-keyword: var(--ds-syntax-keyword);
+  --shiki-token-constant: var(--ds-syntax-constant);
+  --shiki-token-string: var(--ds-syntax-string);
+  --shiki-token-string-expression: var(--ds-syntax-string);
+  --shiki-token-comment: var(--ds-syntax-comment);
+  --shiki-token-function: var(--ds-syntax-function);
   --shiki-token-parameter: var(--ds-text-primary);
-  --shiki-token-punctuation: var(--ds-text-secondary);
+  --shiki-token-punctuation: var(--ds-syntax-punctuation);
   --shiki-token-link: var(--ds-accent-primary);
-  --shiki-token-inserted: var(--ds-intent-success);
-  --shiki-token-deleted: var(--ds-intent-danger);
+  --shiki-token-inserted: var(--ds-delta-added);
+  --shiki-token-deleted: var(--ds-delta-removed);
   --shiki-token-changed: var(--ds-intent-warning);
 }
