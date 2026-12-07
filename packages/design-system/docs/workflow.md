@@ -90,8 +90,7 @@ The rules in `AGENTS.md` § *Conventions*, with the reasoning and the incidents 
    - `pnpm typecheck`
    - `pnpm test:coverage` (unit and V8 coverage — see "Unit Tests" below)
    - `pnpm build`
-   - `pnpm check:dep-cost` (what each runtime dependency costs a consumer, against a recorded baseline)
-   - `pnpm check:import-cost` (what a consumer pays for a subset of imports — `Button` alone, one Base UI control, the blog's twelve names — against recorded ceilings)
+   - `pnpm check:import-graph` (what a subset of imports reaches — `Button` alone, one Base UI control, the blog's twelve names — and no `export *` or side-effect-only import in `dist/`)
    - `pnpm check:api` (the published type surface matches `api/index.d.ts`)
    - `pnpm build-storybook`
    - `pnpm test:visual` (Linux CI)

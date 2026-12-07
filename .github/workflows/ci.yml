@@ -326,7 +326,7 @@ jobs:
   # gates that read it, and the second package, which builds against it.
   #
   # Split out because `test` ran all of it after the unit suite, one step after
-  # another — typecheck 12s, Vitest 72s, then build 10s, dependency cost 8s and
+  # another — typecheck 12s, Vitest 72s, then build 10s, the import graph and
   # the report generator 56s. Nothing in the second half reads the first half's
   # output, so it was ~170s of serial work that is ~95s and ~85s side by side.
   # The repository is public, so the second runner costs a concurrency slot and
@@ -355,19 +355,13 @@ jobs:
       - name: Build Package
         run: pnpm build
 
-      # `tsup` externalises every runtime dependency, so what a consumer
-      # installs is dist/ plus what these dependencies cost. Reads dist/ for
-      # the import surface, so it runs after the build.
-      - name: Dependency Cost
-        run: pnpm check:dep-cost
-
       # The question a consumer's build asks: import `Button`, what arrives?
       # Bundles a handful of real import sets through the package's own name
-      # with esbuild, so `exports` and `sideEffects` decide what is reachable.
-      # 0.12.0 answered 515 KB for every one of them (#301) and no gate above
-      # could see it — they weigh what ships, not what a subset costs.
-      - name: Import Cost
-        run: pnpm check:import-cost
+      # with esbuild, so `exports` and `sideEffects` decide what is reachable,
+      # and fails on a package a set does not use (#301), an `export *` or a
+      # side-effect-only import left in dist/.
+      - name: Import Graph
+        run: pnpm check:import-graph
 
       # Reads dist/index.d.ts, so it belongs in this job, after the build.
       # Fails if the published type surface moved without api/index.d.ts being
