@@ -44,10 +44,18 @@ way visual testing dies — not by being switched off, but by being disbelieved.
 **Pinned by the toolchain**
 
 - **Playwright version pins the browser build.** `playwright@1.62.1` resolves to
-  one Chromium revision. Baselines are only comparable across runs that share
-  it, which is why the version is exact in `package.json`: before and after must
-  be drawn by the same browser, and a Playwright bump shows every case as changed
-  in the PR that makes it.
+  one Chromium revision. Renders are only comparable across runs that share it,
+  which is why the version is exact in `package.json`: before and after must be
+  drawn by the same browser.
+
+  A PR that bumps Playwright cannot get a valid comparison. The merge base is
+  rendered inside the *head's* pinned image, with the merge base's own lockfile,
+  so its Playwright looks for a browser revision the image does not carry; when
+  the revision changed, the base cannot launch and every case comes back
+  *before unavailable* rather than changed. To see what a bump does to
+  rendering, land the bump on its own (with the image reference moved in the
+  same commit), and read the next PR's evidence, whose two sides then share the
+  version; or re-run `/evidence` on a PR once its merge base includes the bump.
 - **One image.** Every job that renders — `visual`, the snapshot writer, the
   walkthrough — runs in `mcr.microsoft.com/playwright:v1.62.1-noble`, pinned by digest,
   at the Playwright version the lockfile pins. The fonts, the shared libraries
@@ -297,8 +305,11 @@ at least one asserted story, or an `EXCLUDED` entry with a reason. The budget is
 
 ### Reading the evidence
 
-Each changed case is a before/after/diff triad in the PR comment. A case with no "before" is a story
-the PR adds. The comment says what changed; whether that was meant is the reviewer's call, and the
+Each changed case is a before/after/diff triad in the PR comment. A case with no "before" is not
+necessarily a story the PR adds: renaming a case's `snapshot` also leaves one (the old name is simply
+gone), and so does a merge base that failed to install, build or capture it. The comment marks a case
+*new* only when the merge base's run had no such test, and lists the rest as *before unavailable*,
+with the reason. The comment says what changed; whether that was meant is the reviewer's call, and the
 change merges either way — the next PR's "before" is simply this one's "after".
 
 If a story did not render at all, the run names it and the Storybook state it reached: the build is

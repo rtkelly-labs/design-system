@@ -91,7 +91,10 @@ Blocked by nothing.
 `scripts/pr-evidence.mjs`. No baseline is committed ([ADR 0009](./adr/0009-no-golden-images.md)),
 so it renders the PR's merge base in a worktree, then the head, in the same pinned
 image and job, with the visual suite's screenshot cases (`DS_EVIDENCE=1`). Every
-mismatch is what the PR changes, every case with no "before" is a story it adds. Images go to an orphan
+mismatch is what the PR changes. A case with no "before" is a story it adds only if
+the merge base's run never had its test: a renamed snapshot (whose old name simply
+disappears) or a base install, build or capture that failed leaves the same gap, and
+the comment lists those as *before unavailable*, with the reason. Images go to an orphan
 `evidence/pr-<n>` branch and one sticky comment per PR is edited in place. Runs
 on every PR push, on a `/evidence` comment, and on dispatch with `pr: <n>` for
 branches that predate it. Stacked PRs compare against their lower branch.
