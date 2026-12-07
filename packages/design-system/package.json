@@ -103,7 +103,7 @@
     "test:edges": "playwright test tests/edges.spec.ts",
     "edges:census": "node -e \"require('node:fs').rmSync('../../temp/edges',{recursive:true,force:true})\" && EDGES_CENSUS=1 playwright test tests/edges.spec.ts",
     "test:visual": "playwright test tests/visual.spec.ts",
-    "evidence:render": "DS_EVIDENCE=1 playwright test tests/visual.spec.ts",
+    "evidence:render": "DS_EVIDENCE=1 playwright test tests/visual.spec.ts --update-snapshots=all",
     "prepublishOnly": "pnpm tokens:build && pnpm build",
     "walkthrough": "playwright test --config=playwright.walkthrough.config.ts",
     "walkthrough:show": "playwright show-report walkthrough-report",

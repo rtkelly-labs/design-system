@@ -95,7 +95,7 @@ The reference is [`docs/visual-regression.md`](./docs/visual-regression.md).
 
 ```bash
 pnpm test:visual        # the baseline-free checks
-pnpm evidence:render    # the screenshot cases: writes images, asserts nothing
+pnpm evidence:render    # the screenshot cases: writes images, compares none
 ```
 
 ---

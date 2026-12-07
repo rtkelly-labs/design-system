@@ -41,7 +41,7 @@ Everything is a `pnpm` script; these are the ones whose names do not give them a
 | `pnpm ansi:check` | terminal slot coverage **and** the committed fixture diff |
 | `pnpm test:leaks` | the unit suite shuffled with no per-file isolation, N times — the detector `isolate: false` stands on; not a gate |
 | `pnpm test:visual` | the baseline-free visual checks (application shapes, and each case's non-image assertions) — **in the pinned image only**; no golden images, see [`docs/visual-regression.md`](./docs/visual-regression.md) |
-| `pnpm evidence:render` | the screenshot cases, for PR evidence — writes images, asserts nothing |
+| `pnpm evidence:render` | the screenshot cases, for PR evidence — writes every image (`--update-snapshots=all`) and compares none; the non-image assertions still run |
 | `pnpm test:a11y` | axe over every asserted story, on both Levels |
 | `pnpm test:edges` | heavy panels and box nesting per asserted story, against `tests/edges.baseline.json` — see [`docs/edge-hierarchy.md`](./docs/edge-hierarchy.md) |
 | `pnpm walkthrough` | screenshot every story on every level, for review rather than assertion |
