@@ -217,6 +217,38 @@ function polarityVariant(levels) {
 }
 
 /**
+ * How many nested `data-render` boundaries `shape:` resolves exactly: shape > content > shape >
+ * content. A fifth that re-enters shape mode (shape > content > shape > content > shape) is drawn
+ * as content — the variant fails closed, never into a placeholder.
+ */
+const SHAPE_VARIANT_DEPTH = 4;
+
+/**
+ * `shape:` — inside the nearest `data-render`, when that one says `shape`.
+ *
+ * `levelVariant`'s single exclusion would leave shape > content > shape drawing as content, since
+ * the innermost subtree is still inside a content island under a shape. Selectors cannot find the
+ * nearest ancestor with an attribute, so the alternation is unrolled instead. With `Cₖ` the chain
+ * `shape content shape …` of length k (and anything inside it), an element is in shape mode when
+ * the longest such chain above it has odd length:
+ *
+ *   C1 and not (C2 and not (C3 and not C4))
+ *
+ * exact up to {@link SHAPE_VARIANT_DEPTH} boundaries. `theme.css.test.ts` pins the cases.
+ */
+function shapeVariant(depth = SHAPE_VARIANT_DEPTH) {
+  const self = '[data-render="shape"]';
+  const other = `[data-render]:not(${self})`;
+  const chain = (length) => Array.from({ length }, (_, i) => (i % 2 === 0 ? self : other)).join(' ');
+  const within = (length) => `:where(${chain(length)}, ${chain(length)} *)`;
+  let selector = '';
+  for (let length = depth; length >= 1; length -= 1) {
+    selector = length === depth ? within(length) : `${within(length)}:not(${selector})`;
+  }
+  return `&${selector}`;
+}
+
+/**
  * The web Medium's geometry and time, as `--ds-*` custom properties.
  *
  * On `:root` and **not** inside a level block, which is the whole point of the
@@ -408,6 +440,12 @@ ${(['dark', 'light'])
  * rather than naming a level, which is why it survives the collapse. */`);
 
   sections.push(`
+/* \`shape:\` — inside the nearest \`data-render="shape"\`, content draws as
+   fixed-size placeholders (\`src/lib/shape.ts\`, ADR 0008). */
+
+@custom-variant shape (${shapeVariant()});`);
+
+  sections.push(`
 /* ==========================================================================
    Utility surface
    ==========================================================================
@@ -535,8 +573,7 @@ ${TAILWIND_ALIASES}
   // Applied on every themed root, not only the document, so a nested panel of the
   // other polarity takes its own weight. In the base layer because the level
   // blocks above are unlayered: written there, the weight would beat `font-bold`
-  // on the element that carries data-theme. The comment emitted below stays one
-  // line, because theme.css is inside a gzip budget.
+  // on the element that carries data-theme.
   sections.push(`/* Running-text weight by polarity — INK_WEIGHT in src/theme/levels.ts. */
 @layer base {
   :root, [data-theme] {
