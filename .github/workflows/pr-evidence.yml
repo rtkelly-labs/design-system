@@ -6,7 +6,9 @@ name: PR Evidence
 # Renders the PR's merge base in a worktree, uses those renders as "before",
 # and runs the visual suite's screenshot cases against the PR head in the same
 # pinned image. Nothing is committed (ADR 0009). Every mismatch is what this PR
-# changes; every case with no "before" is a story it adds. For a stacked PR the
+# changes. A case with no "before" is a story it adds only when the merge base's
+# run never had that test: a failed base install, build or capture, or a renamed
+# snapshot, leaves the same gap and is reported as "before unavailable". For a stacked PR the
 # merge base is the lower branch, so each PR shows its own increment.
 # The images go to an orphan branch `evidence/pr-<n>` (the repo is public, so
 # they render on a phone with no login) and one comment per PR is edited in
@@ -161,23 +163,35 @@ jobs:
       # committed (ADR 0009), so every PR renders its own. This was once only the
       # stacked-PR path; the default branch read committed baselines instead.
       # `DS_EVIDENCE=1` (job env) switches the visual suite's screenshot cases on.
+      #
+      # A base failure is recorded, not raised: `status` is `rendered`,
+      # `render-failed` (some base cases failed; which ones is in its own JSON
+      # report) or `unavailable` (the base did not install or build). The head
+      # still renders after any of them, and `collect` uses the status and the
+      # base report to tell a missing "before" from a story the PR adds.
       - name: Render the Merge Base
+        id: base_render
         if: steps.build.outcome == 'success'
+        continue-on-error: true
         env:
           BASE_SHA: ${{ steps.base.outputs.sha }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/base-run.json
         run: |
-          set -euo pipefail
-          rm -rf tests/__snapshots__
+          set -uo pipefail
+          rm -rf tests/__snapshots__ "${PLAYWRIGHT_JSON_OUTPUT_FILE}"
           base="${RUNNER_TEMP}/base"
-          git worktree add --detach "${base}" "${BASE_SHA}"
-          (
-            cd "${base}"
-            pnpm install --frozen-lockfile --prefer-offline
-            cd packages/design-system
-            rm -rf tests/__snapshots__
-            pnpm build-storybook
-            pnpm exec playwright test tests/visual.spec.ts --update-snapshots=all --retries=0 --reporter=dot || true
-          )
+          status=rendered
+          if git worktree add --detach "${base}" "${BASE_SHA}" \
+            && (cd "${base}" && pnpm install --frozen-lockfile --prefer-offline) \
+            && (cd "${base}/packages/design-system" && rm -rf tests/__snapshots__ && pnpm build-storybook); then
+            (cd "${base}/packages/design-system" \
+              && pnpm exec playwright test tests/visual.spec.ts --update-snapshots=all --retries=0 --reporter=json) \
+              || status=render-failed
+          else
+            status=unavailable
+          fi
+          echo "status=${status}" >> "$GITHUB_OUTPUT"
+          echo "Merge base render: ${status}"
           mkdir -p tests/__snapshots__
           if [ -d "${base}/packages/design-system/tests/__snapshots__" ]; then
             cp -R "${base}/packages/design-system/tests/__snapshots__/." tests/__snapshots__/
@@ -185,8 +199,10 @@ jobs:
           find tests/__snapshots__ -name '*.png' > "${RUNNER_TEMP}/base-snapshots.txt"
 
       # Fails whenever the PR changes rendering — that is the output, not an error.
+      # Runs after a failed base render too (the base step records rather than
+      # fails), but not after a cancellation.
       - name: Render the Head
-        if: steps.build.outcome == 'success'
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         continue-on-error: true
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/evidence-run.json
@@ -197,12 +213,15 @@ jobs:
         env:
           BASE_SHA: ${{ steps.base.outputs.sha }}
           STATUS: ${{ steps.build.outcome == 'success' && 'rendered' || 'build-failed' }}
+          BASE_STATUS: ${{ steps.base_render.outputs.status || 'unavailable' }}
         run: >-
           node "${GITHUB_WORKSPACE}/.pr-evidence-tool/packages/design-system/scripts/pr-evidence.mjs" collect
           --results test-results
           --snapshots tests/__snapshots__
           --before-list "${RUNNER_TEMP}/base-snapshots.txt"
           --report "${RUNNER_TEMP}/evidence-run.json"
+          --base-report "${RUNNER_TEMP}/base-run.json"
+          --base-status "${BASE_STATUS}"
           --out "${RUNNER_TEMP}/evidence"
           --pr "${PR_NUMBER}" --head "${HEAD_SHA}" --base "${BASE_SHA}" --base-ref "${BASE_REF}"
           --status "${STATUS}"

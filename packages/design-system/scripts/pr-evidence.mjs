@@ -7,12 +7,16 @@
  * image. No baseline is committed (ADR 0009): `pr-evidence.yml` renders the PR's
  * *merge base* first, uses those renders as the expectation, and runs the
  * suite once against the PR head. Every mismatch Playwright
- * writes is then exactly "what this PR changes", and every missing baseline is a
- * story this PR adds. For a stacked PR the merge base is the lower branch, so
- * each PR shows only its own increment.
+ * writes is then exactly "what this PR changes". A case with no "before" is a
+ * story this PR adds only if the merge base's run never had it: a failed base
+ * install or build, a base case that failed before its capture, and a renamed
+ * snapshot (the old name is simply absent from the head) leave the same gap,
+ * and are reported as "before unavailable" instead. For a stacked PR the merge
+ * base is the lower branch, so each PR shows only its own increment.
  *
  *   node scripts/pr-evidence.mjs collect --results test-results --snapshots tests/__snapshots__
  *        --before-list base-snapshots.txt --report evidence-run.json --out <dir>
+ *        [--base-report base-run.json --base-status rendered|render-failed|unavailable]
  *        [--pr N --head SHA --base SHA --base-ref REF]
  *   node scripts/pr-evidence.mjs comment --manifest <dir>/manifest.json --raw <url> [--run-url URL]
  *
@@ -52,7 +56,8 @@ const SUFFIX = /-(expected|actual|diff)\.png$/;
 /**
  * Playwright's own output for each screenshot it could not match: `<name>-expected.png`
  * (the baseline it was given — here, the merge base's), `-actual.png` and `-diff.png`.
- * A name with an actual and no expected had no baseline: a story this PR adds.
+ * A name with an actual and no expected had no baseline — new, or its before is unavailable;
+ * {@link classifyMissing} tells which.
  */
 export function pairsFromResults(files) {
   const cases = new Map();
@@ -97,6 +102,50 @@ export function renderFailures(report) {
   return out;
 }
 
+const testsOf = (report) => {
+  const out = [];
+  const visit = (suite, trail) => {
+    for (const child of suite.suites ?? []) visit(child, [...trail, child.title]);
+    for (const spec of suite.specs ?? []) {
+      for (const t of spec.tests ?? []) out.push({ key: [t.projectName ?? '', ...trail, spec.title].join(' › '), test: t });
+    }
+  };
+  for (const suite of report?.suites ?? []) visit(suite, []);
+  return out;
+};
+
+/** Snapshot name → the test that captured it (`project › file › describe › title`), from the head's report attachments. */
+export function snapshotTests(report) {
+  const byName = new Map();
+  for (const { key, test } of testsOf(report)) {
+    for (const result of test.results ?? []) {
+      for (const attachment of result.attachments ?? []) {
+        const match = SUFFIX.exec(path.basename(attachment.name ?? attachment.path ?? ''));
+        if (match) byName.set(path.basename(attachment.name ?? attachment.path).replace(SUFFIX, ''), key);
+      }
+    }
+  }
+  return byName;
+}
+
+/**
+ * Why a case the head captured has no "before": `null` when it is genuinely new (the merge base's
+ * run never had its test), otherwise the reason the before is missing. Without a base status
+ * (an older workflow), every such case is taken to be new, as it always was.
+ */
+export function classifyMissing(name, { baseStatus = '', baseReport = null, headTests = new Map() } = {}) {
+  if (!baseStatus) return null;
+  if (baseStatus === 'unavailable') return 'the merge base did not install or build';
+  if (!baseReport) return 'the merge base produced no report';
+  const key = headTests.get(name);
+  if (!key) return baseStatus === 'rendered' ? null : 'the merge base run failed, and this case could not be matched to it';
+  const base = testsOf(baseReport).find((t) => t.key === key)?.test;
+  if (!base) return null;
+  if (base.status === 'skipped') return 'skipped at the merge base';
+  if (base.status === 'unexpected') return 'its capture failed at the merge base';
+  return 'the merge base captured it under another name (renamed?)';
+}
+
 /** Mobile first — the owner reviews on a phone — then by name. */
 export function order(names) {
   const mobile = (n) => (/mobile/.test(n) ? 0 : 1);
@@ -117,6 +166,8 @@ function collect(argv) {
       base: { type: 'string', default: '' },
       'base-ref': { type: 'string', default: '' },
       status: { type: 'string', default: 'rendered' },
+      'base-report': { type: 'string' },
+      'base-status': { type: 'string', default: '' },
     },
   });
   if (!o.out) throw new Error('collect needs --out');
@@ -154,6 +205,16 @@ function collect(argv) {
   }
 
   const report = o.report && existsSync(o.report) ? JSON.parse(readFileSync(o.report, 'utf8')) : null;
+  const baseReport = o['base-report'] && existsSync(o['base-report']) ? JSON.parse(readFileSync(o['base-report'], 'utf8')) : null;
+  const context = { baseStatus: o['base-status'], baseReport, headTests: snapshotTests(report) };
+  const unavailable = [];
+  for (const name of [...added]) {
+    const reason = classifyMissing(name, context);
+    if (!reason) continue;
+    added.splice(added.indexOf(name), 1);
+    unavailable.push({ name, reason });
+  }
+
   const manifest = {
     pr: o.pr,
     head: o.head,
@@ -161,12 +222,14 @@ function collect(argv) {
     baseRef: o['base-ref'],
     status: o.status !== 'rendered' ? o.status : report ? 'rendered' : 'no-report',
     total: report?.stats ? report.stats.expected + report.stats.unexpected + report.stats.flaky : null,
+    baseStatus: o['base-status'],
     changed: order(changed),
     added: order(added),
+    unavailable: order(unavailable.map((u) => u.name)).map((name) => unavailable.find((u) => u.name === name)),
     failures: renderFailures(report),
   };
   writeFileSync(path.join(o.out, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
-  console.log(`changed ${changed.length}, added ${added.length}, failures ${manifest.failures.length}`);
+  console.log(`changed ${changed.length}, added ${added.length}, before unavailable ${unavailable.length}, failures ${manifest.failures.length}`);
 }
 
 const short = (sha) => (sha || '').slice(0, 7);
@@ -180,7 +243,7 @@ function images(raw, name, kinds, dir) {
 }
 
 export function renderComment(manifest, { raw, runUrl = '', dir = null } = {}) {
-  const { changed = [], added = [], failures = [] } = manifest;
+  const { changed = [], added = [], unavailable = [], failures = [] } = manifest;
   const lines = [MARKER, '### Before / after'];
   const range = `\`${manifest.baseRef || 'base'}\` @ \`${short(manifest.base)}\` → \`${short(manifest.head)}\``;
 
@@ -188,18 +251,25 @@ export function renderComment(manifest, { raw, runUrl = '', dir = null } = {}) {
     lines.push('', `Storybook did not build at ${range}, so nothing could be rendered.`);
   } else if (manifest.status === 'no-report') {
     lines.push('', `The visual suite produced no report at ${range}.`);
-  } else if (!manifest.total && !changed.length && !added.length) {
+  } else if (!manifest.total && !changed.length && !added.length && !unavailable.length) {
     // An all-clear needs something to have been compared.
     lines.push('', `The visual suite compared nothing at ${range}${failures.length ? '; the errors are below' : ''}.`);
-  } else if (!changed.length && !added.length) {
+  } else if (!changed.length && !added.length && !unavailable.length) {
     lines.push('', `No asserted story renders differently: ${range}${manifest.total ? `, ${manifest.total} captures compared` : ''}.`);
   } else {
-    lines.push('', `${range}: **${changed.length}** changed, **${added.length}** new${manifest.total ? `, of ${manifest.total} captures` : ''}. Rendered in the pinned image against the merge base's render.`);
+    const missing = unavailable.length ? `, **${unavailable.length}** with no before to compare` : '';
+    lines.push('', `${range}: **${changed.length}** changed, **${added.length}** new${missing}${manifest.total ? `, of ${manifest.total} captures` : ''}. Rendered in the pinned image against the merge base's render.`);
+  }
+  if (manifest.baseStatus === 'unavailable') {
+    lines.push('', 'The merge base did not install or build, so no case has a "before": nothing below is known to be new.');
+  } else if (manifest.baseStatus === 'render-failed') {
+    lines.push('', 'Part of the merge base\'s render failed; a case whose before is missing for that reason is marked, not counted as new.');
   }
 
   const entries = [
     ...changed.map((name) => ({ name, kinds: ['before', 'after'], extra: true })),
     ...added.map((name) => ({ name, kinds: ['after'], label: 'new' })),
+    ...unavailable.map(({ name, reason }) => ({ name, kinds: ['after'], label: `before unavailable: ${reason}` })),
   ];
   entries.forEach((entry, i) => {
     const title = `\`${entry.name}\`${entry.label ? ` · ${entry.label}` : ''}`;
