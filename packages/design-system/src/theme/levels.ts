@@ -312,14 +312,19 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     },
     accent: {
       primary: '#1450d7', // palette.blue
-      secondary: '#006b2e', // palette.green
-      tertiary: '#bd0010', // palette.red
+      // Were palette.green and palette.red, which are intent.success and
+      // intent.danger: a default Button painted in tertiary read as destructive.
+      // Violet and pink: neither is near green, and the nearest status colour to
+      // either is 0.118 away.
+      secondary: '#7d00f4', // palette.violet
+      tertiary: '#b4006c', // palette.pink
       quiet: '#6a6252',
     },
     intent: {
       info: '#1450d7',
       success: '#006b2e',
-      warning: '#974503',
+      // Was palette.orange, 0.100 from danger: brown beside red. Yellow is 0.187.
+      warning: '#705a00', // palette.yellow
       danger: '#bd0010',
     },
     delta: {
@@ -334,14 +339,14 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     },
     accentHue: {
       primary: 'blue',
-      secondary: 'green',
-      tertiary: 'red',
+      secondary: 'violet',
+      tertiary: 'pink',
       quiet: 'neutral',
     },
     intentHue: {
       info: 'blue',
       success: 'green',
-      warning: 'orange',
+      warning: 'yellow',
       danger: 'red',
     },
     deltaHue: {
