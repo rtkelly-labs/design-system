@@ -17,7 +17,7 @@ under `packages/design-system/docs/applied-evaluation/`. The decision board live
 |---|---|---|
 | D1 | `quiet` button: 2px neutral border, no fill, hard shadow on hover only. It is the new default variant | Every app had row actions louder than the data |
 | D2 | `secondary` becomes an `edge-strong` outline with a 4px hard shadow, no ink fill | The filled secondary was louder than primary |
-| D3 | `danger` variant: danger outline and text, filled on hover or focus. A `ButtonGroup` warns in development when two same-hue buttons sit together | `accent.tertiary` and `intent.danger` are the same hue on both levels, and `tertiary` was the default |
+| D3 | `danger` variant: danger outline and text, filled on hover or focus. A `ButtonGroup` warns in development when two same-hue buttons sit together | `accent.tertiary` and `intent.danger` were the same hue on both levels, and `tertiary` was the default. Since the alias change they differ, and the rule guards against a Level that brings the collision back |
 | D4 | `xs` 28px, icon-only 32px, `icon-touch` 40px | WCAG 2.5.8 needs 24px; 2.5.5 asks for 44px |
 | D5 | Paper prints in Sketch's roles, with `print-color-adjust: exact` | Midnight printed at 1.0–3.3:1 with backgrounds off. Print picks a Level rather than adding a palette (ADR 0004) |
 | D6 | Multi-select rows use an opaque accent tint at 3:1 or more. A single current item (nav, SegmentedControl, selected day) uses a solid accent fill with inverse text | Surface-step selection was 1.03–1.11:1 and failed WCAG 1.4.11 |

@@ -44,9 +44,6 @@ const STORIES = path.join(HERE, 'stories');
 const EXAMPLES = path.resolve(HERE, '../../../apps/site/src/examples');
 const SAMPLES = ['kanban', 'inbox', 'settings', 'calendar', 'editor'] as const;
 
-/** A story whose group collides on purpose, to show the dev warning. */
-const COLLISION_EXAMPLE = 'Collision example';
-
 function walk(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
@@ -170,18 +167,11 @@ describe('the danger hue rule over stories and samples', () => {
     }
   });
 
-  it('finds no collision in any story, except the deliberate example', () => {
+  it('finds no collision in any story', () => {
     const bad = stories
-      .filter((r) => r.label !== COLLISION_EXAMPLE)
       .filter((r) => findHueCollisions(r.roles).length > 0)
       .map((r) => `${r.file} ${r.label}`);
     expect(bad).toEqual([]);
-  });
-
-  it('keeps the deliberate collision example colliding, so its caption stays true', () => {
-    const example = stories.find((r) => r.label === COLLISION_EXAMPLE);
-    expect(example).toBeDefined();
-    expect(findHueCollisions(example?.roles ?? []).length).toBe(1);
   });
 
   it.each(SAMPLES)('finds no collision in the %s sample', (name) => {
@@ -211,7 +201,9 @@ describe('the default footers', () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
-  it('warns when a caller-supplied footer pairs danger with a same-hue button', () => {
+  it('raises no warning for a caller-supplied footer pairing danger with tertiary', () => {
+    // No accent shares a hue with danger on either Level; the warning path is
+    // exercised against a Level that does in buttonHues.collision.test.tsx.
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     render(
       <Modal
@@ -228,6 +220,6 @@ describe('the default footers', () => {
         body
       </Modal>,
     );
-    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).not.toHaveBeenCalled();
   });
 });
