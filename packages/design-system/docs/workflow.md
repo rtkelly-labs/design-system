@@ -12,8 +12,10 @@ The rules in `AGENTS.md` § *Conventions*, with the reasoning and the incidents 
 2. **Delete Branch on Merge**: Feature branches must be automatically or manually deleted immediately upon merge into `main`.
 3. **Linear History**: Maintain a strictly linear history. Rebase feature branches onto `main` before merging; no merge commits allowed.
 4. **Publishing (npm, trusted publishing)**:
-   - Stable releases publish automatically from pushes to `main` via `publish-package.yml`, using npm **Trusted Publishing** (OIDC) — no tokens anywhere. Bump `package.json` version in the PR; the workflow skips already-published versions.
-   - Dev prereleases: comment **`/publish-dev`** on a PR to publish `<version>-dev.<pr>.<sha>` under the `dev` dist-tag (`publish-dev-command.yml` dispatches the trusted workflow on the PR branch). Consumers test with `pnpm add @rtkelly-labs/design-system@dev`.
+   - CI never makes a version public. `publish-package.yml` runs `npm stage publish` with npm **Trusted Publishing** (OIDC) — no tokens anywhere — and a staged version becomes public only when a maintainer approves it with 2FA: `npm stage approve <stage-id>`, or the Staged Packages tab on npmjs.com. `npm stage list @rtkelly-labs/design-system` shows what is waiting; `npm stage reject <stage-id>` discards one.
+   - Stable releases are staged automatically from pushes to `main`. Bump `package.json` version in the PR; the workflow skips versions that are already public or already staged. The `v<version>` tag is created by a run of the commit that carries that version, after the approval: rerun that version's own workflow run from the Actions tab. A later push tags it only while `main` still carries the same version. Creating the tag starts `reports.yml` on it, which attaches the Design Manifesto and the Compendium (HTML and PDF) to the GitHub release; those files are release assets and are never in the npm tarball.
+   - Dev prereleases: comment **`/publish-dev`** on a PR to stage `<version>-dev.<pr>.<sha>` under the `dev` dist-tag (`publish-dev-command.yml` dispatches the trusted workflow on the PR branch, which comments the stage id on the PR). Once approved, consumers test with `pnpm add @rtkelly-labs/design-system@dev`.
+   - The trust relationship on npmjs.com allows stage publish only, so a workflow edit that restores `npm publish` is refused by the registry.
    - The Tailwind contract consumers import is **`theme.css`** (`@theme` tokens, per-level and polarity variants, `@source`) — now **generated** from `src/theme/levels.ts`; `styles.css` layers fonts + global resets on top. There is no JS tailwind preset — do not reintroduce one.
 5. **No Golden Images** — the reasoning is [ADR 0009](./adr/0009-no-golden-images.md), and the operating reference is [`docs/visual-regression.md`](./visual-regression.md); these are the rules:
    - Nothing is asserted against a committed image, and `tests/__snapshots__/` is gitignored. 229 baselines and the `/update-snapshots` workflows were removed because re-baselining was the slowest step in landing a change, for people and for agents, on a pre-release package.
@@ -86,9 +88,7 @@ The rules in `AGENTS.md` § *Conventions*, with the reasoning and the incidents 
    - `pnpm typecheck`
    - `pnpm test:coverage` (unit and V8 coverage — see "Unit Tests" below)
    - `pnpm build`
-   - `pnpm check:bundle-size` (built bundle and CSS stay within raw and gzip byte budgets)
-   - `pnpm check:dep-cost` (what each runtime dependency costs a consumer, against a recorded baseline)
-   - `pnpm check:import-cost` (what a consumer pays for a subset of imports — `Button` alone, one Base UI control, the blog's twelve names — against recorded ceilings)
+   - `pnpm check:import-graph` (what a subset of imports reaches — `Button` alone, one Base UI control, the blog's twelve names — and no `export *` or side-effect-only import in `dist/`)
    - `pnpm check:api` (the published type surface matches `api/index.d.ts`)
    - `pnpm build-storybook`
    - `pnpm test:visual` (Linux CI)

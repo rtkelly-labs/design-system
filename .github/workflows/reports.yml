@@ -13,6 +13,13 @@ name: Reports
 #     a CreationDate and is never byte-compared);
 #   - a `v*` tag attaches all four files to the GitHub release, built from the
 #     tagged commit, so a release carries the system's own printed specification.
+#     The release tag is created by publish-package.yml with the workflow token,
+#     which starts no `push` workflow, so that workflow dispatches this one on
+#     the tag. `gh workflow run reports.yml --ref v<version>` does the same by
+#     hand, for a tag that was made before this was wired up.
+#
+# The files are GitHub release assets and run artifacts only. They are never in
+# the npm tarball: the package's `files` list does not reach this directory.
 #
 # The PDFs are made here and nowhere else. Printing needs Chromium, which the
 # Vercel build does not have; the pinned Playwright image does.

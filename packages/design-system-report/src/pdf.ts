@@ -42,7 +42,7 @@ interface Browser {
 }
 
 interface ChromiumLauncher {
-  launch(): Promise<Browser>;
+  launch(options?: { executablePath?: string }): Promise<Browser>;
   executablePath?(): string;
 }
 
@@ -176,7 +176,11 @@ export async function htmlToPdf(
 ): Promise<PdfResult> {
   const absolute = path.resolve(htmlPath);
   const { chromium } = resolvePlaywright(path.dirname(absolute));
-  const browser = await chromium.launch();
+  // `DS_REPORT_CHROMIUM` names a Chromium to print with when the installed
+  // playwright has no browser of its own version downloaded: a cloud agent
+  // session ships one browser, at a fixed path, for every project.
+  const executablePath = process.env.DS_REPORT_CHROMIUM || undefined;
+  const browser = await chromium.launch(executablePath ? { executablePath } : undefined);
   try {
     const page = await browser.newPage();
     await page.goto(new URL(`file://${absolute}`).href, { waitUntil: 'load' });

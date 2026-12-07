@@ -20,9 +20,16 @@ name: Full Regression
 # Commits pushed with `GITHUB_TOKEN` (a bot's commit) start no workflow, so
 # they get no status and the PR waits. Remove and re-add the label to run the
 # gate on them.
+#
+# In the merge queue it runs nothing. The queue only takes a PR whose head
+# already has `regression` green, and `ci.yml` runs in full on the queue commit
+# (a `merge_group` event is not `pull_request`, so it gets the whole matrix).
+# The `queue` job below only copies the PR's verdict onto that commit, since a
+# required status has to be on the commit the queue is testing.
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
+  merge_group:
 
 # `STATUS_CONTEXT` by that name: `repo-governance check-names` reads it to know
 # the required `regression` check exists, since a status has no job name.
@@ -36,6 +43,7 @@ jobs:
   # some other label changes nothing and posts nothing.
   gate:
     name: gate
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -127,3 +135,24 @@ jobs:
             -f state="${state}" -f context="${STATUS_CONTEXT}" -f description="${description}" \
             -f target_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" >/dev/null
           echo "${STATUS_CONTEXT}: ${state} — ${description}"
+
+  # The merge queue's commit. See the note under `on:`.
+  queue:
+    name: gate
+    if: github.event_name == 'merge_group'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      statuses: write
+    steps:
+      - name: Report the verdict
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.merge_group.head_sha }}
+        run: |
+          set -euo pipefail
+          description="Passed on the pull request; ci runs in full on this commit"
+          gh api "repos/${GITHUB_REPOSITORY}/statuses/${SHA}" \
+            -f state=success -f context="${STATUS_CONTEXT}" -f description="${description}" \
+            -f target_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" >/dev/null
+          echo "${STATUS_CONTEXT}: success — ${description}"
