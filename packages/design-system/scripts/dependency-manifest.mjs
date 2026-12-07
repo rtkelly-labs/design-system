@@ -2,11 +2,8 @@
 /**
  * Why every dependency exists, and where it belongs — the single copy.
  *
- * Extracted from `check-deps.mjs` so that `analyse-dep-cost.mjs` can join a
- * measured byte cost to the stated reason without either script owning half of
- * the answer. A dependency's reason and its price belong in one row; keeping
- * the reason here is what lets the cost report print them together instead of
- * asking a reader to hold two files in their head.
+ * Read by `check-deps.mjs`, which fails on a dependency declared without a
+ * reason here or in the wrong section.
  *
  * `kind` is the section the package must be declared in:
  *   runtime — `dependencies`; shipped and imported by the compiled bundle
@@ -179,7 +176,7 @@ export const MANIFEST = {
   },
   esbuild: {
     kind: 'dev',
-    why: 'Measures what each runtime dependency costs a consumer, for `check:dep-cost`. Pinned to the version `tsup` already resolves, so the measurement runs through the same bundler that produces `dist/` rather than a second one that would disagree with it.',
+    why: 'Bundles consumer import sets through the package name, for `check:import-graph`. Pinned to the version `tsup` already resolves, so the measurement runs through the same bundler that produces `dist/` rather than a second one that would disagree with it.',
   },
   jsdom: { kind: 'dev', why: 'DOM environment for the unit suite; the hooks under test read `document` and `navigator`.' },
 };

@@ -54,6 +54,11 @@
  * above, and the two would be the same rule. `dark:` still spans polarity
  * rather than naming a level, which is why it survives the collapse. */
 
+/* `shape:` — inside the nearest `data-render="shape"`, content draws as
+   fixed-size placeholders (`src/lib/shape.ts`, ADR 0008). */
+
+@custom-variant shape (&:where([data-render="shape"], [data-render="shape"] *):not(:where([data-render="shape"] [data-render]:not([data-render="shape"]), [data-render="shape"] [data-render]:not([data-render="shape"]) *):not(:where([data-render="shape"] [data-render]:not([data-render="shape"]) [data-render="shape"], [data-render="shape"] [data-render]:not([data-render="shape"]) [data-render="shape"] *):not(:where([data-render="shape"] [data-render]:not([data-render="shape"]) [data-render="shape"] [data-render]:not([data-render="shape"]), [data-render="shape"] [data-render]:not([data-render="shape"]) [data-render="shape"] [data-render]:not([data-render="shape"]) *)))));
+
 /* ==========================================================================
    Utility surface
    ==========================================================================

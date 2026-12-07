@@ -14,6 +14,7 @@ import {
 import type { ElementType, HTMLAttributes, ReactNode } from 'react';
 import { Menu as MenuIcon } from 'lucide-react';
 import { recipe } from '../lib/recipe';
+import { shapeClass } from '../lib/shape';
 import { Button } from './Button';
 import { Drawer } from './Drawer';
 
@@ -311,7 +312,7 @@ const navStyles = recipe({
       'flex w-full items-center gap-2.5 border-2 px-3 py-2 text-left font-bold uppercase no-underline',
     iconFrame: 'inline-flex shrink-0',
     icon: 'h-4 w-4',
-    label: 'min-w-0 flex-1 truncate',
+    label: `min-w-0 flex-1 truncate ${shapeClass('label')}`,
     group: 'flex items-center gap-2.5 px-3 py-2 font-bold uppercase text-content-muted',
   },
   variants: {
@@ -378,7 +379,7 @@ export const AppSidebarNav = forwardRef<HTMLElement, AppSidebarNavProps>(functio
             <Icon className={styles.icon()} />
           </span>
         )}
-        <span className={styles.label()}>{item.label}</span>
+        <span data-shape="label" className={styles.label()}>{item.label}</span>
         {item.badge}
       </>
     );
@@ -413,7 +414,7 @@ export const AppSidebarNav = forwardRef<HTMLElement, AppSidebarNavProps>(functio
   const renderList = (list: readonly AppNavItem[], depth: number) => (
     <ul className={depth === 0 ? styles.list() : styles.nested()}>
       {list.map((item) => (
-        <li key={item.id}>
+        <li key={item.id} data-slot="app-sidebar-nav-item">
           {renderEntry(item)}
           {item.items && item.items.length > 0 && renderList(item.items, depth + 1)}
         </li>
