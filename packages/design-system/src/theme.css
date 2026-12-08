@@ -230,21 +230,25 @@
   --ds-control-xs-size: 0.75rem;
   --ds-control-xs-leading: 1rem;
   --ds-control-xs-glyph: 0.75rem;
+  --ds-control-xs-gap: 0.25rem;
   --ds-control-sm-height: 2rem;
   --ds-control-sm-inset: 0.75rem;
   --ds-control-sm-size: 0.875rem;
   --ds-control-sm-leading: 1.25rem;
   --ds-control-sm-glyph: 0.875rem;
+  --ds-control-sm-gap: 0.5rem;
   --ds-control-md-height: 2.5rem;
   --ds-control-md-inset: 1rem;
   --ds-control-md-size: 1rem;
   --ds-control-md-leading: 1.5rem;
   --ds-control-md-glyph: 1rem;
+  --ds-control-md-gap: 0.75rem;
   --ds-control-lg-height: 3rem;
   --ds-control-lg-inset: 1.25rem;
   --ds-control-lg-size: 1.125rem;
   --ds-control-lg-leading: 1.75rem;
   --ds-control-lg-glyph: 1.25rem;
+  --ds-control-lg-gap: 1rem;
 }
 
 @theme {
@@ -288,6 +292,7 @@
   --text-control-xs: var(--ds-control-xs-size);
   --text-control-xs--line-height: var(--ds-control-xs-leading);
   --size-control-xs-glyph: var(--ds-control-xs-glyph);
+  --gap-control-xs: var(--ds-control-xs-gap);
   --height-control-sm: var(--ds-control-sm-height);
   --width-control-sm: var(--ds-control-sm-height);
   --min-width-control-sm: var(--ds-control-sm-height);
@@ -295,6 +300,7 @@
   --text-control-sm: var(--ds-control-sm-size);
   --text-control-sm--line-height: var(--ds-control-sm-leading);
   --size-control-sm-glyph: var(--ds-control-sm-glyph);
+  --gap-control-sm: var(--ds-control-sm-gap);
   --height-control-md: var(--ds-control-md-height);
   --width-control-md: var(--ds-control-md-height);
   --min-width-control-md: var(--ds-control-md-height);
@@ -302,6 +308,7 @@
   --text-control-md: var(--ds-control-md-size);
   --text-control-md--line-height: var(--ds-control-md-leading);
   --size-control-md-glyph: var(--ds-control-md-glyph);
+  --gap-control-md: var(--ds-control-md-gap);
   --height-control-lg: var(--ds-control-lg-height);
   --width-control-lg: var(--ds-control-lg-height);
   --min-width-control-lg: var(--ds-control-lg-height);
@@ -309,6 +316,57 @@
   --text-control-lg: var(--ds-control-lg-size);
   --text-control-lg--line-height: var(--ds-control-lg-leading);
   --size-control-lg-glyph: var(--ds-control-lg-glyph);
+  --gap-control-lg: var(--ds-control-lg-gap);
+}
+
+/* The current control step — what a control given no `size` reads (ADR 0012).
+ * `data-control-size` on any element sets it for the subtree; the nearest
+ * declaration wins, by inheritance. */
+
+:root, [data-control-size="md"] {
+  --ds-control-height: var(--ds-control-md-height);
+  --ds-control-inset: var(--ds-control-md-inset);
+  --ds-control-size: var(--ds-control-md-size);
+  --ds-control-leading: var(--ds-control-md-leading);
+  --ds-control-glyph: var(--ds-control-md-glyph);
+  --ds-control-gap: var(--ds-control-md-gap);
+}
+
+[data-control-size="xs"] {
+  --ds-control-height: var(--ds-control-xs-height);
+  --ds-control-inset: var(--ds-control-xs-inset);
+  --ds-control-size: var(--ds-control-xs-size);
+  --ds-control-leading: var(--ds-control-xs-leading);
+  --ds-control-glyph: var(--ds-control-xs-glyph);
+  --ds-control-gap: var(--ds-control-xs-gap);
+}
+
+[data-control-size="sm"] {
+  --ds-control-height: var(--ds-control-sm-height);
+  --ds-control-inset: var(--ds-control-sm-inset);
+  --ds-control-size: var(--ds-control-sm-size);
+  --ds-control-leading: var(--ds-control-sm-leading);
+  --ds-control-glyph: var(--ds-control-sm-glyph);
+  --ds-control-gap: var(--ds-control-sm-gap);
+}
+
+[data-control-size="lg"] {
+  --ds-control-height: var(--ds-control-lg-height);
+  --ds-control-inset: var(--ds-control-lg-inset);
+  --ds-control-size: var(--ds-control-lg-size);
+  --ds-control-leading: var(--ds-control-lg-leading);
+  --ds-control-glyph: var(--ds-control-lg-glyph);
+  --ds-control-gap: var(--ds-control-lg-gap);
+}
+
+@theme inline {
+  --height-control: var(--ds-control-height);
+  --width-control: var(--ds-control-height);
+  --padding-control: var(--ds-control-inset);
+  --text-control: var(--ds-control-size);
+  --text-control--line-height: var(--ds-control-leading);
+  --size-control-glyph: var(--ds-control-glyph);
+  --gap-control: var(--ds-control-gap);
 }
 
 /* Looping animations — `animate-ds-step`, `-step-slow`, `-march`, `-march-slow`, `-blink`, `-spin`, `-spin-slow`, `-pulse`, `-track`.

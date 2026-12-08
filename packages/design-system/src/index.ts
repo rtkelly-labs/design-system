@@ -10,6 +10,7 @@ export {
   CSS_MEDIUM,
   MEDIA_DEFINITIONS,
   CONTROL_SIZES,
+  CONTROL_SIZE_ATTRIBUTE,
   isMedium,
 } from './theme/media';
 export type {

@@ -142,6 +142,17 @@ describe('the control-height scale (ADR 0011)', () => {
     }
   });
 
+  it("takes each step's gap from its Medium's own spacing scale, rising with the step (ADR 0012)", () => {
+    for (const medium of MEDIA) {
+      const def = MEDIA_DEFINITIONS[medium];
+      const gaps = CONTROL_SIZES.map((size) => def.control[size].gap);
+      for (const [i, gap] of gaps.entries()) {
+        expect(def.spacing, `${medium} ${CONTROL_SIZES[i]}`).toContain(gap);
+        if (i > 0) expect(gap, `${medium} ${CONTROL_SIZES[i]}`).toBeGreaterThan(gaps[i - 1]);
+      }
+    }
+  });
+
   it('puts every web height on the 4px grid', () => {
     for (const size of CONTROL_SIZES) {
       expect((MEDIA_DEFINITIONS.web.control[size].height * 16) % 4, size).toBe(0);
