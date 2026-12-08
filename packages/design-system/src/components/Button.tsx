@@ -75,18 +75,20 @@ export interface ButtonLabelledSize {
    * declares `lg` on its container.
    */
   size?: ControlSize;
+  /** Not a square: see {@link ButtonSquare}, which requires an accessible name. */
+  square?: false;
+}
+
+/** A square of the control scale, the inherited step's by default. */
+export interface ButtonSquare {
+  /** The step of the square — an override, as on a labelled button. Unset, the container's step. */
+  size?: ControlSize;
   /**
    * Draw the button as a square of its step, for a glyph with no label — the
    * inherited step's square when `size` is unset. Requires `aria-label`: a
    * square holds a glyph, and a glyph is not a name. Prefer this to the fixed
    * `icon-*` sizes inside a container, which do not follow it.
    */
-  square?: boolean;
-}
-
-/** A square of the control scale, the inherited step's by default. */
-export interface ButtonSquare {
-  size?: ControlSize;
   square: true;
   /** The accessible name. Required: a square button has no visible text. */
   'aria-label': string;

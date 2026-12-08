@@ -203,7 +203,7 @@ and every inline control takes a step of it — see
   picks for itself, and two controls only agree by coincidence.
 - **`md` is every control's default**, so a `Button`, an `Input` and a `Select` given no size are
   one height. `Button`, `Input`, `Select` and `TimeRangePicker` take any step; `FilterBar` and
-  `Pagination` sit on `md`.
+  `Pagination` take their container's.
 - **A row picks one step.** Two steps on one line cannot align, and the check says so.
 - **A label beside a control sits on its centre line** — `labelPlacement="beside"` on `Input` and
   `Select`. In a stacked form the label stays above, the row bottom-aligns, and the controls, being

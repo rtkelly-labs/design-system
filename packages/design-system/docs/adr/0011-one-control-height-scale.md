@@ -44,7 +44,8 @@ differently.
 3. **Every inline control offers every step, and defaults to `md`** (since 0012, to its
    container's step, which is `md` outside any container). `Button` (and its icon
    squares: `icon-xs`, `icon`, `icon-touch`, `icon-lg`), `Input`, `Select`, `TimeRangePicker`.
-   `FilterBar` and `Pagination` sit on `md`. Two controls that are not told a size agree.
+   `FilterBar` and `Pagination` sit on `md` (since 0012, on their container's step). Two controls
+   that are not told a size agree.
 4. **A row picks one step.** Mixing steps on one line is a misalignment by construction, and the
    check reports it as one. *Who* picks it — the container, with a control's `size` as an
    override — is [`0012`](./0012-the-container-owns-composition.md).

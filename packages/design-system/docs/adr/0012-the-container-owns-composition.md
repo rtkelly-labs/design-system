@@ -92,14 +92,30 @@ none tied to the size of what they space.
 - **Shapes (0008).** A primitive renders no content, so it carries a `data-slot` and no
   `data-shape`. In shape mode it keeps its gap and alignment, which is the point: the shape of a row
   is its spacing.
-- **Server components.** No React context. The primitives carry no `'use client'`, import nothing
-  but `cn`, and so add nothing to a server-rendered page's client graph.
+- **Server components.** No React context. The primitives carry no `'use client'` and import only
+  `recipe` and the control-step constants, so they add nothing to a server-rendered page's client
+  graph (`check:import-graph`, and the client-boundary test, which fails a module marked client
+  without needing it). `ButtonGroup` stays a client component for its hue rule; it takes
+  `controlSize` too.
 - **Tiers (#498).** The primitives pass #498's atom test to the letter (one element, no other system
   component), but they place rather than draw, and Atomic Design has no layout tier. Filed as atoms,
   marked doubtful; whether they get a tier of their own is the owner's.
 - **CSS surface.** The attribute rules are custom-property declarations generated into `theme.css`
   by `build-tokens.mjs`, which `check:css` does not scan and `tokens:check` holds. No class rule is
   added to any stylesheet.
+- **Gates a new component owes.** A root `data-slot` each (`inline`, `stack`, `toolbar`, with
+  `toolbar-start` and `toolbar-end`; `api/slots.txt`), a co-located unit test, a JSDoc, a
+  Foundations story page with three captioned samples, a row in the visual tables (rule 7) and a
+  compendium plate. Shape outlines that pass through a migrated component gain the primitive's slot
+  (`page-header > toolbar > toolbar-start > inline > [title]`).
+- **Responsive.** A row wraps by default and each line keeps its alignment; a `Toolbar`'s trailing
+  cluster wraps under its leading one and keeps to the end. A page header's icon and title are one
+  cluster that never wraps apart.
+- **Consumers.** Nothing moves for a page that declares no step: `:root` is `md`. The samples
+  repository's kanban and editor rows are the motivating failures and migrate by declaring the
+  step on the row and deleting per-control sizes; `apps/site` and the blog use the same
+  components and need no change unless they want a step other than `md`. A dialog footer a
+  consumer fills is now `sm`, which is the one visible change.
 
 ## How it is held
 
@@ -121,6 +137,10 @@ none tied to the size of what they space.
 - `Button`, `Input`, `Select`, `TimeRangePicker`, `FilterBar` and `Pagination` read the current step
   when given no size. Nothing moves on a page with no container. `Button` gains `square`, the icon
   square of the current step; the fixed icon sizes stay.
+- Two things a `Button` still decides in script, from an explicit `size` only: its smaller hover
+  lift (`shadow-hard-sm` at `xs`, `sm` and the icon squares) and its smaller pending spinner. An
+  unsized button in an `xs` or `sm` container takes the `md` ones. Moving both onto the current
+  step is a follow-up.
 - `Modal`, `AlertDialog` and `Drawer` declare `sm` on their footer instead of on their own Close,
   so a caller's footer buttons are `sm` without being told (they were `md`, beside an `sm` default).
   `PageHeader`'s title line is a `Toolbar` with an `actions` slot; `AppShell`'s top bar,

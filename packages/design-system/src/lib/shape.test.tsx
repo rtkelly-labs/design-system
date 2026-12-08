@@ -105,7 +105,7 @@ describe('captureShape', () => {
 
     // The title's line is a Toolbar (ADR 0012): layout, so slotted but unshaped.
     expect(outline(container)).toBe(
-      ['(root)', '  page-header', '    toolbar', '      toolbar-start', '        [title]', '    [phrase]'].join('\n'),
+      ['(root)', '  page-header', '    toolbar', '      toolbar-start', '        inline', '          [title]', '    [phrase]'].join('\n'),
     );
   });
 

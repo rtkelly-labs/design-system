@@ -215,8 +215,9 @@ export const Scale: Story = {
 };
 
 /**
- * The composites that size themselves to the `md` step: `FilterBar` and
- * `Pagination`, each beside the controls they usually share a line with.
+ * The composites `FilterBar` and `Pagination`, each beside the controls they
+ * usually share a line with. Both take their container's step (ADR 0012); here
+ * none is declared, so it is `md`.
  */
 export const Composites: Story = {
   render: () => (
@@ -369,13 +370,15 @@ function measured(
     expect = 'aligned',
     step,
     baseline = false,
-  }: { expect?: 'aligned' | 'flagged' | 'wraps'; step?: ControlSize; baseline?: boolean } = {},
+    wraps = false,
+  }: { expect?: 'aligned' | 'flagged' | 'wraps'; step?: ControlSize; baseline?: boolean; wraps?: boolean } = {},
 ) {
   return {
     'data-control-row': expect,
     'data-row-name': name,
     ...(step ? { 'data-expect-step': step } : {}),
     ...(baseline ? { 'data-row-mode': 'baseline' } : {}),
+    ...(wraps ? { 'data-row-wraps': '' } : {}),
   };
 }
 
@@ -653,7 +656,7 @@ export const Phone: Story = {
       <Toolbar
         label="Board, mixed"
         controlSize="sm"
-        {...measured('toolbar wrapped, one control xs', { expect: 'flagged' })}
+        {...measured('toolbar wrapped, one control xs', { expect: 'flagged', wraps: true })}
         actions={
           <>
             <Button size="xs">CLEAR</Button>

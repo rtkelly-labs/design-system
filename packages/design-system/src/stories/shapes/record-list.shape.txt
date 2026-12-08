@@ -16,7 +16,8 @@
         page-header
           toolbar
             toolbar-start
-              [title]
+              inline
+                [title]
           [phrase]
         stat-card ×3
           statcard-header

@@ -24,6 +24,8 @@ import { CONTROL_SIZES, MEDIA_DEFINITIONS } from '../src/theme/media';
  * - `data-expect-step="sm"` — every control is that step's *absolute* height.
  *   A row whose container declares the step would still agree with itself if
  *   inheritance broke and every control fell back to `md`; this is what fails.
+ * - `data-row-wraps` — the row may wrap without that being a finding: for the
+ *   flagged twin of a `wraps` row, which must be caught for something else.
  * - `data-row-mode="baseline"` — marks in running text: the row's direct
  *   children must share a first text baseline, measured on a zero-height probe
  *   placed in the text itself, not on boxes.
@@ -171,6 +173,9 @@ export async function measureControlRows(page: Page): Promise<RowReport[]> {
         const declared = row.getAttribute('data-control-row');
         const expect = declared === 'flagged' ? 'flagged' : declared === 'wraps' ? 'wraps' : 'aligned';
         const step = row.getAttribute('data-expect-step');
+        // A flagged twin of a wrapping row may wrap too: what it is flagged for
+        // has to be something other than the wrapping.
+        const mayWrap = expect === 'wraps' || row.hasAttribute('data-row-wraps');
         const mode = row.getAttribute('data-row-mode') === 'baseline' ? 'baseline' : 'centre';
 
         if (mode === 'baseline') {
@@ -228,7 +233,7 @@ export async function measureControlRows(page: Page): Promise<RowReport[]> {
         // Every row is written to sit on one line at the desktop viewport. A
         // row that wraps compares each control with itself and proves nothing.
         for (const m of stray) findings.push(`${describe(m)} sits on no line of controls`);
-        if (expect !== 'wraps' && lines.length > 1) {
+        if (!mayWrap && lines.length > 1) {
           findings.push(`wraps onto ${lines.length} lines: ${lines.map((l) => l.controls.map(describe).join(' + ')).join(' / ')}`);
         }
         if (expect === 'wraps' && lines.length < 2) {

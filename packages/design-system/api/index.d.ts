@@ -561,11 +561,13 @@ interface ButtonLabelledSize {
 
     size?: ControlSize;
 
-    square?: boolean;
+    square?: false;
 }
 
 interface ButtonSquare {
+
     size?: ControlSize;
+
     square: true;
 
     'aria-label': string;

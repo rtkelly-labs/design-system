@@ -4,6 +4,7 @@ import { accentTextClass } from '../lib/accentClasses';
 import { shapeClass } from '../lib/shape';
 import type { AccentToken } from '../lib/theme';
 import type { ControlSize } from '../theme/media';
+import { Inline } from './Inline';
 import { Toolbar } from './Toolbar';
 
 
@@ -57,15 +58,18 @@ export function PageHeader({
   return (
     <header data-slot="page-header" className={cn('bg-surface-raised px-6 pt-8 pb-10', className)}>
       {/* The title's line is a toolbar: the title leads, the actions trail on
-          its centre line (ADR 0012). 16px between icon and title, as before. */}
-      <Toolbar className="mb-4" gap="lg" controlSize={controlSize} actions={actions}>
-        {Icon && <Icon className={cn('h-10 w-10', accentText)} />}
-        <h1
-          data-shape="title"
-          className={cn('font-display text-4xl font-bold uppercase text-content-primary md:text-6xl', shapeClass('title'))}
-        >
-          [ {title} ]
-        </h1>
+          its centre line (ADR 0012) and wrap under it on a phone. The icon and
+          the title are one cluster that never wraps apart, 16px apart as before. */}
+      <Toolbar className="mb-4" controlSize={controlSize} actions={actions}>
+        <Inline gap="lg" wrap={false}>
+          {Icon && <Icon className={cn('h-10 w-10', accentText)} />}
+          <h1
+            data-shape="title"
+            className={cn('font-display text-4xl font-bold uppercase text-content-primary md:text-6xl', shapeClass('title'))}
+          >
+            [ {title} ]
+          </h1>
+        </Inline>
       </Toolbar>
       {subtitle && (
         <p data-shape="phrase" className={cn('mt-4 font-mono text-lg text-content-muted', shapeClass('phrase'))}>
