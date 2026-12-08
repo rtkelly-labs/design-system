@@ -18,29 +18,31 @@ name: Samples
 #     upload are `continue-on-error`. A PR carries the summary edition; `main`
 #     and a dispatch carry both editions.
 #
-# Not part of the `ci` aggregate, so not a required check. Add it to ci.yml's
-# `verify` if a broken sample should block merge.
+# Required: ci.yml calls this as its `samples` job and `verify` (the `ci`
+# check) fails when it does. The examples are documentation, so they must build
+# and work on every change, not only on changes to their own folder.
 #
 # Dispatch packs any design-system ref instead of this commit (`design_system`),
 # and with `compare` renders a side-by-side compendium of the two.
 
 on:
-  pull_request:
-    paths:
-      - 'packages/design-system/**'
-      - 'apps/samples/**'
-      - 'pnpm-lock.yaml'
-      - '.github/workflows/samples.yml'
-      - '.github/actions/setup/**'
-  push:
-    branches:
-      - main
-    paths:
-      - 'packages/design-system/**'
-      - 'apps/samples/**'
-      - 'pnpm-lock.yaml'
-      - '.github/workflows/samples.yml'
-      - '.github/actions/setup/**'
+  # Called by ci.yml as its `samples` job, on every pull request, push to main
+  # and merge-queue commit: the samples are part of the required `ci` check.
+  # No path filter: a required check that does not run leaves the PR waiting.
+  workflow_call:
+    inputs:
+      design_system:
+        type: string
+        required: false
+        default: ''
+      compare:
+        type: string
+        required: false
+        default: ''
+      edition:
+        type: string
+        required: false
+        default: ''
   workflow_dispatch:
     inputs:
       design_system:
@@ -60,9 +62,9 @@ on:
           - detail
         default: both
 
-concurrency:
-  group: samples-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+# No concurrency group of its own: when ci.yml calls it, ci.yml's group
+# governs, and a second group here would let `regression`'s full run cancel the
+# smoke run's samples job (or the reverse) — a required job cancelled.
 
 permissions:
   contents: read

@@ -40,7 +40,8 @@ trigger is the post-merge signal for the default branch specifically.
 | `visual` | `build-storybook`, `check:visual-coverage`, `check:docgen-props`, `check:story-conventions`, `test:visual`, `test:a11y`, `test:edges` | 430s | 25m |
 | `record` | nothing — saves the verdict key once every `visual` shard passed; not in `verify`'s `needs` | 5s | 5m |
 | `site` | builds this package, then the applied site in `apps/site` against its `dist/`: docgen, lint and the published colour scanner at zero, a typecheck and the static Next.js export | 90s | 15m |
-| `verify` | nothing — fails unless the five above succeeded | 10s | 5m |
+| `samples` | calls `samples.yml`: packs this package, installs the tarball into `apps/samples`, then its lint, colour scanner at zero, typecheck, harness tests and static export; the compendium after them is evidence | ~180s | 25m |
+| `verify` | nothing — fails unless the six above succeeded | 10s | 5m |
 
 **Check names are lowercase, snake_case, and at most two words**, taken from the
 shared lexicon in `shared-utilities` (`ci`, `build`, `test`, `lint`, `visual`,
@@ -196,16 +197,19 @@ Not done, and the next lever if the story count doubles again: sharding the
 walkthrough across runners with `--shard` and `merge-reports`. Worth roughly
 another 30s, at the cost of a merge job and three times the runner minutes.
 
-### The samples, outside `ci.yml`
+### The samples, a required part of `ci`
 
-`samples.yml` builds `apps/samples` against this package packed from the commit under test, on
-pull requests and `main` pushes that touch the package or the samples
-([ADR 0013](./adr/0013-samples-live-in-the-monorepo.md)). One job, `build`, in the pinned image:
-lint, the colour scanner at zero, a typecheck, the harness tests and the static export fail it as
-any check would; the samples compendium after them is evidence (the summary edition on a pull
-request, both on `main`), uploaded as `evidence-samples-compendium-<sha>`, and fails nothing. It is
-not in `verify`'s `needs`, so it is not a required check. `samples-parity.yml` checks weekly that the
-latest release, built from git, packs byte for byte to the registry's tarball.
+`ci.yml`'s `samples` job calls `samples.yml`, which builds `apps/samples` against this package packed
+from the commit under test ([ADR 0013](./adr/0013-samples-live-in-the-monorepo.md)), on every pull
+request, `main` push and merge-queue commit. There is no path filter: it is in `verify`'s `needs`, so
+it is part of the required `ci` check, and a required check that never runs leaves the PR waiting.
+The samples are documentation; a change anywhere in the package can break them, so they build on
+every change. One job, `build`, in the pinned image: lint, the colour scanner at zero, a typecheck,
+the harness tests and the static export fail it as any check would; the samples compendium after them
+is evidence (the summary edition on a pull request, both on `main`), uploaded as
+`evidence-samples-compendium-<sha>`, and fails nothing. `samples.yml` can also be dispatched on its
+own with a design-system ref and a `compare` ref. `samples-parity.yml` checks weekly that the latest
+release, built from git, packs byte for byte to the registry's tarball.
 
 ## 📸 Screenshot Walkthrough
 

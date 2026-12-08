@@ -71,10 +71,13 @@ exist only to judge and print these pages, and nothing else in the monorepo uses
 
 - **A design-system pull request shows its effect on whole pages, and a breaking change to a
   consumer fails there.** The samples build against the commit under test, not yesterday's `main`.
-- **CI cost is bounded by paths and editions.** The job runs only when the package or the samples
-  change, a pull request prints only the summary edition, and a
-  superseded push is cancelled. It is not part of the `ci` aggregate, so it is not a required check;
-  adding it to `verify` is a separate decision.
+- **The samples are a required check.** The owner's rule: the examples are documentation, so they
+  must build and work on every change. `ci.yml` calls `samples.yml` as its `samples` job, and
+  `verify` (the required `ci` check) fails when it does. It runs on every pull request, `main` push
+  and merge-queue commit, with no path filter, because a required check that does not run leaves the
+  pull request waiting.
+- **CI cost is bounded by editions.** A pull request prints only the summary edition, and a
+  superseded push is cancelled with the rest of `ci`.
 - **A red samples run on `main` holds the release train**, as a red `reports.yml` does: the train
   consults every check on the commit, and a sample that no longer builds is a consumer the package
   broke. `samples-parity.yml` is the exception, excluded with the train's observers: it checks a
