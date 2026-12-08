@@ -1,0 +1,4 @@
+/* The package contract, exactly as a consumer is told to write it: the full
+ * stylesheet and nothing re-declared. Tailwind scans this app's `src/`
+ * automatically; the package's own `@source` covers the compiled components. */
+@import "@rtkelly-labs/design-system/styles.css";

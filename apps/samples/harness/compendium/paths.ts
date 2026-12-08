@@ -1,0 +1,456 @@
+/**
+ * Canonical list of application paths per sample for the Samples Compendium.
+ *
+ * Every sample in `src/samples/registry.ts` is listed here in one place so
+ * adding a new state is a single entry. Each path is driven deterministically
+ * through semantic locators (no sleeps) and waits for visible DOM settlement.
+ */
+
+import type { Page } from 'playwright';
+
+export type PathKind = 'default' | 'view' | 'overlay' | 'detail' | 'empty' | 'error';
+
+export interface SamplePath {
+  /** Stable slug unique within its sample (used in filenames and data attributes). */
+  id: string;
+  /** Short title shown in the plate header. */
+  label: string;
+  /** What this path exercises. */
+  description: string;
+  kind: PathKind;
+  /**
+   * Capture the viewport (`false`) or the full scrollable page (`true`).
+   * Defaults to `false` so overlays, fixed app shells, and tall pages frame
+   * cleanly on A4 plates without shrinking to microscopic scale.
+   */
+  fullPage?: boolean;
+  /** Optional deterministic interaction to reach this path from the sample's default view. */
+  drive?: (page: Page) => Promise<void>;
+}
+
+export interface SamplePathGroup {
+  slug: string;
+  paths: readonly SamplePath[];
+}
+
+/**
+ * Click a navigation item inside an `AppShell` sidebar on both desktop (visible
+ * `<aside>`) and phone widths (where the sidebar lives in a Drawer toggled by
+ * `[data-slot="app-sidebar-toggle"]`).
+ */
+async function navigateAppSidebar(page: Page, itemLabel: string): Promise<void> {
+  const toggle = page.locator('[data-slot="app-sidebar-toggle"]');
+  if (await toggle.isVisible()) {
+    await toggle.click();
+    const drawer = page.getByRole('dialog');
+    await drawer.waitFor({ state: 'visible' });
+    await drawer.getByRole('button', { name: itemLabel }).click();
+    await drawer.waitFor({ state: 'hidden' });
+    return;
+  }
+  await page.locator('[data-slot="app-sidebar"]').getByRole('button', { name: itemLabel }).click();
+}
+
+/**
+ * Scroll an element into view at the top of the viewport so a specific band of
+ * a tall static page is framed cleanly.
+ */
+async function scrollToHeading(page: Page, name: string | RegExp): Promise<void> {
+  const target = page.getByRole('heading', { name }).first();
+  await target.waitFor({ state: 'visible' });
+  await target.scrollIntoViewIfNeeded();
+  await target.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+}
+
+export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
+  {
+    slug: 'kanban',
+    paths: [
+      {
+        id: 'default',
+        label: 'Default board',
+        description: 'Four columns, seeded cards, WIP limit warning and progress bar.',
+        kind: 'default',
+      },
+      {
+        id: 'card-menu',
+        label: 'Card actions menu',
+        description: 'Overflow menu open on the first card showing edit, move radio group and delete.',
+        kind: 'overlay',
+        drive: async (page) => {
+          await page.locator('button[aria-label^="Actions for "]').first().click();
+          await page.getByRole('menu').waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'card-editor',
+        label: 'Card editor modal',
+        description: 'Modal dialog open for editing an existing card.',
+        kind: 'detail',
+        drive: async (page) => {
+          await page.locator('[data-card-focus]').first().click();
+          await page.getByRole('dialog').waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'card-editor-error',
+        label: 'Card editor validation error',
+        description: 'Card editor modal with empty title showing inline validation error and disabled Save.',
+        kind: 'error',
+        drive: async (page) => {
+          await page.locator('[data-card-focus]').first().click();
+          const dialog = page.getByRole('dialog');
+          await dialog.waitFor({ state: 'visible' });
+          await dialog.getByLabel('Title').fill('');
+          await dialog.getByText('A card needs a title').waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'filtered-empty',
+        label: 'Filtered empty state',
+        description: 'Search filter matching no cards, showing hidden-by-filter messages and Clear filter button.',
+        kind: 'empty',
+        drive: async (page) => {
+          await page.getByRole('searchbox', { name: 'Filter' }).fill('zzz-no-match');
+          await page.getByRole('button', { name: 'CLEAR FILTER' }).waitFor({ state: 'visible' });
+        },
+      },
+    ],
+  },
+  {
+    slug: 'inbox',
+    paths: [
+      {
+        id: 'default',
+        label: 'Default inbox',
+        description: 'All issues table, filter bar and idle reading pane.',
+        kind: 'default',
+      },
+      {
+        id: 'issue-detail',
+        label: 'Issue reading pane',
+        description: 'First issue open in the split reading pane (desktop) or Drawer (phone).',
+        kind: 'detail',
+        drive: async (page) => {
+          await page.locator('tbody tr').first().click();
+          await page.getByRole('tab', { name: 'DETAILS' }).waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'bulk-selection',
+        label: 'Bulk selection & menu',
+        description: 'Two rows selected, bulk action toolbar active with Status menu open.',
+        kind: 'overlay',
+        drive: async (page) => {
+          await page.locator('tbody tr').nth(0).getByRole('checkbox').check({ force: true });
+          await page.locator('tbody tr').nth(1).getByRole('checkbox').check({ force: true });
+          const toolbar = page.getByRole('toolbar', { name: 'Bulk actions' });
+          await toolbar.waitFor({ state: 'visible' });
+          await toolbar.getByRole('button', { name: 'STATUS' }).click();
+          await page.getByRole('menu').waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'density-menu',
+        label: 'Density options menu',
+        description: 'Row density radio menu open in the toolbar.',
+        kind: 'overlay',
+        drive: async (page) => {
+          await page.getByRole('button', { name: 'DENSITY' }).click();
+          await page.getByRole('menu').waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'filtered-empty',
+        label: 'Filtered empty state',
+        description: 'Search filter yielding no matching issues, showing EmptyState with reset action.',
+        kind: 'empty',
+        drive: async (page) => {
+          await page.locator('#inbox-search').fill('zzz-no-match');
+          await page.getByText('NO MATCHING ISSUES').waitFor({ state: 'visible' });
+        },
+      },
+    ],
+  },
+  {
+    slug: 'settings',
+    paths: [
+      {
+        id: 'default',
+        label: 'General settings',
+        description: 'Repository general form, visibility radios and important NoteBlock.',
+        kind: 'default',
+      },
+      {
+        id: 'validation-error',
+        label: 'Validation error summary',
+        description: 'Dirty form submitted with invalid name and website, showing ErrorSummary and SaveBar.',
+        kind: 'error',
+        drive: async (page) => {
+          await page.getByLabel('Repository name').fill('');
+          await page.getByLabel('Website (optional)').fill('not-a-url');
+          await page.getByRole('button', { name: 'SAVE CHANGES' }).click();
+          await page.getByText('Enter a repository name').first().waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'features',
+        label: 'Features & merging',
+        description: 'Switch rows for repository features and merge method checkboxes.',
+        kind: 'view',
+        drive: async (page) => {
+          await navigateAppSidebar(page, 'Features & merging');
+          await page.getByText('Pull request merging').waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'api-keys',
+        label: 'API keys & webhooks',
+        description: 'Masked keys table, reveal/copy/roll actions and create-key form.',
+        kind: 'view',
+        drive: async (page) => {
+          await navigateAppSidebar(page, 'Keys & webhooks');
+          await page.getByRole('tab', { name: 'API keys' }).waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'danger-confirm',
+        label: 'Danger zone confirmation',
+        description: 'Destructive delete repository AlertDialog requiring repo name confirmation.',
+        kind: 'overlay',
+        drive: async (page) => {
+          await navigateAppSidebar(page, 'Danger zone');
+          await page.getByRole('button', { name: 'DELETE' }).click();
+          await page.getByRole('alertdialog').waitFor({ state: 'visible' });
+        },
+      },
+    ],
+  },
+  {
+    slug: 'calendar',
+    paths: [
+      {
+        id: 'default',
+        label: 'Week view',
+        description: 'Default week time grid, mini month navigator and calendar filters.',
+        kind: 'default',
+      },
+      {
+        id: 'month',
+        label: 'Month view',
+        description: 'Monthly grid with spanning all-day bars and overflow indicators.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('tab', { name: 'MONTH' }).click();
+          await page.locator('[role="region"][aria-label="Calendar"]').waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'agenda',
+        label: 'Agenda view',
+        description: 'Chronological agenda list grouped by day.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('tab', { name: 'AGENDA' }).click();
+          await page.locator('[role="region"][aria-label="Calendar"] section').first().waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'event-popover',
+        label: 'Event detail popover',
+        description: 'Event detail popover open with schedule metadata and actions menu trigger.',
+        kind: 'overlay',
+        drive: async (page) => {
+          // Agenda rows are always visible at both 1280px and 390px without horizontal scroll.
+          await page.getByRole('tab', { name: 'AGENDA' }).click();
+          const firstEvent = page.locator('[role="region"][aria-label="Calendar"] section button').first();
+          await firstEvent.waitFor({ state: 'visible' });
+          await firstEvent.click();
+          await page.getByRole('dialog').waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'create-modal-error',
+        label: 'Create event validation error',
+        description: 'New event modal submitted empty showing inline field error.',
+        kind: 'error',
+        drive: async (page) => {
+          await page.getByRole('button', { name: 'CREATE' }).click();
+          const dialog = page.getByRole('dialog');
+          await dialog.waitFor({ state: 'visible' });
+          await dialog.getByRole('button', { name: 'SAVE' }).click();
+          await dialog.getByText('Give the event a title.').waitFor({ state: 'visible' });
+        },
+      },
+    ],
+  },
+  {
+    slug: 'editor',
+    paths: [
+      {
+        id: 'default',
+        label: 'Code editor & problems',
+        description: 'Workbench with paginate.ts, find overlay, diagnostics squiggles and Problems panel.',
+        kind: 'default',
+      },
+      {
+        id: 'terminal',
+        label: 'Terminal panel',
+        description: 'Bottom panel switched to Terminal with session output and ANSI strip.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('tab', { name: 'Terminal' }).click();
+          await page.getByRole('tabpanel', { name: 'Terminal' }).waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'command-palette',
+        label: 'Command palette',
+        description: 'Command palette dialog open over the workbench.',
+        kind: 'overlay',
+        drive: async (page) => {
+          await page.getByRole('button', { name: /Search commands/ }).click();
+          await page.getByRole('dialog').waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'diff-view',
+        label: 'Unified diff & summary',
+        description: 'Unified diff tab opened via Command Palette with ChangeSummary footer.',
+        kind: 'detail',
+        drive: async (page) => {
+          await page.getByRole('button', { name: /Search commands/ }).click();
+          const dialog = page.getByRole('dialog');
+          await dialog.waitFor({ state: 'visible' });
+          await dialog.getByText('Open Changes').click();
+          await page.getByRole('region', { name: 'Unified diff of paginate.ts' }).waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'empty',
+        label: 'No editors open',
+        description: 'Empty editor state after closing all open file tabs.',
+        kind: 'empty',
+        drive: async (page) => {
+          await page.getByRole('button', { name: 'Close paginate.ts' }).click();
+          await page.getByRole('button', { name: 'Close math.ts' }).click();
+          await page.getByText('[ no editors open — Ctrl K ]').waitFor({ state: 'visible' });
+        },
+      },
+    ],
+  },
+  {
+    slug: 'landing-page',
+    paths: [
+      {
+        id: 'default',
+        label: 'Hero & features',
+        description: 'Top fold with hero, CTA buttons and feature grid.',
+        kind: 'default',
+      },
+      {
+        id: 'pricing',
+        label: 'Deploy log & pricing',
+        description: 'Lower fold showing terminal deploy preview and three pricing tiers.',
+        kind: 'view',
+        drive: async (page) => {
+          const pricing = page.getByText('PRO ENGINE').first();
+          await pricing.waitFor({ state: 'visible' });
+          await pricing.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        },
+      },
+    ],
+  },
+  {
+    slug: 'observability',
+    paths: [
+      {
+        id: 'default',
+        label: 'Overview dashboard',
+        description: 'Stat cards, latency and throughput charts, heatmap and alerts summary.',
+        kind: 'default',
+      },
+      {
+        id: 'logs',
+        label: 'Filtered logs',
+        description: 'Logs view with active service=payments FilterBar and LogViewer.',
+        kind: 'view',
+        drive: async (page) => {
+          await navigateAppSidebar(page, 'Logs');
+          await page.getByRole('region', { name: 'Checkout log lines' }).or(page.getByLabel('Filter logs')).first().waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'traces',
+        label: 'Trace waterfall',
+        description: 'Traces view with failing traces list and TraceViewer waterfall.',
+        kind: 'detail',
+        drive: async (page) => {
+          await navigateAppSidebar(page, 'Traces');
+          await page.getByRole('heading', { name: 'Failing traces' }).waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'alerts',
+        label: 'Active alerts',
+        description: 'Alerts view with firing and recent incident alerts.',
+        kind: 'error',
+        drive: async (page) => {
+          await navigateAppSidebar(page, 'Alerts');
+          await page.locator('[data-slot="app-main"]').waitFor({ state: 'visible' });
+        },
+      },
+    ],
+  },
+  {
+    slug: 'review-report',
+    paths: [
+      {
+        id: 'default',
+        label: 'Verdict & drift',
+        description: 'Report header, VerdictBand, ProvenanceStrip, figures and measured drift tables.',
+        kind: 'default',
+      },
+      {
+        id: 'diffs',
+        label: 'Changed files & diffs',
+        description: 'ChangeIndex and expanded line-level DiffView.',
+        kind: 'detail',
+        drive: async (page) => {
+          await scrollToHeading(page, /Changed files/i);
+        },
+      },
+    ],
+  },
+  {
+    slug: 'pull-request',
+    paths: [
+      {
+        id: 'default',
+        label: 'PR header & conversation',
+        description: 'Merge status, checks/review tallies, VerdictBand, conversation and reviewers sidebar.',
+        kind: 'default',
+      },
+      {
+        id: 'checks-and-diffs',
+        label: 'Checks & file diffs',
+        description: 'Checks list and changed file diffs with pinned inline review comments.',
+        kind: 'detail',
+        drive: async (page) => {
+          await page.locator('#checks').scrollIntoViewIfNeeded();
+          await page.locator('#checks').evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+        },
+      },
+    ],
+  },
+];
+
+export function pathsForSample(slug: string): readonly SamplePath[] {
+  const found = SAMPLE_PATHS.find((g) => g.slug === slug);
+  if (!found) throw new Error(`No compendium paths registered for sample "${slug}" in harness/compendium/paths.ts`);
+  return found.paths;
+}
+
+export function totalPathCount(groups: readonly SamplePathGroup[] = SAMPLE_PATHS): number {
+  return groups.reduce((sum, g) => sum + g.paths.length, 0);
+}

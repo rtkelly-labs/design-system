@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-theme="midnight">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blind trial</title>
+    <link rel="stylesheet" href="/theme.css" />
+    <link rel="stylesheet" href="/judge.css" />
+    <script type="module" src="/judge.js"></script>
+  </head>
+  <body>
+    <header class="bar">
+      <h1 id="question">Loading…</h1>
+      <span id="progress" aria-live="polite"></span>
+    </header>
+    <main class="panes" aria-label="The two variants">
+      <section class="pane" aria-label="Left"><div class="frame" id="left-frame"></div></section>
+      <section class="pane" aria-label="Right"><div class="frame" id="right-frame"></div></section>
+    </main>
+    <form class="vote" id="vote">
+      <fieldset id="criteria" hidden>
+        <legend>Per criterion (optional)</legend>
+      </fieldset>
+      <label class="reason">
+        <span>Why (optional)</span>
+        <textarea id="reason" rows="2" maxlength="2000"></textarea>
+      </label>
+      <div class="choices">
+        <button type="submit" name="choice" value="left" id="pick-left" disabled>◀ Left is better</button>
+        <button type="button" id="skip" class="quiet">Skip (a pane is broken)</button>
+        <button type="submit" name="choice" value="right" id="pick-right" disabled>Right is better ▶</button>
+      </div>
+      <p class="hint">← and → vote when the reason box is not focused. Enter moves on after the reveal.</p>
+    </form>
+    <div id="reveal" class="reveal" hidden role="dialog" aria-modal="true" aria-labelledby="reveal-title">
+      <div class="card">
+        <h2 id="reveal-title">Reveal</h2>
+        <p id="reveal-body"></p>
+        <button type="button" id="next">Next trial</button>
+      </div>
+    </div>
+  </body>
+</html>
