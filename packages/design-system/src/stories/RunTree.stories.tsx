@@ -7,7 +7,7 @@ import { AGENT_RUN_NOW, agentRunTrace, samplePrice } from './traceFixtures';
 const meta: Meta<typeof RunTree> = {
   title: 'Components/Data/RunTree',
   component: RunTree,
-  tags: ['autodocs', 'preview'],
+  tags: ['autodocs', 'preview', 'tier:organism'],
   parameters: {
     docs: {
       description: {

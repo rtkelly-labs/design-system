@@ -58,7 +58,7 @@ const sixHours = series(9, 12_000, NOW - 6 * HOUR, NOW, (time, random) => {
 const meta: Meta<typeof LatencyHeatmap> = {
   title: 'Components/Data/LatencyHeatmap',
   component: LatencyHeatmap,
-  tags: ['autodocs', 'preview'],
+  tags: ['autodocs', 'preview', 'tier:molecule'],
   argTypes: {
     colorScale: { control: 'inline-radio', options: [...LATENCY_HEATMAP_VARIANTS.colorScale] },
     colorSteps: { control: { type: 'range', min: 3, max: 9, step: 1 } },

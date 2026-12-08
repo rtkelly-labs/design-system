@@ -8,7 +8,7 @@ import { cn } from '../lib/recipe';
 const meta: Meta<typeof Tooltip> = {
   title: 'Components/Overlays/Tooltip',
   component: Tooltip,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:atom'],
   parameters: { layout: 'fullscreen' },
   argTypes: {
     children: { control: false, description: 'The trigger — one element that forwards its ref.' },

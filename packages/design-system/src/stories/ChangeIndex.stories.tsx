@@ -5,7 +5,7 @@ import { CHANGE_GROUPS } from './review/fixtures';
 const meta: Meta<typeof ChangeIndex> = {
   title: 'Components/Reports/ChangeIndex',
   component: ChangeIndex,
-  tags: ['autodocs', 'preview'],
+  tags: ['autodocs', 'preview', 'tier:organism'],
   parameters: {
     docs: {
       description: {

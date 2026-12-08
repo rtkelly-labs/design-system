@@ -7,7 +7,7 @@ import { Card } from '../components/Card';
 const meta: Meta<typeof BlogPost> = {
   title: 'Blog/BlogPost',
   component: BlogPost,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:template'],
   parameters: { layout: 'fullscreen' },
 };
 

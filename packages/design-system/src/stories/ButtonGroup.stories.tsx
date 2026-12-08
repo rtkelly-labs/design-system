@@ -6,7 +6,7 @@ import { ButtonGroup } from '../components/ButtonGroup';
 const meta: Meta<typeof ButtonGroup> = {
   title: 'Components/Actions & Forms/Button Group',
   component: ButtonGroup,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
 };
 
 export default meta;

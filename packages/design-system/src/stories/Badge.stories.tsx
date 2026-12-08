@@ -5,7 +5,7 @@ import { Badge } from '../components/Badge';
 const meta: Meta<typeof Badge> = {
   title: 'Components/Content/Badge',
   component: Badge,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:atom'],
 };
 
 export default meta;

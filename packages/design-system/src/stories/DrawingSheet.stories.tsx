@@ -9,7 +9,7 @@ const meta: Meta<typeof DrawingSheet> = {
   title: 'Docs/Figures/DrawingSheet',
   component: DrawingSheet,
   subcomponents: { IndexedSection },
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:organism'],
   args: { columns: 4, rows: 3 },
   parameters: { docs: { description: { component: 'An engineering drawing sheet — a hard border with numbered columns and lettered rows — holding `IndexedSection`s, each a boxed section with a solid index tab, a heading and an actions slot. Use it for review write-ups where readers need to point at a part of the page ("see B2"). The grid references are decorative and hidden from assistive technology; sections are navigated by their headings.' } } },
 };

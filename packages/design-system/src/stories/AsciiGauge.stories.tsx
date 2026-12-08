@@ -4,7 +4,7 @@ import { AsciiGauge } from '../components/AsciiGauge';
 const meta: Meta<typeof AsciiGauge> = {
   title: 'Foundations/AsciiGauge',
   component: AsciiGauge,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:atom'],
 };
 
 export default meta;

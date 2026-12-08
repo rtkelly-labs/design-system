@@ -25,7 +25,7 @@ import {
 
 const meta: Meta = {
   title: 'Docs/Layout/Portal',
-  tags: ['stable'],
+  tags: ['stable', 'tier:page'],
   parameters: { layout: 'fullscreen' },
 };
 

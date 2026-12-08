@@ -5,7 +5,7 @@ import { ctaActions, launchCta, projectCta } from './marketing/fixtures';
 const meta: Meta<typeof CTASection> = {
   title: 'Components/Marketing/CTASection',
   component: CTASection,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:organism'],
   parameters: { layout: 'padded' },
   argTypes: {
     title: { control: 'text' },

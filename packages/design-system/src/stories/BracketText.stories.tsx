@@ -5,7 +5,7 @@ import { BracketText } from '../components/BracketText';
 const meta: Meta<typeof BracketText> = {
   title: 'Components/Content/BracketText',
   component: BracketText,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:atom'],
 };
 
 export default meta;

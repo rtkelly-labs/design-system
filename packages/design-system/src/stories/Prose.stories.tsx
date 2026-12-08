@@ -5,7 +5,7 @@ import { Prose } from '../components/docs/Prose';
 const meta: Meta<typeof Prose> = {
   title: 'Docs/Content/Prose',
   component: Prose,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:atom'],
 };
 
 export default meta;

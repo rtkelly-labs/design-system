@@ -20,7 +20,7 @@ import { StatCard } from '../components/StatCard';
 const meta: Meta<typeof ReportDocument> = {
   title: 'Components/Reports/ReportDocument',
   component: ReportDocument,
-  tags: ['autodocs', 'preview'],
+  tags: ['autodocs', 'preview', 'tier:template'],
   parameters: { layout: 'fullscreen' },
 };
 

@@ -6,7 +6,7 @@ import { ThemeProvider } from '../components/ThemeProvider';
 const meta: Meta<typeof ReviewReportPage> = {
   title: 'SaaS/ReviewReport',
   component: ReviewReportPage,
-  tags: ['autodocs', 'experimental'],
+  tags: ['autodocs', 'experimental', 'tier:page'],
   parameters: {
     layout: 'fullscreen',
     docs: {

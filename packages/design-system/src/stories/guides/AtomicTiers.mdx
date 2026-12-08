@@ -1,0 +1,152 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { COMPONENT_TIERS, STORY_TIERS, TIERS, TIER_TESTS, ATOM_COMPOSITION, componentsIn, storiesIn, doubtfulCalls } from '../../tiers';
+
+<Meta title="Guides/Atomic Tiers" tags={['stable']} />
+
+# Atomic tiers: how much of an interface a component is
+
+The sidebar files a component by what it is for: `Components/Data`, `Docs/Figures`, `SaaS`. That
+answers "where is the table". It does not answer "what do I build a page out of, and in what
+order", and Atomic Design does: tokens make atoms, atoms make molecules, molecules make organisms,
+organisms sit in templates, and a template with data in it is a page.
+
+Every component here is in exactly one tier. Nothing in the sidebar moved to say so. Each story
+carries a `tier:` tag, and the tag is generated from one file, `src/tiers.ts`.
+
+## The tests
+
+A tier is decided by role, not by size. `Sparkline` is a scaled path with its own geometry and an
+atom; `PageHeader` is an icon, a title and a strapline, and a molecule. These are Brad Frost's definitions, adapted to
+what this package ships.
+
+<table>
+  <thead>
+    <tr>
+      <th>Tier</th>
+      <th>The test</th>
+      <th>Entries</th>
+    </tr>
+  </thead>
+  <tbody>
+    {TIERS.map((tier) => (
+      <tr key={tier}>
+        <td>
+          <code>tier:{tier}</code>
+        </td>
+        <td>{TIER_TESTS[tier]}</td>
+        <td>{componentsIn(tier).length + storiesIn(tier).length}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+Three rules settle the cases the tests leave open.
+
+**A composition part has no tier of its own.** `TabsList`, `MenuItem` and `AppSidebar` are pieces
+of `Tabs`, `Menu` and `AppShell`, and take the parent's tier.
+
+**A provider has no tier.** It renders no element. `ToastProvider` is the exception, because the
+Toast story documents it.
+
+**An atom imports no other system component.** `pnpm check:tiers` reads the imports. The
+exemptions are listed below, each with its reason, and an exemption the source no longer needs
+fails the gate.
+
+## Filtering the sidebar by tier
+
+Open the filter beside the sidebar search. Storybook lists every tag that is not one of its own,
+with a count, so `tier:atom` to `tier:page` are there to include or exclude. No configuration
+does this: the list is built from the tags in the story index. The selection is kept in the
+address as `?tags=tier:atom`, so a filtered sidebar can be linked to.
+
+The filter combines with the status tags. `tier:organism` with `stable` is the set of sections
+that are safe to build a page from today.
+
+## What is in each tier
+
+These lists are read from `src/tiers.ts` when this page renders. They are not copied here.
+
+{TIERS.map((tier) => (
+  <section key={tier}>
+    <h3>
+      <code>tier:{tier}</code>
+    </h3>
+    <p>{TIER_TESTS[tier]}</p>
+    <ul>
+      {storiesIn(tier).map((title) => (
+        <li key={title}>
+          {title}
+          {STORY_TIERS[title].why ? `: ${STORY_TIERS[title].why}` : ''}
+        </li>
+      ))}
+      {componentsIn(tier).map((name) => (
+        <li key={name}>
+          <code>{name}</code>
+          {COMPONENT_TIERS[name].why ? ` ${COMPONENT_TIERS[name].why}` : ''}
+        </li>
+      ))}
+    </ul>
+  </section>
+))}
+
+## Atoms that import another component
+
+<table>
+  <thead>
+    <tr>
+      <th>Atom</th>
+      <th>Imports</th>
+      <th>Why it is still one element</th>
+    </tr>
+  </thead>
+  <tbody>
+    {Object.entries(ATOM_COMPOSITION).flatMap(([atom, imports]) =>
+      Object.entries(imports).map(([other, reason]) => (
+        <tr key={`${atom}-${other}`}>
+          <td>
+            <code>{atom}</code>
+          </td>
+          <td>
+            <code>{other}</code>
+          </td>
+          <td>{reason}</td>
+        </tr>
+      )),
+    )}
+  </tbody>
+</table>
+
+## Calls that could go the other way
+
+A classification is a judgement, and these are the ones made with least confidence. Each is
+marked `doubtful` in the manifest until it is ruled on.
+
+<table>
+  <thead>
+    <tr>
+      <th>Component</th>
+      <th>Filed as</th>
+      <th>The doubt</th>
+    </tr>
+  </thead>
+  <tbody>
+    {doubtfulCalls().map((call) => (
+      <tr key={call.name}>
+        <td>
+          <code>{call.name}</code>
+        </td>
+        <td>{call.tier}</td>
+        <td>{call.why}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+## Changing a tier
+
+Edit the entry in `src/tiers.ts` and run `pnpm tiers:update`. The command rewrites the tag in the
+story file; the tag is never edited by hand. `pnpm check:tiers` fails if the two disagree, and a
+unit test fails if an exported component has no entry.
+
+A story's id comes from its title and its export name. A tag is neither, so changing a tier
+renames nothing and regenerates no visual baseline.

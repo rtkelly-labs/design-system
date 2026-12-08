@@ -6,7 +6,7 @@ import { Card } from '../components/Card';
 const meta: Meta<typeof Skeleton> = {
   title: 'Components/Feedback/Skeleton',
   component: Skeleton,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:atom'],
 };
 
 export default meta;

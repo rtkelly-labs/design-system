@@ -7,7 +7,7 @@ import { Button } from '../components/Button';
 const meta: Meta<typeof Drawer> = {
   title: 'Components/Overlays/Drawer',
   component: Drawer,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:organism'],
   parameters: { layout: 'fullscreen' },
 };
 
