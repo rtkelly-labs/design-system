@@ -66,6 +66,7 @@ describe('selectGatingChecks', () => {
     const runs = [
       check('deployment-drift', { conclusion: 'failure' }),
       check('backup-main'),
+      check('parity', { conclusion: 'failure' }),
       check('ci'),
     ];
 

@@ -75,6 +75,10 @@ exist only to judge and print these pages, and nothing else in the monorepo uses
   change, a pull request prints only the summary edition, and a
   superseded push is cancelled. It is not part of the `ci` aggregate, so it is not a required check;
   adding it to `verify` is a separate decision.
+- **A red samples run on `main` holds the release train**, as a red `reports.yml` does: the train
+  consults every check on the commit, and a sample that no longer builds is a consumer the package
+  broke. `samples-parity.yml` is the exception, excluded with the train's observers: it checks a
+  release already published, and its weekly run lands on whatever `main` is.
 - **The lockfile rule is a convention, not a gate.** Nothing fails if the samples' lockfile is
   committed with only a moved design-system entry; it is noise, not breakage.
 - **A blind-trial variant is a monorepo commit.** The harness builds `apps/samples` at that commit,

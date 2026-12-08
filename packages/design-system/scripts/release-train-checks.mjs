@@ -20,8 +20,13 @@
  *
  * `backup-main` is housekeeping and says nothing about whether `main` is fit
  * to deploy.
+ *
+ * `parity` (`samples-parity.yml`) checks the latest *release*, built from git,
+ * against the registry's tarball. Its weekly run reports on whatever commit is
+ * `main`'s head, which it says nothing about, so a mismatch in a release
+ * already published must not hold the deployment of the commits after it.
  */
-const OBSERVERS = ['backup-main', 'deployment-drift'];
+const OBSERVERS = ['backup-main', 'deployment-drift', 'parity'];
 
 /**
  * The train's own run, excluded by **run id** rather than by name.
