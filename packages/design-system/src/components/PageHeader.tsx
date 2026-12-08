@@ -3,6 +3,8 @@ import { cn } from '../lib/recipe';
 import { accentTextClass } from '../lib/accentClasses';
 import { shapeClass } from '../lib/shape';
 import type { AccentToken } from '../lib/theme';
+import type { ControlSize } from '../theme/media';
+import { Toolbar } from './Toolbar';
 
 
 export interface PageHeaderProps {
@@ -16,6 +18,17 @@ export interface PageHeaderProps {
   accent?: AccentToken;
   /** Extra header content (badges, admin notes) below the subtitle. */
   children?: ReactNode;
+  /**
+   * The page's actions, on the title's line at its end — a `Button`, a few.
+   * They sit on the title's centre line, and on a phone wrap under it. Their
+   * step is the header's `controlSize`.
+   */
+  actions?: ReactNode;
+  /**
+   * The control step of the actions (ADR 0012). Unset, the step of the
+   * header's container, `md` outside any.
+   */
+  controlSize?: ControlSize;
   /** Custom container class name override. */
   className?: string;
 }
@@ -26,13 +39,17 @@ export function PageHeader({
   icon: Icon,
   accent = 'primary',
   children,
+  actions,
+  controlSize,
   className = '',
 }: PageHeaderProps) {
   const accentText = accentTextClass(accent);
 
   return (
     <header data-slot="page-header" className={cn('bg-surface-raised px-6 pt-8 pb-10', className)}>
-      <div className="mb-4 flex items-center gap-4">
+      {/* The title's line is a toolbar: the title leads, the actions trail on
+          its centre line (ADR 0012). 16px between icon and title, as before. */}
+      <Toolbar className="mb-4" gap="lg" controlSize={controlSize} actions={actions}>
         {Icon && <Icon className={cn('h-10 w-10', accentText)} />}
         <h1
           data-shape="title"
@@ -40,7 +57,7 @@ export function PageHeader({
         >
           [ {title} ]
         </h1>
-      </div>
+      </Toolbar>
       {subtitle && (
         <p data-shape="phrase" className={cn('mt-4 font-mono text-lg text-content-muted', shapeClass('phrase'))}>
           <span className={accentText}>&gt;</span> {subtitle}

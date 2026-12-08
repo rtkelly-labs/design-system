@@ -80,6 +80,10 @@ export * from './components/Pagination';
 // why it is first-party rather than a wrapper over Base UI.
 export * from './components/Tabs';
 export * from './components/SectionContainer';
+// The composition layer (ADR 0012): the container owns the step, the gap and the line.
+export * from './components/Inline';
+export * from './components/Stack';
+export * from './components/Toolbar';
 export * from './components/Divider';
 export * from './components/AsciiDivider';
 export * from './components/ThemeProvider';

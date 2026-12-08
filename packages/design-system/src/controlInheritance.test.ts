@@ -43,10 +43,11 @@ function ruleFor(css: string, candidate: string): string {
 
 describe('the inherited control step', () => {
   it('compiles every current-step utility to the variable a container re-declares', async () => {
-    const css = await build(['h-control', 'w-control', 'min-h-control', 'px-control', 'text-control', 'size-control-glyph', 'gap-control']);
+    const css = await build(['h-control', 'w-control', 'min-w-control', 'min-h-control', 'px-control', 'text-control', 'size-control-glyph', 'gap-control']);
     expect(ruleFor(css, 'h-control')).toContain('height: var(--ds-control-height)');
     expect(ruleFor(css, 'w-control')).toContain('width: var(--ds-control-height)');
     expect(ruleFor(css, 'min-h-control')).toContain('min-height: var(--ds-control-height)');
+    expect(ruleFor(css, 'min-w-control')).toContain('min-width: var(--ds-control-height)');
     expect(ruleFor(css, 'px-control')).toContain('var(--ds-control-inset)');
     expect(ruleFor(css, 'text-control')).toContain('font-size: var(--ds-control-size)');
     expect(ruleFor(css, 'text-control')).toContain('var(--ds-control-leading)');
@@ -54,10 +55,21 @@ describe('the inherited control step', () => {
     expect(ruleFor(css, 'gap-control')).toContain('gap: var(--ds-control-gap)');
   });
 
+  it('compiles the arbitrary classes the composition layer writes', async () => {
+    const field = '[&>:not(:has([data-slot=field-label]))]:mt-[1.375rem]';
+    const preset = 'px-[max(0.5rem,calc(var(--ds-control-inset)-0.25rem))]';
+    const css = await build([field, preset]);
+    expect(css).toContain(':not(:has([data-slot=field-label]))');
+    expect(css).toContain('margin-top: 1.375rem');
+    expect(css).toContain('max(0.5rem, calc(var(--ds-control-inset) - 0.25rem))');
+  });
+
   it('keeps the named steps, gap included', async () => {
-    const css = await build(CONTROL_SIZES.flatMap((s) => [`h-control-${s}`, `gap-control-${s}`]));
+    const css = await build(CONTROL_SIZES.flatMap((s) => [`h-control-${s}`, `gap-control-${s}`, `min-w-control-${s}`]));
     for (const size of CONTROL_SIZES) {
       expect(ruleFor(css, `h-control-${size}`)).toContain('height');
+      // `min-w-*` reads its own namespace; this compiled to nothing once.
+      expect(ruleFor(css, `min-w-control-${size}`)).toContain(`min-width: var(--min-width-control-${size})`);
       expect(ruleFor(css, `gap-control-${size}`)).toContain('gap');
     }
   });

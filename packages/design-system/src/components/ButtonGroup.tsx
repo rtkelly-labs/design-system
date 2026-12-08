@@ -3,6 +3,8 @@
 import { createContext, forwardRef, useCallback, useMemo, useRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { recipe } from '../lib/recipe';
+import { controlSizeAttribute } from '../lib/composition';
+import type { ControlSize } from '../theme/media';
 import { findHueCollisions } from './buttonHues';
 import type { ButtonColourRole } from './buttonHues';
 
@@ -25,13 +27,21 @@ export const buttonGroupContext = createContext<ButtonGroupContextValue | null>(
  */
 declare const process: { env: { NODE_ENV?: string } };
 
+// A row of the composition layer (ADR 0012): spaced by its step's gap (`md`'s
+// 12px is the `gap-3` it always had) and centred on the control line.
 const group = recipe({
-  base: 'flex flex-wrap items-center gap-3',
+  base: 'flex flex-wrap items-center gap-control',
 });
 
 export interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement> {
   /** The Buttons. Anything else is laid out beside them and ignored by the rule. */
   children: ReactNode;
+  /**
+   * The control step of the Buttons in the group, declared once on the group
+   * rather than on each (ADR 0012). A Button's own `size` still overrides it.
+   * Unset, the group takes its container's step.
+   */
+  controlSize?: ControlSize;
 }
 
 /**
@@ -66,7 +76,7 @@ export interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement> {
  * ```
  */
 export const ButtonGroup = forwardRef<HTMLDivElement, ButtonGroupProps>(function ButtonGroup(
-  { children, className, ...rest },
+  { children, className, controlSize, ...rest },
   ref,
 ) {
   const roles = useRef(new Map<string, ButtonColourRole>());
@@ -110,6 +120,7 @@ export const ButtonGroup = forwardRef<HTMLDivElement, ButtonGroupProps>(function
         data-slot="button-group"
         ref={ref}
         role="group"
+        {...controlSizeAttribute(controlSize)}
         {...rest}
         className={group({ class: className })}
       >

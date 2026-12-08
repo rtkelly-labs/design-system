@@ -288,6 +288,7 @@
   --height-control-xs: var(--ds-control-xs-height);
   --width-control-xs: var(--ds-control-xs-height);
   --min-width-control-xs: var(--ds-control-xs-height);
+  --min-width-control-xs: var(--ds-control-xs-height);
   --padding-control-xs: var(--ds-control-xs-inset);
   --text-control-xs: var(--ds-control-xs-size);
   --text-control-xs--line-height: var(--ds-control-xs-leading);
@@ -295,6 +296,7 @@
   --gap-control-xs: var(--ds-control-xs-gap);
   --height-control-sm: var(--ds-control-sm-height);
   --width-control-sm: var(--ds-control-sm-height);
+  --min-width-control-sm: var(--ds-control-sm-height);
   --min-width-control-sm: var(--ds-control-sm-height);
   --padding-control-sm: var(--ds-control-sm-inset);
   --text-control-sm: var(--ds-control-sm-size);
@@ -304,6 +306,7 @@
   --height-control-md: var(--ds-control-md-height);
   --width-control-md: var(--ds-control-md-height);
   --min-width-control-md: var(--ds-control-md-height);
+  --min-width-control-md: var(--ds-control-md-height);
   --padding-control-md: var(--ds-control-md-inset);
   --text-control-md: var(--ds-control-md-size);
   --text-control-md--line-height: var(--ds-control-md-leading);
@@ -311,6 +314,7 @@
   --gap-control-md: var(--ds-control-md-gap);
   --height-control-lg: var(--ds-control-lg-height);
   --width-control-lg: var(--ds-control-lg-height);
+  --min-width-control-lg: var(--ds-control-lg-height);
   --min-width-control-lg: var(--ds-control-lg-height);
   --padding-control-lg: var(--ds-control-lg-inset);
   --text-control-lg: var(--ds-control-lg-size);
@@ -362,6 +366,7 @@
 @theme inline {
   --height-control: var(--ds-control-height);
   --width-control: var(--ds-control-height);
+  --min-width-control: var(--ds-control-height);
   --padding-control: var(--ds-control-inset);
   --text-control: var(--ds-control-size);
   --text-control--line-height: var(--ds-control-leading);

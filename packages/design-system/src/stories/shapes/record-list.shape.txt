@@ -14,7 +14,9 @@
           badge [label] ×2
       app-main
         page-header
-          [title]
+          toolbar
+            toolbar-start
+              [title]
           [phrase]
         stat-card ×3
           statcard-header

@@ -401,6 +401,9 @@ function mediumTheme(medium) {
   for (const name of Object.keys(def.control)) {
     lines.push(`  --height-control-${name}: var(--ds-control-${name}-height);`);
     lines.push(`  --width-control-${name}: var(--ds-control-${name}-height);`);
+    // `min-w-*` reads `--min-width-*`, not `--width-*`: without its own key,
+    // `min-w-control-md` compiled to nothing.
+    lines.push(`  --min-width-control-${name}: var(--ds-control-${name}-height);`);
     lines.push(`  --min-width-control-${name}: var(--ds-control-${name}-height);`);
     lines.push(`  --padding-control-${name}: var(--ds-control-${name}-inset);`);
     lines.push(`  --text-control-${name}: var(--ds-control-${name}-size);`);
@@ -454,6 +457,7 @@ function currentControlTheme() {
   return [
     '  --height-control: var(--ds-control-height);',
     '  --width-control: var(--ds-control-height);',
+    '  --min-width-control: var(--ds-control-height);',
     '  --padding-control: var(--ds-control-inset);',
     '  --text-control: var(--ds-control-size);',
     '  --text-control--line-height: var(--ds-control-leading);',

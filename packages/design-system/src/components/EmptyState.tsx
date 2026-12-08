@@ -20,7 +20,7 @@ const emptyState = recipe({
     /** `max-w-prose` because a description that runs the width of a table is unreadable. */
     description: 'max-w-prose font-sans text-sm leading-relaxed text-content-secondary',
     /** A margin rather than the root's gap: the action is a step away from the prose. */
-    action: 'mt-2 flex flex-wrap items-center justify-center gap-3',
+    action: 'mt-2 flex flex-wrap items-center justify-center gap-control',
   },
 });
 
