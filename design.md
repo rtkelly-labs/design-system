@@ -56,7 +56,7 @@ Do not treat themes as an inverted "light and dark" switch. Neither theme is der
   * Display & Headers: `Space Grotesk`, heavy, with subtle letter-spacing and bottom border underlines. Uppercase only at title scale.
   * Mono: `IBM Plex Mono`, only large and bold (stat values, a hero label, step numbers) or for real code. Never captions, kickers, table cells or anything small and dense — at caption size it is the hardest text on the screen to read.
   * Pixel: `VT323`, a single decorative mark on a neon surface, never anything that has to be read.
-  * When a screen feels too plain, the fix is the form on the one element that earns it — `data-weight="strong"` on that card, a sunken well — not another bracket or mono label, and not a shadow on everything.
+  * When a screen feels too plain, the fix is the form on the one element that earns it — `weight="strong"` on that card (`<Card weight="strong">`), a sunken well — not another bracket or mono label, and not a shadow on everything.
 
 ---
 

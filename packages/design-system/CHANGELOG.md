@@ -12,7 +12,7 @@ in [`docs/adr/`](./docs/adr/).
 ## Unreleased
 
 **Quiet is the default weight everywhere** ([ADR 0010](./docs/adr/0010-emphasis-is-a-budget.md)). Nothing draws the strong drawing (`border.strong` frame plus hard offset shadow) unless asked. What to do:
-- Give the page's one primary action `weight="strong"` (`<Button variant="primary" weight="strong">`); no button has a shadow at rest otherwise, `primary` and `secondary` included.
+- Give the page's one primary action `weight="strong"` (`<Button variant="primary" weight="strong">`); no other button has a shadow at rest, `primary` and `secondary` included, unless it sits inside a strong molecule (a `<Card weight="strong">`), whose weight it inherits. Set `weight="quiet"` on a button there that must stay quiet.
 - `Card` defaults to `weight="quiet"` (was `strong`). Set `weight="strong"` on the one card that needs attention; it now also carries the offset shadow. `PricingTier` and `Feature` follow `Card`.
 - A region written `data-weight="strong"` draws the atoms and class-drawn molecules inside it strong again; each `Card` still declares its own weight. The `quiet:` variant now matches where no weight is declared; `strong:` only inside a strong declaration. `DEFAULT_WEIGHT` is exported.
 - Table headers are no longer upper-case or in `accent.primary`, and `DataTable`'s sortable headers lose their brackets. The `grid` table draws in `border.default` unless strong.

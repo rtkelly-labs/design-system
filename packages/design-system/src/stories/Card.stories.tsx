@@ -103,7 +103,7 @@ export const SameContentBothForms: Story = {
  * **Emphasis is a budget** (ADR 0010). A quiet page: three cards with no `weight`, which is
  * quiet, beside the one card that needs attention, `weight="strong"` — the 2px frame and the
  * hard offset shadow, and the badge and button inside drawn strong with it. The page has one
- * primary action, `<Button variant="primary" weight="strong">`; every other button is quiet.
+ * primary action, `<Button variant="primary" weight="strong">`; every button outside the strong card is quiet.
  *
  * Warning and danger are filled marks at either weight — the word on a ground — so the failed
  * build in a quiet card still reads; success stays an ink.
