@@ -6,6 +6,11 @@ import { deltaE } from './colour';
 import { Metric, ProposalPage, Scope } from './Scope';
 
 const sketch = LEVELS.sketch;
+type Hue = keyof typeof sketch.palette;
+
+/** The installed warning, named by the palette hue it is, so the baseline is whatever the package renders. */
+const shipped = sketch.intent.warning;
+const shippedHue = (Object.keys(sketch.palette) as Hue[]).find((hue) => sketch.palette[hue] === shipped);
 
 interface Candidate {
   id: string;
@@ -20,27 +25,27 @@ interface Candidate {
 const CANDIDATES: readonly Candidate[] = [
   {
     id: 'current',
-    title: 'Shipped: orange ink',
-    why: 'The palette orange. Dark enough to read on paper, which is what turns it brown.',
-    ink: sketch.palette.orange,
+    title: `Shipped: ${shippedHue ?? 'warning'} ink`,
+    why: "The installed package's warning role, read from the Level, not restated here.",
+    ink: shipped,
   },
   {
-    id: 'yellow-ink',
-    title: 'Yellow ink',
-    why: 'The palette yellow, already in the Level. Olive rather than brown: further from danger, no closer to amber.',
-    ink: sketch.palette.yellow,
+    id: 'orange-ink',
+    title: 'Before: orange ink',
+    why: 'The palette orange, warning until design-system pull request 504. Dark enough to read on paper, which is what turns it brown.',
+    ink: sketch.palette.orange,
   },
   {
     id: 'highlighter',
     title: 'Highlighter',
     why: 'Warning becomes a ground. Body text sits on a highlighter stroke; the ink is kept only for icons and rules.',
-    ink: sketch.palette.yellow,
+    ink: shipped,
     fill: WARNING_FILLS.highlighter,
   },
   {
     id: 'marker',
     title: 'Orange marker',
-    why: 'The same idea with the hue the role has today, so warning stays orange on both Levels.',
+    why: 'The same idea in the hue the role had before: an orange ground, with the orange ink kept for icons and rules.',
     ink: sketch.palette.orange,
     fill: WARNING_FILLS.marker,
   },
@@ -119,8 +124,9 @@ export default function SketchWarning() {
         <>
           <p className="m-0">
             On paper, an orange dark enough to read as text is brown. It then sits close to danger and close to muted text,
-            so a warning reads as a quiet error. Every specimen below is drawn on Sketch whatever Level the page is on, and
-            every number is measured from the values shown.
+            so a warning reads as a quiet error. The shipped specimen is the installed warning; the others are the orange
+            it replaced and two grounds. Every specimen below is drawn on Sketch whatever Level the page is on, and every
+            number is measured from the values shown.
           </p>
         </>
       }

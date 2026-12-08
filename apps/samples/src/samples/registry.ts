@@ -167,7 +167,7 @@ export const SAMPLES: readonly SampleDef[] = [
     slug: 'proposal-sketch-warning',
     group: 'proposals',
     title: 'Sketch warning',
-    lede: 'The brown warning beside three candidates, each measured against paper, danger and muted text.',
+    lede: 'The shipped warning beside the brown orange it replaced and two grounds, each measured against paper, danger and muted text.',
     source: 'local',
   },
   {
