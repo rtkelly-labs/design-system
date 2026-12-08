@@ -63,6 +63,9 @@ export interface ButtonBaseProps {
    * Leave it unset to follow the molecule the button sits in: inside a
    * `<Card weight="strong">` it is drawn strong without being told. Setting
    * `quiet` holds a button quiet inside a strong molecule.
+   *
+   * It has no effect on `variant="quiet"` or `variant="danger"`, which carry no
+   * rest shadow at either weight: strong is for a filled or outlined action.
    */
   weight?: Weight;
   /**

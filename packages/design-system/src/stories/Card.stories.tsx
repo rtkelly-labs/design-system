@@ -119,7 +119,7 @@ export const EmphasisBudget: Story = {
         </div>
       </div>
       <div style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
-        <Card variant="panel" weight="strong" accent="warning" title="Needs you" description="prod-eu is waiting for approval.">
+        <Card variant="panel" weight="strong" title="Needs you" description="prod-eu is waiting for approval.">
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginTop: '1rem', flexWrap: 'wrap' }}>
             <Badge accent="warning">AWAITING APPROVAL</Badge>
             <Button size="sm" variant="secondary">Review</Button>

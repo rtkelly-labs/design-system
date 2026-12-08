@@ -69,13 +69,16 @@ offset shadow on top of the fill.
 
 ## Consequences
 
-- **Breaking, pre-1.0.** Every page renders lighter on upgrade. A consumer who wants the previous
-  look on a region writes `data-weight="strong"` on it. No compatibility switch is offered.
+- **Breaking, pre-1.0.** Every page renders lighter on upgrade. A region written
+  `data-weight="strong"` draws its atoms and class-drawn molecules strong again, but not the
+  `Card`s inside it: each Card declares its own weight, quiet unless told, so the one card that
+  needs attention is chosen card by card. No compatibility switch is offered.
 - The `quiet:` utilities written in #509 now apply on a bare page, which is the point: the base
   class is the strong drawing's box, and `quiet:` takes its colour and shadow off. New components
   should prefer writing the quiet drawing as the base and the strong one behind `strong:`.
-- A drawing set in inline styles cannot follow a variant. Components that drew their frame or
-  shadow inline (`Card`, `NoteBlock`) now carry it as classes.
+- A drawing set in inline styles cannot follow a variant. `NoteBlock`, `TLDR` and `Avatar` drew
+  their shadow inline and now carry it as a `strong:` class. `Card` keeps its inline frame: it
+  always declares its own weight, so it draws from its prop rather than from the variant.
 - Floating layers (Tooltip, Select's list, Toast, ChartTooltip, a sticky TickerTape) keep their
   shadow. That shadow is elevation, not emphasis, and elevation is a separate decision.
 - The budget is not yet counted. A per-story count of strong molecules in the edge census
