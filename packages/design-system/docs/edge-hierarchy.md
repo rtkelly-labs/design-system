@@ -144,6 +144,10 @@ figures), and `Card weight="quiet"` (a 1px `border.default` frame that keeps the
 which `Feature` and `PricingTier` pass through. Defaults are unchanged, so a consumer that does
 not opt in renders exactly as before.
 
+**Since [ADR 0010](./adr/0010-emphasis-is-a-budget.md) the default is inverted:** quiet is the
+default weight everywhere, and `Card weight="strong"` (the 2px frame plus the offset shadow) is the
+opt-in for the one card that needs attention.
+
 | Story | Change | Heavy panels |
 |---|---|---:|
 | `ReportDocument` — quality gate | stat cards as one ruled strip; `DataTable appearance="quiet"` | 7 → 3 |
