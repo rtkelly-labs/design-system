@@ -209,14 +209,23 @@ function levelVariant(level) {
 
 /**
  * The nearest-ancestor test again, for `data-weight`. A molecule says whether it
- * is drawn strong or quiet and the atoms inside follow it, so the variant has
- * to match the closest declaration, exactly as a Level does. Weights nest and
- * alternate (a quiet card in a strong section in a quiet page), so this is the
- * unrolled alternation of {@link nearestVariant}, not `levelVariant`'s single
- * exclusion, which left quiet > strong > quiet matching neither variant.
+ * is drawn strong and the atoms inside follow it, so `strong:` has to match the
+ * closest declaration, exactly as a Level does. Weights nest and alternate (a
+ * quiet card in a strong section in a quiet page), so this is the unrolled
+ * alternation of {@link nearestVariant}, not `levelVariant`'s single exclusion,
+ * which left quiet > strong > quiet matching neither variant.
+ *
+ * DECISION (owner, 2026-12, ADR 0010): quiet is the default everywhere. So the
+ * two variants are not symmetrical: `strong:` matches only when the nearest
+ * declaration is `strong`, and `quiet:` is its exact complement — the nearest
+ * declaration is `quiet`, **or there is none**. Exactly one of them matches any
+ * element. Both keep zero specificity (`:not()` takes its argument's, and the
+ * argument is all `:where()`), so a utility outside them still wins.
  */
 function weightVariant(weight) {
-  return nearestVariant('data-weight', weight, WEIGHT_VARIANT_DEPTH);
+  const strong = nearestVariant('data-weight', 'strong', WEIGHT_VARIANT_DEPTH);
+  if (weight === 'strong') return strong;
+  return `&:not(${strong.slice(1)})`;
 }
 
 /** The same test, for a set of levels — used for the polarity variants. */
@@ -253,8 +262,8 @@ function shapeVariant(depth = SHAPE_VARIANT_DEPTH) {
 }
 
 /**
- * How many nested `data-weight` declarations `strong:` and `quiet:` resolve exactly. Past it the
- * innermost subtree matches neither variant and draws at its default weight.
+ * How many nested `data-weight` declarations `strong:` resolves exactly. Past it the innermost
+ * subtree fails closed: `strong:` does not match, so it draws quiet, the default.
  */
 const WEIGHT_VARIANT_DEPTH = 4;
 
@@ -462,8 +471,9 @@ ${(['dark', 'light'])
   .map((polarity) => `@custom-variant ${polarity} (${polarityVariant(byPolarity(polarity))});`)
   .join('\n')}
 
-/* Weight: how heavily a molecule is drawn. See \`Weight\` in lib/theme.ts for the
- * decision. Colour and shadow only: a quiet atom keeps its box. */
+/* Weight: how heavily a molecule is drawn. See \`Weight\` in lib/theme.ts and
+ * ADR 0010. Quiet is the default: \`quiet:\` matches where no weight is declared.
+ * Colour and shadow only: a quiet atom keeps its box. */
 ${['strong', 'quiet'].map((weight) => `@custom-variant ${weight} (${weightVariant(weight)});`).join('\n')}
 
 /* \`light:\` is not declared here: a level named \`light\` already declares it

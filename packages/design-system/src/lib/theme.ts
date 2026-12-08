@@ -117,11 +117,23 @@ export type HueRef = Hue | 'neutral';
  *
  * Weight changes colour and shadow only. A quiet atom occupies the same box.
  *
- * `strong` is still the default everywhere so nothing moves on merge. The
- * intent is that `quiet` becomes the default once every component has both
- * drawings; that release is breaking.
+ * DECISION (owner, 2026-12, ADR 0010): **quiet is the default everywhere** —
+ * {@link DEFAULT_WEIGHT}. Nothing is strong unless asked: not the primary
+ * Button, not a Card, not a status mark. The `quiet:` variant matches where the
+ * nearest declaration is `quiet` or where there is none; `strong:` only where
+ * the nearest declaration is `strong`. The set that may be opted in is fixed:
+ * the page's one primary action (`<Button weight="strong">`), a warning or
+ * danger mark, and the one card that needs attention (`<Card weight="strong">`).
+ * Table headers are never strong.
  */
 export type Weight = 'strong' | 'quiet';
+
+/**
+ * The weight of anything that declares none. A component's `weight` prop
+ * defaults to this, and the generated `quiet:` variant matches where no
+ * {@link WEIGHT_ATTRIBUTE} is declared, so the CSS and the props agree.
+ */
+export const DEFAULT_WEIGHT: Weight = 'quiet';
 
 /** The attribute a molecule declares its {@link Weight} with. */
 export const WEIGHT_ATTRIBUTE = 'data-weight';
