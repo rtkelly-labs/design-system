@@ -12,8 +12,8 @@ import { CONTROL_ROW_STORIES, measureControlRows } from './control-rows';
  * the merge base's renders are the "before", and every case the head renders differently is the
  * PR's visual change, posted as evidence. Nothing is gated on it and nothing is re-baselined.
  *
- * What runs in CI is what needs no image: the application-shape check at the bottom, which compares
- * two renders taken in the same run, and every case's non-image assertions — the narrow viewport's
+ * What runs in CI is what needs no image: the application-shape check and the control-row geometry
+ * check at the bottom, which compare things rendered in the same run, and every case's non-image assertions — the narrow viewport's
  * on-screen bounds and compositor-layer check, focus and an open listbox, the sticky header's paint
  * order. A case with nothing to assert but its picture skips without `DS_EVIDENCE`.
  *
