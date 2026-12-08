@@ -185,6 +185,37 @@ the opposite of `midnight`. No gate can currently see this; it is tracked in #81
 | **Borders** | 2px is the load-bearing weight. Edges are drawn, not implied. |
 | **Glow** | `--shadow-glow-accent` exists and is for the neon surfaces only. Not for UI chrome. |
 
+### Composing controls on a line
+
+Controls that share a line share a height and a centre line. There is one control-height scale,
+and every inline control takes a step of it — see
+[`docs/adr/0011`](./docs/adr/0011-one-control-height-scale.md).
+
+| Step | Height | Type | Inset | Icon square |
+|---|---|---|---|---|
+| `xs` | 28px | 12px | 8px | `icon-xs` |
+| `sm` | 32px | 14px | 12px | `icon` |
+| `md` | 40px | 16px | 16px | `icon-touch` |
+| `lg` | 48px | 18px | 20px | `icon-lg` |
+
+- **A height is the border box.** The 2px edge is inside it, and the content is centred in it.
+  Nothing is sized by vertical padding: padding, line height and border are three numbers a control
+  picks for itself, and two controls only agree by coincidence.
+- **`md` is every control's default**, so a `Button`, an `Input` and a `Select` given no size are
+  one height. `Button`, `Input`, `Select` and `TimeRangePicker` take any step; `FilterBar` and
+  `Pagination` sit on `md`.
+- **A row picks one step.** Two steps on one line cannot align, and the check says so.
+- **A label beside a control sits on its centre line** — `labelPlacement="beside"` on `Input` and
+  `Select`. In a stacked form the label stays above, the row bottom-aligns, and the controls, being
+  one height, share a centre anyway.
+- **Marks keep their own size and centre on the line**: a `Badge`, a `Tag`, a `Checkbox` or a
+  `Switch` beside controls is not stretched to their height.
+- `md` is 40px, under WCAG 2.5.5's 44px. A surface a finger uses takes `lg` or `icon-lg`.
+
+`Foundations/Control Rows` renders every step in the rows controls most often share, on both
+Levels, and the `Control rows` check measures each in a browser: one height, one centre, one type
+size per line, to half a pixel.
+
 ## 7. Type
 
 | Role | Stack |
@@ -240,7 +271,7 @@ varies on both axes.
 
 `theme.css` carries exactly one, the web Medium: `--ds-space-*`, `--ds-type-*`,
 `--ds-leading-*`, `--ds-weight-*`, `--ds-stroke-*`, `--ds-elev-*`, `--ds-radius-*`,
-`--ds-duration-*`, `--ds-ease`, `--ds-layer-*` and `--ds-focus-*`. The prefixes deliberately
+`--ds-duration-*`, `--ds-ease`, `--ds-layer-*`, `--ds-focus-*` and `--ds-control-*`. The prefixes deliberately
 do not collide with the colour ones: `--ds-text-primary` is an ink, `--ds-type-body` is a size.
 
 `video` is **not** the web scaled — its type steps are its own, and its motion is measured in
@@ -351,3 +382,5 @@ adjectives, no "seamlessly" or "effortlessly". A control says exactly what happe
    wrong. If a loop glides or fades, it is wrong.
 9. Agent state is a word and a shape before it is a colour: `running`, `done`, `needs you`,
    `failed`.
+10. Controls on one line take one step of the control scale (§6). If a button, a field and a
+    select beside each other are three heights, a size is missing or two are mixed.

@@ -136,6 +136,14 @@ function skipDisabledRows(event: KeyboardEvent<HTMLElement>) {
   target?.focus();
 }
 
+/** The chevron at each step of the control scale. Spelled out for Tailwind. */
+const GLYPH = {
+  xs: 'size-control-xs-glyph',
+  sm: 'size-control-sm-glyph',
+  md: 'size-control-md-glyph',
+  lg: 'size-control-lg-glyph',
+} as const;
+
 /**
  * One of a fixed set, chosen from a list this system paints.
  *
@@ -169,14 +177,6 @@ function skipDisabledRows(event: KeyboardEvent<HTMLElement>) {
  * />
  * ```
  */
-/** The chevron at each step of the control scale. Spelled out for Tailwind. */
-const GLYPH = {
-  xs: 'size-control-xs-glyph',
-  sm: 'size-control-sm-glyph',
-  md: 'size-control-md-glyph',
-  lg: 'size-control-lg-glyph',
-} as const;
-
 export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
   {
     label,
