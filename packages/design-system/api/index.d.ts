@@ -13,6 +13,8 @@ type Delta = 'added' | 'removed' | 'moved';
 
 type DeltaGround = 'added' | 'removed' | 'hunk';
 
+type FilledIntent = Extract<Intent, 'warning' | 'danger'>;
+
 type Surface = 'base' | 'raised' | 'sunken' | 'overlay';
 
 type TextTone = 'primary' | 'secondary' | 'muted' | 'inverse';
@@ -26,6 +28,8 @@ type AnsiHue = Extract<Hue, 'red' | 'green' | 'yellow' | 'blue' | 'magenta' | 'c
 type HueRef = Hue | 'neutral';
 
 type Weight = 'strong' | 'quiet';
+
+declare const DEFAULT_WEIGHT: Weight;
 
 declare const WEIGHT_ATTRIBUTE = "data-weight";
 
@@ -50,6 +54,8 @@ declare const semanticTokens: {
     readonly intent: Record<Intent, string>;
     readonly delta: Record<Delta, string>;
     readonly deltaGround: Record<DeltaGround, string>;
+    readonly statusGround: Record<FilledIntent, string>;
+    readonly statusInk: Record<FilledIntent, string>;
     readonly surface: Record<Surface, string>;
     readonly text: Record<TextTone, string>;
     readonly border: Record<BorderTone, string>;
@@ -92,6 +98,10 @@ interface LevelDefinition {
     readonly delta: Readonly<Record<Delta, string>>;
 
     readonly deltaGround: Readonly<Record<DeltaGround, string>>;
+
+    readonly statusGround: Readonly<Record<FilledIntent, string>>;
+
+    readonly statusInk: Readonly<Record<FilledIntent, string>>;
 
     readonly palette: Readonly<Record<Hue, string>>;
 
@@ -531,6 +541,8 @@ interface ButtonBaseProps {
     variant?: ButtonVariant;
 
     bracketed?: boolean;
+
+    weight?: Weight;
 
     className?: string;
 }
@@ -5096,6 +5108,7 @@ export {
   DEFAULT_PULL_REQUEST,
   DEFAULT_REVIEW_REPORT,
   DEFAULT_SIGNIFICANCE,
+  DEFAULT_WEIGHT,
   DIVIDER_MARKS,
   DIVIDER_PATTERNS,
   DataTable,
@@ -5175,6 +5188,7 @@ export {
   FileChangeTree,
   type FileChangeTreeProps,
   type FileChangeView,
+  type FilledIntent,
   type Filter,
   FilterBar,
   type FilterBarField,
