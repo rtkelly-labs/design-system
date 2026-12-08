@@ -13,9 +13,10 @@ test('every sample in src/samples/registry.ts has a path group with a default pa
     'SAMPLE_PATHS must cover every sample in src/samples/registry.ts and no unknown slugs',
   );
 
-  for (const slug of registrySlugs) {
+  for (const { slug, group } of SAMPLES) {
     const paths = pathsForSample(slug);
-    assert.ok(paths.length >= 2, `sample "${slug}" should exercise at least 2 paths`);
+    // Product pages have states to reach; tiers, cards and proposals are static pages.
+    if (group === 'pages') assert.ok(paths.length >= 2, `sample "${slug}" should exercise at least 2 paths`);
     assert.equal(paths[0]?.id, 'default', `sample "${slug}" must list its default path first`);
     assert.equal(paths[0]?.kind, 'default');
   }
