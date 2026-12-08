@@ -25,6 +25,10 @@ type AnsiHue = Extract<Hue, 'red' | 'green' | 'yellow' | 'blue' | 'magenta' | 'c
 
 type HueRef = Hue | 'neutral';
 
+type Weight = 'strong' | 'quiet';
+
+declare const WEIGHT_ATTRIBUTE = "data-weight";
+
 type AccentToken = Emphasis | Intent;
 
 declare function accentVar(token: AccentToken | undefined, fallback?: AccentToken): string;
@@ -266,6 +270,27 @@ interface SelectionDeviceCheck {
 }
 
 declare function auditSelectionDevices(ladder: Readonly<Record<ThemeLevel, LevelDefinition>>): SelectionDeviceCheck[];
+
+declare const RESTRAINT: {
+
+    readonly maximumTextRatio: 16;
+
+    readonly ruleBelowMuted: 0.5;
+
+    readonly minimumAccentStatusDistance: 0.1;
+
+    readonly maximumLightnessSpread: 0.1;
+
+    readonly minimumDarkElevationStep: 1.2;
+};
+interface RestraintCheck {
+    readonly level: ThemeLevel;
+    readonly rule: 'text ceiling' | 'quiet rules' | 'accent distance' | 'lightness band' | 'shadow direction' | 'elevation step';
+    readonly detail: string;
+    readonly passes: boolean;
+}
+
+declare function auditRestraint(levels: Readonly<Record<ThemeLevel, LevelDefinition>>): RestraintCheck[];
 
 declare const ANSI_SLOTS: readonly ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white", "brightBlack", "brightRed", "brightGreen", "brightYellow", "brightBlue", "brightMagenta", "brightCyan", "brightWhite"];
 type AnsiSlot = (typeof ANSI_SLOTS)[number];
@@ -662,7 +687,7 @@ declare const ButtonGroup: react.ForwardRefExoticComponent<ButtonGroupProps & re
 
 type CardVariant = 'panel' | 'card';
 
-type CardWeight = 'strong' | 'quiet';
+type CardWeight = Weight;
 interface CardProps extends HTMLAttributes<HTMLDivElement> {
 
     title?: string;
@@ -5322,6 +5347,7 @@ export {
   RECOMMENDED_COLOUR_PROPERTIES,
   RECOMMENDED_COLOUR_ROLES,
   RECOMMENDED_COLOUR_VARS,
+  RESTRAINT,
   Radio,
   RadioGroup,
   type RadioGroupProps,
@@ -5342,6 +5368,7 @@ export {
   type ResourceStateProps,
   type ResourceStateValue,
   type ResourceStatus,
+  type RestraintCheck,
   type ReviewColumn,
   type ReviewFileGroup,
   type ReviewMeasurementTable,
@@ -5590,6 +5617,8 @@ export {
   type VerdictBandProps,
   type VerdictTone,
   WEB_FLOOR,
+  WEIGHT_ATTRIBUTE,
+  type Weight,
   WorkingLine,
   type WorkingLineProps,
   type WorkingLineStatus,
@@ -5600,6 +5629,7 @@ export {
   assertNever,
   auditContrast,
   auditHueAgreement,
+  auditRestraint,
   auditSelectionDevices,
   auditTextHierarchy,
   borderVar,

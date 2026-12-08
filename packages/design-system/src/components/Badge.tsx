@@ -31,6 +31,9 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
  * `intent.danger` for a failure, `quiet` for a neutral count. On `midnight`
  * that is pink and grey; on another level it is whatever those roles resolve
  * to, and the badge stays correct because it never names a hue.
+ *
+ * Inside a quiet molecule (`data-weight="quiet"`, as a quiet `Card` writes) the
+ * frame is drawn in `border.default`. The box does not change.
  */
 export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
   { children, accent = 'primary', className = '', style, ...props },
@@ -41,7 +44,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
       data-shape="label"
       ref={ref}
       className={cn(
-        'inline-flex items-center gap-[0.4rem] border-2 border-edge-strong bg-surface-base px-[0.6rem] py-[0.2rem] font-mono text-[0.75rem] font-bold',
+        'inline-flex items-center gap-[0.4rem] border-2 border-edge-strong quiet:border-edge-default bg-surface-base px-[0.6rem] py-[0.2rem] font-mono text-[0.75rem] font-bold',
         shapeClass('label'),
         className
       )}
