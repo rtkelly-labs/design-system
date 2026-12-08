@@ -99,6 +99,33 @@ export type AnsiHue = Extract<Hue, 'red' | 'green' | 'yellow' | 'blue' | 'magent
 export type HueRef = Hue | 'neutral';
 
 
+/**
+ * How heavily something is drawn.
+ *
+ * DECISION (owner, 2026-12): every atom and molecule has a `strong` drawing and
+ * a `quiet` one. The strong drawing is the brand's device: the 2px
+ * `border.strong` frame, the hard offset shadow, the filled mark. It reads as
+ * emphasis only while it is rare (`docs/edge-hierarchy.md`), so it is spent
+ * sparingly on a page: the one primary action, warning and danger (which
+ * always share one treatment), and the one surface that needs attention.
+ *
+ * The choice is made **on the molecule**, not on each atom and not on the
+ * application. A molecule writes `data-weight` on its root and the atoms inside
+ * follow it through the `strong:` and `quiet:` variants, which match the
+ * nearest declaration the way `midnight:` and `sketch:` match a Level. An atom
+ * has no context of its own and does not decide how important it is.
+ *
+ * Weight changes colour and shadow only. A quiet atom occupies the same box.
+ *
+ * `strong` is still the default everywhere so nothing moves on merge. The
+ * intent is that `quiet` becomes the default once every component has both
+ * drawings; that release is breaking.
+ */
+export type Weight = 'strong' | 'quiet';
+
+/** The attribute a molecule declares its {@link Weight} with. */
+export const WEIGHT_ATTRIBUTE = 'data-weight';
+
 /** Anything a component's `accent`-style prop will take. */
 export type AccentToken = Emphasis | Intent;
 

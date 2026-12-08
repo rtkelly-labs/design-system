@@ -1,9 +1,8 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import os from 'node:os';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import {
   KNOWN_PARTS,
@@ -30,11 +29,25 @@ import {
   tierOf,
   walkthroughIndex,
 } from './evidence.mjs';
+import { REPO_ROOT } from './repo-root.mjs';
 
 const SHA = 'a'.repeat(40);
 const BASE = 'b'.repeat(40);
 const OLDER = 'c'.repeat(40);
 const WEEK = 'evidence-2026-W49';
+
+// Scratch directories live under the repository's gitignored `temp/`, never the OS temp dir.
+const scratch = [];
+afterEach(() => {
+  for (const dir of scratch.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+function tempDir(prefix) {
+  const temp = path.join(REPO_ROOT, 'temp');
+  mkdirSync(temp, { recursive: true });
+  const dir = mkdtempSync(path.join(temp, prefix));
+  scratch.push(dir);
+  return dir;
+}
 
 describe('content hashing', () => {
   it('ignores key order, so equal data hashes equal', () => {
@@ -57,7 +70,7 @@ describe('content hashing', () => {
 
   it('hashes a directory by relative path and content, and can leave timestamped files out', () => {
     const make = (pdf) => {
-      const dir = mkdtempSync(path.join(os.tmpdir(), 'evidence-test-'));
+      const dir = tempDir('evidence-test-');
       mkdirSync(path.join(dir, 'sub'));
       writeFileSync(path.join(dir, 'sub', 'manifesto.html'), '<p>same</p>');
       writeFileSync(path.join(dir, 'manifesto.pdf'), pdf);
@@ -71,7 +84,7 @@ describe('content hashing', () => {
   });
 
   it("reads a JSON part's own content hash rather than hashing its bytes", () => {
-    const dir = mkdtempSync(path.join(os.tmpdir(), 'evidence-test-'));
+    const dir = tempDir('evidence-test-');
     const part = envelope('bytes', { a: 1 });
     writeFileSync(path.join(dir, 'bytes.json'), JSON.stringify(part));
     expect(hashOf(path.join(dir, 'bytes.json'))).toBe(part.contentHash);
@@ -296,7 +309,7 @@ describe('resolve', () => {
 
 describe('walkthrough captures', () => {
   it('indexes captures by their content-addressed names, and keeps only what the base lacks', () => {
-    const dir = mkdtempSync(path.join(os.tmpdir(), 'evidence-walk-'));
+    const dir = tempDir('evidence-walk-');
     mkdirSync(path.join(dir, 'data'));
     writeFileSync(path.join(dir, 'data', 'aaa.png'), 'one');
     writeFileSync(path.join(dir, 'data', 'bbb.png'), 'three');
@@ -314,12 +327,12 @@ describe('walkthrough captures', () => {
 
 describe('tarMember', () => {
   it('reads one file out of a tarball packed the way publish packs one, long paths included', () => {
-    const stage = mkdtempSync(path.join(os.tmpdir(), 'evidence-tar-'));
+    const stage = tempDir('evidence-tar-');
     const deep = `api/surface/dist/${'nested/'.repeat(40)}index.d.ts`;
     mkdirSync(path.join(stage, 'api/surface', path.dirname(deep.slice('api/surface/'.length))), { recursive: true });
     writeFileSync(path.join(stage, 'api/surface/report.d.ts'), 'export { Button };\n');
     writeFileSync(path.join(stage, deep), 'declare const deep: 1;\n');
-    const out = path.join(mkdtempSync(path.join(os.tmpdir(), 'evidence-tgz-')), 'api.tar.gz');
+    const out = path.join(tempDir('evidence-tgz-'), 'api.tar.gz');
     execFileSync('tar', ['-czf', out, '-C', stage, '.']);
     const gz = readFileSync(out);
     expect(tarMember(gz, 'api/surface/report.d.ts')?.toString()).toBe('export { Button };\n');

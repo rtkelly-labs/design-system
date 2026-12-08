@@ -699,9 +699,10 @@ jobs:
       # Main is the durable record, so on a push to main this shard also writes
       # every screenshot case (ADR 0009: images are written, compared against
       # nothing) into `tests/__snapshots__/`, the `snapshots-<shard>` part. Pull
-      # requests skip it: `pr-evidence.yml` renders their before and after, and
-      # anything unchanged is main's copy. A verdict-cache hit means the inputs
-      # match a run already recorded, which the manifest's `sameAs` covers.
+      # requests skip it, so their manifest records the part `absent` whether
+      # the verdict cache hit or missed: `pr-evidence.yml` renders their before
+      # and after, and the full set is the merge base's, in main's manifest.
+      # `main` never looks the verdict up, so it always renders.
       - name: Render Evidence on Main
         if: steps.verdict.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         continue-on-error: true
@@ -805,8 +806,10 @@ jobs:
         # already had the correct condition; this one did not.
         #
         # Evidence part `snapshots-<shard>`, deduplicated like the others: a
-        # pull request whose snapshot directory hashes the same as its merge
-        # base's uploads nothing and records `sameAs` in the manifest.
+        # push to main whose snapshot directory hashes the same as the
+        # previous main commit's uploads nothing and records `sameAs` in the
+        # manifest. A pull request renders no snapshots, so there is nothing
+        # here to upload (see Render Evidence on Main).
         if: (success() || failure()) && steps.verdict.outputs.cache-hit != 'true' && steps.plan.outputs.store != 'false'
         continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

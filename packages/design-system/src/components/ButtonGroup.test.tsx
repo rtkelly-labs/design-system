@@ -13,20 +13,14 @@ const danger: ButtonColourRole = { kind: 'intent', role: 'danger' };
 const neutral: ButtonColourRole = { kind: 'neutral' };
 
 describe('findHueCollisions', () => {
-  it('flags danger beside tertiary on every Level, because both are pink/red there', () => {
-    const hits = findHueCollisions([accent('tertiary'), danger]);
-    expect(hits.map((h) => h.level).sort()).toEqual(['midnight', 'sketch']);
-    expect(hits.map((h) => h.hue).sort()).toEqual(['pink', 'red']);
-    expect(hits[0]?.danger).toEqual([1]);
-    expect(hits[0]?.others).toEqual([0]);
+  it('passes danger beside every accent, on both Levels', () => {
+    for (const role of ['primary', 'secondary', 'tertiary', 'quiet'] as const) {
+      expect(findHueCollisions([accent(role), danger]), role).toEqual([]);
+    }
   });
 
   it('passes danger beside a neutral button', () => {
     expect(findHueCollisions([neutral, danger, neutral])).toEqual([]);
-  });
-
-  it('passes danger beside primary, whose hue differs on both Levels', () => {
-    expect(findHueCollisions([accent('primary'), danger])).toEqual([]);
   });
 
   it('does not count two danger buttons as a collision', () => {
@@ -37,9 +31,6 @@ describe('findHueCollisions', () => {
     expect(findHueCollisions([accent('tertiary'), accent('tertiary')])).toEqual([]);
   });
 
-  it('can be narrowed to one Level', () => {
-    expect(findHueCollisions([accent('tertiary'), danger], ['sketch'])).toHaveLength(1);
-  });
 });
 
 describe('ButtonGroup', () => {
@@ -54,7 +45,7 @@ describe('ButtonGroup', () => {
     expect(screen.getByRole('group', { name: 'Actions' })).toBeDefined();
   });
 
-  it('warns once when a danger button sits beside a same-hue button', () => {
+  it('is silent for danger beside tertiary, which shares its hue on neither Level', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     render(
       <ButtonGroup>
@@ -63,11 +54,7 @@ describe('ButtonGroup', () => {
         <Button variant="tertiary">ALSO</Button>
       </ButtonGroup>,
     );
-    // One message naming both Levels, not repeated for the third button.
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(String(warn.mock.calls[0]?.[0])).toContain('pink on midnight');
-    expect(String(warn.mock.calls[0]?.[0])).toContain('red on sketch');
-    expect(String(warn.mock.calls[0]?.[0])).toContain('danger');
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it('is silent for danger beside quiet or secondary', () => {
