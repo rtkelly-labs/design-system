@@ -316,6 +316,15 @@ function mediumVariables(medium) {
   for (const [name, value] of Object.entries(def.layer)) push(`layer-${name}`, `${value}`);
   push('focus-width', `${def.focusRing.width}px`);
   push('focus-offset', `${def.focusRing.offset}px`);
+  // The control-height scale (ADR 0011). `control-`, a prefix of its own: a
+  // height is geometry, and none of the colour prefixes starts with it.
+  for (const [name, step] of Object.entries(def.control)) {
+    push(`control-${name}-height`, `${step.height}${u}`);
+    push(`control-${name}-inset`, `${step.inset}${u}`);
+    push(`control-${name}-size`, `${step.size}${u}`);
+    push(`control-${name}-leading`, `${step.leading}${u}`);
+    push(`control-${name}-glyph`, `${step.glyph}${u}`);
+  }
 
   return lines.join('\n');
 }
@@ -380,6 +389,20 @@ function mediumTheme(medium) {
     lines.push(`  --z-index-${name}: var(--ds-layer-${name});`);
   }
   lines.push('  --ease-brutalist: var(--ds-ease);');
+
+  // The control scale, as the utilities a control is sized with:
+  // `h-control-md` (and `min-h-`), `w-control-md` for a square, `px-control-md`,
+  // `text-control-md` (size and leading together) and `size-control-md-glyph`.
+  // Named keys in Tailwind's own namespaces, not `--spacing-*`: that would also
+  // mint `m-control-md` and `gap-control-md`, which mean nothing.
+  for (const name of Object.keys(def.control)) {
+    lines.push(`  --height-control-${name}: var(--ds-control-${name}-height);`);
+    lines.push(`  --width-control-${name}: var(--ds-control-${name}-height);`);
+    lines.push(`  --padding-control-${name}: var(--ds-control-${name}-inset);`);
+    lines.push(`  --text-control-${name}: var(--ds-control-${name}-size);`);
+    lines.push(`  --text-control-${name}--line-height: var(--ds-control-${name}-leading);`);
+    lines.push(`  --size-control-${name}-glyph: var(--ds-control-${name}-glyph);`);
+  }
   return lines.join('\n');
 }
 
