@@ -13,12 +13,13 @@ import { SAMPLES } from '../src/samples/registry.ts';
 export interface VariantSpec {
   /** Shown only at the reveal and in the results. */
   id: string;
-  /** A ref of this repo, built once and served statically. */
+  /** A ref of the monorepo, built once and served statically. */
   ref?: string;
   /**
-   * With `ref`: the design-system to install, as `npm:<version>` or `git:<ref>`.
-   * Default: the source in `package.json` `config.designSystem`. (`path:` is refused
-   * here: a checkout changes under a cached build.)
+   * With `ref`: the design-system to install, as `local` (the package at that same
+   * commit), `npm:<version>` or `git:<ref>`. Default: the source in `package.json`
+   * `config.designSystem`. (`path:` is refused here: a checkout changes under a
+   * cached build.)
    */
   designSystem?: string;
   /** A server you already run, e.g. `pnpm dev` in some worktree. Live, but its port is fixed, so it is less blind. */
@@ -115,7 +116,7 @@ export function parseExperiment(json: Json, file: string, levels: readonly strin
     if (v.url !== undefined) spec.url = r.string(v.url, `${at}.url`, /^https?:\/\/[^/]+\/?$/, 'an origin such as http://localhost:8131');
     if (v.designSystem !== undefined) {
       if (spec.url) r.fail(`${at}.designSystem`, 'no designSystem on a url variant (it runs whatever it runs)', v.designSystem);
-      spec.designSystem = r.string(v.designSystem, `${at}.designSystem`, /^(npm|git):.+$/, 'npm:<version> or git:<ref>');
+      spec.designSystem = r.string(v.designSystem, `${at}.designSystem`, /^(?:local|(?:npm|git):.+)$/, 'local, npm:<version> or git:<ref>');
     }
     if (v.note !== undefined) spec.note = r.string(v.note, `${at}.note`);
     return spec;

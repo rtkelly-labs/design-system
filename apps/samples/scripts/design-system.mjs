@@ -9,21 +9,28 @@
  * allow-list, the same exports map, the same `styles.css`, the same peer
  * dependencies.
  *
- *   node scripts/design-system.mjs               # the source in package.json `config.designSystem`
+ * The samples live in the design-system monorepo (`apps/samples`) but outside
+ * its pnpm workspace, so the default source is `local`: the package in this same
+ * checkout (`../../packages/design-system`), built and packed. A workspace link
+ * would skip the `files` allow-list and bring a second React (ADR 0013).
+ *
+ *   node scripts/design-system.mjs               # the source in package.json `config.designSystem` (local)
+ *   node scripts/design-system.mjs local         # packages/design-system in this checkout, uncommitted edits included
  *   node scripts/design-system.mjs npm:0.21.0    # a published version (any npm spec: npm:latest, npm:dev)
- *   node scripts/design-system.mjs git:<ref>     # any design-system branch, tag or commit
- *   node scripts/design-system.mjs path:<dir>    # a design-system checkout, uncommitted edits included
+ *   node scripts/design-system.mjs git:<ref>     # any design-system branch, tag or commit, as pushed
+ *   node scripts/design-system.mjs path:<dir>    # another design-system checkout, uncommitted edits included
  *   node scripts/design-system.mjs --pin <spec>  # print the source pinned to what it names now; install nothing
  *   node scripts/design-system.mjs --parity [v]  # check git:v<v> packs to the registry's <v> (default: latest)
  *
  * `--pin` turns a moving name into a fixed one (`git:origin/main` into
  * `git:<sha>`, `npm:latest` into `npm:0.21.0`), so the judging harness can key
- * a cached variant build by what it was built against.
+ * a cached variant build by what it was built against. `local` and `path:` do
+ * not pin: the harness keys a `local` variant by its own commit instead.
  *
  * `npm:` downloads the registry's own tarball (`npm pack <spec>`), byte for byte
- * what `pnpm add` would fetch. `git:` and `path:` build the package the way the
- * publish workflow does (`pnpm build`, which `prepublishOnly` runs) and pack it
- * with `npm pack`, the tool that workflow publishes with.
+ * what `pnpm add` would fetch. `local`, `git:` and `path:` build the package the
+ * way the publish workflow does (`pnpm build`, which `prepublishOnly` runs) and
+ * pack it with `npm pack`, the tool that workflow publishes with.
  *
  * Git builds are cached by commit outside every checkout
  * (`~/.cache/design-system-samples`, or `DS_SAMPLES_CACHE`): one blobless clone
@@ -46,6 +53,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+/** The monorepo checkout these samples sit in (`apps/samples` → its root). */
+const MONOREPO = path.resolve(ROOT, '..', '..');
 const CACHE = process.env.DS_SAMPLES_CACHE ?? path.join(homedir(), '.cache', 'design-system-samples');
 const REMOTE = 'https://github.com/rtkelly-labs/design-system.git';
 const PACKAGE = '@rtkelly-labs/design-system';
@@ -115,24 +124,38 @@ function fromGit(ref) {
   return { source: `git:${ref}`, sha, dirty: false, ...packed };
 }
 
-function fromPath(dir) {
+/**
+ * A design-system checkout on disk, built and packed as it stands. Dirty means
+ * the package's own folder has uncommitted edits; an edit to the samples beside
+ * it is not a change to the package.
+ */
+function fromPath(dir, source) {
   const checkout = path.resolve(ROOT, dir);
-  const packed = buildAndPack(checkout, path.join(CACHE, 'path'));
+  if (!existsSync(path.join(checkout, PACKAGE_DIR, 'package.json'))) {
+    throw new Error(`design-system source ${source ?? `path:${dir}`}: ${checkout} has no ${PACKAGE_DIR}/package.json`);
+  }
+  // Keyed by checkout so two checkouts packing at once cannot overwrite each other's tarball.
+  const dest = path.join(CACHE, 'path', createHash('sha256').update(checkout).digest('hex').slice(0, 12));
+  const packed = buildAndPack(checkout, dest);
   const sha = read('git', ['rev-parse', 'HEAD'], checkout);
-  const dirty = read('git', ['status', '--porcelain', '--untracked-files=no'], checkout) !== '';
-  return { source: `path:${checkout}`, sha, dirty, ...packed };
+  const dirty = read('git', ['status', '--porcelain', '--untracked-files=no', '--', PACKAGE_DIR], checkout) !== '';
+  return { source: source ?? `path:${checkout}`, sha, dirty, ...packed };
 }
 
 function parse(spec) {
+  if (spec === 'local') return { kind: 'local', value: MONOREPO };
   const match = /^(npm|git|path):(.+)$/.exec(spec ?? '');
   if (!match) {
-    throw new Error(`design-system source ${JSON.stringify(spec)}: expected npm:<version>, git:<ref> or path:<dir>`);
+    throw new Error(`design-system source ${JSON.stringify(spec)}: expected local, npm:<version>, git:<ref> or path:<dir>`);
   }
   return { kind: match[1], value: match[2] };
 }
 
 function pin(spec) {
   const { kind, value } = parse(spec);
+  if (kind === 'local') {
+    throw new Error('design-system source local: not pinnable here; the harness pins a local variant by its samples commit');
+  }
   if (kind === 'git') return `git:${gitSha(value).sha}`;
   if (kind === 'npm') {
     const versions = JSON.parse(read('npm', ['view', `${PACKAGE}@${value}`, 'version', '--json'], CACHE));
@@ -192,8 +215,9 @@ if (args[0] === '--parity') {
   const version = args[1] ?? JSON.parse(read('npm', ['view', PACKAGE, 'version', '--json'], CACHE));
   process.exit(parity(version));
 }
-const { kind, value } = parse(args[0] ?? manifest.config?.designSystem);
-const installed = kind === 'npm' ? fromNpm(value) : kind === 'git' ? fromGit(value) : fromPath(value);
+const { kind, value } = parse(args[0] ?? manifest.config?.designSystem ?? 'local');
+const installed =
+  kind === 'npm' ? fromNpm(value) : kind === 'git' ? fromGit(value) : fromPath(value, kind === 'local' ? 'local' : undefined);
 
 const temp = path.join(ROOT, 'temp');
 mkdirSync(temp, { recursive: true });

@@ -280,7 +280,7 @@ test('buildSummaryJson and renderSummaryCompendiumHtml emit expected agent JSON 
   assert.match(html, /align: 1\/3 rows &gt;1px \(max Δh 4px · Δy 2px\)/);
 });
 
-test('CLI arg parsing accepts git, npm and path variants with optional labels and --edition', () => {
+test('CLI arg parsing accepts local, git, npm and path variants with optional labels and --edition', () => {
   assert.deepEqual(parseVariantArg('main=git:origin/main', 0), {
     id: 'v1-main',
     label: 'main',
@@ -296,7 +296,12 @@ test('CLI arg parsing accepts git, npm and path variants with optional labels an
     label: 'local',
     designSystem: 'path:../design-system',
   });
-  assert.throws(() => parseVariantArg('invalid-source', 0), /expected git:<ref>/);
+  assert.deepEqual(parseVariantArg('head=local', 3), {
+    id: 'v4-head',
+    label: 'head',
+    designSystem: 'local',
+  });
+  assert.throws(() => parseVariantArg('invalid-source', 0), /expected local, git:<ref>/);
 
   const defaults = parseCompendiumArgs([], '/repo');
   assert.equal(defaults.edition, 'both');

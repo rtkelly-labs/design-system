@@ -5,7 +5,7 @@
  *   pnpm compendium --edition summary                            # summary HTML + PDF + summary.json only
  *   pnpm compendium --edition detail                             # detail HTML + PDF only
  *   pnpm compendium --variant git:origin/main --variant npm:0.21.0
- *   pnpm compendium --variant a=git:origin/main --variant b=path:../design-system
+ *   pnpm compendium --variant a=git:origin/main --variant b=local
  *   pnpm compendium --samples kanban,inbox --levels sketch,midnight --widths desktop,phone --weights strong,quiet
  *   pnpm compendium --out compendium --no-build
  */
@@ -61,7 +61,7 @@ export interface CompendiumCliOptions {
 
 const VALID_WEIGHTS = new Set<WeightValue>(['strong', 'quiet']);
 const VALID_EDITIONS = new Set<CompendiumEdition>(['summary', 'detail', 'both']);
-const SOURCE_RE = /^(npm|git|path):.+$/;
+const SOURCE_RE = /^(?:local|(?:npm|git|path):.+)$/;
 
 export function parseVariantArg(raw: string, index: number): ParsedVariantArg {
   let label: string;
@@ -76,7 +76,7 @@ export function parseVariantArg(raw: string, index: number): ParsedVariantArg {
   }
   if (!SOURCE_RE.test(designSystem)) {
     throw new Error(
-      `--variant ${JSON.stringify(raw)}: expected git:<ref>, npm:<version>, or path:<dir> (optionally prefixed with <label>=)`,
+      `--variant ${JSON.stringify(raw)}: expected local, git:<ref>, npm:<version>, or path:<dir> (optionally prefixed with <label>=)`,
     );
   }
   const id = `v${index + 1}-${label.replace(/[^A-Za-z0-9._-]+/g, '_')}`;
@@ -197,7 +197,7 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
   const manifest = JSON.parse(readFileSync(path.join(repo, 'package.json'), 'utf8')) as {
     config?: { designSystem?: string };
   };
-  const defaultDs = manifest.config?.designSystem ?? 'git:origin/main';
+  const defaultDs = manifest.config?.designSystem ?? 'local';
 
   const servers: Server[] = [];
   const served: ServedVariant[] = [];

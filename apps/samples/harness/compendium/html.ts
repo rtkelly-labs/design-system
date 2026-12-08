@@ -476,7 +476,7 @@ function renderCoverSheet(doc: CoverSheetInput, totalPages: number): string {
       ${failureNote}
     </div>
     <footer class="sheet-foot">
-      <span class="kicker">rtkelly-labs/design-system-samples · ${editionLabel}</span>
+      <span class="kicker">rtkelly-labs/design-system · apps/samples · ${editionLabel}</span>
       <span class="kicker">01 / ${String(totalPages).padStart(2, '0')}</span>
     </footer>
   </section>`;

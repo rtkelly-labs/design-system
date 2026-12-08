@@ -3,13 +3,17 @@
  *
  * - `url`: a server already running (normally `pnpm dev` in some worktree). Live
  *   edits show up on the next trial. Its port is whatever it is.
- * - `ref`: a commit of this repo, checked out once into the cache, built against
- *   the design-system ref it names, and served statically on a port the harness
- *   assigns afresh, in a shuffled order, every time a session starts.
+ * - `ref`: a commit of the design-system monorepo these samples live in, checked
+ *   out once into the cache, its `apps/samples` built against the design-system
+ *   source it names (by default `local`: the package at that same commit), and
+ *   served statically on a port the harness assigns afresh, in a shuffled order,
+ *   every time a session starts.
  *
- * Builds are cached by (samples commit, pinned design-system source) under
+ * Builds are cached by (commit, pinned design-system source) under
  * `~/.cache/design-system-samples/variants/`, outside every checkout: a nested
- * worktree would resolve the parent's `node_modules` and config.
+ * worktree would resolve the parent's `node_modules` and config. A commit from
+ * before the samples moved into the monorepo has no `apps/samples` and is
+ * refused with that reason.
  */
 
 import { execFileSync } from 'node:child_process';
@@ -41,6 +45,9 @@ export interface PreparedVariant {
 
 const safe = (s: string) => s.replace(/[^A-Za-z0-9._-]+/g, '_');
 
+/** Where the samples app sits inside a monorepo checkout. */
+export const SAMPLES_DIR = path.join('apps', 'samples');
+
 export function prepare(spec: VariantSpec, repo: string, defaultDesignSystem: string): PreparedVariant {
   if (spec.url) return { spec };
   const ref = spec.ref!;
@@ -49,11 +56,15 @@ export function prepare(spec: VariantSpec, repo: string, defaultDesignSystem: st
   const isPath = rawDs.startsWith('path:');
   // Pinned for git/npm so `git:origin/main` rebuilds when main moves. Local `path:`
   // checkouts may hold uncommitted edits, so they are resolved and rebuilt on demand.
+  // `local` is the package at the variant's own commit, so the commit pins it.
   const ds = isPath
     ? `path:${path.resolve(repo, rawDs.slice('path:'.length))}`
-    : read('node', ['scripts/design-system.mjs', '--pin', rawDs], repo);
+    : rawDs === 'local'
+      ? 'local'
+      : read('node', ['scripts/design-system.mjs', '--pin', rawDs], repo);
   const checkout = path.join(CACHE, 'variants', `${sha.slice(0, 12)}--${safe(ds)}`);
-  const out = path.join(checkout, 'out');
+  const app = path.join(checkout, SAMPLES_DIR);
+  const out = path.join(app, 'out');
   if (!isPath && existsSync(path.join(out, 'index.html'))) {
     console.log(`variant ${spec.id}: ${ref} (${sha.slice(0, 12)}) on design-system ${ds}, cached`);
     return { spec, dir: out };
@@ -65,8 +76,15 @@ export function prepare(spec: VariantSpec, repo: string, defaultDesignSystem: st
     run('git', ['worktree', 'prune'], repo);
     run('git', ['worktree', 'add', '--detach', checkout, sha], repo);
   }
-  run('node', ['scripts/design-system.mjs', ds], checkout);
-  run('pnpm', ['build'], checkout);
+  if (!existsSync(path.join(app, 'package.json'))) {
+    throw new Error(
+      `variant ${spec.id}: ${ref} (${sha.slice(0, 12)}) has no ${SAMPLES_DIR}/. It predates the samples' move into ` +
+        'the design-system monorepo (ADR 0013), whose history keeps the old layout at the repository root; ' +
+        'name a later commit.',
+    );
+  }
+  run('node', ['scripts/design-system.mjs', ds], app);
+  run('pnpm', ['build'], app);
   return { spec, dir: out };
 }
 

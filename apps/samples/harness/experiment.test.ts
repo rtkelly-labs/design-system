@@ -42,8 +42,9 @@ test('a variant is exactly one of ref or url', () => {
 test('a design-system source is npm or git, and only on a ref variant', () => {
   fails({ ...base(), variants: [{ id: 'a', ref: 'x', designSystem: 'path:../ds' }, { id: 'b', ref: 'y' }] }, /npm:<version> or git:<ref>/);
   fails({ ...base(), variants: [{ id: 'a', ref: 'x' }, { id: 'b', url: 'http://localhost:1', designSystem: 'npm:1.0.0' }] }, /no designSystem on a url variant/);
-  const e = parseExperiment({ ...base(), variants: [{ id: 'a', ref: 'x', designSystem: 'npm:0.20.0' }, { id: 'b', ref: 'x' }] }, 'x.json', LEVELS);
+  const e = parseExperiment({ ...base(), variants: [{ id: 'a', ref: 'x', designSystem: 'npm:0.20.0' }, { id: 'b', ref: 'x', designSystem: 'local' }] }, 'x.json', LEVELS);
   assert.equal(e.variants[0]?.designSystem, 'npm:0.20.0');
+  assert.equal(e.variants[1]?.designSystem, 'local');
 });
 
 test('variant ids are unique and there are two to six of them', () => {
