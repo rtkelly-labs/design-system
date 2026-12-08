@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { waitForStoryRendered } from './story-ready';
+import { CONTROL_ROW_STORIES, measureControlRows } from './control-rows';
 
 /**
  * The visual suite: the asserted stories, and the visual checks that need no golden image.
@@ -248,6 +249,14 @@ const CASES: readonly VisualCase[] = [
   // `sketch` passes everything. This is AGENTS.md rule 7's worked example and the
   // gap its own § *Screenshot Walkthrough* calls out.
   { id: 'foundations-theme-ladder--all-levels', snapshot: 'theme-ladder-all-levels.png', fullPage: true },
+
+  // Controls composed on one line, every step of the control scale on both
+  // Levels (docs/adr/0011-one-control-height-scale.md). The `Control rows`
+  // check below measures them; the pictures are what a reviewer reads.
+  { id: 'foundations-control-rows--scale', snapshot: 'control-rows-scale.png', fullPage: true },
+  { id: 'foundations-control-rows--composites', snapshot: 'control-rows-composites.png', fullPage: true },
+  { id: 'foundations-control-rows--pagination-row', snapshot: 'control-rows-pagination.png' },
+  { id: 'foundations-control-rows--sample-rows', snapshot: 'control-rows-sample-rows.png', fullPage: true },
 
   // The two page-level shells, on both levels now that there are two rather
   // than four. `DimMode` is gone: with `dim` collapsed into `midnight` it
@@ -763,4 +772,34 @@ test.describe('Application shapes', () => {
     const shapeOfLong = await capture(page, 'saas-recordlist--shape-of-long-content');
     expect(shapeOfLong.equals(shape), 'the shape of the long content is the shape of the typical content').toBe(true);
   });
+});
+
+/**
+ * Controls that share a line share a height and a centre line
+ * (docs/adr/0011-one-control-height-scale.md).
+ *
+ * Each `data-control-row` in the control-row stories is measured in this run and
+ * compared against itself: every control in a line one border-box height and one
+ * centre line, every label, badge or toggle beside them on that centre line, to
+ * half a pixel — no baseline. `aligned` rows must produce no findings; `flagged`
+ * rows, the sample applications' rows as they are written today, must produce
+ * at least one, so the check cannot pass by measuring nothing. The measurements
+ * are attached as JSON whatever the verdict: the numbers are data, and the
+ * findings name each control and its height.
+ */
+test.describe('Control rows', () => {
+  for (const story of CONTROL_ROW_STORIES) {
+    test(`${story} — one height and one centre line per row`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'chromium', 'Desktop rows are the chromium project');
+      await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+      await waitForStoryReady(page, story);
+      const rows = await measureControlRows(page);
+      await testInfo.attach('control-rows.json', { body: JSON.stringify(rows, null, 2), contentType: 'application/json' });
+      expect(rows.length, 'the story renders rows to measure').toBeGreaterThan(0);
+      for (const row of rows) {
+        if (row.expect === 'aligned') expect.soft(row.findings, row.name).toEqual([]);
+        else expect.soft(row.findings.length, `${row.name} is a known misalignment and must be flagged`).toBeGreaterThan(0);
+      }
+    });
+  }
 });
