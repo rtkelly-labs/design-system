@@ -1,0 +1,22 @@
+{
+  "pr": "516",
+  "head": "89e8cb926812f0c4ce68fb42634a1e001c4cc35d",
+  "base": "bdb3f18e2bc222175e1c33894391d923020747b6",
+  "baseRef": "fix/control-alignment",
+  "status": "rendered",
+  "total": 245,
+  "baseStatus": "rendered",
+  "changed": [
+    "alertdialog-destructive",
+    "modal-with-footer"
+  ],
+  "added": [
+    "control-rows-composition",
+    "control-rows-in-context",
+    "inline-default",
+    "stack-default",
+    "toolbar-default"
+  ],
+  "unavailable": [],
+  "failures": []
+}
