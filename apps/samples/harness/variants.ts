@@ -17,6 +17,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
@@ -62,7 +63,10 @@ export function prepare(spec: VariantSpec, repo: string, defaultDesignSystem: st
     : rawDs === 'local'
       ? 'local'
       : read('node', ['scripts/design-system.mjs', '--pin', rawDs], repo);
-  const checkout = path.join(CACHE, 'variants', `${sha.slice(0, 12)}--${safe(ds)}`);
+  // The readable part is lossy (`path:/a/b` and `path:/a_b` both become `path_a_b`),
+  // so a hash of the full commit and resolved source keeps two sources apart.
+  const key = createHash('sha256').update(`${sha}\0${ds}`).digest('hex').slice(0, 12);
+  const checkout = path.join(CACHE, 'variants', `${sha.slice(0, 12)}--${safe(ds).slice(0, 60)}--${key}`);
   const app = path.join(checkout, SAMPLES_DIR);
   const out = path.join(app, 'out');
   if (!isPath && existsSync(path.join(out, 'index.html'))) {

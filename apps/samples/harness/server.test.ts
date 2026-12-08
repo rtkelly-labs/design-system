@@ -134,3 +134,25 @@ test('a build-info answer that never finishes cannot hold a verdict open', async
     s.close();
   }
 });
+
+test('a next answer that lands while a verdict is recorded cannot replace the build that verdict is checked against', async () => {
+  const state = { id: 'run-1', delay: 0 };
+  const s = await session(state);
+  try {
+    const first = await s.post('/api/next');
+    // The live server restarts; a second next for the same trial starts first,
+    // then the verdict. The next answers while the verdict is being recorded.
+    state.id = 'run-2';
+    state.delay = 100;
+    const again = s.post('/api/next');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const verdict = s.post('/api/verdict', vote(first.json.trial));
+    const [late, refused] = await Promise.all([again, verdict]);
+    assert.equal(late.status, 409);
+    assert.equal(refused.status, 409);
+    assert.match(String(refused.json.error), /restarted since this trial loaded/);
+    assert.equal(s.lines().length, 0);
+  } finally {
+    s.close();
+  }
+});

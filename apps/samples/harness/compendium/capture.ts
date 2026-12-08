@@ -687,6 +687,13 @@ export async function captureAllPlates(browser: Browser, options: CaptureOptions
                 try {
                   await page.goto(url, { waitUntil: 'load' });
                   await settlePage(page);
+                  // A source that lacks the level falls back to another one in its
+                  // init script; a plate labelled with a level it does not show is
+                  // worse than no plate.
+                  const rendered = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+                  if (rendered !== level) {
+                    throw new Error(`rendered data-theme ${JSON.stringify(rendered)}, not the requested ${JSON.stringify(level)}`);
+                  }
                   if (p.drive) {
                     await p.drive(page);
                     await settlePage(page);

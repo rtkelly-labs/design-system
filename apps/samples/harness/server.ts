@@ -143,8 +143,13 @@ export async function judge(experiment: Experiment, repo: string, port = JUDGE_P
       current ??= queue[next];
       if (!current) return json(res, 200, { done: true, total: queue.length });
       const trial = current;
-      shown = await infoOf([trial.left, trial.right]);
+      // Into a local first: a slow answer for a trial since skipped, or one that
+      // lands while a verdict is being recorded, must not replace the builds the
+      // current trial (or that verdict) was judged against.
+      const info = await infoOf([trial.left, trial.right]);
       if (current !== trial) return json(res, 409, { error: 'the trial changed; reload' });
+      if (recording) return json(res, 409, { error: 'a verdict is being recorded' });
+      shown = info;
       shownAt = Date.now();
       const pane = (id: string) => `${live[id]!.origin}/${current!.sample}/?level=${current!.level}&embed=1`;
       return json(res, 200, {
