@@ -68,7 +68,7 @@ export interface FeatureProps extends Omit<HTMLAttributes<HTMLDivElement>, 'titl
   icon?: ReactNode;
   /** The semantic accent for the stripe, the title and the icon. None by default. */
   accent?: AccentToken;
-  /** The panel's weight. `quiet` for a grid of features beside a heavier object on the page. */
+  /** The panel's weight. Quiet by default (ADR 0010); a feature grid is rarely the page's one strong object. */
   weight?: CardWeight;
   /** The description — a sentence or two. */
   children?: ReactNode;

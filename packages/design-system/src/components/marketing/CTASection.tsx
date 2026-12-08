@@ -30,10 +30,12 @@ const ctaSection = recipe({
     actions: 'mt-8 flex flex-wrap gap-4',
   },
   variants: {
+    // The offset shadow is the strong drawing, behind `strong:` (ADR 0010): a band that is
+    // the page's one ask writes `data-weight="strong"` and lifts.
     accent: {
-      primary: { root: 'shadow-hard-accent-primary' },
-      secondary: { root: 'shadow-hard-accent-secondary' },
-      tertiary: { root: 'shadow-hard-accent-tertiary' },
+      primary: { root: 'strong:shadow-hard-accent-primary' },
+      secondary: { root: 'strong:shadow-hard-accent-secondary' },
+      tertiary: { root: 'strong:shadow-hard-accent-tertiary' },
     },
     align: {
       center: { root: 'text-center', body: 'mx-auto', actions: 'justify-center' },
@@ -45,7 +47,8 @@ const ctaSection = recipe({
 
 /**
  * A closing call to action: a bordered band with the ask, a line under it and
- * the buttons, set apart from the sections around it by a hard offset shadow.
+ * the buttons, set apart from the sections around it by its frame — and, drawn strong, by a
+ * hard offset shadow.
  *
  * It holds no copy and no buttons of its own — `Start free`, `Read the docs`
  * and `Book a call` are the page's words — so the same band ends a product

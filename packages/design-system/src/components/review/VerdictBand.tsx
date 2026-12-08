@@ -39,7 +39,7 @@ export const VerdictBand = React.forwardRef<HTMLDivElement, VerdictBandProps>(fu
       data-outcome={outcome}
       {...rest}
       className={cn(
-        'grid grid-cols-1 items-center gap-x-4 gap-y-1 border-2 border-edge-strong bg-surface-raised p-4 shadow-hard-md sm:grid-cols-[auto_minmax(0,1fr)]',
+        'grid grid-cols-1 items-center gap-x-4 gap-y-1 border-2 border-edge-default strong:border-edge-strong bg-surface-raised p-4 strong:shadow-hard-md sm:grid-cols-[auto_minmax(0,1fr)]',
         className,
       )}
     >
