@@ -46,7 +46,10 @@ const tableStyles = recipe({
     container: 'relative w-full overflow-x-auto border-2 border-edge-strong bg-surface-base',
     table: 'w-full caption-bottom text-left font-mono text-sm border-collapse shape:table-fixed',
     header: 'bg-surface-raised border-b-2 border-edge-strong',
-    head: `h-11 px-4 py-3 text-left align-middle font-display text-xs font-bold uppercase tracking-wider text-accent-primary border-r-2 border-edge-strong last:border-r-0 ${SHAPE_CELL}`,
+    // ADR 0010: a table header is never strong — not upper-case, not bracketed, not in an accent,
+    // at any weight or appearance. Bold on every header was bold on every table. Body face, per
+    // DESIGN.md §7's type budget.
+    head: `h-11 px-4 py-3 text-left align-middle font-sans text-xs font-semibold text-content-secondary border-r-2 border-edge-strong last:border-r-0 ${SHAPE_CELL}`,
     rowHead: `px-4 py-3 text-left align-middle text-sm font-bold text-content-primary border-r-2 border-edge-strong last:border-r-0 ${SHAPE_CELL}`,
     body: 'divide-y-2 divide-edge-strong [&_tr:last-child]:border-0',
     row: 'border-b-2 border-edge-strong transition-colors hover:bg-surface-raised data-[state=selected]:bg-surface-raised',
@@ -56,7 +59,21 @@ const tableStyles = recipe({
   },
   variants: {
     appearance: {
-      grid: {},
+      /*
+       * The framed grid is drawn in `border.default` unless a strong molecule holds it: quiet is
+       * the default (ADR 0010). Colour only — the 2px box is the same at either weight. Written on
+       * `grid` rather than the base slots so `quiet` and `index` keep their own subtle rules.
+       */
+      grid: {
+        container: 'quiet:border-edge-default',
+        header: 'quiet:border-edge-default',
+        head: 'quiet:border-edge-default',
+        rowHead: 'quiet:border-edge-default',
+        body: 'quiet:divide-edge-default',
+        row: 'quiet:border-edge-default',
+        cell: 'quiet:border-edge-default',
+        footer: 'quiet:border-edge-default',
+      },
       quiet: {
         container: 'border-0 bg-transparent',
         header: 'bg-transparent border-b border-edge-subtle',

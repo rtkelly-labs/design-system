@@ -749,3 +749,15 @@ describe('DataTable selection', () => {
     vi.restoreAllMocks();
   });
 });
+
+/** ADR 0010: a table header is never strong — no brackets, no upper case. */
+describe('DataTable headers are never strong', () => {
+  it('draws a sortable header without brackets or upper case', () => {
+    render(<DataTable columns={[{ header: 'Name', accessor: 'name' }]} data={[{ name: 'a' }]} />);
+    const header = screen.getByRole('columnheader', { name: 'Name' });
+    expect(header.textContent).not.toMatch(/[[\]]/);
+    for (const el of [header, ...header.querySelectorAll('*')]) {
+      expect(el.className.toString().split(/\s+/)).not.toContain('uppercase');
+    }
+  });
+});
