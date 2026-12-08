@@ -152,15 +152,22 @@ jobs:
         run: pnpm build
 
       # Evidence from here down: nothing below can fail the run.
+      # `continue-on-error` does not survive the job's own timeout: a capture
+      # that stalls past `timeout-minutes` cancels the job, and a cancelled
+      # `build` fails `ci` and the release train. So every evidence step has its
+      # own budget, and the largest path (compared capture, stage, upload: 17m)
+      # leaves the checks above, ~2m on a normal run, 8m of the job's 25.
       - name: Compendium
         if: ${{ !inputs.compare }}
         continue-on-error: true
+        timeout-minutes: 8
         working-directory: apps/samples
         run: pnpm compendium --edition "${EDITION}" --no-build
 
       - name: Compendium, compared
         if: ${{ inputs.compare }}
         continue-on-error: true
+        timeout-minutes: 12
         working-directory: apps/samples
         env:
           HEAD_SOURCE: ${{ inputs.design_system != '' && format('git:{0}', inputs.design_system) || 'local' }}
@@ -172,6 +179,7 @@ jobs:
       - name: Stage Evidence
         if: success() || failure()
         continue-on-error: true
+        timeout-minutes: 2
         run: |
           set -euo pipefail
           stage=temp/evidence/samples-compendium
@@ -185,6 +193,7 @@ jobs:
       - name: Upload Evidence
         if: success() || failure()
         continue-on-error: true
+        timeout-minutes: 3
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: evidence-samples-compendium-${{ env.EVIDENCE_SHA }}

@@ -176,6 +176,32 @@ function orderLevels(levels: readonly string[]): string[] {
   return [...levels].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 }
 
+/**
+ * The levels to capture: those every source installs (light first), or the
+ * requested ones when every source has them. Throws naming the source that
+ * lacks a requested level, so no plate is labelled with a level it fell back from.
+ */
+export function resolveLevels(
+  requested: readonly string[] | null,
+  sources: readonly { id: string; levels: readonly string[] }[],
+): string[] {
+  const common = orderLevels(
+    sources.reduce<string[]>((acc, s) => acc.filter((l) => s.levels.includes(l)), [...(sources[0]?.levels ?? [])]),
+  );
+  if (!requested) {
+    if (common.length === 0) throw new Error('The sources share no theme level.');
+    return common;
+  }
+  for (const l of requested) {
+    for (const s of sources) {
+      if (!s.levels.includes(l)) {
+        throw new Error(`Theme level "${l}" is not installed in source "${s.id}". Its levels: ${s.levels.join(', ')}`);
+      }
+    }
+  }
+  return [...requested];
+}
+
 export async function runCompendium(argv: readonly string[], repo: string): Promise<number> {
   const opts = parseCompendiumArgs(argv, repo);
   const allSampleSlugs = SAMPLES.map((s) => s.slug);
@@ -186,14 +212,6 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
     }
   }
 
-  const availableLevels = orderLevels(installedLevels(repo));
-  const levels = opts.levels ?? availableLevels;
-  for (const l of levels) {
-    if (!availableLevels.includes(l)) {
-      throw new Error(`Unknown theme level "${l}". Installed levels: ${availableLevels.join(', ')}`);
-    }
-  }
-
   const manifest = JSON.parse(readFileSync(path.join(repo, 'package.json'), 'utf8')) as {
     config?: { designSystem?: string };
   };
@@ -201,6 +219,7 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
 
   const servers: Server[] = [];
   const served: ServedVariant[] = [];
+  const sourceLevels: string[][] = [];
 
   try {
     if (opts.variants.length === 0) {
@@ -211,6 +230,7 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
       }
       const server = await serveStatic(outDir, SINGLE_PORT);
       servers.push(server);
+      sourceLevels.push(installedLevels(repo));
       const info = builtInfo(outDir);
       const label = info.designSystem.source ?? `design-system ${info.designSystem.version}`;
       served.push({
@@ -226,6 +246,8 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
           defaultDs,
         );
         const dir = prepared.dir!;
+        // `dir` is the variant's `apps/samples/out`; its install is one level up.
+        sourceLevels.push(installedLevels(path.dirname(dir)));
         const port = VARIANT_PORTS[i]!;
         const server = await serveStatic(dir, port);
         servers.push(server);
@@ -236,6 +258,11 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
         });
       }
     }
+
+    // Levels come from each served source's own install, not the caller's: a
+    // `path:` or `git:` variant may ship fewer. Default to the levels every
+    // source has; refuse an explicit level any source lacks.
+    const levels = resolveLevels(opts.levels, served.map((v, i) => ({ id: v.meta.id, levels: sourceLevels[i]! })));
 
     const anyWeightSupported = served.some((v) => v.meta.weightSupported);
     const weights: WeightValue[] = opts.weights ?? (anyWeightSupported ? ['strong', 'quiet'] : ['default']);
