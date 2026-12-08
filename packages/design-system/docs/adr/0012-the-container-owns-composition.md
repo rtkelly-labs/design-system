@@ -1,0 +1,135 @@
+---
+status: proposed
+---
+
+# The container owns composition; a control's size is inherited and its prop is an override
+
+Sits on [`0011`](./0011-one-control-height-scale.md), which gave every inline control one height
+scale and said a row picks one step. This decides **who** picks it, and what else a row owns: the
+gap between its items and the line they align on. It sits beside
+[`0004`](./0004-two-axes-level-and-medium.md), [`0007`](./0007-drawing-varies-by-level.md),
+[`0008`](./0008-application-shapes.md) and 0010 (#514, emphasis is a budget), and is written to
+change none of them.
+
+## Context
+
+0011 made the controls agree with each other, but left the agreement to every call site. A row is
+still written by hand, `flex items-center gap-…`, and each control in it is told its size one by
+one. The owner's samples show what that produces: the kanban filter row puts an `md` field beside two
+`xs` buttons, the editor's title bar puts an `icon` (`sm`) square beside `xs` buttons, and a
+`Modal` footer draws its own Close at `sm` while a caller's buttons beside it default to `md`. Each
+control is right on its own; the row is wrong, because nothing owns the row.
+
+The package does the same thing to itself. `grep -rlE` for a centred flex row with a gap finds
+**41** files under `src/components`, using **seven** different gap values (`gap-1` to `gap-8`),
+none tied to the size of what they space.
+
+## Decision
+
+**The container owns composition. A component stays context-free.**
+
+1. **A control size is inherited from the nearest container that declares one.** Any element may
+   declare `data-control-size="xs|sm|md|lg"` (`CONTROL_SIZE_ATTRIBUTE`); the composition
+   primitives below write it from a `controlSize` prop. It sets the *current step*,
+   `--ds-control-{height,inset,size,leading,glyph,gap}`, to that step's tokens, and a control given
+   no `size` reads the current step through `h-control`, `px-control`, `text-control`,
+   `size-control-glyph` and `gap-control`. `:root` declares `md`, so a control in no container is
+   the `md` it was. **A control's own `size` prop is an override**, and wins.
+
+2. **The mechanism is custom-property inheritance, not a variant.** Inheritance is nearest-wins by
+   construction, at any depth, with no selector unrolling: `nearestVariant` exists for `data-weight`
+   and `data-render` because those switch *classes*, and a selector cannot find a nearest ancestor.
+   A size switches *values*, which is what custom properties already do. So there is no `xs:`
+   variant and no depth limit. The current-step utilities are declared `@theme inline`, so the
+   utility reads `--ds-control-height` where it is used; a plain `@theme` alias would resolve once on
+   `:root` and inherit `md` everywhere (the trap `theme.css.test.ts` documents for Levels).
+
+3. **Three primitives, all layout-only.**
+
+   | Primitive | What it owns |
+   |---|---|
+   | `Inline` | a row: the gap (a step's gap, default the inherited step's), the alignment mode, wrapping, the control size |
+   | `Stack` | a column: the gap between its children, the control size |
+   | `Toolbar` | a row of two clusters, leading and trailing, that wraps the trailing cluster under the leading one on a narrow screen and keeps each line aligned |
+
+   None renders a frame, a ground, a shadow or a `data-weight`. None takes `role="toolbar"`:
+   that role promises roving focus by arrow key (WAI-ARIA APG), which is a client component, a
+   keyboard model (AGENTS rule 4: Base UI's `Toolbar`), and a conflict with text fields that own
+   their arrow keys. `Toolbar` is a layout; a labelled one is a `group`. A focus-managed toolbar is
+   a separate, later decision.
+
+4. **Gaps are tied to control steps.** Each step of the scale gains a `gap`, on the Medium axis
+   beside its height: `xs` 4px, `sm` 8px, `md` 12px, `lg` 16px on `web` (the step's inset less
+   4px), and its own values on `video` and `graphic`, each on that Medium's spacing scale. A row's
+   gap is its step's unless it says otherwise, and it can only say another step.
+
+5. **Four alignment modes, named for what lines up.**
+
+   | `align` | Lines up | For |
+   |---|---|---|
+   | `center` (default) | box centres | controls, and the marks beside them (0011 rule 5) |
+   | `baseline` | first text baselines | a badge, a tag or a code chip inside running text |
+   | `field` | controls, under labels above them | a stacked form row: tops aligned, and an item with no label (a submit button) dropped by one label line, so helper or error text under one field never moves the others |
+   | `start` / `end` / `stretch` | box edges | everything else; not for controls |
+
+6. **The touch step is a container's choice.** A surface a finger uses declares `controlSize="lg"`.
+   The step is never switched by a media query: a viewport is not an input method, and a breakpoint
+   that changes heights would make the geometry depend on the window, which the check could not hold.
+
+## How it fits
+
+- **Level (`data-theme`) and weight (`data-weight`).** Three attributes now flow down the tree and
+  none reads another. A Level varies colour, a weight varies colour and shadow, a control size varies
+  geometry. A composition primitive declares a size and nothing else, so it cannot imply a weight:
+  under 0010 a molecule still declares its own, and a `Toolbar` of quiet buttons is quiet.
+- **Medium (0004).** The attribute selects a *step within the one Medium `theme.css` carries*,
+  exactly as the `size` prop already does; every value it sets is a `var(--ds-control-<step>-*)` of
+  the web Medium. No attribute selects a Medium.
+- **Naming.** Not bare `data-size`: `size` already means five unrelated things (`Avatar`, `Spinner`,
+  `NerdIcon`, `Glyph`, `Swatch`), and a mark must not follow a row's step (0011 rule 5). The
+  attribute and the prop say `control`, the scale they select from. Nothing here says `quiet` or
+  `strong`.
+- **Shapes (0008).** A primitive renders no content, so it carries a `data-slot` and no
+  `data-shape`. In shape mode it keeps its gap and alignment, which is the point: the shape of a row
+  is its spacing.
+- **Server components.** No React context. The primitives carry no `'use client'`, import nothing
+  but `cn`, and so add nothing to a server-rendered page's client graph.
+- **Tiers (#498).** The primitives pass #498's atom test to the letter (one element, no other system
+  component), but they place rather than draw, and Atomic Design has no layout tier. Filed as atoms,
+  marked doubtful; whether they get a tier of their own is the owner's.
+- **CSS surface.** The attribute rules are custom-property declarations generated into `theme.css`
+  by `build-tokens.mjs`, which `check:css` does not scan and `tokens:check` holds. No class rule is
+  added to any stylesheet.
+
+## How it is held
+
+- **`Control rows`** gains rows declared through containers, and checks each against the *absolute*
+  height of its declared step, so a silently broken inheritance (everything falling back to `md`,
+  and still agreeing) fails. A nested row (`sm` inside `lg`) proves nearest-wins. It also gains
+  page and panel headers, a dialog footer with a caller's buttons, form rows with helper and error
+  text, controls in a table row, badges in running text (measured on real baselines), and a row
+  wrapped at 390px, which must wrap and keep every line aligned. Each new kind has a flagged twin.
+- **`theme-animations`-style compile test**: `h-control` compiles to `var(--ds-control-height)`,
+  not to an alias resolved on `:root`.
+
+## Consequences
+
+- `Button`, `Input`, `Select`, `TimeRangePicker`, `FilterBar` and `Pagination` read the current step
+  when given no size. Nothing moves on a page with no container. `Button` gains `square`, the icon
+  square of the current step; the fixed icon sizes stay.
+- `Modal`, `AlertDialog` and `Drawer` declare `sm` on their footer or header instead of on their own
+  Close, so a caller's buttons beside it agree without being told.
+- A portalled popup (a `Select` list, a `Menu`) is outside the container and keeps its own size.
+  Popups are not on the line, so this is correct, not a gap.
+- Not on the scale yet, and flagged where the check meets them: `Tabs` (a segmented strip beside
+  buttons), in-cell `DataTable` controls, `Card`'s header strip (changed by #514; migrated after it
+  lands).
+
+## Alternatives considered
+
+- **React context.** Every control would become a client consumer of it, and a server component
+  could not declare a size. It also cannot reach a consumer's own markup.
+- **A variant per step (`xs:` … `lg:`), unrolled like `strong:`.** Four variants, each exact to a
+  fixed depth, to do what inheritance does exactly and for free.
+- **Fold this into 0011.** 0011 is the scale and can land alone; this is who picks a step and what a
+  row owns. Separate, so #515 is not held for this design.
