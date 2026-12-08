@@ -14,7 +14,7 @@ pnpm build                   # static export to out/
 pnpm start                   # serve out/ at http://localhost:8132
 pnpm judge experiments/<id>.json   # blind session at http://localhost:8130
 pnpm report experiments/<id>.json  # win rates, position bias, ranking
-pnpm compendium                    # A4 HTML + PDF compendium of all sample paths (compendium/)
+pnpm compendium                    # A4 summary + detail compendia + summary.json (compendium/; --edition summary|detail|both)
 pnpm test                          # harness unit tests (node --test)
 pnpm check:parity            # the latest release built from git packs to the registry's tarball, byte for byte
 pnpm lint && pnpm typecheck && pnpm check:tokens

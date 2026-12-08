@@ -19,7 +19,7 @@ const REPO = path.resolve(import.meta.dirname, '..');
 const USAGE = `usage:
   pnpm judge  <experiment.json> [--port ${JUDGE_PORT}]   run a blind session
   pnpm report <experiment.json>                  summarise its verdicts
-  pnpm compendium [--variant <src>...]           build A4 HTML + PDF compendium
+  pnpm compendium [--edition summary|detail|both] [--variant <src>...]  build A4 summary & detail compendia
   node harness/cli.ts serve <dir> [--port 8132]  serve a static export`;
 
 function option(args: string[], name: string, fallback: number): number {

@@ -569,7 +569,7 @@ packages:
     os: [win32]
 
   '@rtkelly-labs/design-system@file:temp/design-system.tgz':
-    resolution: {integrity: sha512-ARo6wHFbl18ueU4YHKxSXoDifvIsQ9wDZ72Rqpcp0Jxo+GAVyEaJ6c2Wa3bswVUV2Mmy8P9XTFliH5kWjnDXWA==, tarball: file:temp/design-system.tgz}
+    resolution: {integrity: sha512-jOe9SyEsTjrCdyAuXJa9NKg0kCV4zof90sxPeNxQMxzg9QzGKC5Bb/3pc5vjEc1Uhj7DZF5o/fmxuAjWhzYhmw==, tarball: file:temp/design-system.tgz}
     version: 0.20.0
     engines: {node: '>=22'}
     peerDependencies:

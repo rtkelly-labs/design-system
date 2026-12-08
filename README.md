@@ -40,23 +40,35 @@ panes appear together. Devtools still show the URLs, and you may recognise your 
 strongest when the differences are subtle, when someone (or something) else made the variants, and
 with several trials per pair.
 
-## Samples Compendium (A4 HTML & PDF)
+## Samples Compendium (A4 HTML, PDF & JSON)
 
 ```bash
-pnpm compendium                                            # installed design-system -> compendium/{index.html,compendium.pdf}
+pnpm compendium                                            # summary + detail editions -> compendium/{summary.*,detail.*}
+pnpm compendium --edition summary                          # compact summary HTML + PDF + summary.json only
+pnpm compendium --edition detail                           # full-resolution detail HTML + PDF only
 pnpm compendium --variant git:origin/main --variant npm:0.21.0   # side-by-side comparison plate by plate
 pnpm compendium --variant a=git:origin/main --variant b=path:../design-system
 pnpm compendium --samples kanban,inbox --widths phone --weights strong,quiet
 ```
 
 `pnpm compendium` builds the static export (or reuses cached variant builds via `harness/variants.ts`),
-captures every reachable application path listed in `harness/compendium/paths.ts` across every theme
-level (`?level=`) and two viewport widths (`desktop` 1280×800 and `phone` 390×844), and prints an A4
-compendium to `compendium/index.html` and `compendium/compendium.pdf` (gitignored).
+captures once with a single Chromium instance across every reachable application path in
+`harness/compendium/paths.ts`, every theme level (`?level=`), and two viewport widths (`desktop`
+1280×800 and `phone` 390×844), and emits two gitignored editions under `compendium/`:
 
-Each plate carries its sample, path, level, width, weight axis status, and design-system source and
-commit. When a design-system source does not yet declare `data-weight` rules (PR #509), the weight axis
-runs as a no-op and is labelled as such on the cover and on every plate.
+- **Summary** (`summary.html`, `summary.pdf`, `summary.json`): one compact A4 page per sample
+  (default path only, Sketch and Midnight side by side at desktop width, plus a phone row when it
+  fits the page) using compact 1x JPEG plates for a small PDF, paired with `summary.json` for agents
+  (sample, path, level, width, design-system source/commit, image path, DOM visual-weight facts:
+  strong elements, framed elements, offset-shadow elements, uppercase labels; and horizontal row
+  alignment metrics with worst rows and selectors).
+- **Detail** (`detail.html`, `detail.pdf`): full-resolution 2x PNG plates for every path × level ×
+  width, outlining misaligned horizontal control rows (height or vertical-centre spread > 1px)
+  directly on each plate and printing both visual-weight facts and alignment numbers beneath it.
+
+Each plate carries its sample, path, level, width, weight axis status, design-system source and
+commit, and DOM visual-weight counts. When a design-system source does not declare `data-weight`
+rules, the weight axis runs as a no-op and is labelled as such on the cover and on every plate.
 
 ## License
 

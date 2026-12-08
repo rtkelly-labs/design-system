@@ -1,6 +1,6 @@
 /**
- * Generates `compendium/index.html`: an A4 print-ready HTML document containing
- * a cover/index sheet followed by paginated plate sheets.
+ * Generates `compendium/detail.html` and `compendium/summary.html`: A4 print-ready
+ * HTML documents containing a cover/index sheet followed by paginated plate sheets.
  */
 
 import {
@@ -14,8 +14,11 @@ import {
   SHEET_PADDING_TOP_MM,
   SHEET_PADDING_X_MM,
   WIDTH_PRESETS,
+  type AlignmentSummary,
+  type PlateFacts,
   type PlateRecord,
   type PlateSheet,
+  type SummarySheet,
   type VariantMetadata,
   type WeightValue,
   type WidthPresetId,
@@ -28,6 +31,16 @@ export interface CompendiumDocInput {
   widths: readonly WidthPresetId[];
   weights: readonly WeightValue[];
   sheets: readonly PlateSheet[];
+  failures: readonly PlateRecord[];
+}
+
+export interface SummaryCompendiumDocInput {
+  title: string;
+  variants: readonly VariantMetadata[];
+  levels: readonly string[];
+  widths: readonly WidthPresetId[];
+  weights: readonly WeightValue[];
+  sheets: readonly SummarySheet[];
   failures: readonly PlateRecord[];
 }
 
@@ -48,6 +61,19 @@ function formatCommit(sha: string | null, dirty: boolean): string {
 function formatWeightLabel(weight: WeightValue, noOp: boolean): string {
   if (noOp) return weight === 'default' ? 'weight: no-op' : `weight: ${weight} (no-op)`;
   return `weight: ${weight}`;
+}
+
+function formatFactsBar(facts: PlateFacts | undefined): string {
+  if (!facts) return 'facts: unavailable';
+  return `strong: ${facts.strongElements} · framed: ${facts.framedElements} · shadow: ${facts.offsetShadowElements} · uppercase: ${facts.uppercaseLabels}`;
+}
+
+function formatAlignmentBar(alignment: AlignmentSummary | undefined): string {
+  if (!alignment) return 'align: n/a';
+  if (alignment.rowCount === 0) return 'align: 0 rows';
+  const worst = alignment.worstRows[0];
+  const worstSel = worst ? ` · worst: ${worst.selector}` : '';
+  return `align: ${alignment.misalignedRowCount}/${alignment.rowCount} rows >1px (max Δh ${alignment.maxHeightSpreadPx}px · Δy ${alignment.maxCenterSpreadPx}px)${worstSel}`;
 }
 
 function buildStyles(): string {
@@ -204,6 +230,39 @@ html, body {
   border: 0.5pt solid #b8b8b0;
   background: #ffffff;
 }
+.plate-foot {
+  padding: 0.8mm 2.2mm;
+  border-top: 0.75pt solid #c8c8c2;
+  background: #f5f5f1;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 6pt;
+  line-height: 1.3;
+  color: #3a3a36;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3mm;
+  flex-shrink: 0;
+}
+.plate-foot-line {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.plate-foot-warn {
+  color: #991b1b;
+}
+.summary-rows {
+  display: flex;
+  flex-direction: column;
+  gap: ${PLATE_GAP_MM}mm;
+  width: 100%;
+  height: 100%;
+}
+.summary-row-grid {
+  display: grid;
+  gap: ${PLATE_GAP_MM}mm;
+  width: 100%;
+}
 .plate-error {
   padding: 4mm;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -303,21 +362,20 @@ table.meta-table th {
 `;
 }
 
-function renderCoverSheet(doc: CompendiumDocInput, totalPages: number): string {
+interface CoverSheetInput {
+  edition: 'summary' | 'detail';
+  title: string;
+  lede: string;
+  variants: readonly VariantMetadata[];
+  levels: readonly string[];
+  widths: readonly WidthPresetId[];
+  weights: readonly WeightValue[];
+  toc: ReadonlyArray<{ slug: string; title: string; firstPage: number; pathCount: number }>;
+  failures: readonly PlateRecord[];
+}
+
+function renderCoverSheet(doc: CoverSheetInput, totalPages: number): string {
   const anyWeightSupported = doc.variants.some((v) => v.weightSupported);
-  const sampleFirstPage = new Map<string, { title: string; firstPage: number; paths: Set<string> }>();
-  for (const sheet of doc.sheets) {
-    const existing = sampleFirstPage.get(sheet.sample);
-    if (!existing) {
-      sampleFirstPage.set(sheet.sample, {
-        title: sheet.sampleTitle,
-        firstPage: sheet.pageNumber,
-        paths: new Set([sheet.pathId]),
-      });
-    } else {
-      existing.paths.add(sheet.pathId);
-    }
-  }
 
   const variantRows = doc.variants
     .map(
@@ -332,10 +390,10 @@ function renderCoverSheet(doc: CompendiumDocInput, totalPages: number): string {
     )
     .join('\n');
 
-  const tocRows = [...sampleFirstPage.entries()]
+  const tocRows = doc.toc
     .map(
-      ([slug, info]) => `<a class="toc-row" href="#sheet-${info.firstPage}">
-        <span><strong>${escapeHtml(slug)}</strong> · ${escapeHtml(info.title)} (${info.paths.size} paths)</span>
+      (info) => `<a class="toc-row" href="#sheet-${info.firstPage}">
+        <span><strong>${escapeHtml(info.slug)}</strong> · ${escapeHtml(info.title)}${doc.edition === 'detail' ? ` (${info.pathCount} paths)` : ''}</span>
         <span>p.${String(info.firstPage).padStart(2, '0')}</span>
       </a>`,
     )
@@ -368,19 +426,19 @@ function renderCoverSheet(doc: CompendiumDocInput, totalPages: number): string {
         </div>`
       : '';
 
-  return `<section class="sheet" id="sheet-1" data-sheet="1" data-cover="true">
+  const editionLabel = doc.edition === 'summary' ? 'Summary Edition' : 'Detail Edition';
+
+  return `<section class="sheet" id="sheet-1" data-sheet="1" data-cover="true" data-edition="${doc.edition}">
     <header class="sheet-head">
-      <span class="kicker kicker-strong">Samples Compendium</span>
+      <span class="kicker kicker-strong">Samples Compendium · ${editionLabel}</span>
       <span class="kicker">A4 · ${doc.variants.length > 1 ? `Side-by-side (${doc.variants.length} sources)` : 'Single source'}</span>
     </header>
     <div class="sheet-body">
       <h1 class="cover-title">${escapeHtml(doc.title)}</h1>
-      <p class="cover-lede">
-        Whole product pages built on <code>@rtkelly-labs/design-system</code>, captured across every reachable
-        application path, theme level and viewport width.
-      </p>
+      <p class="cover-lede">${doc.lede}</p>
 
       <div>
+        <span class="pill">Edition: ${doc.edition}</span>
         <span class="pill">Levels: ${escapeHtml(doc.levels.join(', '))}</span>
         <span class="pill">Widths: ${escapeHtml(doc.widths.map((w) => `${w} (${WIDTH_PRESETS[w].width}px)`).join(', '))}</span>
         <span class="pill ${anyWeightSupported ? '' : 'pill-muted'}">Weights: ${escapeHtml(doc.weights.join(', '))}${anyWeightSupported ? '' : ' (no-op)'}</span>
@@ -418,19 +476,26 @@ function renderCoverSheet(doc: CompendiumDocInput, totalPages: number): string {
       ${failureNote}
     </div>
     <footer class="sheet-foot">
-      <span class="kicker">rtkelly-labs/design-system-samples</span>
+      <span class="kicker">rtkelly-labs/design-system-samples · ${editionLabel}</span>
       <span class="kicker">01 / ${String(totalPages).padStart(2, '0')}</span>
     </footer>
   </section>`;
 }
 
-function renderPlate(plate: PlateRecord, variant: VariantMetadata, cellHeightMm: number, imageMaxHeightMm: number): string {
+function renderPlate(
+  plate: PlateRecord,
+  variant: VariantMetadata,
+  cellHeightMm: number,
+  imageMaxHeightMm: number,
+  useSummaryImage = false,
+): string {
   const sourceLine = `${variant.designSystemSource} · ${variant.designSystemVersion} (${formatCommit(variant.designSystemSha, variant.designSystemDirty)})`;
   const weightText = formatWeightLabel(plate.weight, plate.weightNoOp);
   const widthText = `${plate.widthId} ${plate.viewportWidth}×${plate.viewportHeight}`;
+  const imgSrc = useSummaryImage ? (plate.summaryImagePath ?? plate.imagePath) : (plate.imagePath ?? plate.summaryImagePath);
 
-  const body = plate.imagePath
-    ? `<img src="${escapeHtml(plate.imagePath)}" alt="${escapeHtml(`${plate.sampleTitle} — ${plate.pathLabel} (${plate.level}, ${plate.widthId}, ${variant.label})`)}" style="max-height:${imageMaxHeightMm.toFixed(2)}mm" />`
+  const body = imgSrc
+    ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(`${plate.sampleTitle} — ${plate.pathLabel} (${plate.level}, ${plate.widthId}, ${variant.label})`)}" style="max-height:${imageMaxHeightMm.toFixed(2)}mm" />`
     : `<div class="plate-error">Capture failed: ${escapeHtml(plate.error ?? 'unknown error')}</div>`;
 
   return `<article
@@ -455,6 +520,10 @@ function renderPlate(plate: PlateRecord, variant: VariantMetadata, cellHeightMm:
       </div>
     </div>
     <div class="plate-frame">${body}</div>
+    <div class="plate-foot">
+      <div class="plate-foot-line">${escapeHtml(formatFactsBar(plate.facts))}</div>
+      <div class="plate-foot-line${plate.alignment && plate.alignment.misalignedRowCount > 0 ? ' plate-foot-warn' : ''}">${escapeHtml(formatAlignmentBar(plate.alignment))}</div>
+    </div>
   </article>`;
 }
 
@@ -473,7 +542,7 @@ function renderPlateSheet(sheet: PlateSheet, variantsById: ReadonlyMap<string, V
   const platesHtml = sheet.plates
     .map((p) => {
       const variant = variantsById.get(p.variantId)!;
-      return renderPlate(p, variant, geometry.cellHeightMm, geometry.imageMaxHeightMm);
+      return renderPlate(p, variant, geometry.cellHeightMm, geometry.imageMaxHeightMm, false);
     })
     .join('\n');
 
@@ -487,6 +556,7 @@ function renderPlateSheet(sheet: PlateSheet, variantsById: ReadonlyMap<string, V
     class="sheet"
     id="sheet-${sheet.pageNumber}"
     data-sheet="${sheet.pageNumber}"
+    data-edition="detail"
     data-sample="${escapeHtml(sheet.sample)}"
     data-path="${escapeHtml(sheet.pathId)}"
     data-width="${escapeHtml(sheet.widthId)}"
@@ -507,25 +577,159 @@ function renderPlateSheet(sheet: PlateSheet, variantsById: ReadonlyMap<string, V
   </section>`;
 }
 
-export function renderCompendiumHtml(doc: CompendiumDocInput): string {
-  const totalPages = 1 + doc.sheets.length;
-  const variantsById = new Map(doc.variants.map((v) => [v.id, v]));
+function renderSummarySheet(sheet: SummarySheet, variantsById: ReadonlyMap<string, VariantMetadata>, totalPages: number): string {
+  const widthLabels = [...new Set(sheet.rows.map((r) => `${r.widthId} (${WIDTH_PRESETS[r.widthId].width}px)`))];
+  const scope = [
+    ...widthLabels,
+    sheet.weightScope ? `weight:${sheet.weightScope}` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
-  const cover = renderCoverSheet(doc, totalPages);
-  const bodySheets = doc.sheets.map((s) => renderPlateSheet(s, variantsById, totalPages)).join('\n');
+  const rowsHtml = sheet.rows
+    .map((row) => {
+      const gridStyle = `grid-template-columns: repeat(${row.geometry.columns}, minmax(0, 1fr));`;
+      const platesHtml = row.plates
+        .map((p) => {
+          const variant = variantsById.get(p.variantId)!;
+          return renderPlate(p, variant, row.geometry.cellHeightMm, row.geometry.imageMaxHeightMm, true);
+        })
+        .join('\n');
+      return `<div class="summary-row-grid" style="${gridStyle}" data-row-width="${escapeHtml(row.widthId)}">
+        ${platesHtml}
+      </div>`;
+    })
+    .join('\n');
 
+  const firstPlate = sheet.rows[0]!.plates[0]!;
+  const firstVariant = variantsById.get(firstPlate.variantId)!;
+  const footLeft =
+    variantsById.size === 1
+      ? `${firstVariant.designSystemSource} · ${formatCommit(firstVariant.designSystemSha, firstVariant.designSystemDirty)}`
+      : `${variantsById.size} variants side by side`;
+
+  return `<section
+    class="sheet"
+    id="sheet-${sheet.pageNumber}"
+    data-sheet="${sheet.pageNumber}"
+    data-edition="summary"
+    data-sample="${escapeHtml(sheet.sample)}"
+    data-path="${escapeHtml(sheet.pathId)}"
+  >
+    <header class="sheet-head">
+      <span class="kicker kicker-strong">${escapeHtml(sheet.sampleTitle)} · ${escapeHtml(sheet.pathLabel)}</span>
+      <span class="kicker">${escapeHtml(scope)}</span>
+    </header>
+    <div class="sheet-body">
+      <div class="summary-rows">
+        ${rowsHtml}
+      </div>
+    </div>
+    <footer class="sheet-foot">
+      <span class="kicker">${escapeHtml(footLeft)}</span>
+      <span class="kicker">${String(sheet.pageNumber).padStart(2, '0')} / ${String(totalPages).padStart(2, '0')}</span>
+    </footer>
+  </section>`;
+}
+
+function wrapHtmlDocument(title: string, body: string): string {
   return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>${escapeHtml(doc.title)}</title>
+  <title>${escapeHtml(title)}</title>
   <style>${buildStyles()}</style>
 </head>
 <body>
-${cover}
-${bodySheets}
+${body}
 </body>
 </html>
 `;
+}
+
+export function renderCompendiumHtml(doc: CompendiumDocInput): string {
+  const totalPages = 1 + doc.sheets.length;
+  const variantsById = new Map(doc.variants.map((v) => [v.id, v]));
+
+  const sampleFirstPage = new Map<string, { title: string; firstPage: number; paths: Set<string> }>();
+  for (const sheet of doc.sheets) {
+    const existing = sampleFirstPage.get(sheet.sample);
+    if (!existing) {
+      sampleFirstPage.set(sheet.sample, {
+        title: sheet.sampleTitle,
+        firstPage: sheet.pageNumber,
+        paths: new Set([sheet.pathId]),
+      });
+    } else {
+      existing.paths.add(sheet.pathId);
+    }
+  }
+
+  const toc = [...sampleFirstPage.entries()].map(([slug, info]) => ({
+    slug,
+    title: info.title,
+    firstPage: info.firstPage,
+    pathCount: info.paths.size,
+  }));
+
+  const cover = renderCoverSheet(
+    {
+      edition: 'detail',
+      title: doc.title,
+      lede: 'Full-resolution detail edition of whole product pages built on <code>@rtkelly-labs/design-system</code>, across every reachable application path, theme level and viewport width, with DOM visual-weight facts under each plate.',
+      variants: doc.variants,
+      levels: doc.levels,
+      widths: doc.widths,
+      weights: doc.weights,
+      toc,
+      failures: doc.failures,
+    },
+    totalPages,
+  );
+  const bodySheets = doc.sheets.map((s) => renderPlateSheet(s, variantsById, totalPages)).join('\n');
+
+  return wrapHtmlDocument(doc.title, `${cover}\n${bodySheets}`);
+}
+
+export function renderSummaryCompendiumHtml(doc: SummaryCompendiumDocInput): string {
+  const totalPages = 1 + doc.sheets.length;
+  const variantsById = new Map(doc.variants.map((v) => [v.id, v]));
+
+  const sampleFirstPage = new Map<string, { title: string; firstPage: number }>();
+  for (const sheet of doc.sheets) {
+    if (!sampleFirstPage.has(sheet.sample)) {
+      sampleFirstPage.set(sheet.sample, {
+        title: sheet.sampleTitle,
+        firstPage: sheet.pageNumber,
+      });
+    }
+  }
+
+  const toc = [...sampleFirstPage.entries()].map(([slug, info]) => ({
+    slug,
+    title: info.title,
+    firstPage: info.firstPage,
+    pathCount: 1,
+  }));
+
+  const summaryWidths = [...new Set(doc.sheets.flatMap((s) => s.rows.map((r) => r.widthId)))];
+
+  const cover = renderCoverSheet(
+    {
+      edition: 'summary',
+      title: doc.title,
+      lede: 'Compact overview of each sample’s default path built on <code>@rtkelly-labs/design-system</code>, designed for fast visual review alongside <code>summary.json</code> DOM visual-weight facts.',
+      variants: doc.variants,
+      levels: doc.levels,
+      widths: summaryWidths.length > 0 ? summaryWidths : doc.widths,
+      weights: doc.weights,
+      toc,
+      failures: doc.failures,
+    },
+    totalPages,
+  );
+  const bodySheets = doc.sheets.map((s) => renderSummarySheet(s, variantsById, totalPages)).join('\n');
+
+  return wrapHtmlDocument(doc.title, `${cover}\n${bodySheets}`);
 }

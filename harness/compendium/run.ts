@@ -1,7 +1,9 @@
 /**
  * CLI runner for `pnpm compendium`:
  *
- *   pnpm compendium                                              # render installed `pnpm ds` source
+ *   pnpm compendium                                              # render installed `pnpm ds` source (summary + detail)
+ *   pnpm compendium --edition summary                            # summary HTML + PDF + summary.json only
+ *   pnpm compendium --edition detail                             # detail HTML + PDF only
  *   pnpm compendium --variant git:origin/main --variant npm:0.21.0
  *   pnpm compendium --variant a=git:origin/main --variant b=path:../design-system
  *   pnpm compendium --samples kanban,inbox --levels sketch,midnight --widths desktop,phone --weights strong,quiet
@@ -9,7 +11,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import type { Server } from 'node:http';
 import path from 'node:path';
 import { SAMPLES } from '../../src/samples/registry.ts';
@@ -23,11 +25,14 @@ import {
   printCompendiumPdf,
   type ServedVariant,
 } from './capture.ts';
-import { renderCompendiumHtml } from './html.ts';
+import { renderCompendiumHtml, renderSummaryCompendiumHtml } from './html.ts';
 import {
   DEFAULT_WIDTHS,
   WIDTH_PRESETS,
+  buildSummaryJson,
   paginatePlates,
+  paginateSummaryPlates,
+  type CompendiumEdition,
   type VariantMetadata,
   type WeightValue,
   type WidthPresetId,
@@ -48,12 +53,14 @@ export interface CompendiumCliOptions {
   levels: string[] | null;
   widths: WidthPresetId[];
   weights: WeightValue[] | null;
+  edition: CompendiumEdition;
   outDir: string;
   noBuild: boolean;
   ref: string;
 }
 
 const VALID_WEIGHTS = new Set<WeightValue>(['strong', 'quiet']);
+const VALID_EDITIONS = new Set<CompendiumEdition>(['summary', 'detail', 'both']);
 const SOURCE_RE = /^(npm|git|path):.+$/;
 
 export function parseVariantArg(raw: string, index: number): ParsedVariantArg {
@@ -82,6 +89,7 @@ export function parseCompendiumArgs(argv: readonly string[], repo: string): Comp
   let levels: string[] | null = null;
   let widths: WidthPresetId[] = [...DEFAULT_WIDTHS];
   let weights: WeightValue[] | null = null;
+  let edition: CompendiumEdition = 'both';
   let outDir = path.join(repo, 'compendium');
   let noBuild = false;
   let ref = 'HEAD';
@@ -96,6 +104,13 @@ export function parseCompendiumArgs(argv: readonly string[], repo: string): Comp
     const arg = argv[i]!;
     if (arg === '--variant' || arg === '-v') {
       variants.push(parseVariantArg(nextValue(i, arg), variants.length));
+      i += 1;
+    } else if (arg === '--edition') {
+      const val = nextValue(i, arg).trim() as CompendiumEdition;
+      if (!VALID_EDITIONS.has(val)) {
+        throw new Error(`--edition: unknown edition ${JSON.stringify(val)} (expected summary, detail, both)`);
+      }
+      edition = val;
       i += 1;
     } else if (arg === '--samples') {
       samples = nextValue(i, arg).split(',').map((s) => s.trim()).filter(Boolean);
@@ -138,7 +153,7 @@ export function parseCompendiumArgs(argv: readonly string[], repo: string): Comp
     throw new Error(`At most ${VARIANT_PORTS.length} --variant sources are supported per run (ports 8133–8138).`);
   }
 
-  return { variants, samples, levels, widths, weights, outDir, noBuild, ref };
+  return { variants, samples, levels, widths, weights, edition, outDir, noBuild, ref };
 }
 
 function toVariantMetadata(id: string, label: string, info: BuildInfo, outDir: string): VariantMetadata {
@@ -226,7 +241,7 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
     const weights: WeightValue[] = opts.weights ?? (anyWeightSupported ? ['strong', 'quiet'] : ['default']);
 
     console.log(
-      `compendium: capturing ${samples.length} sample(s) × ${levels.length} level(s) × ${opts.widths.length} width(s) × ${weights.length} weight(s) × ${served.length} variant(s)` +
+      `compendium: capturing (${opts.edition}) ${samples.length} sample(s) × ${levels.length} level(s) × ${opts.widths.length} width(s) × ${weights.length} weight(s) × ${served.length} variant(s)` +
         (anyWeightSupported ? '' : ' (weight axis: no-op — not yet supported by source)'),
     );
 
@@ -239,33 +254,77 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
         levels,
         widths: opts.widths,
         weights,
+        edition: opts.edition,
         outDir: opts.outDir,
       });
 
       const failures = plates.filter((p) => Boolean(p.error));
-      const sheets = paginatePlates(plates, served.length, 2);
+      const variantMeta = served.map((v) => v.meta);
+      const formatMb = (filePath: string) => `${(statSync(filePath).size / (1024 * 1024)).toFixed(2)} MB`;
 
-      const htmlPath = path.join(opts.outDir, 'index.html');
-      const pdfPath = path.join(opts.outDir, 'compendium.pdf');
+      if (opts.edition === 'summary' || opts.edition === 'both') {
+        const summarySheets = paginateSummaryPlates(plates, served.length, 2);
+        const summaryFailures = failures.filter((f) => f.pathId === 'default');
+        const summaryHtmlPath = path.join(opts.outDir, 'summary.html');
+        const summaryPdfPath = path.join(opts.outDir, 'summary.pdf');
+        const summaryJsonPath = path.join(opts.outDir, 'summary.json');
 
-      const html = renderCompendiumHtml({
-        title: served.length > 1 ? 'Samples Compendium — Variant Comparison' : 'Samples Compendium',
-        variants: served.map((v) => v.meta),
-        levels,
-        widths: opts.widths,
-        weights,
-        sheets,
-        failures,
-      });
-      writeFileSync(htmlPath, html, 'utf8');
+        const summaryHtml = renderSummaryCompendiumHtml({
+          title:
+            served.length > 1
+              ? 'Samples Compendium — Summary Comparison'
+              : 'Samples Compendium — Summary',
+          variants: variantMeta,
+          levels,
+          widths: opts.widths,
+          weights,
+          sheets: summarySheets,
+          failures: summaryFailures,
+        });
+        writeFileSync(summaryHtmlPath, summaryHtml, 'utf8');
 
-      const { pages } = await printCompendiumPdf(browser, htmlPath, pdfPath);
-      const expectedPages = 1 + sheets.length;
+        const summaryJson = buildSummaryJson(summarySheets, variantMeta);
+        writeFileSync(summaryJsonPath, `${JSON.stringify(summaryJson, null, 2)}\n`, 'utf8');
 
-      console.log(`compendium: wrote ${path.relative(repo, htmlPath)} and ${path.relative(repo, pdfPath)} (${pages} A4 pages, expected ${expectedPages})`);
-      if (pages !== expectedPages) {
-        console.warn(`compendium: warning: PDF printed ${pages} pages, expected ${expectedPages}`);
+        const { pages } = await printCompendiumPdf(browser, summaryHtmlPath, summaryPdfPath);
+        const expectedPages = 1 + summarySheets.length;
+        console.log(
+          `compendium: wrote ${path.relative(repo, summaryHtmlPath)}, ${path.relative(repo, summaryPdfPath)} (${pages} A4 pages, ${formatMb(summaryPdfPath)}, expected ${expectedPages}), and ${path.relative(repo, summaryJsonPath)} (${summaryJson.plates.length} plates)`,
+        );
+        if (pages !== expectedPages) {
+          console.warn(`compendium: warning: summary PDF printed ${pages} pages, expected ${expectedPages}`);
+        }
       }
+
+      if (opts.edition === 'detail' || opts.edition === 'both') {
+        const detailSheets = paginatePlates(plates, served.length, 2);
+        const detailHtmlPath = path.join(opts.outDir, 'detail.html');
+        const detailPdfPath = path.join(opts.outDir, 'detail.pdf');
+
+        const detailHtml = renderCompendiumHtml({
+          title:
+            served.length > 1
+              ? 'Samples Compendium — Detail Comparison'
+              : 'Samples Compendium — Detail',
+          variants: variantMeta,
+          levels,
+          widths: opts.widths,
+          weights,
+          sheets: detailSheets,
+          failures,
+        });
+        writeFileSync(detailHtmlPath, detailHtml, 'utf8');
+
+        const { pages } = await printCompendiumPdf(browser, detailHtmlPath, detailPdfPath);
+        const expectedPages = 1 + detailSheets.length;
+        console.log(
+          `compendium: wrote ${path.relative(repo, detailHtmlPath)} and ${path.relative(repo, detailPdfPath)} (${pages} A4 pages, ${formatMb(detailPdfPath)}, expected ${expectedPages})`,
+        );
+        if (pages !== expectedPages) {
+          console.warn(`compendium: warning: detail PDF printed ${pages} pages, expected ${expectedPages}`);
+        }
+      }
+
       if (failures.length > 0) {
         console.warn(`compendium: ${failures.length} plate(s) failed to capture deterministically:`);
         for (const f of failures) {
