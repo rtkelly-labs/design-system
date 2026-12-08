@@ -185,6 +185,19 @@ the opposite of `midnight`. No gate can currently see this; it is tracked in #81
 | **Borders** | 2px is the load-bearing weight. Edges are drawn, not implied. |
 | **Glow** | `--shadow-glow-accent` exists and is for the neon surfaces only. Not for UI chrome. |
 
+### Emphasis is a budget
+
+The frame, the offset shadow and the filled mark are the **strong** drawing, and they read as
+emphasis only while they are rare. So **quiet is the default everywhere** (`DEFAULT_WEIGHT`): with
+no `data-weight` declared, nothing is strong. A molecule opts in with `data-weight="strong"`
+(`<Card weight="strong">`) and the atoms inside follow it through the `strong:` variant.
+
+Three things may be strong, each by explicit opt-in: the page's **one primary action**
+(`<Button variant="primary" weight="strong">`), a **warning or danger** mark, and the **one card
+that needs attention**. Table headers never are. Warning and danger are drawn as a ground with
+their word on it, not as an ink, at every weight; strong adds the frame and shadow on top. See
+[`docs/adr/0010`](./docs/adr/0010-emphasis-is-a-budget.md).
+
 ## 7. Type
 
 | Role | Stack |
@@ -339,7 +352,8 @@ adjectives, no "seamlessly" or "effortlessly". A control says exactly what happe
 
 1. Read the token files, not this prose, for values — `tokens/palette.<theme>.tokens.json`.
 2. Address Roles. If you find yourself writing a hue name in a component, stop.
-3. Zero radius, hard offset shadows, 2px borders.
+3. Zero radius, 2px borders. Hard offset shadows on the few strong things only: quiet is the
+   default (§6, emphasis is a budget).
 4. Set text in Inter. Monospace only large and bold, or for real code; brackets on one or two
    marks per page at most. If a dashboard is mostly mono labels in brackets, it is wrong.
 5. Both themes, always. Test `sketch`; it is the one that breaks.
