@@ -38,7 +38,7 @@ const serviceMap = recipe({
     stats: 'fill-content-secondary text-[11px]',
     latency: 'fill-content-muted text-[10px]',
     label: 'fill-content-secondary text-[10px]',
-    details: 'flex w-full shrink-0 flex-col gap-3 border-2 border-edge-strong bg-surface-raised p-3 lg:w-72',
+    details: 'flex w-full shrink-0 flex-col gap-3 border-2 border-edge-default strong:border-edge-strong bg-surface-raised p-3 lg:w-72',
     heading: 'flex items-baseline justify-between gap-2 font-bold',
     stat: 'grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs',
     term: 'text-content-muted',

@@ -24,7 +24,7 @@ export interface CTASectionProps
 
 const ctaSection = recipe({
   slots: {
-    root: 'my-12 border-4 border-edge-strong bg-surface-raised px-6 py-12 md:px-12',
+    root: 'my-12 border-4 border-edge-default strong:border-edge-strong bg-surface-raised px-6 py-12 md:px-12',
     heading: 'font-display text-[2rem] font-black uppercase leading-tight text-content-primary',
     body: 'mt-4 max-w-2xl font-mono text-sm leading-relaxed text-content-secondary',
     actions: 'mt-8 flex flex-wrap gap-4',

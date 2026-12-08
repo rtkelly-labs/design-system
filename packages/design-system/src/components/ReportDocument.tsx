@@ -34,7 +34,7 @@ const document_ = recipe({
     sectionTitle:
       'mb-4 border-b-2 border-edge-subtle pb-2 font-display text-xl font-bold uppercase tracking-tight',
     sectionBody: 'flex flex-col gap-4',
-    details: 'group border-2 border-edge-strong bg-surface-raised',
+    details: 'group border-2 border-edge-default strong:border-edge-strong bg-surface-raised',
     summary:
       'flex cursor-pointer list-none items-center gap-3 px-4 py-3 font-mono text-sm font-bold '
       + 'text-content-primary marker:content-none hover:bg-surface-sunken',

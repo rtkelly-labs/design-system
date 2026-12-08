@@ -87,17 +87,33 @@ function BarePage() {
   );
 }
 
-/** A hard shadow with no variant in front of it, or only weight-neutral ones. */
-const REST_SHADOW = /^(?:[a-z-]*:)*shadow-hard/;
-const isRestShadow = (token: string): boolean => {
-  if (!REST_SHADOW.test(token)) return false;
-  const variants = token.split(':').slice(0, -1);
-  // `strong:` is opt-in; an interaction is the affordance, not emphasis at rest.
-  const gated = variants.some((v) =>
-    v === 'strong' || /(^|-)(hover|active|focus|focus-visible|group-hover)$/.test(v) || v.startsWith('aria-') || v.startsWith('data-'),
+/** The utility a class token applies, after its last variant (`@md:`, `[&>*]:` and all). */
+const utilityOf = (token: string): string => token.slice(token.lastIndexOf(':') + 1);
+/** The variants in front of it. Bracketed ones may hold a colon, so split outside brackets. */
+const variantsOf = (token: string): string[] => token.slice(0, token.lastIndexOf(':') + 1).split(/:(?![^[]*\])/).filter(Boolean);
+/** Gated by `strong:`, or by an interaction — the affordance, not emphasis at rest. */
+const gated = (token: string): boolean =>
+  variantsOf(token).some(
+    (v) => v === 'strong' || /^(not-)?(hover|active|focus|focus-visible|group-hover)$/.test(v) || v.startsWith('aria-') || v.startsWith('data-'),
   );
-  return !gated;
-};
+
+/** A hard shadow drawn at rest. */
+const isRestShadow = (token: string): boolean => utilityOf(token).startsWith('shadow-hard') && !gated(token);
+
+/** A `border.strong` frame drawn at rest. */
+const isRestStrongFrame = (token: string): boolean =>
+  /^(border|divide)(-[trblxy])?-edge-strong$/.test(utilityOf(token)) && !gated(token);
+
+/**
+ * A control's edge is its affordance — the thing that says it can be pressed or typed in — so a
+ * button, a field or a page item keeps `border.strong` at either weight. A specimen is drawn as it
+ * is. Everything else that frames content at rest in `border.strong` is the strong drawing.
+ */
+const FRAME_EXEMPT =
+  'button, a, input, select, textarea, [role="tab"], [role="option"], [data-slot="avatar"], ' +
+  // Pagination's disabled end and its mobile "n / N" stand in the row of page controls and keep
+  // their box, so the row reads as one control.
+  '[data-slot="pagination"] span';
 
 describe('a bare page renders nothing strong (ADR 0010)', () => {
   it('quiet is the default weight', () => {
@@ -118,6 +134,19 @@ describe('a bare page renders nothing strong (ADR 0010)', () => {
         if (isRestShadow(token)) offenders.push(`${slot}: ${token}`);
       }
       if (el.style.boxShadow && el.style.boxShadow !== 'none') offenders.push(`${slot}: style ${el.style.boxShadow}`);
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it('frames no content in border.strong at rest — only controls keep that edge', () => {
+    const { container } = render(<BarePage />);
+    const offenders: string[] = [];
+    for (const el of container.querySelectorAll<HTMLElement>('*')) {
+      if (el.matches(FRAME_EXEMPT) || el.closest('button, a')) continue;
+      const slot = el.getAttribute('data-slot') ?? el.tagName.toLowerCase();
+      for (const token of (el.getAttribute('class') ?? '').split(/\s+/)) {
+        if (isRestStrongFrame(token)) offenders.push(`${slot}: ${token}`);
+      }
     }
     expect(offenders).toEqual([]);
   });
@@ -144,6 +173,9 @@ describe('the rest-shadow detector', () => {
     ['hover:shadow-hard-lg', false],
     ['not-disabled:not-aria-disabled:hover:shadow-hard-lg', false],
     ['shadow-none', false],
+    ['@md:shadow-hard-md', true],
+    ['[&>*]:shadow-hard-sm', true],
+    ['strong:[&>*]:shadow-hard-sm', false],
   ] as const)('%s → %s', (token, expected) => {
     expect(isRestShadow(token)).toBe(expected);
   });
