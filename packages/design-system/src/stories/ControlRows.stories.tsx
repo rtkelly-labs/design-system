@@ -533,8 +533,8 @@ export const InContext: Story = {
           }
         />
       </div>
-      <Caption>panel header in a card, xs</Caption>
-      <Card variant="panel">
+      <Caption>panel header in a quiet card, xs</Caption>
+      <Card variant="panel" weight="quiet">
         <Toolbar
           controlSize="xs"
           {...measured('card panel header', { step: 'xs' })}
