@@ -109,16 +109,22 @@ none tied to the size of what they space.
   page and panel headers, a dialog footer with a caller's buttons, form rows with helper and error
   text, controls in a table row, badges in running text (measured on real baselines), and a row
   wrapped at 390px, which must wrap and keep every line aligned. Each new kind has a flagged twin.
-- **`theme-animations`-style compile test**: `h-control` compiles to `var(--ds-control-height)`,
-  not to an alias resolved on `:root`.
+- **`src/controlInheritance.test.ts`** compiles the consumer's CSS with Tailwind: `h-control`
+  and the other current-step utilities compile to `var(--ds-control-*)`, not to an alias resolved on
+  `:root`. Writing it found that `min-w-control-*` had compiled to nothing (`min-w-*` reads
+  `--min-width-*`); it now has its own keys.
+- **`src/controlScale.test.tsx`** asserts an unsized control writes the current-step classes and
+  no named step, and that `square` draws the current step's square.
 
 ## Consequences
 
 - `Button`, `Input`, `Select`, `TimeRangePicker`, `FilterBar` and `Pagination` read the current step
   when given no size. Nothing moves on a page with no container. `Button` gains `square`, the icon
   square of the current step; the fixed icon sizes stay.
-- `Modal`, `AlertDialog` and `Drawer` declare `sm` on their footer or header instead of on their own
-  Close, so a caller's buttons beside it agree without being told.
+- `Modal`, `AlertDialog` and `Drawer` declare `sm` on their footer instead of on their own Close,
+  so a caller's footer buttons are `sm` without being told (they were `md`, beside an `sm` default).
+  `PageHeader`'s title line is a `Toolbar` with an `actions` slot; `AppShell`'s top bar,
+  `EmptyState`'s actions, `ButtonGroup` and a beside-placed label take the step's gap.
 - A portalled popup (a `Select` list, a `Menu`) is outside the container and keeps its own size.
   Popups are not on the line, so this is correct, not a gap.
 - Not on the scale yet, and flagged where the check meets them: `Tabs` (a segmented strip beside
