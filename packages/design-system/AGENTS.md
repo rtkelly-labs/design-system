@@ -121,6 +121,7 @@ Load these when the task is in them, not before.
 | Visual regression — determinism contract, operating instructions | [`docs/visual-regression.md`](./docs/visual-regression.md) |
 | CI shape, and the screenshot walkthrough | [`docs/ci.md`](./docs/ci.md) |
 | Evidence on a PR — before/after stills built (`/evidence`), video still a design | [`docs/evidence-pipeline.md`](./docs/evidence-pipeline.md) |
+| Whole-page samples, the blind-trial harness and the samples compendium (`apps/samples`, outside the workspace, installed from a packed tarball) | [`../../apps/samples/AGENTS.md`](../../apps/samples/AGENTS.md); [`docs/adr/0013-samples-live-in-the-monorepo.md`](./docs/adr/0013-samples-live-in-the-monorepo.md) |
 | Unit tests | [`docs/testing.md`](./docs/testing.md) |
 | The published API surface | [`docs/api-surface.md`](./docs/api-surface.md) |
 | Dependencies, and the ones held back | [`docs/dependencies.md`](./docs/dependencies.md) |

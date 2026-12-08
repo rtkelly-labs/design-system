@@ -196,6 +196,16 @@ Not done, and the next lever if the story count doubles again: sharding the
 walkthrough across runners with `--shard` and `merge-reports`. Worth roughly
 another 30s, at the cost of a merge job and three times the runner minutes.
 
+### The samples, outside `ci.yml`
+
+`samples.yml` builds `apps/samples` against this package packed from the commit under test, on
+pull requests and `main` pushes that touch the package or the samples
+([ADR 0013](./adr/0013-samples-live-in-the-monorepo.md)). One job, `build`, in the pinned image:
+lint, the colour scanner at zero, a typecheck, the harness tests and the static export fail it as
+any check would; the samples compendium after them is evidence (the summary edition on a pull
+request, both on `main`), uploaded as `evidence-samples-compendium-<sha>`, and fails nothing. It is
+not in `verify`'s `needs`, so it is not a required check. `samples-parity.yml` checks weekly that the
+latest release, built from git, packs byte for byte to the registry's tarball.
 
 ## 📸 Screenshot Walkthrough
 

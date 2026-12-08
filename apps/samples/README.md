@@ -1,23 +1,26 @@
-# design-system-samples
+# Samples — `apps/samples`
 
-Whole product pages built on [`@rtkelly-labs/design-system`](https://github.com/rtkelly-labs/design-system),
-and a harness for judging variants of them **blind, side by side**, while they run.
+Whole product pages built on [`@rtkelly-labs/design-system`](../../packages/design-system),
+and a harness for judging variants of them **blind, side by side**, while they run. Part of the
+design-system monorepo, but its own pnpm root: it installs the package as a packed tarball, the way
+an npm consumer gets it ([ADR 0013](../../packages/design-system/docs/adr/0013-samples-live-in-the-monorepo.md)).
 
 | Sample | Source |
 |---|---|
-| Kanban board, Inbox, Settings, Calendar, Editor workbench | this repo (`src/apps/`) |
+| Kanban board, Inbox, Settings, Calendar, Editor workbench | this app (`src/apps/`) |
 | SaaS landing page, Observability console, Review report, Pull request review | compositions the package exports |
 
 ## Quick start
 
 ```bash
-pnpm ds    # pack the design-system (default: its main branch), then install everything
+pnpm ds    # in apps/samples: pack packages/design-system from this checkout, then install everything
 pnpm dev   # http://localhost:8131
 ```
 
-`pnpm ds npm:0.21.0`, `pnpm ds git:<ref>` and `pnpm ds path:../design-system` switch the source. Each
-one is packed into the same tarball npm would serve, so what the samples see is what any consumer of
-the package gets.
+From the repository root, `pnpm samples:install` and `pnpm samples` do the same. `pnpm ds npm:0.21.0`,
+`pnpm ds git:<ref>` and `pnpm ds path:<another monorepo checkout>` switch the source; `pnpm ds` alone
+(`local`) switches back. Each one is packed into the same tarball npm would serve, so what the
+samples see is what any consumer of the package gets.
 
 ## Blind trials
 
@@ -32,8 +35,9 @@ variant on both sides: a preference there is for a position, not a design. The r
 with 95% Wilson intervals, head-to-head results, position bias and, for more than two variants, a
 Bradley–Terry ranking.
 
-A variant is a commit of this repo (optionally against another design-system release or ref), built
-and served statically, or the URL of a dev server you already run. See [AGENTS.md](AGENTS.md#experiments).
+A variant is a commit of the monorepo (its samples built against the package at that commit, or
+another design-system release or ref), built and served statically, or the URL of a dev server you
+already run. See [AGENTS.md](AGENTS.md#experiments).
 
 **How blind it is.** The harness keeps the mapping server-side and shuffles ports per session, and both
 panes appear together. Devtools still show the URLs, and you may recognise your own variant: blinding is
@@ -47,7 +51,7 @@ pnpm compendium                                            # summary + detail ed
 pnpm compendium --edition summary                          # compact summary HTML + PDF + summary.json only
 pnpm compendium --edition detail                           # full-resolution detail HTML + PDF only
 pnpm compendium --variant git:origin/main --variant npm:0.21.0   # side-by-side comparison plate by plate
-pnpm compendium --variant a=git:origin/main --variant b=path:../design-system
+pnpm compendium --variant a=git:origin/main --variant b=local
 pnpm compendium --samples kanban,inbox --widths phone --weights strong,quiet
 ```
 
@@ -70,6 +74,9 @@ Each plate carries its sample, path, level, width, weight axis status, design-sy
 commit, and DOM visual-weight counts. When a design-system source does not declare `data-weight`
 rules, the weight axis runs as a no-op and is labelled as such on the cover and on every plate.
 
+In CI, `samples.yml` prints the summary edition on every pull request that touches the package or
+the samples, and both editions on `main`, as the `evidence-samples-compendium-<sha>` artifact.
+
 ## License
 
-MIT
+MIT, as the rest of the repository ([`LICENSE`](../../LICENSE)).
