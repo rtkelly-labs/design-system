@@ -11,12 +11,24 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+Every inline control takes a step of one control-height scale (ADR 0011): `xs` 28px, `sm` 32px,
+`md` 40px, `lg` 48px, border included, label centred. **Heights change:** `Button` `sm` 40 → 32px,
+`md` 52 → 40px, `lg` 64 → 48px (`xs` and the icon squares are unchanged); `Input` and `Select`
+44 → 40px with 16px type (was 14px); `Pagination` 52 → 40px; `TimeRangePicker`'s presets 26 → 40px
+by default; `FilterBar` is at least 40px. New: `size` on `Input`, `Select` and `TimeRangePicker`;
+`Button` sizes `icon-xs` and `icon-lg`; `labelPlacement="beside"` on `Input` and `Select`; the
+`--ds-control-*` tokens and `h-`/`min-h-`/`w-`/`min-w-`/`px-`/`text-control-*` and
+`size-control-*-glyph` utilities; `CONTROL_SIZES` and the `ControlSize` type. `Input`'s native
+`size` attribute (a width in characters) is replaced by the scale step; size a field with a width
+class. Put controls that share a line on one step, and drop any `h-*`/`py-*` override that aligned
+them by hand. `cn` now merges with the same config as the recipes.
+
 `Button` defaults to the new `quiet` variant (it was `tertiary`), and `secondary` is now an
 outline with a hard shadow rather than an accent fill. Add `variant="tertiary"` where the old
 default was wanted, and re-baseline anything showing a button. New: `variant="danger"`, sizes
 `xs`, `icon` and `icon-touch` (icon sizes require `aria-label`), and `ButtonGroup`, which warns
 in development when a danger button sits beside a same-hue one. Modal and AlertDialog footers
-are ButtonGroups. `sm` is 40px tall, as measured.
+are ButtonGroups. Its sizes are steps of the control scale, below.
 
 `NoteBlock` `type="warning"` draws in `intent.warning`, not `intent.danger`, and `type="important"` draws in `accent.secondary`, not `intent.warning`. Re-baseline any warning or important note.
 

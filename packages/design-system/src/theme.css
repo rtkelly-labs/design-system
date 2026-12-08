@@ -225,6 +225,26 @@
   --ds-layer-top: 1000;
   --ds-focus-width: 2px;
   --ds-focus-offset: 2px;
+  --ds-control-xs-height: 1.75rem;
+  --ds-control-xs-inset: 0.5rem;
+  --ds-control-xs-size: 0.75rem;
+  --ds-control-xs-leading: 1rem;
+  --ds-control-xs-glyph: 0.75rem;
+  --ds-control-sm-height: 2rem;
+  --ds-control-sm-inset: 0.75rem;
+  --ds-control-sm-size: 0.875rem;
+  --ds-control-sm-leading: 1.25rem;
+  --ds-control-sm-glyph: 0.875rem;
+  --ds-control-md-height: 2.5rem;
+  --ds-control-md-inset: 1rem;
+  --ds-control-md-size: 1rem;
+  --ds-control-md-leading: 1.5rem;
+  --ds-control-md-glyph: 1rem;
+  --ds-control-lg-height: 3rem;
+  --ds-control-lg-inset: 1.25rem;
+  --ds-control-lg-size: 1.125rem;
+  --ds-control-lg-leading: 1.75rem;
+  --ds-control-lg-glyph: 1.25rem;
 }
 
 @theme {
@@ -261,6 +281,34 @@
   --z-index-overlay: var(--ds-layer-overlay);
   --z-index-top: var(--ds-layer-top);
   --ease-brutalist: var(--ds-ease);
+  --height-control-xs: var(--ds-control-xs-height);
+  --width-control-xs: var(--ds-control-xs-height);
+  --min-width-control-xs: var(--ds-control-xs-height);
+  --padding-control-xs: var(--ds-control-xs-inset);
+  --text-control-xs: var(--ds-control-xs-size);
+  --text-control-xs--line-height: var(--ds-control-xs-leading);
+  --size-control-xs-glyph: var(--ds-control-xs-glyph);
+  --height-control-sm: var(--ds-control-sm-height);
+  --width-control-sm: var(--ds-control-sm-height);
+  --min-width-control-sm: var(--ds-control-sm-height);
+  --padding-control-sm: var(--ds-control-sm-inset);
+  --text-control-sm: var(--ds-control-sm-size);
+  --text-control-sm--line-height: var(--ds-control-sm-leading);
+  --size-control-sm-glyph: var(--ds-control-sm-glyph);
+  --height-control-md: var(--ds-control-md-height);
+  --width-control-md: var(--ds-control-md-height);
+  --min-width-control-md: var(--ds-control-md-height);
+  --padding-control-md: var(--ds-control-md-inset);
+  --text-control-md: var(--ds-control-md-size);
+  --text-control-md--line-height: var(--ds-control-md-leading);
+  --size-control-md-glyph: var(--ds-control-md-glyph);
+  --height-control-lg: var(--ds-control-lg-height);
+  --width-control-lg: var(--ds-control-lg-height);
+  --min-width-control-lg: var(--ds-control-lg-height);
+  --padding-control-lg: var(--ds-control-lg-inset);
+  --text-control-lg: var(--ds-control-lg-size);
+  --text-control-lg--line-height: var(--ds-control-lg-leading);
+  --size-control-lg-glyph: var(--ds-control-lg-glyph);
 }
 
 /* Looping animations — `animate-ds-step`, `-step-slow`, `-march`, `-march-slow`, `-blink`, `-spin`, `-spin-slow`, `-pulse`, `-track`.

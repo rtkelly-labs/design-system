@@ -134,6 +134,22 @@ interface TypeStep {
 
 type TypeStepName = 'caption' | 'body' | 'lead' | 'title' | 'display' | 'hero';
 
+declare const CONTROL_SIZES: readonly ["xs", "sm", "md", "lg"];
+type ControlSize = (typeof CONTROL_SIZES)[number];
+
+interface ControlStep {
+
+    readonly height: number;
+
+    readonly inset: number;
+
+    readonly size: number;
+
+    readonly leading: number;
+
+    readonly glyph: number;
+}
+
 interface Motion {
 
     readonly instant: number;
@@ -164,6 +180,8 @@ interface MediumDefinition {
     readonly layer: Readonly<Record<'base' | 'raised' | 'overlay' | 'top', number>>;
 
     readonly focusRing: Readonly<Record<'width' | 'offset', number>>;
+
+    readonly control: Readonly<Record<ControlSize, ControlStep>>;
 
     readonly contrastFloor: Readonly<Record<'role' | 'hue' | 'hueBright', number>>;
 }
@@ -542,7 +560,7 @@ interface ButtonLabelledSize {
 
 interface ButtonIconSize {
 
-    size: 'icon' | 'icon-touch';
+    size: 'icon-xs' | 'icon' | 'icon-touch' | 'icon-lg';
 
     'aria-label': string;
 }
@@ -1463,14 +1481,20 @@ interface BooleanFieldProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'class
     id?: string;
 }
 
-interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'className'>, FieldProps {
+interface LineFieldProps {
+
+    size?: ControlSize;
+
+    labelPlacement?: 'above' | 'beside';
+}
+interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'className' | 'size'>, FieldProps, LineFieldProps {
 }
 
 declare function Input({ label, error, helperText,
 
 accent,
 
-className, id, style, ...props }: InputProps): react.JSX.Element;
+className, size, labelPlacement, id, style, ...props }: InputProps): react.JSX.Element;
 interface TextAreaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'className'>, FieldProps {
 }
 declare function TextArea({ label, error, helperText,
@@ -1487,7 +1511,7 @@ interface SelectOption {
 
     disabled?: boolean;
 }
-interface SelectProps extends Omit<HTMLAttributes<HTMLElement>, 'className' | 'defaultValue' | 'onChange' | 'children'>, FieldProps {
+interface SelectProps extends Omit<HTMLAttributes<HTMLElement>, 'className' | 'defaultValue' | 'onChange' | 'children'>, FieldProps, LineFieldProps {
 
     options: SelectOption[];
 
@@ -3154,6 +3178,8 @@ declare function TimeRangeProvider({ now, defaultPresetId, range: rangeProp, onR
 interface TimeRangePickerProps extends HTMLAttributes<HTMLDivElement> {
 
     label?: string;
+
+    size?: ControlSize;
 }
 
 declare const TimeRangePicker: react.ForwardRefExoticComponent<TimeRangePickerProps & react.RefAttributes<HTMLDivElement>>;
@@ -5050,6 +5076,7 @@ export {
   type ButtonOwnProps,
   type ButtonProps,
   type ButtonVariant,
+  CONTROL_SIZES,
   CSS_MEDIUM,
   CTASection,
   type CTASectionAccent,
@@ -5088,6 +5115,8 @@ export {
   type Column,
   type ContrastCheck,
   type ContrastFloor,
+  type ControlSize,
+  type ControlStep,
   type Crumb,
   DEFAULT_DEPLOY_LOG,
   DEFAULT_EXPERIMENTS,
@@ -5251,6 +5280,7 @@ export {
   type LegendProps,
   type LevelDefinition,
   Line,
+  type LineFieldProps,
   type LinkComponentProps,
   LinkProvider,
   type LinkProviderProps,

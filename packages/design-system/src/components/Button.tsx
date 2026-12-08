@@ -60,13 +60,15 @@ export interface ButtonBaseProps {
 /** The sizes that carry a label. */
 export interface ButtonLabelledSize {
   /**
-   * Padding and type scale, not a semantic weight. `md` is the default and the
-   * one to reach for; `lg` is a page's single primary action.
+   * A step of the control scale (ADR 0011), not a semantic weight: the same
+   * four steps `Input`, `Select` and every other inline control take, so a
+   * button is the height of the field beside it when the two share a size.
+   * `md` is the default and the one to reach for.
    *
    * Heights at the `web` Medium, border included: `xs` 28px (a dense toolbar
-   * or a row action; clears WCAG 2.5.8's 24px), `sm` 40px, `md` 52px, `lg`
-   * 64px. None reaches the 44px of WCAG 2.5.5 (AAA) except `md` and `lg`, so
-   * a touch surface takes `md`, or the `icon-touch` size.
+   * or a row action; clears WCAG 2.5.8's 24px), `sm` 32px, `md` 40px, `lg`
+   * 48px. Only `lg` reaches the 44px of WCAG 2.5.5 (AAA), so a touch surface
+   * takes `lg`, or the `icon-lg` square.
    */
   size?: 'xs' | 'sm' | 'md' | 'lg';
 }
@@ -77,10 +79,13 @@ export interface ButtonLabelledSize {
  */
 export interface ButtonIconSize {
   /**
-   * `icon` is 32x32px; `icon-touch` is 40x40px, for a surface a finger uses.
-   * Pass a `NerdIcon` (or any glyph) as the child, with `aria-hidden`.
+   * A square on the control scale, so an icon button is the height of the
+   * labelled controls in its row: `icon-xs` 28px, `icon` 32px (the `sm`
+   * step), `icon-touch` 40px (the `md` step), `icon-lg` 48px, the one that
+   * clears WCAG 2.5.5 for a surface a finger uses. Pass a `NerdIcon` (or any
+   * glyph) as the child, with `aria-hidden`.
    */
-  size: 'icon' | 'icon-touch';
+  size: 'icon-xs' | 'icon' | 'icon-touch' | 'icon-lg';
   /** The accessible name. Required: an icon-only button has no other. */
   'aria-label': string;
 }
@@ -228,11 +233,15 @@ const DANGER =
   'focus-visible:bg-intent-danger focus-visible:text-content-inverse';
 
 /**
- * Heights are spacing-scale values (`h-7` 28px, `h-8` 32px, `h-10` 40px), not
- * arbitrary ones; with `border-box` the border is inside them. Padding is
- * cleared on the icon sizes so the glyph is centred in the square.
+ * Every size is a step of the control scale (ADR 0011): a fixed border-box
+ * height (`h-control-*`, the border inside it), the step's inset and type, and
+ * the label centred in it. Vertical padding is never what sizes a control, so
+ * a button and a field of one step are one height whatever their fonts. The
+ * icon sizes are the same steps as squares, padding cleared so the glyph is
+ * centred.
  */
-const SQUARE = 'inline-flex items-center justify-center p-0';
+const CENTRED = 'inline-flex items-center justify-center';
+const SQUARE = `${CENTRED} p-0`;
 
 const button = recipe({
   // `quiet:` — inside a quiet molecule a button carries no shadow at rest; hover
@@ -240,12 +249,14 @@ const button = recipe({
   base: `font-mono font-bold uppercase border-2 transition-all duration-200 quiet:not-hover:shadow-none ${DISABLED}`,
   variants: {
     size: {
-      xs: 'h-7 px-2 text-xs',
-      sm: 'px-4 py-2 text-sm',
-      md: 'px-6 py-3 text-base',
-      lg: 'px-8 py-4 text-lg',
-      icon: `${SQUARE} h-8 w-8 text-sm`,
-      'icon-touch': `${SQUARE} h-10 w-10 text-base`,
+      xs: `${CENTRED} h-control-xs px-control-xs text-control-xs`,
+      sm: `${CENTRED} h-control-sm px-control-sm text-control-sm`,
+      md: `${CENTRED} h-control-md px-control-md text-control-md`,
+      lg: `${CENTRED} h-control-lg px-control-lg text-control-lg`,
+      'icon-xs': `${SQUARE} h-control-xs w-control-xs text-control-xs`,
+      icon: `${SQUARE} h-control-sm w-control-sm text-control-sm`,
+      'icon-touch': `${SQUARE} h-control-md w-control-md text-control-md`,
+      'icon-lg': `${SQUARE} h-control-lg w-control-lg text-control-lg`,
     },
     variant: {
       quiet: QUIET,
@@ -279,7 +290,7 @@ const button = recipe({
     // A 28px control cannot carry a 4px lift; the small shadow keeps hover
     // legible without the shadow outweighing the button.
     {
-      size: ['xs', 'icon', 'icon-touch'],
+      size: ['xs', 'icon-xs', 'icon', 'icon-touch'],
       variant: ['quiet', 'secondary'],
       class:
         'not-disabled:not-aria-disabled:hover:shadow-hard-sm',

@@ -31,10 +31,17 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
   className?: string;
 }
 
+/*
+ * Every box in the strip is the `md` step of the control scale (ADR 0011) — a
+ * fixed 40px border box with its label centred — so the strip is the height of
+ * a `Button` beside it, and the pressed current page sits level with the rest.
+ */
+const STEP = 'inline-flex items-center justify-center h-control-md text-control-md';
+
 const activeBtnClasses =
-  'border-2 border-edge-strong text-content-inverse px-6 py-3 font-bold uppercase shadow-hard-md hover:shadow-hard-lg active:translate-x-1 active:translate-y-1 active:shadow-none transition-all';
+  STEP + ' border-2 border-edge-strong text-content-inverse px-control-md font-bold uppercase shadow-hard-md hover:shadow-hard-lg active:translate-x-1 active:translate-y-1 active:shadow-none transition-all';
 const disabledBtnClasses =
-  'cursor-not-allowed opacity-50 border-2 border-edge-strong bg-surface-raised text-content-primary px-6 py-3 font-bold uppercase';
+  STEP + ' cursor-not-allowed opacity-50 border-2 border-edge-strong bg-surface-raised text-content-primary px-control-md font-bold uppercase';
 
 /*
  * A page item shares the ends' press language and swaps their fill for the
@@ -46,14 +53,14 @@ const disabledBtnClasses =
  * The ellipses are `aria-hidden`: a gap is visual shorthand, and the page
  * labels either side of it already say what is missing.
  */
-const pageItemClasses = 'inline-block min-w-11 px-2 py-3 text-center font-bold border-2 border-edge-strong';
+const pageItemClasses = STEP + ' min-w-control-md px-2 font-bold border-2 border-edge-strong';
 
 /*
  * PREV, NEXT and the status never wrap their own text. At a phone's width the
- * ends take half their `md` padding instead, which is what lets the three sit
+ * ends take the `sm` step's inset instead of the `md` one, which lets the three sit
  * on one line at 412px rather than breaking `<< PREV` over two.
  */
-const endClasses = 'whitespace-nowrap px-3 md:px-6';
+const endClasses = 'whitespace-nowrap px-control-sm md:px-control-md';
 const pageClasses = cn(activeBtnClasses, pageItemClasses, 'bg-surface-base text-content-primary');
 const currentPageClasses = cn(
   pageItemClasses,
@@ -107,7 +114,7 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
    * unavailable instead of finding it missing.
    */
   const renderDisabledEnd = (label: string, text: ReactNode): ReactNode => (
-    <button type="button" className={cn(disabledBtnClasses, endClasses)} aria-disabled="true" aria-label={label}>
+    <button type="button" data-slot="pagination-end" className={cn(disabledBtnClasses, endClasses)} aria-disabled="true" aria-label={label}>
       {text}
     </button>
   );
@@ -121,13 +128,13 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
   ): ReactNode => {
     if (getPageHref) {
       return (
-        <a href={getPageHref(page)} rel={rel} aria-label={label} className={cn(activeBtnClasses, endClasses, fill)}>
+        <a href={getPageHref(page)} rel={rel} aria-label={label} data-slot="pagination-end" className={cn(activeBtnClasses, endClasses, fill)}>
           {text}
         </a>
       );
     }
     return (
-      <button type="button" onClick={() => go(page)} className={cn(activeBtnClasses, endClasses, fill)} aria-label={label}>
+      <button type="button" data-slot="pagination-end" onClick={() => go(page)} className={cn(activeBtnClasses, endClasses, fill)} aria-label={label}>
         {text}
       </button>
     );
@@ -185,7 +192,7 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
         {hasPrev
           ? renderEnd(prevPageNum, 'prev', 'Previous Page', <>&lt;&lt; PREV</>, 'bg-accent-primary')
           : renderDisabledEnd('Previous Page', <>&lt;&lt; PREV</>)}
-        <span data-slot="pagination-status" className="md:hidden whitespace-nowrap text-content-primary font-bold border-2 border-edge-strong px-3 py-3 bg-surface-base">
+        <span data-slot="pagination-status" className="inline-flex h-control-md items-center text-control-md md:hidden whitespace-nowrap text-content-primary font-bold border-2 border-edge-strong px-control-sm bg-surface-base">
           [ {current} / {totalPages} ]
         </span>
         <ul data-slot="pagination-list" className="hidden md:flex items-center gap-3">
@@ -193,7 +200,7 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
             typeof item === 'number' ? (
               <li key={item}>{renderPage(item)}</li>
             ) : (
-              <li key={item} aria-hidden="true" data-slot="pagination-ellipsis" className="min-w-11 px-2 py-3 text-center font-bold text-content-primary">
+              <li key={item} aria-hidden="true" data-slot="pagination-ellipsis" className="inline-flex h-control-md min-w-control-md items-center justify-center text-control-md font-bold text-content-primary">
                 ...
               </li>
             ),
