@@ -10,6 +10,7 @@ import { FieldFrame, accentStyle } from './fieldFrame';
 import { fieldControl } from './Input';
 import { usePortalThemeAttribute } from './portalTheme';
 import type { FieldProps } from './fieldFrame';
+import type { LineFieldProps } from './Input';
 
 export interface SelectOption {
   /** What the option says, in the list and in the closed control once chosen. */
@@ -25,7 +26,8 @@ export interface SelectOption {
 
 export interface SelectProps
   extends Omit<HTMLAttributes<HTMLElement>, 'className' | 'defaultValue' | 'onChange' | 'children'>,
-    FieldProps {
+    FieldProps,
+    LineFieldProps {
   /** The choices, in the order the list shows them and the arrow keys visit them. */
   options: SelectOption[];
   /** The chosen option's `value`. Supplying it makes the field controlled; pair it with `onValueChange`. */
@@ -167,6 +169,14 @@ function skipDisabledRows(event: KeyboardEvent<HTMLElement>) {
  * />
  * ```
  */
+/** The chevron at each step of the control scale. Spelled out for Tailwind. */
+const GLYPH = {
+  xs: 'size-control-xs-glyph',
+  sm: 'size-control-sm-glyph',
+  md: 'size-control-md-glyph',
+  lg: 'size-control-lg-glyph',
+} as const;
+
 export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
   {
     label,
@@ -189,20 +199,22 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
     disabled,
     required,
     native = false,
+    size = 'md',
+    labelPlacement = 'above',
     ...props
   },
   ref,
 ) {
   const labelId = useId();
   const portalTheme = usePortalThemeAttribute();
-  const control = fieldControl({ invalid: Boolean(error), interactive: !disabled });
+  const control = fieldControl({ invalid: Boolean(error), interactive: !disabled, size });
   // What a native `<select>` shows with no value: its first enabled option. A
   // placeholder is the explicit way to start from nothing instead.
   const initial = defaultValue ?? (placeholder === undefined ? options.find((o) => !o.disabled)?.value : undefined);
 
   if (native) {
     return (
-      <FieldFrame label={label} error={error} helperText={helperText} disabled={disabled}>
+      <FieldFrame label={label} error={error} helperText={helperText} disabled={disabled} labelPlacement={labelPlacement}>
         <BaseField.Control
           ref={ref as Ref<HTMLInputElement>}
           id={id}
@@ -255,6 +267,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
       error={error}
       helperText={helperText}
       disabled={disabled}
+      labelPlacement={labelPlacement}
       nativeLabel={false}
       labelId={labelId}
     >
@@ -284,7 +297,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
         >
           <BaseSelect.Value data-slot="select-value" placeholder={placeholder} className={styles.value()} />
           <BaseSelect.Icon data-slot="select-icon" className={styles.icon()}>
-            <ChevronDown size={16} strokeWidth={2.5} />
+            <ChevronDown strokeWidth={2.5} className={GLYPH[size]} />
           </BaseSelect.Icon>
         </BaseSelect.Trigger>
         <BaseSelect.Portal>

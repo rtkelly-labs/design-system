@@ -275,23 +275,24 @@ describe('Button variants and sizes', () => {
     expect(cls).toContain('focus-visible:text-content-inverse');
   });
 
-  it('sizes xs at 28px, icon at 32px and icon-touch at 40px (D4)', () => {
+  it('sizes on the control scale: xs 28px, icon 32px, icon-touch 40px (D4, ADR 0011)', () => {
+    // The pixel values live in `media.ts`; the class names are the contract.
     const { rerender } = render(<Button size="xs">GO</Button>);
-    expect(classesOf()).toContain('h-7');
+    expect(classesOf()).toContain('h-control-xs');
     rerender(
       <Button size="icon" aria-label="Close">
         x
       </Button>,
     );
-    expect(classesOf()).toContain('h-8');
-    expect(classesOf()).toContain('w-8');
+    expect(classesOf()).toContain('h-control-sm');
+    expect(classesOf()).toContain('w-control-sm');
     rerender(
       <Button size="icon-touch" aria-label="Close">
         x
       </Button>,
     );
-    expect(classesOf()).toContain('h-10');
-    expect(classesOf()).toContain('w-10');
+    expect(classesOf()).toContain('h-control-md');
+    expect(classesOf()).toContain('w-control-md');
   });
 
   it('requires an aria-label on the icon-only sizes, in the types', () => {

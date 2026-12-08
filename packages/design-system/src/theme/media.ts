@@ -58,7 +58,13 @@ export interface TypeStep {
 /** The type scale's steps, smallest first. Named, not indexed, so a step can be removed. */
 export type TypeStepName = 'caption' | 'body' | 'lead' | 'title' | 'display' | 'hero';
 
-/** The control-height steps, smallest first. Every inline control offers all four. */
+/**
+ * The control-height steps, smallest first (ADR 0011): `xs` 28px, `sm` 32px,
+ * `md` 40px, `lg` 48px at the `web` Medium, border included. Every inline
+ * control — `Button`, `Input`, `Select`, `FilterBar`, `Pagination`,
+ * `TimeRangePicker` — takes the same four, so controls that share a line share
+ * a size.
+ */
 export const CONTROL_SIZES = ['xs', 'sm', 'md', 'lg'] as const;
 
 export type ControlSize = (typeof CONTROL_SIZES)[number];

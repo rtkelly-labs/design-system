@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CONTROL_SIZES } from '../theme/media';
@@ -32,6 +32,7 @@ describe('the control scale through the class merger', () => {
       for (const key of [
         `--height-control-${size}:`,
         `--width-control-${size}:`,
+        `--min-width-control-${size}:`,
         `--padding-control-${size}:`,
         `--text-control-${size}:`,
         `--text-control-${size}--line-height:`,
@@ -39,6 +40,35 @@ describe('the control scale through the class merger', () => {
       ]) {
         expect(css, key).toContain(key);
       }
+    }
+  });
+
+  it('backs every control utility a component writes with the namespace Tailwind reads it from', () => {
+    // Which theme namespace each utility reads is Tailwind's, not ours: `min-w-`
+    // reads `--min-width-*` and never `--width-*`, so `min-w-control-md` with
+    // only a width key compiled to nothing. Each prefix is mapped here as
+    // Tailwind 4 resolves it.
+    const NAMESPACE: Record<string, string> = {
+      h: 'height',
+      'min-h': 'height',
+      w: 'width',
+      'min-w': 'min-width',
+      px: 'padding',
+      text: 'text',
+      size: 'size',
+    };
+    const css = readFileSync(resolve(process.cwd(), 'src/theme.css'), 'utf8');
+    const dir = resolve(process.cwd(), 'src/components');
+    const used = new Set<string>();
+    for (const file of readdirSync(dir).filter((f) => f.endsWith('.tsx') && !f.includes('.test.'))) {
+      for (const m of readFileSync(resolve(dir, file), 'utf8').matchAll(/\b(min-h|min-w|h|w|px|text|size)-(control-[a-z]+(?:-glyph)?)\b/g)) {
+        used.add(`${m[1]}-${m[2]}`);
+      }
+    }
+    expect(used.size).toBeGreaterThan(10);
+    for (const utility of used) {
+      const [, prefix, key] = /^(min-h|min-w|h|w|px|text|size)-(.+)$/.exec(utility)!;
+      expect(css, `${utility} needs --${NAMESPACE[prefix!]}-${key}`).toContain(`--${NAMESPACE[prefix!]}-${key}:`);
     }
   });
 });
