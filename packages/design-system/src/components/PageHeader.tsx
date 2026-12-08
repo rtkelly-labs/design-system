@@ -33,6 +33,15 @@ export interface PageHeaderProps {
   className?: string;
 }
 
+/**
+ * The header a page opens with: its title in brackets — one of the page's one
+ * or two bracketed marks (DESIGN.md §7) — a `>` strapline under it, and the
+ * page's actions on the title's line.
+ *
+ * The title's line is a `Toolbar` (ADR 0012): the actions sit on the title's
+ * centre line at its end, take the header's `controlSize`, and wrap under the
+ * title on a phone. A server component.
+ */
 export function PageHeader({
   title,
   subtitle,

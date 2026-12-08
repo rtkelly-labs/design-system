@@ -8,6 +8,7 @@ import type { CompositionProps } from './Inline';
 export type StackAlign = 'stretch' | 'start' | 'center' | 'end';
 
 export interface StackProps extends HTMLAttributes<HTMLElement>, CompositionProps {
+  /** The items, top to bottom: fields, rows, blocks. */
   children?: ReactNode;
   /** Where each item sits across the column. Default `stretch`: a field fills it. */
   align?: StackAlign;

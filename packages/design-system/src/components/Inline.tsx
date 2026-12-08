@@ -49,6 +49,7 @@ export interface CompositionProps {
 }
 
 export interface InlineProps extends HTMLAttributes<HTMLElement>, CompositionProps {
+  /** The items on the line: controls, marks, words. None is told a size. */
   children?: ReactNode;
   /** What the items line up on. Default `center`, the control centre line. */
   align?: InlineAlign;

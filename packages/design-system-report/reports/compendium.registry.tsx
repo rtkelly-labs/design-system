@@ -42,6 +42,9 @@ import * as DividerStories from '../../design-system/src/stories/Divider.stories
 import * as PageHeaderStories from '../../design-system/src/stories/PageHeader.stories';
 import * as PageTitleStories from '../../design-system/src/stories/PageTitle.stories';
 import * as SectionContainerStories from '../../design-system/src/stories/SectionContainer.stories';
+import * as InlineStories from '../../design-system/src/stories/Inline.stories';
+import * as StackStories from '../../design-system/src/stories/Stack.stories';
+import * as ToolbarStories from '../../design-system/src/stories/Toolbar.stories';
 import * as NerdIconStories from '../../design-system/src/stories/NerdIcon.stories';
 import * as SocialIconStories from '../../design-system/src/stories/SocialIcon.stories';
 import * as BreadcrumbsStories from '../../design-system/src/stories/Breadcrumbs.stories';
@@ -283,6 +286,10 @@ function custom(id: string, render: () => ReactNode): PlateState {
 export const PLATES: readonly PlateSpec[] = [
   { component: 'Button', group: 'Primitives', height: 109, layout: 'side', states: buttonStates() },
   { component: 'ButtonGroup', group: 'Primitives', height: 30, layout: 'side', states: fromStories(ButtonGroupStories, ['Default']) },
+  // The composition layer (ADR 0012). Heights estimated from ButtonGroup's row; not yet measured in print.
+  { component: 'Inline', group: 'Layout', height: 30, layout: 'side', states: fromStories(InlineStories, ['Default']) },
+  { component: 'Stack', group: 'Layout', height: 70, layout: 'side', states: fromStories(StackStories, ['Default']) },
+  { component: 'Toolbar', group: 'Layout', height: 30, layout: 'side', states: fromStories(ToolbarStories, ['Default']) },
   { component: 'InlineAction', group: 'Primitives', height: 21, layout: 'side', states: fromStories(InlineActionStories, ['Tones']) },
   { component: 'Badge', group: 'Primitives', height: 71, layout: 'side', states: badgeStates() },
   { component: 'Card', group: 'Primitives', height: 61, layout: 'side', states: fromStories(CardStories, ['FullCard']) },

@@ -325,6 +325,13 @@ const button = recipe({
   },
 });
 
+/** The recipe key for a size and the `square` flag: a step's square is its icon size. */
+const SQUARE_OF = { xs: 'icon-xs', sm: 'icon', md: 'icon-touch', lg: 'icon-lg' } as const;
+function recipeSize(size: ButtonOwnProps['size'], square: boolean) {
+  if (square) return size === undefined ? 'square' : size in SQUARE_OF ? SQUARE_OF[size as ControlSize] : size;
+  return size ?? 'inherit';
+}
+
 /**
  * A button, or a link that looks like one.
  *
@@ -361,13 +368,6 @@ const button = recipe({
  * component that drops the ref silently breaks positioning, focus return and
  * outside-click detection in every primitive that wraps it.
  */
-/** The recipe key for a size and the `square` flag: a step's square is its icon size. */
-const SQUARE_OF = { xs: 'icon-xs', sm: 'icon', md: 'icon-touch', lg: 'icon-lg' } as const;
-function recipeSize(size: ButtonOwnProps['size'], square: boolean) {
-  if (square) return size === undefined ? 'square' : size in SQUARE_OF ? SQUARE_OF[size as ControlSize] : size;
-  return size ?? 'inherit';
-}
-
 export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(
   function Button(props, ref) {
   const {
