@@ -37,6 +37,13 @@ export type Delta = 'added' | 'removed' | 'moved';
 export type DeltaGround = 'added' | 'removed' | 'hunk';
 
 /**
+ * The intents drawn as a ground rather than an ink (ADR 0010, decision 7): a
+ * warning or danger mark is a fill with its word on it, so neither reads as
+ * lesser. Success and info stay inks.
+ */
+export type FilledIntent = Extract<Intent, 'warning' | 'danger'>;
+
+/**
  * Background elevation. `base` is the page, `raised` sits above it (cards,
  * header, drawers), `sunken` is inset (code wells), `overlay` is modal.
  */
@@ -167,6 +174,16 @@ const DELTA_GROUND_VARS: Record<DeltaGround, string> = {
   hunk: 'var(--ds-delta-ground-hunk)',
 };
 
+const STATUS_GROUND_VARS: Record<FilledIntent, string> = {
+  warning: 'var(--ds-status-ground-warning)',
+  danger: 'var(--ds-status-ground-danger)',
+};
+
+const STATUS_INK_VARS: Record<FilledIntent, string> = {
+  warning: 'var(--ds-status-ink-warning)',
+  danger: 'var(--ds-status-ink-danger)',
+};
+
 const SURFACE_VARS: Record<Surface, string> = {
   base: 'var(--ds-surface-base)',
   raised: 'var(--ds-surface-raised)',
@@ -245,6 +262,8 @@ export const semanticTokens = {
   intent: INTENT_VARS,
   delta: DELTA_VARS,
   deltaGround: DELTA_GROUND_VARS,
+  statusGround: STATUS_GROUND_VARS,
+  statusInk: STATUS_INK_VARS,
   surface: SURFACE_VARS,
   text: TEXT_VARS,
   border: BORDER_VARS,

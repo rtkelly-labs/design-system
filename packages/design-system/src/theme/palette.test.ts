@@ -172,6 +172,8 @@ describe('aliases match across Levels', () => {
     expect(def.intentHue.info).toBe(def.accentHue.primary);
     expect(def.delta.added).toBe(def.intent.success);
     expect(def.delta.removed).toBe(def.intent.danger);
+    // ADR 0010: danger is filled in its own intent on every Level.
+    expect(def.statusGround.danger).toBe(def.intent.danger);
   });
 
   it.each(THEME_LEVELS)('%s: no accent shares a colour or a Hue with success, warning or danger', (level) => {

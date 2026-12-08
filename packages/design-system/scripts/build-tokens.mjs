@@ -68,6 +68,8 @@ function levelVariables(definition) {
   for (const [key, value] of Object.entries(definition.intent)) push(`intent-${key}`, value);
   for (const [key, value] of Object.entries(definition.delta)) push(`delta-${key}`, value);
   for (const [key, value] of Object.entries(definition.deltaGround)) push(`delta-ground-${key}`, value);
+  for (const [key, value] of Object.entries(definition.statusGround)) push(`status-ground-${key}`, value);
+  for (const [key, value] of Object.entries(definition.statusInk)) push(`status-ink-${key}`, value);
   // The Hue vocabulary, declared below the Roles above. A component may not
   // read these — see `docs/adr/0001-hues-declared-below-roles.md`. They exist
   // for Targets with no notion of jobs: ANSI's sixteen slots, a diagram
@@ -157,6 +159,10 @@ const TAILWIND_ALIASES = `  --color-surface-base: var(--ds-surface-base);
   --color-delta-ground-added: var(--ds-delta-ground-added);
   --color-delta-ground-removed: var(--ds-delta-ground-removed);
   --color-delta-ground-hunk: var(--ds-delta-ground-hunk);
+  --color-status-ground-warning: var(--ds-status-ground-warning);
+  --color-status-ground-danger: var(--ds-status-ground-danger);
+  --color-status-ink-warning: var(--ds-status-ink-warning);
+  --color-status-ink-danger: var(--ds-status-ink-danger);
   --color-palette-red: var(--ds-palette-red);
   --color-palette-orange: var(--ds-palette-orange);
   --color-palette-yellow: var(--ds-palette-yellow);

@@ -48,7 +48,7 @@ Do not treat themes as an inverted "light and dark" switch. Neither theme is der
 
 ## 4. Component Construction Rules
 
-* **Containers & Cards:** Strictly zero border-radius (`rounded-none`). Load-bearing 2px solid borders. Brutalist hard-offset box shadows with **0px blur radius** (`2px 2px 0 0`, `4px 4px 0 0`). Never use diffuse, blurred drop shadows.
+* **Containers & Cards:** Strictly zero border-radius (`rounded-none`). Load-bearing 2px solid borders. Brutalist hard-offset box shadows with **0px blur radius** (`2px 2px 0 0`, `4px 4px 0 0`). Never use diffuse, blurred drop shadows. **Emphasis is a budget:** quiet is the default, and the strong drawing (frame in `border.strong` plus offset shadow) is opted into for the page's one primary action, a warning or danger mark, and the one card that needs attention. See `packages/design-system/docs/adr/0010-emphasis-is-a-budget.md`.
 * **Buttons:** Solid accent fill or high-contrast 2px border, `Inter` or the display face, 0px radius. State what happens directly (`BUILD`, `REVERT`).
 * **Section Markers & Badges:** Plain text. Brackets are a budget of one or two per page: the page or app title, and at most the one primary action. Never section headings, table headers, tags, badges or nav items.
 * **Typography — the type budget:**
@@ -56,7 +56,7 @@ Do not treat themes as an inverted "light and dark" switch. Neither theme is der
   * Display & Headers: `Space Grotesk`, heavy, with subtle letter-spacing and bottom border underlines. Uppercase only at title scale.
   * Mono: `IBM Plex Mono`, only large and bold (stat values, a hero label, step numbers) or for real code. Never captions, kickers, table cells or anything small and dense — at caption size it is the hardest text on the screen to read.
   * Pixel: `VT323`, a single decorative mark on a neon surface, never anything that has to be read.
-  * When a screen feels too plain, the fix is the form — a heavier border, an offset shadow in the section's accent, a sunken well — not another bracket or mono label.
+  * When a screen feels too plain, the fix is the form on the one element that earns it — `data-weight="strong"` on that card, a sunken well — not another bracket or mono label, and not a shadow on everything.
 
 ---
 

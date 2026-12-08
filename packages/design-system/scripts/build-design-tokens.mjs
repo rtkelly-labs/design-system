@@ -214,6 +214,16 @@ function levelDocument(level) {
       $description: 'The grounds a diff paints behind changed rows and hunk headers.',
       ...Object.fromEntries(Object.entries(def.deltaGround).map(([key, value]) => [key, colour(value)])),
     },
+    statusGround: {
+      $type: 'color',
+      $description: 'The fill a warning or danger mark is drawn on. Status as a ground, not an ink (ADR 0010).',
+      ...Object.fromEntries(Object.entries(def.statusGround).map(([key, value]) => [key, colour(value)])),
+    },
+    statusInk: {
+      $type: 'color',
+      $description: 'The ink printed on the matching statusGround.',
+      ...Object.fromEntries(Object.entries(def.statusInk).map(([key, value]) => [key, colour(value)])),
+    },
     shadow: { $type: 'color', color: colour(def.shadow, 'Colour of the hard offset shadows.') },
   };
 }

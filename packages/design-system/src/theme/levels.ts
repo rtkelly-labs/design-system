@@ -38,7 +38,7 @@
  * hold at the light end — `border-subtle` at 28% is a visible hairline on
  * black and invisible on paper. Literals also make the ladder *checkable*:
  * `pnpm check:contrast` can compute every text-on-surface ratio without a
- * browser — 296 pairs, 148 per Level, including every Hue against every
+ * browser — 300 pairs, 150 per Level, including every Hue against every
  * ground, which is what makes hand-tuned literals sustainable rather than
  * twenty times the manual review. Stated per Level deliberately: 440 was
  * written here in the commit that collapsed four Levels to two, so the total
@@ -47,7 +47,7 @@
  * The one exception is `surface.overlay`, which is a scrim and needs alpha.
  */
 
-import type { BorderTone, Delta, DeltaGround, Emphasis, Hue, HueRef, Intent, Surface, TextTone } from '../lib/theme';
+import type { BorderTone, Delta, DeltaGround, Emphasis, FilledIntent, Hue, HueRef, Intent, Surface, TextTone } from '../lib/theme';
 
 /**
  * The ladder, ordered from darkest to lightest. Order is meaningful: it is what
@@ -144,6 +144,17 @@ export interface LevelDefinition {
    * clear the text floor on each, which `check:contrast` asserts.
    */
   readonly deltaGround: Readonly<Record<DeltaGround, string>>;
+  /**
+   * DECISION (owner, 2026-12, ADR 0010): warning and danger are drawn as a
+   * ground with their word on it, not as an ink. `statusGround` is the fill,
+   * `statusInk` the text on it; `check:contrast` measures each pair. Danger's
+   * ground is `intent.danger` on every Level. Warning's is `intent.warning` on
+   * `midnight`; on `sketch` it is a highlighter amber, because Sketch's warning
+   * ink is a dark olive that reads as dirt when filled.
+   */
+  readonly statusGround: Readonly<Record<FilledIntent, string>>;
+  /** The ink printed on each {@link LevelDefinition.statusGround}. */
+  readonly statusInk: Readonly<Record<FilledIntent, string>>;
   /**
    * The Hue vocabulary — appearance, not job. Declared *below* the Roles above
    * and referenced by them, never derived from them. Only a Target with no
@@ -257,6 +268,15 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       removed: '#2e1020',
       hunk: '#1c1c38',
     },
+    // The levelled intents, filled, with the page's own ground as the ink.
+    statusGround: {
+      warning: '#dcb548', // intent.warning
+      danger: '#ff8585', // intent.danger
+    },
+    statusInk: {
+      warning: '#12121f', // text.inverse
+      danger: '#12121f', // text.inverse
+    },
     accentHue: {
       primary: 'cyan',
       secondary: 'violet',
@@ -355,6 +375,16 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       added: '#dcefdc',
       removed: '#f6dcd8',
       hunk: '#e7e2d4',
+    },
+    // A highlighter over pen ink: amber under the ordinary body ink, and the
+    // danger red under white, so the two are drawn the same way.
+    statusGround: {
+      warning: '#f2c94c', // highlighter amber
+      danger: '#bd0010', // intent.danger
+    },
+    statusInk: {
+      warning: '#23262e', // text.primary
+      danger: '#ffffff', // FIXED_COLOURS.white
     },
     accentHue: {
       primary: 'blue',
