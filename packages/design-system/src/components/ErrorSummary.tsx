@@ -4,14 +4,16 @@ import { forwardRef, useCallback, useEffect, useId, useRef } from 'react';
 import type { ForwardedRef, HTMLAttributes, MouseEvent, ReactNode } from 'react';
 import { recipe } from '../lib/recipe';
 
-// The danger edge and its hard shadow are the whole signal that this box is
-// about a failure; the heading stays in the primary ink so it reads as a
-// heading, and the links carry the danger role, as a field's own error does.
+// The danger edge is the signal that this box is about a failure; the heading
+// stays in the primary ink so it reads as a heading, and the links carry the
+// danger role, as a field's own error does. The hard shadow is the strong
+// drawing, behind `strong:`: quiet is the default (ADR 0010), and a form that
+// wants the summary to lift writes `data-weight="strong"` on it or around it.
 const errorSummary = recipe({
   slots: {
     root:
       'flex flex-col gap-3 border-2 border-intent-danger bg-surface-base p-5 font-mono ' +
-      'shadow-hard-intent-danger',
+      'strong:shadow-hard-intent-danger',
     title: 'm-0 font-display text-lg font-bold uppercase tracking-wider text-content-primary',
     description: 'max-w-prose font-sans text-sm leading-relaxed text-content-secondary',
     list: 'm-0 flex list-none flex-col gap-2 p-0',

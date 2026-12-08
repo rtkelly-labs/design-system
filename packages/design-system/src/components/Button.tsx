@@ -13,6 +13,7 @@ import { recipe } from '../lib/recipe';
 import { Spinner } from './Spinner';
 import { buttonGroupContext } from './ButtonGroup';
 import { BUTTON_COLOUR_ROLE } from './buttonHues';
+import type { Weight } from '../lib/theme';
 
 export interface ButtonBaseProps {
   /**
@@ -27,10 +28,13 @@ export interface ButtonBaseProps {
    * - `quiet` — the default. A 2px neutral outline on a transparent fill; the
    *   hard shadow and an accent border appear on hover. Cancel, dismiss, a
    *   toolbar trigger: most buttons on a page.
-   * - `secondary` — an `edge-strong` outline with a hard shadow at rest. The
-   *   second action beside a primary one.
-   * - `primary` — filled `accent.primary`. The page's one main action.
-   *   `default` is identical.
+   * - `secondary` — an `edge-strong` outline. The second action beside a
+   *   primary one.
+   * - `primary` — filled `accent.primary`. The page's main action. `default`
+   *   is identical.
+   *
+   * No variant carries the hard shadow at rest unless the button is drawn
+   * strong — see `weight`. Every variant lifts on hover and sinks on press.
    * - `tertiary` — filled `accent.tertiary`, a third accent fill. On both
    *   Levels this is the same hue as `danger`, so never put it beside one.
    * - `inverse` — the primary content role as the fill, for maximum contrast;
@@ -49,6 +53,21 @@ export interface ButtonBaseProps {
    * button in a toolbar. It is punctuation in the label, not a border.
    */
   bracketed?: boolean;
+  /**
+   * How heavily it is drawn — see `Weight` and ADR 0010. Quiet is the default
+   * everywhere, so with no `weight` and no strong molecule around it a button
+   * carries no shadow at rest. `strong` is for **the page's one primary
+   * action**: written as `data-weight` on the button, it keeps the frame and
+   * adds the hard offset shadow at rest.
+   *
+   * Leave it unset to follow the molecule the button sits in: inside a
+   * `<Card weight="strong">` it is drawn strong without being told. Setting
+   * `quiet` holds a button quiet inside a strong molecule.
+   *
+   * It has no effect on `variant="quiet"` or `variant="danger"`, which carry no
+   * rest shadow at either weight: strong is for a filled or outlined action.
+   */
+  weight?: Weight;
   /**
    * Merged into the recipe's own classes. Reach for it to place the button —
    * `w-full`, a grid slot — rather than to restyle it; a colour set here is
@@ -186,8 +205,15 @@ const SINK =
   'not-disabled:not-aria-disabled:active:translate-y-1 ' +
   'not-disabled:not-aria-disabled:active:shadow-none';
 
+/*
+ * The hard shadow at rest is the strong drawing, so it is behind `strong:`:
+ * quiet is the default (ADR 0010) and a bare button carries none. The lift on
+ * hover is the affordance, not emphasis, and applies at either weight.
+ * `strong:` is zero-specificity past the class, so `hover:`, `active:` and
+ * `disabled:` — each a pseudo-class more — still win over it.
+ */
 const PRESS =
-  'shadow-hard-md not-disabled:not-aria-disabled:hover:shadow-hard-lg ' + SINK;
+  'strong:shadow-hard-md not-disabled:not-aria-disabled:hover:shadow-hard-lg ' + SINK;
 
 /**
  * The disabled treatment, the one `Select`'s trigger and the text fields wear:
@@ -208,7 +234,8 @@ const DISABLED =
  *
  * D1-A: the quiet button has no shadow at rest; the accent border and the hard
  * shadow arrive on hover, and it sinks on press like the others.
- * D2-B: secondary is an `edge-strong` outline with the hard shadow at rest.
+ * D2-B: secondary is an `edge-strong` outline; with the hard shadow at rest
+ * only when drawn strong (ADR 0010), as every variant.
  * D3-B: danger is an outline in `intent.danger`, filled on hover or keyboard
  * focus, and carries no shadow — the fill is the whole signal.
  */
@@ -235,9 +262,7 @@ const DANGER =
 const SQUARE = 'inline-flex items-center justify-center p-0';
 
 const button = recipe({
-  // `quiet:` — inside a quiet molecule a button carries no shadow at rest; hover
-  // and press are unchanged. See `Weight` in lib/theme.ts.
-  base: `font-mono font-bold uppercase border-2 transition-all duration-200 quiet:not-hover:shadow-none ${DISABLED}`,
+  base: `font-mono font-bold uppercase border-2 transition-all duration-200 ${DISABLED}`,
   variants: {
     size: {
       xs: 'h-7 px-2 text-xs',
@@ -272,7 +297,9 @@ const button = recipe({
      * go. `relative` is the box the spinner is centred in.
      */
     pending: {
-      true: 'relative cursor-progress translate-x-1 translate-y-1 shadow-none',
+      // `data-pending:` as well as the bare utility: `strong:shadow-hard-md` has the
+      // same specificity as `shadow-none`, so the attribute is what outranks it.
+      true: 'relative cursor-progress translate-x-1 translate-y-1 shadow-none data-pending:shadow-none',
     },
   },
   compoundVariants: [
@@ -309,7 +336,7 @@ const button = recipe({
  *
  * ```tsx
  * <Button onClick={save}>SAVE</Button>
- * <Button href="/pricing" variant="primary" bracketed size="lg">SEE PRICING</Button>
+ * <Button href="/pricing" variant="primary" weight="strong" bracketed size="lg">SEE PRICING</Button>
  * <Button variant="danger" onClick={remove}>DELETE</Button>
  * <Button size="icon" aria-label="Close"><NerdIcon name="close" aria-hidden /></Button>
  * ```
@@ -334,6 +361,7 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
     variant = 'quiet',
     size = 'md',
     bracketed = false,
+    weight,
     className,
     ...rest
   } = props;
@@ -371,6 +399,7 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
     return (
       <a data-slot="button"
         ref={ref as Ref<HTMLAnchorElement>}
+        data-weight={weight}
         {...anchorProps}
         // A `target="_blank"` document can reach back through `window.opener`
         // unless told otherwise. Modern browsers imply `noopener`, but not
@@ -397,6 +426,7 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
   const element = (
     <button data-slot="button"
       ref={ref as Ref<HTMLButtonElement>}
+      data-weight={weight}
       {...buttonProps}
       // The `disabled` attribute is what drops focus, so a pending button says
       // it is unavailable through ARIA and refuses activation here instead.

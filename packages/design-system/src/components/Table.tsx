@@ -43,20 +43,38 @@ function useTablePresentation() {
 
 const tableStyles = recipe({
   slots: {
-    container: 'relative w-full overflow-x-auto border-2 border-edge-strong bg-surface-base',
+    container: 'relative w-full overflow-x-auto border-2 bg-surface-base',
     table: 'w-full caption-bottom text-left font-mono text-sm border-collapse shape:table-fixed',
-    header: 'bg-surface-raised border-b-2 border-edge-strong',
-    head: `h-11 px-4 py-3 text-left align-middle font-display text-xs font-bold uppercase tracking-wider text-accent-primary border-r-2 border-edge-strong last:border-r-0 ${SHAPE_CELL}`,
-    rowHead: `px-4 py-3 text-left align-middle text-sm font-bold text-content-primary border-r-2 border-edge-strong last:border-r-0 ${SHAPE_CELL}`,
-    body: 'divide-y-2 divide-edge-strong [&_tr:last-child]:border-0',
-    row: 'border-b-2 border-edge-strong transition-colors hover:bg-surface-raised data-[state=selected]:bg-surface-raised',
-    cell: `px-4 py-3 align-middle text-sm text-content-primary border-r-2 border-edge-strong last:border-r-0 ${SHAPE_CELL}`,
-    footer: 'bg-surface-raised border-t-2 border-edge-strong font-mono text-xs font-bold text-content-primary',
+    header: 'bg-surface-raised border-b-2',
+    // ADR 0010: a table header is never strong — not upper-case, not bracketed, not in an accent,
+    // at any weight or appearance. Bold on every header was bold on every table. Body face, per
+    // DESIGN.md §7's type budget.
+    head: `h-11 px-4 py-3 text-left align-middle font-sans text-xs font-semibold text-content-secondary border-r-2 last:border-r-0 ${SHAPE_CELL}`,
+    rowHead: `px-4 py-3 text-left align-middle text-sm font-bold text-content-primary border-r-2 last:border-r-0 ${SHAPE_CELL}`,
+    body: 'divide-y-2 [&_tr:last-child]:border-0',
+    row: 'border-b-2 transition-colors hover:bg-surface-raised data-[state=selected]:bg-surface-raised',
+    cell: `px-4 py-3 align-middle text-sm text-content-primary border-r-2 last:border-r-0 ${SHAPE_CELL}`,
+    footer: 'bg-surface-raised border-t-2 font-mono text-xs font-bold text-content-primary',
     caption: 'mt-3 text-xs font-mono text-content-muted text-center',
   },
   variants: {
     appearance: {
-      grid: {},
+      /*
+       * The framed grid is drawn in `border.default` unless a strong molecule holds it: quiet is
+       * the default (ADR 0010). Colour only — the 2px box is the same at either weight. Written on
+       * `grid` rather than the base slots, which carry widths only, so `quiet` and `index` keep
+       * their own subtle rules and a strong molecule does not reach them.
+       */
+      grid: {
+        container: 'border-edge-default strong:border-edge-strong',
+        header: 'border-edge-default strong:border-edge-strong',
+        head: 'border-edge-default strong:border-edge-strong',
+        rowHead: 'border-edge-default strong:border-edge-strong',
+        body: 'divide-edge-default strong:divide-edge-strong',
+        row: 'border-edge-default strong:border-edge-strong',
+        cell: 'border-edge-default strong:border-edge-strong',
+        footer: 'border-edge-default strong:border-edge-strong',
+      },
       quiet: {
         container: 'border-0 bg-transparent',
         header: 'bg-transparent border-b border-edge-subtle',

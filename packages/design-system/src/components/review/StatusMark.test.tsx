@@ -28,7 +28,21 @@ describe('StatusMark', () => {
   it('keeps the glyph and colour when the word is translated', () => {
     render(<StatusMark vocabulary="outcome" status="fail" label="échec" />);
     const mark = screen.getByText('échec').parentElement!;
-    expect(mark.className).toContain('text-intent-danger');
+    expect(mark.className).toContain('text-status-ink-danger');
+  });
+
+  it('fills warning and danger at every weight, and leaves success an ink (ADR 0010)', () => {
+    const { rerender } = render(<StatusMark vocabulary="outcome" status="warn" />);
+    const mark = () => document.querySelector('[data-slot="status-mark"]')!;
+    expect(mark().className).toContain('bg-status-ground-warning');
+    expect(mark().className).toContain('strong:shadow-hard-sm');
+    expect(mark().hasAttribute('data-filled')).toBe(true);
+    rerender(<StatusMark vocabulary="outcome" status="fail" />);
+    expect(mark().className).toContain('bg-status-ground-danger');
+    rerender(<StatusMark vocabulary="outcome" status="pass" />);
+    expect(mark().className).toContain('text-intent-success');
+    expect(mark().className).not.toMatch(/bg-status-ground/);
+    expect(mark().hasAttribute('data-filled')).toBe(false);
   });
 
   it('gives every status in every vocabulary a distinct glyph-and-word pair', () => {

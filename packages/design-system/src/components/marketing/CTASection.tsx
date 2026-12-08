@@ -24,16 +24,18 @@ export interface CTASectionProps
 
 const ctaSection = recipe({
   slots: {
-    root: 'my-12 border-4 border-edge-strong bg-surface-raised px-6 py-12 md:px-12',
+    root: 'my-12 border-4 border-edge-default strong:border-edge-strong bg-surface-raised px-6 py-12 md:px-12',
     heading: 'font-display text-[2rem] font-black uppercase leading-tight text-content-primary',
     body: 'mt-4 max-w-2xl font-mono text-sm leading-relaxed text-content-secondary',
     actions: 'mt-8 flex flex-wrap gap-4',
   },
   variants: {
+    // The offset shadow is the strong drawing, behind `strong:` (ADR 0010): a band that is
+    // the page's one ask writes `data-weight="strong"` and lifts.
     accent: {
-      primary: { root: 'shadow-hard-accent-primary' },
-      secondary: { root: 'shadow-hard-accent-secondary' },
-      tertiary: { root: 'shadow-hard-accent-tertiary' },
+      primary: { root: 'strong:shadow-hard-accent-primary' },
+      secondary: { root: 'strong:shadow-hard-accent-secondary' },
+      tertiary: { root: 'strong:shadow-hard-accent-tertiary' },
     },
     align: {
       center: { root: 'text-center', body: 'mx-auto', actions: 'justify-center' },
@@ -45,7 +47,8 @@ const ctaSection = recipe({
 
 /**
  * A closing call to action: a bordered band with the ask, a line under it and
- * the buttons, set apart from the sections around it by a hard offset shadow.
+ * the buttons, set apart from the sections around it by its frame — and, drawn strong, by a
+ * hard offset shadow.
  *
  * It holds no copy and no buttons of its own — `Start free`, `Read the docs`
  * and `Book a call` are the page's words — so the same band ends a product

@@ -71,7 +71,7 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
         className={cn('@container', className)}
         {...props}
       >
-        <div className="grid grid-cols-2 @md:grid-cols-4 border-2 border-edge-strong bg-surface-base font-mono text-xs text-content-primary divide-y-2 @md:divide-y-0 @md:divide-x-2 divide-edge-strong [&>*:nth-child(even)]:border-l-2 [&>*:nth-child(even)]:border-edge-strong @md:[&>*:nth-child(even)]:border-l-0 shadow-hard-sm">
+        <div className="grid grid-cols-2 @md:grid-cols-4 border-2 border-edge-default strong:border-edge-strong bg-surface-base font-mono text-xs text-content-primary divide-y-2 @md:divide-y-0 @md:divide-x-2 divide-edge-default strong:divide-edge-strong [&>*:nth-child(even)]:border-l-2 [&>*:nth-child(even)]:border-edge-default strong:[&>*:nth-child(even)]:border-edge-strong @md:[&>*:nth-child(even)]:border-l-0 strong:shadow-hard-sm">
         {items ? (
           items.map((item, idx) => (
             <div

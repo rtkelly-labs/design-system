@@ -231,7 +231,7 @@ would have found.
 `check:contrast` passes, and it is not wrong:
 
 ```
-Contrast OK — 296 pairs across 2 levels, all at or above minimum;
+Contrast OK — 300 pairs across 2 levels, all at or above minimum;
 24 selection devices clear 3:1; 22 Roles agree with their declared Hue.
 ```
 

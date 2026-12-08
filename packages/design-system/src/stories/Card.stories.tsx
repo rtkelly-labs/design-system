@@ -27,7 +27,7 @@ export const Default: Story = {
         BRUTALIST CONTAINER
       </h3>
       <p style={{ fontFamily: 'var(--ds-font-mono)', fontSize: '0.875rem', marginBottom: '1.25rem' }}>
-        Zero border-radius with 4px hard offset shadow.
+        Zero border-radius. Quiet by default: a 1px frame and no shadow.
       </p>
       <Button bracketed variant="primary">DETAILS</Button>
     </Card>
@@ -95,6 +95,49 @@ export const SameContentBothForms: Story = {
         title="Scoped themes"
         description="A custom property substitutes where it is declared."
       />
+    </div>
+  ),
+};
+
+/**
+ * **Emphasis is a budget** (ADR 0010). A quiet page: three cards with no `weight`, which is
+ * quiet, beside the one card that needs attention, `weight="strong"` — the 2px frame and the
+ * hard offset shadow, and the badge and button inside drawn strong with it. The page has one
+ * primary action, `<Button variant="primary" weight="strong">`; every button outside the strong card is quiet.
+ *
+ * Warning and danger are filled marks at either weight — the word on a ground — so the failed
+ * build in a quiet card still reads; success stays an ink.
+ */
+export const EmphasisBudget: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: '1.5rem', maxWidth: '760px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+        <h2 style={{ fontFamily: 'var(--ds-font-display)', fontSize: '1.5rem', margin: 0 }}>Deployments</h2>
+        <div style={{ display: 'flex', gap: '0.75rem' }}>
+          <Button size="sm">Export</Button>
+          <Button size="sm" variant="primary" weight="strong">New deployment</Button>
+        </div>
+      </div>
+      <div style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
+        <Card variant="panel" weight="strong" title="Needs you" description="prod-eu is waiting for approval.">
+          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginTop: '1rem', flexWrap: 'wrap' }}>
+            <Badge accent="warning">AWAITING APPROVAL</Badge>
+            <Button size="sm" variant="secondary">Review</Button>
+          </div>
+        </Card>
+        <Card variant="panel" title="prod-us" description="Rolled out 14 minutes ago.">
+          <div style={{ marginTop: '1rem' }}><Badge accent="success">HEALTHY</Badge></div>
+        </Card>
+        <Card variant="panel" title="staging" description="Build 4127 failed at step 3.">
+          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginTop: '1rem', flexWrap: 'wrap' }}>
+            <Badge accent="danger">FAILED</Badge>
+            <Button size="sm">Logs</Button>
+          </div>
+        </Card>
+        <Card variant="panel" title="preview-482" description="Idle since Tuesday.">
+          <div style={{ marginTop: '1rem' }}><Badge accent="quiet">IDLE</Badge></div>
+        </Card>
+      </div>
     </div>
   ),
 };

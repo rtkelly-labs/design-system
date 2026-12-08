@@ -116,7 +116,7 @@ export const TelemetryGauge = forwardRef<HTMLDivElement, TelemetryGaugeProps>(
         ref={ref}
         data-slot="telemetry-gauge"
         className={cn(
-          'inline-flex items-center gap-2.5 px-2.5 py-1 border border-edge-subtle bg-surface-raised font-mono text-xs select-none shadow-hard-sm',
+          'inline-flex items-center gap-2.5 px-2.5 py-1 border border-edge-subtle bg-surface-raised font-mono text-xs select-none strong:shadow-hard-sm',
           className,
         )}
         {...props}

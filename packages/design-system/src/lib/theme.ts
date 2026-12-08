@@ -37,6 +37,13 @@ export type Delta = 'added' | 'removed' | 'moved';
 export type DeltaGround = 'added' | 'removed' | 'hunk';
 
 /**
+ * The intents drawn as a ground rather than an ink (ADR 0010, decision 7): a
+ * warning or danger mark is a fill with its word on it, so neither reads as
+ * lesser. Success and info stay inks.
+ */
+export type FilledIntent = Extract<Intent, 'warning' | 'danger'>;
+
+/**
  * Background elevation. `base` is the page, `raised` sits above it (cards,
  * header, drawers), `sunken` is inset (code wells), `overlay` is modal.
  */
@@ -117,11 +124,23 @@ export type HueRef = Hue | 'neutral';
  *
  * Weight changes colour and shadow only. A quiet atom occupies the same box.
  *
- * `strong` is still the default everywhere so nothing moves on merge. The
- * intent is that `quiet` becomes the default once every component has both
- * drawings; that release is breaking.
+ * DECISION (owner, 2026-12, ADR 0010): **quiet is the default everywhere** —
+ * {@link DEFAULT_WEIGHT}. Nothing is strong unless asked: not the primary
+ * Button, not a Card, not a status mark. The `quiet:` variant matches where the
+ * nearest declaration is `quiet` or where there is none; `strong:` only where
+ * the nearest declaration is `strong`. The set that may be opted in is fixed:
+ * the page's one primary action (`<Button weight="strong">`), a warning or
+ * danger mark, and the one card that needs attention (`<Card weight="strong">`).
+ * Table headers are never strong.
  */
 export type Weight = 'strong' | 'quiet';
+
+/**
+ * The weight of anything that declares none. A component's `weight` prop
+ * defaults to this, and the generated `quiet:` variant matches where no
+ * {@link WEIGHT_ATTRIBUTE} is declared, so the CSS and the props agree.
+ */
+export const DEFAULT_WEIGHT: Weight = 'quiet';
 
 /** The attribute a molecule declares its {@link Weight} with. */
 export const WEIGHT_ATTRIBUTE = 'data-weight';
@@ -153,6 +172,16 @@ const DELTA_GROUND_VARS: Record<DeltaGround, string> = {
   added: 'var(--ds-delta-ground-added)',
   removed: 'var(--ds-delta-ground-removed)',
   hunk: 'var(--ds-delta-ground-hunk)',
+};
+
+const STATUS_GROUND_VARS: Record<FilledIntent, string> = {
+  warning: 'var(--ds-status-ground-warning)',
+  danger: 'var(--ds-status-ground-danger)',
+};
+
+const STATUS_INK_VARS: Record<FilledIntent, string> = {
+  warning: 'var(--ds-status-ink-warning)',
+  danger: 'var(--ds-status-ink-danger)',
 };
 
 const SURFACE_VARS: Record<Surface, string> = {
@@ -233,6 +262,8 @@ export const semanticTokens = {
   intent: INTENT_VARS,
   delta: DELTA_VARS,
   deltaGround: DELTA_GROUND_VARS,
+  statusGround: STATUS_GROUND_VARS,
+  statusInk: STATUS_INK_VARS,
   surface: SURFACE_VARS,
   text: TEXT_VARS,
   border: BORDER_VARS,

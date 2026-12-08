@@ -50,10 +50,11 @@
 @custom-variant dark (&:where([data-theme="midnight"], [data-theme="midnight"] *):not(:where([data-theme="midnight"] [data-theme]:not([data-theme="midnight"]), [data-theme="midnight"] [data-theme]:not([data-theme="midnight"]) *)));
 @custom-variant light (&:where([data-theme="sketch"], [data-theme="sketch"] *):not(:where([data-theme="sketch"] [data-theme]:not([data-theme="sketch"]), [data-theme="sketch"] [data-theme]:not([data-theme="sketch"]) *)));
 
-/* Weight: how heavily a molecule is drawn. See `Weight` in lib/theme.ts for the
- * decision. Colour and shadow only: a quiet atom keeps its box. */
+/* Weight: how heavily a molecule is drawn. See `Weight` in lib/theme.ts and
+ * ADR 0010. Quiet is the default: `quiet:` matches where no weight is declared.
+ * Colour and shadow only: a quiet atom keeps its box. */
 @custom-variant strong (&:where([data-weight="strong"], [data-weight="strong"] *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]), [data-weight="strong"] [data-weight]:not([data-weight="strong"]) *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"], [data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"] *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"] [data-weight]:not([data-weight="strong"]), [data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"] [data-weight]:not([data-weight="strong"]) *)))));
-@custom-variant quiet (&:where([data-weight="quiet"], [data-weight="quiet"] *):not(:where([data-weight="quiet"] [data-weight]:not([data-weight="quiet"]), [data-weight="quiet"] [data-weight]:not([data-weight="quiet"]) *):not(:where([data-weight="quiet"] [data-weight]:not([data-weight="quiet"]) [data-weight="quiet"], [data-weight="quiet"] [data-weight]:not([data-weight="quiet"]) [data-weight="quiet"] *):not(:where([data-weight="quiet"] [data-weight]:not([data-weight="quiet"]) [data-weight="quiet"] [data-weight]:not([data-weight="quiet"]), [data-weight="quiet"] [data-weight]:not([data-weight="quiet"]) [data-weight="quiet"] [data-weight]:not([data-weight="quiet"]) *)))));
+@custom-variant quiet (&:not(:where([data-weight="strong"], [data-weight="strong"] *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]), [data-weight="strong"] [data-weight]:not([data-weight="strong"]) *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"], [data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"] *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"] [data-weight]:not([data-weight="strong"]), [data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"] [data-weight]:not([data-weight="strong"]) *))))));
 
 /* `light:` is not declared here: a level named `light` already declares it
  * above, and the two would be the same rule. `dark:` still spans polarity
@@ -98,6 +99,10 @@
   --color-delta-ground-added: var(--ds-delta-ground-added);
   --color-delta-ground-removed: var(--ds-delta-ground-removed);
   --color-delta-ground-hunk: var(--ds-delta-ground-hunk);
+  --color-status-ground-warning: var(--ds-status-ground-warning);
+  --color-status-ground-danger: var(--ds-status-ground-danger);
+  --color-status-ink-warning: var(--ds-status-ink-warning);
+  --color-status-ink-danger: var(--ds-status-ink-danger);
   --color-palette-red: var(--ds-palette-red);
   --color-palette-orange: var(--ds-palette-orange);
   --color-palette-yellow: var(--ds-palette-yellow);
@@ -394,6 +399,10 @@
   --ds-delta-ground-added: #0f2a17;
   --ds-delta-ground-removed: #2e1020;
   --ds-delta-ground-hunk: #1c1c38;
+  --ds-status-ground-warning: #dcb548;
+  --ds-status-ground-danger: #ff8585;
+  --ds-status-ink-warning: #12121f;
+  --ds-status-ink-danger: #12121f;
   --ds-palette-red: #ff8585;
   --ds-palette-orange: #ff8c00;
   --ds-palette-yellow: #dcb548;
@@ -442,6 +451,10 @@
   --color-delta-ground-added: var(--ds-delta-ground-added);
   --color-delta-ground-removed: var(--ds-delta-ground-removed);
   --color-delta-ground-hunk: var(--ds-delta-ground-hunk);
+  --color-status-ground-warning: var(--ds-status-ground-warning);
+  --color-status-ground-danger: var(--ds-status-ground-danger);
+  --color-status-ink-warning: var(--ds-status-ink-warning);
+  --color-status-ink-danger: var(--ds-status-ink-danger);
   --color-palette-red: var(--ds-palette-red);
   --color-palette-orange: var(--ds-palette-orange);
   --color-palette-yellow: var(--ds-palette-yellow);
@@ -515,6 +528,10 @@
   --ds-delta-ground-added: #dcefdc;
   --ds-delta-ground-removed: #f6dcd8;
   --ds-delta-ground-hunk: #e7e2d4;
+  --ds-status-ground-warning: #f2c94c;
+  --ds-status-ground-danger: #bd0010;
+  --ds-status-ink-warning: #23262e;
+  --ds-status-ink-danger: #ffffff;
   --ds-palette-red: #bd0010;
   --ds-palette-orange: #974503;
   --ds-palette-yellow: #705a00;
@@ -563,6 +580,10 @@
   --color-delta-ground-added: var(--ds-delta-ground-added);
   --color-delta-ground-removed: var(--ds-delta-ground-removed);
   --color-delta-ground-hunk: var(--ds-delta-ground-hunk);
+  --color-status-ground-warning: var(--ds-status-ground-warning);
+  --color-status-ground-danger: var(--ds-status-ground-danger);
+  --color-status-ink-warning: var(--ds-status-ink-warning);
+  --color-status-ink-danger: var(--ds-status-ink-danger);
   --color-palette-red: var(--ds-palette-red);
   --color-palette-orange: var(--ds-palette-orange);
   --color-palette-yellow: var(--ds-palette-yellow);

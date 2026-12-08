@@ -280,9 +280,11 @@ describe('the shape variant matches the nearest data-render', () => {
 });
 
 /**
- * `strong:` and `quiet:` follow the nearest `data-weight`, as the Level variants
- * follow the nearest `data-theme`. A strong card inside a quiet section is
- * strong, and its atoms with it.
+ * `strong:` follows the nearest `data-weight`, as the Level variants follow the
+ * nearest `data-theme`. A strong card inside a quiet section is strong, and its
+ * atoms with it. `quiet:` is its complement: quiet is the default (ADR 0010),
+ * so an element with no declaration above it is quiet, and exactly one of the
+ * two variants matches every element.
  */
 describe('weight variants match the nearest declared weight', () => {
   const variant = (weight: string): string => {
@@ -306,7 +308,7 @@ describe('weight variants match the nearest declared weight', () => {
   };
 
   it.each([
-    ['nothing declared', [], null],
+    ['nothing declared is quiet, the default', [], 'quiet'],
     ['a quiet molecule', ['quiet'], 'quiet'],
     ['a strong card inside a quiet section', ['quiet', 'strong'], 'strong'],
     ['a quiet card inside a strong one', ['strong', 'quiet'], 'quiet'],
@@ -314,6 +316,8 @@ describe('weight variants match the nearest declared weight', () => {
     ['strong > quiet > strong resumes strong', ['strong', 'quiet', 'strong'], 'strong'],
     ['four alternations deep', ['quiet', 'strong', 'quiet', 'strong'], 'strong'],
     ['the same weight declared twice', ['quiet', 'quiet'], 'quiet'],
+    ['strong declared twice', ['strong', 'strong'], 'strong'],
+    ['past the exact depth, a fifth strong fails closed to quiet', ['strong', 'quiet', 'strong', 'quiet', 'strong'], 'quiet'],
   ] as const)('%s', (_, chain, expected) => {
     const leaf = leafIn(...chain);
     for (const weight of ['strong', 'quiet']) {

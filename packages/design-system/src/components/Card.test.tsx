@@ -78,26 +78,38 @@ describe('Card ref', () => {
 });
 
 describe('Card weight', () => {
-  it('draws a 2px strong edge by default and a 1px default edge when quiet', () => {
-    const { container, rerender } = render(<Card variant="panel">x</Card>);
-    const root = () => container.querySelector('[data-slot="card"]') as HTMLElement;
-    expect(root().style.border).toContain('2px');
-    rerender(<Card variant="panel" weight="quiet">x</Card>);
-    expect(root().style.border).toContain('1px');
-    expect(root().style.border).toContain('var(--ds-border-default)');
+  const root = (container: HTMLElement) => container.querySelector('[data-slot="card"]') as HTMLElement;
+
+  it('is quiet by default (ADR 0010): a 1px default edge and no shadow', () => {
+    const { container } = render(<Card variant="panel">x</Card>);
+    expect(root(container).style.borderTopWidth).toBe('1px');
+    expect(root(container).style.borderColor).toContain('var(--ds-border-default)');
+    expect(root(container).style.boxShadow).toBe('');
+  });
+
+  it('draws the attention card strong: a 2px strong edge and the hard offset shadow', () => {
+    const { container, rerender } = render(<Card variant="panel" weight="strong">x</Card>);
+    expect(root(container).style.borderTopWidth).toBe('2px');
+    expect(root(container).style.borderColor).toContain('var(--ds-border-strong)');
+    expect(root(container).style.boxShadow).toContain('var(--ds-shadow-color)');
+    rerender(<Card title="t" weight="strong" />);
+    const frame = root(container).firstElementChild as HTMLElement;
+    expect(frame.style.boxShadow).toContain('var(--ds-shadow-color)');
   });
 
   it('declares its weight on the root so the atoms inside follow it', () => {
     const { container, rerender } = render(<Card variant="panel">x</Card>);
-    expect(container.querySelector('[data-slot="card"]')?.getAttribute('data-weight')).toBe('strong');
-    rerender(<Card variant="panel" weight="quiet">x</Card>);
-    expect(container.querySelector('[data-slot="card"]')?.getAttribute('data-weight')).toBe('quiet');
-    rerender(<Card title="t" weight="quiet" />);
-    expect(container.querySelector('[data-slot="card"]')?.getAttribute('data-weight')).toBe('quiet');
+    expect(root(container).getAttribute('data-weight')).toBe('quiet');
+    rerender(<Card variant="panel" weight="strong">x</Card>);
+    expect(root(container).getAttribute('data-weight')).toBe('strong');
+    rerender(<Card title="t" />);
+    expect(root(container).getAttribute('data-weight')).toBe('quiet');
   });
 
-  it('keeps the accent stripe when quiet', () => {
-    const { container } = render(<Card variant="panel" weight="quiet" accent="danger">x</Card>);
-    expect((container.querySelector('[data-slot="card"]') as HTMLElement).style.borderLeftWidth).toBe('4px');
+  it('keeps the accent stripe at either weight', () => {
+    const { container, rerender } = render(<Card variant="panel" accent="danger">x</Card>);
+    expect(root(container).style.borderLeftWidth).toBe('4px');
+    rerender(<Card variant="panel" weight="strong" accent="danger">x</Card>);
+    expect(root(container).style.borderLeftWidth).toBe('4px');
   });
 });
