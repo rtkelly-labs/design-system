@@ -203,7 +203,7 @@ and every inline control takes a step of it — see
   picks for itself, and two controls only agree by coincidence.
 - **`md` is every control's default**, so a `Button`, an `Input` and a `Select` given no size are
   one height. `Button`, `Input`, `Select` and `TimeRangePicker` take any step; `FilterBar` and
-  `Pagination` sit on `md`.
+  `Pagination` take their container's.
 - **A row picks one step.** Two steps on one line cannot align, and the check says so.
 - **A label beside a control sits on its centre line** — `labelPlacement="beside"` on `Input` and
   `Select`. In a stacked form the label stays above, the row bottom-aligns, and the controls, being
@@ -211,6 +211,26 @@ and every inline control takes a step of it — see
 - **Marks keep their own size and centre on the line**: a `Badge`, a `Tag`, a `Checkbox` or a
   `Switch` beside controls is not stretched to their height.
 - `md` is 40px, under WCAG 2.5.5's 44px. A surface a finger uses takes `lg` or `icon-lg`.
+
+**The container owns the row, not the controls in it** — see
+[`docs/adr/0012`](./docs/adr/0012-the-container-owns-composition.md). Declare the step once, on
+the row, and tell no control its size; a control's `size` is an override.
+
+| Primitive | Owns | Reach for it for |
+|---|---|---|
+| `Inline` | a row: step, gap, alignment, wrapping | a filter row, a form row, marks in a sentence |
+| `Stack` | a column: step, gap | a stacked form, a column of rows |
+| `Toolbar` | leading and trailing clusters on one line, wrapping on a phone | a panel or page header, a row of actions |
+
+- `controlSize` on a primitive (or `data-control-size` on any element) sets the step for
+  everything inside, down to the nearest container that declares another.
+- **Gaps are the step's**: `xs` 4px, `sm` 8px, `md` 12px, `lg` 16px. A row of `sm` controls is 8px
+  apart unless it says another step.
+- **Align on what lines up**: `center` for controls (the default), `baseline` for a badge or tag in
+  running text, `field` for a form row whose labels sit above (an unlabelled submit drops one
+  label line, and helper or error text never moves a neighbour).
+- Layout only: a primitive draws no frame, ground, shadow or weight. The molecule still decides
+  how loud it is.
 
 `Foundations/Control Rows` renders every step in the rows controls most often share, on both
 Levels, and the `Control rows` check measures each in a browser: one height, one centre, one type
@@ -382,5 +402,6 @@ adjectives, no "seamlessly" or "effortlessly". A control says exactly what happe
    wrong. If a loop glides or fades, it is wrong.
 9. Agent state is a word and a shape before it is a colour: `running`, `done`, `needs you`,
    `failed`.
-10. Controls on one line take one step of the control scale (§6). If a button, a field and a
-    select beside each other are three heights, a size is missing or two are mixed.
+10. Controls on one line take one step of the control scale (§6), declared on the row
+    (`Inline`, `Toolbar`), not on each control. If a button, a field and a select beside each
+    other are three heights, a size is mixed or the row was written by hand.

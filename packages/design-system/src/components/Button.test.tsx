@@ -300,7 +300,9 @@ describe('Button variants and sizes', () => {
     render(<Button size="icon">x</Button>);
     // @ts-expect-error likewise for the touch size.
     render(<Button size="icon-touch">x</Button>);
-    expect(screen.getAllByRole('button')).toHaveLength(2);
+    // @ts-expect-error and for a square of the container's step (ADR 0012).
+    render(<Button square>x</Button>);
+    expect(screen.getAllByRole('button')).toHaveLength(3);
   });
 
   it('gives an icon-only button its accessible name', () => {

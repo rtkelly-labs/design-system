@@ -79,7 +79,7 @@ const frame = recipe({
     placement: {
       above: {},
       beside: {
-        root: 'grid w-auto grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5',
+        root: 'grid w-auto grid-cols-[auto_minmax(0,1fr)] items-center gap-x-control gap-y-1.5',
         label: 'whitespace-nowrap',
       },
     },

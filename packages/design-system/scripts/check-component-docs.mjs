@@ -57,7 +57,7 @@ const EXCLUDED = {
  * `DataTable` and `Table` (on `TableHead`) were documented with their
  * semantics.
  */
-const BUDGET = 12;
+const BUDGET = 11;
 
 function componentFiles(dir = COMPONENTS) {
   return readdirSync(dir).flatMap((entry) => {

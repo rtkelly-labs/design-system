@@ -435,8 +435,8 @@ const topbarStyles = recipe({
     header:
       'flex flex-wrap items-center gap-4 border-b-4 border-edge-strong bg-surface-base px-4 py-3 md:px-8',
     toggle: 'shrink-0 px-3 lg:hidden',
-    lead: 'flex min-w-0 flex-auto flex-wrap items-center gap-3',
-    actions: 'ml-auto flex shrink-0 flex-wrap items-center gap-3',
+    lead: 'flex min-w-0 flex-auto flex-wrap items-center gap-control',
+    actions: 'ml-auto flex shrink-0 flex-wrap items-center gap-control',
   },
 });
 

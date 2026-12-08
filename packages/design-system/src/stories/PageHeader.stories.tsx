@@ -3,6 +3,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Terminal } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { Badge } from '../components/Badge';
+import { Button } from '../components/Button';
+import { NerdIcon } from '../components/NerdIcon';
 
 const meta: Meta<typeof PageHeader> = {
   title: 'Components/Layout/PageHeader',
@@ -13,10 +15,12 @@ const meta: Meta<typeof PageHeader> = {
 export default meta;
 type Story = StoryObj<typeof PageHeader>;
 
+/** The title alone, bracketed. The page's one bracketed mark, or one of two. */
 export const Default: Story = {
   args: { title: 'Deployments' },
 };
 
+/** A `>` strapline under the title, saying what the page lists. */
 export const WithSubtitle: Story = {
   args: {
     title: 'Deployments',
@@ -43,5 +47,29 @@ export const WithChildren: Story = {
         <Badge accent="warning">1 SKIPPED</Badge>
       </div>
     </PageHeader>
+  ),
+};
+
+/**
+ * `actions` on the title's line, centred on it and at its end (ADR 0012). The
+ * header declares no step here, so the buttons are `md`; `controlSize` on the
+ * header sets theirs without telling any button. On a phone they wrap under
+ * the title.
+ */
+export const WithActions: Story = {
+  render: () => (
+    <PageHeader
+      title="Deployments"
+      subtitle="Every build, newest first"
+      actions={
+        <>
+          <Button>EXPORT</Button>
+          <Button variant="primary">DEPLOY</Button>
+          <Button square aria-label="Settings">
+            <NerdIcon name="settings" aria-hidden />
+          </Button>
+        </>
+      }
+    />
   ),
 };

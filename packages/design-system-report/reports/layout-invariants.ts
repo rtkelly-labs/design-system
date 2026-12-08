@@ -121,26 +121,31 @@ export function inspectLayout(opts: InspectOptions = {}): RawViolation[] {
     const right = r.left + (parseFloat(cs.borderLeftWidth) + el.clientWidth) * sx;
     const bottom = r.top + (parseFloat(cs.borderTopWidth) + el.clientHeight) * sy;
     let maxR = -Infinity;
-    let maxB = -Infinity;
-    const take = (l: number, rr: number, b: number) => { if (rr > maxR) maxR = rr; if (b > maxB) maxB = b; void l; };
+    // How far the lowest in-flow item reaches past the bottom, less the leading it is allowed.
+    let overB = -Infinity;
+    const take = (rr: number, b: number, allowed: number) => { if (rr > maxR) maxR = rr; if (b - allowed > overB) overB = b - allowed; };
+    const allowance = (size: number) => Math.max(t, 0.25 * size) * sy;
     const rg = document.createRange();
     const walk = (node: Element) => {
       for (const c of node.childNodes) {
         if (c.nodeType === 3 && (c.nodeValue ?? '').trim()) {
+          // A text line pokes out by a fraction of its own font size, however deep it sits: a
+          // leading-none heading wrapped in a layout box is the same non-defect as one that is not.
+          const own = parseFloat(getComputedStyle(node).fontSize) || 0;
           rg.selectNodeContents(c);
-          for (const q of rg.getClientRects()) if (q.width > 0.5) take(q.left, q.right, q.bottom);
+          for (const q of rg.getClientRects()) if (q.width > 0.5) take(q.right, q.bottom, allowance(Math.max(fs, own)));
         } else if (c.nodeType === 1) {
           const k = c as HTMLElement;
           const ks = getComputedStyle(k);
           if (outOfFlow(ks) || ks.display === 'none') continue;
           const kr = k.getBoundingClientRect();
-          if (kr.width > 0 && kr.height > 0) take(kr.left, kr.right, kr.bottom);
+          if (kr.width > 0 && kr.height > 0) take(kr.right, kr.bottom, allowance(fs));
           walk(k);
         }
       }
     };
     walk(el);
-    return maxR > right + t * sx || maxB > bottom + Math.max(t, 0.25 * fs) * sy;
+    return maxR > right + t * sx || overB > bottom;
   };
   const hasText = (el: Element) => (el.textContent ?? '').trim().length > 0;
 

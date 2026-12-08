@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { CONTROL_SIZES, MEDIA_DEFINITIONS } from '../src/theme/media';
 
 /**
  * The control-row detector (ADR 0011): controls that share a line share a
@@ -15,8 +16,25 @@ import type { Page } from '@playwright/test';
  * row is expected to do: `aligned` rows must produce no findings, `flagged`
  * rows must produce at least one. The flagged rows are real layouts that are
  * known to misalign — the check catching them is what shows it is measuring
- * something.
+ * something. `wraps` rows must wrap onto more than one line and keep each line
+ * aligned: the phone case, where wrapping is right and misalignment still is not.
+ *
+ * Two more attributes say what else a row must hold (ADR 0012):
+ *
+ * - `data-expect-step="sm"` — every control is that step's *absolute* height.
+ *   A row whose container declares the step would still agree with itself if
+ *   inheritance broke and every control fell back to `md`; this is what fails.
+ * - `data-row-wraps` — the row may wrap without that being a finding: for the
+ *   flagged twin of a `wraps` row, which must be caught for something else.
+ * - `data-row-mode="baseline"` — marks in running text: the row's direct
+ *   children must share a first text baseline, measured on a zero-height probe
+ *   placed in the text itself, not on boxes.
  */
+
+/** Each step's border-box height on the web Medium, in CSS pixels. */
+export const STEP_PX: Record<string, number> = Object.fromEntries(
+  CONTROL_SIZES.map((size) => [size, MEDIA_DEFINITIONS.web.control[size].height * 16]),
+);
 
 /**
  * What counts as a control: an element drawn as a box of the control scale.
@@ -32,6 +50,9 @@ export const CONTROL_SLOTS = [
   'pagination-end',
   'pagination-page',
   'pagination-status',
+  // A tab strip is not on the scale yet (ADR 0011, 0012); measured so a row
+  // that puts one beside buttons is caught rather than skipped.
+  'tabs-list',
 ] as const;
 
 /** Controls whose text is the control's own type step, so whose font size must agree. */
@@ -42,6 +63,9 @@ export const TYPED_SLOTS = ['button', 'field-control', 'select-trigger'] as cons
  * their height: field labels placed beside, marks, and the boolean controls.
  */
 export const MARK_SLOTS = ['field-label', 'badge', 'tag', 'checkbox', 'switch', 'status-mark', 'id-chip'] as const;
+
+/** Marks that are not slots: a page or panel title on a toolbar's line. */
+export const MARK_SELECTORS = ['[data-shape="title"]'] as const;
 
 /** Half a pixel either way: the most a centred box can be off by and still be centred. */
 export const TOLERANCE = 0.5;
@@ -59,9 +83,14 @@ export interface Measured {
 
 export interface RowReport {
   name: string;
-  expect: 'aligned' | 'flagged';
+  expect: 'aligned' | 'flagged' | 'wraps';
+  /** The step every control must be, when the row declares one. */
+  step: string | null;
+  mode: 'centre' | 'baseline';
   /** Lines in the row, after wrapping, each with what it measured. */
   lines: { controls: Measured[]; marks: Measured[] }[];
+  /** Baseline rows: each direct child's first text baseline. */
+  baselines: { text: string; baseline: number }[];
   findings: string[];
 }
 
@@ -72,9 +101,32 @@ export interface RowReport {
  */
 export async function measureControlRows(page: Page): Promise<RowReport[]> {
   return page.evaluate(
-    ({ controlSlots, typedSlots, markSlots, tolerance }) => {
+    ({ controlSlots, typedSlots, markSlots, markSelectors, tolerance, stepPx }) => {
       const controlSelector = controlSlots.map((s) => `[data-slot="${s}"]`).join(',');
-      const markSelector = markSlots.map((s) => `[data-slot="${s}"]`).join(',');
+      const markSelector = [...markSlots.map((s) => `[data-slot="${s}"]`), ...markSelectors].join(',');
+
+      /**
+       * The first text baseline of an element: its first non-blank text node is
+       * wrapped, for the measurement only, in an inline span with a zero-height
+       * inline-block before it. That probe sits on the text's own line, so its
+       * bottom edge is the baseline, whatever the element's font, box or display.
+       */
+      const baselineOf = (el: Element): number | null => {
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+          acceptNode: (n) => ((n.textContent ?? '').trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP),
+        });
+        const text = walker.nextNode();
+        if (!text || !text.parentNode) return null;
+        const wrapper = document.createElement('span');
+        const probe = document.createElement('span');
+        probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+        text.parentNode.insertBefore(wrapper, text);
+        wrapper.append(probe, text);
+        const baseline = probe.getBoundingClientRect().bottom;
+        wrapper.parentNode?.insertBefore(text, wrapper);
+        wrapper.remove();
+        return baseline;
+      };
 
       const visible = (el: Element) => {
         const box = el.getBoundingClientRect();
@@ -118,7 +170,31 @@ export async function measureControlRows(page: Page): Promise<RowReport[]> {
 
       return [...document.querySelectorAll('[data-control-row]')].map((row) => {
         const name = row.getAttribute('data-row-name') ?? '(unnamed row)';
-        const expect = row.getAttribute('data-control-row') === 'flagged' ? 'flagged' : 'aligned';
+        const declared = row.getAttribute('data-control-row');
+        const expect = declared === 'flagged' ? 'flagged' : declared === 'wraps' ? 'wraps' : 'aligned';
+        const step = row.getAttribute('data-expect-step');
+        // A flagged twin of a wrapping row may wrap too: what it is flagged for
+        // has to be something other than the wrapping.
+        const mayWrap = expect === 'wraps' || row.hasAttribute('data-row-wraps');
+        const mode = row.getAttribute('data-row-mode') === 'baseline' ? 'baseline' : 'centre';
+
+        if (mode === 'baseline') {
+          // Running text: the words line up, not the boxes. Measured on the
+          // row's direct children; the row is the line.
+          const baselines = [...row.children]
+            .filter(visible)
+            .map((child) => ({ text: (child.textContent ?? '').trim().slice(0, 24), baseline: baselineOf(child) }))
+            .filter((b): b is { text: string; baseline: number } => b.baseline !== null);
+          const findings: string[] = [];
+          if (baselines.length < 2) findings.push('fewer than two baselines measured');
+          else {
+            const values = baselines.map((b) => b.baseline);
+            if (spread(values) > tolerance) {
+              findings.push(`baselines differ: ${baselines.map((b) => `"${b.text}" ${fmt(b.baseline)}`).join(', ')}`);
+            }
+          }
+          return { name, expect, step, mode, lines: [], baselines, findings };
+        }
 
         // A control nested in another (a button inside a filter bar) is part
         // of its parent's box, not a peer on the line.
@@ -157,8 +233,19 @@ export async function measureControlRows(page: Page): Promise<RowReport[]> {
         // Every row is written to sit on one line at the desktop viewport. A
         // row that wraps compares each control with itself and proves nothing.
         for (const m of stray) findings.push(`${describe(m)} sits on no line of controls`);
-        if (lines.length > 1) {
+        if (!mayWrap && lines.length > 1) {
           findings.push(`wraps onto ${lines.length} lines: ${lines.map((l) => l.controls.map(describe).join(' + ')).join(' / ')}`);
+        }
+        if (expect === 'wraps' && lines.length < 2) {
+          findings.push('was written to wrap at this width and sits on one line, so it proves nothing about wrapping');
+        }
+        if (step !== null) {
+          const want = stepPx[step];
+          for (const c of controls) {
+            if (Math.abs(c.height - want) > tolerance) {
+              findings.push(`${describe(c)} is ${fmt(c.height)}px, not the declared ${step} step's ${want}px`);
+            }
+          }
         }
         lines.forEach((line, index) => {
           const at = lines.length > 1 ? ` (line ${index + 1})` : '';
@@ -191,14 +278,16 @@ export async function measureControlRows(page: Page): Promise<RowReport[]> {
           }
         });
 
-        return { name, expect, lines, findings };
+        return { name, expect, step, mode, lines, baselines: [], findings };
       });
     },
     {
       controlSlots: [...CONTROL_SLOTS] as string[],
       typedSlots: [...TYPED_SLOTS] as string[],
       markSlots: [...MARK_SLOTS] as string[],
+      markSelectors: [...MARK_SELECTORS] as string[],
       tolerance: TOLERANCE,
+      stepPx: STEP_PX,
     },
   );
 }
@@ -209,4 +298,10 @@ export const CONTROL_ROW_STORIES = [
   'foundations-control-rows--composites',
   'foundations-control-rows--pagination-row',
   'foundations-control-rows--sample-rows',
+  'foundations-control-rows--composition',
+  'foundations-control-rows--in-context',
+  'foundations-control-rows--phone',
 ] as const;
+
+/** Stories measured at a phone's width (the owner reviews at ~390px), not the desktop's. */
+export const PHONE_STORIES: readonly string[] = ['foundations-control-rows--phone'];

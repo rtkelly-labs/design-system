@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { waitForStoryRendered } from './story-ready';
-import { CONTROL_ROW_STORIES, measureControlRows } from './control-rows';
+import { CONTROL_ROW_STORIES, PHONE_STORIES, measureControlRows } from './control-rows';
 
 /**
  * The visual suite: the asserted stories, and the visual checks that need no golden image.
@@ -257,6 +257,14 @@ const CASES: readonly VisualCase[] = [
   { id: 'foundations-control-rows--composites', snapshot: 'control-rows-composites.png', fullPage: true },
   { id: 'foundations-control-rows--pagination-row', snapshot: 'control-rows-pagination.png' },
   { id: 'foundations-control-rows--sample-rows', snapshot: 'control-rows-sample-rows.png', fullPage: true },
+  { id: 'foundations-control-rows--composition', snapshot: 'control-rows-composition.png', fullPage: true },
+  { id: 'foundations-control-rows--in-context', snapshot: 'control-rows-in-context.png', fullPage: true },
+
+  // The composition layer (ADR 0012): a row, a column and a toolbar that own
+  // the control step, the gap and the line. Layout only, so one Level each.
+  { id: 'foundations-inline--default', snapshot: 'inline-default.png' },
+  { id: 'foundations-stack--default', snapshot: 'stack-default.png' },
+  { id: 'foundations-toolbar--default', snapshot: 'toolbar-default.png' },
 
   // The two page-level shells, on both levels now that there are two rather
   // than four. `DimMode` is gone: with `dim` collapsed into `midnight` it
@@ -791,13 +799,16 @@ test.describe('Control rows', () => {
   for (const story of CONTROL_ROW_STORIES) {
     test(`${story} — one height and one centre line per row`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
       test.skip(testInfo.project.name !== 'chromium', 'Desktop rows are the chromium project');
+      // The phone rows are measured at the width the owner reviews at, where
+      // they wrap (ADR 0012): every line must still be one height and one centre.
+      if (PHONE_STORIES.includes(story)) await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(`/iframe.html?id=${story}&viewMode=story`);
       await waitForStoryReady(page, story);
       const rows = await measureControlRows(page);
       await testInfo.attach('control-rows.json', { body: JSON.stringify(rows, null, 2), contentType: 'application/json' });
       expect(rows.length, 'the story renders rows to measure').toBeGreaterThan(0);
       for (const row of rows) {
-        if (row.expect === 'aligned') expect.soft(row.findings, row.name).toEqual([]);
+        if (row.expect !== 'flagged') expect.soft(row.findings, row.name).toEqual([]);
         else expect.soft(row.findings.length, `${row.name} is a known misalignment and must be flagged`).toBeGreaterThan(0);
       }
     });

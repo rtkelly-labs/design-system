@@ -20,14 +20,18 @@ import type { ControlSize } from './theme/media';
 
 const classes = (el: Element | null) => (el?.getAttribute('class') ?? '').split(/\s+/);
 
-/** A control box: the step's height, and no vertical padding deciding it. */
-function expectStep(el: Element | null, size: ControlSize, label: string) {
+/**
+ * A control box: the step's height, and no vertical padding deciding it.
+ * `inherit` is the current step a container declares (ADR 0012): `h-control`.
+ */
+function expectStep(el: Element | null, size: ControlSize | 'inherit', label: string) {
   expect(el, label).not.toBeNull();
   const list = classes(el);
-  expect(list, `${label}: h-control-${size}`).toContain(`h-control-${size}`);
+  const height = size === 'inherit' ? 'h-control' : `h-control-${size}`;
+  expect(list, `${label}: ${height}`).toContain(height);
   const padding = list.filter((c) => /^(py|pt|pb|p)-(?!0$)/.test(c));
   expect(padding, `${label}: vertical padding sizes it`).toEqual([]);
-  const fixed = list.filter((c) => /^h-(?!control-)/.test(c));
+  const fixed = list.filter((c) => /^h-(?!control(-|$))/.test(c));
   expect(fixed, `${label}: a height off the scale`).toEqual([]);
 }
 
@@ -73,30 +77,54 @@ describe('every inline control takes a step of the control scale', () => {
     }
   });
 
-  it('defaults every control to md, so unsized controls agree', () => {
+  it('gives an unsized control the inherited step, so unsized controls agree (ADR 0012)', () => {
     const { container } = render(
       <>
         <Button>GO</Button>
         <Input aria-label="Find" />
         <Select aria-label="Pick" options={[{ value: 'a', label: 'A' }]} />
+        <TimeRangeProvider now={0}>
+          <TimeRangePicker />
+        </TimeRangeProvider>
       </>,
     );
     for (const el of container.querySelectorAll('[data-slot="button"], [data-slot="field-control"], [data-slot="select-trigger"]')) {
-      expect(classes(el)).toContain('h-control-md');
+      expectStep(el, 'inherit', el.getAttribute('data-slot') ?? '');
+      expect(classes(el)).toContain('text-control');
+      expect(classes(el).some((c) => /^(h|text)-control-/.test(c)), 'no named step besides').toBe(false);
     }
+    expectStep(container.querySelector('[data-slot="time-range-presets"]'), 'inherit', 'TimeRangePicker presets');
   });
 
-  it('sizes the md-only composites on the md step', () => {
+  it('draws a square of the inherited step, or of the step it is given', () => {
+    const { container } = render(
+      <>
+        <Button square aria-label="Settings">
+          x
+        </Button>
+        <Button square size="lg" aria-label="Close">
+          x
+        </Button>
+      </>,
+    );
+    const [inherited, large] = container.querySelectorAll('[data-slot="button"]');
+    expectStep(inherited, 'inherit', 'square');
+    expect(classes(inherited)).toContain('w-control');
+    expectStep(large, 'lg', 'square lg');
+    expect(classes(large)).toContain('w-control-lg');
+  });
+
+  it('sizes the composites on the inherited step', () => {
     const { container } = render(
       <>
         <FilterBar label="Filter" />
         <Pagination totalPages={5} currentPage={2} onPageChange={() => {}} />
       </>,
     );
-    expect(classes(container.querySelector('[data-slot="filter-bar-field"]'))).toContain('min-h-control-md');
+    expect(classes(container.querySelector('[data-slot="filter-bar-field"]'))).toContain('min-h-control');
     const parts = container.querySelectorAll('[data-slot="pagination-end"], [data-slot="pagination-page"], [data-slot="pagination-status"], [data-slot="pagination-ellipsis"]');
     expect(parts.length).toBeGreaterThan(3);
-    for (const part of parts) expectStep(part, 'md', part.getAttribute('data-slot') ?? '');
+    for (const part of parts) expectStep(part, 'inherit', part.getAttribute('data-slot') ?? '');
   });
 
   it('keeps a textarea growing with its rows rather than fixed to a step', async () => {

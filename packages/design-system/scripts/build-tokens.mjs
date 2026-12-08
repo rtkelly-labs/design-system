@@ -20,7 +20,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { LEVELS, THEME_LEVELS, FIXED_COLOURS, INK_WEIGHT } from '../src/theme/levels.ts';
-import { CSS_MEDIUM, LOOPS, LOOP_KEYFRAMES, MEDIA_DEFINITIONS } from '../src/theme/media.ts';
+import { CONTROL_SIZE_ATTRIBUTE, CSS_MEDIUM, LOOPS, LOOP_KEYFRAMES, MEDIA_DEFINITIONS } from '../src/theme/media.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Generated straight into the file consumers already import, rather than into a
@@ -324,6 +324,7 @@ function mediumVariables(medium) {
     push(`control-${name}-size`, `${step.size}${u}`);
     push(`control-${name}-leading`, `${step.leading}${u}`);
     push(`control-${name}-glyph`, `${step.glyph}${u}`);
+    push(`control-${name}-gap`, `${step.gap}${u}`);
   }
 
   return lines.join('\n');
@@ -400,13 +401,69 @@ function mediumTheme(medium) {
   for (const name of Object.keys(def.control)) {
     lines.push(`  --height-control-${name}: var(--ds-control-${name}-height);`);
     lines.push(`  --width-control-${name}: var(--ds-control-${name}-height);`);
+    // `min-w-*` reads `--min-width-*`, not `--width-*`: without its own key,
+    // `min-w-control-md` compiled to nothing.
+    lines.push(`  --min-width-control-${name}: var(--ds-control-${name}-height);`);
     lines.push(`  --min-width-control-${name}: var(--ds-control-${name}-height);`);
     lines.push(`  --padding-control-${name}: var(--ds-control-${name}-inset);`);
     lines.push(`  --text-control-${name}: var(--ds-control-${name}-size);`);
     lines.push(`  --text-control-${name}--line-height: var(--ds-control-${name}-leading);`);
     lines.push(`  --size-control-${name}-glyph: var(--ds-control-${name}-glyph);`);
+    lines.push(`  --gap-control-${name}: var(--ds-control-${name}-gap);`);
   }
   return lines.join('\n');
+}
+
+/** The fields of a control step, as the suffixes of its custom properties. */
+const CONTROL_FIELDS = ['height', 'inset', 'size', 'leading', 'glyph', 'gap'];
+
+/**
+ * The current control step (ADR 0012): `--ds-control-<field>` with no step in
+ * its name, which is what a control given no `size` reads. `:root` declares
+ * `md`; any element declaring `data-control-size` re-declares it for its
+ * subtree, and custom-property inheritance makes the nearest declaration win
+ * at any depth — no variant, no unrolling.
+ *
+ * Every value is a `var()` of the one Medium above: the attribute selects a
+ * step *within* the web Medium, exactly as a control's `size` prop does. It
+ * never selects a Medium (ADR 0004).
+ */
+function currentControlStep(medium) {
+  const def = MEDIA_DEFINITIONS[medium];
+  const blocks = [];
+  // `md` first: it shares its block with `:root`, which has the same
+  // specificity as an attribute, so a step declared on `<html>` itself has to
+  // come later in the sheet to win.
+  const names = ['md', ...Object.keys(def.control).filter((name) => name !== 'md')];
+  for (const name of names) {
+    const selector = name === 'md' ? `:root, [${CONTROL_SIZE_ATTRIBUTE}="md"]` : `[${CONTROL_SIZE_ATTRIBUTE}="${name}"]`;
+    const body = CONTROL_FIELDS.map((field) => `  --ds-control-${field}: var(--ds-control-${name}-${field});`);
+    blocks.push(`${selector} {\n${body.join('\n')}\n}`);
+  }
+  return blocks.join('\n\n');
+}
+
+/**
+ * The current step's utilities: `h-control`, `w-control`, `min-h-control`,
+ * `px-control`, `text-control`, `size-control-glyph`, `gap-control`.
+ *
+ * `@theme inline`, not `@theme`: a plain theme key is declared on `:root`,
+ * where `var(--ds-control-height)` would resolve once to `md` and every
+ * descendant would inherit that literal — a container's step would change
+ * nothing (the trap `theme.css.test.ts` records for Levels). Inline, the
+ * utility itself reads `var(--ds-control-height)` where it is used.
+ */
+function currentControlTheme() {
+  return [
+    '  --height-control: var(--ds-control-height);',
+    '  --width-control: var(--ds-control-height);',
+    '  --min-width-control: var(--ds-control-height);',
+    '  --padding-control: var(--ds-control-inset);',
+    '  --text-control: var(--ds-control-size);',
+    '  --text-control--line-height: var(--ds-control-leading);',
+    '  --size-control-glyph: var(--ds-control-glyph);',
+    '  --gap-control: var(--ds-control-gap);',
+  ].join('\n');
 }
 
 /**
@@ -563,6 +620,16 @@ ${mediumVariables(CSS_MEDIUM)}
 
 @theme {
 ${mediumTheme(CSS_MEDIUM)}
+}
+
+/* The current control step — what a control given no \`size\` reads (ADR 0012).
+ * \`data-control-size\` on any element sets it for the subtree; the nearest
+ * declaration wins, by inheritance. */
+
+${currentControlStep(CSS_MEDIUM)}
+
+@theme inline {
+${currentControlTheme()}
 }
 
 /* Looping animations — \`animate-ds-step\`, \`-step-slow\`, \`-march\`, \`-march-slow\`, \`-blink\`, \`-spin\`, \`-spin-slow\`, \`-pulse\`, \`-track\`.

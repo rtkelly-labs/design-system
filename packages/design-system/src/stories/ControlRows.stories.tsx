@@ -13,6 +13,12 @@ import { Switch } from '../components/Switch';
 import { Tabs, TabsList, TabsPanel, TabsTab } from '../components/Tabs';
 import { Tag } from '../components/Tag';
 import { TimeRangePicker, TimeRangeProvider } from '../components/TimeRange';
+import { Card } from '../components/Card';
+import { Inline } from '../components/Inline';
+import { PageHeader } from '../components/PageHeader';
+import { Stack } from '../components/Stack';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/Table';
+import { Toolbar } from '../components/Toolbar';
 import { CONTROL_SIZES } from '../theme/media';
 import type { ControlSize } from '../theme/media';
 
@@ -209,8 +215,9 @@ export const Scale: Story = {
 };
 
 /**
- * The composites that size themselves to the `md` step: `FilterBar` and
- * `Pagination`, each beside the controls they usually share a line with.
+ * The composites `FilterBar` and `Pagination`, each beside the controls they
+ * usually share a line with. Both take their container's step (ADR 0012); here
+ * none is declared, so it is `md`.
  */
 export const Composites: Story = {
   render: () => (
@@ -348,6 +355,324 @@ export const SampleRows: Story = {
           </Button>
         </ButtonGroup>
       </Row>
+    </OnBothLevels>
+  ),
+};
+
+/**
+ * What a row the check measures is expected to do, as attributes to spread on a
+ * container that is itself the row — an `Inline`, a `Toolbar`, a table row —
+ * so the measured element is the one that owns the composition.
+ */
+function measured(
+  name: string,
+  {
+    expect = 'aligned',
+    step,
+    baseline = false,
+    wraps = false,
+  }: { expect?: 'aligned' | 'flagged' | 'wraps'; step?: ControlSize; baseline?: boolean; wraps?: boolean } = {},
+) {
+  return {
+    'data-control-row': expect,
+    'data-row-name': name,
+    ...(step ? { 'data-expect-step': step } : {}),
+    ...(baseline ? { 'data-row-mode': 'baseline' } : {}),
+    ...(wraps ? { 'data-row-wraps': '' } : {}),
+  };
+}
+
+/** A caption above a measured container, saying what the check requires of it. */
+function Caption({ children, flagged = false }: { children: ReactNode; flagged?: boolean }) {
+  return (
+    <p className="m-0 text-xs text-content-muted">
+      {children}
+      {flagged ? ' — a known misalignment; the check must flag it' : ''}
+    </p>
+  );
+}
+
+/**
+ * Rows composed by their container (ADR 0012): the step is declared once, on
+ * an `Inline`, and no control in it is given a size. Each is checked against
+ * the step's *absolute* height, so inheritance that silently fell back to `md`
+ * fails here even though every control would still agree. `sm` inside `lg`
+ * shows the nearest declaration winning; a field row keeps its controls level
+ * past helper and error text; badges in running text share the sentence's
+ * baseline. Each has a flagged twin, the same row composed the wrong way.
+ */
+export const Composition: Story = {
+  render: () => (
+    <OnBothLevels>
+      {CONTROL_SIZES.map((size) => (
+        <Stack key={size} gap="sm">
+          <Caption>{`${size} · declared on the row, no control told a size`}</Caption>
+          <Inline controlSize={size} {...measured(`${size} · declared on the row`, { step: size })}>
+            <Slot>
+              <Input aria-label="Filter" type="search" placeholder="id or title" />
+            </Slot>
+            <Slot>
+              <Select aria-label="Assignee" options={ASSIGNEES} defaultValue="all" />
+            </Slot>
+            <TimeRangeProvider now={NOW}>
+              <TimeRangePicker />
+            </TimeRangeProvider>
+            <Button variant="primary">ADD</Button>
+            <Button square aria-label="Settings">
+              <NerdIcon name="settings" />
+            </Button>
+            <Badge accent="quiet">12</Badge>
+          </Inline>
+        </Stack>
+      ))}
+      <Caption flagged>declared lg, checked as sm</Caption>
+      <Inline controlSize="lg" {...measured('declared lg, checked as sm', { expect: 'flagged', step: 'sm' })}>
+        <Button>ONE</Button>
+        <Button>TWO</Button>
+      </Inline>
+      <Caption>sm row inside an lg column: the nearest declaration wins</Caption>
+      <Stack controlSize="lg" gap="sm">
+        <Inline {...measured('lg column, its own row', { step: 'lg' })}>
+          <Slot wide>
+            <Input aria-label="Search" type="search" placeholder="anything" />
+          </Slot>
+          <Button variant="primary">SEARCH</Button>
+        </Inline>
+        <Inline controlSize="sm" {...measured('sm row nested in the lg column', { step: 'sm' })}>
+          <Button>RECENT</Button>
+          <Button>STARRED</Button>
+          <Button square aria-label="More">
+            <NerdIcon name="settings" />
+          </Button>
+        </Inline>
+      </Stack>
+      <Caption>a size prop overrides the row: one lg button in an sm row</Caption>
+      <Inline controlSize="sm" {...measured('an override breaks the row', { expect: 'flagged' })}>
+        <Button>KEEP</Button>
+        <Button size="lg">OVERRIDE</Button>
+      </Inline>
+      <Caption>field row: labels above, helper and error text under two fields, submit level with the controls</Caption>
+      <Inline align="field" {...measured('field row, helper and error text')}>
+        <Slot>
+          <Input label="Title" placeholder="card title" helperText="Shown on the board" />
+        </Slot>
+        <Slot>
+          <Select label="Assignee" options={ASSIGNEES} defaultValue="all" error="Pick a person" />
+        </Slot>
+        <Slot>
+          <Input label="Estimate" placeholder="points" />
+        </Slot>
+        <Button variant="primary">ADD</Button>
+      </Inline>
+      <Caption flagged>the same row bottom-aligned</Caption>
+      <Inline align="end" {...measured('field row bottom-aligned', { expect: 'flagged' })}>
+        <Slot>
+          <Input label="Title" placeholder="card title" helperText="Shown on the board" />
+        </Slot>
+        <Slot>
+          <Select label="Assignee" options={ASSIGNEES} defaultValue="all" error="Pick a person" />
+        </Slot>
+        <Slot>
+          <Input label="Estimate" placeholder="points" />
+        </Slot>
+        <Button variant="primary">ADD</Button>
+      </Inline>
+      <Caption>marks in running text, on the baseline</Caption>
+      <Inline
+        as="p"
+        align="baseline"
+        gap="sm"
+        className="m-0 text-base"
+        {...measured('badges in running text', { baseline: true })}
+      >
+        <span>Deployed to</span>
+        <Tag text="production" />
+        <span>with</span>
+        <Badge accent="quiet">3 WARNINGS</Badge>
+        <span>and no failed checks.</span>
+      </Inline>
+      <Caption flagged>the same sentence centred</Caption>
+      <Inline
+        as="p"
+        gap="sm"
+        className="m-0 text-base"
+        {...measured('badges in running text, centred', { expect: 'flagged', baseline: true })}
+      >
+        <span>Deployed to</span>
+        <Tag text="production" />
+        <span>with</span>
+        <Badge accent="quiet">3 WARNINGS</Badge>
+        <span>and no failed checks.</span>
+      </Inline>
+    </OnBothLevels>
+  ),
+};
+
+/**
+ * The rows the package composes itself, and the ones a page writes most: a
+ * page header with its actions, a panel header in a card, a dialog footer with
+ * a caller's buttons, controls in a table row, and a segmented tab strip beside
+ * a button — the last not on the scale yet, so flagged until it is.
+ */
+export const InContext: Story = {
+  render: () => (
+    <OnBothLevels>
+      <Caption>page header: the title's line carries the actions</Caption>
+      <div {...measured('page header with actions', { step: 'md' })}>
+        <PageHeader
+          title="Runs"
+          subtitle="Everything that ran today"
+          actions={
+            <>
+              <Button>EXPORT</Button>
+              <Button variant="primary">NEW RUN</Button>
+              <Button square aria-label="Settings">
+                <NerdIcon name="settings" />
+              </Button>
+            </>
+          }
+        />
+      </div>
+      <Caption>panel header in a quiet card, xs</Caption>
+      <Card variant="panel" weight="quiet">
+        <Toolbar
+          controlSize="xs"
+          {...measured('card panel header', { step: 'xs' })}
+          actions={
+            <>
+              <Button>FILTER</Button>
+              <Button square aria-label="Close panel">
+                <NerdIcon name="close" />
+              </Button>
+            </>
+          }
+        >
+          <span data-shape="title" className="font-display text-sm font-bold uppercase">
+            Problems
+          </span>
+          <Badge accent="quiet">3</Badge>
+        </Toolbar>
+      </Card>
+      <Caption>dialog footer, declared sm as Modal declares it, with a caller&apos;s buttons</Caption>
+      <ButtonGroup controlSize="sm" aria-label="Dialog actions" {...measured('dialog footer with caller buttons', { step: 'sm' })}>
+        <Button>CANCEL</Button>
+        <Button variant="secondary">SAVE DRAFT</Button>
+        <Button variant="primary" bracketed>
+          PUBLISH
+        </Button>
+      </ButtonGroup>
+      <Caption>controls in a table row, the table declared xs</Caption>
+      <Table label="Deploys" data-control-size="xs">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Service</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead>Target</TableHead>
+            <TableHead>Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow {...measured('table row of xs controls', { step: 'xs' })}>
+            <TableCell>api</TableCell>
+            <TableCell>
+              <Badge accent="quiet">LIVE</Badge>
+            </TableCell>
+            <TableCell>
+              <Select aria-label="Target" options={STATUSES} defaultValue="open" />
+            </TableCell>
+            <TableCell>
+              <Inline gap="xs">
+                <Button>ROLL BACK</Button>
+                <Button square aria-label="More">
+                  <NerdIcon name="settings" />
+                </Button>
+              </Inline>
+            </TableCell>
+          </TableRow>
+          <TableRow {...measured('table row with one control told md', { expect: 'flagged' })}>
+            <TableCell>web</TableCell>
+            <TableCell>
+              <Badge accent="quiet">LIVE</Badge>
+            </TableCell>
+            <TableCell>
+              <Select aria-label="Target" options={STATUSES} defaultValue="open" />
+            </TableCell>
+            <TableCell>
+              <Button size="md">ROLL BACK</Button>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+      <Caption flagged>segmented tabs beside a button (tabs are not on the scale yet)</Caption>
+      <Tabs defaultValue="list" variant="segmented">
+        <Inline {...measured('segmented tabs beside a button', { expect: 'flagged' })}>
+          <TabsList label="View">
+            <TabsTab value="list">List</TabsTab>
+            <TabsTab value="board">Board</TabsTab>
+          </TabsList>
+          <Button>REFRESH</Button>
+        </Inline>
+        <TabsPanel value="list">list</TabsPanel>
+        <TabsPanel value="board">board</TabsPanel>
+      </Tabs>
+    </OnBothLevels>
+  ),
+};
+
+/**
+ * At the width the owner reviews on (390px): a toolbar too long for one line
+ * wraps, and every line it wraps onto is one height and one centre. Its flagged
+ * twin wraps the same way with one control on another step. The `Control rows`
+ * check renders this story at 390px.
+ */
+export const Phone: Story = {
+  render: () => (
+    <OnBothLevels>
+      <Caption>a filter toolbar, wrapped</Caption>
+      <Toolbar
+        label="Board"
+        controlSize="sm"
+        {...measured('toolbar wrapped at 390px', { expect: 'wraps', step: 'sm' })}
+        actions={
+          <>
+            <Button>CLEAR</Button>
+            <Button variant="primary" bracketed>
+              NEW CARD
+            </Button>
+          </>
+        }
+      >
+        <Slot>
+          <Input aria-label="Filter" type="search" placeholder="id or title" />
+        </Slot>
+        <Slot>
+          <Select aria-label="Assignee" options={ASSIGNEES} defaultValue="all" />
+        </Slot>
+        <Button square aria-label="Settings">
+          <NerdIcon name="settings" />
+        </Button>
+      </Toolbar>
+      <Caption flagged>the same toolbar with one button told xs</Caption>
+      <Toolbar
+        label="Board, mixed"
+        controlSize="sm"
+        {...measured('toolbar wrapped, one control xs', { expect: 'flagged', wraps: true })}
+        actions={
+          <>
+            <Button size="xs">CLEAR</Button>
+            <Button variant="primary" bracketed>
+              NEW CARD
+            </Button>
+          </>
+        }
+      >
+        <Slot>
+          <Input aria-label="Filter" type="search" placeholder="id or title" />
+        </Slot>
+        <Slot>
+          <Select aria-label="Assignee" options={ASSIGNEES} defaultValue="all" />
+        </Slot>
+      </Toolbar>
     </OnBothLevels>
   ),
 };

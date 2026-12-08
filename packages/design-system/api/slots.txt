@@ -170,6 +170,7 @@ indexed-section-body	IndexedSection
 indexed-section-header	IndexedSection
 indexed-section-index	IndexedSection
 indexed-section-title	IndexedSection
+inline	Inline
 inline-action	InlineAction
 keyed-diff	KeyedDiff
 latency-heatmap	LatencyHeatmap
@@ -290,6 +291,7 @@ sparkline	Sparkline
 spinner	Spinner
 spinner-mark	Spinner
 spinner-quarter	Spinner
+stack	Stack
 stat-card	StatCard
 statcard-change	(shared)
 statcard-detail	(shared)
@@ -363,6 +365,9 @@ tool-call-summary	ToolCall
 tool-call-time	ToolCall
 tool-call-trigger	ToolCall
 tool-call-wells	ToolCall
+toolbar	Toolbar
+toolbar-end	Toolbar
+toolbar-start	Toolbar
 trace-viewer	TraceViewer
 trace-waterfall	TraceWaterfall
 track-card	TrackCard

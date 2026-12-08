@@ -137,6 +137,8 @@ type TypeStepName = 'caption' | 'body' | 'lead' | 'title' | 'display' | 'hero';
 declare const CONTROL_SIZES: readonly ["xs", "sm", "md", "lg"];
 type ControlSize = (typeof CONTROL_SIZES)[number];
 
+declare const CONTROL_SIZE_ATTRIBUTE = "data-control-size";
+
 interface ControlStep {
 
     readonly height: number;
@@ -148,6 +150,8 @@ interface ControlStep {
     readonly leading: number;
 
     readonly glyph: number;
+
+    readonly gap: number;
 }
 
 interface Motion {
@@ -555,16 +559,28 @@ interface ButtonBaseProps {
 
 interface ButtonLabelledSize {
 
-    size?: 'xs' | 'sm' | 'md' | 'lg';
+    size?: ControlSize;
+
+    square?: false;
+}
+
+interface ButtonSquare {
+
+    size?: ControlSize;
+
+    square: true;
+
+    'aria-label': string;
 }
 
 interface ButtonIconSize {
 
     size: 'icon-xs' | 'icon' | 'icon-touch' | 'icon-lg';
+    square?: never;
 
     'aria-label': string;
 }
-type ButtonOwnProps = ButtonBaseProps & (ButtonLabelledSize | ButtonIconSize);
+type ButtonOwnProps = ButtonBaseProps & (ButtonLabelledSize | ButtonSquare | ButtonIconSize);
 
 type ButtonVariant = 'quiet' | 'primary' | 'secondary' | 'tertiary' | 'inverse' | 'danger' | 'default';
 
@@ -592,6 +608,12 @@ declare const Button: react.ForwardRefExoticComponent<(Omit<ButtonBaseProps & Bu
     pending?: boolean;
 
     pendingLabel?: string;
+}, "ref"> | Omit<ButtonBaseProps & ButtonSquare & react.ClassAttributes<HTMLButtonElement> & ButtonHTMLAttributes<HTMLButtonElement> & {
+    href?: never;
+
+    pending?: boolean;
+
+    pendingLabel?: string;
 }, "ref"> | Omit<ButtonBaseProps & ButtonIconSize & react.ClassAttributes<HTMLButtonElement> & ButtonHTMLAttributes<HTMLButtonElement> & {
     href?: never;
 
@@ -599,6 +621,13 @@ declare const Button: react.ForwardRefExoticComponent<(Omit<ButtonBaseProps & Bu
 
     pendingLabel?: string;
 }, "ref"> | Omit<ButtonBaseProps & ButtonLabelledSize & react.ClassAttributes<HTMLAnchorElement> & AnchorHTMLAttributes<HTMLAnchorElement> & {
+
+    href: string;
+
+    pending?: never;
+
+    pendingLabel?: never;
+}, "ref"> | Omit<ButtonBaseProps & ButtonSquare & react.ClassAttributes<HTMLAnchorElement> & AnchorHTMLAttributes<HTMLAnchorElement> & {
 
     href: string;
 
@@ -699,6 +728,8 @@ declare const buttonGroupContext: react.Context<ButtonGroupContextValue | null>;
 interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement> {
 
     children: ReactNode;
+
+    controlSize?: ControlSize;
 }
 
 declare const ButtonGroup: react.ForwardRefExoticComponent<ButtonGroupProps & react.RefAttributes<HTMLDivElement>>;
@@ -1264,9 +1295,14 @@ interface PageHeaderProps {
 
     children?: ReactNode;
 
+    actions?: ReactNode;
+
+    controlSize?: ControlSize;
+
     className?: string;
 }
-declare function PageHeader({ title, subtitle, icon: Icon, accent, children, className, }: PageHeaderProps): react.JSX.Element;
+
+declare function PageHeader({ title, subtitle, icon: Icon, accent, children, actions, controlSize, className, }: PageHeaderProps): react.JSX.Element;
 
 interface TagProps {
 
@@ -1367,6 +1403,56 @@ interface SectionContainerProps {
     className?: string;
 }
 declare function SectionContainer({ children, className }: SectionContainerProps): react.JSX.Element;
+
+type CompositionGap = ControlSize | 'none';
+
+type InlineAlign = 'center' | 'baseline' | 'field' | 'start' | 'end' | 'stretch';
+
+type InlineJustify = 'start' | 'center' | 'end' | 'between';
+
+type CompositionElement = 'div' | 'section' | 'header' | 'footer' | 'nav' | 'ul' | 'ol' | 'li' | 'p' | 'span';
+
+interface CompositionProps {
+
+    controlSize?: ControlSize;
+
+    gap?: CompositionGap;
+
+    as?: CompositionElement;
+}
+interface InlineProps extends HTMLAttributes<HTMLElement>, CompositionProps {
+
+    children?: ReactNode;
+
+    align?: InlineAlign;
+
+    justify?: InlineJustify;
+
+    wrap?: boolean;
+}
+
+declare const Inline: react.ForwardRefExoticComponent<InlineProps & react.RefAttributes<HTMLElement>>;
+
+type StackAlign = 'stretch' | 'start' | 'center' | 'end';
+interface StackProps extends HTMLAttributes<HTMLElement>, CompositionProps {
+
+    children?: ReactNode;
+
+    align?: StackAlign;
+}
+
+declare const Stack: react.ForwardRefExoticComponent<StackProps & react.RefAttributes<HTMLElement>>;
+
+interface ToolbarProps extends Omit<HTMLAttributes<HTMLElement>, 'title'>, CompositionProps {
+
+    children?: ReactNode;
+
+    actions?: ReactNode;
+
+    label?: string;
+}
+
+declare const Toolbar: react.ForwardRefExoticComponent<ToolbarProps & react.RefAttributes<HTMLElement>>;
 
 type DividerVariant = 'auto' | 'terminal' | 'pencil';
 
@@ -5075,8 +5161,10 @@ export {
   type ButtonLinkProps,
   type ButtonOwnProps,
   type ButtonProps,
+  type ButtonSquare,
   type ButtonVariant,
   CONTROL_SIZES,
+  CONTROL_SIZE_ATTRIBUTE,
   CSS_MEDIUM,
   CTASection,
   type CTASectionAccent,
@@ -5113,6 +5201,9 @@ export {
   type ColophonCardProps,
   type ColophonLink,
   type Column,
+  type CompositionElement,
+  type CompositionGap,
+  type CompositionProps,
   type ContrastCheck,
   type ContrastFloor,
   type ControlSize,
@@ -5249,12 +5340,16 @@ export {
   type IncidentTimelineProps,
   IndexedSection,
   type IndexedSectionProps,
+  Inline,
   InlineAction,
   type InlineActionButtonProps,
   type InlineActionLinkProps,
   type InlineActionOwnProps,
   type InlineActionProps,
   type InlineActionTone,
+  type InlineAlign,
+  type InlineJustify,
+  type InlineProps,
   Input,
   type InputProps,
   type IntensityScale,
@@ -5486,6 +5581,9 @@ export {
   type SparklineProps,
   Spinner,
   type SpinnerProps,
+  Stack,
+  type StackAlign,
+  type StackProps,
   StatCard,
   type StatCardAccent,
   type StatCardAppearance,
@@ -5610,6 +5708,8 @@ export {
   type ToolCallGroupProps,
   type ToolCallProps,
   type ToolCallStatus,
+  Toolbar,
+  type ToolbarProps,
   Tooltip,
   type TooltipProps,
   type TraceAgentKind,

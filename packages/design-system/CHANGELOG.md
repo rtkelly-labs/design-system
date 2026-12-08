@@ -11,6 +11,20 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+The container owns composition (ADR 0012). New: `Inline` (a row), `Stack` (a column) and `Toolbar`
+(leading and trailing clusters), layout-only server components; `controlSize` on each (and on
+`ButtonGroup`, `PageHeader`) writes `data-control-size`, which any element may also carry
+(`CONTROL_SIZE_ATTRIBUTE`). **A control's `size` is now an override:** `Button`, `Input`, `Select`
+and `TimeRangePicker` given no `size` take their nearest container's step, and `FilterBar` and
+`Pagination` always do; outside any container that is `md`, so an undeclared page does not move.
+Each step gains a gap (`xs` 4px, `sm` 8px, `md` 12px, `lg` 16px) and the `gap-control*` utilities;
+the current step is `h-control`, `px-control`, `text-control`, `size-control-glyph`, `gap-control`.
+`Button` gains `square`, the icon square of the current step. `PageHeader` gains `actions`.
+**Moves:** a `Modal` or `AlertDialog` `footer` and a `Drawer` footer declare `sm`, so a caller's
+footer buttons are 32px (were 40px) — pass `size` to keep them larger. `min-w-control-*` now
+compiles (it emitted nothing). Replace hand-written `flex items-center gap-…` rows of controls with
+`Inline` or `Toolbar` and declare the step on it, not on each control.
+
 Every inline control takes a step of one control-height scale (ADR 0011): `xs` 28px, `sm` 32px,
 `md` 40px, `lg` 48px, border included, label centred. **Heights change:** `Button` `sm` 40 → 32px,
 `md` 52 → 40px, `lg` 64 → 48px (`xs` and the icon squares are unchanged); `Input` and `Select`

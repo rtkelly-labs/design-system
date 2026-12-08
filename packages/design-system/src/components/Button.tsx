@@ -10,6 +10,7 @@ import type {
   ReactNode,
 } from 'react';
 import { recipe } from '../lib/recipe';
+import type { ControlSize } from '../theme/media';
 import { Spinner } from './Spinner';
 import { buttonGroupContext } from './ButtonGroup';
 import { BUTTON_COLOUR_ROLE } from './buttonHues';
@@ -61,16 +62,36 @@ export interface ButtonBaseProps {
 export interface ButtonLabelledSize {
   /**
    * A step of the control scale (ADR 0011), not a semantic weight: the same
-   * four steps `Input`, `Select` and every other inline control take, so a
-   * button is the height of the field beside it when the two share a size.
-   * `md` is the default and the one to reach for.
+   * four steps `Input`, `Select` and every other inline control take.
+   *
+   * **An override.** Left unset, the button takes the step its nearest
+   * container declares — `controlSize` on `Inline`, `Stack` or `Toolbar`, or
+   * `data-control-size` on any element (ADR 0012) — and `md` outside any
+   * container. A row says its step once and every control in it agrees.
    *
    * Heights at the `web` Medium, border included: `xs` 28px (a dense toolbar
    * or a row action; clears WCAG 2.5.8's 24px), `sm` 32px, `md` 40px, `lg`
    * 48px. Only `lg` reaches the 44px of WCAG 2.5.5 (AAA), so a touch surface
-   * takes `lg`, or the `icon-lg` square.
+   * declares `lg` on its container.
    */
-  size?: 'xs' | 'sm' | 'md' | 'lg';
+  size?: ControlSize;
+  /** Not a square: see {@link ButtonSquare}, which requires an accessible name. */
+  square?: false;
+}
+
+/** A square of the control scale, the inherited step's by default. */
+export interface ButtonSquare {
+  /** The step of the square — an override, as on a labelled button. Unset, the container's step. */
+  size?: ControlSize;
+  /**
+   * Draw the button as a square of its step, for a glyph with no label — the
+   * inherited step's square when `size` is unset. Requires `aria-label`: a
+   * square holds a glyph, and a glyph is not a name. Prefer this to the fixed
+   * `icon-*` sizes inside a container, which do not follow it.
+   */
+  square: true;
+  /** The accessible name. Required: a square button has no visible text. */
+  'aria-label': string;
 }
 
 /**
@@ -79,18 +100,19 @@ export interface ButtonLabelledSize {
  */
 export interface ButtonIconSize {
   /**
-   * A square on the control scale, so an icon button is the height of the
-   * labelled controls in its row: `icon-xs` 28px, `icon` 32px (the `sm`
+   * A fixed square on the control scale: `icon-xs` 28px, `icon` 32px (the `sm`
    * step), `icon-touch` 40px (the `md` step), `icon-lg` 48px, the one that
-   * clears WCAG 2.5.5 for a surface a finger uses. Pass a `NerdIcon` (or any
-   * glyph) as the child, with `aria-hidden`.
+   * clears WCAG 2.5.5 for a surface a finger uses. These ignore the container's
+   * step; `square` follows it. Pass a `NerdIcon` (or any glyph) as the child,
+   * with `aria-hidden`.
    */
   size: 'icon-xs' | 'icon' | 'icon-touch' | 'icon-lg';
+  square?: never;
   /** The accessible name. Required: an icon-only button has no other. */
   'aria-label': string;
 }
 
-export type ButtonOwnProps = ButtonBaseProps & (ButtonLabelledSize | ButtonIconSize);
+export type ButtonOwnProps = ButtonBaseProps & (ButtonLabelledSize | ButtonSquare | ButtonIconSize);
 
 /**
  * The looks a Button may take. `quiet` is neutral ink on a transparent fill,
@@ -249,6 +271,9 @@ const button = recipe({
   base: `font-mono font-bold uppercase border-2 transition-all duration-200 quiet:not-hover:shadow-none ${DISABLED}`,
   variants: {
     size: {
+      // No `size`: the nearest container's step (ADR 0012), `md` outside any.
+      inherit: `${CENTRED} h-control px-control text-control`,
+      square: `${SQUARE} h-control w-control text-control`,
       xs: `${CENTRED} h-control-xs px-control-xs text-control-xs`,
       sm: `${CENTRED} h-control-sm px-control-sm text-control-sm`,
       md: `${CENTRED} h-control-md px-control-md text-control-md`,
@@ -298,9 +323,16 @@ const button = recipe({
   ],
   defaultVariants: {
     variant: 'quiet',
-    size: 'md',
+    size: 'inherit',
   },
 });
+
+/** The recipe key for a size and the `square` flag: a step's square is its icon size. */
+const SQUARE_OF = { xs: 'icon-xs', sm: 'icon', md: 'icon-touch', lg: 'icon-lg' } as const;
+function recipeSize(size: ButtonOwnProps['size'], square: boolean) {
+  if (square) return size === undefined ? 'square' : size in SQUARE_OF ? SQUARE_OF[size as ControlSize] : size;
+  return size ?? 'inherit';
+}
 
 /**
  * A button, or a link that looks like one.
@@ -343,11 +375,13 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
   const {
     children,
     variant = 'quiet',
-    size = 'md',
+    size: sizeProp,
+    square = false,
     bracketed = false,
     className,
     ...rest
   } = props;
+  const size = recipeSize(sizeProp, square);
 
   // Tells an enclosing ButtonGroup what colour this button paints with, so it
   // can apply D3's rule. A no-op outside a group; the group does the dev-only check.
@@ -427,7 +461,7 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
           <Spinner
             // Sized to the label's line box: `sm` in a small or icon button, `md` —
             // about a capital's height and a half — in the others.
-            size={size === 'md' || size === 'lg' ? 'md' : 'sm'}
+            size={size === 'xs' || size === 'sm' || size.startsWith('icon') ? 'sm' : 'md'}
             accent="current"
             // The status region beside the button announces the wait. This is
             // the drawing only; a second live region inside a button, whose
