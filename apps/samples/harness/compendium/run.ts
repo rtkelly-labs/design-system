@@ -79,8 +79,24 @@ export function parseVariantArg(raw: string, index: number): ParsedVariantArg {
       `--variant ${JSON.stringify(raw)}: expected local, git:<ref>, npm:<version>, or path:<dir> (optionally prefixed with <label>=)`,
     );
   }
-  const id = `v${index + 1}-${label.replace(/[^A-Za-z0-9._-]+/g, '_')}`;
+  // The id names plate files, so it is bounded: an unlabelled `path:` source would
+  // otherwise carry a whole checkout path into every file name. The label keeps it all.
+  const id = `v${index + 1}-${label.replace(/[^A-Za-z0-9._-]+/g, '_').slice(0, 32)}`;
   return { id, label, designSystem };
+}
+
+/**
+ * Why out/ no longer matches the installed design system, or `null` when it
+ * does. `pnpm ds` records what it installed in temp/design-system.json; the
+ * export records what it was built against in build-info.json.
+ */
+export function staleExport(repo: string, outDir: string): string | null {
+  const installedFile = path.join(repo, 'temp', 'design-system.json');
+  if (!existsSync(installedFile) || !existsSync(path.join(outDir, 'build-info.json'))) return null;
+  const installed = JSON.parse(readFileSync(installedFile, 'utf8')) as Record<string, unknown>;
+  const built = builtInfo(outDir).designSystem as unknown as Record<string, unknown>;
+  const key = (d: Record<string, unknown>) => `${d.source} ${d.version} ${d.sha ?? ''}${d.dirty ? ' (dirty)' : ''}`;
+  return key(installed) === key(built) ? null : `out/ was built against ${key(built)}, but ${key(installed)} is installed`;
 }
 
 export function parseCompendiumArgs(argv: readonly string[], repo: string): CompendiumCliOptions {
@@ -224,7 +240,12 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
   try {
     if (opts.variants.length === 0) {
       const outDir = path.join(repo, 'out');
-      if (!opts.noBuild || !existsSync(path.join(outDir, 'index.html'))) {
+      // `--no-build` reuses out/ only if it was built against the design system
+      // installed now: the levels are read from the install, and a plate must show
+      // what its label says. `pnpm ds` since the last build means a rebuild, said so.
+      const stale = opts.noBuild && existsSync(path.join(outDir, 'index.html')) && staleExport(repo, outDir);
+      if (stale) console.log(`compendium: --no-build ignored: ${stale}`);
+      if (!opts.noBuild || stale || !existsSync(path.join(outDir, 'index.html'))) {
         console.log('compendium: building static export (pnpm build)...');
         execFileSync('pnpm', ['build'], { cwd: repo, stdio: 'inherit' });
       }
@@ -289,7 +310,19 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
       const variantMeta = served.map((v) => v.meta);
       const formatMb = (filePath: string) => `${(statSync(filePath).size / (1024 * 1024)).toFixed(2)} MB`;
 
-      if (opts.edition === 'summary' || opts.edition === 'both') {
+      // Each edition is attempted on its own: one that cannot be written does not
+      // discard the other. A failed edition still fails the run.
+      const editionErrors: string[] = [];
+      const attempt = async (edition: string, write: () => Promise<void>) => {
+        try {
+          await write();
+        } catch (error) {
+          editionErrors.push(edition);
+          console.error(`compendium: the ${edition} edition failed: ${error instanceof Error ? error.message : String(error)}`);
+        }
+      };
+
+      if (opts.edition === 'summary' || opts.edition === 'both') await attempt('summary', async () => {
         const summarySheets = paginateSummaryPlates(plates, served.length, 2);
         const summaryFailures = failures.filter((f) => f.pathId === 'default');
         const summaryHtmlPath = path.join(opts.outDir, 'summary.html');
@@ -321,9 +354,9 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
         if (pages !== expectedPages) {
           console.warn(`compendium: warning: summary PDF printed ${pages} pages, expected ${expectedPages}`);
         }
-      }
+      });
 
-      if (opts.edition === 'detail' || opts.edition === 'both') {
+      if (opts.edition === 'detail' || opts.edition === 'both') await attempt('detail', async () => {
         const detailSheets = paginatePlates(plates, served.length, 2);
         const detailHtmlPath = path.join(opts.outDir, 'detail.html');
         const detailPdfPath = path.join(opts.outDir, 'detail.pdf');
@@ -350,7 +383,7 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
         if (pages !== expectedPages) {
           console.warn(`compendium: warning: detail PDF printed ${pages} pages, expected ${expectedPages}`);
         }
-      }
+      });
 
       if (failures.length > 0) {
         console.warn(`compendium: ${failures.length} plate(s) failed to capture deterministically:`);
@@ -358,7 +391,7 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
           console.warn(`  - [${f.variantId}] ${f.sample}/${f.pathId} (${f.level}, ${f.widthId}): ${f.error}`);
         }
       }
-      return 0;
+      return editionErrors.length > 0 ? 1 : 0;
     } finally {
       await browser.close();
     }

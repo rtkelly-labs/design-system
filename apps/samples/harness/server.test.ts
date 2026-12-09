@@ -25,20 +25,34 @@ test('a malformed verdict is refused with the field it got wrong', () => {
 /* ------------------------------------------------ the session, end to end */
 
 
-/** A stand-in live variant: answers build-info.json after `delay` ms, with whatever `id` holds now. */
-async function fakeLive(state: { id: string; delay: number }) {
+/**
+ * What the stand-in live variants answer, and when. With `held` set, each probe
+ * that arrives parks its answer there, in arrival order, until the test calls it:
+ * a barrier, so a race is staged rather than timed.
+ */
+interface LiveState {
+  id: string;
+  delay: number;
+  held?: Array<() => void>;
+}
+
+/** A stand-in live variant: answers build-info.json after `delay` ms (or when released), with whatever `id` holds then. */
+async function fakeLive(state: LiveState) {
   const server = createServer((_req, res) => {
-    setTimeout(() => {
-      res.writeHead(200, { 'content-type': 'application/json' }).end(
-        JSON.stringify({ id: state.id, root: '/nonexistent', sha: 'abc', dirty: false, designSystem: {} }),
-      );
-    }, state.delay);
+    const answer = () =>
+      setTimeout(() => {
+        res.writeHead(200, { 'content-type': 'application/json' }).end(
+          JSON.stringify({ id: state.id, root: '/nonexistent', sha: 'abc', dirty: false, designSystem: {} }),
+        );
+      }, state.delay);
+    if (state.held) state.held.push(answer);
+    else answer();
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   return { server, origin: `http://127.0.0.1:${(server.address() as AddressInfo).port}` };
 }
 
-async function session(state: { id: string; delay: number }) {
+async function session(state: LiveState) {
   const a = await fakeLive(state);
   const b = await fakeLive(state);
   const repo = mkdtempSync(path.join(tmpdir(), 'judge-'));
@@ -77,6 +91,11 @@ async function session(state: { id: string; delay: number }) {
 }
 
 const vote = (trial: unknown) => ({ trial, choice: 'left', criteria: {}, reason: '', ms: 10 });
+
+/** Resolves once `ready()` holds, checking every few milliseconds. */
+async function until(ready: () => boolean) {
+  while (!ready()) await new Promise((resolve) => setTimeout(resolve, 2));
+}
 
 test('two verdicts for one trial record it once and do not skip the next', async () => {
   const state = { id: 'run-1', delay: 50 };
@@ -136,18 +155,23 @@ test('a build-info answer that never finishes cannot hold a verdict open', async
 });
 
 test('a next answer that lands while a verdict is recorded cannot replace the build that verdict is checked against', async () => {
-  const state = { id: 'run-1', delay: 0 };
+  const state: LiveState = { id: 'run-1', delay: 0 };
   const s = await session(state);
   try {
     const first = await s.post('/api/next');
     // The live server restarts; a second next for the same trial starts first,
     // then the verdict. The next answers while the verdict is being recorded.
     state.id = 'run-2';
-    state.delay = 100;
+    const held: Array<() => void> = [];
+    state.held = held;
     const again = s.post('/api/next');
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await until(() => held.length === 2); // next's probe of each pane is in, and held
     const verdict = s.post('/api/verdict', vote(first.json.trial));
-    const [late, refused] = await Promise.all([again, verdict]);
+    await until(() => held.length === 4); // the verdict's are in: it is recording
+    held.slice(0, 2).forEach((answer) => answer()); // next answers mid-verdict
+    const late = await again;
+    held.slice(2).forEach((answer) => answer());
+    const refused = await verdict;
     assert.equal(late.status, 409);
     assert.equal(refused.status, 409);
     assert.match(String(refused.json.error), /restarted since this trial loaded/);
