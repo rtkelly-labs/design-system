@@ -811,7 +811,11 @@ async function publish(values) {
     const files = [];
     // A part the manifest calls stored that cannot be fetched is published as
     // `missing`, so the manifest never names an asset that is not there.
-    const missing = (part) => Object.assign(manifest.parts[part], { status: 'missing', release: undefined, asset: undefined, member: undefined });
+    const fetchedLess = [];
+    const missing = (part) => {
+      fetchedLess.push(part);
+      Object.assign(manifest.parts[part], { status: 'missing', release: undefined, asset: undefined, member: undefined });
+    };
     for (const { part, asset } of planned.json) {
       const dir = path.join(work, 'parts', part);
       const found = download(artifactName(part, values.sha), dir) ? walk(dir).filter((f) => f.endsWith('.json') && path.basename(f) !== 'run.json') : [];
@@ -850,7 +854,9 @@ async function publish(values) {
       } catch {
         previous = null;
       }
-      const lost = partsLost(previous, manifest);
+      // An earlier manifest that is listed but cannot be read may store what
+      // this run lost; when this run lost anything, keep it rather than guess.
+      const lost = previous ? partsLost(previous, manifest) : fetchedLess;
       if (lost.length) {
         console.log(`::warning::publish: ${release} already holds ${planned.manifest} storing ${lost.join(', ')}, which this run could not fetch — left as it is.`);
         continue;
@@ -925,7 +931,8 @@ function originRepo() {
  * from `--repo`, else the checkout's `origin`.
  */
 async function resolveCommand(values) {
-  process.env.GITHUB_REPOSITORY ||= values.repo ?? originRepo() ?? '';
+  if (values.repo) process.env.GITHUB_REPOSITORY = values.repo;
+  else process.env.GITHUB_REPOSITORY ||= originRepo() ?? '';
   const first = values.manifest ? JSON.parse(readFileSync(values.manifest, 'utf8')) : null;
   const start = values.sha ?? first?.meta?.sha;
   const found = await resolve(values.part, start, (sha) => (first && sha === start ? first : loadManifest(sha, values.source)));

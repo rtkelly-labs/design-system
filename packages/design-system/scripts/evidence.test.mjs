@@ -343,6 +343,10 @@ describe('tarMember', () => {
     expect(tarMember(gz, 'api/surface/report.d.ts')?.toString()).toBe('export { Button };\n');
     expect(tarMember(gz, deep)?.toString()).toBe('declare const deep: 1;\n');
     expect(tarMember(gz, 'api/surface/missing.d.ts')).toBeNull();
+    // Archives published before members were named hold `./api/…`; still read.
+    const dotted = path.join(tempDir('evidence-tgz-'), 'api.tar.gz');
+    execFileSync('tar', ['-czf', dotted, '-C', stage, '.']);
+    expect(tarMember(readFileSync(dotted), 'api/surface/report.d.ts')?.toString()).toBe('export { Button };\n');
   });
 });
 

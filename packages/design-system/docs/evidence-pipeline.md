@@ -345,7 +345,7 @@ gh api repos/rtkelly-labs/design-system/releases/tags/evidence-2026-W49 \
 # Everything one main commit published
 gh release download evidence-2026-W49 --repo rtkelly-labs/design-system -p '<sha>-*'
 # One part, unpacked
-gh release download evidence-2026-W49 -p '<sha>-snapshots.tar.gz' && tar -xzf <sha>-snapshots.tar.gz snapshots-1/   # the manifest's `member`
+gh release download evidence-2026-W49 -p '<sha>-snapshots.tar.gz' && tar -xzf <sha>-snapshots.tar.gz snapshots-1/   # the manifest's `member`; an archive published before #513 holds ./snapshots-1/
 # A series: dist gzip total per main commit this week
 gh release download evidence-2026-W49 -p '*-bytes.json' -D bytes/
 jq -r '[.meta.sha, .data.dist.totals.all.gzip] | @tsv' bytes/*.json
