@@ -81,6 +81,8 @@ function PaletteCard({ level }: { level: ThemeLevel }) {
 }
 
 const SCALE = ['hero', 'display', 'title', 'lead', 'body', 'caption'] as const;
+/** The type scale, shrunk to fit beside the voices in the wider and the smaller frames. */
+const SCALE_ZOOM: Record<CardFormat, string> = { landscape: '[zoom:0.85]', portrait: '[zoom:1]', square: '[zoom:0.7]' };
 
 function TypeCard({ format }: { format: CardFormat }) {
   return (
@@ -102,8 +104,7 @@ function TypeCard({ format }: { format: CardFormat }) {
         </div>
       </div>
       <div
-        className="flex min-h-0 flex-col justify-between overflow-hidden border-l-2 border-edge-subtle pl-4"
-        style={{ zoom: format === 'landscape' ? 0.85 : format === 'square' ? 0.7 : 1 }}
+        className={`flex min-h-0 flex-col justify-between overflow-hidden border-l-2 border-edge-subtle pl-4 ${SCALE_ZOOM[format]}`}
       >
         {SCALE.map((step) => (
           <div key={step} className="flex items-baseline justify-between gap-3">
@@ -151,12 +152,15 @@ function ComponentsCard({ format }: { format: CardFormat }) {
   );
 }
 
+/** Each Level's mini app, shrunk to fit its share of the frame. */
+const LEVEL_ZOOM: Record<CardFormat, string> = { landscape: '[zoom:0.62]', portrait: '[zoom:0.6]', square: '[zoom:0.44]' };
+
 function LevelsCard({ format }: { format: CardFormat }) {
   return (
     <div className={format === 'landscape' ? '-m-5 grid h-[calc(100%+2.5rem)] grid-cols-2' : '-m-5 flex h-[calc(100%+2.5rem)] flex-col'}>
       {THEME_LEVELS.map((level) => (
         <div key={level} data-theme={level} className="min-h-0 flex-1 overflow-hidden bg-surface-base p-4 text-content-primary">
-          <div style={{ zoom: format === 'landscape' ? 0.62 : format === 'square' ? 0.44 : 0.6 }}>
+          <div className={LEVEL_ZOOM[format]}>
             <MiniApp title={LEVELS[level].label} />
           </div>
         </div>
