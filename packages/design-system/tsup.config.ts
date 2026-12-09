@@ -65,7 +65,7 @@ export default defineConfig({
   format: ['esm'],
   outExtension: () => ({ js: '.js' }),
   // One declaration file for the public entry point, exactly as before, so the
-  // type surface `check:api` reviews is unchanged by the output layout.
+  // type surface the `api` evidence part records is unchanged by the output layout.
   dts: { entry: 'src/index.ts' },
   bundle: true,
   splitting: false,

@@ -47,8 +47,25 @@ concurrency:
   group: reports-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# `actions: read` lets the evidence plan confirm a merge base's artifact still
+# exists before pointing at it; without it the plan falls back on the base
+# manifest's age.
 permissions:
   contents: read
+  actions: read
+
+# The commit evidence is filed under — see ci.yml. On a tag build this is the
+# tagged commit, which is what `publish` downloads by.
+env:
+  EVIDENCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  # Two tiers (docs/evidence-pipeline.md): a pull request's or the merge
+  # queue's artifacts are the only copy, kept 14 days; main's are a convenience
+  # on the run page for 7, because `evidence-archive.yml` publishes them as
+  # release assets that do not expire.
+  EVIDENCE_RETENTION: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 14 || 7 }}
+  # Which weekly release a main commit's evidence goes to is its commit time's
+  # ISO week; the manifest records it so the archive and readers agree.
+  EVIDENCE_COMMIT_TIME: ${{ github.event.head_commit.timestamp }}
 
 jobs:
   build:
@@ -105,19 +122,71 @@ jobs:
           pnpm typecheck
           pnpm test
 
+      # The `reports` evidence part (docs/evidence-pipeline.md). Hashed on the
+      # two HTML files' bytes, which are deterministic, and on which PDFs
+      # exist but not their bytes, which carry a CreationDate: a set whose
+      # print failed is a different set from the complete one, so a later run
+      # never points `sameAs` at it. Main and tags store it; a pull request
+      # whose set equals its merge base's uploads nothing and the manifest
+      # says `sameAs`.
+      - name: Evidence Plan
+        id: plan
+        if: success() || failure()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          node packages/design-system/scripts/evidence.mjs plan --source reports
+          --dir evidence/fragments
+          --part reports=packages/design-system-report/reports
+          --exclude '^(?!(manifesto|compendium)\.(html|pdf)$)'
+          --name-only '\.pdf$'
+
+      # Staged into one folder and uploaded as that folder, so the artifact's
+      # layout is fixed — `manifesto.{html,pdf}`, `compendium.{html,pdf}` at its
+      # root. Several `path:` lines root an artifact at their common ancestor,
+      # which in this container can be `/`.
+      - name: Stage Reports
+        if: (success() || failure()) && steps.plan.outputs.store-reports != 'false'
+        run: |
+          mkdir -p evidence/reports
+          for file in manifesto.html manifesto.pdf compendium.html compendium.pdf; do
+            [ -f "packages/design-system-report/reports/${file}" ] && cp "packages/design-system-report/reports/${file}" evidence/reports/
+          done
+          ls -l evidence/reports
+
       # Named for the commit, not the run, so a tag build and a main build of the
-      # same commit are the same artifact.
+      # same commit are the same artifact. Uploaded from a failed run too, with
+      # whatever rendered. `publish` downloads it by the same name.
       - name: Upload Reports
+        if: (success() || failure()) && steps.plan.outputs.store-reports != 'false'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: reports-${{ github.sha }}
-          path: |
-            packages/design-system-report/reports/manifesto.html
-            packages/design-system-report/reports/manifesto.pdf
-            packages/design-system-report/reports/compendium.html
-            packages/design-system-report/reports/compendium.pdf
+          name: evidence-reports-${{ env.EVIDENCE_SHA }}
+          path: evidence/reports/
+          if-no-files-found: ${{ job.status == 'success' && 'error' || 'warn' }}
+          retention-days: ${{ env.EVIDENCE_RETENTION }}
+          overwrite: true
+
+      - name: Evidence Manifest
+        if: success() || failure()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          node packages/design-system/scripts/evidence.mjs manifest --source reports
+          --fragments evidence/fragments --out evidence/manifest.json --run-artifacts
+
+      - name: Upload Manifest
+        if: success() || failure()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: evidence-manifest-reports-${{ env.EVIDENCE_SHA }}
+          path: evidence/manifest.json
+          retention-days: ${{ env.EVIDENCE_RETENTION }}
           if-no-files-found: error
-          retention-days: 30
+          overwrite: true
 
   # Only for a version tag. Runs on a bare runner: `gh` is there, Chromium is
   # not needed, and the one permission this workflow ever raises is scoped to
@@ -135,7 +204,7 @@ jobs:
       - name: Download Reports
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          name: reports-${{ github.sha }}
+          name: evidence-reports-${{ env.EVIDENCE_SHA }}
           path: reports
 
       # Versioned names, so several releases' files can sit side by side and a

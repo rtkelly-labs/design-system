@@ -129,8 +129,9 @@ nobody thought to write.
 
 `src/public-api.types.test.tsx` is the type-level counterpart. Its
 `expectTypeOf` assertions and `@ts-expect-error` negatives pin promises a
-consumer builds on: narrowing, ref element types, rejected props. `check:api`
-sees the text of the surface; this file sees what that text allows.
+consumer builds on: narrowing, ref element types, rejected props. The `api`
+evidence part records the text of the surface; this file sees what that text
+allows, and it is the gate of the two.
 
 ## 🧬 Mutation testing
 

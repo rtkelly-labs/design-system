@@ -73,7 +73,8 @@ wanted, the discipline below keeps it cheap.
   keeps the two vocabularies distinct, so `SYSTEM_LEVEL` still maps two media states onto two
   names that are neither of them. Only `levelsByPolarity` comes out, and only for having had
   zero callers since it was written. Still a **breaking change** in `0.5.0` — `THEME_LEVELS`
-  changes shape — and the `api/index.d.ts` diff is where it is reviewed.
+  changes shape — and the `api/index.d.ts` diff was where it was reviewed (today the `api`
+  evidence part's diff shows it).
 - **`palette` is a per-Level Group**, exactly like `surface`, `text` and `accent`. It is not a
   global constant with per-Level overrides, because that shape is the rejected third option.
 - **Every hue is authored twice**, once per Level, and this is the accepted cost. It is the

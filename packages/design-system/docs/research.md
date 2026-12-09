@@ -64,8 +64,8 @@ token names and their meaning, generated CSS custom properties, supported theme 
 **accessibility behaviour**, and documented DOM or styling hooks — so renaming a token or changing a
 keyboard interaction is a breaking change.
 
-**What it means here.** `pnpm check:api` gates `api/index.d.ts`, which is the TypeScript surface
-only. We emit 83 `--ds-*` custom properties with no committed baseline, so a rename is invisible to
+**What it means here.** The `api` evidence part records the TypeScript surface per commit and
+diffs it on every pull request — the TypeScript surface only, and as data rather than a gate. We emit 83 `--ds-*` custom properties with no committed baseline, so a rename is invisible to
 every gate. And under the accessibility-behaviour clause, changing `CodeTabs`' keyboard model is a
 breaking change — which is awkward for [#163](https://github.com/rtkelly-labs/design-system/issues/163),
 because nothing currently records what that model is.
