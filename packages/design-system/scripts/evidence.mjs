@@ -44,7 +44,7 @@
  *   node scripts/evidence.mjs prune --report <dir> --base-sha <sha> --out <dir>
  *   node scripts/evidence.mjs publish --run-id <id> --sha <sha> --timestamp <iso>
  *     Main only; needs `contents: write` and `gh`.
- *   node scripts/evidence.mjs resolve --part <part> (--sha <main sha> | --manifest <file>) [--source ci]
+ *   node scripts/evidence.mjs resolve --part <part> (--sha <main sha> | --manifest <file>) [--source ci] [--repo owner/name]
  *
  * Node built-ins only (plus `gh` and `tar` for `publish`): the manifest and
  * archive jobs run it without an install.
@@ -68,7 +68,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { gunzipSync } from 'node:zlib';
+import { gunzipSync, inflateRawSync } from 'node:zlib';
 
 /** Bumped when a part's or the manifest's shape changes incompatibly. */
 export const SCHEMA = 2;
@@ -95,11 +95,11 @@ export const KNOWN_PARTS = {
     ...shards('playwright-report', { dedupe: false, job: 'visual', what: 'Playwright HTML report — only when the shard failed' }),
   },
   reports: {
-    reports: { dedupe: true, job: 'build', what: 'Design Manifesto and Component Compendium, HTML and PDF; hashed on the HTML (the PDF carries a CreationDate)' },
+    reports: { dedupe: true, job: 'build', what: 'Design Manifesto and Component Compendium, HTML and PDF; hashed on the HTML and on which PDFs exist (a PDF carries a CreationDate)' },
   },
   walkthrough: {
     walkthrough: { dedupe: true, job: 'walkthrough', what: 'every story on every level, Playwright HTML report; a PR stores only captures its base lacks' },
-    'walkthrough-index': { dedupe: false, json: true, job: 'walkthrough', what: 'the walkthrough capture listing (content digests) and run summary' },
+    'walkthrough-index': { dedupe: false, json: true, job: 'walkthrough', what: 'the walkthrough capture listing (content digests), which capture each story shows on each level, and run summary' },
   },
 };
 const partInfo = (part) => Object.values(KNOWN_PARTS).find((parts) => part in parts)?.[part] ?? {};
@@ -203,6 +203,21 @@ export function writePart(file, part, data, env = process.env) {
   writeFileSync(file, `${JSON.stringify(envelope(part, data, env), null, 2)}\n`);
 }
 
+/**
+ * `writePart` for a script that is also a gate (`check:import-graph`): an
+ * evidence directory that cannot be written is a warning, never the gate's
+ * verdict. Returns whether the part was written.
+ */
+export function writePartSafely(file, part, data, env = process.env) {
+  try {
+    writePart(file, part, data, env);
+    return true;
+  } catch (error) {
+    console.log(`::warning::evidence ${part}: not written to ${file}: ${error.message}`);
+    return false;
+  }
+}
+
 function walk(dir) {
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
@@ -215,14 +230,15 @@ function walk(dir) {
 
 /**
  * A directory's content as one hash: sha256 over every `path\tsha256` line,
- * paths relative and sorted. `exclude` drops files that carry a timestamp (a
- * PDF's CreationDate) from the identity.
+ * paths relative and sorted. `exclude` drops files from the identity;
+ * `nameOnly` keeps a file's presence in it but not its bytes — a PDF carries a
+ * CreationDate, but a report set missing its PDF is not the complete set.
  */
-export function hashDirectory(dir, { exclude = () => false } = {}) {
+export function hashDirectory(dir, { exclude = () => false, nameOnly = () => false } = {}) {
   const files = walk(dir)
     .map((full) => path.relative(dir, full).split(path.sep).join('/'))
     .filter((rel) => !exclude(rel))
-    .map((rel) => ({ path: rel, sha256: sha256(readFileSync(path.join(dir, rel))) }));
+    .map((rel) => ({ path: rel, sha256: nameOnly(rel) ? 'present' : sha256(readFileSync(path.join(dir, rel))) }));
   const listing = files.map((f) => `${f.path}\t${f.sha256}`).join('\n');
   return { hash: `sha256:${sha256(listing)}`, files };
 }
@@ -564,6 +580,7 @@ async function plan(values) {
   const full = values.full || storesEverything();
   const sha = evidenceSha(process.env, event);
   const exclude = values.exclude ? (rel) => new RegExp(values.exclude).test(rel) : undefined;
+  const nameOnly = values['name-only'] ? (rel) => new RegExp(values['name-only']).test(rel) : undefined;
   const wanted = [...pairs(values.part).map(([p, t]) => [p, t, true]), ...pairs(values.always).map(([p, t]) => [p, t, false])];
 
   let base = null;
@@ -579,11 +596,16 @@ async function plan(values) {
   if (base) output('base-sha', base.sha);
   let any = false;
   for (const [part, target, dedupe] of wanted) {
-    const decision = planPart({ part, hash: hashOf(target, { exclude }), full, dedupe, base });
+    const decision = planPart({ part, hash: hashOf(target, { exclude, nameOnly }), full, dedupe, base });
     // Only an ephemeral run stores a partial set; main always stores in full.
+    // `complement-<part>` is set only when the base's full set durably exists,
+    // so a step that prunes has something the pruned captures resolve from.
     if (decision.status === 'stored' && dedupe && base && values.complement && tierOf(eventName) === 'ephemeral') {
       const complement = complementTarget(part, base);
-      if (complement) decision.complementOf = complement;
+      if (complement) {
+        decision.complementOf = complement;
+        output(`complement-${part}`, complement.sha);
+      }
     }
     writeFileSync(path.join(values.dir, `${part}.json`), `${JSON.stringify({ ...decision, dedupe }, null, 2)}\n`);
     output(`store-${part}`, String(decision.store));
@@ -625,10 +647,69 @@ async function manifest(values) {
 }
 
 /**
+ * The entries of a zip archive, by name. Enough of the format for what
+ * Playwright's HTML reporter embeds: stored or deflated entries, sizes from
+ * the central directory.
+ */
+export function unzip(zip) {
+  const eocd = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  if (eocd < 0) throw new Error('not a zip archive');
+  const entries = new Map();
+  let at = zip.readUInt32LE(eocd + 16);
+  for (let i = 0, count = zip.readUInt16LE(eocd + 10); i < count; i++) {
+    if (zip.readUInt32LE(at) !== 0x02014b50) throw new Error('corrupt zip central directory');
+    const method = zip.readUInt16LE(at + 10);
+    const size = zip.readUInt32LE(at + 20);
+    const nameLength = zip.readUInt16LE(at + 28);
+    const local = zip.readUInt32LE(at + 42);
+    const name = zip.subarray(at + 46, at + 46 + nameLength).toString('utf8');
+    const start = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28);
+    const body = zip.subarray(start, start + size);
+    entries.set(name, method === 8 ? inflateRawSync(body) : Buffer.from(body));
+    at += 46 + nameLength + zip.readUInt16LE(at + 30) + zip.readUInt16LE(at + 32);
+  }
+  return entries;
+}
+
+/**
+ * Which capture each story shows on each level, read from the report's own
+ * `index.html` (the reporter embeds its data there as a base64 zip). The
+ * capture listing alone cannot see a renamed story, or two stories whose
+ * renders swap: the set of captures is the same, what the report says they
+ * are is not. Only titles and attachment names — no timings, no status — so it
+ * is as stable as the captures are. Null when the report is not there or not
+ * in a shape this reads: the listing then stands alone.
+ */
+export function walkthroughStories(reportDir) {
+  try {
+    const html = readFileSync(path.join(reportDir, 'index.html'), 'utf8');
+    const embedded = /data:application\/zip;base64,([A-Za-z0-9+/=]+)/.exec(html);
+    if (!embedded) return null;
+    const entries = unzip(Buffer.from(embedded[1], 'base64'));
+    const report = JSON.parse(entries.get('report.json').toString('utf8'));
+    const stories = {};
+    for (const { fileId } of report.files) {
+      for (const test of JSON.parse(entries.get(`${fileId}.json`).toString('utf8')).tests) {
+        const result = test.results.at(-1);
+        const captures = {};
+        for (const attachment of result?.attachments ?? []) {
+          if (attachment.path?.startsWith('data/')) captures[attachment.name] = attachment.path.slice('data/'.length);
+        }
+        stories[[...test.path, test.title].join(' › ')] = captures;
+      }
+    }
+    return Object.fromEntries(Object.entries(stories).sort(([a], [b]) => a.localeCompare(b)));
+  } catch {
+    return null;
+  }
+}
+
+/**
  * The walkthrough report's captures, by content. Playwright's HTML reporter
  * writes each attachment to `data/<sha1 of its bytes>.<ext>`, so the file
  * names *are* a content-addressed set: a capture that did not change has the
- * same name on the PR and on its base.
+ * same name on the PR and on its base. `stories` says which story and level
+ * each capture is; it is part of the identity, never of what a PR prunes.
  */
 export function walkthroughIndex(reportDir, runFile = path.join(reportDir, 'run.json')) {
   const data = path.join(reportDir, 'data');
@@ -643,7 +724,7 @@ export function walkthroughIndex(reportDir, runFile = path.join(reportDir, 'run.
       stats = null;
     }
   }
-  return { captures, totals: { files: captures.length, bytes: captures.reduce((sum, c) => sum + c.bytes, 0) }, stats };
+  return { captures, stories: walkthroughStories(reportDir), totals: { files: captures.length, bytes: captures.reduce((sum, c) => sum + c.bytes, 0) }, stats };
 }
 
 /** Which captures a PR must store: the ones its base's index does not already hold. */
@@ -655,7 +736,7 @@ export function capturesToKeep(index, baseIndex) {
 function walkthroughIndexCommand(values) {
   const index = walkthroughIndex(values.report, values.run);
   // The hash should say "these captures", not "this run": stats carry timings.
-  const data = { captures: index.captures, totals: index.totals };
+  const data = { captures: index.captures, stories: index.stories, totals: index.totals };
   mkdirSync(path.dirname(values.out), { recursive: true });
   writeFileSync(values.out, `${JSON.stringify({ ...envelope('walkthrough-index', data), stats: index.stats }, null, 2)}\n`);
   console.log(`walkthrough: ${index.totals.files} captures, ${index.totals.bytes} bytes`);
@@ -747,7 +828,9 @@ async function publish(values) {
         if (!download(artifactName(part, values.sha), path.join(stage, part))) missing(part);
       }
       if (!walk(stage).length) continue;
-      run('tar', ['-czf', path.join(work, asset), '-C', stage, '.']);
+      // Members named, not `.`: the archive holds `snapshots-1/…`, exactly the
+      // `member` the manifest records, rather than `./snapshots-1/…`.
+      run('tar', ['-czf', path.join(work, asset), '-C', stage, ...readdirSync(stage).sort()]);
       files.push(path.join(work, asset));
     }
     const manifestFile = path.join(work, planned.manifest);
@@ -757,6 +840,22 @@ async function publish(values) {
     // Counted through the paginated assets endpoint, so nothing near the limit is truncated.
     const id = run('gh', ['api', `repos/${repo}/releases/tags/${release}`, '--jq', '.id']).trim();
     const existing = new Set(run('gh', ['api', '--paginate', `repos/${repo}/releases/${id}/assets?per_page=100`, '--jq', '.[].name']).split('\n').filter(Boolean));
+    // A retry that fetched less than an earlier publish of this sha must not
+    // replace it: other commits' `sameAs` may point into what it would drop.
+    if (existing.has(planned.manifest)) {
+      const published = await fetchAsset(release, planned.manifest);
+      let previous = null;
+      try {
+        previous = published ? JSON.parse(published.toString('utf8')) : null;
+      } catch {
+        previous = null;
+      }
+      const lost = partsLost(previous, manifest);
+      if (lost.length) {
+        console.log(`::warning::publish: ${release} already holds ${planned.manifest} storing ${lost.join(', ')}, which this run could not fetch — left as it is.`);
+        continue;
+      }
+    }
     const adding = [...files, manifestFile].map((f) => path.basename(f)).filter((name) => !existing.has(name)).length;
     if (existing.size + adding > RELEASE_ASSET_LIMIT) {
       console.log(
@@ -770,6 +869,19 @@ async function publish(values) {
     gh(['release', 'upload', release, manifestFile, '--clobber']);
     console.log(`publish: ${release} ← ${[...files, manifestFile].map((f) => path.basename(f)).join(', ')} (${existing.size + adding} assets)`);
   }
+}
+
+/**
+ * The parts an already published manifest stores that a new one for the same
+ * commit does not — what replacing it would lose. An unreadable published
+ * manifest loses nothing worth keeping.
+ */
+export function partsLost(published, next) {
+  if (!published?.parts) return [];
+  return Object.entries(published.parts)
+    .filter(([part, entry]) => entry.status === 'stored' && entry.asset && next.parts?.[part]?.status !== 'stored')
+    .map(([part]) => part)
+    .sort();
 }
 
 /** Create the week's prerelease if it is missing; two archive runs may race to do it. */
@@ -793,12 +905,27 @@ function ensureRelease(gh, release, sha) {
   }
 }
 
+/** `owner/name` from a GitHub remote URL (ssh, scp-like or https), or null. */
+export function repoFromRemote(url) {
+  return /github\.com[:/]+([^/\s]+\/[^/\s]+?)(?:\.git)?\/?$/.exec(url?.trim() ?? '')?.[1] ?? null;
+}
+
+function originRepo() {
+  try {
+    return repoFromRemote(execFileSync('git', ['remote', 'get-url', 'origin'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
+  } catch {
+    return null;
+  }
+}
+
 /**
  * `--manifest <file>` starts from a manifest on disk — a PR's, downloaded from
  * its run, since only main commits are published. Every hop after the first is
- * a main commit, read from its release.
+ * a main commit, read from its release. Outside Actions the repository comes
+ * from `--repo`, else the checkout's `origin`.
  */
 async function resolveCommand(values) {
+  process.env.GITHUB_REPOSITORY ||= values.repo ?? originRepo() ?? '';
   const first = values.manifest ? JSON.parse(readFileSync(values.manifest, 'utf8')) : null;
   const start = values.sha ?? first?.meta?.sha;
   const found = await resolve(values.part, start, (sha) => (first && sha === start ? first : loadManifest(sha, values.source)));
@@ -815,6 +942,8 @@ async function main() {
       part: { type: 'string', multiple: true },
       always: { type: 'string', multiple: true },
       exclude: { type: 'string' },
+      'name-only': { type: 'string' },
+      repo: { type: 'string' },
       full: { type: 'boolean', default: false },
       complement: { type: 'boolean', default: false },
       manifest: { type: 'string' },

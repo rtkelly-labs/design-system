@@ -44,7 +44,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { writePart } from './evidence.mjs';
+import { writePartSafely } from './evidence.mjs';
 import { CASES, bundleCase } from './import-cases.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -137,8 +137,10 @@ if (listing) {
   console.log(`Side-effect-only imports: ${bare.length || 'none'}`);
 }
 
+// Evidence, not part of the verdict: a write that fails warns and the check
+// below still decides on the graph alone.
 if (process.env.EVIDENCE_DIR) {
-  writePart(path.join(process.env.EVIDENCE_DIR, 'import-graph.json'), 'import-graph', {
+  writePartSafely(path.join(process.env.EVIDENCE_DIR, 'import-graph.json'), 'import-graph', {
     cases: census,
     starExports: starred,
     sideEffectOnlyImports: bare,

@@ -218,8 +218,9 @@ and publishes Playwright's own HTML report to
 `walkthrough-report/`. CI attaches it as `evidence-walkthrough-<sha>`: the full
 render set for every `main` commit (or a pointer to the main commit whose set it
 restored, when nothing a story renders changed), and on a pull request only the
-captures its merge base lacks — unzip the base's artifact into the same folder for
-the rest. The [evidence manifest](./evidence-pipeline.md#evidence-per-commit) says which.
+captures its merge base lacks — unpack the base's set (the manifest's
+`complementOf`) first, then the PR's artifact into the same folder on top, so the
+PR's `index.html` is the one you open. The [evidence manifest](./evidence-pipeline.md#evidence-per-commit) says which.
 
 Download it, unzip, open `index.html` — it works straight from `file://`, no
 server needed. `pnpm walkthrough:show` serves it locally.
