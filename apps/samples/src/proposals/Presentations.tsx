@@ -61,7 +61,8 @@ function Cell({
     <section className="flex min-w-0 flex-col">
       <h3 className="m-0 font-mono text-xs font-bold uppercase tracking-widest">{title}</h3>
       <p className="m-0 mt-1 mb-3 text-sm text-content-secondary">{note}</p>
-      <Scope level={level} vars={vars} className="flex-1 border-2 border-edge-strong p-5">
+      {/* Loud is the strong weight; the quiet cells are quiet by their replacements, so `?weight=` changes neither. */}
+      <Scope level={level} vars={vars} weight="strong" className="flex-1 border-2 border-edge-strong p-5">
         {children}
       </Scope>
     </section>

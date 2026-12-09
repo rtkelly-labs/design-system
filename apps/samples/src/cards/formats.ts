@@ -14,5 +14,5 @@ export type CardFormat = keyof typeof CARD_FORMATS;
 export const CARD_FORMAT_IDS = Object.keys(CARD_FORMATS) as CardFormat[];
 
 export function isCardFormat(value: unknown): value is CardFormat {
-  return typeof value === 'string' && value in CARD_FORMATS;
+  return typeof value === 'string' && Object.hasOwn(CARD_FORMATS, value);
 }

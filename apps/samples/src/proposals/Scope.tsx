@@ -12,16 +12,19 @@ import type { ThemeLevel } from '@rtkelly-labs/design-system';
 export function Scope({
   level,
   vars,
+  weight,
   className,
   children,
 }: {
   level: ThemeLevel;
   vars?: Readonly<Record<string, string>>;
+  /** Pins the weight inside, so the page's `?weight=` cannot redraw a comparison that names its own. */
+  weight?: 'strong' | 'quiet';
   className?: string;
   children: ReactNode;
 }) {
   return (
-    <div data-theme={level} style={vars as CSSProperties} className={`bg-surface-base text-content-primary ${className ?? ''}`}>
+    <div data-theme={level} data-weight={weight} style={vars as CSSProperties} className={`bg-surface-base text-content-primary ${className ?? ''}`}>
       {children}
     </div>
   );
