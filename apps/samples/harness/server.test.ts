@@ -6,7 +6,7 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { Experiment } from './experiment.ts';
-import { judge, readVerdict } from './server.ts';
+import { judge, judgeStylesheet, readVerdict } from './server.ts';
 
 const ok = { trial: 3, choice: 'left', criteria: { density: 'same' }, reason: '', ms: 1200 };
 
@@ -155,4 +155,12 @@ test('a next answer that lands while a verdict is recorded cannot replace the bu
   } finally {
     s.close();
   }
+});
+
+test('the judging page is styled by Tailwind compiled from its own markup, on the design system roles', async () => {
+  const css = await judgeStylesheet();
+  // A role utility from judge.html, the ready-state variant judge.js sets, and the level tokens behind them.
+  assert.match(css, /\.bg-surface-raised\s*\{\s*background-color:\s*var\(--color-surface-raised\)/);
+  assert.match(css, /\.group-\\\[\\\.ready\\\]\\:visible/);
+  assert.match(css, /\[data-theme="midnight"\]/);
 });

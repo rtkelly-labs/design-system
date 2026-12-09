@@ -25,7 +25,7 @@ import {
   printCompendiumPdf,
   type ServedVariant,
 } from './capture.ts';
-import { renderCompendiumHtml, renderSummaryCompendiumHtml } from './html.ts';
+import { inlineStyles, renderCompendiumHtml, renderSummaryCompendiumHtml } from './html.ts';
 import {
   DEFAULT_WIDTHS,
   WIDTH_PRESETS,
@@ -296,7 +296,7 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
         const summaryPdfPath = path.join(opts.outDir, 'summary.pdf');
         const summaryJsonPath = path.join(opts.outDir, 'summary.json');
 
-        const summaryHtml = renderSummaryCompendiumHtml({
+        const summaryHtml = await inlineStyles(renderSummaryCompendiumHtml({
           title:
             served.length > 1
               ? 'Samples Compendium — Summary Comparison'
@@ -307,7 +307,7 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
           weights,
           sheets: summarySheets,
           failures: summaryFailures,
-        });
+        }));
         writeFileSync(summaryHtmlPath, summaryHtml, 'utf8');
 
         const summaryJson = buildSummaryJson(summarySheets, variantMeta);
@@ -328,7 +328,7 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
         const detailHtmlPath = path.join(opts.outDir, 'detail.html');
         const detailPdfPath = path.join(opts.outDir, 'detail.pdf');
 
-        const detailHtml = renderCompendiumHtml({
+        const detailHtml = await inlineStyles(renderCompendiumHtml({
           title:
             served.length > 1
               ? 'Samples Compendium — Detail Comparison'
@@ -339,7 +339,7 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
           weights,
           sheets: detailSheets,
           failures,
-        });
+        }));
         writeFileSync(detailHtmlPath, detailHtml, 'utf8');
 
         const { pages } = await printCompendiumPdf(browser, detailHtmlPath, detailPdfPath);

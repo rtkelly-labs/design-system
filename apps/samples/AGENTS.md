@@ -81,6 +81,18 @@ CI is `.github/workflows/samples.yml` (these checks, then the compendium as evid
 10. **Playwright is pinned to the root's version.** CI renders the compendium in the monorepo's
     pinned Playwright image, which carries one Chromium, and `check:governance` fails if
     `pnpm-lock.yaml` here pins another `playwright`. Bump it with the root's, never alone.
+11. **Styling is Tailwind only.** Utilities on the markup: design-system roles where there is a role
+    (`bg-surface-raised`, `text-content-muted`, `border-edge-strong`), arbitrary values where there
+    is not. The one stylesheet is `src/app/globals.css`, the package import. The harness's own pages
+    are outside the Next build, so `harness/tailwind.ts` compiles them with the `compile` API of
+    `tailwindcss` from the classes they ship: the judge's `/judge.css` is built in memory when
+    `pnpm judge` starts, and the compendium inlines its compiled output into each HTML file so the
+    PDF stays self-contained. Neither is written into the checkout. Values computed at runtime (a
+    pane's scale, a plate's height, the alignment overlay `capture.ts` draws into pages under test,
+    which have no Tailwind) stay inline `style`. `harness/no-css.test.ts` (in `pnpm test`) fails on
+    any other stylesheet file, `<style>` element, script-built stylesheet or CSS rule in a string.
+    Its allowlist holds two entries, each with its reason: the compendium's `@page` box, which no
+    utility expresses, and the `<style>` that carries its compiled output.
 
 ## Experiments
 
