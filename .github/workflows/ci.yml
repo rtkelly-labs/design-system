@@ -406,8 +406,9 @@ jobs:
       #
       # `bytes`: shipped CSS, every dist/ file, each consumer import case and
       # each runtime dependency, raw/gzip/brotli. `api`: every declaration file
-      # and the API report as check:api left it, with a diff against the merge
-      # base's report on a pull request.
+      # and the API report generated from that dist/ (scripts/api-report.mjs,
+      # the normalisation check:api compares), with a diff against the merge
+      # base's committed report on a pull request.
       - name: Evidence Bytes
         if: success() || failure()
         continue-on-error: true
