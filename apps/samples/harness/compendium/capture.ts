@@ -156,8 +156,9 @@ const safeSegment = (s: string) => s.replace(/[^A-Za-z0-9._-]+/g, '_');
  * - `uppercaseLabels`: visible text-owning elements rendered in uppercase (`text-transform: uppercase`
  *   or short literal all-caps labels).
  */
-export async function measureDomFacts(page: Page): Promise<PlateFacts> {
-  return page.evaluate(() => {
+export async function measureDomFacts(page: Page, fullPage = true): Promise<PlateFacts> {
+  // A viewport plate shows only the viewport, so its facts count only what intersects it.
+  return page.evaluate((viewportOnly: boolean) => {
     const isTransparent = (color: string): boolean => {
       if (!color || color === 'transparent') return true;
       const m = color.match(/rgba?\([^)]*,\s*([0-9.]+)\s*\)/);
@@ -225,6 +226,9 @@ export async function measureDomFacts(page: Page): Promise<PlateFacts> {
       if (!(node instanceof HTMLElement)) continue;
       const rect = node.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) continue;
+      if (viewportOnly && (rect.bottom <= 0 || rect.right <= 0 || rect.top >= window.innerHeight || rect.left >= window.innerWidth)) {
+        continue;
+      }
 
       const style = getComputedStyle(node);
       if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) {
@@ -302,7 +306,7 @@ export async function measureDomFacts(page: Page): Promise<PlateFacts> {
       offsetShadowElements,
       uppercaseLabels,
     };
-  });
+  }, !fullPage);
 }
 
 /**
@@ -698,7 +702,7 @@ export async function captureAllPlates(browser: Browser, options: CaptureOptions
                     await p.drive(page);
                     await settlePage(page);
                   }
-                  record.facts = await measureDomFacts(page);
+                  record.facts = await measureDomFacts(page, p.fullPage ?? false);
                   record.alignment = await measureDomAlignment(page);
 
                   if (isSummaryPlate) {
