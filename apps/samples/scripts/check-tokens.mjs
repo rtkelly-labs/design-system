@@ -16,12 +16,13 @@ import { fileURLToPath } from 'node:url';
 import { TOKEN_RULES, scanTokenRules } from '@rtkelly-labs/design-system';
 
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src');
-const SKIP = new Set();
+// The one exemption: candidate colours that are not in the package yet (see the file's header and AGENTS.md rule 5).
+const SKIP = new Set(['proposals/candidates.ts']);
 
 function walk(dir, found = []) {
   for (const entry of readdirSync(dir)) {
-    if (SKIP.has(entry)) continue;
     const full = path.join(dir, entry);
+    if (SKIP.has(path.relative(SRC, full).split(path.sep).join('/'))) continue;
     if (statSync(full).isDirectory()) walk(full, found);
     else if (/\.(tsx?|css|mdx)$/.test(entry)) found.push(full);
   }

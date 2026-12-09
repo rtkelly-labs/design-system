@@ -14,6 +14,11 @@ import InboxApp from '@/apps/inbox/app';
 import RepositorySettings from '@/apps/settings/repository-settings';
 import CalendarApp from '@/apps/calendar/app';
 import EditorWorkbench from '@/apps/editor/workbench';
+import AtomicLadder from '@/tiers/AtomicLadder';
+import { CardStage } from '@/cards/CardStage';
+import SketchWarning from '@/proposals/SketchWarning';
+import SketchAccents from '@/proposals/SketchAccents';
+import Presentations from '@/proposals/Presentations';
 
 /** The sample pages, keyed by the slug in `./registry.ts`. */
 const SAMPLE_PAGES: Record<string, () => ReactNode> = {
@@ -46,6 +51,15 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
     </main>
   ),
   'pull-request': () => <PullRequestPage id="main-content" pullRequest={DEFAULT_PULL_REQUEST} />,
+  'atomic-ladder': () => <AtomicLadder />,
+  'card-palette': () => <CardStage card="palette" />,
+  'card-type': () => <CardStage card="type" />,
+  'card-components': () => <CardStage card="components" />,
+  'card-levels': () => <CardStage card="levels" />,
+  'card-status': () => <CardStage card="status" />,
+  'proposal-sketch-warning': () => <SketchWarning />,
+  'proposal-sketch-accents': () => <SketchAccents />,
+  'proposal-presentations': () => <Presentations />,
 };
 
 export function SamplePage({ slug }: { slug: string }) {

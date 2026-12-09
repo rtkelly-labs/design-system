@@ -443,6 +443,114 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
       },
     ],
   },
+  {
+    slug: 'atomic-ladder',
+    paths: [
+      {
+        id: 'default',
+        label: 'atomic-ladder',
+        description: 'The whole page as it loads: a static page with no interactive states.',
+        kind: 'default',
+        fullPage: true,
+      },
+    ],
+  },
+  {
+    slug: 'card-palette',
+    paths: [
+      {
+        id: 'default',
+        label: 'card-palette',
+        description: 'The whole page as it loads: a static page with no interactive states.',
+        kind: 'default',
+        fullPage: true,
+      },
+    ],
+  },
+  {
+    slug: 'card-type',
+    paths: [
+      {
+        id: 'default',
+        label: 'card-type',
+        description: 'The whole page as it loads: a static page with no interactive states.',
+        kind: 'default',
+        fullPage: true,
+      },
+    ],
+  },
+  {
+    slug: 'card-components',
+    paths: [
+      {
+        id: 'default',
+        label: 'card-components',
+        description: 'The whole page as it loads: a static page with no interactive states.',
+        kind: 'default',
+        fullPage: true,
+      },
+    ],
+  },
+  {
+    slug: 'card-levels',
+    paths: [
+      {
+        id: 'default',
+        label: 'card-levels',
+        description: 'The whole page as it loads: a static page with no interactive states.',
+        kind: 'default',
+        fullPage: true,
+      },
+    ],
+  },
+  {
+    slug: 'card-status',
+    paths: [
+      {
+        id: 'default',
+        label: 'card-status',
+        description: 'The whole page as it loads: a static page with no interactive states.',
+        kind: 'default',
+        fullPage: true,
+      },
+    ],
+  },
+  {
+    slug: 'proposal-sketch-warning',
+    paths: [
+      {
+        id: 'default',
+        label: 'proposal-sketch-warning',
+        description: 'The whole page as it loads: a static page with no interactive states.',
+        kind: 'default',
+        fullPage: true,
+      },
+    ],
+  },
+  {
+    slug: 'proposal-sketch-accents',
+    paths: [
+      {
+        id: 'default',
+        label: 'proposal-sketch-accents',
+        description: 'The whole page as it loads: a static page with no interactive states.',
+        kind: 'default',
+        fullPage: true,
+      },
+    ],
+  },
+  {
+    slug: 'proposal-presentations',
+    paths: [
+      {
+        id: 'default',
+        label: 'proposal-presentations',
+        description: 'The whole page as it loads: a static page with no interactive states.',
+        kind: 'default',
+        fullPage: true,
+      },
+    ],
+  },
 ];
 
 export function pathsForSample(slug: string): readonly SamplePath[] {

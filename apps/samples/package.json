@@ -19,6 +19,7 @@
     "lint": "eslint --max-warnings 0 .",
     "check:tokens": "node scripts/check-tokens.mjs",
     "ds": "node scripts/design-system.mjs",
+    "cards": "node scripts/cards.mjs",
     "check:parity": "node scripts/design-system.mjs --parity"
   },
   "dependencies": {
