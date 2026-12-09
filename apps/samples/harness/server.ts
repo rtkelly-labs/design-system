@@ -10,7 +10,7 @@
  */
 
 import { randomUUID } from 'node:crypto';
-import { appendFileSync, createReadStream, mkdirSync } from 'node:fs';
+import { appendFileSync, createReadStream, mkdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import path from 'node:path';
@@ -18,6 +18,7 @@ import type { Experiment, VariantSpec } from './experiment.ts';
 import { schedule, shuffle, cryptoRandom } from './schedule.ts';
 import type { Trial } from './schedule.ts';
 import { serveStatic } from './static.ts';
+import { tailwind, WITH_DESIGN_SYSTEM } from './tailwind.ts';
 import { builtInfo, fetchInfo, prepare, treeState } from './variants.ts';
 import type { BuildInfo } from './variants.ts';
 
@@ -76,7 +77,19 @@ const file = (res: ServerResponse, target: string, type: string) => {
   createReadStream(target).pipe(res);
 };
 
+/**
+ * The judging page's stylesheet: Tailwind compiled from the utilities on
+ * `judge.html` and in `judge.js`, against the installed design system's theme,
+ * so the page sits on the same roles as what it judges. Built when the session
+ * starts and held in memory; there is no stylesheet in the checkout.
+ */
+export function judgeStylesheet(): Promise<string> {
+  const page = ['judge.html', 'judge.js'].map((name) => readFileSync(path.join(PUBLIC, name), 'utf8'));
+  return tailwind(WITH_DESIGN_SYSTEM, page);
+}
+
 export async function judge(experiment: Experiment, repo: string, port = JUDGE_PORT, defaultDesignSystem: string): Promise<Server> {
+  const stylesheet = await judgeStylesheet();
   const prepared = experiment.variants.map((spec) => prepare(spec, repo, defaultDesignSystem));
   const ports = shuffle(VARIANT_PORTS, cryptoRandom);
   const live: Record<string, Live> = {};
@@ -130,9 +143,8 @@ export async function judge(experiment: Experiment, repo: string, port = JUDGE_P
     const url = (req.url ?? '/').split('?')[0];
     if (req.method === 'GET' && url === '/') return file(res, path.join(PUBLIC, 'judge.html'), 'text/html; charset=utf-8');
     if (req.method === 'GET' && url === '/judge.js') return file(res, path.join(PUBLIC, 'judge.js'), 'text/javascript; charset=utf-8');
-    if (req.method === 'GET' && url === '/judge.css') return file(res, path.join(PUBLIC, 'judge.css'), 'text/css; charset=utf-8');
-    if (req.method === 'GET' && url === '/theme.css') {
-      return file(res, path.join(repo, 'node_modules/@rtkelly-labs/design-system/dist/theme.css'), 'text/css; charset=utf-8');
+    if (req.method === 'GET' && url === '/judge.css') {
+      return res.writeHead(200, { 'content-type': 'text/css; charset=utf-8', 'cache-control': 'no-store' }).end(stylesheet);
     }
     if (req.method === 'GET' && url === '/api/session') {
       return json(res, 200, { question: experiment.question, criteria: experiment.criteria, total: queue.length, done: next });

@@ -30,6 +30,8 @@ function mount(frame, src) {
   frame.classList.remove('ready');
   frame.replaceChildren();
   const iframe = document.createElement('iframe');
+  // Hidden until both panes have loaded: `ready()` marks each frame, its `group`.
+  iframe.className = 'invisible block origin-top-left border-0 bg-surface-base group-[.ready]:visible';
   iframe.title = frame.id === 'left-frame' ? 'Left variant' : 'Right variant';
   // Both panes appear together, so load order is not a tell.
   iframe.addEventListener('load', () => {
@@ -116,14 +118,16 @@ function renderCriteria() {
   box.hidden = false;
   for (const name of session.criteria) {
     const row = document.createElement('div');
-    row.className = 'criterion';
+    row.className = 'flex items-center gap-2';
     const label = document.createElement('span');
+    label.className = 'min-w-28';
     label.textContent = name;
     row.append(label);
     for (const [value, text] of [['left', 'Left'], ['same', 'Same'], ['right', 'Right']]) {
       const option = document.createElement('label');
       const input = document.createElement('input');
       input.type = 'radio';
+      input.className = 'mt-[3px] mr-[3px] ml-[5px] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-primary';
       input.name = `c-${name}`;
       input.value = value;
       option.append(input, ` ${text}`);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { renderCompendiumHtml, renderSummaryCompendiumHtml } from './html.ts';
+import { inlineStyles, renderCompendiumHtml, renderSummaryCompendiumHtml } from './html.ts';
 import {
   CONTENT_HEIGHT_MM,
   CONTENT_WIDTH_MM,
@@ -147,10 +147,10 @@ test('paginatePlates puts variants side by side in comparison mode', () => {
   assert.equal(sheets[2]!.levelScope, 'midnight');
 });
 
-test('renderCompendiumHtml includes required plate metadata and no-op weight notice', () => {
+test('renderCompendiumHtml includes required plate metadata and no-op weight notice', async () => {
   const plates = [samplePlate({ level: 'sketch' }), samplePlate({ level: 'midnight' })];
   const sheets = paginatePlates(plates, 1, 2);
-  const html = renderCompendiumHtml({
+  const html = await inlineStyles(renderCompendiumHtml({
     title: 'Samples Compendium',
     variants: [SAMPLE_VARIANT],
     levels: ['sketch', 'midnight'],
@@ -158,9 +158,12 @@ test('renderCompendiumHtml includes required plate metadata and no-op weight not
     weights: ['default'],
     sheets,
     failures: [],
-  });
+  }));
 
   assert.match(html, /@page\s*\{\s*size:\s*A4 portrait;/);
+  // The utilities the markup uses are compiled in, the print variant included.
+  assert.match(html, /\.w-\\\[210mm\\\]\s*\{\s*width:\s*210mm;/);
+  assert.match(html, /@media print\s*\{\s*\.print\\:m-0\s*\{\s*margin:\s*0px;/);
   assert.match(html, /kanban \/ default · sketch/);
   assert.match(html, /git:origin\/main · 0\.21\.0 \(12345678\)/);
   assert.match(html, /weight: no-op/);
