@@ -36,7 +36,7 @@ const PATTERNS: ReadonlyArray<{ name: string; re: RegExp }> = [
     // element name) opening a block whose first entry is a declaration.
     name: 'a CSS rule',
     re: new RegExp(
-      String.raw`(?:^|[\s,}'"\x60>(])(?:[.#][A-Za-z_][\w-]*|\*(?=\s*[{,])|::?[a-z][\w-]*|\[[\w-]+[^\]]*\]|@(?:media|page|font-face|keyframes|supports|layer|container)\b[^{;]*|(?:html|body|main|header|footer|section|article|div|span|p|a|h[1-6]|button|input|textarea|select|label|fieldset|legend|form|table|thead|tbody|tr|th|td|img|ul|ol|li|code|pre)\b)[^{};()=\n]*\{\s*[a-z-]+\s*:(?:[^;{}]|\$\{[^{}]*\})*;`,
+      String.raw`(?:^|[\s,}'"\x60>(])(?:[.#][A-Za-z_][\w-]*|\*(?=\s*[{,])|::?[a-z][\w-]*|\[[\w-]+[^\]]*\]|@(?:media|page|font-face|keyframes|supports|layer|container)\b[^{;]*|(?:html|body|main|header|footer|section|article|div|span|p|a|h[1-6]|button|input|textarea|select|label|fieldset|legend|form|table|thead|tbody|tr|th|td|img|ul|ol|li|code|pre)\b)[^{};()=\n'"]*\{\s*[a-z-]+\s*:(?:[^;{}]|\$\{[^{}]*\})*[;}]`,
       'gm',
     ),
   },
@@ -107,10 +107,12 @@ test('the patterns catch what they are for, and not runtime values', () => {
   assert.deepEqual(names('`html, body { margin: 0; }`'), ['a CSS rule']);
   assert.deepEqual(names('@media print {\n  .sheet { margin: 0; }\n}'), ['a CSS rule']);
   assert.deepEqual(names('button:disabled { opacity: 0.4; }'), ['a CSS rule']);
+  assert.deepEqual(names('.a { color: red }'), ['a CSS rule']);
   assert.deepEqual(names('.sheet {\n  width: ${A4_WIDTH_MM}mm;\n}'), ['a CSS rule']);
   assert.deepEqual(names("iframe.style.width = `${w}px`;"), []);
   assert.deepEqual(names('<img style="max-height:12mm" />'), []);
   assert.deepEqual(names('export interface Facts {\n  title: string;\n}'), []);
   assert.deepEqual(names("fetch(url, { method: 'POST', headers: { a: 'b' } });"), []);
   assert.deepEqual(names('if (x) { y = 1; }'), []);
+  assert.deepEqual(names("page.getByRole('button', { name: 'Save' })"), []);
 });
