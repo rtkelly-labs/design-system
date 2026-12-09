@@ -12,6 +12,12 @@ client boundaries, SSR and hydration are tested against the package's built
 `dist/`, so a change that passes every package gate but breaks a consumer fails the
 `site` job in `ci.yml`.
 
+Its examples are single components and full pages written for the docs. Whole product
+pages (a Kanban board, an inbox, settings, a calendar, an editor workbench) live beside it in
+[`apps/samples`](../samples/AGENTS.md), which installs the package as a packed tarball and
+prints them as the samples compendium. A docs page that needs an application-scale example
+should point there rather than grow a second copy.
+
 Package manager is **pnpm** (`node >=22`). See the [root README](../../README.md)
 for the workspace, and [`packages/design-system/AGENTS.md`](../../packages/design-system/AGENTS.md)
 for the rules the site follows as a consumer: Base UI is the only interaction

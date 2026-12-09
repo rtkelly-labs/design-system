@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" data-theme="midnight" class="h-full leading-[normal]">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blind trial</title>
+    <link rel="stylesheet" href="/judge.css" />
+    <script type="module" src="/judge.js"></script>
+  </head>
+  <body class="m-0 grid h-full grid-rows-[auto_1fr_auto] bg-surface-sunken text-content-primary">
+    <header class="flex items-baseline justify-between gap-4 border-b-2 border-edge-strong bg-surface-raised px-4 py-2">
+      <h1 id="question" class="m-0 font-display text-[1.125rem] font-bold">Loading…</h1>
+      <span id="progress" class="text-content-muted tabular-nums" aria-live="polite"></span>
+    </header>
+    <main class="grid min-h-0 grid-cols-2 gap-3 p-3" aria-label="The two variants">
+      <section class="relative overflow-hidden border-2 border-edge-strong bg-surface-base" aria-label="Left"><div class="group absolute inset-0" id="left-frame"></div></section>
+      <section class="relative overflow-hidden border-2 border-edge-strong bg-surface-base" aria-label="Right"><div class="group absolute inset-0" id="right-frame"></div></section>
+    </main>
+    <form class="grid gap-2 border-t-2 border-edge-strong bg-surface-raised px-4 pt-3 pb-4" id="vote">
+      <fieldset id="criteria" class="flex flex-wrap gap-x-6 gap-y-2 border border-edge-default px-3 py-2" hidden>
+        <legend class="px-1 text-content-secondary">Per criterion (optional)</legend>
+      </fieldset>
+      <label class="grid gap-1 text-content-secondary">
+        <span>Why (optional)</span>
+        <textarea id="reason" class="resize-y border-2 border-edge-default bg-surface-base p-2 text-content-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-primary" rows="2" maxlength="2000"></textarea>
+      </label>
+      <div class="grid grid-cols-[1fr_auto_1fr] gap-3">
+        <button type="submit" name="choice" value="left" id="pick-left" class="cursor-pointer border-2 border-edge-strong px-4 py-3 font-bold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-primary disabled:cursor-wait disabled:opacity-40 bg-accent-primary text-content-inverse" disabled>◀ Left is better</button>
+        <button type="button" id="skip" class="cursor-pointer border-2 border-edge-strong px-4 py-3 font-bold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-primary disabled:cursor-wait disabled:opacity-40 bg-transparent text-content-secondary">Skip (a pane is broken)</button>
+        <button type="submit" name="choice" value="right" id="pick-right" class="cursor-pointer border-2 border-edge-strong px-4 py-3 font-bold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-primary disabled:cursor-wait disabled:opacity-40 bg-accent-primary text-content-inverse" disabled>Right is better ▶</button>
+      </div>
+      <p class="m-0 text-[0.875rem] text-content-muted">← and → vote when the reason box is not focused. Enter moves on after the reveal.</p>
+    </form>
+    <div id="reveal" class="fixed inset-0 grid place-items-center bg-surface-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="reveal-title">
+      <div class="max-w-xl border-2 border-edge-strong bg-surface-raised p-6">
+        <h2 id="reveal-title" class="mt-0 mb-[0.83em] text-[1.5em] font-bold">Reveal</h2>
+        <p id="reveal-body" class="my-4"></p>
+        <button type="button" id="next" class="cursor-pointer border-2 border-edge-strong px-4 py-3 font-bold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-primary disabled:cursor-wait disabled:opacity-40 bg-accent-primary text-content-inverse">Next trial</button>
+      </div>
+    </div>
+  </body>
+</html>

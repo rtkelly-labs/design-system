@@ -20,6 +20,9 @@
     "manifesto": "pnpm --filter @rtkelly-labs/design-system-report manifesto",
     "site": "pnpm --filter @rtkelly-labs/design-system build && pnpm --filter @rtkelly-labs/design-system-site dev",
     "site:build": "pnpm --filter @rtkelly-labs/design-system build && pnpm --filter @rtkelly-labs/design-system-site build",
+    "samples:install": "pnpm -C apps/samples ds",
+    "samples": "pnpm -C apps/samples dev",
+    "samples:compendium": "pnpm -C apps/samples compendium",
     "build:deploy": "node scripts/assemble-deploy.mjs",
     "serve:deploy": "node scripts/serve-deploy.mjs"
   }

@@ -1,0 +1,202 @@
+name: Samples
+
+# The whole-page samples in apps/samples, built against the design-system
+# packed from this same commit, and their compendium kept as evidence.
+#
+# The samples install the package as a packed tarball, never a workspace link
+# (ADR 0013): `node scripts/design-system.mjs` builds packages/design-system,
+# `npm pack`s it and installs the tarball into the samples' own pnpm root, so a
+# `files` allow-list gap or a second React fails here the way it would for an
+# npm consumer. The root install comes first only because building the package
+# needs it; the samples have their own lockfile and their own install.
+#
+# What gates and what does not:
+#   - lint, the colour scanner at budget zero, typecheck, the harness tests and
+#     the static export are ordinary checks: red here means the samples, or the
+#     package as a consumer sees it, are broken.
+#   - the compendium is evidence, never a gate (rule 5): its step and its
+#     upload are `continue-on-error`. A PR carries the summary edition; `main`
+#     and a dispatch carry both editions.
+#
+# Required: ci.yml calls this as its `samples` job and `verify` (the `ci`
+# check) fails when it does. The examples are documentation, so they must build
+# and work on every change, not only on changes to their own folder.
+#
+# Dispatch packs any design-system ref instead of this commit (`design_system`),
+# and with `compare` renders a side-by-side compendium of the two.
+
+on:
+  # Called by ci.yml as its `samples` job, on every pull request, push to main
+  # and merge-queue commit: the samples are part of the required `ci` check.
+  # No path filter: a required check that does not run leaves the PR waiting.
+  workflow_call:
+    inputs:
+      design_system:
+        type: string
+        required: false
+        default: ''
+      compare:
+        type: string
+        required: false
+        default: ''
+      edition:
+        type: string
+        required: false
+        default: ''
+  workflow_dispatch:
+    inputs:
+      design_system:
+        description: 'Design-system branch, tag or sha to pack (empty: this commit)'
+        required: false
+        default: ''
+      compare:
+        description: 'Optional second design-system ref: the compendium shows both, plate by plate'
+        required: false
+        default: ''
+      edition:
+        description: 'Compendium edition'
+        type: choice
+        options:
+          - both
+          - summary
+          - detail
+        default: both
+
+# No concurrency group of its own: when ci.yml calls it, ci.yml's group
+# governs, and a second group here would let `regression`'s full run cancel the
+# smoke run's samples job (or the reverse) — a required job cancelled.
+
+permissions:
+  contents: read
+
+env:
+  # The evidence naming rule (packages/design-system/docs/evidence-pipeline.md,
+  # "Evidence per commit"): the PR head on a pull request, not the merge commit
+  # GitHub tests; `github.sha` everywhere else.
+  EVIDENCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  # Pull requests are the ephemeral tier (14 days). Until the evidence archive
+  # (#512) publishes `main`'s parts as release assets, `main` keeps its own
+  # artifact for 30 days; when it lands, add this part to the archive's list and
+  # drop `main` to the archive's 7.
+  EVIDENCE_RETENTION: ${{ github.event_name == 'pull_request' && 14 || 30 }}
+  # Summary on a pull request; both editions on `main`; the input on dispatch.
+  EDITION: ${{ inputs.edition || (github.event_name == 'pull_request' && 'summary' || 'both') }}
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    # The compendium renders, so the whole job runs in the pinned image: one
+    # install serves the checks and the capture. `check:governance` holds every
+    # rendering job to this image, at the root lockfile's Playwright, and the
+    # samples' own lockfile to the same version, so the image's one Chromium is
+    # the one their playwright looks for.
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --ipc=host --init
+    defaults:
+      run:
+        shell: bash
+    # ~1m root install and package build, ~1m samples install and export,
+    # ~1m summary capture; detail roughly doubles the capture. A compare run
+    # builds two more worktrees.
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # The container is root over a runner-owned checkout: without this, git
+      # refuses the workspace, and the packing script and build-info both ask it
+      # for the commit.
+      - name: Trust the Workspace
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      # Packs the package and installs the tarball, as `pnpm samples:install` does locally.
+      # The lockfile's design-system entry moves with every package change, so
+      # this install is not frozen (apps/samples/AGENTS.md, "The lockfile's
+      # design-system entry moves").
+      - name: Install Samples
+        working-directory: apps/samples
+        env:
+          DESIGN_SYSTEM: ${{ inputs.design_system }}
+        run: |
+          set -euo pipefail
+          if [ -n "${DESIGN_SYSTEM}" ]; then
+            node scripts/design-system.mjs "git:${DESIGN_SYSTEM}"
+          else
+            node scripts/design-system.mjs local
+          fi
+
+      - name: Lint
+        working-directory: apps/samples
+        run: pnpm lint
+
+      - name: Colour by role
+        working-directory: apps/samples
+        run: pnpm check:tokens
+
+      - name: Typecheck
+        working-directory: apps/samples
+        run: pnpm typecheck
+
+      - name: Harness tests
+        working-directory: apps/samples
+        run: pnpm test
+
+      - name: Static export
+        working-directory: apps/samples
+        run: pnpm build
+
+      # Evidence from here down: nothing below can fail the run.
+      # `continue-on-error` does not survive the job's own timeout: a capture
+      # that stalls past `timeout-minutes` cancels the job, and a cancelled
+      # `build` fails `ci` and the release train. So every evidence step has its
+      # own budget, and the largest path (compared capture, stage, upload: 17m)
+      # leaves the checks above, ~2m on a normal run, 8m of the job's 25.
+      - name: Compendium
+        if: ${{ !inputs.compare }}
+        continue-on-error: true
+        timeout-minutes: 8
+        working-directory: apps/samples
+        run: pnpm compendium --edition "${EDITION}" --no-build
+
+      - name: Compendium, compared
+        if: ${{ inputs.compare }}
+        continue-on-error: true
+        timeout-minutes: 12
+        working-directory: apps/samples
+        env:
+          HEAD_SOURCE: ${{ inputs.design_system != '' && format('git:{0}', inputs.design_system) || 'local' }}
+          COMPARE: ${{ inputs.compare }}
+        run: pnpm compendium --edition "${EDITION}" --variant "head=${HEAD_SOURCE}" --variant "compare=git:${COMPARE}"
+
+      # One folder, one fixed layout (the staging rule in evidence-pipeline.md):
+      # the compendium as written, plus what was installed and built.
+      - name: Stage Evidence
+        if: success() || failure()
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          stage=temp/evidence/samples-compendium
+          rm -rf "${stage}"
+          mkdir -p "${stage}"
+          cp -R apps/samples/compendium/. "${stage}/"
+          cp apps/samples/temp/design-system.json "${stage}/design-system.json"
+          cp apps/samples/public/build-info.json "${stage}/build-info.json"
+          find "${stage}" -maxdepth 1 | sort
+
+      - name: Upload Evidence
+        if: success() || failure()
+        continue-on-error: true
+        timeout-minutes: 3
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: evidence-samples-compendium-${{ env.EVIDENCE_SHA }}
+          path: temp/evidence/samples-compendium
+          if-no-files-found: error
+          retention-days: ${{ env.EVIDENCE_RETENTION }}

@@ -95,9 +95,10 @@ cost real time:
    advances the pointer even when the SHAs already match. `pnpm release:train --dry-run` runs
    the same assessment locally and is the fastest way to find out why a train did not depart.
 
-   Four checks are deliberately excluded from the CI it consults — `deployment-drift`,
-   `backup-main`, and the evidence jobs `evidence` and `archive` — because they observe the
-   deployment or record CI's output rather than judge the code. Leaving
+   Five checks are deliberately excluded from the CI it consults — `deployment-drift`,
+   `backup-main`, the samples' `parity`, and the evidence jobs `evidence` and `archive` — because
+   they observe the deployment or a release already published, or record CI's output, rather than
+   judge the code. Leaving
    `deployment-drift` in could deadlock: it fails when the live site is behind the pointer, and
    a redeploy is what fixes that.
 
@@ -123,6 +124,7 @@ Load these when the task is in them, not before.
 | Visual regression — determinism contract, operating instructions | [`docs/visual-regression.md`](./docs/visual-regression.md) |
 | CI shape, and the screenshot walkthrough | [`docs/ci.md`](./docs/ci.md) |
 | Evidence on a PR — before/after stills built (`/evidence`), video still a design; **evidence per commit** — `evidence-<part>-<sha>` artifacts, manifests, dedupe against the merge base, weekly `evidence-*` release assets for `main` | [`docs/evidence-pipeline.md`](./docs/evidence-pipeline.md) |
+| Whole-page samples, the blind-trial harness and the samples compendium (`apps/samples`, outside the workspace, installed from a packed tarball) | [`../../apps/samples/AGENTS.md`](../../apps/samples/AGENTS.md); [`docs/adr/0013-samples-live-in-the-monorepo.md`](./docs/adr/0013-samples-live-in-the-monorepo.md) |
 | Unit tests | [`docs/testing.md`](./docs/testing.md) |
 | The published API surface | [`docs/api-surface.md`](./docs/api-surface.md) |
 | Dependencies, and the ones held back | [`docs/dependencies.md`](./docs/dependencies.md) |
