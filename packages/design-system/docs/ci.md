@@ -11,7 +11,9 @@ Which job runs what and why, and how to review what a change looks like.
 `ci.yml` runs **five jobs in parallel**, then a sixth that reports their
 combined verdict. `visual` is itself three runners — a matrix of shards, each
 taking a third of both browser suites — and `record` saves its verdict once all
-three have passed.
+three have passed. A seventh, `evidence`, writes the run's evidence manifest
+after `unit`, `package` and `visual`; it can neither fail the run nor hold a
+release train.
 
 **Shards are cut by test count, so a test must not exist where it would only
 skip.** Playwright slices the collected list in declaration order, chromium
@@ -40,6 +42,7 @@ trigger is the post-merge signal for the default branch specifically.
 | `visual` | `build-storybook`, `check:visual-coverage`, `check:docgen-props`, `check:story-conventions`, `test:visual`, `test:a11y`, `test:edges` | 430s | 25m |
 | `record` | nothing — saves the verdict key once every `visual` shard passed; not in `verify`'s `needs` | 5s | 5m |
 | `site` | builds this package, then the applied site in `apps/site` against its `dist/`: docgen, lint and the published colour scanner at zero, a typecheck and the static Next.js export | 90s | 15m |
+| `evidence` | nothing — writes the run's evidence manifest from what `unit`, `package` and `visual` uploaded; not in `verify`'s `needs` (see [`evidence-pipeline.md`](./evidence-pipeline.md#evidence-per-commit)) | 10s | 5m |
 | `verify` | nothing — fails unless the five above succeeded | 10s | 5m |
 
 **Check names are lowercase, snake_case, and at most two words**, taken from the
@@ -121,13 +124,23 @@ measurements rather than a guess:
   A reused run is visible: the job's summary opens with *Visual verdict reused*
   and names the key, and every step after the lookup reports skipped.
 - **The walkthrough reuses a report the same way.** Same hash, keyed
-  `walkthrough-report-*`: on a pull request whose inputs already rendered one, the
-  ~9 MB report is restored from cache and attached again instead of re-captured.
+  `walkthrough-report-*`: on a pull request — and on `main` — whose inputs already
+  rendered one, the report (~22 MB) is restored from cache instead of re-captured.
+  On `main` that restored set is not uploaded again: the evidence manifest points
+  at the main commit that rendered it.
 - **Below the step, the `Telemetry` step.** `test` and `visual` end with
   `scripts/ci-telemetry.mjs tests`, which reads the JSON reports Vitest and
   Playwright write under `CI`. It puts the slowest tests, retries, worker
-  utilisation and cache hits in the job summary, and uploads them as
-  `ci-telemetry-<job>`. It is not a gate and cannot fail one.
+  utilisation and cache hits in the job summary, and uploads them as the
+  `evidence-telemetry-<job>[-<shard>]-<sha>` evidence part. It is not a gate and cannot fail one.
+
+**Every run keeps its evidence, and a gate never reads it.** `package` also writes
+byte sizes, the import-graph census and the type surface; `visual` keeps its
+snapshot directory; the `evidence` job writes a manifest naming every part. All
+of it is `evidence-<part>-<sha>`: 14 days on a pull request, deduplicated against
+the merge base; on `main`, published for good as assets of a weekly
+`evidence-<ISO week>` prerelease by `evidence-archive.yml`. The parts, names and how to read the history back are in
+[`evidence-pipeline.md`](./evidence-pipeline.md#evidence-per-commit).
 
 - **The walkthrough is the long pole of the whole PR**, not `ci.yml` — one test
   per story, four captures each, and it grows by four screenshots per component.
@@ -202,7 +215,11 @@ another 30s, at the cost of a merge job and three times the runner minutes.
 `pnpm walkthrough` captures every Storybook story on **every level**
 (derived from `THEME_LEVELS`, so a new rung widens the matrix automatically)
 and publishes Playwright's own HTML report to
-`walkthrough-report/`. CI attaches it as `storybook-walkthrough-<sha>` on every PR.
+`walkthrough-report/`. CI attaches it as `evidence-walkthrough-<sha>`: the full
+render set for every `main` commit (or a pointer to the main commit whose set it
+restored, when nothing a story renders changed), and on a pull request only the
+captures its merge base lacks — unzip the base's artifact into the same folder for
+the rest. The [evidence manifest](./evidence-pipeline.md#evidence-per-commit) says which.
 
 Download it, unzip, open `index.html` — it works straight from `file://`, no
 server needed. `pnpm walkthrough:show` serves it locally.

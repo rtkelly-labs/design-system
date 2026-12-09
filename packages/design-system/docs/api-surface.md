@@ -15,8 +15,11 @@ is the API change** — reviewing it in the PR is the entire point of the gate.
 
 Without a local build, push and let CI do it. When `check:api` fails, the
 `package` job writes the accepted file from the `dist/` it just built and uploads
-it as the `api-surface` artifact. `gh run download <run> -n api-surface` gives
-the file to review and commit as `api/index.d.ts`.
+it in the `api` evidence part, `evidence-api-<sha>`.
+`gh run download <run> -n evidence-api-<sha>` gives `surface/report.d.ts` to review
+and commit as `api/index.d.ts`, beside `diff.md` — exports added, removed and
+changed against the merge base. The part is kept for every commit, whatever the
+gate said; see [`evidence-pipeline.md`](./evidence-pipeline.md#evidence-per-commit).
 
 It exists because nothing else here could see a breaking type change. `pnpm
 typecheck` proves the source is internally consistent, which it remains right up

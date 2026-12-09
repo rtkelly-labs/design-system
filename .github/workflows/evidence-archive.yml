@@ -1,0 +1,69 @@
+name: Evidence Archive
+
+# The durable tier (docs/evidence-pipeline.md § Release assets). Actions
+# artifacts expire; release assets do not. After every `main` run of `ci.yml`,
+# `reports.yml` and `storybook-walkthrough.yml`, this publishes the parts that
+# run *stored* — never the ones its manifest marks `same-as` — to the week's
+# rolling prerelease `evidence-<ISO week>` (`evidence-2026-W49`):
+#
+#   <sha>-<part>.json          bytes, import-graph, walkthrough-index
+#   <sha>-<group>.tar.gz       api, snapshots, telemetry, playwright-report,
+#                              reports, walkthrough — one folder per part inside
+#   <sha>-manifest-<source>.json   uploaded last, so a manifest on a release
+#                                  always means its parts are there
+#
+# Created with `--prerelease --latest=false`, so the package's own `v*`
+# releases (and the "Latest" badge) are undisturbed, and with `GITHUB_TOKEN`,
+# which starts no workflow — nothing here keys on release events anyway.
+#
+# Weekly, not monthly: 2026-09 had 161 main commits, and at up to 12 assets a
+# commit that crosses GitHub's 1000-asset limit. The busiest week so far (70
+# commits) is 840 at worst; `publish` counts first and fails loudly rather
+# than cross the limit.
+#
+# The only job in the evidence pipeline with `contents: write`. It runs on
+# `workflow_run`, so it executes this file as it is on the default branch —
+# never a pull request's copy — and only for runs a push to `main` started.
+# No `concurrency` group: GitHub keeps one *pending* run per group and cancels
+# the rest, which would drop commits. Runs for different commits write
+# different asset names; release creation tolerates a race.
+
+on:
+  workflow_run:
+    workflows:
+      - CI & Visual Regression Checks
+      - Reports
+      - Storybook Walkthrough
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  archive:
+    name: archive
+    # A red run's evidence is kept; a cancelled one has nothing worth keeping.
+    if: github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-latest
+    # Downloads up to ~50 MB of artifacts, packs them, one upload.
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+
+    steps:
+      - name: Checkout Scripts
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          sparse-checkout: packages/design-system/scripts
+          persist-credentials: false
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          TIMESTAMP: ${{ github.event.workflow_run.head_commit.timestamp }}
+        run: >-
+          node packages/design-system/scripts/evidence.mjs publish
+          --run-id "${RUN_ID}" --sha "${SHA}" --timestamp "${TIMESTAMP}"
