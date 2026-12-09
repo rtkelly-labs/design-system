@@ -39,8 +39,8 @@
  * `src/theme/palette.test.ts`, so gating them here means either a third
  * implementation of OKLab in this repo, which is exactly the drift ADR 0001
  * rejects, or lifting that helper into `contrast.ts` as an export — an
- * API-surface change that belongs in its own commit with its own `check:api`
- * update. Left undone deliberately rather than done twice.
+ * API-surface change that belongs in its own commit, visible in that commit's
+ * `api` evidence diff. Left undone deliberately rather than done twice.
  *
  *   node scripts/check-docs.mjs           fail if a figure disagrees
  *   node scripts/check-docs.mjs --list    show every site, including the ones that agree
