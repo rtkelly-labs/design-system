@@ -123,9 +123,12 @@ jobs:
           pnpm test
 
       # The `reports` evidence part (docs/evidence-pipeline.md). Hashed on the
-      # two HTML files only: they are byte-deterministic, the PDFs carry a
-      # CreationDate. Main and tags store it; a pull request whose HTML equals
-      # its merge base's uploads nothing and the manifest says `sameAs`.
+      # two HTML files' bytes, which are deterministic, and on which PDFs
+      # exist but not their bytes, which carry a CreationDate: a set whose
+      # print failed is a different set from the complete one, so a later run
+      # never points `sameAs` at it. Main and tags store it; a pull request
+      # whose set equals its merge base's uploads nothing and the manifest
+      # says `sameAs`.
       - name: Evidence Plan
         id: plan
         if: success() || failure()
@@ -136,7 +139,8 @@ jobs:
           node packages/design-system/scripts/evidence.mjs plan --source reports
           --dir evidence/fragments
           --part reports=packages/design-system-report/reports
-          --exclude '^(?!(manifesto|compendium)\.html$)'
+          --exclude '^(?!(manifesto|compendium)\.(html|pdf)$)'
+          --name-only '\.pdf$'
 
       # Staged into one folder and uploaded as that folder, so the artifact's
       # layout is fixed — `manifesto.{html,pdf}`, `compendium.{html,pdf}` at its

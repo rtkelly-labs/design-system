@@ -180,18 +180,20 @@ jobs:
           --always walkthrough-index=evidence/walkthrough-index/walkthrough-index.json
           --complement
 
-      # On main, or with no recorded merge base, this copies the whole report.
-      # On a pull request it leaves out every capture the base already holds;
-      # the report's index.html still lists them, and they resolve from the
-      # base's release asset (see docs/evidence-pipeline.md).
+      # On main, or with no durable full set to complete it from, this copies
+      # the whole report. On a pull request whose base's full set is published
+      # it leaves out every capture that set already holds; the report's
+      # index.html still lists them, and they resolve from the release asset
+      # the manifest's `complementOf` names (see docs/evidence-pipeline.md).
+      # `complement-walkthrough` is set only then — never just because a base
+      # exists — and only on an ephemeral run, so main stores the full set.
       - name: Evidence Captures
         if: (success() || failure()) && steps.plan.outputs.store-walkthrough != 'false'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-          # Main stores the full set; only a pull request or queue run prunes.
-          BASE: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && steps.plan.outputs.base-sha || '' }}
-        run: node scripts/evidence.mjs prune --report walkthrough-report --out evidence/walkthrough ${BASE:+--base-sha "$BASE"}
+          COMPLEMENT: ${{ steps.plan.outputs.complement-walkthrough }}
+        run: node scripts/evidence.mjs prune --report walkthrough-report --out evidence/walkthrough ${COMPLEMENT:+--base-sha "$COMPLEMENT"}
 
       - name: Upload Walkthrough Report
         id: upload
@@ -206,6 +208,7 @@ jobs:
         # The `walkthrough` evidence part. `warn`, not `error`, now that a
         # pruned set can legitimately be small and a failed render is evidence.
         if: (success() || failure()) && steps.plan.outputs.store-walkthrough != 'false'
+        continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: evidence-walkthrough-${{ env.EVIDENCE_SHA }}
@@ -273,8 +276,9 @@ jobs:
               echo "Download **evidence-walkthrough-${SHA}** below, unzip, and open"
               echo "\`index.html\` directly — it works from \`file://\`, no server needed."
               echo "Each test is one story; open it to see dark / dim / sketch together."
-              echo "On a pull request it holds only the captures the merge base lacks; unzip the"
-              echo "base's artifact into the same folder to fill in the rest."
+              echo "On a pull request it can hold only the captures the merge base lacks (the"
+              echo "manifest's \`complementOf\` names the base's release asset). Unpack that asset"
+              echo "first, then this artifact into the same folder, so this run's \`index.html\` wins."
             fi
             if [ -n "${{ steps.upload.outputs.artifact-url }}" ]; then
               echo

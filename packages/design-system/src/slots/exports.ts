@@ -13,7 +13,7 @@
  *              `subcomponents`, living in the parent's file, or a name prefix of a parent export.
  *   provider   a context/wrapper with no visual of its own (name ends in Provider).
  *   nonvisual  hooks, tokens, utilities, classes, constants. Types are erased at runtime, so the type
- *              surface is `check:api`'s job.
+ *              surface is the `api` evidence part's (scripts/evidence-api.mjs).
  */
 
 import * as ds from '../index';

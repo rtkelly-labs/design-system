@@ -177,13 +177,13 @@ gates, and nothing here brings a threshold back.
 |---|---|---|---|
 | `bytes` | `ci.yml` / `package` | `bytes.json`: raw, gzip and brotli of every stylesheet the `exports` map ships; path, raw and gzip of every file under `dist/` with totals by kind; each consumer import case (the `CASES` of `scripts/import-cases.mjs`) bundled with esbuild, and the minified bytes each package left in it; each runtime dependency standalone and marginal, and each `@scope/*` marginal — the method of the retired `analyse-dep-cost.mjs` | yes |
 | `import-graph` | `ci.yml` / `package` | `import-graph.json`: what `pnpm check:import-graph --list` prints, as data — the packages each case reaches, any `export *` or side-effect-only import left in `dist/` | yes |
-| `api` | `ci.yml` / `package` | `surface/dist/**/*.d.ts` verbatim, `surface/report.d.ts` (the API report `check:api` compares; the regenerated one when it failed), and on a pull request `diff.json` + `diff.md`: exports added, removed and changed, and internal declarations changed, against the merge base's committed report. The hash covers `surface/` only | yes |
+| `api` | `ci.yml` / `package` | `surface/dist/**/*.d.ts` verbatim, `surface/report.d.ts` (the API report: `dist/index.d.ts` normalised by `scripts/api-report.mjs`), and on a pull request `diff.json` + `diff.md`: exports added, removed and changed, and internal declarations changed, against the merge base's report (its own `api` part, `surface/report.d.ts` in `<sha>-api.tar.gz`; a base from before that is read from its committed `api/index.d.ts`). The hash covers `surface/` only. Not a gate: the type surface is data for Diffra ([`api-surface.md`](./api-surface.md)) | yes |
 | `snapshots-<shard>` | `ci.yml` / `visual` | `tests/__snapshots__/` after that shard's run — every screenshot case, rendered on a push to `main` only. A pull request renders none and records the part `absent`, verdict-cache hit or not; its pictures are `visual` below, and the full set is its merge base's | yes |
 | `telemetry-unit`, `telemetry-visual-<shard>` | `ci.yml` / `unit`, `visual` | Vitest and Playwright JSON reports (test results, a11y and edges included) and timings | no — timings |
 | `playwright-report-<shard>` | `ci.yml` / `visual` | the HTML report, only when the shard failed | no |
 | `manifest-ci` | `ci.yml` / `evidence` | the run's manifest | — |
-| `reports`, `manifest-reports` | `reports.yml` | manifesto and compendium, HTML and PDF; hashed on the HTML (the PDF carries a CreationDate) | yes |
-| `walkthrough`, `walkthrough-index`, `manifest-walkthrough` | `storybook-walkthrough.yml` | the walkthrough report; its capture listing and the run's JSON | yes (captures) |
+| `reports`, `manifest-reports` | `reports.yml` | manifesto and compendium, HTML and PDF; hashed on the HTML and on which PDFs exist (a PDF's bytes carry a CreationDate) | yes |
+| `walkthrough`, `walkthrough-index`, `manifest-walkthrough` | `storybook-walkthrough.yml` | the walkthrough report; its capture listing, which capture each story shows on each level, and the run's JSON | yes (captures) |
 | `visual` | `pr-evidence.yml` (#495) | before/after captures for what a PR changes, and both runs' JSON | its own rule |
 
 ### Naming and retention
@@ -291,13 +291,17 @@ is sha256 over its sorted `path<TAB>sha256` lines.
   carry timings and are always stored; each is small.
 - **The walkthrough is deduplicated by capture.** The HTML reporter names every
   capture by its own hash (`data/<sha1>.png`), so the listing is a content
-  address. On `main` the walkthrough looks its cache up by `render-inputs.mjs`
+  address. The identity also holds which capture each story shows on each level,
+  read from the report's own data, so a renamed story is a different set even
+  when no capture changed; pruning is still by capture alone. On `main` the walkthrough looks its cache up by `render-inputs.mjs`
   hash, so a merge that changed nothing a story renders restores the last render
   set rather than capturing it again — and its listing then equals the previous
   commit's, so it is `same-as`. A pull request whose listing equals its base's
   stores nothing; one that differs stores the report with only the captures its
-  base lacks, marked `complementOf` with where the base's full set lives. `main`
-  never prunes.
+  base lacks, marked `complementOf` with where the base's full set lives — and
+  only when that set is durably stored; a base whose walkthrough is `missing` or
+  was never published leaves the PR to store its whole report. `main` never
+  prunes.
 
 Measured on the artifacts of December 2026: the walkthrough is ~22 MB, the three
 snapshot shards ~6 MB each, the reports ~2.5 MB, everything else under 0.5 MB.
@@ -320,11 +324,15 @@ node scripts/evidence.mjs resolve --part bytes --sha <main sha>
 node scripts/evidence.mjs resolve --part api --manifest manifest.json   # a PR's, from its run
 ```
 
+Outside Actions it reads the repository from `--repo owner/name`, else from the
+checkout's `origin` remote.
+
 `resolve()` in `scripts/evidence.mjs` is the reference. To find a main commit's
 manifest with only its sha, take the ISO week of its commit date
 (`evidence-YYYY-Www`) and try the weeks either side (`loadManifest()` does). For
 a `complementOf` walkthrough, unpack the complement's asset first and the PR's
-artifact on top: the names are content hashes, so nothing collides.
+artifact on top, replacing what is there: the captures are content hashes, so
+none collides, and the one file both hold — `index.html` — must be the PR's.
 
 ### Reading the history back
 
@@ -337,7 +345,7 @@ gh api repos/rtkelly-labs/design-system/releases/tags/evidence-2026-W49 \
 # Everything one main commit published
 gh release download evidence-2026-W49 --repo rtkelly-labs/design-system -p '<sha>-*'
 # One part, unpacked
-gh release download evidence-2026-W49 -p '<sha>-snapshots.tar.gz' && tar -xzf <sha>-snapshots.tar.gz snapshots-1/
+gh release download evidence-2026-W49 -p '<sha>-snapshots.tar.gz' && tar -xzf <sha>-snapshots.tar.gz snapshots-1/   # the manifest's `member`; an archive published before #513 holds ./snapshots-1/
 # A series: dist gzip total per main commit this week
 gh release download evidence-2026-W49 -p '*-bytes.json' -D bytes/
 jq -r '[.meta.sha, .data.dist.totals.all.gzip] | @tsv' bytes/*.json

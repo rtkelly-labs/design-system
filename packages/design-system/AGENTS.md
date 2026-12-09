@@ -20,13 +20,13 @@ Everything is a `pnpm` script; these are the ones whose names do not give them a
 | `pnpm check:contrast` | every role pair on every level, as arithmetic |
 | `pnpm check:docs` | figures written in prose against the source they describe — `--list` for the census |
 | `pnpm check:skills` | the agent-facing skills tree (`skills/**/SKILL.md`) parses and its frontmatter is schema-valid |
-| `pnpm check:doc-snippets` | props and level names in documentation code fences against `api/index.d.ts` |
+| `pnpm check:doc-snippets` | props and level names in documentation code fences against the built `dist/index.d.ts` — needs `pnpm build` |
 | `pnpm check:component-docs` | every component carries a JSDoc — a ratchet, budget **12** |
 | `pnpm check:component-contract` | refs, `displayName`, `recipe`, prop spreading — a per-clause ratchet |
 | `pnpm check:licences` | every shipped package against `licenses.baseline.json`, default-deny |
 | `pnpm check:reference-material` | unlicensed reference artwork stays out of the tree, and its catalogue stays in it |
 | `pnpm check:lint-budget` | `react-hooks`, `jsx-a11y` and `no-explicit-any` as a per-rule ratchet |
-| `pnpm check:api` | the built type surface against the committed `api/index.d.ts` |
+| `pnpm evidence:api` | the type surface as evidence, from a local build: every declaration file and the normalised API report; **not a gate** — the surface is data for Diffra, not a committed golden |
 | `pnpm evidence:bytes` | byte sizes of shipped CSS, `dist/`, each import case and each dependency, from a local build — data for comparison, **never a gate**; `--out` writes the CI evidence part |
 | `pnpm check:import-graph` | what a *subset* of imports reaches, bundled through the package name: fails on a package the subset does not use, an `export *` or a side-effect-only import left in `dist/` — `--list` for what each set reaches |
 | `pnpm check:governance` | the repo's own rules: pinned SHAs, job ceilings, every gate wired, `rule N` resolving — `--list` for the census |

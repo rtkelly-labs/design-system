@@ -174,10 +174,6 @@ jobs:
       - name: Documented figures
         run: pnpm check:docs
 
-      # The other half of the same job: `check:docs` compares figures, this
-      # compares the props and level names in the code fences a consumer copies.
-      - name: Documented snippets
-        run: pnpm check:doc-snippets
 
       # The agent-facing skills tree (#206). `intent validate` parses every
       # SKILL.md's frontmatter and enforces the schema an agent relies on; a
@@ -384,21 +380,20 @@ jobs:
           EVIDENCE_DIR: evidence
         run: pnpm check:import-graph
 
-      # Reads dist/index.d.ts, so it belongs in this job, after the build.
-      # Fails if the published type surface moved without api/index.d.ts being
-      # updated — the diff in that file *is* the API change under review.
-      - name: Public API Surface
-        id: check-api
-        run: pnpm check:api
+      # `check:docs` (in `gates`) compares figures in prose; this compares the
+      # props and level names in the code fences a consumer copies, against the
+      # declarations a consumer installs — `dist/index.d.ts`, so it runs here,
+      # after the build. It read a committed copy of the surface until that
+      # stopped being a golden (see the `api` evidence part below).
+      - name: Documented snippets
+        run: pnpm check:doc-snippets
 
-      # `api:update` needs a local build. When the surface moved, write the
-      # accepted file here from the dist/ just built; it is uploaded as part of
-      # the `api` evidence part below (`evidence-api-<sha>`, file
-      # `surface/report.d.ts`): download it, review it, and commit it as
-      # api/index.d.ts.
-      - name: Regenerate API Surface
-        if: failure() && steps.check-api.outcome == 'failure'
-        run: node scripts/check-api.mjs --update
+      # No gate on the type surface. The build above proves the declarations
+      # emit, `check:doc-snippets` reads them, and `src/public-api.types.test.tsx`
+      # pins what must keep compiling; what the surface *is* is evidence, kept
+      # per commit in the `api` part below and diffed against the merge base on
+      # a pull request, until Diffra checkpoints it. Size, images and the type
+      # surface are all data for Diffra, not committed goldens.
 
       # Evidence, from the dist/ this job just built — none of it builds again,
       # and none of it gates: every step is `continue-on-error`, and sizes are
@@ -406,8 +401,8 @@ jobs:
       #
       # `bytes`: shipped CSS, every dist/ file, each consumer import case and
       # each runtime dependency, raw/gzip/brotli. `api`: every declaration file
-      # and the API report as check:api left it, with a diff against the merge
-      # base's report on a pull request.
+      # and the API report (`scripts/api-report.mjs`: comments stripped, one
+      # export per line), with a diff against the merge base's on a pull request.
       - name: Evidence Bytes
         if: success() || failure()
         continue-on-error: true

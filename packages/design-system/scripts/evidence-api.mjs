@@ -2,20 +2,24 @@
 /**
  * The type surface as evidence: the `api` part.
  *
- * `check:api` gates the surface — it fails when the comment-stripped
- * `dist/index.d.ts` differs from the committed `api/index.d.ts`. This does not
- * change that and decides nothing. It keeps, per commit, what a consumer's
- * compiler will read, so the surface can be compared across history without
- * rebuilding any of it:
+ * Nothing gates the surface. It used to be a committed golden (`api/index.d.ts`)
+ * with a check that failed when the build moved away from it; size, images and
+ * the type surface are all data for Diffra now, so this keeps, per commit, what
+ * a consumer's compiler will read, and shows the change on a pull request —
+ * without rebuilding any of it:
  *
  *   <out>/surface/dist/…d.ts   every declaration file the build emitted, verbatim
- *   <out>/surface/report.d.ts  the API report: `api/index.d.ts` as `check:api`
- *                              leaves it — the committed baseline when the
- *                              check passed, the regenerated surface when it
- *                              failed and `--update` ran
+ *   <out>/surface/report.d.ts  the API report: `dist/index.d.ts` normalised by
+ *                              `scripts/api-report.mjs` (comments stripped, one
+ *                              export per line)
  *   <out>/diff.json, diff.md   on a pull request, the report against the merge
- *                              base's committed report: exports added, removed
- *                              and changed, and internal declarations changed
+ *                              base's: exports added, removed and changed, and
+ *                              internal declarations changed. The base's report
+ *                              is its own `api` part: `surface/report.d.ts`
+ *                              inside `<sha>-api.tar.gz` on the week's
+ *                              `evidence-*` release (`sameAs` followed); a
+ *                              base from before that is read from its
+ *                              committed `api/index.d.ts`
  *
  * The part's content hash covers `surface/` only. The diff depends on which
  * base it was taken against, so it is left out of the identity: a surface that
@@ -31,10 +35,12 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
-import { baseFor, fetchFileAt, runMeta } from './evidence.mjs';
+import { normalise } from './api-report.mjs';
+import { baseFor, fetchFileAt, loadDurableFile, runMeta } from './evidence.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const REPORT = 'packages/design-system/api/index.d.ts';
+/** Where a base from before the report was evidence kept it, committed. */
+const LEGACY_REPORT = 'packages/design-system/api/index.d.ts';
 
 const nameOf = (ts, statement) => {
   if (ts.isVariableStatement(statement)) {
@@ -162,19 +168,20 @@ async function main() {
     mkdirSync(path.dirname(to), { recursive: true });
     copyFileSync(file, to);
   }
-  const reportFile = path.join(ROOT, 'api/index.d.ts');
-  if (existsSync(reportFile)) copyFileSync(reportFile, path.join(surface, 'report.d.ts'));
+  const generated = path.join(ROOT, 'dist/index.d.ts');
+  const report = existsSync(generated) ? normalise(readFileSync(generated, 'utf8')) : null;
+  if (report !== null) writeFileSync(path.join(surface, 'report.d.ts'), report);
   console.log(`api: ${declarations.length} declaration file(s) and the API report → ${path.relative(process.cwd(), surface)}`);
 
   const base = values.base ?? (await baseFor());
-  if (!base || !existsSync(reportFile)) return;
-  const baseReport = await fetchFileAt(REPORT, base);
+  if (!base || report === null) return;
+  const baseReport = (await loadDurableFile('api', base, 'ci', 'surface/report.d.ts')) ?? (await fetchFileAt(LEGACY_REPORT, base));
   if (baseReport === null) {
     console.log(`api: no API report at ${base.slice(0, 12)} — no diff.`);
     return;
   }
   const { default: ts } = await import('typescript');
-  const diff = diffSurface(ts, baseReport, readFileSync(reportFile, 'utf8'));
+  const diff = diffSurface(ts, baseReport, report);
   const head = runMeta().sha;
   writeFileSync(path.join(out, 'diff.json'), `${JSON.stringify({ base, head, ...diff }, null, 2)}\n`);
   writeFileSync(path.join(out, 'diff.md'), renderMarkdown(diff, { base, head }));

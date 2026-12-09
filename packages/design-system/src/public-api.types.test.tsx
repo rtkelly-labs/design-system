@@ -20,8 +20,8 @@ import {
 /**
  * The public type surface, asserted where a consumer meets it: the root entry.
  *
- * `api/index.d.ts` records what the surface *is*; these say what it must keep
- * *meaning*. A diff to the report can be read and approved; an assertion here
+ * The `api` evidence part records what the surface *is* (its report, and a diff
+ * on every PR); these say what it must keep *meaning*. A diff can be read; an assertion here
  * fails until someone decides the contract changed. Each one is a promise a
  * consumer could build on — a required prop, a closed union, a ref type — and
  * the `@ts-expect-error` lines are the half a text diff cannot express: code

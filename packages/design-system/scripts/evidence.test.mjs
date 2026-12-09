@@ -1,5 +1,7 @@
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { deflateRawSync } from 'node:zlib';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -18,14 +20,19 @@ import {
   envelope,
   hashDirectory,
   hashOf,
+  partsLost,
   planPart,
   publishPlan,
   releaseTag,
+  repoFromRemote,
   resolve,
+  tarMember,
   storesEverything,
   publishedRun,
   tierOf,
   walkthroughIndex,
+  walkthroughStories,
+  writePartSafely,
 } from './evidence.mjs';
 import { REPO_ROOT } from './repo-root.mjs';
 
@@ -320,5 +327,185 @@ describe('walkthrough captures', () => {
     expect(index.totals).toEqual({ files: 2, bytes: 8 });
     expect(capturesToKeep(index, { captures: [{ name: 'aaa.png', bytes: 3 }] })).toEqual(['bbb.png']);
     expect(capturesToKeep(index, null)).toEqual(['aaa.png', 'bbb.png']);
+  });
+});
+
+describe('tarMember', () => {
+  it('reads one file out of a tarball packed the way publish packs one, long paths included', () => {
+    const stage = tempDir('evidence-tar-');
+    const deep = `api/surface/dist/${'nested/'.repeat(40)}index.d.ts`;
+    mkdirSync(path.join(stage, 'api/surface', path.dirname(deep.slice('api/surface/'.length))), { recursive: true });
+    writeFileSync(path.join(stage, 'api/surface/report.d.ts'), 'export { Button };\n');
+    writeFileSync(path.join(stage, deep), 'declare const deep: 1;\n');
+    const out = path.join(tempDir('evidence-tgz-'), 'api.tar.gz');
+    execFileSync('tar', ['-czf', out, '-C', stage, ...readdirSync(stage).sort()]);
+    const gz = readFileSync(out);
+    expect(tarMember(gz, 'api/surface/report.d.ts')?.toString()).toBe('export { Button };\n');
+    expect(tarMember(gz, deep)?.toString()).toBe('declare const deep: 1;\n');
+    expect(tarMember(gz, 'api/surface/missing.d.ts')).toBeNull();
+    // Archives published before members were named hold `./api/…`; still read.
+    const dotted = path.join(tempDir('evidence-tgz-'), 'api.tar.gz');
+    execFileSync('tar', ['-czf', dotted, '-C', stage, '.']);
+    expect(tarMember(readFileSync(dotted), 'api/surface/report.d.ts')?.toString()).toBe('export { Button };\n');
+  });
+});
+
+/** A minimal zip writer: one entry stored, the rest deflated, as the reporter's zip.js may write either. */
+function zip(entries) {
+  const locals = [];
+  const central = [];
+  let offset = 0;
+  Object.entries(entries).forEach(([name, text], i) => {
+    const raw = Buffer.from(text);
+    const method = i === 0 ? 0 : 8;
+    const body = method ? deflateRawSync(raw) : raw;
+    const nameBytes = Buffer.from(name);
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(method, 8);
+    local.writeUInt32LE(body.length, 18);
+    local.writeUInt32LE(raw.length, 22);
+    local.writeUInt16LE(nameBytes.length, 26);
+    const header = Buffer.alloc(46);
+    header.writeUInt32LE(0x02014b50, 0);
+    header.writeUInt16LE(method, 10);
+    header.writeUInt32LE(body.length, 20);
+    header.writeUInt32LE(raw.length, 24);
+    header.writeUInt16LE(nameBytes.length, 28);
+    header.writeUInt32LE(offset, 42);
+    locals.push(local, nameBytes, body);
+    central.push(header, nameBytes);
+    offset += 30 + nameBytes.length + body.length;
+  });
+  const directory = Buffer.concat(central);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(Object.keys(entries).length, 8);
+  end.writeUInt16LE(Object.keys(entries).length, 10);
+  end.writeUInt32LE(directory.length, 12);
+  end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...locals, directory, end]);
+}
+
+/** A walkthrough report's index.html with the reporter's embedded data, as Playwright 1.62 writes it. */
+function reportHtml(tests) {
+  const file = { fileId: 'f1', fileName: 'walkthrough.spec.ts', tests: tests.map(([title, attachments], i) => ({
+    testId: `t${i}`,
+    title,
+    path: ['Storybook walkthrough'],
+    duration: 1000 + i,
+    results: [{ duration: 900 + i, startTime: `2026-12-0${i + 1}T00:00:00Z`, attachments: Object.entries(attachments).map(([name, data]) => ({ name, contentType: 'image/png', path: `data/${data}` })) }],
+  })) };
+  const archive = zip({ 'report.json': JSON.stringify({ files: [{ fileId: 'f1' }], startTime: Date.now() }), 'f1.json': JSON.stringify(file) });
+  return `<html><template id="playwrightReportBase64">data:application/zip;base64,${archive.toString('base64')}</template></html>`;
+}
+
+describe('walkthrough identity', () => {
+  it("reads which capture each story shows on each level from the report's embedded data, without timings", () => {
+    const dir = tempDir('evidence-stories-');
+    writeFileSync(path.join(dir, 'index.html'), reportHtml([['Button / Primary', { dark: 'aaa.png', sketch: 'bbb.png' }], ['Badge / Default', { dark: 'ccc.png' }]]));
+    expect(walkthroughStories(dir)).toEqual({
+      'Storybook walkthrough › Badge / Default': { dark: 'ccc.png' },
+      'Storybook walkthrough › Button / Primary': { dark: 'aaa.png', sketch: 'bbb.png' },
+    });
+  });
+
+  it('tells a renamed or swapped story apart even when the capture set is the same', () => {
+    const before = tempDir('evidence-stories-');
+    const after = tempDir('evidence-stories-');
+    for (const dir of [before, after]) {
+      mkdirSync(path.join(dir, 'data'));
+      writeFileSync(path.join(dir, 'data', 'aaa.png'), 'one');
+      writeFileSync(path.join(dir, 'data', 'bbb.png'), 'two');
+    }
+    writeFileSync(path.join(before, 'index.html'), reportHtml([['A', { dark: 'aaa.png' }], ['B', { dark: 'bbb.png' }]]));
+    writeFileSync(path.join(after, 'index.html'), reportHtml([['A', { dark: 'bbb.png' }], ['B', { dark: 'aaa.png' }]]));
+    const a = walkthroughIndex(before);
+    const b = walkthroughIndex(after);
+    expect(a.captures).toEqual(b.captures);
+    const identity = (index) => contentHash({ captures: index.captures, stories: index.stories, totals: index.totals });
+    expect(identity(a)).not.toBe(identity(b));
+    // Pruning stays keyed on captures alone.
+    expect(capturesToKeep(b, a)).toEqual([]);
+  });
+
+  it('falls back to the listing alone when the report has no embedded data', () => {
+    const dir = tempDir('evidence-stories-');
+    writeFileSync(path.join(dir, 'index.html'), '<html>');
+    expect(walkthroughStories(dir)).toBeNull();
+    expect(walkthroughStories(path.join(dir, 'nowhere'))).toBeNull();
+  });
+});
+
+describe('report set completeness', () => {
+  it('counts which PDFs exist in the identity but not their bytes', () => {
+    const dir = tempDir('evidence-reports-');
+    const exclude = (rel) => /^(?!(manifesto|compendium)\.(html|pdf)$)/.test(rel);
+    const nameOnly = (rel) => /\.pdf$/.test(rel);
+    writeFileSync(path.join(dir, 'manifesto.html'), '<m>');
+    writeFileSync(path.join(dir, 'compendium.html'), '<c>');
+    writeFileSync(path.join(dir, 'manifesto.pdf'), 'CreationDate 1');
+    writeFileSync(path.join(dir, 'build.log'), 'noise');
+    const partial = hashDirectory(dir, { exclude, nameOnly }).hash;
+    writeFileSync(path.join(dir, 'compendium.pdf'), 'CreationDate 1');
+    const complete = hashDirectory(dir, { exclude, nameOnly }).hash;
+    expect(complete).not.toBe(partial);
+    writeFileSync(path.join(dir, 'compendium.pdf'), 'CreationDate 2');
+    writeFileSync(path.join(dir, 'build.log'), 'other noise');
+    expect(hashDirectory(dir, { exclude, nameOnly }).hash).toBe(complete);
+  });
+});
+
+describe('complement', () => {
+  it('is nothing when the base recorded its walkthrough as missing or ephemeral', () => {
+    expect(complementTarget('walkthrough', { sha: BASE, manifest: { parts: { walkthrough: { status: 'missing', contentHash: 'sha256:x' } } } })).toBeNull();
+    expect(complementTarget('walkthrough', { sha: BASE, manifest: { parts: { walkthrough: { status: 'stored', contentHash: 'sha256:x', artifact: 'a' } } } })).toBeNull();
+    expect(complementTarget('walkthrough', null)).toBeNull();
+  });
+});
+
+describe('writePartSafely', () => {
+  it('warns instead of throwing when the evidence directory cannot be written', () => {
+    const dir = tempDir('evidence-safe-');
+    writeFileSync(path.join(dir, 'blocked'), 'a file where a directory should be');
+    const target = path.join(dir, 'blocked', 'import-graph.json');
+    expect(writePartSafely(target, 'import-graph', { ok: true })).toBe(false);
+    expect(writePartSafely(path.join(dir, 'ok', 'import-graph.json'), 'import-graph', { ok: true })).toBe(true);
+    expect(existsSync(path.join(dir, 'ok', 'import-graph.json'))).toBe(true);
+  });
+});
+
+describe('partsLost — a publish retry never replaces more with less', () => {
+  const published = {
+    parts: {
+      'snapshots-1': { status: 'stored', asset: `${SHA}-snapshots.tar.gz`, member: 'snapshots-1/' },
+      'snapshots-2': { status: 'stored', asset: `${SHA}-snapshots.tar.gz`, member: 'snapshots-2/' },
+      bytes: { status: 'stored', asset: `${SHA}-bytes.json` },
+      api: { status: 'same-as', sameAs: BASE },
+    },
+  };
+  it('names the parts an incomplete retry could not fetch', () => {
+    const retry = { parts: { ...published.parts, 'snapshots-2': { status: 'missing' } } };
+    expect(partsLost(published, retry)).toEqual(['snapshots-2']);
+  });
+  it('lets a complete retry, or a first publish, through', () => {
+    expect(partsLost(published, published)).toEqual([]);
+    expect(partsLost(null, published)).toEqual([]);
+    const earlierPartial = { parts: { ...published.parts, 'snapshots-2': { status: 'missing' } } };
+    expect(partsLost(earlierPartial, published)).toEqual([]);
+  });
+});
+
+describe('repoFromRemote', () => {
+  it('reads owner/name from ssh, scp-like and https remotes', () => {
+    expect(repoFromRemote('git@github.com:rtkelly-labs/design-system.git\n')).toBe('rtkelly-labs/design-system');
+    expect(repoFromRemote('ssh://git@github.com/rtkelly-labs/design-system.git')).toBe('rtkelly-labs/design-system');
+    expect(repoFromRemote('https://github.com/rtkelly-labs/design-system')).toBe('rtkelly-labs/design-system');
+    expect(repoFromRemote('https://github.com/rtkelly-labs/design-system.git/')).toBe('rtkelly-labs/design-system');
+  });
+  it('is null for anything that is not a GitHub remote', () => {
+    expect(repoFromRemote('https://gitlab.com/a/b.git')).toBeNull();
+    expect(repoFromRemote('')).toBeNull();
+    expect(repoFromRemote(undefined)).toBeNull();
   });
 });
