@@ -240,8 +240,8 @@ const MINI_CLASSES = {
   month_caption: 'flex h-8 items-center justify-center font-bold',
   caption_label: 'before:content-["[_"] after:content-["_]"]',
   nav: 'absolute inset-x-0 top-0 flex justify-between',
-  button_previous: 'size-8 cursor-pointer border-2 border-edge-default strong:border-edge-strong hover:bg-surface-sunken [&_svg]:mx-auto [&_svg]:size-3 [&_svg]:fill-current',
-  button_next: 'size-8 cursor-pointer border-2 border-edge-default strong:border-edge-strong hover:bg-surface-sunken [&_svg]:mx-auto [&_svg]:size-3 [&_svg]:fill-current',
+  button_previous: 'size-8 cursor-pointer border strong:border-2 border-edge-default strong:border-edge-strong hover:bg-surface-sunken [&_svg]:mx-auto [&_svg]:size-3 [&_svg]:fill-current',
+  button_next: 'size-8 cursor-pointer border strong:border-2 border-edge-default strong:border-edge-strong hover:bg-surface-sunken [&_svg]:mx-auto [&_svg]:size-3 [&_svg]:fill-current',
   month_grid: 'w-full border-collapse',
   weekday: 'py-1 text-center font-normal text-content-muted',
   day: 'p-0 text-center',
@@ -256,7 +256,7 @@ function MiniMonth({ anchor, shown, onShown, onPick, weekMode }: { anchor: numbe
   const week = startOfWeek(anchor);
   // react-day-picker owns the grid, the roving focus and the arrow, page and home keys.
   return (
-    <div className="border-2 border-edge-default strong:border-edge-strong bg-surface-raised p-2">
+    <div className="border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised p-2">
       <DayPicker
         mode="single"
         required
@@ -356,10 +356,10 @@ function TimeGrid({
   const nowY = (NOW_MIN - TODAY * MIN_DAY) * ppm;
 
   return (
-    <div className="overflow-x-auto border-2 border-edge-default strong:border-edge-strong bg-surface-raised print:overflow-visible">
+    <div className="overflow-x-auto border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised print:overflow-visible">
       <div className={minW}>
         {/* day headers */}
-        <div className="grid border-b-2 border-edge-default strong:border-edge-strong" style={{ gridTemplateColumns: cols }}>
+        <div className="grid border-b strong:border-b-2 border-edge-default strong:border-edge-strong" style={{ gridTemplateColumns: cols }}>
           <div />
           {days.map((d) => (
             <button
@@ -376,7 +376,7 @@ function TimeGrid({
           ))}
         </div>
         {/* all-day row */}
-        <div className="grid border-b-2 border-edge-default strong:border-edge-strong" style={{ gridTemplateColumns: cols }}>
+        <div className="grid border-b strong:border-b-2 border-edge-default strong:border-edge-strong" style={{ gridTemplateColumns: cols }}>
           <div className="flex items-start justify-end px-1 pt-1 font-mono text-xs text-content-muted">ALL-DAY</div>
           <div className="relative col-span-full col-start-2 grid [--lane:20px]" style={{ gridColumn: `2 / span ${n}`, gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`, gridAutoRows: 'calc(var(--lane) + 2px)', minHeight: `calc(${Math.max(1, laneCount)} * 22px + 4px)` }}>
             {days.map((d, i) => (
@@ -404,12 +404,10 @@ function TimeGrid({
             className="relative grid"
             style={{ gridTemplateColumns: cols, height: 24 * H }}
           >
-            {/* hour rules, one layer */}
+            {/* hour rules, one layer; no half-hour rules, the grid reads without them */}
             <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
               {Array.from({ length: 24 }, (_, h) => (
-                <div key={h} className="absolute inset-x-0 border-t border-edge-subtle" style={{ top: h * H, left: GUTTER }}>
-                  <div className="absolute inset-x-0 border-t border-dashed border-edge-subtle opacity-50" style={{ top: H / 2 }} />
-                </div>
+                <div key={h} className="absolute inset-x-0 border-t border-edge-subtle" style={{ top: h * H, left: GUTTER }} />
               ))}
             </div>
             {/* gutter */}
@@ -524,9 +522,9 @@ function MonthGrid({ events, anchor, setAnchor, actions, openDay }: { events: Ca
     requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>(`[data-day="${next}"]`)?.focus());
   };
   return (
-    <div className="overflow-x-auto border-2 border-edge-default strong:border-edge-strong bg-surface-raised print:overflow-visible">
+    <div className="overflow-x-auto border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised print:overflow-visible">
       <div ref={ref} role="group" aria-label={`Month, ${monthLabel(anchor)}`} className="min-w-[320px]">
-        <div className="grid grid-cols-7 border-b-2 border-edge-default strong:border-edge-strong" aria-hidden>
+        <div className="grid grid-cols-7 border-b strong:border-b-2 border-edge-default strong:border-edge-strong" aria-hidden>
           {WEEKDAYS.map((w) => (
             <span key={w} className="py-1 text-center font-mono text-xs text-content-secondary">{w}</span>
           ))}
@@ -618,7 +616,7 @@ function Agenda({ events, anchor, actions }: { events: CalEvent[]; anchor: numbe
   const start = startOfWeek(anchor);
   const days = Array.from({ length: 21 }, (_, i) => start + i).filter((d) => eventsOnDay(events, d).length || d === TODAY);
   return (
-    <div className="border-2 border-edge-default strong:border-edge-strong bg-surface-raised">
+    <div className="border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised">
       {days.map((d) => {
         const list = eventsOnDay(events, d);
         return (
@@ -768,7 +766,7 @@ export default function CalendarApp() {
     // The shortcut layer is a progressive enhancement over the visible controls.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <div className="bg-surface-base text-content-primary" onKeyDown={onRootKey}>
-      <div className="flex flex-wrap items-center gap-2 border-b-2 border-edge-default strong:border-edge-strong p-2 print:hidden">
+      <div className="flex flex-wrap items-center gap-2 border-b strong:border-b-2 border-edge-default strong:border-edge-strong p-2 print:hidden">
         <ButtonGroup aria-label="Calendar navigation" className="gap-2">
           <Button variant="primary" size="sm" bracketed onClick={() => create(anchor, null)}>CREATE</Button>
           <Button size="xs" onClick={() => setAnchor(TODAY)}>TODAY</Button>
@@ -808,7 +806,7 @@ export default function CalendarApp() {
               weekMode={view === 'week'}
             />
           </div>
-          <fieldset className="m-0 border-2 border-edge-default strong:border-edge-strong bg-surface-raised p-2">
+          <fieldset className="m-0 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised p-2">
             <legend className="px-1 font-mono text-xs font-bold">[ CALENDARS ]</legend>
             <div className="flex flex-wrap gap-x-4 gap-y-1 lg:flex-col">
               {CALENDARS.map((c) => (
