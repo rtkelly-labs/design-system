@@ -27,7 +27,8 @@ import { comparePixels, maskOverlay, PIXEL_MEASURES, type PixelComparison, type 
 import { encodePng, readPng, type Rgba } from './png.ts';
 
 export interface ReviewManifest {
-  schemaVersion: 1;
+  /** 2: inventories carry components and token roles. */
+  schemaVersion: 1 | 2;
   variants: readonly VariantMetadata[];
   plates: readonly PlateRecord[];
 }
@@ -41,13 +42,52 @@ const viewKey = (p: PlateRecord) => [p.sample, p.pathId, p.level, p.widthId, p.w
 
 export function writeReviewManifest(outDir: string, variants: readonly VariantMetadata[], plates: readonly PlateRecord[]): string {
   const file = path.join(outDir, 'review', 'manifest.json');
-  const manifest: ReviewManifest = { schemaVersion: 1, variants, plates };
+  const manifest: ReviewManifest = { schemaVersion: 2, variants, plates };
   writeFileSync(file, `${JSON.stringify(manifest, null, 1)}\n`, 'utf8');
   return file;
 }
 
 export function readReviewManifest(outDir: string): ReviewManifest {
   return JSON.parse(readFileSync(path.join(outDir, 'review', 'manifest.json'), 'utf8')) as ReviewManifest;
+}
+
+/**
+ * Slot to component, from the package's own slot contract (`api/slots.txt`: one
+ * `slot<TAB>Component` per line). A slot the contract does not list is shown as itself.
+ */
+function readSlotComponents(): Map<string, string> {
+  const file = path.resolve(import.meta.dirname, '../../../../packages/design-system/api/slots.txt');
+  const map = new Map<string, string>();
+  if (!existsSync(file)) return map;
+  for (const line of readFileSync(file, 'utf8').split('\n')) {
+    const [slot, component] = line.split('\t');
+    if (slot && component && component !== '(shared)') map.set(slot, component);
+  }
+  return map;
+}
+const SLOT_COMPONENTS = readSlotComponents();
+export const componentOf = (slot: string) => (slot ? (SLOT_COMPONENTS.get(slot) ?? slot) : '');
+
+/** What a comparison comes down to, by design-system cause: tokens whose value changed, token switches, off-token colour, and components touched. */
+export function causesOf(c: PlateComparison) {
+  const count = (map: Map<string, number>, key: string) => map.set(key, (map.get(key) ?? 0) + 1);
+  const values = new Map<string, number>();
+  const switches = new Map<string, number>();
+  const components = new Map<string, number>();
+  let offToken = 0;
+  let derived = 0;
+  for (const ch of c.changes) {
+    if (ch.kind === 'moved') continue;
+    count(components, componentOf(ch.slot) || 'outside any component');
+    for (const p of ch.props) {
+      if (p.cause === 'value') count(values, p.token!);
+      else if (p.cause === 'switch') count(switches, p.token!);
+      else if (p.cause === 'off-token') offToken += 1;
+      else if (p.cause === 'derived') derived += 1;
+    }
+  }
+  const sorted = (m: Map<string, number>) => [...m].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+  return { values: sorted(values), switches: sorted(switches), components: sorted(components), offToken, derived };
 }
 
 function compactComparison(c: PlateComparison, px: PixelFigures | null) {
@@ -58,7 +98,8 @@ function compactComparison(c: PlateComparison, px: PixelFigures | null) {
     sig: c.significance,
     counts: c.counts,
     total: c.changes.length,
-    changes: changes.map((x) => ({ l: x.label, k: x.kind, p: x.props.map((p) => [p.prop, p.before, p.after]), a: x.root ?? null, b: x.candidate ?? null })),
+    causes: causesOf(c),
+    changes: changes.map((x) => ({ l: x.label, cmp: componentOf(x.slot), k: x.kind, p: x.props.map((p) => [p.prop, p.before, p.after, p.cause ?? null, p.token ?? null]), a: x.root ?? null, b: x.candidate ?? null })),
     groups: c.groups.slice(0, 40).map((g) => ({
       k: g.kind,
       prop: g.prop,
@@ -66,6 +107,8 @@ function compactComparison(c: PlateComparison, px: PixelFigures | null) {
       before: g.before,
       after: g.after,
       n: g.count,
+      cause: g.cause ?? null,
+      token: g.token ?? null,
       m: g.members.filter((i) => i < MAX_CHANGES),
     })),
   };
@@ -102,7 +145,7 @@ export function buildReviewData(outDir: string, manifest: ReviewManifest, option
 
   const layersOf = (inv: ElementRecord[]) => {
     const pick = (flag: number) => inv.filter((e) => e.f & flag).slice(0, MAX_LAYER_BOXES).map((e) => [...e.r, e.l] as const);
-    return { strong: pick(FLAG.strong), framed: pick(FLAG.framed), shadow: pick(FLAG.shadow), upper: pick(FLAG.upper) };
+    return { strong: pick(FLAG.strong), framed: pick(FLAG.framed), shadow: pick(FLAG.shadow), upper: pick(FLAG.upper), offToken: pick(FLAG.offToken) };
   };
 
   // Decoded renders are large: keep only the pair being compared.
@@ -121,19 +164,25 @@ export function buildReviewData(outDir: string, manifest: ReviewManifest, option
   };
 
   const pixelCache = new Map<string, PixelFigures | null>();
+  const coverage: Record<string, { compared: number; rootOnly: string[]; candidateOnly: string[]; failed: string[]; noPixels: string[] }> = {};
   const ids = manifest.variants.map((v) => v.id);
   const comparisons: Record<string, Record<string, ReturnType<typeof compactComparison>>> = {};
   for (const rootId of ids) {
     for (const candId of ids) {
       if (rootId === candId) continue;
       const pair: Record<string, ReturnType<typeof compactComparison>> = {};
+      // What could not be compared is said, never read as "no change".
+      const cover = { compared: 0, rootOnly: [] as string[], candidateOnly: [] as string[], failed: [] as string[], noPixels: [] as string[] };
       for (const v of views.values()) {
         const a = v.plates[rootId];
         const b = v.plates[candId];
-        if (!a || !b) continue;
+        if (!a && !b) continue;
+        if (!b) { cover.rootOnly.push(v.key); continue; }
+        if (!a) { cover.candidateOnly.push(v.key); continue; }
         const ia = inventoryOf(a);
         const ib = inventoryOf(b);
-        if (!ia || !ib) continue;
+        if (!ia || !ib) { cover.failed.push(v.key); continue; }
+        cover.compared += 1;
         const height = Math.max(a.viewportHeight, ...ia.map((e) => e.r[1] + e.r[3]), ...ib.map((e) => e.r[1] + e.r[3]));
         const bounded = { width: a.viewportWidth, height: a.viewportHeight >= height ? a.viewportHeight : height };
         const c = compareInventories(ia, ib, bounded);
@@ -165,8 +214,10 @@ export function buildReviewData(outDir: string, manifest: ReviewManifest, option
           }
           pixelCache.set(pixelKey, px);
         }
+        if (!px) cover.noPixels.push(v.key);
         pair[v.key] = compactComparison(c, px);
       }
+      coverage[`${rootId}>${candId}`] = cover;
       comparisons[`${rootId}>${candId}`] = pair;
     }
   }
@@ -207,6 +258,8 @@ export function buildReviewData(outDir: string, manifest: ReviewManifest, option
       ),
     })),
     comparisons,
+    coverage,
+    schemaVersion: manifest.schemaVersion,
   };
 }
 
@@ -277,6 +330,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
     framed: { colour: '#2563eb', word: 'framed' },
     shadow: { colour: '#7c3aed', word: 'offset shadow' },
     upper: { colour: '#0d9488', word: 'upper case' },
+    offToken: { colour: '#ca8a04', word: 'off-token colour' },
     rows: { colour: '#ea580c', word: 'misaligned rows' },
   };
   const SIG = { major: 'MAJOR', notable: 'NOTABLE', noise: 'NOISE' };
@@ -319,7 +373,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
     pane: 'candidate',
     mix: 50,
     kinds: { restyled: true, resized: true, added: true, removed: true, moved: false },
-    layers: { strong: true, framed: false, shadow: true, upper: false, rows: true },
+    layers: { strong: true, framed: false, shadow: true, upper: false, offToken: false, rows: true },
   };
   // The hash is the page's address: a link opens the same mode, pair, filters and view.
   function readHash() {
@@ -386,9 +440,26 @@ const REVIEW_SCRIPT = String.raw`(() => {
     const sw = c ? '<span class="mr-1 inline-block size-3 shrink-0 border border-neutral-400 align-[-2px]" style="background:' + esc(c) + '"></span>' : '';
     return sw + esc(short(v));
   }
+  // A colour change says its cause: one token changing value is one line, however many elements show it.
   function groupText(g) {
     if (!g.prop) return KIND[g.k].word + ' ×' + g.n;
-    return esc(g.label) + ': ' + val(g.before) + ' → ' + val(g.after) + ' ×' + g.n;
+    if (g.cause === 'value') return esc(g.label) + ': token <b>' + esc(g.token) + '</b> changed value ' + val(g.before) + ' → ' + val(g.after) + ' ×' + g.n;
+    if (g.cause === 'switch') return esc(g.label) + ': token switched <b>' + esc(g.token) + '</b> ×' + g.n;
+    const tag = g.cause === 'off-token' ? ' <span class="text-amber-700">off-token</span>' : g.cause === 'derived' ? ' <span class="text-neutral-500">derived</span>' : '';
+    return esc(g.label) + ': ' + val(g.before) + ' → ' + val(g.after) + ' ×' + g.n + tag;
+  }
+  // The comparison by design-system cause, for a card or the opened view.
+  function causeText(c, long) {
+    const k = c.causes;
+    if (!k) return '';
+    const list = (xs, n) => xs.slice(0, n).map(([name, count]) => esc(name) + ' ×' + count).join(', ');
+    const parts = [];
+    if (k.values.length) parts.push('tokens changed value: ' + list(k.values, long ? 12 : 2));
+    if (k.switches.length) parts.push('tokens switched: ' + list(k.switches, long ? 12 : 1));
+    if (k.offToken) parts.push('off-token ×' + k.offToken);
+    if (long && k.derived) parts.push('derived ×' + k.derived);
+    if (long && k.components.length) parts.push('components: ' + list(k.components, 12));
+    return parts.join(' · ');
   }
   const short = (s) => (s.length > 34 ? s.slice(0, 33) + '…' : s);
 
@@ -409,6 +480,18 @@ const REVIEW_SCRIPT = String.raw`(() => {
   }
   const GALLERY = '<ol class="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-3 p-0">';
 
+  // Views that could not be compared are listed, never counted as unchanged.
+  function coverageNote() {
+    const cv = D.coverage && D.coverage[S.root + '>' + S.candidate];
+    if (!cv) return '';
+    const parts = [];
+    if (cv.rootOnly.length) parts.push(cv.rootOnly.length + ' only in the root (removed)');
+    if (cv.candidateOnly.length) parts.push(cv.candidateOnly.length + ' only in the candidate (added)');
+    if (cv.failed.length) parts.push(cv.failed.length + ' failed to capture');
+    if (cv.noPixels.length) parts.push(cv.noPixels.length + ' without a pixel capture (pixel measures read –)');
+    if (D.schemaVersion !== 2) parts.push('captured before token attribution: causes are unavailable');
+    return parts.length ? '<p class="mt-0 mb-3 border-l-4 border-amber-600 bg-white px-2 py-1 font-mono text-xs">Not compared: ' + esc(parts.join(' · ')) + '</p>' : '';
+  }
   function renderIndex() {
     detail.hidden = true;
     index.hidden = false;
@@ -422,11 +505,12 @@ const REVIEW_SCRIPT = String.raw`(() => {
       index.innerHTML =
         '<p class="mt-0 mb-3 font-mono text-xs text-neutral-600">' + esc(nameOf(S.candidate)) + ' against root ' + esc(nameOf(S.root)) + ' · ' + rows.length + ' views, ranked by ' + esc(m.label) + ' (' + esc(m.tool) + ') · ' +
         counts.major + ' major · ' + counts.notable + ' notable · ' + counts.noise + ' noise. Cards show the candidate as it renders, with every measure underneath; open one to see what the chosen measure counted.</p>' +
+        coverageNote() +
         GALLERY + rows.map(({ v, c }, n) => {
           const x = valueOf(c);
           const head = sigChip(sigOf(x)) + '<span class="font-mono text-sm font-bold tabular-nums">' + (x == null ? '–' : pct(x)) + '</span>';
           const lines = '<span class="block truncate font-mono text-[11px]">' + strip(c) + '</span><span class="block truncate">' +
-            (c.groups.filter((g) => g.k !== 'moved').slice(0, 1).map(groupText).join('') || 'no element change') + '</span>';
+            (causeText(c, false) || c.groups.filter((g) => g.k !== 'moved').slice(0, 1).map(groupText).join('') || 'no element change') + '</span>';
           return card(v, v.plates[S.candidate], head, lines, n + 1);
         }).join('') + '</ol>';
     } else {
@@ -546,6 +630,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
       '<span class="flex border border-neutral-400">' + ['candidate', 'swipe', 'onion'].map((m) =>
         '<button type="button" data-pane="' + m + '" aria-pressed="' + (S.pane === m) + '" class="cursor-pointer px-2 py-0.5 aria-pressed:bg-neutral-900 aria-pressed:text-white">' + (m === 'candidate' ? 'changes' : m) + '</button>').join('') + '</span>' +
       '</figcaption>' + right + '</figure></div>' +
+      (causeText(c, true) ? '<p class="mt-4 mb-0 border-l-4 border-neutral-900 bg-white px-3 py-2 text-xs"><b class="font-mono">BY CAUSE</b> · ' + causeText(c, true) + '</p>' : '') +
       '<div class="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">' +
       '<section><h3 class="mt-0 mb-2 font-mono text-xs font-bold tracking-wide">WHAT CHANGED · grouped, largest first' + (S.group != null ? ' · <button type="button" data-group="" class="cursor-pointer underline">show all</button>' : '') + '</h3>' +
       '<ol class="m-0 grid list-none gap-1 p-0">' + c.groups.map((g, gi) =>
@@ -553,20 +638,20 @@ const REVIEW_SCRIPT = String.raw`(() => {
         '<span class="mt-1 inline-block size-2.5 shrink-0" style="background:' + KIND[g.k].colour + '"></span><span class="min-w-0 break-words">' + groupText(g) + '</span></button></li>').join('') + '</ol></section>' +
       '<section><h3 class="mt-0 mb-2 font-mono text-xs font-bold tracking-wide">ELEMENTS · ' + c.total + (c.total > c.changes.length ? ' (first ' + c.changes.length + ' listed)' : '') + '</h3>' +
       '<ol class="m-0 grid max-h-[28rem] list-none gap-1 overflow-auto p-0">' + c.changes.map((ch, i) => on(ch, i) ?
-        '<li data-row="' + i + '" class="cursor-default border-l-4 bg-white px-2 py-1 text-xs" style="border-color:' + KIND[ch.k].colour + '"><span class="font-mono font-bold">' + esc(ch.l) + '</span>' +
-        (ch.p.length ? '<span class="block text-neutral-600">' + ch.p.map((p) => esc(p[0]) + ' ' + val(p[1]) + ' → ' + val(p[2])).join(' · ') + '</span>' : '<span class="block text-neutral-600">' + KIND[ch.k].word + '</span>') + '</li>' : '').join('') + '</ol></section></div>';
+        '<li data-row="' + i + '" class="cursor-default border-l-4 bg-white px-2 py-1 text-xs" style="border-color:' + KIND[ch.k].colour + '"><span class="font-mono font-bold">' + (ch.cmp ? esc(ch.cmp) + ' · ' : '') + esc(ch.l) + '</span>' +
+        (ch.p.length ? '<span class="block text-neutral-600">' + ch.p.map((p) => esc(p[0]) + ' ' + val(p[1]) + ' → ' + val(p[2]) + (p[4] ? ' (' + esc(p[4]) + ')' : p[3] ? ' (' + esc(p[3]) + ')' : '')).join(' · ') + '</span>' : '<span class="block text-neutral-600">' + KIND[ch.k].word + '</span>') + '</li>' : '').join('') + '</ol></section></div>';
     place(detail);
   }
 
   function renderAnalyse(v) {
     const p = v.plates[S.candidate];
     let boxes = '';
-    for (const k of ['framed', 'upper', 'shadow', 'strong']) {
-      if (!S.layers[k] || !p.layers) continue;
+    for (const k of ['framed', 'upper', 'shadow', 'strong', 'offToken']) {
+      if (!S.layers[k] || !p.layers || !p.layers[k]) continue;
       boxes += p.layers[k].map((r) => box(r, LAYER[k].colour, { title: LAYER[k].word + ': ' + r[4] })).join('');
     }
     if (S.layers.rows) boxes += p.rows.map((r) => box(r, LAYER.rows.colour, { dashed: true, title: r[4] })).join('');
-    const counts = { strong: p.layers?.strong.length ?? 0, framed: p.layers?.framed.length ?? 0, shadow: p.layers?.shadow.length ?? 0, upper: p.layers?.upper.length ?? 0, rows: p.rows.length };
+    const counts = { strong: p.layers?.strong.length ?? 0, framed: p.layers?.framed.length ?? 0, shadow: p.layers?.shadow.length ?? 0, upper: p.layers?.upper.length ?? 0, offToken: p.layers?.offToken?.length ?? 0, rows: p.rows.length };
     const meta = Object.fromEntries(Object.keys(LAYER).map((k) => [k, { ...LAYER[k], word: LAYER[k].word + ' ' + counts[k] }]));
     detail.innerHTML = navBar(v, orderedViews()) +
       '<div class="mb-3 flex flex-wrap items-center gap-3"><span class="font-mono text-xs font-bold">' + esc(nameOf(S.candidate)) + '</span>' + toggles(S.layers, meta, 'layers') + '</div>' +
