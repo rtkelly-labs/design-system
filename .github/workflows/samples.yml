@@ -194,9 +194,17 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: |
           set -euo pipefail
-          git fetch --no-tags origin "refs/heads/${BASE_REF}"
-          base="$(git merge-base HEAD FETCH_HEAD)"
-          echo "base ${BASE_REF} at ${base}, head $(git rev-parse HEAD)"
+          # The checkout is GitHub's test merge, and its first parent is what the
+          # PR lands on. In a stack that is the PRs beneath merged into the trunk,
+          # where github.base_ref names only the trunk (it read main for a PR
+          # stacked on another).
+          if git rev-parse --verify --quiet HEAD^2 >/dev/null; then
+            base="$(git rev-parse HEAD^1)"
+          else
+            git fetch --no-tags origin "refs/heads/${BASE_REF}"
+            base="$(git merge-base HEAD FETCH_HEAD)"
+          fi
+          echo "base ${base}, head $(git rev-parse HEAD)"
           pnpm compendium --edition review --variant "base=@${base}" --variant "head=@HEAD" \
             --widths desktop,phone --weights default --out compendium-review
 

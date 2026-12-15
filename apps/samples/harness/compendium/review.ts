@@ -333,7 +333,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
     offToken: { colour: '#ca8a04', word: 'off-token colour' },
     rows: { colour: '#ea580c', word: 'misaligned rows' },
   };
-  const SIG = { major: 'MAJOR', notable: 'NOTABLE', noise: 'NOISE' };
+  const SIG = { major: 'MAJOR', notable: 'NOTABLE', noise: 'NOISE', none: 'NOT READ' };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const pct = (x) => (x * 100 >= 10 ? (x * 100).toFixed(0) : (x * 100).toFixed(1)) + '%';
   const nameOf = (id) => D.variants.find((v) => v.id === id)?.label ?? id;
@@ -350,7 +350,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
   const measure = () => MEASURES.find((m) => m.id === S.measure) || MEASURES[0];
   // A view with no pixel capture has no value for a pixel measure: it sorts last and says so.
   const valueOf = (c, m) => { const x = (m || measure()).get(c); return typeof x === 'number' ? x : null; };
-  const sigOf = (x) => (x == null ? 'noise' : x >= D.bands.major ? 'major' : x >= D.bands.noise ? 'notable' : 'noise');
+  const sigOf = (x) => (x == null ? 'none' : x >= D.bands.major ? 'major' : x >= D.bands.noise ? 'notable' : 'noise');
   const byValue = (ca, cb, ka, kb) => (valueOf(cb) ?? -1) - (valueOf(ca) ?? -1) || (ka < kb ? -1 : 1);
   function strip(c) {
     return MEASURES.map((m) => {
@@ -499,12 +499,13 @@ const REVIEW_SCRIPT = String.raw`(() => {
     if (S.mode === 'compare') {
       const P = pair();
       const rows = views.map((v) => ({ v, c: P[v.key] })).filter((r) => r.c).sort((a, b) => byValue(a.c, b.c, a.v.key, b.v.key));
-      const counts = { major: 0, notable: 0, noise: 0 };
+      const counts = { major: 0, notable: 0, noise: 0, none: 0 };
+      // A view this measure could not read (no pixels) is its own count, never noise.
       rows.forEach((r) => counts[sigOf(valueOf(r.c))]++);
       const m = measure();
       index.innerHTML =
         '<p class="mt-0 mb-3 font-mono text-xs text-neutral-600">' + esc(nameOf(S.candidate)) + ' against root ' + esc(nameOf(S.root)) + ' · ' + rows.length + ' views, ranked by ' + esc(m.label) + ' (' + esc(m.tool) + ') · ' +
-        counts.major + ' major · ' + counts.notable + ' notable · ' + counts.noise + ' noise. Cards show the candidate as it renders, with every measure underneath; open one to see what the chosen measure counted.</p>' +
+        counts.major + ' major · ' + counts.notable + ' notable · ' + counts.noise + ' noise' + (counts.none ? ' · ' + counts.none + ' not read by this measure' : '') + '. Cards show the candidate as it renders, with every measure underneath; open one to see what the chosen measure counted.</p>' +
         coverageNote() +
         GALLERY + rows.map(({ v, c }, n) => {
           const x = valueOf(c);
