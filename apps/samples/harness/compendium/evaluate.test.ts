@@ -1,0 +1,55 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { allowedIn, scoreCase, type EvalCase, type ViewScore } from './evaluate.ts';
+
+const sketchOnly: EvalCase = {
+  id: 't',
+  title: 't',
+  base: 'a',
+  head: 'b',
+  changes: { level: 'sketch' },
+  mustChange: true,
+  why: '',
+};
+
+const view = (sample: string, level: string, element: number, yiq: number, deltaE: number): ViewScore => ({
+  view: `${sample} · ${level}`,
+  sample,
+  level,
+  allowed: allowedIn(sketchOnly, sample, level),
+  element,
+  yiq,
+  deltaE,
+  outside: 0,
+});
+
+test('a flag where change is allowed is caught; outside it, a false alarm', () => {
+  const r = scoreCase(sketchOnly, [view('kanban', 'sketch', 0.03, 0, 0.04), view('kanban', 'midnight', 0, 0.001, 0)]);
+  assert.equal(r.detectors.element.verdict, 'caught');
+  assert.equal(r.detectors.deltaE.verdict, 'caught');
+  assert.equal(r.detectors.yiq.verdict, 'false alarm');
+  assert.equal(r.detectors.yiq.falseAlarms, 1);
+});
+
+test('silence where the PR certainly changed something is a miss', () => {
+  const r = scoreCase(sketchOnly, [view('kanban', 'sketch', 0, 0, 0)]);
+  assert.equal(r.detectors.element.verdict, 'missed');
+});
+
+test('a null case expects zero everywhere and is quiet when it gets it', () => {
+  const none: EvalCase = { ...sketchOnly, changes: null, mustChange: false };
+  assert.equal(allowedIn(none, 'kanban', 'sketch'), false);
+  assert.equal(scoreCase(none, []).detectors.deltaE.verdict, 'quiet');
+});
+
+test('disagreements are listed: visible with no element, element with nothing visible', () => {
+  const r = scoreCase(sketchOnly, [view('a', 'sketch', 0, 0, 0.01), view('b', 'sketch', 0.02, 0, 0)]);
+  assert.deepEqual(r.blindSpots, ['a · sketch']);
+  assert.deepEqual(r.invisible, ['b · sketch']);
+});
+
+test('samples narrow where change is allowed', () => {
+  const c: EvalCase = { ...sketchOnly, changes: { samples: ['settings'] } };
+  assert.equal(allowedIn(c, 'settings', 'midnight'), true);
+  assert.equal(allowedIn(c, 'kanban', 'sketch'), false);
+});
