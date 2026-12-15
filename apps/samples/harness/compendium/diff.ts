@@ -16,7 +16,9 @@ import type { ElementRecord, ElementStyle } from './inventory.ts';
  * - resized: only the strip that grew or shrank, so a container that got 16px
  *   taller counts 16px, not its whole area;
  * - added or removed: the whole box;
- * - moved only: nothing (reflow is a consequence, not a change).
+ * - moved only, or resized only because something inside it changed: nothing
+ *   (reflow is a consequence, not a change; the change inside is counted).
+ * Shadows are compared as drawn: a transparent or zero-size layer is no shadow.
  * Bands are the design system's own `deltaSignificance` defaults.
  */
 
@@ -143,6 +145,20 @@ function footprint(change: Omit<ElementChange, 'cells'>): Rect[] {
   }
 }
 
+/** A shadow as drawn: layers that paint nothing (transparent, or no offset, blur or spread) dropped. */
+export function drawnShadow(sh: string): string {
+  if (!sh || sh === 'none') return '';
+  const layers = sh.split(/,(?![^(]*\))/).map((l) => l.trim()).filter((layer) => {
+    const colour = layer.match(/(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\([^)]*\)|#[0-9a-f]{3,8}\b|transparent/i)?.[0] ?? '';
+    // Only a fourth component is an alpha: rgb(0, 0, 0) is opaque black.
+    const alphaZero = colour.split(',').length === 4 && /,\s*0(?:\.0+)?\s*\)$/.test(colour);
+    if (/^transparent$/i.test(colour) || alphaZero || /\/\s*0%?\s*\)$/.test(colour)) return false;
+    const lengths = layer.replace(colour, ' ').match(/-?\d*\.?\d+/g)?.map(Number) ?? [];
+    return lengths.some((n) => n !== 0);
+  });
+  return layers.join(', ');
+}
+
 const groupKey = (c: ElementChange, p: PropChange | null) =>
   `${c.kind}\u0000${p?.prop ?? ''}\u0000${p?.before ?? ''}\u0000${p?.after ?? ''}`;
 
@@ -168,7 +184,11 @@ export function compareInventories(
     }
     seen.add(a.p);
     const props: PropChange[] = [];
-    for (const k of STYLE_KEYS) if (a.s[k] !== b.s[k]) props.push({ prop: k, before: a.s[k] || 'none', after: b.s[k] || 'none' });
+    for (const k of STYLE_KEYS) {
+      const before = k === 'sh' ? drawnShadow(a.s[k]) : a.s[k];
+      const after = k === 'sh' ? drawnShadow(b.s[k]) : b.s[k];
+      if (before !== after) props.push({ prop: k, before: before || 'none', after: after || 'none' });
+    }
     const resized = Math.abs(a.r[2] - b.r[2]) > SLACK_PX || Math.abs(a.r[3] - b.r[3]) > SLACK_PX;
     const moved = Math.abs(a.r[0] - b.r[0]) > SLACK_PX || Math.abs(a.r[1] - b.r[1]) > SLACK_PX;
     if (resized) props.push({ prop: 'size', before: `${a.r[2]}×${a.r[3]}`, after: `${b.r[2]}×${b.r[3]}` });
@@ -176,6 +196,21 @@ export function compareInventories(
     if (kind) raw.push({ path: a.p, label: b.l, kind, props, root: a.r, candidate: b.r });
   }
   for (const b of candidate) if (!seen.has(b.p)) raw.push({ path: b.p, label: b.l, kind: 'added', props: [], candidate: b.r });
+
+  // A container that only resized because something inside it changed is reflow.
+  const changedPaths = raw.filter((c) => c.kind !== 'moved').map((c) => c.path).sort();
+  const hasChangedInside = (p: string) => {
+    const prefix = `${p}>`;
+    let lo = 0;
+    let hi = changedPaths.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (changedPaths[mid]! < prefix) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo < changedPaths.length && changedPaths[lo]!.startsWith(prefix);
+  };
+  for (const c of raw) if (c.kind === 'resized' && hasChangedInside(c.path)) c.kind = 'moved';
 
   const all = new Set<number>();
   const changes: ElementChange[] = raw.map((c) => {
