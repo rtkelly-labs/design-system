@@ -373,6 +373,8 @@ const REVIEW_SCRIPT = String.raw`(() => {
     group: null,
     pane: 'candidate',
     mix: 50,
+    // Highlights are off until asked for: the pictures come first. One switch shows or hides every overlay.
+    marks: false,
     kinds: { restyled: true, resized: true, added: true, removed: true, moved: false },
     layers: { strong: true, framed: false, shadow: true, upper: false, offToken: false, rows: true },
   };
@@ -381,6 +383,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
     const params = new URLSearchParams(location.hash.slice(1));
     for (const k of ['mode', 'measure', 'root', 'candidate', 'level', 'weight', 'width']) if (params.get(k)) S[k] = params.get(k);
     S.view = params.get('view') || null;
+    S.marks = params.get('marks') === '1';
     const levels = [...new Set(D.views.map((v) => v.level))];
     if (!levels.includes(S.level)) S.level = levels[0];
     if (S.mode === 'compare' && S.candidate === S.root) S.candidate = D.variants.find((v) => v.id !== S.root)?.id ?? S.root;
@@ -395,6 +398,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
   function save() {
     const p = new URLSearchParams({ mode: S.mode, measure: S.measure, root: S.root, candidate: S.candidate, level: S.level, weight: S.weight, width: S.width });
     if (S.view) p.set('view', S.view);
+    if (S.marks) p.set('marks', '1');
     if ('#' + p !== location.hash) history.replaceState(null, '', '#' + p);
   }
 
@@ -584,16 +588,19 @@ const REVIEW_SCRIPT = String.raw`(() => {
     return visible().filter((v) => v.plates[S.candidate]?.facts).sort((a, b) => b.plates[S.candidate].facts.strongElements - a.plates[S.candidate].facts.strongElements || (a.key < b.key ? -1 : 1));
   }
 
+  const marksSwitch = () =>
+    '<button type="button" data-marks aria-pressed="' + S.marks + '" title="Show or hide every highlight (h)" class="cursor-pointer border border-neutral-400 px-2 py-0.5 font-mono text-xs font-bold aria-pressed:bg-neutral-900 aria-pressed:text-white">highlights ' + (S.marks ? 'on' : 'off') + '</button>';
+
   function renderCompare(v) {
     const c = pair()[v.key];
     const a = v.plates[S.root], b = v.plates[S.candidate];
     const members = S.group != null ? new Set(c.groups[S.group].m) : null;
-    const on = (ch, i) => S.kinds[ch.k] && (!members || members.has(i));
+    const on = (ch, i) => S.marks && S.kinds[ch.k] && (!members || members.has(i));
     const rootBoxes = c.changes.map((ch, i) => (on(ch, i) && ch.a && ch.k !== 'added' ? box(ch.a, KIND[ch.k].colour, { i, title: ch.l, dashed: true }) : '')).join('');
     const candBoxes = c.changes.map((ch, i) => (on(ch, i) && ch.b ? box(ch.b, KIND[ch.k].colour, { i, title: ch.l }) : '')).join('');
     // A pixel measure draws what it counted, the same overlay on both sides; the element measure draws boxes.
     const m = measure();
-    const maskSrc = m.id !== 'element' && c.px ? c.px.masks[m.id] : null;
+    const maskSrc = S.marks && m.id !== 'element' && c.px ? c.px.masks[m.id] : null;
     const mask = maskSrc ? '<img src="' + esc(maskSrc) + '" alt="" class="pointer-events-none absolute top-0 left-0 block h-auto w-full">' : '';
     const pixelMode = m.id !== 'element';
     let right;
@@ -621,7 +628,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
     detail.innerHTML = navBar(v, orderedViews()) +
       '<div class="mb-2 flex flex-wrap items-center gap-3">' + sigChip(sigOf(valueOf(c))) +
       '<span class="font-mono text-sm font-bold">' + (valueOf(c) == null ? 'no pixel capture' : pct(valueOf(c)) + ' of the screen, by ' + esc(m.label)) + '</span>' +
-      (pixelMode ? '' : toggles(S.kinds, kinds, 'kinds')) + '</div>' +
+      marksSwitch() + (pixelMode || !S.marks ? '' : toggles(S.kinds, kinds, 'kinds')) + '</div>' +
       // Every measure, as a switch: where they disagree is the interesting part.
       '<div class="mb-3 flex flex-wrap items-center gap-2 font-mono text-xs"><span class="text-neutral-600">measure</span><span class="flex flex-wrap border border-neutral-400">' +
       MEASURES.map((mm) => { const x = valueOf(c, mm);
@@ -650,14 +657,14 @@ const REVIEW_SCRIPT = String.raw`(() => {
     const p = v.plates[S.candidate];
     let boxes = '';
     for (const k of ['framed', 'upper', 'shadow', 'strong', 'offToken']) {
-      if (!S.layers[k] || !p.layers || !p.layers[k]) continue;
+      if (!S.marks || !S.layers[k] || !p.layers || !p.layers[k]) continue;
       boxes += p.layers[k].map((r) => box(r, LAYER[k].colour, { title: LAYER[k].word + ': ' + r[4] })).join('');
     }
-    if (S.layers.rows) boxes += p.rows.map((r) => box(r, LAYER.rows.colour, { dashed: true, title: r[4] })).join('');
+    if (S.marks && S.layers.rows) boxes += p.rows.map((r) => box(r, LAYER.rows.colour, { dashed: true, title: r[4] })).join('');
     const counts = { strong: p.layers?.strong.length ?? 0, framed: p.layers?.framed.length ?? 0, shadow: p.layers?.shadow.length ?? 0, upper: p.layers?.upper.length ?? 0, offToken: p.layers?.offToken?.length ?? 0, rows: p.rows.length };
     const meta = Object.fromEntries(Object.keys(LAYER).map((k) => [k, { ...LAYER[k], word: LAYER[k].word + ' ' + counts[k] }]));
     detail.innerHTML = navBar(v, orderedViews()) +
-      '<div class="mb-3 flex flex-wrap items-center gap-3"><span class="font-mono text-xs font-bold">' + esc(nameOf(S.candidate)) + '</span>' + toggles(S.layers, meta, 'layers') + '</div>' +
+      '<div class="mb-3 flex flex-wrap items-center gap-3"><span class="font-mono text-xs font-bold">' + esc(nameOf(S.candidate)) + '</span>' + marksSwitch() + (S.marks ? toggles(S.layers, meta, 'layers') : '') + '</div>' +
       '<div class="max-w-[1280px]">' + stage(p, boxes) + '</div>';
     place(detail);
   }
@@ -702,6 +709,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
     else if (t.dataset.nav === 'index') S.view = null;
     else if (t.dataset.nav) return step(t.dataset.nav === 'next' ? 1 : -1);
     else if (t.dataset.toggle) { const m = S[t.dataset.toggle]; m[t.dataset.key] = !m[t.dataset.key]; }
+    else if ('marks' in t.dataset) S.marks = !S.marks;
     else if (t.dataset.pane) S.pane = t.dataset.pane;
     else if ('group' in t.dataset) S.group = t.dataset.group === '' || S.group === +t.dataset.group ? null : +t.dataset.group;
     else return;
@@ -767,7 +775,8 @@ const REVIEW_SCRIPT = String.raw`(() => {
       else if (e.key === 'End') setMix(100);
       if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) { e.preventDefault(); return; }
     }
-    if (e.key === 'Escape' && S.view) { S.view = null; render(); }
+    if (e.key === 'h' && S.view) { S.marks = !S.marks; render(); }
+    else if (e.key === 'Escape' && S.view) { S.view = null; render(); }
     else if (S.view && (e.key === 'ArrowDown' || e.key === 'j')) step(1);
     else if (S.view && (e.key === 'ArrowUp' || e.key === 'k')) step(-1);
     else return;
