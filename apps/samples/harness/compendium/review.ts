@@ -27,8 +27,8 @@ import { comparePixels, maskOverlay, PIXEL_MEASURES, type PixelComparison, type 
 import { encodePng, readPng, type Rgba } from './png.ts';
 
 export interface ReviewManifest {
-  /** 2: inventories carry components and token roles; 3: mixes and alphas decomposed into tokens. */
-  schemaVersion: 1 | 2 | 3;
+  /** 2: inventories carry components and token roles; 3: mixes and alphas decomposed into tokens; 4: mixes need a hue token at one end and a whole percentage. */
+  schemaVersion: 1 | 2 | 3 | 4;
   variants: readonly VariantMetadata[];
   plates: readonly PlateRecord[];
 }
@@ -42,7 +42,7 @@ const viewKey = (p: PlateRecord) => [p.sample, p.pathId, p.level, p.widthId, p.w
 
 export function writeReviewManifest(outDir: string, variants: readonly VariantMetadata[], plates: readonly PlateRecord[]): string {
   const file = path.join(outDir, 'review', 'manifest.json');
-  const manifest: ReviewManifest = { schemaVersion: 3, variants, plates };
+  const manifest: ReviewManifest = { schemaVersion: 4, variants, plates };
   writeFileSync(file, `${JSON.stringify(manifest, null, 1)}\n`, 'utf8');
   return file;
 }

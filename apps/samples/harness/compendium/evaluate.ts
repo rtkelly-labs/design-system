@@ -315,7 +315,7 @@ export async function runEvaluation(argv: readonly string[], repo: string): Prom
     const dir = path.join(out, c.id);
     // A capture from before the current attribution (schema < 3) has no roles to score: capture again.
     const manifestFile = path.join(dir, 'review', 'manifest.json');
-    const stale = existsSync(manifestFile) && readReviewManifest(dir).schemaVersion !== 3;
+    const stale = existsSync(manifestFile) && readReviewManifest(dir).schemaVersion !== 4;
     if (!existsSync(manifestFile) || stale) {
       console.log(`eval ${c.id}: capturing ${c.base} → ${c.head}`);
       execFileSync(
