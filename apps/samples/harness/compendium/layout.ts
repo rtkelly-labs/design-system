@@ -29,7 +29,8 @@ export const MIN_SUMMARY_PHONE_HEIGHT_MM = 110;
 /** Spread threshold (px) above which a horizontal control row is flagged as misaligned. */
 export const ALIGNMENT_SPREAD_THRESHOLD_PX = 1;
 
-export type CompendiumEdition = 'summary' | 'detail' | 'both';
+/** `review` is the screen-first review page (review.html) with its element inventories; it prints no PDF. */
+export type CompendiumEdition = 'summary' | 'detail' | 'both' | 'review';
 
 export type WidthPresetId = 'desktop' | 'phone';
 
@@ -125,6 +126,9 @@ export interface PlateRecord {
   imagePath?: string;
   /** Relative path from `compendium/` to the compact JPEG used in the summary edition. */
   summaryImagePath?: string;
+  /** Review edition: a clean 1x JPEG (no overlays) and the element inventory beside it. */
+  reviewImagePath?: string;
+  inventoryPath?: string;
   /** DOM facts measured at capture time right before screenshotting. */
   facts?: PlateFacts;
   /** Horizontal control/label alignment measurements captured from the DOM. */

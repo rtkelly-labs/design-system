@@ -24,6 +24,7 @@ import {
   type WidthPresetId,
 } from './layout.ts';
 import { tailwind, TAILWIND } from '../tailwind.ts';
+import { VIEWER_MARKUP, VIEWER_SCRIPT } from './viewer.ts';
 
 export interface CompendiumDocInput {
   title: string;
@@ -277,8 +278,14 @@ function renderPlate(
   const widthText = `${plate.widthId} ${plate.viewportWidth}×${plate.viewportHeight}`;
   const imgSrc = useSummaryImage ? (plate.summaryImagePath ?? plate.imagePath) : (plate.imagePath ?? plate.summaryImagePath);
 
-  const body = imgSrc
+  const image = imgSrc
     ? `<img class="${C.plateImage}" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(`${plate.sampleTitle} — ${plate.pathLabel} (${plate.level}, ${plate.widthId}, ${variant.label})`)}" style="max-height:${imageMaxHeightMm.toFixed(2)}mm" />`
+    : '';
+  // The thumbnail links to the full-resolution capture: the viewer opens it in place,
+  // and without scripts (or in the PDF) the link still goes to the image.
+  const fullSrc = plate.imagePath ?? imgSrc;
+  const body = imgSrc
+    ? `<a class="contents cursor-zoom-in" data-cv-full href="${escapeHtml(fullSrc!)}">${image}</a>`
     : `<div class="${C.plateError}">Capture failed: ${escapeHtml(plate.error ?? 'unknown error')}</div>`;
 
   return `<article
@@ -425,6 +432,8 @@ function wrapHtmlDocument(title: string, body: string): string {
 </head>
 <body>
 ${body}
+${VIEWER_MARKUP}
+<script>${VIEWER_SCRIPT}</script>
 </body>
 </html>
 `;
