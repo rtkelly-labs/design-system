@@ -13,7 +13,7 @@ export function ThemeMenu() {
       trigger={
         <button
           type="button"
-          className="inline-flex size-11 cursor-pointer items-center justify-center border-2 border-edge-strong bg-surface-base text-content-primary hover:text-accent-primary"
+          className="inline-flex size-11 cursor-pointer items-center justify-center border-2 border-edge-default strong:border-edge-strong bg-surface-base text-content-primary hover:text-accent-primary"
           aria-label={`Theme level (current: ${LEVELS[theme.level].label})`}
         >
           <Palette size={18} aria-hidden="true" />

@@ -12,7 +12,7 @@ import { Button, ButtonGroup, Switch, useOptionalToast } from '@rtkelly-labs/des
 /** A section heading with a lede, the unit a long settings page is cut into. */
 export function SectionHead({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <header className="flex flex-col gap-1 border-b-2 border-edge-strong pb-3">
+    <header className="flex flex-col gap-1 border-b-2 border-edge-default strong:border-edge-strong pb-3">
       <h2 className="m-0 font-display text-2xl font-bold uppercase text-content-primary">{title}</h2>
       {children ? <p className="m-0 font-sans text-sm text-content-secondary">{children}</p> : null}
     </header>
@@ -64,7 +64,7 @@ export function SaveBar({
 }) {
   return (
     <div
-      className="sticky bottom-0 z-10 mt-8 flex flex-wrap items-center gap-3 border-t-2 border-edge-strong bg-surface-raised px-4 py-3 shadow-hard-sm"
+      className="sticky bottom-0 z-10 mt-8 flex flex-wrap items-center gap-3 border-t-2 border-edge-default strong:border-edge-strong bg-surface-raised px-4 py-3 strong:shadow-hard-sm"
       data-dirty={dirtyCount > 0}
     >
       <p role="status" className="m-0 mr-auto font-mono text-sm text-content-secondary">

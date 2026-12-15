@@ -25,7 +25,7 @@ export default function Index() {
             {SAMPLES.filter((sample) => sample.group === group.id).map((sample) => (
               <li
                 key={sample.slug}
-                className="flex flex-col border-2 border-edge-strong bg-surface-raised shadow-hard-md"
+                className="flex flex-col border-2 border-edge-default strong:border-edge-strong bg-surface-raised strong:shadow-hard-md"
               >
                 <Link
                   href={`/${sample.slug}/`}

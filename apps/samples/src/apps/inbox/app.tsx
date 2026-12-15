@@ -307,7 +307,7 @@ export default function InboxApp() {
         <div
           role="toolbar"
           aria-label="Bulk actions"
-          className="flex min-h-14 flex-wrap items-center gap-3 border-2 border-edge-strong bg-surface-raised px-3 py-2 shadow-hard-sm"
+          className="flex min-h-14 flex-wrap items-center gap-3 border-2 border-edge-default strong:border-edge-strong bg-surface-raised px-3 py-2 strong:shadow-hard-sm"
         >
           <span className="text-sm font-bold uppercase tracking-wider text-accent-primary">
             [ {selectedRows.length} SELECTED ]
@@ -385,7 +385,7 @@ export default function InboxApp() {
           {loading ? (
             <ListSkeleton density={density} />
           ) : rows.length === 0 ? (
-            <div className="border-2 border-edge-strong">
+            <div className="border-2 border-edge-default strong:border-edge-strong">
               <EmptyState
                 title={filtered ? 'NO MATCHING ISSUES' : 'INBOX ZERO'}
                 description={
@@ -401,7 +401,7 @@ export default function InboxApp() {
               label="Issues. Use J and K to move, X to select, Enter to open, E to archive."
               appearance="quiet"
               density={density}
-              containerClassName="max-h-[max(20rem,calc(100vh-17rem))] overflow-y-auto border-2 border-edge-strong"
+              containerClassName="max-h-[max(20rem,calc(100vh-17rem))] overflow-y-auto border-2 border-edge-default strong:border-edge-strong"
               className="table-fixed md:table-auto"
               aria-rowcount={rows.length + 1}
             >
@@ -511,7 +511,7 @@ export default function InboxApp() {
         {wide ? (
           <aside
             aria-label="Issue detail"
-            className="sticky top-4 min-h-64 border-2 border-edge-strong bg-surface-raised shadow-hard-md"
+            className="sticky top-4 min-h-64 border-2 border-edge-default strong:border-edge-strong bg-surface-raised strong:shadow-hard-md"
           >
             {detail}
           </aside>
@@ -528,7 +528,7 @@ export default function InboxApp() {
 function ListSkeleton({ density }: { density: TableDensity }) {
   const h = density === 'compact' ? 'h-5' : 'h-6';
   return (
-    <div role="status" aria-label="Loading issues" className="flex flex-col gap-0 border-2 border-edge-strong">
+    <div role="status" aria-label="Loading issues" className="flex flex-col gap-0 border-2 border-edge-default strong:border-edge-strong">
       {Array.from({ length: 12 }, (_, i) => (
         <div
           key={i}

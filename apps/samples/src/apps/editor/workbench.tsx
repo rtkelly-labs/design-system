@@ -427,7 +427,7 @@ function CommandPalette({ isOpen, onClose, onRun }: { isOpen: boolean; onClose: 
           // eslint-disable-next-line jsx-a11y/no-autofocus -- Modal has no initialFocus prop (gap); without this, focus lands on the dialog and typing goes nowhere
           autoFocus
           placeholder="> type a command"
-          className="w-full border-2 border-edge-strong bg-surface-sunken px-3 py-2 text-content-primary placeholder:text-content-muted focus-visible:outline-2 focus-visible:outline-accent-primary"
+          className="w-full border-2 border-edge-default strong:border-edge-strong bg-surface-sunken px-3 py-2 text-content-primary placeholder:text-content-muted focus-visible:outline-2 focus-visible:outline-accent-primary"
         />
         <Cmdk.List className="mt-3 max-h-64 overflow-auto">
           <Cmdk.Empty className="px-3 py-2 text-content-muted">no matching command</Cmdk.Empty>
@@ -545,7 +545,7 @@ export default function EditorWorkbench() {
       <Toolbar
         as="header"
         controlSize="sm"
-        className="shrink-0 border-b-2 border-edge-strong bg-surface-raised px-3 py-2 print:hidden"
+        className="shrink-0 border-b-2 border-edge-default strong:border-edge-strong bg-surface-raised px-3 py-2 print:hidden"
         actions={
           <ButtonGroup aria-label="Editor view" className="flex-nowrap">
             <Button
@@ -582,7 +582,7 @@ export default function EditorWorkbench() {
 
       <div className="flex min-h-0 flex-1 print:block">
         {/* activity bar */}
-        <nav aria-label="Activity bar" className="hidden shrink-0 flex-col justify-between border-r-2 border-edge-strong bg-surface-raised md:flex print:hidden">
+        <nav aria-label="Activity bar" className="hidden shrink-0 flex-col justify-between border-r-2 border-edge-default strong:border-edge-strong bg-surface-raised md:flex print:hidden">
           <div className="flex flex-col">
             {ACTIVITY.map((a) => (
               <IconButton key={a.id} label={a.label} icon={a.icon} pressed={activity === a.id} onClick={() => setActivity(a.id)} />
@@ -644,7 +644,7 @@ export default function EditorWorkbench() {
                     <EditorPane file={f.id as 'paginate.ts' | 'math.ts'} wrap={wrap} findOn={findOn && f.id === 'paginate.ts'} />
                   )}
                   {findOn && f.kind === 'file' && f.id === 'paginate.ts' ? (
-                    <div role="search" aria-label="Find in file" className="absolute right-4 top-0 max-md:hidden lg:right-24 flex items-center gap-2 border-2 border-edge-strong bg-surface-raised px-2 py-1 shadow-[4px_4px_0_0_var(--ds-shadow-color)] print:hidden">
+                    <div role="search" aria-label="Find in file" className="absolute right-4 top-0 max-md:hidden lg:right-24 flex items-center gap-2 border-2 border-edge-default strong:border-edge-strong bg-surface-raised px-2 py-1 shadow-[4px_4px_0_0_var(--ds-shadow-color)] print:hidden">
                       <span className="text-content-muted">find</span>
                       <span className="border-b-2 border-edge-default px-1">items</span>
                       <span className="text-xs text-content-secondary">4 of {findAll(PAGINATE_SOURCE, 'items').length}</span>
@@ -663,7 +663,7 @@ export default function EditorWorkbench() {
 
           {/* bottom panel */}
           {panelOpen ? (
-            <section aria-label="Panel" className="flex h-44 shrink-0 flex-col md:h-64 border-t-2 border-edge-strong bg-surface-base print:hidden">
+            <section aria-label="Panel" className="flex h-44 shrink-0 flex-col md:h-64 border-t-2 border-edge-default strong:border-edge-strong bg-surface-base print:hidden">
               <Tabs value={panelTab} onValueChange={setPanelTab} variant="underline" className="flex min-h-0 flex-1 flex-col">
                 <div className="flex items-stretch">
                   <TabsList label="Panel views" className="min-w-0 flex-1">
@@ -706,7 +706,7 @@ export default function EditorWorkbench() {
       </div>
 
       {/* status bar */}
-      <footer className="flex shrink-0 items-center gap-4 overflow-x-auto whitespace-nowrap bg-accent-primary px-3 py-1 text-xs font-bold text-content-inverse print:hidden">
+      <footer className="flex shrink-0 items-center gap-4 overflow-x-auto whitespace-nowrap border-t-2 border-edge-default bg-surface-raised px-3 py-1 text-xs font-bold text-content-secondary strong:border-edge-strong strong:bg-accent-primary strong:text-content-inverse print:hidden">
         <span className="inline-flex items-center gap-1"><NerdIcon name="git-branch" size="xs" /> 214-fix-pagination-reset</span>
         <button type="button" onClick={() => { setPanelOpen(true); setPanelTab('problems'); }} className="inline-flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
           <NerdIcon name="close" size="xs" /> {errors} <NerdIcon name="alert" size="xs" /> {warnings}
