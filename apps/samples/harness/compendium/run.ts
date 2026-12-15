@@ -6,6 +6,9 @@
  *   pnpm compendium --edition detail                             # detail HTML + PDF only
  *   pnpm compendium --edition review --variant main=git:origin/main --variant pr=local
  *                                                                # review.html: compare a root with candidates, or analyse one
+ *   pnpm compendium --edition review --base origin/main          # this commit against its merge base: samples and package both vary
+ *   pnpm compendium --edition review --variant before=@abc123 --variant after=@HEAD
+ *                                                                # `@<ref>`: that commit's own samples and package
  *   pnpm compendium --render-only --out compendium               # rebuild review.html from a captured review, no capture
  *   pnpm compendium --variant git:origin/main --variant npm:0.21.0
  *   pnpm compendium --variant a=git:origin/main --variant b=local
@@ -49,6 +52,8 @@ export interface ParsedVariantArg {
   id: string;
   label: string;
   designSystem: string;
+  /** `@<ref>`: build the samples at this commit too, on that commit's own package. */
+  ref?: string;
 }
 
 export interface CompendiumCliOptions {
@@ -67,7 +72,7 @@ export interface CompendiumCliOptions {
 
 const VALID_WEIGHTS = new Set<WeightValue>(['default', 'strong', 'quiet']);
 const VALID_EDITIONS = new Set<CompendiumEdition>(['summary', 'detail', 'both', 'review']);
-const SOURCE_RE = /^(?:local|(?:npm|git|path):.+)$/;
+const SOURCE_RE = /^(?:local|@.+|(?:npm|git|path):.+)$/;
 
 export function parseVariantArg(raw: string, index: number): ParsedVariantArg {
   let label: string;
@@ -85,10 +90,31 @@ export function parseVariantArg(raw: string, index: number): ParsedVariantArg {
       `--variant ${JSON.stringify(raw)}: expected local, git:<ref>, npm:<version>, or path:<dir> (optionally prefixed with <label>=)`,
     );
   }
+  const ref = designSystem.startsWith('@') ? designSystem.slice(1) : undefined;
+  if (ref) designSystem = 'local';
   // The id names plate files, so it is bounded: an unlabelled `path:` source would
   // otherwise carry a whole checkout path into every file name. The label keeps it all.
   const id = `v${index + 1}-${label.replace(/[^A-Za-z0-9._-]+/g, '_').slice(0, 32)}`;
-  return { id, label, designSystem };
+  return ref ? { id, label, designSystem, ref } : { id, label, designSystem };
+}
+
+const git = (args: string[], cwd: string) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
+
+/**
+ * A commit as a variant: its own samples on its own package. A commit from before
+ * the samples moved into the monorepo has no samples to build, so it falls back to
+ * its package under the caller's samples, and its label says so: the comparison is
+ * then of the package only.
+ */
+export function resolveCommitVariant(v: ParsedVariantArg, repo: string, samplesRef: string): ParsedVariantArg & { ref: string } {
+  const sha = git(['rev-parse', '--verify', `${v.ref}^{commit}`], repo);
+  try {
+    git(['cat-file', '-e', `${sha}:apps/samples/package.json`], repo);
+    return { ...v, ref: sha, designSystem: 'local' };
+  } catch {
+    console.log(`compendium: ${v.label} (${sha.slice(0, 12)}) has no apps/samples; comparing its package under ${samplesRef}'s samples`);
+    return { ...v, ref: samplesRef, designSystem: `git:${sha}`, label: `${v.label} (package only)` };
+  }
 }
 
 /**
@@ -116,6 +142,7 @@ export function parseCompendiumArgs(argv: readonly string[], repo: string): Comp
   let noBuild = false;
   let renderOnly = false;
   let ref = 'HEAD';
+  let base: string | null = null;
 
   const nextValue = (i: number, flag: string): string => {
     const val = argv[i + 1];
@@ -162,6 +189,9 @@ export function parseCompendiumArgs(argv: readonly string[], repo: string): Comp
     } else if (arg === '--out') {
       outDir = path.resolve(repo, nextValue(i, arg));
       i += 1;
+    } else if (arg === '--base') {
+      base = nextValue(i, arg);
+      i += 1;
     } else if (arg === '--ref') {
       ref = nextValue(i, arg);
       i += 1;
@@ -172,6 +202,14 @@ export function parseCompendiumArgs(argv: readonly string[], repo: string): Comp
     } else {
       throw new Error(`Unknown compendium option: ${arg}`);
     }
+  }
+
+  if (base) {
+    if (variants.length > 0) throw new Error('--base names both sides itself; it cannot be combined with --variant.');
+    // Builds are keyed by commit: uncommitted edits are not part of either side.
+    if (git(['status', '--porcelain'], repo)) console.log('compendium: the worktree has uncommitted changes; --base compares commits, so they are not included');
+    const mergeBase = git(['merge-base', base, ref], repo);
+    variants.push(parseVariantArg(`base=@${mergeBase}`, 0), parseVariantArg(`head=@${ref}`, 1));
   }
 
   if (variants.length > VARIANT_PORTS.length) {
@@ -274,9 +312,9 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
       });
     } else {
       for (let i = 0; i < opts.variants.length; i += 1) {
-        const v = opts.variants[i]!;
+        const v = opts.variants[i]!.ref ? resolveCommitVariant(opts.variants[i]!, repo, opts.ref) : opts.variants[i]!;
         const prepared = prepare(
-          { id: v.id, ref: opts.ref, designSystem: v.designSystem },
+          { id: v.id, ref: v.ref ?? opts.ref, designSystem: v.designSystem },
           repo,
           defaultDs,
         );
