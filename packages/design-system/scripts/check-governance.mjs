@@ -9,7 +9,8 @@
  *     in `AGENTS.md` since the day it was written, honoured in exactly one
  *     workflow. Nothing in the repo had ever looked.
  *   - **The gate roster drifted in three places at once.** `docs/ci.md`'s table
- *     omitted `check:tokens`, `ansi:check` and `check:api`; `docs/workflow.md`
+ *     omitted `check:tokens`, `ansi:check` and the API-surface check (since
+ *     retired to evidence); `docs/workflow.md`
  *     rule 6 — the list introduced with "all of these run on every PR" — omitted
  *     four of thirteen. `#144` had just corrected the same class of error one
  *     layer down, in a figure rather than a list.

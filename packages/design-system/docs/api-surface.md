@@ -2,39 +2,50 @@
 
 **Parent:** [`AGENTS.md`](../AGENTS.md)
 
-How a breaking type change is detected, and where it gets reviewed.
+How the type surface is recorded per commit, and where a change to it is seen.
 
 ---
 
 ## 🔒 The Published API Surface
 
-`api/index.d.ts` is the committed shape of what consumers compile against.
-`pnpm check:api` regenerates it from `dist/index.d.ts` and fails when the two
-disagree; `pnpm api:update` accepts the new surface, and **the diff in that file
-is the API change** — reviewing it in the PR is the entire point of the gate.
+**The type surface is evidence, not a gate.** Until Diffra exists to checkpoint
+it — and there is no 1.0 before Diffra — nothing fails on a change to it. Size,
+images and the type surface are all data for Diffra, not committed goldens. It
+used to be a golden: `api/index.d.ts` was committed, and an API-surface gate
+failed whenever the build moved away from it, so every surface change meant
+regenerating and committing the file. That file and that gate are gone.
 
-Without a local build, push and let CI do it. When `check:api` fails, the
-`package` job writes the accepted file from the `dist/` it just built and uploads
-it as the `api-surface` artifact. `gh run download <run> -n api-surface` gives
-the file to review and commit as `api/index.d.ts`.
+What replaces them is the `api` evidence part ([`evidence-pipeline.md`](./evidence-pipeline.md#evidence-per-commit)),
+kept for every commit as `evidence-api-<sha>`:
 
-It exists because nothing else here could see a breaking type change. `pnpm
-typecheck` proves the source is internally consistent, which it remains right up
-to the moment you delete an export; `knip` answers a different question; the
-visual suite is three layers away. For a package whose value proposition is that
-consumers build against it, that was the missing check with the most leverage.
+- `surface/dist/**/*.d.ts` — what a consumer's compiler reads, verbatim;
+- `surface/report.d.ts` — the **API report**: `dist/index.d.ts` normalised by
+  `scripts/api-report.mjs` for comparison (below);
+- on a pull request, `diff.md` and `diff.json` — exports added, removed and
+  changed, and internal declarations changed, against the merge base's report.
+  Read `diff.md` to see a surface change without building anything:
+  `gh run download <run> -n evidence-api-<sha>`.
 
-Deliberately no `api-extractor`: a plain diff of the emitted `.d.ts` needs no
-second toolchain kept aligned with `tsup`. What it gives up is the ability to say
-*why* a change is breaking.
+Each main commit's `api` part is published to the week's `evidence-*` release as
+`<sha>-api.tar.gz` ([`evidence-pipeline.md`](./evidence-pipeline.md) § Release
+assets); its `api/surface/report.d.ts` is what a pull request's diff is taken
+against. A base from before that is read from its committed `api/index.d.ts`.
 
-**Comments are stripped before comparing, and that is the load-bearing choice.**
+What still proves the declarations: `pnpm build` emits them (tsup's DTS step
+fails the `package` job if they do not), `pnpm check:doc-snippets` reads them
+there, and `src/public-api.types.test.tsx` pins the promises a consumer builds
+on — narrowing, ref element types, rejected props.
+
+Deliberately no `api-extractor`: a plain normalised `.d.ts` needs no second
+toolchain kept aligned with `tsup`. What it gives up is the ability to say
+*why* a change is breaking — the diff says *what* moved.
+
+**Comments are stripped from the report, and that is the load-bearing choice.**
 The doc comments here are long and edited often, and they are documentation
 rather than API — a reworded paragraph is not something a consumer can observe
-through the type system. Baselining verbatim would move the file on nearly every
-PR, and a gate that always fails is one everybody learns to update without
-reading. The cost, stated plainly: a doc comment that lies is invisible to this
-check. That is a review problem, not a gate problem.
+through the type system. A report that kept them would show a change on nearly
+every PR. The cost, stated plainly: a doc comment that lies is invisible here.
+`surface/dist/` keeps the verbatim file for anyone who needs the comments.
 
 The entrypoint's `export { … }` is exploded to one name per line, because
 `tsup` emits all 200-odd names on a single line and diffing it as a line reports

@@ -128,7 +128,7 @@ describe('jobCommands', () => {
     'jobs:',
     '  unit:',
     '    steps:',
-    '      - run: pnpm check:api',
+    '      - run: pnpm check:import-graph',
     '  visual:',
     '    steps:',
     '      - run: pnpm build-storybook',

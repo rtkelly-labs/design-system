@@ -517,8 +517,9 @@ excludes props declared in `node_modules`, which is the conventional one-liner. 
 verify against the eight above, because the build measurement is the only way to know it
 worked — an empty props table is silent.
 
-**A gate suggests itself, and fits this repo's habits exactly.** `check:api` already
-compares the built type surface against a committed baseline. The analogous check here is
+**A gate suggests itself, and fits this repo's habits exactly.** The API-surface gate of the
+time compared the built type surface against a committed baseline (it has since become
+evidence, the `api` part). The analogous check here is
 one script over `storybook-static/assets/*.js` asserting that every component in
 `index.json` has a non-empty `props` in its docgen, or an entry in an `EXCLUDED` map with
 a reason — the same shape as `check:visual-coverage`, for the same reason. That converts
@@ -733,14 +734,14 @@ The reason to rank it here rather than dismiss it as new: **this repo is unusual
 agent-driven, and it is the repo where a manifest pays off most.** `AGENTS.md` is a
 hierarchical knowledge base with nineteen linked topic docs, each one introduced with
 *when* to load it; `CONTEXT.md` exists specifically to give an agent the domain
-vocabulary; `api/index.d.ts` is a committed machine-readable baseline of the public
-surface, gated by `check:api`; and `tokens/palette.<level>.tokens.json` is a DTCG export
+vocabulary; the public surface is recorded per commit as machine-readable evidence (the `api` part,
+which was then a committed, gated `api/index.d.ts`); and `tokens/palette.<level>.tokens.json` is a DTCG export
 of the palette, gated by `tokens:design:check`. The sibling `the-vault-system` repo takes
 the same instinct further with a whole doctrine of machine-readable command discovery.
 
 That last one is the sharpest version of the argument. **The palette is already
 queryable and the components are not.** An agent can read every colour decision as
-structured data and still has to read `api/index.d.ts` for the component names and infer
+structured data and still has to read the declaration files for the component names and infer
 usage from story source. The manifest is the missing half of a decision this repo has
 already made twice.
 
@@ -775,7 +776,7 @@ that a `Default` export exists, that only `Default` and `Playground` are exporte
 `Default` carries no `args` or `argTypes`, and that every docs file has a matching stories
 file. No rendering, no axe, no browser. Structural rules about authoring, as a gate.
 
-This repo is full of gates of exactly that kind — `tokens:check`, `check:api`,
+This repo is full of gates of exactly that kind — `tokens:check`,
 `check:css`, `check:fonts`, `check:deps`, `check:visual-coverage`, and two custom ESLint
 rules — and `src/stories/` is governed by none of them. `eslint.config.mjs` does scope the
 colour-literal rule to `src/stories/**`, so colours are covered; nothing else is. The

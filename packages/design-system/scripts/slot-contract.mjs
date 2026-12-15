@@ -12,7 +12,7 @@
  *   2. `src/slots/slots.test.tsx`: renders every component through its stories (or a fixture) and
  *      checks the markup, the naming rule, uniqueness, and that the committed inventory is current.
  *   3. `api/slots.txt`: the committed inventory, so adding, renaming or removing a slot is a
- *      reviewable diff, the way `api/index.d.ts` is for types.
+ *      reviewable diff in the PR.
  *
  * ALIASES is the typed exemption list, and a ratchet: an entry that is no longer needed fails.
  * Adding to it is a design decision, not a way to make a check pass.
