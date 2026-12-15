@@ -771,8 +771,8 @@ export default function CalendarApp() {
     // The shortcut layer is a progressive enhancement over the visible controls.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <div className="bg-surface-base text-content-primary" onKeyDown={onRootKey}>
-      {/* One control step for the whole toolbar (ADR 0012): its buttons, view tabs and menu share one height. */}
-      <div data-control-size="sm" className="flex flex-wrap items-center gap-2 border-b strong:border-b-2 border-edge-default strong:border-edge-strong p-2 print:hidden">
+      {/* One control step for the whole toolbar: the default md, a touch target on a phone, so buttons, view switch and menu share one height. */}
+      <div className="flex flex-wrap items-center gap-2 border-b strong:border-b-2 border-edge-default strong:border-edge-strong p-2 print:hidden">
         <ButtonGroup aria-label="Calendar navigation" className="gap-2">
           <Button variant="primary" bracketed onClick={() => create(anchor, null)}>CREATE</Button>
           <Button onClick={() => setAnchor(TODAY)}>TODAY</Button>
@@ -780,13 +780,14 @@ export default function CalendarApp() {
           <Button square aria-label="Next" onClick={() => step(1)}>&gt;</Button>
         </ButtonGroup>
         <h2 className="m-0 min-w-0 flex-1 max-sm:order-last max-sm:basis-full font-display text-xl font-bold uppercase tracking-tight sm:text-2xl" aria-live="polite">{title}</h2>
-        {/* A segmented control on the toolbar's step: no title bar around it, so it is one box the buttons' height. */}
-        <Tabs value={view} onValueChange={(v) => setView(v as View)} accent="primary" variant="segmented">
-          <TabsList label="Calendar view" className="border-0 bg-transparent p-0">
-            <TabsTab value="week">WEEK</TabsTab>
-            <TabsTab value="day">DAY</TabsTab>
-            <TabsTab value="month">MONTH</TabsTab>
-            <TabsTab value="agenda">AGENDA</TabsTab>
+        {/* A segmented control on the toolbar's step: no title bar around it, so it is one box the buttons' height.
+            On a phone it takes the whole row, its four tabs equal, as the folder tabs did before. */}
+        <Tabs value={view} onValueChange={(v) => setView(v as View)} accent="primary" variant="segmented" className="max-sm:basis-full">
+          <TabsList label="Calendar view" className="border-0 bg-transparent p-0 max-sm:w-full max-sm:[&>[role=tablist]]:flex-1">
+            <TabsTab value="week" className="max-sm:flex-1 max-sm:justify-center">WEEK</TabsTab>
+            <TabsTab value="day" className="max-sm:flex-1 max-sm:justify-center">DAY</TabsTab>
+            <TabsTab value="month" className="max-sm:flex-1 max-sm:justify-center">MONTH</TabsTab>
+            <TabsTab value="agenda" className="max-sm:flex-1 max-sm:justify-center">AGENDA</TabsTab>
           </TabsList>
         </Tabs>
         <Menu trigger={<Button>OPTIONS</Button>} align="end">
