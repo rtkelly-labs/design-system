@@ -217,7 +217,9 @@ export function judgeAttribution(c: EvalCase, views: ReadonlyArray<{ sample: str
   if (offToken) wrong.push(`${offToken} off-token colour change(s)`);
   const allowed = c.attribution.tokens;
   if (allowed) {
-    const stray = [...values.keys()].filter((t) => !allowed.includes(t));
+    // A mix (`a 16% b`) or an alpha (`a/25`) is the PR's when any token in it is.
+    const tokensOf = (role: string) => role.split(/ \d+% /).map((t) => t.replace(/\/\d+$/, ''));
+    const stray = [...values.keys()].filter((t) => !tokensOf(t).some((x) => allowed.includes(x)));
     if (stray.length) wrong.push(`tokens the PR did not change: ${stray.join(', ')}`);
   }
   return {
