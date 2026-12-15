@@ -73,6 +73,13 @@ export const SAMPLES: readonly SampleDef[] = [
     source: 'local',
   },
   {
+    slug: 'visual-review',
+    group: 'pages',
+    title: 'Visual review',
+    lede: 'A gallery of visual evidence: every page against a root, ranked by how much of the screen changed, opened side by side.',
+    source: 'local',
+  },
+  {
     slug: 'settings',
     group: 'pages',
     title: 'Settings',
