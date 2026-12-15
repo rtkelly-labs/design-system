@@ -280,8 +280,13 @@ const REVIEW_SCRIPT = String.raw`(() => {
   const viewName = (v) => v.sample + ' · ' + v.level + ' · ' + v.width + ' · ' + v.weight;
 
   function sigChip(sig) {
-    const tone = sig === 'major' ? 'bg-neutral-900 text-white' : sig === 'notable' ? 'border border-neutral-900 text-neutral-900' : 'text-neutral-500';
-    return '<span class="inline-block min-w-[5.5rem] px-1.5 py-0.5 text-center font-mono text-[11px] font-bold ' + tone + '">' + SIG[sig] + '</span>';
+    // Whole class attributes, so the page's Tailwind sees each one.
+    const open = sig === 'major'
+      ? '<span class="inline-block min-w-[5.5rem] border border-neutral-900 bg-neutral-900 px-1.5 py-0.5 text-center font-mono text-[11px] font-bold text-white">'
+      : sig === 'notable'
+        ? '<span class="inline-block min-w-[5.5rem] border border-neutral-900 px-1.5 py-0.5 text-center font-mono text-[11px] font-bold text-neutral-900">'
+        : '<span class="inline-block min-w-[5.5rem] border border-transparent px-1.5 py-0.5 text-center font-mono text-[11px] font-bold text-neutral-500">';
+    return open + SIG[sig] + '</span>';
   }
   // A value as drawn: a colour gets its swatch beside it.
   const COLOUR = /(?:rgba?|oklch|oklab|hsla?)\([^)]*\)|#[0-9a-f]{3,8}\b/i;
@@ -296,6 +301,22 @@ const REVIEW_SCRIPT = String.raw`(() => {
   }
   const short = (s) => (s.length > 34 ? s.slice(0, 33) + '…' : s);
 
+  // The first screen of a plate, cropped to one card shape so the gallery lines up;
+  // a phone plate sits narrow in the middle at its own proportions.
+  function thumb(v, plate, boxes) {
+    const open = v.width === 'phone' ? '<div class="mx-auto w-[29%]">' : '<div class="w-full">';
+    return '<div class="aspect-[16/10] overflow-hidden bg-neutral-200">' + open + stage(plate, boxes, '', true) + '</div></div>';
+  }
+  function card(v, plate, boxes, head, lines, rank) {
+    return '<li class="min-w-0"><button type="button" data-open="' + esc(v.key) + '" class="group flex w-full cursor-pointer flex-col border border-neutral-300 bg-white p-0 text-left hover:border-neutral-900 focus-visible:outline-2 focus-visible:outline-neutral-900">' +
+      thumb(v, plate, boxes) +
+      '<span class="flex min-w-0 flex-col gap-1 border-t border-neutral-200 px-2.5 py-2">' +
+      '<span class="flex items-center gap-2"><span class="font-mono text-[11px] text-neutral-500 tabular-nums">' + rank + '</span>' + head + '</span>' +
+      '<span class="truncate font-mono text-xs font-bold">' + esc(viewName(v)) + '</span>' +
+      '<span class="line-clamp-2 min-h-[2.5em] text-xs leading-[1.25em] text-neutral-600">' + lines + '</span></span></button></li>';
+  }
+  const GALLERY = '<ol class="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-3 p-0">';
+
   function renderIndex() {
     detail.hidden = true;
     index.hidden = false;
@@ -306,33 +327,36 @@ const REVIEW_SCRIPT = String.raw`(() => {
       const counts = { major: 0, notable: 0, noise: 0 };
       rows.forEach((r) => counts[r.c.sig]++);
       index.innerHTML =
-        '<p class="mt-0 mb-3 font-mono text-xs text-neutral-600">' + esc(nameOf(S.candidate)) + ' against root ' + esc(nameOf(S.root)) + ' · ' + rows.length + ' views · ' +
-        counts.major + ' major · ' + counts.notable + ' notable · ' + counts.noise + ' noise. Share = part of the screen whose elements were restyled, resized, added or removed; reflow alone counts zero.</p>' +
-        '<ol class="m-0 grid list-none gap-2 p-0">' + rows.map(({ v, c }) =>
-          '<li><button type="button" data-open="' + esc(v.key) + '" class="grid w-full cursor-pointer grid-cols-[auto_4.5rem_1fr] items-center gap-3 border border-neutral-300 bg-white px-3 py-2 text-left hover:border-neutral-900 max-sm:grid-cols-[auto_1fr]">' +
-          sigChip(c.sig) +
-          '<span class="font-mono text-sm font-bold tabular-nums max-sm:hidden">' + pct(c.share) + '</span>' +
-          '<span class="min-w-0"><span class="block truncate font-mono text-xs font-bold">' + esc(viewName(v)) + '<span class="font-normal text-neutral-500 sm:hidden"> · ' + pct(c.share) + '</span></span>' +
-          '<span class="mt-0.5 block truncate text-xs text-neutral-600">' + (c.groups.slice(0, 3).filter((g) => g.k !== 'moved').map(groupText).join(' · ') || 'no change') + '</span></span>' +
-          '</button></li>').join('') + '</ol>';
+        '<p class="mt-0 mb-3 font-mono text-xs text-neutral-600">' + esc(nameOf(S.candidate)) + ' against root ' + esc(nameOf(S.root)) + ' · ' + rows.length + ' views, largest change first · ' +
+        counts.major + ' major · ' + counts.notable + ' notable · ' + counts.noise + ' noise. Boxes mark what changed on the candidate; share is the part of the screen restyled, resized, added or removed (reflow counts zero).</p>' +
+        GALLERY + rows.map(({ v, c }, n) => {
+          const boxes = c.changes.filter((ch) => ch.k !== 'moved').slice(0, 30)
+            .map((ch) => box(ch.b || ch.a, KIND[ch.k].colour, { dashed: !ch.b })).join('');
+          const head = sigChip(c.sig) + '<span class="font-mono text-sm font-bold tabular-nums">' + pct(c.share) + '</span>';
+          const lines = c.groups.filter((g) => g.k !== 'moved').slice(0, 2).map(groupText).join(' · ') || 'no change';
+          return card(v, v.plates[S.candidate], boxes, head, lines, n + 1);
+        }).join('') + '</ol>';
     } else {
       const rows = views.map((v) => ({ v, p: v.plates[S.candidate] })).filter((r) => r.p && r.p.facts)
         .sort((a, b) => b.p.facts.strongElements - a.p.facts.strongElements || (a.v.key < b.v.key ? -1 : 1));
       index.innerHTML =
-        '<p class="mt-0 mb-3 font-mono text-xs text-neutral-600">' + esc(nameOf(S.candidate)) + ' alone · ' + rows.length + ' views, most strong elements first.</p>' +
-        '<ol class="m-0 grid list-none gap-2 p-0">' + rows.map(({ v, p }) =>
-          '<li><button type="button" data-open="' + esc(v.key) + '" class="grid w-full cursor-pointer grid-cols-[1fr_auto] items-center gap-3 border border-neutral-300 bg-white px-3 py-2 text-left hover:border-neutral-900">' +
-          '<span class="truncate font-mono text-xs font-bold">' + esc(viewName(v)) + '</span>' +
-          '<span class="flex gap-3 font-mono text-xs tabular-nums text-neutral-700"><span>strong ' + p.facts.strongElements + '</span><span>shadow ' + p.facts.offsetShadowElements + '</span><span>framed ' + p.facts.framedElements + '</span><span>rows ' + p.rows.length + '</span></span>' +
-          '</button></li>').join('') + '</ol>';
+        '<p class="mt-0 mb-3 font-mono text-xs text-neutral-600">' + esc(nameOf(S.candidate)) + ' alone · ' + rows.length + ' views, most strong elements first. Boxes mark strong elements and misaligned rows.</p>' +
+        GALLERY + rows.map(({ v, p }, n) => {
+          const boxes = (p.layers ? p.layers.strong.slice(0, 60).map((r) => box(r, LAYER.strong.colour, {})).join('') : '') +
+            p.rows.map((r) => box(r, LAYER.rows.colour, { dashed: true })).join('');
+          const head = '<span class="font-mono text-xs font-bold tabular-nums">strong ' + p.facts.strongElements + '</span>';
+          const lines = 'shadow ' + p.facts.offsetShadowElements + ' · framed ' + p.facts.framedElements + ' · upper case ' + p.facts.uppercaseLabels + ' · misaligned rows ' + p.rows.length;
+          return card(v, p, boxes, head, lines, n + 1);
+        }).join('') + '</ol>';
     }
+    place(index);
   }
 
   // A plate image with its boxes. Boxes are placed in percent of the capture, so they scale with it.
-  function stage(plate, boxes, extra) {
+  function stage(plate, boxes, extra, lazy) {
     if (!plate || !plate.img) return '<div class="border border-dashed border-neutral-400 p-6 font-mono text-xs text-neutral-500">' + esc(plate?.error || 'no capture') + '</div>';
     return '<div class="relative w-full overflow-hidden bg-white leading-none" data-stage>' + (extra || '') +
-      '<img src="' + esc(plate.img) + '" alt="" class="block h-auto w-full" data-vw="' + plate.vw + '">' +
+      '<img src="' + esc(plate.img) + '" alt=""' + (lazy ? ' loading="lazy"' : '') + ' class="block h-auto w-full" data-vw="' + plate.vw + '">' +
       '<div class="pointer-events-none absolute inset-0" data-boxes>' + boxes + '</div></div>';
   }
   function box(r, colour, opts) {
