@@ -246,7 +246,8 @@ const MINI_CLASSES = {
   weekday: 'py-1 text-center font-normal text-content-muted',
   day: 'p-0 text-center',
   day_button: 'h-8 w-full cursor-pointer hover:bg-surface-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
-  selected: '[&>button]:bg-accent-primary [&>button]:font-bold [&>button]:text-content-inverse',
+  // Selection wins over today: the selected day is a fill with no ring, as before.
+  selected: '[&>button]:bg-accent-primary [&>button]:font-bold [&>button]:text-content-inverse [&>button]:border-0!',
   today: '[&>button]:border-2 [&>button]:border-accent-tertiary [&>button]:font-bold',
   outside: 'text-content-muted',
 };
