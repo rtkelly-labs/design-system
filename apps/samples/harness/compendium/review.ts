@@ -1,0 +1,497 @@
+/**
+ * The review edition: `review.html`, a screen-first page for judging plates,
+ * built from the element inventories the capture step records.
+ *
+ * Two modes:
+ * - **Compare.** One root (the reference, on the left) and one candidate (on the
+ *   right). Every view is ranked by how much of it changed against the root,
+ *   largest first, with the design system's significance bands. Opening a view
+ *   shows root and candidate side by side, the changed elements boxed by kind,
+ *   and the changes grouped (`shadow → none ×13`); a group isolates its boxes.
+ *   The candidate pane can also swipe or onion-skin over the root.
+ * - **Analyse.** One variant alone, with layers for what carries weight: strong,
+ *   framed, shadowed and upper-case elements, and misaligned control rows.
+ *
+ * Everything shown is computed here, in Node, from the inventories
+ * (`compareInventories`), so the page is deterministic: the same capture gives
+ * the same ranking. The page only filters and draws.
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+
+import { compareInventories, PROP_LABEL, type PlateComparison } from './diff.ts';
+import { inlineStyles } from './html.ts';
+import { FLAG, type ElementRecord } from './inventory.ts';
+import type { PlateRecord, VariantMetadata } from './layout.ts';
+
+export interface ReviewManifest {
+  schemaVersion: 1;
+  variants: readonly VariantMetadata[];
+  plates: readonly PlateRecord[];
+}
+
+/** Most changes listed per view and pair; the share is always computed from all of them. */
+const MAX_CHANGES = 200;
+/** Most analysis boxes drawn per layer. */
+const MAX_LAYER_BOXES = 400;
+
+const viewKey = (p: PlateRecord) => [p.sample, p.pathId, p.level, p.widthId, p.weight].join('|');
+
+export function writeReviewManifest(outDir: string, variants: readonly VariantMetadata[], plates: readonly PlateRecord[]): string {
+  const file = path.join(outDir, 'review', 'manifest.json');
+  const manifest: ReviewManifest = { schemaVersion: 1, variants, plates };
+  writeFileSync(file, `${JSON.stringify(manifest, null, 1)}\n`, 'utf8');
+  return file;
+}
+
+export function readReviewManifest(outDir: string): ReviewManifest {
+  return JSON.parse(readFileSync(path.join(outDir, 'review', 'manifest.json'), 'utf8')) as ReviewManifest;
+}
+
+function compactComparison(c: PlateComparison) {
+  const changes = c.changes.slice(0, MAX_CHANGES);
+  return {
+    share: c.share,
+    sig: c.significance,
+    counts: c.counts,
+    total: c.changes.length,
+    changes: changes.map((x) => ({ l: x.label, k: x.kind, p: x.props.map((p) => [p.prop, p.before, p.after]), a: x.root ?? null, b: x.candidate ?? null })),
+    groups: c.groups.slice(0, 40).map((g) => ({
+      k: g.kind,
+      prop: g.prop,
+      label: g.prop ? PROP_LABEL[g.prop] : g.kind,
+      before: g.before,
+      after: g.after,
+      n: g.count,
+      m: g.members.filter((i) => i < MAX_CHANGES),
+    })),
+  };
+}
+
+/** Everything the page draws, computed once. Exported for tests. */
+export function buildReviewData(outDir: string, manifest: ReviewManifest) {
+  const inventories = new Map<string, ElementRecord[]>();
+  const inventoryOf = (p: PlateRecord): ElementRecord[] | null => {
+    if (!p.inventoryPath) return null;
+    let inv = inventories.get(p.inventoryPath);
+    if (!inv) {
+      inv = JSON.parse(readFileSync(path.join(outDir, p.inventoryPath), 'utf8')) as ElementRecord[];
+      inventories.set(p.inventoryPath, inv);
+    }
+    return inv;
+  };
+
+  const views = new Map<string, { key: string; sample: string; title: string; level: string; width: string; weight: string; plates: Record<string, PlateRecord> }>();
+  for (const p of manifest.plates) {
+    const key = viewKey(p);
+    const v = views.get(key) ?? { key, sample: p.sample, title: p.sampleTitle, level: p.level, width: p.widthId, weight: p.weight, plates: {} };
+    v.plates[p.variantId] = p;
+    views.set(key, v);
+  }
+
+  const layersOf = (inv: ElementRecord[]) => {
+    const pick = (flag: number) => inv.filter((e) => e.f & flag).slice(0, MAX_LAYER_BOXES).map((e) => [...e.r, e.l] as const);
+    return { strong: pick(FLAG.strong), framed: pick(FLAG.framed), shadow: pick(FLAG.shadow), upper: pick(FLAG.upper) };
+  };
+
+  const ids = manifest.variants.map((v) => v.id);
+  const comparisons: Record<string, Record<string, ReturnType<typeof compactComparison>>> = {};
+  for (const rootId of ids) {
+    for (const candId of ids) {
+      if (rootId === candId) continue;
+      const pair: Record<string, ReturnType<typeof compactComparison>> = {};
+      for (const v of views.values()) {
+        const a = v.plates[rootId];
+        const b = v.plates[candId];
+        if (!a || !b) continue;
+        const ia = inventoryOf(a);
+        const ib = inventoryOf(b);
+        if (!ia || !ib) continue;
+        const height = Math.max(a.viewportHeight, ...ia.map((e) => e.r[1] + e.r[3]), ...ib.map((e) => e.r[1] + e.r[3]));
+        const bounded = { width: a.viewportWidth, height: a.viewportHeight >= height ? a.viewportHeight : height };
+        pair[v.key] = compactComparison(compareInventories(ia, ib, bounded));
+      }
+      comparisons[`${rootId}>${candId}`] = pair;
+    }
+  }
+
+  return {
+    variants: manifest.variants.map((v) => ({
+      id: v.id,
+      label: v.label,
+      source: v.designSystemSource,
+      sha: v.designSystemSha?.slice(0, 9) ?? null,
+      dirty: v.designSystemDirty,
+    })),
+    views: [...views.values()].map((v) => ({
+      key: v.key,
+      sample: v.sample,
+      title: v.title,
+      level: v.level,
+      width: v.width,
+      weight: v.weight,
+      plates: Object.fromEntries(
+        Object.entries(v.plates).map(([id, p]) => {
+          const inv = inventoryOf(p);
+          return [
+            id,
+            {
+              img: p.reviewImagePath ?? null,
+              vw: p.viewportWidth,
+              error: p.error ?? null,
+              facts: p.facts ?? null,
+              rows: (p.alignment?.worstRows ?? [])
+                .filter((r) => r.heightSpreadPx > 1 || r.centerSpreadPx > 1)
+                .map((r) => [r.rect.x, r.rect.y, r.rect.width, r.rect.height, `height ±${r.heightSpreadPx}px · centre ±${r.centerSpreadPx}px`] as const),
+              layers: inv ? layersOf(inv) : null,
+            },
+          ];
+        }),
+      ),
+    })),
+    comparisons,
+  };
+}
+
+export async function writeReviewHtml(outDir: string, manifest: ReviewManifest): Promise<string> {
+  const data = buildReviewData(outDir, manifest);
+  const html = await inlineStyles(renderReviewHtml(data));
+  const file = path.join(outDir, 'review.html');
+  writeFileSync(file, html, 'utf8');
+  return file;
+}
+
+/** `</` cannot appear inside the data script. */
+const json = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
+
+function renderReviewHtml(data: ReturnType<typeof buildReviewData>): string {
+  return `<!doctype html>
+<html lang="en" class="bg-neutral-100 text-neutral-900 antialiased">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Samples review</title>
+</head>
+<body class="min-h-screen font-sans text-sm">
+  <header class="sticky top-0 z-30 border-b border-neutral-300 bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+      <h1 class="m-0 font-mono text-sm font-bold tracking-wide">SAMPLES REVIEW</h1>
+      <div role="tablist" aria-label="Mode" class="flex border border-neutral-400">
+        <button type="button" role="tab" data-mode="compare" class="cursor-pointer px-3 py-1 font-mono text-xs aria-selected:bg-neutral-900 aria-selected:text-white">Compare</button>
+        <button type="button" role="tab" data-mode="analyse" class="cursor-pointer px-3 py-1 font-mono text-xs aria-selected:bg-neutral-900 aria-selected:text-white">Analyse</button>
+      </div>
+      <label data-for="compare" class="flex items-center gap-2 font-mono text-xs">root
+        <select data-ctl="root" class="border border-neutral-400 bg-white px-2 py-1"></select></label>
+      <label class="flex items-center gap-2 font-mono text-xs"><span data-ctl="candidate-label">candidate</span>
+        <select data-ctl="candidate" class="border border-neutral-400 bg-white px-2 py-1"></select></label>
+      <div data-ctl="filters" class="flex flex-wrap items-center gap-2 font-mono text-xs"></div>
+    </div>
+  </header>
+  <main class="mx-auto max-w-[1600px] px-4 py-4">
+    <section data-view="index" aria-label="Views, largest change first"></section>
+    <section data-view="detail" hidden></section>
+  </main>
+  <script type="application/json" id="review-data">${json(data)}</script>
+  <script>${REVIEW_SCRIPT}</script>
+</body>
+</html>
+`;
+}
+
+/*
+ * The page script. Every class it writes is a complete literal inside a
+ * class="…" attribute, so `inlineStyles` compiles it with the rest of the page.
+ * Colours that depend on data (a change's kind) are inline styles.
+ */
+const REVIEW_SCRIPT = String.raw`(() => {
+  const D = JSON.parse(document.getElementById('review-data').textContent);
+  const KIND = {
+    restyled: { colour: '#7c3aed', word: 'restyled' },
+    resized: { colour: '#d97706', word: 'resized' },
+    added: { colour: '#0e7490', word: 'added' },
+    removed: { colour: '#be185d', word: 'removed' },
+    moved: { colour: '#737373', word: 'moved' },
+  };
+  const LAYER = {
+    strong: { colour: '#dc2626', word: 'strong' },
+    framed: { colour: '#2563eb', word: 'framed' },
+    shadow: { colour: '#7c3aed', word: 'offset shadow' },
+    upper: { colour: '#0d9488', word: 'upper case' },
+    rows: { colour: '#ea580c', word: 'misaligned rows' },
+  };
+  const SIG = { major: 'MAJOR', notable: 'NOTABLE', noise: 'NOISE' };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const pct = (x) => (x * 100 >= 10 ? (x * 100).toFixed(0) : (x * 100).toFixed(1)) + '%';
+  const nameOf = (id) => D.variants.find((v) => v.id === id)?.label ?? id;
+
+  const params = new URLSearchParams(location.hash.slice(1));
+  const S = {
+    mode: params.get('mode') || 'compare',
+    root: params.get('root') || D.variants[0].id,
+    candidate: params.get('candidate') || (D.variants[1] || D.variants[0]).id,
+    level: params.get('level') || 'all',
+    weight: params.get('weight') || 'all',
+    width: params.get('width') || 'all',
+    view: params.get('view') || null,
+    group: null,
+    pane: 'candidate',
+    mix: 50,
+    kinds: { restyled: true, resized: true, added: true, removed: true, moved: false },
+    layers: { strong: true, framed: false, shadow: true, upper: false, rows: true },
+  };
+  if (S.candidate === S.root) S.candidate = D.variants.find((v) => v.id !== S.root)?.id ?? S.root;
+
+  const $ = (sel) => document.querySelector(sel);
+  const index = $('[data-view=index]');
+  const detail = $('[data-view=detail]');
+
+  function save() {
+    const p = new URLSearchParams({ mode: S.mode, root: S.root, candidate: S.candidate, level: S.level, weight: S.weight, width: S.width });
+    if (S.view) p.set('view', S.view);
+    history.replaceState(null, '', '#' + p);
+  }
+
+  function controls() {
+    document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mode === S.mode)));
+    document.querySelector('[data-for=compare]').hidden = S.mode !== 'compare';
+    $('[data-ctl=candidate-label]').textContent = S.mode === 'compare' ? 'candidate' : 'variant';
+    const opt = (v, sel, skip) => v.id === skip ? '' : '<option value="' + esc(v.id) + '"' + (v.id === sel ? ' selected' : '') + '>' + esc(v.label) + '</option>';
+    $('[data-ctl=root]').innerHTML = D.variants.map((v) => opt(v, S.root)).join('');
+    $('[data-ctl=candidate]').innerHTML = D.variants.map((v) => opt(v, S.candidate, S.mode === 'compare' ? S.root : null)).join('');
+    const axis = (name) => ['all', ...new Set(D.views.map((v) => v[name]))];
+    $('[data-ctl=filters]').innerHTML = ['level', 'weight', 'width'].map((name) => {
+      const values = axis(name);
+      if (values.length <= 2) return '';
+      return '<span class="flex border border-neutral-400">' + values.map((v) =>
+        '<button type="button" data-filter="' + name + '" data-value="' + esc(v) + '" aria-pressed="' + (S[name] === v) + '" class="cursor-pointer px-2 py-1 aria-pressed:bg-neutral-900 aria-pressed:text-white">' + esc(v) + '</button>').join('') + '</span>';
+    }).join('');
+  }
+
+  const visible = () => D.views.filter((v) =>
+    (S.level === 'all' || v.level === S.level) && (S.weight === 'all' || v.weight === S.weight) && (S.width === 'all' || v.width === S.width));
+  const pair = () => D.comparisons[S.root + '>' + S.candidate] || {};
+  const viewName = (v) => v.sample + ' · ' + v.level + ' · ' + v.width + ' · ' + v.weight;
+
+  function sigChip(sig) {
+    const tone = sig === 'major' ? 'bg-neutral-900 text-white' : sig === 'notable' ? 'border border-neutral-900 text-neutral-900' : 'text-neutral-500';
+    return '<span class="inline-block min-w-[5.5rem] px-1.5 py-0.5 text-center font-mono text-[11px] font-bold ' + tone + '">' + SIG[sig] + '</span>';
+  }
+  function groupText(g) {
+    if (!g.prop) return KIND[g.k].word + ' ×' + g.n;
+    return esc(g.label) + ': ' + esc(short(g.before)) + ' → ' + esc(short(g.after)) + ' ×' + g.n;
+  }
+  const short = (s) => (s.length > 34 ? s.slice(0, 33) + '…' : s);
+
+  function renderIndex() {
+    detail.hidden = true;
+    index.hidden = false;
+    const views = visible();
+    if (S.mode === 'compare') {
+      const P = pair();
+      const rows = views.map((v) => ({ v, c: P[v.key] })).filter((r) => r.c).sort((a, b) => b.c.share - a.c.share || (a.v.key < b.v.key ? -1 : 1));
+      const counts = { major: 0, notable: 0, noise: 0 };
+      rows.forEach((r) => counts[r.c.sig]++);
+      index.innerHTML =
+        '<p class="mt-0 mb-3 font-mono text-xs text-neutral-600">' + esc(nameOf(S.candidate)) + ' against root ' + esc(nameOf(S.root)) + ' · ' + rows.length + ' views · ' +
+        counts.major + ' major · ' + counts.notable + ' notable · ' + counts.noise + ' noise. Share = part of the screen whose elements were restyled, resized, added or removed; reflow alone counts zero.</p>' +
+        '<ol class="m-0 grid list-none gap-2 p-0">' + rows.map(({ v, c }) =>
+          '<li><button type="button" data-open="' + esc(v.key) + '" class="grid w-full cursor-pointer grid-cols-[auto_4.5rem_1fr] items-center gap-3 border border-neutral-300 bg-white px-3 py-2 text-left hover:border-neutral-900 max-sm:grid-cols-[auto_1fr]">' +
+          sigChip(c.sig) +
+          '<span class="font-mono text-sm font-bold tabular-nums max-sm:hidden">' + pct(c.share) + '</span>' +
+          '<span class="min-w-0"><span class="block truncate font-mono text-xs font-bold">' + esc(viewName(v)) + '<span class="font-normal text-neutral-500 sm:hidden"> · ' + pct(c.share) + '</span></span>' +
+          '<span class="mt-0.5 block truncate text-xs text-neutral-600">' + (c.groups.slice(0, 3).filter((g) => g.k !== 'moved').map(groupText).join(' · ') || 'no change') + '</span></span>' +
+          '</button></li>').join('') + '</ol>';
+    } else {
+      const rows = views.map((v) => ({ v, p: v.plates[S.candidate] })).filter((r) => r.p && r.p.facts)
+        .sort((a, b) => b.p.facts.strongElements - a.p.facts.strongElements || (a.v.key < b.v.key ? -1 : 1));
+      index.innerHTML =
+        '<p class="mt-0 mb-3 font-mono text-xs text-neutral-600">' + esc(nameOf(S.candidate)) + ' alone · ' + rows.length + ' views, most strong elements first.</p>' +
+        '<ol class="m-0 grid list-none gap-2 p-0">' + rows.map(({ v, p }) =>
+          '<li><button type="button" data-open="' + esc(v.key) + '" class="grid w-full cursor-pointer grid-cols-[1fr_auto] items-center gap-3 border border-neutral-300 bg-white px-3 py-2 text-left hover:border-neutral-900">' +
+          '<span class="truncate font-mono text-xs font-bold">' + esc(viewName(v)) + '</span>' +
+          '<span class="flex gap-3 font-mono text-xs tabular-nums text-neutral-700"><span>strong ' + p.facts.strongElements + '</span><span>shadow ' + p.facts.offsetShadowElements + '</span><span>framed ' + p.facts.framedElements + '</span><span>rows ' + p.rows.length + '</span></span>' +
+          '</button></li>').join('') + '</ol>';
+    }
+  }
+
+  // A plate image with its boxes. Boxes are placed in percent of the capture, so they scale with it.
+  function stage(plate, boxes, extra) {
+    if (!plate || !plate.img) return '<div class="border border-dashed border-neutral-400 p-6 font-mono text-xs text-neutral-500">' + esc(plate?.error || 'no capture') + '</div>';
+    return '<div class="relative w-full overflow-hidden bg-white leading-none" data-stage>' + (extra || '') +
+      '<img src="' + esc(plate.img) + '" alt="" class="block h-auto w-full" data-vw="' + plate.vw + '">' +
+      '<div class="pointer-events-none absolute inset-0" data-boxes>' + boxes + '</div></div>';
+  }
+  function box(r, colour, opts) {
+    const [x, y, w, h] = r;
+    return '<span data-box data-x="' + x + '" data-y="' + y + '" data-w="' + w + '" data-h="' + h + '"' + (opts.i != null ? ' data-i="' + opts.i + '"' : '') +
+      ' class="absolute box-border border-2 data-dim:opacity-15 data-hot:z-10 data-hot:border-[3px]" style="border-color:' + colour + (opts.dashed ? ';border-style:dashed' : '') + ';background:' + colour + '14"' +
+      (opts.title ? ' title="' + esc(opts.title) + '"' : '') + '></span>';
+  }
+  // Size every box against its image once the image has its natural height.
+  function place(root) {
+    root.querySelectorAll('[data-stage]').forEach((st) => {
+      const img = st.querySelector('img');
+      const go = () => {
+        const W = img.naturalWidth, H = img.naturalHeight;
+        if (!W || !H) return;
+        st.querySelectorAll('[data-box]').forEach((b) => {
+          b.style.left = (b.dataset.x / W) * 100 + '%';
+          b.style.top = (b.dataset.y / H) * 100 + '%';
+          b.style.width = (b.dataset.w / W) * 100 + '%';
+          b.style.height = (b.dataset.h / H) * 100 + '%';
+        });
+      };
+      img.complete ? go() : img.addEventListener('load', go, { once: true });
+    });
+  }
+
+  function toggles(map, meta, name) {
+    return '<span class="flex flex-wrap gap-1.5">' + Object.keys(meta).map((k) =>
+      '<button type="button" data-toggle="' + name + '" data-key="' + k + '" aria-pressed="' + map[k] + '" class="flex cursor-pointer items-center gap-1.5 border border-neutral-400 bg-white px-2 py-1 font-mono text-xs aria-pressed:border-neutral-900 aria-pressed:font-bold">' +
+      '<span class="inline-block size-2.5" style="background:' + meta[k].colour + '"></span>' + esc(meta[k].word) + '</button>').join('') + '</span>';
+  }
+
+  function navBar(v, list) {
+    const i = list.findIndex((x) => x.key === v.key);
+    return '<div class="mb-3 flex flex-wrap items-center gap-2">' +
+      '<button type="button" data-nav="index" class="cursor-pointer border border-neutral-400 bg-white px-2 py-1 font-mono text-xs">← all views</button>' +
+      '<button type="button" data-nav="prev" class="cursor-pointer border border-neutral-400 bg-white px-2 py-1 font-mono text-xs" aria-label="Previous view">↑</button>' +
+      '<button type="button" data-nav="next" class="cursor-pointer border border-neutral-400 bg-white px-2 py-1 font-mono text-xs" aria-label="Next view">↓</button>' +
+      '<h2 class="m-0 font-mono text-sm font-bold">' + esc(viewName(v)) + '</h2>' +
+      '<span class="font-mono text-xs text-neutral-500">' + (i + 1) + ' of ' + list.length + '</span></div>';
+  }
+
+  function orderedViews() {
+    if (S.mode === 'compare') {
+      const P = pair();
+      return visible().filter((v) => P[v.key]).sort((a, b) => P[b.key].share - P[a.key].share || (a.key < b.key ? -1 : 1));
+    }
+    return visible().filter((v) => v.plates[S.candidate]?.facts).sort((a, b) => b.plates[S.candidate].facts.strongElements - a.plates[S.candidate].facts.strongElements || (a.key < b.key ? -1 : 1));
+  }
+
+  function renderCompare(v) {
+    const c = pair()[v.key];
+    const a = v.plates[S.root], b = v.plates[S.candidate];
+    const members = S.group != null ? new Set(c.groups[S.group].m) : null;
+    const on = (ch, i) => S.kinds[ch.k] && (!members || members.has(i));
+    const rootBoxes = c.changes.map((ch, i) => (on(ch, i) && ch.a && ch.k !== 'added' ? box(ch.a, KIND[ch.k].colour, { i, title: ch.l, dashed: true }) : '')).join('');
+    const candBoxes = c.changes.map((ch, i) => (on(ch, i) && ch.b ? box(ch.b, KIND[ch.k].colour, { i, title: ch.l }) : '')).join('');
+    let right;
+    if (S.pane === 'candidate') right = stage(b, candBoxes);
+    else {
+      const under = '<img src="' + esc(a.img) + '" alt="" class="absolute inset-0 block h-auto w-full">';
+      const over = S.pane === 'swipe'
+        ? '<div class="absolute inset-0 overflow-hidden" style="clip-path:inset(0 0 0 ' + S.mix + '%)"><img src="' + esc(b.img) + '" alt="" class="block h-auto w-full"></div>' +
+          '<div class="pointer-events-none absolute inset-y-0 w-0.5 bg-fuchsia-600" style="left:' + S.mix + '%"></div>'
+        : '<img src="' + esc(b.img) + '" alt="" class="absolute inset-0 block h-auto w-full" style="opacity:' + S.mix / 100 + '">';
+      right = '<div class="relative w-full leading-none"><img src="' + esc(a.img) + '" alt="" class="invisible block h-auto w-full">' + under + over + '</div>';
+    }
+    const kinds = Object.fromEntries(Object.keys(KIND).map((k) => [k, { ...KIND[k], word: KIND[k].word + ' ' + c.counts[k] }]));
+    detail.innerHTML = navBar(v, orderedViews()) +
+      '<div class="mb-3 flex flex-wrap items-center gap-3">' + sigChip(c.sig) +
+      '<span class="font-mono text-sm font-bold">' + pct(c.share) + ' of the screen changed</span>' + toggles(S.kinds, kinds, 'kinds') + '</div>' +
+      '<div class="grid gap-4 lg:grid-cols-2">' +
+      '<figure class="m-0 min-w-0"><figcaption class="mb-1 font-mono text-xs font-bold">ROOT · ' + esc(nameOf(S.root)) + '</figcaption>' + stage(a, rootBoxes) + '</figure>' +
+      '<figure class="m-0 min-w-0"><figcaption class="mb-1 flex flex-wrap items-center gap-2 font-mono text-xs"><b>CANDIDATE · ' + esc(nameOf(S.candidate)) + '</b>' +
+      '<span class="flex border border-neutral-400">' + ['candidate', 'swipe', 'onion'].map((m) =>
+        '<button type="button" data-pane="' + m + '" aria-pressed="' + (S.pane === m) + '" class="cursor-pointer px-2 py-0.5 aria-pressed:bg-neutral-900 aria-pressed:text-white">' + (m === 'candidate' ? 'changes' : m) + '</button>').join('') + '</span>' +
+      (S.pane === 'candidate' ? '' : '<input type="range" min="0" max="100" value="' + S.mix + '" data-mix aria-label="' + (S.pane === 'swipe' ? 'Swipe position' : 'Candidate opacity') + '" class="w-40">') +
+      '</figcaption>' + right + '</figure></div>' +
+      '<div class="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">' +
+      '<section><h3 class="mt-0 mb-2 font-mono text-xs font-bold tracking-wide">WHAT CHANGED · grouped, largest first' + (S.group != null ? ' · <button type="button" data-group="" class="cursor-pointer underline">show all</button>' : '') + '</h3>' +
+      '<ol class="m-0 grid list-none gap-1 p-0">' + c.groups.map((g, gi) =>
+        '<li><button type="button" data-group="' + gi + '" aria-pressed="' + (S.group === gi) + '" class="flex w-full cursor-pointer items-start gap-2 border border-transparent bg-white px-2 py-1 text-left text-xs hover:border-neutral-400 aria-pressed:border-neutral-900">' +
+        '<span class="mt-1 inline-block size-2.5 shrink-0" style="background:' + KIND[g.k].colour + '"></span><span class="min-w-0 break-words">' + groupText(g) + '</span></button></li>').join('') + '</ol></section>' +
+      '<section><h3 class="mt-0 mb-2 font-mono text-xs font-bold tracking-wide">ELEMENTS · ' + c.total + (c.total > c.changes.length ? ' (first ' + c.changes.length + ' listed)' : '') + '</h3>' +
+      '<ol class="m-0 grid max-h-[28rem] list-none gap-1 overflow-auto p-0">' + c.changes.map((ch, i) => on(ch, i) ?
+        '<li data-row="' + i + '" class="cursor-default border-l-4 bg-white px-2 py-1 text-xs" style="border-color:' + KIND[ch.k].colour + '"><span class="font-mono font-bold">' + esc(ch.l) + '</span>' +
+        (ch.p.length ? '<span class="block text-neutral-600">' + ch.p.map((p) => esc(p[0]) + ' ' + esc(short(p[1])) + ' → ' + esc(short(p[2]))).join(' · ') + '</span>' : '<span class="block text-neutral-600">' + KIND[ch.k].word + '</span>') + '</li>' : '').join('') + '</ol></section></div>';
+    place(detail);
+  }
+
+  function renderAnalyse(v) {
+    const p = v.plates[S.candidate];
+    let boxes = '';
+    for (const k of ['framed', 'upper', 'shadow', 'strong']) {
+      if (!S.layers[k] || !p.layers) continue;
+      boxes += p.layers[k].map((r) => box(r, LAYER[k].colour, { title: LAYER[k].word + ': ' + r[4] })).join('');
+    }
+    if (S.layers.rows) boxes += p.rows.map((r) => box(r, LAYER.rows.colour, { dashed: true, title: r[4] })).join('');
+    const counts = { strong: p.layers?.strong.length ?? 0, framed: p.layers?.framed.length ?? 0, shadow: p.layers?.shadow.length ?? 0, upper: p.layers?.upper.length ?? 0, rows: p.rows.length };
+    const meta = Object.fromEntries(Object.keys(LAYER).map((k) => [k, { ...LAYER[k], word: LAYER[k].word + ' ' + counts[k] }]));
+    detail.innerHTML = navBar(v, orderedViews()) +
+      '<div class="mb-3 flex flex-wrap items-center gap-3"><span class="font-mono text-xs font-bold">' + esc(nameOf(S.candidate)) + '</span>' + toggles(S.layers, meta, 'layers') + '</div>' +
+      '<div class="max-w-[1280px]">' + stage(p, boxes) + '</div>';
+    place(detail);
+  }
+
+  function render() {
+    controls();
+    save();
+    const list = orderedViews();
+    const v = S.view && list.find((x) => x.key === S.view);
+    if (!v) return renderIndex();
+    index.hidden = true;
+    detail.hidden = false;
+    S.mode === 'compare' ? renderCompare(v) : renderAnalyse(v);
+  }
+
+  function step(d) {
+    const list = orderedViews();
+    const i = list.findIndex((x) => x.key === S.view);
+    if (i < 0 || !list.length) return;
+    S.view = list[(i + d + list.length) % list.length].key;
+    S.group = null;
+    render();
+    scrollTo({ top: 0 });
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('button');
+    if (!t) return;
+    if (t.dataset.mode) { S.mode = t.dataset.mode; S.group = null; }
+    else if (t.dataset.filter) S[t.dataset.filter] = t.dataset.value;
+    else if (t.dataset.open) { S.view = t.dataset.open; S.group = null; scrollTo({ top: 0 }); }
+    else if (t.dataset.nav === 'index') S.view = null;
+    else if (t.dataset.nav) return step(t.dataset.nav === 'next' ? 1 : -1);
+    else if (t.dataset.toggle) { const m = S[t.dataset.toggle]; m[t.dataset.key] = !m[t.dataset.key]; }
+    else if (t.dataset.pane) S.pane = t.dataset.pane;
+    else if ('group' in t.dataset) S.group = t.dataset.group === '' || S.group === +t.dataset.group ? null : +t.dataset.group;
+    else return;
+    render();
+  });
+  document.addEventListener('change', (e) => {
+    const ctl = e.target.dataset.ctl;
+    if (ctl === 'root') { S.root = e.target.value; if (S.candidate === S.root) S.candidate = D.variants.find((v) => v.id !== S.root).id; }
+    else if (ctl === 'candidate') S.candidate = e.target.value;
+    else return;
+    render();
+  });
+  document.addEventListener('input', (e) => {
+    if (!('mix' in e.target.dataset)) return;
+    S.mix = +e.target.value;
+    const fig = e.target.closest('figure');
+    const clip = fig.querySelector('[style*="clip-path"]');
+    if (clip) { clip.style.clipPath = 'inset(0 0 0 ' + S.mix + '%)'; fig.querySelector('.bg-fuchsia-600').style.left = S.mix + '%'; }
+    else { const over = fig.querySelectorAll('img')[2]; if (over) over.style.opacity = S.mix / 100; }
+  });
+  // Hovering a listed element lights its box on both sides.
+  document.addEventListener('mouseover', (e) => {
+    const row = e.target.closest('[data-row]');
+    detail.querySelectorAll('[data-box]').forEach((b) => {
+      if (!row) { b.removeAttribute('data-hot'); b.removeAttribute('data-dim'); return; }
+      const hit = b.dataset.i === row.dataset.row;
+      b.toggleAttribute('data-hot', hit);
+      b.toggleAttribute('data-dim', !hit);
+    });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.target.matches('input, select')) return;
+    if (e.key === 'Escape' && S.view) { S.view = null; render(); }
+    else if (S.view && (e.key === 'ArrowDown' || e.key === 'j')) step(1);
+    else if (S.view && (e.key === 'ArrowUp' || e.key === 'k')) step(-1);
+    else return;
+    e.preventDefault();
+  });
+  render();
+})();`;

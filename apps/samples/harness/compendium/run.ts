@@ -4,6 +4,9 @@
  *   pnpm compendium                                              # render installed `pnpm ds` source (summary + detail)
  *   pnpm compendium --edition summary                            # summary HTML + PDF + summary.json only
  *   pnpm compendium --edition detail                             # detail HTML + PDF only
+ *   pnpm compendium --edition review --variant main=git:origin/main --variant pr=local
+ *                                                                # review.html: compare a root with candidates, or analyse one
+ *   pnpm compendium --render-only --out compendium               # rebuild review.html from a captured review, no capture
  *   pnpm compendium --variant git:origin/main --variant npm:0.21.0
  *   pnpm compendium --variant a=git:origin/main --variant b=local
  *   pnpm compendium --samples kanban,inbox --levels sketch,midnight --widths desktop,phone --weights strong,quiet
@@ -26,6 +29,7 @@ import {
   type ServedVariant,
 } from './capture.ts';
 import { inlineStyles, renderCompendiumHtml, renderSummaryCompendiumHtml } from './html.ts';
+import { readReviewManifest, writeReviewHtml, writeReviewManifest } from './review.ts';
 import {
   DEFAULT_WIDTHS,
   WIDTH_PRESETS,
@@ -57,10 +61,12 @@ export interface CompendiumCliOptions {
   outDir: string;
   noBuild: boolean;
   ref: string;
+  /** Rebuild review.html from `<out>/review/manifest.json` without capturing. */
+  renderOnly: boolean;
 }
 
-const VALID_WEIGHTS = new Set<WeightValue>(['strong', 'quiet']);
-const VALID_EDITIONS = new Set<CompendiumEdition>(['summary', 'detail', 'both']);
+const VALID_WEIGHTS = new Set<WeightValue>(['default', 'strong', 'quiet']);
+const VALID_EDITIONS = new Set<CompendiumEdition>(['summary', 'detail', 'both', 'review']);
 const SOURCE_RE = /^(?:local|(?:npm|git|path):.+)$/;
 
 export function parseVariantArg(raw: string, index: number): ParsedVariantArg {
@@ -108,6 +114,7 @@ export function parseCompendiumArgs(argv: readonly string[], repo: string): Comp
   let edition: CompendiumEdition = 'both';
   let outDir = path.join(repo, 'compendium');
   let noBuild = false;
+  let renderOnly = false;
   let ref = 'HEAD';
 
   const nextValue = (i: number, flag: string): string => {
@@ -124,7 +131,7 @@ export function parseCompendiumArgs(argv: readonly string[], repo: string): Comp
     } else if (arg === '--edition') {
       const val = nextValue(i, arg).trim() as CompendiumEdition;
       if (!VALID_EDITIONS.has(val)) {
-        throw new Error(`--edition: unknown edition ${JSON.stringify(val)} (expected summary, detail, both)`);
+        throw new Error(`--edition: unknown edition ${JSON.stringify(val)} (expected summary, detail, both, review)`);
       }
       edition = val;
       i += 1;
@@ -160,6 +167,8 @@ export function parseCompendiumArgs(argv: readonly string[], repo: string): Comp
       i += 1;
     } else if (arg === '--no-build') {
       noBuild = true;
+    } else if (arg === '--render-only') {
+      renderOnly = true;
     } else {
       throw new Error(`Unknown compendium option: ${arg}`);
     }
@@ -169,7 +178,7 @@ export function parseCompendiumArgs(argv: readonly string[], repo: string): Comp
     throw new Error(`At most ${VARIANT_PORTS.length} --variant sources are supported per run (ports 8133–8138).`);
   }
 
-  return { variants, samples, levels, widths, weights, edition, outDir, noBuild, ref };
+  return { variants, samples, levels, widths, weights, edition, outDir, noBuild, ref, renderOnly };
 }
 
 function toVariantMetadata(id: string, label: string, info: BuildInfo, outDir: string): VariantMetadata {
@@ -220,6 +229,11 @@ export function resolveLevels(
 
 export async function runCompendium(argv: readonly string[], repo: string): Promise<number> {
   const opts = parseCompendiumArgs(argv, repo);
+  if (opts.renderOnly) {
+    const file = await writeReviewHtml(opts.outDir, readReviewManifest(opts.outDir));
+    console.log(`compendium: wrote ${path.relative(repo, file)} from the captured review`);
+    return 0;
+  }
   const allSampleSlugs = SAMPLES.map((s) => s.slug);
   const samples = opts.samples ?? allSampleSlugs;
   for (const s of samples) {
@@ -383,6 +397,12 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
         if (pages !== expectedPages) {
           console.warn(`compendium: warning: detail PDF printed ${pages} pages, expected ${expectedPages}`);
         }
+      });
+
+      if (opts.edition === 'review') await attempt('review', async () => {
+        const manifest = writeReviewManifest(opts.outDir, variantMeta, plates);
+        const file = await writeReviewHtml(opts.outDir, readReviewManifest(opts.outDir));
+        console.log(`compendium: wrote ${path.relative(repo, file)} and ${path.relative(repo, manifest)} (${plates.length} plates)`);
       });
 
       if (failures.length > 0) {

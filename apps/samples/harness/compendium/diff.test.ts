@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { compareInventories, significance } from './diff.ts';
+import type { ElementRecord } from './inventory.ts';
+
+const VIEW = { width: 1280, height: 800 };
+const NONE = { bw: '', bc: '', sh: '', bg: '', fg: '', fw: '', tt: '', fs: '' };
+const el = (p: string, r: ElementRecord['r'], s: Partial<ElementRecord['s']> = {}): ElementRecord => ({
+  p,
+  l: p,
+  r,
+  s: { ...NONE, ...s },
+  f: 0,
+});
+
+/** A box; built with a call so a fixture never reads as a CSS attribute selector. */
+const at = (x: number, y: number, w: number, h: number): ElementRecord['r'] => [x, y, w, h];
+
+const page: ElementRecord[] = [
+  el('main:1', at(0, 0, 1280, 800), { bg: 'rgb(255, 255, 255)' }),
+  el('main:1>button[button]:1', at(20, 20, 120, 52), { bw: '2 2 2 2', bc: 'rgb(0, 0, 0)', sh: 'rgb(0, 0, 0) 4px 4px 0px 0px' }),
+  el('main:1>div:1', at(20, 100, 400, 300), { bw: '2 2 2 2', bc: 'rgb(0, 0, 0)' }),
+];
+
+test('a root compared with itself has no changes', () => {
+  const result = compareInventories(page, structuredClone(page), VIEW);
+  assert.equal(result.changes.length, 0);
+  assert.equal(result.share, 0);
+  assert.equal(result.significance, 'noise');
+});
+
+test('a shadow removed is a restyle counted on its frame only, not the whole box', () => {
+  const candidate = structuredClone(page);
+  candidate[1]!.s.sh = '';
+  const result = compareInventories(page, candidate, VIEW);
+  assert.equal(result.changes.length, 1);
+  assert.equal(result.changes[0]!.kind, 'restyled');
+  assert.deepEqual(result.changes[0]!.props, [{ prop: 'sh', before: 'rgb(0, 0, 0) 4px 4px 0px 0px', after: 'none' }]);
+  // 120×52 frame at 8px cells: well under the box's own 16×7 = 112 cells.
+  assert.ok(result.changes[0]!.cells < 112);
+});
+
+test('moving without changing is reflow: listed, but it adds nothing to the share', () => {
+  const candidate = structuredClone(page);
+  candidate[2]!.r = [20, 84, 400, 300];
+  const result = compareInventories(page, candidate, VIEW);
+  assert.equal(result.counts.moved, 1);
+  assert.equal(result.share, 0);
+});
+
+test('a container that grows 16px counts the 16px strip, not its whole area', () => {
+  const candidate = structuredClone(page);
+  candidate[0]!.r = [0, 0, 1280, 816];
+  const result = compareInventories(page, candidate, { width: 1280, height: 1000 });
+  assert.equal(result.changes[0]!.kind, 'resized');
+  assert.equal(result.changes[0]!.cells, (1280 / 8) * 2);
+});
+
+test('the order is the same whatever order the elements were captured in', () => {
+  const candidate = structuredClone(page);
+  candidate[1]!.s.sh = '';
+  candidate[2]!.s.bg = 'rgb(250, 200, 0)';
+  const a = compareInventories(page, candidate, VIEW);
+  const b = compareInventories([...page].reverse(), [...candidate].reverse(), VIEW);
+  assert.deepEqual(a, b);
+  assert.equal(a.changes[0]!.path, 'main:1>div:1', 'the larger change ranks first');
+});
+
+test('similar changes collapse into one group', () => {
+  const root = [0, 1, 2, 3].map((i) => el(`li:${i + 1}`, at(0, i * 60, 200, 50), { sh: 'shadow' }));
+  const candidate = root.map((e) => ({ ...e, s: { ...e.s, sh: '' } }));
+  const result = compareInventories(root, candidate, VIEW);
+  assert.equal(result.groups.length, 1);
+  assert.equal(result.groups[0]!.count, 4);
+});
+
+test('bands are the design system defaults', () => {
+  assert.equal(significance(0.019), 'noise');
+  assert.equal(significance(0.02), 'notable');
+  assert.equal(significance(0.1), 'major');
+});
