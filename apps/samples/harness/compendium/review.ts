@@ -378,7 +378,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
   function contributors(p, title) {
     if (!p || !p.facts || !p.facts.strength) return '';
     return '<div class="min-w-0"><p class="m-0 mb-1 font-mono text-xs font-bold">' + esc(title) + ' · strength ' + chromeOf(p) + '</p><p class="m-0 mb-1 font-mono text-[11px] text-neutral-600">' + partsOf(p) + '</p>' +
-      '<ol class="m-0 list-none p-0 font-mono text-[11px]">' + p.facts.strength.top.map((t) => '<li class="truncate"><span class="tabular-nums">' + t.score + '</span> ' + t.kind + ' · ' + esc(t.label) + '</li>').join('') + '</ol></div>';
+      '<ol class="m-0 list-none p-0 font-mono text-[11px]">' + p.facts.strength.top.filter((t) => t.score > 0).map((t) => '<li class="truncate"><span class="tabular-nums">' + t.score + '</span> ' + t.kind + ' · ' + esc(t.label) + '</li>').join('') + '</ol></div>';
   }
 
   const S = {
