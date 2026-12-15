@@ -1000,7 +1000,14 @@ jobs:
           pnpm exec tsc --noEmit
           pnpm exec next build
 
-  # One check that stands or falls with all four jobs above.
+  # The whole-page samples (apps/samples), built against the package packed
+  # from this commit and installed as a tarball (ADR 0013). Required: a broken
+  # example is a broken doc. Its compendium is evidence and fails nothing.
+  samples:
+    name: samples
+    uses: ./.github/workflows/samples.yml
+
+  # One check that stands or falls with all the jobs above.
   #
   # `ci` is the string branch protection matches on, and it is deliberately
   # content-free. The previous name listed what CI did — "Build, Typecheck,
@@ -1018,7 +1025,7 @@ jobs:
   verify:
     name: ci
     runs-on: ubuntu-latest
-    needs: [gates, unit, package, visual, site]
+    needs: [gates, unit, package, visual, site, samples]
     # `always()`, so this reports a verdict when a job fails rather than being
     # skipped. Skipped is worse than it looks: GitHub reports a job skipped by
     # a condition as Success, and a required check that reports Success lets
@@ -1038,10 +1045,11 @@ jobs:
           PACKAGE: ${{ needs.package.result }}
           VISUAL: ${{ needs.visual.result }}
           SITE: ${{ needs.site.result }}
+          SAMPLES: ${{ needs.samples.result }}
         run: |
           set -uo pipefail
           failed=0
-          for job in GATES UNIT PACKAGE VISUAL SITE; do
+          for job in GATES UNIT PACKAGE VISUAL SITE SAMPLES; do
             result="${!job}"
             if [ "${result}" = "success" ]; then
               echo "✅ ${job}: ${result}"

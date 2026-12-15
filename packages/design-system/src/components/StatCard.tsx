@@ -56,24 +56,26 @@ export function StatCard({
   return (
     <div data-slot="stat-card"
       className={cn(
+        // The card sizes its type by its own width, not the page's: four across a 1280px page leaves ~160px.
+        '@container',
         appearance === 'boxed'
-          ? ['bg-surface-raised border-2 border-edge-strong p-6 transition-all duration-200', accentHoverEdgeClass(accent)]
+          ? ['bg-surface-raised border-2 border-edge-default strong:border-edge-strong p-6 transition-all duration-200', accentHoverEdgeClass(accent)]
           : 'border-l border-dashed border-edge-subtle px-6 py-4 first:border-l-0 first:pl-0',
         className,
       )}
     >
       <div data-slot="statcard-header" className="flex justify-between items-start mb-2">
-        <span data-slot="statcard-label" data-shape="label" className={cn('font-mono text-xs font-bold uppercase tracking-wider text-content-muted', shapeClass('label'))}>
+        <span data-slot="statcard-label" data-shape="label" className={cn('font-mono text-xs font-bold uppercase tracking-normal @[14rem]:tracking-wider text-balance text-content-muted', shapeClass('label'))}>
           [ {title} ]
         </span>
         {Icon && <Icon className={cn('h-6 w-6', accentTextClass(accent))} />}
       </div>
-      <div data-slot="statcard-value-row" className="flex items-baseline gap-3 my-1">
-        <span data-slot="statcard-value" data-shape="figure" className={cn('font-display text-4xl font-extrabold text-content-primary tracking-tight', shapeClass('figure'))}>
+      <div data-slot="statcard-value-row" className="flex flex-wrap items-baseline gap-x-3 gap-y-1 my-1">
+        <span data-slot="statcard-value" data-shape="figure" className={cn('font-display text-3xl @[14rem]:text-4xl whitespace-nowrap font-extrabold text-content-primary tracking-tight', shapeClass('figure'))}>
           {value}
         </span>
         {change && (
-          <span data-slot="statcard-change" data-shape="figure" className={cn('font-mono text-xs font-bold', CHANGE_CLASS[changeType], shapeClass('figure'))}>
+          <span data-slot="statcard-change" data-shape="figure" className={cn('font-mono text-xs font-bold whitespace-nowrap', CHANGE_CLASS[changeType], shapeClass('figure'))}>
             {change}
           </span>
         )}

@@ -39,7 +39,7 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
 const STEP = 'inline-flex items-center justify-center h-control-md text-control-md';
 
 const activeBtnClasses =
-  STEP + ' border-2 border-edge-strong text-content-inverse px-control-md font-bold uppercase shadow-hard-md hover:shadow-hard-lg active:translate-x-1 active:translate-y-1 active:shadow-none transition-all';
+  STEP + ' border-2 border-edge-strong text-content-inverse px-control-md font-bold uppercase strong:shadow-hard-md hover:shadow-hard-lg active:translate-x-1 active:translate-y-1 active:shadow-none transition-all';
 const disabledBtnClasses =
   STEP + ' cursor-not-allowed opacity-50 border-2 border-edge-strong bg-surface-raised text-content-primary px-control-md font-bold uppercase';
 

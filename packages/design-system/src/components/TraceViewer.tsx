@@ -10,7 +10,7 @@ import { TraceWaterfall } from './TraceWaterfall';
 
 const traceViewer = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col gap-4 border-2 border-edge-strong bg-surface-base p-4 font-mono text-sm text-content-primary',
+    root: 'flex min-w-0 flex-col gap-4 border-2 border-edge-default strong:border-edge-strong bg-surface-base p-4 font-mono text-sm text-content-primary',
     header: 'flex flex-wrap items-baseline justify-between gap-3 border-b border-edge-subtle pb-3',
     title: 'text-base font-bold uppercase tracking-wide',
     stats: 'flex flex-wrap gap-x-5 gap-y-1',

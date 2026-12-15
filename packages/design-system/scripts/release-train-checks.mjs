@@ -21,13 +21,18 @@
  * `backup-main` is housekeeping and says nothing about whether `main` is fit
  * to deploy.
  *
+ * `parity` (`samples-parity.yml`) checks the latest *release*, built from git,
+ * against the registry's tarball. Its weekly run reports on whatever commit is
+ * `main`'s head, which it says nothing about, so a mismatch in a release
+ * already published must not hold the deployment of the commits after it.
+ *
  * `evidence` (ci.yml's manifest job) and `archive` (evidence-archive.yml,
  * which GitHub attaches to main's head) record what CI produced; neither says
  * anything about the code, and a red or slow one must not hold a deployment.
  * Matching is by substring, so these also cover any job whose name contains
  * them — none of the gating jobs does.
  */
-const OBSERVERS = ['backup-main', 'deployment-drift', 'evidence', 'archive'];
+const OBSERVERS = ['backup-main', 'deployment-drift', 'parity', 'evidence', 'archive'];
 
 /**
  * The train's own run, excluded by **run id** rather than by name.
