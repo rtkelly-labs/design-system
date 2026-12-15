@@ -660,12 +660,12 @@ export default function EditorWorkbench() {
           {panelOpen ? (
             <section aria-label="Panel" className="flex h-36 shrink-0 flex-col md:h-48 border-t strong:border-t-2 border-edge-subtle strong:border-edge-strong bg-surface-base print:hidden">
               <Tabs value={panelTab} onValueChange={setPanelTab} variant="editor" className="flex min-h-0 flex-1 flex-col">
-                {/* An IDE panel header: text tabs, and the panel's actions bare at the row's end, on the sm step like the file tabs. */}
+                {/* An IDE panel header: the strip is a container on the sm step (32px), and its trailing action a step down, an xs square (28px) centred, as the file tabs' close already is. Tabs are not controls (ADR 0011), so the button is the row's one control. */}
                 <div data-control-size="sm">
                   <TabsList
                     label="Panel views"
                     actions={
-                      <Button variant="bare" square aria-label="Close panel" onClick={() => setPanelOpen(false)}>
+                      <Button variant="bare" square size="xs" aria-label="Close panel" onClick={() => setPanelOpen(false)}>
                         <NerdIcon name="close" size="xs" />
                       </Button>
                     }
