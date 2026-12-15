@@ -224,22 +224,29 @@ const REVIEW_SCRIPT = String.raw`(() => {
   const pct = (x) => (x * 100 >= 10 ? (x * 100).toFixed(0) : (x * 100).toFixed(1)) + '%';
   const nameOf = (id) => D.variants.find((v) => v.id === id)?.label ?? id;
 
-  const params = new URLSearchParams(location.hash.slice(1));
   const S = {
-    mode: params.get('mode') || 'compare',
-    root: params.get('root') || D.variants[0].id,
-    candidate: params.get('candidate') || (D.variants[1] || D.variants[0]).id,
-    level: params.get('level') || 'all',
-    weight: params.get('weight') || 'all',
-    width: params.get('width') || 'all',
-    view: params.get('view') || null,
+    mode: 'compare',
+    root: D.variants[0].id,
+    candidate: (D.variants[1] || D.variants[0]).id,
+    level: 'all',
+    weight: 'all',
+    width: 'all',
+    view: null,
     group: null,
     pane: 'candidate',
     mix: 50,
     kinds: { restyled: true, resized: true, added: true, removed: true, moved: false },
     layers: { strong: true, framed: false, shadow: true, upper: false, rows: true },
   };
-  if (S.candidate === S.root) S.candidate = D.variants.find((v) => v.id !== S.root)?.id ?? S.root;
+  // The hash is the page's address: a link opens the same mode, pair, filters and view.
+  function readHash() {
+    const params = new URLSearchParams(location.hash.slice(1));
+    for (const k of ['mode', 'root', 'candidate', 'level', 'weight', 'width']) if (params.get(k)) S[k] = params.get(k);
+    S.view = params.get('view') || null;
+    if (S.mode === 'compare' && S.candidate === S.root) S.candidate = D.variants.find((v) => v.id !== S.root)?.id ?? S.root;
+  }
+  readHash();
+  addEventListener('hashchange', () => { readHash(); S.group = null; render(); });
 
   const $ = (sel) => document.querySelector(sel);
   const index = $('[data-view=index]');
@@ -248,7 +255,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
   function save() {
     const p = new URLSearchParams({ mode: S.mode, root: S.root, candidate: S.candidate, level: S.level, weight: S.weight, width: S.width });
     if (S.view) p.set('view', S.view);
-    history.replaceState(null, '', '#' + p);
+    if ('#' + p !== location.hash) history.replaceState(null, '', '#' + p);
   }
 
   function controls() {
@@ -276,9 +283,16 @@ const REVIEW_SCRIPT = String.raw`(() => {
     const tone = sig === 'major' ? 'bg-neutral-900 text-white' : sig === 'notable' ? 'border border-neutral-900 text-neutral-900' : 'text-neutral-500';
     return '<span class="inline-block min-w-[5.5rem] px-1.5 py-0.5 text-center font-mono text-[11px] font-bold ' + tone + '">' + SIG[sig] + '</span>';
   }
+  // A value as drawn: a colour gets its swatch beside it.
+  const COLOUR = /(?:rgba?|oklch|oklab|hsla?)\([^)]*\)|#[0-9a-f]{3,8}\b/i;
+  function val(v) {
+    const c = String(v).match(COLOUR)?.[0];
+    const sw = c ? '<span class="mr-1 inline-block size-3 shrink-0 border border-neutral-400 align-[-2px]" style="background:' + esc(c) + '"></span>' : '';
+    return sw + esc(short(v));
+  }
   function groupText(g) {
     if (!g.prop) return KIND[g.k].word + ' ×' + g.n;
-    return esc(g.label) + ': ' + esc(short(g.before)) + ' → ' + esc(short(g.after)) + ' ×' + g.n;
+    return esc(g.label) + ': ' + val(g.before) + ' → ' + val(g.after) + ' ×' + g.n;
   }
   const short = (s) => (s.length > 34 ? s.slice(0, 33) + '…' : s);
 
@@ -405,7 +419,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
       '<section><h3 class="mt-0 mb-2 font-mono text-xs font-bold tracking-wide">ELEMENTS · ' + c.total + (c.total > c.changes.length ? ' (first ' + c.changes.length + ' listed)' : '') + '</h3>' +
       '<ol class="m-0 grid max-h-[28rem] list-none gap-1 overflow-auto p-0">' + c.changes.map((ch, i) => on(ch, i) ?
         '<li data-row="' + i + '" class="cursor-default border-l-4 bg-white px-2 py-1 text-xs" style="border-color:' + KIND[ch.k].colour + '"><span class="font-mono font-bold">' + esc(ch.l) + '</span>' +
-        (ch.p.length ? '<span class="block text-neutral-600">' + ch.p.map((p) => esc(p[0]) + ' ' + esc(short(p[1])) + ' → ' + esc(short(p[2]))).join(' · ') + '</span>' : '<span class="block text-neutral-600">' + KIND[ch.k].word + '</span>') + '</li>' : '').join('') + '</ol></section></div>';
+        (ch.p.length ? '<span class="block text-neutral-600">' + ch.p.map((p) => esc(p[0]) + ' ' + val(p[1]) + ' → ' + val(p[2])).join(' · ') + '</span>' : '<span class="block text-neutral-600">' + KIND[ch.k].word + '</span>') + '</li>' : '').join('') + '</ol></section></div>';
     place(detail);
   }
 
