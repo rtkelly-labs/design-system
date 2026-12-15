@@ -697,7 +697,14 @@ export async function captureAllPlates(browser: Browser, options: CaptureOptions
                 };
 
                 try {
-                  await page.goto(url, { waitUntil: 'load' });
+                  const response = await page.goto(url, { waitUntil: 'load' });
+                  // A commit without this sample serves its 404 page: that is an absent
+                  // view, not a plate to compare.
+                  if (response?.status() === 404) {
+                    record.absent = true;
+                    records.push(record);
+                    continue;
+                  }
                   await settlePage(page);
                   // A source that lacks the level falls back to another one in its
                   // init script; a plate labelled with a level it does not show is
