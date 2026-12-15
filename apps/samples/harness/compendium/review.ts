@@ -16,15 +16,15 @@
  * (`compareInventories`), so the page is deterministic: the same capture gives
  * the same ranking. The page only filters and draws.
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { compareInventories, PROP_LABEL, type PlateComparison } from './diff.ts';
+import { BANDS, compareInventories, PROP_LABEL, type PlateComparison } from './diff.ts';
 import { inlineStyles } from './html.ts';
 import { FLAG, type ElementRecord } from './inventory.ts';
 import type { PlateRecord, VariantMetadata } from './layout.ts';
-import { comparePixels, type PixelComparison } from './pixels.ts';
-import { readPng, type Rgba } from './png.ts';
+import { comparePixels, maskOverlay, PIXEL_MEASURES, type PixelComparison, type PixelMeasure } from './pixels.ts';
+import { encodePng, readPng, type Rgba } from './png.ts';
 
 export interface ReviewManifest {
   schemaVersion: 1;
@@ -50,7 +50,7 @@ export function readReviewManifest(outDir: string): ReviewManifest {
   return JSON.parse(readFileSync(path.join(outDir, 'review', 'manifest.json'), 'utf8')) as ReviewManifest;
 }
 
-function compactComparison(c: PlateComparison, px: PixelComparison | null) {
+function compactComparison(c: PlateComparison, px: PixelFigures | null) {
   const changes = c.changes.slice(0, MAX_CHANGES);
   return {
     share: c.share,
@@ -72,7 +72,15 @@ function compactComparison(c: PlateComparison, px: PixelComparison | null) {
 }
 
 /** Everything the page draws, computed once. Exported for tests. */
-export function buildReviewData(outDir: string, manifest: ReviewManifest) {
+/** Pixel figures for one view and pair, as the page reads them. */
+type PixelFigures = Omit<PixelComparison, 'extent'> & { masks: Partial<Record<PixelMeasure, string>> };
+
+/**
+ * Everything the page draws, computed once. With `writeMasks`, each pixel
+ * measure's changed pixels are written as an overlay under review/masks/, so the
+ * opened view can show what that measure counted. Exported for tests.
+ */
+export function buildReviewData(outDir: string, manifest: ReviewManifest, options: { writeMasks?: boolean } = {}) {
   const inventories = new Map<string, ElementRecord[]>();
   const inventoryOf = (p: PlateRecord): ElementRecord[] | null => {
     if (!p.inventoryPath) return null;
@@ -112,6 +120,7 @@ export function buildReviewData(outDir: string, manifest: ReviewManifest) {
     return img;
   };
 
+  const pixelCache = new Map<string, PixelFigures | null>();
   const ids = manifest.variants.map((v) => v.id);
   const comparisons: Record<string, Record<string, ReturnType<typeof compactComparison>>> = {};
   for (const rootId of ids) {
@@ -130,15 +139,40 @@ export function buildReviewData(outDir: string, manifest: ReviewManifest) {
         const c = compareInventories(ia, ib, bounded);
         // Every box the inventory reported, on either side: pixels inside one are explained.
         const boxes = c.changes.flatMap((x) => [x.root, x.candidate]).filter((r): r is NonNullable<typeof r> => Boolean(r));
-        const pa = pngOf(a);
-        const pb = pa && pngOf(b);
-        pair[v.key] = compactComparison(c, pa && pb ? comparePixels(pa, pb, boxes) : null);
+        // Pixels are symmetric: one pass per pair of variants serves both directions.
+        const pixelKey = [rootId, candId].sort().join('|') + '|' + v.key;
+        let px = pixelCache.get(pixelKey);
+        if (px === undefined) {
+          const pa = pngOf(a);
+          const pb = pa && pngOf(b);
+          px = null;
+          if (pa && pb) {
+            const result = comparePixels(pa, pb, boxes, { masks: options.writeMasks });
+            const { masks } = result;
+            const figures = { yiq: result.yiq, yiq01: result.yiq01, deltaE: result.deltaE, de2000: result.de2000, outside: result.outside };
+            const paths: Partial<Record<PixelMeasure, string>> = {};
+            if (masks) {
+              mkdirSync(path.join(outDir, 'review', 'masks'), { recursive: true });
+              const base = `${[rootId, candId].sort().join('--')}--${v.key.replace(/[^A-Za-z0-9._-]+/g, '_')}`;
+              for (const m of PIXEL_MEASURES) {
+                if (figures[m] === 0) continue;
+                const rel = path.posix.join('review', 'masks', `${base}--${m}.png`);
+                writeFileSync(path.join(outDir, rel), encodePng(masks.width, masks.height, maskOverlay(masks, m)));
+                paths[m] = rel;
+              }
+            }
+            px = { ...figures, masks: paths };
+          }
+          pixelCache.set(pixelKey, px);
+        }
+        pair[v.key] = compactComparison(c, px);
       }
       comparisons[`${rootId}>${candId}`] = pair;
     }
   }
 
   return {
+    bands: BANDS,
     variants: manifest.variants.map((v) => ({
       id: v.id,
       label: v.label,
@@ -177,7 +211,7 @@ export function buildReviewData(outDir: string, manifest: ReviewManifest) {
 }
 
 export async function writeReviewHtml(outDir: string, manifest: ReviewManifest): Promise<string> {
-  const data = buildReviewData(outDir, manifest);
+  const data = buildReviewData(outDir, manifest, { writeMasks: true });
   const html = await inlineStyles(renderReviewHtml(data));
   const file = path.join(outDir, 'review.html');
   writeFileSync(file, html, 'utf8');
@@ -207,6 +241,8 @@ function renderReviewHtml(data: ReturnType<typeof buildReviewData>): string {
         <select data-ctl="root" class="border border-neutral-400 bg-white px-2 py-1"></select></label>
       <label class="flex items-center gap-2 font-mono text-xs"><span data-ctl="candidate-label">candidate</span>
         <select data-ctl="candidate" class="border border-neutral-400 bg-white px-2 py-1"></select></label>
+      <label data-for="measure" class="flex items-center gap-2 font-mono text-xs">measure
+        <select data-ctl="measure" class="border border-neutral-400 bg-white px-2 py-1"></select></label>
       <div data-ctl="filters" class="flex flex-wrap items-center gap-2 font-mono text-xs"></div>
       <div data-ctl="level" role="group" aria-label="Level" class="ml-auto flex border border-neutral-400 font-mono text-xs"></div>
     </div>
@@ -248,8 +284,31 @@ const REVIEW_SCRIPT = String.raw`(() => {
   const pct = (x) => (x * 100 >= 10 ? (x * 100).toFixed(0) : (x * 100).toFixed(1)) + '%';
   const nameOf = (id) => D.variants.find((v) => v.id === id)?.label ?? id;
 
+  // Each measure is what one tool counts, on the same renders. The gallery ranks by the chosen one;
+  // every card and the opened view show all of them, so where they disagree is in plain sight.
+  const MEASURES = [
+    { id: 'element', label: 'elements', tool: 'DOM inventory; reflow counts zero', get: (c) => c.share },
+    { id: 'de2000', label: 'ΔE2000', tool: 'perceived colour, as looks-same', get: (c) => c.px?.de2000 },
+    { id: 'deltaE', label: 'ΔE76', tool: 'colour distance, CIE76', get: (c) => c.px?.deltaE },
+    { id: 'yiq01', label: 'YIQ 0.1', tool: 'odiff; pixelmatch 7 default (pixelmatch 8 moved to OKLab)', get: (c) => c.px?.yiq01 },
+    { id: 'yiq', label: 'YIQ 0.2', tool: 'Playwright 1.62 comparator, PR evidence today', get: (c) => c.px?.yiq },
+  ];
+  const measure = () => MEASURES.find((m) => m.id === S.measure) || MEASURES[0];
+  // A view with no pixel capture has no value for a pixel measure: it sorts last and says so.
+  const valueOf = (c, m) => { const x = (m || measure()).get(c); return typeof x === 'number' ? x : null; };
+  const sigOf = (x) => (x == null ? 'noise' : x >= D.bands.major ? 'major' : x >= D.bands.noise ? 'notable' : 'noise');
+  const byValue = (ca, cb, ka, kb) => (valueOf(cb) ?? -1) - (valueOf(ca) ?? -1) || (ka < kb ? -1 : 1);
+  function strip(c) {
+    return MEASURES.map((m) => {
+      const x = valueOf(c, m);
+      const text = esc(m.label) + ' ' + (x == null ? '–' : pct(x));
+      return m.id === S.measure ? '<b class="text-neutral-900">' + text + '</b>' : text;
+    }).join(' · ');
+  }
+
   const S = {
     mode: 'compare',
+    measure: 'element',
     root: D.variants[0].id,
     candidate: (D.variants[1] || D.variants[0]).id,
     level: [...new Set(D.views.map((v) => v.level))][0],
@@ -265,7 +324,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
   // The hash is the page's address: a link opens the same mode, pair, filters and view.
   function readHash() {
     const params = new URLSearchParams(location.hash.slice(1));
-    for (const k of ['mode', 'root', 'candidate', 'level', 'weight', 'width']) if (params.get(k)) S[k] = params.get(k);
+    for (const k of ['mode', 'measure', 'root', 'candidate', 'level', 'weight', 'width']) if (params.get(k)) S[k] = params.get(k);
     S.view = params.get('view') || null;
     const levels = [...new Set(D.views.map((v) => v.level))];
     if (!levels.includes(S.level)) S.level = levels[0];
@@ -279,7 +338,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
   const detail = $('[data-view=detail]');
 
   function save() {
-    const p = new URLSearchParams({ mode: S.mode, root: S.root, candidate: S.candidate, level: S.level, weight: S.weight, width: S.width });
+    const p = new URLSearchParams({ mode: S.mode, measure: S.measure, root: S.root, candidate: S.candidate, level: S.level, weight: S.weight, width: S.width });
     if (S.view) p.set('view', S.view);
     if ('#' + p !== location.hash) history.replaceState(null, '', '#' + p);
   }
@@ -291,6 +350,9 @@ const REVIEW_SCRIPT = String.raw`(() => {
     const opt = (v, sel, skip) => v.id === skip ? '' : '<option value="' + esc(v.id) + '"' + (v.id === sel ? ' selected' : '') + '>' + esc(v.label) + '</option>';
     $('[data-ctl=root]').innerHTML = D.variants.map((v) => opt(v, S.root)).join('');
     $('[data-ctl=candidate]').innerHTML = D.variants.map((v) => opt(v, S.candidate, S.mode === 'compare' ? S.root : null)).join('');
+    $('[data-for=measure]').hidden = S.mode !== 'compare';
+    $('[data-ctl=measure]').innerHTML = MEASURES.map((m) =>
+      '<option value="' + m.id + '"' + (m.id === S.measure ? ' selected' : '') + '>' + esc(m.label + ' — ' + m.tool) + '</option>').join('');
     const axis = (name) => ['all', ...new Set(D.views.map((v) => v[name]))];
     // The Level is the page's theme switch: top right, one at a time.
     $('[data-ctl=level]').innerHTML = [...new Set(D.views.map((v) => v.level))].map((l) =>
@@ -353,15 +415,18 @@ const REVIEW_SCRIPT = String.raw`(() => {
     const views = visible();
     if (S.mode === 'compare') {
       const P = pair();
-      const rows = views.map((v) => ({ v, c: P[v.key] })).filter((r) => r.c).sort((a, b) => b.c.share - a.c.share || (a.v.key < b.v.key ? -1 : 1));
+      const rows = views.map((v) => ({ v, c: P[v.key] })).filter((r) => r.c).sort((a, b) => byValue(a.c, b.c, a.v.key, b.v.key));
       const counts = { major: 0, notable: 0, noise: 0 };
-      rows.forEach((r) => counts[r.c.sig]++);
+      rows.forEach((r) => counts[sigOf(valueOf(r.c))]++);
+      const m = measure();
       index.innerHTML =
-        '<p class="mt-0 mb-3 font-mono text-xs text-neutral-600">' + esc(nameOf(S.candidate)) + ' against root ' + esc(nameOf(S.root)) + ' · ' + rows.length + ' views, largest change first · ' +
-        counts.major + ' major · ' + counts.notable + ' notable · ' + counts.noise + ' noise. Cards show the candidate as it renders; open one to see what changed. Share is the part of the screen restyled, resized, added or removed (reflow counts zero).</p>' +
+        '<p class="mt-0 mb-3 font-mono text-xs text-neutral-600">' + esc(nameOf(S.candidate)) + ' against root ' + esc(nameOf(S.root)) + ' · ' + rows.length + ' views, ranked by ' + esc(m.label) + ' (' + esc(m.tool) + ') · ' +
+        counts.major + ' major · ' + counts.notable + ' notable · ' + counts.noise + ' noise. Cards show the candidate as it renders, with every measure underneath; open one to see what the chosen measure counted.</p>' +
         GALLERY + rows.map(({ v, c }, n) => {
-          const head = sigChip(c.sig) + '<span class="font-mono text-sm font-bold tabular-nums">' + pct(c.share) + '</span>';
-          const lines = c.groups.filter((g) => g.k !== 'moved').slice(0, 2).map(groupText).join(' · ') || 'no change';
+          const x = valueOf(c);
+          const head = sigChip(sigOf(x)) + '<span class="font-mono text-sm font-bold tabular-nums">' + (x == null ? '–' : pct(x)) + '</span>';
+          const lines = '<span class="block truncate font-mono text-[11px]">' + strip(c) + '</span><span class="block truncate">' +
+            (c.groups.filter((g) => g.k !== 'moved').slice(0, 1).map(groupText).join('') || 'no element change') + '</span>';
           return card(v, v.plates[S.candidate], head, lines, n + 1);
         }).join('') + '</ol>';
     } else {
@@ -427,7 +492,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
   function orderedViews() {
     if (S.mode === 'compare') {
       const P = pair();
-      return visible().filter((v) => P[v.key]).sort((a, b) => P[b.key].share - P[a.key].share || (a.key < b.key ? -1 : 1));
+      return visible().filter((v) => P[v.key]).sort((a, b) => byValue(P[a.key], P[b.key], a.key, b.key));
     }
     return visible().filter((v) => v.plates[S.candidate]?.facts).sort((a, b) => b.plates[S.candidate].facts.strongElements - a.plates[S.candidate].facts.strongElements || (a.key < b.key ? -1 : 1));
   }
@@ -439,8 +504,13 @@ const REVIEW_SCRIPT = String.raw`(() => {
     const on = (ch, i) => S.kinds[ch.k] && (!members || members.has(i));
     const rootBoxes = c.changes.map((ch, i) => (on(ch, i) && ch.a && ch.k !== 'added' ? box(ch.a, KIND[ch.k].colour, { i, title: ch.l, dashed: true }) : '')).join('');
     const candBoxes = c.changes.map((ch, i) => (on(ch, i) && ch.b ? box(ch.b, KIND[ch.k].colour, { i, title: ch.l }) : '')).join('');
+    // A pixel measure draws what it counted, the same overlay on both sides; the element measure draws boxes.
+    const m = measure();
+    const maskSrc = m.id !== 'element' && c.px ? c.px.masks[m.id] : null;
+    const mask = maskSrc ? '<img src="' + esc(maskSrc) + '" alt="" class="pointer-events-none absolute top-0 left-0 block h-auto w-full">' : '';
+    const pixelMode = m.id !== 'element';
     let right;
-    if (S.pane === 'candidate') right = stage(b, candBoxes);
+    if (S.pane === 'candidate') right = pixelMode ? stage(b, '', mask) : stage(b, candBoxes);
     else {
       const under = '<img src="' + esc(a.img) + '" alt="" class="absolute inset-0 block h-auto w-full">';
       // Swipe: the bar is on the image. Press or drag anywhere on it, or focus the handle and use the arrows.
@@ -462,13 +532,16 @@ const REVIEW_SCRIPT = String.raw`(() => {
     }
     const kinds = Object.fromEntries(Object.keys(KIND).map((k) => [k, { ...KIND[k], word: KIND[k].word + ' ' + c.counts[k] }]));
     detail.innerHTML = navBar(v, orderedViews()) +
-      '<div class="mb-3 flex flex-wrap items-center gap-3">' + sigChip(c.sig) +
-      '<span class="font-mono text-sm font-bold">' + pct(c.share) + ' of the screen changed</span>' + toggles(S.kinds, kinds, 'kinds') + '</div>' +
-      // The pixel detectors, beside the element diff: what each sees, and what no reported element explains.
-      (c.px ? '<p class="mt-0 mb-3 font-mono text-xs text-neutral-600">pixels changed · colour (ΔE &gt; 2.3) ' + pct(c.px.deltaE) +
-        ' · luminance rule (YIQ 0.2) ' + pct(c.px.yiq) + ' · outside every element box ' + pct(c.px.outside) + ' of those</p>' : '') +
+      '<div class="mb-2 flex flex-wrap items-center gap-3">' + sigChip(sigOf(valueOf(c))) +
+      '<span class="font-mono text-sm font-bold">' + (valueOf(c) == null ? 'no pixel capture' : pct(valueOf(c)) + ' of the screen, by ' + esc(m.label)) + '</span>' +
+      (pixelMode ? '' : toggles(S.kinds, kinds, 'kinds')) + '</div>' +
+      // Every measure, as a switch: where they disagree is the interesting part.
+      '<div class="mb-3 flex flex-wrap items-center gap-2 font-mono text-xs"><span class="text-neutral-600">measure</span><span class="flex flex-wrap border border-neutral-400">' +
+      MEASURES.map((mm) => { const x = valueOf(c, mm);
+        return '<button type="button" data-measure="' + mm.id + '" aria-pressed="' + (mm.id === m.id) + '" title="' + esc(mm.tool) + '" class="cursor-pointer px-2 py-0.5 tabular-nums aria-pressed:bg-neutral-900 aria-pressed:text-white">' + esc(mm.label) + ' ' + (x == null ? '–' : pct(x)) + '</button>'; }).join('') +
+      '</span>' + (c.px ? '<span class="text-neutral-600">' + pct(c.px.outside) + ' of the ΔE76 pixels lie outside every element box</span>' : '') + '</div>' +
       '<div class="grid gap-4 lg:grid-cols-2">' +
-      '<figure class="m-0 min-w-0"><figcaption class="mb-1 font-mono text-xs font-bold">ROOT · ' + esc(nameOf(S.root)) + '</figcaption>' + stage(a, rootBoxes) + '</figure>' +
+      '<figure class="m-0 min-w-0"><figcaption class="mb-1 font-mono text-xs font-bold">ROOT · ' + esc(nameOf(S.root)) + '</figcaption>' + (pixelMode ? stage(a, '', mask) : stage(a, rootBoxes)) + '</figure>' +
       '<figure class="m-0 min-w-0"><figcaption class="mb-1 flex flex-wrap items-center gap-2 font-mono text-xs"><b>CANDIDATE · ' + esc(nameOf(S.candidate)) + '</b>' +
       '<span class="flex border border-neutral-400">' + ['candidate', 'swipe', 'onion'].map((m) =>
         '<button type="button" data-pane="' + m + '" aria-pressed="' + (S.pane === m) + '" class="cursor-pointer px-2 py-0.5 aria-pressed:bg-neutral-900 aria-pressed:text-white">' + (m === 'candidate' ? 'changes' : m) + '</button>').join('') + '</span>' +
@@ -526,6 +599,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
     const t = e.target.closest('button');
     if (!t) return;
     if (t.dataset.mode) { S.mode = t.dataset.mode; S.group = null; }
+    else if (t.dataset.measure) S.measure = t.dataset.measure;
     else if (t.dataset.level) {
       // An open view stays open: the same sample, width and weight on the other Level.
       if (S.view) {
@@ -549,6 +623,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
     const ctl = e.target.dataset.ctl;
     if (ctl === 'root') { S.root = e.target.value; if (S.candidate === S.root) S.candidate = D.variants.find((v) => v.id !== S.root).id; }
     else if (ctl === 'candidate') S.candidate = e.target.value;
+    else if (ctl === 'measure') S.measure = e.target.value;
     else return;
     render();
   });
