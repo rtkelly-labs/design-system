@@ -540,11 +540,16 @@ export default function EditorWorkbench() {
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-surface-base font-mono text-sm text-content-primary print:block print:h-auto">
+      {/*
+        Region rules are border.subtle, one side each: a decorative divider, which WCAG 1.4.11 does
+        not cover (contrast.ts), at 1.43–1.85:1. IDEs draw theirs fainter still (VS Code's default
+        themes measure 1.09–1.31:1). border.default's 3:1 stays on the fields, which need it.
+      */}
       {/* title bar */}
       <Toolbar
         as="header"
         controlSize="sm"
-        className="shrink-0 border-b strong:border-b-2 border-edge-default strong:border-edge-strong bg-surface-raised px-3 py-2 print:hidden"
+        className="shrink-0 border-b strong:border-b-2 border-edge-subtle strong:border-edge-strong bg-surface-raised px-3 py-2 print:hidden"
         actions={
           <ButtonGroup aria-label="Editor view" className="flex-nowrap">
             <Button
@@ -581,7 +586,7 @@ export default function EditorWorkbench() {
 
       <div className="flex min-h-0 flex-1 print:block">
         {/* activity bar */}
-        <nav aria-label="Activity bar" className="hidden shrink-0 flex-col justify-between border-r strong:border-r-2 border-edge-default strong:border-edge-strong bg-surface-raised md:flex print:hidden">
+        <nav aria-label="Activity bar" className="hidden shrink-0 flex-col justify-between border-r strong:border-r-2 border-edge-subtle strong:border-edge-strong bg-surface-raised md:flex print:hidden">
           <div className="flex flex-col">
             {ACTIVITY.map((a) => (
               <IconButton key={a.id} label={a.label} icon={a.icon} pressed={activity === a.id} onClick={() => setActivity(a.id)} />
@@ -591,7 +596,7 @@ export default function EditorWorkbench() {
         </nav>
 
         {/* sidebar */}
-        <aside aria-label="Side bar" className="hidden w-60 shrink-0 flex-col border-r border-edge-default bg-surface-base md:flex print:hidden">
+        <aside aria-label="Side bar" className="hidden w-60 shrink-0 flex-col border-r border-edge-subtle strong:border-edge-strong bg-surface-base md:flex print:hidden">
           {sidebar}
         </aside>
         <Drawer isOpen={drawerOpen} onClose={() => setDrawerOpen(false)} title="Explorer" placement="left">
@@ -660,7 +665,7 @@ export default function EditorWorkbench() {
 
           {/* bottom panel */}
           {panelOpen ? (
-            <section aria-label="Panel" className="flex h-36 shrink-0 flex-col md:h-48 border-t strong:border-t-2 border-edge-default strong:border-edge-strong bg-surface-base print:hidden">
+            <section aria-label="Panel" className="flex h-36 shrink-0 flex-col md:h-48 border-t strong:border-t-2 border-edge-subtle strong:border-edge-strong bg-surface-base print:hidden">
               <Tabs value={panelTab} onValueChange={setPanelTab} variant="underline" className="flex min-h-0 flex-1 flex-col">
                 {/* An IDE panel header: text tabs, and the panel's actions bare at the row's end, on the sm step like the file tabs. */}
                 <div data-control-size="sm">
@@ -708,7 +713,7 @@ export default function EditorWorkbench() {
       </div>
 
       {/* status bar */}
-      <footer className="flex shrink-0 items-center gap-4 overflow-x-auto whitespace-nowrap border-t border-edge-default bg-surface-raised px-3 py-1 text-xs font-bold text-content-secondary strong:border-edge-strong strong:bg-accent-primary strong:text-content-inverse print:hidden">
+      <footer className="flex shrink-0 items-center gap-4 overflow-x-auto whitespace-nowrap border-t border-edge-subtle bg-surface-raised px-3 py-1 text-xs font-bold text-content-secondary strong:border-edge-strong strong:bg-accent-primary strong:text-content-inverse print:hidden">
         <span className="inline-flex items-center gap-1"><NerdIcon name="git-branch" size="xs" /> 214-fix-pagination-reset</span>
         <button type="button" onClick={() => { setPanelOpen(true); setPanelTab('problems'); }} className="inline-flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
           <NerdIcon name="close" size="xs" /> {errors} <NerdIcon name="alert" size="xs" /> {warnings}
