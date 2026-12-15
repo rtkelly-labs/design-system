@@ -1,0 +1,25 @@
+import { LEVELS, getThemeInitScript } from '@rtkelly-labs/design-system';
+
+/**
+ * The head script, run before first paint.
+ *
+ * Three URL parameters come first, because the judging harness and compendium
+ * load each pane from a different origin (one port per variant), so they cannot
+ * share state through `localStorage` and have to pin it per frame:
+ *
+ * - `?level=<level>` sets `data-theme` (and the mirrored class). `ThemeProvider`
+ *   trusts an attribute that is already set over storage and the OS, so the
+ *   pinned level survives hydration.
+ * - `?weight=<strong|quiet>` sets `data-weight` on the document element for
+ *   design-system sources that support molecule weight (PR #509); harmless
+ *   no-op on sources that do not style `data-weight`.
+ * - `?embed=1` sets `data-embed`, which hides the sample bar.
+ *
+ * With no `level`, the package's own init script runs unchanged.
+ */
+export function initScript(): string {
+  const levels = JSON.stringify(Object.keys(LEVELS));
+  const weights = JSON.stringify(['strong', 'quiet']);
+  const fallback = getThemeInitScript({ defaultLevel: 'midnight' });
+  return `(function(){var d=document.documentElement,p=new URLSearchParams(location.search);if(p.get('embed')==='1')d.setAttribute('data-embed','');var w=p.get('weight');if(${weights}.indexOf(w)!==-1)d.setAttribute('data-weight',w);var l=p.get('level');if(${levels}.indexOf(l)!==-1){d.setAttribute('data-theme',l);d.classList.add(l);return}${fallback}})();`;
+}
