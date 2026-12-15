@@ -502,7 +502,7 @@ function IconButton({ label, pressed, onClick, icon, className = '' }: { label: 
         aria-label={label}
         aria-pressed={pressed}
         onClick={onClick}
-        className={`flex h-11 w-12 items-center justify-center border-l-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary ${pressed ? 'border-accent-primary bg-surface-raised text-content-primary' : 'border-transparent text-content-muted hover:text-content-primary'} ${className}`}
+        className={`flex h-11 w-12 items-center justify-center border-l-2 strong:border-l-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary ${pressed ? 'border-accent-primary bg-surface-raised text-content-primary' : 'border-transparent text-content-muted hover:text-content-primary'} ${className}`}
       >
         <NerdIcon name={icon} size="md" />
       </button>
@@ -743,7 +743,7 @@ export default function EditorWorkbench() {
       </div>
 
       {/* status bar */}
-      <footer className="flex shrink-0 items-center gap-4 overflow-x-auto whitespace-nowrap border-t border-edge-subtle bg-surface-raised px-3 py-1 text-xs font-bold text-content-secondary strong:border-edge-strong strong:bg-accent-primary strong:text-content-inverse print:hidden">
+      <footer className="flex shrink-0 items-center gap-4 overflow-x-auto whitespace-nowrap border-t border-edge-subtle bg-surface-raised px-3 py-1 text-xs text-content-secondary strong:border-edge-strong strong:bg-accent-primary strong:text-content-inverse print:hidden">
         <span className="inline-flex items-center gap-1"><NerdIcon name="git-branch" size="xs" /> 214-fix-pagination-reset</span>
         <button type="button" onClick={() => { setPanelOpen(true); setPanelTab('problems'); }} className="inline-flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
           <NerdIcon name="close" size="xs" /> {errors} <NerdIcon name="alert" size="xs" /> {warnings}
