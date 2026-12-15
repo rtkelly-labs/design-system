@@ -7,6 +7,8 @@ import {
   ButtonGroup,
   ChangeSummary,
   Drawer,
+  Menu,
+  MenuItem,
   Modal,
   NerdIcon,
   Terminal,
@@ -453,6 +455,36 @@ function CommandPalette({ isOpen, onClose, onRun }: { isOpen: boolean; onClose: 
 
 /* ── the workbench ───────────────────────────────────────────────────────── */
 
+/** The files the mock can show; the rest of the tree is listed but opens nothing. */
+const OPENABLE = new Set(['paginate.ts', 'math.ts']);
+const SRC = FILE_TREE.find((e) => e.id === 'src')?.children ?? [];
+
+/**
+ * One segment of the path bar: its name, which opens a menu of the entries beside it, as VS Code's
+ * breadcrumbs and Xcode's jump bar do. Muted, in the file's own case; the file itself in primary ink.
+ */
+function PathSegment({ label, siblings, current, onOpen }: { label: string; siblings: TreeEntry[]; current?: boolean; onOpen: (id: string) => void }) {
+  return (
+    <Menu
+      trigger={
+        <button
+          type="button"
+          aria-label={`${label}, show siblings`}
+          className={`px-0.5 hover:text-content-primary focus-visible:outline-2 focus-visible:outline-accent-primary ${current ? 'text-content-primary' : ''}`}
+        >
+          {label}
+        </button>
+      }
+    >
+      {siblings.map((e) => (
+        <MenuItem key={e.id} disabled={e.kind === 'dir' || !OPENABLE.has(e.id)} onClick={() => onOpen(e.id)}>
+          {e.kind === 'dir' ? `${e.name}/` : e.name}
+        </MenuItem>
+      ))}
+    </Menu>
+  );
+}
+
 type OpenFile = { id: string; label: string; dirty: boolean; kind: 'file' | 'diff' };
 
 const ACTIVITY: { id: string; icon: NerdIconName; label: string }[] = [
@@ -506,7 +538,7 @@ export default function EditorWorkbench() {
   }, []);
 
   const openFile = useCallback((id: string) => {
-    if (id !== 'paginate.ts' && id !== 'math.ts') return;
+    if (!OPENABLE.has(id)) return;
     setFiles((f) => (f.some((x) => x.id === id) ? f : [...f, { id, label: id, dirty: false, kind: 'file' }]));
     setActive(id);
     setDrawerOpen(false);
@@ -625,13 +657,18 @@ export default function EditorWorkbench() {
 
             {files.map((f) => (
               <TabsPanel key={f.id} value={f.id} className="flex min-h-0 flex-1 flex-col">
-                {/* The file's path, as an IDE shows it: muted segments in the file's own case, chevrons between, the file in primary ink. Not Breadcrumbs: that is page navigation. */}
-                <p aria-label="File path" className="m-0 flex shrink-0 items-center gap-1 bg-surface-base px-3 py-1 font-mono text-xs leading-4 text-content-muted print:hidden">
-                  {['pagination-kit', 'src'].map((seg) => (
-                    <span key={seg} className="inline-flex items-center gap-1">{seg}<span aria-hidden="true">›</span></span>
-                  ))}
-                  <span className="text-content-primary">{f.kind === 'diff' ? 'paginate.ts (HEAD ↔ working)' : f.label}</span>
-                </p>
+                {/* The file's path, as an IDE shows it: muted segments in the file's own case, chevrons between, the file in primary ink, and each segment a picker of its siblings. A text row, not a control row. Not Breadcrumbs: that is page navigation. */}
+                <nav aria-label="File path" className="flex shrink-0 items-center gap-1 bg-surface-base px-3 py-1 font-mono text-xs leading-4 text-content-muted print:hidden">
+                  <PathSegment label="pagination-kit" siblings={FILE_TREE} onOpen={openFile} />
+                  <span aria-hidden="true">›</span>
+                  <PathSegment label="src" siblings={SRC} onOpen={openFile} />
+                  <span aria-hidden="true">›</span>
+                  {f.kind === 'diff' ? (
+                    <span className="text-content-primary">paginate.ts (HEAD ↔ working)</span>
+                  ) : (
+                    <PathSegment label={f.label} siblings={SRC.filter((e) => e.kind === 'file')} current onOpen={openFile} />
+                  )}
+                </nav>
                 <div className="relative flex min-h-0 flex-1 flex-col">
                   {f.kind === 'diff' ? (
                     <DiffPane />
