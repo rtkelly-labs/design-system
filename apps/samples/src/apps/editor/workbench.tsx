@@ -607,8 +607,9 @@ export default function EditorWorkbench() {
             variant="underline"
             className="flex min-h-0 flex-1 flex-col"
           >
-            <div className="flex shrink-0 items-stretch print:hidden">
-              <TabsList label="Open editors" className="min-w-0 flex-1">
+            {/* File tabs on the control scale: a tool's tab bar is a row of controls, so it takes the sm step (32px). */}
+            <div data-control-size="sm" className="flex shrink-0 items-stretch print:hidden">
+              <TabsList label="Open editors" className="min-w-0 flex-1 pt-0">
                 {files.map((f) => (
                   <span key={f.id} className="inline-flex items-center">
                     <TabsTab value={f.id} aria-label={f.dirty ? `${f.label}, unsaved changes` : f.label}>
@@ -632,7 +633,7 @@ export default function EditorWorkbench() {
 
             {files.map((f) => (
               <TabsPanel key={f.id} value={f.id} className="flex min-h-0 flex-1 flex-col">
-                <div className="shrink-0 border-b border-edge-subtle bg-surface-base px-3 py-1 text-xs print:hidden">
+                <div className="shrink-0 border-b border-edge-subtle bg-surface-base px-3 py-0.5 text-xs print:hidden">
                   <Breadcrumbs
                     items={[{ label: 'pagination-kit' }, { label: 'src' }, { label: f.kind === 'diff' ? 'paginate.ts (HEAD ↔ working)' : f.label }]}
                   />
@@ -663,16 +664,17 @@ export default function EditorWorkbench() {
 
           {/* bottom panel */}
           {panelOpen ? (
-            <section aria-label="Panel" className="flex h-44 shrink-0 flex-col md:h-64 border-t strong:border-t-2 border-edge-default strong:border-edge-strong bg-surface-base print:hidden">
+            <section aria-label="Panel" className="flex h-36 shrink-0 flex-col md:h-48 border-t strong:border-t-2 border-edge-default strong:border-edge-strong bg-surface-base print:hidden">
               <Tabs value={panelTab} onValueChange={setPanelTab} variant="underline" className="flex min-h-0 flex-1 flex-col">
-                <div className="flex items-stretch">
-                  <TabsList label="Panel views" className="min-w-0 flex-1">
+                {/* The panel's tabs and its close button are one row of sm controls, the file tabs' step, so both bars match. */}
+                <div data-control-size="sm" className="flex items-end pr-1">
+                  <TabsList label="Panel views" className="min-w-0 flex-1 pt-0">
                     <TabsTab value="problems">
-                      Problems <Badge accent="tertiary">{DIAGNOSTICS.length}</Badge>
+                      <span className="inline-flex items-center gap-2">Problems <Badge accent="tertiary">{DIAGNOSTICS.length}</Badge></span>
                     </TabsTab>
                     <TabsTab value="terminal">Terminal</TabsTab>
                   </TabsList>
-                  <Button size="icon" aria-label="Close panel" onClick={() => setPanelOpen(false)}>
+                  <Button square variant="quiet" aria-label="Close panel" onClick={() => setPanelOpen(false)}>
                     <NerdIcon name="close" size="xs" />
                   </Button>
                 </div>
