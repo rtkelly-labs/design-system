@@ -317,7 +317,7 @@ const navStyles = recipe({
   },
   variants: {
     active: {
-      true: { entry: 'border-edge-strong bg-accent-primary text-content-inverse shadow-hard-sm' },
+      true: { entry: 'border-edge-strong bg-accent-primary text-content-inverse strong:shadow-hard-sm' },
       false: { entry: 'border-transparent text-content-primary hover:border-edge-strong hover:bg-surface-raised' },
     },
   },

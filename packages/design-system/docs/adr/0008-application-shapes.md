@@ -83,9 +83,10 @@ read it back as text.**
   exactly where the content will land. Using it that way is not part of this decision, but nothing
   here stands in its way, and it would give the surfaces `docs/surface-readiness.md` lists as
   having no loading skeletons one each.
-- **The samples repository builds on this.** `design-system-samples` holds whole product pages.
-  Each one can be an instance of an archetype here, tested as content and as shape, and the
-  archetype's committed outline is the contract between the two repositories.
+- **The samples build on this.** `apps/samples` holds whole product pages (in this monorepo since
+  [`0013`](./0013-samples-live-in-the-monorepo.md); they began as the `design-system-samples`
+  repository). Each one can be an instance of an archetype here, tested as content and as shape,
+  and the archetype's committed outline is the contract between the package and the samples.
 
 ## Alternatives considered
 

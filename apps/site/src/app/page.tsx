@@ -25,7 +25,7 @@ export default function Home() {
             subtitle="Brutalist components for React and Tailwind v4. Zero radius, hard shadows, colour by role, and contrast checked in CI. Everything on this page is a live component."
             actions={
               <>
-                <Button href="/docs/installation" variant="primary" size="lg" bracketed>
+                <Button href="/docs/installation" variant="primary" weight="strong" size="lg" bracketed>
                   GET STARTED
                 </Button>
                 <Button href="/docs/components" variant="inverse" size="lg">

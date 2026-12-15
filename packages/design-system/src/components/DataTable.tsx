@@ -525,9 +525,9 @@ export function DataTable<T>({
               const next = canSort ? header.column.getNextSortingOrder() : false;
               const hintId = `${uid}-sort-${groupIdx}-${headerIdx}`;
               // The icon is decorative: the state it draws is aria-sort's.
+              // No brackets and no upper case: a table header is never strong (ADR 0010).
               const label = header.isPlaceholder ? null : (
                 <>
-                  <span aria-hidden="true">[</span>
                   <span>{flexRender(header.column.columnDef.header, header.getContext())}</span>
                   {canSort && (
                     <span aria-hidden="true" className="inline-flex items-center">
@@ -538,7 +538,6 @@ export function DataTable<T>({
                       />
                     </span>
                   )}
-                  <span aria-hidden="true">]</span>
                 </>
               );
 
@@ -566,7 +565,7 @@ export function DataTable<T>({
                       type="button"
                       aria-describedby={hintId}
                       onClick={header.column.getToggleSortingHandler()}
-                      className="inline-flex cursor-pointer items-center gap-1.5 uppercase after:absolute after:inset-0"
+                      className="inline-flex cursor-pointer items-center gap-1.5 after:absolute after:inset-0"
                     >
                       {label}
                       <span id={hintId} hidden>

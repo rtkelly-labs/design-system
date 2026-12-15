@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cn } from '../../lib/recipe';
+import { STATUS_FILL, filledIntent } from '../../lib/statusFill';
 import { STATUS_TONE_TEXT, statusAppearance, type StatusVocabularies, type StatusVocabulary } from './vocabulary';
 
 type StatusMarkOwnProps = {
@@ -26,23 +27,29 @@ export type StatusMarkProps = StatusMarkOwnProps &
  *
  * The colour repeats what the word says and never replaces it: `inconclusive`, `missing` and
  * `unavailable` share one dashed, muted treatment and are told apart by their words.
+ *
+ * A warning or danger status is a filled mark — its word on a `statusGround` — at every weight
+ * (ADR 0010). Inside a strong molecule it is also framed in `border.strong` with the small offset
+ * shadow. Success, info and the neutral tones stay an ink in a hairline.
  */
 export const StatusMark = React.forwardRef<HTMLSpanElement, StatusMarkProps>(function StatusMark(
   { vocabulary, status, label, className, ...rest },
   ref,
 ) {
   const look = statusAppearance(vocabulary, status as never);
+  const filled = filledIntent(look.tone);
   return (
     <span
       ref={ref}
       data-slot="status-mark"
       data-vocabulary={vocabulary}
       data-status={status}
+      data-filled={filled ? '' : undefined}
       {...rest}
       className={cn(
-        'inline-flex items-center gap-1.5 whitespace-nowrap border border-current px-1.5 py-0.5 font-mono text-xs font-bold uppercase leading-none tracking-wider',
+        'inline-flex items-center gap-1.5 whitespace-nowrap border px-1.5 py-0.5 font-mono text-xs font-bold uppercase leading-none tracking-wider',
         look.tone === 'hollow' && 'border-dashed',
-        STATUS_TONE_TEXT[look.tone],
+        filled ? STATUS_FILL[filled] : ['border-current', STATUS_TONE_TEXT[look.tone]],
         className,
       )}
     >

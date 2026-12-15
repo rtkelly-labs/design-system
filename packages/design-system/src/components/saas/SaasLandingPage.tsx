@@ -116,9 +116,11 @@ function DeployPreview({ log }: { log: string }) {
         margin: '0 auto',
         border: '3px solid var(--ds-border-strong)',
         backgroundColor: 'var(--ds-surface-base)',
-        boxShadow: '8px 8px 0px 0px var(--ds-accent-primary)',
         overflow: 'hidden',
       }}
+      // The page spends its strong drawing on the launch action and the recommended tier
+      // (ADR 0010), so the terminal is framed but does not lift unless a strong region holds it.
+      className="strong:shadow-[8px_8px_0_0_var(--ds-accent-primary)]"
     >
       <div
         style={{
@@ -185,7 +187,7 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
   deployLog = DEFAULT_DEPLOY_LOG,
 }) => {
   return (
-    <div data-slot="saas-landing-page"
+    <div data-slot="saas-landing-page" data-weight="strong"
       style={{
         maxWidth: '1200px',
         margin: '0 auto',
@@ -198,16 +200,15 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
         eyebrow={<Badge accent="primary">⚡ NEXT-GEN SAAS INFRASTRUCTURE</Badge>}
         title={title}
         subtitle={subtitle}
-        // The deploy terminal is this hero's one heavy object, so the title is not boxed. The
-        // buttons keep their press shadow: it is every button's affordance, and a hero whose two
-        // actions differ reads as one of them broken. See docs/edge-hierarchy.md, option A.
+        // A marketing page is bold by design: the root declares strong, so both actions keep the
+        // press shadow and the terminal lifts.
         framed={false}
         actions={
           <>
-            <Button variant="tertiary" bracketed size="lg">
+            <Button variant="tertiary" weight="strong" bracketed size="lg">
               LAUNCH APPLICATION <ArrowRight size={18} />
             </Button>
-            <Button variant="default" bracketed size="lg">
+            <Button variant="primary" bracketed size="lg">
               EXPLORE ARCHITECTURE
             </Button>
           </>

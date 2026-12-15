@@ -1,6 +1,20 @@
 import type React from 'react';
 import { AlertCircle, CheckCircle2, Info, AlertTriangle } from 'lucide-react';
 import { semanticTokens } from '../lib/theme';
+import { cn } from '../lib/recipe';
+import { STATUS_FILL } from '../lib/statusFill';
+
+/**
+ * The hard shadow in the note's own colour, behind `strong:`: quiet is the default (ADR 0010), so
+ * a note on a bare page is its frame alone, and a note inside a strong molecule lifts. Literal
+ * strings, because Tailwind reads the source text.
+ */
+const STRONG_SHADOW = {
+  note: 'strong:shadow-hard-intent-info',
+  tip: 'strong:shadow-hard-intent-success',
+  warning: 'strong:shadow-hard-intent-warning',
+  important: 'strong:shadow-hard-accent-secondary',
+} as const;
 
 export interface NoteBlockProps {
   type?: 'note' | 'tip' | 'warning' | 'important';
@@ -51,23 +65,25 @@ export const NoteBlock: React.FC<NoteBlockProps> = ({
 
   return (
     <div data-slot="note-block"
+      className={STRONG_SHADOW[type]}
       style={{
         margin: '1.5rem 0',
         padding: '1.25rem 1.5rem',
         border: `2px solid ${config.borderColor}`,
         backgroundColor: semanticTokens.surface.base,
-        boxShadow: `4px 4px 0px 0px ${config.borderColor}`,
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.6rem' }}>
         <Icon size={18} color={config.color} />
+        {/* ADR 0010: a warning's label is a filled mark, its word on `statusGround.warning`. */}
         <span
+          className={type === 'warning' ? cn('border-2 px-1', STATUS_FILL.warning) : undefined}
           style={{
             fontFamily: semanticTokens.font.display,
             fontWeight: 800,
             fontSize: '0.875rem',
             textTransform: 'uppercase',
-            color: config.color,
+            ...(type === 'warning' ? {} : { color: config.color }),
           }}
         >
           [ {title || config.defaultTitle} ]
