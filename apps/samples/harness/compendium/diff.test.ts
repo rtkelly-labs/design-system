@@ -122,3 +122,10 @@ test('colour causes: a switch, off-token, derived, and nothing when roles were n
   assert.deepEqual(colourCause(['~derived'], ['accent-primary']), { cause: 'derived' });
   assert.equal(colourCause(undefined, ['accent-primary']), undefined);
 });
+
+test('a switch is named by a pair from one family when several tokens share the colours', () => {
+  const red = ['accent-tertiary', 'delta-removed', 'intent-danger', 'palette-red'];
+  const green = ['accent-secondary', 'delta-added', 'intent-success', 'palette-green'];
+  assert.deepEqual(colourCause(red, green), { cause: 'switch', token: 'intent-danger → intent-success' });
+  assert.deepEqual(colourCause(['accent-primary 16% surface-raised'], ['accent-primary 16% surface-raised']), { cause: 'value', token: 'accent-primary 16% surface-raised' });
+});

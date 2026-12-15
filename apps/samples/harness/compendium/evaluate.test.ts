@@ -70,10 +70,13 @@ test('unseen counts visible change a detector reads as zero', () => {
 
 test('attribution is right when colour changes are the named tokens changing value', () => {
   const c: EvalCase = { ...sketchOnly, attribution: { tokens: ['accent-secondary'] } };
-  const causes = (values: [string, number][], switches: [string, number][] = [], offToken = 0) => ({ values, switches, components: [], offToken, derived: 0 });
+  const causes = (values: [string, number][], switches: [string, number][] = [], offToken = 0) => ({ sample: 'kanban', causes: { values, switches, components: [], offToken, derived: 0 } });
   assert.equal(judgeAttribution(c, [causes([['accent-secondary', 3]])])!.verdict, 'right');
   assert.match(judgeAttribution(c, [causes([['accent-primary', 1]])])!.why, /did not change: accent-primary/);
   assert.match(judgeAttribution(c, [causes([['accent-secondary', 1]], [['a → b', 1]])])!.why, /switch/);
+  const expecting: EvalCase = { ...c, attribution: { tokens: ['accent-secondary'], switches: { samples: ['kanban'], why: 'test' } } };
+  const judged = judgeAttribution(expecting, [causes([['accent-secondary', 1]], [['a → b', 1]])])!;
+  assert.deepEqual([judged.verdict, judged.expected], ['right', [['a → b', 1]]]);
   assert.equal(judgeAttribution({ ...sketchOnly }, []), undefined);
 });
 

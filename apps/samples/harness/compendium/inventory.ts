@@ -43,8 +43,10 @@ export type ColourKey = (typeof COLOUR_KEYS)[number];
  * Which design-system tokens produce a drawn colour, resolved in the element's own
  * Level scope. Names are `--ds-` tokens without the prefix (`accent-primary`), roles
  * before palette entries. Several tokens can share one value, so this is a set.
- * `[]` means off-token: a solid colour no token produces. `['~derived']` is a
- * translucent colour that matches no token: an opacity modifier or a mix.
+ * A colour built from tokens is decomposed: `accent-primary/25` is a token at an
+ * alpha (Tailwind's `/25`), `accent-primary 16% surface-raised` an oklab mix of two.
+ * `[]` means off-token: a solid colour no token or mix of two produces.
+ * `['~derived']` is a translucent colour that matches no token.
  */
 export type TokenRoles = Partial<Record<ColourKey, string[]>>;
 
@@ -106,10 +108,18 @@ export async function measureDomInventory(page: Page, fullPage = true): Promise<
     // Per Level scope (the nearest [data-theme]), each colour token as the browser computes it,
     // so it matches an element's computed colours string for string.
     const scopes = new Map<Element, Map<string, string[]>>();
+    type Lab = [number, number, number];
+    const labs = new Map<Element, Array<{ lab: Lab; names: string[] }>>();
+    const OKLAB_RE = /^oklab\(\s*([-\d.e]+)\s+([-\d.e]+)\s+([-\d.e]+)\s*(?:\/\s*([\d.e]+))?\s*\)$/;
+    const parseOklab = (c: string): { lab: Lab; alpha: number } | null => {
+      const m = c.match(OKLAB_RE);
+      return m ? { lab: [Number(m[1]), Number(m[2]), Number(m[3])], alpha: m[4] === undefined ? 1 : Number(m[4]) } : null;
+    };
     const tokensIn = (scope: Element): Map<string, string[]> => {
       let map = scopes.get(scope);
       if (map) return map;
       map = new Map();
+      const values: Array<{ lab: Lab; names: string[] }> = [];
       const host = scope === document.documentElement ? document.body : scope;
       const probe = document.createElement('span');
       probe.style.display = 'none';
@@ -123,10 +133,50 @@ export async function measureDomInventory(page: Page, fullPage = true): Promise<
         const list = map.get(computed) ?? [];
         list.push(name.slice(5));
         map.set(computed, list);
+        // The same token in oklab, for decomposing mixes; translucent tokens are not mixed from.
+        probe.style.color = `color-mix(in oklab, var(${name}) 100%, black)`;
+        const ok = parseOklab(getComputedStyle(probe).color);
+        if (ok && ok.alpha === 1) {
+          const same = values.find((v) => v.lab.every((x, i) => Math.abs(x - ok.lab[i]!) < 1e-4));
+          if (same) same.names.push(name.slice(5));
+          else values.push({ lab: ok.lab, names: [name.slice(5)] });
+        }
       }
       probe.remove();
       scopes.set(scope, map);
+      labs.set(scope, values);
       return map;
+    };
+    const near = (a: Lab, b: Lab, tol: number) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < tol;
+    // A token at an alpha, or an opaque oklab mix of two tokens at a whole percentage.
+    const decompose = (colour: string, scope: Element): string[] => {
+      const ok = parseOklab(colour);
+      const values = labs.get(scope);
+      if (!ok || !values) return [];
+      if (ok.alpha < 1) {
+        const pct = Math.round(ok.alpha * 100);
+        return values.filter((v) => near(v.lab, ok.lab, 0.002)).flatMap((v) => v.names.map((n) => `${n}/${pct}`));
+      }
+      const out: string[] = [];
+      for (let i = 0; i < values.length; i += 1) {
+        for (let j = 0; j < values.length; j += 1) {
+          if (i === j) continue;
+          const A = values[i]!.lab;
+          const B = values[j]!.lab;
+          const d: Lab = [A[0] - B[0], A[1] - B[1], A[2] - B[2]];
+          const len = d[0] ** 2 + d[1] ** 2 + d[2] ** 2;
+          if (len < 1e-6) continue;
+          const p = ((ok.lab[0] - B[0]) * d[0] + (ok.lab[1] - B[1]) * d[1] + (ok.lab[2] - B[2]) * d[2]) / len;
+          // Each mix is found from both ends; keep the smaller share first, as authored.
+          if (p <= 0 || p > 0.5) continue;
+          const pct = Math.round(p * 100);
+          if (Math.abs(p * 100 - pct) > 0.6) continue;
+          const mixed: Lab = [B[0] + p * d[0], B[1] + p * d[1], B[2] + p * d[2]];
+          if (!near(mixed, ok.lab, 0.002)) continue;
+          for (const a of values[i]!.names) for (const b of values[j]!.names) out.push(`${a} ${pct}% ${b}`);
+        }
+      }
+      return out.slice(0, 48);
     };
     const COLOUR_RE = /(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\([^)]*\)|#[0-9a-f]{3,8}\b/i;
     const alphaOf = (c: string): number => {
@@ -136,9 +186,12 @@ export async function measureDomInventory(page: Page, fullPage = true): Promise<
       return slash ? Number(slash[1]) / (slash[2] ? 100 : 1) : 1;
     };
     const rolesOf = (colour: string, el: Element): string[] => {
-      const map = tokensIn(el.closest('[data-theme]') ?? document.documentElement);
+      const scope = el.closest('[data-theme]') ?? document.documentElement;
+      const map = tokensIn(scope);
       const hit = map.get(colour);
       if (hit) return hit;
+      const parts = decompose(colour, scope);
+      if (parts.length) return parts;
       return alphaOf(colour) < 1 ? ['~derived'] : [];
     };
 

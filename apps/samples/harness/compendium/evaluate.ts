@@ -39,8 +39,15 @@ export interface EvalCase {
    * values changing (no switches, nothing off-token), and, where the PR names them,
    * only these tokens.
    */
-  attribution?: { tokens?: readonly string[] };
+  attribution?: {
+    tokens?: readonly string[];
+    /** Samples where a switch is the right answer, and why. */
+    switches?: { samples: readonly string[]; why: string };
+  };
 }
+
+/** card-status counts colour collisions on the page's own Level: when a theme change clears them, the count's text switches from danger to success. */
+const CARD_STATUS_SWITCH = { samples: ['card-status'], why: 'card-status recounts its collisions on the new colours' } as const;
 
 /** A chain of consecutive main commits, so six builds cover five cases. */
 export const EVAL_CASES: readonly EvalCase[] = [
@@ -70,7 +77,7 @@ export const EVAL_CASES: readonly EvalCase[] = [
     changes: { level: 'sketch' },
     mustChange: true,
     why: "Sketch's secondary, tertiary and warning colours changed; the component edits are comments.",
-    attribution: { tokens: ['accent-secondary', 'accent-tertiary', 'intent-warning'] },
+    attribution: { tokens: ['accent-secondary', 'accent-tertiary', 'intent-warning'], switches: CARD_STATUS_SWITCH },
   },
   {
     id: 'pr505',
@@ -80,7 +87,7 @@ export const EVAL_CASES: readonly EvalCase[] = [
     changes: { level: 'midnight' },
     mustChange: true,
     why: "Midnight's colours changed throughout; sketch's edits are comments.",
-    attribution: {},
+    attribution: { switches: CARD_STATUS_SWITCH },
   },
   {
     id: 'pr506',
@@ -115,6 +122,8 @@ export interface ViewScore {
 export interface Attribution {
   values: [string, number][];
   switches: [string, number][];
+  /** Switches in samples the case expects them in. */
+  expected: [string, number][];
   offToken: number;
   derived: number;
   verdict: 'right' | 'wrong' | 'unchecked';
@@ -187,16 +196,17 @@ export function allowedIn(c: EvalCase, sample: string, level: string): boolean {
 }
 
 /** Sum the design-system causes over the allowed views, and check them against what the PR changed. */
-export function judgeAttribution(c: EvalCase, causes: readonly ReturnType<typeof causesOf>[]): Attribution | undefined {
+export function judgeAttribution(c: EvalCase, views: ReadonlyArray<{ sample: string; causes: ReturnType<typeof causesOf> }>): Attribution | undefined {
   if (!c.attribution) return undefined;
   const add = (into: Map<string, number>, from: [string, number][]) => from.forEach(([k, n]) => into.set(k, (into.get(k) ?? 0) + n));
   const values = new Map<string, number>();
   const switches = new Map<string, number>();
+  const expected = new Map<string, number>();
   let offToken = 0;
   let derived = 0;
-  for (const k of causes) {
+  for (const { sample, causes: k } of views) {
     add(values, k.values);
-    add(switches, k.switches);
+    add(c.attribution.switches?.samples.includes(sample) ? expected : switches, k.switches);
     offToken += k.offToken;
     derived += k.derived;
   }
@@ -213,6 +223,7 @@ export function judgeAttribution(c: EvalCase, causes: readonly ReturnType<typeof
   return {
     values: sorted(values),
     switches: sorted(switches),
+    expected: sorted(expected),
     offToken,
     derived,
     verdict: wrong.length ? 'wrong' : 'right',
@@ -227,11 +238,11 @@ export function scoreCapture(c: EvalCase, outDir: string): CaseScore {
   const [base, head] = data.variants.map((v) => v.id);
   const pair = data.comparisons[`${base}>${head}`] ?? {};
   const scores: ViewScore[] = [];
-  const causes: ReturnType<typeof causesOf>[] = [];
+  const causes: Array<{ sample: string; causes: ReturnType<typeof causesOf> }> = [];
   for (const v of data.views) {
     const cmp = pair[v.key];
     if (!cmp) continue;
-    if (allowedIn(c, v.sample, v.level)) causes.push(cmp.causes);
+    if (allowedIn(c, v.sample, v.level)) causes.push({ sample: v.sample, causes: cmp.causes });
     scores.push({
       view: `${v.sample} · ${v.level}`,
       sample: v.sample,
@@ -270,10 +281,10 @@ export function renderMarkdown(results: readonly CaseScore[]): string {
   }
   const judged = results.filter((r) => r.attribution);
   if (judged.length) {
-    lines.push('', '## Attribution: does the diff name the right cause?', '', '| Case | Verdict | Token values changed | Switches | Off-token | Derived | Why |', '|---|---|---|---|---|---|---|');
+    lines.push('', '## Attribution: does the diff name the right cause?', '', '| Case | Verdict | Token values changed | Switches | Expected switches | Off-token | Derived | Why |', '|---|---|---|---|---|---|---|---|');
     for (const r of judged) {
       const a = r.attribution!;
-      lines.push(`| ${r.title} | ${a.verdict} | ${a.values.slice(0, 6).map(([t, n]) => `${t} ×${n}`).join(', ')}${a.values.length > 6 ? ` (+${a.values.length - 6})` : ''} | ${a.switches.length} | ${a.offToken} | ${a.derived} | ${a.why} |`);
+      lines.push(`| ${r.title} | ${a.verdict} | ${a.values.slice(0, 6).map(([t, n]) => `${t} ×${n}`).join(', ')}${a.values.length > 6 ? ` (+${a.values.length - 6})` : ''} | ${a.switches.map(([t, n]) => `${t} ×${n}`).join(', ') || 0} | ${a.expected.map(([t, n]) => `${t} ×${n}`).join(', ') || 0} | ${a.offToken} | ${a.derived} | ${a.why} |`);
     }
   }
   const uncompared = results.filter((r) => r.notCompared.length);
@@ -300,9 +311,9 @@ export async function runEvaluation(argv: readonly string[], repo: string): Prom
   const results: CaseScore[] = [];
   for (const c of cases) {
     const dir = path.join(out, c.id);
-    // A capture from before token attribution (schema 1) has no roles to score: capture again.
+    // A capture from before the current attribution (schema < 3) has no roles to score: capture again.
     const manifestFile = path.join(dir, 'review', 'manifest.json');
-    const stale = existsSync(manifestFile) && readReviewManifest(dir).schemaVersion !== 2;
+    const stale = existsSync(manifestFile) && readReviewManifest(dir).schemaVersion !== 3;
     if (!existsSync(manifestFile) || stale) {
       console.log(`eval ${c.id}: capturing ${c.base} → ${c.head}`);
       execFileSync(
