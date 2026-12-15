@@ -630,6 +630,7 @@ export async function captureAllPlates(browser: Browser, options: CaptureOptions
   if (wantReview) {
     mkdirSync(path.join(reviewDir, 'plates'), { recursive: true });
     mkdirSync(path.join(reviewDir, 'inventory'), { recursive: true });
+    mkdirSync(path.join(reviewDir, 'pixels'), { recursive: true });
   }
 
   const platesDir = path.join(options.outDir, 'plates');
@@ -726,6 +727,15 @@ export async function captureAllPlates(browser: Browser, options: CaptureOptions
                       animations: 'disabled',
                     });
                     record.reviewImagePath = path.posix.join('review', 'plates', summaryFile);
+                    // Lossless, for the pixel detectors: a JPEG's own artefacts would read as change.
+                    await page.screenshot({
+                      path: path.join(reviewDir, 'pixels', detailFile),
+                      type: 'png',
+                      scale: 'css',
+                      fullPage: p.fullPage ?? false,
+                      animations: 'disabled',
+                    });
+                    record.pixelPath = path.posix.join('review', 'pixels', detailFile);
                   }
 
                   if (isSummaryPlate) {
