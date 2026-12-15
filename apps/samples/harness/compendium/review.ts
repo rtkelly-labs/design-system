@@ -303,13 +303,14 @@ const REVIEW_SCRIPT = String.raw`(() => {
 
   // The first screen of a plate, cropped to one card shape so the gallery lines up;
   // a phone plate sits narrow in the middle at its own proportions.
-  function thumb(v, plate, boxes) {
+  // The gallery shows the UI as it is; highlights belong to the opened view.
+  function thumb(v, plate) {
     const open = v.width === 'phone' ? '<div class="mx-auto w-[29%]">' : '<div class="w-full">';
-    return '<div class="aspect-[16/10] overflow-hidden bg-neutral-200">' + open + stage(plate, boxes, '', true) + '</div></div>';
+    return '<div class="aspect-[16/10] overflow-hidden bg-neutral-200">' + open + stage(plate, '', '', true) + '</div></div>';
   }
-  function card(v, plate, boxes, head, lines, rank) {
+  function card(v, plate, head, lines, rank) {
     return '<li class="min-w-0"><button type="button" data-open="' + esc(v.key) + '" class="group flex w-full cursor-pointer flex-col border border-neutral-300 bg-white p-0 text-left hover:border-neutral-900 focus-visible:outline-2 focus-visible:outline-neutral-900">' +
-      thumb(v, plate, boxes) +
+      thumb(v, plate) +
       '<span class="flex min-w-0 flex-col gap-1 border-t border-neutral-200 px-2.5 py-2">' +
       '<span class="flex items-center gap-2"><span class="font-mono text-[11px] text-neutral-500 tabular-nums">' + rank + '</span>' + head + '</span>' +
       '<span class="truncate font-mono text-xs font-bold">' + esc(viewName(v)) + '</span>' +
@@ -328,28 +329,23 @@ const REVIEW_SCRIPT = String.raw`(() => {
       rows.forEach((r) => counts[r.c.sig]++);
       index.innerHTML =
         '<p class="mt-0 mb-3 font-mono text-xs text-neutral-600">' + esc(nameOf(S.candidate)) + ' against root ' + esc(nameOf(S.root)) + ' · ' + rows.length + ' views, largest change first · ' +
-        counts.major + ' major · ' + counts.notable + ' notable · ' + counts.noise + ' noise. Boxes mark what changed on the candidate; share is the part of the screen restyled, resized, added or removed (reflow counts zero).</p>' +
+        counts.major + ' major · ' + counts.notable + ' notable · ' + counts.noise + ' noise. Cards show the candidate as it renders; open one to see what changed. Share is the part of the screen restyled, resized, added or removed (reflow counts zero).</p>' +
         GALLERY + rows.map(({ v, c }, n) => {
-          const boxes = c.changes.filter((ch) => ch.k !== 'moved').slice(0, 30)
-            .map((ch) => box(ch.b || ch.a, KIND[ch.k].colour, { dashed: !ch.b })).join('');
           const head = sigChip(c.sig) + '<span class="font-mono text-sm font-bold tabular-nums">' + pct(c.share) + '</span>';
           const lines = c.groups.filter((g) => g.k !== 'moved').slice(0, 2).map(groupText).join(' · ') || 'no change';
-          return card(v, v.plates[S.candidate], boxes, head, lines, n + 1);
+          return card(v, v.plates[S.candidate], head, lines, n + 1);
         }).join('') + '</ol>';
     } else {
       const rows = views.map((v) => ({ v, p: v.plates[S.candidate] })).filter((r) => r.p && r.p.facts)
         .sort((a, b) => b.p.facts.strongElements - a.p.facts.strongElements || (a.v.key < b.v.key ? -1 : 1));
       index.innerHTML =
-        '<p class="mt-0 mb-3 font-mono text-xs text-neutral-600">' + esc(nameOf(S.candidate)) + ' alone · ' + rows.length + ' views, most strong elements first. Boxes mark strong elements and misaligned rows.</p>' +
+        '<p class="mt-0 mb-3 font-mono text-xs text-neutral-600">' + esc(nameOf(S.candidate)) + ' alone · ' + rows.length + ' views, most strong elements first. Open one for its layers.</p>' +
         GALLERY + rows.map(({ v, p }, n) => {
-          const boxes = (p.layers ? p.layers.strong.slice(0, 60).map((r) => box(r, LAYER.strong.colour, {})).join('') : '') +
-            p.rows.map((r) => box(r, LAYER.rows.colour, { dashed: true })).join('');
           const head = '<span class="font-mono text-xs font-bold tabular-nums">strong ' + p.facts.strongElements + '</span>';
           const lines = 'shadow ' + p.facts.offsetShadowElements + ' · framed ' + p.facts.framedElements + ' · upper case ' + p.facts.uppercaseLabels + ' · misaligned rows ' + p.rows.length;
-          return card(v, p, boxes, head, lines, n + 1);
+          return card(v, p, head, lines, n + 1);
         }).join('') + '</ol>';
     }
-    place(index);
   }
 
   // A plate image with its boxes. Boxes are placed in percent of the capture, so they scale with it.
