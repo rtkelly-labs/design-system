@@ -13,9 +13,9 @@ export default function Index() {
       <h1 className="font-display text-4xl font-extrabold uppercase">Design system samples</h1>
       <p className="mt-2 mb-8 max-w-3xl text-content-secondary">
         Product pages built on <code>@rtkelly-labs/design-system</code>, the tiers underneath them, cards that state one
-        design choice each, and proposals compared before they reach the package.
+        design choice each, and, while an A/B comparison is open, the proposals it compares.
       </p>
-      {SAMPLE_GROUPS.map((group) => (
+      {SAMPLE_GROUPS.filter((group) => SAMPLES.some((sample) => sample.group === group.id)).map((group) => (
         <section key={group.id} aria-labelledby={`group-${group.id}`} className="mb-12">
           <h2 id={`group-${group.id}`} className="font-display text-2xl font-extrabold uppercase">
             {group.title}
