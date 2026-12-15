@@ -18,7 +18,8 @@ in [`docs/adr/`](./docs/adr/).
 - Table headers are no longer upper-case or in `accent.primary`, and `DataTable`'s sortable headers lose their brackets. The `grid` table draws in `border.default` unless strong.
 - Warning and danger marks (`Badge`, `SeverityBadge`, `StatusMark`, a warning or danger `Toast`'s title, a warning `NoteBlock`'s label) are filled: the word on the new `statusGround` role in `statusInk`. Sketch's warning ground is a highlighter amber `#f2c94c`. New roles `statusGround`/`statusInk` (`bg-status-ground-*`, `text-status-ink-*`, `--ds-status-*`), keyed `warning` and `danger`.
 - Panel frames on `AlertList`, `LogViewer`, `RunTree`, `TraceViewer`, `StatCard` (boxed), `BarChart`, `ReportDocument`, `ServiceMap`, `IncidentTimeline`'s summary, `MetadataGrid`, `ColophonCard`, `TrackCard`, `VerdictBand`, `CTASection` and `ExperimentsView` draw in `border.default` unless strong. Controls keep `border.strong`.
-- Rest shadows on `ErrorSummary`, `NoteBlock`, `TLDR`, `Avatar`, `ColophonCard`, `TrackCard`, `VerdictBand`, `MetadataGrid`, `CTASection`, `Pagination`, `AppShell`'s active entry and `TelemetryGauge` now apply only inside a strong molecule. Floating layers keep theirs.
+- `Tag` and `Avatar` draw a 1px `border.default` edge at every weight: no 2px `border.strong` frame, no hover or rest shadow, even inside a strong molecule. They are many per screen and tell items apart; a heavy frame on each made a board noisy.
+- Rest shadows on `ErrorSummary`, `NoteBlock`, `TLDR`, `ColophonCard`, `TrackCard`, `VerdictBand`, `MetadataGrid`, `CTASection`, `Pagination`, `AppShell`'s active entry and `TelemetryGauge` now apply only inside a strong molecule. Floating layers keep theirs.
 
 `Button` defaults to the new `quiet` variant (it was `tertiary`), and `secondary` is now an
 outline with a hard shadow rather than an accent fill. Add `variant="tertiary"` where the old
