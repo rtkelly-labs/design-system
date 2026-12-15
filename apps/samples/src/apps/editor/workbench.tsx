@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Badge,
-  Breadcrumbs,
   Button,
   ButtonGroup,
   ChangeSummary,
@@ -609,7 +608,7 @@ export default function EditorWorkbench() {
           >
             {/* File tabs on the control scale: a tool's tab bar is a row of controls, so it takes the sm step (32px). */}
             <div data-control-size="sm" className="flex shrink-0 items-stretch print:hidden">
-              <TabsList label="Open editors" className="min-w-0 flex-1 pt-0">
+              <TabsList label="Open editors" className="min-w-0 flex-1">
                 {files.map((f) => (
                   <span key={f.id} className="inline-flex items-center">
                     <TabsTab value={f.id} aria-label={f.dirty ? `${f.label}, unsaved changes` : f.label}>
@@ -618,14 +617,9 @@ export default function EditorWorkbench() {
                         {f.label}
                       </span>
                     </TabsTab>
-                    <button
-                      type="button"
-                      aria-label={`Close ${f.label}`}
-                      onClick={() => closeFile(f.id)}
-                      className="-ml-3 mr-1 flex h-6 w-6 items-center justify-center text-content-muted hover:bg-surface-raised hover:text-content-primary focus-visible:outline-2 focus-visible:outline-accent-primary"
-                    >
+                    <Button variant="bare" square size="xs" aria-label={`Close ${f.label}`} onClick={() => closeFile(f.id)} className="-ml-2 mr-1">
                       <NerdIcon name="close" size="xs" />
-                    </button>
+                    </Button>
                   </span>
                 ))}
               </TabsList>
@@ -633,11 +627,13 @@ export default function EditorWorkbench() {
 
             {files.map((f) => (
               <TabsPanel key={f.id} value={f.id} className="flex min-h-0 flex-1 flex-col">
-                <div className="shrink-0 border-b border-edge-subtle bg-surface-base px-3 py-0.5 text-xs print:hidden">
-                  <Breadcrumbs
-                    items={[{ label: 'pagination-kit' }, { label: 'src' }, { label: f.kind === 'diff' ? 'paginate.ts (HEAD ↔ working)' : f.label }]}
-                  />
-                </div>
+                {/* The file's path, as an IDE shows it: muted segments in the file's own case, chevrons between, the file in primary ink. Not Breadcrumbs: that is page navigation. */}
+                <p aria-label="File path" className="m-0 flex shrink-0 items-center gap-1 bg-surface-base px-3 py-1 font-mono text-xs leading-4 text-content-muted print:hidden">
+                  {['pagination-kit', 'src'].map((seg) => (
+                    <span key={seg} className="inline-flex items-center gap-1">{seg}<span aria-hidden="true">›</span></span>
+                  ))}
+                  <span className="text-content-primary">{f.kind === 'diff' ? 'paginate.ts (HEAD ↔ working)' : f.label}</span>
+                </p>
                 <div className="relative flex min-h-0 flex-1 flex-col">
                   {f.kind === 'diff' ? (
                     <DiffPane />
@@ -666,17 +662,21 @@ export default function EditorWorkbench() {
           {panelOpen ? (
             <section aria-label="Panel" className="flex h-36 shrink-0 flex-col md:h-48 border-t strong:border-t-2 border-edge-default strong:border-edge-strong bg-surface-base print:hidden">
               <Tabs value={panelTab} onValueChange={setPanelTab} variant="underline" className="flex min-h-0 flex-1 flex-col">
-                {/* The panel's tabs and its close button are one row of sm controls, the file tabs' step, so both bars match. */}
-                <div data-control-size="sm" className="flex items-end pr-1">
-                  <TabsList label="Panel views" className="min-w-0 flex-1 pt-0">
+                {/* An IDE panel header: text tabs, and the panel's actions bare at the row's end, on the sm step like the file tabs. */}
+                <div data-control-size="sm">
+                  <TabsList
+                    label="Panel views"
+                    actions={
+                      <Button variant="bare" square aria-label="Close panel" onClick={() => setPanelOpen(false)}>
+                        <NerdIcon name="close" size="xs" />
+                      </Button>
+                    }
+                  >
                     <TabsTab value="problems">
                       <span className="inline-flex items-center gap-2">Problems <Badge accent="tertiary">{DIAGNOSTICS.length}</Badge></span>
                     </TabsTab>
                     <TabsTab value="terminal">Terminal</TabsTab>
                   </TabsList>
-                  <Button square variant="quiet" aria-label="Close panel" onClick={() => setPanelOpen(false)}>
-                    <NerdIcon name="close" size="xs" />
-                  </Button>
                 </div>
                 <TabsPanel value="problems" className="min-h-0 flex-1 overflow-auto">
                   <ul className="m-0 list-none p-0">
