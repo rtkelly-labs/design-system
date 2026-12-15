@@ -100,11 +100,15 @@ jobs:
     # ~1m root install and package build, ~1m samples install and export,
     # ~1m summary capture; detail roughly doubles the capture. A compare run
     # builds two more worktrees.
-    timeout-minutes: 25
+    # 25 for the checks and compendium, plus up to 18 for the visual review and its upload on a PR.
+    timeout-minutes: 45
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # The visual review builds the PR's merge base beside its head, so it needs the history.
+          fetch-depth: 0
 
       # The container is root over a runner-owned checkout: without this, git
       # refuses the workspace, and the packing script and build-info both ask it
@@ -176,6 +180,39 @@ jobs:
 
       # One folder, one fixed layout (the staging rule in evidence-pipeline.md):
       # the compendium as written, plus what was installed and built.
+      # On a pull request: the merge base against the PR, each built from its own
+      # commit (samples and package both), every page measured by elements and
+      # pixels (harness/compendium/review.ts). Evidence only: nothing is gated, and
+      # a base that cannot be built leaves no review artifact, never a zero.
+      - name: Visual Review
+        if: ${{ github.event_name == 'pull_request' }}
+        id: review
+        continue-on-error: true
+        timeout-minutes: 15
+        working-directory: apps/samples
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "refs/heads/${BASE_REF}"
+          base="$(git merge-base HEAD FETCH_HEAD)"
+          echo "base ${BASE_REF} at ${base}, head $(git rev-parse HEAD)"
+          pnpm compendium --edition review --variant "base=@${base}" --variant "head=@HEAD" \
+            --widths desktop,phone --weights default --out compendium-review
+
+      - name: Upload Visual Review
+        if: ${{ github.event_name == 'pull_request' && steps.review.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 3
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: evidence-samples-review-${{ env.EVIDENCE_SHA }}
+          path: |
+            apps/samples/compendium-review/review.html
+            apps/samples/compendium-review/review
+          if-no-files-found: error
+          retention-days: ${{ env.EVIDENCE_RETENTION }}
+
       - name: Stage Evidence
         if: success() || failure()
         continue-on-error: true
