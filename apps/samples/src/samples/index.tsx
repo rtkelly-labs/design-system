@@ -11,7 +11,6 @@ import {
 } from '@rtkelly-labs/design-system';
 import KanbanBoard from '@/apps/kanban/board';
 import InboxApp from '@/apps/inbox/app';
-import VisualReview from '@/apps/visual-review/app';
 import RepositorySettings from '@/apps/settings/repository-settings';
 import CalendarApp from '@/apps/calendar/app';
 import EditorWorkbench from '@/apps/editor/workbench';
@@ -29,7 +28,6 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
       <InboxApp />
     </main>
   ),
-  'visual-review': () => <VisualReview />,
   settings: () => (
     <div className="mx-auto flex max-w-4xl flex-col gap-8 p-4 sm:p-6">
       <RepositorySettings />
