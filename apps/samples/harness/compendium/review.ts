@@ -139,7 +139,8 @@ export function buildReviewData(outDir: string, manifest: ReviewManifest, option
   for (const p of manifest.plates) {
     const key = viewKey(p);
     const v = views.get(key) ?? { key, sample: p.sample, title: p.sampleTitle, level: p.level, width: p.widthId, weight: p.weight, plates: {} };
-    v.plates[p.variantId] = p;
+    // An absent page leaves the view on one side only, so it reads as added or removed.
+    if (!p.absent) v.plates[p.variantId] = p;
     views.set(key, v);
   }
 
@@ -294,8 +295,8 @@ function renderReviewHtml(data: ReturnType<typeof buildReviewData>): string {
         <select data-ctl="root" class="border border-neutral-400 bg-white px-2 py-1"></select></label>
       <label class="flex items-center gap-2 font-mono text-xs"><span data-ctl="candidate-label">candidate</span>
         <select data-ctl="candidate" class="border border-neutral-400 bg-white px-2 py-1"></select></label>
-      <label data-for="measure" class="flex items-center gap-2 font-mono text-xs">measure
-        <select data-ctl="measure" class="border border-neutral-400 bg-white px-2 py-1"></select></label>
+      <label data-for="measure" class="flex min-w-0 max-w-full items-center gap-2 font-mono text-xs">measure
+        <select data-ctl="measure" class="min-w-0 max-w-full border border-neutral-400 bg-white px-2 py-1"></select></label>
       <div data-ctl="filters" class="flex flex-wrap items-center gap-2 font-mono text-xs"></div>
       <div data-ctl="level" role="group" aria-label="Level" class="ml-auto flex border border-neutral-400 font-mono text-xs"></div>
     </div>
@@ -485,8 +486,9 @@ const REVIEW_SCRIPT = String.raw`(() => {
     const cv = D.coverage && D.coverage[S.root + '>' + S.candidate];
     if (!cv) return '';
     const parts = [];
-    if (cv.rootOnly.length) parts.push(cv.rootOnly.length + ' only in the root (removed)');
-    if (cv.candidateOnly.length) parts.push(cv.candidateOnly.length + ' only in the candidate (added)');
+    const names = (keys) => keys.map((k) => k.split('|')[0]).filter((x, i, a) => a.indexOf(x) === i).join(', ');
+    if (cv.rootOnly.length) parts.push(cv.rootOnly.length + ' only in the root (removed: ' + names(cv.rootOnly) + ')');
+    if (cv.candidateOnly.length) parts.push(cv.candidateOnly.length + ' only in the candidate (added: ' + names(cv.candidateOnly) + ')');
     if (cv.failed.length) parts.push(cv.failed.length + ' failed to capture');
     if (cv.noPixels.length) parts.push(cv.noPixels.length + ' without a pixel capture (pixel measures read –)');
     if (D.schemaVersion < 2) parts.push('captured before token attribution: causes are unavailable');
