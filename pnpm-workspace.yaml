@@ -1,3 +1,7 @@
 packages:
   - 'packages/*'
   - 'apps/*'
+  # The samples install the design-system as a packed tarball, with their own
+  # lockfile, so a package change never moves the root pnpm-lock.yaml
+  # (packages/design-system/docs/adr/0013-samples-live-in-the-monorepo.md).
+  - '!apps/samples'

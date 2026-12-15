@@ -1,0 +1,14 @@
+{
+  "id": "example",
+  "question": "Which kanban board is easier to scan?",
+  "samples": ["kanban"],
+  "levels": ["midnight", "sketch"],
+  "widths": [1440],
+  "criteria": ["hierarchy", "density", "legibility"],
+  "repeats": 2,
+  "controls": 0.25,
+  "variants": [
+    { "id": "main", "ref": "origin/main", "note": "the samples as they are" },
+    { "id": "working-copy", "url": "http://localhost:8131", "note": "pnpm dev in this checkout" }
+  ]
+}
