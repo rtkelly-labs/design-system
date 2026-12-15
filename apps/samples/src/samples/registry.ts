@@ -18,8 +18,9 @@
  * - `pages`: a whole product page (Atomic Design's top tier).
  * - `tiers`: the ladder under the pages, from tokens to templates.
  * - `cards`: one design choice in one frame, at a size made to be shared.
- * - `proposals`: candidates that are not in the package yet, side by side. Once a
- *   question is decided its page keeps only what was chosen, and says so.
+ * - `proposals`: short-lived. A proposal exists only while an A/B comparison of it
+ *   is open, beside that experiment; once decided it is deleted, and the commit
+ *   message records the question, the choices and the answer.
  */
 export type SampleGroup = 'pages' | 'tiers' | 'cards' | 'proposals';
 
@@ -42,7 +43,7 @@ export const SAMPLE_GROUPS: readonly { id: SampleGroup; title: string; lede: str
   {
     id: 'proposals',
     title: 'Proposals',
-    lede: 'Candidates that are not in the package: compared here before any of them is written into it.',
+    lede: 'Candidates under an open A/B comparison. Each is here only while its experiment runs, and is deleted once decided.',
   },
 ];
 
@@ -162,27 +163,6 @@ export const SAMPLES: readonly SampleDef[] = [
     group: 'cards',
     title: 'Card: accent and status',
     lede: 'Every accent beside every status colour, with the collisions between them counted.',
-    source: 'local',
-  },
-  {
-    slug: 'proposal-sketch-warning',
-    group: 'proposals',
-    title: 'Sketch warning',
-    lede: 'The shipped yellow warning beside a highlighter ground, still open, each measured against paper, danger and muted text.',
-    source: 'local',
-  },
-  {
-    slug: 'proposal-accents',
-    group: 'proposals',
-    title: 'Accents',
-    lede: 'Decided: the secondary and tertiary accents each Level chose, why, and how far each sits from the status colours.',
-    source: 'local',
-  },
-  {
-    slug: 'proposal-presentations',
-    group: 'proposals',
-    title: 'Presentations',
-    lede: 'Each Level drawn loud for a brand surface and quiet for a tool.',
     source: 'local',
   },
 ];
