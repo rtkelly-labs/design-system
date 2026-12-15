@@ -16,9 +16,6 @@ import CalendarApp from '@/apps/calendar/app';
 import EditorWorkbench from '@/apps/editor/workbench';
 import AtomicLadder from '@/tiers/AtomicLadder';
 import { CardStage } from '@/cards/CardStage';
-import SketchWarning from '@/proposals/SketchWarning';
-import Accents from '@/proposals/Accents';
-import Presentations from '@/proposals/Presentations';
 
 /** The sample pages, keyed by the slug in `./registry.ts`. */
 const SAMPLE_PAGES: Record<string, () => ReactNode> = {
@@ -57,9 +54,6 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
   'card-components': () => <CardStage card="components" />,
   'card-levels': () => <CardStage card="levels" />,
   'card-status': () => <CardStage card="status" />,
-  'proposal-sketch-warning': () => <SketchWarning />,
-  'proposal-accents': () => <Accents />,
-  'proposal-presentations': () => <Presentations />,
 };
 
 export function SamplePage({ slug }: { slug: string }) {

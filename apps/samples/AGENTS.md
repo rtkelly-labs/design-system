@@ -62,13 +62,11 @@ CI is `.github/workflows/samples.yml` (these checks, then the compendium as evid
    `src/apps/<slug>/`; `package` samples render a composition the package exports and are changed in
    `packages/design-system`, not here. Every sample has a `group`, which is how the index sorts it: `pages`
    (whole product pages), `tiers` (`src/tiers/`), `cards` (`src/cards/`) or `proposals`
-   (`src/proposals/`).
+   (`src/proposals/`, empty unless an A/B comparison is open).
 5. **Colour by role, budget zero.** `pnpm check:tokens` runs the package's own `scanTokenRules` over
-   `src/`. No hex, no hue classes, no `dark:` for a level. The one exemption is
-   `src/proposals/candidates.ts`: colours under comparison that the package does not hold yet. A
-   proposal applies them as custom properties on an element that also carries `data-theme`
-   (`src/proposals/Scope.tsx`), never as classes. When a candidate is accepted it is written into
-   design-system and deleted from that file; when it is rejected it is deleted.
+   `src/`. No hex, no hue classes, no `dark:` for a level. An open proposal may hold the colours
+   under comparison in `src/proposals/candidates.ts`, applied as custom properties on an element
+   that also carries `data-theme`, never as classes; the file goes when the proposal does.
 6. **The harness pins the level, weight and embed mode through the URL.** `?level=<level>`,
    `?weight=<strong|quiet>` and `?embed=1` are read by the head script in `src/app/initScript.ts`
    before first paint. Keep all three working: each pane is a different origin and cannot share
@@ -112,8 +110,10 @@ CI is `.github/workflows/samples.yml` (these checks, then the compendium as evid
   `pnpm cards [base-url]` captures every card on every Level in every format to `temp/cards/` at
   twice the frame size, from a served build (`pnpm build && pnpm start`). A card states its numbers
   from the package (`LEVELS`, `contrastRatio`), so it changes when the package does.
-- **Proposals** (`src/proposals/`). Candidates side by side, each with its measurements, before
-  anything is written into design-system. A proposal page draws its own Level, whatever the page is on.
+- **Proposals** (`src/proposals/`). Short-lived: a proposal exists only while an A/B comparison of
+  it is open (see Experiments), drawn beside that experiment. Once decided it is deleted, alternatives
+  and all, and the commit message records the question, the choices, the answer and the evidence.
+  A sample never keeps a decided alternative, and never draws something a decision ruled out.
 
 ## Experiments
 
