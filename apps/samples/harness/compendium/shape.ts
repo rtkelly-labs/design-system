@@ -12,6 +12,9 @@
  *   read high or low.
  * - `crowded`: text within 3px of its box's inside edge — a label bunched
  *   against its frame or its fill.
+ * - `cutOff`: text its box hides — clipped, or ellipsised — words the reader
+ *   cannot finish. Sometimes meant (a long title in a table cell), so read
+ *   it as where the page runs out of room rather than a fault.
  * - `nested`: a frame drawn within 16px of an enclosing frame on both sides
  *   of one axis — a box in a box (a card in a column), where one edge would do.
  * - `stacked`: three or more framed rows (48px or less) of one width stacked
@@ -32,6 +35,7 @@ export type ShapeFinding = readonly [number, number, number, number, string];
 export interface PlateShape {
   offCentre: ShapeFinding[];
   crowded: ShapeFinding[];
+  cutOff: ShapeFinding[];
   nested: ShapeFinding[];
   nearMiss: ShapeFinding[];
   stacked: ShapeFinding[];
@@ -42,7 +46,7 @@ export interface PlateShape {
   offsets: number[];
 }
 
-export const SHAPE_KINDS = ['offCentre', 'crowded', 'nested', 'stacked', 'nearMiss', 'steps'] as const;
+export const SHAPE_KINDS = ['offCentre', 'crowded', 'cutOff', 'nested', 'stacked', 'nearMiss', 'steps'] as const;
 
 /** Most findings kept per kind: enough to see a pattern, few enough to read. */
 export const MAX_FINDINGS = 40;
@@ -90,12 +94,42 @@ export async function measureShape(page: Page, fullPage: boolean): Promise<Plate
 
       const offCentre: [number, number, number, number, string, number][] = [];
       const crowded: [number, number, number, number, string, number][] = [];
+      const cutOff: [number, number, number, number, string, number][] = [];
       const nested: [number, number, number, number, string, number][] = [];
       const frames: { el: Element; r: DOMRect }[] = [];
       let checked = 0;
       const offsets: number[] = [];
       const vLines: { x: number; a: number; b: number; el: Element }[] = [];
       const hLines: { y: number; a: number; b: number; el: Element }[] = [];
+
+      // What a scroll or clip container hides is not on screen: every rect is cut to its clipping ancestors.
+      const clipOf = new Map<Element, DOMRect | null>();
+      const clipFor = (el: Element): DOMRect | null => {
+        const up = el.parentElement;
+        if (!up || up === document.body) return null;
+        if (clipOf.has(up)) return clipOf.get(up) as DOMRect | null;
+        const outer = clipFor(up);
+        const ucs = getComputedStyle(up);
+        let c = outer;
+        if (ucs.overflowX !== 'visible' || ucs.overflowY !== 'visible') {
+          const ur = up.getBoundingClientRect();
+          const l = Math.max(ur.left, outer?.left ?? -Infinity);
+          const t = Math.max(ur.top, outer?.top ?? -Infinity);
+          const rr = Math.min(ur.right, outer?.right ?? Infinity);
+          const b = Math.min(ur.bottom, outer?.bottom ?? Infinity);
+          c = new DOMRect(l, t, Math.max(0, rr - l), Math.max(0, b - t));
+        }
+        clipOf.set(up, c);
+        return c;
+      };
+      const rectOf = (el: Element): DOMRect => {
+        const r = el.getBoundingClientRect();
+        const c = clipFor(el);
+        if (!c) return r;
+        const l = Math.max(r.left, c.left);
+        const t = Math.max(r.top, c.top);
+        return new DOMRect(l, t, Math.max(0, Math.min(r.right, c.right) - l), Math.max(0, Math.min(r.bottom, c.bottom) - t));
+      };
 
       const all = [...document.body.querySelectorAll('*')];
       const styles = new Map<Element, CSSStyleDeclaration>();
@@ -107,20 +141,35 @@ export async function measureShape(page: Page, fullPage: boolean): Promise<Plate
       for (const el of all) {
         const cs = styles.get(el) as CSSStyleDeclaration;
         if (!seen(cs)) continue;
-        const r = el.getBoundingClientRect();
+        const r = rectOf(el);
         if (!inView(r)) continue;
 
         // Rules, for near misses. Only rules of some length count: a tick is not an edge.
-        if (visible(cs, 'Left') && r.height >= 24) vLines.push({ x: r.left, a: r.top, b: r.bottom, el });
-        if (visible(cs, 'Right') && r.height >= 24) vLines.push({ x: r.right, a: r.top, b: r.bottom, el });
-        if (visible(cs, 'Top') && r.width >= 24) hLines.push({ y: r.top, a: r.left, b: r.right, el });
-        if (visible(cs, 'Bottom') && r.width >= 24) hLines.push({ y: r.bottom, a: r.left, b: r.right, el });
+        if (visible(cs, 'Left') && r.height >= 32) vLines.push({ x: r.left, a: r.top, b: r.bottom, el });
+        if (visible(cs, 'Right') && r.height >= 32) vLines.push({ x: r.right, a: r.top, b: r.bottom, el });
+        if (visible(cs, 'Top') && r.width >= 32) hLines.push({ y: r.top, a: r.left, b: r.right, el });
+        if (visible(cs, 'Bottom') && r.width >= 32) hLines.push({ y: r.bottom, a: r.left, b: r.right, el });
 
         const framed = visible(cs, 'Top') && visible(cs, 'Bottom') && visible(cs, 'Left') && visible(cs, 'Right');
         if (framed) frames.push({ el, r });
 
-        // Text in a box: one line, the box no taller than a control row.
+        // Text cut off: its box is narrower than the words, and clips or ellipsises them.
+        // Screen-reader-only text is clipped to a pixel on purpose; scroll containers hide by design.
+        const he = el as HTMLElement;
+        const srOnly = r.width <= 2 || r.height <= 2 || cs.clip !== 'auto' || cs.clipPath !== 'none';
+        const clips = cs.overflowX === 'hidden' || cs.overflowX === 'clip' || cs.overflowY === 'hidden' || cs.overflowY === 'clip';
+        if (!srOnly && clips && (he.textContent || '').trim()) {
+          const lostX = he.scrollWidth - he.clientWidth;
+          const lostY = he.scrollHeight - he.clientHeight;
+          if (lostX > 1 || lostY > 2)
+            cutOff.push([r.left + sx, r.top + sy, r.width, r.height, `${label(el)}: ${lostX > 1 ? `${lostX}px of its text hidden across` : `${lostY}px of its text hidden below`}${cs.textOverflow === 'ellipsis' ? ' (ellipsis)' : ''}`, Math.max(lostX, lostY)]);
+        }
+
+        // Text in a box: one line, the box no taller than a control row, and wholly on screen.
+        const whole = el.getBoundingClientRect();
+        if (Math.abs(whole.height - r.height) > 1 || Math.abs(whole.width - r.width) > 1) continue;
         if (!isBox(el, cs) || r.height > 64 || el.matches('textarea, select')) continue;
+        if (he.scrollWidth > he.clientWidth + 1) continue;
         const range = document.createRange();
         range.selectNodeContents(el);
         const rects = [...range.getClientRects()].filter((x) => x.width > 0 && x.height > 0);
@@ -135,9 +184,10 @@ export async function measureShape(page: Page, fullPage: boolean): Promise<Plate
         const lineH = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4;
         if (bottom - top > lineH * 1.6) continue;
         // The innermost box owns its text: skip a box whose text all sits in a child box.
+        // Any descendant box with text of its own owns that text (a tab list holds its tabs' labels).
         const childBox = [...el.querySelectorAll('*')].some((c) => {
           const ccs = styles.get(c);
-          return ccs && seen(ccs) && isBox(c, ccs) && (c.textContent || '').trim() === text;
+          return ccs && seen(ccs) && isBox(c, ccs) && (c.textContent || '').trim() !== '';
         });
         if (childBox) continue;
 
@@ -179,7 +229,7 @@ export async function measureShape(page: Page, fullPage: boolean): Promise<Plate
         let up = el.parentElement;
         while (up && !frames.some((f) => f.el === up)) up = up.parentElement;
         if (!up) continue;
-        const o = up.getBoundingClientRect();
+        const o = rectOf(up);
         const gaps = [r.top - o.top, o.bottom - r.bottom, r.left - o.left, o.right - r.right];
         const near = (g: number) => g >= -0.5 && g <= 16;
         // Inset on both sides of one axis is a box in a box (a card in a column); one side alone is layout.
@@ -218,7 +268,8 @@ export async function measureShape(page: Page, fullPage: boolean): Promise<Plate
           if (p === q || p.el.contains(q.el) || q.el.contains(p.el)) continue;
           const meet = Math.abs(q.a - p.b) <= 2;
           const d = Math.abs(q.y - p.y);
-          if (!meet || d < 2 || d > 32) continue;
+          // Header rules: both wide, not the edges of two small boxes that happen to touch.
+          if (!meet || d < 2 || d > 32 || p.b - p.a < 160 || q.b - q.a < 160) continue;
           const y = Math.min(p.y, q.y);
           steps.push([p.b - 24 + sx, y - 3 + sy, 48, d + 6, `rules step ${r1(d)}px where they meet: ${label(p.el)} / ${label(q.el)}`, 33 - d]);
         }
@@ -245,7 +296,7 @@ export async function measureShape(page: Page, fullPage: boolean): Promise<Plate
 
       const top = (xs: [number, number, number, number, string, number][]) =>
         xs.sort((p, q) => q[5] - p[5]).slice(0, max).map(([x, y, w, h, why]) => [r1(x), r1(y), r1(w), r1(h), why] as const);
-      return { offCentre: top(offCentre), crowded: top(crowded), nested: top(nested), nearMiss: top(nearMiss), stacked: top(stacked), steps: top(steps), checked, offsets };
+      return { offCentre: top(offCentre), crowded: top(crowded), cutOff: top(cutOff), nested: top(nested), nearMiss: top(nearMiss), stacked: top(stacked), steps: top(steps), checked, offsets };
     },
     { fullPage, max: MAX_FINDINGS },
   );

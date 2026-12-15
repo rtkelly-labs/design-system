@@ -167,7 +167,9 @@ const EventButton = forwardRef<HTMLButtonElement, EventButtonProps>(function Eve
       type="button"
       aria-label={label}
       title={`${ev.title} / ${whenLabel(ev)}`}
-      className={`${base} border border-l-4 border-edge-subtle px-1 text-content-primary ${role.block} ${className}`}
+      // No frame: the role's bar and its tint say what it is, as calendars draw events. A 1px frame
+      // beside the grid's own rules read as doubled lines (shape.ts, 'nearMiss').
+      className={`${base} border-0 border-l-4 px-1 text-content-primary ${role.block} ${className}`}
       style={style}
       {...rest}
     >
@@ -458,11 +460,13 @@ function TimeGrid({
                       const overlay = p.cols >= 3;
                       const left = overlay ? p.col * (100 / (p.cols + 2)) : (p.col / p.cols) * 100;
                       const width = overlay ? 100 - left : (p.span / p.cols) * 100;
+                      const px = p.height * ppm - 1;
+                      // Flush with the day's rule on the left, so the bar and the rule read as one edge; a gap on the right.
                       const style: CSSProperties = {
                         top: p.top * ppm,
-                        height: p.height * ppm - 1,
-                        left: `calc(${left}% + 1px)`,
-                        width: `calc(${width}% - 3px)`,
+                        height: px,
+                        left: `${left}%`,
+                        width: `calc(${width}% - 4px)`,
                         zIndex: 10 + p.col,
                         position: 'absolute',
                       };
@@ -478,7 +482,8 @@ function TimeGrid({
                               showTime={p.height >= 30 && !p.contFrom}
                               continuesLeft={p.contFrom}
                               continuesRight={p.contTo}
-                              className={overlay && p.col > 0 ? 'shadow-hard-sm' : ''}
+                              // Too short for two lines: one line, cut at the box's end rather than below it.
+                              className={`${overlay && p.col > 0 ? 'shadow-hard-sm ring-1 ring-surface-raised' : ''} ${px < 34 ? 'whitespace-nowrap' : ''}`}
                               style={style}
                             />
                           }
@@ -766,23 +771,25 @@ export default function CalendarApp() {
     // The shortcut layer is a progressive enhancement over the visible controls.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <div className="bg-surface-base text-content-primary" onKeyDown={onRootKey}>
-      <div className="flex flex-wrap items-center gap-2 border-b strong:border-b-2 border-edge-default strong:border-edge-strong p-2 print:hidden">
+      {/* One control step for the whole toolbar (ADR 0012): its buttons, view tabs and menu share one height. */}
+      <div data-control-size="sm" className="flex flex-wrap items-center gap-2 border-b strong:border-b-2 border-edge-default strong:border-edge-strong p-2 print:hidden">
         <ButtonGroup aria-label="Calendar navigation" className="gap-2">
-          <Button variant="primary" size="sm" bracketed onClick={() => create(anchor, null)}>CREATE</Button>
-          <Button size="xs" onClick={() => setAnchor(TODAY)}>TODAY</Button>
-          <Button size="icon" aria-label="Previous" onClick={() => step(-1)}>&lt;</Button>
-          <Button size="icon" aria-label="Next" onClick={() => step(1)}>&gt;</Button>
+          <Button variant="primary" bracketed onClick={() => create(anchor, null)}>CREATE</Button>
+          <Button onClick={() => setAnchor(TODAY)}>TODAY</Button>
+          <Button square aria-label="Previous" onClick={() => step(-1)}>&lt;</Button>
+          <Button square aria-label="Next" onClick={() => step(1)}>&gt;</Button>
         </ButtonGroup>
         <h2 className="m-0 min-w-0 flex-1 max-sm:order-last max-sm:basis-full font-display text-xl font-bold uppercase tracking-tight sm:text-2xl" aria-live="polite">{title}</h2>
-        <Tabs value={view} onValueChange={(v) => setView(v as View)} accent="primary">
-          <TabsList label="Calendar view">
+        {/* A segmented control on the toolbar's step: no title bar around it, so it is one box the buttons' height. */}
+        <Tabs value={view} onValueChange={(v) => setView(v as View)} accent="primary" variant="segmented">
+          <TabsList label="Calendar view" className="border-0 bg-transparent p-0">
             <TabsTab value="week">WEEK</TabsTab>
             <TabsTab value="day">DAY</TabsTab>
             <TabsTab value="month">MONTH</TabsTab>
             <TabsTab value="agenda">AGENDA</TabsTab>
           </TabsList>
         </Tabs>
-        <Menu trigger={<Button size="xs">OPTIONS</Button>} align="end">
+        <Menu trigger={<Button>OPTIONS</Button>} align="end">
           <MenuRadioGroup label="DENSITY" value={density} onValueChange={(v) => setDensity(v as Density)}>
             <MenuRadioItem value="compact">Compact (36px / hour)</MenuRadioItem>
             <MenuRadioItem value="cozy">Cozy (52px / hour)</MenuRadioItem>

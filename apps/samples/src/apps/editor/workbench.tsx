@@ -685,7 +685,7 @@ export default function EditorWorkbench() {
                         <button
                           type="button"
                           onClick={() => openFile(d.file)}
-                          className="flex w-full items-baseline gap-3 px-3 py-1 text-left hover:bg-surface-raised focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary"
+                          className="flex h-7 w-full items-center gap-3 px-3 text-left hover:bg-surface-raised focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary"
                         >
                           <NerdIcon name={SEVERITY_ICON[d.severity].icon} size="xs" className={SEVERITY_ICON[d.severity].cls} label={d.severity} />
                           <span className="min-w-0 flex-1">{d.message}</span>

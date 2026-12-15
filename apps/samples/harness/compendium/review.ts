@@ -337,12 +337,13 @@ const REVIEW_SCRIPT = String.raw`(() => {
     // The skeleton's findings (shape.ts): what is wrong with the framing, not how strong it is.
     offCentre: { colour: '#e11d48', word: 'text off centre' },
     crowded: { colour: '#f97316', word: 'text crowded' },
+    cutOff: { colour: '#be185d', word: 'text cut off' },
     nested: { colour: '#1d4ed8', word: 'box in a box' },
     stacked: { colour: '#9333ea', word: 'rows as boxes' },
     nearMiss: { colour: '#0f766e', word: 'near-miss edges' },
     steps: { colour: '#a16207', word: 'stepped rules' },
   };
-  const SHAPE = ['offCentre', 'crowded', 'nested', 'stacked', 'nearMiss', 'steps'];
+  const SHAPE = ['offCentre', 'crowded', 'cutOff', 'nested', 'stacked', 'nearMiss', 'steps'];
   const shapeCount = (p) => (p.facts?.shape ? SHAPE.reduce((n, k) => n + p.facts.shape[k].length, 0) : null);
   const SIG = { major: 'MAJOR', notable: 'NOTABLE', noise: 'NOISE', none: 'NOT READ' };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -407,7 +408,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
     // Skeleton: every image shown as its border-only capture (skeleton.ts), to judge framing without content.
     skel: false,
     kinds: { restyled: true, resized: true, added: true, removed: true, moved: false },
-    layers: { strong: true, framed: false, shadow: true, upper: false, offToken: false, rows: true, offCentre: true, crowded: true, nested: true, stacked: true, nearMiss: true, steps: true },
+    layers: { strong: true, framed: false, shadow: true, upper: false, offToken: false, rows: true, offCentre: true, crowded: true, cutOff: true, nested: true, stacked: true, nearMiss: true, steps: true },
   };
   // The hash is the page's address: a link opens the same mode, pair, filters and view.
   function readHash() {

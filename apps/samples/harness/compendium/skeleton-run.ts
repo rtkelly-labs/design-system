@@ -24,6 +24,7 @@ import { captureSkeleton } from './skeleton.ts';
 export const SHAPE_COLOURS: Record<(typeof SHAPE_KINDS)[number], string> = {
   offCentre: '#dc2626',
   crowded: '#ea580c',
+  cutOff: '#be185d',
   nested: '#2563eb',
   stacked: '#7c3aed',
   nearMiss: '#0d9488',
