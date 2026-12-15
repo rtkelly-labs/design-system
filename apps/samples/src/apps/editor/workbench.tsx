@@ -351,9 +351,9 @@ function Explorer({ active, onOpen }: { active: string; onOpen: (id: string) => 
   const toggle = useCallback((id: string) => setOpen((o) => ({ ...o, [id]: !o[id] })), []);
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-auto">
-      <h2 className="m-0 px-3 py-2 font-mono text-xs font-bold uppercase tracking-widest text-content-muted">[ Explorer ]</h2>
+      <h2 className="m-0 px-3 py-2 font-sans text-xs font-semibold text-content-muted">Explorer</h2>
       <TreeRows entries={FILE_TREE} depth={0} open={open} toggle={toggle} active={active} onOpen={onOpen} />
-      <h2 className="m-0 mt-4 px-3 py-2 font-mono text-xs font-bold uppercase tracking-widest text-content-muted">[ Outline ]</h2>
+      <h2 className="m-0 mt-4 px-3 py-2 font-sans text-xs font-semibold text-content-muted">Outline</h2>
       <div className="px-2 pb-4 text-xs">
         <TreeDiagram
           label="paginate.ts outline"
@@ -608,24 +608,17 @@ export default function EditorWorkbench() {
           <Tabs
             value={active || undefined}
             onValueChange={setActive}
-            variant="underline"
+            variant="editor"
             className="flex min-h-0 flex-1 flex-col"
           >
             {/* File tabs on the control scale: a tool's tab bar is a row of controls, so it takes the sm step (32px). */}
             <div data-control-size="sm" className="flex shrink-0 items-stretch print:hidden">
               <TabsList label="Open editors" className="min-w-0 flex-1">
+                {/* Close sits inside each tab and shows on the selected tab or on hover; Delete closes the focused tab. Unsaved changes hold the close slot. */}
                 {files.map((f) => (
-                  <span key={f.id} className="inline-flex items-center">
-                    <TabsTab value={f.id} aria-label={f.dirty ? `${f.label}, unsaved changes` : f.label}>
-                      <span className="inline-flex items-center gap-2 normal-case tracking-normal">
-                        {f.dirty ? <span aria-hidden="true" className="text-intent-warning">●</span> : null}
-                        {f.label}
-                      </span>
-                    </TabsTab>
-                    <Button variant="bare" square size="xs" aria-label={`Close ${f.label}`} onClick={() => closeFile(f.id)} className="-ml-2 mr-1">
-                      <NerdIcon name="close" size="xs" />
-                    </Button>
-                  </span>
+                  <TabsTab key={f.id} value={f.id} onClose={() => closeFile(f.id)} closeLabel={`Close ${f.label}`} dirty={f.dirty}>
+                    {f.label}
+                  </TabsTab>
                 ))}
               </TabsList>
             </div>
@@ -666,7 +659,7 @@ export default function EditorWorkbench() {
           {/* bottom panel */}
           {panelOpen ? (
             <section aria-label="Panel" className="flex h-36 shrink-0 flex-col md:h-48 border-t strong:border-t-2 border-edge-subtle strong:border-edge-strong bg-surface-base print:hidden">
-              <Tabs value={panelTab} onValueChange={setPanelTab} variant="underline" className="flex min-h-0 flex-1 flex-col">
+              <Tabs value={panelTab} onValueChange={setPanelTab} variant="editor" className="flex min-h-0 flex-1 flex-col">
                 {/* An IDE panel header: text tabs, and the panel's actions bare at the row's end, on the sm step like the file tabs. */}
                 <div data-control-size="sm">
                   <TabsList
@@ -677,10 +670,10 @@ export default function EditorWorkbench() {
                       </Button>
                     }
                   >
-                    <TabsTab value="problems">
+                    <TabsTab value="problems" className="text-xs">
                       <span className="inline-flex items-center gap-2">Problems <Badge accent="tertiary">{DIAGNOSTICS.length}</Badge></span>
                     </TabsTab>
-                    <TabsTab value="terminal">Terminal</TabsTab>
+                    <TabsTab value="terminal" className="text-xs">Terminal</TabsTab>
                   </TabsList>
                 </div>
                 <TabsPanel value="problems" className="min-h-0 flex-1 overflow-auto">
