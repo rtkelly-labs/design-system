@@ -10,24 +10,24 @@ const ROWS = [
 
 /**
  * One small composition, the same wherever it is drawn: a heading, two stats, a
- * table with every status in it and a row of buttons. The Levels card and the
- * presentations proposal draw it inside different scopes, so any difference
- * between two drawings is the scope and nothing else.
+ * table with every status in it and a row of buttons. The Levels card draws it
+ * on each Level, so any difference between two drawings is the Level and
+ * nothing else.
  */
-export function MiniApp({ quiet = false, title = 'Services' }: { quiet?: boolean; title?: string }) {
+export function MiniApp({ title = 'Services' }: { title?: string }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <span className={quiet ? 'font-display text-base font-bold' : 'font-display text-base font-extrabold uppercase'}>
+        <span className="font-display text-base font-extrabold uppercase">
           {title}
         </span>
         <Badge accent="primary">3 of 12</Badge>
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <StatCard title="Requests" value="48.2k" change="+4.1%" changeType="positive" appearance={quiet ? 'quiet' : 'boxed'} />
-        <StatCard title="Errors" value="312" change="+18%" changeType="negative" appearance={quiet ? 'quiet' : 'boxed'} />
+        <StatCard title="Requests" value="48.2k" change="+4.1%" changeType="positive" appearance="boxed" />
+        <StatCard title="Errors" value="312" change="+18%" changeType="negative" appearance="boxed" />
       </div>
-      <Table label={title} density="compact" appearance={quiet ? 'quiet' : 'grid'}>
+      <Table label={title} density="compact" appearance="grid">
         <TableHeader>
           <TableRow>
             <TableHead scope="col">Service</TableHead>
