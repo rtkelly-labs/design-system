@@ -53,3 +53,14 @@ test('samples narrow where change is allowed', () => {
   assert.equal(allowedIn(c, 'settings', 'midnight'), true);
   assert.equal(allowedIn(c, 'kanban', 'sketch'), false);
 });
+
+test('a sample that pins its own Levels may change under either page Level', () => {
+  assert.equal(allowedIn(sketchOnly, 'card-levels', 'midnight'), true);
+  assert.equal(allowedIn(sketchOnly, 'kanban', 'midnight'), false);
+});
+
+test('unseen counts visible change a detector reads as zero', () => {
+  const r = scoreCase(sketchOnly, [view('kanban', 'sketch', 0.01, 0, 0.02)]);
+  assert.equal(r.detectors.yiq.unseen, 1);
+  assert.equal(r.detectors.element.unseen, 0);
+});
