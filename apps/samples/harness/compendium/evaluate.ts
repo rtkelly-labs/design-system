@@ -105,7 +105,7 @@ export interface CaseScore {
   title: string;
   views: number;
   /** Per detector: flags inside the allowed area, false alarms outside it, and the verdict. */
-  detectors: Record<Detector, { flagged: number; falseAlarms: number; verdict: 'caught' | 'missed' | 'quiet' | 'false alarm' }>;
+  detectors: Record<Detector, { flagged: number; falseAlarms: number; unseen: number; verdict: 'caught' | 'missed' | 'quiet' | 'false alarm' }>;
   /** Visible pixel change (deltaE) with no element change: the inventory's blind spots. */
   blindSpots: string[];
   /** Element change with no visible pixel. */
@@ -120,9 +120,11 @@ export function scoreCase(c: EvalCase, scores: readonly ViewScore[]): CaseScore 
     DETECTORS.map((d) => {
       const flagged = scores.filter((s) => s.allowed && metricOf(s, d) > 0).length;
       const falseAlarms = scores.filter((s) => !s.allowed && metricOf(s, d) > 0).length;
+      // Views that visibly changed (deltaE, the colour reference) that this detector reads as zero.
+      const unseen = scores.filter((s) => s.deltaE > 0 && metricOf(s, d) === 0).length;
       const verdict =
         falseAlarms > 0 ? 'false alarm' : c.mustChange ? (flagged > 0 ? 'caught' : 'missed') : flagged > 0 ? 'caught' : 'quiet';
-      return [d, { flagged, falseAlarms, verdict }];
+      return [d, { flagged, falseAlarms, unseen, verdict }];
     }),
   ) as CaseScore['detectors'];
   return {
@@ -136,9 +138,23 @@ export function scoreCase(c: EvalCase, scores: readonly ViewScore[]): CaseScore 
   };
 }
 
+/**
+ * Samples that draw a Level of their own inside the page (`data-theme` scopes):
+ * the levels card and the proposals, which set sketch and midnight side by side.
+ * A change to one Level shows on these under either page Level. Found by the
+ * first evaluation run, where all three detectors flagged them on the "wrong"
+ * Level and the sources (cards.tsx, proposals/Scope.tsx) confirmed why.
+ */
+export const PINS_OWN_LEVELS: ReadonlySet<string> = new Set([
+  'card-levels',
+  'proposal-presentations',
+  'proposal-sketch-accents',
+  'proposal-sketch-warning',
+]);
+
 export function allowedIn(c: EvalCase, sample: string, level: string): boolean {
   if (!c.changes) return false;
-  if (c.changes.level && c.changes.level !== level) return false;
+  if (c.changes.level && c.changes.level !== level && !PINS_OWN_LEVELS.has(sample)) return false;
   if (c.changes.samples && !c.changes.samples.includes(sample)) return false;
   return true;
 }
@@ -178,7 +194,7 @@ export function renderMarkdown(results: readonly CaseScore[]): string {
     '|---|---|---|---|---|---|---|',
   ];
   const cell = (d: CaseScore['detectors'][Detector]) =>
-    `${d.verdict}${d.falseAlarms ? ` (${d.falseAlarms})` : d.flagged ? ` (${d.flagged})` : ''}`;
+    `${d.verdict}${d.falseAlarms ? ` (${d.falseAlarms})` : d.flagged ? ` (${d.flagged})` : ''}${d.unseen ? `, ${d.unseen} visible unseen` : ''}`;
   for (const r of results) {
     lines.push(
       `| ${r.title} | ${r.views} | ${cell(r.detectors.element)} | ${cell(r.detectors.yiq)} | ${cell(r.detectors.deltaE)} | ${r.blindSpots.length} | ${r.invisible.length} |`,
