@@ -134,6 +134,8 @@ export interface PlateRecord {
   inventoryPath?: string;
   /** Review edition: the same render as a lossless PNG, for the pixel detectors. */
   pixelPath?: string;
+  /** Review edition: the view as its skeleton, borders only (skeleton.ts). */
+  skeletonPath?: string;
   /** DOM facts measured at capture time right before screenshotting. */
   facts?: PlateFacts;
   /** Horizontal control/label alignment measurements captured from the DOM. */

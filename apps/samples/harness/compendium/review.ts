@@ -246,6 +246,7 @@ export function buildReviewData(outDir: string, manifest: ReviewManifest, option
             id,
             {
               img: p.reviewImagePath ?? null,
+              skel: p.skeletonPath ?? null,
               vw: p.viewportWidth,
               error: p.error ?? null,
               facts: p.facts ?? null,
@@ -394,6 +395,8 @@ const REVIEW_SCRIPT = String.raw`(() => {
     mix: 50,
     // Highlights are off until asked for: the pictures come first. One switch shows or hides every overlay.
     marks: false,
+    // Skeleton: every image shown as its border-only capture (skeleton.ts), to judge framing without content.
+    skel: false,
     kinds: { restyled: true, resized: true, added: true, removed: true, moved: false },
     layers: { strong: true, framed: false, shadow: true, upper: false, offToken: false, rows: true },
   };
@@ -403,6 +406,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
     for (const k of ['mode', 'measure', 'root', 'candidate', 'level', 'weight', 'width']) if (params.get(k)) S[k] = params.get(k);
     S.view = params.get('view') || null;
     S.marks = params.get('marks') === '1';
+    S.skel = params.get('skel') === '1';
     const levels = [...new Set(D.views.map((v) => v.level))];
     if (!levels.includes(S.level)) S.level = levels[0];
     if (S.mode === 'compare' && S.candidate === S.root) S.candidate = D.variants.find((v) => v.id !== S.root)?.id ?? S.root;
@@ -418,6 +422,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
     const p = new URLSearchParams({ mode: S.mode, measure: S.measure, root: S.root, candidate: S.candidate, level: S.level, weight: S.weight, width: S.width });
     if (S.view) p.set('view', S.view);
     if (S.marks) p.set('marks', '1');
+    if (S.skel) p.set('skel', '1');
     if ('#' + p !== location.hash) history.replaceState(null, '', '#' + p);
   }
 
@@ -440,7 +445,9 @@ const REVIEW_SCRIPT = String.raw`(() => {
       if (values.length <= 2) return '';
       return '<span class="flex border border-neutral-400">' + values.map((v) =>
         '<button type="button" data-filter="' + name + '" data-value="' + esc(v) + '" aria-pressed="' + (S[name] === v) + '" class="cursor-pointer px-2 py-1 aria-pressed:bg-neutral-900 aria-pressed:text-white">' + esc(v) + '</button>').join('') + '</span>';
-    }).join('');
+    }).join('') + (D.views.some((v) => Object.values(v.plates).some((p) => p.skel))
+      ? '<button type="button" data-skel aria-pressed="' + S.skel + '" title="Show every view as its skeleton: borders only, no content (k)" class="cursor-pointer border border-neutral-400 px-2 py-1 font-mono text-xs aria-pressed:bg-neutral-900 aria-pressed:text-white">skeleton ' + (S.skel ? 'on' : 'off') + '</button>'
+      : '');
   }
 
   const visible = () => D.views.filter((v) =>
@@ -561,11 +568,13 @@ const REVIEW_SCRIPT = String.raw`(() => {
     }
   }
 
+  const imgOf = (p) => (S.skel && p.skel ? p.skel : p.img);
+
   // A plate image with its boxes. Boxes are placed in percent of the capture, so they scale with it.
   function stage(plate, boxes, extra, lazy) {
     if (!plate || !plate.img) return '<div class="border border-dashed border-neutral-400 p-6 font-mono text-xs text-neutral-500">' + esc(plate?.error || 'no capture') + '</div>';
     return '<div class="relative w-full overflow-hidden bg-white leading-none" data-stage>' + (extra || '') +
-      '<img src="' + esc(plate.img) + '" alt=""' + (lazy ? ' loading="lazy"' : '') + ' class="block h-auto w-full" data-vw="' + plate.vw + '">' +
+      '<img src="' + esc(imgOf(plate)) + '" alt=""' + (lazy ? ' loading="lazy"' : '') + ' class="block h-auto w-full" data-vw="' + plate.vw + '">' +
       '<div class="pointer-events-none absolute inset-0" data-boxes>' + boxes + '</div></div>';
   }
   function box(r, colour, opts) {
@@ -634,21 +643,21 @@ const REVIEW_SCRIPT = String.raw`(() => {
     let right;
     if (S.pane === 'candidate') right = pixelMode ? stage(b, '', mask) : stage(b, candBoxes);
     else {
-      const under = '<img src="' + esc(a.img) + '" alt="" class="absolute inset-0 block h-auto w-full">';
+      const under = '<img src="' + esc(imgOf(a)) + '" alt="" class="absolute inset-0 block h-auto w-full">';
       // Swipe: the bar is on the image. Press or drag anywhere on it, or focus the handle and use the arrows.
       // Root shows left of the bar, the candidate right of it.
       const over = S.pane === 'swipe'
-        ? '<div data-clip class="absolute inset-0 overflow-hidden" style="clip-path:inset(0 0 0 ' + S.mix + '%)"><img src="' + esc(b.img) + '" alt="" class="block h-auto w-full"></div>' +
+        ? '<div data-clip class="absolute inset-0 overflow-hidden" style="clip-path:inset(0 0 0 ' + S.mix + '%)"><img src="' + esc(imgOf(b)) + '" alt="" class="block h-auto w-full"></div>' +
           '<span class="pointer-events-none absolute top-2 left-2 bg-neutral-900 px-1.5 py-0.5 font-mono text-[10px] text-white">root</span>' +
           '<span class="pointer-events-none absolute top-2 right-2 bg-fuchsia-700 px-1.5 py-0.5 font-mono text-[10px] text-white">candidate</span>' +
           '<div data-handle role="slider" tabindex="0" aria-label="Swipe position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + S.mix + '" class="absolute inset-y-0 -ml-3 flex w-6 cursor-ew-resize justify-center outline-none focus-visible:outline-2 focus-visible:outline-fuchsia-600" style="left:' + S.mix + '%">' +
           '<span class="h-full w-0.5 bg-fuchsia-600"></span>' +
           '<span class="absolute top-1/2 -mt-4 flex h-8 w-6 items-center justify-center border border-fuchsia-600 bg-white font-mono text-[11px] leading-none text-fuchsia-700 shadow">◂▸</span></div>'
-        : '<img data-onion src="' + esc(b.img) + '" alt="" class="absolute inset-0 block h-auto w-full" style="opacity:' + S.mix / 100 + '">';
+        : '<img data-onion src="' + esc(imgOf(b)) + '" alt="" class="absolute inset-0 block h-auto w-full" style="opacity:' + S.mix / 100 + '">';
       right = (S.pane === 'swipe'
         ? '<div data-swipe class="relative w-full cursor-ew-resize touch-none leading-none select-none">'
         : '<div class="relative w-full leading-none">') +
-        '<img src="' + esc(a.img) + '" alt="" class="invisible block h-auto w-full">' + under + over + '</div>' +
+        '<img src="' + esc(imgOf(a)) + '" alt="" class="invisible block h-auto w-full">' + under + over + '</div>' +
         // Onion keeps a slider, under the image and as wide as it, so its position reads against the picture.
         (S.pane === 'onion' ? '<input type="range" min="0" max="100" value="' + S.mix + '" data-mix aria-label="Candidate opacity" class="mt-2 block w-full">' : '');
     }
@@ -739,6 +748,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
     else if (t.dataset.nav) return step(t.dataset.nav === 'next' ? 1 : -1);
     else if (t.dataset.toggle) { const m = S[t.dataset.toggle]; m[t.dataset.key] = !m[t.dataset.key]; }
     else if ('marks' in t.dataset) S.marks = !S.marks;
+    else if ('skel' in t.dataset) S.skel = !S.skel;
     else if (t.dataset.pane) S.pane = t.dataset.pane;
     else if ('group' in t.dataset) S.group = t.dataset.group === '' || S.group === +t.dataset.group ? null : +t.dataset.group;
     else return;
@@ -805,6 +815,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
       if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) { e.preventDefault(); return; }
     }
     if (e.key === 'h' && S.view) { S.marks = !S.marks; render(); }
+    if (e.key === 'k') { S.skel = !S.skel; render(); }
     else if (e.key === 'Escape' && S.view) { S.view = null; render(); }
     else if (S.view && (e.key === 'ArrowDown' || e.key === 'j')) step(1);
     else if (S.view && (e.key === 'ArrowUp' || e.key === 'k')) step(-1);
