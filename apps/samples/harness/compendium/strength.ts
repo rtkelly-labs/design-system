@@ -10,7 +10,9 @@
  * - `shadow`: hard offset shadows (no blur), the offset band they paint;
  * - `fill`: ground filled with an accent or status colour (insets included),
  *   counted once where a child repeats its parent's fill;
- * - `type`: text 18px or larger, bold and upper case — the display voice.
+ * - `type`: text 18px or larger, bold and upper case — the display voice;
+ * - `lines`: every visible border, any colour or width — how much of the screen
+ *   is rule. Quiet edges in quantity read as busy too (owner, 15 Dec).
  *
  * Roles, not hues: the same page measures the same on both Levels, though a
  * strong edge is ~13:1 on Sketch and ~4:1 on Midnight. `top` names the largest
@@ -31,6 +33,7 @@ export interface PlateStrength {
   shadow: number;
   fill: number;
   type: number;
+  lines: number;
   top: StrengthContributor[];
 }
 
@@ -71,6 +74,7 @@ export async function measureStrength(page: Page): Promise<PlateStrength> {
       let shadow = 0;
       let fill = 0;
       let type = 0;
+      let lines = 0;
       const all: { label: string; score: number; kind: 'edge' | 'shadow' | 'fill' | 'type' }[] = [];
 
       for (const el of document.body.querySelectorAll('*')) {
@@ -87,7 +91,10 @@ export async function measureStrength(page: Page): Promise<PlateStrength> {
           const width = parseFloat(cs.getPropertyValue(`border-${side.toLowerCase()}-width`));
           const style = cs.getPropertyValue(`border-${side.toLowerCase()}-style`);
           const colour = cs.getPropertyValue(`border-${side.toLowerCase()}-color`);
-          if (width > 0 && style !== 'none' && style !== 'hidden' && colour === strongColour) e += width * (side === 'Top' || side === 'Bottom' ? w : h);
+          if (!(width > 0) || style === 'none' || style === 'hidden' || colour === 'transparent' || /,\s*0\)$/.test(colour)) continue;
+          const ink = width * (side === 'Top' || side === 'Bottom' ? w : h);
+          lines += ink;
+          if (colour === strongColour) e += ink;
         }
         let s = 0;
         let f = 0;
@@ -130,6 +137,7 @@ export async function measureStrength(page: Page): Promise<PlateStrength> {
         shadow: pm(shadow),
         fill: pm(fill),
         type: pm(type),
+        lines: pm(lines),
         top: all.slice(0, 5).map((c) => ({ ...c, score: pm(c.score) })),
       };
     },

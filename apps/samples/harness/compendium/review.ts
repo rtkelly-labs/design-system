@@ -364,13 +364,15 @@ const REVIEW_SCRIPT = String.raw`(() => {
   // Strength (strength.ts): how much of the first screen is drawn strong, in thousandths of its
   // area. Ranked by edges plus shadows, the part the weight setting controls.
   const chromeOf = (p) => (p && p.facts && p.facts.strength ? Math.round((p.facts.strength.edge + p.facts.strength.shadow) * 10) / 10 : null);
-  const partsOf = (p) => { const s = p.facts.strength; return 'edge ' + s.edge + ' · shadow ' + s.shadow + ' · fill ' + s.fill + ' · type ' + s.type; };
+  const partsOf = (p) => { const s = p.facts.strength; return 'edge ' + s.edge + ' · shadow ' + s.shadow + ' · fill ' + s.fill + ' · type ' + s.type + (s.lines != null ? ' · lines ' + s.lines : ''); };
   const signed = (d) => (d > 0 ? '+' : '−') + Math.abs(Math.round(d * 10) / 10);
   function strengthLine(a, b) {
     const x = chromeOf(a), y = chromeOf(b);
     if (x == null || y == null) return '';
     const d = Math.round((y - x) * 10) / 10;
-    return '<span class="block truncate font-mono text-[11px]">strength ' + x + ' → <b>' + y + '</b>' + (d ? ' (' + signed(d) + ')' : '') + '</span>';
+    const la = a.facts.strength.lines, lb = b.facts.strength.lines;
+    return '<span class="block truncate font-mono text-[11px]">strength ' + x + ' → <b>' + y + '</b>' + (d ? ' (' + signed(d) + ')' : '') +
+      (la != null && lb != null ? ' · lines ' + la + ' → <b>' + lb + '</b>' : '') + '</span>';
   }
   function contributors(p, title) {
     if (!p || !p.facts || !p.facts.strength) return '';
@@ -528,8 +530,12 @@ const REVIEW_SCRIPT = String.raw`(() => {
       const m = measure();
       const both = rows.filter((r) => chromeOf(r.v.plates[S.root]) != null && chromeOf(r.v.plates[S.candidate]) != null);
       const sum = (id) => Math.round(both.reduce((t, r) => t + chromeOf(r.v.plates[id]), 0) * 10) / 10;
+      const linesSum = (id) => Math.round(both.reduce((t, r) => t + (r.v.plates[id].facts.strength.lines ?? 0), 0) * 10) / 10;
       const totals = both.length ? '<p class="mt-0 mb-3 font-mono text-xs">First-screen strength (strong edges + offset shadows, thousandths of the screen), summed over ' + both.length + ' views: <b>' + sum(S.root) + ' → ' + sum(S.candidate) + '</b>' +
-        (sum(S.root) ? ' (' + signed(Math.round((sum(S.candidate) / sum(S.root) - 1) * 1000) / 10) + '%)' : '') + '. Each card shows its own.</p>' : '';
+        (sum(S.root) ? ' (' + signed(Math.round((sum(S.candidate) / sum(S.root) - 1) * 1000) / 10) + '%)' : '') +
+        (both.every((r) => r.v.plates[S.root].facts.strength.lines != null && r.v.plates[S.candidate].facts.strength.lines != null)
+          ? '. Every border (lines): <b>' + linesSum(S.root) + ' → ' + linesSum(S.candidate) + '</b>' + (linesSum(S.root) ? ' (' + signed(Math.round((linesSum(S.candidate) / linesSum(S.root) - 1) * 1000) / 10) + '%)' : '')
+          : '') + '. Each card shows its own.</p>' : '';
       index.innerHTML = totals +
         '<p class="mt-0 mb-3 font-mono text-xs text-neutral-600">' + esc(nameOf(S.candidate)) + ' against root ' + esc(nameOf(S.root)) + ' · ' + rows.length + ' views, ranked by ' + esc(m.label) + ' (' + esc(m.tool) + ') · ' +
         counts.major + ' major · ' + counts.notable + ' notable · ' + counts.noise + ' noise' + (counts.none ? ' · ' + counts.none + ' not read by this measure' : '') + '. Cards show the candidate as it renders, with every measure underneath; open one to see what the chosen measure counted.</p>' +
