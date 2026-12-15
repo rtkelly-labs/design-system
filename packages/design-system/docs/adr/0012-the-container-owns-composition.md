@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # The container owns composition; a control's size is inherited and its prop is an override
