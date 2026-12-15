@@ -25,6 +25,7 @@ import {
   type WidthPresetId,
 } from './layout.ts';
 import { measureDomInventory } from './inventory.ts';
+import { measureStrength } from './strength.ts';
 import { pathsForSample } from './paths.ts';
 
 export interface ServedVariant {
@@ -717,7 +718,7 @@ export async function captureAllPlates(browser: Browser, options: CaptureOptions
                     await p.drive(page);
                     await settlePage(page);
                   }
-                  record.facts = await measureDomFacts(page, p.fullPage ?? false);
+                  record.facts = { ...(await measureDomFacts(page, p.fullPage ?? false)), strength: await measureStrength(page) };
                   record.alignment = await measureDomAlignment(page);
 
                   if (wantReview) {

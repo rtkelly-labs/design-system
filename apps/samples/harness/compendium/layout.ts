@@ -4,6 +4,7 @@
  * Every dimension is in millimetres on A4 portrait (210 × 297 mm). Keeping the
  * geometry pure lets unit tests prove that no sheet can overflow its paper box.
  */
+import type { PlateStrength } from './strength.ts';
 
 export const A4_WIDTH_MM = 210;
 export const A4_HEIGHT_MM = 297;
@@ -71,6 +72,8 @@ export interface PlateFacts {
   offsetShadowElements: number;
   /** Visible elements rendering uppercase label text. */
   uppercaseLabels: number;
+  /** How strong the first screen reads, by area (`strength.ts`). Absent from older captures. */
+  strength?: PlateStrength;
 }
 
 export interface AlignmentItemMeasurement {

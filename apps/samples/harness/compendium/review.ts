@@ -361,6 +361,23 @@ const REVIEW_SCRIPT = String.raw`(() => {
     }).join(' · ');
   }
 
+  // Strength (strength.ts): how much of the first screen is drawn strong, in thousandths of its
+  // area. Ranked by edges plus shadows, the part the weight setting controls.
+  const chromeOf = (p) => (p && p.facts && p.facts.strength ? Math.round((p.facts.strength.edge + p.facts.strength.shadow) * 10) / 10 : null);
+  const partsOf = (p) => { const s = p.facts.strength; return 'edge ' + s.edge + ' · shadow ' + s.shadow + ' · fill ' + s.fill + ' · type ' + s.type; };
+  const signed = (d) => (d > 0 ? '+' : '−') + Math.abs(Math.round(d * 10) / 10);
+  function strengthLine(a, b) {
+    const x = chromeOf(a), y = chromeOf(b);
+    if (x == null || y == null) return '';
+    const d = Math.round((y - x) * 10) / 10;
+    return '<span class="block truncate font-mono text-[11px]">strength ' + x + ' → <b>' + y + '</b>' + (d ? ' (' + signed(d) + ')' : '') + '</span>';
+  }
+  function contributors(p, title) {
+    if (!p || !p.facts || !p.facts.strength) return '';
+    return '<div class="min-w-0"><p class="m-0 mb-1 font-mono text-xs font-bold">' + esc(title) + ' · strength ' + chromeOf(p) + '</p><p class="m-0 mb-1 font-mono text-[11px] text-neutral-600">' + partsOf(p) + '</p>' +
+      '<ol class="m-0 list-none p-0 font-mono text-[11px]">' + p.facts.strength.top.map((t) => '<li class="truncate"><span class="tabular-nums">' + t.score + '</span> ' + t.kind + ' · ' + esc(t.label) + '</li>').join('') + '</ol></div>';
+  }
+
   const S = {
     mode: 'compare',
     measure: 'element',
@@ -509,7 +526,11 @@ const REVIEW_SCRIPT = String.raw`(() => {
       // A view this measure could not read (no pixels) is its own count, never noise.
       rows.forEach((r) => counts[sigOf(valueOf(r.c))]++);
       const m = measure();
-      index.innerHTML =
+      const both = rows.filter((r) => chromeOf(r.v.plates[S.root]) != null && chromeOf(r.v.plates[S.candidate]) != null);
+      const sum = (id) => Math.round(both.reduce((t, r) => t + chromeOf(r.v.plates[id]), 0) * 10) / 10;
+      const totals = both.length ? '<p class="mt-0 mb-3 font-mono text-xs">First-screen strength (strong edges + offset shadows, thousandths of the screen), summed over ' + both.length + ' views: <b>' + sum(S.root) + ' → ' + sum(S.candidate) + '</b>' +
+        (sum(S.root) ? ' (' + signed(Math.round((sum(S.candidate) / sum(S.root) - 1) * 1000) / 10) + '%)' : '') + '. Each card shows its own.</p>' : '';
+      index.innerHTML = totals +
         '<p class="mt-0 mb-3 font-mono text-xs text-neutral-600">' + esc(nameOf(S.candidate)) + ' against root ' + esc(nameOf(S.root)) + ' · ' + rows.length + ' views, ranked by ' + esc(m.label) + ' (' + esc(m.tool) + ') · ' +
         counts.major + ' major · ' + counts.notable + ' notable · ' + counts.noise + ' noise' + (counts.none ? ' · ' + counts.none + ' not read by this measure' : '') + '. Cards show the candidate as it renders, with every measure underneath; open one to see what the chosen measure counted.</p>' +
         coverageNote() +
@@ -517,17 +538,18 @@ const REVIEW_SCRIPT = String.raw`(() => {
           const x = valueOf(c);
           const head = sigChip(sigOf(x)) + '<span class="font-mono text-sm font-bold tabular-nums">' + (x == null ? '–' : pct(x)) + '</span>';
           const lines = '<span class="block truncate font-mono text-[11px]">' + strip(c) + '</span><span class="block truncate">' +
-            (causeText(c, false) || c.groups.filter((g) => g.k !== 'moved').slice(0, 1).map(groupText).join('') || 'no element change') + '</span>';
+            (causeText(c, false) || c.groups.filter((g) => g.k !== 'moved').slice(0, 1).map(groupText).join('') || 'no element change') + '</span>' +
+            strengthLine(v.plates[S.root], v.plates[S.candidate]);
           return card(v, v.plates[S.candidate], head, lines, n + 1);
         }).join('') + '</ol>';
     } else {
       const rows = views.map((v) => ({ v, p: v.plates[S.candidate] })).filter((r) => r.p && r.p.facts)
-        .sort((a, b) => b.p.facts.strongElements - a.p.facts.strongElements || (a.v.key < b.v.key ? -1 : 1));
+        .sort((a, b) => (chromeOf(b.p) ?? -1) - (chromeOf(a.p) ?? -1) || b.p.facts.strongElements - a.p.facts.strongElements || (a.v.key < b.v.key ? -1 : 1));
       index.innerHTML =
-        '<p class="mt-0 mb-3 font-mono text-xs text-neutral-600">' + esc(nameOf(S.candidate)) + ' alone · ' + rows.length + ' views, most strong elements first. Open one for its layers.</p>' +
+        '<p class="mt-0 mb-3 font-mono text-xs text-neutral-600">' + esc(nameOf(S.candidate)) + ' alone · ' + rows.length + ' views, strongest first screen first (strong edges + offset shadows, thousandths of the screen). Open one for its layers.</p>' +
         GALLERY + rows.map(({ v, p }, n) => {
-          const head = '<span class="font-mono text-xs font-bold tabular-nums">strong ' + p.facts.strongElements + '</span>';
-          const lines = 'shadow ' + p.facts.offsetShadowElements + ' · framed ' + p.facts.framedElements + ' · upper case ' + p.facts.uppercaseLabels + ' · misaligned rows ' + p.rows.length;
+          const head = '<span class="font-mono text-xs font-bold tabular-nums">' + (chromeOf(p) == null ? 'strong ' + p.facts.strongElements : 'strength ' + chromeOf(p)) + '</span>';
+          const lines = (p.facts.strength ? partsOf(p) + '<br>' : '') + 'shadow ' + p.facts.offsetShadowElements + ' · framed ' + p.facts.framedElements + ' · upper case ' + p.facts.uppercaseLabels + ' · misaligned rows ' + p.rows.length;
           return card(v, p, head, lines, n + 1);
         }).join('') + '</ol>';
     }
@@ -585,7 +607,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
       const P = pair();
       return visible().filter((v) => P[v.key]).sort((a, b) => byValue(P[a.key], P[b.key], a.key, b.key));
     }
-    return visible().filter((v) => v.plates[S.candidate]?.facts).sort((a, b) => b.plates[S.candidate].facts.strongElements - a.plates[S.candidate].facts.strongElements || (a.key < b.key ? -1 : 1));
+    return visible().filter((v) => v.plates[S.candidate]?.facts).sort((a, b) => (chromeOf(b.plates[S.candidate]) ?? -1) - (chromeOf(a.plates[S.candidate]) ?? -1) || b.plates[S.candidate].facts.strongElements - a.plates[S.candidate].facts.strongElements || (a.key < b.key ? -1 : 1));
   }
 
   const marksSwitch = () =>
@@ -634,6 +656,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
       MEASURES.map((mm) => { const x = valueOf(c, mm);
         return '<button type="button" data-measure="' + mm.id + '" aria-pressed="' + (mm.id === m.id) + '" title="' + esc(mm.tool) + '" class="cursor-pointer px-2 py-0.5 tabular-nums aria-pressed:bg-neutral-900 aria-pressed:text-white">' + esc(mm.label) + ' ' + (x == null ? '–' : pct(x)) + '</button>'; }).join('') +
       '</span>' + (c.px ? '<span class="text-neutral-600">' + pct(c.px.outside) + ' of the ΔE76 pixels lie outside every element box</span>' : '') + '</div>' +
+      (chromeOf(a) != null || chromeOf(b) != null ? '<div class="mb-3 grid gap-4 border border-neutral-300 bg-white p-2 lg:grid-cols-2">' + contributors(a, 'ROOT') + contributors(b, 'CANDIDATE') + '</div>' : '') +
       '<div class="grid gap-4 lg:grid-cols-2">' +
       '<figure class="m-0 min-w-0"><figcaption class="mb-1 font-mono text-xs font-bold">ROOT · ' + esc(nameOf(S.root)) + '</figcaption>' + (pixelMode ? stage(a, '', mask) : stage(a, rootBoxes)) + '</figure>' +
       '<figure class="m-0 min-w-0"><figcaption class="mb-1 flex flex-wrap items-center gap-2 font-mono text-xs"><b>CANDIDATE · ' + esc(nameOf(S.candidate)) + '</b>' +
