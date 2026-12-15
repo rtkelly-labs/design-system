@@ -176,17 +176,13 @@ export function scoreCase(c: EvalCase, scores: readonly ViewScore[]): CaseScore 
 
 /**
  * Samples that draw a Level of their own inside the page (`data-theme` scopes):
- * the levels card and the proposals, which set sketch and midnight side by side.
- * A change to one Level shows on these under either page Level. Found by the
- * first evaluation run, where all three detectors flagged them on the "wrong"
- * Level and the sources (cards.tsx, proposals/Scope.tsx) confirmed why.
- * `proposal-accents`, once decided, draws on the page's own Level and is not here.
+ * the levels card sets sketch and midnight side by side, so a change to one
+ * Level shows on it under either page Level. Found by the first evaluation run,
+ * where all three detectors flagged it on the "wrong" Level and cards.tsx
+ * confirmed why. An open proposal that scopes its candidates the same way
+ * belongs here while it exists.
  */
-export const PINS_OWN_LEVELS: ReadonlySet<string> = new Set([
-  'card-levels',
-  'proposal-presentations',
-  'proposal-sketch-warning',
-]);
+export const PINS_OWN_LEVELS: ReadonlySet<string> = new Set(['card-levels']);
 
 export function allowedIn(c: EvalCase, sample: string, level: string): boolean {
   if (!c.changes) return false;
