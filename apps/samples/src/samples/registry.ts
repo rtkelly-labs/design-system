@@ -18,7 +18,8 @@
  * - `pages`: a whole product page (Atomic Design's top tier).
  * - `tiers`: the ladder under the pages, from tokens to templates.
  * - `cards`: one design choice in one frame, at a size made to be shared.
- * - `proposals`: candidates that are not in the package yet, side by side.
+ * - `proposals`: candidates that are not in the package yet, side by side. Once a
+ *   question is decided its page keeps only what was chosen, and says so.
  */
 export type SampleGroup = 'pages' | 'tiers' | 'cards' | 'proposals';
 
@@ -167,21 +168,21 @@ export const SAMPLES: readonly SampleDef[] = [
     slug: 'proposal-sketch-warning',
     group: 'proposals',
     title: 'Sketch warning',
-    lede: 'The shipped warning beside the brown orange it replaced and two grounds, each measured against paper, danger and muted text.',
+    lede: 'The shipped yellow warning beside a highlighter ground, still open, each measured against paper, danger and muted text.',
     source: 'local',
   },
   {
-    slug: 'proposal-sketch-accents',
+    slug: 'proposal-accents',
     group: 'proposals',
-    title: 'Sketch accent pairs',
-    lede: 'Secondary and tertiary accents drawn from the Sketch palette, pair by pair, beside the status colours.',
+    title: 'Accents',
+    lede: 'Decided: the secondary and tertiary accents each Level chose, why, and how far each sits from the status colours.',
     source: 'local',
   },
   {
     slug: 'proposal-presentations',
     group: 'proposals',
     title: 'Presentations',
-    lede: 'Each Level drawn loud for a brand surface and quiet for a tool, with a softer dark for the quiet one.',
+    lede: 'Each Level drawn loud for a brand surface and quiet for a tool.',
     source: 'local',
   },
 ];

@@ -3,7 +3,6 @@
 import { Badge, Button, LEVELS } from '@rtkelly-labs/design-system';
 import type { ThemeLevel } from '@rtkelly-labs/design-system';
 import { MiniApp } from '@/cards/MiniApp';
-import { CHARCOAL } from './candidates';
 import { ProposalPage, Scope } from './Scope';
 
 /**
@@ -82,8 +81,8 @@ export default function Presentations() {
           </p>
           <p className="m-0 mt-2">
             Loud is the package as shipped. Quiet replaces two properties per Level, and uses the quiet table and stat
-            appearances the package already has. The last Midnight column also swaps the navy and pure white for a
-            charcoal candidate.
+            appearances the package already has. The charcoal dark this page also proposed was not chosen: Midnight
+            became levelled colour on a lifted indigo (design-system pull request 505).
           </p>
         </>
       }
@@ -101,24 +100,6 @@ export default function Presentations() {
             <Cell level={level} title="Quiet · tool" note="Default-weight rules, no offset shadow, quiet table and stats." vars={quiet(level)}>
               <MiniApp quiet />
             </Cell>
-            {level === 'midnight' ? (
-              <>
-                <Cell level={level} title="Charcoal · brand" note="The candidate dark, drawn loud." vars={CHARCOAL}>
-                  <Brand level={level} />
-                </Cell>
-                <Cell level={level} title="Charcoal · loud tool" note="Candidate colours, shipped geometry." vars={CHARCOAL}>
-                  <MiniApp />
-                </Cell>
-                <Cell
-                  level={level}
-                  title="Charcoal · quiet tool"
-                  note="Candidate colours and the quiet geometry together."
-                  vars={{ ...CHARCOAL, '--ds-border-strong': CHARCOAL['--ds-border-default'], '--ds-shadow-color': 'transparent' }}
-                >
-                  <MiniApp quiet />
-                </Cell>
-              </>
-            ) : null}
           </div>
         </div>
       ))}
