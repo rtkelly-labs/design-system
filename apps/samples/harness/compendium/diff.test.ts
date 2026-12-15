@@ -129,3 +129,8 @@ test('a switch is named by a pair from one family when several tokens share the 
   assert.deepEqual(colourCause(red, green), { cause: 'switch', token: 'intent-danger → intent-success' });
   assert.deepEqual(colourCause(['accent-primary 16% surface-raised'], ['accent-primary 16% surface-raised']), { cause: 'value', token: 'accent-primary 16% surface-raised' });
 });
+
+test('a colour is named by the family that suits its property', () => {
+  assert.deepEqual(colourCause(['intent-warning', 'palette-yellow'], ['border-strong', 'text-primary'], 'fg'), { cause: 'switch', token: 'intent-warning → text-primary' });
+  assert.deepEqual(colourCause(['border-strong', 'text-primary'], ['border-default'], 'bc'), { cause: 'switch', token: 'border-strong → border-default' });
+});
