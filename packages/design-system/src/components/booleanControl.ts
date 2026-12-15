@@ -27,7 +27,7 @@ import { recipe } from '../lib/recipe';
 export const booleanControl = recipe({
   slots: {
     control:
-      'flex shrink-0 border-2 border-edge-strong bg-surface-base transition-colors duration-quick ease-brutalist '
+      'flex shrink-0 border-2 border-[var(--field-edge)] [--field-edge:var(--ds-border-default)] strong:[--field-edge:var(--ds-border-strong)] bg-surface-base transition-colors duration-quick ease-brutalist '
       + 'data-[disabled]:cursor-not-allowed data-[disabled]:border-edge-subtle data-[disabled]:bg-surface-sunken '
       + 'data-[invalid]:border-intent-danger motion-reduce:transition-none',
     mark: 'pointer-events-none',
