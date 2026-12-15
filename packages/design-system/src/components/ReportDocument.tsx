@@ -22,7 +22,7 @@ const document_ = recipe({
     // often ends up. Utilities rather than an `@media print` block, because a
     // stylesheet is not where styling lives here.
     root: 'mx-auto w-full max-w-4xl bg-surface-base px-6 py-12 font-sans text-content-primary sm:px-8 print:max-w-none print:px-0 print:py-0',
-    header: 'mb-10 border-b-2 strong:border-b-4 border-edge-default strong:border-edge-strong pb-6',
+    header: 'mb-10 border-b strong:border-b-4 border-edge-default strong:border-edge-strong pb-6',
     title: 'font-display text-3xl font-bold uppercase leading-tight tracking-tight sm:text-4xl',
     subtitle: 'mt-3 max-w-2xl font-sans text-base text-content-secondary',
     meta: 'mt-6 flex flex-wrap gap-x-8 gap-y-3',

@@ -199,12 +199,12 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
 const sidebarStyles = recipe({
   slots: {
     aside:
-      'hidden w-72 shrink-0 flex-col border-r-2 strong:border-r-4 border-edge-default strong:border-edge-strong bg-surface-base '
+      'hidden w-72 shrink-0 flex-col border-r strong:border-r-4 border-edge-default strong:border-edge-strong bg-surface-base '
       + 'lg:sticky lg:top-0 lg:flex lg:h-screen',
-    header: 'border-b-2 border-edge-default strong:border-edge-strong px-6 py-5',
+    header: 'border-b strong:border-b-2 border-edge-default strong:border-edge-strong px-6 py-5',
     body: 'flex-1 overflow-y-auto px-4 py-5',
-    footer: 'border-t-2 border-edge-default strong:border-edge-strong px-4 py-4',
-    drawerHeader: 'mb-5 border-b-2 border-edge-default strong:border-edge-strong pb-4',
+    footer: 'border-t strong:border-t-2 border-edge-default strong:border-edge-strong px-4 py-4',
+    drawerHeader: 'mb-5 border-b strong:border-b-2 border-edge-default strong:border-edge-strong pb-4',
   },
 });
 
@@ -307,7 +307,7 @@ const navStyles = recipe({
     nav: 'font-mono text-sm',
     heading: 'mb-2 px-3 font-mono text-xs font-bold uppercase tracking-widest text-content-muted',
     list: 'flex flex-col gap-1.5',
-    nested: 'mt-1.5 ml-3 flex flex-col gap-1.5 border-l-2 border-edge-default strong:border-edge-strong pl-3',
+    nested: 'mt-1.5 ml-3 flex flex-col gap-1.5 border-l strong:border-l-2 border-edge-default strong:border-edge-strong pl-3',
     entry:
       'flex w-full items-center gap-2.5 border-2 px-3 py-2 text-left font-bold uppercase no-underline',
     iconFrame: 'inline-flex shrink-0',
@@ -317,8 +317,8 @@ const navStyles = recipe({
   },
   variants: {
     active: {
-      // Quiet marks the current entry with an accent stripe on a raised ground; strong fills it.
-      true: { entry: 'border-transparent border-l-accent-primary bg-surface-raised text-content-primary strong:border-edge-strong strong:bg-accent-primary strong:text-content-inverse strong:shadow-hard-sm' },
+      // The current entry is a state, not emphasis: filled at every weight. Strong adds the shadow.
+      true: { entry: 'border-edge-strong bg-accent-primary text-content-inverse strong:shadow-hard-sm' },
       false: { entry: 'border-transparent text-content-primary hover:border-edge-strong hover:bg-surface-raised' },
     },
   },
@@ -434,7 +434,7 @@ export const AppSidebarNav = forwardRef<HTMLElement, AppSidebarNavProps>(functio
 const topbarStyles = recipe({
   slots: {
     header:
-      'flex flex-wrap items-center gap-4 border-b-2 strong:border-b-4 border-edge-default strong:border-edge-strong bg-surface-base px-4 py-3 md:px-8',
+      'flex flex-wrap items-center gap-4 border-b strong:border-b-4 border-edge-default strong:border-edge-strong bg-surface-base px-4 py-3 md:px-8',
     toggle: 'shrink-0 px-3 lg:hidden',
     lead: 'flex min-w-0 flex-auto flex-wrap items-center gap-control',
     actions: 'ml-auto flex shrink-0 flex-wrap items-center gap-control',
