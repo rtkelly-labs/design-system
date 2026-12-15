@@ -85,7 +85,7 @@ export const EVAL_CASES: readonly EvalCase[] = [
   },
 ];
 
-export const DETECTORS = ['element', 'yiq', 'deltaE'] as const;
+export const DETECTORS = ['element', 'yiq', 'yiq01', 'deltaE', 'de2000'] as const;
 export type Detector = (typeof DETECTORS)[number];
 
 export interface ViewScore {
@@ -95,7 +95,9 @@ export interface ViewScore {
   allowed: boolean;
   element: number;
   yiq: number;
+  yiq01: number;
   deltaE: number;
+  de2000: number;
   /** Share of the deltaE pixels outside every element box. */
   outside: number;
 }
@@ -113,7 +115,7 @@ export interface CaseScore {
   scores: ViewScore[];
 }
 
-const metricOf = (s: ViewScore, d: Detector) => (d === 'element' ? s.element : d === 'yiq' ? s.yiq : s.deltaE);
+const metricOf = (s: ViewScore, d: Detector) => (d === 'element' ? s.element : s[d]);
 
 export function scoreCase(c: EvalCase, scores: readonly ViewScore[]): CaseScore {
   const detectors = Object.fromEntries(
@@ -176,7 +178,9 @@ export function scoreCapture(c: EvalCase, outDir: string): CaseScore {
       allowed: allowedIn(c, v.sample, v.level),
       element: cmp.share,
       yiq: cmp.px?.yiq ?? 0,
+      yiq01: cmp.px?.yiq01 ?? 0,
       deltaE: cmp.px?.deltaE ?? 0,
+      de2000: cmp.px?.de2000 ?? 0,
       outside: cmp.px?.outside ?? 0,
     });
   }
@@ -190,14 +194,14 @@ export function renderMarkdown(results: readonly CaseScore[]): string {
   const lines = [
     '# Visual detectors against known answers',
     '',
-    '| Case | Views | element | YIQ 0.2 (today) | ΔE > 2.3 | Visible, no element | Element, nothing visible |',
-    '|---|---|---|---|---|---|---|',
+    '| Case | Views | element | YIQ 0.2 (today) | YIQ 0.1 | ΔE76 > 2.3 | ΔE2000 > 2.3 | Visible, no element | Element, nothing visible |',
+    '|---|---|---|---|---|---|---|---|---|',
   ];
   const cell = (d: CaseScore['detectors'][Detector]) =>
     `${d.verdict}${d.falseAlarms ? ` (${d.falseAlarms})` : d.flagged ? ` (${d.flagged})` : ''}${d.unseen ? `, ${d.unseen} visible unseen` : ''}`;
   for (const r of results) {
     lines.push(
-      `| ${r.title} | ${r.views} | ${cell(r.detectors.element)} | ${cell(r.detectors.yiq)} | ${cell(r.detectors.deltaE)} | ${r.blindSpots.length} | ${r.invisible.length} |`,
+      `| ${r.title} | ${r.views} | ${cell(r.detectors.element)} | ${cell(r.detectors.yiq)} | ${cell(r.detectors.yiq01)} | ${cell(r.detectors.deltaE)} | ${cell(r.detectors.de2000)} | ${r.blindSpots.length} | ${r.invisible.length} |`,
     );
   }
   for (const r of results) {

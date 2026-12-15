@@ -19,7 +19,9 @@ const view = (sample: string, level: string, element: number, yiq: number, delta
   allowed: allowedIn(sketchOnly, sample, level),
   element,
   yiq,
+  yiq01: yiq,
   deltaE,
+  de2000: deltaE,
   outside: 0,
 });
 
