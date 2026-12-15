@@ -55,7 +55,7 @@ const tabs_ = recipe({
     strip: 'relative z-10 flex border strong:border-2 border-edge-default strong:border-edge-strong',
     caption: 'truncate text-xs text-content-secondary',
     list: 'flex items-end',
-    tab: 'shrink-0 whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-[var(--tabs-accent)] focus-visible:ring-inset',
+    tab: 'inline-flex shrink-0 items-center whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-[var(--tabs-accent)] focus-visible:ring-inset',
   },
   variants: {
     font: {
@@ -74,19 +74,19 @@ const tabs_ = recipe({
       merged: {
         strip: 'items-end overflow-x-auto bg-surface-raised px-1.5 pt-1.5',
         list: 'gap-1',
-        tab: '-mb-px strong:-mb-0.5 border-2 px-4 py-2',
+        tab: '-mb-px strong:-mb-0.5 h-control border-2 px-control',
       },
       // The quietest: no tab shapes, a 4px accent rule on the seam.
       underline: {
         strip: 'items-end overflow-x-auto bg-surface-base px-3 pt-2',
         list: 'gap-1',
-        tab: '-mb-px strong:-mb-0.5 border-b-4 px-4 py-2.5',
+        tab: '-mb-px strong:-mb-0.5 h-control border-b-4 px-control',
       },
       // A title bar with a caption slot; the tabs are a segmented control.
       segmented: {
         strip: 'items-center justify-between gap-4 bg-surface-raised px-3 py-2.5',
         list: 'gap-0 border strong:border-2 border-edge-default strong:border-edge-strong',
-        tab: 'border-r strong:border-r-2 border-edge-default strong:border-edge-strong px-4 py-2 last:border-r-0',
+        tab: 'border-r strong:border-r-2 border-edge-default strong:border-edge-strong h-control px-control last:border-r-0',
       },
     },
     /*
