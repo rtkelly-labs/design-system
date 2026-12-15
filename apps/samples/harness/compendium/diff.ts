@@ -185,8 +185,27 @@ const groupKey = (c: ElementChange, p: PropChange | null) =>
 const COLOUR_PROPS = new Set<string>(['bc', 'bg', 'fg', 'sh']);
 
 /** Why a colour changed, when both sides drew it and recorded roles; undefined otherwise. */
-export function colourCause(before: readonly string[] | undefined, after: readonly string[] | undefined): Pick<PropChange, 'cause' | 'token'> | undefined {
+/** The token families that name each colour property best: text by `text-*`, borders by `border-*`. */
+const PREFERRED: Record<string, readonly string[]> = {
+  fg: ['text-', 'intent-', 'accent-'],
+  bc: ['border-', 'intent-', 'accent-'],
+  bg: ['surface-', 'status-ground-', 'intent-', 'accent-'],
+  sh: ['accent-', 'intent-'],
+};
+/** Roles reordered so the ones that suit the property come first; the rest keep their order. */
+function byPreference(roles: readonly string[], prop: string): string[] {
+  const order = PREFERRED[prop] ?? [];
+  const rank = (r: string) => {
+    const i = order.findIndex((p) => r.startsWith(p));
+    return i === -1 ? order.length : i;
+  };
+  return [...roles].sort((a, b) => rank(a) - rank(b));
+}
+
+export function colourCause(before: readonly string[] | undefined, after: readonly string[] | undefined, prop = ''): Pick<PropChange, 'cause' | 'token'> | undefined {
   if (!before || !after) return undefined;
+  before = byPreference(before, prop);
+  after = byPreference(after, prop);
   if (before.length === 0 || after.length === 0) return { cause: 'off-token' };
   if (before[0] === '~derived' || after[0] === '~derived') return { cause: 'derived' };
   const shared = before.find((r) => after.includes(r));
@@ -227,7 +246,7 @@ export function compareInventories(
       if (before === after) continue;
       const change: PropChange = { prop: k, before: before || 'none', after: after || 'none' };
       // A colour drawn on both sides: say which token changed, or that none applies.
-      if (COLOUR_PROPS.has(k) && before && after) Object.assign(change, colourCause(a.t?.[k as ColourKey], b.t?.[k as ColourKey]));
+      if (COLOUR_PROPS.has(k) && before && after) Object.assign(change, colourCause(a.t?.[k as ColourKey], b.t?.[k as ColourKey], k));
       props.push(change);
     }
     const resized = Math.abs(a.r[2] - b.r[2]) > SLACK_PX || Math.abs(a.r[3] - b.r[3]) > SLACK_PX;
