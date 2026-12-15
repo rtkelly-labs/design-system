@@ -21,15 +21,40 @@ export const SKELETON_CSS = `
   border-color: #000 !important;
 }
 img, svg, canvas, video, picture { visibility: hidden !important; }
+[data-skel-clear~="t"] { border-top-color: transparent !important; }
+[data-skel-clear~="r"] { border-right-color: transparent !important; }
+[data-skel-clear~="b"] { border-bottom-color: transparent !important; }
+[data-skel-clear~="l"] { border-left-color: transparent !important; }
 html, body { background: #fff !important; }
 `;
 
+/**
+ * Mark every border side that draws nothing — transparent, or the colour of a
+ * zero-alpha token — so the skeleton leaves it clear. A transparent 2px border
+ * holds a layout slot (an inactive nav entry, a bare button) but is not an edge
+ * anyone sees; drawn black it would invent frames the page does not have.
+ */
+async function markClearSides(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const clear = (c: string) => c === 'transparent' || /rgba\(.*,\s*0\)$/.test(c);
+    for (const el of document.querySelectorAll('*')) {
+      const cs = getComputedStyle(el);
+      const sides = (['Top', 'Right', 'Bottom', 'Left'] as const)
+        .filter((s) => parseFloat(cs[`border${s}Width`]) > 0 && clear(cs[`border${s}Color`]))
+        .map((s) => s[0]?.toLowerCase());
+      if (sides.length) el.setAttribute('data-skel-clear', sides.join(' '));
+    }
+  });
+}
+
 /** Screenshot `page` as its skeleton, then restore it exactly as it was. */
 export async function captureSkeleton(page: Page, options: { path: string; fullPage: boolean }): Promise<void> {
+  await markClearSides(page);
   const style = await page.addStyleTag({ content: SKELETON_CSS });
   try {
     await page.screenshot({ path: options.path, type: 'png', scale: 'css', fullPage: options.fullPage, animations: 'disabled' });
   } finally {
     await style.evaluate((el) => (el as Element).remove());
+    await page.evaluate(() => document.querySelectorAll('[data-skel-clear]').forEach((el) => el.removeAttribute('data-skel-clear')));
   }
 }

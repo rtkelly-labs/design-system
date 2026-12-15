@@ -4,12 +4,14 @@
  *   node harness/cli.ts judge  <experiment.json> [--port 8130]
  *   node harness/cli.ts report <experiment.json>
  *   node harness/cli.ts serve  <dir> [--port 8132]
+ *   node harness/cli.ts skeleton [--url …] [--samples a,b] [--widths desktop,phone] [--out DIR]
  */
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { runCompendium } from './compendium/run.ts';
 import { runEvaluation } from './compendium/evaluate.ts';
+import { runSkeleton } from './compendium/skeleton-run.ts';
 import { loadExperiment, ManifestError } from './experiment.ts';
 import { installedLevels } from './levels.ts';
 import { report } from './report.ts';
@@ -21,7 +23,9 @@ const USAGE = `usage:
   pnpm judge  <experiment.json> [--port ${JUDGE_PORT}]   run a blind session
   pnpm report <experiment.json>                  summarise its verdicts
   pnpm compendium [--edition summary|detail|both] [--variant <src>...]  build A4 summary & detail compendia
-  node harness/cli.ts serve <dir> [--port 8132]  serve a static export`;
+  node harness/cli.ts serve <dir> [--port 8132]  serve a static export
+  node harness/cli.ts skeleton [--url <server>] [--samples a,b] [--widths desktop,phone] [--level sketch] [--weight strong] [--out DIR]
+                                                 skeletons and their shape findings, against a running server`;
 
 function option(args: string[], name: string, fallback: number): number {
   const i = args.indexOf(name);
@@ -35,6 +39,9 @@ async function main(argv: string[]) {
   const [command, target, ...rest] = argv;
   if (command === 'compendium') {
     return runCompendium(argv.slice(1), REPO);
+  }
+  if (command === 'skeleton') {
+    return runSkeleton(argv.slice(1));
   }
   if (command === 'compendium-eval') {
     return runEvaluation(argv.slice(1), REPO);

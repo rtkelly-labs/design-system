@@ -334,7 +334,16 @@ const REVIEW_SCRIPT = String.raw`(() => {
     upper: { colour: '#0d9488', word: 'upper case' },
     offToken: { colour: '#ca8a04', word: 'off-token colour' },
     rows: { colour: '#ea580c', word: 'misaligned rows' },
+    // The skeleton's findings (shape.ts): what is wrong with the framing, not how strong it is.
+    offCentre: { colour: '#e11d48', word: 'text off centre' },
+    crowded: { colour: '#f97316', word: 'text crowded' },
+    nested: { colour: '#1d4ed8', word: 'box in a box' },
+    stacked: { colour: '#9333ea', word: 'rows as boxes' },
+    nearMiss: { colour: '#0f766e', word: 'near-miss edges' },
+    steps: { colour: '#a16207', word: 'stepped rules' },
   };
+  const SHAPE = ['offCentre', 'crowded', 'nested', 'stacked', 'nearMiss', 'steps'];
+  const shapeCount = (p) => (p.facts?.shape ? SHAPE.reduce((n, k) => n + p.facts.shape[k].length, 0) : null);
   const SIG = { major: 'MAJOR', notable: 'NOTABLE', noise: 'NOISE', none: 'NOT READ' };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const pct = (x) => (x * 100 >= 10 ? (x * 100).toFixed(0) : (x * 100).toFixed(1)) + '%';
@@ -398,7 +407,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
     // Skeleton: every image shown as its border-only capture (skeleton.ts), to judge framing without content.
     skel: false,
     kinds: { restyled: true, resized: true, added: true, removed: true, moved: false },
-    layers: { strong: true, framed: false, shadow: true, upper: false, offToken: false, rows: true },
+    layers: { strong: true, framed: false, shadow: true, upper: false, offToken: false, rows: true, offCentre: true, crowded: true, nested: true, stacked: true, nearMiss: true, steps: true },
   };
   // The hash is the page's address: a link opens the same mode, pair, filters and view.
   function readHash() {
@@ -562,7 +571,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
         '<p class="mt-0 mb-3 font-mono text-xs text-neutral-600">' + esc(nameOf(S.candidate)) + ' alone · ' + rows.length + ' views, strongest first screen first (strong edges + offset shadows, thousandths of the screen). Open one for its layers.</p>' +
         GALLERY + rows.map(({ v, p }, n) => {
           const head = '<span class="font-mono text-xs font-bold tabular-nums">' + (chromeOf(p) == null ? 'strong ' + p.facts.strongElements : 'strength ' + chromeOf(p)) + '</span>';
-          const lines = (p.facts.strength ? partsOf(p) + '<br>' : '') + 'shadow ' + p.facts.offsetShadowElements + ' · framed ' + p.facts.framedElements + ' · upper case ' + p.facts.uppercaseLabels + ' · misaligned rows ' + p.rows.length;
+          const lines = (p.facts.strength ? partsOf(p) + '<br>' : '') + 'shadow ' + p.facts.offsetShadowElements + ' · framed ' + p.facts.framedElements + ' · upper case ' + p.facts.uppercaseLabels + ' · misaligned rows ' + p.rows.length + (shapeCount(p) == null ? '' : ' · shape ' + shapeCount(p));
           return card(v, p, head, lines, n + 1);
         }).join('') + '</ol>';
     }
@@ -699,12 +708,29 @@ const REVIEW_SCRIPT = String.raw`(() => {
       boxes += p.layers[k].map((r) => box(r, LAYER[k].colour, { title: LAYER[k].word + ': ' + r[4] })).join('');
     }
     if (S.marks && S.layers.rows) boxes += p.rows.map((r) => box(r, LAYER.rows.colour, { dashed: true, title: r[4] })).join('');
+    for (const k of SHAPE) {
+      if (!S.marks || !S.layers[k] || !p.facts?.shape) continue;
+      boxes += p.facts.shape[k].map((r) => box(r, LAYER[k].colour, { dashed: true, title: LAYER[k].word + ': ' + r[4] })).join('');
+    }
     const counts = { strong: p.layers?.strong.length ?? 0, framed: p.layers?.framed.length ?? 0, shadow: p.layers?.shadow.length ?? 0, upper: p.layers?.upper.length ?? 0, offToken: p.layers?.offToken?.length ?? 0, rows: p.rows.length };
+    for (const k of SHAPE) counts[k] = p.facts?.shape?.[k].length ?? 0;
     const meta = Object.fromEntries(Object.keys(LAYER).map((k) => [k, { ...LAYER[k], word: LAYER[k].word + ' ' + counts[k] }]));
     detail.innerHTML = navBar(v, orderedViews()) +
       '<div class="mb-3 flex flex-wrap items-center gap-3"><span class="font-mono text-xs font-bold">' + esc(nameOf(S.candidate)) + '</span>' + marksSwitch() + (S.marks ? toggles(S.layers, meta, 'layers') : '') + '</div>' +
-      '<div class="max-w-[1280px]">' + stage(p, boxes) + '</div>';
+      '<div class="max-w-[1280px]">' + stage(p, boxes) + '</div>' + shapeList(p);
     place(detail);
+  }
+
+  // The skeleton's findings written out: what is wrong with the framing and where, by kind.
+  function shapeList(p) {
+    const sh = p.facts?.shape;
+    if (!sh) return '';
+    const worst = sh.offsets.length ? Math.max(...sh.offsets.map(Math.abs)) : 0;
+    const head = '<p class="mt-0 mb-2 font-mono text-xs text-neutral-600">shape: ' + shapeCount(p) + ' findings · ' + sh.checked + ' text boxes checked, worst cap offset ' + worst + 'px · turn on skeleton (k) and highlights (h) to see them on the frame</p>';
+    const groups = SHAPE.filter((k) => sh[k].length).map((k) =>
+      '<li class="mb-2"><span class="font-mono text-xs font-bold" style="color:' + LAYER[k].colour + '">' + esc(LAYER[k].word) + ' ' + sh[k].length + '</span><ul class="m-0 list-none p-0">' +
+      sh[k].map((f) => '<li class="font-mono text-xs text-neutral-700">' + esc(f[4]) + '</li>').join('') + '</ul></li>').join('');
+    return '<section class="mt-4 max-w-[1280px]">' + head + (groups ? '<ul class="m-0 list-none p-0">' + groups + '</ul>' : '<p class="m-0 font-mono text-xs text-neutral-600">no shape findings</p>') + '</section>';
   }
 
   function render() {

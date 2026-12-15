@@ -26,6 +26,7 @@ import {
 } from './layout.ts';
 import { measureDomInventory } from './inventory.ts';
 import { measureStrength } from './strength.ts';
+import { measureShape } from './shape.ts';
 import { captureSkeleton } from './skeleton.ts';
 import { pathsForSample } from './paths.ts';
 
@@ -720,7 +721,7 @@ export async function captureAllPlates(browser: Browser, options: CaptureOptions
                     await p.drive(page);
                     await settlePage(page);
                   }
-                  record.facts = { ...(await measureDomFacts(page, p.fullPage ?? false)), strength: await measureStrength(page) };
+                  record.facts = { ...(await measureDomFacts(page, p.fullPage ?? false)), strength: await measureStrength(page), shape: await measureShape(page, p.fullPage ?? false) };
                   record.alignment = await measureDomAlignment(page);
 
                   if (wantReview) {
