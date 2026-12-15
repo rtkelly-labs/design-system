@@ -72,6 +72,7 @@ export const SAMPLES: readonly SampleDef[] = [
     title: 'Inbox',
     lede: 'An issue inbox: saved views, a filterable list with selection and a reading pane.',
     source: 'local',
+    fullHeight: true,
   },
   {
     slug: 'settings',

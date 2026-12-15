@@ -21,7 +21,8 @@ import { CardStage } from '@/cards/CardStage';
 const SAMPLE_PAGES: Record<string, () => ReactNode> = {
   kanban: () => <KanbanBoard />,
   inbox: () => (
-    <main id="main-content">
+    // Full height: the inbox's panes fill the viewport and scroll on their own.
+    <main id="main-content" className="h-full print:h-auto">
       <InboxApp />
     </main>
   ),
