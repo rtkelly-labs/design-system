@@ -515,42 +515,6 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
       },
     ],
   },
-  {
-    slug: 'proposal-sketch-warning',
-    paths: [
-      {
-        id: 'default',
-        label: 'proposal-sketch-warning',
-        description: 'The whole page as it loads: a static page with no interactive states.',
-        kind: 'default',
-        fullPage: true,
-      },
-    ],
-  },
-  {
-    slug: 'proposal-accents',
-    paths: [
-      {
-        id: 'default',
-        label: 'proposal-accents',
-        description: 'The whole page as it loads: a static page with no interactive states.',
-        kind: 'default',
-        fullPage: true,
-      },
-    ],
-  },
-  {
-    slug: 'proposal-presentations',
-    paths: [
-      {
-        id: 'default',
-        label: 'proposal-presentations',
-        description: 'The whole page as it loads: a static page with no interactive states.',
-        kind: 'default',
-        fullPage: true,
-      },
-    ],
-  },
 ];
 
 export function pathsForSample(slug: string): readonly SamplePath[] {
