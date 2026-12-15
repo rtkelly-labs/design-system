@@ -118,6 +118,32 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     ],
   },
   {
+    slug: 'visual-review',
+    paths: [
+      {
+        id: 'default',
+        label: 'Gallery',
+        description: 'Every page live at the default weight, ranked by how much changed against the strong root.',
+        kind: 'default',
+        // The thumbnails are live pages: capture only once every one has loaded.
+        drive: async (page) => {
+          await page.locator('main[data-gallery-ready]').waitFor({ state: 'attached', timeout: 20_000 });
+        },
+      },
+      {
+        id: 'opened',
+        label: 'Opened view',
+        description: 'The largest change opened: root and candidate side by side with what changed.',
+        kind: 'detail',
+        drive: async (page) => {
+          await page.locator('main[data-gallery-ready]').waitFor({ state: 'attached', timeout: 20_000 });
+          await page.locator('ol button').first().click();
+          await page.locator('#opened-title').waitFor({ state: 'visible' });
+        },
+      },
+    ],
+  },
+  {
     slug: 'inbox',
     paths: [
       {
