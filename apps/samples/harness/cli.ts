@@ -9,6 +9,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { runCompendium } from './compendium/run.ts';
+import { runEvaluation } from './compendium/evaluate.ts';
 import { loadExperiment, ManifestError } from './experiment.ts';
 import { installedLevels } from './levels.ts';
 import { report } from './report.ts';
@@ -34,6 +35,9 @@ async function main(argv: string[]) {
   const [command, target, ...rest] = argv;
   if (command === 'compendium') {
     return runCompendium(argv.slice(1), REPO);
+  }
+  if (command === 'compendium-eval') {
+    return runEvaluation(argv.slice(1), REPO);
   }
   if (!command || !target) {
     console.error(USAGE);
