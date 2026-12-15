@@ -54,6 +54,7 @@ const tabs_ = recipe({
     root: '',
     strip: 'relative z-10 flex border strong:border-2 border-edge-default strong:border-edge-strong',
     caption: 'truncate text-xs text-content-secondary',
+    actions: 'ml-auto flex shrink-0 items-center gap-1 self-center pl-2',
     list: 'flex items-end',
     tab: 'inline-flex shrink-0 items-center whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-[var(--tabs-accent)] focus-visible:ring-inset',
   },
@@ -76,9 +77,10 @@ const tabs_ = recipe({
         list: 'gap-1',
         tab: '-mb-px strong:-mb-0.5 h-control border-2 px-control',
       },
-      // The quietest: no tab shapes, a 4px accent rule on the seam.
+      // The quietest, an IDE tab bar: no tab shapes and no frame, one rule under
+      // the row, and the selected tab's 4px accent rule standing on it.
       underline: {
-        strip: 'items-end overflow-x-auto bg-surface-base px-3 pt-2',
+        strip: 'items-end overflow-x-auto bg-surface-base px-3 border-0 border-b strong:border-0 strong:border-b-2',
         list: 'gap-1',
         tab: '-mb-px strong:-mb-0.5 h-control border-b-4 px-control',
       },
@@ -376,6 +378,13 @@ export interface TabsListProps extends HTMLAttributes<HTMLDivElement> {
    * bar: a filename, a section name. Omit for none.
    */
   caption?: ReactNode;
+  /**
+   * Shown at the strip's trailing end, centred on the tab row: the panel's own
+   * actions (close, maximise, clear), as an IDE's panel header holds them. The
+   * strip's rule runs under them. Usually `Button variant="bare" square`, which
+   * takes the strip's control step. Omit for none.
+   */
+  actions?: ReactNode;
   /** The `TabsTab`s. Anything else in here is not in the tab order. */
   children: ReactNode;
   /** Merged onto the strip — the bordered bar, not the `tablist` inside it. */
@@ -449,6 +458,7 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(function TabsL
   {
     label,
     caption,
+    actions,
     children,
     className,
     'aria-label': ariaLabel,
@@ -485,6 +495,11 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(function TabsL
       >
         {children}
       </div>
+      {actions ? (
+        <div data-slot="tabs-actions" className={styles.actions()}>
+          {actions}
+        </div>
+      ) : null}
     </div>
   );
 });
