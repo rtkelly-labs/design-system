@@ -201,7 +201,8 @@ const sidebarStyles = recipe({
     aside:
       'hidden w-72 shrink-0 flex-col border-r strong:border-r-4 border-edge-default strong:border-edge-strong bg-surface-base '
       + 'lg:sticky lg:top-0 lg:flex lg:h-screen',
-    header: 'border-b strong:border-b-2 border-edge-default strong:border-edge-strong px-6 py-5',
+    // One bar height with the topbar (min-h-14), so the sidebar's header rule continues the topbar's rather than stepping.
+    header: 'flex min-h-14 flex-col justify-center border-b strong:border-b-2 border-edge-default strong:border-edge-strong px-6 py-2',
     body: 'flex-1 overflow-y-auto px-4 py-5',
     footer: 'border-t strong:border-t-2 border-edge-default strong:border-edge-strong px-4 py-4',
     drawerHeader: 'mb-5 border-b strong:border-b-2 border-edge-default strong:border-edge-strong pb-4',
@@ -434,7 +435,7 @@ export const AppSidebarNav = forwardRef<HTMLElement, AppSidebarNavProps>(functio
 const topbarStyles = recipe({
   slots: {
     header:
-      'flex flex-wrap items-center gap-4 border-b strong:border-b-4 border-edge-default strong:border-edge-strong bg-surface-base px-4 py-3 md:px-8',
+      'flex min-h-14 flex-wrap items-center gap-4 border-b strong:border-b-4 border-edge-default strong:border-edge-strong bg-surface-base px-4 py-2 md:px-8',
     toggle: 'shrink-0 px-3 lg:hidden',
     lead: 'flex min-w-0 flex-auto flex-wrap items-center gap-control',
     actions: 'ml-auto flex shrink-0 flex-wrap items-center gap-control',
