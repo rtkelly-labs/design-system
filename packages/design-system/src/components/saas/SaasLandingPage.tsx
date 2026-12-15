@@ -120,7 +120,7 @@ function DeployPreview({ log }: { log: string }) {
       }}
       // The page spends its strong drawing on the launch action and the recommended tier
       // (ADR 0010), so the terminal is framed but does not lift unless a strong region holds it.
-      className="strong:shadow-hard-accent-primary"
+      className="strong:shadow-[8px_8px_0_0_var(--ds-accent-primary)]"
     >
       <div
         style={{
@@ -187,7 +187,7 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
   deployLog = DEFAULT_DEPLOY_LOG,
 }) => {
   return (
-    <div data-slot="saas-landing-page"
+    <div data-slot="saas-landing-page" data-weight="strong"
       style={{
         maxWidth: '1200px',
         margin: '0 auto',
@@ -200,15 +200,15 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
         eyebrow={<Badge accent="primary">⚡ NEXT-GEN SAAS INFRASTRUCTURE</Badge>}
         title={title}
         subtitle={subtitle}
-        // The title is not boxed. The page's one primary action is drawn strong and the other is
-        // quiet: emphasis is a budget (ADR 0010), and two lifted actions say neither is the one.
+        // A marketing page is bold by design: the root declares strong, so both actions keep the
+        // press shadow and the terminal lifts.
         framed={false}
         actions={
           <>
             <Button variant="tertiary" weight="strong" bracketed size="lg">
               LAUNCH APPLICATION <ArrowRight size={18} />
             </Button>
-            <Button variant="secondary" size="lg">
+            <Button variant="primary" bracketed size="lg">
               EXPLORE ARCHITECTURE
             </Button>
           </>
@@ -221,7 +221,7 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
 
       <FeatureGrid title="[ BUILT FOR EXTREME PERFORMANCE & CONTROL ]">
         {FEATURES.map((feature) => (
-          <Feature key={feature.title} title={feature.title} accent={feature.accent} icon={feature.icon}>
+          <Feature key={feature.title} title={feature.title} accent={feature.accent} icon={feature.icon} weight="quiet">
             {feature.desc}
           </Feature>
         ))}
