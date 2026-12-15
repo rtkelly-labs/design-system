@@ -137,6 +137,8 @@ export interface PlateRecord {
   alignment?: AlignmentSummary;
   /** Error message if this path could not be captured deterministically. */
   error?: string;
+  /** The variant's build has no such page (it answered 404): the view exists on one side only. */
+  absent?: boolean;
 }
 
 export interface GridGeometry {
