@@ -13,6 +13,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   Button,
+  ButtonGroup,
+  LEVELS,
   ProvenanceStrip,
   VerdictBand,
   deltaSignificance,
@@ -110,7 +112,7 @@ export default function VisualReview() {
       data-gallery-ready={loaded >= views.length ? '' : undefined}
       className="mx-auto flex max-w-[1400px] flex-col gap-5 bg-surface-base p-4 text-content-primary sm:p-6"
     >
-      <header>
+      <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex max-w-2xl flex-col gap-1">
           <h1 className="m-0 font-display text-2xl font-bold">Visual review</h1>
           <p className="m-0 text-sm text-content-secondary">
@@ -118,6 +120,19 @@ export default function VisualReview() {
             the screen changed; moving because something else moved counts zero. Open a page to see both.
           </p>
         </div>
+        <ButtonGroup role="group" aria-label="Level">
+          {theme.levels.map((level) => (
+            <Button
+              key={level}
+              size="sm"
+              variant={theme.level === level ? 'primary' : 'quiet'}
+              aria-pressed={theme.level === level}
+              onClick={() => theme.setLevel(level)}
+            >
+              {LEVELS[level].label}
+            </Button>
+          ))}
+        </ButtonGroup>
       </header>
 
       <ProvenanceStrip
