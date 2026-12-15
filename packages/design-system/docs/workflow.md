@@ -65,7 +65,7 @@ The rules in `AGENTS.md` § *Conventions*, with the reasoning and the incidents 
    - `pnpm check:contrast` (every role pair, every level)
    - `pnpm check:docs` (figures written in prose against the source they describe)
    - `pnpm check:doc-snippets` (props and level names in documentation code fences,
-     against `api/index.d.ts`)
+     against the built `dist/index.d.ts`)
    - `pnpm check:skills` (the agent-facing `skills/**/SKILL.md` tree parses, frontmatter
      included — `@tanstack/intent`'s validator)
    - `pnpm check:component-docs` (every component carries a JSDoc — a ratchet)
@@ -89,7 +89,6 @@ The rules in `AGENTS.md` § *Conventions*, with the reasoning and the incidents 
    - `pnpm test:coverage` (unit and V8 coverage — see "Unit Tests" below)
    - `pnpm build`
    - `pnpm check:import-graph` (what a subset of imports reaches — `Button` alone, one Base UI control, the blog's twelve names — and no `export *` or side-effect-only import in `dist/`)
-   - `pnpm check:api` (the published type surface matches `api/index.d.ts`)
    - `pnpm build-storybook`
    - `pnpm test:visual` (Linux CI)
    - the applied site in `apps/site` (the `site` job): this package built, then

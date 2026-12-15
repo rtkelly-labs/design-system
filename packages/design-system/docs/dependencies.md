@@ -30,7 +30,7 @@ They were resolved by hand and found to be MIT, which was the right answer by th
 | MIT and ISC | Permissive dual-licence combining MIT and ISC |
 
 When the change is intended: `pnpm licences:update`, and commit the baseline — **the diff is the
-licence change under review**, which is the same contract `check:api` uses for the type surface.
+licence change under review**, the contract the type surface had before it became evidence for Diffra (the `api` part).
 
 devDependencies are out of scope: they are not redistributed. The other half of the licence
 question — third-party material that is *vendored* rather than depended on — is

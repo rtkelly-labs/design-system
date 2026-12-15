@@ -33,6 +33,9 @@ coverage/
 
 # CI telemetry reports (scripts/ci-telemetry.mjs)
 telemetry/
+
+# Evidence parts written in CI (scripts/evidence.mjs, docs/evidence-pipeline.md)
+evidence/
 .vercel
 
 # Book of Shapes reference SVGs - third-party artwork, no published license.
