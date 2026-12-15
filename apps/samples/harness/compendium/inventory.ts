@@ -1,4 +1,5 @@
 import type { Page } from 'playwright';
+import { decomposeColour, type TokenValue } from './tokens.ts';
 
 /**
  * The element inventory: every visible element on a plate that draws something
@@ -68,7 +69,9 @@ export interface ElementRecord {
 
 /** Inventory every drawing element; a viewport plate records only what intersects the viewport. */
 export async function measureDomInventory(page: Page, fullPage = true): Promise<ElementRecord[]> {
-  return page.evaluate((viewportOnly: boolean) => {
+  return page.evaluate(({ viewportOnly, decomposeSource }: { viewportOnly: boolean; decomposeSource: string }) => {
+    // Shipped as source so the same tested function runs here (tokens.ts).
+    const decomposeColour = new Function(`return (${decomposeSource})`)() as (lab: [number, number, number], alpha: number, values: TokenValue[]) => string[];
     const transparent = (c: string) =>
       !c || c === 'transparent' || /rgba?\([^)]*,\s*0\s*\)$/.test(c) || /\/\s*0%?\s*\)$/.test(c);
     const offsetShadow = (sh: string): boolean => {
@@ -147,36 +150,11 @@ export async function measureDomInventory(page: Page, fullPage = true): Promise<
       labs.set(scope, values);
       return map;
     };
-    const near = (a: Lab, b: Lab, tol: number) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < tol;
-    // A token at an alpha, or an opaque oklab mix of two tokens at a whole percentage.
+    // A token at an alpha, or an opaque oklab mix of two tokens (tokens.ts).
     const decompose = (colour: string, scope: Element): string[] => {
       const ok = parseOklab(colour);
       const values = labs.get(scope);
-      if (!ok || !values) return [];
-      if (ok.alpha < 1) {
-        const pct = Math.round(ok.alpha * 100);
-        return values.filter((v) => near(v.lab, ok.lab, 0.002)).flatMap((v) => v.names.map((n) => `${n}/${pct}`));
-      }
-      const out: string[] = [];
-      for (let i = 0; i < values.length; i += 1) {
-        for (let j = 0; j < values.length; j += 1) {
-          if (i === j) continue;
-          const A = values[i]!.lab;
-          const B = values[j]!.lab;
-          const d: Lab = [A[0] - B[0], A[1] - B[1], A[2] - B[2]];
-          const len = d[0] ** 2 + d[1] ** 2 + d[2] ** 2;
-          if (len < 1e-6) continue;
-          const p = ((ok.lab[0] - B[0]) * d[0] + (ok.lab[1] - B[1]) * d[1] + (ok.lab[2] - B[2]) * d[2]) / len;
-          // Each mix is found from both ends; keep the smaller share first, as authored.
-          if (p <= 0 || p > 0.5) continue;
-          const pct = Math.round(p * 100);
-          if (Math.abs(p * 100 - pct) > 0.6) continue;
-          const mixed: Lab = [B[0] + p * d[0], B[1] + p * d[1], B[2] + p * d[2]];
-          if (!near(mixed, ok.lab, 0.002)) continue;
-          for (const a of values[i]!.names) for (const b of values[j]!.names) out.push(`${a} ${pct}% ${b}`);
-        }
-      }
-      return out.slice(0, 48);
+      return ok && values ? decomposeColour(ok.lab, ok.alpha, values) : [];
     };
     const COLOUR_RE = /(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\([^)]*\)|#[0-9a-f]{3,8}\b/i;
     const alphaOf = (c: string): number => {
@@ -292,5 +270,5 @@ export async function measureDomInventory(page: Page, fullPage = true): Promise<
       });
     }
     return out;
-  }, !fullPage) as unknown as Promise<ElementRecord[]>;
+  }, { viewportOnly: !fullPage, decomposeSource: decomposeColour.toString() }) as unknown as Promise<ElementRecord[]>;
 }
