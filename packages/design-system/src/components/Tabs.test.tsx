@@ -384,3 +384,16 @@ describe('TabsList actions', () => {
     expect(strip).toContain('border-b');
   });
 });
+
+describe('segmented tabs on the control scale', () => {
+  it('take the control step for type as well as height, over the font setting', () => {
+    render(
+      <Tabs defaultValue="a" variant="segmented" font="mono">
+        <TabsList label="View"><TabsTab value="a">A</TabsTab></TabsList>
+      </Tabs>,
+    );
+    const tokens = screen.getByRole('tab', { name: 'A' }).className.split(/\s+/);
+    expect(tokens).toContain('text-control');
+    expect(tokens).not.toContain('text-xs');
+  });
+});
