@@ -185,6 +185,7 @@ function renderReviewHtml(data: ReturnType<typeof buildReviewData>): string {
       <label class="flex items-center gap-2 font-mono text-xs"><span data-ctl="candidate-label">candidate</span>
         <select data-ctl="candidate" class="border border-neutral-400 bg-white px-2 py-1"></select></label>
       <div data-ctl="filters" class="flex flex-wrap items-center gap-2 font-mono text-xs"></div>
+      <div data-ctl="level" role="group" aria-label="Level" class="ml-auto flex border border-neutral-400 font-mono text-xs"></div>
     </div>
   </header>
   <main class="mx-auto max-w-[1600px] px-4 py-4">
@@ -228,7 +229,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
     mode: 'compare',
     root: D.variants[0].id,
     candidate: (D.variants[1] || D.variants[0]).id,
-    level: 'all',
+    level: [...new Set(D.views.map((v) => v.level))][0],
     weight: 'all',
     width: 'all',
     view: null,
@@ -243,6 +244,8 @@ const REVIEW_SCRIPT = String.raw`(() => {
     const params = new URLSearchParams(location.hash.slice(1));
     for (const k of ['mode', 'root', 'candidate', 'level', 'weight', 'width']) if (params.get(k)) S[k] = params.get(k);
     S.view = params.get('view') || null;
+    const levels = [...new Set(D.views.map((v) => v.level))];
+    if (!levels.includes(S.level)) S.level = levels[0];
     if (S.mode === 'compare' && S.candidate === S.root) S.candidate = D.variants.find((v) => v.id !== S.root)?.id ?? S.root;
   }
   readHash();
@@ -266,7 +269,10 @@ const REVIEW_SCRIPT = String.raw`(() => {
     $('[data-ctl=root]').innerHTML = D.variants.map((v) => opt(v, S.root)).join('');
     $('[data-ctl=candidate]').innerHTML = D.variants.map((v) => opt(v, S.candidate, S.mode === 'compare' ? S.root : null)).join('');
     const axis = (name) => ['all', ...new Set(D.views.map((v) => v[name]))];
-    $('[data-ctl=filters]').innerHTML = ['level', 'weight', 'width'].map((name) => {
+    // The Level is the page's theme switch: top right, one at a time.
+    $('[data-ctl=level]').innerHTML = [...new Set(D.views.map((v) => v.level))].map((l) =>
+      '<button type="button" data-level="' + esc(l) + '" aria-pressed="' + (S.level === l) + '" class="cursor-pointer px-3 py-1 aria-pressed:bg-neutral-900 aria-pressed:text-white">' + esc(l) + '</button>').join('');
+    $('[data-ctl=filters]').innerHTML = ['weight', 'width'].map((name) => {
       const values = axis(name);
       if (values.length <= 2) return '';
       return '<span class="flex border border-neutral-400">' + values.map((v) =>
@@ -484,6 +490,15 @@ const REVIEW_SCRIPT = String.raw`(() => {
     const t = e.target.closest('button');
     if (!t) return;
     if (t.dataset.mode) { S.mode = t.dataset.mode; S.group = null; }
+    else if (t.dataset.level) {
+      // An open view stays open: the same sample, width and weight on the other Level.
+      if (S.view) {
+        const v = D.views.find((x) => x.key === S.view);
+        const twin = v && D.views.find((x) => x.sample === v.sample && x.width === v.width && x.weight === v.weight && x.level === t.dataset.level);
+        S.view = twin ? twin.key : null;
+      }
+      S.level = t.dataset.level;
+    }
     else if (t.dataset.filter) S[t.dataset.filter] = t.dataset.value;
     else if (t.dataset.open) { S.view = t.dataset.open; S.group = null; scrollTo({ top: 0 }); }
     else if (t.dataset.nav === 'index') S.view = null;
