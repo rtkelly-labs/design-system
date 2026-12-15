@@ -191,7 +191,12 @@ export function colourCause(before: readonly string[] | undefined, after: readon
   if (before[0] === '~derived' || after[0] === '~derived') return { cause: 'derived' };
   const shared = before.find((r) => after.includes(r));
   if (shared) return { cause: 'value', token: shared };
-  return { cause: 'switch', token: `${before[0]} → ${after[0]}` };
+  // Several tokens share a colour: name the switch by a pair from one family
+  // (intent-danger → intent-success), not whichever role sorts first.
+  const family = (r: string) => r.replace(/-[^-]+$/, '');
+  const pair = before.flatMap((b) => after.filter((a) => family(a) === family(b) && !a.startsWith('palette-')).map((a) => [b, a] as const)).find(([b]) => b.startsWith('intent-'))
+    ?? before.flatMap((b) => after.filter((a) => family(a) === family(b) && !a.startsWith('palette-')).map((a) => [b, a] as const))[0];
+  return { cause: 'switch', token: pair ? `${pair[0]} → ${pair[1]}` : `${before[0]} → ${after[0]}` };
 }
 
 /**

@@ -58,5 +58,6 @@ blind there (an SVG chart, a canvas). A view with no pixel capture on a side is
 
 `buildReviewData` returns `coverage` per pair: views compared, views on one side
 only (added or removed), views that failed to capture, and views without pixels.
-`schemaVersion` 2 marks captures with components and token roles. The evaluation
-captures a schema 1 run again rather than scoring it without causes.
+`schemaVersion` 2 marks captures with components and token roles, 3 with mixes and
+alphas decomposed. The evaluation captures an older run again rather than scoring
+it with stale causes.

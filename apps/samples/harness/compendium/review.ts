@@ -27,8 +27,8 @@ import { comparePixels, maskOverlay, PIXEL_MEASURES, type PixelComparison, type 
 import { encodePng, readPng, type Rgba } from './png.ts';
 
 export interface ReviewManifest {
-  /** 2: inventories carry components and token roles. */
-  schemaVersion: 1 | 2;
+  /** 2: inventories carry components and token roles; 3: mixes and alphas decomposed into tokens. */
+  schemaVersion: 1 | 2 | 3;
   variants: readonly VariantMetadata[];
   plates: readonly PlateRecord[];
 }
@@ -42,7 +42,7 @@ const viewKey = (p: PlateRecord) => [p.sample, p.pathId, p.level, p.widthId, p.w
 
 export function writeReviewManifest(outDir: string, variants: readonly VariantMetadata[], plates: readonly PlateRecord[]): string {
   const file = path.join(outDir, 'review', 'manifest.json');
-  const manifest: ReviewManifest = { schemaVersion: 2, variants, plates };
+  const manifest: ReviewManifest = { schemaVersion: 3, variants, plates };
   writeFileSync(file, `${JSON.stringify(manifest, null, 1)}\n`, 'utf8');
   return file;
 }
@@ -489,7 +489,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
     if (cv.candidateOnly.length) parts.push(cv.candidateOnly.length + ' only in the candidate (added)');
     if (cv.failed.length) parts.push(cv.failed.length + ' failed to capture');
     if (cv.noPixels.length) parts.push(cv.noPixels.length + ' without a pixel capture (pixel measures read –)');
-    if (D.schemaVersion !== 2) parts.push('captured before token attribution: causes are unavailable');
+    if (D.schemaVersion < 2) parts.push('captured before token attribution: causes are unavailable');
     return parts.length ? '<p class="mt-0 mb-3 border-l-4 border-amber-600 bg-white px-2 py-1 font-mono text-xs">Not compared: ' + esc(parts.join(' · ')) + '</p>' : '';
   }
   function renderIndex() {
