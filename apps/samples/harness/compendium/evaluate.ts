@@ -21,7 +21,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { buildReviewData, readReviewManifest } from './review.ts';
+import { buildReviewData, causesOf, readReviewManifest } from './review.ts';
 
 export interface EvalCase {
   id: string;
@@ -34,6 +34,12 @@ export interface EvalCase {
   /** True when the PR certainly draws differently inside `changes`, so silence there is a miss. */
   mustChange: boolean;
   why: string;
+  /**
+   * What attribution should say inside the allowed area: colour changes are token
+   * values changing (no switches, nothing off-token), and, where the PR names them,
+   * only these tokens.
+   */
+  attribution?: { tokens?: readonly string[] };
 }
 
 /** A chain of consecutive main commits, so six builds cover five cases. */
@@ -64,6 +70,7 @@ export const EVAL_CASES: readonly EvalCase[] = [
     changes: { level: 'sketch' },
     mustChange: true,
     why: "Sketch's secondary, tertiary and warning colours changed; the component edits are comments.",
+    attribution: { tokens: ['accent-secondary', 'accent-tertiary', 'intent-warning'] },
   },
   {
     id: 'pr505',
@@ -73,6 +80,7 @@ export const EVAL_CASES: readonly EvalCase[] = [
     changes: { level: 'midnight' },
     mustChange: true,
     why: "Midnight's colours changed throughout; sketch's edits are comments.",
+    attribution: {},
   },
   {
     id: 'pr506',
@@ -100,6 +108,17 @@ export interface ViewScore {
   de2000: number;
   /** Share of the deltaE pixels outside every element box. */
   outside: number;
+  /** False when either side has no pixel capture: the pixel detectors did not compare this view. */
+  pixels: boolean;
+}
+
+export interface Attribution {
+  values: [string, number][];
+  switches: [string, number][];
+  offToken: number;
+  derived: number;
+  verdict: 'right' | 'wrong' | 'unchecked';
+  why: string;
 }
 
 export interface CaseScore {
@@ -112,6 +131,9 @@ export interface CaseScore {
   blindSpots: string[];
   /** Element change with no visible pixel. */
   invisible: string[];
+  /** Views the pixel detectors could not compare (no capture on a side). */
+  notCompared: string[];
+  attribution?: Attribution;
   scores: ViewScore[];
 }
 
@@ -120,10 +142,12 @@ const metricOf = (s: ViewScore, d: Detector) => (d === 'element' ? s.element : s
 export function scoreCase(c: EvalCase, scores: readonly ViewScore[]): CaseScore {
   const detectors = Object.fromEntries(
     DETECTORS.map((d) => {
-      const flagged = scores.filter((s) => s.allowed && metricOf(s, d) > 0).length;
-      const falseAlarms = scores.filter((s) => !s.allowed && metricOf(s, d) > 0).length;
+      // A pixel detector reads nothing where it had no pixels: those views are not compared, not quiet.
+      const seen = d === 'element' ? scores : scores.filter((s) => s.pixels);
+      const flagged = seen.filter((s) => s.allowed && metricOf(s, d) > 0).length;
+      const falseAlarms = seen.filter((s) => !s.allowed && metricOf(s, d) > 0).length;
       // Views that visibly changed (deltaE, the colour reference) that this detector reads as zero.
-      const unseen = scores.filter((s) => s.deltaE > 0 && metricOf(s, d) === 0).length;
+      const unseen = seen.filter((s) => s.deltaE > 0 && metricOf(s, d) === 0).length;
       const verdict =
         falseAlarms > 0 ? 'false alarm' : c.mustChange ? (flagged > 0 ? 'caught' : 'missed') : flagged > 0 ? 'caught' : 'quiet';
       return [d, { flagged, falseAlarms, unseen, verdict }];
@@ -135,7 +159,8 @@ export function scoreCase(c: EvalCase, scores: readonly ViewScore[]): CaseScore 
     views: scores.length,
     detectors,
     blindSpots: scores.filter((s) => s.deltaE > 0 && s.element === 0).map((s) => s.view),
-    invisible: scores.filter((s) => s.element > 0 && s.deltaE === 0).map((s) => s.view),
+    invisible: scores.filter((s) => s.pixels && s.element > 0 && s.deltaE === 0).map((s) => s.view),
+    notCompared: scores.filter((s) => !s.pixels).map((s) => s.view),
     scores: [...scores],
   };
 }
@@ -161,6 +186,40 @@ export function allowedIn(c: EvalCase, sample: string, level: string): boolean {
   return true;
 }
 
+/** Sum the design-system causes over the allowed views, and check them against what the PR changed. */
+export function judgeAttribution(c: EvalCase, causes: readonly ReturnType<typeof causesOf>[]): Attribution | undefined {
+  if (!c.attribution) return undefined;
+  const add = (into: Map<string, number>, from: [string, number][]) => from.forEach(([k, n]) => into.set(k, (into.get(k) ?? 0) + n));
+  const values = new Map<string, number>();
+  const switches = new Map<string, number>();
+  let offToken = 0;
+  let derived = 0;
+  for (const k of causes) {
+    add(values, k.values);
+    add(switches, k.switches);
+    offToken += k.offToken;
+    derived += k.derived;
+  }
+  const sorted = (m: Map<string, number>) => [...m].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+  const wrong: string[] = [];
+  if (values.size === 0) wrong.push('no token value change found');
+  if (switches.size) wrong.push(`${switches.size} token switch(es) where only values changed`);
+  if (offToken) wrong.push(`${offToken} off-token colour change(s)`);
+  const allowed = c.attribution.tokens;
+  if (allowed) {
+    const stray = [...values.keys()].filter((t) => !allowed.includes(t));
+    if (stray.length) wrong.push(`tokens the PR did not change: ${stray.join(', ')}`);
+  }
+  return {
+    values: sorted(values),
+    switches: sorted(switches),
+    offToken,
+    derived,
+    verdict: wrong.length ? 'wrong' : 'right',
+    why: wrong.join('; ') || 'colour changes are token values changing, on the tokens the PR changed',
+  };
+}
+
 /** Score one finished capture: its root is `base`, its candidate `head`. */
 export function scoreCapture(c: EvalCase, outDir: string): CaseScore {
   const manifest = readReviewManifest(outDir);
@@ -168,9 +227,11 @@ export function scoreCapture(c: EvalCase, outDir: string): CaseScore {
   const [base, head] = data.variants.map((v) => v.id);
   const pair = data.comparisons[`${base}>${head}`] ?? {};
   const scores: ViewScore[] = [];
+  const causes: ReturnType<typeof causesOf>[] = [];
   for (const v of data.views) {
     const cmp = pair[v.key];
     if (!cmp) continue;
+    if (allowedIn(c, v.sample, v.level)) causes.push(cmp.causes);
     scores.push({
       view: `${v.sample} · ${v.level}`,
       sample: v.sample,
@@ -182,10 +243,13 @@ export function scoreCapture(c: EvalCase, outDir: string): CaseScore {
       deltaE: cmp.px?.deltaE ?? 0,
       de2000: cmp.px?.de2000 ?? 0,
       outside: cmp.px?.outside ?? 0,
+      pixels: Boolean(cmp.px),
     });
   }
   scores.sort((a, b) => a.view.localeCompare(b.view));
-  return scoreCase(c, scores);
+  const result = scoreCase(c, scores);
+  const attribution = judgeAttribution(c, causes);
+  return attribution ? { ...result, attribution } : result;
 }
 
 const pct = (x: number) => `${(x * 100).toFixed(x > 0 && x < 0.001 ? 3 : 1)}%`;
@@ -204,6 +268,16 @@ export function renderMarkdown(results: readonly CaseScore[]): string {
       `| ${r.title} | ${r.views} | ${cell(r.detectors.element)} | ${cell(r.detectors.yiq)} | ${cell(r.detectors.yiq01)} | ${cell(r.detectors.deltaE)} | ${cell(r.detectors.de2000)} | ${r.blindSpots.length} | ${r.invisible.length} |`,
     );
   }
+  const judged = results.filter((r) => r.attribution);
+  if (judged.length) {
+    lines.push('', '## Attribution: does the diff name the right cause?', '', '| Case | Verdict | Token values changed | Switches | Off-token | Derived | Why |', '|---|---|---|---|---|---|---|');
+    for (const r of judged) {
+      const a = r.attribution!;
+      lines.push(`| ${r.title} | ${a.verdict} | ${a.values.slice(0, 6).map(([t, n]) => `${t} ×${n}`).join(', ')}${a.values.length > 6 ? ` (+${a.values.length - 6})` : ''} | ${a.switches.length} | ${a.offToken} | ${a.derived} | ${a.why} |`);
+    }
+  }
+  const uncompared = results.filter((r) => r.notCompared.length);
+  for (const r of uncompared) lines.push('', `**${r.title}:** ${r.notCompared.length} view(s) had no pixel capture and were not compared by the pixel detectors.`);
   for (const r of results) {
     const moved = r.scores.filter((s) => s.element > 0 || s.yiq > 0 || s.deltaE > 0);
     if (moved.length === 0) continue;
@@ -226,7 +300,10 @@ export async function runEvaluation(argv: readonly string[], repo: string): Prom
   const results: CaseScore[] = [];
   for (const c of cases) {
     const dir = path.join(out, c.id);
-    if (!existsSync(path.join(dir, 'review', 'manifest.json'))) {
+    // A capture from before token attribution (schema 1) has no roles to score: capture again.
+    const manifestFile = path.join(dir, 'review', 'manifest.json');
+    const stale = existsSync(manifestFile) && readReviewManifest(dir).schemaVersion !== 2;
+    if (!existsSync(manifestFile) || stale) {
       console.log(`eval ${c.id}: capturing ${c.base} → ${c.head}`);
       execFileSync(
         process.execPath,
