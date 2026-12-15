@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deflateSync } from 'node:zlib';
-import { decodePng, type Rgba } from './png.ts';
-import { comparePixels } from './pixels.ts';
+import { decodePng, encodePng, type Rgba } from './png.ts';
+import { comparePixels, deltaE2000Lab, maskOverlay, type Lab } from './pixels.ts';
 
 type Rgb = readonly [number, number, number];
 
@@ -81,7 +81,7 @@ test('the decoder reads back every scanline filter exactly', () => {
 
 test('A/A reads zero on every detector', () => {
   const img = image(40, 30, PAPER, [{ x: 5, y: 5, w: 10, h: 10, c: [0, 0, 0] }]);
-  assert.deepEqual(comparePixels(img, img), { yiq: 0, deltaE: 0, outside: 0, extent: null });
+  assert.deepEqual(comparePixels(img, img), { yiq: 0, yiq01: 0, deltaE: 0, de2000: 0, outside: 0, extent: null });
 });
 
 test('a hue swap at similar luminance passes YIQ and is caught by deltaE (the #497 miss)', () => {
@@ -93,10 +93,15 @@ test('a hue swap at similar luminance passes YIQ and is caught by deltaE (the #4
   assert.deepEqual(r.extent, [0, 0, 20, 20]);
 });
 
-test('a difference below one just-noticeable step counts on neither', () => {
+test('a lightness step below one just-noticeable difference counts on none', () => {
   const before = image(10, 10, [200, 200, 200]);
-  const after = image(10, 10, [205, 200, 200]);
-  assert.deepEqual(comparePixels(before, after), { yiq: 0, deltaE: 0, outside: 0, extent: null });
+  const after = image(10, 10, [202, 202, 202]);
+  assert.deepEqual(comparePixels(before, after), { yiq: 0, yiq01: 0, deltaE: 0, de2000: 0, outside: 0, extent: null });
+});
+
+test('a faint tint on grey counts on CIEDE2000 alone: it weighs near-neutral hue more than CIE76 does', () => {
+  const r = comparePixels(image(10, 10, [200, 200, 200]), image(10, 10, [205, 200, 200]));
+  assert.deepEqual([r.yiq, r.yiq01, r.deltaE, r.de2000], [0, 0, 0, 1]);
 });
 
 test('outside is the share of changed pixels no reported box explains', () => {
@@ -116,4 +121,36 @@ test('area only one render covers counts as changed', () => {
   assert.equal(r.yiq, 0.5);
   assert.equal(r.deltaE, 0.5);
   assert.deepEqual(r.extent, [0, 10, 10, 10]);
+});
+
+test('CIEDE2000 matches the published reference pairs (Sharma, Wu and Dalal 2005)', () => {
+  const cases: readonly [Lab, Lab, number][] = [
+    [[50, 2.6772, -79.7751], [50, 0, -82.7485], 2.0425],
+    [[50, 3.1571, -77.2803], [50, 0, -82.7485], 2.8615],
+    [[50, 2.5, 0], [56, -27, -3], 31.903],
+    [[50, -0.001, 2.49], [50, 0.0009, -2.49], 4.8045],
+    [[60.2574, -34.0099, 36.2677], [60.4626, -34.1751, 39.4387], 1.2644],
+    [[90.8027, -2.0831, 1.441], [91.1528, -1.6435, 0.0447], 1.4441],
+  ];
+  for (const [a, b, want] of cases) assert.equal(Math.round(deltaE2000Lab(a, b) * 1e4) / 1e4, want);
+});
+
+test('a hue swap counts on both ΔE measures and on YIQ 0.1, not on YIQ 0.2', () => {
+  const before = image(40, 40, PAPER, [{ x: 0, y: 0, w: 20, h: 20, c: [236, 72, 153] }]);
+  const after = image(40, 40, PAPER, [{ x: 0, y: 0, w: 20, h: 20, c: [220, 38, 38] }]);
+  const r = comparePixels(before, after);
+  assert.deepEqual([r.yiq, r.yiq01, r.deltaE, r.de2000], [0, 0.25, 0.25, 0.25]);
+});
+
+test('masks mark each measure and the overlay encodes as a PNG that reads back', () => {
+  const before = image(8, 8, PAPER);
+  const after = image(8, 8, PAPER, [{ x: 3, y: 3, w: 1, h: 1, c: [0, 0, 0] }]);
+  const r = comparePixels(before, after, [], { masks: true });
+  assert.equal(r.masks!.bits[3 * 8 + 3], 15);
+  const overlay = maskOverlay(r.masks!, 'de2000');
+  const back = decodePng(encodePng(8, 8, overlay));
+  // The changed pixel grows by one on every side: a 3×3 block.
+  let painted = 0;
+  for (let i = 3; i < back.data.length; i += 4) if (back.data[i]) painted += 1;
+  assert.equal(painted, 9);
 });
