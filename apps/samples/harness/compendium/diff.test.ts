@@ -68,11 +68,26 @@ test('the order is the same whatever order the elements were captured in', () =>
 });
 
 test('similar changes collapse into one group', () => {
-  const root = [0, 1, 2, 3].map((i) => el(`li:${i + 1}`, at(0, i * 60, 200, 50), { sh: 'shadow' }));
+  const root = [0, 1, 2, 3].map((i) => el(`li:${i + 1}`, at(0, i * 60, 200, 50), { sh: 'rgb(0, 0, 0) 4px 4px 0px 0px' }));
   const candidate = root.map((e) => ({ ...e, s: { ...e.s, sh: '' } }));
   const result = compareInventories(root, candidate, VIEW);
   assert.equal(result.groups.length, 1);
   assert.equal(result.groups[0]!.count, 4);
+});
+
+test('a shadow that paints nothing is no shadow', () => {
+  const candidate = structuredClone(page);
+  candidate[2]!.s.sh = 'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px';
+  assert.equal(compareInventories(page, candidate, VIEW).changes.length, 0);
+});
+
+test('a container that resized because its content changed is reflow; the content carries the change', () => {
+  const root = [el('main:1', at(0, 0, 1280, 800)), el('main:1>button:1', at(20, 20, 120, 52), { bw: '2 2 2 2' })];
+  const candidate = [el('main:1', at(0, 0, 1280, 788)), el('main:1>button:1', at(20, 20, 120, 40), { bw: '2 2 2 2' })];
+  const result = compareInventories(root, candidate, VIEW);
+  assert.equal(result.counts.resized, 1);
+  assert.equal(result.counts.moved, 1);
+  assert.equal(result.changes[0]!.path, 'main:1>button:1');
 });
 
 test('bands are the design system defaults', () => {
