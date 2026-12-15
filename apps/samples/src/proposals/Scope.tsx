@@ -42,11 +42,24 @@ export function Metric({ label, value, note }: { label: string; value: string; n
   );
 }
 
-export function ProposalPage({ title, question, children }: { title: string; question: ReactNode; children: ReactNode }) {
+/** A proposal page; once its question is settled it says so, and keeps only what was chosen. */
+export function ProposalPage({
+  title,
+  question,
+  status = 'open',
+  children,
+}: {
+  title: string;
+  question: ReactNode;
+  status?: 'open' | 'decided';
+  children: ReactNode;
+}) {
   return (
     <main id="main-content" className="mx-auto flex max-w-7xl flex-col gap-8 px-4 pt-8 pb-16 md:px-6">
       <header>
-        <p className="m-0 font-mono text-xs font-bold uppercase tracking-widest text-content-muted">Proposal · not in the package</p>
+        <p className="m-0 font-mono text-xs font-bold uppercase tracking-widest text-content-muted">
+          {status === 'decided' ? 'Decided · in the package' : 'Proposal · not in the package'}
+        </p>
         <h1 className="m-0 mt-1 font-display text-4xl font-extrabold uppercase">{title}</h1>
         <div className="mt-3 max-w-3xl text-content-secondary">{question}</div>
       </header>

@@ -30,24 +30,11 @@ const CANDIDATES: readonly Candidate[] = [
     ink: shipped,
   },
   {
-    id: 'orange-ink',
-    title: 'Before: orange ink',
-    why: 'The palette orange, warning until design-system pull request 504. Dark enough to read on paper, which is what turns it brown.',
-    ink: sketch.palette.orange,
-  },
-  {
     id: 'highlighter',
     title: 'Highlighter',
     why: 'Warning becomes a ground. Body text sits on a highlighter stroke; the ink is kept only for icons and rules.',
     ink: shipped,
     fill: WARNING_FILLS.highlighter,
-  },
-  {
-    id: 'marker',
-    title: 'Orange marker',
-    why: 'The same idea in the hue the role had before: an orange ground, with the orange ink kept for icons and rules.',
-    ink: sketch.palette.orange,
-    fill: WARNING_FILLS.marker,
   },
 ];
 
@@ -123,15 +110,15 @@ export default function SketchWarning() {
       question={
         <>
           <p className="m-0">
-            On paper, an orange dark enough to read as text is brown. It then sits close to danger and close to muted text,
-            so a warning reads as a quiet error. The shipped specimen is the installed warning; the others are the orange
-            it replaced and two grounds. Every specimen below is drawn on Sketch whatever Level the page is on, and every
+            Decided in design-system pull request 504: the ink is yellow, not orange. On paper, an orange dark enough to
+            read as text is brown, close to danger and to muted text. Still open: whether warning also gets a ground, a
+            highlighter behind the text. Every specimen below is drawn on Sketch whatever Level the page is on, and every
             number is measured from the values shown.
           </p>
         </>
       }
     >
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-6 md:grid-cols-2">
         {CANDIDATES.map((candidate) => (
           <Specimen key={candidate.id} candidate={candidate} />
         ))}

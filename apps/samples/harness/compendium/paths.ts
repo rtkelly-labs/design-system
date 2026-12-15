@@ -528,11 +528,11 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     ],
   },
   {
-    slug: 'proposal-sketch-accents',
+    slug: 'proposal-accents',
     paths: [
       {
         id: 'default',
-        label: 'proposal-sketch-accents',
+        label: 'proposal-accents',
         description: 'The whole page as it loads: a static page with no interactive states.',
         kind: 'default',
         fullPage: true,
