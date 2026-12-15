@@ -6,7 +6,7 @@
  * visibility, and two animation frames for layout settlement.
  */
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { chromium } from 'playwright';
@@ -24,6 +24,7 @@ import {
   type WeightValue,
   type WidthPresetId,
 } from './layout.ts';
+import { measureDomInventory } from './inventory.ts';
 import { pathsForSample } from './paths.ts';
 
 export interface ServedVariant {
@@ -624,6 +625,12 @@ async function clearAlignmentOverlays(page: Page): Promise<void> {
 export async function captureAllPlates(browser: Browser, options: CaptureOptions): Promise<PlateRecord[]> {
   const wantDetail = options.edition === 'detail' || options.edition === 'both';
   const wantSummary = options.edition === 'summary' || options.edition === 'both';
+  const wantReview = options.edition === 'review';
+  const reviewDir = path.join(options.outDir, 'review');
+  if (wantReview) {
+    mkdirSync(path.join(reviewDir, 'plates'), { recursive: true });
+    mkdirSync(path.join(reviewDir, 'inventory'), { recursive: true });
+  }
 
   const platesDir = path.join(options.outDir, 'plates');
   const summaryPlatesDir = path.join(options.outDir, 'plates-summary');
@@ -657,7 +664,7 @@ export async function captureAllPlates(browser: Browser, options: CaptureOptions
         const meta = sampleMeta.get(slug);
         if (!meta) throw new Error(`Unknown sample slug "${slug}"`);
         const allPaths = pathsForSample(slug);
-        const paths = options.edition === 'summary' ? allPaths.filter((p) => p.id === 'default') : allPaths;
+        const paths = options.edition === 'summary' || wantReview ? allPaths.filter((p) => p.id === 'default') : allPaths;
 
         for (const p of paths) {
           const isSummaryPlate =
@@ -704,6 +711,22 @@ export async function captureAllPlates(browser: Browser, options: CaptureOptions
                   }
                   record.facts = await measureDomFacts(page, p.fullPage ?? false);
                   record.alignment = await measureDomAlignment(page);
+
+                  if (wantReview) {
+                    // Inventory and image come from the same settled page, before any overlay is drawn.
+                    const inventory = await measureDomInventory(page, p.fullPage ?? false);
+                    writeFileSync(path.join(reviewDir, 'inventory', `${baseName}.json`), JSON.stringify(inventory));
+                    record.inventoryPath = path.posix.join('review', 'inventory', `${baseName}.json`);
+                    await page.screenshot({
+                      path: path.join(reviewDir, 'plates', summaryFile),
+                      type: 'jpeg',
+                      quality: 85,
+                      scale: 'css',
+                      fullPage: p.fullPage ?? false,
+                      animations: 'disabled',
+                    });
+                    record.reviewImagePath = path.posix.join('review', 'plates', summaryFile);
+                  }
 
                   if (isSummaryPlate) {
                     await page.screenshot({
