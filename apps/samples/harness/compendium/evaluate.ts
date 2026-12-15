@@ -180,11 +180,11 @@ export function scoreCase(c: EvalCase, scores: readonly ViewScore[]): CaseScore 
  * A change to one Level shows on these under either page Level. Found by the
  * first evaluation run, where all three detectors flagged them on the "wrong"
  * Level and the sources (cards.tsx, proposals/Scope.tsx) confirmed why.
+ * `proposal-accents`, once decided, draws on the page's own Level and is not here.
  */
 export const PINS_OWN_LEVELS: ReadonlySet<string> = new Set([
   'card-levels',
   'proposal-presentations',
-  'proposal-sketch-accents',
   'proposal-sketch-warning',
 ]);
 
