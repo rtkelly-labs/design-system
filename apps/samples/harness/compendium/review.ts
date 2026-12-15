@@ -16,13 +16,15 @@
  * (`compareInventories`), so the page is deterministic: the same capture gives
  * the same ranking. The page only filters and draws.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { compareInventories, PROP_LABEL, type PlateComparison } from './diff.ts';
 import { inlineStyles } from './html.ts';
 import { FLAG, type ElementRecord } from './inventory.ts';
 import type { PlateRecord, VariantMetadata } from './layout.ts';
+import { comparePixels, type PixelComparison } from './pixels.ts';
+import { readPng, type Rgba } from './png.ts';
 
 export interface ReviewManifest {
   schemaVersion: 1;
@@ -48,10 +50,11 @@ export function readReviewManifest(outDir: string): ReviewManifest {
   return JSON.parse(readFileSync(path.join(outDir, 'review', 'manifest.json'), 'utf8')) as ReviewManifest;
 }
 
-function compactComparison(c: PlateComparison) {
+function compactComparison(c: PlateComparison, px: PixelComparison | null) {
   const changes = c.changes.slice(0, MAX_CHANGES);
   return {
     share: c.share,
+    px,
     sig: c.significance,
     counts: c.counts,
     total: c.changes.length,
@@ -94,6 +97,21 @@ export function buildReviewData(outDir: string, manifest: ReviewManifest) {
     return { strong: pick(FLAG.strong), framed: pick(FLAG.framed), shadow: pick(FLAG.shadow), upper: pick(FLAG.upper) };
   };
 
+  // Decoded renders are large: keep only the pair being compared.
+  const pngs = new Map<string, Rgba>();
+  const pngOf = (p: PlateRecord): Rgba | null => {
+    if (!p.pixelPath) return null;
+    const file = path.join(outDir, p.pixelPath);
+    if (!existsSync(file)) return null;
+    let img = pngs.get(file);
+    if (!img) {
+      if (pngs.size >= 2) pngs.clear();
+      img = readPng(file);
+      pngs.set(file, img);
+    }
+    return img;
+  };
+
   const ids = manifest.variants.map((v) => v.id);
   const comparisons: Record<string, Record<string, ReturnType<typeof compactComparison>>> = {};
   for (const rootId of ids) {
@@ -109,7 +127,12 @@ export function buildReviewData(outDir: string, manifest: ReviewManifest) {
         if (!ia || !ib) continue;
         const height = Math.max(a.viewportHeight, ...ia.map((e) => e.r[1] + e.r[3]), ...ib.map((e) => e.r[1] + e.r[3]));
         const bounded = { width: a.viewportWidth, height: a.viewportHeight >= height ? a.viewportHeight : height };
-        pair[v.key] = compactComparison(compareInventories(ia, ib, bounded));
+        const c = compareInventories(ia, ib, bounded);
+        // Every box the inventory reported, on either side: pixels inside one are explained.
+        const boxes = c.changes.flatMap((x) => [x.root, x.candidate]).filter((r): r is NonNullable<typeof r> => Boolean(r));
+        const pa = pngOf(a);
+        const pb = pa && pngOf(b);
+        pair[v.key] = compactComparison(c, pa && pb ? comparePixels(pa, pb, boxes) : null);
       }
       comparisons[`${rootId}>${candId}`] = pair;
     }
@@ -430,6 +453,9 @@ const REVIEW_SCRIPT = String.raw`(() => {
     detail.innerHTML = navBar(v, orderedViews()) +
       '<div class="mb-3 flex flex-wrap items-center gap-3">' + sigChip(c.sig) +
       '<span class="font-mono text-sm font-bold">' + pct(c.share) + ' of the screen changed</span>' + toggles(S.kinds, kinds, 'kinds') + '</div>' +
+      // The pixel detectors, beside the element diff: what each sees, and what no reported element explains.
+      (c.px ? '<p class="mt-0 mb-3 font-mono text-xs text-neutral-600">pixels changed · colour (ΔE &gt; 2.3) ' + pct(c.px.deltaE) +
+        ' · luminance rule (YIQ 0.2) ' + pct(c.px.yiq) + ' · outside every element box ' + pct(c.px.outside) + ' of those</p>' : '') +
       '<div class="grid gap-4 lg:grid-cols-2">' +
       '<figure class="m-0 min-w-0"><figcaption class="mb-1 font-mono text-xs font-bold">ROOT · ' + esc(nameOf(S.root)) + '</figcaption>' + stage(a, rootBoxes) + '</figure>' +
       '<figure class="m-0 min-w-0"><figcaption class="mb-1 flex flex-wrap items-center gap-2 font-mono text-xs"><b>CANDIDATE · ' + esc(nameOf(S.candidate)) + '</b>' +

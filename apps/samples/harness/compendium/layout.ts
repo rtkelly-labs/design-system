@@ -129,6 +129,8 @@ export interface PlateRecord {
   /** Review edition: a clean 1x JPEG (no overlays) and the element inventory beside it. */
   reviewImagePath?: string;
   inventoryPath?: string;
+  /** Review edition: the same render as a lossless PNG, for the pixel detectors. */
+  pixelPath?: string;
   /** DOM facts measured at capture time right before screenshotting. */
   facts?: PlateFacts;
   /** Horizontal control/label alignment measurements captured from the DOM. */
