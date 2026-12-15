@@ -443,11 +443,22 @@ const REVIEW_SCRIPT = String.raw`(() => {
     if (S.pane === 'candidate') right = stage(b, candBoxes);
     else {
       const under = '<img src="' + esc(a.img) + '" alt="" class="absolute inset-0 block h-auto w-full">';
+      // Swipe: the bar is on the image. Press or drag anywhere on it, or focus the handle and use the arrows.
+      // Root shows left of the bar, the candidate right of it.
       const over = S.pane === 'swipe'
-        ? '<div class="absolute inset-0 overflow-hidden" style="clip-path:inset(0 0 0 ' + S.mix + '%)"><img src="' + esc(b.img) + '" alt="" class="block h-auto w-full"></div>' +
-          '<div class="pointer-events-none absolute inset-y-0 w-0.5 bg-fuchsia-600" style="left:' + S.mix + '%"></div>'
-        : '<img src="' + esc(b.img) + '" alt="" class="absolute inset-0 block h-auto w-full" style="opacity:' + S.mix / 100 + '">';
-      right = '<div class="relative w-full leading-none"><img src="' + esc(a.img) + '" alt="" class="invisible block h-auto w-full">' + under + over + '</div>';
+        ? '<div data-clip class="absolute inset-0 overflow-hidden" style="clip-path:inset(0 0 0 ' + S.mix + '%)"><img src="' + esc(b.img) + '" alt="" class="block h-auto w-full"></div>' +
+          '<span class="pointer-events-none absolute top-2 left-2 bg-neutral-900 px-1.5 py-0.5 font-mono text-[10px] text-white">root</span>' +
+          '<span class="pointer-events-none absolute top-2 right-2 bg-fuchsia-700 px-1.5 py-0.5 font-mono text-[10px] text-white">candidate</span>' +
+          '<div data-handle role="slider" tabindex="0" aria-label="Swipe position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + S.mix + '" class="absolute inset-y-0 -ml-3 flex w-6 cursor-ew-resize justify-center outline-none focus-visible:outline-2 focus-visible:outline-fuchsia-600" style="left:' + S.mix + '%">' +
+          '<span class="h-full w-0.5 bg-fuchsia-600"></span>' +
+          '<span class="absolute top-1/2 -mt-4 flex h-8 w-6 items-center justify-center border border-fuchsia-600 bg-white font-mono text-[11px] leading-none text-fuchsia-700 shadow">◂▸</span></div>'
+        : '<img data-onion src="' + esc(b.img) + '" alt="" class="absolute inset-0 block h-auto w-full" style="opacity:' + S.mix / 100 + '">';
+      right = (S.pane === 'swipe'
+        ? '<div data-swipe class="relative w-full cursor-ew-resize touch-none leading-none select-none">'
+        : '<div class="relative w-full leading-none">') +
+        '<img src="' + esc(a.img) + '" alt="" class="invisible block h-auto w-full">' + under + over + '</div>' +
+        // Onion keeps a slider, under the image and as wide as it, so its position reads against the picture.
+        (S.pane === 'onion' ? '<input type="range" min="0" max="100" value="' + S.mix + '" data-mix aria-label="Candidate opacity" class="mt-2 block w-full">' : '');
     }
     const kinds = Object.fromEntries(Object.keys(KIND).map((k) => [k, { ...KIND[k], word: KIND[k].word + ' ' + c.counts[k] }]));
     detail.innerHTML = navBar(v, orderedViews()) +
@@ -461,7 +472,6 @@ const REVIEW_SCRIPT = String.raw`(() => {
       '<figure class="m-0 min-w-0"><figcaption class="mb-1 flex flex-wrap items-center gap-2 font-mono text-xs"><b>CANDIDATE · ' + esc(nameOf(S.candidate)) + '</b>' +
       '<span class="flex border border-neutral-400">' + ['candidate', 'swipe', 'onion'].map((m) =>
         '<button type="button" data-pane="' + m + '" aria-pressed="' + (S.pane === m) + '" class="cursor-pointer px-2 py-0.5 aria-pressed:bg-neutral-900 aria-pressed:text-white">' + (m === 'candidate' ? 'changes' : m) + '</button>').join('') + '</span>' +
-      (S.pane === 'candidate' ? '' : '<input type="range" min="0" max="100" value="' + S.mix + '" data-mix aria-label="' + (S.pane === 'swipe' ? 'Swipe position' : 'Candidate opacity') + '" class="w-40">') +
       '</figcaption>' + right + '</figure></div>' +
       '<div class="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">' +
       '<section><h3 class="mt-0 mb-2 font-mono text-xs font-bold tracking-wide">WHAT CHANGED · grouped, largest first' + (S.group != null ? ' · <button type="button" data-group="" class="cursor-pointer underline">show all</button>' : '') + '</h3>' +
@@ -542,13 +552,37 @@ const REVIEW_SCRIPT = String.raw`(() => {
     else return;
     render();
   });
+  // Moves the swipe bar or the onion opacity in place, without re-rendering.
+  function setMix(value) {
+    S.mix = Math.max(0, Math.min(100, Math.round(value * 10) / 10));
+    const clip = detail.querySelector('[data-clip]');
+    const handle = detail.querySelector('[data-handle]');
+    const onion = detail.querySelector('[data-onion]');
+    if (clip) clip.style.clipPath = 'inset(0 0 0 ' + S.mix + '%)';
+    if (handle) { handle.style.left = S.mix + '%'; handle.setAttribute('aria-valuenow', String(Math.round(S.mix))); }
+    if (onion) onion.style.opacity = S.mix / 100;
+  }
   document.addEventListener('input', (e) => {
-    if (!('mix' in e.target.dataset)) return;
-    S.mix = +e.target.value;
-    const fig = e.target.closest('figure');
-    const clip = fig.querySelector('[style*="clip-path"]');
-    if (clip) { clip.style.clipPath = 'inset(0 0 0 ' + S.mix + '%)'; fig.querySelector('.bg-fuchsia-600').style.left = S.mix + '%'; }
-    else { const over = fig.querySelectorAll('img')[2]; if (over) over.style.opacity = S.mix / 100; }
+    if ('mix' in e.target.dataset) setMix(+e.target.value);
+  });
+  // Press anywhere on the swipe image to put the bar there; keep pressing to drag it.
+  const fromPointer = (stage, e) => {
+    const r = stage.getBoundingClientRect();
+    setMix(((e.clientX - r.left) / r.width) * 100);
+  };
+  document.addEventListener('pointerdown', (e) => {
+    const stage = e.target.closest('[data-swipe]');
+    if (!stage || e.button !== 0) return;
+    e.preventDefault();
+    stage.setPointerCapture(e.pointerId);
+    fromPointer(stage, e);
+    const handle = stage.querySelector('[data-handle]');
+    if (handle) handle.focus({ preventScroll: true });
+    const move = (m) => fromPointer(stage, m);
+    const up = () => { stage.removeEventListener('pointermove', move); stage.removeEventListener('pointerup', up); stage.removeEventListener('pointercancel', up); };
+    stage.addEventListener('pointermove', move);
+    stage.addEventListener('pointerup', up);
+    stage.addEventListener('pointercancel', up);
   });
   // Hovering a listed element lights its box on both sides.
   document.addEventListener('mouseover', (e) => {
@@ -562,6 +596,14 @@ const REVIEW_SCRIPT = String.raw`(() => {
   });
   document.addEventListener('keydown', (e) => {
     if (e.target.matches('input, select')) return;
+    if ('handle' in e.target.dataset) {
+      const by = e.shiftKey ? 10 : 1;
+      if (e.key === 'ArrowLeft') setMix(S.mix - by);
+      else if (e.key === 'ArrowRight') setMix(S.mix + by);
+      else if (e.key === 'Home') setMix(0);
+      else if (e.key === 'End') setMix(100);
+      if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) { e.preventDefault(); return; }
+    }
     if (e.key === 'Escape' && S.view) { S.view = null; render(); }
     else if (S.view && (e.key === 'ArrowDown' || e.key === 'j')) step(1);
     else if (S.view && (e.key === 'ArrowUp' || e.key === 'k')) step(-1);
