@@ -32,8 +32,21 @@ export interface ElementStyle {
   fs: string;
 }
 
-/** Bit flags for the analysis layers; the same rules `measureDomFacts` counts by. */
-export const FLAG = { strong: 1, framed: 2, shadow: 4, upper: 8 } as const;
+/** Bit flags for the analysis layers; the same rules `measureDomFacts` counts by, plus off-token colour. */
+export const FLAG = { strong: 1, framed: 2, shadow: 4, upper: 8, offToken: 16 } as const;
+
+/** The style keys that carry a colour, and so have token roles. */
+export const COLOUR_KEYS = ['bc', 'bg', 'fg', 'sh'] as const;
+export type ColourKey = (typeof COLOUR_KEYS)[number];
+
+/**
+ * Which design-system tokens produce a drawn colour, resolved in the element's own
+ * Level scope. Names are `--ds-` tokens without the prefix (`accent-primary`), roles
+ * before palette entries. Several tokens can share one value, so this is a set.
+ * `[]` means off-token: a solid colour no token produces. `['~derived']` is a
+ * translucent colour that matches no token: an opacity modifier or a mix.
+ */
+export type TokenRoles = Partial<Record<ColourKey, string[]>>;
 
 export interface ElementRecord {
   /** Stable path from <body>, e.g. `main:1>header:1>button[button]:2`. */
@@ -45,6 +58,10 @@ export interface ElementRecord {
   s: ElementStyle;
   /** FLAG bits. */
   f: number;
+  /** The nearest `data-slot`, self or ancestor: the design-system part that drew it. Empty outside any. */
+  c?: string;
+  /** Token roles for each drawn colour. Absent in captures from before attribution. */
+  t?: TokenRoles;
 }
 
 /** Inventory every drawing element; a viewport plate records only what intersects the viewport. */
@@ -70,6 +87,60 @@ export async function measureDomInventory(page: Page, fullPage = true): Promise<
     document.body.appendChild(probe);
     strongBorder = getComputedStyle(probe).borderTopColor;
     probe.remove();
+
+    // Every --ds- custom property the page's stylesheets declare.
+    const tokenNames = new Set<string>();
+    const walk = (rules: CSSRuleList) => {
+      for (const r of Array.from(rules)) {
+        const style = (r as CSSStyleRule).style;
+        if (style) for (let i = 0; i < style.length; i += 1) if (style[i]!.startsWith('--ds-')) tokenNames.add(style[i]!);
+        const inner = (r as CSSGroupingRule).cssRules;
+        if (inner) walk(inner);
+      }
+    };
+    for (const sheet of Array.from(document.styleSheets)) {
+      try { walk(sheet.cssRules); } catch { /* a cross-origin sheet holds no tokens */ }
+    }
+    const sortedTokens = [...tokenNames].sort((a, b) => Number(a.startsWith('--ds-palette-')) - Number(b.startsWith('--ds-palette-')) || (a < b ? -1 : 1));
+
+    // Per Level scope (the nearest [data-theme]), each colour token as the browser computes it,
+    // so it matches an element's computed colours string for string.
+    const scopes = new Map<Element, Map<string, string[]>>();
+    const tokensIn = (scope: Element): Map<string, string[]> => {
+      let map = scopes.get(scope);
+      if (map) return map;
+      map = new Map();
+      const host = scope === document.documentElement ? document.body : scope;
+      const probe = document.createElement('span');
+      probe.style.display = 'none';
+      host.appendChild(probe);
+      const declared = getComputedStyle(scope);
+      for (const name of sortedTokens) {
+        const raw = declared.getPropertyValue(name).trim();
+        if (!raw || !CSS.supports('color', raw)) continue;
+        probe.style.color = `var(${name})`;
+        const computed = getComputedStyle(probe).color;
+        const list = map.get(computed) ?? [];
+        list.push(name.slice(5));
+        map.set(computed, list);
+      }
+      probe.remove();
+      scopes.set(scope, map);
+      return map;
+    };
+    const COLOUR_RE = /(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\([^)]*\)|#[0-9a-f]{3,8}\b/i;
+    const alphaOf = (c: string): number => {
+      const rgba = c.match(/^rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\s*\)$/);
+      if (rgba) return Number(rgba[1]);
+      const slash = c.match(/\/\s*([\d.]+)(%?)\s*\)$/);
+      return slash ? Number(slash[1]) / (slash[2] ? 100 : 1) : 1;
+    };
+    const rolesOf = (colour: string, el: Element): string[] => {
+      const map = tokensIn(el.closest('[data-theme]') ?? document.documentElement);
+      const hit = map.get(colour);
+      if (hit) return hit;
+      return alphaOf(colour) < 1 ? ['~derived'] : [];
+    };
 
     const CONTROL = 'button, input, select, textarea, a, [role="button"], [role="tab"], [role="combobox"], [data-slot]';
     const pathOf = (el: Element): string => {
@@ -103,7 +174,7 @@ export async function measureDomInventory(page: Page, fullPage = true): Promise<
       return x1 - x0 >= 1 && y1 - y0 >= 1 ? [x0, y0, x1 - x0, y1 - y0] : null;
     };
 
-    const out: Array<{ p: string; l: string; r: [number, number, number, number]; s: Record<string, string>; f: number }> = [];
+    const out: Array<{ p: string; l: string; r: [number, number, number, number]; s: Record<string, string>; f: number; c: string; t: Record<string, string[]> }> = [];
     for (const node of document.body.querySelectorAll('*')) {
       if (!(node instanceof HTMLElement || node instanceof SVGSVGElement)) continue;
       const rect = node.getBoundingClientRect();
@@ -140,21 +211,31 @@ export async function measureDomInventory(page: Page, fullPage = true): Promise<
       }
 
       const slot = node.getAttribute('data-slot');
+      const style: Record<string, string> = {
+        bw: anyBorder ? widths.join(' ') : '',
+        bc: anyBorder ? cs.borderTopColor : '',
+        sh: cs.boxShadow === 'none' ? '' : cs.boxShadow,
+        bg: ground ? cs.backgroundColor : '',
+        fg: text ? cs.color : '',
+        fw: text ? cs.fontWeight : '',
+        tt: text ? cs.textTransform : '',
+        fs: text ? cs.fontSize : '',
+      };
+      const t: Record<string, string[]> = {};
+      for (const k of ['bc', 'bg', 'fg', 'sh']) {
+        const v = k === 'sh' ? (style.sh.match(COLOUR_RE)?.[0] ?? '') : style[k]!;
+        if (!v) continue;
+        t[k] = rolesOf(v, node);
+        if (t[k]!.length === 0) f |= 16;
+      }
       out.push({
         p: pathOf(node),
         l: `${node.tagName.toLowerCase()}${slot ? `[${slot}]` : ''}${own ? ` "${own.slice(0, 40)}"` : ''}`,
         r: [Math.round(seen[0]), Math.round(seen[1]), Math.round(seen[2]), Math.round(seen[3])],
-        s: {
-          bw: anyBorder ? widths.join(' ') : '',
-          bc: anyBorder ? cs.borderTopColor : '',
-          sh: cs.boxShadow === 'none' ? '' : cs.boxShadow,
-          bg: ground ? cs.backgroundColor : '',
-          fg: text ? cs.color : '',
-          fw: text ? cs.fontWeight : '',
-          tt: text ? cs.textTransform : '',
-          fs: text ? cs.fontSize : '',
-        },
+        s: style,
         f,
+        c: node.closest('[data-slot]')?.getAttribute('data-slot') ?? '',
+        t,
       });
     }
     return out;

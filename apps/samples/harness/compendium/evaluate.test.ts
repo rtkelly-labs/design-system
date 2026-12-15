@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { allowedIn, scoreCase, type EvalCase, type ViewScore } from './evaluate.ts';
+import { allowedIn, judgeAttribution, scoreCase, type EvalCase, type ViewScore } from './evaluate.ts';
 
 const sketchOnly: EvalCase = {
   id: 't',
@@ -23,6 +23,7 @@ const view = (sample: string, level: string, element: number, yiq: number, delta
   deltaE,
   de2000: deltaE,
   outside: 0,
+  pixels: true,
 });
 
 test('a flag where change is allowed is caught; outside it, a false alarm', () => {
@@ -65,4 +66,20 @@ test('unseen counts visible change a detector reads as zero', () => {
   const r = scoreCase(sketchOnly, [view('kanban', 'sketch', 0.01, 0, 0.02)]);
   assert.equal(r.detectors.yiq.unseen, 1);
   assert.equal(r.detectors.element.unseen, 0);
+});
+
+test('attribution is right when colour changes are the named tokens changing value', () => {
+  const c: EvalCase = { ...sketchOnly, attribution: { tokens: ['accent-secondary'] } };
+  const causes = (values: [string, number][], switches: [string, number][] = [], offToken = 0) => ({ values, switches, components: [], offToken, derived: 0 });
+  assert.equal(judgeAttribution(c, [causes([['accent-secondary', 3]])])!.verdict, 'right');
+  assert.match(judgeAttribution(c, [causes([['accent-primary', 1]])])!.why, /did not change: accent-primary/);
+  assert.match(judgeAttribution(c, [causes([['accent-secondary', 1]], [['a → b', 1]])])!.why, /switch/);
+  assert.equal(judgeAttribution({ ...sketchOnly }, []), undefined);
+});
+
+test('a view without pixels is not compared by the pixel detectors, and not counted quiet', () => {
+  const r = scoreCase(sketchOnly, [{ ...view('kanban', 'sketch', 0.02, 0, 0), pixels: false }]);
+  assert.deepEqual(r.notCompared, ['kanban · sketch']);
+  assert.equal(r.detectors.deltaE.verdict, 'missed');
+  assert.equal(r.detectors.element.verdict, 'caught');
 });

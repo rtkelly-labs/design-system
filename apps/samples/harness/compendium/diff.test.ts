@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { compareInventories, significance } from './diff.ts';
+import { colourCause, compareInventories, significance } from './diff.ts';
 import type { ElementRecord } from './inventory.ts';
 
 const VIEW = { width: 1280, height: 800 };
@@ -94,4 +94,31 @@ test('bands are the design system defaults', () => {
   assert.equal(significance(0.019), 'noise');
   assert.equal(significance(0.02), 'notable');
   assert.equal(significance(0.1), 'major');
+});
+
+test('a token that changes value is one cause, grouped by the token however many colours show it', () => {
+  const button = (bg: string, roles: string[]): ElementRecord => ({
+    ...el('main:1>button[button]:1', at(20, 20, 120, 40), { bg }),
+    c: 'button',
+    t: { bg: roles },
+  });
+  const chip = (bg: string, roles: string[]): ElementRecord => ({
+    ...el('main:1>span[badge]:1', at(200, 20, 60, 20), { bg }),
+    c: 'badge',
+    t: { bg: roles },
+  });
+  // #504's shape: sketch's accent.secondary went from green to violet.
+  const root = [button('rgb(0, 107, 46)', ['accent-secondary', 'intent-success', 'palette-green']), chip('rgb(0, 107, 46)', ['accent-secondary', 'intent-success', 'palette-green'])];
+  const cand = [button('rgb(125, 0, 244)', ['accent-secondary', 'palette-violet']), chip('rgb(125, 0, 244)', ['accent-secondary', 'palette-violet'])];
+  const c = compareInventories(root, cand, { width: 400, height: 100 });
+  assert.equal(c.groups.length, 1);
+  assert.deepEqual([c.groups[0]!.cause, c.groups[0]!.token, c.groups[0]!.count], ['value', 'accent-secondary', 2]);
+  assert.deepEqual(c.changes.map((x) => x.slot).sort(), ['badge', 'button']);
+});
+
+test('colour causes: a switch, off-token, derived, and nothing when roles were not recorded', () => {
+  assert.deepEqual(colourCause(['intent-warning'], ['accent-secondary']), { cause: 'switch', token: 'intent-warning → accent-secondary' });
+  assert.deepEqual(colourCause(['accent-primary'], []), { cause: 'off-token' });
+  assert.deepEqual(colourCause(['~derived'], ['accent-primary']), { cause: 'derived' });
+  assert.equal(colourCause(undefined, ['accent-primary']), undefined);
 });

@@ -1,4 +1,4 @@
-import type { ElementRecord, ElementStyle } from './inventory.ts';
+import type { ColourKey, ElementRecord, ElementStyle } from './inventory.ts';
 
 /**
  * Root-and-candidate comparison of two element inventories.
@@ -24,15 +24,30 @@ import type { ElementRecord, ElementStyle } from './inventory.ts';
 
 export type ChangeKind = 'restyled' | 'resized' | 'moved' | 'added' | 'removed';
 
+/**
+ * Why a colour changed, from the token roles on each side:
+ * - `value`: the same token now renders a different colour (a theme change);
+ * - `switch`: the element uses a different token (a component change);
+ * - `off-token`: either side is a solid colour no token produces;
+ * - `derived`: either side is a translucent mix that matches no token.
+ */
+export type ColourCause = 'value' | 'switch' | 'off-token' | 'derived';
+
 export interface PropChange {
   prop: keyof ElementStyle | 'size';
   before: string;
   after: string;
+  /** For a colour drawn on both sides, with roles recorded: why it changed. */
+  cause?: ColourCause;
+  /** The token the change is attributed to: the shared one for `value`, `from → to` for `switch`. */
+  token?: string;
 }
 
 export interface ElementChange {
   path: string;
   label: string;
+  /** The nearest `data-slot` (self or ancestor), empty outside any. */
+  slot: string;
   kind: ChangeKind;
   props: PropChange[];
   /** Box on the root (absent when added). */
@@ -48,6 +63,8 @@ export interface ChangeGroup {
   prop: PropChange['prop'] | null;
   before: string;
   after: string;
+  cause?: ColourCause;
+  token?: string;
   count: number;
   /** Indexes into the plate's `changes`. */
   members: number[];
@@ -159,8 +176,23 @@ export function drawnShadow(sh: string): string {
   return layers.join(', ');
 }
 
+// A token change is one cause however many values it shows as: group by token, not by colour.
 const groupKey = (c: ElementChange, p: PropChange | null) =>
-  `${c.kind}\u0000${p?.prop ?? ''}\u0000${p?.before ?? ''}\u0000${p?.after ?? ''}`;
+  p?.cause === 'value' || p?.cause === 'switch'
+    ? `${c.kind}\u0000${p.prop}\u0000${p.cause}\u0000${p.token}`
+    : `${c.kind}\u0000${p?.prop ?? ''}\u0000${p?.before ?? ''}\u0000${p?.after ?? ''}`;
+
+const COLOUR_PROPS = new Set<string>(['bc', 'bg', 'fg', 'sh']);
+
+/** Why a colour changed, when both sides drew it and recorded roles; undefined otherwise. */
+export function colourCause(before: readonly string[] | undefined, after: readonly string[] | undefined): Pick<PropChange, 'cause' | 'token'> | undefined {
+  if (!before || !after) return undefined;
+  if (before.length === 0 || after.length === 0) return { cause: 'off-token' };
+  if (before[0] === '~derived' || after[0] === '~derived') return { cause: 'derived' };
+  const shared = before.find((r) => after.includes(r));
+  if (shared) return { cause: 'value', token: shared };
+  return { cause: 'switch', token: `${before[0]} → ${after[0]}` };
+}
 
 /**
  * Compare a candidate inventory with the root. `viewport` bounds the grid; a
@@ -179,7 +211,7 @@ export function compareInventories(
   for (const a of root) {
     const b = byPath.get(a.p);
     if (!b) {
-      raw.push({ path: a.p, label: a.l, kind: 'removed', props: [], root: a.r });
+      raw.push({ path: a.p, label: a.l, slot: a.c ?? '', kind: 'removed', props: [], root: a.r });
       continue;
     }
     seen.add(a.p);
@@ -187,15 +219,19 @@ export function compareInventories(
     for (const k of STYLE_KEYS) {
       const before = k === 'sh' ? drawnShadow(a.s[k]) : a.s[k];
       const after = k === 'sh' ? drawnShadow(b.s[k]) : b.s[k];
-      if (before !== after) props.push({ prop: k, before: before || 'none', after: after || 'none' });
+      if (before === after) continue;
+      const change: PropChange = { prop: k, before: before || 'none', after: after || 'none' };
+      // A colour drawn on both sides: say which token changed, or that none applies.
+      if (COLOUR_PROPS.has(k) && before && after) Object.assign(change, colourCause(a.t?.[k as ColourKey], b.t?.[k as ColourKey]));
+      props.push(change);
     }
     const resized = Math.abs(a.r[2] - b.r[2]) > SLACK_PX || Math.abs(a.r[3] - b.r[3]) > SLACK_PX;
     const moved = Math.abs(a.r[0] - b.r[0]) > SLACK_PX || Math.abs(a.r[1] - b.r[1]) > SLACK_PX;
     if (resized) props.push({ prop: 'size', before: `${a.r[2]}×${a.r[3]}`, after: `${b.r[2]}×${b.r[3]}` });
     const kind: ChangeKind | null = props.some((p) => p.prop !== 'size') ? 'restyled' : resized ? 'resized' : moved ? 'moved' : null;
-    if (kind) raw.push({ path: a.p, label: b.l, kind, props, root: a.r, candidate: b.r });
+    if (kind) raw.push({ path: a.p, label: b.l, slot: b.c ?? '', kind, props, root: a.r, candidate: b.r });
   }
-  for (const b of candidate) if (!seen.has(b.p)) raw.push({ path: b.p, label: b.l, kind: 'added', props: [], candidate: b.r });
+  for (const b of candidate) if (!seen.has(b.p)) raw.push({ path: b.p, label: b.l, slot: b.c ?? '', kind: 'added', props: [], candidate: b.r });
 
   // A container that only resized because something inside it changed is reflow.
   const changedPaths = raw.filter((c) => c.kind !== 'moved').map((c) => c.path).sort();
@@ -226,7 +262,11 @@ export function compareInventories(
     const props = c.props.length ? c.props : [null];
     for (const p of props) {
       const k = groupKey(c, p);
-      const g = groups.get(k) ?? { kind: c.kind, prop: p?.prop ?? null, before: p?.before ?? '', after: p?.after ?? '', count: 0, members: [] };
+      const g: ChangeGroup = groups.get(k) ?? { kind: c.kind, prop: p?.prop ?? null, before: p?.before ?? '', after: p?.after ?? '', count: 0, members: [] };
+      if (p?.cause && !g.cause) {
+        g.cause = p.cause;
+        if (p.token) g.token = p.token;
+      }
       g.count += 1;
       g.members.push(i);
       groups.set(k, g);
@@ -244,5 +284,5 @@ export function compareInventories(
 }
 
 function groupKeyOf(g: ChangeGroup): string {
-  return `${g.kind}\u0000${g.prop ?? ''}\u0000${g.before}\u0000${g.after}`;
+  return `${g.kind}\u0000${g.prop ?? ''}\u0000${g.cause ?? ''}\u0000${g.token ?? ''}\u0000${g.before}\u0000${g.after}`;
 }
