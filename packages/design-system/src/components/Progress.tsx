@@ -24,7 +24,7 @@ const progress = recipe({
      * `overflow-hidden` keeps the indeterminate cell inside the well: it is a
      * third of the track, stepped through the track's three cells.
      */
-    track: 'relative h-3 w-full overflow-hidden border-2 border-edge-strong bg-surface-sunken',
+    track: 'relative h-3 w-full overflow-hidden border-2 border-edge-default strong:border-edge-strong bg-surface-sunken',
     /*
      * Two states in one slot, switched by the data attributes Base UI sets on
      * every part.

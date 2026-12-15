@@ -52,7 +52,7 @@ const tabs_ = recipe({
     // The root owns no spacing: a page margin is the caller's decision, and
     // `CodeTabs` supplies its own `my-6`.
     root: '',
-    strip: 'relative z-10 flex border-2 border-edge-strong',
+    strip: 'relative z-10 flex border-2 border-edge-default strong:border-edge-strong',
     caption: 'truncate text-xs text-content-secondary',
     list: 'flex items-end',
     tab: 'shrink-0 whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-[var(--tabs-accent)] focus-visible:ring-inset',
@@ -85,8 +85,8 @@ const tabs_ = recipe({
       // A title bar with a caption slot; the tabs are a segmented control.
       segmented: {
         strip: 'items-center justify-between gap-4 bg-surface-raised px-3 py-2.5',
-        list: 'gap-0 border-2 border-edge-strong',
-        tab: 'border-r-2 border-edge-strong px-4 py-2 last:border-r-0',
+        list: 'gap-0 border-2 border-edge-default strong:border-edge-strong',
+        tab: 'border-r-2 border-edge-default strong:border-edge-strong px-4 py-2 last:border-r-0',
       },
     },
     /*

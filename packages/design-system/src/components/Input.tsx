@@ -54,7 +54,7 @@ export const fieldControl = recipe({
      * in the account-settings proof read as a field you could change (#252).
      */
     control:
-      'w-full border-2 border-edge-strong bg-surface-base font-mono text-content-primary transition-colors placeholder:text-content-muted focus:border-[var(--field-accent)] ' +
+      'w-full border-2 border-[var(--field-edge)] [--field-edge:var(--ds-border-default)] strong:[--field-edge:var(--ds-border-strong)] bg-surface-base font-mono text-content-primary transition-colors placeholder:text-content-muted focus:border-[var(--field-accent)] ' +
       'disabled:cursor-not-allowed disabled:border-edge-subtle disabled:bg-surface-sunken disabled:text-content-muted',
   },
   variants: {
