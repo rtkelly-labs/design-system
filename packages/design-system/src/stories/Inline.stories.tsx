@@ -30,7 +30,7 @@ const PEOPLE = [
  */
 export const Default: Story = {
   render: () => (
-    <Inline controlSize="sm" aria-label="Filter cards">
+    <Inline controlSize="sm" role="group" aria-label="Filter cards">
       <div className="w-56">
         <Input aria-label="Filter" type="search" placeholder="id or title" />
       </div>
@@ -71,7 +71,7 @@ export const Baseline: Story = {
  */
 export const FieldRow: Story = {
   render: () => (
-    <Inline align="field" aria-label="New card">
+    <Inline align="field" role="group" aria-label="New card">
       <div className="w-56">
         <Input label="Title" placeholder="card title" helperText="Shown on the board" />
       </div>
