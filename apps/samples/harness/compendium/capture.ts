@@ -6,7 +6,7 @@
  * visibility, and two animation frames for layout settlement.
  */
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { chromium } from 'playwright';
@@ -24,7 +24,8 @@ import {
   type WeightValue,
   type WidthPresetId,
 } from './layout.ts';
-import { pathsForSample } from './paths.ts';
+import { measureDomInventory } from './inventory.ts';
+import { pathsForSample, type SamplePath } from './paths.ts';
 
 export interface ServedVariant {
   meta: VariantMetadata;
@@ -39,7 +40,12 @@ export interface CaptureOptions {
   weights: readonly WeightValue[];
   edition: CompendiumEdition;
   outDir: string;
+  /** Samples another variant registers and this checkout does not (slug → title): captured on their default path, absent where they 404. */
+  otherSamples?: ReadonlyMap<string, string>;
 }
+
+/** The path for a sample this checkout does not register: the page as it opens. */
+const OTHER_SAMPLE_PATH: SamplePath = { id: 'default', label: 'Default', description: 'The sample as it opens; registered by another variant only.', kind: 'default' };
 
 /**
  * Inspect built CSS files in a static export `out/` for `data-weight` rules
@@ -624,6 +630,13 @@ async function clearAlignmentOverlays(page: Page): Promise<void> {
 export async function captureAllPlates(browser: Browser, options: CaptureOptions): Promise<PlateRecord[]> {
   const wantDetail = options.edition === 'detail' || options.edition === 'both';
   const wantSummary = options.edition === 'summary' || options.edition === 'both';
+  const wantReview = options.edition === 'review';
+  const reviewDir = path.join(options.outDir, 'review');
+  if (wantReview) {
+    mkdirSync(path.join(reviewDir, 'plates'), { recursive: true });
+    mkdirSync(path.join(reviewDir, 'inventory'), { recursive: true });
+    mkdirSync(path.join(reviewDir, 'pixels'), { recursive: true });
+  }
 
   const platesDir = path.join(options.outDir, 'plates');
   const summaryPlatesDir = path.join(options.outDir, 'plates-summary');
@@ -654,10 +667,11 @@ export async function captureAllPlates(browser: Browser, options: CaptureOptions
 
     try {
       for (const slug of options.samples) {
-        const meta = sampleMeta.get(slug);
+        const otherTitle = options.otherSamples?.get(slug);
+        const meta = sampleMeta.get(slug) ?? (otherTitle === undefined ? undefined : { title: otherTitle });
         if (!meta) throw new Error(`Unknown sample slug "${slug}"`);
-        const allPaths = pathsForSample(slug);
-        const paths = options.edition === 'summary' ? allPaths.filter((p) => p.id === 'default') : allPaths;
+        const allPaths = sampleMeta.has(slug) ? pathsForSample(slug) : [OTHER_SAMPLE_PATH];
+        const paths = options.edition === 'summary' || wantReview ? allPaths.filter((p) => p.id === 'default') : allPaths;
 
         for (const p of paths) {
           const isSummaryPlate =
@@ -689,7 +703,14 @@ export async function captureAllPlates(browser: Browser, options: CaptureOptions
                 };
 
                 try {
-                  await page.goto(url, { waitUntil: 'load' });
+                  const response = await page.goto(url, { waitUntil: 'load' });
+                  // A commit without this sample serves its 404 page: that is an absent
+                  // view, not a plate to compare.
+                  if (response?.status() === 404) {
+                    record.absent = true;
+                    records.push(record);
+                    continue;
+                  }
                   await settlePage(page);
                   // A source that lacks the level falls back to another one in its
                   // init script; a plate labelled with a level it does not show is
@@ -704,6 +725,31 @@ export async function captureAllPlates(browser: Browser, options: CaptureOptions
                   }
                   record.facts = await measureDomFacts(page, p.fullPage ?? false);
                   record.alignment = await measureDomAlignment(page);
+
+                  if (wantReview) {
+                    // Inventory and image come from the same settled page, before any overlay is drawn.
+                    const inventory = await measureDomInventory(page, p.fullPage ?? false);
+                    writeFileSync(path.join(reviewDir, 'inventory', `${baseName}.json`), JSON.stringify(inventory));
+                    record.inventoryPath = path.posix.join('review', 'inventory', `${baseName}.json`);
+                    await page.screenshot({
+                      path: path.join(reviewDir, 'plates', summaryFile),
+                      type: 'jpeg',
+                      quality: 85,
+                      scale: 'css',
+                      fullPage: p.fullPage ?? false,
+                      animations: 'disabled',
+                    });
+                    record.reviewImagePath = path.posix.join('review', 'plates', summaryFile);
+                    // Lossless, for the pixel detectors: a JPEG's own artefacts would read as change.
+                    await page.screenshot({
+                      path: path.join(reviewDir, 'pixels', detailFile),
+                      type: 'png',
+                      scale: 'css',
+                      fullPage: p.fullPage ?? false,
+                      animations: 'disabled',
+                    });
+                    record.pixelPath = path.posix.join('review', 'pixels', detailFile);
+                  }
 
                   if (isSummaryPlate) {
                     await page.screenshot({

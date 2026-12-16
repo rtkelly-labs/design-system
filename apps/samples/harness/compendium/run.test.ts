@@ -3,7 +3,7 @@ import test from 'node:test';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { parseVariantArg, resolveLevels, staleExport } from './run.ts';
+import { parseCompendiumArgs, parseVariantArg, resolveLevels, staleExport } from './run.ts';
 
 const sources = [
   { id: 'head', levels: ['midnight', 'sketch', 'paper'] },
@@ -37,4 +37,15 @@ test('--no-build reuses out/ only when it was built against the installed design
   assert.equal(staleExport(repo, out), null);
   writeFileSync(path.join(repo, 'temp', 'design-system.json'), JSON.stringify({ ...ds, source: 'path:/elsewhere', sha: 'def' }));
   assert.match(String(staleExport(repo, out)), /built against local 0\.20\.0 abc, but path:\/elsewhere 0\.20\.0 def is installed/);
+});
+
+test('@<ref> names a commit: its own samples on its own package', () => {
+  assert.deepEqual(parseVariantArg('before=@abc123', 0), { id: 'v1-before', label: 'before', designSystem: 'local', ref: 'abc123' });
+  assert.equal(parseVariantArg('git:origin/main', 1).ref, undefined);
+});
+
+test('--base compares the merge base with the current commit, and cannot be mixed with --variant', () => {
+  const opts = parseCompendiumArgs(['--edition', 'review', '--base', 'HEAD'], process.cwd());
+  assert.deepEqual(opts.variants.map((v) => [v.label, v.designSystem, Boolean(v.ref)]), [['base', 'local', true], ['head', 'local', true]]);
+  assert.throws(() => parseCompendiumArgs(['--base', 'HEAD', '--variant', 'local'], process.cwd()), /cannot be combined/);
 });

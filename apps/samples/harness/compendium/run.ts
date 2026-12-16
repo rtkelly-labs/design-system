@@ -4,6 +4,12 @@
  *   pnpm compendium                                              # render installed `pnpm ds` source (summary + detail)
  *   pnpm compendium --edition summary                            # summary HTML + PDF + summary.json only
  *   pnpm compendium --edition detail                             # detail HTML + PDF only
+ *   pnpm compendium --edition review --variant main=git:origin/main --variant pr=local
+ *                                                                # review.html: compare a root with candidates, or analyse one
+ *   pnpm compendium --edition review --base origin/main          # this commit against its merge base: samples and package both vary
+ *   pnpm compendium --edition review --variant before=@abc123 --variant after=@HEAD
+ *                                                                # `@<ref>`: that commit's own samples and package
+ *   pnpm compendium --render-only --out compendium               # rebuild review.html from a captured review, no capture
  *   pnpm compendium --variant git:origin/main --variant npm:0.21.0
  *   pnpm compendium --variant a=git:origin/main --variant b=local
  *   pnpm compendium --samples kanban,inbox --levels sketch,midnight --widths desktop,phone --weights strong,quiet
@@ -26,6 +32,7 @@ import {
   type ServedVariant,
 } from './capture.ts';
 import { inlineStyles, renderCompendiumHtml, renderSummaryCompendiumHtml } from './html.ts';
+import { readReviewManifest, writeReviewHtml, writeReviewManifest } from './review.ts';
 import {
   DEFAULT_WIDTHS,
   WIDTH_PRESETS,
@@ -45,6 +52,8 @@ export interface ParsedVariantArg {
   id: string;
   label: string;
   designSystem: string;
+  /** `@<ref>`: build the samples at this commit too, on that commit's own package. */
+  ref?: string;
 }
 
 export interface CompendiumCliOptions {
@@ -57,11 +66,13 @@ export interface CompendiumCliOptions {
   outDir: string;
   noBuild: boolean;
   ref: string;
+  /** Rebuild review.html from `<out>/review/manifest.json` without capturing. */
+  renderOnly: boolean;
 }
 
-const VALID_WEIGHTS = new Set<WeightValue>(['strong', 'quiet']);
-const VALID_EDITIONS = new Set<CompendiumEdition>(['summary', 'detail', 'both']);
-const SOURCE_RE = /^(?:local|(?:npm|git|path):.+)$/;
+const VALID_WEIGHTS = new Set<WeightValue>(['default', 'strong', 'quiet']);
+const VALID_EDITIONS = new Set<CompendiumEdition>(['summary', 'detail', 'both', 'review']);
+const SOURCE_RE = /^(?:local|@.+|(?:npm|git|path):.+)$/;
 
 export function parseVariantArg(raw: string, index: number): ParsedVariantArg {
   let label: string;
@@ -79,10 +90,50 @@ export function parseVariantArg(raw: string, index: number): ParsedVariantArg {
       `--variant ${JSON.stringify(raw)}: expected local, git:<ref>, npm:<version>, or path:<dir> (optionally prefixed with <label>=)`,
     );
   }
+  const ref = designSystem.startsWith('@') ? designSystem.slice(1) : undefined;
+  if (ref) designSystem = 'local';
   // The id names plate files, so it is bounded: an unlabelled `path:` source would
   // otherwise carry a whole checkout path into every file name. The label keeps it all.
   const id = `v${index + 1}-${label.replace(/[^A-Za-z0-9._-]+/g, '_').slice(0, 32)}`;
-  return { id, label, designSystem };
+  return ref ? { id, label, designSystem, ref } : { id, label, designSystem };
+}
+
+const git = (args: string[], cwd: string) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
+
+/** The samples a commit's registry lists (slug, title); none when it has no samples app. */
+export function registeredSamples(ref: string, repo: string): Array<[string, string]> {
+  let source: string;
+  try {
+    source = git(['show', `${ref}:apps/samples/src/samples/registry.ts`], repo);
+  } catch {
+    return [];
+  }
+  return [...source.matchAll(/slug:\s*'([^']+)'[\s\S]*?title:\s*'((?:[^'\\]|\\.)*)'/g)].map((m) => [m[1]!, m[2]!]);
+}
+
+const hasSamples = (ref: string, repo: string): boolean => {
+  try {
+    git(['cat-file', '-e', `${ref}:apps/samples/package.json`], repo);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * A commit as a variant: its own samples on its own package. A commit from before
+ * the samples moved into the monorepo has no samples to build, so it falls back to
+ * its package under the caller's samples, and its label says so: the comparison is
+ * then of the package only.
+ */
+export function resolveCommitVariant(v: ParsedVariantArg, repo: string, samplesRef: string): ParsedVariantArg & { ref: string } {
+  const sha = git(['rev-parse', '--verify', `${v.ref}^{commit}`], repo);
+  if (hasSamples(sha, repo)) return { ...v, ref: sha, designSystem: 'local' };
+  // The fallback must itself have the samples: a historical `--ref` may not, the checkout running the review does.
+  const samples = hasSamples(samplesRef, repo) ? samplesRef : hasSamples('HEAD', repo) ? git(['rev-parse', 'HEAD'], repo) : null;
+  if (!samples) throw new Error(`compendium: neither ${v.label} (${sha.slice(0, 12)}), ${samplesRef} nor this checkout has apps/samples to build.`);
+  console.log(`compendium: ${v.label} (${sha.slice(0, 12)}) has no apps/samples; comparing its package under ${samples}'s samples`);
+  return { ...v, ref: samples, designSystem: `git:${sha}`, label: `${v.label} (package only)` };
 }
 
 /**
@@ -108,7 +159,9 @@ export function parseCompendiumArgs(argv: readonly string[], repo: string): Comp
   let edition: CompendiumEdition = 'both';
   let outDir = path.join(repo, 'compendium');
   let noBuild = false;
+  let renderOnly = false;
   let ref = 'HEAD';
+  let base: string | null = null;
 
   const nextValue = (i: number, flag: string): string => {
     const val = argv[i + 1];
@@ -124,7 +177,7 @@ export function parseCompendiumArgs(argv: readonly string[], repo: string): Comp
     } else if (arg === '--edition') {
       const val = nextValue(i, arg).trim() as CompendiumEdition;
       if (!VALID_EDITIONS.has(val)) {
-        throw new Error(`--edition: unknown edition ${JSON.stringify(val)} (expected summary, detail, both)`);
+        throw new Error(`--edition: unknown edition ${JSON.stringify(val)} (expected summary, detail, both, review)`);
       }
       edition = val;
       i += 1;
@@ -155,21 +208,34 @@ export function parseCompendiumArgs(argv: readonly string[], repo: string): Comp
     } else if (arg === '--out') {
       outDir = path.resolve(repo, nextValue(i, arg));
       i += 1;
+    } else if (arg === '--base') {
+      base = nextValue(i, arg);
+      i += 1;
     } else if (arg === '--ref') {
       ref = nextValue(i, arg);
       i += 1;
     } else if (arg === '--no-build') {
       noBuild = true;
+    } else if (arg === '--render-only') {
+      renderOnly = true;
     } else {
       throw new Error(`Unknown compendium option: ${arg}`);
     }
+  }
+
+  if (base) {
+    if (variants.length > 0) throw new Error('--base names both sides itself; it cannot be combined with --variant.');
+    // Builds are keyed by commit: uncommitted edits are not part of either side.
+    if (git(['status', '--porcelain'], repo)) console.log('compendium: the worktree has uncommitted changes; --base compares commits, so they are not included');
+    const mergeBase = git(['merge-base', base, ref], repo);
+    variants.push(parseVariantArg(`base=@${mergeBase}`, 0), parseVariantArg(`head=@${ref}`, 1));
   }
 
   if (variants.length > VARIANT_PORTS.length) {
     throw new Error(`At most ${VARIANT_PORTS.length} --variant sources are supported per run (ports 8133–8138).`);
   }
 
-  return { variants, samples, levels, widths, weights, edition, outDir, noBuild, ref };
+  return { variants, samples, levels, widths, weights, edition, outDir, noBuild, ref, renderOnly };
 }
 
 function toVariantMetadata(id: string, label: string, info: BuildInfo, outDir: string): VariantMetadata {
@@ -220,7 +286,19 @@ export function resolveLevels(
 
 export async function runCompendium(argv: readonly string[], repo: string): Promise<number> {
   const opts = parseCompendiumArgs(argv, repo);
-  const allSampleSlugs = SAMPLES.map((s) => s.slug);
+  if (opts.renderOnly) {
+    const file = await writeReviewHtml(opts.outDir, readReviewManifest(opts.outDir));
+    console.log(`compendium: wrote ${path.relative(repo, file)} from the captured review`);
+    return 0;
+  }
+  // A sample one commit registers and this checkout does not (a PR removed it) is
+  // still requested, so it reads as removed rather than going unseen.
+  const otherSamples = new Map<string, string>();
+  for (const v of opts.variants) {
+    if (!v.ref) continue;
+    for (const [slug, title] of registeredSamples(v.ref, repo)) if (!SAMPLES.some((s) => s.slug === slug)) otherSamples.set(slug, title);
+  }
+  const allSampleSlugs = [...SAMPLES.map((s) => s.slug), ...otherSamples.keys()];
   const samples = opts.samples ?? allSampleSlugs;
   for (const s of samples) {
     if (!allSampleSlugs.includes(s)) {
@@ -260,9 +338,9 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
       });
     } else {
       for (let i = 0; i < opts.variants.length; i += 1) {
-        const v = opts.variants[i]!;
+        const v = opts.variants[i]!.ref ? resolveCommitVariant(opts.variants[i]!, repo, opts.ref) : opts.variants[i]!;
         const prepared = prepare(
-          { id: v.id, ref: opts.ref, designSystem: v.designSystem },
+          { id: v.id, ref: v.ref ?? opts.ref, designSystem: v.designSystem },
           repo,
           defaultDs,
         );
@@ -304,6 +382,7 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
         weights,
         edition: opts.edition,
         outDir: opts.outDir,
+        otherSamples,
       });
 
       const failures = plates.filter((p) => Boolean(p.error));
@@ -383,6 +462,12 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
         if (pages !== expectedPages) {
           console.warn(`compendium: warning: detail PDF printed ${pages} pages, expected ${expectedPages}`);
         }
+      });
+
+      if (opts.edition === 'review') await attempt('review', async () => {
+        const manifest = writeReviewManifest(opts.outDir, variantMeta, plates);
+        const file = await writeReviewHtml(opts.outDir, readReviewManifest(opts.outDir));
+        console.log(`compendium: wrote ${path.relative(repo, file)} and ${path.relative(repo, manifest)} (${plates.length} plates)`);
       });
 
       if (failures.length > 0) {
