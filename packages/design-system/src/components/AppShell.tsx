@@ -247,11 +247,29 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(function AppS
 ) {
   const styles = sidebarStyles();
   const context = useContext(AppShellContext);
+  const drawerOpen = context?.drawerOpen ?? false;
+
+  // The drawer portals to `body`, out from under the region's `data-weight`, so its header and
+  // active entry would fall back to quiet. On opening it reads the weight the column sits under
+  // (the column stays in the DOM, hidden below `lg`) and declares it again around the content.
+  const column = useRef<HTMLElement | null>(null);
+  const setColumn = useCallback(
+    (node: HTMLElement | null) => {
+      column.current = node;
+      if (typeof ref === 'function') ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
+  const [weight, setWeight] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    if (drawerOpen) setWeight(column.current?.closest('[data-weight]')?.getAttribute('data-weight') ?? undefined);
+  }, [drawerOpen]);
 
   return (
     <>
       <aside
-        ref={ref}
+        ref={setColumn}
         aria-label={label}
         data-slot="app-sidebar"
         className={styles.aside({ class: className })}
@@ -269,8 +287,10 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(function AppS
           title={label}
           footer={footer ?? undefined}
         >
-          {header != null && <div className={styles.drawerHeader()}>{header}</div>}
-          {children}
+          <div data-slot="app-sidebar-drawer-content" data-weight={weight} className="contents">
+            {header != null && <div className={styles.drawerHeader()}>{header}</div>}
+            {children}
+          </div>
         </Drawer>
       )}
     </>

@@ -4,7 +4,21 @@ import { recipe } from '../lib/recipe';
 import { controlSizeAttribute, GAP_CLASS } from '../lib/composition';
 import type { CompositionProps } from './Inline';
 
-export interface ToolbarProps extends Omit<HTMLAttributes<HTMLElement>, 'title'>, CompositionProps {
+/**
+ * The elements a toolbar may render as: those that can hold its `div` clusters. A `p` or `span`
+ * cannot (the parser closes a `p` at the first `div`, moving the clusters out of it), and a list
+ * may only hold items.
+ */
+export type ToolbarElement = 'div' | 'section' | 'header' | 'footer' | 'nav';
+
+/** Whether a cluster has anything to show: `false`, `true` and `''` (a `cond && <X/>`) do not; `0` does. */
+function present(node: ReactNode): boolean {
+  return node !== undefined && node !== null && node !== false && node !== true && node !== '';
+}
+
+export interface ToolbarProps extends Omit<HTMLAttributes<HTMLElement>, 'title'>, Omit<CompositionProps, 'as'> {
+  /** The element to render. Default `div`. */
+  as?: ToolbarElement;
   /** The leading cluster: a title, a search field, the filters. */
   children?: ReactNode;
   /**
@@ -60,12 +74,12 @@ export const Toolbar = forwardRef<HTMLElement, ToolbarProps>(function Toolbar(
       {...props}
       className={styles.root({ class: `${spacing} ${className ?? ''}` })}
     >
-      {children !== undefined && children !== null && (
+      {present(children) && (
         <div data-slot="toolbar-start" className={styles.start({ class: spacing })}>
           {children}
         </div>
       )}
-      {actions !== undefined && actions !== null && (
+      {present(actions) && (
         <div data-slot="toolbar-end" className={styles.end({ class: spacing })}>
           {actions}
         </div>

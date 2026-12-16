@@ -13,7 +13,7 @@ import {
   useSensor,
   useSensors,
 } from '@dnd-kit/core';
-import type { Announcements, DragEndEvent, DragOverEvent, DragStartEvent, KeyboardCodes } from '@dnd-kit/core';
+import type { Announcements, CollisionDetection, DragEndEvent, DragOverEvent, DragStartEvent, KeyboardCodes } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import {
@@ -200,6 +200,19 @@ export default function KanbanBoard() {
     return `${id}, ${s.tasks[id].title}, ${colTitle}, position ${vis.indexOf(id) + 1} of ${vis.length}`;
   };
 
+  /**
+   * Where a lifted card would land. Within its own column the board is reordered only on the drop,
+   * so the position is the one `over` points at, not the card's current index.
+   */
+  const describeOver = (s: BoardState, id: string, overId: string) => {
+    const col = columnOf(s, id);
+    const vis = visible(s, col);
+    const at = overId !== id && overId in s.tasks && columnOf(s, overId) === col ? vis.indexOf(overId) : -1;
+    if (at === -1) return describe(s, id);
+    const colTitle = COLUMNS.find((c) => c.id === col)!.title;
+    return `${id}, ${s.tasks[id].title}, ${colTitle}, position ${at + 1} of ${vis.length}`;
+  };
+
   /* ------------------------------------------------------------------ drag */
 
   // A mouse drags after 4px; a touch after a short hold, so a swipe still scrolls the board.
@@ -215,6 +228,20 @@ export default function KanbanBoard() {
   const columnAt = (id: string): ColumnId | null =>
     COLUMNS.some((c) => c.id === id) ? (id as ColumnId) : id in stateRef.current.tasks ? columnOf(stateRef.current, id) : null;
 
+  // A pointer released outside every column drops nothing: `closestCorners` alone would still pick
+  // the nearest column. The keyboard has no pointer and moves only between droppables.
+  const insideBoard: CollisionDetection = (args) => {
+    const p = args.pointerCoordinates;
+    if (p) {
+      const inColumn = COLUMNS.some(({ id }) => {
+        const r = args.droppableRects.get(id);
+        return r !== undefined && p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom;
+      });
+      if (!inColumn) return [];
+    }
+    return closestCorners(args);
+  };
+
   const onDragStart = ({ active: a }: DragStartEvent) => setActive({ id: String(a.id), snapshot: stateRef.current });
 
   // Crossing into another column moves the card there at once, so the column makes room for it.
@@ -229,8 +256,13 @@ export default function KanbanBoard() {
 
   const onDragEnd = ({ active: a, over }: DragEndEvent) => {
     const id = String(a.id);
+    const picked = active;
     setActive(null);
-    if (!over) return;
+    if (!over) {
+      // Dropped outside the board: undo any column the card crossed into on the way.
+      if (picked) setState(picked.snapshot);
+      return;
+    }
     const s = stateRef.current;
     const col = columnOf(s, id);
     const list = s.order[col];
@@ -248,8 +280,8 @@ export default function KanbanBoard() {
 
   const announcements: Announcements = {
     onDragStart: ({ active: a }) => `Picked up. ${describe(stateRef.current, String(a.id))}.`,
-    onDragOver: ({ active: a, over }) => (over ? describe(stateRef.current, String(a.id)) : 'Not over a column.'),
-    onDragEnd: ({ active: a, over }) => (over ? `Dropped. ${describe(stateRef.current, String(a.id))}.` : `Dropped outside the board. ${a.id} returned.`),
+    onDragOver: ({ active: a, over }) => (over ? describeOver(stateRef.current, String(a.id), String(over.id)) : 'Not over a column.'),
+    onDragEnd: ({ active: a, over }) => (over ? `Dropped. ${describeOver(stateRef.current, String(a.id), String(over.id))}.` : `Dropped outside the board. ${a.id} returned.`),
     onDragCancel: ({ active: a }) => `Cancelled. ${a.id} returned.`,
   };
 
@@ -426,7 +458,7 @@ export default function KanbanBoard() {
 
       <DndContext
         sensors={sensors}
-        collisionDetection={closestCorners}
+        collisionDetection={insideBoard}
         accessibility={{ announcements, screenReaderInstructions: { draggable: HELP } }}
         onDragStart={onDragStart}
         onDragOver={onDragOver}

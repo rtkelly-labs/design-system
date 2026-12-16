@@ -77,12 +77,31 @@ export async function measureStrength(page: Page): Promise<PlateStrength> {
       let lines = 0;
       const all: { label: string; score: number; kind: 'edge' | 'shadow' | 'fill' | 'type' }[] = [];
 
+      // What of an element the screenshot shows: its box cut by the viewport and by every ancestor
+      // that clips (a scrolling list's rules above its scroll position are not on screen).
+      const visible = (el: Element, r: DOMRect) => {
+        let left = Math.max(r.left, 0), top = Math.max(r.top, 0), right = Math.min(r.right, vw), bottom = Math.min(r.bottom, vh);
+        for (let a = el.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+          const acs = getComputedStyle(a);
+          const clipX = acs.overflowX !== 'visible', clipY = acs.overflowY !== 'visible';
+          if (!clipX && !clipY) continue;
+          const ar = a.getBoundingClientRect();
+          if (clipX) { left = Math.max(left, ar.left); right = Math.min(right, ar.right); }
+          if (clipY) { top = Math.max(top, ar.top); bottom = Math.min(bottom, ar.bottom); }
+        }
+        return { left, top, right, bottom };
+      };
+
       for (const el of document.body.querySelectorAll('*')) {
         const r = el.getBoundingClientRect();
         if (!r.width || !r.height) continue;
-        const w = Math.min(r.right, vw) - Math.max(r.left, 0);
-        const h = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+        const v = visible(el, r);
+        const w = v.right - v.left;
+        const h = v.bottom - v.top;
         if (w <= 0 || h <= 0) continue;
+        // A side counts only where it is itself on screen: a frame running past the bottom edge
+        // has no bottom border in the screenshot.
+        const shown = { Top: r.top >= v.top && r.top < v.bottom, Bottom: r.bottom > v.top && r.bottom <= v.bottom, Left: r.left >= v.left && r.left < v.right, Right: r.right > v.left && r.right <= v.right };
         const cs = getComputedStyle(el);
         if (cs.visibility === 'hidden' || cs.opacity === '0') continue;
 
@@ -91,7 +110,7 @@ export async function measureStrength(page: Page): Promise<PlateStrength> {
           const width = parseFloat(cs.getPropertyValue(`border-${side.toLowerCase()}-width`));
           const style = cs.getPropertyValue(`border-${side.toLowerCase()}-style`);
           const colour = cs.getPropertyValue(`border-${side.toLowerCase()}-color`);
-          if (!(width > 0) || style === 'none' || style === 'hidden' || colour === 'transparent' || /,\s*0\)$/.test(colour)) continue;
+          if (!shown[side] || !(width > 0) || style === 'none' || style === 'hidden' || colour === 'transparent' || /,\s*0\)$/.test(colour)) continue;
           const ink = width * (side === 'Top' || side === 'Bottom' ? w : h);
           lines += ink;
           if (colour === strongColour) e += ink;

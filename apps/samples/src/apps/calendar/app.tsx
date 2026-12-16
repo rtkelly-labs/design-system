@@ -65,31 +65,31 @@ import { DayPicker } from 'react-day-picker';
 const ROLE: Record<CalendarRole, { block: string; bar: string; swatch: string; ink: string }> = {
   primary: {
     block: 'border-l-accent-primary bg-[color-mix(in_oklab,var(--ds-accent-primary)_16%,var(--ds-surface-raised))]',
-    bar: 'border-l-4 border-l-accent-primary bg-[color-mix(in_oklab,var(--ds-accent-primary)_16%,var(--ds-surface-raised))] text-content-primary strong:border-l-0 strong:bg-accent-primary strong:text-content-inverse',
+    bar: 'border-l-accent-primary bg-[color-mix(in_oklab,var(--ds-accent-primary)_16%,var(--ds-surface-raised))] text-content-primary strong:border-l-0 strong:bg-accent-primary strong:text-content-inverse',
     swatch: 'bg-accent-primary',
     ink: 'text-accent-primary',
   },
   secondary: {
     block: 'border-l-accent-secondary bg-[color-mix(in_oklab,var(--ds-accent-secondary)_16%,var(--ds-surface-raised))]',
-    bar: 'border-l-4 border-l-accent-secondary bg-[color-mix(in_oklab,var(--ds-accent-secondary)_16%,var(--ds-surface-raised))] text-content-primary strong:border-l-0 strong:bg-accent-secondary strong:text-content-inverse',
+    bar: 'border-l-accent-secondary bg-[color-mix(in_oklab,var(--ds-accent-secondary)_16%,var(--ds-surface-raised))] text-content-primary strong:border-l-0 strong:bg-accent-secondary strong:text-content-inverse',
     swatch: 'bg-accent-secondary',
     ink: 'text-accent-secondary',
   },
   tertiary: {
     block: 'border-l-accent-tertiary bg-[color-mix(in_oklab,var(--ds-accent-tertiary)_16%,var(--ds-surface-raised))]',
-    bar: 'border-l-4 border-l-accent-tertiary bg-[color-mix(in_oklab,var(--ds-accent-tertiary)_16%,var(--ds-surface-raised))] text-content-primary strong:border-l-0 strong:bg-accent-tertiary strong:text-content-inverse',
+    bar: 'border-l-accent-tertiary bg-[color-mix(in_oklab,var(--ds-accent-tertiary)_16%,var(--ds-surface-raised))] text-content-primary strong:border-l-0 strong:bg-accent-tertiary strong:text-content-inverse',
     swatch: 'bg-accent-tertiary',
     ink: 'text-accent-tertiary',
   },
   success: {
     block: 'border-l-intent-success bg-[color-mix(in_oklab,var(--ds-intent-success)_16%,var(--ds-surface-raised))]',
-    bar: 'border-l-4 border-l-intent-success bg-[color-mix(in_oklab,var(--ds-intent-success)_16%,var(--ds-surface-raised))] text-content-primary strong:border-l-0 strong:bg-intent-success strong:text-content-inverse',
+    bar: 'border-l-intent-success bg-[color-mix(in_oklab,var(--ds-intent-success)_16%,var(--ds-surface-raised))] text-content-primary strong:border-l-0 strong:bg-intent-success strong:text-content-inverse',
     swatch: 'bg-intent-success',
     ink: 'text-intent-success',
   },
   quiet: {
     block: 'border-l-accent-quiet bg-[color-mix(in_oklab,var(--ds-accent-quiet)_16%,var(--ds-surface-raised))] border-dashed',
-    bar: 'border-l-4 border-l-accent-quiet bg-[color-mix(in_oklab,var(--ds-accent-quiet)_16%,var(--ds-surface-raised))] text-content-primary strong:border-l-0 strong:bg-accent-quiet strong:text-content-inverse',
+    bar: 'border-l-accent-quiet bg-[color-mix(in_oklab,var(--ds-accent-quiet)_16%,var(--ds-surface-raised))] text-content-primary strong:border-l-0 strong:bg-accent-quiet strong:text-content-inverse',
     swatch: 'bg-accent-quiet',
     ink: 'text-accent-quiet',
   },
@@ -133,7 +133,7 @@ const EventButton = forwardRef<HTMLButtonElement, EventButtonProps>(function Eve
         ref={ref}
         type="button"
         aria-label={label}
-        className={`${base} ${role.bar} ${continuesLeft ? 'border-l-0' : ''} h-[var(--lane)] truncate px-1 font-bold ${className}`}
+        className={`${base} ${role.bar} ${continuesLeft ? '' : 'border-l-4'} h-[var(--lane)] truncate px-1 font-bold ${className}`}
         style={style}
         {...rest}
       >

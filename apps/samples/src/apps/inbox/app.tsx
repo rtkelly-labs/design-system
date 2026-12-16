@@ -107,6 +107,11 @@ export default function InboxApp() {
   const [loading, setLoading] = useState(false);
   const [announce, setAnnounce] = useState('');
   const anchor = useRef<string | null>(null);
+  // The reading pane is one element across issues, so it would keep the last issue's scroll.
+  const pane = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (pane.current) pane.current.scrollTop = 0;
+  }, [openId]);
 
   const counts = useMemo(
     () => ({
@@ -284,7 +289,8 @@ export default function InboxApp() {
   return (
     // Panes, as mail clients and trackers lay a list out: header, views, toolbar, then the list and
     // its reading pane filling the height, each scrolling on its own. Rules between them, no floating frames.
-    <div className="flex h-full min-h-0 flex-col font-mono">
+    // min-h: below about 32rem the header and toolbar would leave the list no height, so the page scrolls.
+    <div className="flex h-full min-h-[32rem] flex-col font-mono">
       {/* Title + view tabs */}
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-4 pt-4 md:px-6">
         <h2 className="m-0 font-display text-2xl font-bold uppercase tracking-wider text-content-primary">
@@ -545,6 +551,7 @@ export default function InboxApp() {
         {/* Split pane on wide screens; a Drawer below it. */}
         {wide ? (
           <aside
+            ref={pane}
             aria-label="Issue detail"
             className="min-h-0 overflow-y-auto border-l strong:border-l-2 border-edge-default strong:border-edge-strong bg-surface-raised"
           >
