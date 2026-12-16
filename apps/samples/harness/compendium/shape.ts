@@ -198,13 +198,26 @@ export async function measureShape(page: Page, fullPage: boolean): Promise<Plate
         const innerTop = r.top + bt;
         const innerBottom = r.bottom - bb;
         // Where the capitals sit: the first line's baseline less half the cap height.
-        const tcs = (() => {
-          const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => ((n.textContent || '').trim() ? 1 : 3) });
-          const n = w.nextNode();
-          return n?.parentElement ? (styles.get(n.parentElement) ?? cs) : cs;
+        // Measured on the label, not a leading glyph: an icon font's text node comes first in a
+        // button like `[icon] 3 problems`, and its 10px metrics and box are not the label's.
+        const label0 = (() => {
+          const walk = (skipIcons: boolean) => {
+            const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+              acceptNode: (n) =>
+                (n.textContent || '').trim() && !(skipIcons && n.parentElement?.closest('[data-slot="nerd-icon"], [aria-hidden="true"]')) ? 1 : 3,
+            });
+            return w.nextNode();
+          };
+          return walk(true) ?? walk(false);
         })();
+        const tcs = label0?.parentElement ? (styles.get(label0.parentElement) ?? cs) : cs;
         const m = metrics(tcs);
-        const lineRect = rects[0] as DOMRect;
+        const lineRect = (() => {
+          if (!label0) return rects[0] as DOMRect;
+          const range = document.createRange();
+          range.selectNodeContents(label0);
+          return range.getClientRects()[0] ?? (rects[0] as DOMRect);
+        })();
         const half = (lineRect.height - (m.ascent + m.descent)) / 2;
         const baseline = lineRect.top + half + m.ascent;
         const capMid = baseline - m.cap / 2;
