@@ -43,37 +43,37 @@ function useTablePresentation() {
 
 const tableStyles = recipe({
   slots: {
-    container: 'relative w-full overflow-x-auto border-2 bg-surface-base',
+    container: 'relative w-full overflow-x-auto border bg-surface-base',
     table: 'w-full caption-bottom text-left font-mono text-sm border-collapse shape:table-fixed',
-    header: 'bg-surface-raised border-b-2',
+    header: 'bg-surface-raised border-b',
     // ADR 0010: a table header is never strong — not upper-case, not bracketed, not in an accent,
     // at any weight or appearance. Bold on every header was bold on every table. Body face, per
     // DESIGN.md §7's type budget.
-    head: `h-11 px-4 py-3 text-left align-middle font-sans text-xs font-semibold text-content-secondary border-r-2 last:border-r-0 ${SHAPE_CELL}`,
-    rowHead: `px-4 py-3 text-left align-middle text-sm font-bold text-content-primary border-r-2 last:border-r-0 ${SHAPE_CELL}`,
-    body: 'divide-y-2 [&_tr:last-child]:border-0',
-    row: 'border-b-2 transition-colors hover:bg-surface-raised data-[state=selected]:bg-surface-raised',
-    cell: `px-4 py-3 align-middle text-sm text-content-primary border-r-2 last:border-r-0 ${SHAPE_CELL}`,
-    footer: 'bg-surface-raised border-t-2 font-mono text-xs font-bold text-content-primary',
+    head: `h-11 px-4 py-3 text-left align-middle font-sans text-xs font-semibold text-content-secondary border-r last:border-r-0 ${SHAPE_CELL}`,
+    rowHead: `px-4 py-3 text-left align-middle text-sm font-bold text-content-primary border-r last:border-r-0 ${SHAPE_CELL}`,
+    body: 'divide-y [&_tr:last-child]:border-0',
+    row: 'border-b transition-colors hover:bg-surface-raised data-[state=selected]:bg-surface-raised',
+    cell: `px-4 py-3 align-middle text-sm text-content-primary border-r last:border-r-0 ${SHAPE_CELL}`,
+    footer: 'bg-surface-raised border-t font-mono text-xs font-bold text-content-primary',
     caption: 'mt-3 text-xs font-mono text-content-muted text-center',
   },
   variants: {
     appearance: {
       /*
-       * The framed grid is drawn in `border.default` unless a strong molecule holds it: quiet is
-       * the default (ADR 0010). Colour only — the 2px box is the same at either weight. Written on
-       * `grid` rather than the base slots, which carry widths only, so `quiet` and `index` keep
-       * their own subtle rules and a strong molecule does not reach them.
+       * The framed grid is a 1px `border.default` grid unless a strong molecule holds it, which
+       * draws it 2px in `border.strong`: quiet is the default (ADR 0010), as every quiet frame is
+       * 1px. Written on `grid` rather than the base slots, which carry 1px widths only, so `quiet`
+       * and `index` keep their own subtle rules and a strong molecule does not reach them.
        */
       grid: {
-        container: 'border-edge-default strong:border-edge-strong',
-        header: 'border-edge-default strong:border-edge-strong',
-        head: 'border-edge-default strong:border-edge-strong',
-        rowHead: 'border-edge-default strong:border-edge-strong',
-        body: 'divide-edge-default strong:divide-edge-strong',
-        row: 'border-edge-default strong:border-edge-strong',
-        cell: 'border-edge-default strong:border-edge-strong',
-        footer: 'border-edge-default strong:border-edge-strong',
+        container: 'border-edge-default strong:border-2 strong:border-edge-strong',
+        header: 'border-edge-default strong:border-b-2 strong:border-edge-strong',
+        head: 'border-edge-default strong:border-r-2 strong:last:border-r-0 strong:border-edge-strong',
+        rowHead: 'border-edge-default strong:border-r-2 strong:last:border-r-0 strong:border-edge-strong',
+        body: 'divide-edge-default strong:divide-y-2 strong:divide-edge-strong',
+        row: 'border-edge-default strong:border-b-2 strong:border-edge-strong',
+        cell: 'border-edge-default strong:border-r-2 strong:last:border-r-0 strong:border-edge-strong',
+        footer: 'border-edge-default strong:border-t-2 strong:border-edge-strong',
       },
       quiet: {
         container: 'border-0 bg-transparent',

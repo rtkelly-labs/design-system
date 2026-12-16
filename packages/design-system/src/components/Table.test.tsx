@@ -106,3 +106,26 @@ describe('Table headers are never strong', () => {
     expect(tokens).toContain('text-content-secondary');
   });
 });
+
+/** Quiet frames are 1px; the grid draws 2px only when a strong molecule holds it. */
+describe('Table grid weight', () => {
+  it('draws a 1px grid by default and 2px only under strong', () => {
+    const { container } = render(
+      <Table>
+        <TableBody>
+          <TableRow>
+            <TableCell>a</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    );
+    const box = container.querySelector('[data-slot="table-container"]')!.className.split(/\s+/);
+    const cell = screen.getByRole('cell').className.split(/\s+/);
+    expect(box).toContain('border');
+    expect(box).not.toContain('border-2');
+    expect(box).toContain('strong:border-2');
+    expect(cell).toContain('border-r');
+    expect(cell).not.toContain('border-r-2');
+    expect(cell).toContain('strong:border-r-2');
+  });
+});
