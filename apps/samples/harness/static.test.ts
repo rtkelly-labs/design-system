@@ -14,7 +14,8 @@ writeFileSync(path.join(root, 'kanban', 'index.html'), '<!doctype html><title>bo
 writeFileSync(path.join(root, '404.html'), '<!doctype html><title>missing</title>missing');
 writeFileSync(path.join(root, 'build-info.json'), '{"ok":true}');
 
-const PORT = 8199;
+// 8139 is the block's spare port (AGENTS.md rule 8): the harness tests' own server.
+const PORT = 8139;
 let server: Server;
 before(async () => {
   server = await serveStatic(root, PORT);

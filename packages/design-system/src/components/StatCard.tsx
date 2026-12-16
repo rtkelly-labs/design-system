@@ -70,8 +70,11 @@ export function StatCard({
         </span>
         {Icon && <Icon className={cn('h-6 w-6', accentTextClass(accent))} />}
       </div>
+      {/* The figure steps down to 3xl in a narrow card so a short one fits on its line; a value wider
+          than the card (`Synced 10m ago` in a third of a tablet) wraps between words, balanced, rather
+          than overflowing it. */}
       <div data-slot="statcard-value-row" className="flex flex-wrap items-baseline gap-x-3 gap-y-1 my-1">
-        <span data-slot="statcard-value" data-shape="figure" className={cn('font-display text-3xl @[14rem]:text-4xl whitespace-nowrap font-extrabold text-content-primary tracking-tight', shapeClass('figure'))}>
+        <span data-slot="statcard-value" data-shape="figure" className={cn('font-display text-3xl @[14rem]:text-4xl text-balance font-extrabold text-content-primary tracking-tight', shapeClass('figure'))}>
           {value}
         </span>
         {change && (

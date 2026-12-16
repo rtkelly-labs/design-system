@@ -286,10 +286,10 @@ function custom(id: string, render: () => ReactNode): PlateState {
 export const PLATES: readonly PlateSpec[] = [
   { component: 'Button', group: 'Primitives', height: 109, layout: 'side', states: buttonStates() },
   { component: 'ButtonGroup', group: 'Primitives', height: 30, layout: 'side', states: fromStories(ButtonGroupStories, ['Default']) },
-  // The composition layer (ADR 0012). Heights estimated from ButtonGroup's row; not yet measured in print.
+  // The composition layer (ADR 0012). Heights measured in print: 28.55, 49.28 and 29.34mm.
   { component: 'Inline', group: 'Layout', height: 30, layout: 'side', states: fromStories(InlineStories, ['Default']) },
-  { component: 'Stack', group: 'Layout', height: 70, layout: 'side', states: fromStories(StackStories, ['Default']) },
-  { component: 'Toolbar', group: 'Layout', height: 30, layout: 'side', states: fromStories(ToolbarStories, ['Default']) },
+  { component: 'Stack', group: 'Layout', height: 51, layout: 'side', states: fromStories(StackStories, ['Default']) },
+  { component: 'Toolbar', group: 'Layout', height: 31, layout: 'side', states: fromStories(ToolbarStories, ['Default']) },
   { component: 'InlineAction', group: 'Primitives', height: 21, layout: 'side', states: fromStories(InlineActionStories, ['Tones']) },
   { component: 'Badge', group: 'Primitives', height: 71, layout: 'side', states: badgeStates() },
   { component: 'Card', group: 'Primitives', height: 61, layout: 'side', states: fromStories(CardStories, ['FullCard']) },
