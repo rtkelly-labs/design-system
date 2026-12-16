@@ -67,11 +67,22 @@ export const VIEWER_SCRIPT = `(() => {
     const n = links.findIndex((a) => art(a).variant === variants[j] && key(a) === k);
     if (n >= 0) show(n);
   }
-  function close() { ov.removeAttribute('data-open'); img.removeAttribute('src'); opener?.focus(); }
+  // aria-modal alone leaves the page reachable by Tab: make everything outside the overlay inert while it is open.
+  let benched = [];
+  function bench() {
+    for (let n = ov; n.parentElement && n !== document.body; n = n.parentElement) {
+      for (const sib of n.parentElement.children) if (sib !== n && !sib.inert) { sib.inert = true; benched.push(sib); }
+    }
+  }
+  function close() {
+    ov.removeAttribute('data-open'); img.removeAttribute('src');
+    benched.forEach((el) => { el.inert = false; }); benched = [];
+    opener?.focus();
+  }
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[data-cv-full]');
     if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
-      e.preventDefault(); opener = a; ov.setAttribute('data-open', ''); show(links.indexOf(a));
+      e.preventDefault(); opener = a; ov.setAttribute('data-open', ''); bench(); show(links.indexOf(a));
       ov.querySelector('[data-act=close]').focus();
       return;
     }

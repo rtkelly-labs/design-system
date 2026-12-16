@@ -158,7 +158,12 @@ export function buildReviewData(outDir: string, manifest: ReviewManifest, option
     let img = pngs.get(file);
     if (!img) {
       if (pngs.size >= 2) pngs.clear();
-      img = readPng(file);
+      // An unreadable render is unread by the pixel measures, never a zero score.
+      try {
+        img = readPng(file);
+      } catch {
+        return null;
+      }
       pngs.set(file, img);
     }
     return img;
@@ -182,7 +187,8 @@ export function buildReviewData(outDir: string, manifest: ReviewManifest, option
         if (!a) { cover.candidateOnly.push(v.key); continue; }
         const ia = inventoryOf(a);
         const ib = inventoryOf(b);
-        if (!ia || !ib) { cover.failed.push(v.key); continue; }
+        // A side the reviewer cannot see (no review image) is a failed capture, whatever else it recorded.
+        if (!ia || !ib || !a.reviewImagePath || !b.reviewImagePath) { cover.failed.push(v.key); continue; }
         cover.compared += 1;
         const height = Math.max(a.viewportHeight, ...ia.map((e) => e.r[1] + e.r[3]), ...ib.map((e) => e.r[1] + e.r[3]));
         const bounded = { width: a.viewportWidth, height: a.viewportHeight >= height ? a.viewportHeight : height };
@@ -647,6 +653,8 @@ const REVIEW_SCRIPT = String.raw`(() => {
     const skelNote = S.skel && skelOff
       ? '<span class="font-mono text-xs font-bold text-red-700">no skeleton on ' + (!a.skel && !b.skel ? 'either side' : !a.skel ? 'the root' : 'the candidate') + ((a.error || b.error) ? ' (' + esc(a.error || b.error) + ')' : '') + ': both shown as captured</span>'
       : '';
+    // A group index belongs to one comparison: one that is not here selects nothing.
+    if (S.group != null && !c.groups[S.group]) S.group = null;
     const members = S.group != null ? new Set(c.groups[S.group].m) : null;
     const on = (ch, i) => S.marks && S.kinds[ch.k] && (!members || members.has(i));
     const rootBoxes = c.changes.map((ch, i) => (on(ch, i) && ch.a && ch.k !== 'added' ? box(ch.a, KIND[ch.k].colour, { i, title: ch.l, dashed: true }) : '')).join('');
@@ -659,21 +667,23 @@ const REVIEW_SCRIPT = String.raw`(() => {
     let right;
     if (S.pane === 'candidate') right = pixelMode ? stage(b, '', mask) : stage(b, candBoxes);
     else {
-      const under = '<img src="' + esc(imgOf(a)) + '" alt="" class="absolute inset-0 block h-auto w-full">';
+      // Both renders share one grid cell, top-aligned: the pane is as tall as the taller.
+      const cell = 'grid-area:1/1;align-self:start';
+      const under = '<img src="' + esc(imgOf(a)) + '" alt="" class="block h-auto w-full" style="' + cell + '">';
       // Swipe: the bar is on the image. Press or drag anywhere on it, or focus the handle and use the arrows.
       // Root shows left of the bar, the candidate right of it.
       const over = S.pane === 'swipe'
-        ? '<div data-clip class="absolute inset-0 overflow-hidden" style="clip-path:inset(0 0 0 ' + S.mix + '%)"><img src="' + esc(imgOf(b)) + '" alt="" class="block h-auto w-full"></div>' +
+        ? '<div data-clip class="overflow-hidden" style="' + cell + ';clip-path:inset(0 0 0 ' + S.mix + '%)"><img src="' + esc(imgOf(b)) + '" alt="" class="block h-auto w-full"></div>' +
           '<span class="pointer-events-none absolute top-2 left-2 bg-neutral-900 px-1.5 py-0.5 font-mono text-[10px] text-white">root</span>' +
           '<span class="pointer-events-none absolute top-2 right-2 bg-fuchsia-700 px-1.5 py-0.5 font-mono text-[10px] text-white">candidate</span>' +
           '<div data-handle role="slider" tabindex="0" aria-label="Swipe position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + S.mix + '" class="absolute inset-y-0 -ml-3 flex w-6 cursor-ew-resize justify-center outline-none focus-visible:outline-2 focus-visible:outline-fuchsia-600" style="left:' + S.mix + '%">' +
           '<span class="h-full w-0.5 bg-fuchsia-600"></span>' +
           '<span class="absolute top-1/2 -mt-4 flex h-8 w-6 items-center justify-center border border-fuchsia-600 bg-white font-mono text-[11px] leading-none text-fuchsia-700 shadow">◂▸</span></div>'
-        : '<img data-onion src="' + esc(imgOf(b)) + '" alt="" class="absolute inset-0 block h-auto w-full" style="opacity:' + S.mix / 100 + '">';
+        : '<img data-onion src="' + esc(imgOf(b)) + '" alt="" class="block h-auto w-full" style="' + cell + ';opacity:' + S.mix / 100 + '">';
       right = (S.pane === 'swipe'
-        ? '<div data-swipe class="relative w-full cursor-ew-resize touch-none leading-none select-none">'
-        : '<div class="relative w-full leading-none">') +
-        '<img src="' + esc(imgOf(a)) + '" alt="" class="invisible block h-auto w-full">' + under + over + '</div>' +
+        ? '<div data-swipe class="relative w-full cursor-ew-resize touch-none leading-none select-none" style="display:grid">'
+        : '<div class="relative w-full leading-none" style="display:grid">') +
+        under + over + '</div>' +
         // Onion keeps a slider, under the image and as wide as it, so its position reads against the picture.
         (S.pane === 'onion' ? '<input type="range" min="0" max="100" value="' + S.mix + '" data-mix aria-label="Candidate opacity" class="mt-2 block w-full">' : '');
     }
@@ -775,6 +785,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
         S.view = twin ? twin.key : null;
       }
       S.level = t.dataset.level;
+      S.group = null;
     }
     else if (t.dataset.filter) S[t.dataset.filter] = t.dataset.value;
     else if (t.dataset.open) { S.view = t.dataset.open; S.group = null; scrollTo({ top: 0 }); }
@@ -790,8 +801,8 @@ const REVIEW_SCRIPT = String.raw`(() => {
   });
   document.addEventListener('change', (e) => {
     const ctl = e.target.dataset.ctl;
-    if (ctl === 'root') { S.root = e.target.value; if (S.candidate === S.root) S.candidate = D.variants.find((v) => v.id !== S.root).id; }
-    else if (ctl === 'candidate') S.candidate = e.target.value;
+    if (ctl === 'root') { S.root = e.target.value; if (S.candidate === S.root) S.candidate = D.variants.find((v) => v.id !== S.root).id; S.group = null; }
+    else if (ctl === 'candidate') { S.candidate = e.target.value; S.group = null; }
     else if (ctl === 'measure') S.measure = e.target.value;
     else return;
     render();
