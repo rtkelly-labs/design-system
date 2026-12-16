@@ -1,69 +1,85 @@
 /**
- * A static file server for a Next.js export: `path/` serves `path/index.html`,
- * nothing outside the root is reachable, and an unknown path is the export's
- * own `404.html`. Enough for a variant's `out/`; no dependency.
+ * Serves a Next.js export (`out/`) with Vite's preview server. Vite does the
+ * file serving, content types and path safety; this adds the two things a
+ * Next export with `trailingSlash` needs:
+ *
+ * - a bare `/kanban` redirects (308) to `/kanban/`, as the export expects;
+ * - an unknown path answers with the export's own `404.html` and status 404,
+ *   which is how the compendium tells a sample a commit lacks from one it has.
+ *
+ * It listens on 127.0.0.1 only and never caches.
  */
 
-import { createReadStream, existsSync, statSync } from 'node:fs';
-import { createServer } from 'node:http';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import type { Server } from 'node:http';
 import path from 'node:path';
+import { preview } from 'vite';
+import type { Plugin } from 'vite';
 
-const TYPES: Record<string, string> = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.txt': 'text/plain; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.ico': 'image/x-icon',
-  '.woff': 'font/woff',
-  '.woff2': 'font/woff2',
-};
-
-/** The file a URL path names under `root`, or undefined when it names nothing there. */
-export function resolveFile(root: string, urlPath: string): string | undefined {
+/** The file under `root` a URL path names, refusing anything outside it. */
+function inside(root: string, urlPath: string): string | undefined {
   let decoded: string;
   try {
-    decoded = decodeURIComponent(urlPath.split('?')[0] ?? '/');
+    decoded = decodeURIComponent(urlPath);
   } catch {
     return undefined;
   }
   const full = path.resolve(root, '.' + path.posix.normalize('/' + decoded));
-  if (full !== root && !full.startsWith(root + path.sep)) return undefined;
-  if (!existsSync(full)) return undefined;
-  if (statSync(full).isDirectory()) {
-    const index = path.join(full, 'index.html');
-    return existsSync(index) ? index : undefined;
-  }
-  return full;
+  return full === root || full.startsWith(root + path.sep) ? full : undefined;
 }
 
-export function serveStatic(dir: string, port: number): Promise<Server> {
+function isFile(root: string, urlPath: string): boolean {
+  const full = inside(root, urlPath);
+  return full !== undefined && existsSync(full) && statSync(full).isFile();
+}
+
+/** Whether `urlPath` names a directory with an `index.html` under `root`. */
+function isPage(root: string, urlPath: string): boolean {
+  const full = inside(root, urlPath);
+  return full !== undefined && existsSync(full) && statSync(full).isDirectory() && existsSync(path.join(full, 'index.html'));
+}
+
+function nextExport(root: string): Plugin {
+  const notFound = path.join(root, '404.html');
+  return {
+    name: 'next-export',
+    configurePreviewServer(server) {
+      // Before Vite's own handlers: the trailing slash.
+      server.middlewares.use((req, res, next) => {
+        const url = req.url ?? '/';
+        const bare = url.split('?')[0] ?? '/';
+        if (!bare.endsWith('/') && !path.extname(bare) && isPage(root, bare)) {
+          res.writeHead(308, { location: bare + '/' + url.slice(bare.length) }).end();
+          return;
+        }
+        next();
+      });
+      // After Vite's HTML fallback (which rewrites `/kanban/` to `/kanban/index.html`) and before
+      // it serves that HTML: a request that names a real file goes on; anything else is the 404 page.
+      return () => {
+        server.middlewares.use((req, res, next) => {
+          if (isFile(root, (req.url ?? '/').split('?')[0] ?? '/')) {
+            next();
+            return;
+          }
+          if (existsSync(notFound)) res.writeHead(404, { 'content-type': 'text/html; charset=utf-8' }).end(readFileSync(notFound));
+          else res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('Not found');
+        });
+      };
+    },
+  };
+}
+
+export async function serveStatic(dir: string, port: number): Promise<Server> {
   const root = path.resolve(dir);
-  const server = createServer((req, res) => {
-    const url = req.url ?? '/';
-    const bare = url.split('?')[0] ?? '/';
-    if (!bare.endsWith('/') && !path.extname(bare) && resolveFile(root, bare + '/')) {
-      res.writeHead(308, { location: bare + '/' + url.slice(bare.length) }).end();
-      return;
-    }
-    const file = resolveFile(root, url);
-    const notFound = path.join(root, '404.html');
-    const target = file ?? (existsSync(notFound) ? notFound : undefined);
-    if (!target) {
-      res.writeHead(404, { 'content-type': TYPES['.txt']! }).end('Not found');
-      return;
-    }
-    res.writeHead(file ? 200 : 404, {
-      'content-type': TYPES[path.extname(target)] ?? 'application/octet-stream',
-      'cache-control': 'no-store',
-    });
-    createReadStream(target).pipe(res);
+  const server = await preview({
+    configFile: false,
+    root,
+    logLevel: 'silent',
+    appType: 'mpa',
+    build: { outDir: root },
+    plugins: [nextExport(root)],
+    preview: { host: '127.0.0.1', port, strictPort: true, open: false, headers: { 'cache-control': 'no-store' } },
   });
-  return new Promise((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(port, '127.0.0.1', () => resolve(server));
-  });
+  return server.httpServer as Server;
 }
