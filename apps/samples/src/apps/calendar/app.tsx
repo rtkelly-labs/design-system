@@ -54,8 +54,11 @@ import {
   weekdayOf,
   whenLabel,
   dayIndex,
+  dateOf,
+  dayOf,
 } from './model';
 import type { CalEvent, CalendarDef, CalendarId, CalendarRole } from './model';
+import { DayPicker } from 'react-day-picker';
 
 /* ---------- colour by role: literal classes so Tailwind can see them ---------- */
 
@@ -221,6 +224,7 @@ function addMonths(day: number, n: number): number {
   return dayIndex(y, m + n, 1);
 }
 
+/** The month view's grid: its first Monday, and how many weeks it spans. */
 function monthCells(anchor: number): { first: number; weeks: number } {
   const { y, m } = parts(anchor);
   const first = startOfWeek(dayIndex(y, m, 1));
@@ -228,61 +232,51 @@ function monthCells(anchor: number): { first: number; weeks: number } {
   return { first, weeks: Math.ceil((last - first + 1) / 7) };
 }
 
+/** The design system's drawing for react-day-picker's parts; the library brings no stylesheet here. */
+const MINI_CLASSES = {
+  root: 'relative font-mono text-xs',
+  months: 'grid',
+  month: 'grid gap-2',
+  month_caption: 'flex h-8 items-center justify-center font-bold',
+  caption_label: 'before:content-["[_"] after:content-["_]"]',
+  nav: 'absolute inset-x-0 top-0 flex justify-between',
+  button_previous: 'size-8 cursor-pointer border-2 border-edge-strong hover:bg-surface-sunken [&_svg]:mx-auto [&_svg]:size-3 [&_svg]:fill-current',
+  button_next: 'size-8 cursor-pointer border-2 border-edge-strong hover:bg-surface-sunken [&_svg]:mx-auto [&_svg]:size-3 [&_svg]:fill-current',
+  month_grid: 'w-full border-collapse',
+  weekday: 'py-1 text-center font-normal text-content-muted',
+  day: 'p-0 text-center',
+  day_button: 'h-8 w-full cursor-pointer hover:bg-surface-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
+  // Selection wins over today: the selected day is a fill with no ring, as before.
+  selected: '[&>button]:bg-accent-primary [&>button]:font-bold [&>button]:text-content-inverse [&>button]:border-0!',
+  today: '[&>button]:border-2 [&>button]:border-accent-tertiary [&>button]:font-bold',
+  outside: 'text-content-muted',
+};
+
 function MiniMonth({ anchor, shown, onShown, onPick, weekMode }: { anchor: number; shown: number; onShown: (d: number) => void; onPick: (d: number) => void; weekMode: boolean }) {
-  const { first, weeks } = monthCells(shown);
-  const month = parts(shown).m;
-  const ref = useRef<HTMLDivElement>(null);
-  const aw = startOfWeek(anchor);
-  const inShown = parts(anchor).m === month && parts(anchor).y === parts(shown).y;
-  const tabDay = inShown ? anchor : dayIndex(parts(shown).y, month, 1);
-  const move = (e: ReactKeyboardEvent, d: number) => {
-    const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
-    if (!delta) return;
-    e.preventDefault();
-    const next = d + delta;
-    if (parts(next).m !== month) onShown(next);
-    requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>(`[data-day="${next}"]`)?.focus());
-  };
+  const week = startOfWeek(anchor);
+  // react-day-picker owns the grid, the roving focus and the arrow, page and home keys.
   return (
     <div className="border-2 border-edge-strong bg-surface-raised p-2">
-      <div className="mb-2 flex items-center justify-between font-mono text-xs font-bold">
-        <button type="button" aria-label="Previous month" className="size-8 cursor-pointer border-2 border-edge-strong hover:bg-surface-sunken" onClick={() => onShown(addMonths(shown, -1))}>&lt;</button>
-        <span aria-live="polite">[ {monthLabel(shown)} ]</span>
-        <button type="button" aria-label="Next month" className="size-8 cursor-pointer border-2 border-edge-strong hover:bg-surface-sunken" onClick={() => onShown(addMonths(shown, 1))}>&gt;</button>
-      </div>
-      <div ref={ref} role="grid" aria-label={`Date picker, ${monthLabel(shown)}`} className="font-mono text-xs">
-        <div role="row" className="grid grid-cols-7">
-          {WEEKDAYS.map((w) => (
-            <span key={w} role="columnheader" aria-label={w} className="py-1 text-center text-content-muted">{w[0]}</span>
-          ))}
-        </div>
-        {Array.from({ length: weeks }, (_, wi) => (
-          <div role="row" key={wi} className="grid grid-cols-7">
-            {Array.from({ length: 7 }, (_, di) => {
-              const d = first + wi * 7 + di;
-              const out = parts(d).m !== month;
-              const sel = d === anchor;
-              const inWeek = weekMode && startOfWeek(d) === aw;
-              return (
-                <span role="gridcell" key={d} aria-selected={sel} className={inWeek ? 'bg-surface-sunken' : ''}>
-                  <button
-                    type="button"
-                    data-day={d}
-                    tabIndex={d === tabDay ? 0 : -1}
-                    aria-label={dayLabel(d)}
-                    aria-current={d === TODAY ? 'date' : undefined}
-                    onClick={() => onPick(d)}
-                    onKeyDown={(e) => move(e, d)}
-                    className={`h-8 w-full cursor-pointer text-center ${sel ? 'bg-accent-primary font-bold text-content-inverse' : d === TODAY ? 'border-2 border-accent-tertiary font-bold' : 'hover:bg-surface-sunken'} ${out && !sel ? 'text-content-muted' : ''}`}
-                  >
-                    {parts(d).d}
-                  </button>
-                </span>
-              );
-            })}
-          </div>
-        ))}
-      </div>
+      <DayPicker
+        mode="single"
+        required
+        timeZone="UTC"
+        weekStartsOn={1}
+        showOutsideDays
+        today={dateOf(TODAY)}
+        month={dateOf(shown)}
+        onMonthChange={(m) => onShown(dayOf(m))}
+        selected={dateOf(anchor)}
+        onSelect={(d) => onPick(dayOf(d))}
+        modifiers={{ inWeek: (d: Date) => weekMode && startOfWeek(dayOf(d)) === week }}
+        modifiersClassNames={{ inWeek: 'bg-surface-sunken' }}
+        formatters={{
+          formatCaption: (m) => monthLabel(dayOf(m)),
+          formatWeekdayName: (d) => WEEKDAYS[weekdayOf(dayOf(d))]![0]!,
+        }}
+        labels={{ labelGrid: (m) => `Date picker, ${monthLabel(dayOf(m))}` }}
+        classNames={MINI_CLASSES}
+      />
     </div>
   );
 }
