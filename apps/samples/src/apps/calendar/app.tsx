@@ -65,31 +65,31 @@ import { DayPicker } from 'react-day-picker';
 const ROLE: Record<CalendarRole, { block: string; bar: string; swatch: string; ink: string }> = {
   primary: {
     block: 'border-l-accent-primary bg-[color-mix(in_oklab,var(--ds-accent-primary)_16%,var(--ds-surface-raised))]',
-    bar: 'border-l-4 border-l-accent-primary bg-[color-mix(in_oklab,var(--ds-accent-primary)_16%,var(--ds-surface-raised))] text-content-primary strong:border-l-0 strong:bg-accent-primary strong:text-content-inverse',
+    bar: 'border-l-accent-primary bg-[color-mix(in_oklab,var(--ds-accent-primary)_16%,var(--ds-surface-raised))] text-content-primary strong:border-l-0 strong:bg-accent-primary strong:text-content-inverse',
     swatch: 'bg-accent-primary',
     ink: 'text-accent-primary',
   },
   secondary: {
     block: 'border-l-accent-secondary bg-[color-mix(in_oklab,var(--ds-accent-secondary)_16%,var(--ds-surface-raised))]',
-    bar: 'border-l-4 border-l-accent-secondary bg-[color-mix(in_oklab,var(--ds-accent-secondary)_16%,var(--ds-surface-raised))] text-content-primary strong:border-l-0 strong:bg-accent-secondary strong:text-content-inverse',
+    bar: 'border-l-accent-secondary bg-[color-mix(in_oklab,var(--ds-accent-secondary)_16%,var(--ds-surface-raised))] text-content-primary strong:border-l-0 strong:bg-accent-secondary strong:text-content-inverse',
     swatch: 'bg-accent-secondary',
     ink: 'text-accent-secondary',
   },
   tertiary: {
     block: 'border-l-accent-tertiary bg-[color-mix(in_oklab,var(--ds-accent-tertiary)_16%,var(--ds-surface-raised))]',
-    bar: 'border-l-4 border-l-accent-tertiary bg-[color-mix(in_oklab,var(--ds-accent-tertiary)_16%,var(--ds-surface-raised))] text-content-primary strong:border-l-0 strong:bg-accent-tertiary strong:text-content-inverse',
+    bar: 'border-l-accent-tertiary bg-[color-mix(in_oklab,var(--ds-accent-tertiary)_16%,var(--ds-surface-raised))] text-content-primary strong:border-l-0 strong:bg-accent-tertiary strong:text-content-inverse',
     swatch: 'bg-accent-tertiary',
     ink: 'text-accent-tertiary',
   },
   success: {
     block: 'border-l-intent-success bg-[color-mix(in_oklab,var(--ds-intent-success)_16%,var(--ds-surface-raised))]',
-    bar: 'border-l-4 border-l-intent-success bg-[color-mix(in_oklab,var(--ds-intent-success)_16%,var(--ds-surface-raised))] text-content-primary strong:border-l-0 strong:bg-intent-success strong:text-content-inverse',
+    bar: 'border-l-intent-success bg-[color-mix(in_oklab,var(--ds-intent-success)_16%,var(--ds-surface-raised))] text-content-primary strong:border-l-0 strong:bg-intent-success strong:text-content-inverse',
     swatch: 'bg-intent-success',
     ink: 'text-intent-success',
   },
   quiet: {
     block: 'border-l-accent-quiet bg-[color-mix(in_oklab,var(--ds-accent-quiet)_16%,var(--ds-surface-raised))] border-dashed',
-    bar: 'border-l-4 border-l-accent-quiet bg-[color-mix(in_oklab,var(--ds-accent-quiet)_16%,var(--ds-surface-raised))] text-content-primary strong:border-l-0 strong:bg-accent-quiet strong:text-content-inverse',
+    bar: 'border-l-accent-quiet bg-[color-mix(in_oklab,var(--ds-accent-quiet)_16%,var(--ds-surface-raised))] text-content-primary strong:border-l-0 strong:bg-accent-quiet strong:text-content-inverse',
     swatch: 'bg-accent-quiet',
     ink: 'text-accent-quiet',
   },
@@ -133,7 +133,7 @@ const EventButton = forwardRef<HTMLButtonElement, EventButtonProps>(function Eve
         ref={ref}
         type="button"
         aria-label={label}
-        className={`${base} ${role.bar} ${continuesLeft ? 'border-l-0' : ''} h-[var(--lane)] truncate px-1 font-bold ${className}`}
+        className={`${base} ${role.bar} ${continuesLeft ? '' : 'border-l-4'} h-[var(--lane)] truncate px-1 font-bold ${className}`}
         style={style}
         {...rest}
       >
@@ -771,8 +771,8 @@ export default function CalendarApp() {
     // The shortcut layer is a progressive enhancement over the visible controls.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <div className="bg-surface-base text-content-primary" onKeyDown={onRootKey}>
-      {/* One control step for the whole toolbar (ADR 0012): its buttons, view tabs and menu share one height. */}
-      <div data-control-size="sm" className="flex flex-wrap items-center gap-2 border-b strong:border-b-2 border-edge-default strong:border-edge-strong p-2 print:hidden">
+      {/* One control step for the whole toolbar: the default md, a touch target on a phone, so buttons, view switch and menu share one height. */}
+      <div className="flex flex-wrap items-center gap-2 border-b strong:border-b-2 border-edge-default strong:border-edge-strong p-2 print:hidden">
         <ButtonGroup aria-label="Calendar navigation" className="gap-2">
           <Button variant="primary" bracketed onClick={() => create(anchor, null)}>CREATE</Button>
           <Button onClick={() => setAnchor(TODAY)}>TODAY</Button>
@@ -780,13 +780,14 @@ export default function CalendarApp() {
           <Button square aria-label="Next" onClick={() => step(1)}>&gt;</Button>
         </ButtonGroup>
         <h2 className="m-0 min-w-0 flex-1 max-sm:order-last max-sm:basis-full font-display text-xl font-bold uppercase tracking-tight sm:text-2xl" aria-live="polite">{title}</h2>
-        {/* A segmented control on the toolbar's step: no title bar around it, so it is one box the buttons' height. */}
-        <Tabs value={view} onValueChange={(v) => setView(v as View)} accent="primary" variant="segmented">
-          <TabsList label="Calendar view" className="border-0 bg-transparent p-0">
-            <TabsTab value="week">WEEK</TabsTab>
-            <TabsTab value="day">DAY</TabsTab>
-            <TabsTab value="month">MONTH</TabsTab>
-            <TabsTab value="agenda">AGENDA</TabsTab>
+        {/* A segmented control on the toolbar's step: no title bar around it, so it is one box the buttons' height.
+            On a phone it takes the whole row, its four tabs equal, as the folder tabs did before. */}
+        <Tabs value={view} onValueChange={(v) => setView(v as View)} accent="primary" variant="segmented" className="max-sm:basis-full">
+          <TabsList label="Calendar view" className="border-0 bg-transparent p-0 max-sm:w-full max-sm:[&>[role=tablist]]:flex-1">
+            <TabsTab value="week" className="max-sm:flex-1 max-sm:justify-center">WEEK</TabsTab>
+            <TabsTab value="day" className="max-sm:flex-1 max-sm:justify-center">DAY</TabsTab>
+            <TabsTab value="month" className="max-sm:flex-1 max-sm:justify-center">MONTH</TabsTab>
+            <TabsTab value="agenda" className="max-sm:flex-1 max-sm:justify-center">AGENDA</TabsTab>
           </TabsList>
         </Tabs>
         <Menu trigger={<Button>OPTIONS</Button>} align="end">

@@ -22,7 +22,7 @@ import { tailwind, WITH_DESIGN_SYSTEM } from './tailwind.ts';
 import { builtInfo, fetchInfo, prepare, treeState } from './variants.ts';
 import type { BuildInfo } from './variants.ts';
 
-/** The repo's port block is 8130–8139: 8130 the judge, 8131 `pnpm dev`, 8132 `pnpm start`, 8133–8138 ref variants. */
+/** The repo's port block is 8130–8139: 8130 the judge, 8131 `pnpm dev`, 8132 `pnpm start`, 8133–8138 ref variants, 8139 the harness tests. */
 export const JUDGE_PORT = 8130;
 const VARIANT_PORTS = [8133, 8134, 8135, 8136, 8137, 8138];
 

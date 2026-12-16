@@ -456,7 +456,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
       return '<span class="flex border border-neutral-400">' + values.map((v) =>
         '<button type="button" data-filter="' + name + '" data-value="' + esc(v) + '" aria-pressed="' + (S[name] === v) + '" class="cursor-pointer px-2 py-1 aria-pressed:bg-neutral-900 aria-pressed:text-white">' + esc(v) + '</button>').join('') + '</span>';
     }).join('') + (D.views.some((v) => Object.values(v.plates).some((p) => p.skel))
-      ? '<button type="button" data-skel aria-pressed="' + S.skel + '" title="Show every view as its skeleton: borders only, no content (k)" class="cursor-pointer border border-neutral-400 px-2 py-1 font-mono text-xs aria-pressed:bg-neutral-900 aria-pressed:text-white">skeleton ' + (S.skel ? 'on' : 'off') + '</button>'
+      ? '<button type="button" data-skel aria-pressed="' + S.skel + '" title="Show every view as its skeleton: borders only, no content (s)" class="cursor-pointer border border-neutral-400 px-2 py-1 font-mono text-xs aria-pressed:bg-neutral-900 aria-pressed:text-white">skeleton ' + (S.skel ? 'on' : 'off') + '</button>'
       : '');
   }
 
@@ -578,7 +578,9 @@ const REVIEW_SCRIPT = String.raw`(() => {
     }
   }
 
-  const imgOf = (p) => (S.skel && p.skel ? p.skel : p.img);
+  // A pair is compared in one representation: when either side has no skeleton, both show as captured.
+  let skelOff = false;
+  const imgOf = (p) => (S.skel && !skelOff && p.skel ? p.skel : p.img);
 
   // A plate image with its boxes. Boxes are placed in percent of the capture, so they scale with it.
   function stage(plate, boxes, extra, lazy) {
@@ -641,6 +643,10 @@ const REVIEW_SCRIPT = String.raw`(() => {
   function renderCompare(v) {
     const c = pair()[v.key];
     const a = v.plates[S.root], b = v.plates[S.candidate];
+    skelOff = !!(a && b && (!a.skel || !b.skel));
+    const skelNote = S.skel && skelOff
+      ? '<span class="font-mono text-xs font-bold text-red-700">no skeleton on ' + (!a.skel && !b.skel ? 'either side' : !a.skel ? 'the root' : 'the candidate') + ((a.error || b.error) ? ' (' + esc(a.error || b.error) + ')' : '') + ': both shown as captured</span>'
+      : '';
     const members = S.group != null ? new Set(c.groups[S.group].m) : null;
     const on = (ch, i) => S.marks && S.kinds[ch.k] && (!members || members.has(i));
     const rootBoxes = c.changes.map((ch, i) => (on(ch, i) && ch.a && ch.k !== 'added' ? box(ch.a, KIND[ch.k].colour, { i, title: ch.l, dashed: true }) : '')).join('');
@@ -675,7 +681,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
     detail.innerHTML = navBar(v, orderedViews()) +
       '<div class="mb-2 flex flex-wrap items-center gap-3">' + sigChip(sigOf(valueOf(c))) +
       '<span class="font-mono text-sm font-bold">' + (valueOf(c) == null ? 'no pixel capture' : pct(valueOf(c)) + ' of the screen, by ' + esc(m.label)) + '</span>' +
-      marksSwitch() + (pixelMode || !S.marks ? '' : toggles(S.kinds, kinds, 'kinds')) + '</div>' +
+      marksSwitch() + skelNote + (pixelMode || !S.marks ? '' : toggles(S.kinds, kinds, 'kinds')) + '</div>' +
       // Every measure, as a switch: where they disagree is the interesting part.
       '<div class="mb-3 flex flex-wrap items-center gap-2 font-mono text-xs"><span class="text-neutral-600">measure</span><span class="flex flex-wrap border border-neutral-400">' +
       MEASURES.map((mm) => { const x = valueOf(c, mm);
@@ -727,7 +733,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
     const sh = p.facts?.shape;
     if (!sh) return '';
     const worst = sh.offsets.length ? Math.max(...sh.offsets.map(Math.abs)) : 0;
-    const head = '<p class="mt-0 mb-2 font-mono text-xs text-neutral-600">shape: ' + shapeCount(p) + ' findings · ' + sh.checked + ' text boxes checked, worst cap offset ' + worst + 'px · turn on skeleton (k) and highlights (h) to see them on the frame</p>';
+    const head = '<p class="mt-0 mb-2 font-mono text-xs text-neutral-600">shape: ' + shapeCount(p) + ' findings · ' + sh.checked + ' text boxes checked, worst cap offset ' + worst + 'px · turn on skeleton (s) and highlights (h) to see them on the frame</p>';
     const groups = SHAPE.filter((k) => sh[k].length).map((k) =>
       '<li class="mb-2"><span class="font-mono text-xs font-bold" style="color:' + LAYER[k].colour + '">' + esc(LAYER[k].word) + ' ' + sh[k].length + '</span><ul class="m-0 list-none p-0">' +
       sh[k].map((f) => '<li class="font-mono text-xs text-neutral-700">' + esc(f[4]) + '</li>').join('') + '</ul></li>').join('');
@@ -735,6 +741,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
   }
 
   function render() {
+    skelOff = false;
     controls();
     save();
     const list = orderedViews();
@@ -842,7 +849,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
       if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) { e.preventDefault(); return; }
     }
     if (e.key === 'h' && S.view) { S.marks = !S.marks; render(); }
-    if (e.key === 'k') { S.skel = !S.skel; render(); }
+    if (e.key === 's') { S.skel = !S.skel; render(); }
     else if (e.key === 'Escape' && S.view) { S.view = null; render(); }
     else if (S.view && (e.key === 'ArrowDown' || e.key === 'j')) step(1);
     else if (S.view && (e.key === 'ArrowUp' || e.key === 'k')) step(-1);

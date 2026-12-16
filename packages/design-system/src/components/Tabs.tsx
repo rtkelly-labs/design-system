@@ -108,7 +108,8 @@ const tabs_ = recipe({
         strip: 'items-center justify-between gap-4 bg-surface-raised px-3 py-2.5',
         // The frame is the control's height, its border inside it, so a segmented control stands level with a button of its step.
         list: 'h-control gap-0 border strong:border-2 border-edge-default strong:border-edge-strong',
-        tab: 'border-r strong:border-r-2 border-edge-default strong:border-edge-strong h-full px-control last:border-r-0',
+        // Height, inset and type all from the control step, so its labels match a button's beside it.
+        tab: 'border-r strong:border-r-2 border-edge-default strong:border-edge-strong h-full px-control text-control last:border-r-0',
       },
     },
     /*

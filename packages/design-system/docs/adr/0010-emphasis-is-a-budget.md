@@ -76,6 +76,11 @@ offset shadow on top of the fill.
 - The `quiet:` utilities written in #509 now apply on a bare page, which is the point: the base
   class is the strong drawing's box, and `quiet:` takes its colour and shadow off. New components
   should prefer writing the quiet drawing as the base and the strong one behind `strong:`.
+- **Amended (#529, December 2026): quiet frames are 1px.** The box is not kept across weights after
+  all. A quiet frame is 1px `border.default`, like a quiet `Card`; strong restores 2px
+  `border.strong` (4px for `AppShell`'s and the report headers' rules). A strong region grows by
+  the difference, which the owner accepted: borders are used sparingly, and states keep their fill
+  at every weight.
 - A drawing set in inline styles cannot follow a variant. `NoteBlock`, `TLDR` and `Avatar` drew
   their shadow inline and now carry it as a `strong:` class. `Card` keeps its inline frame: it
   always declares its own weight, so it draws from its prop rather than from the variant.

@@ -1,10 +1,10 @@
 /**
  * `node harness/cli.ts skeleton` — skeletons on demand, without a compendium run.
  *
- *   node harness/cli.ts skeleton [--url http://localhost:8141] [--samples editor,inbox]
+ *   node harness/cli.ts skeleton [--url http://localhost:8131] [--samples editor,inbox]
  *     [--widths desktop,phone] [--level sketch] [--weight strong] [--out DIR]
  *
- * Against a running samples server (the dev server, or `serve out`), for each
+ * Against a running samples server (`pnpm dev` on 8131 by default, or `pnpm start` on 8132), for each
  * sample and width it writes the render, its skeleton (`skeleton.ts`), the
  * skeleton with its shape findings boxed (`shape.ts`), and one `shape.md`
  * listing every finding by view. The same evidence the review captures, for
@@ -16,6 +16,7 @@ import type { Page } from 'playwright';
 import { launchChromium } from './capture.ts';
 import { WIDTH_PRESETS } from './layout.ts';
 import type { WidthPresetId } from './layout.ts';
+import { pathsForSample } from './paths.ts';
 import { measureShape, SHAPE_KINDS } from './shape.ts';
 import type { PlateShape } from './shape.ts';
 import { captureSkeleton } from './skeleton.ts';
@@ -65,11 +66,21 @@ async function drawFindings(page: Page, shape: PlateShape): Promise<void> {
 }
 
 export async function runSkeleton(args: string[]): Promise<number> {
-  const url = (arg(args, '--url') ?? 'http://localhost:8141').replace(/\/$/, '');
+  const url = (arg(args, '--url') ?? 'http://localhost:8131').replace(/\/$/, '');
   const samples = (arg(args, '--samples') ?? DEFAULT_SAMPLES.join(',')).split(',').filter(Boolean);
   const widths = (arg(args, '--widths') ?? 'desktop,phone').split(',').filter(Boolean) as WidthPresetId[];
   const level = arg(args, '--level') ?? 'sketch';
   const weight = arg(args, '--weight');
+  if (weight !== undefined && weight !== 'quiet' && weight !== 'strong') throw new Error(`--weight: quiet or strong, not ${JSON.stringify(weight)}`);
+  // Each sample's registered default view, for whether it is captured whole (a tall page) or by viewport.
+  const fullPageOf = (sample: string) => {
+    try {
+      return pathsForSample(sample).find((p) => p.kind === 'default')?.fullPage ?? false;
+    } catch {
+      return false; // not in the registry: the viewport, as before
+    }
+  };
+  let missing = 0;
   const out = path.resolve(arg(args, '--out') ?? 'results/skeleton');
   mkdirSync(out, { recursive: true });
 
@@ -82,14 +93,26 @@ export async function runSkeleton(args: string[]): Promise<number> {
       const page = await browser.newPage({ viewport: { width: preset.width, height: preset.height } });
       for (const sample of samples) {
         const query = new URLSearchParams({ level, embed: '1', ...(weight ? { weight } : {}) });
-        await page.goto(`${url}/${sample}/?${query}`, { waitUntil: 'networkidle' });
+        const response = await page.goto(`${url}/${sample}/?${query}`, { waitUntil: 'networkidle' });
+        // A missing sample is the server's 404 page: report it, never measure it as the sample.
+        if (!response || !response.ok()) {
+          missing += 1;
+          lines.push(`## ${sample} — ${preset.label}`, '', `not captured: HTTP ${response?.status() ?? 'no response'} from ${url}/${sample}/`, '');
+          console.error(`${sample}-${widthId}: HTTP ${response?.status() ?? 'no response'}`);
+          continue;
+        }
         await page.waitForTimeout(600);
+        // An unknown level falls back to another in the init script; evidence must name what rendered.
+        const rendered = await page.evaluate(() => [document.documentElement.getAttribute('data-theme'), document.documentElement.getAttribute('data-weight')]);
+        if (rendered[0] !== level) throw new Error(`--level ${level}: the page rendered ${JSON.stringify(rendered[0])}`);
+        if (weight && rendered[1] !== weight) throw new Error(`--weight ${weight}: the page rendered ${JSON.stringify(rendered[1])}`);
+        const fullPage = fullPageOf(sample);
         const base = `${sample}-${widthId}`;
-        await page.screenshot({ path: path.join(out, `${base}.png`), scale: 'css', animations: 'disabled' });
-        await captureSkeleton(page, { path: path.join(out, `${base}-skeleton.png`), fullPage: false });
-        const shape = await measureShape(page, false);
+        await page.screenshot({ path: path.join(out, `${base}.png`), scale: 'css', fullPage, animations: 'disabled' });
+        await captureSkeleton(page, { path: path.join(out, `${base}-skeleton.png`), fullPage });
+        const shape = await measureShape(page, fullPage);
         await drawFindings(page, shape);
-        await captureSkeleton(page, { path: path.join(out, `${base}-findings.png`), fullPage: false });
+        await captureSkeleton(page, { path: path.join(out, `${base}-findings.png`), fullPage });
         await page.evaluate(() => document.querySelectorAll('[data-shape-finding]').forEach((el) => el.remove()));
         writeFileSync(path.join(out, `${base}.json`), JSON.stringify(shape, null, 2));
 
@@ -108,5 +131,5 @@ export async function runSkeleton(args: string[]): Promise<number> {
   }
   writeFileSync(path.join(out, 'shape.md'), lines.join('\n'));
   console.log(`wrote ${path.join(out, 'shape.md')}`);
-  return 0;
+  return missing ? 1 : 0;
 }

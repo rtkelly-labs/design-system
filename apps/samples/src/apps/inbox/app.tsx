@@ -107,6 +107,11 @@ export default function InboxApp() {
   const [loading, setLoading] = useState(false);
   const [announce, setAnnounce] = useState('');
   const anchor = useRef<string | null>(null);
+  // The reading pane is one element across issues, so it would keep the last issue's scroll.
+  const pane = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (pane.current) pane.current.scrollTop = 0;
+  }, [openId]);
 
   const counts = useMemo(
     () => ({
@@ -279,19 +284,22 @@ export default function InboxApp() {
   );
 
   return (
-    <div className="flex flex-col gap-3 font-mono">
+    // Panes, as mail clients and trackers lay a list out: header, views, toolbar, then the list and
+    // its reading pane filling the height, each scrolling on its own. Rules between them, no floating frames.
+    // min-h: below about 32rem the header and toolbar would leave the list no height, so the page scrolls.
+    <div className="flex h-full min-h-[32rem] flex-col font-mono">
       {/* Title + view tabs */}
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-        <h2 className="font-display text-2xl font-bold uppercase tracking-wider text-content-primary">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-4 pt-4 md:px-6">
+        <h2 className="m-0 font-display text-2xl font-bold uppercase tracking-wider text-content-primary">
           [ INBOX ]
         </h2>
-        <p className="text-xs uppercase tracking-widest text-content-muted">
+        <p className="m-0 text-xs uppercase tracking-widest text-content-muted">
           {rows.length} OF {issues.length} ISSUES
         </p>
       </div>
 
       <Tabs value={view} onValueChange={(v) => setView(v as View)} variant="underline" accent="primary">
-        <TabsList label="Issue views">
+        <TabsList label="Issue views" className="px-4 md:px-6">
           <TabsTab value="all">ALL [{counts.all}]</TabsTab>
           <TabsTab value="mine">MINE [{counts.mine}]</TabsTab>
           <TabsTab value="unread">UNREAD [{counts.unread}]</TabsTab>
@@ -307,36 +315,37 @@ export default function InboxApp() {
         <div
           role="toolbar"
           aria-label="Bulk actions"
-          className="flex min-h-14 flex-wrap items-center gap-3 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised px-3 py-2 strong:shadow-hard-sm"
+          // The toolbar's own row, filled while a selection holds: a state, not a frame.
+          className="flex min-h-14 flex-wrap items-center gap-3 border-b border-edge-default bg-surface-raised px-4 py-2 md:px-6"
         >
           <span className="text-sm font-bold uppercase tracking-wider text-accent-primary">
             [ {selectedRows.length} SELECTED ]
           </span>
           <ButtonGroup aria-label="Apply to selection">
-          <Menu trigger={<Button size="xs">STATUS</Button>}>
+          <Menu trigger={<Button>STATUS</Button>}>
             {STATUSES.map((s) => (
               <MenuItem key={s} onClick={() => patch(selectedRows.map((r) => r.id), { status: s })}>
                 {s}
               </MenuItem>
             ))}
           </Menu>
-          <Menu trigger={<Button size="xs">PRIORITY</Button>}>
+          <Menu trigger={<Button>PRIORITY</Button>}>
             {PRIORITIES.map((p) => (
               <MenuItem key={p} onClick={() => patch(selectedRows.map((r) => r.id), { priority: p })}>
                 {p}
               </MenuItem>
             ))}
           </Menu>
-          <Button size="xs" variant="secondary" onClick={() => archive(selectedRows.map((r) => r.id))}>
+          <Button variant="secondary" onClick={() => archive(selectedRows.map((r) => r.id))}>
             ARCHIVE
           </Button>
-          <Button size="xs" onClick={() => setSelected(new Set())}>
+          <Button onClick={() => setSelected(new Set())}>
             CLEAR
           </Button>
           </ButtonGroup>
         </div>
       ) : (
-        <div className="grid min-h-14 grid-cols-2 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_12rem_auto_auto]">
+        <div className="grid min-h-14 grid-cols-2 items-center gap-3 border-b border-edge-default px-4 py-2 sm:grid-cols-[minmax(0,1fr)_12rem_12rem_auto_auto] md:px-6">
           <div className="col-span-2 sm:col-span-1">
             <Input
               id="inbox-search"
@@ -358,7 +367,7 @@ export default function InboxApp() {
             onValueChange={setPriorityFilter}
             options={[{ value: 'any', label: 'PRIORITY: ANY' }, ...PRIORITIES.map((p) => ({ value: p, label: p }))]}
           />
-          <Menu trigger={<Button size="xs">DENSITY</Button>} align="end">
+          <Menu trigger={<Button>DENSITY</Button>} align="end">
             <MenuRadioGroup label="Row density" value={density} onValueChange={(v) => setDensity(v as TableDensity)}>
               <MenuRadioItem value="compact" closeOnClick>COMPACT</MenuRadioItem>
               <MenuRadioItem value="comfortable" closeOnClick>COMFORTABLE</MenuRadioItem>
@@ -366,7 +375,7 @@ export default function InboxApp() {
             <MenuSeparator />
             <MenuItem onClick={reload}>RELOAD (SKELETON)</MenuItem>
           </Menu>
-          <Button size="xs" onClick={clearFilters} disabled={!filtered}>
+          <Button onClick={clearFilters} disabled={!filtered}>
             RESET
           </Button>
         </div>
@@ -376,16 +385,16 @@ export default function InboxApp() {
         {selectedRows.length > 0 ? `${selectedRows.length} selected` : announce}
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_26rem]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_26rem]">
         {/* The list. Keys are handled here so they work whenever focus is inside it. */}
         {/* SHIM (issue 432): the package has no list or grid primitive with a key model. The handler sits on a
             wrapper that is not itself a focus stop; the focusable thing is `Table`'s own region. */}
         {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- see SHIM above */}
-        <div role="group" aria-label="Issue list" onKeyDown={onListKeyDown} className="min-w-0">
+        <div role="group" aria-label="Issue list" onKeyDown={onListKeyDown} className="flex min-h-0 min-w-0 flex-col">
           {loading ? (
             <ListSkeleton density={density} />
           ) : rows.length === 0 ? (
-            <div className="border strong:border-2 border-edge-default strong:border-edge-strong">
+            <div>
               <EmptyState
                 title={filtered ? 'NO MATCHING ISSUES' : 'INBOX ZERO'}
                 description={
@@ -401,13 +410,13 @@ export default function InboxApp() {
               label="Issues. Use J and K to move, X to select, Enter to open, E to archive."
               appearance="quiet"
               density={density}
-              containerClassName="max-h-[max(20rem,calc(100vh-17rem))] overflow-y-auto border strong:border-2 border-edge-default strong:border-edge-strong"
+              containerClassName="min-h-0 flex-1 overflow-y-auto"
               className="table-fixed md:table-auto"
               aria-rowcount={rows.length + 1}
             >
               <TableHeader className="sticky top-0 z-raised bg-surface-raised">
                 <TableRow>
-                  <TableHead className="w-10 px-2">
+                  <TableHead className="w-14 pr-2 pl-4 md:w-16 md:pl-6">
                     <Checkbox
                       aria-label="Select all issues"
                       checked={allSelected}
@@ -452,7 +461,8 @@ export default function InboxApp() {
                         isOpen ? 'bg-surface-sunken' : '',
                       ].join(' ')}
                     >
-                      <TableCell className="px-2" onClick={(e) => e.stopPropagation()}>
+                      {/* Inset to the page's edge (px-4 / md:px-6), so the list lines up with the header and toolbar above it. */}
+                      <TableCell className="pr-2 pl-4 md:pl-6" onClick={(e) => e.stopPropagation()}>
                         <Checkbox
                           aria-label={`Select ${r.id}`}
                           tabIndex={-1}
@@ -502,7 +512,8 @@ export default function InboxApp() {
               </TableBody>
             </Table>
           )}
-          <p className="mt-2 text-xs text-content-muted">
+          {/* Keys, as a status line under the list; not on a phone, which has no keyboard. */}
+          <p className="m-0 hidden border-t border-edge-default px-4 py-1 text-xs text-content-muted md:block md:px-6">
             [ J/K MOVE ] [ X SELECT ] [ SHIFT+J/K RANGE ] [ ENTER OPEN ] [ E ARCHIVE ] [ / FILTER ] [ ESC CLEAR ]
           </p>
         </div>
@@ -510,8 +521,9 @@ export default function InboxApp() {
         {/* Split pane on wide screens; a Drawer below it. */}
         {wide ? (
           <aside
+            ref={pane}
             aria-label="Issue detail"
-            className="sticky top-4 min-h-64 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised strong:shadow-hard-md"
+            className="min-h-0 overflow-y-auto border-l strong:border-l-2 border-edge-default strong:border-edge-strong bg-surface-raised"
           >
             {detail}
           </aside>
@@ -528,7 +540,7 @@ export default function InboxApp() {
 function ListSkeleton({ density }: { density: TableDensity }) {
   const h = density === 'compact' ? 'h-5' : 'h-6';
   return (
-    <div role="status" aria-label="Loading issues" className="flex flex-col gap-0 border strong:border-2 border-edge-default strong:border-edge-strong">
+    <div role="status" aria-label="Loading issues" className="flex flex-col gap-0">
       {Array.from({ length: 12 }, (_, i) => (
         <div
           key={i}

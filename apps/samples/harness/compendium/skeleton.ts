@@ -20,6 +20,7 @@ export const SKELETON_CSS = `
   caret-color: transparent !important; text-decoration-color: transparent !important;
   border-color: #000 !important;
 }
+*::placeholder, *::marker { color: transparent !important; }
 img, svg, canvas, video, picture { visibility: hidden !important; }
 [data-skel-clear~="t"] { border-top-color: transparent !important; }
 [data-skel-clear~="r"] { border-right-color: transparent !important; }
@@ -56,5 +57,11 @@ export async function captureSkeleton(page: Page, options: { path: string; fullP
   } finally {
     await style.evaluate((el) => (el as Element).remove());
     await page.evaluate(() => document.querySelectorAll('[data-skel-clear]').forEach((el) => el.removeAttribute('data-skel-clear')));
+    // Taking the sheet away starts every `transition-colors` back from transparent. Wait for those
+    // (CSS transitions only: an infinite animation never finishes), so a measurement that follows
+    // reads the page as it rests, not mid-fade.
+    await page.evaluate(() =>
+      Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => undefined))),
+    );
   }
 }

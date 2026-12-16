@@ -13,6 +13,13 @@ monorepo's workspace**: the root `pnpm install` does not install it, and it has 
 conventions (squash merges, pinned actions, job ceilings, `/temp/`, `TODO.md`) are the monorepo's:
 [`packages/design-system/AGENTS.md`](../../packages/design-system/AGENTS.md).
 
+The package's component rules bind the package, not the samples. A sample is a consumer, and it
+uses the standard library for a solved problem rather than hand-rolling one: `cmdk` for the
+editor's command palette, `@dnd-kit/*` for kanban, `date-fns` and `react-day-picker` for the
+calendar (the owner's decision, December 2026, #525–#527). So rule 4's ban on a second interaction
+library (`cmdk` is one) does not apply here. The cost is known: the palette's list keeps its own
+keyboard model inside the package's Base UI `Modal`.
+
 ## Commands
 
 Run these in `apps/samples`. From the repository root, `pnpm samples:install`, `pnpm samples` and
@@ -76,7 +83,7 @@ CI is `.github/workflows/samples.yml` (these checks, then the compendium as evid
    generated build artifacts (CI keeps them as the `evidence-samples-compendium-<sha>` artifact).
    Commit only the generator (`harness/compendium/`), its tests and docs.
 8. **Ports 8130–8139 are this app's** (rig `managed-projects.json`): 8130 judge, 8131 dev, 8132
-   start, 8133–8138 ref variants. The rest of the monorepo is on 8100–8104. Do not start anything on
+   start, 8133–8138 ref variants, 8139 the harness tests. The rest of the monorepo is on 8100–8104. Do not start anything on
    a framework default.
 9. **Build caches live outside the checkout**, in `~/.cache/design-system-samples` (or
    `DS_SAMPLES_CACHE`): a blobless clone of the monorepo for `git:` sources, one worktree and tarball
