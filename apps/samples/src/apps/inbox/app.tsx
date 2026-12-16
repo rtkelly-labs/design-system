@@ -100,7 +100,7 @@ export default function InboxApp() {
   const [view, setView] = useState<View>('all');
   const [statusFilter, setStatusFilter] = useState('any');
   const [priorityFilter, setPriorityFilter] = useState('any');
-  const [density, setDensity] = useState<TableDensity>('compact');
+  const [density, setDensity] = useState<TableDensity>('comfortable');
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [cursor, setCursor] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -143,6 +143,9 @@ export default function InboxApp() {
       const from = cursorIndex < 0 ? (delta > 0 ? -1 : rows.length) : cursorIndex;
       const next = rows[Math.min(rows.length - 1, Math.max(0, from + delta))] as Issue;
       setCursor(next.id);
+      // With a reading pane beside the list it follows the cursor, as in a mail client, so the
+      // cursor and the open issue are one row and one mark. A phone opens a drawer, so only Enter opens.
+      if (wide) setOpenId(next.id);
       if (extend) {
         const a = anchor.current && rows.some((row) => row.id === anchor.current)
           ? anchor.current
@@ -157,7 +160,7 @@ export default function InboxApp() {
       }
       document.getElementById(`inbox-row-${next.id}`)?.scrollIntoView({ block: 'nearest' });
     },
-    [rows, cursorIndex],
+    [rows, cursorIndex, wide],
   );
 
   const toggle = useCallback((id: string, on?: boolean) => {
@@ -431,7 +434,6 @@ export default function InboxApp() {
                 {rows.map((r, idx) => {
                   const isSel = selected.has(r.id);
                   const isCur = r.id === cursor;
-                  const isOpen = r.id === openId;
                   return (
                     <TableRow
                       key={r.id}
@@ -444,16 +446,10 @@ export default function InboxApp() {
                         setCursor(r.id);
                         setOpenId(r.id);
                       }}
-                      className={[
-                        'cursor-pointer',
-                        // Selection is the 4px leading edge, per docs/theming.md: the
-                        // surface step `Table` ships for `data-state=selected` is
-                        // under 1.1:1 against the page. The cursor is an inset
-                        // outline, so the two read apart.
-                        isSel ? 'shadow-[inset_4px_0_0_0_var(--ds-accent-primary)]' : '',
-                        isCur ? 'outline-2 -outline-offset-2 outline-accent-secondary' : '',
-                        isOpen ? 'bg-surface-sunken' : '',
-                      ].join(' ')}
+                      // One mark per state. `Table` draws selection as a 4px accent edge; the cursor
+                      // is an inset outline. The open row is the cursor's row wherever the reading
+                      // pane shows (J/K open), so it carries no third mark of its own.
+                      className={`cursor-pointer ${isCur ? 'outline-2 -outline-offset-2 outline-accent-secondary' : ''}`}
                     >
                       {/* Inset to the page's edge (px-4 / md:px-6), so the list lines up with the header and toolbar above it. */}
                       <TableCell className="pr-2 pl-4 md:pl-6" onClick={(e) => e.stopPropagation()}>
