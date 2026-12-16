@@ -133,16 +133,30 @@ function frame([x, y, w, h]: Rect): Rect[] {
   ];
 }
 
-/** The strips by which `b` differs from `a`, anchored at `b`'s position. */
-function growth(a: Rect, b: Rect): Rect[] {
+/**
+ * The strips by which `b` differs from `a`, both anchored at `b`'s position.
+ * Each strip spans the box that owns it (the taller for the bottom strip, the
+ * wider for the right), so a box that shrinks both ways keeps its lost corner.
+ */
+export function growth(a: Rect, b: Rect): Rect[] {
   const [x, y, w, h] = b;
   const out: Rect[] = [];
   const dw = w - a[2];
   const dh = h - a[3];
-  if (Math.abs(dh) > SLACK_PX) out.push([x, y + Math.min(h, a[3]), w, Math.abs(dh)]);
-  if (Math.abs(dw) > SLACK_PX) out.push([x + Math.min(w, a[2]), y, Math.abs(dw), h]);
+  if (Math.abs(dh) > SLACK_PX) out.push([x, y + Math.min(h, a[3]), dh > 0 ? w : a[2], Math.abs(dh)]);
+  if (Math.abs(dw) > SLACK_PX) out.push([x + Math.min(w, a[2]), y, Math.abs(dw), dw > 0 ? h : a[3]]);
   return out;
 }
+
+/** The colours of a drawn shadow's layers, in order. */
+const shadowColours = (sh: string): string =>
+  (sh.match(/(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\([^)]*\)|#[0-9a-f]{3,8}\b/gi) ?? []).join(' ');
+
+/** Border colours as four sides; a single colour stands for every side. */
+const sides = (bc: string): string[] => (bc.includes(' | ') ? bc.split(' | ') : [bc, bc, bc, bc]);
+
+/** Size changes, and the style changes that reflow text, can resize what holds them; colour cannot. */
+const REFLOWS = new Set<string>(['size', 'bw', 'fw', 'tt', 'fs']);
 
 function footprint(change: Omit<ElementChange, 'cells'>): Rect[] {
   const box = change.candidate ?? change.root!;
@@ -246,7 +260,18 @@ export function compareInventories(
       if (before === after) continue;
       const change: PropChange = { prop: k, before: before || 'none', after: after || 'none' };
       // A colour drawn on both sides: say which token changed, or that none applies.
-      if (COLOUR_PROPS.has(k) && before && after) Object.assign(change, colourCause(a.t?.[k as ColourKey], b.t?.[k as ColourKey], k));
+      if (COLOUR_PROPS.has(k) && before && after) {
+        if (k === 'sh') {
+          // Offset, blur or spread alone is a restyle of the shadow, not a token change.
+          if (shadowColours(before) !== shadowColours(after)) Object.assign(change, colourCause(a.t?.sh, b.t?.sh, k));
+        } else if (k === 'bc' && (a.ts || b.ts)) {
+          // Sides drawn in different colours: attribute the first side that changed.
+          const sa = sides(before);
+          const sb = sides(after);
+          const i = sa.findIndex((c, j) => c !== sb[j] && c !== '-' && sb[j] !== '-');
+          if (i !== -1) Object.assign(change, colourCause(a.ts?.[i] ?? a.t?.bc, b.ts?.[i] ?? b.t?.bc, k));
+        } else Object.assign(change, colourCause(a.t?.[k as ColourKey], b.t?.[k as ColourKey], k));
+      }
       props.push(change);
     }
     const resized = Math.abs(a.r[2] - b.r[2]) > SLACK_PX || Math.abs(a.r[3] - b.r[3]) > SLACK_PX;
@@ -257,8 +282,12 @@ export function compareInventories(
   }
   for (const b of candidate) if (!seen.has(b.p)) raw.push({ path: b.p, label: b.l, slot: b.c ?? '', kind: 'added', props: [], candidate: b.r });
 
-  // A container that only resized because something inside it changed is reflow.
-  const changedPaths = raw.filter((c) => c.kind !== 'moved').map((c) => c.path).sort();
+  // A container that only resized because something inside it changed size is reflow.
+  // A change inside that cannot move layout (a colour) leaves the resize its own.
+  const changedPaths = raw
+    .filter((c) => c.kind === 'resized' || c.kind === 'added' || c.kind === 'removed' || (c.kind === 'restyled' && c.props.some((p) => REFLOWS.has(p.prop))))
+    .map((c) => c.path)
+    .sort();
   const hasChangedInside = (p: string) => {
     const prefix = `${p}>`;
     let lo = 0;
