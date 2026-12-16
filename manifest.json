@@ -1,0 +1,13 @@
+{
+  "pr": "526",
+  "head": "8d709a7fc7ffe7d60efafd824f9f9516a8874887",
+  "base": "4b77591475078b0446a82b9f0e214122bc5fe2b8",
+  "baseRef": "feat/samples-dnd-kit",
+  "status": "rendered",
+  "total": 246,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
