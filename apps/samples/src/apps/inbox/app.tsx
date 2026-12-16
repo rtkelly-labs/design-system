@@ -427,7 +427,10 @@ export default function InboxApp() {
                   <TableHead className="hidden w-32 md:table-cell">STATUS</TableHead>
                   <TableHead className="hidden w-12 text-center md:table-cell">WHO</TableHead>
                   <TableHead className="hidden w-12 text-right lg:table-cell">CMT</TableHead>
-                  <TableHead className="w-28 text-right">UPDATED</TableHead>
+                  <TableHead className="hidden w-28 text-right md:table-cell">UPDATED</TableHead>
+                  <TableHead className="w-12 pr-4 md:hidden">
+                    <span className="sr-only">Actions</span>
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -462,14 +465,26 @@ export default function InboxApp() {
                       </TableCell>
                       <TableCell className={`px-1 font-bold ${PRIORITY_CLASS[r.priority]}`}>{r.priority}</TableCell>
                       <TableCell className="hidden whitespace-nowrap text-content-muted md:table-cell">{r.id}</TableCell>
-                      <TableCell className={`max-w-0 ${r.unread ? 'font-bold' : 'text-content-secondary'}`}>
-                        <div className="flex items-center gap-2">
+                      {/* A phone has no room for columns, so the row stacks as a mail client's does: the
+                          title over a line of status, id and time. From md the title is one line and
+                          those are columns again. */}
+                      <TableCell className={`max-w-0 max-md:py-2 ${r.unread ? 'font-bold' : 'text-content-secondary'}`}>
+                        <div className="flex items-center gap-2 max-md:items-start">
                           {r.unread ? (
                             <span aria-label="unread" className="shrink-0 font-bold text-accent-primary">
                               ●
                             </span>
                           ) : null}
-                          <span className="truncate">{r.title}</span>
+                          <div className="min-w-0 flex-1">
+                            <span className="line-clamp-2 md:block md:truncate">{r.title}</span>
+                            <span className="mt-1 flex items-center gap-2 text-xs font-normal text-content-muted md:hidden">
+                              <Badge accent={STATUS_ACCENT[r.status]} className="border">
+                                {r.status}
+                              </Badge>
+                              <span className="whitespace-nowrap">{r.id}</span>
+                              <span className="ml-auto whitespace-nowrap tabular-nums">{stamp(r.updatedMs).slice(0, 6)}</span>
+                            </span>
+                          </div>
                           {r.labels.map((l) => (
                             <Badge
                               key={l}
@@ -482,7 +497,8 @@ export default function InboxApp() {
                         </div>
                       </TableCell>
                       <TableCell className="hidden md:table-cell">
-                        <Badge accent={STATUS_ACCENT[r.status]} className="border px-1.5 py-0 text-[0.65rem]">
+                        {/* 1px, as quiet frames are; `Badge` still draws 2px at the quiet weight. */}
+                        <Badge accent={STATUS_ACCENT[r.status]} className="border">
                           {r.status}
                         </Badge>
                       </TableCell>
@@ -492,9 +508,27 @@ export default function InboxApp() {
                       <TableCell className="hidden text-right tabular-nums text-content-muted lg:table-cell">
                         {r.comments}
                       </TableCell>
-                      <TableCell className="whitespace-nowrap text-right text-xs tabular-nums text-content-muted">
-                        <span className="md:hidden">{stamp(r.updatedMs).slice(0, 6)}</span>
-                      <span className="hidden md:inline">{stamp(r.updatedMs)}</span>
+                      <TableCell className="hidden whitespace-nowrap text-right text-xs tabular-nums text-content-muted md:table-cell">
+                        {stamp(r.updatedMs)}
+                      </TableCell>
+                      {/* Touch has no hover and no keys, so a row's actions stay in reach without selecting it. */}
+                      <TableCell className="pr-4 pl-0 md:hidden" onClick={(e) => e.stopPropagation()}>
+                        <Menu
+                          align="end"
+                          trigger={
+                            <Button variant="bare" square aria-label={`Actions for ${r.id}`}>
+                              ⋯
+                            </Button>
+                          }
+                        >
+                          {STATUSES.map((st) => (
+                            <MenuItem key={st} onClick={() => patch([r.id], { status: st })}>
+                              {st}
+                            </MenuItem>
+                          ))}
+                          <MenuSeparator />
+                          <MenuItem intent="danger" onClick={() => archive([r.id])}>ARCHIVE</MenuItem>
+                        </Menu>
                       </TableCell>
                     </TableRow>
                   );
