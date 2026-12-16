@@ -483,7 +483,7 @@ export default function InboxApp() {
                           ) : null}
                           <div className="min-w-0 flex-1">
                             <span className="line-clamp-2 md:block md:truncate">{r.title}</span>
-                            <span className="mt-1 flex items-center gap-2 text-xs font-normal text-content-muted md:hidden">
+                            <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-normal text-content-muted md:hidden">
                               <Badge accent={STATUS_ACCENT[r.status]} className="border">
                                 {r.status}
                               </Badge>
