@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ManifestError, parseExperiment } from './experiment.ts';
+import { readdirSync } from 'node:fs';
+import path from 'node:path';
+import { ManifestError, loadExperiment, parseExperiment } from './experiment.ts';
 
 const LEVELS = ['midnight', 'sketch'];
 const base = () => ({
@@ -50,4 +52,11 @@ test('a design-system source is npm or git, and only on a ref variant', () => {
 test('variant ids are unique and there are two to six of them', () => {
   fails({ ...base(), variants: [{ id: 'a', ref: 'x' }, { id: 'a', ref: 'y' }] }, /\$\.variants\[1\]\.id: expected an id not already used/);
   fails({ ...base(), variants: [{ id: 'a', ref: 'x' }] }, /expected an array of 2 to 6 items/);
+});
+
+test('every committed manifest parses', () => {
+  const dir = path.join(import.meta.dirname, '..', 'experiments');
+  const files = readdirSync(dir).filter((f) => f.endsWith('.json'));
+  assert.ok(files.length > 0);
+  for (const file of files) assert.doesNotThrow(() => loadExperiment(path.join(dir, file), LEVELS), file);
 });

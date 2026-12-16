@@ -28,6 +28,7 @@ pnpm judge experiments/<id>.json   # blind session at http://localhost:8130
 pnpm report experiments/<id>.json  # win rates, position bias, ranking
 pnpm compendium                    # A4 summary + detail compendia + summary.json (compendium/; --edition summary|detail|both)
 pnpm test                          # harness unit tests (node --test)
+pnpm cards                         # every design-choice card as PNGs in temp/cards/ (needs pnpm start running)
 pnpm check:parity            # the latest release built from git packs to the registry's tarball, byte for byte
 pnpm lint && pnpm typecheck && pnpm check:tokens
 ```
@@ -59,9 +60,13 @@ CI is `.github/workflows/samples.yml` (these checks, then the compendium as evid
 4. **A sample is registered in two places, one file each.** Metadata in `src/samples/registry.ts`,
    the renderer in `src/samples/index.tsx`, keyed by the same slug. `local` samples live under
    `src/apps/<slug>/`; `package` samples render a composition the package exports and are changed in
-   `packages/design-system`, not here.
+   `packages/design-system`, not here. Every sample has a `group`, which is how the index sorts it: `pages`
+   (whole product pages), `tiers` (`src/tiers/`), `cards` (`src/cards/`) or `proposals`
+   (`src/proposals/`, empty unless an A/B comparison is open).
 5. **Colour by role, budget zero.** `pnpm check:tokens` runs the package's own `scanTokenRules` over
-   `src/`. No hex, no hue classes, no `dark:` for a level.
+   `src/`. No hex, no hue classes, no `dark:` for a level. An open proposal may hold the colours
+   under comparison in `src/proposals/candidates.ts`, applied as custom properties on an element
+   that also carries `data-theme`, never as classes; the file goes when the proposal does.
 6. **The harness pins the level, weight and embed mode through the URL.** `?level=<level>`,
    `?weight=<strong|quiet>` and `?embed=1` are read by the head script in `src/app/initScript.ts`
    before first paint. Keep all three working: each pane is a different origin and cannot share
@@ -93,6 +98,22 @@ CI is `.github/workflows/samples.yml` (these checks, then the compendium as evid
     any other stylesheet file, `<style>` element, script-built stylesheet or CSS rule in a string.
     Its allowlist holds two entries, each with its reason: the compendium's `@page` box, which no
     utility expresses, and the `<style>` that carries its compiled output.
+
+## Tiers, cards and proposals
+
+- **Tiers** (`src/tiers/`). `manifest.ts` defines the six tiers (tokens, atoms, molecules, organisms,
+  templates, pages) by what each is allowed to know, and puts each of the package's components on
+  one. The names are type-checked against the installed package, so a rename fails `pnpm typecheck`.
+  `/atomic-ladder/` follows one API-key row up all six.
+- **Cards** (`src/cards/`). One design choice per frame, drawn from the installed package at a fixed
+  size (`formats.ts`: 16:9, 4:5, 1:1). `?format=<format>` pins the frame as `?level=` pins the Level.
+  `pnpm cards [base-url]` captures every card on every Level in every format to `temp/cards/` at
+  twice the frame size, from a served build (`pnpm build && pnpm start`). A card states its numbers
+  from the package (`LEVELS`, `contrastRatio`), so it changes when the package does.
+- **Proposals** (`src/proposals/`). Short-lived: a proposal exists only while an A/B comparison of
+  it is open (see Experiments), drawn beside that experiment. Once decided it is deleted, alternatives
+  and all, and the commit message records the question, the choices, the answer and the evidence.
+  A sample never keeps a decided alternative, and never draws something a decision ruled out.
 
 ## Experiments
 
