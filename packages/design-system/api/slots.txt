@@ -325,9 +325,12 @@ table-row	TableRow
 table-virtual-scroll	Table
 tabs	Tabs
 tabs-caption	Tabs
+tabs-close	Tabs
+tabs-dirty	Tabs
 tabs-list	TabsList
 tabs-panel	TabsPanel
 tabs-tab	TabsTab
+tabs-tab-frame	TabsTab
 tag	Tag
 telemetry-gauge	TelemetryGauge
 telemetry-gauge-metric	TelemetryGauge
