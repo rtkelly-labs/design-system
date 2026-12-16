@@ -447,6 +447,14 @@ describe('a closable tab', () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
+  it('hands focus to the next tab before Delete closes the focused one', () => {
+    render(<Files />);
+    const tab = screen.getByRole('tab', { name: 'a.ts' });
+    tab.focus();
+    fireEvent.keyDown(tab, { key: 'Delete' });
+    expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'b.ts' }));
+  });
+
   it('leaves a tab without onClose unwrapped and inert on Delete', () => {
     const { container } = render(<Files />);
     const plain = screen.getByRole('tab', { name: 'b.ts' });

@@ -634,6 +634,14 @@ export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function Tabs
         if (event.defaultPrevented) return;
         if (onClose && event.key === 'Delete') {
           event.preventDefault();
+          // The tab is about to unmount with focus on it, which would drop focus to the body. Hand
+          // it to the next enabled tab (the previous one at the end) first, so Delete and the
+          // arrows keep working; the last tab closing leaves focus to the caller.
+          const list = Array.from(
+            event.currentTarget.closest('[role="tablist"]')?.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)') ?? [],
+          );
+          const index = list.indexOf(event.currentTarget);
+          (list[index + 1] ?? list[index - 1])?.focus();
           onClose();
           return;
         }
