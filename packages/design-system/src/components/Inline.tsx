@@ -17,6 +17,9 @@ export type { CompositionGap } from '../lib/composition';
  * - `field` — a stacked form row. Tops aligned, and an item with no field label
  *   (a submit button) dropped by one label line, so it sits level with the
  *   controls; helper or error text under one field never moves the others.
+ *   The drop is one label line, so labels must stay on one line: a label that
+ *   wraps moves its own control down and the row loses its centre line. Keep
+ *   them short, or give the row room.
  * - `start`, `end`, `stretch` — box edges, for what is not a control.
  */
 export type InlineAlign = 'center' | 'baseline' | 'field' | 'start' | 'end' | 'stretch';
