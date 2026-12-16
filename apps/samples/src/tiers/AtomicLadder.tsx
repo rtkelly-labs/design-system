@@ -170,7 +170,12 @@ export default function AtomicLadder() {
   const [picked, setStrong] = useState<boolean | null>(null);
   const strong = picked ?? fromUrl;
   return (
-    <main id="main-content" data-weight={strong ? 'strong' : 'quiet'} className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pt-8 pb-16 md:px-6">
+    // No declaration until the switch is used: the page inherits `?weight=` from the root, which the
+    // pre-paint script sets, so a strong URL draws strong from the first paint rather than after hydration.
+    <main
+      id="main-content"
+      data-weight={picked === null ? undefined : picked ? 'strong' : 'quiet'}
+      className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pt-8 pb-16 md:px-6">
       <header>
         <h1 className="m-0 font-display text-4xl font-extrabold uppercase">Atomic ladder</h1>
         <p className="mt-3 max-w-3xl text-content-secondary">
