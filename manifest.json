@@ -1,0 +1,13 @@
+{
+  "pr": "528",
+  "head": "006b8fffc9ae2d3cfa1288840ac4092d997b6b80",
+  "base": "4247a3b14263bf0e792578f42ae0249f20808893",
+  "baseRef": "feat/samples-calendar-libs",
+  "status": "rendered",
+  "total": 246,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
