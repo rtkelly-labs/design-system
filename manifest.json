@@ -1,0 +1,13 @@
+{
+  "pr": "527",
+  "head": "4247a3b14263bf0e792578f42ae0249f20808893",
+  "base": "8d709a7fc7ffe7d60efafd824f9f9516a8874887",
+  "baseRef": "feat/samples-cmdk",
+  "status": "rendered",
+  "total": 246,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
