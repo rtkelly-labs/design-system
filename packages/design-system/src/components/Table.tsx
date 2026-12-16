@@ -41,6 +41,9 @@ function useTablePresentation() {
   return useContext(TablePresentationContext);
 }
 
+/** A density's step on the control scale (ADR 0011): its row height. */
+const CONTROL_SIZE: Record<TableDensity, 'sm' | 'md'> = { comfortable: 'md', compact: 'sm' };
+
 const tableStyles = recipe({
   slots: {
     container: 'relative w-full overflow-x-auto border bg-surface-base',
@@ -49,11 +52,11 @@ const tableStyles = recipe({
     // ADR 0010: a table header is never strong — not upper-case, not bracketed, not in an accent,
     // at any weight or appearance. Bold on every header was bold on every table. Body face, per
     // DESIGN.md §7's type budget.
-    head: `h-11 px-4 py-3 text-left align-middle font-sans text-xs font-semibold text-content-secondary border-r last:border-r-0 ${SHAPE_CELL}`,
-    rowHead: `px-4 py-3 text-left align-middle text-sm font-bold text-content-primary border-r last:border-r-0 ${SHAPE_CELL}`,
+    head: `h-control px-4 py-1.5 text-left align-middle font-sans text-xs font-semibold text-content-secondary border-r last:border-r-0 ${SHAPE_CELL}`,
+    rowHead: `h-control px-4 py-1.5 text-left align-middle text-sm font-bold text-content-primary border-r last:border-r-0 ${SHAPE_CELL}`,
     body: 'divide-y [&_tr:last-child]:border-0',
     row: 'border-b transition-colors hover:bg-surface-raised data-[state=selected]:bg-surface-raised',
-    cell: `px-4 py-3 align-middle text-sm text-content-primary border-r last:border-r-0 ${SHAPE_CELL}`,
+    cell: `h-control px-4 py-1.5 align-middle text-sm text-content-primary border-r last:border-r-0 ${SHAPE_CELL}`,
     footer: 'bg-surface-raised border-t font-mono text-xs font-bold text-content-primary',
     caption: 'mt-3 text-xs font-mono text-content-muted text-center',
   },
@@ -101,9 +104,9 @@ const tableStyles = recipe({
     density: {
       comfortable: {},
       compact: {
-        head: 'h-9 px-3 py-2',
-        rowHead: 'px-3 py-1.5',
-        cell: 'px-3 py-1.5',
+        head: 'px-3 py-0.5',
+        rowHead: 'px-3 py-0.5',
+        cell: 'px-3 py-0.5',
         caption: 'mt-2',
       },
     },
@@ -135,8 +138,10 @@ export function Table({
    */
   appearance?: TableAppearance;
   /**
-   * `comfortable` preserves the existing cell spacing. `compact` reduces it
-   * for reference tables with many rows.
+   * Rows sit on the control scale (ADR 0011), as Carbon's do: `comfortable`
+   * rows and the header row are `md` (40px), `compact` are `sm` (32px). The
+   * table writes `data-control-size` for its subtree, so a control in a cell
+   * matches its row. A cell's height is a minimum: wrapped content grows it.
    */
   density?: TableDensity;
 }) {
@@ -168,6 +173,7 @@ export function Table({
         tabIndex={0}
         role="region"
         aria-label={label}
+        data-control-size={CONTROL_SIZE[density]}
         className={styles.container({ class: containerClassName })}
       >
         <table data-slot="table" className={styles.table({ class: className })} {...props} />

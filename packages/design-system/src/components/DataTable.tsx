@@ -88,7 +88,7 @@ export interface DataTableVirtualization {
    * Ignored when `scrollElementRef` is provided. Defaults to 480.
    */
   height?: number;
-  /** Fixed row height, in px, the virtualizer plans against. Defaults to 44. */
+  /** Fixed row height, in px, the virtualizer plans against. Defaults to the density's step on the control scale: 40, or 32 when `compact`. */
   rowHeight?: number;
   /** Rows rendered beyond each edge of the viewport. Defaults to 8. */
   overscan?: number;
@@ -219,7 +219,7 @@ export function DataTable<T>({
   );
   const {
     height = 480,
-    rowHeight = density === 'compact' ? 36 : 44,
+    rowHeight = density === 'compact' ? 32 : 40,
     overscan = 8,
     scrollElementRef,
   } = virtualization ?? {};

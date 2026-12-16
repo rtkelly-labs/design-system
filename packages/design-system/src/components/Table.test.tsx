@@ -129,3 +129,23 @@ describe('Table grid weight', () => {
     expect(cell).toContain('strong:border-r-2');
   });
 });
+
+/** ADR 0011: a density is a step on the control scale, so a row and the controls in it share a height. */
+describe('Table density', () => {
+  it.each([
+    ['comfortable', 'md'],
+    ['compact', 'sm'],
+  ] as const)('%s rows are control-size %s', (density, size) => {
+    const { container } = render(
+      <Table density={density}>
+        <TableBody>
+          <TableRow>
+            <TableCell>a</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    );
+    expect(container.querySelector('[data-slot="table-container"]')?.getAttribute('data-control-size')).toBe(size);
+    expect(screen.getByRole('cell').className.split(/\s+/)).toContain('h-control');
+  });
+});
