@@ -1,0 +1,13 @@
+{
+  "pr": "525",
+  "head": "4b77591475078b0446a82b9f0e214122bc5fe2b8",
+  "base": "dd3d3f19ec45ffa56b9fca84afcd2a97e6e624b0",
+  "baseRef": "feat/composition-layer",
+  "status": "rendered",
+  "total": 246,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
