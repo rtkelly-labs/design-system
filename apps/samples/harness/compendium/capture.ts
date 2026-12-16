@@ -25,7 +25,7 @@ import {
   type WidthPresetId,
 } from './layout.ts';
 import { measureDomInventory } from './inventory.ts';
-import { pathsForSample } from './paths.ts';
+import { pathsForSample, type SamplePath } from './paths.ts';
 
 export interface ServedVariant {
   meta: VariantMetadata;
@@ -40,7 +40,12 @@ export interface CaptureOptions {
   weights: readonly WeightValue[];
   edition: CompendiumEdition;
   outDir: string;
+  /** Samples another variant registers and this checkout does not (slug → title): captured on their default path, absent where they 404. */
+  otherSamples?: ReadonlyMap<string, string>;
 }
+
+/** The path for a sample this checkout does not register: the page as it opens. */
+const OTHER_SAMPLE_PATH: SamplePath = { id: 'default', label: 'Default', description: 'The sample as it opens; registered by another variant only.', kind: 'default' };
 
 /**
  * Inspect built CSS files in a static export `out/` for `data-weight` rules
@@ -662,9 +667,10 @@ export async function captureAllPlates(browser: Browser, options: CaptureOptions
 
     try {
       for (const slug of options.samples) {
-        const meta = sampleMeta.get(slug);
+        const otherTitle = options.otherSamples?.get(slug);
+        const meta = sampleMeta.get(slug) ?? (otherTitle === undefined ? undefined : { title: otherTitle });
         if (!meta) throw new Error(`Unknown sample slug "${slug}"`);
-        const allPaths = pathsForSample(slug);
+        const allPaths = sampleMeta.has(slug) ? pathsForSample(slug) : [OTHER_SAMPLE_PATH];
         const paths = options.edition === 'summary' || wantReview ? allPaths.filter((p) => p.id === 'default') : allPaths;
 
         for (const p of paths) {
