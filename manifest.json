@@ -1,0 +1,28 @@
+{
+  "pr": "532",
+  "head": "e6795efda4167147f2c2cd5b548ae556a3edb8f2",
+  "base": "e7cbf8c49858ba29fae863961aa350cb72b578ae",
+  "baseRef": "feat/quiet-samples",
+  "status": "rendered",
+  "total": 246,
+  "baseStatus": "rendered",
+  "changed": [
+    "admin-content-studio-mobile",
+    "admin-finance-console-mobile",
+    "admin-content-studio",
+    "admin-finance-console",
+    "control-rows-in-context",
+    "datatable-paginated",
+    "datatable-selectable",
+    "datatable-sorted-with-caption",
+    "datatable-virtualized",
+    "idchip-in-table",
+    "inlineaction-in-table",
+    "recordlist-content",
+    "recordlist-shape",
+    "reportdocument-quality-gate"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
