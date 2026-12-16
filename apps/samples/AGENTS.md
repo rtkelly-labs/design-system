@@ -76,7 +76,7 @@ CI is `.github/workflows/samples.yml` (these checks, then the compendium as evid
    generated build artifacts (CI keeps them as the `evidence-samples-compendium-<sha>` artifact).
    Commit only the generator (`harness/compendium/`), its tests and docs.
 8. **Ports 8130–8139 are this app's** (rig `managed-projects.json`): 8130 judge, 8131 dev, 8132
-   start, 8133–8138 ref variants. The rest of the monorepo is on 8100–8104. Do not start anything on
+   start, 8133–8138 ref variants, 8139 the harness tests. The rest of the monorepo is on 8100–8104. Do not start anything on
    a framework default.
 9. **Build caches live outside the checkout**, in `~/.cache/design-system-samples` (or
    `DS_SAMPLES_CACHE`): a blobless clone of the monorepo for `git:` sources, one worktree and tarball
