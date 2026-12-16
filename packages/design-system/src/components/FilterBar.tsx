@@ -47,7 +47,7 @@ const filterBar = recipe({
   slots: {
     root: 'flex flex-col gap-1 font-mono text-xs text-content-primary',
     bar:
-      'flex min-h-control flex-wrap items-center gap-1.5 border-2 border-edge-strong bg-surface-base px-2 py-px transition-colors motion-reduce:transition-none '
+      'flex min-h-control flex-wrap items-center gap-1.5 border strong:border-2 border-[var(--field-edge)] [--field-edge:var(--ds-border-default)] strong:[--field-edge:var(--ds-border-strong)] bg-surface-base px-2 py-px transition-colors motion-reduce:transition-none '
       + 'focus-within:border-accent-primary',
     label: 'shrink-0 pr-1 text-xs font-bold uppercase tracking-wider text-content-secondary',
     chips: 'flex flex-wrap items-center gap-1.5',

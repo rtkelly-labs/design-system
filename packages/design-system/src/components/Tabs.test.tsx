@@ -357,3 +357,43 @@ describe('Tabs', () => {
     expect(list.parentElement?.getAttribute('aria-labelledby')).toBeNull();
   });
 });
+
+describe('TabsList actions', () => {
+  it('renders actions at the strip end, outside the tablist and its tab order', () => {
+    const { container } = render(
+      <Tabs defaultValue="a" variant="underline">
+        <TabsList label="Panel" actions={<button type="button">Close panel</button>}>
+          <TabsTab value="a">A</TabsTab>
+        </TabsList>
+      </Tabs>,
+    );
+    const actions = container.querySelector('[data-slot="tabs-actions"]');
+    expect(actions).not.toBeNull();
+    expect(within(actions as HTMLElement).getByRole('button', { name: 'Close panel' })).toBeTruthy();
+    expect(within(screen.getByRole('tablist')).queryByRole('button', { name: 'Close panel' })).toBeNull();
+  });
+
+  it('draws the underline strip as one rule, not a frame', () => {
+    const { container } = render(
+      <Tabs defaultValue="a" variant="underline">
+        <TabsList label="Panel"><TabsTab value="a">A</TabsTab></TabsList>
+      </Tabs>,
+    );
+    const strip = (container.querySelector('[data-slot="tabs-list"]') as HTMLElement).className.split(/\s+/);
+    expect(strip).toContain('border-0');
+    expect(strip).toContain('border-b');
+  });
+});
+
+describe('segmented tabs on the control scale', () => {
+  it('take the control step for type as well as height, over the font setting', () => {
+    render(
+      <Tabs defaultValue="a" variant="segmented" font="mono">
+        <TabsList label="View"><TabsTab value="a">A</TabsTab></TabsList>
+      </Tabs>,
+    );
+    const tokens = screen.getByRole('tab', { name: 'A' }).className.split(/\s+/);
+    expect(tokens).toContain('text-control');
+    expect(tokens).not.toContain('text-xs');
+  });
+});
