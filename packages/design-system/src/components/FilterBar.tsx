@@ -38,11 +38,14 @@ export interface FilterBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
   clearLabel?: string;
 }
 
+// The bar's `min-h-control-md`: one line of chips is the `md` step of the
+// control scale (ADR 0011), the height of a `Button` beside the bar; more chips
+// wrap and the bar grows past it rather than clipping them.
 const filterBar = recipe({
   slots: {
     root: 'flex flex-col gap-1 font-mono text-xs text-content-primary',
     bar:
-      'flex flex-wrap items-center gap-1.5 border-2 border-edge-strong bg-surface-base px-2 py-1.5 transition-colors motion-reduce:transition-none '
+      'flex min-h-control-md flex-wrap items-center gap-1.5 border-2 border-edge-strong bg-surface-base px-2 py-1 transition-colors motion-reduce:transition-none '
       + 'focus-within:border-accent-primary',
     label: 'shrink-0 pr-1 text-xs font-bold uppercase tracking-wider text-content-secondary',
     chips: 'flex flex-wrap items-center gap-1.5',

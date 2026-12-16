@@ -5,6 +5,7 @@ import { recipe } from '../lib/recipe';
 import { Field as BaseField } from '@base-ui/react/field';
 import { FieldFrame, accentStyle } from './fieldFrame';
 import type { FieldProps } from './fieldFrame';
+import type { ControlSize } from '../theme/media';
 
 /**
  * Form controls — the reference for how a component in this system is built.
@@ -53,14 +54,29 @@ export const fieldControl = recipe({
      * in the account-settings proof read as a field you could change (#252).
      */
     control:
-      'w-full border-2 border-edge-strong bg-surface-base font-mono text-sm text-content-primary transition-colors placeholder:text-content-muted focus:border-[var(--field-accent)] ' +
+      'w-full border-2 border-edge-strong bg-surface-base font-mono text-content-primary transition-colors placeholder:text-content-muted focus:border-[var(--field-accent)] ' +
       'disabled:cursor-not-allowed disabled:border-edge-subtle disabled:bg-surface-sunken disabled:text-content-muted',
   },
   variants: {
-    /** Padding differs by control: a textarea is a box, the others are lines. */
+    /**
+     * Padding differs by control: a textarea is a box, the others are lines.
+     * A line takes its height, inset and type from `size`, the control scale
+     * (ADR 0011); a box grows with its rows and keeps its own.
+     */
     shape: {
-      line: { control: 'px-4 py-2.5' },
-      box: { control: 'p-4' },
+      line: { control: 'py-0' },
+      box: { control: 'p-4 text-sm' },
+    },
+    /**
+     * A step of the control scale. A fixed border-box height, so a field is the
+     * height of a `Button` of the same size beside it, whatever its font.
+     * Spelled out per step: Tailwind reads the source, not a template.
+     */
+    size: {
+      xs: {},
+      sm: {},
+      md: {},
+      lg: {},
     },
     invalid: {
       true: {
@@ -71,15 +87,39 @@ export const fieldControl = recipe({
       true: { control: 'cursor-pointer' },
     },
   },
+  compoundVariants: [
+    { shape: 'line', size: 'xs', class: { control: 'h-control-xs px-control-xs text-control-xs' } },
+    { shape: 'line', size: 'sm', class: { control: 'h-control-sm px-control-sm text-control-sm' } },
+    { shape: 'line', size: 'md', class: { control: 'h-control-md px-control-md text-control-md' } },
+    { shape: 'line', size: 'lg', class: { control: 'h-control-lg px-control-lg text-control-lg' } },
+  ],
   defaultVariants: {
     shape: 'line',
+    size: 'md',
     invalid: false,
   },
 });
 
+/** Props a single-line field adds for sitting in a row of other controls. */
+export interface LineFieldProps {
+  /**
+   * The step of the control scale. `md` (40px) is the default, and the one a
+   * `Button` takes by default, so a field and a button on one line agree
+   * without either being told.
+   */
+  size?: ControlSize;
+  /**
+   * Where the visible label sits. `above` for a stacked form; `beside` for a
+   * toolbar or filter row, where the label sits on the control's centre line
+   * and the field is no taller than the control.
+   */
+  labelPlacement?: 'above' | 'beside';
+}
+
 export interface InputProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'className'>,
-    FieldProps {}
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'className' | 'size'>,
+    FieldProps,
+    LineFieldProps {}
 
 /**
  * A single-line text field, with its label, helper text and error as one unit.
@@ -110,14 +150,16 @@ export function Input({
   accent = 'primary',
   /** Merged onto the control itself, not the label-and-error group. */
   className = '',
+  size = 'md',
+  labelPlacement = 'above',
   id,
   style,
   ...props
 }: InputProps) {
-  const styles = fieldControl({ invalid: Boolean(error) });
+  const styles = fieldControl({ invalid: Boolean(error), size });
 
   return (
-    <FieldFrame label={label} error={error} helperText={helperText}>
+    <FieldFrame label={label} error={error} helperText={helperText} labelPlacement={labelPlacement}>
       <BaseField.Control
         id={id}
         data-slot="field-control"

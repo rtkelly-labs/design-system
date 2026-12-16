@@ -9,6 +9,7 @@ export {
   MEDIA,
   CSS_MEDIUM,
   MEDIA_DEFINITIONS,
+  CONTROL_SIZES,
   isMedium,
 } from './theme/media';
 export type {
@@ -17,6 +18,8 @@ export type {
   TypeStep,
   TypeStepName,
   Motion,
+  ControlSize,
+  ControlStep,
 } from './theme/media';
 export * from './theme/contrast';
 export { ANSI_SLOTS, SLOTS, ansiScheme } from './theme/ansi';
@@ -88,7 +91,7 @@ export * from './components/TLDR';
 // Named rather than `export *`: `Input.tsx` also exports the field recipe
 // `Select` draws its trigger with, and a recipe's type is `tailwind-variants`'.
 export { Input, TextArea } from './components/Input';
-export type { InputProps, TextAreaProps } from './components/Input';
+export type { InputProps, TextAreaProps, LineFieldProps } from './components/Input';
 // The props every field control shares. `InputProps`, `CheckboxProps` and the rest
 // extend them, so a wrapper that takes "any field" needs to name them.
 export type { BooleanFieldProps, FieldProps } from './components/fieldFrame';
