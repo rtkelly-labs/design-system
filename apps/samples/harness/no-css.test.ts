@@ -54,6 +54,16 @@ const ALLOWED: ReadonlyArray<{ file: string; match: string; why: string }> = [
     match: '@page',
     why: 'the printed page box (A4, no margin) has no utility; printCompendiumPdf prints with preferCSSPageSize',
   },
+  {
+    file: 'harness/compendium/skeleton.ts',
+    match: 'addStyleTag(',
+    why: 'the skeleton restyles a captured page under test for one screenshot and removes itself; utilities cannot reach into the page being measured',
+  },
+  {
+    file: 'harness/compendium/skeleton.ts',
+    match: '!important',
+    why: 'the skeleton rules must override every utility on the captured page, pseudo-elements included, which inline styles cannot reach',
+  },
 ];
 
 function walk(dir: string, out: string[] = []): string[] {

@@ -14,7 +14,7 @@ export function SampleBar({ title }: { title: string }) {
   return (
     <nav
       aria-label="Sample"
-      className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-edge-strong bg-surface-raised px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider [[data-embed]_&]:hidden"
+      className="flex flex-wrap items-center justify-between gap-3 border-b strong:border-b-2 border-edge-default strong:border-edge-strong bg-surface-raised px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider [[data-embed]_&]:hidden"
     >
       <div className="flex min-w-0 items-center gap-3">
         <Link href="/" className="text-accent-primary no-underline hover:underline">

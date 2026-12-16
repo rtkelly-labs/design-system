@@ -148,7 +148,7 @@ export default function RepositorySettings() {
   }
 
   return (
-    <div className="min-h-[640px] w-full overflow-hidden border-2 border-edge-strong">
+    <div className="min-h-[640px] w-full overflow-hidden border strong:border-2 border-edge-default strong:border-edge-strong">
       <AppShell
         sidebar={
           <AppSidebar label="Repository" header={<Badge accent="secondary">{saved.visibility.toUpperCase()}</Badge>}>
