@@ -2,7 +2,7 @@
 
 The review edition compares two renders of the same pages and says what changed and
 why. It lives here so it can be evaluated on this repository's own PRs
-(`pnpm compendium-eval`) before Diffra absorbs it. This file sets out the parts
+(`node harness/cli.ts compendium-eval`, from `apps/samples`) before Diffra absorbs it. This file sets out the parts
 Diffra would keep, and the parts that belong to this design system.
 
 ## The record
