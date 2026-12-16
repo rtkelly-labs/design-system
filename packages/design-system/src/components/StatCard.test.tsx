@@ -89,7 +89,8 @@ describe('StatCard', () => {
     const classes = card(container.firstElementChild?.className ?? '');
 
     expect(classes).toContain('col-span-2');
-    expect(classes).toContain('border-edge-strong');
+    expect(classes).toContain('border-edge-default');
+    expect(classes).toContain('strong:border-edge-strong');
   });
 
   it('emits no palette-pinned class', () => {

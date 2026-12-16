@@ -66,6 +66,8 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-actions-forms-button--default', snapshot: 'button-default.png' },
   { id: 'components-actions-forms-button--bracketed', snapshot: 'button-bracketed.png' },
   { id: 'components-content-card--default', snapshot: 'card-default.png' },
+  // ADR 0010: a quiet page with one strong card and one primary action.
+  { id: 'components-content-card--emphasis-budget', snapshot: 'card-emphasis-budget.png' },
   { id: 'presentation-slidedeck--default-deck', snapshot: 'slidedeck-default.png' },
   { id: 'blog-loremipsumpost--foundational-blog-post', snapshot: 'blog-post-foundational.png', fullPage: true },
 

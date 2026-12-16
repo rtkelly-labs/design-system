@@ -173,8 +173,18 @@ const toast = recipe({
     intent: {
       info: { root: 'border-intent-info shadow-hard-intent-info', icon: 'text-intent-info', title: 'text-intent-info' },
       success: { root: 'border-intent-success shadow-hard-intent-success', icon: 'text-intent-success', title: 'text-intent-success' },
-      warning: { root: 'border-intent-warning shadow-hard-intent-warning', icon: 'text-intent-warning', title: 'text-intent-warning' },
-      danger: { root: 'border-intent-danger shadow-hard-intent-danger', icon: 'text-intent-danger', title: 'text-intent-danger' },
+      // ADR 0010: a warning or danger title is a filled mark, its word on a `statusGround`. The
+      // root's shadow is elevation, not emphasis, and is left to that decision.
+      warning: {
+        root: 'border-intent-warning shadow-hard-intent-warning',
+        icon: 'text-intent-warning',
+        title: 'self-start bg-status-ground-warning px-1 text-status-ink-warning',
+      },
+      danger: {
+        root: 'border-intent-danger shadow-hard-intent-danger',
+        icon: 'text-intent-danger',
+        title: 'self-start bg-status-ground-danger px-1 text-status-ink-danger',
+      },
     },
   },
   defaultVariants: { intent: 'info' },

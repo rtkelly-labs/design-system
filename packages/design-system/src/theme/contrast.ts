@@ -15,7 +15,7 @@
  * 5.90:1 while scoring Lc -41, the weakest text pair in the system (#372).
  */
 
-import type { Delta, DeltaGround, Emphasis, Hue, HueRef, Intent, TextTone } from '../lib/theme';
+import type { Delta, DeltaGround, Emphasis, FilledIntent, Hue, HueRef, Intent, TextTone } from '../lib/theme';
 import type { LevelDefinition, ThemeLevel } from './levels';
 
 export interface Rgb {
@@ -450,6 +450,10 @@ export function auditContrast(
       check(`diff sign: delta.${tone} on deltaGround.${tone}`, def.delta[tone], def.deltaGround[tone], floor.role);
     }
     check('diff hunk: text.secondary on deltaGround.hunk', def.text.secondary, def.deltaGround.hunk, floor.role);
+    // ADR 0010: a warning or danger mark is its word printed on a fill.
+    for (const tone of ['warning', 'danger'] as const satisfies readonly FilledIntent[]) {
+      check(`status mark: statusInk.${tone} on statusGround.${tone}`, def.statusInk[tone], def.statusGround[tone], floor.role);
+    }
     // `Select`'s open list (#164), named for the component because it used to
     // be the one surface the palette did not reach: the operating system
     // painted it. The rows are `text.primary` on `surface.raised`; a disabled

@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import Link from 'next/link';
 import {
   Badge,
@@ -42,7 +42,7 @@ function Tier({ id, children }: { id: TierId; children: ReactNode }) {
   const index = TIERS.findIndex((t) => t.id === id);
   const tier = TIERS[index];
   return (
-    <section aria-labelledby={`tier-${id}`} className="grid gap-4 border-t-2 border-edge-strong pt-6 lg:grid-cols-[16rem_1fr] lg:gap-8">
+    <section aria-labelledby={`tier-${id}`} className="grid gap-4 border-t-2 border-edge-default strong:border-edge-strong pt-6 lg:grid-cols-[16rem_1fr] lg:gap-8">
       <div>
         <p className="m-0 font-mono text-xs font-bold uppercase tracking-widest text-content-muted">Tier {index}</p>
         <h2 id={`tier-${id}`} className="m-0 font-display text-2xl font-extrabold uppercase">
@@ -65,7 +65,7 @@ function Caption({ children }: { children: ReactNode }) {
 /** The molecule: one key, and the one thing you can do to it. */
 function KeyRow({ k }: { k: Key }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-2 border-edge-strong bg-surface-raised px-4 py-3">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-2 border-edge-default strong:border-edge-strong bg-surface-raised px-4 py-3">
       <span className="min-w-40 flex-1 font-bold">{k.name}</span>
       <Badge accent={k.accent}>{k.kind}</Badge>
       <code className="font-mono text-sm text-content-muted">{k.token}</code>
@@ -80,8 +80,8 @@ function KeyRow({ k }: { k: Key }) {
 /** The organism: a section that could move to another page. It owns the heading, the list and its empty state. */
 function KeyList({ keys }: { keys: readonly Key[] }) {
   return (
-    <div className="border-2 border-edge-strong bg-surface-raised shadow-hard-md">
-      <div className="flex items-center justify-between gap-3 border-b-2 border-edge-strong px-4 py-3">
+    <div className="border-2 border-edge-default strong:border-edge-strong bg-surface-raised strong:shadow-hard-md">
+      <div className="flex items-center justify-between gap-3 border-b-2 border-edge-default strong:border-edge-strong px-4 py-3">
         <span className="font-display text-lg font-extrabold whitespace-nowrap uppercase">API keys</span>
         <Button size="sm" variant="primary">
           Create key
@@ -130,8 +130,8 @@ function KeyList({ keys }: { keys: readonly Key[] }) {
 /** The template: where things go, with nothing in them. */
 function SettingsTemplate() {
   return (
-    <div className="grid border-2 border-edge-strong sm:grid-cols-[12rem_1fr]" aria-label="Settings template, without content">
-      <div className="flex flex-col gap-3 border-b-2 border-edge-strong bg-surface-sunken p-4 sm:border-r-2 sm:border-b-0">
+    <div className="grid border-2 border-edge-default strong:border-edge-strong sm:grid-cols-[12rem_1fr]" aria-label="Settings template, without content">
+      <div className="flex flex-col gap-3 border-b-2 border-edge-default strong:border-edge-strong bg-surface-sunken p-4 sm:border-r-2 sm:border-b-0">
         <Skeleton shape="heading" />
         <Skeleton shape="text" />
         <Skeleton shape="text" />
@@ -159,21 +159,42 @@ function SettingsTemplate() {
 
 export default function AtomicLadder() {
   const { level } = useTheme();
+  // The page weight, here to flip: it starts from `?weight=` (written on the document
+  // element before paint) and is declared on <main>, so every tier follows the nearest
+  // declaration — the package's atoms and this page's own frames alike.
+  const fromUrl = useSyncExternalStore(
+    () => () => {},
+    () => document.documentElement.getAttribute('data-weight') === 'strong',
+    () => false,
+  );
+  const [picked, setStrong] = useState<boolean | null>(null);
+  const strong = picked ?? fromUrl;
   return (
-    <main id="main-content" className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pt-8 pb-16 md:px-6">
+    // No declaration until the switch is used: the page inherits `?weight=` from the root, which the
+    // pre-paint script sets, so a strong URL draws strong from the first paint rather than after hydration.
+    <main
+      id="main-content"
+      data-weight={picked === null ? undefined : picked ? 'strong' : 'quiet'}
+      className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pt-8 pb-16 md:px-6">
       <header>
         <h1 className="m-0 font-display text-4xl font-extrabold uppercase">Atomic ladder</h1>
         <p className="mt-3 max-w-3xl text-content-secondary">
           One small thing, a row in a list of API keys, followed from the colours it reads to the page it ends up on. Each
           tier is built only from the tier below, and is defined by what it is allowed to know.
         </p>
+        <div className="mt-4">
+          <Switch id="ladder-weight" label="Strong" checked={strong} onCheckedChange={setStrong} />
+        </div>
+        <p className="m-0 mt-1 max-w-3xl text-sm text-content-secondary">
+          Quiet is the default. Strong is drawn on opt-in, and every tier below follows the switch.
+        </p>
       </header>
 
       <Tier id="tokens">
         <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3">
           {ROW_TOKENS.map(([role, property]) => (
-            <li key={role} className="flex items-center gap-3 border-2 border-edge-strong bg-surface-raised p-2">
-              <span className="block size-9 shrink-0 border-2 border-edge-strong" style={{ background: `var(${property})` }} />
+            <li key={role} className="flex items-center gap-3 border-2 border-edge-default strong:border-edge-strong bg-surface-raised p-2">
+              <span className="block size-9 shrink-0 border-2 border-edge-default strong:border-edge-strong" style={{ background: `var(${property})` }} />
               <span className="min-w-0 font-mono text-xs">
                 <span className="block truncate font-bold">{role}</span>
                 <span className="block truncate text-content-muted">{property}</span>
@@ -238,7 +259,7 @@ export default function AtomicLadder() {
       <Tier id="pages">
         <Link
           href="/settings/"
-          className="flex flex-col gap-2 border-2 border-edge-strong bg-surface-raised p-5 text-content-primary no-underline shadow-hard-md hover:text-accent-primary"
+          className="flex flex-col gap-2 border-2 border-edge-default strong:border-edge-strong bg-surface-raised p-5 text-content-primary no-underline strong:shadow-hard-md hover:text-accent-primary"
         >
           <span className="font-display text-xl font-extrabold uppercase">Settings →</span>
           <span className="text-content-secondary">
@@ -251,7 +272,7 @@ export default function AtomicLadder() {
         </Caption>
       </Tier>
 
-      <section aria-labelledby="inventory" className="border-t-2 border-edge-strong pt-6">
+      <section aria-labelledby="inventory" className="border-t-2 border-edge-default strong:border-edge-strong pt-6">
         <h2 id="inventory" className="m-0 font-display text-2xl font-extrabold uppercase">
           What the package holds, by tier
         </h2>

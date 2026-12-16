@@ -255,12 +255,13 @@ describe('Button variants and sizes', () => {
     expect(cls.split(/\s+/)).not.toContain('shadow-hard-md');
   });
 
-  it('draws secondary as an edge-strong outline with a hard shadow (D2-B)', () => {
+  it('draws secondary as an edge-strong outline, with a hard shadow only when strong (D2-B)', () => {
     render(<Button variant="secondary">SAVE DRAFT</Button>);
     const tokens = classesOf().split(/\s+/);
     expect(tokens).toContain('border-edge-strong');
     expect(tokens).toContain('bg-transparent');
-    expect(tokens).toContain('shadow-hard-md');
+    expect(tokens).toContain('strong:shadow-hard-md');
+    expect(tokens).not.toContain('shadow-hard-md');
     expect(tokens).not.toContain('bg-accent-secondary');
   });
 
@@ -309,5 +310,33 @@ describe('Button variants and sizes', () => {
       </Button>,
     );
     expect(screen.getByRole('button', { name: 'Previous week' })).toBeDefined();
+  });
+});
+
+/**
+ * ADR 0010: quiet is the default everywhere, the primary action included. The
+ * page's one primary action opts in with `weight="strong"`, which is written as
+ * `data-weight` so the `strong:` shadow applies to the button itself.
+ */
+describe('Button weight', () => {
+  it('draws even the primary variant quiet by default: no weight, no shadow at rest', () => {
+    render(<Button variant="primary">PUBLISH</Button>);
+    const button = screen.getByRole('button');
+    expect(button.hasAttribute('data-weight')).toBe(false);
+    const tokens = button.className.split(/\s+/);
+    expect(tokens.filter((t) => /^shadow-hard/.test(t))).toEqual([]);
+    expect(tokens).toContain('strong:shadow-hard-md');
+  });
+
+  it('declares weight="strong" on the element, button and anchor forms alike', () => {
+    const { rerender } = render(<Button variant="primary" weight="strong">PUBLISH</Button>);
+    expect(screen.getByRole('button').getAttribute('data-weight')).toBe('strong');
+    rerender(<Button href="/go" variant="primary" weight="strong">GO</Button>);
+    expect(screen.getByRole('link').getAttribute('data-weight')).toBe('strong');
+  });
+
+  it('leaves a caller-written data-weight alone when no weight prop is given', () => {
+    render(<Button data-weight="strong">PUBLISH</Button>);
+    expect(screen.getByRole('button').getAttribute('data-weight')).toBe('strong');
   });
 });

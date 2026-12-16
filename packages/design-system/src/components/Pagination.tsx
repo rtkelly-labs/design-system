@@ -32,7 +32,7 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
 }
 
 const activeBtnClasses =
-  'border-2 border-edge-strong text-content-inverse px-6 py-3 font-bold uppercase shadow-hard-md hover:shadow-hard-lg active:translate-x-1 active:translate-y-1 active:shadow-none transition-all';
+  'border-2 border-edge-strong text-content-inverse px-6 py-3 font-bold uppercase strong:shadow-hard-md hover:shadow-hard-lg active:translate-x-1 active:translate-y-1 active:shadow-none transition-all';
 const disabledBtnClasses =
   'cursor-not-allowed opacity-50 border-2 border-edge-strong bg-surface-raised text-content-primary px-6 py-3 font-bold uppercase';
 

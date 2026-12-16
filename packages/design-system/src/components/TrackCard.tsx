@@ -75,7 +75,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
         ref={ref}
         data-slot="track-card"
         className={cn(
-          'border-2 border-edge-strong bg-surface-base font-mono text-content-primary shadow-hard-lg',
+          'border-2 border-edge-default strong:border-edge-strong bg-surface-base font-mono text-content-primary strong:shadow-hard-lg',
           className,
         )}
         {...props}
@@ -83,7 +83,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
         {/* Top Track Header Bar */}
         <div
           data-slot="track-card-header"
-          className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-edge-strong bg-surface-raised px-4 py-3"
+          className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-edge-default strong:border-edge-strong bg-surface-raised px-4 py-3"
         >
           <div className="flex items-center gap-2.5">
             <span
@@ -111,7 +111,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
         {/* Description & Progress Section */}
         <div
           data-slot="track-card-summary"
-          className="border-b-2 border-edge-strong bg-surface-raised/40 p-4 space-y-3"
+          className="border-b-2 border-edge-default strong:border-edge-strong bg-surface-raised/40 p-4 space-y-3"
         >
           {description && (
             <p
@@ -126,7 +126,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
           <div className="space-y-1">
             <div
               data-slot="track-card-progress-bar"
-              className="h-3 w-full border border-edge-strong bg-surface-base p-0.5"
+              className="h-3 w-full border border-edge-default strong:border-edge-strong bg-surface-base p-0.5"
             >
               <div
                 data-slot="track-card-progress-fill"
@@ -158,7 +158,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
                 className={cn(
                   'group flex items-center justify-between gap-4 p-3 border border-edge-subtle transition-all duration-150',
                   isCurrent
-                    ? 'bg-surface-raised border-accent-primary shadow-hard-sm'
+                    ? 'bg-surface-raised border-accent-primary strong:shadow-hard-sm'
                     : isCompleted
                       ? 'bg-surface-raised/80 hover:bg-surface-raised'
                       : 'bg-surface-base border-dashed hover:bg-surface-raised/40',

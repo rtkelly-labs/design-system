@@ -81,6 +81,8 @@ than skipped.
 | `intent` | `info` `success` `warning` `danger` | meaning |
 | `delta` | `added` `removed` `moved` | change, as a comparison reports it |
 | `deltaGround` | `added` `removed` `hunk` | the grounds behind diff rows |
+| `statusGround` | `warning` `danger` | the fill a warning or danger mark is drawn on |
+| `statusInk` | `warning` `danger` | the word printed on that fill |
 
 `accent` and `intent` are deliberately separate. Emphasis is not meaning: a red *accent* is a
 visual choice, a red *intent* says something is wrong.
@@ -137,7 +139,7 @@ alias is still the wrong shape.
 ## 4. Contrast is arithmetic, and it is a gate
 
 Colour is the one axis with a machine-checkable definition of correct, so it is checked.
-`pnpm check:contrast` audits **296 pairs — 148 per theme** on every build and fails CI, plus 24 selection devices and 22 Role→Hue agreement checks. The per-theme figure is the one to reason from: it is what a third theme would add.
+`pnpm check:contrast` audits **300 pairs — 150 per theme** on every build and fails CI, plus 24 selection devices and 22 Role→Hue agreement checks. The per-theme figure is the one to reason from: it is what a third theme would add.
 
 | | Floor | Why |
 |---|---|---|
@@ -184,6 +186,19 @@ the opposite of `midnight`. No gate can currently see this; it is tracked in #81
 | **Shadows** | Hard offsets, never blurred: `2px 2px 0`, `4px 4px 0`, `6px 6px 0`, in `--ds-shadow-color`. Per-role variants exist so a card can lift in its own accent without naming a hue. |
 | **Borders** | 2px is the load-bearing weight. Edges are drawn, not implied. |
 | **Glow** | `--shadow-glow-accent` exists and is for the neon surfaces only. Not for UI chrome. |
+
+### Emphasis is a budget
+
+The frame, the offset shadow and the filled mark are the **strong** drawing, and they read as
+emphasis only while they are rare. So **quiet is the default everywhere** (`DEFAULT_WEIGHT`): with
+no `data-weight` declared, nothing is strong. A molecule opts in with `data-weight="strong"`
+(`<Card weight="strong">`) and the atoms inside follow it through the `strong:` variant.
+
+Three things may be strong, each by explicit opt-in: the page's **one primary action**
+(`<Button variant="primary" weight="strong">`), a **warning or danger** mark, and the **one card
+that needs attention**. Table headers never are. Warning and danger are drawn as a ground with
+their word on it, not as an ink, at every weight; strong adds the frame and shadow on top. See
+[`docs/adr/0010`](./docs/adr/0010-emphasis-is-a-budget.md).
 
 ## 7. Type
 
@@ -250,7 +265,7 @@ whole frames because a fractional frame lands a render mid-transition. See
 **The contrast floor is Medium-keyed too**, which is the part most easily got wrong: colour
 values do not vary by Medium, but the floors they must clear do. `pnpm check:contrast` defaults
 to the web floors; `--medium=video` and `--medium=graphic` enforce the stricter 7:1 frame floors
-and report **43 of 296 pairs below minimum**. That is deliberate, not a regression — no video or
+and report **43 of 300 pairs below minimum**. That is deliberate, not a regression — no video or
 graphic artifact is emitted yet, and only the `web` run gates CI. If palette values ever move,
 those 43 are the number that moves first.
 
@@ -339,7 +354,8 @@ adjectives, no "seamlessly" or "effortlessly". A control says exactly what happe
 
 1. Read the token files, not this prose, for values — `tokens/palette.<theme>.tokens.json`.
 2. Address Roles. If you find yourself writing a hue name in a component, stop.
-3. Zero radius, hard offset shadows, 2px borders.
+3. Zero radius, 2px borders. Hard offset shadows on the few strong things only: quiet is the
+   default (§6, emphasis is a budget).
 4. Set text in Inter. Monospace only large and bold, or for real code; brackets on one or two
    marks per page at most. If a dashboard is mostly mono labels in brackets, it is wrong.
 5. Both themes, always. Test `sketch`; it is the one that breaks.

@@ -583,12 +583,12 @@ export default function KanbanBoard() {
               data-col={col.id}
               className={[
                 'w-[85vw] shrink-0 snap-start border-2 bg-surface-sunken sm:w-72 print:w-[48%] print:break-inside-avoid',
-                over ? 'border-accent-primary' : wipOver ? 'border-intent-danger' : 'border-edge-default',
+                over ? 'border-accent-primary' : wipOver ? 'border-intent-danger' : 'border-transparent',
               ].join(' ')}
             >
-              <div className="flex items-center justify-between gap-2 border-b-2 border-edge-default px-3 py-2">
+              <div className="flex items-center justify-between gap-2 px-3 pt-3 pb-1">
                 <h2 id={headId} className="m-0 font-display text-sm font-bold tracking-wider uppercase">
-                  [ {col.title} ]
+                  {col.title}
                 </h2>
                 <span
                   className={['text-xs font-bold', wipOver ? 'text-intent-danger' : 'text-content-secondary'].join(' ')}
@@ -648,7 +648,7 @@ export default function KanbanBoard() {
                   ),
                 )}
               </ul>
-              <div className="border-t-2 border-edge-default p-3 print:hidden">
+              <div className="p-3 pt-0 print:hidden">
                 {adding === col.id ? (
                   <form
                     className="flex flex-col gap-2"
@@ -685,7 +685,7 @@ export default function KanbanBoard() {
                     </ButtonGroup>
                   </form>
                 ) : (
-                  <Button size="xs" bracketed onClick={() => setAdding(col.id)}>
+                  <Button size="xs" onClick={() => setAdding(col.id)}>
                     + ADD CARD
                   </Button>
                 )}
@@ -810,10 +810,10 @@ function CardItem({ task, column, lifted, helpId, onPointerDown, onKeyDown, onBl
     >
       <div
         className={[
-          'border-2 bg-surface-raised p-3 transition-shadow motion-reduce:transition-none print:break-inside-avoid',
+          'border bg-surface-raised p-3 transition-shadow motion-reduce:transition-none print:break-inside-avoid',
           lifted
             ? 'border-accent-primary shadow-hard-lg'
-            : 'border-edge-strong shadow-hard-sm hover:shadow-hard-md',
+            : 'border-edge-default',
         ].join(' ')}
       >
         <div className="mb-1 flex items-center justify-between gap-2">
@@ -827,7 +827,7 @@ function CardItem({ task, column, lifted, helpId, onPointerDown, onKeyDown, onBl
             <Menu
               align="end"
               trigger={
-                <Button size="icon" aria-label={`Actions for ${task.id}`}>
+                <Button size="icon" className="border-transparent" aria-label={`Actions for ${task.id}`}>
                   ...
                 </Button>
               }

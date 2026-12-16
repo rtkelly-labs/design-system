@@ -509,6 +509,58 @@
       }
     }
   },
+  "statusGround": {
+    "$type": "color",
+    "$description": "The fill a warning or danger mark is drawn on. Status as a ground, not an ink (ADR 0010).",
+    "warning": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.8496,
+          0.1463,
+          90.49
+        ],
+        "hex": "#f2c94c"
+      }
+    },
+    "danger": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.502,
+          0.2048,
+          27.42
+        ],
+        "hex": "#bd0010"
+      }
+    }
+  },
+  "statusInk": {
+    "$type": "color",
+    "$description": "The ink printed on the matching statusGround.",
+    "warning": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.269,
+          0.0155,
+          269.1
+        ],
+        "hex": "#23262e"
+      }
+    },
+    "danger": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          1,
+          0,
+          0
+        ],
+        "hex": "#ffffff"
+      }
+    }
+  },
   "shadow": {
     "$type": "color",
     "color": {

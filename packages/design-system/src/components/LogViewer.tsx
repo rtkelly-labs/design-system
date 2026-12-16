@@ -50,7 +50,7 @@ function scrollBoxStyle(height: number) {
 
 const logViewer = recipe({
   slots: {
-    root: 'relative flex min-w-0 flex-col border-2 border-edge-strong bg-surface-base font-mono text-xs leading-4 text-content-primary',
+    root: 'relative flex min-w-0 flex-col border-2 border-edge-default strong:border-edge-strong bg-surface-base font-mono text-xs leading-4 text-content-primary',
     scroll: 'relative w-full overflow-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
     header: 'sticky top-0 z-10 grid h-8 min-w-[36rem] items-center gap-3 border-b border-edge-default bg-surface-raised px-2 uppercase tracking-wide text-content-muted',
     list: 'flex min-w-[36rem] flex-col',

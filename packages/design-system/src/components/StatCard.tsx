@@ -57,7 +57,7 @@ export function StatCard({
     <div data-slot="stat-card"
       className={cn(
         appearance === 'boxed'
-          ? ['bg-surface-raised border-2 border-edge-strong p-6 transition-all duration-200', accentHoverEdgeClass(accent)]
+          ? ['bg-surface-raised border-2 border-edge-default strong:border-edge-strong p-6 transition-all duration-200', accentHoverEdgeClass(accent)]
           : 'border-l border-dashed border-edge-subtle px-6 py-4 first:border-l-0 first:pl-0',
         className,
       )}
