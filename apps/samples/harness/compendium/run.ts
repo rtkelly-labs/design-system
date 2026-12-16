@@ -100,6 +100,26 @@ export function parseVariantArg(raw: string, index: number): ParsedVariantArg {
 
 const git = (args: string[], cwd: string) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
 
+/** The samples a commit's registry lists (slug, title); none when it has no samples app. */
+export function registeredSamples(ref: string, repo: string): Array<[string, string]> {
+  let source: string;
+  try {
+    source = git(['show', `${ref}:apps/samples/src/samples/registry.ts`], repo);
+  } catch {
+    return [];
+  }
+  return [...source.matchAll(/slug:\s*'([^']+)'[\s\S]*?title:\s*'((?:[^'\\]|\\.)*)'/g)].map((m) => [m[1]!, m[2]!]);
+}
+
+const hasSamples = (ref: string, repo: string): boolean => {
+  try {
+    git(['cat-file', '-e', `${ref}:apps/samples/package.json`], repo);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 /**
  * A commit as a variant: its own samples on its own package. A commit from before
  * the samples moved into the monorepo has no samples to build, so it falls back to
@@ -108,13 +128,12 @@ const git = (args: string[], cwd: string) => execFileSync('git', args, { cwd, en
  */
 export function resolveCommitVariant(v: ParsedVariantArg, repo: string, samplesRef: string): ParsedVariantArg & { ref: string } {
   const sha = git(['rev-parse', '--verify', `${v.ref}^{commit}`], repo);
-  try {
-    git(['cat-file', '-e', `${sha}:apps/samples/package.json`], repo);
-    return { ...v, ref: sha, designSystem: 'local' };
-  } catch {
-    console.log(`compendium: ${v.label} (${sha.slice(0, 12)}) has no apps/samples; comparing its package under ${samplesRef}'s samples`);
-    return { ...v, ref: samplesRef, designSystem: `git:${sha}`, label: `${v.label} (package only)` };
-  }
+  if (hasSamples(sha, repo)) return { ...v, ref: sha, designSystem: 'local' };
+  // The fallback must itself have the samples: a historical `--ref` may not, the checkout running the review does.
+  const samples = hasSamples(samplesRef, repo) ? samplesRef : hasSamples('HEAD', repo) ? git(['rev-parse', 'HEAD'], repo) : null;
+  if (!samples) throw new Error(`compendium: neither ${v.label} (${sha.slice(0, 12)}), ${samplesRef} nor this checkout has apps/samples to build.`);
+  console.log(`compendium: ${v.label} (${sha.slice(0, 12)}) has no apps/samples; comparing its package under ${samples}'s samples`);
+  return { ...v, ref: samples, designSystem: `git:${sha}`, label: `${v.label} (package only)` };
 }
 
 /**
@@ -272,7 +291,14 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
     console.log(`compendium: wrote ${path.relative(repo, file)} from the captured review`);
     return 0;
   }
-  const allSampleSlugs = SAMPLES.map((s) => s.slug);
+  // A sample one commit registers and this checkout does not (a PR removed it) is
+  // still requested, so it reads as removed rather than going unseen.
+  const otherSamples = new Map<string, string>();
+  for (const v of opts.variants) {
+    if (!v.ref) continue;
+    for (const [slug, title] of registeredSamples(v.ref, repo)) if (!SAMPLES.some((s) => s.slug === slug)) otherSamples.set(slug, title);
+  }
+  const allSampleSlugs = [...SAMPLES.map((s) => s.slug), ...otherSamples.keys()];
   const samples = opts.samples ?? allSampleSlugs;
   for (const s of samples) {
     if (!allSampleSlugs.includes(s)) {
@@ -356,6 +382,7 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
         weights,
         edition: opts.edition,
         outDir: opts.outDir,
+        otherSamples,
       });
 
       const failures = plates.filter((p) => Boolean(p.error));

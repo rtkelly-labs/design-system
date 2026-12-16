@@ -17,7 +17,7 @@ import { decomposeColour, type TokenValue } from './tokens.ts';
 export interface ElementStyle {
   /** Border widths, top right bottom left, in px. */
   bw: string;
-  /** Border colour (top), when a border is drawn. */
+  /** Border colour, when a border is drawn: one colour when every drawn side shares it, else `top | right | bottom | left` (`-` for a side not drawn). */
   bc: string;
   /** Box shadow, `none` when absent. */
   sh: string;
@@ -65,6 +65,8 @@ export interface ElementRecord {
   c?: string;
   /** Token roles for each drawn colour. Absent in captures from before attribution. */
   t?: TokenRoles;
+  /** Token roles per border side (top right bottom left), only when the drawn sides differ in colour. */
+  ts?: string[][];
 }
 
 /** Inventory every drawing element; a viewport plate records only what intersects the viewport. */
@@ -72,8 +74,9 @@ export async function measureDomInventory(page: Page, fullPage = true): Promise<
   return page.evaluate(({ viewportOnly, decomposeSource }: { viewportOnly: boolean; decomposeSource: string }) => {
     // Shipped as source so the same tested function runs here (tokens.ts).
     const decomposeColour = new Function(`return (${decomposeSource})`)() as (lab: [number, number, number], alpha: number, values: TokenValue[]) => string[];
+    // Only a fourth component is an alpha: rgb(112, 90, 0) is an opaque colour.
     const transparent = (c: string) =>
-      !c || c === 'transparent' || /rgba?\([^)]*,\s*0\s*\)$/.test(c) || /\/\s*0%?\s*\)$/.test(c);
+      !c || c === 'transparent' || (c.split(',').length === 4 && /,\s*0(?:\.0+)?\s*\)$/.test(c)) || /\/\s*0%?\s*\)$/.test(c);
     const offsetShadow = (sh: string): boolean => {
       if (!sh || sh === 'none') return false;
       return sh.split(/,(?![^(]*\))/).some((part) => {
@@ -205,7 +208,7 @@ export async function measureDomInventory(page: Page, fullPage = true): Promise<
       return x1 - x0 >= 1 && y1 - y0 >= 1 ? [x0, y0, x1 - x0, y1 - y0] : null;
     };
 
-    const out: Array<{ p: string; l: string; r: [number, number, number, number]; s: Record<string, string>; f: number; c: string; t: Record<string, string[]> }> = [];
+    const out: Array<{ p: string; l: string; r: [number, number, number, number]; s: Record<string, string>; f: number; c: string; t: Record<string, string[]>; ts?: string[][] }> = [];
     for (const node of document.body.querySelectorAll('*')) {
       if (!(node instanceof HTMLElement || node instanceof SVGSVGElement)) continue;
       const rect = node.getBoundingClientRect();
@@ -218,13 +221,22 @@ export async function measureDomInventory(page: Page, fullPage = true): Promise<
       const widths = [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth].map((w) => Math.round(parseFloat(w) || 0));
       const styles = [cs.borderTopStyle, cs.borderRightStyle, cs.borderBottomStyle, cs.borderLeftStyle];
       const drawn = widths.map((w, i) => w > 0 && styles[i] !== 'none' && styles[i] !== 'hidden');
-      const anyBorder = drawn.some(Boolean) && !transparent(cs.borderTopColor);
-      const framed = drawn.every(Boolean) && Math.min(...widths) >= 1 && !transparent(cs.borderTopColor);
+      const sideColours = [cs.borderTopColor, cs.borderRightColor, cs.borderBottomColor, cs.borderLeftColor];
+      const shown = drawn.map((d, i) => d && !transparent(sideColours[i]!));
+      const anyBorder = shown.some(Boolean);
+      const framed = shown.every(Boolean) && Math.min(...widths) >= 1;
+      const shownColours = [...new Set(sideColours.filter((_, i) => shown[i]))];
+      const borderColour = shownColours.length <= 1 ? (shownColours[0] ?? '') : sideColours.map((c, i) => (shown[i] ? c : '-')).join(' | ');
       const shadow = offsetShadow(cs.boxShadow);
       const ground = !transparent(cs.backgroundColor);
 
       let own = '';
       for (const c of node.childNodes) if (c.nodeType === Node.TEXT_NODE) own += c.textContent ?? '';
+      // A text field or native select draws its value, which is no child text node.
+      const NOT_TEXT = new Set(['checkbox', 'radio', 'range', 'color', 'file', 'hidden', 'image', 'button', 'submit', 'reset']);
+      if (node instanceof HTMLInputElement && !NOT_TEXT.has(node.type)) own = node.value;
+      else if (node instanceof HTMLTextAreaElement) own = node.value;
+      else if (node instanceof HTMLSelectElement) own = node.selectedOptions[0]?.textContent ?? '';
       own = own.replace(/\s+/g, ' ').trim();
       const text = /[A-Za-z0-9]/.test(own);
       const control = node.matches(CONTROL);
@@ -238,13 +250,13 @@ export async function measureDomInventory(page: Page, fullPage = true): Promise<
       if (node.getAttribute('data-weight') === 'strong') f |= 1;
       else if (framed || shadow) {
         if (nearest === 'strong') f |= 1;
-        else if (nearest !== 'quiet' && (shadow || (framed && (Math.min(...widths) >= 2 || cs.borderTopColor === strongBorder)))) f |= 1;
+        else if (nearest !== 'quiet' && (shadow || (framed && (Math.min(...widths) >= 2 || shownColours.includes(strongBorder))))) f |= 1;
       }
 
       const slot = node.getAttribute('data-slot');
       const style: Record<string, string> = {
         bw: anyBorder ? widths.join(' ') : '',
-        bc: anyBorder ? cs.borderTopColor : '',
+        bc: borderColour,
         sh: cs.boxShadow === 'none' ? '' : cs.boxShadow,
         bg: ground ? cs.backgroundColor : '',
         fg: text ? cs.color : '',
@@ -253,9 +265,14 @@ export async function measureDomInventory(page: Page, fullPage = true): Promise<
         fs: text ? cs.fontSize : '',
       };
       const t: Record<string, string[]> = {};
+      let ts: string[][] | undefined;
+      if (shownColours.length > 1) {
+        ts = sideColours.map((c, i) => (shown[i] ? rolesOf(c, node) : []));
+        if (ts.some((r, i) => shown[i] && r.length === 0)) f |= 16;
+      }
       for (const k of ['bc', 'bg', 'fg', 'sh']) {
         const v = k === 'sh' ? (style.sh.match(COLOUR_RE)?.[0] ?? '') : style[k]!;
-        if (!v) continue;
+        if (!v || (k === 'bc' && ts)) continue;
         t[k] = rolesOf(v, node);
         if (t[k]!.length === 0) f |= 16;
       }
@@ -267,6 +284,7 @@ export async function measureDomInventory(page: Page, fullPage = true): Promise<
         f,
         c: node.closest('[data-slot]')?.getAttribute('data-slot') ?? '',
         t,
+        ...(ts ? { ts } : {}),
       });
     }
     return out;
