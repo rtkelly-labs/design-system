@@ -63,7 +63,8 @@ const tabs_ = recipe({
     // close drawn over the tab's trailing inset so the tab's fill runs under it.
     // Siblings, not nested: a button inside `role="tab"` is invalid HTML.
     frame: 'group/tab relative inline-flex shrink-0 items-stretch',
-    close: 'absolute right-1 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center text-content-muted hover:bg-surface-sunken hover:text-content-primary',
+    // Above the tab it overlays: a selected `merged` tab is `relative z-10` on an opaque fill.
+    close: 'absolute right-1 top-1/2 z-20 flex size-5 -translate-y-1/2 items-center justify-center text-content-muted hover:bg-surface-sunken hover:text-content-primary',
     // Square, as every mark here is: the radius is zero everywhere (DESIGN.md).
     dirty: 'size-2 bg-content-primary',
   },

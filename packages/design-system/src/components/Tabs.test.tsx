@@ -455,6 +455,19 @@ describe('a closable tab', () => {
     expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'b.ts' }));
   });
 
+  it('stacks the close button above a selected merged tab, which is raised on an opaque fill', () => {
+    const { container } = render(
+      <Tabs defaultValue="a">
+        <TabsList label="Open files">
+          <TabsTab value="a" onClose={vi.fn()} closeLabel="Close a.ts">a.ts</TabsTab>
+        </TabsList>
+      </Tabs>,
+    );
+    const close = (container.querySelector('[data-slot="tabs-close"]') as HTMLElement).className.split(/\s+/);
+    expect(screen.getByRole('tab', { name: 'a.ts' }).className.split(/\s+/)).toContain('z-10');
+    expect(close).toContain('z-20');
+  });
+
   it('leaves a tab without onClose unwrapped and inert on Delete', () => {
     const { container } = render(<Files />);
     const plain = screen.getByRole('tab', { name: 'b.ts' });
