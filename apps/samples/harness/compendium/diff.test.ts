@@ -135,30 +135,33 @@ test('a colour is named by the family that suits its property', () => {
   assert.deepEqual(colourCause(['border-strong', 'text-primary'], ['border-default'], 'bc'), { cause: 'switch', token: 'border-strong → border-default' });
 });
 
+const SMALL = { width: 80, height: 80 };
+const one = (e: ElementRecord): ElementRecord[] => [e];
+
 test('a box that shrinks both ways counts its lost corner', () => {
   // 24×24 → 16×16 at the origin loses five 8px cells: two strips and the corner.
-  const r = compareInventories([el('main:1', [0, 0, 24, 24])], [el('main:1', [0, 0, 16, 16])], { width: 80, height: 80 });
+  const r = compareInventories([el('main:1', at(0, 0, 24, 24))], [el('main:1', at(0, 0, 16, 16))], SMALL);
   assert.equal(r.changes[0]!.cells, 5);
 });
 
 test('a shadow whose offset changes is a restyle, not a token value change', () => {
-  const a = { ...el('main:1', [0, 0, 40, 40], { sh: 'rgb(0, 0, 0) 4px 4px 0px 0px' }), t: { sh: ['shadow-color'] } };
-  const b = { ...el('main:1', [0, 0, 40, 40], { sh: 'rgb(0, 0, 0) 8px 8px 0px 0px' }), t: { sh: ['shadow-color'] } };
-  const p = compareInventories([a], [b], { width: 80, height: 80 }).changes[0]!.props[0]!;
+  const a = { ...el('main:1', at(0, 0, 40, 40), { sh: 'rgb(0, 0, 0) 4px 4px 0px 0px' }), t: { sh: ['shadow-color'] } };
+  const b = { ...el('main:1', at(0, 0, 40, 40), { sh: 'rgb(0, 0, 0) 8px 8px 0px 0px' }), t: { sh: ['shadow-color'] } };
+  const p = compareInventories(one(a), one(b), SMALL).changes[0]!.props[0]!;
   assert.equal(p.prop, 'sh');
   assert.equal(p.cause, undefined);
 });
 
 test('a container resize is its own when only a colour changed inside it', () => {
-  const root = [el('main:1', [0, 0, 80, 80]), el('main:1>p:1', [0, 0, 40, 16], { fg: 'rgb(0, 0, 0)' })];
-  const cand = [el('main:1', [0, 0, 80, 40]), el('main:1>p:1', [0, 0, 40, 16], { fg: 'rgb(9, 9, 9)' })];
-  const kinds = compareInventories(root, cand, { width: 80, height: 80 }).changes.map((c) => [c.path, c.kind]);
+  const root = [el('main:1', at(0, 0, 80, 80)), el('main:1>p:1', at(0, 0, 40, 16), { fg: 'rgb(0, 0, 0)' })];
+  const cand = [el('main:1', at(0, 0, 80, 40)), el('main:1>p:1', at(0, 0, 40, 16), { fg: 'rgb(9, 9, 9)' })];
+  const kinds = compareInventories(root, cand, SMALL).changes.map((c) => [c.path, c.kind]);
   assert.deepEqual(kinds.find(([p]) => p === 'main:1'), ['main:1', 'resized']);
 });
 
 test('a border drawn in two colours is attributed by the side that changed', () => {
-  const a = { ...el('main:1', [0, 0, 40, 40], { bw: '1 1 2 1', bc: 'rgb(1, 1, 1) | rgb(1, 1, 1) | rgb(2, 2, 2) | rgb(1, 1, 1)' }), t: {}, ts: [['border-default'], ['border-default'], ['tabs-accent'], ['border-default']] };
-  const b = { ...el('main:1', [0, 0, 40, 40], { bw: '1 1 2 1', bc: 'rgb(1, 1, 1) | rgb(1, 1, 1) | rgb(3, 3, 3) | rgb(1, 1, 1)' }), t: {}, ts: [['border-default'], ['border-default'], ['tabs-accent'], ['border-default']] };
-  const p = compareInventories([a], [b], { width: 80, height: 80 }).changes[0]!.props[0]!;
+  const a = { ...el('main:1', at(0, 0, 40, 40), { bw: '1 1 2 1', bc: 'rgb(1, 1, 1) | rgb(1, 1, 1) | rgb(2, 2, 2) | rgb(1, 1, 1)' }), t: {}, ts: [['border-default'], ['border-default'], ['tabs-accent'], ['border-default']] };
+  const b = { ...el('main:1', at(0, 0, 40, 40), { bw: '1 1 2 1', bc: 'rgb(1, 1, 1) | rgb(1, 1, 1) | rgb(3, 3, 3) | rgb(1, 1, 1)' }), t: {}, ts: [['border-default'], ['border-default'], ['tabs-accent'], ['border-default']] };
+  const p = compareInventories(one(a), one(b), SMALL).changes[0]!.props[0]!;
   assert.deepEqual([p.prop, p.cause, p.token], ['bc', 'value', 'tabs-accent']);
 });
