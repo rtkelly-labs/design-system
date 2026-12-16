@@ -42,7 +42,9 @@ test('silence where the PR certainly changed something is a miss', () => {
 test('a null case expects zero everywhere and is quiet when it gets it', () => {
   const none: EvalCase = { ...sketchOnly, changes: null, mustChange: false };
   assert.equal(allowedIn(none, 'kanban', 'sketch'), false);
-  assert.equal(scoreCase(none, []).detectors.deltaE.verdict, 'quiet');
+  assert.equal(scoreCase(none, [view('kanban', 'sketch', 0, 0, 0)]).detectors.deltaE.verdict, 'quiet');
+  // Nothing measured is not a measured zero.
+  assert.equal(scoreCase(none, []).detectors.deltaE.verdict, 'not compared');
 });
 
 test('disagreements are listed: visible with no element, element with nothing visible', () => {
@@ -84,6 +86,6 @@ test('attribution is right when colour changes are the named tokens changing val
 test('a view without pixels is not compared by the pixel detectors, and not counted quiet', () => {
   const r = scoreCase(sketchOnly, [{ ...view('kanban', 'sketch', 0.02, 0, 0), pixels: false }]);
   assert.deepEqual(r.notCompared, ['kanban · sketch']);
-  assert.equal(r.detectors.deltaE.verdict, 'missed');
+  assert.equal(r.detectors.deltaE.verdict, 'not compared');
   assert.equal(r.detectors.element.verdict, 'caught');
 });
