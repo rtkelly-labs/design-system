@@ -149,3 +149,21 @@ describe('Table density', () => {
     expect(screen.getByRole('cell').className.split(/\s+/)).toContain('h-control');
   });
 });
+
+/** docs/theming.md: a selected item is marked by an accent fill or edge, never one surface against another. */
+describe('Table selection', () => {
+  it('marks a selected row with an accent edge, not a surface fill', () => {
+    render(
+      <Table>
+        <TableBody>
+          <TableRow data-state="selected">
+            <TableCell>a</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    );
+    const tokens = screen.getByRole('row').className.split(/\s+/);
+    expect(tokens.some((t) => t.startsWith('data-[state=selected]:bg-surface'))).toBe(false);
+    expect(tokens.some((t) => t.startsWith('data-[state=selected]:') && t.includes('--ds-accent-primary'))).toBe(true);
+  });
+});

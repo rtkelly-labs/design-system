@@ -55,7 +55,11 @@ const tableStyles = recipe({
     head: `h-control px-4 py-1.5 text-left align-middle font-sans text-xs font-semibold text-content-secondary border-r last:border-r-0 ${SHAPE_CELL}`,
     rowHead: `h-control px-4 py-1.5 text-left align-middle text-sm font-bold text-content-primary border-r last:border-r-0 ${SHAPE_CELL}`,
     body: 'divide-y [&_tr:last-child]:border-0',
-    row: 'border-b transition-colors hover:bg-surface-raised data-[state=selected]:bg-surface-raised',
+    // A selected row (`data-state="selected"`) is marked by a 4px accent edge on its leading cell, per
+    // docs/theming.md's selection rule: an accent fill or edge, never one surface against another —
+    // `surface.raised` on `surface.base` is under 1.1:1. An edge rather than a fill, because many rows
+    // are selected at once and a column of accent fills would be the loudest thing on the page.
+    row: 'border-b transition-colors hover:bg-surface-raised data-[state=selected]:[&>:first-child]:shadow-[inset_4px_0_0_0_var(--ds-accent-primary)]',
     cell: `h-control px-4 py-1.5 align-middle text-sm text-content-primary border-r last:border-r-0 ${SHAPE_CELL}`,
     footer: 'bg-surface-raised border-t font-mono text-xs font-bold text-content-primary',
     caption: 'mt-3 text-xs font-mono text-content-muted text-center',
