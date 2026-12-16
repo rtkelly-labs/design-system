@@ -135,20 +135,23 @@ export interface CaseScore {
   title: string;
   views: number;
   /** Per detector: flags inside the allowed area, false alarms outside it, and the verdict. */
-  detectors: Record<Detector, { flagged: number; falseAlarms: number; unseen: number; verdict: 'caught' | 'missed' | 'quiet' | 'false alarm' }>;
+  detectors: Record<Detector, { flagged: number; falseAlarms: number; unseen: number; verdict: 'caught' | 'missed' | 'quiet' | 'false alarm' | 'not compared' }>;
   /** Visible pixel change (deltaE) with no element change: the inventory's blind spots. */
   blindSpots: string[];
   /** Element change with no visible pixel. */
   invisible: string[];
   /** Views the pixel detectors could not compare (no capture on a side). */
   notCompared: string[];
+  /** Views with no comparison at all: a capture failed, or the view exists on one side only. Not detector observations. */
+  failed: string[];
+  oneSided: string[];
   attribution?: Attribution;
   scores: ViewScore[];
 }
 
 const metricOf = (s: ViewScore, d: Detector) => (d === 'element' ? s.element : s[d]);
 
-export function scoreCase(c: EvalCase, scores: readonly ViewScore[]): CaseScore {
+export function scoreCase(c: EvalCase, scores: readonly ViewScore[], uncovered: { failed?: readonly string[]; oneSided?: readonly string[] } = {}): CaseScore {
   const detectors = Object.fromEntries(
     DETECTORS.map((d) => {
       // A pixel detector reads nothing where it had no pixels: those views are not compared, not quiet.
@@ -157,8 +160,10 @@ export function scoreCase(c: EvalCase, scores: readonly ViewScore[]): CaseScore 
       const falseAlarms = seen.filter((s) => !s.allowed && metricOf(s, d) > 0).length;
       // Views that visibly changed (deltaE, the colour reference) that this detector reads as zero.
       const unseen = seen.filter((s) => s.deltaE > 0 && metricOf(s, d) === 0).length;
+      // No observations is no verdict: measured zero and unavailable input stay apart.
       const verdict =
-        falseAlarms > 0 ? 'false alarm' : c.mustChange ? (flagged > 0 ? 'caught' : 'missed') : flagged > 0 ? 'caught' : 'quiet';
+        seen.length === 0 ? 'not compared'
+          : falseAlarms > 0 ? 'false alarm' : c.mustChange ? (flagged > 0 ? 'caught' : 'missed') : flagged > 0 ? 'caught' : 'quiet';
       return [d, { flagged, falseAlarms, unseen, verdict }];
     }),
   ) as CaseScore['detectors'];
@@ -170,6 +175,8 @@ export function scoreCase(c: EvalCase, scores: readonly ViewScore[]): CaseScore 
     blindSpots: scores.filter((s) => s.deltaE > 0 && s.element === 0).map((s) => s.view),
     invisible: scores.filter((s) => s.pixels && s.element > 0 && s.deltaE === 0).map((s) => s.view),
     notCompared: scores.filter((s) => !s.pixels).map((s) => s.view),
+    failed: [...(uncovered.failed ?? [])],
+    oneSided: [...(uncovered.oneSided ?? [])],
     scores: [...scores],
   };
 }
@@ -235,6 +242,11 @@ export function scoreCapture(c: EvalCase, outDir: string): CaseScore {
   const data = buildReviewData(outDir, manifest);
   const [base, head] = data.variants.map((v) => v.id);
   const pair = data.comparisons[`${base}>${head}`] ?? {};
+  const cover = data.coverage[`${base}>${head}`];
+  const label = (key: string) => {
+    const v = data.views.find((x) => x.key === key);
+    return v ? `${v.sample} · ${v.level}` : key;
+  };
   const scores: ViewScore[] = [];
   const causes: Array<{ sample: string; causes: ReturnType<typeof causesOf> }> = [];
   for (const v of data.views) {
@@ -256,7 +268,10 @@ export function scoreCapture(c: EvalCase, outDir: string): CaseScore {
     });
   }
   scores.sort((a, b) => a.view.localeCompare(b.view));
-  const result = scoreCase(c, scores);
+  const result = scoreCase(c, scores, {
+    failed: (cover?.failed ?? []).map(label).sort(),
+    oneSided: [...(cover?.rootOnly ?? []).map((k) => `${label(k)} (base only)`), ...(cover?.candidateOnly ?? []).map((k) => `${label(k)} (head only)`)].sort(),
+  });
   const attribution = judgeAttribution(c, causes);
   return attribution ? { ...result, attribution } : result;
 }
@@ -287,6 +302,10 @@ export function renderMarkdown(results: readonly CaseScore[]): string {
   }
   const uncompared = results.filter((r) => r.notCompared.length);
   for (const r of uncompared) lines.push('', `**${r.title}:** ${r.notCompared.length} view(s) had no pixel capture and were not compared by the pixel detectors.`);
+  for (const r of results) {
+    if (r.failed.length) lines.push('', `**${r.title}:** ${r.failed.length} view(s) failed to capture and were not compared: ${r.failed.join(', ')}.`);
+    if (r.oneSided.length) lines.push('', `**${r.title}:** ${r.oneSided.length} view(s) exist on one side only: ${r.oneSided.join(', ')}.`);
+  }
   for (const r of results) {
     const moved = r.scores.filter((s) => s.element > 0 || s.yiq > 0 || s.deltaE > 0);
     if (moved.length === 0) continue;
