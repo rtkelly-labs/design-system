@@ -73,6 +73,7 @@ export const fieldControl = recipe({
      * Spelled out per step: Tailwind reads the source, not a template.
      */
     size: {
+      inherit: {},
       xs: {},
       sm: {},
       md: {},
@@ -88,6 +89,9 @@ export const fieldControl = recipe({
     },
   },
   compoundVariants: [
+    // No `size`: the step its nearest container declares (`data-control-size`,
+    // ADR 0012), which is `md` outside any container.
+    { shape: 'line', size: 'inherit', class: { control: 'h-control px-control text-control' } },
     { shape: 'line', size: 'xs', class: { control: 'h-control-xs px-control-xs text-control-xs' } },
     { shape: 'line', size: 'sm', class: { control: 'h-control-sm px-control-sm text-control-sm' } },
     { shape: 'line', size: 'md', class: { control: 'h-control-md px-control-md text-control-md' } },
@@ -95,7 +99,7 @@ export const fieldControl = recipe({
   ],
   defaultVariants: {
     shape: 'line',
-    size: 'md',
+    size: 'inherit',
     invalid: false,
   },
 });
@@ -103,9 +107,11 @@ export const fieldControl = recipe({
 /** Props a single-line field adds for sitting in a row of other controls. */
 export interface LineFieldProps {
   /**
-   * The step of the control scale. `md` (40px) is the default, and the one a
-   * `Button` takes by default, so a field and a button on one line agree
-   * without either being told.
+   * The step of the control scale — an override. Left unset, the field takes
+   * the step its nearest container declares (`controlSize` on `Inline`,
+   * `Stack` or `Toolbar`, or `data-control-size` on any element; ADR 0012),
+   * and `md` (40px) outside any container. A `Button` does the same, so a
+   * field and a button on one line agree without either being told.
    */
   size?: ControlSize;
   /**
@@ -150,13 +156,13 @@ export function Input({
   accent = 'primary',
   /** Merged onto the control itself, not the label-and-error group. */
   className = '',
-  size = 'md',
+  size,
   labelPlacement = 'above',
   id,
   style,
   ...props
 }: InputProps) {
-  const styles = fieldControl({ invalid: Boolean(error), size });
+  const styles = fieldControl({ invalid: Boolean(error), size: size ?? 'inherit' });
 
   return (
     <FieldFrame label={label} error={error} helperText={helperText} labelPlacement={labelPlacement}>

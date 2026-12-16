@@ -132,19 +132,26 @@ const timeRangePicker = recipe({
      * presets are figures, not labels, and are read at a glance.
      */
     size: {
+      // No `size`: the nearest container's step (ADR 0012). The inset is one
+      // step below the height's, as the named steps write it: the step's inset
+      // less 4px, never under `xs`'s 8px.
+      inherit: { presets: 'h-control', preset: 'px-[max(0.5rem,calc(var(--ds-control-inset)-0.25rem))]' },
       xs: { presets: 'h-control-xs', preset: 'px-control-xs' },
       sm: { presets: 'h-control-sm', preset: 'px-control-xs' },
       md: { presets: 'h-control-md', preset: 'px-control-sm' },
       lg: { presets: 'h-control-lg', preset: 'px-control-md' },
     },
   },
-  defaultVariants: { size: 'md' },
+  defaultVariants: { size: 'inherit' },
 });
 
 export interface TimeRangePickerProps extends HTMLAttributes<HTMLDivElement> {
   /** Accessible name for the preset group. Default `Time range`. */
   label?: string;
-  /** The step of the control scale the preset strip takes. Default `md`, as every control's. */
+  /**
+   * The step of the control scale the preset strip takes — an override. Unset,
+   * it takes its nearest container's step (ADR 0012), `md` outside any.
+   */
   size?: ControlSize;
 }
 
@@ -155,13 +162,13 @@ export interface TimeRangePickerProps extends HTMLAttributes<HTMLDivElement> {
  * nothing without one.
  */
 export const TimeRangePicker = forwardRef<HTMLDivElement, TimeRangePickerProps>(function TimeRangePicker(
-  { label = 'Time range', size = 'md', className, ...props },
+  { label = 'Time range', size, className, ...props },
   ref,
 ) {
   const state = useTimeRange();
   const [lastPreset, setLastPreset] = useState<string | null>(state?.presetId ?? null);
   if (state?.presetId && state.presetId !== lastPreset) setLastPreset(state.presetId);
-  const styles = timeRangePicker({ size });
+  const styles = timeRangePicker({ size: size ?? 'inherit' });
   if (!state) return null;
   const custom = state.presetId === null;
   return (

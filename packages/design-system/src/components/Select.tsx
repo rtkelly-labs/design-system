@@ -138,6 +138,7 @@ function skipDisabledRows(event: KeyboardEvent<HTMLElement>) {
 
 /** The chevron at each step of the control scale. Spelled out for Tailwind. */
 const GLYPH = {
+  inherit: 'size-control-glyph',
   xs: 'size-control-xs-glyph',
   sm: 'size-control-sm-glyph',
   md: 'size-control-md-glyph',
@@ -199,7 +200,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
     disabled,
     required,
     native = false,
-    size = 'md',
+    size,
     labelPlacement = 'above',
     ...props
   },
@@ -207,7 +208,9 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
 ) {
   const labelId = useId();
   const portalTheme = usePortalThemeAttribute();
-  const control = fieldControl({ invalid: Boolean(error), interactive: !disabled, size });
+  // Unset, the nearest container's step (ADR 0012), `md` outside any.
+  const step = size ?? 'inherit';
+  const control = fieldControl({ invalid: Boolean(error), interactive: !disabled, size: step });
   // What a native `<select>` shows with no value: its first enabled option. A
   // placeholder is the explicit way to start from nothing instead.
   const initial = defaultValue ?? (placeholder === undefined ? options.find((o) => !o.disabled)?.value : undefined);
@@ -297,7 +300,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
         >
           <BaseSelect.Value data-slot="select-value" placeholder={placeholder} className={styles.value()} />
           <BaseSelect.Icon data-slot="select-icon" className={styles.icon()}>
-            <ChevronDown strokeWidth={2.5} className={GLYPH[size]} />
+            <ChevronDown strokeWidth={2.5} className={GLYPH[step]} />
           </BaseSelect.Icon>
         </BaseSelect.Trigger>
         <BaseSelect.Portal>

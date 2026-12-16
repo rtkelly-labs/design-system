@@ -56,12 +56,14 @@ import { CONTROL_SIZES } from '../theme/media';
  * is exactly the detail this module exists to contain.
  */
 const CONTROL_STEPS = CONTROL_SIZES.map((size) => `control-${size}`);
+/** The inherited step (ADR 0012) beside the named ones: `h-control`, `text-control`. */
+const CONTROL_KEYS = ['control', ...CONTROL_STEPS];
 
 const mergeConfig = {
   extend: {
     theme: {
-      spacing: [...CONTROL_STEPS, ...CONTROL_STEPS.map((step) => `${step}-glyph`)],
-      text: CONTROL_STEPS,
+      spacing: [...CONTROL_KEYS, ...CONTROL_KEYS.map((step) => `${step}-glyph`)],
+      text: CONTROL_KEYS,
       shadow: [
         'hard-sm',
         'hard-md',

@@ -69,6 +69,14 @@ export const CONTROL_SIZES = ['xs', 'sm', 'md', 'lg'] as const;
 
 export type ControlSize = (typeof CONTROL_SIZES)[number];
 
+/**
+ * The attribute a container declares a control step with (ADR 0012). Every
+ * control inside it given no `size` takes that step; the nearest declaration
+ * wins. Named for the scale it selects from, not bare `data-size`: `size`
+ * already means unrelated things on `Avatar`, `Spinner` and `NerdIcon`.
+ */
+export const CONTROL_SIZE_ATTRIBUTE = 'data-control-size';
+
 /** One step of the control scale. Every field is in the Medium's own unit. */
 export interface ControlStep {
   /** The border box, edge included. */
@@ -81,6 +89,12 @@ export interface ControlStep {
   readonly leading: number;
   /** The side of a glyph drawn in the control — an icon, a chevron. */
   readonly glyph: number;
+  /**
+   * The space between two items on a line of this step, and between two lines of
+   * it in a column — a step of this Medium's own spacing scale (ADR 0012). A row
+   * of `md` controls is `md`'s gap apart unless its container says another step.
+   */
+  readonly gap: number;
 }
 
 /** Motion. `graphic` has no time base, so its durations are zero rather than absent. */
@@ -207,10 +221,11 @@ export const MEDIA_DEFINITIONS: Readonly<Record<Medium, MediumDefinition>> = {
     // the icon buttons already were (32 and 40), and the type steps are the
     // ones `Button` already wore at each size, so its labels do not change.
     control: {
-      xs: { height: 1.75, inset: 0.5, size: 0.75, leading: 1, glyph: 0.75 },
-      sm: { height: 2, inset: 0.75, size: 0.875, leading: 1.25, glyph: 0.875 },
-      md: { height: 2.5, inset: 1, size: 1, leading: 1.5, glyph: 1 },
-      lg: { height: 3, inset: 1.25, size: 1.125, leading: 1.75, glyph: 1.25 },
+      // The gap is the step's inset less 4px: 4 / 8 / 12 / 16, `space-1` to `space-4`.
+      xs: { height: 1.75, inset: 0.5, size: 0.75, leading: 1, glyph: 0.75, gap: 0.25 },
+      sm: { height: 2, inset: 0.75, size: 0.875, leading: 1.25, glyph: 0.875, gap: 0.5 },
+      md: { height: 2.5, inset: 1, size: 1, leading: 1.5, glyph: 1, gap: 0.75 },
+      lg: { height: 3, inset: 1.25, size: 1.125, leading: 1.75, glyph: 1.25, gap: 1 },
     },
   },
 
@@ -249,10 +264,10 @@ export const MEDIA_DEFINITIONS: Readonly<Record<Medium, MediumDefinition>> = {
     contrastFloor: { role: 5.5, hue: 7, hueBright: 5.5 },
     // On the frame's 8px grid, sized against its own type and its 4px edge.
     control: {
-      xs: { height: 56, inset: 16, size: 24, leading: 32, glyph: 24 },
-      sm: { height: 64, inset: 24, size: 28, leading: 36, glyph: 28 },
-      md: { height: 80, inset: 32, size: 32, leading: 44, glyph: 32 },
-      lg: { height: 96, inset: 40, size: 40, leading: 52, glyph: 40 },
+      xs: { height: 56, inset: 16, size: 24, leading: 32, glyph: 24, gap: 8 },
+      sm: { height: 64, inset: 24, size: 28, leading: 36, glyph: 28, gap: 16 },
+      md: { height: 80, inset: 32, size: 32, leading: 44, glyph: 32, gap: 24 },
+      lg: { height: 96, inset: 40, size: 40, leading: 52, glyph: 40, gap: 32 },
     },
   },
 
@@ -284,10 +299,10 @@ export const MEDIA_DEFINITIONS: Readonly<Record<Medium, MediumDefinition>> = {
     // a video it cannot rely on motion to carry meaning.
     contrastFloor: { role: 5.5, hue: 7, hueBright: 5.5 },
     control: {
-      xs: { height: 14, inset: 4, size: 6, leading: 8, glyph: 6 },
-      sm: { height: 16, inset: 6, size: 7, leading: 9, glyph: 7 },
-      md: { height: 20, inset: 8, size: 8, leading: 10, glyph: 8 },
-      lg: { height: 24, inset: 10, size: 9, leading: 12, glyph: 10 },
+      xs: { height: 14, inset: 4, size: 6, leading: 8, glyph: 6, gap: 2 },
+      sm: { height: 16, inset: 6, size: 7, leading: 9, glyph: 7, gap: 4 },
+      md: { height: 20, inset: 8, size: 8, leading: 10, glyph: 8, gap: 8 },
+      lg: { height: 24, inset: 10, size: 9, leading: 12, glyph: 10, gap: 12 },
     },
   },
 };
