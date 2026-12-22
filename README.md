@@ -9,15 +9,14 @@ belongs to the repository rather than to any one package: the workflows, the sin
 | Package | |
 |---|---|
 | [`@rtkelly-labs/design-system`](./packages/design-system) | The design system itself — components, the two-level theme ladder, the tokens, and the gates that hold them. Start at its [`AGENTS.md`](./packages/design-system/AGENTS.md). |
+| [`@rtkelly-labs/design-system-report`](./packages/design-system-report) | The report generator — renders a TSX file to one self-contained HTML report, styled by the design system. See its [`AGENTS.md`](./packages/design-system-report/AGENTS.md). |
 
 | App | |
 |---|---|
 | [`@rtkelly-labs/design-system-site`](./apps/site) | Private. The applied site: a Next.js App Router website built only from the package — a live homepage, the component documentation and full-page examples. Served under `/site/` of the Storybook deployment. See its [`AGENTS.md`](./apps/site/AGENTS.md). |
 
-One package, for now. The layout is what makes a second one a normal addition rather than a
-restructure — which is why it landed before there was a second package to justify it. The
-report generator that prompted this is parked on its own branch: it needs public exports the
-design system does not have yet, and adding them is a separate decision from moving files.
+The report generator is a separate package because it depends on the design system and the design
+system does not depend on it. Installing the components does not bring in the report tooling.
 
 ## Working in here
 
