@@ -45,7 +45,7 @@ We follow a strict, modern GitHub workflow across our repositories:
 
 ## Reporting Issues
 
-- **Bug Reports**: Please use the [Bug Report](.github/ISSUE_TEMPLATE/bug_report.yml) form. Provide exact reproduction steps and system versions.
-- **Feature Requests**: Please use the [Feature Request](.github/ISSUE_TEMPLATE/feature_request.yml) form.
+- **Bug Reports**: Please use the [Bug Report](https://github.com/rtkelly-labs/design-system/issues/new?template=bug_report.yml) form. Provide exact reproduction steps and system versions.
+- **Feature Requests**: Please use the [Feature Request](https://github.com/rtkelly-labs/design-system/issues/new?template=feature_request.yml) form.
 
 Thank you for helping make design-system better!
