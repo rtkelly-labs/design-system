@@ -39,7 +39,7 @@ When an AI agent is asked to build a custom component, its default instinct is t
 `ls-lint` is a fast static Go binary that inspects the filesystem in under 15 milliseconds.
 
 > [!IMPORTANT]
-> **No `dlx` policy:** Running via `pnpm dlx` is strictly prohibited across the estate due to cold network roundtrips, floating untracked versions, and CI delays. Every consuming repository MUST declare `@ls-lint/ls-lint` in `devDependencies` (enforced as a peer dependency of `@rtkelly-labs/design-system`) and invoke it via `"lint:fs": "ls-lint"` or `pnpm exec ls-lint`.
+> **No `dlx` policy:** Running via `pnpm dlx` is strictly prohibited across the estate due to cold network roundtrips, floating untracked versions, and CI delays. Every consuming repository MUST declare `@ls-lint/ls-lint` in its own `devDependencies` and invoke it via `"lint:fs": "ls-lint"` or `pnpm exec ls-lint`.
 
 ### Configuration (`.ls-lint.yml`)
 Every consumer repository enforces a closed allowlist that bans `.css` files across the repository, with exceptions granted only to the single designated entrypoint:
