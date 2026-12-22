@@ -1,5 +1,4 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { lintSource, main } from './dsLint';
@@ -19,13 +18,17 @@ describe('lintSource', () => {
   });
 });
 
+/** The repository's gitignored `temp/`, where scratch files go (AGENTS.md rule 11). */
+const TEMP = path.resolve(import.meta.dirname, '../../../../temp');
+
 describe('main', () => {
   let dir = '';
   afterEach(() => {
     if (dir) rmSync(dir, { recursive: true, force: true });
   });
   const tree = (files: Record<string, string>) => {
-    dir = mkdtempSync(path.join(tmpdir(), 'ds-lint-'));
+    mkdirSync(TEMP, { recursive: true });
+    dir = mkdtempSync(path.join(TEMP, 'ds-lint-'));
     for (const [name, text] of Object.entries(files)) {
       mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
       writeFileSync(path.join(dir, name), text);
