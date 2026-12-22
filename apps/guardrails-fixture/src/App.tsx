@@ -3,8 +3,8 @@ import { Button, Card, Badge, StatCard } from '@rtkelly-labs/design-system';
 
 export const App: React.FC = () => {
   return (
-    <div className="min-h-screen bg-surface-base text-primary p-6 space-y-6">
-      <header className="border-b border-subtle pb-4 flex items-center justify-between">
+    <div className="min-h-screen bg-surface-base text-content-primary p-6 space-y-6">
+      <header className="border-b border-edge-subtle pb-4 flex items-center justify-between">
         <h1 className="text-xl font-bold font-display uppercase tracking-wide">
           [ GUARDRAILS TEST APPLICATION ]
         </h1>
@@ -17,9 +17,9 @@ export const App: React.FC = () => {
         <StatCard title="Border Radius" value="0px" subtitle="Razor sharp brutalist contract" />
       </div>
 
-      <Card variant="panel" className="p-4 space-y-4 border border-default">
+      <Card variant="panel" className="p-4 space-y-4 border border-edge-default">
         <h2 className="text-base font-bold font-display">Operational Surface</h2>
-        <p className="text-sm text-secondary">
+        <p className="text-sm text-content-secondary">
           All styles resolve cleanly through design-system semantic role tokens.
         </p>
         <div className="flex items-center gap-3">

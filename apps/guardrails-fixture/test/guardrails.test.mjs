@@ -259,6 +259,127 @@ console.log('\n[Scenario 11] Catch Missing Package Scope Dependency');
   }
 }
 
+// Audits the fixture with some files added or replaced, then puts it back.
+function auditWith(files) {
+  const originals = new Map();
+  const createdDirs = [];
+  try {
+    for (const [name, content] of Object.entries(files)) {
+      const file = path.join(fixtureDir, name);
+      originals.set(file, fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null);
+      const created = fs.mkdirSync(path.dirname(file), { recursive: true });
+      if (created) createdDirs.push(created);
+      fs.writeFileSync(file, content);
+    }
+    return runAudit(fixtureDir);
+  } finally {
+    for (const [file, content] of originals) {
+      if (content === null) fs.unlinkSync(file);
+      else fs.writeFileSync(file, content);
+    }
+    for (const dir of createdDirs) fs.rmSync(dir, { recursive: true });
+  }
+}
+
+const fixtureFile = (name) => fs.readFileSync(path.join(fixtureDir, name), 'utf8');
+const component = (jsx) => `export const Temp = () => ${jsx};\n`;
+const matches = (result, type) =>
+  result.violations.filter((v) => v.type === type).map((v) => v.matchedText);
+
+console.log('\n[Scenario 12] Hex Colours, Not Links or Issue Numbers');
+{
+  for (const jsx of [
+    `<i color="#fff" />`,
+    `<i color='#000' />`,
+    `<i className="text-[#f43f5e]" />`,
+    `<i className="shadow-[2px_2px_0_#000]" />`,
+    `<i title="1px solid #333" />`,
+  ]) {
+    const found = matches(auditWith({ 'src/Temp.tsx': component(jsx) }), 'RAW-HEX-COLORS');
+    assert(found.length === 1, `Reports the colour in ${jsx}`);
+  }
+  for (const jsx of [
+    `<a href="#add" />`,
+    `<a href={'#add'} />`,
+    `<Link to="/page#add" />`,
+    `<rect mask="url(#fade)" />`,
+    `<p>Closes #247 (#306)</p>`,
+  ]) {
+    const result = auditWith({ 'src/Temp.tsx': component(jsx) });
+    assert(result.passed, `Permits ${jsx}`);
+  }
+}
+
+console.log('\n[Scenario 13] Palette Colours on Every Colour Utility');
+{
+  for (const name of ['fill-red-500', 'stroke-blue-700', 'ring-pink-300', 'border-t-zinc-900', 'from-sky-50']) {
+    const result = auditWith({ 'src/Temp.tsx': component(`<i className="${name}" />`) });
+    assert(matches(result, 'RAW-PALETTE-COLORS').includes(name), `Reports ${name}`);
+  }
+  const result = auditWith({ 'src/Temp.tsx': component('<i className="fill-current stroke-2 ring-accent-primary" />') });
+  assert(result.passed, 'Permits role tokens and widths on the same utilities');
+}
+
+console.log('\n[Scenario 14] An Escape Hatch Needs an Explanation');
+{
+  const annotated = (reason) =>
+    `export const Temp = () => (\n  <div>\n    {/* ESCAPE_HATCH(webgl):${reason}*/}\n    <i className="h-[200px]" />\n  </div>\n);\n`;
+  for (const reason of ['', ' ', ' -- ']) {
+    const result = auditWith({ 'src/Temp.tsx': annotated(reason) });
+    assert(!result.passed, `Rejects the explanation "${reason}"`);
+  }
+  assert(auditWith({ 'src/Temp.tsx': annotated(' fixed viewport ') }).passed, 'Accepts a written explanation');
+}
+
+console.log('\n[Scenario 15] Inline Styles Are Read One Attribute at a Time');
+{
+  const layoutOnly = component(`<i style={{ width: 4 }} title="border">{[{ a: { color: 1 }}]}</i>`);
+  assert(auditWith({ 'src/Temp.tsx': layoutOnly }).passed, 'A layout style does not run on into later code');
+  const second = component(`<b style={{ width: 4 }}><i style={{ color: 'red' }} /></b>`);
+  const found = matches(auditWith({ 'src/Temp.tsx': second }), 'INLINE-STYLES');
+  assert(found.length === 1 && found[0].includes("color: 'red'"), 'Reports the attribute that sets the appearance');
+}
+
+console.log('\n[Scenario 16] Build Output Is Skipped by Directory Name Only');
+{
+  const bad = component('<i className="rounded-md" />');
+  assert(!auditWith({ 'src/distribution/Temp.tsx': bad }).passed, 'Scans src/distribution');
+  assert(auditWith({ 'deploy-output/Temp.tsx': bad, 'deploy-output/a.css': '' }).passed, 'Skips deploy-output');
+}
+
+console.log('\n[Scenario 17] Dependency Declarations');
+{
+  const pkg = JSON.parse(fixtureFile('package.json'));
+  const withDs = (spec) => ({
+    'package.json': JSON.stringify({ ...pkg, dependencies: { '@rtkelly-labs/design-system': spec } }),
+  });
+  assert(auditWith(withDs('file:temp/design-system.tgz')).passed, 'Accepts a packed archive');
+  assert(!auditWith(withDs('file:../design-system')).passed, 'Rejects a file: directory');
+  assert(!auditWith(withDs('link:../design-system.tgz')).passed, 'Rejects a link:');
+
+  const { devDependencies, ...rest } = pkg;
+  const asPeer = { 'package.json': JSON.stringify({ ...rest, peerDependencies: devDependencies }) };
+  const types = auditWith(asPeer).violations.map((v) => v.type);
+  assert(types.includes('LSLINT_DEV_DEPENDENCY'), 'Rejects ls-lint outside devDependencies');
+}
+
+console.log('\n[Scenario 18] .ls-lint.yml Is the Only CSS Allowlist');
+{
+  const config = fixtureFile('.ls-lint.yml');
+  const governance = (yml) =>
+    auditWith({ '.ls-lint.yml': yml }).violations.some((v) => v.type === 'FILESYSTEM_GOVERNANCE');
+  assert(governance(config.replace('\n  .css: exists:0', '')), 'Rejects a config with no root ban');
+  assert(governance(config.replace('\n    .css: exists:0', '')), 'Rejects a config with no "**" ban');
+  assert(governance(config.replace('"**":', '"src/components":')), 'Rejects a ban on one directory only');
+  assert(governance(config.replaceAll('exists:0', 'exists: 0')), 'Rejects "exists: 0", which ls-lint cannot parse');
+
+  for (const file of ['src/globals.css', 'src/app/globals.css', 'src/other/escape-hatches/a.css']) {
+    const result = auditWith({ [file]: '' });
+    assert(result.violations.some((v) => v.file === file), `Reports ${file}, which the config does not name`);
+  }
+  assert(auditWith({ 'src/styles/escape-hatches/deep/a.css': '' }).passed, 'Accepts a file under an ignored glob');
+}
+
 console.log('\n' + '='.repeat(70));
 console.log(`  ALL ${passedTests}/${totalTests} GUARDRAIL PROPAGATION TESTS PASSED CLEANLY!`);
 console.log('='.repeat(70));

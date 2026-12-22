@@ -2,7 +2,7 @@
 
 > **Target Package:** `@rtkelly-labs/design-system`  
 > **Status:** Estate Standard  
-> **Enforcement Engines:** `ls-lint` (Filesystem), `@shadcn/lint` & ESLint (AST & Semantic), `check-design-system-guardrails` (CI Verifier)
+> **Enforcement Engines:** `ls-lint` (Filesystem), `check-design-system-guardrails` (audit script, run by hand). Proposed, not installed: `@shadcn/lint` & ESLint (AST & Semantic)
 
 This document defines the automated guardrails that prevent UI erosion and style drift when autonomous coding agents (Claude Code, Cursor, Codex, Google Stitch) implement frontend features across the `@rtkelly-labs` estate (`rig`, `blog`, `hearth`, `ynab-budget-companion`, `docs`, `design-system`).
 
@@ -14,7 +14,7 @@ When an agent writes UI in this estate, it must conform to these non-negotiable 
 
 1. **Package Scope & Registry**:
    * Always depend on `@rtkelly-labs/design-system` (published on npm).
-   * Never use legacy scopes (`@rtkelly13/design-system`) or brittle relative file links (`file:../../...`).
+   * Never use legacy scopes (`@rtkelly13/design-system`) or brittle relative file links (`file:../../...`). A packed archive (`file:temp/design-system.tgz`) is allowed: it installs what npm would.
 2. **Dual-Theme Ladder**:
    * Two independent rungs: **`midnight`** (dark slate/neon terminal default) and **`sketch`** (warm architectural drafting paper).
    * Themes are not an inverted light/dark flip. Every view must resolve through semantic role tokens (`--ds-*`).
@@ -25,7 +25,7 @@ When an agent writes UI in this estate, it must conform to these non-negotiable 
    * Offset box shadows have **0px blur radius** (`2px 2px 0 0`, `4px 4px 0 0`). No soft or diffuse drop shadows.
 5. **Semantic Role Tokens**:
    * Surfaces: `bg-surface-base`, `bg-surface-raised`, `bg-surface-sunken`.
-   * Borders: `border-strong`, `border-default`, `border-subtle`.
+   * Borders: `border-edge-strong`, `border-edge-default`, `border-edge-subtle`.
    * Accents: `text-accent-primary`, `text-accent-secondary`, `text-accent-tertiary`.
    * No raw Tailwind color classes (e.g. `bg-blue-500`, `text-purple-400`, `bg-zinc-900`) and no hex literals.
 
@@ -78,11 +78,13 @@ ignore:
 
 ---
 
-## 3. Guardrail 2: AST & Semantic Checks via `@shadcn/lint`
+## 3. Guardrail 2: AST & Semantic Checks via `@shadcn/lint` (Proposed)
+
+> Not installed in this repository. The configuration below is a proposal for consumers; today the audit script in section 5 covers these rules with text patterns.
 
 `@shadcn/lint` provides an agent-first static analysis plugin designed for Tailwind CSS v4 design systems. It hooks directly into ESLint flat config (`eslint.config.mjs`) or Oxlint.
 
-### Active Rules & Agent Feedback
+### Proposed Rules & Agent Feedback
 
 ```javascript
 import { plugin as shadcn } from "@shadcn/lint";
@@ -104,7 +106,7 @@ export default [
       "shadcn/no-raw-colors": [
         "error",
         {
-          "message": "Raw colors (e.g. bg-blue-500, #hex) are banned. Use semantic tokens (e.g. text-accent-primary, bg-surface-raised, border-subtle)."
+          "message": "Raw colors (e.g. bg-blue-500, #hex) are banned. Use semantic tokens (e.g. text-accent-primary, bg-surface-raised, border-edge-subtle)."
         }
       ],
 
@@ -163,7 +165,7 @@ When an application genuinely requires a raw CSS file (e.g. WebGL fragment canva
 3. Ad-hoc `.css` files directly adjacent to components remain strictly forbidden.
 
 ### Tier 2: Layout Contract Exemption
-`@shadcn/lint` is configured with `allow: ["layout"]`.
+The proposed `@shadcn/lint` configuration sets `allow: ["layout"]`.
 * **Allowed on components**: `w-full`, `max-w-md`, `flex-1`, `col-span-2`, `mt-4`.
 * **Banned on components**: `p-*`, `bg-*`, `text-*`, `rounded-*`, `border-*`.
 * **Outcome**: Agents can compose components into layout grids without modifying internal appearance.
@@ -192,8 +194,8 @@ node scripts/check-design-system-guardrails.mjs --target /path/to/repo
 ```
 
 ### What It Asserts:
-1. **Package Scope**: Validates `package.json` depends on `@rtkelly-labs/design-system` (and flags `@rtkelly13/*` or `file:...` paths).
-2. **Filesystem Governance**: Validates `.ls-lint.yml` exists and declares `.css: exists: 0`.
-3. **CSS Confinement**: Scans the filesystem to ensure zero rogue `.css` files exist outside approved entrypoints or escape-hatch folders.
+1. **Package Scope**: Validates `package.json` depends on `@rtkelly-labs/design-system` (and flags `@rtkelly13/*`, `link:` and `file:` directories, but not a packed `file:*.tgz`).
+2. **Filesystem Governance**: Validates `.ls-lint.yml` exists and declares `.css: exists:0` both at the root and under `"**"`.
+3. **CSS Confinement**: Scans the filesystem to ensure every `.css` file is named by the `.ls-lint.yml` `ignore:` list, the only allowlist.
 4. **Negative Guardrails**: Scans TSX/JSX for forbidden classes (`rounded-*`, raw hex colors, arbitrary brackets) unless accompanied by a valid `-- ESCAPE_HATCH(...)` annotation.
 5. **Escape Hatch Syntax**: Verifies all suppression comments adhere to the structured format.

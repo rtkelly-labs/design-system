@@ -51,36 +51,30 @@ ls:
     .*: exists:0
 
 ignore:
+  # An entry covers everything beneath it. Name directories by location: a `**/`
+  # entry walks all of node_modules and makes a local run take minutes.
   - .git
-  - .git/**
-  - node_modules
-  - node_modules/**
-  - "**/node_modules"
-  - "**/node_modules/**"
-  - temp
-  - temp/**
-  - "**/temp"
-  - "**/temp/**"
-  - .temp
-  - dist
-  - dist/**
-  - "**/dist"
-  - "**/dist/**"
-  - build
-  - build/**
-  - "**/build/**"
-  - "**/.next"
-  - "**/.next/**"
-  - "**/out"
-  - "**/out/**"
-  - coverage
-  - coverage/**
-  - .turbo
-  - .turbo/**
-  - storybook-static
-  - storybook-static/**
-  - "**/storybook-static"
-  - "**/storybook-static/**"
+  - "node_modules"
+  - "*/*/node_modules"
+  - "temp"
+  - "*/*/temp"
+  - ".temp"
+  - "*/*/.temp"
+  - "dist"
+  - "*/*/dist"
+  - "build"
+  - "*/*/build"
+  - ".next"
+  - "*/*/.next"
+  - "out"
+  - "*/*/out"
+  - "coverage"
+  - "*/*/coverage"
+  - ".turbo"
+  - "*/*/.turbo"
+  - "storybook-static"
+  - "*/*/storybook-static"
+  - deploy-output
   # Whitelisted design-system entrypoints:
   - packages/design-system/.storybook/docs.css
   - packages/design-system/src/theme.css

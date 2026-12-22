@@ -5,9 +5,9 @@
  * Verifies that a repository or application correctly enforces the estate-wide
  * design system guardrails for @rtkelly-labs/design-system:
  *
- * 1. Package Scope: depends on @rtkelly-labs/design-system (not legacy @rtkelly13/* or brittle file: links).
- * 2. Filesystem Governance: .ls-lint.yml exists and enforces .css: exists:0.
- * 3. CSS Confinement: zero rogue .css files outside approved entrypoints or /escape-hatches/.
+ * 1. Package Scope: depends on @rtkelly-labs/design-system (not legacy @rtkelly13/*, link: or an unpacked file: directory).
+ * 2. Filesystem Governance: .ls-lint.yml bans .css at the root and under "**".
+ * 3. CSS Confinement: every .css file is named by the .ls-lint.yml ignore list, the only allowlist.
  * 4. AST / Code Guardrails: scans TSX/JSX for rounded-*, raw colors, arbitrary values, and unannotated inline styles.
  * 5. Escape Hatch Protocol: validates that any bypasses carry structured '-- ESCAPE_HATCH(domain): explanation' annotations.
  *
@@ -36,6 +36,7 @@ const IGNORED_DIRS = new Set([
   '.claude',
   'node_modules',
   'dist',
+  'deploy-output',
   'build',
   'out',
   '.output',
@@ -53,45 +54,47 @@ const IGNORED_DIRS = new Set([
   '__mocks__',
 ]);
 
-const APPROVED_CSS_PATHS = new Set([
-  'src/theme.css',
-  'src/globals.css',
-  'src/app/globals.css',
-  'app/globals.css',
-  'src/styles/app.src.css',
-  'web/styles/app.src.css',
-  'css/tailwind.css',
-  'src/index.css',
-  '.storybook/docs.css',
-]);
-
-// Helper to extract explicitly ignored CSS paths from target's .ls-lint.yml
-function getLsLintIgnoredCss(dir) {
+/**
+ * Reads the two things the audit needs from .ls-lint.yml: whether .css is banned
+ * at the root and under "**" (ls-lint applies a root rule to the root directory
+ * alone, so both are needed), and the ignore list.
+ */
+function readLsLint(dir) {
+  const config = { bansCssAtRoot: false, bansCssBelow: false, ignore: [] };
   const lsLintPath = path.join(dir, '.ls-lint.yml');
-  const ignored = new Set();
-  if (fs.existsSync(lsLintPath)) {
-    const lines = fs.readFileSync(lsLintPath, 'utf8').split('\n');
-    let inIgnore = false;
-    for (const rawLine of lines) {
-      const line = rawLine.trim();
-      if (!line || line.startsWith('#')) continue;
-      if (line === 'ignore:') {
-        inIgnore = true;
-        continue;
-      }
-      if (inIgnore) {
-        if (line.startsWith('-')) {
-          const item = line.replace(/^-\s*/, '').replace(/['"]/g, '').trim();
-          if (item.endsWith('.css')) {
-            ignored.add(path.normalize(item));
-          }
-        } else if (!line.startsWith('#') && line.endsWith(':')) {
-          inIgnore = false;
-        }
+  if (!fs.existsSync(lsLintPath)) return config;
+
+  let section = '';
+  let ruleIndent = null; // indentation of the first entry under `ls:`
+  let directory = null; // the directory block being read; null at the root
+  for (const rawLine of fs.readFileSync(lsLintPath, 'utf8').split('\n')) {
+    const line = rawLine.replace(/(^|\s)#.*$/, '').trimEnd();
+    if (!line.trim()) continue;
+    const indent = line.length - line.trimStart().length;
+    const entry = line.trim().replace(/["']/g, '');
+
+    if (indent === 0 && entry.endsWith(':')) {
+      section = entry.slice(0, -1);
+    } else if (section === 'ignore' && entry.startsWith('-')) {
+      config.ignore.push(entry.slice(1).trim());
+    } else if (section === 'ls') {
+      ruleIndent ??= indent;
+      if (indent === ruleIndent) directory = entry.endsWith(':') ? entry.slice(0, -1) : null;
+      // `exists: 0`, with a space, is not valid YAML here: ls-lint refuses the file.
+      if (/^\.css:\s+exists:0$/.test(entry)) {
+        if (directory === null) config.bansCssAtRoot = true;
+        if (directory === '**') config.bansCssBelow = true;
       }
     }
   }
-  return ignored;
+  return config;
+}
+
+// An ignore entry covers the path it matches and everything beneath it.
+function isIgnored(relPath, ignore) {
+  const parts = relPath.split(path.sep);
+  const paths = parts.map((_, i) => parts.slice(0, i + 1).join('/'));
+  return ignore.some((glob) => paths.some((candidate) => path.posix.matchesGlob(candidate, glob)));
 }
 
 // Patterns for negative guardrails in TSX / JSX
@@ -108,12 +111,14 @@ const BANNED_PATTERNS = [
   },
   {
     id: 'raw-palette-colors',
-    regex: /\b(?:bg|text|border)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|100|200|300|400|500|600|700|800|900|950)\b/g,
-    message: 'Raw palette colors are banned. Use semantic tokens (e.g. text-accent-primary, bg-surface-raised, border-subtle).',
+    regex: /\b(?:bg|text|border(?:-[xytrblse])?|fill|stroke|ring(?:-offset)?|inset-ring|outline|divide|decoration|accent|caret|placeholder|from|via|to|shadow|inset-shadow|drop-shadow|text-shadow)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|100|200|300|400|500|600|700|800|900|950)\b/g,
+    message: 'Raw palette colors are banned. Use semantic tokens (e.g. text-accent-primary, bg-surface-raised, border-edge-subtle).',
   },
   {
     id: 'raw-hex-colors',
-    regex: /(?<![&\w])#[0-9a-fA-F]{3,8}\b(?![\w-])/g,
+    // Not a link target (`href="#add"`, `/page#add`) or an SVG reference (`url(#fade)`).
+    // A short all-digit match is an issue number (#247) unless it sits where a colour does.
+    regex: /(?<![&a-zA-Z0-9/]|url\(|\b(?:href|to)["']?\s*[=:]\s*\{?\s*["'`])#(?:(?<=(?:["'`[_]|color:\s*|\bsolid\s|\d(?:px|rem|%)?\s)#)[0-9]{3,4}|(?![0-9]{3,4}\b)(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4}))\b(?!-)/g,
     message: 'Raw hex color literals are banned. Use semantic theme variables var(--ds-*) or Tailwind role classes.',
   },
   {
@@ -123,7 +128,8 @@ const BANNED_PATTERNS = [
   },
 ];
 
-const ESCAPE_HATCH_REGEX = /ESCAPE_HATCH\(([a-zA-Z0-9_-]+)\):\s*(.+)/;
+// The explanation has to start with a word, so a bare comment delimiter is not one.
+const ESCAPE_HATCH_REGEX = /ESCAPE_HATCH\([a-zA-Z0-9_-]+\):[ \t]*["'`([]?[\p{L}\p{N}]/u;
 
 const results = {
   target: targetDir,
@@ -183,11 +189,13 @@ function checkPackageScope() {
 
       if (deps['@rtkelly-labs/design-system']) {
         const spec = deps['@rtkelly-labs/design-system'];
-        if (spec.startsWith('file:') || spec.startsWith('link:')) {
+        // A packed archive installs like a published version; a directory or link does not.
+        const isPackedArchive = /^file:.+\.(?:tgz|tar\.gz)$/.test(spec);
+        if ((spec.startsWith('file:') && !isPackedArchive) || spec.startsWith('link:')) {
           results.violations.push({
             type: 'PACKAGE_SCOPE',
             file: rel,
-            message: `Brittle local link detected for @rtkelly-labs/design-system: "${spec}". Use semantic versioning (e.g. ^0.20.0).`,
+            message: `Brittle local link detected for @rtkelly-labs/design-system: "${spec}". Use a published version (e.g. ^0.20.0) or a packed file:*.tgz.`,
           });
         } else {
           hasValidDsDep = true;
@@ -236,17 +244,12 @@ function checkLsLint() {
     return;
   }
 
-  const content = fs.readFileSync(lsLintPath, 'utf8');
-  const hasCssBan = content.split('\n').some((line) => {
-    const trimmed = line.trim();
-    return !trimmed.startsWith('#') && (trimmed === '.css: exists:0' || trimmed === '.css: exists: 0');
-  });
-
-  if (!hasCssBan) {
+  const { bansCssAtRoot, bansCssBelow } = readLsLint(targetDir);
+  if (!bansCssAtRoot || !bansCssBelow) {
     results.violations.push({
       type: 'FILESYSTEM_GOVERNANCE',
       file: '.ls-lint.yml',
-      message: '.ls-lint.yml does not enforce ".css: exists:0". Ad-hoc CSS files must be banned to protect design tokens.',
+      message: '.ls-lint.yml does not enforce ".css: exists:0" both at the root and under "**". Ad-hoc CSS files must be banned to protect design tokens.',
     });
     results.checks.filesystemLsLint.status = 'FAIL';
   } else {
@@ -258,8 +261,7 @@ function checkLsLint() {
   if (fs.existsSync(pkgPath)) {
     try {
       const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
-      const allDeps = { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.peerDependencies };
-      const hasLsLint = allDeps['@ls-lint/ls-lint'];
+      const hasLsLint = pkg.devDependencies?.['@ls-lint/ls-lint'];
 
       if (!hasLsLint) {
         results.violations.push({
@@ -300,26 +302,12 @@ function checkLsLint() {
 // -------------------------------------------------------------
 function checkCssConfinement() {
   const rogueCssFiles = [];
-  const lsLintIgnoredCss = getLsLintIgnoredCss(targetDir);
+  const { ignore } = readLsLint(targetDir);
 
   walkDir(targetDir, (filePath) => {
     if (filePath.endsWith('.css')) {
       const relPath = path.relative(targetDir, filePath);
-      const normRel = path.normalize(relPath);
-
-      // Check if explicitly ignored in .ls-lint.yml
-      const isLsLintIgnored = lsLintIgnoredCss.has(normRel);
-
-      // Check if it's an approved standard entrypoint path
-      const isApprovedPath =
-        APPROVED_CSS_PATHS.has(normRel) ||
-        (normRel.endsWith('/globals.css') && (normRel.startsWith('src/app/') || normRel.startsWith('app/'))) ||
-        (normRel.endsWith('/app.src.css') && (normRel.startsWith('src/styles/') || normRel.startsWith('web/styles/')));
-
-      // Check if located within an approved escape-hatches or vendor directory segment
-      const isEscapeHatch = /(?:^|[\\/])(?:escape-hatches|vendor)[\\/]/.test(normRel);
-
-      if (!isLsLintIgnored && !isApprovedPath && !isEscapeHatch) {
+      if (!isIgnored(relPath, ignore)) {
         rogueCssFiles.push(relPath);
       }
     }
@@ -336,7 +324,7 @@ function checkCssConfinement() {
     results.checks.cssConfinement.status = 'FAIL';
   } else {
     results.checks.cssConfinement.status = 'PASS';
-    results.checks.cssConfinement.details.push('All stylesheets are confined to approved entrypoints or escape hatch directories.');
+    results.checks.cssConfinement.details.push('Every stylesheet is named by the .ls-lint.yml ignore list.');
   }
 }
 
@@ -355,16 +343,14 @@ function checkCodeGuardrails() {
   let violationsCount = 0;
   for (const filePath of filesToScan) {
     const relPath = path.relative(targetDir, filePath);
-    // Skip test fixtures or stories if inside node_modules/dist
-    if (relPath.includes('node_modules') || relPath.includes('dist')) continue;
-
     const content = fs.readFileSync(filePath, 'utf8');
     const lines = content.split('\n');
 
     // 1. Check for multi-line or variable-whitespace inline styles with appearance properties
-    const inlineStyleRegex = /style\s*=\s*\{\{[\s\S]*?(?:background|color|border|radius)[\s\S]*?\}\}/g;
+    const inlineStyleRegex = /style\s*=\s*\{\{[\s\S]*?\}\}/g;
     let styleMatch;
     while ((styleMatch = inlineStyleRegex.exec(content)) !== null) {
+      if (!/background|color|border|radius/.test(styleMatch[0])) continue;
       const matchIndex = styleMatch.index;
       const lineIdx = content.slice(0, matchIndex).split('\n').length - 1;
       const matchedLine = lines[lineIdx];
@@ -447,10 +433,11 @@ checkCssConfinement();
 checkCodeGuardrails();
 
 results.passed = results.violations.length === 0;
+// Not process.exit(), which cuts a piped --json report off at the pipe's buffer.
+process.exitCode = results.passed ? 0 : 1;
 
 if (jsonOutput) {
   console.log(JSON.stringify(results, null, 2));
-  process.exit(results.passed ? 0 : 1);
 } else {
   console.log('='.repeat(70));
   console.log('  RTKELLY LABS DESIGN SYSTEM GUARDRAILS AUDIT');
@@ -483,11 +470,9 @@ if (jsonOutput) {
     console.log('\n' + '='.repeat(70));
     console.log('  AUDIT FAILED: Fix the violations above to align with design-system guardrails.');
     console.log('='.repeat(70));
-    process.exit(1);
   } else {
     console.log('\n' + '='.repeat(70));
     console.log('  AUDIT PASSED: Repository strictly conforms to design system guardrails.');
     console.log('='.repeat(70));
-    process.exit(0);
   }
 }
