@@ -21,6 +21,7 @@ app-sidebar-body	AppSidebar
 app-sidebar-footer	AppSidebar
 app-sidebar-header	AppSidebar
 app-sidebar-nav	AppSidebarNav
+app-sidebar-nav-item	AppSidebarNav
 app-sidebar-toggle	AppSidebar
 app-topbar	AppTopbar
 app-topbar-actions	AppTopbar

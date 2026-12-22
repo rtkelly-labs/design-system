@@ -207,6 +207,18 @@ function levelVariant(level) {
   return `&:where(${self}, ${self} *):not(:where(${self} ${other}, ${self} ${other} *))`;
 }
 
+/**
+ * The nearest-ancestor test again, for `data-weight`. A molecule says whether it
+ * is drawn strong or quiet and the atoms inside follow it, so the variant has
+ * to match the closest declaration, exactly as a Level does. Weights nest and
+ * alternate (a quiet card in a strong section in a quiet page), so this is the
+ * unrolled alternation of {@link nearestVariant}, not `levelVariant`'s single
+ * exclusion, which left quiet > strong > quiet matching neither variant.
+ */
+function weightVariant(weight) {
+  return nearestVariant('data-weight', weight, WEIGHT_VARIANT_DEPTH);
+}
+
 /** The same test, for a set of levels — used for the polarity variants. */
 function polarityVariant(levels) {
   const selves = levels.map((level) => `[data-theme="${level}"]`);
@@ -214,6 +226,53 @@ function polarityVariant(levels) {
   const outside = `[data-theme]${levels.map((level) => `:not([data-theme="${level}"])`).join('')}`;
   const excluded = selves.flatMap((self) => [`${self} ${outside}`, `${self} ${outside} *`]).join(', ');
   return `&:where(${inside}):not(:where(${excluded}))`;
+}
+
+/**
+ * How many nested `data-render` boundaries `shape:` resolves exactly: shape > content > shape >
+ * content. A fifth that re-enters shape mode (shape > content > shape > content > shape) is drawn
+ * as content — the variant fails closed, never into a placeholder.
+ */
+const SHAPE_VARIANT_DEPTH = 4;
+
+/**
+ * `shape:` — inside the nearest `data-render`, when that one says `shape`.
+ *
+ * `levelVariant`'s single exclusion would leave shape > content > shape drawing as content, since
+ * the innermost subtree is still inside a content island under a shape. Selectors cannot find the
+ * nearest ancestor with an attribute, so the alternation is unrolled instead. With `Cₖ` the chain
+ * `shape content shape …` of length k (and anything inside it), an element is in shape mode when
+ * the longest such chain above it has odd length:
+ *
+ *   C1 and not (C2 and not (C3 and not C4))
+ *
+ * exact up to {@link SHAPE_VARIANT_DEPTH} boundaries. `theme.css.test.ts` pins the cases.
+ */
+function shapeVariant(depth = SHAPE_VARIANT_DEPTH) {
+  return nearestVariant('data-render', 'shape', depth);
+}
+
+/**
+ * How many nested `data-weight` declarations `strong:` and `quiet:` resolve exactly. Past it the
+ * innermost subtree matches neither variant and draws at its default weight.
+ */
+const WEIGHT_VARIANT_DEPTH = 4;
+
+/**
+ * Matches an element whose nearest ancestor-or-self carrying `attr` has `attr="value"`, exact to
+ * `depth` alternations: with `Cₖ` the chain `self other self …` of length k (and anything inside
+ * it), `C1 and not (C2 and not (C3 and not C4))`.
+ */
+function nearestVariant(attr, value, depth) {
+  const self = `[${attr}="${value}"]`;
+  const other = `[${attr}]:not(${self})`;
+  const chain = (length) => Array.from({ length }, (_, i) => (i % 2 === 0 ? self : other)).join(' ');
+  const within = (length) => `:where(${chain(length)}, ${chain(length)} *)`;
+  let selector = '';
+  for (let length = depth; length >= 1; length -= 1) {
+    selector = length === depth ? within(length) : `${within(length)}:not(${selector})`;
+  }
+  return `&${selector}`;
 }
 
 /**
@@ -403,9 +462,19 @@ ${(['dark', 'light'])
   .map((polarity) => `@custom-variant ${polarity} (${polarityVariant(byPolarity(polarity))});`)
   .join('\n')}
 
+/* Weight: how heavily a molecule is drawn. See \`Weight\` in lib/theme.ts for the
+ * decision. Colour and shadow only: a quiet atom keeps its box. */
+${['strong', 'quiet'].map((weight) => `@custom-variant ${weight} (${weightVariant(weight)});`).join('\n')}
+
 /* \`light:\` is not declared here: a level named \`light\` already declares it
  * above, and the two would be the same rule. \`dark:\` still spans polarity
  * rather than naming a level, which is why it survives the collapse. */`);
+
+  sections.push(`
+/* \`shape:\` — inside the nearest \`data-render="shape"\`, content draws as
+   fixed-size placeholders (\`src/lib/shape.ts\`, ADR 0008). */
+
+@custom-variant shape (${shapeVariant()});`);
 
   sections.push(`
 /* ==========================================================================
@@ -535,8 +604,7 @@ ${TAILWIND_ALIASES}
   // Applied on every themed root, not only the document, so a nested panel of the
   // other polarity takes its own weight. In the base layer because the level
   // blocks above are unlayered: written there, the weight would beat `font-bold`
-  // on the element that carries data-theme. The comment emitted below stays one
-  // line, because theme.css is inside a gzip budget.
+  // on the element that carries data-theme.
   sections.push(`/* Running-text weight by polarity — INK_WEIGHT in src/theme/levels.ts. */
 @layer base {
   :root, [data-theme] {

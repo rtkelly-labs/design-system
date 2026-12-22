@@ -32,6 +32,9 @@ export { cn } from './lib/recipe';
 export type { ClassInput } from './lib/recipe';
 export * from './lib/slug';
 export * from './lib/units';
+// Shapes: the render mode that draws a page without its content, and the capture that reads
+// the structure left behind (docs/adr/0008-application-shapes.md).
+export * from './lib/shape';
 
 // Hooks
 export * from './hooks/useCopyToClipboard';

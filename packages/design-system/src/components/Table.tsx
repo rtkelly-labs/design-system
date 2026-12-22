@@ -10,6 +10,14 @@ import {
   type ThHTMLAttributes,
 } from 'react';
 import { cn, recipe } from '../lib/recipe';
+import { shapeClass } from '../lib/shape';
+
+/*
+ * In shape mode every cell is a placeholder bar and the table lays out with fixed columns, so a
+ * column's width comes from the column count rather than from the longest value in it. See
+ * `lib/shape.ts`.
+ */
+const SHAPE_CELL = shapeClass('cell');
 
 /** The visual treatment of a table. `grid` preserves the original framed style. */
 export type TableAppearance = 'grid' | 'quiet' | 'index';
@@ -36,13 +44,13 @@ function useTablePresentation() {
 const tableStyles = recipe({
   slots: {
     container: 'relative w-full overflow-x-auto border-2 border-edge-strong bg-surface-base',
-    table: 'w-full caption-bottom text-left font-mono text-sm border-collapse',
+    table: 'w-full caption-bottom text-left font-mono text-sm border-collapse shape:table-fixed',
     header: 'bg-surface-raised border-b-2 border-edge-strong',
-    head: 'h-11 px-4 py-3 text-left align-middle font-display text-xs font-bold uppercase tracking-wider text-accent-primary border-r-2 border-edge-strong last:border-r-0',
-    rowHead: 'px-4 py-3 text-left align-middle text-sm font-bold text-content-primary border-r-2 border-edge-strong last:border-r-0',
+    head: `h-11 px-4 py-3 text-left align-middle font-display text-xs font-bold uppercase tracking-wider text-accent-primary border-r-2 border-edge-strong last:border-r-0 ${SHAPE_CELL}`,
+    rowHead: `px-4 py-3 text-left align-middle text-sm font-bold text-content-primary border-r-2 border-edge-strong last:border-r-0 ${SHAPE_CELL}`,
     body: 'divide-y-2 divide-edge-strong [&_tr:last-child]:border-0',
     row: 'border-b-2 border-edge-strong transition-colors hover:bg-surface-raised data-[state=selected]:bg-surface-raised',
-    cell: 'px-4 py-3 align-middle text-sm text-content-primary border-r-2 border-edge-strong last:border-r-0',
+    cell: `px-4 py-3 align-middle text-sm text-content-primary border-r-2 border-edge-strong last:border-r-0 ${SHAPE_CELL}`,
     footer: 'bg-surface-raised border-t-2 border-edge-strong font-mono text-xs font-bold text-content-primary',
     caption: 'mt-3 text-xs font-mono text-content-muted text-center',
   },
@@ -194,7 +202,7 @@ export function TableHead({
 }: ThHTMLAttributes<HTMLTableCellElement>) {
   const styles = tableStyles(useTablePresentation());
   const slot = scope === 'row' || scope === 'rowgroup' ? styles.rowHead : styles.head;
-  return <th data-slot="table-head" scope={scope} className={slot({ class: className })} {...props} />;
+  return <th data-slot="table-head" data-shape="cell" scope={scope} className={slot({ class: className })} {...props} />;
 }
 
 export function TableCell({
@@ -202,7 +210,7 @@ export function TableCell({
   ...props
 }: TdHTMLAttributes<HTMLTableCellElement>) {
   const styles = tableStyles(useTablePresentation());
-  return <td data-slot="table-cell" className={styles.cell({ class: className })} {...props} />;
+  return <td data-slot="table-cell" data-shape="cell" className={styles.cell({ class: className })} {...props} />;
 }
 
 export function TableCaption({

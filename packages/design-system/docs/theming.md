@@ -24,7 +24,7 @@ Storybook toolbar, the walkthrough matrix, and the contrast gate.
 
 | Level | Polarity | Ground | For |
 |---|---|---|---|
-| `midnight` | dark | `#0a0a1a` | Neon on blue-black — the signature, and the default |
+| `midnight` | dark | `#12121f` | Levelled colour on lifted indigo — the dark half of the pair |
 | `sketch` | light | `#f5f3ec` | Warm paper and pen ink |
 
 The ladder ran to four rungs — `midnight`, `dim`, `bright`, `white` — until `0.5.0`. The

@@ -87,6 +87,15 @@ describe('Card weight', () => {
     expect(root().style.border).toContain('var(--ds-border-default)');
   });
 
+  it('declares its weight on the root so the atoms inside follow it', () => {
+    const { container, rerender } = render(<Card variant="panel">x</Card>);
+    expect(container.querySelector('[data-slot="card"]')?.getAttribute('data-weight')).toBe('strong');
+    rerender(<Card variant="panel" weight="quiet">x</Card>);
+    expect(container.querySelector('[data-slot="card"]')?.getAttribute('data-weight')).toBe('quiet');
+    rerender(<Card title="t" weight="quiet" />);
+    expect(container.querySelector('[data-slot="card"]')?.getAttribute('data-weight')).toBe('quiet');
+  });
+
   it('keeps the accent stripe when quiet', () => {
     const { container } = render(<Card variant="panel" weight="quiet" accent="danger">x</Card>);
     expect((container.querySelector('[data-slot="card"]') as HTMLElement).style.borderLeftWidth).toBe('4px');

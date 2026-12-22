@@ -47,16 +47,16 @@ export const DangerBesideQuiet: Story = {
 };
 
 /**
- * A deliberate collision. `tertiary` and `danger` resolve to the same hue on
- * both Levels, pink on `midnight` and red on `sketch`, so colour alone would
- * be all that tells KEEP from DELETE (WCAG 1.4.1). In development the group
- * logs one `console.warn` naming both Levels; open the browser console on this
- * page to see it. Production builds run no check. The fix is to make the
- * neighbour `quiet` or `secondary`, as in the story above.
+ * Danger beside a filled accent. No accent shares a hue with `danger` on
+ * either Level, so the group raises no warning here: `tertiary` is pink on
+ * `midnight` and cyan on `sketch`, and `danger` is red on both. The rule still
+ * runs in development and would log one `console.warn` if a Level gave an
+ * accent danger's hue. A neutral neighbour, as in the story above, remains the
+ * clearer pairing.
  */
-export const HueCollision: Story = {
+export const DangerBesideAccent: Story = {
   render: () => (
-    <ButtonGroup aria-label="Collision example">
+    <ButtonGroup aria-label="Keep or delete">
       <Button variant="tertiary">KEEP</Button>
       <Button variant="danger">DELETE</Button>
     </ButtonGroup>

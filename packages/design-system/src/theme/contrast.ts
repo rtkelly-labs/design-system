@@ -619,3 +619,122 @@ export function auditSelectionDevices(
 
   return results;
 }
+
+/**
+ * DECISION (owner, 2026-12): minimum contrast is not the only way a Level goes
+ * wrong. `midnight` cleared every floor above and still drew its frames, its
+ * dividers and its shadow as bright as its text, with one colour outshining
+ * the rest. These are the ceilings and distances that would have caught it.
+ * Each number is a regression floor set just outside the shipped values, not a
+ * standard.
+ */
+export const RESTRAINT = {
+  /** `text.primary` on `surface.base`. Pure white on near-black was 19.6:1. */
+  maximumTextRatio: 16,
+  /** How far below `text.muted` a `border.default` must sit, as a ratio on `surface.base`. */
+  ruleBelowMuted: 0.5,
+  /** OKLab distance between any accent and any of success, warning, danger. */
+  minimumAccentStatusDistance: 0.1,
+  /** OKLab lightness spread across accents and intents on a dark Level. */
+  maximumLightnessSpread: 0.1,
+  /** `surface.raised` against `surface.base` on a dark Level, where tone carries elevation. */
+  minimumDarkElevationStep: 1.2,
+} as const;
+
+export interface RestraintCheck {
+  readonly level: ThemeLevel;
+  readonly rule: 'text ceiling' | 'quiet rules' | 'accent distance' | 'lightness band' | 'shadow direction' | 'elevation step';
+  readonly detail: string;
+  readonly passes: boolean;
+}
+
+function oklab(hex: string): readonly [number, number, number] {
+  const decode = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const [r, g, b] = [1, 3, 5].map((i) => decode(Number.parseInt(hex.slice(i, i + 2), 16) / 255));
+  const l = Math.cbrt(0.4122214708 * r! + 0.5363325363 * g! + 0.0514459929 * b!);
+  const m = Math.cbrt(0.2119034982 * r! + 0.6806995451 * g! + 0.1073969566 * b!);
+  const s = Math.cbrt(0.0883024619 * r! + 0.2817188376 * g! + 0.6299787005 * b!);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ];
+}
+
+/** What a Level may not overdo. See {@link RESTRAINT}. */
+export function auditRestraint(
+  levels: Readonly<Record<ThemeLevel, LevelDefinition>>,
+): RestraintCheck[] {
+  const out: RestraintCheck[] = [];
+  const distance = (a: string, b: string) => {
+    const x = oklab(a);
+    const y = oklab(b);
+    return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
+  };
+  for (const level of Object.keys(levels) as ThemeLevel[]) {
+    const def = levels[level];
+    const base = def.surface.base;
+
+    const text = contrastRatio(def.text.primary, base);
+    out.push({
+      level,
+      rule: 'text ceiling',
+      detail: `text.primary on surface.base is ${text.toFixed(1)}:1 (max ${RESTRAINT.maximumTextRatio})`,
+      passes: text <= RESTRAINT.maximumTextRatio,
+    });
+
+    const rule = contrastRatio(def.border.default, base);
+    const muted = contrastRatio(def.text.muted, base);
+    out.push({
+      level,
+      rule: 'quiet rules',
+      detail: `border.default is ${rule.toFixed(2)}:1 and text.muted ${muted.toFixed(2)}:1 on surface.base`,
+      passes: rule <= muted - RESTRAINT.ruleBelowMuted,
+    });
+
+    const accents = ['primary', 'secondary', 'tertiary'] as const;
+    const statuses = ['success', 'warning', 'danger'] as const;
+    let nearest = { d: Number.POSITIVE_INFINITY, pair: '' };
+    for (const a of accents) {
+      for (const s of statuses) {
+        const d = distance(def.accent[a], def.intent[s]);
+        if (d < nearest.d) nearest = { d, pair: `accent.${a} and intent.${s}` };
+      }
+    }
+    out.push({
+      level,
+      rule: 'accent distance',
+      detail: `${nearest.pair} are ${nearest.d.toFixed(3)} apart (min ${RESTRAINT.minimumAccentStatusDistance})`,
+      passes: nearest.d >= RESTRAINT.minimumAccentStatusDistance,
+    });
+
+    const shadowDarker = relativeLuminance(parseColor(def.shadow)) < relativeLuminance(parseColor(def.surface.raised));
+    out.push({
+      level,
+      rule: 'shadow direction',
+      detail: `shadow ${def.shadow} is ${shadowDarker ? 'darker' : 'lighter'} than surface.raised ${def.surface.raised}`,
+      passes: shadowDarker,
+    });
+
+    if (def.polarity === 'dark') {
+      const lightness = [...accents.map((a) => def.accent[a]), ...statuses.map((s) => def.intent[s])].map(
+        (c) => oklab(c)[0],
+      );
+      const spread = Math.max(...lightness) - Math.min(...lightness);
+      out.push({
+        level,
+        rule: 'lightness band',
+        detail: `accents and intents span ${spread.toFixed(3)} in OKLab lightness (max ${RESTRAINT.maximumLightnessSpread})`,
+        passes: spread <= RESTRAINT.maximumLightnessSpread,
+      });
+      const step = contrastRatio(def.surface.raised, base);
+      out.push({
+        level,
+        rule: 'elevation step',
+        detail: `surface.raised is ${step.toFixed(2)}:1 on surface.base (min ${RESTRAINT.minimumDarkElevationStep})`,
+        passes: step >= RESTRAINT.minimumDarkElevationStep,
+      });
+    }
+  }
+  return out;
+}

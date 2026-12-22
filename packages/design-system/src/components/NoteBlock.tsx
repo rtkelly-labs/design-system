@@ -24,15 +24,15 @@ export const NoteBlock: React.FC<NoteBlockProps> = ({
         };
       case 'warning':
         return {
-          borderColor: semanticTokens.intent.danger,
-          color: semanticTokens.intent.danger,
+          borderColor: semanticTokens.intent.warning,
+          color: semanticTokens.intent.warning,
           icon: AlertTriangle,
           defaultTitle: 'WARNING'
         };
       case 'important':
         return {
-          borderColor: semanticTokens.intent.warning,
-          color: semanticTokens.intent.warning,
+          borderColor: semanticTokens.accent.secondary,
+          color: semanticTokens.accent.secondary,
           icon: AlertCircle,
           defaultTitle: 'IMPORTANT'
         };

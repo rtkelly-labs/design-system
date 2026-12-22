@@ -1,6 +1,7 @@
 import type { ElementType } from 'react';
 import { accentHoverEdgeClass, accentTextClass } from '../lib/accentClasses';
 import { cn } from '../lib/recipe';
+import { shapeClass } from '../lib/shape';
 import type { AccentToken } from '../lib/theme';
 
 /**
@@ -62,23 +63,23 @@ export function StatCard({
       )}
     >
       <div data-slot="statcard-header" className="flex justify-between items-start mb-2">
-        <span data-slot="statcard-label" className="font-mono text-xs font-bold uppercase tracking-wider text-content-muted">
+        <span data-slot="statcard-label" data-shape="label" className={cn('font-mono text-xs font-bold uppercase tracking-wider text-content-muted', shapeClass('label'))}>
           [ {title} ]
         </span>
         {Icon && <Icon className={cn('h-6 w-6', accentTextClass(accent))} />}
       </div>
       <div data-slot="statcard-value-row" className="flex items-baseline gap-3 my-1">
-        <span data-slot="statcard-value" className="font-display text-4xl font-extrabold text-content-primary tracking-tight">
+        <span data-slot="statcard-value" data-shape="figure" className={cn('font-display text-4xl font-extrabold text-content-primary tracking-tight', shapeClass('figure'))}>
           {value}
         </span>
         {change && (
-          <span data-slot="statcard-change" className={cn('font-mono text-xs font-bold', CHANGE_CLASS[changeType])}>
+          <span data-slot="statcard-change" data-shape="figure" className={cn('font-mono text-xs font-bold', CHANGE_CLASS[changeType], shapeClass('figure'))}>
             {change}
           </span>
         )}
       </div>
       {subtitle && (
-        <p data-slot="statcard-detail" className="font-mono text-xs text-content-muted mt-2">
+        <p data-slot="statcard-detail" data-shape="phrase" className={cn('font-mono text-xs text-content-muted mt-2', shapeClass('phrase'))}>
           &gt; {subtitle}
         </p>
       )}

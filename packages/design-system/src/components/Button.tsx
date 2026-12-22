@@ -235,7 +235,9 @@ const DANGER =
 const SQUARE = 'inline-flex items-center justify-center p-0';
 
 const button = recipe({
-  base: `font-mono font-bold uppercase border-2 transition-all duration-200 ${DISABLED}`,
+  // `quiet:` — inside a quiet molecule a button carries no shadow at rest; hover
+  // and press are unchanged. See `Weight` in lib/theme.ts.
+  base: `font-mono font-bold uppercase border-2 transition-all duration-200 quiet:not-hover:shadow-none ${DISABLED}`,
   variants: {
     size: {
       xs: 'h-7 px-2 text-xs',

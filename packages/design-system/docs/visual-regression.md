@@ -1,40 +1,36 @@
-# Visual regression
+# Visual regression, without golden images
 
-How this repo screenshots itself, what those screenshots are allowed to mean,
-and how to operate the thing without quietly turning it off.
+How this repo screenshots itself, what those screenshots are allowed to mean, and how to read them.
 
-`AGENTS.md` rules 5–8 are the short version and remain the rules. This is the
-reference behind them: the reasoning, the failure modes, and the parts that are
-not yet good enough.
+**No baseline image is committed** ([ADR 0009](./adr/0009-no-golden-images.md)). A visual change is
+not checked against a picture someone approved; it is *shown*, on the pull request, as the
+difference between the PR's merge base and its head, both rendered in the same pinned image in the
+same job. Nothing is gated on that difference and nothing is ever re-baselined. Structure that has a
+right answer is checked as text or as arithmetic instead. `AGENTS.md` rules 5, 7 and 8 are the
+short version.
 
 ---
 
 ## What we run, and what each thing is for
 
-Three mechanisms, and confusing them is the most common way to draw a wrong
-conclusion from a green run.
+| | PR evidence (`pr-evidence.yml`) | `pnpm test:visual` | `pnpm walkthrough` | `pnpm check:visual-coverage` |
+|---|---|---|---|---|
+| **Question** | what does this PR change visually? | do baseline-free visual claims hold? | what does it look like? | is anything unwatched? |
+| **Asserts** | **nothing** — a before/after report | yes — renders compared within one run (application shapes), and each case's non-image claims | **nothing** | yes — component enrolment |
+| **Scope** | the `CASES`, `MOBILE_CASES` and `INTERACTIONS` tables | the shape checks; the cases that assert bounds, layers, focus or paint order | every story × every level | every component in the index |
+| **Gate** | none: a sticky PR comment with before/after/diff | part of the required `visual` job | artifact on every PR | required check |
 
-| | `pnpm test:visual` | `pnpm walkthrough` | `pnpm check:visual-coverage` |
-|---|---|---|---|
-| **Question** | did rendering change? | what does it look like? | is anything unwatched? |
-| **Asserts** | yes — pixel diff vs committed baseline | **nothing** | yes — component coverage |
-| **Scope** | one representative story per component, one level | every story × every level | every component in the index |
-| **Gate** | required check | artifact on every PR | required check |
-| **Output** | pass/fail + diff triad | HTML report you browse | count + names |
+The tables in `tests/visual.spec.ts` are the **asserted stories**: the a11y suite, the edge
+hierarchy and story selection all enrol from them, and PR evidence renders them. Their screenshots
+are taken only under `DS_EVIDENCE=1` (`pnpm evidence:render`), which the evidence workflow sets; a
+case that asserts something besides its picture — a mobile case's on-screen bounds and compositor
+layers, a focus or an open listbox, the sticky header's paint order — runs that assertion in
+`test:visual` as well.
 
-The walkthrough is the one people misread. It captures far more than the gated
-suite — every rung of the ladder, every story — and asserts **none** of it.
-It exists so a human can *look*; it will never fail because something broke. A
-component that appears in the walkthrough and nowhere else is photographed, not
-tested.
-
-Unit tests (`pnpm test`) are the other half of the split, and the line between
-them matters: **anything whose correctness *is* its appearance belongs in
-`test:visual`.** Asserting on class strings in a unit test is a worse screenshot
-that also breaks on every harmless refactor. Conversely, logic with a right
-answer independent of pixels — token resolution, slug generation, hook state —
-belongs in Vitest, where a failure names the cause instead of showing you a
-picture of the symptom.
+Unit tests (`pnpm test`) are the other half of the split: logic with a right answer independent of
+pixels — token resolution, slug generation, hook state, a page's outline — belongs in Vitest, where
+a failure names the cause instead of showing you a picture of the symptom. Colour is gated by
+arithmetic (`check:contrast`), never by pixels.
 
 ---
 
@@ -48,9 +44,18 @@ way visual testing dies — not by being switched off, but by being disbelieved.
 **Pinned by the toolchain**
 
 - **Playwright version pins the browser build.** `playwright@1.62.1` resolves to
-  one Chromium revision. Baselines are only comparable across runs that share
-  it, which is why the version is exact in `package.json` and why bumping
-  Playwright is a re-baselining event, not a routine dependency bump.
+  one Chromium revision. Renders are only comparable across runs that share it,
+  which is why the version is exact in `package.json`: before and after must be
+  drawn by the same browser.
+
+  A PR that bumps Playwright cannot get a valid comparison. The merge base is
+  rendered inside the *head's* pinned image, with the merge base's own lockfile,
+  so its Playwright looks for a browser revision the image does not carry; when
+  the revision changed, the base cannot launch and every case comes back
+  *before unavailable* rather than changed. To see what a bump does to
+  rendering, land the bump on its own (with the image reference moved in the
+  same commit), and read the next PR's evidence, whose two sides then share the
+  version; or re-run `/evidence` on a PR once its merge base includes the bump.
 - **One image.** Every job that renders — `visual`, the snapshot writer, the
   walkthrough — runs in `mcr.microsoft.com/playwright:v1.62.1-noble`, pinned by digest,
   at the Playwright version the lockfile pins. The fonts, the shared libraries
@@ -176,9 +181,8 @@ and is noted below.
   rendering job runs in the official image (`mcr.microsoft.com/playwright:v1.62.1-noble`,
   by digest). That is also what makes local re-recording possible in
   principle — the same image under `docker run` should produce the same pixels —
-  but it has **not been verified** here, so **CI is still the only place a
-  baseline can legitimately be produced**, which is why `/update-snapshots`
-  exists.
+  but it has **not been verified** here, so evidence is rendered in CI, where
+  both sides share one image.
 
 ---
 
@@ -291,86 +295,31 @@ measured on its own.
 
 ### Adding a component
 
-Coverage is enforced per **component**, not per story: every component in
-Storybook's index needs at least one asserted story, or an `EXCLUDED` entry with
-a reason. The budget is `0`.
+Coverage is enforced per **component**, not per story: every component in Storybook's index needs
+at least one asserted story, or an `EXCLUDED` entry with a reason. The budget is `0`.
 
 1. Write the story.
-2. Add one row to `CASES` in `tests/visual.spec.ts` — one *representative*
-   story, not all of them. Every row is a committed PNG that a human has to
-   review whenever it changes, so breadth across components buys more than depth
-   within one.
-3. Comment **`/update-snapshots`** on the PR.
-4. **Look at the images** in the resulting commit before merging.
+2. Add one row to `CASES` in `tests/visual.spec.ts` — one *representative* story. That enrols it in
+   the a11y and edge suites and in PR evidence.
+3. Push. The PR's evidence comment shows the new story as *new*: there is nothing to approve.
 
-Adding a second or third story to a component already covered is free and does
-not need a row.
+### Reading the evidence
 
-### Re-baselining
+Each changed case is a before/after/diff triad in the PR comment. A case with no "before" is not
+necessarily a story the PR adds: renaming a case's `snapshot` also leaves one (the old name is simply
+gone), and so does a merge base that failed to install, build or capture it. The comment marks a case
+*new* only when the merge base's run had no such test, and lists the rest as *before unavailable*,
+with the reason. The comment says what changed; whether that was meant is the reviewer's call, and the
+change merges either way — the next PR's "before" is simply this one's "after".
 
-Comment on the PR. The mode is the whole decision:
+If a story did not render at all, the run names it and the Storybook state it reached: the build is
+stale, the id is wrong, or the story throws.
 
-| Mode | Writes | Use when |
-|---|---|---|
-| `/update-snapshots` | only baselines that do not exist | adding a story. Cannot overwrite evidence, which is why it is the default |
-| `/update-snapshots changed` | any baseline that no longer matches | a change is *meant* to alter rendering |
-| `/update-snapshots all` | every baseline, unconditionally | a global change — a token, a font stack, the render environment |
+### Rendering locally
 
-Say `changed` or `all` **deliberately**. A bare `--update-snapshots` on the CLI
-presets to `changed`, which is how a run intended to add one story also
-re-records every baseline that had drifted — and a drifted baseline that gets
-re-recorded is a regression promoted to the expectation.
-
-The mode is echoed back in the PR comment so a reviewer can tell "two added"
-from "everything re-recorded".
-
-### Two behaviours that look like bugs
-
-**A test that creates a baseline is reported as failed.** Deliberately:
-Playwright's `missing` mode writes the file and attaches a soft error, so a new
-baseline is never silent. Only `all` and `changed` return a clean pass. The
-update workflow's *generate* step therefore tolerates a non-zero exit — that is
-what success looks like there — and its *verify* step, which re-runs the suite
-with no update flag, is the gate that decides whether anything is committed.
-Generate produces candidates; verify decides.
-
-**The PR's visual check does not go green by itself.** Baselines are pushed with
-`GITHUB_TOKEN`, and GitHub does not start workflow runs from those pushes. The
-check keeps its previous result until you re-run it or push again. The verify
-step inside the update run is what tells you the new baselines are good in the
-meantime. Closing that last gap needs a push identity that is not
-`GITHUB_TOKEN` — designed in [`ci-dispatch-token.md`](./ci-dispatch-token.md),
-not implemented.
-
-Also note that snapshot commits are authored by `github-actions[bot]`, and CI
-runs on bot-authored commits land in `action_required` — they need an "Approve
-and run" click before the PR shows a green check.
-
-### Reading a failure
-
-`test:visual` failing means one of three things, and they are easy to tell apart.
-
-1. **A story did not render.** The error names the story and says which
-   Storybook state it reached. Not a visual problem — the Storybook build is
-   stale, the id is wrong, or the story throws. Nothing to re-baseline.
-2. **Pixels moved and you meant it.** Download the `playwright-report-<shard>` artifact of the failing shard
-   and look at the expected / actual / diff triad. If it is the change you
-   intended, re-baseline with `changed`.
-3. **Pixels moved and you did not.** This is the suite paying for itself. Do not
-   re-baseline. If the diff is a few pixels of text position, suspect a font
-   metric change before anything else — see below.
-
-### Baselining locally
-
-Not yet. CI renders in a pinned image, so running the suite inside that same
-image is the route — but nobody has checked that a local `docker run` of it
-reproduces CI's pixels byte for byte, and until someone has, CI is the only
-legitimate source of a baseline. A bare Linux machine is not that image.
-
-What you *can* do locally is everything except the pixel comparison:
-`pnpm build-storybook && pnpm check:visual-coverage` catches an unasserted
-component or a row pointing at a story that no longer exists, which is most of
-what goes wrong.
+`DS_EVIDENCE=1` runs the screenshot cases, but with no committed baselines they only write images:
+compare two runs yourself, or let the PR render both sides. A bare Linux machine is not the pinned
+image, so its pixels are not CI's.
 
 ---
 
@@ -389,9 +338,8 @@ what goes wrong.
   `pnpm build-storybook`. It warns when a story file is newer, but rebuild before
   trusting it.
 - **An `issue_comment` workflow always runs the default branch's copy of
-  itself.** So a change to `update-snapshots-command.yml` does nothing on the PR
-  that makes it. The workflow it *dispatches* runs from the PR branch, so a fix
-  to `update-snapshots.yml` does take effect immediately.
+  itself.** So a change to a comment-command workflow (`/publish-dev`) does
+  nothing on the PR that makes it.
 
 ---
 
@@ -449,9 +397,8 @@ and a hosted service would have reported the same wrong pixels more prettily.
 
 Revisit when one of these becomes true:
 
-- **Reviewing diffs in commits is what stops people re-baselining carefully.**
-  That is a review-UX problem and hosted tools are genuinely better at it —
-  Argos first, being open source and driven by the existing suite.
+- **Before/after evidence needs history or review beyond one PR comment.**
+  That is what Diffra is for (ADR 0009).
 - **More than one browser or viewport starts to matter.** Responsive behaviour is
   currently asserted nowhere, and the built-in approach makes each new axis
   another full set of committed PNGs.
@@ -462,26 +409,7 @@ Revisit when one of these becomes true:
 
 ## Current state
 
-- 37 components, 38 asserted rows, budget `0`. One exclusion
-  (`Showcase/DesignSandbox`, with a reason).
-- `Foundations/Theme Ladder → AllLevels` is asserted, so every rung is
-  compared in one screenshot. That closes the gap where a token change could
-  read well on `midnight` and be unusable on `sketch` while passing everything.
-- Open, in rough priority order:
-  1. Containerise the render environment
-     (`mcr.microsoft.com/playwright:v1.62.1-noble` for both CI and local), so a
-     baseline can be reproduced off CI at all. Forces one full re-record.
-  2. Metric-adjusted fallbacks. Self-hosting removed the third party, but the
-     fallback stack is still whatever the browser picks while the webfont loads,
-     and mismatched fallback metrics are what reflowed a blog post by 60px once
-     already. `size-adjust` / `ascent-override` / `descent-override` /
-     `line-gap-override` on a local fallback `@font-face` makes the fallback
-     occupy the same box as the real face; `fontaine` generates those values
-     from the font's own metrics. That removes the class of bug rather than an
-     instance of it.
-  3. A second viewport, once the shells are decomposed enough to be worth it.
-  4. Revisit `threshold`, which is still Playwright's default 0.2.
-
-Closed recently: tolerance ([#32](https://github.com/rtkelly-labs/design-system/issues/32)),
-self-hosted fonts, the portal-aware render guard, and `/update-snapshots` being
-unable to create a baseline at all.
+Golden images were removed in ADR 0009: 229 baselines, the `/update-snapshots` workflows and the
+re-baselining rules. Before/after evidence and the baseline-free shape checks replace them. Visual
+comparison as a recorded dataset is expected to move to Diffra, which compares a PR with the commit
+it branched from rather than with an approved picture.

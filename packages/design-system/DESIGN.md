@@ -35,7 +35,7 @@ There are exactly two, and **neither is derived from the other** — see
 
 | Level | `data-theme` | Character |
 |---|---|---|
-| **Midnight** | `midnight` | Neon on blue-black `#0a0a1a`. High-chroma accents. The signature, and the default. |
+| **Midnight** | `midnight` | Levelled colour on lifted indigo `#12121f`: one lightness band, so hue carries the meaning. The dark half of the pair. |
 | **Sketch** | `sketch` | Warm paper `#f5f3ec`, graphite ink, pen-coloured accents. Not the dark theme lightened; a different drawing. |
 
 The levels are deliberately **not** named `dark` and `light`. `midnight` names a ground and
@@ -88,8 +88,12 @@ visual choice, a red *intent* says something is wrong.
 `delta` is separate from both. An added line is not a success and a removed one is not a
 danger: whether a change is acceptable is a policy's decision, and a diff painted in `intent`
 has made it for the reader. The groups may share a Hue (`delta.added` and `intent.success`
-are both green) and still diverge where the meanings clash: on `midnight`, `delta.removed`
-is red and `intent.danger` is pink.
+are both green, `delta.removed` and `intent.danger` both red) without sharing a meaning: the
+Role a renderer asks for says which job the colour is doing.
+
+The aliases are the same on every Level. `intent.info` is `accent.primary`, `delta.added` is
+`intent.success` and `delta.removed` is `intent.danger`. No accent shares a colour with
+`intent.success`, `intent.warning` or `intent.danger`, so an accent never reads as a status.
 
 ### Hues — what a Target addresses when it has no notion of jobs
 
@@ -99,16 +103,16 @@ component**.
 
 | Hue | Midnight | Midnight bright | Sketch | Sketch bright | Angle | Note |
 |---|---|---|---|---|---|---|
-| `red` | `#ff586e` | `#ff939b` | `#bd0010` | `#8f002a` | 17° | Danger and ANSI red.
-| `orange` | `#ff8c00` | `#ffba85` | `#974503` | `#6c3700` | 58° | Warning, and the ANSI slot between red and yellow.
-| `yellow` | `#facc15` | `#ffeaab` | `#705a00` | `#534200` | 92° | Brand. Attention without alarm.
-| `green` | `#39ff14` | `#c0ffb8` | `#006b2e` | `#024f00` | 142° | Brand. Success and ANSI green.
+| `red` | `#ff8585` | `#ff939b` | `#bd0010` | `#8f002a` | 17° | Danger and ANSI red.
+| `orange` | `#ff8c00` | `#ffba85` | `#974503` | `#6c3700` | 58° | The ANSI slot between red and yellow.
+| `yellow` | `#dcb548` | `#ffeaab` | `#705a00` | `#534200` | 92° | Brand. Attention without alarm.
+| `green` | `#68da78` | `#c0ffb8` | `#006b2e` | `#024f00` | 142° | Brand. Success and ANSI green.
 | `teal` | `#34d399` | `#00f7ae` | `#006859` | `#004d34` | 163° | The cool half of green; ANSI has no slot for it.
-| `cyan` | `#22d3ee` | `#88ebff` | `#006675` | `#004b56` | 212° | Brand, and the most-used hue in the estate.
+| `cyan` | `#38c8e0` | `#88ebff` | `#006675` | `#004b56` | 212° | Brand, and the most-used hue in the estate.
 | `blue` | `#38bdf8` | `#8cd7ff` | `#1450d7` | `#004e6d` | 233° | Information. A sky blue at 233 degrees by heritage rather than a true blue.
-| `violet` | `#c3afff` | `#ddd4ff` | `#7d00f4` | `#6000bd` | 295° | Added by this work — no canonical violet existed. Fills ANSI magenta-adjacent space.
-| `magenta` | `#ff1cff` | `#ff88fd` | `#a300ad` | `#7f0080` | 328° | ANSI magenta, which no Role previously reached.
-| `pink` | `#f955a4` | `#ff8ebe` | `#b4006c` | `#8a0052` | 354° | Brand. Emphasis, and the neon-terminal signature.
+| `violet` | `#b9a6ff` | `#ddd4ff` | `#7d00f4` | `#6000bd` | 295° | Added by this work — no canonical violet existed. Fills ANSI magenta-adjacent space.
+| `magenta` | `#ee92ea` | `#ff88fd` | `#a300ad` | `#7f0080` | 328° | ANSI magenta, which no Role previously reached.
+| `pink` | `#fa69af` | `#ff8ebe` | `#b4006c` | `#8a0052` | 354° | Brand. Emphasis, and the neon-terminal signature.
 Ten is the **ceiling**, not a comfortable middle: the tightest pair already sits at ΔE 0.049,
 and an eleventh candidate was dropped during derivation for landing 13° from the measured blue
 at ΔE 0.024. Adding one means re-running the separation gate, not just extending the list.
@@ -160,9 +164,13 @@ Four grounds per theme, each answering a different question. Not decoration.
 
 Two things that are not obvious:
 
-**Elevation is carried by the shadow, not the background.** `sketch`'s `base → raised` step is ΔE 0.037 — barely visible on its own. That is correct by idiom: a `6px 6px 0` offset
-shadow and a 2px border do the work a subtle fill does in a soft design. Do not widen the ramp
-or invent a fourth surface.
+**Elevation is carried differently on each Level.** On `sketch` it is the shadow, not the
+background: the `base → raised` step is ΔE 0.037, barely visible on its own, and a `6px 6px 0`
+offset shadow with a 2px border does the work a subtle fill does in a soft design. On `midnight`
+it is the tone first: `raised` is visibly lighter than the page (1.23:1), and the offset shadow is
+kept but is darker than the surface that casts it. A shadow is never lighter than what casts it;
+`pnpm check:contrast` asserts that on both Levels. Do not widen `sketch`'s ramp or invent a fourth
+surface.
 
 **The light scrim inverts which ink applies.** `surface.overlay` composited over `sketch`'s page becomes a mid-grey, on which `text.primary` scores 2.3–2.5:1 and *fails*, while
 `text.inverse` scores 5.4–5.9:1. So anything painted on `sketch`'s scrim uses `text.inverse` —
@@ -242,9 +250,9 @@ whole frames because a fractional frame lands a render mid-transition. See
 **The contrast floor is Medium-keyed too**, which is the part most easily got wrong: colour
 values do not vary by Medium, but the floors they must clear do. `pnpm check:contrast` defaults
 to the web floors; `--medium=video` and `--medium=graphic` enforce the stricter 7:1 frame floors
-and report **46 of 296 pairs below minimum**. That is deliberate, not a regression — no video or
+and report **43 of 296 pairs below minimum**. That is deliberate, not a regression — no video or
 graphic artifact is emitted yet, and only the `web` run gates CI. If palette values ever move,
-those 46 are the number that moves first.
+those 43 are the number that moves first.
 
 ## 8. Motion
 
