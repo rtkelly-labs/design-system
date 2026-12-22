@@ -52,14 +52,35 @@ ls:
 
 ignore:
   - .git
+  - .git/**
   - node_modules
+  - node_modules/**
+  - "**/node_modules"
+  - "**/node_modules/**"
   - temp
+  - temp/**
+  - "**/temp"
+  - "**/temp/**"
   - .temp
   - dist
+  - dist/**
+  - "**/dist"
+  - "**/dist/**"
   - build
+  - build/**
+  - "**/build/**"
+  - "**/.next"
+  - "**/.next/**"
+  - "**/out"
+  - "**/out/**"
   - coverage
+  - coverage/**
   - .turbo
+  - .turbo/**
   - storybook-static
+  - storybook-static/**
+  - "**/storybook-static"
+  - "**/storybook-static/**"
   # Whitelisted design-system entrypoints:
   - packages/design-system/.storybook/docs.css
   - packages/design-system/src/theme.css
