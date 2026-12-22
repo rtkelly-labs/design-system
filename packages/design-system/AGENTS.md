@@ -75,8 +75,8 @@ cost real time:
    chart engines (`@visx/*`, `@microcharts/react`) are separate concerns: they may compute or emit
    chart geometry, but they must not own focus, popups, keyboard handling, or chart interactions.
    Components own the accessible wrapper and interaction contract. The chart boundary and package
-   rationale live in [`docs/adr/0005-chart-rendering-engines.md`](./adr/0005-chart-rendering-engines.md).
-   Measured comparison of the interaction layer remains in [`docs/radix-vs-base-ui.md`](./radix-vs-base-ui.md).
+   rationale live in [`docs/adr/0005-chart-rendering-engines.md`](docs/adr/0005-chart-rendering-engines.md).
+   Measured comparison of the interaction layer remains in [`docs/radix-vs-base-ui.md`](docs/radix-vs-base-ui.md).
 
 5. **Merging to `main` does not deploy. The release train does.** The production domain follows
    the `production` branch, and only `.github/workflows/release-train.yml` advances it — on a
