@@ -1,4 +1,4 @@
-import './globals.css';
+import '@rtkelly-labs/design-system/styles.css';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { Providers } from './Providers';
