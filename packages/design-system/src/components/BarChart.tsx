@@ -119,7 +119,7 @@ function BarChartCanvas({
           fill="var(--ds-text-muted)"
           fontFamily="var(--ds-font-mono)"
           fontSize={12}
-          fontWeight="bold"
+          fontWeight="var(--ds-weight-bold)"
         >
           [ {emptyMessage} ]
         </text>
@@ -258,7 +258,7 @@ function BarChartCanvas({
                     fill="var(--ds-text-primary)"
                     fontFamily="var(--ds-font-mono)"
                     fontSize={11}
-                    fontWeight="bold"
+                    fontWeight="var(--ds-weight-bold)"
                   >
                     {d.value}
                   </text>
@@ -292,7 +292,7 @@ function BarChartCanvas({
                   fill="var(--ds-text-primary)"
                   fontFamily="var(--ds-font-mono)"
                   fontSize={11}
-                  fontWeight="bold"
+                  fontWeight="var(--ds-weight-bold)"
                 >
                   {d.value}
                 </text>

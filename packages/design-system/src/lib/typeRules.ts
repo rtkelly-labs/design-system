@@ -48,25 +48,28 @@ export const TYPE_RULES: readonly TypeRule[] = [
   {
     id: 'cssSize',
     label: 'font-size written as a value',
-    pattern: /\bfont-size:(?!\s*(?:var\(--ds-|inherit\b|0\s*(?:!important\s*)?(?:[;}]|$)))\s*[^;}]+/g,
+    pattern: /\bfont-size\s*:(?!\s*(?:var\(--ds-|inherit\b|0\s*(?:!important\s*)?(?:[;}]|$)))\s*[^;}]+/g,
     fix: 'Use font-size: var(--ds-type-<step>) with line-height: var(--ds-leading-<step>).',
   },
   {
     id: 'cssWeight',
     label: 'font-weight written as a value',
-    pattern: /\bfont-weight:(?!\s*(?:var\(--ds-|inherit\b))\s*[^;}]+/g,
+    pattern: /\bfont-weight\s*:(?!\s*(?:var\(--ds-|inherit\b))\s*[^;}]+/g,
     fix: 'Use font-weight: var(--ds-weight-<regular|semibold|bold|black>).',
   },
   {
     id: 'cssShorthand',
     label: 'font shorthand with a written size or weight',
-    pattern: /\bfont:\s*(?:[^;}]*?\d(?:\.\d+)?(?:px|rem|em|pt|%)|\s*\d{3}\b|\s*(?:bold|bolder|lighter)\b)[^;}]*/g,
+    pattern: /\bfont\s*:\s*(?:[^;}]*?\d(?:\.\d+)?(?:px|rem|em|pt|%)|\s*\d{3}\b|\s*(?:bold|bolder|lighter)\b)[^;}]*/g,
     fix: 'Write font: var(--ds-weight-*) var(--ds-type-*)/var(--ds-leading-*) var(--ds-font-*).',
   },
   {
     id: 'inlineStyle',
     label: 'Inline fontSize or fontWeight',
-    pattern: /\bfont(?:Size|Weight)\s*[:=]\s*\{?\s*['"`]?\d[\w.%]*/g,
+    // A number, or a quoted keyword. The quote is required so that a variable
+    // named `normal` or a type such as `fontSize: small` is not a finding.
+    pattern:
+      /\bfont(?:Size|Weight)\s*[:=]\s*\{?\s*(?:['"`]?\.?\d[\w.%]*|['"`](?:normal|bold|bolder|lighter|smaller|larger|medium|(?:x{1,2}-)?small|x{1,3}-large|large)\b(?!-))/g,
     fix: "Use a class from the scale, or 'var(--ds-type-<step>)' when the value must be inline.",
   },
 ];

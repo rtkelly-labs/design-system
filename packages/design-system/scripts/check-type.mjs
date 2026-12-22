@@ -38,7 +38,24 @@ const SRC = path.join(ROOT, 'src');
  * one. A rule absent from the file has a budget of zero.
  */
 const BUDGET_FILE = path.join(ROOT, 'type-budget.json');
-const BUDGET = JSON.parse(readFileSync(BUDGET_FILE, 'utf8'));
+
+/**
+ * Read a budget file, refusing any entry that is not a count. `"310x"` parses as
+ * JSON, and every comparison with it is false, so the ratchet would pass.
+ */
+function parseBudget(text, where) {
+  const budget = JSON.parse(text);
+  const isObject = budget !== null && typeof budget === 'object' && !Array.isArray(budget);
+  const bad = isObject ? Object.entries(budget).filter(([, n]) => !Number.isSafeInteger(n) || n < 0) : [];
+  if (!isObject || bad.length) {
+    console.error(`check:type: ${where} must map rule ids to whole numbers of zero or more.`);
+    for (const [id, n] of bad) console.error(`  ${id}: ${JSON.stringify(n)}`);
+    process.exit(1);
+  }
+  return budget;
+}
+
+const BUDGET = parseBudget(readFileSync(BUDGET_FILE, 'utf8'), 'type-budget.json');
 
 /**
  * The same file on the base branch, or null when the base predates it. A base
@@ -62,11 +79,13 @@ function baseBudget() {
   }
   const top = git('rev-parse', '--show-toplevel').trim();
   const rel = path.relative(top, BUDGET_FILE).split(path.sep).join('/');
+  let text;
   try {
-    return { base, budget: JSON.parse(git('show', `${base}:${rel}`)) };
+    text = git('show', `${base}:${rel}`);
   } catch {
     return null; // The base has no budget file yet: this change introduces it.
   }
+  return { base, budget: parseBudget(text, `${base}:${rel}`) };
 }
 
 const previous = baseBudget();

@@ -63,6 +63,21 @@ describe('scanTypeRules', () => {
     expect(ids("<p style={{ fontSize: 'var(--ds-type-ui)' }} />")).toEqual([]);
   });
 
+  it('finds inline keywords and a leading decimal point', () => {
+    expect(ids("<p style={{ fontSize: '.7rem' }} />")).toEqual(['inlineStyle']);
+    expect(ids("<p style={{ fontWeight: 'normal' }} />")).toEqual(['inlineStyle']);
+    expect(ids('<text fontWeight="bold" fontSize="x-small" />')).toEqual(['inlineStyle', 'inlineStyle']);
+    expect(ids("<p style={{ fontWeight: 'inherit', fontSize: 'inherit' }} />")).toEqual([]);
+    expect(ids("<p style={{ fontWeight: 'var(--ds-weight-bold)' }} />")).toEqual([]);
+    expect(ids('const style = { fontWeight: normal };')).toEqual([]);
+  });
+
+  it('finds a CSS declaration with a space before the colon', () => {
+    expect(ids('.a { font-size : 13px; font-weight : 650; }')).toEqual(['cssSize', 'cssWeight']);
+    expect(ids('.a { font : 10px var(--ds-font-mono); }')).toEqual(['cssShorthand']);
+    expect(ids('.a { font-size : var(--ds-type-ui); font-weight : inherit; }')).toEqual([]);
+  });
+
   it('ignores @font-face, and keeps line numbers pointing at the source', () => {
     const css = [
       '@font-face {',
