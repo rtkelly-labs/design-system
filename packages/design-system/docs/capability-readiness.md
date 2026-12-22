@@ -100,8 +100,8 @@ tool needs — the report a comparison emits, and a pull request under review �
 `SaasLandingPage` composes the marketing rows. They are compositions, not rows.
 
 Edges step down from the verdict, using the system's own lighter shapes rather than a 2px box on
-everything: the `VerdictBand` is the one object with a strong border and an offset shadow; a file's
-diff and a comment are 1px `border.default` frames; provenance, figures, tables, the file index and
+everything: the `VerdictBand` is the one object that takes a strong border and an offset shadow,
+once it or a container sets `data-weight="strong"`; a file's diff and a comment are 1px `border.default` frames; provenance, figures, tables, the file index and
 the checks list are ruled — one strong rule above, hairlines between — with no box, as `Table`'s
 `quiet` and `index` appearances are; a caveat is a left stripe on a sunken well; and a status mark
 is a hairline. Twenty bordered boxes in a column reads as noise; one reads as the point.
