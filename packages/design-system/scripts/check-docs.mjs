@@ -155,7 +155,7 @@ const CLAIMS = [
      * sentence means the animations a consumer ships, and a consumer imports
      * one stylesheet.
      */
-    actual: () => new Set(hitsIn(['src'], /\.css$/, /@keyframes\s+[-\w]+/g)).size,
+    actual: () => new Set(hitsIn(['src'], /\.css$/, /(?<=@keyframes\s+)[-\w]+/g)).size,
     patterns: [/and \*\*(zero|\d+)\*\* `@keyframes`/g],
   },
   {
