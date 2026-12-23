@@ -573,6 +573,10 @@ export interface TabsTabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElemen
    * focus, and `Delete` on the focused tab calls this too. The button is out of
    * the tab order and hidden from assistive technology: the key is the
    * accessible route, and the tab announces it with `aria-keyshortcuts`.
+   *
+   * `Delete` moves focus to the next tab, or the previous one at the end. When
+   * the closed tab was selected, select that same tab, so focus and selection
+   * stay together.
    */
   onClose?: () => void;
   /** The close button's tooltip. Defaults to `Close`. */

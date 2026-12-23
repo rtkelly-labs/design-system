@@ -545,11 +545,10 @@ export default function EditorWorkbench() {
   }, []);
 
   const closeFile = (id: string) => {
-    setFiles((f) => {
-      const next = f.filter((x) => x.id !== id);
-      if (active === id) setActive(next[next.length - 1]?.id ?? '');
-      return next;
-    });
+    // Select the tab `Delete` hands focus to: the next one, or the previous one at the end.
+    const index = files.findIndex((x) => x.id === id);
+    if (active === id) setActive((files[index + 1] ?? files[index - 1])?.id ?? '');
+    setFiles((f) => f.filter((x) => x.id !== id));
   };
 
   const run = (c: Command) => {

@@ -82,9 +82,10 @@ export const Editor: Story = {
     const [open, setOpen] = useState(['index.ts', 'notes.md', 'README.md']);
     const [value, setValue] = useState('index.ts');
     const close = (file: string) => {
-      const rest = open.filter((f) => f !== file);
-      setOpen(rest);
-      if (value === file && rest[0]) setValue(rest[0]);
+      const index = open.indexOf(file);
+      const neighbour = open[index + 1] ?? open[index - 1];
+      setOpen(open.filter((f) => f !== file));
+      if (value === file && neighbour) setValue(neighbour);
     };
     return (
       <Tabs value={value} onValueChange={setValue} variant="editor" className="font-sans">
