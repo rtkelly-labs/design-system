@@ -189,7 +189,7 @@ the opposite of `midnight`. No gate can currently see this; it is tracked in #81
 
 | Role | Stack |
 |---|---|
-| Display | Space Grotesk → Inter → symbols → sans-serif |
+| Display | DS Brackets (`[` and `]` only, centred on capitals) → Space Grotesk → Inter → symbols → sans-serif |
 | Body | Inter → symbols → system sans |
 | Mono | IBM Plex Mono → symbols → Courier New |
 | Pixel | VT323 → symbols → monospace |
