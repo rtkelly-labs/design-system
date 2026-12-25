@@ -178,7 +178,8 @@ export default function RepositorySettings() {
           <Badge accent="secondary">{saved.visibility.toUpperCase()}</Badge>
         </div>
       </header>
-      {/* The section's mark, as in the index: lit on `midnight`, hatched in pen on `sketch`. */}
+      {/* The section's mark, as in the index: lit on `midnight`, hatched in pen on `sketch`.
+          Once on a page, and on few pages: see the design-taste skill. */}
       <div
         aria-hidden="true"
         className={cn(

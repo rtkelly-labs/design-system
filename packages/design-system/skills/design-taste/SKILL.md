@@ -36,6 +36,9 @@ hero, no welcome and no sentence describing itself.
   column heading. Everything read, scanned or chosen is in sentence case, and so is the copy you type.
 - **One coloured idea to a region.** A section's accent marks that section once. Anything inside it, a chart
   or a bar, wears the same accent or none. `intent` colours are exempt because they are meaning.
+- **The coloured bar is for one place.** A bar in the accent, hatched on `sketch`, over a page's section tabs is the
+  strongest mark there is after the title. Use it once on a page, only where the page has a big title and sections of
+  its own, and on few pages of a product. Never over a card, a table, a dialog or tabs inside a section: plain tabs do.
 - **Layout before boxes.** Try alignment and space, then a rule, then a ground, and only then a border.
   A box is for something that is picked up, opened or compared as a unit.
 - **One reading line.** A short list is one column. Use two only when both fill, or when they are
