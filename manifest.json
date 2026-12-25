@@ -1,0 +1,16 @@
+{
+  "pr": "524",
+  "head": "b267c6a381c570ff1b982b8e2c4184fb7d3b2f31",
+  "base": "968d7f6fde36f986f1834621a932e2dd1472cea5",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 246,
+  "baseStatus": "rendered",
+  "changed": [
+    "admin-finance-console",
+    "observabilityconsole-checkout-incident"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
