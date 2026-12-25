@@ -38,7 +38,7 @@ export default async function Page({ params }: Params) {
           : '[[data-embed]_&]:block [[data-embed]_&]:h-auto [[data-embed]_&]:min-h-screen [[data-embed]_&]:overflow-visible')
       }
     >
-      <div className="flex h-14 shrink-0 items-center border-b-2 border-edge-strong pr-6 pl-16 print:hidden [[data-embed]_&]:hidden">
+      <div className="flex h-14 shrink-0 items-center border-b-2 border-edge-strong pr-6 pl-18 print:hidden [[data-embed]_&]:hidden">
         <span className="truncate font-display text-xl font-bold">{sample.title}</span>
       </div>
       {/* The scroller is under the bar, not round it: the corner control stays put, and the sample must not pass beneath it. */}
