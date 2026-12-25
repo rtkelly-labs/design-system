@@ -14,3 +14,4 @@ background is a backdrop on Midnight, before and after.
 | `triangle-grid` | Kept | Not a tiling: the two orientations lay on top of each other and made rows of stars. | The tiling is right, and the two orientations catch the light in turn. | 17.53% → 0% |
 | `scatter-blocks` | Kept | Sparse squares at random, and nearly none on a phone. | A tight grid that works loose across the frame, after Georg Nees' Schotter. | 0.97% → 0.12% |
 | `truchet-arcs` | Kept | Half the arcs bulged the wrong way, so every line stopped at a tile's edge. It drew broken fish scales. | Arcs are centred on corners and their radii pair up, so three-line ribbons run on across tiles. Tiles rest between quarter turns. | 11.55% → 0% |
+| `truchet-single` | Kept | The same fault, as cloud shapes with cusps. | The classic Truchet: one line that wanders and closes into loops. | 2.97% → 0% |
