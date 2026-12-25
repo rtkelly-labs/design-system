@@ -1,0 +1,108 @@
+Ninety headings, buttons and labels were in capitals, and none of them was louder than the rest. This is what was left when
+each had to say why.
+
+<TLDR>
+  Capitals are a **statement** or a **stamp**. Everything else is in sentence case, and a test asks which one you meant.
+</TLDR>
+
+## Nothing was louder
+
+The page title was in capitals. So was the heading under it, the title of each card, every button, every tab and the label
+on every field. Each had been added on its own, for a good reason, and together they cancelled out.
+
+> Capitals are volume. When everything on a page is at the same volume, the reader has to find the first thing to read for
+> themselves.
+
+## Two jobs worth keeping
+
+Two kinds of use survived the question.
+
+- **A statement** is the one title of a page, set large.
+- **A stamp** is a short word that is recognised and not read, such as a status or the heading of a column.
+
+| Text | Was | Is now | Why |
+| --- | --- | --- | --- |
+| Page title | Capitals | Capitals | Statement |
+| Tag | Capitals | Capitals | Stamp |
+| Button | Capitals | Sentence case | It is read before it is pressed |
+| Field label | Capitals | Sentence case | It is read to be answered |
+
+## One question for each
+
+Every use was put through the same question, in this order.
+
+<FigureFrame title="Deciding on capitals">
+  <FlowDiagram
+    label="Deciding on capitals"
+    rows={[
+      { nodes: [{ label: 'The page title?' }, { label: 'Statement', tone: 'accent' }] },
+      { nodes: [{ label: 'A fixed word?' }, { label: 'Stamp', tone: 'accent' }] },
+      { nodes: [{ label: 'Read or chosen?' }, { label: 'Sentence case' }] },
+    ]}
+  />
+</FigureFrame>
+
+### Making the question stick
+
+A rule in a document is asked once. So a test lists every file that may use `uppercase`, how many times, and which of the
+two it is. The component says what it does, and the list says why.
+
+<CodeTabs label="The two halves">
+  <CodeTab label="The list">
+
+    ```ts
+    // How many, which of the two, and what it is.
+    const ALLOWED: Record<string, [number, Use, string]> = {
+      'PageTitle.tsx': [1, 'statement', 'the page title'],
+      'Tag.tsx': [1, 'stamp', 'a tag'],
+    };
+    ```
+
+  </CodeTab>
+  <CodeTab label="The component">
+
+    ```tsx
+    export function Tag({ text }: { text: string }) {
+      return <span className="font-mono uppercase">{text}</span>;
+    }
+    ```
+
+  </CodeTab>
+</CodeTabs>
+
+A new use fails until someone answers. Adding one to a button looks like this:
+
+<FigureFrame title="A use nobody has explained">
+  <Terminal label="Test run">
+
+    ```
+    $ pnpm vitest run caps
+    # Button.tsx has 1 use of capitals and none allowed.
+    # Is it a statement or a stamp? If it is neither, use sentence case.
+    Tests  1 failed
+    ```
+
+  </Terminal>
+</FigureFrame>
+
+<NoteBlock title="Not only a class name">
+  `text-transform` in a stylesheet does the same thing without the class, so the test reads the stylesheet as well.
+</NoteBlock>
+
+## Changing a button
+
+Most of the work was taking things away. A button lost two classes and gained nothing.
+
+```diff title="Button.tsx"
+- 'font-display font-bold uppercase tracking-wider',
++ 'font-display font-bold',
+```
+
+1. Remove the capitals and the letter spacing that went with them.
+2. Write the label as a sentence would have it: _Save changes_, not _Save Changes_.
+3. Look at it in both themes, because lower case is lighter and may need a heavier weight.
+
+## What it cost
+
+The system is calmer, and a little less recognisable in a small crop. A whole page is more so, because the one line that is
+still shouting is the one that should be. The next thing to go was the header, which has [its own post](/blog/).

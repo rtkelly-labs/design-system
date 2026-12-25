@@ -101,6 +101,12 @@ CI is `.github/workflows/samples.yml` (these checks, then the compendium as evid
     Its allowlist holds two entries, each with its reason: the compendium's `@page` box, which no
     utility expresses, and the `<style>` that carries its compiled output.
 
+12. **Posts are MDX, rendered with the package's own map.** `src/mdx-components.tsx` hands `mdxComponents` over whole: do
+    not wrap or replace an entry there, because what a post looks like here is what a consumer gets. Fix it in the
+    package. `mdx/rehype-post.mjs` does the application's part at build time: heading ids and the exported `toc`, code
+    colours (Shiki, into role properties that `BlogPost` sets) and ` ```ts title="…" `. A prop misspelt in an `.mdx` file
+    is not a type error, so look at the page.
+
 ## Tiers, cards and proposals
 
 - **Tiers** (`src/tiers/`). `manifest.ts` defines the six tiers (tokens, atoms, molecules, organisms,
