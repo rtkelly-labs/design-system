@@ -17,3 +17,4 @@ background is a backdrop on Midnight, before and after.
 | `truchet-single` | Kept | The same fault, as cloud shapes with cusps. | The classic Truchet: one line that wanders and closes into loops. | 2.97% → 0% |
 | `truchet-mirror` | Kept | Once the arcs were right it was truchet-arcs again. | A small block mirrored both ways about the centre, which stays symmetric while its tiles turn. | 4.62% → 0% |
 | `spiral-warp` | Kept | Loose dashes that scattered in the middle. The lattice being dragged never showed. | Unbroken rules wound into a whirlpool that tightens and lets go. | 0.66% → 0% |
+| `void-field` | Kept | Ragged dashes, with specks left inside the cavities. | Whole vertical lines cut exactly at each cavity's edge and thickened around its lip. Works on paper, which it did not. | 2.05% → 0% |
