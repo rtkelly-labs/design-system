@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, FileText, Maximize2, Minimize2, Play, Pause } from 'lucide-react';
 import { useHotkeys, type RegisterableHotkey } from '@tanstack/react-hotkeys';
+import { useControllableState } from '../../hooks/useControllableState';
 import { Button } from '../Button';
 import { Tooltip } from '../Tooltip';
 import type { SlideProps } from './Slide';
@@ -120,17 +121,13 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
   onSlideChange,
   chrome = true,
 }) => {
-  // Only consulted when uncontrolled. `slide` winning outright is what keeps a
-  // controlled deck from ever disagreeing with its caller.
-  const [uncontrolledSlide, setUncontrolledSlide] = useState(0);
+  const [currentSlide, setCurrentSlide] = useControllableState(slide, 0, onSlideChange);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [showNotes, setShowNotes] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const totalSlides = React.Children.count(children);
-  const isControlled = slide !== undefined;
-  const currentSlide = isControlled ? slide : uncontrolledSlide;
   const slideList = React.Children.toArray(children);
 
   /**
@@ -147,10 +144,9 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
       // `prevSlide` to -1, which indexed nothing and rendered blank.
       if (totalSlides === 0) return;
       const wrapped = ((next % totalSlides) + totalSlides) % totalSlides;
-      if (!isControlled) setUncontrolledSlide(wrapped);
-      onSlideChange?.(wrapped);
+      setCurrentSlide(wrapped);
     },
-    [isControlled, onSlideChange, totalSlides],
+    [setCurrentSlide, totalSlides],
   );
 
   const nextSlide = useCallback(
