@@ -102,7 +102,7 @@ export const MobileNav = forwardRef<HTMLDivElement, MobileNavProps>(function Mob
     label,
     children,
     title = 'Menu',
-    triggerLabel = 'MENU',
+    triggerLabel = 'Menu',
     open,
     defaultOpen = false,
     onOpenChange,

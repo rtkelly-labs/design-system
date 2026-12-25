@@ -237,7 +237,7 @@ const SQUARE = 'inline-flex items-center justify-center p-0';
 const button = recipe({
   // `quiet:` — inside a quiet molecule a button carries no shadow at rest; hover
   // and press are unchanged. See `Weight` in lib/theme.ts.
-  base: `font-mono font-bold uppercase border-2 transition-all duration-200 quiet:not-hover:shadow-none ${DISABLED}`,
+  base: `font-mono font-bold border-2 transition-all duration-200 quiet:not-hover:shadow-none ${DISABLED}`,
   variants: {
     size: {
       xs: 'h-7 px-2 text-xs',
@@ -308,9 +308,9 @@ const button = recipe({
  * nothing whatsoever on an anchor.
  *
  * ```tsx
- * <Button onClick={save}>SAVE</Button>
- * <Button href="/pricing" variant="primary" bracketed size="lg">SEE PRICING</Button>
- * <Button variant="danger" onClick={remove}>DELETE</Button>
+ * <Button onClick={save}>Save</Button>
+ * <Button href="/pricing" variant="primary" bracketed size="lg">See pricing</Button>
+ * <Button variant="danger" onClick={remove}>Delete</Button>
  * <Button size="icon" aria-label="Close"><NerdIcon name="close" aria-hidden /></Button>
  * ```
  */

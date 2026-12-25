@@ -75,7 +75,7 @@ export const floatingParts = recipe({
   slots: {
     header:
       'flex min-h-10 items-center justify-between gap-3 border-b-2 border-edge-strong bg-surface-base pl-4 pointer-coarse:min-h-12',
-    title: 'font-display text-sm font-bold uppercase tracking-wider text-content-primary',
+    title: 'font-display text-sm font-bold text-content-primary',
     // The header's whole corner, as the index shell's control is its bar's. At least 44px on touch.
     close:
       'flex w-10 shrink-0 cursor-pointer items-center justify-center self-stretch border-0 border-l-2 border-edge-strong bg-transparent '

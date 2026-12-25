@@ -81,7 +81,7 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
             >
               <span
                 data-slot="metadata-grid-label"
-                className="text-[10px] font-black uppercase text-content-muted tracking-wide mb-1"
+                className="text-xs font-black text-content-muted mb-1"
               >
                 [&nbsp;{item.label}&nbsp;]
               </span>
@@ -108,9 +108,9 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
             >
               <span
                 data-slot="metadata-grid-label"
-                className="text-[10px] font-black uppercase text-content-muted tracking-wide mb-1"
+                className="text-xs font-black text-content-muted mb-1"
               >
-                [&nbsp;PUBLISHED&nbsp;]
+                [&nbsp;Published&nbsp;]
               </span>
               <span
                 data-slot="metadata-grid-value"
@@ -127,9 +127,9 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
             >
               <span
                 data-slot="metadata-grid-label"
-                className="text-[10px] font-black uppercase text-content-muted tracking-wide mb-1"
+                className="text-xs font-black text-content-muted mb-1"
               >
-                [&nbsp;READ TIME&nbsp;]
+                [&nbsp;Read time&nbsp;]
               </span>
               <span
                 data-slot="metadata-grid-value"
@@ -146,9 +146,9 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
             >
               <span
                 data-slot="metadata-grid-label"
-                className="text-[10px] font-black uppercase text-content-muted tracking-wide mb-1"
+                className="text-xs font-black text-content-muted mb-1"
               >
-                [&nbsp;SERIES TRACK&nbsp;]
+                [&nbsp;Series track&nbsp;]
               </span>
               {series ? (
                 series.href ? (
@@ -173,7 +173,7 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
                 )
               ) : (
                 <span className="text-xs font-bold text-content-muted">
-                  STANDALONE
+                  Standalone
                 </span>
               )}
             </div>
@@ -185,9 +185,9 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
             >
               <span
                 data-slot="metadata-grid-label"
-                className="text-[10px] font-black uppercase text-content-muted tracking-wide mb-1"
+                className="text-xs font-black text-content-muted mb-1"
               >
-                [&nbsp;TOPICS&nbsp;]
+                [&nbsp;Topics&nbsp;]
               </span>
               {tags && tags.length > 0 ? (
                 <div className="flex flex-wrap gap-1.5 mt-0.5">

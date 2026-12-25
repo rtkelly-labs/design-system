@@ -185,7 +185,7 @@ export const BlogPost: React.FC<BlogPostProps> = ({
                   </div>
                 )}
                 <div>
-                  <h4 style={{ fontFamily: 'var(--ds-font-display)', margin: 0, fontSize: '1.1rem', fontWeight: 800, textTransform: 'uppercase' }}>
+                  <h4 style={{ fontFamily: 'var(--ds-font-display)', margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>
                     Written by {author.url ? (
                       <SiteLink href={author.url} className="text-inherit underline decoration-2 underline-offset-4">
                         {author.name}

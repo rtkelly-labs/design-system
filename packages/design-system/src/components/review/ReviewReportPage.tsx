@@ -184,7 +184,7 @@ export const ReviewReportPage = React.forwardRef<HTMLElement, ReviewReportPagePr
             <div key={figure.label} className="flex flex-col-reverse gap-1.5 border-l border-dashed border-edge-subtle px-4 py-3.5 first:border-l-0 first:pl-0">
               {figure.note ? <dd className="m-0 text-xs text-content-secondary">{figure.note}</dd> : null}
               <dd className="m-0 font-display text-2xl font-bold tabular-nums">{figure.value}</dd>
-              <dt className="font-mono text-[0.7rem] font-bold uppercase tracking-[0.08em] text-content-muted">{figure.label}</dt>
+              <dt className="font-mono text-xs font-bold text-content-muted">{figure.label}</dt>
             </div>
           ))}
         </dl>
@@ -204,7 +204,7 @@ export const ReviewReportPage = React.forwardRef<HTMLElement, ReviewReportPagePr
           ))}
           {report.caveats?.map((caveat) => (
             <div key={caveat.title} data-slot="review-report-caveat" className="flex flex-col gap-1.5 border-l-4 border-accent-quiet bg-surface-sunken px-4 py-3">
-              <p className="m-0 font-mono text-xs font-bold uppercase tracking-wider text-content-primary">{caveat.title}</p>
+              <p className="m-0 font-mono text-xs font-bold text-content-primary">{caveat.title}</p>
               <div className="text-sm text-content-secondary">{caveat.body}</div>
             </div>
           ))}

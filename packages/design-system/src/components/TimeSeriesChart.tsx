@@ -156,7 +156,7 @@ const MARK_TONES = {
 const timeSeriesChart = recipe({
   slots: {
     root: 'flex min-w-0 flex-col gap-2 font-mono text-xs text-content-primary',
-    title: 'text-xs font-bold uppercase tracking-wider text-content-secondary',
+    title: 'text-xs font-bold text-content-secondary',
     frame: 'w-full min-w-0',
     plot: 'relative block w-full touch-pan-y select-none',
     svg: 'block max-w-full overflow-visible',

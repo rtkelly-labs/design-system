@@ -75,7 +75,7 @@ function BarChartCanvas({
   accent = 'primary',
   showGrid = true,
   showValues = true,
-  emptyMessage = 'NO DATA',
+  emptyMessage = 'No data',
   ariaLabel,
   margin: customMargin,
   onBarClick,

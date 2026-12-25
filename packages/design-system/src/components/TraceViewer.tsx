@@ -12,10 +12,10 @@ const traceViewer = recipe({
   slots: {
     root: 'flex min-w-0 flex-col gap-4 border-2 border-edge-strong bg-surface-base p-4 font-mono text-sm text-content-primary',
     header: 'flex flex-wrap items-baseline justify-between gap-3 border-b border-edge-subtle pb-3',
-    title: 'text-base font-bold uppercase tracking-wide',
+    title: 'text-base font-bold',
     stats: 'flex flex-wrap gap-x-5 gap-y-1',
     stat: 'flex items-baseline gap-1.5',
-    statLabel: 'text-xs uppercase text-content-muted',
+    statLabel: 'text-xs text-content-muted',
     statValue: 'tabular-nums',
     body: 'grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]',
     details: 'flex min-w-0 flex-col gap-3 border border-edge-default bg-surface-raised p-3',

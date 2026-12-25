@@ -66,7 +66,6 @@ export const NoteBlock: React.FC<NoteBlockProps> = ({
             fontFamily: semanticTokens.font.display,
             fontWeight: 800,
             fontSize: '0.875rem',
-            textTransform: 'uppercase',
             color: config.color,
           }}
         >

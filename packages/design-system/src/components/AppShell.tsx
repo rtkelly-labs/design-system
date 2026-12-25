@@ -125,7 +125,7 @@ export interface AppShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'cla
  *       <AppSidebarNav label="Primary" items={nav} activeId="projects" />
  *     </AppSidebar>
  *   }
- *   topbar={<AppTopbar actions={<Button size="sm">NEW</Button>}>PROJECTS</AppTopbar>}
+ *   topbar={<AppTopbar actions={<Button size="sm">New</Button>}>Projects</AppTopbar>}
  * >
  *   <AppMain>…</AppMain>
  * </AppShell>
@@ -309,11 +309,11 @@ const navStyles = recipe({
     list: 'flex flex-col gap-1.5',
     nested: 'mt-1.5 ml-3 flex flex-col gap-1.5 border-l-2 border-edge-strong pl-3',
     entry:
-      'flex w-full items-center gap-2.5 border-2 px-3 py-2 text-left font-bold uppercase no-underline',
+      'flex w-full items-center gap-2.5 border-2 px-3 py-2 text-left font-bold no-underline',
     iconFrame: 'inline-flex shrink-0',
     icon: 'h-4 w-4',
     label: `min-w-0 flex-1 truncate ${shapeClass('label')}`,
-    group: 'flex items-center gap-2.5 px-3 py-2 font-bold uppercase text-content-muted',
+    group: 'flex items-center gap-2.5 px-3 py-2 font-bold text-content-muted',
   },
   variants: {
     active: {

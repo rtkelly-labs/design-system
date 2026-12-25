@@ -130,7 +130,7 @@ describe('InlineAction', () => {
         data={rows}
         keyExtractor={(row) => row.id}
         columns={[
-          { header: 'RUN', accessor: 'id' },
+          { header: 'Run', accessor: 'id' },
           {
             header: 'OUTPUT',
             accessor: (row) => <InlineAction onClick={() => onOpen(row.id)}>view output</InlineAction>,

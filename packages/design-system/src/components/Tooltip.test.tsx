@@ -67,7 +67,7 @@ describe('Tooltip', () => {
         defaultOpen
         onOpenChange={onPopoverChange}
         title="Build 1482"
-        trigger={<Button>DETAILS</Button>}
+        trigger={<Button>Details</Button>}
       >
         <Tooltip content="Re-run the failed gate">
           <Button aria-label="Re-run">↻</Button>

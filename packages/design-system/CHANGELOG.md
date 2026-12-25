@@ -21,6 +21,13 @@ choosing it steps into a landing page holding its pages and whatever the applica
 about the application are its footer: a status bar with a mouse on a wide screen, one control in the
 bottom left for touch or with `footer="corner"`. `AppShell` is unchanged.
 
+**Capitals are now a statement or a stamp**, and everything else is in sentence case
+([ADR 0015](./docs/adr/0015-capitals-are-a-statement-or-a-stamp.md)). Page titles, tags, statuses, column headings and the small label over
+a group keep them. Section headings, card and dialog titles, buttons, tabs, navigation, field labels, figure
+labels and tooltips do not. Default copy changes with it: `Close`, `Confirm`, `Cancel`, `Go home`, `Menu`, `No data`,
+`On this page`, `Docs`. **A test that finds a control by its old default name needs the new one**, and labels an
+application typed in capitals stay in capitals until it edits them.
+
 The close control of `Popover`, `Modal`, `Drawer` and `Toast` is an icon that fills the corner of the header, not a boxed
 `×`, and is at least 44px on touch.
 

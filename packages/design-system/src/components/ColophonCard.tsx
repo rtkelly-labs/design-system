@@ -45,22 +45,22 @@ const ICON_MAP = {
  *   authorName="RYAN KELLY"
  *   authorRole="STAFF ENGINEER"
  *   bio="Distributed systems engineer building retro-brutalist tooling."
- *   links={[{ label: 'GITHUB', href: 'https://github.com/rtkelly13', icon: 'code' }]}
+ *   links={[{ label: 'GitHub', href: 'https://github.com/rtkelly13', icon: 'code' }]}
  * />
  * ```
  */
 export const ColophonCard = forwardRef<HTMLElement, ColophonCardProps>(
   function ColophonCard(
     {
-      authorName = 'RYAN KELLY',
+      authorName = 'Ryan Kelly',
       authorRole = 'STAFF ENGINEER // DISTRIBUTED SYSTEMS & TOOLING',
       bio = 'I build high-throughput data engines, compiler extensions, and retro-brutalist developer tooling.',
       sectionMarker = '§',
       links = [
-        { label: 'GITHUB', href: 'https://github.com/rtkelly13', icon: 'code' },
-        { label: 'BLOG', href: 'https://ryankelly.dev', icon: 'globe' },
-        { label: 'SHARE', href: 'https://twitter.com', icon: 'share' },
-        { label: 'RSS FEED', href: '/feed.xml', icon: 'rss' },
+        { label: 'GitHub', href: 'https://github.com/rtkelly13', icon: 'code' },
+        { label: 'Blog', href: 'https://ryankelly.dev', icon: 'globe' },
+        { label: 'Share', href: 'https://twitter.com', icon: 'share' },
+        { label: 'RSS feed', href: '/feed.xml', icon: 'rss' },
       ],
       className,
       ...props
@@ -101,7 +101,7 @@ export const ColophonCard = forwardRef<HTMLElement, ColophonCardProps>(
               <div className="flex items-center gap-2">
                 <h4
                   data-slot="colophon-card-name"
-                  className="text-sm font-black tracking-widest text-content-primary uppercase"
+                  className="text-sm font-black text-content-primary"
                 >
                   {authorName}
                 </h4>

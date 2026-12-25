@@ -160,7 +160,7 @@ const toast = recipe({
       + 'data-[limited]:hidden motion-reduce:transition-none',
     icon: 'mt-0.5 h-4 w-4 shrink-0',
     content: 'flex min-w-0 flex-1 flex-col gap-1',
-    title: 'font-display text-sm font-extrabold uppercase tracking-wider',
+    title: 'font-display text-sm font-extrabold',
     description: 'font-mono text-sm leading-relaxed text-content-primary',
     actions: 'mt-2 flex',
     // The dialogs' close control. A toast has no header for it to fill, so it is the icon alone, with room round it to press.

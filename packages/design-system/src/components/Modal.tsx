@@ -146,7 +146,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
             <ButtonGroup data-slot="modal-footer" className={slots.footer()}>
               {footer || (
                 <Button onClick={onClose} bracketed size="sm">
-                  CLOSE
+                  Close
                 </Button>
               )}
             </ButtonGroup>

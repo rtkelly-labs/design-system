@@ -90,7 +90,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
               data-slot="track-card-badge"
               className="px-2 py-0.5 text-xs font-black bg-accent-primary text-content-inverse"
             >
-              TRACK {trackNumber}
+              Track {trackNumber}
             </span>
             <span
               data-slot="track-card-title"
@@ -104,7 +104,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
             data-slot="track-card-stats"
             className="text-xs font-bold text-content-muted"
           >
-            {completedCount}/{totalCount} COMPLETED ({progressPct}%)
+            {completedCount}/{totalCount} completed ({progressPct}%)
           </div>
         </div>
 
@@ -135,9 +135,9 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
               />
             </div>
             <div className="flex justify-between text-[10px] text-content-muted font-bold uppercase">
-              <span>0% START</span>
-              <span>TARGET: COMPLETE {totalCount} UNITS</span>
-              <span>100% READY</span>
+              <span>0% start</span>
+              <span>Target: complete {totalCount} units</span>
+              <span>100% ready</span>
             </div>
           </div>
         </div>
@@ -203,7 +203,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
                       </span>
                       {isCurrent && (
                         <span className="px-1.5 py-0.5 text-[9px] font-black bg-accent-secondary text-content-inverse uppercase tracking-wider">
-                          ACTIVE
+                          Active
                         </span>
                       )}
                     </div>
@@ -228,7 +228,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
                     />
                   ) : (
                     <span className="text-[10px] text-content-muted font-bold">
-                      COMING SOON
+                      Coming soon
                     </span>
                   )}
                 </div>

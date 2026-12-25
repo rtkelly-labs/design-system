@@ -6,14 +6,14 @@ import { ActivityGrid, ChangeSummary, FigureFrame, GanttChart, Timeline, UptimeS
 describe('documentation figure composition', () => {
   it('puts related renderers under one caption and one figure landmark', () => {
     const { container } = render(
-      <FigureFrame title="INCIDENT">
+      <FigureFrame title="Incident">
         <Timeline events={[{ date: '14:02', label: 'Degraded' }]} />
         <UptimeStrip days="ok down ok" />
       </FigureFrame>,
     );
 
     expect(screen.getAllByRole('figure')).toHaveLength(1);
-    expect(screen.getByRole('figure', { name: 'INCIDENT' })).toBeTruthy();
+    expect(screen.getByRole('figure', { name: 'Incident' })).toBeTruthy();
     expect(container.querySelectorAll('figcaption')).toHaveLength(1);
     expect(screen.getByText('Degraded')).toBeTruthy();
     expect(screen.getByText('67%')).toBeTruthy();

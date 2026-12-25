@@ -259,13 +259,13 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
       >
         {/* Slide Counter */}
         <div style={{ color: 'var(--ds-accent-secondary)', fontWeight: 700, fontSize: '0.9rem' }}>
-          SLIDE {String(currentSlide + 1).padStart(2, '0')} / {String(totalSlides).padStart(2, '0')}
+          Slide {String(currentSlide + 1).padStart(2, '0')} / {String(totalSlides).padStart(2, '0')}
         </div>
 
         {/* Action Controls */}
         <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
           <Button onClick={prevSlide} style={{ padding: '0.4rem 0.8rem' }}>
-            <ChevronLeft size={16} /> PREV
+            <ChevronLeft size={16} /> Prev
           </Button>
 
           {autoPlayInterval > 0 && (
@@ -282,7 +282,7 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
           )}
 
           <Button onClick={nextSlide} style={{ padding: '0.4rem 0.8rem' }}>
-            NEXT <ChevronRight size={16} />
+            Next <ChevronRight size={16} />
           </Button>
 
           {/*

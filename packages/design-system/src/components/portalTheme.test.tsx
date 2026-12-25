@@ -30,14 +30,14 @@ describe('portalled overlays keep a scoped Level', () => {
     ],
     [
       'Popover',
-      <Popover key="p" defaultOpen title="Build" trigger={<Button>DETAILS</Button>}>
+      <Popover key="p" defaultOpen title="Build" trigger={<Button>Details</Button>}>
         Popover body
       </Popover>,
       'Popover body',
     ],
     [
       'Menu',
-      <Menu key="m" defaultOpen trigger={<Button>ACTIONS</Button>}>
+      <Menu key="m" defaultOpen trigger={<Button>Actions</Button>}>
         <MenuItem>Rename</MenuItem>
       </Menu>,
       'Rename',
@@ -57,7 +57,7 @@ describe('portalled overlays keep a scoped Level', () => {
         onClose={vi.fn()}
         onConfirm={vi.fn()}
         title="Delete domain"
-        confirmLabel="DELETE"
+        confirmLabel="Delete"
       >
         Alert body
       </AlertDialog>,

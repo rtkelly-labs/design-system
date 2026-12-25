@@ -198,10 +198,8 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
               fontFamily: semanticTokens.font.display,
               fontSize: '1.1rem',
               fontWeight: 800,
-              textTransform: 'uppercase',
               color: accentColor || semanticTokens.text.primary,
               marginBottom: '0.75rem',
-              letterSpacing: '0.025em',
             }}
           >
             {title}
@@ -244,7 +242,6 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
               fontSize: '0.85rem',
               color: semanticTokens.accent.secondary,
               fontWeight: 700,
-              textTransform: 'uppercase',
               // A file name is one unbreakable token: in a narrow card it must wrap inside the
               // header strip, not run out past the card border.
               minWidth: 0,
@@ -290,7 +287,6 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
                 fontWeight: 700,
                 lineHeight: 1.3,
                 letterSpacing: '-0.01em',
-                textTransform: 'uppercase',
                 color: semanticTokens.text.primary,
               }}
             >
@@ -317,7 +313,6 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
                 fontWeight: 700,
                 color: semanticTokens.accent.primary,
                 textDecoration: 'none',
-                textTransform: 'uppercase',
                 display: 'inline-block',
                 transition: 'transform 0.15s ease',
               }}

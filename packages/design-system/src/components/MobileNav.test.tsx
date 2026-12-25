@@ -25,7 +25,7 @@ describe('MobileNav', () => {
         <Items />
       </MobileNav>,
     );
-    const trigger = screen.getByRole('button', { name: 'MENU' });
+    const trigger = screen.getByRole('button', { name: 'Menu' });
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
     expect(trigger.getAttribute('aria-haspopup')).toBe('dialog');
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -37,7 +37,7 @@ describe('MobileNav', () => {
         <Items />
       </MobileNav>,
     );
-    const trigger = screen.getByRole('button', { name: 'MENU' });
+    const trigger = screen.getByRole('button', { name: 'Menu' });
     fireEvent.click(trigger);
 
     const drawer = await screen.findByRole('dialog', { name: '[ Menu ]' });
@@ -149,7 +149,7 @@ describe('MobileNav', () => {
         <Items />
       </MobileNav>,
     );
-    const trigger = screen.getByRole('button', { name: 'MENU' });
+    const trigger = screen.getByRole('button', { name: 'Menu' });
     trigger.focus();
     fireEvent.click(trigger);
     const drawer = await screen.findByRole('dialog');

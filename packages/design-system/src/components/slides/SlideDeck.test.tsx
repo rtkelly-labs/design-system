@@ -34,24 +34,24 @@ describe('SlideDeck — uncontrolled (the existing behaviour)', () => {
 
   it('advances and wraps at the end', () => {
     deck();
-    fireEvent.click(screen.getByText(/NEXT/));
+    fireEvent.click(screen.getByText(/Next/));
     expect(shown()).toBe('BETA');
-    fireEvent.click(screen.getByText(/NEXT/));
+    fireEvent.click(screen.getByText(/Next/));
     expect(shown()).toBe('GAMMA');
-    fireEvent.click(screen.getByText(/NEXT/));
+    fireEvent.click(screen.getByText(/Next/));
     expect(shown()).toBe('ALPHA');
   });
 
   it('goes back, wrapping to the last slide from the first', () => {
     deck();
-    fireEvent.click(screen.getByText(/PREV/));
+    fireEvent.click(screen.getByText(/Prev/));
     expect(shown()).toBe('GAMMA');
   });
 
   it('still reports where it moved to', () => {
     const onSlideChange = vi.fn();
     deck({ onSlideChange });
-    fireEvent.click(screen.getByText(/NEXT/));
+    fireEvent.click(screen.getByText(/Next/));
     expect(onSlideChange).toHaveBeenCalledWith(1);
   });
 
@@ -75,7 +75,7 @@ describe('SlideDeck — controlled', () => {
     const onSlideChange = vi.fn();
     deck({ slide: 0, onSlideChange });
 
-    fireEvent.click(screen.getByText(/NEXT/));
+    fireEvent.click(screen.getByText(/Next/));
 
     expect(onSlideChange).toHaveBeenCalledWith(1);
     expect(shown()).toBe('ALPHA');
@@ -97,7 +97,7 @@ describe('SlideDeck — controlled', () => {
   it('reports a wrapped index rather than an out-of-range one', () => {
     const onSlideChange = vi.fn();
     deck({ slide: 2, onSlideChange });
-    fireEvent.click(screen.getByText(/NEXT/));
+    fireEvent.click(screen.getByText(/Next/));
     expect(onSlideChange).toHaveBeenCalledWith(0);
   });
 });
@@ -105,15 +105,15 @@ describe('SlideDeck — controlled', () => {
 describe('SlideDeck — chrome', () => {
   it('renders the control bar by default', () => {
     deck();
-    expect(screen.queryByText(/NEXT/)).not.toBeNull();
-    expect(screen.queryByText(/SLIDE 01/)).not.toBeNull();
+    expect(screen.queryByText(/Next/)).not.toBeNull();
+    expect(screen.queryByText(/Slide 01/)).not.toBeNull();
   });
 
   it('drops the control bar when chrome is off, keeping the slide', () => {
     deck({ chrome: false, slide: 1 });
     expect(shown()).toBe('BETA');
-    expect(screen.queryByText(/NEXT/)).toBeNull();
-    expect(screen.queryByText(/SLIDE/)).toBeNull();
+    expect(screen.queryByText(/Next/)).toBeNull();
+    expect(screen.queryByText(/Slide/)).toBeNull();
   });
 
   it('leaves arrow keys to a focused text input', () => {
@@ -149,7 +149,7 @@ describe('SlideDeck — edges', () => {
     // Previously `prevSlide` sent the index to -1 here, which indexed nothing.
     const onSlideChange = vi.fn();
     render(<SlideDeck onSlideChange={onSlideChange}>{[]}</SlideDeck>);
-    fireEvent.click(screen.getByText(/PREV/));
+    fireEvent.click(screen.getByText(/Prev/));
     expect(onSlideChange).not.toHaveBeenCalled();
   });
 
@@ -159,7 +159,7 @@ describe('SlideDeck — edges', () => {
     // though `React.Children.count` handles one fine. Widening that type is a
     // separate change and not what this issue is about.
     render(<SlideDeck>{[<div key="only">ONLY</div>]}</SlideDeck>);
-    fireEvent.click(screen.getByText(/NEXT/));
+    fireEvent.click(screen.getByText(/Next/));
     expect(screen.queryByText('ONLY')).not.toBeNull();
   });
 });
