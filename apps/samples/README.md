@@ -7,7 +7,7 @@ an npm consumer gets it ([ADR 0013](../../packages/design-system/docs/adr/0013-s
 
 | Sample | Source |
 |---|---|
-| Kanban board, Inbox, Settings, Configuration, Calendar, Editor workbench | this app (`src/apps/`) |
+| Kanban board, Inbox, Settings, Configuration, Calendar, Editor workbench, Blog, Generated backgrounds | this app (`src/apps/`) |
 | SaaS landing page, Observability console, Review report, Pull request review | compositions the package exports |
 
 ## Quick start

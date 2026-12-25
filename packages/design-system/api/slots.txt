@@ -149,6 +149,7 @@ flow-diagram	FlowDiagram
 freshness-indicator	FreshnessIndicator
 freshness-indicator-dot	FreshnessIndicator
 gantt-chart	GanttChart
+generated-background	GeneratedBackground
 glyph	Glyph
 hero	Hero
 hero-actions	Hero

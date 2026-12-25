@@ -75,6 +75,10 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-content-tag--row', snapshot: 'tag-row.png' },
   { id: 'components-content-brackettext--emphasis', snapshot: 'brackettext-emphasis.png' },
   { id: 'components-layout-divider--patterns', snapshot: 'divider-patterns.png' },
+  // Generated backgrounds: one behind text, and a gallery of a family. Stills, so
+  // the pictures are the same every time.
+  { id: 'components-layout-generatedbackground--default', snapshot: 'generatedbackground-default.png' },
+  { id: 'components-layout-generatedbackground--isometric', snapshot: 'generatedbackground-isometric.png', fullPage: true },
   { id: 'components-layout-pagetitle--with-subtitle', snapshot: 'pagetitle-with-subtitle.png' },
   { id: 'components-layout-pageheader--with-children', snapshot: 'pageheader-with-children.png' },
   { id: 'components-content-noteblock--all-types', snapshot: 'noteblock-all-types.png' },
