@@ -16,6 +16,11 @@ and how strong. The pen owns the Roles. There are two:
    and needs no script.
 2. **One draws on a 2D context.** Asked to move, the same scene is played on a canvas laid over the still.
 
+**The SVG is the reference** (owner, 2026-12). The same generator, seed, options and moment give the same SVG, and the
+canvas has to match it: `pnpm test:backgrounds` compares the two for every background, through the loop, on both Levels
+and at a ratio of 1 and 2. Each has its own use. The SVG is for stills, server rendering, no script, reduced motion,
+export and social images; the canvas is for motion. Neither replaces the other.
+
 **The canvas is drawn in a worker**, one for the page. Where a worker is refused the page runs the same code.
 
 **What a page can afford is shared.** With a GPU, 30 frames a second and up to 2560×1440 pixels between every
@@ -26,7 +31,9 @@ the picture until that mark passes loses the quiet ones, so strengths are compre
 palette. `legibility.test.ts` holds it.
 
 **Each background has its own default brightness, for dark and for light.** It is measured from how far the marks stand
-off the bare ground and how much of the ground they cover. `pnpm backgrounds:calibrate` writes it.
+off the bare ground and how much of the ground they cover. `pnpm backgrounds:calibrate` writes it, from fixed seeds and moments, so it is repeatable.
+`--impact` prints what another density or brightness would do. A default holds at any density: the loudest is 12% over
+its target, and no more than 0.31% of a frame leaves `text.secondary` under 4.5:1.
 
 ## Why, in numbers
 
@@ -58,9 +65,14 @@ they draw more: real contours, and ground to the edges of the frame.
 - **Not measured: a real GPU, a phone, Firefox and Safari.** A GPU should make the canvas cheaper still, since the
   copying it saves is most of the cost here.
 
+Eight `iso-terrain` at once at a ratio of 2 (`pnpm backgrounds:bench --tiles 8 --dpr 2`): 0% of the page's frames were
+late, and 57% when the same drawings were handed to `innerHTML`.
+
 ## Consequences
 
 - A generator with a name the worker does not know can be shown still but not played.
 - A bundler has to follow `new Worker(new URL(…, import.meta.url))`. Vite, webpack 5 and Turbopack do.
+- The same SVG on every machine is tested between Node and Chromium, which share an engine. Another engine may round the
+  last digit of a sine differently, which could move a point by a tenth of a unit.
 - After changing how one looks, run `pnpm backgrounds:calibrate`. It needs a browser, so CI does not check it.
 - The review of each one is in [`generated-backgrounds.md`](../generated-backgrounds.md).

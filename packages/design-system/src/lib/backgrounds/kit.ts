@@ -70,10 +70,9 @@ export function noise(x: number, y: number, seed: number): number {
 
 /* Disorder: hashed from position, so asking for none does not shift the random stream. */
 
-export const scramble = (x: number, y: number, salt: number): number => {
-  const n = Math.sin(x * 12.9898 + y * 78.233 + salt * 43.7585) * 43758.5453;
-  return (n - Math.floor(n)) * 2 - 1;
-};
+/** -1 to 1. */
+export const scramble = (x: number, y: number, salt: number): number =>
+  hash(Math.round(x), Math.round(y), salt) * 2 - 1;
 
 /** Order at the top of the frame, giving way towards the bottom. */
 export const disorderAt = (o: SceneOptions, y: number): number =>

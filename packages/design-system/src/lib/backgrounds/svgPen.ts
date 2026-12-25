@@ -19,17 +19,23 @@ class PathData implements Trace {
     this.d += `L${n(x)} ${n(y)}`;
   }
   arc(x: number, y: number, radius: number, start: number, end: number, counterclockwise = false): void {
-    const r = n(radius);
     if (Math.abs(end - start) >= TAU - 1e-9) {
-      // One arc command cannot close a circle: its ends coincide and it draws nothing.
-      // Two halves, there and back, written from where the pen already is.
+      // Two halves, there and back. The radius is left far too small on purpose:
+      // SVG scales it up to fit, which puts the centre exactly half way. Given
+      // the true one, a chord a rounding short of it moves the centre by several units.
       const dx = n(-2 * Math.cos(start) * radius);
       const dy = n(-2 * Math.sin(start) * radius);
-      this.d += `a${r} ${r} 0 1 1 ${dx} ${dy}a${r} ${r} 0 1 1 ${-dx || 0} ${-dy || 0}`;
+      this.d += `a.1 .1 0 1 1 ${dx} ${dy}a.1 .1 0 1 1 ${-dx || 0} ${-dy || 0}`;
       return;
     }
     const swept = (((counterclockwise ? start - end : end - start) % TAU) + TAU) % TAU;
-    this.d += `A${r} ${r} 0 ${swept > Math.PI ? 1 : 0} ${counterclockwise ? 0 : 1} ${n(x + Math.cos(end) * radius)} ${n(y + Math.sin(end) * radius)}`;
+    // A quarter turn at most to a piece, for the same reason: rounding is worst near a half.
+    const pieces = Math.max(1, Math.ceil(swept / (Math.PI / 2) - 1e-9));
+    const r = n(radius);
+    for (let i = 1; i <= pieces; i++) {
+      const a = start + ((counterclockwise ? -swept : swept) * i) / pieces;
+      this.d += `A${r} ${r} 0 0 ${counterclockwise ? 0 : 1} ${n(x + Math.cos(a) * radius)} ${n(y + Math.sin(a) * radius)}`;
+    }
   }
   closePath(): void {
     this.d += 'Z';
