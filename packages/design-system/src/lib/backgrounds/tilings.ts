@@ -36,7 +36,12 @@ export function hexagons(width: number, height: number, size: number): Cell[] {
   return cells;
 }
 
-/** Equilateral triangles of side `size`, alternating up and down. */
+/**
+ * Equilateral triangles of side `size`, alternating up and down.
+ *
+ * A pair is offset by half a side, and so is each row from the last. Without
+ * either the two orientations land on each other and make stars.
+ */
 export function triangles(width: number, height: number, size: number): Cell[] {
   const h = (size * SQRT3) / 2;
   const rows = Math.ceil(height / h) + 1;
@@ -44,9 +49,9 @@ export function triangles(width: number, height: number, size: number): Cell[] {
   const cells: Cell[] = [];
   for (let row = -1; row < rows; row++) {
     const y = row * h;
-    for (let col = -2; col < cols; col++) {
-      const x = Math.floor(col / 2) * size;
+    for (let col = -3; col < cols; col++) {
       const flipped = (col & 1) === 1;
+      const x = (col / 2) * size + (row & 1 ? size / 2 : 0);
       cells.push({
         x: x + size / 2,
         y: flipped ? y + h / 3 : y + (2 * h) / 3,
