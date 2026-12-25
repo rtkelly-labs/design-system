@@ -1,51 +1,54 @@
-import { centre, chance, lerp, line, range, seeded, swing, TAU } from '../kit';
+import { centre, lerp, line, range, seeded, TAU } from '../kit';
+import { farCorner } from '../sunflower';
 import { defineBackground } from '../types';
+
+const LEVELS = 6;
 
 export const radialDashesBackground = defineBackground({
   name: 'radial-dashes',
   label: 'Radial Dashes',
-  description: 'A dense band of short radial ticks, with the middle left open.',
+  description: 'Rings of short ticks with a beam going round them, like a radar screen.',
   family: 'radial',
-  pace: 0.7,
+  pace: 0.8,
   strokeWidth: 1.5,
   weight: { backdrop: { dark: 1, light: 1 }, art: { dark: 1, light: 1 } },
   sample: (o) => {
     const rng = seeded(o.seed);
-    const reach = Math.min(o.width, o.height) * 0.62;
-    const rings = Math.round(lerp(5, 10, o.density));
-    const dashes: { angle: number; r: number; half: number; tone: number; phase: number; hot: boolean }[] = [];
-    for (let i = 0; i < rings; i++) {
-      const at = lerp(0.42, 1.12, (i / (rings - 1)) ** 0.6);
-      const phase = range(rng, 0, TAU);
-      const offset = range(rng, 0, TAU);
-      const count = Math.max(6, Math.round((TAU * at * reach) / lerp(34, 28, o.density)));
+    const [cx, cy] = centre(o);
+    const inner = Math.min(o.width, o.height) * 0.2;
+    const gap = lerp(52, 28, o.density);
+    const ticks: { angle: number; r: number; half: number; echo: number }[] = [];
+    for (let ring = 0, r = inner; r < farCorner(cx, cy, o.width, o.height) + gap; r += gap, ring++) {
+      const count = Math.round((TAU * r) / lerp(34, 22, o.density));
       for (let k = 0; k < count; k++) {
-        dashes.push({
-          angle: offset + (k / count) * TAU,
-          r: at * reach,
-          half: reach * range(rng, 0.028, 0.05),
-          tone: (at - 0.42) / 0.7,
-          phase,
-          hot: chance(rng, 0.07 + o.density * 0.08),
-        });
+        const angle = ((k + (ring % 2) * 0.5) / count) * TAU;
+        const x = cx + Math.cos(angle) * r;
+        const y = cy + Math.sin(angle) * r;
+        if (x < -gap || y < -gap || x > o.width + gap || y > o.height + gap) continue;
+        // Some ticks hold the light for longer, as things on a radar do.
+        ticks.push({ angle, r, half: gap * 0.26, echo: rng() < 0.08 ? range(rng, 2, 3) : 1 });
       }
     }
-    return { dashes, reach };
+    return { ticks, start: range(rng, 0, TAU), far: farCorner(cx, cy, o.width, o.height) };
   },
-  draw: (pen, { dashes, reach }, t, o) => {
+  // Every tick stays where it is. The beam is only how lately each was lit.
+  draw: (pen, { ticks, start, far }, t, o) => {
     const [cx, cy] = centre(o);
-    for (const d of dashes) {
-      const a = d.angle + ((0.11 * reach) / d.r) * swing(t, 1, d.phase);
-      const r = d.r * (1 + 0.045 * Math.sin(d.angle * 4 + t * TAU * 2));
-      const ux = Math.cos(a);
-      const uy = Math.sin(a);
-      line(
-        pen.stroke(d.tone, d.hot ? 0.92 : 0.34, o.strokeWidth * (d.hot ? 2.4 : 1)),
-        cx + ux * (r - d.half),
-        cy + uy * (r - d.half),
-        cx + ux * (r + d.half),
-        cy + uy * (r + d.half),
-      );
+    const beam = start + t * TAU;
+    const levels: (typeof ticks)[] = Array.from({ length: LEVELS }, () => []);
+    for (const tick of ticks) {
+      const since = ((((beam - tick.angle) % TAU) + TAU) % TAU) / TAU;
+      levels[Math.min(LEVELS - 1, Math.floor(Math.exp((-since * 5.5) / tick.echo) * LEVELS))]!.push(tick);
     }
+    levels.forEach((lit, i) => {
+      const u = i / (LEVELS - 1);
+      const trace = pen.stroke(1 - u, 0.24 + 0.66 * u, o.strokeWidth * (0.7 + 0.7 * u));
+      for (const { angle, r, half } of lit) {
+        const ux = Math.cos(angle);
+        const uy = Math.sin(angle);
+        const long = half * (1 + (0.4 * r) / far);
+        line(trace, cx + ux * (r - long), cy + uy * (r - long), cx + ux * (r + long), cy + uy * (r + long));
+      }
+    });
   },
 });
