@@ -1,61 +1,64 @@
-import { centre, cycles, lerp, noise, polygon, range, seeded, TAU, wave } from '../kit';
+import { centre, lerp, noise, range, seeded, TAU } from '../kit';
+import { farCorner } from '../sunflower';
 import { defineBackground } from '../types';
+
+/** Rings of tunnel before it repeats. */
+const LAP = 30;
 
 export const polarMeshBackground = defineBackground({
   name: 'polar-mesh',
   label: 'Polar Mesh',
-  description: 'A net of rings and spokes, dented and swelling as it turns.',
+  description: 'Down a dented tunnel of wire, its rings coming out of the dark.',
   family: 'radial',
-  pace: 0.5,
+  pace: 0.3,
+  strokeWidth: 1.5,
   weight: { backdrop: { dark: 1, light: 1 }, art: { dark: 1, light: 1 } },
   sample: (o) => {
     const rng = seeded(o.seed);
-    const rings = Math.round(lerp(9, 17, o.density));
-    const spokes = Math.round(lerp(30, 54, o.density));
-    const ox = range(rng, -40, 40);
-    const oy = range(rng, -40, 40);
+    const spokes = Math.round(lerp(28, 64, o.density));
     const seed = Math.floor(range(rng, 1, 9999));
-    const spinRoll = rng();
-    const rippleRoll = rng();
-    // The dents belong to the net, so they are sampled once and only turned.
-    const dents = Array.from({ length: rings }, (_, j) =>
-      Array.from({ length: spokes }, (_, i) => {
+    const ox = range(rng, -40, 40);
+    // Sampled round the ring and round the lap, so neither has a seam.
+    const dents = Array.from({ length: LAP }, (_, ring) => {
+      const lap = (ring / LAP) * TAU;
+      return Array.from({ length: spokes }, (_, i) => {
         const a = (i / spokes) * TAU;
-        return noise(ox + 1.15 * Math.cos(a), oy + 1.15 * Math.sin(a) + j * 0.3, seed) - 0.5;
-      }),
-    );
-    return {
-      dents,
-      spokes,
-      spin: cycles(spinRoll, 2),
-      ripples: cycles(rippleRoll, 3) + 1,
-      travel: cycles(rippleRoll * 7, 2),
-    };
+        return noise(ox + 1.3 * Math.cos(a) + 1.7 * Math.cos(lap), 1.3 * Math.sin(a) + 1.7 * Math.sin(lap), seed) - 0.5;
+      });
+    });
+    return { dents, spokes, turn: range(rng, 0, TAU), rings: Math.round(lerp(12, 24, o.density)) };
   },
-  draw: (pen, { dents, spokes, spin, ripples, travel }, t, o) => {
+  draw: (pen, { dents, spokes, turn, rings }, t, o) => {
     const [cx, cy] = centre(o);
-    const reach = Math.hypot(o.width, o.height) * 0.44;
-    const step = reach / dents.length;
-    const net = dents.map((ring, j) => {
-      const base = step * (j + 1);
-      const swell = (wave(base / reach, t, ripples, travel) - 0.5) * 2;
-      const amp = step * 0.62 * Math.min(1, (j + 1) / 3);
+    const inner = Math.min(o.width, o.height) * 0.07;
+    // Each ring is a fixed ratio larger than the last, which is what depth looks like head on.
+    const ratio = (farCorner(cx, cy, o.width, o.height) * 1.35) / inner;
+    const travelled = t * LAP;
+    const first = Math.floor(travelled);
+    let behind: number[] = [];
+    for (let j = 0; j <= rings; j++) {
+      const depth = (j + travelled - first) / rings;
+      const base = inner * ratio ** depth;
+      const ring = dents[(((first - j) % LAP) + LAP) % LAP]!;
       const points: number[] = [];
       ring.forEach((dent, i) => {
-        const r = base + amp * (dent * 1.9 + swell * 0.8);
-        const a = (i / spokes) * TAU + t * TAU * spin;
-        points.push(cx + r * Math.cos(a), cy + r * Math.sin(a));
+        const a = turn + (i / spokes) * TAU;
+        const r = base * (1 + dent * 0.55);
+        points.push(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
       });
-      return points;
-    });
-    const spines = pen.stroke(0.5, 0.3, o.strokeWidth * 0.5);
-    for (let i = 0; i < spokes; i++) {
-      spines.moveTo(cx, cy);
-      for (const ring of net) spines.lineTo(ring[i * 2]!, ring[i * 2 + 1]!);
+      const seen = Math.min(1, depth * 4);
+      if (behind.length) {
+        const ties = pen.stroke(depth, 0.3 * seen, o.strokeWidth * 0.5);
+        for (let i = 0; i < points.length; i += 2) {
+          ties.moveTo(behind[i]!, behind[i + 1]!);
+          ties.lineTo(points[i]!, points[i + 1]!);
+        }
+      }
+      const trace = pen.stroke(depth, (0.35 + 0.35 * depth) * seen, o.strokeWidth * lerp(0.5, 1.1, depth));
+      trace.moveTo(points[0]!, points[1]!);
+      for (let i = 2; i < points.length; i += 2) trace.lineTo(points[i]!, points[i + 1]!);
+      trace.closePath();
+      behind = points;
     }
-    net.forEach((ring, j) => {
-      const depth = j / Math.max(1, net.length - 1);
-      polygon(pen.stroke(depth, lerp(0.75, 0.32, depth), o.strokeWidth * lerp(0.9, 0.4, depth)), ring);
-    });
   },
 });

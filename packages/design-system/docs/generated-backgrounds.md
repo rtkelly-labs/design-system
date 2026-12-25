@@ -37,3 +37,4 @@ background is a backdrop on Midnight, before and after.
 | `kaleidoscope` | Kept | Not symmetric: a heavy line here and there broke every reflection. | One wedge of tumbling slivers, reflected twelve times. | 0.39% → 0% |
 | `phyllotaxis` | Kept | Thousands of faint dashes with a muddled middle. | A seed head that grows outwards without end, new seeds starting at the centre. | 0.5% → 0% |
 | `spiral-dots` | **Remove?** | The loudest backdrop of all, and the same golden-angle packing as phyllotaxis. | Slimmer and quieter. Its middle still breaks up, and on a phone it is loose dashes. phyllotaxis does this better. | 24.83% → 0% |
+| `polar-mesh` | Kept | Wobbly rings that crossed, and spokes that pinched to a bright knot. | A dented tunnel of wire, its rings coming towards you out of a dark middle. | 1.75% → 0% |
