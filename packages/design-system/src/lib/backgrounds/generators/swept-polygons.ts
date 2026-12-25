@@ -1,8 +1,10 @@
-import { centre, lerp, line, polygon, range, seeded, TAU } from '../kit';
+import { centre, lerp, line, polygon, range, seeded, swing, TAU } from '../kit';
+import { farCorner } from '../sunflower';
 import { defineBackground } from '../types';
 
 const SIDES = 7;
-const SWEEPS = 120;
+/** A multiple of the sides, so a seventh of a turn lands every line on another. */
+const SWEEPS = 119;
 
 /** A point `s` of the way round a turned polygon, about the origin. */
 function rim(s: number, turn: number, r: number): [number, number] {
@@ -16,29 +18,29 @@ function rim(s: number, turn: number, r: number): [number, number] {
 export const sweptPolygonsBackground = defineBackground({
   name: 'swept-polygons',
   label: 'Swept Polygons',
-  description: 'Nested heptagons joined by fine lines that twist into moire.',
+  description: 'Nested heptagons joined by fine lines, twisting against each other into moire.',
   family: 'radial',
-  pace: 0.4,
+  pace: 0.35,
   density: 0.55,
   strokeWidth: 1,
   weight: { backdrop: { dark: 1, light: 1 }, art: { dark: 1, light: 1 } },
   sample: (o) => {
     const rng = seeded(o.seed);
-    const count = Math.round(lerp(4, 7, o.density));
-    return Array.from({ length: count }, (_, i) => {
-      rng();
-      return {
-        radius: lerp(0.22, 1, (i / (count - 1)) ** 0.85),
-        phase: range(rng, 0, TAU),
-        spin: i % 2 ? -1 : 1,
-      };
-    });
+    const count = Math.round(lerp(5, 9, o.density));
+    const way = rng() < 0.5 ? -1 : 1;
+    return Array.from({ length: count }, (_, i) => ({
+      radius: 0.14 * (1.12 / 0.14) ** (i / (count - 1)),
+      // Each is turned from the last by less than half a side. Turned right round,
+      // the lines between two would all cross at one bright point.
+      twist: way * (i % 2 ? 1 : -1) * range(rng, 0.25, 0.5),
+      phase: range(rng, 0, TAU),
+    }));
   },
   draw: (pen, rings, t, o) => {
     const [cx, cy] = centre(o);
-    const reach = Math.min(o.width, o.height) * 0.6;
+    const reach = farCorner(cx, cy, o.width, o.height);
     const last = Math.max(1, rings.length - 1);
-    const turns = rings.map((ring) => ring.phase + t * TAU * ring.spin);
+    const turns = rings.map((ring) => (t * TAU) / SIDES + ring.twist + 0.3 * swing(t, 1, ring.phase));
     rings.forEach((ring, i) => {
       const r = ring.radius * reach;
       const corners: number[] = [];

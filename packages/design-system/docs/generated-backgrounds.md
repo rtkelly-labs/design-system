@@ -40,3 +40,4 @@ background is a backdrop on Midnight, before and after.
 | `polar-mesh` | Kept | Wobbly rings that crossed, and spokes that pinched to a bright knot. | A dented tunnel of wire, its rings coming towards you out of a dark middle. | 1.75% → 0% |
 | `spiral-mesh` | Kept | Jittered corners made it look broken, round another bright knot. | Two clean sets of spirals winding opposite ways, crossing in diamonds. | 1.9% → 0.01% |
 | `rose-curve` | Kept | A flower sitting in the middle, every petal crossing at one point. | One petalled curve repeated with a small shift, like banknote engraving, filling the frame. | 0.64% → 0% |
+| `swept-polygons` | Kept | Polygons turned right round each other, so the lines between flared at the centre, and it stopped short of the edges. | The twist is kept under half a side and the polygons run to the corners. | 0.92% → 0.01% |
