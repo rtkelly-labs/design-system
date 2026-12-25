@@ -35,9 +35,9 @@ to keep on screen.**
    disclosure over `inert` content, not a dialog, and it does the same thing whichever chrome the
    page has.
 6. **Colour is place.** Each group of destinations has one of the three accents, and the corner
-   wears the current group's. Its mark is the index drawn small, three bars, and the bar in the
-   current group's place is the long one, in that colour. The cell round it is the same size, in the
-   same spot, on every page. In the index the accent is the group's heading, lit on `midnight` and
+   wears the current group's. Its mark is the index drawn small, a long bar over two short
+   ones, and the long one takes that colour. The cell round it is the same size, in the same spot, on
+   every page. In the index the accent is the group's heading, lit on `midnight` and
    hatched on `sketch`. Intents are kept for what needs acting on, as filled notes in the index.
 7. **The index presents every entry one way.** Entries carry facts: an icon, a description, a note.
    The shell's `show` picks which of them appear, or `renderDetail` draws one thing of the

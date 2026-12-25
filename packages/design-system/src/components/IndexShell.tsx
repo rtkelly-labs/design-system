@@ -163,8 +163,8 @@ const shell = recipe({
       + 'border-edge-strong bg-surface-base text-content-primary hover:text-content-inverse aria-expanded:text-content-inverse '
       + 'hover:outline-current! aria-expanded:outline-current! [--ds-focus-offset:-6px]',
     /*
-     * The mark is the index, small: three groups, and the one you are in is the
-     * long one, in its colour. Open, the same bars cross. They are borders and
+     * The mark is the index, small: a heading over its entries. The heading is
+     * in the colour of the group you are in. Open, the same bars cross. They are borders and
      * not backgrounds, which forced colours would take away.
      */
     mark: 'flex w-6.5 flex-col gap-1',
@@ -174,7 +174,7 @@ const shell = recipe({
       + 'group-aria-expanded/corner:first:translate-y-2.25 group-aria-expanded/corner:first:rotate-45 '
       + 'group-aria-expanded/corner:nth-2:opacity-0 '
       + 'group-aria-expanded/corner:last:-translate-y-2.25 group-aria-expanded/corner:last:-rotate-45',
-    here: 'w-full',
+    here: '',
     index: 'absolute inset-y-0 left-0 flex w-[min(100%-4.5rem,44rem)] flex-col',
     searchRow: 'flex h-14 shrink-0 pr-6 pl-14',
     // One row with the corner beside it, with its outline inside: the window's edge would cut one drawn round it.
@@ -648,9 +648,6 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
   // The colour of where you are.
   const accent = here?.accent ?? 'primary';
   const styles = shell({ open, accent });
-  // Which of the corner's three bars that is: the first, the last, or one between.
-  const at = here ? coloured.indexOf(here) : -1;
-  const place = at > 0 ? (at === coloured.length - 1 && at > 1 ? 2 : 1) : at;
   const hasFooter = settings.length + facts.length > 0;
 
   const foundState = (item: IndexShellItem) => {
@@ -768,7 +765,9 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         onClick={() => setOpen(!open)}
       >
         <span aria-hidden="true" className={styles.mark()}>
-          {[0, 1, 2].map((row) => <span key={row} className={styles.stroke({ class: row === place && styles.here() })} />)}
+          <span className={styles.stroke({ class: ['w-full', here && styles.here()] })} />
+          <span className={styles.stroke()} />
+          <span className={styles.stroke()} />
         </span>
       </button>
 
