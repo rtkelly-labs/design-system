@@ -1,6 +1,8 @@
 'use client';
 
-import { forwardRef, useCallback, useEffect, useId, useMemo, useRef, useState, type HTMLAttributes, type KeyboardEvent } from 'react';
+import { forwardRef, useCallback, useId, useMemo, useState, type HTMLAttributes, type KeyboardEvent } from 'react';
+import { useControllableState } from '../hooks/useControllableState';
+import { useRovingFocus } from '../hooks/useRovingFocus';
 import { cn, recipe } from '../lib/recipe';
 import {
   formatServiceCount,
@@ -96,17 +98,6 @@ function describeNode(node: ServiceNode, inbound: number, outbound: number, over
   ].join(', ');
 }
 
-/** A value that is controlled when the prop is defined, and owned here otherwise. */
-function useControllable<T>(value: T | undefined, initial: T, onChange?: (next: T) => void): [T, (next: T) => void] {
-  const [owned, setOwned] = useState(initial);
-  const current = value === undefined ? owned : value;
-  const set = useCallback((next: T) => {
-    if (value === undefined) setOwned(next);
-    onChange?.(next);
-  }, [value, onChange]);
-  return [current, set];
-}
-
 interface Box { x: number; y: number; width: number; height: number }
 function overlaps(a: Box, b: Box): boolean {
   return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
@@ -192,7 +183,7 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
   const outboundOf = useCallback((id: string) => graph.edges.filter((edge) => edge.from === id && edge.to !== id), [graph]);
   const over = useCallback((node: ServiceNode) => rate(node.errors, node.requests) > errorThreshold, [errorThreshold]);
 
-  const [selectedRaw, setSelectedId] = useControllable<string | null>(selectedProp, defaultSelectedId, onSelectedChange);
+  const [selectedRaw, setSelectedId] = useControllableState<string | null>(selectedProp, defaultSelectedId, onSelectedChange);
   const selectedId = selectedRaw !== null && placedById.has(selectedRaw) ? selectedRaw : null;
   const neighbourhood = useMemo(() => {
     if (!selectedId) return null;
@@ -205,22 +196,9 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
   }, [graph, selectedId]);
 
   // Roving tabindex over the boxes, in layer order.
-  const [activeId, setActiveId] = useState<string | null>(null);
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [hoveredEdge, setHoveredEdge] = useState<string | null>(null);
-  const focusId = activeId && placedById.has(activeId) ? activeId : (selectedId ?? layout.nodes[0]?.id ?? null);
-  const nodeRefs = useRef(new Map<string, SVGGElement>());
-  const pendingFocus = useRef(false);
-  useEffect(() => {
-    if (!pendingFocus.current || !focusId) return;
-    pendingFocus.current = false;
-    nodeRefs.current.get(focusId)?.focus();
-  }, [focusId]);
-  const moveTo = (id: string | undefined) => {
-    if (!id) return;
-    pendingFocus.current = true;
-    setActiveId(id);
-  };
+  const { tabStop, moveTo, itemProps } = useRovingFocus<SVGGElement>((activeId) => activeId && placedById.has(activeId) ? activeId : (selectedId ?? layout.nodes[0]?.id ?? null));
 
   const layerNodes = useMemo(() => {
     const layers: ServiceGraphLayoutNode[][] = Array.from({ length: layout.layers }, () => []);
@@ -375,10 +353,12 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
               const dimmed = neighbourhood !== null && !neighbourhood.has(placed.id);
               const inbound = inboundOf(placed.id).length;
               const outbound = outboundOf(placed.id).length;
+              const roving = itemProps(placed.id);
               return (
                 <g
                   key={placed.id}
-                  ref={(element) => { if (element) nodeRefs.current.set(placed.id, element); else nodeRefs.current.delete(placed.id); }}
+                  {...roving}
+                  tabIndex={placed.id === tabStop ? 0 : -1}
                   data-slot="service-map-node"
                   data-service={placed.id}
                   data-kind={kind}
@@ -387,12 +367,11 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
                   role="button"
                   aria-pressed={isSelected}
                   aria-label={describeNode(node, inbound, outbound, flaggedNode)}
-                  tabIndex={placed.id === focusId ? 0 : -1}
                   transform={`translate(${placed.x} ${placed.y})`}
                   opacity={dimmed ? DIM : undefined}
                   className={styles.node()}
-                  onFocus={() => { setActiveId(placed.id); setFocusedId(placed.id); }}
-                  onBlur={() => setFocusedId((current) => (current === placed.id ? null : current))}
+                  onFocus={(event) => { roving.onFocus(event); setFocusedId(placed.id); }}
+                  onBlur={(event) => { roving.onBlur(event); setFocusedId((current) => (current === placed.id ? null : current)); }}
                   onClick={() => setSelectedId(placed.id)}
                   onKeyDown={(event) => onKeyDown(event, placed)}
                 >
