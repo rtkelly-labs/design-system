@@ -293,7 +293,7 @@ function IndexShellPlate({ open = false }: { open?: boolean }) {
       settings={[{ label: 'Theme', value: 'sketch', choices: [{ value: 'midnight', label: 'Midnight' }, { value: 'sketch', label: 'Sketch' }], onValueChange: () => {} }]}
       facts={[{ label: 'Signed in', value: 'Ada' }]}
       // A closed shell prints its page alone; the plate is of the shell, so it keeps what the screen shows.
-      className={open ? 'h-80' : 'h-36 print:h-36 print:overflow-hidden print:[&>[data-slot=index-shell-corner]]:flex'}
+      className={open ? 'h-80' : 'h-36 print:h-36 print:overflow-hidden print:[&>[data-slot=index-shell-corner]]:flex! print:[&_[data-slot=shell-page-header]]:pl-16'}
     >
       <ShellPage title="Orders" count={28} titlePlacement="content" layout="panes">
         <ShellPageTitle />
@@ -416,9 +416,9 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'WorkingLine', group: 'Feedback', height: 40, layout: 'side', states: fromStories(WorkingLineStories, ['States']) },
   { component: 'Skeleton', group: 'Feedback', height: 64, layout: 'side', states: fromStories(SkeletonStories, ['Shapes']) },
   { component: 'EmptyState', group: 'Feedback', height: 65, layout: 'side', states: fromStories(EmptyStateStories, ['EmptySearchResult']) },
-  { component: 'NotFoundPage', rungs: ['sketch'], group: 'Feedback', height: 86, layout: 'stack', states: fromStories(NotFoundPageStories, ['Standalone']) },
-  { component: 'ServerErrorPage', rungs: ['sketch'], group: 'Feedback', height: 86, layout: 'stack', states: fromStories(ServerErrorPageStories, ['Standalone']) },
-  { component: 'StatusPage', rungs: ['sketch'], group: 'Feedback', height: 86, layout: 'stack', states: fromStories(StatusPageStories, ['Maintenance']) },
+  { component: 'NotFoundPage', rungs: ['sketch'], group: 'Feedback', height: 87, layout: 'stack', states: fromStories(NotFoundPageStories, ['Standalone']) },
+  { component: 'ServerErrorPage', rungs: ['sketch'], group: 'Feedback', height: 87, layout: 'stack', states: fromStories(ServerErrorPageStories, ['Standalone']) },
+  { component: 'StatusPage', rungs: ['sketch'], group: 'Feedback', height: 87, layout: 'stack', states: fromStories(StatusPageStories, ['Maintenance']) },
   { component: 'ChartTooltip', group: 'Data display', height: 34, layout: 'side', states: fromStories(ChartTooltipStories, ['Primary']) },
   { component: 'BarChart', group: 'Data display', height: 126, layout: 'side', states: [...fromStories(BarChartStories, ['Vertical']), custom('responsive', () => (<div style={{ height: 280 }}><BarChart responsive data={[{ label: 'Mon', value: 4 }, { label: 'Tue', value: 7 }, { label: 'Wed', value: 5 }]} /></div>))] },
   // The observability set (#407). Each plate is the component's static baseline story.
