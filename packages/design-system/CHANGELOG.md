@@ -31,6 +31,9 @@ about the application are its footer: a status bar with a mouse on a wide screen
 bottom left for touch or with `footer="corner"`. A page adds to the index with a `ShellPanel`: its own links,
 actions and content, for as long as it is mounted. `useIndexShell` opens and closes the index from inside. `AppShell` is unchanged.
 
+`TableOfContents` and `useActiveHeading` follow the page when an element scrolls and not the window, as in
+`IndexShell`. Before, the last heading was always marked.
+
 **Capitals are now a statement or a stamp**, and everything else is in sentence case
 ([ADR 0015](./docs/adr/0015-capitals-are-a-statement-or-a-stamp.md)). Page titles, tags, statuses, column headings and the small label over
 a group keep them. Section headings, card and dialog titles, buttons, tabs, navigation, field labels, figure
@@ -42,6 +45,12 @@ The close control of `Popover`, `Modal`, `Drawer` and `Toast` is an icon that fi
 `×`, and is at least 44px on touch.
 
 New: `SegmentedControl`, one of a few ways to look at the same thing, in one frame.
+
+`CodeBlock` under `CodeTabs` has no bar of its own when all it would say is the language.
+
+In an article: a table's outer cells have their padding, a `Terminal` and the other figures no longer take the
+article's own code and caption styles, `TLDR` and `NoteBlock` have even space round their text, and on a narrow screen a
+heading's copy link is an icon at the end of the line and never a line of its own.
 
 New agent skill, `skills/design-taste`: how to compose a screen with the system and critique it from pictures.
 

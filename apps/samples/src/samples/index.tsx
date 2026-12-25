@@ -15,6 +15,8 @@ import KanbanBoard from '@/apps/kanban/board';
 import InboxApp from '@/apps/inbox/app';
 import RepositorySettings from '@/apps/settings/repository-settings';
 import CalendarApp from '@/apps/calendar/app';
+import BlogFrontPage from '@/apps/blog/front-page';
+import BlogPostPage, { BlogNotePage } from '@/apps/blog/post';
 import EditorWorkbench from '@/apps/editor/workbench';
 import BackgroundsApp from '@/apps/backgrounds/app';
 import AtomicLadder from '@/tiers/AtomicLadder';
@@ -56,6 +58,9 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
     </main>
   ),
   'pull-request': () => <PullRequestPage id="main-content" pullRequest={DEFAULT_PULL_REQUEST} />,
+  blog: () => <BlogFrontPage />,
+  'blog-post': () => <BlogPostPage />,
+  'blog-note': () => <BlogNotePage />,
   backgrounds: () => (
     <main id="main-content">
       <BackgroundsApp />
