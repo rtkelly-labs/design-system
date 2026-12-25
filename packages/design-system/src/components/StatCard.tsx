@@ -65,7 +65,7 @@ export function StatCard({
       )}
     >
       <div data-slot="statcard-header" className="flex justify-between items-start mb-2">
-        <span data-slot="statcard-label" data-shape="label" className={cn('font-mono text-xs font-bold uppercase tracking-normal @[14rem]:tracking-wider text-balance text-content-muted', shapeClass('label'))}>
+        <span data-slot="statcard-label" data-shape="label" className={cn('font-mono text-xs font-bold text-balance text-content-muted', shapeClass('label'))}>
           [ {title} ]
         </span>
         {Icon && <Icon className={cn('h-6 w-6', accentTextClass(accent))} />}

@@ -69,8 +69,8 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function
     onConfirm,
     title,
     children,
-    confirmLabel = 'CONFIRM',
-    cancelLabel = 'CANCEL',
+    confirmLabel = 'Confirm',
+    cancelLabel = 'Cancel',
     footer,
     className,
     ...props

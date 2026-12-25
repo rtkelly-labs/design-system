@@ -39,7 +39,7 @@ describe('ButtonGroup', () => {
   it('renders role="group"', () => {
     render(
       <ButtonGroup aria-label="Actions">
-        <Button>ONE</Button>
+        <Button>One</Button>
       </ButtonGroup>,
     );
     expect(screen.getByRole('group', { name: 'Actions' })).toBeDefined();
@@ -49,9 +49,9 @@ describe('ButtonGroup', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     render(
       <ButtonGroup>
-        <Button variant="tertiary">KEEP</Button>
-        <Button variant="danger">DELETE</Button>
-        <Button variant="tertiary">ALSO</Button>
+        <Button variant="tertiary">Keep</Button>
+        <Button variant="danger">Delete</Button>
+        <Button variant="tertiary">Also</Button>
       </ButtonGroup>,
     );
     expect(warn).not.toHaveBeenCalled();
@@ -61,9 +61,9 @@ describe('ButtonGroup', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     render(
       <ButtonGroup>
-        <Button>CANCEL</Button>
-        <Button variant="secondary">SAVE</Button>
-        <Button variant="danger">DELETE</Button>
+        <Button>Cancel</Button>
+        <Button variant="secondary">Save</Button>
+        <Button variant="danger">Delete</Button>
       </ButtonGroup>,
     );
     expect(warn).not.toHaveBeenCalled();
@@ -84,8 +84,8 @@ describe('ButtonGroup', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     render(
       <ButtonGroup>
-        <Button variant="primary">SAVE</Button>
-        <Button variant="primary">PUBLISH</Button>
+        <Button variant="primary">Save</Button>
+        <Button variant="primary">Publish</Button>
       </ButtonGroup>,
     );
     expect(warn.mock.calls.filter(([m]) => String(m).includes('primary Buttons'))).toHaveLength(1);
@@ -95,8 +95,8 @@ describe('ButtonGroup', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     render(
       <ButtonGroup>
-        <Button>CANCEL</Button>
-        <Button variant="primary">SAVE</Button>
+        <Button>Cancel</Button>
+        <Button variant="primary">Save</Button>
       </ButtonGroup>,
     );
     expect(warn).not.toHaveBeenCalled();

@@ -147,7 +147,7 @@ export function DocsHeader({
             aria-label="Search documentation"
           >
             <Search size={15} aria-hidden="true" />
-            <span className="docs-header-search-label">SEARCH</span>
+            <span className="docs-header-search-label">Search</span>
             {searchShortcut && (
               <kbd className="docs-header-kbd">{searchShortcut}</kbd>
             )}

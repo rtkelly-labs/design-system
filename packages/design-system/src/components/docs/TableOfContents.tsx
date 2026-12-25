@@ -39,7 +39,7 @@ export function TableOfContents({
   toc,
   fromDepth = 2,
   toDepth = 3,
-  label = 'ON THIS PAGE',
+  label = 'On this page',
   spy = true,
   className = '',
 }: TableOfContentsProps) {

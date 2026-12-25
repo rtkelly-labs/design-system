@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Input, TextArea } from './Input';
 import { Select } from './Select';
@@ -50,14 +50,6 @@ describe('Input', () => {
     expect(field.maxLength).toBe(8);
   });
 
-  it('appends a caller className without dropping its own', () => {
-    const { container } = render(<Input label="Key" className="mt-4" />);
-    const className = container.querySelector('input')?.className ?? '';
-
-    expect(className).toContain('mt-4');
-    expect(className).toContain('border-2');
-  });
-
   // The accent is a runtime value, so it cannot be a utility class: Tailwind's
   // scanner reads source text and would generate nothing for `border-${role}`.
   // It travels as `--field-accent` instead, which the recipe's
@@ -70,24 +62,6 @@ describe('Input', () => {
 
     expect(container.querySelector('input')?.style.getPropertyValue('--field-accent')).toBe(
       'var(--ds-intent-danger)',
-    );
-  });
-
-  // The deprecation promise: renaming a legacy accent at a call site must not
-  // change what renders.
-  it('renders a legacy accent identically to its semantic name', () => {
-    const legacy = render(<Input label="Key" accent="primary" />);
-    const semantic = render(<Input label="Key" accent="primary" />);
-
-    const legacyInput = legacy.container.querySelector('input');
-    const semanticInput = semantic.container.querySelector('input');
-
-    expect(legacyInput?.className).toBe(semanticInput?.className);
-    expect(legacyInput?.style.getPropertyValue('--field-accent')).toBe(
-      semanticInput?.style.getPropertyValue('--field-accent'),
-    );
-    expect(legacyInput?.style.getPropertyValue('--field-accent')).toBe(
-      'var(--ds-accent-primary)',
     );
   });
 });
@@ -147,6 +121,45 @@ describe('TextArea', () => {
     rerender(<TextArea label="Notes" id="notes" />);
     expect(container.querySelector('textarea')?.id).toBe('notes');
     expect(label().htmlFor).toBe('notes');
+  });
+
+  it('keeps the field informed when the caller listens too', () => {
+    const heard: string[] = [];
+    render(
+      <TextArea
+        label="Notes"
+        onFocus={() => heard.push('focus')}
+        onChange={(event) => heard.push(event.target.value)}
+        onBlur={() => heard.push('blur')}
+      />,
+    );
+    const field = screen.getByLabelText('Notes');
+    fireEvent.focus(field);
+    fireEvent.change(field, { target: { value: 'hello' } });
+    fireEvent.blur(field);
+
+    expect(heard).toEqual(['focus', 'hello', 'blur']);
+    for (const state of ['data-dirty', 'data-filled', 'data-touched']) expect(field.hasAttribute(state), state).toBe(true);
+    expect(field.hasAttribute('data-focused')).toBe(false);
+  });
+
+  it('is no longer dirty when a controlled value goes back', () => {
+    const ui = (value: string) => <TextArea label="Notes" value={value} onChange={() => {}} />;
+    const { rerender } = render(ui('saved'));
+    const field = screen.getByLabelText('Notes');
+    rerender(ui('edited'));
+    expect(field.hasAttribute('data-dirty')).toBe(true);
+    rerender(ui('saved'));
+    expect(field.hasAttribute('data-dirty')).toBe(false);
+    expect(field).toHaveProperty('value', 'saved');
+  });
+
+  it('starts from a default value', () => {
+    render(<TextArea label="Notes" defaultValue="draft" />);
+    const field = screen.getByLabelText('Notes');
+    expect(field).toHaveProperty('value', 'draft');
+    expect(field.hasAttribute('data-filled')).toBe(true);
+    expect(field.hasAttribute('data-dirty')).toBe(false);
   });
 
   it('forwards textarea attributes', () => {

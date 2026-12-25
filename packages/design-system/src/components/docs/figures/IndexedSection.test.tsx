@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react';
-import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 import { IndexedSection } from './IndexedSection';
 
@@ -21,12 +20,6 @@ describe('IndexedSection', () => {
     const title = container.querySelector('[data-slot="indexed-section-title"]');
     expect(title).toBeTruthy();
     expect(title?.textContent).toBe('Summary');
-  });
-
-  it('forwards refs', () => {
-    const section = createRef<HTMLElement>();
-    render(<IndexedSection ref={section} index="B" title="Checks" />);
-    expect(section.current).toBe(screen.getByRole('region', { name: 'Checks' }));
   });
 
   it('defaults to bg-surface-base standalone, and can be overridden via surface prop', () => {

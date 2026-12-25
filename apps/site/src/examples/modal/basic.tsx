@@ -9,7 +9,7 @@ export default function BasicModal() {
   return (
     <>
       <Button variant="secondary" onClick={() => setOpen(true)}>
-        WHAT CHANGED
+        What changed
       </Button>
       <Modal isOpen={isOpen} onClose={() => setOpen(false)} title="Release 2026.38">
         <ul className="m-0 flex list-none flex-col gap-2 p-0 font-mono text-sm">
