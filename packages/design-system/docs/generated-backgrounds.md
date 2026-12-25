@@ -34,3 +34,4 @@ background is a backdrop on Midnight, before and after.
 | `radial-dashes` | Kept | Bright ticks at random, and empty corners. | Ticks hold still while a beam goes round them, like a radar screen, out to the corners. | 0.7% → 0% |
 | `broken-ring` | Kept | An object parked mid-frame, made of flat plates. | Whole tracks of true arcs in three widths, out to the corners. | 5.22% → 0% |
 | `orbit-rings` | Kept | Its beads gathered into clumps when it moved, inside a disc that stopped short of the frame. | Bodies on wide orbits that fill the frame, each with a trail, the inner ones quicker. | 0.86% → 0.08% |
+| `kaleidoscope` | Kept | Not symmetric: a heavy line here and there broke every reflection. | One wedge of tumbling slivers, reflected twelve times. | 0.39% → 0% |
