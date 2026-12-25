@@ -63,7 +63,7 @@ describe('the global :focus-visible outline', () => {
       // The rationale above names the utility it is guarding against, so skip
       // the comment lines that do the naming.
       .filter(({ line }) => !line.trimStart().startsWith('*'))
-      .filter(({ line }) => new RegExp(`(^|[\\s'"\`:])${suppressor}([\\s'"\`]|$)`).test(line))
+      .filter(({ line }) => new RegExp(`(^|[\\s'"\`:!])${suppressor}!?([\\s'"\`]|$)`).test(line))
       .map(({ file, number }) => `${path.relative(ROOT, file)}:${number}`);
 
     expect(offenders).toEqual([]);

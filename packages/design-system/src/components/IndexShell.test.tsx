@@ -364,11 +364,25 @@ describe('IndexShell', () => {
       expect(found()).toEqual(['Repairs']);
       type('presses queue');
       expect(found()).toEqual(['Queue']);
+      type('machine queue');
+      expect(found()).toEqual(['Queue']);
+      type('machine presses');
+      expect(found()).toEqual(['Presses']);
       type('presses');
       expect(found()).toEqual(['Presses']);
       fireEvent.keyDown(field(), { key: 'Enter' });
       expect(screen.getByRole('navigation', { name: 'Presses' })).toBeTruthy();
       expect((field() as HTMLInputElement).value).toBe('');
+    });
+
+    it('goes back to the search it was found by, which a search-only one needs to be there', () => {
+      renderShell({ defaultOpen: true, groups: groups.map((group) => ({ ...group, searchOnly: true })) });
+      fireEvent.change(field(), { target: { value: 'presses' } });
+      step();
+      expect((field() as HTMLInputElement).value).toBe('');
+      fireEvent.click(screen.getByRole('button', { name: 'Machine' }));
+      expect((field() as HTMLInputElement).value).toBe('presses');
+      expect(document.activeElement).toBe(entry('Presses'));
     });
 
     it('is left behind when the index closes', () => {

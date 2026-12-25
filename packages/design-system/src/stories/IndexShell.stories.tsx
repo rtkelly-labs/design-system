@@ -337,6 +337,8 @@ function NavigatingExample() {
         onClick={(event) => {
           event.preventDefault();
           onClick?.(event);
+          // One that would open another tab leaves this page as it is.
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           const next = ROUTED.flatMap((group) => group.items).find((item) => item.href === href);
           if (next) setActive(next.id);
         }}
