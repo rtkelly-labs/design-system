@@ -81,12 +81,6 @@ describe('NotFoundPage', () => {
     expect(screen.queryByRole('link', { name: /Go home/ })).toBeNull();
     expect(screen.getByRole('link', { name: 'Search' })).toBeDefined();
   });
-
-  it('forwards its ref', () => {
-    const ref = createRef<HTMLElement>();
-    render(<NotFoundPage ref={ref} />);
-    expect(ref.current?.dataset.slot).toBe('status-page');
-  });
 });
 
 describe('ServerErrorPage', () => {

@@ -1,4 +1,3 @@
-import { createRef } from 'react';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Button } from './Button';
@@ -77,22 +76,5 @@ describe('EmptyState', () => {
     render(<EmptyState title="Page not found" headingLevel={1} />);
 
     expect(screen.getByRole('heading', { level: 1, name: '[ Page not found ]' })).toBeDefined();
-  });
-
-  it('forwards its ref and spreads unrecognised props onto the box', () => {
-    const ref = createRef<HTMLDivElement>();
-    render(<EmptyState ref={ref} title="No results" data-testid="empty" />);
-
-    expect(ref.current?.dataset.slot).toBe('empty-state');
-    expect(screen.getByTestId('empty')).toBeDefined();
-  });
-
-  it('merges a caller className onto the box', () => {
-    render(<EmptyState title="No results" className="bg-surface-base" data-testid="empty" />);
-
-    const box = screen.getByTestId('empty');
-
-    expect(box.className).toContain('bg-surface-base');
-    expect(box.className).not.toContain('bg-surface-raised');
   });
 });

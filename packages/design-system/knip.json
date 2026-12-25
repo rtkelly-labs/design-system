@@ -6,13 +6,14 @@
     ".storybook/{main,preview}.ts",
     "scripts/*.mjs",
     "tests/*.ts",
+    "tests/exploration/*.ts",
     "*.config.{ts,mts,mjs}",
     "stryker-setup.ts"
   ],
   "project": [
     "src/**/*.{ts,tsx}",
     "scripts/**/*.mjs",
-    "tests/*.ts",
+    "tests/**/*.ts",
     ".storybook/**/*.ts"
   ],
   "ignoreDependencies": [

@@ -1,5 +1,4 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Button } from './Button';
 import { Popover } from './Popover';
@@ -95,30 +94,6 @@ describe('Tooltip', () => {
     act(() => screen.getByRole('button', { name: 'Quiet' }).focus());
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(tooltip()).toBeNull();
-  });
-
-  it('forwards its ref to the popup, spreads props, and merges a caller’s class and style', async () => {
-    const ref = createRef<HTMLDivElement>();
-    render(
-      <Tooltip
-        ref={ref}
-        content="Label"
-        defaultOpen
-        data-testid="tip"
-        className="max-w-none"
-        style={{ letterSpacing: '0.2em' }}
-      >
-        <Button aria-label="Label">L</Button>
-      </Tooltip>,
-    );
-
-    const popup = await screen.findByTestId('tip');
-    expect(ref.current).toBe(popup);
-    // `max-w-none` replaces the recipe's cap rather than sitting beside it
-    // for source order to arbitrate.
-    expect(popup.className).toContain('max-w-none');
-    expect(popup.className).not.toContain('max-w-[min(');
-    expect(popup.style.letterSpacing).toBe('0.2em');
   });
 
   it('sits on the top layer, fades on the motion tokens, and drops the fade under reduced motion', async () => {

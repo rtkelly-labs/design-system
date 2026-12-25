@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react';
-import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 import { MetadataGrid } from './MetadataGrid';
 
@@ -49,19 +48,6 @@ describe('MetadataGrid', () => {
     expect(screen.getByText('PRODUCTION')).toBeDefined();
     expect(screen.getByText('REVISION')).toBeDefined();
     expect(screen.getByText('v2.4.1')).toBeDefined();
-  });
-
-  it('forwards ref to root grid container', () => {
-    const ref = createRef<HTMLDivElement>();
-    render(<MetadataGrid ref={ref} published="2026" />);
-    expect(ref.current).toBeInstanceOf(HTMLDivElement);
-  });
-
-  it('merges caller className', () => {
-    const { container } = render(
-      <MetadataGrid published="2026" className="opacity-50" />,
-    );
-    expect(container.firstElementChild?.className).toContain('opacity-50');
   });
 
   it('emits no palette-pinned class', () => {

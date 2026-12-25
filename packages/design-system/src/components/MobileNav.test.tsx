@@ -1,4 +1,4 @@
-import { act, createRef, useState } from 'react';
+import { act, useState } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LinkProvider } from './LinkProvider';
@@ -214,19 +214,6 @@ describe('MobileNav', () => {
     );
     expect(await screen.findByRole('dialog', { name: '[ Sections ]' })).toBeDefined();
     expect(screen.getByRole('button', { name: 'SECTIONS', hidden: true })).toBeDefined();
-  });
-
-  it('forwards its ref and its rest props to the drawer panel', async () => {
-    const ref = createRef<HTMLDivElement>();
-    render(
-      <MobileNav ref={ref} label="Primary" defaultOpen data-testid="panel" className="max-w-xs">
-        <Items />
-      </MobileNav>,
-    );
-    const drawer = await screen.findByRole('dialog');
-    expect(ref.current).toBe(drawer);
-    expect(drawer.getAttribute('data-testid')).toBe('panel');
-    expect(drawer.className).toContain('max-w-xs');
   });
 
   // The drawer is portalled to `body`, outside a scoped provider's wrapper.

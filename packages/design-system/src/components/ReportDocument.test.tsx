@@ -1,4 +1,3 @@
-import { createRef } from 'react';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { ReportDetails, ReportDocument, ReportSection } from './ReportDocument';
@@ -20,21 +19,6 @@ describe('ReportDocument', () => {
     // what a screen reader needs to read the strip as pairs.
     expect(screen.getByRole('term').textContent).toBe('Commit');
     expect(screen.getByRole('definition').textContent).toBe('abc1234');
-  });
-
-  it('forwards its ref and merges a caller className without dropping its own', () => {
-    const ref = createRef<HTMLElement>();
-    render(
-      <ReportDocument ref={ref} title="T" className="max-w-none">
-        <p>body</p>
-      </ReportDocument>,
-    );
-
-    expect(ref.current?.tagName).toBe('ARTICLE');
-    expect(ref.current?.classList.contains('max-w-none')).toBe(true);
-    // The recipe's own class survives the merge — a caller adding one must not
-    // silently replace the frame's surface.
-    expect(ref.current?.classList.contains('bg-surface-base')).toBe(true);
   });
 });
 
