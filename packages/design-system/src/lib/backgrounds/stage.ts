@@ -34,7 +34,7 @@ export interface StageReport {
 
 export interface Budget {
   framesPerSecond: number;
-  /** Most pixels a canvas is given. A larger element is drawn softer and not slower. */
+  /** Most pixels for every canvas together. Past it they are drawn softer and not slower. */
   pixels: number;
 }
 
@@ -74,7 +74,9 @@ interface Player {
   sceneKey: string;
   elapsed: number;
   playing: boolean;
-  sized: boolean;
+  /** Size asked for. Zero until it is known. */
+  width: number;
+  height: number;
   drawn: boolean;
 }
 
@@ -103,7 +105,8 @@ export class Stage {
         sceneKey: JSON.stringify(message.show.options),
         elapsed: 0,
         playing: true,
-        sized: false,
+        width: 0,
+        height: 0,
         drawn: false,
       });
       return;
@@ -127,10 +130,9 @@ export class Stage {
       }
       case 'size':
         if (message.width < 1 || message.height < 1) return;
-        this.resize(player.context.canvas, message.width, message.height);
-        player.sized = true;
-        // Resizing clears a canvas, so it is redrawn at once and does not blink.
-        this.paint(message.id, player);
+        player.width = message.width;
+        player.height = message.height;
+        this.fit();
         this.wake();
         return;
       case 'play':
@@ -139,6 +141,7 @@ export class Stage {
         return;
       case 'close':
         this.players.delete(message.id);
+        this.fit();
     }
   }
 
@@ -146,14 +149,24 @@ export class Stage {
     return this.backgrounds.find((background) => background.name === name);
   }
 
-  private resize(canvas: DrawingContext['canvas'], width: number, height: number): void {
-    const scale = Math.min(1, Math.sqrt(this.budget.pixels / (width * height)));
-    canvas.width = Math.max(1, Math.round(width * scale));
-    canvas.height = Math.max(1, Math.round(height * scale));
+  /** Shares the pixels out, and redraws what changed at once, because resizing clears a canvas. */
+  private fit(): void {
+    let wanted = 0;
+    for (const player of this.players.values()) wanted += player.width * player.height;
+    const scale = Math.min(1, Math.sqrt(this.budget.pixels / Math.max(1, wanted)));
+    for (const [id, player] of this.players) {
+      const width = Math.round(player.width * scale);
+      const height = Math.round(player.height * scale);
+      const { canvas } = player.context;
+      if (width < 1 || height < 1 || (player.drawn && canvas.width === width && canvas.height === height)) continue;
+      canvas.width = width;
+      canvas.height = height;
+      this.paint(id, player);
+    }
   }
 
   private paint(id: number, player: Player): void {
-    if (!player.sized) return;
+    if (!player.width) return;
     const { duration, options, roles } = player.show;
     paintFrame(
       player.context,
@@ -170,7 +183,7 @@ export class Stage {
   }
 
   private wake(): void {
-    if (this.waiting || ![...this.players.values()].some((player) => player.playing && player.sized)) return;
+    if (this.waiting || ![...this.players.values()].some((player) => player.playing && player.width)) return;
     this.waiting = true;
     this.nextFrame(this.tick);
   }
@@ -181,7 +194,7 @@ export class Stage {
     if (step >= 1000 / this.budget.framesPerSecond - JITTER_MS) {
       this.last = now;
       for (const [id, player] of this.players) {
-        if (!player.playing || !player.sized) continue;
+        if (!player.playing || !player.width) continue;
         player.elapsed += Math.min(step, LONGEST_STEP_MS);
         this.paint(id, player);
       }
