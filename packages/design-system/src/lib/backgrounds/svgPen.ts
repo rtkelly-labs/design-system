@@ -10,22 +10,36 @@ import type { Background, Pen, SceneOptions, Trace } from './types';
 /** A tenth of a frame unit is under a device pixel at any size a background is shown. */
 const n = (v: number): number => Math.round(v * 10) / 10;
 
+/** Path data that follows a canvas's rules, so one generator draws the same on both. */
 class PathData implements Trace {
   d = '';
+  /** Where the pen is, and where the open subpath began. A canvas starts one by itself; SVG draws nothing without an `M`. */
+  private at: string | null = null;
+  private began = '';
   moveTo(x: number, y: number): void {
-    this.d += `M${n(x)} ${n(y)}`;
+    this.at = this.began = `${n(x)} ${n(y)}`;
+    this.d += `M${this.at}`;
   }
   lineTo(x: number, y: number): void {
-    this.d += `L${n(x)} ${n(y)}`;
+    if (this.at === null) {
+      this.moveTo(x, y);
+      return;
+    }
+    this.at = `${n(x)} ${n(y)}`;
+    this.d += `L${this.at}`;
   }
   arc(x: number, y: number, radius: number, start: number, end: number, counterclockwise = false): void {
+    const startX = x + Math.cos(start) * radius;
+    const startY = y + Math.sin(start) * radius;
+    if (this.at !== `${n(startX)} ${n(startY)}`) this.lineTo(startX, startY);
+    const sweep = counterclockwise ? 0 : 1;
     if (Math.abs(end - start) >= TAU - 1e-9) {
       // Two halves, there and back. The radius is left far too small on purpose:
       // SVG scales it up to fit, which puts the centre exactly half way. Given
       // the true one, a chord a rounding short of it moves the centre by several units.
       const dx = n(-2 * Math.cos(start) * radius);
       const dy = n(-2 * Math.sin(start) * radius);
-      this.d += `a.1 .1 0 1 1 ${dx} ${dy}a.1 .1 0 1 1 ${-dx || 0} ${-dy || 0}`;
+      this.d += `a.1 .1 0 1 ${sweep} ${dx} ${dy}a.1 .1 0 1 ${sweep} ${-dx || 0} ${-dy || 0}`;
       return;
     }
     const swept = (((counterclockwise ? start - end : end - start) % TAU) + TAU) % TAU;
@@ -34,11 +48,14 @@ class PathData implements Trace {
     const r = n(radius);
     for (let i = 1; i <= pieces; i++) {
       const a = start + ((counterclockwise ? -swept : swept) * i) / pieces;
-      this.d += `A${r} ${r} 0 0 ${counterclockwise ? 0 : 1} ${n(x + Math.cos(a) * radius)} ${n(y + Math.sin(a) * radius)}`;
+      this.at = `${n(x + Math.cos(a) * radius)} ${n(y + Math.sin(a) * radius)}`;
+      this.d += `A${r} ${r} 0 0 ${sweep} ${this.at}`;
     }
   }
   closePath(): void {
+    if (this.at === null) return;
     this.d += 'Z';
+    this.at = this.began;
   }
 }
 

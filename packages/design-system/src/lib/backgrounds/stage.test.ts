@@ -51,7 +51,7 @@ describe('Stage', () => {
     send({ type: 'size', id: 1, width: 400, height: 200 });
     expect(seen).toEqual([0]);
     send({ type: 'size', id: 1, width: 500, height: 200 });
-    expect(reports).toEqual([{ drawn: 1 }]);
+    expect(reports).toEqual([{ id: 1, news: 'drawn' }]);
   });
 
   it('draws at its own rate and not at the screen’s', () => {
@@ -94,6 +94,19 @@ describe('Stage', () => {
     expect([one.width, two.width]).toEqual([283, 283]);
     send({ type: 'close', id: 2 });
     expect(one.width).toBe(400);
+  });
+});
+
+describe('a background the stage does not know', () => {
+  it('is refused, whether it is opened or changed to', () => {
+    const { send, canvas, show, reports, frame } = setUp();
+    send({ type: 'open', id: 1, canvas: canvas(), show: { ...show, name: 'mine' } });
+    send({ type: 'open', id: 2, canvas: canvas(), show }, { type: 'size', id: 2, width: 400, height: 200 });
+    send({ type: 'show', id: 2, show: { ...show, name: 'mine' } });
+    expect(reports).toEqual([{ id: 1, news: 'refused' }, { id: 2, news: 'drawn' }, { id: 2, news: 'refused' }]);
+    seen.length = 0;
+    frame(1000);
+    expect(seen).toEqual([]);
   });
 });
 

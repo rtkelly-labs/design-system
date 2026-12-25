@@ -15,8 +15,8 @@ let reduced = false;
 beforeEach(() => {
   vi.clearAllMocks();
   reduced = false;
-  openShow = vi.spyOn(connectStage, 'openShow').mockImplementation(async (_canvas, _show, onDrawn: () => void) => {
-    onDrawn();
+  openShow = vi.spyOn(connectStage, 'openShow').mockImplementation(async (_canvas, _show, onNews) => {
+    onNews('drawn');
     return playing;
   });
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
@@ -77,6 +77,28 @@ describe('an animated background', () => {
     expect(playing.show.mock.lastCall![0].roles.from).not.toBe(before.from);
     rerender(scene({ accent: 'secondary' }));
     expect(playing.show).toHaveBeenCalledTimes(1);
+  });
+
+  it('pauses before it is given a size, so a paused one never takes a step', async () => {
+    render(scene({ paused: true }));
+    await see(true);
+    expect(playing.play).toHaveBeenCalledWith(false);
+    expect(playing.play.mock.invocationCallOrder[0]).toBeLessThan(playing.size.mock.invocationCallOrder[0]!);
+  });
+
+  it('goes back to the still for a background the stage cannot play, and does not keep asking', async () => {
+    const { container, rerender } = render(scene());
+    await see(true);
+    const mine = { ...dotGridBackground, name: 'mine' };
+    rerender(scene({ background: mine }));
+    await act(async () => openShow.mock.calls[0]![2]('refused'));
+    expect(container.firstElementChild).not.toHaveProperty('dataset.live');
+    expect(container.querySelector('canvas')).toBeNull();
+    rerender(scene({ background: mine }));
+    await see(true);
+    expect(openShow).toHaveBeenCalledTimes(1);
+    rerender(scene());
+    expect(openShow).toHaveBeenCalledTimes(2);
   });
 
   it('never moves for a reader who asked for less motion', async () => {

@@ -2,6 +2,9 @@ import { intRange, lerp, range, seeded, TAU } from '../kit';
 import { defineBackground } from '../types';
 import { heightAt, placeSources } from '../waves';
 
+/** Nearest two rules come, as a share of the gap between them at rest. */
+const CLOSEST = 0.2;
+
 export const resonanceBackground = defineBackground({
   name: 'resonance',
   label: 'Resonance',
@@ -29,15 +32,18 @@ export const resonanceBackground = defineBackground({
     }
     return { sources, rules, gap, step: Math.round(lerp(15, 11, o.density)) };
   },
-  // Shaken only as far as its neighbours allow, so the rules crowd and part but never tangle.
+  // Each rule stops short of the one above it, so they crowd and part but never tangle.
   draw: (pen, { sources, rules, gap, step }, t, o) => {
     const placed = placeSources(sources, t);
     const reach = sources.reduce((sum, s) => sum + s.amp, 0) * 0.22;
+    const above: number[] = [];
     for (const { y, shake } of rules) {
       const level = Math.round(shake * 8) / 8;
       const trace = pen.stroke(1 - level, 0.22 + 0.5 * level, o.strokeWidth * (0.55 + 0.6 * level));
-      for (let x = 0; x < o.width + step; x += step) {
-        const at = y + Math.tanh(heightAt(placed, x, y) / reach) * gap * 1.5 * shake;
+      for (let x = 0, i = 0; x < o.width + step; x += step, i++) {
+        const shaken = y + Math.tanh(heightAt(placed, x, y) / reach) * gap * 1.5 * shake;
+        const at = Math.max(shaken, (above[i] ?? -Infinity) + gap * CLOSEST);
+        above[i] = at;
         if (x === 0) trace.moveTo(x, at);
         else trace.lineTo(x, at);
       }

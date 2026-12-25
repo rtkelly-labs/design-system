@@ -46,6 +46,8 @@ export function GeneratedBackgroundMotion({ show, paused }: MotionProps) {
     let sentShow = '';
     let sentPlaying = true;
     let opening = false;
+    /** A background the stage cannot play, which is left as its still. */
+    let refused = '';
 
     const currentShow = (): Show => {
       const { ceiling, ...rest } = JSON.parse(latest.current.showKey) as MotionProps['show'];
@@ -75,8 +77,14 @@ export function GeneratedBackgroundMotion({ show, paused }: MotionProps) {
       box.append(surface);
       canvas = surface;
       const show = currentShow();
-      const playing = await openShow(surface, show, () => {
-        if (mine === turn) root.dataset.live = '';
+      const playing = await openShow(surface, show, (news) => {
+        if (mine !== turn) return;
+        if (news === 'drawn') {
+          root.dataset.live = '';
+          return;
+        }
+        refused = currentShow().name;
+        stop();
       });
       if (mine !== turn) {
         playing.close();
@@ -86,8 +94,9 @@ export function GeneratedBackgroundMotion({ show, paused }: MotionProps) {
       sentShow = JSON.stringify(show);
       sentPlaying = true;
       bridge.playing = playing;
-      sendSize();
+      // Before the size, which is what it waits for to draw: a paused one must not take a step first.
       sync();
+      sendSize();
     };
 
     /** Brings the stage up to date with everything that can change while it plays. */
@@ -99,7 +108,7 @@ export function GeneratedBackgroundMotion({ show, paused }: MotionProps) {
       const { playing } = bridge;
       if (!playing) {
         // Nothing is opened until it is first seen.
-        if (onScreen && !opening) void start();
+        if (onScreen && !opening && currentShow().name !== refused) void start();
         return;
       }
       const show = currentShow();

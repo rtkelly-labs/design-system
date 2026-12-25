@@ -14,12 +14,11 @@ interface Link {
   send(message: StageMessage, transfer?: Transferable[]): void;
 }
 
-const drawnCallbacks = new Map<number, () => void>();
+type OnNews = (news: StageReport['news']) => void;
 
-const onReport = ({ drawn }: StageReport): void => {
-  drawnCallbacks.get(drawn)?.();
-  drawnCallbacks.delete(drawn);
-};
+const listeners = new Map<number, OnNews>();
+
+const onReport = ({ id, news }: StageReport): void => listeners.get(id)?.(news);
 
 /** How long a worker has to answer before the page draws for itself. */
 const PATIENCE_MS = 4000;
@@ -65,12 +64,12 @@ export interface Playing {
   close(): void;
 }
 
-/** Puts a show on a canvas. `onDrawn` runs once, when the canvas has a picture on it. */
-export async function openShow(canvas: HTMLCanvasElement, show: Show, onDrawn: () => void): Promise<Playing> {
+/** Puts a show on a canvas. `onNews` hears that the canvas has a picture on it, or that it never will. */
+export async function openShow(canvas: HTMLCanvasElement, show: Show, onNews: OnNews): Promise<Playing> {
   link ??= workerLink().catch(pageLink);
   const { offscreen, send } = await link;
   const id = nextId++;
-  drawnCallbacks.set(id, onDrawn);
+  listeners.set(id, onNews);
   const surface = offscreen ? canvas.transferControlToOffscreen() : canvas;
   send({ type: 'open', id, canvas: surface, show }, offscreen ? [surface as OffscreenCanvas] : []);
   return {
@@ -78,7 +77,7 @@ export async function openShow(canvas: HTMLCanvasElement, show: Show, onDrawn: (
     size: (width, height) => send({ type: 'size', id, width, height }),
     play: (playing) => send({ type: 'play', id, playing }),
     close: () => {
-      drawnCallbacks.delete(id);
+      listeners.delete(id);
       send({ type: 'close', id });
     },
   };

@@ -22,11 +22,11 @@ export const interferenceBackground = defineBackground({
     const far = Math.hypot(Math.max(cx, o.width - cx), Math.max(cy, o.height - cy)) + apart;
     const angle = lean + 0.12 * swing(t, 1, phase);
     // Rings leave the centre at a whole number a loop, so the last frame meets the first.
-    const spread = (t * 8) % 1;
     for (const side of [-1, 1]) {
       const x = cx + side * apart * Math.cos(angle);
       const y = cy + side * apart * Math.sin(angle);
-      for (let r = (spread + (side > 0 ? 0.5 : 0)) * gap; r < far; r += gap) {
+      // The offset goes inside the remainder, so on both sides a new ring starts from nothing.
+      for (let r = ((t * 8 + (side > 0 ? 0.5 : 0)) % 1) * gap; r < far; r += gap) {
         // Fades with distance in a few steps, as a ring's energy spreads out.
         const level = Math.round((1 - r / far) * 6) / 6;
         dot(pen.stroke(1 - level, 0.24 + 0.4 * level, o.strokeWidth * 0.75), x, y, r);

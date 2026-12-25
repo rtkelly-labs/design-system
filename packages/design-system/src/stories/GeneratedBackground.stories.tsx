@@ -13,7 +13,7 @@ import type { BackgroundFamily } from '../lib/backgrounds/types';
 const meta: Meta<typeof GeneratedBackground> = {
   title: 'Components/Layout/GeneratedBackground',
   component: GeneratedBackground,
-  tags: ['autodocs', 'experimental'],
+  tags: ['autodocs', 'preview'],
   args: { background: flowFieldBackground },
   argTypes: { background: { control: false } },
   parameters: { layout: 'fullscreen' },

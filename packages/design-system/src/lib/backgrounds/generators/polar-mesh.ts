@@ -3,6 +3,10 @@ import { defineBackground } from '../types';
 
 /** Rings of tunnel before it repeats. */
 const LAP = 30;
+/** How far a dent moves the wire, as a share of the ring's radius from the deepest to the highest. */
+const DENT = 0.55;
+/** A ring is dropped once it is off the frame, and its deepest dent has to be off it too, with some to spare. */
+const OVERSCAN = 1.02 / (1 - DENT / 2);
 
 export const polarMeshBackground = defineBackground({
   name: 'polar-mesh',
@@ -31,7 +35,7 @@ export const polarMeshBackground = defineBackground({
     const [cx, cy] = centre(o);
     const inner = Math.min(o.width, o.height) * 0.07;
     // Each ring is a fixed ratio larger than the last, which is what depth looks like head on.
-    const ratio = (farCorner(cx, cy, o.width, o.height) * 1.35) / inner;
+    const ratio = (farCorner(cx, cy, o.width, o.height) * OVERSCAN) / inner;
     const travelled = t * LAP;
     const first = Math.floor(travelled);
     let behind: number[] = [];
@@ -42,7 +46,7 @@ export const polarMeshBackground = defineBackground({
       const points: number[] = [];
       ring.forEach((dent, i) => {
         const a = turn + (i / spokes) * TAU;
-        const r = base * (1 + dent * 0.55);
+        const r = base * (1 + dent * DENT);
         points.push(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
       });
       const seen = Math.min(1, depth * 4);

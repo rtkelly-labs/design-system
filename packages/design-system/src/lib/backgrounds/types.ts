@@ -77,7 +77,10 @@ export interface BackgroundWeights {
 
 /** One background: its metadata and the two functions that draw it. */
 export interface Background {
-  /** Kebab-case id, and the name of its file. */
+  /**
+   * Kebab-case id, and the name of its file. The worker finds a background by it, so one
+   * defined elsewhere needs a name of its own; it is then shown still, and not played.
+   */
   name: string;
   label: string;
   /** What it looks like, in one line. */

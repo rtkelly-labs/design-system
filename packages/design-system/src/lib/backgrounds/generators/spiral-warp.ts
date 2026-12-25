@@ -1,4 +1,4 @@
-import { centre, lerp, range, seeded, swing, TAU } from '../kit';
+import { centre, farCorner, lerp, range, seeded, swing, TAU } from '../kit';
 import { defineBackground } from '../types';
 
 /** How far outside the frame a rule is still drawn. */
@@ -16,7 +16,7 @@ export const spiralWarpBackground = defineBackground({
     const rng = seeded(o.seed);
     const gap = lerp(44, 18, o.density);
     // Rules start far enough out that winding them never uncovers a corner.
-    const reach = Math.hypot(o.width, o.height) * 0.75;
+    const reach = farCorner(...centre(o), o.width, o.height) * 1.5;
     const rules: { y: number; hot: boolean }[] = [];
     for (let i = -Math.ceil(reach / gap); i * gap <= reach; i++) rules.push({ y: i * gap, hot: rng() < 0.1 });
     return {
@@ -57,7 +57,7 @@ export const spiralWarpBackground = defineBackground({
           lastY = py;
           lastNear = isNear;
           // Small steps where it bends, and long ones out where it is nearly straight.
-          x += r < width * 2.4 ? 13 : 13 + (r - width * 2.4) * 0.5;
+          x += r < width * 3.2 ? 13 : 13 + (r - width * 3.2) * 0.5;
         }
       }
     }

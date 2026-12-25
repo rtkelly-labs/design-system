@@ -27,9 +27,10 @@ export type StageMessage =
   | { type: 'play'; id: number; playing: boolean }
   | { type: 'close'; id: number };
 
-/** Sent back once a canvas holds its first frame and can replace the still. */
+/** `drawn` once a canvas holds its first frame and can replace the still; `refused` when it cannot be played here. */
 export interface StageReport {
-  drawn: number;
+  id: number;
+  news: 'drawn' | 'refused';
 }
 
 export interface Budget {
@@ -96,7 +97,10 @@ export class Stage {
     if (message.type === 'open') {
       const context = message.canvas.getContext('2d') as DrawingContext | null;
       const background = this.find(message.show.name);
-      if (!context || !background) return;
+      if (!context || !background) {
+        this.report({ id: message.id, news: 'refused' });
+        return;
+      }
       this.players.set(message.id, {
         context,
         show: message.show,
@@ -116,7 +120,12 @@ export class Stage {
     switch (message.type) {
       case 'show': {
         const background = this.find(message.show.name);
-        if (!background) return;
+        if (!background) {
+          this.players.delete(message.id);
+          this.fit();
+          this.report({ id: message.id, news: 'refused' });
+          return;
+        }
         const sceneKey = JSON.stringify(message.show.options);
         // A change of colour keeps the scene, and its place in the loop.
         if (background !== player.background || sceneKey !== player.sceneKey) {
@@ -178,7 +187,7 @@ export class Stage {
     );
     if (!player.drawn) {
       player.drawn = true;
-      this.report({ drawn: id });
+      this.report({ id, news: 'drawn' });
     }
   }
 
