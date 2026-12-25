@@ -88,6 +88,13 @@ const CASES: readonly VisualCase[] = [
   // is in `MOBILE_CASES` below with the drawer open, so the pair asserts the
   // desktop and off-canvas layouts as one component.
   { id: 'components-layout-appshell--sidebar-open', snapshot: 'appshell-sidebar-open.png' },
+  // The shell with no permanent chrome (ADR 0014): a page with nothing to keep
+  // on screen, one with a bar for what it does, one that fills the window, and
+  // the index itself.
+  { id: 'components-layout-indexshell--default', snapshot: 'indexshell-default.png' },
+  { id: 'components-layout-indexshell--with-context', snapshot: 'indexshell-with-context.png' },
+  { id: 'components-layout-indexshell--panes', snapshot: 'indexshell-panes.png' },
+  { id: 'components-layout-indexshell--index-open', snapshot: 'indexshell-index-open.png' },
   // The floating set (#166), each open on load: a tooltip, popover or menu
   // asserted closed asserts nothing — the trap #132 names for press states.
   { id: 'components-overlays-tooltip--on-an-icon-button', snapshot: 'tooltip-on-an-icon-button.png' },
@@ -491,7 +498,7 @@ const INTERACTIONS: readonly InteractionCase[] = [
  * `AGENTS.md` says plainly that it is not a gate and its report is "nobody's job
  * to look" at.
  *
- * Deliberately nineteen, not forty-one. Each is a render a reviewer reads on
+ * Deliberately twenty-nine, not forty-one. Each is a render a reviewer reads on
  * every change, and the point is the layout that *differs* at this width — a
  * second copy of a component that renders identically is cost without evidence.
  * `Drawer` is the seventh and the clearest case for the rule: it is the one
@@ -525,6 +532,10 @@ const MOBILE_CASES: readonly VisualCase[] = [
     snapshot: 'appshell-sidebar-open-mobile.png',
     onScreen: '[data-slot="drawer"]',
   },
+  // The index shell where every page has the bar (ADR 0014), and its index in
+  // one column with the page's edge still in view.
+  { id: 'components-layout-indexshell--default', snapshot: 'indexshell-default-mobile.png' },
+  { id: 'components-layout-indexshell--index-open', snapshot: 'indexshell-index-open-mobile.png' },
   // Pagination's degraded form. At this width the seven-slot page list gives
   // way to the `[ 7 / 20 ]` status instead of wrapping onto a second line —
   // behaviour that exists only below `md`, so asserting it anywhere else

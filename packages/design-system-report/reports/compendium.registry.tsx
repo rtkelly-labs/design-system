@@ -26,6 +26,7 @@ import * as FlowDiagramStories from '../../design-system/src/stories/FlowDiagram
 import * as TimelineStories from '../../design-system/src/stories/Timeline.stories';
 import * as TabsStories from '../../design-system/src/stories/Tabs.stories';
 import * as AppShellStories from '../../design-system/src/stories/AppShell.stories';
+import * as IndexShellStories from '../../design-system/src/stories/IndexShell.stories';
 import * as AvatarStories from '../../design-system/src/stories/Avatar.stories';
 import * as BracketTextStories from '../../design-system/src/stories/BracketText.stories';
 import * as NoteBlockStories from '../../design-system/src/stories/NoteBlock.stories';
@@ -468,6 +469,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'DocsLink', group: 'Navigation', height: 23, layout: 'side', states: [custom('internal', () => <DocsLink href="/guide">Guide</DocsLink>)] },
 
   { component: 'AppShell', rungs: ['sketch'], group: 'Layout', height: 135, layout: 'stack', states: fromStories(AppShellStories, ['Default']) },
+  { component: 'IndexShell', clips: 'a window-height shell: the page scrolls inside it by design', rungs: ['sketch'], group: 'Layout', height: 135, layout: 'stack', states: fromStories(IndexShellStories, ['Default', 'Panes']) },
 
   { component: 'Tabs', group: 'Navigation', height: 128, layout: 'stack', states: fromStories(TabsStories, ['Default', 'Underline']) },
 ];

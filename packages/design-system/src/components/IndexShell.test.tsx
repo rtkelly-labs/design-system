@@ -1,0 +1,312 @@
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { createRef } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { IndexShell, ShellPage, ShellPageTitle } from './IndexShell';
+import type { IndexShellGroup, IndexShellProps } from './IndexShell';
+import { LinkProvider } from './LinkProvider';
+
+const GROUPS: IndexShellGroup[] = [
+  {
+    label: 'Work',
+    items: [
+      { id: 'inbox', label: 'Inbox', href: '/inbox', note: '3 waiting', keywords: 'triage requests' },
+      { id: 'jobs', label: 'Jobs', href: '/jobs', keywords: 'schedule' },
+    ],
+  },
+  { label: 'Machine', items: [{ id: 'estate', label: 'Estate', href: '/estate' }] },
+  { label: 'Repositories', searchOnly: true, items: [{ id: 'repo-rig', label: 'rig', href: '/rig' }] },
+];
+
+const originalMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');
+
+// jsdom ships no `matchMedia`.
+function mockPointer(touch: boolean) {
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    writable: true,
+    value: (media: string) => ({
+      matches: media.includes('coarse') && touch,
+      media,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }),
+  });
+}
+
+beforeEach(() => mockPointer(false));
+afterEach(() => {
+  if (originalMatchMedia) Object.defineProperty(window, 'matchMedia', originalMatchMedia);
+  else Reflect.deleteProperty(window, 'matchMedia');
+});
+
+function renderShell(props: Partial<IndexShellProps> = {}) {
+  return render(
+    <IndexShell label="Menu" groups={GROUPS} activeId="jobs" {...props}>
+      {props.children ?? <ShellPage title="Jobs">Page body</ShellPage>}
+    </IndexShell>,
+  );
+}
+
+const corner = () => screen.getByRole('button', { name: /^Menu/ });
+const field = () => screen.getByRole('textbox', { name: 'Search Menu' });
+const slot = (name: string) => document.querySelector(`[data-slot="${name}"]`) as HTMLElement;
+const entry = (label: string) =>
+  [...document.querySelectorAll<HTMLElement>('[data-slot="index-shell-item"]')].find((el) => el.textContent?.startsWith(label));
+
+describe('IndexShell', () => {
+  it('names the corner for the index and the page being shown', () => {
+    renderShell();
+    expect(corner().getAttribute('aria-label')).toBe('Menu, Jobs');
+    expect(corner().getAttribute('aria-expanded')).toBe('false');
+    expect(document.getElementById(corner().getAttribute('aria-controls')!)).toBe(slot('index-shell-index'));
+  });
+
+  it('opens from the corner: the page goes inert, the field takes focus, and closing gives it back', () => {
+    const onOpenChange = vi.fn();
+    renderShell({ onOpenChange });
+    expect(slot('index-shell-sheet').hasAttribute('inert')).toBe(false);
+
+    fireEvent.click(corner());
+    expect(onOpenChange).toHaveBeenLastCalledWith(true);
+    expect(slot('index-shell-sheet').hasAttribute('inert')).toBe(true);
+    expect(document.activeElement).toBe(field());
+
+    fireEvent.keyDown(field(), { key: 'Escape' });
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+    expect(slot('index-shell-sheet').hasAttribute('inert')).toBe(false);
+    expect(document.activeElement).toBe(corner());
+  });
+
+  it('leaves focus alone on first render when closed', () => {
+    renderShell();
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('keeps focus on the corner on a touch screen, so no keyboard covers the index', () => {
+    mockPointer(true);
+    renderShell();
+    fireEvent.click(corner());
+    expect(document.activeElement).toBe(corner());
+  });
+
+  it('closes on a press on the page, which is out of the tab order', () => {
+    renderShell({ defaultOpen: true });
+    const back = slot('index-shell-back');
+    expect(back.tabIndex).toBe(-1);
+    fireEvent.click(back);
+    expect(slot('index-shell-back')).toBeNull();
+    expect(corner().getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('toggles on Ctrl+K, and not when the shortcut is off, modified or already handled', () => {
+    const { unmount } = renderShell();
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true, shiftKey: true });
+    fireEvent.keyDown(window, { key: 'k' });
+    expect(corner().getAttribute('aria-expanded')).toBe('false');
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    expect(corner().getAttribute('aria-expanded')).toBe('true');
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    expect(corner().getAttribute('aria-expanded')).toBe('false');
+    unmount();
+
+    renderShell({ shortcut: false });
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    expect(corner().getAttribute('aria-expanded')).toBe('false');
+    expect(corner().hasAttribute('aria-keyshortcuts')).toBe(false);
+  });
+
+  it('does not open from the shortcut behind a dialog', () => {
+    render(
+      <div aria-hidden="true">
+        <IndexShell label="Menu" groups={GROUPS}>
+          <ShellPage title="Jobs">Body</ShellPage>
+        </IndexShell>
+      </div>,
+    );
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    expect(slot('index-shell-corner').getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('does what it is told when controlled', () => {
+    const onOpenChange = vi.fn();
+    renderShell({ open: false, onOpenChange });
+    fireEvent.click(corner());
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(true);
+    expect(corner().getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('lists every group but a search-only one, and marks the current page', () => {
+    renderShell({ defaultOpen: true });
+    const nav = screen.getByRole('navigation', { name: 'Menu' });
+    expect(within(nav).getAllByRole('heading').map((h) => h.textContent)).toEqual(['Work', 'Machine']);
+    expect(entry('Jobs')?.getAttribute('aria-current')).toBe('page');
+    expect(entry('Inbox')?.hasAttribute('aria-current')).toBe(false);
+    expect(entry('Inbox')?.textContent).toContain('3 waiting');
+  });
+
+  it('finds by label anywhere, and by the start of a word in the group or keywords', () => {
+    renderShell({ defaultOpen: true });
+    const found = () => [...document.querySelectorAll('[data-slot="index-shell-item"]:not([tabindex="-1"])')]
+      .map((el) => el.querySelector('[data-shape]')?.textContent);
+    const type = (value: string) => fireEvent.change(field(), { target: { value } });
+
+    type('ob');
+    expect(found()).toEqual(['Jobs']);
+    type('sched');
+    expect(found()).toEqual(['Jobs']);
+    // Not Inbox, whose keywords hold "requests".
+    type('est');
+    expect(found()).toEqual(['Estate']);
+    type('repo');
+    expect(found()).toEqual(['rig']);
+    type('work tri');
+    expect(found()).toEqual(['Inbox']);
+    // Nothing leaves the list; what does not match is dimmed and skipped.
+    expect(entry('Jobs')).toBeTruthy();
+  });
+
+  it('says so when nothing matches, and Enter then does nothing', () => {
+    renderShell({ defaultOpen: true });
+    fireEvent.change(field(), { target: { value: 'zzz' } });
+    expect(screen.getByRole('status').textContent).toBe('Nothing matches “zzz”.');
+    fireEvent.keyDown(field(), { key: 'Enter' });
+    expect(corner().getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('opens the first match on Enter and closes, and starts the next search empty', () => {
+    const visited: string[] = [];
+    render(
+      <LinkProvider
+        component={({ href, onClick, ...rest }) => (
+          // eslint-disable-next-line jsx-a11y/anchor-has-content
+          <a href={href} {...rest} onClick={(event) => { event.preventDefault(); visited.push(href); onClick?.(event); }} />
+        )}
+      >
+        <IndexShell label="Menu" groups={GROUPS} defaultOpen>
+          <ShellPage title="Jobs">Body</ShellPage>
+        </IndexShell>
+      </LinkProvider>,
+    );
+    fireEvent.change(field(), { target: { value: 'estate' } });
+    fireEvent.keyDown(field(), { key: 'Enter' });
+    expect(visited).toEqual(['/estate']);
+    expect(corner().getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(corner());
+    expect((field() as HTMLInputElement).value).toBe('');
+  });
+
+  it('has already dropped the last search when the field takes focus', () => {
+    renderShell();
+    fireEvent.click(corner());
+    fireEvent.change(field(), { target: { value: 'jobs' } });
+    fireEvent.click(corner());
+    let atFocus: string | undefined;
+    field().addEventListener('focus', () => { atFocus = (field() as HTMLInputElement).value; });
+    fireEvent.click(corner());
+    expect(atFocus).toBe('');
+  });
+
+  it('walks the entries with the arrows and returns to the field', () => {
+    renderShell({ defaultOpen: true });
+    fireEvent.keyDown(field(), { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(entry('Inbox'));
+    fireEvent.keyDown(entry('Inbox')!, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(entry('Jobs'));
+    fireEvent.keyDown(entry('Jobs')!, { key: 'ArrowUp' });
+    fireEvent.keyDown(entry('Inbox')!, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(field());
+  });
+
+  it('stays open when a link is opened in another tab, and closes when the page changes', () => {
+    const { rerender } = renderShell({ defaultOpen: true });
+    fireEvent.click(entry('Inbox')!, { ctrlKey: true });
+    expect(corner().getAttribute('aria-expanded')).toBe('true');
+    act(() => rerender(
+      <IndexShell label="Menu" groups={GROUPS} activeId="inbox" defaultOpen>
+        <ShellPage title="Inbox">Body</ShellPage>
+      </IndexShell>,
+    ));
+    expect(corner().getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('gives each group an accent in turn, unless it has its own, and the corner the current one', () => {
+    const groups = GROUPS.map((group, index) => (index === 1 ? { ...group, accent: 'tertiary' as const } : group));
+    const headings = () => screen.getAllByRole('heading', { level: 2 }).map((h) => /bg-accent-(\w+)/.exec(h.className)?.[1]);
+    const { unmount } = renderShell({ defaultOpen: true });
+    expect(headings()).toEqual(['primary', 'secondary']);
+    expect(corner().className).toContain('bg-accent-primary');
+    unmount();
+    renderShell({ defaultOpen: true, groups, activeId: 'estate' });
+    expect(headings()).toEqual(['primary', 'tertiary']);
+    expect(corner().className).toContain('bg-accent-tertiary');
+  });
+
+  it('fills a note that has an intent, and leaves the rest as text', () => {
+    const [work] = GROUPS;
+    renderShell({
+      defaultOpen: true,
+      groups: [{ ...work, items: [work.items[0], { ...work.items[1], note: '1 failed', noteIntent: 'danger' }] }],
+    });
+    expect(screen.getByText('1 failed').className).toContain('bg-intent-danger');
+    expect(screen.getByText('3 waiting').className).not.toContain('bg-');
+  });
+
+  it('forwards refs, props and classes', () => {
+    const ref = createRef<HTMLDivElement>();
+    const page = createRef<HTMLElement>();
+    renderShell({
+      ref,
+      id: 'app',
+      className: 'h-full',
+      children: <ShellPage ref={page} title="Jobs" id="page" className="p-0">Body</ShellPage>,
+    } as Partial<IndexShellProps>);
+    expect(ref.current?.id).toBe('app');
+    expect(ref.current?.className).toContain('h-full');
+    expect(ref.current?.className).not.toContain('h-dvh');
+    expect(page.current?.id).toBe('page');
+  });
+});
+
+describe('ShellPage', () => {
+  it('is the one main landmark, named by its title, with the count beside the heading', () => {
+    renderShell({ children: <ShellPage title="Jobs" count={7} actions={<button type="button">Run</button>}>Body</ShellPage> });
+    const main = screen.getByRole('main', { name: 'Jobs' });
+    expect(within(main).getByRole('heading', { level: 1 }).textContent).toBe('Jobs7');
+    expect(within(main).getByRole('button', { name: 'Run' })).toBeTruthy();
+  });
+
+  it('has the icon alone until it is given context, and then a bar holding it', () => {
+    const { rerender } = render(<ShellPage title="Trim">Body</ShellPage>);
+    expect(screen.getByRole('main').dataset.chrome).toBe('icon');
+    expect(slot('shell-page-context')).toBeNull();
+
+    rerender(<ShellPage title="Trim" context="3 selected">Body</ShellPage>);
+    expect(screen.getByRole('main').dataset.chrome).toBe('bar');
+    expect(slot('shell-page-header').contains(slot('shell-page-context'))).toBe(true);
+  });
+
+  const panes = (context?: string) => (
+    <ShellPage title="Proofs" count={5} layout="panes" titlePlacement="content" context={context}>
+      <ShellPageTitle />
+    </ShellPage>
+  );
+
+  // jsdom applies no stylesheet, so which title shows is read from the classes that decide it.
+  it('shows the title in the content at desktop width and in the bar below it', () => {
+    render(panes());
+    expect(slot('shell-page-title').textContent).toBe('Proofs5');
+    expect(slot('shell-page-title').className).toContain('max-lg:hidden');
+    expect(slot('shell-page-header').className).toContain('lg:hidden');
+  });
+
+  it('keeps the title in the bar, and only there, once the page has context', () => {
+    render(panes('Filtered'));
+    expect(slot('shell-page-title')).toBeNull();
+    expect(slot('shell-page-header').className).not.toContain('lg:hidden');
+  });
+
+  it('renders no title outside a page', () => {
+    const { container } = render(<ShellPageTitle />);
+    expect(container.childElementCount).toBe(0);
+  });
+});

@@ -11,6 +11,12 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+New: `IndexShell`, `ShellPage` and `ShellPageTitle`, an application layout with no permanent
+navigation. One control in the top left corner moves the page aside to show an index of every
+destination, with search. A page floats that control on its own, and gets a bar only when it passes
+`context`: what must stay on screen while it scrolls. Each group of destinations has an accent, worn by the control on its
+pages. `AppShell` is unchanged.
+
 `Button` defaults to the new `quiet` variant (it was `tertiary`), and `secondary` is now an
 outline with a hard shadow rather than an accent fill. Add `variant="tertiary"` where the old
 default was wanted, and re-baseline anything showing a button. New: `variant="danger"`, sizes

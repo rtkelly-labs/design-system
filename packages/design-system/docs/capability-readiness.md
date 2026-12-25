@@ -71,6 +71,7 @@ navigation* and *General site layout* with #246, *Long-form content* with #250, 
 | Documentation | the docs system (`DocsLayout`, `CodeTabs`, …) | `ready` | |
 | Marketing | `Hero`, `FeatureGrid` + `Feature`, `PricingGrid` + `PricingTier`, `CTASection` — `SaasLandingPage` is one composition of them | `ready` | |
 | Application layout | `AppShell` + `AppSidebar` / `AppSidebarNav` / `AppTopbar` / `AppMain` — sidebar off-canvas in a `Drawer` below desktop width; `SaaS/AdminDashboard` composes two unrelated admins on it | `ready` | |
+| Application layout, navigation hidden | `IndexShell` + `ShellPage` / `ShellPageTitle` — one corner control opens an index of every destination; a page gets a bar only when it passes `context` to keep on screen ([ADR 0014](./adr/0014-a-page-declares-its-chrome.md)) | `ready` | |
 | General site layout | `SiteHeader` (skip link, breakpoint swap to `MobileNav`) / `SiteFooter` | `ready` | |
 
 ### Review a change
