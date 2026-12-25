@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react';
-import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 import { AsciiGauge } from './AsciiGauge';
 
@@ -58,19 +57,6 @@ describe('AsciiGauge', () => {
       />,
     );
     expect(screen.getByText('42 ms')).toBeDefined();
-  });
-
-  it('forwards ref to root span', () => {
-    const ref = createRef<HTMLSpanElement>();
-    render(<AsciiGauge ref={ref} value={50} />);
-    expect(ref.current).toBeInstanceOf(HTMLSpanElement);
-  });
-
-  it('merges caller className', () => {
-    const { container } = render(
-      <AsciiGauge value={50} className="opacity-50" />,
-    );
-    expect(container.firstElementChild?.className).toContain('opacity-50');
   });
 
   it('emits no palette-pinned class', () => {

@@ -317,7 +317,7 @@ describe('Drawer stacking', () => {
           onClose={() => setConfirming(false)}
           onConfirm={() => setConfirming(false)}
           title="Sign out"
-          confirmLabel="SIGN OUT"
+          confirmLabel="Sign out"
         >
           Unsaved drafts are kept.
         </AlertDialog>

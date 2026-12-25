@@ -188,6 +188,10 @@ const UNSTORIED = {
   AppSidebarNav: 'Part of the `Components/Layout/AppShell` composition. See `AppSidebar`.',
   AppTopbar: 'Part of the `Components/Layout/AppShell` composition. See `AppSidebar`.',
   AppMain: 'Part of the `Components/Layout/AppShell` composition. See `AppSidebar`.',
+  ShellPage:
+    'Documented and asserted on `Components/Layout/IndexShell` as a subcomponent. A page outside a shell leaves a corner for a control that is not there, so a page of its own would show it in a context no consumer builds.',
+  ShellPageTitle: 'Part of the `Components/Layout/IndexShell` composition. See `ShellPage`.',
+  ShellPanel: 'Part of the `Components/Layout/IndexShell` composition: it draws nothing where it is rendered. See `ShellPage`.',
   Feature:
     'The cell of `Components/Marketing/FeatureGrid`, documented and asserted there as a subcomponent. A feature outside its grid is a `Card` panel with an icon, which `Components/Content/Card` already shows; the grid is where its accent and spacing mean anything.',
   PricingTier:

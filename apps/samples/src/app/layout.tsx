@@ -1,6 +1,7 @@
-import './globals.css';
+import '@rtkelly-labs/design-system/styles.css';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { SamplesShell } from '@/samples/SamplesShell';
 import { Providers } from './Providers';
 import { initScript } from './initScript';
 
@@ -26,7 +27,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: initScript() }} />
       </head>
       <body className="bg-surface-base text-content-primary">
-        <Providers>{children}</Providers>
+        <Providers>
+          <SamplesShell>{children}</SamplesShell>
+        </Providers>
       </body>
     </html>
   );

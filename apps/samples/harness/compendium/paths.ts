@@ -112,7 +112,7 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         kind: 'empty',
         drive: async (page) => {
           await page.getByRole('searchbox', { name: 'Filter' }).fill('zzz-no-match');
-          await page.getByRole('button', { name: 'CLEAR FILTER' }).waitFor({ state: 'visible' });
+          await page.getByRole('button', { name: 'Clear filter' }).waitFor({ state: 'visible' });
         },
       },
     ],
@@ -133,7 +133,7 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         kind: 'detail',
         drive: async (page) => {
           await page.locator('tbody tr').first().click();
-          await page.getByRole('tab', { name: 'DETAILS' }).waitFor({ state: 'visible' });
+          await page.getByRole('tab', { name: 'Details' }).waitFor({ state: 'visible' });
         },
       },
       {
@@ -146,7 +146,7 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
           await page.locator('tbody tr').nth(1).getByRole('checkbox').check({ force: true });
           const toolbar = page.getByRole('toolbar', { name: 'Bulk actions' });
           await toolbar.waitFor({ state: 'visible' });
-          await toolbar.getByRole('button', { name: 'STATUS' }).click();
+          await toolbar.getByRole('button', { name: 'Status' }).click();
           await page.getByRole('menu').waitFor({ state: 'visible' });
         },
       },
@@ -156,7 +156,7 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         description: 'Row density radio menu open in the toolbar.',
         kind: 'overlay',
         drive: async (page) => {
-          await page.getByRole('button', { name: 'DENSITY' }).click();
+          await page.getByRole('button', { name: 'Density' }).click();
           await page.getByRole('menu').waitFor({ state: 'visible' });
         },
       },
@@ -167,7 +167,7 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         kind: 'empty',
         drive: async (page) => {
           await page.locator('#inbox-search').fill('zzz-no-match');
-          await page.getByText('NO MATCHING ISSUES').waitFor({ state: 'visible' });
+          await page.getByText('No matching issues').waitFor({ state: 'visible' });
         },
       },
     ],
@@ -178,7 +178,7 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
       {
         id: 'default',
         label: 'General settings',
-        description: 'Repository general form, visibility radios and important NoteBlock.',
+        description: 'Repository general form, visibility radios and the quiet line about large repositories.',
         kind: 'default',
       },
       {
@@ -189,7 +189,7 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         drive: async (page) => {
           await page.getByLabel('Repository name').fill('');
           await page.getByLabel('Website (optional)').fill('not-a-url');
-          await page.getByRole('button', { name: 'SAVE CHANGES' }).click();
+          await page.getByRole('button', { name: 'Save changes' }).click();
           await page.getByText('Enter a repository name').first().waitFor({ state: 'visible' });
         },
       },
@@ -199,18 +199,18 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         description: 'Switch rows for repository features and merge method checkboxes.',
         kind: 'view',
         drive: async (page) => {
-          await navigateAppSidebar(page, 'Features & merging');
+          await page.getByRole('tab', { name: 'Features & merging' }).click();
           await page.getByText('Pull request merging').waitFor({ state: 'visible' });
         },
       },
       {
         id: 'api-keys',
         label: 'API keys & webhooks',
-        description: 'Masked keys table, reveal/copy/roll actions and create-key form.',
+        description: 'Masked keys as rows that stack on a phone, reveal/copy/roll actions and create-key form.',
         kind: 'view',
         drive: async (page) => {
-          await navigateAppSidebar(page, 'Keys & webhooks');
-          await page.getByRole('tab', { name: 'API keys' }).waitFor({ state: 'visible' });
+          await page.getByRole('tab', { name: 'Keys & webhooks' }).click();
+          await page.getByRole('heading', { name: 'API keys' }).waitFor({ state: 'visible' });
         },
       },
       {
@@ -219,9 +219,42 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         description: 'Destructive delete repository AlertDialog requiring repo name confirmation.',
         kind: 'overlay',
         drive: async (page) => {
-          await navigateAppSidebar(page, 'Danger zone');
-          await page.getByRole('button', { name: 'DELETE' }).click();
+          await page.getByRole('tab', { name: 'Danger zone' }).click();
+          await page.getByRole('button', { name: 'Delete' }).click();
           await page.getByRole('alertdialog').waitFor({ state: 'visible' });
+        },
+      },
+    ],
+  },
+  {
+    slug: 'configuration',
+    paths: [
+      {
+        id: 'default',
+        label: 'Deployment configuration',
+        description: 'Lines to read, usual answers on a field, paired fields and variable rows.',
+        kind: 'default',
+      },
+      {
+        id: 'editing',
+        label: 'A line open',
+        description: 'The build command open in place, with its usual answers under the field.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('button', { name: /Build command/ }).click();
+          await page.getByRole('group', { name: 'Build command: usual answers' }).waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'validation-error',
+        label: 'Validation error summary',
+        description: 'Memory out of range and the fewest instances above the most, with the ErrorSummary and SaveBar.',
+        kind: 'error',
+        drive: async (page) => {
+          await page.getByLabel('Memory, MB', { exact: true }).fill('64');
+          await page.getByLabel('Fewest instances').fill('20');
+          await page.getByRole('button', { name: 'Save changes' }).click();
+          await page.getByText('Set memory between 128 and 8192 MB').first().waitFor({ state: 'visible' });
         },
       },
     ],
@@ -241,7 +274,7 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         description: 'Monthly grid with spanning all-day bars and overflow indicators.',
         kind: 'view',
         drive: async (page) => {
-          await page.getByRole('tab', { name: 'MONTH' }).click();
+          await page.getByRole('tab', { name: 'Month' }).click();
           await page.locator('[role="region"][aria-label="Calendar"]').waitFor({ state: 'visible' });
         },
       },
@@ -251,7 +284,7 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         description: 'Chronological agenda list grouped by day.',
         kind: 'view',
         drive: async (page) => {
-          await page.getByRole('tab', { name: 'AGENDA' }).click();
+          await page.getByRole('tab', { name: 'Agenda' }).click();
           await page.locator('[role="region"][aria-label="Calendar"] section').first().waitFor({ state: 'visible' });
         },
       },
@@ -262,7 +295,7 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         kind: 'overlay',
         drive: async (page) => {
           // Agenda rows are always visible at both 1280px and 390px without horizontal scroll.
-          await page.getByRole('tab', { name: 'AGENDA' }).click();
+          await page.getByRole('tab', { name: 'Agenda' }).click();
           const firstEvent = page.locator('[role="region"][aria-label="Calendar"] section button').first();
           await firstEvent.waitFor({ state: 'visible' });
           await firstEvent.click();
@@ -275,10 +308,10 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         description: 'New event modal submitted empty showing inline field error.',
         kind: 'error',
         drive: async (page) => {
-          await page.getByRole('button', { name: 'CREATE' }).click();
+          await page.getByRole('button', { name: 'Create' }).click();
           const dialog = page.getByRole('dialog');
           await dialog.waitFor({ state: 'visible' });
-          await dialog.getByRole('button', { name: 'SAVE' }).click();
+          await dialog.getByRole('button', { name: 'Save' }).click();
           await dialog.getByText('Give the event a title.').waitFor({ state: 'visible' });
         },
       },
@@ -354,7 +387,7 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         description: 'Lower fold showing terminal deploy preview and three pricing tiers.',
         kind: 'view',
         drive: async (page) => {
-          const pricing = page.getByText('PRO ENGINE').first();
+          const pricing = page.getByText('Pro engine').first();
           await pricing.waitFor({ state: 'visible' });
           await pricing.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
         },
@@ -439,6 +472,74 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         drive: async (page) => {
           await page.locator('#checks').scrollIntoViewIfNeeded();
           await page.locator('#checks').evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+        },
+      },
+    ],
+  },
+  {
+    slug: 'blog',
+    paths: [
+      { id: 'default', label: 'Front page', description: 'The name on its horizon, the latest post and the list of earlier ones.', kind: 'default', fullPage: true },
+      {
+        id: 'earlier',
+        label: 'Earlier posts',
+        description: 'Scrolled to the list, with nothing passing under the menu control.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('heading', { name: 'Contrast is a gate, not a guideline' }).scrollIntoViewIfNeeded();
+        },
+      },
+    ],
+  },
+  {
+    slug: 'blog-post',
+    paths: [
+      { id: 'default', label: 'Post', description: 'A whole article from its MDX file: summary, table, figures, tabbed code, a terminal, a diff and the way on.', kind: 'default', fullPage: true },
+      {
+        id: 'reading',
+        label: 'Reading',
+        description: 'Part way down, with the contents marking the section being read.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('heading', { name: 'What it cost' }).scrollIntoViewIfNeeded();
+        },
+      },
+    ],
+  },
+  {
+    slug: 'blog-note',
+    paths: [
+      { id: 'default', label: 'Short post', description: 'The post page with a two minute article: one block of code, one note and no contents.', kind: 'default', fullPage: true },
+      {
+        id: 'end',
+        label: 'The way on',
+        description: 'Scrolled to the end: the topic, and the longer post this one follows.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('link', { name: /Capitals are a statement or a stamp/ }).scrollIntoViewIfNeeded();
+        },
+      },
+    ],
+  },
+  {
+    slug: 'backgrounds',
+    paths: [
+      {
+        id: 'default',
+        label: 'Behind text',
+        description: 'A background at the strength a page reads on, with its family below.',
+        kind: 'default',
+      },
+      {
+        id: 'art',
+        label: 'Full strength',
+        description: 'An isometric background as a picture, with its words on a panel.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('radio', { name: 'Isometric' }).click();
+          await page.getByRole('button', { name: 'Iso Terrain' }).click();
+          await page.getByRole('radio', { name: 'Full strength' }).click();
+          await page.getByRole('heading', { name: 'Iso Terrain' }).waitFor({ state: 'visible' });
         },
       },
     ],

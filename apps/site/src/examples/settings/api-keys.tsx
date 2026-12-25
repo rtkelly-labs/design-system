@@ -141,12 +141,12 @@ export function ApiKeys() {
                         <ButtonGroup aria-label={`${k.name} key actions`} className="justify-end gap-2">
                           {k.kind !== 'publishable' ? (
                             <Button type="button" size="xs" aria-label={`Reveal ${k.name} key`} aria-pressed={shown} onClick={() => toggle(k.id)}>
-                              {shown ? 'HIDE' : 'REVEAL'}
+                              {shown ? 'Hide' : 'Reveal'}
                             </Button>
                           ) : null}
                           <CopyButton value={k.value} label={`${k.name} key`} />
                           <Button type="button" size="xs" variant="danger" onClick={() => setRolling(k)} aria-label={`Roll ${k.name}`}>
-                            ROLL
+                            Roll
                           </Button>
                         </ButtonGroup>
                       </TableCell>
@@ -157,7 +157,7 @@ export function ApiKeys() {
             </Table>
 
             <form noValidate onSubmit={create} aria-labelledby={`${formId}-h`} className="flex max-w-xl flex-col gap-5">
-              <h3 id={`${formId}-h`} className="m-0 font-display text-lg font-bold uppercase text-content-primary">
+              <h3 id={`${formId}-h`} className="m-0 font-display text-lg font-bold text-content-primary">
                 Create a key
               </h3>
               <ErrorSummary key={attempt} errors={errors} />
@@ -165,7 +165,7 @@ export function ApiKeys() {
               <Select id={KIND_ID} name="kind" label="Access" placeholder="Choose access" options={KINDS} error={errorFor(KIND_ID)} />
               <div>
                 <Button type="submit" variant="primary" bracketed>
-                  CREATE KEY
+                  Create key
                 </Button>
               </div>
             </form>
@@ -204,8 +204,8 @@ export function ApiKeys() {
         onClose={() => setRolling(null)}
         onConfirm={roll}
         title={`Roll ${rolling?.name ?? 'key'}?`}
-        confirmLabel="ROLL KEY"
-        cancelLabel="KEEP KEY"
+        confirmLabel="Roll key"
+        cancelLabel="Keep key"
       >
         A new value is issued now. The old one keeps working for 24 hours, then every request using it fails.
       </AlertDialog>

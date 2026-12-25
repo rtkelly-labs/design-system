@@ -48,6 +48,7 @@ const COMPONENTS = path.join(ROOT, 'src/components');
  * and prop spreading has nowhere to go.
  */
 const PROVIDERS = {
+  'backgroundMotion.tsx': 'Internal to GeneratedBackground, which holds the contract. Its element only holds the canvas.',
   'ThemeProvider.tsx': 'A context provider. Its children render, it does not.',
   'docs/DocsLinkProvider.tsx': 'A context provider for the link component.',
   'docs/mdxComponents.tsx': 'A mapping object handed to MDXProvider, not a component.',
@@ -57,7 +58,7 @@ const PROVIDERS = {
 const BUDGET = {
   untested: 17,
   inlineStyle: 91,
-  ref: 31,
+  ref: 30,
   displayName: 0,
   recipe: 10,
   spread: 20,

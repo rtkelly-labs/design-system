@@ -124,27 +124,6 @@ describe('Switch', () => {
     expect(hiddenInput(container).id).toBe('telemetry');
   });
 
-  it('forwards a ref to the control', () => {
-    const ref = { current: null as HTMLSpanElement | null };
-    render(<Switch label="Send telemetry" ref={ref} />);
-
-    expect(ref.current).toBe(control());
-  });
-
-  it('merges a caller className without dropping its own', () => {
-    render(<Switch label="Send telemetry" className="mt-4" />);
-
-    expect(control().className).toContain('mt-4');
-    expect(control().className).toContain('border-2');
-  });
-
-  it('spreads unrecognised props onto the control', () => {
-    render(<Switch label="Send telemetry" data-testid="telemetry-switch" title="Telemetry" />);
-
-    expect(screen.getByTestId('telemetry-switch')).toBe(control());
-    expect(control().getAttribute('title')).toBe('Telemetry');
-  });
-
   it('drives the accent from a role, as a custom property', () => {
     render(<Switch label="Send telemetry" accent="success" />);
 

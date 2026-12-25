@@ -57,10 +57,10 @@ export const WithSearch: Story = {
         action={
           <>
             <Button href="/search" variant="primary" bracketed>
-              SEARCH THE DOCS
+              Search the docs
             </Button>
             <Button href="/docs" variant="inverse">
-              DOCS INDEX
+              Docs index
             </Button>
           </>
         }

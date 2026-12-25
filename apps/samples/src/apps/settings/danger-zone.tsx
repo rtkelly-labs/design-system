@@ -2,16 +2,15 @@
 
 import { useState } from 'react';
 import { AlertDialog, Button, Input, useOptionalToast } from '@rtkelly-labs/design-system';
-import { SectionHead } from './parts';
 
 const REPO = 'rtk/media-transcoder';
 
 type Action = 'archive' | 'transfer' | 'delete' | null;
 
 const ROWS: { id: Exclude<Action, null>; title: string; body: string; label: string }[] = [
-  { id: 'archive', title: 'Archive this repository', body: 'Mark it read-only. Issues, pull requests and pushes are refused until it is unarchived.', label: 'ARCHIVE' },
-  { id: 'transfer', title: 'Transfer ownership', body: 'Move it to another account or organisation. Webhooks and deploy keys come with it.', label: 'TRANSFER' },
-  { id: 'delete', title: 'Delete this repository', body: 'Removes 214 deployments, 3 domains and every environment variable. It cannot be undone.', label: 'DELETE' },
+  { id: 'archive', title: 'Archive this repository', body: 'Mark it read-only. Issues, pull requests and pushes are refused until it is unarchived.', label: 'Archive' },
+  { id: 'transfer', title: 'Transfer ownership', body: 'Move it to another account or organisation. Webhooks and deploy keys come with it.', label: 'Transfer' },
+  { id: 'delete', title: 'Delete this repository', body: 'Removes 214 deployments, 3 domains and every environment variable. It cannot be undone.', label: 'Delete' },
 ];
 
 /**
@@ -45,24 +44,25 @@ export function DangerZone() {
   }
 
   return (
-    <section aria-labelledby="danger-heading" className="flex flex-col gap-4">
-      <SectionHead title="Danger zone">Actions here are hard to reverse. Each asks before it runs.</SectionHead>
-      <h3 id="danger-heading" className="sr-only">Destructive actions</h3>
-      <ul className="m-0 flex list-none flex-col border-2 border-intent-danger p-0 shadow-hard-intent-danger">
+    <section aria-labelledby="danger-heading">
+      {/* The tab, and the red it turns the page's mark, have said where this is. */}
+      <h2 id="danger-heading" className="sr-only">Danger zone</h2>
+      <ul className="m-0 list-none p-0">
         {ROWS.map((r) => (
-          <li key={r.id} className="flex flex-wrap items-center gap-4 border-b-2 border-intent-danger p-4 last:border-b-0">
-            <div className="min-w-0 flex-1 basis-64">
-              <p className="m-0 font-mono text-sm font-bold text-content-primary">{r.title}</p>
-              <p className="m-0 mt-1 font-sans text-sm text-content-secondary">{r.body}</p>
+          <li key={r.id} className="grid items-center gap-x-12 gap-y-5 border-b-2 border-edge-strong py-10 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_9rem]">
+            <div>
+              <h3 className="m-0 font-display text-2xl font-bold text-content-primary">{r.title}</h3>
+              <p className="m-0 mt-1 max-w-[60ch] font-sans text-sm leading-relaxed text-content-secondary">{r.body}</p>
             </div>
             <Button
               type="button"
-              variant="danger"
-              bracketed
+              // Red for the one that cannot be undone.
+              variant={r.id === 'delete' ? 'danger' : undefined}
+              size="sm"
               disabled={done.includes(r.id)}
               onClick={() => setAction(r.id)}
             >
-              {done.includes(r.id) ? 'DONE' : r.label}
+              {done.includes(r.id) ? 'Done' : r.label}
             </Button>
           </li>
         ))}
@@ -76,7 +76,7 @@ export function DangerZone() {
         footer={
           <>
             <Button type="button" onClick={close}>
-              KEEP IT
+              Keep it
             </Button>
             <Button type="button" variant="danger" bracketed disabled={!ready} onClick={confirm}>
               {row?.label ?? ''} {REPO.split('/')[1]}

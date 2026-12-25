@@ -51,6 +51,7 @@ navigation* and *General site layout* with #246, *Long-form content* with #250, 
 | Show contextual content | `Popover` | `ready` | |
 | Enter text | `Input` / `TextArea` | `ready` | |
 | Choose one | `Select` / `RadioGroup` | `ready` | |
+| Choose how to see something | `SegmentedControl` | `ready` | |
 | Choose many | `Checkbox` | `ready` | |
 | Toggle state | `Switch` | `ready` | |
 | Group fields | `Fieldset` + `Legend` | `ready` | |
@@ -71,6 +72,7 @@ navigation* and *General site layout* with #246, *Long-form content* with #250, 
 | Documentation | the docs system (`DocsLayout`, `CodeTabs`, …) | `ready` | |
 | Marketing | `Hero`, `FeatureGrid` + `Feature`, `PricingGrid` + `PricingTier`, `CTASection` — `SaasLandingPage` is one composition of them | `ready` | |
 | Application layout | `AppShell` + `AppSidebar` / `AppSidebarNav` / `AppTopbar` / `AppMain` — sidebar off-canvas in a `Drawer` below desktop width; `SaaS/AdminDashboard` composes two unrelated admins on it | `ready` | |
+| Application layout, navigation hidden | `IndexShell` + `ShellPage` / `ShellPageTitle` / `ShellPanel` — one corner control opens an index of every destination; at desktop width a page gets a bar only when it passes `context` to keep on screen, and below it always; a page adds its own entries, actions and content to the index with a `ShellPanel` ([ADR 0014](./adr/0014-a-page-declares-its-chrome.md)) | `ready` | |
 | General site layout | `SiteHeader` (skip link, breakpoint swap to `MobileNav`) / `SiteFooter` | `ready` | |
 
 ### Review a change
@@ -100,8 +102,8 @@ tool needs — the report a comparison emits, and a pull request under review �
 `SaasLandingPage` composes the marketing rows. They are compositions, not rows.
 
 Edges step down from the verdict, using the system's own lighter shapes rather than a 2px box on
-everything: the `VerdictBand` is the one object with a strong border and an offset shadow; a file's
-diff and a comment are 1px `border.default` frames; provenance, figures, tables, the file index and
+everything: the `VerdictBand` is the one object that takes a strong border and an offset shadow,
+once it or a container sets `data-weight="strong"`; a file's diff and a comment are 1px `border.default` frames; provenance, figures, tables, the file index and
 the checks list are ruled — one strong rule above, hairlines between — with no box, as `Table`'s
 `quiet` and `index` appearances are; a caveat is a left stripe on a sunken well; and a status mark
 is a hairline. Twenty bordered boxes in a column reads as noise; one reads as the point.

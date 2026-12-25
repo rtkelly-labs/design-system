@@ -95,6 +95,7 @@ export type { BooleanFieldProps, FieldProps } from './components/fieldFrame';
 // One of a fixed set (#164): the same field as `Input`, with a listbox this
 // system paints instead of the operating system's, and `native` for the
 // platform picker when that is the better phone experience.
+export * from './components/SegmentedControl';
 export * from './components/Select';
 // The booleans, added together: one capability in two presentations,
 // composing the same Field as the text controls above.
@@ -119,6 +120,9 @@ export * from './components/Drawer';
 // The application layout (#247): sidebar, topbar and main as five composable
 // pieces, with the sidebar off-canvas in a `Drawer` below desktop width.
 export * from './components/AppShell';
+// The shell with no permanent chrome: one floating icon, and a bar only on a
+// page that has something to keep on screen (ADR 0014).
+export * from './components/IndexShell';
 
 // System feedback — the three states an application has besides "loaded".
 // One vocabulary on purpose: the same motion tokens, the same reduced-motion
@@ -236,6 +240,62 @@ export * from './components/ColophonCard';
 // Experiments Page & Design System Sandbox
 export * from './components/experiments/ExperimentsView';
 export * from './components/experiments/DesignSandbox';
+
+// Generated backgrounds. A page imports the one it shows; `BACKGROUNDS` is all
+// of them, for a gallery.
+export * from './components/GeneratedBackground';
+export { BACKGROUNDS } from './lib/backgrounds/registry';
+export type { FluidOptions } from './lib/backgrounds/fluid';
+export { BACKGROUND_FAMILIES, defineBackground, sceneOptions } from './lib/backgrounds/types';
+export type {
+  Background,
+  BackgroundFamily,
+  BackgroundWeights,
+  Pen,
+  PolarityWeight,
+  SceneOptions,
+  Trace,
+} from './lib/backgrounds/types';
+export { brockmannArcsBackground } from './lib/backgrounds/generators/brockmann-arcs';
+export { brokenRingBackground } from './lib/backgrounds/generators/broken-ring';
+export { cellMaskBackground } from './lib/backgrounds/generators/cell-mask';
+export { contourBackground } from './lib/backgrounds/generators/contour';
+export { cubeHelixBackground } from './lib/backgrounds/generators/cube-helix';
+export { diagonalHatchBackground } from './lib/backgrounds/generators/diagonal-hatch';
+export { dotGridBackground } from './lib/backgrounds/generators/dot-grid';
+export { flowFieldBackground } from './lib/backgrounds/generators/flow-field';
+export { flowLinesBackground } from './lib/backgrounds/generators/flow-lines';
+export { hexGridBackground } from './lib/backgrounds/generators/hex-grid';
+export { interferenceBackground } from './lib/backgrounds/generators/interference';
+export { isoBlocksBackground } from './lib/backgrounds/generators/iso-blocks';
+export { isoCubesBackground } from './lib/backgrounds/generators/iso-cubes';
+export { isoGridBackground } from './lib/backgrounds/generators/iso-grid';
+export { isoTerrainBackground } from './lib/backgrounds/generators/iso-terrain';
+export { kaleidoscopeBackground } from './lib/backgrounds/generators/kaleidoscope';
+export { lineCirclesBackground } from './lib/backgrounds/generators/line-circles';
+export { nodeNetworkBackground } from './lib/backgrounds/generators/node-network';
+export { orbitRingsBackground } from './lib/backgrounds/generators/orbit-rings';
+export { phyllotaxisBackground } from './lib/backgrounds/generators/phyllotaxis';
+export { polarMeshBackground } from './lib/backgrounds/generators/polar-mesh';
+export { radialDashesBackground } from './lib/backgrounds/generators/radial-dashes';
+export { radialSpokesBackground } from './lib/backgrounds/generators/radial-spokes';
+export { resonanceBackground } from './lib/backgrounds/generators/resonance';
+export { ribbonGridBackground } from './lib/backgrounds/generators/ribbon-grid';
+export { ridgelineBackground } from './lib/backgrounds/generators/ridgeline';
+export { rippleBackground } from './lib/backgrounds/generators/ripple';
+export { roseCurveBackground } from './lib/backgrounds/generators/rose-curve';
+export { scatterBlocksBackground } from './lib/backgrounds/generators/scatter-blocks';
+export { signalDecayBackground } from './lib/backgrounds/generators/signal-decay';
+export { spiralMeshBackground } from './lib/backgrounds/generators/spiral-mesh';
+export { spiralWarpBackground } from './lib/backgrounds/generators/spiral-warp';
+export { sweptPolygonsBackground } from './lib/backgrounds/generators/swept-polygons';
+export { terrainMeshBackground } from './lib/backgrounds/generators/terrain-mesh';
+export { triangleGridBackground } from './lib/backgrounds/generators/triangle-grid';
+export { truchetArcsBackground } from './lib/backgrounds/generators/truchet-arcs';
+export { truchetMirrorBackground } from './lib/backgrounds/generators/truchet-mirror';
+export { truchetSingleBackground } from './lib/backgrounds/generators/truchet-single';
+export { voidFieldBackground } from './lib/backgrounds/generators/void-field';
+export { weaveBackground } from './lib/backgrounds/generators/weave';
 
 // SaaS Landing Pages
 export * from './components/saas/SaasLandingPage';

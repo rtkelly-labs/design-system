@@ -32,7 +32,7 @@ import type { AccentToken } from '../lib/theme';
 const frame = recipe({
   slots: {
     root: 'flex w-full flex-col gap-1.5 font-mono',
-    label: 'text-xs font-bold uppercase tracking-wider text-content-secondary',
+    label: 'text-xs font-bold text-content-secondary',
     message: 'font-mono text-xs',
     /**
      * The grouping element — a `<fieldset>`, or the `radiogroup` a `RadioGroup`
