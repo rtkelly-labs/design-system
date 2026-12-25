@@ -27,7 +27,7 @@ export const Default: Story = {
       values: [`${contrastRatio(LEVELS.midnight.text[tone], LEVELS.midnight.surface.base).toFixed(2)}:1`],
     })),
   },
-  render: (args) => <FigureFrame title="TEXT TONES"><TokenTable {...args} /></FigureFrame>,
+  render: (args) => <FigureFrame title="Text tones"><TokenTable {...args} /></FigureFrame>,
 };
 
 /** A before column and a note appear only when some row supplies them. */
@@ -43,7 +43,7 @@ export const BeforeAndAfter: Story = {
       },
     ],
   },
-  render: (args) => <FigureFrame title="CHANGE"><TokenTable {...args} /></FigureFrame>,
+  render: (args) => <FigureFrame title="Change"><TokenTable {...args} /></FigureFrame>,
 };
 
 /** The page level is sketch here, and the table follows it. */

@@ -47,6 +47,59 @@ by default; `FilterBar` is at least 40px. New: `size` on `Input`, `Select` and `
 `size` attribute (a width in characters) is replaced by the scale step; size a field with a width
 class. Put controls that share a line on one step, and drop any `h-*`/`py-*` override that aligned
 them by hand. `cn` now merges with the same config as the recipes.
+`Input` and `TextArea` take a `ref`, which reaches the control. A `TextArea` given `onChange`, `onBlur` or `onFocus` keeps
+its field's state (`data-dirty`, `data-filled`, `data-touched`, `data-focused`), which the handler used to replace.
+
+**A `DataTable` column drawn by a function has a sort control only when it can sort.** It now reads the text of a cell
+through any depth of elements. A cell drawn by a component that takes its text as a prop, `<Status value="ok" />`, cannot
+be read: it used to show a control that did nothing. Give that column a `sortValue`.
+
+`ServiceMap`, `RunTree`, `TraceWaterfall` and `AlertList` no longer take focus back from another control when they redraw,
+nor lose it when the focused item is removed or folded away: it goes to the item that takes its place.
+
+New: `GeneratedBackground`, and 40 generated drawings to put in it (`contourBackground`, `flowFieldBackground` and so
+on; `BACKGROUNDS` is all of them). It fills the nearest positioned ancestor, is coloured by Roles and is a plain SVG
+until you ask for `animated`, which plays it from a worker so the page's own thread does no drawing. Each has its own
+default brightness behind text, for dark and for light; `brightness` scales it and `use="art"` is full strength.
+**A page that animates one needs a control that sets `paused`**, and a content policy must allow
+`worker-src 'self'`, or the page draws it itself. `fluid` lets the pointer stir it, with or without `animated`.
+`SlideDeck` and `Slide` take a `background`, which a deck moves slowly behind every slide. See
+[ADR 0016](./docs/adr/0016-generated-backgrounds.md).
+
+New: `IndexShell`, `ShellPage`, `ShellPageTitle` and `ShellPanel`, an application layout with no permanent
+navigation. One control in the top left corner moves the page aside to show an index of every
+destination, with search. On a wide window a page floats that control on its own, and
+gets a bar only when it passes `context`: what must stay on screen while it scrolls. Below desktop
+width every page has the bar. Each group of destinations has an accent, worn by the control on its
+pages. `show` picks what every entry carries (icon, description, status) and `renderDetail` replaces
+the status with something of the application's own. An item with `items` or an `overview` is a section:
+choosing it steps into a landing page holding its pages and whatever the application adds. `settings` and `facts`
+about the application are its footer: a status bar with a mouse on a wide screen, one control in the
+bottom left for touch or with `footer="corner"`. A page adds to the index with a `ShellPanel`: its own links,
+actions and content, for as long as it is mounted. `useIndexShell` opens and closes the index from inside. `AppShell` is unchanged.
+
+`TableOfContents` and `useActiveHeading` follow the page when an element scrolls and not the window, as in
+`IndexShell`. Before, the last heading was always marked.
+
+**Capitals are now a statement or a stamp**, and everything else is in sentence case
+([ADR 0015](./docs/adr/0015-capitals-are-a-statement-or-a-stamp.md)). Page titles, tags, statuses, column headings outside `Table` and
+`DataTable`, and the small label over a group keep them. Section headings, card and dialog titles, buttons, tabs, navigation, field labels, figure
+labels and tooltips do not. Default copy changes with it: `Close`, `Confirm`, `Cancel`, `Go home`, `Menu`, `No data`,
+`On this page`, `Docs`. **A test that finds a control by its old default name needs the new one**, and labels an
+application typed in capitals stay in capitals until it edits them.
+
+The close control of `Popover`, `Modal`, `Drawer` and `Toast` is an icon that fills the corner of the header, not a boxed
+`×`, and is at least 44px on touch.
+
+New: `SegmentedControl`, one of a few ways to look at the same thing, in one frame.
+
+`CodeBlock` under `CodeTabs` has no bar of its own when all it would say is the language.
+
+In an article: a table's outer cells have their padding, a `Terminal` and the other figures no longer take the
+article's own code and caption styles, `TLDR` and `NoteBlock` have even space round their text, and on a narrow screen a
+heading's copy link is an icon at the end of the line and never a line of its own.
+
+New agent skill, `skills/design-taste`: how to compose a screen with the system and critique it from pictures.
 
 `Button` defaults to the new `quiet` variant (it was `tertiary`), and `secondary` is now an
 outline with a hard shadow rather than an accent fill. Add `variant="tertiary"` where the old
@@ -64,6 +117,9 @@ New: `auditRestraint`, run by `pnpm check:contrast` beside the contrast floors. 
 On `sketch`, `accent.secondary` is violet (`#7d00f4`, was success green), `accent.tertiary` is pink (`#b4006c`, was danger red) and `intent.warning` is the palette yellow (`#705a00`, was orange). No accent on `sketch` shares a colour with a status any more, so a default `tertiary` Button no longer reads as destructive. Re-baseline anything on `sketch` showing a secondary or tertiary accent or a warning.
 
 `BarChart` with `onBarClick` renders `role="group"` with bar buttons named "LABEL: VALUE" instead of `role="img"`. Update any test that finds that chart by `img` role. Without `onBarClick` the bars no longer show a pointer cursor or hover fade.
+
+Square brackets in the display face are centred on its capitals, by a face of two glyphs (`DS Brackets`) at the head of
+`--ds-font-display`. An application that sets that variable itself should add it there.
 
 ## 0.20.0
 

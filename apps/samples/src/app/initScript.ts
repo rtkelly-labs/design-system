@@ -13,7 +13,7 @@ import { LEVELS, getThemeInitScript } from '@rtkelly-labs/design-system';
  * - `?weight=<strong|quiet>` sets `data-weight` on the document element for
  *   design-system sources that support molecule weight (PR #509); harmless
  *   no-op on sources that do not style `data-weight`.
- * - `?embed=1` sets `data-embed`, which hides the sample bar.
+ * - `?embed=1` sets `data-embed`, which takes the site away and leaves the sample.
  *
  * With no `level`, the package's own init script runs unchanged.
  */

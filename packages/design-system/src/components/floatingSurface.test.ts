@@ -27,9 +27,10 @@ const PAIRS: ReadonlyArray<{ className: string; pairs: readonly string[] }> = [
   { className: 'border-edge-strong', pairs: GROUNDS.map((g) => `border.strong on ${g}`) },
   // Ink on the popup's own fill.
   { className: 'text-content-primary', pairs: ['text.primary on surface.raised'] },
-  // The popover header's ground, and the close control's hover ink on it.
+  // The popover header's ground, and the close control's hover, which is the same pair turned over.
   { className: 'bg-surface-base', pairs: ['text.primary on surface.base'] },
-  { className: 'hover:text-accent-tertiary', pairs: ['accent.tertiary on surface.base'] },
+  { className: 'hover:bg-content-primary', pairs: ['text.primary on surface.base'] },
+  { className: 'hover:text-surface-base', pairs: ['text.primary on surface.base'] },
   { className: 'text-content-secondary', pairs: ['text.secondary on surface.raised'] },
   { className: 'text-content-muted', pairs: ['text.muted on surface.raised'] },
   { className: 'text-intent-danger', pairs: ['intent.danger on surface.raised'] },
@@ -95,7 +96,7 @@ describe('the floating surface', () => {
     expect(popup).toContain('data-[starting-style]:opacity-0');
     expect(popup).toContain('data-[ending-style]:opacity-0');
     expect(popup).toContain('motion-reduce:transition-none');
-    // The close control's colour transition too.
-    expect(floatingParts().close()).toContain('motion-reduce:transition-none');
+    // The close control changes at once, so it has nothing to yield.
+    expect(floatingParts().close()).not.toMatch(/\btransition/);
   });
 });

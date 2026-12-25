@@ -3,6 +3,7 @@
 import { forwardRef, useId, useRef, useState } from 'react';
 import type { ChangeEvent, HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
 import { Field as BaseField } from '@base-ui/react/field';
+import { useControllableState } from '../hooks/useControllableState';
 import { recipe } from '../lib/recipe';
 import { FREE_TEXT_KEY, describeFilter, formatFilter, sameFilter, tryParseFilter } from '../lib/filters';
 import type { Filter } from '../lib/filters';
@@ -137,8 +138,7 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(function Fil
   },
   ref,
 ) {
-  const [owned, setOwned] = useState<readonly Filter[]>(() => defaultFilters ?? []);
-  const filters = filtersProp ?? owned;
+  const [filters, commit] = useControllableState<readonly Filter[], Filter[]>(filtersProp, () => defaultFilters ?? [], onFiltersChange);
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<number | null>(null);
@@ -148,10 +148,6 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(function Fil
   const styles = filterBar({ invalid: Boolean(error) });
   const options = fields?.length ? suggestions(fields) : [];
 
-  const commit = (next: Filter[]) => {
-    if (filtersProp === undefined) setOwned(next);
-    onFiltersChange?.(next);
-  };
 
   const reset = () => {
     setText('');

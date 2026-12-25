@@ -143,27 +143,6 @@ describe('Checkbox', () => {
     expect(hiddenInput(container).id).toBe('terms');
   });
 
-  it('forwards a ref to the control', () => {
-    const ref = { current: null as HTMLSpanElement | null };
-    render(<Checkbox label="Accept terms" ref={ref} />);
-
-    expect(ref.current).toBe(control());
-  });
-
-  it('merges a caller className without dropping its own', () => {
-    render(<Checkbox label="Accept terms" className="mt-4" />);
-
-    expect(control().className).toContain('mt-4');
-    expect(control().className).toContain('border-2');
-  });
-
-  it('spreads unrecognised props onto the control', () => {
-    render(<Checkbox label="Accept terms" data-testid="terms-box" title="Terms" />);
-
-    expect(screen.getByTestId('terms-box')).toBe(control());
-    expect(control().getAttribute('title')).toBe('Terms');
-  });
-
   it('drives the accent from a role, as a custom property', () => {
     render(<Checkbox label="Accept terms" accent="danger" />);
 

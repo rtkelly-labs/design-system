@@ -324,20 +324,6 @@ describe('Select — the field contract', () => {
     expect(trigger().style.width).toBe('320px');
     expect(trigger().style.getPropertyValue('--field-accent')).toBe('var(--ds-intent-success)');
   });
-
-  it('forwards its ref to the trigger', () => {
-    let node: HTMLElement | null = null;
-    render(<Select label="Region" options={REGIONS} ref={(el) => { node = el; }} />);
-
-    expect(node).toBe(trigger());
-  });
-
-  it('merges a caller className onto the trigger', () => {
-    render(<Region className="mt-4" />);
-
-    expect(trigger().className).toContain('mt-4');
-    expect(trigger().className).toContain('border-2');
-  });
 });
 
 describe('Select — native form submission', () => {

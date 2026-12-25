@@ -13,7 +13,7 @@ type Story = StoryObj<typeof StatCard>;
 
 export const SystemHealth: Story = {
   args: {
-    title: 'SYSTEM HEALTH',
+    title: 'System health',
     value: '99.98%',
     change: '+0.04%',
     changeType: 'positive',
@@ -25,7 +25,7 @@ export const SystemHealth: Story = {
 
 export const ComputeLatency: Story = {
   args: {
-    title: 'COMPUTE LATENCY',
+    title: 'Compute latency',
     value: '14.2 ms',
     change: '-3.1 ms',
     changeType: 'positive',
@@ -37,7 +37,7 @@ export const ComputeLatency: Story = {
 
 export const SecurityAudit: Story = {
   args: {
-    title: 'SECURITY AUDIT',
+    title: 'Security audit',
     value: '100%',
     change: 'PASSED',
     changeType: 'positive',

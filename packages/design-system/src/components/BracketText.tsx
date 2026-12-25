@@ -29,13 +29,14 @@ export function BracketText({
 
   // A no-break space, not a space, between each bracket and the text: a wrapping title must
   // never strand a `]` alone on the last line, or open a line with `[` and nothing after it.
+  // The brackets are in the display face whatever the text is in: its are centred on capitals.
   return (
     <span data-slot="bracket-text" className={cn(accentClass, className)} {...props}>
-      <span aria-hidden="true">[</span>
+      <span aria-hidden="true" className="font-display">[</span>
       {NBSP}
       {children}
       {NBSP}
-      <span aria-hidden="true">]</span>
+      <span aria-hidden="true" className="font-display">]</span>
     </span>
   );
 }

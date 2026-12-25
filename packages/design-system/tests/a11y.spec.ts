@@ -276,8 +276,8 @@ test.describe('DataTable semantics', () => {
 
         const root = page.locator('#storybook-root');
         const table = root.getByRole('table');
-        const branch = root.getByRole('columnheader', { name: 'BRANCH' });
-        const button = branch.getByRole('button', { name: 'BRANCH' });
+        const branch = root.getByRole('columnheader', { name: 'Branch' });
+        const button = branch.getByRole('button', { name: 'Branch' });
 
         // Unsorted: no header claims an order.
         await expect(root.locator('th[aria-sort]')).toHaveCount(0);
@@ -517,7 +517,7 @@ test.describe('Account flows — keyboard', () => {
     await expect(password).toBeFocused();
     await page.keyboard.type('difference-engine');
     const submits = await countSubmits(page);
-    const signIn = root(page).getByRole('button', { name: 'SIGN IN' });
+    const signIn = root(page).getByRole('button', { name: 'Sign in' });
     await page.keyboard.press('Enter');
 
     // Pending: Enter in a field again is an implicit submit through the same
@@ -577,7 +577,7 @@ test.describe('Account flows — keyboard', () => {
     await tabTo(page, terms);
     await page.keyboard.press('Space');
     await expect(terms).toBeChecked();
-    await tabTo(page, root(page).getByRole('button', { name: 'CREATE ACCOUNT' }));
+    await tabTo(page, root(page).getByRole('button', { name: 'Create account' }));
     await page.keyboard.press('Enter');
 
     await expect(summary(page)).toContainText('An account already exists for this email address');
@@ -586,7 +586,7 @@ test.describe('Account flows — keyboard', () => {
 
     await followFirstError(page, email);
     await retype(page, 'ada@example.com');
-    const create = root(page).getByRole('button', { name: 'CREATE ACCOUNT' });
+    const create = root(page).getByRole('button', { name: 'Create account' });
     const submits = await countSubmits(page);
     await tabTo(page, create);
     await page.keyboard.press('Enter');
@@ -610,7 +610,7 @@ test.describe('Account flows — keyboard', () => {
     await page.keyboard.press('Enter');
 
     await expect(root(page).getByRole('heading', { name: 'Check your email' })).toBeFocused();
-    await tabTo(page, root(page).getByRole('button', { name: 'OPEN THE RESET LINK' }));
+    await tabTo(page, root(page).getByRole('button', { name: 'Open the reset link' }));
     await page.keyboard.press('Enter');
 
     const password = root(page).getByLabel('New password', { exact: true });
@@ -638,7 +638,7 @@ test.describe('Account flows — keyboard', () => {
 
   test('account settings — fix five errors, save, then delete and cancel', async ({ page }) => {
     await open(page, 'saas-account-flows--account-settings');
-    const save = root(page).getByRole('button', { name: 'SAVE CHANGES' });
+    const save = root(page).getByRole('button', { name: 'Save changes' });
 
     await tabTo(page, save, 80);
     await page.keyboard.press('Enter');
@@ -668,22 +668,22 @@ test.describe('Account flows — keyboard', () => {
     await expect(root(page).getByText('> Settings saved')).toBeVisible();
 
     // The destructive half: into the confirmation, and back out with focus intact.
-    const del = root(page).getByRole('button', { name: 'DELETE ACCOUNT' });
+    const del = root(page).getByRole('button', { name: 'Delete account' });
     await tabTo(page, del);
     await page.keyboard.press('Enter');
     const dialog = page.getByRole('alertdialog', { name: /Delete account/ });
     await expect(dialog).toBeVisible();
     expect(await axe(page)).toEqual([]);
 
-    const confirmDelete = dialog.getByRole('button', { name: 'DELETE ACCOUNT' });
+    const confirmDelete = dialog.getByRole('button', { name: 'Delete account' });
     await tabTo(page, confirmDelete, 5);
     await page.keyboard.press('Enter');
     await expect(dialog).toBeHidden();
-    const cancel = root(page).getByRole('button', { name: 'CANCEL DELETION' });
+    const cancel = root(page).getByRole('button', { name: 'Cancel deletion' });
     await expect(cancel).toBeFocused();
     await expect(page.locator('[data-slot="toast"]')).toContainText('Account scheduled for deletion');
 
     await page.keyboard.press('Enter');
-    await expect(root(page).getByRole('button', { name: 'DELETE ACCOUNT' })).toBeFocused();
+    await expect(root(page).getByRole('button', { name: 'Delete account' })).toBeFocused();
   });
 });

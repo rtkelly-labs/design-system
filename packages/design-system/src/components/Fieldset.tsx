@@ -41,7 +41,7 @@ export const Legend = forwardRef<HTMLDivElement, LegendProps>(function Legend(
       data-slot="fieldset-legend"
       // `cn` for the reason every control here gives: a caller's utility has to
       // replace the shared typography, not race it in CSS source order.
-      className={cn(labelClassName(), className)}
+      className={cn(labelClassName(), 'uppercase tracking-wider', className)}
       {...props}
     />
   );

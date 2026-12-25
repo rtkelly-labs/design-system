@@ -139,7 +139,7 @@ function RowsAt({ size }: { size: ControlSize }) {
           <Input size={size} aria-label="Owner" type="search" placeholder="owner" />
         </Slot>
         <Button size={size} variant="primary">
-          SEARCH
+          Search
         </Button>
         <Badge accent="quiet">12 RESULTS</Badge>
       </Row>
@@ -151,9 +151,9 @@ function RowsAt({ size }: { size: ControlSize }) {
           <Input size={size} aria-label="Filter" placeholder="id or title" />
         </Slot>
         <ButtonGroup aria-label="View">
-          <Button size={size}>LIST</Button>
+          <Button size={size}>List</Button>
           <Button size={size} variant="secondary">
-            BOARD
+            Board
           </Button>
         </ButtonGroup>
         <Tag text="frontend" />
@@ -163,7 +163,7 @@ function RowsAt({ size }: { size: ControlSize }) {
           <Input size={size} label="Email" labelPlacement="beside" placeholder="you@example.com" />
         </Slot>
         <Button size={size} variant="primary" bracketed>
-          SUBSCRIBE
+          Subscribe
         </Button>
       </Row>
       <Row name={`${size} · form row, labels above`} align="end">
@@ -174,7 +174,7 @@ function RowsAt({ size }: { size: ControlSize }) {
           <Select size={size} label="Assignee" options={ASSIGNEES} defaultValue="all" />
         </Slot>
         <Button size={size} variant="primary">
-          ADD
+          Add
         </Button>
       </Row>
       <Row name={`${size} · toolbar`}>
@@ -187,7 +187,7 @@ function RowsAt({ size }: { size: ControlSize }) {
         <Slot>
           <Select size={size} aria-label="Service" options={ASSIGNEES} defaultValue="all" />
         </Slot>
-        <Button size={size}>REFRESH</Button>
+        <Button size={size}>Refresh</Button>
         <div>
           <Checkbox label="Live" defaultChecked />
         </div>
@@ -226,7 +226,7 @@ export const Composites: Story = {
         <div className="min-w-0 flex-1">
           <FilterBar hideLabel defaultFilters={[{ key: 'status', operator: '=', value: 'open' }]} />
         </div>
-        <Button variant="primary">APPLY</Button>
+        <Button variant="primary">Apply</Button>
         <Button size="icon-touch" aria-label="Clear">
           <NerdIcon name="close" />
         </Button>
@@ -277,10 +277,10 @@ export const SampleRows: Story = {
           <Select label="Assignee" options={ASSIGNEES} defaultValue="all" />
         </div>
         <Button variant="primary" bracketed>
-          NEW CARD
+          New card
         </Button>
-        <Button size="xs">STRESS +20</Button>
-        <Button size="xs">CLEAR FILTER</Button>
+        <Button size="xs">Stress +20</Button>
+        <Button size="xs">Clear filter</Button>
       </Row>
       <Row name="kanban · filter row, one size" align="end">
         <div className="w-64">
@@ -290,18 +290,18 @@ export const SampleRows: Story = {
           <Select label="Assignee" options={ASSIGNEES} defaultValue="all" />
         </div>
         <Button variant="primary" bracketed>
-          NEW CARD
+          New card
         </Button>
-        <Button>STRESS +20</Button>
-        <Button>CLEAR FILTER</Button>
+        <Button>Stress +20</Button>
+        <Button>Clear filter</Button>
       </Row>
       <Row name="kanban · inline add" align="end">
         <ButtonGroup className="gap-2" aria-label="Add card">
           <Button type="button" size="sm" variant="primary">
-            ADD
+            Add
           </Button>
           <Button type="button" size="sm">
-            DONE
+            Done
           </Button>
         </ButtonGroup>
       </Row>
@@ -417,7 +417,7 @@ export const Composition: Story = {
             <TimeRangeProvider now={NOW}>
               <TimeRangePicker />
             </TimeRangeProvider>
-            <Button variant="primary">ADD</Button>
+            <Button variant="primary">Add</Button>
             <Button square aria-label="Settings">
               <NerdIcon name="settings" />
             </Button>
@@ -427,8 +427,8 @@ export const Composition: Story = {
       ))}
       <Caption flagged>declared lg, checked as sm</Caption>
       <Inline controlSize="lg" {...measured('declared lg, checked as sm', { expect: 'flagged', step: 'sm' })}>
-        <Button>ONE</Button>
-        <Button>TWO</Button>
+        <Button>One</Button>
+        <Button>Two</Button>
       </Inline>
       <Caption>sm row inside an lg column: the nearest declaration wins</Caption>
       <Stack controlSize="lg" gap="sm">
@@ -436,11 +436,11 @@ export const Composition: Story = {
           <Slot wide>
             <Input aria-label="Search" type="search" placeholder="anything" />
           </Slot>
-          <Button variant="primary">SEARCH</Button>
+          <Button variant="primary">Search</Button>
         </Inline>
         <Inline controlSize="sm" {...measured('sm row nested in the lg column', { step: 'sm' })}>
-          <Button>RECENT</Button>
-          <Button>STARRED</Button>
+          <Button>Recent</Button>
+          <Button>Starred</Button>
           <Button square aria-label="More">
             <NerdIcon name="settings" />
           </Button>
@@ -448,8 +448,8 @@ export const Composition: Story = {
       </Stack>
       <Caption>a size prop overrides the row: one lg button in an sm row</Caption>
       <Inline controlSize="sm" {...measured('an override breaks the row', { expect: 'flagged' })}>
-        <Button>KEEP</Button>
-        <Button size="lg">OVERRIDE</Button>
+        <Button>Keep</Button>
+        <Button size="lg">Override</Button>
       </Inline>
       <Caption>field row: labels above, helper and error text under two fields, submit level with the controls</Caption>
       <Inline align="field" {...measured('field row, helper and error text')}>
@@ -462,7 +462,7 @@ export const Composition: Story = {
         <Slot>
           <Input label="Estimate" placeholder="points" />
         </Slot>
-        <Button variant="primary">ADD</Button>
+        <Button variant="primary">Add</Button>
       </Inline>
       <Caption flagged>the same row bottom-aligned</Caption>
       <Inline align="end" {...measured('field row bottom-aligned', { expect: 'flagged' })}>
@@ -475,7 +475,7 @@ export const Composition: Story = {
         <Slot>
           <Input label="Estimate" placeholder="points" />
         </Slot>
-        <Button variant="primary">ADD</Button>
+        <Button variant="primary">Add</Button>
       </Inline>
       <Caption>marks in running text, on the baseline</Caption>
       <Inline
@@ -524,8 +524,8 @@ export const InContext: Story = {
           subtitle="Everything that ran today"
           actions={
             <>
-              <Button>EXPORT</Button>
-              <Button variant="primary">NEW RUN</Button>
+              <Button>Export</Button>
+              <Button variant="primary">New run</Button>
               <Button square aria-label="Settings">
                 <NerdIcon name="settings" />
               </Button>
@@ -540,7 +540,7 @@ export const InContext: Story = {
           {...measured('card panel header', { step: 'xs' })}
           actions={
             <>
-              <Button>FILTER</Button>
+              <Button>Filter</Button>
               <Button square aria-label="Close panel">
                 <NerdIcon name="close" />
               </Button>
@@ -555,10 +555,10 @@ export const InContext: Story = {
       </Card>
       <Caption>dialog footer, declared sm as Modal declares it, with a caller&apos;s buttons</Caption>
       <ButtonGroup controlSize="sm" aria-label="Dialog actions" {...measured('dialog footer with caller buttons', { step: 'sm' })}>
-        <Button>CANCEL</Button>
-        <Button variant="secondary">SAVE DRAFT</Button>
+        <Button>Cancel</Button>
+        <Button variant="secondary">Save draft</Button>
         <Button variant="primary" bracketed>
-          PUBLISH
+          Publish
         </Button>
       </ButtonGroup>
       <Caption>controls in a table row, the table declared xs</Caption>
@@ -582,7 +582,7 @@ export const InContext: Story = {
             </TableCell>
             <TableCell>
               <Inline gap="xs">
-                <Button>ROLL BACK</Button>
+                <Button>Roll back</Button>
                 <Button square aria-label="More">
                   <NerdIcon name="settings" />
                 </Button>
@@ -598,7 +598,7 @@ export const InContext: Story = {
               <Select aria-label="Target" options={STATUSES} defaultValue="open" />
             </TableCell>
             <TableCell>
-              <Button size="md">ROLL BACK</Button>
+              <Button size="md">Roll back</Button>
             </TableCell>
           </TableRow>
         </TableBody>
@@ -610,7 +610,7 @@ export const InContext: Story = {
             <TabsTab value="list">List</TabsTab>
             <TabsTab value="board">Board</TabsTab>
           </TabsList>
-          <Button>REFRESH</Button>
+          <Button>Refresh</Button>
         </Inline>
         <TabsPanel value="list">list</TabsPanel>
         <TabsPanel value="board">board</TabsPanel>
@@ -635,9 +635,9 @@ export const Phone: Story = {
         {...measured('toolbar wrapped at 390px', { expect: 'wraps', step: 'sm' })}
         actions={
           <>
-            <Button>CLEAR</Button>
+            <Button>Clear</Button>
             <Button variant="primary" bracketed>
-              NEW CARD
+              New card
             </Button>
           </>
         }
@@ -659,9 +659,9 @@ export const Phone: Story = {
         {...measured('toolbar wrapped, one control xs', { expect: 'flagged', wraps: true })}
         actions={
           <>
-            <Button size="xs">CLEAR</Button>
+            <Button size="xs">Clear</Button>
             <Button variant="primary" bracketed>
-              NEW CARD
+              New card
             </Button>
           </>
         }

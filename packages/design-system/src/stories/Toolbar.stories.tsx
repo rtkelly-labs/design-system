@@ -33,9 +33,9 @@ export const Default: Story = {
       controlSize="sm"
       actions={
         <>
-          <Button>CLEAR FILTER</Button>
+          <Button>Clear filter</Button>
           <Button variant="primary" bracketed>
-            NEW CARD
+            New card
           </Button>
         </>
       }
@@ -87,8 +87,8 @@ export const Wrapped: Story = {
         label="Board"
         actions={
           <>
-            <Button>CLEAR</Button>
-            <Button variant="primary">NEW CARD</Button>
+            <Button>Clear</Button>
+            <Button variant="primary">New card</Button>
           </>
         }
       >

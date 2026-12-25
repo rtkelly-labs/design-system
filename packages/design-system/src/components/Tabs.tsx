@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, forwardRef, useCallback, useContext, useId, useMemo, useState } from 'react';
+import { createContext, forwardRef, useContext, useId, useMemo } from 'react';
 import type {
   ButtonHTMLAttributes,
   CSSProperties,
@@ -8,6 +8,7 @@ import type {
   KeyboardEvent,
   ReactNode,
 } from 'react';
+import { useControllableState } from '../hooks/useControllableState';
 import { cn, recipe } from '../lib/recipe';
 import { accentVar } from '../lib/theme';
 import type { AccentToken } from '../lib/theme';
@@ -64,7 +65,7 @@ const tabs_ = recipe({
         caption: 'font-sans text-xs font-semibold uppercase tracking-wider',
       },
       mono: {
-        tab: 'font-mono text-xs font-bold uppercase tracking-widest',
+        tab: 'font-mono text-xs font-bold',
         caption: 'font-mono text-xs font-bold uppercase tracking-widest',
       },
     },
@@ -315,19 +316,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
   ref,
 ) {
   const uid = useId();
-  const [uncontrolled, setUncontrolled] = useState(defaultValue ?? '');
-  const selected = value ?? uncontrolled;
-
-  const select = useCallback(
-    (next: string) => {
-      // A controlled set never moves on its own: the caller's `value` is the
-      // answer, and writing to local state as well would make the two disagree
-      // the moment the caller declines a change.
-      if (value === undefined) setUncontrolled(next);
-      onValueChange?.(next);
-    },
-    [value, onValueChange],
-  );
+  const [selected, select] = useControllableState(value, defaultValue ?? '', onValueChange);
 
   const context = useMemo<TabsContextValue>(
     () => ({

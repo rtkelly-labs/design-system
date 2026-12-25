@@ -24,7 +24,7 @@ export const Default: Story = {
       <Input label="Email" placeholder="you@example.com" />
       <Input label="Password" type="password" />
       <Inline justify="end">
-        <Button variant="primary">SIGN IN</Button>
+        <Button variant="primary">Sign in</Button>
       </Inline>
     </Stack>
   ),
@@ -39,7 +39,7 @@ export const Touch: Story = {
     <Stack controlSize="lg" className="max-w-sm">
       <Input label="Email" placeholder="you@example.com" />
       <Input label="Password" type="password" />
-      <Button variant="primary">SIGN IN</Button>
+      <Button variant="primary">Sign in</Button>
     </Stack>
   ),
 };
@@ -54,9 +54,9 @@ export const Nested: Story = {
     <Stack controlSize="lg" className="max-w-md">
       <Input label="Search" type="search" placeholder="anything" />
       <Inline controlSize="sm">
-        <Button>RECENT</Button>
-        <Button>STARRED</Button>
-        <Button>MINE</Button>
+        <Button>Recent</Button>
+        <Button>Starred</Button>
+        <Button>Mine</Button>
       </Inline>
     </Stack>
   ),
