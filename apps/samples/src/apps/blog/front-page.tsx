@@ -1,5 +1,5 @@
-import { Tag } from '@rtkelly-labs/design-system';
-import { Horizon } from './Horizon';
+import { cn, Tag } from '@rtkelly-labs/design-system';
+import { CLEAR, Horizon } from './Horizon';
 import { EARLIER, LATEST } from './posts';
 import type { Post } from './posts';
 
@@ -23,11 +23,10 @@ export default function BlogFrontPage() {
   return (
     <main id="main-content">
       <Horizon
-        sun="right-4 w-52 sm:right-12 sm:w-72 lg:right-24 lg:w-[25rem]"
+        sun="middle"
         title={(
-          <h1 className="-mb-[0.055em] mt-24 font-display text-7xl leading-[0.86] font-black uppercase sm:text-8xl lg:mt-28 lg:text-9xl xl:text-[10rem]">
-            Ryan
-            <br className="lg:hidden" /> Kelly
+          <h1 className={cn('mt-0 -mb-[0.04em] font-display text-[min(16.5vw,12.25rem)] leading-[0.86] font-black whitespace-nowrap uppercase', CLEAR)}>
+            Ryan Kelly
           </h1>
         )}
       >

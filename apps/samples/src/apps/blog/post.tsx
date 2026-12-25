@@ -1,5 +1,5 @@
-import { CodeBlock, DocPager, FlowDiagram, Prose, TableOfContents, Tag } from '@rtkelly-labs/design-system';
-import { Horizon } from './Horizon';
+import { cn, CodeBlock, DocPager, FlowDiagram, Prose, TableOfContents, Tag } from '@rtkelly-labs/design-system';
+import { CLEAR, Horizon } from './Horizon';
 import { EARLIER, LATEST } from './posts';
 
 const CONTENTS = [
@@ -18,9 +18,9 @@ export default function BlogPostPage() {
     <main id="main-content">
       <article>
         <Horizon
-          sun="max-lg:hidden right-24 w-72"
+          sun="side"
           title={(
-            <h1 className="-mb-[0.06em] mt-0 max-w-[14ch] font-display text-4xl leading-[0.95] font-black uppercase sm:text-6xl lg:text-7xl">
+            <h1 className={cn('mt-0 -mb-[0.03em] max-w-[14ch] font-display text-4xl leading-[0.95] font-black uppercase sm:text-6xl lg:text-7xl', CLEAR)}>
               {LATEST.title}
             </h1>
           )}
