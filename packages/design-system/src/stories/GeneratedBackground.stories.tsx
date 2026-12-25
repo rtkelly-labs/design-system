@@ -84,7 +84,7 @@ function Gallery({ family, ...props }: { family: BackgroundFamily } & Omit<Gener
     <ul className="grid gap-4 bg-surface-base p-4 text-content-primary sm:grid-cols-2 lg:grid-cols-3">
       {BACKGROUNDS.filter((background) => background.family === family).map((background) => (
         <li key={background.name}>
-          <div className={`${panel} aspect-video border-2 border-edge-strong`}>
+          <div className={`${panel} aspect-video`}>
             <GeneratedBackground {...props} background={background} use="art" />
           </div>
           <p className="mt-2 font-bold">{background.label}</p>
