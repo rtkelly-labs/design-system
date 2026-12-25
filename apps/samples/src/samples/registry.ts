@@ -142,6 +142,14 @@ export const SAMPLES: readonly SampleDef[] = [
     bare: true,
   },
   {
+    slug: 'blog-note',
+    group: 'pages',
+    title: 'Blog post, short',
+    lede: 'The same page for a two minute article: no contents, because it is its own.',
+    source: 'local',
+    bare: true,
+  },
+  {
     slug: 'atomic-ladder',
     group: 'tiers',
     title: 'Atomic ladder',
