@@ -5,6 +5,7 @@ import type { HTMLAttributes } from 'react';
 import { Radio as BaseRadio } from '@base-ui/react/radio';
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
 import { recipe } from '../lib/recipe';
+import { shapeClass } from '../lib/shape';
 
 const control = recipe({
   slots: {
@@ -12,7 +13,7 @@ const control = recipe({
     label: '',
     choices: 'flex border-2 border-edge-strong',
     choice:
-      'flex min-h-8 cursor-pointer items-center px-3 font-medium text-content-primary pointer-coarse:min-h-11 '
+      'flex min-h-8 cursor-pointer items-center px-3 font-medium text-content-primary any-pointer-coarse:min-h-11 '
       + 'not-data-checked:hover:bg-surface-raised data-checked:bg-content-primary data-checked:text-surface-base',
   },
   variants: { hideLabel: { true: { label: 'sr-only' } } },
@@ -56,7 +57,7 @@ export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps
   const styles = control({ hideLabel });
   return (
     <div ref={ref} data-slot="segmented-control" className={styles.root({ class: className })} {...props}>
-      <span id={id} className={styles.label()}>{label}</span>
+      <span id={id} data-shape={hideLabel ? undefined : 'label'} className={styles.label({ class: !hideLabel && shapeClass('label') })}>{label}</span>
       <BaseRadioGroup
         aria-labelledby={id}
         value={value}
@@ -65,7 +66,7 @@ export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps
       >
         {choices.map((choice) => (
           <BaseRadio.Root key={choice.value} value={choice.value} className={styles.choice()}>
-            {choice.label}
+            <span data-shape="label" className={shapeClass('label')}>{choice.label}</span>
           </BaseRadio.Root>
         ))}
       </BaseRadioGroup>
