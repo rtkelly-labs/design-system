@@ -16,7 +16,7 @@
  */
 
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -42,13 +42,22 @@ const { values, positionals } = parseArgs({
   options: { seconds: { type: 'string', default: '30' }, storybook: { type: 'string', default: 'storybook-static' } },
 });
 const outDir = path.resolve(values.storybook);
-if (!existsSync(path.join(outDir, 'index.json'))) {
-  console.error(`No index.json in ${outDir}. Run \`pnpm build-storybook\` first.`);
+const missing = ['index.json', 'iframe.html'].filter((file) => !existsSync(path.join(outDir, file)));
+if (missing.length) {
+  console.error(`No ${missing.join(' or ')} in ${outDir}. Run \`pnpm build-storybook\` first.`);
+  process.exit(1);
+}
+const stories = positionals.length ? positionals : STORIES;
+const { entries } = JSON.parse(readFileSync(path.join(outDir, 'index.json'), 'utf8'));
+const unknown = stories.filter((story) => !entries[story]);
+if (unknown.length) {
+  console.error(`No such story: ${unknown.join(', ')}`);
   process.exit(1);
 }
 
 mkdirSync(OUT, { recursive: true });
-const server = await preview({ root: ROOT, configFile: false, logLevel: 'silent', build: { outDir }, preview: { port: 8104 } });
+// `mpa`, or a page that is not there is answered with Storybook's own.
+const server = await preview({ root: ROOT, appType: 'mpa', configFile: false, logLevel: 'silent', build: { outDir }, preview: { port: 8104 } });
 const origin = server.resolvedUrls.local[0];
 
 /** Bombadil exits 0 when nothing was found, 2 on a violation, and 1 when it could not run. */
@@ -76,7 +85,7 @@ function explore(story) {
   });
 }
 
-const queue = positionals.length ? positionals : [...STORIES];
+const queue = [...stories];
 const codes = [];
 await Promise.all(Array.from({ length: AT_ONCE }, async () => {
   for (let story = queue.shift(); story; story = queue.shift()) codes.push(await explore(story));
