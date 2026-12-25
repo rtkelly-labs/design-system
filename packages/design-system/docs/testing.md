@@ -169,3 +169,18 @@ the number.
 - **Comparing two `mutation.json` files:** key each mutant by its start *and*
   end location. Start alone collides (`a && b` and `a` share one) and invents
   status changes.
+
+## 🧭 Exploration
+
+`pnpm test:explore` runs [Bombadil](https://github.com/antithesishq/bombadil) over the built Storybook. It
+presses keys, clicks and points at random in a real browser, and after every action checks the
+properties in `tests/exploration/focus.ts`: focus is never taken, an arrow key never drops it on the
+page, Tab always moves on, a tree is one tab stop, and nothing throws. There is no model or agent
+in the loop. Like mutation testing it is an instrument, not a gate, and runs in `experiments.yml` when a
+PR carries the `experiment:exploration` label.
+
+It sees what jsdom cannot: the order of real browser events, and what happens between two frames. A
+violation prints the property and the state, and leaves a trace to step through with `pnpm exec
+bombadil browser inspect`. **Read the trace before believing it.** The usual false alarm is a property
+that mistakes one element for another as a live story redraws. Fix that in the property. Do not
+delete the property or stop the action that found it.
