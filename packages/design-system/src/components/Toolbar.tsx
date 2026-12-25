@@ -48,7 +48,7 @@ const toolbar = recipe({
  * and the centre line (ADR 0012); the controls in it are told nothing.
  *
  * ```tsx
- * <Toolbar controlSize="sm" label="Board" actions={<Button variant="primary">NEW CARD</Button>}>
+ * <Toolbar controlSize="sm" label="Board" actions={<Button variant="primary">New card</Button>}>
  *   <Input aria-label="Filter" type="search" placeholder="id or title" />
  *   <Select aria-label="Assignee" options={people} />
  * </Toolbar>

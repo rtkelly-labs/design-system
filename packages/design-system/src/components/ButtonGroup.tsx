@@ -70,8 +70,8 @@ export interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement> {
  *
  * ```tsx
  * <ButtonGroup aria-label="Danger zone">
- *   <Button variant="quiet">CANCEL</Button>
- *   <Button variant="danger" bracketed>DELETE ACCOUNT</Button>
+ *   <Button variant="quiet">Cancel</Button>
+ *   <Button variant="danger" bracketed>Delete account</Button>
  * </ButtonGroup>
  * ```
  */

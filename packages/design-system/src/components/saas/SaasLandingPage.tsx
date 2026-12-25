@@ -19,7 +19,7 @@ import type { PricingTier as PricingTierData } from '../marketing/PricingGrid';
  */
 export const DEFAULT_PRICING_TIERS: PricingTierData[] = [
   {
-    name: 'STARTER',
+    name: 'Starter',
     price: '$0',
     period: '/month',
     description: 'Local-first storage and the core workflow, for a single user',
@@ -28,7 +28,7 @@ export const DEFAULT_PRICING_TIERS: PricingTierData[] = [
     ctaText: 'START FREE'
   },
   {
-    name: 'PRO ENGINE',
+    name: 'Pro engine',
     price: '$29',
     period: '/month',
     description: 'Automation, scheduled jobs, and versioned backups',
@@ -38,7 +38,7 @@ export const DEFAULT_PRICING_TIERS: PricingTierData[] = [
     ctaText: 'DEPLOY PRO ENGINE'
   },
   {
-    name: 'ENTERPRISE DECK',
+    name: 'Enterprise deck',
     price: '$99',
     period: '/month',
     description: 'Multi-workspace deployment, SSO, and a custom SLA',
@@ -85,19 +85,19 @@ const DIVIDER_STYLE: React.CSSProperties = {
 // words are its own.
 const FEATURES = [
   {
-    title: 'REAL-TIME SYNC',
+    title: 'Real-time sync',
     accent: 'primary',
     icon: <Cpu size={28} />,
     desc: 'Automatic delta reconciliation between live banking APIs and local single-player SQLite databases.',
   },
   {
-    title: 'RULE ENGINE',
+    title: 'Rule engine',
     accent: 'tertiary',
     icon: <Zap size={28} />,
     desc: 'Custom automated regex & payee matching rules to categorize statement imports effortlessly.',
   },
   {
-    title: 'DRIVE BACKUPS',
+    title: 'Drive backups',
     accent: 'secondary',
     icon: <Shield size={28} />,
     desc: 'Periodic, atomic SQLite file backups synced directly to Google Drive without external vendor lock-in.',
@@ -145,7 +145,7 @@ function DeployPreview({ log }: { log: string }) {
         <span>// TERMINAL_ENGINE_DEMO.sh</span>
         <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <span style={{ width: '8px', height: '8px', backgroundColor: 'var(--ds-intent-success)', display: 'inline-block' }} />
-          STATUS: ACTIVE
+          Status: active
         </span>
       </div>
       <pre
@@ -181,7 +181,7 @@ function DeployPreview({ log }: { log: string }) {
  * parts.
  */
 export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
-  title = 'HIGH-PERFORMANCE BRUTALIST SAAS PLATFORM',
+  title = 'High-performance brutalist SaaS platform',
   subtitle = 'Ship faster with real-time sync, automated rules, and zero-compromise design',
   pricingTiers = DEFAULT_PRICING_TIERS,
   deployLog = DEFAULT_DEPLOY_LOG,
@@ -206,10 +206,10 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
         actions={
           <>
             <Button variant="tertiary" weight="strong" bracketed size="lg">
-              LAUNCH APPLICATION <ArrowRight size={18} />
+              Launch application <ArrowRight size={18} />
             </Button>
             <Button variant="primary" bracketed size="lg">
-              EXPLORE ARCHITECTURE
+              Explore architecture
             </Button>
           </>
         }
@@ -219,7 +219,7 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
 
       <AsciiDivider style={DIVIDER_STYLE} />
 
-      <FeatureGrid title="[ BUILT FOR EXTREME PERFORMANCE & CONTROL ]">
+      <FeatureGrid title="[ Built for extreme performance & control ]">
         {FEATURES.map((feature) => (
           <Feature key={feature.title} title={feature.title} accent={feature.accent} icon={feature.icon} weight="quiet">
             {feature.desc}
@@ -229,7 +229,7 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
 
       <AsciiDivider style={DIVIDER_STYLE} />
 
-      <PricingGrid title="[ TRANSPARENT PRICING ]">
+      <PricingGrid title="[ Transparent pricing ]">
         {pricingTiers.map((tier) => (
           <PricingTier
             key={tier.name}

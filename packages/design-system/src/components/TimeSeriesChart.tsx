@@ -12,6 +12,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from 'react';
+import { useControllableState } from '../hooks/useControllableState';
 import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
 import { cn, recipe } from '../lib/recipe';
 import { formatTimeTick, formatTimestamp, timeTicks, type TimeRange } from '../lib/timeRange';
@@ -156,7 +157,7 @@ const MARK_TONES = {
 const timeSeriesChart = recipe({
   slots: {
     root: 'flex min-w-0 flex-col gap-2 font-mono text-xs text-content-primary',
-    title: 'text-xs font-bold uppercase tracking-wider text-content-secondary',
+    title: 'text-xs font-bold text-content-secondary',
     frame: 'w-full min-w-0',
     plot: 'relative block w-full touch-pan-y select-none',
     svg: 'block max-w-full overflow-visible',
@@ -180,17 +181,6 @@ const timeSeriesChart = recipe({
     },
   },
 });
-
-/** A value that is controlled when the prop is defined, and owned here otherwise. */
-function useControllable<T>(value: T | undefined, initial: T, onChange?: (next: T) => void): [T, (next: T) => void] {
-  const [owned, setOwned] = useState(initial);
-  const current = value === undefined ? owned : value;
-  const set = useCallback((next: T) => {
-    if (value === undefined) setOwned(next);
-    onChange?.(next);
-  }, [value, onChange]);
-  return [current, set];
-}
 
 /** Plot insets for a density, with room for axes, inline labels and annotation labels as needed. */
 function plotMargin(compact: boolean, showAxes: boolean, inline: boolean, annotated: boolean) {
@@ -337,7 +327,7 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
   const cursor = sharedCursor ? sharedCursor.cursor : localCursor;
   const setCursor = sharedCursor ? sharedCursor.setCursor : setLocalCursor;
 
-  const [hiddenList, setHiddenList] = useControllable<readonly string[]>(hiddenProp, defaultHiddenSeries, onHiddenSeriesChange as ((ids: readonly string[]) => void) | undefined);
+  const [hiddenList, setHiddenList] = useControllableState<readonly string[], string[]>(hiddenProp, defaultHiddenSeries, onHiddenSeriesChange);
   const hidden = useMemo(() => new Set(hiddenList), [hiddenList]);
 
   const compact = density === 'compact';

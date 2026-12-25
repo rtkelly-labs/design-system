@@ -54,7 +54,7 @@ function stepOpacity(level: number, steps: number): number {
 const latencyHeatmap = recipe({
   slots: {
     root: 'flex min-w-0 flex-col gap-1 font-mono text-xs text-content-primary',
-    title: 'text-xs uppercase tracking-wide text-content-secondary',
+    title: 'text-xs text-content-secondary',
     frame: 'w-full min-w-0',
     chart: 'block max-w-full cursor-crosshair select-none overflow-visible focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary',
     footer: 'flex flex-wrap items-center justify-between gap-x-4 gap-y-1',

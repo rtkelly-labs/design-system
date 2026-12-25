@@ -293,7 +293,7 @@ const CENTRED = 'inline-flex items-center justify-center';
 const SQUARE = `${CENTRED} p-0`;
 
 const button = recipe({
-  base: `font-mono font-bold uppercase border-2 transition-all duration-200 ${DISABLED}`,
+  base: `font-mono font-bold border-2 transition-all duration-200 ${DISABLED}`,
   variants: {
     size: {
       // No `size`: the nearest container's step (ADR 0012), `md` outside any.
@@ -378,9 +378,9 @@ function recipeSize(size: ButtonOwnProps['size'], square: boolean) {
  * nothing whatsoever on an anchor.
  *
  * ```tsx
- * <Button onClick={save}>SAVE</Button>
- * <Button href="/pricing" variant="primary" weight="strong" bracketed size="lg">SEE PRICING</Button>
- * <Button variant="danger" onClick={remove}>DELETE</Button>
+ * <Button onClick={save}>Save</Button>
+ * <Button href="/pricing" variant="primary" weight="strong" bracketed size="lg">See pricing</Button>
+ * <Button variant="danger" onClick={remove}>Delete</Button>
  * <Button size="icon" aria-label="Close"><NerdIcon name="close" aria-hidden /></Button>
  * ```
  */

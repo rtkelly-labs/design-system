@@ -49,11 +49,11 @@ describe('the finance console’s sync', () => {
       </ToastProvider>,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /TRIGGER SYNC/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Trigger sync/ }));
 
     expect(onSync).toHaveBeenCalledTimes(1);
     const region = await screen.findByRole('region', { name: 'Notifications' });
-    const toast = await screen.findByRole('dialog', { name: 'SYNC REQUESTED' });
+    const toast = await screen.findByRole('dialog', { name: 'Sync requested' });
     expect(region.contains(toast)).toBe(true);
     expect(toast.getAttribute('data-intent')).toBe('info');
   });
@@ -65,19 +65,19 @@ describe('the finance console’s sync', () => {
       </ToastProvider>,
     );
 
-    const button = screen.getByRole('button', { name: /TRIGGER SYNC/ });
+    const button = screen.getByRole('button', { name: /Trigger sync/ });
     fireEvent.click(button);
     fireEvent.click(button);
 
-    await screen.findByRole('dialog', { name: 'SYNC REQUESTED' });
-    expect(screen.getAllByRole('dialog', { name: 'SYNC REQUESTED' })).toHaveLength(1);
+    await screen.findByRole('dialog', { name: 'Sync requested' });
+    expect(screen.getAllByRole('dialog', { name: 'Sync requested' })).toHaveLength(1);
   });
 
   it('still works without a provider', () => {
     const onSync = vi.fn();
     render(<FinanceConsole onSync={onSync} />);
 
-    fireEvent.click(screen.getByRole('button', { name: /TRIGGER SYNC/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Trigger sync/ }));
 
     expect(onSync).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('region', { name: 'Notifications' })).toBeNull();

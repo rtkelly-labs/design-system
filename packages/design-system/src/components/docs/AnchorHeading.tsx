@@ -105,12 +105,12 @@ export function AnchorHeading({
           {copied ? (
             <>
               <Check size={14} aria-hidden="true" />
-              <span>COPIED</span>
+              <span>Copied</span>
             </>
           ) : (
             <>
               <Link2 size={14} aria-hidden="true" />
-              <span>COPY LINK</span>
+              <span>Copy link</span>
             </>
           )}
         </a>

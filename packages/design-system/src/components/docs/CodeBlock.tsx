@@ -10,7 +10,7 @@ export interface CodeBlockProps extends HTMLAttributes<HTMLPreElement> {
   children: ReactNode;
   /** Filename or caption shown in the header bar. */
   title?: string;
-  /** Language tag shown on the right of the header bar. */
+  /** Language tag shown on the right of the header bar. Under a tab strip, only beside a `title`. */
   language?: string;
   /** Hide the copy button (e.g. for output-only samples). */
   copyable?: boolean;
@@ -74,7 +74,8 @@ export function CodeBlock({
       style={isAttached ? ATTACHED_STYLE : undefined}
       data-attached={isAttached ? 'true' : undefined}
     >
-      {(title || language) && (
+      {/* Under tabs the strip has named the code already, so a bar with only its language is a second one. */}
+      {(title || (language && !isAttached)) && (
         <div className="docs-codeblock-bar">
           {title && <span className="docs-codeblock-title">{title}</span>}
           {language && <span className="docs-codeblock-lang">{language}</span>}
