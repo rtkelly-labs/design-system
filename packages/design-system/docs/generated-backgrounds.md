@@ -9,3 +9,4 @@ background is a backdrop on Midnight, before and after.
 | Background | Verdict | What was wrong | What changed | Under 4.5:1 |
 |---|---|---|---|---|
 | `dot-grid` | Kept | Every dot orbited alone, so in motion the grid dissolved into confetti. | Dots hold their places and swell as light crosses the grid. | 0.73% → 0% |
+| `diagonal-hatch` | Kept | The rules slid out and back, and the turn was all you saw. Heavy rules landed side by side. | They drift one way, on a repeat longer than the screen, with heavy rules kept apart. | 1.96% → 0% |
