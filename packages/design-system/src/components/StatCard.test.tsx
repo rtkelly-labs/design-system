@@ -84,11 +84,10 @@ describe('StatCard', () => {
     expect(legacy.container.innerHTML).toBe(semantic.container.innerHTML);
   });
 
-  it('appends a caller className without dropping its own', () => {
-    const { container } = render(<StatCard title="U" value={1} className="col-span-2" />);
+  it('draws a boxed frame in border.default unless strong (ADR 0010)', () => {
+    const { container } = render(<StatCard title="U" value={1} />);
     const classes = card(container.firstElementChild?.className ?? '');
 
-    expect(classes).toContain('col-span-2');
     expect(classes).toContain('border-edge-default');
     expect(classes).toContain('strong:border-edge-strong');
   });

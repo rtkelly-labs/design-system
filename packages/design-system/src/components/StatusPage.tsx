@@ -19,7 +19,7 @@ const statusPage = recipe({
   slots: {
     root: 'flex w-full justify-center px-4 py-16 md:py-24',
     state:
-      'w-full max-w-2xl '
+      'w-full max-w-2xl [&_[data-slot=empty-state-title]]:uppercase '
       + '[&_[data-slot=empty-state-title]]:text-2xl md:[&_[data-slot=empty-state-title]]:text-3xl',
     /**
      * The status code: large, and in the muted role like `EmptyState`'s own
@@ -90,7 +90,7 @@ export interface StatusPageProps
  *   code="503"
  *   title="Down for maintenance"
  *   description="Back by 09:00 UTC."
- *   action={<Button href="https://status.example.com">STATUS PAGE</Button>}
+ *   action={<Button href="https://status.example.com">Status page</Button>}
  * />
  * ```
  */
@@ -176,7 +176,7 @@ export const NotFoundPage = forwardRef<HTMLElement, NotFoundPageProps>(function 
     code = '404',
     description = 'Nothing lives at this address. It may have moved, or the link that brought you here may be wrong.',
     homeHref = '/',
-    homeLabel = 'GO HOME',
+    homeLabel = 'Go home',
     action,
     ...props
   },
@@ -229,7 +229,7 @@ export const ServerErrorPage = forwardRef<HTMLElement, ServerErrorPageProps>(fun
     code = '500',
     description = 'The server hit an error it could not recover from. It is not something you did — try again in a moment.',
     homeHref = '/',
-    homeLabel = 'GO HOME',
+    homeLabel = 'Go home',
     action,
     standalone = true,
     ...props

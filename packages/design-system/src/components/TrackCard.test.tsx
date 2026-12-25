@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react';
-import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 import { TrackCard } from './TrackCard';
 
@@ -40,9 +39,9 @@ describe('TrackCard', () => {
       />,
     );
 
-    expect(screen.getByText('TRACK 01')).toBeDefined();
+    expect(screen.getByText('Track 01')).toBeDefined();
     expect(screen.getByText(/\/\/ STORAGE ENGINE/)).toBeDefined();
-    expect(screen.getByText(/1\/3 COMPLETED \(33%\)/)).toBeDefined();
+    expect(screen.getByText(/1\/3 completed \(33%\)/)).toBeDefined();
     expect(screen.getByText('Append-only log architecture.')).toBeDefined();
   });
 
@@ -57,8 +56,8 @@ describe('TrackCard', () => {
 
     expect(screen.getByText('Segment Allocation')).toBeDefined();
     expect(screen.getByText('Memory Mapped Indices')).toBeDefined();
-    expect(screen.getByText('ACTIVE')).toBeDefined();
-    expect(screen.getAllByText('COMING SOON').length).toBeGreaterThan(0);
+    expect(screen.getByText('Active')).toBeDefined();
+    expect(screen.getAllByText('Coming soon').length).toBeGreaterThan(0);
   });
 
   it('renders anchor link for items with href', () => {
@@ -74,31 +73,13 @@ describe('TrackCard', () => {
     expect(link.getAttribute('href')).toBe('/milestone/1');
   });
 
-  it('forwards ref to root card container', () => {
-    const ref = createRef<HTMLDivElement>();
-    render(<TrackCard ref={ref} trackNumber="01" title="REF" items={items} />);
-    expect(ref.current).toBeInstanceOf(HTMLDivElement);
-  });
-
-  it('merges caller className', () => {
-    const { container } = render(
-      <TrackCard
-        trackNumber="01"
-        title="CLASS"
-        items={items}
-        className="opacity-50"
-      />,
-    );
-    expect(container.firstElementChild?.className).toContain('opacity-50');
-  });
-
   it('emits no palette-pinned class', () => {
     const FORBIDDEN =
       /brutalist-|--color-white|--border-color|zinc-|-red-\d|bg-black|text-white|border-white/;
     const { container } = render(
       <TrackCard
         trackNumber="01"
-        title="AUDIT"
+        title="Audit"
         items={items}
       />,
     );

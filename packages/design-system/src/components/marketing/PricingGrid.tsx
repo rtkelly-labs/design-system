@@ -123,7 +123,7 @@ const pricingTier = recipe({
   slots: {
     root: 'relative flex flex-col justify-between',
     badge: 'absolute -top-3 left-4 inline-block px-2 py-[0.15rem] font-mono text-[0.65rem] font-bold uppercase text-content-inverse',
-    name: 'mb-2 font-display text-[1.1rem] font-extrabold uppercase text-content-primary',
+    name: 'mb-2 font-display text-[1.1rem] font-extrabold text-content-primary',
     priceRow: 'mb-4',
     price: 'font-display text-[3rem] font-black',
     period: 'font-mono text-[0.85rem] text-content-muted',
@@ -154,7 +154,7 @@ const pricingTier = recipe({
  *   features={['Shared workspaces', 'Audit log']}
  *   accent="tertiary"
  *   badge="POPULAR"
- *   action={<Button variant="tertiary" bracketed className="w-full justify-center">START</Button>}
+ *   action={<Button variant="tertiary" bracketed className="w-full justify-center">Start</Button>}
  * />
  * ```
  */

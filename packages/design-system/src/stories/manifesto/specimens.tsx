@@ -129,16 +129,16 @@ export function LevelDiptych() {
             <Badge>ROLES</Badge>
             <Tag text="tokens" accent="secondary" />
             <Button size="sm" bracketed>
-              ACTION
+              Action
             </Button>
           </div>
 
           <Card panel title="Raised surface" description="Border, shadow and ground all follow the level." />
-          <Input label="INPUT" placeholder="value" helperText="Sunken ground, 2px edge." />
+          <Input label="Input" placeholder="value" helperText="Sunken ground, 2px edge." />
           <Divider />
           <div className="grid grid-cols-2 gap-3">
-            <StatCard title="CONTRAST PAIRS" value={AUDIT.length} change="gated" changeType="positive" />
-            <StatCard title="RADIUS" value="0" change="non-negotiable" changeType="neutral" />
+            <StatCard title="Contrast pairs" value={AUDIT.length} change="gated" changeType="positive" />
+            <StatCard title="Radius" value="0" change="non-negotiable" changeType="neutral" />
           </div>
         </ThemeProvider>
       ))}
@@ -250,22 +250,22 @@ export function ContrastGate() {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-3 sm:grid-cols-3">
-        <StatCard title="PAIRS AUDITED" value={AUDIT.length} subtitle="both levels" accent="primary" />
+        <StatCard title="Pairs audited" value={AUDIT.length} subtitle="both levels" accent="primary" />
         <StatCard
-          title="FAILING"
+          title="Failing"
           value={failures.length}
           change={failures.length === 0 ? 'gate green' : 'gate red'}
           changeType={failures.length === 0 ? 'positive' : 'negative'}
           accent={failures.length === 0 ? 'success' : 'danger'}
         />
         <StatCard
-          title="TIGHTEST MARGIN"
+          title="Tightest margin"
           value={`${(tightest.ratio - tightest.minimum).toFixed(2)}`}
           subtitle={`${tightest.pair} · ${tightest.level}`}
           accent="secondary"
         />
       </div>
-      <NoteBlock type="important" title="CONTRAST IS A GATE, NOT A GUIDELINE">
+      <NoteBlock type="important" title="Contrast is a gate, not a guideline">
         If <code style={MONO}>pnpm check:contrast</code> fails, the colour is wrong — not the gate.
         The Hue floor sits above WCAG AA on purpose: an editor draws selection, diff and
         find-match backgrounds behind these same tokens, and a palette solved to exactly 4.5 has
@@ -346,13 +346,13 @@ export function FormSpecimen() {
       </p>
       <div className="flex flex-wrap items-center gap-4">
         <Button variant="primary" bracketed>
-          PUBLISH
+          Publish
         </Button>
-        <Button>QUIET</Button>
-        <Button variant="secondary">SECONDARY</Button>
-        <Button variant="tertiary">TERTIARY</Button>
-        <Button variant="inverse">INVERSE</Button>
-        <Button variant="danger">DANGER</Button>
+        <Button>Quiet</Button>
+        <Button variant="secondary">Secondary</Button>
+        <Button variant="tertiary">Tertiary</Button>
+        <Button variant="inverse">Inverse</Button>
+        <Button variant="danger">Danger</Button>
       </div>
     </div>
   );
@@ -382,7 +382,7 @@ export function TypeSpecimen() {
           </span>
         </div>
       ))}
-      <NoteBlock type="warning" title="THE MONO FACE IS LATIN-ONLY">
+      <NoteBlock type="warning" title="The mono face is Latin-only">
         Box-drawing and block characters fall through to Symbols Nerd Font Mono, which is why
         ASCII art needs testing rather than assuming. Fallback chains are load-bearing: when the
         web font has not loaded, the next entry decides the metrics.
@@ -500,14 +500,14 @@ export function AnsiTarget() {
 export function VoiceSpecimen() {
   return (
     <div className="flex flex-col gap-4">
-      <PageTitle subtitle="> FULL_STACK_ENGINEER.exe">LATEST POSTS</PageTitle>
+      <PageTitle subtitle="> FULL_STACK_ENGINEER.exe">Latest posts</PageTitle>
       <div className="flex flex-wrap items-center gap-3">
         <Badge accent="success">PUBLISHED</Badge>
         <Badge accent="warning">DRAFT</Badge>
         <Badge accent="danger">FAILED</Badge>
         <BracketText accent="primary">[ LATEST POSTS ]</BracketText>
       </div>
-      <NoteBlock type="tip" title="A CONTROL SAYS EXACTLY WHAT HAPPENS">
+      <NoteBlock type="tip" title="A control says exactly what happens">
         Terse. Technical. Lowercase in code contexts, <code style={MONO}>UPPERCASE_SNAKE</code> for
         terminal-flavoured labels. No exclamation marks, no marketing adjectives, no
         &ldquo;seamlessly&rdquo;.
@@ -672,7 +672,7 @@ function PaletteCard({ level, width }: { level: ThemeLevel; width: number | stri
           fontWeight: G.weight.black,
         }}
       >
-        [ PALETTE ]
+        [ Palette ]
       </text>
       <text
         x={PAD}
@@ -789,14 +789,14 @@ export function MotionSpecimen() {
 
       <div className="flex flex-wrap items-center gap-4">
         <Button size="sm" bracketed onClick={() => setShifted((previous) => !previous)}>
-          {shifted ? 'RETURN' : 'RUN'}
+          {shifted ? 'Return' : 'Run'}
         </Button>
         <span className="text-caption text-content-secondary" style={MONO}>
           web easing {web.easing} · video easing {video.easing}
         </span>
       </div>
 
-      <NoteBlock type="note" title="WHY VIDEO COUNTS FRAMES">
+      <NoteBlock type="note" title="Why video counts frames">
         A fractional frame lands a render mid-transition and the still is a smear, so the video
         Medium&apos;s durations are whole frames — {video.quick} and {video.considered}, which at{' '}
         {FRAME_RATE}fps is {Math.round((video.quick / FRAME_RATE) * 1000)}ms and{' '}

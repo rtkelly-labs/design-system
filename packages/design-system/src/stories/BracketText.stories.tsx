@@ -12,7 +12,7 @@ export default meta;
 type Story = StoryObj<typeof BracketText>;
 
 export const Default: Story = {
-  args: { children: 'SYSTEM READY' },
+  args: { children: 'System ready' },
 };
 
 export const Emphasis: Story = {

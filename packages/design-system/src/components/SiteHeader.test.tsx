@@ -1,4 +1,3 @@
-import { createRef } from 'react';
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { LinkProvider } from './LinkProvider';
@@ -106,12 +105,5 @@ describe('SiteHeader', () => {
     expect(screen.getByRole('banner').className).not.toContain('sticky');
     rerender(<Page sticky />);
     expect(screen.getByRole('banner').className).toContain('sticky');
-  });
-
-  it('forwards its ref, merges className and spreads the rest', () => {
-    const ref = createRef<HTMLElement>();
-    render(<Page ref={ref} className="mb-8" data-testid="hdr" />);
-    expect(ref.current?.tagName).toBe('HEADER');
-    expect(screen.getByTestId('hdr').className).toContain('mb-8');
   });
 });

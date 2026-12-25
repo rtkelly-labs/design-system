@@ -42,7 +42,7 @@ function containsPath(node: DocsNavNode, path: string | undefined): boolean {
 export function DocsSidebar({
   nav,
   currentPath,
-  label = 'DOCS',
+  label = 'Docs',
   onNavigate,
   className = '',
 }: DocsSidebarProps) {

@@ -48,11 +48,11 @@ const siteNav = recipe({
   slots: {
     root: 'font-mono',
     list: 'm-0 flex list-none p-0',
-    link: 'border-transparent font-bold uppercase text-content-secondary no-underline '
+    link: 'border-transparent font-bold text-content-secondary no-underline '
       + 'hover:text-accent-primary aria-[current=page]:border-accent-primary '
       + 'aria-[current=page]:text-accent-primary',
     trigger: 'inline-flex cursor-pointer items-center gap-1 border-transparent bg-transparent '
-      + 'font-mono font-bold uppercase text-content-secondary hover:text-accent-primary '
+      + 'font-mono font-bold text-content-secondary hover:text-accent-primary '
       + 'data-[popup-open]:text-accent-primary',
   },
   variants: {
