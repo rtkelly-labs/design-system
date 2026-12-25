@@ -7,11 +7,11 @@ export default function BracketedButtons() {
     <div className="flex flex-wrap items-center gap-4">
       {/* The one action this form exists for. */}
       <Button type="submit" variant="primary" bracketed>
-        CREATE TOKEN
+        Create token
       </Button>
       {/* Destructive: the accent says which, the brackets say it acts. */}
       <Button variant="tertiary" bracketed>
-        REVOKE ALL TOKENS
+        Revoke all tokens
       </Button>
     </div>
   );

@@ -15,10 +15,10 @@ describe('Inline', () => {
     const { container } = render(
       <>
         <Inline controlSize="sm">
-          <Button>GO</Button>
+          <Button>Go</Button>
         </Inline>
         <Inline>
-          <Button>GO</Button>
+          <Button>Go</Button>
         </Inline>
       </>,
     );
@@ -56,7 +56,7 @@ describe('Inline', () => {
         <Inline align="baseline">a</Inline>
         <Inline align="field">
           <Input label="Title" />
-          <Button>ADD</Button>
+          <Button>Add</Button>
         </Inline>
       </>,
     );

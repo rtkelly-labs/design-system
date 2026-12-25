@@ -447,7 +447,7 @@ export default function KanbanBoard() {
       title: `${id} deleted`,
       description: title,
       intent: 'warning',
-      action: { label: 'UNDO', onClick: () => setState((current) => {
+      action: { label: 'Undo', onClick: () => setState((current) => {
         if (COLUMNS.some((col) => current.order[col.id].includes(id))) return current;
         const col = columnOf(before, id);
         const following = before.order[col].slice(before.order[col].indexOf(id) + 1);
@@ -495,8 +495,8 @@ export default function KanbanBoard() {
   const draggedTask = drag ? state.tasks[drag.id] : null;
   const assigneeOptions = useMemo(
     () => [
-      { label: 'ALL ASSIGNEES', value: 'all' },
-      { label: 'UNASSIGNED', value: 'none' },
+      { label: 'All assignees', value: 'all' },
+      { label: 'Unassigned', value: 'none' },
       ...ASSIGNEES.map((a) => ({ label: a, value: a })),
     ],
     [],
@@ -528,9 +528,9 @@ export default function KanbanBoard() {
           actions={
             <>
               <Button variant="primary" bracketed onClick={() => openDraft('new')}>
-                NEW CARD
+                New card
               </Button>
-              <Button onClick={stress}>STRESS +20</Button>
+              <Button onClick={stress}>Stress +20</Button>
               {filtering && (
                 <Button
                   onClick={() => {
@@ -538,7 +538,7 @@ export default function KanbanBoard() {
                     setWho('all');
                   }}
                 >
-                  CLEAR FILTER
+                  Clear filter
                 </Button>
               )}
             </>
@@ -595,7 +595,7 @@ export default function KanbanBoard() {
               ].join(' ')}
             >
               <div className="flex items-center justify-between gap-2 px-3 pt-3 pb-1">
-                <h2 id={headId} className="m-0 font-display text-sm font-bold tracking-wider uppercase">
+                <h2 id={headId} className="m-0 font-display text-sm font-bold">
                   {col.title}
                 </h2>
                 <span
@@ -618,7 +618,7 @@ export default function KanbanBoard() {
                     {filtering && ids.length > 0 ? (
                       <p className="m-0 text-xs text-content-muted">{ids.length} hidden by filter</p>
                     ) : (
-                      <EmptyState title="NO CARDS" description="Drop a card here or add one." headingLevel={3} />
+                      <EmptyState title="No cards" description="Drop a card here or add one." headingLevel={3} />
                     )}
                   </li>
                 )}
@@ -678,7 +678,7 @@ export default function KanbanBoard() {
                     />
                     <ButtonGroup className="gap-2">
                       <Button type="submit" size="sm" variant="primary">
-                        ADD
+                        Add
                       </Button>
                       <Button
                         type="button"
@@ -688,13 +688,13 @@ export default function KanbanBoard() {
                           setAddTitle('');
                         }}
                       >
-                        DONE
+                        Done
                       </Button>
                     </ButtonGroup>
                   </form>
                 ) : (
                   <Button size="xs" onClick={() => setAdding(col.id)}>
-                    + ADD CARD
+                    + Add card
                   </Button>
                 )}
               </div>
@@ -731,17 +731,17 @@ export default function KanbanBoard() {
                   setDraft(null);
                 }}
               >
-                DELETE
+                Delete
               </Button>
             ) : (
               <span />
             )}
             <span className="flex gap-2">
               <Button onClick={() => setDraft(null)}>
-                CANCEL
+                Cancel
               </Button>
               <Button variant="primary" onClick={saveDraft} disabled={!draft || draft.title.trim() === ''}>
-                SAVE
+                Save
               </Button>
             </span>
           </div>
@@ -782,7 +782,7 @@ export default function KanbanBoard() {
               />
               <Select
                 label="Assignee"
-                options={[{ label: 'NONE', value: 'none' }, ...ASSIGNEES.map((a) => ({ label: a, value: a }))]}
+                options={[{ label: 'None', value: 'none' }, ...ASSIGNEES.map((a) => ({ label: a, value: a }))]}
                 value={draft.assignee}
                 onValueChange={(v) => setDraft({ ...draft, assignee: v })}
               />
@@ -840,9 +840,9 @@ function CardItem({ task, column, lifted, helpId, onPointerDown, onKeyDown, onBl
                 </Button>
               }
             >
-              <MenuItem onClick={onOpen}>EDIT</MenuItem>
+              <MenuItem onClick={onOpen}>Edit</MenuItem>
               <MenuSeparator />
-              <MenuRadioGroup label="MOVE TO" value={column} onValueChange={(v) => onMove(v as ColumnId)}>
+              <MenuRadioGroup label="Move to" value={column} onValueChange={(v) => onMove(v as ColumnId)}>
                 {COLUMNS.map((c) => (
                   <MenuRadioItem key={c.id} value={c.id}>
                     {c.title}
@@ -851,7 +851,7 @@ function CardItem({ task, column, lifted, helpId, onPointerDown, onKeyDown, onBl
               </MenuRadioGroup>
               <MenuSeparator />
               <MenuItem intent="danger" onClick={onDelete}>
-                DELETE
+                Delete
               </MenuItem>
             </Menu>
           </span>

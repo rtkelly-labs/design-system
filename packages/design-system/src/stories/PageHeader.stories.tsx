@@ -63,8 +63,8 @@ export const WithActions: Story = {
       subtitle="Every build, newest first"
       actions={
         <>
-          <Button>EXPORT</Button>
-          <Button variant="primary">DEPLOY</Button>
+          <Button>Export</Button>
+          <Button variant="primary">Deploy</Button>
           <Button square aria-label="Settings">
             <NerdIcon name="settings" aria-hidden />
           </Button>

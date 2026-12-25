@@ -54,7 +54,7 @@ export function DocsShell({
       }
       sidebar={
         <div className="hidden lg:block">
-          <DocsSidebar nav={nav} currentPath={pathname} label="DOCS" />
+          <DocsSidebar nav={nav} currentPath={pathname} label="Docs" />
         </div>
       }
       toc={toc.length ? <TableOfContents key={pathname} toc={toc} /> : undefined}

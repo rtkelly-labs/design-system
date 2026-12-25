@@ -20,7 +20,7 @@ type Story = StoryObj<typeof Button>;
  */
 export const Default: Story = {
   args: {
-    children: 'CANCEL',
+    children: 'Cancel',
     bracketed: false,
   },
 };
@@ -32,7 +32,7 @@ export const Default: Story = {
  */
 export const Bracketed: Story = {
   args: {
-    children: 'SUBMIT FORM',
+    children: 'Submit form',
     bracketed: true,
   },
 };
@@ -46,10 +46,10 @@ export const Bracketed: Story = {
 export const Variants: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-4">
-      <Button variant="quiet">QUIET</Button>
-      <Button variant="secondary">SECONDARY</Button>
-      <Button variant="primary">PRIMARY</Button>
-      <Button variant="inverse">INVERSE</Button>
+      <Button variant="quiet">Quiet</Button>
+      <Button variant="secondary">Secondary</Button>
+      <Button variant="primary">Primary</Button>
+      <Button variant="inverse">Inverse</Button>
     </div>
   ),
 };
@@ -63,7 +63,7 @@ export const Variants: Story = {
  */
 export const Danger: Story = {
   args: {
-    children: 'DELETE RECORD',
+    children: 'Delete record',
     bracketed: true,
     variant: 'danger',
   },
@@ -111,13 +111,13 @@ export const Disabled: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-4">
       <Button variant="primary" bracketed>
-        SAVE CHANGES
+        Save changes
       </Button>
       <Button variant="primary" bracketed disabled>
-        SAVE CHANGES
+        Save changes
       </Button>
       <Button variant="inverse" disabled>
-        DISCARD
+        Discard
       </Button>
     </div>
   ),
@@ -136,16 +136,16 @@ export const Pending: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-4">
       <Button variant="primary" bracketed>
-        SAVE CHANGES
+        Save changes
       </Button>
       <Button variant="primary" bracketed pending pendingLabel="Saving your changes">
-        SAVE CHANGES
+        Save changes
       </Button>
       <Button variant="primary" bracketed disabled>
-        SAVE CHANGES
+        Save changes
       </Button>
       <Button variant="inverse" pending pendingLabel="Discarding">
-        DISCARD
+        Discard
       </Button>
     </div>
   ),

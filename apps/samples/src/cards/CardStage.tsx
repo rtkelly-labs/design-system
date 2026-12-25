@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useSyncExternalStore } from 'react';
-import { LEVELS, useTheme } from '@rtkelly-labs/design-system';
+import { LEVELS, SegmentedControl, useTheme } from '@rtkelly-labs/design-system';
+import { useEmbedded } from '@/samples/useEmbedded';
 import { CardFrame } from './CardFrame';
 import { CARDS } from './cards';
 import { CARD_FORMATS, CARD_FORMAT_IDS, isCardFormat, type CardFormat } from './formats';
@@ -16,7 +17,6 @@ const onResize = (changed: () => void) => {
   return () => window.removeEventListener('resize', changed);
 };
 const windowWidth = () => document.documentElement.clientWidth;
-const isEmbedded = () => document.documentElement.hasAttribute('data-embed');
 
 /**
  * One card on a plain ground, with a format picker. `?format=<format>` pins the
@@ -35,23 +35,17 @@ export function CardStage({ card }: { card: string }) {
   // than its left edge. `pnpm cards` captures in a window wider than any frame,
   // at scale 1, so its fixed sizes are untouched.
   const width = useSyncExternalStore(onResize, windowWidth, () => Infinity);
-  const embedded = useSyncExternalStore(never, isEmbedded, () => false);
+  const embedded = useEmbedded();
   const fit = embedded ? Math.min(1, width / CARD_FORMATS[format].width) : 1;
   return (
     <main id="main-content" className="flex flex-col items-center gap-5 bg-surface-sunken p-6 [[data-embed]_&]:p-0">
-      <div role="group" aria-label="Card format" className="flex gap-2 font-mono text-xs [[data-embed]_&]:hidden">
-        {CARD_FORMAT_IDS.map((id) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={id === format}
-            onClick={() => setPicked(id)}
-            className="cursor-pointer border-2 border-edge-strong bg-surface-base px-3 py-1 font-bold text-content-primary aria-pressed:bg-accent-primary aria-pressed:text-content-inverse"
-          >
-            {CARD_FORMATS[id].label}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        label="Format"
+        value={format}
+        choices={CARD_FORMAT_IDS.map((id) => ({ value: id, label: CARD_FORMATS[id].label }))}
+        onValueChange={(next) => setPicked(next as CardFormat)}
+        className="[[data-embed]_&]:hidden"
+      />
       <div className="max-w-full overflow-x-auto" style={fit < 1 ? { zoom: fit } : undefined}>
         <CardFrame
           format={format}

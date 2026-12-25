@@ -32,7 +32,9 @@ export const TLDR: React.FC<TLDRProps> = ({ children }) => {
           [ TL;DR ]
         </span>
       </div>
+      {/* In an article its paragraphs have margins, which the box's padding is instead of. */}
       <div
+        className="[&>:first-child]:mt-0 [&>:last-child]:mb-0"
         style={{
           fontFamily: 'var(--ds-font-body)',
           fontSize: '1rem',

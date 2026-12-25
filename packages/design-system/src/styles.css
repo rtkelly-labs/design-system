@@ -100,6 +100,21 @@
   unicode-range: U+0370-03FF, U+2190-21FF, U+2300-23FF, U+2500-259F, U+25A0-25FF, U+2600-26FF, U+2700-27BF;
 }
 
+/* Space Grotesk's square brackets, centred on its capitals.
+ *
+ * The font draws them for lower case, 40 units above a capital and 230 below
+ * the line, so `[ TITLE ]` always looked dropped, and it has no `case` feature
+ * to ask for the other form. These are its own two glyphs, raised 95 of 1000
+ * units. A face and not a component, so a bracket typed by hand is right too. */
+@font-face {
+  font-family: "DS Brackets";
+  src: url("./fonts/DSBrackets-Variable.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+5B, U+5D;
+}
+
 @import "tailwindcss";
 @import "./theme.css";
 @import "./prose.css";

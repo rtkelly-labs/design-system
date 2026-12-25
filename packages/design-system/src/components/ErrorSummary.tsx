@@ -14,7 +14,7 @@ const errorSummary = recipe({
     root:
       'flex flex-col gap-3 border-2 border-intent-danger bg-surface-base p-5 font-mono ' +
       'strong:shadow-hard-intent-danger',
-    title: 'm-0 font-display text-lg font-bold uppercase tracking-wider text-content-primary',
+    title: 'm-0 font-display text-lg font-bold text-content-primary',
     description: 'max-w-prose font-sans text-sm leading-relaxed text-content-secondary',
     list: 'm-0 flex list-none flex-col gap-2 p-0',
     item: 'flex gap-2 text-sm',

@@ -45,7 +45,7 @@ function Tier({ id, children }: { id: TierId; children: ReactNode }) {
     <section aria-labelledby={`tier-${id}`} className="grid gap-4 border-t-2 border-edge-default strong:border-edge-strong pt-6 lg:grid-cols-[16rem_1fr] lg:gap-8">
       <div>
         <p className="m-0 font-mono text-xs font-bold uppercase tracking-widest text-content-muted">Tier {index}</p>
-        <h2 id={`tier-${id}`} className="m-0 font-display text-2xl font-extrabold uppercase">
+        <h2 id={`tier-${id}`} className="m-0 font-display text-2xl font-extrabold">
           {tier.title}
         </h2>
         <p className="m-0 mt-2 text-sm">
@@ -82,7 +82,7 @@ function KeyList({ keys }: { keys: readonly Key[] }) {
   return (
     <div className="border-2 border-edge-default strong:border-edge-strong bg-surface-raised strong:shadow-hard-md">
       <div className="flex items-center justify-between gap-3 border-b-2 border-edge-default strong:border-edge-strong px-4 py-3">
-        <span className="font-display text-lg font-extrabold whitespace-nowrap uppercase">API keys</span>
+        <span className="font-display text-lg font-extrabold whitespace-nowrap">API keys</span>
         <Button size="sm" variant="primary">
           Create key
         </Button>
@@ -261,7 +261,7 @@ export default function AtomicLadder() {
           href="/settings/"
           className="flex flex-col gap-2 border-2 border-edge-default strong:border-edge-strong bg-surface-raised p-5 text-content-primary no-underline strong:shadow-hard-md hover:text-accent-primary"
         >
-          <span className="font-display text-xl font-extrabold uppercase">Settings →</span>
+          <span className="font-display text-xl font-extrabold">Settings →</span>
           <span className="text-content-secondary">
             The template with real content: repository settings, this key list, webhooks and a danger zone.
           </span>
@@ -273,7 +273,7 @@ export default function AtomicLadder() {
       </Tier>
 
       <section aria-labelledby="inventory" className="border-t-2 border-edge-default strong:border-edge-strong pt-6">
-        <h2 id="inventory" className="m-0 font-display text-2xl font-extrabold uppercase">
+        <h2 id="inventory" className="m-0 font-display text-2xl font-extrabold">
           What the package holds, by tier
         </h2>
         <p className="mt-2 mb-5 max-w-3xl text-sm text-content-secondary">

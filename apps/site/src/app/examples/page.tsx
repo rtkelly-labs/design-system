@@ -26,7 +26,7 @@ export default function ExamplesIndex() {
                 href={sampleHref(sample)}
                 className="flex flex-1 flex-col gap-3 p-5 text-content-primary no-underline hover:text-accent-primary"
               >
-                <span className="font-display text-2xl font-extrabold uppercase">{sample.title}</span>
+                <span className="font-display text-2xl font-extrabold">{sample.title}</span>
                 <span className="text-content-secondary">{sample.lede}</span>
                 <span className="font-mono text-xs text-content-muted">{sample.components.join(' · ')}</span>
               </Link>

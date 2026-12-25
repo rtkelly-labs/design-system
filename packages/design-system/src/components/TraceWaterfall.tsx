@@ -1,7 +1,9 @@
 'use client';
 
 import { ChevronDown, ChevronRight, Diamond, Hand, MessageSquareText, Workflow, Wrench, type LucideIcon } from 'lucide-react';
-import { forwardRef, useCallback, useEffect, useId, useMemo, useRef, useState, type HTMLAttributes, type KeyboardEvent } from 'react';
+import { forwardRef, useId, useMemo, type HTMLAttributes, type KeyboardEvent } from 'react';
+import { useControllableState } from '../hooks/useControllableState';
+import { nearestShown, useRovingFocus } from '../hooks/useRovingFocus';
 import { cn, recipe } from '../lib/recipe';
 import {
   buildTrace,
@@ -106,17 +108,6 @@ export function describeTraceSpan(span: TraceSpan, currency?: string): string {
   ].join(', ');
 }
 
-/** A value that is controlled when the prop is defined, and owned here otherwise. */
-function useControllable<T>(value: T | undefined, initial: T, onChange?: (next: T) => void): [T, (next: T) => void] {
-  const [owned, setOwned] = useState(initial);
-  const current = value === undefined ? owned : value;
-  const set = useCallback((next: T) => {
-    if (value === undefined) setOwned(next);
-    onChange?.(next);
-  }, [value, onChange]);
-  return [current, set];
-}
-
 export interface TraceWaterfallProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSelect'> {
   /** The spans, or a model already built with `buildTrace`. */
   spans: readonly TraceSpanInput[] | TraceModel;
@@ -203,8 +194,8 @@ export const TraceWaterfall = forwardRef<HTMLDivElement, TraceWaterfallProps>(fu
   const model = useMemo(() => buildTrace(spans, { now, price, costAttribute }), [spans, now, price, costAttribute]);
   const hatchId = `${useId()}hatch`;
   const agentic = model.agentic;
-  const [selectedId, setSelectedId] = useControllable<string | null>(selectedProp, defaultSelectedId, onSelectedChange);
-  const [collapsedList, setCollapsedList] = useControllable<readonly string[]>(collapsedProp, defaultCollapsed, onCollapsedChange as ((ids: readonly string[]) => void) | undefined);
+  const [selectedId, setSelectedId] = useControllableState<string | null>(selectedProp, defaultSelectedId, onSelectedChange);
+  const [collapsedList, setCollapsedList] = useControllableState<readonly string[], string[]>(collapsedProp, defaultCollapsed, onCollapsedChange);
   const collapsed = useMemo(() => new Set(collapsedList), [collapsedList]);
   const rows = useMemo(
     () => visibleTraceSpans(model, collapsed, filter?.trim() ? (span) => matchTraceSpan(span, filter) : undefined),
@@ -217,26 +208,12 @@ export const TraceWaterfall = forwardRef<HTMLDivElement, TraceWaterfallProps>(fu
   const axis = useMemo(() => Array.from({ length: intervals }, (_, index) => (extent * index) / intervals), [extent, intervals]);
   const playheadX = playhead !== undefined && Number.isFinite(playhead) && extent > 0 ? Math.max(0, Math.min(SCALE, (playhead / extent) * SCALE)) : null;
 
-  // Roving tabindex: one row is in the tab order, and arrow keys move it.
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const focusId = rows.some((row) => row.id === activeId) ? activeId : (rows.find((row) => row.id === selectedId) ?? rows[0])?.id ?? null;
-  const rowRefs = useRef(new Map<string, HTMLDivElement>());
-  const pendingFocus = useRef(false);
-  useEffect(() => {
-    if (!pendingFocus.current || !focusId) return;
-    pendingFocus.current = false;
-    rowRefs.current.get(focusId)?.focus();
-  }, [focusId]);
-  const moveTo = (id: string | undefined) => {
-    if (!id) return;
-    setActiveId(id);
-    // Focus a rendered row now. Only a row that is not rendered yet waits for
-    // the effect: a flag left set by a key press that did not move would fire
-    // on the next unrelated change of `focusId` and pull focus from elsewhere.
-    const node = rowRefs.current.get(id);
-    if (node) node.focus();
-    else pendingFocus.current = true;
-  };
+  // One row is in the tab order, and arrow keys move it. A row hidden by a fold,
+  // controlled or not, hands the tab stop to its nearest visible ancestor.
+  const { tabStop, moveTo, itemProps } = useRovingFocus<HTMLDivElement>((activeId) =>
+    nearestShown(activeId, (id) => rows.some((row) => row.id === id), (id) => model.byId.get(id)?.parentId)
+    ?? (rows.find((row) => row.id === selectedId) ?? rows[0])?.id
+    ?? null);
 
   const toggle = (span: TraceSpan, open?: boolean) => {
     if (!span.children.length) return;
@@ -310,19 +287,18 @@ export const TraceWaterfall = forwardRef<HTMLDivElement, TraceWaterfallProps>(fu
           return (
             <div
               key={span.id}
-              ref={(node) => { if (node) rowRefs.current.set(span.id, node); else rowRefs.current.delete(span.id); }}
+              {...itemProps(span.id)}
+              tabIndex={span.id === tabStop ? 0 : -1}
               role="treeitem"
               aria-level={span.depth + 1}
               aria-expanded={hasChildren ? open : undefined}
               aria-selected={selected}
               aria-label={describeTraceSpan(span, currency)}
-              tabIndex={span.id === focusId ? 0 : -1}
               data-span-id={span.id}
               data-status={span.status}
               data-critical={span.critical || undefined}
               data-in-flight={span.inFlight || undefined}
               className={styles.row({ selected, animate })}
-              onFocus={() => setActiveId(span.id)}
               onClick={(event) => {
                 if ((event.target as HTMLElement).closest('[data-part="toggle"]')) toggle(span);
                 else setSelectedId(span.id);

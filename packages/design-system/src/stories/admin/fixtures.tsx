@@ -77,14 +77,14 @@ function FinanceAccount() {
     <div className="flex flex-col gap-3">
       {theme && (
         <Button size="sm" bracketed onClick={theme.cycleLevel}>
-          LEVEL: {LEVELS[theme.level].label.toUpperCase()}
+          Level: {LEVELS[theme.level].label.toUpperCase()}
         </Button>
       )}
       <div className="flex items-center gap-3">
         <Avatar fallback="RK" size="sm" accent="primary" />
         <div className="flex flex-col">
           <span className="font-display text-sm font-extrabold">Ryan Kelly</span>
-          <span className="font-mono text-xs text-content-muted">ADMIN</span>
+          <span className="font-mono text-xs text-content-muted">Admin</span>
         </div>
       </div>
     </div>
@@ -108,12 +108,12 @@ function SyncButton({ onSync }: { onSync?: () => void }) {
         toast?.show({
           id: 'finance-sync',
           intent: 'info',
-          title: 'SYNC REQUESTED',
+          title: 'Sync requested',
           description: 'Records refresh when the sync completes.',
         });
       }}
     >
-      <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> TRIGGER SYNC
+      <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> Trigger sync
     </Button>
   );
 }
@@ -143,7 +143,7 @@ function FinanceOverview() {
             header: 'ACTION',
             accessor: (row) => (
               <Button size="sm" bracketed aria-label={`View ${row.source}`}>
-                VIEW
+                View
               </Button>
             ),
           },
@@ -173,7 +173,7 @@ export function FinanceConsole({ onSync }: FinanceConsoleProps) {
           label="Admin console"
           header={
             <div className="flex flex-col gap-1">
-              <span className="font-display text-lg font-black uppercase text-accent-primary">[ ADMIN CONSOLE ]</span>
+              <span className="font-display text-lg font-black uppercase text-accent-primary">[ Admin console ]</span>
               <span className="font-mono text-xs text-content-muted">v1.2.0 • SINGLE-PLAYER</span>
             </div>
           }
@@ -253,7 +253,7 @@ function StudioAccount() {
       side="top"
       trigger={
         <Button size="sm" variant="secondary">
-          M. HOPPER · EDITOR
+          M. Hopper · editor
         </Button>
       }
     >
@@ -270,7 +270,7 @@ function StudioPosts() {
     <>
       <PageHeader title="Posts" subtitle="Twelve posts, three drafts waiting on review." icon={FileText}>
         <Button size="sm" bracketed>
-          NEW POST
+          New post
         </Button>
       </PageHeader>
       <DataTable
@@ -314,10 +314,10 @@ export function ContentStudio() {
           actions={
             <>
               <Button size="sm" variant="secondary">
-                PREVIEW SITE
+                Preview site
               </Button>
               <Button size="sm" bracketed>
-                PUBLISH
+                Publish
               </Button>
             </>
           }

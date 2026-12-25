@@ -159,4 +159,16 @@ describe('CodeTabs', () => {
     render(<CodeTab label="lonely">still visible</CodeTab>);
     expect(screen.getByText('still visible')).toBeDefined();
   });
+
+  it('leaves the language to the strip, and keeps a file name', () => {
+    const { container } = render(
+      <CodeTabs>
+        <CodeTab label="TypeScript"><CodeBlock language="ts">a</CodeBlock></CodeTab>
+        <CodeTab label="Config"><CodeBlock language="ts" title="config.ts">b</CodeBlock></CodeTab>
+      </CodeTabs>,
+    );
+    const bars = container.querySelectorAll('.docs-codeblock-bar');
+    expect(bars).toHaveLength(1);
+    expect(bars[0]?.textContent).toBe('config.tsts');
+  });
 });
