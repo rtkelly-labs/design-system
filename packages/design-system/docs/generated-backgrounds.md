@@ -32,3 +32,4 @@ background is a backdrop on Midnight, before and after.
 | `terrain-mesh` | Kept | The far rows stopped short of the edges and the near ground was a blank slab. | Flies forward over ground that fills the frame and comes up at the horizon. | 2.41% → 0.02% |
 | `radial-spokes` | Kept | Random heavy spokes slashed through whatever was on top. | A corona of fine spokes that flares as it turns, round an open middle. | 2.2% → 0% |
 | `radial-dashes` | Kept | Bright ticks at random, and empty corners. | Ticks hold still while a beam goes round them, like a radar screen, out to the corners. | 0.7% → 0% |
+| `broken-ring` | Kept | An object parked mid-frame, made of flat plates. | Whole tracks of true arcs in three widths, out to the corners. | 5.22% → 0% |
