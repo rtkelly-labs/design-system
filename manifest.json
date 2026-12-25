@@ -1,0 +1,38 @@
+{
+  "pr": "535",
+  "head": "842e858f5b0683415c101cce1364ff5317a7ea6a",
+  "base": "4a9cb87961371359e893a7cde5b2622252911e0e",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 243,
+  "baseStatus": "rendered",
+  "changed": [
+    "appshell-sidebar-open-mobile",
+    "drawer-from-the-left-mobile",
+    "mobilenav-open-mobile",
+    "mobilenav-with-group-mobile",
+    "popover-at-the-viewport-edge-mobile",
+    "drawer-from-the-right",
+    "modal-with-footer",
+    "popover-open",
+    "toast-all-intents"
+  ],
+  "added": [
+    "indexshell-default-mobile",
+    "indexshell-footer-with-options-mobile",
+    "indexshell-index-open-mobile",
+    "indexshell-stepped-in-mobile",
+    "indexshell-default",
+    "indexshell-footer-in-the-corner",
+    "indexshell-footer-with-options",
+    "indexshell-index-open",
+    "indexshell-index-with-everything",
+    "indexshell-panes",
+    "indexshell-sections",
+    "indexshell-stepped-in",
+    "indexshell-with-context",
+    "segmentedcontrol-default"
+  ],
+  "unavailable": [],
+  "failures": []
+}
