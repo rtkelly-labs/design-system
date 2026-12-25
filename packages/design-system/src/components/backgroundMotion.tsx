@@ -160,6 +160,8 @@ export function GeneratedBackgroundMotion({ show, paused }: MotionProps) {
     if (!stirs) return undefined;
     let held = false;
     let inside = false;
+    /** Paused, or stopped for a reader who asked for less motion, there is nothing to take hold of. */
+    const stirring = (): boolean => live.current.playing !== null && !latest.current.paused;
     /** The window is listened to because what the reader points at is the content on top, which may be anywhere in the page. */
     const point = (event: PointerEvent): void => {
       const box = host.current?.getBoundingClientRect();
@@ -171,12 +173,12 @@ export function GeneratedBackgroundMotion({ show, paused }: MotionProps) {
       inside = now;
     };
     const press = (event: PointerEvent): void => {
-      held = event.button === 0 && onGround(event.target);
+      held = event.button === 0 && stirring() && onGround(event.target);
       point(event);
     };
     /** A drag from open ground would select every word it passes. */
     const select = (event: Event): void => {
-      if (held && inside) event.preventDefault();
+      if (held && inside && stirring()) event.preventDefault();
     };
     const release = (event: PointerEvent): void => {
       held = false;

@@ -136,6 +136,15 @@ describe('an animated background', () => {
     expect(fireEvent(document, new Event('selectstart', { cancelable: true }))).toBe(true);
   });
 
+  it.each(['paused', 'reduced'])('leaves selecting text alone when it is %s', async (why) => {
+    reduced = why === 'reduced';
+    const { container } = render(scene({ fluid: true, paused: why === 'paused' }));
+    await see(true);
+    (container.querySelector('svg')!.nextElementSibling as HTMLElement).getBoundingClientRect = () => new DOMRect(0, 0, 200, 100);
+    fireEvent(document.body, new MouseEvent('pointerdown', { clientX: 50, clientY: 50, bubbles: true }));
+    expect(fireEvent(document, new Event('selectstart', { cancelable: true }))).toBe(true);
+  });
+
   it('never moves for a reader who asked for less motion', async () => {
     reduced = true;
     const { container } = render(scene());
