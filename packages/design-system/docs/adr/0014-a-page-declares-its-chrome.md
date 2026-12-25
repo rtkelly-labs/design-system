@@ -52,7 +52,12 @@ to keep on screen.**
    left for touch and narrow screens, where a bar's targets are too small. The test is the pointer and
    not only the width, because a tablet is as wide as a desktop. How dense a product should be depends
    on who uses it, so `footer="corner"` drops the bar everywhere.
-10. **Printing with the index closed prints the page alone**, at its full length.
+10. **A page adds to the index from inside itself.** `groups` is the application's and is given once, so
+   a page or a feature that wanted to be in the index had to be known at the top. A `ShellPanel`,
+   rendered anywhere in a page, puts that page's links, actions and content first in the index while it
+   is mounted. The shell draws the heading and entries and searches them, so rule 7 holds. Content is
+   free, as an `overview` is.
+11. **Printing with the index closed prints the page alone**, at its full length.
 
 A page gives `context` because of what the page is, not what state it is in: a bar that appears when
 the first row is ticked moves every row under the pointer.
@@ -77,6 +82,8 @@ the first row is ticked moves every row under the pointer.
 - **`chrome="bar" | "icon"` on the shell.** Prototyped first. Wrong for some pages either way.
 - **The same prop on the page.** It allows an empty bar, and context with nowhere to go. Deriving it
   from `context` allows neither.
+- **Slots on the shell for a page to fill** (`panelTop`, `panelBottom`). The application would have to
+  pass each page's content through itself, which is the coupling a page needs to lose.
 - **Two ways of opening**, the page dropping under a bar and sliding beside an icon. Prototyped too.
   Once pages differ within one application, the same press would do two things.
 - **A popup menu from the icon.** It covers the work it was opened from, and has no room to say what

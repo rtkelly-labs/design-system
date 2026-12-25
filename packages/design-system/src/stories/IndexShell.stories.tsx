@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { userEvent, within } from 'storybook/test';
 import { ChartColumn, Droplet, Inbox, Layers, Printer, ReceiptText, Stamp, Truck } from 'lucide-react';
-import { IndexShell, ShellPage, ShellPageTitle } from '../components/IndexShell';
+import { IndexShell, ShellPage, ShellPageTitle, ShellPanel } from '../components/IndexShell';
 import type { IndexShellGroup } from '../components/IndexShell';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
@@ -14,7 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 const meta: Meta<typeof IndexShell> = {
   title: 'Components/Layout/IndexShell',
   component: IndexShell,
-  subcomponents: { ShellPage, ShellPageTitle },
+  subcomponents: { ShellPage, ShellPageTitle, ShellPanel },
   tags: ['autodocs', 'stable'],
   parameters: {
     layout: 'fullscreen',
@@ -308,6 +308,36 @@ export const SteppedIn: Story = {
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole('button', { name: /^Presses/ }));
   },
+};
+
+/**
+ * What the page adds. This one renders a `ShellPanel` with two places on it, one
+ * thing to do, and content of its own. The shell draws the heading and the
+ * entries as it draws the rest, the search finds them, and they are gone when
+ * the page is. An action closes the index first, then runs.
+ */
+export const PageAddsToIt: Story = {
+  args: { label: 'Works menu', groups: GROUPS, activeId: 'presses', defaultOpen: true },
+  render: (args) => (
+    <IndexShell {...args}>
+      <ShellPage title="Heidelberg 1">
+        <ShellPanel
+          label="This press"
+          items={[
+            { id: 'today', label: 'On it today', href: '#today', note: ORDERS.length },
+            { id: 'service', label: 'Service log', href: '#service' },
+            { id: 'stop', label: 'Stop the press', onSelect: () => {} },
+          ]}
+        >
+          <div className="flex flex-col gap-2">
+            <p className="m-0 text-sm text-content-secondary">Tea labels, 620 of 1,000 sheets</p>
+            <Progress label="Tea labels" value={62} />
+          </div>
+        </ShellPanel>
+        <Orders />
+      </ShellPage>
+    </IndexShell>
+  ),
 };
 
 /**

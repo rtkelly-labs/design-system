@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { createRef } from 'react';
+import { createRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { IndexShell, ShellPage, ShellPageTitle } from './IndexShell';
+import { IndexShell, ShellPage, ShellPageTitle, ShellPanel, useIndexShell } from './IndexShell';
 import type { IndexShellGroup, IndexShellProps } from './IndexShell';
 import { LinkProvider } from './LinkProvider';
 
@@ -530,5 +530,101 @@ describe('ShellPage', () => {
   it('renders no title outside a page', () => {
     const { container } = render(<ShellPageTitle />);
     expect(container.childElementCount).toBe(0);
+  });
+});
+
+describe('ShellPanel', () => {
+  const headings = () => [...document.querySelectorAll('[data-slot="index-shell-group"]')].map((el) => el.textContent);
+
+  it('adds what the page gives it to the top of the index, for as long as the page is there', () => {
+    const page = (panel: boolean) => (
+      <IndexShell label="Menu" groups={GROUPS} activeId="estate" defaultOpen>
+        <ShellPage title="Estate">
+          {panel && <ShellPanel label="This machine" items={[{ id: 'logs', label: 'Logs', href: '#logs' }]} />}
+          Page body
+        </ShellPage>
+      </IndexShell>
+    );
+    const { rerender } = render(page(true));
+    expect(headings()).toEqual(['This machine', 'Work', 'Machine']);
+    expect(entry('Logs')?.getAttribute('href')).toBe('#logs');
+    // The current group's colour, which here is not the first's.
+    expect(slot('index-shell-group').className).toContain('bg-accent-secondary');
+    rerender(page(false));
+    expect(headings()).toEqual(['Work', 'Machine']);
+  });
+
+  it('runs an action once the page can take focus again', () => {
+    renderShell({
+      defaultOpen: true,
+      children: (
+        <ShellPage title="Jobs">
+          <button type="button" id="run">Run</button>
+          <ShellPanel label="This job" items={[{ id: 'go', label: 'Go to run', onSelect: () => {
+            expect(slot('index-shell-sheet').hasAttribute('inert')).toBe(false);
+            document.getElementById('run')?.focus();
+          } }]} />
+        </ShellPage>
+      ),
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Go to run' }));
+    expect(corner().getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement?.id).toBe('run');
+  });
+
+  it('is searched with everything else', () => {
+    const onSelect = vi.fn();
+    renderShell({
+      defaultOpen: true,
+      children: <ShellPage title="Jobs"><ShellPanel label="This job" items={[{ id: 'again', label: 'Run again', keywords: 'retry', onSelect }]} /></ShellPage>,
+    });
+    fireEvent.change(field(), { target: { value: 'retry' } });
+    fireEvent.keyDown(field(), { key: 'Enter' });
+    expect(onSelect).toHaveBeenCalledTimes(1);
+  });
+
+  it('follows the page as it changes, and keeps its place', () => {
+    function Page() {
+      const [count, setCount] = useState(1);
+      return (
+        <ShellPage title="Jobs">
+          <ShellPanel label={`First ${count}`} items={[{ id: 'more', label: 'More', onSelect: () => setCount(count + 1) }]} />
+          <ShellPanel label="Second">{`Seen ${count}`}</ShellPanel>
+        </ShellPage>
+      );
+    }
+    renderShell({ defaultOpen: true, children: <Page /> });
+    fireEvent.click(entry('More') as HTMLElement);
+    expect(headings().slice(0, 2)).toEqual(['First 2', 'Second']);
+    expect(slot('shell-panel').textContent).toBe('Seen 2');
+  });
+
+  it('draws content in the index that can put the index away', () => {
+    function Close() {
+      const shell = useIndexShell();
+      return <button type="button" onClick={() => shell?.setOpen(false)}>{`Done, ${shell?.accent}`}</button>;
+    }
+    renderShell({ defaultOpen: true, children: <ShellPage title="Jobs"><ShellPanel label="This job"><Close /></ShellPanel></ShellPage> });
+    const button = screen.getByRole('button', { name: 'Done, primary' });
+    expect(slot('index-shell-nav').contains(button)).toBe(true);
+    fireEvent.click(button);
+    expect(corner().getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('does not draw a page again for its own panel arriving, though the page reads the shell', () => {
+    let drawn = 0;
+    function Page() {
+      drawn += 1;
+      useIndexShell();
+      return <ShellPage title="Jobs"><ShellPanel label="This job" items={[{ id: 'log', label: 'Log', href: '#log' }]} /></ShellPage>;
+    }
+    renderShell({ defaultOpen: true, children: <Page /> });
+    expect(entry('Log')).toBeDefined();
+    expect(drawn).toBe(1);
+  });
+
+  it('draws nothing outside a shell', () => {
+    const { container } = render(<ShellPanel label="Alone">Content</ShellPanel>);
+    expect(container.innerHTML).toBe('');
   });
 });

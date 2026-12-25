@@ -24,3 +24,12 @@ export const EXEMPT: Readonly<Record<string, { kind: ExemptionKind; reason: stri
     reason: 'A whole ops console composing every observability component, each of which has its own plate; at several screens per rung its plate would repeat them inside itself.',
   },
 };
+
+/**
+ * Parts whose plate cannot show them, because a static render never draws them. The plate must
+ * still use the part; only the check for its slot in the markup is waived, and an entry whose slot
+ * does turn up fails, so it comes off.
+ */
+export const CLIENT_ONLY_PARTS: Readonly<Record<string, string>> = {
+  ShellPanel: 'Adds itself to the index in an effect and draws through a portal into it.',
+};
