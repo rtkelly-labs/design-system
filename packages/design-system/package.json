@@ -117,6 +117,7 @@
     "check:tokens:list": "node scripts/check-tokens.mjs --list",
     "ansi:build": "node scripts/build-ansi.mjs",
     "ansi:check": "node scripts/build-ansi.mjs --check",
+    "test:explore": "node scripts/explore.mjs",
     "test:mutation": "stryker run"
   },
   "publishConfig": {
@@ -170,6 +171,7 @@
     "tailwind-variants": "^3.3.1"
   },
   "devDependencies": {
+    "@antithesishq/bombadil": "0.9.0",
     "@axe-core/playwright": "^4.13.0",
     "@playwright/test": "^1.62.1",
     "@storybook/addon-docs": "^10.5.5",
