@@ -12,7 +12,7 @@ import {
   useState,
 } from 'react';
 import type { ElementType, HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Menu as MenuIcon, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, SlidersHorizontal } from 'lucide-react';
 import { accentFillClass } from '../lib/accentClasses';
 import { cn, recipe } from '../lib/recipe';
 import { shapeClass } from '../lib/shape';
@@ -154,26 +154,32 @@ const shell = recipe({
   slots: {
     root: 'group/shell relative h-dvh w-full overflow-hidden bg-surface-sunken font-sans text-content-primary',
     /*
-     * 44px, centred on the 56px corner square a bar has. The icon's centre is
-     * the same point with and without a bar, so moving between pages that
-     * differ never moves the control; only the frame round it comes and goes.
+     * One cell, the height of a bar, in the very corner. It is the same with
+     * and without a bar, so nothing about it changes from page to page but the
+     * colour. Its lines are the page's own; it fills when it is reached for.
      */
     corner:
-      'absolute top-1.5 left-1.5 z-top flex size-11 cursor-pointer items-center justify-center '
-      + 'border-2 border-transparent text-content-inverse transition-transform motion-reduce:transition-none '
-      + 'hover:bg-content-primary hover:before:bg-content-primary '
-      + 'lg:border-edge-strong lg:shadow-hard-md lg:active:translate-0.5 lg:active:shadow-none '
-      // With a bar the fill reaches the bar's edges: the whole corner square.
-      + 'before:absolute before:-inset-2 before:-z-10 lg:before:hidden '
-      + 'lg:group-has-data-[chrome=bar]/shell:before:block '
-      + 'lg:group-has-data-[chrome=bar]/shell:border-transparent '
-      + 'lg:group-has-data-[chrome=bar]/shell:shadow-none '
-      + 'lg:group-has-data-[chrome=bar]/shell:active:translate-none',
+      'group/corner absolute top-0 left-0 z-top flex size-14 cursor-pointer items-center justify-center border-0 border-r-2 border-b-2 '
+      + 'border-edge-strong bg-surface-base text-content-primary hover:text-content-inverse aria-expanded:text-content-inverse '
+      + 'aria-expanded:outline-current! [--ds-focus-offset:-6px]',
+    /*
+     * The mark is the index, small: three groups, and the one you are in is the
+     * long one, in its colour. Open, the same bars cross. They are borders and
+     * not backgrounds, which forced colours would take away.
+     */
+    mark: 'flex w-6.5 flex-col gap-1',
+    stroke:
+      'w-4 border-t-5 border-current transition-[width,translate,rotate,opacity] duration-(--ds-duration-considered) ease-brutalist '
+      + 'motion-reduce:transition-none group-hover/corner:w-full group-aria-expanded/corner:w-full '
+      + 'group-aria-expanded/corner:first:translate-y-2.25 group-aria-expanded/corner:first:rotate-45 '
+      + 'group-aria-expanded/corner:nth-2:opacity-0 '
+      + 'group-aria-expanded/corner:last:-translate-y-2.25 group-aria-expanded/corner:last:-rotate-45',
+    here: 'w-full',
     index: 'absolute inset-y-0 left-0 flex w-[min(100%-4.5rem,44rem)] flex-col',
-    searchRow: 'flex h-14 shrink-0 items-center pr-6 pl-13',
-    // As tall as the corner beside it, with its outline inside: the window's edge would cut one drawn round it.
+    searchRow: 'flex h-14 shrink-0 pr-6 pl-14',
+    // One row with the corner beside it, with its outline inside: the window's edge would cut one drawn round it.
     search:
-      'h-11 w-full border-0 bg-transparent px-3 font-display text-2xl font-bold text-content-primary '
+      'h-full w-full border-0 bg-transparent px-2 font-display text-2xl font-bold text-content-primary '
       + 'caret-accent-primary placeholder:text-content-muted focus-visible:-outline-offset-2!',
     nav: 'grid min-h-0 flex-1 grid-cols-1 content-start gap-x-4 gap-y-8 overflow-y-auto py-6 pr-6 pl-13 sm:grid-cols-2',
     // The landing page of a section, in the index's place.
@@ -242,7 +248,8 @@ const shell = recipe({
     },
     accent: {
       primary: {
-        corner: 'bg-accent-primary before:bg-accent-primary',
+        corner: 'hover:bg-accent-primary aria-expanded:bg-accent-primary',
+        here: 'not-group-hover/corner:not-group-aria-expanded/corner:border-accent-primary',
         heading: 'bg-accent-primary',
         hatch: 'border-accent-primary text-accent-primary',
         // The hatched rule is already under the title, so it answers in colour and not with an underline.
@@ -251,7 +258,8 @@ const shell = recipe({
         entry: 'aria-[current=page]:text-accent-primary aria-[current=true]:text-accent-primary hover:bg-accent-primary focus-visible:bg-accent-primary',
       },
       secondary: {
-        corner: 'bg-accent-secondary before:bg-accent-secondary',
+        corner: 'hover:bg-accent-secondary aria-expanded:bg-accent-secondary',
+        here: 'not-group-hover/corner:not-group-aria-expanded/corner:border-accent-secondary',
         heading: 'bg-accent-secondary',
         hatch: 'border-accent-secondary text-accent-secondary',
         landingLink: 'hover:text-accent-secondary',
@@ -259,7 +267,8 @@ const shell = recipe({
         entry: 'aria-[current=page]:text-accent-secondary aria-[current=true]:text-accent-secondary hover:bg-accent-secondary focus-visible:bg-accent-secondary',
       },
       tertiary: {
-        corner: 'bg-accent-tertiary before:bg-accent-tertiary',
+        corner: 'hover:bg-accent-tertiary aria-expanded:bg-accent-tertiary',
+        here: 'not-group-hover/corner:not-group-aria-expanded/corner:border-accent-tertiary',
         heading: 'bg-accent-tertiary',
         hatch: 'border-accent-tertiary text-accent-tertiary',
         landingLink: 'hover:text-accent-tertiary',
@@ -357,14 +366,11 @@ const foot = recipe({
     // On the bar an intent is a chip with the page's own ground round it, so it never touches the accent.
     chip: 'border border-surface-base px-1.5 font-bold',
     corner: 'group/foot flex h-14 shrink-0 cursor-pointer items-center self-start border-0 bg-transparent p-0 text-left',
-    // The top corner's twin: the whole square where that is flush, the raised square where that floats.
+    // The top corner's twin, in the corner below it.
     square:
-      'flex size-14 shrink-0 items-center justify-center bg-content-primary text-surface-base '
+      'flex size-14 shrink-0 items-center justify-center border-t-2 border-r-2 border-edge-strong bg-surface-base text-content-primary '
       + 'group-hover/foot:bg-accent-primary group-hover/foot:text-content-inverse '
-      + 'group-data-popup-open/foot:bg-accent-primary group-data-popup-open/foot:text-content-inverse '
-      + 'lg:m-1.5 lg:size-11 lg:border-2 lg:border-edge-strong lg:shadow-hard-md '
-      + 'lg:group-has-data-[chrome=bar]/shell:m-0 lg:group-has-data-[chrome=bar]/shell:size-14 '
-      + 'lg:group-has-data-[chrome=bar]/shell:border-0 lg:group-has-data-[chrome=bar]/shell:shadow-none',
+      + 'group-data-popup-open/foot:bg-accent-primary group-data-popup-open/foot:text-content-inverse',
     summary: 'flex items-center gap-3 pl-2 font-sans text-base text-content-secondary group-hover/foot:text-content-primary',
     panel: 'grid gap-4 font-sans text-base',
     row: 'flex flex-wrap items-baseline justify-between gap-x-4',
@@ -642,6 +648,9 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
   // The colour of where you are.
   const accent = here?.accent ?? 'primary';
   const styles = shell({ open, accent });
+  // Which of the corner's three bars that is: the first, the last, or one between.
+  const at = here ? coloured.indexOf(here) : -1;
+  const place = at > 0 ? (at === coloured.length - 1 && at > 1 ? 2 : 1) : at;
   const hasFooter = settings.length + facts.length > 0;
 
   const foundState = (item: IndexShellItem) => {
@@ -758,7 +767,9 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         title={shortcut ? `${label} (Ctrl K or ⌘ K)` : label}
         onClick={() => setOpen(!open)}
       >
-        {open ? <X className="size-5" aria-hidden="true" /> : <MenuIcon className="size-5" aria-hidden="true" />}
+        <span aria-hidden="true" className={styles.mark()}>
+          {[0, 1, 2].map((row) => <span key={row} className={styles.stroke({ class: row === place && styles.here() })} />)}
+        </span>
       </button>
 
       <div id={id} data-slot="index-shell-index" className={styles.index({ class: hasFooter && footer === 'bar' && 'lg:pointer-fine:pb-8' })}>
@@ -892,7 +903,7 @@ const ShellPageContext = createContext<ShellPageContextValue | null>(null);
 const page = recipe({
   slots: {
     root: 'h-full print:h-auto print:overflow-visible',
-    header: 'z-raised flex h-14 shrink-0 items-center gap-4 border-b-2 border-edge-strong bg-surface-base pr-6 pl-16 print:static print:pl-6',
+    header: 'z-raised flex h-14 shrink-0 items-center gap-4 border-b-2 border-edge-strong bg-surface-base pr-6 pl-18 print:static print:pl-6',
     title: 'min-w-0 truncate font-display text-xl font-bold text-content-primary',
     count: 'ml-2 text-base font-normal text-content-muted tabular-nums',
     // One line, scrolled sideways when it does not fit: a second line would cover the page.
