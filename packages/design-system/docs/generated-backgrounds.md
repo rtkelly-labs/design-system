@@ -26,3 +26,4 @@ background is a backdrop on Midnight, before and after.
 | `interference` | Kept | Wavy level rules, like three others here. Nothing in it looked like two sources. | Rings spreading from two points, and the bands they make between them. | 2.68% → 0.12% |
 | `resonance` | Kept | Rules tangled where the waves were tall. | Level rules shaken by a dozen sources, each held to what its neighbours leave room for. | 2.47% → 0.01% |
 | `ripple` | Kept | The sources wandered, and random dot sizes hid the rings. | Rings spread outward through a finer, even sheet of dots. | 2.26% → 0% |
+| `contour` | Kept | Sine waves that crossed each other, which contour lines cannot do. | Real contour lines, traced from a height field whose hills rise and sink. | 1.09% → 0% |
