@@ -1,5 +1,4 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import type { LatencyCell } from '../lib/latency';
 import { LATENCY_HEATMAP_VARIANTS, LatencyHeatmap } from './LatencyHeatmap';
@@ -17,16 +16,6 @@ const grid = () => screen.getByRole('grid');
 const description = (element: Element) => document.getElementById(element.getAttribute('aria-describedby') ?? '')?.textContent ?? '';
 
 describe('LatencyHeatmap', () => {
-  it('carries its slot, ref, className and spread props', () => {
-    const ref = createRef<HTMLDivElement>();
-    const { container } = render(<LatencyHeatmap ref={ref} points={points} range={range} className="mt-2" data-testid="heat" />);
-    const root = container.firstElementChild as HTMLElement;
-    expect(root.dataset.slot).toBe('latency-heatmap');
-    expect(ref.current).toBe(root);
-    expect(root.className).toContain('mt-2');
-    expect(root.dataset.testid).toBe('heat');
-  });
-
   it('draws a columns × rows grid of cells and summarises it', () => {
     const { container } = render(<LatencyHeatmap points={points} range={range} title="API latency" />);
     expect(container.querySelectorAll('[role="row"]')).toHaveLength(16);

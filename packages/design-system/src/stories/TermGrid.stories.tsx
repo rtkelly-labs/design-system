@@ -15,7 +15,7 @@ type Story = StoryObj<typeof TermGrid>;
 /** Four terms as MDX children, each with a scale set in mono under the definition. */
 export const Default: Story = {
   render: () => (
-    <FigureFrame title="COLOUR TERMS">
+    <FigureFrame title="Colour terms">
       <TermGrid label="Colour terms">
         <Term term="Lightness" scale="0 = black, 1 = white">How bright a colour is.</Term>
         <Term term="Chroma" scale="0 = grey">How colourful it is.</Term>
@@ -35,7 +35,7 @@ export const DataForm: Story = {
       { term: 'Hue', scale: 'red, blue', children: 'A colour named for how it looks.' },
     ],
   },
-  render: (args) => <FigureFrame title="DATA TERMS"><TermGrid {...args} /></FigureFrame>,
+  render: (args) => <FigureFrame title="Data terms"><TermGrid {...args} /></FigureFrame>,
 };
 
 /** The page level is sketch here, and the grid follows it. */

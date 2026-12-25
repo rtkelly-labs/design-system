@@ -35,7 +35,7 @@ const stack = recipe({
  * <Stack controlSize="lg">
  *   <Input label="Email" />
  *   <Input label="Password" type="password" />
- *   <Button variant="primary">SIGN IN</Button>
+ *   <Button variant="primary">Sign in</Button>
  * </Stack>
  * ```
  *

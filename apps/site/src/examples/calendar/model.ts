@@ -21,11 +21,11 @@ export interface CalendarDef {
 }
 
 export const CALENDARS: CalendarDef[] = [
-  { id: 'work', label: 'WORK', code: 'W', role: 'primary' },
-  { id: 'team', label: 'TEAM', code: 'T', role: 'secondary' },
-  { id: 'personal', label: 'PERSONAL', code: 'P', role: 'tertiary' },
-  { id: 'health', label: 'HEALTH', code: 'H', role: 'success' },
-  { id: 'holiday', label: 'HOLIDAYS', code: 'D', role: 'quiet' },
+  { id: 'work', label: 'Work', code: 'W', role: 'primary' },
+  { id: 'team', label: 'Team', code: 'T', role: 'secondary' },
+  { id: 'personal', label: 'Personal', code: 'P', role: 'tertiary' },
+  { id: 'health', label: 'Health', code: 'H', role: 'success' },
+  { id: 'holiday', label: 'Holidays', code: 'D', role: 'quiet' },
 ];
 
 export interface CalEvent {

@@ -103,7 +103,7 @@ const inline = recipe({
  * <Inline controlSize="sm">
  *   <Input aria-label="Filter" placeholder="id or title" />
  *   <Select aria-label="Assignee" options={people} />
- *   <Button variant="primary">ADD</Button>
+ *   <Button variant="primary">Add</Button>
  *   <Button square aria-label="Settings"><NerdIcon name="settings" aria-hidden /></Button>
  * </Inline>
  * ```

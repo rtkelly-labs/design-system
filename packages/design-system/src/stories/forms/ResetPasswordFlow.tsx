@@ -165,7 +165,7 @@ export function ResetPasswordFlow({
         </p>
         <div>
           <Button type="button" variant="primary" bracketed onClick={() => go('choose')}>
-            OPEN THE RESET LINK
+            Open the reset link
           </Button>
         </div>
       </AuthFrame>
@@ -177,7 +177,7 @@ export function ResetPasswordFlow({
       <AuthFrame ref={heading} title="Password changed" lede="Your other devices have been signed out.">
         <div>
           <Button href="#sign-in" variant="primary" bracketed>
-            SIGN IN
+            Sign in
           </Button>
         </div>
       </AuthFrame>
@@ -224,7 +224,7 @@ export function ResetPasswordFlow({
               pending={pending}
               pendingLabel="Saving your new password"
             >
-              SAVE PASSWORD
+              Save password
             </Button>
           </div>
         </form>
@@ -267,7 +267,7 @@ export function ResetPasswordFlow({
             pending={pending}
             pendingLabel="Sending the reset link"
           >
-            SEND RESET LINK
+            Send reset link
           </Button>
         </div>
       </form>

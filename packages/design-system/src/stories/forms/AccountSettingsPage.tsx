@@ -73,7 +73,7 @@ export function AccountSettingsPage({
         <AppTopbar
           actions={
             <Button size="sm" variant="inverse">
-              SIGN OUT
+              Sign out
             </Button>
           }
         >
@@ -87,7 +87,7 @@ export function AccountSettingsPage({
         <section aria-labelledby={headingId} className="flex max-w-2xl flex-col gap-3">
           <h2
             id={headingId}
-            className="font-display text-lg font-bold uppercase text-content-primary"
+            className="font-display text-lg font-bold text-content-primary"
           >
             Delete account
           </h2>
@@ -106,11 +106,11 @@ export function AccountSettingsPage({
           <div>
             {scheduled ? (
               <Button type="button" onClick={cancelDelete}>
-                CANCEL DELETION
+                Cancel deletion
               </Button>
             ) : (
               <Button type="button" variant="danger" bracketed onClick={() => setConfirming(true)}>
-                DELETE ACCOUNT
+                Delete account
               </Button>
             )}
           </div>
@@ -121,8 +121,8 @@ export function AccountSettingsPage({
           onClose={() => setConfirming(false)}
           onConfirm={confirmDelete}
           title="Delete account"
-          confirmLabel="DELETE ACCOUNT"
-          cancelLabel="KEEP ACCOUNT"
+          confirmLabel="Delete account"
+          cancelLabel="Keep account"
         >
           Everything on this account is deleted in 14 days. After that it cannot be recovered.
         </AlertDialog>

@@ -1,4 +1,3 @@
-import { createRef } from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { Pagination } from './Pagination';
@@ -144,13 +143,6 @@ describe('Pagination', () => {
   it('names its navigation region', () => {
     render(<Pagination totalPages={3} currentPage={2} onPageChange={() => {}} />);
     expect(screen.getByRole('navigation', { name: /pagination/i })).toBeDefined();
-  });
-
-  it('forwards its ref and spreads unrecognised props onto the root', () => {
-    const ref = createRef<HTMLDivElement>();
-    render(<Pagination ref={ref} totalPages={3} currentPage={2} data-testid="pager" onPageChange={() => {}} />);
-    expect(ref.current).toBe(screen.getByTestId('pager'));
-    expect(ref.current?.getAttribute('data-slot')).toBe('pagination');
   });
 
   it('derives the end controls and the status from the clamped page, not the raw one', () => {

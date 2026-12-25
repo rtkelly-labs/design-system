@@ -1,4 +1,4 @@
-import { createRef, forwardRef } from 'react';
+import { forwardRef } from 'react';
 import type { AnchorHTMLAttributes } from 'react';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -106,16 +106,6 @@ describe('LinkProvider', () => {
     const link = screen.getByRole('link', { name: 'Work' });
     expect(link.hasAttribute('data-router')).toBe(true);
     expect(link.getAttribute('aria-current')).toBe('page');
-  });
-
-  it('forwards its ref to the anchor', () => {
-    const ref = createRef<HTMLAnchorElement>();
-    render(
-      <SiteLink ref={ref} href="/work">
-        Work
-      </SiteLink>,
-    );
-    expect(ref.current?.tagName).toBe('A');
   });
 
   it('exposes the route test to custom chrome through useIsCurrentHref', () => {

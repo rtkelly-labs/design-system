@@ -49,7 +49,7 @@ const ALL_INTENTS: ToastOptions[] = [
     intent: 'success',
     title: 'Draft deleted',
     description: '“Notes on the ladder” moved to the bin.',
-    action: { label: 'UNDO', onClick: () => {} },
+    action: { label: 'Undo', onClick: () => {} },
   },
   { id: 'warning', intent: 'warning', title: 'Quota at 90%', description: 'Backups pause at 100%.', timeout: 0 },
   { id: 'danger', intent: 'danger', title: 'Deploy failed', description: 'Step 3 of 5: tokens:check.', timeout: 0 },
@@ -89,7 +89,7 @@ export const WithAction: Story = {
             id: 'undo',
             intent: 'info',
             title: 'Archived 3 items',
-            action: { label: 'UNDO', onClick: () => {} },
+            action: { label: 'Undo', onClick: () => {} },
           },
         ]}
       />
@@ -145,31 +145,31 @@ function Triggers() {
         size="sm"
         onClick={() => toast.show({ intent: 'info', title: 'Sync queued', description: 'Twelve records waiting.' })}
       >
-        INFO
+        Info
       </Button>
       <Button size="sm" onClick={() => toast.show({ intent: 'success', title: 'Saved' })}>
-        SUCCESS
+        Success
       </Button>
       <Button
         size="sm"
         onClick={() => toast.show({ intent: 'warning', title: 'Quota at 90%', description: 'Backups pause at 100%.' })}
       >
-        WARNING
+        Warning
       </Button>
       <Button
         size="sm"
         onClick={() => toast.show({ intent: 'danger', title: 'Deploy failed', description: 'Step 3 of 5.' })}
       >
-        DANGER
+        Danger
       </Button>
       <Button
         size="sm"
         bracketed
         onClick={() =>
-          toast.show({ title: 'Draft deleted', action: { label: 'UNDO', onClick: () => toast.show({ intent: 'success', title: 'Restored' }) } })
+          toast.show({ title: 'Draft deleted', action: { label: 'Undo', onClick: () => toast.show({ intent: 'success', title: 'Restored' }) } })
         }
       >
-        WITH ACTION
+        With action
       </Button>
     </div>
   );

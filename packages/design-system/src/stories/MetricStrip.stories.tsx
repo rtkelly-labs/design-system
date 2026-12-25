@@ -22,7 +22,7 @@ export const Default: Story = {
       { value: '0', label: 'failing', tone: 'success' },
     ],
   },
-  render: (args) => <FigureFrame title="AUDIT"><MetricStrip {...args} /></FigureFrame>,
+  render: (args) => <FigureFrame title="Audit"><MetricStrip {...args} /></FigureFrame>,
 };
 
 /** One item of each tone, so the colour meanings sit side by side. */
@@ -36,7 +36,7 @@ export const Tones: Story = {
       { value: '1', label: 'danger', tone: 'danger' },
     ],
   },
-  render: (args) => <FigureFrame title="TONES"><MetricStrip {...args} /></FigureFrame>,
+  render: (args) => <FigureFrame title="Tones"><MetricStrip {...args} /></FigureFrame>,
 };
 
 /** The page level is sketch here, and the strip follows it. */

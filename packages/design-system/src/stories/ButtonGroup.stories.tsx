@@ -20,10 +20,10 @@ type Story = StoryObj<typeof ButtonGroup>;
 export const Default: Story = {
   render: () => (
     <ButtonGroup aria-label="Draft actions">
-      <Button>CANCEL</Button>
-      <Button variant="secondary">SAVE DRAFT</Button>
+      <Button>Cancel</Button>
+      <Button variant="secondary">Save draft</Button>
       <Button variant="primary" bracketed>
-        PUBLISH
+        Publish
       </Button>
     </ButtonGroup>
   ),
@@ -38,9 +38,9 @@ export const Default: Story = {
 export const DangerBesideQuiet: Story = {
   render: () => (
     <ButtonGroup aria-label="Delete project">
-      <Button>CANCEL</Button>
+      <Button>Cancel</Button>
       <Button variant="danger" bracketed>
-        DELETE PROJECT
+        Delete project
       </Button>
     </ButtonGroup>
   ),
@@ -57,8 +57,8 @@ export const DangerBesideQuiet: Story = {
 export const DangerBesideAccent: Story = {
   render: () => (
     <ButtonGroup aria-label="Keep or delete">
-      <Button variant="tertiary">KEEP</Button>
-      <Button variant="danger">DELETE</Button>
+      <Button variant="tertiary">Keep</Button>
+      <Button variant="danger">Delete</Button>
     </ButtonGroup>
   ),
 };

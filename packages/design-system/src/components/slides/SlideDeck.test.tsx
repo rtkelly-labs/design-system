@@ -1,5 +1,8 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+
+import { contourBackground } from '../../lib/backgrounds/generators/contour';
+import { ridgelineBackground } from '../../lib/backgrounds/generators/ridgeline';
 import { SlideDeck } from './SlideDeck';
 import { Slide } from './Slide';
 
@@ -34,24 +37,24 @@ describe('SlideDeck — uncontrolled (the existing behaviour)', () => {
 
   it('advances and wraps at the end', () => {
     deck();
-    fireEvent.click(screen.getByText(/NEXT/));
+    fireEvent.click(screen.getByText(/Next/));
     expect(shown()).toBe('BETA');
-    fireEvent.click(screen.getByText(/NEXT/));
+    fireEvent.click(screen.getByText(/Next/));
     expect(shown()).toBe('GAMMA');
-    fireEvent.click(screen.getByText(/NEXT/));
+    fireEvent.click(screen.getByText(/Next/));
     expect(shown()).toBe('ALPHA');
   });
 
   it('goes back, wrapping to the last slide from the first', () => {
     deck();
-    fireEvent.click(screen.getByText(/PREV/));
+    fireEvent.click(screen.getByText(/Prev/));
     expect(shown()).toBe('GAMMA');
   });
 
   it('still reports where it moved to', () => {
     const onSlideChange = vi.fn();
     deck({ onSlideChange });
-    fireEvent.click(screen.getByText(/NEXT/));
+    fireEvent.click(screen.getByText(/Next/));
     expect(onSlideChange).toHaveBeenCalledWith(1);
   });
 
@@ -75,7 +78,7 @@ describe('SlideDeck — controlled', () => {
     const onSlideChange = vi.fn();
     deck({ slide: 0, onSlideChange });
 
-    fireEvent.click(screen.getByText(/NEXT/));
+    fireEvent.click(screen.getByText(/Next/));
 
     expect(onSlideChange).toHaveBeenCalledWith(1);
     expect(shown()).toBe('ALPHA');
@@ -97,7 +100,7 @@ describe('SlideDeck — controlled', () => {
   it('reports a wrapped index rather than an out-of-range one', () => {
     const onSlideChange = vi.fn();
     deck({ slide: 2, onSlideChange });
-    fireEvent.click(screen.getByText(/NEXT/));
+    fireEvent.click(screen.getByText(/Next/));
     expect(onSlideChange).toHaveBeenCalledWith(0);
   });
 });
@@ -105,15 +108,15 @@ describe('SlideDeck — controlled', () => {
 describe('SlideDeck — chrome', () => {
   it('renders the control bar by default', () => {
     deck();
-    expect(screen.queryByText(/NEXT/)).not.toBeNull();
-    expect(screen.queryByText(/SLIDE 01/)).not.toBeNull();
+    expect(screen.queryByText(/Next/)).not.toBeNull();
+    expect(screen.queryByText(/Slide 01/)).not.toBeNull();
   });
 
   it('drops the control bar when chrome is off, keeping the slide', () => {
     deck({ chrome: false, slide: 1 });
     expect(shown()).toBe('BETA');
-    expect(screen.queryByText(/NEXT/)).toBeNull();
-    expect(screen.queryByText(/SLIDE/)).toBeNull();
+    expect(screen.queryByText(/Next/)).toBeNull();
+    expect(screen.queryByText(/Slide/)).toBeNull();
   });
 
   it('leaves arrow keys to a focused text input', () => {
@@ -149,7 +152,7 @@ describe('SlideDeck — edges', () => {
     // Previously `prevSlide` sent the index to -1 here, which indexed nothing.
     const onSlideChange = vi.fn();
     render(<SlideDeck onSlideChange={onSlideChange}>{[]}</SlideDeck>);
-    fireEvent.click(screen.getByText(/PREV/));
+    fireEvent.click(screen.getByText(/Prev/));
     expect(onSlideChange).not.toHaveBeenCalled();
   });
 
@@ -159,7 +162,7 @@ describe('SlideDeck — edges', () => {
     // though `React.Children.count` handles one fine. Widening that type is a
     // separate change and not what this issue is about.
     render(<SlideDeck>{[<div key="only">ONLY</div>]}</SlideDeck>);
-    fireEvent.click(screen.getByText(/NEXT/));
+    fireEvent.click(screen.getByText(/Next/));
     expect(screen.queryByText('ONLY')).not.toBeNull();
   });
 });
@@ -295,5 +298,61 @@ describe('SlideDeck control hints', () => {
     await waitFor(() =>
       expect(document.querySelector('[data-slot="tooltip"]')?.textContent).toBe('Fullscreen (F)'),
     );
+  });
+});
+
+describe('SlideDeck — a background', () => {
+  const drawings = (container: HTMLElement) => [...container.querySelectorAll('[data-slot="generated-background"]')];
+  const talk = (props: Record<string, unknown> = {}) =>
+    render(
+      <SlideDeck background={contourBackground} {...props}>
+        <Slide title="One">First</Slide>
+        <Slide title="Two">Second</Slide>
+        <Slide title="Three" background={ridgelineBackground}>Third</Slide>
+        <Slide title="Four" background={false}>Fourth</Slide>
+      </SlideDeck>,
+    );
+
+  it('is one drawing that carries on from slide to slide', () => {
+    const { container } = talk();
+    const [first] = drawings(container);
+    fireEvent.click(screen.getByText('Next'));
+    expect(screen.getByText('Second')).toBeTruthy();
+    expect(drawings(container)).toHaveLength(1);
+    expect(drawings(container)[0]).toBe(first);
+  });
+
+  it('gives way to a slide with its own, drawn once, and to a slide with none', () => {
+    const { container, unmount } = talk({ slide: 2 });
+    expect(drawings(container)).toHaveLength(1);
+    const own = drawings(container)[0]!.innerHTML;
+    unmount();
+    expect(own).not.toBe(drawings(talk({ slide: 0 }).container)[0]!.innerHTML);
+    expect(drawings(talk({ slide: 3 }).container)).toHaveLength(0);
+  });
+
+  it('can be held still, on the control or with M', () => {
+    talk();
+    const control = screen.getByRole('button', { name: 'Hold background still' });
+    expect(control.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(control);
+    expect(control.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.keyDown(document, { key: 'm' });
+    expect(control.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('offers no such control without a background, and does not move without the control', () => {
+    const { unmount } = deck();
+    expect(screen.queryByRole('button', { name: 'Hold background still' })).toBeNull();
+    unmount();
+    // The layer the canvas goes in is there only for one that can move.
+    const layers = (props: Record<string, unknown>) => drawings(talk(props).container)[0]!.children.length;
+    expect([layers({ chrome: false }), layers({ chrome: true })]).toEqual([1, 2]);
+  });
+
+  it('is a still on a slide outside a deck', () => {
+    const { container } = render(<Slide title="Alone" background={contourBackground}>Body</Slide>);
+    expect(drawings(container)).toHaveLength(1);
+    expect(drawings(container)[0]!.children).toHaveLength(1);
   });
 });

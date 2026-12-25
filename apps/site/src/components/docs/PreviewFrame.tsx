@@ -8,9 +8,9 @@ import type { ThemeLevel } from '@rtkelly-labs/design-system';
 type Choice = 'page' | ThemeLevel;
 
 const CHOICES: { value: Choice; label: string }[] = [
-  { value: 'page', label: 'PAGE' },
-  { value: 'midnight', label: 'MIDNIGHT' },
-  { value: 'sketch', label: 'SKETCH' },
+  { value: 'page', label: 'Page' },
+  { value: 'midnight', label: 'Midnight' },
+  { value: 'sketch', label: 'Sketch' },
 ];
 
 /**
@@ -41,7 +41,7 @@ export function PreviewFrame({ label, wide, children }: { label: string; wide?: 
   return (
     <div className="border-2 border-edge-strong">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-edge-strong bg-surface-raised px-3 py-1.5 font-mono text-xs uppercase tracking-wider">
-        <span className="font-bold text-content-muted">[ PREVIEW ]</span>
+        <span className="font-bold text-content-muted">[ Preview ]</span>
         <div role="group" aria-label={`Level for the ${label} preview`} className="flex gap-1">
           {CHOICES.map((choice) => (
             <button

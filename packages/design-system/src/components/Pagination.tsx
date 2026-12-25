@@ -40,9 +40,9 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
 const STEP = 'inline-flex items-center justify-center h-control text-control';
 
 const activeBtnClasses =
-  STEP + ' border-2 border-edge-strong text-content-inverse px-control font-bold uppercase strong:shadow-hard-md hover:shadow-hard-lg active:translate-x-1 active:translate-y-1 active:shadow-none transition-all';
+  STEP + ' border-2 border-edge-strong text-content-inverse px-control font-bold strong:shadow-hard-md hover:shadow-hard-lg active:translate-x-1 active:translate-y-1 active:shadow-none transition-all';
 const disabledBtnClasses =
-  STEP + ' cursor-not-allowed opacity-50 border-2 border-edge-strong bg-surface-raised text-content-primary px-control font-bold uppercase';
+  STEP + ' cursor-not-allowed opacity-50 border-2 border-edge-strong bg-surface-raised text-content-primary px-control font-bold';
 
 /*
  * A page item shares the ends' press language and swaps their fill for the
@@ -193,8 +193,8 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
           when it still runs out NEXT wraps under the row rather than past the container's edge. */}
       <nav data-slot="pagination-nav" className="flex flex-wrap justify-between items-center gap-x-2 gap-y-2 md:gap-x-4 font-mono" aria-label="Pagination Navigation">
         {hasPrev
-          ? renderEnd(prevPageNum, 'prev', 'Previous Page', <>&lt;&lt; PREV</>, 'bg-accent-primary')
-          : renderDisabledEnd('Previous Page', <>&lt;&lt; PREV</>)}
+          ? renderEnd(prevPageNum, 'prev', 'Previous Page', <>&lt;&lt; Prev</>, 'bg-accent-primary')
+          : renderDisabledEnd('Previous Page', <>&lt;&lt; Prev</>)}
         <span data-slot="pagination-status" className="inline-flex h-control items-center text-control md:hidden whitespace-nowrap text-content-primary font-bold border-2 border-edge-strong px-control-sm bg-surface-base">
           [ {current} / {totalPages} ]
         </span>
@@ -210,8 +210,8 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
           )}
         </ul>
         {hasNext
-          ? renderEnd(nextPageNum, 'next', 'Next Page', <>NEXT &gt;&gt;</>, 'bg-accent-tertiary')
-          : renderDisabledEnd('Next Page', <>NEXT &gt;&gt;</>)}
+          ? renderEnd(nextPageNum, 'next', 'Next Page', <>Next &gt;&gt;</>, 'bg-accent-tertiary')
+          : renderDisabledEnd('Next Page', <>Next &gt;&gt;</>)}
       </nav>
     </div>
   );

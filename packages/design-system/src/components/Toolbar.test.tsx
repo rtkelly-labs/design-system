@@ -9,7 +9,7 @@ const classes = (el: Element | null) => (el?.getAttribute('class') ?? '').split(
 describe('Toolbar', () => {
   it('puts the leading cluster first and the actions at the end', () => {
     const { container } = render(
-      <Toolbar controlSize="sm" actions={<Button>SAVE</Button>}>
+      <Toolbar controlSize="sm" actions={<Button>Save</Button>}>
         <span>Title</span>
       </Toolbar>,
     );
@@ -34,7 +34,7 @@ describe('Toolbar', () => {
   });
 
   it('renders only the clusters it is given', () => {
-    const { container } = render(<Toolbar actions={<Button>GO</Button>} />);
+    const { container } = render(<Toolbar actions={<Button>Go</Button>} />);
     expect(container.querySelector('[data-slot="toolbar-start"]')).toBeNull();
     expect(container.querySelector('[data-slot="toolbar-end"]')).not.toBeNull();
   });
