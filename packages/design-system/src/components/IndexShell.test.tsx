@@ -230,15 +230,16 @@ describe('IndexShell', () => {
     expect(corner().getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('marks which group you are in with the bar in its place: the first, the last, or one between', () => {
-    const many = ['a', 'b', 'c', 'd'].map((id) => ({ label: id, items: [{ id, label: id, href: `/${id}` }] }));
-    const bar = (activeId: string) => {
-      const { unmount } = renderShell({ groups: many, activeId });
-      const at = [...mark().children].findIndex((el) => /border-accent/.test(el.className));
+  it('colours the top bar of its mark for the group you are in, and leaves it plain when you are in none', () => {
+    const coloured = (activeId: string) => {
+      const { unmount } = renderShell({ activeId });
+      const bars = [...mark().children].map((el) => /border-accent-(\w+)/.exec(el.className)?.[1]);
       unmount();
-      return at;
+      return bars;
     };
-    expect(['a', 'b', 'c', 'd', 'nowhere'].map(bar)).toEqual([0, 1, 1, 2, -1]);
+    expect(coloured('jobs')).toEqual(['primary', undefined, undefined]);
+    expect(coloured('estate')).toEqual(['secondary', undefined, undefined]);
+    expect(coloured('nowhere')).toEqual([undefined, undefined, undefined]);
   });
 
   it('gives each group an accent in turn, unless it has its own, and the corner the current one', () => {
