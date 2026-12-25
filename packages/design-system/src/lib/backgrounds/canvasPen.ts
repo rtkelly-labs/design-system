@@ -1,6 +1,6 @@
 /** The pen that draws: straight onto a 2D context, in a worker or on the page. */
 
-import { ALPHA_STEPS, faceColour, type InkRoles, rampColour, step, TONE_STEPS } from './ink';
+import { ALPHA_STEPS, faceColour, type InkRoles, quieten, rampColour, step, TONE_STEPS } from './ink';
 import type { Background, Pen, SceneOptions, Trace } from './types';
 
 export type DrawingContext = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
@@ -48,17 +48,21 @@ export class CanvasPen implements Pen {
     return (this.ramp[i] ??= rampColour(this.roles, i / TONE_STEPS));
   }
 
+  private strength(alpha: number): number {
+    return step(quieten(alpha, this.roles.ceiling), ALPHA_STEPS);
+  }
+
   stroke(tone: number, alpha: number, width: number, cap: 'butt' | 'round' = 'butt'): Trace {
-    return this.open(STROKE, this.rampAt(tone), step(alpha, ALPHA_STEPS), Math.round(width * 10) / 10, cap);
+    return this.open(STROKE, this.rampAt(tone), this.strength(alpha), Math.round(width * 10) / 10, cap);
   }
 
   fill(tone: number, alpha: number): Trace {
-    return this.open(FILL, this.rampAt(tone), step(alpha, ALPHA_STEPS), 0, 'butt');
+    return this.open(FILL, this.rampAt(tone), this.strength(alpha), 0, 'butt');
   }
 
   face(tone: number, tint: number): Trace {
     const toneStep = step(tone, TONE_STEPS);
-    const tintStep = step(tint, ALPHA_STEPS);
+    const tintStep = this.strength(tint);
     const key = toneStep * 10_000 + tintStep;
     let colour = this.faces.get(key);
     if (colour === undefined) {

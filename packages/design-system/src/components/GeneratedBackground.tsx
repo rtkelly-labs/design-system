@@ -1,5 +1,6 @@
 import { type CSSProperties, forwardRef, type HTMLAttributes } from 'react';
 
+import { backdropCeiling } from '../lib/backgrounds/legibility';
 import { stillMarks } from '../lib/backgrounds/still';
 import { type Background, type SceneOptions, sceneOptions } from '../lib/backgrounds/types';
 import { cn } from '../lib/recipe';
@@ -64,7 +65,8 @@ export const GeneratedBackground = forwardRef<HTMLDivElement, GeneratedBackgroun
   ref,
 ) {
   const options = sceneOptions(background, scene);
-  const roles = { from: inkVar(accent), to: inkVar(accentTo), ground: surfaceVar(ground) };
+  const ceiling = use === 'art' ? 1 : backdropCeiling(ground, accent === 'ink' || accentTo === 'ink');
+  const roles = { from: inkVar(accent), to: inkVar(accentTo), ground: surfaceVar(ground), ceiling };
   const weight = background.weight[use];
   return (
     <div
@@ -96,7 +98,7 @@ export const GeneratedBackground = forwardRef<HTMLDivElement, GeneratedBackgroun
       />
       {animated ? (
         <GeneratedBackgroundMotion
-          show={{ name: background.name, options, duration: (loopSeconds * 1000) / background.pace }}
+          show={{ name: background.name, options, ceiling, duration: (loopSeconds * 1000) / background.pace }}
           paused={paused}
         />
       ) : null}

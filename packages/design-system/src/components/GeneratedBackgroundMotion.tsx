@@ -7,14 +7,14 @@ import type { Show } from '../lib/backgrounds/stage';
 import { THEME_ATTRIBUTE } from './themeInitScript';
 
 interface MotionProps {
-  show: Omit<Show, 'roles'>;
+  show: Omit<Show, 'roles'> & { ceiling: number };
   paused: boolean;
 }
 
 /** The Roles as this element resolves them now. The parent puts each on a property that paints nothing here. */
-function resolveRoles(host: Element): Show['roles'] {
+function resolveRoles(host: Element, ceiling: number): Show['roles'] {
   const style = getComputedStyle(host);
-  return { from: style.color, to: style.textDecorationColor, ground: style.outlineColor };
+  return { from: style.color, to: style.textDecorationColor, ground: style.outlineColor, ceiling };
 }
 
 /** Lays a playing canvas over a `GeneratedBackground`'s still, and hides the still once there is a picture on it. */
@@ -46,10 +46,10 @@ export function GeneratedBackgroundMotion({ show, paused }: MotionProps) {
     let sentPlaying = true;
     let opening = false;
 
-    const currentShow = (): Show => ({
-      ...(JSON.parse(latest.current.showKey) as MotionProps['show']),
-      roles: resolveRoles(root),
-    });
+    const currentShow = (): Show => {
+      const { ceiling, ...rest } = JSON.parse(latest.current.showKey) as MotionProps['show'];
+      return { ...rest, roles: resolveRoles(root, ceiling) };
+    };
 
     const sendSize = (): void => {
       const ratio = window.devicePixelRatio || 1;

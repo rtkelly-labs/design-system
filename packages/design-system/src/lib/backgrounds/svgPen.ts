@@ -4,7 +4,7 @@
  */
 
 import { TAU } from './kit';
-import { ALPHA_STEPS, TONE_STEPS, type InkRoles, rampColour, faceColour, step } from './ink';
+import { ALPHA_STEPS, TONE_STEPS, type InkRoles, faceColour, quieten, rampColour, step } from './ink';
 import type { Background, Pen, SceneOptions, Trace } from './types';
 
 /** A tenth of a frame unit is under a device pixel at any size a background is shown. */
@@ -42,6 +42,10 @@ class SvgPen implements Pen {
 
   constructor(private readonly roles: InkRoles) {}
 
+  private strength(alpha: number): number {
+    return Math.round(step(quieten(alpha, this.roles.ceiling), ALPHA_STEPS) * 1000) / 1000;
+  }
+
   private open(style: string): Trace {
     if (style !== this.style) {
       this.flush();
@@ -58,16 +62,16 @@ class SvgPen implements Pen {
   stroke(tone: number, alpha: number, width: number, cap: 'butt' | 'round' = 'butt'): Trace {
     const colour = rampColour(this.roles, step(tone, TONE_STEPS));
     return this.open(
-      `fill="none" stroke="${colour}" stroke-opacity="${step(alpha, ALPHA_STEPS)}" stroke-width="${n(width)}"${cap === 'round' ? ' stroke-linecap="round"' : ''}`,
+      `fill="none" stroke="${colour}" stroke-opacity="${this.strength(alpha)}" stroke-width="${n(width)}"${cap === 'round' ? ' stroke-linecap="round"' : ''}`,
     );
   }
 
   fill(tone: number, alpha: number): Trace {
-    return this.open(`fill="${rampColour(this.roles, step(tone, TONE_STEPS))}" fill-opacity="${step(alpha, ALPHA_STEPS)}"`);
+    return this.open(`fill="${rampColour(this.roles, step(tone, TONE_STEPS))}" fill-opacity="${this.strength(alpha)}"`);
   }
 
   face(tone: number, tint: number): Trace {
-    return this.open(`fill="${faceColour(this.roles, step(tone, TONE_STEPS), step(tint, ALPHA_STEPS))}"`);
+    return this.open(`fill="${faceColour(this.roles, step(tone, TONE_STEPS), this.strength(tint))}"`);
   }
 
   finish(): string {
