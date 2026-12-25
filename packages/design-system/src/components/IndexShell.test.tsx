@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { createRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { IndexShell, ShellPage, ShellPageTitle } from './IndexShell';
+import { IndexShell, ShellPage, ShellPageTitle, ShellOption } from './IndexShell';
 import type { IndexShellGroup, IndexShellProps } from './IndexShell';
 import { LinkProvider } from './LinkProvider';
 
@@ -379,6 +379,26 @@ describe('IndexShell', () => {
       expect(entry('Inbox')).toBeTruthy();
       expect(document.activeElement).toBe(field());
     });
+  });
+
+  it('holds options in its footer: a named radio group that reports the choice', () => {
+    const onValueChange = vi.fn();
+    renderShell({
+      defaultOpen: true,
+      footer: (
+        <ShellOption
+          label="Theme"
+          value="night"
+          choices={[{ value: 'day', label: 'Day' }, { value: 'night', label: 'Night' }]}
+          onValueChange={onValueChange}
+        />
+      ),
+    });
+    const group = screen.getByRole('radiogroup', { name: 'Theme' });
+    expect(group.closest('[data-slot="index-shell-footer"]')).toBeTruthy();
+    expect(within(group).getByRole('radio', { name: 'Night' }).getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(within(group).getByRole('radio', { name: 'Day' }));
+    expect(onValueChange).toHaveBeenCalledWith('day');
   });
 
   it('forwards refs, props and classes', () => {

@@ -12,6 +12,8 @@ import {
   useState,
 } from 'react';
 import type { ElementType, HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from 'react';
+import { Radio as BaseRadio } from '@base-ui/react/radio';
+import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
 import { ArrowLeft, ArrowRight, Menu as MenuIcon, X } from 'lucide-react';
 import { accentFillClass } from '../lib/accentClasses';
 import { recipe } from '../lib/recipe';
@@ -188,7 +190,10 @@ const shell = recipe({
     detail: 'shrink-0 font-sans text-sm font-medium tabular-nums',
     chip: 'px-2 py-0.5 font-bold',
     status: 'pr-12 pl-16 text-sm text-content-secondary not-empty:pb-6',
-    footer: 'flex min-h-11 shrink-0 items-center gap-6 pr-12 pl-16 text-sm text-content-secondary',
+    // Always in view under the index, ruled off from it. It wraps when its options do not fit in one row.
+    footer:
+      'mr-4 ml-16 flex min-h-14 sm:mr-9 shrink-0 flex-wrap items-center gap-x-6 gap-y-2 border-t-2 border-edge-default py-2 '
+      + 'text-sm text-content-secondary',
     sheet:
       'absolute inset-0 bg-surface-base transition-transform duration-(--ds-duration-considered) ease-brutalist '
       + 'motion-reduce:transition-none',
@@ -201,7 +206,15 @@ const shell = recipe({
       true: { sheet: 'translate-x-[min(100%-4.5rem,44rem)]' },
       // Hidden only once the sheet is back over it, and shown at once: a
       // field that is still `visibility: hidden` cannot take focus.
-      false: { group: '-translate-x-8', index: 'invisible transition-[visibility] duration-(--ds-duration-considered) motion-reduce:transition-none' },
+      // Printed closed, there is only the page, at its full length. Printed
+      // open, it is what the screen shows.
+      false: {
+        root: 'print:h-auto print:overflow-visible',
+        corner: 'print:hidden',
+        sheet: 'print:static',
+        group: '-translate-x-8',
+        index: 'invisible print:hidden transition-[visibility] duration-(--ds-duration-considered) motion-reduce:transition-none',
+      },
     },
     accent: {
       primary: {
@@ -253,9 +266,17 @@ export interface IndexShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
   groups: readonly IndexShellGroup[];
   /** The entry for the current page. Marked `aria-current="page"`, and read out with the corner control's name. */
   activeId?: string;
-  /** The page — a `ShellPage`. */
+  /**
+   * The page: a `ShellPage`. A page that brings its own `<main>` can be any
+   * element that fills the shell and scrolls itself; put `data-chrome="bar"` on
+   * it if its first 56px are a bar, and the control sits flush in that corner.
+   */
   children: ReactNode;
-  /** Under the index: the environment, a theme switch, an account. */
+  /**
+   * Under the index, always in view: small choices about the application
+   * itself. A `ShellOption` for the theme or the density, who is signed in, a
+   * link to the help. Destinations belong in `groups`, where a search finds them.
+   */
   footer?: ReactNode;
   /**
    * What every entry shows with its label. `['status']` by default; `[]` for
@@ -682,8 +703,8 @@ const ShellPageContext = createContext<ShellPageContextValue | null>(null);
 
 const page = recipe({
   slots: {
-    root: 'h-full',
-    header: 'z-raised flex h-14 shrink-0 items-center gap-4 border-b-2 border-edge-strong bg-surface-base pr-6 pl-16',
+    root: 'h-full print:h-auto print:overflow-visible',
+    header: 'z-raised flex h-14 shrink-0 items-center gap-4 border-b-2 border-edge-strong bg-surface-base pr-6 pl-16 print:static print:pl-6',
     title: 'min-w-0 truncate font-display text-xl font-bold text-content-primary',
     count: 'ml-2 text-base font-normal text-content-muted tabular-nums',
     // One line, scrolled sideways when it does not fit: a second line would cover the page.
@@ -835,5 +856,81 @@ export const ShellPageTitle = forwardRef<HTMLElement, ShellPageTitleProps>(funct
       </h1>
       {context.actions != null && <div data-slot="shell-page-actions" className={styles.actions()}>{context.actions}</div>}
     </header>
+  );
+});
+
+const option = recipe({
+  slots: {
+    root: 'flex items-center gap-2 font-sans text-sm text-content-secondary sm:gap-3',
+    // Options stack on a phone; their choices line up.
+    label: 'max-sm:min-w-14',
+    choices: 'flex border-2 border-edge-strong',
+    choice:
+      'flex min-h-8 cursor-pointer items-center px-2 font-medium text-content-primary sm:px-3 pointer-coarse:min-h-11 '
+      + 'not-data-checked:hover:bg-surface-raised data-checked:bg-content-primary data-checked:text-surface-base',
+  },
+});
+
+export interface ShellOptionChoice {
+  /** What `onValueChange` is called with. Unique within the option. */
+  value: string;
+  /** One word where it can be. */
+  label: string;
+}
+
+export interface ShellOptionProps extends Omit<HTMLAttributes<HTMLDivElement>, 'className' | 'children' | 'onChange'> {
+  /** What is being chosen: "Theme". Shown, and the accessible name of the set. */
+  label: string;
+  /** Two to four choices, all of them visible. For more, put a `Select` or a `Menu` in the footer. */
+  choices: readonly ShellOptionChoice[];
+  /** The current choice. */
+  value: string;
+  /** Called with the new choice. It takes effect at once; the application keeps it. */
+  onValueChange: (value: string) => void;
+  /** Merged into the row's classes. */
+  className?: string;
+}
+
+/**
+ * A small choice about the application, for an `IndexShell`'s footer: theme,
+ * density, text size. Every choice is in view and one press, and it is a radio
+ * group, so the arrow keys move between them.
+ *
+ * It knows nothing about what it sets.
+ *
+ * @example
+ * ```tsx
+ * const { level, levels, setLevel } = useTheme();
+ *
+ * <ShellOption
+ *   label="Theme"
+ *   value={level}
+ *   choices={levels.map((value) => ({ value, label: LEVELS[value].label }))}
+ *   onValueChange={(next) => setLevel(next as ThemeLevel)}
+ * />
+ * ```
+ */
+export const ShellOption = forwardRef<HTMLDivElement, ShellOptionProps>(function ShellOption(
+  { label, choices, value, onValueChange, className, ...props },
+  ref,
+) {
+  const id = useId();
+  const styles = option();
+  return (
+    <div ref={ref} data-slot="shell-option" className={styles.root({ class: className })} {...props}>
+      <span id={id} className={styles.label()}>{label}</span>
+      <BaseRadioGroup
+        aria-labelledby={id}
+        value={value}
+        onValueChange={(next) => onValueChange(String(next))}
+        className={styles.choices()}
+      >
+        {choices.map((choice) => (
+          <BaseRadio.Root key={choice.value} value={choice.value} className={styles.choice()}>
+            {choice.label}
+          </BaseRadio.Root>
+        ))}
+      </BaseRadioGroup>
+    </div>
   );
 });

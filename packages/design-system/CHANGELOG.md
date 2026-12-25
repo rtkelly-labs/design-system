@@ -11,13 +11,14 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
-New: `IndexShell`, `ShellPage` and `ShellPageTitle`, an application layout with no permanent
+New: `IndexShell`, `ShellPage`, `ShellPageTitle` and `ShellOption`, an application layout with no permanent
 navigation. One control in the top left corner moves the page aside to show an index of every
 destination, with search. A page floats that control on its own, and gets a bar only when it passes
 `context`: what must stay on screen while it scrolls. Each group of destinations has an accent, worn by the control on its
 pages. `show` picks what every entry carries (icon, description, status) and `renderDetail` replaces
 the status with something of the application's own. An item with `items` or an `overview` is a section:
-choosing it steps into a landing page holding its pages and whatever the application adds. `AppShell` is unchanged.
+choosing it steps into a landing page holding its pages and whatever the application adds. The `footer` stays in view under the index, and
+`ShellOption` is a small choice to put in it, such as the theme. `AppShell` is unchanged.
 
 New agent skill, `skills/design-taste`: how to compose a screen with the system and critique it from pictures.
 

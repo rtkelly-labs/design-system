@@ -44,6 +44,9 @@ to keep on screen.**
    page in the index's place. The shell draws the frame: the way back, the title, the pages. The
    `overview` is the application's, and is given the group's accent. One level only, and what needs acting on inside a section shows
    on it from outside.
+9. **The footer is for the application, the index for its pages.** Theme, density and who is signed
+   in are not places, so they sit under the index, always in view, as `ShellOption`s or whatever the
+   application passes. Printing with the index closed prints the page alone, at its full length.
 
 A page gives `context` because of what the page is, not what state it is in: a bar that appears when
 the first row is ticked moves every row under the pointer.

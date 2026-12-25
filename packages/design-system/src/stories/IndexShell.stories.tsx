@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { userEvent, within } from 'storybook/test';
 import { ChartColumn, Droplet, Inbox, Layers, Printer, ReceiptText, Stamp, Truck } from 'lucide-react';
-import { IndexShell, ShellPage, ShellPageTitle } from '../components/IndexShell';
+import { IndexShell, ShellOption, ShellPage, ShellPageTitle } from '../components/IndexShell';
 import type { IndexShellGroup } from '../components/IndexShell';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
@@ -14,7 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 const meta: Meta<typeof IndexShell> = {
   title: 'Components/Layout/IndexShell',
   component: IndexShell,
-  subcomponents: { ShellPage, ShellPageTitle },
+  subcomponents: { ShellPage, ShellPageTitle, ShellOption },
   tags: ['autodocs', 'stable'],
   parameters: {
     layout: 'fullscreen',
@@ -180,6 +180,40 @@ export const Panes: Story = {
       </ShellPage>
     </IndexShell>
   ),
+};
+
+// Held here so the story changes nothing outside itself. An application reads
+// and sets its theme with `useTheme`.
+function FooterOptions() {
+  const [theme, setTheme] = useState('sketch');
+  const [density, setDensity] = useState('comfortable');
+  return (
+    <>
+      <ShellOption
+        label="Theme"
+        value={theme}
+        onValueChange={setTheme}
+        choices={[{ value: 'midnight', label: 'Midnight' }, { value: 'sketch', label: 'Sketch' }]}
+      />
+      <ShellOption
+        label="Rows"
+        value={density}
+        onValueChange={setDensity}
+        choices={[{ value: 'comfortable', label: 'Roomy' }, { value: 'compact', label: 'Tight' }]}
+      />
+      <span className="ml-auto">Ada</span>
+    </>
+  );
+}
+
+/**
+ * The footer stays in view under the index, for small choices about the
+ * application itself. `ShellOption` is one of those; anything else can sit
+ * beside it.
+ */
+export const FooterWithOptions: Story = {
+  args: { label: 'Works menu', groups: GROUPS, activeId: 'orders', defaultOpen: true, footer: <FooterOptions /> },
+  render: Default.render,
 };
 
 /**
