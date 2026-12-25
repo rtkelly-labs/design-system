@@ -7,10 +7,10 @@ function subscribe(onChange: () => void) {
   return () => observer.disconnect();
 }
 
-const read = () => (document.documentElement.getAttribute(WEIGHT_ATTRIBUTE) === 'quiet' ? 'quiet' : 'strong');
+const read = () => (document.documentElement.getAttribute(WEIGHT_ATTRIBUTE) === 'strong' ? 'strong' : 'quiet');
 const write = (weight: string) => document.documentElement.setAttribute(WEIGHT_ATTRIBUTE, weight);
 
-/** The weight on `<html>`, wherever it was set: by the footer, or by `?weight=` before first paint. */
+/** The weight on `<html>`, wherever it was set: by the footer, or by `?weight=` before first paint. Unset is quiet (ADR 0010). */
 export function useWeight() {
-  return [useSyncExternalStore(subscribe, read, () => 'strong'), write] as const;
+  return [useSyncExternalStore(subscribe, read, () => 'quiet'), write] as const;
 }
