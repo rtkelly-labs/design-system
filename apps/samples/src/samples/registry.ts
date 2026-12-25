@@ -56,6 +56,8 @@ export interface SampleDef {
   source: 'local' | 'package';
   /** Fills exactly the window under the bar, scrolling inside itself (an app shell, not a page). */
   fullHeight?: boolean;
+  /** Drop the bar on a wide window: the page leaves the corner a margin of its own. A narrow one keeps it. */
+  bare?: boolean;
 }
 
 export const SAMPLES: readonly SampleDef[] = [
@@ -122,6 +124,22 @@ export const SAMPLES: readonly SampleDef[] = [
     title: 'Pull request review',
     lede: 'A pull request under review: checks, reviewers, a conversation led by a comparison verdict, and diffs with pinned comments.',
     source: 'package',
+  },
+  {
+    slug: 'blog',
+    group: 'pages',
+    title: 'Blog front page',
+    lede: 'A personal site: one name on a drawn horizon, then the writing, with no header between them.',
+    source: 'local',
+    bare: true,
+  },
+  {
+    slug: 'blog-post',
+    group: 'pages',
+    title: 'Blog post',
+    lede: 'An article to read: the title once, a narrow column, contents in the margin, a diagram and a code block.',
+    source: 'local',
+    bare: true,
   },
   {
     slug: 'atomic-ladder',

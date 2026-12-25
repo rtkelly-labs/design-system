@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { cn } from '@rtkelly-labs/design-system';
 import { notFound } from 'next/navigation';
 import { SAMPLES } from '@/samples/registry';
 import { SamplePage } from '@/samples';
@@ -20,7 +21,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 /**
  * A sample, full page, under a bar with its title. The bar and not the bare
  * icon, because a sample is a whole page of its own and leaves the corner no
- * margin. `?embed=1` hides the bar, and gives the scrolling back to the document.
+ * margin; one that does leave it (`bare`) has the bar on a narrow window only.
+ * `?embed=1` hides the bar, and gives the scrolling back to the document.
  */
 export default async function Page({ params }: Params) {
   const { slug } = await params;
@@ -30,7 +32,7 @@ export default async function Page({ params }: Params) {
     <div
       // Keyed, so each sample starts at its top rather than where the last one was left.
       key={sample.slug}
-      data-chrome="bar"
+      data-chrome={sample.bare ? 'icon' : 'bar'}
       className={
         'flex h-full flex-col bg-surface-base text-content-primary print:block print:h-auto print:overflow-visible '
         + (sample.fullHeight
@@ -38,7 +40,7 @@ export default async function Page({ params }: Params) {
           : 'overflow-y-auto [[data-embed]_&]:block [[data-embed]_&]:h-auto [[data-embed]_&]:min-h-screen [[data-embed]_&]:overflow-visible')
       }
     >
-      <div className="flex h-14 shrink-0 items-center border-b-2 border-edge-strong pr-6 pl-16 print:hidden [[data-embed]_&]:hidden">
+      <div className={cn('flex h-14 shrink-0 items-center border-b-2 border-edge-strong pr-6 pl-16 print:hidden [[data-embed]_&]:hidden', sample.bare && 'sticky top-0 z-overlay bg-surface-base lg:hidden')}>
         <span className="truncate font-display text-xl font-bold">{sample.title}</span>
       </div>
       <div className={sample.fullHeight ? 'min-h-0 flex-1 print:block' : 'shrink-0'}>

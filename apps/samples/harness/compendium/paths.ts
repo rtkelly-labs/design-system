@@ -444,6 +444,36 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     ],
   },
   {
+    slug: 'blog',
+    paths: [
+      { id: 'default', label: 'Front page', description: 'The name on its horizon, the latest post and the list of earlier ones.', kind: 'default', fullPage: true },
+      {
+        id: 'earlier',
+        label: 'Earlier posts',
+        description: 'Scrolled to the list, with nothing passing under the menu control.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('heading', { name: 'Contrast is a gate, not a guideline' }).scrollIntoViewIfNeeded();
+        },
+      },
+    ],
+  },
+  {
+    slug: 'blog-post',
+    paths: [
+      { id: 'default', label: 'Post', description: 'A whole article: title, contents, a diagram, a code block and the way on.', kind: 'default', fullPage: true },
+      {
+        id: 'reading',
+        label: 'Reading',
+        description: 'Part way down, with the contents marking the section being read.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('heading', { name: 'What it cost' }).scrollIntoViewIfNeeded();
+        },
+      },
+    ],
+  },
+  {
     slug: 'atomic-ladder',
     paths: [
       {
