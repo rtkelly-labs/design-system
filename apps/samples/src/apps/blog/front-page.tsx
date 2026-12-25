@@ -25,7 +25,7 @@ export default function BlogFrontPage() {
       <Horizon
         sun="middle"
         title={(
-          <h1 className={cn('mt-0 -mb-[0.04em] font-display text-[min(16.5vw,12.25rem)] leading-[0.86] font-black whitespace-nowrap uppercase', CLEAR)}>
+          <h1 className={cn('mt-0 -mb-[0.04em] font-display text-[16.5vw] lg:text-[min(16vw,12.25rem)] leading-[0.86] font-black whitespace-nowrap uppercase', CLEAR)}>
             Ryan Kelly
           </h1>
         )}
