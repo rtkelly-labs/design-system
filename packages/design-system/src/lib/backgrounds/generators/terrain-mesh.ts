@@ -1,67 +1,67 @@
-import { cycles, lerp, noise, range, run, seeded, swing, TAU } from '../kit';
+import { lerp, noise, range, run, seeded, TAU } from '../kit';
 import { defineBackground } from '../types';
+
+/** Rows of ground before it repeats. The loop is one pass over all of them. */
+const LAP = 40;
 
 export const terrainMeshBackground = defineBackground({
   name: 'terrain-mesh',
   label: 'Terrain Mesh',
-  description: 'A landscape drawn as a wireframe, near ground hiding far.',
+  description: 'Flying low over a wireframe landscape, towards a horizon.',
   family: 'terrain',
-  weight: { backdrop: { dark: 0.8, light: 0.8 }, art: { dark: 1, light: 1 } },
+  pace: 0.35,
+  strokeWidth: 1.5,
+  weight: { backdrop: { dark: 1, light: 1 }, art: { dark: 1, light: 1 } },
   sample: (o) => {
     const rng = seeded(o.seed);
-    const cols = Math.round(lerp(30, 54, o.density));
-    const rows = Math.round(lerp(12, 20, o.density));
-    const ox = range(rng, -40, 40);
-    const oy = range(rng, -40, 40);
+    const cols = Math.round(lerp(34, 62, o.density));
     const seed = Math.floor(range(rng, 1, 9999));
-    const spanRoll = rng();
-    const driftRoll = rng();
-    return {
-      cols,
-      ox,
-      oy,
-      seed,
-      span: lerp(1, 1.6, spanRoll),
-      drift: cycles(driftRoll, 2),
-      swayCycles: cycles(spanRoll, 2),
-      sway: Array.from({ length: rows }, () => range(rng, 0, TAU)),
-    };
+    const ox = range(rng, -40, 40);
+    // Height by row and column of ground, sampled once. A frame only looks some of it up.
+    // Rows go round a circle in the noise, so the last runs on into the first.
+    const ground = Array.from({ length: LAP }, (_, row) => {
+      const a = (row / LAP) * TAU;
+      return Array.from({ length: cols }, (_, col) => {
+        const x = ox + (col / cols) * 7 + 2.4 * Math.cos(a);
+        const y = 2.4 * Math.sin(a);
+        const h = noise(x, y, seed) * 0.7 + noise(x * 2.1, y * 2.1, seed + 31) * 0.3;
+        // Low down the middle and high at the sides: a valley to fly along.
+        return h * lerp(0.45, 1.25, Math.min(1, Math.abs(col / (cols - 1) - 0.5) * 2.4));
+      });
+    });
+    return { ground, cols, rows: Math.round(lerp(14, 26, o.density)) };
   },
-  draw: (pen, m, t, o) => {
-    const rows = m.sway.length;
+  draw: (pen, { ground, cols, rows }, t, o) => {
+    const horizon = o.height * 0.36;
+    const travelled = t * LAP;
+    const first = Math.floor(travelled);
     let behind: number[] = [];
-    m.sway.forEach((phase, j) => {
-      const depth = rows === 1 ? 1 : j / (rows - 1);
-      const base = o.height * (0.3 + 0.66 * depth ** 1.55);
-      const halfWidth = o.width * lerp(0.42, 0.72, depth);
-      const relief = o.height * lerp(0.07, 0.26, depth);
-      const shift = 14 * swing(t, m.swayCycles, phase);
+    for (let j = 0; j < rows; j++) {
+      // 0 at the horizon and 1 under the viewer's feet.
+      const depth = (j + (travelled - first)) / rows;
+      const near = depth ** 2.1;
+      const heights = ground[(((first - j) % LAP) + LAP) % LAP]!;
+      const spread = lerp(1.25, 3.4, near) * o.width;
+      const relief = lerp(0.05, 0.36, near) * o.height;
+      const base = horizon + near * o.height * 0.9;
       const row: number[] = [];
-      for (let i = 0; i < m.cols; i++) {
-        const u = i / (m.cols - 1);
-        const angle = (u / m.span) * TAU + t * TAU * m.drift;
-        const nx = m.ox + 0.92 * Math.cos(angle);
-        const ny = m.oy + 0.92 * Math.sin(angle) + j * 0.3;
-        const h = noise(nx, ny, m.seed) * 0.68 + noise(nx * 2, ny * 2, m.seed + 31) * 0.32;
-        row.push(o.width * 0.5 + (u - 0.5) * 2 * halfWidth + shift, base - h * relief);
-      }
-      if (j > 0) {
-        const ties = pen.stroke(depth, lerp(0.12, 0.42, depth), o.strokeWidth * 0.35);
+      heights.forEach((h, i) => row.push(o.width / 2 + (i / (cols - 1) - 0.5) * spread, base - h * relief));
+      // New rows come up out of nothing at the horizon.
+      const seen = Math.min(1, depth * 5);
+      if (behind.length) {
+        const ties = pen.stroke(depth, 0.34 * seen, o.strokeWidth * 0.5);
         for (let i = 0; i < row.length; i += 2) {
           ties.moveTo(behind[i]!, behind[i + 1]!);
           ties.lineTo(row[i]!, row[i + 1]!);
         }
       }
-      // Filling each row down to the edge, back row first, hides what is behind it.
-      const body = pen.face(depth, lerp(0.02, 0.12, depth));
-      body.moveTo(-o.width * 0.2, o.height);
-      body.lineTo(-o.width * 0.2, row[1]!);
+      const body = pen.face(depth, 0.02 + 0.07 * depth);
+      body.moveTo(row[0]!, o.height * 1.4);
       for (let i = 0; i < row.length; i += 2) body.lineTo(row[i]!, row[i + 1]!);
-      body.lineTo(o.width * 1.2, row[row.length - 1]!);
-      body.lineTo(o.width * 1.2, o.height);
+      body.lineTo(row[row.length - 2]!, o.height * 1.4);
       body.closePath();
-      run(pen.stroke(depth, lerp(0.2, 0.9, depth), o.strokeWidth * lerp(0.4, 1.15, depth)), row);
+      run(pen.stroke(depth, (0.25 + 0.5 * depth) * seen, o.strokeWidth * lerp(0.5, 1.1, depth)), row);
       behind = row;
-    });
+    }
   },
 });
