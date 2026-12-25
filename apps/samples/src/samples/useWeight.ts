@@ -1,0 +1,16 @@
+import { useSyncExternalStore } from 'react';
+import { WEIGHT_ATTRIBUTE } from '@rtkelly-labs/design-system';
+
+function subscribe(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributeFilter: [WEIGHT_ATTRIBUTE] });
+  return () => observer.disconnect();
+}
+
+const read = () => (document.documentElement.getAttribute(WEIGHT_ATTRIBUTE) === 'quiet' ? 'quiet' : 'strong');
+const write = (weight: string) => document.documentElement.setAttribute(WEIGHT_ATTRIBUTE, weight);
+
+/** The weight on `<html>`, wherever it was set: by the footer, or by `?weight=` before first paint. */
+export function useWeight() {
+  return [useSyncExternalStore(subscribe, read, () => 'strong'), write] as const;
+}

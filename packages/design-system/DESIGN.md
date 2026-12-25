@@ -204,7 +204,7 @@ their word on it, not as an ink, at every weight; strong adds the frame and shad
 
 | Role | Stack |
 |---|---|
-| Display | Space Grotesk → Inter → symbols → sans-serif |
+| Display | DS Brackets (`[` and `]` only, centred on capitals) → Space Grotesk → Inter → symbols → sans-serif |
 | Body | Inter → symbols → system sans |
 | Mono | IBM Plex Mono → symbols → Courier New |
 | Pixel | VT323 → symbols → monospace |

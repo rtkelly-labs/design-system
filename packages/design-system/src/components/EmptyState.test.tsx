@@ -28,7 +28,7 @@ describe('EmptyState', () => {
         icon={<span data-testid="glyph">[/]</span>}
         title="Nothing here yet"
         description="Create a rule to see it listed."
-        action={<Button variant="primary">NEW RULE</Button>}
+        action={<Button variant="primary">New rule</Button>}
       >
         <p data-testid="hint">Or import an existing set.</p>
       </EmptyState>,
@@ -37,7 +37,7 @@ describe('EmptyState', () => {
     expect(screen.getByTestId('glyph')).toBeDefined();
     expect(screen.getByText('Create a rule to see it listed.')).toBeDefined();
     expect(screen.getByTestId('hint')).toBeDefined();
-    expect(screen.getByRole('button', { name: 'NEW RULE' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'New rule' })).toBeDefined();
   });
 
   /*

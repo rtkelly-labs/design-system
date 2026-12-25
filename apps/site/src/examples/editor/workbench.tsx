@@ -364,7 +364,7 @@ function Explorer({ active, onOpen }: { active: string; onOpen: (id: string) => 
                 { label: 'Page<T>', meta: 'interface' },
                 { label: 'paginate()', meta: 'function', accent: true },
                 { label: 'FIRST_PAGE', meta: 'const' },
-                { label: 'LABEL', meta: 'const' },
+                { label: 'Label', meta: 'const' },
               ],
             },
           ]}

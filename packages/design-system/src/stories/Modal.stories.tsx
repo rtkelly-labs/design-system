@@ -31,8 +31,8 @@ export const WithFooter: Story = {
     children: 'Removing this domain unhosts the site immediately. There is no undo.',
     footer: (
       <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
-        <Button>CANCEL</Button>
-        <Button bracketed variant="danger">DELETE</Button>
+        <Button>Cancel</Button>
+        <Button bracketed variant="danger">Delete</Button>
       </div>
     ),
   },
@@ -44,7 +44,7 @@ export const Toggleable: Story = {
     const [isOpen, setIsOpen] = useState(false);
     return (
       <div style={{ padding: '2rem' }}>
-        <Button bracketed onClick={() => setIsOpen(true)}>OPEN MODAL</Button>
+        <Button bracketed onClick={() => setIsOpen(true)}>Open modal</Button>
         <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} title="Session expired">
           Re-authenticate to continue. Unsaved changes are kept.
         </Modal>

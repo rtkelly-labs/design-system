@@ -93,9 +93,9 @@ describe('TickerTape', () => {
       /brutalist-|--color-white|--border-color|zinc-|-red-\d|bg-black|text-white|border-white/;
     const { container } = render(
       <TickerTape
-        title="AUDIT"
+        title="Audit"
         items={['ALPHA', 'BETA']}
-        endAddon={<span>END</span>}
+        endAddon={<span>End</span>}
       />,
     );
 

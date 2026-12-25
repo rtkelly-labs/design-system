@@ -12,7 +12,7 @@ export const modal: ComponentPageDef = {
       id: 'basic',
       title: 'Basic usage',
       description:
-        'The modal is controlled: you keep the open state and pass `isOpen` and `onClose`. With no `footer` it renders a single `CLOSE` button. Escape, the × and a backdrop click all call `onClose`.',
+        'The modal is controlled: you keep the open state and pass `isOpen` and `onClose`. With no `footer` it renders a single `Close` button. Escape, the × and a backdrop click all call `onClose`.',
       file: 'modal/basic.tsx',
     },
     {

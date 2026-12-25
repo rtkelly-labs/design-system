@@ -16,7 +16,7 @@ type Story = StoryObj<typeof TrackCard>;
 export const Default: Story = {
   args: {
     trackNumber: '01',
-    title: 'DISTRIBUTED LOG ARCHITECTURES',
+    title: 'Distributed log architectures',
     description:
       'Learn how high-throughput storage engines commit write-ahead entries to raw disk pages with zero copy overhead and sub-millisecond tail latency.',
     items: [
@@ -64,7 +64,7 @@ export const Default: Story = {
 export const AllCompleted: Story = {
   args: {
     trackNumber: '02',
-    title: 'RAFT REPLICATION PROTOCOL',
+    title: 'Raft replication protocol',
     description:
       'Master leader election, log replication, and cluster membership reconfiguration.',
     items: [
@@ -94,7 +94,7 @@ export const AllCompleted: Story = {
 export const NotStarted: Story = {
   args: {
     trackNumber: '03',
-    title: 'LSM STORAGE ENGINES',
+    title: 'LSM storage engines',
     description:
       'Building disk-backed SSTables, memtables, and Bloom filter lookups.',
     items: [

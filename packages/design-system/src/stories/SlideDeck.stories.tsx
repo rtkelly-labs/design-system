@@ -18,7 +18,7 @@ type Story = StoryObj<typeof SlideDeck>;
 export const DefaultDeck: Story = {
   render: () => (
     <SlideDeck>
-      <Slide title="WELCOME TO THE SLIDE DECK" subtitle="Brutalist presentation system for talks and decks">
+      <Slide title="Welcome to the slide deck" subtitle="Brutalist presentation system for talks and decks">
         <div style={{ textAlign: 'center' }}>
           <p style={{ fontFamily: 'var(--ds-font-mono)', fontSize: '1.25rem', color: 'var(--ds-accent-secondary)' }}>
             Use [LEFT] / [RIGHT] Arrow Keys or Spacebar to Navigate
@@ -29,13 +29,13 @@ export const DefaultDeck: Story = {
         </div>
       </Slide>
 
-      <Slide title="DUAL-MODE PRESENTATIONS" subtitle="Slides follow every level of the theme ladder">
+      <Slide title="Dual-mode presentations" subtitle="Slides follow every level of the theme ladder">
         <TLDR>
           Presentations rendered with @rtkelly/design-system read perfectly on high-brightness projectors as well as OLED terminal displays.
         </TLDR>
       </Slide>
 
-      <Slide title="SYSTEM COMPLETE" subtitle="Ready for ryankelly.dev talks">
+      <Slide title="System complete" subtitle="Ready for ryankelly.dev talks">
         <div style={{ textAlign: 'center', fontFamily: 'var(--ds-font-mono)' }}>
           <p>End of Presentation</p>
         </div>
@@ -52,10 +52,10 @@ export const DefaultDeck: Story = {
 export const ControlledChromeless: Story = {
   render: () => (
     <SlideDeck slide={1} chrome={false}>
-      <Slide title="FIRST" subtitle="not shown — the deck is on slide 1">
+      <Slide title="First" subtitle="not shown — the deck is on slide 1">
         <div />
       </Slide>
-      <Slide title="DRIVEN FROM OUTSIDE" subtitle="slide={1} chrome={false}">
+      <Slide title="Driven from outside" subtitle="slide={1} chrome={false}">
         <div style={{ textAlign: 'center' }}>
           <p style={{ fontFamily: 'var(--ds-font-mono)', fontSize: '1.1rem', color: 'var(--ds-accent-secondary)' }}>
             No control bar, no arrow keys, no fullscreen.
@@ -79,9 +79,9 @@ export const ControlledChromeless: Story = {
 export const Autoplay: Story = {
   render: () => (
     <SlideDeck autoPlayInterval={3000}>
-      <Slide title="SLIDE ONE"><p>Advances after three seconds.</p></Slide>
-      <Slide title="SLIDE TWO"><p>And again.</p></Slide>
-      <Slide title="SLIDE THREE"><p>Then wraps back to the first.</p></Slide>
+      <Slide title="Slide one"><p>Advances after three seconds.</p></Slide>
+      <Slide title="Slide two"><p>And again.</p></Slide>
+      <Slide title="Slide three"><p>Then wraps back to the first.</p></Slide>
     </SlideDeck>
   ),
 };
@@ -103,7 +103,7 @@ export const WithSpeakerNotes: Story = {
   render: () => (
     <SlideDeck>
       <Slide
-        title="ADOPT, DO NOT MANAGE"
+        title="Adopt, do not manage"
         subtitle="Import before the first apply"
         speakerNotes="Open on the incident: a plan proposed deleting a live domain because the resource was declared but never imported. Nobody applied it — but nobody could tell at a glance that they shouldn't."
       >
@@ -111,14 +111,14 @@ export const WithSpeakerNotes: Story = {
       </Slide>
 
       <Slide
-        title="ONE STACK, THREE MODES"
+        title="One stack, three modes"
         subtitle="Declared once, resolved per environment"
         speakerNotes="Don't read the table out. The only number worth saying aloud is that this replaced three per-repo copies."
       >
         <p>Identity, domains and env vars live in one place; repos own how they build.</p>
       </Slide>
 
-      <Slide title="QUESTIONS">
+      <Slide title="Questions">
         <p>No notes on this one — the panel says so rather than disappearing.</p>
       </Slide>
     </SlideDeck>
@@ -134,10 +134,10 @@ export const KeyboardCheatsheet: Story = {
   render: () => (
     <div className="w-full max-w-2xl">
       <SlideDeck>
-        <Slide title="ARROW KEYS PAGE THIS DECK">
+        <Slide title="Arrow keys page this deck">
           <p>The legend below is generated from the deck&apos;s own binding table.</p>
         </Slide>
-        <Slide title="THE SECOND SLIDE">
+        <Slide title="The second slide">
           <p>Wraps at both ends, like always.</p>
         </Slide>
       </SlideDeck>
