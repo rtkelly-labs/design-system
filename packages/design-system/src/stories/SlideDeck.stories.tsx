@@ -5,6 +5,8 @@ import { SlideDeck, SLIDE_DECK_HOTKEYS } from '../components/slides/SlideDeck';
 import { Slide } from '../components/slides/Slide';
 import { TLDR } from '../components/TLDR';
 import { Badge } from '../components/Badge';
+import { contourBackground } from '../lib/backgrounds/generators/contour';
+import { ridgelineBackground } from '../lib/backgrounds/generators/ridgeline';
 
 const meta: Meta<typeof SlideDeck> = {
   title: 'Presentation/SlideDeck',
@@ -39,6 +41,34 @@ export const DefaultDeck: Story = {
         <div style={{ textAlign: 'center', fontFamily: 'var(--ds-font-mono)' }}>
           <p>End of Presentation</p>
         </div>
+      </Slide>
+    </SlideDeck>
+  ),
+};
+
+/**
+ * One generated background for the whole deck. It loops slowly and carries on from slide to slide, so
+ * nothing jumps when you page. A slide can bring its own, or say `background={false}`. The wave control,
+ * or `M`, holds it still.
+ */
+export const WithBackground: Story = {
+  render: () => (
+    <SlideDeck background={contourBackground}>
+      <Slide title="What we learned" subtitle="The deck's background, moving slowly">
+        <ul className="text-[1.5rem] leading-[1.8]">
+          <li>Fewer releases, and each one smaller</li>
+          <li>Support questions fell by a third</li>
+          <li>Two things to stop doing</li>
+        </ul>
+      </Slide>
+      <Slide title="The same drawing" subtitle="It did not start again when you paged">
+        <p className="text-[1.5rem]">Nothing on the slide has to know about it.</p>
+      </Slide>
+      <Slide title="A section of its own" subtitle="This slide brings its own background" background={ridgelineBackground}>
+        <p className="text-[1.5rem]">Useful for a title or a break.</p>
+      </Slide>
+      <Slide title="A plain one" subtitle="background={false}" background={false}>
+        <p className="text-[1.5rem]">For a dense table or a screenshot.</p>
       </Slide>
     </SlideDeck>
   ),

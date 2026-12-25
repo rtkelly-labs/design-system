@@ -61,6 +61,8 @@ export interface Playing {
   /** In device pixels. The stage may draw at fewer. */
   size(width: number, height: number): void;
   play(playing: boolean): void;
+  /** Where the pointer is, as a fraction of the box each way, or `null` once it has gone. */
+  point(at: { x: number; y: number } | null, held: boolean): void;
   close(): void;
 }
 
@@ -76,6 +78,7 @@ export async function openShow(canvas: HTMLCanvasElement, show: Show, onNews: On
     show: (next) => send({ type: 'show', id, show: next }),
     size: (width, height) => send({ type: 'size', id, width, height }),
     play: (playing) => send({ type: 'play', id, playing }),
+    point: (at, held) => send({ type: 'point', id, at, held }),
     close: () => {
       listeners.delete(id);
       send({ type: 'close', id });

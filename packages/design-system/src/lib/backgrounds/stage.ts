@@ -7,6 +7,7 @@
  */
 
 import { type DrawingContext, paintFrame } from './canvasPen';
+import { Fluid, type FluidOptions } from './fluid';
 import type { InkRoles } from './ink';
 import type { Background, SceneOptions } from './types';
 
@@ -17,6 +18,10 @@ export interface Show {
   roles: InkRoles;
   /** Length of one loop, in milliseconds, with the background's pace applied. */
   duration: number;
+  /** Whether the loop runs. A background can answer the pointer without it. */
+  loops: boolean;
+  /** How it answers the pointer, if it does. */
+  fluid: FluidOptions | null;
 }
 
 export type StageMessage =
@@ -25,6 +30,8 @@ export type StageMessage =
   /** Size on screen, in device pixels. Nothing is drawn until it is known. */
   | { type: 'size'; id: number; width: number; height: number }
   | { type: 'play'; id: number; playing: boolean }
+  /** `at` is a fraction of the box each way, and `null` once the pointer has gone. */
+  | { type: 'point'; id: number; at: { x: number; y: number } | null; held: boolean }
   | { type: 'close'; id: number };
 
 /** `drawn` once a canvas holds its first frame and can replace the still; `refused` when it cannot be played here. */
@@ -35,18 +42,20 @@ export interface StageReport {
 
 export interface Budget {
   framesPerSecond: number;
+  /** The rate while a pointer stirs one. Something that follows a hand shows its lag. */
+  stirredFramesPerSecond: number;
   /** Most pixels for every canvas together. Past it they are drawn softer and not slower. */
   pixels: number;
 }
 
 /** Slow drift reads the same at 30 as at 60, for half the work. */
-const GPU_BUDGET: Budget = { framesPerSecond: 30, pixels: 2560 * 1440 };
+const GPU_BUDGET: Budget = { framesPerSecond: 30, stirredFramesPerSecond: 60, pixels: 2560 * 1440 };
 
 /**
  * With no GPU the processor copies every pixel of every frame, and at a device
  * pixel ratio of 2 that costs several times what drawing the marks does.
  */
-const CPU_BUDGET: Budget = { framesPerSecond: 20, pixels: 1280 * 720 };
+const CPU_BUDGET: Budget = { framesPerSecond: 20, stirredFramesPerSecond: 30, pixels: 1280 * 720 };
 
 /** Renderers that are a processor pretending. Chromium does not report its own as a caveat. */
 const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
@@ -67,13 +76,31 @@ const JITTER_MS = 4;
 /** Longest step the clock takes, so a tab that comes back carries on where it stopped. */
 const LONGEST_STEP_MS = 100;
 
+/** Time the drawing takes to catch the pointer up, in milliseconds. */
+const FOLLOW_MS = 60;
+
+interface Stir {
+  fluid: Fluid;
+  /** Where the pointer is, in frame units, or `null` once it has gone. */
+  to: { x: number; y: number } | null;
+  /** Where the drawing feels it to be, which trails behind. */
+  x: number;
+  y: number;
+  held: boolean;
+  /** Whether anything is out of place, or about to be. */
+  moving: boolean;
+}
+
 interface Player {
   context: DrawingContext;
   show: Show;
   background: Background;
   scene: unknown;
   sceneKey: string;
+  stir: Stir | null;
   elapsed: number;
+  /** When it was last given a frame. */
+  last: number;
   playing: boolean;
   /** Size asked for. Zero until it is known. */
   width: number;
@@ -81,9 +108,48 @@ interface Player {
   drawn: boolean;
 }
 
+const moves = (player: Player): boolean => player.playing && player.width > 0 && (player.show.loops || !!player.stir?.moving);
+
+const stirFor = ({ fluid, options }: Show): Stir | null =>
+  fluid && { fluid: new Fluid(options.width, options.height), to: null, x: 0, y: 0, held: false, moving: false };
+
+/** Takes a place on the box to a place in the frame, which covers the box and is cropped by it. */
+function point(player: Player, at: { x: number; y: number } | null, held: boolean): void {
+  const { stir: state, width, height, playing } = player;
+  if (!state || !width || !playing) return;
+  state.held = held && at !== null;
+  if (!at) {
+    state.to = null;
+    return;
+  }
+  const { options } = player.show;
+  const scale = Math.max(width / options.width, height / options.height);
+  const to = { x: options.width / 2 + ((at.x - 0.5) * width) / scale, y: options.height / 2 + ((at.y - 0.5) * height) / scale };
+  // It arrives without having come from anywhere, so arriving pushes nothing.
+  if (!state.to) Object.assign(state, to);
+  state.to = to;
+  state.moving = true;
+}
+
+function stir(state: Stir, options: FluidOptions, ms: number): void {
+  const dt = ms / 1000;
+  const { to } = state;
+  if (to) {
+    const share = 1 - Math.exp(-ms / FOLLOW_MS);
+    const dx = (to.x - state.x) * share;
+    const dy = (to.y - state.y) * share;
+    state.x += dx;
+    state.y += dy;
+    state.fluid.push(state.x, state.y, dx / dt, dy / dt, state.held, options);
+  }
+  const catchingUp = to !== null && Math.hypot(to.x - state.x, to.y - state.y) > 0.5;
+  state.moving = state.fluid.step(dt, state.held, options) || catchingUp;
+  // The last fraction goes at once, so that at rest the canvas is the still again.
+  if (!state.moving) state.fluid.still();
+}
+
 export class Stage {
   private readonly players = new Map<number, Player>();
-  private last = 0;
   private waiting = false;
 
   constructor(
@@ -107,7 +173,9 @@ export class Stage {
         background,
         scene: background.sample(message.show.options),
         sceneKey: JSON.stringify(message.show.options),
+        stir: stirFor(message.show),
         elapsed: 0,
+        last: 0,
         playing: true,
         width: 0,
         height: 0,
@@ -133,8 +201,12 @@ export class Stage {
           player.background = background;
           player.sceneKey = sceneKey;
         }
+        if (!message.show.fluid || !player.stir || player.show.options.width !== message.show.options.width || player.show.options.height !== message.show.options.height) {
+          player.stir = stirFor(message.show);
+        }
         player.show = message.show;
         this.paint(message.id, player);
+        this.wake();
         return;
       }
       case 'size':
@@ -146,6 +218,12 @@ export class Stage {
         return;
       case 'play':
         player.playing = message.playing;
+        // Where the pointer goes while it is paused is not heard, so it is let go of here.
+        if (!message.playing && player.stir) Object.assign(player.stir, { to: null, held: false });
+        this.wake();
+        return;
+      case 'point':
+        point(player, message.at, message.held);
         this.wake();
         return;
       case 'close':
@@ -184,6 +262,7 @@ export class Stage {
       options,
       roles,
       (player.elapsed % duration) / duration,
+      player.stir?.moving ? player.stir.fluid : null,
     );
     if (!player.drawn) {
       player.drawn = true;
@@ -192,21 +271,23 @@ export class Stage {
   }
 
   private wake(): void {
-    if (this.waiting || ![...this.players.values()].some((player) => player.playing && player.width)) return;
+    if (this.waiting || ![...this.players.values()].some(moves)) return;
     this.waiting = true;
     this.nextFrame(this.tick);
   }
 
   private readonly tick = (now: number): void => {
     this.waiting = false;
-    const step = now - this.last;
-    if (step >= 1000 / this.budget.framesPerSecond - JITTER_MS) {
-      this.last = now;
-      for (const [id, player] of this.players) {
-        if (!player.playing || !player.width) continue;
-        player.elapsed += Math.min(step, LONGEST_STEP_MS);
-        this.paint(id, player);
-      }
+    for (const [id, player] of this.players) {
+      if (!moves(player)) continue;
+      const rate = player.stir?.moving ? this.budget.stirredFramesPerSecond : this.budget.framesPerSecond;
+      const step = now - player.last;
+      if (step < 1000 / rate - JITTER_MS) continue;
+      player.last = now;
+      const ms = Math.min(step, LONGEST_STEP_MS);
+      if (player.show.loops) player.elapsed += ms;
+      if (player.stir?.moving && player.show.fluid) stir(player.stir, player.show.fluid, ms);
+      this.paint(id, player);
     }
     this.wake();
   };
