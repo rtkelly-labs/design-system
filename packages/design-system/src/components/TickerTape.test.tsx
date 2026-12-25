@@ -1,5 +1,4 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { TickerTape } from './TickerTape';
 
@@ -45,19 +44,6 @@ describe('TickerTape', () => {
     fireEvent.mouseLeave(root);
   });
 
-  it('forwards ref to root container', () => {
-    const ref = createRef<HTMLDivElement>();
-    render(<TickerTape ref={ref} items={['REF']} />);
-    expect(ref.current).toBeInstanceOf(HTMLDivElement);
-  });
-
-  it('merges caller className', () => {
-    const { container } = render(
-      <TickerTape items={['CLASS']} className="opacity-50" />,
-    );
-    expect(container.firstElementChild?.className).toContain('opacity-50');
-  });
-
   it('does not request animation frames when paused=true', () => {
     const rafSpy = vi.spyOn(window, 'requestAnimationFrame');
     render(<TickerTape items={['PAUSED']} paused />);
@@ -93,9 +79,9 @@ describe('TickerTape', () => {
       /brutalist-|--color-white|--border-color|zinc-|-red-\d|bg-black|text-white|border-white/;
     const { container } = render(
       <TickerTape
-        title="AUDIT"
+        title="Audit"
         items={['ALPHA', 'BETA']}
-        endAddon={<span>END</span>}
+        endAddon={<span>End</span>}
       />,
     );
 

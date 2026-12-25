@@ -18,7 +18,7 @@ const progress = recipe({
   slots: {
     root: 'flex w-full flex-col gap-1.5 font-mono',
     header: 'flex items-baseline justify-between gap-3',
-    label: 'text-xs font-bold uppercase tracking-wider text-content-secondary',
+    label: 'text-xs font-bold text-content-secondary',
     value: 'text-xs font-bold tabular-nums text-content-primary',
     /*
      * `overflow-hidden` keeps the indeterminate cell inside the well: it is a

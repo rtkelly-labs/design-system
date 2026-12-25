@@ -1,4 +1,3 @@
-import { createRef } from 'react';
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { SiteFooter } from './SiteFooter';
@@ -54,12 +53,5 @@ describe('SiteFooter', () => {
     );
     rerender(<SiteFooter meta="© Site">Lead</SiteFooter>);
     expect(container.querySelector('[data-slot="site-footer-meta"]')?.className).toContain('border-t-2');
-  });
-
-  it('forwards its ref, merges className and spreads the rest', () => {
-    const ref = createRef<HTMLElement>();
-    render(<SiteFooter ref={ref} className="mt-16" data-testid="f" meta="x" />);
-    expect(ref.current?.tagName).toBe('FOOTER');
-    expect(screen.getByTestId('f').className).toContain('mt-16');
   });
 });

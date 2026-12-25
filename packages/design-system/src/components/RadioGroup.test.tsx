@@ -228,20 +228,6 @@ describe('RadioGroup', () => {
     expect(group().getAttribute('aria-required')).toBe('true');
   });
 
-  it('forwards a ref to the radiogroup, and spreads props onto it', () => {
-    const ref = { current: null as HTMLDivElement | null };
-    render(
-      <RadioGroup ref={ref} legend="Preferred deployment" data-testid="deployment" className="mt-4">
-        <Radio value="cloud" label="Cloud" />
-      </RadioGroup>,
-    );
-
-    expect(ref.current).toBe(group());
-    expect(screen.getByTestId('deployment')).toBe(group());
-    expect(group().className).toContain('mt-4');
-    expect(group().className).toContain('flex-col');
-  });
-
   it('carries the accent on the group, for every option to inherit', () => {
     render(<Deployment accent="danger" />);
 

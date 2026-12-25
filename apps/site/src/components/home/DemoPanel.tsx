@@ -46,7 +46,7 @@ export function SectionHead({
   return (
     <div className="mb-8 flex max-w-3xl flex-col gap-3">
       <p className="m-0 font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent-primary">[ {eyebrow} ]</p>
-      <h2 id={id} className="m-0 font-display text-3xl font-extrabold uppercase tracking-tight sm:text-4xl">{title}</h2>
+      <h2 id={id} className="m-0 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h2>
       {children ? <p className="m-0 text-lg text-content-secondary">{children}</p> : null}
     </div>
   );

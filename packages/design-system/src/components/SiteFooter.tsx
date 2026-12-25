@@ -31,7 +31,7 @@ const siteFooter = recipe({
     lead: 'max-w-sm text-sm leading-relaxed',
     nav: 'flex flex-wrap gap-x-12 gap-y-6',
     meta: 'border-t-2 border-edge-strong',
-    metaInner: 'mx-auto max-w-6xl px-4 py-4 text-xs uppercase tracking-wide text-content-secondary md:px-6',
+    metaInner: 'mx-auto max-w-6xl px-4 py-4 text-xs text-content-secondary md:px-6',
   },
 });
 

@@ -18,7 +18,7 @@ export function MiniApp({ title = 'Services' }: { title?: string }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="font-display text-base font-extrabold uppercase">
+        <span className="font-display text-base font-extrabold">
           {title}
         </span>
         <Badge accent="primary">3 of 12</Badge>

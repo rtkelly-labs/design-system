@@ -3,28 +3,27 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
-  AppMain,
-  AppShell,
-  AppSidebar,
-  AppSidebarNav,
-  AppTopbar,
   Badge,
   Button,
   Checkbox,
   ErrorSummary,
   Fieldset,
   Input,
-  NoteBlock,
   Radio,
   RadioGroup,
   Select,
+  Tabs,
+  TabsList,
+  TabsPanel,
+  TabsTab,
   TextArea,
+  cn,
   useOptionalToast,
 } from '@rtkelly-labs/design-system';
-import type { AppNavItem, ErrorSummaryError } from '@rtkelly-labs/design-system';
+import type { ErrorSummaryError } from '@rtkelly-labs/design-system';
 import { ApiKeys } from './api-keys';
 import { DangerZone } from './danger-zone';
-import { SaveBar, SectionHead, SettingRow } from './parts';
+import { SaveBar, SettingGroup, SettingRow } from './parts';
 
 interface Values {
   name: string;
@@ -58,11 +57,17 @@ const SAVED: Values = {
   autoDelete: true,
 };
 
-const NAV: AppNavItem[] = [
+const SECTIONS = [
   { id: 'general', label: 'General' },
   { id: 'features', label: 'Features & merging' },
   { id: 'keys', label: 'Keys & webhooks' },
   { id: 'danger', label: 'Danger zone' },
+];
+
+const VISIBILITY = [
+  { value: 'public', label: 'Public', help: 'Anyone can read it. Only collaborators can push.' },
+  { value: 'internal', label: 'Internal', help: 'Everyone in the organisation can read it.' },
+  { value: 'private', label: 'Private', help: 'Only people you invite can see it.' },
 ];
 
 const BRANCHES = ['main', 'develop', 'release/2026.10', 'legacy-ffmpeg-6'].map((b) => ({ value: b, label: b }));
@@ -87,10 +92,12 @@ const countDirty = (a: Values, b: Values) =>
   (Object.keys(a) as (keyof Values)[]).filter((k) => a[k] !== b[k]).length;
 
 /**
- * A repository settings page after GitHub's: a section rail, one long form cut
- * into fieldsets, a pinned save bar that appears while the form is dirty, an
- * error summary that takes focus on a failed save, and the destructive actions
- * at the foot. Developer keys (Stripe's shape) sit in their own section.
+ * A repository settings page. The repository's name leads, because the first
+ * question here is which one you are about to change. Under it a tab for each
+ * section, and in a section each group's name and reason beside its controls.
+ * A save bar is pinned while the form is dirty, and an error summary takes
+ * focus on a failed save. Developer keys (Stripe's shape) and the destructive
+ * actions have sections of their own.
  */
 export default function RepositorySettings() {
   const uid = useId();
@@ -147,84 +154,116 @@ export default function RepositorySettings() {
     setErrors([]);
   }
 
-  return (
-    <div className="min-h-[640px] w-full overflow-hidden border strong:border-2 border-edge-default strong:border-edge-strong">
-      <AppShell
-        sidebar={
-          <AppSidebar label="Repository" header={<Badge accent="secondary">{saved.visibility.toUpperCase()}</Badge>}>
-            <AppSidebarNav label="Settings sections" items={NAV} activeId={section} onNavigate={setSection} heading="Settings" />
-          </AppSidebar>
-        }
-        topbar={
-          <AppTopbar>
-            <span className="font-mono text-sm text-content-secondary">rtk / </span>
-            <span className="font-mono text-sm font-bold text-content-primary">{saved.name}</span>
-          </AppTopbar>
-        }
-      >
-        <AppMain label="Repository settings">
-          <div className="flex max-w-3xl flex-col gap-8">
-            {/* Kept mounted and hidden, not unmounted: their keys and completed actions
-                live in their own state, and leaving the section must not undo them. */}
-            <div hidden={section !== 'keys'}>
-              <ApiKeys />
-            </div>
-            <div hidden={section !== 'danger'}>
-              <DangerZone />
-            </div>
-            {section === 'general' || section === 'features' ? (
-              <form noValidate onSubmit={save} className="flex flex-col gap-8">
-                <ErrorSummary key={`${attempt}-${section}`} errors={sectionErrors} />
-                {otherErrorCount > 0 ? (
-                  <Button type="button" variant="tertiary" onClick={() => setSection(otherSection)}>
-                    {otherErrorCount} {otherErrorCount === 1 ? 'error' : 'errors'} in {otherSection === 'features' ? 'Features & merging' : 'General'} — review
-                  </Button>
-                ) : null}
-                {section === 'general' ? (
-                  <>
-                    <SectionHead title="General">Name, description and the branch pull requests target.</SectionHead>
-                    <Fieldset legend="Repository">
-                      <Input id={id('name')} name="name" label="Repository name" required value={values.name} onChange={(e) => set('name', e.target.value)} error={errorFor('name')} helperText="Renaming redirects old links, but not clones" />
-                      <TextArea id={id('description')} name="description" label="Description (optional)" rows={3} value={values.description} onChange={(e) => set('description', e.target.value)} error={errorFor('description')} helperText={`${values.description.length} of 120 characters`} />
-                      <Input id={id('website')} name="website" type="url" label="Website (optional)" placeholder="https://" value={values.website} onChange={(e) => set('website', e.target.value)} error={errorFor('website')} />
-                      <Select id={id('branch')} name="branch" label="Default branch" options={BRANCHES} value={values.branch} onValueChange={(v) => set('branch', v)} helperText="Pull requests and clones start here" />
-                    </Fieldset>
-                    <RadioGroup legend="Visibility" name="visibility" value={values.visibility} onValueChange={(v) => set('visibility', v)} helperText="Changing this is audited and notifies collaborators">
-                      <Radio value="public" label="Public" helperText="Anyone can read it. Only collaborators can push." />
-                      <Radio value="internal" label="Internal" helperText="Everyone in the organisation can read it." />
-                      <Radio value="private" label="Private" helperText="Only people you invite can see it." />
-                    </RadioGroup>
-                    <NoteBlock type="important" title="Large repositories">
-                      Repositories over 5 GB cannot change visibility without support. Archive the history first.
-                    </NoteBlock>
-                  </>
-                ) : (
-                  <>
-                    <SectionHead title="Features & merging">Switch off what the team does not use.</SectionHead>
-                    <Fieldset legend="Features">
-                      <div className="flex flex-col">
-                        {FEATURES.map((f) => (
-                          <SettingRow key={f.key} id={id(f.key)} label={f.label} helperText={f.help} checked={values[f.key]} onCheckedChange={(v) => set(f.key, v)} />
-                        ))}
-                      </div>
-                    </Fieldset>
-                    <Fieldset legend="Pull request merging" error={errorFor('merge')} helperText="At least one method must stay on">
-                      <div id={id('merge')} tabIndex={-1} className="flex flex-col gap-4">
-                        <Checkbox label="Allow squash merging" helperText="Combine all commits into one" checked={values.squash} onCheckedChange={(v) => set('squash', v)} />
-                        <Checkbox label="Allow rebase merging" helperText="Replay commits onto the base branch" checked={values.rebase} onCheckedChange={(v) => set('rebase', v)} />
-                        <Checkbox label="Allow merge commits" helperText="Keep every commit and add a merge" checked={values.mergeCommit} onCheckedChange={(v) => set('mergeCommit', v)} />
-                        <Checkbox label="Delete head branches after merge" checked={values.autoDelete} onCheckedChange={(v) => set('autoDelete', v)} />
-                      </div>
-                    </Fieldset>
-                  </>
-                )}
-                {dirty > 0 ? <SaveBar dirtyCount={dirty} onDiscard={discard} saving={saving} /> : null}
-              </form>
-            ) : null}
-          </div>
-        </AppMain>
-      </AppShell>
+  const problems = errors.length === 0 ? null : (
+    <div className="flex flex-col gap-4 pt-10">
+      <ErrorSummary key={`${attempt}-${section}`} errors={sectionErrors} />
+      {otherErrorCount > 0 ? (
+        <Button type="button" variant="tertiary" className="self-start" onClick={() => setSection(otherSection)}>
+          {otherErrorCount} {otherErrorCount === 1 ? 'error' : 'errors'} in {otherSection === 'features' ? 'Features & merging' : 'General'} — review
+        </Button>
+      ) : null}
     </div>
   );
-}
+  const saveBar = dirty > 0 ? <SaveBar dirtyCount={dirty} onDiscard={discard} saving={saving} /> : null;
 
+  return (
+    <main id="main-content" aria-label="Repository settings" className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6 lg:pt-12">
+      <header className="mb-6 flex flex-col gap-2 lg:mb-8">
+        <p className="m-0 font-mono text-sm text-content-secondary">rtk /</p>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+          <h1 className="m-0 min-w-0 font-display text-4xl leading-none font-bold break-words text-content-primary sm:text-5xl lg:text-6xl">
+            {saved.name}
+          </h1>
+          <Badge accent="secondary">{saved.visibility.toUpperCase()}</Badge>
+        </div>
+      </header>
+      {/* The section's mark, as in the index: lit on `midnight`, hatched in pen on `sketch`.
+          Once on a page, and on few pages: see the design-taste skill. */}
+      <div
+        aria-hidden="true"
+        className={cn(
+          'h-4 border-2 border-b-0 midnight:bg-current sketch:bg-[repeating-linear-gradient(135deg,currentColor_0_2px,transparent_2px_8px)]',
+          section === 'danger' ? 'border-intent-danger text-intent-danger' : 'border-accent-primary text-accent-primary',
+        )}
+      />
+      <Tabs value={section} onValueChange={setSection} accent={section === 'danger' ? 'danger' : 'primary'}>
+        <TabsList label="Settings sections">
+          {SECTIONS.map((s) => <TabsTab key={s.id} value={s.id}>{s.label}</TabsTab>)}
+        </TabsList>
+        <TabsPanel value="general">
+          <form noValidate onSubmit={save}>
+            {problems}
+            <SettingGroup title="Repository" lede="What it is called, and where work on it starts.">
+              {(titleId) => (
+                <Fieldset aria-labelledby={titleId} className="gap-6">
+                  <Input id={id('name')} name="name" label="Repository name" required value={values.name} onChange={(e) => set('name', e.target.value)} error={errorFor('name')} helperText="Renaming redirects old links, but not clones" />
+                  <TextArea id={id('description')} name="description" label="Description (optional)" rows={2} value={values.description} onChange={(e) => set('description', e.target.value)} error={errorFor('description')} helperText={`${values.description.length} of 120 characters`} />
+                  <Input id={id('website')} name="website" type="url" label="Website (optional)" placeholder="https://" value={values.website} onChange={(e) => set('website', e.target.value)} error={errorFor('website')} />
+                  <Select id={id('branch')} name="branch" label="Default branch" options={BRANCHES} value={values.branch} onValueChange={(v) => set('branch', v)} helperText="Pull requests and clones start here" />
+                </Fieldset>
+              )}
+            </SettingGroup>
+            <SettingGroup title="Visibility" lede="Who can see it. A change is audited, and collaborators are told.">
+              {(titleId) => (
+                <div className="flex flex-col gap-6">
+                  <RadioGroup aria-labelledby={titleId} name="visibility" value={values.visibility} onValueChange={(v) => set('visibility', v)}>
+                    <div className="border strong:border-2 border-edge-default strong:border-edge-strong">
+                      {VISIBILITY.map((v) => (
+                        <div key={v.value} className="relative border-b strong:border-b-2 border-edge-default strong:border-edge-strong py-4 pr-4 pl-6 before:absolute before:inset-y-0 before:left-0 before:w-2 last:border-b-0 has-data-checked:bg-surface-raised has-data-checked:before:bg-accent-primary [&_label]:cursor-pointer [&_label]:after:absolute [&_label]:after:inset-0">
+                          <Radio value={v.value} label={v.label} helperText={v.help} />
+                        </div>
+                      ))}
+                    </div>
+                  </RadioGroup>
+                  <p className="m-0 font-sans text-sm text-content-secondary">
+                    Over 5 GB, support has to make the change. Archive the history first.
+                  </p>
+                </div>
+              )}
+            </SettingGroup>
+            {saveBar}
+          </form>
+        </TabsPanel>
+        <TabsPanel value="features">
+          <form noValidate onSubmit={save}>
+            {problems}
+            <SettingGroup title="Features" lede="Switch off what the team does not use.">
+              {(titleId) => (
+                <Fieldset aria-labelledby={titleId}>
+                  <div className="-mt-3 flex flex-col">
+                    {FEATURES.map((f) => (
+                      <SettingRow key={f.key} id={id(f.key)} label={f.label} helperText={f.help} checked={values[f.key]} onCheckedChange={(v) => set(f.key, v)} />
+                    ))}
+                  </div>
+                </Fieldset>
+              )}
+            </SettingGroup>
+            <SettingGroup title="Pull request merging" lede="The ways a pull request may land. At least one stays on.">
+              {(titleId) => (
+                <Fieldset aria-labelledby={titleId} error={errorFor('merge')}>
+                  <div id={id('merge')} tabIndex={-1} className="flex flex-col gap-4">
+                    <Checkbox label="Allow squash merging" helperText="Combine all commits into one" checked={values.squash} onCheckedChange={(v) => set('squash', v)} />
+                    <Checkbox label="Allow rebase merging" helperText="Replay commits onto the base branch" checked={values.rebase} onCheckedChange={(v) => set('rebase', v)} />
+                    <Checkbox label="Allow merge commits" helperText="Keep every commit and add a merge" checked={values.mergeCommit} onCheckedChange={(v) => set('mergeCommit', v)} />
+                    <div className="border-t border-edge-subtle pt-4">
+                      <Checkbox label="Delete head branches after merge" checked={values.autoDelete} onCheckedChange={(v) => set('autoDelete', v)} />
+                    </div>
+                  </div>
+                </Fieldset>
+              )}
+            </SettingGroup>
+            {saveBar}
+          </form>
+        </TabsPanel>
+        {/* Kept mounted: their keys and completed actions live in their own
+            state, and leaving the section must not undo them. */}
+        <TabsPanel value="keys" keepMounted>
+          <ApiKeys />
+        </TabsPanel>
+        <TabsPanel value="danger" keepMounted>
+          <DangerZone />
+        </TabsPanel>
+      </Tabs>
+    </main>
+  );
+}

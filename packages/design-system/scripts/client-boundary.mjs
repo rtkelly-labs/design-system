@@ -150,7 +150,9 @@ export function clientReasons(sf) {
       };
       inspect(value);
     }
-    if (ts.isClassDeclaration(node) && node.heritageClauses?.length) reasons.add('declares a class component');
+    // `extends` and not `implements`: a plain class may implement a type and still run on a server.
+    const extended = ts.isClassDeclaration(node) && node.heritageClauses?.some((clause) => clause.token === ts.SyntaxKind.ExtendsKeyword);
+    if (extended) reasons.add('declares a class component');
     ts.forEachChild(node, visit);
   };
   visit(sf);

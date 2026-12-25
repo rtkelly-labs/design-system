@@ -22,7 +22,7 @@ import { isValidElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as ds from '../../design-system/src/index';
-import { EXEMPT, analyse, type Analysis } from './compendium.coverage';
+import { CLIENT_ONLY_PARTS, EXEMPT, analyse, type Analysis } from './compendium.coverage';
 import { BACKLOG } from './compendium.backlog';
 import { PLATES } from './compendium.registry';
 import { MATRICES, stripStateOnlyAttrs } from './compendium.states';
@@ -163,11 +163,15 @@ describe('compendium coverage', () => {
   it('every plated component, and every part of one, shows its data-slot in its plate', () => {
     const slotsOf = (html: string) => [...html.matchAll(/data-slot="([^"]+)"/g)].map((m) => m[1]!);
     const missing: string[] = [];
+    const shown = new Set<string>();
     for (const plate of PLATES) {
       const slots = plate.states.flatMap((s) => slotsOf(renderToStaticMarkup(s.render() as never)));
       const parts = analysis.exports.filter((e) => e.class === 'part' && e.parent === plate.component).map((e) => e.name);
-      for (const name of [plate.component, ...parts]) if (!showsComponent(name, slots)) missing.push(`${plate.component}${name === plate.component ? '' : ` -> ${name}`}: no data-slot="${slotLabel(name)}" in the plate`);
+      for (const name of [plate.component, ...parts]) if (showsComponent(name, slots)) shown.add(name);
+      else if (!(name in CLIENT_ONLY_PARTS)) missing.push(`${plate.component}${name === plate.component ? '' : ` -> ${name}`}: no data-slot="${slotLabel(name)}" in the plate`);
     }
     expect(missing, 'The design system carries the slot (see scripts/slot-contract.mjs); a plate must show the component or part it claims').toEqual([]);
+    const parts = new Set(analysis.byClass.part);
+    expect(Object.keys(CLIENT_ONLY_PARTS).filter((n) => shown.has(n) || !parts.has(n)), 'CLIENT_ONLY_PARTS entry now shown, or no longer a part: delete it').toEqual([]);
   });
 });
