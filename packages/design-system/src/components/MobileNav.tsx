@@ -1,17 +1,9 @@
 'use client';
 
-import {
-  forwardRef,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import { forwardRef, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Menu as MenuIcon } from 'lucide-react';
+import { useControllableState } from '../hooks/useControllableState';
 import { cn } from '../lib/recipe';
 import { Button } from './Button';
 import { Drawer } from './Drawer';
@@ -112,8 +104,7 @@ export const MobileNav = forwardRef<HTMLDivElement, MobileNavProps>(function Mob
   },
   ref,
 ) {
-  const [uncontrolled, setUncontrolled] = useState(defaultOpen);
-  const isOpen = open ?? uncontrolled;
+  const [isOpen, setOpen] = useControllableState(open, defaultOpen, onOpenChange);
   // Inside a `SiteHeader`, past its `collapseAt` the trigger is hidden by CSS
   // but the portalled drawer is not, so the drawer is kept shut there and an
   // open one is closed as the viewport widens past it.
@@ -121,22 +112,6 @@ export const MobileNav = forwardRef<HTMLDivElement, MobileNavProps>(function Mob
   const collapseQuery = collapseAt ? COLLAPSE_QUERY[collapseAt] : undefined;
   const collapsed = useMatches(collapseQuery);
   const drawerOpen = isOpen && !collapsed;
-
-  // The latest callback, read at call time, so `setOpen` keeps one identity
-  // and the effect below does not re-report a close on every render.
-  const onChange = useRef(onOpenChange);
-  useEffect(() => {
-    onChange.current = onOpenChange;
-  });
-  const controlled = open !== undefined;
-
-  const setOpen = useCallback(
-    (next: boolean) => {
-      if (!controlled) setUncontrolled(next);
-      onChange.current?.(next);
-    },
-    [controlled],
-  );
 
   // Closed from the media query's own change event rather than from a render,
   // so a widening reports one close to the owner.

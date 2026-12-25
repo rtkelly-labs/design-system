@@ -11,6 +11,16 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+`Input` and `TextArea` take a `ref`, which reaches the control. A `TextArea` given `onChange`, `onBlur` or `onFocus` keeps
+its field's state (`data-dirty`, `data-filled`, `data-touched`, `data-focused`), which the handler used to replace.
+
+**A `DataTable` column drawn by a function has a sort control only when it can sort.** It now reads the text of a cell
+through any depth of elements. A cell drawn by a component that takes its text as a prop, `<Status value="ok" />`, cannot
+be read: it used to show a control that did nothing. Give that column a `sortValue`.
+
+`ServiceMap`, `RunTree`, `TraceWaterfall` and `AlertList` no longer take focus back from another control when they redraw,
+nor lose it when the focused item is removed or folded away: it goes to the item that takes its place.
+
 New: `GeneratedBackground`, and 40 generated drawings to put in it (`contourBackground`, `flowFieldBackground` and so
 on; `BACKGROUNDS` is all of them). It fills the nearest positioned ancestor, is coloured by Roles and is a plain SVG
 until you ask for `animated`, which plays it from a worker so the page's own thread does no drawing. Each has its own
