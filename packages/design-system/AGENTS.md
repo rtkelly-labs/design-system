@@ -17,6 +17,8 @@ Everything is a `pnpm` script; these are the ones whose names do not give them a
 | `pnpm tokens:design` | regenerate `tokens/palette.<level>.tokens.json` — the DTCG export |
 | `pnpm tokens:design:check` | fail if a token file is stale **or orphaned** |
 | `pnpm check:slots` | every exported component carries `data-slot="<kebab-case name>"` or a typed alias; `pnpm slots:update` rewrites `api/slots.txt` after an intended change |
+| `pnpm backgrounds:calibrate` | how bright each generated background is behind text, measured and written back; `--impact` prints it for other densities and brightnesses, and the drawing cost — needs a browser, so **not a gate** |
+| `pnpm backgrounds:bench` | what animating them costs, `--tiles 8 --dpr 2` for the worst case — machine-dependent, **never a gate** |
 | `pnpm check:contrast` | every role pair on every level, as arithmetic |
 | `pnpm check:docs` | figures written in prose against the source they describe — `--list` for the census |
 | `pnpm check:skills` | the agent-facing skills tree (`skills/**/SKILL.md`) parses and its frontmatter is schema-valid |
@@ -39,10 +41,13 @@ Everything is a `pnpm` script; these are the ones whose names do not give them a
 | `pnpm release:train --dry-run` | why the last train did or did not depart — assessment only, moves nothing |
 | `pnpm check:tokens` | hue-named call sites, budget **0** — a colour is addressed by its job |
 | `pnpm ansi:check` | terminal slot coverage **and** the committed fixture diff |
+| `pnpm check:guardrails` | estate & consumer guardrails verifier (`.ls-lint.yml` CSS ban, token rules, escape hatches) |
 | `pnpm test:leaks` | the unit suite shuffled with no per-file isolation, N times — the detector `isolate: false` stands on; not a gate |
+| `pnpm test:explore` | random keys, clicks and pointing on the built stories that own the keyboard, checking focus after each — needs `pnpm build-storybook`; not a gate, see [`docs/testing.md`](./docs/testing.md) |
 | `pnpm test:visual` | the baseline-free visual checks (application shapes, control rows, and each case's non-image assertions) — **in the pinned image only**; no golden images, see [`docs/visual-regression.md`](./docs/visual-regression.md) |
 | `pnpm evidence:render` | the screenshot cases, for PR evidence — writes every image (`--update-snapshots=all`) and compares none; the non-image assertions still run |
 | `pnpm test:a11y` | axe over every asserted story, on both Levels |
+| `pnpm test:backgrounds` | every generated background, drawn by the canvas and compared with its SVG, which is the reference |
 | `pnpm test:edges` | heavy panels and box nesting per asserted story, against `tests/edges.baseline.json` — see [`docs/edge-hierarchy.md`](./docs/edge-hierarchy.md) |
 | `pnpm walkthrough` | screenshot every story on every level, for review rather than assertion |
 
@@ -75,8 +80,8 @@ cost real time:
    chart engines (`@visx/*`, `@microcharts/react`) are separate concerns: they may compute or emit
    chart geometry, but they must not own focus, popups, keyboard handling, or chart interactions.
    Components own the accessible wrapper and interaction contract. The chart boundary and package
-   rationale live in [`docs/adr/0005-chart-rendering-engines.md`](./adr/0005-chart-rendering-engines.md).
-   Measured comparison of the interaction layer remains in [`docs/radix-vs-base-ui.md`](./radix-vs-base-ui.md).
+   rationale live in [`docs/adr/0005-chart-rendering-engines.md`](docs/adr/0005-chart-rendering-engines.md).
+   Measured comparison of the interaction layer remains in [`docs/radix-vs-base-ui.md`](docs/radix-vs-base-ui.md).
 
 5. **Merging to `main` does not deploy. The release train does.** The production domain follows
    the `production` branch, and only `.github/workflows/release-train.yml` advances it — on a
@@ -120,6 +125,7 @@ Load these when the task is in them, not before.
 | Styling in TSX, the CSS ratchet, and the `data-slot` contract (every component and part carries one; `pnpm check:slots`, `api/slots.txt`) | [`docs/styling.md`](./docs/styling.md) |
 | Shapes — rendering a page without its content, and its outline as text | [`docs/adr/0008-application-shapes.md`](./docs/adr/0008-application-shapes.md); `src/lib/shape.ts`; the archetype is `src/stories/shapes/` |
 | Rendering deterministically — for capture, print, video | [`docs/deterministic-rendering.md`](./docs/deterministic-rendering.md); `ds-report --pdf` in the report package applies all three switches for paper |
+| Generated backgrounds — the contract, the numbers, and the review of each | [`docs/adr/0016-generated-backgrounds.md`](./docs/adr/0016-generated-backgrounds.md); [`docs/generated-backgrounds.md`](./docs/generated-backgrounds.md) |
 | Edge hierarchy — the census, the gate, and the GOV.UK / Primer / Carbon benchmark | [`docs/edge-hierarchy.md`](./docs/edge-hierarchy.md) |
 | Visual regression — determinism contract, operating instructions | [`docs/visual-regression.md`](./docs/visual-regression.md) |
 | CI shape, and the screenshot walkthrough | [`docs/ci.md`](./docs/ci.md) |

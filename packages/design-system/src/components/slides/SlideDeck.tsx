@@ -1,9 +1,12 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, FileText, Maximize2, Minimize2, Play, Pause } from 'lucide-react';
+import { ChevronLeft, ChevronRight, FileText, Maximize2, Minimize2, Play, Pause, Waves } from 'lucide-react';
 import { useHotkeys, type RegisterableHotkey } from '@tanstack/react-hotkeys';
+import type { Background } from '../../lib/backgrounds/types';
+import { useControllableState } from '../../hooks/useControllableState';
 import { Button } from '../Button';
+import { GeneratedBackground } from '../GeneratedBackground';
 import { Tooltip } from '../Tooltip';
 import type { SlideProps } from './Slide';
 
@@ -22,6 +25,21 @@ function speakerNotesOf(node: React.ReactNode): string | undefined {
   return notes?.trim() ? notes : undefined;
 }
 
+/** Slow enough to be felt and not watched while someone is talking. */
+const LOOP_SECONDS = 30;
+
+/** What is drawn behind one slide: its own, the deck's, or nothing. Read off the child for the reason notes are. */
+function backgroundOf(node: React.ReactNode, deck: Background | undefined): Background | undefined {
+  const own = React.isValidElement(node) ? (node.props as Partial<SlideProps>).background : undefined;
+  return own === undefined ? deck : own || undefined;
+}
+
+/** The slide without its background, which the deck draws for it so that it can move. */
+function withoutBackground(node: React.ReactNode): React.ReactNode {
+  if (!React.isValidElement<Partial<SlideProps>>(node) || !node.props.background) return node;
+  return React.cloneElement(node, { background: undefined });
+}
+
 /**
  * One key on the deck's keyboard surface, as registered and as documented.
  * This array is the only place a deck key is written: `SlideDeck` registers
@@ -36,7 +54,7 @@ export interface SlideDeckHotkey {
   label: string;
   /** The one line the cheatsheet shows beside the key. */
   description: string;
-  action: 'next' | 'previous' | 'fullscreen' | 'notes';
+  action: 'next' | 'previous' | 'fullscreen' | 'notes' | 'motion';
   /**
    * Whether the browser's own behaviour (caret, scroll, space-scroll) is
    * swallowed when the binding fires. `false` for fullscreen, whose `F` is
@@ -44,7 +62,7 @@ export interface SlideDeckHotkey {
    */
   preventsDefault?: boolean;
   /** A binding only exists when the deck has the feature it drives. */
-  requires?: 'notes';
+  requires?: 'notes' | 'background';
 }
 
 export const SLIDE_DECK_HOTKEYS: readonly SlideDeckHotkey[] = [
@@ -53,6 +71,7 @@ export const SLIDE_DECK_HOTKEYS: readonly SlideDeckHotkey[] = [
   { hotkey: 'ArrowLeft', label: 'Previous', description: 'Go back one slide, wrapping at the start', action: 'previous' },
   { hotkey: 'F', label: 'Fullscreen', description: 'Toggle fullscreen on the deck frame', action: 'fullscreen', preventsDefault: false },
   { hotkey: 'N', label: 'Notes', description: 'Toggle the presenter panel — bound only when a slide carries notes', action: 'notes', requires: 'notes' },
+  { hotkey: 'M', label: 'Motion', description: 'Hold the background still, or let it move — bound only when a slide has one', action: 'motion', requires: 'background' },
 ];
 
 export interface SlideDeckProps {
@@ -82,6 +101,12 @@ export interface SlideDeckProps {
    * or that has no person in front of it at all.
    */
   chrome?: boolean;
+  /**
+   * A generated drawing behind every slide: `background={contourBackground}`. It loops slowly,
+   * carries on from one slide to the next, and leans a little as the pointer passes. A control
+   * and `M` hold it still. With `chrome` off there is no such control, so it is a still.
+   */
+  background?: Background;
 }
 
 /**
@@ -100,7 +125,7 @@ export interface SlideDeckProps {
  * deck without them renders exactly as it did before the feature existed.
  *
  * Keyboard: the bindings in `SLIDE_DECK_HOTKEYS` — `←`/`→` or space to page,
- * `F` for fullscreen, `N` for notes when any slide carries them.
+ * `F` for fullscreen, `N` for notes when any slide carries them, `M` to hold a background still.
  *
  * Slides are indexed by position, so the children must be a stable array. A
  * conditional slide that disappears shifts every index after it.
@@ -119,18 +144,16 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
   slide,
   onSlideChange,
   chrome = true,
+  background,
 }) => {
-  // Only consulted when uncontrolled. `slide` winning outright is what keeps a
-  // controlled deck from ever disagreeing with its caller.
-  const [uncontrolledSlide, setUncontrolledSlide] = useState(0);
+  const [currentSlide, setCurrentSlide] = useControllableState(slide, 0, onSlideChange);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [showNotes, setShowNotes] = useState(false);
+  const [isStill, setIsStill] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const totalSlides = React.Children.count(children);
-  const isControlled = slide !== undefined;
-  const currentSlide = isControlled ? slide : uncontrolledSlide;
   const slideList = React.Children.toArray(children);
 
   /**
@@ -141,16 +164,18 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
   const deckHasNotes = slideList.some((child) => speakerNotesOf(child) !== undefined);
   const currentNotes = speakerNotesOf(slideList[currentSlide]);
 
+  const currentBackground = backgroundOf(slideList[currentSlide], background);
+  const deckHasBackground = slideList.some((child) => backgroundOf(child, background) !== undefined);
+
   const goTo = useCallback(
     (next: number) => {
       // Guarded rather than left to the modulo: an empty deck used to send
       // `prevSlide` to -1, which indexed nothing and rendered blank.
       if (totalSlides === 0) return;
       const wrapped = ((next % totalSlides) + totalSlides) % totalSlides;
-      if (!isControlled) setUncontrolledSlide(wrapped);
-      onSlideChange?.(wrapped);
+      setCurrentSlide(wrapped);
     },
-    [isControlled, onSlideChange, totalSlides],
+    [setCurrentSlide, totalSlides],
   );
 
   const nextSlide = useCallback(
@@ -179,6 +204,7 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
       previous: prevSlide,
       fullscreen: toggleFullscreen,
       notes: () => setShowNotes((visible) => !visible),
+      motion: () => setIsStill((still) => !still),
     }),
     [nextSlide, prevSlide, toggleFullscreen],
   );
@@ -200,7 +226,10 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
       hotkey: binding.hotkey,
       callback: () => deckActions[binding.action](),
       options: {
-        enabled: chrome && (binding.requires !== 'notes' || deckHasNotes),
+        enabled:
+          chrome &&
+          (binding.requires !== 'notes' || deckHasNotes) &&
+          (binding.requires !== 'background' || deckHasBackground),
         preventDefault: binding.preventsDefault !== false,
         stopPropagation: false,
         conflictBehavior: 'allow',
@@ -233,15 +262,33 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
     >
       {/* Slide viewport */}
       <div
+        className="isolate"
         style={{
           width: '100%',
           aspectRatio: isFullscreen ? 'auto' : (aspectRatio === '16:9' ? '16 / 9' : '4 / 3'),
           flex: isFullscreen ? 1 : 'none',
           overflow: 'hidden',
           position: 'relative',
-        }}
+          ...(currentBackground ? {
+                // `Slide` reads these: it lets the drawing through, and keeps its accented text readable on it.
+                '--slide-ground': 'transparent',
+                '--slide-accent': 'var(--ds-text-secondary)',
+                // A sideways finger stirs it; up and down still scrolls, and pinching still zooms.
+                ...(chrome ? { touchAction: 'pan-y pinch-zoom' } : {}),
+              } : {}),
+        } as React.CSSProperties}
       >
-        {slideList[currentSlide]}
+        {currentBackground ? (
+          <GeneratedBackground
+            background={currentBackground}
+            animated={chrome}
+            fluid={chrome}
+            paused={isStill}
+            loopSeconds={LOOP_SECONDS}
+            className="-z-10"
+          />
+        ) : null}
+        {withoutBackground(slideList[currentSlide])}
       </div>
 
       {/* Control bar — the presenter affordances, off when `chrome` is false. */}
@@ -259,13 +306,13 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
       >
         {/* Slide Counter */}
         <div style={{ color: 'var(--ds-accent-secondary)', fontWeight: 700, fontSize: '0.9rem' }}>
-          SLIDE {String(currentSlide + 1).padStart(2, '0')} / {String(totalSlides).padStart(2, '0')}
+          Slide {String(currentSlide + 1).padStart(2, '0')} / {String(totalSlides).padStart(2, '0')}
         </div>
 
         {/* Action Controls */}
         <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
           <Button onClick={prevSlide} style={{ padding: '0.4rem 0.8rem' }}>
-            <ChevronLeft size={16} /> PREV
+            <ChevronLeft size={16} /> Prev
           </Button>
 
           {autoPlayInterval > 0 && (
@@ -282,7 +329,7 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
           )}
 
           <Button onClick={nextSlide} style={{ padding: '0.4rem 0.8rem' }}>
-            NEXT <ChevronRight size={16} />
+            Next <ChevronRight size={16} />
           </Button>
 
           {/*
@@ -300,6 +347,19 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
                 style={{ padding: '0.4rem 0.8rem' }}
               >
                 <FileText size={16} aria-hidden="true" />
+              </Button>
+            </Tooltip>
+          )}
+
+          {deckHasBackground && (
+            <Tooltip content={isStill ? 'Move background (M)' : 'Hold background still (M)'}>
+              <Button
+                onClick={() => setIsStill((still) => !still)}
+                aria-pressed={isStill}
+                aria-label="Hold background still"
+                style={{ padding: '0.4rem 0.8rem' }}
+              >
+                <Waves size={16} aria-hidden="true" />
               </Button>
             </Tooltip>
           )}

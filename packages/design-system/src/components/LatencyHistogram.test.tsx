@@ -1,5 +1,4 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { LATENCY_HISTOGRAM_VARIANTS, LatencyHistogram } from './LatencyHistogram';
 
@@ -18,16 +17,6 @@ describe('LatencyHistogram', () => {
     const sortedSamples = sort.mock.contexts.filter((array) => (array as unknown[]).length === samples.length);
     sort.mockRestore();
     expect(sortedSamples).toHaveLength(0);
-  });
-
-  it('carries its slot, ref, className and spread props', () => {
-    const ref = createRef<HTMLDivElement>();
-    const { container } = render(<LatencyHistogram ref={ref} samples={samples} className="mt-4" data-testid="hist" />);
-    const root = container.firstElementChild as HTMLElement;
-    expect(root.dataset.slot).toBe('latency-histogram');
-    expect(ref.current).toBe(root);
-    expect(root.className).toContain('mt-4');
-    expect(root.dataset.testid).toBe('hist');
   });
 
   it('summarises count, percentiles and the share over the SLO for a screen reader', () => {

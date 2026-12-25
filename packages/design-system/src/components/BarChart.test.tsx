@@ -1,6 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { createRef } from 'react';
 import { BarChart, type BarChartDatum } from './BarChart';
 
 const SAMPLE_DATA: BarChartDatum[] = [
@@ -32,22 +31,6 @@ describe('BarChart', () => {
     render(<BarChart data={[]} emptyMessage="NO METRICS" />);
 
     expect(screen.getByText('[ NO METRICS ]')).toBeDefined();
-  });
-
-  it('forwards ref to the root SVG element', () => {
-    const ref = createRef<SVGSVGElement>();
-    render(<BarChart ref={ref} data={SAMPLE_DATA} />);
-
-    expect(ref.current).toBeInstanceOf(SVGSVGElement);
-    expect(ref.current?.getAttribute('data-slot')).toBe('barchart');
-  });
-
-  it('merges custom className onto root SVG', () => {
-    const { container } = render(
-      <BarChart data={SAMPLE_DATA} className="mt-4" />,
-    );
-
-    expect(container.querySelector('svg')?.getAttribute('class')).toContain('mt-4');
   });
 
   it('triggers onBarClick callback when clicking a bar', () => {

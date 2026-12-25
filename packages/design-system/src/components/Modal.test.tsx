@@ -174,7 +174,7 @@ describe('Modal and AlertDialog stacking', () => {
           onClose={() => setConfirming(false)}
           onConfirm={() => setConfirming(false)}
           title="Delete account"
-          confirmLabel="DELETE"
+          confirmLabel="Delete"
         >
           This cannot be undone.
         </AlertDialog>

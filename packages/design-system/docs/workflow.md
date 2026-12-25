@@ -75,6 +75,7 @@ The rules in `AGENTS.md` § *Conventions*, with the reasoning and the incidents 
    - `pnpm check:lint-budget` (the one ESLint pass: errors fail outright, warnings as a per-rule ratchet)
    - `pnpm test:a11y` (axe over every asserted story, on both Levels)
    - `pnpm test:edges` (heavy panels and box nesting per asserted story, as a ratchet)
+   - `pnpm test:backgrounds` (each generated background on a canvas, compared with its SVG)
    - `pnpm check:css` (styling-in-CSS ratchet)
    - `pnpm check:tokens` (hue-named call sites, budget 0)
    - `pnpm ansi:check` (terminal slot coverage and the committed fixture diff)

@@ -59,7 +59,7 @@ function Shell({
           <AppSidebarNav label="Primary" items={NAV} activeId="active" />
         </AppSidebar>
       }
-      topbar={<AppTopbar actions={<Button size="sm">NEW</Button>}>Projects</AppTopbar>}
+      topbar={<AppTopbar actions={<Button size="sm">New</Button>}>Projects</AppTopbar>}
       {...props}
     >
       {children ?? <AppMain>Page body</AppMain>}
@@ -257,7 +257,7 @@ describe('AppShell', () => {
       render(<Shell defaultSidebarOpen />);
       const drawer = await screen.findByRole('dialog');
       expect(within(drawer).getByRole('button', { name: 'Close drawer' })).toBeDefined();
-      expect(within(drawer).queryByRole('button', { name: 'CLOSE' })).toBeNull();
+      expect(within(drawer).queryByRole('button', { name: 'Close' })).toBeNull();
     });
 
     it('closes the drawer when an entry inside it is chosen', async () => {
@@ -381,7 +381,7 @@ describe('AppShell', () => {
               <AppSidebar
                 label="Workspace"
                 footer={
-                  <Menu defaultOpen trigger={<Button size="sm">ACCOUNT</Button>}>
+                  <Menu defaultOpen trigger={<Button size="sm">Account</Button>}>
                     <MenuItem>Sign out</MenuItem>
                   </Menu>
                 }

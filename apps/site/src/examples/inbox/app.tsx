@@ -181,7 +181,7 @@ export default function InboxApp() {
       toast.show({
         title: `${ids.length} ARCHIVED`,
         intent: 'success',
-        action: { label: 'UNDO', onClick: () => setIssues((current) => {
+        action: { label: 'Undo', onClick: () => setIssues((current) => {
           const present = new Set(current.map((issue) => issue.id));
           return [...current, ...archived.filter((issue) => !present.has(issue.id))]
             .sort((a, b) => b.updatedMs - a.updatedMs);
@@ -273,8 +273,8 @@ export default function InboxApp() {
   const detail = open ? (
     <IssueDetail issue={open} onArchive={() => archive([open.id])} onPatch={(c) => patch([open.id], c)} />
   ) : (
-    <div className="flex h-full min-h-48 items-center justify-center p-6 text-center font-mono text-xs uppercase tracking-widest text-content-muted">
-      [ NO ISSUE OPEN ]
+    <div className="flex h-full min-h-48 items-center justify-center p-6 text-center font-mono text-xs text-content-muted">
+      [ No issue open ]
     </div>
   );
 
@@ -283,18 +283,18 @@ export default function InboxApp() {
       {/* Title + view tabs */}
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <h2 className="font-display text-2xl font-bold uppercase tracking-wider text-content-primary">
-          [ INBOX ]
+          [ Inbox ]
         </h2>
-        <p className="text-xs uppercase tracking-widest text-content-muted">
-          {rows.length} OF {issues.length} ISSUES
+        <p className="text-xs text-content-muted">
+          {rows.length} of {issues.length} issues
         </p>
       </div>
 
       <Tabs value={view} onValueChange={(v) => setView(v as View)} variant="underline" accent="primary">
         <TabsList label="Issue views">
-          <TabsTab value="all">ALL [{counts.all}]</TabsTab>
-          <TabsTab value="mine">MINE [{counts.mine}]</TabsTab>
-          <TabsTab value="unread">UNREAD [{counts.unread}]</TabsTab>
+          <TabsTab value="all">All [{counts.all}]</TabsTab>
+          <TabsTab value="mine">Mine [{counts.mine}]</TabsTab>
+          <TabsTab value="unread">Unread [{counts.unread}]</TabsTab>
         </TabsList>
         {/* Panels are required by the tab model; the list below is shared by all three. */}
         <TabsPanel value="all" className="hidden">{null}</TabsPanel>
@@ -309,18 +309,18 @@ export default function InboxApp() {
           aria-label="Bulk actions"
           className="flex min-h-14 flex-wrap items-center gap-3 border-2 border-edge-strong bg-surface-raised px-3 py-2 shadow-hard-sm"
         >
-          <span className="text-sm font-bold uppercase tracking-wider text-accent-primary">
-            [ {selectedRows.length} SELECTED ]
+          <span className="text-sm font-bold text-accent-primary">
+            [ {selectedRows.length} selected ]
           </span>
           <ButtonGroup aria-label="Apply to selection">
-          <Menu trigger={<Button size="xs">STATUS</Button>}>
+          <Menu trigger={<Button size="xs">Status</Button>}>
             {STATUSES.map((s) => (
               <MenuItem key={s} onClick={() => patch(selectedRows.map((r) => r.id), { status: s })}>
                 {s}
               </MenuItem>
             ))}
           </Menu>
-          <Menu trigger={<Button size="xs">PRIORITY</Button>}>
+          <Menu trigger={<Button size="xs">Priority</Button>}>
             {PRIORITIES.map((p) => (
               <MenuItem key={p} onClick={() => patch(selectedRows.map((r) => r.id), { priority: p })}>
                 {p}
@@ -328,10 +328,10 @@ export default function InboxApp() {
             ))}
           </Menu>
           <Button size="xs" variant="secondary" onClick={() => archive(selectedRows.map((r) => r.id))}>
-            ARCHIVE
+            Archive
           </Button>
           <Button size="xs" onClick={() => setSelected(new Set())}>
-            CLEAR
+            Clear
           </Button>
           </ButtonGroup>
         </div>
@@ -350,24 +350,24 @@ export default function InboxApp() {
             aria-label="Status"
             value={statusFilter}
             onValueChange={setStatusFilter}
-            options={[{ value: 'any', label: 'STATUS: ANY' }, ...STATUSES.map((s) => ({ value: s, label: s }))]}
+            options={[{ value: 'any', label: 'Status: any' }, ...STATUSES.map((s) => ({ value: s, label: s }))]}
           />
           <Select
             aria-label="Priority"
             value={priorityFilter}
             onValueChange={setPriorityFilter}
-            options={[{ value: 'any', label: 'PRIORITY: ANY' }, ...PRIORITIES.map((p) => ({ value: p, label: p }))]}
+            options={[{ value: 'any', label: 'Priority: any' }, ...PRIORITIES.map((p) => ({ value: p, label: p }))]}
           />
-          <Menu trigger={<Button size="xs">DENSITY</Button>} align="end">
+          <Menu trigger={<Button size="xs">Density</Button>} align="end">
             <MenuRadioGroup label="Row density" value={density} onValueChange={(v) => setDensity(v as TableDensity)}>
-              <MenuRadioItem value="compact" closeOnClick>COMPACT</MenuRadioItem>
-              <MenuRadioItem value="comfortable" closeOnClick>COMFORTABLE</MenuRadioItem>
+              <MenuRadioItem value="compact" closeOnClick>Compact</MenuRadioItem>
+              <MenuRadioItem value="comfortable" closeOnClick>Comfortable</MenuRadioItem>
             </MenuRadioGroup>
             <MenuSeparator />
-            <MenuItem onClick={reload}>RELOAD (SKELETON)</MenuItem>
+            <MenuItem onClick={reload}>Reload (skeleton)</MenuItem>
           </Menu>
           <Button size="xs" onClick={clearFilters} disabled={!filtered}>
-            RESET
+            Reset
           </Button>
         </div>
       )}
@@ -387,13 +387,13 @@ export default function InboxApp() {
           ) : rows.length === 0 ? (
             <div className="border-2 border-edge-strong">
               <EmptyState
-                title={filtered ? 'NO MATCHING ISSUES' : 'INBOX ZERO'}
+                title={filtered ? 'No matching issues' : 'Inbox zero'}
                 description={
                   filtered
                     ? 'Nothing matches the current view and filters.'
                     : 'Every issue is archived. Press UNDO on the last toast or reload.'
                 }
-                action={filtered ? <Button size="xs" onClick={clearFilters}>RESET FILTERS</Button> : undefined}
+                action={filtered ? <Button size="xs" onClick={clearFilters}>Reset filters</Button> : undefined}
               />
             </div>
           ) : (
@@ -516,7 +516,7 @@ export default function InboxApp() {
             {detail}
           </aside>
         ) : (
-          <Drawer isOpen={open !== null} onClose={() => setOpenId(null)} title={open ? open.id : 'ISSUE'}>
+          <Drawer isOpen={open !== null} onClose={() => setOpenId(null)} title={open ? open.id : 'Issue'}>
             {detail}
           </Drawer>
         )}
@@ -558,19 +558,19 @@ function IssueDetail({
     <div className="flex flex-col gap-3 p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs uppercase tracking-widest text-content-muted">{issue.id}</p>
-          <h3 className="font-display text-lg font-bold uppercase leading-tight tracking-wide text-content-primary">
+          <p className="text-xs text-content-muted">{issue.id}</p>
+          <h3 className="font-display text-lg font-bold leading-tight text-content-primary">
             {issue.title}
           </h3>
         </div>
         <Menu trigger={<Button size="icon" aria-label={`Actions for ${issue.id}`}>...</Button>} align="end">
           {STATUSES.map((s) => (
             <MenuItem key={s} onClick={() => onPatch({ status: s })}>
-              SET {s}
+              Set {s}
             </MenuItem>
           ))}
           <MenuSeparator />
-          <MenuItem intent="danger" onClick={onArchive}>ARCHIVE</MenuItem>
+          <MenuItem intent="danger" onClick={onArchive}>Archive</MenuItem>
         </Menu>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -583,16 +583,16 @@ function IssueDetail({
 
       <Tabs defaultValue="details" variant="underline" accent="primary">
         <TabsList label="Issue sections">
-          <TabsTab value="details">DETAILS</TabsTab>
-          <TabsTab value="activity">ACTIVITY [{issue.comments}]</TabsTab>
+          <TabsTab value="details">Details</TabsTab>
+          <TabsTab value="activity">Activity [{issue.comments}]</TabsTab>
         </TabsList>
         <TabsPanel value="details">
           <dl className="mt-3 grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1 text-sm">
-            <dt className="text-content-muted">ASSIGNEE</dt>
-            <dd>{issue.assignee ?? 'UNASSIGNED'}</dd>
-            <dt className="text-content-muted">UPDATED</dt>
+            <dt className="text-content-muted">Assignee</dt>
+            <dd>{issue.assignee ?? 'Unassigned'}</dd>
+            <dt className="text-content-muted">Updated</dt>
             <dd className="tabular-nums">{stamp(issue.updatedMs)} UTC</dd>
-            <dt className="text-content-muted">COMMENTS</dt>
+            <dt className="text-content-muted">Comments</dt>
             <dd className="tabular-nums">{issue.comments}</dd>
           </dl>
           <p className="mt-3 font-sans text-sm leading-relaxed text-content-secondary">{issue.body}</p>

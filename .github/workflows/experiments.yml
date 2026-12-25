@@ -3,15 +3,15 @@ name: Testing Experiments
 # Long-running measurements, kept out of the required checks.
 #
 # Nothing here gates a merge. Each job answers one question about the test
-# suite (how many mutants survive it, what a long property campaign finds) and
-# uploads its evidence. These jobs are slow and their verdicts are numbers
+# suite (how many mutants survive it, what a long property campaign or a random
+# walk through the built stories finds) and uploads its evidence. These jobs are slow and their verdicts are numbers
 # rather than pass or fail, so they run on request rather than on every push.
 #
 # Two ways to ask:
 #
 # - `workflow_dispatch`, once this file is on the default branch.
-# - A label on a pull request: adding `experiment:mutation` (or
-#   `experiment:properties`) runs that job
+# - A label on a pull request: adding `experiment:mutation`,
+#   `experiment:properties` or `experiment:exploration` runs that job
 #   once, and while the label stays on, every push re-runs it. Remove the
 #   label to stop paying for it.
 on:
@@ -113,3 +113,42 @@ jobs:
           FC_NUM_RUNS: '1000'
         # Positional filters are substrings of the path, not globs.
         run: pnpm exec vitest run model.test --reporter=verbose
+
+  exploration:
+    name: exploration
+    # Bombadil on the stories that move their own focus, for two minutes each.
+    # It fails when it finds something; the log names the property and the
+    # trace replays it (`docs/testing.md`). Same trigger rules as the jobs above.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.action == 'labeled' && github.event.label.name == 'experiment:exploration') ||
+      (github.event.action == 'synchronize' && contains(github.event.pull_request.labels.*.name, 'experiment:exploration'))
+    concurrency:
+      group: experiments-exploration-${{ github.event_name }}-${{ github.ref }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/design-system
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Build Storybook
+        run: pnpm build-storybook
+
+      - name: Explore
+        run: pnpm test:explore --seconds 120
+
+      - name: Upload Traces
+        if: success() || failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: exploration-${{ github.run_attempt }}
+          path: temp/exploration/
+          retention-days: 30

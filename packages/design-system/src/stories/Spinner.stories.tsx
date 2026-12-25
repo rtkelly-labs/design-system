@@ -53,15 +53,15 @@ export const Accents: Story = {
     <div className="flex flex-col gap-4 font-mono text-sm text-content-primary">
       <span className="flex items-center gap-3">
         <Spinner size="sm" accent="primary" label="Fetching rules" />
-        FETCHING RULES
+        Fetching rules
       </span>
       <span className="flex items-center gap-3">
         <Spinner size="sm" accent="warning" label="Retrying upload" />
-        RETRYING UPLOAD
+        Retrying upload
       </span>
       <span className="flex items-center gap-3">
         <Spinner size="sm" accent="danger" label="Failing over" />
-        FAILING OVER
+        Failing over
       </span>
     </div>
   ),

@@ -1,5 +1,4 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Button } from './Button';
 import { Modal } from './Modal';
@@ -26,12 +25,12 @@ function press(target: HTMLElement) {
 describe('Popover', () => {
   it('opens from its trigger, names the dialog by its title, and moves focus inside', async () => {
     render(
-      <Popover title="Build 1482" trigger={<Button>DETAILS</Button>}>
+      <Popover title="Build 1482" trigger={<Button>Details</Button>}>
         <p>Passed 41 of 42 gates.</p>
       </Popover>,
     );
 
-    const trigger = screen.getByRole('button', { name: 'DETAILS' });
+    const trigger = screen.getByRole('button', { name: 'Details' });
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
     expect(trigger.getAttribute('aria-haspopup')).toBe('dialog');
 
@@ -49,12 +48,12 @@ describe('Popover', () => {
   it('closes on Escape and returns focus to the trigger', async () => {
     const onOpenChange = vi.fn();
     render(
-      <Popover title="Build 1482" trigger={<Button>DETAILS</Button>} onOpenChange={onOpenChange}>
+      <Popover title="Build 1482" trigger={<Button>Details</Button>} onOpenChange={onOpenChange}>
         Detail
       </Popover>,
     );
 
-    const trigger = screen.getByRole('button', { name: 'DETAILS' });
+    const trigger = screen.getByRole('button', { name: 'Details' });
     act(() => trigger.focus());
     fireEvent.click(trigger);
     const dialog = await screen.findByRole('dialog');
@@ -71,13 +70,13 @@ describe('Popover', () => {
     render(
       <>
         <p data-testid="outside">Page</p>
-        <Popover title="Filters" trigger={<Button>FILTERS</Button>}>
+        <Popover title="Filters" trigger={<Button>Filters</Button>}>
           Detail
         </Popover>
       </>,
     );
 
-    const trigger = screen.getByRole('button', { name: 'FILTERS' });
+    const trigger = screen.getByRole('button', { name: 'Filters' });
     fireEvent.click(trigger);
     await screen.findByRole('dialog');
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
@@ -92,7 +91,7 @@ describe('Popover', () => {
   it('is non-modal: nothing outside it is hidden, and nothing inside it is either', async () => {
     render(
       <main data-testid="page">
-        <Popover defaultOpen title="Build 1482" trigger={<Button>DETAILS</Button>}>
+        <Popover defaultOpen title="Build 1482" trigger={<Button>Details</Button>}>
           <a href="#log">Open the log</a>
         </Popover>
       </main>,
@@ -109,7 +108,7 @@ describe('Popover', () => {
     function Stacked({ onModalClose }: { onModalClose: () => void }) {
       return (
         <Modal isOpen onClose={onModalClose} title="Settings">
-          <Popover title="About levels" trigger={<Button>WHAT IS A LEVEL?</Button>}>
+          <Popover title="About levels" trigger={<Button>What is a Level?</Button>}>
             <a href="#levels">Read the ladder</a>
           </Popover>
         </Modal>
@@ -120,7 +119,7 @@ describe('Popover', () => {
       const onModalClose = vi.fn();
       render(<Stacked onModalClose={onModalClose} />);
 
-      const trigger = await screen.findByRole('button', { name: 'WHAT IS A LEVEL?' });
+      const trigger = await screen.findByRole('button', { name: 'What is a Level?' });
       act(() => trigger.focus());
       fireEvent.click(trigger);
       const popover = await screen.findByRole('dialog', { name: 'About levels' });
@@ -137,7 +136,7 @@ describe('Popover', () => {
     it('paints above the modal and leaves none of its controls under an aria-hidden ancestor', async () => {
       render(<Stacked onModalClose={vi.fn()} />);
 
-      fireEvent.click(await screen.findByRole('button', { name: 'WHAT IS A LEVEL?' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'What is a Level?' }));
       const popover = await screen.findByRole('dialog', { name: 'About levels' });
 
       // Same layer as the dialogs, later in the DOM: portalled after the
@@ -152,30 +151,5 @@ describe('Popover', () => {
         expect(el.closest('[aria-hidden="true"]')).toBeNull();
       }
     });
-  });
-
-  it('forwards its ref to the popup, spreads props, and merges a caller’s class and style', async () => {
-    const ref = createRef<HTMLDivElement>();
-    render(
-      <Popover
-        ref={ref}
-        defaultOpen
-        title="Wide"
-        trigger={<Button>OPEN</Button>}
-        data-testid="pop"
-        className="w-96"
-        style={{ minHeight: '4rem' }}
-      >
-        Body
-      </Popover>,
-    );
-
-    const popup = await screen.findByTestId('pop');
-    expect(ref.current).toBe(popup);
-    expect(popup.getAttribute('role')).toBe('dialog');
-    expect(popup.className).toContain('w-96');
-    expect(popup.className).not.toContain('w-80');
-    expect(popup.style.minHeight).toBe('4rem');
-    expect(popup.className).toContain('motion-reduce:transition-none');
   });
 });

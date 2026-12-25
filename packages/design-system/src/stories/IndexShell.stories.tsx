@@ -1,0 +1,401 @@
+import { useState } from 'react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { userEvent, within } from 'storybook/test';
+import { ChartColumn, Droplet, Inbox, Layers, Printer, ReceiptText, Stamp, Truck } from 'lucide-react';
+import { IndexShell, ShellPage, ShellPageTitle, ShellPanel } from '../components/IndexShell';
+import type { IndexShellGroup } from '../components/IndexShell';
+import { Badge } from '../components/Badge';
+import { Button } from '../components/Button';
+import { Progress } from '../components/Progress';
+import { LinkProvider } from '../components/LinkProvider';
+import type { LinkComponentProps } from '../components/LinkProvider';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/Table';
+
+const meta: Meta<typeof IndexShell> = {
+  title: 'Components/Layout/IndexShell',
+  component: IndexShell,
+  subcomponents: { ShellPage, ShellPageTitle, ShellPanel },
+  tags: ['autodocs', 'stable'],
+  parameters: {
+    layout: 'fullscreen',
+    // Each shell fills a window and listens for its own shortcut, so on the
+    // docs page each one gets a window.
+    docs: { story: { inline: false, height: '640px' } },
+  },
+  argTypes: {
+    show: { control: 'check', options: ['icon', 'description', 'status'] },
+    renderDetail: { control: false },
+    groups: { control: false }, children: { control: false }, settings: { control: false }, facts: { control: false },
+  },
+};
+
+export default meta;
+type Story = StoryObj<typeof IndexShell>;
+
+// A print works: unrelated to the application the shell was cut from.
+const GROUPS: IndexShellGroup[] = [
+  {
+    label: 'Today',
+    items: [
+      { id: 'orders', icon: Inbox, description: 'What came in, newest first', label: 'Orders', href: '#orders', note: '14 new', keywords: 'sales inbox' },
+      { id: 'proofs', icon: Stamp, description: 'Waiting for a yes', label: 'Proofs', href: '#proofs', note: '2 to check', noteIntent: 'warning', keywords: 'approve review' },
+      { id: 'dispatch', icon: Truck, description: 'Parcels and couriers', label: 'Dispatch', href: '#dispatch', keywords: 'shipping courier' },
+    ],
+  },
+  {
+    label: 'Workshop',
+    items: [
+      { id: 'presses', icon: Printer, description: 'What is running now', label: 'Presses', href: '#presses', note: '1 stopped', noteIntent: 'danger', keywords: 'machines' },
+      { id: 'paper', icon: Layers, description: 'Reams on the shelf', label: 'Paper stock', href: '#paper', keywords: 'inventory reorder' },
+      { id: 'inks', icon: Droplet, description: 'Tins, and what to mix', label: 'Inks', href: '#inks', keywords: 'inventory colour' },
+    ],
+  },
+  {
+    label: 'Records',
+    items: [
+      { id: 'invoices', icon: ReceiptText, description: 'Sent, due and overdue', label: 'Invoices', href: '#invoices', keywords: 'billing accounts' },
+      { id: 'reports', icon: ChartColumn, description: 'Sheets, hours and waste', label: 'Reports', href: '#reports', keywords: 'figures' },
+    ],
+  },
+  {
+    label: 'Customers',
+    searchOnly: true,
+    items: ['Alder Books', 'Fenwick Tea', 'Harbour Theatre', 'Marlow Museum'].map((label) => ({
+      id: label,
+      label,
+      href: `#${label.toLowerCase().replace(' ', '-')}`,
+    })),
+  },
+];
+
+const CUSTOMERS = ['Alder Books', 'Fenwick Tea', 'Harbour Theatre', 'Marlow Museum'];
+const JOBS = ['Letterpress cards', 'Exhibition posters', 'Tea labels', 'Season programme', 'Bookplates'];
+const ORDERS = Array.from({ length: 28 }, (_, index) => ({
+  id: 2041 - index,
+  customer: CUSTOMERS[index % CUSTOMERS.length],
+  job: JOBS[index % JOBS.length],
+  sheets: 250 + ((index * 370) % 1900),
+}));
+
+function Orders({ rows = ORDERS }: { rows?: typeof ORDERS }) {
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Order</TableHead>
+          <TableHead>Customer</TableHead>
+          <TableHead>Job</TableHead>
+          <TableHead>Sheets</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rows.map((order) => (
+          <TableRow key={order.id}>
+            <TableCell>{order.id}</TableCell>
+            <TableCell>{order.customer}</TableCell>
+            <TableCell>{order.job}</TableCell>
+            <TableCell>{order.sheets}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+
+/**
+ * A page with nothing to keep on screen: the floating icon. The title and its
+ * action scroll away with the page, and the icon stays in a margin the page
+ * leaves for it. Scroll the page to see that nothing passes under it.
+ */
+export const Default: Story = {
+  args: { label: 'Works menu', groups: GROUPS, activeId: 'orders' },
+  render: (args) => (
+    <IndexShell {...args}>
+      <ShellPage title="Orders" count={ORDERS.length} actions={<Button size="sm">New order</Button>}>
+        <Orders />
+      </ShellPage>
+    </IndexShell>
+  ),
+};
+
+/**
+ * The same page with something that must stay on screen: a selection, and the
+ * button that acts on it. Passing `context` is what gives the page its bar.
+ * The control has not moved.
+ */
+export const WithContext: Story = {
+  args: { label: 'Works menu', groups: GROUPS, activeId: 'orders' },
+  render: (args) => (
+    <IndexShell {...args}>
+      <ShellPage
+        title="Orders"
+        context={
+          <>
+            <Badge accent="primary">3 selected</Badge>
+            <Button size="sm" variant="primary">
+              Send to press
+            </Button>
+          </>
+        }
+      >
+        <Orders />
+      </ShellPage>
+    </IndexShell>
+  ),
+};
+
+/**
+ * `layout="panes"`: the page fills the window and its parts scroll. With
+ * `titlePlacement="content"` the title sits at the top of the list, so the
+ * proof beside it has the full height of the window. Below desktop width the
+ * title goes back to the bar; showing one pane at a time is the page's own.
+ */
+export const Panes: Story = {
+  args: { label: 'Works menu', groups: GROUPS, activeId: 'proofs' },
+  render: (args) => (
+    <IndexShell {...args}>
+      <ShellPage title="Proofs" count={5} layout="panes" titlePlacement="content">
+        <div className="flex w-full shrink-0 flex-col border-edge-strong lg:w-72 lg:border-r-2">
+          <ShellPageTitle />
+          <ul className="m-0 min-h-0 flex-1 list-none overflow-y-auto p-0">
+            {JOBS.map((job, index) => (
+              <li key={job}>
+                <a
+                  href={`#proof-${index}`}
+                  aria-current={index === 1 ? 'true' : undefined}
+                  className="block px-6 py-4 text-content-primary no-underline hover:bg-surface-raised aria-[current=true]:bg-surface-raised"
+                >
+                  <span className="block font-bold">{job}</span>
+                  <span className="text-sm text-content-secondary">{CUSTOMERS[index % CUSTOMERS.length]}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="hidden min-w-0 flex-1 flex-col gap-4 p-6 lg:flex">
+          <h2 className="font-display text-3xl font-bold">Exhibition posters</h2>
+          <p className="text-content-secondary">Two colours on 300gsm cotton. Fenwick Tea asked for a warmer red.</p>
+          <div className="min-h-0 flex-1 border-2 border-edge-default bg-surface-sunken" />
+        </div>
+      </ShellPage>
+    </IndexShell>
+  ),
+};
+
+const FACTS = [
+  { label: 'Presses', value: '1 stopped', intent: 'danger' as const, detail: 'Press 2 stopped at 09:40. The feeder is out of paper.' },
+  { label: 'Signed in', value: 'Ada' },
+];
+
+/**
+ * `settings` and `facts`, given once. With a mouse on a wide screen they are a
+ * status bar, and each setting opens a menu of what it could be. By touch, or
+ * on a narrow screen, one control in the bottom left opens them all.
+ */
+export const FooterWithOptions: Story = {
+  args: { label: 'Works menu', groups: GROUPS, activeId: 'orders', defaultOpen: true, facts: FACTS },
+  // Held here so the story changes nothing outside itself. An application reads
+  // and sets its theme with `useTheme`.
+  render: function WithSettings(args) {
+    const [theme, setTheme] = useState('sketch');
+    const [rows, setRows] = useState('roomy');
+    return (
+      <IndexShell
+        {...args}
+        settings={[
+          { label: 'Theme', value: theme, onValueChange: setTheme, choices: [{ value: 'midnight', label: 'Midnight' }, { value: 'sketch', label: 'Sketch' }] },
+          { label: 'Rows', value: rows, onValueChange: setRows, choices: [{ value: 'roomy', label: 'Roomy' }, { value: 'snug', label: 'Snug' }, { value: 'tight', label: 'Tight' }] },
+        ]}
+      >
+        <ShellPage title="Orders" count={ORDERS.length} actions={<Button size="sm">New order</Button>}>
+          <Orders />
+        </ShellPage>
+      </IndexShell>
+    );
+  },
+};
+
+/**
+ * `footer="corner"` for a product whose readers visit rather than live in it:
+ * the one control on every screen, and no bar.
+ */
+export const FooterInTheCorner: Story = {
+  args: { ...FooterWithOptions.args, footer: 'corner' },
+  render: FooterWithOptions.render,
+};
+
+/**
+ * The index, open on load. The page has moved aside and is still in view;
+ * pressing it, Escape or the corner puts it back. Type to search: what does
+ * not match dims in place, Enter opens the first match, and customers, which
+ * are too many to list, appear only once they match.
+ */
+export const IndexOpen: Story = {
+  args: { label: 'Works menu', groups: GROUPS, activeId: 'orders', defaultOpen: true, facts: [{ label: 'Signed in', value: 'Ada' }] },
+  render: Default.render,
+};
+
+/**
+ * `show` decides what every entry carries: here an icon, a description and its
+ * status. It is one choice for the whole index, so an application looks the
+ * same in every section; the entries only supply the facts.
+ */
+export const IndexWithEverything: Story = {
+  args: { ...IndexOpen.args, show: ['icon', 'description', 'status'] },
+  render: Default.render,
+};
+
+const KEYS: Record<string, string> = { orders: 'G O', proofs: 'G P', dispatch: 'G D', presses: 'G R', invoices: 'G I' };
+
+/**
+ * `renderDetail` puts something of the application's own at the end of every
+ * line, drawn by one function: here, the keys that open each page.
+ */
+export const CustomDetail: Story = {
+  args: { ...IndexOpen.args, show: ['icon'], renderDetail: (item) => KEYS[item.id] && <kbd>{KEYS[item.id]}</kbd> },
+  render: Default.render,
+};
+
+// The presses as a section: three pages, and a look at the floor.
+const SECTIONS: IndexShellGroup[] = GROUPS.map((group) => ({
+  ...group,
+  items: group.items.map((item) => (item.id === 'presses'
+    ? {
+        id: 'presses',
+        label: 'Presses',
+        href: '#presses',
+        icon: Printer,
+        items: [
+          { id: 'queue', label: 'Job queue', href: '#queue', note: 6 },
+          { id: 'maintenance', label: 'Maintenance', href: '#maintenance', note: '1 stopped', noteIntent: 'danger' as const },
+          { id: 'rota', label: 'Rota', href: '#rota' },
+        ],
+        overview: (accent) => (
+          <div className="grid gap-6">
+            <dl className="m-0 grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-4">
+              {[['Sheets today', '4,120'], ['Running now', '2 of 3']].map(([term, value]) => (
+                <div key={term}>
+                  <dt className="text-sm text-content-secondary">{term}</dt>
+                  <dd className="m-0 font-display text-3xl font-bold">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <Progress label="Exhibition posters" value={64} accent={accent} />
+          </div>
+        ),
+      }
+    : item)),
+}));
+
+/**
+ * An item with pages of its own is a section, marked with an arrow. What needs
+ * acting on inside it shows on it: the stopped press is a note on one of its
+ * pages.
+ */
+export const Sections: Story = {
+  args: { ...IndexOpen.args, groups: SECTIONS },
+  render: Default.render,
+};
+
+/**
+ * Stepped into Presses. The way back, the title and the pages are the shell's;
+ * the figures under them are the section's `overview`, which can be anything. It
+ * is given the group's accent, so the bar matches the section.
+ */
+export const SteppedIn: Story = {
+  args: Sections.args,
+  render: Default.render,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: /^Presses/ }));
+  },
+};
+
+/**
+ * What the page adds. This one renders a `ShellPanel` with two places on it, one
+ * thing to do, and content of its own. The shell draws the heading and the
+ * entries as it draws the rest, the search finds them, and they are gone when
+ * the page is. An action closes the index first, then runs.
+ */
+export const PageAddsToIt: Story = {
+  args: { label: 'Works menu', groups: GROUPS, activeId: 'presses', defaultOpen: true },
+  render: (args) => (
+    <IndexShell {...args}>
+      <ShellPage title="Heidelberg 1">
+        <ShellPanel
+          label="This press"
+          items={[
+            { id: 'today', label: 'On it today', href: '#today', note: ORDERS.length },
+            { id: 'service', label: 'Service log', href: '#service' },
+            { id: 'stop', label: 'Stop the press', onSelect: () => {} },
+          ]}
+        >
+          <div className="flex flex-col gap-2">
+            <p className="m-0 text-sm text-content-secondary">Tea labels, 620 of 1,000 sheets</p>
+            <Progress label="Tea labels" value={62} />
+          </div>
+        </ShellPanel>
+        <Orders />
+      </ShellPage>
+    </IndexShell>
+  ),
+};
+
+/**
+ * Interactive: links go through the `LinkProvider`, as a client-side router
+ * would take them, and each page says for itself whether it has a bar.
+ * Invoices has a filter to keep on screen; the others do not.
+ */
+export const Navigating: Story = {
+  render: () => <NavigatingExample />,
+};
+
+// Paths rather than hashes: the `LinkProvider` leaves an in-page `#` link to the browser.
+const ROUTED = GROUPS.map((group) => ({
+  ...group,
+  items: group.items.map((item) => ({ ...item, ...(item.href && { href: item.href.replace('#', '/') }) })),
+}));
+
+function NavigatingExample() {
+  const [active, setActive] = useState('orders');
+  const [customer, setCustomer] = useState<string>();
+  const title = ROUTED.flatMap((group) => group.items).find((item) => item.id === active)?.label ?? 'Orders';
+  const [Link] = useState(() => function Link({ href, onClick, children, ...rest }: LinkComponentProps) {
+    return (
+      <a
+        href={href}
+        {...rest}
+        onClick={(event) => {
+          event.preventDefault();
+          onClick?.(event);
+          // One that would open another tab leaves this page as it is.
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          const next = ROUTED.flatMap((group) => group.items).find((item) => item.href === href);
+          if (next) setActive(next.id);
+        }}
+      >
+        {children}
+      </a>
+    );
+  });
+  const filter = CUSTOMERS.map((name) => (
+    <Button
+      key={name}
+      size="sm"
+      aria-pressed={customer === name}
+      variant={customer === name ? 'primary' : 'quiet'}
+      onClick={() => setCustomer(customer === name ? undefined : name)}
+    >
+      {name}
+    </Button>
+  ));
+
+  return (
+    <LinkProvider component={Link}>
+      <IndexShell label="Works menu" groups={ROUTED} activeId={active}>
+        <ShellPage key={active} title={title} context={active === 'invoices' ? filter : undefined}>
+          <Orders rows={active === 'invoices' && customer ? ORDERS.filter((o) => o.customer === customer) : ORDERS} />
+        </ShellPage>
+      </IndexShell>
+    </LinkProvider>
+  );
+}

@@ -85,7 +85,7 @@ export const launchTiers: readonly TierFixture[] = [
     description: 'One project, both levels, the full token export.',
     features: ['One project', 'Both levels', 'CSS and JSON tokens'],
     accent: 'primary',
-    action: 'START FREE',
+    action: 'Start free',
     href: '/signup',
   },
   {
@@ -96,7 +96,7 @@ export const launchTiers: readonly TierFixture[] = [
     features: ['Unlimited projects', 'Custom levels', 'Contrast reports', 'Terminal schemes'],
     accent: 'tertiary',
     badge: 'POPULAR',
-    action: 'START TRIAL',
+    action: 'Start trial',
     href: '/signup?plan=studio',
   },
   {
@@ -106,7 +106,7 @@ export const launchTiers: readonly TierFixture[] = [
     description: 'Client workspaces, audit history and a support line.',
     features: ['Client workspaces', 'Audit history', 'Priority support'],
     accent: 'secondary',
-    action: 'TALK TO US',
+    action: 'Talk to us',
     href: '/contact',
   },
 ];
@@ -114,8 +114,8 @@ export const launchTiers: readonly TierFixture[] = [
 export const launchCta: CtaFixture = {
   title: 'Theme it once',
   body: 'Start on the free plan and move up when a second product needs its own level. No card required.',
-  primary: { label: 'START FREE', href: '/signup' },
-  secondary: { label: 'SEE THE DOCS', href: '/guides' },
+  primary: { label: 'Start free', href: '/signup' },
+  secondary: { label: 'See the docs', href: '/guides' },
   accent: 'tertiary',
 };
 
@@ -166,8 +166,8 @@ export const projectContents: readonly FeatureFixture[] = [
 export const projectCta: CtaFixture = {
   title: 'Read the docs',
   body: 'Install the package, import the stylesheet, and wrap the app in a ThemeProvider.',
-  primary: { label: 'GET STARTED', href: '/docs' },
-  secondary: { label: 'VIEW SOURCE', href: 'https://github.com/rtkelly-labs/design-system' },
+  primary: { label: 'Get started', href: '/docs' },
+  secondary: { label: 'View source', href: 'https://github.com/rtkelly-labs/design-system' },
   accent: 'secondary',
 };
 
@@ -270,10 +270,10 @@ export function ProductLaunchPage() {
         actions={
           <>
             <Button href="/signup" variant="tertiary" bracketed size="lg">
-              START FREE
+              Start free
             </Button>
             <Button href="/features" variant="inverse" bracketed size="lg">
-              TOUR
+              Tour
             </Button>
           </>
         }
@@ -304,7 +304,7 @@ export function ProjectSitePage() {
         subtitle="Tokens, components and the gates that hold them."
         actions={
           <Button href="/docs" variant="primary" bracketed>
-            READ THE DOCS
+            Read the docs
           </Button>
         }
       >

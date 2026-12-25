@@ -737,6 +737,15 @@ jobs:
           PLAYWRIGHT_JSON_OUTPUT_FILE: telemetry/edges.json
         run: pnpm test:edges
 
+      # Generated backgrounds (`tests/backgrounds.spec.ts`): the SVG is the reference, and the
+      # canvas that plays each one has to draw the same picture. Same browser, no Storybook,
+      # and about ten seconds for all of them.
+      - name: Run Background Parity Tests
+        if: steps.verdict.outputs.cache-hit != 'true'
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: telemetry/backgrounds.json
+        run: pnpm test:backgrounds
+
       # Per-story selection, in shadow mode (`scripts/select-stories.mjs`): which
       # asserted stories this change can reach, and whether any failure above
       # fell outside that set — a "selection miss". It skips nothing and gates

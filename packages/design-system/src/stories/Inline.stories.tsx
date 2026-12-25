@@ -37,7 +37,7 @@ export const Default: Story = {
       <div className="w-40">
         <Select aria-label="Assignee" options={PEOPLE} defaultValue="all" />
       </div>
-      <Button variant="primary">ADD</Button>
+      <Button variant="primary">Add</Button>
       <Button square aria-label="Settings">
         <NerdIcon name="settings" aria-hidden />
       </Button>
@@ -78,7 +78,7 @@ export const FieldRow: Story = {
       <div className="w-48">
         <Select label="Assignee" options={PEOPLE} defaultValue="all" error="Pick a person" />
       </div>
-      <Button variant="primary">ADD</Button>
+      <Button variant="primary">Add</Button>
     </Inline>
   ),
 };
@@ -87,8 +87,8 @@ export const FieldRow: Story = {
 export const TouchStep: Story = {
   render: () => (
     <Inline controlSize="lg">
-      <Button>CANCEL</Button>
-      <Button variant="primary">CONFIRM</Button>
+      <Button>Cancel</Button>
+      <Button variant="primary">Confirm</Button>
     </Inline>
   ),
 };

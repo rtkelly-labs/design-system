@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react';
-import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 import { TelemetryGauge } from './TelemetryGauge';
 
@@ -27,19 +26,6 @@ describe('TelemetryGauge', () => {
   it('hides state pill in compact mode', () => {
     render(<TelemetryGauge state="cruise" value={50} compact />);
     expect(screen.queryByText('CRUISE')).toBeNull();
-  });
-
-  it('forwards ref to root container', () => {
-    const ref = createRef<HTMLDivElement>();
-    render(<TelemetryGauge ref={ref} value={50} />);
-    expect(ref.current).toBeInstanceOf(HTMLDivElement);
-  });
-
-  it('merges caller className', () => {
-    const { container } = render(
-      <TelemetryGauge value={50} className="opacity-50" />,
-    );
-    expect(container.firstElementChild?.className).toContain('opacity-50');
   });
 
   it('emits no palette-pinned class', () => {

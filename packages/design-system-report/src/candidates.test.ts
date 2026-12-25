@@ -1,3 +1,5 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { extractCandidates } from './candidates';
 
@@ -20,6 +22,12 @@ describe('extractCandidates', () => {
   it('keeps arbitrary values whole', () => {
     const html = '<div class="text-[0.75rem] grid-cols-[1fr_auto]"></div>';
     expect(extractCandidates(html)).toEqual(['grid-cols-[1fr_auto]', 'text-[0.75rem]']);
+  });
+
+  it('reads an escaped class as it was written', () => {
+    const html = renderToStaticMarkup(createElement('div', { className: `[&>svg]:size-4 before:content-['"']` }));
+    expect(html).toContain('&amp;&gt;');
+    expect(extractCandidates(html)).toEqual(['[&>svg]:size-4', `before:content-['"']`]);
   });
 
   it('ignores attributes that merely end in class', () => {

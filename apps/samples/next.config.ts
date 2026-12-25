@@ -1,3 +1,5 @@
+import path from 'node:path';
+import createMDX from '@next/mdx';
 import type { NextConfig } from 'next';
 
 const config: NextConfig = {
@@ -20,4 +22,9 @@ const config: NextConfig = {
   turbopack: { root: process.cwd() },
 };
 
-export default config;
+// Plugins are named by path or package, not imported: Turbopack cannot take functions.
+const withMDX = createMDX({
+  options: { remarkPlugins: ['remark-gfm'], rehypePlugins: [path.resolve('mdx/rehype-post.mjs')] },
+});
+
+export default withMDX(config);
