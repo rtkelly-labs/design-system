@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from 'react';
 import type { ClipboardEvent, KeyboardEvent } from 'react';
 import { Button, Fieldset, Input, cn } from '@rtkelly-labs/design-system';
+import { parseEnv } from './env';
 
 /**
  * Ways to ask for a value that are not one more text box. None is a rule: each
@@ -141,14 +142,6 @@ export interface Variable {
   value: string;
 }
 
-/** `NAME=value` lines, as they are in a `.env` file. Anything else is not one. */
-function parseLines(text: string): { name: string; value: string }[] {
-  return text.split(/\r?\n/).flatMap((line) => {
-    const match = /^\s*(?:export\s+)?([A-Za-z_]\w*)\s*=\s*(.*?)\s*$/.exec(line);
-    return match ? [{ name: match[1] ?? '', value: (match[2] ?? '').replace(/^(["'])(.*)\1$/, '$2') }] : [];
-  });
-}
-
 /**
  * Names and values, as many as there are. One row to a pair, and pasting the
  * lines of a `.env` file into a name makes a row of each.
@@ -171,7 +164,7 @@ export function VariableRows({
   const set = (id: string, change: Partial<Variable>) => onRowsChange(rows.map((row) => (row.id === id ? { ...row, ...change } : row)));
 
   function paste(event: ClipboardEvent<HTMLInputElement>, row: Variable) {
-    const found = parseLines(event.clipboardData.getData('text'));
+    const found = parseEnv(event.clipboardData.getData('text'));
     if (found.length === 0) return;
     event.preventDefault();
     const at = rows.findIndex((r) => r.id === row.id);
