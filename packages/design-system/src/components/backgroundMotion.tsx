@@ -25,10 +25,11 @@ export function GeneratedBackgroundMotion({ show, paused }: MotionProps) {
   const latest = useRef({ showKey, paused });
   const live = useRef<{ playing: Playing | null; sync: () => void }>({ playing: null, sync: () => {} });
 
+  // After every render, because the parent's colours can change without anything here changing. It sends only differences.
   useEffect(() => {
     latest.current = { showKey, paused };
     live.current.sync();
-  }, [showKey, paused]);
+  });
 
   useEffect(() => {
     const box = host.current;

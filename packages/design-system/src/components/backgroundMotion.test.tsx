@@ -1,12 +1,13 @@
 import { act, render } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 
+import * as connectStage from '../lib/backgrounds/connectStage';
 import { dotGridBackground } from '../lib/backgrounds/generators/dot-grid';
 import { GeneratedBackground, type GeneratedBackgroundProps } from './GeneratedBackground';
 
 const playing = { show: vi.fn(), size: vi.fn(), play: vi.fn(), close: vi.fn() };
-const openShow = vi.hoisted(() => vi.fn());
-vi.mock('../lib/backgrounds/connectStage', () => ({ openShow }));
+// A spy and not `vi.mock`: test files share one module graph, and the component may already be in it.
+let openShow: MockInstance<typeof connectStage.openShow>;
 
 let see: (isIntersecting: boolean) => Promise<void>;
 let reduced = false;
@@ -14,7 +15,7 @@ let reduced = false;
 beforeEach(() => {
   vi.clearAllMocks();
   reduced = false;
-  openShow.mockImplementation(async (_canvas, _show, onDrawn: () => void) => {
+  openShow = vi.spyOn(connectStage, 'openShow').mockImplementation(async (_canvas, _show, onDrawn: () => void) => {
     onDrawn();
     return playing;
   });
@@ -29,7 +30,10 @@ beforeEach(() => {
   vi.stubGlobal('matchMedia', () => ({ matches: reduced, addEventListener() {}, removeEventListener() {} }));
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  openShow.mockRestore();
+});
 
 const scene = (props: Partial<GeneratedBackgroundProps> = {}) => (
   <GeneratedBackground background={dotGridBackground} animated {...props} />
@@ -62,6 +66,17 @@ describe('an animated background', () => {
     rerender(scene({ scene: { seed: 5 } }));
     expect(playing.show.mock.lastCall![0].options.seed).toBe(5);
     expect(openShow).toHaveBeenCalledTimes(1);
+  });
+
+  it('is told when only its colours change', async () => {
+    const { rerender } = render(scene());
+    await see(true);
+    const before = openShow.mock.calls[0]![1].roles;
+    rerender(scene({ accent: 'secondary' }));
+    expect(playing.show).toHaveBeenCalledTimes(1);
+    expect(playing.show.mock.lastCall![0].roles.from).not.toBe(before.from);
+    rerender(scene({ accent: 'secondary' }));
+    expect(playing.show).toHaveBeenCalledTimes(1);
   });
 
   it('never moves for a reader who asked for less motion', async () => {
