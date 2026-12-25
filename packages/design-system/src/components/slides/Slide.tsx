@@ -1,5 +1,8 @@
 import type React from 'react';
 
+import type { Background } from '../../lib/backgrounds/types';
+import { GeneratedBackground } from '../GeneratedBackground';
+
 export interface SlideProps {
   title?: string;
   subtitle?: string;
@@ -15,12 +18,20 @@ export interface SlideProps {
    * Whitespace-only strings count as no notes.
    */
   speakerNotes?: string;
+  /**
+   * A generated drawing behind the slide: `background={contourBackground}`.
+   *
+   * On its own a slide shows it as a still. In a `SlideDeck` the deck draws it, moving slowly, in
+   * place of the deck's own; `false` leaves this slide plain in a deck that has one.
+   */
+  background?: Background | false;
 }
 
 export const Slide: React.FC<SlideProps> = ({
   title,
   subtitle,
   children,
+  background,
 }) => {
   return (
     <div data-slot="slide"
@@ -31,11 +42,18 @@ export const Slide: React.FC<SlideProps> = ({
         flexDirection: 'column',
         justifyContent: 'space-between',
         padding: '3rem 4rem',
-        backgroundColor: 'var(--ds-surface-base)',
+        // See-through when a deck is drawing behind it.
+        backgroundColor: 'var(--slide-ground, var(--ds-surface-base))',
+        position: 'relative',
+        isolation: 'isolate',
         color: 'var(--ds-text-primary)',
         boxSizing: 'border-box',
-      }}
+        // An accent does not clear its contrast on a mark of the same accent. Secondary text does.
+        ...(background ? { '--slide-accent': 'var(--ds-text-secondary)' } : {}),
+      } as React.CSSProperties}
     >
+      {background ? <GeneratedBackground background={background} className="-z-10" /> : null}
+
       {/* Slide Header */}
       {title && (
         <div style={{ marginBottom: '2rem', borderBottom: '2px solid var(--ds-border-strong)', paddingBottom: '1rem' }}>
@@ -57,7 +75,7 @@ export const Slide: React.FC<SlideProps> = ({
               style={{
                 fontFamily: 'var(--ds-font-mono)',
                 fontSize: '1rem',
-                color: 'var(--ds-accent-primary)',
+                color: 'var(--slide-accent, var(--ds-accent-primary))',
                 marginTop: '0.5rem',
               }}
             >
@@ -83,7 +101,7 @@ export const Slide: React.FC<SlideProps> = ({
           alignItems: 'center',
           fontFamily: 'var(--ds-font-mono)',
           fontSize: '0.75rem',
-          color: 'var(--ds-accent-primary)',
+          color: 'var(--slide-accent, var(--ds-accent-primary))',
         }}
       >
         <span>// BRUTALIST PRESENTATION ENGINE //</span>

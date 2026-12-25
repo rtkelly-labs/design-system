@@ -1,5 +1,8 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+
+import { contourBackground } from '../../lib/backgrounds/generators/contour';
+import { ridgelineBackground } from '../../lib/backgrounds/generators/ridgeline';
 import { SlideDeck } from './SlideDeck';
 import { Slide } from './Slide';
 
@@ -295,5 +298,60 @@ describe('SlideDeck control hints', () => {
     await waitFor(() =>
       expect(document.querySelector('[data-slot="tooltip"]')?.textContent).toBe('Fullscreen (F)'),
     );
+  });
+});
+
+describe('SlideDeck — a background', () => {
+  const drawings = (container: HTMLElement) => [...container.querySelectorAll('[data-slot="generated-background"]')];
+  const talk = (props: Record<string, unknown> = {}) =>
+    render(
+      <SlideDeck background={contourBackground} {...props}>
+        <Slide title="One">First</Slide>
+        <Slide title="Two">Second</Slide>
+        <Slide title="Three" background={ridgelineBackground}>Third</Slide>
+        <Slide title="Four" background={false}>Fourth</Slide>
+      </SlideDeck>,
+    );
+
+  it('is one drawing that carries on from slide to slide', () => {
+    const { container } = talk();
+    const [first] = drawings(container);
+    fireEvent.click(screen.getByText('Next'));
+    expect(screen.getByText('Second')).toBeTruthy();
+    expect(drawings(container)).toEqual([first]);
+  });
+
+  it('gives way to a slide with its own, drawn once, and to a slide with none', () => {
+    const { container, unmount } = talk({ slide: 2 });
+    expect(drawings(container)).toHaveLength(1);
+    const own = drawings(container)[0]!.innerHTML;
+    unmount();
+    expect(own).not.toBe(drawings(talk({ slide: 0 }).container)[0]!.innerHTML);
+    expect(drawings(talk({ slide: 3 }).container)).toHaveLength(0);
+  });
+
+  it('can be held still, on the control or with M', () => {
+    talk();
+    const control = screen.getByRole('button', { name: 'Hold background still' });
+    expect(control.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(control);
+    expect(control.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.keyDown(document, { key: 'm' });
+    expect(control.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('offers no such control without a background, and does not move without the control', () => {
+    const { unmount } = deck();
+    expect(screen.queryByRole('button', { name: 'Hold background still' })).toBeNull();
+    unmount();
+    // The layer the canvas goes in is there only for one that can move.
+    const layers = (props: Record<string, unknown>) => drawings(talk(props).container)[0]!.children.length;
+    expect([layers({ chrome: false }), layers({ chrome: true })]).toEqual([1, 2]);
+  });
+
+  it('is a still on a slide outside a deck', () => {
+    const { container } = render(<Slide title="Alone" background={contourBackground}>Body</Slide>);
+    expect(drawings(container)).toHaveLength(1);
+    expect(drawings(container)[0]!.children).toHaveLength(1);
   });
 });
