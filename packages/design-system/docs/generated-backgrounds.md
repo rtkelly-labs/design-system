@@ -18,3 +18,4 @@ background is a backdrop on Midnight, before and after.
 | `truchet-mirror` | Kept | Once the arcs were right it was truchet-arcs again. | A small block mirrored both ways about the centre, which stays symmetric while its tiles turn. | 4.62% → 0% |
 | `spiral-warp` | Kept | Loose dashes that scattered in the middle. The lattice being dragged never showed. | Unbroken rules wound into a whirlpool that tightens and lets go. | 0.66% → 0% |
 | `void-field` | Kept | Ragged dashes, with specks left inside the cavities. | Whole vertical lines cut exactly at each cavity's edge and thickened around its lip. Works on paper, which it did not. | 2.05% → 0% |
+| `weave` | Kept | Torn at every crossing: the patches that made a band pass over did not line up with the band. | Bands of thread, left out where they go under. Nothing is painted over, and it draws in 3 strokes and not 231. | 33.12% → 0% |
