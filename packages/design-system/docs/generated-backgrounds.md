@@ -41,3 +41,4 @@ background is a backdrop on Midnight, before and after.
 | `spiral-mesh` | Kept | Jittered corners made it look broken, round another bright knot. | Two clean sets of spirals winding opposite ways, crossing in diamonds. | 1.9% → 0.01% |
 | `rose-curve` | Kept | A flower sitting in the middle, every petal crossing at one point. | One petalled curve repeated with a small shift, like banknote engraving, filling the frame. | 0.64% → 0% |
 | `swept-polygons` | Kept | Polygons turned right round each other, so the lines between flared at the centre, and it stopped short of the edges. | The twist is kept under half a side and the polygons run to the corners. | 0.92% → 0.01% |
+| `brockmann-arcs` | Kept | Even bands about the middle, turning without a pause: a loading spinner. | Bands that double in width, set off-centre, and turn a quarter at a time with a rest between. | 10.44% → 0% |
