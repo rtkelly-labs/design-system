@@ -444,7 +444,7 @@ describe('IndexShell', () => {
       const onValueChange = vi.fn();
       renderShell(footer(onValueChange));
       expect(options().textContent).toBe('Options Night');
-      expect(options().className).toContain('lg:pointer-fine:hidden');
+      expect(options().className).toContain('lg:[@media(pointer:fine)]:hidden');
       fireEvent.click(options());
       const panel = await screen.findByRole('dialog', { name: 'Options' });
       expect(panel.textContent).toContain('Released on Tuesday');
@@ -570,6 +570,25 @@ describe('ShellPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Go to run' }));
     expect(corner().getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement?.id).toBe('run');
+  });
+
+  it('holds an action until a controlled shell has closed, then runs it once', () => {
+    // It returns a promise, which React must not be handed as a cleanup.
+    const onSelect = vi.fn(async () => {});
+    const shell = (open: boolean) => (
+      <IndexShell label="Menu" groups={GROUPS} activeId="jobs" open={open}>
+        <ShellPage title="Jobs"><ShellPanel label="This job" items={[{ id: 'again', label: 'Run again', onSelect }]} /></ShellPage>
+      </IndexShell>
+    );
+    const { rerender, unmount } = render(shell(true));
+    fireEvent.click(entry('Run again') as HTMLElement);
+    expect(onSelect).not.toHaveBeenCalled();
+    rerender(shell(false));
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    rerender(shell(true));
+    rerender(shell(false));
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(() => unmount()).not.toThrow();
   });
 
   it('is searched with everything else', () => {
