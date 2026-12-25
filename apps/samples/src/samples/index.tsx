@@ -14,6 +14,7 @@ import {
 import KanbanBoard from '@/apps/kanban/board';
 import InboxApp from '@/apps/inbox/app';
 import RepositorySettings from '@/apps/settings/repository-settings';
+import DeploymentConfiguration from '@/apps/configuration/deployment';
 import CalendarApp from '@/apps/calendar/app';
 import BlogFrontPage from '@/apps/blog/front-page';
 import BlogPostPage, { BlogNotePage } from '@/apps/blog/post';
@@ -30,11 +31,8 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
       <InboxApp />
     </main>
   ),
-  settings: () => (
-    <div className="mx-auto flex max-w-4xl flex-col gap-8 p-4 sm:p-6">
-      <RepositorySettings />
-    </div>
-  ),
+  settings: () => <RepositorySettings />,
+  configuration: () => <DeploymentConfiguration />,
   calendar: () => (
     <main id="main-content">
       <CalendarApp />

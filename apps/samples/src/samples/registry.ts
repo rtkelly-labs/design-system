@@ -83,6 +83,13 @@ export const SAMPLES: readonly SampleDef[] = [
     source: 'local',
   },
   {
+    slug: 'configuration',
+    group: 'pages',
+    title: 'Configuration',
+    lede: 'A deployment\'s configuration without a wall of text boxes: lines to read, usual answers, paired fields and variables.',
+    source: 'local',
+  },
+  {
     slug: 'calendar',
     group: 'pages',
     title: 'Calendar',

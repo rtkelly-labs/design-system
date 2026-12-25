@@ -178,7 +178,7 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
       {
         id: 'default',
         label: 'General settings',
-        description: 'Repository general form, visibility radios and important NoteBlock.',
+        description: 'Repository general form, visibility radios and the quiet line about large repositories.',
         kind: 'default',
       },
       {
@@ -199,18 +199,18 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         description: 'Switch rows for repository features and merge method checkboxes.',
         kind: 'view',
         drive: async (page) => {
-          await navigateAppSidebar(page, 'Features & merging');
+          await page.getByRole('tab', { name: 'Features & merging' }).click();
           await page.getByText('Pull request merging').waitFor({ state: 'visible' });
         },
       },
       {
         id: 'api-keys',
         label: 'API keys & webhooks',
-        description: 'Masked keys table, reveal/copy/roll actions and create-key form.',
+        description: 'Masked keys as rows that stack on a phone, reveal/copy/roll actions and create-key form.',
         kind: 'view',
         drive: async (page) => {
-          await navigateAppSidebar(page, 'Keys & webhooks');
-          await page.getByRole('tab', { name: 'API keys' }).waitFor({ state: 'visible' });
+          await page.getByRole('tab', { name: 'Keys & webhooks' }).click();
+          await page.getByRole('heading', { name: 'API keys' }).waitFor({ state: 'visible' });
         },
       },
       {
@@ -219,9 +219,42 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         description: 'Destructive delete repository AlertDialog requiring repo name confirmation.',
         kind: 'overlay',
         drive: async (page) => {
-          await navigateAppSidebar(page, 'Danger zone');
+          await page.getByRole('tab', { name: 'Danger zone' }).click();
           await page.getByRole('button', { name: 'Delete' }).click();
           await page.getByRole('alertdialog').waitFor({ state: 'visible' });
+        },
+      },
+    ],
+  },
+  {
+    slug: 'configuration',
+    paths: [
+      {
+        id: 'default',
+        label: 'Deployment configuration',
+        description: 'Lines to read, usual answers on a field, paired fields and variable rows.',
+        kind: 'default',
+      },
+      {
+        id: 'editing',
+        label: 'A line open',
+        description: 'The build command open in place, with its usual answers under the field.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('button', { name: /Build command/ }).click();
+          await page.getByRole('group', { name: 'Build command: usual answers' }).waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'validation-error',
+        label: 'Validation error summary',
+        description: 'Memory out of range and the fewest instances above the most, with the ErrorSummary and SaveBar.',
+        kind: 'error',
+        drive: async (page) => {
+          await page.getByLabel('Memory, MB', { exact: true }).fill('64');
+          await page.getByLabel('Fewest instances').fill('20');
+          await page.getByRole('button', { name: 'Save changes' }).click();
+          await page.getByText('Set memory between 128 and 8192 MB').first().waitFor({ state: 'visible' });
         },
       },
     ],
