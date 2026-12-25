@@ -13,17 +13,17 @@ import { clicks, scroll, waitOnce } from '@antithesishq/bombadil/browser/default
 export { noConsoleErrors, noUncaughtExceptions, noUnhandledPromiseRejections } from '@antithesishq/bombadil/browser/defaults/properties';
 
 /**
- * An element as something two states can compare: its place in the document. A tree row is its label
- * instead, up to the first number, because rows arrive above it and a live row's label carries its
- * duration.
+ * An element as something two states can compare: its place in the document. A tree row is its own
+ * id instead, because rows arrive above it and a live row's label carries its duration.
  */
-const identify = (element: Element) => {
-  const role = element.getAttribute('role') ?? '';
+const identify = (element: Element): string => {
+  const id = element.getAttribute('data-run-id') ?? element.getAttribute('data-span-id');
+  const tree = element.closest('[role="tree"]');
+  if (id !== null && tree && tree !== element) return `${identify(tree)} row ${id}`;
   const label = element.getAttribute('aria-label') ?? element.textContent ?? '';
-  if (role === 'treeitem') return `treeitem ${label.split(/[\d,]/)[0]}`;
   const place = [];
   for (let at: Element | null = element; at?.parentElement; at = at.parentElement) place.unshift([...at.parentElement.children].indexOf(at));
-  return `${element.tagName} ${role} ${place.join('.')} ${label.slice(0, 40)}`;
+  return `${element.tagName} ${place.join('.')} ${label.slice(0, 40)}`;
 };
 
 /** Which element has focus. `null` is the page itself. */
