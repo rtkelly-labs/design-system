@@ -1,6 +1,6 @@
 /** Golden-angle packing, the way a seed head grows, shared by two backgrounds. */
 
-const GOLDEN_ANGLE = (137.507 * Math.PI) / 180;
+export const GOLDEN_ANGLE = (137.507 * Math.PI) / 180;
 /** The spirals an eye finds in a seed head are always a Fibonacci number apart. */
 const ARMS = [5, 8, 13, 21, 34];
 

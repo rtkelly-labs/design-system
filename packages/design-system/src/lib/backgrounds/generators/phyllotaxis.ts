@@ -1,53 +1,54 @@
-import { centre, cycles, lerp, line, range, seeded, TAU } from '../kit';
-import { farCorner, type Seed, seedHead } from '../sunflower';
+import { centre, dot, lerp, range, seeded, TAU } from '../kit';
+import { farCorner, GOLDEN_ANGLE } from '../sunflower';
 import { defineBackground } from '../types';
 
-const BANDS = 5;
+const LEVELS = 5;
+/** Seeds grown in a loop. A Fibonacci number, so the head hardly has to turn to meet itself again. */
+const GROWN = 144;
+/** What is left over when that many golden angles are laid end to end, as a small turn either way. */
+const LEFT_OVER = ((((GROWN * GOLDEN_ANGLE) % TAU) + TAU + Math.PI) % TAU) - Math.PI;
 
 export const phyllotaxisBackground = defineBackground({
   name: 'phyllotaxis',
   label: 'Phyllotaxis',
-  description: 'Thousands of short marks packed on the golden angle, like a seed head.',
+  description: 'A seed head growing outwards, each seed a golden angle on from the last.',
   family: 'radial',
-  pace: 0.5,
-  strokeWidth: 1.5,
-  weight: { backdrop: { dark: 0.6, light: 0.6 }, art: { dark: 1, light: 1 } },
+  pace: 0.35,
+  weight: { backdrop: { dark: 0.9, light: 0.9 }, art: { dark: 1, light: 1 } },
   sample: (o) => {
     const rng = seeded(o.seed);
     const [cx, cy] = centre(o);
-    const reach = farCorner(cx, cy, o.width, o.height);
-    const count = Math.round(lerp(1600, 3000, o.density));
-    const phase = range(rng, 0, TAU);
-    // Five strengths and not a strength each, so the whole head is five strokes.
-    const bands = Array.from({ length: BANDS }, (_, b) => ({
-      level: b / (BANDS - 1),
-      phase: range(rng, 0, TAU),
-      beat: cycles(rng(), 3),
-      tone: 0.5,
-      seeds: [] as Seed[],
-    }));
-    for (const seed of seedHead(count, reach, phase)) {
-      bands[Math.min(BANDS - 1, Math.floor(rng() ** 1.9 * BANDS))]!.seeds.push(seed);
-    }
-    for (const band of bands) {
-      if (band.seeds.length) band.tone = band.seeds.reduce((sum, s) => sum + s.r / reach, 0) / band.seeds.length;
-    }
-    return { bands, reach, travel: cycles(rng(), 3) };
+    const scale = lerp(21, 11, o.density);
+    return {
+      scale,
+      count: Math.ceil((farCorner(cx, cy, o.width, o.height) / scale + 2) ** 2),
+      turn: range(rng, 0, TAU),
+      crest: range(rng, 0, TAU),
+    };
   },
-  draw: (pen, { bands, reach, travel }, t, o) => {
+  // Seed i at the end of a loop is where seed i + 144 was at the start, so the
+  // head grows without end and nothing has to go back.
+  draw: (pen, { scale, count, turn, crest }, t, o) => {
     const [cx, cy] = centre(o);
-    for (const band of bands) {
-      const alpha = lerp(0.3, 0.92, band.level) * (0.82 + 0.18 * Math.sin(band.phase + t * TAU * band.beat));
-      const trace = pen.stroke(band.tone, alpha, o.strokeWidth * lerp(0.55, 1, band.level), 'round');
-      for (const s of band.seeds) {
-        const a = s.angle + t * TAU;
-        const half = s.pitch * (0.38 + 0.09 * Math.sin((s.r / reach) * TAU * 2 - t * TAU * travel));
-        const x = cx + Math.cos(a) * s.r;
-        const y = cy + Math.sin(a) * s.r;
-        const dx = Math.cos(s.heading + t * TAU) * half;
-        const dy = Math.sin(s.heading + t * TAU) * half;
-        line(trace, x - dx, y - dy, x + dx, y + dy);
-      }
+    const margin = scale;
+    const levels: number[][] = Array.from({ length: LEVELS }, () => []);
+    // The seeds still to come are the ones before the first, which appear at the centre in turn.
+    for (let i = -GROWN; i < count; i++) {
+      const n = i + t * GROWN;
+      if (n <= 0) continue;
+      const r = scale * Math.sqrt(n);
+      const a = turn + i * GOLDEN_ANGLE + t * LEFT_OVER;
+      const x = cx + Math.cos(a) * r;
+      const y = cy + Math.sin(a) * r;
+      if (x < -margin || y < -margin || x > o.width + margin || y > o.height + margin) continue;
+      const swell = 0.5 + 0.5 * Math.sin(r / 62 - t * TAU * 3 + crest);
+      const size = scale * lerp(0.13, 0.52, swell) * Math.min(1, n / 30);
+      levels[Math.min(LEVELS - 1, Math.floor(swell * LEVELS))]!.push(x, y, size);
     }
+    levels.forEach((seeds, i) => {
+      const u = i / (LEVELS - 1);
+      const trace = pen.fill(u, 0.26 + 0.5 * u);
+      for (let k = 0; k < seeds.length; k += 3) dot(trace, seeds[k]!, seeds[k + 1]!, seeds[k + 2]!);
+    });
   },
 });

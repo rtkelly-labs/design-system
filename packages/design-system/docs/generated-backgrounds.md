@@ -35,3 +35,4 @@ background is a backdrop on Midnight, before and after.
 | `broken-ring` | Kept | An object parked mid-frame, made of flat plates. | Whole tracks of true arcs in three widths, out to the corners. | 5.22% → 0% |
 | `orbit-rings` | Kept | Its beads gathered into clumps when it moved, inside a disc that stopped short of the frame. | Bodies on wide orbits that fill the frame, each with a trail, the inner ones quicker. | 0.86% → 0.08% |
 | `kaleidoscope` | Kept | Not symmetric: a heavy line here and there broke every reflection. | One wedge of tumbling slivers, reflected twelve times. | 0.39% → 0% |
+| `phyllotaxis` | Kept | Thousands of faint dashes with a muddled middle. | A seed head that grows outwards without end, new seeds starting at the centre. | 0.5% → 0% |
