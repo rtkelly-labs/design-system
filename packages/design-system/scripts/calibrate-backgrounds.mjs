@@ -22,6 +22,13 @@
  *   node scripts/calibrate-backgrounds.mjs            write the defaults
  *   node scripts/calibrate-backgrounds.mjs --check    fail if one is stale
  *   node scripts/calibrate-backgrounds.mjs --list     print the measurements
+ *   node scripts/calibrate-backgrounds.mjs --impact   print what other settings would do:
+ *                                                     each Level, density and brightness,
+ *                                                     and how much there is to draw
+ *
+ * Every number comes from fixed seeds and moments, so the same source and browser
+ * always give the same answer. Loudness is printed as a share of the target: 100%
+ * is as loud as a backdrop is meant to be.
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -62,7 +69,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 const page = await browser.newPage();
 await page.addScriptTag({ content: outputFiles[0].text });
 const rows = await page.evaluate(
-  ({ TARGET, COVERAGE_WEIGHT, UNREADABLE }) => {
+  ({ TARGET, COVERAGE_WEIGHT, UNREADABLE, impact }) => {
     const { BACKGROUNDS, LEVELS, backdropCeiling, paintFrame, sceneOptions } = globalThis.lib;
     const [W, H] = [640, 360];
     const linear = Array.from({ length: 256 }, (_, i) => (i / 255 <= 0.04045 ? i / 255 / 12.92 : ((i / 255 + 0.055) / 1.055) ** 2.4));
@@ -71,10 +78,10 @@ const rows = await page.evaluate(
     const context = new OffscreenCanvas(W, H).getContext('2d', { willReadFrequently: true });
 
     /** The frames of one background on one Level, as [red, green, blue, alpha] bytes. */
-    const frames = (background, level) => {
+    const frames = (background, level, density) => {
       const roles = { from: level.accent.primary, to: level.accent.primary, ground: level.surface.base, ceiling: backdropCeiling('base', false) };
       return [1, 2, 3].flatMap((seed) => {
-        const options = sceneOptions(background, { seed });
+        const options = sceneOptions(background, { seed, density });
         const scene = background.sample(options);
         return [0, 0.3, 0.65].map((t) => {
           paintFrame(context, background, scene, options, roles, t);
@@ -106,6 +113,41 @@ const rows = await page.evaluate(
       return { lift, coverage, loudness: lift * (1 + COVERAGE_WEIGHT * coverage), unreadable: (unreadable / n) * 100 };
     };
 
+    /** Style changes and points in a frame: what drawing costs, on any machine. */
+    const work = (background, density) => {
+      const options = sceneOptions(background, { seed: 1, density });
+      let strokes = 0;
+      let points = 0;
+      const count = () => void points++;
+      const nothing = () => {};
+      const counter = {
+        canvas: { width: W, height: H }, setTransform: nothing, clearRect: nothing, beginPath: nothing, closePath: nothing,
+        moveTo: count, lineTo: count, arc: count, stroke: () => void strokes++, fill: () => void strokes++,
+      };
+      paintFrame(counter, background, background.sample(options), options, { from: 'a', to: 'a', ground: 'b', ceiling: 1 }, 0.3);
+      return { strokes, points };
+    };
+
+    if (impact) {
+      return BACKGROUNDS.map((background) => ({
+        name: background.name,
+        densities: [0.2, background.density, 0.9].map((density) => ({
+          density,
+          ...work(background, density),
+          levels: Object.values(LEVELS).map((level) => {
+            const all = frames(background, level, density);
+            return [0.5, 1].map((brightness) => {
+              const at = all.map((pixels) => measure(pixels, level, background.weight.backdrop[level.polarity] * brightness));
+              return {
+                loudness: (Math.max(...at.map((m) => m.loudness)) / TARGET[level.polarity]) * 100,
+                unreadable: Math.max(...at.map((m) => m.unreadable)),
+              };
+            });
+          }),
+        })),
+      }));
+    }
+
     return BACKGROUNDS.map((background) => {
       const row = { name: background.name };
       for (const level of Object.values(LEVELS)) {
@@ -132,9 +174,22 @@ const rows = await page.evaluate(
       return row;
     });
   },
-  { TARGET, COVERAGE_WEIGHT, UNREADABLE },
+  { TARGET, COVERAGE_WEIGHT, UNREADABLE, impact: flag('--impact') },
 );
 await browser.close();
+
+if (flag('--impact')) {
+  console.log('Loudness behind text, as a share of the target, at half and at full default brightness.\n');
+  console.log(`${'background'.padEnd(17)}density   midnight      sketch        worst unreadable   strokes  points`);
+  for (const { name, densities } of rows) {
+    for (const { density, strokes, points, levels } of densities) {
+      const [dark, light] = levels.map((at) => at.map((m) => `${Math.round(m.loudness)}%`.padStart(5)).join(' '));
+      const unreadable = Math.max(...levels.flat().map((m) => m.unreadable));
+      console.log(`${name.padEnd(17)}${density.toFixed(2).padStart(6)}   ${dark}   ${light}   ${`${unreadable.toFixed(2)}%`.padStart(12)}${String(strokes).padStart(13)}${String(points).padStart(8)}`);
+    }
+  }
+  process.exit(0);
+}
 
 if (flag('--list')) {
   console.log('                 lift at full  covers   default brightness\n                  dark light           dark  light');
