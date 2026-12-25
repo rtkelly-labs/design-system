@@ -78,6 +78,9 @@ function cellText(node: ReactNode): string | number | undefined {
   return text === '' ? undefined : text;
 }
 
+/** Whether the column sorts by what its cell says, for want of anything better. */
+const readsCellText = <T,>(column: Column<T>) => !column.sortValue && typeof column.accessor === 'function';
+
 function sortKey<T>(column: Column<T>, row: T) {
   if (column.sortValue) return column.sortValue(row);
   return typeof column.accessor === 'function' ? cellText(column.accessor(row)) : row[column.accessor];
@@ -85,7 +88,7 @@ function sortKey<T>(column: Column<T>, row: T) {
 
 /** A header offers a sort only if pressing it can do something. */
 function isSortable<T>(column: Column<T>, rows: readonly T[] = []): boolean {
-  if (column.sortValue || typeof column.accessor !== 'function' || !rows.length) return true;
+  if (!readsCellText(column) || !rows.length) return true;
   return rows.some((row) => sortKey(column, row) !== undefined);
 }
 
@@ -261,8 +264,10 @@ export function DataTable<T>({
   } = virtualization ?? {};
   const [globalFilter, setGlobalFilter] = useState('');
 
-  // Normalize columns if legacy format is provided
-  const tanstackColumns = useMemo<ColumnDef<T, any>[]>(() => {
+  // Normalize columns if legacy format is provided. Not from `data`: TanStack
+  // renders `cell` as a component, so a new function per refresh remounts every
+  // cell, and an editor in one loses what was typed.
+  const normalizedColumns = useMemo<ColumnDef<T, any>[]>(() => {
     if (!columns) return [];
 
     return columns.map((col: any) => {
@@ -276,8 +281,8 @@ export function DataTable<T>({
       return {
         id: typeof legacy.accessor === 'string' ? legacy.accessor : legacy.header,
         header: legacy.header,
-        enableSorting: (legacy.enableSorting ?? true) && isSortable(legacy, data),
-        accessorFn: (row: T) => sortKey(legacy, row) ?? '',
+        enableSorting: legacy.enableSorting ?? true,
+        accessorFn: (row: T) => (readsCellText(legacy) ? sortKey(legacy, row) ?? '' : sortKey(legacy, row)),
         cell: (info: any) => {
           if (typeof legacy.accessor === 'function') {
             return legacy.accessor(info.row.original);
@@ -290,7 +295,18 @@ export function DataTable<T>({
         },
       } as ColumnDef<T, any>;
     });
-  }, [columns, data]);
+  }, [columns]);
+  // Finding out draws cells, so not for a table that does not sort.
+  const sortingEnabled = 'enableSorting' in rest ? rest.enableSorting !== false : true;
+  const tanstackColumns = useMemo(
+    () => (sortingEnabled && columns
+      ? normalizedColumns.map((column, index) => {
+          const source = columns[index]!;
+          return column === source || !column.enableSorting || isSortable(source as Column<T>, data) ? column : { ...column, enableSorting: false };
+        })
+      : normalizedColumns),
+    [normalizedColumns, columns, data, sortingEnabled],
+  );
 
   // `pageSize` used to switch the pagination model on and nothing else, so
   // TanStack's default of 10 applied whatever was asked for (#276). It is read
@@ -318,7 +334,7 @@ export function DataTable<T>({
       const next = typeof updater === 'function' ? updater(pagination) : updater;
       setPageIndexState(next.pageIndex);
     },
-    enableSorting: 'enableSorting' in rest ? rest.enableSorting !== false : true,
+    enableSorting: sortingEnabled,
     onSortingChange: setSorting,
     onGlobalFilterChange: setGlobalFilter,
     getCoreRowModel: getCoreRowModel(),

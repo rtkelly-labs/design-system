@@ -74,14 +74,20 @@ type Step =
   | { do: 'add or remove'; id: Id }
   | { do: 'fold or unfold'; id: Id };
 
-const step: fc.Arbitrary<Step> = fc.oneof(
+const steps: { weight: number; arbitrary: fc.Arbitrary<Step> }[] = [
   { weight: 4, arbitrary: fc.record({ do: fc.constant('key' as const), key: fc.constantFrom('ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End') }) },
   { weight: 3, arbitrary: fc.record({ do: fc.constantFrom('focus item' as const, 'select item' as const), at: fc.nat(3) }) },
   { weight: 1, arbitrary: fc.constant({ do: 'focus elsewhere' as const }) },
   { weight: 1, arbitrary: fc.constant({ do: 'click the page' as const }) },
   { weight: 3, arbitrary: fc.record({ do: fc.constant('add or remove' as const), id: fc.constantFrom(...IDS) }) },
   { weight: 2, arbitrary: fc.record({ do: fc.constant('fold or unfold' as const), id: fc.constantFrom('a' as const, 'b' as const) }) },
-);
+];
+
+const uniform = fc.array(fc.oneof(...steps), { minLength: 3, maxLength: 25 });
+/** A subset per run, so some runs only move focus and change data, with nothing to reset them. */
+const swarm = fc
+  .subarray(steps, { minLength: 1 })
+  .chain((subset) => fc.array(fc.oneof(...subset), { minLength: 3, maxLength: 25 }));
 
 const toggled = <T,>(list: readonly T[], item: T) => (list.includes(item) ? list.filter((at) => at !== item) : [...list, item]);
 
@@ -137,16 +143,27 @@ describe('roving focus', () => {
     expect(document.activeElement).toBe(getByLabelText('search'));
   });
 
-  it.each(Object.keys(LISTS))('%s keeps one tab stop, and moves focus only when asked', (name) => {
-    fc.assert(
-      fc.property(fc.array(step, { minLength: 3, maxLength: 25 }), (steps) => {
-        try {
-          run(LISTS[name]!, steps);
-        } finally {
-          cleanup();
-        }
-      }),
-      { numRuns: NUM_RUNS },
-    );
-  }, TIMEOUT);
+  describe.each([['uniform', uniform], ['swarm', swarm]] as const)('under a %s mix', (_, sequence) => {
+    it.each(Object.keys(LISTS))('%s keeps one tab stop, and moves focus only when asked', (name) => {
+      fc.assert(
+        fc.property(sequence, (drawn) => {
+          try {
+            run(LISTS[name]!, drawn);
+          } finally {
+            cleanup();
+          }
+        }),
+        { numRuns: NUM_RUNS },
+      );
+    }, TIMEOUT);
+  });
+
+  it('keeps the tab stop with focus on an item whose id is empty', () => {
+    const node = (id: string) => ({ id, requests: 1, errors: 0, avgDuration: 1 });
+    const { container } = render(<ServiceMap defaultSelectedId="b" graph={{ nodes: [node(''), node('b')], edges: [] }} />);
+    const items = [...container.querySelectorAll<SVGElement>(LISTS.ServiceMap!.items)];
+    act(() => items.find((item) => item.getAttribute('data-service') === 'b')!.focus());
+    fireEvent.keyDown(document.activeElement!, { key: 'Home' });
+    expect(document.activeElement?.getAttribute('tabindex')).toBe('0');
+  });
 });

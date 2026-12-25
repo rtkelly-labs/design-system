@@ -198,7 +198,7 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
   // Roving tabindex over the boxes, in layer order.
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [hoveredEdge, setHoveredEdge] = useState<string | null>(null);
-  const { tabStop, moveTo, itemProps } = useRovingFocus<SVGGElement>((activeId) => activeId && placedById.has(activeId) ? activeId : (selectedId ?? layout.nodes[0]?.id ?? null));
+  const { tabStop, moveTo, itemProps } = useRovingFocus<SVGGElement>((activeId) => activeId !== null && placedById.has(activeId) ? activeId : (selectedId ?? layout.nodes[0]?.id ?? null));
 
   const layerNodes = useMemo(() => {
     const layers: ServiceGraphLayoutNode[][] = Array.from({ length: layout.layers }, () => []);

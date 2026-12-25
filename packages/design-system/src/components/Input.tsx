@@ -176,11 +176,14 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
         props spread through it are a type error. The two sets are merged, not
         spread one over the other: a caller's `onChange` or `onBlur` used to
         replace the field's own, which then never saw the control as dirty,
-        filled or touched. The ref goes to `Field.Control`, which merges it.
+        filled or touched. The ref goes to `Field.Control`, which merges it, and
+        so does the value, which it compares with the first one to know dirty.
       */}
       <BaseField.Control
         ref={ref}
         id={id}
+        value={props.value}
+        defaultValue={props.defaultValue}
         data-slot="field-control"
         render={(controlProps) => (
           <textarea

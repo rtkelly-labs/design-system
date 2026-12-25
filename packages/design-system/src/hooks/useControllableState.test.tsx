@@ -1,4 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
+import { useLayoutEffect, useRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { useControllableState } from './useControllableState';
 
@@ -36,5 +37,18 @@ describe('useControllableState', () => {
     set('next');
     expect(onChange).not.toHaveBeenCalled();
     expect(latest).toHaveBeenCalledWith('next');
+  });
+
+  it('calls the latest from a layout effect of the same render', () => {
+    const calls: string[] = [];
+    const { rerender } = renderHook(({ name }) => {
+      // Before the hook, so this effect runs before any the hook has.
+      const set = useRef<(next: string) => void>(undefined);
+      useLayoutEffect(() => set.current?.('next'), [name]);
+      const [, setValue] = useControllableState('value', 'value', () => calls.push(name));
+      useLayoutEffect(() => { set.current = setValue; });
+    }, { initialProps: { name: 'first' } });
+    rerender({ name: 'second' });
+    expect(calls).toEqual(['second']);
   });
 });

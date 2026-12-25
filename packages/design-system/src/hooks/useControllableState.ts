@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useInsertionEffect, useRef, useState } from 'react';
 
 /**
  * A value that is controlled when the prop is defined, and owned here otherwise.
@@ -23,7 +23,9 @@ export function useControllableState<Value, Next extends Value = Value>(
 ): [Value, (next: Next) => void] {
   const [owned, setOwned] = useState(initial);
   const latest = useRef(onChange);
-  useEffect(() => {
+  // The earliest effect there is, so a layout effect that calls the setter, above
+  // or below this component, already reaches the callback of the same render.
+  useInsertionEffect(() => {
     latest.current = onChange;
   });
   const controlled = value !== undefined;

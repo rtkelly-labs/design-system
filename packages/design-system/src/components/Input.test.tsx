@@ -143,6 +143,25 @@ describe('TextArea', () => {
     expect(field.hasAttribute('data-focused')).toBe(false);
   });
 
+  it('is no longer dirty when a controlled value goes back', () => {
+    const ui = (value: string) => <TextArea label="Notes" value={value} onChange={() => {}} />;
+    const { rerender } = render(ui('saved'));
+    const field = screen.getByLabelText('Notes');
+    rerender(ui('edited'));
+    expect(field.hasAttribute('data-dirty')).toBe(true);
+    rerender(ui('saved'));
+    expect(field.hasAttribute('data-dirty')).toBe(false);
+    expect(field).toHaveProperty('value', 'saved');
+  });
+
+  it('starts from a default value', () => {
+    render(<TextArea label="Notes" defaultValue="draft" />);
+    const field = screen.getByLabelText('Notes');
+    expect(field).toHaveProperty('value', 'draft');
+    expect(field.hasAttribute('data-filled')).toBe(true);
+    expect(field.hasAttribute('data-dirty')).toBe(false);
+  });
+
   it('forwards textarea attributes', () => {
     render(<TextArea label="Notes" rows={7} />);
 
