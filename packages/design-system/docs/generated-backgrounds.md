@@ -19,3 +19,4 @@ background is a backdrop on Midnight, before and after.
 | `spiral-warp` | Kept | Loose dashes that scattered in the middle. The lattice being dragged never showed. | Unbroken rules wound into a whirlpool that tightens and lets go. | 0.66% → 0% |
 | `void-field` | Kept | Ragged dashes, with specks left inside the cavities. | Whole vertical lines cut exactly at each cavity's edge and thickened around its lip. Works on paper, which it did not. | 2.05% → 0% |
 | `weave` | Kept | Torn at every crossing: the patches that made a band pass over did not line up with the band. | Bands of thread, left out where they go under. Nothing is painted over, and it draws in 3 strokes and not 231. | 33.12% → 0% |
+| `cell-mask` | Kept | Boxes with rounded corners stood in for discs, and in motion shrank to slivers. | Real discs, cut by the window, waxing and waning across the wall like phases of the moon. | 1.93% → 0% |
