@@ -13,6 +13,7 @@ import {
 } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import {
+  isValidElement,
   useId,
   useLayoutEffect,
   useMemo,
@@ -44,6 +45,12 @@ export interface Column<T> {
   accessor: keyof T | ((row: T) => ReactNode);
   className?: string;
   enableSorting?: boolean;
+  /**
+   * What the column sorts by, when that is not the text of the cell: a date
+   * shown as "2h ago", a status shown as an icon. A cell drawn by a component
+   * that takes its text as a prop cannot be read, so without this the column
+   * has no sort control.
+   */
   sortValue?: (row: T) => any;
   /**
    * The column that names each row — a hostname, a branch. Its body cells
@@ -51,6 +58,35 @@ export interface Column<T> {
    * while moving across. On a TanStack `ColumnDef`, set `meta.rowHeader`.
    */
   rowHeader?: boolean;
+}
+
+/**
+ * The text of a rendered cell, read through any depth of elements. A lone
+ * number stays a number, so it sorts as one. `undefined` when there is an
+ * element but no text to be found in it: `<Status value="ok" />` draws its
+ * text where this cannot see it.
+ */
+function cellText(node: ReactNode): string | number | undefined {
+  if (typeof node === 'string' || typeof node === 'number') return node;
+  if (Array.isArray(node)) {
+    const parts = node.map(cellText).filter((part) => part !== undefined && part !== '');
+    if (parts.length) return parts.length === 1 ? parts[0] : parts.join('');
+    return node.some((child) => isValidElement(child)) ? undefined : '';
+  }
+  if (!isValidElement<{ children?: ReactNode }>(node)) return '';
+  const text = cellText(node.props.children);
+  return text === '' ? undefined : text;
+}
+
+function sortKey<T>(column: Column<T>, row: T) {
+  if (column.sortValue) return column.sortValue(row);
+  return typeof column.accessor === 'function' ? cellText(column.accessor(row)) : row[column.accessor];
+}
+
+/** A header offers a sort only if pressing it can do something. */
+function isSortable<T>(column: Column<T>, rows: readonly T[] = []): boolean {
+  if (column.sortValue || typeof column.accessor !== 'function' || !rows.length) return true;
+  return rows.some((row) => sortKey(column, row) !== undefined);
 }
 
 interface DataTableColumnMeta {
@@ -240,23 +276,8 @@ export function DataTable<T>({
       return {
         id: typeof legacy.accessor === 'string' ? legacy.accessor : legacy.header,
         header: legacy.header,
-        enableSorting: legacy.enableSorting ?? true,
-        accessorFn: (row: T) => {
-          if (legacy.sortValue) {
-            return legacy.sortValue(row);
-          }
-          if (typeof legacy.accessor === 'function') {
-            const res = legacy.accessor(row);
-            if (res && typeof res === 'object' && 'props' in (res as any)) {
-              const children = (res as any).props?.children;
-              if (typeof children === 'string' || typeof children === 'number') {
-                return children;
-              }
-            }
-            return typeof res === 'string' || typeof res === 'number' ? res : '';
-          }
-          return row[legacy.accessor];
-        },
+        enableSorting: (legacy.enableSorting ?? true) && isSortable(legacy, data),
+        accessorFn: (row: T) => sortKey(legacy, row) ?? '',
         cell: (info: any) => {
           if (typeof legacy.accessor === 'function') {
             return legacy.accessor(info.row.original);
@@ -269,7 +290,7 @@ export function DataTable<T>({
         },
       } as ColumnDef<T, any>;
     });
-  }, [columns]);
+  }, [columns, data]);
 
   // `pageSize` used to switch the pagination model on and nothing else, so
   // TanStack's default of 10 applied whatever was asked for (#276). It is read

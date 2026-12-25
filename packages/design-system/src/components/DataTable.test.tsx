@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-table';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DataTable } from './DataTable';
 
@@ -401,6 +402,35 @@ describe('DataTable semantics', () => {
     expect(screen.getByRole('button', { name: 'Name', description: 'Remove sort' })).toBe(button);
     fireEvent.click(button);
     expect(sortStates()).toEqual([null, null]);
+  });
+
+  describe('a column drawn by a function', () => {
+    const Status = ({ value }: { value: string }) => <b>{value}</b>;
+    const shown = () => screen.getAllByRole('row').slice(1).map((row) => row.textContent);
+    const table = (accessor: (row: TestItem) => ReactNode, sortValue?: (row: TestItem) => string) =>
+      render(<DataTable columns={[{ header: 'Name', accessor, sortValue }]} data={testData} />);
+
+    it.each<[string, (row: TestItem) => ReactNode]>([
+      ['text', (row) => row.name],
+      ['text in an element', (row) => <b>{row.name}</b>],
+      ['text in nested elements', (row) => <a href="/x"><b>{row.name}</b></a>],
+      ['text beside other text', (row) => <b>{row.name}: {row.count}</b>],
+    ])('sorts by %s', (_, accessor) => {
+      table(accessor);
+      fireEvent.click(screen.getByRole('button', { name: 'Name' }));
+      expect(shown().map((text) => text?.slice(0, 4))).toEqual(['Alph', 'Beta', 'Zeta']);
+    });
+
+    it('offers no sort for a cell whose text it cannot read', () => {
+      table((row) => <Status value={row.name} />);
+      expect(screen.queryByRole('button')).toBeNull();
+    });
+
+    it('sorts that cell by sortValue', () => {
+      table((row) => <Status value={row.name} />, (row) => row.name);
+      fireEvent.click(screen.getByRole('button', { name: 'Name' }));
+      expect(shown()).toEqual(['Alpha', 'Beta', 'Zeta']);
+    });
   });
 
   it('renders no sort button where sorting is off', () => {
