@@ -33,8 +33,14 @@ describe('Fluid', () => {
     expect(at(0.6)).toBeGreaterThan(at(0.2));
   });
 
+  it('is slight by default, even held and pulled hard', () => {
+    const fluid = pulled(FLUID, 5000);
+    expect(offset(fluid, 640, 360)).toBeGreaterThan(4);
+    for (let x = 0; x <= 1280; x += 40) for (let y = 0; y <= 720; y += 40) expect(offset(fluid, x, y)).toBeLessThan(75);
+  });
+
   it('curls: what is beside the pull goes back the other way', () => {
-    const fluid = pulled();
+    const fluid = pulled({ strength: 0.5, reach: 150, settle: 3 });
     const beside = [500, 560, 620, 680].flatMap((x) => [140, 180, 540, 580].map((y) => fluid.move(x, y)[0] - x));
     expect(Math.min(...beside)).toBeLessThan(-0.5);
   });

@@ -10,15 +10,19 @@
 import type { Warp } from './warpPen';
 
 export interface FluidOptions {
-  /** How much of the pointer's speed the drawing takes, 0 to 1 (default 0.5). */
+  /** How much of the pointer's speed the drawing takes, 0 to 1 (default 0.2). */
   strength: number;
-  /** How far round the pointer it is felt, in frame units (default 150). */
+  /** How far round the pointer it is felt, in frame units (default 240). */
   reach: number;
-  /** Seconds until it is about back where it was (default 3). */
+  /** Seconds until it is about back where it was (default 5). */
   settle: number;
 }
 
-export const FLUID: FluidOptions = { strength: 0.5, reach: 150, settle: 3 };
+/**
+ * Broad, slight and slow: felt more than seen, so it can sit behind someone talking.
+ * For something to play with, about `{ strength: 0.5, reach: 150, settle: 3 }`.
+ */
+export const FLUID: FluidOptions = { strength: 0.2, reach: 240, settle: 5 };
 
 /** Markers across the frame. Swirls smaller than a cell or two of this are not worth their cost. */
 const COLS = 72;
@@ -30,7 +34,7 @@ const PASSING = 0.45;
 const HOLDING = 0.85;
 /** Rate at which neighbours pulled apart are evened out. Without it a hard drag crumples a line. */
 const EVENING = 6;
-/** Furthest anything is dragged, as a share of the reach. Past it a drawing is not recognisable. */
+/** Furthest anything is dragged at full strength, as a share of the reach. Past it a drawing is not recognisable. */
 const FURTHEST = 1.5;
 /** Under this, in frame units, a marker is home. */
 const HOME = 0.25;
@@ -78,14 +82,14 @@ export class Fluid implements Warp {
   }
 
   /** Runs for `dt` seconds. Says whether anything is still out of place. */
-  step(dt: number, held: boolean, { reach, settle }: FluidOptions): boolean {
+  step(dt: number, held: boolean, { strength, reach, settle }: FluidOptions): boolean {
     // Four and not three time constants, because the flow goes on carrying things off for a while.
     const pace = Math.max(0.05, settle) / 4;
     this.carryFlow(dt, Math.exp(-dt / (pace * 0.6)));
     this.takeOutSqueezing();
     this.even(this.offX, dt);
     this.even(this.offY, dt);
-    return this.carryMarkers(dt, Math.exp(-dt / (held ? pace * 4 : pace)), reach * FURTHEST);
+    return this.carryMarkers(dt, Math.exp(-dt / (held ? pace * 4 : pace)), reach * strength * FURTHEST);
   }
 
   /** Puts every marker home and stops the flow. */

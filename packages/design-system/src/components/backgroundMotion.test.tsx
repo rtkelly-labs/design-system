@@ -104,7 +104,7 @@ describe('an animated background', () => {
   it('tells the stage where the pointer is on it, and when it is held', async () => {
     const { container } = render(scene({ animated: false, fluid: { strength: 0.8 } }));
     await see(true);
-    expect(openShow.mock.calls[0]![1]).toMatchObject({ loops: false, fluid: { strength: 0.8, reach: 150, settle: 3 } });
+    expect(openShow.mock.calls[0]![1]).toMatchObject({ loops: false, fluid: { strength: 0.8, reach: 240, settle: 5 } });
     const box = container.querySelector('canvas')!.parentElement!;
     box.getBoundingClientRect = () => new DOMRect(100, 100, 200, 100);
     fireEvent(window, new MouseEvent('pointermove', { clientX: 20, clientY: 20 }));

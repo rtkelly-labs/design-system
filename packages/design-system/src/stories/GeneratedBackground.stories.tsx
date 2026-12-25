@@ -59,11 +59,11 @@ function WithPause(props: GeneratedBackgroundProps) {
 export const Animated: Story = { render: (args) => <WithPause {...args} /> };
 
 /**
- * Floating on a liquid. Move over it, or hold and drag. `strength`, `reach` and `settle` tune it.
+ * Floating on a liquid. Move over it, or hold and drag. `strength`, `reach` and `settle` tune it, and the default is slight.
  * It draws only while something is out of place, and not at all for a reader who asked for less motion.
  */
 export const FluidPointer: Story = {
-  args: { background: contourBackground, fluid: { strength: 0.5, reach: 150, settle: 3 } },
+  args: { background: contourBackground, fluid: true },
   render: (args) => <div className="touch-pan-y"><Backed {...args} /></div>,
 };
 

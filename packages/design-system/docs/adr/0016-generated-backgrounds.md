@@ -40,7 +40,8 @@ cannot blow up at any time step, on a grid 72 cells wide. The flow moves what th
 the pen, so no generator knows about it. A spring brings everything home, and then the canvas is the still again and
 nothing is drawn. It runs on the same stage, at 60 frames a second with a GPU and 30 without, because something that
 follows a hand shows its lag. Pressing open ground takes hold of
-the drawing; pressing a control or words does what it always does. The strength was chosen by eye.
+the drawing; pressing a control or words does what it always does. The default is broad, slight
+and slow, chosen by eye to sit behind someone talking.
 
 ## Why, in numbers
 

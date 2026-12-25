@@ -34,8 +34,8 @@ export interface GeneratedBackgroundProps extends Omit<HTMLAttributes<HTMLDivEle
   animated?: boolean;
   /**
    * Float the drawing on a liquid that the pointer stirs: passing over leaves a wake, and holding
-   * and dragging pulls it along. It drifts back, and draws nothing once it has. `true` for the
-   * defaults. For a finger to stir and still scroll the page, put `touch-pan-y` on the container.
+   * and dragging pulls it along. It drifts back, and draws nothing once it has. `true` is slight
+   * enough to sit behind a talk; a higher `strength` makes it something to play with. For a finger to stir and still scroll the page, put `touch-pan-y` on the container.
    */
   fluid?: boolean | Partial<FluidOptions>;
   /** Hold the frame it is on, and ignore the pointer. Motion that lasts needs a control that sets this. */
