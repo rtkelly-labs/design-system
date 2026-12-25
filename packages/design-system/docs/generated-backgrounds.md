@@ -25,3 +25,4 @@ background is a backdrop on Midnight, before and after.
 | `flow-lines` | Kept | Good, but chopped into dashes, and 482 strokes and 84 KB for it. | Each line is whole, with one pulse running along it. 3 strokes and 20 KB. | 1.51% → 0.51% |
 | `interference` | Kept | Wavy level rules, like three others here. Nothing in it looked like two sources. | Rings spreading from two points, and the bands they make between them. | 2.68% → 0.12% |
 | `resonance` | Kept | Rules tangled where the waves were tall. | Level rules shaken by a dozen sources, each held to what its neighbours leave room for. | 2.47% → 0.01% |
+| `ripple` | Kept | The sources wandered, and random dot sizes hid the rings. | Rings spread outward through a finer, even sheet of dots. | 2.26% → 0% |
