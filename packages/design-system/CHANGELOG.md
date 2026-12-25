@@ -21,6 +21,9 @@ choosing it steps into a landing page holding its pages and whatever the applica
 about the application are its footer: a status bar with a mouse on a wide screen, one control in the
 bottom left for touch or with `footer="corner"`. `AppShell` is unchanged.
 
+`TableOfContents` and `useActiveHeading` follow the page when an element scrolls and not the window, as in
+`IndexShell`. Before, the last heading was always marked.
+
 **Capitals are now a statement or a stamp**, and everything else is in sentence case
 ([ADR 0015](./docs/adr/0015-capitals-are-a-statement-or-a-stamp.md)). Page titles, tags, statuses, column headings and the small label over
 a group keep them. Section headings, card and dialog titles, buttons, tabs, navigation, field labels, figure
