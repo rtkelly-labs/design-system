@@ -156,7 +156,7 @@ const shell = recipe({
       + 'text-content-secondary underline-offset-4 hover:text-content-primary hover:underline',
     landingTitle:
       'mx-3 mt-2 mb-3 font-display text-4xl leading-none font-bold text-content-primary sm:text-5xl',
-    landingLink: 'flex items-center justify-between gap-3 text-content-primary no-underline underline-offset-8 hover:underline',
+    landingLink: 'flex items-center justify-between gap-3 text-content-primary no-underline',
     // One column with a rule to a row, so a note at the far end stays with its page.
     landingList: 'm-0 list-none p-0 [&>li]:mx-3 [&>li]:border-b [&>li]:border-edge-subtle [&_a]:-mx-3 [&_a]:w-auto',
     overview: 'mt-8 px-3',
@@ -208,6 +208,8 @@ const shell = recipe({
         corner: 'bg-accent-primary before:bg-accent-primary',
         heading: 'bg-accent-primary',
         hatch: 'border-accent-primary text-accent-primary',
+        // The hatched rule is already under the title, so it answers in colour and not with an underline.
+        landingLink: 'hover:text-accent-primary',
         inside: 'border-accent-primary',
         entry: 'aria-[current=page]:text-accent-primary aria-[current=true]:text-accent-primary hover:bg-accent-primary focus-visible:bg-accent-primary',
       },
@@ -215,6 +217,7 @@ const shell = recipe({
         corner: 'bg-accent-secondary before:bg-accent-secondary',
         heading: 'bg-accent-secondary',
         hatch: 'border-accent-secondary text-accent-secondary',
+        landingLink: 'hover:text-accent-secondary',
         inside: 'border-accent-secondary',
         entry: 'aria-[current=page]:text-accent-secondary aria-[current=true]:text-accent-secondary hover:bg-accent-secondary focus-visible:bg-accent-secondary',
       },
@@ -222,6 +225,7 @@ const shell = recipe({
         corner: 'bg-accent-tertiary before:bg-accent-tertiary',
         heading: 'bg-accent-tertiary',
         hatch: 'border-accent-tertiary text-accent-tertiary',
+        landingLink: 'hover:text-accent-tertiary',
         inside: 'border-accent-tertiary',
         entry: 'aria-[current=page]:text-accent-tertiary aria-[current=true]:text-accent-tertiary hover:bg-accent-tertiary focus-visible:bg-accent-tertiary',
       },
@@ -586,7 +590,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
                     href={landing.section.href}
                     current={landing.section.id === activeId}
                     data-slot="index-shell-item"
-                    className={styles.landingLink()}
+                    className={shell({ open, accent: landing.group.accent }).landingLink()}
                     onClick={choose}
                   >
                     {landing.section.label}
