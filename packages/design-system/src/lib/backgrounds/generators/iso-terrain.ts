@@ -1,59 +1,63 @@
-import { cube, isoCell } from '../iso';
-import { intRange, lerp, noise, range, seeded, TAU } from '../kit';
+import { type Cube, drawCubes, isoCell, isoField } from '../iso';
+import { clamp, intRange, lerp, noise, range, seeded, TAU } from '../kit';
 import { defineBackground } from '../types';
 
-const elevation = (x: number, y: number, seed: number): number =>
-  noise(x, y, seed) * 0.68 + noise(x * 2.1 + 11.3, y * 2.1 + 7.7, seed) * 0.32;
+const LEVELS = 6;
 
 export const isoTerrainBackground = defineBackground({
   name: 'iso-terrain',
   label: 'Iso Terrain',
-  description: 'Cubes on rolling ground, high ones bright.',
+  description: 'Rolling ground built of columns, from edge to edge, the high ones catching the light.',
   family: 'isometric',
-  pace: 0.8,
-  strokeWidth: 1.5,
-  weight: { backdrop: { dark: 0.9, light: 0.45 }, art: { dark: 1, light: 0.5 } },
+  pace: 0.35,
+  strokeWidth: 1,
+  weight: { backdrop: { dark: 0.8, light: 0.7 }, art: { dark: 1, light: 0.85 } },
   sample: (o) => {
     const rng = seeded(o.seed);
-    const cols = Math.round(lerp(8, 12, o.density));
-    const rows = Math.round(lerp(10, 15, o.density));
-    const ox = range(rng, -60, 60);
-    const oy = range(rng, -60, 60);
-    const seed = intRange(rng, 1, 9999);
-    const turns = intRange(rng, 1, 2);
-    const columns: { col: number; row: number; x: number; y: number; rest: number }[] = [];
-    for (let row = 0; row < rows; row++) {
-      for (let col = 0; col < cols; col++) {
-        const x = ox + col * 0.4;
-        const y = oy + row * 0.4;
-        columns.push({ col, row, x, y, rest: elevation(x, y, seed) });
-      }
-    }
-    return { columns: columns.sort((a, b) => a.row + a.col - (b.row + b.col)), seed, turns };
+    const cell = isoCell(lerp(108, 58, o.density));
+    const tall = cell.halfWidth * 4.6;
+    return {
+      cell,
+      tall,
+      field: isoField(o.width, o.height, cell.halfWidth, cell.halfHeight, tall),
+      seed: intRange(rng, 1, 9999),
+      ox: range(rng, -60, 60),
+      oy: range(rng, -60, 60),
+    };
   },
   // The ground is read round a circle in the noise, so it rolls without repeating and still closes.
-  draw: (pen, { columns, seed, turns }, t, o) => {
-    const cell = isoCell(lerp(78, 42, o.density));
-    const ox = 0.9 * Math.cos(t * TAU * turns) - 0.9;
-    const oy = 0.9 * Math.sin(t * TAU * turns);
-    for (const c of columns) {
-      const n = elevation(c.x + ox, c.y + oy, seed);
-      cube(
-        pen,
-        cell,
-        o.width / 2 + (c.col - c.row) * cell.halfWidth,
-        o.height * 0.2 + (c.col + c.row) * cell.halfHeight,
-        lerp(0.08, 1.95, n) * cell.unit,
-        {
-          faceTone: c.rest,
-          faceTint: 0.04 + 0.11 * c.rest,
-          capTone: n,
-          capAlpha: 0.12 + 0.72 * n * n,
-          edgeTone: n,
-          edgeAlpha: 0.3 + 0.4 * n,
-          edgeWidth: o.strokeWidth,
-        },
-      );
-    }
+  draw: (pen, { cell, tall, field, seed, ox, oy }, t, o) => {
+    const dx = ox + 0.9 * Math.cos(t * TAU);
+    const dy = oy + 0.9 * Math.sin(t * TAU);
+    const inks = Array.from({ length: LEVELS }, (_, i) => {
+      const u = i / (LEVELS - 1);
+      return { tone: u, left: 0.05 + 0.1 * u, right: 0.02 + 0.03 * u, cap: 0.08 + 0.5 * u ** 1.6, edge: 0.18 + 0.25 * u, edgeWidth: o.strokeWidth };
+    });
+    const highs = field.map((plots) =>
+      plots.map(({ col, row }) => {
+        const n = noise(dx + col * 0.2, dy + row * 0.2, seed) * 0.75 + noise(dx + col * 0.48, dy - row * 0.48, seed + 31) * 0.25;
+        return clamp((n - 0.18) / 0.62, 0, 0.999);
+      }),
+    );
+    field.forEach((plots, d) => {
+      const front = highs[d + 1];
+      const cubes: Cube[] = [];
+      plots.forEach(({ x, y }, i) => {
+        const high = highs[d]![i]!;
+        const height = high * tall;
+        if (y - height - 2 * cell.halfHeight > o.height || x + cell.halfWidth < 0 || x - cell.halfWidth > o.width) return;
+        // The two plots in front stand half a step down, and hide this one's sides up to their own height.
+        const shows = (at: number): number => height - (front?.[at] ?? 0) * tall;
+        cubes.push({
+          x,
+          y,
+          height,
+          level: Math.floor(high * LEVELS),
+          leftShows: shows(d % 2 ? i : i - 1),
+          rightShows: shows(d % 2 ? i + 1 : i),
+        });
+      });
+      drawCubes(pen, cell, cubes, inks);
+    });
   },
 });
