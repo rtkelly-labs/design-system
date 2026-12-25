@@ -1,7 +1,6 @@
 import { createEvent, fireEvent, render, screen, within } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 import { Checkbox } from './Checkbox';
 import { ErrorSummary } from './ErrorSummary';
@@ -290,31 +289,6 @@ describe('ErrorSummary', () => {
   });
 
   describe('component contract', () => {
-    it('forwards its ref to the region', () => {
-      const ref = createRef<HTMLElement>();
-      render(<ErrorSummary ref={ref} errors={ERRORS} />);
-
-      expect(ref.current).toBe(summary());
-    });
-
-    it('merges a caller class and style, and spreads other props', () => {
-      render(
-        <ErrorSummary
-          errors={ERRORS}
-          className="mb-8"
-          style={{ maxWidth: '40rem' }}
-          data-testid="summary"
-          id="form-errors"
-        />,
-      );
-
-      expect(summary().className).toContain('mb-8');
-      expect(summary().className).toContain('border-intent-danger');
-      expect(summary().style.maxWidth).toBe('40rem');
-      expect(summary().dataset.testid).toBe('summary');
-      expect(summary().id).toBe('form-errors');
-    });
-
     it('holds no copy of any one form in its implementation', () => {
       const source = readFileSync(path.join(__dirname, 'ErrorSummary.tsx'), 'utf8');
       const code = source

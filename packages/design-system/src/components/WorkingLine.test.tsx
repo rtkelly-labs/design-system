@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react';
-import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 import { WorkingLine } from './WorkingLine';
 
@@ -51,12 +50,5 @@ describe('WorkingLine', () => {
     for (const slot of ['working-line-mark', 'working-line-phase', 'working-line-elapsed']) {
       expect(container.querySelector(`[data-slot="${slot}"]`), slot).not.toBeNull();
     }
-  });
-
-  it('forwards its ref and props', () => {
-    const ref = createRef<HTMLDivElement>();
-    render(<WorkingLine ref={ref} phase="x" data-testid="line" />);
-    expect(ref.current?.dataset.slot).toBe('working-line');
-    expect(screen.getByTestId('line')).toBe(ref.current);
   });
 });

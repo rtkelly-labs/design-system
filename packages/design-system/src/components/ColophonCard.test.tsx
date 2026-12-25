@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react';
-import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 import { ColophonCard } from './ColophonCard';
 
@@ -33,20 +32,6 @@ describe('ColophonCard', () => {
     const sourceLink = screen.getByText('SOURCE').closest('a');
     expect(sourceLink?.getAttribute('href')).toBe('https://github.com/test');
     expect(sourceLink?.getAttribute('target')).toBe('_blank');
-  });
-
-  it('forwards ref to root aside element', () => {
-    const ref = createRef<HTMLElement>();
-    render(<ColophonCard ref={ref} authorName="REF" />);
-    expect(ref.current).toBeInstanceOf(HTMLElement);
-    expect(ref.current?.tagName).toBe('ASIDE');
-  });
-
-  it('merges caller className', () => {
-    const { container } = render(
-      <ColophonCard className="opacity-50" />,
-    );
-    expect(container.firstElementChild?.className).toContain('opacity-50');
   });
 
   it('emits no palette-pinned class', () => {

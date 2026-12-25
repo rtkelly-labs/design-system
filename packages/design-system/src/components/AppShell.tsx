@@ -1,18 +1,9 @@
 'use client';
 
-import {
-  createContext,
-  forwardRef,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import { createContext, forwardRef, useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
 import type { ElementType, HTMLAttributes, ReactNode } from 'react';
 import { Menu as MenuIcon } from 'lucide-react';
+import { useControllableState } from '../hooks/useControllableState';
 import { recipe } from '../lib/recipe';
 import { shapeClass } from '../lib/shape';
 import { Button } from './Button';
@@ -145,32 +136,13 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
   ref,
 ) {
   const styles = shell();
-  const [ownOpen, setOwnOpen] = useState(defaultSidebarOpen);
-  const open = sidebarOpen ?? ownOpen;
+  const [open, setSidebarOpen] = useControllableState(sidebarOpen, defaultSidebarOpen, onSidebarOpenChange);
   const wide = useSyncExternalStore(subscribeToWidth, isWide, isWideOnServer);
   const hasSidebar = sidebar != null && sidebar !== false;
   // One derived value, read everywhere: the drawer, the toggle's
   // `aria-expanded` and the context all ask the same question of the same
   // inputs, so they cannot disagree about whether the drawer is showing.
   const drawerOpen = hasSidebar && open && !wide;
-
-  // The latest callback, read at call time, so `setSidebarOpen` keeps one
-  // identity for as long as the shell is controlled the same way — a caller
-  // passing an inline arrow would otherwise re-run the effect below on every
-  // render and report the same close over and over.
-  const onChange = useRef(onSidebarOpenChange);
-  useEffect(() => {
-    onChange.current = onSidebarOpenChange;
-  });
-  const controlled = sidebarOpen !== undefined;
-
-  const setSidebarOpen = useCallback(
-    (next: boolean) => {
-      if (!controlled) setOwnOpen(next);
-      onChange.current?.(next);
-    },
-    [controlled],
-  );
 
   // Widening past the breakpoint with the drawer open closes it, rather than
   // leaving it to reappear the next time the window narrows.

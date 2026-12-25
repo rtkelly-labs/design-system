@@ -98,6 +98,19 @@ such file existed. Note it runs before `pnpm build`, so `dist/` is asserted to b
 *declared*, not to be present.
 
 
+## 📐 Conformance
+
+`src/conformance/` checks, once for every exported component, what a caller relies on to compose with
+it: a ref reaches the root, so do extra props, a class (which wins over the component's own) and a
+style, all on one element; React has nothing to say about it under `StrictMode`; and the server's
+markup hydrates. Components are found by `analyse()` and rendered from their own stories, so a new
+one is covered when it is exported.
+
+**Do not write those tests again in a component's file.** Its file is for what only it does. A part
+(`MenuItem`, `TabsPanel`) is not covered, because it needs its parent; test its ref and class where
+it matters. `KNOWN_GAPS` lists what does not hold yet. It only shrinks: a fixed component fails until
+its entry goes, and a new one does not get an entry.
+
 ## 🎲 Model-based tests
 
 `*.model.test.tsx` files check an interactive component against a small model
@@ -106,7 +119,8 @@ action is applied twice: to the rendered component through Testing Library,
 and to a plain-data model. After every step the test checks that the DOM says
 what the model says. A failure shrinks to the shortest sequence that still
 fails and prints it, so it reads as a reproduction rather than a seed.
-`FilterBar` and `Menu` have one.
+`FilterBar` and `Menu` have one, and
+`useRovingFocus` has one that runs against every component built on it.
 
 Write one when a component is a state machine the example tests can only
 sample: several keys, an edit mode, controlled and uncontrolled ownership.

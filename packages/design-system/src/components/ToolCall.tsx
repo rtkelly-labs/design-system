@@ -3,6 +3,7 @@
 import { Collapsible } from '@base-ui/react/collapsible';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { Children, cloneElement, forwardRef, isValidElement, useId, useMemo, useRef, useState, type HTMLAttributes, type ReactElement, type ReactNode } from 'react';
+import { useControllableState } from '../hooks/useControllableState';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { recipe } from '../lib/recipe';
 import { formatTraceDuration, type TraceSpan } from '../lib/trace';
@@ -172,8 +173,7 @@ export const ToolCall = forwardRef<HTMLDivElement, ToolCallProps>(function ToolC
   { name, summary, status, startedAt, endedAt, duration, now, args, result, error, onRetry, open, defaultOpen = false, onOpenChange, maxLines = 12, still = false, className, ...props },
   ref,
 ) {
-  const [ownOpen, setOwnOpen] = useState(defaultOpen);
-  const isOpen = open ?? ownOpen;
+  const [isOpen, setOpen] = useControllableState(open, defaultOpen, onOpenChange);
   const styles = toolCall({ status, open: isOpen });
   const elapsed = toolCallDuration({ status, startedAt, endedAt, duration, now });
   const time = elapsed === undefined ? '' : formatTraceDuration(elapsed);
@@ -182,10 +182,7 @@ export const ToolCall = forwardRef<HTMLDivElement, ToolCallProps>(function ToolC
     <Collapsible.Root
       ref={ref}
       open={isOpen}
-      onOpenChange={(next) => {
-        if (open === undefined) setOwnOpen(next);
-        onOpenChange?.(next);
-      }}
+      onOpenChange={setOpen}
       data-slot="tool-call"
       data-status={status}
       {...props}
@@ -295,20 +292,15 @@ export const ToolCallGroup = forwardRef<HTMLDivElement, ToolCallGroupProps>(func
   { children, open, defaultOpen = true, onOpenChange, className, ...props },
   ref,
 ) {
-  const [ownOpen, setOwnOpen] = useState(defaultOpen);
-  const isOpen = open ?? ownOpen;
+  const [isOpen, setOpen] = useControllableState(open, defaultOpen, onOpenChange);
   const listId = useId();
   const calls = Children.toArray(children).filter((child): child is ReactElement<ToolCallProps> => isValidElement<ToolCallProps>(child));
   const summary = describeToolCalls(calls.map((call) => call.props));
   const styles = toolCallGroup();
-  const toggle = () => {
-    if (open === undefined) setOwnOpen(!isOpen);
-    onOpenChange?.(!isOpen);
-  };
 
   return (
     <div ref={ref} data-slot="tool-call-group" {...props} className={styles.root({ className })}>
-      <button type="button" aria-expanded={isOpen} aria-controls={listId} onClick={toggle} data-slot="tool-call-group-trigger" className={styles.trigger()}>
+      <button type="button" aria-expanded={isOpen} aria-controls={listId} onClick={() => setOpen(!isOpen)} data-slot="tool-call-group-trigger" className={styles.trigger()}>
         <span aria-hidden="true">{isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}</span>
         {summary.running ? <Spinner size="sm" label="" aria-hidden="true" /> : null}
         <span>{summary.count} tool {summary.count === 1 ? 'call' : 'calls'}</span>

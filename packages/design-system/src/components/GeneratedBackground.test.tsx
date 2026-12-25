@@ -1,5 +1,4 @@
 import { render } from '@testing-library/react';
-import { createRef } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
@@ -32,12 +31,5 @@ describe('GeneratedBackground', () => {
   it('never goes past full strength', () => {
     const { container } = render(<GeneratedBackground background={dotGridBackground} use="art" brightness={4} />);
     expect((container.firstElementChild as HTMLElement).style.getPropertyValue('--background-dark')).toBe('1');
-  });
-
-  it('passes on its ref, class and attributes', () => {
-    const ref = createRef<HTMLDivElement>();
-    render(<GeneratedBackground ref={ref} background={dotGridBackground} className="rotate-1" data-testid="x" />);
-    expect([...ref.current!.classList]).toEqual(expect.arrayContaining(['rotate-1', 'absolute']));
-    expect(ref.current?.dataset.testid).toBe('x');
   });
 });
