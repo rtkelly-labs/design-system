@@ -9,7 +9,6 @@ import {
   ErrorSummary,
   Fieldset,
   Input,
-  NoteBlock,
   Radio,
   RadioGroup,
   Select,
@@ -198,7 +197,7 @@ export default function RepositorySettings() {
               {(titleId) => (
                 <Fieldset aria-labelledby={titleId} className="gap-6">
                   <Input id={id('name')} name="name" label="Repository name" required value={values.name} onChange={(e) => set('name', e.target.value)} error={errorFor('name')} helperText="Renaming redirects old links, but not clones" />
-                  <TextArea id={id('description')} name="description" label="Description (optional)" rows={3} value={values.description} onChange={(e) => set('description', e.target.value)} error={errorFor('description')} helperText={`${values.description.length} of 120 characters`} />
+                  <TextArea id={id('description')} name="description" label="Description (optional)" rows={2} value={values.description} onChange={(e) => set('description', e.target.value)} error={errorFor('description')} helperText={`${values.description.length} of 120 characters`} />
                   <Input id={id('website')} name="website" type="url" label="Website (optional)" placeholder="https://" value={values.website} onChange={(e) => set('website', e.target.value)} error={errorFor('website')} />
                   <Select id={id('branch')} name="branch" label="Default branch" options={BRANCHES} value={values.branch} onValueChange={(v) => set('branch', v)} helperText="Pull requests and clones start here" />
                 </Fieldset>
@@ -216,9 +215,9 @@ export default function RepositorySettings() {
                       ))}
                     </div>
                   </RadioGroup>
-                  <NoteBlock type="important" title="Large repositories">
-                    Repositories over 5 GB cannot change visibility without support. Archive the history first.
-                  </NoteBlock>
+                  <p className="m-0 font-sans text-sm text-content-secondary">
+                    Over 5 GB, support has to make the change. Archive the history first.
+                  </p>
                 </div>
               )}
             </SettingGroup>
@@ -261,7 +260,7 @@ export default function RepositorySettings() {
         <TabsPanel value="keys" keepMounted>
           <ApiKeys />
         </TabsPanel>
-        <TabsPanel value="danger" keepMounted className="pt-10">
+        <TabsPanel value="danger" keepMounted>
           <DangerZone />
         </TabsPanel>
       </Tabs>

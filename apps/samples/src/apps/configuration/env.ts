@@ -14,3 +14,6 @@ export function parseEnv(text: string): { name: string; value: string }[] {
     return [{ name: match[1] ?? '', value: QUOTED.exec(written)?.[2] ?? written.replace(/(?:^|\s+)#.*$/, '') }];
   });
 }
+
+/** Whether a name says its value should not be on screen: `API_TOKEN` does, `PUBLIC_KEY` does not. */
+export const isSecret = (name: string): boolean => /(^|_)(SECRET|TOKEN|PASSWORD|KEY)$/i.test(name) && !/(^|_)(PUBLIC|PUBLISHABLE)_/i.test(name);

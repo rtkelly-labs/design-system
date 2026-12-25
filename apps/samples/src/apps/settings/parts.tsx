@@ -2,22 +2,12 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Button, ButtonGroup, Switch, cn, useOptionalToast } from '@rtkelly-labs/design-system';
+import { Button, ButtonGroup, Switch, useOptionalToast } from '@rtkelly-labs/design-system';
 
 /**
  * Pieces the settings examples share. None of these exist in the package; each
  * is recorded as a gap in the evaluation findings (SAVE-BAR, COPY, SETTING-ROW).
  */
-
-/** A section heading with a lede, the unit a long settings page is cut into. */
-export function SectionHead({ title, children }: { title: string; children?: ReactNode }) {
-  return (
-    <header className="flex flex-col gap-1 border-b-2 border-edge-strong pb-3">
-      <h2 className="m-0 font-display text-2xl font-bold text-content-primary">{title}</h2>
-      {children ? <p className="m-0 font-sans text-sm text-content-secondary">{children}</p> : null}
-    </header>
-  );
-}
 
 /**
  * One group of settings: its name and its reason on the left, its controls on
@@ -27,20 +17,17 @@ export function SectionHead({ title, children }: { title: string; children?: Rea
 export function SettingGroup({
   title,
   lede,
-  wide,
   children,
 }: {
   title: string;
   lede: string;
-  /** Controls that need the whole width, a table for one, go under the title. */
-  wide?: boolean;
   children: (titleId: string) => ReactNode;
 }) {
   const id = useId();
   return (
     <section
       aria-labelledby={id}
-      className={cn('grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-6 border-b-2 border-edge-strong py-10 last-of-type:border-b-0', !wide && 'lg:grid-cols-[18rem_minmax(0,1fr)]')}
+      className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-6 border-b-2 border-edge-strong py-10 last-of-type:border-b-0 lg:grid-cols-[18rem_minmax(0,1fr)]"
     >
       <div>
         <h2 id={id} className="m-0 font-display text-2xl font-bold text-content-primary">{title}</h2>

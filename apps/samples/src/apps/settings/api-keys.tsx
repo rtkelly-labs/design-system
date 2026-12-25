@@ -10,12 +10,6 @@ import {
   ErrorSummary,
   Input,
   Select,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
   useOptionalToast,
 } from '@rtkelly-labs/design-system';
 import type { ErrorSummaryError } from '@rtkelly-labs/design-system';
@@ -47,13 +41,17 @@ const KINDS = [
   { value: 'secret', label: 'Secret: full access to the account' },
 ];
 
+/** A row reads down, not across, so on a phone nothing is off the side. */
+const LIST = 'm-0 list-none border-t border-edge-subtle p-0 lg:-mt-5 lg:border-t-0';
+const ROW = 'grid items-center gap-x-6 gap-y-3 border-b border-edge-subtle py-5 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_auto]';
+
 const mask = (v: string) => `${v.slice(0, 8)}${'•'.repeat(14)}${v.slice(-4)}`;
 const NAME_ID = 'key-name';
 const KIND_ID = 'key-kind';
 
 /**
  * Stripe-shaped developer settings: keys with a masked value, reveal and copy
- * per row, roll behind a confirm, a create form with an error summary, and the
+ * for each, roll behind a confirm, a create form with an error summary, and the
  * webhook endpoints under them. Fixture data, literal dates.
  */
 export function ApiKeys() {
@@ -95,54 +93,38 @@ export function ApiKeys() {
 
   return (
     <div>
-      <SettingGroup title="API keys" lede="They authenticate your server. A secret one is shown only when you ask." wide>
-        {() => (
-          <Table label="API keys" density="compact" containerClassName="max-w-full">
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Key</TableHead>
-                <TableHead>Created</TableHead>
-                <TableHead>Last used</TableHead>
-                <TableHead>
-                  <span className="sr-only">Actions</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {keys.map((k) => {
-                const shown = k.kind === 'publishable' || revealed.includes(k.id);
-                return (
-                  <TableRow key={k.id}>
-                    <TableCell>
-                      <span className="font-bold">{k.name}</span>{' '}
-                      <Badge accent={k.kind === 'secret' ? 'tertiary' : k.kind === 'publishable' ? 'secondary' : 'primary'}>{k.kind}</Badge>
-                    </TableCell>
-                    <TableCell>
-                      <code className="font-mono text-xs whitespace-nowrap" aria-label={shown ? `${k.name} key value` : `${k.name} key, hidden`}>
-                        {shown ? k.value : mask(k.value)}
-                      </code>
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap">{k.created}</TableCell>
-                    <TableCell className="whitespace-nowrap">{k.lastUsed}</TableCell>
-                    <TableCell>
-                      <ButtonGroup aria-label={`${k.name} key actions`} className="flex-nowrap justify-end gap-2">
-                        {k.kind !== 'publishable' ? (
-                          <Button type="button" size="xs" aria-label={`Reveal ${k.name} key`} aria-pressed={shown} onClick={() => toggle(k.id)}>
-                            {shown ? 'Hide' : 'Reveal'}
-                          </Button>
-                        ) : null}
-                        <CopyButton value={k.value} label={`${k.name} key`} />
-                        <Button type="button" size="xs" variant="danger" onClick={() => setRolling(k)} aria-label={`Roll ${k.name}`}>
-                          Roll
-                        </Button>
-                      </ButtonGroup>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
+      <SettingGroup title="API keys" lede="They authenticate your server. A secret one is shown only when you ask.">
+        {(titleId) => (
+          <ul aria-labelledby={titleId} className={LIST}>
+            {keys.map((k) => {
+              const shown = k.kind === 'publishable' || revealed.includes(k.id);
+              return (
+                <li key={k.id} className={ROW}>
+                  <div className="flex min-w-0 flex-col gap-2">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="font-sans font-bold text-content-primary">{k.name}</span>
+                      <Badge accent={k.kind === 'secret' ? 'warning' : 'quiet'}>{k.kind.toUpperCase()}</Badge>
+                    </div>
+                    <code className="font-mono text-sm break-all text-content-primary" aria-label={shown ? `${k.name} key value` : `${k.name} key, hidden`}>
+                      {shown ? k.value : mask(k.value)}
+                    </code>
+                    <p className="m-0 font-sans text-sm text-content-secondary">Created {k.created}, last used {k.lastUsed}</p>
+                  </div>
+                  <ButtonGroup aria-label={`${k.name} key actions`} className="gap-2">
+                    {k.kind !== 'publishable' ? (
+                      <Button type="button" size="xs" aria-label={`Reveal ${k.name} key`} aria-pressed={shown} onClick={() => toggle(k.id)}>
+                        {shown ? 'Hide' : 'Reveal'}
+                      </Button>
+                    ) : null}
+                    <CopyButton value={k.value} label={`${k.name} key`} />
+                    <Button type="button" size="xs" onClick={() => setRolling(k)} aria-label={`Roll ${k.name}`}>
+                      Roll
+                    </Button>
+                  </ButtonGroup>
+                </li>
+              );
+            })}
+          </ul>
         )}
       </SettingGroup>
       <SettingGroup title="Create a key" lede="One for each thing that calls the API, so it can be rolled alone.">
@@ -159,30 +141,19 @@ export function ApiKeys() {
           </form>
         )}
       </SettingGroup>
-      <SettingGroup title="Webhooks" lede="They tell your server what happened." wide>
-        {() => (
-          <Table label="Webhook endpoints" density="compact">
-            <TableHeader>
-              <TableRow>
-                <TableHead>Endpoint</TableHead>
-                <TableHead>Events</TableHead>
-                <TableHead>Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {HOOKS.map((h) => (
-                <TableRow key={h.id}>
-                  <TableCell>
-                    <code className="font-mono text-xs whitespace-nowrap">{h.url}</code>
-                  </TableCell>
-                  <TableCell>{h.events}</TableCell>
-                  <TableCell>
-                    <Badge accent={h.status === 'enabled' ? 'secondary' : 'quiet'}>{h.status}</Badge>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+      <SettingGroup title="Webhooks" lede="They tell your server what happened.">
+        {(titleId) => (
+          <ul aria-labelledby={titleId} className={LIST}>
+            {HOOKS.map((h) => (
+              <li key={h.id} className={ROW}>
+                <div className="flex min-w-0 flex-col gap-2">
+                  <code className="font-mono text-sm break-all text-content-primary">{h.url}</code>
+                  <p className="m-0 font-sans text-sm text-content-secondary">{h.events}</p>
+                </div>
+                <Badge accent={h.status === 'enabled' ? 'success' : 'quiet'} className="justify-self-start">{h.status.toUpperCase()}</Badge>
+              </li>
+            ))}
+          </ul>
         )}
       </SettingGroup>
 

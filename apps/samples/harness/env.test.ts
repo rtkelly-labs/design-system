@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseEnv } from '../src/apps/configuration/env.ts';
+import { isSecret, parseEnv } from '../src/apps/configuration/env.ts';
 
 const valueOf = (line: string) => parseEnv(line)[0]?.value;
 
@@ -22,4 +22,9 @@ test('lines that are not a name and a value are left out', () => {
     { name: 'A', value: '1' },
     { name: 'B', value: 'two words' },
   ]);
+});
+
+test('a name says whether its value is a secret', () => {
+  for (const name of ['STORAGE_TOKEN', 'db_password', 'SECRET', 'API_KEY']) assert.equal(isSecret(name), true, name);
+  for (const name of ['NODE_ENV', 'KEYBOARD', 'TOKEN_URL', 'STRIPE_PUBLISHABLE_KEY', '']) assert.equal(isSecret(name), false, name);
 });

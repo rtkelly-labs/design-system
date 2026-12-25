@@ -178,7 +178,7 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
       {
         id: 'default',
         label: 'General settings',
-        description: 'Repository general form, visibility radios and important NoteBlock.',
+        description: 'Repository general form, visibility radios and the quiet line about large repositories.',
         kind: 'default',
       },
       {
@@ -206,7 +206,7 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
       {
         id: 'api-keys',
         label: 'API keys & webhooks',
-        description: 'Masked keys table, reveal/copy/roll actions and create-key form.',
+        description: 'Masked keys as rows that stack on a phone, reveal/copy/roll actions and create-key form.',
         kind: 'view',
         drive: async (page) => {
           await page.getByRole('tab', { name: 'Keys & webhooks' }).click();

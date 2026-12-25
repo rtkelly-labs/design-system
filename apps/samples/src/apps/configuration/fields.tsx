@@ -3,7 +3,7 @@
 import { useId, useRef, useState } from 'react';
 import type { ClipboardEvent, KeyboardEvent } from 'react';
 import { Button, Fieldset, Input, cn } from '@rtkelly-labs/design-system';
-import { parseEnv } from './env';
+import { isSecret, parseEnv } from './env';
 
 /**
  * Ways to ask for a value that are not one more text box. None is a rule: each
@@ -16,15 +16,17 @@ export interface Preset {
   label?: string;
 }
 
+/** Under the answer in use, whether that is a button or what was typed. */
+const CHOSEN = 'before:pointer-events-none before:absolute before:inset-x-0.5 before:bottom-0.5 before:h-1.5 before:bg-accent-primary';
+
 const option =
-  '-mt-0.5 -ml-0.5 min-h-11 flex-1 cursor-pointer border-2 border-edge-strong px-3 font-sans text-sm font-medium whitespace-nowrap '
-  + 'focus-visible:z-10 aria-pressed:bg-content-primary aria-pressed:text-surface-base not-aria-pressed:bg-surface-raised '
-  + 'not-aria-pressed:text-content-secondary not-aria-pressed:hover:text-content-primary not-aria-pressed:hover:underline';
+  'relative -mt-0.5 -ml-0.5 min-h-11 flex-1 cursor-pointer border-2 border-edge-strong bg-surface-base px-3 font-sans text-sm font-medium '
+  + 'whitespace-nowrap text-content-secondary hover:bg-surface-raised hover:text-content-primary focus-visible:z-10';
 
 /**
  * A field with its usual answers attached. An answer fills the field, and the
- * field can still be typed over, so there is no "Other" to choose first. What
- * is typed lights its button when it is one of them.
+ * field can still be typed over, so there is no "Other" to choose first. The
+ * answer in use is marked: its button, or the field when it is nobody's usual.
  *
  * `wide` is for a value that needs the whole line, a command or a path: the
  * answers go under it. A number sits beside its answers.
@@ -53,11 +55,12 @@ export function PresetField({
   id: string;
 }) {
   const message = useId();
+  const typed = value !== '' && !error && !presets.some((preset) => preset.value === value);
   return (
     <div className="flex w-full min-w-0 flex-col gap-1.5">
       <label htmlFor={id} className="font-mono text-xs font-bold text-content-secondary">{label}</label>
       <div className={cn('flex flex-col', !wide && 'sm:flex-row')}>
-        <div className={cn('shrink-0', !wide && 'sm:w-32')}>
+        <div data-chosen={typed || undefined} className={cn('relative shrink-0', !wide && 'sm:w-32', typed && [CHOSEN, 'before:z-20'])}>
           <Input
             id={id}
             value={value}
@@ -73,7 +76,7 @@ export function PresetField({
         </div>
         <div role="group" aria-label={`${label}: usual answers`} className={cn('flex min-w-0 flex-1 flex-wrap pl-0.5', !wide && 'sm:pt-0.5 sm:pl-0')}>
           {presets.map((preset) => (
-            <button key={preset.value} type="button" aria-pressed={preset.value === value} onClick={() => onValueChange(preset.value)} className={option}>
+            <button key={preset.value} type="button" aria-pressed={preset.value === value} onClick={() => onValueChange(preset.value)} className={cn(option, preset.value === value && [CHOSEN, 'bg-surface-raised font-bold text-content-primary'])}>
               {preset.label ?? preset.value}
             </button>
           ))}
@@ -105,6 +108,7 @@ export function PairField({
   helperText,
   error,
   uneven,
+  narrow,
 }: {
   /** What the two are together, for assistive technology: their own labels say it on screen. */
   name: string;
@@ -113,10 +117,12 @@ export function PairField({
   error?: string;
   /** Give the first part twice the room. */
   uneven?: boolean;
+  /** For two short numbers: a field's width says how long its answer is. */
+  narrow?: boolean;
 }) {
   return (
     <Fieldset aria-label={name} helperText={helperText} error={error}>
-      <div className={cn('grid', uneven ? 'grid-cols-[2fr_1fr]' : 'grid-cols-2')}>
+      <div className={cn('grid', uneven ? 'grid-cols-[2fr_1fr]' : 'grid-cols-2', narrow && 'sm:w-80')}>
         {parts.map((part, i) => (
           <div key={part.id} className={cn('min-w-0', i === 1 && '-ml-0.5')}>
             <Input
@@ -144,7 +150,8 @@ export interface Variable {
 
 /**
  * Names and values, as many as there are. One row to a pair, and pasting the
- * lines of a `.env` file into a name makes a row of each.
+ * lines of a `.env` file into a name makes a row of each. A name that says it
+ * holds a secret has its value hidden until it is asked for.
  */
 export function VariableRows({
   rows,
@@ -160,6 +167,7 @@ export function VariableRows({
   const list = useRef<HTMLUListElement>(null);
   const add = useRef<HTMLButtonElement>(null);
   const [said, setSaid] = useState('');
+  const [revealed, setRevealed] = useState<readonly string[]>([]);
   const make = (name = '', value = ''): Variable => ({ id: `${uid}${next.current++}`, name, value });
   const set = (id: string, change: Partial<Variable>) => onRowsChange(rows.map((row) => (row.id === id ? { ...row, ...change } : row)));
 
@@ -187,6 +195,8 @@ export function VariableRows({
           {rows.map((row, i) => {
             const error = errorFor(row);
             const message = `${row.id}-error`;
+            const secret = isSecret(row.name);
+            const shown = !secret || revealed.includes(row.id);
             return (
               <li key={row.id} className="sm:-mt-0.5 sm:first:mt-0">
                 <div className="grid grid-cols-[minmax(0,1fr)_2.75rem] sm:grid-cols-[2fr_3fr_2.75rem]">
@@ -203,16 +213,28 @@ export function VariableRows({
                     onChange={(event) => set(row.id, { name: event.target.value })}
                     className={cn('relative min-h-11 font-bold focus:z-10', error && 'z-10 border-intent-danger')}
                   />
-                  <div className="col-start-1 -mt-0.5 min-w-0 sm:col-start-2 sm:mt-0 sm:-ml-0.5">
+                  <div className="relative col-start-1 -mt-0.5 min-w-0 sm:col-start-2 sm:mt-0 sm:-ml-0.5">
                     <Input
+                      type={shown ? 'text' : 'password'}
                       aria-label={`Value of ${row.name || `name ${i + 1}`}`}
                       placeholder="value"
                       value={row.value}
                       spellCheck={false}
-                      autoComplete="off"
+                      autoComplete={secret ? 'new-password' : 'off'}
                       onChange={(event) => set(row.id, { value: event.target.value })}
-                      className="relative min-h-11 focus:z-10"
+                      className={cn('relative min-h-11 focus:z-10', secret && 'pr-20')}
                     />
+                    {secret ? (
+                      <button
+                        type="button"
+                        aria-pressed={shown}
+                        aria-label={`Reveal ${row.name}`}
+                        onClick={() => setRevealed((ids) => (shown ? ids.filter((id) => id !== row.id) : [...ids, row.id]))}
+                        className="absolute inset-y-0.5 right-0.5 z-20 cursor-pointer border-0 bg-transparent px-3 font-sans text-sm text-content-secondary underline underline-offset-4 hover:text-content-primary"
+                      >
+                        {shown ? 'Hide' : 'Reveal'}
+                      </button>
+                    ) : null}
                   </div>
                   <button
                     type="button"

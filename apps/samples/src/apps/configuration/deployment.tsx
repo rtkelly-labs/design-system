@@ -41,6 +41,7 @@ const SAVED: Values = {
     { id: 'var-1', name: 'NODE_ENV', value: 'production' },
     { id: 'var-2', name: 'API_URL', value: 'https://api.example.test' },
     { id: 'var-3', name: 'LOG_LEVEL', value: 'warn' },
+    { id: 'var-4', name: 'STORAGE_TOKEN', value: 'sample-value-not-a-token' },
   ],
 };
 
@@ -139,10 +140,13 @@ export default function DeploymentConfiguration() {
   }
 
   return (
-    <main id="main-content" aria-label="Deployment configuration" className="mx-auto w-full max-w-5xl px-4 pt-8 pb-16 sm:px-6 lg:pt-12">
-      <header className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b-2 border-edge-strong pb-6">
-        <h1 className="m-0 font-display text-4xl leading-none font-bold text-content-primary sm:text-5xl">Deployment</h1>
-        <Badge accent="secondary">production</Badge>
+    <main id="main-content" aria-label="Deployment configuration" className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6 lg:pt-12">
+      <header className="flex flex-col gap-2 border-b-2 border-edge-strong pb-6 lg:pb-8">
+        <p className="m-0 font-mono text-sm text-content-secondary">rtk / media-transcoder</p>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+          <h1 className="m-0 font-display text-4xl leading-none font-bold text-content-primary sm:text-5xl lg:text-6xl">Deployment</h1>
+          <Badge accent="secondary">PRODUCTION</Badge>
+        </div>
       </header>
       <form noValidate onSubmit={save}>
         {summary.length > 0 ? <div className="pt-10"><ErrorSummary key={attempt} errors={summary} /></div> : null}
@@ -161,6 +165,7 @@ export default function DeploymentConfiguration() {
               <PresetField id="timeout" label="Timeout, seconds" inputMode="numeric" value={values.timeout} onValueChange={(timeout) => set({ timeout })} presets={TIMEOUT} error={errorFor('timeout')} helperText="A request is stopped after this, 900 at most" />
               <PairField
                 name="Instances"
+                narrow
                 helperText="0 lets it sleep when idle"
                 error={errorFor('least')}
                 parts={[
@@ -186,7 +191,7 @@ export default function DeploymentConfiguration() {
               <div className="flex flex-col gap-4">
                 <Switch label="Health check" helperText="A new version takes over only once it answers 200" checked={values.health} onCheckedChange={(health) => set({ health })} />
                 {values.health ? (
-                  <div className="border-l-2 border-edge-strong pl-5">
+                  <div className="max-w-sm border-l-2 border-edge-strong pl-5">
                     <Input id="health-path" label="Path to ask" value={values.healthPath} error={errorFor('health-path')} onChange={(event) => set({ healthPath: event.target.value })} />
                   </div>
                 ) : null}
