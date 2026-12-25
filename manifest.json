@@ -1,0 +1,16 @@
+{
+  "pr": "539",
+  "head": "12101acc4c49ebb6b2421650a9ff460f82bcc3ea",
+  "base": "73d3e2d4eee6e2e9397e2dd81a23b57d11329c2f",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 245,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "generatedbackground-default",
+    "generatedbackground-isometric"
+  ],
+  "unavailable": [],
+  "failures": []
+}
