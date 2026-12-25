@@ -288,6 +288,99 @@ describe('IndexShell', () => {
     });
   });
 
+  describe('sections', () => {
+    const [work, machine] = GROUPS;
+    const groups: IndexShellGroup[] = [
+      work,
+      {
+        ...machine,
+        items: [
+          ...machine.items,
+          {
+            id: 'presses',
+            label: 'Presses',
+            href: '/presses',
+            items: [
+              { id: 'queue', label: 'Queue', href: '/queue' },
+              { id: 'repairs', label: 'Repairs', href: '/repairs', note: '1 stopped', noteIntent: 'danger' },
+            ],
+            overview: <p>Two running</p>,
+          },
+        ],
+      },
+    ];
+    const step = () => fireEvent.click(screen.getByRole('button', { name: /^Presses/ }));
+
+    it('steps into a landing page with its title, its pages and its overview, and back', () => {
+      renderShell({ defaultOpen: true, groups });
+      expect(entry('Queue')).toBeUndefined();
+      step();
+      expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Presses' }));
+      expect(within(screen.getByRole('navigation', { name: 'Presses' })).getAllByRole('link').map((a) => a.getAttribute('href')))
+        .toEqual(['/presses', '/queue', '/repairs']);
+      expect(screen.getByText('Two running')).toBeTruthy();
+      expect(entry('Inbox')).toBeUndefined();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Machine' }));
+      expect(entry('Inbox')).toBeTruthy();
+      expect(document.activeElement).toBe(entry('Presses'));
+    });
+
+    it('needs no page of its own', () => {
+      renderShell({
+        defaultOpen: true,
+        groups: [{ label: 'Machine', items: [{ id: 'floor', label: 'Floor', overview: (accent) => `Quiet today, in ${accent}` }] }],
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Floor' }));
+      expect(screen.getByRole('heading', { name: 'Floor' })).toBeTruthy();
+      expect(screen.queryByRole('link', { name: 'Floor' })).toBeNull();
+      expect(document.body.textContent).toContain('Quiet today, in primary');
+    });
+
+    it('shows what needs acting on inside it, until it has a note of its own', () => {
+      const { unmount } = renderShell({ defaultOpen: true, groups });
+      expect(entry('Presses')?.textContent).toContain('1 stopped');
+      unmount();
+      const own = groups.map((g) => ({ ...g, items: g.items.map((i) => (i.id === 'presses' ? { ...i, note: 'Busy' } : i)) }));
+      renderShell({ defaultOpen: true, groups: own });
+      expect(entry('Presses')?.textContent).toContain('Busy');
+      expect(entry('Presses')?.textContent).not.toContain('1 stopped');
+    });
+
+    it('is where you are when one of its pages is, in name and colour', () => {
+      renderShell({ defaultOpen: true, groups, activeId: 'queue' });
+      expect(corner().getAttribute('aria-label')).toBe('Menu, Queue');
+      expect(corner().className).toContain('bg-accent-secondary');
+      expect(entry('Presses')?.getAttribute('aria-current')).toBe('true');
+    });
+
+    it('gives up its pages to a search, from inside it as well', () => {
+      renderShell({ defaultOpen: true, groups });
+      const found = () => [...document.querySelectorAll('[data-slot="index-shell-item"]:not([tabindex="-1"])')]
+        .map((el) => el.querySelector('[data-shape]')?.textContent);
+      const type = (value: string) => fireEvent.change(field(), { target: { value } });
+      step();
+      type('repair');
+      expect(found()).toEqual(['Repairs']);
+      type('presses queue');
+      expect(found()).toEqual(['Queue']);
+      type('presses');
+      expect(found()).toEqual(['Presses']);
+      fireEvent.keyDown(field(), { key: 'Enter' });
+      expect(screen.getByRole('navigation', { name: 'Presses' })).toBeTruthy();
+      expect((field() as HTMLInputElement).value).toBe('');
+    });
+
+    it('is left behind when the index closes', () => {
+      renderShell({ defaultOpen: true, groups });
+      step();
+      fireEvent.keyDown(window, { key: 'Escape' });
+      fireEvent.click(corner());
+      expect(entry('Inbox')).toBeTruthy();
+      expect(document.activeElement).toBe(field());
+    });
+  });
+
   it('forwards refs, props and classes', () => {
     const ref = createRef<HTMLDivElement>();
     const page = createRef<HTMLElement>();

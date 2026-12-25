@@ -34,12 +34,16 @@ to keep on screen.**
 5. **The index opens one way.** The page slides aside and stays in view, one press away. It is a
    disclosure over `inert` content, not a dialog, and it does the same thing whichever chrome the
    page has.
-6. **Colour is place.** Each group of destinations has one of the three accents, and the corner and
-   the page's edge wear the current group's. Intents are kept for what needs acting on, as filled
-   notes in the index.
+6. **Colour is place.** Each group of destinations has one of the three accents, and the corner
+   wears the current group's. In the index the accent is the group's heading, lit on `midnight` and
+   hatched on `sketch`. Intents are kept for what needs acting on, as filled notes in the index.
 7. **The index presents every entry one way.** Entries carry facts: an icon, a description, a note.
    The shell's `show` picks which of them appear, or `renderDetail` draws one thing of the
    application's own, and either applies to the whole index. An entry cannot bring its own markup.
+8. **A section is stepped into.** An item with pages of its own, or an `overview`, opens a landing
+   page in the index's place. The shell draws the frame: the way back, the title, the pages. The
+   `overview` is the application's, and is given the group's accent. One level only, and what needs acting on inside a section shows
+   on it from outside.
 
 A page gives `context` because of what the page is, not what state it is in: a bar that appears when
 the first row is ticked moves every row under the pointer.
@@ -68,3 +72,6 @@ the first row is ticked moves every row under the pointer.
   Once pages differ within one application, the same press would do two things.
 - **A popup menu from the icon.** It covers the work it was opened from, and has no room to say what
   is waiting where.
+- **Sections that fold out in place, or that always list their pages.** Prototyped beside stepping
+  in. Folding moves the list under the reader, listing crowds it, and neither leaves room for
+  anything but links.

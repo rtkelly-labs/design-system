@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { userEvent, within } from 'storybook/test';
 import { ChartColumn, Droplet, Inbox, Layers, Printer, ReceiptText, Stamp, Truck } from 'lucide-react';
 import { IndexShell, ShellPage, ShellPageTitle } from '../components/IndexShell';
 import type { IndexShellGroup } from '../components/IndexShell';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
+import { Progress } from '../components/Progress';
 import { LinkProvider } from '../components/LinkProvider';
 import type { LinkComponentProps } from '../components/LinkProvider';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/Table';
@@ -212,6 +214,60 @@ export const CustomDetail: Story = {
   render: Default.render,
 };
 
+// The presses as a section: three pages, and a look at the floor.
+const SECTIONS: IndexShellGroup[] = GROUPS.map((group) => ({
+  ...group,
+  items: group.items.map((item) => (item.id === 'presses'
+    ? {
+        id: 'presses',
+        label: 'Presses',
+        href: '#presses',
+        icon: Printer,
+        items: [
+          { id: 'queue', label: 'Job queue', href: '#queue', note: 6 },
+          { id: 'maintenance', label: 'Maintenance', href: '#maintenance', note: '1 stopped', noteIntent: 'danger' as const },
+          { id: 'rota', label: 'Rota', href: '#rota' },
+        ],
+        overview: (accent) => (
+          <div className="grid gap-6">
+            <dl className="m-0 grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-4">
+              {[['Sheets today', '4,120'], ['Running now', '2 of 3']].map(([term, value]) => (
+                <div key={term}>
+                  <dt className="text-sm text-content-secondary">{term}</dt>
+                  <dd className="m-0 font-display text-3xl font-bold">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <Progress label="Exhibition posters" value={64} accent={accent} />
+          </div>
+        ),
+      }
+    : item)),
+}));
+
+/**
+ * An item with pages of its own is a section, marked with an arrow. What needs
+ * acting on inside it shows on it: the stopped press is a note on one of its
+ * pages.
+ */
+export const Sections: Story = {
+  args: { ...IndexOpen.args, groups: SECTIONS },
+  render: Default.render,
+};
+
+/**
+ * Stepped into Presses. The way back, the title and the pages are the shell's;
+ * the figures under them are the section's `overview`, which can be anything. It
+ * is given the group's accent, so the bar matches the section.
+ */
+export const SteppedIn: Story = {
+  args: Sections.args,
+  render: Default.render,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: /^Presses/ }));
+  },
+};
+
 /**
  * Interactive: links go through the `LinkProvider`, as a client-side router
  * would take them, and each page says for itself whether it has a bar.
@@ -224,7 +280,7 @@ export const Navigating: Story = {
 // Paths rather than hashes: the `LinkProvider` leaves an in-page `#` link to the browser.
 const ROUTED = GROUPS.map((group) => ({
   ...group,
-  items: group.items.map((item) => ({ ...item, href: item.href.replace('#', '/') })),
+  items: group.items.map((item) => ({ ...item, ...(item.href && { href: item.href.replace('#', '/') }) })),
 }));
 
 function NavigatingExample() {

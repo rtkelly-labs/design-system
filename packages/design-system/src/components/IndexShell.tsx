@@ -12,7 +12,7 @@ import {
   useState,
 } from 'react';
 import type { ElementType, HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from 'react';
-import { Menu as MenuIcon, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Menu as MenuIcon, X } from 'lucide-react';
 import { accentFillClass } from '../lib/accentClasses';
 import { recipe } from '../lib/recipe';
 import { shapeClass } from '../lib/shape';
@@ -29,7 +29,7 @@ export type IndexShellDetail = 'icon' | 'description' | 'status';
  * destination; which of that is shown, and how, is the shell's, so every entry
  * is presented the same way.
  */
-export interface IndexShellItem {
+export interface IndexShellPage {
   /** Unique across every group. Matched against `activeId`. */
   id: string;
   /** What the entry reads as, and what a search matches first. */
@@ -48,6 +48,29 @@ export interface IndexShellItem {
   keywords?: string;
 }
 
+/**
+ * A destination with something inside it. Choosing it steps in: the index gives
+ * way to a landing page of its own, holding its pages and its `overview`.
+ */
+export interface IndexShellSection extends Omit<IndexShellPage, 'href'> {
+  /** Its own page, if it has one. The landing page's title links to it. */
+  href?: string;
+  /** Its pages, one level down. A note here that needs acting on shows on the section until it has a note of its own. */
+  items?: readonly IndexShellPage[];
+  /**
+   * Anything else its landing page should show, under its pages: figures, what
+   * is running, what was opened last. The title, the way back and the pages
+   * are drawn by the shell, so every landing page has the same frame.
+   *
+   * As a function it is given the group's accent, so a chart or a bar can wear
+   * the colour of the section it is in.
+   */
+  overview?: ReactNode | ((accent: IndexShellAccent) => ReactNode);
+}
+
+/** An entry in an `IndexShell`'s index: a page, or a section to step into. */
+export type IndexShellItem = IndexShellPage | IndexShellSection;
+
 /** The colour of a group of destinations. Emphasis, not meaning: a status is an intent. */
 export type IndexShellAccent = 'primary' | 'secondary' | 'tertiary';
 
@@ -58,9 +81,9 @@ export interface IndexShellGroup {
   /** The destinations, in order. */
   items: readonly IndexShellItem[];
   /**
-   * The group's colour, and the colour the corner and the page's edge take on
-   * its pages. Unset, groups take the three accents in turn, so set it where a
-   * group must keep its colour however the list is reordered.
+   * The group's colour, and the colour the corner takes on its pages. Unset,
+   * groups take the three accents in turn, so set it where a group must keep
+   * its colour however the list is reordered.
    */
   accent?: IndexShellAccent;
   /**
@@ -70,13 +93,25 @@ export interface IndexShellGroup {
   searchOnly?: boolean;
 }
 
+function isSection(item: IndexShellItem): item is IndexShellSection {
+  return ('items' in item && item.items !== undefined) || ('overview' in item && item.overview != null);
+}
+
+const pagesOf = (item: IndexShellItem): readonly IndexShellPage[] => ('items' in item && item.items) || [];
+
 // A word finds an entry by any part of its label, or by the start of a word in
-// its group, its description or its keywords. Starts only, there: "est" should find Estate and
-// not every entry whose keywords mention "requests".
-function finds(words: readonly string[], group: IndexShellGroup, item: IndexShellItem): boolean {
-  const label = item.label.toLowerCase();
-  const starts = `${group.label} ${item.description ?? ''} ${item.keywords ?? ''}`.toLowerCase().split(/[\s/]+/);
-  return words.every((word) => label.includes(word) || starts.some((start) => start.startsWith(word)));
+// its group, its description or its keywords. Starts only, there: "est" should
+// find Estate and not every entry whose keywords mention "requests".
+function finds(word: string, item: IndexShellItem, group = ''): boolean {
+  if (item.label.toLowerCase().includes(word)) return true;
+  const starts = `${group} ${item.description ?? ''} ${item.keywords ?? ''}`.toLowerCase().split(/[\s/]+/);
+  return starts.some((start) => start.startsWith(word));
+}
+
+// A page inside a section may be asked for by both names, "presses queue", but
+// the section's alone finds the section and not everything in it.
+function findsInside(words: readonly string[], page: IndexShellPage, section: IndexShellItem): boolean {
+  return words.some((word) => finds(word, page)) && words.every((word) => finds(word, page) || finds(word, section));
 }
 
 const ACCENTS: readonly IndexShellAccent[] = ['primary', 'secondary', 'tertiary'];
@@ -110,19 +145,46 @@ const shell = recipe({
     search:
       'h-full w-full border-0 bg-transparent font-display text-2xl font-bold text-content-primary '
       + 'caret-accent-primary placeholder:text-content-muted focus-visible:outline-none!',
-    nav: 'grid min-h-0 flex-1 content-start gap-x-4 gap-y-8 overflow-y-auto py-6 pr-9 pl-13 sm:grid-cols-2',
+    nav: 'grid min-h-0 flex-1 grid-cols-1 content-start gap-x-4 gap-y-8 overflow-y-auto py-6 pr-6 pl-13 sm:grid-cols-2',
+    // The landing page of a section, in the index's place.
+    landing:
+      'flex min-h-0 flex-1 flex-col overflow-y-auto py-6 pr-6 pl-13 transition-transform '
+      + 'duration-(--ds-duration-considered) ease-brutalist starting:translate-x-12 motion-reduce:transition-none',
+    // The way back is quiet. Where you are is the loud part, and it carries the group's colour.
+    out:
+      'flex min-h-11 shrink-0 cursor-pointer items-center gap-2 self-start border-0 bg-transparent px-3 font-sans text-base '
+      + 'text-content-secondary underline-offset-4 hover:text-content-primary hover:underline',
+    landingTitle:
+      'mx-3 mt-2 mb-3 font-display text-4xl leading-none font-bold text-content-primary sm:text-5xl',
+    landingLink: 'flex items-center justify-between gap-3 text-content-primary no-underline underline-offset-8 hover:underline',
+    // One column with a rule to a row, so a note at the far end stays with its page.
+    landingList: 'm-0 list-none p-0 [&>li]:mx-3 [&>li]:border-b [&>li]:border-edge-subtle [&_a]:-mx-3 [&_a]:w-auto',
+    overview: 'mt-8 px-3',
+    // Pages a search finds inside a section, under it.
+    inside: 'mt-1 mb-3 ml-3 list-none border-l-4 p-0',
     // The groups follow the sheet across, one after another.
     group:
-      'transition-transform duration-(--ds-duration-considered) ease-brutalist '
+      'min-w-0 transition-transform duration-(--ds-duration-considered) ease-brutalist '
       + 'nth-2:delay-75 nth-3:delay-150 nth-[n+4]:delay-200 motion-reduce:transition-none',
-    heading: 'mb-2 px-3 py-1 font-display text-base font-bold text-content-inverse',
+    headingRow: 'mb-2 flex items-stretch',
+    heading: 'm-0 px-3 py-1 font-display text-base font-bold text-content-inverse',
+    // A section's mark, in its accent: the rest of a heading's row, and the rule
+    // under a landing page's title. Lit on `midnight`, hatched in pen on
+    // `sketch` (ADR 0007).
+    hatch:
+      'min-w-0 flex-1 border-2 midnight:bg-current '
+      + 'sketch:bg-[repeating-linear-gradient(135deg,currentColor_0_2px,transparent_2px_8px)]',
     list: 'm-0 list-none p-0',
     entry:
-      'flex min-h-11 items-baseline gap-3 px-3 py-1 font-display text-2xl font-bold '
-      + 'text-content-primary no-underline hover:text-content-inverse! focus-visible:text-content-inverse!',
+      'flex min-h-11 w-full items-baseline gap-3 border-0 bg-transparent px-3 py-1 text-left font-display text-2xl font-bold '
+      + 'cursor-pointer text-content-primary no-underline hover:text-content-inverse! focus-visible:text-content-inverse!',
     icon: 'mt-1.5 size-5 shrink-0 self-start',
-    label: 'min-w-0 flex-1',
-    description: 'block font-sans text-sm font-normal',
+    // Where an icon would be, or the arrow of a section, so a group's columns line up.
+    arrow: 'mt-1.5 size-5 shrink-0 self-start',
+    // The detail sits at the end of the label's line, or under it when the two do not fit.
+    body: 'flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-3',
+    label: 'min-w-0',
+    description: 'basis-full font-sans text-sm font-normal',
     detail: 'shrink-0 font-sans text-sm font-medium tabular-nums',
     chip: 'px-2 py-0.5 font-bold',
     status: 'pr-12 pl-16 text-sm text-content-secondary not-empty:pb-6',
@@ -130,11 +192,8 @@ const shell = recipe({
     sheet:
       'absolute inset-0 bg-surface-base transition-transform duration-(--ds-duration-considered) ease-brutalist '
       + 'motion-reduce:transition-none',
-    // The sheet's edge, out of view until the sheet moves. A lit band on
-    // `midnight`, hatched in pen on `sketch` (ADR 0007).
-    edge:
-      'absolute inset-y-0 -left-6 w-6 border-x-2 border-edge-strong bg-surface-base midnight:bg-current '
-      + 'sketch:bg-[repeating-linear-gradient(135deg,currentColor_0_3px,transparent_3px_9px)]',
+    // The sheet's edge, out of view until the sheet moves.
+    edge: 'absolute inset-y-0 -left-0.5 w-0.5 bg-edge-strong',
     back: 'absolute inset-y-0 right-0 left-[min(100%-4.5rem,44rem)] z-overlay cursor-pointer border-0 bg-transparent',
   },
   variants: {
@@ -148,20 +207,23 @@ const shell = recipe({
       primary: {
         corner: 'bg-accent-primary before:bg-accent-primary',
         heading: 'bg-accent-primary',
-        entry: 'aria-[current=page]:text-accent-primary hover:bg-accent-primary focus-visible:bg-accent-primary',
-        edge: 'text-accent-primary',
+        hatch: 'border-accent-primary text-accent-primary',
+        inside: 'border-accent-primary',
+        entry: 'aria-[current=page]:text-accent-primary aria-[current=true]:text-accent-primary hover:bg-accent-primary focus-visible:bg-accent-primary',
       },
       secondary: {
         corner: 'bg-accent-secondary before:bg-accent-secondary',
         heading: 'bg-accent-secondary',
-        entry: 'aria-[current=page]:text-accent-secondary hover:bg-accent-secondary focus-visible:bg-accent-secondary',
-        edge: 'text-accent-secondary',
+        hatch: 'border-accent-secondary text-accent-secondary',
+        inside: 'border-accent-secondary',
+        entry: 'aria-[current=page]:text-accent-secondary aria-[current=true]:text-accent-secondary hover:bg-accent-secondary focus-visible:bg-accent-secondary',
       },
       tertiary: {
         corner: 'bg-accent-tertiary before:bg-accent-tertiary',
         heading: 'bg-accent-tertiary',
-        entry: 'aria-[current=page]:text-accent-tertiary hover:bg-accent-tertiary focus-visible:bg-accent-tertiary',
-        edge: 'text-accent-tertiary',
+        hatch: 'border-accent-tertiary text-accent-tertiary',
+        inside: 'border-accent-tertiary',
+        entry: 'aria-[current=page]:text-accent-tertiary aria-[current=true]:text-accent-tertiary hover:bg-accent-tertiary focus-visible:bg-accent-tertiary',
       },
     },
     found: {
@@ -237,8 +299,14 @@ export interface IndexShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
  *
  * ## Colour says where you are
  *
- * Each group has an accent. The corner and the page's edge wear the current
- * group's, so the section is readable from the page without opening anything.
+ * Each group has an accent. The corner wears the current group's, so the
+ * section is readable from the page without opening anything.
+ *
+ * ## A section is stepped into
+ *
+ * An item with `items` or an `overview` is a section. Choosing it replaces the
+ * index with its landing page: the way back, its title, its pages, and
+ * whatever the application adds. One level only.
  *
  * Reach for `AppShell` instead when navigation should always be visible.
  *
@@ -271,12 +339,18 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   const open = controlledOpen ?? ownOpen;
   const [text, setText] = useState('');
+  // The section stepped into, by id, and the one to give focus back to on the way out.
+  const [inside, setInside] = useState<string | null>(null);
+  const cameFrom = useRef<string | null>(null);
   // Cleared in the render that opens the index, not in an effect after it: the
   // field has focus by then, and the first keys would land on the last search.
   const [openBefore, setOpenBefore] = useState(open);
   if (open !== openBefore) {
     setOpenBefore(open);
-    if (open) setText('');
+    if (open) {
+      setText('');
+      setInside(null);
+    }
   }
   const id = useId();
   const corner = useRef<HTMLButtonElement>(null);
@@ -340,7 +414,10 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
   const words = text.toLowerCase().split(/\s+/).filter(Boolean);
   const searching = words.length > 0;
   const matches = searching
-    ? groups.flatMap((group) => group.items.filter((item) => finds(words, group, item)))
+    ? groups.flatMap((group) => group.items.flatMap((item): IndexShellItem[] => [
+      ...(words.every((word) => finds(word, item, group.label)) ? [item] : []),
+      ...pagesOf(item).filter((page) => findsInside(words, page, item)),
+    ]))
     : [];
   const matched = new Set(matches.map((item) => item.id));
   // Every listed group stays where it is while searching; what does not match
@@ -348,13 +425,14 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
   const coloured = groups.map((group, index) => ({ ...group, accent: group.accent ?? ACCENTS[index % ACCENTS.length] }));
   const shown = coloured
     .map((group) => (group.searchOnly
-      ? { ...group, items: group.items.filter((item) => matched.has(item.id)) }
+      ? { ...group, items: group.items.filter((item) => [item, ...pagesOf(item)].some((one) => matched.has(one.id))) }
       : group))
     .filter((group) => group.items.length > 0);
-  const section = coloured.find((group) => group.items.some((item) => item.id === activeId));
-  const active = section?.items.find((item) => item.id === activeId);
+  const holds = (item: IndexShellItem) => pagesOf(item).some((page) => page.id === activeId);
+  const here = coloured.find((group) => group.items.some((item) => item.id === activeId || holds(item)));
+  const active = here?.items.flatMap((item) => [item, ...pagesOf(item)]).find((item) => item.id === activeId);
   // The colour of where you are.
-  const styles = shell({ open, accent: section?.accent ?? 'primary' });
+  const styles = shell({ open, accent: here?.accent ?? 'primary' });
 
   const foundState = (item: IndexShellItem) => {
     if (!searching) return undefined;
@@ -372,18 +450,86 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     setOpen(false);
   };
+  const stepOut = () => {
+    cameFrom.current = inside;
+    setInside(null);
+  };
+  // Focus follows the step: in, to the first thing there; out, to the entry it was made from.
+  useEffect(() => {
+    const entries = [...(nav.current?.querySelectorAll<HTMLElement>('[data-slot="index-shell-item"]') ?? [])];
+    if (inside !== null) (entries[0] ?? corner.current)?.focus({ preventScroll: true });
+    else if (cameFrom.current !== null) entries.find((entry) => entry.dataset.id === cameFrom.current)?.focus();
+    cameFrom.current = null;
+  }, [inside]);
+
   // Up and down walk the entries from the field and back to it.
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    const links = [...(nav.current?.querySelectorAll<HTMLAnchorElement>('a[href]:not([tabindex="-1"])') ?? [])];
+    const links = [...(nav.current?.querySelectorAll<HTMLElement>('[data-slot="index-shell-item"]:not([tabindex="-1"])') ?? [])];
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
-      const next = links.indexOf(document.activeElement as HTMLAnchorElement) + (event.key === 'ArrowDown' ? 1 : -1);
+      const next = links.indexOf(document.activeElement as HTMLElement) + (event.key === 'ArrowDown' ? 1 : -1);
       if (next < 0) field.current?.focus();
       else links[Math.min(next, links.length - 1)]?.focus();
     } else if (event.key === 'Enter' && event.target === field.current && matches[0]) {
       event.preventDefault();
       links[0]?.click();
     }
+  };
+
+  const landing = coloured
+    .flatMap((group) => group.items.filter(isSection).map((section) => ({ group, section })))
+    .find(({ section }) => section.id === inside);
+
+  // A page is a link. A section is a button to its landing page, whatever else is showing.
+  const renderEntry = (group: IndexShellGroup, item: IndexShellItem, siblings: readonly IndexShellItem[]) => {
+    const found = foundState(item);
+    const steps = isSection(item);
+    // What needs acting on inside a section shows on the section, or stepping past it would hide it.
+    const urgent = steps && item.note === undefined
+      ? pagesOf(item).find((page) => page.noteIntent === 'danger' || page.noteIntent === 'warning')
+      : undefined;
+    const content = (
+      <>
+        {/* Beside entries that have an icon or an arrow, one that has none keeps the space, so the columns line up. */}
+        {show.includes('icon') && siblings.some((one) => one.icon) && (
+          <span aria-hidden="true" className={styles.icon()}>
+            {item.icon && <item.icon className="size-full" />}
+          </span>
+        )}
+        <span className={styles.body()}>
+          <span data-shape="label" className={styles.label({ class: shapeClass('label') })}>{item.label}</span>
+          {detailOf(urgent ? { ...item, note: urgent.note, noteIntent: urgent.noteIntent } : item)}
+          {show.includes('description') && item.description && (
+            <span className={styles.description()}>{item.description}</span>
+          )}
+        </span>
+        {steps && <ArrowRight aria-hidden="true" className={styles.arrow()} />}
+        {!steps && siblings.some(isSection) && <span className={styles.arrow()} />}
+      </>
+    );
+    const shared = {
+      'data-slot': 'index-shell-item',
+      'data-id': item.id,
+      tabIndex: found === 'no' ? -1 : undefined,
+      className: shell({ open, found, accent: group.accent }).entry(),
+    };
+    return isSection(item) ? (
+      <button
+        type="button"
+        aria-current={item.id === activeId || holds(item) ? 'true' : undefined}
+        onClick={() => {
+          setText('');
+          setInside(item.id);
+        }}
+        {...shared}
+      >
+        {content}
+      </button>
+    ) : (
+      <SiteLink href={item.href} current={item.id === activeId} onClick={choose} {...shared}>
+        {content}
+      </SiteLink>
+    );
   };
 
   return (
@@ -417,54 +563,84 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
             spellCheck={false}
             enterKeyHint="go"
             value={text}
-            onChange={(event) => setText(event.target.value)}
+            onChange={(event) => {
+              setText(event.target.value);
+              // A search is of everything, so it starts from the index.
+              setInside(null);
+            }}
             onKeyDown={onKeyDown}
           />
         </div>
         {/* The keys are a convenience over links that all work without them. */}
-        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
-        <nav ref={nav} data-slot="index-shell-nav" aria-label={label} className={styles.nav()} onKeyDown={onKeyDown}>
-          {shown.map((group) => (
-            <section
-              key={group.label}
-              aria-label={group.label}
-              className={styles.group({ class: group.searchOnly && 'sm:col-span-full' })}
-            >
-              <h2 data-slot="index-shell-group" className={shell({ open, accent: group.accent }).heading()}>{group.label}</h2>
-              <ul className={styles.list()}>
-                {group.items.map((item) => {
-                  const found = foundState(item);
-                  return (
-                    <li key={item.id}>
-                      <SiteLink
-                        href={item.href}
-                        current={item.id === activeId}
-                        data-slot="index-shell-item"
-                        tabIndex={found === 'no' ? -1 : undefined}
-                        className={shell({ open, found, accent: group.accent }).entry()}
-                        onClick={choose}
-                      >
-                        {/* Without an icon of its own an entry keeps the space, so the labels line up. */}
-                        {show.includes('icon') && (
-                          <span aria-hidden="true" className={styles.icon()}>
-                            {item.icon && <item.icon className="size-full" />}
-                          </span>
-                        )}
-                        <span className={styles.label()}>
-                          <span data-shape="label" className={shapeClass('label')}>{item.label}</span>
-                          {show.includes('description') && item.description && (
-                            <span className={styles.description()}>{item.description}</span>
-                          )}
-                        </span>
-                        {detailOf(item)}
-                      </SiteLink>
-                    </li>
-                  );
-                })}
+        {landing ? (
+          <div data-slot="index-shell-landing" className={styles.landing()}>
+            <button type="button" className={styles.out()} onClick={stepOut}>
+              <ArrowLeft className="size-5 shrink-0" aria-hidden="true" />
+              {landing.group.label}
+            </button>
+            {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
+            <nav ref={nav} data-slot="index-shell-nav" aria-label={landing.section.label} onKeyDown={onKeyDown}>
+              <h2 className={styles.landingTitle()}>
+                {landing.section.href === undefined ? landing.section.label : (
+                  <SiteLink
+                    href={landing.section.href}
+                    current={landing.section.id === activeId}
+                    data-slot="index-shell-item"
+                    className={styles.landingLink()}
+                    onClick={choose}
+                  >
+                    {landing.section.label}
+                    <ArrowRight className="size-7 shrink-0" aria-hidden="true" />
+                  </SiteLink>
+                )}
+              </h2>
+              <div aria-hidden="true" className={shell({ open, accent: landing.group.accent }).hatch({ class: 'mx-3 mb-2 h-3' })} />
+              <ul className={styles.landingList()}>
+                {pagesOf(landing.section).map((page) => (
+                  <li key={page.id}>{renderEntry(landing.group, page, pagesOf(landing.section))}</li>
+                ))}
               </ul>
-            </section>
-          ))}
-        </nav>
+            </nav>
+            {landing.section.overview != null && (
+              <div data-slot="index-shell-overview" className={styles.overview()}>
+                {typeof landing.section.overview === 'function'
+                  ? landing.section.overview(landing.group.accent ?? 'primary')
+                  : landing.section.overview}
+              </div>
+            )}
+          </div>
+        ) : (
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
+          <nav ref={nav} data-slot="index-shell-nav" aria-label={label} className={styles.nav()} onKeyDown={onKeyDown}>
+            {shown.map((group) => (
+              <section
+                key={group.label}
+                aria-label={group.label}
+                className={styles.group({ class: group.searchOnly && 'sm:col-span-full' })}
+              >
+                <div className={styles.headingRow()}>
+                  <h2 data-slot="index-shell-group" className={shell({ open, accent: group.accent }).heading()}>{group.label}</h2>
+                  <span aria-hidden="true" className={shell({ open, accent: group.accent }).hatch()} />
+                </div>
+                <ul className={styles.list()}>
+                  {group.items.map((item) => {
+                    const found = pagesOf(item).filter((page) => matched.has(page.id));
+                    return (
+                      <li key={item.id}>
+                        {renderEntry(group, item, group.items)}
+                        {found.length > 0 && (
+                          <ul className={shell({ open, accent: group.accent }).inside()}>
+                            {found.map((page) => <li key={page.id}>{renderEntry(group, page, found)}</li>)}
+                          </ul>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </nav>
+        )}
         <p role="status" className={styles.status()}>
           {searching && matches.length === 0 ? `Nothing matches “${text.trim()}”.` : ''}
         </p>

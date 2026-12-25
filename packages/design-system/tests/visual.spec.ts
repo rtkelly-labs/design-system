@@ -96,6 +96,8 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-layout-indexshell--panes', snapshot: 'indexshell-panes.png' },
   { id: 'components-layout-indexshell--index-open', snapshot: 'indexshell-index-open.png' },
   { id: 'components-layout-indexshell--index-with-everything', snapshot: 'indexshell-index-with-everything.png' },
+  { id: 'components-layout-indexshell--sections', snapshot: 'indexshell-sections.png' },
+  { id: 'components-layout-indexshell--stepped-in', snapshot: 'indexshell-stepped-in.png' },
   // The floating set (#166), each open on load: a tooltip, popover or menu
   // asserted closed asserts nothing — the trap #132 names for press states.
   { id: 'components-overlays-tooltip--on-an-icon-button', snapshot: 'tooltip-on-an-icon-button.png' },
@@ -499,7 +501,7 @@ const INTERACTIONS: readonly InteractionCase[] = [
  * `AGENTS.md` says plainly that it is not a gate and its report is "nobody's job
  * to look" at.
  *
- * Deliberately twenty-nine, not forty-one. Each is a render a reviewer reads on
+ * Deliberately thirty, not forty-one. Each is a render a reviewer reads on
  * every change, and the point is the layout that *differs* at this width — a
  * second copy of a component that renders identically is cost without evidence.
  * `Drawer` is the seventh and the clearest case for the rule: it is the one
@@ -537,6 +539,7 @@ const MOBILE_CASES: readonly VisualCase[] = [
   // one column with the page's edge still in view.
   { id: 'components-layout-indexshell--default', snapshot: 'indexshell-default-mobile.png' },
   { id: 'components-layout-indexshell--index-open', snapshot: 'indexshell-index-open-mobile.png' },
+  { id: 'components-layout-indexshell--stepped-in', snapshot: 'indexshell-stepped-in-mobile.png' },
   // Pagination's degraded form. At this width the seven-slot page list gives
   // way to the `[ 7 / 20 ]` status instead of wrapping onto a second line —
   // behaviour that exists only below `md`, so asserting it anywhere else
