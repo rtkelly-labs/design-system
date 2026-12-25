@@ -199,7 +199,7 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         description: 'Switch rows for repository features and merge method checkboxes.',
         kind: 'view',
         drive: async (page) => {
-          await navigateAppSidebar(page, 'Features & merging');
+          await page.getByRole('tab', { name: 'Features & merging' }).click();
           await page.getByText('Pull request merging').waitFor({ state: 'visible' });
         },
       },
@@ -209,8 +209,8 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         description: 'Masked keys table, reveal/copy/roll actions and create-key form.',
         kind: 'view',
         drive: async (page) => {
-          await navigateAppSidebar(page, 'Keys & webhooks');
-          await page.getByRole('tab', { name: 'API keys' }).waitFor({ state: 'visible' });
+          await page.getByRole('tab', { name: 'Keys & webhooks' }).click();
+          await page.getByRole('heading', { name: 'API keys' }).waitFor({ state: 'visible' });
         },
       },
       {
@@ -219,7 +219,7 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         description: 'Destructive delete repository AlertDialog requiring repo name confirmation.',
         kind: 'overlay',
         drive: async (page) => {
-          await navigateAppSidebar(page, 'Danger zone');
+          await page.getByRole('tab', { name: 'Danger zone' }).click();
           await page.getByRole('button', { name: 'Delete' }).click();
           await page.getByRole('alertdialog').waitFor({ state: 'visible' });
         },

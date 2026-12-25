@@ -27,11 +27,7 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
       <InboxApp />
     </main>
   ),
-  settings: () => (
-    <div className="mx-auto flex max-w-4xl flex-col gap-8 p-4 sm:p-6">
-      <RepositorySettings />
-    </div>
-  ),
+  settings: () => <RepositorySettings />,
   calendar: () => (
     <main id="main-content">
       <CalendarApp />

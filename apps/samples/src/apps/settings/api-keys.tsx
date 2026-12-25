@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import type { FormEvent } from 'react';
 import {
   AlertDialog,
@@ -16,14 +16,10 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-  Tabs,
-  TabsList,
-  TabsPanel,
-  TabsTab,
   useOptionalToast,
 } from '@rtkelly-labs/design-system';
 import type { ErrorSummaryError } from '@rtkelly-labs/design-system';
-import { CopyButton, SectionHead } from './parts';
+import { CopyButton, SettingGroup } from './parts';
 
 interface Key {
   id: string;
@@ -58,7 +54,7 @@ const KIND_ID = 'key-kind';
 /**
  * Stripe-shaped developer settings: keys with a masked value, reveal and copy
  * per row, roll behind a confirm, a create form with an error summary, and the
- * webhook endpoints on a second tab. Fixture data, literal dates.
+ * webhook endpoints under them. Fixture data, literal dates.
  */
 export function ApiKeys() {
   const [keys, setKeys] = useState(SEED);
@@ -66,9 +62,7 @@ export function ApiKeys() {
   const [rolling, setRolling] = useState<Key | null>(null);
   const [errors, setErrors] = useState<ErrorSummaryError[]>([]);
   const [attempt, setAttempt] = useState(0);
-  const [tab, setTab] = useState('keys');
   const toast = useOptionalToast();
-  const formId = useId();
   const errorFor = (id: string) => errors.find((e) => e.id === id)?.message;
 
   function create(event: FormEvent<HTMLFormElement>) {
@@ -100,104 +94,97 @@ export function ApiKeys() {
   const toggle = (id: string) => setRevealed((r) => (r.includes(id) ? r.filter((x) => x !== id) : [...r, id]));
 
   return (
-    <section aria-label="Developer settings" className="flex w-full flex-col gap-6">
-      <SectionHead title="Developers">Keys authenticate your server; webhooks tell it what happened.</SectionHead>
-      <Tabs value={tab} onValueChange={setTab} variant="underline">
-        <TabsList label="Developer settings">
-          <TabsTab value="keys">API keys</TabsTab>
-          <TabsTab value="hooks">Webhooks</TabsTab>
-        </TabsList>
-        <TabsPanel value="keys">
-          <div className="flex flex-col gap-8 pt-6">
-            <Table label="API keys" density="compact" containerClassName="max-w-full">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Key</TableHead>
-                  <TableHead>Created</TableHead>
-                  <TableHead>Last used</TableHead>
-                  <TableHead>
-                    <span className="sr-only">Actions</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {keys.map((k) => {
-                  const shown = k.kind === 'publishable' || revealed.includes(k.id);
-                  return (
-                    <TableRow key={k.id}>
-                      <TableCell>
-                        <span className="font-bold">{k.name}</span>{' '}
-                        <Badge accent={k.kind === 'secret' ? 'tertiary' : k.kind === 'publishable' ? 'secondary' : 'primary'}>{k.kind}</Badge>
-                      </TableCell>
-                      <TableCell>
-                        <code className="font-mono text-xs break-all" aria-label={shown ? `${k.name} key value` : `${k.name} key, hidden`}>
-                          {shown ? k.value : mask(k.value)}
-                        </code>
-                      </TableCell>
-                      <TableCell>{k.created}</TableCell>
-                      <TableCell>{k.lastUsed}</TableCell>
-                      <TableCell>
-                        <ButtonGroup aria-label={`${k.name} key actions`} className="justify-end gap-2">
-                          {k.kind !== 'publishable' ? (
-                            <Button type="button" size="xs" aria-label={`Reveal ${k.name} key`} aria-pressed={shown} onClick={() => toggle(k.id)}>
-                              {shown ? 'Hide' : 'Reveal'}
-                            </Button>
-                          ) : null}
-                          <CopyButton value={k.value} label={`${k.name} key`} />
-                          <Button type="button" size="xs" variant="danger" onClick={() => setRolling(k)} aria-label={`Roll ${k.name}`}>
-                            Roll
-                          </Button>
-                        </ButtonGroup>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-
-            <form noValidate onSubmit={create} aria-labelledby={`${formId}-h`} className="flex max-w-xl flex-col gap-5">
-              <h3 id={`${formId}-h`} className="m-0 font-display text-lg font-bold text-content-primary">
-                Create a key
-              </h3>
-              <ErrorSummary key={attempt} errors={errors} />
-              <Input id={NAME_ID} name="name" label="Name" placeholder="Nightly export" error={errorFor(NAME_ID)} helperText="Shown in the key list and in audit logs" />
-              <Select id={KIND_ID} name="kind" label="Access" placeholder="Choose access" options={KINDS} error={errorFor(KIND_ID)} />
-              <div>
-                <Button type="submit" variant="primary" bracketed>
-                  Create key
-                </Button>
-              </div>
-            </form>
-          </div>
-        </TabsPanel>
-        <TabsPanel value="hooks">
-          <div className="pt-6">
-            <Table label="Webhook endpoints" density="compact">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Endpoint</TableHead>
-                  <TableHead>Events</TableHead>
-                  <TableHead>Status</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {HOOKS.map((h) => (
-                  <TableRow key={h.id}>
+    <div>
+      <SettingGroup title="API keys" lede="They authenticate your server. A secret one is shown only when you ask." wide>
+        {() => (
+          <Table label="API keys" density="compact" containerClassName="max-w-full">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Key</TableHead>
+                <TableHead>Created</TableHead>
+                <TableHead>Last used</TableHead>
+                <TableHead>
+                  <span className="sr-only">Actions</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {keys.map((k) => {
+                const shown = k.kind === 'publishable' || revealed.includes(k.id);
+                return (
+                  <TableRow key={k.id}>
                     <TableCell>
-                      <code className="font-mono text-xs break-all">{h.url}</code>
+                      <span className="font-bold">{k.name}</span>{' '}
+                      <Badge accent={k.kind === 'secret' ? 'tertiary' : k.kind === 'publishable' ? 'secondary' : 'primary'}>{k.kind}</Badge>
                     </TableCell>
-                    <TableCell>{h.events}</TableCell>
                     <TableCell>
-                      <Badge accent={h.status === 'enabled' ? 'secondary' : 'quiet'}>{h.status}</Badge>
+                      <code className="font-mono text-xs whitespace-nowrap" aria-label={shown ? `${k.name} key value` : `${k.name} key, hidden`}>
+                        {shown ? k.value : mask(k.value)}
+                      </code>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">{k.created}</TableCell>
+                    <TableCell className="whitespace-nowrap">{k.lastUsed}</TableCell>
+                    <TableCell>
+                      <ButtonGroup aria-label={`${k.name} key actions`} className="flex-nowrap justify-end gap-2">
+                        {k.kind !== 'publishable' ? (
+                          <Button type="button" size="xs" aria-label={`Reveal ${k.name} key`} aria-pressed={shown} onClick={() => toggle(k.id)}>
+                            {shown ? 'Hide' : 'Reveal'}
+                          </Button>
+                        ) : null}
+                        <CopyButton value={k.value} label={`${k.name} key`} />
+                        <Button type="button" size="xs" variant="danger" onClick={() => setRolling(k)} aria-label={`Roll ${k.name}`}>
+                          Roll
+                        </Button>
+                      </ButtonGroup>
                     </TableCell>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        </TabsPanel>
-      </Tabs>
+                );
+              })}
+            </TableBody>
+          </Table>
+        )}
+      </SettingGroup>
+      <SettingGroup title="Create a key" lede="One for each thing that calls the API, so it can be rolled alone.">
+        {(titleId) => (
+          <form noValidate onSubmit={create} aria-labelledby={titleId} className="flex flex-col gap-6">
+            <ErrorSummary key={attempt} errors={errors} />
+            <Input id={NAME_ID} name="name" label="Name" placeholder="Nightly export" error={errorFor(NAME_ID)} helperText="Shown in the key list and in audit logs" />
+            <Select id={KIND_ID} name="kind" label="Access" placeholder="Choose access" options={KINDS} error={errorFor(KIND_ID)} />
+            <div>
+              <Button type="submit" variant="primary" bracketed>
+                Create key
+              </Button>
+            </div>
+          </form>
+        )}
+      </SettingGroup>
+      <SettingGroup title="Webhooks" lede="They tell your server what happened." wide>
+        {() => (
+          <Table label="Webhook endpoints" density="compact">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Endpoint</TableHead>
+                <TableHead>Events</TableHead>
+                <TableHead>Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {HOOKS.map((h) => (
+                <TableRow key={h.id}>
+                  <TableCell>
+                    <code className="font-mono text-xs whitespace-nowrap">{h.url}</code>
+                  </TableCell>
+                  <TableCell>{h.events}</TableCell>
+                  <TableCell>
+                    <Badge accent={h.status === 'enabled' ? 'secondary' : 'quiet'}>{h.status}</Badge>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </SettingGroup>
 
       <AlertDialog
         isOpen={rolling !== null}
@@ -209,7 +196,7 @@ export function ApiKeys() {
       >
         A new value is issued now. The old one keeps working for 24 hours, then every request using it fails.
       </AlertDialog>
-    </section>
+    </div>
   );
 }
 
