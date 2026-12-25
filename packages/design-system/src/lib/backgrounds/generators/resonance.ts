@@ -5,36 +5,39 @@ import { heightAt, placeSources } from '../waves';
 export const resonanceBackground = defineBackground({
   name: 'resonance',
   label: 'Resonance',
-  description: 'A dozen wave sources at once, so the fringes cannot be traced to any of them.',
+  description: 'Level rules shaken by a dozen sources at once, hardest across the middle.',
   family: 'field',
-  pace: 0.9,
+  pace: 0.6,
   strokeWidth: 1.5,
-  weight: { backdrop: { dark: 0.9, light: 0.9 }, art: { dark: 1, light: 1 } },
+  weight: { backdrop: { dark: 1, light: 1 }, art: { dark: 1, light: 1 } },
   sample: (o) => {
     const rng = seeded(o.seed);
-    const sources = Array.from({ length: Math.round(lerp(9, 14, o.density)) }, () => ({
+    const sources = Array.from({ length: Math.round(lerp(7, 11, o.density)) }, () => ({
       x: range(rng, o.width * 0.1, o.width * 0.9),
-      y: range(rng, o.height * 0.1, o.height * 0.9),
-      freq: range(rng, 0.02, 0.085),
-      amp: range(rng, 5, 12),
+      y: range(rng, o.height * 0.2, o.height * 0.8),
+      freq: range(rng, 0.02, 0.07),
+      amp: range(rng, 5, 11),
       orbit: range(rng, 30, 95),
       orbitPhase: range(rng, 0, TAU),
-      orbitCycles: intRange(rng, 1, 3),
+      orbitCycles: intRange(rng, 1, 2),
     }));
-    const middle = sources.reduce((sum, s) => sum + s.y, 0) / sources.length;
-    const gap = lerp(28, 16, o.density);
-    const rules: { y: number; tone: number }[] = [];
+    const middle = o.height * range(rng, 0.4, 0.6);
+    const gap = lerp(28, 13, o.density);
+    const rules: { y: number; shake: number }[] = [];
     for (let y = gap / 2; y < o.height; y += gap) {
-      rules.push({ y, tone: Math.min(1, Math.abs(y - middle) / (o.height * 0.55)) });
+      rules.push({ y, shake: Math.max(0, Math.cos((Math.min(1, Math.abs(y - middle) / (o.height * 0.62)) * Math.PI) / 2)) ** 1.5 });
     }
-    return { sources, rules, step: Math.max(7, Math.round(lerp(14, 8, o.density))) };
+    return { sources, rules, gap, step: Math.round(lerp(15, 11, o.density)) };
   },
-  draw: (pen, { sources, rules, step }, t, o) => {
+  // Shaken only as far as its neighbours allow, so the rules crowd and part but never tangle.
+  draw: (pen, { sources, rules, gap, step }, t, o) => {
     const placed = placeSources(sources, t);
-    for (const { y, tone } of rules) {
-      const trace = pen.stroke(tone, lerp(0.62, 0.14, tone), o.strokeWidth * lerp(1.1, 0.6, tone));
-      for (let x = 0; x <= o.width; x += step) {
-        const at = y + heightAt(placed, x, y);
+    const reach = sources.reduce((sum, s) => sum + s.amp, 0) * 0.22;
+    for (const { y, shake } of rules) {
+      const level = Math.round(shake * 8) / 8;
+      const trace = pen.stroke(1 - level, 0.22 + 0.5 * level, o.strokeWidth * (0.55 + 0.6 * level));
+      for (let x = 0; x < o.width + step; x += step) {
+        const at = y + Math.tanh(heightAt(placed, x, y) / reach) * gap * 1.5 * shake;
         if (x === 0) trace.moveTo(x, at);
         else trace.lineTo(x, at);
       }
