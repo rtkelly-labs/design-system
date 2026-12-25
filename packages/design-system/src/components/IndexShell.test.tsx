@@ -48,6 +48,7 @@ function renderShell(props: Partial<IndexShellProps> = {}) {
 }
 
 const corner = () => screen.getByRole('button', { name: /^Menu/ });
+const mark = () => corner().firstElementChild as HTMLElement;
 const field = () => screen.getByRole('textbox', { name: 'Search Menu' });
 const slot = (name: string) => document.querySelector(`[data-slot="${name}"]`) as HTMLElement;
 const entry = (label: string) =>
@@ -229,16 +230,27 @@ describe('IndexShell', () => {
     expect(corner().getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('marks which group you are in with the bar in its place: the first, the last, or one between', () => {
+    const many = ['a', 'b', 'c', 'd'].map((id) => ({ label: id, items: [{ id, label: id, href: `/${id}` }] }));
+    const bar = (activeId: string) => {
+      const { unmount } = renderShell({ groups: many, activeId });
+      const at = [...mark().children].findIndex((el) => /border-accent/.test(el.className));
+      unmount();
+      return at;
+    };
+    expect(['a', 'b', 'c', 'd', 'nowhere'].map(bar)).toEqual([0, 1, 1, 2, -1]);
+  });
+
   it('gives each group an accent in turn, unless it has its own, and the corner the current one', () => {
     const groups = GROUPS.map((group, index) => (index === 1 ? { ...group, accent: 'tertiary' as const } : group));
     const headings = () => screen.getAllByRole('heading', { level: 2 }).map((h) => /bg-accent-(\w+)/.exec(h.className)?.[1]);
     const { unmount } = renderShell({ defaultOpen: true });
     expect(headings()).toEqual(['primary', 'secondary']);
-    expect(corner().className).toContain('bg-accent-primary');
+    expect(mark().innerHTML).toContain('border-accent-primary');
     unmount();
     renderShell({ defaultOpen: true, groups, activeId: 'estate' });
     expect(headings()).toEqual(['primary', 'tertiary']);
-    expect(corner().className).toContain('bg-accent-tertiary');
+    expect(mark().innerHTML).toContain('border-accent-tertiary');
   });
 
   it('fills a note that has an intent, and leaves the rest as text', () => {
@@ -350,7 +362,7 @@ describe('IndexShell', () => {
     it('is where you are when one of its pages is, in name and colour', () => {
       renderShell({ defaultOpen: true, groups, activeId: 'queue' });
       expect(corner().getAttribute('aria-label')).toBe('Menu, Queue');
-      expect(corner().className).toContain('bg-accent-secondary');
+      expect(mark().innerHTML).toContain('border-accent-secondary');
       expect(entry('Presses')?.getAttribute('aria-current')).toBe('true');
     });
 
