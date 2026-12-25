@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { ChartColumn, Droplet, Inbox, Layers, Printer, ReceiptText, Stamp, Truck } from 'lucide-react';
 import { IndexShell, ShellPage, ShellPageTitle } from '../components/IndexShell';
 import type { IndexShellGroup } from '../components/IndexShell';
 import { Badge } from '../components/Badge';
@@ -19,7 +20,11 @@ const meta: Meta<typeof IndexShell> = {
     // docs page each one gets a window.
     docs: { story: { inline: false, height: '640px' } },
   },
-  argTypes: { groups: { control: false }, children: { control: false }, footer: { control: false } },
+  argTypes: {
+    show: { control: 'check', options: ['icon', 'description', 'status'] },
+    renderDetail: { control: false },
+    groups: { control: false }, children: { control: false }, footer: { control: false },
+  },
 };
 
 export default meta;
@@ -30,24 +35,24 @@ const GROUPS: IndexShellGroup[] = [
   {
     label: 'Today',
     items: [
-      { id: 'orders', label: 'Orders', href: '#orders', note: '14 new', keywords: 'sales inbox' },
-      { id: 'proofs', label: 'Proofs', href: '#proofs', note: '2 to check', noteIntent: 'warning', keywords: 'approve review' },
-      { id: 'dispatch', label: 'Dispatch', href: '#dispatch', keywords: 'shipping courier' },
+      { id: 'orders', icon: Inbox, description: 'What came in, newest first', label: 'Orders', href: '#orders', note: '14 new', keywords: 'sales inbox' },
+      { id: 'proofs', icon: Stamp, description: 'Waiting for a yes', label: 'Proofs', href: '#proofs', note: '2 to check', noteIntent: 'warning', keywords: 'approve review' },
+      { id: 'dispatch', icon: Truck, description: 'Parcels and couriers', label: 'Dispatch', href: '#dispatch', keywords: 'shipping courier' },
     ],
   },
   {
     label: 'Workshop',
     items: [
-      { id: 'presses', label: 'Presses', href: '#presses', note: '1 stopped', noteIntent: 'danger', keywords: 'machines' },
-      { id: 'paper', label: 'Paper stock', href: '#paper', keywords: 'inventory reorder' },
-      { id: 'inks', label: 'Inks', href: '#inks', keywords: 'inventory colour' },
+      { id: 'presses', icon: Printer, description: 'What is running now', label: 'Presses', href: '#presses', note: '1 stopped', noteIntent: 'danger', keywords: 'machines' },
+      { id: 'paper', icon: Layers, description: 'Reams on the shelf', label: 'Paper stock', href: '#paper', keywords: 'inventory reorder' },
+      { id: 'inks', icon: Droplet, description: 'Tins, and what to mix', label: 'Inks', href: '#inks', keywords: 'inventory colour' },
     ],
   },
   {
     label: 'Records',
     items: [
-      { id: 'invoices', label: 'Invoices', href: '#invoices', keywords: 'billing accounts' },
-      { id: 'reports', label: 'Reports', href: '#reports', keywords: 'figures' },
+      { id: 'invoices', icon: ReceiptText, description: 'Sent, due and overdue', label: 'Invoices', href: '#invoices', keywords: 'billing accounts' },
+      { id: 'reports', icon: ChartColumn, description: 'Sheets, hours and waste', label: 'Reports', href: '#reports', keywords: 'figures' },
     ],
   },
   {
@@ -183,6 +188,27 @@ export const Panes: Story = {
  */
 export const IndexOpen: Story = {
   args: { label: 'Works menu', groups: GROUPS, activeId: 'orders', defaultOpen: true, footer: 'Signed in as Ada' },
+  render: Default.render,
+};
+
+/**
+ * `show` decides what every entry carries: here an icon, a description and its
+ * status. It is one choice for the whole index, so an application looks the
+ * same in every section; the entries only supply the facts.
+ */
+export const IndexWithEverything: Story = {
+  args: { ...IndexOpen.args, show: ['icon', 'description', 'status'] },
+  render: Default.render,
+};
+
+const KEYS: Record<string, string> = { orders: 'G O', proofs: 'G P', dispatch: 'G D', presses: 'G R', invoices: 'G I' };
+
+/**
+ * `renderDetail` puts something of the application's own at the end of every
+ * line, drawn by one function: here, the keys that open each page.
+ */
+export const CustomDetail: Story = {
+  args: { ...IndexOpen.args, show: ['icon'], renderDetail: (item) => KEYS[item.id] && <kbd>{KEYS[item.id]}</kbd> },
   render: Default.render,
 };
 

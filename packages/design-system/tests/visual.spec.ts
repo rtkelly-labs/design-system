@@ -95,6 +95,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-layout-indexshell--with-context', snapshot: 'indexshell-with-context.png' },
   { id: 'components-layout-indexshell--panes', snapshot: 'indexshell-panes.png' },
   { id: 'components-layout-indexshell--index-open', snapshot: 'indexshell-index-open.png' },
+  { id: 'components-layout-indexshell--index-with-everything', snapshot: 'indexshell-index-with-everything.png' },
   // The floating set (#166), each open on load: a tooltip, popover or menu
   // asserted closed asserts nothing — the trap #132 names for press states.
   { id: 'components-overlays-tooltip--on-an-icon-button', snapshot: 'tooltip-on-an-icon-button.png' },

@@ -251,6 +251,43 @@ describe('IndexShell', () => {
     expect(screen.getByText('3 waiting').className).not.toContain('bg-');
   });
 
+  describe('what every entry shows', () => {
+    const Icon = ({ className }: { className?: string }) => <svg data-testid="icon" className={className} />;
+    const [work, machine] = GROUPS;
+    const groups: IndexShellGroup[] = [
+      { ...work, items: [{ ...work.items[0], icon: Icon, description: 'What came in' }, work.items[1]] },
+      machine,
+    ];
+    const details = () => [...document.querySelectorAll('[data-slot="index-shell-detail"]')].map((el) => el.textContent);
+
+    it('is the status alone unless the shell says otherwise', () => {
+      renderShell({ defaultOpen: true, groups });
+      expect(details()).toEqual(['3 waiting']);
+      expect(screen.queryByTestId('icon')).toBeNull();
+      expect(screen.queryByText('What came in')).toBeNull();
+    });
+
+    it('is what `show` lists, with the icon column kept by an entry that has none', () => {
+      renderShell({ defaultOpen: true, groups, show: ['icon', 'description'] });
+      expect(details()).toEqual([]);
+      expect(screen.getAllByTestId('icon')).toHaveLength(1);
+      expect(screen.getByText('What came in')).toBeTruthy();
+      expect(entry('Jobs')?.querySelector('[aria-hidden="true"]')).toBeTruthy();
+    });
+
+    it('is one function for every entry when there is one, in place of the status', () => {
+      renderShell({ defaultOpen: true, groups, renderDetail: (item) => (item.id === 'estate' ? null : item.id.toUpperCase()) });
+      expect(details()).toEqual(['INBOX', 'JOBS']);
+    });
+
+    it('is not what search is limited to', () => {
+      renderShell({ defaultOpen: true, groups, show: [] });
+      fireEvent.change(field(), { target: { value: 'came' } });
+      expect(entry('Inbox')?.tabIndex).toBe(0);
+      expect(entry('Jobs')?.tabIndex).toBe(-1);
+    });
+  });
+
   it('forwards refs, props and classes', () => {
     const ref = createRef<HTMLDivElement>();
     const page = createRef<HTMLElement>();

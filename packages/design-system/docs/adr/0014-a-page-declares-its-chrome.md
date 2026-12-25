@@ -37,6 +37,9 @@ to keep on screen.**
 6. **Colour is place.** Each group of destinations has one of the three accents, and the corner and
    the page's edge wear the current group's. Intents are kept for what needs acting on, as filled
    notes in the index.
+7. **The index presents every entry one way.** Entries carry facts: an icon, a description, a note.
+   The shell's `show` picks which of them appear, or `renderDetail` draws one thing of the
+   application's own, and either applies to the whole index. An entry cannot bring its own markup.
 
 A page gives `context` because of what the page is, not what state it is in: a bar that appears when
 the first row is ticked moves every row under the pointer.

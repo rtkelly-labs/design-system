@@ -167,6 +167,7 @@ incident-timeline-summary	IncidentTimeline
 index-shell	IndexShell
 index-shell-back	IndexShell
 index-shell-corner	IndexShell
+index-shell-detail	IndexShell
 index-shell-footer	IndexShell
 index-shell-group	IndexShell
 index-shell-index	IndexShell

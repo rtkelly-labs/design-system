@@ -11,14 +11,24 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from 'react';
+import type { ElementType, HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import { Menu as MenuIcon, X } from 'lucide-react';
 import { accentFillClass } from '../lib/accentClasses';
 import { recipe } from '../lib/recipe';
 import { shapeClass } from '../lib/shape';
 import { SiteLink } from './LinkProvider';
 
-/** One destination in an `IndexShell`'s index. */
+/**
+ * What the index can show with a destination: its `icon` before the label, its
+ * `description` under it, its status (`note`) at the end of the line.
+ */
+export type IndexShellDetail = 'icon' | 'description' | 'status';
+
+/**
+ * One destination in an `IndexShell`'s index. It says what is true of the
+ * destination; which of that is shown, and how, is the shell's, so every entry
+ * is presented the same way.
+ */
 export interface IndexShellItem {
   /** Unique across every group. Matched against `activeId`. */
   id: string;
@@ -27,9 +37,13 @@ export interface IndexShellItem {
   /** Where it goes. Rendered through the `LinkProvider`, so a client-side router takes over as it does elsewhere. */
   href: string;
   /** What is waiting there, in a few words: a count, "1 failed". Leave it out when there is nothing to say. */
-  note?: ReactNode;
+  note?: string | number;
   /** What the note means, when it needs acting on. It becomes a filled chip; leave it out and the note is plain text. */
   noteIntent?: 'info' | 'success' | 'warning' | 'danger';
+  /** What it is for, in a few words. Found by search whether or not it is shown. */
+  description?: string;
+  /** Any component taking a `className` — a `lucide-react` icon fits. Decorative: the label names the entry. */
+  icon?: ElementType<{ className?: string }>;
   /** Words that also find it: what it used to be called, what else people call it. */
   keywords?: string;
 }
@@ -57,11 +71,11 @@ export interface IndexShellGroup {
 }
 
 // A word finds an entry by any part of its label, or by the start of a word in
-// its group or its keywords. Starts only, there: "est" should find Estate and
+// its group, its description or its keywords. Starts only, there: "est" should find Estate and
 // not every entry whose keywords mention "requests".
 function finds(words: readonly string[], group: IndexShellGroup, item: IndexShellItem): boolean {
   const label = item.label.toLowerCase();
-  const starts = `${group.label} ${item.keywords ?? ''}`.toLowerCase().split(/[\s/]+/);
+  const starts = `${group.label} ${item.description ?? ''} ${item.keywords ?? ''}`.toLowerCase().split(/[\s/]+/);
   return words.every((word) => label.includes(word) || starts.some((start) => start.startsWith(word)));
 }
 
@@ -104,10 +118,13 @@ const shell = recipe({
     heading: 'mb-2 px-3 py-1 font-display text-base font-bold text-content-inverse',
     list: 'm-0 list-none p-0',
     entry:
-      'flex min-h-11 items-baseline justify-between gap-3 px-3 py-1 font-display text-2xl font-bold '
+      'flex min-h-11 items-baseline gap-3 px-3 py-1 font-display text-2xl font-bold '
       + 'text-content-primary no-underline hover:text-content-inverse! focus-visible:text-content-inverse!',
-    note: 'shrink-0 font-sans text-sm font-medium tabular-nums',
-    chip: 'self-center px-2 py-0.5 font-bold',
+    icon: 'mt-1.5 size-5 shrink-0 self-start',
+    label: 'min-w-0 flex-1',
+    description: 'block font-sans text-sm font-normal',
+    detail: 'shrink-0 font-sans text-sm font-medium tabular-nums',
+    chip: 'px-2 py-0.5 font-bold',
     status: 'pr-12 pl-16 text-sm text-content-secondary not-empty:pb-6',
     footer: 'flex min-h-11 shrink-0 items-center gap-6 pr-12 pl-16 text-sm text-content-secondary',
     sheet:
@@ -174,6 +191,19 @@ export interface IndexShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
   children: ReactNode;
   /** Under the index: the environment, a theme switch, an account. */
   footer?: ReactNode;
+  /**
+   * What every entry shows with its label. `['status']` by default; `[]` for
+   * labels alone. One choice for the whole index, not one per entry: an entry
+   * with nothing to show for a part leaves it empty.
+   */
+  show?: readonly IndexShellDetail[];
+  /**
+   * Draws the end of every entry's line instead of its status: a shortcut, an
+   * owner, a sparkline. Called for each entry with the same rules, so look up
+   * what is needed by `item.id`; return `null` for nothing. Keep it to text and
+   * marks, because the entry around it is a link.
+   */
+  renderDetail?: (item: IndexShellItem) => ReactNode;
   /** The search field's prompt. */
   searchPlaceholder?: string;
   /** Whether the index is showing, controlled. Leave it unset and the shell keeps its own state. */
@@ -226,6 +256,8 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     activeId,
     children,
     footer,
+    show = ['status'],
+    renderDetail,
     searchPlaceholder = 'Go to…',
     open: controlledOpen,
     defaultOpen = false,
@@ -329,6 +361,12 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     if (item.id === matches[0]?.id) return 'first' as const;
     return matched.has(item.id) ? ('yes' as const) : ('no' as const);
   };
+  const detailOf = (item: IndexShellItem) => {
+    const content = renderDetail ? renderDetail(item) : show.includes('status') ? item.note : undefined;
+    if (content == null || content === false) return null;
+    const chip = !renderDetail && item.noteIntent && [styles.chip(), accentFillClass(item.noteIntent)];
+    return <span data-slot="index-shell-detail" className={styles.detail({ class: chip })}>{content}</span>;
+  };
   const choose = (event: MouseEvent) => {
     // A modified click opens another tab; this one stays as it is.
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -406,16 +444,19 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
                         className={shell({ open, found, accent: group.accent }).entry()}
                         onClick={choose}
                       >
-                        <span data-shape="label" className={shapeClass('label')}>{item.label}</span>
-                        {item.note != null && (
-                          <span
-                            className={styles.note({
-                              class: item.noteIntent && [styles.chip(), accentFillClass(item.noteIntent)],
-                            })}
-                          >
-                            {item.note}
+                        {/* Without an icon of its own an entry keeps the space, so the labels line up. */}
+                        {show.includes('icon') && (
+                          <span aria-hidden="true" className={styles.icon()}>
+                            {item.icon && <item.icon className="size-full" />}
                           </span>
                         )}
+                        <span className={styles.label()}>
+                          <span data-shape="label" className={shapeClass('label')}>{item.label}</span>
+                          {show.includes('description') && item.description && (
+                            <span className={styles.description()}>{item.description}</span>
+                          )}
+                        </span>
+                        {detailOf(item)}
                       </SiteLink>
                     </li>
                   );
