@@ -11,6 +11,16 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**Quiet is the default weight everywhere** ([ADR 0010](./docs/adr/0010-emphasis-is-a-budget.md)). Nothing draws the strong drawing (`border.strong` frame plus hard offset shadow) unless asked. What to do:
+- Give the page's one primary action `weight="strong"` (`<Button variant="primary" weight="strong">`); a button, `primary` and `secondary` included, has a shadow at rest only when it is given `weight="strong"` itself or sits unweighted inside a strong molecule (a `<Card weight="strong">`), whose weight it inherits. Set `weight="quiet"` on a button there that must stay quiet. `quiet` and `danger` buttons have no rest shadow at either weight.
+- `Card` defaults to `weight="quiet"` (was `strong`). Set `weight="strong"` on the one card that needs attention; it now also carries the offset shadow. `PricingTier` and `Feature` follow `Card`.
+- A region written `data-weight="strong"` draws the atoms and class-drawn molecules inside it strong again; each `Card` still declares its own weight. The `quiet:` variant now matches where no weight is declared; `strong:` only inside a strong declaration. `DEFAULT_WEIGHT` is exported.
+- Table headers are no longer upper-case or in `accent.primary`, and `DataTable`'s sortable headers lose their brackets. The `grid` table draws in `border.default` unless strong.
+- Warning and danger marks (`Badge`, `SeverityBadge`, `StatusMark`, a warning or danger `Toast`'s title, a warning `NoteBlock`'s label) are filled: the word on the new `statusGround` role in `statusInk`. Sketch's warning ground is a highlighter amber `#f2c94c`. New roles `statusGround`/`statusInk` (`bg-status-ground-*`, `text-status-ink-*`, `--ds-status-*`), keyed `warning` and `danger`.
+- Panel frames on `AlertList`, `LogViewer`, `RunTree`, `TraceViewer`, `StatCard` (boxed), `BarChart`, `ReportDocument`, `ServiceMap`, `IncidentTimeline`'s summary, `MetadataGrid`, `ColophonCard`, `TrackCard`, `VerdictBand`, `CTASection` and `ExperimentsView` draw in `border.default` unless strong. Controls keep `border.strong`.
+- `Tag` and `Avatar` draw a 1px `border.default` edge at every weight: no 2px `border.strong` frame, no hover or rest shadow, even inside a strong molecule. They are many per screen and tell items apart; a heavy frame on each made a board noisy.
+- Rest shadows on `ErrorSummary`, `NoteBlock`, `TLDR`, `ColophonCard`, `TrackCard`, `VerdictBand`, `MetadataGrid`, `CTASection`, `Pagination`, `AppShell`'s active entry and `TelemetryGauge` now apply only inside a strong molecule. Floating layers keep theirs.
+
 `Input` and `TextArea` take a `ref`, which reaches the control. A `TextArea` given `onChange`, `onBlur` or `onFocus` keeps
 its field's state (`data-dirty`, `data-filled`, `data-touched`, `data-focused`), which the handler used to replace.
 
@@ -46,8 +56,8 @@ actions and content, for as long as it is mounted. `useIndexShell` opens and clo
 `IndexShell`. Before, the last heading was always marked.
 
 **Capitals are now a statement or a stamp**, and everything else is in sentence case
-([ADR 0015](./docs/adr/0015-capitals-are-a-statement-or-a-stamp.md)). Page titles, tags, statuses, column headings and the small label over
-a group keep them. Section headings, card and dialog titles, buttons, tabs, navigation, field labels, figure
+([ADR 0015](./docs/adr/0015-capitals-are-a-statement-or-a-stamp.md)). Page titles, tags, statuses, column headings outside `Table` and
+`DataTable`, and the small label over a group keep them. Section headings, card and dialog titles, buttons, tabs, navigation, field labels, figure
 labels and tooltips do not. Default copy changes with it: `Close`, `Confirm`, `Cancel`, `Go home`, `Menu`, `No data`,
 `On this page`, `Docs`. **A test that finds a control by its old default name needs the new one**, and labels an
 application typed in capitals stay in capitals until it edits them.

@@ -22,7 +22,9 @@ if each has its own job.
    the `h1` of an article, `ShellPage`'s title when it is in the page. One to a page. In a bar the same
    title is small and says where you are, so it is a label and in sentence case.
 2. **A stamp: a short fixed word that is recognised and not read.** A status, a tag, a column's heading, the
-   small label over a group, a wordmark. Mono or tiny, and never a sentence.
+   small label over a group, a wordmark. Mono or tiny, and never a sentence. The headers of `Table` and
+   `DataTable` are the exception: they are never strong, so they are in sentence case
+   ([ADR 0010](./0010-emphasis-is-a-budget.md)).
 
 Everything that is read, scanned or chosen is in sentence case: section headings, card and dialog titles,
 buttons, tabs, links, navigation, field labels, the label of a figure, tooltips. So is anything that comes

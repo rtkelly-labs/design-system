@@ -106,7 +106,7 @@ function BarChartCanvas({
         role="img"
         aria-label={ariaLabel ?? 'Empty chart'}
         className={cn(
-          'w-full max-w-full overflow-visible border-2 border-edge-strong bg-surface-base',
+          'w-full max-w-full overflow-visible border-2 border-edge-default strong:border-edge-strong bg-surface-base',
           className,
         )}
         {...props}
@@ -206,7 +206,7 @@ function BarChartCanvas({
       role={interactive ? 'group' : 'img'}
       aria-label={ariaLabel ?? `Bar chart with ${data.length} categories`}
       className={cn(
-        'w-full max-w-full overflow-visible border-2 border-edge-strong bg-surface-base',
+        'w-full max-w-full overflow-visible border-2 border-edge-default strong:border-edge-strong bg-surface-base',
         className,
       )}
       {...props}

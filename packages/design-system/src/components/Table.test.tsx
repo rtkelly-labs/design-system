@@ -86,3 +86,23 @@ describe('Table', () => {
     expect(container.querySelector('[data-slot="table-container"]')?.className).toContain('max-w-md');
   });
 });
+
+/** ADR 0010: a table header is never strong, at any appearance. */
+describe('Table headers are never strong', () => {
+  it.each(['grid', 'quiet', 'index'] as const)('%s: no upper case, no tracking, no accent ink', (appearance) => {
+    render(
+      <Table appearance={appearance}>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Node</TableHead>
+          </TableRow>
+        </TableHeader>
+      </Table>,
+    );
+    const tokens = screen.getByRole('columnheader').className.split(/\s+/);
+    expect(tokens).not.toContain('uppercase');
+    expect(tokens).not.toContain('tracking-wider');
+    expect(tokens.some((t) => t.startsWith('text-accent-'))).toBe(false);
+    expect(tokens).toContain('text-content-secondary');
+  });
+});

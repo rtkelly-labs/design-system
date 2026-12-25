@@ -84,6 +84,14 @@ describe('StatCard', () => {
     expect(legacy.container.innerHTML).toBe(semantic.container.innerHTML);
   });
 
+  it('draws a boxed frame in border.default unless strong (ADR 0010)', () => {
+    const { container } = render(<StatCard title="U" value={1} />);
+    const classes = card(container.firstElementChild?.className ?? '');
+
+    expect(classes).toContain('border-edge-default');
+    expect(classes).toContain('strong:border-edge-strong');
+  });
+
   it('emits no palette-pinned class', () => {
     const FORBIDDEN = /brutalist-|--color-white|--border-color|zinc-|-red-\d|bg-black|text-white|border-white/;
     const { container } = render(

@@ -19,8 +19,10 @@ export interface VerdictBandProps extends Omit<React.HTMLAttributes<HTMLDivEleme
 /**
  * The verdict, first: one outcome word in a bordered mark, one line saying what it means, one
  * line of context. Sits above the provenance, the figures and everything else in a report, and
- * is the one object in the review family drawn with a strong border and an offset shadow —
+ * is the one object in the review family that can take a strong border and an offset shadow —
  * everything around it steps down to hairlines so the verdict is the thing that stands up.
+ * Set `data-weight="strong"` on the band, or on a container, to draw them; without it the band
+ * is quiet.
  *
  * `none` is a state of its own rather than an absence. A report built from a comparison with no
  * policy applied carries no verdict, and says so instead of leaving the reader to infer it from
@@ -39,7 +41,7 @@ export const VerdictBand = React.forwardRef<HTMLDivElement, VerdictBandProps>(fu
       data-outcome={outcome}
       {...rest}
       className={cn(
-        'grid grid-cols-1 items-center gap-x-4 gap-y-1 border-2 border-edge-strong bg-surface-raised p-4 shadow-hard-md sm:grid-cols-[auto_minmax(0,1fr)]',
+        'grid grid-cols-1 items-center gap-x-4 gap-y-1 border-2 border-edge-default strong:border-edge-strong bg-surface-raised p-4 strong:shadow-hard-md sm:grid-cols-[auto_minmax(0,1fr)]',
         className,
       )}
     >
