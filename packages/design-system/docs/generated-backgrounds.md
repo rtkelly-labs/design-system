@@ -46,3 +46,4 @@ background is a backdrop on Midnight, before and after.
 | `iso-grid` | Kept | Diamonds that swelled over their neighbours, a third of them bright. | A clean floor drawn as lines, with packets running along its lanes a tile at a time. 16 strokes and not 222. | 19.66% → 0.03% |
 | `iso-cubes` | Kept | A small model on an empty table, its cubes missing their sides. | Tumbling blocks from edge to edge, a light moving over their three sides in turn. | 3.54% → 0% |
 | `iso-terrain` | Kept | A slab in the middle, with caps you could see the cubes behind through. | Solid columns from edge to edge, drawing only the part of each side that shows. | 9.81% → 0.02% |
+| `iso-blocks` | Kept | See-through caps, and a ragged outline inside the frame. | A city plan to every edge, with streets, open squares and a few towers. | 3.53% → 0% |

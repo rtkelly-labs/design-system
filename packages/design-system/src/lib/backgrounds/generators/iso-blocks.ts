@@ -1,54 +1,49 @@
-import { cube, isoCell } from '../iso';
+import { type Cube, drawCubes, isoCell, isoField } from '../iso';
 import { chance, cycles, lerp, range, seeded, swing, TAU } from '../kit';
 import { defineBackground } from '../types';
 
 export const isoBlocksBackground = defineBackground({
   name: 'iso-blocks',
   label: 'Iso Blocks',
-  description: 'A plan of separate blocks at even height, with a few landmarks.',
+  description: 'A city plan: separate blocks with streets between, a few of them towers.',
   family: 'isometric',
-  pace: 0.8,
-  strokeWidth: 1.5,
-  weight: { backdrop: { dark: 0.9, light: 0.55 }, art: { dark: 1, light: 0.6 } },
+  pace: 0.4,
+  strokeWidth: 1.2,
+  weight: { backdrop: { dark: 0.8, light: 0.7 }, art: { dark: 1, light: 0.85 } },
   sample: (o) => {
     const rng = seeded(o.seed);
-    const cols = Math.round(lerp(5, 11, o.density));
-    const rows = Math.round(lerp(7, 15, o.density));
-    const blocks: { col: number; row: number; height: number; depth: number; phase: number }[] = [];
-    for (let row = 0; row < rows; row++) {
-      for (let col = 0; col < cols; col++) {
-        const height = range(rng, 0.74, 1.02);
-        const landmark = chance(rng, 0.1);
-        const phase = range(rng, 0, TAU);
-        if (chance(rng, 0.16)) continue;
-        blocks.push({
-          col,
-          row,
-          height: height + (landmark ? 0.55 : 0),
-          depth: (col + row) / Math.max(1, cols + rows - 2),
-          phase,
-        });
-      }
-    }
-    return { blocks: blocks.sort((a, b) => a.row + a.col - (b.row + b.col)), cols, rows };
+    const cell = isoCell(lerp(100, 54, o.density));
+    const unit = cell.halfWidth * 1.1;
+    const field = isoField(o.width, o.height, cell.halfWidth * 1.5, cell.halfHeight * 1.5, unit * 3.5);
+    return {
+      cell,
+      rows: field.map((plots) =>
+        plots.flatMap((plot) => {
+          const roll = rng();
+          const height = range(rng, 0.5, 1.1);
+          const phase = range(rng, 0, TAU);
+          // Whole blocks left out here and there, as a square or a park is.
+          if (chance(rng, 0.14)) return [];
+          const tower = roll < 0.09;
+          return [{ x: plot.x, y: plot.y, height: (tower ? height + 1.7 : height) * unit, phase, level: tower ? 2 : roll < 0.3 ? 1 : 0 }];
+        }),
+      ),
+    };
   },
-  draw: (pen, { blocks, cols, rows }, t, o) => {
-    const cell = isoCell(lerp(96, 58, o.density));
-    const pitchX = cell.halfWidth * 1.65;
-    const pitchY = cell.halfHeight * 1.65;
-    const left = o.width / 2 - ((cols - rows) / 2) * pitchX;
-    const top = o.height * 0.56 - ((cols + rows - 2) / 2) * pitchY;
-    for (const b of blocks) {
-      const lift = 1 + 0.26 * swing(t, cycles(b.height, 2), b.phase + (b.col + b.row) * 0.4);
-      cube(pen, cell, left + (b.col - b.row) * pitchX, top + (b.col + b.row) * pitchY, b.height * cell.unit * lift, {
-        faceTone: b.depth,
-        faceTint: 0.1 + 0.16 * b.depth,
-        capTone: b.depth,
-        capAlpha: 0.1 + 0.34 * b.depth,
-        edgeTone: b.depth,
-        edgeAlpha: 0.28 + 0.42 * b.depth,
-        edgeWidth: o.strokeWidth,
-      });
+  draw: (pen, { cell, rows }, t, o) => {
+    const inks = [
+      { tone: 0, left: 0.08, right: 0.03, cap: 0.13, edge: 0.26, edgeWidth: o.strokeWidth * 0.7 },
+      { tone: 0.4, left: 0.12, right: 0.05, cap: 0.26, edge: 0.36, edgeWidth: o.strokeWidth * 0.8 },
+      { tone: 1, left: 0.22, right: 0.09, cap: 0.7, edge: 0.6, edgeWidth: o.strokeWidth },
+    ];
+    for (const row of rows) {
+      const cubes: Cube[] = row.map((b) => ({
+        x: b.x,
+        y: b.y,
+        level: b.level,
+        height: b.height * (1 + (b.level === 2 ? 0.12 : 0.2) * swing(t, cycles(b.phase, 2), b.phase)),
+      }));
+      drawCubes(pen, cell, cubes, inks);
     }
   },
 });
