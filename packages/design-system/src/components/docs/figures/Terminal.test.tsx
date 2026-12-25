@@ -16,4 +16,9 @@ describe('Terminal', () => {
     expect(screen.getByLabelText('Shell terminal output').getAttribute('tabindex')).toBe('0');
     expect(screen.getByText('build')).toBeTruthy();
   });
+
+  it('is out of reach of an article’s rules, which would draw every line as inline code', () => {
+    render(<Terminal label="Build">$ build</Terminal>);
+    expect(screen.getByLabelText('Build terminal output').closest('.not-prose')).not.toBeNull();
+  });
 });

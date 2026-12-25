@@ -38,6 +38,10 @@ The close control of `Popover`, `Modal`, `Drawer` and `Toast` is an icon that fi
 
 New: `SegmentedControl`, one of a few ways to look at the same thing, in one frame.
 
+In an article: a table's outer cells have their padding, a `Terminal` and the other figures no longer take the
+article's own code and caption styles, `TLDR` and `NoteBlock` have even space round their text, and on a narrow screen a
+heading's copy link is an icon at the end of the line and never a line of its own.
+
 New agent skill, `skills/design-taste`: how to compose a screen with the system and critique it from pictures.
 
 `Button` defaults to the new `quiet` variant (it was `tertiary`), and `secondary` is now an
