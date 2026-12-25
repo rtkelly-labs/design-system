@@ -8,7 +8,7 @@ export const spiralDotsBackground = defineBackground({
   description: 'Fat marks on the golden angle, strung along spiral arms.',
   family: 'radial',
   pace: 0.35,
-  weight: { backdrop: { dark: 0.75, light: 0.75 }, art: { dark: 1, light: 1 } },
+  weight: { backdrop: { dark: 0.6, light: 0.6 }, art: { dark: 1, light: 1 } },
   sample: (o) => {
     const rng = seeded(o.seed);
     const [cx, cy] = centre(o);
@@ -29,12 +29,12 @@ export const spiralDotsBackground = defineBackground({
       const r = d.r * (1 + 0.045 * swing(t, breath, d.u * TAU));
       const length =
         d.pitch * lerp(0.52, 0.98, d.u ** 0.8) * (1 + 0.16 * Math.sin(d.u * TAU * 2 - t * TAU * travel));
-      const half = Math.max(0.01, length / 4);
+      const half = length * 0.32;
       const x = cx + Math.cos(a) * r;
       const y = cy + Math.sin(a) * r;
       const dx = Math.cos(d.heading + t * TAU) * half;
       const dy = Math.sin(d.heading + t * TAU) * half;
-      line(pen.stroke(d.u, d.alpha, length / 2, 'round'), x - dx, y - dy, x + dx, y + dy);
+      line(pen.stroke(d.u, d.alpha * 0.7, length * 0.36, 'round'), x - dx, y - dy, x + dx, y + dy);
     }
   },
 });
