@@ -26,6 +26,7 @@ import * as FlowDiagramStories from '../../design-system/src/stories/FlowDiagram
 import * as TimelineStories from '../../design-system/src/stories/Timeline.stories';
 import * as TabsStories from '../../design-system/src/stories/Tabs.stories';
 import * as AppShellStories from '../../design-system/src/stories/AppShell.stories';
+import * as GeneratedBackgroundStories from '../../design-system/src/stories/GeneratedBackground.stories';
 import * as IndexShellStories from '../../design-system/src/stories/IndexShell.stories';
 import * as AvatarStories from '../../design-system/src/stories/Avatar.stories';
 import * as BracketTextStories from '../../design-system/src/stories/BracketText.stories';
@@ -135,6 +136,8 @@ import {
   TableRow,
 } from '../../design-system/src/components/Table';
 import { IndexShell, ShellPage, ShellPageTitle, ShellPanel } from '../../design-system/src/components/IndexShell';
+import { GeneratedBackground } from '../../design-system/src/components/GeneratedBackground';
+import { BACKGROUNDS } from '../../design-system/src/lib/backgrounds/registry';
 import { FlowDiagram, Path } from '../../design-system/src/components/docs/figures/FlowDiagram';
 import { Timeline, Event } from '../../design-system/src/components/docs/figures/Timeline';
 import { FigureFrame } from '../../design-system/src/components/docs/figures/FigureFrame';
@@ -300,6 +303,22 @@ function IndexShellPlate({ open = false }: { open?: boolean }) {
         <ShellPanel label="This order" items={[{ id: 'proof', label: 'Proof', href: '#proof' }]} />
       </ShellPage>
     </IndexShell>
+  );
+}
+
+/** Every generated background at full strength, small enough to compare on one sheet. */
+function BackgroundCatalogue() {
+  return (
+    <ul className="grid grid-cols-8 gap-2 bg-surface-base text-content-primary">
+      {BACKGROUNDS.map((background) => (
+        <li key={background.name}>
+          <div className="relative aspect-video overflow-hidden bg-surface-base">
+            <GeneratedBackground background={background} use="art" />
+          </div>
+          <p className="mt-1 text-[8px] leading-tight">{background.label}</p>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -495,6 +514,7 @@ export const PLATES: readonly PlateSpec[] = [
   // A box of its own: the shell is as tall as the window, and on paper there is none.
   { component: 'IndexShell', clips: 'the page scrolls inside the shell by design', rungs: ['sketch'], group: 'Layout', height: 110, layout: 'stack', states: [custom('open', () => <IndexShellPlate open />), custom('page', () => <IndexShellPlate />)] },
 
+  { component: 'GeneratedBackground', clips: 'a background is cropped to the box it fills', rungs: ['sketch'], group: 'Layout', height: 186, layout: 'stack', states: [...fromStories(GeneratedBackgroundStories, ['Default']), custom('all', () => <BackgroundCatalogue />)] },
   { component: 'Tabs', group: 'Navigation', height: 128, layout: 'stack', states: fromStories(TabsStories, ['Default', 'Underline']) },
 ];
 

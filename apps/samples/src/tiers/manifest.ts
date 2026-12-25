@@ -63,6 +63,7 @@ export const COMPONENT_TIERS = {
     'Button', 'InlineAction', 'Badge', 'Tag', 'Avatar', 'Input', 'TextArea', 'Select', 'Checkbox', 'Switch', 'Radio',
     'Spinner', 'Skeleton', 'Progress', 'Divider', 'AsciiDivider', 'NerdIcon', 'Glyph', 'Swatch', 'StatusMark',
     'DeltaValue', 'ChangeCount', 'BracketText', 'SiteLink', 'Tooltip', 'Legend',
+    'GeneratedBackground',
   ],
   molecules: [
     'ButtonGroup', 'Card', 'StatCard', 'NoteBlock', 'TLDR', 'Fieldset', 'RadioGroup', 'ErrorSummary', 'Pagination',
