@@ -72,7 +72,8 @@ export const NoteBlock: React.FC<NoteBlockProps> = ({
           [ {title || config.defaultTitle} ]
         </span>
       </div>
-      <div style={{ fontFamily: semanticTokens.font.mono, fontSize: '0.875rem', color: semanticTokens.text.primary, lineHeight: 1.6 }}>
+      {/* In an article its paragraphs have margins, which the box's padding is instead of. */}
+      <div className="[&>:first-child]:mt-0 [&>:last-child]:mb-0" style={{ fontFamily: semanticTokens.font.mono, fontSize: '0.875rem', color: semanticTokens.text.primary, lineHeight: 1.6 }}>
         {children}
       </div>
     </div>

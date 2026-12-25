@@ -144,7 +144,7 @@ export const SAMPLES: readonly SampleDef[] = [
     slug: 'blog-post',
     group: 'pages',
     title: 'Blog post',
-    lede: 'An article to read: the title once, a narrow column, contents in the margin, a diagram and a code block.',
+    lede: 'An article written in MDX: the title once, a narrow column, contents in the margin, with code, a terminal and figures.',
     source: 'local',
     bare: true,
   },

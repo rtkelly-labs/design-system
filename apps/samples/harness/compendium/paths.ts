@@ -494,7 +494,7 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
   {
     slug: 'blog-post',
     paths: [
-      { id: 'default', label: 'Post', description: 'A whole article: title, contents, a diagram, a code block and the way on.', kind: 'default', fullPage: true },
+      { id: 'default', label: 'Post', description: 'A whole article from its MDX file: summary, table, figures, tabbed code, a terminal, a diff and the way on.', kind: 'default', fullPage: true },
       {
         id: 'reading',
         label: 'Reading',
