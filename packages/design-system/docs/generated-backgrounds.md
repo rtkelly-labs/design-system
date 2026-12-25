@@ -28,3 +28,4 @@ background is a backdrop on Midnight, before and after.
 | `ripple` | Kept | The sources wandered, and random dot sizes hid the rings. | Rings spread outward through a finer, even sheet of dots. | 2.26% → 0% |
 | `contour` | Kept | Sine waves that crossed each other, which contour lines cannot do. | Real contour lines, traced from a height field whose hills rise and sink. | 1.09% → 0% |
 | `ridgeline` | Kept | Called angular, but it rolled. The near range raced by, and it cost the most arithmetic of all. | Straight-edged peaks, drifting slowly, from a profile sampled once. | 1.61% → 0.26% |
+| `signal-decay` | Kept | Traces tangled in the middle and left empty bands above and below. | A pulsar plot: each trace hides the ones behind it, and they fill the frame. | 0.37% → 0.01% |

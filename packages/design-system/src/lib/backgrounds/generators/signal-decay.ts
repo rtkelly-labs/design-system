@@ -1,47 +1,56 @@
-import { chance, cycles, lerp, range, seeded, TAU } from '../kit';
+import { lerp, noise, range, seeded, TAU } from '../kit';
 import { defineBackground } from '../types';
 
-const STEPS = 128;
+const STEPS = 72;
 
 export const signalDecayBackground = defineBackground({
   name: 'signal-decay',
   label: 'Signal Decay',
-  description: 'Stacked rules that oscillate in the middle and settle at the edges.',
+  description: 'Traces stacked like a pulsar plot, loud in the middle and still by the edges.',
   family: 'terrain',
-  density: 0.55,
+  pace: 0.4,
+  density: 0.5,
   strokeWidth: 1.5,
   weight: { backdrop: { dark: 1, light: 1 }, art: { dark: 1, light: 1 } },
   sample: (o) => {
     const rng = seeded(o.seed);
-    const count = Math.round(lerp(14, 46, o.density));
-    return Array.from({ length: count }, (_, i) => {
-      const slot = (i + 0.5) / count - 0.5;
-      const lens = Math.cos(slot * Math.PI) ** 2;
-      const roll = rng();
-      return {
-        slot,
-        lens,
-        amp: lerp(2, 46, lens) * range(rng, 0.75, 1.25),
-        freq: range(rng, 3.5, 7),
-        phase: range(rng, 0, TAU),
-        travel: cycles(roll, 3),
-        hot: chance(rng, 0.12),
-      };
-    });
+    const count = Math.round(lerp(18, 46, o.density));
+    return {
+      seed: Math.floor(range(rng, 1, 9999)),
+      gap: o.height / (count - 2),
+      rows: Array.from({ length: count }, () => ({
+        offset: range(rng, 0, 50),
+        loud: range(rng, 0.55, 1),
+        middle: range(rng, -0.05, 0.05),
+        hot: rng() < 0.09,
+      })),
+    };
   },
-  draw: (pen, rules, t, o) => {
-    for (const r of rules) {
-      const trace = pen.stroke(r.lens, r.hot ? 0.85 : 0.3, r.hot ? o.strokeWidth * 1.6 : o.strokeWidth);
-      let phase = r.phase - t * TAU * r.travel;
-      for (let i = 0; i <= STEPS; i++) {
-        const u = i / STEPS;
-        const envelope = Math.cos((u - 0.5) * Math.PI) ** 4;
-        const y =
-          o.height / 2 + r.slot * o.height * lerp(0.62, 1.02, envelope) + Math.sin(phase) * r.amp * envelope;
-        if (i === 0) trace.moveTo(0, y);
-        else trace.lineTo(u * o.width, y);
-        phase += (TAU * r.freq * envelope) / STEPS;
+  // Each trace hides what is behind it, so the peaks stack and never tangle.
+  draw: (pen, { seed, gap, rows }, t, o) => {
+    const dx = 0.55 * Math.cos(t * TAU);
+    const dy = 0.55 * Math.sin(t * TAU);
+    rows.forEach((row, i) => {
+      const base = i * gap;
+      const points: number[] = [];
+      for (let s = 0; s <= STEPS; s++) {
+        // Points crowd towards the middle, where the signal is. The edges are nearly straight.
+        const side = (2 * s) / STEPS - 1;
+        const u = 0.5 + 0.5 * Math.sign(side) * Math.abs(side) ** 1.7;
+        const envelope = Math.exp(-(((u - 0.5 - row.middle) / 0.15) ** 2));
+        const n =
+          noise(u * 13 + row.offset + dx, row.offset + dy, seed) * 0.7 +
+          noise(u * 31 + row.offset - dx, row.offset - dy, seed + 7) * 0.3;
+        points.push(u * o.width, base - (envelope * n ** 1.6 * 6.5 * row.loud + n * 0.16) * gap);
       }
-    }
+      const body = pen.face(0, 0);
+      body.moveTo(0, base + gap);
+      for (let k = 0; k < points.length; k += 2) body.lineTo(points[k]!, points[k + 1]!);
+      body.lineTo(o.width, base + gap);
+      body.closePath();
+      const trace = pen.stroke(i / (rows.length - 1), row.hot ? 0.95 : 0.5, o.strokeWidth * (row.hot ? 1.2 : 0.8));
+      trace.moveTo(points[0]!, points[1]!);
+      for (let k = 2; k < points.length; k += 2) trace.lineTo(points[k]!, points[k + 1]!);
+    });
   },
 });
