@@ -22,8 +22,12 @@ import { sceneOptions } from '../src/lib/backgrounds/types';
  */
 
 const MOMENTS = [0, 0.17, 0.43, 0.8, 1];
-/** Percent of the frame that may be far off. */
-const ALLOWED = 0.5;
+/**
+ * Percent of the frame that may be far off. Most are under 0.02. The room is for one
+ * straight hairline across the frame, about 0.17, which the SVG's rounding to a
+ * tenth can tip from one row of pixels to the next.
+ */
+const ALLOWED = 0.2;
 
 const bundle = esbuild.buildSync({
   stdin: {
@@ -59,7 +63,7 @@ for (const background of BACKGROUNDS) {
         const farOff = (a: Uint8ClampedArray, b: Uint8ClampedArray) => {
           let count = 0;
           for (let i = 0; i < a.length; i += 4) {
-            if (Math.abs(a[i]! - b[i]!) + Math.abs(a[i + 1]! - b[i + 1]!) + Math.abs(a[i + 2]! - b[i + 2]!) > 60) count++;
+            if (Math.max(Math.abs(a[i]! - b[i]!), Math.abs(a[i + 1]! - b[i + 1]!), Math.abs(a[i + 2]! - b[i + 2]!)) > 48) count++;
           }
           return (count / (a.length / 4)) * 100;
         };

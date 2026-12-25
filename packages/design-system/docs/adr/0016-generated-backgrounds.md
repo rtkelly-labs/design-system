@@ -55,6 +55,9 @@ Arithmetic, layout and raster are all in it: total CPU is counted over every bro
 | `iso-terrain`, eight at 480×270 | 487 | 10 | 807 | 887 |
 | `flow-lines`, eight at 480×270 | 632 | 12 | 924 | 290 |
 
+The table compares with the blog's own code, which is not in this repository, so it was run outside it and cannot be
+repeated from here. `pnpm backgrounds:bench` can: it hands this repository's drawings to `innerHTML` the way the blog did.
+
 An idle page measures about 10 on its own thread. `contour` and `iso-terrain` cost more in all than they did because
 they draw more: real contours, and ground to the edges of the frame.
 
