@@ -1,5 +1,6 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { cn } from '../lib/recipe';
+import { BracketText } from './BracketText';
 
 export interface MetadataGridSeries {
   /** Series title or name. */
@@ -77,13 +78,13 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
             <div
               key={`grid-custom-${idx}`}
               data-slot="metadata-grid-cell"
-              className="p-3.5 flex flex-col justify-between hover:bg-surface-raised transition-colors"
+              className="px-3 py-3.5 flex flex-col justify-between hover:bg-surface-raised transition-colors"
             >
               <span
                 data-slot="metadata-grid-label"
-                className="text-[10px] font-black uppercase text-content-muted tracking-wide mb-1"
+                className="text-xs font-black text-content-muted mb-1"
               >
-                [&nbsp;{item.label}&nbsp;]
+                <BracketText>{item.label}</BracketText>
               </span>
               {item.href ? (
                 <a
@@ -104,13 +105,13 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
             {/* 1. PUBLISHED */}
             <div
               data-slot="metadata-grid-cell"
-              className="p-3.5 flex flex-col justify-between hover:bg-surface-raised transition-colors"
+              className="px-3 py-3.5 flex flex-col justify-between hover:bg-surface-raised transition-colors"
             >
               <span
                 data-slot="metadata-grid-label"
-                className="text-[10px] font-black uppercase text-content-muted tracking-wide mb-1"
+                className="text-xs font-black text-content-muted mb-1"
               >
-                [&nbsp;PUBLISHED&nbsp;]
+                <BracketText>Published</BracketText>
               </span>
               <span
                 data-slot="metadata-grid-value"
@@ -123,13 +124,13 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
             {/* 2. READ TIME */}
             <div
               data-slot="metadata-grid-cell"
-              className="p-3.5 flex flex-col justify-between hover:bg-surface-raised transition-colors"
+              className="px-3 py-3.5 flex flex-col justify-between hover:bg-surface-raised transition-colors"
             >
               <span
                 data-slot="metadata-grid-label"
-                className="text-[10px] font-black uppercase text-content-muted tracking-wide mb-1"
+                className="text-xs font-black text-content-muted mb-1"
               >
-                [&nbsp;READ TIME&nbsp;]
+                <BracketText>Read time</BracketText>
               </span>
               <span
                 data-slot="metadata-grid-value"
@@ -142,13 +143,13 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
             {/* 3. SERIES */}
             <div
               data-slot="metadata-grid-cell"
-              className="p-3.5 flex flex-col justify-between hover:bg-surface-raised transition-colors"
+              className="px-3 py-3.5 flex flex-col justify-between hover:bg-surface-raised transition-colors"
             >
               <span
                 data-slot="metadata-grid-label"
-                className="text-[10px] font-black uppercase text-content-muted tracking-wide mb-1"
+                className="text-xs font-black text-content-muted mb-1"
               >
-                [&nbsp;SERIES TRACK&nbsp;]
+                <BracketText>Series track</BracketText>
               </span>
               {series ? (
                 series.href ? (
@@ -173,7 +174,7 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
                 )
               ) : (
                 <span className="text-xs font-bold text-content-muted">
-                  STANDALONE
+                  Standalone
                 </span>
               )}
             </div>
@@ -181,13 +182,13 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
             {/* 4. TAGS */}
             <div
               data-slot="metadata-grid-cell"
-              className="p-3.5 flex flex-col justify-between hover:bg-surface-raised transition-colors"
+              className="px-3 py-3.5 flex flex-col justify-between hover:bg-surface-raised transition-colors"
             >
               <span
                 data-slot="metadata-grid-label"
-                className="text-[10px] font-black uppercase text-content-muted tracking-wide mb-1"
+                className="text-xs font-black text-content-muted mb-1"
               >
-                [&nbsp;TOPICS&nbsp;]
+                <BracketText>Topics</BracketText>
               </span>
               {tags && tags.length > 0 ? (
                 <div className="flex flex-wrap gap-1.5 mt-0.5">

@@ -17,7 +17,7 @@ export default function Index() {
       </p>
       {SAMPLE_GROUPS.filter((group) => SAMPLES.some((sample) => sample.group === group.id)).map((group) => (
         <section key={group.id} aria-labelledby={`group-${group.id}`} className="mb-6 max-w-6xl">
-          <h2 id={`group-${group.id}`} className="font-display text-2xl font-extrabold uppercase">
+          <h2 id={`group-${group.id}`} className="font-display text-2xl font-extrabold">
             {group.title}
           </h2>
           <p className="mt-1 mb-5 max-w-3xl text-content-secondary">{group.lede}</p>
@@ -31,7 +31,7 @@ export default function Index() {
                   href={`/${sample.slug}/`}
                   className="flex flex-1 flex-col gap-3 p-5 text-content-primary no-underline hover:text-accent-primary"
                 >
-                  <span className="font-display text-xl font-extrabold uppercase">{sample.title}</span>
+                  <span className="font-display text-xl font-extrabold">{sample.title}</span>
                   <span className="text-content-secondary">{sample.lede}</span>
                   <span className="font-mono text-xs text-content-muted">{sample.source}</span>
                 </Link>

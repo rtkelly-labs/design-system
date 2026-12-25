@@ -15,7 +15,7 @@ function Tile({ entry }: { entry: CatalogueEntry }) {
   const body = (
     <>
       <span className="flex items-baseline justify-between gap-3">
-        <span className="font-display text-base font-extrabold uppercase tracking-wide text-content-primary">{entry.name}</span>
+        <span className="font-display text-base font-extrabold text-content-primary">{entry.name}</span>
         <span className={'shrink-0 font-mono text-[0.65rem] font-bold uppercase tracking-wider ' + (page ? 'text-accent-primary' : 'text-content-muted')}>
           {page ? '[ PAGE ]' : '[ STORYBOOK ↗ ]'}
         </span>

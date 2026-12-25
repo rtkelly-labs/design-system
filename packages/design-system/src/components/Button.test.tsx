@@ -13,13 +13,13 @@ import { Button } from './Button';
  */
 describe('Button', () => {
   it('renders a button by default', () => {
-    render(<Button>SAVE</Button>);
-    expect(screen.getByRole('button', { name: 'SAVE' })).toBeDefined();
+    render(<Button>Save</Button>);
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDefined();
   });
 
   it('renders an anchor when given an href, because navigation is a link', () => {
-    render(<Button href="/pricing">SEE PRICING</Button>);
-    const link = screen.getByRole('link', { name: 'SEE PRICING' });
+    render(<Button href="/pricing">See pricing</Button>);
+    const link = screen.getByRole('link', { name: 'See pricing' });
     expect(link.tagName).toBe('A');
     expect(link.getAttribute('href')).toBe('/pricing');
   });
@@ -48,25 +48,25 @@ describe('Button', () => {
   });
 
   it('does not add a rel to a same-tab link', () => {
-    render(<Button href="/docs">DOCS</Button>);
+    render(<Button href="/docs">Docs</Button>);
     expect(screen.getByRole('link').getAttribute('rel')).toBeNull();
   });
 
   it('merges a caller className rather than appending it', () => {
-    render(<Button className="mt-4">SAVE</Button>);
+    render(<Button className="mt-4">Save</Button>);
     const cls = screen.getByRole('button').className;
     expect(cls).toContain('mt-4');
     expect(cls).toContain('border-2');
   });
 
   it('brackets its label without changing the accessible name', () => {
-    render(<Button bracketed>SUBMIT</Button>);
-    expect(screen.getByRole('button', { name: 'SUBMIT' })).toBeDefined();
+    render(<Button bracketed>Submit</Button>);
+    expect(screen.getByRole('button', { name: 'Submit' })).toBeDefined();
   });
 
   it('forwards its ref to the button', () => {
     const ref = createRef<HTMLButtonElement | HTMLAnchorElement>();
-    render(<Button ref={ref}>SAVE</Button>);
+    render(<Button ref={ref}>Save</Button>);
     expect(ref.current?.tagName).toBe('BUTTON');
   });
 
@@ -83,7 +83,7 @@ describe('Button', () => {
   it('forwards arbitrary button attributes', () => {
     render(
       <Button type="submit" disabled>
-        SAVE
+        Save
       </Button>,
     );
     const button = screen.getByRole('button') as HTMLButtonElement;
@@ -95,7 +95,7 @@ describe('Button', () => {
   it('carries a disabled treatment, and gates the press affordance on being enabled', () => {
     render(
       <Button disabled variant="secondary">
-        SAVE
+        Save
       </Button>,
     );
     const cls = screen.getByRole('button').className;
@@ -118,8 +118,8 @@ describe('Button', () => {
  */
 describe('Button — pending', () => {
   it('reports aria-disabled rather than the disabled attribute, and keeps its tab stop', () => {
-    render(<Button pending>SAVE</Button>);
-    const button = screen.getByRole('button', { name: 'SAVE' }) as HTMLButtonElement;
+    render(<Button pending>Save</Button>);
+    const button = screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement;
     expect(button.getAttribute('aria-disabled')).toBe('true');
     expect(button.disabled).toBe(false);
     expect(button.hasAttribute('disabled')).toBe(false);
@@ -128,11 +128,11 @@ describe('Button — pending', () => {
   });
 
   it('keeps focus when it turns pending', () => {
-    const { rerender } = render(<Button pending={false}>SAVE</Button>);
-    const button = screen.getByRole('button', { name: 'SAVE' });
+    const { rerender } = render(<Button pending={false}>Save</Button>);
+    const button = screen.getByRole('button', { name: 'Save' });
     button.focus();
-    rerender(<Button pending>SAVE</Button>);
-    expect(screen.getByRole('button', { name: 'SAVE' })).toBe(button);
+    rerender(<Button pending>Save</Button>);
+    expect(screen.getByRole('button', { name: 'Save' })).toBe(button);
     expect(document.activeElement).toBe(button);
   });
 
@@ -140,7 +140,7 @@ describe('Button — pending', () => {
     const onClick = vi.fn();
     const { rerender } = render(
       <Button pending onClick={onClick}>
-        SAVE
+        Save
       </Button>,
     );
     fireEvent.click(screen.getByRole('button'));
@@ -148,7 +148,7 @@ describe('Button — pending', () => {
 
     rerender(
       <Button pending={false} onClick={onClick}>
-        SAVE
+        Save
       </Button>,
     );
     fireEvent.click(screen.getByRole('button'));
@@ -160,7 +160,7 @@ describe('Button — pending', () => {
     const { rerender } = render(
       <form onSubmit={onSubmit}>
         <Button type="submit" pending={false}>
-          SAVE
+          Save
         </Button>
       </form>,
     );
@@ -170,7 +170,7 @@ describe('Button — pending', () => {
     rerender(
       <form onSubmit={onSubmit}>
         <Button type="submit" pending>
-          SAVE
+          Save
         </Button>
       </form>,
     );
@@ -182,10 +182,10 @@ describe('Button — pending', () => {
   it('keeps its accessible name, with the spinner hidden from assistive technology', () => {
     render(
       <Button pending bracketed>
-        SAVE
+        Save
       </Button>,
     );
-    const button = screen.getByRole('button', { name: 'SAVE' });
+    const button = screen.getByRole('button', { name: 'Save' });
     const spinner = button.querySelector('[data-slot="spinner"]');
     expect(spinner?.getAttribute('aria-hidden')).toBe('true');
     expect(spinner?.hasAttribute('role')).toBe(false);
@@ -194,7 +194,7 @@ describe('Button — pending', () => {
   it('announces pendingLabel through a status region that exists before it is filled', () => {
     const { rerender } = render(
       <Button pending={false} pendingLabel="Saving your changes">
-        SAVE
+        Save
       </Button>,
     );
     const status = screen.getByRole('status');
@@ -203,7 +203,7 @@ describe('Button — pending', () => {
 
     rerender(
       <Button pending pendingLabel="Saving your changes">
-        SAVE
+        Save
       </Button>,
     );
     expect(screen.getByRole('status')).toBe(status);
@@ -211,14 +211,14 @@ describe('Button — pending', () => {
   });
 
   it('adds no status region to a button that never passes pending', () => {
-    render(<Button>SAVE</Button>);
+    render(<Button>Save</Button>);
     expect(screen.queryByRole('status')).toBeNull();
   });
 
   it('lets disabled win when both are set', () => {
     render(
       <Button disabled pending>
-        SAVE
+        Save
       </Button>,
     );
     const button = screen.getByRole('button') as HTMLButtonElement;
@@ -244,7 +244,7 @@ describe('Button variants and sizes', () => {
   const classesOf = () => screen.getByRole('button').className;
 
   it('defaults to quiet: neutral outline, transparent fill, no shadow at rest (D1-A)', () => {
-    render(<Button>CANCEL</Button>);
+    render(<Button>Cancel</Button>);
     const cls = classesOf();
     expect(cls).toContain('border-edge-default');
     expect(cls).toContain('bg-transparent');
@@ -256,7 +256,7 @@ describe('Button variants and sizes', () => {
   });
 
   it('draws secondary as an edge-strong outline with a hard shadow (D2-B)', () => {
-    render(<Button variant="secondary">SAVE DRAFT</Button>);
+    render(<Button variant="secondary">Save draft</Button>);
     const tokens = classesOf().split(/\s+/);
     expect(tokens).toContain('border-edge-strong');
     expect(tokens).toContain('bg-transparent');
@@ -265,7 +265,7 @@ describe('Button variants and sizes', () => {
   });
 
   it('draws danger as an outline that fills on hover and focus (D3-B)', () => {
-    render(<Button variant="danger">DELETE</Button>);
+    render(<Button variant="danger">Delete</Button>);
     const cls = classesOf();
     expect(cls).toContain('border-intent-danger');
     expect(cls).toContain('text-intent-danger');

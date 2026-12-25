@@ -64,7 +64,7 @@ const tabs_ = recipe({
         caption: 'font-sans text-xs font-semibold uppercase tracking-wider',
       },
       mono: {
-        tab: 'font-mono text-xs font-bold uppercase tracking-widest',
+        tab: 'font-mono text-xs font-bold',
         caption: 'font-mono text-xs font-bold uppercase tracking-widest',
       },
     },

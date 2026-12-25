@@ -76,7 +76,7 @@ const alertList = recipe({
     header: 'flex flex-wrap items-center gap-2 border-b-2 border-edge-strong bg-surface-raised px-3 py-2',
     heading: 'mr-auto text-xs font-bold uppercase tracking-wider text-content-secondary',
     filter: cn(
-      'inline-flex items-center gap-1.5 border-2 border-edge-default bg-surface-base px-2 py-0.5 text-xs font-bold uppercase text-content-secondary transition-colors hover:border-edge-strong motion-reduce:transition-none aria-pressed:border-edge-strong aria-pressed:bg-surface-sunken aria-pressed:text-content-primary',
+      'inline-flex items-center gap-1.5 border-2 border-edge-default bg-surface-base px-2 py-0.5 text-xs font-bold text-content-secondary transition-colors hover:border-edge-strong motion-reduce:transition-none aria-pressed:border-edge-strong aria-pressed:bg-surface-sunken aria-pressed:text-content-primary',
       FOCUS,
     ),
     count: 'tabular-nums',

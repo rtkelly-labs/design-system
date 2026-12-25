@@ -107,7 +107,7 @@ const REVIEWER: Record<ReviewerState, { glyph: string; tone: StatusTone; word: s
   pending: { glyph: '○', tone: 'hollow', word: 'review pending' },
 };
 
-const label = 'font-mono text-xs font-bold uppercase tracking-wider text-content-muted';
+const label = 'font-mono text-xs font-bold text-content-muted';
 
 /** A section link above the header's own rule: an accent underline on hover, not a boxed tab. */
 const TAB = 'pb-3 pt-1 text-content-primary no-underline decoration-accent-primary decoration-[3px] underline-offset-[0.6rem] hover:underline focus-visible:underline';
@@ -215,7 +215,7 @@ export const PullRequestPage = React.forwardRef<HTMLElement, PullRequestPageProp
             </div>
           ) : null}
         </section>
-        <nav aria-label="Pull request sections" className="mt-1 flex max-w-full flex-wrap gap-x-6 font-mono text-xs font-bold uppercase tracking-wider">
+        <nav aria-label="Pull request sections" className="mt-1 flex max-w-full flex-wrap gap-x-6 font-mono text-xs font-bold">
           <a href="#conversation" className={TAB}>Conversation</a>
           <a href="#checks" className={TAB}>
             Checks <span className="text-content-muted">{pr.checks.length}</span>
@@ -283,7 +283,7 @@ export const PullRequestPage = React.forwardRef<HTMLElement, PullRequestPageProp
       </div>
 
       <section id="checks" aria-labelledby="checks-heading" className="flex scroll-mt-4 flex-col gap-3">
-        <h2 id="checks-heading" className="m-0 border-b-2 border-edge-subtle pb-2 font-display text-xl font-bold uppercase">Checks</h2>
+        <h2 id="checks-heading" className="m-0 border-b-2 border-edge-subtle pb-2 font-display text-xl font-bold">Checks</h2>
         <ul className="m-0 flex list-none flex-col p-0">
           {attention.map((check) => (
             <li key={check.name} data-slot="pull-request-check" className="grid grid-cols-[minmax(7.5rem,auto)_minmax(0,1fr)] items-start gap-x-4 gap-y-1 border-b border-edge-subtle py-2.5 last:border-b-0 sm:grid-cols-[minmax(9rem,auto)_minmax(0,1fr)_auto]">
@@ -320,7 +320,7 @@ export const PullRequestPage = React.forwardRef<HTMLElement, PullRequestPageProp
       </section>
 
       <section id="files" aria-labelledby="files-heading" className="flex scroll-mt-4 flex-col gap-4">
-        <h2 id="files-heading" className="m-0 flex flex-wrap items-baseline gap-3 border-b-2 border-edge-subtle pb-2 font-display text-xl font-bold uppercase">
+        <h2 id="files-heading" className="m-0 flex flex-wrap items-baseline gap-3 border-b-2 border-edge-subtle pb-2 font-display text-xl font-bold">
           Files changed <ChangeCount added={added} removed={removed} noun={['line', 'lines']} />
         </h2>
         <ChangeIndex label="Files changed" groups={[{ title: `${files.length} file${files.length === 1 ? '' : 's'}`, files: files.map(({ path, added: a, removed: r }) => ({ path, added: a, removed: r })) }]} />

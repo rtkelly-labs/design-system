@@ -135,7 +135,7 @@ export function CreateAccountForm({
         lede={`We have sent a confirmation link to ${values.email}.`}
       >
         <Button href="#sign-in" variant="primary" bracketed>
-          CONTINUE TO SIGN IN
+          Continue to sign in
         </Button>
       </AuthFrame>
     );
@@ -213,7 +213,7 @@ export function CreateAccountForm({
             pending={pending}
             pendingLabel="Creating your account"
           >
-            CREATE ACCOUNT
+            Create account
           </Button>
         </div>
       </form>

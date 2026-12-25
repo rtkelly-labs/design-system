@@ -12,7 +12,7 @@ import { recipe } from '../../lib/recipe';
  * rules of its own.
  *
  * The recipe below is the **delta** between the plugin's defaults and this
- * system: display headings in uppercase, rules under h1 and h2, hard-edged code
+ * system: display headings, the first in capitals, rules under h1 and h2, hard-edged code
  * chips, mono tables, square list markers. Element modifiers (`prose-h1:`,
  * `prose-table:`) are the plugin's own mechanism for exactly this, so the
  * styling lives on the element as utilities and no descendant CSS is authored.
@@ -38,10 +38,10 @@ const prose = recipe({
     /** The house style. Off only for a preview that wants plugin defaults. */
     brutalist: {
       true: [
-        // Headings: display face, uppercase, heavy — and a hierarchy of rules
+        // Headings: display face, heavy, the h1 alone in capitals — and a hierarchy of rules
         // rather than a hierarchy of sizes alone.
-        'prose-headings:font-display prose-headings:font-extrabold prose-headings:uppercase prose-headings:tracking-[0.01em]',
-        'prose-h1:border-b-4 prose-h1:border-double prose-h1:border-edge-strong prose-h1:pb-3',
+        'prose-headings:font-display prose-headings:font-extrabold',
+        'prose-h1:uppercase prose-h1:border-b-4 prose-h1:border-double prose-h1:border-edge-strong prose-h1:pb-3',
         'prose-h2:border-b-2 prose-h2:border-solid prose-h2:border-edge-strong prose-h2:pb-1.5',
         'prose-h3:text-accent-primary prose-h4:text-accent-secondary',
 

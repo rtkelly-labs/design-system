@@ -593,7 +593,7 @@ function FooterCorner({ settings, facts, always }: FooterProps & { always: boole
  * @example
  * ```tsx
  * <IndexShell label="Rig menu" activeId="jobs" groups={groups}>
- *   <ShellPage title="Jobs" actions={<Button size="sm">RUN DUE JOBS</Button>}>…</ShellPage>
+ *   <ShellPage title="Jobs" actions={<Button size="sm">Run due jobs</Button>}>…</ShellPage>
  * </IndexShell>
  * ```
  */
@@ -1048,7 +1048,8 @@ const page = recipe({
         // of its own all the way down. That margin is what nothing scrolls
         // under; without it the icon would cover whatever passed.
         header: 'lg:static lg:pl-20',
-        title: 'lg:text-4xl',
+        // Large, it is the page's one statement, so it is in capitals (ADR 0015). In a bar it is a label.
+        title: 'lg:text-5xl lg:leading-none lg:uppercase',
         body: 'lg:ml-14',
       },
     },

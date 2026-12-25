@@ -23,6 +23,13 @@ about the application are its footer: a status bar with a mouse on a wide screen
 bottom left for touch or with `footer="corner"`. A page adds to the index with a `ShellPanel`: its own links,
 actions and content, for as long as it is mounted. `useIndexShell` opens and closes the index from inside. `AppShell` is unchanged.
 
+**Capitals are now a statement or a stamp**, and everything else is in sentence case
+([ADR 0015](./docs/adr/0015-capitals-are-a-statement-or-a-stamp.md)). Page titles, tags, statuses, column headings and the small label over
+a group keep them. Section headings, card and dialog titles, buttons, tabs, navigation, field labels, figure
+labels and tooltips do not. Default copy changes with it: `Close`, `Confirm`, `Cancel`, `Go home`, `Menu`, `No data`,
+`On this page`, `Docs`. **A test that finds a control by its old default name needs the new one**, and labels an
+application typed in capitals stay in capitals until it edits them.
+
 The close control of `Popover`, `Modal`, `Drawer` and `Toast` is an icon that fills the corner of the header, not a boxed
 `×`, and is at least 44px on touch.
 
@@ -46,6 +53,9 @@ New: `auditRestraint`, run by `pnpm check:contrast` beside the contrast floors. 
 On `sketch`, `accent.secondary` is violet (`#7d00f4`, was success green), `accent.tertiary` is pink (`#b4006c`, was danger red) and `intent.warning` is the palette yellow (`#705a00`, was orange). No accent on `sketch` shares a colour with a status any more, so a default `tertiary` Button no longer reads as destructive. Re-baseline anything on `sketch` showing a secondary or tertiary accent or a warning.
 
 `BarChart` with `onBarClick` renders `role="group"` with bar buttons named "LABEL: VALUE" instead of `role="img"`. Update any test that finds that chart by `img` role. Without `onBarClick` the bars no longer show a pointer cursor or hover fade.
+
+Square brackets in the display face are centred on its capitals, by a face of two glyphs (`DS Brackets`) at the head of
+`--ds-font-display`. An application that sets that variable itself should add it there.
 
 ## 0.20.0
 

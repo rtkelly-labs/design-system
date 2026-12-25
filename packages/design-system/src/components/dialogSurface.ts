@@ -64,7 +64,7 @@ export const dialogSurface = recipe({
     header:
       'flex items-center justify-between border-b-2 border-edge-strong bg-surface-base px-6 py-4',
     title:
-      'font-display text-xl font-bold uppercase tracking-wider text-content-primary',
+      'font-display text-xl font-bold text-content-primary',
     // The header's whole corner, as on `floatingSurface`. `AlertDialog` has none, so the header keeps its own padding.
     close:
       '-my-4 -mr-6 flex w-15 shrink-0 cursor-pointer items-center justify-center self-stretch border-0 border-l-2 border-edge-strong bg-transparent '

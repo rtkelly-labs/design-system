@@ -18,7 +18,7 @@ const activity = Array.from({ length: 42 }, (_, index) => ({
 
 /** A service incident places its sequence beside the health record it explains. */
 export const IncidentReport: Story = {
-  render: () => <FigureFrame title="CACHE INCIDENT">
+  render: () => <FigureFrame title="Cache incident">
     <h3 className="text-xs uppercase tracking-wide text-content-muted">Event sequence</h3>
     <Timeline events={[{ date: '14:02', label: 'p95 crossed 800ms' }, { date: '14:11', label: 'Rolled back the cache flag', state: 'now' }, { date: '14:40', label: 'Latency returned to baseline' }]} />
     <div aria-hidden="true" className="border-t border-dashed border-edge-subtle" />
@@ -29,7 +29,7 @@ export const IncidentReport: Story = {
 
 /** Calendar work and publishing frequency share a single editorial caption. */
 export const EditorialPlan: Story = {
-  render: () => <FigureFrame title="EDITORIAL PLAN">
+  render: () => <FigureFrame title="Editorial plan">
     <h3 className="text-xs uppercase tracking-wide text-content-muted">Schedule</h3>
     <GanttChart items={[{ label: 'Research', start: '2026-03-02', end: '2026-03-13', complete: 1 }, { label: 'Draft', start: '2026-03-09', end: '2026-03-27', complete: 0.7 }, { label: 'Review', start: '2026-03-25', end: '2026-04-03', complete: 0.3 }]} />
     <div aria-hidden="true" className="border-t border-dashed border-edge-subtle" />
@@ -40,7 +40,7 @@ export const EditorialPlan: Story = {
 
 /** Release notes combine a path, signed changes, and measured impact. */
 export const ReleaseOverview: Story = {
-  render: () => <FigureFrame title="RELEASE 0.9">
+  render: () => <FigureFrame title="Release 0.9">
     <FlowDiagram rows={[{ nodes: [{ label: 'write' }, { label: 'review', tone: 'accent' }, { label: 'ship' }] }]} />
     <div aria-hidden="true" className="border-t border-dashed border-edge-subtle" />
     <ChangeSummary rows={[{ label: 'docs', value: '4 pages', sign: 'add' }, { label: 'legacy', value: '2 pages', sign: 'remove' }]} />

@@ -54,7 +54,7 @@ describe('ColophonCard', () => {
       /brutalist-|--color-white|--border-color|zinc-|-red-\d|bg-black|text-white|border-white/;
     const { container } = render(
       <ColophonCard
-        authorName="AUDIT"
+        authorName="Audit"
         authorRole="TESTER"
         bio="No hue classes allowed."
       />,

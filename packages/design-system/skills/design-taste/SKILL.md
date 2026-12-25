@@ -32,6 +32,8 @@ hero, no welcome and no sentence describing itself.
 
 - **Loudness follows importance.** Size, weight, a colour fill and a heavy border are all volume. Where
   you are is louder than how to get back. What needs a person is louder than a total.
+- **Capitals are a statement or a stamp.** The page's one large title, or a short fixed word such as a status or a
+  column heading. Everything read, scanned or chosen is in sentence case, and so is the copy you type.
 - **One coloured idea to a region.** A section's accent marks that section once. Anything inside it, a chart
   or a bar, wears the same accent or none. `intent` colours are exempt because they are meaning.
 - **Layout before boxes.** Try alignment and space, then a rule, then a ground, and only then a border.
