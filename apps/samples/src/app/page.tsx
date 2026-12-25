@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ShellPage } from '@rtkelly-labs/design-system';
 import { SAMPLES, SAMPLE_GROUPS } from '@/samples/registry';
 
 export const metadata: Metadata = {
@@ -9,14 +10,13 @@ export const metadata: Metadata = {
 /** Every sample, grouped by what it is for, one card each, opening full-page. */
 export default function Index() {
   return (
-    <main id="main-content" className="mx-auto max-w-6xl px-4 pt-10 pb-16 md:px-6">
-      <h1 className="font-display text-4xl font-extrabold uppercase">Design system samples</h1>
-      <p className="mt-2 mb-8 max-w-3xl text-content-secondary">
+    <ShellPage id="main-content" title="Design system samples">
+      <p className="m-0 max-w-3xl text-content-secondary">
         Product pages built on <code>@rtkelly-labs/design-system</code>, the tiers underneath them, cards that state one
         design choice each, and, while an A/B comparison is open, the proposals it compares.
       </p>
       {SAMPLE_GROUPS.filter((group) => SAMPLES.some((sample) => sample.group === group.id)).map((group) => (
-        <section key={group.id} aria-labelledby={`group-${group.id}`} className="mb-12">
+        <section key={group.id} aria-labelledby={`group-${group.id}`} className="mb-6 max-w-6xl">
           <h2 id={`group-${group.id}`} className="font-display text-2xl font-extrabold uppercase">
             {group.title}
           </h2>
@@ -40,6 +40,6 @@ export default function Index() {
           </ul>
         </section>
       ))}
-    </main>
+    </ShellPage>
   );
 }
