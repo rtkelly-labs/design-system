@@ -12,3 +12,4 @@ background is a backdrop on Midnight, before and after.
 | `diagonal-hatch` | Kept | The rules slid out and back, and the turn was all you saw. Heavy rules landed side by side. | They drift one way, on a repeat longer than the screen, with heavy rules kept apart. | 1.96% → 0% |
 | `hex-grid` | Kept | Random strength in every cell hid the wave that is the whole idea. | The light is one clear shape passing through, over cells that are otherwise only outlined. | 10.16% → 0% |
 | `triangle-grid` | Kept | Not a tiling: the two orientations lay on top of each other and made rows of stars. | The tiling is right, and the two orientations catch the light in turn. | 17.53% → 0% |
+| `scatter-blocks` | Kept | Sparse squares at random, and nearly none on a phone. | A tight grid that works loose across the frame, after Georg Nees' Schotter. | 0.97% → 0.12% |
