@@ -381,6 +381,7 @@ export const ALLOWLIST: readonly Allow[] = [
   { inv: 'spill', component: 'AnchorHeading', where: 'anchor-heading', reason: 'a heading box at tight leading: the descender of the last line sits 2px past the line box, painted and unclipped' },
   { inv: 'escape', where: 'divider-fill', reason: "Divider's fill is a long run of its mark, sized to whole characters with CSS round() and clipped there on purpose; it renders wherever a page draws a rule" },
   { inv: 'spill', where: 'divider-fill', reason: 'same fill: the clipped tail is the remainder past the last whole character, never text a reader needs' },
+  { inv: 'overlap', component: 'IndexShell', where: 'index-shell-corner > span', reason: "the corner's mark, open: its first and last bars cross to make the close mark" },
 ];
 
 // Filtered in the page, not here (each is a general rule, not a finding to list):

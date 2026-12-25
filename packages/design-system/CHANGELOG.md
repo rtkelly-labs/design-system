@@ -11,6 +11,25 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+New: `IndexShell`, `ShellPage`, `ShellPageTitle` and `ShellPanel`, an application layout with no permanent
+navigation. One control in the top left corner moves the page aside to show an index of every
+destination, with search. On a wide window a page floats that control on its own, and
+gets a bar only when it passes `context`: what must stay on screen while it scrolls. Below desktop
+width every page has the bar. Each group of destinations has an accent, worn by the control on its
+pages. `show` picks what every entry carries (icon, description, status) and `renderDetail` replaces
+the status with something of the application's own. An item with `items` or an `overview` is a section:
+choosing it steps into a landing page holding its pages and whatever the application adds. `settings` and `facts`
+about the application are its footer: a status bar with a mouse on a wide screen, one control in the
+bottom left for touch or with `footer="corner"`. A page adds to the index with a `ShellPanel`: its own links,
+actions and content, for as long as it is mounted. `useIndexShell` opens and closes the index from inside. `AppShell` is unchanged.
+
+The close control of `Popover`, `Modal`, `Drawer` and `Toast` is an icon that fills the corner of the header, not a boxed
+`×`, and is at least 44px on touch.
+
+New: `SegmentedControl`, one of a few ways to look at the same thing, in one frame.
+
+New agent skill, `skills/design-taste`: how to compose a screen with the system and critique it from pictures.
+
 `Button` defaults to the new `quiet` variant (it was `tertiary`), and `secondary` is now an
 outline with a hard shadow rather than an accent fill. Add `variant="tertiary"` where the old
 default was wanted, and re-baseline anything showing a button. New: `variant="danger"`, sizes

@@ -3,6 +3,7 @@
 import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
+import { X } from 'lucide-react';
 import { cn } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
 import { dialogSurface } from './dialogSurface';
@@ -133,7 +134,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
                 className={slots.close()}
                 aria-label="Close dialog"
               >
-                &times;
+                <X className="size-5" aria-hidden="true" />
               </Dialog.Close>
             </div>
 

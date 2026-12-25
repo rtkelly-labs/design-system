@@ -95,6 +95,7 @@ export type { BooleanFieldProps, FieldProps } from './components/fieldFrame';
 // One of a fixed set (#164): the same field as `Input`, with a listbox this
 // system paints instead of the operating system's, and `native` for the
 // platform picker when that is the better phone experience.
+export * from './components/SegmentedControl';
 export * from './components/Select';
 // The booleans, added together: one capability in two presentations,
 // composing the same Field as the text controls above.
@@ -119,6 +120,9 @@ export * from './components/Drawer';
 // The application layout (#247): sidebar, topbar and main as five composable
 // pieces, with the sidebar off-canvas in a `Drawer` below desktop width.
 export * from './components/AppShell';
+// The shell with no permanent chrome: one floating icon, and a bar only on a
+// page that has something to keep on screen (ADR 0014).
+export * from './components/IndexShell';
 
 // System feedback — the three states an application has besides "loaded".
 // One vocabulary on purpose: the same motion tokens, the same reduced-motion

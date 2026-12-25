@@ -65,10 +65,10 @@ export const dialogSurface = recipe({
       'flex items-center justify-between border-b-2 border-edge-strong bg-surface-base px-6 py-4',
     title:
       'font-display text-xl font-bold uppercase tracking-wider text-content-primary',
+    // The header's whole corner, as on `floatingSurface`. `AlertDialog` has none, so the header keeps its own padding.
     close:
-      'border-2 border-edge-strong bg-surface-raised px-2 font-mono text-lg font-bold '
-      + 'text-content-primary transition-colors hover:bg-surface-base hover:text-accent-tertiary '
-      + 'focus-visible:ring-2 focus-visible:ring-accent-primary',
+      '-my-4 -mr-6 flex w-15 shrink-0 cursor-pointer items-center justify-center self-stretch border-0 border-l-2 border-edge-strong bg-transparent '
+      + 'p-0 text-content-primary [--ds-focus-offset:-2px] hover:bg-content-primary hover:text-surface-base hover:outline-current!',
     body: 'p-6 font-sans text-sm leading-relaxed text-content-primary',
     footer:
       'flex justify-end gap-3 border-t-2 border-edge-strong bg-surface-base px-6 py-4',

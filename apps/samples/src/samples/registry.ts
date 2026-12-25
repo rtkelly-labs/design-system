@@ -54,7 +54,7 @@ export interface SampleDef {
   /** One sentence for the index card and the page's meta description. */
   lede: string;
   source: 'local' | 'package';
-  /** Fills exactly the viewport under the sample bar, scrolling inside itself (an app shell, not a page). */
+  /** Fills exactly the window under the bar, scrolling inside itself (an app shell, not a page). */
   fullHeight?: boolean;
 }
 

@@ -67,13 +67,13 @@ export const COMPONENT_TIERS = {
   molecules: [
     'ButtonGroup', 'Card', 'StatCard', 'NoteBlock', 'TLDR', 'Fieldset', 'RadioGroup', 'ErrorSummary', 'Pagination',
     'Tabs', 'Menu', 'Popover', 'EmptyState', 'SwatchGroup', 'VerdictBand', 'ProvenanceStrip', 'ChangeBar', 'PageTitle',
-    'PageHeader', 'SiteNavItem', 'Feature', 'PricingTier', 'Table',
+    'PageHeader', 'SiteNavItem', 'SegmentedControl', 'Feature', 'PricingTier', 'Table',
   ],
   organisms: [
     'DataTable', 'Modal', 'AlertDialog', 'Drawer', 'AppSidebar', 'AppTopbar', 'SiteHeader', 'SiteNav', 'MobileNav',
     'SiteFooter', 'Hero', 'FeatureGrid', 'PricingGrid', 'CTASection', 'DiffView', 'KeyedDiff', 'ChangeIndex',
     'ReportSection',
   ],
-  templates: ['AppShell', 'ReportDocument', 'StatusPage', 'SectionContainer'],
+  templates: ['AppShell', 'IndexShell', 'ReportDocument', 'StatusPage', 'SectionContainer'],
   pages: ['ReviewReportPage', 'PullRequestPage', 'SaasLandingPage', 'ObservabilityConsole', 'NotFoundPage', 'ServerErrorPage'],
 } as const satisfies Record<Exclude<TierId, 'tokens'>, readonly Exported[]>;

@@ -3,7 +3,7 @@
 import { createContext, forwardRef, useContext, useMemo } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Toast as BaseToast } from '@base-ui/react/toast';
-import { AlertCircle, AlertTriangle, CheckCircle2, Info } from 'lucide-react';
+import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
 import { recipe } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
 import { Button } from './Button';
@@ -163,11 +163,10 @@ const toast = recipe({
     title: 'font-display text-sm font-extrabold uppercase tracking-wider',
     description: 'font-mono text-sm leading-relaxed text-content-primary',
     actions: 'mt-2 flex',
-    // The dialogs' close control, at the toast's scale.
+    // The dialogs' close control. A toast has no header for it to fill, so it is the icon alone, with room round it to press.
     close:
-      'shrink-0 border-2 border-edge-strong bg-surface-raised px-2 font-mono text-base font-bold '
-      + 'text-content-primary transition-colors hover:bg-surface-base hover:text-accent-tertiary '
-      + 'focus-visible:ring-2 focus-visible:ring-accent-primary',
+      '-m-2 flex size-9 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 '
+      + 'text-content-primary hover:bg-content-primary hover:text-surface-base [@media(any-pointer:coarse)]:-m-3 [@media(any-pointer:coarse)]:size-11',
   },
   variants: {
     intent: {
@@ -289,7 +288,7 @@ function ToastItem({ item }: { item: BaseToast.Root.ToastObject<ToastData> }) {
         aria-label="Dismiss notification"
         className={styles.close()}
       >
-        &times;
+        <X className="size-5" aria-hidden="true" />
       </BaseToast.Close>
     </BaseToast.Root>
   );

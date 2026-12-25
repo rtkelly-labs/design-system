@@ -26,6 +26,7 @@ import * as FlowDiagramStories from '../../design-system/src/stories/FlowDiagram
 import * as TimelineStories from '../../design-system/src/stories/Timeline.stories';
 import * as TabsStories from '../../design-system/src/stories/Tabs.stories';
 import * as AppShellStories from '../../design-system/src/stories/AppShell.stories';
+import * as IndexShellStories from '../../design-system/src/stories/IndexShell.stories';
 import * as AvatarStories from '../../design-system/src/stories/Avatar.stories';
 import * as BracketTextStories from '../../design-system/src/stories/BracketText.stories';
 import * as NoteBlockStories from '../../design-system/src/stories/NoteBlock.stories';
@@ -54,6 +55,7 @@ import * as DocsHeaderStories from '../../design-system/src/stories/DocsHeader.s
 import * as DocsSidebarStories from '../../design-system/src/stories/DocsSidebar.stories';
 import * as TableOfContentsStories from '../../design-system/src/stories/TableOfContents.stories';
 import * as DocPagerStories from '../../design-system/src/stories/DocPager.stories';
+import * as SegmentedControlStories from '../../design-system/src/stories/SegmentedControl.stories';
 import * as FieldsetStories from '../../design-system/src/stories/Fieldset.stories';
 import * as ErrorSummaryStories from '../../design-system/src/stories/ErrorSummary.stories';
 import * as ProgressStories from '../../design-system/src/stories/Progress.stories';
@@ -132,6 +134,7 @@ import {
   TableHeader,
   TableRow,
 } from '../../design-system/src/components/Table';
+import { IndexShell, ShellPage, ShellPageTitle, ShellPanel } from '../../design-system/src/components/IndexShell';
 import { FlowDiagram, Path } from '../../design-system/src/components/docs/figures/FlowDiagram';
 import { Timeline, Event } from '../../design-system/src/components/docs/figures/Timeline';
 import { FigureFrame } from '../../design-system/src/components/docs/figures/FigureFrame';
@@ -280,6 +283,26 @@ function custom(id: string, render: () => ReactNode): PlateState {
   return { id, from: 'custom', render };
 }
 
+function IndexShellPlate({ open = false }: { open?: boolean }) {
+  return (
+    <IndexShell
+      label="Works menu"
+      groups={IndexShellStories.Default.args?.groups ?? []}
+      activeId="orders"
+      open={open}
+      settings={[{ label: 'Theme', value: 'sketch', choices: [{ value: 'midnight', label: 'Midnight' }, { value: 'sketch', label: 'Sketch' }], onValueChange: () => {} }]}
+      facts={[{ label: 'Signed in', value: 'Ada' }]}
+      // A closed shell prints its page alone; the plate is of the shell, so it keeps what the screen shows.
+      className={open ? 'h-80' : 'h-36 print:h-36 print:overflow-hidden print:[&>[data-slot=index-shell-corner]]:flex! print:[&_[data-slot=shell-page-header]]:pl-18'}
+    >
+      <ShellPage title="Orders" count={28} titlePlacement="content" layout="panes">
+        <ShellPageTitle />
+        <ShellPanel label="This order" items={[{ id: 'proof', label: 'Proof', href: '#proof' }]} />
+      </ShellPage>
+    </IndexShell>
+  );
+}
+
 export const PLATES: readonly PlateSpec[] = [
   { component: 'Button', group: 'Primitives', height: 109, layout: 'side', states: buttonStates() },
   { component: 'ButtonGroup', group: 'Primitives', height: 30, layout: 'side', states: fromStories(ButtonGroupStories, ['Default']) },
@@ -383,6 +406,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'DocsSidebar', group: 'Navigation', height: 66, layout: 'side', states: fromStories(DocsSidebarStories, ['Default']) },
   { component: 'TableOfContents', group: 'Navigation', height: 49, layout: 'side', states: fromStories(TableOfContentsStories, ['Default']) },
   { component: 'DocPager', group: 'Navigation', height: 82, layout: 'stack', states: fromStories(DocPagerStories, ['Both']) },
+  { component: 'SegmentedControl', group: 'Forms', height: 42, layout: 'side', states: fromStories(SegmentedControlStories, ['Default', 'HiddenLabel']) },
   { component: 'Switch', group: 'Forms', height: 68, layout: 'side', states: switchStates() },
   { component: 'RadioGroup', group: 'Forms', height: 64, layout: 'side', states: radioGroupStates() },
   { component: 'Select', group: 'Forms', height: 56, layout: 'side', states: selectStates() },
@@ -393,9 +417,9 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'WorkingLine', group: 'Feedback', height: 40, layout: 'side', states: fromStories(WorkingLineStories, ['States']) },
   { component: 'Skeleton', group: 'Feedback', height: 64, layout: 'side', states: fromStories(SkeletonStories, ['Shapes']) },
   { component: 'EmptyState', group: 'Feedback', height: 65, layout: 'side', states: fromStories(EmptyStateStories, ['EmptySearchResult']) },
-  { component: 'NotFoundPage', rungs: ['sketch'], group: 'Feedback', height: 86, layout: 'stack', states: fromStories(NotFoundPageStories, ['Standalone']) },
-  { component: 'ServerErrorPage', rungs: ['sketch'], group: 'Feedback', height: 86, layout: 'stack', states: fromStories(ServerErrorPageStories, ['Standalone']) },
-  { component: 'StatusPage', rungs: ['sketch'], group: 'Feedback', height: 86, layout: 'stack', states: fromStories(StatusPageStories, ['Maintenance']) },
+  { component: 'NotFoundPage', rungs: ['sketch'], group: 'Feedback', height: 87, layout: 'stack', states: fromStories(NotFoundPageStories, ['Standalone']) },
+  { component: 'ServerErrorPage', rungs: ['sketch'], group: 'Feedback', height: 87, layout: 'stack', states: fromStories(ServerErrorPageStories, ['Standalone']) },
+  { component: 'StatusPage', rungs: ['sketch'], group: 'Feedback', height: 87, layout: 'stack', states: fromStories(StatusPageStories, ['Maintenance']) },
   { component: 'ChartTooltip', group: 'Data display', height: 34, layout: 'side', states: fromStories(ChartTooltipStories, ['Primary']) },
   { component: 'BarChart', group: 'Data display', height: 126, layout: 'side', states: [...fromStories(BarChartStories, ['Vertical']), custom('responsive', () => (<div style={{ height: 280 }}><BarChart responsive data={[{ label: 'Mon', value: 4 }, { label: 'Tue', value: 7 }, { label: 'Wed', value: 5 }]} /></div>))] },
   // The observability set (#407). Each plate is the component's static baseline story.
@@ -468,6 +492,8 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'DocsLink', group: 'Navigation', height: 23, layout: 'side', states: [custom('internal', () => <DocsLink href="/guide">Guide</DocsLink>)] },
 
   { component: 'AppShell', rungs: ['sketch'], group: 'Layout', height: 135, layout: 'stack', states: fromStories(AppShellStories, ['Default']) },
+  // A box of its own: the shell is as tall as the window, and on paper there is none.
+  { component: 'IndexShell', clips: 'the page scrolls inside the shell by design', rungs: ['sketch'], group: 'Layout', height: 110, layout: 'stack', states: [custom('open', () => <IndexShellPlate open />), custom('page', () => <IndexShellPlate />)] },
 
   { component: 'Tabs', group: 'Navigation', height: 128, layout: 'stack', states: fromStories(TabsStories, ['Default', 'Underline']) },
 ];

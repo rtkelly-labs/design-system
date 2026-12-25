@@ -69,7 +69,8 @@ CI is `.github/workflows/samples.yml` (these checks, then the compendium as evid
    that also carries `data-theme`, never as classes; the file goes when the proposal does.
 6. **The harness pins the level, weight and embed mode through the URL.** `?level=<level>`,
    `?weight=<strong|quiet>` and `?embed=1` are read by the head script in `src/app/initScript.ts`
-   before first paint. Keep all three working: each pane is a different origin and cannot share
+   before first paint. The site around a sample is the package's `IndexShell` (`src/samples/SamplesShell.tsx`), and
+   `embed` takes all of it away: the document, not the shell, must scroll there, or full-page captures are cut short. Keep all three working: each pane is a different origin and cannot share
    `localStorage`.
 7. **Verdicts and compendium output stay local.** `results/*.jsonl` and `compendium/` are gitignored:
    the repository is public and verdicts carry free-text reasons, while compendium plates/PDFs are
