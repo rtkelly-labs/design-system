@@ -95,6 +95,7 @@ export type { BooleanFieldProps, FieldProps } from './components/fieldFrame';
 // One of a fixed set (#164): the same field as `Input`, with a listbox this
 // system paints instead of the operating system's, and `native` for the
 // platform picker when that is the better phone experience.
+export * from './components/SegmentedControl';
 export * from './components/Select';
 // The booleans, added together: one capability in two presentations,
 // composing the same Field as the text controls above.

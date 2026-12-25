@@ -11,14 +11,15 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { ElementType, HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from 'react';
-import { Radio as BaseRadio } from '@base-ui/react/radio';
-import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
-import { ArrowLeft, ArrowRight, Menu as MenuIcon, X } from 'lucide-react';
+import type { ButtonHTMLAttributes, ElementType, HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode, Ref } from 'react';
+import { ArrowLeft, ArrowRight, ChevronUp, Menu as MenuIcon, X } from 'lucide-react';
 import { accentFillClass } from '../lib/accentClasses';
-import { recipe } from '../lib/recipe';
+import { cn, recipe } from '../lib/recipe';
 import { shapeClass } from '../lib/shape';
 import { SiteLink } from './LinkProvider';
+import { Menu, MenuRadioGroup, MenuRadioItem } from './Menu';
+import { Popover } from './Popover';
+import type { SegmentedControlChoice } from './SegmentedControl';
 
 /**
  * What the index can show with a destination: its `icon` before the label, its
@@ -190,10 +191,11 @@ const shell = recipe({
     detail: 'shrink-0 font-sans text-sm font-medium tabular-nums',
     chip: 'px-2 py-0.5 font-bold',
     status: 'pr-12 pl-16 text-sm text-content-secondary not-empty:pb-6',
-    // Always in view under the index, ruled off from it. It wraps when its options do not fit in one row.
+    // A status bar: one dense line across the foot of the index, scrolled sideways when it does not fit.
+    // It clips, so the focus ring is drawn inside.
     footer:
-      'mr-4 ml-16 flex min-h-14 sm:mr-9 shrink-0 flex-wrap items-center gap-x-6 gap-y-2 border-t-2 border-edge-default py-2 '
-      + 'text-sm text-content-secondary',
+      'flex h-9 shrink-0 items-center overflow-x-auto border-t-2 border-edge-strong bg-surface-raised font-sans text-xs '
+      + 'whitespace-nowrap text-content-secondary [--ds-focus-offset:-2px] pointer-coarse:h-11',
     sheet:
       'absolute inset-0 bg-surface-base transition-transform duration-(--ds-duration-considered) ease-brutalist '
       + 'motion-reduce:transition-none',
@@ -273,9 +275,9 @@ export interface IndexShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
    */
   children: ReactNode;
   /**
-   * Under the index, always in view: small choices about the application
-   * itself. A `ShellOption` for the theme or the density, who is signed in, a
-   * link to the help. Destinations belong in `groups`, where a search finds them.
+   * The status bar across the foot of the index: small settings and facts about
+   * the application itself. `ShellOption`s for what can be set, `ShellStatus`es
+   * for what is so. Destinations belong in `groups`, where a search finds them.
    */
   footer?: ReactNode;
   /**
@@ -859,44 +861,46 @@ export const ShellPageTitle = forwardRef<HTMLElement, ShellPageTitleProps>(funct
   );
 });
 
-const option = recipe({
-  slots: {
-    root: 'flex items-center gap-2 font-sans text-sm text-content-secondary sm:gap-3',
-    // Options stack on a phone; their choices line up.
-    label: 'max-sm:min-w-14',
-    choices: 'flex border-2 border-edge-strong',
-    choice:
-      'flex min-h-8 cursor-pointer items-center px-2 font-medium text-content-primary sm:px-3 pointer-coarse:min-h-11 '
-      + 'not-data-checked:hover:bg-surface-raised data-checked:bg-content-primary data-checked:text-surface-base',
+/*
+ * One segment of the footer's bar. Dense on purpose: it is read at a glance and
+ * by people who know what is there, so it is values with rules between them.
+ */
+const segment = recipe({
+  base:
+    'flex shrink-0 items-center gap-1.5 self-stretch border-0 border-r border-edge-default bg-transparent px-3 '
+    + 'font-sans text-xs text-content-secondary no-underline tabular-nums',
+  variants: {
+    // Opens something, so it answers the pointer and stays lit while what it opened is showing.
+    opens: {
+      true:
+        'group/segment cursor-pointer hover:bg-content-primary hover:text-surface-base data-popup-open:bg-content-primary '
+        + 'data-popup-open:text-surface-base',
+    },
   },
 });
 
-export interface ShellOptionChoice {
-  /** What `onValueChange` is called with. Unique within the option. */
-  value: string;
-  /** One word where it can be. */
-  label: string;
-}
+const segmentValue = 'font-bold text-content-primary group-hover/segment:text-inherit group-data-popup-open/segment:text-inherit';
 
-export interface ShellOptionProps extends Omit<HTMLAttributes<HTMLDivElement>, 'className' | 'children' | 'onChange'> {
-  /** What is being chosen: "Theme". Shown, and the accessible name of the set. */
+export interface ShellOptionProps
+  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className' | 'children' | 'value' | 'onChange' | 'type'> {
+  /** What is being chosen: "Theme". Shown before the value, and the heading of the menu. */
   label: string;
-  /** Two to four choices, all of them visible. For more, put a `Select` or a `Menu` in the footer. */
-  choices: readonly ShellOptionChoice[];
+  /** What it can be set to, in order. */
+  choices: readonly SegmentedControlChoice[];
   /** The current choice. */
   value: string;
   /** Called with the new choice. It takes effect at once; the application keeps it. */
   onValueChange: (value: string) => void;
-  /** Merged into the row's classes. */
+  /** Merged into the segment's classes. */
   className?: string;
 }
 
 /**
- * A small choice about the application, for an `IndexShell`'s footer: theme,
- * density, text size. Every choice is in view and one press, and it is a radio
- * group, so the arrow keys move between them.
+ * A setting in an `IndexShell`'s footer: theme, density, text size. It shows
+ * what is set, and opens a menu of what it could be.
  *
- * It knows nothing about what it sets.
+ * It knows nothing about what it sets. Beside the thing it changes, a
+ * `SegmentedControl` is the same choice drawn to be noticed.
  *
  * @example
  * ```tsx
@@ -910,27 +914,89 @@ export interface ShellOptionProps extends Omit<HTMLAttributes<HTMLDivElement>, '
  * />
  * ```
  */
-export const ShellOption = forwardRef<HTMLDivElement, ShellOptionProps>(function ShellOption(
+export const ShellOption = forwardRef<HTMLButtonElement, ShellOptionProps>(function ShellOption(
   { label, choices, value, onValueChange, className, ...props },
   ref,
 ) {
-  const id = useId();
-  const styles = option();
   return (
-    <div ref={ref} data-slot="shell-option" className={styles.root({ class: className })} {...props}>
-      <span id={id} className={styles.label()}>{label}</span>
-      <BaseRadioGroup
-        aria-labelledby={id}
-        value={value}
-        onValueChange={(next) => onValueChange(String(next))}
-        className={styles.choices()}
-      >
+    <Menu
+      side="top"
+      trigger={(
+        <button ref={ref} type="button" data-slot="shell-option" className={segment({ opens: true, class: className })} {...props}>
+          {label}
+          {' '}
+          <span className={segmentValue}>{choices.find((choice) => choice.value === value)?.label ?? value}</span>
+          <ChevronUp aria-hidden="true" className="size-3" />
+        </button>
+      )}
+    >
+      <MenuRadioGroup label={label} value={value} onValueChange={onValueChange}>
         {choices.map((choice) => (
-          <BaseRadio.Root key={choice.value} value={choice.value} className={styles.choice()}>
-            {choice.label}
-          </BaseRadio.Root>
+          <MenuRadioItem key={choice.value} value={choice.value} closeOnClick>{choice.label}</MenuRadioItem>
         ))}
-      </BaseRadioGroup>
-    </div>
+      </MenuRadioGroup>
+    </Menu>
+  );
+});
+
+export interface ShellStatusProps extends Omit<HTMLAttributes<HTMLElement>, 'className' | 'children'> {
+  /** What the fact is about: "Build". Also the title of the popover. */
+  label: string;
+  /** The fact: a version, a count, a name. */
+  value: ReactNode;
+  /** Colours the value where it needs acting on. */
+  intent?: 'info' | 'success' | 'warning' | 'danger';
+  /** More about it. Given, the segment is a button that opens this in a popover. */
+  children?: ReactNode;
+  /** Merged into the segment's classes. `ml-auto` sends it, and what follows it, to the far end. */
+  className?: string;
+}
+
+/**
+ * A fact in an `IndexShell`'s footer: the version, the connection, who is
+ * signed in. With `children` it opens a popover that says more.
+ *
+ * @example
+ * ```tsx
+ * <ShellStatus label="Build" value="0.21.0">
+ *   <p>Released on Tuesday.</p>
+ * </ShellStatus>
+ * ```
+ */
+export const ShellStatus = forwardRef<HTMLElement, ShellStatusProps>(function ShellStatus(
+  { label, value, intent, children, className, ...props },
+  ref,
+) {
+  const shown = (
+    <>
+      {label}
+      {' '}
+      {intent
+        ? <span className={cn('px-1.5 font-bold', accentFillClass(intent))}>{value}</span>
+        : <span className={segmentValue}>{value}</span>}
+    </>
+  );
+  if (children == null) {
+    return <span ref={ref} data-slot="shell-status" className={segment({ class: className })} {...props}>{shown}</span>;
+  }
+  return (
+    <Popover
+      side="top"
+      title={label}
+      trigger={(
+        <button
+          ref={ref as Ref<HTMLButtonElement>}
+          type="button"
+          data-slot="shell-status"
+          className={segment({ opens: true, class: className })}
+          {...props}
+        >
+          {shown}
+          <ChevronUp aria-hidden="true" className="size-3" />
+        </button>
+      )}
+    >
+      {children}
+    </Popover>
   );
 });

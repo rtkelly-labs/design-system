@@ -178,6 +178,7 @@ const CASES: readonly VisualCase[] = [
   // mark, track, thumb travel, disabled treatment and error border in a
   // single reviewed PNG rather than eight almost-identical ones.
   { id: 'components-actions-forms-checkbox--all-states', snapshot: 'checkbox-all-states.png' },
+  { id: 'components-actions-forms-segmentedcontrol--default', snapshot: 'segmentedcontrol-default.png' },
   { id: 'components-actions-forms-switch--all-states', snapshot: 'switch-all-states.png' },
   // The groups (#239), on their `AllStates` stories for the same reason: the
   // legend, the group message, the invalid border and group- and option-level

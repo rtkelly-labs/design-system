@@ -55,6 +55,7 @@ import * as DocsHeaderStories from '../../design-system/src/stories/DocsHeader.s
 import * as DocsSidebarStories from '../../design-system/src/stories/DocsSidebar.stories';
 import * as TableOfContentsStories from '../../design-system/src/stories/TableOfContents.stories';
 import * as DocPagerStories from '../../design-system/src/stories/DocPager.stories';
+import * as SegmentedControlStories from '../../design-system/src/stories/SegmentedControl.stories';
 import * as FieldsetStories from '../../design-system/src/stories/Fieldset.stories';
 import * as ErrorSummaryStories from '../../design-system/src/stories/ErrorSummary.stories';
 import * as ProgressStories from '../../design-system/src/stories/Progress.stories';
@@ -133,7 +134,7 @@ import {
   TableHeader,
   TableRow,
 } from '../../design-system/src/components/Table';
-import { IndexShell, ShellOption, ShellPage, ShellPageTitle } from '../../design-system/src/components/IndexShell';
+import { IndexShell, ShellOption, ShellPage, ShellPageTitle, ShellStatus } from '../../design-system/src/components/IndexShell';
 import { FlowDiagram, Path } from '../../design-system/src/components/docs/figures/FlowDiagram';
 import { Timeline, Event } from '../../design-system/src/components/docs/figures/Timeline';
 import { FigureFrame } from '../../design-system/src/components/docs/figures/FigureFrame';
@@ -289,7 +290,12 @@ function IndexShellPlate({ open = false }: { open?: boolean }) {
       groups={IndexShellStories.Default.args?.groups ?? []}
       activeId="orders"
       open={open}
-      footer={<ShellOption label="Theme" value="sketch" choices={[{ value: 'midnight', label: 'Midnight' }, { value: 'sketch', label: 'Sketch' }]} onValueChange={() => {}} />}
+      footer={(
+        <>
+          <ShellOption label="Theme" value="sketch" choices={[{ value: 'midnight', label: 'Midnight' }, { value: 'sketch', label: 'Sketch' }]} onValueChange={() => {}} />
+          <ShellStatus label="Signed in" value="Ada" />
+        </>
+      )}
       // A closed shell prints its page alone; the plate is of the shell, so it keeps what the screen shows.
       className={open ? 'h-80' : 'h-36 print:h-36 print:overflow-hidden print:[&>[data-slot=index-shell-corner]]:flex'}
     >
@@ -403,6 +409,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'DocsSidebar', group: 'Navigation', height: 66, layout: 'side', states: fromStories(DocsSidebarStories, ['Default']) },
   { component: 'TableOfContents', group: 'Navigation', height: 49, layout: 'side', states: fromStories(TableOfContentsStories, ['Default']) },
   { component: 'DocPager', group: 'Navigation', height: 82, layout: 'stack', states: fromStories(DocPagerStories, ['Both']) },
+  { component: 'SegmentedControl', group: 'Forms', height: 42, layout: 'side', states: fromStories(SegmentedControlStories, ['Default', 'HiddenLabel']) },
   { component: 'Switch', group: 'Forms', height: 68, layout: 'side', states: switchStates() },
   { component: 'RadioGroup', group: 'Forms', height: 64, layout: 'side', states: radioGroupStates() },
   { component: 'Select', group: 'Forms', height: 56, layout: 'side', states: selectStates() },

@@ -5,7 +5,7 @@
  * from every variant, so a verdict records what was judged even when the
  * variant is a dev server the harness did not build.
  *
- * Build-time only, so the run id is free to be random: nothing renders it.
+ * Build-time only, so the run id is free to be random: nothing renders it (the menu's status bar shows only the versions).
  *
  *   node scripts/build-info.mjs
  */

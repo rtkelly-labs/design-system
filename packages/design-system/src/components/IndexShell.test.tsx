@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { createRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { IndexShell, ShellPage, ShellPageTitle, ShellOption } from './IndexShell';
+import { IndexShell, ShellPage, ShellPageTitle, ShellOption, ShellStatus } from './IndexShell';
 import type { IndexShellGroup, IndexShellProps } from './IndexShell';
 import { LinkProvider } from './LinkProvider';
 
@@ -381,24 +381,46 @@ describe('IndexShell', () => {
     });
   });
 
-  it('holds options in its footer: a named radio group that reports the choice', () => {
-    const onValueChange = vi.fn();
-    renderShell({
-      defaultOpen: true,
-      footer: (
+  describe('footer', () => {
+    const footer = (onValueChange = vi.fn()) => (
+      <>
         <ShellOption
           label="Theme"
           value="night"
           choices={[{ value: 'day', label: 'Day' }, { value: 'night', label: 'Night' }]}
           onValueChange={onValueChange}
         />
-      ),
+        <ShellStatus label="Build" value="0.21.0"><p>Released on Tuesday</p></ShellStatus>
+        <ShellStatus label="User" value="Ada" />
+      </>
+    );
+
+    it('shows a setting, opens what it could be, and reports the choice', async () => {
+      const onValueChange = vi.fn();
+      renderShell({ defaultOpen: true, footer: footer(onValueChange) });
+      const option = screen.getByRole('button', { name: 'Theme Night' });
+      expect(option.closest('[data-slot="index-shell-footer"]')).toBeTruthy();
+      fireEvent.click(option);
+      expect((await screen.findByRole('menuitemradio', { name: 'Night' })).getAttribute('aria-checked')).toBe('true');
+      fireEvent.click(screen.getByRole('menuitemradio', { name: 'Day' }));
+      expect(onValueChange).toHaveBeenCalledWith('day');
     });
-    const group = screen.getByRole('radiogroup', { name: 'Theme' });
-    expect(group.closest('[data-slot="index-shell-footer"]')).toBeTruthy();
-    expect(within(group).getByRole('radio', { name: 'Night' }).getAttribute('aria-checked')).toBe('true');
-    fireEvent.click(within(group).getByRole('radio', { name: 'Day' }));
-    expect(onValueChange).toHaveBeenCalledWith('day');
+
+    it('shows a fact, with a popover only when there is more to say', async () => {
+      renderShell({ defaultOpen: true, footer: footer() });
+      expect(screen.queryByRole('button', { name: /Ada/ })).toBeNull();
+      expect(document.querySelector('[data-slot="index-shell-footer"]')?.textContent).toContain('User Ada');
+      fireEvent.click(screen.getByRole('button', { name: 'Build 0.21.0' }));
+      expect((await screen.findByRole('dialog', { name: 'Build' })).textContent).toContain('Released on Tuesday');
+    });
+
+    it('keeps the index open when Escape closes what the footer opened', async () => {
+      renderShell({ defaultOpen: true, footer: footer() });
+      fireEvent.click(screen.getByRole('button', { name: 'Theme Night' }));
+      const menu = await screen.findByRole('menu');
+      fireEvent.keyDown(menu, { key: 'Escape' });
+      expect(corner().getAttribute('aria-expanded')).toBe('true');
+    });
   });
 
   it('forwards refs, props and classes', () => {

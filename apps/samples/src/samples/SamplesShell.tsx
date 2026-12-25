@@ -3,10 +3,11 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { IndexShell, LEVELS, LinkProvider, ShellOption, useTheme } from '@rtkelly-labs/design-system';
+import { IndexShell, LEVELS, LinkProvider, ShellOption, ShellStatus, useTheme } from '@rtkelly-labs/design-system';
 import type { IndexShellGroup, IndexShellPage, ThemeLevel } from '@rtkelly-labs/design-system';
 import { SAMPLES } from './registry';
 import type { SampleGroup } from './registry';
+import { useBuildInfo } from './useBuildInfo';
 import { useWeight } from './useWeight';
 
 const HOME = 'index';
@@ -42,10 +43,11 @@ const GROUPS: IndexShellGroup[] = [
   ...(PROPOSALS.length > 0 ? [{ label: 'Proposals', items: PROPOSALS }] : []),
 ];
 
-/** The two axes every sample is judged on: the Level, and how heavily its parts are drawn. */
+/** The two axes every sample is judged on, the Level and how heavily its parts are drawn, and what was built. */
 function Options() {
   const theme = useTheme();
   const [weight, setWeight] = useWeight();
+  const build = useBuildInfo();
   return (
     <>
       <ShellOption
@@ -60,6 +62,19 @@ function Options() {
         choices={[{ value: 'strong', label: 'Strong' }, { value: 'quiet', label: 'Quiet' }]}
         onValueChange={setWeight}
       />
+      {build && (
+        <ShellStatus label="Package" value={build.designSystem.version}>
+          <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+            <dt className="text-content-secondary">Packed from</dt>
+            <dd className="m-0">{build.designSystem.source ?? 'Not recorded'}</dd>
+            <dt className="text-content-secondary">Samples at</dt>
+            <dd className="m-0">
+              <code>{build.sha.slice(0, 7)}</code>
+              {build.dirty && ', with local edits'}
+            </dd>
+          </dl>
+        </ShellStatus>
+      )}
     </>
   );
 }

@@ -263,6 +263,7 @@ run-tree-waiting	RunTree
 run-tree-who	RunTree
 saas-landing-page	SaasLandingPage
 section-container	SectionContainer
+segmented-control	SegmentedControl
 select-icon	Select
 select-trigger	Select
 select-value	Select
@@ -281,6 +282,7 @@ shell-page-body	ShellPage
 shell-page-context	ShellPage
 shell-page-header	ShellPage
 shell-page-title	ShellPageTitle
+shell-status	ShellStatus
 site-footer	SiteFooter
 site-footer-body	SiteFooter
 site-footer-lead	SiteFooter

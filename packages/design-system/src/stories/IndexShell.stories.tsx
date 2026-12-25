@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { userEvent, within } from 'storybook/test';
 import { ChartColumn, Droplet, Inbox, Layers, Printer, ReceiptText, Stamp, Truck } from 'lucide-react';
-import { IndexShell, ShellOption, ShellPage, ShellPageTitle } from '../components/IndexShell';
+import { IndexShell, ShellOption, ShellPage, ShellPageTitle, ShellStatus } from '../components/IndexShell';
 import type { IndexShellGroup } from '../components/IndexShell';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
@@ -14,7 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 const meta: Meta<typeof IndexShell> = {
   title: 'Components/Layout/IndexShell',
   component: IndexShell,
-  subcomponents: { ShellPage, ShellPageTitle, ShellOption },
+  subcomponents: { ShellPage, ShellPageTitle, ShellOption, ShellStatus },
   tags: ['autodocs', 'stable'],
   parameters: {
     layout: 'fullscreen',
@@ -186,7 +186,7 @@ export const Panes: Story = {
 // and sets its theme with `useTheme`.
 function FooterOptions() {
   const [theme, setTheme] = useState('sketch');
-  const [density, setDensity] = useState('comfortable');
+  const [density, setDensity] = useState('roomy');
   return (
     <>
       <ShellOption
@@ -199,17 +199,20 @@ function FooterOptions() {
         label="Rows"
         value={density}
         onValueChange={setDensity}
-        choices={[{ value: 'comfortable', label: 'Roomy' }, { value: 'compact', label: 'Tight' }]}
+        choices={[{ value: 'roomy', label: 'Roomy' }, { value: 'snug', label: 'Snug' }, { value: 'tight', label: 'Tight' }]}
       />
-      <span className="ml-auto">Ada</span>
+      <ShellStatus label="Presses" value="1 stopped" intent="danger">
+        <p className="m-0">Press 2 stopped at 09:40. The feeder is out of paper.</p>
+      </ShellStatus>
+      <ShellStatus label="Signed in" value="Ada" className="ml-auto" />
     </>
   );
 }
 
 /**
- * The footer stays in view under the index, for small choices about the
- * application itself. `ShellOption` is one of those; anything else can sit
- * beside it.
+ * The footer is a status bar. A `ShellOption` shows a setting and opens a menu
+ * of what it could be; a `ShellStatus` shows a fact, and opens a popover when
+ * there is more to say.
  */
 export const FooterWithOptions: Story = {
   args: { label: 'Works menu', groups: GROUPS, activeId: 'orders', defaultOpen: true, footer: <FooterOptions /> },
@@ -223,7 +226,7 @@ export const FooterWithOptions: Story = {
  * are too many to list, appear only once they match.
  */
 export const IndexOpen: Story = {
-  args: { label: 'Works menu', groups: GROUPS, activeId: 'orders', defaultOpen: true, footer: 'Signed in as Ada' },
+  args: { label: 'Works menu', groups: GROUPS, activeId: 'orders', defaultOpen: true, footer: <ShellStatus label="Signed in" value="Ada" /> },
   render: Default.render,
 };
 
