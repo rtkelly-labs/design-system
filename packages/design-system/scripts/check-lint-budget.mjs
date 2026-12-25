@@ -56,7 +56,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
  * zero. A rule absent from here is budgeted at zero and fails on first sight.
  */
 const BUDGET = {
-  '@typescript-eslint/no-explicit-any': 10,
+  '@typescript-eslint/no-explicit-any': 8,
   'react-hooks/rules-of-hooks': 4,
   'react-hooks/set-state-in-effect': 2,
   'jsx-a11y/no-static-element-interactions': 2,

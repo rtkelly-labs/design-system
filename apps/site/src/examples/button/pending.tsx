@@ -29,7 +29,7 @@ export default function PendingButton() {
           'PUBLISH'
         )}
       </Button>
-      <span className="font-mono text-xs uppercase text-content-muted">
+      <span className="font-mono text-xs text-content-muted">
         {phase === 'published' ? '> press again to reset' : '> a control says exactly what happens'}
       </span>
     </div>

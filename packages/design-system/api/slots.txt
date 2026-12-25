@@ -149,6 +149,7 @@ flow-diagram	FlowDiagram
 freshness-indicator	FreshnessIndicator
 freshness-indicator-dot	FreshnessIndicator
 gantt-chart	GanttChart
+generated-background	GeneratedBackground
 glyph	Glyph
 hero	Hero
 hero-actions	Hero
@@ -164,6 +165,18 @@ incident-timeline-gap	IncidentTimeline
 incident-timeline-header	IncidentTimeline
 incident-timeline-marker	IncidentTimeline
 incident-timeline-summary	IncidentTimeline
+index-shell	IndexShell
+index-shell-back	IndexShell
+index-shell-bar	IndexShell
+index-shell-corner	IndexShell
+index-shell-detail	IndexShell
+index-shell-group	IndexShell
+index-shell-index	IndexShell
+index-shell-item	IndexShell
+index-shell-nav	IndexShell
+index-shell-options	IndexShell
+index-shell-search	IndexShell
+index-shell-sheet	IndexShell
 indexed-section	IndexedSection
 indexed-section-actions	IndexedSection
 indexed-section-body	IndexedSection
@@ -253,6 +266,7 @@ run-tree-waiting	RunTree
 run-tree-who	RunTree
 saas-landing-page	SaasLandingPage
 section-container	SectionContainer
+segmented-control	SegmentedControl
 select-icon	Select
 select-trigger	Select
 select-value	Select
@@ -264,6 +278,12 @@ service-map-edge	ServiceMap
 service-map-edge-label	ServiceMap
 service-map-node	ServiceMap
 severity-badge	SeverityBadge
+shell-page	ShellPage
+shell-page-actions	ShellPage
+shell-page-body	ShellPage
+shell-page-context	ShellPage
+shell-page-header	ShellPage
+shell-page-title	ShellPageTitle
 site-footer	SiteFooter
 site-footer-body	SiteFooter
 site-footer-lead	SiteFooter

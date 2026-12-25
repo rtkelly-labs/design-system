@@ -69,7 +69,7 @@ export default function CreateTokenForm() {
       </Fieldset>
       <div className="flex items-center gap-4">
         <Button type="submit" variant="primary" bracketed>
-          CREATE TOKEN
+          Create token
         </Button>
         {created ? (
           <p role="status" className="m-0 font-mono text-sm text-intent-success">

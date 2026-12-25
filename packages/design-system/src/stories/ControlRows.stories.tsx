@@ -133,7 +133,7 @@ function RowsAt({ size }: { size: ControlSize }) {
           <Input size={size} aria-label="Owner" type="search" placeholder="owner" />
         </Slot>
         <Button size={size} variant="primary">
-          SEARCH
+          Search
         </Button>
         <Badge accent="quiet">12 RESULTS</Badge>
       </Row>
@@ -145,9 +145,9 @@ function RowsAt({ size }: { size: ControlSize }) {
           <Input size={size} aria-label="Filter" placeholder="id or title" />
         </Slot>
         <ButtonGroup aria-label="View">
-          <Button size={size}>LIST</Button>
+          <Button size={size}>List</Button>
           <Button size={size} variant="secondary">
-            BOARD
+            Board
           </Button>
         </ButtonGroup>
         <Tag text="frontend" />
@@ -157,7 +157,7 @@ function RowsAt({ size }: { size: ControlSize }) {
           <Input size={size} label="Email" labelPlacement="beside" placeholder="you@example.com" />
         </Slot>
         <Button size={size} variant="primary" bracketed>
-          SUBSCRIBE
+          Subscribe
         </Button>
       </Row>
       <Row name={`${size} · form row, labels above`} align="end">
@@ -168,7 +168,7 @@ function RowsAt({ size }: { size: ControlSize }) {
           <Select size={size} label="Assignee" options={ASSIGNEES} defaultValue="all" />
         </Slot>
         <Button size={size} variant="primary">
-          ADD
+          Add
         </Button>
       </Row>
       <Row name={`${size} · toolbar`}>
@@ -181,7 +181,7 @@ function RowsAt({ size }: { size: ControlSize }) {
         <Slot>
           <Select size={size} aria-label="Service" options={ASSIGNEES} defaultValue="all" />
         </Slot>
-        <Button size={size}>REFRESH</Button>
+        <Button size={size}>Refresh</Button>
         <div>
           <Checkbox label="Live" defaultChecked />
         </div>
@@ -219,7 +219,7 @@ export const Composites: Story = {
         <div className="min-w-0 flex-1">
           <FilterBar hideLabel defaultFilters={[{ key: 'status', operator: '=', value: 'open' }]} />
         </div>
-        <Button variant="primary">APPLY</Button>
+        <Button variant="primary">Apply</Button>
         <Button size="icon-touch" aria-label="Clear">
           <NerdIcon name="close" />
         </Button>
@@ -270,10 +270,10 @@ export const SampleRows: Story = {
           <Select label="Assignee" options={ASSIGNEES} defaultValue="all" />
         </div>
         <Button variant="primary" bracketed>
-          NEW CARD
+          New card
         </Button>
-        <Button size="xs">STRESS +20</Button>
-        <Button size="xs">CLEAR FILTER</Button>
+        <Button size="xs">Stress +20</Button>
+        <Button size="xs">Clear filter</Button>
       </Row>
       <Row name="kanban · filter row, one size" align="end">
         <div className="w-64">
@@ -283,18 +283,18 @@ export const SampleRows: Story = {
           <Select label="Assignee" options={ASSIGNEES} defaultValue="all" />
         </div>
         <Button variant="primary" bracketed>
-          NEW CARD
+          New card
         </Button>
-        <Button>STRESS +20</Button>
-        <Button>CLEAR FILTER</Button>
+        <Button>Stress +20</Button>
+        <Button>Clear filter</Button>
       </Row>
       <Row name="kanban · inline add" align="end">
         <ButtonGroup className="gap-2" aria-label="Add card">
           <Button type="button" size="sm" variant="primary">
-            ADD
+            Add
           </Button>
           <Button type="button" size="sm">
-            DONE
+            Done
           </Button>
         </ButtonGroup>
       </Row>

@@ -11,7 +11,7 @@ export function SearchButton() {
       type="button"
       onClick={search.open}
       aria-label="Search documentation"
-      className="inline-flex min-h-11 cursor-pointer items-center gap-2 border-2 border-edge-strong bg-surface-base px-3 font-mono text-xs font-bold uppercase tracking-wider text-content-secondary hover:text-accent-primary"
+      className="inline-flex min-h-11 cursor-pointer items-center gap-2 border-2 border-edge-strong bg-surface-base px-3 font-mono text-xs font-bold text-content-secondary hover:text-accent-primary"
     >
       <Search size={15} aria-hidden="true" />
       <span className="hidden sm:inline">Search</span>

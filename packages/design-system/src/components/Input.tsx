@@ -1,8 +1,10 @@
 'use client';
 
-import type { InputHTMLAttributes, TextareaHTMLAttributes } from 'react';
+import { forwardRef } from 'react';
+import type { ComponentPropsWithRef, InputHTMLAttributes, Ref, TextareaHTMLAttributes } from 'react';
 import { recipe } from '../lib/recipe';
 import { Field as BaseField } from '@base-ui/react/field';
+import { mergeProps } from '@base-ui/react/merge-props';
 import { FieldFrame, accentStyle } from './fieldFrame';
 import type { FieldProps } from './fieldFrame';
 import type { ControlSize } from '../theme/media';
@@ -138,29 +140,33 @@ export interface InputProps
  * field takes focus. It is not a live region. Pair a form with `ErrorSummary`,
  * which is what announces a failed submit.
  */
-export function Input({
-  label,
-  error,
-  helperText,
-  /**
-   * Semantic accent for the focus border, as on every control here. Declared
-   * on `FieldProps` in `./fieldFrame`, and named again at the default so the
-   * generated props table has a description rather than a blank cell.
-   */
-  accent = 'primary',
-  /** Merged onto the control itself, not the label-and-error group. */
-  className = '',
-  size = 'md',
-  labelPlacement = 'above',
-  id,
-  style,
-  ...props
-}: InputProps) {
+export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
+  {
+    label,
+    error,
+    helperText,
+    /**
+     * Semantic accent for the focus border, as on every control here. Declared
+     * on `FieldProps` in `./fieldFrame`, and named again at the default so the
+     * generated props table has a description rather than a blank cell.
+     */
+    accent = 'primary',
+    /** Merged onto the control itself, not the label-and-error group. */
+    className = '',
+    size = 'md',
+    labelPlacement = 'above',
+    id,
+    style,
+    ...props
+  },
+  ref,
+) {
   const styles = fieldControl({ invalid: Boolean(error), size });
 
   return (
     <FieldFrame label={label} error={error} helperText={helperText} labelPlacement={labelPlacement}>
       <BaseField.Control
+        ref={ref}
         id={id}
         data-slot="field-control"
         style={accentStyle(accent, style)}
@@ -171,28 +177,33 @@ export function Input({
       />
     </FieldFrame>
   );
-}
+});
+
+Input.displayName = 'Input';
 
 export interface TextAreaProps
   extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'className'>,
     FieldProps {}
 
-export function TextArea({
-  label,
-  error,
-  helperText,
-  /**
-   * Semantic accent for the focus border, as on every control here. Declared
-   * on `FieldProps` in `./fieldFrame`, and named again at the default so the
-   * generated props table has a description rather than a blank cell.
-   */
-  accent = 'primary',
-  /** Merged onto the control itself, not the label-and-error group. */
-  className = '',
-  id,
-  style,
-  ...props
-}: TextAreaProps) {
+export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function TextArea(
+  {
+    label,
+    error,
+    helperText,
+    /**
+     * Semantic accent for the focus border, as on every control here. Declared
+     * on `FieldProps` in `./fieldFrame`, and named again at the default so the
+     * generated props table has a description rather than a blank cell.
+     */
+    accent = 'primary',
+    /** Merged onto the control itself, not the label-and-error group. */
+    className = '',
+    id,
+    style,
+    ...props
+  },
+  ref,
+) {
   const styles = fieldControl({ shape: 'box', invalid: Boolean(error) });
 
   // `id` goes to `Field.Control`, not onto the element `render` returns. Set
@@ -203,17 +214,23 @@ export function TextArea({
     <FieldFrame label={label} error={error} helperText={helperText}>
       {/*
         The function form of `render`, not the element form, because
-        `Field.Control` is typed to `HTMLInputElement` — spreading a
-        textarea's own props through it is a type error rather than a
-        cosmetic one. This takes the wired props and puts them on an element
-        of the right type.
+        `Field.Control` is typed to `HTMLInputElement`, and a textarea's own
+        props spread through it are a type error. The two sets are merged, not
+        spread one over the other: a caller's `onChange` or `onBlur` used to
+        replace the field's own, which then never saw the control as dirty,
+        filled or touched. The ref goes to `Field.Control`, which merges it, and
+        so does the value, which it compares with the first one to know dirty.
       */}
       <BaseField.Control
+        ref={ref}
         id={id}
+        value={props.value}
+        defaultValue={props.defaultValue}
+        data-slot="field-control"
         render={(controlProps) => (
           <textarea
-            {...controlProps}
-            {...props}
+            {...mergeProps<'textarea'>(controlProps as ComponentPropsWithRef<'textarea'>, props)}
+            ref={controlProps.ref as Ref<HTMLTextAreaElement>}
             style={accentStyle(accent, style)}
             className={styles.control({ class: className })}
           />
@@ -221,4 +238,6 @@ export function TextArea({
       />
     </FieldFrame>
   );
-}
+});
+
+TextArea.displayName = 'TextArea';

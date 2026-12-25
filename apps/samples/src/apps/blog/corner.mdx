@@ -1,0 +1,22 @@
+A header is charged to every screen, on every page, all day. Most of the time it holds the title the reader has just
+clicked.
+
+The index is now one control in the top left corner. It is in the same place and at the same size on every page, and
+pressing it slides the page aside. What opens has room for groups, sections and a footer, because it is not a strip.
+
+## The page decides
+
+A page that is only read leaves a margin, and the control sits in it. A page with rows ticked, and a button that acts on
+them, needs that button when the rows are three screens down. So it says what must stay, and gets a bar to hold it.
+
+```tsx
+<ShellPage title="Trim" context={<Button size="sm">Trim 3 selected</Button>}>
+  <Runs />
+</ShellPage>
+```
+
+There is no setting for the bar, so nobody has to argue about one.
+
+<NoteBlock title="On a phone">
+  There is no margin to float in, so every page has the bar.
+</NoteBlock>

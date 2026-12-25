@@ -57,7 +57,7 @@ export function PropsTable({ name }: { name: string }) {
                   {first ? <Inline text={first.replace(/\s+/g, ' ')} /> : <span className="text-content-muted">—</span>}
                   {rest.length ? (
                     <details className="mt-2">
-                      <summary className="cursor-pointer font-mono text-xs uppercase text-content-muted">More</summary>
+                      <summary className="cursor-pointer font-mono text-xs text-content-muted">More</summary>
                       {rest.map((para, i) => (
                         <p key={i} className="mt-2">
                           <Inline text={para.replace(/\s+/g, ' ')} />

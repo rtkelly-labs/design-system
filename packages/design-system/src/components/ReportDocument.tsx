@@ -27,12 +27,12 @@ const document_ = recipe({
     subtitle: 'mt-3 max-w-2xl font-sans text-base text-content-secondary',
     meta: 'mt-6 flex flex-wrap gap-x-8 gap-y-3',
     metaItem: 'flex flex-col gap-0.5',
-    metaLabel: 'font-mono text-[0.6875rem] font-bold uppercase tracking-widest text-content-muted',
+    metaLabel: 'font-mono text-xs font-bold text-content-muted',
     metaValue: 'font-mono text-sm text-content-secondary',
     body: 'flex flex-col gap-8',
     section: 'scroll-mt-4 break-inside-avoid',
     sectionTitle:
-      'mb-4 border-b-2 border-edge-subtle pb-2 font-display text-xl font-bold uppercase tracking-tight',
+      'mb-4 border-b-2 border-edge-subtle pb-2 font-display text-xl font-bold tracking-tight',
     sectionBody: 'flex flex-col gap-4',
     details: 'group border-2 border-edge-default strong:border-edge-strong bg-surface-raised',
     summary:

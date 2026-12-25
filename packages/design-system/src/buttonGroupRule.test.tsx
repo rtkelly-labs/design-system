@@ -212,8 +212,8 @@ describe('the default footers', () => {
         title="Delete"
         footer={
           <>
-            <Button variant="tertiary">KEEP</Button>
-            <Button variant="danger">DELETE</Button>
+            <Button variant="tertiary">Keep</Button>
+            <Button variant="danger">Delete</Button>
           </>
         }
       >
