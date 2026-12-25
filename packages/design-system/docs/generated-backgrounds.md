@@ -43,3 +43,4 @@ background is a backdrop on Midnight, before and after.
 | `swept-polygons` | Kept | Polygons turned right round each other, so the lines between flared at the centre, and it stopped short of the edges. | The twist is kept under half a side and the polygons run to the corners. | 0.92% → 0.01% |
 | `brockmann-arcs` | Kept | Even bands about the middle, turning without a pause: a loading spinner. | Bands that double in width, set off-centre, and turn a quarter at a time with a rest between. | 10.44% → 0% |
 | `line-circles` | **Remove?** | Sparse strokes in a disc that stopped short of the frame. | Fuller and out to the corners, but radial-dashes and orbit-rings cover the same ground with more to say. | 0.32% → 0% |
+| `iso-grid` | Kept | Diamonds that swelled over their neighbours, a third of them bright. | A clean floor drawn as lines, with packets running along its lanes a tile at a time. 16 strokes and not 222. | 19.66% → 0.03% |
