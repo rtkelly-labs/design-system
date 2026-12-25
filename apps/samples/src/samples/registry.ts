@@ -150,6 +150,13 @@ export const SAMPLES: readonly SampleDef[] = [
     bare: true,
   },
   {
+    slug: 'backgrounds',
+    group: 'pages',
+    title: 'Generated backgrounds',
+    lede: 'Every generated background behind real text: pick one, play it, and compare the strength for reading on with the picture itself.',
+    source: 'local',
+  },
+  {
     slug: 'atomic-ladder',
     group: 'tiers',
     title: 'Atomic ladder',
