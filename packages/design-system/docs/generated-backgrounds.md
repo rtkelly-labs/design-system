@@ -48,3 +48,4 @@ background is a backdrop on Midnight, before and after.
 | `iso-terrain` | Kept | A slab in the middle, with caps you could see the cubes behind through. | Solid columns from edge to edge, drawing only the part of each side that shows. | 9.81% → 0.02% |
 | `iso-blocks` | Kept | See-through caps, and a ragged outline inside the frame. | A city plan to every edge, with streets, open squares and a few towers. | 3.53% → 0% |
 | `ribbon-grid` | Kept | Slats laid over each other by the same tiling fault as triangle-grid. | Ribbons folded into zigzags, with light sliding along them. 6 fills and not 660. | 0.58% → 0% |
+| `cube-helix` | Kept | Sixteen lids on sticks along a wire. | A double helix of solid cubes, near side bright and far side dim. | 0.44% → 0% |

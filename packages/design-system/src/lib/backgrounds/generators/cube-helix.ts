@@ -1,56 +1,45 @@
-import { cube } from '../iso';
-import { chance, cycles, intRange, lerp, range, seeded, TAU } from '../kit';
+import { drawCubes, isoCell } from '../iso';
+import { centre, clamp, lerp, line, range, seeded, TAU } from '../kit';
 import { defineBackground } from '../types';
 
-const WIRE_STEPS = 96;
+const LEVELS = 5;
 
 export const cubeHelixBackground = defineBackground({
   name: 'cube-helix',
   label: 'Cube Helix',
-  description: 'Cubes threaded along a turning helix, growing across the frame.',
+  description: 'A double helix of cubes turning across the frame, the far side dim.',
   family: 'isometric',
-  pace: 0.6,
-  strokeWidth: 1.5,
-  weight: { backdrop: { dark: 0.8, light: 0.8 }, art: { dark: 1, light: 1 } },
+  pace: 0.35,
+  strokeWidth: 1.2,
+  weight: { backdrop: { dark: 0.9, light: 0.8 }, art: { dark: 1, light: 0.9 } },
   sample: (o) => {
     const rng = seeded(o.seed);
-    const count = Math.round(lerp(14, 26, o.density));
-    const cubes = Array.from({ length: count }, (_, i) => ({
-      u: (i + 0.5) / count,
-      lean: range(rng, -0.14, 0.14),
-      lit: chance(rng, 0.22),
-    }));
-    return { cubes, coils: intRange(rng, 4, 5), spin: cycles(rng(), 2) };
+    return { rungs: Math.round(lerp(22, 46, o.density)), coils: range(rng, 1.6, 2.2), slope: range(rng, 0.1, 0.24), phase: range(rng, 0, TAU) };
   },
-  draw: (pen, { cubes, coils, spin }, t, o) => {
-    const margin = -o.width * 0.14;
-    const orbit = o.height * 0.2;
-    const at = (u: number, lean: number): [number, number] => {
-      const phase = u * TAU * coils + TAU * spin * t + lean;
-      return [
-        lerp(margin, o.width - margin, u) + Math.cos(phase) * orbit * 0.62,
-        o.height * (0.5 + Math.sin(u * TAU * 0.75 - 0.6) * 0.14) + Math.sin(phase) * orbit,
-      ];
-    };
-    const wire = pen.stroke(0.5, 0.22, o.strokeWidth);
-    for (let i = 0; i <= WIRE_STEPS; i++) {
-      const [x, y] = at(i / WIRE_STEPS, 0);
-      if (i === 0) wire.moveTo(x, y);
-      else wire.lineTo(x, y);
-    }
-    for (const c of cubes) {
-      const [x, y] = at(c.u, c.lean);
-      const width = lerp(0.6, 1.2, c.u) * lerp(46, 38, o.density);
-      const height = width * 0.72;
-      cube(pen, { halfWidth: width / 2, halfHeight: width * 0.29, unit: height }, x, y + height / 2, height, {
-        faceTone: 0,
-        faceTint: 0,
-        capTone: c.u,
-        capAlpha: c.lit ? 0.9 : 0.18,
-        edgeTone: c.u,
-        edgeAlpha: 0.6,
-        edgeWidth: o.strokeWidth,
-      });
+  draw: (pen, { rungs, coils, slope, phase }, t, o) => {
+    const [cx, cy] = centre(o);
+    const length = Math.hypot(o.width, o.height) * 1.15;
+    const orbit = Math.min(o.width, o.height) * 0.3;
+    const c = Math.cos(slope);
+    const s = Math.sin(slope);
+    const size = (length / rungs) * 1.05;
+    const beads = Array.from({ length: rungs * 2 }, (_, i) => {
+      const u = (Math.floor(i / 2) + 0.5) / rungs - 0.5;
+      const a = u * TAU * coils + (i % 2) * Math.PI + phase + t * TAU;
+      const along = u * length;
+      const off = Math.sin(a) * orbit;
+      return { x: cx + along * c - off * s, y: cy + along * s + off * c, depth: (Math.cos(a) + 1) / 2 };
+    });
+    const rung = pen.stroke(0.5, 0.2, o.strokeWidth * 0.7);
+    for (let i = 0; i < beads.length; i += 2) line(rung, beads[i]!.x, beads[i]!.y, beads[i + 1]!.x, beads[i + 1]!.y);
+    const inks = Array.from({ length: LEVELS }, (_, i) => {
+      const u = i / (LEVELS - 1);
+      return { tone: u, left: 0.06 + 0.2 * u, right: 0.03 + 0.07 * u, cap: 0.1 + 0.65 * u, edge: 0.2 + 0.4 * u, edgeWidth: o.strokeWidth * 0.8 };
+    });
+    for (const b of beads.sort((p, q) => p.depth - q.depth)) {
+      const cell = isoCell(size * lerp(0.6, 1.15, b.depth));
+      const height = cell.halfWidth * 1.15;
+      drawCubes(pen, cell, [{ x: b.x, y: b.y + height / 2 + cell.halfHeight, height, level: Math.floor(clamp(b.depth, 0, 0.999) * LEVELS) }], inks);
     }
   },
 });
