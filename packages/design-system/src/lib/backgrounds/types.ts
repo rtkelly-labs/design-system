@@ -42,7 +42,8 @@ export interface Trace {
  *
  * Each call returns the path to draw into. Consecutive calls that ask for the
  * same style return the same open path, so a generator that draws its marks in
- * runs of one style gets one stroke or fill for the run.
+ * runs of one style gets one stroke or fill for the run. A tone or alpha outside
+ * 0 to 1 is brought inside it, so a mark just off the frame needs no guard.
  */
 export interface Pen {
   /** A line. `tone` is 0 to 1 along the ramp; `width` is in frame units. */

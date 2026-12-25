@@ -95,8 +95,13 @@ function Gallery({ family, ...props }: { family: BackgroundFamily } & Omit<Gener
   );
 }
 
+/** Every background, by family, at full strength. This one: patterns that repeat across a plane. */
 export const Lattice: Story = { render: ({ background: _, ...args }) => <Gallery {...args} family="lattice" /> };
+/** Currents, waves and networks. */
 export const Field: Story = { render: ({ background: _, ...args }) => <Gallery {...args} family="field" /> };
+/** About a centre, which `scene.originX` and `originY` move. */
 export const Radial: Story = { render: ({ background: _, ...args }) => <Gallery {...args} family="radial" /> };
+/** Ground and horizons. */
 export const Terrain: Story = { render: ({ background: _, ...args }) => <Gallery {...args} family="terrain" /> };
+/** Solids and floors in isometric. */
 export const Isometric: Story = { render: ({ background: _, ...args }) => <Gallery {...args} family="isometric" /> };

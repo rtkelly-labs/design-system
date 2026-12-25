@@ -5,7 +5,7 @@ import { stillMarks } from '../lib/backgrounds/still';
 import { type Background, type SceneOptions, sceneOptions } from '../lib/backgrounds/types';
 import { cn } from '../lib/recipe';
 import { type AccentToken, accentVar, type Surface, surfaceVar, textVar } from '../lib/theme';
-import { GeneratedBackgroundMotion } from './GeneratedBackgroundMotion';
+import { GeneratedBackgroundMotion } from './backgroundMotion';
 
 /** What a background can be drawn in: an accent, or the ink that text is set in. */
 export type BackgroundInk = AccentToken | 'ink';

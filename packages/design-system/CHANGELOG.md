@@ -11,6 +11,14 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+New: `GeneratedBackground`, and 41 generated drawings to put in it (`contourBackground`, `flowFieldBackground` and so
+on; `BACKGROUNDS` is all of them). It fills the nearest positioned ancestor, is coloured by Roles and is a plain SVG
+until you ask for `animated`, which plays it from a worker so the page's own thread does no drawing. Each has its own
+default brightness behind text, for dark and for light; `brightness` scales it and `use="art"` is full strength.
+**A page that animates one needs a control that sets `paused`**, and a content policy must allow
+`worker-src 'self'`, or the page draws it itself. See
+[ADR 0016](./docs/adr/0016-generated-backgrounds.md).
+
 New: `IndexShell`, `ShellPage`, `ShellPageTitle` and `ShellPanel`, an application layout with no permanent
 navigation. One control in the top left corner moves the page aside to show an index of every
 destination, with search. On a wide window a page floats that control on its own, and
