@@ -170,6 +170,10 @@ export const MANIFEST = {
     kind: 'dev',
     why: 'Property and model-based tests: generated command sequences driven through Testing Library against a small model, and the parse/format round trip of the filter grammar.',
   },
+  '@antithesishq/bombadil': {
+    kind: 'dev',
+    why: 'Random exploration of built stories in a real browser for `pnpm test:explore`, checking after every action that focus is neither taken nor lost. Prebuilt binaries, MIT. An instrument like Stryker: it runs in `experiments.yml` on request, never as a PR check.',
+  },
   '@testing-library/react': {
     kind: 'dev',
     why: 'Renders hooks and components in the unit suite, asserting behaviour through the DOM rather than internals.',

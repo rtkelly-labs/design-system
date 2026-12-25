@@ -155,6 +155,9 @@ importers:
         specifier: ^3.3.1
         version: 3.3.1(tailwindcss@4.3.3)
     devDependencies:
+      '@antithesishq/bombadil':
+        specifier: 0.9.0
+        version: 0.9.0
       '@axe-core/playwright':
         specifier: ^4.13.0
         version: 4.13.0(playwright-core@1.62.1)
@@ -308,6 +311,10 @@ packages:
   '@alloc/quick-lru@5.3.0':
     resolution: {integrity: sha512-U4+70Pc5ZS9osnCBCE5Jha/ciHM+Yp+CNMNC/7HvYbNRk1Ldd+f7qO65W5qfhu/TCv+/ozljlXXe9Nj8419DMA==}
     engines: {node: '>=10'}
+
+  '@antithesishq/bombadil@0.9.0':
+    resolution: {integrity: sha512-y1AYo/0XdtvEsvRjrffNGDgFPc3+yr0RiAON7aoPkGLUa75bIZqkSYbMCGkvTUOZQlX2t1wXA5nLnFpaQl9X9w==}
+    hasBin: true
 
   '@asamuzakjp/css-color@6.0.7':
     resolution: {integrity: sha512-vC/bk1Lz7Tn/EfU9/apOTBk80/8dyGyWMowPoV1tJ52muDGsDqt2HPT2klrFUiY60MQmQv9q8yIht15JnBgDGw==}
@@ -5228,6 +5235,8 @@ snapshots:
   '@adobe/css-tools@4.5.0': {}
 
   '@alloc/quick-lru@5.3.0': {}
+
+  '@antithesishq/bombadil@0.9.0': {}
 
   '@asamuzakjp/css-color@6.0.7':
     dependencies:

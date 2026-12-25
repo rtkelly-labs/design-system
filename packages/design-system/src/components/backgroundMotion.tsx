@@ -11,6 +11,21 @@ interface MotionProps {
   paused: boolean;
 }
 
+const CONTROLS = [
+  'a, button, input, select, textarea, label, summary, video, audio, [contenteditable]',
+  ...['button', 'link', 'checkbox', 'radio', 'switch', 'slider', 'scrollbar', 'spinbutton', 'separator', 'tab', 'option'],
+  ...['menuitem', 'menuitemcheckbox', 'menuitemradio', 'combobox', 'listbox', 'textbox', 'searchbox', 'treeitem', 'gridcell'],
+]
+  .map((each, i) => (i ? `[role="${each}"]` : each))
+  .join();
+
+/** Whether a press lands on open ground. One on a control uses it, and one on words selects them. */
+function onGround(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return true;
+  if (target.closest(CONTROLS)) return false;
+  return ![...target.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.nodeValue?.trim());
+}
+
 /** The Roles as this element resolves them now. The parent puts each on a property that paints nothing here. */
 function resolveRoles(host: Element, ceiling: number): Show['roles'] {
   const style = getComputedStyle(host);
@@ -145,6 +160,57 @@ export function GeneratedBackgroundMotion({ show, paused }: MotionProps) {
       bridge.sync = () => {};
     };
   }, []);
+
+  const stirs = show.fluid !== null;
+  useEffect(() => {
+    if (!stirs) return undefined;
+    let held = false;
+    let inside = false;
+    /** Paused, or stopped for a reader who asked for less motion, there is nothing to take hold of. */
+    const stirring = (): boolean => live.current.playing !== null && !latest.current.paused;
+    /** The window is listened to because what the reader points at is the content on top, which may be anywhere in the page. */
+    const point = (event: PointerEvent): void => {
+      const box = host.current?.getBoundingClientRect();
+      if (!box?.width || !box.height) return;
+      const x = (event.clientX - box.left) / box.width;
+      const y = (event.clientY - box.top) / box.height;
+      const now = x >= 0 && y >= 0 && x <= 1 && y <= 1;
+      if (now || inside) live.current.playing?.point(now ? { x, y } : null, held);
+      inside = now;
+    };
+    const press = (event: PointerEvent): void => {
+      held = event.button === 0 && stirring() && onGround(event.target);
+      point(event);
+    };
+    /** A drag from open ground would select every word it passes. */
+    const select = (event: Event): void => {
+      if (held && inside && stirring()) event.preventDefault();
+    };
+    const release = (event: PointerEvent): void => {
+      held = false;
+      point(event);
+    };
+    const leave = (): void => {
+      held = false;
+      if (inside) live.current.playing?.point(null, false);
+      inside = false;
+    };
+    const { documentElement } = document;
+    window.addEventListener('pointermove', point, { passive: true });
+    window.addEventListener('pointerdown', press, { passive: true });
+    window.addEventListener('pointerup', release, { passive: true });
+    window.addEventListener('pointercancel', leave);
+    document.addEventListener('selectstart', select);
+    documentElement.addEventListener('pointerleave', leave);
+    return () => {
+      window.removeEventListener('pointermove', point);
+      window.removeEventListener('pointerdown', press);
+      window.removeEventListener('pointerup', release);
+      window.removeEventListener('pointercancel', leave);
+      document.removeEventListener('selectstart', select);
+      documentElement.removeEventListener('pointerleave', leave);
+    };
+  }, [stirs]);
 
   return <div ref={host} className="absolute inset-0" />;
 }

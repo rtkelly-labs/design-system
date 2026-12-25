@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { Button } from '../components/Button';
 import { GeneratedBackground, type GeneratedBackgroundProps } from '../components/GeneratedBackground';
+import { contourBackground } from '../lib/backgrounds/generators/contour';
 import { flowFieldBackground } from '../lib/backgrounds/generators/flow-field';
 import { isoTerrainBackground } from '../lib/backgrounds/generators/iso-terrain';
 import { radialDashesBackground } from '../lib/backgrounds/generators/radial-dashes';
@@ -56,6 +57,15 @@ function WithPause(props: GeneratedBackgroundProps) {
 
 /** Playing. Motion that lasts more than a few seconds needs a control that stops it. */
 export const Animated: Story = { render: (args) => <WithPause {...args} /> };
+
+/**
+ * Floating on a liquid. Move over it, or hold and drag. `strength`, `reach` and `settle` tune it, and the default is slight.
+ * It draws only while something is out of place, and not at all for a reader who asked for less motion.
+ */
+export const FluidPointer: Story = {
+  args: { background: contourBackground, fluid: true },
+  render: (args) => <div className="touch-pan-y touch-pinch-zoom"><Backed {...args} /></div>,
+};
 
 /** At full strength, with nothing on top. */
 export const AsArt: Story = {

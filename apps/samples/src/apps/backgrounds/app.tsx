@@ -14,7 +14,7 @@ import type { Background, BackgroundFamily } from '@rtkelly-labs/design-system';
 const titled = (word: string) => word[0].toUpperCase() + word.slice(1);
 
 /**
- * Every generated background, tried behind real text: pick one, let it move,
+ * Every generated background, tried behind real text: pick one, let it move, stir it,
  * and see it at the strength a page would use or at full strength.
  */
 export default function BackgroundsApp() {
@@ -27,9 +27,9 @@ export default function BackgroundsApp() {
     <div className="bg-surface-base text-content-primary">
       <section
         aria-labelledby="background-name"
-        className="relative isolate flex min-h-[28rem] flex-col justify-between gap-10 border-b-2 border-edge-strong p-6 sm:p-10"
+        className="relative isolate flex min-h-[28rem] touch-pan-y touch-pinch-zoom flex-col justify-between gap-10 border-b-2 border-edge-strong p-6 sm:p-10"
       >
-        <GeneratedBackground key={background.name} background={background} use={use} animated paused={!playing} />
+        <GeneratedBackground key={background.name} background={background} use={use} animated={playing} fluid />
         {/* Art has nothing on top of it, so at full strength the words stand on a panel of their own. */}
         <div className={`relative max-w-xl ${use === 'art' ? 'border-2 border-edge-strong bg-surface-raised p-5' : ''}`}>
           <h1 id="background-name" className="m-0 font-display text-4xl font-extrabold">
@@ -38,12 +38,12 @@ export default function BackgroundsApp() {
           <p className="m-0 mt-3 text-lg text-content-secondary">{background.description}</p>
           <p className="m-0 mt-3">
             Behind text it is quiet enough to read on, on either Level. At full strength it is a picture, and words go on
-            a panel.
+            a panel. Move over it to stir it, or hold and drag.
           </p>
         </div>
         <div className={`relative flex flex-wrap items-center gap-4 ${use === 'art' ? 'self-start border-2 border-edge-strong bg-surface-raised p-3' : ''}`}>
           <Button variant="primary" onClick={() => setPlaying((was) => !was)}>
-            {playing ? 'Pause' : 'Play'}
+            {playing ? 'Pause loop' : 'Play loop'}
           </Button>
           <SegmentedControl
             label="Strength"

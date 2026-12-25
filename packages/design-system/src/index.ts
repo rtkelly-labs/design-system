@@ -245,6 +245,7 @@ export * from './components/experiments/DesignSandbox';
 // of them, for a gallery.
 export * from './components/GeneratedBackground';
 export { BACKGROUNDS } from './lib/backgrounds/registry';
+export type { FluidOptions } from './lib/backgrounds/fluid';
 export { BACKGROUND_FAMILIES, defineBackground, sceneOptions } from './lib/backgrounds/types';
 export type {
   Background,
