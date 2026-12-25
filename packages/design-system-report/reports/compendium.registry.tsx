@@ -134,7 +134,7 @@ import {
   TableHeader,
   TableRow,
 } from '../../design-system/src/components/Table';
-import { IndexShell, ShellOption, ShellPage, ShellPageTitle, ShellStatus } from '../../design-system/src/components/IndexShell';
+import { IndexShell, ShellPage, ShellPageTitle } from '../../design-system/src/components/IndexShell';
 import { FlowDiagram, Path } from '../../design-system/src/components/docs/figures/FlowDiagram';
 import { Timeline, Event } from '../../design-system/src/components/docs/figures/Timeline';
 import { FigureFrame } from '../../design-system/src/components/docs/figures/FigureFrame';
@@ -290,12 +290,8 @@ function IndexShellPlate({ open = false }: { open?: boolean }) {
       groups={IndexShellStories.Default.args?.groups ?? []}
       activeId="orders"
       open={open}
-      footer={(
-        <>
-          <ShellOption label="Theme" value="sketch" choices={[{ value: 'midnight', label: 'Midnight' }, { value: 'sketch', label: 'Sketch' }]} onValueChange={() => {}} />
-          <ShellStatus label="Signed in" value="Ada" />
-        </>
-      )}
+      settings={[{ label: 'Theme', value: 'sketch', choices: [{ value: 'midnight', label: 'Midnight' }, { value: 'sketch', label: 'Sketch' }], onValueChange: () => {} }]}
+      facts={[{ label: 'Signed in', value: 'Ada' }]}
       // A closed shell prints its page alone; the plate is of the shell, so it keeps what the screen shows.
       className={open ? 'h-80' : 'h-36 print:h-36 print:overflow-hidden print:[&>[data-slot=index-shell-corner]]:flex'}
     >

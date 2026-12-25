@@ -11,15 +11,40 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { ButtonHTMLAttributes, ElementType, HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode, Ref } from 'react';
-import { ArrowLeft, ArrowRight, ChevronUp, Menu as MenuIcon, X } from 'lucide-react';
+import type { ElementType, HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from 'react';
+import { ArrowLeft, ArrowRight, Menu as MenuIcon, SlidersHorizontal, X } from 'lucide-react';
 import { accentFillClass } from '../lib/accentClasses';
 import { cn, recipe } from '../lib/recipe';
 import { shapeClass } from '../lib/shape';
 import { SiteLink } from './LinkProvider';
 import { Menu, MenuRadioGroup, MenuRadioItem } from './Menu';
 import { Popover } from './Popover';
+import { SegmentedControl } from './SegmentedControl';
 import type { SegmentedControlChoice } from './SegmentedControl';
+
+/** A choice about the application itself, for the menu's footer. It takes effect at once, and the application keeps it. */
+export interface IndexShellSetting {
+  /** What is being chosen: "Theme". */
+  label: string;
+  /** What it can be set to, in order. Two to five, a word each. */
+  choices: readonly SegmentedControlChoice[];
+  /** The current choice. */
+  value: string;
+  /** Called with the new choice. */
+  onValueChange: (value: string) => void;
+}
+
+/** Something that is so about the application, for the menu's footer. */
+export interface IndexShellFact {
+  /** What it is about: "Version". */
+  label: string;
+  /** The fact, short: "0.21.0". */
+  value: string;
+  /** Set when it needs acting on. It is then coloured, and in view before anything is opened. */
+  intent?: 'info' | 'success' | 'warning' | 'danger';
+  /** More about it, for whoever opens it. */
+  detail?: ReactNode;
+}
 
 /**
  * What the index can show with a destination: its `icon` before the label, its
@@ -191,11 +216,6 @@ const shell = recipe({
     detail: 'shrink-0 font-sans text-sm font-medium tabular-nums',
     chip: 'px-2 py-0.5 font-bold',
     status: 'pr-12 pl-16 text-sm text-content-secondary not-empty:pb-6',
-    // A status bar: one dense line across the foot of the index, scrolled sideways when it does not fit.
-    // It clips, so the focus ring is drawn inside.
-    footer:
-      'flex h-9 shrink-0 items-center overflow-x-auto border-t-2 border-edge-strong bg-surface-raised font-sans text-xs '
-      + 'whitespace-nowrap text-content-secondary [--ds-focus-offset:-2px] pointer-coarse:h-11',
     sheet:
       'absolute inset-0 bg-surface-base transition-transform duration-(--ds-duration-considered) ease-brutalist '
       + 'motion-reduce:transition-none',
@@ -275,11 +295,19 @@ export interface IndexShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
    */
   children: ReactNode;
   /**
-   * The status bar across the foot of the index: small settings and facts about
-   * the application itself. `ShellOption`s for what can be set, `ShellStatus`es
-   * for what is so. Destinations belong in `groups`, where a search finds them.
+   * Small choices about the application itself: theme, density, text size. They
+   * and `facts` are the menu's footer; `footer` says how it is shown.
    */
-  footer?: ReactNode;
+  settings?: readonly IndexShellSetting[];
+  /** What is so about the application: the version, the connection, who is signed in. */
+  facts?: readonly IndexShellFact[];
+  /**
+   * How `settings` and `facts` are shown to someone with a wide screen and a
+   * mouse. `bar`, the default, is a status bar across the window: dense, for
+   * people who live in the application. `corner` keeps them behind one control
+   * in the bottom left. Touch and narrow screens always have the corner.
+   */
+  footer?: 'bar' | 'corner';
   /**
    * What every entry shows with its label. `['status']` by default; `[]` for
    * labels alone. One choice for the whole index, not one per entry: an entry
@@ -307,6 +335,147 @@ export interface IndexShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
   className?: string;
 }
 
+/*
+ * The footer, twice: a bar for a mouse on a wide screen, one control for a
+ * finger. CSS picks, so the server's markup is right before any script runs.
+ */
+const foot = recipe({
+  slots: {
+    // Over the page as well as the index, and only while the index is open.
+    // It clips, so the focus ring is drawn inside.
+    bar:
+      'absolute inset-x-0 bottom-0 z-top hidden h-8 items-center overflow-x-auto px-1 whitespace-nowrap text-content-inverse '
+      + '[--ds-focus-offset:-2px] lg:pointer-fine:flex '
+      + 'transition-[translate,visibility] duration-(--ds-duration-considered) ease-brutalist motion-reduce:transition-none',
+    // The focus ring is the primary accent, and so may the bar be: there it takes the text's colour.
+    segment:
+      'flex shrink-0 items-center gap-1.5 self-stretch border-0 bg-transparent px-3 font-sans text-xs font-medium text-inherit tabular-nums [--ds-accent-primary:currentColor]',
+    // Opens something, so it answers the pointer and stays lit while what it opened is showing.
+    opens: 'cursor-pointer hover:bg-content-primary hover:text-surface-base data-popup-open:bg-content-primary data-popup-open:text-surface-base',
+    // On the bar an intent is a chip with the page's own ground round it, so it never touches the accent.
+    chip: 'border border-surface-base px-1.5 font-bold',
+    corner: 'group/foot flex h-14 shrink-0 cursor-pointer items-center self-start border-0 bg-transparent p-0 text-left',
+    // The top corner's twin: the whole square where that is flush, the raised square where that floats.
+    square:
+      'flex size-14 shrink-0 items-center justify-center bg-content-primary text-surface-base '
+      + 'group-hover/foot:bg-accent-primary group-hover/foot:text-content-inverse '
+      + 'group-data-popup-open/foot:bg-accent-primary group-data-popup-open/foot:text-content-inverse '
+      + 'lg:m-1.5 lg:size-11 lg:border-2 lg:border-edge-strong lg:shadow-hard-md '
+      + 'lg:group-has-data-[chrome=bar]/shell:m-0 lg:group-has-data-[chrome=bar]/shell:size-14 '
+      + 'lg:group-has-data-[chrome=bar]/shell:border-0 lg:group-has-data-[chrome=bar]/shell:shadow-none',
+    summary: 'flex items-center gap-3 pl-2 font-sans text-base text-content-secondary group-hover/foot:text-content-primary',
+    panel: 'grid gap-4 font-sans text-base',
+    row: 'flex flex-wrap items-baseline justify-between gap-x-4',
+    detail: 'mt-1 basis-full text-sm text-content-secondary',
+  },
+  variants: {
+    open: { true: {}, false: { bar: 'invisible translate-y-full' } },
+    always: { true: {}, false: { corner: 'lg:pointer-fine:hidden' } },
+    accent: { primary: { bar: 'bg-accent-primary' }, secondary: { bar: 'bg-accent-secondary' }, tertiary: { bar: 'bg-accent-tertiary' } },
+  },
+});
+
+interface FooterProps {
+  settings: readonly IndexShellSetting[];
+  facts: readonly IndexShellFact[];
+}
+
+const chosen = ({ choices, value }: IndexShellSetting) => choices.find((choice) => choice.value === value)?.label ?? value;
+
+function FooterBar({ settings, facts, open, accent }: FooterProps & { open: boolean; accent: IndexShellAccent }) {
+  const styles = foot({ open, accent });
+  return (
+    <div data-slot="index-shell-bar" className={styles.bar()}>
+      {settings.map((setting) => (
+        <Menu
+          key={setting.label}
+          side="top"
+          trigger={(
+            <button type="button" className={styles.segment({ class: styles.opens() })}>
+              {setting.label}
+              {' '}
+              <strong>{chosen(setting)}</strong>
+            </button>
+          )}
+        >
+          <MenuRadioGroup label={setting.label} value={setting.value} onValueChange={setting.onValueChange}>
+            {setting.choices.map((choice) => (
+              <MenuRadioItem key={choice.value} value={choice.value} closeOnClick>{choice.label}</MenuRadioItem>
+            ))}
+          </MenuRadioGroup>
+        </Menu>
+      ))}
+      {facts.map((fact, at) => {
+        const far = at === 0 && 'ml-auto';
+        const shown = (
+          <>
+            {fact.label}
+            {' '}
+            {fact.intent
+              ? <span className={styles.chip({ class: accentFillClass(fact.intent) })}>{fact.value}</span>
+              : <strong>{fact.value}</strong>}
+          </>
+        );
+        return fact.detail == null ? (
+          <span key={fact.label} className={styles.segment({ class: far })}>{shown}</span>
+        ) : (
+          <Popover
+            key={fact.label}
+            side="top"
+            align="end"
+            title={fact.label}
+            trigger={<button type="button" className={styles.segment({ class: [styles.opens(), far] })}>{shown}</button>}
+          >
+            {fact.detail}
+          </Popover>
+        );
+      })}
+    </div>
+  );
+}
+
+function FooterCorner({ settings, facts, always }: FooterProps & { always: boolean }) {
+  const styles = foot({ always });
+  const urgent = facts.filter((fact) => fact.intent === 'danger' || fact.intent === 'warning');
+  return (
+    <Popover
+      side="top"
+      title="Options"
+      trigger={(
+        <button type="button" data-slot="index-shell-options" className={styles.corner()}>
+          <span className={styles.square()}><SlidersHorizontal className="size-5" aria-hidden="true" /></span>
+          <span className={styles.summary()}>
+            <span>
+              <span className={cn(settings.length > 0 && 'sr-only')}>Options </span>
+              {settings.map(chosen).join(', ')}
+            </span>
+            {urgent.map((fact) => (
+              <span key={fact.label} className={cn('px-1.5 text-sm font-bold', accentFillClass(fact.intent))}>{fact.value}</span>
+            ))}
+          </span>
+        </button>
+      )}
+    >
+      <div className={styles.panel()}>
+        {settings.map((setting) => (
+          <SegmentedControl key={setting.label} {...setting} className="flex-wrap justify-between text-base" />
+        ))}
+        {facts.length > 0 && (
+          <dl className={cn('m-0 grid gap-3', settings.length > 0 && 'border-t-2 border-edge-subtle pt-4')}>
+            {facts.map((fact) => (
+              <div key={fact.label} className={styles.row()}>
+                <dt className="text-content-secondary">{fact.label}</dt>
+                <dd className={cn('m-0 font-bold', fact.intent && ['px-1.5', accentFillClass(fact.intent)])}>{fact.value}</dd>
+                {fact.detail != null && <dd className={cn('m-0', styles.detail())}>{fact.detail}</dd>}
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+    </Popover>
+  );
+}
+
 /**
  * The application layout with no permanent chrome.
  *
@@ -329,6 +498,12 @@ export interface IndexShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
  * Each group has an accent. The corner wears the current group's, so the
  * section is readable from the page without opening anything.
  *
+ * ## The footer suits the hand
+ *
+ * `settings` and `facts` are given once. With a wide screen and a mouse they
+ * are a status bar; by touch, or with `footer="corner"`, one control in the
+ * bottom left opens them all.
+ *
  * ## A section is stepped into
  *
  * An item with `items` or an `overview` is a section. Choosing it replaces the
@@ -350,7 +525,9 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     groups,
     activeId,
     children,
-    footer,
+    settings = [],
+    facts = [],
+    footer = 'bar',
     show = ['status'],
     renderDetail,
     searchPlaceholder = 'Go to…',
@@ -459,7 +636,9 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
   const here = coloured.find((group) => group.items.some((item) => item.id === activeId || holds(item)));
   const active = here?.items.flatMap((item) => [item, ...pagesOf(item)]).find((item) => item.id === activeId);
   // The colour of where you are.
-  const styles = shell({ open, accent: here?.accent ?? 'primary' });
+  const accent = here?.accent ?? 'primary';
+  const styles = shell({ open, accent });
+  const hasFooter = settings.length + facts.length > 0;
 
   const foundState = (item: IndexShellItem) => {
     if (!searching) return undefined;
@@ -576,7 +755,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         {open ? <X className="size-5" aria-hidden="true" /> : <MenuIcon className="size-5" aria-hidden="true" />}
       </button>
 
-      <div id={id} data-slot="index-shell-index" className={styles.index()}>
+      <div id={id} data-slot="index-shell-index" className={styles.index({ class: hasFooter && footer === 'bar' && 'lg:pointer-fine:pb-8' })}>
         <div className={styles.searchRow()}>
           {/* Not `type="search"`: there the first Escape clears the text, and one press should close the index. */}
           <input
@@ -671,8 +850,9 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         <p role="status" className={styles.status()}>
           {searching && matches.length === 0 ? `Nothing matches “${text.trim()}”.` : ''}
         </p>
-        {footer != null && <div data-slot="index-shell-footer" className={styles.footer()}>{footer}</div>}
+        {hasFooter && <FooterCorner settings={settings} facts={facts} always={footer === 'corner'} />}
       </div>
+      {hasFooter && footer === 'bar' && <FooterBar settings={settings} facts={facts} open={open} accent={accent} />}
 
       <div ref={sheet} data-slot="index-shell-sheet" className={styles.sheet()}>
         <div aria-hidden="true" className={styles.edge()} />
@@ -858,145 +1038,5 @@ export const ShellPageTitle = forwardRef<HTMLElement, ShellPageTitleProps>(funct
       </h1>
       {context.actions != null && <div data-slot="shell-page-actions" className={styles.actions()}>{context.actions}</div>}
     </header>
-  );
-});
-
-/*
- * One segment of the footer's bar. Dense on purpose: it is read at a glance and
- * by people who know what is there, so it is values with rules between them.
- */
-const segment = recipe({
-  base:
-    'flex shrink-0 items-center gap-1.5 self-stretch border-0 border-r border-edge-default bg-transparent px-3 '
-    + 'font-sans text-xs text-content-secondary no-underline tabular-nums',
-  variants: {
-    // Opens something, so it answers the pointer and stays lit while what it opened is showing.
-    opens: {
-      true:
-        'group/segment cursor-pointer hover:bg-content-primary hover:text-surface-base data-popup-open:bg-content-primary '
-        + 'data-popup-open:text-surface-base',
-    },
-  },
-});
-
-const segmentValue = 'font-bold text-content-primary group-hover/segment:text-inherit group-data-popup-open/segment:text-inherit';
-
-export interface ShellOptionProps
-  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className' | 'children' | 'value' | 'onChange' | 'type'> {
-  /** What is being chosen: "Theme". Shown before the value, and the heading of the menu. */
-  label: string;
-  /** What it can be set to, in order. */
-  choices: readonly SegmentedControlChoice[];
-  /** The current choice. */
-  value: string;
-  /** Called with the new choice. It takes effect at once; the application keeps it. */
-  onValueChange: (value: string) => void;
-  /** Merged into the segment's classes. */
-  className?: string;
-}
-
-/**
- * A setting in an `IndexShell`'s footer: theme, density, text size. It shows
- * what is set, and opens a menu of what it could be.
- *
- * It knows nothing about what it sets. Beside the thing it changes, a
- * `SegmentedControl` is the same choice drawn to be noticed.
- *
- * @example
- * ```tsx
- * const { level, levels, setLevel } = useTheme();
- *
- * <ShellOption
- *   label="Theme"
- *   value={level}
- *   choices={levels.map((value) => ({ value, label: LEVELS[value].label }))}
- *   onValueChange={(next) => setLevel(next as ThemeLevel)}
- * />
- * ```
- */
-export const ShellOption = forwardRef<HTMLButtonElement, ShellOptionProps>(function ShellOption(
-  { label, choices, value, onValueChange, className, ...props },
-  ref,
-) {
-  return (
-    <Menu
-      side="top"
-      trigger={(
-        <button ref={ref} type="button" data-slot="shell-option" className={segment({ opens: true, class: className })} {...props}>
-          {label}
-          {' '}
-          <span className={segmentValue}>{choices.find((choice) => choice.value === value)?.label ?? value}</span>
-          <ChevronUp aria-hidden="true" className="size-3" />
-        </button>
-      )}
-    >
-      <MenuRadioGroup label={label} value={value} onValueChange={onValueChange}>
-        {choices.map((choice) => (
-          <MenuRadioItem key={choice.value} value={choice.value} closeOnClick>{choice.label}</MenuRadioItem>
-        ))}
-      </MenuRadioGroup>
-    </Menu>
-  );
-});
-
-export interface ShellStatusProps extends Omit<HTMLAttributes<HTMLElement>, 'className' | 'children'> {
-  /** What the fact is about: "Build". Also the title of the popover. */
-  label: string;
-  /** The fact: a version, a count, a name. */
-  value: ReactNode;
-  /** Colours the value where it needs acting on. */
-  intent?: 'info' | 'success' | 'warning' | 'danger';
-  /** More about it. Given, the segment is a button that opens this in a popover. */
-  children?: ReactNode;
-  /** Merged into the segment's classes. `ml-auto` sends it, and what follows it, to the far end. */
-  className?: string;
-}
-
-/**
- * A fact in an `IndexShell`'s footer: the version, the connection, who is
- * signed in. With `children` it opens a popover that says more.
- *
- * @example
- * ```tsx
- * <ShellStatus label="Build" value="0.21.0">
- *   <p>Released on Tuesday.</p>
- * </ShellStatus>
- * ```
- */
-export const ShellStatus = forwardRef<HTMLElement, ShellStatusProps>(function ShellStatus(
-  { label, value, intent, children, className, ...props },
-  ref,
-) {
-  const shown = (
-    <>
-      {label}
-      {' '}
-      {intent
-        ? <span className={cn('px-1.5 font-bold', accentFillClass(intent))}>{value}</span>
-        : <span className={segmentValue}>{value}</span>}
-    </>
-  );
-  if (children == null) {
-    return <span ref={ref} data-slot="shell-status" className={segment({ class: className })} {...props}>{shown}</span>;
-  }
-  return (
-    <Popover
-      side="top"
-      title={label}
-      trigger={(
-        <button
-          ref={ref as Ref<HTMLButtonElement>}
-          type="button"
-          data-slot="shell-status"
-          className={segment({ opens: true, class: className })}
-          {...props}
-        >
-          {shown}
-          <ChevronUp aria-hidden="true" className="size-3" />
-        </button>
-      )}
-    >
-      {children}
-    </Popover>
   );
 });

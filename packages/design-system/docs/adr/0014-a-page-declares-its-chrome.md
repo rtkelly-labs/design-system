@@ -45,8 +45,12 @@ to keep on screen.**
    `overview` is the application's, and is given the group's accent. One level only, and what needs acting on inside a section shows
    on it from outside.
 9. **The footer is for the application, the index for its pages.** Theme, density and who is signed
-   in are not places, so they sit under the index in one dense line, as an IDE's status bar does: each
-   shows its value and opens a menu (`ShellOption`) or a popover (`ShellStatus`). Printing with the index closed prints the page alone, at its full length.
+   in are not places. The application gives them once, as `settings` and `facts`, and the shell shows
+   them to suit the hand: a status bar with a mouse on a wide screen, and one control in the bottom
+   left for touch and narrow screens, where a bar's targets are too small. The test is the pointer and
+   not only the width, because a tablet is as wide as a desktop. How dense a product should be depends
+   on who uses it, so `footer="corner"` drops the bar everywhere.
+10. **Printing with the index closed prints the page alone**, at its full length.
 
 A page gives `context` because of what the page is, not what state it is in: a bar that appears when
 the first row is ticked moves every row under the pointer.

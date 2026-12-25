@@ -46,8 +46,7 @@ export interface SegmentedControlProps extends Omit<HTMLAttributes<HTMLDivElemen
  *
  * It is a solid mark, and the eye goes to it, so put it beside what it
  * changes. Three or more choices also say which one is current better than two
- * do. For showing one panel of several use `Tabs`, for on and off `Switch`, and
- * for a quiet setting at the foot of an `IndexShell` `ShellOption`.
+ * do. For showing one panel of several use `Tabs`, and for on and off `Switch`.
  */
 export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps>(function SegmentedControl(
   { label, hideLabel = false, choices, value, onValueChange, className, ...props },

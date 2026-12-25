@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { createRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { IndexShell, ShellPage, ShellPageTitle, ShellOption, ShellStatus } from './IndexShell';
+import { IndexShell, ShellPage, ShellPageTitle } from './IndexShell';
 import type { IndexShellGroup, IndexShellProps } from './IndexShell';
 import { LinkProvider } from './LinkProvider';
 
@@ -382,43 +382,66 @@ describe('IndexShell', () => {
   });
 
   describe('footer', () => {
-    const footer = (onValueChange = vi.fn()) => (
-      <>
-        <ShellOption
-          label="Theme"
-          value="night"
-          choices={[{ value: 'day', label: 'Day' }, { value: 'night', label: 'Night' }]}
-          onValueChange={onValueChange}
-        />
-        <ShellStatus label="Build" value="0.21.0"><p>Released on Tuesday</p></ShellStatus>
-        <ShellStatus label="User" value="Ada" />
-      </>
-    );
+    const footer = (onValueChange = vi.fn()) => ({
+      defaultOpen: true,
+      settings: [{ label: 'Theme', value: 'night', choices: [{ value: 'day', label: 'Day' }, { value: 'night', label: 'Night' }], onValueChange }],
+      facts: [{ label: 'Build', value: '0.21.0', detail: <p>Released on Tuesday</p> }, { label: 'User', value: 'Ada' }],
+    });
+    const bar = () => document.querySelector<HTMLElement>('[data-slot="index-shell-bar"]')!;
+    const options = () => document.querySelector<HTMLElement>('[data-slot="index-shell-options"]')!;
 
-    it('shows a setting, opens what it could be, and reports the choice', async () => {
+    it('has none unless there is something to put in it', () => {
+      renderShell({ defaultOpen: true });
+      expect(bar()).toBeNull();
+      expect(options()).toBeNull();
+    });
+
+    it('shows a setting in the bar, opens what it could be, and reports the choice', async () => {
       const onValueChange = vi.fn();
-      renderShell({ defaultOpen: true, footer: footer(onValueChange) });
-      const option = screen.getByRole('button', { name: 'Theme Night' });
-      expect(option.closest('[data-slot="index-shell-footer"]')).toBeTruthy();
-      fireEvent.click(option);
+      renderShell(footer(onValueChange));
+      fireEvent.click(within(bar()).getByRole('button', { name: 'Theme Night' }));
       expect((await screen.findByRole('menuitemradio', { name: 'Night' })).getAttribute('aria-checked')).toBe('true');
       fireEvent.click(screen.getByRole('menuitemradio', { name: 'Day' }));
       expect(onValueChange).toHaveBeenCalledWith('day');
     });
 
-    it('shows a fact, with a popover only when there is more to say', async () => {
-      renderShell({ defaultOpen: true, footer: footer() });
-      expect(screen.queryByRole('button', { name: /Ada/ })).toBeNull();
-      expect(document.querySelector('[data-slot="index-shell-footer"]')?.textContent).toContain('User Ada');
-      fireEvent.click(screen.getByRole('button', { name: 'Build 0.21.0' }));
+    it('opens a fact only when there is more to say', async () => {
+      renderShell(footer());
+      expect(within(bar()).queryByRole('button', { name: /Ada/ })).toBeNull();
+      expect(bar().textContent).toContain('User Ada');
+      fireEvent.click(within(bar()).getByRole('button', { name: 'Build 0.21.0' }));
       expect((await screen.findByRole('dialog', { name: 'Build' })).textContent).toContain('Released on Tuesday');
     });
 
+    it('puts the same settings and facts behind one control for touch', async () => {
+      const onValueChange = vi.fn();
+      renderShell(footer(onValueChange));
+      expect(options().textContent).toBe('Options Night');
+      expect(options().className).toContain('lg:pointer-fine:hidden');
+      fireEvent.click(options());
+      const panel = await screen.findByRole('dialog', { name: 'Options' });
+      expect(panel.textContent).toContain('Released on Tuesday');
+      expect(panel.textContent).toContain('Ada');
+      fireEvent.click(within(panel).getByRole('radio', { name: 'Day' }));
+      expect(onValueChange).toHaveBeenCalledWith('day');
+    });
+
+    it('has the corner alone when the application asks for it', () => {
+      renderShell({ ...footer(), footer: 'corner' });
+      expect(bar()).toBeNull();
+      expect(options().className).not.toContain('hidden');
+    });
+
+    it('shows what needs acting on beside the control', () => {
+      renderShell({ ...footer(), facts: [{ label: 'Presses', value: '1 stopped', intent: 'danger' }, { label: 'Queue', value: '4', intent: 'info' }] });
+      expect(options().textContent).toContain('1 stopped');
+      expect(options().textContent).not.toContain('4');
+    });
+
     it('keeps the index open when Escape closes what the footer opened', async () => {
-      renderShell({ defaultOpen: true, footer: footer() });
-      fireEvent.click(screen.getByRole('button', { name: 'Theme Night' }));
-      const menu = await screen.findByRole('menu');
-      fireEvent.keyDown(menu, { key: 'Escape' });
+      renderShell(footer());
+      fireEvent.click(within(bar()).getByRole('button', { name: 'Theme Night' }));
+      fireEvent.keyDown(await screen.findByRole('menu'), { key: 'Escape' });
       expect(corner().getAttribute('aria-expanded')).toBe('true');
     });
   });

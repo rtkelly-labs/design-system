@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { userEvent, within } from 'storybook/test';
 import { ChartColumn, Droplet, Inbox, Layers, Printer, ReceiptText, Stamp, Truck } from 'lucide-react';
-import { IndexShell, ShellOption, ShellPage, ShellPageTitle, ShellStatus } from '../components/IndexShell';
+import { IndexShell, ShellPage, ShellPageTitle } from '../components/IndexShell';
 import type { IndexShellGroup } from '../components/IndexShell';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
@@ -14,7 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 const meta: Meta<typeof IndexShell> = {
   title: 'Components/Layout/IndexShell',
   component: IndexShell,
-  subcomponents: { ShellPage, ShellPageTitle, ShellOption, ShellStatus },
+  subcomponents: { ShellPage, ShellPageTitle },
   tags: ['autodocs', 'stable'],
   parameters: {
     layout: 'fullscreen',
@@ -25,7 +25,7 @@ const meta: Meta<typeof IndexShell> = {
   argTypes: {
     show: { control: 'check', options: ['icon', 'description', 'status'] },
     renderDetail: { control: false },
-    groups: { control: false }, children: { control: false }, footer: { control: false },
+    groups: { control: false }, children: { control: false }, settings: { control: false }, facts: { control: false },
   },
 };
 
@@ -182,41 +182,46 @@ export const Panes: Story = {
   ),
 };
 
-// Held here so the story changes nothing outside itself. An application reads
-// and sets its theme with `useTheme`.
-function FooterOptions() {
-  const [theme, setTheme] = useState('sketch');
-  const [density, setDensity] = useState('roomy');
-  return (
-    <>
-      <ShellOption
-        label="Theme"
-        value={theme}
-        onValueChange={setTheme}
-        choices={[{ value: 'midnight', label: 'Midnight' }, { value: 'sketch', label: 'Sketch' }]}
-      />
-      <ShellOption
-        label="Rows"
-        value={density}
-        onValueChange={setDensity}
-        choices={[{ value: 'roomy', label: 'Roomy' }, { value: 'snug', label: 'Snug' }, { value: 'tight', label: 'Tight' }]}
-      />
-      <ShellStatus label="Presses" value="1 stopped" intent="danger">
-        <p className="m-0">Press 2 stopped at 09:40. The feeder is out of paper.</p>
-      </ShellStatus>
-      <ShellStatus label="Signed in" value="Ada" className="ml-auto" />
-    </>
-  );
-}
+const FACTS = [
+  { label: 'Presses', value: '1 stopped', intent: 'danger' as const, detail: 'Press 2 stopped at 09:40. The feeder is out of paper.' },
+  { label: 'Signed in', value: 'Ada' },
+];
 
 /**
- * The footer is a status bar. A `ShellOption` shows a setting and opens a menu
- * of what it could be; a `ShellStatus` shows a fact, and opens a popover when
- * there is more to say.
+ * `settings` and `facts`, given once. With a mouse on a wide screen they are a
+ * status bar, and each setting opens a menu of what it could be. By touch, or
+ * on a narrow screen, one control in the bottom left opens them all.
  */
 export const FooterWithOptions: Story = {
-  args: { label: 'Works menu', groups: GROUPS, activeId: 'orders', defaultOpen: true, footer: <FooterOptions /> },
-  render: Default.render,
+  args: { label: 'Works menu', groups: GROUPS, activeId: 'orders', defaultOpen: true, facts: FACTS },
+  // Held here so the story changes nothing outside itself. An application reads
+  // and sets its theme with `useTheme`.
+  render: function WithSettings(args) {
+    const [theme, setTheme] = useState('sketch');
+    const [rows, setRows] = useState('roomy');
+    return (
+      <IndexShell
+        {...args}
+        settings={[
+          { label: 'Theme', value: theme, onValueChange: setTheme, choices: [{ value: 'midnight', label: 'Midnight' }, { value: 'sketch', label: 'Sketch' }] },
+          { label: 'Rows', value: rows, onValueChange: setRows, choices: [{ value: 'roomy', label: 'Roomy' }, { value: 'snug', label: 'Snug' }, { value: 'tight', label: 'Tight' }] },
+        ]}
+      >
+        <ShellPage title="Orders" count={ORDERS.length} actions={<Button size="sm">New order</Button>}>
+          <Orders />
+        </ShellPage>
+      </IndexShell>
+    );
+  },
+};
+
+/**
+ * `footer="corner"` for a product whose readers visit rather than live in it:
+ * the one control on every screen, and no bar.
+ */
+export const FooterInTheCorner: Story = {
+  args: { ...FooterWithOptions.args, footer: 'corner' },
+  render: FooterWithOptions.render,
 };
 
 /**
@@ -226,7 +231,7 @@ export const FooterWithOptions: Story = {
  * are too many to list, appear only once they match.
  */
 export const IndexOpen: Story = {
-  args: { label: 'Works menu', groups: GROUPS, activeId: 'orders', defaultOpen: true, footer: <ShellStatus label="Signed in" value="Ada" /> },
+  args: { label: 'Works menu', groups: GROUPS, activeId: 'orders', defaultOpen: true, facts: [{ label: 'Signed in', value: 'Ada' }] },
   render: Default.render,
 };
 
