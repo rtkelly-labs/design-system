@@ -13,3 +13,4 @@ background is a backdrop on Midnight, before and after.
 | `hex-grid` | Kept | Random strength in every cell hid the wave that is the whole idea. | The light is one clear shape passing through, over cells that are otherwise only outlined. | 10.16% → 0% |
 | `triangle-grid` | Kept | Not a tiling: the two orientations lay on top of each other and made rows of stars. | The tiling is right, and the two orientations catch the light in turn. | 17.53% → 0% |
 | `scatter-blocks` | Kept | Sparse squares at random, and nearly none on a phone. | A tight grid that works loose across the frame, after Georg Nees' Schotter. | 0.97% → 0.12% |
+| `truchet-arcs` | Kept | Half the arcs bulged the wrong way, so every line stopped at a tile's edge. It drew broken fish scales. | Arcs are centred on corners and their radii pair up, so three-line ribbons run on across tiles. Tiles rest between quarter turns. | 11.55% → 0% |

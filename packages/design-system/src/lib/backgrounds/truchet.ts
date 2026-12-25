@@ -1,84 +1,75 @@
 /** The tile field the three Truchet backgrounds share, and the turn that crosses it. */
 
-import { chance, cycles, disorderAt, intRange, scramble, seeded } from './kit';
+import { chance, clamp, disorderAt, intRange, scramble, seeded } from './kit';
 import type { SceneOptions, Trace } from './types';
 
 export interface Tile {
   x: number;
   y: number;
+  /** Which way it lies at rest, in quarter turns. A tile looks the same at 0 and 2. */
   quarter: number;
   hot: boolean;
-  roll: number;
-  mirrored: boolean;
+  /** When the turning front reaches it, 0 to `LATEST`. */
+  at: number;
 }
 
-interface Field {
-  salt?: number;
-  showChance: number;
-  hotChance: number;
-}
+/** Share of the time between two turns that a tile spends turning. The rest it lies still. */
+const TURNING = 0.16;
+/** The last tile is done before the first starts again, so the still has none caught turning. */
+export const LATEST = 1 - TURNING;
 
-/** Tiles covering the frame. Those the roll hides are left out, not drawn in no colour. */
-export function tileField(o: SceneOptions, size: number, { salt = 0, showChance, hotChance }: Field): Tile[] {
+/** Tiles covering the frame, each lying one way or the other. */
+export function tileField(o: SceneOptions, size: number, salt: number, hotChance: number): Tile[] {
   const rng = seeded(o.seed + salt);
+  const span = o.width + o.height;
   const tiles: Tile[] = [];
-  for (let row = 0, y = 0; y < o.height + size; y += size, row++) {
-    for (let col = 0, x = 0; x < o.width + size; x += size, col++) {
+  for (let y = 0; y < o.height + size; y += size) {
+    for (let x = 0; x < o.width + size; x += size) {
+      const chaos = disorderAt(o, y);
       const quarter = intRange(rng, 0, 1);
       const hot = chance(rng, hotChance);
-      const shown = chance(rng, showChance);
-      const roll = rng();
-      const chaos = disorderAt(o, y);
-      if (!shown) continue;
       tiles.push({
         x: x + chaos * size * 0.45 * scramble(x, y, 5),
         y: y + chaos * size * 0.45 * scramble(x, y, 6),
         quarter,
         hot,
-        roll,
-        mirrored: (row + col) % 2 === 1,
+        at: ((x + y) / (span + 2 * size) + rng() * 0.1) * (LATEST / 1.1),
       });
     }
   }
   return tiles;
 }
 
-/** How wide the turning front is, as a share of the diagonal. */
-const FRONT = 0.11;
-
-/** A tile's angle: at rest on a quarter turn, and passing through one more as the front crosses it. */
-export function tileAngle(tile: Tile, t: number, span: number): number {
-  const at = ((tile.x + tile.y) / span + tile.roll * 0.12) % 1;
-  const gap = Math.abs(at - ((t * cycles(tile.roll, 2)) % 1));
-  const near = Math.min(gap, 1 - gap);
-  const ramp = near < FRONT ? 1 - near / FRONT : 0;
-  return ((tile.quarter + ramp * ramp * (3 - 2 * ramp)) * Math.PI) / 2;
+/**
+ * A tile's angle. It makes two quarter turns a loop, both the same way, and
+ * after two a tile looks as it did, so the loop closes without going back.
+ */
+export function tileAngle(tile: Tile, t: number): number {
+  const u = ((((t - tile.at * 0.5) % 1) + 1) % 1) * 2;
+  const f = clamp((u % 1) / TURNING, 0, 1);
+  return ((tile.quarter + Math.floor(u) + f * f * (3 - 2 * f)) * Math.PI) / 2;
 }
 
-/** Two arcs of one radius at opposite corners of a turned tile, `flipped` choosing which one bulges into it. */
-export function cornerArcs(
-  trace: Trace,
-  tile: Tile,
-  size: number,
-  radius: number,
-  angle: number,
-  flipped = false,
-): void {
+/**
+ * Arcs about two opposite corners of a turned tile.
+ *
+ * Centred on the corners, so each meets the tile's edge square on. For lines to
+ * run on into the next tile the radii must also pair up about half the side.
+ */
+export function cornerArcs(trace: Trace, tile: Tile, size: number, radii: readonly number[], angle: number): void {
   const half = size / 2;
   const cx = tile.x + half;
   const cy = tile.y + half;
-  const c = Math.cos(angle);
-  const s = Math.sin(angle);
-  const at = (x: number, y: number): [number, number] => [cx + x * c - y * s, cy + x * s + y * c];
+  const c = Math.cos(angle) * half;
+  const s = Math.sin(angle) * half;
   for (const side of [-1, 1]) {
-    const bulge = side < 0 !== flipped;
-    // From the corner's one edge to its other. Bulging the other way is the
-    // same two ends about the corner of the square those ends make.
-    const [sx, sy] = at(side * half, side * (half - radius));
-    const inset = bulge ? half - radius : half;
-    const [ox, oy] = at(side * inset, side * inset);
-    const start = Math.atan2(sy - oy, sx - ox);
-    trace.moveTo(sx, sy);
-    trace.arc(ox, oy, radius, start, start + (bulge ? Math.PI / 2 : -Math.PI / 2), !bulge);
+    const x = cx + side * (c - s);
+    const y = cy + side * (s + c);
+    const start = angle + (side < 0 ? 0 : Math.PI);
+    for (const share of radii) {
+      const radius = share * size;
+      trace.moveTo(x + Math.cos(start) * radius, y + Math.sin(start) * radius);
+      trace.arc(x, y, radius, start, start + Math.PI / 2);
+    }
   }
 }
