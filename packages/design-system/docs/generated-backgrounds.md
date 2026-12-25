@@ -39,3 +39,4 @@ background is a backdrop on Midnight, before and after.
 | `spiral-dots` | **Remove?** | The loudest backdrop of all, and the same golden-angle packing as phyllotaxis. | Slimmer and quieter. Its middle still breaks up, and on a phone it is loose dashes. phyllotaxis does this better. | 24.83% → 0% |
 | `polar-mesh` | Kept | Wobbly rings that crossed, and spokes that pinched to a bright knot. | A dented tunnel of wire, its rings coming towards you out of a dark middle. | 1.75% → 0% |
 | `spiral-mesh` | Kept | Jittered corners made it look broken, round another bright knot. | Two clean sets of spirals winding opposite ways, crossing in diamonds. | 1.9% → 0.01% |
+| `rose-curve` | Kept | A flower sitting in the middle, every petal crossing at one point. | One petalled curve repeated with a small shift, like banknote engraving, filling the frame. | 0.64% → 0% |

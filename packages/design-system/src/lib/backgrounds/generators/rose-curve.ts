@@ -1,49 +1,54 @@
-import { centre, chance, cycles, intRange, lerp, pick, range, seeded, TAU } from '../kit';
+import { centre, cycles, lerp, pick, range, seeded, swing, TAU } from '../kit';
+import { farCorner } from '../sunflower';
 import { defineBackground } from '../types';
 
-const SAMPLES = 288;
+const SAMPLES = 200;
 
 export const roseCurveBackground = defineBackground({
   name: 'rose-curve',
   label: 'Rose Curve',
-  description: 'Nested petal curves turning against each other.',
+  description: 'One petalled curve drawn over and over with a small shift, like the engraving on a banknote.',
   family: 'radial',
-  pace: 0.5,
-  density: 0.55,
+  pace: 0.35,
   strokeWidth: 1.5,
-  weight: { backdrop: { dark: 0.5, light: 0.5 }, art: { dark: 1, light: 1 } },
+  weight: { backdrop: { dark: 1, light: 1 }, art: { dark: 1, light: 1 } },
   sample: (o) => {
     const rng = seeded(o.seed);
-    const count = Math.round(lerp(3, 8, o.density));
-    return Array.from({ length: count }, (_, i) => ({
-      petals: pick(rng, [2, 3, 4, 5, 6, 7]),
-      scale: lerp(0.42, 1, (i + 1) / count),
-      // The two outermost never turn twice: at that reach it is a blur.
-      turn: cycles(rng(), i < count - 2 ? 2 : 1) * (i % 2 ? 1 : -1),
-      travel: cycles(rng(), 3),
-      lobes: intRange(rng, 2, 5),
+    const petals = pick(rng, [5, 6, 7, 8]);
+    return {
+      petals,
+      inner: petals + pick(rng, [-2, 2, 3]),
+      count: Math.round(lerp(14, 34, o.density)),
       phase: range(rng, 0, TAU),
-      hot: chance(rng, 0.28),
-    }));
+      shear: range(rng, 1.5, 2.6) * (rng() < 0.5 ? -1 : 1),
+      beat: cycles(rng(), 2),
+    };
   },
-  draw: (pen, roses, t, o) => {
+  draw: (pen, { petals, inner, count, phase, shear, beat }, t, o) => {
     const [cx, cy] = centre(o);
-    const reach = (Math.hypot(o.width, o.height) / 2) * 0.62;
-    roses.forEach((rose, n) => {
-      const trace = pen.stroke(
-        roses.length === 1 ? 1 : n / (roses.length - 1),
-        rose.hot ? 0.95 : 0.3,
-        o.strokeWidth * (rose.hot ? 1.5 : 0.9),
-      );
-      for (let i = 0; i < SAMPLES; i++) {
-        const theta = (i / SAMPLES) * TAU;
-        const pulse = 1 + 0.14 * Math.sin(rose.lobes * theta + rose.phase - t * TAU * rose.travel);
-        const r = reach * rose.scale * Math.cos(rose.petals * theta) * pulse;
-        const a = theta + t * TAU * rose.turn;
-        if (i === 0) trace.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
-        else trace.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+    const near = Math.min(o.width, o.height) * 0.1;
+    const far = farCorner(cx, cy, o.width, o.height) * 1.05;
+    const lean = shear * (1 + 0.25 * swing(t, beat, phase));
+    for (let i = 0; i < count; i++) {
+      const u = i / (count - 1);
+      const base = lerp(near, far, u ** 1.15);
+      const hot = i % 8 === 4;
+      const trace = pen.stroke(u, hot ? 0.85 : 0.4, o.strokeWidth * (hot ? 1.1 : 0.65));
+      // The petals open towards the middle ring and close again at either end.
+      const depth = 0.24 * Math.sin(Math.PI * Math.min(1, u * 1.1 + 0.08));
+      for (let s = 0; s < SAMPLES; s++) {
+        const a = (s / SAMPLES) * TAU;
+        const r =
+          base *
+          (1 +
+            depth * Math.cos(petals * a + phase + lean * u * 2 + t * TAU) +
+            depth * 0.4 * Math.cos(inner * a - lean * u * 3 - t * TAU));
+        const x = cx + Math.cos(a) * r;
+        const y = cy + Math.sin(a) * r;
+        if (s === 0) trace.moveTo(x, y);
+        else trace.lineTo(x, y);
       }
       trace.closePath();
-    });
+    }
   },
 });
