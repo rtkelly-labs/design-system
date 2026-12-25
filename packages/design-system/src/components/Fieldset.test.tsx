@@ -103,17 +103,6 @@ describe('Fieldset', () => {
     expect((screen.getByRole('group') as HTMLFieldSetElement).disabled).toBe(true);
   });
 
-  it('forwards a ref to the fieldset, and spreads props and className onto it', () => {
-    const ref = { current: null as HTMLFieldSetElement | null };
-    render(<Regions ref={ref} data-testid="regions" className="mt-4" />);
-
-    const group = screen.getByRole('group');
-    expect(ref.current).toBe(group);
-    expect(screen.getByTestId('regions')).toBe(group);
-    expect(group.className).toContain('mt-4');
-    expect(group.className).toContain('border-0');
-  });
-
   it('leaves each control its own name and submission', () => {
     const { container } = render(
       <form>

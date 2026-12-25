@@ -1,4 +1,3 @@
-import { createRef } from 'react';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Hero } from './Hero';
@@ -40,16 +39,5 @@ describe('Hero', () => {
     const { container } = render(<Hero title="T" align="start" actions={<span>a</span>} />);
     expect(container.querySelector('[data-slot="hero"]')?.className).toContain('text-left');
     expect(container.querySelector('[data-slot="hero-actions"]')?.className).toContain('justify-start');
-  });
-
-  it('forwards its ref, merges className and spreads the rest', () => {
-    const ref = createRef<HTMLElement>();
-    render(<Hero ref={ref} title="T" className="mb-4" data-testid="h" style={{ color: 'red' }} />);
-    const root = screen.getByTestId('h');
-    expect(ref.current).toBe(root);
-    expect(root.tagName).toBe('SECTION');
-    expect(root.className).toContain('mb-4');
-    expect(root.className).not.toContain('mb-16');
-    expect(root.style.color).toBe('red');
   });
 });

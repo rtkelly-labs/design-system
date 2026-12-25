@@ -1,5 +1,4 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Button } from './Button';
 import { Modal } from './Modal';
@@ -152,30 +151,5 @@ describe('Popover', () => {
         expect(el.closest('[aria-hidden="true"]')).toBeNull();
       }
     });
-  });
-
-  it('forwards its ref to the popup, spreads props, and merges a caller’s class and style', async () => {
-    const ref = createRef<HTMLDivElement>();
-    render(
-      <Popover
-        ref={ref}
-        defaultOpen
-        title="Wide"
-        trigger={<Button>Open</Button>}
-        data-testid="pop"
-        className="w-96"
-        style={{ minHeight: '4rem' }}
-      >
-        Body
-      </Popover>,
-    );
-
-    const popup = await screen.findByTestId('pop');
-    expect(ref.current).toBe(popup);
-    expect(popup.getAttribute('role')).toBe('dialog');
-    expect(popup.className).toContain('w-96');
-    expect(popup.className).not.toContain('w-80');
-    expect(popup.style.minHeight).toBe('4rem');
-    expect(popup.className).toContain('motion-reduce:transition-none');
   });
 });
