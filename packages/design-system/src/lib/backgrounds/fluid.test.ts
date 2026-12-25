@@ -55,6 +55,14 @@ describe('Fluid', () => {
     }
   });
 
+  it('is unmoved when it is given no reach', () => {
+    const none = { ...FLUID, reach: 0 };
+    const fluid = new Fluid(1280, 720);
+    fluid.push(0, 0, 900, 900, true, none);
+    expect(fluid.step(1 / 60, true, none)).toBe(false);
+    expect(fluid.move(0, 0)).toEqual([0, 0]);
+  });
+
   it('never drags anything past its reach, however hard it is thrown and however long a frame takes', () => {
     const wild = { strength: 1, reach: 400, settle: 10 };
     const fluid = new Fluid(1280, 720);

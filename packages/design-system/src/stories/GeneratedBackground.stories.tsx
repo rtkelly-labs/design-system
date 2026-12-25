@@ -64,7 +64,7 @@ export const Animated: Story = { render: (args) => <WithPause {...args} /> };
  */
 export const FluidPointer: Story = {
   args: { background: contourBackground, fluid: true },
-  render: (args) => <div className="touch-pan-y"><Backed {...args} /></div>,
+  render: (args) => <div className="touch-pan-y touch-pinch-zoom"><Backed {...args} /></div>,
 };
 
 /** At full strength, with nothing on top. */

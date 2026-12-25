@@ -55,20 +55,20 @@ export const WithBackground: Story = {
   render: () => (
     <SlideDeck background={contourBackground}>
       <Slide title="What we learned" subtitle="The deck's background, moving slowly">
-        <ul style={{ fontSize: '1.5rem', lineHeight: 1.8 }}>
+        <ul className="text-[1.5rem] leading-[1.8]">
           <li>Fewer releases, and each one smaller</li>
           <li>Support questions fell by a third</li>
           <li>Two things to stop doing</li>
         </ul>
       </Slide>
       <Slide title="The same drawing" subtitle="It did not start again when you paged">
-        <p style={{ fontSize: '1.5rem' }}>Nothing on the slide has to know about it.</p>
+        <p className="text-[1.5rem]">Nothing on the slide has to know about it.</p>
       </Slide>
       <Slide title="A section of its own" subtitle="This slide brings its own background" background={ridgelineBackground}>
-        <p style={{ fontSize: '1.5rem' }}>Useful for a title or a break.</p>
+        <p className="text-[1.5rem]">Useful for a title or a break.</p>
       </Slide>
       <Slide title="A plain one" subtitle="background={false}" background={false}>
-        <p style={{ fontSize: '1.5rem' }}>For a dense table or a screenshot.</p>
+        <p className="text-[1.5rem]">For a dense table or a screenshot.</p>
       </Slide>
     </SlideDeck>
   ),

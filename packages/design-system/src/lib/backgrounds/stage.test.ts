@@ -140,6 +140,18 @@ describe('a background a pointer stirs', () => {
     expect(seen).toEqual([]);
   });
 
+  it('lets go when it is paused, even if the pointer is let go of later', () => {
+    const settle = (pause: boolean) => {
+      const { drag, rest, send } = stirred();
+      drag();
+      if (pause) send({ type: 'play', id: 1, playing: false });
+      send({ type: 'point', id: 1, at: null, held: false });
+      if (pause) send({ type: 'play', id: 1, playing: true });
+      return rest();
+    };
+    expect(settle(true)).toBe(settle(false));
+  });
+
   it('is not moved by a pointer that only arrives', () => {
     const { rest, send } = stirred();
     send({ type: 'point', id: 1, at: { x: 0.9, y: 0.9 }, held: false });

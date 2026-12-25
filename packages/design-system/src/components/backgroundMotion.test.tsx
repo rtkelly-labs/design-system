@@ -126,6 +126,14 @@ describe('an animated background', () => {
     expect(fireEvent(document, new Event('selectstart', { cancelable: true }))).toBe(true);
   });
 
+  it('is held through a landmark, which is not a control', async () => {
+    const { container } = render(<div role="region" aria-label="Top">{scene({ fluid: true })}</div>);
+    await see(true);
+    container.querySelector('canvas')!.parentElement!.getBoundingClientRect = () => new DOMRect(0, 0, 200, 100);
+    fireEvent(container.querySelector('[role=region]')!, new MouseEvent('pointerdown', { clientX: 50, clientY: 50, bubbles: true }));
+    expect(playing.point).toHaveBeenLastCalledWith({ x: 0.25, y: 0.5 }, true);
+  });
+
   it('selects nothing while the drawing is held', async () => {
     const { container } = render(scene({ fluid: true }));
     await see(true);

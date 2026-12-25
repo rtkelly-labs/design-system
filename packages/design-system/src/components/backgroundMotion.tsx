@@ -11,7 +11,13 @@ interface MotionProps {
   paused: boolean;
 }
 
-const CONTROLS = 'a, button, input, select, textarea, label, summary, [role], [contenteditable]';
+const CONTROLS = [
+  'a, button, input, select, textarea, label, summary, video, audio, [contenteditable]',
+  ...['button', 'link', 'checkbox', 'radio', 'switch', 'slider', 'scrollbar', 'spinbutton', 'separator', 'tab', 'option'],
+  ...['menuitem', 'menuitemcheckbox', 'menuitemradio', 'combobox', 'listbox', 'textbox', 'searchbox', 'treeitem', 'gridcell'],
+]
+  .map((each, i) => (i ? `[role="${each}"]` : each))
+  .join();
 
 /** Whether a press lands on open ground. One on a control uses it, and one on words selects them. */
 function onGround(target: EventTarget | null): boolean {

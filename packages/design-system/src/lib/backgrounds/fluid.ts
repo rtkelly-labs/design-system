@@ -70,6 +70,7 @@ export class Fluid implements Warp {
   push(x: number, y: number, vx: number, vy: number, held: boolean, { strength, reach }: FluidOptions): void {
     const taken = (v: number): number => Math.min(FASTEST, Math.max(-FASTEST, v)) * strength;
     const near = reach * 0.6;
+    if (!(near > 0)) return;
     for (let j = 0, k = 0; j < this.rows; j++) {
       for (let i = 0; i < COLS; i++, k++) {
         const far = (i * this.cell - x) ** 2 + (j * this.cell - y) ** 2;

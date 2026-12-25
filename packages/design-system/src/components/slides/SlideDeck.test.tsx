@@ -318,7 +318,8 @@ describe('SlideDeck — a background', () => {
     const [first] = drawings(container);
     fireEvent.click(screen.getByText('Next'));
     expect(screen.getByText('Second')).toBeTruthy();
-    expect(drawings(container)).toEqual([first]);
+    expect(drawings(container)).toHaveLength(1);
+    expect(drawings(container)[0]).toBe(first);
   });
 
   it('gives way to a slide with its own, drawn once, and to a slide with none', () => {

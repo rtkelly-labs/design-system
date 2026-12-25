@@ -218,6 +218,8 @@ export class Stage {
         return;
       case 'play':
         player.playing = message.playing;
+        // Where the pointer goes while it is paused is not heard, so it is let go of here.
+        if (!message.playing && player.stir) Object.assign(player.stir, { to: null, held: false });
         this.wake();
         return;
       case 'point':

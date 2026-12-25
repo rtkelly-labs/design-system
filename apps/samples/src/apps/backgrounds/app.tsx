@@ -27,7 +27,7 @@ export default function BackgroundsApp() {
     <div className="bg-surface-base text-content-primary">
       <section
         aria-labelledby="background-name"
-        className="relative isolate flex min-h-[28rem] touch-pan-y flex-col justify-between gap-10 border-b-2 border-edge-strong p-6 sm:p-10"
+        className="relative isolate flex min-h-[28rem] touch-pan-y touch-pinch-zoom flex-col justify-between gap-10 border-b-2 border-edge-strong p-6 sm:p-10"
       >
         <GeneratedBackground key={background.name} background={background} use={use} animated={playing} fluid />
         {/* Art has nothing on top of it, so at full strength the words stand on a panel of their own. */}
@@ -43,7 +43,7 @@ export default function BackgroundsApp() {
         </div>
         <div className={`relative flex flex-wrap items-center gap-4 ${use === 'art' ? 'self-start border-2 border-edge-strong bg-surface-raised p-3' : ''}`}>
           <Button variant="primary" onClick={() => setPlaying((was) => !was)}>
-            {playing ? 'Pause' : 'Play'}
+            {playing ? 'Pause loop' : 'Play loop'}
           </Button>
           <SegmentedControl
             label="Strength"

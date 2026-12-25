@@ -35,6 +35,7 @@ export const Slide: React.FC<SlideProps> = ({
 }) => {
   return (
     <div data-slot="slide"
+      className="relative isolate"
       style={{
         width: '100%',
         height: '100%',
@@ -44,8 +45,6 @@ export const Slide: React.FC<SlideProps> = ({
         padding: '3rem 4rem',
         // See-through when a deck is drawing behind it.
         backgroundColor: 'var(--slide-ground, var(--ds-surface-base))',
-        position: 'relative',
-        isolation: 'isolate',
         color: 'var(--ds-text-primary)',
         boxSizing: 'border-box',
         // An accent does not clear its contrast on a mark of the same accent. Secondary text does.

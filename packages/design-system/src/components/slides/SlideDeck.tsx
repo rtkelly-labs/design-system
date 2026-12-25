@@ -262,18 +262,19 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
     >
       {/* Slide viewport */}
       <div
+        className="isolate"
         style={{
           width: '100%',
           aspectRatio: isFullscreen ? 'auto' : (aspectRatio === '16:9' ? '16 / 9' : '4 / 3'),
           flex: isFullscreen ? 1 : 'none',
           overflow: 'hidden',
           position: 'relative',
-          isolation: 'isolate',
           ...(currentBackground ? {
                 // `Slide` reads these: it lets the drawing through, and keeps its accented text readable on it.
                 '--slide-ground': 'transparent',
                 '--slide-accent': 'var(--ds-text-secondary)',
-                touchAction: 'pan-y',
+                // A sideways finger stirs it; up and down still scrolls, and pinching still zooms.
+                ...(chrome ? { touchAction: 'pan-y pinch-zoom' } : {}),
               } : {}),
         } as React.CSSProperties}
       >
