@@ -1,5 +1,4 @@
-import { centre, chance, lerp, line, range, seeded, swing, TAU } from '../kit';
-import { farCorner } from '../sunflower';
+import { centre, chance, farCorner, lerp, line, range, seeded, swing, TAU } from '../kit';
 import { defineBackground } from '../types';
 
 export const lineCirclesBackground = defineBackground({

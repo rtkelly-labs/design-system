@@ -1,5 +1,4 @@
-import { centre, lerp, noise, range, seeded, TAU } from '../kit';
-import { farCorner } from '../sunflower';
+import { centre, farCorner, lerp, noise, range, seeded, TAU } from '../kit';
 import { defineBackground } from '../types';
 
 /** Rings of tunnel before it repeats. */

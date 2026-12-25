@@ -80,6 +80,10 @@ export const disorderAt = (o: SceneOptions, y: number): number =>
 
 export const centre = (o: SceneOptions): [number, number] => [o.width * o.originX, o.height * o.originY];
 
+/** Distance from a centre to the farthest corner, so a scene placed off-centre still fills the frame. */
+export const farCorner = (cx: number, cy: number, width: number, height: number): number =>
+  Math.hypot(Math.max(cx, width - cx), Math.max(cy, height - cy));
+
 /* Shapes. */
 
 export function line(trace: Trace, x0: number, y0: number, x1: number, y1: number): void {

@@ -5,7 +5,7 @@ status: accepted
 # Generated backgrounds are drawn through a pen, still first, and played from a worker
 
 The blog had 41 generated backgrounds. Each frame was an SVG string handed to `innerHTML`, which is what made
-them slow. They were brought here and rebuilt.
+them slow. They were brought here and rebuilt, and 40 were kept.
 
 ## Decision
 

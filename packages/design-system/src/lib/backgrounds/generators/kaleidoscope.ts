@@ -1,5 +1,4 @@
-import { centre, chance, cycles, lerp, polygon, range, seeded, swing, TAU } from '../kit';
-import { farCorner } from '../sunflower';
+import { centre, chance, cycles, farCorner, lerp, polygon, range, seeded, swing, TAU } from '../kit';
 import { defineBackground } from '../types';
 
 /** Mirrors, and so twice as many copies. */

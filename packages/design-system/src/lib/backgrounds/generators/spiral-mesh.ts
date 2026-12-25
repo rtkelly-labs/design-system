@@ -1,5 +1,4 @@
-import { centre, lerp, range, seeded, swing, TAU } from '../kit';
-import { farCorner } from '../sunflower';
+import { centre, farCorner, lerp, range, seeded, swing, TAU } from '../kit';
 import { defineBackground } from '../types';
 
 const STEPS = 34;

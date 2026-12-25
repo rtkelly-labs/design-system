@@ -1,5 +1,4 @@
-import { centre, chance, dot, intRange, lerp, range, seeded, TAU } from '../kit';
-import { farCorner } from '../sunflower';
+import { centre, chance, dot, farCorner, intRange, lerp, range, seeded, TAU } from '../kit';
 import { defineBackground } from '../types';
 
 /** Pieces a trail is drawn in, each fainter than the last. */

@@ -285,7 +285,6 @@ export { rippleBackground } from './lib/backgrounds/generators/ripple';
 export { roseCurveBackground } from './lib/backgrounds/generators/rose-curve';
 export { scatterBlocksBackground } from './lib/backgrounds/generators/scatter-blocks';
 export { signalDecayBackground } from './lib/backgrounds/generators/signal-decay';
-export { spiralDotsBackground } from './lib/backgrounds/generators/spiral-dots';
 export { spiralMeshBackground } from './lib/backgrounds/generators/spiral-mesh';
 export { spiralWarpBackground } from './lib/backgrounds/generators/spiral-warp';
 export { sweptPolygonsBackground } from './lib/backgrounds/generators/swept-polygons';

@@ -28,7 +28,6 @@ import { rippleBackground } from './generators/ripple';
 import { roseCurveBackground } from './generators/rose-curve';
 import { scatterBlocksBackground } from './generators/scatter-blocks';
 import { signalDecayBackground } from './generators/signal-decay';
-import { spiralDotsBackground } from './generators/spiral-dots';
 import { spiralMeshBackground } from './generators/spiral-mesh';
 import { spiralWarpBackground } from './generators/spiral-warp';
 import { sweptPolygonsBackground } from './generators/swept-polygons';
@@ -70,7 +69,6 @@ export const BACKGROUNDS: readonly Background[] = [
   orbitRingsBackground,
   kaleidoscopeBackground,
   phyllotaxisBackground,
-  spiralDotsBackground,
   polarMeshBackground,
   spiralMeshBackground,
   roseCurveBackground,

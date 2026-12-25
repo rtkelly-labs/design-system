@@ -1,5 +1,4 @@
-import { centre, lerp, line, range, seeded, TAU } from '../kit';
-import { farCorner } from '../sunflower';
+import { centre, farCorner, lerp, line, range, seeded, TAU } from '../kit';
 import { defineBackground } from '../types';
 
 const LEVELS = 6;

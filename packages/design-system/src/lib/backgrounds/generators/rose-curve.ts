@@ -1,5 +1,4 @@
-import { centre, cycles, lerp, pick, range, seeded, swing, TAU } from '../kit';
-import { farCorner } from '../sunflower';
+import { centre, cycles, farCorner, lerp, pick, range, seeded, swing, TAU } from '../kit';
 import { defineBackground } from '../types';
 
 const SAMPLES = 200;

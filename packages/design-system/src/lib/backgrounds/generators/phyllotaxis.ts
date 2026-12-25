@@ -1,8 +1,8 @@
-import { centre, dot, lerp, range, seeded, TAU } from '../kit';
-import { farCorner, GOLDEN_ANGLE } from '../sunflower';
+import { centre, dot, farCorner, lerp, range, seeded, TAU } from '../kit';
 import { defineBackground } from '../types';
 
 const LEVELS = 5;
+const GOLDEN_ANGLE = (137.507 * Math.PI) / 180;
 /** Seeds grown in a loop. A Fibonacci number, so the head hardly has to turn to meet itself again. */
 const GROWN = 144;
 /** What is left over when that many golden angles are laid end to end, as a small turn either way. */

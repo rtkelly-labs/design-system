@@ -1,5 +1,4 @@
-import { centre, lerp, line, polygon, range, seeded, swing, TAU } from '../kit';
-import { farCorner } from '../sunflower';
+import { centre, farCorner, lerp, line, polygon, range, seeded, swing, TAU } from '../kit';
 import { defineBackground } from '../types';
 
 const SIDES = 7;
