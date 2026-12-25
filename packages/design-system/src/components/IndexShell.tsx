@@ -96,15 +96,15 @@ const shell = recipe({
     search:
       'h-full w-full border-0 bg-transparent font-display text-2xl font-bold text-content-primary '
       + 'caret-accent-primary placeholder:text-content-muted focus-visible:outline-none!',
-    nav: 'grid min-h-0 flex-1 content-start gap-x-10 gap-y-8 overflow-y-auto py-6 pr-12 pl-16 sm:grid-cols-2',
+    nav: 'grid min-h-0 flex-1 content-start gap-x-4 gap-y-8 overflow-y-auto py-6 pr-9 pl-13 sm:grid-cols-2',
     // The groups follow the sheet across, one after another.
     group:
       'transition-transform duration-(--ds-duration-considered) ease-brutalist '
       + 'nth-2:delay-75 nth-3:delay-150 nth-[n+4]:delay-200 motion-reduce:transition-none',
-    heading: '-mx-3 mb-2 px-3 py-1 font-display text-base font-bold text-content-inverse',
+    heading: 'mb-2 px-3 py-1 font-display text-base font-bold text-content-inverse',
     list: 'm-0 list-none p-0',
     entry:
-      '-mx-3 flex min-h-11 items-baseline justify-between gap-3 px-3 py-1 font-display text-2xl font-bold '
+      'flex min-h-11 items-baseline justify-between gap-3 px-3 py-1 font-display text-2xl font-bold '
       + 'text-content-primary no-underline hover:text-content-inverse! focus-visible:text-content-inverse!',
     note: 'shrink-0 font-sans text-sm font-medium tabular-nums',
     chip: 'self-center px-2 py-0.5 font-bold',

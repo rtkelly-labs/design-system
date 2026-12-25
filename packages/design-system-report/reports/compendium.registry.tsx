@@ -133,6 +133,7 @@ import {
   TableHeader,
   TableRow,
 } from '../../design-system/src/components/Table';
+import { IndexShell, ShellPage, ShellPageTitle } from '../../design-system/src/components/IndexShell';
 import { FlowDiagram, Path } from '../../design-system/src/components/docs/figures/FlowDiagram';
 import { Timeline, Event } from '../../design-system/src/components/docs/figures/Timeline';
 import { FigureFrame } from '../../design-system/src/components/docs/figures/FigureFrame';
@@ -279,6 +280,16 @@ function mdxState(id: string, render: () => ReactNode): PlateState {
 /** A hand-written state, for a component no story shows (or only shows inside something else). */
 function custom(id: string, render: () => ReactNode): PlateState {
   return { id, from: 'custom', render };
+}
+
+function IndexShellPlate({ open = false }: { open?: boolean }) {
+  return (
+    <IndexShell label="Works menu" groups={IndexShellStories.Default.args?.groups ?? []} activeId="orders" open={open} className={open ? 'h-80' : 'h-36'}>
+      <ShellPage title="Orders" count={28} titlePlacement="content" layout="panes">
+        <ShellPageTitle />
+      </ShellPage>
+    </IndexShell>
+  );
 }
 
 export const PLATES: readonly PlateSpec[] = [
@@ -469,7 +480,8 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'DocsLink', group: 'Navigation', height: 23, layout: 'side', states: [custom('internal', () => <DocsLink href="/guide">Guide</DocsLink>)] },
 
   { component: 'AppShell', rungs: ['sketch'], group: 'Layout', height: 135, layout: 'stack', states: fromStories(AppShellStories, ['Default']) },
-  { component: 'IndexShell', clips: 'a window-height shell: the page scrolls inside it by design', rungs: ['sketch'], group: 'Layout', height: 135, layout: 'stack', states: fromStories(IndexShellStories, ['Default', 'Panes']) },
+  // A box of its own: the shell is as tall as the window, and on paper there is none.
+  { component: 'IndexShell', clips: 'the page scrolls inside the shell by design', rungs: ['sketch'], group: 'Layout', height: 110, layout: 'stack', states: [custom('open', () => <IndexShellPlate open />), custom('page', () => <IndexShellPlate />)] },
 
   { component: 'Tabs', group: 'Navigation', height: 128, layout: 'stack', states: fromStories(TabsStories, ['Default', 'Underline']) },
 ];
