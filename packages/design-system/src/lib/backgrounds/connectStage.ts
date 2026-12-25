@@ -49,8 +49,8 @@ function workerLink(): Promise<Link> {
 
 /** Loaded only when it is needed, so a page with a worker never downloads the generators twice. */
 async function pageLink(): Promise<Link> {
-  const [{ Stage }, { BACKGROUNDS }] = await Promise.all([import('./stage'), import('./registry')]);
-  const stage = new Stage(BACKGROUNDS, onReport, (tick) => requestAnimationFrame(tick));
+  const [{ budgetFor, Stage }, { BACKGROUNDS }] = await Promise.all([import('./stage'), import('./registry')]);
+  const stage = new Stage(BACKGROUNDS, budgetFor(document.createElement('canvas')), onReport, (tick) => requestAnimationFrame(tick));
   return { offscreen: false, send: (message) => stage.handle(message) };
 }
 
@@ -59,6 +59,7 @@ let nextId = 1;
 
 export interface Playing {
   show(show: Show): void;
+  /** In device pixels. The stage may draw at fewer. */
   size(width: number, height: number): void;
   play(playing: boolean): void;
   close(): void;

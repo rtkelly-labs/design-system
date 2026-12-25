@@ -22,7 +22,7 @@ export interface Show {
 export type StageMessage =
   | { type: 'open'; id: number; canvas: HTMLCanvasElement | OffscreenCanvas; show: Show }
   | { type: 'show'; id: number; show: Show }
-  /** Canvas size in device pixels. Nothing is drawn until it is known. */
+  /** Size on screen, in device pixels. Nothing is drawn until it is known. */
   | { type: 'size'; id: number; width: number; height: number }
   | { type: 'play'; id: number; playing: boolean }
   | { type: 'close'; id: number };
@@ -32,9 +32,36 @@ export interface StageReport {
   drawn: number;
 }
 
-/** Slow drift reads the same at 30 as at 60, for half the work, and 30 divides every common refresh rate. */
-const FRAME_MS = 1000 / 30;
-/** Refreshes do not land exactly on time; without this a 60Hz screen would draw every third. */
+export interface Budget {
+  framesPerSecond: number;
+  /** Most pixels a canvas is given. A larger element is drawn softer and not slower. */
+  pixels: number;
+}
+
+/** Slow drift reads the same at 30 as at 60, for half the work. */
+const GPU_BUDGET: Budget = { framesPerSecond: 30, pixels: 2560 * 1440 };
+
+/**
+ * With no GPU the processor copies every pixel of every frame, and at a device
+ * pixel ratio of 2 that costs several times what drawing the marks does.
+ */
+const CPU_BUDGET: Budget = { framesPerSecond: 20, pixels: 1280 * 720 };
+
+/** Renderers that are a processor pretending. Chromium does not report its own as a caveat. */
+const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+
+/** What this machine can afford, from a canvas that is not used for anything else. */
+export function budgetFor(probe: HTMLCanvasElement | OffscreenCanvas): Budget {
+  const gl = probe.getContext('webgl', { failIfMajorPerformanceCaveat: true }) as WebGLRenderingContext | null;
+  if (!gl) return CPU_BUDGET;
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const renderer = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  // A page is allowed only a few of these at once.
+  gl.getExtension('WEBGL_lose_context')?.loseContext();
+  return SOFTWARE.test(renderer) ? CPU_BUDGET : GPU_BUDGET;
+}
+
+/** Refreshes do not land exactly on time; without this a 60Hz screen would skip one too many. */
 const JITTER_MS = 4;
 /** Longest step the clock takes, so a tab that comes back carries on where it stopped. */
 const LONGEST_STEP_MS = 100;
@@ -58,6 +85,7 @@ export class Stage {
 
   constructor(
     private readonly backgrounds: readonly Background[],
+    private readonly budget: Budget,
     private readonly report: (report: StageReport) => void,
     private readonly nextFrame: (tick: (now: number) => void) => void,
   ) {}
@@ -99,8 +127,7 @@ export class Stage {
       }
       case 'size':
         if (message.width < 1 || message.height < 1) return;
-        player.context.canvas.width = message.width;
-        player.context.canvas.height = message.height;
+        this.resize(player.context.canvas, message.width, message.height);
         player.sized = true;
         // Resizing clears a canvas, so it is redrawn at once and does not blink.
         this.paint(message.id, player);
@@ -117,6 +144,12 @@ export class Stage {
 
   private find(name: string): Background | undefined {
     return this.backgrounds.find((background) => background.name === name);
+  }
+
+  private resize(canvas: DrawingContext['canvas'], width: number, height: number): void {
+    const scale = Math.min(1, Math.sqrt(this.budget.pixels / (width * height)));
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
   }
 
   private paint(id: number, player: Player): void {
@@ -145,7 +178,7 @@ export class Stage {
   private readonly tick = (now: number): void => {
     this.waiting = false;
     const step = now - this.last;
-    if (step >= FRAME_MS - JITTER_MS) {
+    if (step >= 1000 / this.budget.framesPerSecond - JITTER_MS) {
       this.last = now;
       for (const [id, player] of this.players) {
         if (!player.playing || !player.sized) continue;

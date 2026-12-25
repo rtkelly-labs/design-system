@@ -6,13 +6,6 @@ import { openShow, type Playing } from '../lib/backgrounds/connectStage';
 import type { Show } from '../lib/backgrounds/stage';
 import { THEME_ATTRIBUTE } from './themeInitScript';
 
-/**
- * Most device pixels a moving background is drawn at. Presenting a canvas costs
- * by the pixel, most of all with no GPU, so a large screen gets a slightly
- * softer picture and not a slower page.
- */
-const MAX_PIXELS = 2560 * 1440;
-
 interface MotionProps {
   show: Omit<Show, 'roles'>;
   paused: boolean;
@@ -59,9 +52,8 @@ export function GeneratedBackgroundMotion({ show, paused }: MotionProps) {
     });
 
     const sendSize = (): void => {
-      const { clientWidth, clientHeight } = box;
-      const ratio = Math.min(window.devicePixelRatio || 1, Math.sqrt(MAX_PIXELS / Math.max(1, clientWidth * clientHeight)));
-      bridge.playing?.size(Math.round(clientWidth * ratio), Math.round(clientHeight * ratio));
+      const ratio = window.devicePixelRatio || 1;
+      bridge.playing?.size(box.clientWidth * ratio, box.clientHeight * ratio);
     };
 
     const stop = (): void => {
