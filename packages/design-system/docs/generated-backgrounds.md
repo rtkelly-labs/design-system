@@ -44,3 +44,4 @@ background is a backdrop on Midnight, before and after.
 | `brockmann-arcs` | Kept | Even bands about the middle, turning without a pause: a loading spinner. | Bands that double in width, set off-centre, and turn a quarter at a time with a rest between. | 10.44% → 0% |
 | `line-circles` | **Remove?** | Sparse strokes in a disc that stopped short of the frame. | Fuller and out to the corners, but radial-dashes and orbit-rings cover the same ground with more to say. | 0.32% → 0% |
 | `iso-grid` | Kept | Diamonds that swelled over their neighbours, a third of them bright. | A clean floor drawn as lines, with packets running along its lanes a tile at a time. 16 strokes and not 222. | 19.66% → 0.03% |
+| `iso-cubes` | Kept | A small model on an empty table, its cubes missing their sides. | Tumbling blocks from edge to edge, a light moving over their three sides in turn. | 3.54% → 0% |
