@@ -58,7 +58,7 @@ const PROVIDERS = {
 const BUDGET = {
   untested: 17,
   inlineStyle: 91,
-  ref: 31,
+  ref: 30,
   displayName: 0,
   recipe: 10,
   spread: 20,
