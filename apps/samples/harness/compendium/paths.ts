@@ -227,6 +227,39 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     ],
   },
   {
+    slug: 'configuration',
+    paths: [
+      {
+        id: 'default',
+        label: 'Deployment configuration',
+        description: 'Lines to read, usual answers on a field, paired fields and variable rows.',
+        kind: 'default',
+      },
+      {
+        id: 'editing',
+        label: 'A line open',
+        description: 'The build command open in place, with its usual answers under the field.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('button', { name: /Build command/ }).click();
+          await page.getByRole('group', { name: 'Build command: usual answers' }).waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'validation-error',
+        label: 'Validation error summary',
+        description: 'Memory out of range and the fewest instances above the most, with the ErrorSummary and SaveBar.',
+        kind: 'error',
+        drive: async (page) => {
+          await page.getByLabel('Memory, MB', { exact: true }).fill('64');
+          await page.getByLabel('Fewest instances').fill('20');
+          await page.getByRole('button', { name: 'Save changes' }).click();
+          await page.getByText('Set memory between 128 and 8192 MB').first().waitFor({ state: 'visible' });
+        },
+      },
+    ],
+  },
+  {
     slug: 'calendar',
     paths: [
       {

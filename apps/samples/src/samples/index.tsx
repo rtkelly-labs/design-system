@@ -12,6 +12,7 @@ import {
 import KanbanBoard from '@/apps/kanban/board';
 import InboxApp from '@/apps/inbox/app';
 import RepositorySettings from '@/apps/settings/repository-settings';
+import DeploymentConfiguration from '@/apps/configuration/deployment';
 import CalendarApp from '@/apps/calendar/app';
 import BlogFrontPage from '@/apps/blog/front-page';
 import BlogPostPage from '@/apps/blog/post';
@@ -28,6 +29,7 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
     </main>
   ),
   settings: () => <RepositorySettings />,
+  configuration: () => <DeploymentConfiguration />,
   calendar: () => (
     <main id="main-content">
       <CalendarApp />
