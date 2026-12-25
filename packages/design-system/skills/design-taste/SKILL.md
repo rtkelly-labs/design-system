@@ -13,8 +13,9 @@ metadata:
 
 # Design taste
 
-`design-system-usage` says which parts exist. `DESIGN.md` says what the brand
-looks like. Both can be followed to the letter and still give a poor screen.
+`design-system-usage` says which parts exist.
+[`DESIGN.md`](https://github.com/rtkelly-labs/design-system/blob/main/packages/design-system/DESIGN.md)
+says what the brand looks like. Both can be followed to the letter and still give a poor screen.
 This is the part in between: what to put first, what to leave out, and how to
 tell from the picture that it is right.
 

@@ -8,6 +8,7 @@ import type { IndexShellFact, IndexShellGroup, IndexShellPage, IndexShellSetting
 import { SAMPLES } from './registry';
 import type { SampleGroup } from './registry';
 import { useBuildInfo } from './useBuildInfo';
+import { useEmbedded } from './useEmbedded';
 import { useWeight } from './useWeight';
 
 const HOME = 'index';
@@ -91,13 +92,14 @@ function useFooter(): { settings: IndexShellSetting[]; facts: IndexShellFact[] }
  */
 export function SamplesShell({ children }: { children: ReactNode }) {
   const slug = usePathname().split('/').find(Boolean) ?? HOME;
+  const embedded = useEmbedded();
   return (
     <LinkProvider component={Link}>
       <IndexShell
         label="Samples menu"
         groups={GROUPS}
         activeId={slug}
-        shortcut={slug === HOME}
+        shortcut={slug === HOME && !embedded}
         {...useFooter()}
         className={
           '[[data-embed]_&]:contents [[data-embed]_&]:[&>[data-slot=index-shell-sheet]]:contents '

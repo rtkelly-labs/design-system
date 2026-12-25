@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from 'react';
 import { LEVELS, SegmentedControl, useTheme } from '@rtkelly-labs/design-system';
+import { useEmbedded } from '@/samples/useEmbedded';
 import { CardFrame } from './CardFrame';
 import { CARDS } from './cards';
 import { CARD_FORMATS, CARD_FORMAT_IDS, isCardFormat, type CardFormat } from './formats';
@@ -16,7 +17,6 @@ const onResize = (changed: () => void) => {
   return () => window.removeEventListener('resize', changed);
 };
 const windowWidth = () => document.documentElement.clientWidth;
-const isEmbedded = () => document.documentElement.hasAttribute('data-embed');
 
 /**
  * One card on a plain ground, with a format picker. `?format=<format>` pins the
@@ -35,7 +35,7 @@ export function CardStage({ card }: { card: string }) {
   // than its left edge. `pnpm cards` captures in a window wider than any frame,
   // at scale 1, so its fixed sizes are untouched.
   const width = useSyncExternalStore(onResize, windowWidth, () => Infinity);
-  const embedded = useSyncExternalStore(never, isEmbedded, () => false);
+  const embedded = useEmbedded();
   const fit = embedded ? Math.min(1, width / CARD_FORMATS[format].width) : 1;
   return (
     <main id="main-content" className="flex flex-col items-center gap-5 bg-surface-sunken p-6 [[data-embed]_&]:p-0">

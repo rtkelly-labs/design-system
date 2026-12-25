@@ -136,10 +136,11 @@ function finds(word: string, item: IndexShellItem, group = ''): boolean {
   return starts.some((start) => start.startsWith(word));
 }
 
-// A page inside a section may be asked for by both names, "presses queue", but
-// the section's alone finds the section and not everything in it.
-function findsInside(words: readonly string[], page: IndexShellPage, section: IndexShellItem): boolean {
-  return words.some((word) => finds(word, page)) && words.every((word) => finds(word, page) || finds(word, section));
+// A page inside a section may be asked for by its group's and its section's
+// names as well, "machine presses queue", but those alone find the section and
+// not everything in it.
+function findsInside(words: readonly string[], page: IndexShellPage, section: IndexShellItem, group: string): boolean {
+  return words.some((word) => finds(word, page)) && words.every((word) => finds(word, page) || finds(word, section, group));
 }
 
 const ACCENTS: readonly IndexShellAccent[] = ['primary', 'secondary', 'tertiary'];
@@ -169,10 +170,11 @@ const shell = recipe({
       + 'lg:group-has-data-[chrome=bar]/shell:shadow-none '
       + 'lg:group-has-data-[chrome=bar]/shell:active:translate-none',
     index: 'absolute inset-y-0 left-0 flex w-[min(100%-4.5rem,44rem)] flex-col',
-    searchRow: 'flex h-14 shrink-0 items-center pr-12 pl-16',
+    searchRow: 'flex h-14 shrink-0 items-center pr-6 pl-13',
+    // As tall as the corner beside it, with its outline inside: the window's edge would cut one drawn round it.
     search:
-      'h-full w-full border-0 bg-transparent font-display text-2xl font-bold text-content-primary '
-      + 'caret-accent-primary placeholder:text-content-muted focus-visible:outline-none!',
+      'h-11 w-full border-0 bg-transparent px-3 font-display text-2xl font-bold text-content-primary '
+      + 'caret-accent-primary placeholder:text-content-muted focus-visible:-outline-offset-2!',
     nav: 'grid min-h-0 flex-1 grid-cols-1 content-start gap-x-4 gap-y-8 overflow-y-auto py-6 pr-6 pl-13 sm:grid-cols-2',
     // The landing page of a section, in the index's place.
     landing:
@@ -546,6 +548,8 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
   // The section stepped into, by id, and the one to give focus back to on the way out.
   const [inside, setInside] = useState<string | null>(null);
   const cameFrom = useRef<string | null>(null);
+  // The search it was found by. A search-only section is not there to go back to without it.
+  const foundBy = useRef('');
   // Cleared in the render that opens the index, not in an effect after it: the
   // field has focus by then, and the first keys would land on the last search.
   const [openBefore, setOpenBefore] = useState(open);
@@ -620,7 +624,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
   const matches = searching
     ? groups.flatMap((group) => group.items.flatMap((item): IndexShellItem[] => [
       ...(words.every((word) => finds(word, item, group.label)) ? [item] : []),
-      ...pagesOf(item).filter((page) => findsInside(words, page, item)),
+      ...pagesOf(item).filter((page) => findsInside(words, page, item, group.label)),
     ]))
     : [];
   const matched = new Set(matches.map((item) => item.id));
@@ -659,12 +663,13 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
   const stepOut = () => {
     cameFrom.current = inside;
     setInside(null);
+    setText(foundBy.current);
   };
   // Focus follows the step: in, to the first thing there; out, to the entry it was made from.
   useEffect(() => {
     const entries = [...(nav.current?.querySelectorAll<HTMLElement>('[data-slot="index-shell-item"]') ?? [])];
     if (inside !== null) (entries[0] ?? corner.current)?.focus({ preventScroll: true });
-    else if (cameFrom.current !== null) entries.find((entry) => entry.dataset.id === cameFrom.current)?.focus();
+    else if (cameFrom.current !== null) (entries.find((entry) => entry.dataset.id === cameFrom.current) ?? field.current)?.focus();
     cameFrom.current = null;
   }, [inside]);
 
@@ -724,6 +729,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         type="button"
         aria-current={item.id === activeId || holds(item) ? 'true' : undefined}
         onClick={() => {
+          foundBy.current = text;
           setText('');
           setInside(item.id);
         }}
