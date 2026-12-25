@@ -1,46 +1,42 @@
-import { chance, cycles, disorderAt, dot, lerp, range, scramble, seeded, swing } from '../kit';
+import { chance, disorderAt, dot, lerp, range, scramble, seeded, wave } from '../kit';
 import { defineBackground } from '../types';
-
-const pitch = (density: number): number => lerp(96, 34, density);
 
 export const dotGridBackground = defineBackground({
   name: 'dot-grid',
   label: 'Dot Grid',
-  description: 'A regular grid of dots, a scatter of them at full strength.',
+  description: 'A strict grid of dots that swell as a slow light crosses it.',
   family: 'lattice',
   weight: { backdrop: { dark: 1, light: 1 }, art: { dark: 1, light: 1 } },
   sample: (o) => {
     const rng = seeded(o.seed);
-    const spacing = pitch(o.density);
-    const dots: { x: number; y: number; radius: number; hot: boolean }[] = [];
+    const spacing = lerp(72, 28, o.density);
+    const phases = [rng(), rng()] as const;
+    const dots: { x: number; y: number; size: number; hot: boolean; tone: number }[] = [];
     for (let y = spacing / 2; y < o.height; y += spacing) {
       for (let x = spacing / 2; x < o.width; x += spacing) {
-        const hot = chance(rng, 0.06 + o.density * 0.14);
-        const radius = (hot ? range(rng, 2.5, 4.5) : range(rng, 1, 2.4)) * (spacing / 40);
         const chaos = disorderAt(o, y);
         dots.push({
           x: x + chaos * spacing * 0.95 * scramble(x, y, 1),
           y: y + chaos * spacing * 0.6 * scramble(x, y, 2),
-          radius,
-          hot,
+          size: range(rng, 0.8, 1.2),
+          hot: chance(rng, 0.05),
+          tone: y / o.height,
         });
       }
     }
-    return dots;
+    return { dots, spacing, phases };
   },
-  draw: (pen, dots, t, o) => {
-    // Each dot orbits inside its own cell. The lattice cannot slide as a whole:
-    // its dots differ, so one cell along is a different picture.
-    const orbit = pitch(o.density) * 0.13;
-    for (const d of dots) {
-      const k = cycles(d.radius, 2);
-      const phase = (d.x + d.y) * 0.01;
-      dot(
-        pen.fill(d.y / o.height, d.hot ? 0.95 : 0.4),
-        d.x + orbit * swing(t, k, phase),
-        d.y + orbit * swing(t, k, phase + Math.PI / 2),
-        d.radius * (1 + 0.4 * swing(t, k, phase)),
-      );
-    }
+  // The dots hold still and only swell. A grid whose dots each wander stops being
+  // a grid, and light that crosses it draws the eye less than anything that travels.
+  draw: (pen, { dots, spacing, phases }, t, o) => {
+    const radius = (d: (typeof dots)[number]): number => {
+      const u = d.x / o.width;
+      const v = d.y / o.width;
+      const light =
+        wave(u * 0.8 + v * 0.5 + phases[0], t, 1.6, -1) * (0.45 + 0.55 * wave(v * 1.1 - u * 0.4 + phases[1], t, 1.3, 1));
+      return spacing * d.size * (0.034 + 0.095 * light * light);
+    };
+    for (const d of dots) if (!d.hot) dot(pen.fill(d.tone, 0.42), d.x, d.y, radius(d));
+    for (const d of dots) if (d.hot) dot(pen.fill(d.tone, 0.95), d.x, d.y, radius(d) * 1.25 + 0.6);
   },
 });

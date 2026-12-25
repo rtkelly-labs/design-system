@@ -1,0 +1,11 @@
+# Generated backgrounds: the review
+
+Every background came from the blog and was looked at on its own: still and moving, on both Levels, alone and behind
+text, at desktop and phone size, with its cost. This is what was found and what changed.
+
+**Under 4.5:1** is the share of the frame, by area, where `text.secondary` falls below that contrast when the
+background is a backdrop on Midnight, before and after.
+
+| Background | Verdict | What was wrong | What changed | Under 4.5:1 |
+|---|---|---|---|---|
+| `dot-grid` | Kept | Every dot orbited alone, so in motion the grid dissolved into confetti. | Dots hold their places and swell as light crosses the grid. | 0.73% → 0% |
