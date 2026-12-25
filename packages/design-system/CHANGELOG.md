@@ -56,6 +56,9 @@ On `sketch`, `accent.secondary` is violet (`#7d00f4`, was success green), `accen
 
 `BarChart` with `onBarClick` renders `role="group"` with bar buttons named "LABEL: VALUE" instead of `role="img"`. Update any test that finds that chart by `img` role. Without `onBarClick` the bars no longer show a pointer cursor or hover fade.
 
+Square brackets in the display face are centred on its capitals, by a face of two glyphs (`DS Brackets`) at the head of
+`--ds-font-display`. An application that sets that variable itself should add it there.
+
 ## 0.20.0
 
 Review surfaces and lighter page weight. Re-baseline snapshots of anything showing a page title,
