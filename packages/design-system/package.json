@@ -46,6 +46,7 @@
     "tokens:check": "node scripts/build-tokens.mjs --check",
     "tokens:design": "node scripts/build-design-tokens.mjs",
     "tokens:design:check": "node scripts/build-design-tokens.mjs --check",
+    "backgrounds:calibrate": "node scripts/calibrate-backgrounds.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
     "contrast:report": "node scripts/check-contrast.mjs --report",
     "lint": "eslint src",

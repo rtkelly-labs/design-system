@@ -8,7 +8,7 @@ export const brokenRingBackground = defineBackground({
   description: 'Concentric tracks, each broken into arcs and turning against the next.',
   family: 'radial',
   pace: 0.2,
-  weight: { backdrop: { dark: 0.85, light: 0.75 }, art: { dark: 1, light: 0.9 } },
+  weight: { backdrop: { dark: 0.6, light: 0.65 }, art: { dark: 1, light: 0.9 } },
   sample: (o) => {
     const rng = seeded(o.seed);
     const [cx, cy] = centre(o);

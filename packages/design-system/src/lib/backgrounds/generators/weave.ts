@@ -18,7 +18,7 @@ export const weaveBackground = defineBackground({
   family: 'lattice',
   pace: 0.6,
   strokeWidth: 1.5,
-  weight: { backdrop: { dark: 0.9, light: 0.9 }, art: { dark: 1, light: 1 } },
+  weight: { backdrop: { dark: 1, light: 1 }, art: { dark: 1, light: 1 } },
   sample: (o) => {
     const rng = seeded(o.seed);
     const pitch = lerp(132, 60, o.density);

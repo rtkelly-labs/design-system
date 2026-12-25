@@ -10,7 +10,7 @@ export const ribbonGridBackground = defineBackground({
   family: 'isometric',
   pace: 0.5,
   strokeWidth: 1,
-  weight: { backdrop: { dark: 0.7, light: 0.6 }, art: { dark: 1, light: 0.8 } },
+  weight: { backdrop: { dark: 0.4, light: 0.45 }, art: { dark: 1, light: 0.8 } },
   sample: (o) => {
     const rng = seeded(o.seed);
     const width = lerp(110, 48, o.density);

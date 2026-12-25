@@ -14,7 +14,7 @@ export const phyllotaxisBackground = defineBackground({
   description: 'A seed head growing outwards, each seed a golden angle on from the last.',
   family: 'radial',
   pace: 0.35,
-  weight: { backdrop: { dark: 0.9, light: 0.9 }, art: { dark: 1, light: 1 } },
+  weight: { backdrop: { dark: 0.8, light: 0.85 }, art: { dark: 1, light: 1 } },
   sample: (o) => {
     const rng = seeded(o.seed);
     const [cx, cy] = centre(o);

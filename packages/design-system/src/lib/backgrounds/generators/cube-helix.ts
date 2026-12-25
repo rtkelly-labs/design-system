@@ -11,7 +11,7 @@ export const cubeHelixBackground = defineBackground({
   family: 'isometric',
   pace: 0.35,
   strokeWidth: 1.2,
-  weight: { backdrop: { dark: 0.9, light: 0.8 }, art: { dark: 1, light: 0.9 } },
+  weight: { backdrop: { dark: 1, light: 1 }, art: { dark: 1, light: 0.9 } },
   sample: (o) => {
     const rng = seeded(o.seed);
     return { rungs: Math.round(lerp(22, 46, o.density)), coils: range(rng, 1.6, 2.2), slope: range(rng, 0.1, 0.24), phase: range(rng, 0, TAU) };

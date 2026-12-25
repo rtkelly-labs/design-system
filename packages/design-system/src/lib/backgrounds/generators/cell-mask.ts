@@ -37,7 +37,7 @@ export const cellMaskBackground = defineBackground({
   description: 'A wall of windows, a disc passing behind each like the phases of a moon.',
   family: 'lattice',
   pace: 0.5,
-  weight: { backdrop: { dark: 0.8, light: 0.7 }, art: { dark: 1, light: 0.9 } },
+  weight: { backdrop: { dark: 0.6, light: 0.65 }, art: { dark: 1, light: 0.9 } },
   sample: (o) => {
     const rng = seeded(o.seed);
     const pitch = lerp(150, 64, o.density);

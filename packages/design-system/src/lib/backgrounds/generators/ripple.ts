@@ -10,7 +10,7 @@ export const rippleBackground = defineBackground({
   family: 'field',
   pace: 0.6,
   strokeWidth: 1,
-  weight: { backdrop: { dark: 0.9, light: 0.9 }, art: { dark: 1, light: 1 } },
+  weight: { backdrop: { dark: 1, light: 1 }, art: { dark: 1, light: 1 } },
   sample: (o) => {
     const rng = seeded(o.seed);
     const gap = lerp(38, 20, o.density);

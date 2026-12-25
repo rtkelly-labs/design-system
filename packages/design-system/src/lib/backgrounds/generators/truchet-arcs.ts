@@ -12,7 +12,7 @@ export const truchetArcsBackground = defineBackground({
   description: 'Triple-line ribbons looping across the frame, rerouted as tiles turn.',
   family: 'lattice',
   pace: 0.5,
-  weight: { backdrop: { dark: 0.8, light: 0.8 }, art: { dark: 1, light: 1 } },
+  weight: { backdrop: { dark: 1, light: 1 }, art: { dark: 1, light: 1 } },
   sample: (o) => tileField(o, tileSize(o.density), 0, 0.05 + o.density * 0.06),
   draw: (pen, tiles, t, o) => {
     const size = tileSize(o.density);

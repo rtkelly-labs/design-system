@@ -21,7 +21,7 @@ export const ridgelineBackground = defineBackground({
   family: 'terrain',
   pace: 0.15,
   density: 0.55,
-  weight: { backdrop: { dark: 1, light: 1 }, art: { dark: 1, light: 1 } },
+  weight: { backdrop: { dark: 0.85, light: 0.85 }, art: { dark: 1, light: 1 } },
   sample: (o) => {
     const rng = seeded(o.seed);
     const count = Math.round(lerp(3, 8, o.density));

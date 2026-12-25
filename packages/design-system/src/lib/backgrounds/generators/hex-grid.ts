@@ -8,7 +8,7 @@ export const hexGridBackground = defineBackground({
   description: 'A honeycomb with light passing through it, cells opening as it comes.',
   family: 'lattice',
   pace: 0.7,
-  weight: { backdrop: { dark: 0.7, light: 0.6 }, art: { dark: 1, light: 0.7 } },
+  weight: { backdrop: { dark: 0.45, light: 0.5 }, art: { dark: 1, light: 0.7 } },
   sample: (o) => {
     const rng = seeded(o.seed);
     const phases = [rng(), rng()] as const;

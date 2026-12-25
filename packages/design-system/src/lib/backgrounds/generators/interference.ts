@@ -7,7 +7,7 @@ export const interferenceBackground = defineBackground({
   description: 'Rings spreading from two points. The bands between them belong to neither.',
   family: 'field',
   pace: 0.5,
-  weight: { backdrop: { dark: 0.9, light: 0.9 }, art: { dark: 1, light: 1 } },
+  weight: { backdrop: { dark: 1, light: 1 }, art: { dark: 1, light: 1 } },
   sample: (o) => {
     const rng = seeded(o.seed);
     const gap = lerp(34, 13, o.density);

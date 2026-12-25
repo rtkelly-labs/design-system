@@ -13,7 +13,7 @@ export const truchetMirrorBackground = defineBackground({
   description: 'One small block of arcs mirrored both ways, so the lines close into ornaments.',
   family: 'lattice',
   pace: 0.4,
-  weight: { backdrop: { dark: 0.8, light: 0.8 }, art: { dark: 1, light: 1 } },
+  weight: { backdrop: { dark: 1, light: 1 }, art: { dark: 1, light: 1 } },
   sample: (o) => {
     const rng = seeded(o.seed + 1409);
     const block = Array.from({ length: BLOCK * BLOCK }, () => ({

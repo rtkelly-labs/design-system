@@ -12,7 +12,7 @@ export const brockmannArcsBackground = defineBackground({
   description: 'A few great arcs, each band twice the last, set off-centre like the concert posters.',
   family: 'radial',
   pace: 0.35,
-  weight: { backdrop: { dark: 0.6, light: 0.5 }, art: { dark: 1, light: 1 } },
+  weight: { backdrop: { dark: 0.3, light: 0.35 }, art: { dark: 1, light: 1 } },
   sample: (o) => {
     const rng = seeded(o.seed);
     const bands = Math.round(lerp(4, 6, o.density));

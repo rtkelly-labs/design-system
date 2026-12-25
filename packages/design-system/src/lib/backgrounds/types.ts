@@ -64,7 +64,11 @@ export interface PolarityWeight {
 }
 
 export interface BackgroundWeights {
-  /** Quiet enough for body text to stay readable wherever a word lands. */
+  /**
+   * Behind text. Measured and not chosen: from how far the marks stand off the
+   * bare ground and how much of the frame they cover, so that a full field and a
+   * few fine lines come out as loud as each other. `pnpm backgrounds:calibrate` writes it.
+   */
   backdrop: PolarityWeight;
   /** Shown for its own sake, with nothing to read on top. */
   art: PolarityWeight;

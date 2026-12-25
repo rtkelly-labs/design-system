@@ -8,7 +8,7 @@ export const spiralDotsBackground = defineBackground({
   description: 'Fat marks on the golden angle, strung along spiral arms.',
   family: 'radial',
   pace: 0.35,
-  weight: { backdrop: { dark: 0.6, light: 0.6 }, art: { dark: 1, light: 1 } },
+  weight: { backdrop: { dark: 0.7, light: 0.75 }, art: { dark: 1, light: 1 } },
   sample: (o) => {
     const rng = seeded(o.seed);
     const [cx, cy] = centre(o);

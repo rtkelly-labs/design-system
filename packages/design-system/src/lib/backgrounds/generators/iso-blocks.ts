@@ -9,7 +9,7 @@ export const isoBlocksBackground = defineBackground({
   family: 'isometric',
   pace: 0.4,
   strokeWidth: 1.2,
-  weight: { backdrop: { dark: 0.8, light: 0.7 }, art: { dark: 1, light: 0.85 } },
+  weight: { backdrop: { dark: 0.55, light: 0.55 }, art: { dark: 1, light: 0.85 } },
   sample: (o) => {
     const rng = seeded(o.seed);
     const cell = isoCell(lerp(100, 54, o.density));

@@ -24,6 +24,11 @@ export interface GeneratedBackgroundProps extends Omit<HTMLAttributes<HTMLDivEle
    * background with nothing on top of it.
    */
   use?: 'backdrop' | 'art';
+  /**
+   * Multiplies the background's own default brightness (default 1). Each has one for dark and one
+   * for light, set by how strong its marks are and how much of the frame they cover.
+   */
+  brightness?: number;
   /** Play the loop. Without it the background is a still that needs no script. */
   animated?: boolean;
   /** Hold the frame it is on. Motion that lasts needs a control that sets this. */
@@ -54,6 +59,7 @@ export const GeneratedBackground = forwardRef<HTMLDivElement, GeneratedBackgroun
     accentTo = accent,
     ground = 'base',
     use = 'backdrop',
+    brightness = 1,
     animated = false,
     paused = false,
     loopSeconds = 12,
@@ -79,8 +85,8 @@ export const GeneratedBackground = forwardRef<HTMLDivElement, GeneratedBackgroun
       )}
       style={
         {
-          '--background-dark': weight.dark,
-          '--background-light': weight.light,
+          '--background-dark': Math.min(1, weight.dark * brightness),
+          '--background-light': Math.min(1, weight.light * brightness),
           // Nothing here has text or an outline. These are how the canvas reads the Roles once they resolve.
           color: roles.from,
           textDecorationColor: roles.to,

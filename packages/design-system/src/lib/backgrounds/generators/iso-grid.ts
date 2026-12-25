@@ -7,7 +7,7 @@ export const isoGridBackground = defineBackground({
   description: 'An isometric floor with packets running along its lanes, a tile at a time.',
   family: 'isometric',
   pace: 0.5,
-  weight: { backdrop: { dark: 0.9, light: 0.8 }, art: { dark: 1, light: 0.9 } },
+  weight: { backdrop: { dark: 0.95, light: 1 }, art: { dark: 1, light: 0.9 } },
   sample: (o) => {
     const rng = seeded(o.seed);
     const width = lerp(112, 48, o.density);
