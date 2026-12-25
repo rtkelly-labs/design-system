@@ -22,9 +22,10 @@ class PathData implements Trace {
     const r = n(radius);
     if (Math.abs(end - start) >= TAU - 1e-9) {
       // One arc command cannot close a circle: its ends coincide and it draws nothing.
-      const mx = n(x - Math.cos(start) * radius);
-      const my = n(y - Math.sin(start) * radius);
-      this.d += `A${r} ${r} 0 1 1 ${mx} ${my}A${r} ${r} 0 1 1 ${n(x + Math.cos(start) * radius)} ${n(y + Math.sin(start) * radius)}`;
+      // Two halves, there and back, written from where the pen already is.
+      const dx = n(-2 * Math.cos(start) * radius);
+      const dy = n(-2 * Math.sin(start) * radius);
+      this.d += `a${r} ${r} 0 1 1 ${dx} ${dy}a${r} ${r} 0 1 1 ${-dx || 0} ${-dy || 0}`;
       return;
     }
     const swept = (((counterclockwise ? start - end : end - start) % TAU) + TAU) % TAU;

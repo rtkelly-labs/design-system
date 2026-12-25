@@ -46,9 +46,12 @@ export const wave = (u: number, t: number, k: number, m: number): number =>
 
 /* Noise. Walk it round a circle and it closes the loop without repeating across the frame. */
 
+/** Whole-number arithmetic only: `Math.sin` may differ in its last digits between engines, and a hash magnifies that. */
 const hash = (x: number, y: number, seed: number): number => {
-  const n = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
-  return n - Math.floor(n);
+  let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(seed, 1440662683);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h = Math.imul(h ^ (h >>> 16), 2246822519);
+  return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
 };
 
 const ease = (v: number): number => v * v * (3 - 2 * v);
