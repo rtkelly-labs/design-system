@@ -1,0 +1,84 @@
+/**
+ * The pen that writes markup: a still that renders on a server, needs no
+ * script, and takes its colours from the Level around it.
+ */
+
+import { TAU } from './kit';
+import { ALPHA_STEPS, TONE_STEPS, type InkRoles, rampColour, faceColour, step } from './ink';
+import type { Background, Pen, SceneOptions, Trace } from './types';
+
+/** A tenth of a frame unit is under a device pixel at any size a background is shown. */
+const n = (v: number): number => Math.round(v * 10) / 10;
+
+class PathData implements Trace {
+  d = '';
+  moveTo(x: number, y: number): void {
+    this.d += `M${n(x)} ${n(y)}`;
+  }
+  lineTo(x: number, y: number): void {
+    this.d += `L${n(x)} ${n(y)}`;
+  }
+  arc(x: number, y: number, radius: number, start: number, end: number, counterclockwise = false): void {
+    const r = n(radius);
+    if (Math.abs(end - start) >= TAU - 1e-9) {
+      // One arc command cannot close a circle: its ends coincide and it draws nothing.
+      const mx = n(x - Math.cos(start) * radius);
+      const my = n(y - Math.sin(start) * radius);
+      this.d += `A${r} ${r} 0 1 1 ${mx} ${my}A${r} ${r} 0 1 1 ${n(x + Math.cos(start) * radius)} ${n(y + Math.sin(start) * radius)}`;
+      return;
+    }
+    const swept = (((counterclockwise ? start - end : end - start) % TAU) + TAU) % TAU;
+    this.d += `A${r} ${r} 0 ${swept > Math.PI ? 1 : 0} ${counterclockwise ? 0 : 1} ${n(x + Math.cos(end) * radius)} ${n(y + Math.sin(end) * radius)}`;
+  }
+  closePath(): void {
+    this.d += 'Z';
+  }
+}
+
+class SvgPen implements Pen {
+  private out = '';
+  private style = '';
+  private path = new PathData();
+
+  constructor(private readonly roles: InkRoles) {}
+
+  private open(style: string): Trace {
+    if (style !== this.style) {
+      this.flush();
+      this.style = style;
+    }
+    return this.path;
+  }
+
+  private flush(): void {
+    if (this.path.d) this.out += `<path ${this.style} d="${this.path.d}"/>`;
+    this.path = new PathData();
+  }
+
+  stroke(tone: number, alpha: number, width: number, cap: 'butt' | 'round' = 'butt'): Trace {
+    const colour = rampColour(this.roles, step(tone, TONE_STEPS));
+    return this.open(
+      `fill="none" stroke="${colour}" stroke-opacity="${step(alpha, ALPHA_STEPS)}" stroke-width="${n(width)}"${cap === 'round' ? ' stroke-linecap="round"' : ''}`,
+    );
+  }
+
+  fill(tone: number, alpha: number): Trace {
+    return this.open(`fill="${rampColour(this.roles, step(tone, TONE_STEPS))}" fill-opacity="${step(alpha, ALPHA_STEPS)}"`);
+  }
+
+  face(tone: number, tint: number): Trace {
+    return this.open(`fill="${faceColour(this.roles, step(tone, TONE_STEPS), step(tint, ALPHA_STEPS))}"`);
+  }
+
+  finish(): string {
+    this.flush();
+    return this.out;
+  }
+}
+
+/** The marks of one frame, as the inside of an `<svg>`. */
+export function svgMarks(background: Background, options: SceneOptions, roles: InkRoles, t = 0): string {
+  const pen = new SvgPen(roles);
+  background.draw(pen, background.sample(options), t, options);
+  return pen.finish();
+}
