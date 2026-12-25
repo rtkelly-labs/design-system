@@ -119,7 +119,8 @@ action is applied twice: to the rendered component through Testing Library,
 and to a plain-data model. After every step the test checks that the DOM says
 what the model says. A failure shrinks to the shortest sequence that still
 fails and prints it, so it reads as a reproduction rather than a seed.
-`FilterBar` and `Menu` have one.
+`FilterBar` and `Menu` have one, and
+`useRovingFocus` has one that runs against every component built on it.
 
 Write one when a component is a state machine the example tests can only
 sample: several keys, an edit mode, controlled and uncontrolled ownership.

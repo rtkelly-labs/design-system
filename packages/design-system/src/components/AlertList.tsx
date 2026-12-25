@@ -1,6 +1,8 @@
 'use client';
 
-import { forwardRef, useCallback, useEffect, useMemo, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
+import { forwardRef, useMemo, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
+import { useControllableState } from '../hooks/useControllableState';
+import { useRovingFocus } from '../hooks/useRovingFocus';
 import { cn, recipe } from '../lib/recipe';
 import { formatRangeDuration } from '../lib/timeRange';
 import { severityAccent, type AlertSeverity, type AlertState } from '../lib/severity';
@@ -102,17 +104,6 @@ const alertList = recipe({
   },
 });
 
-/** A value that is controlled when the prop is defined, and owned here otherwise. */
-function useControllable<T>(value: T | undefined, initial: T, onChange?: (next: T) => void): [T, (next: T) => void] {
-  const [owned, setOwned] = useState(initial);
-  const current = value === undefined ? owned : value;
-  const set = useCallback((next: T) => {
-    if (value === undefined) setOwned(next);
-    onChange?.(next);
-  }, [value, onChange]);
-  return [current, set];
-}
-
 export interface AlertListProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSelect'> {
   /** The alerts, in any order; the list sorts them by state, severity and age. */
   alerts: readonly Alert[];
@@ -179,12 +170,12 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
   },
   ref,
 ) {
-  const [stateFilter, setStateFilter] = useControllable<readonly AlertState[]>(
+  const [stateFilter, setStateFilter] = useControllableState<readonly AlertState[]>(
     stateFilterProp,
     defaultStateFilter,
     onStateFilterChange as ((states: readonly AlertState[]) => void) | undefined,
   );
-  const [selectedId, setSelectedId] = useControllable<string | null>(selectedProp, defaultSelectedId ?? null, onSelectedChange);
+  const [selectedId, setSelectedId] = useControllableState<string | null>(selectedProp, defaultSelectedId ?? null, onSelectedChange);
   const selectable = selectedProp !== undefined || defaultSelectedId !== undefined || onSelectedChange !== undefined;
 
   const sorted = useMemo(() => sortAlerts(alerts), [alerts]);
@@ -199,25 +190,7 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
   );
 
   // Roving tabindex over the select buttons.
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const focusId = rows.some((row) => row.id === activeId) ? activeId : (rows.find((row) => row.id === selectedId) ?? rows[0])?.id ?? null;
-  const buttonRefs = useRef(new Map<string, HTMLButtonElement>());
-  const pendingFocus = useRef(false);
-  useEffect(() => {
-    if (!pendingFocus.current || !focusId) return;
-    pendingFocus.current = false;
-    buttonRefs.current.get(focusId)?.focus();
-  }, [focusId]);
-  const moveTo = (id: string | undefined) => {
-    if (!id) return;
-    setActiveId(id);
-    // Focus a rendered row now. Only a row that is not rendered yet waits for
-    // the effect: a flag left set by a key press that did not move would fire
-    // on the next unrelated change of `focusId` and pull focus from elsewhere.
-    const node = buttonRefs.current.get(id);
-    if (node) node.focus();
-    else pendingFocus.current = true;
-  };
+  const { tabStop, moveTo, itemProps } = useRovingFocus<HTMLButtonElement>((activeId) => rows.some((row) => row.id === activeId) ? activeId : (rows.find((row) => row.id === selectedId) ?? rows[0])?.id ?? null);
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, id: string) => {
     const index = rows.findIndex((row) => row.id === id);
     switch (event.key) {
@@ -309,12 +282,11 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
               >
                 {selectable ? (
                   <button
-                    ref={(node) => { if (node) buttonRefs.current.set(alert.id, node); else buttonRefs.current.delete(alert.id); }}
+                    {...itemProps(alert.id)}
+                    tabIndex={alert.id === tabStop ? 0 : -1}
                     type="button"
                     data-slot="alert-list-select"
                     aria-pressed={selected}
-                    tabIndex={alert.id === focusId ? 0 : -1}
-                    onFocus={() => setActiveId(alert.id)}
                     onClick={() => setSelectedId(alert.id)}
                     onKeyDown={(event) => onKeyDown(event, alert.id)}
                     className={styles.main({ selectable: true, selected })}
