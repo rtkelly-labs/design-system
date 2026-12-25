@@ -12,6 +12,7 @@ import {
   useState,
 } from 'react';
 import type { ElementType, HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, SlidersHorizontal } from 'lucide-react';
 import { accentFillClass } from '../lib/accentClasses';
 import { cn, recipe } from '../lib/recipe';
@@ -121,16 +122,27 @@ export interface IndexShellGroup {
   searchOnly?: boolean;
 }
 
-function isSection(item: IndexShellItem): item is IndexShellSection {
+/** Something a page can do, listed in its `ShellPanel` beside the places it links to. */
+export interface ShellPanelAction extends Omit<IndexShellPage, 'href'> {
+  /** Called once the index has closed and the page can take focus again. */
+  onSelect: () => void;
+}
+
+/** An entry in a `ShellPanel`: somewhere to go, or something to do. */
+export type ShellPanelItem = IndexShellPage | ShellPanelAction;
+
+const isAction = (item: IndexShellItem | ShellPanelItem): item is ShellPanelAction => 'onSelect' in item;
+
+function isSection(item: IndexShellItem | ShellPanelItem): item is IndexShellSection {
   return ('items' in item && item.items !== undefined) || ('overview' in item && item.overview != null);
 }
 
-const pagesOf = (item: IndexShellItem): readonly IndexShellPage[] => ('items' in item && item.items) || [];
+const pagesOf = (item: IndexShellItem | ShellPanelItem): readonly IndexShellPage[] => ('items' in item && item.items) || [];
 
 // A word finds an entry by any part of its label, or by the start of a word in
 // its group, its description or its keywords. Starts only, there: "est" should
 // find Estate and not every entry whose keywords mention "requests".
-function finds(word: string, item: IndexShellItem, group = ''): boolean {
+function finds(word: string, item: IndexShellItem | ShellPanelItem, group = ''): boolean {
   if (item.label.toLowerCase().includes(word)) return true;
   const starts = `${group} ${item.description ?? ''} ${item.keywords ?? ''}`.toLowerCase().split(/[\s/]+/);
   return starts.some((start) => start.startsWith(word));
@@ -139,9 +151,11 @@ function finds(word: string, item: IndexShellItem, group = ''): boolean {
 // A page inside a section may be asked for by its group's and its section's
 // names as well, "machine presses queue", but those alone find the section and
 // not everything in it.
-function findsInside(words: readonly string[], page: IndexShellPage, section: IndexShellItem, group: string): boolean {
+function findsInside(words: readonly string[], page: IndexShellPage, section: IndexShellItem | ShellPanelItem, group: string): boolean {
   return words.some((word) => finds(word, page)) && words.every((word) => finds(word, page) || finds(word, section, group));
 }
+
+const NO_ITEMS: readonly ShellPanelItem[] = [];
 
 const ACCENTS: readonly IndexShellAccent[] = ['primary', 'secondary', 'tertiary'];
 
@@ -211,6 +225,8 @@ const shell = recipe({
       'min-w-0 flex-1 border-2 midnight:bg-current '
       + 'sketch:bg-[repeating-linear-gradient(135deg,currentColor_0_2px,transparent_2px_8px)]',
     list: 'm-0 list-none p-0',
+    // A page's own content, on the line its entries' labels start on.
+    panel: 'px-3 py-2 text-base',
     entry:
       'flex min-h-11 w-full items-baseline gap-3 border-0 bg-transparent px-3 py-1 text-left font-display text-2xl font-bold '
       + 'cursor-pointer text-content-primary no-underline hover:text-content-inverse! focus-visible:text-content-inverse!',
@@ -289,6 +305,55 @@ const shell = recipe({
   ],
 });
 
+/** What a `ShellPanel` gives the shell. The content stays the page's, drawn through a portal into `setHost`'s element. */
+interface Panel {
+  label: string;
+  items: readonly ShellPanelItem[];
+  accent?: IndexShellAccent;
+  hasContent: boolean;
+  setHost: (host: HTMLElement | null) => void;
+}
+
+// Two contexts, because this one never changes: a panel that adds itself must
+// not be rendered again by the shell taking it in.
+const PanelsContext = createContext<{ put: (id: string, panel: Panel) => void; remove: (id: string) => void } | null>(null);
+
+/** The shell a component is inside. */
+export interface IndexShellState {
+  /** Whether the index is showing. */
+  open: boolean;
+  /** Show or put away the index. */
+  setOpen: (open: boolean) => void;
+  /** The colour of the current page's group. */
+  accent: IndexShellAccent;
+}
+
+const ShellContext = createContext<IndexShellState | null>(null);
+
+// Its value changes only with what is in it. A page that reads it and adds a
+// panel would otherwise be drawn again by its own panel arriving, for ever.
+function ShellState({ open, setOpen, accent, children }: IndexShellState & { children: ReactNode }) {
+  const value = useMemo(() => ({ open, setOpen, accent }), [open, setOpen, accent]);
+  return <ShellContext.Provider value={value}>{children}</ShellContext.Provider>;
+}
+
+/**
+ * The `IndexShell` around a component, or `null` outside one. For content in a
+ * `ShellPanel` that closes the index when it is done with, for a page's own
+ * button that opens it, and for a chart that wears the section's colour.
+ */
+export function useIndexShell(): IndexShellState | null {
+  return useContext(ShellContext);
+}
+
+/** A group as the index draws it: the application's, or a panel a page added. */
+interface DrawnGroup extends Omit<IndexShellGroup, 'items' | 'accent'> {
+  key: string;
+  accent: IndexShellAccent;
+  items: readonly (IndexShellItem | ShellPanelItem)[];
+  panel?: Panel;
+}
+
 export interface IndexShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'className'> {
   /**
    * What the index is called — "Rig menu". The accessible name of the corner
@@ -331,7 +396,7 @@ export interface IndexShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
    * what is needed by `item.id`; return `null` for nothing. Keep it to text and
    * marks, because the entry around it is a link.
    */
-  renderDetail?: (item: IndexShellItem) => ReactNode;
+  renderDetail?: (item: IndexShellItem | ShellPanelItem) => ReactNode;
   /** The search field's prompt. */
   searchPlaceholder?: string;
   /** Whether the index is showing, controlled. Leave it unset and the shell keeps its own state. */
@@ -518,6 +583,11 @@ function FooterCorner({ settings, facts, always }: FooterProps & { always: boole
  * index with its landing page: the way back, its title, its pages, and
  * whatever the application adds. One level only.
  *
+ * ## A page adds to it
+ *
+ * `groups` is the application's, given once. A `ShellPanel` anywhere in the
+ * page adds that page's own entries and content while it is mounted.
+ *
  * Reach for `AppShell` instead when navigation should always be visible.
  *
  * @example
@@ -625,10 +695,38 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     lastActive.current = activeId;
   }, [activeId, setOpen]);
 
+  // What the page being shown adds. In the order they were added, however often one changes.
+  const [panels, setPanels] = useState<ReadonlyMap<string, Panel>>(() => new Map());
+  const registry = useMemo(() => ({
+    put: (key: string, panel: Panel) => setPanels((now) => new Map(now).set(key, panel)),
+    remove: (key: string) => setPanels((now) => {
+      const next = new Map(now);
+      next.delete(key);
+      return next;
+    }),
+  }), []);
+  // An action runs after the effect above has put the index away, so it can
+  // move focus into the page or open a dialog over it.
+  const [chosen, setChosen] = useState<{ run: () => void } | null>(null);
+  useEffect(() => chosen?.run(), [chosen]);
+
   const words = text.toLowerCase().split(/\s+/).filter(Boolean);
   const searching = words.length > 0;
+  const coloured = groups.map((group, index): DrawnGroup & { items: readonly IndexShellItem[] } => (
+    { ...group, key: group.label, accent: group.accent ?? ACCENTS[index % ACCENTS.length] ?? 'primary' }
+  ));
+  const holds = (item: IndexShellItem | ShellPanelItem) => pagesOf(item).some((page) => page.id === activeId);
+  const here = coloured.find((group) => group.items.some((item) => item.id === activeId || holds(item)));
+  const active = here?.items.flatMap((item) => [item, ...pagesOf(item)]).find((item) => item.id === activeId);
+  // The colour of where you are.
+  const accent = here?.accent ?? 'primary';
+  // The page's own come first: they are about what is being looked at.
+  const listed: DrawnGroup[] = [
+    ...[...panels].map(([key, panel]) => ({ key, label: panel.label, items: panel.items, accent: panel.accent ?? accent, panel })),
+    ...coloured,
+  ];
   const matches = searching
-    ? groups.flatMap((group) => group.items.flatMap((item): IndexShellItem[] => [
+    ? listed.flatMap((group) => group.items.flatMap((item): (IndexShellItem | ShellPanelItem)[] => [
       ...(words.every((word) => finds(word, item, group.label)) ? [item] : []),
       ...pagesOf(item).filter((page) => findsInside(words, page, item, group.label)),
     ]))
@@ -636,26 +734,20 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
   const matched = new Set(matches.map((item) => item.id));
   // Every listed group stays where it is while searching; what does not match
   // dims. Only a group that was never listed joins in.
-  const coloured = groups.map((group, index) => ({ ...group, accent: group.accent ?? ACCENTS[index % ACCENTS.length] }));
-  const shown = coloured
+  const shown = listed
     .map((group) => (group.searchOnly
       ? { ...group, items: group.items.filter((item) => [item, ...pagesOf(item)].some((one) => matched.has(one.id))) }
       : group))
-    .filter((group) => group.items.length > 0);
-  const holds = (item: IndexShellItem) => pagesOf(item).some((page) => page.id === activeId);
-  const here = coloured.find((group) => group.items.some((item) => item.id === activeId || holds(item)));
-  const active = here?.items.flatMap((item) => [item, ...pagesOf(item)]).find((item) => item.id === activeId);
-  // The colour of where you are.
-  const accent = here?.accent ?? 'primary';
+    .filter((group) => group.items.length > 0 || group.panel?.hasContent);
   const styles = shell({ open, accent });
   const hasFooter = settings.length + facts.length > 0;
 
-  const foundState = (item: IndexShellItem) => {
+  const foundState = (item: IndexShellItem | ShellPanelItem) => {
     if (!searching) return undefined;
     if (item.id === matches[0]?.id) return 'first' as const;
     return matched.has(item.id) ? ('yes' as const) : ('no' as const);
   };
-  const detailOf = (item: IndexShellItem) => {
+  const detailOf = (item: IndexShellItem | ShellPanelItem) => {
     const content = renderDetail ? renderDetail(item) : show.includes('status') ? item.note : undefined;
     if (content == null || content === false) return null;
     const chip = !renderDetail && item.noteIntent && [styles.chip(), accentFillClass(item.noteIntent)];
@@ -698,7 +790,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     .find(({ section }) => section.id === inside);
 
   // A page is a link. A section is a button to its landing page, whatever else is showing.
-  const renderEntry = (group: IndexShellGroup, item: IndexShellItem, siblings: readonly IndexShellItem[]) => {
+  const renderEntry = (group: DrawnGroup, item: IndexShellItem | ShellPanelItem, siblings: DrawnGroup['items']) => {
     const found = foundState(item);
     const steps = isSection(item);
     // What needs acting on inside a section shows on the section, or stepping past it would hide it.
@@ -730,6 +822,20 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
       tabIndex: found === 'no' ? -1 : undefined,
       className: shell({ open, found, accent: group.accent }).entry(),
     };
+    if (isAction(item)) {
+      return (
+        <button
+          type="button"
+          onClick={() => {
+            setOpen(false);
+            setChosen({ run: item.onSelect });
+          }}
+          {...shared}
+        >
+          {content}
+        </button>
+      );
+    }
     return isSection(item) ? (
       <button
         type="button"
@@ -836,7 +942,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
           <nav ref={nav} data-slot="index-shell-nav" aria-label={label} className={styles.nav()} onKeyDown={onKeyDown}>
             {shown.map((group) => (
               <section
-                key={group.label}
+                key={group.key}
                 aria-label={group.label}
                 className={styles.group({ class: group.searchOnly && 'sm:col-span-full' })}
               >
@@ -844,7 +950,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
                   <h2 data-slot="index-shell-group" className={shell({ open, accent: group.accent }).heading()}>{group.label}</h2>
                   <span aria-hidden="true" className={shell({ open, accent: group.accent }).hatch()} />
                 </div>
-                <ul className={styles.list()}>
+                {group.items.length > 0 && <ul className={styles.list()}>
                   {group.items.map((item) => {
                     const found = pagesOf(item).filter((page) => matched.has(page.id));
                     return (
@@ -858,7 +964,8 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
                       </li>
                     );
                   })}
-                </ul>
+                </ul>}
+                {group.panel?.hasContent && <div ref={group.panel.setHost} className={styles.panel()} />}
               </section>
             ))}
           </nav>
@@ -872,7 +979,9 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
 
       <div ref={sheet} data-slot="index-shell-sheet" className={styles.sheet()}>
         <div aria-hidden="true" className={styles.edge()} />
-        {children}
+        <PanelsContext.Provider value={registry}>
+          <ShellState open={open} setOpen={setOpen} accent={accent}>{children}</ShellState>
+        </PanelsContext.Provider>
       </div>
       {/* The page itself is the way back. The keyboard has Escape and the corner, so this is no tab stop. */}
       {open && (
@@ -1055,4 +1164,65 @@ export const ShellPageTitle = forwardRef<HTMLElement, ShellPageTitleProps>(funct
       {context.actions != null && <div data-slot="shell-page-actions" className={styles.actions()}>{context.actions}</div>}
     </header>
   );
+});
+
+export interface ShellPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 'className'> {
+  /** The panel's heading: "This order", "On this page". Its entries are found by it too. */
+  label: string;
+  /**
+   * Places to go and things to do, drawn and searched as every other entry is.
+   * An `id` must not be one the index already has.
+   */
+  items?: readonly ShellPanelItem[];
+  /** The heading's colour. The current group's, unless it is set. */
+  accent?: IndexShellAccent;
+  /**
+   * Anything else, under the entries. It is part of the page: it has the page's
+   * context, and is gone with it. It is taken down while a section is stepped
+   * into, so keep in the page any state that must outlive that.
+   */
+  children?: ReactNode;
+  /** Merged into the content's classes. */
+  className?: string;
+}
+
+/**
+ * What one page adds to the index of an `IndexShell`.
+ *
+ * Render it anywhere inside the page, or in a feature the page uses. It draws
+ * nothing there; while it is mounted, a panel with its heading, entries and
+ * content is at the top of the index. The frame is the shell's, so what a page
+ * adds looks as though it belongs. Outside a shell it draws nothing at all, so
+ * a feature that has one can be used anywhere.
+ *
+ * @example
+ * ```tsx
+ * <ShellPage title="Order 2041">
+ *   <ShellPanel
+ *     label="This order"
+ *     items={[
+ *       { id: 'proof', label: 'Proof', href: '#proof' },
+ *       { id: 'reprint', label: 'Print again', onSelect: reprint },
+ *     ]}
+ *   />
+ *   …
+ * </ShellPage>
+ * ```
+ */
+export const ShellPanel = forwardRef<HTMLDivElement, ShellPanelProps>(function ShellPanel(
+  { label, items = NO_ITEMS, accent, children, className, ...props },
+  ref,
+) {
+  const id = useId();
+  const panels = useContext(PanelsContext);
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  const hasContent = children != null && children !== false;
+
+  useEffect(() => panels?.put(id, { label, items, accent, hasContent, setHost }), [panels, id, label, items, accent, hasContent]);
+  // Apart from the effect above, so a panel that changes keeps its place.
+  useEffect(() => () => panels?.remove(id), [panels, id]);
+
+  return host && hasContent
+    ? createPortal(<div ref={ref} data-slot="shell-panel" className={cn('min-w-0', className)} {...props}>{children}</div>, host)
+    : null;
 });
