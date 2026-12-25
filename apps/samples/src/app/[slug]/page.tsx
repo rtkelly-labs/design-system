@@ -32,16 +32,23 @@ export default async function Page({ params }: Params) {
       key={sample.slug}
       data-chrome="bar"
       className={
-        'flex h-full flex-col bg-surface-base text-content-primary print:block print:h-auto print:overflow-visible '
+        'flex h-full flex-col overflow-hidden bg-surface-base text-content-primary print:block print:h-auto print:overflow-visible '
         + (sample.fullHeight
-          ? 'overflow-hidden [[data-embed]_&]:h-dvh'
-          : 'overflow-y-auto [[data-embed]_&]:block [[data-embed]_&]:h-auto [[data-embed]_&]:min-h-screen [[data-embed]_&]:overflow-visible')
+          ? '[[data-embed]_&]:h-dvh'
+          : '[[data-embed]_&]:block [[data-embed]_&]:h-auto [[data-embed]_&]:min-h-screen [[data-embed]_&]:overflow-visible')
       }
     >
       <div className="flex h-14 shrink-0 items-center border-b-2 border-edge-strong pr-6 pl-16 print:hidden [[data-embed]_&]:hidden">
         <span className="truncate font-display text-xl font-bold">{sample.title}</span>
       </div>
-      <div className={sample.fullHeight ? 'min-h-0 flex-1 print:block' : 'shrink-0'}>
+      {/* The scroller is under the bar, not round it: the corner control stays put, and the sample must not pass beneath it. */}
+      <div
+        className={
+          sample.fullHeight
+            ? 'min-h-0 flex-1 print:block'
+            : 'min-h-0 flex-1 overflow-y-auto print:overflow-visible [[data-embed]_&]:overflow-visible'
+        }
+      >
         <SamplePage slug={sample.slug} />
       </div>
     </div>
