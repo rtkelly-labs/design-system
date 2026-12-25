@@ -12,9 +12,7 @@
  */
 
 import { cleanup, render } from '@testing-library/react';
-import { StrictMode, act } from 'react';
-import { hydrateRoot } from 'react-dom/client';
-import type { Root } from 'react-dom/client';
+import { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { Frame, subjects } from './subjects';
@@ -122,7 +120,7 @@ function broken(subject: Subject): { rules: Rule[]; said: string[] } {
   const classes = [...(classed?.classList ?? [])];
   if (!(node instanceof Element)) rules.push('ref');
   if (!spread) rules.push('props');
-  if (classes.filter(isPadding).length !== 1) rules.push('className');
+  if (classes.filter(isPadding).join() !== 'p-[13px]') rules.push('className');
   if (!styled) rules.push('style');
   if (new Set([node, spread, classed, styled].filter(Boolean)).size > 1) rules.push('one root');
   if (said.length) rules.push('quiet');
@@ -131,14 +129,15 @@ function broken(subject: Subject): { rules: Rule[]; said: string[] } {
   const container = document.body.appendChild(document.createElement('div'));
   const element = <Frame><Component {...props} data-conformance="" /></Frame>;
   container.innerHTML = renderToString(element);
+  // React reports a mismatch it recovers from here, and one it leaves, such as an attribute, to the console.
   const mismatches: unknown[] = [];
-  let root: Root | undefined;
-  act(() => { root = hydrateRoot(container, element, { onRecoverableError: (error) => mismatches.push(error) }); });
-  if (mismatches.length) rules.push('hydrates');
+  const saidBefore = said.length;
+  render(element, { container, hydrate: true, onRecoverableError: (error) => mismatches.push(error) });
+  if (mismatches.length || said.length > saidBefore) rules.push('hydrates');
   said.push(...mismatches.map(String));
   const own = [...(document.querySelector('[data-conformance]')?.classList ?? [])].filter((name) => !isPadding(name));
   if (!rules.includes('className') && !own.every((name) => classes.includes(name))) rules.push('className');
-  act(() => root?.unmount());
+  cleanup();
   container.remove();
   return { rules, said };
 }
