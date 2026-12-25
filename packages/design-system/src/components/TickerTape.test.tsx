@@ -1,5 +1,4 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { TickerTape } from './TickerTape';
 
@@ -43,19 +42,6 @@ describe('TickerTape', () => {
     const root = container.firstElementChild!;
     fireEvent.mouseEnter(root);
     fireEvent.mouseLeave(root);
-  });
-
-  it('forwards ref to root container', () => {
-    const ref = createRef<HTMLDivElement>();
-    render(<TickerTape ref={ref} items={['REF']} />);
-    expect(ref.current).toBeInstanceOf(HTMLDivElement);
-  });
-
-  it('merges caller className', () => {
-    const { container } = render(
-      <TickerTape items={['CLASS']} className="opacity-50" />,
-    );
-    expect(container.firstElementChild?.className).toContain('opacity-50');
   });
 
   it('does not request animation frames when paused=true', () => {

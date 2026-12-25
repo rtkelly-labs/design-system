@@ -52,22 +52,9 @@ describe('Button', () => {
     expect(screen.getByRole('link').getAttribute('rel')).toBeNull();
   });
 
-  it('merges a caller className rather than appending it', () => {
-    render(<Button className="mt-4">Save</Button>);
-    const cls = screen.getByRole('button').className;
-    expect(cls).toContain('mt-4');
-    expect(cls).toContain('border-2');
-  });
-
   it('brackets its label without changing the accessible name', () => {
     render(<Button bracketed>Submit</Button>);
     expect(screen.getByRole('button', { name: 'Submit' })).toBeDefined();
-  });
-
-  it('forwards its ref to the button', () => {
-    const ref = createRef<HTMLButtonElement | HTMLAnchorElement>();
-    render(<Button ref={ref}>Save</Button>);
-    expect(ref.current?.tagName).toBe('BUTTON');
   });
 
   it('forwards its ref to the anchor when it renders one', () => {

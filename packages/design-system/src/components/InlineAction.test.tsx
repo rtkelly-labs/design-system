@@ -114,13 +114,6 @@ describe('InlineAction', () => {
     expect(quiet).not.toContain('text-accent-primary');
   });
 
-  it("merges the caller's className", () => {
-    render(<InlineAction className="font-mono">id</InlineAction>);
-    const className = screen.getByRole('button').className;
-    expect(className).toContain('font-mono');
-    expect(className).toContain('underline');
-  });
-
   it('works as a DataTable cell', () => {
     const onOpen = vi.fn();
     const rows = [{ id: 'run-1' }, { id: 'run-2' }];

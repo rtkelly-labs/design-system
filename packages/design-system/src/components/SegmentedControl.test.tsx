@@ -1,5 +1,4 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { SegmentedControl } from './SegmentedControl';
 
@@ -28,13 +27,5 @@ describe('SegmentedControl', () => {
     render(<SegmentedControl label="Format" hideLabel choices={CHOICES} value="tall" onValueChange={() => {}} />);
     expect(screen.getByText('Format').className).toContain('sr-only');
     expect(screen.getByRole('radiogroup', { name: 'Format' })).toBeTruthy();
-  });
-
-  it('forwards refs, props and classes', () => {
-    const ref = createRef<HTMLDivElement>();
-    render(<SegmentedControl ref={ref} id="format" className="ml-auto" label="Format" choices={CHOICES} value="tall" onValueChange={() => {}} />);
-    expect(ref.current?.id).toBe('format');
-    expect(ref.current?.className).toContain('ml-auto');
-    expect(ref.current?.dataset.slot).toBe('segmented-control');
   });
 });

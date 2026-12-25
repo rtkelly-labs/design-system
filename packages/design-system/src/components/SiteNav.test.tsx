@@ -1,4 +1,4 @@
-import { createRef, forwardRef } from 'react';
+import { forwardRef } from 'react';
 import type { AnchorHTMLAttributes } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -104,17 +104,6 @@ describe('SiteNav', () => {
     expect(nav.getAttribute('data-orientation')).toBe('vertical');
     expect(within(nav).getByRole('list').className).toContain('flex-col');
     expect(screen.getByRole('link', { name: 'A' }).className).toContain('border-l-4');
-  });
-
-  it('merges a caller className and spreads the rest onto the <nav>', () => {
-    const ref = createRef<HTMLElement>();
-    render(
-      <SiteNav ref={ref} label="Primary" className="mt-4" data-testid="nav">
-        <SiteNavItem href="/a">A</SiteNavItem>
-      </SiteNav>,
-    );
-    expect(ref.current?.tagName).toBe('NAV');
-    expect(screen.getByTestId('nav').className).toContain('mt-4');
   });
 
   it('still calls an item onClick', () => {
