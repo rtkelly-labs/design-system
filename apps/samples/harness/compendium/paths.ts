@@ -444,6 +444,29 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     ],
   },
   {
+    slug: 'backgrounds',
+    paths: [
+      {
+        id: 'default',
+        label: 'Behind text',
+        description: 'A background at the strength a page reads on, with its family below.',
+        kind: 'default',
+      },
+      {
+        id: 'art',
+        label: 'Full strength',
+        description: 'An isometric background as a picture, with its words on a panel.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('radio', { name: 'Isometric' }).click();
+          await page.getByRole('button', { name: 'Iso Terrain' }).click();
+          await page.getByRole('radio', { name: 'Full strength' }).click();
+          await page.getByRole('heading', { name: 'Iso Terrain' }).waitFor({ state: 'visible' });
+        },
+      },
+    ],
+  },
+  {
     slug: 'atomic-ladder',
     paths: [
       {

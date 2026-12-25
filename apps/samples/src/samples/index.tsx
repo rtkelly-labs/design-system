@@ -4,16 +4,19 @@ import type { ReactNode } from 'react';
 import {
   DEFAULT_PULL_REQUEST,
   DEFAULT_REVIEW_REPORT,
+  GeneratedBackground,
   ObservabilityConsole,
   PullRequestPage,
   ReviewReportPage,
   SaasLandingPage,
+  terrainMeshBackground,
 } from '@rtkelly-labs/design-system';
 import KanbanBoard from '@/apps/kanban/board';
 import InboxApp from '@/apps/inbox/app';
 import RepositorySettings from '@/apps/settings/repository-settings';
 import CalendarApp from '@/apps/calendar/app';
 import EditorWorkbench from '@/apps/editor/workbench';
+import BackgroundsApp from '@/apps/backgrounds/app';
 import AtomicLadder from '@/tiers/AtomicLadder';
 import { CardStage } from '@/cards/CardStage';
 
@@ -37,8 +40,13 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
   ),
   editor: () => <EditorWorkbench />,
   'landing-page': () => (
-    <main id="main-content" className="bg-surface-base text-content-primary">
-      <SaasLandingPage />
+    <main id="main-content" className="relative isolate bg-surface-base text-content-primary">
+      <div className="absolute inset-x-0 top-0 h-[44rem] mask-b-from-60%">
+        <GeneratedBackground background={terrainMeshBackground} />
+      </div>
+      <div className="relative">
+        <SaasLandingPage />
+      </div>
     </main>
   ),
   observability: () => <ObservabilityConsole />,
@@ -48,6 +56,11 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
     </main>
   ),
   'pull-request': () => <PullRequestPage id="main-content" pullRequest={DEFAULT_PULL_REQUEST} />,
+  backgrounds: () => (
+    <main id="main-content">
+      <BackgroundsApp />
+    </main>
+  ),
   'atomic-ladder': () => <AtomicLadder />,
   'card-palette': () => <CardStage card="palette" />,
   'card-type': () => <CardStage card="type" />,
