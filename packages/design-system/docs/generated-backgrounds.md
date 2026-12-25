@@ -22,3 +22,4 @@ background is a backdrop on Midnight, before and after.
 | `cell-mask` | Kept | Boxes with rounded corners stood in for discs, and in motion shrank to slivers. | Real discs, cut by the window, waxing and waning across the wall like phases of the moon. | 1.93% → 0% |
 | `node-network` | Kept | Orphan nodes, floating triangles and big holes. | One connected network with no crossings, and signals passing along it. | 0.13% → 0.1% |
 | `flow-field` | Kept | Bright quills fell at random, which hid the current they were meant to show. | Quills brighten and lengthen where the current runs strongest. | 2.04% → 0% |
+| `flow-lines` | Kept | Good, but chopped into dashes, and 482 strokes and 84 KB for it. | Each line is whole, with one pulse running along it. 3 strokes and 20 KB. | 1.51% → 0.51% |

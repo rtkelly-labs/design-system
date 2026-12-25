@@ -1,7 +1,8 @@
-import { chance, lerp, range, seeded, TAU } from '../kit';
+import { chance, intRange, lerp, range, seeded, TAU } from '../kit';
 import { defineBackground } from '../types';
 
-const SECTIONS = 7;
+/** Shortest line worth keeping, in steps. */
+const SHORTEST = 9;
 const MAX_STEPS = 90;
 
 export const flowLinesBackground = defineBackground({
@@ -9,7 +10,8 @@ export const flowLinesBackground = defineBackground({
   label: 'Flow Lines',
   description: 'Long streamlines with a pulse running along each.',
   family: 'field',
-  weight: { backdrop: { dark: 0.85, light: 0.85 }, art: { dark: 1, light: 1 } },
+  pace: 0.6,
+  weight: { backdrop: { dark: 1, light: 1 }, art: { dark: 1, light: 1 } },
   /** Traces each line once, stopping where it would crowd another. Only the pulse moves. */
   sample: (o) => {
     const rng = seeded(o.seed);
@@ -44,45 +46,53 @@ export const flowLinesBackground = defineBackground({
       }
       return points;
     };
-    const lines: { points: [number, number][]; hot: boolean; phase: number }[] = [];
+    const lines: { points: [number, number][]; hot: boolean; phase: number; beats: number }[] = [];
     const gap = separation * 1.6;
     for (let sy = gap / 2; sy < o.height; sy += gap) {
       for (let sx = gap / 2; sx < o.width; sx += gap) {
         const x = sx + range(rng, -gap / 3, gap / 3);
         const y = sy + range(rng, -gap / 3, gap / 3);
         const hot = chance(rng, 0.12);
-        rng();
-        const phase = range(rng, 0, TAU);
+        const phase = rng();
+        const beats = intRange(rng, 1, 2);
         if (crowded(x, y, separation)) continue;
         const points: [number, number][] = [...trace(x, y, -1).reverse(), [x, y], ...trace(x, y, 1)];
-        if (points.length < SECTIONS + 1) continue;
+        if (points.length < SHORTEST) continue;
         for (const p of points) grid[cellOf(p[1]) * cols + cellOf(p[0])]?.push(p);
-        lines.push({ points, hot, phase });
+        lines.push({ points, hot, phase, beats });
       }
     }
     return lines;
   },
+  // The line is drawn whole and faint, and the pulse is one stretch of it drawn
+  // again. Only the pulse has to be worked out each frame.
   draw: (pen, lines, t, o) => {
-    for (const { points, hot, phase } of lines) {
-      const per = (points.length - 1) / SECTIONS;
-      const steps = Math.max(2, Math.round(per));
-      for (let s = 0; s < SECTIONS; s++) {
-        const extent = 0.25 + 0.75 * ((Math.sin(s * 1.1 - t * TAU * 2 + phase) + 1) / 2);
-        const trace = pen.stroke(
-          s / (SECTIONS - 1),
-          (hot ? 0.4 : 0.18) + extent * (hot ? 0.55 : 0.4),
-          o.strokeWidth * (hot ? 1.7 : 0.9) * (0.45 + 0.55 * extent),
-          'round',
-        );
-        for (let i = 0; i <= steps; i++) {
-          const f = Math.min(points.length - 1, s * per + (i / steps) * per * extent);
-          const from = points[Math.floor(f)]!;
-          const to = points[Math.min(points.length - 1, Math.floor(f) + 1)]!;
-          const x = lerp(from[0], to[0], f % 1);
-          const y = lerp(from[1], to[1], f % 1);
-          if (i === 0) trace.moveTo(x, y);
-          else trace.lineTo(x, y);
-        }
+    const bed = pen.stroke(0, 0.26, o.strokeWidth * 0.55, 'round');
+    for (const { points } of lines) {
+      bed.moveTo(points[0]![0], points[0]![1]);
+      for (let i = 2; i < points.length - 1; i += 2) bed.lineTo(points[i]![0], points[i]![1]);
+      const end = points[points.length - 1]!;
+      bed.lineTo(end[0], end[1]);
+    }
+    for (const bright of [false, true]) {
+      const trace = pen.stroke(1, bright ? 0.95 : 0.6, o.strokeWidth * (bright ? 1.5 : 0.95), 'round');
+      for (const { points, hot, phase, beats } of lines) {
+        if (hot !== bright) continue;
+        const last = points.length - 1;
+        // Runs on past the end by its own length, so it leaves the line and does not blink out.
+        const length = Math.min(last * 0.45, 26);
+        const head = ((t * beats + phase) % 1) * (last + length);
+        const from = Math.max(0, head - length);
+        const to = Math.min(last, head);
+        if (to - from < 0.5) continue;
+        const at = (f: number): [number, number] => {
+          const p = points[Math.floor(f)]!;
+          const q = points[Math.min(last, Math.floor(f) + 1)]!;
+          return [lerp(p[0], q[0], f % 1), lerp(p[1], q[1], f % 1)];
+        };
+        trace.moveTo(...at(from));
+        for (let i = Math.floor(from) + 1; i < to; i += 2) trace.lineTo(points[i]![0], points[i]![1]);
+        trace.lineTo(...at(to));
       }
     }
   },
