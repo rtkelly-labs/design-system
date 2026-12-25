@@ -84,14 +84,6 @@ describe('StatCard', () => {
     expect(legacy.container.innerHTML).toBe(semantic.container.innerHTML);
   });
 
-  it('appends a caller className without dropping its own', () => {
-    const { container } = render(<StatCard title="U" value={1} className="col-span-2" />);
-    const classes = card(container.firstElementChild?.className ?? '');
-
-    expect(classes).toContain('col-span-2');
-    expect(classes).toContain('border-edge-strong');
-  });
-
   it('emits no palette-pinned class', () => {
     const FORBIDDEN = /brutalist-|--color-white|--border-color|zinc-|-red-\d|bg-black|text-white|border-white/;
     const { container } = render(

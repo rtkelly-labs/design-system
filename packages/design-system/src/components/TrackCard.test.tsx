@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react';
-import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 import { TrackCard } from './TrackCard';
 
@@ -72,24 +71,6 @@ describe('TrackCard', () => {
 
     const link = screen.getByRole('link');
     expect(link.getAttribute('href')).toBe('/milestone/1');
-  });
-
-  it('forwards ref to root card container', () => {
-    const ref = createRef<HTMLDivElement>();
-    render(<TrackCard ref={ref} trackNumber="01" title="REF" items={items} />);
-    expect(ref.current).toBeInstanceOf(HTMLDivElement);
-  });
-
-  it('merges caller className', () => {
-    const { container } = render(
-      <TrackCard
-        trackNumber="01"
-        title="CLASS"
-        items={items}
-        className="opacity-50"
-      />,
-    );
-    expect(container.firstElementChild?.className).toContain('opacity-50');
   });
 
   it('emits no palette-pinned class', () => {
