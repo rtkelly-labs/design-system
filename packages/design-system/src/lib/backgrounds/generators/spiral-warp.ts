@@ -1,50 +1,65 @@
-import { cycles, disorderAt, intRange, lerp, line, range, scramble, seeded, TAU } from '../kit';
+import { centre, lerp, range, seeded, swing, TAU } from '../kit';
 import { defineBackground } from '../types';
+
+/** How far outside the frame a rule is still drawn. */
+const MARGIN = 20;
 
 export const spiralWarpBackground = defineBackground({
   name: 'spiral-warp',
   label: 'Spiral Warp',
-  description: 'A lattice of dashes dragged into a spiral near the centre.',
+  description: 'Straight rules wound into a whirlpool, tightening and letting go.',
   family: 'lattice',
-  strokeWidth: 1.6,
-  weight: { backdrop: { dark: 0.75, light: 0.75 }, art: { dark: 1, light: 1 } },
+  pace: 0.6,
+  strokeWidth: 1.5,
+  weight: { backdrop: { dark: 1, light: 1 }, art: { dark: 1, light: 1 } },
   sample: (o) => {
     const rng = seeded(o.seed);
-    const spacing = lerp(78, 38, o.density);
-    const marks: { x: number; y: number; half: number; alpha: number }[] = [];
-    for (let y = spacing / 2; y < o.height + spacing / 2; y += spacing) {
-      for (let x = spacing / 2; x < o.width + spacing / 2; x += spacing) {
-        const chaos = disorderAt(o, y);
-        marks.push({
-          x: x + chaos * spacing * 0.5 * scramble(x, y, 5),
-          y: y + chaos * spacing * 0.5 * scramble(x, y, 6),
-          half: range(rng, 0.24, 0.4) * spacing,
-          alpha: range(rng, 0.3, 0.72),
-        });
-      }
-    }
-    return { marks, arms: intRange(rng, 2, 4), spin: cycles(rng(), 2) };
+    const gap = lerp(44, 18, o.density);
+    // Rules start far enough out that winding them never uncovers a corner.
+    const reach = Math.hypot(o.width, o.height) * 0.75;
+    const rules: { y: number; hot: boolean }[] = [];
+    for (let i = -Math.ceil(reach / gap); i * gap <= reach; i++) rules.push({ y: i * gap, hot: rng() < 0.1 });
+    return {
+      rules,
+      reach,
+      turns: range(rng, 1.5, 2) * (rng() < 0.5 ? -1 : 1),
+      tilt: range(rng, -0.35, 0.35),
+      phase: range(rng, 0, TAU),
+    };
   },
-  // The arms turn as a phase inside the field and the dashes stay put, so what
-  // moves is the warp and not the frame.
-  draw: (pen, { marks, arms, spin }, t, o) => {
-    const cx = o.width / 2;
-    const cy = o.height / 2;
-    const reach = Math.hypot(o.width, o.height) * 0.46;
-    const twist = (TAU * 2.2) / reach;
-    for (const m of marks) {
-      const r = Math.hypot(m.x - cx, m.y - cy);
-      const theta = Math.atan2(m.y - cy, m.x - cx);
-      const grip = Math.max(0, 1 - r / reach) ** 3;
-      const pull = Math.sin(arms * (theta - TAU * spin * t) - twist * r);
-      const spun = theta - (grip * 2.4 * pull) / arms;
-      const radius = r + grip * pull * m.half * 3;
-      const x = cx + radius * Math.cos(spun);
-      const y = cy + radius * Math.sin(spun);
-      const angle = (spun + Math.atan2((radius * twist) / arms, 1)) * grip;
-      const hx = m.half * Math.cos(angle);
-      const hy = m.half * Math.sin(angle);
-      line(pen.stroke(grip, m.alpha, o.strokeWidth, 'round'), x - hx, y - hy, x + hx, y + hy);
+  draw: (pen, { rules, reach, turns, tilt, phase }, t, o) => {
+    const [cx, cy] = centre(o);
+    const width = Math.min(o.width, o.height) * 0.4;
+    const wind = turns * TAU * 0.5 * (1 + 0.16 * swing(t, 1, phase));
+    const near = (x: number, y: number): boolean =>
+      x > -MARGIN && y > -MARGIN && x < o.width + MARGIN && y < o.height + MARGIN;
+    for (const hot of [false, true]) {
+      for (const rule of rules) {
+        if (rule.hot !== hot) continue;
+        const tone = 1 - Math.min(1, Math.abs(rule.y) / reach);
+        const trace = pen.stroke(tone, hot ? 0.85 : 0.2 + 0.25 * tone, o.strokeWidth * (hot ? 1.4 : 0.8));
+        let lastX = 0;
+        let lastY = 0;
+        let lastNear = false;
+        let drawing = false;
+        for (let x = -reach; x <= reach; ) {
+          const r = Math.hypot(x, rule.y);
+          const a = tilt + wind * Math.exp((-r * r) / (2 * width * width));
+          const px = cx + x * Math.cos(a) - rule.y * Math.sin(a);
+          const py = cy + x * Math.sin(a) + rule.y * Math.cos(a);
+          const isNear = near(px, py);
+          if (isNear || lastNear) {
+            if (!drawing) trace.moveTo(x > -reach ? lastX : px, x > -reach ? lastY : py);
+            trace.lineTo(px, py);
+            drawing = true;
+          } else drawing = false;
+          lastX = px;
+          lastY = py;
+          lastNear = isNear;
+          // Small steps where it bends, and long ones out where it is nearly straight.
+          x += r < width * 2.4 ? 13 : 13 + (r - width * 2.4) * 0.5;
+        }
+      }
     }
   },
 });
