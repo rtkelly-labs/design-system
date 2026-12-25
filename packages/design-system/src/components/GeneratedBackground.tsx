@@ -1,5 +1,6 @@
 import { type CSSProperties, forwardRef, type HTMLAttributes } from 'react';
 
+import { FLUID, type FluidOptions } from '../lib/backgrounds/fluid';
 import { backdropCeiling } from '../lib/backgrounds/legibility';
 import { stillMarks } from '../lib/backgrounds/still';
 import { type Background, type SceneOptions, sceneOptions } from '../lib/backgrounds/types';
@@ -31,7 +32,13 @@ export interface GeneratedBackgroundProps extends Omit<HTMLAttributes<HTMLDivEle
   brightness?: number;
   /** Play the loop. Without it the background is a still that needs no script. */
   animated?: boolean;
-  /** Hold the frame it is on. Motion that lasts needs a control that sets this. */
+  /**
+   * Float the drawing on a liquid that the pointer stirs: passing over leaves a wake, and holding
+   * and dragging pulls it along. It drifts back, and draws nothing once it has. `true` for the
+   * defaults. For a finger to stir and still scroll the page, put `touch-pan-y` on the container.
+   */
+  fluid?: boolean | Partial<FluidOptions>;
+  /** Hold the frame it is on, and ignore the pointer. Motion that lasts needs a control that sets this. */
   paused?: boolean;
   /** Seconds in one loop at the background's own pace (default 12). */
   loopSeconds?: number;
@@ -47,7 +54,8 @@ const inkVar = (ink: BackgroundInk): string => (ink === 'ink' ? textVar('primary
  * It arrives as an SVG in the page, coloured by Roles, so it follows the Level
  * and needs no script. With `animated` a worker then plays the same scene on a
  * canvas laid over it, off the page's thread. It holds still when it is off
- * screen or the reader has asked for less motion.
+ * screen or the reader has asked for less motion. `fluid` lets the pointer stir
+ * it, with or without `animated`.
  *
  * It fills the nearest positioned ancestor. Content that shares that ancestor
  * needs `relative` to be above it.
@@ -61,6 +69,7 @@ export const GeneratedBackground = forwardRef<HTMLDivElement, GeneratedBackgroun
     use = 'backdrop',
     brightness = 1,
     animated = false,
+    fluid = false,
     paused = false,
     loopSeconds = 12,
     scene,
@@ -102,9 +111,16 @@ export const GeneratedBackground = forwardRef<HTMLDivElement, GeneratedBackgroun
         className="absolute inset-0 size-full group-data-live/background:invisible"
         dangerouslySetInnerHTML={{ __html: stillMarks(background, options, roles) }}
       />
-      {animated ? (
+      {animated || fluid ? (
         <GeneratedBackgroundMotion
-          show={{ name: background.name, options, ceiling, duration: (loopSeconds * 1000) / background.pace }}
+          show={{
+            name: background.name,
+            options,
+            ceiling,
+            duration: (loopSeconds * 1000) / background.pace,
+            loops: animated,
+            fluid: fluid ? { ...FLUID, ...(fluid === true ? {} : fluid) } : null,
+          }}
           paused={paused}
         />
       ) : null}

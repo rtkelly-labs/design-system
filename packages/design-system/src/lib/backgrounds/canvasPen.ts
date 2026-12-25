@@ -2,6 +2,7 @@
 
 import { ALPHA_STEPS, faceColour, type InkRoles, quieten, rampColour, step, TONE_STEPS } from './ink';
 import type { Background, Pen, SceneOptions, Trace } from './types';
+import { type Warp, warpedPen } from './warpPen';
 
 export type DrawingContext = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
@@ -97,6 +98,7 @@ export function paintFrame(
   options: SceneOptions,
   roles: InkRoles,
   t: number,
+  warp?: Warp | null,
 ): void {
   const { width, height } = context.canvas;
   context.setTransform(1, 0, 0, 1, 0, 0);
@@ -106,6 +108,6 @@ export function paintFrame(
   // SVG's default. A canvas starts at 10, which draws spikes on tight angles that the still does not have.
   context.miterLimit = 4;
   const pen = new CanvasPen(context, roles);
-  background.draw(pen, scene, t, options);
+  background.draw(warp ? warpedPen(pen, warp) : pen, scene, t, options);
   pen.flush();
 }

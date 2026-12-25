@@ -35,6 +35,13 @@ off the bare ground and how much of the ground they cover. `pnpm backgrounds:cal
 `--impact` prints what another density or brightness would do. A default holds at any density: the loudest is 12% over
 its target, and no more than 0.31% of a frame leaves `text.secondary` under 4.5:1.
 
+**A pointer can stir any of them.** `fluid` floats the drawing on a small simulated liquid: Stam's stable fluids, which
+cannot blow up at any time step, on a grid 72 cells wide. The flow moves what the generator draws, through a wrapper on
+the pen, so no generator knows about it. A spring brings everything home, and then the canvas is the still again and
+nothing is drawn. It runs on the same stage, at 60 frames a second with a GPU and 30 without, because something that
+follows a hand shows its lag. Pressing open ground takes hold of
+the drawing; pressing a control or words does what it always does. The strength was chosen by eye.
+
 ## Why, in numbers
 
 Chromium on 4 cores with no GPU, 1280×720 at a device pixel ratio of 2, milliseconds for each second of animation.

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { budgetFor, type Budget, Stage, type StageMessage, type StageReport } from './stage';
+import { FLUID } from './fluid';
 import { defineBackground, sceneOptions } from './types';
 
 const sample = vi.fn(() => null);
@@ -15,7 +16,7 @@ const plain = defineBackground({
   draw: (_pen, _scene, t) => void seen.push(t),
 });
 
-function setUp(budget: Budget = { framesPerSecond: 20, pixels: 1000 * 1000 }) {
+function setUp(budget: Budget = { framesPerSecond: 20, stirredFramesPerSecond: 60, pixels: 1000 * 1000 }) {
   sample.mockClear();
   seen.length = 0;
   let next: ((now: number) => void) | null = null;
@@ -26,7 +27,7 @@ function setUp(budget: Budget = { framesPerSecond: 20, pixels: 1000 * 1000 }) {
     const context = { canvas: element, setTransform() {}, clearRect() {}, beginPath() {}, stroke() {}, fill() {} };
     return Object.assign(element, { getContext: () => context }) as unknown as HTMLCanvasElement;
   };
-  const show = { name: 'plain', options: sceneOptions(plain), roles: { from: 'a', to: 'a', ground: 'b', ceiling: 1 }, duration: 1000 };
+  const show = { name: 'plain', options: sceneOptions(plain), roles: { from: 'a', to: 'a', ground: 'b', ceiling: 1 }, duration: 1000, loops: true, fluid: null };
   return {
     stage,
     show,
@@ -86,7 +87,7 @@ describe('Stage', () => {
   });
 
   it('shares its pixels between canvases, and gives them back', () => {
-    const { send, canvas, show } = setUp({ framesPerSecond: 20, pixels: 400 * 400 });
+    const { send, canvas, show } = setUp({ framesPerSecond: 20, stirredFramesPerSecond: 60, pixels: 400 * 400 });
     const [one, two] = [canvas(), canvas()];
     send({ type: 'open', id: 1, canvas: one, show }, { type: 'size', id: 1, width: 400, height: 400 });
     expect(one.width).toBe(400);
@@ -94,6 +95,55 @@ describe('Stage', () => {
     expect([one.width, two.width]).toEqual([283, 283]);
     send({ type: 'close', id: 2 });
     expect(one.width).toBe(400);
+  });
+});
+
+describe('a background a pointer stirs', () => {
+  const stirred = () => {
+    const kit = setUp();
+    const show = { ...kit.show, loops: false, fluid: FLUID };
+    kit.send({ type: 'open', id: 1, canvas: kit.canvas(), show }, { type: 'size', id: 1, width: 1280, height: 720 });
+    let now = 1000;
+    const drag = () => {
+      for (let i = 0; i <= 20; i++) {
+        kit.send({ type: 'point', id: 1, at: { x: 0.3 + i * 0.015, y: 0.5 }, held: true });
+        kit.frame((now += 17));
+      }
+    };
+    /** Milliseconds until it asks for no more frames. */
+    const rest = () => {
+      const from = now;
+      while (kit.waiting() && now - from < 60_000) kit.frame((now += 17));
+      return now - from;
+    };
+    return { ...kit, show, drag, rest };
+  };
+
+  it('draws only while it is out of place, and does not run the loop', () => {
+    const { waiting, drag, rest, send } = stirred();
+    expect(waiting()).toBe(false);
+    drag();
+    expect(seen.length).toBeGreaterThan(15);
+    send({ type: 'point', id: 1, at: null, held: false });
+    const ms = rest();
+    expect(ms).toBeGreaterThan(500);
+    expect(ms).toBeLessThan(10_000);
+    expect(new Set(seen)).toEqual(new Set([0]));
+  });
+
+  it('holds still while it is paused', () => {
+    const { waiting, drag, send } = stirred();
+    send({ type: 'play', id: 1, playing: false });
+    seen.length = 0;
+    drag();
+    expect(waiting()).toBe(false);
+    expect(seen).toEqual([]);
+  });
+
+  it('is not moved by a pointer that only arrives', () => {
+    const { rest, send } = stirred();
+    send({ type: 'point', id: 1, at: { x: 0.9, y: 0.9 }, held: false });
+    expect(rest()).toBeLessThan(100);
   });
 });
 
