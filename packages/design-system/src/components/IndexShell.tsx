@@ -161,7 +161,7 @@ const shell = recipe({
     corner:
       'group/corner absolute top-0 left-0 z-top flex size-14 cursor-pointer items-center justify-center border-0 border-r-2 border-b-2 '
       + 'border-edge-strong bg-surface-base text-content-primary hover:text-content-inverse aria-expanded:text-content-inverse '
-      + 'aria-expanded:outline-current! [--ds-focus-offset:-6px]',
+      + 'hover:outline-current! aria-expanded:outline-current! [--ds-focus-offset:-6px]',
     /*
      * The mark is the index, small: three groups, and the one you are in is the
      * long one, in its colour. Open, the same bars cross. They are borders and

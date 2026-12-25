@@ -166,7 +166,7 @@ const toast = recipe({
     // The dialogs' close control. A toast has no header for it to fill, so it is the icon alone, with room round it to press.
     close:
       '-m-2 flex size-9 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 '
-      + 'text-content-primary hover:bg-content-primary hover:text-surface-base pointer-coarse:-m-3 pointer-coarse:size-11',
+      + 'text-content-primary hover:bg-content-primary hover:text-surface-base any-pointer-coarse:-m-3 any-pointer-coarse:size-11',
   },
   variants: {
     intent: {
