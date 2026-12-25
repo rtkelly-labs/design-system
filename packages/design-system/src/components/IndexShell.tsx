@@ -421,7 +421,7 @@ const foot = recipe({
     // It clips, so the focus ring is drawn inside.
     bar:
       'absolute inset-x-0 bottom-0 z-top hidden h-8 items-center overflow-x-auto px-1 whitespace-nowrap text-content-inverse '
-      + '[--ds-focus-offset:-2px] lg:pointer-fine:flex '
+      + '[--ds-focus-offset:-2px] lg:[@media(pointer:fine)]:flex '
       + 'transition-[translate,visibility] duration-(--ds-duration-considered) ease-brutalist motion-reduce:transition-none',
     // The focus ring is the primary accent, and so may the bar be: there it takes the text's colour.
     segment:
@@ -443,7 +443,7 @@ const foot = recipe({
   },
   variants: {
     open: { true: {}, false: { bar: 'invisible translate-y-full' } },
-    always: { true: {}, false: { corner: 'lg:pointer-fine:hidden' } },
+    always: { true: {}, false: { corner: 'lg:[@media(pointer:fine)]:hidden' } },
     accent: { primary: { bar: 'bg-accent-primary' }, secondary: { bar: 'bg-accent-secondary' }, tertiary: { bar: 'bg-accent-tertiary' } },
   },
 });
@@ -705,10 +705,16 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
       return next;
     }),
   }), []);
-  // An action runs after the effect above has put the index away, so it can
-  // move focus into the page or open a dialog over it.
-  const [chosen, setChosen] = useState<{ run: () => void } | null>(null);
-  useEffect(() => chosen?.run(), [chosen]);
+  // An action waits for the index to be gone, which a controlled shell decides,
+  // so it can move focus into the page or open a dialog over it. This effect
+  // comes after the one that takes `inert` off the page.
+  const chosenAction = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    if (open) return;
+    const run = chosenAction.current;
+    chosenAction.current = null;
+    run?.();
+  }, [open]);
 
   const words = text.toLowerCase().split(/\s+/).filter(Boolean);
   const searching = words.length > 0;
@@ -827,8 +833,8 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         <button
           type="button"
           onClick={() => {
+            chosenAction.current = item.onSelect;
             setOpen(false);
-            setChosen({ run: item.onSelect });
           }}
           {...shared}
         >
@@ -877,7 +883,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         </span>
       </button>
 
-      <div id={id} data-slot="index-shell-index" className={styles.index({ class: hasFooter && footer === 'bar' && 'lg:pointer-fine:pb-8' })}>
+      <div id={id} data-slot="index-shell-index" className={styles.index({ class: hasFooter && footer === 'bar' && 'lg:[@media(pointer:fine)]:pb-8' })}>
         <div className={styles.searchRow()}>
           {/* Not `type="search"`: there the first Escape clears the text, and one press should close the index. */}
           <input
