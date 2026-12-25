@@ -3,7 +3,20 @@ import { CLEAR, Horizon } from './Horizon';
 import { EARLIER, LATEST } from './posts';
 import type { Post } from './posts';
 
-const POST_HREF = '/blog-post/';
+/** The latest post's idea, drawn: one line that shouts, one stamp, and everything else. */
+function Specimen() {
+  return (
+    <div aria-hidden="true" className="flex flex-col items-start gap-4 self-center border-l-8 border-accent-primary py-2 pl-8 max-lg:hidden">
+      <span className="font-display text-6xl leading-none font-black uppercase">Statement</span>
+      <Tag text="stamp" />
+      <span className="font-sans text-lg text-content-secondary">and everything else</span>
+    </div>
+  );
+}
+
+function PostTitle({ post, className }: { post: Post; className: string }) {
+  return post.href ? <a href={post.href} className={cn('text-content-primary decoration-accent-primary hover:underline', className)}>{post.title}</a> : post.title;
+}
 
 function Meta({ post }: { post: Post }) {
   return (
@@ -36,15 +49,16 @@ export default function BlogFrontPage() {
       <section aria-labelledby="posts-title" className="px-6 py-12 lg:px-24 lg:py-16">
         <h2 id="posts-title" className="m-0 mb-8 font-display text-2xl font-bold">Writing</h2>
 
-        <article className="mb-12 max-w-4xl">
-          <Meta post={LATEST} />
-          <h3 className="m-0 mt-3 font-display text-4xl leading-tight font-extrabold text-balance sm:text-5xl">
-            <a href={POST_HREF} className="text-content-primary decoration-accent-primary decoration-4 underline-offset-8 hover:underline">
-              {LATEST.title}
-            </a>
-          </h3>
-          <p className="mt-5 mb-6 max-w-[62ch] text-lg leading-relaxed text-content-secondary">{LATEST.summary}</p>
-          <div className="flex flex-wrap gap-2">{LATEST.topics.map((topic) => <Tag key={topic} text={topic} />)}</div>
+        <article className="mb-14 grid gap-x-16 lg:grid-cols-[minmax(0,1fr)_24rem]">
+          <div>
+            <Meta post={LATEST} />
+            <h3 className="m-0 mt-3 font-display text-4xl leading-tight font-extrabold text-balance sm:text-5xl">
+              <PostTitle post={LATEST} className="decoration-4 underline-offset-8" />
+            </h3>
+            <p className="mt-5 mb-6 max-w-[62ch] text-lg leading-relaxed text-content-secondary">{LATEST.summary}</p>
+            <div className="flex flex-wrap gap-2">{LATEST.topics.map((topic) => <Tag key={topic} text={topic} />)}</div>
+          </div>
+          <Specimen />
         </article>
 
         <ul className="m-0 list-none border-t-2 border-edge-strong p-0">
@@ -53,9 +67,7 @@ export default function BlogFrontPage() {
               <Meta post={post} />
               <div>
                 <h3 className="m-0 font-display text-xl font-bold">
-                  <a href={POST_HREF} className="text-content-primary decoration-accent-primary decoration-2 underline-offset-4 hover:underline">
-                    {post.title}
-                  </a>
+                  <PostTitle post={post} className="decoration-2 underline-offset-4" />
                 </h3>
                 <p className="mt-2 mb-0 max-w-[62ch] text-content-secondary">{post.summary}</p>
               </div>

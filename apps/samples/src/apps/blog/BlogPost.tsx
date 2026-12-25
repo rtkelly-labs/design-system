@@ -36,7 +36,7 @@ export function BlogPost({
         <Horizon
           sun="side"
           title={(
-            <h1 className={cn('mt-0 -mb-[0.03em] max-w-[14ch] font-display text-4xl leading-[0.95] font-black uppercase sm:text-6xl lg:text-7xl', CLEAR)}>
+            <h1 className={cn('mt-0 -mb-[0.03em] max-w-[14ch] font-display text-4xl leading-[0.95] font-black text-balance uppercase sm:text-6xl lg:text-7xl', CLEAR)}>
               {post.title}
             </h1>
           )}
@@ -53,7 +53,8 @@ export function BlogPost({
             <DocPager className="mt-10" prev={prev} next={next} />
           </div>
           <aside className="max-lg:hidden">
-            <div className="sticky top-10"><TableOfContents toc={toc} /></div>
+            {/* A short post is its own contents. */}
+            {toc.length > 2 ? <div className="sticky top-10"><TableOfContents toc={toc} /></div> : null}
           </aside>
         </div>
       </article>

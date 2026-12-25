@@ -507,6 +507,21 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     ],
   },
   {
+    slug: 'blog-note',
+    paths: [
+      { id: 'default', label: 'Short post', description: 'The post page with a two minute article: one block of code, one note and no contents.', kind: 'default', fullPage: true },
+      {
+        id: 'end',
+        label: 'The way on',
+        description: 'Scrolled to the end: the topic, and the longer post this one follows.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('link', { name: /Capitals are a statement or a stamp/ }).scrollIntoViewIfNeeded();
+        },
+      },
+    ],
+  },
+  {
     slug: 'atomic-ladder',
     paths: [
       {

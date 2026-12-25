@@ -8,6 +8,8 @@ export interface Post {
   minutes: number;
   summary: string;
   topics: readonly string[];
+  /** The posts that have been written. The rest are only listed. */
+  href?: string;
 }
 
 export const LATEST: Post = {
@@ -16,15 +18,17 @@ export const LATEST: Post = {
   minutes: 4,
   summary: 'Ninety headings, buttons and labels were in capitals, and none of them was louder than the rest. What was left when each had to say why.',
   topics: ['Typography', 'Design systems'],
+  href: '/blog-post/',
 };
 
 export const EARLIER: readonly Post[] = [
   {
     title: 'Hide the index, keep the corner',
     date: '2 December 2026',
-    minutes: 6,
+    minutes: 2,
     summary: 'A header is charged to every screen. One control in a fixed corner is not, as long as each page leaves it somewhere to sit.',
     topics: ['Navigation'],
+    href: '/blog-note/',
   },
   {
     title: 'Paper is not a light mode',

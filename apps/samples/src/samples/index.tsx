@@ -15,7 +15,7 @@ import RepositorySettings from '@/apps/settings/repository-settings';
 import DeploymentConfiguration from '@/apps/configuration/deployment';
 import CalendarApp from '@/apps/calendar/app';
 import BlogFrontPage from '@/apps/blog/front-page';
-import BlogPostPage from '@/apps/blog/post';
+import BlogPostPage, { BlogNotePage } from '@/apps/blog/post';
 import EditorWorkbench from '@/apps/editor/workbench';
 import AtomicLadder from '@/tiers/AtomicLadder';
 import { CardStage } from '@/cards/CardStage';
@@ -50,6 +50,7 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
   'pull-request': () => <PullRequestPage id="main-content" pullRequest={DEFAULT_PULL_REQUEST} />,
   blog: () => <BlogFrontPage />,
   'blog-post': () => <BlogPostPage />,
+  'blog-note': () => <BlogNotePage />,
   'atomic-ladder': () => <AtomicLadder />,
   'card-palette': () => <CardStage card="palette" />,
   'card-type': () => <CardStage card="type" />,
