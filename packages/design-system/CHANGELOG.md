@@ -11,6 +11,12 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**`IndexShell`'s index takes its form from its data.** Nothing to do unless you test it. New, on any entry and at any depth, in `groups` and in a `ShellPanel`:
+- `preview` shows what an entry looks like, beside the list, on hover and on focus. Give it several, each named, and they can be stepped through.
+- `groups` in a section lists its parts, with the pages of one beside them. `items` can hold sections.
+- Right and left go in and out of a section, and Enter goes to the entry called what was typed before one that only mentions it.
+- Changed: the index opens in the section that holds the current page, not at the top. A test that opens it and looks for a top-level entry goes back out first.
+
 **`TickerTape` shows one item at a time** in place of a scrolling line, with pause and next buttons. What to do:
 - Delete `pixelsPerSecond`, `brakeDuration`, `spoolDuration` and `onVelocityChange`: there is no velocity.
 - Rename `paused` to `defaultPaused`. The reader can press play.

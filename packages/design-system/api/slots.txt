@@ -172,8 +172,11 @@ index-shell-detail	IndexShell
 index-shell-group	IndexShell
 index-shell-index	IndexShell
 index-shell-item	IndexShell
+index-shell-landing	IndexShell
 index-shell-nav	IndexShell
 index-shell-options	IndexShell
+index-shell-part	IndexShell
+index-shell-preview	IndexShell
 index-shell-search	IndexShell
 index-shell-sheet	IndexShell
 indexed-section	IndexedSection

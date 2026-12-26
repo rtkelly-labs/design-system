@@ -539,9 +539,16 @@ always be visible.
   is ticked moves every row under the pointer.
 - **The control never moves**, and the index opens one way: the page slides aside and stays in view.
 - **Colour is place.** Each group of destinations has one accent. The corner wears it, and it underlines the
-  group's name, as wide as the word, with a hairline carrying on across the column. Intents are kept for what needs acting on.
+  group's name, as wide as the word, with a hairline carrying on across the column. Intents are kept for
+  what needs acting on.
 - **The index presents every entry one way.** Entries carry facts, and the shell draws them.
-- **A section is stepped into**, one level only. Folding it out in place moves the list under the reader.
+- **The data decides the form of the index.** There is no setting for it, and no count that flips it: `items`
+  in an entry make a section, `groups` in a section list its parts with the pages of one beside them, and a
+  `preview` gives the list a panel that shows what an entry looks like. An index does not rearrange itself
+  because a page was added.
+- **A section is stepped into**, as deep as it goes, and never folded out in place: that moves the list under
+  the reader. The index opens in the section you are in.
+- **The keys are the same in every form.** Up and down walk a list, right goes further in, left comes back out.
 - **The footer is for the application, the index for its pages.** Theme, density and who is signed in are
   not places. The shell shows them as a status bar with a mouse on a wide screen, and behind one
   control by touch or on a narrow one.

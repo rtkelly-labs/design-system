@@ -364,6 +364,9 @@ describe('IndexShell', () => {
       renderShell({ defaultOpen: true, groups, activeId: 'queue' });
       expect(corner().getAttribute('aria-label')).toBe('Menu, Queue');
       expect(mark().innerHTML).toContain('border-accent-secondary');
+      // The index opens in the section, on its page.
+      expect(entry('Queue')?.getAttribute('aria-current')).toBe('page');
+      fireEvent.click(screen.getByRole('button', { name: 'Machine' }));
       expect(entry('Presses')?.getAttribute('aria-current')).toBe('true');
     });
 
@@ -405,6 +408,209 @@ describe('IndexShell', () => {
       fireEvent.click(corner());
       expect(entry('Inbox')).toBeTruthy();
       expect(document.activeElement).toBe(field());
+    });
+  });
+
+  describe('the data decides the form', () => {
+    const page = (label: string, more = {}) => ({ id: label, label, href: `/${label}`, ...more });
+    const service = (region: string, label: string) => ({
+      id: `${region} ${label}`,
+      label,
+      items: [{ id: `${region} ${label} logs`, label: 'Logs', href: '#' }, { id: `${region} ${label} alerts`, label: 'Alerts', href: '#' }],
+    });
+    const deep: IndexShellGroup[] = [{
+      label: 'Estate',
+      items: [
+        page('Map'),
+        { id: 'west', label: 'West', items: [service('west', 'Checkout'), service('west', 'Search')] },
+        { id: 'east', label: 'East', items: [service('east', 'Checkout')] },
+      ],
+    }];
+    const big: IndexShellGroup[] = [{
+      label: 'Kit',
+      items: [
+        page('Overview'),
+        {
+          id: 'components',
+          label: 'Components',
+          href: '/components',
+          groups: [
+            { label: 'Forms', items: [page('Button', { preview: [{ label: 'Plain', content: <i>plain</i> }, { label: 'Primary', content: <i>primary</i> }] }), page('Input')] },
+            { label: 'Data', items: [page('Table', { preview: <b>a table</b>, description: 'Rows and columns' }), page('Chart')] },
+          ],
+        },
+      ],
+    }];
+    const key = (name: string) => fireEvent.keyDown(document.activeElement!, { key: name });
+    const focused = () => document.activeElement?.querySelector('[data-shape]')?.textContent ?? document.activeElement?.getAttribute('data-part');
+    const preview = () => document.querySelector('[data-slot="index-shell-preview"]');
+    const heading = () => screen.getByRole('heading', { level: 2 }).textContent;
+    afterEach(() => vi.useRealTimers());
+
+    it('steps into a section in a section, and back one at a time to where each step was made', () => {
+      renderShell({ defaultOpen: true, groups: deep });
+      fireEvent.click(entry('West')!);
+      fireEvent.click(entry('Search')!);
+      expect(heading()).toBe('Search');
+      fireEvent.click(screen.getByRole('button', { name: 'West' }));
+      expect(focused()).toBe('Search');
+      fireEvent.click(screen.getByRole('button', { name: 'Estate' }));
+      expect(focused()).toBe('West');
+    });
+
+    it('opens where you are, however deep, and can be walked out of', () => {
+      renderShell({ groups: deep, activeId: 'east Checkout logs' });
+      fireEvent.click(corner());
+      expect(heading()).toBe('Checkout');
+      expect(document.activeElement).toBe(field());
+      key('ArrowDown');
+      expect(focused()).toBe('Logs');
+      key('ArrowLeft');
+      expect([heading(), focused()]).toEqual(['East', 'Checkout']);
+      key('ArrowLeft');
+      expect(focused()).toBe('East');
+      key('ArrowRight');
+      expect(heading()).toBe('East');
+    });
+
+    it('finds a page by the names it is under, and says which one it is', () => {
+      renderShell({ defaultOpen: true, groups: deep });
+      const found = () => [...document.querySelectorAll('[data-slot="index-shell-item"]:not([tabindex="-1"])')].map((el) => el.textContent);
+      fireEvent.change(field(), { target: { value: 'logs' } });
+      expect(found()).toEqual(['LogsCheckout', 'LogsSearch', 'LogsCheckout']);
+      fireEvent.change(field(), { target: { value: 'west checkout logs' } });
+      expect(found()).toEqual(['LogsCheckout']);
+      fireEvent.change(field(), { target: { value: '' } });
+      expect(entry('Map')).toBeTruthy();
+    });
+
+    it('goes first to what is called what was typed, and not to what only mentions it', () => {
+      renderShell({
+        defaultOpen: true,
+        groups: [{ label: 'Kit', items: [page('Overview', { keywords: 'table' }), page('Table row'), { id: 't', label: 'Table', items: [page('Inside')] }] }],
+      });
+      fireEvent.change(field(), { target: { value: 'table' } });
+      fireEvent.keyDown(field(), { key: 'Enter' });
+      expect(entry('Inside')).toBeTruthy();
+    });
+
+    it('lists the parts of a section with the pages of one beside them, starting with yours', () => {
+      renderShell({ defaultOpen: true, groups: big, activeId: 'Table' });
+      expect(screen.getAllByRole('tab').map((tab) => [tab.textContent, tab.ariaSelected])).toEqual([['Forms2', 'false'], ['Data2', 'true']]);
+      expect(within(screen.getByRole('tabpanel', { name: /Data/ })).getAllByRole('link').map((a) => a.textContent)).toEqual(['Table', 'Chart']);
+      fireEvent.click(screen.getByRole('tab', { name: /Forms/ }));
+      expect(within(screen.getByRole('tabpanel', { name: /Forms/ })).getAllByRole('link').map((a) => a.textContent)).toEqual(['Button', 'Input']);
+    });
+
+    it('keeps `items` beside `groups`, before them', () => {
+      renderShell({ defaultOpen: true, groups: [{ label: 'Kit', items: [{ id: 'c', label: 'All', items: [page('Start')], groups: [{ label: 'Forms', items: [page('Input')] }] }] }] });
+      fireEvent.click(entry('All')!);
+      expect(entry('Start')).toBeTruthy();
+      expect(entry('Input')).toBeTruthy();
+    });
+
+    it('goes in with right and out with left: part, page, preview', () => {
+      renderShell({ defaultOpen: true, groups: big, activeId: 'Table' });
+      field().focus();
+      key('ArrowDown');
+      expect(focused()).toBe('Table');
+      key('ArrowLeft');
+      expect(focused()).toBe('Data');
+      key('ArrowUp');
+      expect(focused()).toBe('Forms');
+      key('ArrowRight');
+      expect([focused(), preview()?.textContent]).toEqual(['Button', 'plainPlain1 of 2Button']);
+      key('ArrowRight');
+      expect([focused(), preview()?.textContent]).toEqual(['Button', 'primaryPrimary2 of 2Button']);
+      key('ArrowRight');
+      expect(preview()?.textContent).toContain('2 of 2');
+      key('ArrowLeft');
+      expect(preview()?.textContent).toContain('1 of 2');
+      key('ArrowLeft');
+      expect(focused()).toBe('Forms');
+      key('ArrowLeft');
+      expect(focused()).toBe('Components');
+    });
+
+    it('walks to either end, and from the first entry back to the field', () => {
+      renderShell({ defaultOpen: true, groups: deep });
+      field().focus();
+      key('ArrowDown');
+      key('End');
+      expect(focused()).toBe('East');
+      key('ArrowDown');
+      expect(focused()).toBe('East');
+      key('Home');
+      expect(focused()).toBe('Map');
+      key('ArrowUp');
+      expect(document.activeElement).toBe(field());
+    });
+
+    it('previews your page, then whatever the pointer rests on', () => {
+      vi.useFakeTimers();
+      renderShell({ defaultOpen: true, groups: big, activeId: 'Table' });
+      expect(preview()?.textContent).toBe('a tableTableRows and columns');
+      fireEvent.click(screen.getByRole('tab', { name: /Forms/ }));
+      expect(preview()?.textContent).toContain('Button');
+      fireEvent.mouseEnter(entry('Input')!);
+      expect(preview()?.textContent).toContain('Button');
+      act(() => void vi.advanceTimersByTime(100));
+      expect(preview()?.textContent).toBe('Input');
+      fireEvent.mouseEnter(entry('Button')!);
+      fireEvent.mouseLeave(entry('Button')!);
+      act(() => void vi.advanceTimersByTime(100));
+      expect(preview()?.textContent).toBe('Input');
+    });
+
+    it('steps through previews by pointer, round to the first, and keeps what is in one out of reach', () => {
+      renderShell({ defaultOpen: true, groups: big, activeId: 'Button' });
+      const next = screen.getByRole('button', { name: 'Next preview' });
+      expect(next.tabIndex).toBe(-1);
+      expect(screen.getByText('plain').closest('[inert]')).toBeTruthy();
+      fireEvent.click(next);
+      expect(screen.getByText('primary')).toBeTruthy();
+      fireEvent.click(next);
+      expect(screen.getByText('plain')).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: 'Previous preview' }));
+      expect(screen.getByText('primary')).toBeTruthy();
+    });
+
+    it('previews the first match of a search, and has no panel when nothing listed has a preview', () => {
+      renderShell({ defaultOpen: true, groups: big });
+      expect(preview()).toBeNull();
+      fireEvent.change(field(), { target: { value: 'table' } });
+      expect(preview()?.textContent).toContain('a table');
+      fireEvent.change(field(), { target: { value: 'input' } });
+      expect(preview()).toBeNull();
+    });
+
+    describe('in a narrow index', () => {
+      beforeEach(() => vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('width') })));
+      afterEach(() => vi.unstubAllGlobals());
+      const hidden = (role: string) => screen.getByRole(role, { hidden: true }).className.includes('max-sm:hidden');
+
+      it('shows the parts, then the pages of one, then the parts again', () => {
+        renderShell({ defaultOpen: true, groups: big });
+        fireEvent.click(entry('Components')!);
+        expect([hidden('tablist'), hidden('tabpanel')]).toEqual([false, true]);
+        fireEvent.click(screen.getByRole('tab', { name: /Data/ }));
+        expect([hidden('tablist'), hidden('tabpanel'), focused()]).toEqual([true, false, 'Table']);
+        fireEvent.click(screen.getByRole('button', { name: 'Components' }));
+        expect([hidden('tablist'), hidden('tabpanel'), focused()]).toEqual([false, true, 'Data']);
+      });
+
+      it('opens on the pages of your part', () => {
+        renderShell({ defaultOpen: true, groups: big, activeId: 'Table' });
+        expect([hidden('tablist'), hidden('tabpanel')]).toEqual([true, false]);
+      });
+    });
+
+    it('is the same for what a page adds', () => {
+      const items = [{ id: 'tree', label: 'Tree', groups: big[0].items.flatMap((item) => ('groups' in item && item.groups) || []) }];
+      render(<IndexShell label="Menu" groups={GROUPS} defaultOpen><ShellPage title="Kit"><ShellPanel label="This page" items={items}>{null}</ShellPanel></ShellPage></IndexShell>);
+      fireEvent.click(entry('Tree')!);
+      expect(screen.getAllByRole('tab')).toHaveLength(2);
+      expect(preview()).toBeTruthy();
     });
   });
 

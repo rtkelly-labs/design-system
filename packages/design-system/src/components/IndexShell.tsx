@@ -3,15 +3,17 @@
 import {
   createContext,
   forwardRef,
+  Suspense,
   useCallback,
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from 'react';
-import type { ElementType, HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from 'react';
+import type { ElementType, HTMLAttributes, KeyboardEvent, MouseEvent, ReactElement, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, SlidersHorizontal } from 'lucide-react';
 import { accentFillClass } from '../lib/accentClasses';
@@ -75,17 +77,46 @@ export interface IndexShellPage {
   icon?: ElementType<{ className?: string }>;
   /** Words that also find it: what it used to be called, what else people call it. */
   keywords?: string;
+  /**
+   * What it looks like, drawn beside the list while the entry is pointed at or
+   * has focus. Pass several, each named, and they can be stepped through. It is
+   * looked at and not used: nothing in it takes the pointer or focus. It is
+   * drawn only while it shows, so a `lazy` component is fetched when it is wanted.
+   */
+  preview?: ReactElement | readonly IndexShellPreview[];
+}
+
+/** One of the ways a destination can look. */
+export interface IndexShellPreview {
+  /** What this one shows: "Primary", "Empty". */
+  label: string;
+  /** The picture itself. It is scaled down to fit. */
+  content: ReactNode;
+}
+
+/** Some of a big section's pages, under a name. */
+export interface IndexShellPart {
+  /** Its name, and a word its pages are found by. Unique within the section. */
+  label: string;
+  /** The destinations, in order. */
+  items: readonly IndexShellItem[];
 }
 
 /**
  * A destination with something inside it. Choosing it steps in: the index gives
- * way to a landing page of its own, holding its pages and its `overview`.
+ * way to a landing page of its own, holding its pages and its `overview`. A page
+ * in it can be a section too, and is stepped into the same way.
  */
 export interface IndexShellSection extends Omit<IndexShellPage, 'href'> {
   /** Its own page, if it has one. The landing page's title links to it. */
   href?: string;
-  /** Its pages, one level down. A note here that needs acting on shows on the section until it has a note of its own. */
-  items?: readonly IndexShellPage[];
+  /** What is in it, in one list. A note in here that needs acting on shows on the section until it has a note of its own. */
+  items?: readonly IndexShellItem[];
+  /**
+   * What is in it, in named parts. For a section too long to read as one list:
+   * the parts are listed, with the pages of one beside them. Any `items` come first.
+   */
+  groups?: readonly IndexShellPart[];
   /**
    * Anything else its landing page should show, under its pages: figures, what
    * is running, what was opened last. The title, the way back and the pages
@@ -128,36 +159,73 @@ export interface ShellPanelAction extends Omit<IndexShellPage, 'href'> {
   onSelect: () => void;
 }
 
-/** An entry in a `ShellPanel`: somewhere to go, or something to do. */
-export type ShellPanelItem = IndexShellPage | ShellPanelAction;
+/** An entry in a `ShellPanel`: a page, a section to step into, or something to do. */
+export type ShellPanelItem = IndexShellItem | ShellPanelAction;
 
-const isAction = (item: IndexShellItem | ShellPanelItem): item is ShellPanelAction => 'onSelect' in item;
+const isAction = (item: ShellPanelItem): item is ShellPanelAction => 'onSelect' in item;
 
-function isSection(item: IndexShellItem | ShellPanelItem): item is IndexShellSection {
-  return ('items' in item && item.items !== undefined) || ('overview' in item && item.overview != null);
+function isSection(item: ShellPanelItem): item is IndexShellSection {
+  return ('items' in item && item.items !== undefined) || ('groups' in item && item.groups !== undefined) || ('overview' in item && item.overview != null);
 }
 
-const pagesOf = (item: IndexShellItem | ShellPanelItem): readonly IndexShellPage[] => ('items' in item && item.items) || [];
+const partsOf = (item: ShellPanelItem): readonly IndexShellPart[] => ('groups' in item && item.groups) || [];
+
+/** An entry inside a section, and the names it is under there: "eu-west", "Checkout". */
+interface Inner {
+  item: IndexShellItem;
+  via: readonly string[];
+}
+
+// Everything inside, however deep.
+function innerOf(item: ShellPanelItem, via: readonly string[] = []): Inner[] {
+  const within = (items: readonly IndexShellItem[], under: readonly string[]) => (
+    items.flatMap((one) => [{ item: one, via: under }, ...innerOf(one, [...under, one.label])])
+  );
+  return [
+    ...within(('items' in item && item.items) || [], via),
+    ...partsOf(item).flatMap((part) => within(part.items, [...via, part.label])),
+  ];
+}
+
+const has = (item: ShellPanelItem, id?: string) => id !== undefined && (item.id === id || innerOf(item).some((one) => one.item.id === id));
+
+/** The sections to step through to be where `id` is listed. A section that is the current page is stepped into. */
+function trailTo(items: readonly ShellPanelItem[], id?: string): readonly string[] {
+  const next = items.find((item) => isSection(item) && has(item, id));
+  if (!next) return [];
+  return [next.id, ...trailTo([...(('items' in next && next.items) || []), ...partsOf(next).flatMap((part) => part.items)], id)];
+}
+
+const isList = (preview: IndexShellPage['preview']): preview is readonly IndexShellPreview[] => Array.isArray(preview);
+
+function previewsOf(item?: ShellPanelItem): readonly IndexShellPreview[] {
+  if (!item?.preview) return [];
+  return isList(item.preview) ? item.preview : [{ label: item.label, content: item.preview }];
+}
 
 // A word finds an entry by any part of its label, or by the start of a word in
 // its group, its description or its keywords. Starts only, there: "est" should
 // find Estate and not every entry whose keywords mention "requests".
-function finds(word: string, item: IndexShellItem | ShellPanelItem, group = ''): boolean {
+function finds(word: string, item: ShellPanelItem, group = ''): boolean {
   if (item.label.toLowerCase().includes(word)) return true;
   const starts = `${group} ${item.description ?? ''} ${item.keywords ?? ''}`.toLowerCase().split(/[\s/]+/);
   return starts.some((start) => start.startsWith(word));
 }
 
-// A page inside a section may be asked for by its group's and its section's
-// names as well, "machine presses queue", but those alone find the section and
+// A page inside a section may be asked for by the names it is under as well,
+// "machine presses queue", but those alone find the section and
 // not everything in it.
-function findsInside(words: readonly string[], page: IndexShellPage, section: IndexShellItem | ShellPanelItem, group: string): boolean {
-  return words.some((word) => finds(word, page)) && words.every((word) => finds(word, page) || finds(word, section, group));
+function findsInside(words: readonly string[], { item, via }: Inner, section: ShellPanelItem, group: string): boolean {
+  const above = [group, ...via].join(' ');
+  return words.some((word) => finds(word, item)) && words.every((word) => finds(word, item) || finds(word, section, above));
 }
 
 const NO_ITEMS: readonly ShellPanelItem[] = [];
 
 const ACCENTS: readonly IndexShellAccent[] = ['primary', 'secondary', 'tertiary'];
+
+// Where the index shows the parts of a section or the pages of one, and not both. It is Tailwind's `max-sm`.
+const isNarrow = () => typeof window.matchMedia === 'function' && window.matchMedia('(width < 40rem)').matches;
 
 const isApple = () => /Mac|iPhone|iPad/.test(navigator.platform);
 
@@ -195,7 +263,8 @@ const shell = recipe({
     search:
       'h-full w-full border-0 bg-transparent px-2 font-display text-2xl font-bold text-content-primary '
       + 'caret-accent-primary placeholder:text-content-muted focus-visible:-outline-offset-2!',
-    nav: 'grid min-h-0 flex-1 grid-cols-1 content-start gap-x-4 gap-y-8 overflow-y-auto py-6 pr-6 pl-13 sm:grid-cols-2',
+    nav: 'grid min-h-0 flex-1 content-start gap-x-4 overflow-y-auto py-6 pr-6 pl-13',
+    groups: 'grid min-w-0 grid-cols-1 content-start gap-x-4 gap-y-8 sm:grid-cols-2',
     // The landing page of a section, in the index's place.
     landing:
       'flex min-h-0 flex-1 flex-col overflow-y-auto py-6 pr-6 pl-13 transition-transform '
@@ -209,9 +278,37 @@ const shell = recipe({
     landingLink: 'flex min-w-0 flex-1 items-center justify-between gap-3 text-content-primary no-underline',
     // One column with a rule to a row, so a note at the far end stays with its page.
     landingList: 'm-0 list-none p-0 [&>li]:mx-3 [&>li]:border-b [&>li]:border-edge-subtle [&_a]:-mx-3 [&_a]:w-auto',
+    // A section in parts has a list beside a list, so its title gives them the room.
+    smallTitle: 'text-2xl sm:text-3xl',
+    /*
+     * What is listed, and beside it what an entry looks like. The preview is for
+     * a pointer that can rest on an entry, with the room to be seen.
+     */
+    beside: 'grid content-start gap-x-4',
+    parts: 'grid content-start gap-x-4 sm:grid-cols-[11rem_minmax(0,1fr)]',
+    part:
+      'flex min-h-9 w-full cursor-pointer items-baseline justify-between gap-2 border-0 border-l-4 border-transparent bg-transparent '
+      + 'py-1.5 pr-2 pl-2 text-left type-body text-content-primary [--ds-focus-offset:-2px] hover:bg-surface-base '
+      + 'aria-selected:bg-surface-base aria-selected:type-strong',
+    partCount: 'type-data text-content-muted',
+    // In a narrow index the parts give way to the pages of the one chosen.
+    partTitle: 'mx-3 mb-2 type-heading sm:hidden',
     overview: 'mt-8 px-3',
     // Pages a search finds inside a section, under it.
     inside: 'mt-1 mb-3 ml-3 list-none border-l-4 p-0',
+    via: 'font-sans text-sm font-normal',
+    preview: 'sticky top-0 hidden self-start border border-edge-default bg-surface-base md:[@media(hover:hover)]:block',
+    frame: 'relative h-44 overflow-hidden border-b border-edge-default',
+    art: 'absolute top-0 left-0 w-max max-w-104 min-w-24 origin-top-left',
+    options: 'flex items-center border-b border-edge-default pl-3 type-note',
+    option: 'min-w-0 flex-1 truncate',
+    optionCount: 'px-2 text-content-muted tabular-nums',
+    step:
+      'flex size-8 shrink-0 cursor-pointer items-center justify-center border-0 border-l border-edge-default bg-transparent p-0 '
+      + 'text-content-primary hover:bg-content-primary hover:text-surface-base',
+    about: 'p-3',
+    aboutLabel: 'm-0 type-heading',
+    aboutText: 'm-0 mt-1 type-note text-content-secondary',
     // The groups follow the sheet across, one after another.
     group:
       'min-w-0 transition-transform duration-(--ds-duration-considered) ease-brutalist '
@@ -245,6 +342,16 @@ const shell = recipe({
     back: 'absolute inset-y-0 right-0 left-[min(100%-4.5rem,44rem)] z-overlay cursor-pointer border-0 bg-transparent',
   },
   variants: {
+    // Entries beside a list of parts: many, so small.
+    small: { true: { entry: 'min-h-8 py-0.5 type-body aria-[current=page]:type-strong aria-[current=true]:type-strong' } },
+    previewed: {
+      true: {
+        nav: 'md:[@media(hover:hover)]:grid-cols-[minmax(0,1fr)_16rem]',
+        groups: 'md:[@media(hover:hover)]:grid-cols-1',
+        beside: 'md:[@media(hover:hover)]:grid-cols-[minmax(0,1fr)_16rem]',
+        parts: 'md:[@media(hover:hover)]:grid-cols-[10rem_minmax(0,1fr)]',
+      },
+    },
     open: {
       true: { sheet: 'translate-x-[min(100%-4.5rem,44rem)]' },
       // Hidden only once the sheet is back over it, and shown at once: a
@@ -267,6 +374,7 @@ const shell = recipe({
         // The group's colour is already under the title, so it answers in colour and not with an underline.
         landingLink: 'hover:text-accent-primary',
         inside: 'border-accent-primary',
+        part: 'aria-selected:border-accent-primary',
         entry: 'aria-[current=page]:text-accent-primary aria-[current=true]:text-accent-primary hover:bg-accent-primary focus-visible:bg-accent-primary',
       },
       secondary: {
@@ -275,6 +383,7 @@ const shell = recipe({
         underline: 'border-accent-secondary',
         landingLink: 'hover:text-accent-secondary',
         inside: 'border-accent-secondary',
+        part: 'aria-selected:border-accent-secondary',
         entry: 'aria-[current=page]:text-accent-secondary aria-[current=true]:text-accent-secondary hover:bg-accent-secondary focus-visible:bg-accent-secondary',
       },
       tertiary: {
@@ -283,6 +392,7 @@ const shell = recipe({
         underline: 'border-accent-tertiary',
         landingLink: 'hover:text-accent-tertiary',
         inside: 'border-accent-tertiary',
+        part: 'aria-selected:border-accent-tertiary',
         entry: 'aria-[current=page]:text-accent-tertiary aria-[current=true]:text-accent-tertiary hover:bg-accent-tertiary focus-visible:bg-accent-tertiary',
       },
     },
@@ -344,7 +454,7 @@ export function useIndexShell(): IndexShellState | null {
 interface DrawnGroup extends Omit<IndexShellGroup, 'items' | 'accent'> {
   key: string;
   accent: IndexShellAccent;
-  items: readonly (IndexShellItem | ShellPanelItem)[];
+  items: readonly (ShellPanelItem)[];
   panel?: Panel;
 }
 
@@ -390,7 +500,7 @@ export interface IndexShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
    * what is needed by `item.id`; return `null` for nothing. Keep it to text and
    * marks, because the entry around it is a link.
    */
-  renderDetail?: (item: IndexShellItem | ShellPanelItem) => ReactNode;
+  renderDetail?: (item: ShellPanelItem) => ReactNode;
   /** The search field's prompt. */
   searchPlaceholder?: string;
   /** Whether the index is showing, controlled. Leave it unset and the shell keeps its own state. */
@@ -543,6 +653,68 @@ function FooterCorner({ settings, facts, always }: FooterProps & { always: boole
   );
 }
 
+// On the server there is nothing to measure, and React says so once for every layout effect.
+const useMeasure = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+/** How long a pointer rests on an entry before it is previewed, so crossing the list on the way somewhere changes nothing. */
+const REST = 90;
+
+interface PreviewProps {
+  item: ShellPanelItem;
+  at: number;
+  onStep: (by: number) => void;
+}
+
+/** What one entry looks like, beside the list it is in. */
+function Preview({ item, at, onStep }: PreviewProps) {
+  const styles = shell();
+  const options = previewsOf(item);
+  const option = options[at];
+  const frame = useRef<HTMLDivElement>(null);
+  const art = useRef<HTMLDivElement>(null);
+  useMeasure(() => {
+    const from = art.current;
+    const into = frame.current;
+    if (!from || !into) return;
+    from.toggleAttribute('inert', true);
+    const fit = () => {
+      const gap = 12;
+      const scale = Math.max(0.4, Math.min(1, (into.clientWidth - gap * 2) / from.scrollWidth, (into.clientHeight - gap * 2) / from.scrollHeight));
+      const middle = (room: number, size: number) => Math.max(gap, (room - size * scale) / 2);
+      from.style.transform = `translate(${middle(into.clientWidth, from.scrollWidth)}px, ${middle(into.clientHeight, from.scrollHeight)}px) scale(${scale})`;
+    };
+    fit();
+    // What is drawn may arrive late, or change size once it has its data.
+    if (typeof ResizeObserver === 'undefined') return;
+    const watcher = new ResizeObserver(fit);
+    watcher.observe(from);
+    watcher.observe(into);
+    return () => watcher.disconnect();
+  }, [option]);
+  return (
+    <div data-slot="index-shell-preview" className={styles.preview()}>
+      {option && (
+        <div ref={frame} aria-hidden="true" className={styles.frame()}>
+          <div ref={art} className={styles.art()}><Suspense>{option.content}</Suspense></div>
+        </div>
+      )}
+      {option && options.length > 1 && (
+        <div className={styles.options()}>
+          <span className={styles.option()}>{option.label}</span>
+          <span className={styles.optionCount()}>{at + 1} of {options.length}</span>
+          {/* The arrow keys do this from the entry, so these are no tab stops. */}
+          <button type="button" tabIndex={-1} aria-label="Previous preview" className={styles.step()} onClick={() => onStep(-1)}><ArrowLeft className="size-4" aria-hidden="true" /></button>
+          <button type="button" tabIndex={-1} aria-label="Next preview" className={styles.step()} onClick={() => onStep(1)}><ArrowRight className="size-4" aria-hidden="true" /></button>
+        </div>
+      )}
+      <div className={styles.about()}>
+        <p className={styles.aboutLabel()}>{item.label}</p>
+        {item.description && <p className={styles.aboutText()}>{item.description}</p>}
+      </div>
+    </div>
+  );
+}
+
 /**
  * The application layout with no permanent chrome.
  *
@@ -573,9 +745,20 @@ function FooterCorner({ settings, facts, always }: FooterProps & { always: boole
  *
  * ## A section is stepped into
  *
- * An item with `items` or an `overview` is a section. Choosing it replaces the
- * index with its landing page: the way back, its title, its pages, and
- * whatever the application adds. One level only.
+ * An item with `items`, `groups` or an `overview` is a section. Choosing it
+ * replaces the index with its landing page: the way back, its title, its pages,
+ * and whatever the application adds. A section can hold sections. The index
+ * opens in the one that holds the current page.
+ *
+ * ## The data decides the form
+ *
+ * There is no setting for how the index is laid out. `items` in an item make it
+ * a section; `groups` in one list its parts with the pages of one beside them; a
+ * `preview` on any entry gives the list a panel that shows it. Each works at any
+ * depth, with the others, in the application's groups and in a `ShellPanel`.
+ *
+ * The keys are the same in every form. Up and down walk a list, right goes
+ * further in, left comes back out: section, part, page, and the page's previews.
  *
  * ## A page adds to it
  *
@@ -615,11 +798,23 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   const open = controlledOpen ?? ownOpen;
   const [text, setText] = useState('');
-  // The section stepped into, by id, and the one to give focus back to on the way out.
-  const [inside, setInside] = useState<string | null>(null);
-  const cameFrom = useRef<string | null>(null);
-  // The search it was found by. A search-only section is not there to go back to without it.
-  const foundBy = useRef('');
+  // What the page being shown adds. In the order they were added, however often one changes.
+  const [panels, setPanels] = useState<ReadonlyMap<string, Panel>>(() => new Map());
+  // The sections stepped through, by id. It opens where you are.
+  const home = () => trailTo([...groups, ...panels.values()].flatMap((group): readonly ShellPanelItem[] => group.items), activeId);
+  const [trail, setTrail] = useState(home);
+  const inside = trail.at(-1);
+  // Each step in, with the trail and the search it was made from. A search-only
+  // section is not there to go back to without its search.
+  const [steps, setSteps] = useState<readonly { text: string; trail: readonly string[] }[]>([]);
+  // The entry to give focus to after a step: the one it was made from, or the first there.
+  const refocus = useRef<{ id?: string; part?: string } | null>(null);
+  // The part being read. A narrow index shows the parts or the pages of one, so there it is also entered.
+  const [part, setPart] = useState<{ label?: string; entered: boolean }>({ entered: true });
+  // The entry being looked at, and which of its previews.
+  const [look, setLook] = useState<{ id?: string; at: number }>({ at: 0 });
+  const resting = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(resting.current), []);
   // Cleared in the render that opens the index, not in an effect after it: the
   // field has focus by then, and the first keys would land on the last search.
   const [openBefore, setOpenBefore] = useState(open);
@@ -627,7 +822,10 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     setOpenBefore(open);
     if (open) {
       setText('');
-      setInside(null);
+      setTrail(home());
+      setSteps([]);
+      setPart({ entered: true });
+      setLook({ at: 0 });
     }
   }
   const id = useId();
@@ -689,8 +887,6 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     lastActive.current = activeId;
   }, [activeId, setOpen]);
 
-  // What the page being shown adds. In the order they were added, however often one changes.
-  const [panels, setPanels] = useState<ReadonlyMap<string, Panel>>(() => new Map());
   const registry = useMemo(() => ({
     put: (key: string, panel: Panel) => setPanels((now) => new Map(now).set(key, panel)),
     remove: (key: string) => setPanels((now) => {
@@ -715,9 +911,11 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
   const coloured = groups.map((group, index): DrawnGroup & { items: readonly IndexShellItem[] } => (
     { ...group, key: group.label, accent: group.accent ?? ACCENTS[index % ACCENTS.length] ?? 'primary' }
   ));
-  const holds = (item: IndexShellItem | ShellPanelItem) => pagesOf(item).some((page) => page.id === activeId);
-  const here = coloured.find((group) => group.items.some((item) => item.id === activeId || holds(item)));
-  const active = here?.items.flatMap((item) => [item, ...pagesOf(item)]).find((item) => item.id === activeId);
+  const here = coloured.find((group) => group.items.some((item) => has(item, activeId)));
+  const everything = [...coloured, ...panels.values()].flatMap((group): ShellPanelItem[] => (
+    group.items.flatMap((item) => [item, ...innerOf(item).map((one) => one.item)])
+  ));
+  const active = everything.find((item) => item.id === activeId);
   // The colour of where you are.
   const accent = here?.accent ?? 'primary';
   // The page's own come first: they are about what is being looked at.
@@ -726,28 +924,31 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     ...coloured,
   ];
   const matches = searching
-    ? listed.flatMap((group) => group.items.flatMap((item): (IndexShellItem | ShellPanelItem)[] => [
+    ? listed.flatMap((group) => group.items.flatMap((item): (ShellPanelItem)[] => [
       ...(words.every((word) => finds(word, item, group.label)) ? [item] : []),
-      ...pagesOf(item).filter((page) => findsInside(words, page, item, group.label)),
+      ...innerOf(item).filter((one) => findsInside(words, one, item, group.label)).map((one) => one.item),
     ]))
     : [];
   const matched = new Set(matches.map((item) => item.id));
+  // Enter goes to what is called what was typed, before anything that only mentions it.
+  const typed = words.join(' ');
+  const named = (test: (label: string) => boolean) => matches.find((item) => test(item.label.toLowerCase()));
+  const best = named((label) => label === typed) ?? named((label) => label.startsWith(typed)) ?? matches[0];
   // Every listed group stays where it is while searching; what does not match
   // dims. Only a group that was never listed joins in.
   const shown = listed
     .map((group) => (group.searchOnly
-      ? { ...group, items: group.items.filter((item) => [item, ...pagesOf(item)].some((one) => matched.has(one.id))) }
+      ? { ...group, items: group.items.filter((item) => matched.has(item.id) || innerOf(item).some((one) => matched.has(one.item.id))) }
       : group))
     .filter((group) => group.items.length > 0 || group.panel?.hasContent);
-  const styles = shell({ open, accent });
   const hasFooter = settings.length + facts.length > 0;
 
-  const foundState = (item: IndexShellItem | ShellPanelItem) => {
+  const foundState = (item: ShellPanelItem) => {
     if (!searching) return undefined;
-    if (item.id === matches[0]?.id) return 'first' as const;
+    if (item.id === best?.id) return 'first' as const;
     return matched.has(item.id) ? ('yes' as const) : ('no' as const);
   };
-  const detailOf = (item: IndexShellItem | ShellPanelItem) => {
+  const detailOf = (item: ShellPanelItem) => {
     const content = renderDetail ? renderDetail(item) : show.includes('status') ? item.note : undefined;
     if (content == null || content === false) return null;
     const chip = !renderDetail && item.noteIntent && [styles.chip(), accentFillClass(item.noteIntent)];
@@ -758,47 +959,132 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     setOpen(false);
   };
-  const stepOut = () => {
-    cameFrom.current = inside;
-    setInside(null);
-    setText(foundBy.current);
-  };
-  // Focus follows the step: in, to the first thing there; out, to the entry it was made from.
-  useEffect(() => {
-    const entries = [...(nav.current?.querySelectorAll<HTMLElement>('[data-slot="index-shell-item"]') ?? [])];
-    if (inside !== null) (entries[0] ?? corner.current)?.focus({ preventScroll: true });
-    else if (cameFrom.current !== null) (entries.find((entry) => entry.dataset.id === cameFrom.current) ?? field.current)?.focus();
-    cameFrom.current = null;
-  }, [inside]);
+  const landing = searching ? undefined : listed
+    .flatMap((group) => group.items.flatMap((item) => [item, ...innerOf(item).map((one) => one.item)]).filter(isSection).map((section) => ({ group, section })))
+    .find(({ section }) => section.id === inside);
+  // The parts of a big section: the one chosen, or the one you are in, or the first.
+  const parts = landing ? partsOf(landing.section) : [];
+  const mine = parts.find((one) => one.items.some((item) => has(item, activeId)));
+  const reading = parts.find((one) => one.label === part.label) ?? mine ?? parts[0];
+  const entered = part.entered && (part.label !== undefined || mine !== undefined);
 
-  // Up and down walk the entries from the field and back to it.
+  // The list gets a panel when anything in it has something to show there.
+  const lined: readonly ShellPanelItem[] = searching ? matches
+    : landing ? [...(landing.section.items ?? []), ...(reading?.items ?? [])]
+      : shown.flatMap((group) => group.items);
+  const looked = lined.some((item) => item.preview)
+    ? lined.find((item) => item.id === look.id) ?? (searching ? best : lined.find((item) => item.id === activeId)) ?? lined.find((item) => item.preview)
+    : undefined;
+  const styles = shell({ open, accent, previewed: looked !== undefined });
+  const previews = previewsOf(looked);
+  const at = looked?.id === look.id && look.at < previews.length ? look.at : 0;
+  const turn = (by: number) => setLook({ id: looked?.id, at: (at + by + previews.length) % previews.length });
+  const watch = (id: string) => {
+    const see = () => setLook((now) => (now.id === id ? now : { id, at: 0 }));
+    return {
+      onFocus: see,
+      onMouseEnter: () => {
+        clearTimeout(resting.current);
+        resting.current = setTimeout(see, REST);
+      },
+      onMouseLeave: () => clearTimeout(resting.current),
+    };
+  };
+
+  const stepIn = (section: IndexShellSection) => {
+    refocus.current = {};
+    setSteps([...steps, { text, trail }]);
+    setTrail(trailTo(listed.flatMap((group) => group.items), section.id));
+    setText('');
+    setPart({ entered: false });
+  };
+  const stepOut = () => {
+    refocus.current = { id: inside };
+    const from = steps.at(-1);
+    setSteps(steps.slice(0, -1));
+    setTrail(from?.trail ?? trail.slice(0, -1));
+    setText(from?.text ?? '');
+    setPart({ entered: true });
+  };
+  const above = trail.length > 1 && !steps.at(-1)?.text ? everything.find((item) => item.id === trail.at(-2))?.label : undefined;
+  const enter = (label: string) => {
+    if (isNarrow()) refocus.current = { id: parts.find((one) => one.label === label)?.items[0]?.id };
+    setPart({ label, entered: true });
+  };
+
+  // Focus follows a step, once what it leads to is there.
+  useEffect(() => {
+    const to = refocus.current;
+    if (!to) return;
+    refocus.current = null;
+    const all = [...(nav.current?.querySelectorAll<HTMLElement>('[data-slot="index-shell-item"], [data-slot="index-shell-part"]') ?? [])];
+    if (to.id === undefined && to.part === undefined) (all[0] ?? corner.current)?.focus({ preventScroll: true });
+    else (all.find((one) => (to.part === undefined ? one.dataset.id === to.id : one.dataset.part === to.part)) ?? field.current)?.focus();
+  });
+
+  // The same keys in every form. Up and down walk a list, from the field and
+  // back to it; right goes further in, and left comes back out.
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    const links = [...(nav.current?.querySelectorAll<HTMLElement>('[data-slot="index-shell-item"]:not([tabindex="-1"])') ?? [])];
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const from = event.target as HTMLElement;
+    // What a narrow index has put away takes no focus.
+    const all = (selector: string) => [...(nav.current?.querySelectorAll<HTMLElement>(selector) ?? [])].filter((one) => one.checkVisibility?.() ?? true);
+    const entries = all('[data-slot="index-shell-item"]:not([tabindex="-1"])');
+    const tabs = all('[data-slot="index-shell-part"]');
+    const go = (to?: HTMLElement | null) => {
       event.preventDefault();
-      const next = links.indexOf(document.activeElement as HTMLElement) + (event.key === 'ArrowDown' ? 1 : -1);
-      if (next < 0) field.current?.focus();
-      else links[Math.min(next, links.length - 1)]?.focus();
-    } else if (event.key === 'Enter' && event.target === field.current && matches[0]) {
-      event.preventDefault();
-      links[0]?.click();
+      to?.focus();
+    };
+    if (from === field.current) {
+      // In a section, straight to the page you are on.
+      const start = landing && entries.find((entry) => entry.getAttribute('aria-current') === 'page');
+      if (event.key === 'ArrowDown') go(start ?? entries[0]);
+      else if (event.key === 'Enter' && best) {
+        event.preventDefault();
+        entries.find((entry) => entry.dataset.id === best.id)?.click();
+      }
+      return;
+    }
+    const list = tabs.includes(from) ? tabs : entries;
+    const index = list.indexOf(from);
+    if (index < 0) return;
+    const item = everything.find((one) => one.id === from.dataset.id);
+    switch (event.key) {
+      case 'ArrowDown': go(list[Math.min(index + 1, list.length - 1)]); break;
+      case 'ArrowUp': go(index === 0 ? field.current : list[index - 1]); break;
+      case 'Home': go(list[0]); break;
+      case 'End': go(list.at(-1)); break;
+      case 'ArrowRight':
+        event.preventDefault();
+        if (list === tabs) {
+          refocus.current = { id: all('[role="tabpanel"] [data-slot="index-shell-item"]')[0]?.dataset.id };
+          setPart({ label: from.dataset.part, entered: true });
+        } else if (item && isSection(item) && item.id !== inside) from.click();
+        else if (item && item.id === looked?.id && at < previews.length - 1) turn(1);
+        break;
+      case 'ArrowLeft':
+        event.preventDefault();
+        if (list === entries && item && item.id === looked?.id && at > 0) turn(-1);
+        else if (from.closest('[role="tabpanel"]')) {
+          refocus.current = { part: reading?.label };
+          setPart({ label: reading?.label, entered: !isNarrow() });
+        } else if (landing) stepOut();
+        break;
+      default:
     }
   };
 
-  const landing = coloured
-    .flatMap((group) => group.items.filter(isSection).map((section) => ({ group, section })))
-    .find(({ section }) => section.id === inside);
   const landingLabel = landing && (
     <span className={shell({ open, accent: landing.group.accent }).underline()}>{landing.section.label}</span>
   );
 
   // A page is a link. A section is a button to its landing page, whatever else is showing.
-  const renderEntry = (group: DrawnGroup, item: IndexShellItem | ShellPanelItem, siblings: DrawnGroup['items']) => {
+  const renderEntry = (group: DrawnGroup, item: ShellPanelItem, siblings: DrawnGroup['items'], { small = false, via = '' } = {}) => {
     const found = foundState(item);
-    const steps = isSection(item);
+    const section = isSection(item);
     // What needs acting on inside a section shows on the section, or stepping past it would hide it.
-    const urgent = steps && item.note === undefined
-      ? pagesOf(item).find((page) => page.noteIntent === 'danger' || page.noteIntent === 'warning')
+    const urgent = section && item.note === undefined
+      ? innerOf(item).map((one) => one.item).find((one) => one.noteIntent === 'danger' || one.noteIntent === 'warning')
       : undefined;
     const content = (
       <>
@@ -810,20 +1096,22 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         )}
         <span className={styles.body()}>
           <span data-shape="label" className={styles.label({ class: shapeClass('label') })}>{item.label}</span>
+          {via && <span className={styles.via()}>{via}</span>}
           {detailOf(urgent ? { ...item, note: urgent.note, noteIntent: urgent.noteIntent } : item)}
           {show.includes('description') && item.description && (
             <span className={styles.description()}>{item.description}</span>
           )}
         </span>
-        {steps && <ArrowRight aria-hidden="true" className={styles.arrow()} />}
-        {!steps && siblings.some(isSection) && <span className={styles.arrow()} />}
+        {section && <ArrowRight aria-hidden="true" className={styles.arrow()} />}
+        {!section && siblings.some(isSection) && <span className={styles.arrow()} />}
       </>
     );
     const shared = {
       'data-slot': 'index-shell-item',
       'data-id': item.id,
       tabIndex: found === 'no' ? -1 : undefined,
-      className: shell({ open, found, accent: group.accent }).entry(),
+      className: shell({ open, found, small, accent: group.accent }).entry(),
+      ...(looked && watch(item.id)),
     };
     if (isAction(item)) {
       return (
@@ -842,12 +1130,8 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     return isSection(item) ? (
       <button
         type="button"
-        aria-current={item.id === activeId || holds(item) ? 'true' : undefined}
-        onClick={() => {
-          foundBy.current = text;
-          setText('');
-          setInside(item.id);
-        }}
+        aria-current={has(item, activeId) ? 'true' : undefined}
+        onClick={() => stepIn(item)}
         {...shared}
       >
         {content}
@@ -894,24 +1178,35 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
             spellCheck={false}
             enterKeyHint="go"
             value={text}
-            onChange={(event) => {
-              setText(event.target.value);
-              // A search is of everything, so it starts from the index.
-              setInside(null);
-            }}
+            // A search is of everything, so it is shown over the whole index; cleared, you are back where you were.
+            onChange={(event) => setText(event.target.value)}
             onKeyDown={onKeyDown}
           />
         </div>
         {/* The keys are a convenience over links that all work without them. */}
         {landing ? (
           <div data-slot="index-shell-landing" className={styles.landing()}>
-            <button type="button" className={styles.out()} onClick={stepOut}>
+            <button type="button" className={styles.out({ class: parts.length > 0 && entered && 'max-sm:hidden' })} onClick={stepOut}>
               <ArrowLeft className="size-5 shrink-0" aria-hidden="true" />
-              {landing.group.label}
+              {above ?? landing.group.label}
             </button>
+            {/* In a narrow index the pages of a part are a step of their own. */}
+            {parts.length > 0 && entered && (
+              <button
+                type="button"
+                className={styles.out({ class: 'sm:hidden' })}
+                onClick={() => {
+                  refocus.current = { part: reading?.label };
+                  setPart({ label: reading?.label, entered: false });
+                }}
+              >
+                <ArrowLeft className="size-5 shrink-0" aria-hidden="true" />
+                {landing.section.label}
+              </button>
+            )}
             {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
             <nav ref={nav} data-slot="index-shell-nav" aria-label={landing.section.label} onKeyDown={onKeyDown}>
-              <h2 className={styles.landingTitle()}>
+              <h2 className={styles.landingTitle({ class: parts.length > 0 && [styles.smallTitle(), entered && 'max-sm:hidden'] })}>
                 {landing.section.href === undefined ? landingLabel : (
                   <SiteLink
                     href={landing.section.href}
@@ -925,11 +1220,56 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
                   </SiteLink>
                 )}
               </h2>
-              <ul className={styles.landingList()}>
-                {pagesOf(landing.section).map((page) => (
-                  <li key={page.id}>{renderEntry(landing.group, page, pagesOf(landing.section))}</li>
-                ))}
-              </ul>
+              <div className={styles.beside({ class: parts.length > 0 && 'mt-4' })}>
+                <div className="min-w-0">
+                  {landing.section.items && (
+                    <ul className={styles.landingList({ class: parts.length > 0 && ['mb-4', entered && 'max-sm:hidden'] })}>
+                      {landing.section.items.map((page, _, list) => (
+                        <li key={page.id}>{renderEntry(landing.group, page, list)}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {reading && (
+                    <div className={styles.parts()}>
+                      <div role="tablist" aria-label={landing.section.label} aria-orientation="vertical" className={cn('min-w-0', entered && 'max-sm:hidden')}>
+                        {parts.map((one, index) => (
+                          <button
+                            key={one.label}
+                            type="button"
+                            role="tab"
+                            id={`${id}-part-${index}`}
+                            data-slot="index-shell-part"
+                            data-part={one.label}
+                            aria-selected={one === reading}
+                            aria-controls={`${id}-pages`}
+                            tabIndex={one === reading ? undefined : -1}
+                            className={shell({ accent: landing.group.accent }).part()}
+                            onFocus={() => setPart((now) => ({ ...now, label: one.label }))}
+                            onClick={() => enter(one.label)}
+                          >
+                            {one.label}
+                            <span className={styles.partCount()}>{one.items.length}</span>
+                          </button>
+                        ))}
+                      </div>
+                      <div
+                        role="tabpanel"
+                        id={`${id}-pages`}
+                        aria-labelledby={`${id}-part-${parts.indexOf(reading)}`}
+                        className={cn('min-w-0', !entered && 'max-sm:hidden')}
+                      >
+                        <p aria-hidden="true" className={styles.partTitle()}>{reading.label}</p>
+                        <ul className={styles.list()}>
+                          {reading.items.map((page) => (
+                            <li key={page.id}>{renderEntry(landing.group, page, reading.items, { small: true })}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                {looked && <Preview item={looked} at={at} onStep={turn} />}
+              </div>
             </nav>
             {landing.section.overview != null && (
               <div data-slot="index-shell-overview" className={styles.overview()}>
@@ -942,38 +1282,43 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         ) : (
           // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
           <nav ref={nav} data-slot="index-shell-nav" aria-label={label} className={styles.nav()} onKeyDown={onKeyDown}>
-            {shown.map((group) => (
-              <section
-                key={group.key}
-                aria-label={group.label}
-                className={styles.group({ class: group.searchOnly && 'sm:col-span-full' })}
-              >
-                <div className={styles.headingRow()}>
-                  <h2
-                    data-slot="index-shell-group"
-                    className={styles.heading({ class: shell({ open, accent: group.accent }).underline() })}
-                  >
-                    {group.label}
-                  </h2>
-                </div>
-                {group.items.length > 0 && <ul className={styles.list()}>
-                  {group.items.map((item) => {
-                    const found = pagesOf(item).filter((page) => matched.has(page.id));
-                    return (
-                      <li key={item.id}>
-                        {renderEntry(group, item, group.items)}
-                        {found.length > 0 && (
-                          <ul className={shell({ open, accent: group.accent }).inside()}>
-                            {found.map((page) => <li key={page.id}>{renderEntry(group, page, found)}</li>)}
-                          </ul>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>}
-                {group.panel?.hasContent && <div ref={group.panel.setHost} className={styles.panel()} />}
-              </section>
-            ))}
+            <div className={styles.groups()}>
+              {shown.map((group) => (
+                <section
+                  key={group.key}
+                  aria-label={group.label}
+                  className={styles.group({ class: group.searchOnly && 'sm:col-span-full' })}
+                >
+                  <div className={styles.headingRow()}>
+                    <h2
+                      data-slot="index-shell-group"
+                      className={styles.heading({ class: shell({ open, accent: group.accent }).underline() })}
+                    >
+                      {group.label}
+                    </h2>
+                  </div>
+                  {group.items.length > 0 && <ul className={styles.list()}>
+                    {group.items.map((item) => {
+                      const found = searching ? innerOf(item).filter((one) => matched.has(one.item.id)) : [];
+                      return (
+                        <li key={item.id}>
+                          {renderEntry(group, item, group.items)}
+                          {found.length > 0 && (
+                            <ul className={shell({ open, accent: group.accent }).inside()}>
+                              {found.map(({ item: page, via }) => (
+                                <li key={page.id}>{renderEntry(group, page, found.map((one) => one.item), { via: via.join(', ') })}</li>
+                              ))}
+                            </ul>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>}
+                  {group.panel?.hasContent && <div ref={group.panel.setHost} className={styles.panel()} />}
+                </section>
+              ))}
+            </div>
+            {looked && <Preview item={looked} at={at} onStep={turn} />}
           </nav>
         )}
         <p role="status" className={styles.status()}>

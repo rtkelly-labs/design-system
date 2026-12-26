@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { userEvent, within } from 'storybook/test';
 import { ChartColumn, Droplet, Inbox, Layers, Printer, ReceiptText, Stamp, Truck } from 'lucide-react';
 import { IndexShell, ShellPage, ShellPageTitle, ShellPanel } from '../components/IndexShell';
-import type { IndexShellGroup } from '../components/IndexShell';
+import type { IndexShellGroup, IndexShellPage, IndexShellSection } from '../components/IndexShell';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { Progress } from '../components/Progress';
@@ -308,6 +308,117 @@ export const SteppedIn: Story = {
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole('button', { name: /^Presses/ }));
   },
+};
+
+const place = (label: string, more: Partial<IndexShellPage> = {}): IndexShellPage => ({ id: label, label, href: `#${label.toLowerCase().replaceAll(' ', '-')}`, ...more });
+
+// A printed sheet, small: enough to tell one design from another.
+function Sheet({ title, lines, wide = false }: { title: string; lines: readonly string[]; wide?: boolean }) {
+  return (
+    <div className={`border border-edge-default bg-surface-raised p-4 text-content-primary ${wide ? 'w-72' : 'w-48'}`}>
+      <p className="m-0 mb-2 border-b-4 border-accent-primary pb-2 type-heading">{title}</p>
+      {lines.map((line) => <p key={line} className="m-0 type-note text-content-secondary">{line}</p>)}
+    </div>
+  );
+}
+
+const DESIGNS: IndexShellSection = {
+  id: 'designs',
+  label: 'Designs',
+  href: '#designs',
+  groups: [
+    {
+      label: 'Cards',
+      items: [
+        place('Calling card', {
+          description: 'Two sides, one ink',
+          preview: [
+            { label: 'Front', content: <Sheet title="Ada Marlow" lines={['Printer']} /> },
+            { label: 'Back', content: <Sheet title="Marlow Press" lines={['12 Canal Street', 'Open Tuesday to Saturday']} /> },
+          ],
+        }),
+        place('Invitation', { description: 'Folded once', preview: <Sheet title="You are invited" lines={['Saturday 14 March', 'Seven until late']} /> }),
+        place('Thank you note', { description: 'No design yet' }),
+      ],
+    },
+    {
+      label: 'Posters',
+      items: [
+        place('Exhibition', { description: 'A2, three inks', preview: <Sheet wide title="Forms in Ink" lines={['Marlow Museum', '3 April to 20 June']} /> }),
+        place('Season programme', { description: 'A1, folded to A5', preview: <Sheet wide title="Spring at the Harbour" lines={['Eleven plays', 'Four concerts']} /> }),
+      ],
+    },
+    { label: 'Labels', items: [place('Tea tin', { preview: <Sheet title="Assam" lines={['Loose leaf', '125 g']} /> }), place('Bookplate'), place('Jar')] },
+  ],
+};
+
+/**
+ * A section too long for one list has `groups` in place of `items`: its parts,
+ * with the pages of one beside them. The index opens on the part you are in.
+ * Down from the search field goes to your page, left to the parts, and right
+ * back in.
+ */
+export const SectionInParts: Story = {
+  args: {
+    label: 'Works menu',
+    groups: [GROUPS[0]!, { label: 'Library', items: [{ ...DESIGNS, groups: DESIGNS.groups?.map((part) => ({ ...part, items: part.items.map((item) => ({ ...item, preview: undefined })) })) }] }],
+    activeId: 'Exhibition',
+    defaultOpen: true,
+  },
+  render: (args) => <IndexShell {...args}><ShellPage title="Exhibition"><Orders rows={ORDERS.slice(0, 5)} /></ShellPage></IndexShell>,
+};
+
+/**
+ * The same section with a `preview` on its pages, which is all that adds the
+ * panel. It shows the page you are on, then whatever the pointer rests on or
+ * the keyboard reaches. An entry can have several: right steps through them.
+ */
+export const WithPreviews: Story = {
+  args: { ...SectionInParts.args, groups: [GROUPS[0]!, { label: 'Library', items: [DESIGNS] }], activeId: 'Calling card' },
+  render: (args) => <IndexShell {...args}><ShellPage title="Calling card"><Orders rows={ORDERS.slice(0, 5)} /></ShellPage></IndexShell>,
+};
+
+/** A small index can have previews too, with no section to step into. */
+export const PreviewsInAList: Story = {
+  args: {
+    label: 'Designs',
+    groups: DESIGNS.groups!.slice(0, 2),
+    activeId: 'Invitation',
+    defaultOpen: true,
+  },
+  render: (args) => <IndexShell {...args}><ShellPage title="Invitation"><Orders rows={ORDERS.slice(0, 5)} /></ShellPage></IndexShell>,
+};
+
+/**
+ * A section in a section is stepped into the same way, and the index opens as
+ * deep as you are. The way back goes out one step at a time. A search says
+ * which "Service log" is which.
+ */
+export const DeepSections: Story = {
+  args: {
+    label: 'Works menu',
+    groups: [
+      GROUPS[0]!,
+      {
+        label: 'Workshop',
+        items: ['Letterpress', 'Litho'].map((room) => ({
+          id: room,
+          label: room,
+          items: ['Press 1', 'Press 2'].map((press) => ({
+            id: `${room} ${press}`,
+            label: press,
+            items: [
+              place('Running now', { id: `${room} ${press} now`, note: '620 of 1,000' }),
+              place('Service log', { id: `${room} ${press} log`, ...(press === 'Press 2' && { note: 'Overdue', noteIntent: 'warning' as const }) }),
+            ],
+          })),
+        })),
+      },
+    ],
+    activeId: 'Litho Press 2 log',
+    defaultOpen: true,
+  },
+  render: (args) => <IndexShell {...args}><ShellPage title="Service log"><Orders rows={ORDERS.slice(0, 5)} /></ShellPage></IndexShell>,
 };
 
 /**
