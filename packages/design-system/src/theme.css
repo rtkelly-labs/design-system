@@ -507,9 +507,9 @@
   --ds-delta-added: #68da78;
   --ds-delta-removed: #ff8585;
   --ds-delta-moved: #b9a6ff;
-  --ds-delta-ground-added: #1b3a2b;
-  --ds-delta-ground-removed: #42282f;
-  --ds-delta-ground-hunk: #2b3747;
+  --ds-delta-ground-added: #17321f;
+  --ds-delta-ground-removed: #3a2329;
+  --ds-delta-ground-hunk: #26303f;
   --ds-status-ground-warning: #dcb548;
   --ds-status-ground-danger: #ff8585;
   --ds-status-ink-warning: #1e2428;

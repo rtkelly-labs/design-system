@@ -265,9 +265,9 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       moved: '#b9a6ff',
     },
     deltaGround: {
-      added: '#1b3a2b',
-      removed: '#42282f',
-      hunk: '#2b3747',
+      added: '#17321f',
+      removed: '#3a2329',
+      hunk: '#26303f',
     },
     // The levelled intents, filled, with the page's own ground as the ink.
     statusGround: {

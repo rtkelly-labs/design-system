@@ -479,33 +479,33 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.3194,
-          0.0462,
-          161.16
+          0.2894,
+          0.0482,
+          151.94
         ],
-        "hex": "#1b3a2b"
+        "hex": "#17321f"
       }
     },
     "removed": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.3117,
-          0.0404,
-          2.16
+          0.2874,
+          0.0363,
+          2.61
         ],
-        "hex": "#42282f"
+        "hex": "#3a2329"
       }
     },
     "hunk": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.333,
-          0.0327,
-          255.75
+          0.3067,
+          0.0305,
+          258.34
         ],
-        "hex": "#2b3747"
+        "hex": "#26303f"
       }
     }
   },
