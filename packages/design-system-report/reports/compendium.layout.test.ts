@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BODY_MM, GAP_MM, paginate, type Packable } from './compendium.layout';
+import { BODY_MM, FRONT_SHEETS, GAP_MM, paginate, type Packable } from './compendium.layout';
 
 const plate = (component: string, group: string, height: number): Packable => ({ key: component, component, group, height });
 const sheetCost = (s: Packable[]) => s.reduce((n, p) => n + p.height, 0) + GAP_MM * (s.length - 1);
@@ -51,8 +51,8 @@ describe('compendium pagination', () => {
     expect(sheets.length).toBe(2);
   });
 
-  it('page numbers start after the index sheets', () => {
+  it('page numbers start after the index and the typefaces', () => {
     const { index, pageOf } = paginate(plates);
-    expect(Math.min(...pageOf.values())).toBe(index.length + 1);
+    expect(Math.min(...pageOf.values())).toBe(index.length + FRONT_SHEETS + 1);
   });
 });

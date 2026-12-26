@@ -197,6 +197,10 @@ rung per sheet when a pair is too tall). The self-contained HTML is the golden a
 rendering and is never byte-compared. Every cell carries `data-component`, `data-state` and
 `data-rung`, so a text diff localises to one component.
 
+- **The sheet after the index is the typefaces, `compendium.faces.tsx`**: large and side by side, with the pairs that get
+  mistaken for each other and the weights. (Type roles have a plate of their own, `TypeSpecimen`.) Faces are set through
+  their `--ds-font-*` settings, and `compendium.test.ts` fails when a printed name is not the one the theme draws, or a
+  face is missing.
 - **Generated from the stories, not retyped.** `compendium.registry.tsx` names story exports and
   renders them (meta args, `render`, decorators); a deleted story throws. Hand-written states exist
   only where no story does (Table, the MDX-only `Path` and `Event`). The report imports the design
