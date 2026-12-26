@@ -443,7 +443,7 @@ export default function InboxApp() {
                       }}
                       className={[
                         'cursor-pointer',
-                        // Selection is the 4px leading edge, per docs/theming.md: the
+                        // Selection is the 4px leading edge, per DESIGN.md §5: the
                         // surface step `Table` ships for `data-state=selected` is
                         // under 1.1:1 against the page. The cursor is an inset
                         // outline, so the two read apart.

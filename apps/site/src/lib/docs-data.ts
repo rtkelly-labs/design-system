@@ -53,5 +53,13 @@ export function catalogueEntry(name: string): CatalogueEntry {
 export const storybookHref = (entry: CatalogueEntry) => storybookUrl(`/docs/${entry.storyId}--docs`);
 export const sourceHref = (file: string) => `${REPO_URL}/blob/main/packages/design-system/${file}`;
 
+/** `DESIGN.md` §1, parsed by the generator. The overview page prints it and adds nothing to it. */
+export const MANIFESTO = data.manifesto as {
+  line: string;
+  lead: string;
+  beliefs: { id: string; title: string; body: string }[];
+  not: string;
+};
+
 /** Each post's `##`/`###` headings, read from its `.mdx` file by the generator. */
 export const POST_SECTIONS = data.posts as Record<string, { id: string; title: string; depth: 2 | 3 }[]>;

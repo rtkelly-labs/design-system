@@ -14,14 +14,10 @@ the evidence that nothing consumes the fourth or reaches the second: `levelsByPo
 callers, and `SYSTEM_LEVEL` maps two media states onto four rungs so half the ladder is
 unreachable from the OS preference.
 
-But collapsing to two is not the interesting part of the decision. The interesting part is
-what the two *are*. Six years of authored colour across this repo and the blog contain exactly
-**two identities**, and they are not variations of one theme:
-
-- **`midnight` — neon on ink.** A blue-black `#0a0a1a` ground with high-chroma accents. The
-  character the README leads with.
-- **`sketch` — paper and pen.** Warm paper, graphite ink, pen-coloured accents. Not the dark
-  theme lightened; a different drawing.
+But collapsing to two is not the interesting part of the decision. The authored colour across this
+repo and the blog holds two identities that are not variations of one theme. What each one is,
+and how it draws, is in [`DESIGN.md`](../../DESIGN.md) §2. This record is about the structure that
+follows from there being two.
 
 **The decision: the ladder is exactly two Levels, `midnight` and `sketch`. Each is an
 independently authored identity that declares its own complete set of Groups, including its own

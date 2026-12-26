@@ -145,7 +145,7 @@ export interface LevelDefinition {
    */
   readonly deltaGround: Readonly<Record<DeltaGround, string>>;
   /**
-   * DECISION (owner, 2026-12, ADR 0010): warning and danger are drawn as a
+   * DECISION (owner, 2026-12, DESIGN.md §6): warning and danger are drawn as a
    * ground with their word on it, not as an ink. `statusGround` is the fill,
    * `statusInk` the text on it; `check:contrast` measures each pair. Danger's
    * ground is `intent.danger` on every Level. Warning's is `intent.warning` on

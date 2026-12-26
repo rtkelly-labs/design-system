@@ -29,7 +29,7 @@ export type StatusMarkProps = StatusMarkOwnProps &
  * `unavailable` share one dashed, muted treatment and are told apart by their words.
  *
  * A warning or danger status is a filled mark — its word on a `statusGround` — at every weight
- * (ADR 0010). Inside a strong molecule it is also framed in `border.strong` with the small offset
+ * (DESIGN.md §6). Inside a strong molecule it is also framed in `border.strong` with the small offset
  * shadow. Success, info and the neutral tones stay an ink in a hairline.
  */
 export const StatusMark = React.forwardRef<HTMLSpanElement, StatusMarkProps>(function StatusMark(

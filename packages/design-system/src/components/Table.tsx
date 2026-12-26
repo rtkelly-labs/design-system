@@ -49,14 +49,14 @@ const tableStyles = recipe({
     container: 'relative w-full overflow-x-auto border bg-surface-base',
     table: 'w-full caption-bottom text-left font-sans tabular-nums text-sm border-collapse shape:table-fixed',
     header: 'bg-surface-raised border-b',
-    // ADR 0010: a table header is never strong — not upper-case, not bracketed, not in an accent,
+    // DESIGN.md §6: a table header is never strong — not upper-case, not bracketed, not in an accent,
     // at any weight or appearance. Bold on every header was bold on every table. Body face, per
     // DESIGN.md §7's type budget.
     head: `h-control px-4 py-1.5 text-left align-middle font-sans text-xs font-semibold text-content-secondary border-r last:border-r-0 ${SHAPE_CELL}`,
     rowHead: `h-control px-4 py-1.5 text-left align-middle text-sm font-bold text-content-primary border-r last:border-r-0 ${SHAPE_CELL}`,
     body: 'divide-y [&_tr:last-child]:border-0',
     // A selected row (`data-state="selected"`) is marked by a 4px accent edge on its leading cell, per
-    // docs/theming.md's selection rule: an accent fill or edge, never one surface against another —
+    // DESIGN.md §5: an accent fill or edge, never one surface against another —
     // `surface.raised` on `surface.base` is under 1.1:1. An edge rather than a fill, because many rows
     // are selected at once and a column of accent fills would be the loudest thing on the page.
     row: 'border-b transition-colors hover:bg-surface-raised data-[state=selected]:[&>:first-child]:shadow-[inset_4px_0_0_0_var(--ds-accent-primary)]',
@@ -68,7 +68,7 @@ const tableStyles = recipe({
     appearance: {
       /*
        * The framed grid is a 1px `border.default` grid unless a strong molecule holds it, which
-       * draws it 2px in `border.strong`: quiet is the default (ADR 0010), as every quiet frame is
+       * draws it 2px in `border.strong`: quiet is the default (DESIGN.md §6), as every quiet frame is
        * 1px. Written on `grid` rather than the base slots, which carry 1px widths only, so `quiet`
        * and `index` keep their own subtle rules and a strong molecule does not reach them.
        */

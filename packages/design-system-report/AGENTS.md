@@ -33,8 +33,8 @@ release of the components.
 ## 📜 Commands
 
 - `pnpm report <file.tsx>`: Renders a report straight from `src/`, no build first.
-- `pnpm manifesto`: Renders the Design Manifesto (`reports/manifesto.tsx`) — a repo-local
-  report — to HTML and `--pdf` paper. Lint-strict; output is ignored, the `.tsx` is the artefact.
+- `pnpm manifesto`: Renders the Design Manifesto (`reports/manifesto.tsx`) — `DESIGN.md` §1 of the design system, parsed,
+  with nothing written here — to HTML and `--pdf` paper. Lint-strict; output is ignored, the `.tsx` is the artefact.
 - `pnpm compendium`: Renders the Compendium (`reports/compendium.tsx`), one plate per component, packed several to an A4 sheet, to HTML and `--pdf`. See below.
 - **Showing the design in a Claude session**: render both with `--pdf` and send the two PDFs; they are the same files a release carries. Where the installed playwright has no browser downloaded (a cloud session ships one Chromium for every project), point at it: `DS_REPORT_CHROMIUM=/opt/pw-browsers/chromium pnpm manifesto` (and `pnpm compendium`). Build `@rtkelly-labs/design-system` first.
 - **On a release**: `reports.yml` attaches the four files to the GitHub release for the `v<version>` tag. They are never in the npm tarball.
@@ -191,7 +191,8 @@ all of it and costs the agent less code than the HTML would.
 
 ### The compendium: every component, as a golden artifact
 
-`reports/compendium.tsx` is a repo-local report with one plate per component, packed several to an A4
+`reports/compendium.tsx` is a repo-local report. It opens with the tour (`compendium.tour.ts`), the same
+chapters as Storybook's `Guides/Tour`, then an index and one plate per component, packed several to an A4
 sheet, each shown on the `sketch` and `midnight` rungs (page-scale templates on `sketch` only, or one
 rung per sheet when a pair is too tall). The self-contained HTML is the golden artifact; the PDF is its human
 rendering and is never byte-compared. Every cell carries `data-component`, `data-state` and
@@ -219,7 +220,7 @@ rendering and is never byte-compared. Every cell carries `data-component`, `data
   Button hides its label on purpose); icon-font glyphs are checked by pixels only.
 - **Pagination is a function of the registry.** Each plate declares a `height` in mm
   (`compendium.layout.ts`); sheets are packed best-fit decreasing over whole plates (both rungs of a plate stay
-  on one sheet; only a plate too tall for that splits), the index is one sheet, and the
+  on one sheet; only a plate too tall for that splits), and the
   footer, the index and the print test read one page map. The print test fails a plate taller than its
   declared height or more than `SLACK_MM` shorter, so the declarations cannot lie.
 - **Ids.** `useId` ids depend on tree position, so each plate is rendered as its own root with its

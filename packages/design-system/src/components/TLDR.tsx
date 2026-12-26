@@ -9,7 +9,7 @@ export const TLDR: React.FC<TLDRProps> = ({ children }) => {
   return (
     <div
       data-slot="tldr"
-      // The offset shadow is the strong drawing, behind `strong:` (ADR 0010).
+      // The offset shadow is the strong drawing, behind `strong:` (DESIGN.md §6).
       className="strong:shadow-hard-accent-secondary"
       style={{
         margin: '2rem 0',

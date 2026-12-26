@@ -3,6 +3,7 @@
   "entry": [
     "src/stories/**/*.stories.tsx",
     "src/stories/manifesto/index.ts",
+    "src/stories/tour/index.ts",
     ".storybook/{main,preview}.ts",
     "scripts/*.mjs",
     "tests/*.ts",

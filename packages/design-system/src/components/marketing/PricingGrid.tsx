@@ -85,7 +85,7 @@ export interface PricingTierProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   /** The plan's name, set as the tier's `<h3>`. */
   name: ReactNode;
   /**
-   * The tier's weight. Quiet by default (ADR 0010); set the recommended tier `strong`, so the plan
+   * The tier's weight. Quiet by default (DESIGN.md §6); set the recommended tier `strong`, so the plan
    * the page recommends is the one heavy object in the row.
    */
   weight?: CardWeight;

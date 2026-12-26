@@ -450,7 +450,7 @@ export function auditContrast(
       check(`diff sign: delta.${tone} on deltaGround.${tone}`, def.delta[tone], def.deltaGround[tone], floor.role);
     }
     check('diff hunk: text.secondary on deltaGround.hunk', def.text.secondary, def.deltaGround.hunk, floor.role);
-    // ADR 0010: a warning or danger mark is its word printed on a fill.
+    // DESIGN.md §6: a warning or danger mark is its word printed on a fill.
     for (const tone of ['warning', 'danger'] as const satisfies readonly FilledIntent[]) {
       check(`status mark: statusInk.${tone} on statusGround.${tone}`, def.statusInk[tone], def.statusGround[tone], floor.role);
     }

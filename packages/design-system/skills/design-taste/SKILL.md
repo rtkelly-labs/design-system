@@ -15,9 +15,9 @@ metadata:
 
 `design-system-usage` says which parts exist.
 [`DESIGN.md`](https://github.com/rtkelly-labs/design-system/blob/main/packages/design-system/DESIGN.md)
-says what the brand looks like. Both can be followed to the letter and still give a poor screen.
-This is the part in between: what to put first, what to leave out, and how to
-tell from the picture that it is right.
+has every design rule. Both can be followed to the letter and still give a poor screen.
+This is the method in between: how to decide what comes first, and how to
+tell from the picture that it is right. It adds no rules of its own.
 
 ## Before building, write three lines
 
@@ -25,28 +25,8 @@ tell from the picture that it is right.
 2. **The one loud thing.** What they should see first. Name exactly one.
 3. **What it can lose.** Every other element, and the question it answers. No question, no element.
 
-Start in the work: the list, the figures, the run. An application screen has no
-hero, no welcome and no sentence describing itself.
-
-## Compose
-
-- **Loudness follows importance.** Size, weight, a colour fill and a heavy border are all volume. Where
-  you are is louder than how to get back. What needs a person is louder than a total.
-- **Capitals are a statement or a stamp.** The page's one large title, or a short fixed word such as a status or a
-  column heading. Everything read, scanned or chosen is in sentence case, and so is the copy you type.
-- **One coloured idea to a region.** A section's accent marks that section once. Anything inside it, a chart
-  or a bar, wears the same accent or none. `intent` colours are exempt because they are meaning.
-- **The coloured bar is for one place.** A bar in the accent, hatched on `sketch`, over a page's section tabs is the
-  strongest mark there is after the title. Use it once on a page, only where the page has a big title and sections of
-  its own, and on few pages of a product. Never over a card, a table, a dialog or tabs inside a section: plain tabs do.
-- **Layout before boxes.** Try alignment and space, then a rule, then a ground, and only then a border.
-  A box is for something that is picked up, opened or compared as a unit.
-- **One reading line.** A short list is one column. Use two only when both fill, or when they are
-  different things. Three items in two columns is a hole and a zigzag.
-- **Tie far things together.** A value at the far end of a wide row needs a rule under the row, or to move closer.
-- **Space says what belongs.** Less inside a group than between groups, everywhere on the screen.
-- **Words are the interface.** Headings name what is there. If reading only headings, labels and numbers does not
-  explain the screen, fix those before adding a description.
+Then compose it by the rules in `DESIGN.md`: §10 for what goes where, §6 for what may be loud, §7 for
+type and capitals.
 
 ## Look, then fix the worst thing
 
@@ -70,13 +50,13 @@ Good general guidance is written for landing pages and soft interfaces. Here:
 | Often advised | Here |
 |---|---|
 | One accent colour in total | One accent to a region. Sections may differ, and never borrow each other's |
-| No thick borders | 2px edges are the form. Draw fewer of them, not thinner ones |
+| No thick borders | Quiet frames are 1px. The 2px frame is kept for a button's edge and the one strong card |
 | Generous whitespace | Dense and scanned. Space separates groups, it does not decorate |
 | A strong photograph as anchor | The anchor is the data, or type at display size |
 | Two or three entrance animations | One live mark to a region, stepping. A panel may slide in once |
 | Small mono or bracketed kickers | Barlow, no brackets |
 
-When this file and `DESIGN.md` disagree, `DESIGN.md` wins.
+The rule behind each row is in `DESIGN.md`, which wins if the two disagree.
 
 ## Common mistakes
 

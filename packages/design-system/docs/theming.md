@@ -2,19 +2,10 @@
 
 **Parent:** [`AGENTS.md`](../AGENTS.md)
 
-The Level system's rules. Vocabulary is in [`CONTEXT.md`](../CONTEXT.md); the Group/Target matrices are in [`theme-taxonomy.md`](./theme-taxonomy.md).
+How theming works in code. The design rules, including which role to use and how a selection is
+marked, are in [`DESIGN.md`](../DESIGN.md). Vocabulary is in [`CONTEXT.md`](../CONTEXT.md); the Group/Target matrices are in [`theme-taxonomy.md`](./theme-taxonomy.md).
 
 ---
-
-## 🎨 Design System Principles
-
-- **Zero Border-Radius**: `0px` globally enforced.
-- **Hard Offset Shadows**: `shadow-hard-*` utilities (2px, 4px, 6px offset, no blur).
-- **Two Themes**: `midnight` and `sketch`, selected by a `data-theme` attribute. Independently authored, neither derived from the other — see Theme Ladder below.
-- **Display Typography**: Headings render in Barlow, bold.
-- **Semantic Roles Over Hues**: Components address roles, never colours. See below.
-- **Styling Lives in TSX**: Tailwind utilities on the element. CSS files declare variables and nothing else. See below.
-
 
 ## 🪜 The Theme Ladder
 
@@ -22,10 +13,7 @@ The Level system's rules. Vocabulary is in [`CONTEXT.md`](../CONTEXT.md); the Gr
 Everything else derives from it: `src/theme.css` (generated), the runtime provider, the
 Storybook toolbar, the walkthrough matrix, and the contrast gate.
 
-| Level | Polarity | Ground | For |
-|---|---|---|---|
-| `midnight` | dark | `#1e2428` | Coloured chalk on slate — the dark half of the pair |
-| `sketch` | light | `#f5f3ec` | Warm paper and pen ink |
+There are two, `midnight` (polarity `dark`) and `sketch` (polarity `light`).
 
 The ladder ran to four rungs — `midnight`, `dim`, `bright`, `white` — until `0.5.0`. The
 argument for four was sound: two themes can share a polarity and still want different grounds.
@@ -87,14 +75,7 @@ one rather than a tidy-up.
 
 `src/components/Input.tsx` is the worked example of a migrated component.
 
-| Role group | Tokens | Use for |
-|---|---|---|
-| `--ds-accent-*` | `primary`, `secondary`, `tertiary`, `quiet` | Visual hierarchy — what draws the eye first |
-| `--ds-intent-*` | `info`, `success`, `warning`, `danger` | Communicated meaning the reader must act on |
-| `--ds-surface-*` | `base`, `raised`, `sunken`, `overlay` | Background elevation |
-| `--ds-text-*` | `primary`, `secondary`, `muted`, `inverse` | Text prominence |
-| `--ds-border-*` | `strong`, `default`, `subtle` | Rule weight |
-| `--ds-font-*` | `display`, `body`, `mono`, `pixel` | Typography roles |
+The roles, and what each is for, are in [`DESIGN.md`](../DESIGN.md) §3.
 
 From TypeScript, use `accentVar()`, `surfaceVar()`, `textVar()`, `borderVar()`, or the
 `semanticTokens` object from `src/lib/theme.ts`. From Tailwind, use the semantic aliases:
@@ -112,30 +93,3 @@ prop to different colours.
 Accent-style props take an `Emphasis` or an `Intent`. The old palette names
 (`'cyan' | 'pink' | 'yellow' | 'green'`) still resolve to identical values so existing
 consumers keep compiling, but they are deprecated — do not use them in new code.
-
-
-## 🎯 Selection State
-
-**A selected item is marked with an accent `fill` or a 4px accent `edge`. Never
-with one surface against another.**
-
-The surfaces exist to *layer* — a strip behind its tabs, a panel over a page —
-so they are deliberately close in lightness: `surface.raised` against
-`surface.base` is under 1.1:1 on both levels, and on `sketch` it is 1.11:1. A
-widget that marks its chosen tab `bg-surface-base` among `bg-surface-raised`
-siblings therefore reads on `midnight`, where the reviewer usually is, and is
-invisible on the light rungs. That is exactly how it shipped once, in the blog.
-
-`pnpm check:contrast` now carries the rule as arithmetic
-(`auditSelectionDevices` in `src/theme/contrast.ts`): every accent fill and edge
-must clear 3:1 against `base` and `raised` on every level, and the surface pairs
-are printed in the report so the number that rules them out is in the output
-rather than in someone's memory. `src/theme/contrast.test.ts` asserts both
-halves. `CodeTabs` is the worked example — three variants, each selecting by
-fill or edge, none by surface.
-
-Pair either device with a text change (`text-content-muted` →
-`text-content-primary`, or `text-content-inverse` on a fill) so the state reads
-at a glance and not only in colour.
-
-

@@ -304,7 +304,7 @@ describe('Button variants and sizes', () => {
 });
 
 /**
- * ADR 0010: quiet is the default everywhere, the primary action included. The
+ * DESIGN.md §6: quiet is the default everywhere, the primary action included. The
  * page's one primary action opts in with `weight="strong"`, which is written as
  * `data-weight` so the `strong:` shadow applies to the button itself.
  */

@@ -13,6 +13,9 @@
  * `min-h-[297mm]`, so `ds-report --pdf --strict` fails a sheet that outgrows the paper. Every value is fixed; colours
  * are roles only.
  *
+ * It opens with the tour: the same chapters as Storybook's `Guides/Tour`, one page of the whole system
+ * before the reference. How the system should look, and why, is `DESIGN.md`; the plates only show it.
+ *
  * Coverage (every public component has a plate, an exemption or a backlog entry; every part is
  * exercised in its parent's plate) is compendium.test.ts's job, not this file's.
  */
@@ -22,6 +25,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { ThemeProvider, type ThemeLevel } from '@rtkelly-labs/design-system';
 import { RUNGS, blockKey, blocksOf, orderedPlates, type Block, type PlateSpec } from './compendium.registry';
 import { FULL, paginate } from './compendium.layout';
+import { TOUR_SHEETS } from './compendium.tour';
+import { CHAPTERS, TourChapter, type ChapterId } from '../../design-system/src/stories/tour';
 
 /** Display only: `data-state` keeps the story export name verbatim. */
 const words = (id: string) => id.replace(/([a-z])([A-Z])/g, '$1 $2');
@@ -57,7 +62,7 @@ function PageBox() {
 }
 
 const PLATES = orderedPlates();
-const PAGING = paginate(blocksOf(PLATES));
+const PAGING = paginate(blocksOf(PLATES), TOUR_SHEETS.length);
 const PAGES = PAGING.total;
 
 function Sheet({ n, head, children }: { n: number; head: string; children: ReactNode }) {
@@ -139,21 +144,33 @@ function Plate({ block }: { block: Block }) {
   return <div data-plate={plate.component} data-block={block.key} data-group={plate.group} data-height={block.height} id={block.rungs[0] === RUNGS[0] ? `plate-${plate.component}` : undefined} className="break-inside-avoid" style={{ zoom: PLATE_ZOOM }} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
+/** A tour chapter, as its own React root for the reason a plate is one. */
+function Chapter({ id }: { id: ChapterId }) {
+  const html = renderToStaticMarkup(<TourChapter chapter={CHAPTERS.find((c) => c.id === id)!} />, { identifierPrefix: `tour-${id}` });
+  return <div data-chapter={id} className="break-inside-avoid" style={{ zoom: PLATE_ZOOM }} dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
 export default function Compendium() {
   return (
     <main className="w-full bg-surface-base font-sans text-content-primary">
       <PageBox />
-      {PAGING.index.map((rows, i) => (
-        <Sheet key={`index-${i}`} n={i + 1} head={i === 0 ? 'Index' : 'Index (continued)'}>
+      {TOUR_SHEETS.map((ids, i) => (
+        <Sheet key={`tour-${i}`} n={i + 1} head="Tour">
           {i === 0 && (
             <div className="flex flex-col gap-3">
-              <Kicker className="text-accent-primary">[ @rtkelly-labs/design-system · every plate, both rungs ]</Kicker>
               <h1 className="m-0 font-display text-[3rem] font-bold uppercase leading-[0.9] tracking-[-0.02em]">Compendium</h1>
               <p className="m-0 max-w-[44rem] font-sans text-sm leading-snug text-content-secondary">
-                Each component as its own stories render it, on the sketch and midnight rungs. The HTML is the golden artifact: every cell carries data-component, data-state and data-rung.
+                First the whole system, seen once. Then an index, and each component of @rtkelly-labs/design-system as its own stories draw it, on sketch and on midnight.
               </p>
             </div>
           )}
+          {ids.map((id) => (
+            <Chapter key={id} id={id} />
+          ))}
+        </Sheet>
+      ))}
+      {PAGING.index.map((rows, i) => (
+        <Sheet key={`index-${i}`} n={TOUR_SHEETS.length + i + 1} head={i === 0 ? 'Index' : 'Index (continued)'}>
           <nav aria-label="Index" className="columns-3 gap-6">
             {rows.map((row) =>
               row.kind === 'group' ? (
@@ -172,7 +189,7 @@ export default function Compendium() {
         </Sheet>
       ))}
       {PAGING.sheets.map((plates, i) => (
-        <Sheet key={`sheet-${i}`} n={PAGING.index.length + i + 1} head={[...new Set(plates.map((p) => p.group))].join(' · ')}>
+        <Sheet key={`sheet-${i}`} n={PAGING.index.length + TOUR_SHEETS.length + i + 1} head={[...new Set(plates.map((p) => p.group))].join(' · ')}>
           {plates.map((block) => (
             <Plate key={block.key} block={block} />
           ))}

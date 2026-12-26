@@ -55,7 +55,7 @@ export interface ButtonBaseProps {
    */
   bracketed?: boolean;
   /**
-   * How heavily it is drawn — see `Weight` and ADR 0010. Quiet is the default
+   * How heavily it is drawn — see `Weight` and DESIGN.md §6. Quiet is the default
    * everywhere, so with no `weight` and no strong molecule around it a button
    * carries no shadow at rest. `strong` is for **the page's one primary
    * action**: written as `data-weight` on the button, it keeps the frame and
@@ -235,7 +235,7 @@ const SINK =
 
 /*
  * The hard shadow at rest is the strong drawing, so it is behind `strong:`:
- * quiet is the default (ADR 0010) and a bare button carries none. The lift on
+ * quiet is the default (DESIGN.md §6) and a bare button carries none. The lift on
  * hover is the affordance, not emphasis, and applies at either weight.
  * `strong:` is zero-specificity past the class, so `hover:`, `active:` and
  * `disabled:` — each a pseudo-class more — still win over it.
@@ -263,7 +263,7 @@ const DISABLED =
  * D1-A: the quiet button has no shadow at rest; the accent border and the hard
  * shadow arrive on hover, and it sinks on press like the others.
  * D2-B: secondary is an `edge-strong` outline; with the hard shadow at rest
- * only when drawn strong (ADR 0010), as every variant.
+ * only when drawn strong (DESIGN.md §6), as every variant.
  * D3-B: danger is an outline in `intent.danger`, filled on hover or keyboard
  * focus, and carries no shadow — the fill is the whole signal.
  */

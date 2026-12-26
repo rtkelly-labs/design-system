@@ -30,7 +30,7 @@ const ctaSection = recipe({
     actions: 'mt-8 flex flex-wrap gap-4',
   },
   variants: {
-    // The offset shadow is the strong drawing, behind `strong:` (ADR 0010): a band that is
+    // The offset shadow is the strong drawing, behind `strong:` (DESIGN.md §6): a band that is
     // the page's one ask writes `data-weight="strong"` and lifts.
     accent: {
       primary: { root: 'strong:shadow-hard-accent-primary' },

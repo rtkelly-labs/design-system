@@ -76,7 +76,7 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(function Avatar({
           {...props}
           ref={ref}
           data-slot="avatar"
-          // The accent offset is the strong drawing, behind `strong:` (ADR 0010): a bare
+          // The accent offset is the strong drawing, behind `strong:` (DESIGN.md §6): a bare
           // avatar is its ring alone. The accent is a runtime value, so it travels as a
           // custom property the class reads.
           className={cn('border border-edge-default', className)}

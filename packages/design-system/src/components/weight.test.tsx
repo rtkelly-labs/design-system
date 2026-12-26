@@ -19,7 +19,7 @@ import { StatusMark } from './review/StatusMark';
 import { VerdictBand } from './review/VerdictBand';
 
 /**
- * ADR 0010: quiet is the default everywhere. A page that opts nothing in renders nothing strong.
+ * DESIGN.md §6: quiet is the default everywhere. A page that opts nothing in renders nothing strong.
  *
  * jsdom compiles no Tailwind, so this cannot measure a drawn shadow. It is a detector over what
  * the components write instead — the weight attribute, the class tokens and the inline styles —
@@ -115,7 +115,7 @@ const FRAME_EXEMPT =
   // their box, so the row reads as one control.
   '[data-slot="pagination"] span';
 
-describe('a bare page renders nothing strong (ADR 0010)', () => {
+describe('a bare page renders nothing strong (DESIGN.md §6)', () => {
   it('quiet is the default weight', () => {
     expect(DEFAULT_WEIGHT).toBe('quiet');
   });

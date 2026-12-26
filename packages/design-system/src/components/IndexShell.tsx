@@ -1048,7 +1048,7 @@ const page = recipe({
         // of its own all the way down. That margin is what nothing scrolls
         // under; without it the icon would cover whatever passed.
         header: 'lg:static lg:pl-20',
-        // Large, it is the page's one statement, so it is in capitals (ADR 0015). In a bar it is a label.
+        // Large, it is the page's one statement, so it is in capitals (DESIGN.md §7). In a bar it is a label.
         title: 'lg:text-5xl lg:leading-none lg:uppercase',
         body: 'lg:ml-14',
       },

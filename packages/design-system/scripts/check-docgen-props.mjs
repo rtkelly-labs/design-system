@@ -51,13 +51,13 @@ const EXCLUDED = {
   TLDR: 'Renders its children under a fixed heading; children is its whole API.',
 };
 
-/** Specimen components that live inside the manifesto page and take no props. */
-const MANIFESTO_SPECIMENS = [
-  'AnsiTarget', 'CodeBlockAttachment', 'DocsLink', 'FormSpecimen', 'HueLadder',
-  'LevelDiptych', 'MediumTable', 'RoleLookup', 'StepSpecimen', 'SystemFacts', 'VoiceSpecimen',
+/** Specimen components inside the manifesto and tour pages, which take no props. */
+const PAGE_SPECIMENS = [
+  'AnsiTarget', 'ContrastGate', 'EmphasisSpecimen', 'FormSpecimen', 'GraphicTarget', 'HueLadder', 'LevelDiptych',
+  'MediumTable', 'MotionSpecimen', 'RoleLookup', 'StateSpecimen', 'StepSpecimen', 'SurfaceRamp', 'TourPage', 'TypeSpecimen',
 ];
-for (const name of MANIFESTO_SPECIMENS) {
-  EXCLUDED[name] ??= 'A manifesto specimen — rendered inside one page, takes no props.';
+for (const name of PAGE_SPECIMENS) {
+  EXCLUDED[name] ??= 'A specimen on the manifesto or tour page: takes no props.';
 }
 
 /**

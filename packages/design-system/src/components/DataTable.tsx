@@ -562,7 +562,7 @@ export function DataTable<T>({
               const next = canSort ? header.column.getNextSortingOrder() : false;
               const hintId = `${uid}-sort-${groupIdx}-${headerIdx}`;
               // The icon is decorative: the state it draws is aria-sort's.
-              // No brackets and no upper case: a table header is never strong (ADR 0010).
+              // No brackets and no upper case: a table header is never strong (DESIGN.md §6).
               const label = header.isPlaceholder ? null : (
                 <>
                   <span>{flexRender(header.column.columnDef.header, header.getContext())}</span>

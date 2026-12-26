@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * Capitals are a statement or a stamp, and everything else is in sentence case
- * (`docs/adr/0015-capitals-are-a-statement-or-a-stamp.md`).
+ * (`DESIGN.md` §7).
  *
  * Every use in a component is listed with which of the two it is. A new one
  * fails here until someone decides, which is the point: the ninety there were

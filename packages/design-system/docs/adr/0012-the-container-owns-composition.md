@@ -8,7 +8,7 @@ Sits on [`0011`](./0011-one-control-height-scale.md), which gave every inline co
 scale and said a row picks one step. This decides **who** picks it, and what else a row owns: the
 gap between its items and the line they align on. It sits beside
 [`0004`](./0004-two-axes-level-and-medium.md), [`0007`](./0007-drawing-varies-by-level.md),
-[`0008`](./0008-application-shapes.md) and 0010 (#514, emphasis is a budget), and is written to
+[`0008`](./0008-application-shapes.md) and the weight rules in [`DESIGN.md`](../../DESIGN.md) §6, and is written to
 change none of them.
 
 ## Context
@@ -67,7 +67,7 @@ none tied to the size of what they space.
 
    | `align` | Lines up | For |
    |---|---|---|
-   | `center` (default) | box centres | controls, and the marks beside them (0011 rule 5) |
+   | `center` (default) | box centres | controls, and the marks beside them (`DESIGN.md` §6) |
    | `baseline` | first text baselines | a badge, a tag or a code chip inside running text |
    | `field` | controls, under labels above them | a stacked form row: tops aligned, and an item with no label (a submit button) dropped by one label line, so helper or error text under one field never moves the others |
    | `start` / `end` / `stretch` | box edges | everything else; not for controls |
@@ -81,12 +81,12 @@ none tied to the size of what they space.
 - **Level (`data-theme`) and weight (`data-weight`).** Three attributes now flow down the tree and
   none reads another. A Level varies colour, a weight varies colour and shadow, a control size varies
   geometry. A composition primitive declares a size and nothing else, so it cannot imply a weight:
-  under 0010 a molecule still declares its own, and a `Toolbar` of quiet buttons is quiet.
+  a molecule still declares its own, and a `Toolbar` of quiet buttons is quiet.
 - **Medium (0004).** The attribute selects a *step within the one Medium `theme.css` carries*,
   exactly as the `size` prop already does; every value it sets is a `var(--ds-control-<step>-*)` of
   the web Medium. No attribute selects a Medium.
 - **Naming.** Not bare `data-size`: `size` already means five unrelated things (`Avatar`, `Spinner`,
-  `NerdIcon`, `Glyph`, `Swatch`), and a mark must not follow a row's step (0011 rule 5). The
+  `NerdIcon`, `Glyph`, `Swatch`), and a mark must not follow a row's step (`DESIGN.md` §6). The
   attribute and the prop say `control`, the scale they select from. Nothing here says `quiet` or
   `strong`.
 - **Shapes (0008).** A primitive renders no content, so it carries a `data-slot` and no

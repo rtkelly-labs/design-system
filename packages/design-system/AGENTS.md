@@ -113,12 +113,12 @@ Load these when the task is in them, not before.
 
 | Topic | |
 |---|---|
-| **The brand outline — start here** | [`DESIGN.md`](./DESIGN.md) |
+| **The manifesto and every design rule — start here** | [`DESIGN.md`](./DESIGN.md) |
 | **Is the system complete? The 1.0 capability matrix** | [`docs/capability-readiness.md`](./docs/capability-readiness.md) |
 | The vocabulary in plain terms, if the glossary reads as jargon | [`docs/orientation.md`](./docs/orientation.md) |
 | Domain vocabulary | [`CONTEXT.md`](./CONTEXT.md) |
-| Architectural decisions | [`docs/adr/`](./docs/adr/) |
-| Theming — the ladder, semantic roles, selection state | [`docs/theming.md`](./docs/theming.md) |
+| Technical decisions: how the system is built. A decision about how it looks goes in `DESIGN.md`, never here | [`docs/adr/`](./docs/adr/) |
+| Theming in code — the ladder, and resolving a role | [`docs/theming.md`](./docs/theming.md) |
 | What a theme declares, and what it can emit | [`docs/theme-taxonomy.md`](./docs/theme-taxonomy.md) |
 | Where the base palette came from, and how it was solved | [`docs/palette-provenance.md`](./docs/palette-provenance.md) |
 | Retired colours, and the five design eras | [`docs/colour-heritage.md`](./docs/colour-heritage.md) |

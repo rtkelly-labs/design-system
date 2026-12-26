@@ -18,10 +18,8 @@ export const GAP_MM = 6;
 /** How much taller than measured a declared height may be. */
 export const SLACK_MM = 25;
 
-/** Index rows per sheet (three columns, one sheet for ~100 plates and groups): the first carries the title block. The strict overflow check fails the build if the rows stop fitting; lower these to spill onto a second sheet. */
-// 112 rows (100 plates, 12 groups) printed 81px past A4 with the title block above them; ~97 fit.
-export const INDEX_FIRST_ROWS = 96;
-export const INDEX_ROWS = 120;
+/** Index rows per sheet (three columns). The strict overflow check fails the build if the rows stop fitting; lower these to spill onto a second sheet. */
+export const INDEX_ROWS = 110;
 
 export interface Packable {
   /** Unique per block: the component, or `component#rung` for a plate split across sheets. */
@@ -37,24 +35,25 @@ export interface Packable {
 export type IndexRow<P extends Packable> = { kind: 'group'; group: string } | { kind: 'plate'; plate: P };
 
 export interface Pagination<P extends Packable> {
-  /** Index sheets come first; their rows, per sheet. */
+  /** Index rows, per sheet. */
   index: IndexRow<P>[][];
   /** Plate sheets, each in registry order. */
   sheets: P[][];
-  /** 1-based sheet number of every block, by block key. */
+  /** 1-based sheet number of every block, by block key. Counts the front and index sheets before it. */
   pageOf: Map<string, number>;
   total: number;
 }
 
-export function paginate<P extends Packable>(plates: readonly P[]): Pagination<P> {
+/** `front` is the number of sheets before the index: the tour. */
+export function paginate<P extends Packable>(plates: readonly P[], front = 0): Pagination<P> {
   const rows: IndexRow<P>[] = [];
   let group: string | undefined;
   for (const plate of plates) {
     if (plate.group !== group) rows.push({ kind: 'group', group: (group = plate.group) });
     if (!plate.continuation) rows.push({ kind: 'plate', plate });
   }
-  const index: IndexRow<P>[][] = [rows.slice(0, INDEX_FIRST_ROWS)];
-  for (let i = INDEX_FIRST_ROWS; i < rows.length; i += INDEX_ROWS) index.push(rows.slice(i, i + INDEX_ROWS));
+  const index: IndexRow<P>[][] = [];
+  for (let i = 0; i < rows.length; i += INDEX_ROWS) index.push(rows.slice(i, i + INDEX_ROWS));
 
   // Best-fit decreasing over "units". A unit is a whole plate: a split plate's rung blocks stay
   // together on one sheet whenever the two fit (only a plate too tall for that is packed as separate
@@ -99,6 +98,6 @@ export function paginate<P extends Packable>(plates: readonly P[]): Pagination<P
     .map((s) => s.flatMap((u) => u.blocks));
 
   const pageOf = new Map<string, number>();
-  sheets.forEach((s, i) => s.forEach((p) => pageOf.set(p.key, index.length + 1 + i)));
-  return { index, sheets, pageOf, total: index.length + sheets.length };
+  sheets.forEach((s, i) => s.forEach((p) => pageOf.set(p.key, index.length + front + 1 + i)));
+  return { index, sheets, pageOf, total: index.length + front + sheets.length };
 }

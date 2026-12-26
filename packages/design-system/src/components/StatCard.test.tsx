@@ -84,7 +84,7 @@ describe('StatCard', () => {
     expect(legacy.container.innerHTML).toBe(semantic.container.innerHTML);
   });
 
-  it('draws a boxed frame in border.default unless strong (ADR 0010)', () => {
+  it('draws a boxed frame in border.default unless strong (DESIGN.md §6)', () => {
     const { container } = render(<StatCard title="U" value={1} />);
     const classes = card(container.firstElementChild?.className ?? '');
 

@@ -1,7 +1,7 @@
 import type { AccentToken, FilledIntent } from './theme';
 
 /**
- * Warning and danger, drawn as a ground with the word printed on it (ADR 0010, decision 7), for
+ * Warning and danger, drawn as a ground with the word printed on it (DESIGN.md §6), for
  * any mark — a badge, a status mark, a toast's title. The fill is the colour treatment and holds at
  * either weight; a strong molecule adds the `border.strong` frame and the small offset shadow on
  * top. The quiet frame is the fill's own colour, so the mark keeps its box.

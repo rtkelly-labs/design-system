@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { CHAPTERS } from '../../design-system/src/stories/tour';
 import { BODY_MM, GAP_MM, paginate, type Packable } from './compendium.layout';
+import { TOUR_SHEETS } from './compendium.tour';
 
 const plate = (component: string, group: string, height: number): Packable => ({ key: component, component, group, height });
 const sheetCost = (s: Packable[]) => s.reduce((n, p) => n + p.height, 0) + GAP_MM * (s.length - 1);
@@ -54,5 +56,17 @@ describe('compendium pagination', () => {
   it('page numbers start after the index sheets', () => {
     const { index, pageOf } = paginate(plates);
     expect(Math.min(...pageOf.values())).toBe(index.length + 1);
+  });
+
+  it('counts the front sheets before the plates, and packs the plates the same', () => {
+    const plain = paginate(plates);
+    const fronted = paginate(plates, 3);
+    expect(fronted.sheets).toEqual(plain.sheets);
+    expect(fronted.total).toBe(plain.total + 3);
+    for (const [key, page] of plain.pageOf) expect(fronted.pageOf.get(key)).toBe(page + 3);
+  });
+
+  it('puts every printable tour chapter on one sheet, in the tour\'s order', () => {
+    expect(TOUR_SHEETS.flat()).toEqual(CHAPTERS.filter((c) => !('print' in c)).map((c) => c.id));
   });
 });

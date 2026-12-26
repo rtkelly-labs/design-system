@@ -1,9 +1,9 @@
 # 🎨 @rtkelly-labs/design-system
 
 The foundational visual design system for **ryankelly.dev** and every personal surface that has
-to look like it. Built around a **brutalist / neon-terminal** aesthetic: hard edges, zero
-border-radius, offset shadows, and two themes — `midnight`, coloured chalk on slate, and `sketch`,
-warm paper and pen ink.
+to look like it. **Chalk on slate, ink on paper**: two themes, `midnight` and `sketch`, each drawn on
+its own terms, with square corners, hard lines and very little emphasis. The manifesto and every design
+rule are in [`DESIGN.md`](https://github.com/rtkelly-labs/design-system/blob/main/packages/design-system/DESIGN.md).
 
 ## This is a multi-surface system, and that is the foundational decision
 

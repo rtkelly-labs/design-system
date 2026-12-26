@@ -5,7 +5,7 @@ status: accepted
 # The samples live in the monorepo
 
 Supersedes the line in [`0008`](./0008-application-shapes.md) that put the samples in a repository of
-their own. Its numbering skips 0010–0012, which are taken by open pull requests.
+their own.
 
 ## Context
 

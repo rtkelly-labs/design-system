@@ -7,7 +7,7 @@ import { recipe } from '../lib/recipe';
 // The danger edge is the signal that this box is about a failure; the heading
 // stays in the primary ink so it reads as a heading, and the links carry the
 // danger role, as a field's own error does. The hard shadow is the strong
-// drawing, behind `strong:`: quiet is the default (ADR 0010), and a form that
+// drawing, behind `strong:`: quiet is the default (DESIGN.md §6), and a form that
 // wants the summary to lift writes `data-weight="strong"` on it or around it.
 const errorSummary = recipe({
   slots: {

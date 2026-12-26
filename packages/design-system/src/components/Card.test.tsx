@@ -80,7 +80,7 @@ describe('Card ref', () => {
 describe('Card weight', () => {
   const root = (container: HTMLElement) => container.querySelector('[data-slot="card"]') as HTMLElement;
 
-  it('is quiet by default (ADR 0010): a 1px default edge and no shadow', () => {
+  it('is quiet by default (DESIGN.md §6): a 1px default edge and no shadow', () => {
     const { container } = render(<Card variant="panel">x</Card>);
     expect(root(container).style.borderTopWidth).toBe('1px');
     expect(root(container).style.borderColor).toContain('var(--ds-border-default)');

@@ -1,4 +1,4 @@
-# DESIGN.md — the brand outline
+# DESIGN.md — the manifesto, and the rules under it
 
 **@rtkelly-labs/design-system** · the foundational visual language for rtkelly labs (`@rtkelly-labs`):
 engineering tooling (`oxbow`, `rig`, `Diffra`), documentation portals (`docs.ryankelly.dev`),
@@ -9,24 +9,60 @@ with no context and asked to make something that looks like the rest of it. Ever
 generated from or verified against `src/theme/levels.ts`, which is the only place a colour
 originates — see [`docs/adr/0002`](./docs/adr/0002-one-source-many-emitted-surfaces.md).
 
+**This is the only place a design rule is written.** Everything else points here:
+
+| | Its job |
+|---|---|
+| Storybook's landing page, the manifesto PDF, the docs site's overview | print §1, from this file |
+| the tour (Storybook, and the front of the compendium) and the compendium's plates | show what the system looks like |
+| [`docs/adr/`](./docs/adr/) | records how it is built, never how it should look |
+| the `design-taste` skill | how to judge a screen against these rules |
+| the `check:*` scripts | hold the rules that can be measured |
+
+A rule found anywhere else is a mistake: move it here and leave a link.
+
 Machine-readable form: [`tokens/palette.<level>.tokens.json`](./tokens), Design Tokens Format
 Module 2025.10, installable as `@rtkelly-labs/design-system/tokens/midnight.tokens.json`.
 
 ---
 
-## 1. The character, in one paragraph
+## 1. The manifesto
 
-**Brutalist neon terminal.** Hard edges and no rounding at all. Offset shadows that sit beside
-an element rather than blurring under it. 2px drawn borders. High-chroma accents on a
-near-black ground, or ink on warm paper. It should read as a CRT and a drafting table, not as a
-SaaS dashboard.
+**Chalk on slate, ink on paper.** The system is two drawing surfaces and the marks made on them. It
+is for tools, documentation and writing, so a page is there to be read and worked in.
 
-The form carries the identity, not terminal marks. Components draw no brackets, `>` prompts or
-`//` rules, and monospace is spent rarely and big (§7's type budget).
+### Two surfaces, each drawn on its own terms
 
-**What it is not:** soft shadows, gradients, rounded cards, Inter-on-white, an indigo accent,
-glassmorphism, emoji as section markers. If a generated design drifts toward any of those, it
-has regressed to the mean and is wrong.
+`midnight` is coloured chalk on slate. `sketch` is ink and pencil on warm paper. Neither is the other
+one inverted: each has its own colours and its own way of filling a shape. A design is finished when
+it has been seen on both.
+
+### Edges are drawn
+
+Corners are square and lines are hard. A shadow, where there is one, is an offset block beside the
+element and never a blur under it. Movement goes in steps, the way a drawing is redrawn frame by
+frame. It does not glide or fade.
+
+### Emphasis is a budget
+
+Quiet is the default. A heavy frame, an offset shadow, capitals, large mono and movement are the loud
+marks, and each is spent rarely: one primary action and one title in capitals to a page, one live mark
+to a region. When a page looks plain, make the one thing that matters louder and leave the rest alone.
+
+### Colour is a job
+
+A component asks for `intent.danger` or `surface.raised`, never for red or grey. Emphasis and meaning
+are different jobs, so an accent never stands in for a status. Contrast is measured on every build. If
+the check fails, the colour is wrong.
+
+### Say exactly what happens
+
+Use plain words in sentence case. A button names what it does. A state is a word and a shape before it
+is a colour, so it survives greyscale, print and a reader who cannot tell the hues apart.
+
+**What it is not.** Soft shadows, gradients, rounded cards, glass, Inter on white with an indigo
+accent, emoji as section markers, or terminal marks on a page that is not a terminal. A design that
+drifts toward any of those is wrong.
 
 ## 2. Two themes, not a light-and-dark pair
 
@@ -47,9 +83,16 @@ survive alongside `midnight:` and `sketch:`.
 `sketch` is also the name `rtkelly13/blog` has used for its light theme since 2026-07-14, so the
 consumer's existing `.sketch` rules keep their selector.
 
-An inversion of neon-on-ink is neon-on-white, which is a third thing nobody wants. The two
+Chalk on slate, inverted, is pale colour on white, which is a third thing nobody wants. The two
 themes also have opposite tightest grounds — dark's is its `raised` surface, light's is its
 `sunken` — so no single transform produces one from the other.
+
+**Each surface has its own hand.** On `midnight` a shape is filled solid, as with the side of a stick of
+chalk. On `sketch` an ink pen draws the edge that matters, a hard pencil draws construction lines and
+hairlines, and a shape is filled by hatching: a solid block of colour on paper reads as the slate
+drawing with the lights turned up. Lines are ruled on both, never wobbly. A component may change how
+it fills or inks a shape from one Level to the other, and never its size, its timing or its
+behaviour ([`docs/adr/0007`](./docs/adr/0007-drawing-varies-by-level.md) has the mechanism).
 
 ## 3. Colour is addressed by job, never by appearance
 
@@ -114,7 +157,7 @@ component**.
 | `blue` | `#38bdf8` | `#8cd7ff` | `#1450d7` | `#004e6d` | 233° | Information. A sky blue at 233 degrees by heritage rather than a true blue.
 | `violet` | `#b9a6ff` | `#ddd4ff` | `#7d00f4` | `#6000bd` | 295° | Added by this work — no canonical violet existed. Fills ANSI magenta-adjacent space.
 | `magenta` | `#ee92ea` | `#ff88fd` | `#a300ad` | `#7f0080` | 328° | ANSI magenta, which no Role previously reached.
-| `pink` | `#fd81bc` | `#ff8ebe` | `#b4006c` | `#8a0052` | 354° | Brand. Emphasis, and the neon-terminal signature.
+| `pink` | `#fd81bc` | `#ff8ebe` | `#b4006c` | `#8a0052` | 354° | Brand. Emphasis.
 Ten is the **ceiling**, not a comfortable middle: the tightest pair already sits at ΔE 0.049,
 and an eleventh candidate was dropped during derivation for landing 13° from the measured blue
 at ΔE 0.024. Adding one means re-running the separation gate, not just extending the list.
@@ -178,27 +221,50 @@ surface.
 `text.inverse` scores 5.4–5.9:1. So anything painted on `sketch`'s scrim uses `text.inverse` —
 the opposite of `midnight`. No gate can currently see this; it is tracked in #81.
 
+### Selection is a fill or an edge, never a ground
+
+A selected item is marked with an accent `fill` or a 4px accent `edge`. The surfaces exist to layer, so
+they are close in lightness: a chosen tab marked `base` among `raised` siblings can be read on `midnight`
+and is invisible on `sketch`. Change the text as well (`text.muted` to `text.primary`, or
+`text.inverse` on a fill), so the state is not only a colour. `pnpm check:contrast` holds every accent
+fill and edge to 3:1 against `base` and `raised`.
+
 ## 6. Form
 
 | | |
 |---|---|
 | **Radius** | Zero. Everywhere. Non-negotiable — it is the most recognisable single property. A *token* on the Medium axis, not a reset: `theme.css` redefines Tailwind's whole radius scale to it, so `rounded-lg` is square without this package reaching into your document. |
-| **Shadows** | Hard offsets, never blurred: `2px 2px 0`, `4px 4px 0`, `6px 6px 0`, in `--ds-shadow-color`. Per-role variants exist so a card can lift in its own accent without naming a hue. |
-| **Borders** | 2px is the load-bearing weight. Edges are drawn, not implied. |
-| **Glow** | `--shadow-glow-accent` exists and is for the neon surfaces only. Not for UI chrome. |
+| **Shadows** | Only on what is strong or floating. Hard offsets, never blurred: `2px 2px 0`, `4px 4px 0`, `6px 6px 0`, in `--ds-shadow-color`. Per-role variants exist so a card can lift in its own accent without naming a hue. |
+| **Borders** | A quiet frame is 1px `border.default`: cards, fields, tables, panels. The strong frame is 2px `border.strong`. Buttons keep 2px at every weight, because the edge is what says they can be pressed. Edges are drawn, not implied by a change of ground. |
+| **Glow** | `--shadow-glow-accent` exists as a token. Not for UI chrome. |
 
-### Emphasis is a budget
+### Weight: the budget for frames and shadows
 
 The frame, the offset shadow and the filled mark are the **strong** drawing, and they read as
-emphasis only while they are rare. So **quiet is the default everywhere** (`DEFAULT_WEIGHT`): with
-no `data-weight` declared, nothing is strong. A molecule opts in with `data-weight="strong"`
-(`<Card weight="strong">`) and the atoms inside follow it through the `strong:` variant.
+emphasis only while they are rare. When every card was framed and lifted, nothing stood out. So
+**quiet is the default everywhere** (`DEFAULT_WEIGHT`): with no `data-weight` declared, nothing is
+strong, the primary button and the status marks included.
 
-Three things may be strong, each by explicit opt-in: the page's **one primary action**
-(`<Button variant="primary" weight="strong">`), a **warning or danger** mark, and the **one card
-that needs attention**. Table headers never are. Warning and danger are drawn as a ground with
-their word on it, not as an ink, at every weight; strong adds the frame and shadow on top. See
-[`docs/adr/0010`](./docs/adr/0010-emphasis-is-a-budget.md).
+Three things may be strong, each by explicit opt-in:
+
+| | Strong drawing | How it is asked for |
+|---|---|---|
+| the page's **one primary action** | keeps its frame and gains the offset shadow at rest | `<Button variant="primary" weight="strong">` |
+| a **warning or danger** mark | framed in `border.strong`, with the offset shadow | a strong molecule around it, or `data-weight="strong"` on a container |
+| the **one card that needs attention** | the 2px `border.strong` frame and the offset shadow | `<Card weight="strong">` |
+
+- **Weight belongs to the molecule.** It declares `data-weight="strong"` and the atoms inside follow it
+  through the `strong:` variant, because a badge does not know whether its card is the one that
+  matters. Each `Card` declares its own weight, so a strong region does not make every card in it strong.
+- **There is no strong mode for an application.** If everything is louder, the one card that needs
+  attention cannot stand out.
+- **Table headers are never strong**: no capitals, no accent, at any weight. There is one on every table.
+- **Warning and danger are a ground, not an ink.** The word is printed on a fill (`statusGround`,
+  `statusInk`) at every weight, so neither reads as the lesser. Success and info stay an ink.
+- **States keep their fill at every weight.** A selected tab or the current page tells the reader where
+  they are, which is not emphasis.
+- **`Tag` and `Avatar` are always quiet.** There are many to a screen.
+- **Floating layers keep their shadow** (tooltip, menu, toast). That is elevation, not emphasis.
 
 ### Composing controls on a line
 
@@ -279,27 +345,46 @@ the census.
 
 ### The type budget — where each face goes
 
-The terminal flavour comes from a few loud marks on a quiet page, not from setting the whole
-page in them. Monospace is an aggressive face: at display size and weight it is the signature,
-and at caption size it is the hardest text on the screen to read. Dashboards are where this
-fails first, because they are mostly small, dense, scanned text.
+Barlow does the reading and stays out of the way. Monospace is an aggressive face: at display size
+and weight it is a strong mark, and at caption size it is the hardest text on the screen to read.
+Dashboards are where this fails first, because they are mostly small, dense, scanned text.
 
 | Face | Use it for | Never for |
 |---|---|---|
 | **Body** (Barlow) | Everything people read or scan: running text, labels, descriptions, table headers and cells, captions, notes, buttons, nav | — it is the default; reach for it first |
 | **Display** (Barlow, bold) | Headings. Uppercase only at title scale | small labels, body copy |
 | **Mono** (IBM Plex Mono) | Large and bold: stat values, a hero label, step numbers. And real code, paths, hashes and commands, inline or in blocks | running text, captions, table cells, kickers, form controls, anything small and dense |
-| **Pixel** (VT323) | A single decorative mark on a neon surface | anything that has to be read |
+| **Pixel** (VT323) | A single decorative mark | anything that has to be read |
 
 **No terminal marks.** Components do not draw `[ ]`, `>` or `//` round their own text. The marks
-were the voice of a terminal, and once capitals and heavy frames went they read as a costume.
+were the voice of a terminal, and on a page that is not one they read as a costume. A terminal is
+something the system can be printed on (§3), not what it looks like.
 `bracketed` and `BracketText` remain for a page whose subject is a terminal, and are off by
 default.
 
-When a design feels too plain, the fix is the form — a heavier border, an offset
-shadow in the section's accent, a sunken well — not another bracket or another mono label.
+When a design feels too plain, the fix is the form on the one element that earns it: `weight="strong"`
+on that card, or a sunken well. It is not another mono label, and not a shadow on everything.
 
-**Geometry and time are the second axis, and they are declared.** A Level varies colour and is
+### Capitals are a statement or a stamp
+
+Text is in sentence case unless it is one of two things:
+
+1. **A statement: the one title of a page, large.** `PageTitle`, `PageHeader`, a report's or a slide's
+   title, the `h1` of an article. One to a page. In a bar the same title is small and says where you
+   are, so it is a label and in sentence case.
+2. **A stamp: a short fixed word that is recognised, not read.** A status, a tag, the small label over a
+   group, a wordmark. Never a sentence. Table headers are the exception: sentence case, because they
+   are never strong (§6).
+
+Everything that is read, scanned or chosen is in sentence case: section headings, card and dialog
+titles, buttons, tabs, links, field labels, tooltips. So is anything that comes from data, because
+capitals destroy a name: `media-transcoder` and `Button` are spelled one way. Write copy in sentence
+case and let the component decide; `<Button>SAVE</Button>` is a mistake. `src/caps.test.ts` lists
+every place that uses capitals and which of the two it is.
+
+### Geometry and time
+
+**They are the second axis, and they are declared.** A Level varies colour and is
 picked at runtime; a **Medium** varies geometry and time and is picked at build time by which
 artifact is being emitted. There are three — `web` (CSS pixels, wall clock), `video` (a fixed
 1920×1080 frame, frame clock) and `graphic` (a fixed `viewBox`, no time base) — and no token
@@ -328,17 +413,17 @@ one reads as wrong in exactly the way a rounded corner does.
 
 | The form says | So motion |
 |---|---|
-| Zero radius, nothing blurred | **Steps, it does not glide.** A loop advances in discrete steps, as a cursor jumps cell to cell or a pen moves point to point. An eased or continuous loop is the soft shadow of time. |
-| Edges are drawn, not implied | **The moving part is a drawn mark**: a lit cell, an inked side, a hatched quarter. Never a gradient sweep, a shimmer or a cross-fade. |
-| Mono is spent rarely | **Motion is a budget: one live mark per region.** A group header, a working line, a pending button. Rows in it hold their first frame still, and their elapsed time is what moves. |
+| Zero radius, nothing blurred | **Steps, it does not glide.** A loop advances in discrete steps, as a drawing is redrawn frame by frame. An eased or continuous loop is the soft shadow of time. |
+| Edges are drawn, not implied | **The moving part is a drawn mark**: a filled cell, an inked side, a hatched quarter. Never a gradient sweep, a shimmer or a cross-fade. |
+| Emphasis is a budget | **Motion is a budget: one live mark per region.** A group header, a working line, a pending button. Rows in it hold their first frame still, and their elapsed time is what moves. |
 | Offsets sit beside, not under | **Motion moves the mark, never the layout.** An animated mark has a fixed box, and nothing beside it shifts by a pixel. |
 | Two themes, each drawn on its own | **One clock, two drawings.** The box, the steps and the period belong to the Medium and are the same on both Levels. Only how a step is drawn belongs to the Level ([`docs/adr/0007`](./docs/adr/0007-drawing-varies-by-level.md)). |
 | Contrast is arithmetic | **Time is declared.** A period is a whole multiple of the Medium's `considered`, and a component takes `now` as a prop rather than reading the clock, so a story, a snapshot or a video frame is a function of its inputs. |
 
 **The quadrant is the reference mark.** A square in `border.subtle` with one quarter drawn in
 the accent, stepping clockwise round its four quarters, one step per `considered`, so a loop is
-four of them. On `midnight` the quarter is a lit cell, a block cursor on a CRT. On `sketch` it is
-hatched in pen with 45° section lines, over the square as a 2H construction line. Same box, same
+four of them. On `midnight` the quarter is filled solid, in chalk. On `sketch` it is
+hatched in pen with 45° section lines, over the square as a hard-pencil construction line. Same box, same
 four steps, same clock.
 
 **Reduced motion slows an indicator to a third of its speed and never stops it**, because a
@@ -349,10 +434,10 @@ information is removed outright.
 shimmer or cross-fade.
 
 **The other loops follow the same clock.** Indeterminate `Progress` marches: a cell a third
-of the track wide, through the track's three cells, one per `considered`, as a terminal draws
+of the track wide, through the track's three cells, one per `considered`:
 `[■  ] [ ■ ] [  ■]` (`ds-march`; a third of the speed under reduced motion, never stopped).
-`Skeleton`, and `FreshnessIndicator`'s live dot, blink: lit for two `considered`, dimmed for two, as
-a block cursor does (`ds-blink`; removed under reduced motion, because a placeholder's geometry
+`Skeleton`, and `FreshnessIndicator`'s live dot, blink: lit for two `considered`, dimmed for two
+(`ds-blink`; removed under reduced motion, because a placeholder's geometry
 already says what is coming). `ds-spin`, `ds-pulse` and `ds-track`, the rotation and the two eased
 loops these used to wear, no longer draw any component; their tokens stay only because `theme.css`
 is a consumer contract.
@@ -396,29 +481,92 @@ every view.
 - **Parts of a whole have no colour role yet.** A context window needs categorical colours, and
   which ones is an open decision (#471). Until it is made, `ContextBudget` is not built.
 
-## 10. Voice
+## 10. Pages
 
-Terse. Technical. Lowercase in code contexts, `UPPERCASE_SNAKE` for the rare terminal-flavoured
-label. Plain section headings; no brackets (§7). No exclamation marks, no marketing
-adjectives, no "seamlessly" or "effortlessly". A control says exactly what happens: `PUBLISH`, then `PUBLISHED`.
+How the parts go together on a screen. §6 covers the controls on one line.
 
-## 11. If you are an agent building something on this brand
+### The first screen
 
-1. Read the token files, not this prose, for values — `tokens/palette.<theme>.tokens.json`.
-2. Address Roles. If you find yourself writing a hue name in a component, stop.
-3. Zero radius, 2px borders. Hard offset shadows on the few strong things only: quiet is the
-   default (§6, emphasis is a budget).
-4. Set text in Barlow. Monospace only large and bold, or for real code. No brackets, `>` or `//`
-   round labels. If a dashboard is mostly mono labels, it is wrong.
-5. Both themes, always. Test `sketch`; it is the one that breaks.
-6. Never use pure black as a page ground. `surface.base` is `#121316` on dark, and the darkest
-   declared value anywhere is `#0c0d0f`.
-7. Contrast is a gate, not a guideline. If `pnpm check:contrast` fails, the colour is wrong —
-   not the gate.
-8. Motion steps, and it is spent once per region. If every row on a screen has a spinner, it is
-   wrong. If a loop glides or fades, it is wrong.
-9. Agent state is a word and a shape before it is a colour: `running`, `done`, `needs you`,
-   `failed`.
-10. Controls on one line take one step of the control scale (§6), declared on the row
-    (`Inline`, `Toolbar`), not on each control. If a button, a field and a select beside each
-    other are three heights, a size is mixed or the row was written by hand.
+A page is judged at **390 × 844**, because pages are reviewed on a phone. Above that fold it names three
+things, in this order, and nothing competes with them:
+
+1. **The subject**: its title and identity.
+2. **Its state**: the one sentence a reader came for, such as whether it can merge. A headline in the
+   intent role for that state, then the reason in plain words.
+3. **Whether action is needed**: counts, worst first, in their status tones. `1 warn · 1 needs review · 2 pass`.
+
+Everything else is below the fold and drawn quieter. **Fold what is fine**: passing checks and unchanged
+rows collapse behind a `<details>` that says how many it holds. **Say a thing once.** An application
+screen starts in the work: no hero, no welcome, and no sentence describing itself.
+
+### Composition
+
+- **Density is high.** These pages are scanned and worked in. There is less space inside a group than
+  between groups, everywhere on the screen. Space does not decorate.
+- **Boxes come last.** Try alignment and space, then a rule, then a ground (§5), and only then a frame.
+  A box is for something that is picked up, opened or compared as a unit.
+- **Loudness follows importance.** Where you are is louder than how to get back. What needs a person is
+  louder than a total.
+- **One accent to a region.** It marks the region once, and a chart or a bar inside wears the same accent
+  or none. Sections may differ. `intent` is exempt, because it is meaning.
+- **The coloured bar is for one place**: over the section tabs of a page that has a big title and sections
+  of its own. It is the strongest mark after the title. Never over a card, a table, a dialog or tabs
+  inside a section.
+- **One reading line.** A short list is one column. Use two only when both fill, or hold different things.
+- **Tie far things together.** A value at the far end of a wide row needs a rule under the row, or to move
+  closer.
+- **Evidence gets the width.** Tables and diffs span their container, with tabular figures. Figures go in
+  a `StatCard` or a dense grid, not a hero.
+
+### Change is coloured by direction and sized by how much
+
+A figure with a declared direction (`higher-is-better` or `lower-is-better`) is `intent.success` when it
+moves that way and `intent.danger` when it moves against it. Below 2% it stays uncoloured and says
+"within noise". At 10% or more it is bold, with a rule beside it. A change with no declared direction
+keeps the `delta` roles. `DeltaValue` is the one implementation.
+
+### A page declares its chrome
+
+A permanent sidebar and top bar are two bands of navigation round the work, all day. `IndexShell` is
+for an application that wants its content first; `AppShell` stays for one whose navigation should
+always be visible.
+
+- **`IndexShell` has no setting for its chrome.** Each `ShellPage` decides, by whether it has something to
+  keep on screen. With no `context` the page has only a floating icon, and the title scrolls away with
+  it. With `context` it has a bar holding the title, that context and the page's actions. Below desktop
+  width there is always a bar. So a bar with nothing in it cannot be asked for.
+- **A page gives `context` for what it is, not the state it is in.** A bar that appears when the first row
+  is ticked moves every row under the pointer.
+- **The control never moves**, and the index opens one way: the page slides aside and stays in view.
+- **Colour is place.** Each group of destinations has one accent, worn by the corner and by the group's
+  heading. Intents are kept for what needs acting on.
+- **The index presents every entry one way.** Entries carry facts, and the shell draws them.
+- **A section is stepped into**, one level only. Folding it out in place moves the list under the reader.
+- **The footer is for the application, the index for its pages.** Theme, density and who is signed in are
+  not places. The shell shows them as a status bar with a mouse on a wide screen, and behind one
+  control by touch or on a narrow one.
+- **A page adds to the index from inside itself**, with a `ShellPanel`, so nothing has to be passed through
+  the application.
+- **Printing with the index closed prints the page alone.**
+
+The cost is that navigation is one press further away than a sidebar, and a destination that needs
+attention is not seen until the index is open. An application that must interrupt uses `Toast`.
+
+## 11. Voice
+
+Terse and technical. Sentence case, and plain section headings. Lowercase in code contexts. No
+exclamation marks, no marketing adjectives, no "seamlessly" or "effortlessly". A control says exactly
+what happens: `Publish`, then `Published`.
+
+## 12. If you are an agent building something on this brand
+
+Read §1, then the section for the thing you are drawing. Then:
+
+1. **Take values from the token files, not from this prose**: `tokens/palette.<theme>.tokens.json`.
+2. **Run `pnpm check:contrast`.** If it fails, change the colour.
+3. **Look at the result on both themes**, at 390px and on a wide screen, with real content.
+   `sketch` is the one that breaks. The `design-taste` skill says what to look for.
+
+The mistakes made most often: a hue name in a component (§3), a page of mono labels or bracketed text
+(§7), a frame and a shadow on every card (§6), a spinner on every row (§8), and controls of three heights
+on one line (§6).

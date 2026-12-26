@@ -172,7 +172,7 @@ describe('aliases match across Levels', () => {
     expect(def.intentHue.info).toBe(def.accentHue.primary);
     expect(def.delta.added).toBe(def.intent.success);
     expect(def.delta.removed).toBe(def.intent.danger);
-    // ADR 0010: danger is filled in its own intent on every Level.
+    // DESIGN.md §6: danger is filled in its own intent on every Level.
     expect(def.statusGround.danger).toBe(def.intent.danger);
   });
 

@@ -7,8 +7,12 @@ status: accepted
 This is the root decision of the design system, and it is logically prior to
 [`0001`](./0001-hues-declared-below-roles.md) — which is a decision about *how* to shape the
 vocabulary so that this one is achievable. It is numbered second because ADR numbers are
-chronological identifiers and the log is append-only; renumbering would break the references
-already live in #79, #116, #117 and `AGENTS.md`.
+chronological identifiers: one is never renumbered or reused, because the references are already
+live in #79, #116, #117 and `AGENTS.md`.
+
+These records are for technical structure only. How the system should look is decided in
+[`DESIGN.md`](../../DESIGN.md), and three records that were design decisions moved there in
+December 2026: 0010 (emphasis) to §6, 0014 (page chrome) to §10 and 0015 (capitals) to §7.
 
 The system is not a stylesheet with a Storybook attached. It is one set of colour and type
 decisions that has to arrive intact on **four classes of surface**:

@@ -37,7 +37,7 @@ export type Delta = 'added' | 'removed' | 'moved';
 export type DeltaGround = 'added' | 'removed' | 'hunk';
 
 /**
- * The intents drawn as a ground rather than an ink (ADR 0010, decision 7): a
+ * The intents drawn as a ground rather than an ink (DESIGN.md §6): a
  * warning or danger mark is a fill with its word on it, so neither reads as
  * lesser. Success and info stay inks.
  */
@@ -127,7 +127,7 @@ export type HueRef = Hue | 'neutral';
  * report header rules), so a strong region is slightly larger (owner's
  * decision, December 2026, #529). Everything else about the box is the same.
  *
- * DECISION (owner, 2026-12, ADR 0010): **quiet is the default everywhere** —
+ * DECISION (owner, 2026-12, DESIGN.md §6): **quiet is the default everywhere** —
  * {@link DEFAULT_WEIGHT}. Nothing is strong unless asked: not the primary
  * Button, not a Card, not a status mark. The `quiet:` variant matches where the
  * nearest declaration is `quiet` or where there is none; `strong:` only where

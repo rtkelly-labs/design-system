@@ -83,7 +83,7 @@ export const floatingParts = recipe({
     body: 'px-4 py-3 font-sans text-sm leading-relaxed text-content-primary',
     // A highlighted item is marked by the accent *fill* and the inverse ink —
     // `text.inverse on accent.primary`, a pair `check:contrast` audits on
-    // every Level. Not a surface pair: `docs/theming.md` § Selection State is
+    // every Level. Not a surface pair: `DESIGN.md` §5 is
     // why a raised-against-base highlight is ruled out.
     item:
       'flex w-full cursor-default select-none items-center gap-2 px-3 py-1.5 text-left text-sm '

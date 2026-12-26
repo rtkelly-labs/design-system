@@ -221,7 +221,7 @@ function levelVariant(level) {
  * alternation of {@link nearestVariant}, not `levelVariant`'s single exclusion,
  * which left quiet > strong > quiet matching neither variant.
  *
- * DECISION (owner, 2026-12, ADR 0010): quiet is the default everywhere. So the
+ * DECISION (owner, 2026-12, DESIGN.md §6): quiet is the default everywhere. So the
  * two variants are not symmetrical: `strong:` matches only when the nearest
  * declaration is `strong`, and `quiet:` is its exact complement — the nearest
  * declaration is `quiet`, **or there is none**. Exactly one of them matches any
@@ -563,7 +563,7 @@ ${(['dark', 'light'])
   .join('\n')}
 
 /* Weight: how heavily a molecule is drawn. See \`Weight\` in lib/theme.ts and
- * ADR 0010. Quiet is the default: \`quiet:\` matches where no weight is declared.
+ * DESIGN.md §6. Quiet is the default: \`quiet:\` matches where no weight is declared.
  * Colour and shadow only: a quiet atom keeps its box. */
 ${['strong', 'quiet'].map((weight) => `@custom-variant ${weight} (${weightVariant(weight)});`).join('\n')}
 

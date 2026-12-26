@@ -1,107 +1,80 @@
+import { Fragment } from 'react';
 import type { ReactNode } from 'react';
-import { Prose } from '../../components/docs/Prose';
-import { BracketText } from '../../components/BracketText';
 import { semanticTokens } from '../../lib/theme';
+import { inlineParts } from './parse';
+import type { Manifesto } from './parse';
+import { SPECIMENS } from './specimens';
+
+const DISPLAY = { fontFamily: semanticTokens.font.display } as const;
+
+/** A paragraph of `DESIGN.md` §1, with its `code` set as code. */
+export function Inline({ text }: { text: string }) {
+  return (
+    <>
+      {inlineParts(text).map((part, i) =>
+        part.code ? (
+          <code key={i} className="text-content-primary" style={{ fontFamily: semanticTokens.font.mono }}>
+            {part.text}
+          </code>
+        ) : (
+          <Fragment key={i}>{part.text}</Fragment>
+        ),
+      )}
+    </>
+  );
+}
 
 /**
- * The frame the manifesto renders inside.
+ * The page both the manifesto and the tour are set on.
  *
- * ## Where the level comes from
- *
- * The toolbar's `Level` control, and nothing here. That is worth stating because
- * this page carried its own switch first, and the reason it could is the reason
- * it should not: Storybook's decorators wrap *stories*, so a docs page with no
- * story on it is a page the toolbar cannot reach, and a second switch was the
- * obvious way out.
- *
- * The real fix is that the specimens are stories — see `Manifesto.stories.tsx`.
- * `.storybook/preview.ts` sets `data-theme` on the preview iframe's own `<html>`
- * rather than on the story subtree, so one rendered story themes the entire
- * document, this frame and the surrounding prose included. Every colour below
- * resolves through those variables, so there is nothing left for a provider here
- * to do.
+ * The Level comes from the toolbar. `.storybook/preview.ts` sets `data-theme` on the preview
+ * iframe's own `<html>` when a story renders, so a docs page is themed only if it holds at least
+ * one story. That is why each of these pages is a story shown in a docs page.
  */
-export function ManifestoPage({ children }: { children: ReactNode }) {
+export function PageFrame({ children }: { children: ReactNode }) {
   return (
-    <div
-      className="border-2 border-edge-strong bg-surface-base p-6 text-content-primary sm:p-10"
-      style={{ fontFamily: semanticTokens.font.body }}
-    >
-      <div className="not-prose mb-8 flex flex-wrap items-center justify-between gap-4 border-b-2 border-edge-strong pb-4">
-        <span
-          className="text-caption font-bold tracking-[0.24em] text-content-muted uppercase"
-          style={{ fontFamily: semanticTokens.font.mono }}
-        >
-          @rtkelly-labs/design-system
-        </span>
-        <span
-          className="text-caption tracking-[0.16em] text-content-muted uppercase"
-          style={{ fontFamily: semanticTokens.font.mono }}
-        >
-          level → toolbar
-        </span>
-      </div>
-
-      {/*
-        `[&_code]` with a trailing `!` is a cascade fix, and the reason is worth
-        stating so it is not "tidied" into a `prose-code:` modifier — which is
-        what this started as, and it does nothing.
-
-        Storybook maps MDX's tags onto its own styled components, which carry an
-        emotion class *on the element*: `.css-xxxx { color: #2e3338 }` for inline
-        code. That rule is unlayered, and every Tailwind utility here — including
-        everything the typography plugin emits — sits inside a cascade layer. An
-        unlayered normal declaration beats a layered one whatever their
-        specificity, so inline code rendered near-black on the midnight ground
-        and a plain descendant selector at higher specificity still lost.
-        `!important` is what outranks an unlayered declaration.
-
-        Two other routes were tried and do not work: `sb-unstyled` guards only
-        Storybook's own stylesheet selectors, not a class on the element, and
-        passing this package's `mdxComponents` map through
-        `parameters.docs.components` does not reach an unattached docs page.
-      */}
-      <Prose className="max-w-none [&_code]:bg-surface-raised! [&_code]:text-accent-secondary!">
-        {children}
-      </Prose>
+    <div className="bg-surface-base p-6 text-content-primary sm:p-10" style={{ fontFamily: semanticTokens.font.body }}>
+      <div className="mx-auto flex max-w-[72rem] flex-col gap-14">{children}</div>
     </div>
   );
 }
 
 /**
- * A specimen block: the label and the caption that frame one story.
- *
- * `not-prose` is load-bearing. Everything inside is chrome and rendered
- * components, and the typography plugin's selectors all exclude this class —
- * which is how a component nested in an article escapes the article's list
- * markers and link treatment.
+ * The manifesto as Storybook's landing page: the text of `DESIGN.md` §1, with one live specimen
+ * under each belief. It says nothing of its own.
  */
-export function Specimen({
-  label,
-  caption,
-  children,
-}: {
-  label: string;
-  caption?: string;
-  children: ReactNode;
-}) {
+export function ManifestoPage({ manifesto }: { manifesto: Manifesto }) {
   return (
-    <section className="not-prose my-8 border-2 border-edge-default bg-surface-raised p-5">
-      <h3
-        className="text-caption font-bold tracking-[0.18em] uppercase"
-        style={{ fontFamily: semanticTokens.font.display }}
-      >
-        <BracketText accent="secondary">{label}</BracketText>
-      </h3>
-      {caption && (
-        <p
-          className="mt-2 mb-5 max-w-[70ch] text-caption text-content-secondary"
-          style={{ fontFamily: semanticTokens.font.mono }}
-        >
-          {caption}
+    <PageFrame>
+      <header className="flex flex-col gap-5">
+        <h1 className="text-hero leading-none font-bold tracking-tight text-balance uppercase" style={DISPLAY}>
+          {manifesto.line.replace(/\.$/, '')}
+        </h1>
+        <p className="max-w-[60ch] text-lead text-pretty text-content-secondary">
+          <Inline text={manifesto.lead} />
         </p>
-      )}
-      <div className={caption ? '' : 'mt-5'}>{children}</div>
-    </section>
+      </header>
+      {manifesto.beliefs.map((belief) => (
+        <section key={belief.id} id={belief.id} className="flex flex-col gap-6 border-t border-edge-default pt-6">
+          <div className="flex flex-col gap-3">
+            <h2 className="text-title font-bold" style={DISPLAY}>
+              {belief.title}
+            </h2>
+            <p className="max-w-[70ch] text-body text-content-secondary">
+              <Inline text={belief.body} />
+            </p>
+          </div>
+          {SPECIMENS[belief.id]}
+        </section>
+      ))}
+      <section className="flex flex-col gap-3 border-t border-edge-default pt-6">
+        <h2 className="text-title font-bold" style={DISPLAY}>
+          What it is not
+        </h2>
+        <p className="max-w-[70ch] text-body text-content-secondary">
+          <Inline text={manifesto.not} />
+        </p>
+      </section>
+    </PageFrame>
   );
 }

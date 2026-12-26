@@ -119,7 +119,7 @@ function DeployPreview({ log }: { log: string }) {
         overflow: 'hidden',
       }}
       // The page spends its strong drawing on the launch action and the recommended tier
-      // (ADR 0010), so the terminal is framed but does not lift unless a strong region holds it.
+      // (DESIGN.md §6), so the terminal is framed but does not lift unless a strong region holds it.
       className="strong:shadow-[8px_8px_0_0_var(--ds-accent-primary)]"
     >
       <div
