@@ -137,6 +137,15 @@ function skipDisabledRows(event: KeyboardEvent<HTMLElement>) {
   target?.focus();
 }
 
+/** The options' type, at the step of the field they open from. Spelled out for Tailwind. */
+const TYPE = {
+  inherit: 'text-control',
+  xs: 'text-control-xs',
+  sm: 'text-control-sm',
+  md: 'text-control-md',
+  lg: 'text-control-lg',
+} as const;
+
 /** The chevron at each step of the control scale. Spelled out for Tailwind. */
 const GLYPH = {
   inherit: 'size-control-glyph',
@@ -332,7 +341,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
             <BaseSelect.Popup
               data-slot="select-popup"
               style={accentStyle(accent)}
-              className={styles.popup()}
+              className={styles.popup({ class: TYPE[step] })}
               onKeyDownCapture={skipDisabledRows}
             >
               <BaseSelect.List data-slot="select-list" className={styles.list()} {...listName}>

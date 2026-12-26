@@ -68,7 +68,7 @@ export const frame = recipe({
       stack: {},
       inline: {
         label:
-          'flex w-fit cursor-pointer items-center gap-3 text-content-primary '
+          'flex w-fit cursor-pointer items-center gap-3 text-control-sm text-content-primary '
           + 'data-[disabled]:cursor-not-allowed data-[disabled]:text-content-muted',
       },
     },

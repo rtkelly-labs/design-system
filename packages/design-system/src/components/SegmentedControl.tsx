@@ -9,11 +9,11 @@ import { shapeClass } from '../lib/shape';
 
 const control = recipe({
   slots: {
-    root: 'flex items-center gap-3 type-label text-content-secondary',
-    label: '',
+    root: 'flex items-center gap-3 text-content-secondary',
+    label: 'type-label text-control-sm',
     choices: 'flex border-2 border-edge-strong',
     choice:
-      'flex min-h-8 cursor-pointer items-center px-3 text-content-primary [@media(any-pointer:coarse)]:min-h-11 '
+      'flex min-h-8 cursor-pointer items-center px-3 type-body text-control-sm text-content-primary [@media(any-pointer:coarse)]:min-h-11 '
       + 'not-data-checked:hover:bg-surface-raised data-checked:bg-content-primary data-checked:text-surface-base',
   },
   variants: { hideLabel: { true: { label: 'sr-only' } } },
