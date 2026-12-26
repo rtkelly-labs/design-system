@@ -330,3 +330,13 @@ describe('Button weight', () => {
     expect(screen.getByRole('button').getAttribute('data-weight')).toBe('strong');
   });
 });
+
+describe('Button bare', () => {
+  it('has no edge, fill or shadow at rest, at any weight', () => {
+    render(<Button variant="bare" square aria-label="Close panel">x</Button>);
+    const tokens = screen.getByRole('button', { name: 'Close panel' }).className.split(/\s+/);
+    expect(tokens).toContain('border-transparent');
+    expect(tokens).toContain('bg-transparent');
+    expect(tokens.some((t) => /^strong:shadow|^shadow-hard/.test(t))).toBe(false);
+  });
+});

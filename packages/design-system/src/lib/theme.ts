@@ -122,7 +122,10 @@ export type HueRef = Hue | 'neutral';
  * nearest declaration the way `midnight:` and `sketch:` match a Level. An atom
  * has no context of its own and does not decide how important it is.
  *
- * Weight changes colour and shadow only. A quiet atom occupies the same box.
+ * Weight changes colour, shadow and a frame's width: a quiet frame is 1px
+ * `border.default` and a strong one 2px `border.strong` (4px for the shell and
+ * report header rules), so a strong region is slightly larger (owner's
+ * decision, December 2026, #529). Everything else about the box is the same.
  *
  * DECISION (owner, 2026-12, ADR 0010): **quiet is the default everywhere** —
  * {@link DEFAULT_WEIGHT}. Nothing is strong unless asked: not the primary

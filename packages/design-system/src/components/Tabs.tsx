@@ -53,10 +53,11 @@ const tabs_ = recipe({
     // The root owns no spacing: a page margin is the caller's decision, and
     // `CodeTabs` supplies its own `my-6`.
     root: '',
-    strip: 'relative z-10 flex border-2 border-edge-strong',
+    strip: 'relative z-10 flex border strong:border-2 border-edge-default strong:border-edge-strong',
     caption: 'truncate text-xs text-content-secondary',
+    actions: 'ml-auto flex shrink-0 items-center gap-1 self-center pl-2',
     list: 'flex items-end',
-    tab: 'shrink-0 whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-[var(--tabs-accent)] focus-visible:ring-inset',
+    tab: 'inline-flex shrink-0 items-center whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-[var(--tabs-accent)] focus-visible:ring-inset',
   },
   variants: {
     font: {
@@ -75,19 +76,22 @@ const tabs_ = recipe({
       merged: {
         strip: 'items-end overflow-x-auto bg-surface-raised px-1.5 pt-1.5',
         list: 'gap-1',
-        tab: '-mb-0.5 border-2 px-4 py-2',
+        tab: '-mb-px strong:-mb-0.5 h-control border-2 px-control',
       },
-      // The quietest: no tab shapes, a 4px accent rule on the seam.
+      // The quietest, an IDE tab bar: no tab shapes and no frame, one rule under
+      // the row, and the selected tab's 4px accent rule standing on it.
       underline: {
-        strip: 'items-end overflow-x-auto bg-surface-base px-3 pt-2',
+        strip: 'items-end overflow-x-auto bg-surface-base px-3 border-0 border-b strong:border-0 strong:border-b-2',
         list: 'gap-1',
-        tab: '-mb-0.5 border-b-4 px-4 py-2.5',
+        tab: '-mb-px strong:-mb-0.5 h-control border-b-4 px-control',
       },
       // A title bar with a caption slot; the tabs are a segmented control.
       segmented: {
         strip: 'items-center justify-between gap-4 bg-surface-raised px-3 py-2.5',
-        list: 'gap-0 border-2 border-edge-strong',
-        tab: 'border-r-2 border-edge-strong px-4 py-2 last:border-r-0',
+        // The frame is the control's height, its border inside it, so a segmented control stands level with a button of its step.
+        list: 'h-control gap-0 border strong:border-2 border-edge-default strong:border-edge-strong',
+        // Height, inset and type all from the control step, so its labels match a button's beside it.
+        tab: 'border-r strong:border-r-2 border-edge-default strong:border-edge-strong h-full px-control text-control last:border-r-0',
       },
     },
     /*
@@ -157,7 +161,7 @@ const tabs_ = recipe({
     // Vertical: the seam a variant draws along the bottom of a tab moves to its
     // trailing edge, so the strip reads as a column rather than a row that has
     // been rotated and left with a dangling rule.
-    { variant: 'merged', orientation: 'vertical', class: { tab: 'mb-0 -mr-0.5' } },
+    { variant: 'merged', orientation: 'vertical', class: { tab: 'mb-0 strong:mb-0 -mr-px strong:-mr-0.5' } },
     {
       variant: 'merged',
       orientation: 'vertical',
@@ -167,7 +171,7 @@ const tabs_ = recipe({
     {
       variant: 'underline',
       orientation: 'vertical',
-      class: { tab: 'mb-0 border-b-0 border-r-4' },
+      class: { tab: 'mb-0 strong:mb-0 border-b-0 border-r-4' },
     },
     {
       variant: 'underline',
@@ -365,6 +369,13 @@ export interface TabsListProps extends HTMLAttributes<HTMLDivElement> {
    * bar: a filename, a section name. Omit for none.
    */
   caption?: ReactNode;
+  /**
+   * Shown at the strip's trailing end, centred on the tab row: the panel's own
+   * actions (close, maximise, clear), as an IDE's panel header holds them. The
+   * strip's rule runs under them. Usually `Button variant="bare" square`, which
+   * takes the strip's control step. Omit for none.
+   */
+  actions?: ReactNode;
   /** The `TabsTab`s. Anything else in here is not in the tab order. */
   children: ReactNode;
   /** Merged onto the strip — the bordered bar, not the `tablist` inside it. */
@@ -438,6 +449,7 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(function TabsL
   {
     label,
     caption,
+    actions,
     children,
     className,
     'aria-label': ariaLabel,
@@ -474,6 +486,11 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(function TabsL
       >
         {children}
       </div>
+      {actions ? (
+        <div data-slot="tabs-actions" className={styles.actions()}>
+          {actions}
+        </div>
+      ) : null}
     </div>
   );
 });

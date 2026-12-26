@@ -218,6 +218,19 @@ describe('AppShell', () => {
       expect(screen.queryByRole('button', { name: 'Open navigation' })).toBeNull();
     });
 
+    it('carries the region weight into the portalled drawer', async () => {
+      render(
+        <div data-weight="strong">
+          <Shell />
+        </div>,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Open navigation' }));
+      const drawer = await screen.findByRole('dialog', { name: '[ Workspace ]' });
+      await waitFor(() =>
+        expect(drawer.querySelector('[data-slot="app-sidebar-drawer-content"]')?.getAttribute('data-weight')).toBe('strong'),
+      );
+    });
+
     it('opens the sidebar in a left drawer titled by the sidebar label, moving focus in and back on close', async () => {
       render(<Shell />);
       const toggle = screen.getByRole('button', { name: 'Open navigation' });

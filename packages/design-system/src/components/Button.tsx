@@ -146,6 +146,7 @@ export type ButtonVariant =
     | 'tertiary'
     | 'inverse'
     | 'danger'
+    | 'bare'
     | 'default';
 
 /**
@@ -275,6 +276,14 @@ const QUIET =
   'not-disabled:not-aria-disabled:hover:border-accent-primary ' +
   'not-disabled:not-aria-disabled:hover:shadow-hard-md ' +
   SINK;
+/**
+ * Bare: no edge and no fill until hovered, at every weight — a toolbar's icon
+ * action beside the content it acts on (close a panel, split, clear), as IDEs
+ * draw them. Not for a page's actions: those are `quiet` or stronger.
+ */
+const BARE =
+  'bg-transparent text-content-secondary border-transparent ' +
+  'not-disabled:not-aria-disabled:hover:bg-surface-raised not-disabled:not-aria-disabled:hover:text-content-primary';
 const DANGER =
   'bg-transparent text-intent-danger border-intent-danger ' +
   'not-disabled:not-aria-disabled:hover:bg-intent-danger ' +
@@ -315,6 +324,7 @@ const button = recipe({
       tertiary: TERTIARY,
       inverse: INVERSE,
       danger: DANGER,
+      bare: BARE,
       default: PRIMARY,
     },
     /**
