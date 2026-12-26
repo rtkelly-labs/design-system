@@ -12,13 +12,13 @@ import { recipe } from '../lib/recipe';
 const errorSummary = recipe({
   slots: {
     root:
-      'flex flex-col gap-3 border-2 border-intent-danger bg-surface-base p-5 font-sans ' +
+      'flex flex-col gap-3 border-2 border-intent-danger bg-surface-base p-5 ' +
       'strong:shadow-hard-intent-danger',
-    title: 'm-0 font-display text-lg font-bold text-content-primary',
-    description: 'max-w-prose font-sans text-sm leading-relaxed text-content-secondary',
+    title: 'm-0 type-heading text-content-primary',
+    description: 'max-w-prose type-body text-content-secondary',
     list: 'm-0 flex list-none flex-col gap-2 p-0',
-    item: 'flex gap-2 text-sm',
-    link: 'font-bold text-intent-danger underline underline-offset-4 hover:no-underline',
+    item: 'flex gap-2 type-body',
+    link: 'type-strong text-intent-danger underline underline-offset-4 hover:no-underline',
   },
 });
 

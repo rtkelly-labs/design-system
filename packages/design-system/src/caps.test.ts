@@ -24,6 +24,7 @@ const ALLOWED: Record<string, readonly [count: number, use: Use, what: string]> 
   'AppShell.tsx': [1, 'stamp', 'the label over a navigation group'],
   'Avatar.tsx': [1, 'stamp', 'initials'],
   'Card.tsx': [1, 'stamp', 'the badge'],
+  'docs/figures/TypeSpecimen.tsx': [2, 'stamp', 'samples of the two roles that have capitals: this one and the title'],
   'Fieldset.tsx': [1, 'stamp', 'the label over a group of fields'],
   'FilterBar.tsx': [1, 'stamp', 'the label over a filter group'],
   'IdChip.tsx': [1, 'stamp', 'what kind of id it is'],
@@ -74,7 +75,7 @@ function usesIn(file: string): number {
   return readFileSync(path.join(ROOT, file), 'utf8')
     .split('\n')
     .filter((line) => !COMMENT.test(line))
-    .reduce((sum, line) => sum + (line.match(/(?<![\w-])uppercase(?![\w-])/g)?.length ?? 0), 0);
+    .reduce((sum, line) => sum + (line.match(/(?<![\w-])(?:uppercase|type-title|type-stamp)(?![\w-])/g)?.length ?? 0), 0);
 }
 
 describe('capitals', () => {

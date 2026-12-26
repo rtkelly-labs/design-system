@@ -34,9 +34,9 @@ import type { AccentToken } from '../lib/theme';
 
 export const frame = recipe({
   slots: {
-    root: 'flex w-full flex-col gap-1.5 font-sans',
-    label: 'text-xs font-bold text-content-secondary',
-    message: 'font-sans text-xs',
+    root: 'flex w-full flex-col gap-1.5',
+    label: 'type-label text-content-secondary',
+    message: 'type-note',
     /**
      * The grouping element — a `<fieldset>`, or the `radiogroup` a `RadioGroup`
      * renders in its place. The reset is the browser's fieldset chrome: the
@@ -48,7 +48,7 @@ export const frame = recipe({
   variants: {
     invalid: {
       true: {
-        message: 'font-bold text-intent-danger',
+        message: 'type-strong text-intent-danger',
       },
       false: {
         message: 'text-content-muted',
@@ -68,7 +68,7 @@ export const frame = recipe({
       stack: {},
       inline: {
         label:
-          'flex w-fit cursor-pointer items-center gap-3 text-sm text-content-primary '
+          'flex w-fit cursor-pointer items-center gap-3 text-content-primary '
           + 'data-[disabled]:cursor-not-allowed data-[disabled]:text-content-muted',
       },
     },

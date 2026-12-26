@@ -441,7 +441,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'RadioGroup', group: 'Forms', height: 68, layout: 'side', states: radioGroupStates() },
   { component: 'Select', group: 'Forms', height: 59, layout: 'side', states: selectStates() },
   { component: 'Fieldset', group: 'Forms', height: 44, layout: 'side', states: fromStories(FieldsetStories, ['CheckboxSet']) },
-  { component: 'ErrorSummary', group: 'Forms', height: 97, layout: 'side', states: fromStories(ErrorSummaryStories, ['Default']) },
+  { component: 'ErrorSummary', group: 'Forms', height: 100, layout: 'side', states: fromStories(ErrorSummaryStories, ['Default']) },
   { component: 'Progress', clips: 'the fill is clipped by its track', group: 'Feedback', height: 24, layout: 'side', states: fromStories(ProgressStories, ['Determinate']) },
   { component: 'Spinner', group: 'Feedback', height: 24, layout: 'side', states: fromStories(SpinnerStories, ['Sizes']) },
   { component: 'WorkingLine', group: 'Feedback', height: 40, layout: 'side', states: fromStories(WorkingLineStories, ['States']) },
