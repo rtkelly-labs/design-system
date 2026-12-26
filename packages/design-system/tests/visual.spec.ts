@@ -129,6 +129,9 @@ const CASES: readonly VisualCase[] = [
   // the same tablist wearing `CodeTabs`, and the pair is what shows the
   // extraction rendering identically in both places.
   { id: 'components-navigation-tabs--default', snapshot: 'tabs-default.png' },
+  // The editor drawing: closable tabs whose close button sits beside the tab, hidden from
+  // assistive technology at tabIndex -1, which is what axe has to see pass.
+  { id: 'components-navigation-tabs--editor', snapshot: 'tabs-editor.png' },
   // The site chrome (issue 246), on the four sites the issue says the same
   // four components must build unmodified: each is a whole page — header,
   // main, footer — so a prop that one site needed and another broke shows up

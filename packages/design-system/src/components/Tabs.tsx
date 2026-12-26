@@ -12,6 +12,7 @@ import { useControllableState } from '../hooks/useControllableState';
 import { cn, recipe } from '../lib/recipe';
 import { accentVar } from '../lib/theme';
 import type { AccentToken } from '../lib/theme';
+import { NerdIcon } from './NerdIcon';
 
 /**
  * The tab model this package has proven, promoted out of the one component
@@ -43,10 +44,11 @@ export type TabsOrientation = 'horizontal' | 'vertical';
 export type TabsFont = 'sans' | 'mono';
 
 /**
- * The three tab-strip shapes, loudest first. Named for the part rather than
- * the colour, because the accent is a separate axis.
+ * The tab-strip shapes, loudest first. Named for the part rather than the
+ * colour, because the accent is a separate axis. `editor` is a tool's tab
+ * bar: a file strip or a panel header.
  */
-export type TabsVariant = 'merged' | 'underline' | 'segmented';
+export type TabsVariant = 'merged' | 'underline' | 'segmented' | 'editor';
 
 const tabs_ = recipe({
   slots: {
@@ -58,6 +60,14 @@ const tabs_ = recipe({
     actions: 'ml-auto flex shrink-0 items-center gap-1 self-center pl-2',
     list: 'flex items-end',
     tab: 'inline-flex shrink-0 items-center whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-[var(--tabs-accent)] focus-visible:ring-inset',
+    // A closable tab: the tab and its close button side by side in one box, the
+    // close drawn over the tab's trailing inset so the tab's fill runs under it.
+    // Siblings, not nested: a button inside `role="tab"` is invalid HTML.
+    frame: 'group/tab relative inline-flex shrink-0 items-stretch',
+    // Above the tab it overlays: a selected `merged` tab is `relative z-10` on an opaque fill.
+    close: 'absolute right-1 top-1/2 z-20 flex size-5 -translate-y-1/2 items-center justify-center text-content-muted hover:bg-surface-sunken hover:text-content-primary',
+    // Square, as every mark here is: the radius is zero everywhere (DESIGN.md).
+    dirty: 'size-2 bg-content-primary',
   },
   variants: {
     font: {
@@ -84,6 +94,15 @@ const tabs_ = recipe({
         strip: 'items-end overflow-x-auto bg-surface-base px-3 border-0 border-b strong:border-0 strong:border-b-2',
         list: 'gap-1',
         tab: '-mb-px strong:-mb-0.5 h-control border-b-4 px-control',
+      },
+      // A tool's tab bar, as IDEs draw it: the selected tab takes the ground of
+      // what it labels and opens into it, marked by a 1px accent line on its top
+      // edge (2px when strong). One subtle rule under the row, regular weight,
+      // no padding: the strip is as tall as its tabs.
+      editor: {
+        strip: 'items-stretch overflow-x-auto bg-surface-raised border-0 border-b border-edge-subtle strong:border-b-2 strong:border-edge-strong',
+        list: 'gap-0',
+        tab: '-mb-px strong:-mb-0.5 h-control border-x border-x-transparent border-t strong:border-t-2 border-b strong:border-b-2 px-control text-sm',
       },
       // A title bar with a caption slot; the tabs are a segmented control.
       segmented: {
@@ -147,6 +166,21 @@ const tabs_ = recipe({
       selected: false,
       class: { tab: 'border-b-transparent text-content-muted hover:text-content-primary' },
     },
+    // Regular weight in a tool: VS Code, Zed and JetBrains all draw tab labels
+    // at their body weight.
+    { variant: 'editor', class: { tab: 'font-normal' } },
+    {
+      variant: 'editor',
+      selected: true,
+      class: {
+        tab: 'border-t-[var(--tabs-accent)] border-x-edge-subtle border-b-surface-base bg-surface-base text-content-primary',
+      },
+    },
+    {
+      variant: 'editor',
+      selected: false,
+      class: { tab: 'border-t-transparent border-b-transparent text-content-muted hover:text-content-primary' },
+    },
     {
       variant: 'segmented',
       selected: true,
@@ -189,6 +223,23 @@ const tabs_ = recipe({
       variant: 'segmented',
       orientation: 'vertical',
       class: { tab: 'border-b-2 border-r-0 last:border-b-0' },
+    },
+    {
+      variant: 'editor',
+      orientation: 'vertical',
+      class: { tab: 'mb-0 strong:mb-0 border-y-0 border-x-0 border-l strong:border-l-2' },
+    },
+    {
+      variant: 'editor',
+      orientation: 'vertical',
+      selected: true,
+      class: { tab: 'border-l-[var(--tabs-accent)]' },
+    },
+    {
+      variant: 'editor',
+      orientation: 'vertical',
+      selected: false,
+      class: { tab: 'border-l-transparent' },
     },
   ],
 });
@@ -261,7 +312,8 @@ export interface TabsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChang
   font?: TabsFont;
   /**
    * Semantic accent for the selected tab, as an `Emphasis` or an `Intent`.
-   * Selection is marked by a fill or a 4px edge in this colour, never by
+   * Selection is marked by a fill or an edge in this colour (4px for
+   * `underline`, 1px for `editor`, which adds the content's ground), never by
    * swapping one surface for another — the surfaces are a few percent of
    * lightness apart on the light rungs of the ladder, which is not enough to
    * tell a reader which tab they are on.
@@ -504,6 +556,27 @@ export interface TabsTabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElemen
   value: string;
   /** The tab's label. Short — the strip scrolls rather than wraps. */
   children: ReactNode;
+  /**
+   * Makes the tab closable, as an editor's file tab is. A close button sits
+   * inside the tab's trailing edge, shown on the selected tab and on hover or
+   * focus, and `Delete` on the focused tab calls this too. The button is out of
+   * the tab order and hidden from assistive technology: the key is the
+   * accessible route, and the tab announces it with `aria-keyshortcuts`.
+   *
+   * `Delete` moves focus to the next tab, or the previous one at the end. When
+   * the closed tab was selected, select that same tab, so focus and selection
+   * stay together.
+   */
+  onClose?: () => void;
+  /** The close button's tooltip. Defaults to `Close`. */
+  closeLabel?: string;
+  /**
+   * Unsaved changes. With `onClose`, a square mark takes the close button's place
+   * until the tab is hovered or focused, and the tab's name says so. The mark
+   * is content ink, not a warning: unsaved is not an error. (IDEs draw a dot;
+   * the radius here is zero.)
+   */
+  dirty?: boolean;
   /** Merged onto the tab. */
   className?: string;
 }
@@ -518,7 +591,7 @@ export interface TabsTabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElemen
  * on every rung of the ladder and reports the surface pair that does not.
  */
 export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function TabsTab(
-  { value, children, className, onClick, onKeyDown, ...props },
+  { value, children, className, onClick, onKeyDown, onClose, closeLabel = 'Close', dirty = false, ...props },
   ref,
 ) {
   const context = useTabsContext('TabsTab');
@@ -530,7 +603,7 @@ export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function Tabs
     selected,
   });
 
-  return (
+  const tab = (
     <button
       ref={ref}
       {...props}
@@ -549,15 +622,67 @@ export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function Tabs
         onClick?.(event);
         context.select(value);
       }}
+      aria-keyshortcuts={onClose ? 'Delete' : undefined}
+      data-dirty={dirty || undefined}
       onKeyDown={(event) => {
         onKeyDown?.(event);
         if (event.defaultPrevented) return;
+        if (onClose && event.key === 'Delete') {
+          event.preventDefault();
+          // The tab is about to unmount with focus on it, which would drop focus to the body. Hand
+          // it to the next enabled tab (the previous one at the end) first, so Delete and the
+          // arrows keep working; the last tab closing leaves focus to the caller.
+          const list = Array.from(
+            event.currentTarget.closest('[role="tablist"]')?.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)') ?? [],
+          );
+          const index = list.indexOf(event.currentTarget);
+          (list[index + 1] ?? list[index - 1])?.focus();
+          onClose();
+          return;
+        }
         moveBetweenTabs(event, context.orientation, context.select);
       }}
-      className={cn(styles.tab(), className)}
+      // A closable tab keeps its trailing inset clear for the close button.
+      className={cn(styles.tab(), onClose && 'pr-7', className)}
     >
       {children}
+      {dirty ? <span className="sr-only">, unsaved changes</span> : null}
     </button>
+  );
+
+  if (!onClose) return tab;
+
+  // Shown when the tab is selected, hovered or focused; otherwise a dirty tab
+  // shows its mark in the same place and a clean one shows nothing.
+  const showClose = selected && !dirty
+    ? 'opacity-100'
+    : 'opacity-0 group-hover/tab:opacity-100 group-focus-within/tab:opacity-100';
+  return (
+    <span data-slot="tabs-tab-frame" className={styles.frame()}>
+      {tab}
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden="true"
+        title={closeLabel}
+        data-slot="tabs-close"
+        onClick={(event) => {
+          event.stopPropagation();
+          onClose();
+        }}
+        className={styles.close()}
+      >
+        {dirty ? (
+          <span
+            data-slot="tabs-dirty"
+            className={cn(styles.dirty(), 'group-hover/tab:hidden group-focus-within/tab:hidden')}
+          />
+        ) : null}
+        <span className={cn('flex', showClose, dirty && 'hidden group-hover/tab:flex group-focus-within/tab:flex')}>
+          <NerdIcon name="close" size="xs" />
+        </span>
+      </button>
+    </span>
   );
 });
 
