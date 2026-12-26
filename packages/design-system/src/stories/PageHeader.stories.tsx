@@ -15,12 +15,12 @@ const meta: Meta<typeof PageHeader> = {
 export default meta;
 type Story = StoryObj<typeof PageHeader>;
 
-/** The title alone, bracketed. The page's one bracketed mark, or one of two. */
+/** The title alone. */
 export const Default: Story = {
   args: { title: 'Deployments' },
 };
 
-/** A `>` strapline under the title, saying what the page lists. */
+/** A strapline under the title, saying what the page lists. */
 export const WithSubtitle: Story = {
   args: {
     title: 'Deployments',

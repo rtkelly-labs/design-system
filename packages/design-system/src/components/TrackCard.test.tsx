@@ -40,7 +40,7 @@ describe('TrackCard', () => {
     );
 
     expect(screen.getByText('Track 01')).toBeDefined();
-    expect(screen.getByText(/STORAGE ENGINE/)).toBeDefined();
+    expect(screen.getByText('STORAGE ENGINE')).toBeDefined();
     expect(screen.getByText(/1\/3 completed \(33%\)/)).toBeDefined();
     expect(screen.getByText('Append-only log architecture.')).toBeDefined();
   });
