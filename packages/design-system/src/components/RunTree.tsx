@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDownIcon, ChevronRightIcon } from '../icons';
+import { CheckIcon, ChevronDownIcon, ChevronRightIcon, FailedIcon, HandIcon } from '../icons';
 import { forwardRef, useMemo, type HTMLAttributes, type KeyboardEvent } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
 import { nearestShown, useRovingFocus } from '../hooks/useRovingFocus';
@@ -185,7 +185,7 @@ export const RunTree = forwardRef<HTMLDivElement, RunTreeProps>(function RunTree
             {summary.running} running
           </span>
         ) : null}
-        {summary.waiting ? <span data-slot="run-tree-waiting" className={styles.waiting()}>! {summary.waiting} needs you</span> : null}
+        {summary.waiting ? <span data-slot="run-tree-waiting" className={styles.waiting()}><HandIcon /> {summary.waiting} needs you</span> : null}
       </div>
       {rows.length ? (
         <div
@@ -239,7 +239,7 @@ export const RunTree = forwardRef<HTMLDivElement, RunTreeProps>(function RunTree
                 </span>
                 <span aria-hidden="true" data-slot="run-tree-state" className={styles.state({ status: node.status })}>
                   {/* Separate elements, so the flex gap separates mark and word. */}
-                  {node.status === 'running' ? <Spinner size="sm" accent="current" still label="" /> : <span>{node.status === 'waiting' ? '!' : node.status === 'done' ? '✓' : '✕'}</span>}
+                  {node.status === 'running' ? <Spinner size="sm" accent="current" still label="" /> : <span>{node.status === 'waiting' ? <HandIcon /> : node.status === 'done' ? <CheckIcon /> : <FailedIcon />}</span>}
                   <span>{STATUS_WORD[node.status]}</span>
                 </span>
                 <span aria-hidden="true" data-slot="run-tree-cost" className={styles.money()}>

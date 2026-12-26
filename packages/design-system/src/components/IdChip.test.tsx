@@ -39,7 +39,7 @@ describe('IdChip', () => {
     expect(writeText).toHaveBeenCalledWith(trace);
     expect(onCopy).toHaveBeenCalledWith(trace, true);
     expect(screen.getByRole('status').textContent).toBe('Copied');
-    expect(screen.getByText('✓ Copied')).toBeTruthy();
+    expect(screen.getByText('Copied', { selector: '[data-slot="id-chip-copy"] *' })).toBeTruthy();
   });
 
   it('shows a short id whole, and can drop the copy button', () => {

@@ -273,8 +273,10 @@ Three things may be strong, each by explicit opt-in:
 - **One weight, a few sizes.** With no `size` an icon is a quarter larger than the text it is in. On its
   own it is `sm` 16, `md` 20, `lg` 24, `xl` 32 or `2xl` 40. The line thickens with the icon, as letters
   do, so nothing sets a stroke width.
-- **One meaning each.** `CloseIcon` closes or removes. `CheckIcon` is chosen or passed. `WarningIcon`, the
-  triangle, is a warning and `ErrorIcon`, the circle, is danger.
+- **One meaning each.** `CloseIcon` closes or removes. `CheckIcon` is chosen, passed or done. `FailedIcon`,
+  the solid octagon, is a thing that failed: it is the one solid status, so it is found first in a list.
+  `HandIcon` is waiting on a person. `WarningIcon`, the triangle, is a warning and `ErrorIcon`, the circle,
+  heads a message about danger.
 - **Never typed.** `×`, `✓` and `>` are not icons. A character stays one where it is part of the text: the
   `▲` of a delta, a key on the keyboard, and the drawings of the `Ascii` components.
 - **An icon beside words says nothing.** It is hidden from assistive technology. Give it a `label` only
@@ -490,9 +492,9 @@ every view.
   | State | Mark | Bar | Word |
   |---|---|---|---|
   | running | the quadrant: live once per region, still elsewhere | hatched | `running` |
-  | done | `✓` | solid `accent.primary` | `done` |
-  | waiting on a person | `!` | outlined in `intent.warning` | `needs you` |
-  | failed | `✕` | solid `intent.danger` | `failed` |
+  | done | `CheckIcon`, a tick | solid `accent.primary` | `done` |
+  | waiting on a person | `HandIcon`, a raised hand | outlined in `intent.warning` | `needs you` |
+  | failed | `FailedIcon`, a solid octagon | solid `intent.danger` | `failed` |
 
 - **The one emphasised count is the one that needs a person.** Totals are plain; how many runs
   need you is the number in `intent.warning`.

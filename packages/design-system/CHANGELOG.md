@@ -12,10 +12,11 @@ in [`docs/adr/`](./docs/adr/).
 ## Unreleased
 
 **Icons are Material Symbols, Sharp, at weight 400**, and `lucide-react` is no longer a dependency. Square corners and slimmer lines, one meaning for each icon. What to do:
-- If you import from `lucide-react` and relied on this package to install it, install it yourself, or use the icons exported here: `CloseIcon`, `CheckIcon`, `SearchIcon` and 82 more. An application loads the ones it uses.
+- If you import from `lucide-react` and relied on this package to install it, install it yourself, or use the icons exported here: `CloseIcon`, `CheckIcon`, `SearchIcon` and 83 more. An application loads the ones it uses.
 - An icon takes `size` (`sm` to `2xl`) or follows the text it is in. It hides itself from assistive technology unless it is given a `label`.
 - `Checkbox` is ticked with a tick, not an `X`, and a chosen `Select` option has a tick, not `>`. A test that looks for those characters looks for `[data-slot="icon"]`.
 - `Toast` draws a triangle for a warning and a circle for danger, as `NoteBlock` does. They were the other way round.
+- A status has an icon and not a character: `CheckIcon` for done, `FailedIcon` for failed, `HandIcon` for waiting on a person, `WarningIcon` for a warning. A test that looks for `✓`, `✕` or `!` looks for the word.
 - New: `drawIcon` draws an icon Material does not have, and `iconProblems` says what in it does not match ([`DESIGN.md` §6](./DESIGN.md)).
 
 **`IndexShell` shows one colour at a time.** Open, its close mark is no longer filled and its search field has no outline: one line under the row takes the colour of the group you are in while you type, and is the page's own line otherwise. Every focus ring in the index is in its group's colour.

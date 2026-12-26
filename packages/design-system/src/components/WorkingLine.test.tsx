@@ -1,5 +1,8 @@
+import type { ReactElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { CheckIcon, FailedIcon, HandIcon } from '../icons';
 import { WorkingLine } from './WorkingLine';
 
 describe('WorkingLine', () => {
@@ -31,12 +34,17 @@ describe('WorkingLine', () => {
 
   it('settles on a mark and a word when done, failed or waiting, and stops moving', () => {
     const { rerender, container } = render(<WorkingLine status="done" summary="Rebaseline staged" duration={30_200} />);
-    expect(screen.getByRole('status').textContent).toBe('✓Rebaseline stagedin 30.2s');
+    const drawn = () => container.querySelector('[data-slot="working-line-mark"] path')?.getAttribute('d');
+    const pathOf = (icon: ReactElement) => / d="([^"]+)"/.exec(renderToStaticMarkup(icon))?.[1];
+    expect(screen.getByRole('status').textContent).toBe('Rebaseline stagedin 30.2s');
+    expect(drawn()).toBe(pathOf(<CheckIcon />));
     expect(container.querySelector('[data-slot="spinner"]')).toBeNull();
     rerender(<WorkingLine status="failed" duration={2400} />);
-    expect(screen.getByRole('status').textContent).toContain('✕Failed');
+    expect(screen.getByRole('status').textContent).toContain('Failed');
+    expect(drawn()).toBe(pathOf(<FailedIcon />));
     rerender(<WorkingLine status="waiting" phase="Push staging/5.4?" />);
-    expect(screen.getByRole('status').textContent).toContain('!Push staging/5.4?');
+    expect(screen.getByRole('status').textContent).toContain('Push staging/5.4?');
+    expect(drawn()).toBe(pathOf(<HandIcon />));
     expect(container.querySelector('[data-slot="spinner"]')).toBeNull();
   });
 

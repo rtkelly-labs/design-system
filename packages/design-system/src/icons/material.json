@@ -9,7 +9,7 @@
     "ChevronDown": "keyboard_arrow_down", "ChevronLeft": "keyboard_arrow_left", "ChevronRight": "keyboard_arrow_right",
     "Clock": "schedule", "Close": "close", "Code": "code", "Collapse": "close_fullscreen", "Contrast": "contrast",
     "Copy": "content_copy", "Cpu": "memory", "Dashboard": "dashboard", "Database": "database",
-    "Dollar": "attach_money", "Download": "download", "Droplet": "water_drop", "Edit": "edit", "Error": "error",
+    "Dollar": "attach_money", "Download": "download", "Droplet": "water_drop", "Edit": "edit", "Error": "error", "Failed": "dangerous-fill",
     "Expand": "open_in_full", "File": "description", "Flask": "science", "Folder": "folder", "Globe": "language",
     "Hand": "back_hand", "Image": "image", "Inbox": "inbox", "Info": "info", "Key": "key", "Layers": "layers",
     "LineChart": "show_chart", "Link": "link", "Lock": "lock", "Menu": "menu", "Message": "chat_bubble",

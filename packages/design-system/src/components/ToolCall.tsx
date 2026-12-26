@@ -1,7 +1,7 @@
 'use client';
 
 import { Collapsible } from '@base-ui/react/collapsible';
-import { ChevronDownIcon, ChevronRightIcon } from '../icons';
+import { CheckIcon, ChevronDownIcon, ChevronRightIcon, FailedIcon, MinusIcon } from '../icons';
 import { Children, cloneElement, forwardRef, isValidElement, useId, useMemo, useRef, useState, type HTMLAttributes, type ReactElement, type ReactNode } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
@@ -206,7 +206,7 @@ export const ToolCall = forwardRef<HTMLDivElement, ToolCallProps>(function ToolC
               <Spinner size="sm" accent="current" still={still} label="" />
             </span>
           ) : (
-            <span aria-hidden="true">{status === 'ok' ? '✓' : status === 'error' ? '✕' : '–'}</span>
+            <span aria-hidden="true">{status === 'ok' ? <CheckIcon /> : status === 'error' ? <FailedIcon /> : <MinusIcon />}</span>
           )}
           <span>{STATUS_WORD[status]}</span>
         </span>

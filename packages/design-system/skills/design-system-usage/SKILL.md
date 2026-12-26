@@ -40,7 +40,8 @@ import { Button, DataTable, ThemeProvider } from '@rtkelly-labs/design-system';
 Import them from the package: `CloseIcon`, `CheckIcon`, `SearchIcon`. They are Material Symbols,
 Sharp, at weight 400. Do not add another icon package and do not type `×` or `✓`. Leave `size` out
 and the icon follows its text; on its own it is `sm` 16, `md` 20, `lg` 24, `xl` 32 or `2xl` 40.
-`CloseIcon` closes, `CheckIcon` is chosen or passed, `WarningIcon` warns and `ErrorIcon` is danger.
+`CloseIcon` closes, `CheckIcon` is chosen, passed or done, `FailedIcon` is failed, `HandIcon` waits on a
+person, `WarningIcon` warns and `ErrorIcon` heads a message about danger.
 
 When the one you need is missing, draw it with `drawIcon(name, path)`:
 

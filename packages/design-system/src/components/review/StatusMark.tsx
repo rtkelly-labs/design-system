@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { cn } from '../../lib/recipe';
 import { STATUS_FILL, filledIntent } from '../../lib/statusFill';
-import { STATUS_TONE_TEXT, statusAppearance, type StatusVocabularies, type StatusVocabulary } from './vocabulary';
+import { STATUS_TONE_TEXT, statusAppearance, type StatusVocabularies, type StatusVocabulary, drawGlyph } from './vocabulary';
 
 type StatusMarkOwnProps = {
   [V in StatusVocabulary]: {
@@ -53,7 +53,7 @@ export const StatusMark = React.forwardRef<HTMLSpanElement, StatusMarkProps>(fun
         className,
       )}
     >
-      <span aria-hidden="true">{look.glyph}</span>
+      {drawGlyph(look.glyph)}
       <span>{label ?? look.word}</span>
     </span>
   );

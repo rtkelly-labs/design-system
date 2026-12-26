@@ -28,7 +28,8 @@ describe('ToolCall', () => {
     expect(trigger.textContent).toContain('1.5s');
     // Mark and word are separate elements, so the gap between them renders.
     const state = trigger.querySelector('.inline-flex.whitespace-nowrap');
-    expect(Array.from(state?.children ?? []).map((child) => child.textContent)).toEqual(['✓', 'done']);
+    expect(Array.from(state?.children ?? []).map((child) => child.textContent)).toEqual(['', 'done']);
+    expect(state?.firstElementChild?.querySelector('[data-slot="icon"]')).toBeTruthy();
   });
 
   it('ticks a running call from now and startedAt, and never reads the clock', () => {

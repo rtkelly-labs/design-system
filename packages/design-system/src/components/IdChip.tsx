@@ -1,6 +1,6 @@
 'use client';
 
-import { CopyIcon } from '../icons';
+import { CheckIcon, CopyIcon, FailedIcon } from '../icons';
 import { forwardRef } from 'react';
 import type { HTMLAttributes } from 'react';
 import { recipe } from '../lib/recipe';
@@ -95,7 +95,7 @@ export const IdChip = forwardRef<HTMLSpanElement, IdChipProps>(function IdChip(
           className={styles.copy()}
         >
           <span aria-hidden="true" className={copied ? styles.copied() : failed ? styles.failed() : undefined}>
-            {copied ? '✓ Copied' : failed ? '✕ Failed' : <CopyIcon />}
+            {copied ? <><CheckIcon /> Copied</> : failed ? <><FailedIcon /> Failed</> : <CopyIcon />}
           </span>
         </button>
       ) : null}

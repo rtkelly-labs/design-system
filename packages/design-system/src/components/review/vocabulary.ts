@@ -14,6 +14,9 @@
  * `changed` is never painted as a warning and `unchanged` never as a success.
  */
 
+import { createElement, type ReactElement } from 'react';
+import { CheckIcon, FailedIcon, type Icon, WarningIcon } from '../../icons';
+
 /** A policy's verdict on a Delta. `none` is the report that carries no Assessment at all. */
 export type AssessmentOutcome = 'pass' | 'warn' | 'fail' | 'needs-review' | 'inconclusive' | 'none';
 
@@ -50,7 +53,8 @@ export type StatusVocabulary = keyof StatusVocabularies;
 export type StatusTone = 'success' | 'warning' | 'danger' | 'info' | 'neutral' | 'hollow';
 
 export interface StatusAppearance {
-  glyph: string;
+  /** An icon, or a sign where the sign is the meaning: `=`, `Δ`, `?`. */
+  glyph: Icon | string;
   tone: StatusTone;
   /** The word printed, which is the status itself unless it reads badly in caps. */
   word: string;
@@ -58,9 +62,9 @@ export interface StatusAppearance {
 
 export const STATUS_APPEARANCE: { readonly [V in StatusVocabulary]: Readonly<Record<StatusVocabularies[V], StatusAppearance>> } = {
   outcome: {
-    pass: { glyph: '✓', tone: 'success', word: 'pass' },
-    warn: { glyph: '!', tone: 'warning', word: 'warn' },
-    fail: { glyph: '✕', tone: 'danger', word: 'fail' },
+    pass: { glyph: CheckIcon, tone: 'success', word: 'pass' },
+    warn: { glyph: WarningIcon, tone: 'warning', word: 'warn' },
+    fail: { glyph: FailedIcon, tone: 'danger', word: 'fail' },
     'needs-review': { glyph: '?', tone: 'info', word: 'needs review' },
     inconclusive: { glyph: '~', tone: 'hollow', word: 'inconclusive' },
     none: { glyph: '○', tone: 'hollow', word: 'no verdict' },
@@ -69,7 +73,7 @@ export const STATUS_APPEARANCE: { readonly [V in StatusVocabulary]: Readonly<Rec
     unchanged: { glyph: '=', tone: 'neutral', word: 'unchanged' },
     changed: { glyph: 'Δ', tone: 'neutral', word: 'changed' },
     unavailable: { glyph: '○', tone: 'hollow', word: 'unavailable' },
-    invalid: { glyph: '✕', tone: 'danger', word: 'invalid' },
+    invalid: { glyph: FailedIcon, tone: 'danger', word: 'invalid' },
     incompatible: { glyph: '!=', tone: 'hollow', word: 'incompatible' },
     inconclusive: { glyph: '~', tone: 'hollow', word: 'inconclusive' },
     unsupported: { glyph: '?', tone: 'hollow', word: 'unsupported' },
@@ -77,15 +81,15 @@ export const STATUS_APPEARANCE: { readonly [V in StatusVocabulary]: Readonly<Rec
   evidence: {
     produced: { glyph: '●', tone: 'neutral', word: 'produced' },
     unavailable: { glyph: '○', tone: 'hollow', word: 'unavailable' },
-    invalid: { glyph: '✕', tone: 'danger', word: 'invalid' },
+    invalid: { glyph: FailedIcon, tone: 'danger', word: 'invalid' },
     inconclusive: { glyph: '~', tone: 'hollow', word: 'inconclusive' },
   },
   trust: {
     trusted: { glyph: '◆', tone: 'success', word: 'trusted' },
     candidate: { glyph: '◇', tone: 'info', word: 'candidate' },
-    untrusted: { glyph: '!', tone: 'warning', word: 'untrusted' },
+    untrusted: { glyph: WarningIcon, tone: 'warning', word: 'untrusted' },
     missing: { glyph: '○', tone: 'hollow', word: 'missing' },
-    corrupt: { glyph: '✕', tone: 'danger', word: 'corrupt' },
+    corrupt: { glyph: FailedIcon, tone: 'danger', word: 'corrupt' },
     incompatible: { glyph: '!=', tone: 'hollow', word: 'incompatible' },
   },
 };
@@ -103,4 +107,13 @@ export const STATUS_TONE_TEXT: Readonly<Record<StatusTone, string>> = {
 /** Looks a status up in its vocabulary. */
 export function statusAppearance<V extends StatusVocabulary>(vocabulary: V, status: StatusVocabularies[V]): StatusAppearance {
   return (STATUS_APPEARANCE[vocabulary] as Readonly<Record<string, StatusAppearance>>)[status]!;
+}
+
+/**
+ * Draws a status's glyph, hidden from assistive technology because the word beside it says the same.
+ * An icon is larger than its text and takes no more height, so chips with and without one match.
+ */
+export function drawGlyph(glyph: StatusAppearance['glyph']): ReactElement {
+  if (typeof glyph === 'string') return createElement('span', { 'aria-hidden': true }, glyph);
+  return createElement('span', { 'aria-hidden': true, className: '-my-1 inline-flex self-center' }, createElement(glyph));
 }

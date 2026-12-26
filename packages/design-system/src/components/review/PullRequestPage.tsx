@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import * as React from 'react';
+import { CheckIcon, ChevronDownIcon, ChevronRightIcon, CloseIcon, FailedIcon, type Icon } from '../../icons';
 import { cn } from '../../lib/recipe';
 import { ChangeCount } from './ChangeCount';
 import { ChangeIndex } from './ChangeIndex';
@@ -7,7 +8,7 @@ import { DiffView } from './DiffView';
 import { StatusMark } from './StatusMark';
 import { VerdictBand } from './VerdictBand';
 import { countDiff, type DiffHunk } from './diff';
-import { STATUS_APPEARANCE, STATUS_TONE_TEXT, type AssessmentOutcome, type StatusTone } from './vocabulary';
+import { STATUS_APPEARANCE, STATUS_TONE_TEXT, type AssessmentOutcome, type StatusTone, drawGlyph } from './vocabulary';
 
 export type PullRequestState = 'open' | 'draft' | 'merged' | 'closed';
 export type ReviewerState = 'approved' | 'changes-requested' | 'commented' | 'pending';
@@ -93,16 +94,16 @@ export interface PullRequestPageProps extends React.HTMLAttributes<HTMLElement> 
   className?: string;
 }
 
-const STATE: Record<PullRequestState, { glyph: string; tone: string }> = {
+const STATE: Record<PullRequestState, { glyph: Icon | string; tone: string }> = {
   open: { glyph: '●', tone: 'border-accent-primary text-accent-primary' },
   draft: { glyph: '○', tone: 'border-dashed border-content-muted text-content-muted' },
   merged: { glyph: '◆', tone: 'border-accent-secondary text-accent-secondary' },
-  closed: { glyph: '✕', tone: 'border-content-secondary text-content-secondary' },
+  closed: { glyph: CloseIcon, tone: 'border-content-secondary text-content-secondary' },
 };
 
-const REVIEWER: Record<ReviewerState, { glyph: string; tone: StatusTone; word: string }> = {
-  approved: { glyph: '✓', tone: 'success', word: 'approved' },
-  'changes-requested': { glyph: '✕', tone: 'danger', word: 'changes requested' },
+const REVIEWER: Record<ReviewerState, { glyph: Icon | string; tone: StatusTone; word: string }> = {
+  approved: { glyph: CheckIcon, tone: 'success', word: 'approved' },
+  'changes-requested': { glyph: FailedIcon, tone: 'danger', word: 'changes requested' },
   commented: { glyph: '●', tone: 'neutral', word: 'commented' },
   pending: { glyph: '○', tone: 'hollow', word: 'review pending' },
 };
@@ -126,14 +127,14 @@ function Comment({ author, meta, children }: { author: string; meta?: string; ch
 }
 
 /** Counts per status, worst first, each in its own tone with its glyph and word. */
-function Tally({ label: name, items }: { label: string; items: readonly { key: string; count: number; glyph: string; tone: StatusTone; word: string }[] }) {
+function Tally({ label: name, items }: { label: string; items: readonly { key: string; count: number; glyph: Icon | string; tone: StatusTone; word: string }[] }) {
   return (
     <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
       <span className={cn(label, 'w-16 shrink-0')}>{name}</span>
       <ul aria-label={name} className="m-0 flex list-none flex-wrap gap-x-3 gap-y-1 p-0 font-sans text-xs">
         {items.map((item) => (
           <li key={item.key} className={cn('inline-flex items-baseline gap-1', STATUS_TONE_TEXT[item.tone])}>
-            <span aria-hidden="true">{item.glyph}</span>
+            {drawGlyph(item.glyph)}
             <span className="font-bold tabular-nums">{item.count}</span>
             <span>{item.word}</span>
           </li>
@@ -196,7 +197,7 @@ export const PullRequestPage = React.forwardRef<HTMLElement, PullRequestPageProp
         </h1>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
           <span data-slot="pull-request-state" className={cn('inline-flex items-center gap-1.5 border px-2 py-1 font-sans text-xs font-bold uppercase tracking-wider', state.tone)}>
-            <span aria-hidden="true">{state.glyph}</span>
+            {drawGlyph(state.glyph)}
             {pr.state}
           </span>
           <span className="text-xs text-content-secondary sm:text-sm">
@@ -261,7 +262,7 @@ export const PullRequestPage = React.forwardRef<HTMLElement, PullRequestPageProp
                   <li key={reviewer.name} className="flex items-center justify-between gap-2">
                     <span className="font-sans">{reviewer.name}</span>
                     <span className={cn('inline-flex items-center gap-1 font-sans text-xs font-bold uppercase tracking-wider', STATUS_TONE_TEXT[look.tone])}>
-                      <span aria-hidden="true">{look.glyph}</span>
+                      {drawGlyph(look.glyph)}
                       {look.word}
                     </span>
                   </li>
@@ -298,10 +299,10 @@ export const PullRequestPage = React.forwardRef<HTMLElement, PullRequestPageProp
         </ul>
         {passing.length > 0 ? (
           <details data-slot="pull-request-passing" className="group">
-            <summary className="flex cursor-pointer list-none items-baseline gap-2 py-1 font-sans text-xs font-bold uppercase tracking-wider text-intent-success [&::-webkit-details-marker]:hidden">
-              <span aria-hidden="true" className="text-content-muted group-open:hidden">[+]</span>
-              <span aria-hidden="true" className="hidden text-content-muted group-open:inline">[−]</span>
-              ✓ {passing.length} passing
+            <summary className="flex cursor-pointer list-none items-center gap-2 py-1 font-sans text-xs font-bold uppercase tracking-wider text-intent-success [&::-webkit-details-marker]:hidden">
+              <ChevronRightIcon className="text-content-muted group-open:hidden" />
+              <ChevronDownIcon className="hidden text-content-muted group-open:inline-block" />
+              <span><CheckIcon /> {passing.length} passing</span>
             </summary>
             <ul className="m-0 flex list-none flex-col p-0">
               {passing.map((check) => (
