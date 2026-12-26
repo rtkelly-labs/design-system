@@ -16,7 +16,7 @@ const SIZES = [
 export function ButtonPlayground() {
   const [variant, setVariant] = useState<ButtonVariant>('quiet');
   const [size, setSize] = useState<'xs' | 'sm' | 'md' | 'lg'>('md');
-  const [bracketed, setBracketed] = useState(true);
+  const [bracketed, setBracketed] = useState(false);
   const [label, setLabel] = useState('DEPLOY');
 
   const attrs = [

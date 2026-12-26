@@ -7,7 +7,7 @@ import { Feature, FeatureGrid } from '@rtkelly-labs/design-system';
 export function Principles() {
   return (
     <FeatureGrid
-      title="[ What holds it together ]"
+      title="What holds it together"
       description="Rules the package checks in CI. None of them is a matter of taste."
       columns={3}
       align="start"

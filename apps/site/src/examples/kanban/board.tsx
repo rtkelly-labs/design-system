@@ -94,7 +94,7 @@ function CardFace({ task, overdueLabel = true }: { task: Task; overdueLabel?: bo
           </Badge>
           {task.due && (
             <span className={overdue ? 'font-bold text-intent-danger' : 'text-content-secondary'}>
-              {overdue && overdueLabel ? '[LATE] ' : ''}
+              {overdue && overdueLabel ? 'Late: ' : ''}
               {formatDue(task.due)}
             </span>
           )}
@@ -498,7 +498,7 @@ export default function KanbanBoard() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="m-0 text-xs font-bold tracking-widest text-accent-primary uppercase">&gt; PROJECT / DS-CORE</p>
-            <h1 className="m-0 font-display text-3xl font-bold uppercase tracking-tight">[ SPRINT_42 BOARD ]</h1>
+            <h1 className="m-0 font-display text-3xl font-bold uppercase tracking-tight">Sprint 42 board</h1>
           </div>
           <div className="w-full max-w-xs print:max-w-[16rem]">
             <Progress
@@ -523,7 +523,7 @@ export default function KanbanBoard() {
           <div className="w-full sm:w-52">
             <Select label="Assignee" options={assigneeOptions} value={who} onValueChange={setWho} />
           </div>
-          <Button variant="primary" bracketed onClick={() => openDraft('new')}>
+          <Button variant="primary" onClick={() => openDraft('new')}>
             New card
           </Button>
           <Button size="xs" onClick={stress}>
@@ -579,7 +579,7 @@ export default function KanbanBoard() {
             >
               <div className="flex items-center justify-between gap-2 border-b-2 border-edge-default px-3 py-2">
                 <h2 id={headId} className="m-0 font-display text-sm font-bold">
-                  [ {col.title} ]
+                  {col.title}
                 </h2>
                 <span
                   className={['text-xs font-bold', wipOver ? 'text-intent-danger' : 'text-content-secondary'].join(' ')}
@@ -676,7 +676,7 @@ export default function KanbanBoard() {
                     </ButtonGroup>
                   </form>
                 ) : (
-                  <Button size="xs" bracketed onClick={() => setAdding(col.id)}>
+                  <Button size="xs" onClick={() => setAdding(col.id)}>
                     + Add card
                   </Button>
                 )}

@@ -351,9 +351,9 @@ function Explorer({ active, onOpen }: { active: string; onOpen: (id: string) => 
   const toggle = useCallback((id: string) => setOpen((o) => ({ ...o, [id]: !o[id] })), []);
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-auto">
-      <h2 className="m-0 px-3 py-2 font-mono text-xs font-bold uppercase tracking-widest text-content-muted">[ Explorer ]</h2>
+      <h2 className="m-0 px-3 py-2 font-mono text-xs font-bold uppercase tracking-widest text-content-muted">Explorer</h2>
       <TreeRows entries={FILE_TREE} depth={0} open={open} toggle={toggle} active={active} onOpen={onOpen} />
-      <h2 className="m-0 mt-4 px-3 py-2 font-mono text-xs font-bold uppercase tracking-widest text-content-muted">[ Outline ]</h2>
+      <h2 className="m-0 mt-4 px-3 py-2 font-mono text-xs font-bold uppercase tracking-widest text-content-muted">Outline</h2>
       <div className="px-2 pb-4 text-xs">
         <TreeDiagram
           label="paginate.ts outline"
@@ -598,14 +598,13 @@ export default function EditorWorkbench() {
           <Button
             size="xs"
             variant={wrap ? 'primary' : 'quiet'}
-            bracketed
             onClick={() => setWrap((w) => !w)}
             aria-pressed={wrap}
             className="hidden sm:inline-flex"
           >
             wrap
           </Button>
-          <Button size="xs" bracketed onClick={() => theme?.cycleLevel()}>
+          <Button size="xs" onClick={() => theme?.cycleLevel()}>
             {theme?.level ?? 'theme'}
           </Button>
         </ButtonGroup>
@@ -688,7 +687,7 @@ export default function EditorWorkbench() {
               </TabsPanel>
             ))}
             {files.length === 0 ? (
-              <div className="flex flex-1 items-center justify-center text-content-muted">[ no editors open — Ctrl K ]</div>
+              <div className="flex flex-1 items-center justify-center text-content-muted">No editors open. Press Ctrl K for commands</div>
             ) : null}
           </Tabs>
 

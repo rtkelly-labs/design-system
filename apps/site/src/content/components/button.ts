@@ -26,7 +26,7 @@ export const button: ComponentPageDef = {
       id: 'bracketed',
       title: 'Bracketed',
       description:
-        '`bracketed` wraps the label in `[ ]`, the house cue for "this one does something". Use it on a form\'s submit or a destructive confirm. On a whole toolbar it is just noise. The brackets are `aria-hidden`, so a screen reader hears only the label.',
+        '`bracketed` wraps the label in `[ ]`. It is off by default, and is for a page whose subject is a terminal. The brackets are `aria-hidden`, so a screen reader hears only the label.',
       file: 'button/bracketed.tsx',
     },
     {

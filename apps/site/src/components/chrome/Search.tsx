@@ -165,9 +165,9 @@ function SearchDialog({
       <p className="mt-4 mb-2 font-mono text-xs font-bold text-content-muted" aria-live="polite">
         {query.trim()
           ? results.length
-            ? `[ ${results.length} RESULT${results.length === 1 ? '' : 'S'} ]`
-            : `[ NO MATCHES FOR “${query.trim()}” ]`
-          : '[ PAGES ]'}
+            ? `${results.length} ${results.length === 1 ? 'result' : 'results'}`
+            : `No matches for “${query.trim()}”`
+          : 'Pages'}
       </p>
 
       <ul id={listId} role="listbox" aria-label="Results" className="m-0 max-h-[50vh] list-none overflow-y-auto p-0">

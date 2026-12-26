@@ -9,7 +9,7 @@ export default function NotFound() {
           title="404: No such page"
           description="The path does not match any page. Every page on this site is built ahead of time, so it has never existed."
           action={
-            <Button href="/docs" variant="primary" bracketed>
+            <Button href="/docs" variant="primary">
               Go to the docs
             </Button>
           }
