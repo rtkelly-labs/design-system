@@ -1,7 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Badge,
   Breadcrumbs,
@@ -22,6 +21,7 @@ import {
   Toolbar,
 } from '@rtkelly-labs/design-system';
 import type { NerdIconName } from '@rtkelly-labs/design-system';
+import { Command as Cmdk } from 'cmdk';
 import {
   COMMANDS,
   DIAGNOSTICS,
@@ -414,72 +414,40 @@ function AnsiStrip({ polarity }: { polarity: 'dark' | 'light' }) {
 /* ── command palette ─────────────────────────────────────────────────────── */
 
 function CommandPalette({ isOpen, onClose, onRun }: { isOpen: boolean; onClose: () => void; onRun: (c: Command) => void }) {
-  const [query, setQuery] = useState('');
-  const [index, setIndex] = useState(0);
-  const listId = useId();
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return COMMANDS.filter((c) => c.label.toLowerCase().includes(q) || c.group.toLowerCase().includes(q));
-  }, [query]);
-  const safeIndex = Math.min(index, Math.max(results.length - 1, 0));
-
-  const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      setIndex((safeIndex + 1) % Math.max(results.length, 1));
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setIndex((safeIndex - 1 + results.length) % Math.max(results.length, 1));
-    } else if (e.key === 'Enter' && results[safeIndex]) {
-      e.preventDefault();
-      onRun(results[safeIndex]!);
-      onClose();
-    }
+  const groups = [...new Set(COMMANDS.map((c) => c.group))];
+  const run = (c: Command) => {
+    onRun(c);
+    onClose();
   };
-
+  // cmdk owns the filtering (ranked, matching the group too), the arrow keys, enter and the listbox semantics.
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Command palette">
-      <input
-        // eslint-disable-next-line jsx-a11y/no-autofocus -- Modal has no initialFocus prop (gap); without this, focus lands on the dialog and typing goes nowhere
-        autoFocus
-        role="combobox"
-        aria-expanded="true"
-        aria-controls={listId}
-        aria-activedescendant={results[safeIndex] ? `${listId}-${results[safeIndex]!.id}` : undefined}
-        aria-label="Type a command"
-        placeholder="> type a command"
-        value={query}
-        onChange={(e) => {
-          setQuery(e.target.value);
-          setIndex(0);
-        }}
-        onKeyDown={onKey}
-        className="w-full border-2 border-edge-strong bg-surface-sunken px-3 py-2 font-mono text-sm text-content-primary placeholder:text-content-muted focus-visible:outline-2 focus-visible:outline-accent-primary"
-      />
-      <ul id={listId} role="listbox" aria-label="Commands" className="m-0 mt-3 max-h-64 list-none overflow-auto p-0 font-mono text-sm">
-        {results.length === 0 ? <li className="px-3 py-2 text-content-muted">no matching command</li> : null}
-        {results.map((c, i) => (
-          // eslint-disable-next-line jsx-a11y/click-events-have-key-events -- combobox pattern: the input owns the keyboard, options are driven by aria-activedescendant
-          <li
-            key={c.id}
-            id={`${listId}-${c.id}`}
-            role="option"
-            aria-selected={i === safeIndex}
-            onMouseEnter={() => setIndex(i)}
-            onClick={() => {
-              onRun(c);
-              onClose();
-            }}
-            className={`flex cursor-pointer items-center justify-between gap-3 px-3 py-2 ${i === safeIndex ? 'bg-accent-primary text-content-inverse' : ''}`}
-          >
-            <span>
-              <span className={i === safeIndex ? '' : 'text-content-muted'}>{c.group}: </span>
-              {c.label}
-            </span>
-            {c.shortcut ? <kbd className="border-2 border-current px-1 text-xs">{c.shortcut}</kbd> : null}
-          </li>
-        ))}
-      </ul>
+      <Cmdk label="Commands" loop className="font-mono text-sm">
+        <Cmdk.Input
+          // eslint-disable-next-line jsx-a11y/no-autofocus -- Modal has no initialFocus prop (gap); without this, focus lands on the dialog and typing goes nowhere
+          autoFocus
+          placeholder="> type a command"
+          className="w-full border-2 border-edge-strong bg-surface-sunken px-3 py-2 text-content-primary placeholder:text-content-muted focus-visible:outline-2 focus-visible:outline-accent-primary"
+        />
+        <Cmdk.List className="mt-3 max-h-64 overflow-auto">
+          <Cmdk.Empty className="px-3 py-2 text-content-muted">no matching command</Cmdk.Empty>
+          {groups.map((g) => (
+            <Cmdk.Group key={g} heading={g} className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-content-muted">
+              {COMMANDS.filter((c) => c.group === g).map((c) => (
+                <Cmdk.Item
+                  key={c.id}
+                  value={`${c.group} ${c.label}`}
+                  onSelect={() => run(c)}
+                  className="flex cursor-pointer items-center justify-between gap-3 px-3 py-2 data-[selected=true]:bg-accent-primary data-[selected=true]:text-content-inverse"
+                >
+                  <span>{c.label}</span>
+                  {c.shortcut ? <kbd className="border-2 border-current px-1 text-xs">{c.shortcut}</kbd> : null}
+                </Cmdk.Item>
+              ))}
+            </Cmdk.Group>
+          ))}
+        </Cmdk.List>
+      </Cmdk>
     </Modal>
   );
 }
