@@ -44,9 +44,9 @@ describe('the danger hue rule against a Level that collides', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     render(
       <ButtonGroup>
-        <Button variant="tertiary">KEEP</Button>
-        <Button variant="danger">DELETE</Button>
-        <Button variant="tertiary">ALSO</Button>
+        <Button variant="tertiary">Keep</Button>
+        <Button variant="danger">Delete</Button>
+        <Button variant="tertiary">Also</Button>
       </ButtonGroup>,
     );
     // One message, not repeated for the third button.

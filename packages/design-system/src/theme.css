@@ -50,10 +50,11 @@
 @custom-variant dark (&:where([data-theme="midnight"], [data-theme="midnight"] *):not(:where([data-theme="midnight"] [data-theme]:not([data-theme="midnight"]), [data-theme="midnight"] [data-theme]:not([data-theme="midnight"]) *)));
 @custom-variant light (&:where([data-theme="sketch"], [data-theme="sketch"] *):not(:where([data-theme="sketch"] [data-theme]:not([data-theme="sketch"]), [data-theme="sketch"] [data-theme]:not([data-theme="sketch"]) *)));
 
-/* Weight: how heavily a molecule is drawn. See `Weight` in lib/theme.ts for the
- * decision. Colour and shadow only: a quiet atom keeps its box. */
+/* Weight: how heavily a molecule is drawn. See `Weight` in lib/theme.ts and
+ * ADR 0010. Quiet is the default: `quiet:` matches where no weight is declared.
+ * Colour and shadow only: a quiet atom keeps its box. */
 @custom-variant strong (&:where([data-weight="strong"], [data-weight="strong"] *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]), [data-weight="strong"] [data-weight]:not([data-weight="strong"]) *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"], [data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"] *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"] [data-weight]:not([data-weight="strong"]), [data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"] [data-weight]:not([data-weight="strong"]) *)))));
-@custom-variant quiet (&:where([data-weight="quiet"], [data-weight="quiet"] *):not(:where([data-weight="quiet"] [data-weight]:not([data-weight="quiet"]), [data-weight="quiet"] [data-weight]:not([data-weight="quiet"]) *):not(:where([data-weight="quiet"] [data-weight]:not([data-weight="quiet"]) [data-weight="quiet"], [data-weight="quiet"] [data-weight]:not([data-weight="quiet"]) [data-weight="quiet"] *):not(:where([data-weight="quiet"] [data-weight]:not([data-weight="quiet"]) [data-weight="quiet"] [data-weight]:not([data-weight="quiet"]), [data-weight="quiet"] [data-weight]:not([data-weight="quiet"]) [data-weight="quiet"] [data-weight]:not([data-weight="quiet"]) *)))));
+@custom-variant quiet (&:not(:where([data-weight="strong"], [data-weight="strong"] *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]), [data-weight="strong"] [data-weight]:not([data-weight="strong"]) *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"], [data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"] *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"] [data-weight]:not([data-weight="strong"]), [data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"] [data-weight]:not([data-weight="strong"]) *))))));
 
 /* `light:` is not declared here: a level named `light` already declares it
  * above, and the two would be the same rule. `dark:` still spans polarity
@@ -98,6 +99,10 @@
   --color-delta-ground-added: var(--ds-delta-ground-added);
   --color-delta-ground-removed: var(--ds-delta-ground-removed);
   --color-delta-ground-hunk: var(--ds-delta-ground-hunk);
+  --color-status-ground-warning: var(--ds-status-ground-warning);
+  --color-status-ground-danger: var(--ds-status-ground-danger);
+  --color-status-ink-warning: var(--ds-status-ink-warning);
+  --color-status-ink-danger: var(--ds-status-ink-danger);
   --color-palette-red: var(--ds-palette-red);
   --color-palette-orange: var(--ds-palette-orange);
   --color-palette-yellow: var(--ds-palette-yellow);
@@ -192,7 +197,7 @@
   --ds-space-8: 4rem;
   --ds-space-9: 6rem;
   --ds-space-10: 8rem;
-  --ds-type-caption: 0.75rem;
+  --ds-type-caption: 0.8125rem;
   --ds-leading-caption: 1.4;
   --ds-type-body: 1rem;
   --ds-leading-body: 1.6;
@@ -225,6 +230,32 @@
   --ds-layer-top: 1000;
   --ds-focus-width: 2px;
   --ds-focus-offset: 2px;
+  --ds-control-xs-height: 1.75rem;
+  --ds-control-xs-inset: 0.5rem;
+  --ds-control-xs-size: 0.8125rem;
+  --ds-control-xs-leading: 1rem;
+  --ds-control-xs-glyph: 0.75rem;
+  --ds-control-xs-gap: 0.25rem;
+  --ds-control-sm-height: 2rem;
+  --ds-control-sm-inset: 0.75rem;
+  --ds-control-sm-size: 0.875rem;
+  --ds-control-sm-leading: 1.25rem;
+  --ds-control-sm-glyph: 0.875rem;
+  --ds-control-sm-gap: 0.5rem;
+  --ds-control-md-height: 2.5rem;
+  --ds-control-md-inset: 1rem;
+  --ds-control-md-size: 1rem;
+  --ds-control-md-leading: 1.5rem;
+  --ds-control-md-glyph: 1rem;
+  --ds-control-md-gap: 0.75rem;
+  --ds-control-lg-height: 3rem;
+  --ds-control-lg-inset: 1.25rem;
+  --ds-control-lg-size: 1.125rem;
+  --ds-control-lg-leading: 1.75rem;
+  --ds-control-lg-glyph: 1.25rem;
+  --ds-control-lg-gap: 1rem;
+  --ds-word-text: 0.06rem;
+  --ds-word-code: 0rem;
 }
 
 @theme {
@@ -240,6 +271,7 @@
   --text-display--line-height: var(--ds-leading-display);
   --text-hero: var(--ds-type-hero);
   --text-hero--line-height: var(--ds-leading-hero);
+  --text-xs: var(--ds-type-caption);
   --font-weight-regular: var(--ds-weight-regular);
   --font-weight-bold: var(--ds-weight-bold);
   --font-weight-black: var(--ds-weight-black);
@@ -261,6 +293,248 @@
   --z-index-overlay: var(--ds-layer-overlay);
   --z-index-top: var(--ds-layer-top);
   --ease-brutalist: var(--ds-ease);
+  --height-control-xs: var(--ds-control-xs-height);
+  --width-control-xs: var(--ds-control-xs-height);
+  --min-width-control-xs: var(--ds-control-xs-height);
+  --min-width-control-xs: var(--ds-control-xs-height);
+  --padding-control-xs: var(--ds-control-xs-inset);
+  --text-control-xs: var(--ds-control-xs-size);
+  --text-control-xs--line-height: var(--ds-control-xs-leading);
+  --size-control-xs-glyph: var(--ds-control-xs-glyph);
+  --gap-control-xs: var(--ds-control-xs-gap);
+  --height-control-sm: var(--ds-control-sm-height);
+  --width-control-sm: var(--ds-control-sm-height);
+  --min-width-control-sm: var(--ds-control-sm-height);
+  --min-width-control-sm: var(--ds-control-sm-height);
+  --padding-control-sm: var(--ds-control-sm-inset);
+  --text-control-sm: var(--ds-control-sm-size);
+  --text-control-sm--line-height: var(--ds-control-sm-leading);
+  --size-control-sm-glyph: var(--ds-control-sm-glyph);
+  --gap-control-sm: var(--ds-control-sm-gap);
+  --height-control-md: var(--ds-control-md-height);
+  --width-control-md: var(--ds-control-md-height);
+  --min-width-control-md: var(--ds-control-md-height);
+  --min-width-control-md: var(--ds-control-md-height);
+  --padding-control-md: var(--ds-control-md-inset);
+  --text-control-md: var(--ds-control-md-size);
+  --text-control-md--line-height: var(--ds-control-md-leading);
+  --size-control-md-glyph: var(--ds-control-md-glyph);
+  --gap-control-md: var(--ds-control-md-gap);
+  --height-control-lg: var(--ds-control-lg-height);
+  --width-control-lg: var(--ds-control-lg-height);
+  --min-width-control-lg: var(--ds-control-lg-height);
+  --min-width-control-lg: var(--ds-control-lg-height);
+  --padding-control-lg: var(--ds-control-lg-inset);
+  --text-control-lg: var(--ds-control-lg-size);
+  --text-control-lg--line-height: var(--ds-control-lg-leading);
+  --size-control-lg-glyph: var(--ds-control-lg-glyph);
+  --gap-control-lg: var(--ds-control-lg-gap);
+}
+
+/* The current control step — what a control given no `size` reads (ADR 0012).
+ * `data-control-size` on any element sets it for the subtree; the nearest
+ * declaration wins, by inheritance. */
+
+:root, [data-control-size="md"] {
+  --ds-control-height: var(--ds-control-md-height);
+  --ds-control-inset: var(--ds-control-md-inset);
+  --ds-control-size: var(--ds-control-md-size);
+  --ds-control-leading: var(--ds-control-md-leading);
+  --ds-control-glyph: var(--ds-control-md-glyph);
+  --ds-control-gap: var(--ds-control-md-gap);
+}
+
+[data-control-size="xs"] {
+  --ds-control-height: var(--ds-control-xs-height);
+  --ds-control-inset: var(--ds-control-xs-inset);
+  --ds-control-size: var(--ds-control-xs-size);
+  --ds-control-leading: var(--ds-control-xs-leading);
+  --ds-control-glyph: var(--ds-control-xs-glyph);
+  --ds-control-gap: var(--ds-control-xs-gap);
+}
+
+[data-control-size="sm"] {
+  --ds-control-height: var(--ds-control-sm-height);
+  --ds-control-inset: var(--ds-control-sm-inset);
+  --ds-control-size: var(--ds-control-sm-size);
+  --ds-control-leading: var(--ds-control-sm-leading);
+  --ds-control-glyph: var(--ds-control-sm-glyph);
+  --ds-control-gap: var(--ds-control-sm-gap);
+}
+
+[data-control-size="lg"] {
+  --ds-control-height: var(--ds-control-lg-height);
+  --ds-control-inset: var(--ds-control-lg-inset);
+  --ds-control-size: var(--ds-control-lg-size);
+  --ds-control-leading: var(--ds-control-lg-leading);
+  --ds-control-glyph: var(--ds-control-lg-glyph);
+  --ds-control-gap: var(--ds-control-lg-gap);
+}
+
+@theme inline {
+  --height-control: var(--ds-control-height);
+  --width-control: var(--ds-control-height);
+  --min-width-control: var(--ds-control-height);
+  --padding-control: var(--ds-control-inset);
+  --text-control: var(--ds-control-size);
+  --text-control--line-height: var(--ds-control-leading);
+  --size-control-glyph: var(--ds-control-glyph);
+  --gap-control: var(--ds-control-gap);
+}
+
+/* Type roles (ADR 0017), declared in `src/theme/type.ts`. A component writes
+ * `type-label` or `type-code`, and `type-strong` or `type-normal` where one
+ * part differs. `data-type-set` on a container picks its sizes; overriding a
+ * setting there (`--ds-font-mono`) or one role (`--ds-role-label-strength`)
+ * swaps it for everything inside. The values are defaults: every one can be
+ * changed, and a set of your own is a `[data-type-set="yours"]` rule. */
+[data-type-set="page"] {
+  --ds-role-title-size: 2.25rem;
+  --ds-role-title-leading: 1.15;
+  --ds-role-heading-size: 1.25rem;
+  --ds-role-heading-leading: 1.3;
+  --ds-role-body-size: 1rem;
+  --ds-role-body-leading: 1.6;
+  --ds-role-label-size: 0.8125rem;
+  --ds-role-label-leading: 1.4;
+  --ds-role-note-size: 0.8125rem;
+  --ds-role-note-leading: 1.4;
+  --ds-role-data-size: 0.875rem;
+  --ds-role-data-leading: 1.4;
+  --ds-role-stat-size: 1.875rem;
+  --ds-role-stat-leading: 1.2;
+  --ds-role-code-size: 0.875rem;
+  --ds-role-code-leading: 1.5;
+  --ds-role-stamp-size: 0.8125rem;
+  --ds-role-stamp-leading: 1.3;
+}
+
+[data-type-set="dense"] {
+  --ds-role-title-size: 1.5rem;
+  --ds-role-title-leading: 1.2;
+  --ds-role-heading-size: 1.125rem;
+  --ds-role-heading-leading: 1.3;
+  --ds-role-body-size: 0.875rem;
+  --ds-role-body-leading: 1.5;
+  --ds-role-label-size: 0.8125rem;
+  --ds-role-label-leading: 1.4;
+  --ds-role-note-size: 0.8125rem;
+  --ds-role-note-leading: 1.4;
+  --ds-role-data-size: 0.8125rem;
+  --ds-role-data-leading: 1.4;
+  --ds-role-stat-size: 1.5rem;
+  --ds-role-stat-leading: 1.2;
+  --ds-role-code-size: 0.8125rem;
+  --ds-role-code-leading: 1.5;
+  --ds-role-stamp-size: 0.8125rem;
+  --ds-role-stamp-leading: 1.3;
+}
+
+@utility type-title {
+  font-family: var(--ds-role-title-face, var(--ds-font-display)) !important;
+  font-size: var(--ds-role-title-size, 2.25rem);
+  line-height: var(--ds-role-title-leading, 1.15);
+  font-weight: var(--ds-role-title-strength, var(--ds-weight-bold));
+  letter-spacing: var(--ds-role-title-tracking, normal);
+  word-spacing: var(--ds-role-title-word, var(--ds-word-text)) !important;
+  text-transform: var(--ds-role-title-case, uppercase);
+  font-variant-numeric: var(--ds-role-title-figures, normal);
+}
+
+@utility type-heading {
+  font-family: var(--ds-role-heading-face, var(--ds-font-display)) !important;
+  font-size: var(--ds-role-heading-size, 1.25rem);
+  line-height: var(--ds-role-heading-leading, 1.3);
+  font-weight: var(--ds-role-heading-strength, var(--ds-weight-bold));
+  letter-spacing: var(--ds-role-heading-tracking, normal);
+  word-spacing: var(--ds-role-heading-word, var(--ds-word-text)) !important;
+  text-transform: var(--ds-role-heading-case, none);
+  font-variant-numeric: var(--ds-role-heading-figures, normal);
+}
+
+@utility type-body {
+  font-family: var(--ds-role-body-face, var(--ds-font-body)) !important;
+  font-size: var(--ds-role-body-size, 1rem);
+  line-height: var(--ds-role-body-leading, 1.6);
+  font-weight: var(--ds-role-body-strength, var(--ds-ink-weight));
+  letter-spacing: var(--ds-role-body-tracking, normal);
+  word-spacing: var(--ds-role-body-word, var(--ds-word-text)) !important;
+  text-transform: var(--ds-role-body-case, none);
+  font-variant-numeric: var(--ds-role-body-figures, normal);
+}
+
+@utility type-label {
+  font-family: var(--ds-role-label-face, var(--ds-font-body)) !important;
+  font-size: var(--ds-role-label-size, 0.8125rem);
+  line-height: var(--ds-role-label-leading, 1.4);
+  font-weight: var(--ds-role-label-strength, var(--ds-weight-bold));
+  letter-spacing: var(--ds-role-label-tracking, normal);
+  word-spacing: var(--ds-role-label-word, var(--ds-word-text)) !important;
+  text-transform: var(--ds-role-label-case, none);
+  font-variant-numeric: var(--ds-role-label-figures, normal);
+}
+
+@utility type-note {
+  font-family: var(--ds-role-note-face, var(--ds-font-body)) !important;
+  font-size: var(--ds-role-note-size, 0.8125rem);
+  line-height: var(--ds-role-note-leading, 1.4);
+  font-weight: var(--ds-role-note-strength, var(--ds-ink-weight));
+  letter-spacing: var(--ds-role-note-tracking, normal);
+  word-spacing: var(--ds-role-note-word, var(--ds-word-text)) !important;
+  text-transform: var(--ds-role-note-case, none);
+  font-variant-numeric: var(--ds-role-note-figures, normal);
+}
+
+@utility type-data {
+  font-family: var(--ds-role-data-face, var(--ds-font-body)) !important;
+  font-size: var(--ds-role-data-size, 0.875rem);
+  line-height: var(--ds-role-data-leading, 1.4);
+  font-weight: var(--ds-role-data-strength, var(--ds-ink-weight));
+  letter-spacing: var(--ds-role-data-tracking, normal);
+  word-spacing: var(--ds-role-data-word, var(--ds-word-text)) !important;
+  text-transform: var(--ds-role-data-case, none);
+  font-variant-numeric: var(--ds-role-data-figures, tabular-nums);
+}
+
+@utility type-stat {
+  font-family: var(--ds-role-stat-face, var(--ds-font-display)) !important;
+  font-size: var(--ds-role-stat-size, 1.875rem);
+  line-height: var(--ds-role-stat-leading, 1.2);
+  font-weight: var(--ds-role-stat-strength, var(--ds-weight-bold));
+  letter-spacing: var(--ds-role-stat-tracking, normal);
+  word-spacing: var(--ds-role-stat-word, var(--ds-word-text)) !important;
+  text-transform: var(--ds-role-stat-case, none);
+  font-variant-numeric: var(--ds-role-stat-figures, tabular-nums);
+}
+
+@utility type-code {
+  font-family: var(--ds-role-code-face, var(--ds-font-mono)) !important;
+  font-size: var(--ds-role-code-size, 0.875rem);
+  line-height: var(--ds-role-code-leading, 1.5);
+  font-weight: var(--ds-role-code-strength, var(--ds-ink-weight));
+  letter-spacing: var(--ds-role-code-tracking, normal);
+  word-spacing: var(--ds-role-code-word, var(--ds-word-code)) !important;
+  text-transform: var(--ds-role-code-case, none);
+  font-variant-numeric: var(--ds-role-code-figures, normal);
+}
+
+@utility type-stamp {
+  font-family: var(--ds-role-stamp-face, var(--ds-font-body)) !important;
+  font-size: var(--ds-role-stamp-size, 0.8125rem);
+  line-height: var(--ds-role-stamp-leading, 1.3);
+  font-weight: var(--ds-role-stamp-strength, var(--ds-weight-bold));
+  letter-spacing: var(--ds-role-stamp-tracking, 0.06em);
+  word-spacing: var(--ds-role-stamp-word, var(--ds-word-text)) !important;
+  text-transform: var(--ds-role-stamp-case, uppercase);
+  font-variant-numeric: var(--ds-role-stamp-figures, normal);
+}
+
+@utility type-normal {
+  font-weight: var(--ds-ink-weight);
+}
+
+@utility type-strong {
+  font-weight: var(--ds-weight-bold);
 }
 
 /* Looping animations — `animate-ds-step`, `-step-slow`, `-march`, `-march-slow`, `-blink`, `-spin`, `-spin-slow`, `-pulse`, `-track`.
@@ -354,8 +628,8 @@
    * system font: both are unicode-range bounded, so they draw only what the text
    * face lacks, and a symbol never falls to whatever the machine has installed.
    * check:fonts holds every rendered character to that. */
-  --ds-font-display: var(--font-space-grotesk, "Space Grotesk Variable", "Space Grotesk"), var(--font-inter, "Inter Variable", "Inter"), "Symbols Nerd Font Mono", "DS Symbols", sans-serif;
-  --ds-font-body: var(--font-inter, "Inter Variable", "Inter"), "Symbols Nerd Font Mono", "DS Symbols", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ds-font-display: var(--font-barlow, "Barlow"), "Symbols Nerd Font Mono", "DS Symbols", sans-serif;
+  --ds-font-body: var(--font-barlow, "Barlow"), "Symbols Nerd Font Mono", "DS Symbols", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --ds-font-mono: var(--font-ibm-plex-mono, "IBM Plex Mono"), "Symbols Nerd Font Mono", "DS Symbols", "Courier New", monospace;
   --ds-font-pixel: var(--font-vt323, "VT323"), "Symbols Nerd Font Mono", "DS Symbols", monospace;
 }
@@ -364,26 +638,26 @@
    The ladder
    ========================================================================== */
 
-/* Midnight — Levelled colour on lifted indigo. The dark half of the pair. */
+/* Midnight — Coloured chalk on slate. The dark half of the pair. */
 :root, [data-theme="midnight"] {
   color-scheme: dark;
   --ds-ink-weight: 400;
 
-  --ds-surface-base: #12121f;
-  --ds-surface-raised: #252531;
-  --ds-surface-sunken: #0b0b15;
-  --ds-surface-overlay: rgba(11, 11, 21, 0.82);
+  --ds-surface-base: #1e2428;
+  --ds-surface-raised: #2a3237;
+  --ds-surface-sunken: #171c20;
+  --ds-surface-overlay: rgba(23, 28, 32, 0.82);
   --ds-text-primary: #e4e4e7;
   --ds-text-secondary: #b9b9bf;
-  --ds-text-muted: #929299;
-  --ds-text-inverse: #12121f;
-  --ds-border-strong: #7d7d84;
-  --ds-border-default: #6f6f77;
-  --ds-border-subtle: #3e3e49;
+  --ds-text-muted: #9a9aa1;
+  --ds-text-inverse: #1e2428;
+  --ds-border-strong: #818c92;
+  --ds-border-default: #737e84;
+  --ds-border-subtle: #414b51;
   --ds-accent-primary: #38c8e0;
   --ds-accent-secondary: #b9a6ff;
   --ds-accent-tertiary: #ee92ea;
-  --ds-accent-quiet: #8b8ba3;
+  --ds-accent-quiet: #9999b0;
   --ds-intent-info: #38c8e0;
   --ds-intent-success: #68da78;
   --ds-intent-warning: #dcb548;
@@ -391,9 +665,13 @@
   --ds-delta-added: #68da78;
   --ds-delta-removed: #ff8585;
   --ds-delta-moved: #b9a6ff;
-  --ds-delta-ground-added: #0f2a17;
-  --ds-delta-ground-removed: #2e1020;
-  --ds-delta-ground-hunk: #1c1c38;
+  --ds-delta-ground-added: #17321f;
+  --ds-delta-ground-removed: #3a2329;
+  --ds-delta-ground-hunk: #26303f;
+  --ds-status-ground-warning: #dcb548;
+  --ds-status-ground-danger: #ff8585;
+  --ds-status-ink-warning: #1e2428;
+  --ds-status-ink-danger: #1e2428;
   --ds-palette-red: #ff8585;
   --ds-palette-orange: #ff8c00;
   --ds-palette-yellow: #dcb548;
@@ -403,7 +681,7 @@
   --ds-palette-blue: #38bdf8;
   --ds-palette-violet: #b9a6ff;
   --ds-palette-magenta: #ee92ea;
-  --ds-palette-pink: #fa69af;
+  --ds-palette-pink: #fd81bc;
   --ds-palette-bright-red: #ff939b;
   --ds-palette-bright-orange: #ffba85;
   --ds-palette-bright-yellow: #ffeaab;
@@ -414,7 +692,7 @@
   --ds-palette-bright-violet: #ddd4ff;
   --ds-palette-bright-magenta: #ff88fd;
   --ds-palette-bright-pink: #ff8ebe;
-  --ds-shadow-color: #040408;
+  --ds-shadow-color: #0a0d0f;
   --ds-polarity: dark;
 
   --color-surface-base: var(--ds-surface-base);
@@ -442,6 +720,10 @@
   --color-delta-ground-added: var(--ds-delta-ground-added);
   --color-delta-ground-removed: var(--ds-delta-ground-removed);
   --color-delta-ground-hunk: var(--ds-delta-ground-hunk);
+  --color-status-ground-warning: var(--ds-status-ground-warning);
+  --color-status-ground-danger: var(--ds-status-ground-danger);
+  --color-status-ink-warning: var(--ds-status-ink-warning);
+  --color-status-ink-danger: var(--ds-status-ink-danger);
   --color-palette-red: var(--ds-palette-red);
   --color-palette-orange: var(--ds-palette-orange);
   --color-palette-yellow: var(--ds-palette-yellow);
@@ -515,6 +797,10 @@
   --ds-delta-ground-added: #dcefdc;
   --ds-delta-ground-removed: #f6dcd8;
   --ds-delta-ground-hunk: #e7e2d4;
+  --ds-status-ground-warning: #f2c94c;
+  --ds-status-ground-danger: #bd0010;
+  --ds-status-ink-warning: #23262e;
+  --ds-status-ink-danger: #ffffff;
   --ds-palette-red: #bd0010;
   --ds-palette-orange: #974503;
   --ds-palette-yellow: #705a00;
@@ -563,6 +849,10 @@
   --color-delta-ground-added: var(--ds-delta-ground-added);
   --color-delta-ground-removed: var(--ds-delta-ground-removed);
   --color-delta-ground-hunk: var(--ds-delta-ground-hunk);
+  --color-status-ground-warning: var(--ds-status-ground-warning);
+  --color-status-ground-danger: var(--ds-status-ground-danger);
+  --color-status-ink-warning: var(--ds-status-ink-warning);
+  --color-status-ink-danger: var(--ds-status-ink-danger);
   --color-palette-red: var(--ds-palette-red);
   --color-palette-orange: var(--ds-palette-orange);
   --color-palette-yellow: var(--ds-palette-yellow);

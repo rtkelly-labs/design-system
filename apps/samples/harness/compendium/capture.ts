@@ -25,6 +25,9 @@ import {
   type WidthPresetId,
 } from './layout.ts';
 import { measureDomInventory } from './inventory.ts';
+import { measureStrength } from './strength.ts';
+import { measureShape } from './shape.ts';
+import { captureSkeleton } from './skeleton.ts';
 import { pathsForSample, type SamplePath } from './paths.ts';
 
 export interface ServedVariant {
@@ -636,6 +639,7 @@ export async function captureAllPlates(browser: Browser, options: CaptureOptions
     mkdirSync(path.join(reviewDir, 'plates'), { recursive: true });
     mkdirSync(path.join(reviewDir, 'inventory'), { recursive: true });
     mkdirSync(path.join(reviewDir, 'pixels'), { recursive: true });
+    mkdirSync(path.join(reviewDir, 'skeleton'), { recursive: true });
   }
 
   const platesDir = path.join(options.outDir, 'plates');
@@ -723,7 +727,7 @@ export async function captureAllPlates(browser: Browser, options: CaptureOptions
                     await p.drive(page);
                     await settlePage(page);
                   }
-                  record.facts = await measureDomFacts(page, p.fullPage ?? false);
+                  record.facts = { ...(await measureDomFacts(page, p.fullPage ?? false)), strength: await measureStrength(page), shape: await measureShape(page, p.fullPage ?? false) };
                   record.alignment = await measureDomAlignment(page);
 
                   if (wantReview) {
@@ -749,6 +753,9 @@ export async function captureAllPlates(browser: Browser, options: CaptureOptions
                       animations: 'disabled',
                     });
                     record.pixelPath = path.posix.join('review', 'pixels', detailFile);
+                    // The same view with its content taken away: the framing alone (skeleton.ts).
+                    await captureSkeleton(page, { path: path.join(reviewDir, 'skeleton', detailFile), fullPage: p.fullPage ?? false });
+                    record.skeletonPath = path.posix.join('review', 'skeleton', detailFile);
                   }
 
                   if (isSummaryPlate) {

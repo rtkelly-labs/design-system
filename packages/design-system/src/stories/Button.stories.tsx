@@ -20,7 +20,7 @@ type Story = StoryObj<typeof Button>;
  */
 export const Default: Story = {
   args: {
-    children: 'CANCEL',
+    children: 'Cancel',
     bracketed: false,
   },
 };
@@ -32,7 +32,7 @@ export const Default: Story = {
  */
 export const Bracketed: Story = {
   args: {
-    children: 'SUBMIT FORM',
+    children: 'Submit form',
     bracketed: true,
   },
 };
@@ -46,10 +46,10 @@ export const Bracketed: Story = {
 export const Variants: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-4">
-      <Button variant="quiet">QUIET</Button>
-      <Button variant="secondary">SECONDARY</Button>
-      <Button variant="primary">PRIMARY</Button>
-      <Button variant="inverse">INVERSE</Button>
+      <Button variant="quiet">Quiet</Button>
+      <Button variant="secondary">Secondary</Button>
+      <Button variant="primary">Primary</Button>
+      <Button variant="inverse">Inverse</Button>
     </div>
   ),
 };
@@ -63,30 +63,38 @@ export const Variants: Story = {
  */
 export const Danger: Story = {
   args: {
-    children: 'DELETE RECORD',
+    children: 'Delete record',
     bracketed: true,
     variant: 'danger',
   },
 };
 
 /**
- * The small sizes. `xs` is 28px, for dense toolbars and row actions; `icon` is
- * a 32px square and `icon-touch` a 40px one for surfaces a finger uses. An
- * icon-only button has no text, so `aria-label` is required by the types.
- * `sm` and `md` sit beside them for scale.
+ * The four steps of the control scale (ADR 0011), each beside the icon square
+ * of the same height: `xs` 28px with `icon-xs`, `sm` 32px with `icon`, `md`
+ * 40px with `icon-touch`, `lg` 48px with `icon-lg`. `xs` is for dense toolbars
+ * and row actions; `lg` and `icon-lg` clear WCAG 2.5.5's 44px for surfaces a
+ * finger uses. An icon-only button has no text, so `aria-label` is required by
+ * the types. `Foundations/Control Rows` shows them beside fields.
  */
 export const Sizes: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-4">
-      <Button size="xs">XS</Button>
-      <Button size="sm">SM</Button>
-      <Button size="md">MD</Button>
-      <Button size="icon" aria-label="Close">
-        <NerdIcon name="close" aria-hidden="true" />
-      </Button>
-      <Button size="icon-touch" aria-label="Close">
-        <NerdIcon name="close" aria-hidden="true" />
-      </Button>
+    <div className="flex flex-col gap-4">
+      {(
+        [
+          ['xs', 'icon-xs'],
+          ['sm', 'icon'],
+          ['md', 'icon-touch'],
+          ['lg', 'icon-lg'],
+        ] as const
+      ).map(([size, icon]) => (
+        <div key={size} className="flex flex-wrap items-center gap-4">
+          <Button size={size}>{size.toUpperCase()}</Button>
+          <Button size={icon} aria-label="Close">
+            <NerdIcon name="close" aria-hidden="true" />
+          </Button>
+        </div>
+      ))}
     </div>
   ),
 };
@@ -103,13 +111,13 @@ export const Disabled: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-4">
       <Button variant="primary" bracketed>
-        SAVE CHANGES
+        Save changes
       </Button>
       <Button variant="primary" bracketed disabled>
-        SAVE CHANGES
+        Save changes
       </Button>
       <Button variant="inverse" disabled>
-        DISCARD
+        Discard
       </Button>
     </div>
   ),
@@ -128,16 +136,16 @@ export const Pending: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-4">
       <Button variant="primary" bracketed>
-        SAVE CHANGES
+        Save changes
       </Button>
       <Button variant="primary" bracketed pending pendingLabel="Saving your changes">
-        SAVE CHANGES
+        Save changes
       </Button>
       <Button variant="primary" bracketed disabled>
-        SAVE CHANGES
+        Save changes
       </Button>
       <Button variant="inverse" pending pendingLabel="Discarding">
-        DISCARD
+        Discard
       </Button>
     </div>
   ),

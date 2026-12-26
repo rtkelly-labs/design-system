@@ -185,7 +185,7 @@ belongs in a component.
   string through `dangerouslySetInnerHTML` will get unstyled output.
 - **Translate faithfully, then check.** Named Tailwind sizes ship a paired
   line-height that a bare `font-size` declaration did not — `text-xs` is
-  `0.75rem` *and* a leading. `Badge` uses `text-[0.75rem]` precisely so it keeps
+  `0.8125rem` *and* a leading. `Badge` uses `text-[length:var(--ds-type-caption)]` precisely so it keeps
   inheriting the article's unitless `1.5`. This cost one round of visual-suite
   failures to find; when a migration shifts layout by a few pixels, this is why.
 

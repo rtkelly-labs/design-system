@@ -121,26 +121,31 @@ export function inspectLayout(opts: InspectOptions = {}): RawViolation[] {
     const right = r.left + (parseFloat(cs.borderLeftWidth) + el.clientWidth) * sx;
     const bottom = r.top + (parseFloat(cs.borderTopWidth) + el.clientHeight) * sy;
     let maxR = -Infinity;
-    let maxB = -Infinity;
-    const take = (l: number, rr: number, b: number) => { if (rr > maxR) maxR = rr; if (b > maxB) maxB = b; void l; };
+    // How far the lowest in-flow item reaches past the bottom, less the leading it is allowed.
+    let overB = -Infinity;
+    const take = (rr: number, b: number, allowed: number) => { if (rr > maxR) maxR = rr; if (b - allowed > overB) overB = b - allowed; };
+    const allowance = (size: number) => Math.max(t, 0.25 * size) * sy;
     const rg = document.createRange();
     const walk = (node: Element) => {
       for (const c of node.childNodes) {
         if (c.nodeType === 3 && (c.nodeValue ?? '').trim()) {
+          // A text line pokes out by a fraction of its own font size, however deep it sits: a
+          // leading-none heading wrapped in a layout box is the same non-defect as one that is not.
+          const own = parseFloat(getComputedStyle(node).fontSize) || 0;
           rg.selectNodeContents(c);
-          for (const q of rg.getClientRects()) if (q.width > 0.5) take(q.left, q.right, q.bottom);
+          for (const q of rg.getClientRects()) if (q.width > 0.5) take(q.right, q.bottom, allowance(Math.max(fs, own)));
         } else if (c.nodeType === 1) {
           const k = c as HTMLElement;
           const ks = getComputedStyle(k);
           if (outOfFlow(ks) || ks.display === 'none') continue;
           const kr = k.getBoundingClientRect();
-          if (kr.width > 0 && kr.height > 0) take(kr.left, kr.right, kr.bottom);
+          if (kr.width > 0 && kr.height > 0) take(kr.right, kr.bottom, allowance(fs));
           walk(k);
         }
       }
     };
     walk(el);
-    return maxR > right + t * sx || maxB > bottom + Math.max(t, 0.25 * fs) * sy;
+    return maxR > right + t * sx || overB > bottom;
   };
   const hasText = (el: Element) => (el.textContent ?? '').trim().length > 0;
 
@@ -308,7 +313,7 @@ export function inspectLayout(opts: InspectOptions = {}): RawViolation[] {
 // ---------------------------------------------------------------------------------------------
 // Fonts, from the PDF.
 
-export const ALLOWED_FONTS = ['IBM Plex Mono', 'Inter', 'Space Grotesk', 'VT323', 'DS Symbols', 'Symbols Nerd Font Mono'] as const;
+export const ALLOWED_FONTS = ['IBM Plex Mono', 'Barlow', 'VT323', 'DS Symbols', 'Symbols Nerd Font Mono'] as const;
 const squash = (s: string) => s.replace(/^[A-Z]{6}\+/, '').replace(/[^a-z0-9]/gi, '').toLowerCase();
 // pdf.js reports the Nerd Font under its PostScript name, not its family name.
 const allowedSquashed = [...ALLOWED_FONTS.map(squash), 'symbolsnfm', 'plexmono'];
@@ -381,6 +386,7 @@ export const ALLOWLIST: readonly Allow[] = [
   { inv: 'spill', component: 'AnchorHeading', where: 'anchor-heading', reason: 'a heading box at tight leading: the descender of the last line sits 2px past the line box, painted and unclipped' },
   { inv: 'escape', where: 'divider-fill', reason: "Divider's fill is a long run of its mark, sized to whole characters with CSS round() and clipped there on purpose; it renders wherever a page draws a rule" },
   { inv: 'spill', where: 'divider-fill', reason: 'same fill: the clipped tail is the remainder past the last whole character, never text a reader needs' },
+  { inv: 'overlap', component: 'IndexShell', where: 'index-shell-corner > span', reason: "the corner's mark, open: its first and last bars cross to make the close mark" },
 ];
 
 // Filtered in the page, not here (each is a general rule, not a finding to list):
@@ -538,10 +544,11 @@ export function mutateCell(arg: { kind: MutantKind; css: string; cell: string })
       painted = r.width > 1 && r.height > 1;
     }
     if (!painted) return null;
-    const s = document.createElement('style');
-    s.id = '__mut_style';
-    s.textContent = `[data-component="${cell.dataset.component}"][data-state="${cell.dataset.state}"][data-rung="${cell.dataset.rung}"] * { ${arg.css} }`;
-    document.head.append(s);
+    // On each element, not in a stylesheet: a type role's font is important inside a cascade layer,
+    // which beats any rule injected here, and the mutant would leave that text alone.
+    const w = window as unknown as { __mutFont?: { el: Element; style: string | null }[] };
+    w.__mutFont = [...body.querySelectorAll('*')].map((el) => ({ el, style: el.getAttribute('style') }));
+    for (const { el, style } of w.__mutFont) el.setAttribute('style', `${style ? `${style};` : ''}${arg.css}`);
     return { target: 'all text', effective: true };
   }
   if (arg.kind === 'fixed-width' || arg.kind === 'nowrap-hidden') {
@@ -589,7 +596,12 @@ export function restoreMutant(): void {
     else w.__mut.el.setAttribute('style', w.__mut.style);
     w.__mut = undefined;
   }
-  document.getElementById('__mut_style')?.remove();
+  const f = window as unknown as { __mutFont?: { el: Element; style: string | null }[] };
+  for (const { el, style } of f.__mutFont ?? []) {
+    if (style === null) el.removeAttribute('style');
+    else el.setAttribute('style', style);
+  }
+  f.__mutFont = undefined;
 }
 
 export interface RunMutationOptions {

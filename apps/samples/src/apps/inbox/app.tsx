@@ -100,13 +100,18 @@ export default function InboxApp() {
   const [view, setView] = useState<View>('all');
   const [statusFilter, setStatusFilter] = useState('any');
   const [priorityFilter, setPriorityFilter] = useState('any');
-  const [density, setDensity] = useState<TableDensity>('compact');
+  const [density, setDensity] = useState<TableDensity>('comfortable');
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [cursor, setCursor] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [announce, setAnnounce] = useState('');
   const anchor = useRef<string | null>(null);
+  // The reading pane is one element across issues, so it would keep the last issue's scroll.
+  const pane = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (pane.current) pane.current.scrollTop = 0;
+  }, [openId]);
 
   const counts = useMemo(
     () => ({
@@ -143,6 +148,9 @@ export default function InboxApp() {
       const from = cursorIndex < 0 ? (delta > 0 ? -1 : rows.length) : cursorIndex;
       const next = rows[Math.min(rows.length - 1, Math.max(0, from + delta))] as Issue;
       setCursor(next.id);
+      // With a reading pane beside the list it follows the cursor, as in a mail client, so the
+      // cursor and the open issue are one row and one mark. A phone opens a drawer, so only Enter opens.
+      if (wide) setOpenId(next.id);
       if (extend) {
         const a = anchor.current && rows.some((row) => row.id === anchor.current)
           ? anchor.current
@@ -157,7 +165,7 @@ export default function InboxApp() {
       }
       document.getElementById(`inbox-row-${next.id}`)?.scrollIntoView({ block: 'nearest' });
     },
-    [rows, cursorIndex],
+    [rows, cursorIndex, wide],
   );
 
   const toggle = useCallback((id: string, on?: boolean) => {
@@ -181,7 +189,7 @@ export default function InboxApp() {
       toast.show({
         title: `${ids.length} ARCHIVED`,
         intent: 'success',
-        action: { label: 'UNDO', onClick: () => setIssues((current) => {
+        action: { label: 'Undo', onClick: () => setIssues((current) => {
           const present = new Set(current.map((issue) => issue.id));
           return [...current, ...archived.filter((issue) => !present.has(issue.id))]
             .sort((a, b) => b.updatedMs - a.updatedMs);
@@ -273,28 +281,31 @@ export default function InboxApp() {
   const detail = open ? (
     <IssueDetail issue={open} onArchive={() => archive([open.id])} onPatch={(c) => patch([open.id], c)} />
   ) : (
-    <div className="flex h-full min-h-48 items-center justify-center p-6 text-center font-mono text-xs uppercase tracking-widest text-content-muted">
-      [ NO ISSUE OPEN ]
+    <div className="flex h-full min-h-48 items-center justify-center p-6 text-center font-mono text-xs text-content-muted">
+      [ No issue open ]
     </div>
   );
 
   return (
-    <div className="flex flex-col gap-3 font-mono">
+    // Panes, as mail clients and trackers lay a list out: header, views, toolbar, then the list and
+    // its reading pane filling the height, each scrolling on its own. Rules between them, no floating frames.
+    // min-h: below about 32rem the header and toolbar would leave the list no height, so the page scrolls.
+    <div className="flex h-full min-h-[32rem] flex-col font-mono">
       {/* Title + view tabs */}
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-        <h2 className="font-display text-2xl font-bold uppercase tracking-wider text-content-primary">
-          [ INBOX ]
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-4 pt-4 md:px-6">
+        <h2 className="m-0 font-display text-2xl font-bold uppercase tracking-wider text-content-primary">
+          [ Inbox ]
         </h2>
-        <p className="text-xs uppercase tracking-widest text-content-muted">
-          {rows.length} OF {issues.length} ISSUES
+        <p className="m-0 text-xs text-content-muted">
+          {rows.length} of {issues.length} issues
         </p>
       </div>
 
       <Tabs value={view} onValueChange={(v) => setView(v as View)} variant="underline" accent="primary">
-        <TabsList label="Issue views">
-          <TabsTab value="all">ALL [{counts.all}]</TabsTab>
-          <TabsTab value="mine">MINE [{counts.mine}]</TabsTab>
-          <TabsTab value="unread">UNREAD [{counts.unread}]</TabsTab>
+        <TabsList label="Issue views" className="px-4 md:px-6">
+          <TabsTab value="all">All [{counts.all}]</TabsTab>
+          <TabsTab value="mine">Mine [{counts.mine}]</TabsTab>
+          <TabsTab value="unread">Unread [{counts.unread}]</TabsTab>
         </TabsList>
         {/* Panels are required by the tab model; the list below is shared by all three. */}
         <TabsPanel value="all" className="hidden">{null}</TabsPanel>
@@ -307,36 +318,37 @@ export default function InboxApp() {
         <div
           role="toolbar"
           aria-label="Bulk actions"
-          className="flex min-h-14 flex-wrap items-center gap-3 border-2 border-edge-strong bg-surface-raised px-3 py-2 shadow-hard-sm"
+          // The toolbar's own row, filled while a selection holds: a state, not a frame.
+          className="flex min-h-14 flex-wrap items-center gap-3 border-b border-edge-default bg-surface-raised px-4 py-2 md:px-6"
         >
-          <span className="text-sm font-bold uppercase tracking-wider text-accent-primary">
-            [ {selectedRows.length} SELECTED ]
+          <span className="text-sm font-bold text-accent-primary">
+            [ {selectedRows.length} selected ]
           </span>
           <ButtonGroup aria-label="Apply to selection">
-          <Menu trigger={<Button size="xs">STATUS</Button>}>
+          <Menu trigger={<Button>Status</Button>}>
             {STATUSES.map((s) => (
               <MenuItem key={s} onClick={() => patch(selectedRows.map((r) => r.id), { status: s })}>
                 {s}
               </MenuItem>
             ))}
           </Menu>
-          <Menu trigger={<Button size="xs">PRIORITY</Button>}>
+          <Menu trigger={<Button>Priority</Button>}>
             {PRIORITIES.map((p) => (
               <MenuItem key={p} onClick={() => patch(selectedRows.map((r) => r.id), { priority: p })}>
                 {p}
               </MenuItem>
             ))}
           </Menu>
-          <Button size="xs" variant="secondary" onClick={() => archive(selectedRows.map((r) => r.id))}>
-            ARCHIVE
+          <Button variant="secondary" onClick={() => archive(selectedRows.map((r) => r.id))}>
+            Archive
           </Button>
-          <Button size="xs" onClick={() => setSelected(new Set())}>
-            CLEAR
+          <Button onClick={() => setSelected(new Set())}>
+            Clear
           </Button>
           </ButtonGroup>
         </div>
       ) : (
-        <div className="grid min-h-14 grid-cols-2 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_12rem_auto_auto]">
+        <div className="grid min-h-14 grid-cols-2 items-center gap-3 border-b border-edge-default px-4 py-2 sm:grid-cols-[minmax(0,1fr)_12rem_12rem_auto_auto] md:px-6">
           <div className="col-span-2 sm:col-span-1">
             <Input
               id="inbox-search"
@@ -350,24 +362,24 @@ export default function InboxApp() {
             aria-label="Status"
             value={statusFilter}
             onValueChange={setStatusFilter}
-            options={[{ value: 'any', label: 'STATUS: ANY' }, ...STATUSES.map((s) => ({ value: s, label: s }))]}
+            options={[{ value: 'any', label: 'Status: any' }, ...STATUSES.map((s) => ({ value: s, label: s }))]}
           />
           <Select
             aria-label="Priority"
             value={priorityFilter}
             onValueChange={setPriorityFilter}
-            options={[{ value: 'any', label: 'PRIORITY: ANY' }, ...PRIORITIES.map((p) => ({ value: p, label: p }))]}
+            options={[{ value: 'any', label: 'Priority: any' }, ...PRIORITIES.map((p) => ({ value: p, label: p }))]}
           />
-          <Menu trigger={<Button size="xs">DENSITY</Button>} align="end">
+          <Menu trigger={<Button>Density</Button>} align="end">
             <MenuRadioGroup label="Row density" value={density} onValueChange={(v) => setDensity(v as TableDensity)}>
-              <MenuRadioItem value="compact" closeOnClick>COMPACT</MenuRadioItem>
-              <MenuRadioItem value="comfortable" closeOnClick>COMFORTABLE</MenuRadioItem>
+              <MenuRadioItem value="compact" closeOnClick>Compact</MenuRadioItem>
+              <MenuRadioItem value="comfortable" closeOnClick>Comfortable</MenuRadioItem>
             </MenuRadioGroup>
             <MenuSeparator />
-            <MenuItem onClick={reload}>RELOAD (SKELETON)</MenuItem>
+            <MenuItem onClick={reload}>Reload (skeleton)</MenuItem>
           </Menu>
-          <Button size="xs" onClick={clearFilters} disabled={!filtered}>
-            RESET
+          <Button onClick={clearFilters} disabled={!filtered}>
+            Reset
           </Button>
         </div>
       )}
@@ -376,24 +388,24 @@ export default function InboxApp() {
         {selectedRows.length > 0 ? `${selectedRows.length} selected` : announce}
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_26rem]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_26rem]">
         {/* The list. Keys are handled here so they work whenever focus is inside it. */}
         {/* SHIM (issue 432): the package has no list or grid primitive with a key model. The handler sits on a
             wrapper that is not itself a focus stop; the focusable thing is `Table`'s own region. */}
         {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- see SHIM above */}
-        <div role="group" aria-label="Issue list" onKeyDown={onListKeyDown} className="min-w-0">
+        <div role="group" aria-label="Issue list" onKeyDown={onListKeyDown} className="flex min-h-0 min-w-0 flex-col">
           {loading ? (
             <ListSkeleton density={density} />
           ) : rows.length === 0 ? (
-            <div className="border-2 border-edge-strong">
+            <div>
               <EmptyState
-                title={filtered ? 'NO MATCHING ISSUES' : 'INBOX ZERO'}
+                title={filtered ? 'No matching issues' : 'Inbox zero'}
                 description={
                   filtered
                     ? 'Nothing matches the current view and filters.'
                     : 'Every issue is archived. Press UNDO on the last toast or reload.'
                 }
-                action={filtered ? <Button size="xs" onClick={clearFilters}>RESET FILTERS</Button> : undefined}
+                action={filtered ? <Button size="xs" onClick={clearFilters}>Reset filters</Button> : undefined}
               />
             </div>
           ) : (
@@ -401,13 +413,13 @@ export default function InboxApp() {
               label="Issues. Use J and K to move, X to select, Enter to open, E to archive."
               appearance="quiet"
               density={density}
-              containerClassName="max-h-[max(20rem,calc(100vh-17rem))] overflow-y-auto border-2 border-edge-strong"
+              containerClassName="min-h-0 flex-1 overflow-y-auto"
               className="table-fixed md:table-auto"
               aria-rowcount={rows.length + 1}
             >
               <TableHeader className="sticky top-0 z-raised bg-surface-raised">
                 <TableRow>
-                  <TableHead className="w-10 px-2">
+                  <TableHead className="w-14 pr-2 pl-4 md:w-16 md:pl-6">
                     <Checkbox
                       aria-label="Select all issues"
                       checked={allSelected}
@@ -421,14 +433,16 @@ export default function InboxApp() {
                   <TableHead className="hidden w-32 md:table-cell">STATUS</TableHead>
                   <TableHead className="hidden w-12 text-center md:table-cell">WHO</TableHead>
                   <TableHead className="hidden w-12 text-right lg:table-cell">CMT</TableHead>
-                  <TableHead className="w-28 text-right">UPDATED</TableHead>
+                  <TableHead className="hidden w-28 text-right md:table-cell">UPDATED</TableHead>
+                  <TableHead className="w-12 pr-4 md:hidden">
+                    <span className="sr-only">Actions</span>
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {rows.map((r, idx) => {
                   const isSel = selected.has(r.id);
                   const isCur = r.id === cursor;
-                  const isOpen = r.id === openId;
                   return (
                     <TableRow
                       key={r.id}
@@ -441,18 +455,13 @@ export default function InboxApp() {
                         setCursor(r.id);
                         setOpenId(r.id);
                       }}
-                      className={[
-                        'cursor-pointer',
-                        // Selection is the 4px leading edge, per docs/theming.md: the
-                        // surface step `Table` ships for `data-state=selected` is
-                        // under 1.1:1 against the page. The cursor is an inset
-                        // outline, so the two read apart.
-                        isSel ? 'shadow-[inset_4px_0_0_0_var(--ds-accent-primary)]' : '',
-                        isCur ? 'outline-2 -outline-offset-2 outline-accent-secondary' : '',
-                        isOpen ? 'bg-surface-sunken' : '',
-                      ].join(' ')}
+                      // One mark per state. `Table` draws selection as a 4px accent edge; the cursor
+                      // is an inset outline. The open row is the cursor's row wherever the reading
+                      // pane shows (J/K open), so it carries no third mark of its own.
+                      className={`cursor-pointer ${isCur ? 'outline-2 -outline-offset-2 outline-accent-secondary' : ''}`}
                     >
-                      <TableCell className="px-2" onClick={(e) => e.stopPropagation()}>
+                      {/* Inset to the page's edge (px-4 / md:px-6), so the list lines up with the header and toolbar above it. */}
+                      <TableCell className="pr-2 pl-4 md:pl-6" onClick={(e) => e.stopPropagation()}>
                         <Checkbox
                           aria-label={`Select ${r.id}`}
                           tabIndex={-1}
@@ -462,14 +471,26 @@ export default function InboxApp() {
                       </TableCell>
                       <TableCell className={`px-1 font-bold ${PRIORITY_CLASS[r.priority]}`}>{r.priority}</TableCell>
                       <TableCell className="hidden whitespace-nowrap text-content-muted md:table-cell">{r.id}</TableCell>
-                      <TableCell className={`max-w-0 ${r.unread ? 'font-bold' : 'text-content-secondary'}`}>
-                        <div className="flex items-center gap-2">
+                      {/* A phone has no room for columns, so the row stacks as a mail client's does: the
+                          title over a line of status, id and time. From md the title is one line and
+                          those are columns again. */}
+                      <TableCell className={`max-w-0 max-md:py-2 ${r.unread ? 'font-bold' : 'text-content-secondary'}`}>
+                        <div className="flex items-center gap-2 max-md:items-start">
                           {r.unread ? (
                             <span aria-label="unread" className="shrink-0 font-bold text-accent-primary">
                               ●
                             </span>
                           ) : null}
-                          <span className="truncate">{r.title}</span>
+                          <div className="min-w-0 flex-1">
+                            <span className="line-clamp-2 md:block md:truncate">{r.title}</span>
+                            <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-normal text-content-muted md:hidden">
+                              <Badge accent={STATUS_ACCENT[r.status]} className="border">
+                                {r.status}
+                              </Badge>
+                              <span className="whitespace-nowrap">{r.id}</span>
+                              <span className="ml-auto whitespace-nowrap tabular-nums">{stamp(r.updatedMs).slice(0, 6)}</span>
+                            </span>
+                          </div>
                           {r.labels.map((l) => (
                             <Badge
                               key={l}
@@ -482,7 +503,8 @@ export default function InboxApp() {
                         </div>
                       </TableCell>
                       <TableCell className="hidden md:table-cell">
-                        <Badge accent={STATUS_ACCENT[r.status]} className="border px-1.5 py-0 text-[0.65rem]">
+                        {/* 1px, as quiet frames are; `Badge` still draws 2px at the quiet weight. */}
+                        <Badge accent={STATUS_ACCENT[r.status]} className="border">
                           {r.status}
                         </Badge>
                       </TableCell>
@@ -492,9 +514,27 @@ export default function InboxApp() {
                       <TableCell className="hidden text-right tabular-nums text-content-muted lg:table-cell">
                         {r.comments}
                       </TableCell>
-                      <TableCell className="whitespace-nowrap text-right text-xs tabular-nums text-content-muted">
-                        <span className="md:hidden">{stamp(r.updatedMs).slice(0, 6)}</span>
-                      <span className="hidden md:inline">{stamp(r.updatedMs)}</span>
+                      <TableCell className="hidden whitespace-nowrap text-right text-xs tabular-nums text-content-muted md:table-cell">
+                        {stamp(r.updatedMs)}
+                      </TableCell>
+                      {/* Touch has no hover and no keys, so a row's actions stay in reach without selecting it. */}
+                      <TableCell className="pr-4 pl-0 md:hidden" onClick={(e) => e.stopPropagation()}>
+                        <Menu
+                          align="end"
+                          trigger={
+                            <Button variant="bare" square aria-label={`Actions for ${r.id}`}>
+                              ⋯
+                            </Button>
+                          }
+                        >
+                          {STATUSES.map((st) => (
+                            <MenuItem key={st} onClick={() => patch([r.id], { status: st })}>
+                              {st}
+                            </MenuItem>
+                          ))}
+                          <MenuSeparator />
+                          <MenuItem intent="danger" onClick={() => archive([r.id])}>ARCHIVE</MenuItem>
+                        </Menu>
                       </TableCell>
                     </TableRow>
                   );
@@ -502,7 +542,8 @@ export default function InboxApp() {
               </TableBody>
             </Table>
           )}
-          <p className="mt-2 text-xs text-content-muted">
+          {/* Keys, as a status line under the list; not on a phone, which has no keyboard. */}
+          <p className="m-0 hidden border-t border-edge-default px-4 py-1 text-xs text-content-muted md:block md:px-6">
             [ J/K MOVE ] [ X SELECT ] [ SHIFT+J/K RANGE ] [ ENTER OPEN ] [ E ARCHIVE ] [ / FILTER ] [ ESC CLEAR ]
           </p>
         </div>
@@ -510,13 +551,14 @@ export default function InboxApp() {
         {/* Split pane on wide screens; a Drawer below it. */}
         {wide ? (
           <aside
+            ref={pane}
             aria-label="Issue detail"
-            className="sticky top-4 min-h-64 border-2 border-edge-strong bg-surface-raised shadow-hard-md"
+            className="min-h-0 overflow-y-auto border-l strong:border-l-2 border-edge-default strong:border-edge-strong bg-surface-raised"
           >
             {detail}
           </aside>
         ) : (
-          <Drawer isOpen={open !== null} onClose={() => setOpenId(null)} title={open ? open.id : 'ISSUE'}>
+          <Drawer isOpen={open !== null} onClose={() => setOpenId(null)} title={open ? open.id : 'Issue'}>
             {detail}
           </Drawer>
         )}
@@ -528,7 +570,7 @@ export default function InboxApp() {
 function ListSkeleton({ density }: { density: TableDensity }) {
   const h = density === 'compact' ? 'h-5' : 'h-6';
   return (
-    <div role="status" aria-label="Loading issues" className="flex flex-col gap-0 border-2 border-edge-strong">
+    <div role="status" aria-label="Loading issues" className="flex flex-col gap-0">
       {Array.from({ length: 12 }, (_, i) => (
         <div
           key={i}
@@ -558,19 +600,19 @@ function IssueDetail({
     <div className="flex flex-col gap-3 p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs uppercase tracking-widest text-content-muted">{issue.id}</p>
-          <h3 className="font-display text-lg font-bold uppercase leading-tight tracking-wide text-content-primary">
+          <p className="text-xs text-content-muted">{issue.id}</p>
+          <h3 className="font-display text-lg font-bold leading-tight text-content-primary">
             {issue.title}
           </h3>
         </div>
         <Menu trigger={<Button size="icon" aria-label={`Actions for ${issue.id}`}>...</Button>} align="end">
           {STATUSES.map((s) => (
             <MenuItem key={s} onClick={() => onPatch({ status: s })}>
-              SET {s}
+              Set {s}
             </MenuItem>
           ))}
           <MenuSeparator />
-          <MenuItem intent="danger" onClick={onArchive}>ARCHIVE</MenuItem>
+          <MenuItem intent="danger" onClick={onArchive}>Archive</MenuItem>
         </Menu>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -583,16 +625,16 @@ function IssueDetail({
 
       <Tabs defaultValue="details" variant="underline" accent="primary">
         <TabsList label="Issue sections">
-          <TabsTab value="details">DETAILS</TabsTab>
-          <TabsTab value="activity">ACTIVITY [{issue.comments}]</TabsTab>
+          <TabsTab value="details">Details</TabsTab>
+          <TabsTab value="activity">Activity [{issue.comments}]</TabsTab>
         </TabsList>
         <TabsPanel value="details">
           <dl className="mt-3 grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1 text-sm">
-            <dt className="text-content-muted">ASSIGNEE</dt>
-            <dd>{issue.assignee ?? 'UNASSIGNED'}</dd>
-            <dt className="text-content-muted">UPDATED</dt>
+            <dt className="text-content-muted">Assignee</dt>
+            <dd>{issue.assignee ?? 'Unassigned'}</dd>
+            <dt className="text-content-muted">Updated</dt>
             <dd className="tabular-nums">{stamp(issue.updatedMs)} UTC</dd>
-            <dt className="text-content-muted">COMMENTS</dt>
+            <dt className="text-content-muted">Comments</dt>
             <dd className="tabular-nums">{issue.comments}</dd>
           </dl>
           <p className="mt-3 font-sans text-sm leading-relaxed text-content-secondary">{issue.body}</p>

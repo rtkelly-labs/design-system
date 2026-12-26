@@ -11,7 +11,7 @@ The Level system's rules. Vocabulary is in [`CONTEXT.md`](../CONTEXT.md); the Gr
 - **Zero Border-Radius**: `0px` globally enforced.
 - **Hard Offset Shadows**: `shadow-hard-*` utilities (2px, 4px, 6px offset, no blur).
 - **Two Themes**: `midnight` and `sketch`, selected by a `data-theme` attribute. Independently authored, neither derived from the other — see Theme Ladder below.
-- **Bracketed Display Typography**: Headings render in Space Grotesk enclosed in `[ BRACKETED ]` display type.
+- **Display Typography**: Headings render in Barlow, bold.
 - **Semantic Roles Over Hues**: Components address roles, never colours. See below.
 - **Styling Lives in TSX**: Tailwind utilities on the element. CSS files declare variables and nothing else. See below.
 
@@ -24,7 +24,7 @@ Storybook toolbar, the walkthrough matrix, and the contrast gate.
 
 | Level | Polarity | Ground | For |
 |---|---|---|---|
-| `midnight` | dark | `#12121f` | Levelled colour on lifted indigo — the dark half of the pair |
+| `midnight` | dark | `#1e2428` | Coloured chalk on slate — the dark half of the pair |
 | `sketch` | light | `#f5f3ec` | Warm paper and pen ink |
 
 The ladder ran to four rungs — `midnight`, `dim`, `bright`, `white` — until `0.5.0`. The
@@ -60,7 +60,7 @@ Four rules follow from that, and they are what keep hand-authored levels maintai
    `midnight` and `light:` means `sketch`, and both remain for non-colour utilities.
 4. **Every level colour is a literal.** No `color-mix` derivation, because percentages tuned
    against near-black do not hold at the light end — and because literals make
-   `pnpm check:contrast` able to audit all 296 pairs without a browser — including every
+   `pnpm check:contrast` able to audit all 300 pairs without a browser — including every
    Hue in `palette` against every ground, at a 5.5:1 floor rather than 4.5:1, so an editor
    still has headroom to tint the ground behind a token.
 
@@ -138,4 +138,29 @@ Pair either device with a text change (`text-content-muted` →
 `text-content-primary`, or `text-content-inverse` on a fill) so the state reads
 at a glance and not only in colour.
 
+## Changing the type
 
+Text asks for a role (`type-label`, `type-code`), and every value behind a role is a default you can
+change ([ADR 0017](./adr/0017-type-is-asked-for-by-role.md)). Set these on the page or on any container:
+
+| To change | Set |
+|---|---|
+| The sizes for an area | `data-type-set="dense"`, or `"page"` |
+| One font wherever it is used | `--ds-font-body`, `--ds-font-display`, `--ds-font-mono` |
+| How strong "strong" is | `--ds-weight-bold` |
+| One role | `--ds-role-<role>-<field>` |
+
+The roles are `title`, `heading`, `body`, `label`, `note`, `data`, `stat`, `code` and `stamp`. The fields
+are `face`, `size`, `leading`, `strength`, `tracking`, `word`, `case` and `figures`.
+
+A set of your own is one rule, under any name:
+
+```css
+[data-type-set="reading"] {
+  --ds-role-body-size: 1.125rem;
+  --ds-role-title-case: none;
+}
+```
+
+A set inside another replaces only the fields it names. `page` and `dense` name every size and line
+height, so declare your changes to those on the same element or in a set of your own.

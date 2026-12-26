@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { waitForStoryRendered } from './story-ready';
+import { CONTROL_ROW_STORIES, PHONE_STORIES, measureControlRows } from './control-rows';
 
 /**
  * The visual suite: the asserted stories, and the visual checks that need no golden image.
@@ -11,8 +12,8 @@ import { waitForStoryRendered } from './story-ready';
  * the merge base's renders are the "before", and every case the head renders differently is the
  * PR's visual change, posted as evidence. Nothing is gated on it and nothing is re-baselined.
  *
- * What runs in CI is what needs no image: the application-shape check at the bottom, which compares
- * two renders taken in the same run, and every case's non-image assertions — the narrow viewport's
+ * What runs in CI is what needs no image: the application-shape check and the control-row geometry
+ * check at the bottom, which compare things rendered in the same run, and every case's non-image assertions — the narrow viewport's
  * on-screen bounds and compositor-layer check, focus and an open listbox, the sticky header's paint
  * order. A case with nothing to assert but its picture skips without `DS_EVIDENCE`.
  *
@@ -66,6 +67,8 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-actions-forms-button--default', snapshot: 'button-default.png' },
   { id: 'components-actions-forms-button--bracketed', snapshot: 'button-bracketed.png' },
   { id: 'components-content-card--default', snapshot: 'card-default.png' },
+  // ADR 0010: a quiet page with one strong card and one primary action.
+  { id: 'components-content-card--emphasis-budget', snapshot: 'card-emphasis-budget.png' },
   { id: 'presentation-slidedeck--default-deck', snapshot: 'slidedeck-default.png' },
   { id: 'blog-loremipsumpost--foundational-blog-post', snapshot: 'blog-post-foundational.png', fullPage: true },
 
@@ -75,6 +78,10 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-content-tag--row', snapshot: 'tag-row.png' },
   { id: 'components-content-brackettext--emphasis', snapshot: 'brackettext-emphasis.png' },
   { id: 'components-layout-divider--patterns', snapshot: 'divider-patterns.png' },
+  // Generated backgrounds: one behind text, and a gallery of a family. Stills, so
+  // the pictures are the same every time.
+  { id: 'components-layout-generatedbackground--default', snapshot: 'generatedbackground-default.png' },
+  { id: 'components-layout-generatedbackground--isometric', snapshot: 'generatedbackground-isometric.png', fullPage: true },
   { id: 'components-layout-pagetitle--with-subtitle', snapshot: 'pagetitle-with-subtitle.png' },
   { id: 'components-layout-pageheader--with-children', snapshot: 'pageheader-with-children.png' },
   { id: 'components-content-noteblock--all-types', snapshot: 'noteblock-all-types.png' },
@@ -88,6 +95,18 @@ const CASES: readonly VisualCase[] = [
   // is in `MOBILE_CASES` below with the drawer open, so the pair asserts the
   // desktop and off-canvas layouts as one component.
   { id: 'components-layout-appshell--sidebar-open', snapshot: 'appshell-sidebar-open.png' },
+  // The shell with no permanent chrome (ADR 0014): a page with nothing to keep
+  // on screen, one with a bar for what it does, one that fills the window, and
+  // the index itself.
+  { id: 'components-layout-indexshell--default', snapshot: 'indexshell-default.png' },
+  { id: 'components-layout-indexshell--with-context', snapshot: 'indexshell-with-context.png' },
+  { id: 'components-layout-indexshell--panes', snapshot: 'indexshell-panes.png' },
+  { id: 'components-layout-indexshell--index-open', snapshot: 'indexshell-index-open.png' },
+  { id: 'components-layout-indexshell--index-with-everything', snapshot: 'indexshell-index-with-everything.png' },
+  { id: 'components-layout-indexshell--sections', snapshot: 'indexshell-sections.png' },
+  { id: 'components-layout-indexshell--stepped-in', snapshot: 'indexshell-stepped-in.png' },
+  { id: 'components-layout-indexshell--footer-with-options', snapshot: 'indexshell-footer-with-options.png' },
+  { id: 'components-layout-indexshell--footer-in-the-corner', snapshot: 'indexshell-footer-in-the-corner.png' },
   // The floating set (#166), each open on load: a tooltip, popover or menu
   // asserted closed asserts nothing — the trap #132 names for press states.
   { id: 'components-overlays-tooltip--on-an-icon-button', snapshot: 'tooltip-on-an-icon-button.png' },
@@ -110,6 +129,9 @@ const CASES: readonly VisualCase[] = [
   // the same tablist wearing `CodeTabs`, and the pair is what shows the
   // extraction rendering identically in both places.
   { id: 'components-navigation-tabs--default', snapshot: 'tabs-default.png' },
+  // The editor drawing: closable tabs whose close button sits beside the tab, hidden from
+  // assistive technology at tabIndex -1, which is what axe has to see pass.
+  { id: 'components-navigation-tabs--editor', snapshot: 'tabs-editor.png' },
   // The site chrome (issue 246), on the four sites the issue says the same
   // four components must build unmodified: each is a whole page — header,
   // main, footer — so a prop that one site needed and another broke shows up
@@ -167,6 +189,7 @@ const CASES: readonly VisualCase[] = [
   // mark, track, thumb travel, disabled treatment and error border in a
   // single reviewed PNG rather than eight almost-identical ones.
   { id: 'components-actions-forms-checkbox--all-states', snapshot: 'checkbox-all-states.png' },
+  { id: 'components-actions-forms-segmentedcontrol--default', snapshot: 'segmentedcontrol-default.png' },
   { id: 'components-actions-forms-switch--all-states', snapshot: 'switch-all-states.png' },
   // The groups (#239), on their `AllStates` stories for the same reason: the
   // legend, the group message, the invalid border and group- and option-level
@@ -248,6 +271,25 @@ const CASES: readonly VisualCase[] = [
   // `sketch` passes everything. This is AGENTS.md rule 7's worked example and the
   // gap its own § *Screenshot Walkthrough* calls out.
   { id: 'foundations-theme-ladder--all-levels', snapshot: 'theme-ladder-all-levels.png', fullPage: true },
+
+  // Controls composed on one line, every step of the control scale on both
+  // Levels (docs/adr/0011-one-control-height-scale.md). The `Control rows`
+  // check below measures them; the pictures are what a reviewer reads.
+  { id: 'foundations-control-rows--scale', snapshot: 'control-rows-scale.png', fullPage: true },
+  { id: 'foundations-control-rows--composites', snapshot: 'control-rows-composites.png', fullPage: true },
+  { id: 'foundations-control-rows--pagination-row', snapshot: 'control-rows-pagination.png' },
+  { id: 'foundations-control-rows--sample-rows', snapshot: 'control-rows-sample-rows.png', fullPage: true },
+  { id: 'foundations-control-rows--composition', snapshot: 'control-rows-composition.png', fullPage: true },
+  { id: 'foundations-control-rows--in-context', snapshot: 'control-rows-in-context.png', fullPage: true },
+
+  // The composition layer (ADR 0012): a row, a column and a toolbar that own
+  // the control step, the gap and the line. Layout only, so one Level each.
+  { id: 'foundations-inline--default', snapshot: 'inline-default.png' },
+  { id: 'foundations-stack--default', snapshot: 'stack-default.png' },
+  { id: 'foundations-toolbar--default', snapshot: 'toolbar-default.png' },
+
+  // The type roles (ADR 0017): one panel in each set, from the same markup.
+  { id: 'foundations-type-roles--in-use', snapshot: 'type-roles-in-use.png' },
 
   // The two page-level shells, on both levels now that there are two rather
   // than four. `DimMode` is gone: with `dim` collapsed into `midnight` it
@@ -491,7 +533,7 @@ const INTERACTIONS: readonly InteractionCase[] = [
  * `AGENTS.md` says plainly that it is not a gate and its report is "nobody's job
  * to look" at.
  *
- * Deliberately nineteen, not forty-one. Each is a render a reviewer reads on
+ * Deliberately thirty-one, not forty-one. Each is a render a reviewer reads on
  * every change, and the point is the layout that *differs* at this width — a
  * second copy of a component that renders identically is cost without evidence.
  * `Drawer` is the seventh and the clearest case for the rule: it is the one
@@ -525,6 +567,12 @@ const MOBILE_CASES: readonly VisualCase[] = [
     snapshot: 'appshell-sidebar-open-mobile.png',
     onScreen: '[data-slot="drawer"]',
   },
+  // The index shell where every page has the bar (ADR 0014), and its index in
+  // one column with the page's edge still in view.
+  { id: 'components-layout-indexshell--default', snapshot: 'indexshell-default-mobile.png' },
+  { id: 'components-layout-indexshell--index-open', snapshot: 'indexshell-index-open-mobile.png' },
+  { id: 'components-layout-indexshell--stepped-in', snapshot: 'indexshell-stepped-in-mobile.png' },
+  { id: 'components-layout-indexshell--footer-with-options', snapshot: 'indexshell-footer-with-options-mobile.png' },
   // Pagination's degraded form. At this width the seven-slot page list gives
   // way to the `[ 7 / 20 ]` status instead of wrapping onto a second line —
   // behaviour that exists only below `md`, so asserting it anywhere else
@@ -763,4 +811,37 @@ test.describe('Application shapes', () => {
     const shapeOfLong = await capture(page, 'saas-recordlist--shape-of-long-content');
     expect(shapeOfLong.equals(shape), 'the shape of the long content is the shape of the typical content').toBe(true);
   });
+});
+
+/**
+ * Controls that share a line share a height and a centre line
+ * (docs/adr/0011-one-control-height-scale.md).
+ *
+ * Each `data-control-row` in the control-row stories is measured in this run and
+ * compared against itself: every control in a line one border-box height and one
+ * centre line, every label, badge or toggle beside them on that centre line, to
+ * half a pixel — no baseline. `aligned` rows must produce no findings; `flagged`
+ * rows, the sample applications' rows as they are written today, must produce
+ * at least one, so the check cannot pass by measuring nothing. The measurements
+ * are attached as JSON whatever the verdict: the numbers are data, and the
+ * findings name each control and its height.
+ */
+test.describe('Control rows', () => {
+  for (const story of CONTROL_ROW_STORIES) {
+    test(`${story} — one height and one centre line per row`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'chromium', 'Desktop rows are the chromium project');
+      // The phone rows are measured at the width the owner reviews at, where
+      // they wrap (ADR 0012): every line must still be one height and one centre.
+      if (PHONE_STORIES.includes(story)) await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+      await waitForStoryReady(page, story);
+      const rows = await measureControlRows(page);
+      await testInfo.attach('control-rows.json', { body: JSON.stringify(rows, null, 2), contentType: 'application/json' });
+      expect(rows.length, 'the story renders rows to measure').toBeGreaterThan(0);
+      for (const row of rows) {
+        if (row.expect !== 'flagged') expect.soft(row.findings, row.name).toEqual([]);
+        else expect.soft(row.findings.length, `${row.name} is a known misalignment and must be flagged`).toBeGreaterThan(0);
+      }
+    });
+  }
 });

@@ -21,8 +21,8 @@ an element rather than blurring under it. 2px drawn borders. High-chroma accents
 near-black ground, or ink on warm paper. It should read as a CRT and a drafting table, not as a
 SaaS dashboard.
 
-The form carries the identity. Monospace and bracketed labels are the loudest marks the
-system has, so they are spent rarely and big (§7's type budget).
+The form carries the identity, not terminal marks. Components draw no brackets, `>` prompts or
+`//` rules, and monospace is spent rarely and big (§7's type budget).
 
 **What it is not:** soft shadows, gradients, rounded cards, Inter-on-white, an indigo accent,
 glassmorphism, emoji as section markers. If a generated design drifts toward any of those, it
@@ -35,7 +35,7 @@ There are exactly two, and **neither is derived from the other** — see
 
 | Level | `data-theme` | Character |
 |---|---|---|
-| **Midnight** | `midnight` | Levelled colour on lifted indigo `#12121f`: one lightness band, so hue carries the meaning. The dark half of the pair. |
+| **Midnight** | `midnight` | Coloured chalk on slate `#1e2428`: one lightness band, so hue carries the meaning. The dark half of the pair. |
 | **Sketch** | `sketch` | Warm paper `#f5f3ec`, graphite ink, pen-coloured accents. Not the dark theme lightened; a different drawing. |
 
 The levels are deliberately **not** named `dark` and `light`. `midnight` names a ground and
@@ -81,6 +81,8 @@ than skipped.
 | `intent` | `info` `success` `warning` `danger` | meaning |
 | `delta` | `added` `removed` `moved` | change, as a comparison reports it |
 | `deltaGround` | `added` `removed` `hunk` | the grounds behind diff rows |
+| `statusGround` | `warning` `danger` | the fill a warning or danger mark is drawn on |
+| `statusInk` | `warning` `danger` | the word printed on that fill |
 
 `accent` and `intent` are deliberately separate. Emphasis is not meaning: a red *accent* is a
 visual choice, a red *intent* says something is wrong.
@@ -112,7 +114,7 @@ component**.
 | `blue` | `#38bdf8` | `#8cd7ff` | `#1450d7` | `#004e6d` | 233° | Information. A sky blue at 233 degrees by heritage rather than a true blue.
 | `violet` | `#b9a6ff` | `#ddd4ff` | `#7d00f4` | `#6000bd` | 295° | Added by this work — no canonical violet existed. Fills ANSI magenta-adjacent space.
 | `magenta` | `#ee92ea` | `#ff88fd` | `#a300ad` | `#7f0080` | 328° | ANSI magenta, which no Role previously reached.
-| `pink` | `#fa69af` | `#ff8ebe` | `#b4006c` | `#8a0052` | 354° | Brand. Emphasis, and the neon-terminal signature.
+| `pink` | `#fd81bc` | `#ff8ebe` | `#b4006c` | `#8a0052` | 354° | Brand. Emphasis, and the neon-terminal signature.
 Ten is the **ceiling**, not a comfortable middle: the tightest pair already sits at ΔE 0.049,
 and an eleventh candidate was dropped during derivation for landing 13° from the measured blue
 at ΔE 0.024. Adding one means re-running the separation gate, not just extending the list.
@@ -137,7 +139,7 @@ alias is still the wrong shape.
 ## 4. Contrast is arithmetic, and it is a gate
 
 Colour is the one axis with a machine-checkable definition of correct, so it is checked.
-`pnpm check:contrast` audits **296 pairs — 148 per theme** on every build and fails CI, plus 24 selection devices and 22 Role→Hue agreement checks. The per-theme figure is the one to reason from: it is what a third theme would add.
+`pnpm check:contrast` audits **300 pairs — 150 per theme** on every build and fails CI, plus 24 selection devices and 22 Role→Hue agreement checks. The per-theme figure is the one to reason from: it is what a third theme would add.
 
 | | Floor | Why |
 |---|---|---|
@@ -185,12 +187,76 @@ the opposite of `midnight`. No gate can currently see this; it is tracked in #81
 | **Borders** | 2px is the load-bearing weight. Edges are drawn, not implied. |
 | **Glow** | `--shadow-glow-accent` exists and is for the neon surfaces only. Not for UI chrome. |
 
+### Emphasis is a budget
+
+The frame, the offset shadow and the filled mark are the **strong** drawing, and they read as
+emphasis only while they are rare. So **quiet is the default everywhere** (`DEFAULT_WEIGHT`): with
+no `data-weight` declared, nothing is strong. A molecule opts in with `data-weight="strong"`
+(`<Card weight="strong">`) and the atoms inside follow it through the `strong:` variant.
+
+Three things may be strong, each by explicit opt-in: the page's **one primary action**
+(`<Button variant="primary" weight="strong">`), a **warning or danger** mark, and the **one card
+that needs attention**. Table headers never are. Warning and danger are drawn as a ground with
+their word on it, not as an ink, at every weight; strong adds the frame and shadow on top. See
+[`docs/adr/0010`](./docs/adr/0010-emphasis-is-a-budget.md).
+
+### Composing controls on a line
+
+Controls that share a line share a height and a centre line. There is one control-height scale,
+and every inline control takes a step of it — see
+[`docs/adr/0011`](./docs/adr/0011-one-control-height-scale.md).
+
+| Step | Height | Type | Inset | Icon square |
+|---|---|---|---|---|
+| `xs` | 28px | 13px | 8px | `icon-xs` |
+| `sm` | 32px | 14px | 12px | `icon` |
+| `md` | 40px | 16px | 16px | `icon-touch` |
+| `lg` | 48px | 18px | 20px | `icon-lg` |
+
+- **A height is the border box.** The 2px edge is inside it, and the content is centred in it.
+  Nothing is sized by vertical padding: padding, line height and border are three numbers a control
+  picks for itself, and two controls only agree by coincidence.
+- **`md` is every control's default**, so a `Button`, an `Input` and a `Select` given no size are
+  one height. `Button`, `Input`, `Select` and `TimeRangePicker` take any step; `FilterBar` and
+  `Pagination` take their container's.
+- **A row picks one step.** Two steps on one line cannot align, and the check says so.
+- **A label beside a control sits on its centre line** — `labelPlacement="beside"` on `Input` and
+  `Select`. In a stacked form the label stays above, the row bottom-aligns, and the controls, being
+  one height, share a centre anyway.
+- **Marks keep their own size and centre on the line**: a `Badge`, a `Tag`, a `Checkbox` or a
+  `Switch` beside controls is not stretched to their height.
+- `md` is 40px, under WCAG 2.5.5's 44px. A surface a finger uses takes `lg` or `icon-lg`.
+
+**The container owns the row, not the controls in it** — see
+[`docs/adr/0012`](./docs/adr/0012-the-container-owns-composition.md). Declare the step once, on
+the row, and tell no control its size; a control's `size` is an override.
+
+| Primitive | Owns | Reach for it for |
+|---|---|---|
+| `Inline` | a row: step, gap, alignment, wrapping | a filter row, a form row, marks in a sentence |
+| `Stack` | a column: step, gap | a stacked form, a column of rows |
+| `Toolbar` | leading and trailing clusters on one line, wrapping on a phone | a panel or page header, a row of actions |
+
+- `controlSize` on a primitive (or `data-control-size` on any element) sets the step for
+  everything inside, down to the nearest container that declares another.
+- **Gaps are the step's**: `xs` 4px, `sm` 8px, `md` 12px, `lg` 16px. A row of `sm` controls is 8px
+  apart unless it says another step.
+- **Align on what lines up**: `center` for controls (the default), `baseline` for a badge or tag in
+  running text, `field` for a form row whose labels sit above (an unlabelled submit drops one
+  label line, and helper or error text never moves a neighbour).
+- Layout only: a primitive draws no frame, ground, shadow or weight. The molecule still decides
+  how loud it is.
+
+`Foundations/Control Rows` renders every step in the rows controls most often share, on both
+Levels, and the `Control rows` check measures each in a browser: one height, one centre, one type
+size per line, to half a pixel.
+
 ## 7. Type
 
 | Role | Stack |
 |---|---|
-| Display | Space Grotesk → Inter → symbols → sans-serif |
-| Body | Inter → symbols → system sans |
+| Display | Barlow → symbols → sans-serif |
+| Body | Barlow → symbols → system sans |
 | Mono | IBM Plex Mono → symbols → Courier New |
 | Pixel | VT323 → symbols → monospace |
 
@@ -220,16 +286,17 @@ fails first, because they are mostly small, dense, scanned text.
 
 | Face | Use it for | Never for |
 |---|---|---|
-| **Body** (Inter) | Everything people read or scan: running text, labels, descriptions, table headers and cells, captions, notes, buttons, nav | — it is the default; reach for it first |
-| **Display** (Space Grotesk) | Headings. Uppercase only at title scale | small labels, body copy |
+| **Body** (Barlow) | Everything people read or scan: running text, labels, descriptions, table headers and cells, captions, notes, buttons, nav | — it is the default; reach for it first |
+| **Display** (Barlow, bold) | Headings. Uppercase only at title scale | small labels, body copy |
 | **Mono** (IBM Plex Mono) | Large and bold: stat values, a hero label, step numbers. And real code, paths, hashes and commands, inline or in blocks | running text, captions, table cells, kickers, form controls, anything small and dense |
 | **Pixel** (VT323) | A single decorative mark on a neon surface | anything that has to be read |
 
-**Brackets are a budget of one or two per page.** The page or app title, and at most the one
-primary action. Never section headings, table headers, tags, badges or nav items: a bracket on
-every heading is no longer a mark, it is noise, and the page reads as a costume.
+**No terminal marks.** Components do not draw `[ ]`, `>` or `//` round their own text. The marks
+were the voice of a terminal, and once capitals and heavy frames went they read as a costume.
+`bracketed` and `BracketText` remain for a page whose subject is a terminal, and are off by
+default.
 
-When a design feels too plain without them, the fix is the form — a heavier border, an offset
+When a design feels too plain, the fix is the form — a heavier border, an offset
 shadow in the section's accent, a sunken well — not another bracket or another mono label.
 
 **Geometry and time are the second axis, and they are declared.** A Level varies colour and is
@@ -240,7 +307,7 @@ varies on both axes.
 
 `theme.css` carries exactly one, the web Medium: `--ds-space-*`, `--ds-type-*`,
 `--ds-leading-*`, `--ds-weight-*`, `--ds-stroke-*`, `--ds-elev-*`, `--ds-radius-*`,
-`--ds-duration-*`, `--ds-ease`, `--ds-layer-*` and `--ds-focus-*`. The prefixes deliberately
+`--ds-duration-*`, `--ds-ease`, `--ds-layer-*`, `--ds-focus-*` and `--ds-control-*`. The prefixes deliberately
 do not collide with the colour ones: `--ds-text-primary` is an ink, `--ds-type-body` is a size.
 
 `video` is **not** the web scaled — its type steps are its own, and its motion is measured in
@@ -250,9 +317,9 @@ whole frames because a fractional frame lands a render mid-transition. See
 **The contrast floor is Medium-keyed too**, which is the part most easily got wrong: colour
 values do not vary by Medium, but the floors they must clear do. `pnpm check:contrast` defaults
 to the web floors; `--medium=video` and `--medium=graphic` enforce the stricter 7:1 frame floors
-and report **43 of 296 pairs below minimum**. That is deliberate, not a regression — no video or
+and report **51 of 300 pairs below minimum**. That is deliberate, not a regression — no video or
 graphic artifact is emitted yet, and only the `web` run gates CI. If palette values ever move,
-those 43 are the number that moves first.
+those 51 are the number that moves first.
 
 ## 8. Motion
 
@@ -263,7 +330,7 @@ one reads as wrong in exactly the way a rounded corner does.
 |---|---|
 | Zero radius, nothing blurred | **Steps, it does not glide.** A loop advances in discrete steps, as a cursor jumps cell to cell or a pen moves point to point. An eased or continuous loop is the soft shadow of time. |
 | Edges are drawn, not implied | **The moving part is a drawn mark**: a lit cell, an inked side, a hatched quarter. Never a gradient sweep, a shimmer or a cross-fade. |
-| Mono and brackets are spent rarely | **Motion is a budget: one live mark per region.** A group header, a working line, a pending button. Rows in it hold their first frame still, and their elapsed time is what moves. |
+| Mono is spent rarely | **Motion is a budget: one live mark per region.** A group header, a working line, a pending button. Rows in it hold their first frame still, and their elapsed time is what moves. |
 | Offsets sit beside, not under | **Motion moves the mark, never the layout.** An animated mark has a fixed box, and nothing beside it shifts by a pixel. |
 | Two themes, each drawn on its own | **One clock, two drawings.** The box, the steps and the period belong to the Medium and are the same on both Levels. Only how a step is drawn belongs to the Level ([`docs/adr/0007`](./docs/adr/0007-drawing-varies-by-level.md)). |
 | Contrast is arithmetic | **Time is declared.** A period is a whole multiple of the Medium's `considered`, and a component takes `now` as a prop rather than reading the clock, so a story, a snapshot or a video frame is a function of its inputs. |
@@ -321,7 +388,7 @@ every view.
   need you is the number in `intent.warning`.
 - **Time and money sit together**, `duration · cost`, in tabular figures. Mono only at stat
   scale, per §7.
-- **Identifiers are mono, descriptions are Inter.** A tool name or a model id is real code; the
+- **Identifiers are mono, descriptions are Barlow.** A tool name or a model id is real code; the
   sentence saying what it did is prose.
 - **A payload lives behind a disclosure, in a `surface.sunken` well**, capped with a plain
   "Show all (N lines)" and never faded out.
@@ -332,16 +399,17 @@ every view.
 ## 10. Voice
 
 Terse. Technical. Lowercase in code contexts, `UPPERCASE_SNAKE` for the rare terminal-flavoured
-label. Plain section headings; brackets are spent per §7. No exclamation marks, no marketing
+label. Plain section headings; no brackets (§7). No exclamation marks, no marketing
 adjectives, no "seamlessly" or "effortlessly". A control says exactly what happens: `PUBLISH`, then `PUBLISHED`.
 
 ## 11. If you are an agent building something on this brand
 
 1. Read the token files, not this prose, for values — `tokens/palette.<theme>.tokens.json`.
 2. Address Roles. If you find yourself writing a hue name in a component, stop.
-3. Zero radius, hard offset shadows, 2px borders.
-4. Set text in Inter. Monospace only large and bold, or for real code; brackets on one or two
-   marks per page at most. If a dashboard is mostly mono labels in brackets, it is wrong.
+3. Zero radius, 2px borders. Hard offset shadows on the few strong things only: quiet is the
+   default (§6, emphasis is a budget).
+4. Set text in Barlow. Monospace only large and bold, or for real code. No brackets, `>` or `//`
+   round labels. If a dashboard is mostly mono labels, it is wrong.
 5. Both themes, always. Test `sketch`; it is the one that breaks.
 6. Never use pure black as a page ground. `surface.base` is `#121316` on dark, and the darkest
    declared value anywhere is `#0c0d0f`.
@@ -351,3 +419,6 @@ adjectives, no "seamlessly" or "effortlessly". A control says exactly what happe
    wrong. If a loop glides or fades, it is wrong.
 9. Agent state is a word and a shape before it is a colour: `running`, `done`, `needs you`,
    `failed`.
+10. Controls on one line take one step of the control scale (§6), declared on the row
+    (`Inline`, `Toolbar`), not on each control. If a button, a field and a select beside each
+    other are three heights, a size is mixed or the row was written by hand.

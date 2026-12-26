@@ -1,6 +1,8 @@
 'use client';
 
-import { forwardRef, useCallback, useEffect, useId, useMemo, useRef, useState, type HTMLAttributes, type KeyboardEvent } from 'react';
+import { forwardRef, useCallback, useId, useMemo, useState, type HTMLAttributes, type KeyboardEvent } from 'react';
+import { useControllableState } from '../hooks/useControllableState';
+import { useRovingFocus } from '../hooks/useRovingFocus';
 import { cn, recipe } from '../lib/recipe';
 import {
   formatServiceCount,
@@ -18,27 +20,27 @@ import {
 import { formatTraceDuration, type TraceSpanInput } from '../lib/trace';
 
 /** Geometry in SVG user units. The SVG scales uniformly, so these are proportions. */
-const NODE_WIDTH = 176;
-const NODE_HEIGHT = 64;
-const COLUMN_GAP = 136;
+const NODE_WIDTH = 200;
+const NODE_HEIGHT = 70;
+const COLUMN_GAP = 160;
 const ROW_GAP = 28;
 const PAD = 16;
-/** Edge label: 10-unit monospace, so a character is about 6 units wide. */
-const LABEL_CHAR = 6.1;
-const LABEL_HEIGHT = 14;
+/** Edge label: 13-unit Barlow, so a character is about 6.6 units wide. */
+const LABEL_CHAR = 6.6;
+const LABEL_HEIGHT = 17;
 const DIM = 0.25;
 
 const serviceMap = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col gap-3 font-mono text-sm text-content-primary lg:flex-row lg:items-start',
+    root: 'flex min-w-0 flex-col gap-3 font-sans tabular-nums text-sm text-content-primary lg:flex-row lg:items-start',
     canvas: 'block h-auto w-full min-w-0 flex-1 overflow-visible',
     node: 'cursor-pointer',
     name: 'fill-content-primary text-[13px] font-bold',
-    kind: 'fill-content-muted text-[10px] uppercase tracking-wider',
-    stats: 'fill-content-secondary text-[11px]',
-    latency: 'fill-content-muted text-[10px]',
-    label: 'fill-content-secondary text-[10px]',
-    details: 'flex w-full shrink-0 flex-col gap-3 border-2 border-edge-strong bg-surface-raised p-3 lg:w-72',
+    kind: 'fill-content-muted text-[13px] uppercase tracking-wider',
+    stats: 'fill-content-secondary text-[13px]',
+    latency: 'fill-content-muted text-[13px]',
+    label: 'fill-content-secondary text-[13px]',
+    details: 'flex w-full shrink-0 flex-col gap-3 border-2 border-edge-default strong:border-edge-strong bg-surface-raised p-3 lg:w-72',
     heading: 'flex items-baseline justify-between gap-2 font-bold',
     stat: 'grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs',
     term: 'text-content-muted',
@@ -94,17 +96,6 @@ function describeNode(node: ServiceNode, inbound: number, outbound: number, over
     `called by ${plural(inbound, 'service')}`,
     `calls ${plural(outbound, 'service')}`,
   ].join(', ');
-}
-
-/** A value that is controlled when the prop is defined, and owned here otherwise. */
-function useControllable<T>(value: T | undefined, initial: T, onChange?: (next: T) => void): [T, (next: T) => void] {
-  const [owned, setOwned] = useState(initial);
-  const current = value === undefined ? owned : value;
-  const set = useCallback((next: T) => {
-    if (value === undefined) setOwned(next);
-    onChange?.(next);
-  }, [value, onChange]);
-  return [current, set];
 }
 
 interface Box { x: number; y: number; width: number; height: number }
@@ -192,7 +183,7 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
   const outboundOf = useCallback((id: string) => graph.edges.filter((edge) => edge.from === id && edge.to !== id), [graph]);
   const over = useCallback((node: ServiceNode) => rate(node.errors, node.requests) > errorThreshold, [errorThreshold]);
 
-  const [selectedRaw, setSelectedId] = useControllable<string | null>(selectedProp, defaultSelectedId, onSelectedChange);
+  const [selectedRaw, setSelectedId] = useControllableState<string | null>(selectedProp, defaultSelectedId, onSelectedChange);
   const selectedId = selectedRaw !== null && placedById.has(selectedRaw) ? selectedRaw : null;
   const neighbourhood = useMemo(() => {
     if (!selectedId) return null;
@@ -205,22 +196,9 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
   }, [graph, selectedId]);
 
   // Roving tabindex over the boxes, in layer order.
-  const [activeId, setActiveId] = useState<string | null>(null);
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [hoveredEdge, setHoveredEdge] = useState<string | null>(null);
-  const focusId = activeId && placedById.has(activeId) ? activeId : (selectedId ?? layout.nodes[0]?.id ?? null);
-  const nodeRefs = useRef(new Map<string, SVGGElement>());
-  const pendingFocus = useRef(false);
-  useEffect(() => {
-    if (!pendingFocus.current || !focusId) return;
-    pendingFocus.current = false;
-    nodeRefs.current.get(focusId)?.focus();
-  }, [focusId]);
-  const moveTo = (id: string | undefined) => {
-    if (!id) return;
-    pendingFocus.current = true;
-    setActiveId(id);
-  };
+  const { tabStop, moveTo, itemProps } = useRovingFocus<SVGGElement>((activeId) => activeId !== null && placedById.has(activeId) ? activeId : (selectedId ?? layout.nodes[0]?.id ?? null));
 
   const layerNodes = useMemo(() => {
     const layers: ServiceGraphLayoutNode[][] = Array.from({ length: layout.layers }, () => []);
@@ -375,10 +353,12 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
               const dimmed = neighbourhood !== null && !neighbourhood.has(placed.id);
               const inbound = inboundOf(placed.id).length;
               const outbound = outboundOf(placed.id).length;
+              const roving = itemProps(placed.id);
               return (
                 <g
                   key={placed.id}
-                  ref={(element) => { if (element) nodeRefs.current.set(placed.id, element); else nodeRefs.current.delete(placed.id); }}
+                  {...roving}
+                  tabIndex={placed.id === tabStop ? 0 : -1}
                   data-slot="service-map-node"
                   data-service={placed.id}
                   data-kind={kind}
@@ -387,12 +367,11 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
                   role="button"
                   aria-pressed={isSelected}
                   aria-label={describeNode(node, inbound, outbound, flaggedNode)}
-                  tabIndex={placed.id === focusId ? 0 : -1}
                   transform={`translate(${placed.x} ${placed.y})`}
                   opacity={dimmed ? DIM : undefined}
                   className={styles.node()}
-                  onFocus={() => { setActiveId(placed.id); setFocusedId(placed.id); }}
-                  onBlur={() => setFocusedId((current) => (current === placed.id ? null : current))}
+                  onFocus={(event) => { roving.onFocus(event); setFocusedId(placed.id); }}
+                  onBlur={(event) => { roving.onBlur(event); setFocusedId((current) => (current === placed.id ? null : current)); }}
                   onClick={() => setSelectedId(placed.id)}
                   onKeyDown={(event) => onKeyDown(event, placed)}
                 >
@@ -409,16 +388,16 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
                   />
                   <text x={10} y={22} className={styles.name()}>{truncate(placed.id, nameChars)}</text>
                   <text x={NODE_WIDTH - 10} y={21} textAnchor="end" className={styles.kind()}>{KIND_LABEL[kind]}</text>
-                  <text x={10} y={41} className={styles.stats()}>
+                  <text x={10} y={42} className={styles.stats()}>
                     {plural(node.requests, 'req', 'req')} · <tspan className={flaggedNode ? 'fill-intent-danger' : undefined}>{formatServiceErrorRate(node.errors, node.requests)} err</tspan>
                   </text>
-                  <text x={10} y={56} className={styles.latency()}>
+                  <text x={10} y={60} className={styles.latency()}>
                     avg {formatTraceDuration(node.avgDuration)}{node.p95Duration !== undefined ? ` · p95 ${formatTraceDuration(node.p95Duration)}` : ''}
                   </text>
                   {flaggedNode ? (
                     <g data-part="danger-badge" transform={`translate(${NODE_WIDTH} 0)`}>
                       <circle r={9} className="fill-intent-danger" />
-                      <text y={4} textAnchor="middle" className="fill-content-inverse text-[12px] font-bold">!</text>
+                      <text y={4} textAnchor="middle" className="fill-content-inverse text-[13px] font-bold">!</text>
                     </g>
                   ) : null}
                 </g>
@@ -443,7 +422,7 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
               return (
                 <g key={key} data-slot="service-map-edge-label" transform={`translate(${mid.x} ${mid.y})`} opacity={selectedId !== null && !touches(selectedId) ? DIM : undefined}>
                   <rect x={-width / 2} y={-LABEL_HEIGHT / 2} width={width} height={LABEL_HEIGHT} rx={2} className="fill-surface-base" />
-                  <text y={3.5} textAnchor="middle" className={cn(styles.label(), edge.errors > 0 && 'fill-intent-danger')}>{text}</text>
+                  <text y={4.5} textAnchor="middle" className={cn(styles.label(), edge.errors > 0 && 'fill-intent-danger')}>{text}</text>
                 </g>
               );
             })}

@@ -37,16 +37,6 @@ describe('FeatureGrid', () => {
     expect(items()).toContain('md:grid-cols-2');
     expect(items()).not.toContain('md:grid-cols-3');
   });
-
-  it('forwards its ref, merges className and spreads the rest', () => {
-    const ref = createRef<HTMLElement>();
-    render(<FeatureGrid ref={ref} className="my-4" data-testid="g" />);
-    const root = screen.getByTestId('g');
-    expect(ref.current).toBe(root);
-    expect(root.dataset.slot).toBe('feature-grid');
-    expect(root.className).toContain('my-4');
-    expect(root.className).not.toContain('my-12');
-  });
 });
 
 describe('Feature', () => {

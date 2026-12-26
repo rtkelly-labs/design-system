@@ -45,22 +45,22 @@ const ICON_MAP = {
  *   authorName="RYAN KELLY"
  *   authorRole="STAFF ENGINEER"
  *   bio="Distributed systems engineer building retro-brutalist tooling."
- *   links={[{ label: 'GITHUB', href: 'https://github.com/rtkelly13', icon: 'code' }]}
+ *   links={[{ label: 'GitHub', href: 'https://github.com/rtkelly13', icon: 'code' }]}
  * />
  * ```
  */
 export const ColophonCard = forwardRef<HTMLElement, ColophonCardProps>(
   function ColophonCard(
     {
-      authorName = 'RYAN KELLY',
+      authorName = 'Ryan Kelly',
       authorRole = 'STAFF ENGINEER // DISTRIBUTED SYSTEMS & TOOLING',
       bio = 'I build high-throughput data engines, compiler extensions, and retro-brutalist developer tooling.',
       sectionMarker = '§',
       links = [
-        { label: 'GITHUB', href: 'https://github.com/rtkelly13', icon: 'code' },
-        { label: 'BLOG', href: 'https://ryankelly.dev', icon: 'globe' },
-        { label: 'SHARE', href: 'https://twitter.com', icon: 'share' },
-        { label: 'RSS FEED', href: '/feed.xml', icon: 'rss' },
+        { label: 'GitHub', href: 'https://github.com/rtkelly13', icon: 'code' },
+        { label: 'Blog', href: 'https://ryankelly.dev', icon: 'globe' },
+        { label: 'Share', href: 'https://twitter.com', icon: 'share' },
+        { label: 'RSS feed', href: '/feed.xml', icon: 'rss' },
       ],
       className,
       ...props
@@ -72,7 +72,7 @@ export const ColophonCard = forwardRef<HTMLElement, ColophonCardProps>(
         ref={ref}
         data-slot="colophon-card"
         className={cn(
-          'border-2 border-edge-strong bg-surface-base font-mono text-content-primary p-6 shadow-hard-md relative overflow-hidden',
+          'border-2 border-edge-default strong:border-edge-strong bg-surface-base font-sans text-content-primary p-6 strong:shadow-hard-md relative overflow-hidden',
           className,
         )}
         {...props}
@@ -90,7 +90,7 @@ export const ColophonCard = forwardRef<HTMLElement, ColophonCardProps>(
           {/* Section glyph marker box */}
           <div
             data-slot="colophon-card-marker"
-            className="w-12 h-12 shrink-0 border-2 border-accent-primary bg-surface-raised flex items-center justify-center text-accent-primary font-black text-2xl shadow-hard-sm"
+            className="w-12 h-12 shrink-0 border-2 border-accent-primary bg-surface-raised flex items-center justify-center text-accent-primary font-black text-2xl strong:shadow-hard-sm"
           >
             {sectionMarker}
           </div>
@@ -101,7 +101,7 @@ export const ColophonCard = forwardRef<HTMLElement, ColophonCardProps>(
               <div className="flex items-center gap-2">
                 <h4
                   data-slot="colophon-card-name"
-                  className="text-sm font-black tracking-widest text-content-primary uppercase"
+                  className="text-sm font-black text-content-primary"
                 >
                   {authorName}
                 </h4>
@@ -136,7 +136,7 @@ export const ColophonCard = forwardRef<HTMLElement, ColophonCardProps>(
                       href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group inline-flex items-center gap-1.5 px-3 py-1.5 border border-edge-default bg-surface-raised text-xs font-bold text-content-primary hover:bg-surface-overlay hover:text-content-inverse hover:border-edge-strong transition-all shadow-hard-sm hover:-translate-x-0.5 hover:-translate-y-0.5"
+                      className="group inline-flex items-center gap-1.5 px-3 py-1.5 border border-edge-default bg-surface-raised text-xs font-bold text-content-primary hover:bg-surface-overlay hover:text-content-inverse hover:border-edge-strong transition-all strong:shadow-hard-sm hover:-translate-x-0.5 hover:-translate-y-0.5"
                     >
                       <Icon size={12} className="group-hover:stroke-[2.5]" />
                       <span>{link.label}</span>

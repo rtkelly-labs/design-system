@@ -2,7 +2,7 @@
 
 The foundational visual design system for **ryankelly.dev** and every personal surface that has
 to look like it. Built around a **brutalist / neon-terminal** aesthetic: hard edges, zero
-border-radius, offset shadows, and two themes — `midnight`, neon on blue-black, and `sketch`,
+border-radius, offset shadows, and two themes — `midnight`, coloured chalk on slate, and `sketch`,
 warm paper and pen ink.
 
 ## This is a multi-surface system, and that is the foundational decision
@@ -66,7 +66,8 @@ Use `ActivityGrid` for dated counts such as commits or blog posts, and
 `GanttChart` for work with start and end dates. `FlowDiagram`, `TreeDiagram`,
 `ChangeSummary`, and `BeforeAfter` cover relationships and comparisons.
 `SwatchCompare`, `TokenTable`, and `MetricStrip` are measured comparisons, and
-`TermGrid` is a glossary. `Decision` is a standalone documentation block, not a
+`TermGrid` is a glossary. `TypeSpecimen` shows every type role as it is drawn
+where you put it. `Decision` is a standalone documentation block, not a
 figure renderer. `Steps` and `Terminal` remain documentation blocks. See
 [ADR 0006](./docs/adr/0006-document-visual-taxonomy.md) for the naming rules.
 

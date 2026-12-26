@@ -12,7 +12,7 @@ import { recipe } from '../../lib/recipe';
  * rules of its own.
  *
  * The recipe below is the **delta** between the plugin's defaults and this
- * system: display headings in uppercase, rules under h1 and h2, hard-edged code
+ * system: display headings, the first in capitals, rules under h1 and h2, hard-edged code
  * chips, mono tables, square list markers. Element modifiers (`prose-h1:`,
  * `prose-table:`) are the plugin's own mechanism for exactly this, so the
  * styling lives on the element as utilities and no descendant CSS is authored.
@@ -38,10 +38,10 @@ const prose = recipe({
     /** The house style. Off only for a preview that wants plugin defaults. */
     brutalist: {
       true: [
-        // Headings: display face, uppercase, heavy — and a hierarchy of rules
+        // Headings: display face, heavy, the h1 alone in capitals — and a hierarchy of rules
         // rather than a hierarchy of sizes alone.
-        'prose-headings:font-display prose-headings:font-extrabold prose-headings:uppercase prose-headings:tracking-[0.01em]',
-        'prose-h1:border-b-4 prose-h1:border-double prose-h1:border-edge-strong prose-h1:pb-3',
+        'prose-headings:font-display prose-headings:font-extrabold',
+        'prose-h1:uppercase prose-h1:border-b-4 prose-h1:border-double prose-h1:border-edge-strong prose-h1:pb-3',
         'prose-h2:border-b-2 prose-h2:border-solid prose-h2:border-edge-strong prose-h2:pb-1.5',
         'prose-h3:text-accent-primary prose-h4:text-accent-secondary',
 
@@ -53,22 +53,23 @@ const prose = recipe({
         // Square markers, native rather than drawn: `list-[square]` is a real
         // marker, so it takes --tw-prose-bullets and needs no ::before.
         'prose-ul:list-[square]',
-        'prose-ol:marker:font-mono prose-ol:marker:font-bold',
+        'prose-ol:marker:font-sans prose-ol:marker:font-bold',
 
         // Inline code as a hard-edged chip. `pre > code` is untouched — the code
         // block owns that.
         'prose-code:border prose-code:border-edge-default prose-code:bg-surface-raised',
         'prose-code:px-[0.35rem] prose-code:py-[0.1rem] prose-code:before:content-none prose-code:after:content-none',
 
-        'prose-blockquote:border-l-4 prose-blockquote:bg-surface-raised prose-blockquote:px-5 prose-blockquote:py-3',
+        'prose-blockquote:border-l-4 prose-blockquote:bg-surface-raised prose-blockquote:px-5 prose-blockquote:py-3 [&_blockquote>:first-child]:mt-0 [&_blockquote>:last-child]:mb-0',
         'prose-hr:border-t-2 prose-hr:border-dashed prose-hr:opacity-50',
         'prose-img:border-2 prose-img:border-edge-strong',
         'prose-kbd:border-2 prose-kbd:border-edge-strong prose-kbd:shadow-hard-sm',
 
         // Tables are data, so they read in mono at a tighter size, with every
-        // cell ruled rather than only the header.
-        'prose-table:border-2 prose-table:border-edge-strong prose-table:font-mono prose-table:text-[0.85rem]',
-        'prose-thead:bg-surface-raised',
+        // cell ruled rather than only the header. The plugin sets the outer cells
+        // flush, which suits a table with no box; in this one they need the room.
+        'prose-table:border-2 prose-table:border-edge-strong prose-table:font-sans prose-table:tabular-nums prose-table:text-[0.85rem]',
+        'prose-thead:bg-surface-raised prose-th:px-3 prose-th:py-2 prose-td:px-3',
         'prose-th:border-2 prose-th:border-edge-strong prose-th:uppercase prose-th:tracking-[0.04em] prose-th:text-accent-primary',
         'prose-td:border-2 prose-td:border-edge-default prose-td:align-top',
       ],

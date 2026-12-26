@@ -191,7 +191,7 @@ describe('Tabs', () => {
   });
 
   it('marks selection with a fill or an edge, never a surface swap', () => {
-    for (const variant of ['merged', 'underline', 'segmented'] as const) {
+    for (const variant of ['merged', 'underline', 'segmented', 'editor'] as const) {
       const { unmount } = render(
         <Tabs defaultValue="a" variant={variant}>
           <TabsList label={variant}>
@@ -206,7 +206,8 @@ describe('Tabs', () => {
       const classes = active.className;
       const device =
         classes.includes('bg-[var(--tabs-accent)]') ||
-        classes.includes('border-b-[var(--tabs-accent)]');
+        classes.includes('border-b-[var(--tabs-accent)]') ||
+        classes.includes('border-t-[var(--tabs-accent)]');
       expect(device, `${variant} selected tab carries the accent`).toBe(true);
       expect(classes.includes('bg-surface-raised'), `${variant} never selects by surface`).toBe(
         false,
@@ -266,7 +267,8 @@ describe('Tabs', () => {
     );
     const monoTab = screen.getByRole('tab');
     expect(monoTab.className).toContain('font-mono');
-    expect(monoTab.className).toContain('uppercase');
+    // A tab is chosen, so it is in sentence case in both faces (ADR 0015).
+    expect(monoTab.className).not.toContain('uppercase');
   });
 
   it('refuses to render a part outside a Tabs', () => {
@@ -355,5 +357,193 @@ describe('Tabs', () => {
     );
     const list = screen.getByRole('tablist', { name: 'Settings' });
     expect(list.parentElement?.getAttribute('aria-labelledby')).toBeNull();
+  });
+});
+
+describe('TabsList actions', () => {
+  it('renders actions at the strip end, outside the tablist and its tab order', () => {
+    const { container } = render(
+      <Tabs defaultValue="a" variant="underline">
+        <TabsList label="Panel" actions={<button type="button">Close panel</button>}>
+          <TabsTab value="a">A</TabsTab>
+        </TabsList>
+      </Tabs>,
+    );
+    const actions = container.querySelector('[data-slot="tabs-actions"]');
+    expect(actions).not.toBeNull();
+    expect(within(actions as HTMLElement).getByRole('button', { name: 'Close panel' })).toBeTruthy();
+    expect(within(screen.getByRole('tablist')).queryByRole('button', { name: 'Close panel' })).toBeNull();
+  });
+
+  it('draws the underline strip as one rule, not a frame', () => {
+    const { container } = render(
+      <Tabs defaultValue="a" variant="underline">
+        <TabsList label="Panel"><TabsTab value="a">A</TabsTab></TabsList>
+      </Tabs>,
+    );
+    const strip = (container.querySelector('[data-slot="tabs-list"]') as HTMLElement).className.split(/\s+/);
+    expect(strip).toContain('border-0');
+    expect(strip).toContain('border-b');
+  });
+});
+
+describe('the editor variant', () => {
+  it('opens the selected tab into its content: the content ground, a 1px accent top, regular weight', () => {
+    render(
+      <Tabs defaultValue="a" variant="editor">
+        <TabsList label="Open editors">
+          <TabsTab value="a">a.ts</TabsTab>
+          <TabsTab value="b">b.ts</TabsTab>
+        </TabsList>
+      </Tabs>,
+    );
+    const [a, b] = screen.getAllByRole('tab').map((t) => t.className.split(/\s+/));
+    expect(a).toEqual(expect.arrayContaining(['bg-surface-base', 'border-t', 'border-t-[var(--tabs-accent)]', 'font-normal']));
+    expect(a).not.toContain('font-semibold');
+    expect(b).toContain('border-t-transparent');
+    expect(b).not.toContain('bg-surface-base');
+  });
+
+  it('draws one subtle rule under the strip, not a frame', () => {
+    const { container } = render(
+      <Tabs defaultValue="a" variant="editor">
+        <TabsList label="Panel"><TabsTab value="a">A</TabsTab></TabsList>
+      </Tabs>,
+    );
+    const strip = (container.querySelector('[data-slot="tabs-list"]') as HTMLElement).className.split(/\s+/);
+    expect(strip).toEqual(expect.arrayContaining(['border-0', 'border-b', 'border-edge-subtle']));
+  });
+});
+
+describe('a closable tab', () => {
+  function Files({ onClose = vi.fn(), dirty = false }: { onClose?: () => void; dirty?: boolean }) {
+    return (
+      <Tabs defaultValue="a" variant="editor">
+        <TabsList label="Open editors">
+          <TabsTab value="a" onClose={onClose} dirty={dirty} closeLabel="Close a.ts">a.ts</TabsTab>
+          <TabsTab value="b">b.ts</TabsTab>
+        </TabsList>
+      </Tabs>
+    );
+  }
+
+  it('puts the close button beside the tab, never inside it, out of the tab order and hidden from assistive technology', () => {
+    const { container } = render(<Files />);
+    const tab = screen.getByRole('tab', { name: 'a.ts' });
+    const close = container.querySelector('[data-slot="tabs-close"]') as HTMLButtonElement;
+    expect(close).not.toBeNull();
+    expect(tab.contains(close)).toBe(false);
+    expect(close.tabIndex).toBe(-1);
+    expect(close.getAttribute('aria-hidden')).toBe('true');
+    expect(close.title).toBe('Close a.ts');
+    expect(tab.getAttribute('aria-keyshortcuts')).toBe('Delete');
+  });
+
+  it('closes on a click without selecting, and on Delete from the focused tab', () => {
+    const onClose = vi.fn();
+    const { container } = render(<Files onClose={onClose} />);
+    fireEvent.click(container.querySelector('[data-slot="tabs-close"]') as HTMLElement);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'a.ts' }), { key: 'Delete' });
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it('hands focus to the next tab before Delete closes the focused one', () => {
+    render(<Files />);
+    const tab = screen.getByRole('tab', { name: 'a.ts' });
+    tab.focus();
+    fireEvent.keyDown(tab, { key: 'Delete' });
+    expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'b.ts' }));
+  });
+
+  it('stacks the close button above a selected merged tab, which is raised on an opaque fill', () => {
+    const { container } = render(
+      <Tabs defaultValue="a">
+        <TabsList label="Open files">
+          <TabsTab value="a" onClose={vi.fn()} closeLabel="Close a.ts">a.ts</TabsTab>
+        </TabsList>
+      </Tabs>,
+    );
+    const close = (container.querySelector('[data-slot="tabs-close"]') as HTMLElement).className.split(/\s+/);
+    expect(screen.getByRole('tab', { name: 'a.ts' }).className.split(/\s+/)).toContain('z-10');
+    expect(close).toContain('z-20');
+  });
+
+  it('leaves a tab without onClose unwrapped and inert on Delete', () => {
+    const { container } = render(<Files />);
+    const plain = screen.getByRole('tab', { name: 'b.ts' });
+    expect(plain.parentElement?.getAttribute('data-slot')).not.toBe('tabs-tab-frame');
+    expect(plain.hasAttribute('aria-keyshortcuts')).toBe(false);
+    expect(container.querySelectorAll('[data-slot="tabs-close"]')).toHaveLength(1);
+  });
+
+  it('marks unsaved changes in the close slot and in the name, in content ink rather than warning', () => {
+    const { container } = render(<Files dirty />);
+    const mark = container.querySelector('[data-slot="tabs-dirty"]') as HTMLElement;
+    expect(mark).not.toBeNull();
+    expect(mark.className).toContain('bg-content-primary');
+    expect(mark.className).not.toMatch(/intent-warning/);
+    expect(screen.getByRole('tab', { name: 'a.ts, unsaved changes' })).toBeTruthy();
+  });
+
+  it('says unsaved changes when the caller names the tab, which replaces its text', () => {
+    render(
+      <>
+        <span id="readme-name">README, root</span>
+        <Tabs defaultValue="a" variant="editor">
+          <TabsList label="Open editors">
+            <TabsTab value="a" dirty aria-label="a.ts, src">a.ts</TabsTab>
+            <TabsTab value="b" dirty aria-labelledby="readme-name">README</TabsTab>
+            <TabsTab value="c" aria-label="c.ts, src">c.ts</TabsTab>
+          </TabsList>
+        </Tabs>
+      </>,
+    );
+    expect(screen.getByRole('tab', { name: 'a.ts, src, unsaved changes' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /^README, root ?, unsaved changes$/ })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'c.ts, src' })).toBeTruthy();
+  });
+
+  it('gives assistive technology a named close for the selected tab, outside the tablist and the tab order', () => {
+    const onClose = vi.fn();
+    render(<Files onClose={onClose} />);
+    const close = screen.getByRole('button', { name: 'Close a.ts' });
+    // A tablist may own only tabs, so the button a screen reader or voice control finds is beside it.
+    expect(screen.getByRole('tablist').contains(close)).toBe(false);
+    expect(close.tabIndex).toBe(-1);
+    fireEvent.click(close);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'b.ts' }));
+  });
+
+  it('names that close after the tab when closeLabel is not given, and follows the selection', () => {
+    render(
+      <Tabs defaultValue="a" variant="editor">
+        <TabsList label="Open editors">
+          <TabsTab value="a" onClose={vi.fn()}>a.ts</TabsTab>
+          <TabsTab value="b" onClose={vi.fn()}>b.ts</TabsTab>
+          <TabsTab value="c">c.ts</TabsTab>
+        </TabsList>
+      </Tabs>,
+    );
+    expect(screen.getAllByRole('button').map((b) => b.getAttribute('data-slot'))).toEqual(['tabs-close-action']);
+    expect(screen.getByRole('button', { name: 'Close a.ts' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'b.ts' }));
+    expect(screen.getByRole('button', { name: 'Close b.ts' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'c.ts' }));
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+});
+
+describe('segmented tabs on the control scale', () => {
+  it('take the control step for type as well as height, over the font setting', () => {
+    render(
+      <Tabs defaultValue="a" variant="segmented" font="mono">
+        <TabsList label="View"><TabsTab value="a">A</TabsTab></TabsList>
+      </Tabs>,
+    );
+    const tokens = screen.getByRole('tab', { name: 'A' }).className.split(/\s+/);
+    expect(tokens).toContain('text-control');
+    expect(tokens).not.toContain('text-xs');
   });
 });

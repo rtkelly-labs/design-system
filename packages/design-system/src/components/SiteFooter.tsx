@@ -26,12 +26,12 @@ export interface SiteFooterProps
 
 const siteFooter = recipe({
   slots: {
-    root: 'border-t-4 border-edge-strong bg-surface-raised font-mono text-content-primary print:hidden',
+    root: 'border-t-4 border-edge-strong bg-surface-raised font-sans text-content-primary print:hidden',
     body: 'mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8 md:flex-row md:justify-between md:px-6',
     lead: 'max-w-sm text-sm leading-relaxed',
     nav: 'flex flex-wrap gap-x-12 gap-y-6',
     meta: 'border-t-2 border-edge-strong',
-    metaInner: 'mx-auto max-w-6xl px-4 py-4 text-xs uppercase tracking-wide text-content-secondary md:px-6',
+    metaInner: 'mx-auto max-w-6xl px-4 py-4 text-xs text-content-secondary md:px-6',
   },
 });
 

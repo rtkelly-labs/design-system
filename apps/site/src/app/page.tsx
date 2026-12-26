@@ -18,18 +18,15 @@ export default function Home() {
       <div className="mx-auto max-w-6xl px-4 md:px-6">
         <div className="pt-16 pb-4 sm:pt-24">
           <Hero
-            eyebrow={
-              <span className="font-mono text-sm font-bold tracking-[0.2em] text-accent-primary">&gt; RTK_DESIGN_SYSTEM.exe</span>
-            }
-            title="RTK / DS"
+            title="Design system"
             subtitle="Brutalist components for React and Tailwind v4. Zero radius, hard shadows, colour by role, and contrast checked in CI. Everything on this page is a live component."
             actions={
               <>
-                <Button href="/docs/installation" variant="primary" size="lg" bracketed>
-                  GET STARTED
+                <Button href="/docs/installation" variant="primary" weight="strong" size="lg" bracketed>
+                  Get started
                 </Button>
                 <Button href="/docs/components" variant="inverse" size="lg">
-                  BROWSE COMPONENTS
+                  Browse components
                 </Button>
               </>
             }
@@ -64,7 +61,7 @@ export default function Home() {
 
         <section className="py-16" aria-labelledby="levels">
           <SectionHead id="levels" eyebrow="LEVELS" title="One markup, two drawings">
-            Midnight is neon on blue-black. Sketch is warm paper and pen ink. The same classes produce both, and a scoped
+            Midnight is coloured chalk on slate. Sketch is warm paper and pen ink. The same classes produce both, and a scoped
             provider can nest one inside the other.
           </SectionHead>
           <LevelsDemo />
@@ -79,7 +76,7 @@ export default function Home() {
             title="Install it and ship something square"
             actions={
               <Button href="/docs/installation" variant="primary" bracketed>
-                READ THE INSTALL GUIDE
+                Read the install guide
               </Button>
             }
           >

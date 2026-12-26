@@ -325,9 +325,9 @@ image, so its pixels are not CI's.
 
 ## Traps that have already cost time
 
-- **Named Tailwind sizes ship a paired line-height.** `text-xs` is `0.75rem`
+- **Named Tailwind sizes ship a paired line-height.** `text-xs` is `0.8125rem`
   *and* a leading; the CSS class it replaced set font-size alone. `Badge` uses
-  `text-[0.75rem]` precisely so it keeps inheriting the article's unitless
+  `text-[length:var(--ds-type-caption)]` precisely so it keeps inheriting the article's unitless
   `1.5`. When a migration shifts layout by a few pixels, look here first.
 - **Fallback font chains change metrics.** Unifying the font stacks silently
   changed the *fallback*, reflowing a blog post by 60px in an environment where

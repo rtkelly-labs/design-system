@@ -85,8 +85,8 @@ export interface PricingTierProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   /** The plan's name, set as the tier's `<h3>`. */
   name: ReactNode;
   /**
-   * The tier's weight. Leave the recommended tier `strong` and set the others `quiet`, so the
-   * plan the page recommends is the one heavy object in the row.
+   * The tier's weight. Quiet by default (ADR 0010); set the recommended tier `strong`, so the plan
+   * the page recommends is the one heavy object in the row.
    */
   weight?: CardWeight;
   /** The price as displayed — currency and all, since only the caller knows the locale. */
@@ -122,14 +122,14 @@ export interface PricingTierProps extends Omit<HTMLAttributes<HTMLDivElement>, '
 const pricingTier = recipe({
   slots: {
     root: 'relative flex flex-col justify-between',
-    badge: 'absolute -top-3 left-4 inline-block px-2 py-[0.15rem] font-mono text-[0.65rem] font-bold uppercase text-content-inverse',
-    name: 'mb-2 font-display text-[1.1rem] font-extrabold uppercase text-content-primary',
+    badge: 'absolute -top-3 left-4 inline-block px-2 py-[0.15rem] font-sans text-[length:var(--ds-type-caption)] font-bold uppercase text-content-inverse',
+    name: 'mb-2 font-display text-[1.1rem] font-extrabold text-content-primary',
     priceRow: 'mb-4',
     price: 'font-display text-[3rem] font-black',
-    period: 'font-mono text-[0.85rem] text-content-muted',
-    description: 'mb-6 font-mono text-[0.75rem] leading-[1.5] text-content-primary opacity-80',
+    period: 'font-sans text-[0.85rem] text-content-muted',
+    description: 'mb-6 font-sans text-[length:var(--ds-type-caption)] leading-[1.5] text-content-primary opacity-80',
     features: 'm-0 mb-6 list-none p-0',
-    feature: 'mb-[0.6rem] flex items-start gap-2 font-mono text-[0.8rem] text-content-primary opacity-90',
+    feature: 'mb-[0.6rem] flex items-start gap-2 font-sans text-[length:var(--ds-type-caption)] text-content-primary opacity-90',
     tick: 'mt-[2px] shrink-0 text-intent-success',
     action: 'mt-auto border-t border-edge-strong pt-4',
   },
@@ -154,7 +154,7 @@ const pricingTier = recipe({
  *   features={['Shared workspaces', 'Audit log']}
  *   accent="tertiary"
  *   badge="POPULAR"
- *   action={<Button variant="tertiary" bracketed className="w-full justify-center">START</Button>}
+ *   action={<Button variant="tertiary" bracketed className="w-full justify-center">Start</Button>}
  * />
  * ```
  */

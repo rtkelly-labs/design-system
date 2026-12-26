@@ -61,8 +61,8 @@ export const DesignSandbox: React.FC = () => {
       {/* Sandbox Header */}
       <div className="flex justify-between items-start flex-wrap gap-4 mb-8">
         <div>
-          <PageTitle subtitle="Universal Brutalist Component Library & Dual-Mode Surface" bracketed>
-            DESIGN SYSTEM SURFACE
+          <PageTitle subtitle="Universal Brutalist Component Library & Dual-Mode Surface">
+            Design system surface
           </PageTitle>
         </div>
 
@@ -76,7 +76,7 @@ export const DesignSandbox: React.FC = () => {
               aria-pressed={level === t}
               title={LEVELS[t].description}
               className={cn(
-                'font-mono font-bold text-xs px-3 py-1.5 border-2 border-edge-strong uppercase transition-all',
+                'font-mono font-bold text-xs px-3 py-1.5 border-2 border-edge-strong transition-all',
                 level === t
                   ? 'bg-accent-primary text-content-inverse'
                   : 'bg-transparent text-content-primary hover:bg-surface-raised'
@@ -90,20 +90,20 @@ export const DesignSandbox: React.FC = () => {
 
       {/* Navigation Sub-Tabs */}
       <div className="flex gap-2 mb-8 border-b-2 border-edge-strong pb-4 overflow-x-auto">
-        <Button onClick={() => setActiveTab('components')} variant={activeTab === 'components' ? 'tertiary' : 'default'} bracketed size="sm">
-          COMPONENTS & THEMES
+        <Button onClick={() => setActiveTab('components')} variant={activeTab === 'components' ? 'tertiary' : 'default'} size="sm">
+          Components & themes
         </Button>
-        <Button onClick={() => setActiveTab('saas')} variant={activeTab === 'saas' ? 'tertiary' : 'default'} bracketed size="sm">
-          SAAS DASHBOARD
+        <Button onClick={() => setActiveTab('saas')} variant={activeTab === 'saas' ? 'tertiary' : 'default'} size="sm">
+          SaaS dashboard
         </Button>
-        <Button onClick={() => setActiveTab('ecommerce')} variant={activeTab === 'ecommerce' ? 'tertiary' : 'default'} bracketed size="sm">
-          E-COMMERCE SHOWCASE
+        <Button onClick={() => setActiveTab('ecommerce')} variant={activeTab === 'ecommerce' ? 'tertiary' : 'default'} size="sm">
+          E-commerce showcase
         </Button>
-        <Button onClick={() => setActiveTab('slides')} variant={activeTab === 'slides' ? 'tertiary' : 'default'} bracketed size="sm">
-          PRESENTATION DECK
+        <Button onClick={() => setActiveTab('slides')} variant={activeTab === 'slides' ? 'tertiary' : 'default'} size="sm">
+          Presentation deck
         </Button>
-        <Button onClick={() => setActiveTab('post')} variant={activeTab === 'post' ? 'tertiary' : 'default'} bracketed size="sm">
-          EDITORIAL BLOG
+        <Button onClick={() => setActiveTab('post')} variant={activeTab === 'post' ? 'tertiary' : 'default'} size="sm">
+          Editorial blog
         </Button>
       </div>
 
@@ -125,7 +125,7 @@ export const DesignSandbox: React.FC = () => {
           {/* Card & Button Primitives */}
           <Card>
             <h3 className="font-display text-xl font-bold text-accent-primary mb-4">
-              [ BADGES & BUTTON VARIANTS ]
+              Badges & button variants
             </h3>
             <div className="flex gap-3 flex-wrap mb-6">
               <Badge accent="primary">CYAN BADGE</Badge>
@@ -134,17 +134,17 @@ export const DesignSandbox: React.FC = () => {
               <Badge accent="success">NEON GREEN</Badge>
             </div>
             <div className="flex gap-3 flex-wrap">
-              <Button variant="primary" bracketed>PRIMARY CYAN</Button>
-              <Button variant="tertiary" bracketed>ACCENT PINK</Button>
-              <Button variant="secondary" bracketed>WARNING YELLOW</Button>
-              <Button onClick={cycleLevel} bracketed>CYCLE LEVEL: {LEVELS[level].label.toUpperCase()}</Button>
+              <Button variant="primary">Primary cyan</Button>
+              <Button variant="tertiary">Accent pink</Button>
+              <Button variant="secondary">Warning yellow</Button>
+              <Button onClick={cycleLevel}>Cycle Level: {LEVELS[level].label}</Button>
             </div>
           </Card>
 
           {/* Form Primitives */}
           <div className="bg-surface-raised border-2 border-edge-strong p-6">
             <h3 className="font-display text-xl font-bold text-accent-secondary mb-4">
-              [ FORM & INPUT PRIMITIVES ]
+              Form & input primitives
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
               <Input label="System API Key" placeholder="sk-brutalist-..." helperText="Required for cloud SDK initialization" />
@@ -157,13 +157,13 @@ export const DesignSandbox: React.FC = () => {
                 ]}
               />
             </div>
-            <Button onClick={() => setIsModalOpen(true)} variant="secondary" bracketed size="sm">
-              TRIGGER ACTION DIALOG
+            <Button onClick={() => setIsModalOpen(true)} variant="secondary" size="sm">
+              Trigger action dialog
             </Button>
           </div>
 
           {/* Callouts */}
-          <NoteBlock title="SECURITY COMPLIANCE DIRECTIVE" type="warning">
+          <NoteBlock title="Security compliance directive" type="warning">
             All design system primitives strictly enforce dual-mode token remappings. Direct hardcoded hex literals are forbidden to ensure ink-on-paper sketch mode readability.
           </NoteBlock>
         </div>
@@ -173,8 +173,8 @@ export const DesignSandbox: React.FC = () => {
       {activeTab === 'saas' && (
         <div className="flex flex-col gap-6">
           <div className="flex justify-between items-center flex-wrap gap-4">
-            <h2 className="font-display text-2xl font-bold text-accent-primary uppercase">
-              [ CLOUD OPERATIONS COMMAND CENTER ]
+            <h2 className="font-display text-2xl font-bold text-accent-primary">
+              Cloud operations command center
             </h2>
             <div className="w-full sm:w-72">
               <Input
@@ -187,16 +187,16 @@ export const DesignSandbox: React.FC = () => {
 
           {/* KPI Stat Cards Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <StatCard title="SYSTEM HEALTH" value="99.98%" change="+0.04%" changeType="positive" icon={Activity} accent="primary" subtitle="42 Nodes Healthy" />
-            <StatCard title="COMPUTE LATENCY" value="14.2 ms" change="-3.1 ms" changeType="positive" icon={Cpu} accent="tertiary" subtitle="Sub-20ms SLA MET" />
-            <StatCard title="SECURITY AUDIT" value="100%" change="PASSED" changeType="positive" icon={ShieldCheck} accent="success" subtitle="0 Critical Alerts" />
-            <StatCard title="EST. CLOUD COST" value="$2,410" change="+$120" changeType="negative" icon={DollarSign} accent="secondary" subtitle="Monthly Budget" />
+            <StatCard title="System health" value="99.98%" change="+0.04%" changeType="positive" icon={Activity} accent="primary" subtitle="42 Nodes Healthy" />
+            <StatCard title="Compute latency" value="14.2 ms" change="-3.1 ms" changeType="positive" icon={Cpu} accent="tertiary" subtitle="Sub-20ms SLA MET" />
+            <StatCard title="Security audit" value="100%" change="PASSED" changeType="positive" icon={ShieldCheck} accent="success" subtitle="0 Critical Alerts" />
+            <StatCard title="Est. cloud cost" value="$2,410" change="+$120" changeType="negative" icon={DollarSign} accent="secondary" subtitle="Monthly Budget" />
           </div>
 
           {/* Data Table */}
           <div className="mt-4">
-            <h3 className="font-display text-lg font-bold text-content-primary mb-3 uppercase">
-              [ AUTHORIZED WORKSPACE OPERATORS ]
+            <h3 className="font-display text-lg font-bold text-content-primary mb-3">
+              Authorized workspace operators
             </h3>
             <DataTable<UserRecord>
               keyExtractor={(r) => r.id}
@@ -223,7 +223,7 @@ export const DesignSandbox: React.FC = () => {
       {/* Tab 3: E-Commerce & Product Showcase */}
       {activeTab === 'ecommerce' && (
         <div className="flex flex-col gap-6">
-          <PageHeader title="BRUTALIST HARDWARE GEAR" subtitle="High-performance developer gear & edge modules" accent="tertiary" icon={ShoppingBag} />
+          <PageHeader title="Brutalist hardware gear" subtitle="High-performance developer gear & edge modules" accent="tertiary" icon={ShoppingBag} />
 
           <div className="flex gap-2 flex-wrap mb-4">
             <Tag text="ALL GEAR" accent="tertiary" />
@@ -233,22 +233,22 @@ export const DesignSandbox: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Card title="NEON TERMINAL DISPLAY" description="Ultra-wide 4K brutalist developer monitor with anti-glare matte coating." filename="hardware_display.spec">
+            <Card title="Neon terminal display" description="Ultra-wide 4K brutalist developer monitor with anti-glare matte coating." filename="hardware_display.spec">
               <div className="mt-4 flex justify-between items-center">
                 <span className="font-display text-2xl font-bold text-accent-primary">$899.00</span>
-                <Button variant="primary" size="sm" bracketed>ADD TO CART</Button>
+                <Button variant="primary" size="sm">Add to cart</Button>
               </div>
             </Card>
-            <Card title="CYBERDECK MECHANICAL" description="Hotswappable mechanical keyboard with custom laser-engraved keycaps." filename="keyboard_v2.spec">
+            <Card title="Cyberdeck mechanical" description="Hotswappable mechanical keyboard with custom laser-engraved keycaps." filename="keyboard_v2.spec">
               <div className="mt-4 flex justify-between items-center">
                 <span className="font-display text-2xl font-bold text-accent-tertiary">$349.00</span>
-                <Button variant="tertiary" size="sm" bracketed>ADD TO CART</Button>
+                <Button variant="tertiary" size="sm">Add to cart</Button>
               </div>
             </Card>
-            <Card title="HSM HARDWARE TOKEN" description="FIPS 140-3 Level 4 physical cryptographic key with hardware destruction." filename="hsm_security.spec">
+            <Card title="HSM hardware token" description="FIPS 140-3 Level 4 physical cryptographic key with hardware destruction." filename="hsm_security.spec">
               <div className="mt-4 flex justify-between items-center">
                 <span className="font-display text-2xl font-bold text-accent-secondary">$199.00</span>
-                <Button variant="secondary" size="sm" bracketed>ADD TO CART</Button>
+                <Button variant="secondary" size="sm">Add to cart</Button>
               </div>
             </Card>
           </div>
@@ -259,12 +259,12 @@ export const DesignSandbox: React.FC = () => {
       {activeTab === 'slides' && (
         <div className="border-4 border-edge-strong p-6 bg-surface-base">
           <SlideDeck>
-            <Slide title="BUILDING SINGULAR DESIGN SURFACES">
-              <p className="text-xl text-content-secondary font-mono mb-4">&gt; Dual-Mode Token Remappings across Dark, Dim, and Sketch.</p>
+            <Slide title="Building singular design surfaces">
+              <p className="text-xl text-content-secondary font-mono mb-4">Dual-Mode Token Remappings across Dark, Dim, and Sketch.</p>
               <Badge accent="primary">REUSABLE ENGINE</Badge>
             </Slide>
-            <Slide title="ZERO TOKEN DRIFT PRINCIPLE">
-              <p className="text-xl text-content-secondary font-mono mb-4">&gt; Every downstream app imports @rtkelly-labs/design-system/tailwind-preset.</p>
+            <Slide title="Zero token drift principle">
+              <p className="text-xl text-content-secondary font-mono mb-4">Every downstream app imports @rtkelly-labs/design-system/tailwind-preset.</p>
               <Badge accent="tertiary">SINGLE SOURCE OF TRUTH</Badge>
             </Slide>
           </SlideDeck>
@@ -279,9 +279,9 @@ export const DesignSandbox: React.FC = () => {
       )}
 
       {/* Modal Dialog */}
-      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="CONFIRM SYSTEM OVERRIDE">
+      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Confirm system override">
         <p className="mb-4">Are you sure you want to execute system configuration override on node <strong>cluster-us-east-1</strong>?</p>
-        <p className="text-xs font-mono text-content-muted">&gt; This action will trigger a rolling reload of active workload containers.</p>
+        <p className="text-xs font-mono text-content-muted">This action will trigger a rolling reload of active workload containers.</p>
       </Modal>
     </div>
   );

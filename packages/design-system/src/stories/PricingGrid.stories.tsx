@@ -59,7 +59,7 @@ export const Minimal: Story = {
           accent="tertiary"
           action={
             <Button href="/sponsor" variant="tertiary" bracketed className="flex w-full">
-              SPONSOR
+              Sponsor
             </Button>
           }
         />

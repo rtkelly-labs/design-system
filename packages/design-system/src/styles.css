@@ -44,23 +44,24 @@
  *      are in the lockfile, pinned by the same mechanism as every other
  *      dependency.
  *
- * Variable where a variable build exists — one file spans the whole weight axis
- * instead of four to seven static files. `ibm-plex-mono` has no variable build,
- * so its four weights are imported individually.
+ * Neither family has a variable build, so each weight in use is its own import.
+ * A browser fetches only the cuts a page draws.
  *
- * Note `space-grotesk` really is a 300-700 family, while the old Google request
- * asked for 800. Whatever resolved that gap before — Google clamping to 700
- * server-side, or the browser synthesising — the outcome is unchanged: the
- * visual suite compares all 38 baselines at `maxDiffPixels: 0` and every one of
- * them is byte-identical across this change. Worth knowing that
- * `font-extrabold` on a display face is not drawn at 800 by this family, but it
- * was not before either.
+ * DECISION (owner, 2026-12): one family, Barlow, for text and for headings. It
+ * is drawn like the lettering on signs and technical drawings, and one hand
+ * letters the whole page. It replaced Inter and Space Grotesk.
+ *
+ * Barlow has 800 and 900 cuts and they are left out on purpose. Space Grotesk
+ * stopped at 700, so `font-extrabold` has always been drawn at 700; shipping the
+ * heavier cuts would make every heading louder.
  *
  * `theme.css` remains the bring-your-own-fonts path: it declares only the
- * `--ds-font-*` roles, each indirecting through `var(--font-inter, ...)` so a
+ * `--ds-font-*` roles, each indirecting through `var(--font-barlow, ...)` so a
  * consumer can substitute their own faces without touching this file. */
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/space-grotesk";
+@import "@fontsource/barlow/400.css";
+@import "@fontsource/barlow/500.css";
+@import "@fontsource/barlow/600.css";
+@import "@fontsource/barlow/700.css";
 @import "@fontsource/ibm-plex-mono/400.css";
 @import "@fontsource/ibm-plex-mono/500.css";
 @import "@fontsource/ibm-plex-mono/600.css";
@@ -116,6 +117,24 @@ body, html {
   color: var(--ds-text-primary);
 }
 
+/* Barlow's space is 0.20 of the em, where Inter's was 0.28, and at 12px the
+ * words of a label ran together. Set once on the body, so every size inherits
+ * the same pixel: small text gains what it needs and a heading barely moves.
+ * Code keeps its own space, because its columns have to line up. */
+body {
+  word-spacing: var(--ds-word-text);
+}
+
+pre, code, kbd, samp {
+  word-spacing: var(--ds-word-code);
+}
+
+/* Browsers reset it on form controls, and the reset layer restores only the
+ * font and letter spacing. */
+button, input, select, textarea {
+  word-spacing: inherit;
+}
+
 /* Typography defaults for bare tags. A consumer's own markup and a Markdown
  * pipeline both emit these with no class to target, so this is the one place
  * the type roles can reach them. Components state their own font.
@@ -123,7 +142,10 @@ body, html {
  * `!important` is inherited from the rule these replace, and is load-bearing
  * while prose.css still sets fonts on `.docs-prose h1` and friends: a component
  * carrying `font-mono` inside an article would otherwise lose to the more
- * specific descendant selector. It comes out with those prose rules. */
+ * specific descendant selector. It comes out with those prose rules.
+ *
+ * An element that asks for a type role (ADR 0017) gets the role's font: the
+ * role is important too, and inside a layer that wins over a rule outside one. */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--ds-font-display) !important;
 }

@@ -54,8 +54,10 @@ export interface SampleDef {
   /** One sentence for the index card and the page's meta description. */
   lede: string;
   source: 'local' | 'package';
-  /** Fills exactly the viewport under the sample bar, scrolling inside itself (an app shell, not a page). */
+  /** Fills exactly the window under the bar, scrolling inside itself (an app shell, not a page). */
   fullHeight?: boolean;
+  /** Drop the bar on a wide window: the page leaves the corner a margin of its own. A narrow one keeps it. */
+  bare?: boolean;
 }
 
 export const SAMPLES: readonly SampleDef[] = [
@@ -72,12 +74,20 @@ export const SAMPLES: readonly SampleDef[] = [
     title: 'Inbox',
     lede: 'An issue inbox: saved views, a filterable list with selection and a reading pane.',
     source: 'local',
+    fullHeight: true,
   },
   {
     slug: 'settings',
     group: 'pages',
     title: 'Settings',
     lede: 'Repository settings, API keys and a danger zone composed from form primitives.',
+    source: 'local',
+  },
+  {
+    slug: 'configuration',
+    group: 'pages',
+    title: 'Configuration',
+    lede: 'A deployment\'s configuration without a wall of text boxes: lines to read, usual answers, paired fields and variables.',
     source: 'local',
   },
   {
@@ -122,6 +132,37 @@ export const SAMPLES: readonly SampleDef[] = [
     title: 'Pull request review',
     lede: 'A pull request under review: checks, reviewers, a conversation led by a comparison verdict, and diffs with pinned comments.',
     source: 'package',
+  },
+  {
+    slug: 'blog',
+    group: 'pages',
+    title: 'Blog front page',
+    lede: 'A personal site: one name on a drawn horizon, then the writing, with no header between them.',
+    source: 'local',
+    bare: true,
+  },
+  {
+    slug: 'blog-post',
+    group: 'pages',
+    title: 'Blog post',
+    lede: 'An article written in MDX: the title once, a narrow column, contents in the margin, with code, a terminal and figures.',
+    source: 'local',
+    bare: true,
+  },
+  {
+    slug: 'blog-note',
+    group: 'pages',
+    title: 'Blog post, short',
+    lede: 'The same page for a two minute article: no contents, because it is its own.',
+    source: 'local',
+    bare: true,
+  },
+  {
+    slug: 'backgrounds',
+    group: 'pages',
+    title: 'Generated backgrounds',
+    lede: 'Every generated background behind real text: pick one, play it, and compare the strength for reading on with the picture itself.',
+    source: 'local',
   },
   {
     slug: 'atomic-ladder',

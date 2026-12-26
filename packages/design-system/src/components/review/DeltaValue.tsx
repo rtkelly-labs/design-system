@@ -78,7 +78,7 @@ export const DeltaValue = React.forwardRef<HTMLSpanElement, DeltaValueProps>(fun
   ref,
 ) {
   const withUnit = (value: number) => (unit ? `${format(value)} ${unit}` : format(value));
-  const base = 'inline-flex items-baseline gap-1.5 whitespace-nowrap font-mono text-sm tabular-nums';
+  const base = 'inline-flex items-baseline gap-1.5 whitespace-nowrap font-sans text-sm tabular-nums';
 
   // NaN or an infinity is not a measurement: say so rather than report a zero or infinite move.
   const invalid = (v: number | null | undefined) => v != null && !Number.isFinite(v);

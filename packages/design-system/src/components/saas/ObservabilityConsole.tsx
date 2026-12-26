@@ -46,7 +46,7 @@ const NAV: AppNavItem[] = [
 
 const DEPLOY_ANNOTATION = { time: OBSERVABILITY_INCIDENT.events.find((event) => event.kind === 'deploy')!.time, label: 'rollback payments v2.13.2', intent: 'info' as const };
 const SECTION = 'flex min-w-0 flex-col gap-3 border-2 border-edge-default bg-surface-raised p-4';
-const HEADING = 'font-mono text-xs font-bold uppercase tracking-wide text-content-secondary';
+const HEADING = 'font-sans text-xs font-bold uppercase tracking-wide text-content-secondary';
 
 /** The trace a log line points at, or the slowest failing one. */
 function findTrace(traceId: string | null) {
@@ -99,7 +99,7 @@ function Overview({ onOpenTrace, onOpenAlerts }: { onOpenTrace: (id: string) => 
         <section aria-label="Alerts summary" className={SECTION}>
           <div className="flex items-baseline justify-between gap-2">
             <h2 className={HEADING}>Alerts</h2>
-            <button type="button" onClick={onOpenAlerts} className="cursor-pointer font-mono text-xs text-accent-primary underline underline-offset-2">All alerts →</button>
+            <button type="button" onClick={onOpenAlerts} className="cursor-pointer font-sans text-xs text-accent-primary underline underline-offset-2">All alerts →</button>
           </div>
           <AlertList alerts={OBSERVABILITY_ALERTS} now={OBSERVABILITY_NOW} heading="Active and recent" />
         </section>
@@ -157,7 +157,7 @@ function Traces({ traceId, onOpenTrace }: { traceId: string | null; onOpenTrace:
         </ul>
       </section>
       <div className="flex min-w-0 flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-content-secondary">
+        <div className="flex flex-wrap items-center gap-2 font-sans text-xs text-content-secondary">
           <IdChip label="trace" value={trace.traceId} />
           <span>{trace.failed ? 'failed at the payment acquirer' : 'completed'}</span>
         </div>
@@ -200,7 +200,7 @@ export const ObservabilityConsole = forwardRef<HTMLDivElement, ObservabilityCons
             header={
               <div className="flex flex-col gap-1">
                 <span className="flex items-center gap-2 font-display text-lg font-black uppercase text-accent-primary"><Activity aria-hidden="true" className="h-5 w-5" /> OBSERVE</span>
-                <span className="font-mono text-xs text-content-muted">checkout · eu-west-1 · prod</span>
+                <span className="font-sans text-xs text-content-muted">checkout · eu-west-1 · prod</span>
               </div>
             }
           >

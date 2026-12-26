@@ -9,7 +9,7 @@ export default function IncidentNote() {
   return (
     <>
       <Button variant="secondary" onClick={() => setOpen(true)}>
-        LOG INCIDENT NOTE
+        Log incident note
       </Button>
       {/* A stray click outside must not throw away what someone typed. */}
       <Modal
@@ -20,10 +20,10 @@ export default function IncidentNote() {
         footer={
           <div className="flex justify-end gap-3">
             <Button size="sm" onClick={() => setOpen(false)}>
-              DISCARD
+              Discard
             </Button>
             <Button size="sm" variant="primary" onClick={() => setOpen(false)}>
-              SAVE NOTE
+              Save note
             </Button>
           </div>
         }

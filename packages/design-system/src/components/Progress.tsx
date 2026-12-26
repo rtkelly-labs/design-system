@@ -16,15 +16,15 @@ import type { AccentToken } from '../lib/theme';
  */
 const progress = recipe({
   slots: {
-    root: 'flex w-full flex-col gap-1.5 font-mono',
+    root: 'flex w-full flex-col gap-1.5 font-sans tabular-nums',
     header: 'flex items-baseline justify-between gap-3',
-    label: 'text-xs font-bold uppercase tracking-wider text-content-secondary',
+    label: 'text-xs font-bold text-content-secondary',
     value: 'text-xs font-bold tabular-nums text-content-primary',
     /*
      * `overflow-hidden` keeps the indeterminate cell inside the well: it is a
      * third of the track, stepped through the track's three cells.
      */
-    track: 'relative h-3 w-full overflow-hidden border-2 border-edge-strong bg-surface-sunken',
+    track: 'relative h-3 w-full overflow-hidden border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-sunken',
     /*
      * Two states in one slot, switched by the data attributes Base UI sets on
      * every part.

@@ -10,7 +10,7 @@ import jsxA11y from 'eslint-plugin-jsx-a11y';
 export default tseslint.config(
   { ignores: ['.next/**', 'out/**', 'compendium/**', 'temp/**', 'next-env.d.ts'] },
   {
-    files: ['src/**/*.{ts,tsx}', 'harness/**/*.{ts,js}', 'scripts/**/*.mjs'],
+    files: ['src/**/*.{ts,tsx}', 'harness/**/*.{ts,js}', 'scripts/**/*.mjs', 'mdx/**/*.mjs'],
     extends: [tseslint.configs.recommended],
     plugins: { 'react-hooks': reactHooks, 'jsx-a11y': jsxA11y },
     languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },

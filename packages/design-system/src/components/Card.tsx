@@ -1,7 +1,7 @@
 import { forwardRef } from 'react';
 import type { ReactNode, HTMLAttributes, CSSProperties } from 'react';
 import { cn } from '../lib/recipe';
-import { accentVar, semanticTokens } from '../lib/theme';
+import { DEFAULT_WEIGHT, accentVar, semanticTokens } from '../lib/theme';
 import type { AccentToken, Weight } from '../lib/theme';
 
 
@@ -10,14 +10,16 @@ import type { AccentToken, Weight } from '../lib/theme';
  *
  * `panel` is the general container — border, padding, optional accent stripe.
  * `card` is the blog/project card: a filename bar, an optional cover image and
- * a `[ Learn More → ]` footer, carrying its own width and float classes.
+ * a `Learn more →` footer, carrying its own width and float classes.
  */
 export type CardVariant = 'panel' | 'card';
 
 /**
- * How heavily the card is drawn. `strong` is the brand's 2px `border.strong` box. `quiet` is a
- * 1px `border.default` frame, for a card that sits beside or inside other boxes and should not
- * compete with the one that matters — see `docs/edge-hierarchy.md`. The accent stripe is kept.
+ * How heavily the card is drawn. `quiet`, the default (ADR 0010), is a 1px `border.default`
+ * frame with no shadow: most cards on a page sit beside other boxes and should not compete with
+ * the one that matters — see `docs/edge-hierarchy.md`. `strong` is the brand's 2px
+ * `border.strong` box with the hard offset shadow, for **the one card that needs attention**:
+ * the item waiting on you. The accent stripe is kept at either weight.
  *
  * The card writes it as `data-weight`, so a `Badge` or `Button` inside follows the card rather
  * than being set one by one. See {@link Weight}.
@@ -93,7 +95,10 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
    * already rely on it. New code should say which form it wants.
    */
   variant?: CardVariant;
-  /** `strong` by default. `quiet` draws a 1px `border.default` frame and keeps the accent stripe. */
+  /**
+   * `quiet` by default: a 1px `border.default` frame, no shadow. `strong` is the attention card —
+   * the 2px `border.strong` frame and the hard offset shadow, and the atoms inside drawn strong.
+   */
   weight?: CardWeight;
 }
 
@@ -106,7 +111,7 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
  *
  * **`variant="card"`** is the blog/project card — a filename bar across the top
  * reading `some_title.md`, an optional cover image, then title, description and
- * a `[ Learn More → ]` link. It is opinionated on purpose and carries its own
+ * a `Learn more →` link. It is opinionated on purpose and carries its own
  * width and float classes, so it belongs in a card grid rather than as a
  * general-purpose box.
  *
@@ -140,7 +145,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
   badge,
   panel = false,
   variant,
-  weight = 'strong',
+  weight = DEFAULT_WEIGHT,
   style,
   ...props
 }, ref) {
@@ -156,12 +161,23 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
    */
   const form: CardVariant = variant ?? (panel || (!title && children) ? 'panel' : 'card');
 
+  const strong = weight === 'strong';
+  // The card declares its own weight, so its own frame is chosen from the prop rather than by
+  // the `strong:` variant; the atoms inside read the declaration.
+  const rule = strong ? `2px solid ${semanticTokens.border.strong}` : `1px solid ${semanticTokens.border.default}`;
+  const width = strong ? '2px' : '1px';
+  const edge = strong ? semanticTokens.border.strong : semanticTokens.border.default;
+  // Four-value longhands rather than `border` plus a `borderLeft*` override: React updates only
+  // the properties that changed, so a weight change rewriting the `border` shorthand would reset
+  // the accent stripe's left edge.
   const baseCardStyle: CSSProperties = {
     backgroundColor: semanticTokens.surface.base,
     color: semanticTokens.text.primary,
-    border: weight === 'quiet' ? `1px solid ${semanticTokens.border.default}` : `2px solid ${semanticTokens.border.strong}`,
+    borderStyle: 'solid',
+    borderWidth: `${width} ${width} ${width} ${accentColor ? '4px' : width}`,
+    borderColor: `${edge} ${edge} ${edge} ${accentColor ?? edge}`,
+    ...(strong ? { boxShadow: `var(--ds-elev-md) ${semanticTokens.shadowColor}` } : {}),
     transition: 'transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease',
-    ...(accentColor ? { borderLeftWidth: '4px', borderLeftColor: accentColor } : {}),
     ...style,
   };
 
@@ -180,7 +196,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
             style={{
               display: 'inline-block',
               padding: '0.15rem 0.5rem',
-              fontSize: '0.65rem',
+              fontSize: 'var(--ds-type-caption)',
               fontFamily: semanticTokens.font.mono,
               fontWeight: 700,
               textTransform: 'uppercase',
@@ -198,10 +214,8 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
               fontFamily: semanticTokens.font.display,
               fontSize: '1.1rem',
               fontWeight: 800,
-              textTransform: 'uppercase',
               color: accentColor || semanticTokens.text.primary,
               marginBottom: '0.75rem',
-              letterSpacing: '0.025em',
             }}
           >
             {title}
@@ -230,7 +244,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
       >
         <div
           style={{
-            borderBottom: `2px solid ${semanticTokens.border.strong}`,
+            borderBottom: rule,
             padding: '0.5rem 1rem',
             display: 'flex',
             justifyContent: 'space-between',
@@ -244,7 +258,6 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
               fontSize: '0.85rem',
               color: semanticTokens.accent.secondary,
               fontWeight: 700,
-              textTransform: 'uppercase',
               // A file name is one unbreakable token: in a narrow card it must wrap inside the
               // header strip, not run out past the card border.
               minWidth: 0,
@@ -254,14 +267,14 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
             {computedFilename}
           </span>
           {asciiArt && (
-            <pre style={{ fontSize: '0.7rem', color: semanticTokens.accent.primary, lineHeight: 1 }}>
+            <pre style={{ fontSize: 'var(--ds-type-caption)', color: semanticTokens.accent.primary, lineHeight: 1 }}>
               {asciiArt}
             </pre>
           )}
         </div>
 
         {imgSrc && (
-          <div style={{ borderBottom: `2px solid ${semanticTokens.border.strong}` }}>
+          <div style={{ borderBottom: rule }}>
             {href ? (
               <a href={href} aria-label={`Link to ${title || 'card'}`}>
                 <img
@@ -290,7 +303,6 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
                 fontWeight: 700,
                 lineHeight: 1.3,
                 letterSpacing: '-0.01em',
-                textTransform: 'uppercase',
                 color: semanticTokens.text.primary,
               }}
             >
@@ -317,13 +329,12 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
                 fontWeight: 700,
                 color: semanticTokens.accent.primary,
                 textDecoration: 'none',
-                textTransform: 'uppercase',
                 display: 'inline-block',
                 transition: 'transform 0.15s ease',
               }}
               aria-label={`Link to ${title || 'details'}`}
             >
-              [ Learn More &rarr; ]
+              Learn more &rarr;
             </a>
           )}
         </div>

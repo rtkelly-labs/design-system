@@ -54,39 +54,42 @@ import {
   weekdayOf,
   whenLabel,
   dayIndex,
+  dateOf,
+  dayOf,
 } from './model';
 import type { CalEvent, CalendarDef, CalendarId, CalendarRole } from './model';
+import { DayPicker } from 'react-day-picker';
 
 /* ---------- colour by role: literal classes so Tailwind can see them ---------- */
 
 const ROLE: Record<CalendarRole, { block: string; bar: string; swatch: string; ink: string }> = {
   primary: {
     block: 'border-l-accent-primary bg-[color-mix(in_oklab,var(--ds-accent-primary)_16%,var(--ds-surface-raised))]',
-    bar: 'bg-accent-primary text-content-inverse',
+    bar: 'border-l-accent-primary bg-[color-mix(in_oklab,var(--ds-accent-primary)_16%,var(--ds-surface-raised))] text-content-primary strong:border-l-0 strong:bg-accent-primary strong:text-content-inverse',
     swatch: 'bg-accent-primary',
     ink: 'text-accent-primary',
   },
   secondary: {
     block: 'border-l-accent-secondary bg-[color-mix(in_oklab,var(--ds-accent-secondary)_16%,var(--ds-surface-raised))]',
-    bar: 'bg-accent-secondary text-content-inverse',
+    bar: 'border-l-accent-secondary bg-[color-mix(in_oklab,var(--ds-accent-secondary)_16%,var(--ds-surface-raised))] text-content-primary strong:border-l-0 strong:bg-accent-secondary strong:text-content-inverse',
     swatch: 'bg-accent-secondary',
     ink: 'text-accent-secondary',
   },
   tertiary: {
     block: 'border-l-accent-tertiary bg-[color-mix(in_oklab,var(--ds-accent-tertiary)_16%,var(--ds-surface-raised))]',
-    bar: 'bg-accent-tertiary text-content-inverse',
+    bar: 'border-l-accent-tertiary bg-[color-mix(in_oklab,var(--ds-accent-tertiary)_16%,var(--ds-surface-raised))] text-content-primary strong:border-l-0 strong:bg-accent-tertiary strong:text-content-inverse',
     swatch: 'bg-accent-tertiary',
     ink: 'text-accent-tertiary',
   },
   success: {
     block: 'border-l-intent-success bg-[color-mix(in_oklab,var(--ds-intent-success)_16%,var(--ds-surface-raised))]',
-    bar: 'bg-intent-success text-content-inverse',
+    bar: 'border-l-intent-success bg-[color-mix(in_oklab,var(--ds-intent-success)_16%,var(--ds-surface-raised))] text-content-primary strong:border-l-0 strong:bg-intent-success strong:text-content-inverse',
     swatch: 'bg-intent-success',
     ink: 'text-intent-success',
   },
   quiet: {
     block: 'border-l-accent-quiet bg-[color-mix(in_oklab,var(--ds-accent-quiet)_16%,var(--ds-surface-raised))] border-dashed',
-    bar: 'bg-accent-quiet text-content-inverse',
+    bar: 'border-l-accent-quiet bg-[color-mix(in_oklab,var(--ds-accent-quiet)_16%,var(--ds-surface-raised))] text-content-primary strong:border-l-0 strong:bg-accent-quiet strong:text-content-inverse',
     swatch: 'bg-accent-quiet',
     ink: 'text-accent-quiet',
   },
@@ -130,7 +133,7 @@ const EventButton = forwardRef<HTMLButtonElement, EventButtonProps>(function Eve
         ref={ref}
         type="button"
         aria-label={label}
-        className={`${base} ${role.bar} ${continuesLeft ? 'border-l-0' : ''} h-[var(--lane)] truncate px-1 font-bold ${className}`}
+        className={`${base} ${role.bar} ${continuesLeft ? '' : 'border-l-4'} h-[var(--lane)] truncate px-1 font-bold ${className}`}
         style={style}
         {...rest}
       >
@@ -152,7 +155,7 @@ const EventButton = forwardRef<HTMLButtonElement, EventButtonProps>(function Eve
         style={style}
         {...rest}
       >
-        <span className="w-24 shrink-0 text-content-secondary">{ev.allDay ? 'ALL DAY' : `${time} - ${hhmm(ev.e - Math.floor((ev.e - 1) / MIN_DAY) * MIN_DAY)}`}</span>
+        <span className="w-24 shrink-0 text-content-secondary">{ev.allDay ? 'All day' : `${time} - ${hhmm(ev.e - Math.floor((ev.e - 1) / MIN_DAY) * MIN_DAY)}`}</span>
         <span className="min-w-0 flex-1 truncate font-bold">{ev.title}</span>
         <span className="shrink-0 font-bold">[{cal.code}]</span>
       </button>
@@ -164,7 +167,9 @@ const EventButton = forwardRef<HTMLButtonElement, EventButtonProps>(function Eve
       type="button"
       aria-label={label}
       title={`${ev.title} / ${whenLabel(ev)}`}
-      className={`${base} border border-l-4 border-edge-subtle px-1 text-content-primary ${role.block} ${className}`}
+      // No frame: the role's bar and its tint say what it is, as calendars draw events. A 1px frame
+      // beside the grid's own rules read as doubled lines (shape.ts, 'nearMiss').
+      className={`${base} border-0 border-l-4 px-1 text-content-primary ${role.block} ${className}`}
       style={style}
       {...rest}
     >
@@ -193,18 +198,18 @@ function EventPopover({
   return (
     <Popover trigger={trigger as never} title={ev.title} side="right" align="start">
       <dl className="m-0 grid grid-cols-[5.5rem_1fr] gap-x-3 gap-y-2 font-mono text-xs">
-        <dt className="text-content-muted">WHEN</dt>
+        <dt className="text-content-muted">When</dt>
         <dd className="m-0">{whenLabel(ev)}</dd>
-        <dt className="text-content-muted">CALENDAR</dt>
+        <dt className="text-content-muted">Calendar</dt>
         <dd className="m-0 flex items-center gap-2">
           <span aria-hidden className={`inline-block size-3 ${ROLE[cal.role].swatch}`} />
           [{cal.code}] {cal.label}
         </dd>
-        {ev.where ? (<><dt className="text-content-muted">WHERE</dt><dd className="m-0">{ev.where}</dd></>) : null}
-        {ev.note ? (<><dt className="text-content-muted">NOTES</dt><dd className="m-0">{ev.note}</dd></>) : null}
+        {ev.where ? (<><dt className="text-content-muted">Where</dt><dd className="m-0">{ev.where}</dd></>) : null}
+        {ev.note ? (<><dt className="text-content-muted">Notes</dt><dd className="m-0">{ev.note}</dd></>) : null}
       </dl>
       <div className="mt-4">
-        <Menu trigger={<Button size="xs">ACTIONS</Button>}>
+        <Menu trigger={<Button size="xs">Actions</Button>}>
           <MenuItem onClick={() => onDuplicate(ev)}>Duplicate to next day</MenuItem>
           <MenuSeparator />
           <MenuItem intent="danger" onClick={() => onDelete(ev.id)}>Delete</MenuItem>
@@ -221,6 +226,7 @@ function addMonths(day: number, n: number): number {
   return dayIndex(y, m + n, 1);
 }
 
+/** The month view's grid: its first Monday, and how many weeks it spans. */
 function monthCells(anchor: number): { first: number; weeks: number } {
   const { y, m } = parts(anchor);
   const first = startOfWeek(dayIndex(y, m, 1));
@@ -228,61 +234,51 @@ function monthCells(anchor: number): { first: number; weeks: number } {
   return { first, weeks: Math.ceil((last - first + 1) / 7) };
 }
 
+/** The design system's drawing for react-day-picker's parts; the library brings no stylesheet here. */
+const MINI_CLASSES = {
+  root: 'relative font-mono text-xs',
+  months: 'grid',
+  month: 'grid gap-2',
+  month_caption: 'flex h-8 items-center justify-center font-bold',
+  caption_label: 'before:content-["[_"] after:content-["_]"]',
+  nav: 'absolute inset-x-0 top-0 flex justify-between',
+  button_previous: 'size-8 cursor-pointer border strong:border-2 border-edge-default strong:border-edge-strong hover:bg-surface-sunken [&_svg]:mx-auto [&_svg]:size-3 [&_svg]:fill-current',
+  button_next: 'size-8 cursor-pointer border strong:border-2 border-edge-default strong:border-edge-strong hover:bg-surface-sunken [&_svg]:mx-auto [&_svg]:size-3 [&_svg]:fill-current',
+  month_grid: 'w-full border-collapse',
+  weekday: 'py-1 text-center font-normal text-content-muted',
+  day: 'p-0 text-center',
+  day_button: 'h-8 w-full cursor-pointer hover:bg-surface-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
+  // Selection wins over today: the selected day is a fill with no ring, as before.
+  selected: '[&>button]:bg-accent-primary [&>button]:font-bold [&>button]:text-content-inverse [&>button]:border-0!',
+  today: '[&>button]:border-2 [&>button]:border-accent-tertiary [&>button]:font-bold',
+  outside: 'text-content-muted',
+};
+
 function MiniMonth({ anchor, shown, onShown, onPick, weekMode }: { anchor: number; shown: number; onShown: (d: number) => void; onPick: (d: number) => void; weekMode: boolean }) {
-  const { first, weeks } = monthCells(shown);
-  const month = parts(shown).m;
-  const ref = useRef<HTMLDivElement>(null);
-  const aw = startOfWeek(anchor);
-  const inShown = parts(anchor).m === month && parts(anchor).y === parts(shown).y;
-  const tabDay = inShown ? anchor : dayIndex(parts(shown).y, month, 1);
-  const move = (e: ReactKeyboardEvent, d: number) => {
-    const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
-    if (!delta) return;
-    e.preventDefault();
-    const next = d + delta;
-    if (parts(next).m !== month) onShown(next);
-    requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>(`[data-day="${next}"]`)?.focus());
-  };
+  const week = startOfWeek(anchor);
+  // react-day-picker owns the grid, the roving focus and the arrow, page and home keys.
   return (
-    <div className="border-2 border-edge-strong bg-surface-raised p-2">
-      <div className="mb-2 flex items-center justify-between font-mono text-xs font-bold">
-        <button type="button" aria-label="Previous month" className="size-8 cursor-pointer border-2 border-edge-strong hover:bg-surface-sunken" onClick={() => onShown(addMonths(shown, -1))}>&lt;</button>
-        <span aria-live="polite">[ {monthLabel(shown)} ]</span>
-        <button type="button" aria-label="Next month" className="size-8 cursor-pointer border-2 border-edge-strong hover:bg-surface-sunken" onClick={() => onShown(addMonths(shown, 1))}>&gt;</button>
-      </div>
-      <div ref={ref} role="grid" aria-label={`Date picker, ${monthLabel(shown)}`} className="font-mono text-xs">
-        <div role="row" className="grid grid-cols-7">
-          {WEEKDAYS.map((w) => (
-            <span key={w} role="columnheader" aria-label={w} className="py-1 text-center text-content-muted">{w[0]}</span>
-          ))}
-        </div>
-        {Array.from({ length: weeks }, (_, wi) => (
-          <div role="row" key={wi} className="grid grid-cols-7">
-            {Array.from({ length: 7 }, (_, di) => {
-              const d = first + wi * 7 + di;
-              const out = parts(d).m !== month;
-              const sel = d === anchor;
-              const inWeek = weekMode && startOfWeek(d) === aw;
-              return (
-                <span role="gridcell" key={d} aria-selected={sel} className={inWeek ? 'bg-surface-sunken' : ''}>
-                  <button
-                    type="button"
-                    data-day={d}
-                    tabIndex={d === tabDay ? 0 : -1}
-                    aria-label={dayLabel(d)}
-                    aria-current={d === TODAY ? 'date' : undefined}
-                    onClick={() => onPick(d)}
-                    onKeyDown={(e) => move(e, d)}
-                    className={`h-8 w-full cursor-pointer text-center ${sel ? 'bg-accent-primary font-bold text-content-inverse' : d === TODAY ? 'border-2 border-accent-tertiary font-bold' : 'hover:bg-surface-sunken'} ${out && !sel ? 'text-content-muted' : ''}`}
-                  >
-                    {parts(d).d}
-                  </button>
-                </span>
-              );
-            })}
-          </div>
-        ))}
-      </div>
+    <div className="border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised p-2">
+      <DayPicker
+        mode="single"
+        required
+        timeZone="UTC"
+        weekStartsOn={1}
+        showOutsideDays
+        today={dateOf(TODAY)}
+        month={dateOf(shown)}
+        onMonthChange={(m) => onShown(dayOf(m))}
+        selected={dateOf(anchor)}
+        onSelect={(d) => onPick(dayOf(d))}
+        modifiers={{ inWeek: (d: Date) => weekMode && startOfWeek(dayOf(d)) === week }}
+        modifiersClassNames={{ inWeek: 'bg-surface-sunken' }}
+        formatters={{
+          formatCaption: (m) => monthLabel(dayOf(m)),
+          formatWeekdayName: (d) => WEEKDAYS[weekdayOf(dayOf(d))]![0]!,
+        }}
+        labels={{ labelGrid: (m) => `Date picker, ${monthLabel(dayOf(m))}` }}
+        classNames={MINI_CLASSES}
+      />
     </div>
   );
 }
@@ -362,10 +358,10 @@ function TimeGrid({
   const nowY = (NOW_MIN - TODAY * MIN_DAY) * ppm;
 
   return (
-    <div className="overflow-x-auto border-2 border-edge-strong bg-surface-raised print:overflow-visible">
+    <div className="overflow-x-auto border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised print:overflow-visible">
       <div className={minW}>
         {/* day headers */}
-        <div className="grid border-b-2 border-edge-strong" style={{ gridTemplateColumns: cols }}>
+        <div className="grid border-b strong:border-b-2 border-edge-default strong:border-edge-strong" style={{ gridTemplateColumns: cols }}>
           <div />
           {days.map((d) => (
             <button
@@ -382,8 +378,8 @@ function TimeGrid({
           ))}
         </div>
         {/* all-day row */}
-        <div className="grid border-b-2 border-edge-strong" style={{ gridTemplateColumns: cols }}>
-          <div className="flex items-start justify-end px-1 pt-1 font-mono text-xs text-content-muted">ALL-DAY</div>
+        <div className="grid border-b strong:border-b-2 border-edge-default strong:border-edge-strong" style={{ gridTemplateColumns: cols }}>
+          <div className="flex items-start justify-end px-1 pt-1 font-mono text-xs text-content-muted">All-day</div>
           <div className="relative col-span-full col-start-2 grid [--lane:20px]" style={{ gridColumn: `2 / span ${n}`, gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`, gridAutoRows: 'calc(var(--lane) + 2px)', minHeight: `calc(${Math.max(1, laneCount)} * 22px + 4px)` }}>
             {days.map((d, i) => (
               <div key={d} aria-hidden className="border-l border-edge-subtle" style={{ gridColumn: i + 1, gridRow: `1 / span ${Math.max(1, laneCount)}` }} />
@@ -410,12 +406,10 @@ function TimeGrid({
             className="relative grid"
             style={{ gridTemplateColumns: cols, height: 24 * H }}
           >
-            {/* hour rules, one layer */}
+            {/* hour rules, one layer; no half-hour rules, the grid reads without them */}
             <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
               {Array.from({ length: 24 }, (_, h) => (
-                <div key={h} className="absolute inset-x-0 border-t border-edge-subtle" style={{ top: h * H, left: GUTTER }}>
-                  <div className="absolute inset-x-0 border-t border-dashed border-edge-subtle opacity-50" style={{ top: H / 2 }} />
-                </div>
+                <div key={h} className="absolute inset-x-0 border-t border-edge-subtle" style={{ top: h * H, left: GUTTER }} />
               ))}
             </div>
             {/* gutter */}
@@ -466,11 +460,13 @@ function TimeGrid({
                       const overlay = p.cols >= 3;
                       const left = overlay ? p.col * (100 / (p.cols + 2)) : (p.col / p.cols) * 100;
                       const width = overlay ? 100 - left : (p.span / p.cols) * 100;
+                      const px = p.height * ppm - 1;
+                      // Flush with the day's rule on the left, so the bar and the rule read as one edge; a gap on the right.
                       const style: CSSProperties = {
                         top: p.top * ppm,
-                        height: p.height * ppm - 1,
-                        left: `calc(${left}% + 1px)`,
-                        width: `calc(${width}% - 3px)`,
+                        height: px,
+                        left: `${left}%`,
+                        width: `calc(${width}% - 4px)`,
                         zIndex: 10 + p.col,
                         position: 'absolute',
                       };
@@ -486,7 +482,8 @@ function TimeGrid({
                               showTime={p.height >= 30 && !p.contFrom}
                               continuesLeft={p.contFrom}
                               continuesRight={p.contTo}
-                              className={overlay && p.col > 0 ? 'shadow-hard-sm' : ''}
+                              // Too short for two lines: one line, cut at the box's end rather than below it.
+                              className={`${overlay && p.col > 0 ? 'shadow-hard-sm ring-1 ring-surface-raised' : ''} ${px < 34 ? 'whitespace-nowrap' : ''}`}
                               style={style}
                             />
                           }
@@ -530,9 +527,9 @@ function MonthGrid({ events, anchor, setAnchor, actions, openDay }: { events: Ca
     requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>(`[data-day="${next}"]`)?.focus());
   };
   return (
-    <div className="overflow-x-auto border-2 border-edge-strong bg-surface-raised print:overflow-visible">
+    <div className="overflow-x-auto border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised print:overflow-visible">
       <div ref={ref} role="group" aria-label={`Month, ${monthLabel(anchor)}`} className="min-w-[320px]">
-        <div className="grid grid-cols-7 border-b-2 border-edge-strong" aria-hidden>
+        <div className="grid grid-cols-7 border-b strong:border-b-2 border-edge-default strong:border-edge-strong" aria-hidden>
           {WEEKDAYS.map((w) => (
             <span key={w} className="py-1 text-center font-mono text-xs text-content-secondary">{w}</span>
           ))}
@@ -594,7 +591,7 @@ function MonthGrid({ events, anchor, setAnchor, actions, openDay }: { events: Ca
                 count ? (
                   <div key={c} className="z-10 px-px" style={{ gridColumn: c + 1, gridRow: MAX_LANES + 2 }}>
                     <Popover
-                      trigger={<button type="button" aria-label={`${count} more events on ${dayLabel(wk + c)}`} className="h-5 w-full cursor-pointer text-left font-mono text-xs font-bold text-content-secondary hover:bg-surface-sunken"><span className="max-md:sr-only">+{count} MORE</span><span className="md:hidden" aria-hidden>+{count}</span></button> as never}
+                      trigger={<button type="button" aria-label={`${count} more events on ${dayLabel(wk + c)}`} className="h-5 w-full cursor-pointer text-left font-mono text-xs font-bold text-content-secondary hover:bg-surface-sunken"><span className="max-md:sr-only">+{count} More</span><span className="md:hidden" aria-hidden>+{count}</span></button> as never}
                       title={dayLabel(wk + c)}
                       side="right"
                     >
@@ -605,7 +602,7 @@ function MonthGrid({ events, anchor, setAnchor, actions, openDay }: { events: Ca
                           </li>
                         ))}
                       </ul>
-                      <div className="mt-3"><Button size="xs" onClick={() => openDay(wk + c)}>OPEN DAY</Button></div>
+                      <div className="mt-3"><Button size="xs" onClick={() => openDay(wk + c)}>Open day</Button></div>
                     </Popover>
                   </div>
                 ) : null,
@@ -624,7 +621,7 @@ function Agenda({ events, anchor, actions }: { events: CalEvent[]; anchor: numbe
   const start = startOfWeek(anchor);
   const days = Array.from({ length: 21 }, (_, i) => start + i).filter((d) => eventsOnDay(events, d).length || d === TODAY);
   return (
-    <div className="border-2 border-edge-strong bg-surface-raised">
+    <div className="border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised">
       {days.map((d) => {
         const list = eventsOnDay(events, d);
         return (
@@ -637,7 +634,7 @@ function Agenda({ events, anchor, actions }: { events: CalEvent[]; anchor: numbe
                 <li key={ev.id}>
                   <EventPopover ev={ev} {...actions} trigger={<EventButton ev={ev} shape="row" />} />
                 </li>
-              )) : <li className="font-mono text-xs text-content-muted">NOTHING SCHEDULED</li>}
+              )) : <li className="font-mono text-xs text-content-muted">Nothing scheduled</li>}
             </ul>
           </section>
         );
@@ -660,24 +657,24 @@ function CreateModal({ draft, setDraft, errors, onClose, onSave }: { draft: Draf
       title="New event"
       footer={
         <div className="flex justify-end gap-3">
-          <Button onClick={onClose}>CANCEL</Button>
-          <Button variant="primary" bracketed type="submit" form={formId}>SAVE</Button>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button variant="primary" bracketed type="submit" form={formId}>Save</Button>
         </div>
       }
     >
       {d ? (
         <form id={formId} className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); onSave(); }}>
-          <Input label="TITLE" value={d.title} error={errors.title} onChange={(e) => setDraft({ ...d, title: e.target.value })} />
-          <Input label="DATE" type="date" value={d.date} error={errors.date} onChange={(e) => setDraft({ ...d, date: e.target.value })} />
-          <Checkbox label="ALL DAY" checked={d.allDay} onCheckedChange={(v) => setDraft({ ...d, allDay: v })} />
+          <Input label="Title" value={d.title} error={errors.title} onChange={(e) => setDraft({ ...d, title: e.target.value })} />
+          <Input label="Date" type="date" value={d.date} error={errors.date} onChange={(e) => setDraft({ ...d, date: e.target.value })} />
+          <Checkbox label="All day" checked={d.allDay} onCheckedChange={(v) => setDraft({ ...d, allDay: v })} />
           {!d.allDay ? (
             <div className="grid grid-cols-2 gap-3">
-              <Input label="START" type="time" value={d.start} error={errors.start} onChange={(e) => setDraft({ ...d, start: e.target.value })} />
-              <Input label="END" type="time" value={d.end} error={errors.end} onChange={(e) => setDraft({ ...d, end: e.target.value })} />
+              <Input label="Start" type="time" value={d.start} error={errors.start} onChange={(e) => setDraft({ ...d, start: e.target.value })} />
+              <Input label="End" type="time" value={d.end} error={errors.end} onChange={(e) => setDraft({ ...d, end: e.target.value })} />
             </div>
           ) : null}
           <Select
-            label="CALENDAR"
+            label="Calendar"
             value={d.cal}
             onValueChange={(v) => setDraft({ ...d, cal: v as CalendarId })}
             options={CALENDARS.map((c) => ({ value: c.id, label: `[${c.code}] ${c.label}` }))}
@@ -741,15 +738,15 @@ export default function CalendarApp() {
     setEvents((list) => [...list, ev]);
     setAnchor(day);
     setDraft(null);
-    setToast(`CREATED ${ev.title} / ${whenLabel(ev)}`);
+    setToast(`Created ${ev.title} / ${whenLabel(ev)}`);
   };
   const actions: SharedActions = {
-    onDelete: (id) => { setEvents((l) => l.filter((x) => x.id !== id)); setToast('EVENT DELETED'); },
+    onDelete: (id) => { setEvents((l) => l.filter((x) => x.id !== id)); setToast('Event deleted'); },
     onDuplicate: (ev) => {
       const id = `n${serial + 1}`;
       setSerial(serial + 1);
       setEvents((l) => [...l, { ...ev, id, s: ev.s + MIN_DAY, e: ev.e + MIN_DAY }]);
-      setToast('EVENT DUPLICATED TO NEXT DAY');
+      setToast('Event duplicated to next day');
     },
     onCreate: create,
   };
@@ -774,24 +771,27 @@ export default function CalendarApp() {
     // The shortcut layer is a progressive enhancement over the visible controls.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <div className="bg-surface-base text-content-primary" onKeyDown={onRootKey}>
-      <div className="flex flex-wrap items-center gap-2 border-b-2 border-edge-strong p-2 print:hidden">
+      {/* One control step for the whole toolbar: the default md, a touch target on a phone, so buttons, view switch and menu share one height. */}
+      <div className="flex flex-wrap items-center gap-2 border-b strong:border-b-2 border-edge-default strong:border-edge-strong p-2 print:hidden">
         <ButtonGroup aria-label="Calendar navigation" className="gap-2">
-          <Button variant="primary" size="sm" bracketed onClick={() => create(anchor, null)}>CREATE</Button>
-          <Button size="xs" onClick={() => setAnchor(TODAY)}>TODAY</Button>
-          <Button size="icon" aria-label="Previous" onClick={() => step(-1)}>&lt;</Button>
-          <Button size="icon" aria-label="Next" onClick={() => step(1)}>&gt;</Button>
+          <Button variant="primary" bracketed onClick={() => create(anchor, null)}>Create</Button>
+          <Button onClick={() => setAnchor(TODAY)}>Today</Button>
+          <Button square aria-label="Previous" onClick={() => step(-1)}>&lt;</Button>
+          <Button square aria-label="Next" onClick={() => step(1)}>&gt;</Button>
         </ButtonGroup>
         <h2 className="m-0 min-w-0 flex-1 max-sm:order-last max-sm:basis-full font-display text-xl font-bold uppercase tracking-tight sm:text-2xl" aria-live="polite">{title}</h2>
-        <Tabs value={view} onValueChange={(v) => setView(v as View)} accent="primary">
-          <TabsList label="Calendar view">
-            <TabsTab value="week">WEEK</TabsTab>
-            <TabsTab value="day">DAY</TabsTab>
-            <TabsTab value="month">MONTH</TabsTab>
-            <TabsTab value="agenda">AGENDA</TabsTab>
+        {/* A segmented control on the toolbar's step: no title bar around it, so it is one box the buttons' height.
+            On a phone it takes the whole row, its four tabs equal, as the folder tabs did before. */}
+        <Tabs value={view} onValueChange={(v) => setView(v as View)} accent="primary" variant="segmented" className="max-sm:basis-full">
+          <TabsList label="Calendar view" className="border-0 bg-transparent p-0 max-sm:w-full max-sm:[&>[role=tablist]]:flex-1">
+            <TabsTab value="week" className="max-sm:flex-1 max-sm:justify-center">Week</TabsTab>
+            <TabsTab value="day" className="max-sm:flex-1 max-sm:justify-center">Day</TabsTab>
+            <TabsTab value="month" className="max-sm:flex-1 max-sm:justify-center">Month</TabsTab>
+            <TabsTab value="agenda" className="max-sm:flex-1 max-sm:justify-center">Agenda</TabsTab>
           </TabsList>
         </Tabs>
-        <Menu trigger={<Button size="xs">OPTIONS</Button>} align="end">
-          <MenuRadioGroup label="DENSITY" value={density} onValueChange={(v) => setDensity(v as Density)}>
+        <Menu trigger={<Button>Options</Button>} align="end">
+          <MenuRadioGroup label="Density" value={density} onValueChange={(v) => setDensity(v as Density)}>
             <MenuRadioItem value="compact">Compact (36px / hour)</MenuRadioItem>
             <MenuRadioItem value="cozy">Cozy (52px / hour)</MenuRadioItem>
           </MenuRadioGroup>
@@ -814,8 +814,8 @@ export default function CalendarApp() {
               weekMode={view === 'week'}
             />
           </div>
-          <fieldset className="m-0 border-2 border-edge-strong bg-surface-raised p-2">
-            <legend className="px-1 font-mono text-xs font-bold">[ CALENDARS ]</legend>
+          <fieldset className="m-0 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised p-2">
+            <legend className="px-1 font-mono text-xs font-bold">[ Calendars ]</legend>
             <div className="flex flex-wrap gap-x-4 gap-y-1 lg:flex-col">
               {CALENDARS.map((c) => (
                 <Checkbox

@@ -21,11 +21,11 @@ export interface CalendarDef {
 }
 
 export const CALENDARS: CalendarDef[] = [
-  { id: 'work', label: 'WORK', code: 'W', role: 'primary' },
-  { id: 'team', label: 'TEAM', code: 'T', role: 'secondary' },
-  { id: 'personal', label: 'PERSONAL', code: 'P', role: 'tertiary' },
-  { id: 'health', label: 'HEALTH', code: 'H', role: 'success' },
-  { id: 'holiday', label: 'HOLIDAYS', code: 'D', role: 'quiet' },
+  { id: 'work', label: 'Work', code: 'W', role: 'primary' },
+  { id: 'team', label: 'Team', code: 'T', role: 'secondary' },
+  { id: 'personal', label: 'Personal', code: 'P', role: 'tertiary' },
+  { id: 'health', label: 'Health', code: 'H', role: 'success' },
+  { id: 'holiday', label: 'Holidays', code: 'D', role: 'quiet' },
 ];
 
 export interface CalEvent {
@@ -41,34 +41,49 @@ export interface CalEvent {
   note?: string;
 }
 
+import { UTCDate } from '@date-fns/utc';
+import { addDays, differenceInCalendarDays, format, getDate, getISODay, getMonth, getYear, isSameMonth, isValid, parse, startOfISOWeek } from 'date-fns';
+
 export const MIN_DAY = 1440;
 
 export const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 export const WEEKDAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 
+// Days are whole days since the epoch, so the layouts can add and compare them as numbers.
+// date-fns does the calendar arithmetic, in UTC, on the edges.
+const EPOCH = new UTCDate(0);
+/** The UTC date a day number names. */
+export function dateOf(day: number): UTCDate {
+  return addDays(EPOCH, day);
+}
+/** The day number of a date, read in UTC. */
+export function dayOf(date: Date): number {
+  return differenceInCalendarDays(new UTCDate(date), EPOCH);
+}
+/** A day from a year, a 1-based month and a day; out-of-range parts roll over, as `Date.UTC` does. */
 export function dayIndex(y: number, m: number, d: number): number {
-  return Math.floor(Date.UTC(y, m - 1, d) / 86_400_000);
+  return dayOf(new UTCDate(y, m - 1, d));
 }
 export function parts(day: number): { y: number; m: number; d: number } {
-  const dt = new Date(day * 86_400_000);
-  return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
+  const dt = dateOf(day);
+  return { y: getYear(dt), m: getMonth(dt) + 1, d: getDate(dt) };
 }
-/** Monday = 0. 1970-01-01 was a Thursday. */
+/** Monday = 0. */
 export function weekdayOf(day: number): number {
-  return (((day + 3) % 7) + 7) % 7;
+  return getISODay(dateOf(day)) - 1;
 }
 export function startOfWeek(day: number): number {
-  return day - weekdayOf(day);
+  return dayOf(startOfISOWeek(dateOf(day)));
+}
+export function isoDay(day: number): string {
+  return format(dateOf(day), 'yyyy-MM-dd');
+}
+/** A `yyyy-MM-dd` day, or null when it is not a real date (2026-02-30 is refused, not rolled over). */
+export function parseIsoDay(s: string): number | null {
+  const dt = parse(s, 'yyyy-MM-dd', EPOCH);
+  return isValid(dt) ? dayOf(dt) : null;
 }
 const p2 = (n: number) => String(n).padStart(2, '0');
-export function isoDay(day: number): string {
-  const { y, m, d } = parts(day);
-  return `${y}-${p2(m)}-${p2(d)}`;
-}
-export function parseIsoDay(s: string): number | null {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
-  return m ? dayIndex(Number(m[1]), Number(m[2]), Number(m[3])) : null;
-}
 export function hhmm(minOfDay: number): string {
   return `${p2(Math.floor(minOfDay / 60))}:${p2(minOfDay % 60)}`;
 }
@@ -77,19 +92,21 @@ export function parseHhmm(s: string): number | null {
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 }
 export function dayLabel(day: number): string {
-  const { m, d } = parts(day);
-  return `${WEEKDAYS[weekdayOf(day)]} ${d} ${MONTHS[m - 1]}`;
+  return format(dateOf(day), 'EEE d MMM').toUpperCase();
 }
 export function monthLabel(day: number): string {
-  const { y, m } = parts(day);
-  return `${MONTHS[m - 1]} ${y}`;
+  return format(dateOf(day), 'MMM yyyy').toUpperCase();
 }
 export function rangeLabel(first: number, last: number): string {
-  const a = parts(first);
-  const b = parts(last);
-  if (first === last) return `${a.d} ${MONTHS[a.m - 1]} ${a.y}`;
-  if (a.m === b.m) return `${a.d} - ${b.d} ${MONTHS[a.m - 1]} ${a.y}`;
-  return `${a.d} ${MONTHS[a.m - 1]} - ${b.d} ${MONTHS[b.m - 1]} ${b.y}`;
+  const a = dateOf(first);
+  const b = dateOf(last);
+  const label =
+    first === last
+      ? format(a, 'd MMM yyyy')
+      : isSameMonth(a, b)
+        ? `${format(a, 'd')} - ${format(b, 'd MMM yyyy')}`
+        : `${format(a, 'd MMM')} - ${format(b, 'd MMM yyyy')}`;
+  return label.toUpperCase();
 }
 export function whenLabel(ev: CalEvent): string {
   const d0 = Math.floor(ev.s / MIN_DAY);

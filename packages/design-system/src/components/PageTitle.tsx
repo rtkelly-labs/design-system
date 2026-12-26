@@ -5,6 +5,7 @@ import { cn } from '../lib/recipe';
 export interface PageTitleProps extends HTMLAttributes<HTMLHeadingElement> {
   children: ReactNode;
   subtitle?: string;
+  /** Set the title in `[ ]`. Off by default: it is a terminal's mark, for a page about one. */
   bracketed?: boolean;
   /**
    * Draw the title in its double-ruled box. `true` by default. Set `false` where something else
@@ -18,7 +19,7 @@ export interface PageTitleProps extends HTMLAttributes<HTMLHeadingElement> {
 export function PageTitle({
   children,
   subtitle,
-  bracketed = true,
+  bracketed = false,
   framed = true,
   className = '',
   ...props
@@ -34,7 +35,7 @@ export function PageTitle({
         {bracketed ? <BracketText>{children}</BracketText> : children}
       </h1>
       {subtitle && (
-        <p className="mt-2 font-mono text-sm text-accent-primary">
+        <p className="mt-2 font-sans text-sm text-accent-primary">
           {subtitle}
         </p>
       )}
