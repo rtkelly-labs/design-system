@@ -223,7 +223,7 @@ Slot coverage and the fixture diff are the two a purely Derived pipeline needs a
 have. A fan-out map that is wrong emits confidently: an inverted ANSI map, or a scope that
 resolves to no Role, produces a valid file full of wrong colours. `check:visual-coverage`
 already does this shape of bookkeeping for stories against snapshots; slot coverage is the same
-idea aimed at Slots, and the fixture diff is `api/index.d.ts`'s trick — commit the emitted
+idea aimed at Slots, and the fixture diff is the trick `api/slots.txt` uses — commit the emitted
 shape, and make the diff the review.
 
 Two further notes on this table, both from `adr/0004`.

@@ -1,10 +1,13 @@
 'use client';
 
-import type { InputHTMLAttributes, TextareaHTMLAttributes } from 'react';
+import { forwardRef } from 'react';
+import type { ComponentPropsWithRef, InputHTMLAttributes, Ref, TextareaHTMLAttributes } from 'react';
 import { recipe } from '../lib/recipe';
 import { Field as BaseField } from '@base-ui/react/field';
+import { mergeProps } from '@base-ui/react/merge-props';
 import { FieldFrame, accentStyle } from './fieldFrame';
 import type { FieldProps } from './fieldFrame';
+import type { ControlSize } from '../theme/media';
 
 /**
  * Form controls — the reference for how a component in this system is built.
@@ -53,14 +56,30 @@ export const fieldControl = recipe({
      * in the account-settings proof read as a field you could change (#252).
      */
     control:
-      'w-full border-2 border-edge-strong bg-surface-base font-mono text-sm text-content-primary transition-colors placeholder:text-content-muted focus:border-[var(--field-accent)] ' +
+      'w-full border strong:border-2 border-[var(--field-edge)] [--field-edge:var(--ds-border-default)] strong:[--field-edge:var(--ds-border-strong)] bg-surface-base font-sans text-content-primary transition-colors placeholder:text-content-muted focus:border-[var(--field-accent)] ' +
       'disabled:cursor-not-allowed disabled:border-edge-subtle disabled:bg-surface-sunken disabled:text-content-muted',
   },
   variants: {
-    /** Padding differs by control: a textarea is a box, the others are lines. */
+    /**
+     * Padding differs by control: a textarea is a box, the others are lines.
+     * A line takes its height, inset and type from `size`, the control scale
+     * (ADR 0011); a box grows with its rows and keeps its own.
+     */
     shape: {
-      line: { control: 'px-4 py-2.5' },
-      box: { control: 'p-4' },
+      line: { control: 'py-0' },
+      box: { control: 'p-4 text-sm' },
+    },
+    /**
+     * A step of the control scale. A fixed border-box height, so a field is the
+     * height of a `Button` of the same size beside it, whatever its font.
+     * Spelled out per step: Tailwind reads the source, not a template.
+     */
+    size: {
+      inherit: {},
+      xs: {},
+      sm: {},
+      md: {},
+      lg: {},
     },
     invalid: {
       true: {
@@ -71,15 +90,44 @@ export const fieldControl = recipe({
       true: { control: 'cursor-pointer' },
     },
   },
+  compoundVariants: [
+    // No `size`: the step its nearest container declares (`data-control-size`,
+    // ADR 0012), which is `md` outside any container.
+    { shape: 'line', size: 'inherit', class: { control: 'h-control px-control text-control' } },
+    { shape: 'line', size: 'xs', class: { control: 'h-control-xs px-control-xs text-control-xs' } },
+    { shape: 'line', size: 'sm', class: { control: 'h-control-sm px-control-sm text-control-sm' } },
+    { shape: 'line', size: 'md', class: { control: 'h-control-md px-control-md text-control-md' } },
+    { shape: 'line', size: 'lg', class: { control: 'h-control-lg px-control-lg text-control-lg' } },
+  ],
   defaultVariants: {
     shape: 'line',
+    size: 'inherit',
     invalid: false,
   },
 });
 
+/** Props a single-line field adds for sitting in a row of other controls. */
+export interface LineFieldProps {
+  /**
+   * The step of the control scale — an override. Left unset, the field takes
+   * the step its nearest container declares (`controlSize` on `Inline`,
+   * `Stack` or `Toolbar`, or `data-control-size` on any element; ADR 0012),
+   * and `md` (40px) outside any container. A `Button` does the same, so a
+   * field and a button on one line agree without either being told.
+   */
+  size?: ControlSize;
+  /**
+   * Where the visible label sits. `above` for a stacked form; `beside` for a
+   * toolbar or filter row, where the label sits on the control's centre line
+   * and the field is no taller than the control.
+   */
+  labelPlacement?: 'above' | 'beside';
+}
+
 export interface InputProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'className'>,
-    FieldProps {}
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'className' | 'size'>,
+    FieldProps,
+    LineFieldProps {}
 
 /**
  * A single-line text field, with its label, helper text and error as one unit.
@@ -98,27 +146,33 @@ export interface InputProps
  * field takes focus. It is not a live region. Pair a form with `ErrorSummary`,
  * which is what announces a failed submit.
  */
-export function Input({
-  label,
-  error,
-  helperText,
-  /**
-   * Semantic accent for the focus border, as on every control here. Declared
-   * on `FieldProps` in `./fieldFrame`, and named again at the default so the
-   * generated props table has a description rather than a blank cell.
-   */
-  accent = 'primary',
-  /** Merged onto the control itself, not the label-and-error group. */
-  className = '',
-  id,
-  style,
-  ...props
-}: InputProps) {
-  const styles = fieldControl({ invalid: Boolean(error) });
+export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
+  {
+    label,
+    error,
+    helperText,
+    /**
+     * Semantic accent for the focus border, as on every control here. Declared
+     * on `FieldProps` in `./fieldFrame`, and named again at the default so the
+     * generated props table has a description rather than a blank cell.
+     */
+    accent = 'primary',
+    /** Merged onto the control itself, not the label-and-error group. */
+    className = '',
+    size,
+    labelPlacement = 'above',
+    id,
+    style,
+    ...props
+  },
+  ref,
+) {
+  const styles = fieldControl({ invalid: Boolean(error), size: size ?? 'inherit' });
 
   return (
-    <FieldFrame label={label} error={error} helperText={helperText}>
+    <FieldFrame label={label} error={error} helperText={helperText} labelPlacement={labelPlacement}>
       <BaseField.Control
+        ref={ref}
         id={id}
         data-slot="field-control"
         style={accentStyle(accent, style)}
@@ -129,28 +183,33 @@ export function Input({
       />
     </FieldFrame>
   );
-}
+});
+
+Input.displayName = 'Input';
 
 export interface TextAreaProps
   extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'className'>,
     FieldProps {}
 
-export function TextArea({
-  label,
-  error,
-  helperText,
-  /**
-   * Semantic accent for the focus border, as on every control here. Declared
-   * on `FieldProps` in `./fieldFrame`, and named again at the default so the
-   * generated props table has a description rather than a blank cell.
-   */
-  accent = 'primary',
-  /** Merged onto the control itself, not the label-and-error group. */
-  className = '',
-  id,
-  style,
-  ...props
-}: TextAreaProps) {
+export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function TextArea(
+  {
+    label,
+    error,
+    helperText,
+    /**
+     * Semantic accent for the focus border, as on every control here. Declared
+     * on `FieldProps` in `./fieldFrame`, and named again at the default so the
+     * generated props table has a description rather than a blank cell.
+     */
+    accent = 'primary',
+    /** Merged onto the control itself, not the label-and-error group. */
+    className = '',
+    id,
+    style,
+    ...props
+  },
+  ref,
+) {
   const styles = fieldControl({ shape: 'box', invalid: Boolean(error) });
 
   // `id` goes to `Field.Control`, not onto the element `render` returns. Set
@@ -161,17 +220,23 @@ export function TextArea({
     <FieldFrame label={label} error={error} helperText={helperText}>
       {/*
         The function form of `render`, not the element form, because
-        `Field.Control` is typed to `HTMLInputElement` — spreading a
-        textarea's own props through it is a type error rather than a
-        cosmetic one. This takes the wired props and puts them on an element
-        of the right type.
+        `Field.Control` is typed to `HTMLInputElement`, and a textarea's own
+        props spread through it are a type error. The two sets are merged, not
+        spread one over the other: a caller's `onChange` or `onBlur` used to
+        replace the field's own, which then never saw the control as dirty,
+        filled or touched. The ref goes to `Field.Control`, which merges it, and
+        so does the value, which it compares with the first one to know dirty.
       */}
       <BaseField.Control
+        ref={ref}
         id={id}
+        value={props.value}
+        defaultValue={props.defaultValue}
+        data-slot="field-control"
         render={(controlProps) => (
           <textarea
-            {...controlProps}
-            {...props}
+            {...mergeProps<'textarea'>(controlProps as ComponentPropsWithRef<'textarea'>, props)}
+            ref={controlProps.ref as Ref<HTMLTextAreaElement>}
             style={accentStyle(accent, style)}
             className={styles.control({ class: className })}
           />
@@ -179,4 +244,6 @@ export function TextArea({
       />
     </FieldFrame>
   );
-}
+});
+
+TextArea.displayName = 'TextArea';

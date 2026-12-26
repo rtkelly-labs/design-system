@@ -25,7 +25,7 @@ export interface HeroProps
    * sample. Give it its own width; the hero does not constrain it.
    */
   children?: ReactNode;
-  /** Draw the headline's brackets. On by default, as `PageTitle` does. */
+  /** Draw the headline in `[ ]`. Off by default, as `PageTitle` is. */
   bracketed?: boolean;
   /** Draw the title in its double-ruled box. `true` by default; `false` when the hero's media leads. */
   framed?: boolean;
@@ -66,12 +66,12 @@ const hero = recipe({
  *   eyebrow={<Badge accent="primary">NEW</Badge>}
  *   title="Ship the thing"
  *   subtitle="One line on why."
- *   actions={<Button href="/start" variant="tertiary" bracketed size="lg">START</Button>}
+ *   actions={<Button href="/start" variant="tertiary" size="lg">Start</Button>}
  * />
  * ```
  */
 export const Hero = forwardRef<HTMLElement, HeroProps>(function Hero(
-  { title, subtitle, eyebrow, actions, children, bracketed = true, framed = true, align = 'center', className, ...props },
+  { title, subtitle, eyebrow, actions, children, bracketed = false, framed = true, align = 'center', className, ...props },
   ref,
 ) {
   const styles = hero({ align });

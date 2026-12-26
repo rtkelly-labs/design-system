@@ -52,7 +52,7 @@ export default defineConfig({
    * package, and with them Base UI, visx and d3: 515 KB minified for any
    * subset at all. Per module, a bundler drops every file the consumer's
    * imports do not reach without having to prove a single statement pure.
-   * `check:import-cost` holds the result.
+   * `check:import-graph` holds the result.
    */
   entry: reachableModules(),
   /*
@@ -65,7 +65,7 @@ export default defineConfig({
   format: ['esm'],
   outExtension: () => ({ js: '.js' }),
   // One declaration file for the public entry point, exactly as before, so the
-  // type surface `check:api` reviews is unchanged by the output layout.
+  // type surface the `api` evidence part records is unchanged by the output layout.
   dts: { entry: 'src/index.ts' },
   bundle: true,
   splitting: false,

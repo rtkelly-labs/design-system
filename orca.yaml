@@ -5,3 +5,8 @@ scripts:
     mkdir -p temp
     [ -e TODO.md ] || printf '# TODO: %s\n\n- [ ] Local tasks and notes (gitignored)\n' "$(git branch --show-current)" > TODO.md
     pnpm install
+    # The samples are their own pnpm root (apps/samples, ADR 0013): this builds
+    # and packs packages/design-system, then installs the samples from the
+    # tarball. It costs a package build per new worktree; a failure here leaves
+    # the design-system worktree usable, so it does not fail the setup.
+    pnpm samples:install || echo "orca setup: apps/samples install failed; run 'pnpm samples:install' when you need the samples"

@@ -31,7 +31,7 @@ const diffStyles = recipe({
     root: 'border border-edge-default bg-surface-raised scroll-mt-3',
     summary: 'grid cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 font-mono text-sm sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] [&::-webkit-details-marker]:hidden group-open:border-b group-open:border-edge-default group-open:bg-surface-sunken',
     scroll: 'overflow-x-auto',
-    table: 'w-full border-collapse font-mono text-xs leading-relaxed',
+    table: 'w-full border-collapse font-mono [word-spacing:0] text-xs leading-relaxed',
     gutter: 'w-px select-none whitespace-nowrap border-r border-edge-subtle px-2.5 text-right align-top tabular-nums text-content-muted',
     sign: 'w-px select-none px-2 align-top font-bold',
     text: 'px-2.5 align-top text-content-primary',
@@ -114,7 +114,7 @@ export const DiffView = React.forwardRef<HTMLElement, DiffViewProps>(function Di
                       {/* Sticky to the scroller's left edge and no wider than the viewport, so a comment stays
                           readable on a narrow screen while the long lines beside it scroll. */}
                       <div className="sticky left-2 flex w-[min(48rem,calc(100vw-4.5rem))] flex-col sm:ml-24 gap-1.5 whitespace-normal border border-l-2 border-edge-default border-l-accent-primary bg-surface-raised px-3 py-2.5">
-                        <p className="m-0 flex flex-wrap items-baseline gap-x-2 font-mono text-xs">
+                        <p className="m-0 flex flex-wrap items-baseline gap-x-2 font-sans text-xs">
                           <span className="font-bold text-content-primary">{comment.author}</span>
                           {comment.meta ? <span className="text-content-muted">{comment.meta}</span> : null}
                           <span className="sr-only">{`commented on ${line.kind === 'removed' ? 'removed' : ''} line ${line.newNumber ?? line.oldNumber ?? ''}`}</span>

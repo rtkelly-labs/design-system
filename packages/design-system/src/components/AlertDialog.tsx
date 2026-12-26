@@ -69,8 +69,8 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function
     onConfirm,
     title,
     children,
-    confirmLabel = 'CONFIRM',
-    cancelLabel = 'CANCEL',
+    confirmLabel = 'Confirm',
+    cancelLabel = 'Cancel',
     footer,
     className,
     ...props
@@ -109,7 +109,7 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function
               <BaseAlertDialog.Title
                 data-slot="alert-dialog-title"
                 className={slots.title()}
-                render={<h3>[ {title} ]</h3>}
+                render={<h3>{title}</h3>}
               />
             </div>
 
@@ -125,7 +125,7 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function
               {children}
             </BaseAlertDialog.Description>
 
-            <ButtonGroup data-slot="alert-dialog-footer" className={slots.footer()}>
+            <ButtonGroup data-slot="alert-dialog-footer" controlSize="sm" className={slots.footer()}>
               {footer || (
                 <>
                   {/*
@@ -136,12 +136,12 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function
                     */}
                   <BaseAlertDialog.Close
                     render={
-                      <Button variant="quiet" size="sm">
+                      <Button variant="quiet">
                         {cancelLabel}
                       </Button>
                     }
                   />
-                  <Button onClick={onConfirm} variant="danger" bracketed size="sm">
+                  <Button onClick={onConfirm} variant="danger">
                     {confirmLabel}
                   </Button>
                 </>

@@ -85,8 +85,8 @@ describe('AlertList', () => {
   });
 
   it('renders actions as siblings of the select target, never inside it', () => {
-    render(<AlertList alerts={alerts} now={now} defaultSelectedId={null} renderActions={(a) => <button type="button">ACK {a.id}</button>} />);
-    const ack = screen.getByRole('button', { name: 'ACK fc' });
+    render(<AlertList alerts={alerts} now={now} defaultSelectedId={null} renderActions={(a) => <button type="button">Ack {a.id}</button>} />);
+    const ack = screen.getByRole('button', { name: 'Ack fc' });
     expect(ack.closest('[data-slot="alert-list-select"]')).toBeNull();
     expect(ack.closest('[data-slot="alert-list-item"]')?.querySelector('[data-slot="alert-list-select"]')).toBeTruthy();
   });

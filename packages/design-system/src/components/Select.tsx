@@ -10,6 +10,7 @@ import { FieldFrame, accentStyle } from './fieldFrame';
 import { fieldControl } from './Input';
 import { usePortalThemeAttribute } from './portalTheme';
 import type { FieldProps } from './fieldFrame';
+import type { LineFieldProps } from './Input';
 
 export interface SelectOption {
   /** What the option says, in the list and in the closed control once chosen. */
@@ -25,7 +26,8 @@ export interface SelectOption {
 
 export interface SelectProps
   extends Omit<HTMLAttributes<HTMLElement>, 'className' | 'defaultValue' | 'onChange' | 'children'>,
-    FieldProps {
+    FieldProps,
+    LineFieldProps {
   /** The choices, in the order the list shows them and the arrow keys visit them. */
   options: SelectOption[];
   /** The chosen option's `value`. Supplying it makes the field controlled; pair it with `onValueChange`. */
@@ -85,7 +87,7 @@ const list = recipe({
     // No compositor layer at high pixel density — `floatingSurface.ts` has why.
     positioner: 'z-top will-change-auto!',
     popup:
-      'min-w-[var(--anchor-width)] border-2 border-edge-strong bg-surface-raised font-mono text-sm '
+      'min-w-[var(--anchor-width)] border-2 border-edge-strong bg-surface-raised font-sans text-sm '
       + 'text-content-primary shadow-hard-md',
     list: 'max-h-[min(var(--available-height),20rem)] overflow-y-auto py-1',
     item:
@@ -133,6 +135,15 @@ function skipDisabledRows(event: KeyboardEvent<HTMLElement>) {
   event.stopPropagation();
   target?.focus();
 }
+
+/** The chevron at each step of the control scale. Spelled out for Tailwind. */
+const GLYPH = {
+  inherit: 'size-control-glyph',
+  xs: 'size-control-xs-glyph',
+  sm: 'size-control-sm-glyph',
+  md: 'size-control-md-glyph',
+  lg: 'size-control-lg-glyph',
+} as const;
 
 /**
  * One of a fixed set, chosen from a list this system paints.
@@ -189,20 +200,24 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
     disabled,
     required,
     native = false,
+    size,
+    labelPlacement = 'above',
     ...props
   },
   ref,
 ) {
   const labelId = useId();
   const portalTheme = usePortalThemeAttribute();
-  const control = fieldControl({ invalid: Boolean(error), interactive: !disabled });
+  // Unset, the nearest container's step (ADR 0012), `md` outside any.
+  const step = size ?? 'inherit';
+  const control = fieldControl({ invalid: Boolean(error), interactive: !disabled, size: step });
   // What a native `<select>` shows with no value: its first enabled option. A
   // placeholder is the explicit way to start from nothing instead.
   const initial = defaultValue ?? (placeholder === undefined ? options.find((o) => !o.disabled)?.value : undefined);
 
   if (native) {
     return (
-      <FieldFrame label={label} error={error} helperText={helperText} disabled={disabled}>
+      <FieldFrame label={label} error={error} helperText={helperText} disabled={disabled} labelPlacement={labelPlacement}>
         <BaseField.Control
           ref={ref as Ref<HTMLInputElement>}
           id={id}
@@ -255,6 +270,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
       error={error}
       helperText={helperText}
       disabled={disabled}
+      labelPlacement={labelPlacement}
       nativeLabel={false}
       labelId={labelId}
     >
@@ -284,7 +300,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
         >
           <BaseSelect.Value data-slot="select-value" placeholder={placeholder} className={styles.value()} />
           <BaseSelect.Icon data-slot="select-icon" className={styles.icon()}>
-            <ChevronDown size={16} strokeWidth={2.5} />
+            <ChevronDown strokeWidth={2.5} className={GLYPH[step]} />
           </BaseSelect.Icon>
         </BaseSelect.Trigger>
         <BaseSelect.Portal>
@@ -324,7 +340,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
               </BaseSelect.List>
               {options.length === 0 && (
                 <div data-slot="select-empty" className={styles.empty()}>
-                  &gt; No options
+                  No options
                 </div>
               )}
             </BaseSelect.Popup>

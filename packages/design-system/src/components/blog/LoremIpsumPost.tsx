@@ -2,7 +2,6 @@ import type React from 'react';
 import { BlogPost } from './BlogPost';
 import { TLDR } from '../TLDR';
 import { NoteBlock } from '../NoteBlock';
-import { BracketText } from '../BracketText';
 
 export const LoremIpsumPost: React.FC = () => {
   return (
@@ -15,26 +14,26 @@ export const LoremIpsumPost: React.FC = () => {
     >
       <TLDR>
         Modern web design systems often default to safe, generic rounded corners and muted colors.
-        By enforcing zero border-radius, hard offset shadows, bracketed display typography, and a unified
-        dual-mode (<BracketText accent="primary">DARK</BracketText> / <BracketText accent="secondary">SKETCH</BracketText>) token matrix,
+        By enforcing zero border-radius, hard offset shadows, and a unified
+        dual-mode (<strong>DARK</strong> / <strong>SKETCH</strong>) token matrix,
         we achieve an unmistakable visual identity that scales across every application.
       </TLDR>
 
-      <h2 style={{ fontFamily: 'var(--ds-font-display)', fontSize: '1.75rem', fontWeight: 800, textTransform: 'uppercase', marginTop: '2.5rem', color: 'var(--ds-accent-primary)' }}>
-        [ 01. The Problem with Generic Web UI ]
+      <h2 style={{ fontFamily: 'var(--ds-font-display)', fontSize: '1.75rem', fontWeight: 800, marginTop: '2.5rem', color: 'var(--ds-accent-primary)' }}>
+        01. The Problem with Generic Web UI
       </h2>
       <p style={{ marginTop: '1rem' }}>
         Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio. Praesent libero. Sed cursus ante dapibus diam.
         Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum. Praesent mauris. Fusce nec tellus sed augue semper porta.
       </p>
 
-      <NoteBlock type="important" title="SYSTEM RULE ENFORCEMENT">
+      <NoteBlock type="important" title="System rule enforcement">
         Never hardcode pixel border radii or hex literals inside downstream component code.
         All colors must resolve through standard CSS tokens (<code style={{ color: 'var(--ds-accent-primary)' }}>--ds-accent-primary</code>, <code style={{ color: 'var(--ds-accent-tertiary)' }}>--ds-accent-tertiary</code>) to preserve paper-and-ink theme remapping.
       </NoteBlock>
 
-      <h2 style={{ fontFamily: 'var(--ds-font-display)', fontSize: '1.75rem', fontWeight: 800, textTransform: 'uppercase', marginTop: '2.5rem', color: 'var(--ds-accent-tertiary)' }}>
-        [ 02. Executable Design Tokens ]
+      <h2 style={{ fontFamily: 'var(--ds-font-display)', fontSize: '1.75rem', fontWeight: 800, marginTop: '2.5rem', color: 'var(--ds-accent-tertiary)' }}>
+        02. Executable Design Tokens
       </h2>
       <p style={{ marginTop: '1rem' }}>
         Below is an example of code block rendering within the design system:
@@ -60,8 +59,8 @@ export const LoremIpsumPost: React.FC = () => {
         </pre>
       </div>
 
-      <NoteBlock type="tip" title="DUAL-MODE THEME SYNCHRONIZATION">
-        When cycling to <BracketText accent="secondary">SKETCH</BracketText> mode, the dark screen transforms into a warm paper sheet,
+      <NoteBlock type="tip" title="Dual-mode theme synchronization">
+        When cycling to <strong>SKETCH</strong> mode, the dark screen transforms into a warm paper sheet,
         while cyan and pink re-map into rich blue and red pen inks.
       </NoteBlock>
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, forwardRef, useCallback, useContext, useId, useMemo, useState } from 'react';
+import { createContext, forwardRef, useContext, useId, useMemo, useState } from 'react';
 import type {
   ButtonHTMLAttributes,
   CSSProperties,
@@ -8,9 +8,12 @@ import type {
   KeyboardEvent,
   ReactNode,
 } from 'react';
+import { createPortal } from 'react-dom';
+import { useControllableState } from '../hooks/useControllableState';
 import { cn, recipe } from '../lib/recipe';
 import { accentVar } from '../lib/theme';
 import type { AccentToken } from '../lib/theme';
+import { NerdIcon } from './NerdIcon';
 
 /**
  * The tab model this package has proven, promoted out of the one component
@@ -42,20 +45,30 @@ export type TabsOrientation = 'horizontal' | 'vertical';
 export type TabsFont = 'sans' | 'mono';
 
 /**
- * The three tab-strip shapes, loudest first. Named for the part rather than
- * the colour, because the accent is a separate axis.
+ * The tab-strip shapes, loudest first. Named for the part rather than the
+ * colour, because the accent is a separate axis. `editor` is a tool's tab
+ * bar: a file strip or a panel header.
  */
-export type TabsVariant = 'merged' | 'underline' | 'segmented';
+export type TabsVariant = 'merged' | 'underline' | 'segmented' | 'editor';
 
 const tabs_ = recipe({
   slots: {
     // The root owns no spacing: a page margin is the caller's decision, and
     // `CodeTabs` supplies its own `my-6`.
     root: '',
-    strip: 'relative z-10 flex border-2 border-edge-strong',
+    strip: 'relative z-10 flex border strong:border-2 border-edge-default strong:border-edge-strong',
     caption: 'truncate text-xs text-content-secondary',
+    actions: 'ml-auto flex shrink-0 items-center gap-1 self-center pl-2',
     list: 'flex items-end',
-    tab: 'shrink-0 whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-[var(--tabs-accent)] focus-visible:ring-inset',
+    tab: 'inline-flex shrink-0 items-center whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-[var(--tabs-accent)] focus-visible:ring-inset',
+    // A closable tab: the tab and its close button side by side in one box, the
+    // close drawn over the tab's trailing inset so the tab's fill runs under it.
+    // Siblings, not nested: a button inside `role="tab"` is invalid HTML.
+    frame: 'group/tab relative inline-flex shrink-0 items-stretch',
+    // Above the tab it overlays: a selected `merged` tab is `relative z-10` on an opaque fill.
+    close: 'absolute right-1 top-1/2 z-20 flex size-5 -translate-y-1/2 items-center justify-center text-content-muted hover:bg-surface-sunken hover:text-content-primary',
+    // Square, as every mark here is: the radius is zero everywhere (DESIGN.md).
+    dirty: 'size-2 bg-content-primary',
   },
   variants: {
     font: {
@@ -64,7 +77,7 @@ const tabs_ = recipe({
         caption: 'font-sans text-xs font-semibold uppercase tracking-wider',
       },
       mono: {
-        tab: 'font-mono text-xs font-bold uppercase tracking-widest',
+        tab: 'font-mono text-xs font-bold',
         caption: 'font-mono text-xs font-bold uppercase tracking-widest',
       },
     },
@@ -74,19 +87,31 @@ const tabs_ = recipe({
       merged: {
         strip: 'items-end overflow-x-auto bg-surface-raised px-1.5 pt-1.5',
         list: 'gap-1',
-        tab: '-mb-0.5 border-2 px-4 py-2',
+        tab: '-mb-px strong:-mb-0.5 h-control border-2 px-control',
       },
-      // The quietest: no tab shapes, a 4px accent rule on the seam.
+      // The quietest, an IDE tab bar: no tab shapes and no frame, one rule under
+      // the row, and the selected tab's 4px accent rule standing on it.
       underline: {
-        strip: 'items-end overflow-x-auto bg-surface-base px-3 pt-2',
+        strip: 'items-end overflow-x-auto bg-surface-base px-3 border-0 border-b strong:border-0 strong:border-b-2',
         list: 'gap-1',
-        tab: '-mb-0.5 border-b-4 px-4 py-2.5',
+        tab: '-mb-px strong:-mb-0.5 h-control border-b-4 px-control',
+      },
+      // A tool's tab bar, as IDEs draw it: the selected tab takes the ground of
+      // what it labels and opens into it, marked by a 1px accent line on its top
+      // edge (2px when strong). One subtle rule under the row, regular weight,
+      // no padding: the strip is as tall as its tabs.
+      editor: {
+        strip: 'items-stretch overflow-x-auto bg-surface-raised border-0 border-b border-edge-subtle strong:border-b-2 strong:border-edge-strong',
+        list: 'gap-0',
+        tab: '-mb-px strong:-mb-0.5 h-control border-x border-x-transparent border-t strong:border-t-2 border-b strong:border-b-2 px-control text-sm',
       },
       // A title bar with a caption slot; the tabs are a segmented control.
       segmented: {
         strip: 'items-center justify-between gap-4 bg-surface-raised px-3 py-2.5',
-        list: 'gap-0 border-2 border-edge-strong',
-        tab: 'border-r-2 border-edge-strong px-4 py-2 last:border-r-0',
+        // The frame is the control's height, its border inside it, so a segmented control stands level with a button of its step.
+        list: 'h-control gap-0 border strong:border-2 border-edge-default strong:border-edge-strong',
+        // Height, inset and type all from the control step, so its labels match a button's beside it.
+        tab: 'border-r strong:border-r-2 border-edge-default strong:border-edge-strong h-full px-control text-control last:border-r-0',
       },
     },
     /*
@@ -142,6 +167,21 @@ const tabs_ = recipe({
       selected: false,
       class: { tab: 'border-b-transparent text-content-muted hover:text-content-primary' },
     },
+    // Regular weight in a tool: VS Code, Zed and JetBrains all draw tab labels
+    // at their body weight.
+    { variant: 'editor', class: { tab: 'font-normal' } },
+    {
+      variant: 'editor',
+      selected: true,
+      class: {
+        tab: 'border-t-[var(--tabs-accent)] border-x-edge-subtle border-b-surface-base bg-surface-base text-content-primary',
+      },
+    },
+    {
+      variant: 'editor',
+      selected: false,
+      class: { tab: 'border-t-transparent border-b-transparent text-content-muted hover:text-content-primary' },
+    },
     {
       variant: 'segmented',
       selected: true,
@@ -156,7 +196,7 @@ const tabs_ = recipe({
     // Vertical: the seam a variant draws along the bottom of a tab moves to its
     // trailing edge, so the strip reads as a column rather than a row that has
     // been rotated and left with a dangling rule.
-    { variant: 'merged', orientation: 'vertical', class: { tab: 'mb-0 -mr-0.5' } },
+    { variant: 'merged', orientation: 'vertical', class: { tab: 'mb-0 strong:mb-0 -mr-px strong:-mr-0.5' } },
     {
       variant: 'merged',
       orientation: 'vertical',
@@ -166,7 +206,7 @@ const tabs_ = recipe({
     {
       variant: 'underline',
       orientation: 'vertical',
-      class: { tab: 'mb-0 border-b-0 border-r-4' },
+      class: { tab: 'mb-0 strong:mb-0 border-b-0 border-r-4' },
     },
     {
       variant: 'underline',
@@ -185,6 +225,23 @@ const tabs_ = recipe({
       orientation: 'vertical',
       class: { tab: 'border-b-2 border-r-0 last:border-b-0' },
     },
+    {
+      variant: 'editor',
+      orientation: 'vertical',
+      class: { tab: 'mb-0 strong:mb-0 border-y-0 border-x-0 border-l strong:border-l-2' },
+    },
+    {
+      variant: 'editor',
+      orientation: 'vertical',
+      selected: true,
+      class: { tab: 'border-l-[var(--tabs-accent)]' },
+    },
+    {
+      variant: 'editor',
+      orientation: 'vertical',
+      selected: false,
+      class: { tab: 'border-l-transparent' },
+    },
   ],
 });
 
@@ -199,6 +256,12 @@ interface TabsContextValue {
 }
 
 const TabsContext = createContext<TabsContextValue | null>(null);
+
+/**
+ * Where the selected tab puts the close button assistive technology uses: in the strip, after the
+ * `tablist`, which may own only tabs. Null until `TabsList` has mounted.
+ */
+const TabsCloseHostContext = createContext<HTMLElement | null>(null);
 
 function useTabsContext(part: string): TabsContextValue {
   const context = useContext(TabsContext);
@@ -256,7 +319,8 @@ export interface TabsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChang
   font?: TabsFont;
   /**
    * Semantic accent for the selected tab, as an `Emphasis` or an `Intent`.
-   * Selection is marked by a fill or a 4px edge in this colour, never by
+   * Selection is marked by a fill or an edge in this colour (4px for
+   * `underline`, 1px for `editor`, which adds the content's ground), never by
    * swapping one surface for another — the surfaces are a few percent of
    * lightness apart on the light rungs of the ladder, which is not enough to
    * tell a reader which tab they are on.
@@ -315,19 +379,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
   ref,
 ) {
   const uid = useId();
-  const [uncontrolled, setUncontrolled] = useState(defaultValue ?? '');
-  const selected = value ?? uncontrolled;
-
-  const select = useCallback(
-    (next: string) => {
-      // A controlled set never moves on its own: the caller's `value` is the
-      // answer, and writing to local state as well would make the two disagree
-      // the moment the caller declines a change.
-      if (value === undefined) setUncontrolled(next);
-      onValueChange?.(next);
-    },
-    [value, onValueChange],
-  );
+  const [selected, select] = useControllableState(value, defaultValue ?? '', onValueChange);
 
   const context = useMemo<TabsContextValue>(
     () => ({
@@ -376,6 +428,13 @@ export interface TabsListProps extends HTMLAttributes<HTMLDivElement> {
    * bar: a filename, a section name. Omit for none.
    */
   caption?: ReactNode;
+  /**
+   * Shown at the strip's trailing end, centred on the tab row: the panel's own
+   * actions (close, maximise, clear), as an IDE's panel header holds them. The
+   * strip's rule runs under them. Usually `Button variant="bare" square`, which
+   * takes the strip's control step. Omit for none.
+   */
+  actions?: ReactNode;
   /** The `TabsTab`s. Anything else in here is not in the tab order. */
   children: ReactNode;
   /** Merged onto the strip — the bordered bar, not the `tablist` inside it. */
@@ -437,6 +496,18 @@ function moveBetweenTabs(
 }
 
 /**
+ * Moves focus off a tab that is about to close, which would otherwise drop it to the body: to the
+ * next enabled tab, or the previous one at the end. The last tab closing leaves focus to the caller.
+ */
+function focusNeighbour(tab: HTMLElement) {
+  const list = Array.from(
+    tab.closest('[role="tablist"]')?.querySelectorAll<HTMLElement>('[role="tab"]:not(:disabled)') ?? [],
+  );
+  const index = list.indexOf(tab);
+  (list[index + 1] ?? list[index - 1])?.focus();
+}
+
+/**
  * The strip a tab set's tabs stand in, holding the `tablist` whose DOM order is
  * the keyboard traversal order (see `moveBetweenTabs`).
  *
@@ -449,6 +520,7 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(function TabsL
   {
     label,
     caption,
+    actions,
     children,
     className,
     'aria-label': ariaLabel,
@@ -458,6 +530,7 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(function TabsL
   ref,
 ) {
   const { orientation, variant, font } = useTabsContext('TabsList');
+  const [closeHost, setCloseHost] = useState<HTMLElement | null>(null);
   const styles = tabs_({ variant, orientation, font });
 
   return (
@@ -483,8 +556,14 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(function TabsL
         data-orientation={orientation}
         className={styles.list()}
       >
-        {children}
+        <TabsCloseHostContext.Provider value={closeHost}>{children}</TabsCloseHostContext.Provider>
       </div>
+      <span ref={setCloseHost} className="contents" />
+      {actions ? (
+        <div data-slot="tabs-actions" className={styles.actions()}>
+          {actions}
+        </div>
+      ) : null}
     </div>
   );
 });
@@ -498,6 +577,32 @@ export interface TabsTabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElemen
   value: string;
   /** The tab's label. Short — the strip scrolls rather than wraps. */
   children: ReactNode;
+  /**
+   * Makes the tab closable, as an editor's file tab is. A close button sits
+   * inside the tab's trailing edge, shown on the selected tab and on hover or
+   * focus, and `Delete` on the focused tab calls this too. The button is out of
+   * the tab order: the key is the keyboard's route, and the tab announces it
+   * with `aria-keyshortcuts`. A screen reader or voice control finds the
+   * selected tab's close beside the `tablist`, named by `closeLabel`.
+   *
+   * `Delete` moves focus to the next tab, or the previous one at the end. When
+   * the closed tab was selected, select that same tab, so focus and selection
+   * stay together.
+   */
+  onClose?: () => void;
+  /**
+   * The close button's tooltip and its accessible name, so name the tab: `Close index.ts`. Without
+   * it the tooltip is `Close` and the name is `Close` followed by the tab's own.
+   */
+  closeLabel?: string;
+  /**
+   * Unsaved changes. With `onClose`, a square mark takes the close button's place
+   * until the tab is hovered or focused, and the tab's name says so, one given by
+   * `aria-label` or `aria-labelledby` included. The mark
+   * is content ink, not a warning: unsaved is not an error. (IDEs draw a dot;
+   * the radius here is zero.)
+   */
+  dirty?: boolean;
   /** Merged onto the tab. */
   className?: string;
 }
@@ -512,10 +617,14 @@ export interface TabsTabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElemen
  * on every rung of the ladder and reports the surface pair that does not.
  */
 export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function TabsTab(
-  { value, children, className, onClick, onKeyDown, ...props },
+  { value, children, className, onClick, onKeyDown, onClose, closeLabel, dirty = false, ...props },
   ref,
 ) {
   const context = useTabsContext('TabsTab');
+  const closeHost = useContext(TabsCloseHostContext);
+  const uid = useId();
+  const dirtyId = `${uid}-dirty`;
+  const closeId = `${uid}-close`;
   const selected = context.value === value;
   const styles = tabs_({
     variant: context.variant,
@@ -524,10 +633,15 @@ export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function Tabs
     selected,
   });
 
-  return (
+  const tab = (
     <button
       ref={ref}
       {...props}
+      // Either one replaces the tab's text, and the unsaved changes in it.
+      aria-label={dirty && props['aria-label'] ? `${props['aria-label']}, unsaved changes` : props['aria-label']}
+      aria-labelledby={
+        dirty && props['aria-labelledby'] ? `${props['aria-labelledby']} ${dirtyId}` : props['aria-labelledby']
+      }
       type="button"
       role="tab"
       id={context.tabId(value)}
@@ -543,15 +657,83 @@ export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function Tabs
         onClick?.(event);
         context.select(value);
       }}
+      aria-keyshortcuts={onClose ? 'Delete' : undefined}
+      data-dirty={dirty || undefined}
       onKeyDown={(event) => {
         onKeyDown?.(event);
         if (event.defaultPrevented) return;
+        if (onClose && event.key === 'Delete') {
+          event.preventDefault();
+          focusNeighbour(event.currentTarget);
+          onClose();
+          return;
+        }
         moveBetweenTabs(event, context.orientation, context.select);
       }}
-      className={cn(styles.tab(), className)}
+      // A closable tab keeps its trailing inset clear for the close button.
+      className={cn(styles.tab(), onClose && 'pr-7', className)}
     >
       {children}
+      {dirty ? <span id={dirtyId} className="sr-only">, unsaved changes</span> : null}
     </button>
+  );
+
+  if (!onClose) return tab;
+
+  // Shown when the tab is selected, hovered or focused; otherwise a dirty tab
+  // shows its mark in the same place and a clean one shows nothing.
+  const showClose = selected && !dirty
+    ? 'opacity-100'
+    : 'opacity-0 group-hover/tab:opacity-100 group-focus-within/tab:opacity-100';
+  return (
+    <span data-slot="tabs-tab-frame" className={styles.frame()}>
+      {tab}
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden="true"
+        title={closeLabel ?? 'Close'}
+        data-slot="tabs-close"
+        onClick={(event) => {
+          event.stopPropagation();
+          onClose();
+        }}
+        className={styles.close()}
+      >
+        {dirty ? (
+          <span
+            data-slot="tabs-dirty"
+            className={cn(styles.dirty(), 'group-hover/tab:hidden group-focus-within/tab:hidden')}
+          />
+        ) : null}
+        <span className={cn('flex', showClose, dirty && 'hidden group-hover/tab:flex group-focus-within/tab:flex')}>
+          <NerdIcon name="close" size="xs" />
+        </span>
+      </button>
+      {/* The button above is the pointer's: it is inside the `tablist`, which may own only tabs, so it
+          is hidden from assistive technology. This is the same action for a screen reader or voice
+          control, outside the list. Out of the tab order, where `Delete` closes the tab. */}
+      {selected && closeHost
+        ? createPortal(
+            <button
+              type="button"
+              tabIndex={-1}
+              id={closeId}
+              aria-label={closeLabel ?? 'Close'}
+              aria-labelledby={closeLabel ? undefined : `${closeId} ${context.tabId(value)}`}
+              data-slot="tabs-close-action"
+              className="sr-only"
+              onClick={(event) => {
+                event.stopPropagation();
+                const closing = event.currentTarget.ownerDocument.getElementById(context.tabId(value));
+                if (closing) focusNeighbour(closing);
+                onClose();
+              }}
+            />,
+            closeHost,
+          )
+        : null}
+    </span>
   );
 });
 

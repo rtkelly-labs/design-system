@@ -113,7 +113,7 @@ describe('indirected @theme tokens are re-declared in every level block', () => 
     expect(indirected.length).toBeGreaterThan(20);
   });
 
-  // The `--ds-font-*` chains indirect through app-provided `--font-inter` and
+  // The `--ds-font-*` chains indirect through app-provided `--font-barlow` and
   // friends, which no level overrides, so they are correctly absent from the
   // level blocks. Pinning this stops the rule above from being quietly widened
   // into a false positive that would demand fonts be repeated four times.
@@ -124,7 +124,7 @@ describe('indirected @theme tokens are re-declared in every level block', () => 
     expect(tokens).not.toContain('--font-display');
     expect(tokens).not.toContain('--font-mono');
     expect(tokens).not.toContain('--font-pixel');
-    expect(levelVarying.has('--font-inter')).toBe(false);
+    expect(levelVarying.has('--font-barlow')).toBe(false);
     expect(levelVarying.has('--ds-font-display')).toBe(false);
   });
 
@@ -222,6 +222,106 @@ describe('level variants match the nearest themed ancestor', () => {
     const leaf = leafIn(...chain);
     for (const level of THEME_LEVELS) {
       expect(leaf.matches(variant(level)), `${level} variant on ${chain.join(' > ')}`).toBe(level === expected);
+    }
+  });
+});
+
+/**
+ * `shape:` resolves by the nearest `data-render` (ADR 0008), including a shape re-entered inside a
+ * content island that is itself inside a shape. The selector is unrolled to a fixed depth
+ * (`SHAPE_VARIANT_DEPTH` in `build-tokens.mjs`); past it, an element draws as content.
+ */
+describe('the shape variant matches the nearest data-render', () => {
+  const line = css.split('\n').find((l) => l.startsWith('@custom-variant shape ('));
+  if (!line) throw new Error('no @custom-variant for shape');
+  const shape = line.slice('@custom-variant shape ('.length, -2).replaceAll('&', '*');
+
+  /** Builds nested `data-render` wrappers from the outside in and returns the innermost leaf. */
+  const leafIn = (...modes: string[]): Element => {
+    const root = document.createElement('div');
+    let at: Element = root;
+    for (const mode of modes) {
+      const box = document.createElement('div');
+      box.setAttribute('data-render', mode);
+      at.appendChild(box);
+      at = box;
+    }
+    const leaf = document.createElement('span');
+    at.appendChild(leaf);
+    document.body.appendChild(root);
+    return leaf;
+  };
+
+  it.each([
+    ['no data-render at all', [], false],
+    ['a shaped page', ['shape'], true],
+    ['a content island in a shaped page', ['shape', 'content'], false],
+    ['a shaped region in a content page', ['content', 'shape'], true],
+    ['a shape inside a content island inside a shape', ['shape', 'content', 'shape'], true],
+    ['content again, four boundaries deep', ['shape', 'content', 'shape', 'content'], false],
+    ['two shapes in a row', ['shape', 'shape'], true],
+    ['a content island inside two shapes', ['shape', 'shape', 'content'], false],
+    ['a shape inside two content islands', ['content', 'content', 'shape'], true],
+  ] as const)('%s', (_, chain, expected) => {
+    expect(leafIn(...chain).matches(shape), chain.join(' > ') || '(none)').toBe(expected);
+  });
+
+  it('fails closed past its depth: a fifth boundary re-entering shape draws as content', () => {
+    expect(leafIn('shape', 'content', 'shape', 'content', 'shape').matches(shape)).toBe(false);
+  });
+
+  it('also matches the element carrying data-render="shape" itself', () => {
+    const leaf = leafIn('shape', 'content');
+    const inner = leaf.parentElement!;
+    const outer = inner.parentElement!;
+    expect(outer.matches(shape)).toBe(true);
+    expect(inner.matches(shape)).toBe(false);
+  });
+});
+
+/**
+ * `strong:` follows the nearest `data-weight`, as the Level variants follow the
+ * nearest `data-theme`. A strong card inside a quiet section is strong, and its
+ * atoms with it. `quiet:` is its complement: quiet is the default (ADR 0010),
+ * so an element with no declaration above it is quiet, and exactly one of the
+ * two variants matches every element.
+ */
+describe('weight variants match the nearest declared weight', () => {
+  const variant = (weight: string): string => {
+    const line = css.split('\n').find((l) => l.startsWith(`@custom-variant ${weight} (`));
+    if (!line) throw new Error(`no @custom-variant for ${weight}`);
+    return line.slice(`@custom-variant ${weight} (`.length, -2).replaceAll('&', '*');
+  };
+  const leafIn = (...weights: string[]): Element => {
+    const root = document.createElement('div');
+    let at: Element = root;
+    for (const weight of weights) {
+      const box = document.createElement('div');
+      box.setAttribute('data-weight', weight);
+      at.appendChild(box);
+      at = box;
+    }
+    const leaf = document.createElement('span');
+    at.appendChild(leaf);
+    document.body.appendChild(root);
+    return leaf;
+  };
+
+  it.each([
+    ['nothing declared is quiet, the default', [], 'quiet'],
+    ['a quiet molecule', ['quiet'], 'quiet'],
+    ['a strong card inside a quiet section', ['quiet', 'strong'], 'strong'],
+    ['a quiet card inside a strong one', ['strong', 'quiet'], 'quiet'],
+    ['quiet > strong > quiet resumes quiet', ['quiet', 'strong', 'quiet'], 'quiet'],
+    ['strong > quiet > strong resumes strong', ['strong', 'quiet', 'strong'], 'strong'],
+    ['four alternations deep', ['quiet', 'strong', 'quiet', 'strong'], 'strong'],
+    ['the same weight declared twice', ['quiet', 'quiet'], 'quiet'],
+    ['strong declared twice', ['strong', 'strong'], 'strong'],
+    ['past the exact depth, a fifth strong fails closed to quiet', ['strong', 'quiet', 'strong', 'quiet', 'strong'], 'quiet'],
+  ] as const)('%s', (_, chain, expected) => {
+    const leaf = leafIn(...chain);
+    for (const weight of ['strong', 'quiet']) {
+      expect(leaf.matches(variant(weight)), `${weight} variant on ${chain.join(' > ') || 'bare'}`).toBe(weight === expected);
     }
   });
 });

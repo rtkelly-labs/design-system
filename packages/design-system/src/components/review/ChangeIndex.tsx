@@ -60,7 +60,7 @@ export const ChangeIndex = React.forwardRef<HTMLElement, ChangeIndexProps>(funct
   const files = groups.flatMap((group) => group.files);
   const max = Math.max(1, ...files.map((file) => file.added + file.removed));
   return (
-    <nav ref={ref} aria-label={label} data-slot="change-index" {...rest} className={cn('border-t-2 border-edge-strong font-mono text-sm', className)}>
+    <nav ref={ref} aria-label={label} data-slot="change-index" {...rest} className={cn('border-t-2 border-edge-strong font-sans text-sm', className)}>
       {files.length === 0 ? <p className="m-0 py-3 font-sans text-content-muted">{emptyText}</p> : null}
       {groups
         .filter((group) => group.files.length > 0)
@@ -82,7 +82,7 @@ export const ChangeIndex = React.forwardRef<HTMLElement, ChangeIndexProps>(funct
                       data-path={file.path}
                       className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-1.5 pl-4 pr-0 text-content-primary no-underline hover:bg-surface-sunken focus-visible:bg-surface-sunken sm:grid-cols-[minmax(0,1fr)_auto_auto]"
                     >
-                      <PathLabel path={file.path} />
+                      <span className="min-w-0 font-mono"><PathLabel path={file.path} /></span>
                       <ChangeCount added={file.added} removed={file.removed} noun={LINES} />
                       <ChangeBar added={file.added} removed={file.removed} max={max} className="hidden sm:inline-block" />
                     </a>

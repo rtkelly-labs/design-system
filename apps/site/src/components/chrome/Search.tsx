@@ -135,10 +135,10 @@ function SearchDialog({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="SEARCH"
+      title="Search"
       className="max-w-2xl"
       footer={
-        <p className="m-0 font-mono text-xs uppercase tracking-wide text-content-muted">
+        <p className="m-0 font-mono text-xs text-content-muted">
           <kbd>↑</kbd> <kbd>↓</kbd> move · <kbd>↵</kbd> open · <kbd>esc</kbd> close
         </p>
       }
@@ -162,7 +162,7 @@ function SearchDialog({
         aria-activedescendant={activeId}
       />
 
-      <p className="mt-4 mb-2 font-mono text-xs font-bold uppercase tracking-wider text-content-muted" aria-live="polite">
+      <p className="mt-4 mb-2 font-mono text-xs font-bold text-content-muted" aria-live="polite">
         {query.trim()
           ? results.length
             ? `[ ${results.length} RESULT${results.length === 1 ? '' : 'S'} ]`

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MARKER, order, pairsFromResults, renderComment, renderFailures } from './pr-evidence.mjs';
+import { MARKER, classifyMissing, order, pairsFromResults, renderComment, renderFailures, snapshotTests } from './pr-evidence.mjs';
 
 describe('pairsFromResults', () => {
   it('groups Playwright output by snapshot name, and an actual with no expected is a new story', () => {
@@ -44,6 +44,48 @@ describe('renderFailures', () => {
   });
 });
 
+/** A Playwright JSON report with one spec per entry: `[title, project, status, attachment names]`. */
+const reportOf = (...specs) => ({
+  suites: [
+    {
+      title: 'visual.spec.ts',
+      specs: specs.map(([title, projectName, status, names = []]) => ({
+        title,
+        tests: [{ projectName, status, results: [{ attachments: names.map((name) => ({ name, path: `test-results/x/${name}` })) }] }],
+      })),
+    },
+  ],
+});
+
+describe('classifyMissing', () => {
+  const head = reportOf(
+    ['added-story', 'chromium', 'unexpected', ['added-story-actual.png']],
+    ['broken-at-base', 'chromium', 'unexpected', ['broken-at-base-actual.png']],
+    ['renamed', 'chromium', 'unexpected', ['renamed-new-actual.png']],
+  );
+  const headTests = snapshotTests(head);
+
+  it('maps a snapshot to the test that captured it, from the head report attachments', () => {
+    expect(headTests.get('added-story')).toBe('chromium › added-story');
+  });
+
+  it('calls a case new only when the merge base never ran its test', () => {
+    const baseReport = reportOf(['broken-at-base', 'chromium', 'unexpected'], ['renamed', 'chromium', 'expected']);
+    const context = { baseStatus: 'render-failed', baseReport, headTests };
+    expect(classifyMissing('added-story', context)).toBeNull();
+    expect(classifyMissing('broken-at-base', context)).toBe('its capture failed at the merge base');
+    expect(classifyMissing('renamed-new', context)).toMatch(/another name/);
+  });
+
+  it('calls nothing new when the merge base did not install or build', () => {
+    expect(classifyMissing('added-story', { baseStatus: 'unavailable', headTests })).toMatch(/did not install or build/);
+  });
+
+  it('keeps the old reading when the workflow passes no base status', () => {
+    expect(classifyMissing('added-story', { headTests })).toBeNull();
+  });
+});
+
 describe('order', () => {
   it('puts mobile captures first, since review happens on a phone', () => {
     expect(order(['card', 'appshell-mobile', 'badge'])).toEqual(['appshell-mobile', 'badge', 'card']);
@@ -65,6 +107,14 @@ describe('renderComment', () => {
     expect(body.match(/^#### /gm)).toHaveLength(6);
     expect(body).toContain('160 more, names only');
     expect(body.length).toBeLessThan(65_536);
+  });
+
+  it('marks a missing before as unavailable rather than new, with its reason', () => {
+    const unavailable = [{ name: 'card', reason: 'its capture failed at the merge base' }];
+    const body = renderComment({ ...base, baseStatus: 'render-failed', changed: [], added: [], unavailable }, { raw: 'https://raw' });
+    expect(body).toContain('**0** new, **1** with no before to compare');
+    expect(body).toContain('`card` · before unavailable: its capture failed at the merge base');
+    expect(body).not.toContain('No asserted story renders differently');
   });
 
   it('says the build failed rather than that nothing changed', () => {

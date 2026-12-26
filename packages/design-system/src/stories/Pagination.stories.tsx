@@ -23,7 +23,7 @@ export const Default: Story = {
 /**
  * Both ends live, and every page listed: at seven pages or fewer there is no
  * ellipsis, because the whole run is shorter to read than any abbreviation of
- * it. The current page is bracketed and pressed in, not just recoloured.
+ * it. The current page is filled and pressed in, not just recoloured.
  */
 export const MiddlePage: Story = {
   args: { totalPages: 5, currentPage: 3 },
@@ -38,7 +38,7 @@ export const LastPage: Story = {
  * Twenty pages, on page 7: first, last, the current page with a neighbour
  * either side, and an ellipsis for each run in between. Seven slots wherever the
  * current page is, so the strip does not change width as a reader clicks along
- * it. Below the `md` breakpoint the list gives way to the `[ 7 / 20 ]` status
+ * it. Below the `md` breakpoint the list gives way to the `7 / 20` status
  * instead of wrapping onto a second line.
  */
 export const ManyPages: Story = {

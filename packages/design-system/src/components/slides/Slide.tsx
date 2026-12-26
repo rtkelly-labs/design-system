@@ -1,5 +1,8 @@
 import type React from 'react';
 
+import type { Background } from '../../lib/backgrounds/types';
+import { GeneratedBackground } from '../GeneratedBackground';
+
 export interface SlideProps {
   title?: string;
   subtitle?: string;
@@ -15,15 +18,24 @@ export interface SlideProps {
    * Whitespace-only strings count as no notes.
    */
   speakerNotes?: string;
+  /**
+   * A generated drawing behind the slide: `background={contourBackground}`.
+   *
+   * On its own a slide shows it as a still. In a `SlideDeck` the deck draws it, moving slowly, in
+   * place of the deck's own; `false` leaves this slide plain in a deck that has one.
+   */
+  background?: Background | false;
 }
 
 export const Slide: React.FC<SlideProps> = ({
   title,
   subtitle,
   children,
+  background,
 }) => {
   return (
     <div data-slot="slide"
+      className="relative isolate"
       style={{
         width: '100%',
         height: '100%',
@@ -31,11 +43,16 @@ export const Slide: React.FC<SlideProps> = ({
         flexDirection: 'column',
         justifyContent: 'space-between',
         padding: '3rem 4rem',
-        backgroundColor: 'var(--ds-surface-base)',
+        // See-through when a deck is drawing behind it.
+        backgroundColor: 'var(--slide-ground, var(--ds-surface-base))',
         color: 'var(--ds-text-primary)',
         boxSizing: 'border-box',
-      }}
+        // An accent does not clear its contrast on a mark of the same accent. Secondary text does.
+        ...(background ? { '--slide-accent': 'var(--ds-text-secondary)' } : {}),
+      } as React.CSSProperties}
     >
+      {background ? <GeneratedBackground background={background} className="-z-10" /> : null}
+
       {/* Slide Header */}
       {title && (
         <div style={{ marginBottom: '2rem', borderBottom: '2px solid var(--ds-border-strong)', paddingBottom: '1rem' }}>
@@ -50,18 +67,18 @@ export const Slide: React.FC<SlideProps> = ({
               margin: 0,
             }}
           >
-            {`[\u00a0${title}\u00a0]`}
+            {title}
           </h2>
           {subtitle && (
             <p
               style={{
-                fontFamily: 'var(--ds-font-mono)',
+                fontFamily: 'var(--ds-font-body)',
                 fontSize: '1rem',
-                color: 'var(--ds-accent-primary)',
+                color: 'var(--slide-accent, var(--ds-accent-primary))',
                 marginTop: '0.5rem',
               }}
             >
-              &gt; {subtitle}
+              {subtitle}
             </p>
           )}
         </div>
@@ -79,14 +96,13 @@ export const Slide: React.FC<SlideProps> = ({
           paddingTop: '1rem',
           borderTop: '2px solid var(--ds-border-strong)',
           display: 'flex',
-          justifyContent: 'space-between',
+          justifyContent: 'flex-end',
           alignItems: 'center',
-          fontFamily: 'var(--ds-font-mono)',
-          fontSize: '0.75rem',
-          color: 'var(--ds-accent-primary)',
+          fontFamily: 'var(--ds-font-body)',
+          fontSize: 'var(--ds-type-caption)',
+          color: 'var(--slide-accent, var(--ds-accent-primary))',
         }}
       >
-        <span>// BRUTALIST PRESENTATION ENGINE //</span>
         <span>RYANKELLY.DEV</span>
       </div>
     </div>

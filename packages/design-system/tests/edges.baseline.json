@@ -101,7 +101,7 @@
   },
   "components-content-noteblock--all-types": {
     "heavyPanels": 4,
-    "maxDepth": 0
+    "maxDepth": 1
   },
   "components-content-tag--row": {
     "heavyPanels": 0,

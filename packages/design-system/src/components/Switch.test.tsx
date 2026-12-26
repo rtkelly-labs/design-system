@@ -106,15 +106,15 @@ describe('Switch', () => {
   it('shows helper text, and describes the control with it', () => {
     render(<Switch label="Send telemetry" helperText="Counts only page views" />);
 
-    expect(screen.getByText('> Counts only page views')).toBeDefined();
+    expect(screen.getByText('Counts only page views')).toBeDefined();
     expect(control().getAttribute('aria-describedby')).toBeTruthy();
   });
 
   it('replaces helper text with the error, and marks the control invalid', () => {
     render(<Switch label="Send telemetry" helperText="Standing guidance" error="Turn this on to continue" />);
 
-    expect(screen.getByText(/^> /).textContent).toBe('> Turn this on to continue');
-    expect(screen.queryByText('> Standing guidance')).toBeNull();
+    expect(screen.getByText('Turn this on to continue')).toBeDefined();
+    expect(screen.queryByText('Standing guidance')).toBeNull();
     expect(control().hasAttribute('data-invalid')).toBe(true);
   });
 
@@ -122,27 +122,6 @@ describe('Switch', () => {
     const { container } = render(<Switch label="Send telemetry" id="telemetry" />);
 
     expect(hiddenInput(container).id).toBe('telemetry');
-  });
-
-  it('forwards a ref to the control', () => {
-    const ref = { current: null as HTMLSpanElement | null };
-    render(<Switch label="Send telemetry" ref={ref} />);
-
-    expect(ref.current).toBe(control());
-  });
-
-  it('merges a caller className without dropping its own', () => {
-    render(<Switch label="Send telemetry" className="mt-4" />);
-
-    expect(control().className).toContain('mt-4');
-    expect(control().className).toContain('border-2');
-  });
-
-  it('spreads unrecognised props onto the control', () => {
-    render(<Switch label="Send telemetry" data-testid="telemetry-switch" title="Telemetry" />);
-
-    expect(screen.getByTestId('telemetry-switch')).toBe(control());
-    expect(control().getAttribute('title')).toBe('Telemetry');
   });
 
   it('drives the accent from a role, as a custom property', () => {

@@ -71,19 +71,19 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
         className={cn('@container', className)}
         {...props}
       >
-        <div className="grid grid-cols-2 @md:grid-cols-4 border-2 border-edge-strong bg-surface-base font-mono text-xs text-content-primary divide-y-2 @md:divide-y-0 @md:divide-x-2 divide-edge-strong [&>*:nth-child(even)]:border-l-2 [&>*:nth-child(even)]:border-edge-strong @md:[&>*:nth-child(even)]:border-l-0 shadow-hard-sm">
+        <div className="grid grid-cols-2 @md:grid-cols-4 border-2 border-edge-default strong:border-edge-strong bg-surface-base font-sans tabular-nums text-xs text-content-primary divide-y-2 @md:divide-y-0 @md:divide-x-2 divide-edge-default strong:divide-edge-strong [&>*:nth-child(even)]:border-l-2 [&>*:nth-child(even)]:border-edge-default strong:[&>*:nth-child(even)]:border-edge-strong @md:[&>*:nth-child(even)]:border-l-0 strong:shadow-hard-sm">
         {items ? (
           items.map((item, idx) => (
             <div
               key={`grid-custom-${idx}`}
               data-slot="metadata-grid-cell"
-              className="p-3.5 flex flex-col justify-between hover:bg-surface-raised transition-colors"
+              className="px-3 py-3.5 flex flex-col justify-between hover:bg-surface-raised transition-colors"
             >
               <span
                 data-slot="metadata-grid-label"
-                className="text-[10px] font-black uppercase text-content-muted tracking-wide mb-1"
+                className="text-xs font-black text-content-muted mb-1"
               >
-                [&nbsp;{item.label}&nbsp;]
+                {item.label}
               </span>
               {item.href ? (
                 <a
@@ -104,13 +104,13 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
             {/* 1. PUBLISHED */}
             <div
               data-slot="metadata-grid-cell"
-              className="p-3.5 flex flex-col justify-between hover:bg-surface-raised transition-colors"
+              className="px-3 py-3.5 flex flex-col justify-between hover:bg-surface-raised transition-colors"
             >
               <span
                 data-slot="metadata-grid-label"
-                className="text-[10px] font-black uppercase text-content-muted tracking-wide mb-1"
+                className="text-xs font-black text-content-muted mb-1"
               >
-                [&nbsp;PUBLISHED&nbsp;]
+                Published
               </span>
               <span
                 data-slot="metadata-grid-value"
@@ -123,13 +123,13 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
             {/* 2. READ TIME */}
             <div
               data-slot="metadata-grid-cell"
-              className="p-3.5 flex flex-col justify-between hover:bg-surface-raised transition-colors"
+              className="px-3 py-3.5 flex flex-col justify-between hover:bg-surface-raised transition-colors"
             >
               <span
                 data-slot="metadata-grid-label"
-                className="text-[10px] font-black uppercase text-content-muted tracking-wide mb-1"
+                className="text-xs font-black text-content-muted mb-1"
               >
-                [&nbsp;READ TIME&nbsp;]
+                Read time
               </span>
               <span
                 data-slot="metadata-grid-value"
@@ -142,13 +142,13 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
             {/* 3. SERIES */}
             <div
               data-slot="metadata-grid-cell"
-              className="p-3.5 flex flex-col justify-between hover:bg-surface-raised transition-colors"
+              className="px-3 py-3.5 flex flex-col justify-between hover:bg-surface-raised transition-colors"
             >
               <span
                 data-slot="metadata-grid-label"
-                className="text-[10px] font-black uppercase text-content-muted tracking-wide mb-1"
+                className="text-xs font-black text-content-muted mb-1"
               >
-                [&nbsp;SERIES TRACK&nbsp;]
+                Series track
               </span>
               {series ? (
                 series.href ? (
@@ -173,7 +173,7 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
                 )
               ) : (
                 <span className="text-xs font-bold text-content-muted">
-                  STANDALONE
+                  Standalone
                 </span>
               )}
             </div>
@@ -181,26 +181,26 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
             {/* 4. TAGS */}
             <div
               data-slot="metadata-grid-cell"
-              className="p-3.5 flex flex-col justify-between hover:bg-surface-raised transition-colors"
+              className="px-3 py-3.5 flex flex-col justify-between hover:bg-surface-raised transition-colors"
             >
               <span
                 data-slot="metadata-grid-label"
-                className="text-[10px] font-black uppercase text-content-muted tracking-wide mb-1"
+                className="text-xs font-black text-content-muted mb-1"
               >
-                [&nbsp;TOPICS&nbsp;]
+                Topics
               </span>
               {tags && tags.length > 0 ? (
                 <div className="flex flex-wrap gap-1.5 mt-0.5">
                   {tags.slice(0, 3).map((tag) => (
                     <span
                       key={tag}
-                      className="px-1.5 py-0.5 text-[10px] font-bold bg-surface-sunken text-content-secondary border border-edge-subtle hover:border-accent-primary hover:text-accent-primary transition-colors"
+                      className="px-1.5 py-0.5 text-[length:var(--ds-type-caption)] font-bold bg-surface-sunken text-content-secondary border border-edge-subtle hover:border-accent-primary hover:text-accent-primary transition-colors"
                     >
                       #{tag.toUpperCase()}
                     </span>
                   ))}
                   {tags.length > 3 && (
-                    <span className="text-[10px] font-bold text-content-muted self-center">
+                    <span className="text-[length:var(--ds-type-caption)] font-bold text-content-muted self-center">
                       +{tags.length - 3}
                     </span>
                   )}

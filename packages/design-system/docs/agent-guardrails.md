@@ -24,7 +24,7 @@ during migration.
 | Surface | Strict behaviour | Migration constraint |
 | --- | --- | --- |
 | Colours | Reset `--color-*`, restore system aliases | `bg-slate-*`, `text-indigo-*`, etc. emit no rules — and neither do Tailwind's raw `bg-black`, `bg-white` and `text-white`, which the reset removes with the rest of the palette. Use `bg-fixed-black`, `bg-fixed-white`, `bg-surface-base` or `text-content-inverse` instead. System `palette-*` remains available; role-only enforcement still needs lint. |
-| Font families | Reset `--font-*`, restore four system families | `font-serif` emits no rule. `font-sans` is intentionally retained: it already means the system Inter stack and AppShell uses it. Removing that name requires migrating components first. |
+| Font families | Reset `--font-*`, restore four system families | `font-serif` emits no rule. `font-sans` is intentionally retained: it already means the system text face and AppShell uses it. Removing that name requires migrating components first. |
 | Radii | Reset `--radius-*`, restore generated zero-radius aliases | `rounded-lg` is already a system alias for zero. Static utilities such as `rounded-full` survive namespace resets. |
 | Shadows | Reset `--shadow-*`, `--inset-shadow-*`, `--drop-shadow-*`, `--text-shadow-*`; restore system shadows | Default blurred shadows disappear, including the `text-shadow-*` family Tailwind added after this entrypoint's first draft. System hard and glow shadows remain; this does not enforce layout hierarchy. |
 | Spacing | Retain defaults | Tailwind's scalar `--spacing` generates arbitrary numeric multiples, including fractional steps. Removing only `--spacing-*` does not disable that mechanism. Removing `--spacing` also removes the numeric padding, gap and size classes shipped components use. |
@@ -81,7 +81,7 @@ compositions. Document pseudo-elements, SVG fill/stroke, gradients, images and
 canvas as additional coverage, not checks this compact gate already performs.
 
 For fonts, validate the first requested family against the shipped allowlist
-(Space Grotesk, Inter, IBM Plex Mono, VT323 and intentional symbol faces), with
+(Barlow, IBM Plex Mono, VT323 and intentional symbol faces), with
 explicit app overrides. `getComputedStyle().fontFamily` reports the requested
 stack even when the actual face failed to load: stack membership alone **cannot
 catch a system fallback**. Also require the corresponding loaded `FontFace`
@@ -120,8 +120,9 @@ configuration change is included in this first slice.
 
 ## Verification of this slice
 
+The test counts are from the branch as first written, before `main` was merged in.
+
 - `pnpm tokens:check` (in the package): both generated stylesheets current.
-  `pnpm check:bundle-size` holds each to its own raw and gzip ceiling.
 - `pnpm lint`: no errors, 22 warnings in unchanged code; `pnpm check:lint-budget`
   reports the same 22 across 7 rules.
 - `pnpm typecheck`: all workspace packages passed.
@@ -130,8 +131,7 @@ configuration change is included in this first slice.
   The Node 26 flag avoids its experimental global `localStorage` interfering
   with jsdom. The local HTTP server test needs loopback access.
 - The static gates that read the tree — `check:docs`, `check:css`, `check:fonts`,
-  `check:tokens`, `check:contrast`, `check:import-cost`, `check:api`,
-  `check:dep-cost` and `check:governance` — all pass. `check:docs` counts
+  `check:tokens`, `check:contrast` and `check:governance` — all pass. `check:docs` counts
   `@keyframes` by name, because the strict mirror repeats the same six
   animations and a rule count would read twelve.
 - Package build and static Storybook build passed. The built copy in `dist/` is

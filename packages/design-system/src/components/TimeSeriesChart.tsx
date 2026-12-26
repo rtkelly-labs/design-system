@@ -12,6 +12,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from 'react';
+import { useControllableState } from '../hooks/useControllableState';
 import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
 import { cn, recipe } from '../lib/recipe';
 import { formatTimeTick, formatTimestamp, timeTicks, type TimeRange } from '../lib/timeRange';
@@ -107,10 +108,10 @@ const TOOLTIP_WIDTH = 196;
 /**
  * Series colours, cycling, addressed by role — and only two of them.
  *
- * The roles name fewer distinct colours than they look like: `intent.info`
- * is `accent.primary` on both levels, `intent.success` is `accent.secondary`
- * on sketch and `intent.warning` is on midnight, and `accent.tertiary` is
- * `intent.danger` on both (#398). Only primary and secondary are a pair that
+ * `intent.info` is `accent.primary` on both levels, so info is not a series
+ * colour, and `accent.tertiary` is the accent nearest `intent.danger`'s red
+ * (0.12 to 0.14 in OKLab), so a series in it would sit beside a 5xx series in
+ * a related hue. Only primary and secondary are a pair that
  * differs, and means nothing, on every level. So the cycle is those two and a
  * neutral, and from the fourth series on lines are told apart by dash pattern
  * rather than by a colour that would collide or claim a meaning. A series
@@ -155,13 +156,13 @@ const MARK_TONES = {
 
 const timeSeriesChart = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col gap-2 font-mono text-xs text-content-primary',
-    title: 'text-xs font-bold uppercase tracking-wider text-content-secondary',
+    root: 'flex min-w-0 flex-col gap-2 font-sans tabular-nums text-xs text-content-primary',
+    title: 'text-xs font-bold text-content-secondary',
     frame: 'w-full min-w-0',
     plot: 'relative block w-full touch-pan-y select-none',
     svg: 'block max-w-full overflow-visible',
-    tick: 'fill-content-muted font-mono text-[10px] tabular-nums',
-    mark: 'font-mono text-[10px] font-bold',
+    tick: 'fill-content-muted font-sans text-[13px] tabular-nums',
+    mark: 'font-sans tabular-nums text-[13px] font-bold',
     legend: 'flex flex-wrap gap-1.5',
     toggle: 'inline-flex cursor-pointer items-center gap-1.5 border border-edge-default px-2 py-0.5 text-content-primary transition-colors hover:bg-surface-raised motion-reduce:transition-none aria-[pressed=false]:text-content-muted aria-[pressed=false]:line-through',
     readout: 'flex items-center justify-between gap-3 tabular-nums',
@@ -170,10 +171,7 @@ const timeSeriesChart = recipe({
     zoomable: { true: { plot: 'cursor-crosshair' } },
     compact: {
       true: {
-        root: 'gap-1 text-[10px]',
-        title: 'text-[10px]',
-        tick: 'text-[9px]',
-        mark: 'text-[9px]',
+        root: 'gap-1',
         legend: 'gap-1',
         toggle: 'gap-1 px-1.5 py-0',
       },
@@ -181,24 +179,13 @@ const timeSeriesChart = recipe({
   },
 });
 
-/** A value that is controlled when the prop is defined, and owned here otherwise. */
-function useControllable<T>(value: T | undefined, initial: T, onChange?: (next: T) => void): [T, (next: T) => void] {
-  const [owned, setOwned] = useState(initial);
-  const current = value === undefined ? owned : value;
-  const set = useCallback((next: T) => {
-    if (value === undefined) setOwned(next);
-    onChange?.(next);
-  }, [value, onChange]);
-  return [current, set];
-}
-
 /** Plot insets for a density, with room for axes, inline labels and annotation labels as needed. */
 function plotMargin(compact: boolean, showAxes: boolean, inline: boolean, annotated: boolean) {
   const margin = showAxes
-    ? (compact ? { top: 10, right: 8, bottom: 18, left: 36 } : { top: 14, right: 16, bottom: 26, left: 52 })
+    ? (compact ? { top: 10, right: 20, bottom: 21, left: 48 } : { top: 22, right: 20, bottom: 28, left: 62 })
     : (compact ? { top: 4, right: 4, bottom: 4, left: 4 } : { top: 8, right: 8, bottom: 8, left: 8 });
-  if (inline) margin.right += compact ? 56 : 84;
-  if (annotated) margin.top += compact ? 8 : 10;
+  if (inline) margin.right += compact ? 60 : 96;
+  if (annotated) margin.top += compact ? 8 : 2;
   return margin;
 }
 
@@ -337,7 +324,7 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
   const cursor = sharedCursor ? sharedCursor.cursor : localCursor;
   const setCursor = sharedCursor ? sharedCursor.setCursor : setLocalCursor;
 
-  const [hiddenList, setHiddenList] = useControllable<readonly string[]>(hiddenProp, defaultHiddenSeries, onHiddenSeriesChange as ((ids: readonly string[]) => void) | undefined);
+  const [hiddenList, setHiddenList] = useControllableState<readonly string[], string[]>(hiddenProp, defaultHiddenSeries, onHiddenSeriesChange);
   const hidden = useMemo(() => new Set(hiddenList), [hiddenList]);
 
   const compact = density === 'compact';
@@ -583,11 +570,11 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
 
   // Inline labels: at each line's last sample, spread so none overlap.
   const ends = inline ? geometry.filter((g) => g.marks.length > 0).map((g) => ({ entry: g.entry, y: g.marks[g.marks.length - 1]!.y })) : [];
-  const endsPlaced = nudgeLabels(ends.map((end) => end.y), compact ? 10 : 12, 0, innerHeight);
+  const endsPlaced = nudgeLabels(ends.map((end) => end.y), 14, 0, innerHeight);
   const inlineLabels = ends.map((end, index) => ({ entry: end.entry, y: endsPlaced[index]! }));
 
   // Annotation labels drop to a second row where they would collide.
-  const charWidth = compact ? 5.4 : 6;
+  const charWidth = 7;
   const sortedNotes = [...annotationsInDomain].sort((a, b) => a.time - b.time);
   const noteRows = labelRows(sortedNotes.map((note) => [xScale(note.time), note.label.length * charWidth + 8] as const));
   const annotationMarks = sortedNotes.map((note, index) => ({ note, x: xScale(note.time), row: noteRows[index]! }));
@@ -619,7 +606,7 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
         {!hasData || !domain ? (
           <svg role="img" aria-label={`${label}: no data in this range.`} width={width} height={height} viewBox={`0 0 ${width} ${height}`} className={styles.svg()}>
             <rect x={0.5} y={0.5} width={width - 1} height={height - 1} className="fill-none stroke-edge-subtle" strokeDasharray="4 3" />
-            <text aria-hidden="true" x={width / 2} y={height / 2} textAnchor="middle" dominantBaseline="central" className="fill-content-muted font-mono text-xs">No data in this range.</text>
+            <text aria-hidden="true" x={width / 2} y={height / 2} textAnchor="middle" dominantBaseline="central" className="fill-content-muted font-sans tabular-nums text-xs">No data in this range.</text>
           </svg>
         ) : (
           <div
@@ -676,7 +663,7 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
                       <text key={`y-${tick}`} data-part="y-tick" x={-6} y={y.pos(tick)} textAnchor="end" dominantBaseline="central" className={styles.tick()}>{formatValue(tick)}</text>
                     ))
                   : null}
-                {showAxes && unit && !compact ? <text data-part="unit" x={-6} y={-6} textAnchor="end" className={styles.tick()}>{unit}</text> : null}
+                {showAxes && unit && !compact ? <text data-part="unit" x={-6} y={-11} textAnchor="end" className={styles.tick()}>{unit}</text> : null}
 
                 {thresholds.map((threshold) => {
                   const at = y.pos(threshold.value);
@@ -720,7 +707,7 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
                   return (
                     <g key={`note-${note.time}-${note.label}`} data-part="annotation" data-intent={note.intent ?? 'info'}>
                       <line x1={x} x2={x} y1={row === 0 ? -(compact ? 8 : 10) : 0} y2={innerHeight} className={tone.stroke} strokeDasharray="2 3" />
-                      <text x={x + 3} y={row === 0 ? -2 : compact ? 9 : 11} className={cn(styles.mark(), tone.fill)}>{note.label}</text>
+                      <text x={x + 3} y={row === 0 ? -2 : compact ? 11 : 12} className={cn(styles.mark(), tone.fill)}>{note.label}</text>
                     </g>
                   );
                 })}
@@ -732,7 +719,7 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
                     {xTicks.map((tick) => (
                       <g key={`x-${tick}`} data-part="x-tick" transform={`translate(${xScale(tick)} ${innerHeight})`}>
                         <line y1={0} y2={4} className="stroke-edge-strong" />
-                        <text y={compact ? 13 : 16} textAnchor="middle" className={styles.tick()}>{formatTimeTick(tick, span)}</text>
+                        <text y={compact ? 16 : 18} textAnchor="middle" className={styles.tick()}>{formatTimeTick(tick, span)}</text>
                       </g>
                     ))}
                   </g>

@@ -27,7 +27,7 @@ export const Tag = forwardRef<HTMLAnchorElement | HTMLSpanElement, TagProps>(fun
   ref,
 ) {
   const baseClasses =
-    'inline-block font-mono text-xs font-bold uppercase border-2 border-edge-strong px-2 py-1 hover:shadow-hard-sm transition-all focus-visible:ring-2 focus-visible:ring-accent-primary';
+    'inline-block font-sans text-xs font-bold uppercase border border-edge-default px-2 py-1 transition-all focus-visible:ring-2 focus-visible:ring-accent-primary';
   const accentClass = accentFillClass(accent, 'secondary');
   const combinedClasses = cn(baseClasses, accentClass, className);
   const label = text.startsWith(prefix) ? text : `${prefix}${text.split(' ').join('-')}`;

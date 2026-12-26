@@ -397,9 +397,9 @@ describe('Toast — the lifetime', () => {
     await screen.findByRole('region');
 
     act(() => {
-      api().show({ title: 'Deleted', action: { label: 'UNDO', onClick } });
+      api().show({ title: 'Deleted', action: { label: 'Undo', onClick } });
     });
-    fireEvent.click(screen.getByRole('button', { name: /UNDO/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Undo/ }));
 
     expect(onClick).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(toasts()).toHaveLength(0));
@@ -410,7 +410,7 @@ describe('Toast — the lifetime', () => {
     await screen.findByRole('region');
 
     act(() => {
-      api().show({ title: 'Deleted', action: { label: 'UNDO', onClick: vi.fn() } });
+      api().show({ title: 'Deleted', action: { label: 'Undo', onClick: vi.fn() } });
     });
     act(() => {
       vi.advanceTimersByTime(60_000);
@@ -430,9 +430,9 @@ describe('Toast — the lifetime', () => {
     await screen.findByRole('region');
 
     act(() => {
-      api().show({ title: 'Deleted', timeout: 3000, action: { label: 'UNDO', onClick } });
+      api().show({ title: 'Deleted', timeout: 3000, action: { label: 'Undo', onClick } });
     });
-    const action = screen.getByRole('button', { name: /UNDO/ });
+    const action = screen.getByRole('button', { name: /Undo/ });
     act(() => action.focus());
 
     act(() => {
@@ -449,9 +449,9 @@ describe('Toast — the lifetime', () => {
     await screen.findByRole('region');
 
     act(() => {
-      api().show({ title: 'Deleted', timeout: 3000, action: { label: 'UNDO', onClick: vi.fn() } });
+      api().show({ title: 'Deleted', timeout: 3000, action: { label: 'Undo', onClick: vi.fn() } });
     });
-    const action = screen.getByRole('button', { name: /UNDO/ });
+    const action = screen.getByRole('button', { name: /Undo/ });
     act(() => action.focus());
     act(() => {
       vi.advanceTimersByTime(10_000);
@@ -480,7 +480,7 @@ describe('Toast — keyboard', () => {
 
     act(() => {
       api().show({ title: 'Older', timeout: 0 });
-      api().show({ title: 'Deleted', timeout: 0, action: { label: 'UNDO', onClick: vi.fn() } });
+      api().show({ title: 'Deleted', timeout: 0, action: { label: 'Undo', onClick: vi.fn() } });
     });
 
     const page = screen.getByRole('button', { name: 'Page control' });
@@ -498,7 +498,7 @@ describe('Toast — keyboard', () => {
 
     // Every toast, and every control in one, is in the tab sequence.
     for (const item of toasts()) expect(item.tabIndex).toBe(0);
-    const action = screen.getByRole('button', { name: /UNDO/ });
+    const action = screen.getByRole('button', { name: /Undo/ });
     expect(action.tabIndex).toBe(0);
     expect(toasts()[0].contains(action)).toBe(true);
   });
@@ -508,7 +508,7 @@ describe('Toast — keyboard', () => {
     await screen.findByRole('region');
 
     act(() => {
-      api().show({ title: 'Deleted', timeout: 0, action: { label: 'UNDO', onClick: vi.fn() } });
+      api().show({ title: 'Deleted', timeout: 0, action: { label: 'Undo', onClick: vi.fn() } });
     });
 
     const buttons = Array.from(toasts()[0].querySelectorAll('button'));

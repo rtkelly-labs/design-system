@@ -51,7 +51,7 @@ export const DEFAULT_EXPERIMENTS: ExperimentItem[] = [
   {
     id: 'typography-proposals',
     name: 'Editorial Typography Proposals',
-    description: 'Three-role font pairings (Space Grotesk + Inter + IBM Plex Mono + VT323)',
+    description: 'Font roles (Barlow + IBM Plex Mono + VT323)',
     icon: <Type size={36} color="var(--ds-accent-secondary)" />,
     status: 'active',
     componentCount: 4,
@@ -142,8 +142,8 @@ export const ExperimentsView: React.FC<ExperimentsViewProps> = ({
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
         <Beaker size={40} color="var(--ds-accent-primary)" />
-        <PageTitle subtitle="Interactive prototypes, design systems, and creative explorations" bracketed>
-          EXPERIMENTS & LABS
+        <PageTitle subtitle="Interactive prototypes, design systems, and creative explorations">
+          Experiments & labs
         </PageTitle>
       </div>
 
@@ -152,7 +152,7 @@ export const ExperimentsView: React.FC<ExperimentsViewProps> = ({
           <div
             key={exp.id}
             onClick={() => onSelectExperiment && onSelectExperiment(exp.id)}
-            className="bg-surface-raised text-content-primary border-2 border-edge-strong shadow-hard-md p-6 transition-[transform,box-shadow] duration-150 ease-out hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--ds-accent-primary)] motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0"
+            className="bg-surface-raised text-content-primary border-2 border-edge-default strong:border-edge-strong strong:shadow-hard-md p-6 transition-[transform,box-shadow] duration-150 ease-out hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--ds-accent-primary)] motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0"
             style={{
               display: 'flex',
               gap: '1.5rem',
@@ -168,7 +168,6 @@ export const ExperimentsView: React.FC<ExperimentsViewProps> = ({
                     fontFamily: 'var(--ds-font-display)',
                     fontSize: '1.4rem',
                     fontWeight: 800,
-                    textTransform: 'uppercase',
                     margin: 0,
                     color: 'var(--ds-text-primary)',
                   }}
@@ -188,7 +187,7 @@ export const ExperimentsView: React.FC<ExperimentsViewProps> = ({
               >
                 {exp.description}
               </p>
-              <div style={{ marginTop: '0.75rem', fontSize: '0.8rem', fontFamily: 'var(--ds-font-mono)', color: 'var(--ds-accent-secondary)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <div style={{ marginTop: '0.75rem', fontSize: 'var(--ds-type-caption)', fontFamily: 'var(--ds-font-mono)', color: 'var(--ds-accent-secondary)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                 <Terminal size={14} />
                 <span>{exp.componentCount} primitives contained</span>
               </div>

@@ -18,7 +18,7 @@ export interface DocsNavItem {
 }
 
 export interface DocsHeaderProps {
-  /** Brand text, rendered bracketed and uppercased. */
+  /** Brand text, rendered in capitals. */
   title: string;
   /** Href the brand links to. Defaults to the site root. */
   titleHref?: string;
@@ -117,7 +117,7 @@ export function DocsHeader({
 
         <DocsLink href={titleHref} className="docs-header-brand">
           {Icon && <Icon className="docs-header-brand-icon" />}
-          <span>[ {title.toUpperCase()} ]</span>
+          <span>{title.toUpperCase()}</span>
         </DocsLink>
       </div>
 
@@ -147,7 +147,7 @@ export function DocsHeader({
             aria-label="Search documentation"
           >
             <Search size={15} aria-hidden="true" />
-            <span className="docs-header-search-label">SEARCH</span>
+            <span className="docs-header-search-label">Search</span>
             {searchShortcut && (
               <kbd className="docs-header-kbd">{searchShortcut}</kbd>
             )}

@@ -63,7 +63,7 @@ export const floatingSurface = recipe({
   slots: {
     positioner: 'z-top will-change-auto!',
     popup:
-      'max-w-(--available-width) border-2 border-edge-strong bg-surface-raised font-mono text-content-primary '
+      'max-w-(--available-width) border-2 border-edge-strong bg-surface-raised font-sans text-content-primary '
       + 'shadow-hard-md transition-opacity duration-quick ease-brutalist '
       + 'data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 motion-reduce:transition-none',
   },
@@ -74,12 +74,12 @@ export const floatingSurface = recipe({
 export const floatingParts = recipe({
   slots: {
     header:
-      'flex items-center justify-between gap-3 border-b-2 border-edge-strong bg-surface-base px-4 py-2',
-    title: 'font-display text-sm font-bold uppercase tracking-wider text-content-primary',
+      'flex min-h-10 items-center justify-between gap-3 border-b-2 border-edge-strong bg-surface-base pl-4 [@media(any-pointer:coarse)]:min-h-12',
+    title: 'py-2 font-display text-sm font-bold text-content-primary',
+    // The header's whole corner, as the index shell's control is its bar's. At least 44px on touch.
     close:
-      'border-2 border-edge-strong bg-surface-raised px-1.5 font-mono text-base font-bold leading-none '
-      + 'text-content-primary transition-colors hover:bg-surface-base hover:text-accent-tertiary '
-      + 'motion-reduce:transition-none',
+      'flex w-10 shrink-0 cursor-pointer items-center justify-center self-stretch border-0 border-l-2 border-edge-strong bg-transparent '
+      + 'p-0 text-content-primary [--ds-focus-offset:-2px] [@media(any-pointer:coarse)]:w-11 hover:bg-content-primary hover:text-surface-base hover:outline-current!',
     body: 'px-4 py-3 font-sans text-sm leading-relaxed text-content-primary',
     // A highlighted item is marked by the accent *fill* and the inverse ink —
     // `text.inverse on accent.primary`, a pair `check:contrast` audits on

@@ -3,8 +3,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Divider } from '../components/Divider';
 
 /**
- * `Divider`, not `AsciiDivider`. The old name described the mark — `//====//` —
- * which is only what the *dark* rungs draw; the light rungs draw a pencil rule.
+ * `Divider`, not `AsciiDivider`. The old name described a rule drawn in
+ * characters, and the default is now a line: solid on `midnight`, dashed on `sketch`.
  * `AsciiDivider` survives as a deprecated alias for existing call sites, so
  * there is deliberately no story for it: a story is a recommendation.
  */
@@ -20,9 +20,8 @@ type Story = StoryObj<typeof Divider>;
 export const Default: Story = {};
 
 /**
- * `variant` forces a mark instead of following the level. `auto` — the default —
- * reads the level's declared polarity, so these two are what a `midnight` and a
- * `bright` page respectively produce on their own.
+ * The default, `rule`, is a line. These two draw it in characters instead, for a
+ * page whose subject is a terminal.
  */
 export const Variants: Story = {
   render: () => (
