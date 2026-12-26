@@ -35,7 +35,7 @@ There are exactly two, and **neither is derived from the other** — see
 
 | Level | `data-theme` | Character |
 |---|---|---|
-| **Midnight** | `midnight` | Levelled colour on lifted indigo `#12121f`: one lightness band, so hue carries the meaning. The dark half of the pair. |
+| **Midnight** | `midnight` | Coloured chalk on slate `#1e2428`: one lightness band, so hue carries the meaning. The dark half of the pair. |
 | **Sketch** | `sketch` | Warm paper `#f5f3ec`, graphite ink, pen-coloured accents. Not the dark theme lightened; a different drawing. |
 
 The levels are deliberately **not** named `dark` and `light`. `midnight` names a ground and
@@ -316,9 +316,9 @@ whole frames because a fractional frame lands a render mid-transition. See
 **The contrast floor is Medium-keyed too**, which is the part most easily got wrong: colour
 values do not vary by Medium, but the floors they must clear do. `pnpm check:contrast` defaults
 to the web floors; `--medium=video` and `--medium=graphic` enforce the stricter 7:1 frame floors
-and report **43 of 300 pairs below minimum**. That is deliberate, not a regression — no video or
+and report **51 of 300 pairs below minimum**. That is deliberate, not a regression — no video or
 graphic artifact is emitted yet, and only the `web` run gates CI. If palette values ever move,
-those 43 are the number that moves first.
+those 51 are the number that moves first.
 
 ## 8. Motion
 

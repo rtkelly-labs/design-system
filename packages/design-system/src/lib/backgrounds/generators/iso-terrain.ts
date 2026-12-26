@@ -11,7 +11,7 @@ export const isoTerrainBackground = defineBackground({
   family: 'isometric',
   pace: 0.35,
   strokeWidth: 1,
-  weight: { backdrop: { dark: 0.35, light: 0.35 }, art: { dark: 1, light: 0.85 } },
+  weight: { backdrop: { dark: 0.45, light: 0.4 }, art: { dark: 1, light: 0.85 } },
   sample: (o) => {
     const rng = seeded(o.seed);
     const cell = isoCell(lerp(108, 58, o.density));

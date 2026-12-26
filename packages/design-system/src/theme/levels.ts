@@ -204,7 +204,7 @@ export interface LevelDefinition {
 export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
   midnight: {
     label: 'Midnight',
-    description: 'Levelled colour on lifted indigo. The dark half of the pair.',
+    description: 'Coloured chalk on slate. The dark half of the pair.',
     polarity: 'dark',
     surface: {
       // DECISION (owner, 2026-12): on this Level elevation is carried by tone
@@ -212,43 +212,44 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       // offset shadow is darker than the surface that casts it. `sketch` keeps
       // elevation in the shadow. Do not point `shadow` back at the ink.
       //
-      // Was #0a0a1a, 0.4% luminance: no room below it for a well or a shadow,
-      // none above it for a card. Lifted, same hue.
-      base: '#12121f',
-      // Was #14142a, 1.08:1 on the page. Now 1.23:1: on this Level the tone
-      // carries elevation, and the shadow follows it.
-      raised: '#252531',
-      sunken: '#0b0b15',
-      overlay: 'rgba(11, 11, 21, 0.82)',
+      // DECISION (owner, 2026-12): the ground is slate, a cool grey, and not
+      // indigo. Was #12121f. The accents did not move: on indigo they read as
+      // light on a screen, on slate as chalk.
+      base: '#1e2428',
+      // 1.2:1 on the page: on this Level the tone carries elevation, and the
+      // shadow follows it.
+      raised: '#2a3237',
+      sunken: '#171c20',
+      overlay: 'rgba(23, 28, 32, 0.82)',
     },
     text: {
       // Was #ffffff, 19.6:1. The floor has no ceiling, but pure white on
-      // near-black blooms; off-white is 14.6:1 and the steps below follow it.
+      // near-black blooms; off-white is 12.2:1 and the steps below follow it.
       primary: '#e4e4e7',
       secondary: '#b9b9bf',
       // Was #8b8ba3: 5.90:1, but APCA Lc -41, the weakest text pair in the
-      // system. WCAG 2 overrates light-on-dark. Now 7.39:1 / Lc -50, still 21 Lc
-      // below `secondary`. accent.quiet keeps the old value — a fill, not text.
-      muted: '#929299',
-      inverse: '#12121f',
+      // system. WCAG 2 overrates light-on-dark. Lifted again with the ground,
+      // to hold 4.5:1 on `raised`.
+      muted: '#9a9aa1',
+      inverse: '#1e2428',
     },
     border: {
       // Was the ink itself, so the frame round every cell was the brightest
-      // thing on the screen. 4.5:1: clear on every control, under the text.
-      strong: '#7d7d84',
+      // thing on the screen. 4.4:1: clear on every control, under the text.
+      strong: '#818c92',
       // Was #9d9db4, the same colour as muted text. Now the least that clears
       // 3:1 on `raised`, because chips and small controls are outlined in it.
-      default: '#6f6f77',
+      default: '#737e84',
       // DECISION (owner, 2026-12): a plain divider is quiet, about 1.7:1 on the
       // page, and is drawn in this tone. A divider is not content.
-      subtle: '#3e3e49',
+      subtle: '#414b51',
     },
     accent: {
       primary: '#38c8e0', // palette.cyan
       secondary: '#b9a6ff', // palette.violet
       // Was palette.pink, 0.080 from intent.danger. Magenta is 0.139 away.
       tertiary: '#ee92ea', // palette.magenta
-      quiet: '#8b8ba3',
+      quiet: '#9999b0',
     },
     intent: {
       // One lightness band (OKLab L 0.75 to 0.79), so hue carries the meaning
@@ -264,9 +265,9 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       moved: '#b9a6ff',
     },
     deltaGround: {
-      added: '#0f2a17',
-      removed: '#2e1020',
-      hunk: '#1c1c38',
+      added: '#1b3a2b',
+      removed: '#42282f',
+      hunk: '#2b3747',
     },
     // The levelled intents, filled, with the page's own ground as the ink.
     statusGround: {
@@ -274,8 +275,8 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       danger: '#ff8585', // intent.danger
     },
     statusInk: {
-      warning: '#12121f', // text.inverse
-      danger: '#12121f', // text.inverse
+      warning: '#1e2428', // text.inverse
+      danger: '#1e2428', // text.inverse
     },
     accentHue: {
       primary: 'cyan',
@@ -304,7 +305,7 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       blue: '#38bdf8', // 233deg — kept — dim accent.primary, 233deg (a sky blue by heritage)
       violet: '#b9a6ff', // 295deg — levelled from #c3afff
       magenta: '#ee92ea', // 328deg — levelled from #ff1cff
-      pink: '#fa69af', // 354deg — lifted from #f955a4 to clear 5.5:1 on the lighter `raised`
+      pink: '#fd81bc', // 354deg — lifted from #fa69af to clear 5.5:1 on the slate `raised`
     },
     paletteBright: {
       red: '#ff939b',
@@ -320,7 +321,7 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     },
     // Was #ffffff: an outline, not a shadow. Darker than what casts it; see
     // the decision at `surface.base`.
-    shadow: '#040408',
+    shadow: '#0a0d0f',
   },
 
   sketch: {

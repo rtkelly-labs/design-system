@@ -1,6 +1,6 @@
 {
   "$schema": "https://www.designtokens.org/schema.json",
-  "$description": "Midnight — Levelled colour on lifted indigo. The dark half of the pair. Generated from src/theme/levels.ts; do not edit. DTCG 2025.10. Token paths are identical across every level file.",
+  "$description": "Midnight — Coloured chalk on slate. The dark half of the pair. Generated from src/theme/levels.ts; do not edit. DTCG 2025.10. Token paths are identical across every level file.",
   "$extensions": {
     "dev.ryankelly.design-system": {
       "level": "midnight",
@@ -129,11 +129,11 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.7196,
-          0.1904,
-          352.86
+          0.7595,
+          0.1635,
+          351.84
         ],
-        "hex": "#fa69af"
+        "hex": "#fd81bc"
       },
       "$description": "Brand. Emphasis, and the neon-terminal signature."
     },
@@ -295,42 +295,42 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.1891,
-          0.0262,
-          283.61
+          0.256,
+          0.0115,
+          237.13
         ],
-        "hex": "#12121f"
+        "hex": "#1e2428"
       }
     },
     "raised": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.2698,
-          0.0222,
-          284.82
+          0.3116,
+          0.0142,
+          235.37
         ],
-        "hex": "#252531"
+        "hex": "#2a3237"
       }
     },
     "sunken": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.1552,
-          0.0212,
-          283.65
+          0.2231,
+          0.0108,
+          242.23
         ],
-        "hex": "#0b0b15"
+        "hex": "#171c20"
       }
     },
     "overlay": {
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.0431,
-          0.0431,
-          0.0824
+          0.0902,
+          0.1098,
+          0.1255
         ],
         "alpha": 0.82
       }
@@ -364,22 +364,22 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.6622,
-          0.0102,
-          286.12
+          0.6884,
+          0.0101,
+          286.13
         ],
-        "hex": "#929299"
+        "hex": "#9a9aa1"
       }
     },
     "inverse": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.1891,
-          0.0262,
-          283.61
+          0.256,
+          0.0115,
+          237.13
         ],
-        "hex": "#12121f"
+        "hex": "#1e2428"
       }
     }
   },
@@ -389,33 +389,33 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.592,
-          0.0105,
-          286.07
+          0.6331,
+          0.0157,
+          231.36
         ],
-        "hex": "#7d7d84"
+        "hex": "#818c92"
       }
     },
     "default": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.5444,
-          0.0123,
-          285.98
+          0.586,
+          0.016,
+          231.4
         ],
-        "hex": "#6f6f77"
+        "hex": "#737e84"
       }
     },
     "subtle": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.3682,
-          0.0187,
-          285.44
+          0.4062,
+          0.0164,
+          234.17
         ],
-        "hex": "#3e3e49"
+        "hex": "#414b51"
       }
     }
   },
@@ -435,11 +435,11 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.645,
-          0.0356,
-          285.36
+          0.6906,
+          0.0335,
+          285.49
         ],
-        "hex": "#8b8ba3"
+        "hex": "#9999b0"
       }
     }
   },
@@ -479,33 +479,33 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.2576,
-          0.0488,
-          151.26
+          0.3194,
+          0.0462,
+          161.16
         ],
-        "hex": "#0f2a17"
+        "hex": "#1b3a2b"
       }
     },
     "removed": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.2265,
-          0.0544,
-          349.12
+          0.3117,
+          0.0404,
+          2.16
         ],
-        "hex": "#2e1020"
+        "hex": "#42282f"
       }
     },
     "hunk": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.2423,
-          0.0527,
-          281.74
+          0.333,
+          0.0327,
+          255.75
         ],
-        "hex": "#1c1c38"
+        "hex": "#2b3747"
       }
     }
   },
@@ -542,22 +542,22 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.1891,
-          0.0262,
-          283.61
+          0.256,
+          0.0115,
+          237.13
         ],
-        "hex": "#12121f"
+        "hex": "#1e2428"
       }
     },
     "danger": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.1891,
-          0.0262,
-          283.61
+          0.256,
+          0.0115,
+          237.13
         ],
-        "hex": "#12121f"
+        "hex": "#1e2428"
       }
     }
   },
@@ -567,11 +567,11 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.1099,
-          0.0127,
-          284.11
+          0.1566,
+          0.0065,
+          237.09
         ],
-        "hex": "#040408"
+        "hex": "#0a0d0f"
       },
       "$description": "Colour of the hard offset shadows."
     }

@@ -11,7 +11,7 @@ export const kaleidoscopeBackground = defineBackground({
   family: 'radial',
   pace: 0.35,
   strokeWidth: 1.5,
-  weight: { backdrop: { dark: 0.65, light: 0.7 }, art: { dark: 1, light: 0.85 } },
+  weight: { backdrop: { dark: 0.85, light: 0.75 }, art: { dark: 1, light: 0.85 } },
   sample: (o) => {
     const rng = seeded(o.seed);
     const [cx, cy] = centre(o);

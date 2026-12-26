@@ -11,7 +11,7 @@ export const isoCubesBackground = defineBackground({
   pace: 0.5,
   density: 0.45,
   strokeWidth: 1.5,
-  weight: { backdrop: { dark: 0.4, light: 0.45 }, art: { dark: 1, light: 0.8 } },
+  weight: { backdrop: { dark: 0.55, light: 0.5 }, art: { dark: 1, light: 0.8 } },
   sample: (o) => {
     const rng = seeded(o.seed);
     const side = lerp(86, 36, o.density);

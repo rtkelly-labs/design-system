@@ -308,7 +308,7 @@ export default function ManifestoC() {
                 </div>
                 <p className="m-0 font-sans text-[0.8125rem] leading-snug text-content-secondary">
                   {lvl === 'midnight'
-                    ? 'Neon on blue-black. High-chroma accents. The signature, and the default.'
+                    ? 'Coloured chalk on slate. Levelled accents. The signature, and the default.'
                     : 'Warm paper, graphite ink, pen-coloured accents. Not the dark theme lightened; a different drawing.'}
                 </p>
                 <div className="flex flex-wrap gap-1.5">

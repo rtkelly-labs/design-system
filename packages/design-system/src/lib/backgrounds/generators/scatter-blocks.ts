@@ -8,7 +8,7 @@ export const scatterBlocksBackground = defineBackground({
   family: 'lattice',
   pace: 0.6,
   strokeWidth: 1.5,
-  weight: { backdrop: { dark: 0.75, light: 0.85 }, art: { dark: 1, light: 1 } },
+  weight: { backdrop: { dark: 0.95, light: 0.95 }, art: { dark: 1, light: 1 } },
   /** After Georg Nees' Schotter, 1968: the same square everywhere, and only the disorder changes. */
   sample: (o) => {
     const rng = seeded(o.seed);
