@@ -357,7 +357,7 @@ telemetry-gauge	TelemetryGauge
 telemetry-gauge-metric	TelemetryGauge
 telemetry-gauge-pill	TelemetryGauge
 term-grid	TermGrid
-terminal	Terminal
+terminal-output	TerminalOutput
 theme-provider	(shared)
 ticker-tape	TickerTape
 ticker-tape-addon	TickerTape
