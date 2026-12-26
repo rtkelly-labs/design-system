@@ -44,23 +44,24 @@
  *      are in the lockfile, pinned by the same mechanism as every other
  *      dependency.
  *
- * Variable where a variable build exists — one file spans the whole weight axis
- * instead of four to seven static files. `ibm-plex-mono` has no variable build,
- * so its four weights are imported individually.
+ * Neither family has a variable build, so each weight in use is its own import.
+ * A browser fetches only the cuts a page draws.
  *
- * Note `space-grotesk` really is a 300-700 family, while the old Google request
- * asked for 800. Whatever resolved that gap before — Google clamping to 700
- * server-side, or the browser synthesising — the outcome is unchanged: the
- * visual suite compares all 38 baselines at `maxDiffPixels: 0` and every one of
- * them is byte-identical across this change. Worth knowing that
- * `font-extrabold` on a display face is not drawn at 800 by this family, but it
- * was not before either.
+ * DECISION (owner, 2026-12): one family, Barlow, for text and for headings. It
+ * is drawn like the lettering on signs and technical drawings, and one hand
+ * letters the whole page. It replaced Inter and Space Grotesk.
+ *
+ * Barlow has 800 and 900 cuts and they are left out on purpose. Space Grotesk
+ * stopped at 700, so `font-extrabold` has always been drawn at 700; shipping the
+ * heavier cuts would make every heading louder.
  *
  * `theme.css` remains the bring-your-own-fonts path: it declares only the
- * `--ds-font-*` roles, each indirecting through `var(--font-inter, ...)` so a
+ * `--ds-font-*` roles, each indirecting through `var(--font-barlow, ...)` so a
  * consumer can substitute their own faces without touching this file. */
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/space-grotesk";
+@import "@fontsource/barlow/400.css";
+@import "@fontsource/barlow/500.css";
+@import "@fontsource/barlow/600.css";
+@import "@fontsource/barlow/700.css";
 @import "@fontsource/ibm-plex-mono/400.css";
 @import "@fontsource/ibm-plex-mono/500.css";
 @import "@fontsource/ibm-plex-mono/600.css";
@@ -98,21 +99,6 @@
   font-style: normal;
   font-display: swap;
   unicode-range: U+0370-03FF, U+2190-21FF, U+2300-23FF, U+2500-259F, U+25A0-25FF, U+2600-26FF, U+2700-27BF;
-}
-
-/* Space Grotesk's square brackets, centred on its capitals.
- *
- * The font draws them for lower case, 40 units above a capital and 230 below
- * the line, so `[ TITLE ]` always looked dropped, and it has no `case` feature
- * to ask for the other form. These are its own two glyphs, raised 95 of 1000
- * units. A face and not a component, so a bracket typed by hand is right too. */
-@font-face {
-  font-family: "DS Brackets";
-  src: url("./fonts/DSBrackets-Variable.woff2") format("woff2");
-  font-weight: 300 700;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+5B, U+5D;
 }
 
 @import "tailwindcss";

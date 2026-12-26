@@ -11,6 +11,8 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**Text and headings are set in Barlow**, which replaces Inter and Space Grotesk. If you import `theme.css` and bring your own fonts, load Barlow or set `--font-barlow`; `--font-inter` and `--font-space-grotesk` are no longer read. `DS Brackets` is gone: Barlow's own brackets sit level with its capitals. On `sketch`, running text resolves to the 500 cut, because Barlow has no variable build.
+
 **`midnight`'s ground is slate, not indigo.** `surface.base` is `#1e2428` (was `#12121f`), `raised` `#2a3237`, `sunken` `#171c20`; borders are the same grey, and `text.muted` and `accent.quiet` are lifted to hold 4.5:1 on `raised`. Accents and intents did not move; `palette.pink` did, by one step. Nothing to do if you address colours by role. Reinstall the terminal themes, and replace any copied hex.
 
 **Quiet is the default weight everywhere** ([ADR 0010](./docs/adr/0010-emphasis-is-a-budget.md)). Nothing draws the strong drawing (`border.strong` frame plus hard offset shadow) unless asked. What to do:

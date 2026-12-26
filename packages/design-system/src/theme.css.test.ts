@@ -113,7 +113,7 @@ describe('indirected @theme tokens are re-declared in every level block', () => 
     expect(indirected.length).toBeGreaterThan(20);
   });
 
-  // The `--ds-font-*` chains indirect through app-provided `--font-inter` and
+  // The `--ds-font-*` chains indirect through app-provided `--font-barlow` and
   // friends, which no level overrides, so they are correctly absent from the
   // level blocks. Pinning this stops the rule above from being quietly widened
   // into a false positive that would demand fonts be repeated four times.
@@ -124,7 +124,7 @@ describe('indirected @theme tokens are re-declared in every level block', () => 
     expect(tokens).not.toContain('--font-display');
     expect(tokens).not.toContain('--font-mono');
     expect(tokens).not.toContain('--font-pixel');
-    expect(levelVarying.has('--font-inter')).toBe(false);
+    expect(levelVarying.has('--font-barlow')).toBe(false);
     expect(levelVarying.has('--ds-font-display')).toBe(false);
   });
 

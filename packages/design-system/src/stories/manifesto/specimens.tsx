@@ -360,8 +360,8 @@ export function FormSpecimen() {
 
 /** The four type roles, each set in its own stack. */
 const TYPE_ROLES = [
-  ['display', 'Space Grotesk → Inter → sans-serif', 'BRUTALIST NEON TERMINAL'],
-  ['body', 'Inter → system sans', 'Hard edges and no rounding at all.'],
+  ['display', 'Barlow → sans-serif', 'BRUTALIST NEON TERMINAL'],
+  ['body', 'Barlow → system sans', 'Hard edges and no rounding at all.'],
   ['mono', 'IBM Plex Mono → Symbols Nerd Font Mono → Courier New', '> FULL_STACK_ENGINEER.exe'],
   ['pixel', 'VT323 → monospace', 'READY.'],
 ] as const;

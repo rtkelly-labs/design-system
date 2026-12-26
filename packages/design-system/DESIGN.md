@@ -255,8 +255,8 @@ size per line, to half a pixel.
 
 | Role | Stack |
 |---|---|
-| Display | DS Brackets (`[` and `]` only, centred on capitals) → Space Grotesk → Inter → symbols → sans-serif |
-| Body | Inter → symbols → system sans |
+| Display | Barlow → symbols → sans-serif |
+| Body | Barlow → symbols → system sans |
 | Mono | IBM Plex Mono → symbols → Courier New |
 | Pixel | VT323 → symbols → monospace |
 
@@ -286,8 +286,8 @@ fails first, because they are mostly small, dense, scanned text.
 
 | Face | Use it for | Never for |
 |---|---|---|
-| **Body** (Inter) | Everything people read or scan: running text, labels, descriptions, table headers and cells, captions, notes, buttons, nav | — it is the default; reach for it first |
-| **Display** (Space Grotesk) | Headings. Uppercase only at title scale | small labels, body copy |
+| **Body** (Barlow) | Everything people read or scan: running text, labels, descriptions, table headers and cells, captions, notes, buttons, nav | — it is the default; reach for it first |
+| **Display** (Barlow, bold) | Headings. Uppercase only at title scale | small labels, body copy |
 | **Mono** (IBM Plex Mono) | Large and bold: stat values, a hero label, step numbers. And real code, paths, hashes and commands, inline or in blocks | running text, captions, table cells, kickers, form controls, anything small and dense |
 | **Pixel** (VT323) | A single decorative mark on a neon surface | anything that has to be read |
 
@@ -387,7 +387,7 @@ every view.
   need you is the number in `intent.warning`.
 - **Time and money sit together**, `duration · cost`, in tabular figures. Mono only at stat
   scale, per §7.
-- **Identifiers are mono, descriptions are Inter.** A tool name or a model id is real code; the
+- **Identifiers are mono, descriptions are Barlow.** A tool name or a model id is real code; the
   sentence saying what it did is prose.
 - **A payload lives behind a disclosure, in a `surface.sunken` well**, capped with a plain
   "Show all (N lines)" and never faded out.
@@ -407,7 +407,7 @@ adjectives, no "seamlessly" or "effortlessly". A control says exactly what happe
 2. Address Roles. If you find yourself writing a hue name in a component, stop.
 3. Zero radius, 2px borders. Hard offset shadows on the few strong things only: quiet is the
    default (§6, emphasis is a budget).
-4. Set text in Inter. Monospace only large and bold, or for real code; brackets on one or two
+4. Set text in Barlow. Monospace only large and bold, or for real code; brackets on one or two
    marks per page at most. If a dashboard is mostly mono labels in brackets, it is wrong.
 5. Both themes, always. Test `sketch`; it is the one that breaks.
 6. Never use pure black as a page ground. `surface.base` is `#121316` on dark, and the darkest

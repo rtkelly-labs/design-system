@@ -51,7 +51,7 @@ export const DEFAULT_EXPERIMENTS: ExperimentItem[] = [
   {
     id: 'typography-proposals',
     name: 'Editorial Typography Proposals',
-    description: 'Three-role font pairings (Space Grotesk + Inter + IBM Plex Mono + VT323)',
+    description: 'Font roles (Barlow + IBM Plex Mono + VT323)',
     icon: <Type size={36} color="var(--ds-accent-secondary)" />,
     status: 'active',
     componentCount: 4,

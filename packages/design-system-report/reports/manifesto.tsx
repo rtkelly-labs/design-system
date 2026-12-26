@@ -557,7 +557,7 @@ export default function ManifestoC() {
           {[
             [
               'Display',
-              'Space Grotesk → Inter → symbols → sans-serif',
+              'Barlow → symbols → sans-serif',
               <span key="d" className="font-display text-[5.25rem] font-bold uppercase leading-[0.9] tracking-tight">
                 Hard
                 <br />
@@ -566,7 +566,7 @@ export default function ManifestoC() {
             ],
             [
               'Body',
-              'Inter → symbols → system sans',
+              'Barlow → symbols → system sans',
               <span key="b" className="font-sans text-[1.75rem] leading-[1.2] text-content-secondary">
                 Offset shadows sit beside an element rather than blurring under it.
               </span>,

@@ -89,11 +89,11 @@ function TypeCard({ format }: { format: CardFormat }) {
     <div className={format === 'landscape' ? 'grid h-full grid-cols-2 gap-5' : 'flex h-full flex-col gap-4'}>
       <div className="flex flex-col justify-between gap-3">
         <div>
-          <Label>Display · Space Grotesk</Label>
+          <Label>Display · Barlow</Label>
           <p className="m-0 font-display text-4xl leading-none font-extrabold uppercase">Says it once</p>
         </div>
         <div>
-          <Label>Body · Inter</Label>
+          <Label>Body · Barlow</Label>
           <p className="m-0 text-[13px] leading-snug">
             Running text is drawn a little heavier on paper than on a dark ground, so both read at the same weight.
           </p>

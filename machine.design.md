@@ -45,8 +45,8 @@ colors:
     intent_warning: "#705a00"
     intent_danger: "#bd0010"
 typography:
-  display: 'Space Grotesk, Inter, "Symbols Nerd Font Mono", "DS Symbols", sans-serif'
-  body: 'Inter, "Symbols Nerd Font Mono", "DS Symbols", sans-serif'
+  display: 'Barlow, "Symbols Nerd Font Mono", "DS Symbols", sans-serif'
+  body: 'Barlow, "Symbols Nerd Font Mono", "DS Symbols", sans-serif'
   mono: '"IBM Plex Mono", "Symbols Nerd Font Mono", "DS Symbols", "Courier New", monospace'
   pixel: 'VT323, "Symbols Nerd Font Mono", "DS Symbols", monospace'
 rounded:

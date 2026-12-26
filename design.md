@@ -15,7 +15,7 @@ The aesthetic is **Brutalist Neon Terminal** (`midnight` dark default) meets **A
 
 * **Information Density:** High. Favor compact data presentations, technical grids, and dense command surfaces over sprawling whitespace.
 * **Structural Edges:** Edges are razor-sharp and drawn with high contrast. Never imply boundaries with background gradients; draw them with 1px or 2px solid rules.
-* **Tone:** Terse, technical, operational. Controls state exact verbs (`EXECUTE`, `DIFF`, `DISPATCH`). Section headers are plain Space Grotesk. Monospace and brackets are the loudest marks the brand has, so they are spent rarely and big (see the type budget in §4).
+* **Tone:** Terse, technical, operational. Controls state exact verbs (`EXECUTE`, `DIFF`, `DISPATCH`). Section headers are plain Barlow. Monospace and brackets are the loudest marks the brand has, so they are spent rarely and big (see the type budget in §4).
 * **Metaphor:** The interface should read like a CRT debugger cockpit or a mechanical drafting blueprint, not a modern consumer SaaS app.
 
 ---
@@ -29,7 +29,7 @@ When constructing a screen or report:
    * Key indicators use `StatCard` or dense metadata grids rather than oversized hero illustrations.
 2. **Evidence & Data Presentation:**
    * Tabular data and diffs should span the full available width of their container.
-   * Table headers and cells are set in `Inter` with tabular numerals (`tabular-nums`). Mono only for real code, paths, hashes and commands inside a cell.
+   * Table headers and cells are set in `Barlow` with tabular numerals (`tabular-nums`). Mono only for real code, paths, hashes and commands inside a cell.
    * Diffs are presented as structured multi-pane comparisons, not wall-of-text dumps.
 3. **Hierarchy of Grounds:**
    * Page canvas sits on `surface.base`.
@@ -50,11 +50,11 @@ Do not treat themes as an inverted "light and dark" switch. Neither theme is der
 ## 4. Component Construction Rules
 
 * **Containers & Cards:** Strictly zero border-radius (`rounded-none`). Load-bearing 2px solid borders. Brutalist hard-offset box shadows with **0px blur radius** (`2px 2px 0 0`, `4px 4px 0 0`). Never use diffuse, blurred drop shadows. **Emphasis is a budget:** quiet is the default, and the strong drawing (frame in `border.strong` plus offset shadow) is opted into for the page's one primary action, a warning or danger mark, and the one card that needs attention. See `packages/design-system/docs/adr/0010-emphasis-is-a-budget.md`.
-* **Buttons:** Solid accent fill or high-contrast 2px border, `Inter` or the display face, 0px radius. State what happens directly (`BUILD`, `REVERT`).
+* **Buttons:** Solid accent fill or high-contrast 2px border, `Barlow`, 0px radius. State what happens directly (`BUILD`, `REVERT`).
 * **Section Markers & Badges:** Plain text. Brackets are a budget of one or two per page: the page or app title, and at most the one primary action. Never section headings, table headers, tags, badges or nav items.
 * **Typography — the type budget:**
-  * Body: `Inter`, 1.5 line height. Everything people read or scan: running text, labels, table headers and cells, captions, buttons, nav. Reach for it first.
-  * Display & Headers: `Space Grotesk`, heavy, with subtle letter-spacing and bottom border underlines. Uppercase only at title scale.
+  * Body: `Barlow`, 1.5 line height. Everything people read or scan: running text, labels, table headers and cells, captions, buttons, nav. Reach for it first.
+  * Display & Headers: `Barlow`, heavy, with subtle letter-spacing and bottom border underlines. Uppercase only at title scale.
   * Mono: `IBM Plex Mono`, only large and bold (stat values, a hero label, step numbers) or for real code. Never captions, kickers, table cells or anything small and dense — at caption size it is the hardest text on the screen to read.
   * Pixel: `VT323`, a single decorative mark on a neon surface, never anything that has to be read.
   * When a screen feels too plain, the fix is the form on the one element that earns it — `weight="strong"` on that card (`<Card weight="strong">`), a sunken well — not another bracket or mono label, and not a shadow on everything.
@@ -101,6 +101,6 @@ Agent activity (runs, tool calls, sub-agents, decisions) is a first-class surfac
 * **One run, one model, many views.** Waterfall, run tree, tool calls and board all read the span tree in `lib/trace.ts`.
 * **State:** running is the quadrant and a hatched bar; done is `✓` and a solid bar; waiting is `!`, an outlined bar and `needs you`; failed is `✕` and `intent.danger`. Always with the word.
 * **The emphasised count is what needs a person.** Everything else is plain.
-* **`duration · cost` together**, tabular. Tool names and model ids in mono; their summaries in Inter.
+* **`duration · cost` together**, tabular. Tool names and model ids in mono; their summaries in Barlow.
 * **Payloads behind a disclosure** in a `surface.sunken` well, capped with "Show all (N lines)", never faded.
 * **Bars by outcome**, never by service or agent.
