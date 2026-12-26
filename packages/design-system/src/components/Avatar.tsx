@@ -108,7 +108,7 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(function Avatar({
         style={{
             fontFamily: 'var(--ds-font-display)',
             fontWeight: 800,
-            fontSize: size === 'sm' ? '0.75rem' : size === 'lg' ? '1.2rem' : '0.95rem',
+            fontSize: size === 'sm' ? 'var(--ds-type-caption)' : size === 'lg' ? '1.2rem' : '0.95rem',
             color: accentColor,
           textTransform: 'uppercase',
         }}

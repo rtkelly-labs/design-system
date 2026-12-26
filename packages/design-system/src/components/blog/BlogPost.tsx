@@ -195,7 +195,7 @@ export const BlogPost: React.FC<BlogPostProps> = ({
                     )}
                   </h4>
                   {author.description ? (
-                    <span style={{ fontFamily: 'var(--ds-font-body)', fontSize: '0.8rem', color: 'var(--ds-accent-secondary)' }}>
+                    <span style={{ fontFamily: 'var(--ds-font-body)', fontSize: 'var(--ds-type-caption)', color: 'var(--ds-accent-secondary)' }}>
                       {author.description}
                     </span>
                   ) : null}

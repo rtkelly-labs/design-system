@@ -10,8 +10,8 @@ const range = { from: NOW - HOUR, to: NOW };
 // 600 points, one every 6s: 20…110ms cycling, and every 50th a 900ms outlier.
 const points = Array.from({ length: 600 }, (_, index) => ({ time: range.from + index * 6000, value: index % 50 === 0 ? 900 : 20 + (index % 10) * 10 }));
 
-// Geometry with the 640px fallback width: plot 576 × 208 at (48, 8); 60 columns of 9.6px, 16 rows of 13px.
-const at = (column: number, row: number, rows = 16) => ({ clientX: 48 + column * 9.6 + 4, clientY: 8 + (rows - 1 - row) * 13 + 6 });
+// Geometry with the 640px fallback width: plot 562 × 206 at (58, 8); 60 columns of 562/60px, 16 rows of 12.875px.
+const at = (column: number, row: number, rows = 16) => ({ clientX: 58 + column * (562 / 60) + 4, clientY: 8 + (rows - 1 - row) * 12.875 + 6 });
 const grid = () => screen.getByRole('grid');
 const description = (element: Element) => document.getElementById(element.getAttribute('aria-describedby') ?? '')?.textContent ?? '';
 
@@ -133,9 +133,9 @@ describe('LatencyHeatmap', () => {
 
   it('sets the gap between cells, compact density and percentile overlays', () => {
     const { container, rerender } = render(<LatencyHeatmap points={points} range={range} cellGap={0} />);
-    expect(Number(container.querySelector('[role="gridcell"]')!.getAttribute('width'))).toBeCloseTo(9.6);
+    expect(Number(container.querySelector('[role="gridcell"]')!.getAttribute('width'))).toBeCloseTo(562 / 60);
     rerender(<LatencyHeatmap points={points} range={range} cellGap={3} />);
-    expect(Number(container.querySelector('[role="gridcell"]')!.getAttribute('width'))).toBeCloseTo(6.6);
+    expect(Number(container.querySelector('[role="gridcell"]')!.getAttribute('width'))).toBeCloseTo(562 / 60 - 3);
     rerender(<LatencyHeatmap points={points} range={range} density="compact" percentileOverlay={[50, 99]} />);
     expect(grid().getAttribute('height')).toBe('160');
     const overlays = container.querySelectorAll('[data-part="percentile-overlay"]');

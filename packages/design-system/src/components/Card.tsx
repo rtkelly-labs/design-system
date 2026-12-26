@@ -196,7 +196,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
             style={{
               display: 'inline-block',
               padding: '0.15rem 0.5rem',
-              fontSize: '0.65rem',
+              fontSize: 'var(--ds-type-caption)',
               fontFamily: semanticTokens.font.mono,
               fontWeight: 700,
               textTransform: 'uppercase',
@@ -267,7 +267,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
             {computedFilename}
           </span>
           {asciiArt && (
-            <pre style={{ fontSize: '0.7rem', color: semanticTokens.accent.primary, lineHeight: 1 }}>
+            <pre style={{ fontSize: 'var(--ds-type-caption)', color: semanticTokens.accent.primary, lineHeight: 1 }}>
               {asciiArt}
             </pre>
           )}

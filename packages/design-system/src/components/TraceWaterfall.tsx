@@ -36,7 +36,7 @@ const traceWaterfall = recipe({
     duration: 'text-right tabular-nums text-content-secondary',
     empty: 'text-content-muted',
     kind: 'shrink-0 text-content-muted',
-    mark: 'shrink-0 border border-current px-1 text-[0.625rem] font-bold uppercase leading-4 tracking-wide text-intent-warning',
+    mark: 'shrink-0 border border-current px-1 text-[length:var(--ds-type-caption)] font-bold uppercase leading-4 tracking-wide text-intent-warning',
   },
   variants: {
     // An agent run's right-hand cell carries `duration · cost`, so it is wider.

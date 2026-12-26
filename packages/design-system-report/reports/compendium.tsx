@@ -30,7 +30,7 @@ const REV = 'REV 2026.10';
 const PLATE_ZOOM = 0.65;
 
 function Kicker({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <span className={`font-mono text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-content-muted ${className}`}>{children}</span>;
+  return <span className={`font-mono text-[length:var(--ds-type-caption)] font-bold uppercase tracking-[0.18em] text-content-muted ${className}`}>{children}</span>;
 }
 
 /**

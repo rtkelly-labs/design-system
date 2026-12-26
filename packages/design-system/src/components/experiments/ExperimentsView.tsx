@@ -187,7 +187,7 @@ export const ExperimentsView: React.FC<ExperimentsViewProps> = ({
               >
                 {exp.description}
               </p>
-              <div style={{ marginTop: '0.75rem', fontSize: '0.8rem', fontFamily: 'var(--ds-font-mono)', color: 'var(--ds-accent-secondary)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <div style={{ marginTop: '0.75rem', fontSize: 'var(--ds-type-caption)', fontFamily: 'var(--ds-font-mono)', color: 'var(--ds-accent-secondary)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                 <Terminal size={14} />
                 <span>{exp.componentCount} primitives contained</span>
               </div>

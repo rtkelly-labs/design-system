@@ -47,7 +47,7 @@ function Code({ children }: { children: ReactNode }) {
 }
 
 function Kicker({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <span className={`font-mono text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-content-muted ${className}`}>{children}</span>;
+  return <span className={`font-mono text-[length:var(--ds-type-caption)] font-bold uppercase tracking-[0.18em] text-content-muted ${className}`}>{children}</span>;
 }
 
 function Body({ children, className = '' }: { children: ReactNode; className?: string }) {
@@ -59,7 +59,7 @@ function Ruler() {
   return (
     <div aria-hidden="true" className="grid grid-cols-6 border-b border-edge-subtle">
       {[1, 2, 3, 4, 5, 6].map((z) => (
-        <span key={z} className={`py-0.5 text-center font-mono text-[0.625rem] text-content-muted ${z > 1 ? 'border-l border-edge-subtle' : ''}`}>
+        <span key={z} className={`py-0.5 text-center font-mono text-[length:var(--ds-type-caption)] text-content-muted ${z > 1 ? 'border-l border-edge-subtle' : ''}`}>
           {z}
         </span>
       ))}

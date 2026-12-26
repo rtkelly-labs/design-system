@@ -20,14 +20,14 @@ import {
 import { formatTraceDuration, type TraceSpanInput } from '../lib/trace';
 
 /** Geometry in SVG user units. The SVG scales uniformly, so these are proportions. */
-const NODE_WIDTH = 176;
-const NODE_HEIGHT = 64;
-const COLUMN_GAP = 136;
+const NODE_WIDTH = 200;
+const NODE_HEIGHT = 70;
+const COLUMN_GAP = 160;
 const ROW_GAP = 28;
 const PAD = 16;
-/** Edge label: 10-unit monospace, so a character is about 6 units wide. */
-const LABEL_CHAR = 6.1;
-const LABEL_HEIGHT = 14;
+/** Edge label: 13-unit Barlow, so a character is about 6.6 units wide. */
+const LABEL_CHAR = 6.6;
+const LABEL_HEIGHT = 17;
 const DIM = 0.25;
 
 const serviceMap = recipe({
@@ -36,10 +36,10 @@ const serviceMap = recipe({
     canvas: 'block h-auto w-full min-w-0 flex-1 overflow-visible',
     node: 'cursor-pointer',
     name: 'fill-content-primary text-[13px] font-bold',
-    kind: 'fill-content-muted text-[10px] uppercase tracking-wider',
-    stats: 'fill-content-secondary text-[11px]',
-    latency: 'fill-content-muted text-[10px]',
-    label: 'fill-content-secondary text-[10px]',
+    kind: 'fill-content-muted text-[13px] uppercase tracking-wider',
+    stats: 'fill-content-secondary text-[13px]',
+    latency: 'fill-content-muted text-[13px]',
+    label: 'fill-content-secondary text-[13px]',
     details: 'flex w-full shrink-0 flex-col gap-3 border-2 border-edge-default strong:border-edge-strong bg-surface-raised p-3 lg:w-72',
     heading: 'flex items-baseline justify-between gap-2 font-bold',
     stat: 'grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs',
@@ -388,16 +388,16 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
                   />
                   <text x={10} y={22} className={styles.name()}>{truncate(placed.id, nameChars)}</text>
                   <text x={NODE_WIDTH - 10} y={21} textAnchor="end" className={styles.kind()}>{KIND_LABEL[kind]}</text>
-                  <text x={10} y={41} className={styles.stats()}>
+                  <text x={10} y={42} className={styles.stats()}>
                     {plural(node.requests, 'req', 'req')} · <tspan className={flaggedNode ? 'fill-intent-danger' : undefined}>{formatServiceErrorRate(node.errors, node.requests)} err</tspan>
                   </text>
-                  <text x={10} y={56} className={styles.latency()}>
+                  <text x={10} y={60} className={styles.latency()}>
                     avg {formatTraceDuration(node.avgDuration)}{node.p95Duration !== undefined ? ` · p95 ${formatTraceDuration(node.p95Duration)}` : ''}
                   </text>
                   {flaggedNode ? (
                     <g data-part="danger-badge" transform={`translate(${NODE_WIDTH} 0)`}>
                       <circle r={9} className="fill-intent-danger" />
-                      <text y={4} textAnchor="middle" className="fill-content-inverse text-[12px] font-bold">!</text>
+                      <text y={4} textAnchor="middle" className="fill-content-inverse text-[13px] font-bold">!</text>
                     </g>
                   ) : null}
                 </g>
@@ -422,7 +422,7 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
               return (
                 <g key={key} data-slot="service-map-edge-label" transform={`translate(${mid.x} ${mid.y})`} opacity={selectedId !== null && !touches(selectedId) ? DIM : undefined}>
                   <rect x={-width / 2} y={-LABEL_HEIGHT / 2} width={width} height={LABEL_HEIGHT} rx={2} className="fill-surface-base" />
-                  <text y={3.5} textAnchor="middle" className={cn(styles.label(), edge.errors > 0 && 'fill-intent-danger')}>{text}</text>
+                  <text y={4.5} textAnchor="middle" className={cn(styles.label(), edge.errors > 0 && 'fill-intent-danger')}>{text}</text>
                 </g>
               );
             })}

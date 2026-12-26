@@ -27,7 +27,7 @@ export interface TokenTableProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const CELL = 'border-b border-edge-subtle px-3 py-2 align-top';
-const HEAD = 'border-b-2 border-edge-strong px-3 pb-2 text-left font-sans text-[0.65rem] font-bold uppercase tracking-[0.1em] text-content-muted';
+const HEAD = 'border-b-2 border-edge-strong px-3 pb-2 text-left font-sans text-[length:var(--ds-type-caption)] font-bold uppercase tracking-[0.1em] text-content-muted';
 
 function Chip({ value }: { value: string | null | undefined }) {
   if (value === undefined) return null;

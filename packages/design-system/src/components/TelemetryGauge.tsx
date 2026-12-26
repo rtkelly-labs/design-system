@@ -126,7 +126,7 @@ export const TelemetryGauge = forwardRef<HTMLDivElement, TelemetryGaugeProps>(
           <span
             data-slot="telemetry-gauge-pill"
             className={cn(
-              'px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider',
+              'px-1.5 py-0.5 text-[length:var(--ds-type-caption)] font-black uppercase tracking-wider',
               badgeConfig.bg,
               badgeConfig.text,
             )}

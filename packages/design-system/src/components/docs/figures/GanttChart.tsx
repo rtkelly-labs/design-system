@@ -93,7 +93,7 @@ export const GanttChart = React.forwardRef<HTMLElement, GanttChartProps>(functio
       })}
     </ul>
     <div aria-hidden="true" className="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-3"><span />
-      <div className="flex h-[2.5em] border-t border-dashed border-edge-subtle">{Array.from({ length: cells }, (_, index) => <span className="relative min-w-0 flex-1" key={index}>{tickLabels.has(index) ? <span className={cn('absolute top-1 whitespace-nowrap text-[0.8em] text-content-secondary', index > cells * 0.84 ? 'right-0' : 'left-0')}>{tickLabels.get(index)}</span> : null}</span>)}</div>
+      <div className="flex h-[2.5em] border-t border-dashed border-edge-subtle">{Array.from({ length: cells }, (_, index) => <span className="relative min-w-0 flex-1" key={index}>{tickLabels.has(index) ? <span className={cn('absolute top-1 whitespace-nowrap text-xs text-content-secondary', index > cells * 0.84 ? 'right-0' : 'left-0')}>{tickLabels.get(index)}</span> : null}</span>)}</div>
     </div>
   </section>;
 });

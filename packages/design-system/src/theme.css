@@ -197,7 +197,7 @@
   --ds-space-8: 4rem;
   --ds-space-9: 6rem;
   --ds-space-10: 8rem;
-  --ds-type-caption: 0.75rem;
+  --ds-type-caption: 0.8125rem;
   --ds-leading-caption: 1.4;
   --ds-type-body: 1rem;
   --ds-leading-body: 1.6;
@@ -232,7 +232,7 @@
   --ds-focus-offset: 2px;
   --ds-control-xs-height: 1.75rem;
   --ds-control-xs-inset: 0.5rem;
-  --ds-control-xs-size: 0.75rem;
+  --ds-control-xs-size: 0.8125rem;
   --ds-control-xs-leading: 1rem;
   --ds-control-xs-glyph: 0.75rem;
   --ds-control-xs-gap: 0.25rem;
@@ -269,6 +269,7 @@
   --text-display--line-height: var(--ds-leading-display);
   --text-hero: var(--ds-type-hero);
   --text-hero--line-height: var(--ds-leading-hero);
+  --text-xs: var(--ds-type-caption);
   --font-weight-regular: var(--ds-weight-regular);
   --font-weight-bold: var(--ds-weight-bold);
   --font-weight-black: var(--ds-weight-black);

@@ -201,7 +201,7 @@ export const TickerTape = forwardRef<HTMLDivElement, TickerTapeProps>(
         {title && (
           <div
             data-slot="ticker-tape-title"
-            className="flex items-center px-3.5 py-2.5 border-r-2 border-edge-strong bg-surface-raised text-accent-primary font-bold tracking-wider text-[11px] whitespace-nowrap z-10 shrink-0"
+            className="flex items-center px-3.5 py-2.5 border-r-2 border-edge-strong bg-surface-raised text-accent-primary font-bold tracking-wider text-[length:var(--ds-type-caption)] whitespace-nowrap z-10 shrink-0"
           >
             <span className="mr-2 text-content-muted">&gt;</span>
             {title}

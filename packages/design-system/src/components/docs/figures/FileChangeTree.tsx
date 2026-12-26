@@ -92,7 +92,7 @@ function ChangeMark({ change }: { change: FileChange }) {
     <span
       aria-hidden="true"
       data-slot="file-change-tree-mark"
-      className={cn('inline-flex size-4 shrink-0 select-none items-center justify-center text-[0.7rem] font-bold leading-none text-content-inverse', TONE[change].fill)}
+      className={cn('inline-flex size-4 shrink-0 select-none items-center justify-center text-[length:var(--ds-type-caption)] font-bold leading-none text-content-inverse', TONE[change].fill)}
     >
       {GLYPH[change]}
     </span>

@@ -99,7 +99,7 @@ export const Slide: React.FC<SlideProps> = ({
           justifyContent: 'flex-end',
           alignItems: 'center',
           fontFamily: 'var(--ds-font-body)',
-          fontSize: '0.75rem',
+          fontSize: 'var(--ds-type-caption)',
           color: 'var(--slide-accent, var(--ds-accent-primary))',
         }}
       >

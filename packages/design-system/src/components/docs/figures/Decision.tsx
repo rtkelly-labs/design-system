@@ -49,7 +49,7 @@ export const Decision = React.forwardRef<HTMLDivElement, DecisionProps>(function
           <div key={`${o.title}-${i}`} data-slot="decision-option" className={cn('flex flex-col gap-2 border-b border-edge-subtle px-4 py-3 sm:odd:border-r', o.picked && 'bg-surface-sunken')}>
             <p className="m-0 flex items-baseline justify-between gap-2 font-display text-sm font-bold text-content-primary">
               <span>{o.title}</span>
-              {o.picked && <span className="border-2 border-intent-success px-1 font-sans text-[0.6rem] uppercase text-intent-success">Recommended</span>}
+              {o.picked && <span className="border-2 border-intent-success px-1 font-sans text-[length:var(--ds-type-caption)] uppercase text-intent-success">Recommended</span>}
             </p>
             {o.children && <div className="text-sm text-content-secondary [&_p]:m-0">{o.children}</div>}
             {o.cost && <p className="m-0 font-sans text-xs text-content-muted">cost: <span>{o.cost}</span></p>}

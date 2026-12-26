@@ -194,13 +194,13 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
                   {tags.slice(0, 3).map((tag) => (
                     <span
                       key={tag}
-                      className="px-1.5 py-0.5 text-[10px] font-bold bg-surface-sunken text-content-secondary border border-edge-subtle hover:border-accent-primary hover:text-accent-primary transition-colors"
+                      className="px-1.5 py-0.5 text-[length:var(--ds-type-caption)] font-bold bg-surface-sunken text-content-secondary border border-edge-subtle hover:border-accent-primary hover:text-accent-primary transition-colors"
                     >
                       #{tag.toUpperCase()}
                     </span>
                   ))}
                   {tags.length > 3 && (
-                    <span className="text-[10px] font-bold text-content-muted self-center">
+                    <span className="text-[length:var(--ds-type-caption)] font-bold text-content-muted self-center">
                       +{tags.length - 3}
                     </span>
                   )}
