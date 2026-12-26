@@ -1,7 +1,21 @@
 'use client';
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
+import {
+  closestCorners,
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  MouseSensor,
+  TouchSensor,
+  useDroppable,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
+import type { Announcements, CollisionDetection, DragEndEvent, DragOverEvent, DragStartEvent, KeyboardCodes } from '@dnd-kit/core';
+import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import {
   Avatar,
   cn,
@@ -114,23 +128,6 @@ function CardFace({ task, overdueLabel = true }: { task: Task; overdueLabel?: bo
 
 /* ------------------------------------------------------------------ board */
 
-interface DragState {
-  id: string;
-  x: number;
-  y: number;
-  dx: number;
-  dy: number;
-  w: number;
-  h: number;
-  to: ColumnId | null;
-  before: string | null;
-}
-
-interface Lift {
-  id: string;
-  snapshot: BoardState;
-}
-
 interface Draft {
   id: string | 'new';
   title: string;
@@ -144,8 +141,8 @@ export default function KanbanBoard() {
   const [state, setState] = useState<BoardState>(INITIAL);
   const [query, setQuery] = useState('');
   const [who, setWho] = useState('all');
-  const [drag, setDrag] = useState<DragState | null>(null);
-  const [lift, setLift] = useState<Lift | null>(null);
+  /** The card being dragged, by pointer or keyboard, and the board as it was when it was picked up. */
+  const [active, setActive] = useState<{ id: string; snapshot: BoardState } | null>(null);
   const [live, setLive] = useState('');
   const [adding, setAdding] = useState<ColumnId | null>(null);
   const [addTitle, setAddTitle] = useState('');
@@ -159,15 +156,10 @@ export default function KanbanBoard() {
   const toast = useToast();
   const helpId = useId();
   const counter = useRef(116);
-  const dragRef = useRef<DragState | null>(null);
-  /** The pointer that owns the drag in progress. One at a time: a second touch would share `dragRef`. */
-  const dragPointer = useRef<number | null>(null);
   const stateRef = useRef(state);
   useEffect(() => {
     stateRef.current = state;
   });
-  const boardRef = useRef<HTMLDivElement>(null);
-  const pointer = useRef({ x: 0, y: 0 });
 
   const matches = useCallback(
     (t: Task) => {
@@ -208,185 +200,89 @@ export default function KanbanBoard() {
     return `${id}, ${s.tasks[id].title}, ${colTitle}, position ${vis.indexOf(id) + 1} of ${vis.length}`;
   };
 
-  /* ---------------------------------------------------------- pointer drag */
-
-  const onPointerDown = (e: ReactPointerEvent<HTMLElement>, id: string) => {
-    if (e.button !== 0 || lift || dragPointer.current !== null) return;
-    const target = e.target as HTMLElement;
-    if (target.closest('button,a,input,select,textarea,[data-nodrag]')) return;
-    // Touch scrolls the board; only the handle drags there. A mouse drags from anywhere.
-    if (e.pointerType !== 'mouse' && !target.closest('[data-handle]')) return;
-    const li = (e.currentTarget as HTMLElement).closest<HTMLElement>('[data-card-li]')!;
-    const rect = li.getBoundingClientRect();
-    const start = { x: e.clientX, y: e.clientY };
-    const pid = e.pointerId;
-    dragPointer.current = pid;
-    let started = false;
-
-    /** The column and insertion point under a viewport position; no column when it is off the board. */
-    const targetAt = (x: number, y: number): { to: ColumnId | null; before: string | null } => {
-      const els = document.elementsFromPoint(x, y);
-      const colEl = els.find((el): el is HTMLElement => el instanceof HTMLElement && !!el.dataset.col);
-      if (!colEl) return { to: null, before: null };
-      const cards = Array.from(colEl.querySelectorAll<HTMLElement>('[data-card-li]')).filter(
-        (c) => c.dataset.cardLi !== id,
-      );
-      const hit = cards.find((c) => {
-        const r = c.getBoundingClientRect();
-        return r.top + r.height / 2 > y;
-      });
-      return { to: colEl.dataset.col as ColumnId, before: hit ? hit.dataset.cardLi! : null };
-    };
-
-    const finish = (commit: boolean) => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-      window.removeEventListener('pointercancel', cancel);
-      window.removeEventListener('keydown', key);
-      document.body.style.userSelect = '';
-      dragPointer.current = null;
-      const d = dragRef.current;
-      dragRef.current = null;
-      setDrag(null);
-      if (started && commit && d && d.to) {
-        const next = place(stateRef.current, id, d.to, d.before);
-        setState(next);
-        announce(`Dropped. ${describe(next, id)}.`);
-        setFocusId(id);
-      } else if (started) {
-        announce(`Cancelled. ${id} returned.`);
-      }
-    };
-    const move = (ev: PointerEvent) => {
-      if (ev.pointerId !== pid) return;
-      pointer.current = { x: ev.clientX, y: ev.clientY };
-      if (!started) {
-        if (Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < 4) return;
-        started = true;
-        document.body.style.userSelect = 'none';
-        announce(`Picked up ${id}.`);
-      }
-      const { to, before } = targetAt(ev.clientX, ev.clientY);
-      const next: DragState = {
-        id,
-        x: ev.clientX,
-        y: ev.clientY,
-        dx: start.x - rect.left,
-        dy: start.y - rect.top,
-        w: rect.width,
-        h: rect.height,
-        to,
-        before,
-      };
-      dragRef.current = next;
-      setDrag(next);
-    };
-    const up = (ev: PointerEvent) => {
-      if (ev.pointerId !== pid) return;
-      // Edge auto-scroll can move the board under a still pointer, so the target
-      // from the last move may be stale: hit-test again where the pointer let go.
-      if (dragRef.current) dragRef.current = { ...dragRef.current, ...targetAt(ev.clientX, ev.clientY) };
-      finish(true);
-    };
-    const cancel = (ev: PointerEvent) => {
-      if (ev.pointerId === pid) finish(false);
-    };
-    const key = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape') finish(false);
-    };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
-    window.addEventListener('pointercancel', cancel);
-    window.addEventListener('keydown', key);
-  };
-
-  /* Edge auto-scroll while a pointer drag is live. */
-  const dragging = drag !== null;
-  useEffect(() => {
-    if (!dragging) return;
-    let raf = 0;
-    const tick = () => {
-      const { x, y } = pointer.current;
-      const board = boardRef.current;
-      if (board) {
-        const r = board.getBoundingClientRect();
-        if (x < r.left + 48) board.scrollLeft -= 14;
-        else if (x > r.right - 48) board.scrollLeft += 14;
-      }
-      const list = document
-        .elementsFromPoint(x, y)
-        .find((el): el is HTMLElement => el instanceof HTMLElement && el.dataset.list !== undefined);
-      if (list) {
-        const r = list.getBoundingClientRect();
-        if (y < r.top + 40) list.scrollTop -= 10;
-        else if (y > r.bottom - 40) list.scrollTop += 10;
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [dragging]);
-
-  /* ---------------------------------------------------------- keyboard drag */
-
-  const onCardKey = (e: ReactKeyboardEvent<HTMLElement>, id: string) => {
-    const s = stateRef.current;
-    if (!lift || lift.id !== id) {
-      if (e.key === ' ') {
-        e.preventDefault();
-        setLift({ id, snapshot: s });
-        announce(`Picked up. ${describe(s, id)}. Arrow keys move, space drops, escape cancels.`);
-      } else if (e.key === 'Enter') {
-        e.preventDefault();
-        openDraft(id);
-      }
-      return;
-    }
+  /**
+   * Where a lifted card would land. Within its own column the board is reordered only on the drop,
+   * so the position is the one `over` points at, not the card's current index.
+   */
+  const describeOver = (s: BoardState, id: string, overId: string) => {
     const col = columnOf(s, id);
     const vis = visible(s, col);
-    const i = vis.indexOf(id);
-    let next: BoardState | null = null;
-    switch (e.key) {
-      case 'ArrowUp':
-        if (i > 0) next = place(s, id, col, vis[i - 1]);
-        break;
-      case 'ArrowDown':
-        if (i < vis.length - 1) next = place(s, id, col, vis[i + 2] ?? null);
-        break;
-      case 'ArrowLeft':
-      case 'ArrowRight': {
-        const ci = COLUMNS.findIndex((c) => c.id === col) + (e.key === 'ArrowLeft' ? -1 : 1);
-        const target = COLUMNS[ci];
-        if (target) {
-          const tvis = visible(s, target.id);
-          next = place(s, id, target.id, tvis[Math.min(i, tvis.length)] ?? null);
-        }
-        break;
-      }
-      case ' ':
-      case 'Enter':
-        e.preventDefault();
-        setLift(null);
-        announce(`Dropped. ${describe(s, id)}.`);
-        return;
-      case 'Escape':
-        e.preventDefault();
-        setState(lift.snapshot);
-        setLift(null);
-        setFocusId(id);
-        announce(`Cancelled. ${id} returned to ${COLUMNS.find((c) => c.id === columnOf(lift.snapshot, id))!.title}.`);
-        return;
-      default:
-        return;
+    const at = overId !== id && overId in s.tasks && columnOf(s, overId) === col ? vis.indexOf(overId) : -1;
+    if (at === -1) return describe(s, id);
+    const colTitle = COLUMNS.find((c) => c.id === col)!.title;
+    return `${id}, ${s.tasks[id].title}, ${colTitle}, position ${at + 1} of ${vis.length}`;
+  };
+
+  /* ------------------------------------------------------------------ drag */
+
+  // A mouse drags after 4px; a touch after a short hold, so a swipe still scrolls the board.
+  // The keyboard lifts with space, moves with the arrows, drops with space, cancels with escape;
+  // enter stays free to open the card.
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates, keyboardCodes: KEYS }),
+  );
+
+  /** The column a droppable id names: a column itself, or the column a card is in. */
+  const columnAt = (id: string): ColumnId | null =>
+    COLUMNS.some((c) => c.id === id) ? (id as ColumnId) : id in stateRef.current.tasks ? columnOf(stateRef.current, id) : null;
+
+  // A pointer released outside every column drops nothing: `closestCorners` alone would still pick
+  // the nearest column. The keyboard has no pointer and moves only between droppables.
+  const insideBoard: CollisionDetection = (args) => {
+    const p = args.pointerCoordinates;
+    if (p) {
+      const inColumn = COLUMNS.some(({ id }) => {
+        const r = args.droppableRects.get(id);
+        return r !== undefined && p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom;
+      });
+      if (!inColumn) return [];
     }
-    e.preventDefault();
-    if (next) {
-      setState(next);
-      setFocusId(id);
-      announce(describe(next, id));
-    } else {
-      announce('Cannot move further.');
+    return closestCorners(args);
+  };
+
+  const onDragStart = ({ active: a }: DragStartEvent) => setActive({ id: String(a.id), snapshot: stateRef.current });
+
+  // Crossing into another column moves the card there at once, so the column makes room for it.
+  const onDragOver = ({ active: a, over }: DragOverEvent) => {
+    if (!over) return;
+    const id = String(a.id);
+    const to = columnAt(String(over.id));
+    if (!to || to === columnOf(stateRef.current, id)) return;
+    const before = String(over.id) === to ? null : String(over.id);
+    setState((s) => place(s, id, to, before));
+  };
+
+  const onDragEnd = ({ active: a, over }: DragEndEvent) => {
+    const id = String(a.id);
+    const picked = active;
+    setActive(null);
+    if (!over) {
+      // Dropped outside the board: undo any column the card crossed into on the way.
+      if (picked) setState(picked.snapshot);
+      return;
     }
+    const s = stateRef.current;
+    const col = columnOf(s, id);
+    const list = s.order[col];
+    const from = list.indexOf(id);
+    const to = list.indexOf(String(over.id));
+    const next = to === -1 || to === from ? s : { ...s, order: { ...s.order, [col]: arrayMove(list, from, to) } };
+    setState(next);
+    setFocusId(id);
+  };
+
+  const onDragCancel = () => {
+    if (active) setState(active.snapshot);
+    setActive(null);
+  };
+
+  const announcements: Announcements = {
+    onDragStart: ({ active: a }) => `Picked up. ${describe(stateRef.current, String(a.id))}.`,
+    onDragOver: ({ active: a, over }) => (over ? describeOver(stateRef.current, String(a.id), String(over.id)) : 'Not over a column.'),
+    onDragEnd: ({ active: a, over }) => (over ? `Dropped. ${describeOver(stateRef.current, String(a.id), String(over.id))}.` : `Dropped outside the board. ${a.id} returned.`),
+    onDragCancel: ({ active: a }) => `Cancelled. ${a.id} returned.`,
   };
 
   /* --------------------------------------------------------------- mutations */
@@ -492,7 +388,7 @@ export default function KanbanBoard() {
   /* ------------------------------------------------------------------ render */
 
   const colOptions = COLUMNS.map((c) => ({ label: c.title, value: c.id }));
-  const draggedTask = drag ? state.tasks[drag.id] : null;
+  const draggedTask = active ? state.tasks[active.id] : null;
   const assigneeOptions = useMemo(
     () => [
       { label: 'All assignees', value: 'all' },
@@ -558,160 +454,137 @@ export default function KanbanBoard() {
             <Select label="Assignee" labelPlacement="beside" options={assigneeOptions} value={who} onValueChange={setWho} />
           </div>
         </Toolbar>
-        <p id={helpId} className="sr-only">
-          Press space to lift a card, arrow keys to move it between positions and columns, space to drop, escape to
-          cancel. Press enter to open the card.
-        </p>
       </header>
 
-      <div
-        ref={boardRef}
-        className={cn(
-          'flex items-start gap-4 overflow-x-auto pb-4 print:flex-wrap print:overflow-visible print:pb-0',
-          // Mandatory snap re-snaps every programmatic scroll, so edge auto-scroll could never leave the first column by touch.
-          dragging ? 'snap-none' : 'snap-x snap-mandatory sm:snap-none',
-        )}
+      <DndContext
+        sensors={sensors}
+        collisionDetection={insideBoard}
+        accessibility={{ announcements, screenReaderInstructions: { draggable: HELP } }}
+        onDragStart={onDragStart}
+        onDragOver={onDragOver}
+        onDragEnd={onDragEnd}
+        onDragCancel={onDragCancel}
       >
-        {COLUMNS.map((col) => {
-          const ids = state.order[col.id];
-          const vis = visible(state, col.id).filter((id) => id !== drag?.id);
-          const over = drag?.to === col.id;
-          const wipOver = col.wip !== undefined && ids.length > col.wip;
-          const headId = `${helpId}-${col.id}`;
-          const slots: ('placeholder' | string)[] = [];
-          vis.forEach((id) => {
-            if (over && drag.before === id) slots.push('placeholder');
-            slots.push(id);
-          });
-          if (over && (drag.before === null || !vis.includes(drag.before))) slots.push('placeholder');
-          return (
-            <section
-              key={col.id}
-              aria-labelledby={headId}
-              data-col={col.id}
-              className={[
-                'w-[85vw] shrink-0 snap-start border-2 bg-surface-sunken sm:w-72 print:w-[48%] print:break-inside-avoid',
-                over ? 'border-accent-primary' : wipOver ? 'border-intent-danger' : 'border-transparent',
-              ].join(' ')}
-            >
-              <div className="flex items-center justify-between gap-2 px-3 pt-3 pb-1">
-                <h2 id={headId} className="m-0 font-display text-sm font-bold">
-                  {col.title}
-                </h2>
-                <span
-                  className={['text-xs font-bold', wipOver ? 'text-intent-danger' : 'text-content-secondary'].join(' ')}
-                  aria-label={
-                    col.wip !== undefined
-                      ? `${ids.length} of ${col.wip} work in progress limit${wipOver ? ', exceeded' : ''}`
-                      : `${ids.length} cards`
-                  }
-                >
-                  {col.wip !== undefined ? `${ids.length}/${col.wip}${wipOver ? ' OVER' : ''}` : ids.length}
-                </span>
-              </div>
-              <ul
-                data-list=""
-                className="m-0 flex max-h-[62vh] min-h-16 list-none flex-col gap-3 overflow-y-auto p-3 print:max-h-none print:overflow-visible"
-              >
-                {slots.length === 0 && !over && (
-                  <li className="list-none">
-                    {filtering && ids.length > 0 ? (
-                      <p className="m-0 text-xs text-content-muted">{ids.length} hidden by filter</p>
-                    ) : (
-                      <EmptyState title="No cards" description="Drop a card here or add one." headingLevel={3} />
-                    )}
-                  </li>
-                )}
-                {slots.map((slot) =>
-                  slot === 'placeholder' ? (
-                    <li
-                      key="placeholder"
-                      aria-hidden="true"
-                      style={{ height: drag!.h }}
-                      className="list-none border-2 border-dashed border-accent-primary"
-                    />
-                  ) : (
-                    <CardItem
-                      key={slot}
-                      task={state.tasks[slot]}
-                      column={col.id}
-                      lifted={lift?.id === slot}
-                      helpId={helpId}
-                      onPointerDown={onPointerDown}
-                      onKeyDown={onCardKey}
-                      onBlur={(id) => {
-                        // Re-parenting a keyboard-moved card restores its focus in the effect above.
-                        if (lift?.id !== id || focusId.current === id) return;
-                        setLift(null);
-                        announce(`Dropped. ${describe(stateRef.current, id)}.`);
-                      }}
-                      onOpen={() => openDraft(slot)}
-                      onMove={(to) => {
-                        const next = place(stateRef.current, slot, to, null);
-                        setState(next);
-                        announce(`Moved. ${describe(next, slot)}.`);
-                      }}
-                      onDelete={() => remove(slot)}
-                    />
-                  ),
-                )}
-              </ul>
-              <div className="p-3 pt-0 print:hidden">
-                {adding === col.id ? (
-                  <form
-                    className="flex flex-col gap-2"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      submitInline(col.id);
-                    }}
-                  >
-                    <Input
-                      label="Card title"
-                      onKeyDown={(e) => {
-                        if (e.key === 'Escape') {
-                          setAdding(null);
-                          setAddTitle('');
-                        }
-                      }}
-                      value={addTitle}
-                      onChange={(e) => setAddTitle(e.target.value)}
-                    />
-                    <ButtonGroup className="gap-2">
-                      <Button type="submit" size="sm" variant="primary">
-                        Add
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        onClick={() => {
-                          setAdding(null);
-                          setAddTitle('');
-                        }}
-                      >
-                        Done
-                      </Button>
-                    </ButtonGroup>
-                  </form>
-                ) : (
-                  <Button size="xs" onClick={() => setAdding(col.id)}>
-                    + Add card
-                  </Button>
-                )}
-              </div>
-            </section>
-          );
-        })}
-      </div>
-
-      {drag && draggedTask && (
         <div
-          aria-hidden="true"
-          className="pointer-events-none fixed z-50 border-2 border-accent-primary bg-surface-raised p-3 shadow-hard-lg"
-          style={{ left: drag.x - drag.dx, top: drag.y - drag.dy, width: drag.w }}
+          className={cn(
+            'flex items-start gap-4 overflow-x-auto pb-4 print:flex-wrap print:overflow-visible print:pb-0',
+            // Mandatory snap re-snaps every programmatic scroll, so auto-scroll could never leave the first column by touch.
+            active ? 'snap-none' : 'snap-x snap-mandatory sm:snap-none',
+          )}
         >
-          <CardFace task={draggedTask} overdueLabel={false} />
+          {COLUMNS.map((col) => {
+            const ids = state.order[col.id];
+            const vis = visible(state, col.id);
+            const over = active !== null && columnOf(state, active.id) === col.id;
+            const wipOver = col.wip !== undefined && ids.length > col.wip;
+            const headId = `${helpId}-${col.id}`;
+            return (
+              <section
+                key={col.id}
+                aria-labelledby={headId}
+                data-col={col.id}
+                className={[
+                  'w-[85vw] shrink-0 snap-start border-2 bg-surface-sunken sm:w-72 print:w-[48%] print:break-inside-avoid',
+                  over ? 'border-accent-primary' : wipOver ? 'border-intent-danger' : 'border-transparent',
+                ].join(' ')}
+              >
+                <div className="flex items-center justify-between gap-2 px-3 pt-3 pb-1">
+                  <h2 id={headId} className="m-0 font-display text-sm font-bold">
+                    {col.title}
+                  </h2>
+                  <span
+                    className={['text-xs font-bold', wipOver ? 'text-intent-danger' : 'text-content-secondary'].join(' ')}
+                    aria-label={
+                      col.wip !== undefined
+                        ? `${ids.length} of ${col.wip} work in progress limit${wipOver ? ', exceeded' : ''}`
+                        : `${ids.length} cards`
+                    }
+                  >
+                    {col.wip !== undefined ? `${ids.length}/${col.wip}${wipOver ? ' OVER' : ''}` : ids.length}
+                  </span>
+                </div>
+                <SortableContext id={col.id} items={vis} strategy={verticalListSortingStrategy}>
+                  <CardList column={col.id}>
+                    {vis.length === 0 && (
+                      <li className="list-none">
+                        {filtering && ids.length > 0 ? (
+                          <p className="m-0 text-xs text-content-muted">{ids.length} hidden by filter</p>
+                        ) : (
+                          <EmptyState title="No cards" description="Drop a card here or add one." headingLevel={3} />
+                        )}
+                      </li>
+                    )}
+                    {vis.map((id) => (
+                      <CardItem
+                        key={id}
+                        task={state.tasks[id]}
+                        column={col.id}
+                        onOpen={() => openDraft(id)}
+                        onMove={(to) => {
+                          const next = place(stateRef.current, id, to, null);
+                          setState(next);
+                          announce(`Moved. ${describe(next, id)}.`);
+                        }}
+                        onDelete={() => remove(id)}
+                      />
+                    ))}
+                  </CardList>
+                </SortableContext>
+                <div className="p-3 pt-0 print:hidden">
+                  {adding === col.id ? (
+                    <form
+                      className="flex flex-col gap-2"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        submitInline(col.id);
+                      }}
+                    >
+                      <Input
+                        label="Card title"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Escape') {
+                            setAdding(null);
+                            setAddTitle('');
+                          }
+                        }}
+                        value={addTitle}
+                        onChange={(e) => setAddTitle(e.target.value)}
+                      />
+                      <ButtonGroup className="gap-2">
+                        <Button type="submit" size="sm" variant="primary">
+                          Add
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={() => {
+                            setAdding(null);
+                            setAddTitle('');
+                          }}
+                        >
+                          Done
+                        </Button>
+                      </ButtonGroup>
+                    </form>
+                  ) : (
+                    <Button size="xs" onClick={() => setAdding(col.id)}>
+                      + Add card
+                    </Button>
+                  )}
+                </div>
+              </section>
+            );
+          })}
         </div>
-      )}
+
+        <DragOverlay>
+          {draggedTask && (
+            <div className="border-2 border-accent-primary bg-surface-raised p-3 shadow-hard-lg">
+              <CardFace task={draggedTask} overdueLabel={false} />
+            </div>
+          )}
+        </DragOverlay>
+      </DndContext>
 
       <div role="status" aria-live="assertive" aria-atomic="true" className="sr-only">
         {live}
@@ -796,37 +669,51 @@ export default function KanbanBoard() {
 
 /* ------------------------------------------------------------- card item */
 
+const HELP =
+  'Press space to lift a card, arrow keys to move it between positions and columns, space to drop, escape to cancel. Press enter to open the card.';
+
+/** Space lifts and drops; enter is left to open the card. */
+const KEYS: KeyboardCodes = { start: ['Space'], cancel: ['Escape'], end: ['Space'] };
+
+/** A column's list, which takes a card even when it is empty. */
+function CardList({ column, children }: { column: ColumnId; children: ReactNode }) {
+  const { setNodeRef } = useDroppable({ id: column });
+  return (
+    <ul
+      ref={setNodeRef}
+      className="m-0 flex max-h-[62vh] min-h-16 list-none flex-col gap-3 overflow-y-auto p-3 print:max-h-none print:overflow-visible"
+    >
+      {children}
+    </ul>
+  );
+}
+
 interface CardItemProps {
   task: Task;
   column: ColumnId;
-  lifted: boolean;
-  helpId: string;
-  onPointerDown: (e: ReactPointerEvent<HTMLElement>, id: string) => void;
-  onKeyDown: (e: ReactKeyboardEvent<HTMLElement>, id: string) => void;
-  onBlur: (id: string) => void;
   onOpen: () => void;
   onMove: (to: ColumnId) => void;
   onDelete: () => void;
 }
 
-function CardItem({ task, column, lifted, helpId, onPointerDown, onKeyDown, onBlur, onOpen, onMove, onDelete }: CardItemProps) {
+function CardItem({ task, column, onOpen, onMove, onDelete }: CardItemProps) {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: task.id });
   return (
     <li
-      data-card-li={task.id}
-      onPointerDown={(e) => onPointerDown(e, task.id)}
+      ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
       className="list-none select-none"
     >
       <div
         className={[
-          'border bg-surface-raised p-3 transition-shadow motion-reduce:transition-none print:break-inside-avoid',
-          lifted
-            ? 'border-accent-primary shadow-hard-lg'
-            : 'border-edge-default',
+          'border p-3 transition-shadow motion-reduce:transition-none print:break-inside-avoid',
+          // The card's place in the list while it is lifted: the overlay carries the card itself.
+          isDragging ? 'border-2 border-dashed border-accent-primary bg-transparent [&>*]:invisible' : 'border-edge-default bg-surface-raised',
         ].join(' ')}
       >
         <div className="mb-1 flex items-center justify-between gap-2">
           <span className="flex items-center gap-2 text-xs text-content-muted">
-            <span data-handle="" className="cursor-grab touch-none px-1 font-bold" aria-hidden="true">
+            <span className="cursor-grab px-1 font-bold" aria-hidden="true">
               ::
             </span>
             {task.id}
@@ -857,16 +744,23 @@ function CardItem({ task, column, lifted, helpId, onPointerDown, onKeyDown, onBl
           </span>
         </div>
         <div
+          ref={setActivatorNodeRef}
+          {...attributes}
+          {...listeners}
           role="button"
           tabIndex={0}
           data-card-focus={task.id}
           aria-roledescription="draggable card"
-          aria-describedby={helpId}
-          aria-pressed={lifted}
-          onKeyDown={(e) => onKeyDown(e, task.id)}
-          onBlur={() => onBlur(task.id)}
+          onKeyDown={(e: ReactKeyboardEvent<HTMLElement>) => {
+            if (e.key === 'Enter' && !isDragging) {
+              e.preventDefault();
+              onOpen();
+              return;
+            }
+            listeners?.onKeyDown?.(e);
+          }}
           onClick={onOpen}
-          className="cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-primary"
+          className="cursor-pointer touch-manipulation outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-primary"
         >
           <CardFace task={task} />
         </div>
