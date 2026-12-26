@@ -42,6 +42,7 @@ import ts from 'typescript';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const COMPONENTS = path.join(ROOT, 'src/components');
+const LIB = path.join(ROOT, 'src/lib');
 
 /**
  * Files that render no element of their own, so a ref has nothing to point at
@@ -62,6 +63,8 @@ const BUDGET = {
   displayName: 0,
   recipe: 10,
   spread: 20,
+  classCalc: 4,
+  slotReach: 4,
 };
 
 const CLAUSE = {
@@ -71,6 +74,28 @@ const CLAUSE = {
   displayName: 'declares a displayName alongside forwardRef',
   recipe: "composes classes with recipe()/cn() so a caller's className merges",
   spread: 'spreads unrecognised props onto the rendered element',
+  classCalc: 'does no arithmetic in a class name',
+  slotReach: 'styles no other component by its data-slot',
+};
+
+/** The clauses that count uses rather than files, so `--list` prints a tally per file. */
+const PER_USE = new Set(['inlineStyle', 'classCalc', 'slotReach']);
+
+/**
+ * The two class-name clauses (ADR 0012): a container never works out a child's
+ * internal measurements. A length worked out in a class name is a copy of a
+ * rule that lives somewhere else, and a selector on another component's slot
+ * is a container reaching inside it. Where two things must line up they share
+ * a structure instead, as `FieldAction` shares `FieldFrame`'s.
+ *
+ * Matched one class at a time, in string literals only, so a comment, an inline
+ * `style` value and a `querySelector('[data-slot=…]')` are not counted. The
+ * slot clause cannot tell a component's own slot from another's, so it counts
+ * every one.
+ */
+const CLASS_CLAUSES = {
+  classCalc: /\[\S*calc\(/,
+  slotReach: /(?:&|-\[)\S*\[data-slot|data-\[slot/,
 };
 
 function files(dir = COMPONENTS) {
@@ -82,7 +107,7 @@ function files(dir = COMPONENTS) {
   });
 }
 
-const bare = { untested: [], inlineStyle: [], ref: [], displayName: [], recipe: [], spread: [] };
+const bare = Object.fromEntries(Object.keys(BUDGET).map((clause) => [clause, []]));
 const counted = [];
 
 for (const file of files().sort()) {
@@ -187,12 +212,43 @@ for (const file of files().sort()) {
   if (!hasSpreadProps) bare.spread.push(rel);
 }
 
+/** Every module that can hold a class name: the components, their recipes, and `src/lib`. */
+function classModules(dir) {
+  return readdirSync(dir).flatMap((entry) => {
+    const full = path.join(dir, entry);
+    if (statSync(full).isDirectory()) return classModules(full);
+    return /\.tsx?$/.test(entry) && !entry.includes('.test.') ? [full] : [];
+  });
+}
+
+for (const file of [...classModules(COMPONENTS), ...classModules(LIB)].sort()) {
+  const rel = path.relative(file.startsWith(LIB) ? path.dirname(LIB) : COMPONENTS, file);
+  const kind = file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+  const sf = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, kind);
+  const visit = (node) => {
+    if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddleOrTemplateTail(node)) {
+      for (const candidate of node.text.split(/\s+/)) {
+        for (const [clause, pattern] of Object.entries(CLASS_CLAUSES)) {
+          if (pattern.test(candidate)) bare[clause].push(rel);
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+}
+
 if (process.argv.includes('--list')) {
   for (const [clause, missing] of Object.entries(bare)) {
     console.log(`${clause} — ${CLAUSE[clause]}`);
-    console.log(`  ${counted.length - missing.length} of ${counted.length}, budget ${BUDGET[clause]}`);
-    const shown = clause === 'inlineStyle' ? [...new Set(missing)] : missing;
-    for (const f of shown) console.log(`    ${f}${clause === 'inlineStyle' ? ` (${missing.filter((m) => m === f).length})` : ''}`);
+    const perUse = PER_USE.has(clause);
+    console.log(
+      perUse
+        ? `  ${missing.length} uses, budget ${BUDGET[clause]}`
+        : `  ${counted.length - missing.length} of ${counted.length}, budget ${BUDGET[clause]}`,
+    );
+    const shown = perUse ? [...new Set(missing)] : missing;
+    for (const f of shown) console.log(`    ${f}${perUse ? ` (${missing.filter((m) => m === f).length})` : ''}`);
     console.log('');
   }
   console.log(`Exempt (${Object.keys(PROVIDERS).length}):`);

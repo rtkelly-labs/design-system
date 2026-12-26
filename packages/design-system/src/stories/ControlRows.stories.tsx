@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { ButtonGroup } from '../components/ButtonGroup';
 import { Checkbox } from '../components/Checkbox';
+import { FieldAction } from '../components/FieldAction';
 import { FilterBar } from '../components/FilterBar';
 import { Input } from '../components/Input';
 import { NerdIcon } from '../components/NerdIcon';
@@ -382,6 +383,13 @@ function measured(
   };
 }
 
+/**
+ * A field label's type, larger than the system sets it. `--text-xs` is what the
+ * label reads; the caption step behind it resolves on `:root`, so setting that
+ * here would move nothing. The role is set too, for a label asked for by role.
+ */
+const LARGE_LABELS = { '--text-xs': '1.25rem', '--ds-role-label-size': '1.25rem' } as CSSProperties;
+
 /** A caption above a measured container, saying what the check requires of it. */
 function Caption({ children, flagged = false }: { children: ReactNode; flagged?: boolean }) {
   return (
@@ -462,7 +470,34 @@ export const Composition: Story = {
         <Slot>
           <Input label="Estimate" placeholder="points" />
         </Slot>
+        <FieldAction>
+          <Button variant="primary">Add</Button>
+        </FieldAction>
+      </Inline>
+      <Caption flagged>the same row with a bare button, which has no label line above it</Caption>
+      <Inline align="field" {...measured('field row, bare button', { expect: 'flagged' })}>
+        <Slot>
+          <Input label="Title" placeholder="card title" />
+        </Slot>
         <Button variant="primary">Add</Button>
+      </Inline>
+      <Caption>field row with labels set larger: the empty label grows with them</Caption>
+      <Inline align="field" style={LARGE_LABELS} {...measured('field row, larger labels')}>
+        <Slot>
+          <Input label="Title" placeholder="card title" />
+        </Slot>
+        <FieldAction>
+          <Button variant="primary">Add</Button>
+        </FieldAction>
+      </Inline>
+      <Caption flagged>larger labels on the field only</Caption>
+      <Inline align="field" {...measured('field row, larger labels on the field only', { expect: 'flagged' })}>
+        <div className="w-48" style={LARGE_LABELS}>
+          <Input label="Title" placeholder="card title" />
+        </div>
+        <FieldAction>
+          <Button variant="primary">Add</Button>
+        </FieldAction>
       </Inline>
       <Caption flagged>the same row bottom-aligned</Caption>
       <Inline align="end" {...measured('field row bottom-aligned', { expect: 'flagged' })}>

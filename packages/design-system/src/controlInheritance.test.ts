@@ -55,12 +55,9 @@ describe('the inherited control step', () => {
     expect(ruleFor(css, 'gap-control')).toContain('gap: var(--ds-control-gap)');
   });
 
-  it('compiles the arbitrary classes the composition layer writes', async () => {
-    const field = '[&>:not(:has([data-slot=field-label]))]:mt-[calc(var(--ds-type-caption)*4/3+0.375rem)]';
+  it('compiles the arbitrary class a time range preset writes', async () => {
     const preset = 'px-[max(0.5rem,calc(var(--ds-control-inset)-0.25rem))]';
-    const css = await build([field, preset]);
-    expect(css).toContain(':not(:has([data-slot=field-label]))');
-    expect(css).toContain('margin-top: calc(var(--ds-type-caption) * 4 / 3 + 0.375rem)');
+    const css = await build([preset]);
     expect(css).toContain('max(0.5rem, calc(var(--ds-control-inset) - 0.25rem))');
   });
 

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
+import { FieldAction } from '../components/FieldAction';
 import { Inline } from '../components/Inline';
 import { Input } from '../components/Input';
 import { NerdIcon } from '../components/NerdIcon';
@@ -66,7 +67,7 @@ export const Baseline: Story = {
 /**
  * `align="field"`: a stacked form row. The labels are above their fields, one
  * field carries helper text and one an error, and the submit button — which has
- * no label — is dropped by one label line so it sits level with the controls.
+ * no label — is in a `FieldAction`, so it sits level with the controls.
  * The text under a field never moves its neighbours.
  */
 export const FieldRow: Story = {
@@ -78,7 +79,9 @@ export const FieldRow: Story = {
       <div className="w-48">
         <Select label="Assignee" options={PEOPLE} defaultValue="all" error="Pick a person" />
       </div>
-      <Button variant="primary">Add</Button>
+      <FieldAction>
+        <Button variant="primary">Add</Button>
+      </FieldAction>
     </Inline>
   ),
 };
