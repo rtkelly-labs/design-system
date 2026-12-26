@@ -252,6 +252,7 @@ export function buildReviewData(outDir: string, manifest: ReviewManifest, option
             id,
             {
               img: p.reviewImagePath ?? null,
+              skel: p.skeletonPath ?? null,
               vw: p.viewportWidth,
               error: p.error ?? null,
               facts: p.facts ?? null,
@@ -339,7 +340,17 @@ const REVIEW_SCRIPT = String.raw`(() => {
     upper: { colour: '#0d9488', word: 'upper case' },
     offToken: { colour: '#ca8a04', word: 'off-token colour' },
     rows: { colour: '#ea580c', word: 'misaligned rows' },
+    // The skeleton's findings (shape.ts): what is wrong with the framing, not how strong it is.
+    offCentre: { colour: '#e11d48', word: 'text off centre' },
+    crowded: { colour: '#f97316', word: 'text crowded' },
+    cutOff: { colour: '#be185d', word: 'text cut off' },
+    nested: { colour: '#1d4ed8', word: 'box in a box' },
+    stacked: { colour: '#9333ea', word: 'rows as boxes' },
+    nearMiss: { colour: '#0f766e', word: 'near-miss edges' },
+    steps: { colour: '#a16207', word: 'stepped rules' },
   };
+  const SHAPE = ['offCentre', 'crowded', 'cutOff', 'nested', 'stacked', 'nearMiss', 'steps'];
+  const shapeCount = (p) => (p.facts?.shape ? SHAPE.reduce((n, k) => n + p.facts.shape[k].length, 0) : null);
   const SIG = { major: 'MAJOR', notable: 'NOTABLE', noise: 'NOISE', none: 'NOT READ' };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const pct = (x) => (x * 100 >= 10 ? (x * 100).toFixed(0) : (x * 100).toFixed(1)) + '%';
@@ -367,6 +378,25 @@ const REVIEW_SCRIPT = String.raw`(() => {
     }).join(' · ');
   }
 
+  // Strength (strength.ts): how much of the first screen is drawn strong, in thousandths of its
+  // area. Ranked by edges plus shadows, the part the weight setting controls.
+  const chromeOf = (p) => (p && p.facts && p.facts.strength ? Math.round((p.facts.strength.edge + p.facts.strength.shadow) * 10) / 10 : null);
+  const partsOf = (p) => { const s = p.facts.strength; return 'edge ' + s.edge + ' · shadow ' + s.shadow + ' · fill ' + s.fill + ' · type ' + s.type + (s.lines != null ? ' · lines ' + s.lines : ''); };
+  const signed = (d) => (d > 0 ? '+' : '−') + Math.abs(Math.round(d * 10) / 10);
+  function strengthLine(a, b) {
+    const x = chromeOf(a), y = chromeOf(b);
+    if (x == null || y == null) return '';
+    const d = Math.round((y - x) * 10) / 10;
+    const la = a.facts.strength.lines, lb = b.facts.strength.lines;
+    return '<span class="block truncate font-mono text-[11px]">strength ' + x + ' → <b>' + y + '</b>' + (d ? ' (' + signed(d) + ')' : '') +
+      (la != null && lb != null ? ' · lines ' + la + ' → <b>' + lb + '</b>' : '') + '</span>';
+  }
+  function contributors(p, title) {
+    if (!p || !p.facts || !p.facts.strength) return '';
+    return '<div class="min-w-0"><p class="m-0 mb-1 font-mono text-xs font-bold">' + esc(title) + ' · strength ' + chromeOf(p) + '</p><p class="m-0 mb-1 font-mono text-[11px] text-neutral-600">' + partsOf(p) + '</p>' +
+      '<ol class="m-0 list-none p-0 font-mono text-[11px]">' + p.facts.strength.top.filter((t) => t.score > 0).map((t) => '<li class="truncate"><span class="tabular-nums">' + t.score + '</span> ' + t.kind + ' · ' + esc(t.label) + '</li>').join('') + '</ol></div>';
+  }
+
   const S = {
     mode: 'compare',
     measure: 'element',
@@ -381,8 +411,10 @@ const REVIEW_SCRIPT = String.raw`(() => {
     mix: 50,
     // Highlights are off until asked for: the pictures come first. One switch shows or hides every overlay.
     marks: false,
+    // Skeleton: every image shown as its border-only capture (skeleton.ts), to judge framing without content.
+    skel: false,
     kinds: { restyled: true, resized: true, added: true, removed: true, moved: false },
-    layers: { strong: true, framed: false, shadow: true, upper: false, offToken: false, rows: true },
+    layers: { strong: true, framed: false, shadow: true, upper: false, offToken: false, rows: true, offCentre: true, crowded: true, cutOff: true, nested: true, stacked: true, nearMiss: true, steps: true },
   };
   // The hash is the page's address: a link opens the same mode, pair, filters and view.
   function readHash() {
@@ -390,6 +422,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
     for (const k of ['mode', 'measure', 'root', 'candidate', 'level', 'weight', 'width']) if (params.get(k)) S[k] = params.get(k);
     S.view = params.get('view') || null;
     S.marks = params.get('marks') === '1';
+    S.skel = params.get('skel') === '1';
     const levels = [...new Set(D.views.map((v) => v.level))];
     if (!levels.includes(S.level)) S.level = levels[0];
     if (S.mode === 'compare' && S.candidate === S.root) S.candidate = D.variants.find((v) => v.id !== S.root)?.id ?? S.root;
@@ -405,6 +438,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
     const p = new URLSearchParams({ mode: S.mode, measure: S.measure, root: S.root, candidate: S.candidate, level: S.level, weight: S.weight, width: S.width });
     if (S.view) p.set('view', S.view);
     if (S.marks) p.set('marks', '1');
+    if (S.skel) p.set('skel', '1');
     if ('#' + p !== location.hash) history.replaceState(null, '', '#' + p);
   }
 
@@ -427,7 +461,9 @@ const REVIEW_SCRIPT = String.raw`(() => {
       if (values.length <= 2) return '';
       return '<span class="flex border border-neutral-400">' + values.map((v) =>
         '<button type="button" data-filter="' + name + '" data-value="' + esc(v) + '" aria-pressed="' + (S[name] === v) + '" class="cursor-pointer px-2 py-1 aria-pressed:bg-neutral-900 aria-pressed:text-white">' + esc(v) + '</button>').join('') + '</span>';
-    }).join('');
+    }).join('') + (D.views.some((v) => Object.values(v.plates).some((p) => p.skel))
+      ? '<button type="button" data-skel aria-pressed="' + S.skel + '" title="Show every view as its skeleton: borders only, no content (s)" class="cursor-pointer border border-neutral-400 px-2 py-1 font-mono text-xs aria-pressed:bg-neutral-900 aria-pressed:text-white">skeleton ' + (S.skel ? 'on' : 'off') + '</button>'
+      : '');
   }
 
   const visible = () => D.views.filter((v) =>
@@ -515,7 +551,15 @@ const REVIEW_SCRIPT = String.raw`(() => {
       // A view this measure could not read (no pixels) is its own count, never noise.
       rows.forEach((r) => counts[sigOf(valueOf(r.c))]++);
       const m = measure();
-      index.innerHTML =
+      const both = rows.filter((r) => chromeOf(r.v.plates[S.root]) != null && chromeOf(r.v.plates[S.candidate]) != null);
+      const sum = (id) => Math.round(both.reduce((t, r) => t + chromeOf(r.v.plates[id]), 0) * 10) / 10;
+      const linesSum = (id) => Math.round(both.reduce((t, r) => t + (r.v.plates[id].facts.strength.lines ?? 0), 0) * 10) / 10;
+      const totals = both.length ? '<p class="mt-0 mb-3 font-mono text-xs">First-screen strength (strong edges + offset shadows, thousandths of the screen), summed over ' + both.length + ' views: <b>' + sum(S.root) + ' → ' + sum(S.candidate) + '</b>' +
+        (sum(S.root) ? ' (' + signed(Math.round((sum(S.candidate) / sum(S.root) - 1) * 1000) / 10) + '%)' : '') +
+        (both.every((r) => r.v.plates[S.root].facts.strength.lines != null && r.v.plates[S.candidate].facts.strength.lines != null)
+          ? '. Every border (lines): <b>' + linesSum(S.root) + ' → ' + linesSum(S.candidate) + '</b>' + (linesSum(S.root) ? ' (' + signed(Math.round((linesSum(S.candidate) / linesSum(S.root) - 1) * 1000) / 10) + '%)' : '')
+          : '') + '. Each card shows its own.</p>' : '';
+      index.innerHTML = totals +
         '<p class="mt-0 mb-3 font-mono text-xs text-neutral-600">' + esc(nameOf(S.candidate)) + ' against root ' + esc(nameOf(S.root)) + ' · ' + rows.length + ' views, ranked by ' + esc(m.label) + ' (' + esc(m.tool) + ') · ' +
         counts.major + ' major · ' + counts.notable + ' notable · ' + counts.noise + ' noise' + (counts.none ? ' · ' + counts.none + ' not read by this measure' : '') + '. Cards show the candidate as it renders, with every measure underneath; open one to see what the chosen measure counted.</p>' +
         coverageNote() +
@@ -523,27 +567,32 @@ const REVIEW_SCRIPT = String.raw`(() => {
           const x = valueOf(c);
           const head = sigChip(sigOf(x)) + '<span class="font-mono text-sm font-bold tabular-nums">' + (x == null ? '–' : pct(x)) + '</span>';
           const lines = '<span class="block truncate font-mono text-[11px]">' + strip(c) + '</span><span class="block truncate">' +
-            (causeText(c, false) || c.groups.filter((g) => g.k !== 'moved').slice(0, 1).map(groupText).join('') || 'no element change') + '</span>';
+            (causeText(c, false) || c.groups.filter((g) => g.k !== 'moved').slice(0, 1).map(groupText).join('') || 'no element change') + '</span>' +
+            strengthLine(v.plates[S.root], v.plates[S.candidate]);
           return card(v, v.plates[S.candidate], head, lines, n + 1);
         }).join('') + '</ol>';
     } else {
       const rows = views.map((v) => ({ v, p: v.plates[S.candidate] })).filter((r) => r.p && r.p.facts)
-        .sort((a, b) => b.p.facts.strongElements - a.p.facts.strongElements || (a.v.key < b.v.key ? -1 : 1));
+        .sort((a, b) => (chromeOf(b.p) ?? -1) - (chromeOf(a.p) ?? -1) || b.p.facts.strongElements - a.p.facts.strongElements || (a.v.key < b.v.key ? -1 : 1));
       index.innerHTML =
-        '<p class="mt-0 mb-3 font-mono text-xs text-neutral-600">' + esc(nameOf(S.candidate)) + ' alone · ' + rows.length + ' views, most strong elements first. Open one for its layers.</p>' +
+        '<p class="mt-0 mb-3 font-mono text-xs text-neutral-600">' + esc(nameOf(S.candidate)) + ' alone · ' + rows.length + ' views, strongest first screen first (strong edges + offset shadows, thousandths of the screen). Open one for its layers.</p>' +
         GALLERY + rows.map(({ v, p }, n) => {
-          const head = '<span class="font-mono text-xs font-bold tabular-nums">strong ' + p.facts.strongElements + '</span>';
-          const lines = 'shadow ' + p.facts.offsetShadowElements + ' · framed ' + p.facts.framedElements + ' · upper case ' + p.facts.uppercaseLabels + ' · misaligned rows ' + p.rows.length;
+          const head = '<span class="font-mono text-xs font-bold tabular-nums">' + (chromeOf(p) == null ? 'strong ' + p.facts.strongElements : 'strength ' + chromeOf(p)) + '</span>';
+          const lines = (p.facts.strength ? partsOf(p) + '<br>' : '') + 'shadow ' + p.facts.offsetShadowElements + ' · framed ' + p.facts.framedElements + ' · upper case ' + p.facts.uppercaseLabels + ' · misaligned rows ' + p.rows.length + (shapeCount(p) == null ? '' : ' · shape ' + shapeCount(p));
           return card(v, p, head, lines, n + 1);
         }).join('') + '</ol>';
     }
   }
 
+  // A pair is compared in one representation: when either side has no skeleton, both show as captured.
+  let skelOff = false;
+  const imgOf = (p) => (S.skel && !skelOff && p.skel ? p.skel : p.img);
+
   // A plate image with its boxes. Boxes are placed in percent of the capture, so they scale with it.
   function stage(plate, boxes, extra, lazy) {
     if (!plate || !plate.img) return '<div class="border border-dashed border-neutral-400 p-6 font-mono text-xs text-neutral-500">' + esc(plate?.error || 'no capture') + '</div>';
     return '<div class="relative w-full overflow-hidden bg-white leading-none" data-stage>' + (extra || '') +
-      '<img src="' + esc(plate.img) + '" alt=""' + (lazy ? ' loading="lazy"' : '') + ' class="block h-auto w-full" data-vw="' + plate.vw + '">' +
+      '<img src="' + esc(imgOf(plate)) + '" alt=""' + (lazy ? ' loading="lazy"' : '') + ' class="block h-auto w-full" data-vw="' + plate.vw + '">' +
       '<div class="pointer-events-none absolute inset-0" data-boxes>' + boxes + '</div></div>';
   }
   function box(r, colour, opts) {
@@ -591,7 +640,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
       const P = pair();
       return visible().filter((v) => P[v.key]).sort((a, b) => byValue(P[a.key], P[b.key], a.key, b.key));
     }
-    return visible().filter((v) => v.plates[S.candidate]?.facts).sort((a, b) => b.plates[S.candidate].facts.strongElements - a.plates[S.candidate].facts.strongElements || (a.key < b.key ? -1 : 1));
+    return visible().filter((v) => v.plates[S.candidate]?.facts).sort((a, b) => (chromeOf(b.plates[S.candidate]) ?? -1) - (chromeOf(a.plates[S.candidate]) ?? -1) || b.plates[S.candidate].facts.strongElements - a.plates[S.candidate].facts.strongElements || (a.key < b.key ? -1 : 1));
   }
 
   const marksSwitch = () =>
@@ -600,6 +649,10 @@ const REVIEW_SCRIPT = String.raw`(() => {
   function renderCompare(v) {
     const c = pair()[v.key];
     const a = v.plates[S.root], b = v.plates[S.candidate];
+    skelOff = !!(a && b && (!a.skel || !b.skel));
+    const skelNote = S.skel && skelOff
+      ? '<span class="font-mono text-xs font-bold text-red-700">no skeleton on ' + (!a.skel && !b.skel ? 'either side' : !a.skel ? 'the root' : 'the candidate') + ((a.error || b.error) ? ' (' + esc(a.error || b.error) + ')' : '') + ': both shown as captured</span>'
+      : '';
     // A group index belongs to one comparison: one that is not here selects nothing.
     if (S.group != null && !c.groups[S.group]) S.group = null;
     const members = S.group != null ? new Set(c.groups[S.group].m) : null;
@@ -616,17 +669,17 @@ const REVIEW_SCRIPT = String.raw`(() => {
     else {
       // Both renders share one grid cell, top-aligned: the pane is as tall as the taller.
       const cell = 'grid-area:1/1;align-self:start';
-      const under = '<img src="' + esc(a.img) + '" alt="" class="block h-auto w-full" style="' + cell + '">';
+      const under = '<img src="' + esc(imgOf(a)) + '" alt="" class="block h-auto w-full" style="' + cell + '">';
       // Swipe: the bar is on the image. Press or drag anywhere on it, or focus the handle and use the arrows.
       // Root shows left of the bar, the candidate right of it.
       const over = S.pane === 'swipe'
-        ? '<div data-clip class="overflow-hidden" style="' + cell + ';clip-path:inset(0 0 0 ' + S.mix + '%)"><img src="' + esc(b.img) + '" alt="" class="block h-auto w-full"></div>' +
+        ? '<div data-clip class="overflow-hidden" style="' + cell + ';clip-path:inset(0 0 0 ' + S.mix + '%)"><img src="' + esc(imgOf(b)) + '" alt="" class="block h-auto w-full"></div>' +
           '<span class="pointer-events-none absolute top-2 left-2 bg-neutral-900 px-1.5 py-0.5 font-mono text-[10px] text-white">root</span>' +
           '<span class="pointer-events-none absolute top-2 right-2 bg-fuchsia-700 px-1.5 py-0.5 font-mono text-[10px] text-white">candidate</span>' +
           '<div data-handle role="slider" tabindex="0" aria-label="Swipe position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + S.mix + '" class="absolute inset-y-0 -ml-3 flex w-6 cursor-ew-resize justify-center outline-none focus-visible:outline-2 focus-visible:outline-fuchsia-600" style="left:' + S.mix + '%">' +
           '<span class="h-full w-0.5 bg-fuchsia-600"></span>' +
           '<span class="absolute top-1/2 -mt-4 flex h-8 w-6 items-center justify-center border border-fuchsia-600 bg-white font-mono text-[11px] leading-none text-fuchsia-700 shadow">◂▸</span></div>'
-        : '<img data-onion src="' + esc(b.img) + '" alt="" class="block h-auto w-full" style="' + cell + ';opacity:' + S.mix / 100 + '">';
+        : '<img data-onion src="' + esc(imgOf(b)) + '" alt="" class="block h-auto w-full" style="' + cell + ';opacity:' + S.mix / 100 + '">';
       right = (S.pane === 'swipe'
         ? '<div data-swipe class="relative w-full cursor-ew-resize touch-none leading-none select-none" style="display:grid">'
         : '<div class="relative w-full leading-none" style="display:grid">') +
@@ -638,12 +691,13 @@ const REVIEW_SCRIPT = String.raw`(() => {
     detail.innerHTML = navBar(v, orderedViews()) +
       '<div class="mb-2 flex flex-wrap items-center gap-3">' + sigChip(sigOf(valueOf(c))) +
       '<span class="font-mono text-sm font-bold">' + (valueOf(c) == null ? 'no pixel capture' : pct(valueOf(c)) + ' of the screen, by ' + esc(m.label)) + '</span>' +
-      marksSwitch() + (pixelMode || !S.marks ? '' : toggles(S.kinds, kinds, 'kinds')) + '</div>' +
+      marksSwitch() + skelNote + (pixelMode || !S.marks ? '' : toggles(S.kinds, kinds, 'kinds')) + '</div>' +
       // Every measure, as a switch: where they disagree is the interesting part.
       '<div class="mb-3 flex flex-wrap items-center gap-2 font-mono text-xs"><span class="text-neutral-600">measure</span><span class="flex flex-wrap border border-neutral-400">' +
       MEASURES.map((mm) => { const x = valueOf(c, mm);
         return '<button type="button" data-measure="' + mm.id + '" aria-pressed="' + (mm.id === m.id) + '" title="' + esc(mm.tool) + '" class="cursor-pointer px-2 py-0.5 tabular-nums aria-pressed:bg-neutral-900 aria-pressed:text-white">' + esc(mm.label) + ' ' + (x == null ? '–' : pct(x)) + '</button>'; }).join('') +
       '</span>' + (c.px ? '<span class="text-neutral-600">' + pct(c.px.outside) + ' of the ΔE76 pixels lie outside every element box</span>' : '') + '</div>' +
+      (chromeOf(a) != null || chromeOf(b) != null ? '<div class="mb-3 grid gap-4 border border-neutral-300 bg-white p-2 lg:grid-cols-2">' + contributors(a, 'ROOT') + contributors(b, 'CANDIDATE') + '</div>' : '') +
       '<div class="grid gap-4 lg:grid-cols-2">' +
       '<figure class="m-0 min-w-0"><figcaption class="mb-1 font-mono text-xs font-bold">ROOT · ' + esc(nameOf(S.root)) + '</figcaption>' + (pixelMode ? stage(a, '', mask) : stage(a, rootBoxes)) + '</figure>' +
       '<figure class="m-0 min-w-0"><figcaption class="mb-1 flex flex-wrap items-center gap-2 font-mono text-xs"><b>CANDIDATE · ' + esc(nameOf(S.candidate)) + '</b>' +
@@ -671,15 +725,33 @@ const REVIEW_SCRIPT = String.raw`(() => {
       boxes += p.layers[k].map((r) => box(r, LAYER[k].colour, { title: LAYER[k].word + ': ' + r[4] })).join('');
     }
     if (S.marks && S.layers.rows) boxes += p.rows.map((r) => box(r, LAYER.rows.colour, { dashed: true, title: r[4] })).join('');
+    for (const k of SHAPE) {
+      if (!S.marks || !S.layers[k] || !p.facts?.shape) continue;
+      boxes += p.facts.shape[k].map((r) => box(r, LAYER[k].colour, { dashed: true, title: LAYER[k].word + ': ' + r[4] })).join('');
+    }
     const counts = { strong: p.layers?.strong.length ?? 0, framed: p.layers?.framed.length ?? 0, shadow: p.layers?.shadow.length ?? 0, upper: p.layers?.upper.length ?? 0, offToken: p.layers?.offToken?.length ?? 0, rows: p.rows.length };
+    for (const k of SHAPE) counts[k] = p.facts?.shape?.[k].length ?? 0;
     const meta = Object.fromEntries(Object.keys(LAYER).map((k) => [k, { ...LAYER[k], word: LAYER[k].word + ' ' + counts[k] }]));
     detail.innerHTML = navBar(v, orderedViews()) +
       '<div class="mb-3 flex flex-wrap items-center gap-3"><span class="font-mono text-xs font-bold">' + esc(nameOf(S.candidate)) + '</span>' + marksSwitch() + (S.marks ? toggles(S.layers, meta, 'layers') : '') + '</div>' +
-      '<div class="max-w-[1280px]">' + stage(p, boxes) + '</div>';
+      '<div class="max-w-[1280px]">' + stage(p, boxes) + '</div>' + shapeList(p);
     place(detail);
   }
 
+  // The skeleton's findings written out: what is wrong with the framing and where, by kind.
+  function shapeList(p) {
+    const sh = p.facts?.shape;
+    if (!sh) return '';
+    const worst = sh.offsets.length ? Math.max(...sh.offsets.map(Math.abs)) : 0;
+    const head = '<p class="mt-0 mb-2 font-mono text-xs text-neutral-600">shape: ' + shapeCount(p) + ' findings · ' + sh.checked + ' text boxes checked, worst cap offset ' + worst + 'px · turn on skeleton (s) and highlights (h) to see them on the frame</p>';
+    const groups = SHAPE.filter((k) => sh[k].length).map((k) =>
+      '<li class="mb-2"><span class="font-mono text-xs font-bold" style="color:' + LAYER[k].colour + '">' + esc(LAYER[k].word) + ' ' + sh[k].length + '</span><ul class="m-0 list-none p-0">' +
+      sh[k].map((f) => '<li class="font-mono text-xs text-neutral-700">' + esc(f[4]) + '</li>').join('') + '</ul></li>').join('');
+    return '<section class="mt-4 max-w-[1280px]">' + head + (groups ? '<ul class="m-0 list-none p-0">' + groups + '</ul>' : '<p class="m-0 font-mono text-xs text-neutral-600">no shape findings</p>') + '</section>';
+  }
+
   function render() {
+    skelOff = false;
     controls();
     save();
     const list = orderedViews();
@@ -721,6 +793,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
     else if (t.dataset.nav) return step(t.dataset.nav === 'next' ? 1 : -1);
     else if (t.dataset.toggle) { const m = S[t.dataset.toggle]; m[t.dataset.key] = !m[t.dataset.key]; }
     else if ('marks' in t.dataset) S.marks = !S.marks;
+    else if ('skel' in t.dataset) S.skel = !S.skel;
     else if (t.dataset.pane) S.pane = t.dataset.pane;
     else if ('group' in t.dataset) S.group = t.dataset.group === '' || S.group === +t.dataset.group ? null : +t.dataset.group;
     else return;
@@ -787,6 +860,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
       if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) { e.preventDefault(); return; }
     }
     if (e.key === 'h' && S.view) { S.marks = !S.marks; render(); }
+    if (e.key === 's') { S.skel = !S.skel; render(); }
     else if (e.key === 'Escape' && S.view) { S.view = null; render(); }
     else if (S.view && (e.key === 'ArrowDown' || e.key === 'j')) step(1);
     else if (S.view && (e.key === 'ArrowUp' || e.key === 'k')) step(-1);

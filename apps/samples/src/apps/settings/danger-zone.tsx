@@ -49,7 +49,7 @@ export function DangerZone() {
       <h2 id="danger-heading" className="sr-only">Danger zone</h2>
       <ul className="m-0 list-none p-0">
         {ROWS.map((r) => (
-          <li key={r.id} className="grid items-center gap-x-12 gap-y-5 border-b-2 border-edge-strong py-10 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_9rem]">
+          <li key={r.id} className="grid items-center gap-x-12 gap-y-5 border-b strong:border-b-2 border-edge-default strong:border-edge-strong py-10 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_9rem]">
             <div>
               <h3 className="m-0 font-display text-2xl font-bold text-content-primary">{r.title}</h3>
               <p className="m-0 mt-1 max-w-[60ch] font-sans text-sm leading-relaxed text-content-secondary">{r.body}</p>

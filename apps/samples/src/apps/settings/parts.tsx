@@ -27,7 +27,7 @@ export function SettingGroup({
   return (
     <section
       aria-labelledby={id}
-      className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-6 border-b-2 border-edge-strong py-10 last-of-type:border-b-0 lg:grid-cols-[18rem_minmax(0,1fr)]"
+      className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-6 border-b strong:border-b-2 border-edge-default strong:border-edge-strong py-10 last-of-type:border-b-0 lg:grid-cols-[18rem_minmax(0,1fr)]"
     >
       <div>
         <h2 id={id} className="m-0 font-display text-2xl font-bold text-content-primary">{title}</h2>
@@ -83,7 +83,7 @@ export function SaveBar({
 }) {
   return (
     <div
-      className="sticky bottom-0 z-10 mt-8 flex flex-wrap items-center gap-3 border-2 border-edge-strong bg-surface-raised px-4 py-3 shadow-hard-sm"
+      className="sticky bottom-0 z-10 mt-8 flex flex-wrap items-center gap-3 border-t strong:border-t-2 border-edge-default strong:border-edge-strong bg-surface-raised px-4 py-3 strong:shadow-hard-sm"
       data-dirty={dirtyCount > 0}
     >
       <p role="status" className="m-0 mr-auto font-mono text-sm text-content-secondary">

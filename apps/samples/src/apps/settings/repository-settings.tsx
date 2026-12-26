@@ -207,9 +207,9 @@ export default function RepositorySettings() {
               {(titleId) => (
                 <div className="flex flex-col gap-6">
                   <RadioGroup aria-labelledby={titleId} name="visibility" value={values.visibility} onValueChange={(v) => set('visibility', v)}>
-                    <div className="border-2 border-edge-strong">
+                    <div className="border strong:border-2 border-edge-default strong:border-edge-strong">
                       {VISIBILITY.map((v) => (
-                        <div key={v.value} className="relative border-b-2 border-edge-strong py-4 pr-4 pl-6 before:absolute before:inset-y-0 before:left-0 before:w-2 last:border-b-0 has-data-checked:bg-surface-raised has-data-checked:before:bg-accent-primary [&_label]:cursor-pointer [&_label]:after:absolute [&_label]:after:inset-0">
+                        <div key={v.value} className="relative border-b strong:border-b-2 border-edge-default strong:border-edge-strong py-4 pr-4 pl-6 before:absolute before:inset-y-0 before:left-0 before:w-2 last:border-b-0 has-data-checked:bg-surface-raised has-data-checked:before:bg-accent-primary [&_label]:cursor-pointer [&_label]:after:absolute [&_label]:after:inset-0">
                           <Radio value={v.value} label={v.label} helperText={v.help} />
                         </div>
                       ))}
