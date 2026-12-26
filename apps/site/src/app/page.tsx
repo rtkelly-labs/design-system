@@ -18,10 +18,7 @@ export default function Home() {
       <div className="mx-auto max-w-6xl px-4 md:px-6">
         <div className="pt-16 pb-4 sm:pt-24">
           <Hero
-            eyebrow={
-              <span className="font-mono text-sm font-bold tracking-[0.2em] text-accent-primary">&gt; RTK_DESIGN_SYSTEM.exe</span>
-            }
-            title="RTK / DS"
+            title="Design system"
             subtitle="Brutalist components for React and Tailwind v4. Zero radius, hard shadows, colour by role, and contrast checked in CI. Everything on this page is a live component."
             actions={
               <>
