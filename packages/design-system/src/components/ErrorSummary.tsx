@@ -12,7 +12,7 @@ import { recipe } from '../lib/recipe';
 const errorSummary = recipe({
   slots: {
     root:
-      'flex flex-col gap-3 border-2 border-intent-danger bg-surface-base p-5 font-mono ' +
+      'flex flex-col gap-3 border-2 border-intent-danger bg-surface-base p-5 font-sans ' +
       'strong:shadow-hard-intent-danger',
     title: 'm-0 font-display text-lg font-bold text-content-primary',
     description: 'max-w-prose font-sans text-sm leading-relaxed text-content-secondary',

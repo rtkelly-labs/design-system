@@ -182,7 +182,7 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
     >
       {/* The compact row is about 375px at the `lg` step on a phone; below `md` its gap is 8px, and
           when it still runs out NEXT wraps under the row rather than past the container's edge. */}
-      <nav data-slot="pagination-nav" className="flex flex-wrap justify-between items-center gap-x-2 gap-y-2 md:gap-x-4 font-mono" aria-label="Pagination Navigation">
+      <nav data-slot="pagination-nav" className="flex flex-wrap justify-between items-center gap-x-2 gap-y-2 md:gap-x-4 font-sans tabular-nums" aria-label="Pagination Navigation">
         {hasPrev
           ? renderEnd(prevPageNum, 'prev', 'Previous Page', 'Previous', 'bg-accent-primary')
           : renderDisabledEnd('Previous Page', 'Previous')}

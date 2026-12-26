@@ -57,7 +57,7 @@ export interface BarChartProps extends Omit<SVGProps<SVGSVGElement>, 'data'> {
 }
 
 const DEFAULT_VERTICAL_MARGIN = { top: 28, right: 24, bottom: 44, left: 48 };
-const DEFAULT_HORIZONTAL_MARGIN = { top: 20, right: 48, bottom: 36, left: 80 };
+const DEFAULT_HORIZONTAL_MARGIN = { top: 20, right: 52, bottom: 36, left: 92 };
 
 /** The focus ring an interactive bar draws, matching LatencyHeatmap's chart. */
 const INTERACTIVE_BAR =
@@ -117,8 +117,8 @@ function BarChartCanvas({
           textAnchor="middle"
           dominantBaseline="central"
           fill="var(--ds-text-muted)"
-          fontFamily="var(--ds-font-mono)"
-          fontSize={12}
+          fontFamily="var(--ds-font-body)"
+          fontSize={13}
           fontWeight="bold"
         >
           {emptyMessage}
@@ -256,8 +256,8 @@ function BarChartCanvas({
                     y={barY + barHeight / 2}
                     dominantBaseline="central"
                     fill="var(--ds-text-primary)"
-                    fontFamily="var(--ds-font-mono)"
-                    fontSize={11}
+                    fontFamily="var(--ds-font-body)"
+                    fontSize={13}
                     fontWeight="bold"
                   >
                     {d.value}
@@ -290,8 +290,8 @@ function BarChartCanvas({
                   y={barY - 6}
                   textAnchor="middle"
                   fill="var(--ds-text-primary)"
-                  fontFamily="var(--ds-font-mono)"
-                  fontSize={11}
+                  fontFamily="var(--ds-font-body)"
+                  fontSize={13}
                   fontWeight="bold"
                 >
                   {d.value}
@@ -311,8 +311,8 @@ function BarChartCanvas({
               tickLength={4}
               tickLabelProps={{
                 fill: 'var(--ds-text-secondary)',
-                fontFamily: 'var(--ds-font-mono)',
-                fontSize: 11,
+                fontFamily: 'var(--ds-font-body)',
+                fontSize: 13,
                 textAnchor: 'end',
                 dominantBaseline: 'central',
                 dx: '-0.25em',
@@ -327,8 +327,8 @@ function BarChartCanvas({
               tickLength={4}
               tickLabelProps={{
                 fill: 'var(--ds-text-secondary)',
-                fontFamily: 'var(--ds-font-mono)',
-                fontSize: 10,
+                fontFamily: 'var(--ds-font-body)',
+                fontSize: 13,
                 textAnchor: 'middle',
                 dominantBaseline: 'hanging',
                 dy: '0.25em',
@@ -346,8 +346,8 @@ function BarChartCanvas({
               tickLength={4}
               tickLabelProps={{
                 fill: 'var(--ds-text-secondary)',
-                fontFamily: 'var(--ds-font-mono)',
-                fontSize: 11,
+                fontFamily: 'var(--ds-font-body)',
+                fontSize: 13,
                 textAnchor: 'middle',
                 dominantBaseline: 'hanging',
                 dy: '0.25em',
@@ -361,8 +361,8 @@ function BarChartCanvas({
               tickLength={4}
               tickLabelProps={{
                 fill: 'var(--ds-text-secondary)',
-                fontFamily: 'var(--ds-font-mono)',
-                fontSize: 10,
+                fontFamily: 'var(--ds-font-body)',
+                fontSize: 13,
                 textAnchor: 'end',
                 dominantBaseline: 'central',
                 dx: '-0.25em',

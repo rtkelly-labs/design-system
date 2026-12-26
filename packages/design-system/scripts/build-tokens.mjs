@@ -353,6 +353,8 @@ function mediumTheme(medium) {
     lines.push(`  --text-${name}: var(--ds-type-${name});`);
     lines.push(`  --text-${name}--line-height: var(--ds-leading-${name});`);
   }
+  // Tailwind's own smallest step is the caption's size, so `text-xs` cannot fall below the scale.
+  lines.push('  --text-xs: var(--ds-type-caption);');
   for (const name of Object.keys(def.weight)) {
     lines.push(`  --font-weight-${name}: var(--ds-weight-${name});`);
   }

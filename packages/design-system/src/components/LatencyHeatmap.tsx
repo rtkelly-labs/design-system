@@ -27,8 +27,8 @@ import { useTimeCursor, useTimeRange } from './TimeRange';
 /** Width used before (or without) a measurement — jsdom, a server render. */
 const FALLBACK_WIDTH = 640;
 const LAYOUT = {
-  regular: { margin: { top: 8, right: 16, bottom: 24, left: 48 }, font: 10, height: 240, tickGap: 16 },
-  compact: { margin: { top: 4, right: 8, bottom: 18, left: 38 }, font: 9, height: 160, tickGap: 13 },
+  regular: { margin: { top: 8, right: 20, bottom: 26, left: 58 }, font: 13, height: 240, tickGap: 18 },
+  compact: { margin: { top: 8, right: 20, bottom: 21, left: 52 }, font: 13, height: 160, tickGap: 16 },
 } as const;
 /** Stroke role per percentile overlay line, in order. */
 const OVERLAY_STROKES = ['stroke-content-primary', 'stroke-accent-secondary', 'stroke-accent-tertiary', 'stroke-intent-warning'] as const;
@@ -53,7 +53,7 @@ function stepOpacity(level: number, steps: number): number {
 
 const latencyHeatmap = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col gap-1 font-mono text-xs text-content-primary',
+    root: 'flex min-w-0 flex-col gap-1 font-sans tabular-nums text-xs text-content-primary',
     title: 'text-xs text-content-secondary',
     frame: 'w-full min-w-0',
     chart: 'block max-w-full cursor-crosshair select-none overflow-visible focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary',
@@ -198,7 +198,7 @@ export const LatencyHeatmap = forwardRef<HTMLDivElement, LatencyHeatmapProps>(fu
   const busiest = useMemo(() => grid?.cells.reduce<LatencyCell | null>((best, cell) => (cell.count > (best?.count ?? 0) ? cell : best), null) ?? null, [grid]);
 
   // Room on the right for the overlay labels.
-  const innerWidth = Math.max(10, width - MARGIN.left - MARGIN.right - (overlayKey ? 22 : 0));
+  const innerWidth = Math.max(10, width - MARGIN.left - MARGIN.right - (overlayKey ? 28 : 0));
   const innerHeight = Math.max(10, height - MARGIN.top - MARGIN.bottom);
   const cellWidth = innerWidth / columns;
   const cellHeight = innerHeight / rows;

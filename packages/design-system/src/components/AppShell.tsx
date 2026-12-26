@@ -297,8 +297,8 @@ export interface AppNavItem {
 
 const navStyles = recipe({
   slots: {
-    nav: 'font-mono text-sm',
-    heading: 'mb-2 px-3 font-mono text-xs font-bold uppercase tracking-widest text-content-muted',
+    nav: 'font-sans text-sm',
+    heading: 'mb-2 px-3 font-sans text-xs font-bold uppercase tracking-widest text-content-muted',
     list: 'flex flex-col gap-1.5',
     nested: 'mt-1.5 ml-3 flex flex-col gap-1.5 border-l strong:border-l-2 border-edge-default strong:border-edge-strong pl-3',
     entry:

@@ -87,7 +87,7 @@ const list = recipe({
     // No compositor layer at high pixel density — `floatingSurface.ts` has why.
     positioner: 'z-top will-change-auto!',
     popup:
-      'min-w-[var(--anchor-width)] border-2 border-edge-strong bg-surface-raised font-mono text-sm '
+      'min-w-[var(--anchor-width)] border-2 border-edge-strong bg-surface-raised font-sans text-sm '
       + 'text-content-primary shadow-hard-md',
     list: 'max-h-[min(var(--available-height),20rem)] overflow-y-auto py-1',
     item:

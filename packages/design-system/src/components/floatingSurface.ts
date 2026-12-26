@@ -63,7 +63,7 @@ export const floatingSurface = recipe({
   slots: {
     positioner: 'z-top will-change-auto!',
     popup:
-      'max-w-(--available-width) border-2 border-edge-strong bg-surface-raised font-mono text-content-primary '
+      'max-w-(--available-width) border-2 border-edge-strong bg-surface-raised font-sans text-content-primary '
       + 'shadow-hard-md transition-opacity duration-quick ease-brutalist '
       + 'data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 motion-reduce:transition-none',
   },

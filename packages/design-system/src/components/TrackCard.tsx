@@ -75,7 +75,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
         ref={ref}
         data-slot="track-card"
         className={cn(
-          'border-2 border-edge-default strong:border-edge-strong bg-surface-base font-mono text-content-primary strong:shadow-hard-lg',
+          'border-2 border-edge-default strong:border-edge-strong bg-surface-base font-sans text-content-primary strong:shadow-hard-lg',
           className,
         )}
         {...props}
@@ -133,7 +133,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
                 style={progressStyle}
               />
             </div>
-            <div className="flex justify-between text-[10px] text-content-muted font-bold uppercase">
+            <div className="flex justify-between text-[length:var(--ds-type-caption)] text-content-muted font-bold uppercase">
               <span>0% start</span>
               <span>Target: complete {totalCount} units</span>
               <span>100% ready</span>
@@ -201,7 +201,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
                         {item.title}
                       </span>
                       {isCurrent && (
-                        <span className="px-1.5 py-0.5 text-[9px] font-black bg-accent-secondary text-content-inverse uppercase tracking-wider">
+                        <span className="px-1.5 py-0.5 text-[length:var(--ds-type-caption)] font-black bg-accent-secondary text-content-inverse uppercase tracking-wider">
                           Active
                         </span>
                       )}
@@ -216,7 +216,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
 
                 <div className="flex items-center gap-3 shrink-0">
                   {item.duration && (
-                    <span className="text-[11px] text-content-muted font-bold">
+                    <span className="text-[length:var(--ds-type-caption)] text-content-muted font-bold">
                       {item.duration}
                     </span>
                   )}
@@ -226,7 +226,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
                       className="text-content-muted group-hover:text-accent-primary group-hover:translate-x-0.5 transition-all"
                     />
                   ) : (
-                    <span className="text-[10px] text-content-muted font-bold">
+                    <span className="text-[length:var(--ds-type-caption)] text-content-muted font-bold">
                       Coming soon
                     </span>
                   )}

@@ -30,7 +30,7 @@ const REV = 'REV 2026.10';
 const PLATE_ZOOM = 0.65;
 
 function Kicker({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <span className={`font-mono text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-content-muted ${className}`}>{children}</span>;
+  return <span className={`font-mono text-[length:var(--ds-type-caption)] font-bold uppercase tracking-[0.18em] text-content-muted ${className}`}>{children}</span>;
 }
 
 /**
@@ -68,7 +68,7 @@ function Sheet({ n, head, children }: { n: number; head: string; children: React
           <Kicker className="text-content-primary">Compendium</Kicker>
           <Kicker>{head}</Kicker>
         </header>
-        <div className="flex flex-1 flex-col gap-[6mm] py-5">{children}</div>
+        <div className="flex flex-1 flex-col gap-[5mm] py-2">{children}</div>
         <footer className="flex items-center justify-between border-t-2 border-edge-strong pt-2">
           <Kicker>DS-CMPD-01 · {REV}</Kicker>
           <Kicker>

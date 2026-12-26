@@ -10,7 +10,7 @@ import { TraceWaterfall } from './TraceWaterfall';
 
 const traceViewer = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col gap-4 border-2 border-edge-default strong:border-edge-strong bg-surface-base p-4 font-mono text-sm text-content-primary',
+    root: 'flex min-w-0 flex-col gap-4 border-2 border-edge-default strong:border-edge-strong bg-surface-base p-4 font-sans tabular-nums text-sm text-content-primary',
     header: 'flex flex-wrap items-baseline justify-between gap-3 border-b border-edge-subtle pb-3',
     title: 'text-base font-bold',
     stats: 'flex flex-wrap gap-x-5 gap-y-1',
@@ -19,10 +19,10 @@ const traceViewer = recipe({
     statValue: 'tabular-nums',
     body: 'grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]',
     details: 'flex min-w-0 flex-col gap-3 border border-edge-default bg-surface-raised p-3',
-    detailsTitle: 'break-words font-bold',
+    detailsTitle: 'break-words font-mono font-bold',
     list: 'grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs',
     term: 'text-content-muted',
-    value: 'break-words',
+    value: 'break-words font-mono',
     hint: 'text-xs text-content-muted',
     transport: 'flex flex-wrap items-center gap-2 border border-edge-subtle bg-surface-sunken px-2 py-1.5',
     speeds: 'flex border border-edge-default',

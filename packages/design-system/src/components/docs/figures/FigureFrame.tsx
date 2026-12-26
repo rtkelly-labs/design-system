@@ -83,7 +83,7 @@ export const FigureFrame = React.forwardRef<HTMLElement, FigureFrameProps>(funct
       ref={ref}
       aria-label={title ?? 'Document figure'}
       className={cn(
-        'relative mx-auto my-8 w-full max-w-5xl border-2 border-dashed border-edge-strong bg-surface-base font-mono text-sm text-content-primary',
+        'relative mx-auto my-8 w-full max-w-5xl border-2 border-dashed border-edge-strong bg-surface-base font-sans text-sm text-content-primary',
         className,
       )}
       {...rest}

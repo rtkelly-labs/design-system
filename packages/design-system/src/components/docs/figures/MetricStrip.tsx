@@ -38,7 +38,7 @@ export const MetricStrip = React.forwardRef<HTMLDivElement, MetricStripProps>(fu
       <dl className="m-0 grid grid-cols-2 sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none">
         {items.map((m, i) => (
           <div key={`${m.label}-${i}`} className="flex min-w-0 flex-col-reverse gap-1 border-b border-edge-subtle p-3 odd:border-r sm:border-r last:border-r-0">
-            <dt className="font-mono text-xs font-bold text-content-muted">{m.label}</dt>
+            <dt className="font-sans text-xs font-bold text-content-muted">{m.label}</dt>
             <dd className={cn('m-0 font-display text-xl font-extrabold tabular-nums', TONE[m.tone ?? 'neutral'])}>{m.value}</dd>
           </div>
         ))}

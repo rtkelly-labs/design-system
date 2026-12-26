@@ -117,6 +117,24 @@ body, html {
   color: var(--ds-text-primary);
 }
 
+/* Barlow's space is 0.20 of the em, where Inter's was 0.28, and at 12px the
+ * words of a label ran together. Set once on the body, so every size inherits
+ * the same pixel: small text gains what it needs and a heading barely moves.
+ * Code keeps its own space, because its columns have to line up. */
+body {
+  word-spacing: 0.06em;
+}
+
+pre, code, kbd, samp {
+  word-spacing: 0;
+}
+
+/* Browsers reset it on form controls, and the reset layer restores only the
+ * font and letter spacing. */
+button, input, select, textarea {
+  word-spacing: inherit;
+}
+
 /* Typography defaults for bare tags. A consumer's own markup and a Markdown
  * pipeline both emit these with no class to target, so this is the one place
  * the type roles can reach them. Components state their own font.

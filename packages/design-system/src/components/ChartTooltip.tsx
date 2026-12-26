@@ -37,7 +37,7 @@ export const ChartTooltip = forwardRef<HTMLDivElement, ChartTooltipProps>(
         <Card
           variant="panel"
           accent={accent}
-          className={cn('min-w-32 p-2.5 font-mono text-xs shadow-hard-sm', className)}
+          className={cn('min-w-32 p-2.5 font-sans tabular-nums text-xs shadow-hard-sm', className)}
         >
           {title && (
             <div

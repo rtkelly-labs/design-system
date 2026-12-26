@@ -47,7 +47,7 @@ export const StatusMark = React.forwardRef<HTMLSpanElement, StatusMarkProps>(fun
       data-filled={filled ? '' : undefined}
       {...rest}
       className={cn(
-        'inline-flex items-center gap-1.5 whitespace-nowrap border px-1.5 py-0.5 font-mono text-xs font-bold uppercase leading-none tracking-wider',
+        'inline-flex items-center gap-1.5 whitespace-nowrap border px-1.5 py-0.5 font-sans text-xs font-bold uppercase leading-none tracking-wider',
         look.tone === 'hollow' && 'border-dashed',
         filled ? STATUS_FILL[filled] : ['border-current', STATUS_TONE_TEXT[look.tone]],
         className,

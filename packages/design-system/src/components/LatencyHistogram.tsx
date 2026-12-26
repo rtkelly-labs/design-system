@@ -26,8 +26,8 @@ const FALLBACK_WIDTH = 640;
 /** A module constant, so omitting `percentiles` keeps the markers memo stable across renders. */
 const DEFAULT_PERCENTILES: readonly number[] = [50, 90, 99];
 const LAYOUT = {
-  regular: { margin: { top: 42, right: 16, bottom: 24, left: 44 }, font: 10, line: 12, height: 180, tickGap: 16 },
-  compact: { margin: { top: 32, right: 8, bottom: 18, left: 34 }, font: 9, line: 10, height: 120, tickGap: 13 },
+  regular: { margin: { top: 51, right: 22, bottom: 26, left: 52 }, font: 13, line: 15, height: 189, tickGap: 18 },
+  compact: { margin: { top: 47, right: 22, bottom: 21, left: 46 }, font: 13, line: 15, height: 138, tickGap: 16 },
 } as const;
 
 /** Every value each enumerable prop accepts, first the default — for stories and evaluation grids to iterate. */
@@ -54,7 +54,7 @@ function cumulativePath(buckets: readonly LatencyBucket[], total: number, x: (va
 
 const latencyHistogram = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col gap-1 font-mono text-xs text-content-primary',
+    root: 'flex min-w-0 flex-col gap-1 font-sans tabular-nums text-xs text-content-primary',
     title: 'text-xs text-content-secondary',
     frame: 'w-full min-w-0',
     chart: 'block max-w-full cursor-crosshair overflow-visible focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary',
@@ -142,7 +142,7 @@ export const LatencyHistogram = forwardRef<HTMLDivElement, LatencyHistogramProps
   const id = useId();
   const layout = LAYOUT[density] ?? LAYOUT.regular;
   const height = heightProp ?? layout.height;
-  const MARGIN = useMemo(() => (cumulative ? { ...layout.margin, right: layout.margin.right + 26 } : layout.margin), [cumulative, layout]);
+  const MARGIN = useMemo(() => (cumulative ? { ...layout.margin, right: layout.margin.right + 34 } : layout.margin), [cumulative, layout]);
   const bucketing = binning ?? scale;
   const styles = latencyHistogram();
   const [measureRef, width] = useMeasuredWidth(FALLBACK_WIDTH);

@@ -71,7 +71,7 @@ export function PageHeader({
         </Inline>
       </Toolbar>
       {subtitle && (
-        <p data-shape="phrase" className={cn('mt-4 font-mono text-lg text-content-muted', shapeClass('phrase'))}>
+        <p data-shape="phrase" className={cn('mt-4 font-sans text-lg text-content-muted', shapeClass('phrase'))}>
           {subtitle}
         </p>
       )}

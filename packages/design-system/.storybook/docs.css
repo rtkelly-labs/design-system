@@ -120,7 +120,7 @@
   border: 1px solid var(--ds-border-subtle) !important;
   padding: 0.15em 0.4em !important;
   border-radius: 0 !important;
-  font-size: 0.875em !important;
+  font-size: max(0.875em, 0.8125rem) !important;
 }
 
 .sbdocs .docblock-source {
@@ -153,7 +153,7 @@
   font-family: var(--ds-font-display) !important;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  font-size: 0.75rem !important;
+  font-size: 0.8125rem !important;
   padding: 0.75rem 1rem !important;
 }
 

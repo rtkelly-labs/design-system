@@ -301,7 +301,7 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          fontFamily: 'var(--ds-font-mono)',
+          fontFamily: 'var(--ds-font-body)',
         }}
       >
         {/* Slide Counter */}
@@ -389,7 +389,7 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
             padding: '1rem 1.5rem',
             borderTop: '2px solid var(--ds-border-strong)',
             backgroundColor: 'var(--ds-surface-raised)',
-            fontFamily: 'var(--ds-font-mono)',
+            fontFamily: 'var(--ds-font-body)',
             fontSize: '0.85rem',
             lineHeight: 1.6,
             color: 'var(--ds-text-primary)',
@@ -400,7 +400,7 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
             style={{
               fontWeight: 700,
               textTransform: 'uppercase',
-              fontSize: '0.7rem',
+              fontSize: 'var(--ds-type-caption)',
               letterSpacing: '0.08em',
               color: 'var(--ds-accent-secondary)',
               marginBottom: '0.5rem',

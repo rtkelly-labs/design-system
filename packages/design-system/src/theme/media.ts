@@ -43,7 +43,7 @@ export const CSS_MEDIUM: Medium = 'web';
 /**
  * A type step. `size` and `lineHeight` travel together because pinning a font
  * size without its leading is what let a badge inherit an article's unitless
- * 1.5 — recorded in `Button.tsx` and the reason `text-[0.75rem]` appears there
+ * 1.5 — recorded in `Button.tsx` and the reason an arbitrary size appears there
  * rather than `text-xs`.
  *
  * Units are the Medium's own: CSS `rem` on `web`, frame-relative `px` on
@@ -202,7 +202,8 @@ export const MEDIA_DEFINITIONS: Readonly<Record<Medium, MediumDefinition>> = {
     unit: 'rem',
     spacing: [0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8],
     type: {
-      caption: { size: 0.75, lineHeight: 1.4 },
+      // 13px: Barlow is as tall here as Inter was at 12, and nothing people read is set smaller.
+      caption: { size: 0.8125, lineHeight: 1.4 },
       body: { size: 1, lineHeight: 1.6 },
       lead: { size: 1.125, lineHeight: 1.55 },
       title: { size: 1.5, lineHeight: 1.2 },
@@ -222,7 +223,7 @@ export const MEDIA_DEFINITIONS: Readonly<Record<Medium, MediumDefinition>> = {
     // ones `Button` already wore at each size, so its labels do not change.
     control: {
       // The gap is the step's inset less 4px: 4 / 8 / 12 / 16, `space-1` to `space-4`.
-      xs: { height: 1.75, inset: 0.5, size: 0.75, leading: 1, glyph: 0.75, gap: 0.25 },
+      xs: { height: 1.75, inset: 0.5, size: 0.8125, leading: 1, glyph: 0.75, gap: 0.25 },
       sm: { height: 2, inset: 0.75, size: 0.875, leading: 1.25, glyph: 0.875, gap: 0.5 },
       md: { height: 2.5, inset: 1, size: 1, leading: 1.5, glyph: 1, gap: 0.75 },
       lg: { height: 3, inset: 1.25, size: 1.125, leading: 1.75, glyph: 1.25, gap: 1 },

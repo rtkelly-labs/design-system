@@ -34,7 +34,7 @@ const sectionGrid = recipe({
     root: 'my-12',
     header: 'mb-12',
     heading: 'font-display text-[2rem] font-black text-content-primary',
-    description: 'mt-4 max-w-2xl font-mono text-sm leading-relaxed text-content-secondary',
+    description: 'mt-4 max-w-2xl font-sans text-sm leading-relaxed text-content-secondary',
     grid: 'grid grid-cols-1 items-stretch gap-8',
   },
   variants: {

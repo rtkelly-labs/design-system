@@ -208,7 +208,7 @@ and every inline control takes a step of it — see
 
 | Step | Height | Type | Inset | Icon square |
 |---|---|---|---|---|
-| `xs` | 28px | 12px | 8px | `icon-xs` |
+| `xs` | 28px | 13px | 8px | `icon-xs` |
 | `sm` | 32px | 14px | 12px | `icon` |
 | `md` | 40px | 16px | 16px | `icon-touch` |
 | `lg` | 48px | 18px | 20px | `icon-lg` |

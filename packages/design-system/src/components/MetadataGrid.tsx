@@ -71,7 +71,7 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
         className={cn('@container', className)}
         {...props}
       >
-        <div className="grid grid-cols-2 @md:grid-cols-4 border-2 border-edge-default strong:border-edge-strong bg-surface-base font-mono text-xs text-content-primary divide-y-2 @md:divide-y-0 @md:divide-x-2 divide-edge-default strong:divide-edge-strong [&>*:nth-child(even)]:border-l-2 [&>*:nth-child(even)]:border-edge-default strong:[&>*:nth-child(even)]:border-edge-strong @md:[&>*:nth-child(even)]:border-l-0 strong:shadow-hard-sm">
+        <div className="grid grid-cols-2 @md:grid-cols-4 border-2 border-edge-default strong:border-edge-strong bg-surface-base font-sans tabular-nums text-xs text-content-primary divide-y-2 @md:divide-y-0 @md:divide-x-2 divide-edge-default strong:divide-edge-strong [&>*:nth-child(even)]:border-l-2 [&>*:nth-child(even)]:border-edge-default strong:[&>*:nth-child(even)]:border-edge-strong @md:[&>*:nth-child(even)]:border-l-0 strong:shadow-hard-sm">
         {items ? (
           items.map((item, idx) => (
             <div
@@ -194,13 +194,13 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
                   {tags.slice(0, 3).map((tag) => (
                     <span
                       key={tag}
-                      className="px-1.5 py-0.5 text-[10px] font-bold bg-surface-sunken text-content-secondary border border-edge-subtle hover:border-accent-primary hover:text-accent-primary transition-colors"
+                      className="px-1.5 py-0.5 text-[length:var(--ds-type-caption)] font-bold bg-surface-sunken text-content-secondary border border-edge-subtle hover:border-accent-primary hover:text-accent-primary transition-colors"
                     >
                       #{tag.toUpperCase()}
                     </span>
                   ))}
                   {tags.length > 3 && (
-                    <span className="text-[10px] font-bold text-content-muted self-center">
+                    <span className="text-[length:var(--ds-type-caption)] font-bold text-content-muted self-center">
                       +{tags.length - 3}
                     </span>
                   )}
