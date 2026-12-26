@@ -83,12 +83,6 @@ function Sheet({ n, head, children }: { n: number; head: string; children: React
   );
 }
 
-/**
- * Controls and small marks whose cells are short and narrow: more cells per row, so a plate of nine
- * states is a few rows rather than nine half-empty ones. Cells run state-major, sketch then midnight,
- * so four columns is two states a row.
- */
-const COLUMNS: Readonly<Record<string, number>> = { Button: 4, Badge: 4, Switch: 4, Checkbox: 4, Select: 4, RadioGroup: 4, Input: 4 };
 /** Whole-page templates: their own page padding is trimmed, so the plate sizes to the content shown. */
 const FIT = new Set(['NotFoundPage', 'ServerErrorPage', 'StatusPage']);
 
@@ -112,7 +106,7 @@ function PlateBody({ block }: { block: Block }) {
   const { plate } = block;
   // Two rungs next to each other for a `side` plate; one cell a row for a `stack` plate. A block
   // with a single rung has no twin to sit beside, so a `side` plate's states take the columns.
-  const columns = COLUMNS[plate.component] ?? (plate.layout === 'side' ? 2 : 1);
+  const columns = plate.layout === 'side' ? 2 : 1;
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-end justify-between gap-4 border-b border-edge-default pb-2">

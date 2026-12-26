@@ -16,12 +16,12 @@
 import type { ReactNode } from 'react';
 import type { ThemeLevel } from '../../design-system/src/index';
 
+import * as BadgeStories from '../../design-system/src/stories/Badge.stories';
 import * as ButtonGroupStories from '../../design-system/src/stories/ButtonGroup.stories';
 import * as CardStories from '../../design-system/src/stories/Card.stories';
 import * as StatCardStories from '../../design-system/src/stories/StatCard.stories';
 import * as DataTableStories from '../../design-system/src/stories/DataTable.stories';
 import * as SparklineStories from '../../design-system/src/stories/Sparkline.stories';
-import * as InputStories from '../../design-system/src/stories/Input.stories';
 import * as FlowDiagramStories from '../../design-system/src/stories/FlowDiagram.stories';
 import * as TimelineStories from '../../design-system/src/stories/Timeline.stories';
 import * as TabsStories from '../../design-system/src/stories/Tabs.stories';
@@ -158,7 +158,7 @@ import { TokenTable } from '../../design-system/src/components/docs/figures/Toke
 import { Decision, Option } from '../../design-system/src/components/docs/figures/Decision';
 import { TermGrid, Term } from '../../design-system/src/components/docs/figures/TermGrid';
 import { TreeDiagram, Node } from '../../design-system/src/components/docs/figures/TreeDiagram';
-import { badgeStates, buttonStates, checkboxStates, inputStates, radioGroupStates, selectStates, switchStates } from './compendium.states';
+import { buttonStates, checkboxStates, inputStates, radioGroupStates, selectStates, switchStates } from './compendium.states';
 import { ReportDocument, ReportSection } from '../../design-system/src/components/ReportDocument';
 import { DrawingSheet } from '../../design-system/src/components/docs/figures/DrawingSheet';
 import { ReviewReportPage } from '../../design-system/src/components/review/ReviewReportPage';
@@ -329,7 +329,7 @@ function BackgroundCatalogue() {
 
 export const PLATES: readonly PlateSpec[] = [
   { component: 'TypeSpecimen', group: 'Foundations', height: 230, layout: 'side', states: fromStories(TypeSpecimenStories, ['Sets', 'InUse']) },
-  { component: 'Button', group: 'Primitives', height: 109, layout: 'side', states: buttonStates() },
+  { component: 'Button', group: 'Primitives', height: 126, layout: 'side', states: buttonStates() },
   { component: 'ButtonGroup', group: 'Primitives', height: 30, layout: 'side', states: fromStories(ButtonGroupStories, ['Default']) },
   // The composition layer (ADR 0012). Heights measured in print: 28.55, 49.28 and 29.34mm.
   { component: 'Inline', group: 'Layout', height: 30, layout: 'side', states: fromStories(InlineStories, ['Default']) },
@@ -337,7 +337,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'Toolbar', group: 'Layout', height: 31, layout: 'side', states: fromStories(ToolbarStories, ['Default']) },
   { component: 'FieldAction', group: 'Layout', height: 45, layout: 'side', states: fromStories(FieldActionStories, ['Default']) },
   { component: 'InlineAction', group: 'Primitives', height: 21, layout: 'side', states: fromStories(InlineActionStories, ['Tones']) },
-  { component: 'Badge', group: 'Primitives', height: 80, layout: 'side', states: badgeStates() },
+  { component: 'Badge', group: 'Primitives', height: 40, layout: 'side', states: fromStories(BadgeStories, ['Emphasis', 'Intent']) },
   { component: 'Card', group: 'Primitives', height: 61, layout: 'side', states: fromStories(CardStories, ['FullCard']) },
 
   { component: 'StatCard', group: 'Data display', height: 81, layout: 'side', states: fromStories(StatCardStories, ['SystemHealth', 'ComputeLatency']) },
@@ -389,8 +389,8 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'DataTable', group: 'Data display', height: 109, layout: 'stack', states: fromStories(DataTableStories, ['Default']) },
   { component: 'Sparkline', group: 'Data display', height: 42, layout: 'side', states: fromStories(SparklineStories, ['PrimaryTrend', 'DangerLatencySpike']) },
 
-  { component: 'Input', group: 'Forms', height: 98, layout: 'side', states: [...inputStates(), ...fromStories(InputStories, ['TextAreaStory'])] },
-  { component: 'Checkbox', group: 'Forms', height: 68, layout: 'side', states: checkboxStates() },
+  { component: 'Input', group: 'Forms', height: 113, layout: 'side', states: inputStates() },
+  { component: 'Checkbox', group: 'Forms', height: 67, layout: 'side', states: checkboxStates() },
 
   { component: 'FlowDiagram', group: 'Figures', height: 98, layout: 'side', states: [...fromStories(FlowDiagramStories, ['OptimisticUi']), mdxState('mdx-items', () => (<FigureFrame title="MDX ITEMS"><FlowDiagram><Path>write → review → ship</Path><Path>hotfix → ship</Path></FlowDiagram></FigureFrame>))] },
   { component: 'Timeline', group: 'Figures', height: 106, layout: 'side', states: [...fromStories(TimelineStories, ['Shipped']), mdxState('mdx-items', () => (<FigureFrame title="MDX ITEMS"><Timeline><Event date="Mar 12" state="done">CLI copies the files</Event><Event date="Mar 18" state="now">Launch</Event></Timeline></FigureFrame>))] },
@@ -437,9 +437,9 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'TableOfContents', group: 'Navigation', height: 51, layout: 'side', states: fromStories(TableOfContentsStories, ['Default']) },
   { component: 'DocPager', group: 'Navigation', height: 84, layout: 'stack', states: fromStories(DocPagerStories, ['Both']) },
   { component: 'SegmentedControl', group: 'Forms', height: 42, layout: 'side', states: fromStories(SegmentedControlStories, ['Default', 'HiddenLabel']) },
-  { component: 'Switch', group: 'Forms', height: 70, layout: 'side', states: switchStates() },
-  { component: 'RadioGroup', group: 'Forms', height: 68, layout: 'side', states: radioGroupStates() },
-  { component: 'Select', group: 'Forms', height: 59, layout: 'side', states: selectStates() },
+  { component: 'Switch', group: 'Forms', height: 47, layout: 'side', states: switchStates() },
+  { component: 'RadioGroup', group: 'Forms', height: 69, layout: 'side', states: radioGroupStates() },
+  { component: 'Select', group: 'Forms', height: 71, layout: 'side', states: selectStates() },
   { component: 'Fieldset', group: 'Forms', height: 44, layout: 'side', states: fromStories(FieldsetStories, ['CheckboxSet']) },
   { component: 'ErrorSummary', group: 'Forms', height: 97, layout: 'side', states: fromStories(ErrorSummaryStories, ['Default']) },
   { component: 'Progress', clips: 'the fill is clipped by its track', group: 'Feedback', height: 24, layout: 'side', states: fromStories(ProgressStories, ['Determinate']) },
