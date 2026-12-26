@@ -1,7 +1,7 @@
 'use client';
 
 import { Collapsible } from '@base-ui/react/collapsible';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDownIcon, ChevronRightIcon } from '../icons';
 import { Children, cloneElement, forwardRef, isValidElement, useId, useMemo, useRef, useState, type HTMLAttributes, type ReactElement, type ReactNode } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
@@ -195,7 +195,7 @@ export const ToolCall = forwardRef<HTMLDivElement, ToolCallProps>(function ToolC
        */}
       <Collapsible.Trigger data-slot="tool-call-trigger" className={styles.trigger()}>
         <span aria-hidden="true" data-slot="tool-call-chevron" className={styles.chevron()}>
-          {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+          {isOpen ? <ChevronDownIcon size="sm" /> : <ChevronRightIcon size="sm" />}
         </span>
         <span data-slot="tool-call-name" className={styles.name()}>{name}</span>
         <span data-slot="tool-call-summary" className={styles.summary()}>{status === 'error' && error && !isOpen ? error : summary}</span>
@@ -301,7 +301,7 @@ export const ToolCallGroup = forwardRef<HTMLDivElement, ToolCallGroupProps>(func
   return (
     <div ref={ref} data-slot="tool-call-group" {...props} className={styles.root({ className })}>
       <button type="button" aria-expanded={isOpen} aria-controls={listId} onClick={() => setOpen(!isOpen)} data-slot="tool-call-group-trigger" className={styles.trigger()}>
-        <span aria-hidden="true">{isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}</span>
+        <span aria-hidden="true">{isOpen ? <ChevronDownIcon size="sm" /> : <ChevronRightIcon size="sm" />}</span>
         {summary.running ? <Spinner size="sm" label="" aria-hidden="true" /> : null}
         <span>{summary.count} tool {summary.count === 1 ? 'call' : 'calls'}</span>
         <span data-slot="tool-call-group-meta" className={styles.meta()}>{summary.running ? `${summary.running} running` : formatTraceDuration(summary.total)}</span>

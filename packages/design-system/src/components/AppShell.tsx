@@ -2,7 +2,7 @@
 
 import { createContext, forwardRef, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ElementType, HTMLAttributes, ReactNode } from 'react';
-import { Menu as MenuIcon } from 'lucide-react';
+import { MenuIcon } from '../icons';
 import { useControllableState } from '../hooks/useControllableState';
 import { recipe } from '../lib/recipe';
 import { shapeClass } from '../lib/shape';
@@ -286,7 +286,7 @@ export interface AppNavItem {
   href?: string;
   /**
    * A component, not a rendered element — `LayoutDashboard`, never
-   * `<LayoutDashboard />` — matching `StatCard` and `PageHeader`.
+   * `<DashboardIcon />` — matching `StatCard` and `PageHeader`.
    */
   icon?: ElementType<{ className?: string }>;
   /** Trailing content: a count, a `Badge`. */
@@ -497,7 +497,7 @@ export const AppTopbar = forwardRef<HTMLElement, AppTopbarProps>(function AppTop
           className={styles.toggle()}
           onClick={() => context.setSidebarOpen(true)}
         >
-          <MenuIcon className="h-5 w-5" aria-hidden="true" />
+          <MenuIcon size="md" />
         </Button>
       )}
       <div data-slot="app-topbar-lead" className={styles.lead()}>{children}</div>

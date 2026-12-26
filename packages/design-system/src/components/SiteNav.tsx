@@ -3,7 +3,7 @@
 import { forwardRef, useMemo } from 'react';
 import type { AnchorHTMLAttributes, HTMLAttributes, MouseEvent, ReactNode, Ref } from 'react';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDownIcon } from '../icons';
 import { cn, recipe } from '../lib/recipe';
 import { SiteLink } from './LinkProvider';
 import { Menu } from './Menu';
@@ -194,7 +194,7 @@ export const SiteNavItem = forwardRef<HTMLAnchorElement | HTMLButtonElement, Sit
                 className={styles.trigger({ class: className })}
               >
                 {label}
-                <ChevronDown size={14} strokeWidth={3} aria-hidden="true" />
+                <ChevronDownIcon size="sm" />
               </button>
             }
           >

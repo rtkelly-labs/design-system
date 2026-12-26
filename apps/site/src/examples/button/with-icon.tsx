@@ -1,20 +1,19 @@
 'use client';
 
-import { Download, GitBranch, Rocket } from 'lucide-react';
-import { Button } from '@rtkelly-labs/design-system';
+import { Button, DownloadIcon, GitBranchIcon, RocketIcon } from '@rtkelly-labs/design-system';
 
 export default function ButtonWithIcon() {
   return (
     <div className="flex flex-wrap items-center gap-4">
       <Button variant="primary">
-        <Rocket size={18} aria-hidden="true" /> Promote
+        <RocketIcon size="md" /> Promote
       </Button>
       <Button variant="secondary">
-        <GitBranch size={18} aria-hidden="true" /> New branch
+        <GitBranchIcon size="md" /> New branch
       </Button>
       {/* Icon-only: the label moves to aria-label, since there is no text. */}
       <Button size="icon" aria-label="Download build log">
-        <Download size={16} aria-hidden="true" />
+        <DownloadIcon size="sm" />
       </Button>
     </div>
   );

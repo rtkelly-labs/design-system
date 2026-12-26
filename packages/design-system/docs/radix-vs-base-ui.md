@@ -259,7 +259,7 @@ own, before there is a wrapper to argue about.
   kind: 'runtime',
   why: 'Headless primitives — focus management, ARIA wiring and collision-aware '
      + 'positioning we will not hand-roll. Runtime rather than peer so a consumer '
-     + 'gets working components without opting in, matching lucide-react. Reachable '
+     + 'gets working components without opting in. Reachable '
      + 'only through the wrapper in each component and never re-exported, so its '
      + 'types stay out of the published .d.ts and a major is not a breaking change '
      + 'for consumers.',

@@ -3,7 +3,7 @@
 import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactElement, ReactNode } from 'react';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
-import { Check } from 'lucide-react';
+import { CheckIcon } from '../icons';
 import { cn, recipe } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
 import { floatingSurface, floatingParts } from './floatingSurface';
@@ -257,7 +257,7 @@ export const MenuRadioItem = forwardRef<HTMLDivElement, MenuRadioItemProps>(
             chosen; only the mark inside it mounts and unmounts. */}
         <span aria-hidden="true" className={parts.indicator()}>
           <BaseMenu.RadioItemIndicator data-slot="menu-radio-indicator">
-            <Check size={14} strokeWidth={3} />
+            <CheckIcon size="sm" />
           </BaseMenu.RadioItemIndicator>
         </span>
         {children}

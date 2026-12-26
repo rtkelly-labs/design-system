@@ -21,7 +21,7 @@ import { Slide } from '../slides/Slide';
 import { LoremIpsumPost } from '../blog/LoremIpsumPost';
 import { useTheme } from '../ThemeProvider';
 import { LEVELS } from '../../theme/levels';
-import { Activity, ShieldCheck, Cpu, DollarSign, Layers, Search, ShoppingBag } from 'lucide-react';
+import { ActivityIcon, CpuIcon, DollarIcon, LayersIcon, SearchIcon, ShieldCheckIcon, ShoppingBagIcon } from '../../icons';
 
 interface UserRecord {
   id: string;
@@ -187,10 +187,10 @@ export const DesignSandbox: React.FC = () => {
 
           {/* KPI Stat Cards Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <StatCard title="System health" value="99.98%" change="+0.04%" changeType="positive" icon={Activity} accent="primary" subtitle="42 Nodes Healthy" />
-            <StatCard title="Compute latency" value="14.2 ms" change="-3.1 ms" changeType="positive" icon={Cpu} accent="tertiary" subtitle="Sub-20ms SLA MET" />
-            <StatCard title="Security audit" value="100%" change="PASSED" changeType="positive" icon={ShieldCheck} accent="success" subtitle="0 Critical Alerts" />
-            <StatCard title="Est. cloud cost" value="$2,410" change="+$120" changeType="negative" icon={DollarSign} accent="secondary" subtitle="Monthly Budget" />
+            <StatCard title="System health" value="99.98%" change="+0.04%" changeType="positive" icon={ActivityIcon} accent="primary" subtitle="42 Nodes Healthy" />
+            <StatCard title="Compute latency" value="14.2 ms" change="-3.1 ms" changeType="positive" icon={CpuIcon} accent="tertiary" subtitle="Sub-20ms SLA MET" />
+            <StatCard title="Security audit" value="100%" change="PASSED" changeType="positive" icon={ShieldCheckIcon} accent="success" subtitle="0 Critical Alerts" />
+            <StatCard title="Est. cloud cost" value="$2,410" change="+$120" changeType="negative" icon={DollarIcon} accent="secondary" subtitle="Monthly Budget" />
           </div>
 
           {/* Data Table */}
@@ -223,7 +223,7 @@ export const DesignSandbox: React.FC = () => {
       {/* Tab 3: E-Commerce & Product Showcase */}
       {activeTab === 'ecommerce' && (
         <div className="flex flex-col gap-6">
-          <PageHeader title="Brutalist hardware gear" subtitle="High-performance developer gear & edge modules" accent="tertiary" icon={ShoppingBag} />
+          <PageHeader title="Brutalist hardware gear" subtitle="High-performance developer gear & edge modules" accent="tertiary" icon={ShoppingBagIcon} />
 
           <div className="flex gap-2 flex-wrap mb-4">
             <Tag text="ALL GEAR" accent="tertiary" />

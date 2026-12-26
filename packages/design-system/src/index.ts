@@ -186,6 +186,8 @@ export * from './components/marketing/CTASection';
 // a live region and a lifetime (#243).
 export * from './components/Toast';
 
+// Every interface icon, and the way to draw one Material does not have (DESIGN.md §6).
+export * from './icons';
 export * from './components/NerdIcon';
 export * from './components/SocialIcon';
 export * from './components/Glyph';

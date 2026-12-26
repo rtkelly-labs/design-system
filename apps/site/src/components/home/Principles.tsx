@@ -1,9 +1,5 @@
-'use client';
+import { ContrastIcon, Feature, FeatureGrid, LayersIcon, PaletteIcon, PointerIcon, SquareIcon } from '@rtkelly-labs/design-system';
 
-import { Contrast, Layers, MousePointerClick, Palette, Square } from 'lucide-react';
-import { Feature, FeatureGrid } from '@rtkelly-labs/design-system';
-
-/** Icons are client-side here only because lucide-react ships a context provider. */
 export function Principles() {
   return (
     <FeatureGrid
@@ -12,21 +8,21 @@ export function Principles() {
       columns={3}
       align="start"
     >
-      <Feature title="Zero radius" icon={<Square aria-hidden="true" />} accent="primary">
+      <Feature title="Zero radius" icon={<SquareIcon />} accent="primary">
         A token, not a reset. Tailwind&apos;s whole radius scale is redefined to zero, so <code>rounded-lg</code> is square in your
         markup too.
       </Feature>
-      <Feature title="Roles, not hues" icon={<Palette aria-hidden="true" />} accent="secondary">
+      <Feature title="Roles, not hues" icon={<PaletteIcon />} accent="secondary">
         Components ask for <code>surface.raised</code> or <code>intent.danger</code>. A hue name in component code fails the build, with a
         budget of zero.
       </Feature>
-      <Feature title="Two levels" icon={<Layers aria-hidden="true" />} accent="tertiary">
+      <Feature title="Two levels" icon={<LayersIcon />} accent="tertiary">
         Midnight and sketch are drawn separately. Neither is the other inverted, and both are tested on every change.
       </Feature>
-      <Feature title="Contrast as arithmetic" icon={<Contrast aria-hidden="true" />} accent="info">
+      <Feature title="Contrast as arithmetic" icon={<ContrastIcon />} accent="info">
         260 role pairs, checked as numbers on every build. If the check fails, the colour is wrong, not the check.
       </Feature>
-      <Feature title="One focus model" icon={<MousePointerClick aria-hidden="true" />} accent="success">
+      <Feature title="One focus model" icon={<PointerIcon />} accent="success">
         Dialogs, menus, selects and tooltips all come from Base UI. No second library brings its own focus trap.
       </Feature>
     </FeatureGrid>

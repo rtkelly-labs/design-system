@@ -327,7 +327,7 @@ function BackgroundCatalogue() {
 
 export const PLATES: readonly PlateSpec[] = [
   { component: 'TypeSpecimen', group: 'Foundations', height: 230, layout: 'side', states: fromStories(TypeSpecimenStories, ['Sets', 'InUse']) },
-  { component: 'Button', group: 'Primitives', height: 109, layout: 'side', states: buttonStates() },
+  { component: 'Button', group: 'Primitives', height: 84, layout: 'side', states: buttonStates() },
   { component: 'ButtonGroup', group: 'Primitives', height: 30, layout: 'side', states: fromStories(ButtonGroupStories, ['Default']) },
   // The composition layer (ADR 0012). Heights measured in print: 28.55, 49.28 and 29.34mm.
   { component: 'Inline', group: 'Layout', height: 30, layout: 'side', states: fromStories(InlineStories, ['Default']) },

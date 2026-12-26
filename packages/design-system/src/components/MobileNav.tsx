@@ -2,7 +2,7 @@
 
 import { forwardRef, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
-import { Menu as MenuIcon } from 'lucide-react';
+import { MenuIcon } from '../icons';
 import { useControllableState } from '../hooks/useControllableState';
 import { cn } from '../lib/recipe';
 import { Button } from './Button';
@@ -141,7 +141,7 @@ export const MobileNav = forwardRef<HTMLDivElement, MobileNavProps>(function Mob
         aria-expanded={drawerOpen}
         onClick={() => setOpen(true)}
       >
-        <MenuIcon size={16} strokeWidth={3} aria-hidden="true" />
+        <MenuIcon size="sm" />
         {triggerLabel}
       </Button>
       <Drawer

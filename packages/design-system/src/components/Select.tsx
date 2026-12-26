@@ -2,7 +2,7 @@
 
 import { forwardRef, useId } from 'react';
 import type { HTMLAttributes, KeyboardEvent, Ref } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { CheckIcon, ChevronDownIcon } from '../icons';
 import { Field as BaseField } from '@base-ui/react/field';
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { recipe } from '../lib/recipe';
@@ -95,7 +95,7 @@ const list = recipe({
       + 'data-[highlighted]:bg-[var(--field-accent)] data-[highlighted]:text-content-inverse '
       + 'data-[selected]:font-bold '
       + 'data-[disabled]:cursor-not-allowed data-[disabled]:text-content-muted',
-    mark: 'w-3 shrink-0 text-[var(--field-accent)] group-data-[highlighted]:text-content-inverse',
+    mark: 'w-[1.25em] shrink-0 text-[var(--field-accent)] group-data-[highlighted]:text-content-inverse',
     empty: 'px-3 py-2 text-content-muted',
   },
 });
@@ -300,7 +300,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
         >
           <BaseSelect.Value data-slot="select-value" placeholder={placeholder} className={styles.value()} />
           <BaseSelect.Icon data-slot="select-icon" className={styles.icon()}>
-            <ChevronDown strokeWidth={2.5} className={GLYPH[step]} />
+            <ChevronDownIcon className={GLYPH[step]} />
           </BaseSelect.Icon>
         </BaseSelect.Trigger>
         <BaseSelect.Portal>
@@ -332,7 +332,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
                     className={styles.item()}
                   >
                     <span aria-hidden="true" className={styles.mark()}>
-                      <BaseSelect.ItemIndicator>&gt;</BaseSelect.ItemIndicator>
+                      <BaseSelect.ItemIndicator><CheckIcon /></BaseSelect.ItemIndicator>
                     </span>
                     <BaseSelect.ItemText data-slot="select-item-text">{opt.label}</BaseSelect.ItemText>
                   </BaseSelect.Item>

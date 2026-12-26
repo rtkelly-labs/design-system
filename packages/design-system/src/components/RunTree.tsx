@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDownIcon, ChevronRightIcon } from '../icons';
 import { forwardRef, useMemo, type HTMLAttributes, type KeyboardEvent } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
 import { nearestShown, useRovingFocus } from '../hooks/useRovingFocus';
@@ -25,7 +25,7 @@ const runTree = recipe({
     row: 'grid cursor-pointer grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 border-l-2 border-transparent px-3 py-1.5 hover:bg-surface-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
     who: 'flex min-w-0 items-center gap-1.5',
     guide: 'h-8 w-3 flex-none border-l-2 border-edge-subtle',
-    toggle: 'w-3.5 flex-none text-content-muted',
+    toggle: 'w-4 flex-none text-content-muted',
     label: 'flex min-w-0 flex-col',
     name: 'font-semibold',
     model: 'font-mono text-xs text-content-muted',
@@ -223,7 +223,7 @@ export const RunTree = forwardRef<HTMLDivElement, RunTreeProps>(function RunTree
                     <span key={index} aria-hidden="true" data-slot="run-tree-guide" className={styles.guide()} />
                   ))}
                   <span aria-hidden="true" data-slot="run-tree-toggle" className={styles.toggle()}>
-                    {hasChildren ? open ? <ChevronDown size={14} /> : <ChevronRight size={14} /> : null}
+                    {hasChildren ? open ? <ChevronDownIcon size="sm" /> : <ChevronRightIcon size="sm" /> : null}
                   </span>
                   <span data-slot="run-tree-label" className={styles.label()}>
                     <span>

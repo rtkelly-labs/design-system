@@ -35,8 +35,8 @@ export const HEAVY = [
 
 /** Consumer import sets, each with the packages it must not reach. */
 export const CASES = [
-  { name: 'tokens', imports: ['LEVELS', 'isThemeLevel'], forbid: [...HEAVY, 'tailwind-variants', 'lucide-react'] },
-  { name: 'button', imports: ['Button'], forbid: [...HEAVY, 'lucide-react'] },
+  { name: 'tokens', imports: ['LEVELS', 'isThemeLevel'], forbid: [...HEAVY, 'tailwind-variants'] },
+  { name: 'button', imports: ['Button'], forbid: [...HEAVY] },
   {
     name: 'select',
     imports: ['Select'],

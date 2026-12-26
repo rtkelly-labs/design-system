@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, ChevronRight, Diamond, Hand, MessageSquareText, Workflow, Wrench, type LucideIcon } from 'lucide-react';
+import { ChevronDownIcon, ChevronRightIcon, DiamondIcon, HandIcon, type Icon, MessageTextIcon, WorkflowIcon, WrenchIcon } from '../icons';
 import { forwardRef, useId, useMemo, type HTMLAttributes, type KeyboardEvent } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
 import { nearestShown, useRovingFocus } from '../hooks/useRovingFocus';
@@ -30,7 +30,7 @@ const traceWaterfall = recipe({
     row: 'grid cursor-pointer grid-cols-[minmax(8rem,16rem)_minmax(0,1fr)_4.5rem] items-center gap-3 border-l-2 border-transparent px-1 py-0.5 hover:bg-surface-sunken',
     label: 'flex min-w-0 items-center gap-1',
     guide: 'h-[1.5em] w-3 shrink-0 border-l border-edge-subtle',
-    toggle: 'w-3 shrink-0 select-none text-center text-content-muted',
+    toggle: 'w-[1.25em] shrink-0 select-none text-center text-content-muted',
     name: 'truncate font-mono',
     bar: 'h-3 w-full overflow-visible',
     duration: 'text-right tabular-nums text-content-secondary',
@@ -75,17 +75,17 @@ function waitingOnPerson(span: TraceSpan): boolean {
   return span.agentKind === 'decision' && span.inFlight;
 }
 
-const AGENT_KIND: Record<TraceAgentKind, { icon: LucideIcon; word: string }> = {
-  agent: { icon: Workflow, word: 'agent' },
-  llm: { icon: MessageSquareText, word: 'model call' },
-  tool: { icon: Wrench, word: 'tool call' },
-  decision: { icon: Hand, word: 'decision' },
+const AGENT_KIND: Record<TraceAgentKind, { icon: Icon; word: string }> = {
+  agent: { icon: WorkflowIcon, word: 'agent' },
+  llm: { icon: MessageTextIcon, word: 'model call' },
+  tool: { icon: WrenchIcon, word: 'tool call' },
+  decision: { icon: HandIcon, word: 'decision' },
 };
 
 /** The glyph for what a span is. Decorative: the row's name says it in words. */
 function AgentKindIcon({ kind, className }: { kind: TraceAgentKind; className: string }) {
   const Icon = AGENT_KIND[kind].icon;
-  return <Icon aria-hidden="true" size={12} data-part="agent-kind" className={className} />;
+  return <Icon data-part="agent-kind" className={className} />;
 }
 
 /** What a screen reader hears for one row — the bar's geometry, said in words. */
@@ -307,8 +307,8 @@ export const TraceWaterfall = forwardRef<HTMLDivElement, TraceWaterfallProps>(fu
             >
               <span className={styles.label()}>
                 {Array.from({ length: span.depth }, (_, index) => <span key={index} aria-hidden="true" className={styles.guide()} />)}
-                <span aria-hidden="true" data-part="toggle" className={styles.toggle()}>{hasChildren ? (open ? <ChevronDown size={12} className="inline-block" /> : <ChevronRight size={12} className="inline-block" />) : null}</span>
-                {span.critical ? <Diamond aria-hidden="true" size={10} className="shrink-0 fill-current text-accent-primary" /> : null}
+                <span aria-hidden="true" data-part="toggle" className={styles.toggle()}>{hasChildren ? (open ? <ChevronDownIcon /> : <ChevronRightIcon />) : null}</span>
+                {span.critical ? <DiamondIcon className="fill-current text-accent-primary" /> : null}
                 {agentic && span.agentKind ? <AgentKindIcon kind={span.agentKind} className={styles.kind()} /> : null}
                 <span className={styles.name({ critical: span.critical })} title={`${span.name} · ${span.model ?? span.service}`}>{span.name}</span>
                 {span.slowest ? <span aria-hidden="true" data-part="mark" className={styles.mark()}>slowest</span> : null}

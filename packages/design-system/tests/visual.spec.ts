@@ -342,6 +342,8 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-feedback-freshnessindicator--fresh', snapshot: 'freshnessindicator-fresh.png' },
   { id: 'components-data-idchip--in-table', snapshot: 'idchip-in-table.png' },
   { id: 'saas-observabilityconsole--checkout-incident', snapshot: 'observabilityconsole-checkout-incident.png', fullPage: true },
+  // Baseline to be generated with `/update-snapshots` on the PR.
+  { id: 'components-icons-icons--all', snapshot: 'icons-all.png' },
   { id: 'components-icons-socialicon--brand-marks', snapshot: 'socialicon-brand-marks.png' },
 
   // System feedback. Each row is the state that rots unseen — a loading card

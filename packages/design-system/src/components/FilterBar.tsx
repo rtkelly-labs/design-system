@@ -3,6 +3,7 @@
 import { forwardRef, useId, useRef, useState } from 'react';
 import type { ChangeEvent, HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
 import { Field as BaseField } from '@base-ui/react/field';
+import { CloseIcon } from '../icons';
 import { useControllableState } from '../hooks/useControllableState';
 import { recipe } from '../lib/recipe';
 import { FREE_TEXT_KEY, describeFilter, formatFilter, sameFilter, tryParseFilter } from '../lib/filters';
@@ -245,7 +246,7 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(function Fil
                     onClick={() => remove(index)}
                     className={styles.chipRemove()}
                   >
-                    <span aria-hidden="true">×</span>
+                    <CloseIcon />
                   </button>
                 </li>
               );

@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Lock } from 'lucide-react';
+import { ArrowRightIcon, CheckIcon, LockIcon } from '../icons';
 import { type CSSProperties, forwardRef, type HTMLAttributes } from 'react';
 import { cn } from '../lib/recipe';
 
@@ -178,9 +178,9 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
                     )}
                   >
                     {isCompleted ? (
-                      <Check size={14} strokeWidth={3} />
+                      <CheckIcon size="sm" />
                     ) : isUpcoming ? (
-                      <Lock size={12} strokeWidth={2} />
+                      <LockIcon />
                     ) : (
                       item.number
                     )}
@@ -221,10 +221,9 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
                     </span>
                   )}
                   {item.href ? (
-                    <ArrowRight
-                      size={14}
-                      className="text-content-muted group-hover:text-accent-primary group-hover:translate-x-0.5 transition-all"
-                    />
+                    <ArrowRightIcon size="sm"
+ 
+ className="text-content-muted group-hover:text-accent-primary group-hover:translate-x-0.5 transition-all" />
                   ) : (
                     <span className="text-[length:var(--ds-type-caption)] text-content-muted font-bold">
                       Coming soon

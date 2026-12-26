@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { BookOpen, Contrast, GitBranch, Layers, Package, ShieldCheck, Ruler, Terminal, Zap } from 'lucide-react';
+import { BoltIcon, BookIcon, ContrastIcon, GitBranchIcon, LayersIcon, PackageIcon, RulerIcon, ShieldCheckIcon, TerminalIcon } from '../../icons';
 import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
 import { LinkProvider } from '../../components/LinkProvider';
@@ -58,19 +58,19 @@ export interface CtaFixture {
 export const launchFeatures: readonly FeatureFixture[] = [
   {
     title: 'Audited contrast',
-    icon: <Contrast size={28} />,
+    icon: <ContrastIcon size="xl" />,
     accent: 'primary',
     body: 'Every role pair on every level measured as arithmetic before it ships, not eyeballed after.',
   },
   {
     title: 'Two levels, one API',
-    icon: <Layers size={28} />,
+    icon: <LayersIcon size="xl" />,
     accent: 'tertiary',
     body: 'A dark and a light level authored independently, addressed by the same role names.',
   },
   {
     title: 'Exports everywhere',
-    icon: <Package size={28} />,
+    icon: <PackageIcon size="xl" />,
     accent: 'secondary',
     body: 'Tokens as CSS, DTCG JSON and terminal schemes, generated from one source.',
   },
@@ -123,25 +123,25 @@ export const launchCta: CtaFixture = {
 export const projectPrinciples: readonly FeatureFixture[] = [
   {
     title: 'Roles, not hues',
-    icon: <Ruler size={28} />,
+    icon: <RulerIcon size="xl" />,
     accent: 'primary',
     body: 'Components ask for a job — surface, accent, danger — never a colour.',
   },
   {
     title: 'Gated',
-    icon: <ShieldCheck size={28} />,
+    icon: <ShieldCheckIcon size="xl" />,
     accent: 'success',
     body: 'Contrast, bundle size and the public API are all checked on every change.',
   },
   {
     title: 'One primitive layer',
-    icon: <GitBranch size={28} />,
+    icon: <GitBranchIcon size="xl" />,
     accent: 'tertiary',
     body: 'Focus, popups and keyboard handling come from a single library.',
   },
   {
     title: 'Fast',
-    icon: <Zap size={28} />,
+    icon: <BoltIcon size="xl" />,
     accent: 'secondary',
     body: 'Tree-shakeable exports and no runtime theme engine.',
   },
@@ -151,13 +151,13 @@ export const projectPrinciples: readonly FeatureFixture[] = [
 export const projectContents: readonly FeatureFixture[] = [
   {
     title: 'Components',
-    icon: <BookOpen size={28} />,
+    icon: <BookIcon size="xl" />,
     accent: 'primary',
     body: 'Layouts, controls, charts and the site chrome, each documented with its own page.',
   },
   {
     title: 'Terminal themes',
-    icon: <Terminal size={28} />,
+    icon: <TerminalIcon size="xl" />,
     accent: 'tertiary',
     body: 'The same palette for iTerm, Ghostty, Alacritty and Windows Terminal.',
   },

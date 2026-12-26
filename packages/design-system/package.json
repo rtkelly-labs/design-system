@@ -31,6 +31,7 @@
     "CHANGELOG.md",
     "README.md",
     "LICENSE",
+    "LICENSE-material-symbols",
     "skills",
     "!skills/_artifacts"
   ],
@@ -42,6 +43,7 @@
   },
   "scripts": {
     "build": "pnpm tokens:build && tsup",
+    "icons:build": "node scripts/build-icons.mjs",
     "tokens:build": "node scripts/build-tokens.mjs",
     "tokens:check": "node scripts/build-tokens.mjs --check",
     "tokens:design": "node scripts/build-design-tokens.mjs",
@@ -164,7 +166,6 @@
     "@visx/scale": "^4.0.0",
     "@visx/shape": "^4.0.0",
     "@visx/tooltip": "^4.0.0",
-    "lucide-react": "^1.28.0",
     "tailwind-variants": "^3.3.1"
   },
   "devDependencies": {

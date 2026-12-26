@@ -27,7 +27,7 @@
  *     expression, or an `onX` bound to a function declared in the module —
  *     because functions do not cross the server/client boundary;
  *   - takes a value from a package that renders with hooks and ships no
- *     directive of its own (`CLIENT_PACKAGES`). Base UI and lucide mark their
+ *     directive of its own (`CLIENT_PACKAGES`). Base UI marks its
  *     own modules, so rendering them does not make a module client.
  *
  * Everything else stays a server module. Over-marking is safe but gives away

@@ -35,6 +35,27 @@ import { Button, DataTable, ThemeProvider } from '@rtkelly-labs/design-system';
    (table/virtual/hotkeys). Do not add Radix, shadcn, MUI, or Chakra
    alongside — focus-management collisions are the reason.
 
+## Icons
+
+Import them from the package: `CloseIcon`, `CheckIcon`, `SearchIcon`. They are Material Symbols,
+Sharp, at weight 400. Do not add another icon package and do not type `×` or `✓`. Leave `size` out
+and the icon follows its text; on its own it is `sm` 16, `md` 20, `lg` 24, `xl` 32 or `2xl` 40.
+`CloseIcon` closes, `CheckIcon` is chosen or passed, `WarningIcon` warns and `ErrorIcon` is danger.
+
+When the one you need is missing, draw it with `drawIcon(name, path)`:
+
+1. Write only the centre lines of the strokes, on a 24px grid. Weight, ends and colour are given.
+2. Whole numbers from 3 to 21. Straight lines at 0, 45 or 90 degrees. A curve is a whole circle.
+3. Draw the object with about as many lines as its neighbours, no two closer than 2px.
+4. Assert `iconProblems(path)` is empty, then render it at 16px beside `WorkflowIcon`,
+   `NetworkIcon` and `TerminalIcon`, look at the picture, and redraw it if it stands out.
+
+```tsx
+import { drawIcon } from '@rtkelly-labs/design-system';
+
+export const PlugIcon = drawIcon('Plug', 'M8 3v6M16 3v6M5 9h14v6H5zM12 15v6');
+```
+
 ## DataTable
 
 `columns` + `data` (legacy `Column<T>[]` or TanStack `ColumnDef<T>[]`), or pass

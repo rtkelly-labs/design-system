@@ -154,6 +154,7 @@ hero	Hero
 hero-actions	Hero
 hero-eyebrow	Hero
 hero-media	Hero
+icon	(shared)
 id-chip	IdChip
 id-chip-copy	IdChip
 id-chip-label	IdChip

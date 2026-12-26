@@ -3,7 +3,7 @@
 import { createContext, forwardRef, useContext, useMemo } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Toast as BaseToast } from '@base-ui/react/toast';
-import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
+import { CheckCircleIcon, CloseIcon, ErrorIcon, InfoIcon, WarningIcon } from '../icons';
 import { recipe } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
 import { Button } from './Button';
@@ -196,10 +196,10 @@ const toast = recipe({
  * tell the colours apart.
  */
 const ICON = {
-  info: Info,
-  success: CheckCircle2,
-  warning: AlertCircle,
-  danger: AlertTriangle,
+  info: InfoIcon,
+  success: CheckCircleIcon,
+  warning: WarningIcon,
+  danger: ErrorIcon,
 } as const;
 
 const ToastContext = createContext<ToastApi | null>(null);
@@ -295,7 +295,7 @@ function ToastItem({ item }: { item: BaseToast.Root.ToastObject<ToastData> }) {
         aria-label="Dismiss notification"
         className={styles.close()}
       >
-        <X className="size-5" aria-hidden="true" />
+        <CloseIcon size="md" />
       </BaseToast.Close>
     </BaseToast.Root>
   );

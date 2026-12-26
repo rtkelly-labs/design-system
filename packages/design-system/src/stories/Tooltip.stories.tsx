@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Copy, FileText, Maximize2, Trash2 } from 'lucide-react';
+import { CopyIcon, ExpandIcon, FileIcon, TrashIcon } from '../icons';
 import { Tooltip } from '../components/Tooltip';
 import { Button } from '../components/Button';
 import { cn } from '../lib/recipe';
@@ -45,7 +45,7 @@ export const OnAnIconButton: Story = {
     <Stage className="justify-center">
       <Tooltip {...args}>
         <Button aria-label="Show speaker notes" size="icon">
-          <FileText size={16} aria-hidden="true" />
+          <FileIcon size="sm" />
         </Button>
       </Tooltip>
     </Stage>
@@ -61,22 +61,22 @@ export const Sides: Story = {
     <Stage className="justify-center gap-24 py-24">
       <Tooltip content="Top" side="top" defaultOpen>
         <Button size="icon" aria-label="Copy">
-          <Copy size={16} aria-hidden="true" />
+          <CopyIcon size="sm" />
         </Button>
       </Tooltip>
       <Tooltip content="Right" side="right" defaultOpen>
         <Button size="icon" aria-label="Fullscreen">
-          <Maximize2 size={16} aria-hidden="true" />
+          <ExpandIcon size="sm" />
         </Button>
       </Tooltip>
       <Tooltip content="Bottom" side="bottom" defaultOpen>
         <Button size="icon" aria-label="Notes">
-          <FileText size={16} aria-hidden="true" />
+          <FileIcon size="sm" />
         </Button>
       </Tooltip>
       <Tooltip content="Left" side="left" defaultOpen>
         <Button size="icon" aria-label="Delete">
-          <Trash2 size={16} aria-hidden="true" />
+          <TrashIcon size="sm" />
         </Button>
       </Tooltip>
     </Stage>
@@ -93,7 +93,7 @@ export const AtTheViewportEdge: Story = {
     <Stage className="justify-end px-2">
       <Tooltip content="Copy a link to this section" side="right" defaultOpen>
         <Button size="icon" aria-label="Copy link">
-          <Copy size={16} aria-hidden="true" />
+          <CopyIcon size="sm" />
         </Button>
       </Tooltip>
     </Stage>
@@ -109,17 +109,17 @@ export const Interactive: Story = {
     <Stage>
       <Tooltip content="Copy (C)">
         <Button size="icon" aria-label="Copy">
-          <Copy size={16} aria-hidden="true" />
+          <CopyIcon size="sm" />
         </Button>
       </Tooltip>
       <Tooltip content="Fullscreen (F)">
         <Button size="icon" aria-label="Enter fullscreen">
-          <Maximize2 size={16} aria-hidden="true" />
+          <ExpandIcon size="sm" />
         </Button>
       </Tooltip>
       <Tooltip content="Delete">
         <Button size="icon" variant="danger" aria-label="Delete">
-          <Trash2 size={16} aria-hidden="true" />
+          <TrashIcon size="sm" />
         </Button>
       </Tooltip>
     </Stage>

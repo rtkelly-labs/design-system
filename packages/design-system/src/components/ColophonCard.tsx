@@ -1,4 +1,4 @@
-import { ArrowUpRight, Code2, Globe, Rss, Share2 } from 'lucide-react';
+import { ArrowUpRightIcon, CodeIcon, GlobeIcon, RssIcon, ShareIcon } from '../icons';
 import { forwardRef, type HTMLAttributes } from 'react';
 import { cn } from '../lib/recipe';
 
@@ -25,11 +25,11 @@ export interface ColophonCardProps extends HTMLAttributes<HTMLElement> {
 }
 
 const ICON_MAP = {
-  code: Code2,
-  globe: Globe,
-  share: Share2,
-  rss: Rss,
-  external: ArrowUpRight,
+  code: CodeIcon,
+  globe: GlobeIcon,
+  share: ShareIcon,
+  rss: RssIcon,
+  external: ArrowUpRightIcon,
 };
 
 /**
@@ -129,7 +129,7 @@ export const ColophonCard = forwardRef<HTMLElement, ColophonCardProps>(
                 className="flex flex-wrap gap-2 pt-2"
               >
                 {links.map((link) => {
-                  const Icon = link.icon ? ICON_MAP[link.icon] : ArrowUpRight;
+                  const Icon = link.icon ? ICON_MAP[link.icon] : ArrowUpRightIcon;
                   return (
                     <a
                       key={link.label}
@@ -138,7 +138,7 @@ export const ColophonCard = forwardRef<HTMLElement, ColophonCardProps>(
                       rel="noopener noreferrer"
                       className="group inline-flex items-center gap-1.5 px-3 py-1.5 border border-edge-default bg-surface-raised text-xs font-bold text-content-primary hover:bg-surface-overlay hover:text-content-inverse hover:border-edge-strong transition-all strong:shadow-hard-sm hover:-translate-x-0.5 hover:-translate-y-0.5"
                     >
-                      <Icon size={12} className="group-hover:stroke-[2.5]" />
+                      <Icon />
                       <span>{link.label}</span>
                     </a>
                   );

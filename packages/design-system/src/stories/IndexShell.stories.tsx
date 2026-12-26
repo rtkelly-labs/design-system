@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { userEvent, within } from 'storybook/test';
-import { ChartColumn, Droplet, Inbox, Layers, Printer, ReceiptText, Stamp, Truck } from 'lucide-react';
+import { ChartIcon, DropletIcon, InboxIcon, LayersIcon, PrinterIcon, ReceiptIcon, StampIcon, TruckIcon } from '../icons';
 import { IndexShell, ShellPage, ShellPageTitle, ShellPanel } from '../components/IndexShell';
 import type { IndexShellGroup, IndexShellPage, IndexShellSection } from '../components/IndexShell';
 import { Badge } from '../components/Badge';
@@ -37,24 +37,24 @@ const GROUPS: IndexShellGroup[] = [
   {
     label: 'Today',
     items: [
-      { id: 'orders', icon: Inbox, description: 'What came in, newest first', label: 'Orders', href: '#orders', note: '14 new', keywords: 'sales inbox' },
-      { id: 'proofs', icon: Stamp, description: 'Waiting for a yes', label: 'Proofs', href: '#proofs', note: '2 to check', noteIntent: 'warning', keywords: 'approve review' },
-      { id: 'dispatch', icon: Truck, description: 'Parcels and couriers', label: 'Dispatch', href: '#dispatch', keywords: 'shipping courier' },
+      { id: 'orders', icon: InboxIcon, description: 'What came in, newest first', label: 'Orders', href: '#orders', note: '14 new', keywords: 'sales inbox' },
+      { id: 'proofs', icon: StampIcon, description: 'Waiting for a yes', label: 'Proofs', href: '#proofs', note: '2 to check', noteIntent: 'warning', keywords: 'approve review' },
+      { id: 'dispatch', icon: TruckIcon, description: 'Parcels and couriers', label: 'Dispatch', href: '#dispatch', keywords: 'shipping courier' },
     ],
   },
   {
     label: 'Workshop',
     items: [
-      { id: 'presses', icon: Printer, description: 'What is running now', label: 'Presses', href: '#presses', note: '1 stopped', noteIntent: 'danger', keywords: 'machines' },
-      { id: 'paper', icon: Layers, description: 'Reams on the shelf', label: 'Paper stock', href: '#paper', keywords: 'inventory reorder' },
-      { id: 'inks', icon: Droplet, description: 'Tins, and what to mix', label: 'Inks', href: '#inks', keywords: 'inventory colour' },
+      { id: 'presses', icon: PrinterIcon, description: 'What is running now', label: 'Presses', href: '#presses', note: '1 stopped', noteIntent: 'danger', keywords: 'machines' },
+      { id: 'paper', icon: LayersIcon, description: 'Reams on the shelf', label: 'Paper stock', href: '#paper', keywords: 'inventory reorder' },
+      { id: 'inks', icon: DropletIcon, description: 'Tins, and what to mix', label: 'Inks', href: '#inks', keywords: 'inventory colour' },
     ],
   },
   {
     label: 'Records',
     items: [
-      { id: 'invoices', icon: ReceiptText, description: 'Sent, due and overdue', label: 'Invoices', href: '#invoices', keywords: 'billing accounts' },
-      { id: 'reports', icon: ChartColumn, description: 'Sheets, hours and waste', label: 'Reports', href: '#reports', keywords: 'figures' },
+      { id: 'invoices', icon: ReceiptIcon, description: 'Sent, due and overdue', label: 'Invoices', href: '#invoices', keywords: 'billing accounts' },
+      { id: 'reports', icon: ChartIcon, description: 'Sheets, hours and waste', label: 'Reports', href: '#reports', keywords: 'figures' },
     ],
   },
   {
@@ -264,7 +264,7 @@ const SECTIONS: IndexShellGroup[] = GROUPS.map((group) => ({
         id: 'presses',
         label: 'Presses',
         href: '#presses',
-        icon: Printer,
+        icon: PrinterIcon,
         items: [
           { id: 'queue', label: 'Job queue', href: '#queue', note: 6 },
           { id: 'maintenance', label: 'Maintenance', href: '#maintenance', note: '1 stopped', noteIntent: 'danger' as const },

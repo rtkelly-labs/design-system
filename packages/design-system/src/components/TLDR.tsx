@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Zap } from 'lucide-react';
+import { BoltIcon } from '../icons';
 
 export interface TLDRProps {
   children: React.ReactNode;
@@ -19,7 +19,7 @@ export const TLDR: React.FC<TLDRProps> = ({ children }) => {
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
-        <Zap size={20} color="var(--ds-accent-secondary)" />
+        <BoltIcon size="md" color="var(--ds-accent-secondary)" />
         <span
           style={{
             fontFamily: 'var(--ds-font-display)',

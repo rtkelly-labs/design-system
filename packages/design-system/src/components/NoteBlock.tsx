@@ -1,5 +1,5 @@
 import type React from 'react';
-import { AlertCircle, CheckCircle2, Info, AlertTriangle } from 'lucide-react';
+import { CheckCircleIcon, ErrorIcon, InfoIcon, WarningIcon } from '../icons';
 import { semanticTokens } from '../lib/theme';
 import { cn } from '../lib/recipe';
 import { STATUS_FILL } from '../lib/statusFill';
@@ -33,28 +33,28 @@ export const NoteBlock: React.FC<NoteBlockProps> = ({
         return {
           borderColor: semanticTokens.intent.success,
           color: semanticTokens.intent.success,
-          icon: CheckCircle2,
+          icon: CheckCircleIcon,
           defaultTitle: 'PRO TIP'
         };
       case 'warning':
         return {
           borderColor: semanticTokens.intent.warning,
           color: semanticTokens.intent.warning,
-          icon: AlertTriangle,
+          icon: WarningIcon,
           defaultTitle: 'WARNING'
         };
       case 'important':
         return {
           borderColor: semanticTokens.accent.secondary,
           color: semanticTokens.accent.secondary,
-          icon: AlertCircle,
+          icon: ErrorIcon,
           defaultTitle: 'IMPORTANT'
         };
       default:
         return {
           borderColor: semanticTokens.intent.info,
           color: semanticTokens.intent.info,
-          icon: Info,
+          icon: InfoIcon,
           defaultTitle: 'NOTE'
         };
     }
@@ -74,7 +74,7 @@ export const NoteBlock: React.FC<NoteBlockProps> = ({
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.6rem' }}>
-        <Icon size={18} color={config.color} />
+        <Icon size="md" color={config.color} />
         {/* DESIGN.md §6: a warning's label is a filled mark, its word on `statusGround.warning`. */}
         <span
           className={type === 'warning' ? cn('border-2 px-1', STATUS_FILL.warning) : undefined}

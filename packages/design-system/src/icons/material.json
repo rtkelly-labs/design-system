@@ -1,0 +1,25 @@
+{
+  "package": "@material-symbols/svg-400",
+  "version": "0.51.0",
+  "style": "sharp",
+  "icons": {
+    "Activity": "vital_signs", "ArrowLeft": "arrow_back", "ArrowRight": "arrow_forward", "ArrowUpRight": "arrow_outward",
+    "Bell": "notifications", "Bolt": "bolt", "Book": "menu_book", "Box": "deployed_code", "Calendar": "calendar_today",
+    "Card": "credit_card", "Chart": "bar_chart", "Check": "check", "CheckCircle": "check_circle",
+    "ChevronDown": "keyboard_arrow_down", "ChevronLeft": "keyboard_arrow_left", "ChevronRight": "keyboard_arrow_right",
+    "Clock": "schedule", "Close": "close", "Code": "code", "Collapse": "close_fullscreen", "Contrast": "contrast",
+    "Copy": "content_copy", "Cpu": "memory", "Dashboard": "dashboard", "Database": "database",
+    "Dollar": "attach_money", "Download": "download", "Droplet": "water_drop", "Edit": "edit", "Error": "error",
+    "Expand": "open_in_full", "File": "description", "Flask": "science", "Folder": "folder", "Globe": "language",
+    "Hand": "back_hand", "Image": "image", "Inbox": "inbox", "Info": "info", "Key": "key", "Layers": "layers",
+    "LineChart": "show_chart", "Link": "link", "Lock": "lock", "Menu": "menu", "Message": "chat_bubble",
+    "MessageText": "chat", "Minus": "remove", "Network": "lan", "Package": "package_2", "Palette": "palette",
+    "Pause": "pause", "Person": "person", "Play": "play_arrow", "Pointer": "ads_click", "Presentation": "slideshow",
+    "Printer": "print", "Receipt": "receipt_long", "Refresh": "refresh", "Rocket": "rocket_launch", "Rss": "rss_feed",
+    "Ruler": "straighten", "Search": "search", "Settings": "settings", "Share": "share", "Shield": "shield",
+    "ShieldCheck": "verified_user", "ShoppingBag": "shopping_bag", "Sliders": "tune", "Sparkles": "wand_stars",
+    "Square": "square", "Stamp": "approval", "Tag": "sell", "Terminal": "terminal", "Trash": "delete",
+    "Truck": "local_shipping", "Type": "title", "Users": "group", "Warning": "warning", "Waves": "waves",
+    "Workflow": "account_tree", "Wrench": "build"
+  }
+}

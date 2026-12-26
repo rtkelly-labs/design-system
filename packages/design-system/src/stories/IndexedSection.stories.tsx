@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { MessageSquare } from 'lucide-react';
+import { MessageIcon } from '../icons';
 import { IndexedSection } from '../components/docs/figures/IndexedSection';
 import { FileChangeTree } from '../components/docs/figures/FileChangeTree';
 import { MATH_CHANGESET } from './figures/fixtures';
@@ -27,7 +27,7 @@ const commentButton = (
     aria-label="Comment on this section"
     className="flex size-8 items-center justify-center border-2 border-edge-default text-content-secondary hover:bg-surface-raised"
   >
-    <MessageSquare aria-hidden="true" className="size-4" />
+    <MessageIcon size="sm" />
   </button>
 );
 

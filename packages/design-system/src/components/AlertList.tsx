@@ -1,6 +1,7 @@
 'use client';
 
 import { forwardRef, useMemo, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
+import { CheckIcon } from '../icons';
 import { useControllableState } from '../hooks/useControllableState';
 import { useRovingFocus } from '../hooks/useRovingFocus';
 import { cn, recipe } from '../lib/recipe';
@@ -263,7 +264,7 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
       </div>
       {rows.length === 0 ? (
         <p data-slot="alert-list-empty" role="status" className={styles.empty()}>
-          <span aria-hidden="true">✓</span>
+          <CheckIcon size="sm" />
           {emptyMessage}
         </p>
       ) : (

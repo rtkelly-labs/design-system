@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { BookOpen } from 'lucide-react';
+import { BookIcon } from '../icons';
 import { DocsHeader } from '../components/docs/DocsHeader';
 
 const nav = [
@@ -24,7 +24,7 @@ export const Default: Story = {
 };
 
 export const WithIcon: Story = {
-  args: { title: 'Design System', nav, icon: BookOpen },
+  args: { title: 'Design System', nav, icon: BookIcon },
 };
 
 /** Omitting `onSearch` hides the search button entirely. */

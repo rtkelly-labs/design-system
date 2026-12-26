@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRightIcon } from '../../icons';
 import { DocsLink } from './DocsLinkProvider';
 import { cn } from '../../lib/recipe';
 
@@ -150,14 +150,13 @@ function NodeItem({
           aria-expanded={expanded}
           aria-label={`${expanded ? 'Collapse' : 'Expand'} ${node.label}`}
         >
-          <ChevronRight
-            size={14}
-            aria-hidden="true"
-            style={{
-              transform: expanded ? 'rotate(90deg)' : 'none',
-              transition: 'transform 0.15s ease',
-            }}
-          />
+          <ChevronRightIcon size="sm"
+ 
+ 
+ style={{
+ transform: expanded ? 'rotate(90deg)' : 'none',
+ transition: 'transform 0.15s ease',
+ }} />
         </button>
 
         {node.href ? (

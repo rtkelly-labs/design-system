@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Terminal } from 'lucide-react';
+import { TerminalIcon } from '../icons';
 import { PageHeader } from '../components/PageHeader';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
@@ -33,7 +33,7 @@ export const WithIcon: Story = {
   args: {
     title: 'Console',
     subtitle: 'Streaming build output',
-    icon: Terminal,
+    icon: TerminalIcon,
     accent: 'info',
   },
 };

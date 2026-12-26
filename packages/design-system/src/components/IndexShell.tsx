@@ -15,7 +15,7 @@ import {
 } from 'react';
 import type { ElementType, HTMLAttributes, KeyboardEvent, MouseEvent, ReactElement, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ArrowRight, SlidersHorizontal } from 'lucide-react';
+import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, IndexIcon, SlidersIcon } from '../icons';
 import { accentFillClass } from '../lib/accentClasses';
 import { cn, recipe } from '../lib/recipe';
 import { shapeClass } from '../lib/shape';
@@ -73,7 +73,7 @@ export interface IndexShellPage {
   noteIntent?: 'info' | 'success' | 'warning' | 'danger';
   /** What it is for, in a few words. Found by search whether or not it is shown. */
   description?: string;
-  /** Any component taking a `className` — a `lucide-react` icon fits. Decorative: the label names the entry. */
+  /** Any component taking a `className`, such as one of this package's icons. Decorative: the label names the entry. */
   icon?: ElementType<{ className?: string }>;
   /** Words that also find it: what it used to be called, what else people call it. */
   keywords?: string;
@@ -244,19 +244,8 @@ const shell = recipe({
       'group/corner absolute top-0 left-0 z-top flex size-14 cursor-pointer items-center justify-center border-0 border-r-2 border-b-2 '
       + 'border-edge-strong bg-surface-base text-content-primary hover:text-content-inverse aria-expanded:text-content-inverse '
       + 'hover:outline-current! aria-expanded:outline-current! [--ds-focus-offset:-6px]',
-    /*
-     * The mark is the index, small: a heading over its entries. The heading is
-     * in the colour of the group you are in. Open, the same bars cross. They are borders and
-     * not backgrounds, which forced colours would take away.
-     */
-    mark: 'flex w-6.5 flex-col gap-1',
-    stroke:
-      'w-4 border-t-5 border-current transition-[width,translate,rotate,opacity] duration-(--ds-duration-considered) ease-brutalist '
-      + 'motion-reduce:transition-none group-hover/corner:w-full group-aria-expanded/corner:w-full '
-      + 'group-aria-expanded/corner:first:translate-y-2.25 group-aria-expanded/corner:first:rotate-45 '
-      + 'group-aria-expanded/corner:nth-2:opacity-0 '
-      + 'group-aria-expanded/corner:last:-translate-y-2.25 group-aria-expanded/corner:last:-rotate-45',
-    here: '',
+    // The first line of the mark is the group you are in, in its colour, until the corner is filled.
+    mark: '',
     index: 'absolute inset-y-0 left-0 flex w-[min(100%-4.5rem,44rem)] flex-col',
     searchRow: 'flex h-14 shrink-0 pr-6 pl-14',
     // One row with the corner beside it, with its outline inside: the window's edge would cut one drawn round it.
@@ -369,7 +358,7 @@ const shell = recipe({
     accent: {
       primary: {
         corner: 'hover:bg-accent-primary aria-expanded:bg-accent-primary',
-        here: 'not-group-hover/corner:not-group-aria-expanded/corner:border-accent-primary',
+        mark: 'not-group-hover/corner:[&_[data-part=lead]]:text-accent-primary',
         underline: 'border-accent-primary',
         // The group's colour is already under the title, so it answers in colour and not with an underline.
         landingLink: 'hover:text-accent-primary',
@@ -379,7 +368,7 @@ const shell = recipe({
       },
       secondary: {
         corner: 'hover:bg-accent-secondary aria-expanded:bg-accent-secondary',
-        here: 'not-group-hover/corner:not-group-aria-expanded/corner:border-accent-secondary',
+        mark: 'not-group-hover/corner:[&_[data-part=lead]]:text-accent-secondary',
         underline: 'border-accent-secondary',
         landingLink: 'hover:text-accent-secondary',
         inside: 'border-accent-secondary',
@@ -388,7 +377,7 @@ const shell = recipe({
       },
       tertiary: {
         corner: 'hover:bg-accent-tertiary aria-expanded:bg-accent-tertiary',
-        here: 'not-group-hover/corner:not-group-aria-expanded/corner:border-accent-tertiary',
+        mark: 'not-group-hover/corner:[&_[data-part=lead]]:text-accent-tertiary',
         underline: 'border-accent-tertiary',
         landingLink: 'hover:text-accent-tertiary',
         inside: 'border-accent-tertiary',
@@ -620,7 +609,7 @@ function FooterCorner({ settings, facts, always }: FooterProps & { always: boole
       title="Options"
       trigger={(
         <button type="button" data-slot="index-shell-options" className={styles.corner()}>
-          <span className={styles.square()}><SlidersHorizontal className="size-5" aria-hidden="true" /></span>
+          <span className={styles.square()}><SlidersIcon size="md" /></span>
           <span className={styles.summary()}>
             <span>
               <span className={cn(settings.length > 0 && 'sr-only')}>Options </span>
@@ -703,8 +692,8 @@ function Preview({ item, at, onStep }: PreviewProps) {
           <span className={styles.option()}>{option.label}</span>
           <span className={styles.optionCount()}>{at + 1} of {options.length}</span>
           {/* The arrow keys do this from the entry, so these are no tab stops. */}
-          <button type="button" tabIndex={-1} aria-label="Previous preview" className={styles.step()} onClick={() => onStep(-1)}><ArrowLeft className="size-4" aria-hidden="true" /></button>
-          <button type="button" tabIndex={-1} aria-label="Next preview" className={styles.step()} onClick={() => onStep(1)}><ArrowRight className="size-4" aria-hidden="true" /></button>
+          <button type="button" tabIndex={-1} aria-label="Previous preview" className={styles.step()} onClick={() => onStep(-1)}><ArrowLeftIcon size="sm" /></button>
+          <button type="button" tabIndex={-1} aria-label="Next preview" className={styles.step()} onClick={() => onStep(1)}><ArrowRightIcon size="sm" /></button>
         </div>
       )}
       <div className={styles.about()}>
@@ -1102,7 +1091,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
             <span className={styles.description()}>{item.description}</span>
           )}
         </span>
-        {section && <ArrowRight aria-hidden="true" className={styles.arrow()} />}
+        {section && <ArrowRightIcon className={styles.arrow()} />}
         {!section && siblings.some(isSection) && <span className={styles.arrow()} />}
       </>
     );
@@ -1157,11 +1146,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         title={shortcut ? `${label} (Ctrl K or ⌘ K)` : label}
         onClick={() => setOpen(!open)}
       >
-        <span aria-hidden="true" className={styles.mark()}>
-          <span className={styles.stroke({ class: ['w-full', here && styles.here()] })} />
-          <span className={styles.stroke()} />
-          <span className={styles.stroke()} />
-        </span>
+        {open ? <CloseIcon size="xl" /> : <IndexIcon size="xl" className={here ? styles.mark() : undefined} />}
       </button>
 
       <div id={id} data-slot="index-shell-index" className={styles.index({ class: hasFooter && footer === 'bar' && 'lg:[@media(pointer:fine)]:pb-8' })}>
@@ -1187,7 +1172,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         {landing ? (
           <div data-slot="index-shell-landing" className={styles.landing()}>
             <button type="button" className={styles.out({ class: parts.length > 0 && entered && 'max-sm:hidden' })} onClick={stepOut}>
-              <ArrowLeft className="size-5 shrink-0" aria-hidden="true" />
+              <ArrowLeftIcon size="md" />
               {above ?? landing.group.label}
             </button>
             {/* In a narrow index the pages of a part are a step of their own. */}
@@ -1200,7 +1185,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
                   setPart({ label: reading?.label, entered: false });
                 }}
               >
-                <ArrowLeft className="size-5 shrink-0" aria-hidden="true" />
+                <ArrowLeftIcon size="md" />
                 {landing.section.label}
               </button>
             )}
@@ -1216,7 +1201,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
                     onClick={choose}
                   >
                     {landingLabel}
-                    <ArrowRight className="size-7 shrink-0" aria-hidden="true" />
+                    <ArrowRightIcon size="lg" />
                   </SiteLink>
                 )}
               </h2>

@@ -102,7 +102,7 @@ describe('Checkbox', () => {
 
     expect(control().getAttribute('aria-checked')).toBe('mixed');
     expect(hiddenInput(container).indeterminate).toBe(true);
-    expect(screen.getByText('-')).toBeDefined();
+    expect(container.querySelector('[data-slot="checkbox-indicator"] [data-slot="icon"]')).toBeTruthy();
   });
 
   it('does not toggle while disabled', () => {
@@ -223,6 +223,6 @@ describe('Checkbox in a form', () => {
     expect(control.className).toContain('data-[checked]:data-[disabled]:bg-surface-sunken');
     expect(mark.hasAttribute('data-disabled')).toBe(true);
     expect(mark.className).toContain('data-[disabled]:text-content-muted');
-    expect(mark.textContent).not.toBe('');
+    expect(mark.querySelector('[data-slot="icon"]')).toBeTruthy();
   });
 });

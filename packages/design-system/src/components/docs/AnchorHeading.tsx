@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo } from 'react';
 import type { HTMLAttributes, MouseEvent, ReactNode } from 'react';
-import { Check, Link2 } from 'lucide-react';
+import { CheckIcon, LinkIcon } from '../../icons';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
 import { childrenToText, slugify } from '../../lib/slug';
 import { HEADING_EMPHASIS, accentVar } from '../../lib/theme';
@@ -104,12 +104,12 @@ export function AnchorHeading({
         >
           {copied ? (
             <>
-              <Check size={14} aria-hidden="true" />
+              <CheckIcon size="sm" />
               <span>Copied</span>
             </>
           ) : (
             <>
-              <Link2 size={14} aria-hidden="true" />
+              <LinkIcon size="sm" />
               <span>Copy link</span>
             </>
           )}

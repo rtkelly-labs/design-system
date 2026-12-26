@@ -3,7 +3,7 @@
 import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
-import { X } from 'lucide-react';
+import { CloseIcon } from '../icons';
 import { cn } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
 import { dialogSurface } from './dialogSurface';
@@ -189,7 +189,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
                 className={slots.close()}
                 aria-label="Close drawer"
               >
-                <X className="size-5" aria-hidden="true" />
+                <CloseIcon size="md" />
               </Dialog.Close>
             </div>
 

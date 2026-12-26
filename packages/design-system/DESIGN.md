@@ -265,6 +265,31 @@ Three things may be strong, each by explicit opt-in:
 - **`Tag` and `Avatar` are always quiet.** There are many to a screen.
 - **Floating layers keep their shadow** (tooltip, menu, toast). That is elevation, not emphasis.
 
+### Icons
+
+- **One set.** Every interface icon comes from Material Symbols, in its **Sharp** style at weight **400**:
+  square corners, and a line of 1.5px on a 24px icon. Nothing else is imported, and no component draws its
+  own. `src/icons/material.json` lists the ones that ship; add a line and run `pnpm icons:build`.
+- **One weight, a few sizes.** With no `size` an icon is a quarter larger than the text it is in. On its
+  own it is `sm` 16, `md` 20, `lg` 24, `xl` 32 or `2xl` 40. The line thickens with the icon, as letters
+  do, so nothing sets a stroke width.
+- **One meaning each.** `CloseIcon` closes or removes. `CheckIcon` is chosen or passed. `WarningIcon`, the
+  triangle, is a warning and `ErrorIcon`, the circle, is danger.
+- **Never typed.** `×`, `✓` and `>` are not icons. A character stays one where it is part of the text: the
+  `▲` of a delta, a key on the keyboard, and the drawings of the `Ascii` components.
+- **An icon beside words says nothing.** It is hidden from assistive technology. Give it a `label` only
+  where no words say the same.
+
+**Drawing one that Material does not have.** Look for it there first, under another name. If it is missing,
+draw it with `drawIcon` in `src/icons/drawn.ts`, by hand or with an agent:
+
+1. Write only the centre lines, on a 24px grid. The weight, the ends and the colour are given.
+2. Whole numbers from 3 to 21. Straight lines at 0, 45 or 90 degrees. A curve is a whole circle, and only
+   where the thing is round.
+3. Draw the object, not a scene: about as many lines as its neighbours, and no two closer than 2px.
+4. `iconProblems` measures 1 and 2, and a test holds every drawn icon to it. It cannot tell whether the
+   icon looks like the thing, so look at it at 16px among the others, in the `Drawn here` story.
+
 ### Composing controls on a line
 
 Controls that share a line share a height and a centre line. There is one control-height scale,

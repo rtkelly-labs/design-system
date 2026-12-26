@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Activity, FolderKanban, LayoutDashboard, Settings, Users } from 'lucide-react';
+import { ActivityIcon, DashboardIcon, FolderIcon, SettingsIcon, UsersIcon } from '../icons';
 import {
   AppMain,
   AppShell,
@@ -37,20 +37,20 @@ type Story = StoryObj<typeof AppShell>;
 // finance admin the shell was cut from (`SaaS/AdminDashboard`), so nothing
 // here can lean on that one's content.
 const NAV: AppNavItem[] = [
-  { id: 'overview', label: 'Overview', href: '#overview', icon: LayoutDashboard },
+  { id: 'overview', label: 'Overview', href: '#overview', icon: DashboardIcon },
   {
     id: 'projects',
     label: 'Projects',
-    icon: FolderKanban,
+    icon: FolderIcon,
     items: [
       { id: 'active', label: 'Active', href: '#active', badge: <Badge accent="primary">4</Badge> },
       { id: 'paused', label: 'Paused', href: '#paused' },
       { id: 'archived', label: 'Archived', href: '#archived' },
     ],
   },
-  { id: 'incidents', label: 'Incidents', href: '#incidents', icon: Activity, badge: <Badge accent="danger">2</Badge> },
-  { id: 'team', label: 'Team', href: '#team', icon: Users },
-  { id: 'settings', label: 'Settings', href: '#settings', icon: Settings },
+  { id: 'incidents', label: 'Incidents', href: '#incidents', icon: ActivityIcon, badge: <Badge accent="danger">2</Badge> },
+  { id: 'team', label: 'Team', href: '#team', icon: UsersIcon },
+  { id: 'settings', label: 'Settings', href: '#settings', icon: SettingsIcon },
 ];
 
 /** The account area: a slot, filled here with a `Menu`. */
