@@ -18,6 +18,8 @@ in [`docs/adr/`](./docs/adr/).
 - `Toast` draws a triangle for a warning and a circle for danger, as `NoteBlock` does. They were the other way round.
 - New: `drawIcon` draws an icon Material does not have, and `iconProblems` says what in it does not match ([`DESIGN.md` §6](./DESIGN.md)).
 
+**`IndexShell` shows one colour at a time.** Open, its close mark is no longer filled and its search field has no outline: one line under the row takes the colour of the group you are in while you type, and is the page's own line otherwise. Every focus ring in the index is in its group's colour.
+
 **`IndexShell`'s index takes its form from its data.** Nothing to do unless you test it. New, on any entry and at any depth, in `groups` and in a `ShellPanel`:
 - `preview` shows what an entry looks like, beside the list, on hover and on focus. Give it several, each named, and they can be stepped through.
 - `groups` in a section lists its parts, with the pages of one beside them. `items` can hold sections.

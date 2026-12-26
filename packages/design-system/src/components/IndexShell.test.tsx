@@ -49,6 +49,7 @@ function renderShell(props: Partial<IndexShellProps> = {}) {
 
 const corner = () => screen.getByRole('button', { name: /^Menu/ });
 const mark = () => corner().firstElementChild!;
+const searchRow = () => slot('index-shell-search').parentElement!;
 const field = () => screen.getByRole('textbox', { name: 'Search Menu' });
 const slot = (name: string) => document.querySelector(`[data-slot="${name}"]`) as HTMLElement;
 const entry = (label: string) =>
@@ -247,11 +248,22 @@ describe('IndexShell', () => {
     const headings = () => screen.getAllByRole('heading', { level: 2 }).map((h) => /border-accent-(\w+)/.exec(h.className)?.[1]);
     const { unmount } = renderShell({ defaultOpen: true });
     expect(headings()).toEqual(['primary', 'secondary']);
-    expect(corner().className).toContain('aria-expanded:bg-accent-primary');
+    expect(searchRow().className).toContain('border-accent-primary');
     unmount();
     renderShell({ defaultOpen: true, groups, activeId: 'estate' });
     expect(headings()).toEqual(['primary', 'tertiary']);
-    expect(corner().className).toContain('aria-expanded:bg-accent-tertiary');
+    expect(searchRow().className).toContain('border-accent-tertiary');
+  });
+
+  it('rings what has focus in the colour of its group, and never in another', () => {
+    renderShell({ defaultOpen: true, activeId: 'estate' });
+    const rings = (el: Element) => [...(el.getAttribute('class') ?? '').matchAll(/(?:^|\s)outline-accent-(\w+)!/g)].map((found) => found[1]);
+    const all = [...document.querySelectorAll('[data-slot="index-shell-item"]')];
+    expect(rings(corner())).toEqual(['secondary']);
+    expect([...new Set(all.map((el) => rings(el).join()))]).toEqual(['primary', 'secondary']);
+    // The field has the row's line in place of a ring. A forced palette draws the clear outline.
+    expect(slot('index-shell-search').className).toContain('focus-visible:outline-transparent!');
+    expect(searchRow().className).toContain('has-focus-visible:border-accent-secondary');
   });
 
   it('fills a note that has an intent, and leaves the rest as text', () => {
@@ -363,7 +375,7 @@ describe('IndexShell', () => {
     it('is where you are when one of its pages is, in name and colour', () => {
       renderShell({ defaultOpen: true, groups, activeId: 'queue' });
       expect(corner().getAttribute('aria-label')).toBe('Menu, Queue');
-      expect(corner().className).toContain('aria-expanded:bg-accent-secondary');
+      expect(searchRow().className).toContain('border-accent-secondary');
       // The index opens in the section, on its page.
       expect(entry('Queue')?.getAttribute('aria-current')).toBe('page');
       fireEvent.click(screen.getByRole('button', { name: 'Machine' }));

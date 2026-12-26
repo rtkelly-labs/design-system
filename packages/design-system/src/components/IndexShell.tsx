@@ -239,19 +239,21 @@ const shell = recipe({
      * One cell, the height of a bar, in the very corner. It is the same with
      * and without a bar, so nothing about it changes from page to page but the
      * colour. Its lines are the page's own; it fills when it is reached for.
+     * Over the open index it is only its mark: the row's line runs under it.
      */
     corner:
       'group/corner absolute top-0 left-0 z-top flex size-14 cursor-pointer items-center justify-center border-0 border-r-2 border-b-2 '
-      + 'border-edge-strong bg-surface-base text-content-primary hover:text-content-inverse aria-expanded:text-content-inverse '
-      + 'hover:outline-current! aria-expanded:outline-current! [--ds-focus-offset:-6px]',
+      + 'border-edge-strong bg-surface-base text-content-primary not-aria-expanded:hover:text-content-inverse '
+      + 'aria-expanded:border-transparent aria-expanded:bg-transparent hover:outline-current! aria-expanded:outline-current! [--ds-focus-offset:-6px]',
     // The first line of the mark is the group you are in, in its colour, until the corner is filled.
     mark: '',
     index: 'absolute inset-y-0 left-0 flex w-[min(100%-4.5rem,44rem)] flex-col',
-    searchRow: 'flex h-14 shrink-0 pr-6 pl-14',
-    // One row with the corner beside it, with its outline inside: the window's edge would cut one drawn round it.
+    // Its line meets the page's. While you type it is in the group's colour, which is the field's focus ring.
+    searchRow: 'flex h-14 shrink-0 border-b-2 border-edge-strong pr-6 pl-14',
+    // The outline is there and clear, for a forced palette, which draws it and drops the line's colour.
     search:
       'h-full w-full border-0 bg-transparent px-2 font-display text-2xl font-bold text-content-primary '
-      + 'caret-accent-primary placeholder:text-content-muted focus-visible:-outline-offset-2!',
+      + 'placeholder:text-content-muted focus-visible:-outline-offset-2! focus-visible:outline-transparent!',
     nav: 'grid min-h-0 flex-1 content-start gap-x-4 overflow-y-auto py-6 pr-6 pl-13',
     groups: 'grid min-w-0 grid-cols-1 content-start gap-x-4 gap-y-8 sm:grid-cols-2',
     // The landing page of a section, in the index's place.
@@ -355,34 +357,44 @@ const shell = recipe({
         index: 'invisible print:hidden transition-[visibility] duration-(--ds-duration-considered) motion-reduce:transition-none',
       },
     },
+    // A focus ring is in the group's colour, so it is never a second one beside it.
     accent: {
       primary: {
-        corner: 'hover:bg-accent-primary aria-expanded:bg-accent-primary',
+        corner: 'outline-accent-primary! not-aria-expanded:hover:bg-accent-primary aria-expanded:hover:text-accent-primary',
+        searchRow: 'has-focus-visible:border-accent-primary',
+        search: 'caret-accent-primary',
         mark: 'not-group-hover/corner:[&_[data-part=lead]]:text-accent-primary',
         underline: 'border-accent-primary',
         // The group's colour is already under the title, so it answers in colour and not with an underline.
-        landingLink: 'hover:text-accent-primary',
+        out: 'outline-accent-primary!',
+        landingLink: 'outline-accent-primary! hover:text-accent-primary',
         inside: 'border-accent-primary',
-        part: 'aria-selected:border-accent-primary',
-        entry: 'aria-[current=page]:text-accent-primary aria-[current=true]:text-accent-primary hover:bg-accent-primary focus-visible:bg-accent-primary',
+        part: 'outline-accent-primary! aria-selected:border-accent-primary',
+        entry: 'outline-accent-primary! aria-[current=page]:text-accent-primary aria-[current=true]:text-accent-primary hover:bg-accent-primary focus-visible:bg-accent-primary',
       },
       secondary: {
-        corner: 'hover:bg-accent-secondary aria-expanded:bg-accent-secondary',
+        corner: 'outline-accent-secondary! not-aria-expanded:hover:bg-accent-secondary aria-expanded:hover:text-accent-secondary',
+        searchRow: 'has-focus-visible:border-accent-secondary',
+        search: 'caret-accent-secondary',
         mark: 'not-group-hover/corner:[&_[data-part=lead]]:text-accent-secondary',
         underline: 'border-accent-secondary',
-        landingLink: 'hover:text-accent-secondary',
+        out: 'outline-accent-secondary!',
+        landingLink: 'outline-accent-secondary! hover:text-accent-secondary',
         inside: 'border-accent-secondary',
-        part: 'aria-selected:border-accent-secondary',
-        entry: 'aria-[current=page]:text-accent-secondary aria-[current=true]:text-accent-secondary hover:bg-accent-secondary focus-visible:bg-accent-secondary',
+        part: 'outline-accent-secondary! aria-selected:border-accent-secondary',
+        entry: 'outline-accent-secondary! aria-[current=page]:text-accent-secondary aria-[current=true]:text-accent-secondary hover:bg-accent-secondary focus-visible:bg-accent-secondary',
       },
       tertiary: {
-        corner: 'hover:bg-accent-tertiary aria-expanded:bg-accent-tertiary',
+        corner: 'outline-accent-tertiary! not-aria-expanded:hover:bg-accent-tertiary aria-expanded:hover:text-accent-tertiary',
+        searchRow: 'has-focus-visible:border-accent-tertiary',
+        search: 'caret-accent-tertiary',
         mark: 'not-group-hover/corner:[&_[data-part=lead]]:text-accent-tertiary',
         underline: 'border-accent-tertiary',
-        landingLink: 'hover:text-accent-tertiary',
+        out: 'outline-accent-tertiary!',
+        landingLink: 'outline-accent-tertiary! hover:text-accent-tertiary',
         inside: 'border-accent-tertiary',
-        part: 'aria-selected:border-accent-tertiary',
-        entry: 'aria-[current=page]:text-accent-tertiary aria-[current=true]:text-accent-tertiary hover:bg-accent-tertiary focus-visible:bg-accent-tertiary',
+        part: 'outline-accent-tertiary! aria-selected:border-accent-tertiary',
+        entry: 'outline-accent-tertiary! aria-[current=page]:text-accent-tertiary aria-[current=true]:text-accent-tertiary hover:bg-accent-tertiary focus-visible:bg-accent-tertiary',
       },
     },
     found: {
