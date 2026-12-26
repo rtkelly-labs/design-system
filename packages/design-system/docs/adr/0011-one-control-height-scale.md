@@ -46,12 +46,10 @@ differently.
    squares: `icon-xs`, `icon`, `icon-touch`, `icon-lg`), `Input`, `Select`, `TimeRangePicker`.
    `FilterBar` and `Pagination` sit on `md` (since 0012, on their container's step). Two controls
    that are not told a size agree.
-4. **A row picks one step.** Mixing steps on one line is a misalignment by construction, and the
-   check reports it as one. *Who* picks it — the container, with a control's `size` as an
-   override — is [`0012`](./0012-the-container-owns-composition.md).
-5. **A label beside a control sits on its centre line** (`labelPlacement="beside"`); a label
-   above stays above, in a stacked form, and the controls below it bottom-align at one height.
-   Marks — `Badge`, `Tag`, a `Checkbox` or `Switch` — keep their own sizes and centre on the line.
+
+How controls are composed on a line (one step to a row, where a label sits, what a mark does) is a
+design rule, in [`DESIGN.md`](../../DESIGN.md) §6. *Who* picks the step is
+[`0012`](./0012-the-container-owns-composition.md).
 
 ## How it is held
 

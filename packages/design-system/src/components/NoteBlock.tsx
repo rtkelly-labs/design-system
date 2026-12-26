@@ -6,7 +6,7 @@ import { cn } from '../lib/recipe';
 import { STATUS_FILL } from '../lib/statusFill';
 
 /**
- * The hard shadow in the note's own colour, behind `strong:`: quiet is the default (ADR 0010), so
+ * The hard shadow in the note's own colour, behind `strong:`: quiet is the default (DESIGN.md §6), so
  * a note on a bare page is its frame alone, and a note inside a strong molecule lifts. Literal
  * strings, because Tailwind reads the source text.
  */
@@ -78,7 +78,7 @@ export const NoteBlock = forwardRef<HTMLDivElement, NoteBlockProps>(function Not
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.6rem' }}>
         <Icon size={18} color={config.color} />
-        {/* ADR 0010: a warning's label is a filled mark, its word on `statusGround.warning`. */}
+        {/* DESIGN.md §6: a warning's label is a filled mark, its word on `statusGround.warning`. */}
         <span
           className={type === 'warning' ? cn('border-2 px-1', STATUS_FILL.warning) : undefined}
           style={{

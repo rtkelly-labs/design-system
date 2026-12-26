@@ -8,26 +8,14 @@ This document defines the automated guardrails that prevent UI erosion and style
 
 ---
 
-## 1. The Design System Contract
+## 1. Where the rules are
 
-When an agent writes UI in this estate, it must conform to these non-negotiable foundations:
+The design rules are in [`DESIGN.md`](../packages/design-system/DESIGN.md) and are not repeated here.
+This page is how a repository is made to follow them. Section 5 lists what the audit script checks.
 
-1. **Package Scope & Registry**:
-   * Always depend on `@rtkelly-labs/design-system` (published on npm).
-   * Never use legacy scopes (`@rtkelly13/design-system`) or brittle relative file links (`file:../../...`). A packed archive (`file:temp/design-system.tgz`) is allowed: it installs what npm would.
-2. **Dual-Theme Ladder**:
-   * Two independent rungs: **`midnight`** (dark slate/neon terminal default) and **`sketch`** (warm architectural drafting paper).
-   * Themes are not an inverted light/dark flip. Every view must resolve through semantic role tokens (`--ds-*`).
-3. **Zero Border Radius**:
-   * Strictly 0px radius (`rounded-none`). No `rounded-sm`, `rounded-md`, `rounded-lg`, or `rounded-full`.
-4. **Load-Bearing Edges & Hard Shadows**:
-   * Razor-sharp 1px or 2px solid borders.
-   * Offset box shadows have **0px blur radius** (`2px 2px 0 0`, `4px 4px 0 0`). No soft or diffuse drop shadows.
-5. **Semantic Role Tokens**:
-   * Surfaces: `bg-surface-base`, `bg-surface-raised`, `bg-surface-sunken`.
-   * Borders: `border-edge-strong`, `border-edge-default`, `border-edge-subtle`.
-   * Accents: `text-accent-primary`, `text-accent-secondary`, `text-accent-tertiary`.
-   * No raw Tailwind color classes (e.g. `bg-blue-500`, `text-purple-400`, `bg-zinc-900`) and no hex literals.
+A repository depends on `@rtkelly-labs/design-system` from npm. It never uses a legacy scope
+(`@rtkelly13/design-system`) or a relative link (`file:../../...`). A packed archive
+(`file:temp/design-system.tgz`) is allowed: it installs what npm would.
 
 ---
 

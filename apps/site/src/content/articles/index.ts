@@ -12,7 +12,7 @@ export const overview: ArticleDef = {
   title: 'Overview',
   group: 'Getting started',
   lede:
-    'A brutalist component library for React. It has two independently drawn levels, colour addressed by role, and contrast checked in CI. This site is built with it.',
+    'A component library for React. It has two independently drawn levels, colour addressed by role, and contrast checked in CI. This site is built with it.',
   sections: [
     { id: 'what-it-is', title: 'What it is', depth: 2 },
     { id: 'principles', title: 'Principles', depth: 2 },

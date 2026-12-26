@@ -12,9 +12,9 @@ import type { AccentToken } from '../lib/theme';
  * size, so nothing beside it moves.
  *
  * **The drawing varies by Level; the clock does not** (ADR 0007). On
- * `midnight` the quarter is a lit cell, a block cursor on a CRT. On `sketch` it
+ * `midnight` the quarter is filled solid, in chalk. On `sketch` it
  * is hatched in pen with 45° section lines over the square, which reads as a
- * 2H construction line: a solid blue cell on paper is the midnight drawing with
+ * hard-pencil construction line: a solid blue cell on paper is the midnight drawing with
  * the lights turned up. Both drawings are in the markup and the `sketch:`
  * variant shows one, so a nested provider draws its own Level. Box, strokes,
  * steps and period are identical on both, and no prop chooses between them.

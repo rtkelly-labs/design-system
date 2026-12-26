@@ -282,7 +282,7 @@ describe('the shape variant matches the nearest data-render', () => {
 /**
  * `strong:` follows the nearest `data-weight`, as the Level variants follow the
  * nearest `data-theme`. A strong card inside a quiet section is strong, and its
- * atoms with it. `quiet:` is its complement: quiet is the default (ADR 0010),
+ * atoms with it. `quiet:` is its complement: quiet is the default (DESIGN.md §6),
  * so an element with no declaration above it is quiet, and exactly one of the
  * two variants matches every element.
  */

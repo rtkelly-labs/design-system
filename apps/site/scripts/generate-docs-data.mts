@@ -1,7 +1,7 @@
 /**
  * Everything the site knows about the package that the package already says.
  *
- * Two outputs, both read from the design system rather than restated here:
+ * Three outputs, all read from the design system rather than restated here:
  *
  *   1. **The catalogue** — every component with a story, filed by the title its
  *      story declares (`Components/Data/BarChart`) and ordered by the closed
@@ -13,6 +13,9 @@
  *      inherited `HTMLAttributes` out). The same extractor, so the props table
  *      on a site page and the one on the Storybook docs page cannot disagree;
  *      `check:docgen-props` already gates that this extractor finds them.
+ *
+ *   3. **The manifesto** — `DESIGN.md` §1, through the parser Storybook's
+ *      landing page and the manifesto PDF use.
  *
  * Why not read Storybook's `manifests/components.json`? It only exists after a
  * full `build-storybook`, which would put a Storybook build — the longest step
@@ -30,6 +33,7 @@ import docgen from 'react-docgen-typescript';
 
 import { slugify } from '@rtkelly-labs/design-system';
 import { CATEGORIES, GROUPS } from '../../../packages/design-system/.storybook/sidebar.ts';
+import { parseManifesto } from '../../../packages/design-system/src/stories/manifesto/parse.ts';
 import { POSTS } from '../src/content/posts.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -277,6 +281,7 @@ writeFileSync(
       groups: GROUPS,
       categories: CATEGORIES,
       catalogue,
+      manifesto: parseManifesto(readFileSync(path.join(PKG, 'DESIGN.md'), 'utf8')),
       posts,
       components: Object.fromEntries(Object.entries(docs).sort(([a], [b]) => a.localeCompare(b))),
     },

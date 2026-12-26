@@ -3,10 +3,9 @@
 **Siblings:** [`visual-regression.md`](./visual-regression.md) (pixels) ·
 [`storybook-benchmarks.md`](./storybook-benchmarks.md) (the other benchmark against public systems)
 
-The brand's emphasis device is the box: a 2px `border.strong` edge, often with a hard offset
-shadow. It reads as emphasis only while it is rare. Draw it on everything and a page becomes a
-stack of equally loud rectangles, which is what the first cut of the review family did — twenty
-strong boxes down one report.
+[`DESIGN.md`](../DESIGN.md) §6 has the rule: a heavy frame and an offset shadow read as emphasis only
+while they are rare. The first cut of the review family broke it, with twenty strong boxes down one
+report.
 
 That is a judgement a reader makes by eye, but most of it is countable. This file is the
 counting: what is measured, what three shipped design systems measure at, what this package
@@ -144,7 +143,7 @@ figures), and `Card weight="quiet"` (a 1px `border.default` frame that keeps the
 which `Feature` and `PricingTier` pass through. Defaults are unchanged, so a consumer that does
 not opt in renders exactly as before.
 
-**Since [ADR 0010](./adr/0010-emphasis-is-a-budget.md) the default is inverted:** quiet is the
+**Since [`DESIGN.md` §6](../DESIGN.md) the default is inverted:** quiet is the
 default weight everywhere, and `Card weight="strong"` (the 2px frame plus the offset shadow) is the
 opt-in for the one card that needs attention.
 

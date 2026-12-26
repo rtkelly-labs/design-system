@@ -135,7 +135,7 @@
         ],
         "hex": "#fd81bc"
       },
-      "$description": "Brand. Emphasis, and the neon-terminal signature."
+      "$description": "Brand. Emphasis."
     },
     "bright": {
       "$description": "The `bright` half of each Hue. ANSI's upper eight.",
@@ -511,7 +511,7 @@
   },
   "statusGround": {
     "$type": "color",
-    "$description": "The fill a warning or danger mark is drawn on. Status as a ground, not an ink (ADR 0010).",
+    "$description": "The fill a warning or danger mark is drawn on. Status as a ground, not an ink (DESIGN.md §6).",
     "warning": {
       "$value": {
         "colorSpace": "oklch",

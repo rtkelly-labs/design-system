@@ -37,7 +37,7 @@ export interface TypeRoleDefinition {
   readonly face: TypeFace;
   readonly strength: TypeStrength;
   readonly size: Readonly<Record<TypeSet, TypeSize>>;
-  /** Capitals are a statement or a stamp (ADR 0015), so only those two roles have them. */
+  /** Capitals are a statement or a stamp (DESIGN.md §7), so only those two roles have them. */
   readonly capitals?: true;
   /** Extra space between letters, in `em`. */
   readonly tracking?: number;

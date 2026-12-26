@@ -13,18 +13,11 @@ drawing should look different on the other Level, and the first component that n
 
 ## Context
 
-`DESIGN.md` §2 calls `sketch` "a different drawing", and #441 spells out what it draws with: an
-India-ink pen for the load-bearing edge, a 2H pencil for construction lines and hairlines,
-straightedges, no wobble. Until now that difference has been carried by colour alone, because
-colour was the only thing a Level could vary. Every component draws the same shape on both
-Levels and lets the tokens repaint it.
-
-That stops being enough for a mark whose whole job is to be drawn. The motion rules in
-`DESIGN.md` §8 make the quadrant the reference loading mark: a square with one quarter drawn in
-the accent, stepping round. On `midnight` the natural drawing is a lit cell, a block cursor on a
-CRT. On `sketch` a solid blue square reads as the midnight cell with the lights turned up, which
-is exactly the inversion 0003 rejects. The drafting-table drawing of the same quarter is section
-hatching in pen.
+[`DESIGN.md`](../../DESIGN.md) §2 says how each Level draws: solid on `midnight`, pen and hatching on
+`sketch`. Until now that difference has been carried by colour alone, because colour was the only
+thing a Level could vary. Every component draws the same shape on both Levels and lets the tokens
+repaint it. That stops being enough for a mark whose whole job is to be drawn, such as the stepped
+quadrant of §8.
 
 The mechanism already exists and is unused. `theme.css` generates `midnight:` and `sketch:`
 custom variants, meant to match an element's nearest themed ancestor, and no component reaches
@@ -62,7 +55,7 @@ is why this ADR permits a variation rather than requiring one. Rejected only whe
 
 ## Consequences
 
-- `Spinner` is the first user: the lit cell on `midnight`, the hatched quarter on `sketch`, on
+- `Spinner` is the first user: a solid quarter on `midnight`, a hatched one on `sketch`, on
   one clock (`DESIGN.md` §8). Its props do not change.
 - Both Levels already have visual baselines for every asserted story, so a variation is
   reviewed as a pixel diff on the Level it changes and on no other.

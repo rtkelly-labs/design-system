@@ -34,7 +34,7 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
  * to, and the badge stays correct because it never names a hue.
  *
  * `warning` and `danger` are drawn as a filled mark — the word on a
- * `statusGround` — at every weight, so neither reads as lesser (ADR 0010).
+ * `statusGround` — at every weight, so neither reads as lesser (DESIGN.md §6).
  * The other accents are an ink.
  *
  * Quiet is the default: the frame is drawn in `border.default`. Inside a
