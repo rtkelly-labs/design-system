@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 
 import { LEVELS, THEME_LEVELS, FIXED_COLOURS, INK_WEIGHT } from '../src/theme/levels.ts';
 import { CONTROL_SIZE_ATTRIBUTE, CSS_MEDIUM, LOOPS, LOOP_KEYFRAMES, MEDIA_DEFINITIONS } from '../src/theme/media.ts';
+import { FACE_SETTING, STRENGTH_SETTING, TYPE_ROLES, TYPE_SETS, TYPE_SET_ATTRIBUTE, WORD_SPACE } from '../src/theme/type.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Generated straight into the file consumers already import, rather than into a
@@ -342,6 +343,8 @@ function mediumVariables(medium) {
     push(`control-${name}-gap`, `${step.gap}${u}`);
   }
 
+  for (const [name, value] of Object.entries(WORD_SPACE)) push(`word-${name}`, value);
+
   return lines.join('\n');
 }
 
@@ -429,6 +432,41 @@ function mediumTheme(medium) {
     lines.push(`  --gap-control-${name}: var(--ds-control-${name}-gap);`);
   }
   return lines.join('\n');
+}
+
+/** The sizes of each set (ADR 0017). `page` is also what a role falls back to with no set declared. */
+function typeSets() {
+  return TYPE_SETS.map((set) => {
+    const body = Object.entries(TYPE_ROLES).flatMap(([name, role]) => {
+      const [size, leading] = role.size[set];
+      return [`  --ds-role-${name}-size: ${size}rem;`, `  --ds-role-${name}-leading: ${leading};`];
+    });
+    return `[${TYPE_SET_ATTRIBUTE}="${set}"] {\n${body.join('\n')}\n}`;
+  }).join('\n\n');
+}
+
+/**
+ * One utility per role: `type-label`. Each property reads the role's own variable and falls back to
+ * the setting, and neither is copied to `:root`: a copy would be worked out there once, and a
+ * container that swapped the setting would change nothing (the trap `currentControlTheme` records).
+ */
+function typeUtilities() {
+  const roles = Object.entries(TYPE_ROLES).map(([name, role]) => {
+    const own = (field, fallback) => `var(--ds-role-${name}-${field}, ${fallback})`;
+    const [size, leading] = role.size.page;
+    return `@utility type-${name} {
+  font-family: ${own('face', `var(${FACE_SETTING[role.face]})`)};
+  font-size: ${own('size', `${size}rem`)};
+  line-height: ${own('leading', leading)};
+  font-weight: ${own('strength', `var(${STRENGTH_SETTING[role.strength]})`)};
+  letter-spacing: ${own('tracking', role.tracking ? `${role.tracking}em` : 'normal')};
+  word-spacing: var(--ds-word-${role.face === 'code' ? 'code' : 'text'});
+  text-transform: ${own('case', role.capitals ? 'uppercase' : 'none')};
+  font-variant-numeric: ${role.figures ? 'tabular-nums' : 'normal'};
+}`;
+  });
+  const strengths = Object.entries(STRENGTH_SETTING).map(([name, setting]) => `@utility type-${name} {\n  font-weight: var(${setting});\n}`);
+  return [...roles, ...strengths].join('\n\n');
 }
 
 /** The fields of a control step, as the suffixes of its custom properties. */
@@ -649,6 +687,15 @@ ${currentControlStep(CSS_MEDIUM)}
 @theme inline {
 ${currentControlTheme()}
 }
+
+/* Type roles (ADR 0017), declared in \`src/theme/type.ts\`. A component writes
+ * \`type-label\` or \`type-code\`, and \`type-strong\` or \`type-normal\` where one
+ * part differs. \`data-type-set\` on a container picks its sizes; overriding a
+ * setting there (\`--ds-font-mono\`) or one role (\`--ds-role-label-strength\`)
+ * swaps it for everything inside. */
+${typeSets()}
+
+${typeUtilities()}
 
 /* Looping animations — \`animate-ds-step\`, \`-step-slow\`, \`-march\`, \`-march-slow\`, \`-blink\`, \`-spin\`, \`-spin-slow\`, \`-pulse\`, \`-track\`.
  * Declared in \`src/theme/media.ts\` (\`LOOPS\`); the period is a multiple of

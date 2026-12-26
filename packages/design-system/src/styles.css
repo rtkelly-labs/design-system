@@ -122,11 +122,11 @@ body, html {
  * the same pixel: small text gains what it needs and a heading barely moves.
  * Code keeps its own space, because its columns have to line up. */
 body {
-  word-spacing: 0.06em;
+  word-spacing: var(--ds-word-text);
 }
 
 pre, code, kbd, samp {
-  word-spacing: 0;
+  word-spacing: var(--ds-word-code);
 }
 
 /* Browsers reset it on form controls, and the reset layer restores only the

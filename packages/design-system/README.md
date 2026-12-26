@@ -66,7 +66,8 @@ Use `ActivityGrid` for dated counts such as commits or blog posts, and
 `GanttChart` for work with start and end dates. `FlowDiagram`, `TreeDiagram`,
 `ChangeSummary`, and `BeforeAfter` cover relationships and comparisons.
 `SwatchCompare`, `TokenTable`, and `MetricStrip` are measured comparisons, and
-`TermGrid` is a glossary. `Decision` is a standalone documentation block, not a
+`TermGrid` is a glossary. `TypeSpecimen` shows every type role as it is drawn
+where you put it. `Decision` is a standalone documentation block, not a
 figure renderer. `Steps` and `Terminal` remain documentation blocks. See
 [ADR 0006](./docs/adr/0006-document-visual-taxonomy.md) for the naming rules.
 
