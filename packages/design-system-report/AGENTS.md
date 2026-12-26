@@ -10,7 +10,7 @@ A bin name is typed, every time, and `npx ds-report audit.tsx` is the thing
 somebody actually runs. `typescript` shipping `tsc` is the same trade.
 
 Package manager is **pnpm** (`node >=22`). This is one package in a workspace —
-see the [root AGENTS.md](../../AGENTS.md) for how the two fit together, and
+see the [root README](../../README.md) for how the two fit together, and
 [`packages/design-system/AGENTS.md`](../design-system/AGENTS.md) for the rules
 every report is held to.
 
@@ -36,6 +36,8 @@ release of the components.
 - `pnpm manifesto`: Renders the Design Manifesto (`reports/manifesto.tsx`) — a repo-local
   report — to HTML and `--pdf` paper. Lint-strict; output is ignored, the `.tsx` is the artefact.
 - `pnpm compendium`: Renders the Compendium (`reports/compendium.tsx`), one plate per component, packed several to an A4 sheet, to HTML and `--pdf`. See below.
+- **Showing the design in a Claude session**: render both with `--pdf` and send the two PDFs; they are the same files a release carries. Where the installed playwright has no browser downloaded (a cloud session ships one Chromium for every project), point at it: `DS_REPORT_CHROMIUM=/opt/pw-browsers/chromium pnpm manifesto` (and `pnpm compendium`). Build `@rtkelly-labs/design-system` first.
+- **On a release**: `reports.yml` attaches the four files to the GitHub release for the `v<version>` tag. They are never in the npm tarball.
 - `pnpm verify:report-cli`: Packs both packages, installs them into a throwaway project and drives `ds-report` as a consumer. Runs in CI.
 - `pnpm build`: Bundles ESM, CJS and types via `tsup`, and copies the templates to `dist/`.
 - `pnpm typecheck`: Validates TypeScript strict mode. Needs the design system built first — it resolves the peer through that package's `exports` map.

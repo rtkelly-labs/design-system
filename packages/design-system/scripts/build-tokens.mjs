@@ -20,7 +20,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { LEVELS, THEME_LEVELS, FIXED_COLOURS, INK_WEIGHT } from '../src/theme/levels.ts';
-import { CSS_MEDIUM, LOOPS, LOOP_KEYFRAMES, MEDIA_DEFINITIONS } from '../src/theme/media.ts';
+import { CONTROL_SIZE_ATTRIBUTE, CSS_MEDIUM, LOOPS, LOOP_KEYFRAMES, MEDIA_DEFINITIONS } from '../src/theme/media.ts';
+import { FACE_SETTING, STRENGTH_SETTING, TYPE_ROLES, TYPE_SETS, TYPE_SET_ATTRIBUTE, WORD_SPACE } from '../src/theme/type.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Generated straight into the file consumers already import, rather than into a
@@ -68,6 +69,8 @@ function levelVariables(definition) {
   for (const [key, value] of Object.entries(definition.intent)) push(`intent-${key}`, value);
   for (const [key, value] of Object.entries(definition.delta)) push(`delta-${key}`, value);
   for (const [key, value] of Object.entries(definition.deltaGround)) push(`delta-ground-${key}`, value);
+  for (const [key, value] of Object.entries(definition.statusGround)) push(`status-ground-${key}`, value);
+  for (const [key, value] of Object.entries(definition.statusInk)) push(`status-ink-${key}`, value);
   // The Hue vocabulary, declared below the Roles above. A component may not
   // read these — see `docs/adr/0001-hues-declared-below-roles.md`. They exist
   // for Targets with no notion of jobs: ANSI's sixteen slots, a diagram
@@ -157,6 +160,10 @@ const TAILWIND_ALIASES = `  --color-surface-base: var(--ds-surface-base);
   --color-delta-ground-added: var(--ds-delta-ground-added);
   --color-delta-ground-removed: var(--ds-delta-ground-removed);
   --color-delta-ground-hunk: var(--ds-delta-ground-hunk);
+  --color-status-ground-warning: var(--ds-status-ground-warning);
+  --color-status-ground-danger: var(--ds-status-ground-danger);
+  --color-status-ink-warning: var(--ds-status-ink-warning);
+  --color-status-ink-danger: var(--ds-status-ink-danger);
   --color-palette-red: var(--ds-palette-red);
   --color-palette-orange: var(--ds-palette-orange);
   --color-palette-yellow: var(--ds-palette-yellow);
@@ -207,6 +214,27 @@ function levelVariant(level) {
   return `&:where(${self}, ${self} *):not(:where(${self} ${other}, ${self} ${other} *))`;
 }
 
+/**
+ * The nearest-ancestor test again, for `data-weight`. A molecule says whether it
+ * is drawn strong and the atoms inside follow it, so `strong:` has to match the
+ * closest declaration, exactly as a Level does. Weights nest and alternate (a
+ * quiet card in a strong section in a quiet page), so this is the unrolled
+ * alternation of {@link nearestVariant}, not `levelVariant`'s single exclusion,
+ * which left quiet > strong > quiet matching neither variant.
+ *
+ * DECISION (owner, 2026-12, ADR 0010): quiet is the default everywhere. So the
+ * two variants are not symmetrical: `strong:` matches only when the nearest
+ * declaration is `strong`, and `quiet:` is its exact complement — the nearest
+ * declaration is `quiet`, **or there is none**. Exactly one of them matches any
+ * element. Both keep zero specificity (`:not()` takes its argument's, and the
+ * argument is all `:where()`), so a utility outside them still wins.
+ */
+function weightVariant(weight) {
+  const strong = nearestVariant('data-weight', 'strong', WEIGHT_VARIANT_DEPTH);
+  if (weight === 'strong') return strong;
+  return `&:not(${strong.slice(1)})`;
+}
+
 /** The same test, for a set of levels — used for the polarity variants. */
 function polarityVariant(levels) {
   const selves = levels.map((level) => `[data-theme="${level}"]`);
@@ -214,6 +242,53 @@ function polarityVariant(levels) {
   const outside = `[data-theme]${levels.map((level) => `:not([data-theme="${level}"])`).join('')}`;
   const excluded = selves.flatMap((self) => [`${self} ${outside}`, `${self} ${outside} *`]).join(', ');
   return `&:where(${inside}):not(:where(${excluded}))`;
+}
+
+/**
+ * How many nested `data-render` boundaries `shape:` resolves exactly: shape > content > shape >
+ * content. A fifth that re-enters shape mode (shape > content > shape > content > shape) is drawn
+ * as content — the variant fails closed, never into a placeholder.
+ */
+const SHAPE_VARIANT_DEPTH = 4;
+
+/**
+ * `shape:` — inside the nearest `data-render`, when that one says `shape`.
+ *
+ * `levelVariant`'s single exclusion would leave shape > content > shape drawing as content, since
+ * the innermost subtree is still inside a content island under a shape. Selectors cannot find the
+ * nearest ancestor with an attribute, so the alternation is unrolled instead. With `Cₖ` the chain
+ * `shape content shape …` of length k (and anything inside it), an element is in shape mode when
+ * the longest such chain above it has odd length:
+ *
+ *   C1 and not (C2 and not (C3 and not C4))
+ *
+ * exact up to {@link SHAPE_VARIANT_DEPTH} boundaries. `theme.css.test.ts` pins the cases.
+ */
+function shapeVariant(depth = SHAPE_VARIANT_DEPTH) {
+  return nearestVariant('data-render', 'shape', depth);
+}
+
+/**
+ * How many nested `data-weight` declarations `strong:` resolves exactly. Past it the innermost
+ * subtree fails closed: `strong:` does not match, so it draws quiet, the default.
+ */
+const WEIGHT_VARIANT_DEPTH = 4;
+
+/**
+ * Matches an element whose nearest ancestor-or-self carrying `attr` has `attr="value"`, exact to
+ * `depth` alternations: with `Cₖ` the chain `self other self …` of length k (and anything inside
+ * it), `C1 and not (C2 and not (C3 and not C4))`.
+ */
+function nearestVariant(attr, value, depth) {
+  const self = `[${attr}="${value}"]`;
+  const other = `[${attr}]:not(${self})`;
+  const chain = (length) => Array.from({ length }, (_, i) => (i % 2 === 0 ? self : other)).join(' ');
+  const within = (length) => `:where(${chain(length)}, ${chain(length)} *)`;
+  let selector = '';
+  for (let length = depth; length >= 1; length -= 1) {
+    selector = length === depth ? within(length) : `${within(length)}:not(${selector})`;
+  }
+  return `&${selector}`;
 }
 
 /**
@@ -257,6 +332,18 @@ function mediumVariables(medium) {
   for (const [name, value] of Object.entries(def.layer)) push(`layer-${name}`, `${value}`);
   push('focus-width', `${def.focusRing.width}px`);
   push('focus-offset', `${def.focusRing.offset}px`);
+  // The control-height scale (ADR 0011). `control-`, a prefix of its own: a
+  // height is geometry, and none of the colour prefixes starts with it.
+  for (const [name, step] of Object.entries(def.control)) {
+    push(`control-${name}-height`, `${step.height}${u}`);
+    push(`control-${name}-inset`, `${step.inset}${u}`);
+    push(`control-${name}-size`, `${step.size}${u}`);
+    push(`control-${name}-leading`, `${step.leading}${u}`);
+    push(`control-${name}-glyph`, `${step.glyph}${u}`);
+    push(`control-${name}-gap`, `${step.gap}${u}`);
+  }
+
+  for (const [name, value] of Object.entries(WORD_SPACE)) push(`word-${name}`, value);
 
   return lines.join('\n');
 }
@@ -269,6 +356,8 @@ function mediumTheme(medium) {
     lines.push(`  --text-${name}: var(--ds-type-${name});`);
     lines.push(`  --text-${name}--line-height: var(--ds-leading-${name});`);
   }
+  // Tailwind's own smallest step is the caption's size, so `text-xs` cannot fall below the scale.
+  lines.push('  --text-xs: var(--ds-type-caption);');
   for (const name of Object.keys(def.weight)) {
     lines.push(`  --font-weight-${name}: var(--ds-weight-${name});`);
   }
@@ -321,7 +410,119 @@ function mediumTheme(medium) {
     lines.push(`  --z-index-${name}: var(--ds-layer-${name});`);
   }
   lines.push('  --ease-brutalist: var(--ds-ease);');
+
+  // The control scale, as the utilities a control is sized with:
+  // `h-control-md` (and `min-h-`), `w-control-md` for a square and
+  // `min-w-control-md` for one that may grow (Tailwind's `min-w-` does not
+  // read `--width-*`), `px-control-md`,
+  // `text-control-md` (size and leading together) and `size-control-md-glyph`.
+  // Named keys in Tailwind's own namespaces, not `--spacing-*`: that would also
+  // mint `m-control-md` and `gap-control-md`, which mean nothing.
+  for (const name of Object.keys(def.control)) {
+    lines.push(`  --height-control-${name}: var(--ds-control-${name}-height);`);
+    lines.push(`  --width-control-${name}: var(--ds-control-${name}-height);`);
+    // `min-w-*` reads `--min-width-*`, not `--width-*`: without its own key,
+    // `min-w-control-md` compiled to nothing.
+    lines.push(`  --min-width-control-${name}: var(--ds-control-${name}-height);`);
+    lines.push(`  --min-width-control-${name}: var(--ds-control-${name}-height);`);
+    lines.push(`  --padding-control-${name}: var(--ds-control-${name}-inset);`);
+    lines.push(`  --text-control-${name}: var(--ds-control-${name}-size);`);
+    lines.push(`  --text-control-${name}--line-height: var(--ds-control-${name}-leading);`);
+    lines.push(`  --size-control-${name}-glyph: var(--ds-control-${name}-glyph);`);
+    lines.push(`  --gap-control-${name}: var(--ds-control-${name}-gap);`);
+  }
   return lines.join('\n');
+}
+
+/** The sizes of each set (ADR 0017). `page` is also what a role falls back to with no set declared. */
+function typeSets() {
+  return TYPE_SETS.map((set) => {
+    const body = Object.entries(TYPE_ROLES).flatMap(([name, role]) => {
+      const [size, leading] = role.size[set];
+      return [`  --ds-role-${name}-size: ${size}rem;`, `  --ds-role-${name}-leading: ${leading};`];
+    });
+    return `[${TYPE_SET_ATTRIBUTE}="${set}"] {\n${body.join('\n')}\n}`;
+  }).join('\n\n');
+}
+
+/**
+ * One utility per role: `type-label`. Each property reads the role's own variable and falls back to
+ * the setting, and neither is copied to `:root`: a copy would be worked out there once, and a
+ * container that swapped the setting would change nothing (the trap `currentControlTheme` records).
+ *
+ * The font and the word space are important because `styles.css` forces both on bare heading and code
+ * tags: a role has to win whichever tag carries it. So a role's font is changed by its variable, and
+ * a `font-*` utility beside it does nothing.
+ */
+function typeUtilities() {
+  const roles = Object.entries(TYPE_ROLES).map(([name, role]) => {
+    const own = (field, fallback) => `var(--ds-role-${name}-${field}, ${fallback})`;
+    const [size, leading] = role.size.page;
+    return `@utility type-${name} {
+  font-family: ${own('face', `var(${FACE_SETTING[role.face]})`)} !important;
+  font-size: ${own('size', `${size}rem`)};
+  line-height: ${own('leading', leading)};
+  font-weight: ${own('strength', `var(${STRENGTH_SETTING[role.strength]})`)};
+  letter-spacing: ${own('tracking', role.tracking ? `${role.tracking}em` : 'normal')};
+  word-spacing: ${own('word', `var(--ds-word-${role.face === 'code' ? 'code' : 'text'})`)} !important;
+  text-transform: ${own('case', role.capitals ? 'uppercase' : 'none')};
+  font-variant-numeric: ${own('figures', role.figures ? 'tabular-nums' : 'normal')};
+}`;
+  });
+  const strengths = Object.entries(STRENGTH_SETTING).map(([name, setting]) => `@utility type-${name} {\n  font-weight: var(${setting});\n}`);
+  return [...roles, ...strengths].join('\n\n');
+}
+
+/** The fields of a control step, as the suffixes of its custom properties. */
+const CONTROL_FIELDS = ['height', 'inset', 'size', 'leading', 'glyph', 'gap'];
+
+/**
+ * The current control step (ADR 0012): `--ds-control-<field>` with no step in
+ * its name, which is what a control given no `size` reads. `:root` declares
+ * `md`; any element declaring `data-control-size` re-declares it for its
+ * subtree, and custom-property inheritance makes the nearest declaration win
+ * at any depth — no variant, no unrolling.
+ *
+ * Every value is a `var()` of the one Medium above: the attribute selects a
+ * step *within* the web Medium, exactly as a control's `size` prop does. It
+ * never selects a Medium (ADR 0004).
+ */
+function currentControlStep(medium) {
+  const def = MEDIA_DEFINITIONS[medium];
+  const blocks = [];
+  // `md` first: it shares its block with `:root`, which has the same
+  // specificity as an attribute, so a step declared on `<html>` itself has to
+  // come later in the sheet to win.
+  const names = ['md', ...Object.keys(def.control).filter((name) => name !== 'md')];
+  for (const name of names) {
+    const selector = name === 'md' ? `:root, [${CONTROL_SIZE_ATTRIBUTE}="md"]` : `[${CONTROL_SIZE_ATTRIBUTE}="${name}"]`;
+    const body = CONTROL_FIELDS.map((field) => `  --ds-control-${field}: var(--ds-control-${name}-${field});`);
+    blocks.push(`${selector} {\n${body.join('\n')}\n}`);
+  }
+  return blocks.join('\n\n');
+}
+
+/**
+ * The current step's utilities: `h-control`, `w-control`, `min-h-control`,
+ * `px-control`, `text-control`, `size-control-glyph`, `gap-control`.
+ *
+ * `@theme inline`, not `@theme`: a plain theme key is declared on `:root`,
+ * where `var(--ds-control-height)` would resolve once to `md` and every
+ * descendant would inherit that literal — a container's step would change
+ * nothing (the trap `theme.css.test.ts` records for Levels). Inline, the
+ * utility itself reads `var(--ds-control-height)` where it is used.
+ */
+function currentControlTheme() {
+  return [
+    '  --height-control: var(--ds-control-height);',
+    '  --width-control: var(--ds-control-height);',
+    '  --min-width-control: var(--ds-control-height);',
+    '  --padding-control: var(--ds-control-inset);',
+    '  --text-control: var(--ds-control-size);',
+    '  --text-control--line-height: var(--ds-control-leading);',
+    '  --size-control-glyph: var(--ds-control-glyph);',
+    '  --gap-control: var(--ds-control-gap);',
+  ].join('\n');
 }
 
 /**
@@ -403,9 +604,20 @@ ${(['dark', 'light'])
   .map((polarity) => `@custom-variant ${polarity} (${polarityVariant(byPolarity(polarity))});`)
   .join('\n')}
 
+/* Weight: how heavily a molecule is drawn. See \`Weight\` in lib/theme.ts and
+ * ADR 0010. Quiet is the default: \`quiet:\` matches where no weight is declared.
+ * Colour and shadow only: a quiet atom keeps its box. */
+${['strong', 'quiet'].map((weight) => `@custom-variant ${weight} (${weightVariant(weight)});`).join('\n')}
+
 /* \`light:\` is not declared here: a level named \`light\` already declares it
  * above, and the two would be the same rule. \`dark:\` still spans polarity
  * rather than naming a level, which is why it survives the collapse. */`);
+
+  sections.push(`
+/* \`shape:\` — inside the nearest \`data-render="shape"\`, content draws as
+   fixed-size placeholders (\`src/lib/shape.ts\`, ADR 0008). */
+
+@custom-variant shape (${shapeVariant()});`);
 
   sections.push(`
 /* ==========================================================================
@@ -470,6 +682,26 @@ ${mediumVariables(CSS_MEDIUM)}
 ${mediumTheme(CSS_MEDIUM)}
 }
 
+/* The current control step — what a control given no \`size\` reads (ADR 0012).
+ * \`data-control-size\` on any element sets it for the subtree; the nearest
+ * declaration wins, by inheritance. */
+
+${currentControlStep(CSS_MEDIUM)}
+
+@theme inline {
+${currentControlTheme()}
+}
+
+/* Type roles (ADR 0017), declared in \`src/theme/type.ts\`. A component writes
+ * \`type-label\` or \`type-code\`, and \`type-strong\` or \`type-normal\` where one
+ * part differs. \`data-type-set\` on a container picks its sizes; overriding a
+ * setting there (\`--ds-font-mono\`) or one role (\`--ds-role-label-strength\`)
+ * swaps it for everything inside. The values are defaults: every one can be
+ * changed, and a set of your own is a \`[data-type-set="yours"]\` rule. */
+${typeSets()}
+
+${typeUtilities()}
+
 /* Looping animations — \`animate-ds-step\`, \`-step-slow\`, \`-march\`, \`-march-slow\`, \`-blink\`, \`-spin\`, \`-spin-slow\`, \`-pulse\`, \`-track\`.
  * Declared in \`src/theme/media.ts\` (\`LOOPS\`); the period is a multiple of
  * the Medium's \`considered\` duration and the keyframes are invariant.
@@ -494,8 +726,8 @@ ${loopTheme()}
    * system font: both are unicode-range bounded, so they draw only what the text
    * face lacks, and a symbol never falls to whatever the machine has installed.
    * check:fonts holds every rendered character to that. */
-  --ds-font-display: var(--font-space-grotesk, "Space Grotesk Variable", "Space Grotesk"), var(--font-inter, "Inter Variable", "Inter"), "Symbols Nerd Font Mono", "DS Symbols", sans-serif;
-  --ds-font-body: var(--font-inter, "Inter Variable", "Inter"), "Symbols Nerd Font Mono", "DS Symbols", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ds-font-display: var(--font-barlow, "Barlow"), "Symbols Nerd Font Mono", "DS Symbols", sans-serif;
+  --ds-font-body: var(--font-barlow, "Barlow"), "Symbols Nerd Font Mono", "DS Symbols", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --ds-font-mono: var(--font-ibm-plex-mono, "IBM Plex Mono"), "Symbols Nerd Font Mono", "DS Symbols", "Courier New", monospace;
   --ds-font-pixel: var(--font-vt323, "VT323"), "Symbols Nerd Font Mono", "DS Symbols", monospace;
 }`);
@@ -535,8 +767,7 @@ ${TAILWIND_ALIASES}
   // Applied on every themed root, not only the document, so a nested panel of the
   // other polarity takes its own weight. In the base layer because the level
   // blocks above are unlayered: written there, the weight would beat `font-bold`
-  // on the element that carries data-theme. The comment emitted below stays one
-  // line, because theme.css is inside a gzip budget.
+  // on the element that carries data-theme.
   sections.push(`/* Running-text weight by polarity — INK_WEIGHT in src/theme/levels.ts. */
 @layer base {
   :root, [data-theme] {

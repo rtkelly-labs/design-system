@@ -56,7 +56,7 @@ export const portfolio: SiteFixture = {
 
 /** A blog: the posts index is current, and the footer carries a licence line. */
 export const blog: SiteFixture = {
-  brand: 'RTK / Notes',
+  brand: 'Notes',
   currentPath: '/posts',
   nav: [
     { label: 'Posts', href: '/posts' },
@@ -98,7 +98,7 @@ export const marketing: SiteFixture = {
   ],
   actions: (
     <Button href="/signup" size="sm" variant="primary">
-      START FREE
+      Start free
     </Button>
   ),
   headline: 'Pricing',
@@ -142,7 +142,7 @@ export const projectSite: SiteFixture = {
   ],
   actions: (
     <Button href="/docs/install" size="sm" variant="inverse" className="hidden sm:inline-flex">
-      INSTALL
+      Install
     </Button>
   ),
   headline: 'Documentation',

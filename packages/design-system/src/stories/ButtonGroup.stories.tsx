@@ -20,10 +20,10 @@ type Story = StoryObj<typeof ButtonGroup>;
 export const Default: Story = {
   render: () => (
     <ButtonGroup aria-label="Draft actions">
-      <Button>CANCEL</Button>
-      <Button variant="secondary">SAVE DRAFT</Button>
+      <Button>Cancel</Button>
+      <Button variant="secondary">Save draft</Button>
       <Button variant="primary" bracketed>
-        PUBLISH
+        Publish
       </Button>
     </ButtonGroup>
   ),
@@ -38,27 +38,27 @@ export const Default: Story = {
 export const DangerBesideQuiet: Story = {
   render: () => (
     <ButtonGroup aria-label="Delete project">
-      <Button>CANCEL</Button>
+      <Button>Cancel</Button>
       <Button variant="danger" bracketed>
-        DELETE PROJECT
+        Delete project
       </Button>
     </ButtonGroup>
   ),
 };
 
 /**
- * A deliberate collision. `tertiary` and `danger` resolve to the same hue on
- * both Levels, pink on `midnight` and red on `sketch`, so colour alone would
- * be all that tells KEEP from DELETE (WCAG 1.4.1). In development the group
- * logs one `console.warn` naming both Levels; open the browser console on this
- * page to see it. Production builds run no check. The fix is to make the
- * neighbour `quiet` or `secondary`, as in the story above.
+ * Danger beside a filled accent. No accent shares a hue with `danger` on
+ * either Level, so the group raises no warning here: `tertiary` is pink on
+ * `midnight` and cyan on `sketch`, and `danger` is red on both. The rule still
+ * runs in development and would log one `console.warn` if a Level gave an
+ * accent danger's hue. A neutral neighbour, as in the story above, remains the
+ * clearer pairing.
  */
-export const HueCollision: Story = {
+export const DangerBesideAccent: Story = {
   render: () => (
-    <ButtonGroup aria-label="Collision example">
-      <Button variant="tertiary">KEEP</Button>
-      <Button variant="danger">DELETE</Button>
+    <ButtonGroup aria-label="Keep or delete">
+      <Button variant="tertiary">Keep</Button>
+      <Button variant="danger">Delete</Button>
     </ButtonGroup>
   ),
 };

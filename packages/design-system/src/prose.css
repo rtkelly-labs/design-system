@@ -81,10 +81,8 @@ html {
   padding: 0.1rem 0.4rem;
   border: 2px solid currentColor;
   font-family: var(--ds-font-mono);
-  font-size: 0.6rem;
+  font-size: var(--ds-type-caption);
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   text-decoration: none;
   vertical-align: middle;
   white-space: nowrap;
@@ -116,6 +114,27 @@ html {
   .docs-anchor-link {
     opacity: 1;
     color: var(--ds-text-muted);
+  }
+}
+
+/* In a narrow column the control wrapped to a line of its own, and left a gap
+ * under the heading while it was hidden. There it is an icon at the end of the
+ * first line, in room the heading keeps for it. Its name is its label's. */
+@media (max-width: 40rem) {
+  .docs-anchor-heading:has(> .docs-anchor-link) {
+    padding-right: 2.75rem;
+  }
+
+  .docs-anchor-link {
+    position: absolute;
+    top: 0.2rem;
+    right: 0;
+    margin-left: 0;
+    padding: 0.25rem 0.4rem;
+  }
+
+  .docs-anchor-link > span {
+    display: none;
   }
 }
 
@@ -182,9 +201,8 @@ html {
   padding: 0.4rem 0.85rem;
   border-bottom: 2px solid var(--ds-border-strong);
   font-family: var(--ds-font-mono);
-  font-size: 0.75rem;
+  font-size: var(--ds-type-caption);
   font-weight: 700;
-  text-transform: uppercase;
 }
 
 .docs-codeblock-title {
@@ -193,6 +211,7 @@ html {
 
 .docs-codeblock-lang {
   color: var(--ds-accent-tertiary);
+  text-transform: uppercase;
 }
 
 .docs-codeblock-body {
@@ -439,11 +458,9 @@ html {
 }
 
 .docs-header-nav-link {
-  font-family: var(--ds-font-mono);
-  font-size: 0.8rem;
+  font-family: var(--ds-font-body);
+  font-size: var(--ds-type-caption);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   text-decoration: none;
   color: var(--ds-text-primary);
   opacity: 0.75;
@@ -489,8 +506,8 @@ html {
   border: 2px solid var(--ds-border-strong);
   background-color: var(--ds-surface-base);
   color: var(--ds-text-primary);
-  font-family: var(--ds-font-mono);
-  font-size: 0.7rem;
+  font-family: var(--ds-font-body);
+  font-size: var(--ds-type-caption);
   font-weight: 700;
   letter-spacing: 0.06em;
   cursor: pointer;
@@ -504,7 +521,7 @@ html {
 .docs-header-kbd {
   padding: 0 0.3rem;
   border: 1px solid currentColor;
-  font-size: 0.65rem;
+  font-size: var(--ds-type-caption);
   opacity: 0.8;
 }
 
@@ -536,7 +553,7 @@ html {
 .docs-toc-label {
   margin: 0 0 0.75rem;
   font-family: var(--ds-font-display);
-  font-size: 0.7rem;
+  font-size: var(--ds-type-caption);
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -584,8 +601,8 @@ html {
   border: 0;
   border-left: 2px solid transparent;
   background: none;
-  font-family: var(--ds-font-mono);
-  font-size: 0.8rem;
+  font-family: var(--ds-font-body);
+  font-size: var(--ds-type-caption);
   line-height: 1.4;
   text-align: left;
   text-decoration: none;
@@ -639,8 +656,8 @@ html {
   display: block;
   padding: 0.22rem 0.5rem;
   border-left: 2px solid var(--ds-border-subtle);
-  font-family: var(--ds-font-mono);
-  font-size: 0.75rem;
+  font-family: var(--ds-font-body);
+  font-size: var(--ds-type-caption);
   line-height: 1.45;
   text-decoration: none;
   color: var(--ds-text-primary);
@@ -675,10 +692,8 @@ html {
   list-style: none;
   margin: 0 0 1.25rem;
   padding: 0;
-  font-family: var(--ds-font-mono);
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-family: var(--ds-font-body);
+  font-size: var(--ds-type-caption);
 }
 
 .docs-breadcrumbs-link {
@@ -739,8 +754,8 @@ html {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  font-family: var(--ds-font-mono);
-  font-size: 0.65rem;
+  font-family: var(--ds-font-body);
+  font-size: var(--ds-type-caption);
   font-weight: 700;
   letter-spacing: 0.1em;
   color: var(--ds-accent-tertiary);
@@ -754,7 +769,6 @@ html {
   font-family: var(--ds-font-display);
   font-size: 0.95rem;
   font-weight: 800;
-  text-transform: uppercase;
   line-height: 1.25;
 }
 

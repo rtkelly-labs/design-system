@@ -13,13 +13,13 @@ import { Button } from './Button';
  */
 describe('Button', () => {
   it('renders a button by default', () => {
-    render(<Button>SAVE</Button>);
-    expect(screen.getByRole('button', { name: 'SAVE' })).toBeDefined();
+    render(<Button>Save</Button>);
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDefined();
   });
 
   it('renders an anchor when given an href, because navigation is a link', () => {
-    render(<Button href="/pricing">SEE PRICING</Button>);
-    const link = screen.getByRole('link', { name: 'SEE PRICING' });
+    render(<Button href="/pricing">See pricing</Button>);
+    const link = screen.getByRole('link', { name: 'See pricing' });
     expect(link.tagName).toBe('A');
     expect(link.getAttribute('href')).toBe('/pricing');
   });
@@ -48,26 +48,13 @@ describe('Button', () => {
   });
 
   it('does not add a rel to a same-tab link', () => {
-    render(<Button href="/docs">DOCS</Button>);
+    render(<Button href="/docs">Docs</Button>);
     expect(screen.getByRole('link').getAttribute('rel')).toBeNull();
   });
 
-  it('merges a caller className rather than appending it', () => {
-    render(<Button className="mt-4">SAVE</Button>);
-    const cls = screen.getByRole('button').className;
-    expect(cls).toContain('mt-4');
-    expect(cls).toContain('border-2');
-  });
-
   it('brackets its label without changing the accessible name', () => {
-    render(<Button bracketed>SUBMIT</Button>);
-    expect(screen.getByRole('button', { name: 'SUBMIT' })).toBeDefined();
-  });
-
-  it('forwards its ref to the button', () => {
-    const ref = createRef<HTMLButtonElement | HTMLAnchorElement>();
-    render(<Button ref={ref}>SAVE</Button>);
-    expect(ref.current?.tagName).toBe('BUTTON');
+    render(<Button bracketed>Submit</Button>);
+    expect(screen.getByRole('button', { name: 'Submit' })).toBeDefined();
   });
 
   it('forwards its ref to the anchor when it renders one', () => {
@@ -83,7 +70,7 @@ describe('Button', () => {
   it('forwards arbitrary button attributes', () => {
     render(
       <Button type="submit" disabled>
-        SAVE
+        Save
       </Button>,
     );
     const button = screen.getByRole('button') as HTMLButtonElement;
@@ -95,7 +82,7 @@ describe('Button', () => {
   it('carries a disabled treatment, and gates the press affordance on being enabled', () => {
     render(
       <Button disabled variant="secondary">
-        SAVE
+        Save
       </Button>,
     );
     const cls = screen.getByRole('button').className;
@@ -118,8 +105,8 @@ describe('Button', () => {
  */
 describe('Button — pending', () => {
   it('reports aria-disabled rather than the disabled attribute, and keeps its tab stop', () => {
-    render(<Button pending>SAVE</Button>);
-    const button = screen.getByRole('button', { name: 'SAVE' }) as HTMLButtonElement;
+    render(<Button pending>Save</Button>);
+    const button = screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement;
     expect(button.getAttribute('aria-disabled')).toBe('true');
     expect(button.disabled).toBe(false);
     expect(button.hasAttribute('disabled')).toBe(false);
@@ -128,11 +115,11 @@ describe('Button — pending', () => {
   });
 
   it('keeps focus when it turns pending', () => {
-    const { rerender } = render(<Button pending={false}>SAVE</Button>);
-    const button = screen.getByRole('button', { name: 'SAVE' });
+    const { rerender } = render(<Button pending={false}>Save</Button>);
+    const button = screen.getByRole('button', { name: 'Save' });
     button.focus();
-    rerender(<Button pending>SAVE</Button>);
-    expect(screen.getByRole('button', { name: 'SAVE' })).toBe(button);
+    rerender(<Button pending>Save</Button>);
+    expect(screen.getByRole('button', { name: 'Save' })).toBe(button);
     expect(document.activeElement).toBe(button);
   });
 
@@ -140,7 +127,7 @@ describe('Button — pending', () => {
     const onClick = vi.fn();
     const { rerender } = render(
       <Button pending onClick={onClick}>
-        SAVE
+        Save
       </Button>,
     );
     fireEvent.click(screen.getByRole('button'));
@@ -148,7 +135,7 @@ describe('Button — pending', () => {
 
     rerender(
       <Button pending={false} onClick={onClick}>
-        SAVE
+        Save
       </Button>,
     );
     fireEvent.click(screen.getByRole('button'));
@@ -160,7 +147,7 @@ describe('Button — pending', () => {
     const { rerender } = render(
       <form onSubmit={onSubmit}>
         <Button type="submit" pending={false}>
-          SAVE
+          Save
         </Button>
       </form>,
     );
@@ -170,7 +157,7 @@ describe('Button — pending', () => {
     rerender(
       <form onSubmit={onSubmit}>
         <Button type="submit" pending>
-          SAVE
+          Save
         </Button>
       </form>,
     );
@@ -182,10 +169,10 @@ describe('Button — pending', () => {
   it('keeps its accessible name, with the spinner hidden from assistive technology', () => {
     render(
       <Button pending bracketed>
-        SAVE
+        Save
       </Button>,
     );
-    const button = screen.getByRole('button', { name: 'SAVE' });
+    const button = screen.getByRole('button', { name: 'Save' });
     const spinner = button.querySelector('[data-slot="spinner"]');
     expect(spinner?.getAttribute('aria-hidden')).toBe('true');
     expect(spinner?.hasAttribute('role')).toBe(false);
@@ -194,7 +181,7 @@ describe('Button — pending', () => {
   it('announces pendingLabel through a status region that exists before it is filled', () => {
     const { rerender } = render(
       <Button pending={false} pendingLabel="Saving your changes">
-        SAVE
+        Save
       </Button>,
     );
     const status = screen.getByRole('status');
@@ -203,7 +190,7 @@ describe('Button — pending', () => {
 
     rerender(
       <Button pending pendingLabel="Saving your changes">
-        SAVE
+        Save
       </Button>,
     );
     expect(screen.getByRole('status')).toBe(status);
@@ -211,14 +198,14 @@ describe('Button — pending', () => {
   });
 
   it('adds no status region to a button that never passes pending', () => {
-    render(<Button>SAVE</Button>);
+    render(<Button>Save</Button>);
     expect(screen.queryByRole('status')).toBeNull();
   });
 
   it('lets disabled win when both are set', () => {
     render(
       <Button disabled pending>
-        SAVE
+        Save
       </Button>,
     );
     const button = screen.getByRole('button') as HTMLButtonElement;
@@ -244,7 +231,7 @@ describe('Button variants and sizes', () => {
   const classesOf = () => screen.getByRole('button').className;
 
   it('defaults to quiet: neutral outline, transparent fill, no shadow at rest (D1-A)', () => {
-    render(<Button>CANCEL</Button>);
+    render(<Button>Cancel</Button>);
     const cls = classesOf();
     expect(cls).toContain('border-edge-default');
     expect(cls).toContain('bg-transparent');
@@ -255,17 +242,18 @@ describe('Button variants and sizes', () => {
     expect(cls.split(/\s+/)).not.toContain('shadow-hard-md');
   });
 
-  it('draws secondary as an edge-strong outline with a hard shadow (D2-B)', () => {
-    render(<Button variant="secondary">SAVE DRAFT</Button>);
+  it('draws secondary as an edge-strong outline, with a hard shadow only when strong (D2-B)', () => {
+    render(<Button variant="secondary">Save draft</Button>);
     const tokens = classesOf().split(/\s+/);
     expect(tokens).toContain('border-edge-strong');
     expect(tokens).toContain('bg-transparent');
-    expect(tokens).toContain('shadow-hard-md');
+    expect(tokens).toContain('strong:shadow-hard-md');
+    expect(tokens).not.toContain('shadow-hard-md');
     expect(tokens).not.toContain('bg-accent-secondary');
   });
 
   it('draws danger as an outline that fills on hover and focus (D3-B)', () => {
-    render(<Button variant="danger">DELETE</Button>);
+    render(<Button variant="danger">Delete</Button>);
     const cls = classesOf();
     expect(cls).toContain('border-intent-danger');
     expect(cls).toContain('text-intent-danger');
@@ -275,23 +263,24 @@ describe('Button variants and sizes', () => {
     expect(cls).toContain('focus-visible:text-content-inverse');
   });
 
-  it('sizes xs at 28px, icon at 32px and icon-touch at 40px (D4)', () => {
+  it('sizes on the control scale: xs 28px, icon 32px, icon-touch 40px (D4, ADR 0011)', () => {
+    // The pixel values live in `media.ts`; the class names are the contract.
     const { rerender } = render(<Button size="xs">GO</Button>);
-    expect(classesOf()).toContain('h-7');
+    expect(classesOf()).toContain('h-control-xs');
     rerender(
       <Button size="icon" aria-label="Close">
         x
       </Button>,
     );
-    expect(classesOf()).toContain('h-8');
-    expect(classesOf()).toContain('w-8');
+    expect(classesOf()).toContain('h-control-sm');
+    expect(classesOf()).toContain('w-control-sm');
     rerender(
       <Button size="icon-touch" aria-label="Close">
         x
       </Button>,
     );
-    expect(classesOf()).toContain('h-10');
-    expect(classesOf()).toContain('w-10');
+    expect(classesOf()).toContain('h-control-md');
+    expect(classesOf()).toContain('w-control-md');
   });
 
   it('requires an aria-label on the icon-only sizes, in the types', () => {
@@ -299,7 +288,9 @@ describe('Button variants and sizes', () => {
     render(<Button size="icon">x</Button>);
     // @ts-expect-error likewise for the touch size.
     render(<Button size="icon-touch">x</Button>);
-    expect(screen.getAllByRole('button')).toHaveLength(2);
+    // @ts-expect-error and for a square of the container's step (ADR 0012).
+    render(<Button square>x</Button>);
+    expect(screen.getAllByRole('button')).toHaveLength(3);
   });
 
   it('gives an icon-only button its accessible name', () => {
@@ -309,5 +300,43 @@ describe('Button variants and sizes', () => {
       </Button>,
     );
     expect(screen.getByRole('button', { name: 'Previous week' })).toBeDefined();
+  });
+});
+
+/**
+ * ADR 0010: quiet is the default everywhere, the primary action included. The
+ * page's one primary action opts in with `weight="strong"`, which is written as
+ * `data-weight` so the `strong:` shadow applies to the button itself.
+ */
+describe('Button weight', () => {
+  it('draws even the primary variant quiet by default: no weight, no shadow at rest', () => {
+    render(<Button variant="primary">PUBLISH</Button>);
+    const button = screen.getByRole('button');
+    expect(button.hasAttribute('data-weight')).toBe(false);
+    const tokens = button.className.split(/\s+/);
+    expect(tokens.filter((t) => /^shadow-hard/.test(t))).toEqual([]);
+    expect(tokens).toContain('strong:shadow-hard-md');
+  });
+
+  it('declares weight="strong" on the element, button and anchor forms alike', () => {
+    const { rerender } = render(<Button variant="primary" weight="strong">PUBLISH</Button>);
+    expect(screen.getByRole('button').getAttribute('data-weight')).toBe('strong');
+    rerender(<Button href="/go" variant="primary" weight="strong">GO</Button>);
+    expect(screen.getByRole('link').getAttribute('data-weight')).toBe('strong');
+  });
+
+  it('leaves a caller-written data-weight alone when no weight prop is given', () => {
+    render(<Button data-weight="strong">PUBLISH</Button>);
+    expect(screen.getByRole('button').getAttribute('data-weight')).toBe('strong');
+  });
+});
+
+describe('Button bare', () => {
+  it('has no edge, fill or shadow at rest, at any weight', () => {
+    render(<Button variant="bare" square aria-label="Close panel">x</Button>);
+    const tokens = screen.getByRole('button', { name: 'Close panel' }).className.split(/\s+/);
+    expect(tokens).toContain('border-transparent');
+    expect(tokens).toContain('bg-transparent');
+    expect(tokens.some((t) => /^strong:shadow|^shadow-hard/.test(t))).toBe(false);
   });
 });

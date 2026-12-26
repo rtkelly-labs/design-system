@@ -123,6 +123,8 @@ describe('semanticTokens', () => {
       'font',
       'intent',
       'shadowColor',
+      'statusGround',
+      'statusInk',
       'surface',
       'text',
     ]);

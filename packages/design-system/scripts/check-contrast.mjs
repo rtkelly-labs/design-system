@@ -12,7 +12,7 @@
  *   node scripts/check-contrast.mjs --report   print the full matrix, always exit 0
  */
 
-import { auditContrast, auditHueAgreement, auditSelectionDevices, auditTextHierarchy } from '../src/theme/contrast.ts';
+import { auditContrast, auditHueAgreement, auditRestraint, auditSelectionDevices, auditTextHierarchy } from '../src/theme/contrast.ts';
 import { LEVELS, THEME_LEVELS } from '../src/theme/levels.ts';
 import { CSS_MEDIUM, MEDIA_DEFINITIONS, isMedium } from '../src/theme/media.ts';
 
@@ -51,6 +51,9 @@ const fmt = (r) =>
   `${r.ratio.toFixed(2).padStart(5)}:1  ${lc(r)}  (min ${r.minimum})  ${r.pair}  ${r.foreground} on ${r.background}`;
 
 const hierarchy = auditTextHierarchy(LEVELS);
+// Ceilings and distances: what a Level may not overdo. See RESTRAINT in contrast.ts.
+const restraint = auditRestraint(LEVELS);
+const restraintFailures = restraint.filter((r) => !r.passes);
 const textPairs = results.filter((r) => r.apca != null && r.pair.startsWith('text.'));
 const weakestText = textPairs.reduce((a, b) => (Math.abs(b.apca) < Math.abs(a.apca) ? b : a));
 
@@ -82,11 +85,20 @@ if (report) {
         `secondary ${secondary.toFixed(0).padStart(3)}  muted ${muted.toFixed(0).padStart(3)}  step ${s.mutedStep.toFixed(0).padStart(3)}`,
     );
   }
+  console.log('\nrestraint — ceilings and distances, the opposite of a floor');
+  for (const r of restraint) console.log(`  ${r.passes ? ' ' : '!'} ${r.level.padEnd(9)} ${r.rule.padEnd(17)} ${r.detail}`);
   console.log('\nsurface pairs — NOT a selection device (shown so nobody has to rediscover why)');
   for (const r of surfacePairs) {
     console.log(`  ${r.passes ? '!' : ' '} ${r.level.padEnd(9)} ${fmt(r)}`);
   }
   process.exit(0);
+}
+
+if (restraintFailures.length > 0) {
+  console.error(`Restraint check failed — ${restraintFailures.length} of ${restraint.length}:\n`);
+  for (const r of restraintFailures) console.error(`  ${r.level.padEnd(9)} ${r.rule}: ${r.detail}`);
+  console.error('\nA Level can clear every minimum and still be too loud. Adjust it in src/theme/levels.ts.');
+  process.exit(1);
 }
 
 if (deviceFailures.length > 0) {

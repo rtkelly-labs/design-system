@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, forwardRef, useCallback, useContext, useMemo, useState, type HTMLAttributes, type ReactNode } from 'react';
+import type { ControlSize } from '../theme/media';
 import { recipe } from '../lib/recipe';
 import {
   TIME_RANGE_PRESETS,
@@ -116,18 +117,42 @@ export function TimeRangeProvider({ now, defaultPresetId = '1h', range: rangePro
 
 const timeRangePicker = recipe({
   slots: {
-    root: 'inline-flex flex-wrap items-center gap-2 font-mono text-xs text-content-primary',
-    presets: 'flex border border-edge-default',
-    preset: 'cursor-pointer border-l border-edge-default px-2 py-1 tabular-nums text-content-secondary first:border-l-0 hover:bg-surface-raised hover:text-content-primary aria-pressed:bg-accent-primary aria-pressed:text-content-inverse',
+    root: 'inline-flex flex-wrap items-center gap-2 font-sans tabular-nums text-xs text-content-primary',
+    presets: 'flex items-stretch border border-edge-default',
+    preset: 'inline-flex cursor-pointer items-center border-l border-edge-default tabular-nums text-content-secondary first:border-l-0 hover:bg-surface-raised hover:text-content-primary aria-pressed:bg-accent-primary aria-pressed:text-content-inverse',
     range: 'tabular-nums text-content-secondary',
     custom: 'border border-accent-primary px-1.5 py-0.5 uppercase text-accent-primary',
     reset: 'cursor-pointer underline decoration-dotted underline-offset-2 text-content-secondary hover:text-content-primary',
   },
+  variants: {
+    /**
+     * A step of the control scale (ADR 0011): the preset strip is a segmented
+     * control, so it is the height of a `Button` or `Select` of the same size
+     * on the dashboard's toolbar. Its type stays `text-xs` at every step — the
+     * presets are figures, not labels, and are read at a glance.
+     */
+    size: {
+      // No `size`: the nearest container's step (ADR 0012). The inset is one
+      // step below the height's, as the named steps write it: the step's inset
+      // less 4px, never under `xs`'s 8px.
+      inherit: { presets: 'h-control', preset: 'px-[max(0.5rem,calc(var(--ds-control-inset)-0.25rem))]' },
+      xs: { presets: 'h-control-xs', preset: 'px-control-xs' },
+      sm: { presets: 'h-control-sm', preset: 'px-control-xs' },
+      md: { presets: 'h-control-md', preset: 'px-control-sm' },
+      lg: { presets: 'h-control-lg', preset: 'px-control-md' },
+    },
+  },
+  defaultVariants: { size: 'inherit' },
 });
 
 export interface TimeRangePickerProps extends HTMLAttributes<HTMLDivElement> {
   /** Accessible name for the preset group. Default `Time range`. */
   label?: string;
+  /**
+   * The step of the control scale the preset strip takes — an override. Unset,
+   * it takes its nearest container's step (ADR 0012), `md` outside any.
+   */
+  size?: ControlSize;
 }
 
 /**
@@ -137,18 +162,18 @@ export interface TimeRangePickerProps extends HTMLAttributes<HTMLDivElement> {
  * nothing without one.
  */
 export const TimeRangePicker = forwardRef<HTMLDivElement, TimeRangePickerProps>(function TimeRangePicker(
-  { label = 'Time range', className, ...props },
+  { label = 'Time range', size, className, ...props },
   ref,
 ) {
   const state = useTimeRange();
   const [lastPreset, setLastPreset] = useState<string | null>(state?.presetId ?? null);
   if (state?.presetId && state.presetId !== lastPreset) setLastPreset(state.presetId);
-  const styles = timeRangePicker();
+  const styles = timeRangePicker({ size: size ?? 'inherit' });
   if (!state) return null;
   const custom = state.presetId === null;
   return (
     <div ref={ref} data-slot="time-range-picker" {...props} className={styles.root({ className })}>
-      <div role="group" aria-label={label} className={styles.presets()}>
+      <div role="group" aria-label={label} data-slot="time-range-presets" className={styles.presets()}>
         {state.presets.map((preset) => (
           <button key={preset.id} type="button" aria-pressed={state.presetId === preset.id} onClick={() => state.selectPreset(preset.id)} className={styles.preset()}>
             {preset.label}

@@ -36,10 +36,10 @@ export const EmptySearchResult: Story = {
         action={
           <>
             <Button variant="default" size="sm">
-              CLEAR FILTERS
+              Clear filters
             </Button>
             <Button variant="primary" bracketed size="sm">
-              EDIT QUERY
+              Edit query
             </Button>
           </>
         }
@@ -67,10 +67,10 @@ export const FirstRun: Story = {
         action={
           <>
             <Button variant="primary" bracketed size="sm">
-              NEW RULE
+              New rule
             </Button>
             <Button variant="tertiary" size="sm">
-              IMPORT A SET
+              Import a set
             </Button>
           </>
         }
@@ -122,7 +122,7 @@ export const InATable: Story = {
           description="Change the period, or upload one."
           action={
             <Button variant="primary" bracketed size="sm">
-              UPLOAD
+              Upload
             </Button>
           }
         />

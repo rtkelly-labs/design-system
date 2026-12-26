@@ -35,7 +35,7 @@ export function ComponentPage({ page }: { page: ComponentPageDef }) {
 
       <Prose className="max-w-none">
         <PageIntro eyebrow={entry.category ?? entry.group} title={page.name} lede={page.lede}>
-          <div className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs font-bold uppercase tracking-wider">
+          <div className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs font-bold">
             <a className="text-accent-primary underline decoration-2 underline-offset-4" href={storybookHref(entry)} target="_blank" rel="noopener noreferrer">
               Storybook ↗
             </a>

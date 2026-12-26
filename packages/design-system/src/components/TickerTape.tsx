@@ -190,7 +190,7 @@ export const TickerTape = forwardRef<HTMLDivElement, TickerTapeProps>(
         data-slot="ticker-tape"
         className={cn(
           sticky ? 'fixed top-0 left-0 right-0 z-50 shadow-hard-md' : 'relative',
-          'flex items-stretch border-y-2 border-edge-strong bg-surface-base font-mono text-xs text-content-primary overflow-hidden select-none',
+          'flex items-stretch border-y-2 border-edge-strong bg-surface-base font-sans tabular-nums text-xs text-content-primary overflow-hidden select-none',
           className,
         )}
         onMouseEnter={handleMouseEnter}
@@ -201,7 +201,7 @@ export const TickerTape = forwardRef<HTMLDivElement, TickerTapeProps>(
         {title && (
           <div
             data-slot="ticker-tape-title"
-            className="flex items-center px-3.5 py-2.5 border-r-2 border-edge-strong bg-surface-raised text-accent-primary font-bold tracking-wider text-[11px] whitespace-nowrap z-10 shrink-0"
+            className="flex items-center px-3.5 py-2.5 border-r-2 border-edge-strong bg-surface-raised text-accent-primary font-bold tracking-wider text-[length:var(--ds-type-caption)] whitespace-nowrap z-10 shrink-0"
           >
             <span className="mr-2 text-content-muted">&gt;</span>
             {title}

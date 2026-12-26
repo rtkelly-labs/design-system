@@ -1,7 +1,9 @@
 'use client';
 
 import { ChevronDown, ChevronRight } from 'lucide-react';
-import { forwardRef, useCallback, useEffect, useMemo, useRef, useState, type HTMLAttributes, type KeyboardEvent } from 'react';
+import { forwardRef, useMemo, type HTMLAttributes, type KeyboardEvent } from 'react';
+import { useControllableState } from '../hooks/useControllableState';
+import { nearestShown, useRovingFocus } from '../hooks/useRovingFocus';
 import { recipe } from '../lib/recipe';
 import { buildRunTree, visibleRunNodes, type RunNode, type RunNodeStatus } from '../lib/runTree';
 import { buildTrace, formatTraceCost, formatTraceDuration, formatTraceTokens, type BuildTraceOptions, type TraceModel, type TraceSpanInput } from '../lib/trace';
@@ -11,10 +13,10 @@ const STATUS_WORD: Record<RunNodeStatus, string> = { running: 'running', waiting
 
 const runTree = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col border-2 border-edge-strong bg-surface-raised text-content-primary',
+    root: 'flex min-w-0 flex-col border-2 border-edge-default strong:border-edge-strong bg-surface-raised text-content-primary',
     header: 'flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b-2 border-edge-strong px-3 py-2 text-sm',
     // A stat value, so mono at stat scale (DESIGN.md §7).
-    total: 'font-mono text-lg font-bold leading-none tabular-nums',
+    total: 'font-sans text-lg font-bold leading-none tabular-nums',
     count: 'text-content-muted',
     running: 'inline-flex items-center gap-1.5 text-intent-info',
     // The one emphasised count is the one that needs a person (DESIGN.md §9).
@@ -30,7 +32,7 @@ const runTree = recipe({
     task: 'truncate text-sm text-content-secondary',
     state: 'inline-flex items-center gap-1 border border-current px-1.5 text-xs font-semibold whitespace-nowrap',
     money: 'flex min-w-[4.5rem] flex-col items-end',
-    cost: 'font-mono text-sm font-bold tabular-nums',
+    cost: 'font-sans text-sm font-bold tabular-nums',
     time: 'text-xs tabular-nums text-content-muted',
     folded: 'text-xs text-content-muted',
     errors: 'text-xs font-semibold text-intent-danger',
@@ -46,20 +48,6 @@ const runTree = recipe({
     },
   },
 });
-
-/** A value that is controlled when the prop is defined, and owned here otherwise. */
-function useControllable<T>(value: T | undefined, initial: T, onChange?: (next: T) => void): [T, (next: T) => void] {
-  const [owned, setOwned] = useState(initial);
-  const current = value === undefined ? owned : value;
-  const set = useCallback(
-    (next: T) => {
-      if (value === undefined) setOwned(next);
-      onChange?.(next);
-    },
-    [value, onChange],
-  );
-  return [current, set];
-}
 
 /** What a screen reader hears for one agent: the row, said in words. */
 export function describeRunNode(node: RunNode, currency?: string): string {
@@ -138,39 +126,17 @@ export const RunTree = forwardRef<HTMLDivElement, RunTreeProps>(function RunTree
   ref,
 ) {
   const tree = useMemo(() => buildRunTree(buildTrace(spans, { now, price, costAttribute })), [spans, now, price, costAttribute]);
-  const [selectedId, setSelectedId] = useControllable<string | null>(selectedProp, defaultSelectedId, onSelectedChange);
-  const [collapsedList, setCollapsedList] = useControllable<readonly string[]>(collapsedProp, defaultCollapsed, onCollapsedChange as ((ids: readonly string[]) => void) | undefined);
+  const [selectedId, setSelectedId] = useControllableState<string | null>(selectedProp, defaultSelectedId, onSelectedChange);
+  const [collapsedList, setCollapsedList] = useControllableState<readonly string[], string[]>(collapsedProp, defaultCollapsed, onCollapsedChange);
   const collapsed = useMemo(() => new Set(collapsedList), [collapsedList]);
   const rows = useMemo(() => visibleRunNodes(tree, collapsed), [tree, collapsed]);
   const styles = runTree();
 
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const visibleAncestor = (id: string | null) => {
-    for (let node = id ? tree.byId.get(id) : undefined; node; node = node.parentId ? tree.byId.get(node.parentId) : undefined) {
-      if (rows.some((row) => row.id === node!.id)) return node.id;
-    }
-    return null;
-  };
   // A row hidden by a fold, controlled or not, hands the tab stop to its nearest visible ancestor.
-  const focusId = visibleAncestor(activeId) ?? (rows.find((row) => row.id === selectedId) ?? rows[0])?.id ?? null;
-  const rowRefs = useRef(new Map<string, HTMLDivElement>());
-  const pendingFocus = useRef(false);
-  const focusWithin = useRef(false);
-  useEffect(() => {
-    if (!focusId) return;
-    // The focused row was unmounted (focus fell to the body) while focus was in the tree: keep it there.
-    const dropped = focusWithin.current && (!document.activeElement || document.activeElement === document.body);
-    if (!pendingFocus.current && !dropped) return;
-    pendingFocus.current = false;
-    rowRefs.current.get(focusId)?.focus();
-  }, [focusId, rows]);
-  const moveTo = (id: string | undefined) => {
-    if (!id) return;
-    setActiveId(id);
-    const node = rowRefs.current.get(id);
-    if (node) node.focus();
-    else pendingFocus.current = true;
-  };
+  const { tabStop, moveTo, itemProps } = useRovingFocus<HTMLDivElement>((activeId) =>
+    nearestShown(activeId, (id) => rows.some((row) => row.id === id), (id) => tree.byId.get(id)?.parentId)
+    ?? (rows.find((row) => row.id === selectedId) ?? rows[0])?.id
+    ?? null);
   const toggle = (node: RunNode, open?: boolean) => {
     if (!node.children.length) return;
     const isOpen = !collapsed.has(node.id);
@@ -227,13 +193,6 @@ export const RunTree = forwardRef<HTMLDivElement, RunTreeProps>(function RunTree
           aria-label={label}
           data-slot="run-tree-items"
           className={styles.tree()}
-          onFocus={() => {
-            focusWithin.current = true;
-          }}
-          onBlur={(event) => {
-            // A null relatedTarget is focus falling to the body, as when the focused row unmounts.
-            if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) focusWithin.current = false;
-          }}
         >
           {rows.map((node) => {
             const hasChildren = node.children.length > 0;
@@ -242,21 +201,17 @@ export const RunTree = forwardRef<HTMLDivElement, RunTreeProps>(function RunTree
             return (
               <div
                 key={node.id}
-                ref={(element) => {
-                  if (element) rowRefs.current.set(node.id, element);
-                  else rowRefs.current.delete(node.id);
-                }}
+                {...itemProps(node.id)}
+                tabIndex={node.id === tabStop ? 0 : -1}
                 role="treeitem"
                 aria-level={node.depth + 1}
                 aria-expanded={hasChildren ? open : undefined}
                 aria-selected={selected}
                 aria-label={describeRunNode(node, currency)}
-                tabIndex={node.id === focusId ? 0 : -1}
                 data-slot="run-tree-node"
                 data-run-id={node.id}
                 data-status={node.status}
                 className={styles.row({ selected })}
-                onFocus={() => setActiveId(node.id)}
                 onClick={(event) => {
                   if ((event.target as HTMLElement).closest('[data-slot="run-tree-toggle"]')) toggle(node);
                   else setSelectedId(node.id);

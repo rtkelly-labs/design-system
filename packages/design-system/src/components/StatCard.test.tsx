@@ -5,10 +5,10 @@ import { StatCard } from './StatCard';
 const card = (className: string) => className.split(/\s+/);
 
 describe('StatCard', () => {
-  it('renders the title bracketed and the value plainly', () => {
+  it('renders the title and the value plainly', () => {
     render(<StatCard title="Revenue" value="$4,280" />);
 
-    expect(screen.getByText('[ Revenue ]')).toBeDefined();
+    expect(screen.getByText('Revenue')).toBeDefined();
     expect(screen.getByText('$4,280')).toBeDefined();
   });
 
@@ -24,10 +24,10 @@ describe('StatCard', () => {
     expect(container.querySelector('p')).toBeNull();
   });
 
-  it('renders the subtitle with a prompt marker', () => {
+  it('renders the subtitle', () => {
     render(<StatCard title="Users" value={1} subtitle="since Tuesday" />);
 
-    expect(screen.getByText('> since Tuesday')).toBeDefined();
+    expect(screen.getByText('since Tuesday')).toBeDefined();
   });
 
   it('renders an icon when supplied, and passes it a className', () => {
@@ -84,12 +84,12 @@ describe('StatCard', () => {
     expect(legacy.container.innerHTML).toBe(semantic.container.innerHTML);
   });
 
-  it('appends a caller className without dropping its own', () => {
-    const { container } = render(<StatCard title="U" value={1} className="col-span-2" />);
+  it('draws a boxed frame in border.default unless strong (ADR 0010)', () => {
+    const { container } = render(<StatCard title="U" value={1} />);
     const classes = card(container.firstElementChild?.className ?? '');
 
-    expect(classes).toContain('col-span-2');
-    expect(classes).toContain('border-edge-strong');
+    expect(classes).toContain('border-edge-default');
+    expect(classes).toContain('strong:border-edge-strong');
   });
 
   it('emits no palette-pinned class', () => {

@@ -37,7 +37,7 @@ export function DocsShell({
     <DocsLayout
       header={
         <DocsHeader
-          title="RTK / DS"
+          title="Design system"
           titleHref="/"
           nav={[
             { label: 'Docs', href: '/docs', active: pathname === '/docs' || pathname === '/docs/installation' || pathname.startsWith('/docs/foundations') || pathname.startsWith('/docs/guides') },
@@ -54,7 +54,7 @@ export function DocsShell({
       }
       sidebar={
         <div className="hidden lg:block">
-          <DocsSidebar nav={nav} currentPath={pathname} label="DOCS" />
+          <DocsSidebar nav={nav} currentPath={pathname} label="Docs" />
         </div>
       }
       toc={toc.length ? <TableOfContents key={pathname} toc={toc} /> : undefined}

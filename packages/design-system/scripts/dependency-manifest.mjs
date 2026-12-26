@@ -2,11 +2,8 @@
 /**
  * Why every dependency exists, and where it belongs — the single copy.
  *
- * Extracted from `check-deps.mjs` so that `analyse-dep-cost.mjs` can join a
- * measured byte cost to the stated reason without either script owning half of
- * the answer. A dependency's reason and its price belong in one row; keeping
- * the reason here is what lets the cost report print them together instead of
- * asking a reader to hold two files in their head.
+ * Read by `check-deps.mjs`, which fails on a dependency declared without a
+ * reason here or in the wrong section.
  *
  * `kind` is the section the package must be declared in:
  *   runtime — `dependencies`; shipped and imported by the compiled bundle
@@ -18,13 +15,9 @@
  */
 
 export const MANIFEST = {
-  '@fontsource-variable/inter': {
+  '@fontsource/barlow': {
     kind: 'runtime',
-    why: 'Self-hosted Inter (variable). `styles.css` imports it, so it resolves from the consumer\u2019s install \u2014 see the banner in that file for why these are not fetched from Google.',
-  },
-  '@fontsource-variable/space-grotesk': {
-    kind: 'runtime',
-    why: 'Self-hosted Space Grotesk (variable), the display face. Real axis is 300\u2013700.',
+    why: 'Self-hosted Barlow, for text and headings. `styles.css` imports it, so it resolves from the consumer\u2019s install \u2014 see the banner in that file for why these are not fetched from Google. No variable build exists, so each weight is imported individually.',
   },
   '@fontsource/ibm-plex-mono': {
     kind: 'runtime',
@@ -36,7 +29,7 @@ export const MANIFEST = {
   },
   'lucide-react': {
     kind: 'runtime',
-    why: 'Icon set rendered by DocsHeader, AppShell and the sandbox. Runtime rather than peer so a consumer gets working icons without opting in — at the cost of a possible duplicate copy for consumers already using lucide. Worth revisiting if that bites.',
+    why: 'Icon set rendered by DocsHeader, AppShell, IndexShell and the sandbox. Runtime rather than peer so a consumer gets working icons without opting in — at the cost of a possible duplicate copy for consumers already using lucide. Worth revisiting if that bites.',
   },
   'tailwind-variants': {
     kind: 'runtime',
@@ -173,13 +166,17 @@ export const MANIFEST = {
     kind: 'dev',
     why: 'Property and model-based tests: generated command sequences driven through Testing Library against a small model, and the parse/format round trip of the filter grammar.',
   },
+  '@antithesishq/bombadil': {
+    kind: 'dev',
+    why: 'Random exploration of built stories in a real browser for `pnpm test:explore`, checking after every action that focus is neither taken nor lost. Prebuilt binaries, MIT. An instrument like Stryker: it runs in `experiments.yml` on request, never as a PR check.',
+  },
   '@testing-library/react': {
     kind: 'dev',
     why: 'Renders hooks and components in the unit suite, asserting behaviour through the DOM rather than internals.',
   },
   esbuild: {
     kind: 'dev',
-    why: 'Measures what each runtime dependency costs a consumer, for `check:dep-cost`. Pinned to the version `tsup` already resolves, so the measurement runs through the same bundler that produces `dist/` rather than a second one that would disagree with it.',
+    why: 'Bundles consumer import sets through the package name, for `check:import-graph`. Pinned to the version `tsup` already resolves, so the measurement runs through the same bundler that produces `dist/` rather than a second one that would disagree with it.',
   },
   jsdom: { kind: 'dev', why: 'DOM environment for the unit suite; the hooks under test read `document` and `navigator`.' },
 };

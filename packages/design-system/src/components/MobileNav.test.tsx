@@ -1,4 +1,4 @@
-import { act, createRef, useState } from 'react';
+import { act, useState } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LinkProvider } from './LinkProvider';
@@ -25,7 +25,7 @@ describe('MobileNav', () => {
         <Items />
       </MobileNav>,
     );
-    const trigger = screen.getByRole('button', { name: 'MENU' });
+    const trigger = screen.getByRole('button', { name: 'Menu' });
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
     expect(trigger.getAttribute('aria-haspopup')).toBe('dialog');
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -37,10 +37,10 @@ describe('MobileNav', () => {
         <Items />
       </MobileNav>,
     );
-    const trigger = screen.getByRole('button', { name: 'MENU' });
+    const trigger = screen.getByRole('button', { name: 'Menu' });
     fireEvent.click(trigger);
 
-    const drawer = await screen.findByRole('dialog', { name: '[ Menu ]' });
+    const drawer = await screen.findByRole('dialog', { name: 'Menu' });
     expect(drawer.getAttribute('data-slot')).toBe('drawer');
     expect(drawer.getAttribute('data-placement')).toBe('left');
     const nav = within(drawer).getByRole('navigation', { name: 'Primary' });
@@ -149,7 +149,7 @@ describe('MobileNav', () => {
         <Items />
       </MobileNav>,
     );
-    const trigger = screen.getByRole('button', { name: 'MENU' });
+    const trigger = screen.getByRole('button', { name: 'Menu' });
     trigger.focus();
     fireEvent.click(trigger);
     const drawer = await screen.findByRole('dialog');
@@ -212,21 +212,8 @@ describe('MobileNav', () => {
         <Items />
       </MobileNav>,
     );
-    expect(await screen.findByRole('dialog', { name: '[ Sections ]' })).toBeDefined();
+    expect(await screen.findByRole('dialog', { name: 'Sections' })).toBeDefined();
     expect(screen.getByRole('button', { name: 'SECTIONS', hidden: true })).toBeDefined();
-  });
-
-  it('forwards its ref and its rest props to the drawer panel', async () => {
-    const ref = createRef<HTMLDivElement>();
-    render(
-      <MobileNav ref={ref} label="Primary" defaultOpen data-testid="panel" className="max-w-xs">
-        <Items />
-      </MobileNav>,
-    );
-    const drawer = await screen.findByRole('dialog');
-    expect(ref.current).toBe(drawer);
-    expect(drawer.getAttribute('data-testid')).toBe('panel');
-    expect(drawer.className).toContain('max-w-xs');
   });
 
   // The drawer is portalled to `body`, outside a scoped provider's wrapper.

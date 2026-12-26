@@ -4,7 +4,7 @@ import { FlowDiagram } from './FlowDiagram';
 
 describe('FlowDiagram', () => {
   it('renders Markdown paths and an accessible summary', () => {
-    render(<FlowDiagram label="PUBLISH"><ul><li>write → <strong>ship</strong></li></ul></FlowDiagram>);
+    render(<FlowDiagram label="Publish"><ul><li>write → <strong>ship</strong></li></ul></FlowDiagram>);
     expect(screen.getByText('write')).toBeTruthy();
     expect(screen.getByText('ship')).toBeTruthy();
     expect(screen.getByText(/Flow with 1 path/)).toBeTruthy();

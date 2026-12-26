@@ -30,7 +30,7 @@ const REV = 'REV 2026.10';
 const PLATE_ZOOM = 0.65;
 
 function Kicker({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <span className={`font-mono text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-content-muted ${className}`}>{children}</span>;
+  return <span className={`type-stamp text-content-muted ${className}`}>{children}</span>;
 }
 
 /**
@@ -68,7 +68,7 @@ function Sheet({ n, head, children }: { n: number; head: string; children: React
           <Kicker className="text-content-primary">Compendium</Kicker>
           <Kicker>{head}</Kicker>
         </header>
-        <div className="flex flex-1 flex-col gap-[6mm] py-5">{children}</div>
+        <div className="flex flex-1 flex-col gap-[5mm] py-2">{children}</div>
         <footer className="flex items-center justify-between border-t-2 border-edge-strong pt-2">
           <Kicker>DS-CMPD-01 · {REV}</Kicker>
           <Kicker>
@@ -147,7 +147,7 @@ export default function Compendium() {
         <Sheet key={`index-${i}`} n={i + 1} head={i === 0 ? 'Index' : 'Index (continued)'}>
           {i === 0 && (
             <div className="flex flex-col gap-3">
-              <Kicker className="text-accent-primary">[ @rtkelly-labs/design-system · every plate, both rungs ]</Kicker>
+              <Kicker className="text-accent-primary">@rtkelly-labs/design-system · every plate, both rungs</Kicker>
               <h1 className="m-0 font-display text-[3rem] font-bold uppercase leading-[0.9] tracking-[-0.02em]">Compendium</h1>
               <p className="m-0 max-w-[44rem] font-sans text-sm leading-snug text-content-secondary">
                 Each component as its own stories render it, on the sketch and midnight rungs. The HTML is the golden artifact: every cell carries data-component, data-state and data-rung.

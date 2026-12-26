@@ -2,7 +2,7 @@ import type React from 'react';
 import { ArrowRight, Zap, Shield, Cpu } from 'lucide-react';
 import { Button } from '../Button';
 import { Badge } from '../Badge';
-import { AsciiDivider } from '../AsciiDivider';
+import { Divider } from '../Divider';
 import { Hero } from '../marketing/Hero';
 import { FeatureGrid, Feature } from '../marketing/FeatureGrid';
 import { PricingGrid, PricingTier } from '../marketing/PricingGrid';
@@ -19,7 +19,7 @@ import type { PricingTier as PricingTierData } from '../marketing/PricingGrid';
  */
 export const DEFAULT_PRICING_TIERS: PricingTierData[] = [
   {
-    name: 'STARTER',
+    name: 'Starter',
     price: '$0',
     period: '/month',
     description: 'Local-first storage and the core workflow, for a single user',
@@ -28,7 +28,7 @@ export const DEFAULT_PRICING_TIERS: PricingTierData[] = [
     ctaText: 'START FREE'
   },
   {
-    name: 'PRO ENGINE',
+    name: 'Pro engine',
     price: '$29',
     period: '/month',
     description: 'Automation, scheduled jobs, and versioned backups',
@@ -38,7 +38,7 @@ export const DEFAULT_PRICING_TIERS: PricingTierData[] = [
     ctaText: 'DEPLOY PRO ENGINE'
   },
   {
-    name: 'ENTERPRISE DECK',
+    name: 'Enterprise deck',
     price: '$99',
     period: '/month',
     description: 'Multi-workspace deployment, SSO, and a custom SLA',
@@ -85,19 +85,19 @@ const DIVIDER_STYLE: React.CSSProperties = {
 // words are its own.
 const FEATURES = [
   {
-    title: 'REAL-TIME SYNC',
+    title: 'Real-time sync',
     accent: 'primary',
     icon: <Cpu size={28} />,
     desc: 'Automatic delta reconciliation between live banking APIs and local single-player SQLite databases.',
   },
   {
-    title: 'RULE ENGINE',
+    title: 'Rule engine',
     accent: 'tertiary',
     icon: <Zap size={28} />,
     desc: 'Custom automated regex & payee matching rules to categorize statement imports effortlessly.',
   },
   {
-    title: 'DRIVE BACKUPS',
+    title: 'Drive backups',
     accent: 'secondary',
     icon: <Shield size={28} />,
     desc: 'Periodic, atomic SQLite file backups synced directly to Google Drive without external vendor lock-in.',
@@ -116,9 +116,11 @@ function DeployPreview({ log }: { log: string }) {
         margin: '0 auto',
         border: '3px solid var(--ds-border-strong)',
         backgroundColor: 'var(--ds-surface-base)',
-        boxShadow: '8px 8px 0px 0px var(--ds-accent-primary)',
         overflow: 'hidden',
       }}
+      // The page spends its strong drawing on the launch action and the recommended tier
+      // (ADR 0010), so the terminal is framed but does not lift unless a strong region holds it.
+      className="strong:shadow-[8px_8px_0_0_var(--ds-accent-primary)]"
     >
       <div
         style={{
@@ -143,7 +145,7 @@ function DeployPreview({ log }: { log: string }) {
         <span>// TERMINAL_ENGINE_DEMO.sh</span>
         <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <span style={{ width: '8px', height: '8px', backgroundColor: 'var(--ds-intent-success)', display: 'inline-block' }} />
-          STATUS: ACTIVE
+          Status: active
         </span>
       </div>
       <pre
@@ -179,13 +181,13 @@ function DeployPreview({ log }: { log: string }) {
  * parts.
  */
 export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
-  title = 'HIGH-PERFORMANCE BRUTALIST SAAS PLATFORM',
+  title = 'High-performance brutalist SaaS platform',
   subtitle = 'Ship faster with real-time sync, automated rules, and zero-compromise design',
   pricingTiers = DEFAULT_PRICING_TIERS,
   deployLog = DEFAULT_DEPLOY_LOG,
 }) => {
   return (
-    <div data-slot="saas-landing-page"
+    <div data-slot="saas-landing-page" data-weight="strong"
       style={{
         maxWidth: '1200px',
         margin: '0 auto',
@@ -198,17 +200,16 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
         eyebrow={<Badge accent="primary">⚡ NEXT-GEN SAAS INFRASTRUCTURE</Badge>}
         title={title}
         subtitle={subtitle}
-        // The deploy terminal is this hero's one heavy object, so the title is not boxed. The
-        // buttons keep their press shadow: it is every button's affordance, and a hero whose two
-        // actions differ reads as one of them broken. See docs/edge-hierarchy.md, option A.
+        // A marketing page is bold by design: the root declares strong, so both actions keep the
+        // press shadow and the terminal lifts.
         framed={false}
         actions={
           <>
-            <Button variant="tertiary" bracketed size="lg">
-              LAUNCH APPLICATION <ArrowRight size={18} />
+            <Button variant="tertiary" weight="strong" size="lg">
+              Launch application <ArrowRight size={18} />
             </Button>
-            <Button variant="default" bracketed size="lg">
-              EXPLORE ARCHITECTURE
+            <Button variant="primary" size="lg">
+              Explore architecture
             </Button>
           </>
         }
@@ -216,9 +217,9 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
         {deployLog ? <DeployPreview log={deployLog} /> : null}
       </Hero>
 
-      <AsciiDivider style={DIVIDER_STYLE} />
+      <Divider style={DIVIDER_STYLE} />
 
-      <FeatureGrid title="[ BUILT FOR EXTREME PERFORMANCE & CONTROL ]">
+      <FeatureGrid title="Built for extreme performance & control">
         {FEATURES.map((feature) => (
           <Feature key={feature.title} title={feature.title} accent={feature.accent} icon={feature.icon} weight="quiet">
             {feature.desc}
@@ -226,9 +227,9 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
         ))}
       </FeatureGrid>
 
-      <AsciiDivider style={DIVIDER_STYLE} />
+      <Divider style={DIVIDER_STYLE} />
 
-      <PricingGrid title="[ TRANSPARENT PRICING ]">
+      <PricingGrid title="Transparent pricing">
         {pricingTiers.map((tier) => (
           <PricingTier
             key={tier.name}
@@ -243,7 +244,6 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
             action={
               <Button
                 variant={tier.accent}
-                bracketed
                 style={{ width: '100%', justifyContent: 'center', display: 'flex' }}
               >
                 {tier.ctaText || 'SELECT PLAN'}

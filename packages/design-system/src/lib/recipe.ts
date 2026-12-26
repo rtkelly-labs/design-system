@@ -28,7 +28,9 @@
  * then an edit to this file rather than to thirty components.
  */
 
-import { createTV, cn as merge } from 'tailwind-variants';
+import { createTV, cnMerge } from 'tailwind-variants';
+import { CONTROL_SIZES } from '../theme/media';
+import { TYPE_ROLES } from '../theme/type';
 
 /**
  * Almost nothing needs declaring here, which is worth knowing before anyone
@@ -45,12 +47,33 @@ import { createTV, cn as merge } from 'tailwind-variants';
  * could not reliably clear a hard shadow. Declaring the scale puts them in one
  * group.
  *
+ * The control scale (ADR 0011) is the second. The merger does not know
+ * `control-md` is a size, so `text-control-md` was read as a *colour* and
+ * dropped beside `text-content-primary`, and a caller's `h-8` did not replace
+ * `h-control-md` but raced it in CSS. Naming the steps as spacing and as font
+ * sizes puts each in its right group.
+ *
  * Not exported from the package: it describes the merger's config format, which
  * is exactly the detail this module exists to contain.
  */
+const CONTROL_STEPS = CONTROL_SIZES.map((size) => `control-${size}`);
+/** The inherited step (ADR 0012) beside the named ones: `h-control`, `text-control`. */
+const CONTROL_KEYS = ['control', ...CONTROL_STEPS];
+
+/** The type roles (ADR 0017): a later role replaces an earlier one, and any font, size or weight before it. */
+const TYPE_ROLE_NAMES = Object.keys(TYPE_ROLES);
+
 const mergeConfig = {
   extend: {
+    classGroups: { 'type-role': [{ type: TYPE_ROLE_NAMES }], 'type-strength': [{ type: ['normal', 'strong'] }] },
+    conflictingClassGroups: {
+      'type-role': ['type-strength', 'font-family', 'font-size', 'font-weight', 'leading', 'tracking', 'text-transform'],
+      'type-strength': ['font-weight'],
+      'font-weight': ['type-strength'],
+    },
     theme: {
+      spacing: [...CONTROL_KEYS, ...CONTROL_KEYS.map((step) => `${step}-glyph`)],
+      text: CONTROL_KEYS,
       shadow: [
         'hard-sm',
         'hard-md',
@@ -104,6 +127,7 @@ export function cn(...inputs: ClassInput[]): string {
   // The underlying merger returns `undefined` when everything is filtered out.
   // A `className` of `undefined` is legal in React but awkward to compose with,
   // so this narrows to a string — which is also why the signature is written
-  // here rather than inherited.
-  return merge(...(inputs as Parameters<typeof merge>)) ?? '';
+  // here rather than inherited. Same merge config as `recipe`, so a control
+  // class composed with `cn` resolves the way it does inside a recipe.
+  return cnMerge(...(inputs as Parameters<typeof cnMerge>))({ twMergeConfig: mergeConfig }) ?? '';
 }

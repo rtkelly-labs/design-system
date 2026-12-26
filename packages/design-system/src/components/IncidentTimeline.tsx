@@ -79,12 +79,12 @@ const MARKER: Record<IncidentEventKind, string> = {
 
 const incidentTimeline = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col gap-4 font-mono text-sm text-content-primary',
+    root: 'flex min-w-0 flex-col gap-4 font-sans tabular-nums text-sm text-content-primary',
     header: 'flex flex-wrap items-center gap-2',
     title: 'mr-auto text-base font-bold',
-    summary: 'grid grid-cols-2 gap-px border-2 border-edge-strong bg-edge-strong sm:grid-cols-5',
+    summary: 'grid grid-cols-2 gap-px border-2 border-edge-default strong:border-edge-strong bg-edge-default strong:bg-edge-strong sm:grid-cols-5',
     stat: 'flex flex-col gap-0.5 bg-surface-raised px-3 py-2',
-    statLabel: 'text-xs uppercase tracking-wider text-content-muted',
+    statLabel: 'text-xs text-content-muted',
     statValue: 'font-bold tabular-nums',
     list: 'flex flex-col',
     item: 'grid grid-cols-[minmax(0,9.5rem)_1rem_minmax(0,1fr)] gap-x-3',
