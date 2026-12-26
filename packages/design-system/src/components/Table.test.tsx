@@ -106,3 +106,64 @@ describe('Table headers are never strong', () => {
     expect(tokens).toContain('text-content-secondary');
   });
 });
+
+/** Quiet frames are 1px; the grid draws 2px only when a strong molecule holds it. */
+describe('Table grid weight', () => {
+  it('draws a 1px grid by default and 2px only under strong', () => {
+    const { container } = render(
+      <Table>
+        <TableBody>
+          <TableRow>
+            <TableCell>a</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    );
+    const box = container.querySelector('[data-slot="table-container"]')!.className.split(/\s+/);
+    const cell = screen.getByRole('cell').className.split(/\s+/);
+    expect(box).toContain('border');
+    expect(box).not.toContain('border-2');
+    expect(box).toContain('strong:border-2');
+    expect(cell).toContain('border-r');
+    expect(cell).not.toContain('border-r-2');
+    expect(cell).toContain('strong:border-r-2');
+  });
+});
+
+/** ADR 0011: a density is a step on the control scale, so a row and the controls in it share a height. */
+describe('Table density', () => {
+  it.each([
+    ['comfortable', 'md'],
+    ['compact', 'sm'],
+  ] as const)('%s rows are control-size %s', (density, size) => {
+    const { container } = render(
+      <Table density={density}>
+        <TableBody>
+          <TableRow>
+            <TableCell>a</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    );
+    expect(container.querySelector('[data-slot="table-container"]')?.getAttribute('data-control-size')).toBe(size);
+    expect(screen.getByRole('cell').className.split(/\s+/)).toContain('h-control');
+  });
+});
+
+/** docs/theming.md: a selected item is marked by an accent fill or edge, never one surface against another. */
+describe('Table selection', () => {
+  it('marks a selected row with an accent edge, not a surface fill', () => {
+    render(
+      <Table>
+        <TableBody>
+          <TableRow data-state="selected">
+            <TableCell>a</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    );
+    const tokens = screen.getByRole('row').className.split(/\s+/);
+    expect(tokens.some((t) => t.startsWith('data-[state=selected]:bg-surface'))).toBe(false);
+    expect(tokens.some((t) => t.startsWith('data-[state=selected]:') && t.includes('--ds-accent-primary'))).toBe(true);
+  });
+});

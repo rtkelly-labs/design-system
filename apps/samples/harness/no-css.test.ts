@@ -32,10 +32,11 @@ const PATTERNS: ReadonlyArray<{ name: string; re: RegExp }> = [
   },
   {
     // A selector (class, id, universal, pseudo, attribute, at-rule or a bare
-    // element name) opening a block whose first entry is a declaration.
+    // element name) opening a block whose first entry is a declaration. A comma
+    // before the brace is a call's next argument, `patch([id], { a: b })`: no selector ends in one.
     name: 'a CSS rule',
     re: new RegExp(
-      String.raw`(?:^|[\s,}'"\x60>(])(?:[.#][A-Za-z_][\w-]*|\*(?=\s*[{,])|::?[a-z][\w-]*|\[[\w-]+[^\]]*\]|@(?:media|page|font-face|keyframes|supports|layer|container)\b[^{;]*|(?:html|body|main|header|footer|section|article|div|span|p|a|h[1-6]|button|input|textarea|select|label|fieldset|legend|form|table|thead|tbody|tr|th|td|img|ul|ol|li|code|pre)\b)[^{};()=\n'"]*\{\s*[a-z-]+\s*:(?:[^;{}]|\$\{[^{}]*\})*[;}]`,
+      String.raw`(?:^|[\s,}'"\x60>(])(?:[.#][A-Za-z_][\w-]*|\*(?=\s*[{,])|::?[a-z][\w-]*|\[[\w-]+[^\]]*\]|@(?:media|page|font-face|keyframes|supports|layer|container)\b[^{;]*|(?:html|body|main|header|footer|section|article|div|span|p|a|h[1-6]|button|input|textarea|select|label|fieldset|legend|form|table|thead|tbody|tr|th|td|img|ul|ol|li|code|pre)\b)[^{};()=\n'"]*(?<!,\s*)\{\s*[a-z-]+\s*:(?:[^;{}]|\$\{[^{}]*\})*[;}]`,
       'gm',
     ),
   },
@@ -123,5 +124,6 @@ test('the patterns catch what they are for, and not runtime values', () => {
   assert.deepEqual(names('export interface Facts {\n  title: string;\n}'), []);
   assert.deepEqual(names("fetch(url, { method: 'POST', headers: { a: 'b' } });"), []);
   assert.deepEqual(names('if (x) { y = 1; }'), []);
+  assert.deepEqual(names('patch([row.id], { status: next })'), []);
   assert.deepEqual(names("page.getByRole('button', { name: 'Save' })"), []);
 });
