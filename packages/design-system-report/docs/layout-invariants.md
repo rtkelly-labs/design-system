@@ -23,7 +23,7 @@ before being compared to rects. Without that, every padded box "spills" by 20%.
 General rules live in the page-side code (sr-only, out-of-flow, scroll containers, decorative clips, tight
 leading, clipped text, scaled plates; see the comment above `ALLOWLIST`). Specific accepted findings go in
 the typed `ALLOWLIST`, one `{ inv, component, where, reason }` each, and the reason is asserted non-trivial.
-Today: the TickerTape marquee track, and ActivityGrid month labels hanging over an empty column.
+Today: ActivityGrid month labels hanging over an empty column.
 
 ## Ratchet
 

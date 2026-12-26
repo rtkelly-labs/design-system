@@ -11,72 +11,38 @@ const meta: Meta<typeof TickerTape> = {
 export default meta;
 type Story = StoryObj<typeof TickerTape>;
 
+const items = [
+  'Raft cluster is online',
+  'Event log sustained 1.2M operations a second',
+  'Source generator v0.8.0 was promoted',
+  'Design system tokens are verified',
+];
+
+const endAddon = <TelemetryGauge state="cruise" stateLabel="CPU" value={52} metricLabel="52%" className="border-none" />;
+
 /**
- * The default ticker tape with pinned state for deterministic rendering and telemetry addon.
+ * Held on its first item, so the drawing is the same every time. Press play to start it. The end slot
+ * is drawn where the tape has room for it.
  */
 export const Default: Story = {
-  args: {
-    paused: true,
-    items: [
-      'DISTRIBUTED CONSENSUS: RAFT CLUSTER ONLINE',
-      'EVENT LOG: 1.2M OPS/SEC SUSTAINED',
-      'COMPILER EXTENSION: SOURCE GEN v0.8.0 PROMOTED',
-      'DESIGN SYSTEM: TOKENS VERIFIED',
-    ],
-    endAddon: (
-      <TelemetryGauge
-        state="cruise"
-        value={100}
-        metricLabel="100%"
-        className="border-none shadow-none"
-      />
-    ),
-  },
+  args: { defaultPaused: true, items, endAddon },
 };
 
-/**
- * Live rolling marquee demonstrating continuous virtual RAF motion and momentum braking on hover.
- */
+/** Running: each item is held for about five seconds, then replaced by the next. */
 export const Live: Story = {
-  args: {
-    items: [
-      'DISTRIBUTED CONSENSUS: RAFT CLUSTER ONLINE',
-      'EVENT LOG: 1.2M OPS/SEC SUSTAINED',
-      'COMPILER EXTENSION: SOURCE GEN v0.8.0 PROMOTED',
-      'DESIGN SYSTEM: TOKENS VERIFIED',
-    ],
-    paused: false,
-    endAddon: (
-      <TelemetryGauge
-        state="cruise"
-        value={100}
-        metricLabel="100%"
-        className="border-none shadow-none"
-      />
-    ),
-  },
+  args: { items, endAddon },
 };
 
-/**
- * Ticker tape configured with custom section prefix title and contextual alert dispatches.
- */
-export const CustomTitle: Story = {
+/** At phone width the item takes a line of its own, and a long one wraps. The tape is as tall as its longest item throughout. */
+export const Narrow: Story = {
+  render: (args) => (
+    <div className="max-w-88">
+      <TickerTape {...args} />
+    </div>
+  ),
   args: {
-    paused: true,
-    title: 'CRITICAL ALERTS // SRE',
-    items: [
-      'INGEST NODE 04 DEGRADED (AUTO-REBALANCING)',
-      'MEMORY PRESSURE NORMALIZED',
-      'ALL GATE INVARIANTS SATISFIED',
-    ],
-    endAddon: (
-      <TelemetryGauge
-        state="braking"
-        value={40}
-        metricLabel="14 MB/s"
-        target={80}
-        className="border-none shadow-none"
-      />
-    ),
+    defaultPaused: true,
+    title: 'Critical alerts',
+    items: ['Ingest node 04 is degraded and is being rebalanced across the cluster', 'Memory pressure is back to normal', 'Every gate passed'],
   },
 };

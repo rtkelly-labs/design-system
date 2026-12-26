@@ -359,8 +359,11 @@ terminal	Terminal
 theme-provider	(shared)
 ticker-tape	TickerTape
 ticker-tape-addon	TickerTape
+ticker-tape-controls	TickerTape
+ticker-tape-item	TickerTape
+ticker-tape-items	TickerTape
+ticker-tape-position	TickerTape
 ticker-tape-title	TickerTape
-ticker-tape-track	TickerTape
 time-range-picker	TimeRangePicker
 time-range-presets	(shared)
 time-series-chart	TimeSeriesChart

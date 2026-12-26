@@ -1,266 +1,137 @@
 'use client';
 
-import {
-  forwardRef,
-  type HTMLAttributes,
-  type ReactNode,
-  useEffect,
-  useImperativeHandle,
-  useRef,
-} from 'react';
+import { forwardRef, type HTMLAttributes, type ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
 import { cn } from '../lib/recipe';
+import { MEDIA_DEFINITIONS } from '../theme/media';
+import { Button } from './Button';
+import { NerdIcon } from './NerdIcon';
 
 export interface TickerTapeProps extends HTMLAttributes<HTMLDivElement> {
-  /** Sequence of strings or React elements to cycle continuously. */
+  /** The items, shown one at a time and in this order. */
   items: ReactNode[];
-  /** Velocity in pixels per second (default 52). */
-  pixelsPerSecond?: number;
-  /** Fixed sticky positioning at top of viewport. */
-  sticky?: boolean;
-  /** Trailing child component docked to the right edge (e.g. <TelemetryGauge /> or CTA). */
-  endAddon?: ReactNode;
-  /** Section title prefix displayed before the rolling marquee. */
+  /** Names the tape, and its region for a screen reader. */
   title?: string;
-  /** Deceleration duration in seconds when hovered (default 0.7s). */
-  brakeDuration?: number;
-  /** Acceleration duration in seconds when hover leaves (default 0.9s). */
-  spoolDuration?: number;
-  /** Whether the marquee animation is paused at its resting position (default false). Useful for deterministic rendering, visual testing, or accessibility pause toggles. */
-  paused?: boolean;
-  /** Optional callback receiving current normalized velocity rate (0.0 to 1.0) and percentage. */
-  onVelocityChange?: (rate: number, percentage: number) => void;
+  /** Fixed to the top of the viewport. */
+  sticky?: boolean;
+  /** Docked to the right edge, e.g. a `<TelemetryGauge />`. Not drawn where the tape is under 56rem wide. */
+  endAddon?: ReactNode;
+  /** Start on the first item without advancing, until the reader presses play. */
+  defaultPaused?: boolean;
 }
 
-/** Cubic easing curves for symmetric momentum braking and flywheel spooling */
-function easeOutCubic(t: number): number {
-  return 1 - (1 - t) ** 3;
-}
+/** How long an item stays: long enough to read a line, and a whole multiple of the clock (`DESIGN.md` §8). */
+const HOLD = 16 * MEDIA_DEFINITIONS.web.motion.considered;
 
-function easeInCubic(t: number): number {
-  return t * t * t;
-}
+const REDUCED = '(prefers-reduced-motion: reduce)';
+const query = () => (typeof window === 'undefined' ? undefined : window.matchMedia?.(REDUCED));
+const subscribe = (onChange: () => void) => {
+  const media = query();
+  media?.addEventListener?.('change', onChange);
+  return () => media?.removeEventListener?.('change', onChange);
+};
 
 /**
- * Terminal Marquee TickerTape component.
+ * A line of short dispatches, one at a time. Each item is held, then replaced by the next: text is
+ * swapped, never slid (`DESIGN.md` §8). The row of squares is the live mark, one square an item with
+ * the current one filled.
  *
- * Implements a continuous virtual RAF transform engine that decouples animation
- * from CSS keyframes, completely eliminating the Chromium animation timeline
- * reset bug upon hover state toggling. Features momentum-based hover braking,
- * dynamic velocity normalization, sticky docking, and a trailing endAddon slot.
+ * It waits while the pointer or focus is on the item, and the reader can pause it or step through.
+ * Under `prefers-reduced-motion` it starts paused. Every item sits in the same cell, so the tape is
+ * as tall as its longest item and nothing below it shifts. One to a page.
  *
- * @example
  * ```tsx
- * <TickerTape
- *   items={['RELEASE v0.8.0 DEPLOYED', 'SYSTEM TELEMETRY NOMINAL']}
- *   endAddon={<TelemetryGauge state="cruise" value={99} />}
- * />
+ * <TickerTape title="Latest" items={['Raft cluster is online', <a href="/r/8">v0.8.0 is out</a>]} />
  * ```
  */
-export const TickerTape = forwardRef<HTMLDivElement, TickerTapeProps>(
-  function TickerTape(
-    {
-      items,
-      pixelsPerSecond = 52,
-      sticky = false,
-      endAddon,
-      title = 'TERMINAL // LATEST_DISPATCHES',
-      brakeDuration = 0.7,
-      spoolDuration = 0.9,
-      paused = false,
-      onVelocityChange,
-      className,
-      onMouseEnter,
-      onMouseLeave,
-      ...props
-    },
-    ref,
-  ) {
-    const rootRef = useRef<HTMLDivElement>(null);
-    const trackRef = useRef<HTMLDivElement>(null);
+export const TickerTape = forwardRef<HTMLDivElement, TickerTapeProps>(function TickerTape(
+  { items, title = 'Latest', sticky = false, endAddon, defaultPaused = false, className, ...props },
+  ref,
+) {
+  const reduced = useSyncExternalStore(subscribe, () => query()?.matches ?? false, () => false);
+  // Null until the reader or the caller decides, so the motion preference decides.
+  const [choice, setChoice] = useState<boolean | null>(defaultPaused ? false : null);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [position, setPosition] = useState(0);
 
-    useImperativeHandle(ref, () => rootRef.current as HTMLDivElement);
+  const count = items.length;
+  // `items` can shrink under the position.
+  const current = count > 0 ? position % count : 0;
+  const playing = choice ?? !reduced;
+  const running = playing && !hovered && !focused && count > 1;
 
-    // Animation physics state (persisted across renders via refs)
-    const physicsRef = useRef({
-      currentRate: 1.0,
-      targetRate: 1.0,
-      rampStartRate: 1.0,
-      rampStartTime: 0,
-      scrollPos: 0,
-      lastTime: 0,
-      isHovered: false,
-    });
+  useEffect(() => {
+    if (!running) return;
+    const timer = setTimeout(() => setPosition((current + 1) % count), HOLD);
+    return () => clearTimeout(timer);
+  }, [running, current, count]);
 
-    useEffect(() => {
-      const track = trackRef.current;
-      if (track) {
-        track.style.transform = 'translate3d(0, 0, 0)';
-      }
-
-      const prefersReducedMotion =
-        typeof window !== 'undefined' &&
-        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
-      if (paused || prefersReducedMotion) {
-        return;
-      }
-
-      let animationFrameId: number;
-
-      const tick = (now: number) => {
-        const state = physicsRef.current;
-
-        if (!state.lastTime) {
-          state.lastTime = now;
-          state.rampStartTime = now;
-        }
-
-        const dt = Math.min(0.1, (now - state.lastTime) / 1000);
-        state.lastTime = now;
-
-        // 1. Calculate rate transition with easing
-        if (state.currentRate !== state.targetRate) {
-          const duration =
-            state.targetRate === 0.0 ? brakeDuration : spoolDuration;
-          const elapsed = (now - state.rampStartTime) / 1000;
-          const progress = Math.min(
-            1.0,
-            Math.max(0.0, elapsed / Math.max(0.001, duration)),
-          );
-          const eased =
-            state.targetRate === 0.0
-              ? easeOutCubic(progress)
-              : easeInCubic(progress);
-
-          state.currentRate =
-            state.rampStartRate +
-            (state.targetRate - state.rampStartRate) * eased;
-
-          if (progress >= 1.0) {
-            state.currentRate = state.targetRate;
-          }
-
-          const currentPct = Math.round(state.currentRate * 100);
-          onVelocityChange?.(state.currentRate, currentPct);
-        }
-
-        // 2. Advance virtual scroll position without resetting
-        if (track) {
-          const loopBoundary = track.scrollWidth / 2;
-          if (loopBoundary > 0) {
-            state.scrollPos += state.currentRate * pixelsPerSecond * dt;
-            if (state.scrollPos >= loopBoundary) {
-              state.scrollPos %= loopBoundary;
-            }
-            track.style.transform = `translate3d(-${state.scrollPos}px, 0, 0)`;
-          }
-        }
-
-        animationFrameId = requestAnimationFrame(tick);
-      };
-
-      animationFrameId = requestAnimationFrame(tick);
-      return () => cancelAnimationFrame(animationFrameId);
-    }, [paused, pixelsPerSecond, brakeDuration, spoolDuration, onVelocityChange]);
-
-    const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
-      const state = physicsRef.current;
-      state.isHovered = true;
-      state.targetRate = 0.0;
-      state.rampStartRate = state.currentRate;
-      state.rampStartTime = performance.now();
-      onMouseEnter?.(e);
-    };
-
-    const handleMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
-      const state = physicsRef.current;
-      state.isHovered = false;
-      state.targetRate = 1.0;
-      state.rampStartRate = state.currentRate;
-      state.rampStartTime = performance.now();
-      onMouseLeave?.(e);
-    };
-
-    return (
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Marquee container monitors hover to decelerate animation physics
-      <div
-        ref={rootRef}
-        role="region"
-        aria-label={title ?? 'Ticker tape'}
-        data-slot="ticker-tape"
-        className={cn(
-          sticky ? 'fixed top-0 left-0 right-0 z-50 shadow-hard-md' : 'relative',
-          'flex items-stretch border-y-2 border-edge-strong bg-surface-base font-sans tabular-nums text-xs text-content-primary overflow-hidden select-none',
-          className,
-        )}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-        {...props}
-      >
-        {/* Optional leading section title */}
-        {title && (
-          <div
-            data-slot="ticker-tape-title"
-            className="flex items-center px-3.5 py-2.5 border-r-2 border-edge-strong bg-surface-raised text-accent-primary font-bold tracking-wider text-[length:var(--ds-type-caption)] whitespace-nowrap z-10 shrink-0"
-          >
-            <span className="mr-2 text-content-muted">&gt;</span>
-            {title}
-          </div>
-        )}
-
-        {/* Marquee viewport */}
-        <div className="relative flex-1 overflow-hidden py-2.5 flex items-center">
-          <div
-            ref={trackRef}
-            data-slot="ticker-tape-track"
-            className="flex whitespace-nowrap will-change-transform"
-          >
-            {/* Primary Sequence */}
-            <div className="flex items-center gap-8 px-4 shrink-0">
-              {items.map((item, idx) => (
+  return (
+    <div
+      ref={ref}
+      role="region"
+      aria-label={title}
+      data-slot="ticker-tape"
+      className={cn(
+        sticky ? 'fixed top-0 right-0 left-0 z-50 shadow-hard-md' : 'relative',
+        '@container border-y border-edge-default bg-surface-base font-sans text-sm text-content-primary',
+        className,
+      )}
+      {...props}
+    >
+      {/* Narrow, the item takes a line of its own under the title and the controls. */}
+      <div className="flex flex-wrap items-stretch @[40rem]:flex-nowrap">
+        <div
+          data-slot="ticker-tape-title"
+          className="flex min-w-0 items-center gap-3 px-3 py-2 font-bold @[40rem]:shrink-0 @[40rem]:border-r @[40rem]:border-edge-default"
+        >
+          {title}
+          {count > 1 && (
+            <span data-slot="ticker-tape-position" aria-hidden="true" className="flex gap-1">
+              {items.map((_, index) => (
                 <span
-                  key={`ticker-item-a-${idx}`}
-                  className="inline-flex items-center gap-3"
-                >
-                  <span className="text-content-muted font-bold">/</span>
-                  <span className="text-content-secondary font-medium hover:text-content-primary transition-colors">
-                    {item}
-                  </span>
-                </span>
+                  key={index}
+                  data-current={index === current || undefined}
+                  className={cn('size-2 border', index === current ? 'border-accent-primary bg-accent-primary' : 'border-edge-default')}
+                />
               ))}
-            </div>
-            {/* Duplicate Sequence for seamless infinite loop */}
-            <div
-              className="flex items-center gap-8 px-4 shrink-0"
-              aria-hidden="true"
-            >
-              {items.map((item, idx) => (
-                <span
-                  key={`ticker-item-b-${idx}`}
-                  className="inline-flex items-center gap-3"
-                >
-                  <span className="text-content-muted font-bold">/</span>
-                  <span className="text-content-secondary font-medium hover:text-content-primary transition-colors">
-                    {item}
-                  </span>
-                </span>
-              ))}
-            </div>
-          </div>
+            </span>
+          )}
         </div>
 
-        {/* Trailing docked slot (endAddon) */}
+        {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- not a control: it only holds the tape while someone reads, and the pause button does the same by keyboard and touch */}
+        <div
+          data-slot="ticker-tape-items"
+          className="order-last grid min-w-0 basis-full items-center border-t border-edge-subtle px-3 py-2 @[40rem]:order-none @[40rem]:flex-1 @[40rem]:basis-0 @[40rem]:border-t-0"
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+        >
+          {items.map((item, index) => (
+            <div key={index} data-slot="ticker-tape-item" className={cn('col-start-1 row-start-1 min-w-0', index !== current && 'invisible')}>
+              {item}
+            </div>
+          ))}
+        </div>
+
+        {count > 1 && (
+          <div data-slot="ticker-tape-controls" className="ml-auto flex shrink-0 items-center gap-1 px-2">
+            <Button size="icon-xs" aria-label={playing ? 'Pause' : 'Play'} onClick={() => setChoice(!playing)}>
+              <NerdIcon name={playing ? 'pause' : 'play'} size="xs" />
+            </Button>
+            <Button size="icon-xs" aria-label="Next item" onClick={() => setPosition((current + 1) % count)}>
+              <NerdIcon name="chevron-right" size="xs" />
+            </Button>
+          </div>
+        )}
+
         {endAddon && (
-          <div
-            data-slot="ticker-tape-addon"
-            className="flex items-stretch border-l-2 border-edge-strong bg-surface-raised z-10 shrink-0"
-          >
+          <div data-slot="ticker-tape-addon" className="hidden shrink-0 items-stretch border-l border-edge-default @[56rem]:flex">
             {endAddon}
           </div>
         )}
       </div>
-    );
-  },
-);
-
-TickerTape.displayName = 'TickerTape';
+    </div>
+  );
+});

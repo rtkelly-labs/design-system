@@ -438,6 +438,10 @@ already says what is coming). `ds-spin`, `ds-pulse` and `ds-track`, the rotation
 loops these used to wear, no longer draw any component; their tokens stay only because `theme.css`
 is a consumer contract.
 
+**A tape of items holds, then replaces.** `TickerTape` shows one item for sixteen `considered`, then
+swaps in the next. It is one live mark, so one to a page. Anything that advances on its own can be
+paused by keyboard and by touch, not only by hovering, and starts paused under reduced motion.
+
 ## 9. Agent surfaces
 
 What an agent is doing is a surface of its own across the estate: a run, its tool calls, the

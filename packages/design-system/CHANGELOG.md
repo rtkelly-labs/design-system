@@ -11,6 +11,12 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**`TickerTape` shows one item at a time** in place of a scrolling line, with pause and next buttons. What to do:
+- Delete `pixelsPerSecond`, `brakeDuration`, `spoolDuration` and `onVelocityChange`: there is no velocity.
+- Rename `paused` to `defaultPaused`. The reader can press play.
+- `title` defaults to `Latest`. The tape no longer draws `>` or `/`, so write items in sentence case.
+- `endAddon` is not drawn where the tape is under 56rem wide.
+
 **Glow, the pixel font and brackets are removed.** What to do:
 - `shadow-glow-*` is gone, with no replacement: use `shadow-hard-*`, or no shadow.
 - `font-pixel`, `--ds-font-pixel`, `fontVar.pixel` and the `@fontsource/vt323` dependency are gone. Use `font-mono`, or load the face yourself.
