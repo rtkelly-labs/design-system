@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -9,6 +10,7 @@ import { SAMPLES } from './registry';
 import type { SampleGroup } from './registry';
 import { useBuildInfo } from './useBuildInfo';
 import { useEmbedded } from './useEmbedded';
+import { PageSettingContext } from './usePageSetting';
 import { useWeight } from './useWeight';
 
 const HOME = 'index';
@@ -44,8 +46,8 @@ const GROUPS: IndexShellGroup[] = [
   ...(PROPOSALS.length > 0 ? [{ label: 'Proposals', items: PROPOSALS }] : []),
 ];
 
-/** The two axes every sample is judged on, the Level and how heavily its parts are drawn, and what was built. */
-function useFooter(): { settings: IndexShellSetting[]; facts: IndexShellFact[] } {
+/** The two axes every sample is judged on, the Level and how heavily its parts are drawn, then the open page's own setting, and what was built. */
+function useFooter(own: IndexShellSetting | null): { settings: IndexShellSetting[]; facts: IndexShellFact[] } {
   const theme = useTheme();
   const [weight, setWeight] = useWeight();
   const build = useBuildInfo();
@@ -63,6 +65,7 @@ function useFooter(): { settings: IndexShellSetting[]; facts: IndexShellFact[] }
         choices: [{ value: 'strong', label: 'Strong' }, { value: 'quiet', label: 'Quiet' }],
         onValueChange: setWeight,
       },
+      ...(own ? [own] : []),
     ],
     facts: build
       ? [{
@@ -88,11 +91,12 @@ function useFooter(): { settings: IndexShellSetting[]; facts: IndexShellFact[] }
  * carry the same chrome, with the sample's title in it.
  *
  * The shortcut works on the index only. A sample owns its own keyboard: the
- * editor has a command palette on the same keys.
+ * IDE searches its project on the same keys.
  */
 export function SamplesShell({ children }: { children: ReactNode }) {
   const slug = usePathname().split('/').find(Boolean) ?? HOME;
   const embedded = useEmbedded();
+  const [own, setOwn] = useState<IndexShellSetting | null>(null);
   return (
     <LinkProvider component={Link}>
       <IndexShell
@@ -100,7 +104,7 @@ export function SamplesShell({ children }: { children: ReactNode }) {
         groups={GROUPS}
         activeId={slug}
         shortcut={slug === HOME && !embedded}
-        {...useFooter()}
+        {...useFooter(own)}
         className={
           '[[data-embed]_&]:contents [[data-embed]_&]:[&>[data-slot=index-shell-sheet]]:contents '
           + '[[data-embed]_&]:[&>[data-slot=index-shell-corner]]:hidden [[data-embed]_&]:[&>[data-slot=index-shell-index]]:hidden '
@@ -108,7 +112,9 @@ export function SamplesShell({ children }: { children: ReactNode }) {
         }
       >
         {/* The samples' own links stay plain anchors: most lead nowhere, and Next would prefetch them. */}
-        <LinkProvider component="a">{children}</LinkProvider>
+        <LinkProvider component="a">
+          <PageSettingContext value={setOwn}>{children}</PageSettingContext>
+        </LinkProvider>
       </IndexShell>
     </LinkProvider>
   );
