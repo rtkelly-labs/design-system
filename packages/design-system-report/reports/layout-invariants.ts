@@ -543,10 +543,11 @@ export function mutateCell(arg: { kind: MutantKind; css: string; cell: string })
       painted = r.width > 1 && r.height > 1;
     }
     if (!painted) return null;
-    const s = document.createElement('style');
-    s.id = '__mut_style';
-    s.textContent = `[data-component="${cell.dataset.component}"][data-state="${cell.dataset.state}"][data-rung="${cell.dataset.rung}"] * { ${arg.css} }`;
-    document.head.append(s);
+    // On each element, not in a stylesheet: a type role's font is important inside a cascade layer,
+    // which beats any rule injected here, and the mutant would leave that text alone.
+    const w = window as unknown as { __mutFont?: { el: Element; style: string | null }[] };
+    w.__mutFont = [...body.querySelectorAll('*')].map((el) => ({ el, style: el.getAttribute('style') }));
+    for (const { el, style } of w.__mutFont) el.setAttribute('style', `${style ? `${style};` : ''}${arg.css}`);
     return { target: 'all text', effective: true };
   }
   if (arg.kind === 'fixed-width' || arg.kind === 'nowrap-hidden') {
@@ -594,7 +595,12 @@ export function restoreMutant(): void {
     else w.__mut.el.setAttribute('style', w.__mut.style);
     w.__mut = undefined;
   }
-  document.getElementById('__mut_style')?.remove();
+  const f = window as unknown as { __mutFont?: { el: Element; style: string | null }[] };
+  for (const { el, style } of f.__mutFont ?? []) {
+    if (style === null) el.removeAttribute('style');
+    else el.setAttribute('style', style);
+  }
+  f.__mutFont = undefined;
 }
 
 export interface RunMutationOptions {

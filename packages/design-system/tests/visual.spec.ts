@@ -286,6 +286,9 @@ const CASES: readonly VisualCase[] = [
   { id: 'foundations-stack--default', snapshot: 'stack-default.png' },
   { id: 'foundations-toolbar--default', snapshot: 'toolbar-default.png' },
 
+  // The type roles (ADR 0017): one panel in each set, from the same markup.
+  { id: 'foundations-type-roles--in-use', snapshot: 'type-roles-in-use.png' },
+
   // The two page-level shells, on both levels now that there are two rather
   // than four. `DimMode` is gone: with `dim` collapsed into `midnight` it
   // rendered exactly what `DarkMode` renders, so asserting both was asserting

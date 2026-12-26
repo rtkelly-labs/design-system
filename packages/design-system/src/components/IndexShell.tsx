@@ -200,13 +200,13 @@ const shell = recipe({
     landing:
       'flex min-h-0 flex-1 flex-col overflow-y-auto py-6 pr-6 pl-13 transition-transform '
       + 'duration-(--ds-duration-considered) ease-brutalist starting:translate-x-12 motion-reduce:transition-none',
-    // The way back is quiet. Where you are is the loud part, and it carries the group's colour.
+    // The way back is quiet. Where you are is the loud part, over the group's colour.
     out:
       'flex min-h-11 shrink-0 cursor-pointer items-center gap-2 self-start border-0 bg-transparent px-3 font-sans text-base '
       + 'text-content-secondary underline-offset-4 hover:text-content-primary hover:underline',
     landingTitle:
-      'mx-3 mt-2 mb-3 font-display text-4xl leading-none font-bold text-content-primary sm:text-5xl',
-    landingLink: 'flex items-center justify-between gap-3 text-content-primary no-underline',
+      'mx-3 mt-2 mb-2 flex border-b border-edge-default font-display text-4xl leading-none font-bold text-content-primary sm:text-5xl',
+    landingLink: 'flex min-w-0 flex-1 items-center justify-between gap-3 text-content-primary no-underline',
     // One column with a rule to a row, so a note at the far end stays with its page.
     landingList: 'm-0 list-none p-0 [&>li]:mx-3 [&>li]:border-b [&>li]:border-edge-subtle [&_a]:-mx-3 [&_a]:w-auto',
     overview: 'mt-8 px-3',
@@ -216,14 +216,11 @@ const shell = recipe({
     group:
       'min-w-0 transition-transform duration-(--ds-duration-considered) ease-brutalist '
       + 'nth-2:delay-75 nth-3:delay-150 nth-[n+4]:delay-200 motion-reduce:transition-none',
-    headingRow: 'mb-2 flex items-stretch',
-    heading: 'm-0 px-3 py-1 font-display text-base font-bold text-content-inverse',
-    // A section's mark, in its accent: the rest of a heading's row, and the rule
-    // under a landing page's title. Lit on `midnight`, hatched in pen on
-    // `sketch` (ADR 0007).
-    hatch:
-      'min-w-0 flex-1 border-2 midnight:bg-current '
-      + 'sketch:bg-[repeating-linear-gradient(135deg,currentColor_0_2px,transparent_2px_8px)]',
+    headingRow: 'mx-3 mb-2 flex border-b border-edge-default',
+    heading: 'm-0 font-display text-base font-bold text-content-primary',
+    // The group's colour, under its name and under a landing page's title. It is
+    // as wide as the words and lies on the hairline that carries on to the end of the row.
+    underline: '-mb-px min-w-0 border-b-4 pb-1.5',
     list: 'm-0 list-none p-0',
     // A page's own content, on the line its entries' labels start on.
     panel: 'px-3 py-2 text-base',
@@ -266,9 +263,8 @@ const shell = recipe({
       primary: {
         corner: 'hover:bg-accent-primary aria-expanded:bg-accent-primary',
         here: 'not-group-hover/corner:not-group-aria-expanded/corner:border-accent-primary',
-        heading: 'bg-accent-primary',
-        hatch: 'border-accent-primary text-accent-primary',
-        // The hatched rule is already under the title, so it answers in colour and not with an underline.
+        underline: 'border-accent-primary',
+        // The group's colour is already under the title, so it answers in colour and not with an underline.
         landingLink: 'hover:text-accent-primary',
         inside: 'border-accent-primary',
         entry: 'aria-[current=page]:text-accent-primary aria-[current=true]:text-accent-primary hover:bg-accent-primary focus-visible:bg-accent-primary',
@@ -276,8 +272,7 @@ const shell = recipe({
       secondary: {
         corner: 'hover:bg-accent-secondary aria-expanded:bg-accent-secondary',
         here: 'not-group-hover/corner:not-group-aria-expanded/corner:border-accent-secondary',
-        heading: 'bg-accent-secondary',
-        hatch: 'border-accent-secondary text-accent-secondary',
+        underline: 'border-accent-secondary',
         landingLink: 'hover:text-accent-secondary',
         inside: 'border-accent-secondary',
         entry: 'aria-[current=page]:text-accent-secondary aria-[current=true]:text-accent-secondary hover:bg-accent-secondary focus-visible:bg-accent-secondary',
@@ -285,8 +280,7 @@ const shell = recipe({
       tertiary: {
         corner: 'hover:bg-accent-tertiary aria-expanded:bg-accent-tertiary',
         here: 'not-group-hover/corner:not-group-aria-expanded/corner:border-accent-tertiary',
-        heading: 'bg-accent-tertiary',
-        hatch: 'border-accent-tertiary text-accent-tertiary',
+        underline: 'border-accent-tertiary',
         landingLink: 'hover:text-accent-tertiary',
         inside: 'border-accent-tertiary',
         entry: 'aria-[current=page]:text-accent-tertiary aria-[current=true]:text-accent-tertiary hover:bg-accent-tertiary focus-visible:bg-accent-tertiary',
@@ -794,6 +788,9 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
   const landing = coloured
     .flatMap((group) => group.items.filter(isSection).map((section) => ({ group, section })))
     .find(({ section }) => section.id === inside);
+  const landingLabel = landing && (
+    <span className={shell({ open, accent: landing.group.accent }).underline()}>{landing.section.label}</span>
+  );
 
   // A page is a link. A section is a button to its landing page, whatever else is showing.
   const renderEntry = (group: DrawnGroup, item: IndexShellItem | ShellPanelItem, siblings: DrawnGroup['items']) => {
@@ -915,7 +912,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
             {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
             <nav ref={nav} data-slot="index-shell-nav" aria-label={landing.section.label} onKeyDown={onKeyDown}>
               <h2 className={styles.landingTitle()}>
-                {landing.section.href === undefined ? landing.section.label : (
+                {landing.section.href === undefined ? landingLabel : (
                   <SiteLink
                     href={landing.section.href}
                     current={landing.section.id === activeId}
@@ -923,12 +920,11 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
                     className={shell({ open, accent: landing.group.accent }).landingLink()}
                     onClick={choose}
                   >
-                    {landing.section.label}
+                    {landingLabel}
                     <ArrowRight className="size-7 shrink-0" aria-hidden="true" />
                   </SiteLink>
                 )}
               </h2>
-              <div aria-hidden="true" className={shell({ open, accent: landing.group.accent }).hatch({ class: 'mx-3 mb-2 h-3' })} />
               <ul className={styles.landingList()}>
                 {pagesOf(landing.section).map((page) => (
                   <li key={page.id}>{renderEntry(landing.group, page, pagesOf(landing.section))}</li>
@@ -953,8 +949,12 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
                 className={styles.group({ class: group.searchOnly && 'sm:col-span-full' })}
               >
                 <div className={styles.headingRow()}>
-                  <h2 data-slot="index-shell-group" className={shell({ open, accent: group.accent }).heading()}>{group.label}</h2>
-                  <span aria-hidden="true" className={shell({ open, accent: group.accent }).hatch()} />
+                  <h2
+                    data-slot="index-shell-group"
+                    className={styles.heading({ class: shell({ open, accent: group.accent }).underline() })}
+                  >
+                    {group.label}
+                  </h2>
                 </div>
                 {group.items.length > 0 && <ul className={styles.list()}>
                   {group.items.map((item) => {

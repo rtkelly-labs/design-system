@@ -121,11 +121,11 @@ body, html {
  * the same pixel: small text gains what it needs and a heading barely moves.
  * Code keeps its own space, because its columns have to line up. */
 body {
-  word-spacing: 0.06em;
+  word-spacing: var(--ds-word-text);
 }
 
 pre, code, kbd, samp {
-  word-spacing: 0;
+  word-spacing: var(--ds-word-code);
 }
 
 /* Browsers reset it on form controls, and the reset layer restores only the
@@ -141,7 +141,10 @@ button, input, select, textarea {
  * `!important` is inherited from the rule these replace, and is load-bearing
  * while prose.css still sets fonts on `.docs-prose h1` and friends: a component
  * carrying `font-mono` inside an article would otherwise lose to the more
- * specific descendant selector. It comes out with those prose rules. */
+ * specific descendant selector. It comes out with those prose rules.
+ *
+ * An element that asks for a type role (ADR 0017) gets the role's font: the
+ * role is important too, and inside a layer that wins over a rule outside one. */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--ds-font-display) !important;
 }

@@ -244,7 +244,7 @@ describe('IndexShell', () => {
 
   it('gives each group an accent in turn, unless it has its own, and the corner the current one', () => {
     const groups = GROUPS.map((group, index) => (index === 1 ? { ...group, accent: 'tertiary' as const } : group));
-    const headings = () => screen.getAllByRole('heading', { level: 2 }).map((h) => /bg-accent-(\w+)/.exec(h.className)?.[1]);
+    const headings = () => screen.getAllByRole('heading', { level: 2 }).map((h) => /border-accent-(\w+)/.exec(h.className)?.[1]);
     const { unmount } = renderShell({ defaultOpen: true });
     expect(headings()).toEqual(['primary', 'secondary']);
     expect(mark().innerHTML).toContain('border-accent-primary');
@@ -549,7 +549,7 @@ describe('ShellPanel', () => {
     expect(headings()).toEqual(['This machine', 'Work', 'Machine']);
     expect(entry('Logs')?.getAttribute('href')).toBe('#logs');
     // The current group's colour, which here is not the first's.
-    expect(slot('index-shell-group').className).toContain('bg-accent-secondary');
+    expect(slot('index-shell-group').className).toContain('border-accent-secondary');
     rerender(page(false));
     expect(headings()).toEqual(['Work', 'Machine']);
   });

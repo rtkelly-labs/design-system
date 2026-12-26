@@ -538,8 +538,8 @@ always be visible.
 - **A page gives `context` for what it is, not the state it is in.** A bar that appears when the first row
   is ticked moves every row under the pointer.
 - **The control never moves**, and the index opens one way: the page slides aside and stays in view.
-- **Colour is place.** Each group of destinations has one accent, worn by the corner and by the group's
-  heading. Intents are kept for what needs acting on.
+- **Colour is place.** Each group of destinations has one accent. The corner wears it, and it underlines the
+  group's name, as wide as the word, with a hairline carrying on across the column. Intents are kept for what needs acting on.
 - **The index presents every entry one way.** Entries carry facts, and the shell draws them.
 - **A section is stepped into**, one level only. Folding it out in place moves the list under the reader.
 - **The footer is for the application, the index for its pages.** Theme, density and who is signed in are
