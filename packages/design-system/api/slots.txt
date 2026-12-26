@@ -205,6 +205,7 @@ page-header	PageHeader
 page-title	PageTitle
 pagination	Pagination
 pagination-ellipsis	Pagination
+pagination-end	Pagination
 pagination-list	Pagination
 pagination-nav	Pagination
 pagination-page	Pagination
@@ -357,6 +358,7 @@ ticker-tape-addon	TickerTape
 ticker-tape-title	TickerTape
 ticker-tape-track	TickerTape
 time-range-picker	TimeRangePicker
+time-range-presets	(shared)
 time-series-chart	TimeSeriesChart
 timeline	Timeline
 tldr	TLDR

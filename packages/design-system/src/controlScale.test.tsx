@@ -1,0 +1,108 @@
+import { render } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { Button } from './components/Button';
+import { FilterBar } from './components/FilterBar';
+import { Input } from './components/Input';
+import { Pagination } from './components/Pagination';
+import { Select } from './components/Select';
+import { TimeRangePicker, TimeRangeProvider } from './components/TimeRange';
+import { CONTROL_SIZES } from './theme/media';
+import type { ControlSize } from './theme/media';
+
+/**
+ * The cheap half of ADR 0011: every inline control's box is a step of the one
+ * control scale, by class. The geometry half — that the boxes really are one
+ * height and one centre line in a browser — is `Control rows` in
+ * `tests/visual.spec.ts`. This catches the regression that started it: a
+ * control sized by its own padding (`py-3`) or a fixed height of its own
+ * (`h-7`), which no other control could match except by coincidence.
+ */
+
+const classes = (el: Element | null) => (el?.getAttribute('class') ?? '').split(/\s+/);
+
+/** A control box: the step's height, and no vertical padding deciding it. */
+function expectStep(el: Element | null, size: ControlSize, label: string) {
+  expect(el, label).not.toBeNull();
+  const list = classes(el);
+  expect(list, `${label}: h-control-${size}`).toContain(`h-control-${size}`);
+  const padding = list.filter((c) => /^(py|pt|pb|p)-(?!0$)/.test(c));
+  expect(padding, `${label}: vertical padding sizes it`).toEqual([]);
+  const fixed = list.filter((c) => /^h-(?!control-)/.test(c));
+  expect(fixed, `${label}: a height off the scale`).toEqual([]);
+}
+
+describe('every inline control takes a step of the control scale', () => {
+  for (const size of CONTROL_SIZES) {
+    it(`Button, Input and Select agree at ${size}`, () => {
+      const { container } = render(
+        <>
+          <Button size={size}>GO</Button>
+          <Input size={size} aria-label="Find" />
+          <Input size={size} aria-label="Native" type="search" />
+          <Select size={size} aria-label="Pick" options={[{ value: 'a', label: 'A' }]} />
+          <Select size={size} native aria-label="Native pick" options={[{ value: 'a', label: 'A' }]} />
+          <TimeRangeProvider now={0}>
+            <TimeRangePicker size={size} />
+          </TimeRangeProvider>
+        </>,
+      );
+      expectStep(container.querySelector('[data-slot="button"]'), size, 'Button');
+      for (const field of container.querySelectorAll('[data-slot="field-control"]')) {
+        expectStep(field, size, `field ${field.tagName.toLowerCase()}`);
+        expect(classes(field), 'field type').toContain(`text-control-${size}`);
+      }
+      expectStep(container.querySelector('[data-slot="select-trigger"]'), size, 'Select trigger');
+      expect(classes(container.querySelector('[data-slot="select-trigger"]'))).toContain(`text-control-${size}`);
+      expectStep(container.querySelector('[data-slot="time-range-presets"]'), size, 'TimeRangePicker presets');
+      expect(classes(container.querySelector('[data-slot="button"]'))).toContain(`text-control-${size}`);
+    });
+  }
+
+  it('makes each icon square the step it is named against', () => {
+    const squares = { 'icon-xs': 'xs', icon: 'sm', 'icon-touch': 'md', 'icon-lg': 'lg' } as const;
+    for (const [icon, size] of Object.entries(squares)) {
+      const { container, unmount } = render(
+        <Button size={icon as keyof typeof squares} aria-label="Close">
+          x
+        </Button>,
+      );
+      const button = container.querySelector('[data-slot="button"]');
+      expectStep(button, size, icon);
+      expect(classes(button), icon).toContain(`w-control-${size}`);
+      unmount();
+    }
+  });
+
+  it('defaults every control to md, so unsized controls agree', () => {
+    const { container } = render(
+      <>
+        <Button>GO</Button>
+        <Input aria-label="Find" />
+        <Select aria-label="Pick" options={[{ value: 'a', label: 'A' }]} />
+      </>,
+    );
+    for (const el of container.querySelectorAll('[data-slot="button"], [data-slot="field-control"], [data-slot="select-trigger"]')) {
+      expect(classes(el)).toContain('h-control-md');
+    }
+  });
+
+  it('sizes the md-only composites on the md step', () => {
+    const { container } = render(
+      <>
+        <FilterBar label="Filter" />
+        <Pagination totalPages={5} currentPage={2} onPageChange={() => {}} />
+      </>,
+    );
+    expect(classes(container.querySelector('[data-slot="filter-bar-field"]'))).toContain('min-h-control-md');
+    const parts = container.querySelectorAll('[data-slot="pagination-end"], [data-slot="pagination-page"], [data-slot="pagination-status"], [data-slot="pagination-ellipsis"]');
+    expect(parts.length).toBeGreaterThan(3);
+    for (const part of parts) expectStep(part, 'md', part.getAttribute('data-slot') ?? '');
+  });
+
+  it('keeps a textarea growing with its rows rather than fixed to a step', async () => {
+    const { TextArea } = await import('./components/Input');
+    const { container } = render(<TextArea aria-label="Notes" />);
+    const area = container.querySelector('textarea');
+    expect(classes(area).filter((c) => c.startsWith('h-'))).toEqual([]);
+  });
+});

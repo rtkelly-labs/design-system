@@ -44,7 +44,7 @@ Everything is a `pnpm` script; these are the ones whose names do not give them a
 | `pnpm check:guardrails` | estate & consumer guardrails verifier (`.ls-lint.yml` CSS ban, token rules, escape hatches) |
 | `pnpm test:leaks` | the unit suite shuffled with no per-file isolation, N times — the detector `isolate: false` stands on; not a gate |
 | `pnpm test:explore` | random keys, clicks and pointing on the built stories that own the keyboard, checking focus after each — needs `pnpm build-storybook`; not a gate, see [`docs/testing.md`](./docs/testing.md) |
-| `pnpm test:visual` | the baseline-free visual checks (application shapes, and each case's non-image assertions) — **in the pinned image only**; no golden images, see [`docs/visual-regression.md`](./docs/visual-regression.md) |
+| `pnpm test:visual` | the baseline-free visual checks (application shapes, control rows, and each case's non-image assertions) — **in the pinned image only**; no golden images, see [`docs/visual-regression.md`](./docs/visual-regression.md) |
 | `pnpm evidence:render` | the screenshot cases, for PR evidence — writes every image (`--update-snapshots=all`) and compares none; the non-image assertions still run |
 | `pnpm test:a11y` | axe over every asserted story, on both Levels |
 | `pnpm test:backgrounds` | every generated background, drawn by the canvas and compared with its SVG, which is the reference |

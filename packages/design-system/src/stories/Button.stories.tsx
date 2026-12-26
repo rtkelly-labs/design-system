@@ -70,23 +70,31 @@ export const Danger: Story = {
 };
 
 /**
- * The small sizes. `xs` is 28px, for dense toolbars and row actions; `icon` is
- * a 32px square and `icon-touch` a 40px one for surfaces a finger uses. An
- * icon-only button has no text, so `aria-label` is required by the types.
- * `sm` and `md` sit beside them for scale.
+ * The four steps of the control scale (ADR 0011), each beside the icon square
+ * of the same height: `xs` 28px with `icon-xs`, `sm` 32px with `icon`, `md`
+ * 40px with `icon-touch`, `lg` 48px with `icon-lg`. `xs` is for dense toolbars
+ * and row actions; `lg` and `icon-lg` clear WCAG 2.5.5's 44px for surfaces a
+ * finger uses. An icon-only button has no text, so `aria-label` is required by
+ * the types. `Foundations/Control Rows` shows them beside fields.
  */
 export const Sizes: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-4">
-      <Button size="xs">XS</Button>
-      <Button size="sm">SM</Button>
-      <Button size="md">MD</Button>
-      <Button size="icon" aria-label="Close">
-        <NerdIcon name="close" aria-hidden="true" />
-      </Button>
-      <Button size="icon-touch" aria-label="Close">
-        <NerdIcon name="close" aria-hidden="true" />
-      </Button>
+    <div className="flex flex-col gap-4">
+      {(
+        [
+          ['xs', 'icon-xs'],
+          ['sm', 'icon'],
+          ['md', 'icon-touch'],
+          ['lg', 'icon-lg'],
+        ] as const
+      ).map(([size, icon]) => (
+        <div key={size} className="flex flex-wrap items-center gap-4">
+          <Button size={size}>{size.toUpperCase()}</Button>
+          <Button size={icon} aria-label="Close">
+            <NerdIcon name="close" aria-hidden="true" />
+          </Button>
+        </div>
+      ))}
     </div>
   ),
 };

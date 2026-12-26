@@ -22,6 +22,17 @@ in [`docs/adr/`](./docs/adr/).
 - `Tag` and `Avatar` draw a 1px `border.default` edge at every weight: no 2px `border.strong` frame, no hover or rest shadow, even inside a strong molecule. They are many per screen and tell items apart; a heavy frame on each made a board noisy.
 - Rest shadows on `ErrorSummary`, `NoteBlock`, `TLDR`, `ColophonCard`, `TrackCard`, `VerdictBand`, `MetadataGrid`, `CTASection`, `Pagination`, `AppShell`'s active entry and `TelemetryGauge` now apply only inside a strong molecule. Floating layers keep theirs.
 
+Every inline control takes a step of one control-height scale (ADR 0011): `xs` 28px, `sm` 32px,
+`md` 40px, `lg` 48px, border included, label centred. **Heights change:** `Button` `sm` 40 → 32px,
+`md` 52 → 40px, `lg` 64 → 48px (`xs` and the icon squares are unchanged); `Input` and `Select`
+44 → 40px with 16px type (was 14px); `Pagination` 52 → 40px; `TimeRangePicker`'s presets 26 → 40px
+by default; `FilterBar` is at least 40px. New: `size` on `Input`, `Select` and `TimeRangePicker`;
+`Button` sizes `icon-xs` and `icon-lg`; `labelPlacement="beside"` on `Input` and `Select`; the
+`--ds-control-*` tokens and `h-`/`min-h-`/`w-`/`min-w-`/`px-`/`text-control-*` and
+`size-control-*-glyph` utilities; `CONTROL_SIZES` and the `ControlSize` type. `Input`'s native
+`size` attribute (a width in characters) is replaced by the scale step; size a field with a width
+class. Put controls that share a line on one step, and drop any `h-*`/`py-*` override that aligned
+them by hand. `cn` now merges with the same config as the recipes.
 `Input` and `TextArea` take a `ref`, which reaches the control. A `TextArea` given `onChange`, `onBlur` or `onFocus` keeps
 its field's state (`data-dirty`, `data-filled`, `data-touched`, `data-focused`), which the handler used to replace.
 
@@ -81,7 +92,7 @@ outline with a hard shadow rather than an accent fill. Add `variant="tertiary"` 
 default was wanted, and re-baseline anything showing a button. New: `variant="danger"`, sizes
 `xs`, `icon` and `icon-touch` (icon sizes require `aria-label`), and `ButtonGroup`, which warns
 in development when a danger button sits beside a same-hue one. Modal and AlertDialog footers
-are ButtonGroups. `sm` is 40px tall, as measured.
+are ButtonGroups. Its sizes are steps of the control scale, below.
 
 `NoteBlock` `type="warning"` draws in `intent.warning`, not `intent.danger`, and `type="important"` draws in `accent.secondary`, not `intent.warning`. Re-baseline any warning or important note.
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { auditContrast, WEB_FLOOR } from './contrast';
 import { LEVELS } from './levels';
-import { CSS_MEDIUM, MEDIA, MEDIA_DEFINITIONS, isMedium } from './media';
+import { CONTROL_SIZES, CSS_MEDIUM, MEDIA, MEDIA_DEFINITIONS, isMedium } from './media';
 import type { Medium } from './media';
 
 describe('the Medium axis', () => {
@@ -111,5 +111,40 @@ describe('video is not the web scaled', () => {
     const { instant, quick, considered, easing } = MEDIA_DEFINITIONS.graphic.motion;
     expect([instant, quick, considered]).toEqual([0, 0, 0]);
     expect(easing).toBe('none');
+  });
+});
+
+describe('the control-height scale (ADR 0011)', () => {
+  it('rises step by step on every Medium', () => {
+    for (const medium of MEDIA) {
+      const steps = CONTROL_SIZES.map((size) => MEDIA_DEFINITIONS[medium].control[size]);
+      for (let i = 1; i < steps.length; i++) {
+        expect(steps[i].height, `${medium} ${CONTROL_SIZES[i]}`).toBeGreaterThan(steps[i - 1].height);
+        expect(steps[i].size, `${medium} ${CONTROL_SIZES[i]}`).toBeGreaterThanOrEqual(steps[i - 1].size);
+      }
+    }
+  });
+
+  it("fits each step's line and two edges inside its height", () => {
+    // The height is the border box, so a line box taller than what the edges
+    // leave would push the control past its step and off the row's centre line.
+    for (const medium of MEDIA) {
+      const def = MEDIA_DEFINITIONS[medium];
+      const rem = def.unit === 'rem' ? 16 : 1;
+      for (const size of CONTROL_SIZES) {
+        const step = def.control[size];
+        expect(step.leading * rem + 2 * def.borderWidth.edge, `${medium} ${size}`).toBeLessThanOrEqual(step.height * rem);
+        expect(step.leading, `${medium} ${size}: leading below its font size`).toBeGreaterThanOrEqual(step.size);
+        expect(step.glyph * rem, `${medium} ${size}: glyph taller than the inner box`).toBeLessThanOrEqual(
+          step.height * rem - 2 * def.borderWidth.edge,
+        );
+      }
+    }
+  });
+
+  it('puts every web height on the 4px grid', () => {
+    for (const size of CONTROL_SIZES) {
+      expect((MEDIA_DEFINITIONS.web.control[size].height * 16) % 4, size).toBe(0);
+    }
   });
 });

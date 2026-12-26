@@ -69,10 +69,25 @@ const frame = recipe({
           + 'data-[disabled]:cursor-not-allowed data-[disabled]:text-content-muted',
       },
     },
+    /**
+     * Where a stacked field's label sits. `beside` puts it on the control's
+     * centre line, for a field in a toolbar or filter row: a two-column grid,
+     * label then control, with the message under the control. The label is
+     * one line of its own type, centred against the control's fixed height
+     * (ADR 0011), so the row's centre line runs through both.
+     */
+    placement: {
+      above: {},
+      beside: {
+        root: 'grid w-auto grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5',
+        label: 'whitespace-nowrap',
+      },
+    },
   },
   defaultVariants: {
     invalid: false,
     layout: 'stack',
+    placement: 'above',
   },
 });
 
@@ -176,6 +191,8 @@ export interface FieldFrameProps
   disabled?: boolean;
   /** `stack` for a text control, `inline` for a boolean one. */
   layout?: 'stack' | 'inline';
+  /** For a `stack` field: the label `above` the control, or `beside` it on its centre line. */
+  labelPlacement?: 'above' | 'beside';
   /** Merged onto the wrapper. The control's own `className` is its business. */
   className?: string;
   /** Merged onto the label, for the row a boolean control lays out. */
@@ -224,6 +241,7 @@ export const FieldFrame = forwardRef<HTMLDivElement, FieldFrameProps>(function F
     helperText,
     disabled,
     layout = 'stack',
+    labelPlacement = 'above',
     className,
     labelClassName,
     nativeLabel = true,
@@ -233,7 +251,8 @@ export const FieldFrame = forwardRef<HTMLDivElement, FieldFrameProps>(function F
   },
   ref,
 ) {
-  const styles = frame({ invalid: Boolean(error), layout });
+  const placement = layout === 'stack' && label ? labelPlacement : 'above';
+  const styles = frame({ invalid: Boolean(error), layout, placement });
   // Base UI warns when a non-native label renders a `<label>`, so the element
   // follows the flag.
   const labelElement = nativeLabel ? undefined : <div />;
@@ -276,7 +295,11 @@ export const FieldFrame = forwardRef<HTMLDivElement, FieldFrameProps>(function F
           {children}
         </>
       )}
-      <FieldMessage error={error} helperText={helperText} />
+      <FieldMessage
+        error={error}
+        helperText={helperText}
+        className={placement === 'beside' ? 'col-start-2' : undefined}
+      />
     </BaseField.Root>
   );
 });
@@ -288,6 +311,8 @@ export interface FieldMessageProps {
   id?: string;
   /** `field` for a single control's message, `fieldset` for a group's. */
   slot?: 'field' | 'fieldset';
+  /** Merged onto the message — where a frame places it, never how it looks. */
+  className?: string;
 }
 
 /**
@@ -317,7 +342,7 @@ export interface FieldMessageProps {
  * error would help. No consumer does it yet. A form that needs it should own
  * one live region for the whole form, rather than every field carrying its own.
  */
-export function FieldMessage({ error, helperText, id, slot = 'field' }: FieldMessageProps) {
+export function FieldMessage({ error, helperText, id, slot = 'field', className }: FieldMessageProps) {
   const styles = frame({ invalid: Boolean(error) });
 
   if (error) {
@@ -326,7 +351,7 @@ export function FieldMessage({ error, helperText, id, slot = 'field' }: FieldMes
         match
         id={id}
         data-slot={`${slot}-error`}
-        className={styles.message()}
+        className={styles.message({ class: className })}
         render={<span />}
       >
         &gt; {error}
@@ -335,7 +360,7 @@ export function FieldMessage({ error, helperText, id, slot = 'field' }: FieldMes
   }
   if (helperText) {
     return (
-      <BaseField.Description id={id} data-slot={`${slot}-description`} className={styles.message()} render={<span />}>
+      <BaseField.Description id={id} data-slot={`${slot}-description`} className={styles.message({ class: className })} render={<span />}>
         &gt; {helperText}
       </BaseField.Description>
     );

@@ -58,6 +58,31 @@ export interface TypeStep {
 /** The type scale's steps, smallest first. Named, not indexed, so a step can be removed. */
 export type TypeStepName = 'caption' | 'body' | 'lead' | 'title' | 'display' | 'hero';
 
+/**
+ * The control-height steps, smallest first (ADR 0011): `xs` 28px, `sm` 32px,
+ * `md` 40px, `lg` 48px at the `web` Medium, border included. Every inline
+ * control — `Button`, `Input`, `Select`, `FilterBar`, `Pagination`,
+ * `TimeRangePicker` — takes the same four, so controls that share a line share
+ * a size.
+ */
+export const CONTROL_SIZES = ['xs', 'sm', 'md', 'lg'] as const;
+
+export type ControlSize = (typeof CONTROL_SIZES)[number];
+
+/** One step of the control scale. Every field is in the Medium's own unit. */
+export interface ControlStep {
+  /** The border box, edge included. */
+  readonly height: number;
+  /** Padding at the start and end of the control's content. */
+  readonly inset: number;
+  /** Font size of the control's text. */
+  readonly size: number;
+  /** Line height of that text, absolute rather than a ratio. */
+  readonly leading: number;
+  /** The side of a glyph drawn in the control — an icon, a chevron. */
+  readonly glyph: number;
+}
+
 /** Motion. `graphic` has no time base, so its durations are zero rather than absent. */
 export interface Motion {
   /** Milliseconds on `web` (wall clock); frames on `video` (frame clock). */
@@ -122,6 +147,20 @@ export interface MediumDefinition {
   readonly focusRing: Readonly<Record<'width' | 'offset', number>>;
 
   /**
+   * The control-height scale: one set of steps every inline control shares —
+   * `Button`, `Input`, `Select`, `FilterBar`, `Pagination`, `TimeRangePicker`
+   * — so two of them on one line are the same height and share a centre line.
+   * See `docs/adr/0011-one-control-height-scale.md`.
+   *
+   * `height` is the border box, the edge included. `leading` is an absolute
+   * line height in this Medium's unit rather than `TypeStep`'s unitless ratio,
+   * because a control's line box is fixed inside a fixed height: what has to
+   * hold is `leading + 2 × borderWidth.edge ≤ height`, which `media.test.ts`
+   * asserts, and that comparison needs one unit.
+   */
+  readonly control: Readonly<Record<ControlSize, ControlStep>>;
+
+  /**
    * The contrast floor a Gate enforces *for this Medium*.
    *
    * The asymmetry ADR 0004 says is most likely to be got wrong later: colour
@@ -164,6 +203,15 @@ export const MEDIA_DEFINITIONS: Readonly<Record<Medium, MediumDefinition>> = {
     layer: { base: 0, raised: 10, overlay: 100, top: 1000 },
     focusRing: { width: 2, offset: 2 },
     contrastFloor: { role: 4.5, hue: 5.5, hueBright: 4.5 },
+    // 28 / 32 / 40 / 48px, all on the 4px grid. `sm` and `md` are the squares
+    // the icon buttons already were (32 and 40), and the type steps are the
+    // ones `Button` already wore at each size, so its labels do not change.
+    control: {
+      xs: { height: 1.75, inset: 0.5, size: 0.75, leading: 1, glyph: 0.75 },
+      sm: { height: 2, inset: 0.75, size: 0.875, leading: 1.25, glyph: 0.875 },
+      md: { height: 2.5, inset: 1, size: 1, leading: 1.5, glyph: 1 },
+      lg: { height: 3, inset: 1.25, size: 1.125, leading: 1.75, glyph: 1.25 },
+    },
   },
 
   video: {
@@ -199,6 +247,13 @@ export const MEDIA_DEFINITIONS: Readonly<Record<Medium, MediumDefinition>> = {
     // A projected or compressed frame loses local contrast, so every floor
     // rises. This is the per-Medium indexing ADR 0004 calls for.
     contrastFloor: { role: 5.5, hue: 7, hueBright: 5.5 },
+    // On the frame's 8px grid, sized against its own type and its 4px edge.
+    control: {
+      xs: { height: 56, inset: 16, size: 24, leading: 32, glyph: 24 },
+      sm: { height: 64, inset: 24, size: 28, leading: 36, glyph: 28 },
+      md: { height: 80, inset: 32, size: 32, leading: 44, glyph: 32 },
+      lg: { height: 96, inset: 40, size: 40, leading: 52, glyph: 40 },
+    },
   },
 
   graphic: {
@@ -228,6 +283,12 @@ export const MEDIA_DEFINITIONS: Readonly<Record<Medium, MediumDefinition>> = {
     // A diagram is often reproduced in print or at thumbnail size, and unlike
     // a video it cannot rely on motion to carry meaning.
     contrastFloor: { role: 5.5, hue: 7, hueBright: 5.5 },
+    control: {
+      xs: { height: 14, inset: 4, size: 6, leading: 8, glyph: 6 },
+      sm: { height: 16, inset: 6, size: 7, leading: 9, glyph: 7 },
+      md: { height: 20, inset: 8, size: 8, leading: 10, glyph: 8 },
+      lg: { height: 24, inset: 10, size: 9, leading: 12, glyph: 10 },
+    },
   },
 };
 
