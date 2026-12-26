@@ -125,7 +125,7 @@ body {
   word-spacing: var(--ds-word-text);
 }
 
-pre, code, kbd, samp {
+:is(pre, code, kbd, samp):where(:not([class^="type-"], [class*=" type-"])) {
   word-spacing: var(--ds-word-code);
 }
 
@@ -142,12 +142,15 @@ button, input, select, textarea {
  * `!important` is inherited from the rule these replace, and is load-bearing
  * while prose.css still sets fonts on `.docs-prose h1` and friends: a component
  * carrying `font-mono` inside an article would otherwise lose to the more
- * specific descendant selector. It comes out with those prose rules. */
-h1, h2, h3, h4, h5, h6 {
+ * specific descendant selector. It comes out with those prose rules.
+ *
+ * An element that asks for a type role (ADR 0017) is left alone: the role is
+ * what sets its font, whichever tag carries it. */
+:is(h1, h2, h3, h4, h5, h6):where(:not([class^="type-"], [class*=" type-"])) {
   font-family: var(--ds-font-display) !important;
 }
 
-code, pre {
+:is(code, pre):where(:not([class^="type-"], [class*=" type-"])) {
   font-family: var(--ds-font-mono) !important;
 }
 

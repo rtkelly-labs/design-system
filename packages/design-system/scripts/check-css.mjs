@@ -128,6 +128,9 @@ function countStyleDeclarations(body) {
     .filter((d) => !d.startsWith('--')).length;
 }
 
+/** An exclusion that adds no specificity: `:where(:not(…))`, one level deep. */
+const EXCLUSION = /:where\(:not\([^()]*\)\)/g;
+
 /**
  * True when a selector targets something no component can put a className on.
  *
@@ -139,7 +142,7 @@ function countStyleDeclarations(body) {
  * component to move it into.
  */
 function isExempt(selector) {
-  return selector.split(',').every((part) => {
+  return selector.replace(EXCLUSION, '').split(',').every((part) => {
     const trimmed = part.trim();
     if (!trimmed) return true;
 
@@ -147,7 +150,8 @@ function isExempt(selector) {
     if (THIRD_PARTY.some((name) => target.includes(`.${name}`))) return true;
 
     // No class, id or attribute anywhere: the document, or a bare tag arriving
-    // from markup this package does not render.
+    // from markup this package does not render. What a `:not()` names is what
+    // the rule leaves alone, so it does not count: it styles fewer bare tags.
     return !/[.#[]/.test(trimmed);
   });
 }

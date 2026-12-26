@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { cn } from '../lib/recipe';
 import { TYPE_ROLES, TYPE_SETS } from './type';
@@ -27,5 +29,23 @@ describe('merging a type role', () => {
   it('keeps the colour, and lets a part choose its strength', () => {
     expect(cn('type-note text-content-muted', 'type-strong')).toBe('type-note text-content-muted type-strong');
     expect(cn('type-strong', 'type-normal')).toBe('type-normal');
+  });
+});
+
+describe('the defaults for bare tags', () => {
+  // Every rule in styles.css that forces a font on a tag, as the selector a browser would match.
+  const css = readFileSync(path.join(process.cwd(), 'src/styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const selectors = [...css.matchAll(/([^{}]+)\{[^{}]*font-family:[^{};]*!important/g)].map((m) => m[1]!.trim());
+  const forced = (html: string) => {
+    const host = document.createElement('div');
+    host.innerHTML = html;
+    return selectors.some((selector) => host.firstElementChild!.matches(selector));
+  };
+
+  it('set a font on a bare heading or code tag, and leave one with a role to its role', () => {
+    expect(forced('<h3></h3>')).toBe(true);
+    expect(forced('<code class="text-content-muted"></code>')).toBe(true);
+    expect(forced('<h3 class="type-heading"></h3>')).toBe(false);
+    expect(forced('<code class="m-0 type-code"></code>')).toBe(false);
   });
 });
