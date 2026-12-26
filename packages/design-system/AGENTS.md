@@ -24,7 +24,7 @@ Everything is a `pnpm` script; these are the ones whose names do not give them a
 | `pnpm check:skills` | the agent-facing skills tree (`skills/**/SKILL.md`) parses and its frontmatter is schema-valid |
 | `pnpm check:doc-snippets` | props and level names in documentation code fences against the built `dist/index.d.ts` — needs `pnpm build` |
 | `pnpm check:component-docs` | every component carries a JSDoc — a ratchet, budget **11** |
-| `pnpm check:component-contract` | refs, `displayName`, `recipe`, prop spreading — a per-clause ratchet |
+| `pnpm check:component-contract` | refs, `displayName`, `recipe`, prop spreading, and no arithmetic or `data-slot` selector in a class name — a per-clause ratchet |
 | `pnpm check:licences` | every shipped package against `licenses.baseline.json`, default-deny |
 | `pnpm check:reference-material` | unlicensed reference artwork stays out of the tree, and its catalogue stays in it |
 | `pnpm check:lint-budget` | `react-hooks`, `jsx-a11y` and `no-explicit-any` as a per-rule ratchet |

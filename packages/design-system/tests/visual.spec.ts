@@ -287,6 +287,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'foundations-inline--default', snapshot: 'inline-default.png' },
   { id: 'foundations-stack--default', snapshot: 'stack-default.png' },
   { id: 'foundations-toolbar--default', snapshot: 'toolbar-default.png' },
+  { id: 'foundations-fieldaction--default', snapshot: 'field-action-default.png' },
 
   // The type roles (ADR 0017): one panel in each set, from the same markup.
   { id: 'foundations-type-roles--in-use', snapshot: 'type-roles-in-use.png' },

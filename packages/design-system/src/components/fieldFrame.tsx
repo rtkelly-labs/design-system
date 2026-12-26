@@ -16,6 +16,9 @@ import type { AccentToken } from '../lib/theme';
  * "second field implementation" #238 exists to prevent. One implementation is
  * also what makes a boolean and a text input agree about what `error` means.
  *
+ * `FieldAction` draws the same `frame` with an empty label, so a button stays
+ * level with the controls beside it. The recipe is exported for that alone.
+ *
  * It carries three arrangements of that one contract: `FieldFrame` for a
  * single control, `GroupFrame` for a set of controls that answer one question
  * together (#239), and `FieldItem` for one option inside such a set. The group
@@ -29,7 +32,7 @@ import type { AccentToken } from '../lib/theme';
  * `.d.ts`.
  */
 
-const frame = recipe({
+export const frame = recipe({
   slots: {
     root: 'flex w-full flex-col gap-1.5',
     label: 'type-label text-content-secondary',

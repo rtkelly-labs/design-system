@@ -1,11 +1,7 @@
 import { render } from '@testing-library/react';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { Inline } from './Inline';
 import { Button } from './Button';
-import { Input } from './Input';
-import { FIELD_LABEL_OFFSET } from '../lib/composition';
 import { CONTROL_SIZE_ATTRIBUTE } from '../theme/media';
 
 const classes = (el: Element | null) => (el?.getAttribute('class') ?? '').split(/\s+/);
@@ -54,25 +50,14 @@ describe('Inline', () => {
     const { container } = render(
       <>
         <Inline align="baseline">a</Inline>
-        <Inline align="field">
-          <Input label="Title" />
-          <Button>Add</Button>
-        </Inline>
+        <Inline align="field">b</Inline>
       </>,
     );
     const [baseline, field] = container.querySelectorAll('[data-slot="inline"]');
     expect(classes(baseline)).toContain('items-baseline');
     expect(classes(field)).toContain('items-start');
-    expect(classes(field).some((c) => c.includes('field-label') && c.endsWith(`mt-[${FIELD_LABEL_OFFSET}]`))).toBe(true);
-  });
-
-  it("keeps the field offset in step with the field's label line", () => {
-    // The offset is the label's line (`type-label`, its size and leading) and the frame's gap
-    // (`gap-1.5`, 0.375rem). If either changes, the offset must.
-    const frame = readFileSync(resolve(process.cwd(), 'src/components/fieldFrame.tsx'), 'utf8');
-    expect(frame).toContain("root: 'flex w-full flex-col gap-1.5'");
-    expect(frame).toMatch(/label: 'type-label /);
-    expect(FIELD_LABEL_OFFSET).toBe('calc(var(--ds-role-label-size,0.8125rem)*var(--ds-role-label-leading,1.4)+0.375rem)');
+    // Nothing about its items: a label's height is the field's business.
+    expect(field.getAttribute('class')).not.toContain('[');
   });
 
   it('renders the element asked for, passes props through, and writes no weight', () => {
