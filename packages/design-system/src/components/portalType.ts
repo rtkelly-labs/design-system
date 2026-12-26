@@ -15,6 +15,9 @@ const SETTINGS = [
   ...Object.values(STRENGTH_SETTING),
   '--ds-word-text',
   '--ds-word-code',
+  // The control step (ADR 0012), which the options of a field with no `size` of its own take.
+  '--ds-control-size',
+  '--ds-control-leading',
   ...Object.keys(TYPE_ROLES).flatMap((role) => TYPE_ROLE_FIELDS.map((field) => `--ds-role-${role}-${field}`)),
 ];
 

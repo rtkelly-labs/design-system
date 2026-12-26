@@ -67,7 +67,7 @@ export const fieldControl = recipe({
      */
     shape: {
       line: { control: 'py-0' },
-      box: { control: 'p-4' },
+      box: { control: 'p-4 text-control' },
     },
     /**
      * A step of the control scale. A fixed border-box height, so a field is the
