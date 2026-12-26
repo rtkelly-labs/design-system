@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { AlertDialog, Button, Input, useOptionalToast } from '@rtkelly-labs/design-system';
 import { SectionHead } from './parts';
 
-const REPO = 'rtk/media-transcoder';
+const REPO = 'acme/media-transcoder';
 
 type Action = 'archive' | 'transfer' | 'delete' | null;
 

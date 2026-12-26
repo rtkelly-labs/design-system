@@ -309,8 +309,8 @@ export const SampleRows: Story = {
         <Button size="icon" aria-label="Open file explorer">
           <NerdIcon name="folder" size="sm" />
         </Button>
-        <span className="font-display text-base font-bold uppercase tracking-wider text-accent-primary">
-          [ rtk.edit ]
+        <span className="font-display text-base font-bold text-accent-primary">
+          Editor
         </span>
         <ButtonGroup aria-label="Editor view" className="flex-nowrap gap-2">
           <Button size="xs" variant="primary" bracketed aria-pressed>
@@ -340,8 +340,8 @@ export const SampleRows: Story = {
         <Button size="icon" aria-label="Open file explorer">
           <NerdIcon name="folder" size="sm" />
         </Button>
-        <span className="font-display text-base font-bold uppercase tracking-wider text-accent-primary">
-          [ rtk.edit ]
+        <span className="font-display text-base font-bold text-accent-primary">
+          Editor
         </span>
         <Slot wide>
           <Input size="sm" type="search" aria-label="Search commands" placeholder="Search commands" />

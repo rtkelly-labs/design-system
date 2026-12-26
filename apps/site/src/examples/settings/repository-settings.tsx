@@ -157,7 +157,7 @@ export default function RepositorySettings() {
         }
         topbar={
           <AppTopbar>
-            <span className="font-mono text-sm text-content-secondary">rtk / </span>
+            <span className="font-mono text-sm text-content-secondary">acme / </span>
             <span className="font-mono text-sm font-bold text-content-primary">{saved.name}</span>
           </AppTopbar>
         }

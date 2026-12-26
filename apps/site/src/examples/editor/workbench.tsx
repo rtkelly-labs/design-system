@@ -582,7 +582,7 @@ export default function EditorWorkbench() {
         >
           <NerdIcon name="folder" size="sm" />
         </Button>
-        <span className="font-display text-base font-bold uppercase tracking-wider text-accent-primary">[ rtk.edit ]</span>
+        <span className="font-display text-base font-bold text-accent-primary">Editor</span>
         <span className="hidden truncate text-content-muted sm:inline">pagination-kit</span>
         <button
           ref={paletteTrigger}

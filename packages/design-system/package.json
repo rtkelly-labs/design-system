@@ -15,14 +15,14 @@
     "./prose.css": "./dist/prose.css",
     "./tokens/midnight.tokens.json": "./tokens/palette.midnight.tokens.json",
     "./tokens/sketch.tokens.json": "./tokens/palette.sketch.tokens.json",
-    "./terminal/midnight.itermcolors": "./terminal/rtk-midnight.itermcolors",
-    "./terminal/midnight.windows-terminal.json": "./terminal/rtk-midnight.windows-terminal.json",
-    "./terminal/midnight.alacritty.toml": "./terminal/rtk-midnight.alacritty.toml",
-    "./terminal/midnight.ghostty.conf": "./terminal/rtk-midnight.ghostty.conf",
-    "./terminal/sketch.itermcolors": "./terminal/rtk-sketch.itermcolors",
-    "./terminal/sketch.windows-terminal.json": "./terminal/rtk-sketch.windows-terminal.json",
-    "./terminal/sketch.alacritty.toml": "./terminal/rtk-sketch.alacritty.toml",
-    "./terminal/sketch.ghostty.conf": "./terminal/rtk-sketch.ghostty.conf"
+    "./terminal/midnight.itermcolors": "./terminal/midnight.itermcolors",
+    "./terminal/midnight.windows-terminal.json": "./terminal/midnight.windows-terminal.json",
+    "./terminal/midnight.alacritty.toml": "./terminal/midnight.alacritty.toml",
+    "./terminal/midnight.ghostty.conf": "./terminal/midnight.ghostty.conf",
+    "./terminal/sketch.itermcolors": "./terminal/sketch.itermcolors",
+    "./terminal/sketch.windows-terminal.json": "./terminal/sketch.windows-terminal.json",
+    "./terminal/sketch.alacritty.toml": "./terminal/sketch.alacritty.toml",
+    "./terminal/sketch.ghostty.conf": "./terminal/sketch.ghostty.conf"
   },
   "files": [
     "dist",

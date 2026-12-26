@@ -56,7 +56,7 @@ export const portfolio: SiteFixture = {
 
 /** A blog: the posts index is current, and the footer carries a licence line. */
 export const blog: SiteFixture = {
-  brand: 'RTK / Notes',
+  brand: 'Field notes',
   currentPath: '/posts',
   nav: [
     { label: 'Posts', href: '/posts' },

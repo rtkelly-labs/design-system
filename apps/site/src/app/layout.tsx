@@ -6,7 +6,7 @@ import { ThemeInitScript } from '@/components/chrome/ThemeInitScript';
 import { searchIndex } from '@/content/registry';
 
 export const metadata: Metadata = {
-  title: { default: 'RTK / DS: chalk on slate, ink on paper', template: '%s · RTK / DS' },
+  title: { default: 'Design System: chalk on slate, ink on paper', template: '%s · Design System' },
   description:
     'Components, levels and tokens for ryankelly.dev: square corners, quiet by default, colour by role, contrast checked in CI.',
 };

@@ -142,7 +142,7 @@ export default function DeploymentConfiguration() {
   return (
     <main id="main-content" aria-label="Deployment configuration" className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6 lg:pt-12">
       <header className="flex flex-col gap-2 border-b-2 border-edge-strong pb-6 lg:pb-8">
-        <p className="m-0 font-mono text-sm text-content-secondary">rtk / media-transcoder</p>
+        <p className="m-0 font-mono text-sm text-content-secondary">acme / media-transcoder</p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <h1 className="m-0 font-display text-4xl leading-none font-bold text-content-primary sm:text-5xl lg:text-6xl">Deployment</h1>
           <Badge accent="secondary">PRODUCTION</Badge>
