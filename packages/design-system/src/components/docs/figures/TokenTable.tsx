@@ -27,11 +27,11 @@ export interface TokenTableProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const CELL = 'border-b border-edge-subtle px-3 py-2 align-top';
-const HEAD = 'border-b-2 border-edge-strong px-3 pb-2 text-left font-mono text-[0.65rem] font-bold uppercase tracking-[0.1em] text-content-muted';
+const HEAD = 'border-b-2 border-edge-strong px-3 pb-2 text-left font-sans text-[0.65rem] font-bold uppercase tracking-[0.1em] text-content-muted';
 
 function Chip({ value }: { value: string | null | undefined }) {
   if (value === undefined) return null;
-  if (value === null) return <span className="font-mono text-xs text-content-muted">none</span>;
+  if (value === null) return <span className="font-sans text-xs text-content-muted">none</span>;
   return <Swatch value={value} name={value} size="sm" />;
 }
 
@@ -61,7 +61,7 @@ export const TokenTable = React.forwardRef<HTMLDivElement, TokenTableProps>(func
               <th scope="row" className={cn(CELL, 'text-left font-mono text-xs font-bold text-content-primary')}>{r.token}</th>
               {hasBefore && <td className={CELL}><Chip value={r.before} /></td>}
               <td className={CELL}><Chip value={r.after} /></td>
-              {measures.map((m, i) => <td key={m} className={cn(CELL, 'font-mono text-xs tabular-nums text-content-secondary')}>{r.values?.[i] ?? <><span aria-hidden="true">—</span><span className="sr-only">not measured</span></>}</td>)}
+              {measures.map((m, i) => <td key={m} className={cn(CELL, 'font-sans text-xs tabular-nums text-content-secondary')}>{r.values?.[i] ?? <><span aria-hidden="true">—</span><span className="sr-only">not measured</span></>}</td>)}
               {hasNote && <td className={cn(CELL, 'text-content-secondary')}>{r.note}</td>}
             </tr>
           ))}

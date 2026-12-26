@@ -27,8 +27,8 @@ const document_ = recipe({
     subtitle: 'mt-3 max-w-2xl font-sans text-base text-content-secondary',
     meta: 'mt-6 flex flex-wrap gap-x-8 gap-y-3',
     metaItem: 'flex flex-col gap-0.5',
-    metaLabel: 'font-mono text-xs font-bold text-content-muted',
-    metaValue: 'font-mono text-sm text-content-secondary',
+    metaLabel: 'font-sans text-xs font-bold text-content-muted',
+    metaValue: 'font-sans text-sm text-content-secondary',
     body: 'flex flex-col gap-8',
     section: 'scroll-mt-4 break-inside-avoid',
     sectionTitle:
@@ -36,7 +36,7 @@ const document_ = recipe({
     sectionBody: 'flex flex-col gap-4',
     details: 'group border-2 border-edge-default strong:border-edge-strong bg-surface-raised',
     summary:
-      'flex cursor-pointer list-none items-center gap-3 px-4 py-3 font-mono text-sm font-bold '
+      'flex cursor-pointer list-none items-center gap-3 px-4 py-3 font-sans text-sm font-bold '
       + 'text-content-primary marker:content-none hover:bg-surface-sunken',
     summaryNote: 'font-normal text-content-muted',
     detailsBody: 'border-t-2 border-edge-subtle p-4',

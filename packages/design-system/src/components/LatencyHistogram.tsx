@@ -54,7 +54,7 @@ function cumulativePath(buckets: readonly LatencyBucket[], total: number, x: (va
 
 const latencyHistogram = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col gap-1 font-mono text-xs text-content-primary',
+    root: 'flex min-w-0 flex-col gap-1 font-sans tabular-nums text-xs text-content-primary',
     title: 'text-xs text-content-secondary',
     frame: 'w-full min-w-0',
     chart: 'block max-w-full cursor-crosshair overflow-visible focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary',

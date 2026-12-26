@@ -35,7 +35,7 @@ export function PageTitle({
         {bracketed ? <BracketText>{children}</BracketText> : children}
       </h1>
       {subtitle && (
-        <p className="mt-2 font-mono text-sm text-accent-primary">
+        <p className="mt-2 font-sans text-sm text-accent-primary">
           {subtitle}
         </p>
       )}

@@ -117,7 +117,7 @@ function BarChartCanvas({
           textAnchor="middle"
           dominantBaseline="central"
           fill="var(--ds-text-muted)"
-          fontFamily="var(--ds-font-mono)"
+          fontFamily="var(--ds-font-body)"
           fontSize={12}
           fontWeight="bold"
         >
@@ -256,7 +256,7 @@ function BarChartCanvas({
                     y={barY + barHeight / 2}
                     dominantBaseline="central"
                     fill="var(--ds-text-primary)"
-                    fontFamily="var(--ds-font-mono)"
+                    fontFamily="var(--ds-font-body)"
                     fontSize={11}
                     fontWeight="bold"
                   >
@@ -290,7 +290,7 @@ function BarChartCanvas({
                   y={barY - 6}
                   textAnchor="middle"
                   fill="var(--ds-text-primary)"
-                  fontFamily="var(--ds-font-mono)"
+                  fontFamily="var(--ds-font-body)"
                   fontSize={11}
                   fontWeight="bold"
                 >
@@ -311,7 +311,7 @@ function BarChartCanvas({
               tickLength={4}
               tickLabelProps={{
                 fill: 'var(--ds-text-secondary)',
-                fontFamily: 'var(--ds-font-mono)',
+                fontFamily: 'var(--ds-font-body)',
                 fontSize: 11,
                 textAnchor: 'end',
                 dominantBaseline: 'central',
@@ -327,7 +327,7 @@ function BarChartCanvas({
               tickLength={4}
               tickLabelProps={{
                 fill: 'var(--ds-text-secondary)',
-                fontFamily: 'var(--ds-font-mono)',
+                fontFamily: 'var(--ds-font-body)',
                 fontSize: 10,
                 textAnchor: 'middle',
                 dominantBaseline: 'hanging',
@@ -346,7 +346,7 @@ function BarChartCanvas({
               tickLength={4}
               tickLabelProps={{
                 fill: 'var(--ds-text-secondary)',
-                fontFamily: 'var(--ds-font-mono)',
+                fontFamily: 'var(--ds-font-body)',
                 fontSize: 11,
                 textAnchor: 'middle',
                 dominantBaseline: 'hanging',
@@ -361,7 +361,7 @@ function BarChartCanvas({
               tickLength={4}
               tickLabelProps={{
                 fill: 'var(--ds-text-secondary)',
-                fontFamily: 'var(--ds-font-mono)',
+                fontFamily: 'var(--ds-font-body)',
                 fontSize: 10,
                 textAnchor: 'end',
                 dominantBaseline: 'central',

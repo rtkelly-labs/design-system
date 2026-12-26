@@ -65,7 +65,7 @@ export function StatCard({
       )}
     >
       <div data-slot="statcard-header" className="flex justify-between items-start mb-2">
-        <span data-slot="statcard-label" data-shape="label" className={cn('font-mono text-xs font-bold text-balance text-content-muted', shapeClass('label'))}>
+        <span data-slot="statcard-label" data-shape="label" className={cn('font-sans tabular-nums text-xs font-bold text-balance text-content-muted', shapeClass('label'))}>
           {title}
         </span>
         {Icon && <Icon className={cn('h-6 w-6', accentTextClass(accent))} />}
@@ -78,13 +78,13 @@ export function StatCard({
           {value}
         </span>
         {change && (
-          <span data-slot="statcard-change" data-shape="figure" className={cn('font-mono text-xs font-bold whitespace-nowrap', CHANGE_CLASS[changeType], shapeClass('figure'))}>
+          <span data-slot="statcard-change" data-shape="figure" className={cn('font-sans tabular-nums text-xs font-bold whitespace-nowrap', CHANGE_CLASS[changeType], shapeClass('figure'))}>
             {change}
           </span>
         )}
       </div>
       {subtitle && (
-        <p data-slot="statcard-detail" data-shape="phrase" className={cn('font-mono text-xs text-content-muted mt-2', shapeClass('phrase'))}>
+        <p data-slot="statcard-detail" data-shape="phrase" className={cn('font-sans tabular-nums text-xs text-content-muted mt-2', shapeClass('phrase'))}>
           {subtitle}
         </p>
       )}

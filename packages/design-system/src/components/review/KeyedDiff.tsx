@@ -54,14 +54,14 @@ export const KeyedDiff = React.forwardRef<HTMLDivElement, KeyedDiffProps>(functi
   ref,
 ) {
   const words = { ...Object.fromEntries(Object.entries(LOOK).map(([k, v]) => [k, v.word])), ...changeLabels } as Record<KeyedChange, string>;
-  const head = 'border-b border-edge-default px-3 py-2 text-left font-mono text-xs font-bold uppercase tracking-wider text-content-muted whitespace-nowrap';
+  const head = 'border-b border-edge-default px-3 py-2 text-left font-sans text-xs font-bold uppercase tracking-wider text-content-muted whitespace-nowrap';
   const cell = 'border-b border-edge-subtle px-3 py-2 align-top';
   const captionId = React.useId();
   return (
     // A wide table scrolls sideways; the region takes focus so the keyboard can scroll it too.
     <div ref={ref} data-slot="keyed-diff" role="region" tabIndex={0} aria-labelledby={captionId} {...rest} className={cn('overflow-x-auto border-t-2 border-edge-strong', className)}>
       <table className="w-full border-collapse text-sm [&_tbody_tr:last-child>*]:border-b-0">
-        <caption id={captionId} className="px-3 py-2.5 text-left font-mono text-xs font-bold uppercase tracking-wider text-content-muted">{caption}</caption>
+        <caption id={captionId} className="px-3 py-2.5 text-left font-sans text-xs font-bold uppercase tracking-wider text-content-muted">{caption}</caption>
         <thead>
           <tr>
             <th scope="col" className={head}>Change</th>
@@ -81,7 +81,7 @@ export const KeyedDiff = React.forwardRef<HTMLDivElement, KeyedDiffProps>(functi
               const look = LOOK[row.change];
               return (
                 <tr key={row.id ?? index} data-change={row.change}>
-                  <td className={cn(cell, 'whitespace-nowrap font-mono text-xs font-bold uppercase tracking-wider', look.tone)}>
+                  <td className={cn(cell, 'whitespace-nowrap font-sans text-xs font-bold uppercase tracking-wider', look.tone)}>
                     <span aria-hidden="true" className="pr-1.5">{look.glyph}</span>
                     {words[row.change]}
                   </td>

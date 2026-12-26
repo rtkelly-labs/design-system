@@ -59,7 +59,7 @@ export const dialogSurface = recipe({
     popup:
       'max-h-[90vh] w-full max-w-lg overflow-y-auto border-4 border-edge-strong bg-surface-raised '
       + 'focus-visible:outline-none! '
-      + 'font-mono shadow-hard-lg transition-opacity duration-quick ease-brutalist '
+      + 'font-sans shadow-hard-lg transition-opacity duration-quick ease-brutalist '
       + 'data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 motion-reduce:transition-none',
     header:
       'flex items-center justify-between border-b-2 border-edge-strong bg-surface-base px-6 py-4',

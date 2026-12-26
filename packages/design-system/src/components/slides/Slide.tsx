@@ -72,7 +72,7 @@ export const Slide: React.FC<SlideProps> = ({
           {subtitle && (
             <p
               style={{
-                fontFamily: 'var(--ds-font-mono)',
+                fontFamily: 'var(--ds-font-body)',
                 fontSize: '1rem',
                 color: 'var(--slide-accent, var(--ds-accent-primary))',
                 marginTop: '0.5rem',
@@ -98,7 +98,7 @@ export const Slide: React.FC<SlideProps> = ({
           display: 'flex',
           justifyContent: 'flex-end',
           alignItems: 'center',
-          fontFamily: 'var(--ds-font-mono)',
+          fontFamily: 'var(--ds-font-body)',
           fontSize: '0.75rem',
           color: 'var(--slide-accent, var(--ds-accent-primary))',
         }}

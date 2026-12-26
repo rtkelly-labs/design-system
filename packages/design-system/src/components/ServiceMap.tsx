@@ -32,7 +32,7 @@ const DIM = 0.25;
 
 const serviceMap = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col gap-3 font-mono text-sm text-content-primary lg:flex-row lg:items-start',
+    root: 'flex min-w-0 flex-col gap-3 font-sans tabular-nums text-sm text-content-primary lg:flex-row lg:items-start',
     canvas: 'block h-auto w-full min-w-0 flex-1 overflow-visible',
     node: 'cursor-pointer',
     name: 'fill-content-primary text-[13px] font-bold',

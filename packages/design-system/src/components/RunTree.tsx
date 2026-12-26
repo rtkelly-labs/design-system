@@ -16,7 +16,7 @@ const runTree = recipe({
     root: 'flex min-w-0 flex-col border-2 border-edge-default strong:border-edge-strong bg-surface-raised text-content-primary',
     header: 'flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b-2 border-edge-strong px-3 py-2 text-sm',
     // A stat value, so mono at stat scale (DESIGN.md §7).
-    total: 'font-mono text-lg font-bold leading-none tabular-nums',
+    total: 'font-sans text-lg font-bold leading-none tabular-nums',
     count: 'text-content-muted',
     running: 'inline-flex items-center gap-1.5 text-intent-info',
     // The one emphasised count is the one that needs a person (DESIGN.md §9).
@@ -32,7 +32,7 @@ const runTree = recipe({
     task: 'truncate text-sm text-content-secondary',
     state: 'inline-flex items-center gap-1 border border-current px-1.5 text-xs font-semibold whitespace-nowrap',
     money: 'flex min-w-[4.5rem] flex-col items-end',
-    cost: 'font-mono text-sm font-bold tabular-nums',
+    cost: 'font-sans text-sm font-bold tabular-nums',
     time: 'text-xs tabular-nums text-content-muted',
     folded: 'text-xs text-content-muted',
     errors: 'text-xs font-semibold text-intent-danger',

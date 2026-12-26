@@ -156,13 +156,13 @@ const MARK_TONES = {
 
 const timeSeriesChart = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col gap-2 font-mono text-xs text-content-primary',
+    root: 'flex min-w-0 flex-col gap-2 font-sans tabular-nums text-xs text-content-primary',
     title: 'text-xs font-bold text-content-secondary',
     frame: 'w-full min-w-0',
     plot: 'relative block w-full touch-pan-y select-none',
     svg: 'block max-w-full overflow-visible',
-    tick: 'fill-content-muted font-mono text-[10px] tabular-nums',
-    mark: 'font-mono text-[10px] font-bold',
+    tick: 'fill-content-muted font-sans text-[10px] tabular-nums',
+    mark: 'font-sans tabular-nums text-[10px] font-bold',
     legend: 'flex flex-wrap gap-1.5',
     toggle: 'inline-flex cursor-pointer items-center gap-1.5 border border-edge-default px-2 py-0.5 text-content-primary transition-colors hover:bg-surface-raised motion-reduce:transition-none aria-[pressed=false]:text-content-muted aria-[pressed=false]:line-through',
     readout: 'flex items-center justify-between gap-3 tabular-nums',
@@ -609,7 +609,7 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
         {!hasData || !domain ? (
           <svg role="img" aria-label={`${label}: no data in this range.`} width={width} height={height} viewBox={`0 0 ${width} ${height}`} className={styles.svg()}>
             <rect x={0.5} y={0.5} width={width - 1} height={height - 1} className="fill-none stroke-edge-subtle" strokeDasharray="4 3" />
-            <text aria-hidden="true" x={width / 2} y={height / 2} textAnchor="middle" dominantBaseline="central" className="fill-content-muted font-mono text-xs">No data in this range.</text>
+            <text aria-hidden="true" x={width / 2} y={height / 2} textAnchor="middle" dominantBaseline="central" className="fill-content-muted font-sans tabular-nums text-xs">No data in this range.</text>
           </svg>
         ) : (
           <div

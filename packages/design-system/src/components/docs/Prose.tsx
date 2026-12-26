@@ -53,7 +53,7 @@ const prose = recipe({
         // Square markers, native rather than drawn: `list-[square]` is a real
         // marker, so it takes --tw-prose-bullets and needs no ::before.
         'prose-ul:list-[square]',
-        'prose-ol:marker:font-mono prose-ol:marker:font-bold',
+        'prose-ol:marker:font-sans prose-ol:marker:font-bold',
 
         // Inline code as a hard-edged chip. `pre > code` is untouched — the code
         // block owns that.
@@ -68,7 +68,7 @@ const prose = recipe({
         // Tables are data, so they read in mono at a tighter size, with every
         // cell ruled rather than only the header. The plugin sets the outer cells
         // flush, which suits a table with no box; in this one they need the room.
-        'prose-table:border-2 prose-table:border-edge-strong prose-table:font-mono prose-table:text-[0.85rem]',
+        'prose-table:border-2 prose-table:border-edge-strong prose-table:font-sans prose-table:tabular-nums prose-table:text-[0.85rem]',
         'prose-thead:bg-surface-raised prose-th:px-3 prose-th:py-2 prose-td:px-3',
         'prose-th:border-2 prose-th:border-edge-strong prose-th:uppercase prose-th:tracking-[0.04em] prose-th:text-accent-primary',
         'prose-td:border-2 prose-td:border-edge-default prose-td:align-top',

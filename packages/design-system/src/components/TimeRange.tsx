@@ -117,7 +117,7 @@ export function TimeRangeProvider({ now, defaultPresetId = '1h', range: rangePro
 
 const timeRangePicker = recipe({
   slots: {
-    root: 'inline-flex flex-wrap items-center gap-2 font-mono text-xs text-content-primary',
+    root: 'inline-flex flex-wrap items-center gap-2 font-sans tabular-nums text-xs text-content-primary',
     presets: 'flex items-stretch border border-edge-default',
     preset: 'inline-flex cursor-pointer items-center border-l border-edge-default tabular-nums text-content-secondary first:border-l-0 hover:bg-surface-raised hover:text-content-primary aria-pressed:bg-accent-primary aria-pressed:text-content-inverse',
     range: 'tabular-nums text-content-secondary',

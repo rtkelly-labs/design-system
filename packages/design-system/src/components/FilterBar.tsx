@@ -46,7 +46,7 @@ export interface FilterBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
 // more chips wrap and the bar grows past it rather than clipping them.
 const filterBar = recipe({
   slots: {
-    root: 'flex flex-col gap-1 font-mono text-xs text-content-primary',
+    root: 'flex flex-col gap-1 font-sans text-xs text-content-primary',
     bar:
       'flex min-h-control flex-wrap items-center gap-1.5 border strong:border-2 border-[var(--field-edge)] [--field-edge:var(--ds-border-default)] strong:[--field-edge:var(--ds-border-strong)] bg-surface-base px-2 py-px transition-colors motion-reduce:transition-none '
       + 'focus-within:border-accent-primary',
@@ -60,7 +60,7 @@ const filterBar = recipe({
     chipValue: 'text-content-primary',
     chipRemove:
       'cursor-pointer border-l border-edge-default px-1.5 text-content-secondary hover:bg-surface-sunken hover:text-intent-danger',
-    input: 'min-w-[12ch] flex-1 bg-transparent py-0.5 font-mono text-xs text-content-primary placeholder:text-content-muted',
+    input: 'min-w-[12ch] flex-1 bg-transparent py-0.5 font-sans text-xs text-content-primary placeholder:text-content-muted',
     clear:
       'shrink-0 cursor-pointer px-1 text-content-secondary underline decoration-dotted underline-offset-2 hover:text-content-primary',
     summary: 'ml-auto shrink-0 pl-2 tabular-nums text-content-secondary',

@@ -113,7 +113,7 @@ export const BlogPost: React.FC<BlogPostProps> = ({
             padding: '1rem 0',
             borderTop: '2px solid var(--ds-border-strong)',
             borderBottom: '2px solid var(--ds-border-strong)',
-            fontFamily: 'var(--ds-font-mono)',
+            fontFamily: 'var(--ds-font-body)',
             fontSize: '0.85rem',
             color: 'var(--ds-accent-primary)',
             alignItems: 'center',
@@ -195,7 +195,7 @@ export const BlogPost: React.FC<BlogPostProps> = ({
                     )}
                   </h4>
                   {author.description ? (
-                    <span style={{ fontFamily: 'var(--ds-font-mono)', fontSize: '0.8rem', color: 'var(--ds-accent-secondary)' }}>
+                    <span style={{ fontFamily: 'var(--ds-font-body)', fontSize: '0.8rem', color: 'var(--ds-accent-secondary)' }}>
                       {author.description}
                     </span>
                   ) : null}

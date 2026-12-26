@@ -48,7 +48,7 @@ export const VerdictBand = React.forwardRef<HTMLDivElement, VerdictBandProps>(fu
       <span
         data-slot="verdict-band-outcome"
         className={cn(
-          'inline-flex w-fit items-center gap-2 whitespace-nowrap border-2 border-current px-3 py-2 font-mono text-sm font-bold uppercase leading-none tracking-widest sm:row-span-2',
+          'inline-flex w-fit items-center gap-2 whitespace-nowrap border-2 border-current px-3 py-2 font-sans text-sm font-bold uppercase leading-none tracking-widest sm:row-span-2',
           look.tone === 'hollow' && 'border-dashed',
           STATUS_TONE_TEXT[look.tone],
         )}

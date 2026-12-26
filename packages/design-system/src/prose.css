@@ -458,7 +458,7 @@ html {
 }
 
 .docs-header-nav-link {
-  font-family: var(--ds-font-mono);
+  font-family: var(--ds-font-body);
   font-size: 0.8rem;
   font-weight: 700;
   text-decoration: none;
@@ -506,7 +506,7 @@ html {
   border: 2px solid var(--ds-border-strong);
   background-color: var(--ds-surface-base);
   color: var(--ds-text-primary);
-  font-family: var(--ds-font-mono);
+  font-family: var(--ds-font-body);
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -601,7 +601,7 @@ html {
   border: 0;
   border-left: 2px solid transparent;
   background: none;
-  font-family: var(--ds-font-mono);
+  font-family: var(--ds-font-body);
   font-size: 0.8rem;
   line-height: 1.4;
   text-align: left;
@@ -656,7 +656,7 @@ html {
   display: block;
   padding: 0.22rem 0.5rem;
   border-left: 2px solid var(--ds-border-subtle);
-  font-family: var(--ds-font-mono);
+  font-family: var(--ds-font-body);
   font-size: 0.75rem;
   line-height: 1.45;
   text-decoration: none;
@@ -692,7 +692,7 @@ html {
   list-style: none;
   margin: 0 0 1.25rem;
   padding: 0;
-  font-family: var(--ds-font-mono);
+  font-family: var(--ds-font-body);
   font-size: 0.72rem;
 }
 
@@ -754,7 +754,7 @@ html {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  font-family: var(--ds-font-mono);
+  font-family: var(--ds-font-body);
   font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.1em;

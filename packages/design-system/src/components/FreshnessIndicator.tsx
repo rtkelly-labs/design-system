@@ -34,7 +34,7 @@ export function formatAge(ms: number): string {
 
 const freshness = recipe({
   slots: {
-    root: 'inline-flex items-center gap-1.5 font-mono text-xs tabular-nums',
+    root: 'inline-flex items-center gap-1.5 font-sans text-xs tabular-nums',
     dot: 'inline-block size-2 shrink-0',
     text: '',
   },

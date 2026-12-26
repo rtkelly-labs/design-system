@@ -302,7 +302,7 @@ const CENTRED = 'inline-flex items-center justify-center';
 const SQUARE = `${CENTRED} p-0`;
 
 const button = recipe({
-  base: `font-mono font-bold border-2 transition-all duration-200 ${DISABLED}`,
+  base: `font-sans font-bold border-2 transition-all duration-200 ${DISABLED}`,
   variants: {
     size: {
       // No `size`: the nearest container's step (ADR 0012), `md` outside any.

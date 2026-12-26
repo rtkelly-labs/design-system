@@ -72,7 +72,7 @@ export const ColophonCard = forwardRef<HTMLElement, ColophonCardProps>(
         ref={ref}
         data-slot="colophon-card"
         className={cn(
-          'border-2 border-edge-default strong:border-edge-strong bg-surface-base font-mono text-content-primary p-6 strong:shadow-hard-md relative overflow-hidden',
+          'border-2 border-edge-default strong:border-edge-strong bg-surface-base font-sans text-content-primary p-6 strong:shadow-hard-md relative overflow-hidden',
           className,
         )}
         {...props}

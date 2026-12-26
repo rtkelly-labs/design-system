@@ -80,7 +80,7 @@ const feature = recipe({
   slots: {
     body: 'mt-2',
     icon: 'block',
-    description: 'mt-3 font-mono text-[0.85rem] leading-[1.6] text-content-primary opacity-90',
+    description: 'mt-3 font-sans text-[0.85rem] leading-[1.6] text-content-primary opacity-90',
   },
 });
 

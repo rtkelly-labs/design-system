@@ -75,7 +75,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
         ref={ref}
         data-slot="track-card"
         className={cn(
-          'border-2 border-edge-default strong:border-edge-strong bg-surface-base font-mono text-content-primary strong:shadow-hard-lg',
+          'border-2 border-edge-default strong:border-edge-strong bg-surface-base font-sans text-content-primary strong:shadow-hard-lg',
           className,
         )}
         {...props}

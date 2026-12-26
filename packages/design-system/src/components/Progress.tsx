@@ -16,7 +16,7 @@ import type { AccentToken } from '../lib/theme';
  */
 const progress = recipe({
   slots: {
-    root: 'flex w-full flex-col gap-1.5 font-mono',
+    root: 'flex w-full flex-col gap-1.5 font-sans tabular-nums',
     header: 'flex items-baseline justify-between gap-3',
     label: 'text-xs font-bold text-content-secondary',
     value: 'text-xs font-bold tabular-nums text-content-primary',
