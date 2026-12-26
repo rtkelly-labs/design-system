@@ -1,0 +1,17 @@
+{
+  "pr": "554",
+  "head": "185b24534d782d04528232846d2001dba2b4b2ab",
+  "base": "b2eb2c533eff67963ee61217149324e4a6d35af6",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 264,
+  "baseStatus": "rendered",
+  "changed": [
+    "notfoundpage-in-site-chrome-mobile",
+    "notfoundpage-in-site-chrome",
+    "siteheader-blog"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
