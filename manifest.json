@@ -1,0 +1,13 @@
+{
+  "pr": "549",
+  "head": "d081d86ce2c601089b763deeca866ecb50c0887c",
+  "base": "caa6d35d578914714807962d7ff3715ae1210426",
+  "baseRef": "claude/ide-stack-4-typefaces",
+  "status": "rendered",
+  "total": 269,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
