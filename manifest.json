@@ -1,0 +1,13 @@
+{
+  "pr": "557",
+  "head": "caa6d35d578914714807962d7ff3715ae1210426",
+  "base": "4f34bbf7c4acc5fef2f3d36635073df73cead935",
+  "baseRef": "claude/ide-stack-3-terminal",
+  "status": "rendered",
+  "total": 269,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
