@@ -4,14 +4,14 @@ import { useState } from 'react';
 import { AlertDialog, Button, Input, useOptionalToast } from '@rtkelly-labs/design-system';
 import { SectionHead } from './parts';
 
-const REPO = 'rtk/media-transcoder';
+const REPO = 'studio/media-transcoder';
 
 type Action = 'archive' | 'transfer' | 'delete' | null;
 
 const ROWS: { id: Exclude<Action, null>; title: string; body: string; label: string }[] = [
-  { id: 'archive', title: 'Archive this repository', body: 'Mark it read-only. Issues, pull requests and pushes are refused until it is unarchived.', label: 'ARCHIVE' },
-  { id: 'transfer', title: 'Transfer ownership', body: 'Move it to another account or organisation. Webhooks and deploy keys come with it.', label: 'TRANSFER' },
-  { id: 'delete', title: 'Delete this repository', body: 'Removes 214 deployments, 3 domains and every environment variable. It cannot be undone.', label: 'DELETE' },
+  { id: 'archive', title: 'Archive this repository', body: 'Mark it read-only. Issues, pull requests and pushes are refused until it is unarchived.', label: 'Archive' },
+  { id: 'transfer', title: 'Transfer ownership', body: 'Move it to another account or organisation. Webhooks and deploy keys come with it.', label: 'Transfer' },
+  { id: 'delete', title: 'Delete this repository', body: 'Removes 214 deployments, 3 domains and every environment variable. It cannot be undone.', label: 'Delete' },
 ];
 
 /**
@@ -62,7 +62,7 @@ export function DangerZone() {
               disabled={done.includes(r.id)}
               onClick={() => setAction(r.id)}
             >
-              {done.includes(r.id) ? 'DONE' : r.label}
+              {done.includes(r.id) ? 'Done' : r.label}
             </Button>
           </li>
         ))}
@@ -76,7 +76,7 @@ export function DangerZone() {
         footer={
           <>
             <Button type="button" onClick={close}>
-              KEEP IT
+              Keep it
             </Button>
             <Button type="button" variant="danger" bracketed disabled={!ready} onClick={confirm}>
               {row?.label ?? ''} {REPO.split('/')[1]}

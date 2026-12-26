@@ -18,31 +18,37 @@ Everything is a `pnpm` script; these are the ones whose names do not give them a
 | `pnpm tokens:design:check` | fail if a token file is stale **or orphaned** |
 | `pnpm check:slots` | every exported component carries `data-slot="<kebab-case name>"` or a typed alias; `pnpm slots:update` rewrites `api/slots.txt` after an intended change |
 | `pnpm check:tiers` | every story carries the Atomic Design tier `src/tiers.ts` gives its component, and an atom imports no other system component; `pnpm tiers:update` rewrites the `tier:` tags after a change to the manifest |
+| `pnpm backgrounds:calibrate` | how bright each generated background is behind text, measured and written back; `--impact` prints it for other densities and brightnesses, and the drawing cost — needs a browser, so **not a gate** |
+| `pnpm backgrounds:bench` | what animating them costs, `--tiles 8 --dpr 2` for the worst case — machine-dependent, **never a gate** |
 | `pnpm check:contrast` | every role pair on every level, as arithmetic |
 | `pnpm check:docs` | figures written in prose against the source they describe — `--list` for the census |
 | `pnpm check:skills` | the agent-facing skills tree (`skills/**/SKILL.md`) parses and its frontmatter is schema-valid |
-| `pnpm check:doc-snippets` | props and level names in documentation code fences against `api/index.d.ts` |
-| `pnpm check:component-docs` | every component carries a JSDoc — a ratchet, budget **12** |
+| `pnpm check:doc-snippets` | props and level names in documentation code fences against the built `dist/index.d.ts` — needs `pnpm build` |
+| `pnpm check:component-docs` | every component carries a JSDoc — a ratchet, budget **11** |
 | `pnpm check:component-contract` | refs, `displayName`, `recipe`, prop spreading — a per-clause ratchet |
 | `pnpm check:licences` | every shipped package against `licenses.baseline.json`, default-deny |
 | `pnpm check:reference-material` | unlicensed reference artwork stays out of the tree, and its catalogue stays in it |
 | `pnpm check:lint-budget` | `react-hooks`, `jsx-a11y` and `no-explicit-any` as a per-rule ratchet |
-| `pnpm check:api` | the built type surface against the committed `api/index.d.ts` |
-| `pnpm check:dep-cost` | what each runtime dependency costs a consumer, against the recorded baseline — `--list` for the table |
-| `pnpm check:import-cost` | what a consumer pays for a *subset* of imports, bundled through the package name — `--list` for the breakdown. Also fails on an `export *` or a side-effect-only import left in `dist/` |
+| `pnpm evidence:api` | the type surface as evidence, from a local build: every declaration file and the normalised API report; **not a gate** — the surface is data for Diffra, not a committed golden |
+| `pnpm evidence:bytes` | byte sizes of shipped CSS, `dist/`, each import case and each dependency, from a local build — data for comparison, **never a gate**; `--out` writes the CI evidence part |
+| `pnpm check:import-graph` | what a *subset* of imports reaches, bundled through the package name: fails on a package the subset does not use, an `export *` or a side-effect-only import left in `dist/` — `--list` for what each set reaches |
 | `pnpm check:governance` | the repo's own rules: pinned SHAs, job ceilings, every gate wired, `rule N` resolving — `--list` for the census |
 | `pnpm check:visual-coverage` | every component has an asserted story, or a stated reason |
 | `pnpm check:docgen-props` | every documented component publishes its props, and the components manifest carries them |
 | `pnpm check:story-conventions` | story title vocabulary, and an autodocs decision per component |
-| `pnpm check:story-docs` | what a component page actually tells a reader — docs page, description, three samples, story captions, prop docs. A ratchet, ceiling **41** |
+| `pnpm check:story-docs` | what a component page actually tells a reader — docs page, description, three samples, story captions, prop docs. A ratchet, ceiling **43** |
 | `pnpm check:deployed` | the live Storybook against this build — deliberately **not** a PR gate |
 | `pnpm ci:history` | where CI's minutes go: p50/p90 per job and step over recent runs, from GitHub's own timings — not a gate |
 | `pnpm release:train --dry-run` | why the last train did or did not depart — assessment only, moves nothing |
 | `pnpm check:tokens` | hue-named call sites, budget **0** — a colour is addressed by its job |
 | `pnpm ansi:check` | terminal slot coverage **and** the committed fixture diff |
+| `pnpm check:guardrails` | estate & consumer guardrails verifier (`.ls-lint.yml` CSS ban, token rules, escape hatches) |
 | `pnpm test:leaks` | the unit suite shuffled with no per-file isolation, N times — the detector `isolate: false` stands on; not a gate |
-| `pnpm test:visual` | Playwright snapshots — **in the pinned image only**, see [`docs/visual-regression.md`](./docs/visual-regression.md) |
+| `pnpm test:explore` | random keys, clicks and pointing on the built stories that own the keyboard, checking focus after each — needs `pnpm build-storybook`; not a gate, see [`docs/testing.md`](./docs/testing.md) |
+| `pnpm test:visual` | the baseline-free visual checks (application shapes, control rows, and each case's non-image assertions) — **in the pinned image only**; no golden images, see [`docs/visual-regression.md`](./docs/visual-regression.md) |
+| `pnpm evidence:render` | the screenshot cases, for PR evidence — writes every image (`--update-snapshots=all`) and compares none; the non-image assertions still run |
 | `pnpm test:a11y` | axe over every asserted story, on both Levels |
+| `pnpm test:backgrounds` | every generated background, drawn by the canvas and compared with its SVG, which is the reference |
 | `pnpm test:edges` | heavy panels and box nesting per asserted story, against `tests/edges.baseline.json` — see [`docs/edge-hierarchy.md`](./docs/edge-hierarchy.md) |
 | `pnpm walkthrough` | screenshot every story on every level, for review rather than assertion |
 
@@ -75,8 +81,8 @@ cost real time:
    chart engines (`@visx/*`, `@microcharts/react`) are separate concerns: they may compute or emit
    chart geometry, but they must not own focus, popups, keyboard handling, or chart interactions.
    Components own the accessible wrapper and interaction contract. The chart boundary and package
-   rationale live in [`docs/adr/0005-chart-rendering-engines.md`](./adr/0005-chart-rendering-engines.md).
-   Measured comparison of the interaction layer remains in [`docs/radix-vs-base-ui.md`](./radix-vs-base-ui.md).
+   rationale live in [`docs/adr/0005-chart-rendering-engines.md`](docs/adr/0005-chart-rendering-engines.md).
+   Measured comparison of the interaction layer remains in [`docs/radix-vs-base-ui.md`](docs/radix-vs-base-ui.md).
 
 5. **Merging to `main` does not deploy. The release train does.** The production domain follows
    the `production` branch, and only `.github/workflows/release-train.yml` advances it — on a
@@ -95,8 +101,10 @@ cost real time:
    advances the pointer even when the SHAs already match. `pnpm release:train --dry-run` runs
    the same assessment locally and is the fastest way to find out why a train did not depart.
 
-   Two checks are deliberately excluded from the CI it consults — `deployment-drift` and
-   `backup-main` — because they observe the deployment rather than judge the code. Leaving
+   Five checks are deliberately excluded from the CI it consults — `deployment-drift`,
+   `backup-main`, the samples' `parity`, and the evidence jobs `evidence` and `archive` — because
+   they observe the deployment or a release already published, or record CI's output, rather than
+   judge the code. Leaving
    `deployment-drift` in could deadlock: it fails when the live site is behind the pointer, and
    a redeploy is what fixes that.
 
@@ -116,11 +124,14 @@ Load these when the task is in them, not before.
 | Where the base palette came from, and how it was solved | [`docs/palette-provenance.md`](./docs/palette-provenance.md) |
 | Retired colours, and the five design eras | [`docs/colour-heritage.md`](./docs/colour-heritage.md) |
 | Styling in TSX, the CSS ratchet, and the `data-slot` contract (every component and part carries one; `pnpm check:slots`, `api/slots.txt`) | [`docs/styling.md`](./docs/styling.md) |
+| Shapes — rendering a page without its content, and its outline as text | [`docs/adr/0008-application-shapes.md`](./docs/adr/0008-application-shapes.md); `src/lib/shape.ts`; the archetype is `src/stories/shapes/` |
 | Rendering deterministically — for capture, print, video | [`docs/deterministic-rendering.md`](./docs/deterministic-rendering.md); `ds-report --pdf` in the report package applies all three switches for paper |
+| Generated backgrounds — the contract, the numbers, and the review of each | [`docs/adr/0016-generated-backgrounds.md`](./docs/adr/0016-generated-backgrounds.md); [`docs/generated-backgrounds.md`](./docs/generated-backgrounds.md) |
 | Edge hierarchy — the census, the gate, and the GOV.UK / Primer / Carbon benchmark | [`docs/edge-hierarchy.md`](./docs/edge-hierarchy.md) |
 | Visual regression — determinism contract, operating instructions | [`docs/visual-regression.md`](./docs/visual-regression.md) |
 | CI shape, and the screenshot walkthrough | [`docs/ci.md`](./docs/ci.md) |
-| Evidence on a PR — before/after stills built (`/evidence`), video still a design | [`docs/evidence-pipeline.md`](./docs/evidence-pipeline.md) |
+| Evidence on a PR — before/after stills built (`/evidence`), video still a design; **evidence per commit** — `evidence-<part>-<sha>` artifacts, manifests, dedupe against the merge base, weekly `evidence-*` release assets for `main` | [`docs/evidence-pipeline.md`](./docs/evidence-pipeline.md) |
+| Whole-page samples, the blind-trial harness and the samples compendium (`apps/samples`, outside the workspace, installed from a packed tarball) | [`../../apps/samples/AGENTS.md`](../../apps/samples/AGENTS.md); [`docs/adr/0013-samples-live-in-the-monorepo.md`](./docs/adr/0013-samples-live-in-the-monorepo.md) |
 | Unit tests | [`docs/testing.md`](./docs/testing.md) |
 | The published API surface | [`docs/api-surface.md`](./docs/api-surface.md) |
 | Dependencies, and the ones held back | [`docs/dependencies.md`](./docs/dependencies.md) |
@@ -153,11 +164,11 @@ citation names a rule that does not exist.
 1. **Squash Merge Only**: all pull requests merge into `main` using **Squash and Merge**.
 2. **Delete Branch on Merge**: feature branches are deleted immediately on merge.
 3. **Linear History**: rebase onto `main` before merging; no merge commits.
-4. **Publishing**: stable releases publish from `main` via npm Trusted Publishing — no tokens. Bump `package.json` in the PR. Comment `/publish-dev` for a prerelease.
-5. **Visual Regression Testing**: Playwright snapshots, rendered **only in the pinned Playwright image** (`mcr.microsoft.com/playwright:v1.62.1-noble@sha256:…`, in CI), `maxDiffPixels: 0` — and this suite does **not** gate colour; arithmetic does.
+4. **Publishing**: CI only stages. A push to `main` stages the release via npm Trusted Publishing — no tokens — and it becomes public when a maintainer approves it with 2FA (`npm stage approve <stage-id>`). Bump `package.json` in the PR. Comment `/publish-dev` to stage a prerelease; it needs the same approval before anyone can install it.
+5. **No Golden Images**: nothing is asserted against a committed image. A visual change is shown as before/after evidence on the PR — the merge base and the head rendered in one pinned image, in one job (`pr-evidence.yml`) — and gates nothing. Colour is gated by arithmetic, structure by text. See [`docs/adr/0009-no-golden-images.md`](./docs/adr/0009-no-golden-images.md).
 6. **Required Checks**: branch protection requires the aggregate check named **`ci`** (the smoke suite, every push) and the status **`regression`** (the full suite, once the PR is labelled **`ready-to-merge`**; pending until then). Both names are content-free and **must stay that way** — `shared-utilities` governance matches on the strings.
-7. **New Components Need Baselines**: a story without a snapshot asserts nothing. `pnpm check:visual-coverage` is the gate, and its budget is **0**.
-8. **Re-baselining Happens In The PR**: comment `/update-snapshots` — say `all` when the change is *meant* to alter rendering, and name the story that forced it.
+7. **New Components Are Enrolled**: every component has a row in the `tests/visual.spec.ts` tables, which enrols it in the a11y and edge suites and in PR evidence. `pnpm check:visual-coverage` is the gate, and its budget is **0**.
+8. **Nothing Is Re-baselined**: a PR that changes rendering merges with its evidence. There is no approval step and no image to update; never commit anything under `tests/__snapshots__/`.
 9. **Every CI Job Has A Ceiling**: every job carries `timeout-minutes`, a job that drives a browser runs in the pinned Playwright image and installs none, and an upload step uses `if: success() || failure()`, never `always()`.
 10. **Direct Push Protection**: direct pushes to `main` are blocked; PRs required.
 11. **Local Temp & Worktree Directory**: temporary files, local databases, scratch files and git worktrees go in the root `/temp/` directory (gitignored).

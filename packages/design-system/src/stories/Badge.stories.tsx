@@ -16,7 +16,7 @@ type Story = StoryObj<typeof Badge>;
  * chosen.
  */
 export const Default: Story = {
-  args: { children: 'ACTIVE' },
+  args: { children: 'Active' },
 };
 
 /** Emphasis tokens: hierarchy, not meaning — which pill should catch the eye. */

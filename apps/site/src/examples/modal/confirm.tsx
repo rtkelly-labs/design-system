@@ -15,7 +15,7 @@ export default function ConfirmDeploy() {
   return (
     <>
       <Button variant="primary" bracketed onClick={() => setOpen(true)}>
-        PROMOTE TO PRODUCTION
+        Promote to production
       </Button>
       <Modal
         isOpen={isOpen}
@@ -24,20 +24,20 @@ export default function ConfirmDeploy() {
         footer={
           <div className="flex flex-wrap justify-end gap-3">
             <Button size="sm" onClick={() => setOpen(false)}>
-              CANCEL
+              Cancel
             </Button>
             <Button size="sm" variant="primary" bracketed onClick={promote}>
-              PROMOTE
+              Promote
             </Button>
           </div>
         }
       >
         <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 font-mono text-sm">
-          <dt className="text-content-muted">COMMIT</dt>
+          <dt className="text-content-muted">Commit</dt>
           <dd className="m-0">3f9c2e1 · fix: retry invoices on 409</dd>
-          <dt className="text-content-muted">REGION</dt>
+          <dt className="text-content-muted">Region</dt>
           <dd className="m-0">lhr1</dd>
-          <dt className="text-content-muted">CHECKS</dt>
+          <dt className="text-content-muted">Checks</dt>
           <dd className="m-0">
             <Badge accent="success">14 / 14 PASSED</Badge>
           </dd>

@@ -13,10 +13,10 @@ export default meta;
 type Story = StoryObj<typeof FlowDiagram>;
 
 /** Two request paths make the optimistic update and server sync legible. */
-export const OptimisticUi: Story = { render: () => <FigureFrame title="OPTIMISTIC UI"><FlowDiagram><p>tap → server → update</p><p>tap → <strong>update</strong> → <em>server syncs</em></p></FlowDiagram></FigureFrame> };
+export const OptimisticUi: Story = { render: () => <FigureFrame title="Optimistic UI"><FlowDiagram><p>tap → server → update</p><p>tap → <strong>update</strong> → <em>server syncs</em></p></FlowDiagram></FigureFrame> };
 
 /** A linear path is the compact form for a publish pipeline. */
-export const PublishPath: Story = { render: () => <FigureFrame title="PUBLISH PATH"><FlowDiagram><p>write → review → ship</p></FlowDiagram></FigureFrame> };
+export const PublishPath: Story = { render: () => <FigureFrame title="Publish path"><FlowDiagram><p>write → review → ship</p></FlowDiagram></FigureFrame> };
 
 /** The same path remains readable on the light sketch level. */
-export const SketchTheme: Story = { render: () => <FigureFrame title="SKETCH"><FlowDiagram><p>draft → <strong>review</strong> → ship</p></FlowDiagram></FigureFrame>, globals: { level: 'sketch' } };
+export const SketchTheme: Story = { render: () => <FigureFrame title="Sketch"><FlowDiagram><p>draft → <strong>review</strong> → ship</p></FlowDiagram></FigureFrame>, globals: { level: 'sketch' } };

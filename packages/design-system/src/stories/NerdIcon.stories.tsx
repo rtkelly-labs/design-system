@@ -33,8 +33,8 @@ export const DeveloperGlyphs: Story = {
 
     return (
       <div className="p-8 space-y-6 max-w-2xl font-mono">
-        <h3 className="font-display text-sm font-bold uppercase tracking-wider text-accent-primary">
-          [ NERD FONTS DEVELOPER GLYPHS ]
+        <h3 className="font-display text-sm font-bold text-accent-primary">
+          [ Nerd fonts developer glyphs ]
         </h3>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {devIcons.map((name) => (
@@ -55,18 +55,18 @@ export const DeveloperGlyphs: Story = {
 export const BracketedInUI: Story = {
   render: () => (
     <div className="p-8 space-y-6 max-w-2xl font-mono">
-      <h3 className="font-display text-sm font-bold uppercase tracking-wider text-accent-primary">
-        [ BRACKETED UI INTEGRATION ]
+      <h3 className="font-display text-sm font-bold text-accent-primary">
+        [ Bracketed UI integration ]
       </h3>
 
       <div className="flex flex-wrap items-center gap-3">
         <Button bracketed>
           <NerdIcon name="terminal" accent="primary" className="mr-1.5" />
-          DEPLOY REPLICA
+          Deploy replica
         </Button>
         <Button variant="tertiary" bracketed>
           <NerdIcon name="trash" accent="danger" className="mr-1.5" />
-          PURGE POD
+          Purge pod
         </Button>
       </div>
 
@@ -91,21 +91,21 @@ export const BracketedInUI: Story = {
 export const TableSortDemo: Story = {
   render: () => (
     <div className="p-8 max-w-xl font-mono">
-      <h3 className="font-display text-sm font-bold uppercase tracking-wider text-accent-primary mb-4">
-        [ MONOSPACE TABLE SORT HEADERS ]
+      <h3 className="font-display text-sm font-bold text-accent-primary mb-4">
+        [ Monospace table sort headers ]
       </h3>
       <div className="border-2 border-edge-strong bg-surface-base">
         <div className="flex border-b-2 border-edge-strong bg-surface-raised text-xs font-bold uppercase">
           <div className="px-4 py-2.5 flex-1 border-r-2 border-edge-strong flex items-center justify-between">
-            <span>[ REPOSITORY ]</span>
+            <span>[ Repository ]</span>
             <NerdIcon name="sort" accent="muted" size="sm" />
           </div>
           <div className="px-4 py-2.5 w-32 border-r-2 border-edge-strong flex items-center justify-between text-accent-primary">
-            <span>[ COMMITS ]</span>
+            <span>[ Commits ]</span>
             <NerdIcon name="sort-asc" accent="primary" size="sm" />
           </div>
           <div className="px-4 py-2.5 w-32 flex items-center justify-between">
-            <span>[ LATENCY ]</span>
+            <span>[ Latency ]</span>
             <NerdIcon name="sort" accent="muted" size="sm" />
           </div>
         </div>
@@ -129,8 +129,8 @@ export const TableSortDemo: Story = {
 export const TypographicAsciiMix: Story = {
   render: () => (
     <div className="p-8 space-y-4 font-mono">
-      <h3 className="font-display text-sm font-bold uppercase tracking-wider text-accent-primary">
-        [ UNIFIED GLYPH HYBRID MIX ]
+      <h3 className="font-display text-sm font-bold text-accent-primary">
+        [ Unified glyph hybrid mix ]
       </h3>
       <div className="flex flex-wrap items-center gap-3">
         <Glyph bracketed accent="primary">-&gt;</Glyph>

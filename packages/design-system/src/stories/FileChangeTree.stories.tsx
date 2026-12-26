@@ -15,10 +15,10 @@ export default meta;
 type Story = StoryObj<typeof FileChangeTree>;
 
 /** Three directories under one connector, with added, modified and removed files marked by intent. */
-export const Default: Story = { render: (args) => <FigureFrame title="WHAT CHANGED"><FileChangeTree {...args} /></FigureFrame> };
+export const Default: Story = { render: (args) => <FigureFrame title="What changed"><FileChangeTree {...args} /></FigureFrame> };
 
 /** The `after` view drops removed files and the change marks, leaving the tree as it now stands. */
-export const AfterView: Story = { args: { defaultView: 'after' }, render: (args) => <FigureFrame title="AFTER"><FileChangeTree {...args} /></FigureFrame> };
+export const AfterView: Story = { args: { defaultView: 'after' }, render: (args) => <FigureFrame title="After"><FileChangeTree {...args} /></FigureFrame> };
 
 /** Labels are props, so a translated page translates the switch and the tallies too.
  *  Spanish rather than a CJK language on purpose: the shipped faces are latin-only,
@@ -28,8 +28,8 @@ export const Translated: Story = {
     viewLabels: { before: 'antes', changes: 'cambios', after: 'después' },
     changeLabels: { add: 'añadido', modify: 'modificado', remove: 'eliminado', rename: 'renombrado' },
   },
-  render: (args) => <FigureFrame title="QUÉ CAMBIÓ"><FileChangeTree {...args} /></FigureFrame>,
+  render: (args) => <FigureFrame title="Qué cambió"><FileChangeTree {...args} /></FigureFrame>,
 };
 
 /** The marks keep their intent roles against the sketch surface. */
-export const SketchTheme: Story = { render: (args) => <FigureFrame title="SKETCH"><FileChangeTree {...args} /></FigureFrame>, globals: { level: 'sketch' } };
+export const SketchTheme: Story = { render: (args) => <FigureFrame title="Sketch"><FileChangeTree {...args} /></FigureFrame>, globals: { level: 'sketch' } };

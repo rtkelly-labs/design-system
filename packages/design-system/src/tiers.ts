@@ -58,6 +58,9 @@ export const COMPONENT_TIERS: Record<string, TierEntry> = {
   BracketText: { tier: 'atom' },
   PageTitle: { tier: 'atom', why: 'One heading. BracketText only draws its brackets.', doubtful: true },
   SectionContainer: { tier: 'atom', why: 'One `<section>` with the page measure; it places nothing.' },
+  Inline: { tier: 'atom', why: 'One element that lays its children out in a row. It draws nothing, so it could sit outside the tiers.', doubtful: true },
+  Stack: { tier: 'atom', why: 'As Inline, in a column.', doubtful: true },
+  GeneratedBackground: { tier: 'atom', why: 'One drawing behind its container.' },
   NoteBlock: { tier: 'atom', why: 'One labelled box around its children.', doubtful: true },
   TLDR: { tier: 'atom', why: 'One labelled box around its children.', doubtful: true },
   Select: { tier: 'atom', why: 'One control; the popup and items are its own parts.' },
@@ -91,6 +94,8 @@ export const COMPONENT_TIERS: Record<string, TierEntry> = {
   Tabs: { tier: 'molecule' },
   Fieldset: { tier: 'molecule' },
   RadioGroup: { tier: 'molecule' },
+  SegmentedControl: { tier: 'molecule', why: 'A radio group in one frame, so it sits with RadioGroup.' },
+  Toolbar: { tier: 'molecule', why: 'Two clusters of controls on one line. It draws nothing, as Inline.', doubtful: true },
   ErrorSummary: { tier: 'molecule', why: 'A heading and a list of links, for one job, inside a form.' },
   StatCard: { tier: 'molecule' },
   Table: { tier: 'molecule', why: 'The styled table parts; DataTable is the organism built on them.' },
@@ -135,6 +140,7 @@ export const COMPONENT_TIERS: Record<string, TierEntry> = {
   SwatchCompare: { tier: 'molecule' },
   MetricStrip: { tier: 'molecule' },
   TokenTable: { tier: 'molecule' },
+  TypeSpecimen: { tier: 'molecule', why: 'A table of type samples, as TokenTable is of tokens.' },
   Decision: { tier: 'molecule' },
   TermGrid: { tier: 'molecule' },
 
@@ -171,6 +177,7 @@ export const COMPONENT_TIERS: Record<string, TierEntry> = {
 
   // Templates
   AppShell: { tier: 'template' },
+  IndexShell: { tier: 'template' },
   DocsLayout: { tier: 'template' },
   ReportDocument: { tier: 'template' },
   StatusPage: { tier: 'template', why: 'The page frame; NotFoundPage and ServerErrorPage are it with the copy filled in.' },
@@ -199,8 +206,10 @@ export const STORY_TIERS: Record<string, TierEntry> = {
   'Foundations/Theme Ladder': { tier: 'token' },
   'SaaS/Account Flows': { tier: 'page' },
   'SaaS/AdminDashboard': { tier: 'page' },
+  'SaaS/RecordList': { tier: 'page', why: 'A record list on AppShell with content in it. It lives with the stories and is not exported.' },
   'Docs/Layout/Portal': { tier: 'page', why: 'The whole docs chrome with content in it.' },
   'Showcase/ChartLab': { tier: 'page', why: 'A lab page of charts, not a component.', doubtful: true },
+  'Foundations/Control Rows': { tier: 'page', why: 'A test page of finished rows for the alignment check, not a component.', doubtful: true },
 };
 
 /** Story titles that carry no tier, and why. */

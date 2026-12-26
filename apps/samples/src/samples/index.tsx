@@ -1,0 +1,81 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import {
+  DEFAULT_PULL_REQUEST,
+  DEFAULT_REVIEW_REPORT,
+  GeneratedBackground,
+  ObservabilityConsole,
+  PullRequestPage,
+  ReviewReportPage,
+  SaasLandingPage,
+  terrainMeshBackground,
+} from '@rtkelly-labs/design-system';
+import KanbanBoard from '@/apps/kanban/board';
+import InboxApp from '@/apps/inbox/app';
+import RepositorySettings from '@/apps/settings/repository-settings';
+import DeploymentConfiguration from '@/apps/configuration/deployment';
+import CalendarApp from '@/apps/calendar/app';
+import BlogFrontPage from '@/apps/blog/front-page';
+import BlogPostPage, { BlogNotePage } from '@/apps/blog/post';
+import EditorWorkbench from '@/apps/editor/workbench';
+import BackgroundsApp from '@/apps/backgrounds/app';
+import AtomicLadder from '@/tiers/AtomicLadder';
+import { CardStage } from '@/cards/CardStage';
+
+/** The sample pages, keyed by the slug in `./registry.ts`. */
+const SAMPLE_PAGES: Record<string, () => ReactNode> = {
+  kanban: () => <KanbanBoard />,
+  inbox: () => (
+    // Full height: the inbox's panes fill the viewport and scroll on their own. On a viewport too
+    // short for the panes (the inbox's own min-height), the page scrolls instead.
+    <main id="main-content" className="h-full overflow-y-auto print:h-auto">
+      <InboxApp />
+    </main>
+  ),
+  settings: () => <RepositorySettings />,
+  configuration: () => <DeploymentConfiguration />,
+  calendar: () => (
+    <main id="main-content">
+      <CalendarApp />
+    </main>
+  ),
+  editor: () => <EditorWorkbench />,
+  'landing-page': () => (
+    <main id="main-content" className="relative isolate bg-surface-base text-content-primary">
+      <div className="absolute inset-x-0 top-0 h-[44rem] mask-b-from-60%">
+        <GeneratedBackground background={terrainMeshBackground} />
+      </div>
+      <div className="relative">
+        <SaasLandingPage />
+      </div>
+    </main>
+  ),
+  observability: () => <ObservabilityConsole />,
+  'review-report': () => (
+    <main id="main-content" className="bg-surface-base text-content-primary">
+      <ReviewReportPage report={DEFAULT_REVIEW_REPORT} />
+    </main>
+  ),
+  'pull-request': () => <PullRequestPage id="main-content" pullRequest={DEFAULT_PULL_REQUEST} />,
+  blog: () => <BlogFrontPage />,
+  'blog-post': () => <BlogPostPage />,
+  'blog-note': () => <BlogNotePage />,
+  backgrounds: () => (
+    <main id="main-content">
+      <BackgroundsApp />
+    </main>
+  ),
+  'atomic-ladder': () => <AtomicLadder />,
+  'card-palette': () => <CardStage card="palette" />,
+  'card-type': () => <CardStage card="type" />,
+  'card-components': () => <CardStage card="components" />,
+  'card-levels': () => <CardStage card="levels" />,
+  'card-status': () => <CardStage card="status" />,
+};
+
+export function SamplePage({ slug }: { slug: string }) {
+  const render = SAMPLE_PAGES[slug];
+  if (!render) throw new Error(`No sample page registered for "${slug}" in src/samples/index.tsx`);
+  return render();
+}

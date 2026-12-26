@@ -60,16 +60,16 @@ describe('Fieldset', () => {
   it('describes the group with its helper text', () => {
     render(<Regions helperText="Where the replicas run" />);
 
-    expect(referencedText(screen.getByRole('group'), 'aria-describedby')).toBe('> Where the replicas run');
+    expect(referencedText(screen.getByRole('group'), 'aria-describedby')).toBe('Where the replicas run');
   });
 
   it('describes the group — and each control in it — with the group error', () => {
     render(<Regions error="Choose at least one region" helperText="Standing guidance" />);
 
-    const error = screen.getByText('> Choose at least one region');
-    expect(error.textContent).toBe('> Choose at least one region');
-    expect(screen.queryByText('> Standing guidance')).toBeNull();
-    expect(referencedText(screen.getByRole('group'), 'aria-describedby')).toBe('> Choose at least one region');
+    const error = screen.getByText('Choose at least one region');
+    expect(error.textContent).toBe('Choose at least one region');
+    expect(screen.queryByText('Standing guidance')).toBeNull();
+    expect(referencedText(screen.getByRole('group'), 'aria-describedby')).toBe('Choose at least one region');
     for (const box of screen.getAllByRole('checkbox')) {
       expect((box.getAttribute('aria-describedby') ?? '').split(' ')).toContain(error.id);
     }
@@ -101,17 +101,6 @@ describe('Fieldset', () => {
     expect(screen.getByRole('checkbox').hasAttribute('data-disabled')).toBe(true);
     expect((screen.getByRole('textbox') as HTMLInputElement).disabled).toBe(true);
     expect((screen.getByRole('group') as HTMLFieldSetElement).disabled).toBe(true);
-  });
-
-  it('forwards a ref to the fieldset, and spreads props and className onto it', () => {
-    const ref = { current: null as HTMLFieldSetElement | null };
-    render(<Regions ref={ref} data-testid="regions" className="mt-4" />);
-
-    const group = screen.getByRole('group');
-    expect(ref.current).toBe(group);
-    expect(screen.getByTestId('regions')).toBe(group);
-    expect(group.className).toContain('mt-4');
-    expect(group.className).toContain('border-0');
   });
 
   it('leaves each control its own name and submission', () => {

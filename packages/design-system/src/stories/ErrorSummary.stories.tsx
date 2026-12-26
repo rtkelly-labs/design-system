@@ -106,7 +106,7 @@ function SubmitDemo() {
         />
         <div>
           <Button type="submit" variant="primary" bracketed>
-            SEND
+            Send
           </Button>
         </div>
       </form>

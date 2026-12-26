@@ -1,19 +1,11 @@
 'use client';
 
-import {
-  createContext,
-  forwardRef,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import { createContext, forwardRef, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ElementType, HTMLAttributes, ReactNode } from 'react';
 import { Menu as MenuIcon } from 'lucide-react';
+import { useControllableState } from '../hooks/useControllableState';
 import { recipe } from '../lib/recipe';
+import { shapeClass } from '../lib/shape';
 import { Button } from './Button';
 import { Drawer } from './Drawer';
 
@@ -124,7 +116,7 @@ export interface AppShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'cla
  *       <AppSidebarNav label="Primary" items={nav} activeId="projects" />
  *     </AppSidebar>
  *   }
- *   topbar={<AppTopbar actions={<Button size="sm">NEW</Button>}>PROJECTS</AppTopbar>}
+ *   topbar={<AppTopbar actions={<Button size="sm">New</Button>}>Projects</AppTopbar>}
  * >
  *   <AppMain>…</AppMain>
  * </AppShell>
@@ -144,32 +136,13 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
   ref,
 ) {
   const styles = shell();
-  const [ownOpen, setOwnOpen] = useState(defaultSidebarOpen);
-  const open = sidebarOpen ?? ownOpen;
+  const [open, setSidebarOpen] = useControllableState(sidebarOpen, defaultSidebarOpen, onSidebarOpenChange);
   const wide = useSyncExternalStore(subscribeToWidth, isWide, isWideOnServer);
   const hasSidebar = sidebar != null && sidebar !== false;
   // One derived value, read everywhere: the drawer, the toggle's
   // `aria-expanded` and the context all ask the same question of the same
   // inputs, so they cannot disagree about whether the drawer is showing.
   const drawerOpen = hasSidebar && open && !wide;
-
-  // The latest callback, read at call time, so `setSidebarOpen` keeps one
-  // identity for as long as the shell is controlled the same way — a caller
-  // passing an inline arrow would otherwise re-run the effect below on every
-  // render and report the same close over and over.
-  const onChange = useRef(onSidebarOpenChange);
-  useEffect(() => {
-    onChange.current = onSidebarOpenChange;
-  });
-  const controlled = sidebarOpen !== undefined;
-
-  const setSidebarOpen = useCallback(
-    (next: boolean) => {
-      if (!controlled) setOwnOpen(next);
-      onChange.current?.(next);
-    },
-    [controlled],
-  );
 
   // Widening past the breakpoint with the drawer open closes it, rather than
   // leaving it to reappear the next time the window narrows.
@@ -198,12 +171,13 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
 const sidebarStyles = recipe({
   slots: {
     aside:
-      'hidden w-72 shrink-0 flex-col border-r-4 border-edge-strong bg-surface-base '
+      'hidden w-72 shrink-0 flex-col border-r strong:border-r-4 border-edge-default strong:border-edge-strong bg-surface-base '
       + 'lg:sticky lg:top-0 lg:flex lg:h-screen',
-    header: 'border-b-2 border-edge-strong px-6 py-5',
+    // One bar height with the topbar (min-h-14), so the sidebar's header rule continues the topbar's rather than stepping.
+    header: 'flex min-h-14 flex-col justify-center border-b strong:border-b-2 border-edge-default strong:border-edge-strong px-6 py-2',
     body: 'flex-1 overflow-y-auto px-4 py-5',
-    footer: 'border-t-2 border-edge-strong px-4 py-4',
-    drawerHeader: 'mb-5 border-b-2 border-edge-strong pb-4',
+    footer: 'border-t strong:border-t-2 border-edge-default strong:border-edge-strong px-4 py-4',
+    drawerHeader: 'mb-5 border-b strong:border-b-2 border-edge-default strong:border-edge-strong pb-4',
   },
 });
 
@@ -245,11 +219,29 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(function AppS
 ) {
   const styles = sidebarStyles();
   const context = useContext(AppShellContext);
+  const drawerOpen = context?.drawerOpen ?? false;
+
+  // The drawer portals to `body`, out from under the region's `data-weight`, so its header and
+  // active entry would fall back to quiet. On opening it reads the weight the column sits under
+  // (the column stays in the DOM, hidden below `lg`) and declares it again around the content.
+  const column = useRef<HTMLElement | null>(null);
+  const setColumn = useCallback(
+    (node: HTMLElement | null) => {
+      column.current = node;
+      if (typeof ref === 'function') ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
+  const [weight, setWeight] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    if (drawerOpen) setWeight(column.current?.closest('[data-weight]')?.getAttribute('data-weight') ?? undefined);
+  }, [drawerOpen]);
 
   return (
     <>
       <aside
-        ref={ref}
+        ref={setColumn}
         aria-label={label}
         data-slot="app-sidebar"
         className={styles.aside({ class: className })}
@@ -267,8 +259,10 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(function AppS
           title={label}
           footer={footer ?? undefined}
         >
-          {header != null && <div className={styles.drawerHeader()}>{header}</div>}
-          {children}
+          <div data-slot="app-sidebar-drawer-content" data-weight={weight} className="contents">
+            {header != null && <div className={styles.drawerHeader()}>{header}</div>}
+            {children}
+          </div>
         </Drawer>
       )}
     </>
@@ -303,20 +297,21 @@ export interface AppNavItem {
 
 const navStyles = recipe({
   slots: {
-    nav: 'font-mono text-sm',
-    heading: 'mb-2 px-3 font-mono text-xs font-bold uppercase tracking-widest text-content-muted',
+    nav: 'font-sans text-sm',
+    heading: 'mb-2 px-3 font-sans text-xs font-bold uppercase tracking-widest text-content-muted',
     list: 'flex flex-col gap-1.5',
-    nested: 'mt-1.5 ml-3 flex flex-col gap-1.5 border-l-2 border-edge-strong pl-3',
+    nested: 'mt-1.5 ml-3 flex flex-col gap-1.5 border-l strong:border-l-2 border-edge-default strong:border-edge-strong pl-3',
     entry:
-      'flex w-full items-center gap-2.5 border-2 px-3 py-2 text-left font-bold uppercase no-underline',
+      'flex w-full items-center gap-2.5 border-2 px-3 py-2 text-left font-bold no-underline',
     iconFrame: 'inline-flex shrink-0',
     icon: 'h-4 w-4',
-    label: 'min-w-0 flex-1 truncate',
-    group: 'flex items-center gap-2.5 px-3 py-2 font-bold uppercase text-content-muted',
+    label: `min-w-0 flex-1 truncate ${shapeClass('label')}`,
+    group: 'flex items-center gap-2.5 px-3 py-2 font-bold text-content-muted',
   },
   variants: {
     active: {
-      true: { entry: 'border-edge-strong bg-accent-primary text-content-inverse shadow-hard-sm' },
+      // The current entry is a state, not emphasis: filled at every weight. Strong adds the shadow.
+      true: { entry: 'border-edge-strong bg-accent-primary text-content-inverse strong:shadow-hard-sm' },
       false: { entry: 'border-transparent text-content-primary hover:border-edge-strong hover:bg-surface-raised' },
     },
   },
@@ -378,7 +373,7 @@ export const AppSidebarNav = forwardRef<HTMLElement, AppSidebarNavProps>(functio
             <Icon className={styles.icon()} />
           </span>
         )}
-        <span className={styles.label()}>{item.label}</span>
+        <span data-shape="label" className={styles.label()}>{item.label}</span>
         {item.badge}
       </>
     );
@@ -413,7 +408,7 @@ export const AppSidebarNav = forwardRef<HTMLElement, AppSidebarNavProps>(functio
   const renderList = (list: readonly AppNavItem[], depth: number) => (
     <ul className={depth === 0 ? styles.list() : styles.nested()}>
       {list.map((item) => (
-        <li key={item.id}>
+        <li key={item.id} data-slot="app-sidebar-nav-item">
           {renderEntry(item)}
           {item.items && item.items.length > 0 && renderList(item.items, depth + 1)}
         </li>
@@ -432,10 +427,10 @@ export const AppSidebarNav = forwardRef<HTMLElement, AppSidebarNavProps>(functio
 const topbarStyles = recipe({
   slots: {
     header:
-      'flex flex-wrap items-center gap-4 border-b-4 border-edge-strong bg-surface-base px-4 py-3 md:px-8',
+      'flex min-h-14 flex-wrap items-center gap-4 border-b strong:border-b-4 border-edge-default strong:border-edge-strong bg-surface-base px-4 py-2 md:px-8',
     toggle: 'shrink-0 px-3 lg:hidden',
-    lead: 'flex min-w-0 flex-auto flex-wrap items-center gap-3',
-    actions: 'ml-auto flex shrink-0 flex-wrap items-center gap-3',
+    lead: 'flex min-w-0 flex-auto flex-wrap items-center gap-control',
+    actions: 'ml-auto flex shrink-0 flex-wrap items-center gap-control',
   },
 });
 

@@ -117,9 +117,9 @@ function SampleBody() {
       </NoteBlock>
       <MountedApp>
         <div style={{ display: 'flex', gap: '0.75rem', padding: '1rem' }}>
-          <Button variant="primary">EXECUTE</Button>
+          <Button variant="primary">Execute</Button>
           <Button variant="tertiary" bracketed>
-            CANCEL
+            Cancel
           </Button>
         </div>
       </MountedApp>

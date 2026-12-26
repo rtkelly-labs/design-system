@@ -51,7 +51,7 @@ Naming, exactly:
 **Slot names are a quasi-public contract.** Renaming or removing one is a breaking change for anyone
 who selects on it. Pre-1.0 the policy is still to break freely, with no compatibility shims and no
 per-version notes; that is a deliberate choice, not an oversight. What the contract adds is
-visibility: `api/slots.txt` is the committed inventory (like `api/index.d.ts` for types), so every
+visibility: `api/slots.txt` is the committed inventory, so every
 add, rename or removal is a reviewable diff in the PR.
 
 How it is enforced, from cheapest up:
@@ -185,7 +185,7 @@ belongs in a component.
   string through `dangerouslySetInnerHTML` will get unstyled output.
 - **Translate faithfully, then check.** Named Tailwind sizes ship a paired
   line-height that a bare `font-size` declaration did not — `text-xs` is
-  `0.75rem` *and* a leading. `Badge` uses `text-[0.75rem]` precisely so it keeps
+  `0.8125rem` *and* a leading. `Badge` uses `text-[length:var(--ds-type-caption)]` precisely so it keeps
   inheriting the article's unitless `1.5`. This cost one round of visual-suite
   failures to find; when a migration shifts layout by a few pixels, this is why.
 

@@ -54,14 +54,14 @@ export const IndexedSection = React.forwardRef<HTMLElement, IndexedSectionProps>
       <header data-slot="indexed-section-header" className="flex items-stretch border-b-2 border-edge-strong">
         <span
           data-slot="indexed-section-index"
-          className="flex min-w-12 items-center justify-center bg-content-primary px-3 font-mono text-lg font-bold text-content-inverse"
+          className="flex min-w-12 items-center justify-center bg-content-primary px-3 font-sans text-lg font-bold text-content-inverse"
         >
           {index}
         </span>
         <Heading
           id={headingId}
           data-slot="indexed-section-title"
-          className="m-0 flex flex-1 items-center px-4 py-3 font-mono text-lg font-bold tracking-tight text-content-primary"
+          className="m-0 flex flex-1 items-center px-4 py-3 font-sans text-lg font-bold tracking-tight text-content-primary"
         >
           {title}
         </Heading>

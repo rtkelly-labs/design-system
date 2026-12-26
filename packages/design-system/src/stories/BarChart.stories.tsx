@@ -47,7 +47,7 @@ export const EmptyState: Story = {
     data: [],
     width: 540,
     height: 200,
-    emptyMessage: 'NO METRICS RECORDED',
+    emptyMessage: 'No metrics recorded',
   },
 };
 

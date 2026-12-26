@@ -3,6 +3,7 @@
 import { forwardRef, useId, useRef, useState } from 'react';
 import type { ChangeEvent, HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
 import { Field as BaseField } from '@base-ui/react/field';
+import { useControllableState } from '../hooks/useControllableState';
 import { recipe } from '../lib/recipe';
 import { FREE_TEXT_KEY, describeFilter, formatFilter, sameFilter, tryParseFilter } from '../lib/filters';
 import type { Filter } from '../lib/filters';
@@ -38,11 +39,16 @@ export interface FilterBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
   clearLabel?: string;
 }
 
+// The bar's `min-h-control`: one line of chips is the current step of the
+// control scale — its container's (ADR 0012), `md` outside any — the height of
+// a `Button` beside the bar. A chip line is 22px and the bar's edges 4px, so it
+// fits every step down to `xs` (28px) with a pixel to spare above and below;
+// more chips wrap and the bar grows past it rather than clipping them.
 const filterBar = recipe({
   slots: {
-    root: 'flex flex-col gap-1 font-mono text-xs text-content-primary',
+    root: 'flex flex-col gap-1 font-sans text-xs text-content-primary',
     bar:
-      'flex flex-wrap items-center gap-1.5 border-2 border-edge-strong bg-surface-base px-2 py-1.5 transition-colors motion-reduce:transition-none '
+      'flex min-h-control flex-wrap items-center gap-1.5 border strong:border-2 border-[var(--field-edge)] [--field-edge:var(--ds-border-default)] strong:[--field-edge:var(--ds-border-strong)] bg-surface-base px-2 py-px transition-colors motion-reduce:transition-none '
       + 'focus-within:border-accent-primary',
     label: 'shrink-0 pr-1 text-xs font-bold uppercase tracking-wider text-content-secondary',
     chips: 'flex flex-wrap items-center gap-1.5',
@@ -54,7 +60,7 @@ const filterBar = recipe({
     chipValue: 'text-content-primary',
     chipRemove:
       'cursor-pointer border-l border-edge-default px-1.5 text-content-secondary hover:bg-surface-sunken hover:text-intent-danger',
-    input: 'min-w-[12ch] flex-1 bg-transparent py-0.5 font-mono text-xs text-content-primary placeholder:text-content-muted',
+    input: 'min-w-[12ch] flex-1 bg-transparent py-0.5 font-sans text-xs text-content-primary placeholder:text-content-muted',
     clear:
       'shrink-0 cursor-pointer px-1 text-content-secondary underline decoration-dotted underline-offset-2 hover:text-content-primary',
     summary: 'ml-auto shrink-0 pl-2 tabular-nums text-content-secondary',
@@ -132,8 +138,7 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(function Fil
   },
   ref,
 ) {
-  const [owned, setOwned] = useState<readonly Filter[]>(() => defaultFilters ?? []);
-  const filters = filtersProp ?? owned;
+  const [filters, commit] = useControllableState<readonly Filter[], Filter[]>(filtersProp, () => defaultFilters ?? [], onFiltersChange);
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<number | null>(null);
@@ -143,10 +148,6 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(function Fil
   const styles = filterBar({ invalid: Boolean(error) });
   const options = fields?.length ? suggestions(fields) : [];
 
-  const commit = (next: Filter[]) => {
-    if (filtersProp === undefined) setOwned(next);
-    onFiltersChange?.(next);
-  };
 
   const reset = () => {
     setText('');

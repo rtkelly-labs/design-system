@@ -3,6 +3,7 @@
 import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
+import { X } from 'lucide-react';
 import { cn } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
 import { dialogSurface } from './dialogSurface';
@@ -126,14 +127,14 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
               <Dialog.Title
                 data-slot="modal-title"
                 className={slots.title()}
-                render={<h3>[ {title} ]</h3>}
+                render={<h3>{title}</h3>}
               />
               <Dialog.Close
                 data-slot="modal-close"
                 className={slots.close()}
                 aria-label="Close dialog"
               >
-                &times;
+                <X className="size-5" aria-hidden="true" />
               </Dialog.Close>
             </div>
 
@@ -142,10 +143,10 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
             </div>
 
             {/* A ButtonGroup, so D3's hue rule applies to a caller's footer too. */}
-            <ButtonGroup data-slot="modal-footer" className={slots.footer()}>
+            <ButtonGroup data-slot="modal-footer" controlSize="sm" className={slots.footer()}>
               {footer || (
-                <Button onClick={onClose} bracketed size="sm">
-                  CLOSE
+                <Button onClick={onClose}>
+                  Close
                 </Button>
               )}
             </ButtonGroup>

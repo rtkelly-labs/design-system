@@ -107,6 +107,25 @@ A fixed, named position in a Target's format that must be filled for the output 
 valid — one of a terminal's sixteen ANSI positions, one of VS Code's workbench keys.
 Belongs to the Target, not to the Level.
 
+**Shape**:
+A page or component with its content taken out: the structure that is left. Drawn by
+`data-render="shape"` on an ancestor, read back by `captureShape`. See
+[`docs/adr/0008`](./docs/adr/0008-application-shapes.md).
+_Avoid_: skeleton (that is the loading component), wireframe, mockup
+
+**Shape kind**:
+What a placeholder stands in for — `label`, `title`, `phrase`, `figure`, `line`, `cell` — and so
+its fixed size. Declared on the element holding the content as `data-shape`.
+_Avoid_: placeholder type, size
+
+**Outline**:
+A shape written as indented text, one slot or placeholder a line, with runs of identical siblings
+counted. What `formatShape` emits, and what an application shape commits.
+
+**Application shape**:
+A page archetype — a record list, a dashboard — whose Outline is committed beside it and holds for
+any content of the same structure.
+
 ### Output
 
 **Target**:

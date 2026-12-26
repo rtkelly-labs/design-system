@@ -59,7 +59,7 @@ function Shell({
           <AppSidebarNav label="Primary" items={NAV} activeId="active" />
         </AppSidebar>
       }
-      topbar={<AppTopbar actions={<Button size="sm">NEW</Button>}>Projects</AppTopbar>}
+      topbar={<AppTopbar actions={<Button size="sm">New</Button>}>Projects</AppTopbar>}
       {...props}
     >
       {children ?? <AppMain>Page body</AppMain>}
@@ -218,13 +218,26 @@ describe('AppShell', () => {
       expect(screen.queryByRole('button', { name: 'Open navigation' })).toBeNull();
     });
 
+    it('carries the region weight into the portalled drawer', async () => {
+      render(
+        <div data-weight="strong">
+          <Shell />
+        </div>,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Open navigation' }));
+      const drawer = await screen.findByRole('dialog', { name: 'Workspace' });
+      await waitFor(() =>
+        expect(drawer.querySelector('[data-slot="app-sidebar-drawer-content"]')?.getAttribute('data-weight')).toBe('strong'),
+      );
+    });
+
     it('opens the sidebar in a left drawer titled by the sidebar label, moving focus in and back on close', async () => {
       render(<Shell />);
       const toggle = screen.getByRole('button', { name: 'Open navigation' });
       toggle.focus();
       fireEvent.click(toggle);
 
-      const drawer = await screen.findByRole('dialog', { name: '[ Workspace ]' });
+      const drawer = await screen.findByRole('dialog', { name: 'Workspace' });
       expect(drawer.getAttribute('data-placement')).toBe('left');
       await waitFor(() => expect(drawer.contains(document.activeElement)).toBe(true));
       expect(toggle.getAttribute('aria-expanded')).toBe('true');
@@ -244,7 +257,7 @@ describe('AppShell', () => {
       render(<Shell defaultSidebarOpen />);
       const drawer = await screen.findByRole('dialog');
       expect(within(drawer).getByRole('button', { name: 'Close drawer' })).toBeDefined();
-      expect(within(drawer).queryByRole('button', { name: 'CLOSE' })).toBeNull();
+      expect(within(drawer).queryByRole('button', { name: 'Close' })).toBeNull();
     });
 
     it('closes the drawer when an entry inside it is chosen', async () => {
@@ -368,7 +381,7 @@ describe('AppShell', () => {
               <AppSidebar
                 label="Workspace"
                 footer={
-                  <Menu defaultOpen trigger={<Button size="sm">ACCOUNT</Button>}>
+                  <Menu defaultOpen trigger={<Button size="sm">Account</Button>}>
                     <MenuItem>Sign out</MenuItem>
                   </Menu>
                 }

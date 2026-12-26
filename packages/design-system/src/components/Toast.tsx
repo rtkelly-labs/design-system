@@ -3,7 +3,7 @@
 import { createContext, forwardRef, useContext, useMemo } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Toast as BaseToast } from '@base-ui/react/toast';
-import { AlertCircle, AlertTriangle, CheckCircle2, Info } from 'lucide-react';
+import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
 import { recipe } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
 import { Button } from './Button';
@@ -153,28 +153,37 @@ const toast = recipe({
      * ones ahead of them close.
      */
     root:
-      'flex items-start gap-3 border-2 bg-surface-base p-4 font-mono '
+      'flex items-start gap-3 border-2 bg-surface-base p-4 font-sans '
       + 'transition duration-quick ease-brutalist '
       + 'data-[starting-style]:translate-y-2 data-[starting-style]:opacity-0 '
       + 'data-[ending-style]:translate-x-4 data-[ending-style]:opacity-0 '
       + 'data-[limited]:hidden motion-reduce:transition-none',
     icon: 'mt-0.5 h-4 w-4 shrink-0',
     content: 'flex min-w-0 flex-1 flex-col gap-1',
-    title: 'font-display text-sm font-extrabold uppercase tracking-wider',
-    description: 'font-mono text-sm leading-relaxed text-content-primary',
+    title: 'font-display text-sm font-extrabold',
+    description: 'font-sans text-sm leading-relaxed text-content-primary',
     actions: 'mt-2 flex',
-    // The dialogs' close control, at the toast's scale.
+    // The dialogs' close control. A toast has no header for it to fill, so it is the icon alone, with room round it to press.
     close:
-      'shrink-0 border-2 border-edge-strong bg-surface-raised px-2 font-mono text-base font-bold '
-      + 'text-content-primary transition-colors hover:bg-surface-base hover:text-accent-tertiary '
-      + 'focus-visible:ring-2 focus-visible:ring-accent-primary',
+      '-m-2 flex size-9 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 '
+      + 'text-content-primary hover:bg-content-primary hover:text-surface-base [@media(any-pointer:coarse)]:-m-3 [@media(any-pointer:coarse)]:size-11',
   },
   variants: {
     intent: {
       info: { root: 'border-intent-info shadow-hard-intent-info', icon: 'text-intent-info', title: 'text-intent-info' },
       success: { root: 'border-intent-success shadow-hard-intent-success', icon: 'text-intent-success', title: 'text-intent-success' },
-      warning: { root: 'border-intent-warning shadow-hard-intent-warning', icon: 'text-intent-warning', title: 'text-intent-warning' },
-      danger: { root: 'border-intent-danger shadow-hard-intent-danger', icon: 'text-intent-danger', title: 'text-intent-danger' },
+      // ADR 0010: a warning or danger title is a filled mark, its word on a `statusGround`. The
+      // root's shadow is elevation, not emphasis, and is left to that decision.
+      warning: {
+        root: 'border-intent-warning shadow-hard-intent-warning',
+        icon: 'text-intent-warning',
+        title: 'self-start bg-status-ground-warning px-1 text-status-ink-warning',
+      },
+      danger: {
+        root: 'border-intent-danger shadow-hard-intent-danger',
+        icon: 'text-intent-danger',
+        title: 'self-start bg-status-ground-danger px-1 text-status-ink-danger',
+      },
     },
   },
   defaultVariants: { intent: 'info' },
@@ -235,8 +244,7 @@ function ToastItem({ item }: { item: BaseToast.Root.ToastObject<ToastData> }) {
         {/*
           * `<p>`, not Base UI's default `<h2>`: a notification is not a section
           * of the page, and a heading here would drop into the document outline
-          * wherever the toast happened to be read. The brackets are the
-          * system's typographic cue and nothing a screen reader should spell.
+          * wherever the toast happened to be read.
           */}
         <BaseToast.Title
           data-slot="toast-title"
@@ -244,9 +252,7 @@ function ToastItem({ item }: { item: BaseToast.Root.ToastObject<ToastData> }) {
           className={styles.title()}
           render={<p />}
         >
-          <span aria-hidden="true">[ </span>
           {item.title}
-          <span aria-hidden="true"> ]</span>
         </BaseToast.Title>
         {item.description ? (
           <BaseToast.Description
@@ -266,7 +272,7 @@ function ToastItem({ item }: { item: BaseToast.Root.ToastObject<ToastData> }) {
             <BaseToast.Action
               data-slot="toast-action"
               render={
-                <Button size="sm" bracketed>
+                <Button size="sm">
                   {action.label}
                 </Button>
               }
@@ -289,7 +295,7 @@ function ToastItem({ item }: { item: BaseToast.Root.ToastObject<ToastData> }) {
         aria-label="Dismiss notification"
         className={styles.close()}
       >
-        &times;
+        <X className="size-5" aria-hidden="true" />
       </BaseToast.Close>
     </BaseToast.Root>
   );

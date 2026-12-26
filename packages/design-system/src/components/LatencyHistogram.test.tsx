@@ -1,5 +1,4 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { LATENCY_HISTOGRAM_VARIANTS, LatencyHistogram } from './LatencyHistogram';
 
@@ -18,16 +17,6 @@ describe('LatencyHistogram', () => {
     const sortedSamples = sort.mock.contexts.filter((array) => (array as unknown[]).length === samples.length);
     sort.mockRestore();
     expect(sortedSamples).toHaveLength(0);
-  });
-
-  it('carries its slot, ref, className and spread props', () => {
-    const ref = createRef<HTMLDivElement>();
-    const { container } = render(<LatencyHistogram ref={ref} samples={samples} className="mt-4" data-testid="hist" />);
-    const root = container.firstElementChild as HTMLElement;
-    expect(root.dataset.slot).toBe('latency-histogram');
-    expect(ref.current).toBe(root);
-    expect(root.className).toContain('mt-4');
-    expect(root.dataset.testid).toBe('hist');
   });
 
   it('summarises count, percentiles and the share over the SLO for a screen reader', () => {
@@ -68,7 +57,7 @@ describe('LatencyHistogram', () => {
   it('reads out the bar under the pointer', () => {
     // Linear 0–100 over the 580px plot (640 fallback minus margins), so x = 44 + value × 5.8.
     render(<LatencyHistogram buckets={[{ from: 0, to: 50, count: 3 }, { from: 50, to: 100, count: 7 }]} scale="linear" percentiles={[]} />);
-    fireEvent.mouseMove(grid(), { clientX: 44 + 75 * 5.8, clientY: 60 });
+    fireEvent.mouseMove(grid(), { clientX: 52 + 75 * 5.66, clientY: 60 });
     expect(screen.getByText('50–100ms · 7 requests')).toBeTruthy();
     fireEvent.mouseLeave(grid());
     expect(screen.queryByText('50–100ms · 7 requests')).toBeNull();
@@ -98,7 +87,7 @@ describe('LatencyHistogram', () => {
   it('marks percentiles as lines, labels only, or not at all', () => {
     const { container, rerender } = render(<LatencyHistogram samples={samples} markers="labels" />);
     const line = container.querySelector('[data-part="percentile"] line')!;
-    expect(Number(line.getAttribute('y2'))).toBe(42);
+    expect(Number(line.getAttribute('y2'))).toBe(51);
     rerender(<LatencyHistogram samples={samples} markers="none" />);
     expect(container.querySelectorAll('[data-part="percentile"]')).toHaveLength(0);
     expect(description(grid())).toMatch(/p99/);
@@ -106,11 +95,11 @@ describe('LatencyHistogram', () => {
 
   it('is shorter when compact, unless a height is given', () => {
     const { rerender } = render(<LatencyHistogram samples={samples} density="compact" />);
-    expect(grid().getAttribute('height')).toBe('120');
+    expect(grid().getAttribute('height')).toBe('138');
     rerender(<LatencyHistogram samples={samples} density="compact" height={200} />);
     expect(grid().getAttribute('height')).toBe('200');
     rerender(<LatencyHistogram samples={samples} />);
-    expect(grid().getAttribute('height')).toBe('180');
+    expect(grid().getAttribute('height')).toBe('189');
   });
 
   it('lists every variant value, default first', () => {

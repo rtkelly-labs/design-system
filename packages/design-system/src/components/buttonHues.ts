@@ -94,4 +94,5 @@ export const BUTTON_COLOUR_ROLE = {
   secondary: { kind: 'neutral' },
   quiet: { kind: 'neutral' },
   inverse: { kind: 'neutral' },
+  bare: { kind: 'neutral' },
 } as const satisfies Record<string, ButtonColourRole>;

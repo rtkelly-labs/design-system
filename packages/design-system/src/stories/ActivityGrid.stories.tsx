@@ -20,19 +20,19 @@ const sketch = Array.from({ length: 35 }, (_, index) => ({ date: new Date(Date.U
 
 /** Publishing activity makes quiet gaps and busy weeks visible at a glance. */
 export const BlogPostingCadence: Story = {
-  render: () => <FigureFrame title="BLOG POSTING CADENCE"><ActivityGrid data={blog} weekStartsOn={1} palette="duo" /></FigureFrame>,
+  render: () => <FigureFrame title="Blog posting cadence"><ActivityGrid data={blog} weekStartsOn={1} palette="duo" /></FigureFrame>,
   parameters: { docs: { description: { story: 'Daily post and editing activity over twelve weeks, with Monday-first calendar columns.' } } },
 };
 
 /** A denser activity record uses the full intensity scale. */
 export const Commits: Story = {
-  render: () => <FigureFrame title="COMMITS"><ActivityGrid data={commits} legend glyphs="ascii" palette="multi" /></FigureFrame>,
+  render: () => <FigureFrame title="Commits"><ActivityGrid data={commits} legend glyphs="ascii" palette="multi" /></FigureFrame>,
   parameters: { docs: { description: { story: 'A longer commit history demonstrates sparse days, varied intensity, and month transitions.' } } },
 };
 
 /** The lighter hand-drawn level keeps the same data readable. */
 export const SketchTheme: Story = {
-  render: () => <FigureFrame title="SKETCH"><ActivityGrid data={sketch} weekStartsOn={1} palette="mono" /></FigureFrame>,
+  render: () => <FigureFrame title="Sketch"><ActivityGrid data={sketch} weekStartsOn={1} palette="mono" /></FigureFrame>,
   globals: { level: 'sketch' },
   parameters: { docs: { description: { story: 'A short activity grid on the sketch level, composed inside the shared figure wrapper.' } } },
 };

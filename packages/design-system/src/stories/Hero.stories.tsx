@@ -21,7 +21,7 @@ export default meta;
 type Story = StoryObj<typeof Hero>;
 
 /**
- * The product-launch hero: an eyebrow badge, the bracketed headline, a line
+ * The product-launch hero: an eyebrow badge, the headline, a line
  * under it and two calls to action, all centred. The story
  * `tests/visual.spec.ts` asserts.
  */
@@ -33,10 +33,10 @@ export const Default: Story = {
     actions: (
       <>
         <Button href="/signup" variant="tertiary" bracketed size="lg">
-          START FREE
+          Start free
         </Button>
         <Button href="/features" variant="inverse" bracketed size="lg">
-          TOUR
+          Tour
         </Button>
       </>
     ),
@@ -57,7 +57,7 @@ export const WithMedia: Story = {
     subtitle: 'Tokens, components and the gates that hold them.',
     actions: (
       <Button href="/docs" variant="primary" bracketed>
-        READ THE DOCS
+        Read the docs
       </Button>
     ),
     children: (

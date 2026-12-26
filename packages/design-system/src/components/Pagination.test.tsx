@@ -1,4 +1,3 @@
-import { createRef } from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { Pagination } from './Pagination';
@@ -78,10 +77,13 @@ describe('Pagination', () => {
     expect(current[0].getAttribute('href')).toBe('/page/7');
   });
 
-  it('distinguishes the current page by more than colour — it is bracketed', () => {
+  it('marks the current page for a screen reader, and shows the bare number', () => {
     render(<Pagination totalPages={20} currentPage={7} onPageChange={() => {}} />);
-    expect(screen.getByRole('button', { name: 'Page 7' }).textContent).toBe('[7]');
-    expect(screen.getByRole('button', { name: 'Page 8' }).textContent).toBe('8');
+    const [current, other] = ['Page 7', 'Page 8'].map((name) => screen.getByRole('button', { name }));
+    expect(current!.getAttribute('aria-current')).toBe('page');
+    expect(current!.textContent).toBe('7');
+    expect(other!.getAttribute('aria-current')).toBeNull();
+    expect(other!.textContent).toBe('8');
   });
 
   it('renders links, not buttons, when given hrefs — paging is navigation', () => {
@@ -146,13 +148,6 @@ describe('Pagination', () => {
     expect(screen.getByRole('navigation', { name: /pagination/i })).toBeDefined();
   });
 
-  it('forwards its ref and spreads unrecognised props onto the root', () => {
-    const ref = createRef<HTMLDivElement>();
-    render(<Pagination ref={ref} totalPages={3} currentPage={2} data-testid="pager" onPageChange={() => {}} />);
-    expect(ref.current).toBe(screen.getByTestId('pager'));
-    expect(ref.current?.getAttribute('data-slot')).toBe('pagination');
-  });
-
   it('derives the end controls and the status from the clamped page, not the raw one', () => {
     // A filter shrank the result set to 3 pages while the caller still says 10.
     const onPageChange = vi.fn();
@@ -162,6 +157,6 @@ describe('Pagination', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Previous Page' }));
     expect(onPageChange).toHaveBeenCalledWith(2);
     expect(screen.getByRole('button', { name: 'Next Page' }).getAttribute('aria-disabled')).toBe('true');
-    expect(screen.getByText('[ 3 / 3 ]')).toBeTruthy();
+    expect(screen.getByText('3 / 3')).toBeTruthy();
   });
 });

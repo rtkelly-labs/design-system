@@ -10,9 +10,11 @@ import type {
   ReactNode,
 } from 'react';
 import { recipe } from '../lib/recipe';
+import type { ControlSize } from '../theme/media';
 import { Spinner } from './Spinner';
 import { buttonGroupContext } from './ButtonGroup';
 import { BUTTON_COLOUR_ROLE } from './buttonHues';
+import type { Weight } from '../lib/theme';
 
 export interface ButtonBaseProps {
   /**
@@ -27,10 +29,13 @@ export interface ButtonBaseProps {
    * - `quiet` — the default. A 2px neutral outline on a transparent fill; the
    *   hard shadow and an accent border appear on hover. Cancel, dismiss, a
    *   toolbar trigger: most buttons on a page.
-   * - `secondary` — an `edge-strong` outline with a hard shadow at rest. The
-   *   second action beside a primary one.
-   * - `primary` — filled `accent.primary`. The page's one main action.
-   *   `default` is identical.
+   * - `secondary` — an `edge-strong` outline. The second action beside a
+   *   primary one.
+   * - `primary` — filled `accent.primary`. The page's main action. `default`
+   *   is identical.
+   *
+   * No variant carries the hard shadow at rest unless the button is drawn
+   * strong — see `weight`. Every variant lifts on hover and sinks on press.
    * - `tertiary` — filled `accent.tertiary`, a third accent fill. On both
    *   Levels this is the same hue as `danger`, so never put it beside one.
    * - `inverse` — the primary content role as the fill, for maximum contrast;
@@ -50,6 +55,21 @@ export interface ButtonBaseProps {
    */
   bracketed?: boolean;
   /**
+   * How heavily it is drawn — see `Weight` and ADR 0010. Quiet is the default
+   * everywhere, so with no `weight` and no strong molecule around it a button
+   * carries no shadow at rest. `strong` is for **the page's one primary
+   * action**: written as `data-weight` on the button, it keeps the frame and
+   * adds the hard offset shadow at rest.
+   *
+   * Leave it unset to follow the molecule the button sits in: inside a
+   * `<Card weight="strong">` it is drawn strong without being told. Setting
+   * `quiet` holds a button quiet inside a strong molecule.
+   *
+   * It has no effect on `variant="quiet"` or `variant="danger"`, which carry no
+   * rest shadow at either weight: strong is for a filled or outlined action.
+   */
+  weight?: Weight;
+  /**
    * Merged into the recipe's own classes. Reach for it to place the button —
    * `w-full`, a grid slot — rather than to restyle it; a colour set here is
    * what `pnpm check:tokens` exists to find.
@@ -60,15 +80,37 @@ export interface ButtonBaseProps {
 /** The sizes that carry a label. */
 export interface ButtonLabelledSize {
   /**
-   * Padding and type scale, not a semantic weight. `md` is the default and the
-   * one to reach for; `lg` is a page's single primary action.
+   * A step of the control scale (ADR 0011), not a semantic weight: the same
+   * four steps `Input`, `Select` and every other inline control take.
+   *
+   * **An override.** Left unset, the button takes the step its nearest
+   * container declares — `controlSize` on `Inline`, `Stack` or `Toolbar`, or
+   * `data-control-size` on any element (ADR 0012) — and `md` outside any
+   * container. A row says its step once and every control in it agrees.
    *
    * Heights at the `web` Medium, border included: `xs` 28px (a dense toolbar
-   * or a row action; clears WCAG 2.5.8's 24px), `sm` 40px, `md` 52px, `lg`
-   * 64px. None reaches the 44px of WCAG 2.5.5 (AAA) except `md` and `lg`, so
-   * a touch surface takes `md`, or the `icon-touch` size.
+   * or a row action; clears WCAG 2.5.8's 24px), `sm` 32px, `md` 40px, `lg`
+   * 48px. Only `lg` reaches the 44px of WCAG 2.5.5 (AAA), so a touch surface
+   * declares `lg` on its container.
    */
-  size?: 'xs' | 'sm' | 'md' | 'lg';
+  size?: ControlSize;
+  /** Not a square: see {@link ButtonSquare}, which requires an accessible name. */
+  square?: false;
+}
+
+/** A square of the control scale, the inherited step's by default. */
+export interface ButtonSquare {
+  /** The step of the square — an override, as on a labelled button. Unset, the container's step. */
+  size?: ControlSize;
+  /**
+   * Draw the button as a square of its step, for a glyph with no label — the
+   * inherited step's square when `size` is unset. Requires `aria-label`: a
+   * square holds a glyph, and a glyph is not a name. Prefer this to the fixed
+   * `icon-*` sizes inside a container, which do not follow it.
+   */
+  square: true;
+  /** The accessible name. Required: a square button has no visible text. */
+  'aria-label': string;
 }
 
 /**
@@ -77,15 +119,19 @@ export interface ButtonLabelledSize {
  */
 export interface ButtonIconSize {
   /**
-   * `icon` is 32x32px; `icon-touch` is 40x40px, for a surface a finger uses.
-   * Pass a `NerdIcon` (or any glyph) as the child, with `aria-hidden`.
+   * A fixed square on the control scale: `icon-xs` 28px, `icon` 32px (the `sm`
+   * step), `icon-touch` 40px (the `md` step), `icon-lg` 48px, the one that
+   * clears WCAG 2.5.5 for a surface a finger uses. These ignore the container's
+   * step; `square` follows it. Pass a `NerdIcon` (or any glyph) as the child,
+   * with `aria-hidden`.
    */
-  size: 'icon' | 'icon-touch';
+  size: 'icon-xs' | 'icon' | 'icon-touch' | 'icon-lg';
+  square?: never;
   /** The accessible name. Required: an icon-only button has no other. */
   'aria-label': string;
 }
 
-export type ButtonOwnProps = ButtonBaseProps & (ButtonLabelledSize | ButtonIconSize);
+export type ButtonOwnProps = ButtonBaseProps & (ButtonLabelledSize | ButtonSquare | ButtonIconSize);
 
 /**
  * The looks a Button may take. `quiet` is neutral ink on a transparent fill,
@@ -100,6 +146,7 @@ export type ButtonVariant =
     | 'tertiary'
     | 'inverse'
     | 'danger'
+    | 'bare'
     | 'default';
 
 /**
@@ -186,8 +233,15 @@ const SINK =
   'not-disabled:not-aria-disabled:active:translate-y-1 ' +
   'not-disabled:not-aria-disabled:active:shadow-none';
 
+/*
+ * The hard shadow at rest is the strong drawing, so it is behind `strong:`:
+ * quiet is the default (ADR 0010) and a bare button carries none. The lift on
+ * hover is the affordance, not emphasis, and applies at either weight.
+ * `strong:` is zero-specificity past the class, so `hover:`, `active:` and
+ * `disabled:` — each a pseudo-class more — still win over it.
+ */
 const PRESS =
-  'shadow-hard-md not-disabled:not-aria-disabled:hover:shadow-hard-lg ' + SINK;
+  'strong:shadow-hard-md not-disabled:not-aria-disabled:hover:shadow-hard-lg ' + SINK;
 
 /**
  * The disabled treatment, the one `Select`'s trigger and the text fields wear:
@@ -208,7 +262,8 @@ const DISABLED =
  *
  * D1-A: the quiet button has no shadow at rest; the accent border and the hard
  * shadow arrive on hover, and it sinks on press like the others.
- * D2-B: secondary is an `edge-strong` outline with the hard shadow at rest.
+ * D2-B: secondary is an `edge-strong` outline; with the hard shadow at rest
+ * only when drawn strong (ADR 0010), as every variant.
  * D3-B: danger is an outline in `intent.danger`, filled on hover or keyboard
  * focus, and carries no shadow — the fill is the whole signal.
  */
@@ -221,6 +276,14 @@ const QUIET =
   'not-disabled:not-aria-disabled:hover:border-accent-primary ' +
   'not-disabled:not-aria-disabled:hover:shadow-hard-md ' +
   SINK;
+/**
+ * Bare: no edge and no fill until hovered, at every weight — a toolbar's icon
+ * action beside the content it acts on (close a panel, split, clear), as IDEs
+ * draw them. Not for a page's actions: those are `quiet` or stronger.
+ */
+const BARE =
+  'bg-transparent text-content-secondary border-transparent ' +
+  'not-disabled:not-aria-disabled:hover:bg-surface-raised not-disabled:not-aria-disabled:hover:text-content-primary';
 const DANGER =
   'bg-transparent text-intent-danger border-intent-danger ' +
   'not-disabled:not-aria-disabled:hover:bg-intent-danger ' +
@@ -228,22 +291,31 @@ const DANGER =
   'focus-visible:bg-intent-danger focus-visible:text-content-inverse';
 
 /**
- * Heights are spacing-scale values (`h-7` 28px, `h-8` 32px, `h-10` 40px), not
- * arbitrary ones; with `border-box` the border is inside them. Padding is
- * cleared on the icon sizes so the glyph is centred in the square.
+ * Every size is a step of the control scale (ADR 0011): a fixed border-box
+ * height (`h-control-*`, the border inside it), the step's inset and type, and
+ * the label centred in it. Vertical padding is never what sizes a control, so
+ * a button and a field of one step are one height whatever their fonts. The
+ * icon sizes are the same steps as squares, padding cleared so the glyph is
+ * centred.
  */
-const SQUARE = 'inline-flex items-center justify-center p-0';
+const CENTRED = 'inline-flex items-center justify-center';
+const SQUARE = `${CENTRED} p-0`;
 
 const button = recipe({
-  base: `font-mono font-bold uppercase border-2 transition-all duration-200 ${DISABLED}`,
+  base: `font-sans font-bold border-2 transition-all duration-200 ${DISABLED}`,
   variants: {
     size: {
-      xs: 'h-7 px-2 text-xs',
-      sm: 'px-4 py-2 text-sm',
-      md: 'px-6 py-3 text-base',
-      lg: 'px-8 py-4 text-lg',
-      icon: `${SQUARE} h-8 w-8 text-sm`,
-      'icon-touch': `${SQUARE} h-10 w-10 text-base`,
+      // No `size`: the nearest container's step (ADR 0012), `md` outside any.
+      inherit: `${CENTRED} h-control px-control text-control`,
+      square: `${SQUARE} h-control w-control text-control`,
+      xs: `${CENTRED} h-control-xs px-control-xs text-control-xs`,
+      sm: `${CENTRED} h-control-sm px-control-sm text-control-sm`,
+      md: `${CENTRED} h-control-md px-control-md text-control-md`,
+      lg: `${CENTRED} h-control-lg px-control-lg text-control-lg`,
+      'icon-xs': `${SQUARE} h-control-xs w-control-xs text-control-xs`,
+      icon: `${SQUARE} h-control-sm w-control-sm text-control-sm`,
+      'icon-touch': `${SQUARE} h-control-md w-control-md text-control-md`,
+      'icon-lg': `${SQUARE} h-control-lg w-control-lg text-control-lg`,
     },
     variant: {
       quiet: QUIET,
@@ -252,6 +324,7 @@ const button = recipe({
       tertiary: TERTIARY,
       inverse: INVERSE,
       danger: DANGER,
+      bare: BARE,
       default: PRIMARY,
     },
     /**
@@ -270,14 +343,16 @@ const button = recipe({
      * go. `relative` is the box the spinner is centred in.
      */
     pending: {
-      true: 'relative cursor-progress translate-x-1 translate-y-1 shadow-none',
+      // `data-pending:` as well as the bare utility: `strong:shadow-hard-md` has the
+      // same specificity as `shadow-none`, so the attribute is what outranks it.
+      true: 'relative cursor-progress translate-x-1 translate-y-1 shadow-none data-pending:shadow-none',
     },
   },
   compoundVariants: [
     // A 28px control cannot carry a 4px lift; the small shadow keeps hover
     // legible without the shadow outweighing the button.
     {
-      size: ['xs', 'icon', 'icon-touch'],
+      size: ['xs', 'icon-xs', 'icon', 'icon-touch'],
       variant: ['quiet', 'secondary'],
       class:
         'not-disabled:not-aria-disabled:hover:shadow-hard-sm',
@@ -285,9 +360,16 @@ const button = recipe({
   ],
   defaultVariants: {
     variant: 'quiet',
-    size: 'md',
+    size: 'inherit',
   },
 });
+
+/** The recipe key for a size and the `square` flag: a step's square is its icon size. */
+const SQUARE_OF = { xs: 'icon-xs', sm: 'icon', md: 'icon-touch', lg: 'icon-lg' } as const;
+function recipeSize(size: ButtonOwnProps['size'], square: boolean) {
+  if (square) return size === undefined ? 'square' : size in SQUARE_OF ? SQUARE_OF[size as ControlSize] : size;
+  return size ?? 'inherit';
+}
 
 /**
  * A button, or a link that looks like one.
@@ -306,9 +388,9 @@ const button = recipe({
  * nothing whatsoever on an anchor.
  *
  * ```tsx
- * <Button onClick={save}>SAVE</Button>
- * <Button href="/pricing" variant="primary" bracketed size="lg">SEE PRICING</Button>
- * <Button variant="danger" onClick={remove}>DELETE</Button>
+ * <Button onClick={save}>Save</Button>
+ * <Button href="/pricing" variant="primary" weight="strong" bracketed size="lg">See pricing</Button>
+ * <Button variant="danger" onClick={remove}>Delete</Button>
  * <Button size="icon" aria-label="Close"><NerdIcon name="close" aria-hidden /></Button>
  * ```
  */
@@ -330,11 +412,14 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
   const {
     children,
     variant = 'quiet',
-    size = 'md',
+    size: sizeProp,
+    square = false,
     bracketed = false,
+    weight,
     className,
     ...rest
   } = props;
+  const size = recipeSize(sizeProp, square);
 
   // Tells an enclosing ButtonGroup what colour this button paints with, so it
   // can apply D3's rule. A no-op outside a group; the group does the dev-only check.
@@ -369,6 +454,7 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
     return (
       <a data-slot="button"
         ref={ref as Ref<HTMLAnchorElement>}
+        data-weight={weight}
         {...anchorProps}
         // A `target="_blank"` document can reach back through `window.opener`
         // unless told otherwise. Modern browsers imply `noopener`, but not
@@ -395,6 +481,7 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
   const element = (
     <button data-slot="button"
       ref={ref as Ref<HTMLButtonElement>}
+      data-weight={weight}
       {...buttonProps}
       // The `disabled` attribute is what drops focus, so a pending button says
       // it is unavailable through ARIA and refuses activation here instead.
@@ -414,7 +501,7 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
           <Spinner
             // Sized to the label's line box: `sm` in a small or icon button, `md` —
             // about a capital's height and a half — in the others.
-            size={size === 'md' || size === 'lg' ? 'md' : 'sm'}
+            size={size === 'xs' || size === 'sm' || size.startsWith('icon') ? 'sm' : 'md'}
             accent="current"
             // The status region beside the button announces the wait. This is
             // the drawing only; a second live region inside a button, whose

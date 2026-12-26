@@ -53,7 +53,7 @@ export const Maintenance: Story = {
     description: 'We are moving the database to new hardware. Everything is expected back by 09:00 UTC, and nothing you saved will be lost.',
     action: (
       <Button href="https://status.example.com" variant="primary" bracketed>
-        STATUS PAGE
+        Status page
       </Button>
     ),
   },
@@ -77,7 +77,7 @@ export const Offline: Story = {
     description: 'This page needs a connection and there is none. Pages you have already opened are still available.',
     action: (
       <Button href="" variant="primary" bracketed>
-        TRY AGAIN
+        Try again
       </Button>
     ),
   },
@@ -99,10 +99,10 @@ export const Unauthorized: Story = {
     action: (
       <>
         <Button href="/login?next=/workspace" variant="primary" bracketed>
-          SIGN IN
+          Sign in
         </Button>
         <Button href="/request-access" variant="inverse">
-          REQUEST ACCESS
+          Request access
         </Button>
       </>
     ),

@@ -4,19 +4,20 @@ import { forwardRef, useCallback, useEffect, useId, useRef } from 'react';
 import type { ForwardedRef, HTMLAttributes, MouseEvent, ReactNode } from 'react';
 import { recipe } from '../lib/recipe';
 
-// The danger edge and its hard shadow are the whole signal that this box is
-// about a failure; the heading stays in the primary ink so it reads as a
-// heading, and the links carry the danger role, as a field's own error does.
+// The danger edge is the signal that this box is about a failure; the heading
+// stays in the primary ink so it reads as a heading, and the links carry the
+// danger role, as a field's own error does. The hard shadow is the strong
+// drawing, behind `strong:`: quiet is the default (ADR 0010), and a form that
+// wants the summary to lift writes `data-weight="strong"` on it or around it.
 const errorSummary = recipe({
   slots: {
     root:
-      'flex flex-col gap-3 border-2 border-intent-danger bg-surface-base p-5 font-mono ' +
-      'shadow-hard-intent-danger',
-    title: 'm-0 font-display text-lg font-bold uppercase tracking-wider text-content-primary',
+      'flex flex-col gap-3 border-2 border-intent-danger bg-surface-base p-5 font-sans ' +
+      'strong:shadow-hard-intent-danger',
+    title: 'm-0 font-display text-lg font-bold text-content-primary',
     description: 'max-w-prose font-sans text-sm leading-relaxed text-content-secondary',
     list: 'm-0 flex list-none flex-col gap-2 p-0',
     item: 'flex gap-2 text-sm',
-    marker: 'font-bold text-intent-danger',
     link: 'font-bold text-intent-danger underline underline-offset-4 hover:no-underline',
   },
 });
@@ -253,9 +254,6 @@ export const ErrorSummary = forwardRef<HTMLElement, ErrorSummaryProps>(function 
       <ul data-slot="error-summary-list" className={styles.list()}>
         {errors.map((error, index) => (
           <li key={`${error.id}-${index}`} data-slot="error-summary-item" className={styles.item()}>
-            <span aria-hidden="true" className={styles.marker()}>
-              &gt;
-            </span>
             <a
               href={`#${error.id}`}
               data-slot="error-summary-link"

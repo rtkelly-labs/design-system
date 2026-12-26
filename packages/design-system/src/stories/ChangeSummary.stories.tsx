@@ -13,10 +13,10 @@ export default meta;
 type Story = StoryObj<typeof ChangeSummary>;
 
 /** Markdown signs are promoted to semantic add, remove, and keep rows. */
-export const Default: Story = { render: () => <FigureFrame title="BUNDLE"><ChangeSummary><ul><li>runtime: +12 kb</li><li>legacy: -8 kb</li><li>shared: 4 kb</li><li><strong>total: 8 kb</strong></li></ul></ChangeSummary></FigureFrame> };
+export const Default: Story = { render: () => <FigureFrame title="Bundle"><ChangeSummary><ul><li>runtime: +12 kb</li><li>legacy: -8 kb</li><li>shared: 4 kb</li><li><strong>total: 8 kb</strong></li></ul></ChangeSummary></FigureFrame> };
 
 /** Typed rows are appropriate for generated release notes. */
-export const ExplicitRows: Story = { args: { palette: 'multi', rows: [{ label: 'added', value: '4 files', sign: 'add' }, { label: 'removed', value: '1 file', sign: 'remove' }, { label: 'unchanged', value: '12 files' }], footer: { label: 'total', value: '17 files', sign: 'keep' } }, render: (args) => <FigureFrame title="CHANGESET"><ChangeSummary {...args} /></FigureFrame> };
+export const ExplicitRows: Story = { args: { palette: 'multi', rows: [{ label: 'added', value: '4 files', sign: 'add' }, { label: 'removed', value: '1 file', sign: 'remove' }, { label: 'unchanged', value: '12 files' }], footer: { label: 'total', value: '17 files', sign: 'keep' } }, render: (args) => <FigureFrame title="Changeset"><ChangeSummary {...args} /></FigureFrame> };
 
 /**
  * With a direction, each row reads as better or worse, and its relative size says how much that
@@ -25,7 +25,7 @@ export const ExplicitRows: Story = { args: { palette: 'multi', rows: [{ label: '
  */
 export const Directed: Story = {
   render: () => (
-    <FigureFrame title="BUNDLE">
+    <FigureFrame title="Bundle">
       <ChangeSummary direction="lower-is-better">
         <ul>
           <li>runtime: +12 kb (+18%)</li>
@@ -48,8 +48,8 @@ export const MixedDirections: Story = {
       { label: 'gen-2 GCs', value: '+1', sign: 'add', relative: 0.01, direction: 'lower-is-better' },
     ],
   },
-  render: (args) => <FigureFrame title="PARQUET WRITE"><ChangeSummary {...args} /></FigureFrame>,
+  render: (args) => <FigureFrame title="Parquet write"><ChangeSummary {...args} /></FigureFrame>,
 };
 
 /** The same diff remains legible in the sketch level. */
-export const SketchTheme: Story = { render: () => <FigureFrame title="SKETCH"><ChangeSummary><ul><li>added: +3</li><li>removed: -1</li></ul></ChangeSummary></FigureFrame>, globals: { level: 'sketch' } };
+export const SketchTheme: Story = { render: () => <FigureFrame title="Sketch"><ChangeSummary><ul><li>added: +3</li><li>removed: -1</li></ul></ChangeSummary></FigureFrame>, globals: { level: 'sketch' } };

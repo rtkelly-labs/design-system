@@ -22,7 +22,7 @@ export const Destructive: Story = {
   args: {
     isOpen: true,
     title: 'Delete domain',
-    confirmLabel: 'DELETE',
+    confirmLabel: 'Delete',
     onClose: () => {},
     onConfirm: () => {},
     children: 'Removing this domain unhosts the site immediately. There is no undo.',
@@ -34,8 +34,8 @@ export const CustomLabels: Story = {
   args: {
     isOpen: true,
     title: 'Discard draft',
-    confirmLabel: 'DISCARD',
-    cancelLabel: 'KEEP EDITING',
+    confirmLabel: 'Discard',
+    cancelLabel: 'Keep editing',
     onClose: () => {},
     onConfirm: () => {},
     children: 'This draft has unsaved changes. Discarding returns to the last saved version.',
@@ -62,14 +62,14 @@ function StackedExample() {
     <Modal isOpen onClose={() => {}} title="Domain settings">
       <p style={{ marginBottom: '1rem' }}>ryankelly.dev is serving the production build.</p>
       <Button bracketed variant="danger" onClick={() => setConfirming(true)}>
-        DELETE DOMAIN
+        Delete domain
       </Button>
       <AlertDialog
         isOpen={confirming}
         onClose={() => setConfirming(false)}
         onConfirm={() => setConfirming(false)}
         title="Delete domain"
-        confirmLabel="DELETE"
+        confirmLabel="Delete"
       >
         Removing this domain unhosts the site immediately. There is no undo.
       </AlertDialog>

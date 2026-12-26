@@ -57,7 +57,7 @@ export const Swatch = forwardRef<HTMLDivElement, SwatchProps>(function Swatch(
 });
 
 export interface SwatchGroupProps extends HTMLAttributes<HTMLElement> {
-  /** Bracketed and uppercased, matching the rest of the system's headings. */
+  /** The group's name, as its heading. */
   title: string;
   /** Name → colour. Insertion order is preserved, so declare it meaningfully. */
   entries: Record<string, string>;
@@ -82,7 +82,7 @@ export const SwatchGroup = forwardRef<HTMLElement, SwatchGroupProps>(function Sw
         data-slot="swatch-group-title"
         className="mb-3 font-display text-xs font-extrabold uppercase tracking-widest text-accent-secondary"
       >
-        [ {title} ]
+        {title}
       </h3>
       <div data-slot="swatch-group-items" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {Object.entries(entries).map(([name, value]) => (

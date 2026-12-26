@@ -2,6 +2,7 @@
 
 import { Avatar as BaseAvatar } from '@base-ui/react/avatar';
 import { forwardRef } from 'react';
+import { cn } from '../lib/recipe';
 import { accentVar } from '../lib/theme';
 import type { AccentToken } from '../lib/theme';
 import type React from 'react';
@@ -75,12 +76,14 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(function Avatar({
           {...props}
           ref={ref}
           data-slot="avatar"
-          className={className}
+          // The accent offset is the strong drawing, behind `strong:` (ADR 0010): a bare
+          // avatar is its ring alone. The accent is a runtime value, so it travels as a
+          // custom property the class reads.
+          className={cn('border border-edge-default', className)}
           style={{
+            ['--avatar-accent' as string]: accentColor,
             width: sizePx,
             height: sizePx,
-            border: '2px solid var(--ds-border-strong)',
-            boxShadow: `3px 3px 0px 0px ${accentColor}`,
             backgroundColor: 'var(--ds-surface-base)',
             display: 'flex',
             alignItems: 'center',
@@ -105,7 +108,7 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(function Avatar({
         style={{
             fontFamily: 'var(--ds-font-display)',
             fontWeight: 800,
-            fontSize: size === 'sm' ? '0.75rem' : size === 'lg' ? '1.2rem' : '0.95rem',
+            fontSize: size === 'sm' ? 'var(--ds-type-caption)' : size === 'lg' ? '1.2rem' : '0.95rem',
             color: accentColor,
           textTransform: 'uppercase',
         }}

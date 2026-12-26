@@ -12,7 +12,7 @@ function open(overrides: Partial<Parameters<typeof AlertDialog>[0]> = {}) {
         onClose={onClose}
         onConfirm={onConfirm}
         title="Delete domain"
-        confirmLabel="DELETE"
+        confirmLabel="Delete"
         {...overrides}
       >
         Removing this domain unhosts the site immediately.
@@ -26,7 +26,7 @@ describe('AlertDialog', () => {
   it('announces as an alertdialog, named and described', async () => {
     open();
 
-    const alert = await screen.findByRole('alertdialog', { name: '[ Delete domain ]' });
+    const alert = await screen.findByRole('alertdialog', { name: 'Delete domain' });
 
     // The description is the reason this is not `Modal`: a confirmation that
     // does not say what it costs is a confirmation nobody can give.
@@ -72,11 +72,11 @@ describe('AlertDialog', () => {
     const { onClose, onConfirm } = open();
     await screen.findByRole('alertdialog');
 
-    fireEvent.click(screen.getByRole('button', { name: 'CANCEL' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(onClose).toHaveBeenCalledOnce();
     expect(onConfirm).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('button', { name: /DELETE/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Delete/ }));
     expect(onConfirm).toHaveBeenCalledOnce();
   });
 

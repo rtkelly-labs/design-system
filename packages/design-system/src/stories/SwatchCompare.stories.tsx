@@ -26,7 +26,7 @@ export const Default: Story = {
       { label: 'Bright', values: hues.map((h) => LEVELS.sketch.paletteBright[h]) },
     ],
   },
-  render: (args) => <FigureFrame title="PALETTE"><SwatchCompare {...args} /></FigureFrame>,
+  render: (args) => <FigureFrame title="Palette"><SwatchCompare {...args} /></FigureFrame>,
 };
 
 /** Verdicts say what happened to each column; a dashed cell means no value existed. */
@@ -39,7 +39,7 @@ export const Verdicts: Story = {
       { label: 'After', values: hues.map((h) => LEVELS.midnight.palette[h]) },
     ],
   },
-  render: (args) => <FigureFrame title="VERDICTS"><SwatchCompare {...args} /></FigureFrame>,
+  render: (args) => <FigureFrame title="Verdicts"><SwatchCompare {...args} /></FigureFrame>,
 };
 
 /** The page level is sketch here, and the figure follows it when no level is set. */

@@ -12,7 +12,7 @@ const meta: Meta<typeof Tabs> = {
   component: Tabs,
   tags: ['autodocs', 'stable', 'tier:molecule'],
   argTypes: {
-    variant: { control: 'select', options: ['merged', 'underline', 'segmented'] },
+    variant: { control: 'select', options: ['merged', 'underline', 'segmented', 'editor'] },
     orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
     font: { control: 'inline-radio', options: ['sans', 'mono'] },
     accent: {
@@ -67,6 +67,42 @@ export const Underline: Story = {
     variant: 'underline',
     accent: 'secondary',
     children: settings,
+  },
+};
+
+/**
+ * A tool's tab bar: an editor's open files. The selected tab takes the ground of
+ * the content it labels, with a 1px accent line on top, and every tab is
+ * closable. The close shows on the selected tab and on hover or focus, and
+ * `Delete` closes the focused tab. `notes.md` has unsaved changes, so a square
+ * mark holds its close slot until it is hovered.
+ */
+export const Editor: Story = {
+  render: function EditorTabs() {
+    const [open, setOpen] = useState(['index.ts', 'notes.md', 'README.md']);
+    const [value, setValue] = useState('index.ts');
+    const close = (file: string) => {
+      const index = open.indexOf(file);
+      const neighbour = open[index + 1] ?? open[index - 1];
+      setOpen(open.filter((f) => f !== file));
+      if (value === file && neighbour) setValue(neighbour);
+    };
+    return (
+      <Tabs value={value} onValueChange={setValue} variant="editor" className="font-sans">
+        <TabsList label="Open editors">
+          {open.map((file) => (
+            <TabsTab key={file} value={file} onClose={() => close(file)} closeLabel={`Close ${file}`} dirty={file === 'notes.md'}>
+              {file}
+            </TabsTab>
+          ))}
+        </TabsList>
+        {open.map((file) => (
+          <TabsPanel key={file} value={file} className="bg-surface-base p-5 font-mono text-sm text-content-secondary">
+            {file}
+          </TabsPanel>
+        ))}
+      </Tabs>
+    );
   },
 };
 

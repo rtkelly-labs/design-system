@@ -134,7 +134,7 @@ export const AsciiGauge = forwardRef<HTMLSpanElement, AsciiGaugeProps>(
         aria-valuemax={max}
         data-slot="ascii-gauge"
         className={cn(
-          'inline-flex items-center font-mono text-xs select-none tracking-tight',
+          'inline-flex items-center font-mono [word-spacing:0] text-xs select-none tracking-tight',
           className,
         )}
         {...props}

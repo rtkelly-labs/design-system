@@ -35,10 +35,10 @@ export const Standalone: Story = {
 export const CustomColumns: Story = {
   args: {
     items: [
-      { label: 'CLASSIFICATION', value: 'INTERNAL // SPEC' },
-      { label: 'TARGET', value: 'PRODUCTION CLUSTER' },
-      { label: 'OPERATOR', value: 'SYSTEMS ARCHITECTURE' },
-      { label: 'STATUS', value: 'ACTIVE RUNTIME', href: '#' },
+      { label: 'Classification', value: 'INTERNAL // SPEC' },
+      { label: 'Target', value: 'PRODUCTION CLUSTER' },
+      { label: 'Operator', value: 'SYSTEMS ARCHITECTURE' },
+      { label: 'Status', value: 'ACTIVE RUNTIME', href: '#' },
     ],
   },
 };

@@ -17,13 +17,13 @@ under `packages/design-system/docs/applied-evaluation/`. The decision board live
 |---|---|---|
 | D1 | `quiet` button: 2px neutral border, no fill, hard shadow on hover only. It is the new default variant | Every app had row actions louder than the data |
 | D2 | `secondary` becomes an `edge-strong` outline with a 4px hard shadow, no ink fill | The filled secondary was louder than primary |
-| D3 | `danger` variant: danger outline and text, filled on hover or focus. A `ButtonGroup` warns in development when two same-hue buttons sit together | `accent.tertiary` and `intent.danger` are the same hue on both levels, and `tertiary` was the default |
+| D3 | `danger` variant: danger outline and text, filled on hover or focus. A `ButtonGroup` warns in development when two same-hue buttons sit together | `accent.tertiary` and `intent.danger` were the same hue on both levels, and `tertiary` was the default. Since the alias change they differ, and the rule guards against a Level that brings the collision back |
 | D4 | `xs` 28px, icon-only 32px, `icon-touch` 40px | WCAG 2.5.8 needs 24px; 2.5.5 asks for 44px |
 | D5 | Paper prints in Sketch's roles, with `print-color-adjust: exact` | Midnight printed at 1.0–3.3:1 with backgrounds off. Print picks a Level rather than adding a palette (ADR 0004) |
 | D6 | Multi-select rows use an opaque accent tint at 3:1 or more. A single current item (nav, SegmentedControl, selected day) uses a solid accent fill with inverse text | Surface-step selection was 1.03–1.11:1 and failed WCAG 1.4.11 |
 | D7 | Skeleton is a diagonal hatch on `sunken` | The old skeleton was invisible |
 | D8 | Role tints at 20% on Midnight, 12% on Sketch. Edge-only, no fill, for tentative or low-priority items | The levels are authored independently and need not match. Every role passes 4.5:1 on its own tint |
-| D9 | A runtime preference axis beside Level: motion, contrast, colour vision (`patterns`), link underlines. Each defaults to the OS signal where one exists | [ADR 0007](./adr/0007-preference-axis.md); research in [`applied-evaluation/a11y-preferences-research.md`](./applied-evaluation/a11y-preferences-research.md) |
+| D9 | A runtime preference axis beside Level: motion, contrast, colour vision (`patterns`), link underlines. Each defaults to the OS signal where one exists | [the preference axis ADR](https://github.com/rtkelly-labs/design-system/blob/db3c467/packages/design-system/docs/adr/0007-preference-axis.md) (not merged); research in [`applied-evaluation/a11y-preferences-research.md`](./applied-evaluation/a11y-preferences-research.md) |
 | D10 | Superseded by R6 | The owner rejected the first two syntax directions |
 | D11 | Labels inside tables are hairline: a 1px subtle outline, no fill, secondary text | "We have a lot of colour already." Kanban cards keep filled Tags |
 | Tabs | A closable tab's × is a real button named "Close &lt;file&gt;", rendered beside the tablist rather than inside it | Voice-control users need a target they can name. Inside the tablist, axe fails `aria-required-children` |
