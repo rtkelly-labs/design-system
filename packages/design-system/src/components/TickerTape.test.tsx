@@ -1,95 +1,115 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TickerTape } from './TickerTape';
 
+const HOLD = 4800;
+const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+const shown = () =>
+  [...document.querySelectorAll('[data-slot="ticker-tape-item"]')].filter((n) => !n.classList.contains('invisible')).map((n) => n.textContent);
+
+function preferReducedMotion() {
+  vi.stubGlobal('matchMedia', (media: string) => ({
+    media,
+    matches: media.includes('reduce'),
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+}
+
 describe('TickerTape', () => {
-  it('renders title and sequence items', () => {
-    render(
-      <TickerTape
-        title="NEWS // WIRE"
-        items={['ITEM 01', 'ITEM 02']}
-      />,
-    );
-
-    expect(screen.getByText(/NEWS \/\/ WIRE/)).toBeDefined();
-    expect(screen.getAllByText('ITEM 01').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('ITEM 02').length).toBeGreaterThan(0);
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
-  it('renders endAddon slot', () => {
-    render(
-      <TickerTape
-        items={['SIGNAL']}
-        endAddon={<span data-testid="addon">DOCK</span>}
-      />,
-    );
-
-    expect(screen.getByTestId('addon')).toBeDefined();
+  it('shows one item, holds it, then replaces it and comes back round', () => {
+    render(<TickerTape items={['One', 'Two']} />);
+    expect(shown()).toEqual(['One']);
+    wait(HOLD - 1);
+    expect(shown()).toEqual(['One']);
+    wait(1);
+    expect(shown()).toEqual(['Two']);
+    wait(HOLD);
+    expect(shown()).toEqual(['One']);
   });
 
-  it('applies sticky class when sticky=true', () => {
-    const { container } = render(
-      <TickerTape items={['STICKY']} sticky />,
-    );
+  it('pauses, steps while paused, and plays again with the button still focused', () => {
+    render(<TickerTape items={['One', 'Two', 'Three']} />);
+    const pause = screen.getByRole('button', { name: 'Pause' });
+    act(() => pause.focus());
+    fireEvent.click(pause);
+    wait(HOLD * 2);
+    expect(shown()).toEqual(['One']);
+    fireEvent.click(screen.getByRole('button', { name: 'Next item' }));
+    expect(shown()).toEqual(['Two']);
+    fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+    wait(HOLD);
+    expect(shown()).toEqual(['Three']);
+  });
+
+  it('waits while the pointer or focus is on the item', () => {
+    render(<TickerTape items={[<a key="a" href="/a">One</a>, 'Two']} />);
+    const cell = document.querySelector('[data-slot="ticker-tape-items"]')!;
+    fireEvent.mouseEnter(cell);
+    wait(HOLD * 2);
+    expect(shown()).toEqual(['One']);
+    fireEvent.mouseLeave(cell);
+    const link = screen.getByRole('link', { name: 'One' });
+    act(() => link.focus());
+    wait(HOLD * 2);
+    expect(shown()).toEqual(['One']);
+    act(() => link.blur());
+    wait(HOLD);
+    expect(shown()).toEqual(['Two']);
+  });
+
+  it('starts paused under prefers-reduced-motion, and plays if asked', () => {
+    preferReducedMotion();
+    render(<TickerTape items={['One', 'Two']} />);
+    wait(HOLD * 2);
+    expect(shown()).toEqual(['One']);
+    fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+    wait(HOLD);
+    expect(shown()).toEqual(['Two']);
+  });
+
+  it('starts paused when defaultPaused', () => {
+    render(<TickerTape items={['One', 'Two']} defaultPaused />);
+    wait(HOLD * 2);
+    expect(shown()).toEqual(['One']);
+  });
+
+  it('has nothing to control with one item, and keeps an item when the list shrinks', () => {
+    const { rerender } = render(<TickerTape items={['One', 'Two', 'Three']} />);
+    wait(HOLD);
+    wait(HOLD);
+    expect(shown()).toEqual(['Three']);
+    rerender(<TickerTape items={['One']} />);
+    expect(shown()).toEqual(['One']);
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('is a region named by its title, with the addon docked', () => {
+    render(<TickerTape title="Service news" items={['One']} endAddon={<span>Dock</span>} />);
+    expect(screen.getByRole('region', { name: 'Service news' }).textContent).toContain('Dock');
+  });
+
+  it('is fixed to the top when sticky', () => {
+    const { container } = render(<TickerTape items={['One']} sticky />);
     expect(container.firstElementChild?.className).toContain('fixed');
-    expect(container.firstElementChild?.className).toContain('top-0');
   });
 
-  it('handles mouse enter and leave without resetting', () => {
-    const { container } = render(
-      <TickerTape items={['HOVER TEST']} />,
-    );
-    const root = container.firstElementChild!;
-    fireEvent.mouseEnter(root);
-    fireEvent.mouseLeave(root);
-  });
-
-  it('does not request animation frames when paused=true', () => {
-    const rafSpy = vi.spyOn(window, 'requestAnimationFrame');
-    render(<TickerTape items={['PAUSED']} paused />);
-    expect(rafSpy).not.toHaveBeenCalled();
-    rafSpy.mockRestore();
-  });
-
-  it('does not request animation frames under prefers-reduced-motion', () => {
-    const original = window.matchMedia;
-    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-      matches: query.includes('prefers-reduced-motion'),
-      media: query,
-      onchange: null,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }));
-
-    try {
-      const rafSpy = vi.spyOn(window, 'requestAnimationFrame');
-      render(<TickerTape items={['REDUCED']} />);
-      expect(rafSpy).not.toHaveBeenCalled();
-      rafSpy.mockRestore();
-    } finally {
-      window.matchMedia = original;
-    }
+  it('renders on the server', () => {
+    expect(renderToString(<TickerTape items={['One', 'Two']} />)).toContain('One');
   });
 
   it('emits no palette-pinned class', () => {
-    const FORBIDDEN =
-      /brutalist-|--color-white|--border-color|zinc-|-red-\d|bg-black|text-white|border-white/;
-    const { container } = render(
-      <TickerTape
-        title="Audit"
-        items={['ALPHA', 'BETA']}
-        endAddon={<span>End</span>}
-      />,
-    );
-
+    const FORBIDDEN = /brutalist-|--color-white|--border-color|zinc-|-red-\d|bg-black|text-white|border-white/;
+    const { container } = render(<TickerTape title="Audit" items={['One', 'Two']} endAddon={<span>End</span>} />);
     for (const node of container.querySelectorAll<HTMLElement>('*')) {
-      const cls = typeof node.className === 'string' ? node.className : (node.getAttribute('class') ?? '');
-      expect(cls, `${node.tagName} pins a palette entry`).not.toMatch(
-        FORBIDDEN,
-      );
+      expect(node.getAttribute('class') ?? '', `${node.tagName} pins a palette entry`).not.toMatch(FORBIDDEN);
     }
   });
 });

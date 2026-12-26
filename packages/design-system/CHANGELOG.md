@@ -11,6 +11,12 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**`TickerTape` shows one item at a time** in place of a scrolling line, with pause and next buttons. What to do:
+- Delete `pixelsPerSecond`, `brakeDuration`, `spoolDuration` and `onVelocityChange`: there is no velocity.
+- Rename `paused` to `defaultPaused`. The reader can press play.
+- `title` defaults to `Latest`. The tape no longer draws `>` or `/`, so write items in sentence case.
+- `endAddon` is not drawn where the tape is under 56rem wide.
+
 **The focus ring's colour is a setting.** Set `--ds-focus-color` on an element or a container; unset, it is `accent.primary` as before. `ErrorSummary` uses it: a focused summary has one red edge, not a blue ring round a red border. Nothing to do.
 
 **Code has its own colours.** `syntax` (`keyword`, `string`, `constant`, `function`, `type`, `comment`, `punctuation`) and `codeGround` are new: `--ds-syntax-*`, `--ds-code-ground`, `text-syntax-*` and `bg-code-ground`. Point your highlighter's theme at them instead of at `accent` and `intent`. `CodeBlock` draws on `codeGround`, which is recessed on `midnight` and white on `sketch`. A `LevelDefinition` of your own needs `syntax`, `syntaxHue` and `codeGround`.
