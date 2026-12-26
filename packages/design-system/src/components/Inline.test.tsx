@@ -67,12 +67,12 @@ describe('Inline', () => {
   });
 
   it("keeps the field offset in step with the field's label line", () => {
-    // The offset is the label's line (`text-xs`, 4/3 of the caption size) and the frame's gap
+    // The offset is the label's line (`type-label`, its size and leading) and the frame's gap
     // (`gap-1.5`, 0.375rem). If either changes, the offset must.
     const frame = readFileSync(resolve(process.cwd(), 'src/components/fieldFrame.tsx'), 'utf8');
-    expect(frame).toContain("root: 'flex w-full flex-col gap-1.5 font-sans'");
-    expect(frame).toMatch(/label: 'text-xs /);
-    expect(FIELD_LABEL_OFFSET).toBe('calc(var(--ds-type-caption)*4/3+0.375rem)');
+    expect(frame).toContain("root: 'flex w-full flex-col gap-1.5'");
+    expect(frame).toMatch(/label: 'type-label /);
+    expect(FIELD_LABEL_OFFSET).toBe('calc(var(--ds-role-label-size,0.8125rem)*var(--ds-role-label-leading,1.4)+0.375rem)');
   });
 
   it('renders the element asked for, passes props through, and writes no weight', () => {

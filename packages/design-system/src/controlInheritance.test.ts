@@ -56,11 +56,11 @@ describe('the inherited control step', () => {
   });
 
   it('compiles the arbitrary classes the composition layer writes', async () => {
-    const field = '[&>:not(:has([data-slot=field-label]))]:mt-[calc(var(--ds-type-caption)*4/3+0.375rem)]';
+    const field = '[&>:not(:has([data-slot=field-label]))]:mt-[calc(var(--ds-role-label-size,0.8125rem)*var(--ds-role-label-leading,1.4)+0.375rem)]';
     const preset = 'px-[max(0.5rem,calc(var(--ds-control-inset)-0.25rem))]';
     const css = await build([field, preset]);
     expect(css).toContain(':not(:has([data-slot=field-label]))');
-    expect(css).toContain('margin-top: calc(var(--ds-type-caption) * 4 / 3 + 0.375rem)');
+    expect(css).toContain('margin-top: calc(var(--ds-role-label-size,0.8125rem) * var(--ds-role-label-leading,1.4) + 0.375rem)');
     expect(css).toContain('max(0.5rem, calc(var(--ds-control-inset) - 0.25rem))');
   });
 

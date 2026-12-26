@@ -54,7 +54,7 @@ describe('Fieldset', () => {
 
     const legend = screen.getByTestId('legend');
     expect(legend.className).toContain('mb-2');
-    expect(legend.className).toContain('uppercase');
+    expect(legend.className).toContain('type-stamp');
   });
 
   it('describes the group with its helper text', () => {

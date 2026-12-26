@@ -72,7 +72,7 @@ const inline = recipe({
       center: 'items-center',
       baseline: 'items-baseline',
       // Spelled out for Tailwind: `FIELD_LABEL_OFFSET`, a field's label line.
-      field: 'items-start [&>:not(:has([data-slot=field-label]))]:mt-[calc(var(--ds-type-caption)*4/3+0.375rem)]',
+      field: 'items-start [&>:not(:has([data-slot=field-label]))]:mt-[calc(var(--ds-role-label-size,0.8125rem)*var(--ds-role-label-leading,1.4)+0.375rem)]',
       start: 'items-start',
       end: 'items-end',
       stretch: 'items-stretch',
