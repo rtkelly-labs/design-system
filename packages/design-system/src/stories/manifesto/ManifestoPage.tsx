@@ -69,7 +69,7 @@ export function ManifestoPage({ children }: { children: ReactNode }) {
 }
 
 /**
- * A specimen block: the bracketed label and the caption that frame one story.
+ * A specimen block: the label and the caption that frame one story.
  *
  * `not-prose` is load-bearing. Everything inside is chrome and rendered
  * components, and the typography plugin's selectors all exclude this class —

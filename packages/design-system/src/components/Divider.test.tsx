@@ -27,7 +27,7 @@ describe('Divider', () => {
     const { container } = render(<Divider />);
     const rule = container.querySelector('[data-slot="divider"]')!;
     expect(rule.textContent).toBe('');
-    expect(rule.className).toContain('border-t');
+    expect(rule.className.split(/\s+/)).toContain('border-t');
   });
 
   it('is decoration', () => {

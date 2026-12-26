@@ -21,7 +21,7 @@ export default meta;
 type Story = StoryObj<typeof Hero>;
 
 /**
- * The product-launch hero: an eyebrow badge, the bracketed headline, a line
+ * The product-launch hero: an eyebrow badge, the headline, a line
  * under it and two calls to action, all centred. The story
  * `tests/visual.spec.ts` asserts.
  */

@@ -54,7 +54,7 @@ export const Panel: Story = {
 
 /**
  * `variant="card"` — a filename bar across the top, then title, description and
- * a trailing `[ Learn More → ]` when `href` is set. It carries its own width
+ * a trailing `Learn more →` when `href` is set. It carries its own width
  * and float classes, so it belongs in a card grid rather than standing alone in
  * a layout you control.
  */

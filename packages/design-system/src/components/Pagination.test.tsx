@@ -81,7 +81,9 @@ describe('Pagination', () => {
     render(<Pagination totalPages={20} currentPage={7} onPageChange={() => {}} />);
     const [current, other] = ['Page 7', 'Page 8'].map((name) => screen.getByRole('button', { name }));
     expect(current!.className).toContain('bg-accent-secondary');
-    expect(current!.className).toContain('translate-y-1');
+    expect(current!.textContent).toBe('7');
+    expect(other!.textContent).toBe('8');
+    expect(current!.className.split(/\s+/)).toContain('translate-y-1');
     expect(other!.className).not.toContain('bg-accent-secondary');
   });
 

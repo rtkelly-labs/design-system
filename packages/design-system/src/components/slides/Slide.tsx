@@ -67,7 +67,7 @@ export const Slide: React.FC<SlideProps> = ({
               margin: 0,
             }}
           >
-            {`[\u00a0${title}\u00a0]`}
+            {title}
           </h2>
           {subtitle && (
             <p
@@ -103,7 +103,7 @@ export const Slide: React.FC<SlideProps> = ({
           color: 'var(--slide-accent, var(--ds-accent-primary))',
         }}
       >
-        <span>// BRUTALIST PRESENTATION ENGINE //</span>
+        <span>BRUTALIST PRESENTATION ENGINE</span>
         <span>RYANKELLY.DEV</span>
       </div>
     </div>
