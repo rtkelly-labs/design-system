@@ -480,26 +480,26 @@
    The ladder
    ========================================================================== */
 
-/* Midnight — Levelled colour on lifted indigo. The dark half of the pair. */
+/* Midnight — Coloured chalk on slate. The dark half of the pair. */
 :root, [data-theme="midnight"] {
   color-scheme: dark;
   --ds-ink-weight: 400;
 
-  --ds-surface-base: #12121f;
-  --ds-surface-raised: #252531;
-  --ds-surface-sunken: #0b0b15;
-  --ds-surface-overlay: rgba(11, 11, 21, 0.82);
+  --ds-surface-base: #1e2428;
+  --ds-surface-raised: #2a3237;
+  --ds-surface-sunken: #171c20;
+  --ds-surface-overlay: rgba(23, 28, 32, 0.82);
   --ds-text-primary: #e4e4e7;
   --ds-text-secondary: #b9b9bf;
-  --ds-text-muted: #929299;
-  --ds-text-inverse: #12121f;
-  --ds-border-strong: #7d7d84;
-  --ds-border-default: #6f6f77;
-  --ds-border-subtle: #3e3e49;
+  --ds-text-muted: #9a9aa1;
+  --ds-text-inverse: #1e2428;
+  --ds-border-strong: #818c92;
+  --ds-border-default: #737e84;
+  --ds-border-subtle: #414b51;
   --ds-accent-primary: #38c8e0;
   --ds-accent-secondary: #b9a6ff;
   --ds-accent-tertiary: #ee92ea;
-  --ds-accent-quiet: #8b8ba3;
+  --ds-accent-quiet: #9999b0;
   --ds-intent-info: #38c8e0;
   --ds-intent-success: #68da78;
   --ds-intent-warning: #dcb548;
@@ -507,13 +507,13 @@
   --ds-delta-added: #68da78;
   --ds-delta-removed: #ff8585;
   --ds-delta-moved: #b9a6ff;
-  --ds-delta-ground-added: #0f2a17;
-  --ds-delta-ground-removed: #2e1020;
-  --ds-delta-ground-hunk: #1c1c38;
+  --ds-delta-ground-added: #17321f;
+  --ds-delta-ground-removed: #3a2329;
+  --ds-delta-ground-hunk: #26303f;
   --ds-status-ground-warning: #dcb548;
   --ds-status-ground-danger: #ff8585;
-  --ds-status-ink-warning: #12121f;
-  --ds-status-ink-danger: #12121f;
+  --ds-status-ink-warning: #1e2428;
+  --ds-status-ink-danger: #1e2428;
   --ds-palette-red: #ff8585;
   --ds-palette-orange: #ff8c00;
   --ds-palette-yellow: #dcb548;
@@ -523,7 +523,7 @@
   --ds-palette-blue: #38bdf8;
   --ds-palette-violet: #b9a6ff;
   --ds-palette-magenta: #ee92ea;
-  --ds-palette-pink: #fa69af;
+  --ds-palette-pink: #fd81bc;
   --ds-palette-bright-red: #ff939b;
   --ds-palette-bright-orange: #ffba85;
   --ds-palette-bright-yellow: #ffeaab;
@@ -534,7 +534,7 @@
   --ds-palette-bright-violet: #ddd4ff;
   --ds-palette-bright-magenta: #ff88fd;
   --ds-palette-bright-pink: #ff8ebe;
-  --ds-shadow-color: #040408;
+  --ds-shadow-color: #0a0d0f;
   --ds-polarity: dark;
 
   --color-surface-base: var(--ds-surface-base);

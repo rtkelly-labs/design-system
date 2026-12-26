@@ -42,7 +42,7 @@ When constructing a screen or report:
 
 Do not treat themes as an inverted "light and dark" switch. Neither theme is derived from the other:
 
-* **`midnight` (Dark Default):** Neon accents on deep slate/blue-black ground (`#0a0a1a`). High-chroma technical accents (Teal, Cyan, Pink).
+* **`midnight` (Dark Default):** Coloured chalk on a slate ground (`#1e2428`). Levelled accents (Cyan, Violet, Magenta).
 * **`sketch` (Warm Paper Light):** Deep graphite ink on warm architectural drafting paper (`#f5f3ec`). Pen-colored accents (India ink, 2H pencil, technical ochre).
 
 ---
@@ -70,7 +70,7 @@ Do not treat themes as an inverted "light and dark" switch. Neither theme is der
 * ❌ **DON'T** use emoji as section markers or bullet icons. Use ASCII glyphs (`>`, `✓`, `•`) or the form itself.
 * ❌ **DON'T** bracket every heading or set dashboards in small mono labels. A bracket on every heading is noise, and the page reads as a costume.
 * ❌ **DON'T** hardcode arbitrary Tailwind color classes (`bg-blue-500`, `text-purple-400`). Use semantic role tokens (`bg-surface-raised`, `text-accent-primary`).
-* ✅ **DO** verify designs in both `midnight` (neon on dark slate) and `sketch` (ink on warm paper).
+* ✅ **DO** verify designs in both `midnight` (chalk on slate) and `sketch` (ink on warm paper).
 * ✅ **DO** keep information density compact, structured, and legible for developer workflows.
 * ✅ **DO** ensure high contrast: all text-to-ground pairs must clear WCAG AA (4.5:1) floor minimums.
 * ❌ **DON'T** animate with glides, fades, shimmer or easing on a loop. A loop steps, like a cursor.

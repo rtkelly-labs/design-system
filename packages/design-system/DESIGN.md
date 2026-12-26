@@ -35,7 +35,7 @@ There are exactly two, and **neither is derived from the other** — see
 
 | Level | `data-theme` | Character |
 |---|---|---|
-| **Midnight** | `midnight` | Levelled colour on lifted indigo `#12121f`: one lightness band, so hue carries the meaning. The dark half of the pair. |
+| **Midnight** | `midnight` | Coloured chalk on slate `#1e2428`: one lightness band, so hue carries the meaning. The dark half of the pair. |
 | **Sketch** | `sketch` | Warm paper `#f5f3ec`, graphite ink, pen-coloured accents. Not the dark theme lightened; a different drawing. |
 
 The levels are deliberately **not** named `dark` and `light`. `midnight` names a ground and
@@ -114,7 +114,7 @@ component**.
 | `blue` | `#38bdf8` | `#8cd7ff` | `#1450d7` | `#004e6d` | 233° | Information. A sky blue at 233 degrees by heritage rather than a true blue.
 | `violet` | `#b9a6ff` | `#ddd4ff` | `#7d00f4` | `#6000bd` | 295° | Added by this work — no canonical violet existed. Fills ANSI magenta-adjacent space.
 | `magenta` | `#ee92ea` | `#ff88fd` | `#a300ad` | `#7f0080` | 328° | ANSI magenta, which no Role previously reached.
-| `pink` | `#fa69af` | `#ff8ebe` | `#b4006c` | `#8a0052` | 354° | Brand. Emphasis, and the neon-terminal signature.
+| `pink` | `#fd81bc` | `#ff8ebe` | `#b4006c` | `#8a0052` | 354° | Brand. Emphasis, and the neon-terminal signature.
 Ten is the **ceiling**, not a comfortable middle: the tightest pair already sits at ΔE 0.049,
 and an eleventh candidate was dropped during derivation for landing 13° from the measured blue
 at ΔE 0.024. Adding one means re-running the separation gate, not just extending the list.
@@ -316,9 +316,9 @@ whole frames because a fractional frame lands a render mid-transition. See
 **The contrast floor is Medium-keyed too**, which is the part most easily got wrong: colour
 values do not vary by Medium, but the floors they must clear do. `pnpm check:contrast` defaults
 to the web floors; `--medium=video` and `--medium=graphic` enforce the stricter 7:1 frame floors
-and report **43 of 300 pairs below minimum**. That is deliberate, not a regression — no video or
+and report **51 of 300 pairs below minimum**. That is deliberate, not a regression — no video or
 graphic artifact is emitted yet, and only the `web` run gates CI. If palette values ever move,
-those 43 are the number that moves first.
+those 51 are the number that moves first.
 
 ## 8. Motion
 

@@ -24,7 +24,7 @@ Storybook toolbar, the walkthrough matrix, and the contrast gate.
 
 | Level | Polarity | Ground | For |
 |---|---|---|---|
-| `midnight` | dark | `#12121f` | Levelled colour on lifted indigo — the dark half of the pair |
+| `midnight` | dark | `#1e2428` | Coloured chalk on slate — the dark half of the pair |
 | `sketch` | light | `#f5f3ec` | Warm paper and pen ink |
 
 The ladder ran to four rungs — `midnight`, `dim`, `bright`, `white` — until `0.5.0`. The

@@ -60,7 +60,7 @@ const files = {
     import { BACKGROUNDS } from './registry';
     import { svgMarks } from './svgPen';
     import { sceneOptions } from './types';
-    const roles = { from: '#38c8e0', to: '#38c8e0', ground: '#12121f', ceiling: 1 };
+    const roles = { from: '#38c8e0', to: '#38c8e0', ground: '#1e2428', ceiling: 1 };
     let count;
     window.start = (name, how) => {
       const background = BACKGROUNDS.find((b) => b.name === name);
