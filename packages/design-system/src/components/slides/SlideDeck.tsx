@@ -406,7 +406,7 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
               marginBottom: '0.5rem',
             }}
           >
-            [ Speaker notes ]
+            Speaker notes
           </div>
           {currentNotes ?? 'No notes on this slide.'}
         </div>

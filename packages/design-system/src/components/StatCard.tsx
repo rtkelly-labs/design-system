@@ -66,7 +66,7 @@ export function StatCard({
     >
       <div data-slot="statcard-header" className="flex justify-between items-start mb-2">
         <span data-slot="statcard-label" data-shape="label" className={cn('font-mono text-xs font-bold text-balance text-content-muted', shapeClass('label'))}>
-          [ {title} ]
+          {title}
         </span>
         {Icon && <Icon className={cn('h-6 w-6', accentTextClass(accent))} />}
       </div>
@@ -85,7 +85,7 @@ export function StatCard({
       </div>
       {subtitle && (
         <p data-slot="statcard-detail" data-shape="phrase" className={cn('font-mono text-xs text-content-muted mt-2', shapeClass('phrase'))}>
-          &gt; {subtitle}
+          {subtitle}
         </p>
       )}
     </div>

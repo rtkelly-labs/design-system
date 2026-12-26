@@ -78,7 +78,7 @@ export const Slide: React.FC<SlideProps> = ({
                 marginTop: '0.5rem',
               }}
             >
-              &gt; {subtitle}
+              {subtitle}
             </p>
           )}
         </div>

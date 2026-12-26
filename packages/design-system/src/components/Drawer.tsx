@@ -182,7 +182,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
               <Dialog.Title
                 data-slot="drawer-title"
                 className={slots.title()}
-                render={<h3>[ {title} ]</h3>}
+                render={<h3>{title}</h3>}
               />
               <Dialog.Close
                 data-slot="drawer-close"
@@ -199,7 +199,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
 
             <div data-slot="drawer-footer" data-control-size="sm" className={slots.footer()}>
               {footer || (
-                <Button onClick={onClose} bracketed>
+                <Button onClick={onClose}>
                   Close
                 </Button>
               )}

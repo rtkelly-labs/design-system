@@ -461,7 +461,7 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function Log
           </div>
         ) : null}
         {rows.length === 0 ? (
-          <p data-slot="log-viewer-empty" className={styles.empty()}>&gt; {empty}</p>
+          <p data-slot="log-viewer-empty" className={styles.empty()}>{empty}</p>
         ) : (
           <div role="list" className={styles.list()}>
             {virtual ? (

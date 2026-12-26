@@ -18,7 +18,7 @@ export interface DocsNavItem {
 }
 
 export interface DocsHeaderProps {
-  /** Brand text, rendered bracketed and uppercased. */
+  /** Brand text, rendered in capitals. */
   title: string;
   /** Href the brand links to. Defaults to the site root. */
   titleHref?: string;
@@ -117,7 +117,7 @@ export function DocsHeader({
 
         <DocsLink href={titleHref} className="docs-header-brand">
           {Icon && <Icon className="docs-header-brand-icon" />}
-          <span>[ {title.toUpperCase()} ]</span>
+          <span>{title.toUpperCase()}</span>
         </DocsLink>
       </div>
 

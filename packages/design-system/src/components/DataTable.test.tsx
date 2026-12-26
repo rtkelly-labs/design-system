@@ -52,7 +52,7 @@ describe('DataTable', () => {
       />,
     );
 
-    expect(screen.getByText('> Nothing in the registry.')).toBeDefined();
+    expect(screen.getByText('Nothing in the registry.')).toBeDefined();
   });
 
   it('sorts rows when clicking sortable column header', () => {

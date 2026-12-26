@@ -5,10 +5,10 @@ import { StatCard } from './StatCard';
 const card = (className: string) => className.split(/\s+/);
 
 describe('StatCard', () => {
-  it('renders the title bracketed and the value plainly', () => {
+  it('renders the title and the value plainly', () => {
     render(<StatCard title="Revenue" value="$4,280" />);
 
-    expect(screen.getByText('[ Revenue ]')).toBeDefined();
+    expect(screen.getByText('Revenue')).toBeDefined();
     expect(screen.getByText('$4,280')).toBeDefined();
   });
 
@@ -24,10 +24,10 @@ describe('StatCard', () => {
     expect(container.querySelector('p')).toBeNull();
   });
 
-  it('renders the subtitle with a prompt marker', () => {
+  it('renders the subtitle', () => {
     render(<StatCard title="Users" value={1} subtitle="since Tuesday" />);
 
-    expect(screen.getByText('> since Tuesday')).toBeDefined();
+    expect(screen.getByText('since Tuesday')).toBeDefined();
   });
 
   it('renders an icon when supplied, and passes it a className', () => {

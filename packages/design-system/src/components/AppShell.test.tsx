@@ -225,7 +225,7 @@ describe('AppShell', () => {
         </div>,
       );
       fireEvent.click(screen.getByRole('button', { name: 'Open navigation' }));
-      const drawer = await screen.findByRole('dialog', { name: '[ Workspace ]' });
+      const drawer = await screen.findByRole('dialog', { name: 'Workspace' });
       await waitFor(() =>
         expect(drawer.querySelector('[data-slot="app-sidebar-drawer-content"]')?.getAttribute('data-weight')).toBe('strong'),
       );
@@ -237,7 +237,7 @@ describe('AppShell', () => {
       toggle.focus();
       fireEvent.click(toggle);
 
-      const drawer = await screen.findByRole('dialog', { name: '[ Workspace ]' });
+      const drawer = await screen.findByRole('dialog', { name: 'Workspace' });
       expect(drawer.getAttribute('data-placement')).toBe('left');
       await waitFor(() => expect(drawer.contains(document.activeElement)).toBe(true));
       expect(toggle.getAttribute('aria-expanded')).toBe('true');

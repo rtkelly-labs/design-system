@@ -21,8 +21,8 @@ an element rather than blurring under it. 2px drawn borders. High-chroma accents
 near-black ground, or ink on warm paper. It should read as a CRT and a drafting table, not as a
 SaaS dashboard.
 
-The form carries the identity. Monospace and bracketed labels are the loudest marks the
-system has, so they are spent rarely and big (§7's type budget).
+The form carries the identity, not terminal marks. Components draw no brackets, `>` prompts or
+`//` rules, and monospace is spent rarely and big (§7's type budget).
 
 **What it is not:** soft shadows, gradients, rounded cards, Inter-on-white, an indigo accent,
 glassmorphism, emoji as section markers. If a generated design drifts toward any of those, it
@@ -291,11 +291,12 @@ fails first, because they are mostly small, dense, scanned text.
 | **Mono** (IBM Plex Mono) | Large and bold: stat values, a hero label, step numbers. And real code, paths, hashes and commands, inline or in blocks | running text, captions, table cells, kickers, form controls, anything small and dense |
 | **Pixel** (VT323) | A single decorative mark on a neon surface | anything that has to be read |
 
-**Brackets are a budget of one or two per page.** The page or app title, and at most the one
-primary action. Never section headings, table headers, tags, badges or nav items: a bracket on
-every heading is no longer a mark, it is noise, and the page reads as a costume.
+**No terminal marks.** Components do not draw `[ ]`, `>` or `//` round their own text. The marks
+were the voice of a terminal, and once capitals and heavy frames went they read as a costume.
+`bracketed` and `BracketText` remain for a page whose subject is a terminal, and are off by
+default.
 
-When a design feels too plain without them, the fix is the form — a heavier border, an offset
+When a design feels too plain, the fix is the form — a heavier border, an offset
 shadow in the section's accent, a sunken well — not another bracket or another mono label.
 
 **Geometry and time are the second axis, and they are declared.** A Level varies colour and is
@@ -329,7 +330,7 @@ one reads as wrong in exactly the way a rounded corner does.
 |---|---|
 | Zero radius, nothing blurred | **Steps, it does not glide.** A loop advances in discrete steps, as a cursor jumps cell to cell or a pen moves point to point. An eased or continuous loop is the soft shadow of time. |
 | Edges are drawn, not implied | **The moving part is a drawn mark**: a lit cell, an inked side, a hatched quarter. Never a gradient sweep, a shimmer or a cross-fade. |
-| Mono and brackets are spent rarely | **Motion is a budget: one live mark per region.** A group header, a working line, a pending button. Rows in it hold their first frame still, and their elapsed time is what moves. |
+| Mono is spent rarely | **Motion is a budget: one live mark per region.** A group header, a working line, a pending button. Rows in it hold their first frame still, and their elapsed time is what moves. |
 | Offsets sit beside, not under | **Motion moves the mark, never the layout.** An animated mark has a fixed box, and nothing beside it shifts by a pixel. |
 | Two themes, each drawn on its own | **One clock, two drawings.** The box, the steps and the period belong to the Medium and are the same on both Levels. Only how a step is drawn belongs to the Level ([`docs/adr/0007`](./docs/adr/0007-drawing-varies-by-level.md)). |
 | Contrast is arithmetic | **Time is declared.** A period is a whole multiple of the Medium's `considered`, and a component takes `now` as a prop rather than reading the clock, so a story, a snapshot or a video frame is a function of its inputs. |
@@ -398,7 +399,7 @@ every view.
 ## 10. Voice
 
 Terse. Technical. Lowercase in code contexts, `UPPERCASE_SNAKE` for the rare terminal-flavoured
-label. Plain section headings; brackets are spent per §7. No exclamation marks, no marketing
+label. Plain section headings; no brackets (§7). No exclamation marks, no marketing
 adjectives, no "seamlessly" or "effortlessly". A control says exactly what happens: `PUBLISH`, then `PUBLISHED`.
 
 ## 11. If you are an agent building something on this brand
@@ -407,8 +408,8 @@ adjectives, no "seamlessly" or "effortlessly". A control says exactly what happe
 2. Address Roles. If you find yourself writing a hue name in a component, stop.
 3. Zero radius, 2px borders. Hard offset shadows on the few strong things only: quiet is the
    default (§6, emphasis is a budget).
-4. Set text in Barlow. Monospace only large and bold, or for real code; brackets on one or two
-   marks per page at most. If a dashboard is mostly mono labels in brackets, it is wrong.
+4. Set text in Barlow. Monospace only large and bold, or for real code. No brackets, `>` or `//`
+   round labels. If a dashboard is mostly mono labels, it is wrong.
 5. Both themes, always. Test `sketch`; it is the one that breaks.
 6. Never use pure black as a page ground. `surface.base` is `#121316` on dark, and the darkest
    declared value anywhere is `#0c0d0f`.

@@ -80,7 +80,7 @@ const currentPageClasses = cn(
  * and at most two ellipses — seven slots once there are more than seven pages,
  * whatever the current page, so the strip never changes width as the reader
  * clicks along it. Below the `md` breakpoint the list gives way to the
- * `[ 7 / 20 ]` status rather than wrapping onto a second line.
+ * `7 / 20` status rather than wrapping onto a second line.
  *
  * At the ends PREV and NEXT stay in place and in the tab order, announced as
  * unavailable with `aria-disabled` rather than vanishing from it with `disabled`.
@@ -144,15 +144,7 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
   const renderPage = (page: number): ReactNode => {
     const isCurrent = page === current;
     const label = `Page ${page}`;
-    const text = isCurrent ? (
-      <>
-        <span aria-hidden="true">[</span>
-        {page}
-        <span aria-hidden="true">]</span>
-      </>
-    ) : (
-      page
-    );
+    const text = page;
     const className = isCurrent ? currentPageClasses : pageClasses;
 
     if (getPageHref) {
@@ -193,10 +185,10 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
           when it still runs out NEXT wraps under the row rather than past the container's edge. */}
       <nav data-slot="pagination-nav" className="flex flex-wrap justify-between items-center gap-x-2 gap-y-2 md:gap-x-4 font-mono" aria-label="Pagination Navigation">
         {hasPrev
-          ? renderEnd(prevPageNum, 'prev', 'Previous Page', <>&lt;&lt; Prev</>, 'bg-accent-primary')
-          : renderDisabledEnd('Previous Page', <>&lt;&lt; Prev</>)}
+          ? renderEnd(prevPageNum, 'prev', 'Previous Page', 'Previous', 'bg-accent-primary')
+          : renderDisabledEnd('Previous Page', 'Previous')}
         <span data-slot="pagination-status" className="inline-flex h-control items-center text-control md:hidden whitespace-nowrap text-content-primary font-bold border-2 border-edge-strong px-control-sm bg-surface-base">
-          [ {current} / {totalPages} ]
+          {current} / {totalPages}
         </span>
         <ul data-slot="pagination-list" className="hidden md:flex items-center gap-3">
           {items.map((item) =>
@@ -210,8 +202,8 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
           )}
         </ul>
         {hasNext
-          ? renderEnd(nextPageNum, 'next', 'Next Page', <>Next &gt;&gt;</>, 'bg-accent-tertiary')
-          : renderDisabledEnd('Next Page', <>Next &gt;&gt;</>)}
+          ? renderEnd(nextPageNum, 'next', 'Next Page', 'Next', 'bg-accent-tertiary')
+          : renderDisabledEnd('Next Page', 'Next')}
       </nav>
     </div>
   );

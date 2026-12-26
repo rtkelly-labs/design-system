@@ -184,7 +184,7 @@ describe('Select — the listbox', () => {
     await open();
 
     expect(screen.queryAllByRole('option')).toHaveLength(0);
-    expect(screen.getByText('> No options')).toBeDefined();
+    expect(screen.getByText('No options')).toBeDefined();
   });
 });
 
@@ -282,11 +282,11 @@ describe('Select — keyboard', () => {
 describe('Select — the field contract', () => {
   it('shows helper text, then replaces it with the error', () => {
     const { rerender } = render(<Region helperText="Where the cluster runs" />);
-    expect(screen.getByText('> Where the cluster runs')).toBeDefined();
+    expect(screen.getByText('Where the cluster runs')).toBeDefined();
 
     rerender(<Region helperText="Where the cluster runs" error="Pick a region" />);
-    expect(screen.getByText('> Pick a region')).toBeDefined();
-    expect(screen.queryByText('> Where the cluster runs')).toBeNull();
+    expect(screen.getByText('Pick a region')).toBeDefined();
+    expect(screen.queryByText('Where the cluster runs')).toBeNull();
   });
 
   it('marks the trigger invalid and describes it with the error', () => {
@@ -294,7 +294,7 @@ describe('Select — the field contract', () => {
 
     expect(trigger().getAttribute('aria-invalid')).toBe('true');
     const describedBy = (trigger().getAttribute('aria-describedby') ?? '').split(' ');
-    expect(describedBy.map((id) => document.getElementById(id)?.textContent)).toContain('> Pick a region');
+    expect(describedBy.map((id) => document.getElementById(id)?.textContent)).toContain('Pick a region');
     expect(trigger().className).toContain('border-intent-danger');
   });
 

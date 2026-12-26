@@ -189,7 +189,7 @@ export const PullRequestPage = React.forwardRef<HTMLElement, PullRequestPageProp
     <main ref={ref} data-slot="pull-request-page" {...rest} className={cn('mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 font-sans text-content-primary sm:px-6', className)}>
       <header className="flex flex-col gap-3 border-b strong:border-b-4 border-edge-default strong:border-edge-strong">
         <p className="m-0 font-mono text-xs font-bold uppercase tracking-widest text-content-muted">
-          [ {pr.repository} · pull request #{pr.number} ]
+          {pr.repository} · pull request #{pr.number}
         </p>
         <h1 className="m-0 font-display text-2xl font-bold leading-tight sm:text-3xl">
           {pr.title} <span className="font-normal text-content-muted">#{pr.number}</span>

@@ -29,7 +29,7 @@ export const TLDR: React.FC<TLDRProps> = ({ children }) => {
             color: 'var(--ds-accent-secondary)',
           }}
         >
-          [ TL;DR ]
+          TL;DR
         </span>
       </div>
       {/* In an article its paragraphs have margins, which the box's padding is instead of. */}

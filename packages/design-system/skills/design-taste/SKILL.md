@@ -74,7 +74,7 @@ Good general guidance is written for landing pages and soft interfaces. Here:
 | Generous whitespace | Dense and scanned. Space separates groups, it does not decorate |
 | A strong photograph as anchor | The anchor is the data, or type at display size |
 | Two or three entrance animations | One live mark to a region, stepping. A panel may slide in once |
-| Small mono or bracketed kickers | Barlow. Brackets at most twice to a page |
+| Small mono or bracketed kickers | Barlow, no brackets |
 
 When this file and `DESIGN.md` disagree, `DESIGN.md` wins.
 

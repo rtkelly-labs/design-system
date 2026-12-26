@@ -23,6 +23,13 @@ describe('Divider', () => {
     expect(container.querySelector('[data-slot="divider-fill"]')).toBeNull();
   });
 
+  it('draws a line unless asked for characters', () => {
+    const { container } = render(<Divider />);
+    const rule = container.querySelector('[data-slot="divider"]')!;
+    expect(rule.textContent).toBe('');
+    expect(rule.className).toContain('border-t');
+  });
+
   it('is decoration', () => {
     const { container } = render(<Divider />);
     expect(container.querySelector('[data-slot="divider"]')!.getAttribute('aria-hidden')).toBe('true');

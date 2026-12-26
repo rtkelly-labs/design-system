@@ -3,7 +3,7 @@ import { Calendar, Clock, User, Tag as TagIcon } from 'lucide-react';
 import { PageTitle } from '../PageTitle';
 import { Card } from '../Card';
 import { Badge } from '../Badge';
-import { AsciiDivider } from '../AsciiDivider';
+import { Divider } from '../Divider';
 import { SiteLink } from '../LinkProvider';
 import { deriveInitials, resolveAuthor } from './author';
 import type { BlogAuthor } from './author';
@@ -11,7 +11,7 @@ import type { BlogAuthor } from './author';
 export type { BlogAuthor } from './author';
 
 export interface BlogPostProps {
-  /** The post's title, set as a bracketed `PageTitle`. */
+  /** The post's title, set as a `PageTitle`. */
   title: string;
   /** A line under the title — the standfirst. Omitted when not supplied. */
   subtitle?: string;
@@ -100,7 +100,7 @@ export const BlogPost: React.FC<BlogPostProps> = ({
     >
       {/* Blog Post Header */}
       <header style={{ marginBottom: '2.5rem' }}>
-        <PageTitle subtitle={subtitle} bracketed>
+        <PageTitle subtitle={subtitle}>
           {title}
         </PageTitle>
 
@@ -159,7 +159,7 @@ export const BlogPost: React.FC<BlogPostProps> = ({
         {children}
       </div>
 
-      <AsciiDivider />
+      <Divider />
 
       {/* Author Bio Footer */}
       {authorCard !== null && authorCard !== false && (

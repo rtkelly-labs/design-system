@@ -25,14 +25,14 @@ describe('Input', () => {
   it('shows helper text when there is no error', () => {
     render(<Input label="Key" helperText="32 characters" />);
 
-    expect(screen.getByText('> 32 characters')).toBeDefined();
+    expect(screen.getByText('32 characters')).toBeDefined();
   });
 
   it('replaces helper text with the error', () => {
     render(<Input label="Key" helperText="32 characters" error="Too short" />);
 
-    expect(screen.getByText('> Too short')).toBeDefined();
-    expect(screen.queryByText('> 32 characters')).toBeNull();
+    expect(screen.getByText('Too short')).toBeDefined();
+    expect(screen.queryByText('32 characters')).toBeNull();
   });
 
   it('marks the border with the danger intent while in error', () => {
@@ -104,7 +104,7 @@ describe('TextArea', () => {
   it('shows the error', () => {
     render(<TextArea label="Notes" error="Required" />);
 
-    expect(screen.getByText('> Required')).toBeDefined();
+    expect(screen.getByText('Required')).toBeDefined();
   });
 
   // Regression: the element `render` returned set its own `id` after Base

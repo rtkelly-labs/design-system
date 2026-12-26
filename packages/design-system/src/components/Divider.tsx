@@ -1,47 +1,15 @@
-'use client';
-
 import type React from 'react';
-import { LEVELS, DEFAULT_LEVEL } from '../theme/levels';
 import type { Polarity } from '../theme/levels';
-import { useOptionalTheme } from './ThemeProvider';
 import { cn } from '../lib/recipe';
 
 /**
- * A rule drawn in characters rather than pixels.
- *
- * The glyph is part of the design, and it is not the same glyph on every level.
- * The dark end of the ladder leans on terminal devices — scanlines, `>`
- * prompts, `//====//` rules. The light end is paper, where the equivalent
- * device is a hand-ruled pencil dash. Same component, same role, different
- * mark.
- *
- * ## Why this exists as its own component
- *
- * That behaviour used to live in the *consumer's* stylesheet, as
- * `.sketch .ascii-divider::after { content: "· ─ ─ ·" }` in the blog, overriding
- * a `::after` in the design system. Three things were wrong with that:
- *
- *   - The design intent — "this rule is drawn differently on paper" — was
- *     stated in a downstream repo, so the system did not actually own its own
- *     divider.
- *   - It keyed off `.sketch`, a level name that no longer exists. Anything
- *     built that way silently stops matching when the ladder changes, because
- *     a selector that matches nothing fails quietly.
- *   - It forced the design system to keep a bare `.ascii-divider` class as a
- *     styling hook purely so a pseudo-element had something to attach to,
- *     which was the last hole in the styling-lives-in-TSX rule.
- *
- * Encoding it here closes all three: the mapping is a `Record<Polarity, …>`, so
- * it is exhaustive by type, and the glyph is real text rather than generated
- * content — which means it is selectable, searchable, and readable by a screen
- * reader if it ever needed to be (it is `aria-hidden`, being decoration).
+ * How the rule is drawn. `rule` is a line: ruled on `midnight`, a pencil dash on `sketch`.
+ * `terminal` and `pencil` are the same two in characters, for a page that is about a terminal.
  */
-
-/** Which mark to draw. `auto` follows the current level's polarity. */
-export type DividerVariant = 'auto' | 'terminal' | 'pencil';
+export type DividerVariant = 'rule' | 'terminal' | 'pencil';
 
 /**
- * The mark each polarity draws.
+ * The mark each polarity draws, in characters.
  *
  * A `Record<Polarity, …>` rather than a conditional, for the same reason the
  * rest of the ladder is: a third polarity would be a compile error here rather
@@ -82,35 +50,38 @@ const FILL_WIDTH: Readonly<Record<Polarity, string>> = {
 /** Enough fill for a 4K-wide container; the width above trims it to the container. */
 const FILL_REPEAT = 400;
 
-const VARIANT_POLARITY: Readonly<Record<Exclude<DividerVariant, 'auto'>, Polarity>> = {
+const VARIANT_POLARITY: Readonly<Record<Exclude<DividerVariant, 'rule'>, Polarity>> = {
   terminal: 'dark',
   pencil: 'light',
 };
 
 export interface DividerProps extends React.HTMLAttributes<HTMLDivElement> {
-  /**
-   * Which mark to draw. Defaults to `auto`, which follows the level's declared
-   * polarity — terminal on `midnight`/`dim`, pencil on `bright`/`white`.
-   */
+  /** How the rule is drawn. A line by default. */
   variant?: DividerVariant;
-  /** An explicit mark, overriding both the variant and the level. */
+  /** An explicit mark, overriding the variant. */
   pattern?: string;
 }
 
+/**
+ * A rule between two parts of a page. It is decoration: it says nothing to a screen reader, and
+ * the headings either side carry the structure.
+ */
 export const Divider: React.FC<DividerProps> = ({
-  variant = 'auto',
+  variant = 'rule',
   pattern,
   className = '',
   ...props
 }) => {
-  // Optional on purpose: a divider must still draw something sensible in a
-  // story with no decorator, or under a consumer that sets `data-theme` on the
-  // document and never mounts a provider.
-  const theme = useOptionalTheme();
-  const polarity =
-    variant === 'auto'
-      ? (theme?.polarity ?? LEVELS[DEFAULT_LEVEL].polarity)
-      : VARIANT_POLARITY[variant];
+  if (variant === 'rule' && pattern == null) {
+    return (
+      <div
+        data-slot="divider"
+        className={cn('my-6 border-t border-edge-default sketch:border-dashed', className)}
+        aria-hidden="true"
+        {...props}
+      />
+    );
+  }
 
   const base = 'font-mono text-accent-primary tracking-[0.2em] select-none my-6 overflow-hidden whitespace-nowrap';
 
@@ -125,6 +96,7 @@ export const Divider: React.FC<DividerProps> = ({
 
   // Clipped, not truncated: an ellipsis on a rule reads as a broken string. The mark is
   // decoration, so `aria-hidden` keeps it out of the accessibility tree.
+  const polarity = VARIANT_POLARITY[variant as Exclude<DividerVariant, 'rule'>];
   const mark = DIVIDER_MARKS[polarity];
   return (
     <div data-slot="divider" className={cn(base, 'flex', className)} aria-hidden="true" {...props}>

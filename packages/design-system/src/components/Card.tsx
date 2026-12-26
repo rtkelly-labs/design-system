@@ -10,7 +10,7 @@ import type { AccentToken, Weight } from '../lib/theme';
  *
  * `panel` is the general container — border, padding, optional accent stripe.
  * `card` is the blog/project card: a filename bar, an optional cover image and
- * a `[ Learn More → ]` footer, carrying its own width and float classes.
+ * a `Learn more →` footer, carrying its own width and float classes.
  */
 export type CardVariant = 'panel' | 'card';
 
@@ -111,7 +111,7 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
  *
  * **`variant="card"`** is the blog/project card — a filename bar across the top
  * reading `some_title.md`, an optional cover image, then title, description and
- * a `[ Learn More → ]` link. It is opinionated on purpose and carries its own
+ * a `Learn more →` link. It is opinionated on purpose and carries its own
  * width and float classes, so it belongs in a card grid rather than as a
  * general-purpose box.
  *
@@ -334,7 +334,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
               }}
               aria-label={`Link to ${title || 'details'}`}
             >
-              [ Learn More &rarr; ]
+              Learn more &rarr;
             </a>
           )}
         </div>

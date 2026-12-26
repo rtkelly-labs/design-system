@@ -125,15 +125,15 @@ describe('Checkbox', () => {
   it('shows helper text, and describes the control with it', () => {
     render(<Checkbox label="Accept terms" helperText="You can withdraw consent later" />);
 
-    expect(screen.getByText('> You can withdraw consent later')).toBeDefined();
+    expect(screen.getByText('You can withdraw consent later')).toBeDefined();
     expect(control().getAttribute('aria-describedby')).toBeTruthy();
   });
 
   it('replaces helper text with the error, and marks the control invalid', () => {
     render(<Checkbox label="Accept terms" helperText="Standing guidance" error="Required to continue" />);
 
-    expect(screen.getByText(/^> /).textContent).toBe('> Required to continue');
-    expect(screen.queryByText('> Standing guidance')).toBeNull();
+    expect(screen.getByText('Required to continue')).toBeDefined();
+    expect(screen.queryByText('Standing guidance')).toBeNull();
     expect(control().hasAttribute('data-invalid')).toBe(true);
   });
 

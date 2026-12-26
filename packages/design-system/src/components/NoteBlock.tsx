@@ -85,7 +85,7 @@ export const NoteBlock: React.FC<NoteBlockProps> = ({
             ...(type === 'warning' ? {} : { color: config.color }),
           }}
         >
-          [ {title || config.defaultTitle} ]
+          {title || config.defaultTitle}
         </span>
       </div>
       {/* In an article its paragraphs have margins, which the box's padding is instead of. */}

@@ -16,7 +16,7 @@ export interface DocPagerProps {
 /**
  * Titled previous/next navigation for the foot of a documentation page.
  *
- * Distinct from {@link Pagination}, which counts numbered pages (`[ 3 / 12 ]`)
+ * Distinct from {@link Pagination}, which counts numbered pages (`3 / 12`)
  * for list views. Readers moving through docs sequentially need the *name* of
  * the adjacent page, not its index.
  *

@@ -121,7 +121,7 @@ function BarChartCanvas({
           fontSize={12}
           fontWeight="bold"
         >
-          [ {emptyMessage} ]
+          {emptyMessage}
         </text>
       </svg>
     );

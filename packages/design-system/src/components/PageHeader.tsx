@@ -9,7 +9,7 @@ import { Toolbar } from './Toolbar';
 
 
 export interface PageHeaderProps {
-  /** Rendered bracketed + uppercased as `[ TITLE ]`. */
+  /** The page's title, in capitals. */
   title: string;
   /** Mono strapline under the title, prefixed with the `>` prompt glyph. */
   subtitle?: ReactNode;
@@ -67,13 +67,13 @@ export function PageHeader({
             data-shape="title"
             className={cn('font-display text-4xl font-bold uppercase text-content-primary md:text-6xl', shapeClass('title'))}
           >
-            [ {title} ]
+            {title}
           </h1>
         </Inline>
       </Toolbar>
       {subtitle && (
         <p data-shape="phrase" className={cn('mt-4 font-mono text-lg text-content-muted', shapeClass('phrase'))}>
-          <span className={accentText}>&gt;</span> {subtitle}
+          {subtitle}
         </p>
       )}
       {children}
