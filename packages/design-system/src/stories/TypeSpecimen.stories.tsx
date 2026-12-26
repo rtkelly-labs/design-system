@@ -27,6 +27,21 @@ export const Swapped: Story = {
   },
 };
 
+/** Your own set, from one rule in your own stylesheet: quieter labels, larger reading text and a title in sentence case. */
+export const YourOwnSet: Story = {
+  args: { set: 'reading' },
+  render: (args) => (
+    <>
+      <style>{`[data-type-set="reading"] {
+  --ds-role-title-case: none;
+  --ds-role-body-size: 1.125rem;
+  --ds-role-label-strength: var(--ds-ink-weight);
+}`}</style>
+      <TypeSpecimen {...args} />
+    </>
+  ),
+};
+
 function Panel({ set }: { set: TypeSet }) {
   return (
     <section data-type-set={set} className="flex min-w-0 flex-col gap-4 border border-edge-default bg-surface-raised p-4 text-content-primary">

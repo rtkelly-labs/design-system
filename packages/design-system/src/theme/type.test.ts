@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { cn } from '../lib/recipe';
-import { TYPE_ROLES, TYPE_SETS } from './type';
+import { TYPE_ROLES, TYPE_ROLE_FIELDS, TYPE_SETS } from './type';
 
 const roles = Object.entries(TYPE_ROLES);
 
@@ -36,20 +36,22 @@ describe('merging a type role', () => {
   });
 });
 
-describe('the defaults for bare tags', () => {
-  // Every rule in styles.css that forces a font on a tag, as the selector a browser would match.
-  const css = readFileSync(path.join(process.cwd(), 'src/styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  const selectors = [...css.matchAll(/([^{}]+)\{[^{}]*font-family:[^{};]*!important/g)].map((m) => m[1]!.trim());
-  const forced = (html: string) => {
-    const host = document.createElement('div');
-    host.innerHTML = html;
-    return selectors.some((selector) => host.firstElementChild!.matches(selector));
-  };
+describe('what a consumer can change', () => {
+  const css = readFileSync(path.join(process.cwd(), 'src/theme.css'), 'utf8');
+  const utility = (name: string) => css.match(new RegExp(`@utility type-${name} \\{([^}]*)\\}`))?.[1] ?? '';
 
-  it('set a font on a bare heading or code tag, and leave one with a role to its role', () => {
-    expect(forced('<h3></h3>')).toBe(true);
-    expect(forced('<code class="text-content-muted"></code>')).toBe(true);
-    expect(forced('<h3 class="type-heading"></h3>')).toBe(false);
-    expect(forced('<code class="m-0 type-code"></code>')).toBe(false);
+  it('is every field of every role, each through a variable of its own', () => {
+    const fixed = roles.flatMap(([name]) => TYPE_ROLE_FIELDS.filter((field) => !utility(name).includes(`var(--ds-role-${name}-${field}, `)).map((field) => `${name} ${field}`));
+    expect(fixed).toEqual([]);
+  });
+
+  it('is never pinned on :root, where a container could not swap it', () => {
+    const root = [...css.matchAll(/:root[^{]*\{([^}]*)\}/g)].map((m) => m[1]).join('');
+    expect(root).not.toContain('--ds-role-');
+  });
+
+  it('reaches a heading or code tag, whose font styles.css forces', () => {
+    for (const [name] of roles) for (const property of ['font-family', 'word-spacing']) expect(utility(name), `${name} ${property}`).toMatch(new RegExp(`${property}: [^;]* !important;`));
+    expect(utility('strong')).not.toContain('font-family');
   });
 });

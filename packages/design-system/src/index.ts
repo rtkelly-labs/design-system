@@ -22,7 +22,7 @@ export type {
   ControlSize,
   ControlStep,
 } from './theme/media';
-export { TYPE_ROLES, TYPE_SETS, TYPE_SET_ATTRIBUTE } from './theme/type';
+export { TYPE_ROLES, TYPE_ROLE_FIELDS, TYPE_SETS, TYPE_SET_ATTRIBUTE } from './theme/type';
 export type { TypeFace, TypeRole, TypeRoleDefinition, TypeSet, TypeSize, TypeStrength } from './theme/type';
 export * from './theme/contrast';
 export { ANSI_SLOTS, SLOTS, ansiScheme } from './theme/ansi';

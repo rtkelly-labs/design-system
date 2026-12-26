@@ -6,6 +6,8 @@
  * page or one container can swap them. The **roles** are the only names a component writes:
  * `type-label`, `type-code`. A component never names a font, a size or a weight of its own.
  *
+ * Every value here is a default for whoever uses the system to change. What is fixed is the names.
+ *
  * This is to type what `accent` and `intent` are to colour (ADR 0001). `scripts/build-tokens.mjs`
  * emits it into `theme.css`.
  */
@@ -57,6 +59,9 @@ export const TYPE_ROLES: Readonly<Record<TypeRole, TypeRoleDefinition>> = {
   code: { use: 'Code, ids, paths and commands', face: 'code', strength: 'normal', size: { page: [0.875, 1.5], dense: [0.8125, 1.5] } },
   stamp: { use: 'A short fixed word: a status, a group name', face: 'text', strength: 'strong', capitals: true, tracking: 0.06, size: { page: [0.8125, 1.3], dense: [0.8125, 1.3] } },
 };
+
+/** What can be changed about a role, each as `--ds-role-<role>-<field>`. Every role has every one. */
+export const TYPE_ROLE_FIELDS = ['face', 'size', 'leading', 'strength', 'tracking', 'word', 'case', 'figures'] as const;
 
 /** The setting each face and strength reads. Swap the property and every role on it follows. */
 export const FACE_SETTING: Readonly<Record<TypeFace, string>> = { heading: '--ds-font-display', text: '--ds-font-body', code: '--ds-font-mono' };

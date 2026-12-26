@@ -31,6 +31,25 @@ for screens that are scanned. The nearest declaration wins. No set has text belo
 every role on it. Overriding one role (`--ds-role-label-strength`) moves that role. Both apply to
 everything inside the element that declares them.
 
+**The names are ours, and the values are defaults.** A consumer can change every field of every role:
+its font, size, line height, strength, letter and word space, case and figures. They can also change
+what a set holds, or write one of their own under any name:
+
+```css
+[data-type-set="reading"] {
+  --ds-role-body-size: 1.125rem;
+  --ds-role-title-case: none;
+}
+```
+
+What the system keeps is which role a component's text has, so that a change reaches every place that
+means the same thing. A test holds that no field is fixed. The defaults: labels are strong, and
+nothing is below 13px.
+
+**A role sets its own font on any tag.** `styles.css` forces a font on bare headings and code, so a
+role's font and word space are `!important` inside the utilities layer. Change them by variable; a
+`font-*` utility beside a role does nothing.
+
 **Strength still belongs to each part.** A part chooses `type-strong` or `type-normal` where it differs
 from its role. The setting says only what "strong" looks like, so this is not the page-wide weight
 switch that [ADR 0010](./0010-emphasis-is-a-budget.md) rejects.

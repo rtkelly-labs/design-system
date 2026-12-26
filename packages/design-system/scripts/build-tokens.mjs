@@ -449,20 +449,24 @@ function typeSets() {
  * One utility per role: `type-label`. Each property reads the role's own variable and falls back to
  * the setting, and neither is copied to `:root`: a copy would be worked out there once, and a
  * container that swapped the setting would change nothing (the trap `currentControlTheme` records).
+ *
+ * The font and the word space are important because `styles.css` forces both on bare heading and code
+ * tags: a role has to win whichever tag carries it. So a role's font is changed by its variable, and
+ * a `font-*` utility beside it does nothing.
  */
 function typeUtilities() {
   const roles = Object.entries(TYPE_ROLES).map(([name, role]) => {
     const own = (field, fallback) => `var(--ds-role-${name}-${field}, ${fallback})`;
     const [size, leading] = role.size.page;
     return `@utility type-${name} {
-  font-family: ${own('face', `var(${FACE_SETTING[role.face]})`)};
+  font-family: ${own('face', `var(${FACE_SETTING[role.face]})`)} !important;
   font-size: ${own('size', `${size}rem`)};
   line-height: ${own('leading', leading)};
   font-weight: ${own('strength', `var(${STRENGTH_SETTING[role.strength]})`)};
   letter-spacing: ${own('tracking', role.tracking ? `${role.tracking}em` : 'normal')};
-  word-spacing: var(--ds-word-${role.face === 'code' ? 'code' : 'text'});
+  word-spacing: ${own('word', `var(--ds-word-${role.face === 'code' ? 'code' : 'text'})`)} !important;
   text-transform: ${own('case', role.capitals ? 'uppercase' : 'none')};
-  font-variant-numeric: ${role.figures ? 'tabular-nums' : 'normal'};
+  font-variant-numeric: ${own('figures', role.figures ? 'tabular-nums' : 'normal')};
 }`;
   });
   const strengths = Object.entries(STRENGTH_SETTING).map(([name, setting]) => `@utility type-${name} {\n  font-weight: var(${setting});\n}`);
@@ -692,7 +696,8 @@ ${currentControlTheme()}
  * \`type-label\` or \`type-code\`, and \`type-strong\` or \`type-normal\` where one
  * part differs. \`data-type-set\` on a container picks its sizes; overriding a
  * setting there (\`--ds-font-mono\`) or one role (\`--ds-role-label-strength\`)
- * swaps it for everything inside. */
+ * swaps it for everything inside. The values are defaults: every one can be
+ * changed, and a set of your own is a \`[data-type-set="yours"]\` rule. */
 ${typeSets()}
 
 ${typeUtilities()}

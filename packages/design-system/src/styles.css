@@ -125,7 +125,7 @@ body {
   word-spacing: var(--ds-word-text);
 }
 
-:is(pre, code, kbd, samp):where(:not([class^="type-"], [class*=" type-"])) {
+pre, code, kbd, samp {
   word-spacing: var(--ds-word-code);
 }
 
@@ -144,13 +144,13 @@ button, input, select, textarea {
  * carrying `font-mono` inside an article would otherwise lose to the more
  * specific descendant selector. It comes out with those prose rules.
  *
- * An element that asks for a type role (ADR 0017) is left alone: the role is
- * what sets its font, whichever tag carries it. */
-:is(h1, h2, h3, h4, h5, h6):where(:not([class^="type-"], [class*=" type-"])) {
+ * An element that asks for a type role (ADR 0017) gets the role's font: the
+ * role is important too, and inside a layer that wins over a rule outside one. */
+h1, h2, h3, h4, h5, h6 {
   font-family: var(--ds-font-display) !important;
 }
 
-:is(code, pre):where(:not([class^="type-"], [class*=" type-"])) {
+code, pre {
   font-family: var(--ds-font-mono) !important;
 }
 

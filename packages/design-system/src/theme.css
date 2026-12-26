@@ -386,7 +386,8 @@
  * `type-label` or `type-code`, and `type-strong` or `type-normal` where one
  * part differs. `data-type-set` on a container picks its sizes; overriding a
  * setting there (`--ds-font-mono`) or one role (`--ds-role-label-strength`)
- * swaps it for everything inside. */
+ * swaps it for everything inside. The values are defaults: every one can be
+ * changed, and a set of your own is a `[data-type-set="yours"]` rule. */
 [data-type-set="page"] {
   --ds-role-title-size: 2.25rem;
   --ds-role-title-leading: 1.15;
@@ -430,102 +431,102 @@
 }
 
 @utility type-title {
-  font-family: var(--ds-role-title-face, var(--ds-font-display));
+  font-family: var(--ds-role-title-face, var(--ds-font-display)) !important;
   font-size: var(--ds-role-title-size, 2.25rem);
   line-height: var(--ds-role-title-leading, 1.15);
   font-weight: var(--ds-role-title-strength, var(--ds-weight-bold));
   letter-spacing: var(--ds-role-title-tracking, normal);
-  word-spacing: var(--ds-word-text);
+  word-spacing: var(--ds-role-title-word, var(--ds-word-text)) !important;
   text-transform: var(--ds-role-title-case, uppercase);
-  font-variant-numeric: normal;
+  font-variant-numeric: var(--ds-role-title-figures, normal);
 }
 
 @utility type-heading {
-  font-family: var(--ds-role-heading-face, var(--ds-font-display));
+  font-family: var(--ds-role-heading-face, var(--ds-font-display)) !important;
   font-size: var(--ds-role-heading-size, 1.25rem);
   line-height: var(--ds-role-heading-leading, 1.3);
   font-weight: var(--ds-role-heading-strength, var(--ds-weight-bold));
   letter-spacing: var(--ds-role-heading-tracking, normal);
-  word-spacing: var(--ds-word-text);
+  word-spacing: var(--ds-role-heading-word, var(--ds-word-text)) !important;
   text-transform: var(--ds-role-heading-case, none);
-  font-variant-numeric: normal;
+  font-variant-numeric: var(--ds-role-heading-figures, normal);
 }
 
 @utility type-body {
-  font-family: var(--ds-role-body-face, var(--ds-font-body));
+  font-family: var(--ds-role-body-face, var(--ds-font-body)) !important;
   font-size: var(--ds-role-body-size, 1rem);
   line-height: var(--ds-role-body-leading, 1.6);
   font-weight: var(--ds-role-body-strength, var(--ds-ink-weight));
   letter-spacing: var(--ds-role-body-tracking, normal);
-  word-spacing: var(--ds-word-text);
+  word-spacing: var(--ds-role-body-word, var(--ds-word-text)) !important;
   text-transform: var(--ds-role-body-case, none);
-  font-variant-numeric: normal;
+  font-variant-numeric: var(--ds-role-body-figures, normal);
 }
 
 @utility type-label {
-  font-family: var(--ds-role-label-face, var(--ds-font-body));
+  font-family: var(--ds-role-label-face, var(--ds-font-body)) !important;
   font-size: var(--ds-role-label-size, 0.8125rem);
   line-height: var(--ds-role-label-leading, 1.4);
   font-weight: var(--ds-role-label-strength, var(--ds-weight-bold));
   letter-spacing: var(--ds-role-label-tracking, normal);
-  word-spacing: var(--ds-word-text);
+  word-spacing: var(--ds-role-label-word, var(--ds-word-text)) !important;
   text-transform: var(--ds-role-label-case, none);
-  font-variant-numeric: normal;
+  font-variant-numeric: var(--ds-role-label-figures, normal);
 }
 
 @utility type-note {
-  font-family: var(--ds-role-note-face, var(--ds-font-body));
+  font-family: var(--ds-role-note-face, var(--ds-font-body)) !important;
   font-size: var(--ds-role-note-size, 0.8125rem);
   line-height: var(--ds-role-note-leading, 1.4);
   font-weight: var(--ds-role-note-strength, var(--ds-ink-weight));
   letter-spacing: var(--ds-role-note-tracking, normal);
-  word-spacing: var(--ds-word-text);
+  word-spacing: var(--ds-role-note-word, var(--ds-word-text)) !important;
   text-transform: var(--ds-role-note-case, none);
-  font-variant-numeric: normal;
+  font-variant-numeric: var(--ds-role-note-figures, normal);
 }
 
 @utility type-data {
-  font-family: var(--ds-role-data-face, var(--ds-font-body));
+  font-family: var(--ds-role-data-face, var(--ds-font-body)) !important;
   font-size: var(--ds-role-data-size, 0.875rem);
   line-height: var(--ds-role-data-leading, 1.4);
   font-weight: var(--ds-role-data-strength, var(--ds-ink-weight));
   letter-spacing: var(--ds-role-data-tracking, normal);
-  word-spacing: var(--ds-word-text);
+  word-spacing: var(--ds-role-data-word, var(--ds-word-text)) !important;
   text-transform: var(--ds-role-data-case, none);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: var(--ds-role-data-figures, tabular-nums);
 }
 
 @utility type-stat {
-  font-family: var(--ds-role-stat-face, var(--ds-font-display));
+  font-family: var(--ds-role-stat-face, var(--ds-font-display)) !important;
   font-size: var(--ds-role-stat-size, 1.875rem);
   line-height: var(--ds-role-stat-leading, 1.2);
   font-weight: var(--ds-role-stat-strength, var(--ds-weight-bold));
   letter-spacing: var(--ds-role-stat-tracking, normal);
-  word-spacing: var(--ds-word-text);
+  word-spacing: var(--ds-role-stat-word, var(--ds-word-text)) !important;
   text-transform: var(--ds-role-stat-case, none);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: var(--ds-role-stat-figures, tabular-nums);
 }
 
 @utility type-code {
-  font-family: var(--ds-role-code-face, var(--ds-font-mono));
+  font-family: var(--ds-role-code-face, var(--ds-font-mono)) !important;
   font-size: var(--ds-role-code-size, 0.875rem);
   line-height: var(--ds-role-code-leading, 1.5);
   font-weight: var(--ds-role-code-strength, var(--ds-ink-weight));
   letter-spacing: var(--ds-role-code-tracking, normal);
-  word-spacing: var(--ds-word-code);
+  word-spacing: var(--ds-role-code-word, var(--ds-word-code)) !important;
   text-transform: var(--ds-role-code-case, none);
-  font-variant-numeric: normal;
+  font-variant-numeric: var(--ds-role-code-figures, normal);
 }
 
 @utility type-stamp {
-  font-family: var(--ds-role-stamp-face, var(--ds-font-body));
+  font-family: var(--ds-role-stamp-face, var(--ds-font-body)) !important;
   font-size: var(--ds-role-stamp-size, 0.8125rem);
   line-height: var(--ds-role-stamp-leading, 1.3);
   font-weight: var(--ds-role-stamp-strength, var(--ds-weight-bold));
   letter-spacing: var(--ds-role-stamp-tracking, 0.06em);
-  word-spacing: var(--ds-word-text);
+  word-spacing: var(--ds-role-stamp-word, var(--ds-word-text)) !important;
   text-transform: var(--ds-role-stamp-case, uppercase);
-  font-variant-numeric: normal;
+  font-variant-numeric: var(--ds-role-stamp-figures, normal);
 }
 
 @utility type-normal {

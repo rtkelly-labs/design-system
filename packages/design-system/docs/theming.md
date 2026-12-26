@@ -138,4 +138,29 @@ Pair either device with a text change (`text-content-muted` →
 `text-content-primary`, or `text-content-inverse` on a fill) so the state reads
 at a glance and not only in colour.
 
+## Changing the type
 
+Text asks for a role (`type-label`, `type-code`), and every value behind a role is a default you can
+change ([ADR 0017](./adr/0017-type-is-asked-for-by-role.md)). Set these on the page or on any container:
+
+| To change | Set |
+|---|---|
+| The sizes for an area | `data-type-set="dense"`, or `"page"` |
+| One font wherever it is used | `--ds-font-body`, `--ds-font-display`, `--ds-font-mono` |
+| How strong "strong" is | `--ds-weight-bold` |
+| One role | `--ds-role-<role>-<field>` |
+
+The roles are `title`, `heading`, `body`, `label`, `note`, `data`, `stat`, `code` and `stamp`. The fields
+are `face`, `size`, `leading`, `strength`, `tracking`, `word`, `case` and `figures`.
+
+A set of your own is one rule, under any name:
+
+```css
+[data-type-set="reading"] {
+  --ds-role-body-size: 1.125rem;
+  --ds-role-title-case: none;
+}
+```
+
+A set inside another replaces only the fields it names. `page` and `dense` name every size and line
+height, so declare your changes to those on the same element or in a set of your own.
