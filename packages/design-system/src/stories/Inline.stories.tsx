@@ -10,7 +10,7 @@ import { Tag } from '../components/Tag';
 const meta: Meta<typeof Inline> = {
   title: 'Foundations/Inline',
   component: Inline,
-  tags: ['autodocs', 'experimental'],
+  tags: ['autodocs', 'experimental', 'tier:atom'],
   parameters: { layout: 'padded' },
 };
 

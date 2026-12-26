@@ -5,7 +5,7 @@ import type { Severity } from '../lib/severity';
 const meta: Meta<typeof SeverityBadge> = {
   title: 'Components/Feedback/SeverityBadge',
   component: SeverityBadge,
-  tags: ['autodocs', 'preview'],
+  tags: ['autodocs', 'preview', 'tier:atom'],
   args: { severity: 'error' },
   parameters: {
     docs: {

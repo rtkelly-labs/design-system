@@ -5,7 +5,7 @@ import { Activity, Cpu, ShieldCheck, DollarSign } from 'lucide-react';
 const meta: Meta<typeof StatCard> = {
   title: 'Components/Data/StatCard',
   component: StatCard,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
 };
 
 export default meta;

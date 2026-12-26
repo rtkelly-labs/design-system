@@ -7,7 +7,7 @@ import { Button } from '../components/Button';
 const meta: Meta<typeof ToastProvider> = {
   title: 'Components/Feedback/Toast',
   component: ToastProvider,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
   parameters: { layout: 'fullscreen' },
 };
 

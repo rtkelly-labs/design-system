@@ -5,7 +5,7 @@ import { SegmentedControl } from '../components/SegmentedControl';
 const meta: Meta<typeof SegmentedControl> = {
   title: 'Components/Actions & Forms/SegmentedControl',
   component: SegmentedControl,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
   args: {
     label: 'Format',
     value: 'wide',

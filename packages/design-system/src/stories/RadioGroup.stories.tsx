@@ -18,7 +18,7 @@ const meta: Meta<typeof RadioGroup> = {
   title: 'Components/Actions & Forms/RadioGroup',
   component: RadioGroup,
   subcomponents: { Radio },
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
   args: {
     legend: 'Preferred deployment',
     name: 'deployment',

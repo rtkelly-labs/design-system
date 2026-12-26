@@ -15,7 +15,7 @@ import { LONG, RecordList, TYPICAL } from './shapes/RecordList';
 const meta: Meta<typeof RecordList> = {
   title: 'SaaS/RecordList',
   component: RecordList,
-  tags: ['experimental', 'autodocs'],
+  tags: ['experimental', 'autodocs', 'tier:page'],
   parameters: {
     layout: 'fullscreen',
   },

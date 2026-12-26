@@ -46,7 +46,7 @@ const STATE_ACCENT = { ready: 'success', building: 'info', error: 'danger' } as 
 const meta: Meta<typeof DataTable<Deployment>> = {
   title: 'Components/Data/DataTable',
   component: DataTable,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:organism'],
 };
 
 export default meta;

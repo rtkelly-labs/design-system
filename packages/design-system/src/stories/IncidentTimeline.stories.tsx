@@ -23,7 +23,7 @@ const ongoing: IncidentEvent[] = [
 const meta: Meta<typeof IncidentTimeline> = {
   title: 'Components/Data/IncidentTimeline',
   component: IncidentTimeline,
-  tags: ['autodocs', 'preview'],
+  tags: ['autodocs', 'preview', 'tier:organism'],
   args: { now },
   parameters: {
     docs: {

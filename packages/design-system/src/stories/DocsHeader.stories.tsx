@@ -12,7 +12,7 @@ const nav = [
 const meta: Meta<typeof DocsHeader> = {
   title: 'Docs/Layout/DocsHeader',
   component: DocsHeader,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:organism'],
   parameters: { layout: 'fullscreen' },
 };
 

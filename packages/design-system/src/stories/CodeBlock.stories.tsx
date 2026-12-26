@@ -5,7 +5,7 @@ import { CodeBlock } from '../components/docs/CodeBlock';
 const meta: Meta<typeof CodeBlock> = {
   title: 'Docs/Content/CodeBlock',
   component: CodeBlock,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
 };
 
 export default meta;

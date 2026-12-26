@@ -6,7 +6,7 @@ import { InlineAction } from '../components/InlineAction';
 const meta: Meta<typeof InlineAction> = {
   title: 'Components/Actions & Forms/InlineAction',
   component: InlineAction,
-  tags: ['autodocs', 'preview'],
+  tags: ['autodocs', 'preview', 'tier:atom'],
 };
 
 export default meta;

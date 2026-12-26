@@ -7,7 +7,7 @@ import { LEVELS } from '../theme/levels';
 const meta: Meta<typeof TokenTable> = {
   title: 'Docs/Figures/TokenTable',
   component: TokenTable,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
   parameters: { docs: { description: { component: 'Tokens with their values and measurements side by side, so a change is read as numbers, not taste. Colours are drawn by `Swatch`; measurements arrive already formatted.' } } },
 };
 

@@ -5,7 +5,7 @@ import { Select } from '../components/Select';
 const meta: Meta<typeof Input> = {
   title: 'Components/Actions & Forms/Input',
   component: Input,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:atom'],
 };
 
 export default meta;

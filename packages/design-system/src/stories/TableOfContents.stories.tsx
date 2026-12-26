@@ -15,7 +15,7 @@ const toc = [
 const meta: Meta<typeof TableOfContents> = {
   title: 'Docs/Layout/TableOfContents',
   component: TableOfContents,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
   // Scroll-spy needs a scrolling document; the story frame does not have one.
   args: { spy: false },
 };

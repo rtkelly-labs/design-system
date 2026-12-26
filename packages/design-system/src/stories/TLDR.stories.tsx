@@ -5,7 +5,7 @@ import { TLDR } from '../components/TLDR';
 const meta: Meta<typeof TLDR> = {
   title: 'Components/Content/TLDR',
   component: TLDR,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:atom'],
 };
 
 export default meta;

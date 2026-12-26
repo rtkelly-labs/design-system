@@ -7,7 +7,7 @@ import { Badge } from '../components/Badge';
 const meta: Meta<typeof Card> = {
   title: 'Components/Content/Card',
   component: Card,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
 };
 
 export default meta;

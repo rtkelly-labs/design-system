@@ -8,7 +8,7 @@ import { semanticTokens } from '../lib/theme';
  */
 const meta: Meta<typeof Swatch> = {
   title: 'Foundations/Swatch',
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:atom'],
   component: Swatch,
   parameters: { layout: 'padded' },
 };

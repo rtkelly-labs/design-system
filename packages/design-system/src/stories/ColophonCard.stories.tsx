@@ -4,7 +4,7 @@ import { ColophonCard } from '../components/ColophonCard';
 const meta: Meta<typeof ColophonCard> = {
   title: 'Blog/ColophonCard',
   component: ColophonCard,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
 };
 
 export default meta;

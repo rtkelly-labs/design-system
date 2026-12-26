@@ -6,7 +6,7 @@ import type { TypeSet } from '../theme/type';
 const meta: Meta<typeof TypeSpecimen> = {
   title: 'Foundations/Type Roles',
   component: TypeSpecimen,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
   parameters: { docs: { description: { component: 'The nine type roles. A component asks for a role by what the text is, and the fonts, sizes and strengths behind it are settings that a level, a page or one container can swap.' } } },
 };
 

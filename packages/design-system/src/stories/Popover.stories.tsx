@@ -8,7 +8,7 @@ import { cn } from '../lib/recipe';
 const meta: Meta<typeof Popover> = {
   title: 'Components/Overlays/Popover',
   component: Popover,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
   parameters: { layout: 'fullscreen' },
   argTypes: {
     trigger: { control: false, description: 'The control that opens it — one element that forwards its ref.' },

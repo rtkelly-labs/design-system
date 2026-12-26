@@ -16,7 +16,7 @@ const meta: Meta<typeof BarChart> = {
   component: BarChart,
   // The width tracker `responsive` uses, exported for a custom chart: a part of BarChart.
   subcomponents: { ResponsiveChartContainer },
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
 };
 
 export default meta;

@@ -6,7 +6,7 @@ import { ProductLaunchPage, ProjectSitePage } from './marketing/fixtures';
 
 const meta: Meta<typeof SaasLandingPage> = {
   title: 'SaaS/LandingPage',
-  tags: ['experimental'],
+  tags: ['experimental', 'tier:page'],
   component: SaasLandingPage,
   parameters: {
     layout: 'fullscreen',

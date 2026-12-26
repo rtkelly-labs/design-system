@@ -5,7 +5,7 @@ import { PageTitle } from '../components/PageTitle';
 const meta: Meta<typeof PageTitle> = {
   title: 'Components/Layout/PageTitle',
   component: PageTitle,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:atom'],
 };
 
 export default meta;

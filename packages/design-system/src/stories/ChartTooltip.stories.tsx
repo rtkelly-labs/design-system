@@ -5,7 +5,7 @@ import { ThemeProvider } from '../components/ThemeProvider';
 const meta: Meta<typeof ChartTooltip> = {
   title: 'Components/Data/ChartTooltip',
   component: ChartTooltip,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
 };
 
 export default meta;

@@ -9,7 +9,7 @@ import type { Filter } from '../lib/filters';
 const meta: Meta<typeof FilterBar> = {
   title: 'Components/Data/FilterBar',
   component: FilterBar,
-  tags: ['autodocs', 'preview'],
+  tags: ['autodocs', 'preview', 'tier:organism'],
   parameters: {
     docs: {
       description: {

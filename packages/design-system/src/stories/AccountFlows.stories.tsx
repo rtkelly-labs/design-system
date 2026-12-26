@@ -13,7 +13,7 @@ function inDocs(context: { viewMode?: string }): boolean {
 
 const meta: Meta = {
   title: 'SaaS/Account Flows',
-  tags: ['autodocs', 'experimental'],
+  tags: ['autodocs', 'experimental', 'tier:page'],
   parameters: {
     docs: {
       description: {

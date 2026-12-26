@@ -15,7 +15,7 @@ const meta: Meta<typeof IndexShell> = {
   title: 'Components/Layout/IndexShell',
   component: IndexShell,
   subcomponents: { ShellPage, ShellPageTitle, ShellPanel },
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:template'],
   parameters: {
     layout: 'fullscreen',
     // Each shell fills a window and listens for its own shortcut, so on the

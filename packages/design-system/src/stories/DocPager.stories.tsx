@@ -5,7 +5,7 @@ import { DocPager } from '../components/docs/DocPager';
 const meta: Meta<typeof DocPager> = {
   title: 'Docs/Layout/DocPager',
   component: DocPager,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
 };
 
 export default meta;

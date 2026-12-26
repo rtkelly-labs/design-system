@@ -35,7 +35,7 @@ const body = (
 const meta: Meta<typeof DocsLayout> = {
   title: 'Docs/Layout/DocsLayout',
   component: DocsLayout,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:template'],
   parameters: { layout: 'fullscreen' },
 };
 

@@ -38,7 +38,7 @@ import type { ControlSize } from '../theme/media';
  */
 const meta: Meta = {
   title: 'Foundations/Control Rows',
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:page'],
   parameters: {
     layout: 'padded',
     docs: {

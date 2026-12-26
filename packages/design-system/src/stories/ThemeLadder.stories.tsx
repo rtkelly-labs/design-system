@@ -24,7 +24,7 @@ import { auditContrast } from '../theme/contrast';
  */
 const meta = {
   title: 'Foundations/Theme Ladder',
-  tags: ['stable'],
+  tags: ['stable', 'tier:token'],
   parameters: {
     layout: 'fullscreen',
   },

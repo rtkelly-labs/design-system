@@ -6,7 +6,7 @@ import { SitePage, marketing, portfolio } from './siteChrome/fixtures';
 const meta: Meta<typeof MobileNav> = {
   title: 'Components/Navigation/MobileNav',
   component: MobileNav,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:organism'],
   parameters: { layout: 'fullscreen' },
   argTypes: {
     children: { control: false },

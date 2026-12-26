@@ -5,7 +5,7 @@ import { NoteBlock } from '../components/NoteBlock';
 const meta: Meta<typeof NoteBlock> = {
   title: 'Components/Content/NoteBlock',
   component: NoteBlock,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:atom'],
 };
 
 export default meta;

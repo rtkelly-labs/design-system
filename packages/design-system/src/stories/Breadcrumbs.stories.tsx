@@ -5,7 +5,7 @@ import { Breadcrumbs } from '../components/docs/Breadcrumbs';
 const meta: Meta<typeof Breadcrumbs> = {
   title: 'Docs/Layout/Breadcrumbs',
   component: Breadcrumbs,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
 };
 
 export default meta;

@@ -6,7 +6,7 @@ import { SitePage, blog, projectSite } from './siteChrome/fixtures';
 const meta: Meta<typeof NotFoundPage> = {
   title: 'Components/Feedback/NotFoundPage',
   component: NotFoundPage,
-  tags: ['autodocs', 'preview'],
+  tags: ['autodocs', 'preview', 'tier:page'],
   parameters: { layout: 'fullscreen' },
   argTypes: {
     action: { control: false },

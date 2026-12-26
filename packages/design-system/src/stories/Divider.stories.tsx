@@ -11,7 +11,7 @@ import { Divider } from '../components/Divider';
 const meta: Meta<typeof Divider> = {
   title: 'Components/Layout/Divider',
   component: Divider,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:atom'],
 };
 
 export default meta;

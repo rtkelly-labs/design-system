@@ -5,7 +5,7 @@ import { FigureFrame } from '../components/docs/figures/FigureFrame';
 const meta: Meta<typeof BeforeAfter> = {
   title: 'Docs/Figures/BeforeAfter',
   component: BeforeAfter,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
   parameters: { docs: { description: { component: 'Before/after comparisons with directional change. Adapted from [mdxcn](https://github.com/keshav-exe/mdxcn), `registry/default/graph-slope/graph-slope.tsx`.' } } },
 };
 

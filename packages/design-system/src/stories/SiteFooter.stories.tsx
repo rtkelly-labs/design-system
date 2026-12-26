@@ -5,7 +5,7 @@ import { footerNav, marketing, portfolio } from './siteChrome/fixtures';
 const meta: Meta<typeof SiteFooter> = {
   title: 'Components/Navigation/SiteFooter',
   component: SiteFooter,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:organism'],
   parameters: { layout: 'fullscreen' },
   argTypes: {
     children: { control: false },

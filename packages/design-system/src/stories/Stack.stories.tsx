@@ -7,7 +7,7 @@ import { Stack } from '../components/Stack';
 const meta: Meta<typeof Stack> = {
   title: 'Foundations/Stack',
   component: Stack,
-  tags: ['autodocs', 'experimental'],
+  tags: ['autodocs', 'experimental', 'tier:atom'],
   parameters: { layout: 'padded' },
 };
 

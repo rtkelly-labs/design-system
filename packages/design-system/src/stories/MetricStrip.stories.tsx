@@ -5,7 +5,7 @@ import { FigureFrame } from '../components/docs/figures/FigureFrame';
 const meta: Meta<typeof MetricStrip> = {
   title: 'Docs/Figures/MetricStrip',
   component: MetricStrip,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
   parameters: { docs: { description: { component: 'A row of headline figures, each with a short label, read before the detail. Values arrive formatted, so units and signs stay under the author\'s control.' } } },
 };
 

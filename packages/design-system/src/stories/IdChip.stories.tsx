@@ -7,7 +7,7 @@ const traceId = '4bf92f3577b34da6a3ce929d0e0e4736';
 const meta: Meta<typeof IdChip> = {
   title: 'Components/Data/IdChip',
   component: IdChip,
-  tags: ['autodocs', 'preview'],
+  tags: ['autodocs', 'preview', 'tier:molecule'],
   parameters: {
     docs: {
       description: {

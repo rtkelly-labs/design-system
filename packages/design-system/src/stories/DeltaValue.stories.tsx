@@ -4,7 +4,7 @@ import { DeltaValue } from '../components/review/DeltaValue';
 const meta: Meta<typeof DeltaValue> = {
   title: 'Components/Reports/DeltaValue',
   component: DeltaValue,
-  tags: ['autodocs', 'preview'],
+  tags: ['autodocs', 'preview', 'tier:atom'],
   parameters: {
     docs: {
       description: {

@@ -7,7 +7,7 @@ import { MATH_CHANGESET } from './figures/fixtures';
 const meta: Meta<typeof IndexedSection> = {
   title: 'Docs/Figures/IndexedSection',
   component: IndexedSection,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
   parameters: {
     docs: {
       description: {

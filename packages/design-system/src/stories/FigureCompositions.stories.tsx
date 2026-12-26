@@ -4,7 +4,7 @@ import { ActivityGrid, BeforeAfter, ChangeSummary, FigureFrame, FlowDiagram, Gan
 const meta: Meta<typeof FigureFrame> = {
   title: 'Docs/Figures/FigureCompositions',
   component: FigureFrame,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
   parameters: { docs: { description: { component: 'Each example gives related renderers one caption and one border. The renderers stay usable on their own.' } } },
 };
 

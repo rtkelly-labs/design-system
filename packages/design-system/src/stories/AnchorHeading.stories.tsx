@@ -5,7 +5,7 @@ import { AnchorHeading } from '../components/docs/AnchorHeading';
 const meta: Meta<typeof AnchorHeading> = {
   title: 'Docs/Content/AnchorHeading',
   component: AnchorHeading,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:atom'],
 };
 
 export default meta;

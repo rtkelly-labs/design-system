@@ -6,7 +6,7 @@ import { useTraceClock } from '../hooks/useTraceClock';
 const meta: Meta<typeof WorkingLine> = {
   title: 'Components/Feedback/WorkingLine',
   component: WorkingLine,
-  tags: ['autodocs', 'preview'],
+  tags: ['autodocs', 'preview', 'tier:molecule'],
   parameters: {
     docs: {
       description: {

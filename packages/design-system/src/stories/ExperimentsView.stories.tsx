@@ -5,7 +5,7 @@ import { ExperimentsView } from '../components/experiments/ExperimentsView';
 const meta: Meta<typeof ExperimentsView> = {
   title: 'Showcase/ExperimentsView',
   component: ExperimentsView,
-  tags: ['autodocs', 'experimental'],
+  tags: ['autodocs', 'experimental', 'tier:organism'],
   parameters: { layout: 'fullscreen' },
 };
 

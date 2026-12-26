@@ -9,7 +9,7 @@ import { Toolbar } from '../components/Toolbar';
 const meta: Meta<typeof Toolbar> = {
   title: 'Foundations/Toolbar',
   component: Toolbar,
-  tags: ['autodocs', 'experimental'],
+  tags: ['autodocs', 'experimental', 'tier:molecule'],
   parameters: { layout: 'padded' },
 };
 

@@ -7,7 +7,7 @@ const NOW = Date.UTC(2026, 9, 22, 14, 0);
 const meta: Meta<typeof TimeRangePicker> = {
   title: 'Components/Data/TimeRangePicker',
   component: TimeRangePicker,
-  tags: ['autodocs', 'preview'],
+  tags: ['autodocs', 'preview', 'tier:molecule'],
   decorators: [(Story) => <TimeRangeProvider now={NOW}><Story /></TimeRangeProvider>],
   parameters: {
     docs: {

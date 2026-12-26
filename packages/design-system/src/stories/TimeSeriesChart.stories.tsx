@@ -70,7 +70,7 @@ const select = (options: readonly string[], description: string) => ({ control: 
 const meta: Meta<typeof TimeSeriesChart> = {
   title: 'Components/Data/TimeSeriesChart',
   component: TimeSeriesChart,
-  tags: ['autodocs', 'preview'],
+  tags: ['autodocs', 'preview', 'tier:molecule'],
   argTypes: {
     variant: select(TIME_SERIES_VARIANTS.variant, 'How the series are drawn.'),
     curve: select(TIME_SERIES_VARIANTS.curve, 'How a line joins its samples.'),

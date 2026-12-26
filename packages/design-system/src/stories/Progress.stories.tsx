@@ -6,7 +6,7 @@ import { Card } from '../components/Card';
 const meta: Meta<typeof Progress> = {
   title: 'Components/Feedback/Progress',
   component: Progress,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:atom'],
 };
 
 export default meta;

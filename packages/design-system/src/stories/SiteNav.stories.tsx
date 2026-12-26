@@ -8,7 +8,7 @@ const meta: Meta<typeof SiteNav> = {
   title: 'Components/Navigation/SiteNav',
   component: SiteNav,
   subcomponents: { SiteNavItem },
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:organism'],
   parameters: { layout: 'fullscreen' },
   argTypes: {
     children: { control: false },

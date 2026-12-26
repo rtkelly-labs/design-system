@@ -44,7 +44,7 @@ function SampleFields() {
 const meta: Meta<typeof ErrorSummary> = {
   title: 'Components/Actions & Forms/ErrorSummary',
   component: ErrorSummary,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:molecule'],
   args: {
     errors: SAMPLE_ERRORS,
   },

@@ -5,7 +5,7 @@ import { SectionContainer } from '../components/SectionContainer';
 const meta: Meta<typeof SectionContainer> = {
   title: 'Components/Layout/SectionContainer',
   component: SectionContainer,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:atom'],
   parameters: { layout: 'fullscreen' },
 };
 

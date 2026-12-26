@@ -8,7 +8,7 @@ import { installSnippet } from './marketing/fixtures';
 const meta: Meta<typeof Hero> = {
   title: 'Components/Marketing/Hero',
   component: Hero,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:organism'],
   parameters: { layout: 'padded' },
   argTypes: {
     eyebrow: { control: false },

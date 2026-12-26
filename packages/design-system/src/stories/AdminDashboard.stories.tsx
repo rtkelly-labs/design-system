@@ -11,7 +11,7 @@ import { ContentStudio as ContentStudioApp, FinanceConsole as FinanceConsoleApp 
  */
 const meta: Meta = {
   title: 'SaaS/AdminDashboard',
-  tags: ['experimental'],
+  tags: ['experimental', 'tier:page'],
   parameters: {
     layout: 'fullscreen',
   },

@@ -29,7 +29,7 @@ const nav = [
 const meta: Meta<typeof DocsSidebar> = {
   title: 'Docs/Layout/DocsSidebar',
   component: DocsSidebar,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:organism'],
 };
 
 export default meta;

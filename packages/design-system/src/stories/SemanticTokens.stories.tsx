@@ -12,7 +12,7 @@ import { NoteBlock } from '../components/NoteBlock';
  */
 const meta: Meta = {
   title: 'Foundations/Semantic Tokens',
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:token'],
   parameters: { layout: 'padded' },
 };
 

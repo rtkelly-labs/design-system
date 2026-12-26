@@ -5,7 +5,7 @@ import { ThemeProvider } from '../components/ThemeProvider';
 const meta: Meta<typeof BulletChart> = {
   title: 'Components/Data/BulletChart',
   component: BulletChart,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:atom'],
 };
 
 export default meta;

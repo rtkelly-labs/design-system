@@ -6,7 +6,7 @@ import { NerdIcon } from '../components/NerdIcon';
 const meta: Meta<typeof Button> = {
   title: 'Components/Actions & Forms/Button',
   component: Button,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:atom'],
 };
 
 export default meta;

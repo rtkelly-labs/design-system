@@ -5,7 +5,7 @@ import { ThemeProvider } from '../components/ThemeProvider';
 const meta: Meta<typeof SocialIcon> = {
   title: 'Components/Icons/SocialIcon',
   component: SocialIcon,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:atom'],
 };
 
 export default meta;

@@ -5,7 +5,7 @@ import { ThemeProvider } from '../components/ThemeProvider';
 const meta: Meta<typeof Sparkline> = {
   title: 'Components/Data/Sparkline',
   component: Sparkline,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:atom'],
 };
 
 export default meta;

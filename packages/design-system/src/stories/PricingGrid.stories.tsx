@@ -7,7 +7,7 @@ const meta: Meta<typeof PricingGrid> = {
   title: 'Components/Marketing/PricingGrid',
   component: PricingGrid,
   subcomponents: { PricingTier },
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'stable', 'tier:organism'],
   parameters: { layout: 'padded' },
   argTypes: {
     title: { control: 'text' },
