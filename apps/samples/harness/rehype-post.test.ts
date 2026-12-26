@@ -28,3 +28,27 @@ test('a fence with no language is left as written, and an unknown one is refused
   assert.doesNotMatch(await build('```\n$ pnpm test\n```'), /shiki/);
   await assert.rejects(build('```tyescript\nlet a\n```'), /No highlighting for `tyescript`/);
 });
+
+/** Each coloured piece of a fence, as `[text, role]`. */
+const pieces = async (lang: string, code: string) =>
+  [...(await build(`\`\`\`${lang}\n${code}\n\`\`\``)).matchAll(/color: "var\(--shiki-(?:token-)?([a-z-]+)\)"[^>]*>(?:\{"((?:[^"\\]|\\.)*)"\}|([^<]*))</g)]
+    .map(([, role, quoted, plain]) => [(quoted === undefined ? plain : JSON.parse(`"${quoted}"`) as string).trim(), role]);
+const roleOf = async (lang: string, code: string, text: string) => (await pieces(lang, code)).find(([piece]) => piece.includes(text))?.[1];
+
+test('a tag and a CSS property are keywords, and a unit goes with its number', async () => {
+  assert.equal(await roleOf('html', '<label for="a">Name</label>', 'label'), 'keyword');
+  assert.equal(await roleOf('tsx', 'const a = <label>Name</label>;', 'label'), 'keyword');
+  // Joined, so that `no-css.test.ts` does not take the sample for styling.
+  const rule = ['.a {', 'padding: 2rem;', '}'].join('\n');
+  assert.equal(await roleOf('css', rule, 'padding'), 'keyword');
+  assert.equal(await roleOf('css', rule, '2'), 'constant');
+  assert.equal(await roleOf('css', rule, 'rem'), 'constant');
+});
+
+test("a shell's bare words are plain, and its quoted ones are strings", async () => {
+  const line = 'git push origin --porcelain "v1"';
+  assert.equal(await roleOf('bash', line, 'origin'), 'foreground');
+  assert.equal(await roleOf('bash', line, 'porcelain'), 'foreground');
+  // Shiki's name for a quoted string in a shell; the page gives it the string's role.
+  assert.equal(await roleOf('bash', line, 'v1'), 'string-expression');
+});

@@ -12,16 +12,30 @@
  */
 
 import { Slugger } from '@rtkelly-labs/design-system';
-import { createCssVariablesTheme, createHighlighterCore } from 'shiki/core';
+import { createHighlighterCore } from 'shiki/core';
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
+import { codeRoles } from './code-roles.mjs';
 
-const theme = createCssVariablesTheme({ name: 'roles', variablePrefix: '--shiki-', fontStyle: true });
-const LANGUAGES = ['ts', 'tsx', 'css', 'json', 'diff'];
+const LANGUAGES = ['ts', 'tsx', 'css', 'json', 'diff', 'python', 'go', 'rust', 'csharp', 'sql', 'bash', 'yaml', 'html'];
 
 let highlighter;
 const getHighlighter = () => (highlighter ??= createHighlighterCore({
-  themes: [theme],
-  langs: [import('shiki/langs/tsx.mjs'), import('shiki/langs/typescript.mjs'), import('shiki/langs/css.mjs'), import('shiki/langs/json.mjs'), import('shiki/langs/diff.mjs')],
+  themes: [codeRoles],
+  langs: [
+    import('shiki/langs/tsx.mjs'),
+    import('shiki/langs/typescript.mjs'),
+    import('shiki/langs/css.mjs'),
+    import('shiki/langs/json.mjs'),
+    import('shiki/langs/diff.mjs'),
+    import('shiki/langs/python.mjs'),
+    import('shiki/langs/go.mjs'),
+    import('shiki/langs/rust.mjs'),
+    import('shiki/langs/csharp.mjs'),
+    import('shiki/langs/sql.mjs'),
+    import('shiki/langs/bash.mjs'),
+    import('shiki/langs/yaml.mjs'),
+    import('shiki/langs/html.mjs'),
+  ],
   engine: createJavaScriptRegexEngine(),
 }));
 
@@ -84,7 +98,7 @@ export default function rehypePost() {
       if (!lang) continue;
       // A typo would otherwise be plain text that nobody notices.
       if (!LANGUAGES.includes(lang)) throw new Error(`No highlighting for \`${lang}\`: add it to mdx/rehype-post.mjs, or leave the fence without a language`);
-      const coloured = (await getHighlighter()).codeToHast(textOf(code).replace(/\n$/, ''), { lang, theme: 'roles' });
+      const coloured = (await getHighlighter()).codeToHast(textOf(code).replace(/\n$/, ''), { lang, theme: codeRoles.name });
       code.children = coloured.children[0].children[0].children;
     }
     tree.children.unshift(exportToc(toc));
