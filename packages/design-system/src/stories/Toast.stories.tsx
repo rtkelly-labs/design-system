@@ -164,7 +164,6 @@ function Triggers() {
       </Button>
       <Button
         size="sm"
-        bracketed
         onClick={() =>
           toast.show({ title: 'Draft deleted', action: { label: 'Undo', onClick: () => toast.show({ intent: 'success', title: 'Restored' }) } })
         }

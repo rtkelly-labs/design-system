@@ -29,7 +29,7 @@ export const Default: Story = {
       <p style={{ fontSize: '0.875rem', marginBottom: '1.25rem' }}>
         Zero border-radius. Quiet by default: a 1px frame and no shadow.
       </p>
-      <Button bracketed variant="primary">Details</Button>
+      <Button variant="primary">Details</Button>
     </Card>
   ),
 };

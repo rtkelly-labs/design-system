@@ -32,7 +32,7 @@ export const WithFooter: Story = {
     footer: (
       <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
         <Button>Cancel</Button>
-        <Button bracketed variant="danger">Delete</Button>
+        <Button variant="danger">Delete</Button>
       </div>
     ),
   },
@@ -44,7 +44,7 @@ export const Toggleable: Story = {
     const [isOpen, setIsOpen] = useState(false);
     return (
       <div style={{ padding: '2rem' }}>
-        <Button bracketed onClick={() => setIsOpen(true)}>Open modal</Button>
+        <Button onClick={() => setIsOpen(true)}>Open modal</Button>
         <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} title="Session expired">
           Re-authenticate to continue. Unsaved changes are kept.
         </Modal>

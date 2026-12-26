@@ -64,7 +64,6 @@ export const BUTTON: Matrix<ButtonP> = {
     inverse: { variant: 'inverse' },
     small: { size: 'sm' },
     large: { size: 'lg' },
-    bracketed: { bracketed: true },
     disabled: { disabled: true },
     pending: { pending: true, pendingLabel: 'Saving' },
   },

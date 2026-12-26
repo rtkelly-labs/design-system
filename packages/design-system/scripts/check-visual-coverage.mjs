@@ -64,7 +64,7 @@ const EXCLUDED = {
     'The kitchen sink — every component, several screens tall. Too broad to localise a failure, and it changes whenever anything does.',
   'components-icons-nerdicon--developer-glyphs':
     'Glyph catalogue asserting font rendering across symbols; asserted in walkthrough suite.',
-  'components-icons-nerdicon--bracketed-in-ui':
+  'components-icons-nerdicon--in-ui':
     'Composes Button and Badge, each asserted by their own visual baselines.',
   'components-icons-nerdicon--table-sort-demo':
     'Table sort demo; covered by unit tests and walkthrough suite.',

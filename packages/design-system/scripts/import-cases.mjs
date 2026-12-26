@@ -60,7 +60,6 @@ export const CASES = [
       'TLDR',
       'Pagination',
       'PageHeader',
-      'BracketText',
       'LEVELS',
       'isThemeLevel',
     ],

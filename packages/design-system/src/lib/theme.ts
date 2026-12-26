@@ -240,7 +240,6 @@ export const fontVar = {
   display: 'var(--ds-font-display)',
   body: 'var(--ds-font-body)',
   mono: 'var(--ds-font-mono)',
-  pixel: 'var(--ds-font-pixel)',
 } as const;
 
 /**

@@ -62,7 +62,7 @@ export const COMPONENT_TIERS = {
   atoms: [
     'Button', 'InlineAction', 'Badge', 'Tag', 'Avatar', 'Input', 'TextArea', 'Select', 'Checkbox', 'Switch', 'Radio',
     'Spinner', 'Skeleton', 'Progress', 'Divider', 'AsciiDivider', 'NerdIcon', 'Glyph', 'Swatch', 'StatusMark',
-    'DeltaValue', 'ChangeCount', 'BracketText', 'SiteLink', 'Tooltip', 'Legend',
+    'DeltaValue', 'ChangeCount', 'SiteLink', 'Tooltip', 'Legend',
     'GeneratedBackground',
   ],
   molecules: [

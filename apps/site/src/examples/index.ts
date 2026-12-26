@@ -15,7 +15,6 @@ import BarChartInspect from './bar-chart/inspect';
 import BarChartPerBarAccent from './bar-chart/per-bar-accent';
 import BarChartResponsiveTabs from './bar-chart/responsive-tabs';
 import ButtonAsLink from './button/as-link';
-import ButtonBracketed from './button/bracketed';
 import ButtonPending from './button/pending';
 import ButtonSizes from './button/sizes';
 import ButtonVariants from './button/variants';
@@ -42,7 +41,6 @@ export const EXAMPLES: Record<string, ComponentType> = {
   'bar-chart/per-bar-accent.tsx': BarChartPerBarAccent,
   'bar-chart/responsive-tabs.tsx': BarChartResponsiveTabs,
   'button/as-link.tsx': ButtonAsLink,
-  'button/bracketed.tsx': ButtonBracketed,
   'button/pending.tsx': ButtonPending,
   'button/sizes.tsx': ButtonSizes,
   'button/variants.tsx': ButtonVariants,

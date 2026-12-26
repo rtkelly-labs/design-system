@@ -313,7 +313,7 @@ export function inspectLayout(opts: InspectOptions = {}): RawViolation[] {
 // ---------------------------------------------------------------------------------------------
 // Fonts, from the PDF.
 
-export const ALLOWED_FONTS = ['IBM Plex Mono', 'Barlow', 'VT323', 'DS Symbols', 'Symbols Nerd Font Mono'] as const;
+export const ALLOWED_FONTS = ['IBM Plex Mono', 'Barlow', 'DS Symbols', 'Symbols Nerd Font Mono'] as const;
 const squash = (s: string) => s.replace(/^[A-Z]{6}\+/, '').replace(/[^a-z0-9]/gi, '').toLowerCase();
 // pdf.js reports the Nerd Font under its PostScript name, not its family name.
 const allowedSquashed = [...ALLOWED_FONTS.map(squash), 'symbolsnfm', 'plexmono'];

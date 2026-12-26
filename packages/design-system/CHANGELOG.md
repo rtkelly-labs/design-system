@@ -11,6 +11,11 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**Glow, the pixel font and brackets are removed.** What to do:
+- `shadow-glow-*` is gone, with no replacement: use `shadow-hard-*`, or no shadow.
+- `font-pixel`, `--ds-font-pixel`, `fontVar.pixel` and the `@fontsource/vt323` dependency are gone. Use `font-mono`, or load the face yourself.
+- `BracketText` is gone, and so is the `bracketed` prop of `Button`, `PageTitle`, `Hero`, `NerdIcon` and `Glyph`. Delete the prop.
+
 **The terminal schemes are named `Midnight` and `Sketch`**, not `RTK Midnight` and `RTK Sketch`. If you copied one into Windows Terminal, update `colorScheme` when you copy it again. The import paths have not changed.
 
 **Every quiet frame is 1px, and small prose is in Barlow.** `StatCard`, `RunTree`, `AlertList`, `ColophonCard`, `TrackCard`, `BarChart`, `IncidentTimeline`, `VerdictBand`, `MetadataGrid`, `ReportDocument`, `ServiceMap`, `TraceViewer`, `LogViewer`, `ToolCall`, `EmptyState`, `NoteBlock`, `ExperimentsView`, `ObservabilityConsole`, `TLDR`, `CodeBlock` and `Prose` tables drew a 2px frame at the default weight; those with a strong drawing keep 2px there. `Card` and `NoteBlock` body text leaves mono, and `Prose` table headers are no longer upper-case or in the accent. Nothing to do unless you compare screenshots; each boxed component is 2px smaller in both directions.
@@ -18,7 +23,6 @@ in [`docs/adr/`](./docs/adr/).
 **Interface text is set in Barlow, not in mono.** Buttons, fields, labels, messages, badges, navigation, tables and chart labels move to the text face, with tabular figures where numbers line up. Code, paths, ids, tokens, logs and span names stay in IBM Plex Mono. If a table cell or a badge of yours holds code, wrap it in `<code>` or give it `font-mono`.
 
 **Components no longer draw terminal marks.** `[ ]`, `>` and `//` are gone from titles, labels, field messages, tooltips and empty states. What to do:
-- `PageTitle` and `Hero` default to `bracketed={false}`; `Button`'s `bracketed` was already opt-in. Pass it for a page about a terminal.
 - `Divider` draws a line (dashed on `sketch`). `variant="terminal"` and `variant="pencil"` draw the characters; `variant="auto"` is removed. `AsciiDivider` follows it.
 - `Slide`'s footer no longer says `BRUTALIST PRESENTATION ENGINE`.
 - A test that finds a dialog, tooltip or field message by `'[ Title ]'` or `'> Message'` finds it by its own text.

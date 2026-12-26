@@ -109,7 +109,7 @@ export function AccountSettingsPage({
                 Cancel deletion
               </Button>
             ) : (
-              <Button type="button" variant="danger" bracketed onClick={() => setConfirming(true)}>
+              <Button type="button" variant="danger" onClick={() => setConfirming(true)}>
                 Delete account
               </Button>
             )}

@@ -1,7 +1,6 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Slide } from '../components/slides/Slide';
-import { BracketText } from '../components/BracketText';
 
 const meta: Meta<typeof Slide> = {
   title: 'Presentation/Slide',
@@ -28,7 +27,7 @@ export const WithSubtitle: Story = {
     children: (
       <p>
         The system publishes primitives; the site documents what it builds on top —{' '}
-        <BracketText accent="primary">ryankelly.dev (site)</BracketText>.
+        <strong>ryankelly.dev (site)</strong>.
       </p>
     ),
   },

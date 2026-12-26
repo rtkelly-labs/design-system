@@ -49,12 +49,6 @@ export interface ButtonBaseProps {
    */
   variant?: ButtonVariant;
   /**
-   * Wraps the label in `[ ]`. The brutalist cue for "this one does something"
-   * — worth it for a form's submit or a destructive confirm, noise on every
-   * button in a toolbar. It is punctuation in the label, not a border.
-   */
-  bracketed?: boolean;
-  /**
    * How heavily it is drawn — see `Weight` and DESIGN.md §6. Quiet is the default
    * everywhere, so with no `weight` and no strong molecule around it a button
    * carries no shadow at rest. `strong` is for **the page's one primary
@@ -389,7 +383,7 @@ function recipeSize(size: ButtonOwnProps['size'], square: boolean) {
  *
  * ```tsx
  * <Button onClick={save}>Save</Button>
- * <Button href="/pricing" variant="primary" weight="strong" bracketed size="lg">See pricing</Button>
+ * <Button href="/pricing" variant="primary" weight="strong" size="lg">See pricing</Button>
  * <Button variant="danger" onClick={remove}>Delete</Button>
  * <Button size="icon" aria-label="Close"><NerdIcon name="close" aria-hidden /></Button>
  * ```
@@ -414,7 +408,6 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
     variant = 'quiet',
     size: sizeProp,
     square = false,
-    bracketed = false,
     weight,
     className,
     ...rest
@@ -430,19 +423,7 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
     return group.register(id, BUTTON_COLOUR_ROLE[variant]);
   }, [group, id, variant]);
 
-  const label = bracketed ? (
-    <span className="inline-flex items-center justify-center gap-2">
-      <span className="select-none" aria-hidden="true">
-        [
-      </span>
-      <span className="inline-flex items-center gap-2">{children}</span>
-      <span className="select-none" aria-hidden="true">
-        ]
-      </span>
-    </span>
-  ) : (
-    <span className="inline-flex items-center justify-center gap-2">{children}</span>
-  );
+  const label = <span className="inline-flex items-center justify-center gap-2">{children}</span>;
 
   if (typeof props.href === 'string') {
     // `pending` is `never` here; taken out so a stray `undefined` is not spread.

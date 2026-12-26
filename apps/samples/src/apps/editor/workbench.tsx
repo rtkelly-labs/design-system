@@ -585,14 +585,13 @@ export default function EditorWorkbench() {
           <ButtonGroup aria-label="Editor view" className="flex-nowrap">
             <Button
               variant={wrap ? 'primary' : 'quiet'}
-              bracketed
               onClick={() => setWrap((w) => !w)}
               aria-pressed={wrap}
               className="hidden sm:inline-flex"
             >
               wrap
             </Button>
-            <Button bracketed onClick={() => theme?.cycleLevel()}>
+            <Button onClick={() => theme?.cycleLevel()}>
               {theme?.level ?? 'theme'}
             </Button>
           </ButtonGroup>

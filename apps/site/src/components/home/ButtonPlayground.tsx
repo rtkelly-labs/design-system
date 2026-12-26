@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Button, CodeBlock, Radio, RadioGroup, Select, Switch } from '@rtkelly-labs/design-system';
+import { Button, CodeBlock, Radio, RadioGroup, Select } from '@rtkelly-labs/design-system';
 import type { ButtonVariant } from '@rtkelly-labs/design-system';
 
 const VARIANTS: ButtonVariant[] = ['quiet', 'secondary', 'primary', 'tertiary', 'inverse', 'danger'];
@@ -16,13 +16,11 @@ const SIZES = [
 export function ButtonPlayground() {
   const [variant, setVariant] = useState<ButtonVariant>('quiet');
   const [size, setSize] = useState<'xs' | 'sm' | 'md' | 'lg'>('md');
-  const [bracketed, setBracketed] = useState(false);
   const [label, setLabel] = useState('DEPLOY');
 
   const attrs = [
     variant !== 'quiet' ? `variant="${variant}"` : null,
     size !== 'md' ? `size="${size}"` : null,
-    bracketed ? 'bracketed' : null,
   ].filter(Boolean);
   const jsx = `<Button${attrs.length ? ` ${attrs.join(' ')}` : ''}>${label}</Button>`;
 
@@ -35,7 +33,6 @@ export function ButtonPlayground() {
           ))}
         </RadioGroup>
         <Select label="Size" options={SIZES} value={size} onValueChange={(v) => setSize(v as 'xs' | 'sm' | 'md' | 'lg')} />
-        <Switch label="Bracketed" checked={bracketed} onCheckedChange={setBracketed} />
         <Select
           label="Label"
           options={['DEPLOY', 'ROLL BACK', 'PUBLISH', 'REVOKE TOKEN'].map((l) => ({ value: l, label: l }))}
@@ -45,7 +42,7 @@ export function ButtonPlayground() {
       </div>
       <div className="flex min-w-0 flex-col gap-4">
         <div className="flex min-h-48 flex-1 items-center justify-center border-2 border-dashed border-edge-default bg-surface-base p-6">
-          <Button variant={variant} size={size} bracketed={bracketed}>
+          <Button variant={variant} size={size}>
             {label}
           </Button>
         </div>

@@ -52,7 +52,7 @@ export const WithReference: Story = {
     id: 'main-content',
     action: (
       <>
-        <Button href="" variant="primary" bracketed>
+        <Button href="" variant="primary">
           Try again
         </Button>
         <Button href="https://status.example.com" variant="inverse">

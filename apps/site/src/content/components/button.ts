@@ -6,7 +6,7 @@ export const button: ComponentPageDef = {
   lede:
     'A button, or a link that looks like one. Pass `href` and it renders an `<a>`; leave it out and it renders a `<button>`. The choice is about behaviour, not looks.',
   props: ['Button'],
-  keywords: 'cta action submit link anchor href variant bracketed press',
+  keywords: 'cta action submit link anchor href variant press',
   examples: [
     {
       id: 'variants',
@@ -21,13 +21,6 @@ export const button: ComponentPageDef = {
       description:
         '`size` sets padding and type scale, not how important the button is. `md` is the default. `xs` is 28px and `sm` 40px, for dense rows; both clear the 24px target of WCAG 2.5.8 but not the 44px of 2.5.5. `icon` (32px) and `icon-touch` (40px) are squares for a glyph and require an `aria-label`.',
       file: 'button/sizes.tsx',
-    },
-    {
-      id: 'bracketed',
-      title: 'Bracketed',
-      description:
-        '`bracketed` wraps the label in `[ ]`. It is off by default, and is for a page whose subject is a terminal. The brackets are `aria-hidden`, so a screen reader hears only the label.',
-      file: 'button/bracketed.tsx',
     },
     {
       id: 'as-link',

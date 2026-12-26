@@ -58,7 +58,7 @@ const ctaSection = recipe({
  * ```tsx
  * <CTASection
  *   title="Ready when you are"
- *   actions={<Button href="/start" variant="primary" bracketed>Start</Button>}
+ *   actions={<Button href="/start" variant="primary">Start</Button>}
  * >
  *   No card required.
  * </CTASection>

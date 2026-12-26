@@ -423,7 +423,7 @@ export default function KanbanBoard() {
           className="print:hidden"
           actions={
             <>
-              <Button variant="primary" bracketed onClick={() => openDraft('new')}>
+              <Button variant="primary" onClick={() => openDraft('new')}>
                 New card
               </Button>
               <Button onClick={stress}>Stress +20</Button>

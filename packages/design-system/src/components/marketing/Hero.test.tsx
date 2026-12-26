@@ -11,7 +11,7 @@ describe('Hero', () => {
   });
 
   it('holds no copy of its own: an empty slot renders no wrapper', () => {
-    const { container } = render(<Hero title="T" bracketed={false} />);
+    const { container } = render(<Hero title="T" />);
     expect(container.textContent).toBe('T');
     for (const slot of ['hero-eyebrow', 'hero-actions', 'hero-media']) {
       expect(container.querySelector(`[data-slot="${slot}"]`)).toBeNull();

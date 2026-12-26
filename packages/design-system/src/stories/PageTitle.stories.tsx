@@ -21,7 +21,3 @@ export const WithSubtitle: Story = {
     subtitle: 'Why var() substitution decides where a theme stops applying',
   },
 };
-
-export const Bracketed: Story = {
-  args: { children: 'Release notes', bracketed: true },
-};

@@ -52,11 +52,6 @@ describe('Button', () => {
     expect(screen.getByRole('link').getAttribute('rel')).toBeNull();
   });
 
-  it('brackets its label without changing the accessible name', () => {
-    render(<Button bracketed>Submit</Button>);
-    expect(screen.getByRole('button', { name: 'Submit' })).toBeDefined();
-  });
-
   it('forwards its ref to the anchor when it renders one', () => {
     const ref = createRef<HTMLButtonElement | HTMLAnchorElement>();
     render(
@@ -168,7 +163,7 @@ describe('Button — pending', () => {
 
   it('keeps its accessible name, with the spinner hidden from assistive technology', () => {
     render(
-      <Button pending bracketed>
+      <Button pending>
         Save
       </Button>,
     );

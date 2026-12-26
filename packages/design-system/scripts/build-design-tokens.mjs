@@ -236,7 +236,7 @@ function levelDocument(level) {
 /** The font stacks `theme.css` emits, by role: the one place they are written is `build-tokens.mjs`. */
 function fontStacks() {
   const css = readFileSync(path.join(ROOT, 'src/theme.css'), 'utf8');
-  return ['display', 'body', 'mono', 'pixel'].map((role) => {
+  return ['display', 'body', 'mono'].map((role) => {
     const stack = new RegExp(`--ds-font-${role}:\\s*([^;]+);`).exec(css)?.[1];
     if (!stack) throw new Error(`theme.css declares no --ds-font-${role}.`);
     return [role, stack.replace(/var\(--[\w-]+,\s*((?:"[^"]*"|[^()])*)\)/g, '$1').replace(/\s+/g, ' ').trim()];

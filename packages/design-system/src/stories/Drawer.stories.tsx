@@ -85,7 +85,7 @@ function ToggleableExample() {
   const [isOpen, setIsOpen] = useState(false);
   return (
     <div style={{ padding: '2rem' }}>
-      <Button bracketed onClick={() => setIsOpen(true)}>Open drawer</Button>
+      <Button onClick={() => setIsOpen(true)}>Open drawer</Button>
       <Drawer
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
@@ -103,7 +103,7 @@ function StackedExample() {
   return (
     <Modal isOpen onClose={() => {}} title="Deployments">
       <p style={{ marginBottom: '1rem' }}>Twelve deployments in the last seven days.</p>
-      <Button bracketed onClick={() => setFiltering(true)}>
+      <Button onClick={() => setFiltering(true)}>
         Filter results
       </Button>
       <Drawer isOpen={filtering} onClose={() => setFiltering(false)} title="Filters">

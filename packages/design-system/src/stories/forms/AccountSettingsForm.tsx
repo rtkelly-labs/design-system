@@ -243,7 +243,7 @@ export function AccountSettingsForm({
         />
 
         <div className="flex flex-wrap items-center gap-4">
-          <Button type="submit" variant="primary" bracketed>
+          <Button type="submit" variant="primary">
             Save changes
           </Button>
           <Button type="button" variant="inverse" onClick={discard}>

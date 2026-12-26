@@ -62,7 +62,7 @@ const config: StorybookConfig = {
    * intersections inside one, and it emits the component **with no props rather
    * than failing**. `Button` is the case that matters: its props are
    * `ButtonElementProps | ButtonLinkProps`, so the most-copied component in the
-   * package published an empty table where `variant`, `size`, `bracketed` and
+   * package published an empty table where `variant`, `size` and
    * `href` belong — and the long JSDoc on `variant`, which is the entire
    * mitigation for the naming #90 was about, reached no consumer at all.
    * `Table*` failed for the same class of reason.

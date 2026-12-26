@@ -236,7 +236,6 @@ fill and edge to 3:1 against `base` and `raised`.
 | **Radius** | Zero. Everywhere. Non-negotiable — it is the most recognisable single property. A *token* on the Medium axis, not a reset: `theme.css` redefines Tailwind's whole radius scale to it, so `rounded-lg` is square without this package reaching into your document. |
 | **Shadows** | Only on what is strong or floating. Hard offsets, never blurred: `2px 2px 0`, `4px 4px 0`, `6px 6px 0`, in `--ds-shadow-color`. Per-role variants exist so a card can lift in its own accent without naming a hue. |
 | **Borders** | A quiet frame is 1px `border.default`: cards, fields, tables, panels. The strong frame is 2px `border.strong`. Buttons keep 2px at every weight, because the edge is what says they can be pressed. Edges are drawn, not implied by a change of ground. |
-| **Glow** | `--shadow-glow-accent` exists as a token. Not for UI chrome. |
 
 ### Weight: the budget for frames and shadows
 
@@ -324,7 +323,6 @@ size per line, to half a pixel.
 | Display | Barlow → symbols → sans-serif |
 | Body | Barlow → symbols → system sans |
 | Mono | IBM Plex Mono → symbols → Courier New |
-| Pixel | VT323 → symbols → monospace |
 
 "Symbols" is the same pair of shipped faces in every stack: Symbols Nerd Font Mono (icons, the
 private-use area) then DS Symbols (arrows, box drawing, blocks, geometric shapes, dingbats, `⌘`,
@@ -339,8 +337,8 @@ no box drawing and Nerd Fonts' symbol set has none either, so every ASCII-art ru
 used to be drawn by whatever font the machine had — Courier New on the CI runner, no glyph at all
 for `⌘` there. DS Symbols draws them now, at the same 600/1000 advance as IBM Plex Mono so box
 drawing keeps the mono column width. `pnpm check:fonts` fails when a character rendered in `src/`
-has no shipped glyph in any of the four stacks, and when a component writes a font stack of its
-own instead of using one of the four, since that skips the symbol faces entirely. `--list` prints
+has no shipped glyph in any of the three stacks, and when a component writes a font stack of its
+own instead of using one of the three, since that skips the symbol faces entirely. `--list` prints
 the census.
 
 ### The type budget — where each face goes
@@ -354,13 +352,11 @@ Dashboards are where this fails first, because they are mostly small, dense, sca
 | **Body** (Barlow) | Everything people read or scan: running text, labels, descriptions, table headers and cells, captions, notes, buttons, nav | — it is the default; reach for it first |
 | **Display** (Barlow, bold) | Headings. Uppercase only at title scale | small labels, body copy |
 | **Mono** (IBM Plex Mono) | Large and bold: stat values, a hero label, step numbers. And real code, paths, hashes and commands, inline or in blocks | running text, captions, table cells, kickers, form controls, anything small and dense |
-| **Pixel** (VT323) | A single decorative mark | anything that has to be read |
 
 **No terminal marks.** Components do not draw `[ ]`, `>` or `//` round their own text. The marks
 were the voice of a terminal, and on a page that is not one they read as a costume. A terminal is
-something the system can be printed on (§3), not what it looks like.
-`bracketed` and `BracketText` remain for a page whose subject is a terminal, and are off by
-default.
+something the system can be printed on (§3), not what it looks like. The components that draw a
+terminal as their subject (`Terminal`, `AsciiGauge`, `AsciiDivider`) may.
 
 When a design feels too plain, the fix is the form on the one element that earns it: `weight="strong"`
 on that card, or a sunken well. It is not another mono label, and not a shadow on everything.

@@ -20,7 +20,6 @@
   "ignoreDependencies": [
     "@tailwindcss/typography",
     "@fontsource/barlow",
-    "@fontsource/ibm-plex-mono",
-    "@fontsource/vt323"
+    "@fontsource/ibm-plex-mono"
   ]
 }
