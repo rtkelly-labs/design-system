@@ -114,7 +114,7 @@ component**.
 | `blue` | `#38bdf8` | `#8cd7ff` | `#1450d7` | `#004e6d` | 233° | Information. A sky blue at 233 degrees by heritage rather than a true blue.
 | `violet` | `#b9a6ff` | `#ddd4ff` | `#7d00f4` | `#6000bd` | 295° | Added by this work — no canonical violet existed. Fills ANSI magenta-adjacent space.
 | `magenta` | `#ee92ea` | `#ff88fd` | `#a300ad` | `#7f0080` | 328° | ANSI magenta, which no Role previously reached.
-| `pink` | `#fa69af` | `#ff8ebe` | `#b4006c` | `#8a0052` | 354° | Brand. Emphasis, and the neon-terminal signature.
+| `pink` | `#fd81bc` | `#ff8ebe` | `#b4006c` | `#8a0052` | 354° | Brand. Emphasis, and the neon-terminal signature.
 Ten is the **ceiling**, not a comfortable middle: the tightest pair already sits at ΔE 0.049,
 and an eleventh candidate was dropped during derivation for landing 13° from the measured blue
 at ΔE 0.024. Adding one means re-running the separation gate, not just extending the list.
