@@ -222,8 +222,14 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
   const setTrigger = useCallback(
     (node: HTMLButtonElement | null) => {
       portalType.trigger.current = node;
-      if (typeof ref === 'function') ref(node);
-      else if (ref) ref.current = node;
+      if (ref && typeof ref !== 'function') ref.current = node;
+      // A callback ref may return a cleanup (React 19), which is then run in place of a call with `null`.
+      const cleanup: unknown = typeof ref === 'function' ? ref(node) : undefined;
+      if (typeof cleanup !== 'function') return undefined;
+      return () => {
+        portalType.trigger.current = null;
+        cleanup();
+      };
     },
     [portalType.trigger, ref],
   );

@@ -151,7 +151,8 @@ change ([ADR 0017](./adr/0017-type-is-asked-for-by-role.md)). Set these on the p
 | One role | `--ds-role-<role>-<field>` |
 
 The roles are `title`, `heading`, `body`, `label`, `note`, `data`, `stat`, `code` and `stamp`. The fields
-are `face`, `size`, `leading`, `strength`, `tracking`, `word`, `case` and `figures`.
+are `face`, `size`, `leading`, `strength`, `tracking`, `word`, `case` and `figures`. Give a size in `rem` and
+a leading with no unit, as the defaults are: a row works out where its fields line up from the two.
 
 A set of your own is one rule, under any name:
 

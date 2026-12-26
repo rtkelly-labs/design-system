@@ -37,7 +37,8 @@ export function usePortalType() {
     const to = getComputedStyle(node);
     // Collected before any is written, so a write does not send the next read back to style.
     const changed = SETTINGS.map((name) => [name, from.getPropertyValue(name)] as const).filter(([name, value]) => value !== to.getPropertyValue(name));
-    for (const [name, value] of changed) if (value) node.style.setProperty(name, value);
+    // An empty value is a setting reset with `initial` round the trigger: say so, or the page's would be inherited.
+    for (const [name, value] of changed) node.style.setProperty(name, value || 'initial');
   }, []);
   const root = useCallback(
     (node: HTMLElement | null) => {
