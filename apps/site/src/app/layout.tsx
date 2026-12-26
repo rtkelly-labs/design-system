@@ -6,7 +6,7 @@ import { ThemeInitScript } from '@/components/chrome/ThemeInitScript';
 import { searchIndex } from '@/content/registry';
 
 export const metadata: Metadata = {
-  title: { default: 'RTK / DS: a brutalist design system', template: '%s · RTK / DS' },
+  title: { default: 'A brutalist design system', template: '%s · Design system' },
   description:
     'Components, levels and tokens for ryankelly.dev: zero radius, hard offset shadows, colour by role, contrast checked in CI.',
 };

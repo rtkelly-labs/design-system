@@ -13,7 +13,7 @@ export default function HelperAndError() {
     <div className="grid w-full max-w-2xl gap-6 sm:grid-cols-2">
       <Input
         label="Subdomain"
-        helperText="Your project is served at <subdomain>.rtk.sh"
+        helperText="Your project is served at <subdomain>.example.com"
         defaultValue="billing-api"
       />
       <Input
