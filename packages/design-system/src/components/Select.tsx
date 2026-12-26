@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, useId } from 'react';
+import { forwardRef, useCallback, useId } from 'react';
 import type { HTMLAttributes, KeyboardEvent, Ref } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Field as BaseField } from '@base-ui/react/field';
@@ -9,6 +9,7 @@ import { recipe } from '../lib/recipe';
 import { FieldFrame, accentStyle } from './fieldFrame';
 import { fieldControl } from './Input';
 import { usePortalThemeAttribute } from './portalTheme';
+import { usePortalType } from './portalType';
 import type { FieldProps } from './fieldFrame';
 import type { LineFieldProps } from './Input';
 
@@ -208,6 +209,15 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
 ) {
   const labelId = useId();
   const portalTheme = usePortalThemeAttribute();
+  const portalType = usePortalType();
+  const setTrigger = useCallback(
+    (node: HTMLButtonElement | null) => {
+      portalType.trigger.current = node;
+      if (typeof ref === 'function') ref(node);
+      else if (ref) ref.current = node;
+    },
+    [portalType.trigger, ref],
+  );
   // Unset, the nearest container's step (ADR 0012), `md` outside any.
   const step = size ?? 'inherit';
   const control = fieldControl({ invalid: Boolean(error), interactive: !disabled, size: step });
@@ -284,6 +294,9 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
         // `''` is "nothing chosen" on the native element, so it is here too.
         value={value === undefined ? undefined : value === '' ? null : value}
         defaultValue={value === undefined ? (initial ?? null) : undefined}
+        onOpenChange={(next) => {
+          if (next) portalType.sync();
+        }}
         // The new value only. Base UI's second argument is its own event
         // details type, and forwarding it would publish that type.
         onValueChange={(next) => {
@@ -291,7 +304,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
         }}
       >
         <BaseSelect.Trigger
-          ref={ref as Ref<HTMLButtonElement>}
+          ref={setTrigger}
           id={id}
           data-slot="select-trigger"
           style={accentStyle(accent, style)}
@@ -308,6 +321,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
               list up so the chosen row sits on the trigger, which moves with
               the value and hides the field it belongs to. */}
           <BaseSelect.Positioner
+            ref={portalType.root}
             {...portalTheme}
             alignItemWithTrigger={false}
             sideOffset={4}
