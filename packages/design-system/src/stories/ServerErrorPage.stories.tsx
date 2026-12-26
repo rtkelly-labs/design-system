@@ -53,10 +53,10 @@ export const WithReference: Story = {
     action: (
       <>
         <Button href="" variant="primary" bracketed>
-          TRY AGAIN
+          Try again
         </Button>
         <Button href="https://status.example.com" variant="inverse">
-          STATUS PAGE
+          Status page
         </Button>
       </>
     ),

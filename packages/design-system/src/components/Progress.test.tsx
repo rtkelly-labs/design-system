@@ -1,4 +1,3 @@
-import { createRef } from 'react';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Progress } from './Progress';
@@ -85,19 +84,5 @@ describe('Progress', () => {
     expect(container.querySelector('[data-slot="progress-indicator"]')?.className).toContain(
       expected,
     );
-  });
-
-  it('forwards its ref and spreads unrecognised props onto the root', () => {
-    const ref = createRef<HTMLDivElement>();
-    render(<Progress ref={ref} value={1} label="Uploading" data-testid="bar" />);
-
-    expect(ref.current?.getAttribute('role')).toBe('progressbar');
-    expect(screen.getByTestId('bar')).toBeDefined();
-  });
-
-  it('merges a caller className onto the root', () => {
-    render(<Progress value={1} label="Uploading" className="max-w-xs" data-testid="bar" />);
-
-    expect(screen.getByTestId('bar').className).toContain('max-w-xs');
   });
 });

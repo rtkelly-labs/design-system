@@ -189,7 +189,7 @@ export function SignInForm({
         />
         <div className="flex">
           <Button type="submit" variant="primary" bracketed pending={pending} pendingLabel="Signing in">
-            SIGN IN
+            Sign in
           </Button>
         </div>
       </form>

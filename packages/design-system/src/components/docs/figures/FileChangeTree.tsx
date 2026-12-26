@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import * as React from 'react';
+import { useControllableState } from '../../../hooks/useControllableState';
 import { AsciiFrameBody } from './FigureFrame';
 import { cn } from '../../../lib/recipe';
 
@@ -141,18 +142,12 @@ export const FileChangeTree = React.forwardRef<HTMLDivElement, FileChangeTreePro
   { label = 'File changes', nodes, view: viewProp, defaultView = 'changes', onViewChange, hideFooter = false, viewGroupLabel, viewLabels, changeLabels, className, ...rest },
   ref,
 ) {
-  const [uncontrolled, setUncontrolled] = React.useState<FileChangeView>(defaultView);
-  const view = viewProp ?? uncontrolled;
+  const [view, pick] = useControllableState<FileChangeView>(viewProp, defaultView, onViewChange);
   const views = { ...DEFAULT_VIEW_LABELS, ...viewLabels };
   const changes = { ...DEFAULT_CHANGE_LABELS, ...changeLabels };
   const columns = visible(nodes, view);
   const counts = tally(nodes);
   const connected = columns.length > 1;
-
-  const pick = (next: FileChangeView) => {
-    if (viewProp == null) setUncontrolled(next);
-    onViewChange?.(next);
-  };
 
   return (
     <AsciiFrameBody ref={ref} {...rest} data-slot="file-change-tree" className={cn('flex flex-col gap-6 font-mono text-sm', className)}>

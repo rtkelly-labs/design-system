@@ -122,7 +122,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         code={`import { Card, Button } from '@rtkelly-labs/design-system';
 
 export default function Page() {
-  return <Card><Button href="/docs">READ THE DOCS</Button></Card>;
+  return <Card><Button href="/docs">Read the docs</Button></Card>;
 }`}
       />
       <p>

@@ -26,10 +26,10 @@ export default function Home() {
             actions={
               <>
                 <Button href="/docs/installation" variant="primary" weight="strong" size="lg" bracketed>
-                  GET STARTED
+                  Get started
                 </Button>
                 <Button href="/docs/components" variant="inverse" size="lg">
-                  BROWSE COMPONENTS
+                  Browse components
                 </Button>
               </>
             }
@@ -79,7 +79,7 @@ export default function Home() {
             title="Install it and ship something square"
             actions={
               <Button href="/docs/installation" variant="primary" bracketed>
-                READ THE INSTALL GUIDE
+                Read the install guide
               </Button>
             }
           >

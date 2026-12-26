@@ -1,8 +1,8 @@
 /**
  * Styling here is Tailwind utilities on the markup, nothing else (AGENTS.md,
- * "Styling is Tailwind only"). This fails on a stylesheet file other than
- * `src/app/globals.css`, on a `<style>` element or a stylesheet built in script,
- * and on a CSS rule written out in a string. What Tailwind cannot express is
+ * "Styling is Tailwind only"). This fails on any stylesheet file, on a `<style>`
+ * element or a stylesheet built in script, and on a CSS rule written out in a
+ * string. The package's stylesheet is imported by `src/app/layout.tsx`. What Tailwind cannot express is
  * listed in ALLOWED with its reason; an entry that no longer matches fails too,
  * so the list cannot outlive what it excuses.
  *
@@ -21,7 +21,6 @@ const ROOT = path.join(import.meta.dirname, '..');
 const SKIP_DIRS = new Set(['.next', 'out', 'temp', 'compendium', 'results']);
 const SOURCE = /\.(?:[cm]?[jt]sx?|html?)$/;
 const STYLESHEET = /\.(?:css|scss|sass|less|pcss|styl)$/;
-const ONLY_STYLESHEET = 'src/app/globals.css';
 
 // Built by concatenation so this file does not match its own patterns.
 const LT = '<';
@@ -33,10 +32,11 @@ const PATTERNS: ReadonlyArray<{ name: string; re: RegExp }> = [
   },
   {
     // A selector (class, id, universal, pseudo, attribute, at-rule or a bare
-    // element name) opening a block whose first entry is a declaration.
+    // element name) opening a block whose first entry is a declaration. A comma
+    // before the brace is a call's next argument, `patch([id], { a: b })`: no selector ends in one.
     name: 'a CSS rule',
     re: new RegExp(
-      String.raw`(?:^|[\s,}'"\x60>(])(?:[.#][A-Za-z_][\w-]*|\*(?=\s*[{,])|::?[a-z][\w-]*|\[[\w-]+[^\]]*\]|@(?:media|page|font-face|keyframes|supports|layer|container)\b[^{;]*|(?:html|body|main|header|footer|section|article|div|span|p|a|h[1-6]|button|input|textarea|select|label|fieldset|legend|form|table|thead|tbody|tr|th|td|img|ul|ol|li|code|pre)\b)[^{};()=\n'"]*\{\s*[a-z-]+\s*:(?:[^;{}]|\$\{[^{}]*\})*[;}]`,
+      String.raw`(?:^|[\s,}'"\x60>(])(?:[.#][A-Za-z_][\w-]*|\*(?=\s*[{,])|::?[a-z][\w-]*|\[[\w-]+[^\]]*\]|@(?:media|page|font-face|keyframes|supports|layer|container)\b[^{;]*|(?:html|body|main|header|footer|section|article|div|span|p|a|h[1-6]|button|input|textarea|select|label|fieldset|legend|form|table|thead|tbody|tr|th|td|img|ul|ol|li|code|pre)\b)[^{};()=\n'"]*(?<!,\s*)\{\s*[a-z-]+\s*:(?:[^;{}]|\$\{[^{}]*\})*[;}]`,
       'gm',
     ),
   },
@@ -89,8 +89,8 @@ export function findStyles(text: string): Array<{ name: string; text: string }> 
 
 const files = walk(ROOT);
 
-test('the only stylesheet is src/app/globals.css', () => {
-  const stray = files.filter((f) => STYLESHEET.test(f) && f !== ONLY_STYLESHEET);
+test('there is no stylesheet file', () => {
+  const stray = files.filter((f) => STYLESHEET.test(f));
   assert.deepEqual(stray, [], 'style with Tailwind utilities on the markup, not a stylesheet file (AGENTS.md)');
 });
 
@@ -124,5 +124,6 @@ test('the patterns catch what they are for, and not runtime values', () => {
   assert.deepEqual(names('export interface Facts {\n  title: string;\n}'), []);
   assert.deepEqual(names("fetch(url, { method: 'POST', headers: { a: 'b' } });"), []);
   assert.deepEqual(names('if (x) { y = 1; }'), []);
+  assert.deepEqual(names('patch([row.id], { status: next })'), []);
   assert.deepEqual(names("page.getByRole('button', { name: 'Save' })"), []);
 });

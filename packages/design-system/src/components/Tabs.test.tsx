@@ -267,7 +267,8 @@ describe('Tabs', () => {
     );
     const monoTab = screen.getByRole('tab');
     expect(monoTab.className).toContain('font-mono');
-    expect(monoTab.className).toContain('uppercase');
+    // A tab is chosen, so it is in sentence case in both faces (ADR 0015).
+    expect(monoTab.className).not.toContain('uppercase');
   });
 
   it('refuses to render a part outside a Tabs', () => {

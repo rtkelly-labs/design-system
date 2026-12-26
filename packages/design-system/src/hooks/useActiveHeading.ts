@@ -14,6 +14,15 @@ export interface UseActiveHeadingOptions {
   enabled?: boolean;
 }
 
+/** The element that scrolls the heading, or `null` when the window does. */
+function scrollerOf(heading: Element | null): Element | null {
+  for (let el = heading?.parentElement; el && el !== document.body; el = el.parentElement) {
+    const { overflowY } = getComputedStyle(el);
+    if ((overflowY === 'auto' || overflowY === 'scroll') && el.scrollHeight > el.clientHeight) return el;
+  }
+  return null;
+}
+
 /**
  * Scroll-spy over a list of heading ids. Returns the id of the heading the
  * reader is currently inside — the last one whose top edge has passed the
@@ -24,6 +33,10 @@ export interface UseActiveHeadingOptions {
  * observer `rootMargin` (a heading scrolled far past the top stops intersecting
  * and would stop reporting), and doc pages have few enough headings that
  * measuring them is cheap.
+ *
+ * The page may scroll itself rather than the window, as it does inside
+ * `IndexShell`; the reading line and the end of the page are then that
+ * element's.
  */
 export function useActiveHeading(
   ids: readonly string[],
@@ -60,12 +73,14 @@ export function useActiveHeading(
       frame = 0;
       // A little breathing room below the header so a heading counts as "read"
       // just before it tucks underneath it.
-      const line = resolveOffset() + 24;
+      const scroller = scrollerOf(document.getElementById(headingIds[0] ?? ''));
+      const line = (scroller?.getBoundingClientRect().top ?? 0) + resolveOffset() + 24;
 
       // Bottom of the page: the final sections may be too short to ever cross
       // the line, so pin to the last heading instead of leaving it unreachable.
-      const scrolledToBottom =
-        window.innerHeight + window.scrollY >= document.body.scrollHeight - 2;
+      const scrolledToBottom = scroller
+        ? scroller.clientHeight + scroller.scrollTop >= scroller.scrollHeight - 2
+        : window.innerHeight + window.scrollY >= document.body.scrollHeight - 2;
       if (scrolledToBottom) {
         setActive(headingIds[headingIds.length - 1] ?? null);
         return;
@@ -88,12 +103,13 @@ export function useActiveHeading(
     };
 
     measure();
-    window.addEventListener('scroll', onScroll, { passive: true });
+    // Captured, because an element's scroll event does not bubble to the window.
+    window.addEventListener('scroll', onScroll, { passive: true, capture: true });
     window.addEventListener('resize', onScroll);
 
     return () => {
       if (frame) window.cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scroll', onScroll, { capture: true });
       window.removeEventListener('resize', onScroll);
     };
   }, [key, offset, enabled]);

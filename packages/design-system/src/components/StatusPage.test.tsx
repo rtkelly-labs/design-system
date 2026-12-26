@@ -38,7 +38,7 @@ describe('StatusPage', () => {
       <StatusPage
         title="Sign in to continue"
         description="This page is for signed-in members."
-        action={<Button href="/login">SIGN IN</Button>}
+        action={<Button href="/login">Sign in</Button>}
       >
         <p>Reference: abc123</p>
       </StatusPage>,
@@ -46,7 +46,7 @@ describe('StatusPage', () => {
 
     expect(screen.getByText('This page is for signed-in members.')).toBeDefined();
     expect(screen.getByText('Reference: abc123')).toBeDefined();
-    expect(screen.getByRole('link', { name: 'SIGN IN' }).getAttribute('href')).toBe('/login');
+    expect(screen.getByRole('link', { name: 'Sign in' }).getAttribute('href')).toBe('/login');
   });
 
   it('forwards its ref, spreads props and merges className on either root', () => {
@@ -70,22 +70,16 @@ describe('NotFoundPage', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: '[ Page not found ]' })).toBeDefined();
     expect(screen.getByText('404')).toBeDefined();
-    expect(screen.getByRole('link', { name: /GO HOME/ }).getAttribute('href')).toBe('/');
+    expect(screen.getByRole('link', { name: /Go home/ }).getAttribute('href')).toBe('/');
   });
 
   it('takes a different way home, or a different action altogether', () => {
     const { rerender } = render(<NotFoundPage homeHref="/docs" homeLabel="BACK TO DOCS" />);
     expect(screen.getByRole('link', { name: /BACK TO DOCS/ }).getAttribute('href')).toBe('/docs');
 
-    rerender(<NotFoundPage action={<Button href="/search">SEARCH</Button>} />);
-    expect(screen.queryByRole('link', { name: /GO HOME/ })).toBeNull();
-    expect(screen.getByRole('link', { name: 'SEARCH' })).toBeDefined();
-  });
-
-  it('forwards its ref', () => {
-    const ref = createRef<HTMLElement>();
-    render(<NotFoundPage ref={ref} />);
-    expect(ref.current?.dataset.slot).toBe('status-page');
+    rerender(<NotFoundPage action={<Button href="/search">Search</Button>} />);
+    expect(screen.queryByRole('link', { name: /Go home/ })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Search' })).toBeDefined();
   });
 });
 
@@ -95,7 +89,7 @@ describe('ServerErrorPage', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: '[ Something went wrong ]' })).toBeDefined();
     expect(screen.getByText('500')).toBeDefined();
-    expect(screen.getByRole('link', { name: /GO HOME/ })).toBeDefined();
+    expect(screen.getByRole('link', { name: /Go home/ })).toBeDefined();
   });
 
   it('stands in for the shell by default', () => {

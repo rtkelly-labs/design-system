@@ -83,8 +83,6 @@ html {
   font-family: var(--ds-font-mono);
   font-size: 0.6rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   text-decoration: none;
   vertical-align: middle;
   white-space: nowrap;
@@ -116,6 +114,27 @@ html {
   .docs-anchor-link {
     opacity: 1;
     color: var(--ds-text-muted);
+  }
+}
+
+/* In a narrow column the control wrapped to a line of its own, and left a gap
+ * under the heading while it was hidden. There it is an icon at the end of the
+ * first line, in room the heading keeps for it. Its name is its label's. */
+@media (max-width: 40rem) {
+  .docs-anchor-heading:has(> .docs-anchor-link) {
+    padding-right: 2.75rem;
+  }
+
+  .docs-anchor-link {
+    position: absolute;
+    top: 0.2rem;
+    right: 0;
+    margin-left: 0;
+    padding: 0.25rem 0.4rem;
+  }
+
+  .docs-anchor-link > span {
+    display: none;
   }
 }
 
@@ -184,7 +203,6 @@ html {
   font-family: var(--ds-font-mono);
   font-size: 0.75rem;
   font-weight: 700;
-  text-transform: uppercase;
 }
 
 .docs-codeblock-title {
@@ -193,6 +211,7 @@ html {
 
 .docs-codeblock-lang {
   color: var(--ds-accent-tertiary);
+  text-transform: uppercase;
 }
 
 .docs-codeblock-body {
@@ -442,8 +461,6 @@ html {
   font-family: var(--ds-font-mono);
   font-size: 0.8rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   text-decoration: none;
   color: var(--ds-text-primary);
   opacity: 0.75;
@@ -677,8 +694,6 @@ html {
   padding: 0;
   font-family: var(--ds-font-mono);
   font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 .docs-breadcrumbs-link {
@@ -754,7 +769,6 @@ html {
   font-family: var(--ds-font-display);
   font-size: 0.95rem;
   font-weight: 800;
-  text-transform: uppercase;
   line-height: 1.25;
 }
 
