@@ -1,0 +1,13 @@
+{
+  "pr": "560",
+  "head": "253cb67249ee79993463671a7d4d5a56dd46e01d",
+  "base": "d081d86ce2c601089b763deeca866ecb50c0887c",
+  "baseRef": "claude/beautiful-darwin-k9b4g8",
+  "status": "rendered",
+  "total": 269,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
