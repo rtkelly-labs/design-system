@@ -129,6 +129,12 @@ pre, code, kbd, samp {
   word-spacing: 0;
 }
 
+/* Browsers reset it on form controls, and the reset layer restores only the
+ * font and letter spacing. */
+button, input, select, textarea {
+  word-spacing: inherit;
+}
+
 /* Typography defaults for bare tags. A consumer's own markup and a Markdown
  * pipeline both emit these with no class to target, so this is the one place
  * the type roles can reach them. Components state their own font.
