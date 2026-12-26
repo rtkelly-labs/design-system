@@ -55,7 +55,8 @@
     "playwright": "1.62.1",
     "tailwindcss": "^4.3.3",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.67.0"
+    "typescript-eslint": "^8.67.0",
+    "vite": "^8.4.4"
   },
   "config": {
     "designSystem": "local"
