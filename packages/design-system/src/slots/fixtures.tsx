@@ -35,7 +35,7 @@ export const FIXTURES: Record<string, () => ReactNode> = {
   ),
   SiteLink: () => <SiteLink href="/docs">Docs</SiteLink>,
   DocsLink: () => <DocsLink href="/guide">Guide</DocsLink>,
-  AsciiDivider: () => <AsciiDivider />,
+  AsciiDivider: () => <AsciiDivider variant="terminal" />,
   Glyph: () => (
     <>
       <Glyph name="git-branch" />

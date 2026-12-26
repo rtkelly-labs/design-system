@@ -2,7 +2,7 @@ import type React from 'react';
 import { ArrowRight, Zap, Shield, Cpu } from 'lucide-react';
 import { Button } from '../Button';
 import { Badge } from '../Badge';
-import { AsciiDivider } from '../AsciiDivider';
+import { Divider } from '../Divider';
 import { Hero } from '../marketing/Hero';
 import { FeatureGrid, Feature } from '../marketing/FeatureGrid';
 import { PricingGrid, PricingTier } from '../marketing/PricingGrid';
@@ -205,10 +205,10 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
         framed={false}
         actions={
           <>
-            <Button variant="tertiary" weight="strong" bracketed size="lg">
+            <Button variant="tertiary" weight="strong" size="lg">
               Launch application <ArrowRight size={18} />
             </Button>
-            <Button variant="primary" bracketed size="lg">
+            <Button variant="primary" size="lg">
               Explore architecture
             </Button>
           </>
@@ -217,9 +217,9 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
         {deployLog ? <DeployPreview log={deployLog} /> : null}
       </Hero>
 
-      <AsciiDivider style={DIVIDER_STYLE} />
+      <Divider style={DIVIDER_STYLE} />
 
-      <FeatureGrid title="[ Built for extreme performance & control ]">
+      <FeatureGrid title="Built for extreme performance & control">
         {FEATURES.map((feature) => (
           <Feature key={feature.title} title={feature.title} accent={feature.accent} icon={feature.icon} weight="quiet">
             {feature.desc}
@@ -227,9 +227,9 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
         ))}
       </FeatureGrid>
 
-      <AsciiDivider style={DIVIDER_STYLE} />
+      <Divider style={DIVIDER_STYLE} />
 
-      <PricingGrid title="[ Transparent pricing ]">
+      <PricingGrid title="Transparent pricing">
         {pricingTiers.map((tier) => (
           <PricingTier
             key={tier.name}
@@ -244,7 +244,6 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
             action={
               <Button
                 variant={tier.accent}
-                bracketed
                 style={{ width: '100%', justifyContent: 'center', display: 'flex' }}
               >
                 {tier.ctaText || 'SELECT PLAN'}

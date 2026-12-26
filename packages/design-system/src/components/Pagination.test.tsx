@@ -77,10 +77,12 @@ describe('Pagination', () => {
     expect(current[0].getAttribute('href')).toBe('/page/7');
   });
 
-  it('distinguishes the current page by more than colour — it is bracketed', () => {
+  it('distinguishes the current page by more than colour — it is filled, and pressed in', () => {
     render(<Pagination totalPages={20} currentPage={7} onPageChange={() => {}} />);
-    expect(screen.getByRole('button', { name: 'Page 7' }).textContent).toBe('[7]');
-    expect(screen.getByRole('button', { name: 'Page 8' }).textContent).toBe('8');
+    const [current, other] = ['Page 7', 'Page 8'].map((name) => screen.getByRole('button', { name }));
+    expect(current!.className).toContain('bg-accent-secondary');
+    expect(current!.className).toContain('translate-y-1');
+    expect(other!.className).not.toContain('bg-accent-secondary');
   });
 
   it('renders links, not buttons, when given hrefs — paging is navigation', () => {
@@ -154,6 +156,6 @@ describe('Pagination', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Previous Page' }));
     expect(onPageChange).toHaveBeenCalledWith(2);
     expect(screen.getByRole('button', { name: 'Next Page' }).getAttribute('aria-disabled')).toBe('true');
-    expect(screen.getByText('[ 3 / 3 ]')).toBeTruthy();
+    expect(screen.getByText('3 / 3')).toBeTruthy();
   });
 });

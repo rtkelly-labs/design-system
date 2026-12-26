@@ -142,7 +142,7 @@ describe('RadioGroup', () => {
   it('describes the group with its helper text', () => {
     render(<Deployment helperText="You can change this later" />);
 
-    expect(referencedText(group(), 'aria-describedby')).toBe('> You can change this later');
+    expect(referencedText(group(), 'aria-describedby')).toBe('You can change this later');
   });
 
   // The failure the issue names: an error "announced against whichever radio
@@ -151,12 +151,12 @@ describe('RadioGroup', () => {
   it('associates a group error with the group, not with one option', () => {
     render(<Deployment error="Choose where this runs" helperText="Standing guidance" />);
 
-    expect(screen.getByText('> Choose where this runs')).toBeDefined();
-    expect(screen.queryByText('> Standing guidance')).toBeNull();
-    expect(referencedText(group(), 'aria-describedby')).toBe('> Choose where this runs');
+    expect(screen.getByText('Choose where this runs')).toBeDefined();
+    expect(screen.queryByText('Standing guidance')).toBeNull();
+    expect(referencedText(group(), 'aria-describedby')).toBe('Choose where this runs');
     expect(group().getAttribute('aria-invalid')).toBe('true');
 
-    const errorId = screen.getByText('> Choose where this runs').id;
+    const errorId = screen.getByText('Choose where this runs').id;
     const describedOptions = screen
       .getAllByRole('radio')
       .filter((r) => (r.getAttribute('aria-describedby') ?? '').split(' ').includes(errorId));
@@ -176,7 +176,7 @@ describe('RadioGroup', () => {
       </RadioGroup>,
     );
 
-    expect(referencedText(option('Hybrid'), 'aria-describedby')).toContain('> Control plane in our cloud');
+    expect(referencedText(option('Hybrid'), 'aria-describedby')).toContain('Control plane in our cloud');
     expect(referencedText(option('Cloud'), 'aria-describedby')).not.toContain('Control plane');
   });
 

@@ -4,10 +4,10 @@ import { Button } from './Button';
 import { EmptyState } from './EmptyState';
 
 describe('EmptyState', () => {
-  it('renders the title bracketed, in the system’s voice', () => {
+  it('renders the title as it is written', () => {
     render(<EmptyState title="No results" />);
 
-    expect(screen.getByText('[ No results ]')).toBeDefined();
+    expect(screen.getByText('No results')).toBeDefined();
   });
 
   // Every slot but the title is optional, because the two empties — a filter
@@ -75,6 +75,6 @@ describe('EmptyState', () => {
   it('renders the title as a heading at the level it is given', () => {
     render(<EmptyState title="Page not found" headingLevel={1} />);
 
-    expect(screen.getByRole('heading', { level: 1, name: '[ Page not found ]' })).toBeDefined();
+    expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeDefined();
   });
 });

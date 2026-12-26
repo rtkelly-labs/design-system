@@ -11,7 +11,7 @@ The Level system's rules. Vocabulary is in [`CONTEXT.md`](../CONTEXT.md); the Gr
 - **Zero Border-Radius**: `0px` globally enforced.
 - **Hard Offset Shadows**: `shadow-hard-*` utilities (2px, 4px, 6px offset, no blur).
 - **Two Themes**: `midnight` and `sketch`, selected by a `data-theme` attribute. Independently authored, neither derived from the other — see Theme Ladder below.
-- **Bracketed Display Typography**: Headings render in Barlow enclosed in `[ BRACKETED ]` display type.
+- **Display Typography**: Headings render in Barlow, bold.
 - **Semantic Roles Over Hues**: Components address roles, never colours. See below.
 - **Styling Lives in TSX**: Tailwind utilities on the element. CSS files declare variables and nothing else. See below.
 

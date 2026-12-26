@@ -244,8 +244,7 @@ function ToastItem({ item }: { item: BaseToast.Root.ToastObject<ToastData> }) {
         {/*
           * `<p>`, not Base UI's default `<h2>`: a notification is not a section
           * of the page, and a heading here would drop into the document outline
-          * wherever the toast happened to be read. The brackets are the
-          * system's typographic cue and nothing a screen reader should spell.
+          * wherever the toast happened to be read.
           */}
         <BaseToast.Title
           data-slot="toast-title"
@@ -253,9 +252,7 @@ function ToastItem({ item }: { item: BaseToast.Root.ToastObject<ToastData> }) {
           className={styles.title()}
           render={<p />}
         >
-          <span aria-hidden="true">[ </span>
           {item.title}
-          <span aria-hidden="true"> ]</span>
         </BaseToast.Title>
         {item.description ? (
           <BaseToast.Description
@@ -275,7 +272,7 @@ function ToastItem({ item }: { item: BaseToast.Root.ToastObject<ToastData> }) {
             <BaseToast.Action
               data-slot="toast-action"
               render={
-                <Button size="sm" bracketed>
+                <Button size="sm">
                   {action.label}
                 </Button>
               }

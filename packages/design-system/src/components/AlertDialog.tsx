@@ -109,7 +109,7 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function
               <BaseAlertDialog.Title
                 data-slot="alert-dialog-title"
                 className={slots.title()}
-                render={<h3>[ {title} ]</h3>}
+                render={<h3>{title}</h3>}
               />
             </div>
 
@@ -141,7 +141,7 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function
                       </Button>
                     }
                   />
-                  <Button onClick={onConfirm} variant="danger" bracketed>
+                  <Button onClick={onConfirm} variant="danger">
                     {confirmLabel}
                   </Button>
                 </>

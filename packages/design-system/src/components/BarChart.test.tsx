@@ -30,7 +30,7 @@ describe('BarChart', () => {
   it('renders empty fallback message when dataset is empty', () => {
     render(<BarChart data={[]} emptyMessage="NO METRICS" />);
 
-    expect(screen.getByText('[ NO METRICS ]')).toBeDefined();
+    expect(screen.getByText('NO METRICS')).toBeDefined();
   });
 
   it('triggers onBarClick callback when clicking a bar', () => {

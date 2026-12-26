@@ -142,7 +142,7 @@ export const ExperimentsView: React.FC<ExperimentsViewProps> = ({
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
         <Beaker size={40} color="var(--ds-accent-primary)" />
-        <PageTitle subtitle="Interactive prototypes, design systems, and creative explorations" bracketed>
+        <PageTitle subtitle="Interactive prototypes, design systems, and creative explorations">
           Experiments & labs
         </PageTitle>
       </div>

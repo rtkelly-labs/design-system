@@ -106,15 +106,15 @@ describe('Switch', () => {
   it('shows helper text, and describes the control with it', () => {
     render(<Switch label="Send telemetry" helperText="Counts only page views" />);
 
-    expect(screen.getByText('> Counts only page views')).toBeDefined();
+    expect(screen.getByText('Counts only page views')).toBeDefined();
     expect(control().getAttribute('aria-describedby')).toBeTruthy();
   });
 
   it('replaces helper text with the error, and marks the control invalid', () => {
     render(<Switch label="Send telemetry" helperText="Standing guidance" error="Turn this on to continue" />);
 
-    expect(screen.getByText(/^> /).textContent).toBe('> Turn this on to continue');
-    expect(screen.queryByText('> Standing guidance')).toBeNull();
+    expect(screen.getByText('Turn this on to continue')).toBeDefined();
+    expect(screen.queryByText('Standing guidance')).toBeNull();
     expect(control().hasAttribute('data-invalid')).toBe(true);
   });
 

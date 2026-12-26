@@ -354,14 +354,14 @@ export function FieldMessage({ error, helperText, id, slot = 'field', className 
         className={styles.message({ class: className })}
         render={<span />}
       >
-        &gt; {error}
+        {error}
       </BaseField.Error>
     );
   }
   if (helperText) {
     return (
       <BaseField.Description id={id} data-slot={`${slot}-description`} className={styles.message({ class: className })} render={<span />}>
-        &gt; {helperText}
+        {helperText}
       </BaseField.Description>
     );
   }
@@ -505,7 +505,7 @@ export function FieldItem({ label, helperText, disabled, children }: FieldItemPr
           className={styles.message({ class: 'pl-9' })}
           render={<span />}
         >
-          &gt; {helperText}
+          {helperText}
         </BaseField.Description>
       )}
     </BaseField.Item>

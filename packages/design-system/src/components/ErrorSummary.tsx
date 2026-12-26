@@ -18,7 +18,6 @@ const errorSummary = recipe({
     description: 'max-w-prose font-sans text-sm leading-relaxed text-content-secondary',
     list: 'm-0 flex list-none flex-col gap-2 p-0',
     item: 'flex gap-2 text-sm',
-    marker: 'font-bold text-intent-danger',
     link: 'font-bold text-intent-danger underline underline-offset-4 hover:no-underline',
   },
 });
@@ -255,9 +254,6 @@ export const ErrorSummary = forwardRef<HTMLElement, ErrorSummaryProps>(function 
       <ul data-slot="error-summary-list" className={styles.list()}>
         {errors.map((error, index) => (
           <li key={`${error.id}-${index}`} data-slot="error-summary-item" className={styles.item()}>
-            <span aria-hidden="true" className={styles.marker()}>
-              &gt;
-            </span>
             <a
               href={`#${error.id}`}
               data-slot="error-summary-link"

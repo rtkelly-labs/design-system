@@ -96,7 +96,6 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
               data-slot="track-card-title"
               className="text-xs font-bold text-content-secondary tracking-wider"
             >
-              {'// '}
               {title}
             </span>
           </div>

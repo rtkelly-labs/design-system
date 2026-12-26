@@ -340,7 +340,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
               </BaseSelect.List>
               {options.length === 0 && (
                 <div data-slot="select-empty" className={styles.empty()}>
-                  &gt; No options
+                  No options
                 </div>
               )}
             </BaseSelect.Popup>

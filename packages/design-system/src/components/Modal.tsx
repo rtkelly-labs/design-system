@@ -127,7 +127,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
               <Dialog.Title
                 data-slot="modal-title"
                 className={slots.title()}
-                render={<h3>[ {title} ]</h3>}
+                render={<h3>{title}</h3>}
               />
               <Dialog.Close
                 data-slot="modal-close"
@@ -145,7 +145,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
             {/* A ButtonGroup, so D3's hue rule applies to a caller's footer too. */}
             <ButtonGroup data-slot="modal-footer" controlSize="sm" className={slots.footer()}>
               {footer || (
-                <Button onClick={onClose} bracketed>
+                <Button onClick={onClose}>
                   Close
                 </Button>
               )}

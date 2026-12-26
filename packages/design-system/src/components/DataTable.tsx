@@ -628,7 +628,7 @@ export function DataTable<T>({
                 'text-center text-content-muted font-mono',
               )}
             >
-              &gt; {emptyText}
+              {emptyText}
             </TableCell>
           </TableRow>
         ) : virtualization ? (

@@ -146,7 +146,7 @@ export interface StatusPagePresetProps extends Omit<StatusPageProps, 'title'> {
 
 function homeAction(homeHref: string, homeLabel: string) {
   return (
-    <Button href={homeHref} variant="primary" bracketed>
+    <Button href={homeHref} variant="primary">
       {homeLabel}
     </Button>
   );
