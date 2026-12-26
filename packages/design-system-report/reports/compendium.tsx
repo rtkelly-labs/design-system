@@ -68,7 +68,7 @@ function Sheet({ n, head, children }: { n: number; head: string; children: React
           <Kicker className="text-content-primary">Compendium</Kicker>
           <Kicker>{head}</Kicker>
         </header>
-        <div className="flex flex-1 flex-col gap-[6mm] py-5">{children}</div>
+        <div className="flex flex-1 flex-col gap-[5mm] py-2">{children}</div>
         <footer className="flex items-center justify-between border-t-2 border-edge-strong pt-2">
           <Kicker>DS-CMPD-01 · {REV}</Kicker>
           <Kicker>

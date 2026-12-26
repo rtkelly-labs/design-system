@@ -51,7 +51,7 @@ function Kicker({ children, className = '' }: { children: ReactNode; className?:
 }
 
 function Body({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <p className={`m-0 font-sans text-[0.9375rem] leading-[1.6] text-content-secondary ${className}`}>{children}</p>;
+  return <p className={`m-0 font-sans text-[0.9375rem] leading-[1.55] text-content-secondary ${className}`}>{children}</p>;
 }
 
 /** Zone references across the top of the sheet, from the drawing set. Decorative. */
@@ -125,13 +125,13 @@ function Page({
 }) {
   return (
     <div data-plate={`page-${n}`} className={n === PAGES ? '' : 'break-after-page'}>
-      <ThemeProvider scoped defaultLevel={level} className="flex min-h-[297mm] flex-col bg-surface-base px-[14mm] pb-[9mm] pt-[10mm] text-content-primary">
+      <ThemeProvider scoped defaultLevel={level} className="flex min-h-[297mm] flex-col bg-surface-base px-[14mm] pb-[8mm] pt-[8mm] text-content-primary">
         <header className="flex items-center justify-between border-b-2 border-edge-strong pb-2">
           <Kicker className="text-content-primary">Design Manifesto</Kicker>
           <Kicker>{head}</Kicker>
         </header>
         <Ruler />
-        <div className={`flex min-h-0 flex-1 flex-col py-5 ${fill === 'between' ? 'justify-between gap-5' : 'gap-6'}`}>{children}</div>
+        <div className={`flex min-h-0 flex-1 flex-col py-3 ${fill === 'between' ? 'justify-between gap-4' : 'gap-5'}`}>{children}</div>
         <TitleBlock n={n} title={title} claims={claims} source={source} level={level} />
       </ThemeProvider>
     </div>
@@ -641,7 +641,7 @@ export default function ManifestoC() {
           <div className="grid grid-cols-2 border-2 border-edge-strong">
             {(['midnight', 'sketch'] as const).map((lvl) => (
               <ThemeProvider key={lvl} scoped defaultLevel={lvl} className="flex flex-col gap-3 bg-surface-base p-3.5 text-content-primary">
-                <div className="flex items-baseline justify-between">
+                <div className="flex items-baseline justify-between gap-3">
                   <span className="font-display text-2xl font-bold uppercase leading-none">{lvl}</span>
                   <Kicker>{lvl === 'midnight' ? 'a lit cell' : 'pen hatching · 2H square'}</Kicker>
                 </div>
