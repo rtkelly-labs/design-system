@@ -757,7 +757,7 @@ export default function ManifestoC() {
               ['Motion is a budget', 'A loop steps, once per region.', 'claim H'],
               ['State is worded', 'A word and a shape before a colour.', 'claim I'],
             ].map(([title, rule, ref], i) => (
-              <li key={title} className="grid grid-cols-[2.5rem_1fr] items-start gap-3 border-b border-edge-subtle py-2">
+              <li key={title} className="grid grid-cols-[2.5rem_1fr] items-start gap-3 border-b border-edge-subtle py-1">
                 <span className="font-display text-[1.75rem] font-bold leading-none text-content-muted">{String(i + 1).padStart(2, '0')}</span>
                 <span className="flex flex-col gap-1">
                   <span className="font-display text-base font-bold uppercase leading-tight text-content-primary">{title}</span>
