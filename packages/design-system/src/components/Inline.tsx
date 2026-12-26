@@ -14,12 +14,11 @@ export type { CompositionGap } from '../lib/composition';
  *   the badges, tags and toggles beside them. The default.
  * - `baseline` — first text baselines: a badge or tag inside running text,
  *   where the words, not the boxes, are what line up.
- * - `field` — a stacked form row. Tops aligned, and an item with no field label
- *   (a submit button) dropped by one label line, so it sits level with the
- *   controls; helper or error text under one field never moves the others.
- *   The drop is one label line, so labels must stay on one line: a label that
- *   wraps moves its own control down and the row loses its centre line. Keep
- *   them short, or give the row room.
+ * - `field` — a stacked form row: tops aligned, so controls sit level under
+ *   their labels and helper or error text under one field never moves the
+ *   others. Put an item with no label (a submit button) in a `FieldAction`,
+ *   which draws an empty one. Labels must stay on one line: a label that wraps
+ *   moves its own control down. Keep them short, or give the row room.
  * - `start`, `end`, `stretch` — box edges, for what is not a control.
  */
 export type InlineAlign = 'center' | 'baseline' | 'field' | 'start' | 'end' | 'stretch';
@@ -71,8 +70,7 @@ const inline = recipe({
     align: {
       center: 'items-center',
       baseline: 'items-baseline',
-      // Spelled out for Tailwind: `FIELD_LABEL_OFFSET`, a field's label line.
-      field: 'items-start [&>:not(:has([data-slot=field-label]))]:mt-[calc(var(--ds-type-caption)*4/3+0.375rem)]',
+      field: 'items-start',
       start: 'items-start',
       end: 'items-end',
       stretch: 'items-stretch',

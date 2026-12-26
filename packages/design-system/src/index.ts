@@ -86,6 +86,7 @@ export * from './components/SectionContainer';
 export * from './components/Inline';
 export * from './components/Stack';
 export * from './components/Toolbar';
+export * from './components/FieldAction';
 export * from './components/Divider';
 export * from './components/AsciiDivider';
 export * from './components/ThemeProvider';

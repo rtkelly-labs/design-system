@@ -285,6 +285,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'foundations-inline--default', snapshot: 'inline-default.png' },
   { id: 'foundations-stack--default', snapshot: 'stack-default.png' },
   { id: 'foundations-toolbar--default', snapshot: 'toolbar-default.png' },
+  { id: 'foundations-fieldaction--default', snapshot: 'field-action-default.png' },
 
   // The type roles (ADR 0017): one panel in each set, from the same markup.
   { id: 'foundations-type-roles--in-use', snapshot: 'type-roles-in-use.png' },
@@ -342,7 +343,6 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-feedback-freshnessindicator--fresh', snapshot: 'freshnessindicator-fresh.png' },
   { id: 'components-data-idchip--in-table', snapshot: 'idchip-in-table.png' },
   { id: 'saas-observabilityconsole--checkout-incident', snapshot: 'observabilityconsole-checkout-incident.png', fullPage: true },
-  // Baseline to be generated with `/update-snapshots` on the PR.
   { id: 'components-icons-icons--all', snapshot: 'icons-all.png' },
   { id: 'components-icons-socialicon--brand-marks', snapshot: 'socialicon-brand-marks.png' },
 
