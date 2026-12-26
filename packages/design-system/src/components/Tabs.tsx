@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, forwardRef, useContext, useId, useMemo } from 'react';
+import { createContext, forwardRef, useContext, useId, useMemo, useState } from 'react';
 import type {
   ButtonHTMLAttributes,
   CSSProperties,
@@ -8,6 +8,7 @@ import type {
   KeyboardEvent,
   ReactNode,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { useControllableState } from '../hooks/useControllableState';
 import { cn, recipe } from '../lib/recipe';
 import { accentVar } from '../lib/theme';
@@ -256,6 +257,12 @@ interface TabsContextValue {
 
 const TabsContext = createContext<TabsContextValue | null>(null);
 
+/**
+ * Where the selected tab puts the close button assistive technology uses: in the strip, after the
+ * `tablist`, which may own only tabs. Null until `TabsList` has mounted.
+ */
+const TabsCloseHostContext = createContext<HTMLElement | null>(null);
+
 function useTabsContext(part: string): TabsContextValue {
   const context = useContext(TabsContext);
   if (!context) {
@@ -489,6 +496,18 @@ function moveBetweenTabs(
 }
 
 /**
+ * Moves focus off a tab that is about to close, which would otherwise drop it to the body: to the
+ * next enabled tab, or the previous one at the end. The last tab closing leaves focus to the caller.
+ */
+function focusNeighbour(tab: HTMLElement) {
+  const list = Array.from(
+    tab.closest('[role="tablist"]')?.querySelectorAll<HTMLElement>('[role="tab"]:not(:disabled)') ?? [],
+  );
+  const index = list.indexOf(tab);
+  (list[index + 1] ?? list[index - 1])?.focus();
+}
+
+/**
  * The strip a tab set's tabs stand in, holding the `tablist` whose DOM order is
  * the keyboard traversal order (see `moveBetweenTabs`).
  *
@@ -511,6 +530,7 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(function TabsL
   ref,
 ) {
   const { orientation, variant, font } = useTabsContext('TabsList');
+  const [closeHost, setCloseHost] = useState<HTMLElement | null>(null);
   const styles = tabs_({ variant, orientation, font });
 
   return (
@@ -536,8 +556,9 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(function TabsL
         data-orientation={orientation}
         className={styles.list()}
       >
-        {children}
+        <TabsCloseHostContext.Provider value={closeHost}>{children}</TabsCloseHostContext.Provider>
       </div>
+      <span ref={setCloseHost} className="contents" />
       {actions ? (
         <div data-slot="tabs-actions" className={styles.actions()}>
           {actions}
@@ -560,19 +581,24 @@ export interface TabsTabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElemen
    * Makes the tab closable, as an editor's file tab is. A close button sits
    * inside the tab's trailing edge, shown on the selected tab and on hover or
    * focus, and `Delete` on the focused tab calls this too. The button is out of
-   * the tab order and hidden from assistive technology: the key is the
-   * accessible route, and the tab announces it with `aria-keyshortcuts`.
+   * the tab order: the key is the keyboard's route, and the tab announces it
+   * with `aria-keyshortcuts`. A screen reader or voice control finds the
+   * selected tab's close beside the `tablist`, named by `closeLabel`.
    *
    * `Delete` moves focus to the next tab, or the previous one at the end. When
    * the closed tab was selected, select that same tab, so focus and selection
    * stay together.
    */
   onClose?: () => void;
-  /** The close button's tooltip. Defaults to `Close`. */
+  /**
+   * The close button's tooltip and its accessible name, so name the tab: `Close index.ts`. Without
+   * it the tooltip is `Close` and the name is `Close` followed by the tab's own.
+   */
   closeLabel?: string;
   /**
    * Unsaved changes. With `onClose`, a square mark takes the close button's place
-   * until the tab is hovered or focused, and the tab's name says so. The mark
+   * until the tab is hovered or focused, and the tab's name says so, one given by
+   * `aria-label` or `aria-labelledby` included. The mark
    * is content ink, not a warning: unsaved is not an error. (IDEs draw a dot;
    * the radius here is zero.)
    */
@@ -591,10 +617,14 @@ export interface TabsTabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElemen
  * on every rung of the ladder and reports the surface pair that does not.
  */
 export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function TabsTab(
-  { value, children, className, onClick, onKeyDown, onClose, closeLabel = 'Close', dirty = false, ...props },
+  { value, children, className, onClick, onKeyDown, onClose, closeLabel, dirty = false, ...props },
   ref,
 ) {
   const context = useTabsContext('TabsTab');
+  const closeHost = useContext(TabsCloseHostContext);
+  const uid = useId();
+  const dirtyId = `${uid}-dirty`;
+  const closeId = `${uid}-close`;
   const selected = context.value === value;
   const styles = tabs_({
     variant: context.variant,
@@ -607,6 +637,11 @@ export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function Tabs
     <button
       ref={ref}
       {...props}
+      // Either one replaces the tab's text, and the unsaved changes in it.
+      aria-label={dirty && props['aria-label'] ? `${props['aria-label']}, unsaved changes` : props['aria-label']}
+      aria-labelledby={
+        dirty && props['aria-labelledby'] ? `${props['aria-labelledby']} ${dirtyId}` : props['aria-labelledby']
+      }
       type="button"
       role="tab"
       id={context.tabId(value)}
@@ -629,14 +664,7 @@ export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function Tabs
         if (event.defaultPrevented) return;
         if (onClose && event.key === 'Delete') {
           event.preventDefault();
-          // The tab is about to unmount with focus on it, which would drop focus to the body. Hand
-          // it to the next enabled tab (the previous one at the end) first, so Delete and the
-          // arrows keep working; the last tab closing leaves focus to the caller.
-          const list = Array.from(
-            event.currentTarget.closest('[role="tablist"]')?.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)') ?? [],
-          );
-          const index = list.indexOf(event.currentTarget);
-          (list[index + 1] ?? list[index - 1])?.focus();
+          focusNeighbour(event.currentTarget);
           onClose();
           return;
         }
@@ -646,7 +674,7 @@ export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function Tabs
       className={cn(styles.tab(), onClose && 'pr-7', className)}
     >
       {children}
-      {dirty ? <span className="sr-only">, unsaved changes</span> : null}
+      {dirty ? <span id={dirtyId} className="sr-only">, unsaved changes</span> : null}
     </button>
   );
 
@@ -664,7 +692,7 @@ export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function Tabs
         type="button"
         tabIndex={-1}
         aria-hidden="true"
-        title={closeLabel}
+        title={closeLabel ?? 'Close'}
         data-slot="tabs-close"
         onClick={(event) => {
           event.stopPropagation();
@@ -682,6 +710,29 @@ export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function Tabs
           <NerdIcon name="close" size="xs" />
         </span>
       </button>
+      {/* The button above is the pointer's: it is inside the `tablist`, which may own only tabs, so it
+          is hidden from assistive technology. This is the same action for a screen reader or voice
+          control, outside the list. Out of the tab order, where `Delete` closes the tab. */}
+      {selected && closeHost
+        ? createPortal(
+            <button
+              type="button"
+              tabIndex={-1}
+              id={closeId}
+              aria-label={closeLabel ?? 'Close'}
+              aria-labelledby={closeLabel ? undefined : `${closeId} ${context.tabId(value)}`}
+              data-slot="tabs-close-action"
+              className="sr-only"
+              onClick={(event) => {
+                event.stopPropagation();
+                const closing = event.currentTarget.ownerDocument.getElementById(context.tabId(value));
+                if (closing) focusNeighbour(closing);
+                onClose();
+              }}
+            />,
+            closeHost,
+          )
+        : null}
     </span>
   );
 });
