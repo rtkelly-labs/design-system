@@ -485,6 +485,54 @@ describe('a closable tab', () => {
     expect(mark.className).not.toMatch(/intent-warning/);
     expect(screen.getByRole('tab', { name: 'a.ts, unsaved changes' })).toBeTruthy();
   });
+
+  it('says unsaved changes when the caller names the tab, which replaces its text', () => {
+    render(
+      <>
+        <span id="readme-name">README, root</span>
+        <Tabs defaultValue="a" variant="editor">
+          <TabsList label="Open editors">
+            <TabsTab value="a" dirty aria-label="a.ts, src">a.ts</TabsTab>
+            <TabsTab value="b" dirty aria-labelledby="readme-name">README</TabsTab>
+            <TabsTab value="c" aria-label="c.ts, src">c.ts</TabsTab>
+          </TabsList>
+        </Tabs>
+      </>,
+    );
+    expect(screen.getByRole('tab', { name: 'a.ts, src, unsaved changes' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /^README, root ?, unsaved changes$/ })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'c.ts, src' })).toBeTruthy();
+  });
+
+  it('gives assistive technology a named close for the selected tab, outside the tablist and the tab order', () => {
+    const onClose = vi.fn();
+    render(<Files onClose={onClose} />);
+    const close = screen.getByRole('button', { name: 'Close a.ts' });
+    // A tablist may own only tabs, so the button a screen reader or voice control finds is beside it.
+    expect(screen.getByRole('tablist').contains(close)).toBe(false);
+    expect(close.tabIndex).toBe(-1);
+    fireEvent.click(close);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'b.ts' }));
+  });
+
+  it('names that close after the tab when closeLabel is not given, and follows the selection', () => {
+    render(
+      <Tabs defaultValue="a" variant="editor">
+        <TabsList label="Open editors">
+          <TabsTab value="a" onClose={vi.fn()}>a.ts</TabsTab>
+          <TabsTab value="b" onClose={vi.fn()}>b.ts</TabsTab>
+          <TabsTab value="c">c.ts</TabsTab>
+        </TabsList>
+      </Tabs>,
+    );
+    expect(screen.getAllByRole('button').map((b) => b.getAttribute('data-slot'))).toEqual(['tabs-close-action']);
+    expect(screen.getByRole('button', { name: 'Close a.ts' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'b.ts' }));
+    expect(screen.getByRole('button', { name: 'Close b.ts' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'c.ts' }));
+    expect(screen.queryByRole('button')).toBeNull();
+  });
 });
 
 describe('segmented tabs on the control scale', () => {
