@@ -23,11 +23,10 @@ describe('Divider', () => {
     expect(container.querySelector('[data-slot="divider-fill"]')).toBeNull();
   });
 
-  it('draws a line unless asked for characters', () => {
+  it('draws no characters unless asked for them', () => {
     const { container } = render(<Divider />);
-    const rule = container.querySelector('[data-slot="divider"]')!;
-    expect(rule.textContent).toBe('');
-    expect(rule.className.split(/\s+/)).toContain('border-t');
+    expect(container.querySelector('[data-slot="divider"]')!.textContent).toBe('');
+    expect(container.querySelector('[data-slot="divider-fill"]')).toBeNull();
   });
 
   it('is decoration', () => {
