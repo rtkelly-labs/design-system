@@ -236,14 +236,17 @@ the row, and tell no control its size; a control's `size` is an override.
 | `Inline` | a row: step, gap, alignment, wrapping | a filter row, a form row, marks in a sentence |
 | `Stack` | a column: step, gap | a stacked form, a column of rows |
 | `Toolbar` | leading and trailing clusters on one line, wrapping on a phone | a panel or page header, a row of actions |
+| `FieldAction` | an empty label line above one unlabelled item | the submit button at the end of a form row |
 
 - `controlSize` on a primitive (or `data-control-size` on any element) sets the step for
   everything inside, down to the nearest container that declares another.
 - **Gaps are the step's**: `xs` 4px, `sm` 8px, `md` 12px, `lg` 16px. A row of `sm` controls is 8px
   apart unless it says another step.
 - **Align on what lines up**: `center` for controls (the default), `baseline` for a badge or tag in
-  running text, `field` for a form row whose labels sit above (an unlabelled submit drops one
-  label line, and helper or error text never moves a neighbour).
+  running text, `field` for a form row whose labels sit above (an unlabelled submit goes in a
+  `FieldAction`, and helper or error text never moves a neighbour).
+- **A container never works out a child's internal measurements.** Where two things must line up,
+  they share the same structure, as `FieldAction` shares a field's.
 - Layout only: a primitive draws no frame, ground, shadow or weight. The molecule still decides
   how loud it is.
 
