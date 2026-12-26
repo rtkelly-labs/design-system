@@ -7,12 +7,14 @@ import { diff, linesOf, tokenize } from './data';
 import type { DiffRow, Note, NoteAction, TokenKind } from './data';
 
 /**
- * Syntax in the accents and in weight, never in an intent: on this page red,
- * yellow and green are only ever something about the code, not a part of it.
+ * Syntax in the accents and in weight. Strings are the one exception, in green
+ * as on the blog: an added line is green too, but it has a sign and a ground to
+ * say so. Red and yellow are only ever something about the code, not a part of it.
  */
 const SYNTAX: Record<TokenKind, string> = {
   keyword: 'text-accent-secondary',
-  literal: 'text-accent-tertiary',
+  string: 'text-intent-success',
+  number: 'text-accent-tertiary',
   comment: 'text-content-muted italic',
   function: 'text-accent-primary',
   type: 'font-bold text-content-primary',

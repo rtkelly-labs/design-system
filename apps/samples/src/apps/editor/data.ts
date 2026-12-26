@@ -149,7 +149,7 @@ export const linesOf = (source: string) => source.replace(/\n$/, '').split('\n')
 
 /* ── syntax ──────────────────────────────────────────────────────────────── */
 
-export type TokenKind = 'keyword' | 'literal' | 'comment' | 'function' | 'type' | 'punct' | 'plain';
+export type TokenKind = 'keyword' | 'string' | 'number' | 'comment' | 'function' | 'type' | 'punct' | 'plain';
 export interface Token {
   text: string;
   kind: TokenKind;
@@ -159,15 +159,16 @@ const KEYWORDS = new Set([
   'import', 'from', 'export', 'interface', 'function', 'const', 'let', 'return', 'if', 'else', 'new', 'type',
 ]);
 const TYPES = new Set(['number', 'string', 'boolean', 'T', 'Page']);
-const TOKEN = /(\/\/.*$)|('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)|(\s+)|([^\sA-Za-z_$\d])/g;
+const TOKEN = /(\/\/.*$)|('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)|(\s+)|([^\sA-Za-z_$\d])/g;
 
 /** A deliberately small tokenizer: enough grammar for the fixtures, no more. */
 export function tokenize(line: string, path: string): Token[] {
   if (path.endsWith('.md')) return [{ text: line, kind: line.startsWith('#') ? 'type' : 'plain' }];
   return [...line.matchAll(TOKEN)].map((m) => {
-    const [text, comment, literal, word, space] = m;
+    const [text, comment, string, number, word, space] = m;
     if (comment) return { text, kind: 'comment' };
-    if (literal) return { text, kind: 'literal' };
+    if (string) return { text, kind: 'string' };
+    if (number) return { text, kind: 'number' };
     if (space) return { text, kind: 'plain' };
     if (!word) return { text, kind: 'punct' };
     if (KEYWORDS.has(text)) return { text, kind: 'keyword' };
