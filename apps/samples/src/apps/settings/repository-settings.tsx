@@ -169,7 +169,7 @@ export default function RepositorySettings() {
   return (
     <main id="main-content" aria-label="Repository settings" className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6 lg:pt-12">
       <header className="mb-6 flex flex-col gap-2 lg:mb-8">
-        <p className="m-0 font-mono text-sm text-content-secondary">rtk /</p>
+        <p className="m-0 font-mono text-sm text-content-secondary">studio /</p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <h1 className="m-0 min-w-0 font-display text-4xl leading-none font-bold break-words text-content-primary sm:text-5xl lg:text-6xl">
             {saved.name}
