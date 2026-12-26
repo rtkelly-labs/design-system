@@ -83,7 +83,8 @@ export const Divider: React.FC<DividerProps> = ({
     );
   }
 
-  const base = 'font-mono text-accent-primary tracking-[0.2em] select-none my-6 overflow-hidden whitespace-nowrap';
+  // The fill is sized in whole characters, so a space has to be exactly one wide.
+  const base = 'font-mono text-accent-primary tracking-[0.2em] [word-spacing:0] select-none my-6 overflow-hidden whitespace-nowrap';
 
   // An explicit pattern is drawn as given and clipped, as it always was.
   if (pattern != null) {
