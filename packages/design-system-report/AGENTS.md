@@ -218,9 +218,11 @@ rendering and is never byte-compared. Every cell carries `data-component`, `data
   `clipped` check sees it); transparent text next to other painted content is not flagged (a pending
   Button hides its label on purpose); icon-font glyphs are checked by pixels only.
 - **Pagination is a function of the registry.** Each plate declares a `height` in mm
-  (`compendium.layout.ts`); sheets are packed best-fit decreasing over whole plates (both rungs of a plate stay
-  on one sheet; only a plate too tall for that splits), the index is one sheet, and the
-  footer, the index and the print test read one page map. The print test fails a plate taller than its
+  (`compendium.layout.ts`). The contents is sheet 1, the A to Z index comes last, and between them
+  whole plates are packed best-fit decreasing, one group at a time: a group may start on the sheet the
+  last one ended on and reaches no further back, so it has a page the contents can name. Both rungs of a
+  plate stay on one sheet; only a plate too tall for that splits. The contents, the footer, the index and
+  the print test read one page map. The print test fails a plate taller than its
   declared height or more than `SLACK_MM` shorter, so the declarations cannot lie.
 - **Ids.** `useId` ids depend on tree position, so each plate is rendered as its own root with its
   component as `identifierPrefix`; otherwise adding a plate renumbers every later id.
