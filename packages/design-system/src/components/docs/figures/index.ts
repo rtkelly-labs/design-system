@@ -12,7 +12,7 @@ export * from './IndexedSection';
 export type { FigureSurface } from './FigureSurfaceContext';
 export * from './ActivityGrid';
 export * from './GanttChart';
-export * from './Terminal';
+export * from './TerminalOutput';
 export * from './Steps';
 export * from './SwatchCompare';
 export * from './MetricStrip';

@@ -20,7 +20,7 @@ import {
   Slope,
   Step,
   Steps,
-  Terminal,
+  TerminalOutput,
   SwatchCompare,
   MetricStrip,
   TokenTable,
@@ -32,12 +32,12 @@ import {
 
 describe('documentation figure surface', () => {
   it('exports every figure, documentation block, and MDX data item publicly', () => {
-    expect([FigureFrame, ActivityGrid, GanttChart, FlowDiagram, Timeline, ChangeSummary, BeforeAfter, UptimeStrip, TreeDiagram, FileChangeTree, DrawingSheet, IndexedSection, Terminal, Steps, SwatchCompare, MetricStrip, TokenTable, Decision, TermGrid]).toHaveLength(19);
+    expect([FigureFrame, ActivityGrid, GanttChart, FlowDiagram, Timeline, ChangeSummary, BeforeAfter, UptimeStrip, TreeDiagram, FileChangeTree, DrawingSheet, IndexedSection, TerminalOutput, Steps, SwatchCompare, MetricStrip, TokenTable, Decision, TermGrid]).toHaveLength(19);
     expect([Path, Event, Line, Slope, Node, Step, Option, Term]).toHaveLength(8);
   });
 
   it('registers the authored JSX names in the MDX map', () => {
-    expect(mdxComponents).toMatchObject({ FigureFrame, ActivityGrid, GanttChart, FlowDiagram, Timeline, ChangeSummary, BeforeAfter, UptimeStrip, TreeDiagram, FileChangeTree, DrawingSheet, IndexedSection, Terminal, Steps, Path, Event, Line, Slope, Node, Step, SwatchCompare, MetricStrip, TokenTable, Decision, Option, TermGrid, Term });
+    expect(mdxComponents).toMatchObject({ FigureFrame, ActivityGrid, GanttChart, FlowDiagram, Timeline, ChangeSummary, BeforeAfter, UptimeStrip, TreeDiagram, FileChangeTree, DrawingSheet, IndexedSection, TerminalOutput, Steps, Path, Event, Line, Slope, Node, Step, SwatchCompare, MetricStrip, TokenTable, Decision, Option, TermGrid, Term });
     expect(mdxComponents).not.toHaveProperty('Graph');
     expect(mdxComponents).not.toHaveProperty('AsciiFlow');
   });

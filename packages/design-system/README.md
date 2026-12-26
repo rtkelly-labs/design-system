@@ -68,7 +68,7 @@ Use `ActivityGrid` for dated counts such as commits or blog posts, and
 `SwatchCompare`, `TokenTable`, and `MetricStrip` are measured comparisons, and
 `TermGrid` is a glossary. `TypeSpecimen` shows every type role as it is drawn
 where you put it. `Decision` is a standalone documentation block, not a
-figure renderer. `Steps` and `Terminal` remain documentation blocks. See
+figure renderer. `Steps` and `TerminalOutput` remain documentation blocks. See
 [ADR 0006](./docs/adr/0006-document-visual-taxonomy.md) for the naming rules.
 
 These components are adapted from [mdxcn](https://github.com/keshav-exe/mdxcn)

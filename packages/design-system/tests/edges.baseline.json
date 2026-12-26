@@ -479,11 +479,11 @@
     "heavyPanels": 1,
     "maxDepth": 0
   },
-  "docs-content-terminal--default": {
+  "docs-content-terminaloutput--default": {
     "heavyPanels": 1,
     "maxDepth": 0
   },
-  "docs-content-terminal--sketch-theme": {
+  "docs-content-terminaloutput--sketch-theme": {
     "heavyPanels": 1,
     "maxDepth": 0
   },
