@@ -11,6 +11,13 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+New opt-in `@rtkelly-labs/design-system/theme.strict.css` removes Tailwind default colour,
+font-family, radius and shadow namespaces before restoring system aliases. Replace the regular
+theme import to opt in: `bg-slate-*`, `font-serif` and `shadow-lg` then emit no rules.
+Spacing and type defaults remain for component compatibility, and `styles.css` still bundles the
+regular `theme.css`, so strict consumers compose `theme.strict.css` + `prose.css` + the font
+imports themselves. See `docs/agent-guardrails.md` for the audit and the next slices.
+
 **Interface text is set in Barlow, not in mono.** Buttons, fields, labels, messages, badges, navigation, tables and chart labels move to the text face, with tabular figures where numbers line up. Code, paths, ids, tokens, logs and span names stay in IBM Plex Mono. If a table cell or a badge of yours holds code, wrap it in `<code>` or give it `font-mono`.
 
 **Components no longer draw terminal marks.** `[ ]`, `>` and `//` are gone from titles, labels, field messages, tooltips and empty states. What to do:
