@@ -156,14 +156,24 @@ export const DIFF_LINES: DiffLine[] = [
   { sign: 'keep', oldNo: 16, newNo: 16, text: '  }' },
 ];
 
-export const TERMINAL_SESSION = `$ pnpm test paginate
-# vitest 3.2 · 3 files · seed 42
+export const TERMINAL_SESSION = [
+  {
+    id: 'tests',
+    command: 'pnpm test paginate',
+    output: `vitest 3.2 · 3 files · seed 42
 ✓ clamps the cursor into range
 ✓ returns an empty page past the end
 FAIL paginate.test.ts > counts every item
-  expected 0 to be 120
-$ tsc --noEmit
-error TS2551: Property 'lenght' does not exist on type 'T[]'.`;
+  expected 0 to be 120`,
+    exitCode: 1,
+  },
+  {
+    id: 'types',
+    command: 'tsc --noEmit',
+    output: "error TS2551: Property 'lenght' does not exist on type 'T[]'.",
+    exitCode: 2,
+  },
+];
 
 export interface TreeEntry {
   id: string;
