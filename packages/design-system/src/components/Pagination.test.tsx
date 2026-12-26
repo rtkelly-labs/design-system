@@ -77,12 +77,13 @@ describe('Pagination', () => {
     expect(current[0].getAttribute('href')).toBe('/page/7');
   });
 
-  it('distinguishes the current page by more than colour — it is filled, and pressed in', () => {
+  it('marks the current page for a screen reader, and shows the bare number', () => {
     render(<Pagination totalPages={20} currentPage={7} onPageChange={() => {}} />);
     const [current, other] = ['Page 7', 'Page 8'].map((name) => screen.getByRole('button', { name }));
-    expect(current!.className).toContain('bg-accent-secondary');
-    expect(current!.className).toContain('translate-y-1');
-    expect(other!.className).not.toContain('bg-accent-secondary');
+    expect(current!.getAttribute('aria-current')).toBe('page');
+    expect(current!.textContent).toBe('7');
+    expect(other!.getAttribute('aria-current')).toBeNull();
+    expect(other!.textContent).toBe('8');
   });
 
   it('renders links, not buttons, when given hrefs — paging is navigation', () => {

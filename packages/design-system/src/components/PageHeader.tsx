@@ -11,11 +11,11 @@ import { Toolbar } from './Toolbar';
 export interface PageHeaderProps {
   /** The page's title, in capitals. */
   title: string;
-  /** Mono strapline under the title, prefixed with the `>` prompt glyph. */
+  /** Mono strapline under the title. */
   subtitle?: ReactNode;
   /** Optional leading glyph — a lucide icon or SVG component. */
   icon?: ElementType<{ className?: string }>;
-  /** Themes the icon + prompt glyph. */
+  /** Themes the icon. */
   accent?: AccentToken;
   /** Extra header content (badges, admin notes) below the subtitle. */
   children?: ReactNode;
@@ -35,9 +35,8 @@ export interface PageHeaderProps {
 }
 
 /**
- * The header a page opens with: its title in brackets — one of the page's one
- * or two bracketed marks (DESIGN.md §7) — a `>` strapline under it, and the
- * page's actions on the title's line.
+ * The header a page opens with: its title in capitals, a strapline under it,
+ * and the page's actions on the title's line.
  *
  * The title's line is a `Toolbar` (ADR 0012): the actions sit on the title's
  * centre line at its end, take the header's `controlSize`, and wrap under the

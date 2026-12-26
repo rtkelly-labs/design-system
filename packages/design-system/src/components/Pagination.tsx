@@ -46,10 +46,9 @@ const disabledBtnClasses =
 
 /*
  * A page item shares the ends' press language and swaps their fill for the
- * resting surface. The current page is told apart three ways, only one of them
- * colour: it is bracketed, `[7]`, and it sits pressed in — offset, shadowless —
- * where the others stand proud. Brackets are this system's "this one" cue
- * (`Button`'s `bracketed`), so they read without a legend.
+ * resting surface. The current page is told apart two ways, only one of them
+ * colour: it is filled, and it sits pressed in — offset, shadowless — where the
+ * others stand proud. `aria-current` says it to a screen reader.
  *
  * The ellipses are `aria-hidden`: a gap is visual shorthand, and the page
  * labels either side of it already say what is missing.
