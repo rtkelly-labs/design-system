@@ -15,6 +15,10 @@ describe('type roles', () => {
     for (const [name, role] of roles) expect(role.size.dense[0], name).toBeLessThanOrEqual(role.size.page[0]);
   });
 
+  it('leaves every line room for a taller font to be swapped in', () => {
+    for (const [name, role] of roles) for (const set of TYPE_SETS) expect(role.size[set][1], `${name} in ${set}`).toBeGreaterThanOrEqual(1.15);
+  });
+
   it('gives capitals to the statement and the stamp only', () => {
     expect(roles.filter(([, role]) => role.capitals).map(([name]) => name)).toEqual(['title', 'stamp']);
   });

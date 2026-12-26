@@ -16,7 +16,10 @@ export type TypeFace = 'heading' | 'text' | 'code';
 /** How strongly a role is drawn. The numbers behind the words are settings. */
 export type TypeStrength = 'normal' | 'strong';
 
-/** A size, in `rem`, and its line height, which always travel together. */
+/**
+ * A size, in `rem`, and its line height, which always travel together. No line is tighter than 1.15:
+ * the font can be swapped, and a taller one would run into the line below.
+ */
 export type TypeSize = readonly [size: number, lineHeight: number];
 
 /** Where text is being read. A container declares one with `data-type-set`; `page` is the default. */
@@ -44,13 +47,13 @@ export type TypeRole = 'title' | 'heading' | 'body' | 'label' | 'note' | 'data' 
 
 /** Nothing is below 0.8125rem (13px) in any set: Barlow is as tall there as Inter was at 12px. */
 export const TYPE_ROLES: Readonly<Record<TypeRole, TypeRoleDefinition>> = {
-  title: { use: 'The one title of a page', face: 'heading', strength: 'strong', capitals: true, size: { page: [2.25, 1.05], dense: [1.5, 1.2] } },
+  title: { use: 'The one title of a page', face: 'heading', strength: 'strong', capitals: true, size: { page: [2.25, 1.15], dense: [1.5, 1.2] } },
   heading: { use: 'A section, card or dialog title', face: 'heading', strength: 'strong', size: { page: [1.25, 1.3], dense: [1.125, 1.3] } },
   body: { use: 'Text that is read in sentences', face: 'text', strength: 'normal', size: { page: [1, 1.6], dense: [0.875, 1.5] } },
   label: { use: 'The name of a field, control or figure', face: 'text', strength: 'strong', size: { page: [0.8125, 1.4], dense: [0.8125, 1.4] } },
   note: { use: 'Help, captions and messages beside something', face: 'text', strength: 'normal', size: { page: [0.8125, 1.4], dense: [0.8125, 1.4] } },
   data: { use: 'Table cells, times and counts that line up', face: 'text', strength: 'normal', figures: true, size: { page: [0.875, 1.4], dense: [0.8125, 1.4] } },
-  stat: { use: 'One large number', face: 'heading', strength: 'strong', figures: true, size: { page: [1.875, 1.1], dense: [1.5, 1.1] } },
+  stat: { use: 'One large number', face: 'heading', strength: 'strong', figures: true, size: { page: [1.875, 1.2], dense: [1.5, 1.2] } },
   code: { use: 'Code, ids, paths and commands', face: 'code', strength: 'normal', size: { page: [0.875, 1.5], dense: [0.8125, 1.5] } },
   stamp: { use: 'A short fixed word: a status, a group name', face: 'text', strength: 'strong', capitals: true, tracking: 0.06, size: { page: [0.8125, 1.3], dense: [0.8125, 1.3] } },
 };

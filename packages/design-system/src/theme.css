@@ -389,7 +389,7 @@
  * swaps it for everything inside. */
 [data-type-set="page"] {
   --ds-role-title-size: 2.25rem;
-  --ds-role-title-leading: 1.05;
+  --ds-role-title-leading: 1.15;
   --ds-role-heading-size: 1.25rem;
   --ds-role-heading-leading: 1.3;
   --ds-role-body-size: 1rem;
@@ -401,7 +401,7 @@
   --ds-role-data-size: 0.875rem;
   --ds-role-data-leading: 1.4;
   --ds-role-stat-size: 1.875rem;
-  --ds-role-stat-leading: 1.1;
+  --ds-role-stat-leading: 1.2;
   --ds-role-code-size: 0.875rem;
   --ds-role-code-leading: 1.5;
   --ds-role-stamp-size: 0.8125rem;
@@ -422,7 +422,7 @@
   --ds-role-data-size: 0.8125rem;
   --ds-role-data-leading: 1.4;
   --ds-role-stat-size: 1.5rem;
-  --ds-role-stat-leading: 1.1;
+  --ds-role-stat-leading: 1.2;
   --ds-role-code-size: 0.8125rem;
   --ds-role-code-leading: 1.5;
   --ds-role-stamp-size: 0.8125rem;
@@ -432,7 +432,7 @@
 @utility type-title {
   font-family: var(--ds-role-title-face, var(--ds-font-display));
   font-size: var(--ds-role-title-size, 2.25rem);
-  line-height: var(--ds-role-title-leading, 1.05);
+  line-height: var(--ds-role-title-leading, 1.15);
   font-weight: var(--ds-role-title-strength, var(--ds-weight-bold));
   letter-spacing: var(--ds-role-title-tracking, normal);
   word-spacing: var(--ds-word-text);
@@ -498,7 +498,7 @@
 @utility type-stat {
   font-family: var(--ds-role-stat-face, var(--ds-font-display));
   font-size: var(--ds-role-stat-size, 1.875rem);
-  line-height: var(--ds-role-stat-leading, 1.1);
+  line-height: var(--ds-role-stat-leading, 1.2);
   font-weight: var(--ds-role-stat-strength, var(--ds-weight-bold));
   letter-spacing: var(--ds-role-stat-tracking, normal);
   word-spacing: var(--ds-word-text);

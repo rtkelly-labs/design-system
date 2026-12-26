@@ -41,11 +41,11 @@ export const TypeSpecimen = React.forwardRef<HTMLDListElement, TypeSpecimenProps
   return (
     <dl ref={ref} data-slot="type-specimen" {...rest} {...(set ? { [TYPE_SET_ATTRIBUTE]: set } : null)} className={cn('m-0 min-w-0 text-content-primary', className)}>
       {ROLES.map((role) => (
-        <div key={role} data-role={role} className="grid grid-cols-[5rem_minmax(0,1fr)] items-baseline gap-x-4 border-t border-edge-subtle py-2">
+        <div key={role} data-role={role} className="grid grid-cols-[5rem_minmax(0,1fr)] items-baseline gap-x-4 border-t border-edge-subtle py-1.5">
           <dt className="type-code text-content-muted">{role}</dt>
           <dd className="m-0 min-w-0">
             <p className={cn('m-0 break-words', ROLE_CLASS[role])}>{samples?.[role] ?? SAMPLES[role]}</p>
-            <p className="m-0 type-note text-content-muted">{TYPE_ROLES[role].use}</p>
+            <p className="m-0 mt-1 type-note text-content-muted">{TYPE_ROLES[role].use}</p>
           </dd>
         </div>
       ))}
