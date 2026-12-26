@@ -37,8 +37,8 @@ to keep on screen.**
 6. **Colour is place.** Each group of destinations has one of the three accents, and the corner
    wears the current group's. Its mark is the index drawn small, a long bar over two short
    ones, and the long one takes that colour. The cell round it is the same size, in the same spot, on
-   every page. In the index the accent is the group's heading, lit on `midnight` and
-   hatched on `sketch`. Intents are kept for what needs acting on, as filled notes in the index.
+   every page. In the index the accent underlines the group's name, as wide as the
+   word, and a hairline carries on across the column. Intents are kept for what needs acting on, as filled notes in the index.
 7. **The index presents every entry one way.** Entries carry facts: an icon, a description, a note.
    The shell's `show` picks which of them appear, or `renderDetail` draws one thing of the
    application's own, and either applies to the whole index. An entry cannot bring its own markup.
