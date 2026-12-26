@@ -1,0 +1,18 @@
+{
+  "pr": "555",
+  "head": "da08191ea43e129d941144e9152b39b5b8cafb07",
+  "base": "882e78e54c6c6f25e1d8f3b206b054bc042986d2",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 267,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "terminal-output-ansi",
+    "terminal-output-default",
+    "terminal-output-failure",
+    "terminal-output-sketch"
+  ],
+  "unavailable": [],
+  "failures": []
+}
