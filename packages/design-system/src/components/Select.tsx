@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, useId } from 'react';
+import { forwardRef, useCallback, useId } from 'react';
 import type { HTMLAttributes, KeyboardEvent, Ref } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Field as BaseField } from '@base-ui/react/field';
@@ -9,6 +9,7 @@ import { recipe } from '../lib/recipe';
 import { FieldFrame, accentStyle } from './fieldFrame';
 import { fieldControl } from './Input';
 import { usePortalThemeAttribute } from './portalTheme';
+import { usePortalType } from './portalType';
 import type { FieldProps } from './fieldFrame';
 import type { LineFieldProps } from './Input';
 
@@ -87,13 +88,13 @@ const list = recipe({
     // No compositor layer at high pixel density — `floatingSurface.ts` has why.
     positioner: 'z-top will-change-auto!',
     popup:
-      'min-w-[var(--anchor-width)] border-2 border-edge-strong bg-surface-raised font-sans text-sm '
+      'min-w-[var(--anchor-width)] border-2 border-edge-strong bg-surface-raised type-body '
       + 'text-content-primary shadow-hard-md',
     list: 'max-h-[min(var(--available-height),20rem)] overflow-y-auto py-1',
     item:
       'group flex cursor-pointer items-center gap-2 px-3 py-2 select-none '
       + 'data-[highlighted]:bg-[var(--field-accent)] data-[highlighted]:text-content-inverse '
-      + 'data-[selected]:font-bold '
+      + 'data-[selected]:type-strong '
       + 'data-[disabled]:cursor-not-allowed data-[disabled]:text-content-muted',
     mark: 'w-3 shrink-0 text-[var(--field-accent)] group-data-[highlighted]:text-content-inverse',
     empty: 'px-3 py-2 text-content-muted',
@@ -135,6 +136,15 @@ function skipDisabledRows(event: KeyboardEvent<HTMLElement>) {
   event.stopPropagation();
   target?.focus();
 }
+
+/** The options' type, at the step of the field they open from. Spelled out for Tailwind. */
+const TYPE = {
+  inherit: 'text-control',
+  xs: 'text-control-xs',
+  sm: 'text-control-sm',
+  md: 'text-control-md',
+  lg: 'text-control-lg',
+} as const;
 
 /** The chevron at each step of the control scale. Spelled out for Tailwind. */
 const GLYPH = {
@@ -208,6 +218,21 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
 ) {
   const labelId = useId();
   const portalTheme = usePortalThemeAttribute();
+  const portalType = usePortalType();
+  const setTrigger = useCallback(
+    (node: HTMLButtonElement | null) => {
+      portalType.trigger.current = node;
+      if (ref && typeof ref !== 'function') ref.current = node;
+      // A callback ref may return a cleanup (React 19), which is then run in place of a call with `null`.
+      const cleanup: unknown = typeof ref === 'function' ? ref(node) : undefined;
+      if (typeof cleanup !== 'function') return undefined;
+      return () => {
+        portalType.trigger.current = null;
+        cleanup();
+      };
+    },
+    [portalType.trigger, ref],
+  );
   // Unset, the nearest container's step (ADR 0012), `md` outside any.
   const step = size ?? 'inherit';
   const control = fieldControl({ invalid: Boolean(error), interactive: !disabled, size: step });
@@ -284,6 +309,9 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
         // `''` is "nothing chosen" on the native element, so it is here too.
         value={value === undefined ? undefined : value === '' ? null : value}
         defaultValue={value === undefined ? (initial ?? null) : undefined}
+        onOpenChange={(next) => {
+          if (next) portalType.sync();
+        }}
         // The new value only. Base UI's second argument is its own event
         // details type, and forwarding it would publish that type.
         onValueChange={(next) => {
@@ -291,7 +319,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
         }}
       >
         <BaseSelect.Trigger
-          ref={ref as Ref<HTMLButtonElement>}
+          ref={setTrigger}
           id={id}
           data-slot="select-trigger"
           style={accentStyle(accent, style)}
@@ -308,6 +336,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
               list up so the chosen row sits on the trigger, which moves with
               the value and hides the field it belongs to. */}
           <BaseSelect.Positioner
+            ref={portalType.root}
             {...portalTheme}
             alignItemWithTrigger={false}
             sideOffset={4}
@@ -318,7 +347,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
             <BaseSelect.Popup
               data-slot="select-popup"
               style={accentStyle(accent)}
-              className={styles.popup()}
+              className={styles.popup({ class: TYPE[step] })}
               onKeyDownCapture={skipDisabledRows}
             >
               <BaseSelect.List data-slot="select-list" className={styles.list()} {...listName}>
