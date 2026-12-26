@@ -55,10 +55,14 @@ const prose = recipe({
         'prose-ul:list-[square]',
         'prose-ol:marker:font-sans prose-ol:marker:font-bold',
 
-        // Inline code as a hard-edged chip. `pre > code` is untouched — the code
-        // block owns that.
-        'prose-code:border prose-code:border-edge-default prose-code:bg-surface-raised',
-        'prose-code:px-[0.35rem] prose-code:py-[0.1rem] prose-code:before:content-none prose-code:after:content-none',
+        // Inline code belongs to its sentence: the face and a light tint mark it, with no frame and
+        // no colour of its own. Only code outside a `pre`: a code block sets its own size and ground.
+        // Inside a hovered link the tint would sit under inverse text, so it goes. High contrast has
+        // no tints, so there it is outlined.
+        'prose-code:[:not(pre)>&]:bg-surface-sunken prose-code:[:not(pre)>&]:text-[0.9em] prose-code:[:not(pre)>&]:font-medium',
+        'prose-code:[:not(pre)>&]:px-[0.3em] prose-code:[:not(pre)>&]:py-[0.1em] [&_a:hover_code]:bg-transparent',
+        'high-contrast:prose-code:[:not(pre)>&]:outline-1 high-contrast:prose-code:[:not(pre)>&]:outline-edge-subtle',
+        'prose-code:before:content-none prose-code:after:content-none',
 
         'prose-blockquote:border-l-4 prose-blockquote:bg-surface-raised prose-blockquote:px-5 prose-blockquote:py-3 [&_blockquote>:first-child]:mt-0 [&_blockquote>:last-child]:mb-0',
         'prose-hr:border-t-2 prose-hr:border-dashed prose-hr:opacity-50',

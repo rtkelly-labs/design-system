@@ -62,10 +62,10 @@
 @import "@fontsource/barlow/500.css";
 @import "@fontsource/barlow/600.css";
 @import "@fontsource/barlow/700.css";
-@import "@fontsource/ibm-plex-mono/400.css";
-@import "@fontsource/ibm-plex-mono/500.css";
-@import "@fontsource/ibm-plex-mono/600.css";
-@import "@fontsource/ibm-plex-mono/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/600.css";
+@import "@fontsource/jetbrains-mono/700.css";
 
 @font-face {
   font-family: "Symbols Nerd Font Mono";
@@ -79,7 +79,7 @@
 /* Every symbol a story renders, drawn by a font this package ships.
  *
  * None of the text faces above carry arrows, box drawing, blocks, geometric
- * shapes, dingbats or `⌘`; IBM Plex Mono is latin-only and Nerd Fonts' symbol
+ * shapes, dingbats or `⌘`; their latin cuts leave them out and Nerd Fonts' symbol
  * set covers none of U+2500-259F. So `→`, `✓`, `⌘` and every ASCII-art rule
  * were drawn by whatever the machine had installed — Courier New on one runner,
  * nothing at all for `⌘` there, a different font in the Playwright image. The
@@ -87,7 +87,7 @@
  *
  * A 21 KB subset of JetBrains Mono (OFL-1.1, `fonts/DSSymbols-OFL.txt`), cut to
  * these blocks only, so it never replaces a Latin glyph. Every advance is 600 of
- * 1000 units, the same as IBM Plex Mono, so box drawing keeps the mono stack's
+ * 1000 units, the same as the mono face, so box drawing keeps the mono stack's
  * column width. One weight declared across the whole axis, so bold text never
  * gets a synthesised, fattened box-drawing line. `check:fonts` fails when a
  * rendered character reaches no shipped face. */
@@ -109,6 +109,13 @@
  * that did not spin (#302). They are generated into `theme.css` now, from
  * `LOOPS` in `src/theme/media.ts`, and reach this sheet through the import
  * above. */
+
+/* JetBrains Mono joins `!==`, `=>` and `<>` into single signs. A reader copying code from a page has to
+ * see what to type, so contextual ligatures are off for everything. Barlow's `fi` is a common ligature
+ * and stays. Inherited, so one block can turn them on with `font-variant-ligatures: normal`. */
+html {
+  font-variant-ligatures: no-contextual;
+}
 
 body, html {
   font-family: var(--ds-font-body);

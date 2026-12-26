@@ -372,7 +372,7 @@ size per line, to half a pixel.
 |---|---|
 | Display | Barlow → symbols → sans-serif |
 | Body | Barlow → symbols → system sans |
-| Mono | IBM Plex Mono → symbols → Courier New |
+| Mono | JetBrains Mono → symbols → Courier New |
 
 "Symbols" is the same pair of shipped faces in every stack: Symbols Nerd Font Mono (icons, the
 private-use area) then DS Symbols (arrows, box drawing, blocks, geometric shapes, dingbats, `⌘`,
@@ -382,14 +382,22 @@ what the text face lacks.
 Fallback chains are load-bearing: when the web font has not loaded, the next entry decides the
 metrics, and a different fallback reflows the page.
 
-**The text faces are latin-only, and no symbol reaches the operating system.** IBM Plex Mono has
-no box drawing and Nerd Fonts' symbol set has none either, so every ASCII-art rule, `✓` and `⌘`
+**The text faces are latin-only, and no symbol reaches the operating system.** The latin
+cuts of the text faces have no box drawing and Nerd Fonts' symbol set has none either, so every ASCII-art rule, `✓` and `⌘`
 used to be drawn by whatever font the machine had — Courier New on the CI runner, no glyph at all
-for `⌘` there. DS Symbols draws them now, at the same 600/1000 advance as IBM Plex Mono so box
-drawing keeps the mono column width. `pnpm check:fonts` fails when a character rendered in `src/`
+for `⌘` there. DS Symbols draws them now, cut from JetBrains Mono at the same 600/1000 advance, so box
+drawing keeps the mono column width and matches the letters beside it. `pnpm check:fonts` fails when a character rendered in `src/`
 has no shipped glyph in any of the three stacks, and when a component writes a font stack of its
 own instead of using one of the three, since that skips the symbol faces entirely. `--list` prints
 the census.
+
+**Code ligatures are off.** JetBrains Mono joins `!==`, `=>` and `<>` into one sign, which a reader who is learning
+cannot type and a terminal does not print. `styles.css` sets `font-variant-ligatures: no-contextual` on the root,
+which leaves Barlow's own `fi` alone. To have them in one block, set `font-variant-ligatures: normal` there.
+
+**Inline code is part of its sentence.** The mono face and a light `surface.sunken` tint mark it: no border, no colour
+of its own, at 0.9em and medium weight. A code block and `TerminalOutput` are the framed ones. In high contrast,
+where there are no tints, it takes a thin outline.
 
 ### The type budget — where each face goes
 
@@ -401,7 +409,7 @@ Dashboards are where this fails first, because they are mostly small, dense, sca
 |---|---|---|
 | **Body** (Barlow) | Everything people read or scan: running text, labels, descriptions, table headers and cells, captions, notes, buttons, nav | — it is the default; reach for it first |
 | **Display** (Barlow, bold) | Headings. Uppercase only at title scale | small labels, body copy |
-| **Mono** (IBM Plex Mono) | Large and bold: stat values, a hero label, step numbers. And real code, paths, hashes and commands, inline or in blocks | running text, captions, table cells, kickers, form controls, anything small and dense |
+| **Mono** (JetBrains Mono) | Large and bold: stat values, a hero label, step numbers. And real code, paths, hashes and commands, inline or in blocks | running text, captions, table cells, kickers, form controls, anything small and dense |
 
 **No terminal marks.** Components do not draw `[ ]`, `>` or `//` round their own text. The marks
 were the voice of a terminal, and on a page that is not one they read as a costume. A terminal is
