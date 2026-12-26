@@ -162,6 +162,13 @@ export const SAMPLES: readonly SampleDef[] = [
     bare: 'wide',
   },
   {
+    slug: 'code',
+    group: 'pages',
+    title: 'Code in many languages',
+    lede: 'Fourteen short files, from TypeScript to SQL, each written to put the code colours next to each other.',
+    source: 'local',
+  },
+  {
     slug: 'backgrounds',
     group: 'pages',
     title: 'Generated backgrounds',
