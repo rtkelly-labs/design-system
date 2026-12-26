@@ -15,13 +15,9 @@
  */
 
 export const MANIFEST = {
-  '@fontsource-variable/inter': {
+  '@fontsource/barlow': {
     kind: 'runtime',
-    why: 'Self-hosted Inter (variable). `styles.css` imports it, so it resolves from the consumer\u2019s install \u2014 see the banner in that file for why these are not fetched from Google.',
-  },
-  '@fontsource-variable/space-grotesk': {
-    kind: 'runtime',
-    why: 'Self-hosted Space Grotesk (variable), the display face. Real axis is 300\u2013700.',
+    why: 'Self-hosted Barlow, for text and headings. `styles.css` imports it, so it resolves from the consumer\u2019s install \u2014 see the banner in that file for why these are not fetched from Google. No variable build exists, so each weight is imported individually.',
   },
   '@fontsource/ibm-plex-mono': {
     kind: 'runtime',

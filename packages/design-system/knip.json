@@ -18,8 +18,7 @@
   ],
   "ignoreDependencies": [
     "@tailwindcss/typography",
-    "@fontsource-variable/inter",
-    "@fontsource-variable/space-grotesk",
+    "@fontsource/barlow",
     "@fontsource/ibm-plex-mono",
     "@fontsource/vt323"
   ]

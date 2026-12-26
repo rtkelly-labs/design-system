@@ -459,8 +459,8 @@ export const SYSTEM_LEVEL: Readonly<Record<Polarity, ThemeLevel>> = {
  * asserted in `media.test.ts`), and this is exactly the non-colour,
  * light-vs-dark property the polarity variants exist for. Emitted per level as
  * `--ds-ink-weight` and applied in `styles.css`'s base layer, so any weight
- * utility still wins. Inter and Space Grotesk are variable and draw 450 as
- * asked; IBM Plex Mono ships static cuts and resolves 450 to its 500.
+ * utility still wins. Barlow and IBM Plex Mono ship static cuts, and both resolve
+ * 450 to their 500.
  */
 export const INK_WEIGHT: Readonly<Record<Polarity, number>> = {
   dark: 400,
