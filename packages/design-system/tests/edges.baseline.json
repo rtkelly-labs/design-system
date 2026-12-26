@@ -1,34 +1,34 @@
 {
   "blog-blogpost--custom-author-card": {
-    "heavyPanels": 2,
+    "heavyPanels": 1,
     "maxDepth": 0
   },
   "blog-blogpost--full-metadata": {
-    "heavyPanels": 2,
+    "heavyPanels": 1,
     "maxDepth": 0
   },
   "blog-blogpost--guest-author": {
-    "heavyPanels": 2,
+    "heavyPanels": 1,
     "maxDepth": 0
   },
   "blog-blogpost--with-avatar": {
-    "heavyPanels": 2,
+    "heavyPanels": 1,
     "maxDepth": 1
   },
   "blog-colophoncard--default": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "blog-loremipsumpost--foundational-blog-post": {
-    "heavyPanels": 6,
+    "heavyPanels": 1,
     "maxDepth": 0
   },
   "blog-metadatagrid--default": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "blog-trackcard--default": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 2
   },
   "components-actions-forms-button--bracketed": {
@@ -47,6 +47,14 @@
     "heavyPanels": 0,
     "maxDepth": 1
   },
+  "components-actions-forms-button--variants": {
+    "heavyPanels": 0,
+    "maxDepth": 0
+  },
+  "components-actions-forms-button-group--danger-beside-quiet": {
+    "heavyPanels": 0,
+    "maxDepth": 0
+  },
   "components-actions-forms-checkbox--all-states": {
     "heavyPanels": 0,
     "maxDepth": 0
@@ -59,11 +67,19 @@
     "heavyPanels": 0,
     "maxDepth": 0
   },
+  "components-actions-forms-inlineaction--in-table": {
+    "heavyPanels": 0,
+    "maxDepth": 0
+  },
   "components-actions-forms-input--default-input": {
     "heavyPanels": 0,
     "maxDepth": 0
   },
   "components-actions-forms-radiogroup--all-states": {
+    "heavyPanels": 0,
+    "maxDepth": 0
+  },
+  "components-actions-forms-segmentedcontrol--default": {
     "heavyPanels": 0,
     "maxDepth": 0
   },
@@ -96,11 +112,15 @@
     "maxDepth": 0
   },
   "components-content-card--default": {
+    "heavyPanels": 0,
+    "maxDepth": 1
+  },
+  "components-content-card--emphasis-budget": {
     "heavyPanels": 1,
     "maxDepth": 1
   },
   "components-content-noteblock--all-types": {
-    "heavyPanels": 4,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "components-content-tag--row": {
@@ -108,15 +128,19 @@
     "maxDepth": 0
   },
   "components-content-tldr--default": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 0
   },
   "components-data-alertlist--mixed": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
+    "maxDepth": 1
+  },
+  "components-data-barchart--responsive": {
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "components-data-barchart--vertical": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 0
   },
   "components-data-bulletchart--primary-benchmark": {
@@ -128,11 +152,15 @@
     "maxDepth": 0
   },
   "components-data-datatable--paginated": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 0
   },
+  "components-data-datatable--selectable": {
+    "heavyPanels": 0,
+    "maxDepth": 1
+  },
   "components-data-datatable--sorted-with-caption": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 0
   },
   "components-data-datatable--virtualized": {
@@ -140,15 +168,15 @@
     "maxDepth": 0
   },
   "components-data-filterbar--default": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "components-data-idchip--in-table": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "components-data-incidenttimeline--resolved": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 0
   },
   "components-data-latencyheatmap--bimodal": {
@@ -160,7 +188,11 @@
     "maxDepth": 0
   },
   "components-data-logviewer--tail": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
+    "maxDepth": 1
+  },
+  "components-data-runtree--waiting": {
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "components-data-servicemap--checkout": {
@@ -172,7 +204,7 @@
     "maxDepth": 0
   },
   "components-data-statcard--system-health": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 0
   },
   "components-data-timerangepicker--last-hour": {
@@ -183,8 +215,16 @@
     "heavyPanels": 0,
     "maxDepth": 0
   },
+  "components-data-toolcall--group": {
+    "heavyPanels": 0,
+    "maxDepth": 1
+  },
+  "components-data-traceviewer--agent-run": {
+    "heavyPanels": 0,
+    "maxDepth": 1
+  },
   "components-data-traceviewer--checkout": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "components-data-tracewaterfall--checkout": {
@@ -192,7 +232,7 @@
     "maxDepth": 0
   },
   "components-feedback-emptystate--first-run": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "components-feedback-freshnessindicator--fresh": {
@@ -200,15 +240,19 @@
     "maxDepth": 0
   },
   "components-feedback-notfoundpage--in-site-chrome": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "components-feedback-progress--accents": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
-  "components-feedback-servererrorpage--standalone": {
+  "components-feedback-resourcestate--stale": {
     "heavyPanels": 1,
+    "maxDepth": 0
+  },
+  "components-feedback-servererrorpage--standalone": {
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "components-feedback-severitybadge--log-levels": {
@@ -216,7 +260,7 @@
     "maxDepth": 0
   },
   "components-feedback-skeleton--loading-card": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "components-feedback-spinner--sizes": {
@@ -224,34 +268,82 @@
     "maxDepth": 0
   },
   "components-feedback-statuspage--maintenance": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "components-feedback-statuspage--offline": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "components-feedback-statuspage--unauthorized": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "components-feedback-toast--all-intents": {
     "heavyPanels": 4,
     "maxDepth": 1
   },
+  "components-feedback-workingline--states": {
+    "heavyPanels": 0,
+    "maxDepth": 0
+  },
   "components-icons-socialicon--brand-marks": {
     "heavyPanels": 1,
     "maxDepth": 0
   },
   "components-layout-appshell--default": {
-    "heavyPanels": 2,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "components-layout-appshell--sidebar-open": {
-    "heavyPanels": 2,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "components-layout-divider--patterns": {
+    "heavyPanels": 0,
+    "maxDepth": 0
+  },
+  "components-layout-generatedbackground--default": {
+    "heavyPanels": 0,
+    "maxDepth": 0
+  },
+  "components-layout-generatedbackground--isometric": {
+    "heavyPanels": 0,
+    "maxDepth": 0
+  },
+  "components-layout-indexshell--default": {
+    "heavyPanels": 0,
+    "maxDepth": 0
+  },
+  "components-layout-indexshell--footer-in-the-corner": {
+    "heavyPanels": 0,
+    "maxDepth": 0
+  },
+  "components-layout-indexshell--footer-with-options": {
+    "heavyPanels": 0,
+    "maxDepth": 0
+  },
+  "components-layout-indexshell--index-open": {
+    "heavyPanels": 0,
+    "maxDepth": 0
+  },
+  "components-layout-indexshell--index-with-everything": {
+    "heavyPanels": 0,
+    "maxDepth": 0
+  },
+  "components-layout-indexshell--panes": {
+    "heavyPanels": 1,
+    "maxDepth": 0
+  },
+  "components-layout-indexshell--sections": {
+    "heavyPanels": 0,
+    "maxDepth": 0
+  },
+  "components-layout-indexshell--stepped-in": {
+    "heavyPanels": 0,
+    "maxDepth": 0
+  },
+  "components-layout-indexshell--with-context": {
     "heavyPanels": 0,
     "maxDepth": 0
   },
@@ -276,7 +368,7 @@
     "maxDepth": 1
   },
   "components-marketing-featuregrid--default": {
-    "heavyPanels": 3,
+    "heavyPanels": 0,
     "maxDepth": 0
   },
   "components-marketing-hero--default": {
@@ -284,7 +376,7 @@
     "maxDepth": 0
   },
   "components-marketing-pricinggrid--default": {
-    "heavyPanels": 6,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "components-navigation-mobilenav--open": {
@@ -328,7 +420,7 @@
     "maxDepth": 0
   },
   "components-navigation-siteheader--sticky-tabs": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "components-navigation-sitenav--with-children": {
@@ -336,8 +428,12 @@
     "maxDepth": 0
   },
   "components-navigation-tabs--default": {
-    "heavyPanels": 2,
+    "heavyPanels": 1,
     "maxDepth": 1
+  },
+  "components-navigation-tabs--editor": {
+    "heavyPanels": 0,
+    "maxDepth": 0
   },
   "components-overlays-alertdialog--destructive": {
     "heavyPanels": 1,
@@ -365,11 +461,11 @@
   },
   "components-overlays-popover--at-the-viewport-edge": {
     "heavyPanels": 1,
-    "maxDepth": 1
+    "maxDepth": 0
   },
   "components-overlays-popover--open": {
     "heavyPanels": 1,
-    "maxDepth": 1
+    "maxDepth": 0
   },
   "components-overlays-tooltip--at-the-viewport-edge": {
     "heavyPanels": 0,
@@ -436,7 +532,7 @@
     "maxDepth": 0
   },
   "components-reports-reportdocument--quality-gate": {
-    "heavyPanels": 3,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "components-reports-statusmark--all-vocabularies": {
@@ -448,11 +544,11 @@
     "maxDepth": 0
   },
   "components-reports-verdictband--all-outcomes": {
-    "heavyPanels": 6,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "components-reports-verdictband--sketch-theme": {
-    "heavyPanels": 6,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "docs-content-anchorheading--levels": {
@@ -460,11 +556,11 @@
     "maxDepth": 0
   },
   "docs-content-codeblock--with-title-and-language": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 0
   },
   "docs-content-codetabs--merged": {
-    "heavyPanels": 2,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "docs-content-prose--default": {
@@ -656,7 +752,7 @@
     "maxDepth": 0
   },
   "docs-layout-portal--full-portal": {
-    "heavyPanels": 10,
+    "heavyPanels": 2,
     "maxDepth": 1
   },
   "docs-layout-tableofcontents--default": {
@@ -667,7 +763,39 @@
     "heavyPanels": 0,
     "maxDepth": 0
   },
+  "foundations-control-rows--composites": {
+    "heavyPanels": 0,
+    "maxDepth": 1
+  },
+  "foundations-control-rows--composition": {
+    "heavyPanels": 0,
+    "maxDepth": 0
+  },
+  "foundations-control-rows--in-context": {
+    "heavyPanels": 0,
+    "maxDepth": 1
+  },
+  "foundations-control-rows--pagination-row": {
+    "heavyPanels": 0,
+    "maxDepth": 0
+  },
+  "foundations-control-rows--sample-rows": {
+    "heavyPanels": 0,
+    "maxDepth": 0
+  },
+  "foundations-control-rows--scale": {
+    "heavyPanels": 0,
+    "maxDepth": 0
+  },
+  "foundations-inline--default": {
+    "heavyPanels": 0,
+    "maxDepth": 0
+  },
   "foundations-semantic-tokens--roles": {
+    "heavyPanels": 0,
+    "maxDepth": 0
+  },
+  "foundations-stack--default": {
     "heavyPanels": 0,
     "maxDepth": 0
   },
@@ -680,10 +808,14 @@
     "maxDepth": 0
   },
   "foundations-theme-ladder--all-levels": {
-    "heavyPanels": 3,
+    "heavyPanels": 1,
     "maxDepth": 1
   },
   "foundations-tickertape--default": {
+    "heavyPanels": 0,
+    "maxDepth": 0
+  },
+  "foundations-toolbar--default": {
     "heavyPanels": 0,
     "maxDepth": 0
   },
@@ -732,11 +864,11 @@
     "maxDepth": 1
   },
   "saas-admindashboard--content-studio": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "saas-admindashboard--finance-console": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "saas-landingpage--dark-mode": {
@@ -744,11 +876,11 @@
     "maxDepth": 1
   },
   "saas-landingpage--product-launch": {
-    "heavyPanels": 11,
+    "heavyPanels": 2,
     "maxDepth": 1
   },
   "saas-landingpage--project-site": {
-    "heavyPanels": 9,
+    "heavyPanels": 2,
     "maxDepth": 1
   },
   "saas-landingpage--sketch-mode": {
@@ -756,27 +888,35 @@
     "maxDepth": 1
   },
   "saas-observabilityconsole--checkout-incident": {
-    "heavyPanels": 12,
+    "heavyPanels": 0,
     "maxDepth": 2
   },
   "saas-pullrequest--default": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "saas-pullrequest--sketch-theme": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
+  "saas-recordlist--content": {
+    "heavyPanels": 0,
+    "maxDepth": 1
+  },
+  "saas-recordlist--shape": {
+    "heavyPanels": 0,
+    "maxDepth": 0
+  },
   "saas-reviewreport--default": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "saas-reviewreport--sketch-theme": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "showcase-experimentsview--default": {
-    "heavyPanels": 6,
+    "heavyPanels": 1,
     "maxDepth": 1
   }
 }
