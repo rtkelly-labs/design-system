@@ -406,6 +406,7 @@ track-card-stats	TrackCard
 track-card-summary	TrackCard
 track-card-title	TrackCard
 tree-diagram	TreeDiagram
+type-specimen	TypeSpecimen
 uptime-strip	UptimeStrip
 verdict-band	VerdictBand
 verdict-band-context	VerdictBand

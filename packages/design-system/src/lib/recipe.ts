@@ -30,6 +30,7 @@
 
 import { createTV, cnMerge } from 'tailwind-variants';
 import { CONTROL_SIZES } from '../theme/media';
+import { TYPE_ROLES } from '../theme/type';
 
 /**
  * Almost nothing needs declaring here, which is worth knowing before anyone
@@ -59,8 +60,17 @@ const CONTROL_STEPS = CONTROL_SIZES.map((size) => `control-${size}`);
 /** The inherited step (ADR 0012) beside the named ones: `h-control`, `text-control`. */
 const CONTROL_KEYS = ['control', ...CONTROL_STEPS];
 
+/** The type roles (ADR 0017): a later role replaces an earlier one, and any font, size or weight before it. */
+const TYPE_ROLE_NAMES = Object.keys(TYPE_ROLES);
+
 const mergeConfig = {
   extend: {
+    classGroups: { 'type-role': [{ type: TYPE_ROLE_NAMES }], 'type-strength': [{ type: ['normal', 'strong'] }] },
+    conflictingClassGroups: {
+      'type-role': ['type-strength', 'font-family', 'font-size', 'font-weight', 'leading', 'tracking', 'text-transform'],
+      'type-strength': ['font-weight'],
+      'font-weight': ['type-strength'],
+    },
     theme: {
       spacing: [...CONTROL_KEYS, ...CONTROL_KEYS.map((step) => `${step}-glyph`)],
       text: CONTROL_KEYS,

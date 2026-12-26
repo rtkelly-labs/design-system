@@ -99,6 +99,7 @@ import * as BeforeAfterStories from '../../design-system/src/stories/BeforeAfter
 import * as ChangeSummaryStories from '../../design-system/src/stories/ChangeSummary.stories';
 import * as SwatchCompareStories from '../../design-system/src/stories/SwatchCompare.stories';
 import * as MetricStripStories from '../../design-system/src/stories/MetricStrip.stories';
+import * as TypeSpecimenStories from '../../design-system/src/stories/TypeSpecimen.stories';
 import * as TokenTableStories from '../../design-system/src/stories/TokenTable.stories';
 import * as DecisionStories from '../../design-system/src/stories/Decision.stories';
 import * as TermGridStories from '../../design-system/src/stories/TermGrid.stories';
@@ -168,7 +169,7 @@ import { AsciiDivider } from '../../design-system/src/components/AsciiDivider';
 import { SiteLink } from '../../design-system/src/components/LinkProvider';
 import { DocsLink } from '../../design-system/src/components/docs/DocsLinkProvider';
 
-export const GROUPS = ['Primitives', 'Content', 'Layout', 'Navigation', 'Forms', 'Feedback', 'Data display', 'Figures', 'Marketing', 'Blog', 'Presentation', 'Icons'] as const;
+export const GROUPS = ['Foundations', 'Primitives', 'Content', 'Layout', 'Navigation', 'Forms', 'Feedback', 'Data display', 'Figures', 'Marketing', 'Blog', 'Presentation', 'Icons'] as const;
 export type Group = (typeof GROUPS)[number];
 
 export interface PlateState {
@@ -326,6 +327,7 @@ function BackgroundCatalogue() {
 }
 
 export const PLATES: readonly PlateSpec[] = [
+  { component: 'TypeSpecimen', group: 'Foundations', height: 230, layout: 'side', states: fromStories(TypeSpecimenStories, ['Sets', 'InUse']) },
   { component: 'Button', group: 'Primitives', height: 109, layout: 'side', states: buttonStates() },
   { component: 'ButtonGroup', group: 'Primitives', height: 30, layout: 'side', states: fromStories(ButtonGroupStories, ['Default']) },
   // The composition layer (ADR 0012). Heights measured in print: 28.55, 49.28 and 29.34mm.

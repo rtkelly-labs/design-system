@@ -17,5 +17,6 @@ export * from './Steps';
 export * from './SwatchCompare';
 export * from './MetricStrip';
 export * from './TokenTable';
+export * from './TypeSpecimen';
 export * from './Decision';
 export * from './TermGrid';
