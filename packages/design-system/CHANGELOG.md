@@ -11,6 +11,8 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**Every quiet frame is 1px, and small prose is in Barlow.** `StatCard`, `RunTree`, `AlertList`, `ColophonCard`, `TrackCard`, `BarChart`, `IncidentTimeline`, `VerdictBand`, `MetadataGrid`, `ReportDocument`, `ServiceMap`, `TraceViewer`, `LogViewer`, `ToolCall`, `EmptyState`, `NoteBlock`, `ExperimentsView`, `ObservabilityConsole`, `TLDR`, `CodeBlock` and `Prose` tables drew a 2px frame at the default weight; those with a strong drawing keep 2px there. `Card` and `NoteBlock` body text leaves mono, and `Prose` table headers are no longer upper-case or in the accent. Nothing to do unless you compare screenshots; each boxed component is 2px smaller in both directions.
+
 **Interface text is set in Barlow, not in mono.** Buttons, fields, labels, messages, badges, navigation, tables and chart labels move to the text face, with tabular figures where numbers line up. Code, paths, ids, tokens, logs and span names stay in IBM Plex Mono. If a table cell or a badge of yours holds code, wrap it in `<code>` or give it `font-mono`.
 
 **Components no longer draw terminal marks.** `[ ]`, `>` and `//` are gone from titles, labels, field messages, tooltips and empty states. What to do:

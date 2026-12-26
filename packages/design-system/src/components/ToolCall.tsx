@@ -22,7 +22,7 @@ const STATUS_WORD: Record<ToolCallStatus, string> = {
 
 const toolCall = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col border-2 border-edge-subtle bg-surface-base text-content-primary',
+    root: 'flex min-w-0 flex-col border border-edge-subtle bg-surface-base text-content-primary',
     trigger:
       'grid w-full min-w-0 cursor-pointer grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] items-center gap-2 px-2 py-1.5 text-left text-sm hover:bg-surface-raised focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
     chevron: 'text-content-muted',

@@ -39,7 +39,7 @@ export const LoremIpsumPost: React.FC = () => {
         Below is an example of code block rendering within the design system:
       </p>
 
-      <div style={{ margin: '1.5rem 0', border: '2px solid var(--ds-border-strong)', backgroundColor: 'var(--ds-surface-base)' }}>
+      <div style={{ margin: '1.5rem 0', border: '1px solid var(--ds-border-default)', backgroundColor: 'var(--ds-surface-base)' }}>
         <div style={{ padding: '0.75rem 1.25rem', backgroundColor: 'var(--ds-border-strong)', color: 'var(--ds-surface-base)', fontFamily: 'var(--ds-font-mono)', fontWeight: 800, fontSize: '0.875rem' }}>
           // tailwind-preset.ts
         </div>

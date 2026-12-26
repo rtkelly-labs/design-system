@@ -65,11 +65,11 @@ export const NoteBlock: React.FC<NoteBlockProps> = ({
 
   return (
     <div data-slot="note-block"
-      className={STRONG_SHADOW[type]}
+      className={cn('border strong:border-2', STRONG_SHADOW[type])}
       style={{
         margin: '1.5rem 0',
         padding: '1.25rem 1.5rem',
-        border: `2px solid ${config.borderColor}`,
+        borderColor: config.borderColor,
         backgroundColor: semanticTokens.surface.base,
       }}
     >
@@ -89,7 +89,7 @@ export const NoteBlock: React.FC<NoteBlockProps> = ({
         </span>
       </div>
       {/* In an article its paragraphs have margins, which the box's padding is instead of. */}
-      <div className="[&>:first-child]:mt-0 [&>:last-child]:mb-0" style={{ fontFamily: semanticTokens.font.mono, fontSize: '0.875rem', color: semanticTokens.text.primary, lineHeight: 1.6 }}>
+      <div className="[&>:first-child]:mt-0 [&>:last-child]:mb-0" style={{ fontFamily: semanticTokens.font.body, fontSize: '0.875rem', color: semanticTokens.text.primary, lineHeight: 1.6 }}>
         {children}
       </div>
     </div>

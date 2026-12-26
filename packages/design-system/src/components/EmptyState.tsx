@@ -12,7 +12,7 @@ import { recipe } from '../lib/recipe';
 const emptyState = recipe({
   slots: {
     root:
-      'flex flex-col items-center gap-3 border-2 border-dashed border-edge-default '
+      'flex flex-col items-center gap-3 border border-dashed border-edge-default '
       + 'bg-surface-raised px-6 py-10 text-center font-sans',
     /** The glyph sits in the muted role: it is the least load-bearing thing here. */
     icon: 'flex items-center justify-center text-content-muted',

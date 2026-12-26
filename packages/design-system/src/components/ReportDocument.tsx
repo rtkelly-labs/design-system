@@ -34,12 +34,12 @@ const document_ = recipe({
     sectionTitle:
       'mb-4 border-b-2 border-edge-subtle pb-2 font-display text-xl font-bold tracking-tight',
     sectionBody: 'flex flex-col gap-4',
-    details: 'group border-2 border-edge-default strong:border-edge-strong bg-surface-raised',
+    details: 'group border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised',
     summary:
       'flex cursor-pointer list-none items-center gap-3 px-4 py-3 font-sans text-sm font-bold '
       + 'text-content-primary marker:content-none hover:bg-surface-sunken',
     summaryNote: 'font-normal text-content-muted',
-    detailsBody: 'border-t-2 border-edge-subtle p-4',
+    detailsBody: 'border-t border-edge-subtle p-4',
   },
 });
 

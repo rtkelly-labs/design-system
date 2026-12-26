@@ -14,7 +14,7 @@ export const Default: Story = {
   args: {
     authorName: 'Ryan Kelly',
     authorRole: 'STAFF ENGINEER // DISTRIBUTED SYSTEMS & TOOLING',
-    bio: 'I build high-throughput data engines, compiler extensions, and retro-brutalist developer tooling. Author of Parquet.SourceGenerator, Parquet.TypeProvider, and Resultful.',
+    bio: 'I build high-throughput data engines, compiler extensions, and developer tooling. Author of Parquet.SourceGenerator, Parquet.TypeProvider, and Resultful.',
     sectionMarker: '§',
     links: [
       { label: 'GitHub', href: 'https://github.com/rtkelly13', icon: 'code' },

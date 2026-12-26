@@ -12,7 +12,7 @@ import type { AccentToken } from '../lib/theme';
 export type StatCardAccent = AccentToken;
 
 /**
- * `boxed` is the brand's 2px panel, for a figure that stands alone. `quiet` drops the box: a
+ * `boxed` is the framed panel, for a figure that stands alone. `quiet` drops the box: a
  * figure in a row of figures, separated from its neighbour by a dashed hairline, so the row reads
  * as one strip rather than as one heavy object per number — see `docs/edge-hierarchy.md`.
  */
@@ -59,7 +59,7 @@ export function StatCard({
         // The card sizes its type by its own width, not the page's: four across a 1280px page leaves ~160px.
         '@container',
         appearance === 'boxed'
-          ? ['bg-surface-raised border-2 border-edge-default strong:border-edge-strong p-6 transition-all duration-200', accentHoverEdgeClass(accent)]
+          ? ['bg-surface-raised border strong:border-2 border-edge-default strong:border-edge-strong p-6 transition-all duration-200', accentHoverEdgeClass(accent)]
           : 'border-l border-dashed border-edge-subtle px-6 py-4 first:border-l-0 first:pl-0',
         className,
       )}

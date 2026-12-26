@@ -152,7 +152,7 @@ export const ExperimentsView: React.FC<ExperimentsViewProps> = ({
           <div
             key={exp.id}
             onClick={() => onSelectExperiment && onSelectExperiment(exp.id)}
-            className="bg-surface-raised text-content-primary border-2 border-edge-default strong:border-edge-strong strong:shadow-hard-md p-6 transition-[transform,box-shadow] duration-150 ease-out hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--ds-accent-primary)] motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0"
+            className="bg-surface-raised text-content-primary border strong:border-2 border-edge-default strong:border-edge-strong strong:shadow-hard-md p-6 transition-[transform,box-shadow] duration-150 ease-out hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--ds-accent-primary)] motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0"
             style={{
               display: 'flex',
               gap: '1.5rem',
@@ -178,7 +178,7 @@ export const ExperimentsView: React.FC<ExperimentsViewProps> = ({
               </div>
               <p
                 style={{
-                  fontFamily: 'var(--ds-font-mono)',
+                  fontFamily: 'var(--ds-font-body)',
                   fontSize: '0.875rem',
                   color: 'var(--ds-text-primary)',
                   opacity: 0.8,
@@ -187,7 +187,7 @@ export const ExperimentsView: React.FC<ExperimentsViewProps> = ({
               >
                 {exp.description}
               </p>
-              <div style={{ marginTop: '0.75rem', fontSize: 'var(--ds-type-caption)', fontFamily: 'var(--ds-font-mono)', color: 'var(--ds-accent-secondary)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <div style={{ marginTop: '0.75rem', fontSize: 'var(--ds-type-caption)', fontFamily: 'var(--ds-font-body)', color: 'var(--ds-accent-secondary)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                 <Terminal size={14} />
                 <span>{exp.componentCount} primitives contained</span>
               </div>

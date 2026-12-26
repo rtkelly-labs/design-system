@@ -152,7 +152,7 @@ html {
    What stays in CSS is the part the styling-lives-in-TSX rule already sanctions:
    variables. `prose-ladder` maps the plugin's `--tw-prose-*` knobs onto this
    system's role tokens. The brutalist deltas — the double rule under an h1, the
-   uppercase display headings, the mono tables — are `prose-h1:` / `prose-table:`
+   uppercase display headings, the ruled tables — are `prose-h1:` / `prose-table:`
    modifiers on the element, in `Prose.tsx`.
 
    Note there is no `--tw-prose-invert-*` block. The plugin needs one because it
@@ -179,7 +179,7 @@ html {
   --tw-prose-code: var(--ds-accent-secondary);
   --tw-prose-pre-code: var(--ds-text-primary);
   --tw-prose-pre-bg: var(--ds-surface-sunken);
-  --tw-prose-th-borders: var(--ds-border-strong);
+  --tw-prose-th-borders: var(--ds-border-default);
   --tw-prose-td-borders: var(--ds-border-default);
 }
 
@@ -189,7 +189,7 @@ html {
 
 .docs-codeblock {
   margin: 1.5rem 0;
-  border: 2px solid var(--ds-border-strong);
+  border: 1px solid var(--ds-border-default);
   background-color: var(--ds-surface-base);
 }
 
@@ -199,7 +199,7 @@ html {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.4rem 0.85rem;
-  border-bottom: 2px solid var(--ds-border-strong);
+  border-bottom: 1px solid var(--ds-border-default);
   font-family: var(--ds-font-mono);
   font-size: var(--ds-type-caption);
   font-weight: 700;

@@ -20,7 +20,7 @@ type Story = StoryObj<typeof SlideDeck>;
 export const DefaultDeck: Story = {
   render: () => (
     <SlideDeck>
-      <Slide title="Welcome to the slide deck" subtitle="Brutalist presentation system for talks and decks">
+      <Slide title="Welcome to the slide deck" subtitle="Presentation system for talks and decks">
         <div style={{ textAlign: 'center' }}>
           <p style={{ fontFamily: 'var(--ds-font-mono)', fontSize: '1.25rem', color: 'var(--ds-accent-secondary)' }}>
             Use [LEFT] / [RIGHT] Arrow Keys or Spacebar to Navigate
