@@ -7,6 +7,8 @@ import {
   ButtonGroup,
   ChangeSummary,
   Drawer,
+  Menu,
+  MenuItem,
   Modal,
   NerdIcon,
   Terminal,
@@ -351,9 +353,9 @@ function Explorer({ active, onOpen }: { active: string; onOpen: (id: string) => 
   const toggle = useCallback((id: string) => setOpen((o) => ({ ...o, [id]: !o[id] })), []);
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-auto">
-      <h2 className="m-0 px-3 py-2 font-mono text-xs font-bold uppercase tracking-widest text-content-muted">[ Explorer ]</h2>
+      <h2 className="m-0 px-3 py-2 font-sans text-xs font-semibold text-content-muted">Explorer</h2>
       <TreeRows entries={FILE_TREE} depth={0} open={open} toggle={toggle} active={active} onOpen={onOpen} />
-      <h2 className="m-0 mt-4 px-3 py-2 font-mono text-xs font-bold uppercase tracking-widest text-content-muted">[ Outline ]</h2>
+      <h2 className="m-0 mt-4 px-3 py-2 font-sans text-xs font-semibold text-content-muted">Outline</h2>
       <div className="px-2 pb-4 text-xs">
         <TreeDiagram
           label="paginate.ts outline"
@@ -453,6 +455,36 @@ function CommandPalette({ isOpen, onClose, onRun }: { isOpen: boolean; onClose: 
 
 /* ── the workbench ───────────────────────────────────────────────────────── */
 
+/** The files the mock can show; the rest of the tree is listed but opens nothing. */
+const OPENABLE = new Set(['paginate.ts', 'math.ts']);
+const SRC = FILE_TREE.find((e) => e.id === 'src')?.children ?? [];
+
+/**
+ * One segment of the path bar: its name, which opens a menu of the entries beside it, as VS Code's
+ * breadcrumbs and Xcode's jump bar do. Muted, in the file's own case; the file itself in primary ink.
+ */
+function PathSegment({ label, siblings, current, onOpen }: { label: string; siblings: TreeEntry[]; current?: boolean; onOpen: (id: string) => void }) {
+  return (
+    <Menu
+      trigger={
+        <button
+          type="button"
+          aria-label={`${label}, show siblings`}
+          className={`px-0.5 hover:text-content-primary focus-visible:outline-2 focus-visible:outline-accent-primary ${current ? 'text-content-primary' : ''}`}
+        >
+          {label}
+        </button>
+      }
+    >
+      {siblings.map((e) => (
+        <MenuItem key={e.id} disabled={e.kind === 'dir' || !OPENABLE.has(e.id)} onClick={() => onOpen(e.id)}>
+          {e.kind === 'dir' ? `${e.name}/` : e.name}
+        </MenuItem>
+      ))}
+    </Menu>
+  );
+}
+
 type OpenFile = { id: string; label: string; dirty: boolean; kind: 'file' | 'diff' };
 
 const ACTIVITY: { id: string; icon: NerdIconName; label: string }[] = [
@@ -470,7 +502,7 @@ function IconButton({ label, pressed, onClick, icon, className = '' }: { label: 
         aria-label={label}
         aria-pressed={pressed}
         onClick={onClick}
-        className={`flex h-11 w-12 items-center justify-center border-l-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary ${pressed ? 'border-accent-primary bg-surface-raised text-content-primary' : 'border-transparent text-content-muted hover:text-content-primary'} ${className}`}
+        className={`flex h-11 w-12 items-center justify-center border-l-2 strong:border-l-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary ${pressed ? 'border-accent-primary bg-surface-raised text-content-primary' : 'border-transparent text-content-muted hover:text-content-primary'} ${className}`}
       >
         <NerdIcon name={icon} size="md" />
       </button>
@@ -506,18 +538,17 @@ export default function EditorWorkbench() {
   }, []);
 
   const openFile = useCallback((id: string) => {
-    if (id !== 'paginate.ts' && id !== 'math.ts') return;
+    if (!OPENABLE.has(id)) return;
     setFiles((f) => (f.some((x) => x.id === id) ? f : [...f, { id, label: id, dirty: false, kind: 'file' }]));
     setActive(id);
     setDrawerOpen(false);
   }, []);
 
   const closeFile = (id: string) => {
-    setFiles((f) => {
-      const next = f.filter((x) => x.id !== id);
-      if (active === id) setActive(next[next.length - 1]?.id ?? '');
-      return next;
-    });
+    // Select the tab `Delete` hands focus to: the next one, or the previous one at the end.
+    const index = files.findIndex((x) => x.id === id);
+    if (active === id) setActive((files[index + 1] ?? files[index - 1])?.id ?? '');
+    setFiles((f) => f.filter((x) => x.id !== id));
   };
 
   const run = (c: Command) => {
@@ -540,11 +571,16 @@ export default function EditorWorkbench() {
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-surface-base font-mono text-sm text-content-primary print:block print:h-auto">
+      {/*
+        Region rules are border.subtle, one side each: a decorative divider, which WCAG 1.4.11 does
+        not cover (contrast.ts), at 1.43–1.85:1. IDEs draw theirs fainter still (VS Code's default
+        themes measure 1.09–1.31:1). border.default's 3:1 stays on the fields, which need it.
+      */}
       {/* title bar */}
       <Toolbar
         as="header"
         controlSize="sm"
-        className="shrink-0 border-b strong:border-b-2 border-edge-default strong:border-edge-strong bg-surface-raised px-3 py-2 print:hidden"
+        className="shrink-0 border-b strong:border-b-2 border-edge-subtle strong:border-edge-strong bg-surface-raised px-3 py-2 print:hidden"
         actions={
           <ButtonGroup aria-label="Editor view" className="flex-nowrap">
             <Button
@@ -581,7 +617,7 @@ export default function EditorWorkbench() {
 
       <div className="flex min-h-0 flex-1 print:block">
         {/* activity bar */}
-        <nav aria-label="Activity bar" className="hidden shrink-0 flex-col justify-between border-r strong:border-r-2 border-edge-default strong:border-edge-strong bg-surface-raised md:flex print:hidden">
+        <nav aria-label="Activity bar" className="hidden shrink-0 flex-col justify-between border-r strong:border-r-2 border-edge-subtle strong:border-edge-strong bg-surface-raised md:flex print:hidden">
           <div className="flex flex-col">
             {ACTIVITY.map((a) => (
               <IconButton key={a.id} label={a.label} icon={a.icon} pressed={activity === a.id} onClick={() => setActivity(a.id)} />
@@ -591,7 +627,7 @@ export default function EditorWorkbench() {
         </nav>
 
         {/* sidebar */}
-        <aside aria-label="Side bar" className="hidden w-60 shrink-0 flex-col border-r border-edge-default bg-surface-base md:flex print:hidden">
+        <aside aria-label="Side bar" className="hidden w-60 shrink-0 flex-col border-r border-edge-subtle strong:border-edge-strong bg-surface-base md:flex print:hidden">
           {sidebar}
         </aside>
         <Drawer isOpen={drawerOpen} onClose={() => setDrawerOpen(false)} title="Explorer" placement="left">
@@ -603,37 +639,35 @@ export default function EditorWorkbench() {
           <Tabs
             value={active || undefined}
             onValueChange={setActive}
-            variant="underline"
+            variant="editor"
             className="flex min-h-0 flex-1 flex-col"
           >
             {/* File tabs on the control scale: a tool's tab bar is a row of controls, so it takes the sm step (32px). */}
             <div data-control-size="sm" className="flex shrink-0 items-stretch print:hidden">
               <TabsList label="Open editors" className="min-w-0 flex-1">
+                {/* Close sits inside each tab and shows on the selected tab or on hover; Delete closes the focused tab. Unsaved changes hold the close slot. */}
                 {files.map((f) => (
-                  <span key={f.id} className="inline-flex items-center">
-                    <TabsTab value={f.id} aria-label={f.dirty ? `${f.label}, unsaved changes` : f.label}>
-                      <span className="inline-flex items-center gap-2 normal-case tracking-normal">
-                        {f.dirty ? <span aria-hidden="true" className="text-intent-warning">●</span> : null}
-                        {f.label}
-                      </span>
-                    </TabsTab>
-                    <Button variant="bare" square size="xs" aria-label={`Close ${f.label}`} onClick={() => closeFile(f.id)} className="-ml-2 mr-1">
-                      <NerdIcon name="close" size="xs" />
-                    </Button>
-                  </span>
+                  <TabsTab key={f.id} value={f.id} onClose={() => closeFile(f.id)} closeLabel={`Close ${f.label}`} dirty={f.dirty}>
+                    {f.label}
+                  </TabsTab>
                 ))}
               </TabsList>
             </div>
 
             {files.map((f) => (
               <TabsPanel key={f.id} value={f.id} className="flex min-h-0 flex-1 flex-col">
-                {/* The file's path, as an IDE shows it: muted segments in the file's own case, chevrons between, the file in primary ink. Not Breadcrumbs: that is page navigation. */}
-                <p aria-label="File path" className="m-0 flex shrink-0 items-center gap-1 bg-surface-base px-3 py-1 font-mono text-xs leading-4 text-content-muted print:hidden">
-                  {['pagination-kit', 'src'].map((seg) => (
-                    <span key={seg} className="inline-flex items-center gap-1">{seg}<span aria-hidden="true">›</span></span>
-                  ))}
-                  <span className="text-content-primary">{f.kind === 'diff' ? 'paginate.ts (HEAD ↔ working)' : f.label}</span>
-                </p>
+                {/* The file's path, as an IDE shows it: muted segments in the file's own case, chevrons between, the file in primary ink, and each segment a picker of its siblings. A text row, not a control row. Not Breadcrumbs: that is page navigation. */}
+                <nav aria-label="File path" className="flex shrink-0 items-center gap-1 bg-surface-base px-3 py-1 font-mono text-xs leading-4 text-content-muted print:hidden">
+                  <PathSegment label="pagination-kit" siblings={FILE_TREE} onOpen={openFile} />
+                  <span aria-hidden="true">›</span>
+                  <PathSegment label="src" siblings={SRC} onOpen={openFile} />
+                  <span aria-hidden="true">›</span>
+                  {f.kind === 'diff' ? (
+                    <span className="text-content-primary">paginate.ts (HEAD ↔ working)</span>
+                  ) : (
+                    <PathSegment label={f.label} siblings={SRC.filter((e) => e.kind === 'file')} current onOpen={openFile} />
+                  )}
+                </nav>
                 <div className="relative flex min-h-0 flex-1 flex-col">
                   {f.kind === 'diff' ? (
                     <DiffPane />
@@ -660,22 +694,22 @@ export default function EditorWorkbench() {
 
           {/* bottom panel */}
           {panelOpen ? (
-            <section aria-label="Panel" className="flex h-36 shrink-0 flex-col md:h-48 border-t strong:border-t-2 border-edge-default strong:border-edge-strong bg-surface-base print:hidden">
-              <Tabs value={panelTab} onValueChange={setPanelTab} variant="underline" className="flex min-h-0 flex-1 flex-col">
-                {/* An IDE panel header: text tabs, and the panel's actions bare at the row's end, on the sm step like the file tabs. */}
+            <section aria-label="Panel" className="flex h-36 shrink-0 flex-col md:h-48 border-t strong:border-t-2 border-edge-subtle strong:border-edge-strong bg-surface-base print:hidden">
+              <Tabs value={panelTab} onValueChange={setPanelTab} variant="editor" className="flex min-h-0 flex-1 flex-col">
+                {/* An IDE panel header: the strip is a container on the sm step (32px), and its trailing action a step down, an xs square (28px) centred, as the file tabs' close already is. Tabs are not controls (ADR 0011), so the button is the row's one control. */}
                 <div data-control-size="sm">
                   <TabsList
                     label="Panel views"
                     actions={
-                      <Button variant="bare" square aria-label="Close panel" onClick={() => setPanelOpen(false)}>
+                      <Button variant="bare" square size="xs" aria-label="Close panel" onClick={() => setPanelOpen(false)}>
                         <NerdIcon name="close" size="xs" />
                       </Button>
                     }
                   >
-                    <TabsTab value="problems">
+                    <TabsTab value="problems" className="text-xs">
                       <span className="inline-flex items-center gap-2">Problems <Badge accent="tertiary">{DIAGNOSTICS.length}</Badge></span>
                     </TabsTab>
-                    <TabsTab value="terminal">Terminal</TabsTab>
+                    <TabsTab value="terminal" className="text-xs">Terminal</TabsTab>
                   </TabsList>
                 </div>
                 <TabsPanel value="problems" className="min-h-0 flex-1 overflow-auto">
@@ -708,7 +742,7 @@ export default function EditorWorkbench() {
       </div>
 
       {/* status bar */}
-      <footer className="flex shrink-0 items-center gap-4 overflow-x-auto whitespace-nowrap border-t border-edge-default bg-surface-raised px-3 py-1 text-xs font-bold text-content-secondary strong:border-edge-strong strong:bg-accent-primary strong:text-content-inverse print:hidden">
+      <footer className="flex shrink-0 items-center gap-4 overflow-x-auto whitespace-nowrap border-t border-edge-subtle bg-surface-raised px-3 py-1 text-xs text-content-secondary strong:border-edge-strong strong:bg-accent-primary strong:text-content-inverse print:hidden">
         <span className="inline-flex items-center gap-1"><NerdIcon name="git-branch" size="xs" /> 214-fix-pagination-reset</span>
         <button type="button" onClick={() => { setPanelOpen(true); setPanelTab('problems'); }} className="inline-flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
           <NerdIcon name="close" size="xs" /> {errors} <NerdIcon name="alert" size="xs" /> {warnings}
