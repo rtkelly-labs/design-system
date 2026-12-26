@@ -103,7 +103,10 @@ describe('captureShape', () => {
   it('keeps an element marked only with data-shape, as an unslotted placeholder', () => {
     const { container } = render(<PageHeader title="Runs" subtitle="Everything that ran today" />);
 
-    expect(outline(container)).toBe(['(root)', '  page-header', '    [title]', '    [phrase]'].join('\n'));
+    // The title's line is a Toolbar (ADR 0012): layout, so slotted but unshaped.
+    expect(outline(container)).toBe(
+      ['(root)', '  page-header', '    toolbar', '      toolbar-start', '        inline', '          [title]', '    [phrase]'].join('\n'),
+    );
   });
 
   it('treats a Badge as one label, whatever it says', () => {

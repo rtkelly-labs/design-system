@@ -70,8 +70,11 @@ export const dialogSurface = recipe({
       '-my-4 -mr-6 flex w-15 shrink-0 cursor-pointer items-center justify-center self-stretch border-0 border-l-2 border-edge-strong bg-transparent '
       + 'p-0 text-content-primary [--ds-focus-offset:-2px] hover:bg-content-primary hover:text-surface-base hover:outline-current!',
     body: 'p-6 font-sans text-sm leading-relaxed text-content-primary',
+    // The footer is a row of the composition layer (ADR 0012): its step is
+    // declared on it (`sm`), and its gap is that step's, so a caller's buttons
+    // and the default Close agree without either being told a size.
     footer:
-      'flex justify-end gap-3 border-t-2 border-edge-strong bg-surface-base px-6 py-4',
+      'flex flex-wrap items-center justify-end gap-control border-t-2 border-edge-strong bg-surface-base px-6 py-4',
   },
   /*
    * Placement, and nothing else.

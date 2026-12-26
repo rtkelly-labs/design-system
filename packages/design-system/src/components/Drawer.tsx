@@ -197,9 +197,9 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
               {children}
             </div>
 
-            <div data-slot="drawer-footer" className={slots.footer()}>
+            <div data-slot="drawer-footer" data-control-size="sm" className={slots.footer()}>
               {footer || (
-                <Button onClick={onClose} bracketed size="sm">
+                <Button onClick={onClose} bracketed>
                   Close
                 </Button>
               )}

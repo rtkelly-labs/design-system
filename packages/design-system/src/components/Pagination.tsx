@@ -32,16 +32,17 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
 }
 
 /*
- * Every box in the strip is the `md` step of the control scale (ADR 0011) — a
- * fixed 40px border box with its label centred — so the strip is the height of
- * a `Button` beside it, and the pressed current page sits level with the rest.
+ * Every box in the strip is the current step of the control scale — its
+ * container's (ADR 0012), `md` (40px) outside any — a fixed border box with its
+ * label centred, so the strip is the height of a `Button` beside it, and the
+ * pressed current page sits level with the rest.
  */
-const STEP = 'inline-flex items-center justify-center h-control-md text-control-md';
+const STEP = 'inline-flex items-center justify-center h-control text-control';
 
 const activeBtnClasses =
-  STEP + ' border-2 border-edge-strong text-content-inverse px-control-md font-bold strong:shadow-hard-md hover:shadow-hard-lg active:translate-x-1 active:translate-y-1 active:shadow-none transition-all';
+  STEP + ' border-2 border-edge-strong text-content-inverse px-control font-bold strong:shadow-hard-md hover:shadow-hard-lg active:translate-x-1 active:translate-y-1 active:shadow-none transition-all';
 const disabledBtnClasses =
-  STEP + ' cursor-not-allowed opacity-50 border-2 border-edge-strong bg-surface-raised text-content-primary px-control-md font-bold';
+  STEP + ' cursor-not-allowed opacity-50 border-2 border-edge-strong bg-surface-raised text-content-primary px-control font-bold';
 
 /*
  * A page item shares the ends' press language and swaps their fill for the
@@ -53,14 +54,14 @@ const disabledBtnClasses =
  * The ellipses are `aria-hidden`: a gap is visual shorthand, and the page
  * labels either side of it already say what is missing.
  */
-const pageItemClasses = STEP + ' min-w-control-md px-2 font-bold border-2 border-edge-strong';
+const pageItemClasses = STEP + ' min-w-control px-2 font-bold border-2 border-edge-strong';
 
 /*
  * PREV, NEXT and the status never wrap their own text. At a phone's width the
  * ends take the `sm` step's inset instead of the `md` one, which lets the three sit
  * on one line at 412px rather than breaking `<< PREV` over two.
  */
-const endClasses = 'whitespace-nowrap px-control-sm md:px-control-md';
+const endClasses = 'whitespace-nowrap px-control-sm md:px-control';
 const pageClasses = cn(activeBtnClasses, pageItemClasses, 'bg-surface-base text-content-primary');
 const currentPageClasses = cn(
   pageItemClasses,
@@ -188,11 +189,13 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
       className={cn('pt-6 pb-8 space-y-2 md:space-y-5', className)}
       {...props}
     >
-      <nav data-slot="pagination-nav" className="flex justify-between items-center gap-4 font-mono" aria-label="Pagination Navigation">
+      {/* The compact row is about 375px at the `lg` step on a phone; below `md` its gap is 8px, and
+          when it still runs out NEXT wraps under the row rather than past the container's edge. */}
+      <nav data-slot="pagination-nav" className="flex flex-wrap justify-between items-center gap-x-2 gap-y-2 md:gap-x-4 font-mono" aria-label="Pagination Navigation">
         {hasPrev
           ? renderEnd(prevPageNum, 'prev', 'Previous Page', <>&lt;&lt; Prev</>, 'bg-accent-primary')
           : renderDisabledEnd('Previous Page', <>&lt;&lt; Prev</>)}
-        <span data-slot="pagination-status" className="inline-flex h-control-md items-center text-control-md md:hidden whitespace-nowrap text-content-primary font-bold border-2 border-edge-strong px-control-sm bg-surface-base">
+        <span data-slot="pagination-status" className="inline-flex h-control items-center text-control md:hidden whitespace-nowrap text-content-primary font-bold border-2 border-edge-strong px-control-sm bg-surface-base">
           [ {current} / {totalPages} ]
         </span>
         <ul data-slot="pagination-list" className="hidden md:flex items-center gap-3">
@@ -200,7 +203,7 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
             typeof item === 'number' ? (
               <li key={item}>{renderPage(item)}</li>
             ) : (
-              <li key={item} aria-hidden="true" data-slot="pagination-ellipsis" className="inline-flex h-control-md min-w-control-md items-center justify-center text-control-md font-bold text-content-primary">
+              <li key={item} aria-hidden="true" data-slot="pagination-ellipsis" className="inline-flex h-control min-w-control items-center justify-center text-control font-bold text-content-primary">
                 ...
               </li>
             ),

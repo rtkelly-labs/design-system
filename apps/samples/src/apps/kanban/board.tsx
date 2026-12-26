@@ -20,6 +20,7 @@ import {
   Select,
   Tag,
   TextArea,
+  Toolbar,
   useToast,
 } from '@rtkelly-labs/design-system';
 import {
@@ -519,37 +520,44 @@ export default function KanbanBoard() {
             />
           </div>
         </div>
-        <div className="flex flex-wrap items-end gap-3 print:hidden" role="search" aria-label="Filter cards">
-          <div className="w-full sm:w-64">
+        <Toolbar
+          controlSize="sm"
+          role="search"
+          aria-label="Filter cards"
+          className="print:hidden"
+          actions={
+            <>
+              <Button variant="primary" bracketed onClick={() => openDraft('new')}>
+                New card
+              </Button>
+              <Button onClick={stress}>Stress +20</Button>
+              {filtering && (
+                <Button
+                  onClick={() => {
+                    setQuery('');
+                    setWho('all');
+                  }}
+                >
+                  Clear filter
+                </Button>
+              )}
+            </>
+          }
+        >
+          <div className="w-full sm:w-72">
             <Input
               label="Filter"
+              labelPlacement="beside"
               type="search"
               placeholder="id or title"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
           </div>
-          <div className="w-full sm:w-52">
-            <Select label="Assignee" options={assigneeOptions} value={who} onValueChange={setWho} />
+          <div className="w-full sm:w-60">
+            <Select label="Assignee" labelPlacement="beside" options={assigneeOptions} value={who} onValueChange={setWho} />
           </div>
-          <Button variant="primary" bracketed onClick={() => openDraft('new')}>
-            New card
-          </Button>
-          <Button size="xs" onClick={stress}>
-            Stress +20
-          </Button>
-          {filtering && (
-            <Button
-              size="xs"
-              onClick={() => {
-                setQuery('');
-                setWho('all');
-              }}
-            >
-              Clear filter
-            </Button>
-          )}
-        </div>
+        </Toolbar>
         <p id={helpId} className="sr-only">
           Press space to lift a card, arrow keys to move it between positions and columns, space to drop, escape to
           cancel. Press enter to open the card.

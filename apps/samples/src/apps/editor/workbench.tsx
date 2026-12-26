@@ -19,6 +19,7 @@ import {
   Tooltip,
   TreeDiagram,
   useOptionalTheme,
+  Toolbar,
 } from '@rtkelly-labs/design-system';
 import type { NerdIconName } from '@rtkelly-labs/design-system';
 import {
@@ -573,13 +574,28 @@ export default function EditorWorkbench() {
   return (
     <div className="flex h-full min-h-0 flex-col bg-surface-base font-mono text-sm text-content-primary print:block print:h-auto">
       {/* title bar */}
-      <header className="flex shrink-0 items-center gap-3 border-b-2 border-edge-strong bg-surface-raised px-3 py-2 print:hidden">
-        <Button
-          size="icon"
-          aria-label="Open file explorer"
-          onClick={() => setDrawerOpen(true)}
-          className="md:hidden"
-        >
+      <Toolbar
+        as="header"
+        controlSize="sm"
+        className="shrink-0 border-b-2 border-edge-strong bg-surface-raised px-3 py-2 print:hidden"
+        actions={
+          <ButtonGroup aria-label="Editor view" className="flex-nowrap">
+            <Button
+              variant={wrap ? 'primary' : 'quiet'}
+              bracketed
+              onClick={() => setWrap((w) => !w)}
+              aria-pressed={wrap}
+              className="hidden sm:inline-flex"
+            >
+              wrap
+            </Button>
+            <Button bracketed onClick={() => theme?.cycleLevel()}>
+              {theme?.level ?? 'theme'}
+            </Button>
+          </ButtonGroup>
+        }
+      >
+        <Button square aria-label="Open file explorer" onClick={() => setDrawerOpen(true)} className="md:hidden">
           <NerdIcon name="folder" size="sm" />
         </Button>
         <span className="font-display text-base font-bold uppercase tracking-wider text-accent-primary">[ rtk.edit ]</span>
@@ -588,28 +604,13 @@ export default function EditorWorkbench() {
           ref={paletteTrigger}
           type="button"
           onClick={() => setPaletteOpen(true)}
-          className="mx-auto flex min-w-0 max-w-md flex-1 items-center gap-2 border-2 border-edge-default bg-surface-sunken px-3 py-1 text-left text-content-muted hover:border-edge-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+          className="flex h-control min-w-0 max-w-md flex-1 items-center gap-2 border-2 border-edge-default bg-surface-sunken px-3 text-left text-content-muted hover:border-edge-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
         >
           <NerdIcon name="search" size="xs" />
           <span className="min-w-0 flex-1 truncate">Search commands</span>
           <kbd className="hidden border border-current px-1 text-xs sm:inline">Ctrl K</kbd>
         </button>
-        <ButtonGroup aria-label="Editor view" className="flex-nowrap gap-2">
-          <Button
-            size="xs"
-            variant={wrap ? 'primary' : 'quiet'}
-            bracketed
-            onClick={() => setWrap((w) => !w)}
-            aria-pressed={wrap}
-            className="hidden sm:inline-flex"
-          >
-            wrap
-          </Button>
-          <Button size="xs" bracketed onClick={() => theme?.cycleLevel()}>
-            {theme?.level ?? 'theme'}
-          </Button>
-        </ButtonGroup>
-      </header>
+      </Toolbar>
 
       <div className="flex min-h-0 flex-1 print:block">
         {/* activity bar */}
