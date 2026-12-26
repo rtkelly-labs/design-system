@@ -13,6 +13,9 @@
  * `min-h-[297mm]`, so `ds-report --pdf --strict` fails a sheet that outgrows the paper. Every value is fixed; colours
  * are roles only.
  *
+ * The sheet after the index is the typefaces (compendium.faces.tsx), large and side by
+ * side, which is the one thing no component's plate shows.
+ *
  * Coverage (every public component has a plate, an exemption or a backlog entry; every part is
  * exercised in its parent's plate) is compendium.test.ts's job, not this file's.
  */
@@ -21,7 +24,8 @@ import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ThemeProvider, type ThemeLevel } from '@rtkelly-labs/design-system';
 import { RUNGS, blockKey, blocksOf, orderedPlates, type Block, type PlateSpec } from './compendium.registry';
-import { FULL, paginate } from './compendium.layout';
+import { FRONT_SHEETS, FULL, paginate } from './compendium.layout';
+import { FaceSpecimen } from './compendium.faces';
 
 /** Display only: `data-state` keeps the story export name verbatim. */
 const words = (id: string) => id.replace(/([a-z])([A-Z])/g, '$1 $2');
@@ -59,6 +63,7 @@ function PageBox() {
 const PLATES = orderedPlates();
 const PAGING = paginate(blocksOf(PLATES));
 const PAGES = PAGING.total;
+const FACES_SHEET = PAGING.index.length + 1;
 
 function Sheet({ n, head, children }: { n: number; head: string; children: ReactNode }) {
   return (
@@ -150,7 +155,11 @@ export default function Compendium() {
               <Kicker className="text-accent-primary">@rtkelly-labs/design-system · every plate, both rungs</Kicker>
               <h1 className="m-0 font-display text-[3rem] font-bold uppercase leading-[0.9] tracking-[-0.02em]">Compendium</h1>
               <p className="m-0 max-w-[44rem] font-sans text-sm leading-snug text-content-secondary">
-                Each component as its own stories render it, on the sketch and midnight rungs. The HTML is the golden artifact: every cell carries data-component, data-state and data-rung.
+                Each component as its own stories render it, on the sketch and midnight rungs. The HTML is the golden artifact: every cell carries data-component, data-state and data-rung.{' '}
+                <a href="#faces" className="text-content-primary underline">
+                  The faces it is all set in are on page {String(FACES_SHEET).padStart(2, '0')}
+                </a>
+                .
               </p>
             </div>
           )}
@@ -171,8 +180,13 @@ export default function Compendium() {
           </nav>
         </Sheet>
       ))}
+      <div id="faces">
+        <Sheet n={FACES_SHEET} head="Typefaces">
+          <FaceSpecimen />
+        </Sheet>
+      </div>
       {PAGING.sheets.map((plates, i) => (
-        <Sheet key={`sheet-${i}`} n={PAGING.index.length + i + 1} head={[...new Set(plates.map((p) => p.group))].join(' · ')}>
+        <Sheet key={`sheet-${i}`} n={PAGING.index.length + FRONT_SHEETS + i + 1} head={[...new Set(plates.map((p) => p.group))].join(' · ')}>
           {plates.map((block) => (
             <Plate key={block.key} block={block} />
           ))}

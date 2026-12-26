@@ -18,6 +18,7 @@
  *      plate, fails.
  */
 
+import { readFileSync } from 'node:fs';
 import { isValidElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -27,6 +28,7 @@ import { BACKLOG } from './compendium.backlog';
 import { PLATES } from './compendium.registry';
 import { MATRICES, stripStateOnlyAttrs } from './compendium.states';
 import { showsComponent, slotLabel } from './compendium.slots';
+import { FACES } from './compendium.faces';
 
 const seen = vi.hoisted(() => new Set<unknown>());
 vi.mock('react/jsx-runtime', async (importOriginal) => {
@@ -173,5 +175,19 @@ describe('compendium coverage', () => {
     expect(missing, 'The design system carries the slot (see scripts/slot-contract.mjs); a plate must show the component or part it claims').toEqual([]);
     const parts = new Set(analysis.byClass.part);
     expect(Object.keys(CLIENT_ONLY_PARTS).filter((n) => shown.has(n) || !parts.has(n)), 'CLIENT_ONLY_PARTS entry now shown, or no longer a part: delete it').toEqual([]);
+  });
+});
+
+describe('compendium: the typefaces', () => {
+  const theme = readFileSync(new URL('../../design-system/src/theme.css', import.meta.url), 'utf8');
+  /** The first family each `--ds-font-*` role names: `var(--font-barlow, "Barlow"), …` is Barlow. */
+  const roles = new Map([...theme.matchAll(/--ds-font-([a-z]+):\s*var\([^,]+,\s*"([^"]+)"\)/g)].map((m) => [m[1]!, m[2]!]));
+
+  it('prints the name of the face each role draws', () => {
+    expect(Object.fromEntries(FACES.map((f) => [f.role, f.name]))).toEqual(Object.fromEntries(FACES.map((f) => [f.role, roles.get(f.role)])));
+  });
+
+  it('shows every face the theme has', () => {
+    expect(new Set(FACES.map((f) => f.name))).toEqual(new Set(roles.values()));
   });
 });
