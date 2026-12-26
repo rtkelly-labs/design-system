@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 /**
  * A sample, full page, under a bar with its title. The bar and not the bare
  * icon, because a sample is a whole page of its own and leaves the corner no
- * margin; one that does leave it (`bare`) has the bar on a narrow window only.
+ * margin. One that does leave it (`bare`) has the bar on a narrow window only, or never.
  * `?embed=1` hides the bar, and gives the scrolling back to the document.
  */
 export default async function Page({ params }: Params) {
@@ -40,7 +40,7 @@ export default async function Page({ params }: Params) {
           : '[[data-embed]_&]:block [[data-embed]_&]:h-auto [[data-embed]_&]:min-h-screen [[data-embed]_&]:overflow-visible')
       }
     >
-      <div className={cn('flex h-14 shrink-0 items-center border-b strong:border-b-2 border-edge-default strong:border-edge-strong pr-6 pl-18 print:hidden [[data-embed]_&]:hidden', sample.bare && 'lg:hidden')}>
+      <div className={cn('flex h-14 shrink-0 items-center border-b strong:border-b-2 border-edge-default strong:border-edge-strong pr-6 pl-18 print:hidden [[data-embed]_&]:hidden', sample.bare === 'wide' && 'lg:hidden', sample.bare === 'always' && 'hidden')}>
         <span className="truncate font-display text-xl font-bold">{sample.title}</span>
       </div>
       {/* The scroller is under the bar, not round it: the corner control stays put, and the sample must not pass beneath it. */}

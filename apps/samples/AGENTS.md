@@ -15,10 +15,9 @@ conventions (squash merges, pinned actions, job ceilings, `/temp/`, `TODO.md`) a
 
 The package's component rules bind the package, not the samples. A sample is a consumer, and it
 uses the standard library for a solved problem rather than hand-rolling one: `cmdk` for the
-editor's command palette, `@dnd-kit/*` for kanban, `date-fns` and `react-day-picker` for the
-calendar (the owner's decision, December 2026, #525–#527). So rule 4's ban on a second interaction
-library (`cmdk` is one) does not apply here. The cost is known: the palette's list keeps its own
-keyboard model inside the package's Base UI `Modal`.
+editor's search, `react-resizable-panels` for its side bar and panel, `@dnd-kit/*` for kanban,
+`date-fns` and `react-day-picker` for the calendar (the owner's decision, December 2026,
+#525–#527). So rule 4's ban on a second interaction library (`cmdk` is one) does not apply here.
 
 ## Commands
 
