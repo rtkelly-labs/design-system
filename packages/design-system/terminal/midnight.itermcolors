@@ -38,7 +38,7 @@
 	<key>Ansi 4 Color</key>
 	<dict>
 		<key>Alpha Component</key><real>1</real>
-		<key>Blue Component</key><real>1</real>
+		<key>Blue Component</key><real>1.000000000</real>
 		<key>Color Space</key><string>sRGB</string>
 		<key>Green Component</key><real>0.772549020</real>
 		<key>Red Component</key><real>0.278431373</real>
