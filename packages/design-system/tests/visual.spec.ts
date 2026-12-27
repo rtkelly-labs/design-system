@@ -1029,13 +1029,13 @@ test.describe('Forced colours', () => {
         marks.map((el) => {
           // The ground is the nearest ancestor that paints one: a transparent parent shows what is behind it.
           let behind = el.parentElement!;
-          while (/, 0\)$/.test(getComputedStyle(behind).backgroundColor)) behind = behind.parentElement!;
+          while (/^rgba.*, 0\)$/.test(getComputedStyle(behind).backgroundColor)) behind = behind.parentElement!;
           return { mark: getComputedStyle(el).backgroundColor, ground: getComputedStyle(behind).backgroundColor };
         }),
       );
       expect(drawn.length, 'the story draws marks to measure').toBeGreaterThanOrEqual(count);
       for (const { mark: fill, ground } of drawn) {
-        expect.soft(fill, 'the mark paints something').not.toMatch(/, 0\)$/);
+        expect.soft(fill, 'the mark paints something').not.toMatch(/^rgba.*, 0\)$/);
         expect.soft(fill).not.toBe(ground);
       }
     });
