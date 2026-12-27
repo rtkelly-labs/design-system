@@ -65,7 +65,7 @@ describe('portalled overlays keep a scoped Level', () => {
     ],
     [
       'Drawer',
-      <Drawer key="d" isOpen onClose={vi.fn()} title="Navigation">
+      <Drawer key="d" open onOpenChange={vi.fn()} title="Navigation">
         Drawer body
       </Drawer>,
       'Drawer body',

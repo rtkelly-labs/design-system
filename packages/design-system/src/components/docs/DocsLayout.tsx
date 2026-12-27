@@ -88,8 +88,8 @@ export function DocsLayout({
               {drawerOpen || (inDrawer && !wide) ? null : sidebar}
             </aside>
             <Drawer
-              isOpen={drawerOpen}
-              onClose={() => onCloseSidebar?.()}
+              open={drawerOpen}
+              onOpenChange={(next) => { if (!next) onCloseSidebar?.(); }}
               placement="left"
               title={sidebarTitle}
             >
