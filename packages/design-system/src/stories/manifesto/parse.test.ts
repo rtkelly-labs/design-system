@@ -10,7 +10,7 @@ describe('the manifesto', () => {
     const { line, lead, beliefs, not } = parseManifesto(design);
     expect(Object.keys(SPECIMENS)).toEqual(beliefs.map((b) => b.id));
     // Nothing of the Markdown is left in what a page prints, `code` aside.
-    for (const text of [line, lead, not, ...beliefs.flatMap((b) => [b.title, b.body, b.close ?? '', ...(b.list ?? []).flatMap((item) => [item.name, item.text])])]) {
+    for (const text of [line, lead, not, ...beliefs.flatMap((b) => [b.title, b.body, ...(b.rest ?? []), ...(b.list ?? []).flatMap((item) => [item.name, item.text])])]) {
       expect(text).not.toMatch(/\*\*|\]\(|^#|\n/);
     }
   });
@@ -18,15 +18,22 @@ describe('the manifesto', () => {
   it('refuses a section whose shape has changed', () => {
     expect(() => parseManifesto(design.replace('## 1. The manifesto', '## 1. Character'))).toThrow(/no "## 1/);
     expect(() => parseManifesto(design.replace('**What it is not.**', 'It is not'))).toThrow(/What it is not/);
-    expect(() => parseManifesto(design.replace('### Edges are drawn\n', '### Edges are drawn\n\nOne.\n\nTwo.\n'))).toThrow(
-      /one paragraph/,
+    expect(() => parseManifesto(design.replace('### Edges are drawn\n', '### Edges are drawn\n\nOne.\n\n- Two.\n'))).toThrow(
+      /a belief is paragraphs/,
     );
+    expect(() => parseManifesto(design.replace('1. **The page title**', '1. The page title'))).toThrow(/a belief is paragraphs/);
   });
 
   it('reads a belief that is a list', () => {
     const capitals = parseManifesto(design).beliefs.find((b) => b.id === 'capitals-are-signposts');
     expect(capitals?.list?.map((item) => item.name)).toEqual(['The page title', 'A status', 'A group label on a page you work in']);
-    expect(capitals?.close).toMatch(/never its case\.$/);
+    expect(capitals?.rest).toEqual([expect.stringMatching(/never its case\.$/)]);
+  });
+
+  it('reads a belief of several paragraphs', () => {
+    const reader = parseManifesto(design).beliefs.find((b) => b.id === 'the-design-leads-and-the-reader-can-change-it');
+    expect(reader?.list).toBeUndefined();
+    expect(reader?.rest).toHaveLength(2);
   });
 
   it('splits code out of a paragraph', () => {

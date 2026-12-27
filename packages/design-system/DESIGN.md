@@ -71,6 +71,18 @@ the check fails, the colour is wrong.
 Use plain words in sentence case. A button names what it does. A state is a word and a shape before it
 is a colour, so it survives greyscale, print and a reader who cannot tell the hues apart.
 
+### The design leads, and the reader can change it
+
+The standard look is chosen for how it reads and feels. It is not toned down to suit every reader at
+once.
+
+Every page has accessibility settings beside the theme: colours, contrast, motion and links. Each is
+designed and tested as carefully as the standard look, and the choice is remembered.
+
+Some things are never left to a setting: text meets the contrast floor, everything works from a
+keyboard and a screen reader, and colour is never the only sign of a state. If a reader's device
+already asks for less motion or more contrast, the page follows it.
+
 **What it is not.** Soft shadows, gradients, rounded cards, glass, Inter on white with an indigo
 accent, emoji as section markers, or terminal marks on a page that is not a terminal. A design that
 drifts toward any of those is wrong.

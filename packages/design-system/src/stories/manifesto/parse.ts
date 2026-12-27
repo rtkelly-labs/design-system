@@ -8,7 +8,7 @@
  *
  *   ## 1. The manifesto
  *   **The line.** The lead.
- *   ### A belief          (one or more: a paragraph, or one with a numbered list and a last line)
+ *   ### A belief          (one or more: paragraphs, with a numbered list after the first where it needs one)
  *   **What it is not.** …
  *
  * Pure text in, data out: each caller reads the file its own way.
@@ -18,12 +18,12 @@ export interface Belief {
   /** Stable key, from the heading. A page uses it to put a specimen beside the belief. */
   id: string;
   title: string;
-  /** One paragraph. May hold `code`, which `inlineParts` splits out. */
+  /** Its first paragraph. May hold `code`, which `inlineParts` splits out. */
   body: string;
   /** A numbered list after it, each item opening with its name in bold. */
   list?: { name: string; text: string }[];
-  /** The line after the list. */
-  close?: string;
+  /** The paragraphs after that. */
+  rest?: string[];
 }
 
 export interface Manifesto {
@@ -56,14 +56,20 @@ export function parseManifesto(designMd: string): Manifesto {
   const beliefs = blocks.map((block) => {
     const [title = '', ...rest] = block.split('\n');
     const text = rest.join('\n').trim();
-    const [first = '', items, close, ...more] = text.split(/\n\s*\n/);
-    const belief = { id: slug(title), title: title.trim(), body: flat(first) };
-    if (first && items === undefined) return belief;
+    const [first = '', ...after] = text.split(/\n\s*\n/);
+    const items = /^\d+\. /.test(after[0] ?? '') ? after.shift() : undefined;
     const list = items?.split(/^\d+\. /m).filter(Boolean).map((item) => /^\*\*(.+?)\*\*([\s\S]+)$/.exec(item.trim()));
-    if (!first || !close || more.length > 0 || !list?.every((item) => item !== null)) {
-      throw new Error(`DESIGN.md §1, "${title}": a belief is one paragraph, or a paragraph, a numbered list and a last line.`);
+    // Anything else, such as a table, a bulleted list or a second numbered one, has nowhere to print.
+    if (!first || !(list ?? []).every((item) => item !== null) || [first, ...after].some((part) => /^([-*+>|#]|\d+\.) ?(?!\*)/.test(part))) {
+      throw new Error(`DESIGN.md §1, "${title}": a belief is paragraphs, with one numbered list after the first where it needs one.`);
     }
-    return { ...belief, list: list.map(([, name = '', rest = '']) => ({ name: flat(name), text: rest.replace(/\s+/g, ' ').trimEnd() })), close: flat(close) };
+    return {
+      id: slug(title),
+      title: title.trim(),
+      body: flat(first),
+      ...(list && { list: list.map((item) => ({ name: flat(item?.[1] ?? ''), text: (item?.[2] ?? '').replace(/\s+/g, ' ').trimEnd() })) }),
+      ...(after.length > 0 && { rest: after.map(flat) }),
+    };
   });
   if (beliefs.length === 0) throw new Error('DESIGN.md §1 states no beliefs.');
 

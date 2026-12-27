@@ -22,11 +22,11 @@ const { line, lead, beliefs, not } = parseManifesto(readFileSync(path.resolve('.
 const [chalk = '', ink = ''] = line.replace(/\.$/, '').split(', ');
 
 /** The first page after the cover holds the tall pair, and the rest are shared out. `--strict` fails a page that overflows. */
-const SPREADS = [beliefs.slice(0, 2), beliefs.slice(2, 4), beliefs.slice(4)];
+const SPREADS = [beliefs.slice(0, 2), beliefs.slice(2, 4), beliefs.slice(4, 6), beliefs.slice(6)];
 const PAGES = SPREADS.length + 1;
 
 /** Specimens are laid out for a screen; this is the fraction that fits each page. */
-const SPECIMEN_ZOOM = [0.72, 0.72, 0.56] as const;
+const SPECIMEN_ZOOM = [0.72, 0.72, 0.72, 0.72] as const;
 
 function Half({ level, words, children }: { level: ThemeLevel; words: string; children?: ReactNode }) {
   return (

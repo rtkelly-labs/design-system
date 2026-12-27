@@ -10,6 +10,7 @@ import { Divider } from '../../components/Divider';
 import { NoteBlock } from '../../components/NoteBlock';
 import { RunTree } from '../../components/RunTree';
 import { StatCard } from '../../components/StatCard';
+import { StatusMark } from '../../components/review/StatusMark';
 import { LEVELS, PALETTE_HUES, THEME_LEVELS } from '../../theme/levels';
 import type { LevelDefinition, ThemeLevel } from '../../theme/levels';
 import { auditContrast, contrastRatio, MINIMUM_RATIO } from '../../theme/contrast';
@@ -385,6 +386,24 @@ const RELEASE: TraceSpanInput[] = [
 /** State as a word and a shape: an agent run, in the component that ships. */
 export function StateSpecimen() {
   return <RunTree spans={RELEASE} now={60_000} />;
+}
+
+/** What no setting may take away: the same outcomes with their colours, and with none. */
+export function ReaderSpecimen() {
+  return (
+    <div className="grid gap-6 md:grid-cols-2">
+      {([['The standard look', undefined], ['Seen with no colour', 'grayscale(1)']] as const).map(([name, filter]) => (
+        <div key={name} className="flex flex-col gap-3">
+          <span className="text-caption font-bold text-content-secondary">{name}</span>
+          <div className="flex flex-wrap items-center gap-3 border border-edge-default bg-surface-raised p-5" style={{ filter }}>
+            {(['pass', 'warn', 'fail', 'needs-review'] as const).map((status) => (
+              <StatusMark key={status} vocabulary="outcome" status={status} />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 /** The three type roles, each set in its own stack. */

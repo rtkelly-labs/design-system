@@ -27,7 +27,24 @@ export default function OverviewPage() {
           <div key={belief.id}>
             <dt>{belief.title}</dt>
             <dd>
-              <Inline text={belief.body} />
+              <p>
+                <Inline text={belief.body} />
+              </p>
+              {belief.list && (
+                <ol>
+                  {belief.list.map((item) => (
+                    <li key={item.name}>
+                      <strong>{item.name}</strong>
+                      <Inline text={item.text} />
+                    </li>
+                  ))}
+                </ol>
+              )}
+              {belief.rest?.map((text) => (
+                <p key={text}>
+                  <Inline text={text} />
+                </p>
+              ))}
             </dd>
           </div>
         ))}
