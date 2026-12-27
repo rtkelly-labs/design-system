@@ -1034,7 +1034,10 @@ test.describe('Forced colours', () => {
         }),
       );
       expect(drawn.length, 'the story draws marks to measure').toBeGreaterThanOrEqual(count);
-      for (const { mark: fill, ground } of drawn) expect.soft(fill).not.toBe(ground);
+      for (const { mark: fill, ground } of drawn) {
+        expect.soft(fill, 'the mark paints something').not.toMatch(/, 0\)$/);
+        expect.soft(fill).not.toBe(ground);
+      }
     });
   }
 
