@@ -68,14 +68,22 @@ describe('selectProductionDeployment', () => {
   it('takes a plain `Production` served from the site’s address, over an older named one', () => {
     const deployments = [
       deployment(NAMED, { id: 1, created_at: '2026-09-26T19:06:58Z' }),
-      servedFrom('https://design-system-storybook-9l5a0na43-team.vercel.app', { id: 2, created_at: '2026-12-27T20:49:41Z' }),
+      servedFrom('https://design-system-storybook-9l5a0na43-rtkelly13s-projects.vercel.app', { id: 2, created_at: '2026-12-27T20:49:41Z' }),
     ];
 
     expect(selectProductionDeployment(deployments)?.id).toBe(2);
   });
 
   it('ignores a plain `Production` served from another project', () => {
-    expect(selectProductionDeployment([servedFrom('https://design-system-9l5a0na43-team.vercel.app')])).toBeNull();
+    expect(selectProductionDeployment([servedFrom('https://design-system-9l5a0na43-rtkelly13s-projects.vercel.app')])).toBeNull();
+  });
+
+  it.each([
+    'https://design-system-storybook-docs-9l5a0na43-rtkelly13s-projects.vercel.app',
+    'https://design-system-storybook-9l5a0na43-rtkelly13s-projects.vercel.app.example.com',
+    'https://design-system-storybook-9l5a0na43-someone-else.vercel.app',
+  ])('is not taken in by a longer name or another team: %s', (url) => {
+    expect(selectProductionDeployment([servedFrom(url)])).toBeNull();
   });
 
   it('counts a plain `Production` that has no address yet, so a build in progress holds the train', () => {
@@ -123,6 +131,10 @@ describe('assessProductionDeployment', () => {
       pending: true,
       failed: false,
     });
+  });
+
+  it('holds when the status is missing or could not be read, rather than calling the site well', () => {
+    expect(assessProductionDeployment({ ...deployment(NAMED), latestStatus: null }, MAIN)).toMatchObject({ pending: true, outdated: false });
   });
 
   it('reports a successful deployment of an older commit as outdated', () => {

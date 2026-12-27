@@ -33,20 +33,22 @@
 /** The Vercel project design-system.ryankelly.dev serves. */
 export const PROJECT = 'design-system-storybook';
 
+/** An address Vercel gives one of its deployments: `<project>-<hash>-<team>.vercel.app`, whole, so `<project>-docs` is not it. */
+const SITE_ADDRESS = new RegExp(`^https://${PROJECT}-[a-z0-9]+-rtkelly13s-projects\\.vercel\\.app/?$`);
+
 /** The names Vercel gives the site's production deployments on GitHub. */
 export const PRODUCTION_ENVIRONMENTS = [`Production – ${PROJECT}`, 'Production'];
 
 /**
  * Whether a deployment is the site's. A plain `Production` says nothing about
- * the project, so its address does: `<project>-<hash>-<team>.vercel.app`. One
- * with no address yet counts, because holding a train is safer than missing a
+ * the project, so its address does. One with no address yet counts, because holding a train is safer than missing a
  * build in progress.
  */
 export function isSiteDeployment(deployment) {
   if (!PRODUCTION_ENVIRONMENTS.includes(deployment.environment)) return false;
   if (deployment.environment !== 'Production') return true;
   const url = deployment.latestStatus?.environment_url || deployment.latestStatus?.target_url;
-  return !url || new RegExp(`^https://${PROJECT}-`).test(url);
+  return !url || SITE_ADDRESS.test(url);
 }
 
 /**
@@ -87,7 +89,8 @@ export function assessProductionDeployment(deployment, sourceSha) {
   return {
     missing: false,
     failed: ['failure', 'error'].includes(state),
-    pending: ['pending', 'in_progress', 'queued'].includes(state),
+    // `unknown` is a status not posted yet or not read. Neither says the site is well, so the train waits.
+    pending: ['pending', 'in_progress', 'queued', 'unknown'].includes(state),
     outdated: sha !== sourceSha,
     detail: `${PROJECT}: [${sha.slice(0, 7)}] ${state}`,
   };

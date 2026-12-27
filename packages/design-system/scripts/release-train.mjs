@@ -10,6 +10,7 @@ import {
   PRODUCTION_ENVIRONMENTS,
   PROJECT,
   assessProductionDeployment,
+  isSiteDeployment,
   selectProductionDeployment,
 } from './release-train-deployment.mjs';
 
@@ -66,18 +67,23 @@ if (targetRefLine) {
 //    See release-train-deployment.mjs for why not "anything named production".
 let prodDeployment = null;
 try {
-  const candidates = PRODUCTION_ENVIRONMENTS.flatMap((environment) => {
+  const candidates = [];
+  for (const environment of PRODUCTION_ENVIRONMENTS) {
     const found = run(
-      `gh api "repos/${repo}/deployments?environment=${encodeURIComponent(environment)}&per_page=5"`,
+      `gh api "repos/${repo}/deployments?environment=${encodeURIComponent(environment)}&per_page=100"`,
     );
     if (!found) console.warn(`⚠️ Warning: Could not fetch deployments for ${environment}.`);
-    return found ? JSON.parse(found) : [];
-  });
-  for (const deployment of candidates) {
-    const statuses = run(
-      `gh api "repos/${repo}/deployments/${deployment.id}/statuses?per_page=1"`,
-    );
-    if (statuses) deployment.latestStatus = JSON.parse(statuses)[0] || null;
+    // Newest first: read each one's status until one is the site's, however many of another project's come before it.
+    for (const deployment of found ? JSON.parse(found) : []) {
+      const statuses = run(
+        `gh api "repos/${repo}/deployments/${deployment.id}/statuses?per_page=1"`,
+      );
+      deployment.latestStatus = (statuses && JSON.parse(statuses)[0]) || null;
+      if (isSiteDeployment(deployment)) {
+        candidates.push(deployment);
+        break;
+      }
+    }
   }
   prodDeployment = selectProductionDeployment(candidates);
 } catch (e) {
