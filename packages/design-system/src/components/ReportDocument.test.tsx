@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { ReportDetails, ReportDocument, ReportSection } from './ReportDocument';
 
 describe('ReportDocument', () => {
-  it('allows a project identifier to wrap within the report heading', () => {
+  it('allows a project identifier to wrap within the report heading on phones', () => {
     const title = 'Parquet.SourceGenerator review';
     render(<ReportDocument title={title}><p>Summary</p></ReportDocument>);
     const heading = screen.getByRole('heading', { level: 1, name: title });
-    expect(heading.classList.contains('wrap-anywhere')).toBe(true);
+    expect(heading.classList.contains('max-sm:wrap-anywhere')).toBe(true);
   });
 
   it('renders the title as the document heading, and the metadata as a definition list', () => {
