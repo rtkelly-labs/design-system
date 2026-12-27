@@ -43,7 +43,7 @@ export const WithGroup: Story = {
  */
 export const Closed: Story = {
   render: () => (
-    <div className="min-h-64 bg-surface-base p-6">
+    <div className="bg-surface-base p-6">
       <MobileNav label="Primary" title="Navigation">
         <SiteNavItem href="#work">Work</SiteNavItem>
         <SiteNavItem href="#writing">Writing</SiteNavItem>
