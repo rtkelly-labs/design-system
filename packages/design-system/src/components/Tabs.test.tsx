@@ -480,6 +480,28 @@ describe('a closable tab', () => {
     expect(screen.getByRole('tab', { name: 'a.ts' }).className.split(/\s+/)).toContain('pr-7');
   });
 
+  it.each([
+    ['unselected', { value: 'b' }, false],
+    ['unselected with unsaved changes', { value: 'b', dirty: true }, false],
+    ['selected', { value: 'a' }, true],
+    ['selected with unsaved changes', { value: 'a', dirty: true }, true],
+  ])('%s tab: the close button takes a tap only when the tab is selected', (_, tab, live) => {
+    const { container } = render(
+      <Tabs defaultValue="a">
+        <TabsList label="Open files">
+          <TabsTab {...tab} onClose={vi.fn()} closeLabel="Close">file.ts</TabsTab>
+        </TabsList>
+      </Tabs>,
+    );
+    const close = (container.querySelector('[data-slot="tabs-close"]') as HTMLElement).className.split(/\s+/);
+    // Classes, because the test DOM does no hit testing.
+    expect(close.includes('pointer-events-none')).toBe(!live);
+    // A mouse or the keyboard shows an unselected tab's button, and makes it live with it.
+    for (const wake of ['group-hover/tab:pointer-events-auto', 'group-focus-within/tab:pointer-events-auto']) {
+      expect(close.includes(wake)).toBe(!live);
+    }
+  });
+
   it('stacks the close button above a selected merged tab, which is raised on an opaque fill', () => {
     const { container } = render(
       <Tabs defaultValue="a">

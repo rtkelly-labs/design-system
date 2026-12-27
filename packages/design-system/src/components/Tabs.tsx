@@ -689,6 +689,12 @@ export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function Tabs
   const showClose = selected && !dirty
     ? 'opacity-100'
     : 'opacity-0 group-hover/tab:opacity-100 group-focus-within/tab:opacity-100';
+  // Out of sight it lets a tap through to the tab, which a touch screen could not tell it from.
+  // A selected tab's is always live, unsaved changes or not: touch has no hover, and iOS Safari
+  // does not focus a tapped button, so nothing else would bring it back.
+  const closeTarget = selected
+    ? undefined
+    : 'pointer-events-none group-hover/tab:pointer-events-auto group-focus-within/tab:pointer-events-auto';
   return (
     <span data-slot="tabs-tab-frame" className={styles.frame()}>
       {tab}
@@ -702,7 +708,7 @@ export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function Tabs
           event.stopPropagation();
           onClose();
         }}
-        className={styles.close()}
+        className={cn(styles.close(), closeTarget)}
       >
         {dirty ? (
           <span
