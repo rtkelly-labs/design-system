@@ -4,12 +4,13 @@ import Examples from './examples.mdx';
 
 /** What each colour is for, in the colour itself. */
 const KEY = [
-  ['Keyword', 'text-accent-secondary'],
-  ['String', 'text-intent-success'],
-  ['Number, constant', 'text-accent-tertiary'],
-  ['Function', 'text-accent-primary'],
-  ['Comment', 'text-content-muted'],
-  ['Punctuation', 'text-content-secondary'],
+  ['Keyword', 'text-syntax-keyword'],
+  ['String', 'text-syntax-string'],
+  ['Number, constant', 'text-syntax-constant'],
+  ['Function', 'text-syntax-function'],
+  ['Type', 'text-syntax-type'],
+  ['Comment', 'text-syntax-comment'],
+  ['Punctuation', 'text-syntax-punctuation'],
   ['Everything else', 'text-content-primary'],
 ] as const;
 
