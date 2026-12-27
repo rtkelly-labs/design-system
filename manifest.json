@@ -1,0 +1,13 @@
+{
+  "pr": "596",
+  "head": "bf4a08ede8a071cc8ccb1d8c5b4f03842d3f1ff1",
+  "base": "4bf054d435795ac92ccd38882a80f709da1bbad1",
+  "baseRef": "rtkelly13/fix-sentence-case-labels",
+  "status": "rendered",
+  "total": 273,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
