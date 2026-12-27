@@ -62,8 +62,10 @@ switch that [ADR 0010](./0010-emphasis-is-a-budget.md) rejects.
 - The roles land first, with a plate in the compendium, and no component changes. Components move over
   in groups, each with before and after pictures where a combination merges into a role.
 - When they have moved, a check refuses a raw font, size or weight in a component.
-- Text inside a control keeps the control scale ([ADR 0011](./0011-one-control-height-scale.md)), whose
-  sizes go with its heights.
+- Text inside a control, and the label on a checkbox, a radio or a switch, takes its font and strength
+  from a role and its size from the control scale ([ADR 0011](./0011-one-control-height-scale.md)),
+  whose sizes go with its heights: `type-body text-control`. So a form is made smaller with
+  `data-control-size`, and not with a type set.
 - The scale in `media.ts` (`caption` to `hero`) stays for the other mediums and for a consumer's own use.
 
 ## Alternatives considered

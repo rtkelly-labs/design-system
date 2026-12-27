@@ -132,14 +132,12 @@ const timeRangePicker = recipe({
      * presets are figures, not labels, and are read at a glance.
      */
     size: {
-      // No `size`: the nearest container's step (ADR 0012). The inset is one
-      // step below the height's, as the named steps write it: the step's inset
-      // less 4px, never under `xs`'s 8px.
-      inherit: { presets: 'h-control', preset: 'px-[max(0.5rem,calc(var(--ds-control-inset)-0.25rem))]' },
+      // No `size`: the nearest container's step (ADR 0012).
+      inherit: { presets: 'h-control', preset: 'px-control' },
       xs: { presets: 'h-control-xs', preset: 'px-control-xs' },
-      sm: { presets: 'h-control-sm', preset: 'px-control-xs' },
-      md: { presets: 'h-control-md', preset: 'px-control-sm' },
-      lg: { presets: 'h-control-lg', preset: 'px-control-md' },
+      sm: { presets: 'h-control-sm', preset: 'px-control-sm' },
+      md: { presets: 'h-control-md', preset: 'px-control-md' },
+      lg: { presets: 'h-control-lg', preset: 'px-control-lg' },
     },
   },
   defaultVariants: { size: 'inherit' },
