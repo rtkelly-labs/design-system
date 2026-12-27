@@ -105,7 +105,7 @@ export const ColophonCard = forwardRef<HTMLElement, ColophonCardProps>(
                 >
                   {authorName}
                 </h4>
-                <span className="w-1.5 h-3 bg-accent-primary animate-pulse" />
+                <span className="w-1.5 h-3 bg-accent-primary animate-pulse motion-reduce:animate-none" />
               </div>
               <div
                 data-slot="colophon-card-role"
@@ -136,7 +136,7 @@ export const ColophonCard = forwardRef<HTMLElement, ColophonCardProps>(
                       href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group inline-flex items-center gap-1.5 px-3 py-1.5 border border-edge-default bg-surface-raised text-xs font-bold text-content-primary hover:bg-surface-overlay hover:text-content-inverse hover:border-edge-strong transition-all strong:shadow-hard-sm hover:-translate-x-0.5 hover:-translate-y-0.5"
+                      className="group inline-flex items-center gap-1.5 px-3 py-1.5 border border-edge-default bg-surface-raised text-xs font-bold text-content-primary hover:bg-surface-overlay hover:text-content-inverse hover:border-edge-strong transition-all strong:shadow-hard-sm hover:-translate-x-0.5 hover:-translate-y-0.5 motion-reduce:duration-0 motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0"
                     >
                       <Icon size={12} className="group-hover:stroke-[2.5]" />
                       <span>{link.label}</span>
