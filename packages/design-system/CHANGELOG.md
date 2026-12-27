@@ -33,6 +33,8 @@ in [`docs/adr/`](./docs/adr/).
 
 **Type roles.** `type-title`, `type-heading`, `type-body`, `type-label`, `type-note`, `type-data`, `type-stat`, `type-code` and `type-stamp` set the font, size, weight and case of a piece of text by what it is. `data-type-set="dense"` on a container draws them smaller for dashboards, and overriding a setting such as `--ds-font-mono`, or one role such as `--ds-role-label-strength`, swaps it for everything inside. Every field of every role is yours to change, and a set of your own is one `[data-type-set="yours"]` rule. `TypeSpecimen` shows them all. Buttons and form controls use them for their font and strength, and keep the control scale's sizes, so text areas and a `Select`'s options now match the field at every `size` (16px at `md`, were 14px). `SegmentedControl`'s label is strong and its choices are not, and `ErrorSummary`'s title is 20px (was 18px) ([ADR 0017](./docs/adr/0017-type-is-asked-for-by-role.md)).
 
+**`DocsLayout`'s `sidebarOpen` needs `onCloseSidebar`.** An open drawer holds focus, so one that could not be closed trapped the reader. If you pass `sidebarOpen`, pass both; `DocsLayoutProps` is now a type, not an interface, so extend it with `&`.
+
 **`Slide` no longer prints `RYANKELLY.DEV`.** It has no footer unless you give it one: pass `footer="your-site.dev"` to keep the line.
 
 **Severity and state words are in sentence case.** `SeverityBadge` and the label of a `LogViewer` row read `Warn`, not `WARN`, and `IncidentTimeline`'s status reads `Resolved`. `TelemetryGauge` looks the same, but its text is `Cruise`. A test that looks for the capitals looks for the word.
