@@ -1,0 +1,18 @@
+{
+  "pr": "570",
+  "head": "10eda13a35530173db26c6417beafa9afb43f5a7",
+  "base": "6dcb6fb7cb8a78af1bceb31d6ebe11e8d42ef659",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 269,
+  "baseStatus": "rendered",
+  "changed": [
+    "control-rows-composition",
+    "control-rows-scale",
+    "observabilityconsole-checkout-incident",
+    "timerangepicker-last-hour"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
