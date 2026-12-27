@@ -13,19 +13,19 @@ describe('TelemetryGauge', () => {
       />,
     );
 
-    expect(screen.getByText('CRUISE')).toBeDefined();
+    expect(screen.getByText('Cruise')).toBeDefined();
     expect(screen.getByText('52px/s')).toBeDefined();
     expect(screen.getByRole('meter')).toBeDefined();
   });
 
   it('allows custom stateLabel override', () => {
-    render(<TelemetryGauge state="spooling" stateLabel="WARMING UP" value={20} />);
-    expect(screen.getByText('WARMING UP')).toBeDefined();
+    render(<TelemetryGauge state="spooling" stateLabel="Warming up" value={20} />);
+    expect(screen.getByText('Warming up')).toBeDefined();
   });
 
   it('hides state pill in compact mode', () => {
     render(<TelemetryGauge state="cruise" value={50} compact />);
-    expect(screen.queryByText('CRUISE')).toBeNull();
+    expect(screen.queryByText('Cruise')).toBeNull();
   });
 
   it('emits no palette-pinned class', () => {

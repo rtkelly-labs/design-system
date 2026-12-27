@@ -63,7 +63,7 @@ remembers. That is **Gate**.
 | **Slot** | A hole that some other tool demands you fill. Its shape, not ours. | a terminal's 16 colour positions |
 | **Target** | An output format. | Tailwind CSS, a VS Code theme, a Mermaid theme |
 | **Emitter** | The generator that writes one Target. | `scripts/build-tokens.mjs` |
-| **Fan-out map** | The lookup for when a Target wants more names than we have. | VS Code's `parameter`, `property` and `namespace` all → `syntax.variable` |
+| **Fan-out map** | The lookup for when a Target wants more names than we have. | on `midnight`, a terminal's `brightBlack` and its selection both → `surface.raised` |
 | **Declared** | A human typed this value. | everything in `levels.ts` |
 | **Derived** | A script computed this, and CI checks it still matches. | `src/theme.css` — editing it by hand is a bug |
 | **Gate** | A check that fails CI. As opposed to a convention someone has to remember. | `pnpm check:contrast` |

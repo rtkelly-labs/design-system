@@ -241,9 +241,9 @@ describe('Menu', () => {
 
   describe('inside a Modal', () => {
     it('closes only the menu on Escape, and leaves the modal standing', async () => {
-      const onModalClose = vi.fn();
+      const onModalOpenChange = vi.fn();
       render(
-        <Modal isOpen onClose={onModalClose} title="Settings">
+        <Modal open onOpenChange={onModalOpenChange} title="Settings">
           <Actions />
         </Modal>,
       );
@@ -261,7 +261,7 @@ describe('Menu', () => {
       fireEvent.keyDown(focused(), { key: 'Escape' });
 
       await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
-      expect(onModalClose).not.toHaveBeenCalled();
+      expect(onModalOpenChange).not.toHaveBeenCalled();
       expect(screen.getByRole('dialog', { name: 'Settings' })).toBeTruthy();
       await waitFor(() => expect(document.activeElement).toBe(trigger));
     });

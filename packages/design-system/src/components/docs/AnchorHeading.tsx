@@ -55,7 +55,7 @@ export function AnchorHeading({
   ...rest
 }: AnchorHeadingProps) {
   const Tag = `h${level}` as const;
-  const { copied, copy } = useCopyToClipboard();
+  const { copied, failed, copy } = useCopyToClipboard();
 
   const headingId = useMemo(
     () => id ?? slugify(childrenToText(children)),
@@ -77,7 +77,9 @@ export function AnchorHeading({
 
       if (typeof window !== 'undefined') {
         window.history.replaceState(null, '', `#${headingId}`);
-        document.getElementById(headingId)?.scrollIntoView({ behavior: 'smooth' });
+        // No `behavior`: the page's `scroll-behavior` decides, and prose.css turns
+        // smooth scrolling off for a reader who asked for reduced motion.
+        document.getElementById(headingId)?.scrollIntoView();
       }
     },
     [copy, headingId],
@@ -97,15 +99,27 @@ export function AnchorHeading({
         <a
           href={`#${headingId}`}
           onClick={onCopyLink}
-          className="docs-anchor-link"
+          // `!`, because `prose.css` is unlayered and beats a plain utility.
+          className={cn(
+            'docs-anchor-link motion-reduce:duration-0! motion-reduce:transform-none!',
+            // The scroll can take the heading from under the pointer, and the link shows on hover.
+            (copied || failed) && 'opacity-100!',
+          )}
           style={{ color }}
-          aria-label={copied ? 'Link copied' : 'Copy link to this section'}
-          title={copied ? 'Copied!' : 'Copy link to this section'}
+          // Constant: the status below is the one place that says how the copy went.
+          aria-label="Copy link to this section"
+          title="Copy link to this section"
         >
           {copied ? (
             <>
               <CheckIcon size="sm" />
               <span>Copied</span>
+            </>
+          ) : failed ? (
+            <>
+              {/* `prose.css` hides the label in a narrow column, so the mark has to stay. */}
+              <span aria-hidden="true" className="inline!">✕</span>
+              <span>Copy failed</span>
             </>
           ) : (
             <>
@@ -114,6 +128,12 @@ export function AnchorHeading({
             </>
           )}
         </a>
+      )}
+      {/* Inside the heading, since a sibling would take the `h2 + *` spacing from what follows. */}
+      {anchor && (
+        <span role="status" className="sr-only">
+          {copied ? 'Link copied' : failed ? 'Copy failed' : ''}
+        </span>
       )}
     </Tag>
   );

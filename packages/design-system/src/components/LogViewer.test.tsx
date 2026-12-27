@@ -30,10 +30,10 @@ describe('LogViewer', () => {
     expect(ref.current?.getAttribute('data-slot')).toBe('log-viewer');
     expect(screen.getByTestId('logs')).toBe(ref.current);
     expect(rowIds(container)).toEqual([
-      'Oct 22 11:00:00.000 UTC, DEBUG, web, boot',
-      'Oct 22 13:10:00.000 UTC, INFO, web, service started',
-      'Oct 22 13:50:00.000 UTC, WARN, postgres, slow query took 900ms',
-      'Oct 22 13:58:00.000 UTC, ERROR, payments, payment timeout after 3000ms',
+      'Oct 22 11:00:00.000 UTC, Debug, web, boot',
+      'Oct 22 13:10:00.000 UTC, Info, web, service started',
+      'Oct 22 13:50:00.000 UTC, Warn, postgres, slow query took 900ms',
+      'Oct 22 13:58:00.000 UTC, Error, payments, payment timeout after 3000ms',
     ]);
     expect(screen.getByRole('log').getAttribute('aria-live')).toBe('off');
     expect(container.querySelector('[data-slot="log-viewer-header"]')?.textContent).toContain('Service');

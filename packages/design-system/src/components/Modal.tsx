@@ -13,8 +13,13 @@ import { ButtonGroup } from './ButtonGroup';
 
 export interface ModalProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children' | 'className'> {
-  isOpen: boolean;
-  onClose: () => void;
+  /** Whether the dialog is open. Controlled: the caller owns the state. */
+  open: boolean;
+  /**
+   * Called with `false` on every dismissal: Escape, the backdrop, the close
+   * control, and the default footer button. A state setter fits as it is.
+   */
+  onOpenChange: (open: boolean) => void;
   title: string;
   children: ReactNode;
   footer?: ReactNode;
@@ -57,10 +62,10 @@ export interface ModalProps
  *
  * ## What is deliberately kept
  *
- * `ModalProps` is unchanged, so no consumer moves. `isOpen`/`onClose` stay the
- * API rather than becoming Base UI's `open`/`onOpenChange`: this is a
- * controlled dialog in both consumers, and a compound `Dialog.Root`/`Trigger`
- * composition would be a breaking change bought for nothing they need.
+ * One component with a title, a body and a footer, not a compound
+ * `Dialog.Root`/`Trigger` composition: the parts are always the same, so a
+ * caller has nothing to compose. `open`/`onOpenChange` are Base UI's names,
+ * and the ones every other surface here that opens takes.
  *
  * Focus goes to the **popup**, not to the first tabbable element inside it.
  * Base UI's default would land on the close button, which a screen reader
@@ -70,8 +75,8 @@ export interface ModalProps
  */
 export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
   {
-    isOpen,
-    onClose,
+    open,
+    onOpenChange,
     title,
     children,
     footer,
@@ -87,10 +92,8 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
   const portalTheme = usePortalThemeAttribute();
   return (
     <Dialog.Root
-      open={isOpen}
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
+      open={open}
+      onOpenChange={(next) => onOpenChange(next)}
       // Base UI's own name for "a click outside does not dismiss this". The
       // prop is inverted because the published API asks the question the other
       // way round, and the published API is the one that stays.
@@ -145,7 +148,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
             {/* A ButtonGroup, so D3's hue rule applies to a caller's footer too. */}
             <ButtonGroup data-slot="modal-footer" controlSize="sm" className={slots.footer()}>
               {footer || (
-                <Button onClick={onClose}>
+                <Button onClick={() => onOpenChange(false)}>
                   Close
                 </Button>
               )}
