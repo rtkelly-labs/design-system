@@ -13,7 +13,7 @@ Rendering defects that show up as geometry, checked in real Chromium at paper wi
 | spill | a text `Range` rect past the content box of its nearest non-inline ancestor (visible: it prints over the border; hidden/clip: it is cut off); any in-flow box past the cell's right edge | 1px |
 | truncation | `text-overflow: ellipsis` or `-webkit-line-clamp` with scroll size above client size | 1px |
 | overlap | sibling boxes, and text rects of unrelated elements (not ancestor/descendant, not out of flow), intersecting | 1.5px both axes; text must also overlap by 35% of the shorter rect vertically, since tight line boxes graze |
-| font | from the PDF with pdfjs-dist: fonts drawn that are not IBM Plex Mono, Barlow, VT323, DS Symbols, Symbols Nerd Font Mono, with the characters drawn in them and the cell they sit in | none |
+| font | from the PDF with pdfjs-dist: fonts drawn that are not IBM Plex Mono, Barlow, DS Symbols, Symbols Nerd Font Mono, with the characters drawn in them and the cell they sit in | none |
 
 Plates print under a transform, so computed lengths (padding, border) are multiplied by `rect / offset`
 before being compared to rects. Without that, every padded box "spills" by 20%.

@@ -247,7 +247,7 @@ function MiniMonth({ anchor, shown, onShown, onPick, weekMode }: { anchor: numbe
     <div className="border-2 border-edge-strong bg-surface-raised p-2">
       <div className="mb-2 flex items-center justify-between font-mono text-xs font-bold">
         <button type="button" aria-label="Previous month" className="size-8 cursor-pointer border-2 border-edge-strong hover:bg-surface-sunken" onClick={() => onShown(addMonths(shown, -1))}>&lt;</button>
-        <span aria-live="polite">[ {monthLabel(shown)} ]</span>
+        <span aria-live="polite">{monthLabel(shown)}</span>
         <button type="button" aria-label="Next month" className="size-8 cursor-pointer border-2 border-edge-strong hover:bg-surface-sunken" onClick={() => onShown(addMonths(shown, 1))}>&gt;</button>
       </div>
       <div ref={ref} role="grid" aria-label={`Date picker, ${monthLabel(shown)}`} className="font-mono text-xs">
@@ -661,7 +661,7 @@ function CreateModal({ draft, setDraft, errors, onClose, onSave }: { draft: Draf
       footer={
         <div className="flex justify-end gap-3">
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" bracketed type="submit" form={formId}>Save</Button>
+          <Button variant="primary" type="submit" form={formId}>Save</Button>
         </div>
       }
     >
@@ -776,7 +776,7 @@ export default function CalendarApp() {
     <div className="bg-surface-base text-content-primary" onKeyDown={onRootKey}>
       <div className="flex flex-wrap items-center gap-2 border-b-2 border-edge-strong p-2 print:hidden">
         <ButtonGroup aria-label="Calendar navigation" className="gap-2">
-          <Button variant="primary" size="sm" bracketed onClick={() => create(anchor, null)}>Create</Button>
+          <Button variant="primary" size="sm" onClick={() => create(anchor, null)}>Create</Button>
           <Button size="xs" onClick={() => setAnchor(TODAY)}>Today</Button>
           <Button size="icon" aria-label="Previous" onClick={() => step(-1)}>&lt;</Button>
           <Button size="icon" aria-label="Next" onClick={() => step(1)}>&gt;</Button>
@@ -815,7 +815,7 @@ export default function CalendarApp() {
             />
           </div>
           <fieldset className="m-0 border-2 border-edge-strong bg-surface-raised p-2">
-            <legend className="px-1 font-mono text-xs font-bold">[ Calendars ]</legend>
+            <legend className="px-1 font-mono text-xs font-bold">Calendars</legend>
             <div className="flex flex-wrap gap-x-4 gap-y-1 lg:flex-col">
               {CALENDARS.map((c) => (
                 <Checkbox

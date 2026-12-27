@@ -31,10 +31,6 @@
     "heavyPanels": 0,
     "maxDepth": 2
   },
-  "components-actions-forms-button--bracketed": {
-    "heavyPanels": 0,
-    "maxDepth": 0
-  },
   "components-actions-forms-button--default": {
     "heavyPanels": 0,
     "maxDepth": 0
@@ -104,10 +100,6 @@
     "maxDepth": 0
   },
   "components-content-badge--intent": {
-    "heavyPanels": 0,
-    "maxDepth": 0
-  },
-  "components-content-brackettext--emphasis": {
     "heavyPanels": 0,
     "maxDepth": 0
   },

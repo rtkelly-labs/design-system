@@ -19,7 +19,7 @@ function Specimen({ level }: { level: ThemeLevel }) {
         </div>
         <Input label="Release note" defaultValue="Retries 409s instead of dropping them" />
         <ButtonGroup>
-          <Button size="sm" variant="primary" bracketed>
+          <Button size="sm" variant="primary">
             Promote
           </Button>
           <Button size="sm" variant="danger">

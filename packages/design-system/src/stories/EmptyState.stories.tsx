@@ -38,7 +38,7 @@ export const EmptySearchResult: Story = {
             <Button variant="default" size="sm">
               Clear filters
             </Button>
-            <Button variant="primary" bracketed size="sm">
+            <Button variant="primary" size="sm">
               Edit query
             </Button>
           </>
@@ -66,7 +66,7 @@ export const FirstRun: Story = {
         description="A rule matches incoming statements and files them against a contract. Create one to see it run against the last 30 days."
         action={
           <>
-            <Button variant="primary" bracketed size="sm">
+            <Button variant="primary" size="sm">
               New rule
             </Button>
             <Button variant="tertiary" size="sm">
@@ -121,7 +121,7 @@ export const InATable: Story = {
           title="No statements in this period"
           description="Change the period, or upload one."
           action={
-            <Button variant="primary" bracketed size="sm">
+            <Button variant="primary" size="sm">
               Upload
             </Button>
           }

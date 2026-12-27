@@ -68,7 +68,7 @@ export default function CreateTokenForm() {
         </div>
       </Fieldset>
       <div className="flex items-center gap-4">
-        <Button type="submit" variant="primary" bracketed>
+        <Button type="submit" variant="primary">
           Create token
         </Button>
         {created ? (

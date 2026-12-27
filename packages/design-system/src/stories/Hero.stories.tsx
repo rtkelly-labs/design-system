@@ -32,10 +32,10 @@ export const Default: Story = {
     subtitle: 'A contrast-checked palette, two levels and every export, from one source file.',
     actions: (
       <>
-        <Button href="/signup" variant="tertiary" bracketed size="lg">
+        <Button href="/signup" variant="tertiary" size="lg">
           Start free
         </Button>
-        <Button href="/features" variant="inverse" bracketed size="lg">
+        <Button href="/features" variant="inverse" size="lg">
           Tour
         </Button>
       </>
@@ -44,19 +44,18 @@ export const Default: Story = {
 };
 
 /**
- * Start-aligned, unbracketed, with media: a project site's hero, where the
+ * Start-aligned, with media: a project site's hero, where the
  * install command is the thing to show. The media slot takes any node and
  * sets no width of its own.
  */
 export const WithMedia: Story = {
   args: {
     align: 'start',
-    bracketed: false,
     eyebrow: <Badge accent="success">v0.9 · MIT</Badge>,
     title: 'A design system',
     subtitle: 'Tokens, components and the gates that hold them.',
     actions: (
-      <Button href="/docs" variant="primary" bracketed>
+      <Button href="/docs" variant="primary">
         Read the docs
       </Button>
     ),

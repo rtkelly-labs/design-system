@@ -41,7 +41,6 @@ badge	Badge
 barchart	BarChart
 before-after	BeforeAfter
 blog-post	BlogPost
-bracket-text	BracketText
 breadcrumbs	Breadcrumbs
 bullet-chart	BulletChart
 button	Button

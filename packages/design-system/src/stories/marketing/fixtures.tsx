@@ -193,7 +193,7 @@ export function tiers(items: readonly TierFixture[]) {
       accent={tier.accent}
       badge={tier.badge}
       action={
-        <Button href={tier.href} variant={tier.accent} bracketed className="flex w-full">
+        <Button href={tier.href} variant={tier.accent} className="flex w-full">
           {tier.action}
         </Button>
       }
@@ -204,11 +204,11 @@ export function tiers(items: readonly TierFixture[]) {
 export function ctaActions(cta: CtaFixture) {
   return (
     <>
-      <Button href={cta.primary.href} variant={cta.accent ?? 'primary'} bracketed>
+      <Button href={cta.primary.href} variant={cta.accent ?? 'primary'}>
         {cta.primary.label}
       </Button>
       {cta.secondary ? (
-        <Button href={cta.secondary.href} variant="inverse" bracketed>
+        <Button href={cta.secondary.href} variant="inverse">
           {cta.secondary.label}
         </Button>
       ) : null}
@@ -269,10 +269,10 @@ export function ProductLaunchPage() {
         subtitle="A contrast-checked palette, two levels and every export, from one source file."
         actions={
           <>
-            <Button href="/signup" variant="tertiary" bracketed size="lg">
+            <Button href="/signup" variant="tertiary" size="lg">
               Start free
             </Button>
-            <Button href="/features" variant="inverse" bracketed size="lg">
+            <Button href="/features" variant="inverse" size="lg">
               Tour
             </Button>
           </>
@@ -298,12 +298,11 @@ export function ProjectSitePage() {
     <MarketingPage site={projectSite}>
       <Hero
         align="start"
-        bracketed={false}
         eyebrow={<Badge accent="success">v0.9 · MIT</Badge>}
         title="A design system"
         subtitle="Tokens, components and the gates that hold them."
         actions={
-          <Button href="/docs" variant="primary" bracketed>
+          <Button href="/docs" variant="primary">
             Read the docs
           </Button>
         }

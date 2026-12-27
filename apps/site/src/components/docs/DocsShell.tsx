@@ -34,7 +34,7 @@ export function DocsShell({
     <DocsLayout
       header={
         <DocsHeader
-          title="Design system"
+          title="Design System"
           titleHref="/"
           nav={[
             { label: 'Docs', href: '/docs', active: pathname === '/docs' || pathname === '/docs/installation' || pathname.startsWith('/docs/foundations') || pathname.startsWith('/docs/guides') },

@@ -15,7 +15,7 @@ import type { ReactNode } from 'react';
 
 export interface Face {
   /** The `--ds-font-*` role it is reached by. */
-  role: 'body' | 'mono' | 'pixel';
+  role: 'body' | 'mono';
   name: string;
   /** The utility that sets the role. */
   font: string;
@@ -25,7 +25,6 @@ export interface Face {
 export const FACES: readonly Face[] = [
   { role: 'body', name: 'Barlow', font: 'font-sans', use: 'Everything people read' },
   { role: 'mono', name: 'IBM Plex Mono', font: 'font-mono', use: 'Code and what a program prints' },
-  { role: 'pixel', name: 'VT323', font: 'font-pixel', use: 'No component uses it' },
 ];
 
 const WEIGHTS = [
@@ -35,7 +34,7 @@ const WEIGHTS = [
   { name: 'Bold', className: 'font-bold' },
 ] as const;
 
-/** Where a sans, a slab-footed mono and a pixel face part company. */
+/** Where a sans and a slab-footed mono part company. */
 const TELLING = ['r', 'i', 'l', 'j', 'f', 'a', 'g', 'y', '0', '1', '{', '$', 'R'] as const;
 
 function Label({ children }: { children: ReactNode }) {
@@ -97,8 +96,6 @@ export function FaceSpecimen() {
               <tr key={face.role} className="border-t border-edge-default">
                 <th scope="row" className="w-32 text-left font-sans text-caption font-bold">
                   {face.name}
-                  {/* The two faces above say what they are for there. */}
-                  {face !== text && face !== mono && <Label>{face.use}</Label>}
                 </th>
                 {TELLING.map((c) => (
                   <td key={c} className={`h-14 p-0 text-center text-[2.5rem] leading-none ${face.font}`}>

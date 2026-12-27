@@ -658,7 +658,7 @@ function CreateModal({ draft, setDraft, errors, onClose, onSave }: { draft: Draf
       footer={
         <div className="flex justify-end gap-3">
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" bracketed type="submit" form={formId}>Save</Button>
+          <Button variant="primary" type="submit" form={formId}>Save</Button>
         </div>
       }
     >
@@ -774,7 +774,7 @@ export default function CalendarApp() {
       {/* One control step for the whole toolbar: the default md, a touch target on a phone, so buttons, view switch and menu share one height. */}
       <div className="flex flex-wrap items-center gap-2 border-b strong:border-b-2 border-edge-default strong:border-edge-strong p-2 print:hidden">
         <ButtonGroup aria-label="Calendar navigation" className="gap-2">
-          <Button variant="primary" bracketed onClick={() => create(anchor, null)}>Create</Button>
+          <Button variant="primary" onClick={() => create(anchor, null)}>Create</Button>
           <Button onClick={() => setAnchor(TODAY)}>Today</Button>
           <Button square aria-label="Previous" onClick={() => step(-1)}>&lt;</Button>
           <Button square aria-label="Next" onClick={() => step(1)}>&gt;</Button>
