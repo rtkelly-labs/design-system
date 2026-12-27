@@ -114,7 +114,19 @@ export function collectHeadings(
     .filter((el) => el.id)
     .map((el) => ({
       id: el.id,
-      title: el.textContent?.replace(/COPY LINK|COPIED/g, '').trim() ?? '',
+      title: headingTitle(el),
       depth: Number(el.tagName.slice(1)),
     }));
+}
+
+/** What `AnchorHeading` adds after the title: its link, and the status that follows it. */
+const NOT_TITLE = '.docs-anchor-link, .docs-anchor-link + [role="status"]';
+
+/** The heading's text without its anchor link, whatever the link says at the time. */
+function headingTitle(heading: HTMLHeadingElement): string {
+  return Array.from(heading.childNodes)
+    .filter((node) => !(node.nodeType === Node.ELEMENT_NODE && (node as Element).matches(NOT_TITLE)))
+    .map((node) => node.textContent ?? '')
+    .join('')
+    .trim();
 }

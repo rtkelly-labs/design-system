@@ -1,4 +1,5 @@
-import type React from 'react';
+import { forwardRef } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 import { AlertCircle, CheckCircle2, Info, AlertTriangle } from 'lucide-react';
 import { semanticTokens } from '../lib/theme';
 import { cn } from '../lib/recipe';
@@ -16,17 +17,18 @@ const STRONG_SHADOW = {
   important: 'strong:shadow-hard-accent-secondary',
 } as const;
 
-export interface NoteBlockProps {
+export interface NoteBlockProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   type?: 'note' | 'tip' | 'warning' | 'important';
+  /** The label beside the icon. Defaults to the type's own word. */
   title?: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
-export const NoteBlock: React.FC<NoteBlockProps> = ({
-  type = 'note',
-  title,
-  children
-}) => {
+/** An aside set apart from running text. `className`, `style`, `ref` and `div` attributes go to its frame. */
+export const NoteBlock = forwardRef<HTMLDivElement, NoteBlockProps>(function NoteBlock(
+  { type = 'note', title, children, className, style, ...props },
+  ref,
+) {
   const getStyle = () => {
     switch (type) {
       case 'tip':
@@ -64,13 +66,14 @@ export const NoteBlock: React.FC<NoteBlockProps> = ({
   const Icon = config.icon;
 
   return (
-    <div data-slot="note-block"
-      className={STRONG_SHADOW[type]}
+    <div
+      ref={ref}
+      {...props}
+      data-slot="note-block"
+      className={cn('my-6 bg-surface-base px-6 py-5', STRONG_SHADOW[type], className)}
       style={{
-        margin: '1.5rem 0',
-        padding: '1.25rem 1.5rem',
         border: `2px solid ${config.borderColor}`,
-        backgroundColor: semanticTokens.surface.base,
+        ...style,
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.6rem' }}>
@@ -94,4 +97,4 @@ export const NoteBlock: React.FC<NoteBlockProps> = ({
       </div>
     </div>
   );
-};
+});
