@@ -534,7 +534,7 @@ export default function InboxApp() {
                             </MenuItem>
                           ))}
                           <MenuSeparator />
-                          <MenuItem intent="danger" onClick={() => archive([r.id])}>ARCHIVE</MenuItem>
+                          <MenuItem intent="danger" onClick={() => archive([r.id])}>Archive</MenuItem>
                         </Menu>
                       </TableCell>
                     </TableRow>
