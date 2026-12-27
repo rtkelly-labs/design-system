@@ -167,7 +167,6 @@ import { PullRequestPage } from '../../design-system/src/components/review/PullR
 import { DEFAULT_PULL_REQUEST, DEFAULT_REVIEW_REPORT } from '../../design-system/src/components/review/samples';
 import { IndexedSection } from '../../design-system/src/components/docs/figures/IndexedSection';
 import { Glyph } from '../../design-system/src/components/Glyph';
-import { AsciiDivider } from '../../design-system/src/components/AsciiDivider';
 import { SiteLink } from '../../design-system/src/components/LinkProvider';
 import { DocsLink } from '../../design-system/src/components/docs/DocsLinkProvider';
 
@@ -393,8 +392,8 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'Input', group: 'Forms', height: 98, layout: 'side', states: [...inputStates(), ...fromStories(InputStories, ['TextAreaStory'])] },
   { component: 'Checkbox', group: 'Forms', height: 68, layout: 'side', states: checkboxStates() },
 
-  { component: 'FlowDiagram', group: 'Figures', height: 98, layout: 'side', states: [...fromStories(FlowDiagramStories, ['OptimisticUi']), mdxState('mdx-items', () => (<FigureFrame title="MDX ITEMS"><FlowDiagram><Path>write → review → ship</Path><Path>hotfix → ship</Path></FlowDiagram></FigureFrame>))] },
-  { component: 'Timeline', group: 'Figures', height: 106, layout: 'side', states: [...fromStories(TimelineStories, ['Shipped']), mdxState('mdx-items', () => (<FigureFrame title="MDX ITEMS"><Timeline><Event date="Mar 12" state="done">CLI copies the files</Event><Event date="Mar 18" state="now">Launch</Event></Timeline></FigureFrame>))] },
+  { component: 'FlowDiagram', group: 'Figures', height: 106, layout: 'side', states: [...fromStories(FlowDiagramStories, ['OptimisticUi']), mdxState('mdx-items', () => (<FigureFrame title="MDX ITEMS"><FlowDiagram><Path>write → review → ship</Path><Path>hotfix → ship</Path></FlowDiagram></FigureFrame>))] },
+  { component: 'Timeline', group: 'Figures', height: 114, layout: 'side', states: [...fromStories(TimelineStories, ['Shipped']), mdxState('mdx-items', () => (<FigureFrame title="MDX ITEMS"><Timeline><Event date="Mar 12" state="done">CLI copies the files</Event><Event date="Mar 18" state="now">Launch</Event></Timeline></FigureFrame>))] },
 
   { component: 'Avatar', group: 'Content', height: 26, layout: 'side', states: fromStories(AvatarStories, ['Default']) },
   { component: 'BracketText', group: 'Content', height: 39, layout: 'side', states: fromStories(BracketTextStories, ['Emphasis']) },
@@ -404,8 +403,8 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'Prose', group: 'Content', height: 145, layout: 'stack', states: fromStories(ProseStories, ['Default']) },
   { component: 'CodeBlock', group: 'Content', height: 118, layout: 'side', states: [...fromStories(CodeBlockStories, ['Default', 'NotCopyable']), custom('attached', () => (<CodeBlockAttachment value={true}><CodeBlock title="app.ts" language="ts">{'export const answer = 42;'}</CodeBlock></CodeBlockAttachment>))] },
   { component: 'CodeTabs', group: 'Content', height: 49, layout: 'side', states: fromStories(CodeTabsStories, ['Merged']) },
-  { component: 'TerminalOutput', group: 'Content', height: 58, layout: 'side', states: fromStories(TerminalOutputStories, ['Default']) },
-  { component: 'Steps', group: 'Content', height: 79, layout: 'side', states: fromStories(StepsStories, ['Default']) },
+  { component: 'TerminalOutput', group: 'Content', height: 62, layout: 'side', states: fromStories(TerminalOutputStories, ['Default']) },
+  { component: 'Steps', group: 'Content', height: 83, layout: 'side', states: fromStories(StepsStories, ['Default']) },
   { component: 'Swatch', group: 'Content', height: 45, layout: 'side', states: fromStories(SwatchStories, ['Group']) },
   {
     component: 'AnchorHeading',
@@ -421,7 +420,7 @@ export const PLATES: readonly PlateSpec[] = [
       { ...s, id: 'anchor-revealed', render: () => <div className="compendium-anchor-revealed"><style>{'.compendium-anchor-revealed .docs-anchor-link { opacity: 1; }'}</style><Prose>{s.render()}</Prose></div> },
     ]),
   },
-  { component: 'Divider', group: 'Layout', height: 87, layout: 'stack', states: fromStories(DividerStories, ['Variants']) },
+  { component: 'Divider', group: 'Layout', height: 63, layout: 'stack', states: fromStories(DividerStories, ['BetweenSections']) },
   { component: 'PageHeader', group: 'Layout', height: 100, layout: 'stack', states: fromStories(PageHeaderStories, ['WithChildren']) },
   { component: 'PageTitle', group: 'Layout', height: 84, layout: 'stack', states: fromStories(PageTitleStories, ['WithSubtitle']) },
   { component: 'SectionContainer', group: 'Layout', height: 38, layout: 'side', states: fromStories(SectionContainerStories, ['Default']) },
@@ -473,23 +472,23 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'FreshnessIndicator', group: 'Feedback', height: 38, layout: 'side', states: fromStories(FreshnessIndicatorStories, ['Fresh', 'Stale']) },
   { component: 'ResourceState', group: 'Feedback', height: 119, layout: 'stack', states: fromStories(ResourceStateStories, ['Stale']) },
   { component: 'BulletChart', group: 'Data display', height: 24, layout: 'side', states: fromStories(BulletChartStories, ['PrimaryBenchmark']) },
-  { component: 'ActivityGrid', group: 'Data display', height: 133, layout: 'stack', states: fromStories(ActivityGridStories, ['Commits']) },
+  { component: 'ActivityGrid', group: 'Data display', height: 141, layout: 'stack', states: fromStories(ActivityGridStories, ['Commits']) },
   { component: 'AsciiGauge', group: 'Data display', height: 23, layout: 'side', states: fromStories(AsciiGaugeStories, ['Default']) },
   { component: 'TelemetryGauge', group: 'Data display', height: 24, layout: 'side', states: fromStories(TelemetryGaugeStories, ['Default']) },
   { component: 'TickerTape', clips: 'a marquee: the tape is wider than its window by design', group: 'Data display', height: 44, layout: 'stack', states: fromStories(TickerTapeStories, ['Default']) },
-  { component: 'UptimeStrip', group: 'Figures', height: 57, layout: 'side', states: fromStories(UptimeStripStories, ['Default']) },
-  { component: 'BeforeAfter', group: 'Figures', height: 102, layout: 'side', states: [...fromStories(BeforeAfterStories, ['Default']), mdxState('mdx-items', () => (<FigureFrame title="MDX ITEMS"><BeforeAfter fromLabel="before" toLabel="after"><Slope from={160} to={142}>p95</Slope><Slope from={420} to={390}>p99</Slope></BeforeAfter></FigureFrame>))] },
-  { component: 'ChangeSummary', group: 'Figures', height: 107, layout: 'side', states: [...fromStories(ChangeSummaryStories, ['Default']), mdxState('mdx-items', () => (<FigureFrame title="MDX ITEMS"><ChangeSummary><Line sign="add" value="+31 kb">app</Line><Line sign="remove" value="-4 kb">vendor</Line></ChangeSummary></FigureFrame>))] },
-  { component: 'SwatchCompare', group: 'Figures', height: 73, layout: 'side', states: fromStories(SwatchCompareStories, ['Default']) },
-  { component: 'MetricStrip', group: 'Figures', height: 54, layout: 'side', states: fromStories(MetricStripStories, ['Default']) },
-  { component: 'TokenTable', group: 'Figures', height: 128, layout: 'stack', states: fromStories(TokenTableStories, ['Default']) },
+  { component: 'UptimeStrip', group: 'Figures', height: 61, layout: 'side', states: fromStories(UptimeStripStories, ['Default']) },
+  { component: 'BeforeAfter', group: 'Figures', height: 110, layout: 'side', states: [...fromStories(BeforeAfterStories, ['Default']), mdxState('mdx-items', () => (<FigureFrame title="MDX ITEMS"><BeforeAfter fromLabel="before" toLabel="after"><Slope from={160} to={142}>p95</Slope><Slope from={420} to={390}>p99</Slope></BeforeAfter></FigureFrame>))] },
+  { component: 'ChangeSummary', group: 'Figures', height: 114, layout: 'side', states: [...fromStories(ChangeSummaryStories, ['Default']), mdxState('mdx-items', () => (<FigureFrame title="MDX ITEMS"><ChangeSummary><Line sign="add" value="+31 kb">app</Line><Line sign="remove" value="-4 kb">vendor</Line></ChangeSummary></FigureFrame>))] },
+  { component: 'SwatchCompare', group: 'Figures', height: 77, layout: 'side', states: fromStories(SwatchCompareStories, ['Default']) },
+  { component: 'MetricStrip', group: 'Figures', height: 58, layout: 'side', states: fromStories(MetricStripStories, ['Default']) },
+  { component: 'TokenTable', group: 'Figures', height: 135, layout: 'stack', states: fromStories(TokenTableStories, ['Default']) },
   { component: 'Decision', group: 'Figures', height: 102, layout: 'side', states: [...fromStories(DecisionStories, ['Default']), mdxState('mdx-items', () => (<Decision question="Which floor?" recommendation={<p>Take 5.5:1.</p>}><Option title="4.5:1" cost="no headroom">Keeps every colour.</Option><Option title="5.5:1" picked cost="three moves">Buys the editor.</Option></Decision>))] },
-  { component: 'TermGrid', group: 'Figures', height: 138, layout: 'side', states: [...fromStories(TermGridStories, ['Default']), mdxState('mdx-items', () => (<FigureFrame title="MDX ITEMS"><TermGrid label="Terms"><Term term="Chroma" scale="0 = grey">How colourful.</Term><Term term="Delta E" scale="0 = identical">Distance between colours.</Term></TermGrid></FigureFrame>))] },
+  { component: 'TermGrid', group: 'Figures', height: 140, layout: 'side', states: [...fromStories(TermGridStories, ['Default']), mdxState('mdx-items', () => (<FigureFrame title="MDX ITEMS"><TermGrid label="Terms"><Term term="Chroma" scale="0 = grey">How colourful.</Term><Term term="Delta E" scale="0 = identical">Distance between colours.</Term></TermGrid></FigureFrame>))] },
   { component: 'DrawingSheet', group: 'Figures', height: 118, layout: 'side', states: [custom('sheet', () => (<DrawingSheet columns={3} rows={2}><IndexedSection index="A" title="What changed"><p>One file.</p></IndexedSection><IndexedSection index="B" title="How it was checked"><p>All tests pass.</p></IndexedSection></DrawingSheet>)), ...fromStories(DrawingSheetStories, ['StandaloneSection'])] },
-  { component: 'FigureFrame', group: 'Figures', height: 61, layout: 'side', states: fromStories(FigureFrameStories, ['EditorialFigure']) },
-  { component: 'GanttChart', group: 'Figures', height: 127, layout: 'stack', states: fromStories(GanttChartStories, ['ReleasePlan']) },
+  { component: 'FigureFrame', group: 'Figures', height: 62, layout: 'side', states: fromStories(FigureFrameStories, ['EditorialFigure']) },
+  { component: 'GanttChart', group: 'Figures', height: 134, layout: 'stack', states: fromStories(GanttChartStories, ['ReleasePlan']) },
   { component: 'IndexedSection', group: 'Figures', height: 49, layout: 'side', states: fromStories(IndexedSectionStories, ['Numbered']) },
-  { component: 'TreeDiagram', group: 'Figures', height: 94, layout: 'side', states: [...fromStories(TreeDiagramStories, ['Default']), mdxState('mdx-items', () => (<FigureFrame title="MDX ITEMS"><TreeDiagram><Node meta="ui">graph-frame.tsx</Node><Node meta="lib">theme.ts</Node></TreeDiagram></FigureFrame>))] },
+  { component: 'TreeDiagram', group: 'Figures', height: 102, layout: 'side', states: [...fromStories(TreeDiagramStories, ['Default']), mdxState('mdx-items', () => (<FigureFrame title="MDX ITEMS"><TreeDiagram><Node meta="ui">graph-frame.tsx</Node><Node meta="lib">theme.ts</Node></TreeDiagram></FigureFrame>))] },
   { component: 'CTASection', rungs: ['sketch'], group: 'Marketing', height: 84, layout: 'stack', states: fromStories(CTASectionStories, ['Default']) },
   { component: 'FeatureGrid', rungs: ['sketch'], group: 'Marketing', height: 92, layout: 'stack', states: fromStories(FeatureGridStories, ['Default']) },
   { component: 'Hero', rungs: ['sketch'], group: 'Marketing', height: 101, layout: 'stack', states: fromStories(HeroStories, ['WithMedia']) },
@@ -516,7 +515,6 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'KeyedDiff', group: 'Data display', height: 120, layout: 'stack', states: fromStories(KeyedDiffStories, ['Default']) },
 
   { component: 'Glyph', group: 'Icons', height: 38, layout: 'side', states: [custom('named', () => <Glyph name="git-branch" accent="primary" label="branch" />), custom('typographic', () => <Glyph bracketed accent="secondary">{'->'}</Glyph>)] },
-  { component: 'AsciiDivider', group: 'Layout', height: 54, layout: 'stack', states: [custom('deprecated-alias', () => <AsciiDivider />)] },
   // SiteLink is a bare anchor: `aria-current="page"` is its whole current state and nothing styles it here (SiteNavItem does, through an
   // `aria-[current=page]:` variant, so the current look is on the SiteNav plate). A second cell would be a pixel copy of this one.
   { component: 'SiteLink', group: 'Navigation', height: 23, layout: 'side', states: [custom('link', () => <SiteLink href="/docs">Docs</SiteLink>)] },

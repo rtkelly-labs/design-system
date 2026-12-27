@@ -1,36 +1,25 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { DIVIDER_MARKS, Divider } from './Divider';
+import { Divider } from './Divider';
+
+function divider(node: React.ReactElement) {
+  return render(node).container.querySelector('[data-slot="divider"]')!;
+}
 
 describe('Divider', () => {
-  it('draws a start cap, a repeating fill and an end cap', () => {
-    const { container } = render(<Divider variant="terminal" />);
-    const parts = [...container.querySelector('[data-slot="divider"]')!.children];
-    expect(parts.map((p) => p.textContent?.slice(0, 2))).toEqual(['//', '==', '//']);
-    expect(parts[1]!.getAttribute('data-slot')).toBe('divider-fill');
+  it('draws a line and no characters', () => {
+    const rule = divider(<Divider />);
+    expect(rule.textContent).toBe('');
+    expect(rule.className).toContain('border-t');
   });
 
-  it('sizes the fill in whole units with CSS round(), so no glyph is cut', () => {
-    const { container } = render(<Divider variant="pencil" />);
-    const fill = container.querySelector('[data-slot="divider-fill"]')!;
-    expect(fill.className).toContain('round(down');
-    expect(fill.textContent!.startsWith(DIVIDER_MARKS.light.fill)).toBe(true);
-  });
-
-  it('keeps an explicit pattern as given', () => {
-    const { container } = render(<Divider pattern="* * *" />);
-    expect(container.querySelector('[data-slot="divider"]')!.textContent).toBe('* * *');
-    expect(container.querySelector('[data-slot="divider-fill"]')).toBeNull();
-  });
-
-  it('draws no characters unless asked for them', () => {
-    const { container } = render(<Divider />);
-    expect(container.querySelector('[data-slot="divider"]')!.textContent).toBe('');
-    expect(container.querySelector('[data-slot="divider-fill"]')).toBeNull();
+  it('lets the caller set the space around it', () => {
+    const rule = divider(<Divider className="my-2" />);
+    expect(rule.className).toContain('my-2');
+    expect(rule.className).not.toContain('my-6');
   });
 
   it('is decoration', () => {
-    const { container } = render(<Divider />);
-    expect(container.querySelector('[data-slot="divider"]')!.getAttribute('aria-hidden')).toBe('true');
+    expect(divider(<Divider />).getAttribute('aria-hidden')).toBe('true');
   });
 });

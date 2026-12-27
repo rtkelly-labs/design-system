@@ -61,7 +61,7 @@ export type TierId = (typeof TIERS)[number]['id'];
 export const COMPONENT_TIERS = {
   atoms: [
     'Button', 'InlineAction', 'Badge', 'Tag', 'Avatar', 'Input', 'TextArea', 'Select', 'Checkbox', 'Switch', 'Radio',
-    'Spinner', 'Skeleton', 'Progress', 'Divider', 'AsciiDivider', 'NerdIcon', 'Glyph', 'Swatch', 'StatusMark',
+    'Spinner', 'Skeleton', 'Progress', 'Divider', 'NerdIcon', 'Glyph', 'Swatch', 'StatusMark',
     'DeltaValue', 'ChangeCount', 'BracketText', 'SiteLink', 'Tooltip', 'Legend',
     'GeneratedBackground',
   ],

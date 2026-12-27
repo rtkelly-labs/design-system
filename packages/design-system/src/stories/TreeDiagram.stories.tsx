@@ -20,3 +20,6 @@ export const ExplicitNodes: Story = { args: { nodes: [{ label: 'platform', child
 
 /** The tree keeps its branch structure against the sketch surface. */
 export const SketchTheme: Story = { args: { nodes: [{ label: 'docs', children: [{ label: 'index.mdx' }] }] }, render: (args) => <FigureFrame title="Sketch"><TreeDiagram {...args} /></FigureFrame>, globals: { level: 'sketch' } };
+
+/** Branches line up at any depth. */
+export const Nested: Story = { render: () => <FigureFrame title="Source"><TreeDiagram nodes={[{ label: 'src', children: [{ label: 'components', children: [{ label: 'docs', children: [{ label: 'Prose.tsx' }] }, { label: 'Card.tsx' }] }, { label: 'theme' }] }]} /></FigureFrame> };

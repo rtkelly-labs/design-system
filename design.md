@@ -70,6 +70,7 @@ Do not treat themes as an inverted "light and dark" switch. Neither theme is der
 * ❌ **DON'T** default to Inter-on-white with indigo accents (the standard generic SaaS template).
 * ❌ **DON'T** use emoji as section markers or bullet icons. Use the form itself, or `✓` and `•` in a list.
 * ❌ **DON'T** bracket headings or set dashboards in small mono labels. Terminal marks on a page that is not a terminal read as a costume.
+* ❌ **DON'T** draw frames, corners or dividers out of characters. A character may carry information (a tree branch, an arrow, a shaded cell); an edge is a CSS border.
 * ❌ **DON'T** hardcode arbitrary Tailwind color classes (`bg-blue-500`, `text-purple-400`). Use semantic role tokens (`bg-surface-raised`, `text-accent-primary`).
 * ✅ **DO** verify designs in both `midnight` (chalk on slate) and `sketch` (ink on warm paper).
 * ✅ **DO** keep information density compact, structured, and legible for developer workflows.
