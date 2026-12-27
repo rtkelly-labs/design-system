@@ -109,7 +109,8 @@ function parentOfHead() {
   try {
     return git('rev-parse', '--verify', '-q', 'HEAD^1').trim();
   } catch {
-    git('fetch', '-q', '--deepen=1', 'origin');
+    // The only network call here. Past the limit it throws, and `shadow` reports that and stops.
+    execFileSync('git', ['fetch', '-q', '--deepen=1', 'origin'], { cwd: REPO_ROOT, stdio: ['ignore', 'pipe', 'pipe'], timeout: 30_000 });
     return git('rev-parse', '--verify', 'HEAD^1').trim();
   }
 }

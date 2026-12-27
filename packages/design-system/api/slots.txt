@@ -307,6 +307,7 @@ site-nav-list	SiteNav
 skeleton	Skeleton
 slide	Slide
 slide-deck	SlideDeck
+slide-footer	Slide
 social-icon	SocialIcon
 sparkline	Sparkline
 spinner	Spinner

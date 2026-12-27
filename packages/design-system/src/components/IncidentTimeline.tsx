@@ -147,8 +147,8 @@ export const IncidentTimeline = forwardRef<HTMLDivElement, IncidentTimelineProps
   const styles = incidentTimeline();
 
   const status = summary.status === 'resolved'
-    ? 'RESOLVED'
-    : `ONGOING${summary.duration === null ? '' : ` · ${formatRangeDuration(summary.duration)}`}`;
+    ? 'Resolved'
+    : `Ongoing${summary.duration === null ? '' : ` · ${formatRangeDuration(summary.duration)}`}`;
 
   const stats: Array<[string, string]> = [
     ['Status', summary.status === 'ongoing' && summary.duration !== null ? `ongoing · ${formatRangeDuration(summary.duration)}` : summary.status],

@@ -753,9 +753,15 @@ jobs:
       # judges the squash commit against its parent, which is where a miss that
       # merged green would show. The criteria for letting it decide are in
       # `docs/ci.md`, counted from what this writes to the telemetry artifact.
+      #
+      # The time limit is what lets `continue-on-error` do its job. A step that
+      # times out has failed, which it covers; a step that runs until the job's
+      # own limit gets the job cancelled, which it does not. That cost #570 a run.
+      # It normally takes 8 to 16 seconds.
       - name: Story Selection (shadow)
         if: (success() || failure()) && steps.verdict.outputs.cache-hit != 'true'
         continue-on-error: true
+        timeout-minutes: 2
         env:
           RENDER_IMAGE: ${{ job.container.image }}
         run: >-

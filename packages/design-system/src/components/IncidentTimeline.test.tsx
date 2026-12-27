@@ -58,7 +58,7 @@ describe('IncidentTimeline', () => {
     expect(items[0]!.querySelector('time')?.getAttribute('dateTime')).toBe('2026-10-22T12:04:00.000Z');
     expect(items[0]!.querySelector('time')?.textContent).toBe('Oct 22 12:04:00');
     expect(items[1]!.querySelector('[data-slot="incident-timeline-gap"]')?.textContent).toBe('Gap +6m');
-    expect(screen.getByText('RESOLVED')).toBeTruthy();
+    expect(screen.getByText('Resolved', { selector: '[data-slot="severity-badge"]' })).toBeTruthy();
     expect(screen.getAllByText('58m', { selector: 'dd' })).toHaveLength(2);
     expect(screen.getByText('— alertmanager')).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();

@@ -549,7 +549,7 @@ const INTERACTIONS: readonly InteractionCase[] = [
  * avoided renaming 44 existing baselines to add a segment.
  */
 const MOBILE_CASES: readonly VisualCase[] = [
-  { id: 'docs-layout-docslayout--mobile-drawer', snapshot: 'docs-layout-mobile.png', fullPage: true },
+  { id: 'docs-layout-docslayout--mobile-drawer', snapshot: 'docs-layout-mobile.png', fullPage: true, onScreen: '[data-slot="drawer"]' },
   // The two admin applications collapsed (issue 249): no sidebar column, the
   // toggle at the head of the topbar, the stat row in one column.
   { id: 'saas-admindashboard--finance-console', snapshot: 'admin-finance-console-mobile.png', fullPage: true },
@@ -989,4 +989,40 @@ test.describe('Control rows', () => {
       }
     });
   }
+});
+
+/**
+ * Forced colours (Windows High Contrast) replace every background that is not a
+ * system colour, so a state drawn only as a fill vanishes. Each mark is compared
+ * with what it sits on, in this run: the same colour means it cannot be seen.
+ */
+test.describe('Forced colours', () => {
+  // `story`, not `id`: the edge gate counts every `id:` in this file as a visual case.
+  const MARKS = [
+    { story: 'components-actions-forms-switch--all-states', mark: '[data-slot="switch-thumb"]', count: 7 },
+    { story: 'components-actions-forms-radiogroup--all-states', mark: '[data-slot="radio-indicator"]', count: 4 },
+    { story: 'components-feedback-progress--accents', mark: '[data-slot="progress-indicator"]', count: 1 },
+  ];
+  for (const { story, mark, count } of MARKS) {
+    test(`${story} — every mark can be told from its ground`, { tag: '@chromium-only' }, async ({ page }) => {
+      await page.emulateMedia({ forcedColors: 'active' });
+      await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+      await waitForStoryReady(page, story);
+      const drawn = await page.locator(mark).evaluateAll((marks) =>
+        marks.map((el) => ({ mark: getComputedStyle(el).backgroundColor, ground: getComputedStyle(el.parentElement!).backgroundColor })),
+      );
+      expect(drawn.length, 'the story draws marks to measure').toBeGreaterThanOrEqual(count);
+      for (const { mark: fill, ground } of drawn) expect.soft(fill).not.toBe(ground);
+    });
+  }
+
+  test('a switch that is on has a different track from one that is off', { tag: '@chromium-only' }, async ({ page }) => {
+    const story = 'components-actions-forms-switch--all-states';
+    await page.emulateMedia({ forcedColors: 'active' });
+    await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+    await waitForStoryReady(page, story);
+    const track = (name: string) =>
+      page.getByRole('switch', { name, exact: true }).evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(await track('On')).not.toBe(await track('Off'));
+  });
 });
