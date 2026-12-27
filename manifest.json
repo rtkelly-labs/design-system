@@ -1,0 +1,13 @@
+{
+  "pr": "572",
+  "head": "9807488b58154aef46fa001b8435294784fcd638",
+  "base": "10eda13a35530173db26c6417beafa9afb43f5a7",
+  "baseRef": "rtkelly13/time-range-inset",
+  "status": "rendered",
+  "total": 269,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
