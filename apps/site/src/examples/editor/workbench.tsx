@@ -625,7 +625,7 @@ export default function EditorWorkbench() {
         <aside aria-label="Side bar" className="hidden w-60 shrink-0 flex-col border-r-2 border-edge-default bg-surface-base md:flex print:hidden">
           {sidebar}
         </aside>
-        <Drawer isOpen={drawerOpen} onClose={() => setDrawerOpen(false)} title="Explorer" placement="left">
+        <Drawer open={drawerOpen} onOpenChange={setDrawerOpen} title="Explorer" placement="left">
           {sidebar}
         </Drawer>
 

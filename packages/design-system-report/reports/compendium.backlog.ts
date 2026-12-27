@@ -5,7 +5,7 @@
  *
  *   overlay-inert       Renders through a Base UI Portal, which mounts only on the client:
  *                       renderToStaticMarkup yields the trigger and nothing else, even with the
- *                       open / defaultOpen / isOpen prop set. Needs a client-rendered snapshot
+ *                       open / defaultOpen prop set. Needs a client-rendered snapshot
  *                       (jsdom or the browser) or a portal-less static mode in the design system.
  *   taller-than-sheet   Measures taller than one A4 sheet even for a single rung at report width.
  *                       Needs a plate that may flow over several sheets, or a smaller story.

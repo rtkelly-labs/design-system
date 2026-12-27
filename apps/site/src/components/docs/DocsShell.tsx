@@ -60,7 +60,7 @@ export function DocsShell({
       toc={toc.length ? <TableOfContents key={pathname} toc={toc} /> : undefined}
     >
       {children}
-      <Drawer isOpen={drawerOpen} onClose={() => setDrawerOpen(false)} placement="left" title="Documentation">
+      <Drawer open={drawerOpen} onOpenChange={setDrawerOpen} placement="left" title="Documentation">
         <DocsSidebar nav={nav} currentPath={pathname} label={null} onNavigate={() => setDrawerOpen(false)} />
       </Drawer>
     </DocsLayout>

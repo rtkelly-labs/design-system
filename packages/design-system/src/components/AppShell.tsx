@@ -253,8 +253,8 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(function AppS
       </aside>
       {context && (
         <Drawer
-          isOpen={context.drawerOpen}
-          onClose={() => context.setSidebarOpen(false)}
+          open={context.drawerOpen}
+          onOpenChange={context.setSidebarOpen}
           placement="left"
           title={label}
           footer={footer ?? undefined}
