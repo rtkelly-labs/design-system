@@ -142,7 +142,7 @@ export const IncidentTimeline = forwardRef<HTMLDivElement, IncidentTimelineProps
   const chronological = useMemo(() => [...events].sort((a, b) => a.time - b.time), [events]);
   const shown = order === 'newest-first' ? [...chronological].reverse() : chronological;
   // Five cells need 74px each for “acknowledge” plus 24px padding, gaps
-  // and borders: just under the 500px the probe looks for.
+  // and borders: just under the 31.25rem (500px) the probe looks for.
   const [probe, wide] = useRoom();
   const styles = incidentTimeline();
 
