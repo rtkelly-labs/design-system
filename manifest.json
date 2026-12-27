@@ -1,0 +1,20 @@
+{
+  "pr": "615",
+  "head": "bfe225eb897693df0540b0417a70cf9cf325e158",
+  "base": "34b2f37efff0b4043f0a699255f639c220f051b8",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 285,
+  "baseStatus": "rendered",
+  "changed": [
+    "diffview-sketch",
+    "keyeddiff-default",
+    "keyeddiff-sketch",
+    "pull-request-sketch",
+    "review-report-default",
+    "review-report-sketch"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
