@@ -28,4 +28,14 @@ describe('SegmentedControl', () => {
     expect(screen.getByText('Format').className).toContain('sr-only');
     expect(screen.getByRole('radiogroup', { name: 'Format' })).toBeTruthy();
   });
+
+  // jsdom cannot emulate forced colours; `tests/visual.spec.ts` measures the drawing.
+  it('marks the current choice with a system colour in forced colours', () => {
+    render(<SegmentedControl label="Format" choices={CHOICES} value="tall" onValueChange={() => {}} />);
+    const chosen = screen.getByRole('radio', { name: '4:5' }).className;
+    // Without this the browser's plate behind the word is the colour of the word.
+    expect(screen.getByText('4:5').className).toContain('forced-colors:in-data-checked:forced-color-adjust-none');
+    expect(chosen).toContain('forced-colors:data-checked:bg-[Highlight]');
+    expect(chosen).toContain('forced-colors:data-checked:text-[HighlightText]');
+  });
 });
