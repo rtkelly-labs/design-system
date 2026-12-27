@@ -203,7 +203,7 @@ rendering and is never byte-compared. Every cell carries `data-component`, `data
   face is missing.
 - **Generated from the stories, not retyped.** `compendium.registry.tsx` names story exports and
   renders them (meta args, `render`, decorators); a deleted story throws. Hand-written states exist
-  only where no story does (Table, the MDX-only `Path` and `Event`). The report imports the design
+  only where no story does (Table). The report imports the design
   system's `src/` (stories import `../components/*`), which is the allowed direction; the design
   system never imports the report.
 - **Coverage is a test, `reports/compendium.test.ts`.** Every export is classified from the running
