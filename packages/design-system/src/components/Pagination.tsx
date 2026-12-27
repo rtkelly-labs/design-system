@@ -41,8 +41,10 @@ const STEP = 'inline-flex items-center justify-center h-control text-control';
 
 const activeBtnClasses =
   STEP + ' border-2 border-edge-strong text-content-inverse px-control font-bold strong:shadow-hard-md hover:shadow-hard-lg active:translate-x-1 active:translate-y-1 active:shadow-none transition-all';
+// The colours `Button` and `Input` use when disabled. Fading the control instead
+// took its label below the contrast floor on both levels.
 const disabledBtnClasses =
-  STEP + ' cursor-not-allowed opacity-50 border-2 border-edge-strong bg-surface-raised text-content-primary px-control font-bold';
+  STEP + ' cursor-not-allowed border-2 border-edge-subtle bg-surface-sunken text-content-muted px-control font-bold';
 
 /*
  * A page item shares the ends' press language and swaps their fill for the
