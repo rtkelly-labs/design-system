@@ -67,41 +67,27 @@ export function words<T extends string>(value: T[] | string): T[] {
 }
 
 export interface FigureFrameProps extends Omit<React.ComponentProps<'figure'>, 'title'> {
-  /** Short uppercase caption drawn across the top edge. */
+  /** What the figure shows, in sentence case. Drawn as a label above the content. */
   title?: string;
-  /** Character used at each frame corner. */
-  corner?: string;
 }
 
 /**
  * Shared border and caption for one or more documentation renderers.
  * Renderers own their data and can also appear without a frame.
  */
-export const FigureFrame = React.forwardRef<HTMLElement, FigureFrameProps>(function FigureFrame({ title, corner = '+', className, children, ...rest }, ref) {
+export const FigureFrame = React.forwardRef<HTMLElement, FigureFrameProps>(function FigureFrame({ title, className, children, ...rest }, ref) {
   return (
     <figure data-slot="figure-frame"
       ref={ref}
       aria-label={title ?? 'Document figure'}
       className={cn(
-        'relative mx-auto my-8 w-full max-w-5xl border-2 border-dashed border-edge-strong bg-surface-base font-sans text-sm text-content-primary',
+        'mx-auto my-8 flex w-full max-w-5xl min-w-0 flex-col gap-5 border border-edge-default bg-surface-base p-5 font-sans text-sm text-content-primary sm:p-6',
         className,
       )}
       {...rest}
     >
-      <span aria-hidden="true" className="pointer-events-none absolute left-0 top-0 z-10 flex size-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center bg-surface-base font-mono text-xs leading-none text-content-muted">
-        {corner}
-      </span>
-      <span aria-hidden="true" className="pointer-events-none absolute right-0 top-0 z-10 flex size-4 translate-x-1/2 -translate-y-1/2 items-center justify-center bg-surface-base font-mono text-xs leading-none text-content-muted">
-        {corner}
-      </span>
-      <span aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 z-10 flex size-4 -translate-x-1/2 translate-y-1/2 items-center justify-center bg-surface-base font-mono text-xs leading-none text-content-muted">
-        {corner}
-      </span>
-      <span aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 z-10 flex size-4 translate-x-1/2 translate-y-1/2 items-center justify-center bg-surface-base font-mono text-xs leading-none text-content-muted">
-        {corner}
-      </span>
-      {title ? <figcaption className="not-prose absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap bg-surface-base px-3 uppercase tracking-wide text-accent-primary">{title}</figcaption> : null}
-      <div className="flex min-w-0 flex-col gap-6 px-5 py-7 sm:px-8 sm:py-8">{children}</div>
+      {title ? <figcaption className="not-prose type-label text-content-secondary">{title}</figcaption> : null}
+      <div className="flex min-w-0 flex-col gap-6">{children}</div>
     </figure>
   );
 });
@@ -134,14 +120,14 @@ export function AsciiFrameProse({ className, ...props }: React.ComponentProps<'d
   );
 }
 
-/** A dashed horizontal rule inside a documentation visual. */
+/** A horizontal rule inside a documentation visual, drawn as `Divider` is. */
 export function AsciiFrameRule({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div data-slot="ascii-frame-rule" aria-hidden="true" className={cn('my-1 h-px w-full border-t border-dashed border-edge-subtle', className)} {...props} />;
+  return <div data-slot="ascii-frame-rule" aria-hidden="true" className={cn('my-1 h-px w-full border-t border-edge-subtle sketch:border-dashed', className)} {...props} />;
 }
 
-/** A dashed vertical rule inside a documentation visual. */
+/** A vertical rule inside a documentation visual, drawn as `Divider` is. */
 export function AsciiFrameRuleY({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div data-slot="ascii-frame-rule-y" aria-hidden="true" className={cn('w-px self-stretch border-l border-dashed border-edge-subtle', className)} {...props} />;
+  return <div data-slot="ascii-frame-rule-y" aria-hidden="true" className={cn('w-px self-stretch border-l border-edge-subtle sketch:border-dashed', className)} {...props} />;
 }
 
 /** A full-width character track used by uptime and related figures. */
