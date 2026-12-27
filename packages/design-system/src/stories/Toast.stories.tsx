@@ -17,7 +17,7 @@ type Story = StoryObj<typeof ToastProvider>;
 /**
  * Shows the given toasts once, on mount — so a story opens in the state it is
  * about. A toast asserted closed asserts nothing (rule 7), and there is no
- * `isOpen` to set: a toast exists because something called `show`.
+ * `open` to set: a toast exists because something called `show`.
  *
  * Every one carries an `id`, so a second mount (Storybook's strict mode, a hot
  * reload) updates the same toasts in place rather than stacking duplicates.
