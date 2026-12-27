@@ -103,6 +103,13 @@ describe('AlertList', () => {
     }
   });
 
+  it('shows the all-clear for no alerts at all, whatever the filter, and no matches only when it hides some', () => {
+    const { rerender } = render(<AlertList alerts={[]} now={now} stateFilter={['firing']} />);
+    expect(screen.getByRole('status').textContent).toBe('✓No alerts firing.');
+    rerender(<AlertList alerts={alerts.filter((a) => a.state === 'resolved')} now={now} stateFilter={['firing']} />);
+    expect(screen.getByRole('status').textContent).toBe('No alerts match this filter.');
+  });
+
   it('selects with click and Enter, and roves focus with arrows, Home and End', () => {
     const onSelected = vi.fn();
     render(<AlertList alerts={alerts} now={now} onSelectedChange={onSelected} />);

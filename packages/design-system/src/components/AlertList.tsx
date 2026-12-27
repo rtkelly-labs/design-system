@@ -283,7 +283,7 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
           </div>
         </div>
       </div>
-      {rows.length === 0 && stateFilter.length > 0 ? (
+      {rows.length === 0 && alerts.length > 0 ? (
         <p data-slot="alert-list-empty" role="status" className={styles.noMatches()}>
           {emptyOverride ?? 'No alerts match this filter.'}
         </p>
