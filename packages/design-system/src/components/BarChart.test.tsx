@@ -56,6 +56,30 @@ describe('BarChart', () => {
     expect(bars[1].getAttribute('width')).toBeDefined();
   });
 
+  it('draws a negative bar from zero, away from the positive ones', () => {
+    const data = [{ label: 'up', value: 10 }, { label: 'down', value: -10 }];
+    const box = (bar: Element, at: string) => Number(bar.getAttribute(at));
+
+    const vertical = render(<BarChart data={data} />).container.querySelectorAll('rect.visx-bar');
+    expect(box(vertical[1], 'height')).toBeGreaterThan(0);
+    expect(box(vertical[1], 'height')).toBeCloseTo(box(vertical[0], 'height'));
+    expect(box(vertical[1], 'y')).toBeCloseTo(box(vertical[0], 'y') + box(vertical[0], 'height'));
+
+    const horizontal = render(<BarChart data={data} orientation="horizontal" />).container.querySelectorAll('rect.visx-bar');
+    expect(box(horizontal[1], 'width')).toBeGreaterThan(0);
+    expect(box(horizontal[0], 'x')).toBeCloseTo(box(horizontal[1], 'x') + box(horizontal[1], 'width'));
+  });
+
+  it('scales a chart whose values are all negative, or all zero', () => {
+    const heights = (values: number[]) =>
+      [...render(<BarChart data={values.map((value, i) => ({ label: `c${i}`, value }))} />).container.querySelectorAll('rect.visx-bar')]
+        .map((bar) => Number(bar.getAttribute('height')));
+    const [small, large] = heights([-2, -8]);
+    expect(small).toBeGreaterThan(0);
+    expect(large).toBeCloseTo(small * 4);
+    expect(heights([0, 0])).toEqual([0, 0]);
+  });
+
   it('leaves bars as a picture without onBarClick', () => {
     const { container } = render(<BarChart data={SAMPLE_DATA} />);
 

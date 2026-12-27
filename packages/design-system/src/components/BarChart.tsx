@@ -25,7 +25,7 @@ export interface BarChartDatum {
 }
 
 export interface BarChartProps extends Omit<SVGProps<SVGSVGElement>, 'data'> {
-  /** Categorical data points with labels and numeric values. */
+  /** Categorical data points with labels and numeric values. A negative value's bar runs the other way from zero. */
   data: BarChartDatum[];
   /** SVG coordinate width (default 500). */
   width?: number;
@@ -64,6 +64,12 @@ const DEFAULT_HORIZONTAL_MARGIN = { top: 20, right: 52, bottom: 36, left: 92 };
 /** The focus ring an interactive bar draws, matching LatencyHeatmap's chart. */
 const INTERACTIVE_BAR =
   'cursor-pointer hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary';
+
+/** Room between the last tick and the plot's edge for the values printed under, or left of, a negative bar. */
+const NEGATIVE_LABEL_ROOM = { vertical: 20, horizontal: 40 };
+
+/** A leading hyphen as a true minus, which is how the axis prints it. */
+const printed = (value: number) => String(value).replace(/^-/, '−');
 
 interface InternalCanvasProps extends Omit<BarChartProps, 'responsive'> {
   svgRef?: ForwardedRef<SVGSVGElement>;
@@ -128,7 +134,11 @@ function BarChartCanvas({
   }
 
   const values = data.map((d) => d.value);
-  const maxValue = Math.max(1, ...values);
+  const minValue = Math.min(0, ...values);
+  const signed = minValue < 0;
+  // Without negatives the scale never tops out below 1, so a row of zeros still has an axis.
+  const maxValue = Math.max(signed ? 0 : 1, ...values);
+  const labelRoom = signed && showValues ? NEGATIVE_LABEL_ROOM[orientation] : 0;
 
   const categoryScale = scaleBand<string>({
     domain: data.map((d) => d.label),
@@ -189,10 +199,11 @@ function BarChartCanvas({
       : {};
 
   const valueScale = scaleLinear<number>({
-    domain: [0, maxValue],
-    range: isHorizontal ? [0, xMax] : [yMax, 0],
+    domain: [minValue, maxValue],
+    range: isHorizontal ? [labelRoom, xMax] : [yMax - labelRoom, 0],
     nice: true,
   });
+  const zero = valueScale(0);
 
   return (
     <svg
@@ -236,12 +247,14 @@ function BarChartCanvas({
           if (isHorizontal) {
             const barY = categoryScale(d.label) ?? 0;
             const barHeight = categoryScale.bandwidth();
-            const barWidth = Math.max(0, valueScale(d.value));
+            const end = valueScale(d.value);
+            const barX = Math.min(zero, end);
+            const barWidth = Math.abs(end - zero);
 
             return (
               <Group key={`bar-h-${d.label}-${index}`}>
                 <Bar
-                  x={0}
+                  x={barX}
                   y={barY}
                   width={barWidth}
                   height={barHeight}
@@ -252,13 +265,14 @@ function BarChartCanvas({
                 />
                 {showValues && (
                   <text
-                    x={barWidth + 6}
+                    x={d.value < 0 ? end - 6 : end + 6}
                     y={barY + barHeight / 2}
+                    textAnchor={d.value < 0 ? 'end' : undefined}
                     dominantBaseline="central"
                     fill="var(--ds-text-primary)"
                     className="type-label tabular-nums"
                   >
-                    {d.value}
+                    {printed(d.value)}
                   </text>
                 )}
               </Group>
@@ -267,8 +281,9 @@ function BarChartCanvas({
 
           const barX = categoryScale(d.label) ?? 0;
           const barWidth = categoryScale.bandwidth();
-          const barHeight = Math.max(0, yMax - (valueScale(d.value) ?? 0));
-          const barY = yMax - barHeight;
+          const end = valueScale(d.value);
+          const barHeight = Math.abs(end - zero);
+          const barY = Math.min(zero, end);
 
           return (
             <Group key={`bar-v-${d.label}-${index}`}>
@@ -285,22 +300,37 @@ function BarChartCanvas({
               {showValues && (
                 <text
                   x={barX + barWidth / 2}
-                  y={barY - 6}
+                  y={d.value < 0 ? end + 6 : end - 6}
                   textAnchor="middle"
+                  dominantBaseline={d.value < 0 ? 'hanging' : undefined}
                   fill="var(--ds-text-primary)"
                   className="type-label tabular-nums"
                 >
-                  {d.value}
+                  {printed(d.value)}
                 </text>
               )}
             </Group>
           );
         })}
 
+        {/* Zero is no longer an edge of the plot, so it is drawn as the line the bars leave from. */}
+        {signed && (
+          <line
+            x1={isHorizontal ? zero : 0}
+            x2={isHorizontal ? zero : xMax}
+            y1={isHorizontal ? 0 : zero}
+            y2={isHorizontal ? yMax : zero}
+            stroke="var(--ds-border-strong)"
+            strokeWidth={2}
+          />
+        )}
+
         {isHorizontal ? (
           <>
             <AxisLeft
               scale={categoryScale}
+              hideAxisLine={signed}
+              hideTicks={signed}
               stroke="var(--ds-border-strong)"
               strokeWidth={2}
               tickStroke="var(--ds-border-strong)"
@@ -336,6 +366,8 @@ function BarChartCanvas({
             <AxisBottom
               top={yMax}
               scale={categoryScale}
+              hideAxisLine={signed}
+              hideTicks={signed}
               stroke="var(--ds-border-strong)"
               strokeWidth={2}
               tickStroke="var(--ds-border-strong)"
