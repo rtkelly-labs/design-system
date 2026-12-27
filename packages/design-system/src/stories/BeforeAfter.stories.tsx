@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { BeforeAfter } from '../components/docs/figures/BeforeAfter';
+import { BeforeAfter, Slope } from '../components/docs/figures/BeforeAfter';
 import { FigureFrame } from '../components/docs/figures/FigureFrame';
 
 const meta: Meta<typeof BeforeAfter> = {
@@ -12,8 +12,8 @@ const meta: Meta<typeof BeforeAfter> = {
 export default meta;
 type Story = StoryObj<typeof BeforeAfter>;
 
-/** Markdown values preserve units while the accessible row carries the comparison. */
-export const Default: Story = { render: () => <FigureFrame title="Latency"><BeforeAfter fromLabel="before" toLabel="after"><ul><li>p95: 160 ms → 142 ms</li><li>p99: 420 ms → 390 ms</li></ul></BeforeAfter></FigureFrame> };
+/** Each row is a `<Slope>`, or a Markdown list item. Values keep their units while the accessible row carries the comparison. */
+export const Default: Story = { render: () => <FigureFrame title="Latency"><BeforeAfter fromLabel="before" toLabel="after"><Slope from="160 ms" to="142 ms">p95</Slope><Slope from="420 ms" to="390 ms">p99</Slope></BeforeAfter></FigureFrame> };
 
 /** Explicit items avoid parsing when values come from application data. */
 export const ExplicitItems: Story = { args: { fromLabel: 'yesterday', toLabel: 'today', palette: 'multi', items: [{ label: 'requests', from: 8200, to: 12400 }, { label: 'errors', from: '2.4%', to: '1.2%' }] }, render: (args) => <FigureFrame title="Traffic"><BeforeAfter {...args} /></FigureFrame> };
