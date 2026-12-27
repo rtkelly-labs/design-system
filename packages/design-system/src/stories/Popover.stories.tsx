@@ -86,7 +86,7 @@ export const AtTheViewportEdge: Story = {
  */
 export const InsideAModal: Story = {
   render: () => (
-    <Modal isOpen onClose={() => {}} title="Deployments">
+    <Modal open onOpenChange={() => {}} title="Deployments">
       <p className="mb-4">Twelve deployments in the last seven days.</p>
       <Popover defaultOpen title="Build 1482" trigger={<Button size="sm">Why did 1482 fail?</Button>}>
         <BuildDetail />

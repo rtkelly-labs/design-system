@@ -3,6 +3,7 @@
 import { forwardRef, useMemo, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
 import { CheckIcon } from '../icons';
 import { useControllableState } from '../hooks/useControllableState';
+import { useRoom } from '../hooks/useRoom';
 import { useRovingFocus } from '../hooks/useRovingFocus';
 import { cn, recipe } from '../lib/recipe';
 import { sentence } from '../lib/sentence';
@@ -85,8 +86,13 @@ const alertList = recipe({
     ),
     count: 'tabular-nums',
     list: 'flex flex-col',
-    row: 'flex min-w-0 items-stretch border-b border-edge-subtle last:border-b-0',
-    main: 'grid min-w-0 flex-1 grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 border-l-4 border-transparent px-3 py-2 text-left sm:grid-cols-[5.5rem_minmax(0,1fr)_auto_auto_7.5rem]',
+    // The row's bottom padding shows only under actions that have wrapped: the text covers it with
+    // its negative margin, and the actions' top margin keeps them centred when they sit beside it.
+    // The row gap applies only between them once wrapped, and leaves room for the text's focus outline.
+    row: 'flex min-w-0 flex-wrap items-stretch gap-y-1.5 border-b border-edge-subtle pb-1.5 last:border-b-0',
+    // The basis is the least the text keeps beside actions, about 4rem of name here and 6rem in the
+    // wide layout. It is the same for every row, so a list moves its actions together.
+    main: '-mb-1.5 grid min-w-0 grow basis-48 grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 border-l-4 border-transparent px-3 py-2 text-left',
     state: 'justify-self-start',
     body: 'flex min-w-0 flex-col gap-0.5',
     title: 'flex min-w-0 flex-wrap items-baseline gap-x-2',
@@ -94,13 +100,24 @@ const alertList = recipe({
     name: 'truncate font-bold',
     service: 'truncate text-xs text-content-muted',
     summary: 'truncate text-xs text-content-secondary',
-    value: 'col-start-2 text-xs tabular-nums text-content-secondary sm:col-start-auto sm:text-right',
-    trend: 'hidden sm:block',
-    duration: 'col-start-2 text-xs tabular-nums text-content-muted sm:col-start-auto sm:text-right',
-    actions: 'flex shrink-0 items-center gap-2 px-3',
+    value: 'col-start-2 text-xs tabular-nums text-content-secondary wrap-anywhere',
+    trend: 'hidden',
+    duration: 'col-start-2 text-xs tabular-nums text-content-muted',
+    actions: 'mt-1.5 flex max-w-full shrink-0 flex-wrap items-center gap-2 px-3',
     empty: 'flex items-center gap-2 px-3 py-6 font-bold text-intent-success',
+    noMatches: 'px-3 py-6 text-content-secondary',
   },
   variants: {
+    wide: {
+      // A narrow panel on a desktop. A phone keeps the name on one line.
+      false: { name: 'sm:whitespace-normal sm:wrap-anywhere' },
+      true: {
+        main: 'sm:basis-128 sm:grid-cols-[5.5rem_minmax(0,1fr)_auto_auto_7.5rem]',
+        value: 'sm:wrap-normal sm:col-start-auto sm:text-right',
+        trend: 'sm:block',
+        duration: 'sm:col-start-auto sm:text-right',
+      },
+    },
     selectable: { true: { main: cn('cursor-pointer transition-colors hover:bg-surface-sunken motion-reduce:transition-none', FOCUS) } },
     selected: { true: { main: 'border-accent-primary bg-surface-raised' } },
   },
@@ -137,7 +154,7 @@ export interface AlertListProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
   renderActions?: (alert: Alert) => ReactNode;
   /** The header's title. Default `Alerts`. */
   heading?: ReactNode;
-  /** Shown when no alert matches the filter. Default `No alerts firing.` */
+  /** Overrides the empty message for both an empty list and a filter with no matches. */
   emptyMessage?: ReactNode;
   /** Accessible name for the list of alerts. Default `Alerts`. */
   label?: string;
@@ -165,7 +182,7 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
     onSelectedChange,
     renderActions,
     heading = 'Alerts',
-    emptyMessage = 'No alerts firing.',
+    emptyMessage: emptyOverride,
     label = 'Alerts',
     className,
     ...props
@@ -209,7 +226,9 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
     setStateFilter(stateFilter.includes(state) ? stateFilter.filter((s) => s !== state) : [...stateFilter, state]);
   };
 
-  const styles = alertList();
+  const [probe, wide] = useRoom();
+  const styles = alertList({ wide });
+  const emptyMessage = emptyOverride ?? 'No alerts firing.';
 
   const rowContent = (alert: Alert) => (
     <>
@@ -244,26 +263,33 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
 
   return (
     <div ref={ref} data-slot="alert-list" {...props} className={styles.root({ className })}>
-      <div data-slot="alert-list-header" className={styles.header()}>
-        <span className={styles.heading()}>{heading}</span>
-        <div role="group" aria-label="Filter by state" className="flex flex-wrap gap-2">
-          {ALERT_STATE_ORDER.map((state) => (
-            <button
-              key={state}
-              type="button"
-              data-slot="alert-list-filter"
-              data-state={state}
-              aria-pressed={stateFilter.includes(state)}
-              onClick={() => toggleState(state)}
-              className={styles.filter()}
-            >
-              <span>{state}</span>
-              <span className={cn(styles.count(), counts[state] > 0 && COUNT_TEXT[state])}>{counts[state]}</span>
-            </button>
-          ))}
+      <div>
+        {probe}
+        <div data-slot="alert-list-header" className={styles.header()}>
+          <span className={styles.heading()}>{heading}</span>
+          <div role="group" aria-label="Filter by state" className="flex flex-wrap gap-2">
+            {ALERT_STATE_ORDER.map((state) => (
+              <button
+                key={state}
+                type="button"
+                data-slot="alert-list-filter"
+                data-state={state}
+                aria-pressed={stateFilter.includes(state)}
+                onClick={() => toggleState(state)}
+                className={styles.filter()}
+              >
+                <span>{state}</span>
+                <span className={cn(styles.count(), counts[state] > 0 && COUNT_TEXT[state])}>{counts[state]}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
-      {rows.length === 0 ? (
+      {rows.length === 0 && alerts.length > 0 ? (
+        <p data-slot="alert-list-empty" role="status" className={styles.noMatches()}>
+          {emptyOverride ?? 'No alerts match this filter.'}
+        </p>
+      ) : rows.length === 0 ? (
         <p data-slot="alert-list-empty" role="status" className={styles.empty()}>
           <CheckIcon size="sm" />
           {emptyMessage}

@@ -14,7 +14,7 @@ export type TelemetryMachineState =
 export interface TelemetryGaugeProps extends HTMLAttributes<HTMLDivElement> {
   /** Current machine operating state. */
   state?: TelemetryMachineState;
-  /** Custom label override for state pill. Defaults to the state's name. */
+  /** Custom label override for state pill. Defaults to the state name. The pill draws it in capitals. */
   stateLabel?: string;
   /** Current value between min and max (0..100). */
   value: number;
