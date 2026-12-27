@@ -117,7 +117,7 @@ export function whenLabel(ev: CalEvent): string {
   const d1 = Math.floor((ev.e - 1) / MIN_DAY);
   const t0 = hhmm(ev.s - d0 * MIN_DAY);
   const t1 = hhmm(ev.e - d1 * MIN_DAY);
-  return d0 === d1 ? `${dayLabel(d0)} / ${t0} - ${t1}` : `${dayLabel(d0)} ${t0} > ${dayLabel(d1)} ${t1}`;
+  return d0 === d1 ? `${dayLabel(d0)} / ${t0} - ${t1}` : `${dayLabel(d0)} ${t0} - ${dayLabel(d1)} ${t1}`;
 }
 
 /** The fixed "now": Wednesday 14 October 2026, 10:42 UTC. */
