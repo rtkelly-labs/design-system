@@ -49,6 +49,36 @@ describe('TickerTape', () => {
     expect(shown()).toEqual(['Three']);
   });
 
+  it('goes on when the item that had focus is taken away, with or without a blur', () => {
+    const { rerender } = render(<TickerTape items={[<a key="a" href="/a">One</a>, 'Two']} />);
+    const link = screen.getByRole('link', { name: 'One' });
+    act(() => link.focus());
+    // Firefox and Safari fire nothing when a focused element is removed.
+    const stop = (event: Event) => event.stopImmediatePropagation();
+    window.addEventListener('focusout', stop, true);
+    rerender(<TickerTape items={['Three', 'Four']} />);
+    window.removeEventListener('focusout', stop, true);
+    wait(HOLD);
+    expect(shown()).toEqual(['Four']);
+  });
+
+  it('does not submit a form it is in', () => {
+    const submit = vi.fn((event: React.FormEvent) => event.preventDefault());
+    render(<form onSubmit={submit}><TickerTape items={['One', 'Two']} /></form>);
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next item' }));
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it('counts in figures where squares would push the controls out', () => {
+    const position = () => document.querySelector('[data-slot="ticker-tape-position"]')!;
+    const many = (count: number) => Array.from({ length: count }, (_, i) => `Item ${i}`);
+    const { rerender } = render(<TickerTape items={many(8)} />);
+    expect([position().children.length, position().textContent]).toEqual([8, '']);
+    rerender(<TickerTape items={many(100)} />);
+    expect([position().children.length, position().textContent]).toEqual([0, '1 of 100']);
+  });
+
   it('waits while the pointer or focus is on the item', () => {
     render(<TickerTape items={[<a key="a" href="/a">One</a>, 'Two']} />);
     const cell = document.querySelector('[data-slot="ticker-tape-items"]')!;
