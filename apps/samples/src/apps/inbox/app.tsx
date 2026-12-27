@@ -282,7 +282,7 @@ export default function InboxApp() {
     <IssueDetail issue={open} onArchive={() => archive([open.id])} onPatch={(c) => patch([open.id], c)} />
   ) : (
     <div className="flex h-full min-h-48 items-center justify-center p-6 text-center font-mono text-xs text-content-muted">
-      [ No issue open ]
+      No issue open
     </div>
   );
 
@@ -294,7 +294,7 @@ export default function InboxApp() {
       {/* Title + view tabs */}
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-4 pt-4 md:px-6">
         <h2 className="m-0 font-display text-2xl font-bold uppercase tracking-wider text-content-primary">
-          [ Inbox ]
+          Inbox
         </h2>
         <p className="m-0 text-xs text-content-muted">
           {rows.length} of {issues.length} issues
@@ -303,9 +303,9 @@ export default function InboxApp() {
 
       <Tabs value={view} onValueChange={(v) => setView(v as View)} variant="underline" accent="primary">
         <TabsList label="Issue views" className="px-4 md:px-6">
-          <TabsTab value="all">All [{counts.all}]</TabsTab>
-          <TabsTab value="mine">Mine [{counts.mine}]</TabsTab>
-          <TabsTab value="unread">Unread [{counts.unread}]</TabsTab>
+          <TabsTab value="all">All {counts.all}</TabsTab>
+          <TabsTab value="mine">Mine {counts.mine}</TabsTab>
+          <TabsTab value="unread">Unread {counts.unread}</TabsTab>
         </TabsList>
         {/* Panels are required by the tab model; the list below is shared by all three. */}
         <TabsPanel value="all" className="hidden">{null}</TabsPanel>
@@ -322,7 +322,7 @@ export default function InboxApp() {
           className="flex min-h-14 flex-wrap items-center gap-3 border-b border-edge-default bg-surface-raised px-4 py-2 md:px-6"
         >
           <span className="text-sm font-bold text-accent-primary">
-            [ {selectedRows.length} selected ]
+            {selectedRows.length} selected
           </span>
           <ButtonGroup aria-label="Apply to selection">
           <Menu trigger={<Button>Status</Button>}>
@@ -544,7 +544,7 @@ export default function InboxApp() {
           )}
           {/* Keys, as a status line under the list; not on a phone, which has no keyboard. */}
           <p className="m-0 hidden border-t border-edge-default px-4 py-1 text-xs text-content-muted md:block md:px-6">
-            [ J/K MOVE ] [ X SELECT ] [ SHIFT+J/K RANGE ] [ ENTER OPEN ] [ E ARCHIVE ] [ / FILTER ] [ ESC CLEAR ]
+            J/K move · X select · Shift+J/K range · Enter open · E archive · / filter · Esc clear
           </p>
         </div>
 
@@ -626,7 +626,7 @@ function IssueDetail({
       <Tabs defaultValue="details" variant="underline" accent="primary">
         <TabsList label="Issue sections">
           <TabsTab value="details">Details</TabsTab>
-          <TabsTab value="activity">Activity [{issue.comments}]</TabsTab>
+          <TabsTab value="activity">Activity {issue.comments}</TabsTab>
         </TabsList>
         <TabsPanel value="details">
           <dl className="mt-3 grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1 text-sm">
