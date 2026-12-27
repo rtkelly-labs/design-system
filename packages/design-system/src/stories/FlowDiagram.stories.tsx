@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { FlowDiagram } from '../components/docs/figures/FlowDiagram';
+import { FlowDiagram, Path } from '../components/docs/figures/FlowDiagram';
 import { FigureFrame } from '../components/docs/figures/FigureFrame';
 
 const meta: Meta<typeof FlowDiagram> = {
@@ -12,8 +12,8 @@ const meta: Meta<typeof FlowDiagram> = {
 export default meta;
 type Story = StoryObj<typeof FlowDiagram>;
 
-/** Two request paths make the optimistic update and server sync legible. */
-export const OptimisticUi: Story = { render: () => <FigureFrame title="Optimistic UI"><FlowDiagram><p>tap → server → update</p><p>tap → <strong>update</strong> → <em>server syncs</em></p></FlowDiagram></FigureFrame> };
+/** Two request paths make the optimistic update and server sync legible. Each is a `<Path>`; a paragraph or a list item reads the same way. */
+export const OptimisticUi: Story = { render: () => <FigureFrame title="Optimistic UI"><FlowDiagram><Path>tap → server → update</Path><Path>tap → <strong>update</strong> → <em>server syncs</em></Path></FlowDiagram></FigureFrame> };
 
 /** A linear path is the compact form for a publish pipeline. */
 export const PublishPath: Story = { render: () => <FigureFrame title="Publish path"><FlowDiagram><p>write → review → ship</p></FlowDiagram></FigureFrame> };
