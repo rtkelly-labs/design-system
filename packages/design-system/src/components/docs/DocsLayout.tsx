@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { useWideViewport } from '../../hooks/useWideViewport';
+import { useOnWiden, useWideViewport } from '../../hooks/useWideViewport';
 import { cn } from '../../lib/recipe';
 import { Drawer } from '../Drawer';
 import { SidebarSectionsContext, type SectionOverrides } from './sidebarSections';
@@ -15,7 +15,10 @@ export interface DocsLayoutProps {
   /** Right rail. Normally a `TableOfContents`. Hidden below `xl`. */
   toc?: ReactNode;
   children: ReactNode;
-  /** Mobile drawer state. Ignored at `lg` and up, where the rail is always shown. */
+  /**
+   * Mobile drawer state. Ignored at `lg` and up, where the rail is always shown;
+   * if it is still true when the viewport narrows, the drawer opens then.
+   */
   sidebarOpen?: boolean;
   /**
    * Called when the drawer should close: Escape, the backdrop, its close
@@ -65,9 +68,7 @@ export function DocsLayout({
 
   // Widening past the breakpoint closes the drawer, rather than leaving it to
   // reappear the next time the window narrows.
-  useEffect(() => {
-    if (wide && sidebarOpen) onCloseSidebar?.();
-  }, [wide, sidebarOpen, onCloseSidebar]);
+  useOnWiden(sidebarOpen, () => onCloseSidebar?.());
 
   return (
     <div data-slot="docs-layout" className={cn('docs-layout', className)}>
