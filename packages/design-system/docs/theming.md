@@ -138,6 +138,12 @@ Pair either device with a text change (`text-content-muted` →
 `text-content-primary`, or `text-content-inverse` on a fill) so the state reads
 at a glance and not only in colour.
 
+## Changing the focus ring
+
+The ring is `accent.primary`. Set `--ds-focus-color` on an element, or on a container for everything inside,
+to draw it in another colour, and `--ds-focus-offset` to move it. Give it 3:1 against the ground. `ErrorSummary`
+sets both, so its ring joins its red border as one line.
+
 ## Changing the type
 
 Text asks for a role (`type-label`, `type-code`), and every value behind a role is a default you can
@@ -151,7 +157,8 @@ change ([ADR 0017](./adr/0017-type-is-asked-for-by-role.md)). Set these on the p
 | One role | `--ds-role-<role>-<field>` |
 
 The roles are `title`, `heading`, `body`, `label`, `note`, `data`, `stat`, `code` and `stamp`. The fields
-are `face`, `size`, `leading`, `strength`, `tracking`, `word`, `case` and `figures`.
+are `face`, `size`, `leading`, `strength`, `tracking`, `word`, `case` and `figures`. Change a label's size
+or leading on the whole row of fields, not on one field, or that field's control sits off the others' line.
 
 A set of your own is one rule, under any name:
 
