@@ -37,16 +37,24 @@ describe('AlertList', () => {
     expect(screen.queryByRole('button', { name: /FiringCrit/ })).toBeNull();
   });
 
-  it('wraps a long name only in narrow lists and keeps the wide column sizes', () => {
-    const name = 'CheckoutInventorySyncOverTenMinutes';
-    render(<AlertList alerts={[{ ...alerts[3]!, name }]} now={now} />);
-    expect(screen.getByRole('list').classList.contains('@container')).toBe(true);
-    const rule = screen.getByText(name);
-    expect(rule.classList.contains('@max-[40rem]:wrap-anywhere')).toBe(true);
-    expect(rule.classList.contains('@[40rem]:truncate')).toBe(true);
-    const duration = screen.getByText('firing for 12m');
-    expect(duration.className).toContain('@[40rem]:col-start-auto');
-    expect(duration.parentElement?.className).toContain('@[40rem]:grid-cols-[5.5rem_minmax(0,1fr)_auto_auto_7.5rem]');
+  it.each([360, 600])('fits the row to a %ipx list without suppressing its intrinsic width', (width) => {
+    const measure = vi.spyOn(HTMLUListElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, width, 100));
+    try {
+      const name = 'CheckoutInventorySyncOverTenMinutes';
+      render(<AlertList alerts={[{ ...alerts[3]!, name }]} now={now} />);
+      expect(screen.getByRole('list').className).not.toContain('@container');
+      const rule = screen.getByText(name);
+      const row = screen.getByText('firing for 12m').parentElement!;
+      if (width === 360) {
+        expect(rule.classList.contains('wrap-anywhere')).toBe(true);
+        expect(row.className).not.toContain('sm:grid-cols-');
+      } else {
+        expect(rule.className).toContain('sm:truncate');
+        expect(row.className).toContain('sm:grid-cols-[5.5rem_minmax(0,1fr)_auto_auto_7.5rem]');
+      }
+    } finally {
+      measure.mockRestore();
+    }
   });
 
   it('filters by state with aria-pressed toggles and shows the empty state', () => {

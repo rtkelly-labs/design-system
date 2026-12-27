@@ -2,6 +2,7 @@
 
 import { forwardRef, useMemo, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
+import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
 import { useRovingFocus } from '../hooks/useRovingFocus';
 import { cn, recipe } from '../lib/recipe';
 import { formatRangeDuration } from '../lib/timeRange';
@@ -72,6 +73,10 @@ const COUNT_TEXT: Partial<Record<AlertState, string>> = { firing: 'text-intent-d
 
 const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary';
 
+// Badge, trend, duration, gaps and padding take 356px. Leave the rest for
+// the rule and value. Actions can wrap independently of the five columns.
+const ROW_WIDTH = 500;
+
 const alertList = recipe({
   slots: {
     root: 'flex min-w-0 flex-col border-2 border-edge-default strong:border-edge-strong bg-surface-base font-sans tabular-nums text-sm text-content-primary',
@@ -82,23 +87,34 @@ const alertList = recipe({
       FOCUS,
     ),
     count: 'tabular-nums',
-    list: '@container flex flex-col',
-    row: 'flex min-w-0 items-stretch border-b border-edge-subtle last:border-b-0 @max-[40rem]:flex-col',
-    main: 'grid min-w-0 flex-1 grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 border-l-4 border-transparent px-3 py-2 text-left @[40rem]:grid-cols-[5.5rem_minmax(0,1fr)_auto_auto_7.5rem]',
+    list: 'flex flex-col',
+    row: 'flex min-w-0 flex-col items-stretch border-b border-edge-subtle last:border-b-0',
+    main: 'grid min-w-0 flex-1 grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 border-l-4 border-transparent px-3 py-2 text-left',
     state: 'justify-self-start',
     body: 'flex min-w-0 flex-col gap-0.5',
     title: 'flex min-w-0 flex-wrap items-baseline gap-x-2',
     severity: 'text-xs font-bold uppercase',
-    name: 'font-bold @max-[40rem]:wrap-anywhere @[40rem]:truncate',
+    name: 'font-bold wrap-anywhere',
     service: 'truncate text-xs text-content-muted',
     summary: 'truncate text-xs text-content-secondary',
-    value: 'col-start-2 text-xs tabular-nums text-content-secondary @max-[40rem]:wrap-anywhere @[40rem]:col-start-auto @[40rem]:text-right',
-    trend: 'hidden @[40rem]:block',
-    duration: 'col-start-2 text-xs tabular-nums text-content-muted @[40rem]:col-start-auto @[40rem]:text-right',
-    actions: 'flex shrink-0 items-center gap-2 px-3 @max-[40rem]:flex-wrap @max-[40rem]:pb-2',
+    value: 'col-start-2 text-xs tabular-nums text-content-secondary wrap-anywhere',
+    trend: 'hidden',
+    duration: 'col-start-2 text-xs tabular-nums text-content-muted',
+    actions: 'flex shrink-0 flex-wrap items-center gap-2 px-3 pb-2',
     empty: 'flex items-center gap-2 px-3 py-6 font-bold text-intent-success',
   },
   variants: {
+    wide: {
+      true: {
+        row: 'sm:flex-row sm:flex-wrap',
+        main: 'sm:basis-[500px] sm:grid-cols-[5.5rem_minmax(0,1fr)_auto_auto_7.5rem]',
+        name: 'sm:truncate',
+        value: 'sm:wrap-normal sm:col-start-auto sm:text-right',
+        trend: 'sm:block',
+        duration: 'sm:col-start-auto sm:text-right',
+        actions: 'sm:pb-0',
+      },
+    },
     selectable: { true: { main: cn('cursor-pointer transition-colors hover:bg-surface-sunken motion-reduce:transition-none', FOCUS) } },
     selected: { true: { main: 'border-accent-primary bg-surface-raised' } },
   },
@@ -207,7 +223,9 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
     setStateFilter(stateFilter.includes(state) ? stateFilter.filter((s) => s !== state) : [...stateFilter, state]);
   };
 
-  const styles = alertList();
+  // Inline-size containment would discard the rows' width in a flex item.
+  const [measureList, width] = useMeasuredWidth<HTMLUListElement>(ROW_WIDTH);
+  const styles = alertList({ wide: width >= ROW_WIDTH });
 
   const rowContent = (alert: Alert) => (
     <>
@@ -267,7 +285,7 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
           {emptyMessage}
         </p>
       ) : (
-        <ul aria-label={label} className={styles.list()}>
+        <ul ref={measureList} aria-label={label} className={styles.list()}>
           {rows.map((alert) => {
             const selected = selectable && alert.id === selectedId;
             const actions = renderActions?.(alert);

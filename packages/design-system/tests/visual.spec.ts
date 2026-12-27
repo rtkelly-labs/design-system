@@ -828,6 +828,7 @@ interface NarrowCase {
   required: string;
   minWidth: number;
   mayEllipsize?: string;
+  wideGrid?: string;
 }
 
 const NARROW_CASES: NarrowCase[] = [
@@ -837,6 +838,7 @@ const NARROW_CASES: NarrowCase[] = [
     width: 360,
     required: '[data-slot="alert-list-name"]',
     minWidth: 56,
+    wideGrid: '[data-slot="alert-list-item"] > :first-child',
     mayEllipsize: '[data-slot="alert-list-service"], [data-slot="alert-list-summary"]',
   },
 ];
@@ -849,8 +851,15 @@ test.describe('Narrow containers', () => {
       await page.goto(`/iframe.html?id=${entry.story}&viewMode=story`);
       await waitForStoryReady(page, entry.story);
       const root = page.locator(entry.root);
+      if (entry.wideGrid) {
+        // Shrink-to-fit parents must still see the child's intrinsic width.
+        await root.evaluate((el) => { el.style.width = 'fit-content'; });
+        await expect.poll(() => root.evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(500);
+        await root.evaluate((el) => { el.style.width = '600px'; });
+        await expect(root.locator(entry.wideGrid).first()).toHaveCSS('grid-template-columns', /^(\S+ ){4}\S+$/);
+      }
       if (!entry.phone) await root.evaluate((el, width) => { el.style.width = width + 'px'; }, entry.width);
-      const failures = await root.evaluate(async (el, { required, minWidth, mayEllipsize, width }) => {
+      await expect.poll(() => root.evaluate(async (el, { required, minWidth, mayEllipsize, width }) => {
         await document.fonts.ready;
         const issues: string[] = [];
         const bounds = el.getBoundingClientRect();
@@ -869,8 +878,7 @@ test.describe('Narrow containers', () => {
           }
         }
         return issues;
-      }, entry);
-      expect(failures).toEqual([]);
+      }, entry)).toEqual([]);
     });
   }
 });
