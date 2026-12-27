@@ -1,0 +1,19 @@
+{
+  "pr": "622",
+  "head": "907c3e871e86fe32fb80e1dbce32e8bb80002385",
+  "base": "144d3ac8f24e9d858c7f1133bcb3c9ca5e626c56",
+  "baseRef": "fix/calendar-events-readable",
+  "status": "rendered",
+  "total": 286,
+  "baseStatus": "rendered",
+  "changed": [
+    "saas-landing-mobile",
+    "blog-post-foundational",
+    "experimentsview-default",
+    "saas-landing-midnight",
+    "saas-landing-sketch"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
