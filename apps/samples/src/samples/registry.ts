@@ -117,6 +117,13 @@ export const SAMPLES: readonly SampleDef[] = [
     source: 'package',
   },
   {
+    slug: 'landing-verdict',
+    group: 'pages',
+    title: 'Verdict landing page',
+    lede: 'A landing page that opens on a result, not a promise: one number at poster size, in a face kept for statements.',
+    source: 'local',
+  },
+  {
     slug: 'observability',
     group: 'pages',
     title: 'Observability console',
