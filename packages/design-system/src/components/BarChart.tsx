@@ -138,7 +138,8 @@ function BarChartCanvas({
   const signed = minValue < 0;
   // Without negatives the scale never tops out below 1, so a row of zeros still has an axis.
   const maxValue = Math.max(signed ? 0 : 1, ...values);
-  const labelRoom = signed && showValues ? NEGATIVE_LABEL_ROOM[orientation] : 0;
+  // At most half the plot: more would turn the scale round, and draw negative bars upwards.
+  const labelRoom = signed && showValues ? Math.min(NEGATIVE_LABEL_ROOM[orientation], (isHorizontal ? xMax : yMax) / 2) : 0;
 
   const categoryScale = scaleBand<string>({
     domain: data.map((d) => d.label),
