@@ -31,11 +31,11 @@ const failures = results.filter((r) => !r.passes);
 // Every combination of settings a reader can choose, held to the same floors, and
 // each colour set seen through the vision it is for (ADR 0018).
 const readerFailures = [undefined, ...READER_COLOR_SETS].flatMap((colors) =>
-  [undefined, 'more'].flatMap((contrast) =>
+  [undefined, 'high'].flatMap((contrast) =>
     colors || contrast
       ? auditContrast(readerLadder(LEVELS, { colors, contrast }), floor)
         .filter((r) => !r.passes)
-        .map((r) => ({ ...r, setting: [colors, contrast && 'more contrast'].filter(Boolean).join(' + ') }))
+        .map((r) => ({ ...r, setting: [colors, contrast && 'high contrast'].filter(Boolean).join(' + ') }))
       : [],
   ),
 );
@@ -122,7 +122,7 @@ if (readerFailures.length > 0 || readerColorFailures.length > 0) {
   console.error('Reader settings check failed:\n');
   for (const r of readerFailures) console.error(`  ${r.level.padEnd(9)} ${r.setting}: ${fmt(r)}`);
   for (const r of readerColorFailures) console.error(`  ${r.level.padEnd(9)} ${r.set} ${r.what}: ${r.detail}`);
-  console.error('\nEach set is READER_COLORS in src/theme/levels.ts; contrast is applyMoreContrast in src/theme/preferences.ts.');
+  console.error('\nEach set is READER_COLORS in src/theme/levels.ts; contrast is applyHighContrast in src/theme/preferences.ts.');
   process.exit(1);
 }
 

@@ -23,9 +23,8 @@ chooses it in the page's settings, and each choice is designed and measured like
 | Setting | Choices | What it changes |
 |---|---|---|
 | Colours | Standard, Red-green, Blue-yellow, No colour | code, diffs, and dashes on chart lines |
-| Contrast | System, Standard, More | lines and small text step up |
+| Contrast | System, Standard, High | every surface is pure white or black, and lines are the ink |
 | Motion | System, Full, Reduced | what `motion-reduce:` already answers, and motion drawn by a script |
-| Links | Standard, Underlined | links in running text |
 
 1. **By default nothing is on.** A setting is a `data-a11y-*` attribute on the document, present
    only while it is chosen. The one thing followed without asking is the system's own request for
@@ -41,11 +40,16 @@ chooses it in the page's settings, and each choice is designed and measured like
    can help that reader.
 5. **`check:contrast` measures every combination** against the floors a Level clears, and each
    colour set through a simulation of the vision it is for.
-6. **The settings are offered wherever there is an `A11yProvider`.** `IndexShell` and `DocsHeader`
-   show them with nothing to pass. Elsewhere, place an `A11yMenu`.
+6. **High contrast is one ground and one ink.** Lines hold the layout, so a state that only a
+   surface showed is outlined. Dividers stay quieter than outlines. Diff tints and filled statuses
+   stay, because they carry meaning.
+7. **The settings are offered wherever there is an `A11yProvider`.** `IndexShell` and `DocsHeader`
+   show them with nothing to pass. Elsewhere, place an `A11yMenu`. A page offers them once, so an
+   `IndexShell` under a `DocsHeader` takes `accessibility={false}`.
 
 ## Consequences
 
+- There is no setting for links. Links in running text are always underlined, so it changed nothing.
 - The standard code colours are violet, green, orange, blue and pink on both Levels.
 - Statuses do not change with the colour setting, because each has a word and a shape.
 - Choices are kept on the device. `A11yProvider` takes a `storage` to keep them with an account.

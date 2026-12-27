@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { prefersReducedMotion, watchReducedMotion } from '../lib/reducedMotion';
-import { LEVELS } from '../theme/levels';
+import { FIXED_COLOURS } from '../theme/levels';
 import { A11ySettings } from './A11ySettings';
 import { A11yProvider, useA11y } from './A11yProvider';
 import {
@@ -23,7 +23,7 @@ import type { A11yState } from './a11yInitScript';
 const root = document.documentElement;
 const applied = () => Object.fromEntries(A11Y_SETTINGS.map((setting) => [setting, root.getAttribute(a11yAttribute(setting))]));
 const clear = () => A11Y_SETTINGS.forEach((setting) => root.removeAttribute(a11yAttribute(setting)));
-const NOTHING = { colors: null, contrast: null, motion: null, links: null };
+const NOTHING = { colors: null, contrast: null, motion: null };
 
 /** Node ships an experimental `localStorage` that shadows jsdom's; `test-setup.ts` restores the original. */
 function memoryStorage() {
@@ -69,7 +69,7 @@ describe('getA11yInitScript', () => {
   it('follows a system that asks for more contrast, unless the reader said standard', () => {
     system(MORE);
     runScript();
-    expect(applied().contrast).toBe('more');
+    expect(applied().contrast).toBe('high');
     clear();
     store({ contrast: 'standard' });
     runScript();
@@ -81,16 +81,15 @@ describe('getA11yInitScript', () => {
       system(...asks);
       for (const colors of A11Y_CHOICES.colors)
         for (const contrast of A11Y_CHOICES.contrast)
-          for (const motion of A11Y_CHOICES.motion)
-            for (const links of A11Y_CHOICES.links) {
-              clear();
-              const state: A11yState = { colors, contrast, motion, links };
-              store(state);
-              runScript();
-              expect(applied()).toEqual(
-                Object.fromEntries(A11Y_SETTINGS.map((s) => [s, resolveA11yAttribute(s, state[s], asks.length > 0)])),
-              );
-            }
+          for (const motion of A11Y_CHOICES.motion) {
+            clear();
+            const state: A11yState = { colors, contrast, motion };
+            store(state);
+            runScript();
+            expect(applied()).toEqual(
+              Object.fromEntries(A11Y_SETTINGS.map((s) => [s, resolveA11yAttribute(s, state[s], asks.length > 0)])),
+            );
+          }
     }
   });
 
@@ -105,7 +104,7 @@ describe('getA11yInitScript', () => {
     Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new Error('blocked'); } });
     system(MORE);
     expect(runScript).not.toThrow();
-    expect(applied().contrast).toBe('more');
+    expect(applied().contrast).toBe('high');
     memoryStorage();
   });
 });
@@ -133,32 +132,32 @@ describe('A11yProvider and A11ySettings', () => {
   });
 
   it('reads what was kept, and writes nothing with persist off', () => {
-    store({ links: 'underlined' });
+    store({ motion: 'reduced' });
     const { unmount } = render(<A11yProvider><A11ySettings /></A11yProvider>);
-    expect(applied().links).toBe('underlined');
+    expect(applied().motion).toBe('reduced');
     unmount();
     // It takes its attributes with it, so nothing is left for the next page.
     expect(applied()).toEqual(NOTHING);
     render(<A11yProvider persist={false}><A11ySettings /></A11yProvider>);
     expect(applied()).toEqual(NOTHING);
-    pick('Links', 'Underlined');
-    pick('Links', 'Standard');
-    expect(JSON.parse(window.localStorage.getItem(A11Y_STORAGE_KEY)!)).toEqual({ links: 'underlined' });
+    pick('Motion', 'Full');
+    pick('Motion', 'System');
+    expect(JSON.parse(window.localStorage.getItem(A11Y_STORAGE_KEY)!)).toEqual({ motion: 'reduced' });
   });
 
   it('keeps choices with a store of your own', () => {
     const write = vi.fn();
     render(<A11yProvider storage={{ read: () => ({ colors: 'blue-yellow' }), write }}><A11ySettings /></A11yProvider>);
     expect(applied().colors).toBe('blue-yellow');
-    pick('Contrast', 'More');
-    expect(write).toHaveBeenCalledWith({ ...A11Y_DEFAULT, colors: 'blue-yellow', contrast: 'more' });
+    pick('Contrast', 'High');
+    expect(write).toHaveBeenCalledWith({ ...A11Y_DEFAULT, colors: 'blue-yellow', contrast: 'high' });
   });
 
   it('answers a system that starts asking for more contrast', () => {
     const change = system();
     render(<A11yProvider><span /></A11yProvider>);
     act(() => change(MORE));
-    expect(applied().contrast).toBe('more');
+    expect(applied().contrast).toBe('high');
   });
 
   it('renders the default on the server, whatever is stored', () => {
@@ -206,17 +205,17 @@ describe('the generated stylesheet', () => {
   it('keeps a slate value off a paper page', () => {
     // `:root[…]` alone also matches a paper document, and slate changes tokens paper does not.
     const style = document.createElement('style');
-    style.textContent = [...css.matchAll(/^:root\[data-a11y-contrast="more"\][^{]*\{[^}]*\}/gm)].map(([rule]) => rule).join('\n');
+    style.textContent = [...css.matchAll(/^:root\[data-a11y-contrast="high"\][^{]*\{[^}]*\}/gm)].map(([rule]) => rule).join('\n');
     document.head.append(style);
-    root.setAttribute('data-a11y-contrast', 'more');
+    root.setAttribute('data-a11y-contrast', 'high');
     const strong = () => getComputedStyle(root).getPropertyValue('--ds-border-strong').trim();
     const before = root.getAttribute('data-theme');
     root.setAttribute('data-theme', 'midnight');
-    expect(strong()).toBe(LEVELS.midnight.text.primary);
+    expect(strong()).toBe(FIXED_COLOURS.white);
     root.setAttribute('data-theme', 'sketch');
     expect(strong()).toBe('');
     root.removeAttribute('data-theme');
-    expect(strong()).toBe(LEVELS.midnight.text.primary);
+    expect(strong()).toBe(FIXED_COLOURS.white);
     if (before !== null) root.setAttribute('data-theme', before);
     style.remove();
   });

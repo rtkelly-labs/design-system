@@ -18,16 +18,22 @@ describe('where the settings are offered', () => {
     expect(screen.getByRole('button', { name: 'Accessibility Standard' })).toBeTruthy();
   });
 
+  it('is left out of an index whose page offers it already', () => {
+    render(<A11yProvider persist={false}><IndexShell label="Menu" groups={[]} defaultOpen shortcut={false} accessibility={false}>page</IndexShell></A11yProvider>);
+    expect(screen.queryByRole('button', { name: /Accessibility/ })).toBeNull();
+    expect(document.querySelector('[data-slot="index-shell-bar"], [data-slot="index-shell-options"]')).toBeNull();
+  });
+
   it('opens from its button', async () => {
     render(<A11yProvider persist={false}><A11yMenu /></A11yProvider>);
     fireEvent.click(screen.getByRole('button', { name: 'Accessibility' }));
     expect(await screen.findByRole('dialog', { name: 'Accessibility' })).toBeTruthy();
-    expect(screen.getAllByRole('radiogroup')).toHaveLength(4);
+    expect(screen.getAllByRole('radiogroup')).toHaveLength(3);
   });
 
   it('says what was changed', () => {
     expect(describeA11y(A11Y_DEFAULT)).toBe('Standard');
-    expect(describeA11y({ ...A11Y_DEFAULT, contrast: 'more' })).toBe('More contrast');
-    expect(describeA11y({ ...A11Y_DEFAULT, contrast: 'more', links: 'underlined' })).toBe('2 changed');
+    expect(describeA11y({ ...A11Y_DEFAULT, contrast: 'high' })).toBe('High contrast');
+    expect(describeA11y({ ...A11Y_DEFAULT, contrast: 'high', motion: 'reduced' })).toBe('2 changed');
   });
 });

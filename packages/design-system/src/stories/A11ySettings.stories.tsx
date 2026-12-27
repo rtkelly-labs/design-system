@@ -25,7 +25,7 @@ type Story = StoryObj<typeof A11ySettings>;
 export const Default: Story = {};
 
 /** With something chosen, the button that goes back to standard is live. */
-export const Changed: Story = { render: withChoices({ colors: 'red-green', links: 'underlined' }) };
+export const Changed: Story = { render: withChoices({ colors: 'red-green', contrast: 'high' }) };
 
 /** What the colour setting is for. With no colour, keywords are bold and types italic; try the other sets on the same lines. */
 export const OnCode: Story = {

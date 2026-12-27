@@ -14,7 +14,7 @@ const iconOf = (path: string) => (path.endsWith('.json') ? BracesIcon : path.end
 /** The column beside the code: one thing at a time, chosen from the rail. */
 export function SideBar({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
   return (
-    <aside aria-label={label} className={cn('isolate flex h-full flex-col overflow-y-auto bg-surface-sunken print:hidden', className)}>
+    <aside aria-label={label} className={cn('isolate flex h-full flex-col overflow-y-auto bg-surface-base print:hidden', className)}>
       <h2 className="m-0 px-4 pt-3 pb-2 font-sans text-sm font-semibold text-content-primary">{label}</h2>
       {children}
     </aside>

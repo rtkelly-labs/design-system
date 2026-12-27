@@ -45,15 +45,15 @@ import type { Command, Decoration, DecorationKind, TokenKind, TreeEntry } from '
 
 /* ── colour, by role ─────────────────────────────────────────────────────── */
 
-/** Syntax colour. Four hue-bearing roles are the whole vocabulary: the ladder has no `syntax` group. */
+/** Syntax colour: the package's code roles. */
 const SYNTAX: Record<TokenKind, string> = {
-  keyword: 'text-accent-tertiary',
-  string: 'text-intent-success',
-  number: 'text-intent-warning',
-  comment: 'text-content-muted italic',
-  function: 'text-accent-primary',
-  type: 'text-content-primary font-bold',
-  punct: 'text-content-secondary',
+  keyword: 'text-syntax-keyword',
+  string: 'text-syntax-string',
+  number: 'text-syntax-constant',
+  comment: 'text-syntax-comment italic',
+  function: 'text-syntax-function',
+  type: 'text-syntax-type',
+  punct: 'text-syntax-punctuation',
   plain: 'text-content-primary',
 };
 
@@ -181,7 +181,7 @@ function CodeLine({
 function Minimap({ source, currentLine }: { source: string; currentLine: number }) {
   const rows = source.split('\n');
   return (
-    <div aria-hidden="true" className="hidden w-20 shrink-0 select-none overflow-hidden border-l-2 border-edge-subtle bg-surface-sunken py-2 lg:block print:hidden">
+    <div aria-hidden="true" className="hidden w-20 shrink-0 select-none overflow-hidden border-l-2 border-edge-subtle bg-code-ground py-2 lg:block print:hidden">
       {rows.map((row, i) => (
         <div key={i} className={`flex h-[3px] items-center pl-2 ${i + 1 === currentLine ? 'bg-accent-primary/20' : ''}`}>
           {tokenizeLine(row).map((t, j) => (
@@ -220,7 +220,7 @@ function EditorPane({ file, wrap, findOn }: { file: 'paginate.ts' | 'math.ts'; w
   const current = file === 'paginate.ts' ? 13 : 3;
 
   return (
-    <div className="flex min-h-0 flex-1 bg-surface-sunken print:block">
+    <div className="flex min-h-0 flex-1 bg-code-ground print:block">
       <div
         role="region"
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be focusable (axe scrollable-region-focusable)
@@ -243,7 +243,7 @@ function EditorPane({ file, wrap, findOn }: { file: 'paginate.ts' | 'math.ts'; w
 
 function DiffPane() {
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-auto bg-surface-sunken">
+    <div className="flex min-h-0 flex-1 flex-col overflow-auto bg-code-ground">
       <div
         role="region"
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be focusable (axe scrollable-region-focusable)

@@ -77,7 +77,7 @@ const logViewer = recipe({
       true: { header: 'grid-cols-[1rem_19ch_4.5rem_8rem_minmax(0,1fr)]', summary: 'grid-cols-[1rem_19ch_4.5rem_8rem_minmax(0,1fr)]' },
       false: { header: 'grid-cols-[1rem_19ch_4.5rem_minmax(0,1fr)]', summary: 'grid-cols-[1rem_19ch_4.5rem_minmax(0,1fr)]' },
     },
-    cursor: { true: { row: 'border-l-accent-primary bg-surface-raised' } },
+    cursor: { true: { row: 'border-l-accent-primary bg-surface-raised high-contrast:outline-2 high-contrast:-outline-offset-2 high-contrast:outline-edge-strong' } },
     expanded: { true: { row: 'bg-surface-raised' } },
   },
 });

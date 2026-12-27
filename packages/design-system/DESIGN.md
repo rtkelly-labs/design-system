@@ -147,7 +147,9 @@ The aliases are the same on every Level. `intent.info` is `accent.primary`, `del
 The colours above are the standard ones, chosen for how they read. A reader who cannot tell
 some of them apart picks a set in the page's settings: `red-green`, `blue-yellow` or `none`.
 A set changes code and diffs, where colour does the telling apart, and with any set on, chart
-lines take dashes. Statuses stay as they are, because each has a word and a shape. Do not tone
+lines take dashes. Statuses stay as they are, because each has a word and a shape. High contrast is a setting too: every
+surface is pure white or black and lines are the ink, so a state shown only by a surface needs an
+outline (`high-contrast:`). Do not tone
 down a standard colour for a reader who has a set. See
 [ADR 0018](./docs/adr/0018-accessibility-is-the-readers-choice.md).
 
@@ -220,7 +222,8 @@ Four grounds per theme, each answering a different question. Not decoration.
 
 A code block has a ground of its own, `codeGround`: recessed on `midnight`, where it is the
 `sunken` slate, and a white sheet on `sketch`, where the pens read clearest. The prose around it
-stays on the page.
+stays on the page. It is one rule everywhere: a code block, an editor and the lines of a diff all sit
+on `codeGround`.
 
 Two things that are not obvious:
 

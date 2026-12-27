@@ -8,12 +8,11 @@
  */
 import type { ReaderColorSet } from '../theme/levels';
 
-/** The four settings, and what each can be set to, in the order they are offered. The first is what it is until a reader chooses. */
+/** The settings, and what each can be set to, in the order they are offered. The first is what it is until a reader chooses. */
 export const A11Y_CHOICES = {
   colors: ['standard', 'red-green', 'blue-yellow', 'none'],
-  contrast: ['system', 'standard', 'more'],
+  contrast: ['system', 'standard', 'high'],
   motion: ['system', 'full', 'reduced'],
-  links: ['standard', 'underlined'],
 } as const satisfies { colors: readonly ('standard' | ReaderColorSet)[] } & Record<string, readonly string[]>;
 
 export type A11ySetting = keyof typeof A11Y_CHOICES;
@@ -24,7 +23,7 @@ export type A11yState = { readonly [S in A11ySetting]: (typeof A11Y_CHOICES)[S][
 export const A11Y_SETTINGS = Object.keys(A11Y_CHOICES) as readonly A11ySetting[];
 
 /** Nothing chosen: the standard design, and the system's own requests for contrast and motion. */
-export const A11Y_DEFAULT: A11yState = { colors: 'standard', contrast: 'system', motion: 'system', links: 'standard' };
+export const A11Y_DEFAULT: A11yState = { colors: 'standard', contrast: 'system', motion: 'system' };
 
 /** Where the choices are kept, as one JSON object. */
 export const A11Y_STORAGE_KEY = 'ds-a11y';
@@ -61,10 +60,10 @@ export function serialiseA11yState(state: A11yState): string | null {
 /**
  * What goes on the document: the choice itself, and nothing at all for
  * `standard` or `system`, so the default page carries no attribute. The one
- * exception is a system that asks for more contrast, which gets it.
+ * exception is a system that asks for more contrast, which gets `high`.
  */
 export function resolveA11yAttribute(setting: A11ySetting, choice: string, systemContrastMore: boolean): string | null {
-  if (choice === 'system') return setting === 'contrast' && systemContrastMore ? 'more' : null;
+  if (choice === 'system') return setting === 'contrast' && systemContrastMore ? 'high' : null;
   return choice === 'standard' ? null : choice;
 }
 
@@ -77,5 +76,5 @@ export function resolveA11yAttribute(setting: A11ySetting, choice: string, syste
  * ```
  */
 export function getA11yInitScript(): string {
-  return `(function(){try{var c=${JSON.stringify(A11Y_CHOICES)},s={};try{s=JSON.parse(localStorage.getItem(${JSON.stringify(A11Y_STORAGE_KEY)})||"{}")||{}}catch(e){}for(var k in c){var v=c[k].indexOf(s[k])===-1?c[k][0]:s[k];if(v==="system")v=k==="contrast"&&window.matchMedia&&window.matchMedia(${JSON.stringify(CONTRAST_MORE_QUERY)}).matches?"more":null;if(v&&v!=="standard")document.documentElement.setAttribute("data-a11y-"+k,v)}}catch(e){}})();`;
+  return `(function(){try{var c=${JSON.stringify(A11Y_CHOICES)},s={};try{s=JSON.parse(localStorage.getItem(${JSON.stringify(A11Y_STORAGE_KEY)})||"{}")||{}}catch(e){}for(var k in c){var v=c[k].indexOf(s[k])===-1?c[k][0]:s[k];if(v==="system")v=k==="contrast"&&window.matchMedia&&window.matchMedia(${JSON.stringify(CONTRAST_MORE_QUERY)}).matches?"high":null;if(v&&v!=="standard")document.documentElement.setAttribute("data-a11y-"+k,v)}}catch(e){}})();`;
 }

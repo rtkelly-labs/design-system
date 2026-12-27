@@ -68,7 +68,8 @@
 /* The reader's settings, as variants (ADR 0018). `motion-reduce:` is Tailwind's
  * own, answered by the page's setting as well as the system's: `reduced` asks
  * for it with the system silent, and `full` declines it. `reader-colors:` is
- * for what colour alone was telling apart, while any reader colour set is on. */
+ * for what colour alone was telling apart, while any reader colour set is on, and
+ * `high-contrast:` for what one surface against another was. */
 @custom-variant motion-reduce {
   @media (prefers-reduced-motion: reduce) {
     &:where(:root:not([data-a11y-motion="full"]), :root:not([data-a11y-motion="full"]) *) {
@@ -80,6 +81,7 @@
   }
 }
 @custom-variant reader-colors (&:where(:root[data-a11y-colors] *));
+@custom-variant high-contrast (&:where(:root[data-a11y-contrast="high"] *));
 
 /* ==========================================================================
    Utility surface
@@ -997,34 +999,60 @@
 }
 
 /* Contrast. After the colours, so the two can be on together. */
-:root[data-a11y-contrast="more"]:not([data-theme]),
-[data-a11y-contrast="more"][data-theme="midnight"],
-[data-a11y-contrast="more"] [data-theme="midnight"] {
+:root[data-a11y-contrast="high"]:not([data-theme]),
+[data-a11y-contrast="high"][data-theme="midnight"],
+[data-a11y-contrast="high"] [data-theme="midnight"] {
+  --ds-surface-base: #000000;
+  --ds-surface-raised: #000000;
+  --ds-surface-sunken: #000000;
+  --ds-surface-overlay: rgba(0, 0, 0, 0.8);
+  --ds-text-primary: #ffffff;
+  --ds-text-secondary: #ffffff;
   --ds-text-muted: #b9b9bf;
-  --ds-border-strong: #e4e4e7;
-  --ds-border-default: #b9b9bf;
+  --ds-text-inverse: #000000;
+  --ds-border-strong: #ffffff;
+  --ds-border-default: #ffffff;
   --ds-border-subtle: #737e84;
   --ds-accent-quiet: #b9b9bf;
+  --ds-delta-ground-hunk: #000000;
   --ds-syntax-comment: #b9b9bf;
+  --ds-code-ground: #000000;
 }
 
-[data-a11y-contrast="more"][data-theme="sketch"],
-[data-a11y-contrast="more"] [data-theme="sketch"] {
+[data-a11y-contrast="high"][data-theme="sketch"],
+[data-a11y-contrast="high"] [data-theme="sketch"] {
+  --ds-surface-base: #ffffff;
+  --ds-surface-sunken: #ffffff;
+  --ds-surface-overlay: rgba(0, 0, 0, 0.8);
+  --ds-text-primary: #000000;
+  --ds-text-secondary: #000000;
   --ds-text-muted: #33373f;
-  --ds-border-default: #33373f;
+  --ds-text-inverse: #ffffff;
+  --ds-border-strong: #000000;
+  --ds-border-default: #000000;
   --ds-border-subtle: #8f8672;
   --ds-accent-quiet: #33373f;
+  --ds-delta-ground-hunk: #ffffff;
   --ds-syntax-comment: #33373f;
+}
+
+/* In high contrast every surface is the same colour, so a state shown by a
+ * utility such as `hover:bg-surface-raised` is outlined instead. One that a
+ * component decides for itself uses the `high-contrast:` variant. */
+[data-a11y-contrast="high"] :is(
+  [class*="hover:bg-surface-"]:hover:not(:focus-visible, :disabled, [aria-disabled="true"]),
+  [class*="[highlighted]:bg-surface-"][data-highlighted],
+  [class*="aria-selected:bg-surface-"][aria-selected="true"]:not(:focus-visible),
+  [class*="aria-pressed:bg-surface-"][aria-pressed="true"]:not(:focus-visible),
+  [class*="[current=page]:bg-surface-"][aria-current="page"]:not(:focus-visible)
+) {
+  outline: 2px solid var(--ds-border-strong);
+  outline-offset: -2px;
 }
 
 /* Motion is `motion-reduce:`, above. This is the one movement no class asks for. */
 :root[data-a11y-motion="reduced"] {
   scroll-behavior: auto;
-}
-
-/* Links in running text. A link in a menu or a button is already plain. */
-:root[data-a11y-links="underlined"] :is(.prose, p, dd, td, blockquote, figcaption) a:not(nav *, [data-slot="button"], .not-prose *) {
-  text-decoration-line: underline;
 }
 
 /* Native form controls, scrollbars and the caret follow `color-scheme`, which

@@ -20,7 +20,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { LEVELS, THEME_LEVELS, FIXED_COLOURS, INK_WEIGHT, READER_COLOR_SETS } from '../src/theme/levels.ts';
-import { applyMoreContrast, applyReaderColors } from '../src/theme/preferences.ts';
+import { applyHighContrast, applyReaderColors } from '../src/theme/preferences.ts';
 import { CONTROL_SIZE_ATTRIBUTE, CSS_MEDIUM, LOOPS, LOOP_KEYFRAMES, MEDIA_DEFINITIONS } from '../src/theme/media.ts';
 import { FACE_SETTING, STRENGTH_SETTING, TYPE_ROLES, TYPE_SETS, TYPE_SET_ATTRIBUTE, WORD_SPACE } from '../src/theme/type.ts';
 
@@ -596,16 +596,25 @@ ${READER_COLOR_SETS.map((set) => blocks(`[data-a11y-colors="${set}"]`, (level, d
 }
 
 /* Contrast. After the colours, so the two can be on together. */
-${blocks('[data-a11y-contrast="more"]', (_, def) => applyMoreContrast(def))}
+${blocks('[data-a11y-contrast="high"]', (_, def) => applyHighContrast(def))}
+
+/* In high contrast every surface is the same colour, so a state shown by a
+ * utility such as \`hover:bg-surface-raised\` is outlined instead. One that a
+ * component decides for itself uses the \`high-contrast:\` variant. */
+[data-a11y-contrast="high"] :is(
+  [class*="hover:bg-surface-"]:hover:not(:focus-visible, :disabled, [aria-disabled="true"]),
+  [class*="[highlighted]:bg-surface-"][data-highlighted],
+  [class*="aria-selected:bg-surface-"][aria-selected="true"]:not(:focus-visible),
+  [class*="aria-pressed:bg-surface-"][aria-pressed="true"]:not(:focus-visible),
+  [class*="[current=page]:bg-surface-"][aria-current="page"]:not(:focus-visible)
+) {
+  outline: 2px solid var(--ds-border-strong);
+  outline-offset: -2px;
+}
 
 /* Motion is \`motion-reduce:\`, above. This is the one movement no class asks for. */
 :root[data-a11y-motion="reduced"] {
   scroll-behavior: auto;
-}
-
-/* Links in running text. A link in a menu or a button is already plain. */
-:root[data-a11y-links="underlined"] :is(.prose, p, dd, td, blockquote, figcaption) a:not(nav *, [data-slot="button"], .not-prose *) {
-  text-decoration-line: underline;
 }
 `;
 }
@@ -675,7 +684,8 @@ ${['strong', 'quiet'].map((weight) => `@custom-variant ${weight} (${weightVarian
 /* The reader's settings, as variants (ADR 0018). \`motion-reduce:\` is Tailwind's
  * own, answered by the page's setting as well as the system's: \`reduced\` asks
  * for it with the system silent, and \`full\` declines it. \`reader-colors:\` is
- * for what colour alone was telling apart, while any reader colour set is on. */
+ * for what colour alone was telling apart, while any reader colour set is on, and
+ * \`high-contrast:\` for what one surface against another was. */
 @custom-variant motion-reduce {
   @media (prefers-reduced-motion: reduce) {
     &:where(:root:not([data-a11y-motion="full"]), :root:not([data-a11y-motion="full"]) *) {
@@ -686,7 +696,8 @@ ${['strong', 'quiet'].map((weight) => `@custom-variant ${weight} (${weightVarian
     @slot;
   }
 }
-@custom-variant reader-colors (&:where(:root[data-a11y-colors] *));`);
+@custom-variant reader-colors (&:where(:root[data-a11y-colors] *));
+@custom-variant high-contrast (&:where(:root[data-a11y-contrast="high"] *));`);
 
   sections.push(`
 /* ==========================================================================

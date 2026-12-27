@@ -123,7 +123,7 @@ export function Surface({
                 'flex',
                 type,
                 // The sheet is the lightest surface on paper, so the line you are on is the page's own colour.
-                current && 'bg-surface-base',
+                current && 'bg-surface-base high-contrast:outline-2 high-contrast:-outline-offset-2 high-contrast:outline-edge-strong',
                 !writing && row.sign === 'added' && 'bg-delta-ground-added',
                 !writing && row.sign === 'removed' && 'bg-delta-ground-removed',
               )}

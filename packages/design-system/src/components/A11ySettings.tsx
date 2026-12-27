@@ -21,21 +21,15 @@ const WORDS: { readonly [S in A11ySetting]: { label: string; help: string; choic
   },
   contrast: {
     label: 'Contrast',
-    help: 'Stronger lines and small text.',
-    choices: { system: 'System', standard: 'Standard', more: 'More' },
-    alone: { standard: 'Standard contrast', more: 'More contrast' },
+    help: 'Pure black and white, with solid lines.',
+    choices: { system: 'System', standard: 'Standard', high: 'High' },
+    alone: { standard: 'Standard contrast', high: 'High contrast' },
   },
   motion: {
     label: 'Motion',
     help: 'Stops things sliding and fading.',
     choices: { system: 'System', full: 'Full', reduced: 'Reduced' },
     alone: { full: 'Full motion', reduced: 'Reduced motion' },
-  },
-  links: {
-    label: 'Links',
-    help: 'Underlines every link in text.',
-    choices: { standard: 'Standard', underlined: 'Underlined' },
-    alone: { underlined: 'Underlined links' },
   },
 };
 
@@ -54,6 +48,11 @@ export function describeA11y(state: A11yState): string {
 const settings = recipe({
   slots: {
     root: 'grid gap-4 font-sans text-base',
+    // On a phone four choices are two by two, so no name is broken over two lines.
+    row:
+      'flex-wrap justify-between text-base font-bold text-content-primary '
+      + 'max-sm:[&_[role=radio]]:whitespace-nowrap max-sm:[&_[role=radiogroup]:has(>[role=radio]:nth-of-type(4))]:grid '
+      + 'max-sm:[&_[role=radiogroup]:has(>[role=radio]:nth-of-type(4))]:grid-cols-2',
     help: 'm-0 mt-1 text-sm text-content-secondary',
   },
 });
@@ -64,7 +63,7 @@ export type A11ySettingsProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' 
 };
 
 /**
- * The reader's accessibility settings: colours, contrast, motion and links,
+ * The reader's accessibility settings: colours, contrast and motion,
  * each taking effect as it is chosen. Needs an `A11yProvider`.
  *
  * `IndexShell` and `DocsHeader` offer it already. Use it directly on a page of
@@ -84,7 +83,7 @@ export const A11ySettings = forwardRef<HTMLDivElement, A11ySettingsProps>(functi
               value={state[setting]}
               choices={A11Y_CHOICES[setting].map((value) => ({ value, label: (choices as Record<string, string>)[value]! }))}
               onValueChange={(next) => set(setting, next as A11yState[typeof setting])}
-              className="flex-wrap justify-between text-base font-bold text-content-primary"
+              className={styles.row()}
             />
             <p className={styles.help()}>{help}</p>
           </div>

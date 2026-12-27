@@ -8,7 +8,7 @@
  * the same gate that measures a Level measures it.
  */
 import type { SyntaxHueRef } from '../lib/theme.ts';
-import { READER_COLORS } from './levels.ts';
+import { FIXED_COLOURS, READER_COLORS } from './levels.ts';
 import type { LevelDefinition, ReaderColorSet, ThemeLevel } from './levels.ts';
 
 /** The colour a Hue reference stands for on a Level. `neutral` is whatever the Role falls back to. */
@@ -44,29 +44,39 @@ export function applyReaderColors(level: ThemeLevel, def: LevelDefinition, set: 
 }
 
 /**
- * A Level with more contrast. Every value is another the same Level already
- * declares: small text takes the tone above it, and each line steps up until
- * the outline of a control is drawn in the ink itself.
+ * DECISION (owner, 2026-12, ADR 0018): a Level in high contrast is ink on one
+ * ground. Every surface is pure white or pure black and the ink is the other,
+ * so lines hold the layout together instead of tones. A divider stays quieter
+ * than an outline, or a table and a chart's grid would be louder than what is
+ * in them. Diff tints and filled statuses stay, because they carry meaning.
+ *
+ * A state that only a surface showed is outlined instead: `readerSettings` in
+ * `scripts/build-tokens.mjs`, and the `high-contrast:` variant.
  */
-export function applyMoreContrast(def: LevelDefinition): LevelDefinition {
+export function applyHighContrast(def: LevelDefinition): LevelDefinition {
+  const { black, white } = FIXED_COLOURS;
+  const [ground, ink] = def.polarity === 'dark' ? [black, white] : [white, black];
   return {
     ...def,
-    text: { ...def.text, muted: def.text.secondary },
-    border: { strong: def.text.primary, default: def.text.secondary, subtle: def.border.default },
+    surface: { ...def.surface, base: ground, raised: ground, sunken: ground, overlay: 'rgba(0, 0, 0, 0.8)' },
+    codeGround: ground,
+    text: { primary: ink, secondary: ink, muted: def.text.secondary, inverse: ground },
+    border: { strong: ink, default: ink, subtle: def.border.default },
     accent: { ...def.accent, quiet: def.text.secondary },
     syntax: { ...def.syntax, comment: def.text.secondary },
+    deltaGround: { ...def.deltaGround, hunk: ground },
   };
 }
 
 /** The ladder as a reader with these settings sees it. */
 export function readerLadder(
   ladder: Readonly<Record<ThemeLevel, LevelDefinition>>,
-  { colors, contrast }: { colors?: ReaderColorSet; contrast?: 'more' },
+  { colors, contrast }: { colors?: ReaderColorSet; contrast?: 'high' },
 ): Record<ThemeLevel, LevelDefinition> {
   const out = {} as Record<ThemeLevel, LevelDefinition>;
   for (const level of Object.keys(ladder) as ThemeLevel[]) {
     const coloured = colors ? applyReaderColors(level, ladder[level], colors) : ladder[level];
-    out[level] = contrast ? applyMoreContrast(coloured) : coloured;
+    out[level] = contrast ? applyHighContrast(coloured) : coloured;
   }
   return out;
 }

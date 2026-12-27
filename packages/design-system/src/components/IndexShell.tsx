@@ -21,6 +21,7 @@ import { cn, recipe } from '../lib/recipe';
 import { shapeClass } from '../lib/shape';
 import { A11Y_PANEL, A11ySettings, a11yChanged, describeA11y } from './A11ySettings';
 import { useOptionalA11y } from './A11yProvider';
+import type { A11yContextValue } from './A11yProvider';
 import { SiteLink } from './LinkProvider';
 import { Menu, MenuRadioGroup, MenuRadioItem } from './Menu';
 import { Popover } from './Popover';
@@ -492,6 +493,12 @@ export interface IndexShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
    */
   footer?: 'bar' | 'corner';
   /**
+   * Offer the reader's accessibility settings in the footer, under an
+   * `A11yProvider`. On by default. Turn it off where the page already offers
+   * them, as `DocsHeader` does, so that they are in one place.
+   */
+  accessibility?: boolean;
+  /**
    * What every entry shows with its label. `['status']` by default; `[]` for
    * labels alone. One choice for the whole index, not one per entry: an entry
    * with nothing to show for a part leaves it empty.
@@ -558,13 +565,14 @@ const foot = recipe({
 interface FooterProps {
   settings: readonly IndexShellSetting[];
   facts: readonly IndexShellFact[];
+  /** The reader's settings, where they are offered here. */
+  a11y: A11yContextValue | undefined;
 }
 
 const chosen = ({ choices, value }: IndexShellSetting) => choices.find((choice) => choice.value === value)?.label ?? value;
 
-function FooterBar({ settings, facts, open, accent }: FooterProps & { open: boolean; accent: IndexShellAccent }) {
+function FooterBar({ settings, facts, a11y, open, accent }: FooterProps & { open: boolean; accent: IndexShellAccent }) {
   const styles = foot({ open, accent });
-  const a11y = useOptionalA11y();
   return (
     <div data-slot="index-shell-bar" className={styles.bar()}>
       {settings.map((setting) => (
@@ -631,9 +639,8 @@ function FooterBar({ settings, facts, open, accent }: FooterProps & { open: bool
   );
 }
 
-function FooterCorner({ settings, facts, always }: FooterProps & { always: boolean }) {
+function FooterCorner({ settings, facts, a11y, always }: FooterProps & { always: boolean }) {
   const styles = foot({ always });
-  const a11y = useOptionalA11y();
   const urgent = facts.filter((fact) => fact.intent === 'danger' || fact.intent === 'warning');
   return (
     <Popover
@@ -770,7 +777,7 @@ function Preview({ item, at, onStep }: PreviewProps) {
  * `settings` and `facts` are given once. With a wide screen and a mouse they
  * are a status bar; by touch, or with `footer="corner"`, one control in the
  * bottom left opens them all. Under an `A11yProvider` the reader's
- * accessibility settings are there too, with nothing to pass.
+ * accessibility settings are there too, unless `accessibility` is off.
  *
  * ## A section is stepped into
  *
@@ -812,6 +819,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     settings = [],
     facts = [],
     footer = 'bar',
+    accessibility = true,
     show = ['status'],
     renderDetail,
     searchPlaceholder = 'Go to…',
@@ -970,8 +978,9 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
       ? { ...group, items: group.items.filter((item) => matched.has(item.id) || innerOf(item).some((one) => matched.has(one.item.id))) }
       : group))
     .filter((group) => group.items.length > 0 || group.panel?.hasContent);
-  const hasA11y = useOptionalA11y() !== undefined;
-  const hasFooter = hasA11y || settings.length + facts.length > 0;
+  const reader = useOptionalA11y();
+  const a11y = accessibility ? reader : undefined;
+  const hasFooter = a11y !== undefined || settings.length + facts.length > 0;
 
   const foundState = (item: ShellPanelItem) => {
     if (!searching) return undefined;
@@ -1351,9 +1360,9 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         <p role="status" className={styles.status()}>
           {searching && matches.length === 0 ? `Nothing matches “${text.trim()}”.` : ''}
         </p>
-        {hasFooter && <FooterCorner settings={settings} facts={facts} always={footer === 'corner'} />}
+        {hasFooter && <FooterCorner settings={settings} facts={facts} a11y={a11y} always={footer === 'corner'} />}
       </div>
-      {hasFooter && footer === 'bar' && <FooterBar settings={settings} facts={facts} open={open} accent={accent} />}
+      {hasFooter && footer === 'bar' && <FooterBar settings={settings} facts={facts} a11y={a11y} open={open} accent={accent} />}
 
       <div ref={sheet} data-slot="index-shell-sheet" className={styles.sheet()}>
         <div aria-hidden="true" className={styles.edge()} />
