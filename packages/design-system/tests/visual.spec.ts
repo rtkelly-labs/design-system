@@ -339,6 +339,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-data-pipeline--detail', snapshot: 'pipeline-detail.png' },
   { id: 'components-data-pipeline--detail-horizontal', snapshot: 'pipeline-detail-horizontal.png' },
   { id: 'components-data-pipeline--nested', snapshot: 'pipeline-nested.png' },
+  { id: 'components-data-pipeline--skipped', snapshot: 'pipeline-skipped.png' },
   { id: 'components-data-pipeline--horizontal', snapshot: 'pipeline-horizontal.png' },
   { id: 'components-data-pipeline--horizontal-compact', snapshot: 'pipeline-horizontal-compact.png' },
   { id: 'components-data-timerangepicker--last-hour', snapshot: 'timerangepicker-last-hour.png' },

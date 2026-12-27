@@ -20,6 +20,13 @@ describe('Pipeline', () => {
     expect(linesOf(draw([stage('a', 'done'), stage('b', 'running'), stage('c', 'waiting')]))).toEqual(['reached', 'ahead']);
   });
 
+  it('says what was skipped, runs the line past it, and leaves it out of the count', () => {
+    render(<Pipeline density="compact" stages={[stage('a', 'done'), stage('Docs', 'skipped'), { ...stage('Test', 'running'), steps: [stage('s0', 'done'), stage('s1', 'skipped'), stage('s2', 'running')] }]} />);
+    expect(screen.getByText('Skipped')).not.toBeNull();
+    expect(linesOf(document)).toEqual(['reached', 'reached']);
+    expect(screen.queryByText('1/2')).not.toBeNull();
+  });
+
   it('carries a block on one branch past the join, and leaves the other branches as they are', () => {
     const container = draw([stage('a', 'done'), { id: 'f', branches: [branch('x', 'done', 'done'), branch('y', 'blocked', 'waiting')] }, stage('b', 'waiting'), stage('c', 'waiting')]);
     const [x, y] = container.querySelectorAll('[data-slot="pipeline-branch"]');

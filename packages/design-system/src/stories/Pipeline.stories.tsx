@@ -125,6 +125,25 @@ export const Horizontal: Story = { args: { ...Fork.args, orientation: 'horizonta
 /** Seven stops is the most that lie down, and a stage drawn with its steps counts as two. At compact density each keeps to its title, and the rest is in a preview. */
 export const HorizontalCompact: Story = { args: { ...Compact.args, orientation: 'horizontal' } };
 
+/** Left out on purpose: a dash and the word, and the line runs past. A skipped branch does not hold up the join. */
+export const Skipped: Story = {
+  args: {
+    label: 'Checks',
+    stages: [
+      { id: 'install', title: 'Install', state: 'done' },
+      { id: 'pictures', title: 'Compare pictures', state: 'skipped', content: 'Nothing that draws has changed.' },
+      {
+        id: 'checks',
+        branches: [
+          { id: 'code', title: 'Code', stages: [{ id: 'unit', title: 'Unit tests', state: 'done', steps: [{ id: 'fast', title: 'Fast', state: 'done' }, { id: 'slow', title: 'Slow', state: 'skipped' }] }] },
+          { id: 'docs', title: 'Docs', stages: [{ id: 'links', title: 'Check links', state: 'skipped' }] },
+        ],
+      },
+      { id: 'publish', title: 'Publish', state: 'running' },
+    ],
+  },
+};
+
 /** The same props in a 320px column: without the room, it stands up again. */
 export const HorizontalNarrow: Story = { ...Narrow, args: { ...Fork.args, orientation: 'horizontal' } };
 

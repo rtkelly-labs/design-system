@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
-/** Where one part of a pipeline has got to. `blocked` is stopped and needs someone; `waiting` has not been reached. */
-export type PipelineState = 'done' | 'running' | 'blocked' | 'waiting';
+/** Where one part of a pipeline has got to. `blocked` is stopped and needs someone; `waiting` has not been reached; `skipped` was left out on purpose, and the line runs past it. */
+export type PipelineState = 'done' | 'running' | 'blocked' | 'waiting' | 'skipped';
 
 /**
  * One line of work inside a stage. It has no steps of its own: that is the limit on depth. For more,
@@ -52,8 +52,10 @@ export type PipelineLine = 'reached' | 'broken' | 'ahead';
 
 export const isPipelineFork = (item: PipelineItem): item is PipelineFork => 'branches' in item;
 
-/** One state for many parts: the worst news wins, and a mix of finished and unstarted is under way. */
-export function combineStates(states: readonly PipelineState[]): PipelineState {
+/** One state for many parts: the worst news wins, and a mix of finished and unstarted is under way. A skipped part has no say unless every part was. */
+export function combineStates(all: readonly PipelineState[]): PipelineState {
+  const states = all.filter((state) => state !== 'skipped');
+  if (all.length > 0 && states.length === 0) return 'skipped';
   if (states.includes('blocked')) return 'blocked';
   if (states.includes('running')) return 'running';
   if (states.every((state) => state === 'done')) return 'done';
@@ -74,9 +76,10 @@ export const itemStops = (item: PipelineItem, withSteps = true): number =>
     ? Math.max(1, ...item.branches.map((branch) => branch.stages.reduce((sum, stage) => sum + stageStops(stage, withSteps), 0)))
     : stageStops(item, withSteps);
 
-/** The line leaving a part. Nothing gets past a block, so every length after one is broken. */
+/** The line leaving a part. Nothing gets past a block, so every length after one is broken; a skipped part leaves the line as it came. */
 export function lineAfter(state: PipelineState, arriving: PipelineLine = 'reached'): PipelineLine {
   if (arriving === 'broken' || state === 'blocked') return 'broken';
+  if (state === 'skipped') return arriving;
   return state === 'done' ? 'reached' : 'ahead';
 }
 
@@ -96,7 +99,7 @@ export function foldSteps(steps: readonly PipelineStep[], limit: number): { show
 
 /** "5 done, 2 waiting": what a fold is hiding. */
 export function describeFold(folded: readonly PipelineStep[]): string {
-  return (['done', 'waiting'] as const)
+  return (['done', 'skipped', 'waiting'] as const)
     .map((state) => [folded.filter((step) => step.state === state).length, state] as const)
     .filter(([count]) => count > 0)
     .map(([count, state]) => `${count} ${state}`)

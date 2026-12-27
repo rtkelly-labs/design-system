@@ -1,7 +1,7 @@
 'use client';
 
 import { Popover as BasePopover } from '@base-ui/react/popover';
-import { Check, X } from 'lucide-react';
+import { Check, Minus, X } from 'lucide-react';
 import { forwardRef, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import {
   PIPELINE_MAX_ACROSS,
@@ -26,7 +26,7 @@ import { cn, recipe } from '../lib/recipe';
 import { floatingParts, floatingSurface } from './floatingSurface';
 import { usePortalThemeAttribute } from './portalTheme';
 
-const STATE_WORD: Record<PipelineState, string> = { done: 'Done', running: 'Running', blocked: 'Blocked', waiting: 'Waiting' };
+const STATE_WORD: Record<PipelineState, string> = { done: 'Done', running: 'Running', blocked: 'Blocked', waiting: 'Waiting', skipped: 'Skipped' };
 
 // Borders, not fills: a border keeps its style in forced colours and on paper, so a broken line is
 // still broken there. The three differ in weight and dash as well as colour.
@@ -93,6 +93,7 @@ const pipeline = recipe({
       running: { marker: 'border-accent-primary', stepMark: 'border-accent-primary', state: 'text-accent-primary' },
       blocked: { marker: 'border-intent-danger bg-intent-danger text-content-inverse', stepMark: 'border-intent-danger bg-intent-danger text-content-inverse', state: 'text-intent-danger' },
       waiting: { marker: 'border-dashed border-edge-default', stepMark: 'border-dashed border-edge-default', state: 'sr-only', title: 'text-content-secondary', stepTitle: 'text-content-secondary' },
+      skipped: { marker: 'border-edge-default text-content-muted', stepMark: 'border-edge-default text-content-muted', state: 'text-content-muted', title: 'text-content-secondary', stepTitle: 'text-content-secondary' },
     },
     /** One line a stage; what it would say is in a preview. */
     dense: {
@@ -185,6 +186,7 @@ function Marker({ state, dense, styles }: { state: PipelineState; dense: boolean
     <span aria-hidden="true" data-slot="pipeline-marker" className={styles.marker({ state, dense })}>
       {state === 'done' ? <Check size={dense ? 12 : 16} strokeWidth={3} /> : null}
       {state === 'blocked' ? <X size={dense ? 12 : 16} strokeWidth={3} /> : null}
+      {state === 'skipped' ? <Minus size={dense ? 12 : 16} strokeWidth={3} /> : null}
       {state === 'running' ? <span className={cn('border-4 border-accent-primary', dense ? 'size-1.5' : 'size-2.5')} /> : null}
     </span>
   );
@@ -201,6 +203,7 @@ function Step({ step, styles }: { step: PipelineStep; styles: Styles }) {
       <span aria-hidden="true" className={styles.stepMark({ state: step.state })}>
         {step.state === 'done' ? <Check size={10} strokeWidth={4} /> : null}
         {step.state === 'blocked' ? <X size={10} strokeWidth={4} /> : null}
+        {step.state === 'skipped' ? <Minus size={10} strokeWidth={4} /> : null}
       </span>
       {step.content === undefined ? (
         <span className={styles.stepTitle({ state: step.state })}>{title}</span>
@@ -299,7 +302,7 @@ function Stage({ stage, line, room, end, spread, stepLimit, dense, styles }: {
             {dense && more ? <Preview stage={stage} stepLimit={stepLimit} styles={styles} /> : stage.title}
           </span>
           {dense && stage.steps?.length ? (
-            <span className={styles.count()}>{stage.steps.filter((step) => step.state === 'done').length}/{stage.steps.length}</span>
+            <span className={styles.count()}>{stage.steps.filter((step) => step.state === 'done').length}/{stage.steps.filter((step) => step.state !== 'skipped').length}</span>
           ) : null}
           <span className={styles.state({ state: stage.state })}>{STATE_WORD[stage.state]}</span>
           {stage.detail === undefined ? null : <span className={styles.detail()}>{stage.detail}</span>}
@@ -411,7 +414,7 @@ export interface PipelineProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
  *
  * The line is worked out from the states and is never styled by hand. It is
  * solid as far as the work has got, broken from a `blocked` stage onwards, and
- * dotted where nothing has been reached. Each state also has its own marker
+ * dotted where nothing has been reached; it runs past a `skipped` stage unchanged. Each state also has its own marker
  * and a word, so none rests on colour.
  *
  * The shape is data, because the line cannot be drawn without knowing every

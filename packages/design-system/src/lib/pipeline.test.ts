@@ -12,6 +12,9 @@ describe('combineStates', () => {
     [['done', 'waiting'], 'running'],
     [['done', 'running', 'waiting'], 'running'],
     [['running', 'blocked', 'done'], 'blocked'],
+    [['done', 'skipped'], 'done'],
+    [['waiting', 'skipped'], 'waiting'],
+    [['skipped', 'skipped'], 'skipped'],
   ])('%j is %s', (states, expected) => expect(combineStates(states)).toBe(expected));
 
   it('gives a fork the worst state on any branch', () => {
@@ -25,6 +28,12 @@ describe('lineAfter', () => {
     expect(lineAfter('done')).toBe('reached');
     expect(lineAfter('running')).toBe('ahead');
     expect(lineAfter('waiting', 'ahead')).toBe('ahead');
+  });
+
+  it('runs past a skipped part as it came', () => {
+    expect(lineAfter('skipped', 'reached')).toBe('reached');
+    expect(lineAfter('skipped', 'ahead')).toBe('ahead');
+    expect(lineAfter('skipped', 'broken')).toBe('broken');
   });
 
   it('stays broken from a block onwards, whatever comes later says', () => {
