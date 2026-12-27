@@ -38,7 +38,7 @@
  * hold at the light end — `border-subtle` at 28% is a visible hairline on
  * black and invisible on paper. Literals also make the ladder *checkable*:
  * `pnpm check:contrast` can compute every text-on-surface ratio without a
- * browser — 300 pairs, 150 per Level, including every Hue against every
+ * browser — 386 pairs, 193 per Level, including every Hue against every
  * ground, which is what makes hand-tuned literals sustainable rather than
  * twenty times the manual review. Stated per Level deliberately: 440 was
  * written here in the commit that collapsed four Levels to two, so the total
@@ -47,7 +47,7 @@
  * The one exception is `surface.overlay`, which is a scrim and needs alpha.
  */
 
-import type { BorderTone, Delta, DeltaGround, Emphasis, FilledIntent, Hue, HueRef, Intent, Surface, TextTone } from '../lib/theme';
+import type { BorderTone, Delta, DeltaGround, Emphasis, FilledIntent, Hue, HueRef, Intent, Surface, Syntax, SyntaxHueRef, TextTone } from '../lib/theme';
 
 /**
  * The ladder, ordered from darkest to lightest. Order is meaningful: it is what
@@ -144,6 +144,12 @@ export interface LevelDefinition {
    * clear the text floor on each, which `check:contrast` asserts.
    */
   readonly deltaGround: Readonly<Record<DeltaGround, string>>;
+  /** Source code, by what each token is. See {@link Syntax}. */
+  readonly syntax: Readonly<Record<Syntax, string>>;
+  /** Which Hue each {@link Syntax} Role takes. */
+  readonly syntaxHue: Readonly<Record<Syntax, SyntaxHueRef>>;
+  /** What a code block is drawn on. Not a step of `surface`: it is recessed on one Level and a white sheet on the other. */
+  readonly codeGround: string;
   /**
    * DECISION (owner, 2026-12, ADR 0010): warning and danger are drawn as a
    * ground with their word on it, not as an ink. `statusGround` is the fill,
@@ -269,6 +275,29 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       removed: '#3a2329',
       hunk: '#26303f',
     },
+    // DECISION (owner, 2026-12): types are yellow, apart from functions. In C#
+    // a type stands beside keywords all day, and accent.primary for both was
+    // 0.04 from the keyword violet to a red-green colour-blind reader.
+    // Functions take the bright cyan for the same reason.
+    syntax: {
+      keyword: '#b9a6ff', // palette.violet
+      string: '#68da78', // palette.green
+      constant: '#ee92ea', // palette.magenta
+      function: '#88ebff', // palette.bright.cyan
+      type: '#dcb548', // palette.yellow
+      comment: '#9a9aa1', // text.muted
+      punctuation: '#b9b9bf', // text.secondary
+    },
+    syntaxHue: {
+      keyword: 'violet',
+      string: 'green',
+      constant: 'magenta',
+      function: 'bright.cyan',
+      type: 'yellow',
+      comment: 'neutral',
+      punctuation: 'neutral',
+    },
+    codeGround: '#171c20', // surface.sunken
     // The levelled intents, filled, with the page's own ground as the ink.
     statusGround: {
       warning: '#dcb548', // intent.warning
@@ -377,6 +406,31 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       removed: '#f6dcd8',
       hunk: '#e7e2d4',
     },
+    // Keywords are violet and functions blue, near slate's own; types are cyan,
+    // because slate's yellow has to go brown to be read on white. The violet is
+    // the bright one: with red-green colour blindness the plain one is the blue.
+    // The darkest pen is on keywords, so a type stands out from a plain name.
+    syntax: {
+      keyword: '#5b0a8a', // palette.bright.violet
+      string: '#006b2e', // palette.green
+      constant: '#a300ad', // palette.magenta
+      function: '#1450d7', // palette.blue
+      type: '#006675', // palette.cyan
+      comment: '#5c5546', // text.muted
+      punctuation: '#33373f', // text.secondary
+    },
+    syntaxHue: {
+      keyword: 'bright.violet',
+      string: 'green',
+      constant: 'magenta',
+      function: 'blue',
+      type: 'cyan',
+      comment: 'neutral',
+      punctuation: 'neutral',
+    },
+    // DECISION (owner, 2026-12): code is on a white sheet and prose stays on the
+    // paper. Recessed cream dulled the pens.
+    codeGround: '#ffffff', // surface.raised
     // A highlighter over pen ink: amber under the ordinary body ink, and the
     // danger red under white, so the two are drawn the same way.
     statusGround: {
@@ -424,7 +478,7 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       teal: '#004d34',
       cyan: '#004b56',
       blue: '#004e6d',
-      violet: '#6000bd',
+      violet: '#5b0a8a', // was #6000bd, 0.06 from blue with deuteranopia
       magenta: '#7f0080',
       pink: '#8a0052',
     },

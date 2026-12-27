@@ -561,6 +561,62 @@
       }
     }
   },
+  "syntax": {
+    "$type": "color",
+    "$description": "Source code, by what each token is. Aliased onto Hues by the declared `syntaxHue` map; independent of the accents and intents.",
+    "keyword": {
+      "$value": "{palette.violet}"
+    },
+    "string": {
+      "$value": "{palette.green}"
+    },
+    "constant": {
+      "$value": "{palette.magenta}"
+    },
+    "function": {
+      "$value": "{palette.bright.cyan}"
+    },
+    "type": {
+      "$value": "{palette.yellow}"
+    },
+    "comment": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.6884,
+          0.0101,
+          286.13
+        ],
+        "hex": "#9a9aa1"
+      }
+    },
+    "punctuation": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.7876,
+          0.0084,
+          286.21
+        ],
+        "hex": "#b9b9bf"
+      }
+    }
+  },
+  "codeGround": {
+    "$type": "color",
+    "color": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.2231,
+          0.0108,
+          242.23
+        ],
+        "hex": "#171c20"
+      },
+      "$description": "What a code block is drawn on."
+    }
+  },
   "shadow": {
     "$type": "color",
     "color": {

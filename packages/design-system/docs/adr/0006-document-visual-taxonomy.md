@@ -35,7 +35,7 @@ Name a renderer for its data and meaning. Make the frame optional and separate.
 | Specimen | `TypeSpecimen` | Every type role as it is drawn where the figure is placed |
 | Measured comparison | `SwatchCompare`, `TokenTable`, `MetricStrip` | Colours, token values, or headline figures read side by side |
 | Glossary | `TermGrid` | Terms with plain-language scales |
-| Documentation block | `Steps`, `Terminal`, `Decision` | A procedure, a command transcript, or a decision with options. `Decision` is a standalone block with its own frame, not a renderer |
+| Documentation block | `Steps`, `TerminalOutput`, `Decision` | A procedure, a command transcript, or a decision with options. `Decision` is a standalone block with its own frame, not a renderer |
 | Application chart | `BarChart`, `Sparkline`, `BulletChart` | Responsive chart geometry and application interaction |
 
 Reserve `Ascii*` for a component whose public contract requires character-cell

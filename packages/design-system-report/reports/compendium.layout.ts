@@ -19,9 +19,12 @@ export const GAP_MM = 6;
 export const SLACK_MM = 25;
 
 /** Index rows per sheet (three columns, one sheet for ~100 plates and groups): the first carries the title block. The strict overflow check fails the build if the rows stop fitting; lower these to spill onto a second sheet. */
-// 112 rows (100 plates, 12 groups) printed 81px past A4 with the title block above them; ~97 fit.
-export const INDEX_FIRST_ROWS = 96;
+// 96 rows printed 10px past A4 in CI's Chromium and 10px short of it in a newer one, so this leaves two rows a column.
+export const INDEX_FIRST_ROWS = 90;
 export const INDEX_ROWS = 120;
+
+/** Sheets between the index and the first plate: the typefaces (compendium.faces.tsx). */
+export const FRONT_SHEETS = 1;
 
 export interface Packable {
   /** Unique per block: the component, or `component#rung` for a plate split across sheets. */
@@ -37,7 +40,7 @@ export interface Packable {
 export type IndexRow<P extends Packable> = { kind: 'group'; group: string } | { kind: 'plate'; plate: P };
 
 export interface Pagination<P extends Packable> {
-  /** Index sheets come first; their rows, per sheet. */
+  /** Index sheets come first, then FRONT_SHEETS; their rows, per sheet. */
   index: IndexRow<P>[][];
   /** Plate sheets, each in registry order. */
   sheets: P[][];
@@ -99,6 +102,6 @@ export function paginate<P extends Packable>(plates: readonly P[]): Pagination<P
     .map((s) => s.flatMap((u) => u.blocks));
 
   const pageOf = new Map<string, number>();
-  sheets.forEach((s, i) => s.forEach((p) => pageOf.set(p.key, index.length + 1 + i)));
-  return { index, sheets, pageOf, total: index.length + sheets.length };
+  sheets.forEach((s, i) => s.forEach((p) => pageOf.set(p.key, index.length + FRONT_SHEETS + 1 + i)));
+  return { index, sheets, pageOf, total: index.length + FRONT_SHEETS + sheets.length };
 }
