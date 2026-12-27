@@ -82,6 +82,9 @@ importers:
       eslint-plugin-react-hooks:
         specifier: ^7.1.1
         version: 7.1.1(eslint@10.8.1(jiti@2.7.0))
+      eslint-plugin-react-you-might-not-need-an-effect:
+        specifier: ^1.4.1
+        version: 1.4.1(eslint@10.8.1(jiti@2.7.0))
       react-docgen-typescript:
         specifier: ^2.4.0
         version: 2.4.0(typescript@6.0.3)
@@ -212,6 +215,9 @@ importers:
       eslint-plugin-react-hooks:
         specifier: ^7.1.1
         version: 7.1.1(eslint@10.8.1(jiti@2.7.0))
+      eslint-plugin-react-you-might-not-need-an-effect:
+        specifier: ^1.4.1
+        version: 1.4.1(eslint@10.8.1(jiti@2.7.0))
       eslint-plugin-tailwindcss:
         specifier: 4.3.0
         version: 4.3.0(eslint@10.8.1(jiti@2.7.0))(tailwindcss@4.3.3)(typescript@6.0.3)
@@ -3123,6 +3129,12 @@ packages:
     engines: {node: '>=18'}
     peerDependencies:
       eslint: ^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0-0 || ^9.0.0 || ^10.0.0
+
+  eslint-plugin-react-you-might-not-need-an-effect@1.4.1:
+    resolution: {integrity: sha512-7IkVRjKk+B/je0h2dirOynhiga2bIpvegdOzjY585QQBRdYeV9zb3rwgAo5Se0J9BUphc/xLQgQWJoSTLylXlw==}
+    engines: {node: '>=14.0.0'}
+    peerDependencies:
+      eslint: '>=8.40.0'
 
   eslint-plugin-tailwindcss@4.3.0:
     resolution: {integrity: sha512-8YqqinLSyV78zFvCzVemLX3eKpEW2DbpfvPHmQhv/HK7sKuDw+9/GAQPlJLQICDgbqLOB/D0ZH5BUQ+kuwq93Q==}
@@ -7856,6 +7868,10 @@ snapshots:
       zod-validation-error: 4.0.2(zod@4.4.3)
     transitivePeerDependencies:
       - supports-color
+
+  eslint-plugin-react-you-might-not-need-an-effect@1.4.1(eslint@10.8.1(jiti@2.7.0)):
+    dependencies:
+      eslint: 10.8.1(jiti@2.7.0)
 
   eslint-plugin-tailwindcss@4.3.0(eslint@10.8.1(jiti@2.7.0))(tailwindcss@4.3.3)(typescript@6.0.3):
     dependencies:

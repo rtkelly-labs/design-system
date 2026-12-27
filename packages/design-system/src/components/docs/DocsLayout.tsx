@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { useHotkey } from '@tanstack/react-hotkeys';
+import { useWideViewport } from '../../hooks/useWideViewport';
 import { cn } from '../../lib/recipe';
+import { Drawer } from '../Drawer';
+import { SidebarSectionsContext, type SectionOverrides } from './sidebarSections';
 
 export interface DocsLayoutProps {
   /** Rendered above everything, sticky. Normally a `DocsHeader`. */
@@ -15,16 +17,36 @@ export interface DocsLayoutProps {
   children: ReactNode;
   /** Mobile drawer state. Ignored at `lg` and up, where the rail is always shown. */
   sidebarOpen?: boolean;
+  /**
+   * Called when the drawer should close: Escape, the backdrop, its close
+   * buttons, or the viewport widening to `lg`. Following a link is the
+   * sidebar's own `onNavigate`.
+   */
   onCloseSidebar?: () => void;
+  /** The drawer's heading, and the name a screen reader announces as it opens. */
+  sidebarTitle?: string;
   className?: string;
+}
+
+/** Reports when it is on the page, which in a drawer lasts until the panel has slid out. */
+function DrawerSidebar({ onPresence, children }: { onPresence: (present: boolean) => void; children: ReactNode }) {
+  useEffect(() => {
+    onPresence(true);
+    return () => onPresence(false);
+  }, [onPresence]);
+  return children;
 }
 
 /**
  * Three-column documentation shell: sidebar, content, contents rail.
  *
- * Below `lg` the sidebar becomes an overlay drawer. Scroll on `<body>` is
- * locked while it is open, otherwise the page behind scrolls under the drawer
- * on touch devices and the reader loses their place on close.
+ * Below `lg` the rail is hidden and the same sidebar opens in a `Drawer`, which
+ * takes focus, keeps it, locks the page behind and gives focus back on close.
+ * The rail is empty meanwhile, so an `id` in the sidebar is on the page once. The
+ * sections a reader opened or closed in a `DocsSidebar` are kept between the two.
+ *
+ * A skip link to the content is the first thing a keyboard reaches, before the
+ * header.
  */
 export function DocsLayout({
   header,
@@ -33,54 +55,46 @@ export function DocsLayout({
   children,
   sidebarOpen = false,
   onCloseSidebar,
+  sidebarTitle = 'Navigation',
   className = '',
 }: DocsLayoutProps) {
+  const wide = useWideViewport();
+  const drawerOpen = sidebarOpen && !wide;
+  const [inDrawer, setInDrawer] = useState(false);
+  const sections = useState<SectionOverrides>({});
+
+  // Widening past the breakpoint closes the drawer, rather than leaving it to
+  // reappear the next time the window narrows.
   useEffect(() => {
-    if (typeof document === 'undefined') return;
-    if (!sidebarOpen) return;
-
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [sidebarOpen]);
-
-  // Escape belongs to the drawer only while the drawer is open; `enabled`
-  // says so declaratively where the old code rebuilt a `window` listener
-  // around that condition. `preventDefault` stays off: closing a drawer is
-  // not the kind of default that should be swallowed.
-  useHotkey('Escape', () => onCloseSidebar?.(), {
-    enabled: sidebarOpen && Boolean(onCloseSidebar),
-    preventDefault: false,
-    stopPropagation: false,
-    meta: { name: 'Close navigation', description: 'Dismisses the open docs drawer' },
-  });
+    if (wide && sidebarOpen) onCloseSidebar?.();
+  }, [wide, sidebarOpen, onCloseSidebar]);
 
   return (
     <div data-slot="docs-layout" className={cn('docs-layout', className)}>
+      <a
+        href="#docs-content"
+        className="docs-skip-link sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:border-2 focus:border-edge-strong focus:bg-surface-base focus:px-4 focus:py-2 focus:font-bold focus:text-content-primary"
+      >
+        Skip to content
+      </a>
+
       {header}
 
       <div className="docs-layout-body">
         {sidebar && (
-          <>
-            {sidebarOpen && (
-              <div
-                className="docs-layout-scrim"
-                onClick={onCloseSidebar}
-                aria-hidden="true"
-              />
-            )}
-            <aside
-              // Closed below `lg` the drawer is off-screen and also hidden, so
-              // its links leave the tab order and the accessibility tree
-              // (#309). From `lg` it is the rail and always shown.
-              className={cn('docs-layout-sidebar', !sidebarOpen && 'max-lg:invisible')}
-              data-open={sidebarOpen ? 'true' : undefined}
-            >
-              {sidebar}
+          <SidebarSectionsContext.Provider value={sections}>
+            <aside className="docs-layout-sidebar max-lg:hidden">
+              {drawerOpen || (inDrawer && !wide) ? null : sidebar}
             </aside>
-          </>
+            <Drawer
+              isOpen={drawerOpen}
+              onClose={() => onCloseSidebar?.()}
+              placement="left"
+              title={sidebarTitle}
+            >
+              <DrawerSidebar onPresence={setInDrawer}>{sidebar}</DrawerSidebar>
+            </Drawer>
+          </SidebarSectionsContext.Provider>
         )}
 
         <main className="docs-layout-main" id="docs-content">
