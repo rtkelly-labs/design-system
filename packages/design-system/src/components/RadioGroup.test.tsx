@@ -47,6 +47,13 @@ describe('RadioGroup', () => {
   // By role and name — the accessibility tree's answer, not the markup's. A
   // group labelled by nothing would fail the `name` lookup rather than pass
   // on an attribute that happened to exist.
+  // jsdom cannot emulate forced colours; `tests/visual.spec.ts` measures the drawing.
+  it('marks the chosen option with a system colour in forced colours', () => {
+    const { container } = render(<Deployment />);
+
+    expect(container.querySelector('[data-slot="radio-indicator"]')?.className).toContain('forced-colors:bg-[CanvasText]');
+  });
+
   it('is one radiogroup, named by its legend', () => {
     render(<Deployment />);
 
