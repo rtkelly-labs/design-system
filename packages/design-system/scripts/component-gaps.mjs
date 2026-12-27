@@ -4,8 +4,9 @@
  * eight components: asked of the file, one that forwards a ref answers for all.
  *
  * Read from the source, for `check-component-contract.mjs`. TypeScript says
- * which declaration a name means, so a prop or a local that shares one is not
- * mistaken for it. Where the source leaves room for doubt, it is a gap: a false
+ * which declaration a name means, so nothing is known by what it is called: the
+ * caller's props are the component's first parameter and what comes from it, and
+ * `forwardRef` is what the file imports from React. Where the source leaves room for doubt, it is a gap: a false
  * one is seen, a hidden one is not.
  *
  * Not seen: a component made by a function from another file.
@@ -17,10 +18,9 @@ import ts from 'typescript';
 import { ACRONYM_COMPONENTS, ALIASES } from './slot-contract.mjs';
 
 const isFunction = (node) => ts.isArrowFunction(node) || ts.isFunctionExpression(node) || ts.isFunctionDeclaration(node);
-const isClassComponent = (node) => ts.isClassLike(node) && /\bextends\s+(?:\w+\.)?(?:Pure)?Component\b/.test(node.heritageClauses?.[0]?.getText() ?? '');
-const isCallTo = (node, name) => ts.isCallExpression(node) && node.expression.getText().replace(/^React\./, '') === name;
-const isForwardRef = (node) => isCallTo(node, 'forwardRef');
-const isPropsSpread = (node) => ts.isJsxSpreadAttribute(node) && /(?:props|rest)/i.test(node.expression.getText());
+const REACT_CLASSES = new Set(['Component', 'PureComponent']);
+/** The same value, whatever its type is said to be. */
+const isWrapped = (node) => ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isSatisfiesExpression(node) || ts.isNonNullExpression(node);
 
 /** Every node in these that `test` holds for. */
 function all(nodes, test) {
@@ -41,25 +41,20 @@ const isComponentName = (name) =>
 const PROVIDER = /(?:Provider|Context)$/;
 const draws = (nodes) => all(nodes, (n) => ts.isJsxOpeningLikeElement(n) && !PROVIDER.test(n.tagName.getText())).length > 0;
 
-const isClassAttribute = (node) => ts.isJsxAttribute(node) && node.name.getText() === 'className';
-
-/** The caller's class reaches an element untouched and is used nowhere else, so there is nothing for it to merge with. */
-function handsClassOn(nodes) {
-  const spreads = all(nodes, isPropsSpread);
-  const names = all(nodes, (n) => ts.isIdentifier(n) && n.text === 'className' && !ts.isJsxAttribute(n.parent) && !ts.isTypeElement(n.parent));
-  const uses = names.filter((n) => !ts.isBindingElement(n.parent));
-  const untouched = (n) => {
-    const value = ts.isPropertyAccessExpression(n.parent) ? n.parent : n;
-    return ts.isJsxExpression(value.parent) && isClassAttribute(value.parent.parent);
+/** What a function gives back, and not what a function inside it does. */
+function returned(fn) {
+  if (!fn.body) return [];
+  if (!ts.isBlock(fn.body)) return [fn.body];
+  const found = [];
+  const visit = (node) => {
+    if (ts.isReturnStatement(node) && node.expression) found.push(node.expression);
+    if (!isFunction(node)) ts.forEachChild(node, visit);
   };
-  const beside = (spread) => spread.parent.properties.find(isClassAttribute)?.initializer?.expression;
-  return (
-    spreads.length > 0 &&
-    spreads.every((s) => !s.parent.properties.some(isClassAttribute) || /^(?:\w+\.)?className$/.test(beside(s)?.getText() ?? '')) &&
-    uses.every(untouched) &&
-    (uses.length > 0 || names.length === 0)
-  );
+  visit(fn.body);
+  return found;
 }
+
+const isClassAttribute = (node) => ts.isJsxAttribute(node) && node.name.getText() === 'className';
 
 /** The file, and what TypeScript knows of its names. Nothing outside it is read. */
 function parse(source, fileName) {
@@ -87,39 +82,131 @@ export function componentGaps(source, fileName) {
   const { sf, checker } = parse(source, fileName);
   // A type can share a component's name, so the value comes first.
   const declared = (symbol) => symbol?.valueDeclaration ?? symbol?.declarations?.[0];
-  const declarationOf = (node) => declared(checker.getSymbolAtLocation(node));
+  const declarationOf = (node) =>
+    declared(ts.isShorthandPropertyAssignment(node.parent) ? checker.getShorthandAssignmentValueSymbol(node.parent) : checker.getSymbolAtLocation(node));
 
-  /**
-   * Whether a call merges classes: `cn` and `recipe`, and what this file makes
-   * with them. `class` is a recipe's own key, so a call to something imported
-   * that is given one is a recipe from another file.
-   */
-  function merges(call, seen = new Set()) {
-    const givesClass = call.arguments.some((a) => ts.isObjectLiteralExpression(a) && a.properties.some((p) => p.name?.getText() === 'class'));
-    const from = (node) => {
-      if (!node || seen.has(node)) return false;
-      if (ts.isIdentifier(node)) return from(declarationOf(node));
-      if (ts.isPropertyAccessExpression(node) || ts.isCallExpression(node)) return from(node.expression);
-      if (ts.isConditionalExpression(node)) return from(node.whenTrue) && from(node.whenFalse);
-      if (ts.isImportSpecifier(node)) return givesClass || node.parent.parent.parent.moduleSpecifier.text.includes('lib/recipe');
-      if (ts.isVariableDeclaration(node)) return from(node.initializer);
-      if (!isFunction(node)) return false;
-      seen.add(node);
-      return all([node], (n) => ts.isCallExpression(n) && merges(n, seen)).length > 0;
+  /** The name React exports this under, whatever the file calls it. */
+  function reactName(node) {
+    const module = (declaration) => {
+      const statement = declaration && ts.findAncestor(declaration, ts.isImportDeclaration);
+      return statement?.moduleSpecifier.text;
     };
-    return from(call.expression);
+    if (ts.isIdentifier(node)) {
+      const declaration = declarationOf(node);
+      return declaration && ts.isImportSpecifier(declaration) && module(declaration) === 'react' ? (declaration.propertyName ?? declaration.name).text : undefined;
+    }
+    if (!ts.isPropertyAccessExpression(node) || !ts.isIdentifier(node.expression)) return undefined;
+    const declaration = declarationOf(node.expression);
+    const isWhole = declaration && (ts.isNamespaceImport(declaration) || ts.isImportClause(declaration));
+    return isWhole && module(declaration) === 'react' ? node.name.text : undefined;
+  }
+  const isForwardRef = (node) => ts.isCallExpression(node) && reactName(node.expression) === 'forwardRef';
+  const isMemo = (node) => ts.isCallExpression(node) && reactName(node.expression) === 'memo';
+  function isClassComponent(node) {
+    const base = node && ts.isClassLike(node) && node.heritageClauses?.find((h) => h.token === ts.SyntaxKind.ExtendsKeyword)?.types[0].expression;
+    return Boolean(base) && (REACT_CLASSES.has(reactName(base)) || (ts.isIdentifier(base) && isClassComponent(declarationOf(base))));
   }
 
-  /** What a component is made of: its declaration, and the function it wraps or is made by. Not what it only mentions. */
-  function parts(node, seen = new Set()) {
-    if (!node || seen.has(node)) return seen;
-    if (ts.isIdentifier(node)) return parts(declarationOf(node), seen);
-    if (ts.isVariableDeclaration(node) || isFunction(node) || ts.isClassLike(node)) seen.add(node);
-    if (ts.isVariableDeclaration(node)) return parts(node.initializer, seen);
-    if (ts.isExportAssignment(node)) return parts(node.expression, seen.add(node));
-    if (ts.isAsExpression(node) || ts.isSatisfiesExpression(node) || ts.isParenthesizedExpression(node)) return parts(node.expression, seen);
-    if (ts.isCallExpression(node)) return parts(isForwardRef(node) || isCallTo(node, 'memo') ? node.arguments[0] : node.expression, seen);
-    return seen;
+  /**
+   * Whether a call merges the class that `brings` finds in its arguments: `cn`
+   * and `recipe`, and what this file makes with them. A helper has to merge the
+   * argument it is given the class in. `class` is a recipe's own key, so a call
+   * to something imported that is given one is a recipe from another file.
+   */
+  function merges(call, brings, seen = new Set()) {
+    const giving = call.arguments.filter((a) => all([a], brings).length > 0);
+    if (!giving.length || seen.has(call)) return false;
+    seen.add(call);
+    const givesClass = call.arguments.some((a) => ts.isObjectLiteralExpression(a) && a.properties.some((p) => p.name?.getText() === 'class'));
+    const visited = new Set();
+    const from = (node, helper) => {
+      if (!node || visited.has(node)) return false;
+      if (ts.isIdentifier(node)) return from(declarationOf(node), helper);
+      if (isWrapped(node)) return from(node.expression, helper);
+      if (ts.isPropertyAccessExpression(node) || ts.isCallExpression(node)) return from(node.expression, false);
+      if (ts.isConditionalExpression(node)) return from(node.whenTrue, helper) && from(node.whenFalse, helper);
+      if (ts.isImportSpecifier(node)) return givesClass || /(?:^|\/)lib\/recipe$/.test(node.parent.parent.parent.moduleSpecifier.text);
+      if (ts.isVariableDeclaration(node)) return from(node.initializer, helper);
+      if (ts.isBindingElement(node)) return ts.isVariableDeclaration(node.parent.parent) && from(node.parent.parent.initializer, false);
+      if (!isFunction(node)) return false;
+      visited.add(node);
+      // `styles().root(…)`: the function makes the recipe, and is not given the class.
+      if (!helper) return returned(node).some((made) => from(made, false));
+      const parameters = giving.map((a) => node.parameters[call.arguments.indexOf(a)]);
+      const isGiven = (n) => ts.isIdentifier(n) && parameters.includes(ts.findAncestor(declarationOf(n), ts.isParameter));
+      return all([node.body], (n) => ts.isCallExpression(n) && merges(n, isGiven, seen)).length > 0;
+    };
+    return from(call.expression, true);
+  }
+
+  /**
+   * What a component is made of: its declaration, and the function it wraps or
+   * is made by. Not what it only mentions. `owners` are the functions and
+   * classes React calls with the caller's props, and `forwards` the
+   * `forwardRef` calls around them.
+   */
+  function parts(node, found = { nodes: new Set(), owners: new Set(), forwards: new Set() }, called = false) {
+    if (!node || found.nodes.has(node)) return found;
+    if (ts.isIdentifier(node)) return parts(declarationOf(node), found, called);
+    if (isWrapped(node)) return parts(node.expression, found, called);
+    if (ts.isVariableDeclaration(node)) return parts(node.initializer, { ...found, nodes: found.nodes.add(node) }, called);
+    if (ts.isExportAssignment(node)) return parts(node.expression, { ...found, nodes: found.nodes.add(node) }, called);
+    if (isForwardRef(node)) found.forwards.add(node);
+    if (isForwardRef(node) || isMemo(node)) return parts(node.arguments[0], found);
+    if (ts.isCallExpression(node)) return parts(node.expression, found, true);
+    if (!isFunction(node) && !ts.isClassLike(node)) return found;
+    found.nodes.add(node);
+    if (!called) found.owners.add(node);
+    else for (const made of returned(node)) parts(made, found);
+    return found;
+  }
+
+  /** The caller's props and class, followed from the component's own parameter. */
+  function callers(owners) {
+    /** Whether a pattern or a name is given all the caller's props. */
+    const given = (holder) => (ts.isParameter(holder) ? [...owners].some((o) => o.parameters?.[0] === holder) : ts.isVariableDeclaration(holder) && isProps(holder.initializer));
+    /** All the props, or what is left once the component has taken its own. */
+    function isProps(node) {
+      if (!node) return false;
+      if (isWrapped(node)) return isProps(node.expression);
+      if (ts.isIdentifier(node)) {
+        const declaration = declarationOf(node);
+        if (!declaration) return false;
+        return ts.isBindingElement(declaration) ? Boolean(declaration.dotDotDotToken) && given(declaration.parent.parent) : given(declaration);
+      }
+      if (ts.isPropertyAccessExpression(node)) return node.expression.kind === ts.SyntaxKind.ThisKeyword && node.name.text === 'props' && owners.has(ts.findAncestor(node, ts.isClassLike));
+      if (ts.isConditionalExpression(node)) return isProps(node.whenTrue) && isProps(node.whenFalse);
+      if (ts.isObjectLiteralExpression(node)) return node.properties.some((p) => ts.isSpreadAssignment(p) && isProps(p.expression));
+      return ts.isCallExpression(node) && isMergeProps(node.expression) && node.arguments.some(isProps);
+    }
+    const takesClass = (element) => !element.dotDotDotToken && (element.propertyName ?? element.name).text === 'className' && given(element.parent.parent);
+    function isClass(node) {
+      if (!node) return false;
+      if (ts.isPropertyAccessExpression(node)) return node.name.text === 'className' && isProps(node.expression);
+      if (!ts.isIdentifier(node)) return false;
+      const declaration = declarationOf(node);
+      if (!declaration || declaration.name === node) return false;
+      return ts.isBindingElement(declaration) ? takesClass(declaration) : ts.isVariableDeclaration(declaration) && isClass(declaration.initializer);
+    }
+    return { isProps, isClass, takesClass: (node) => ts.isBindingElement(node) && takesClass(node) };
+  }
+
+  /** Base UI's, which is how a component adds its own handlers to the caller's. */
+  function isMergeProps(node) {
+    const declaration = ts.isIdentifier(node) && declarationOf(node);
+    return Boolean(declaration) && ts.isImportSpecifier(declaration) && declaration.parent.parent.parent.moduleSpecifier.text === '@base-ui/react/merge-props';
+  }
+
+  /** The caller's class reaches an element untouched and is used nowhere else, so there is nothing for it to merge with. */
+  function handsClassOn(nodes, { isProps, isClass, takesClass }) {
+    const spreads = all(nodes, (n) => ts.isJsxSpreadAttribute(n) && isProps(n.expression));
+    const uses = all(nodes, (n) => isClass(n) && !(ts.isVariableDeclaration(n.parent) && n.parent.initializer === n));
+    const beside = (spread) => spread.parent.properties.find(isClassAttribute);
+    return (
+      spreads.every((s) => !beside(s) || isClass(beside(s).initializer?.expression)) &&
+      uses.every((n) => ts.isJsxExpression(n.parent) && isClassAttribute(n.parent.parent)) &&
+      (uses.length > 0 || (spreads.length > 0 && all(nodes, takesClass).length === 0))
+    );
   }
 
   const named = new Set(
@@ -137,23 +224,27 @@ export function componentGaps(source, fileName) {
     if (!declaration || (isDefault && [...components.values()].some((c) => c.declaration === declaration))) continue;
     const own = declaration.name?.text;
     const name = !isDefault ? symbol.name : own && isComponentName(own) ? own : path.basename(fileName, '.tsx');
-    const nodes = [...parts(declaration)];
+    const made = parts(declaration);
+    const nodes = [...made.nodes];
     const isComponent = all(nodes, (n) => isFunction(n) || isForwardRef(n) || isClassComponent(n)).length > 0;
-    if (isComponentName(name) && isComponent && (!PROVIDER.test(name) || draws(nodes))) components.set(name, { declaration, nodes });
+    if (isComponentName(name) && isComponent && (!PROVIDER.test(name) || draws(nodes))) components.set(name, { ...made, declaration, nodes });
   }
-  if (!components.size) components.set(fileName, { nodes: [sf] });
+  if (!components.size) components.set(fileName, { nodes: [sf], owners: new Set(all([sf], isFunction)), forwards: new Set(all([sf], isForwardRef)) });
 
   return new Map(
-    [...components].map(([name, { declaration, nodes }]) => {
+    [...components].map(([name, { declaration, nodes, owners, forwards }]) => {
+      const { isProps, isClass, takesClass } = callers(owners);
       const has = (test) => all(nodes, test).length > 0;
       // A named function already gives React the name; an arrow function needs `displayName`.
-      const unnamed = (n) => isForwardRef(n) && !(n.arguments[0] && ts.isFunctionExpression(n.arguments[0]) && n.arguments[0].name);
-      const mergesClass = (n) => ts.isCallExpression(n) && merges(n) && /className|props/i.test(n.arguments.map((a) => a.getText()).join());
+      const unnamed = (n) => !(n.arguments[0] && ts.isFunctionExpression(n.arguments[0]) && n.arguments[0].name);
+      // `props` given whole brings the class with it. `props.id` does not.
+      const bringsClass = (n) => isClass(n) || (isProps(n) && !ts.isPropertyAccessExpression(n.parent));
+      const mergesClass = (n) => ts.isCallExpression(n) && merges(n, bringsClass);
       const gaps = [];
-      if (!has(isForwardRef)) gaps.push('ref');
-      if (has(unnamed) && !named.has(declaration)) gaps.push('displayName');
-      if (!has(mergesClass) && !handsClassOn(nodes)) gaps.push('recipe');
-      if (!has(isPropsSpread)) gaps.push('spread');
+      if (!forwards.size) gaps.push('ref');
+      if ([...forwards].some(unnamed) && !named.has(declaration)) gaps.push('displayName');
+      if (!has(mergesClass) && !handsClassOn(nodes, { isProps, isClass, takesClass })) gaps.push('recipe');
+      if (!has((n) => ts.isJsxSpreadAttribute(n) && isProps(n.expression))) gaps.push('spread');
       return [name, gaps];
     }),
   );

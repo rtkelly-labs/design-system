@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 
 import { componentGaps } from './component-gaps.mjs';
 
-const gaps = (source) => Object.fromEntries(componentGaps(source, 'Thing.tsx'));
+const REACT = `import { Component, forwardRef, memo } from 'react';`;
+const gaps = (source, react = REACT) => Object.fromEntries(componentGaps(`${react}\n${source}`, 'Thing.tsx'));
 
 const SOUND = `
-import { forwardRef } from 'react';
 import { recipe } from '../lib/recipe';
 const thing = recipe({ base: 'flex' });
 export const Thing = forwardRef(function Thing({ className, ...props }, ref) {
@@ -34,7 +34,6 @@ export function Things({ label }) { return <Thing className="flex">{label}</Thin
 
   it('follows a component to the function it wraps', () => {
     expect(gaps(`
-import { forwardRef } from 'react';
 import { cn } from '../lib/recipe';
 function ThingInner({ className, ...props }, ref) { return <div ref={ref} {...props} className={cn('flex', className)} />; }
 export const Thing = forwardRef(ThingInner);
@@ -143,5 +142,57 @@ export const Step = () => null;
 
   it('asks a file that exports no component as a whole', () => {
     expect(gaps(`export function ThingProvider({ children }) { return children; }`)).toEqual({ 'Thing.tsx': ['ref', 'recipe', 'spread'] });
+  });
+
+  it("counts a spread of the caller's props, and of nothing else that sounds like it", () => {
+    const thing = (body, params = '{ className, ...rest }') => gaps(`
+import { mergeProps } from '@base-ui/react/merge-props';
+import { cn } from '../lib/recipe';
+export const Spread = forwardRef(function Spread(${params}, ref) { ${body} });
+`).Spread;
+    const el = (spread) => `return <i ref={ref} className={cn('p-2', className)} {...${spread}} />;`;
+    expect(thing(`const itemProps = { id: 'x' }; ${el('itemProps')}`)).toEqual(['spread']);
+    expect(thing(el('rest.extra'))).toEqual(['spread']);
+    expect(thing(`const itemProps = { props: {} }; ${el('itemProps.props')}`)).toEqual(['spread']);
+    expect(thing(el('linkProps'), '{ className, linkProps }')).toEqual(['spread']);
+    expect(thing(`const Inner = (props) => <b {...props} />; return <Inner ref={ref} className={cn('p-2', className)} />;`)).toEqual(['spread']);
+
+    expect(thing(el('others'), '{ className, ...others }')).toEqual([]);
+    expect(thing(`const { className, ...own } = all as Own; ${el('own')}`, 'all')).toEqual([]);
+    expect(thing(el('mergeProps({ onClick }, rest)'))).toEqual([]);
+    expect(thing(`const rootProps = { ...rest, id: 'x' }; ${el('rootProps')}`)).toEqual([]);
+  });
+
+  it("does not let an inner component's ref, class or missing name answer for its owner", () => {
+    expect(gaps(`
+import { cn } from '../lib/recipe';
+export function Owner({ className, ...props }) { const Inner = forwardRef(function Inner(p, ref) { return <i ref={ref} {...p} />; }); return <Inner className={cn('p-2', className)} {...props} />; }
+export const Named = forwardRef(function Named({ className, ...props }, ref) { const Inner = forwardRef((p, r) => <i ref={r} />); return <Inner ref={ref} className={cn('p-2', className)} {...props} />; });
+export const Glued = forwardRef(function Glued({ className, ...props }, ref) { const Inner = ({ className }) => <b className={cn('p-1', className)} />; return <i ref={ref} className={'p-2 ' + className} {...props}><Inner /></i>; });
+const make = () => forwardRef(function Made({ className, ...props }, ref) { return <i ref={ref} className={cn('p-2', className)} {...props} />; });
+export const Made = make();
+`)).toEqual({ Owner: ['ref'], Named: [], Glued: ['recipe'], Made: [] });
+  });
+
+  it('knows what comes from React by its import', () => {
+    const body = `(function Thing(props, ref) { return <i ref={ref} {...props} />; });`;
+    expect(gaps(`export const Thing = R.forwardRef${body}`, `import * as R from 'react';`)).toEqual({ Thing: [] });
+    expect(gaps(`export const Thing = R.forwardRef${body}`, `import R from 'react';`)).toEqual({ Thing: [] });
+    expect(gaps(`export const Thing = withRef${body}`, `import { forwardRef as withRef } from 'react';`)).toEqual({ Thing: [] });
+    expect(gaps(`const forwardRef = (fn) => fn;\nexport const Thing = forwardRef${body}`, '').Thing).not.toEqual([]);
+    expect(gaps(`class Base extends Part {}\nexport class Thing extends Base { render() { return <i {...this.props} />; } }`, `import { PureComponent as Part } from 'react';`)).toEqual({ Thing: ['ref'] });
+  });
+
+  it("follows the caller's class by what it is, not by its name", () => {
+    expect(gaps(`
+import { cn } from '../lib/recipe';
+const glue = (extra) => { cn('flex', 'gap-1'); return 'p-2 ' + extra; };
+export const Renamed = forwardRef(function Renamed({ className: custom, ...props }, ref) { return <i ref={ref} className={cn('p-2', custom)} {...props} />; });
+export const Handed = forwardRef(function Handed({ className: custom, ...props }, ref) { return <Renamed ref={ref} className={custom} {...props} />; });
+export const RenamedGlued = forwardRef(function RenamedGlued({ className: custom, ...props }, ref) { return <i ref={ref} className={'p-2 ' + custom} {...props} />; });
+export const Other = forwardRef(function Other({ className, ...props }, ref) { return <i ref={ref} className={'p-2 ' + className} {...props}><b className={cn('p-1', props.id, props.labelClassName)} /></i>; });
+export const Listed = forwardRef(function Listed({ className, meta }, ref) { return <Renamed ref={ref} className={className}><b className={cn('p-1', meta.className)} /></Renamed>; });
+export const Unmerged = forwardRef(function Unmerged({ className, ...props }, ref) { return <i ref={ref} className={glue(className)} {...props} />; });
+`)).toEqual({ Renamed: [], Handed: [], RenamedGlued: ['recipe'], Other: ['recipe'], Listed: ['spread'], Unmerged: ['recipe'] });
   });
 });
