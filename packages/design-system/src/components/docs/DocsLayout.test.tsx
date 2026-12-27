@@ -59,6 +59,7 @@ async function openDrawer() {
 describe('DocsLayout', () => {
   afterEach(() => {
     delete (window as { matchMedia?: unknown }).matchMedia;
+    delete (Element.prototype as { getAnimations?: unknown }).getAnimations;
   });
 
   it('opens the sidebar in a drawer that takes focus and hides the page behind (issue 309)', async () => {
@@ -152,6 +153,29 @@ describe('DocsLayout', () => {
     setWide(true);
     expect(onClose).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('moves the sidebar and focus from the drawer to the rail as the viewport widens', async () => {
+    const setWide = mockWidth(false);
+    const { container } = render(<Page />);
+    const { toggle, drawer } = await openDrawer();
+    await waitFor(() => expect(drawer.contains(document.activeElement)).toBe(true));
+
+    // jsdom has no transitions and focuses what CSS hides. These stand in for a
+    // drawer still sliding out, and for the button the header hides at `lg`.
+    Element.prototype.getAnimations = () => [{ finished: new Promise(() => {}) } as unknown as Animation];
+    (toggle as HTMLButtonElement).disabled = true;
+    setWide(true);
+    await act(async () => { await new Promise((resolve) => requestAnimationFrame(resolve)); });
+
+    expect(document.querySelectorAll('#start')).toHaveLength(1);
+    expect(document.activeElement).toBe(container.querySelector('aside'));
+  });
+
+  it('is not opened without a way to close it', () => {
+    // @ts-expect-error — the drawer holds focus, so opening it needs `onCloseSidebar`.
+    const stuck = <DocsLayout sidebar="Links" sidebarOpen>Content</DocsLayout>;
+    expect(stuck).toBeTruthy();
   });
 
   it('opens no drawer when already open at lg, and opens it once the viewport narrows', async () => {
