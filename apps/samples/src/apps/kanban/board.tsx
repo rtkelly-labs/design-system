@@ -112,7 +112,7 @@ function CardFace({ task, overdueLabel = true }: { task: Task; overdueLabel?: bo
           </Badge>
           {task.due && (
             <span className={overdue ? 'font-bold text-intent-danger' : 'text-content-secondary'}>
-              {overdue && overdueLabel ? 'Late, ' : ''}
+              {overdue && overdueLabel ? 'Late: ' : ''}
               {formatDue(task.due)}
             </span>
           )}

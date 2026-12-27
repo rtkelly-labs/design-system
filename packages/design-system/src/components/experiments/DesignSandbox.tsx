@@ -22,7 +22,6 @@ import { LoremIpsumPost } from '../blog/LoremIpsumPost';
 import { useTheme } from '../ThemeProvider';
 import { LEVELS } from '../../theme/levels';
 import { ActivityIcon, CpuIcon, DollarIcon, LayersIcon, SearchIcon, ShieldCheckIcon, ShoppingBagIcon } from '../../icons';
-import { sentence } from '../../lib/sentence';
 
 interface UserRecord {
   id: string;
@@ -31,6 +30,12 @@ interface UserRecord {
   status: 'active' | 'pending' | 'disabled';
   usage: string;
 }
+
+const STATUS_LABEL: Record<UserRecord['status'], string> = {
+  active: 'Active',
+  pending: 'Pending',
+  disabled: 'Disabled',
+};
 
 export const DesignSandbox: React.FC = () => {
   /*
@@ -129,10 +134,10 @@ export const DesignSandbox: React.FC = () => {
               Badges & button variants
             </h3>
             <div className="flex gap-3 flex-wrap mb-6">
-              <Badge accent="primary">Cyan badge</Badge>
-              <Badge accent="tertiary">Pink badge</Badge>
-              <Badge accent="secondary">Yellow badge</Badge>
-              <Badge accent="success">Neon green</Badge>
+              <Badge accent="primary">Primary badge</Badge>
+              <Badge accent="tertiary">Tertiary badge</Badge>
+              <Badge accent="secondary">Secondary badge</Badge>
+              <Badge accent="success">Success badge</Badge>
             </div>
             <div className="flex gap-3 flex-wrap">
               <Button variant="primary">Primary cyan</Button>
@@ -204,12 +209,12 @@ export const DesignSandbox: React.FC = () => {
               columns={[
                 { header: 'User ID', accessor: 'id' },
                 { header: 'Operator name', accessor: 'name' },
-                { header: 'Role', accessor: 'role' },
+                { header: 'Role assignment', accessor: 'role' },
                 {
                   header: 'Status',
                   accessor: (r) => (
                     <Badge status accent={r.status === 'active' ? 'success' : r.status === 'pending' ? 'secondary' : 'tertiary'}>
-                      {sentence(r.status)}
+                      {STATUS_LABEL[r.status]}
                     </Badge>
                   ),
                 },

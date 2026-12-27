@@ -112,12 +112,12 @@ export function whenLabel(ev: CalEvent): string {
   const d0 = Math.floor(ev.s / MIN_DAY);
   if (ev.allDay) {
     const d1 = Math.floor((ev.e - 1) / MIN_DAY);
-    return d0 === d1 ? `${dayLabel(d0)} / ALL DAY` : `${dayLabel(d0)} > ${dayLabel(d1)} / ALL DAY`;
+    return d0 === d1 ? `${dayLabel(d0)} / ALL DAY` : `${dayLabel(d0)} - ${dayLabel(d1)} / ALL DAY`;
   }
   const d1 = Math.floor((ev.e - 1) / MIN_DAY);
   const t0 = hhmm(ev.s - d0 * MIN_DAY);
   const t1 = hhmm(ev.e - d1 * MIN_DAY);
-  return d0 === d1 ? `${dayLabel(d0)} / ${t0} - ${t1}` : `${dayLabel(d0)} ${t0} > ${dayLabel(d1)} ${t1}`;
+  return d0 === d1 ? `${dayLabel(d0)} / ${t0} - ${t1}` : `${dayLabel(d0)} ${t0} - ${dayLabel(d1)} ${t1}`;
 }
 
 /** The fixed "now": Wednesday 14 October 2026, 10:42 UTC. */
@@ -271,6 +271,18 @@ export function layoutDay(events: CalEvent[], day: number, minVisible: number): 
   }
   flush();
   return placed;
+}
+
+/**
+ * Where a block sits across its day, in percent: its own columns, or with `cascade` a step in from
+ * the block before it and on to the day's end, which covers the end of that block's title.
+ */
+export function blockBox(p: Pick<Placed, 'col' | 'cols' | 'span'>, cascade: boolean): { left: number; width: number } {
+  if (cascade) {
+    const left = p.col * (100 / (p.cols + 2));
+    return { left, width: 100 - left };
+  }
+  return { left: (p.col / p.cols) * 100, width: (p.span / p.cols) * 100 };
 }
 
 export interface Lane {
