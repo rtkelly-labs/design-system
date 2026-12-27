@@ -159,6 +159,14 @@ latest Ready production build matches `origin/main`.
 release train and daily. That turns silence into a red mark someone owns, and catches a stuck
 deploy within one train instead of thirty merges.
 
+**A branch with no `vercel.json` is not gated.** Vercel reads the config from the commit that
+was pushed, so `"**": false` covers only branches that carry this repository's files. The
+`evidence/pr-<n>` branches are orphans holding nothing but pictures, and Vercel deployed every
+push to them: about 135 in one day in December, which used up the account's limit and left
+production unable to build. `pr-evidence.yml` now writes a `vercel.json` with
+`deploymentEnabled: false` into each one. Any other workflow that pushes an orphan branch has to
+do the same.
+
 ### The production domain tracks `production`, and the release train moves it
 
 The table above said `main` until 21 September. It was wrong, and the correction has two
@@ -167,9 +175,8 @@ halves — the second of which was missed on the first pass and is the one that 
 `shared-utilities` declares this project with **`productionBranch: 'production'`**
 ([`infra/vercel/sites.ts`](https://github.com/rtkelly13/shared-utilities/blob/main/infra/vercel/sites.ts)),
 and `design-system.ryankelly.dev` is that project's production domain. A merge to `main`
-therefore produces a *preview* deployment — which is why the GitHub deployment list shows
-`Preview – design-system-storybook` for commits on `main`, all green, while the domain does not
-move.
+therefore deploys nothing: `vercel.json` leaves `main` out. Until 27 December it was in, and
+each merge made a *preview* the domain never served, out of the same 100 deployments a day.
 
 **That is deliberate.** `.github/workflows/release-train.yml` advances `production` on a
 schedule, at 08:00 and 16:00 UTC, so a day of merges becomes two production builds rather than
@@ -256,6 +263,15 @@ selection is a pure function in `scripts/release-train-deployment.mjs`, tested b
 `scripts/release-train-checks.mjs`: another project's deployment is ignored, a missing one departs,
 a failed one redeploys.
 
+### Deploying on command
+
+- **The live site**: run the Release Train workflow by hand (Actions, Release Train, Run workflow).
+  `force` redeploys a commit that is already on `production`.
+- **A trial copy**: push a branch to `slot/1`, `slot/2` or `slot/3`, served at `p1`, `p2` and `p3`.
+
+A `[deploy]` tag in a commit message is not a third way. It passes `ignoreCommand`, but on an
+ordinary branch `deploymentEnabled` has already refused to create the deployment.
+
 ### Reading a train
 
 `pnpm release:train --dry-run` prints the same assessment the workflow does and moves nothing —
@@ -282,7 +298,7 @@ the repository, for two independent reasons:
 
 1. **Feature branches do not deploy at all, and that is two gates, not one.**
    `git.deploymentEnabled` in `vercel.json` refuses to *create* a deployment for any
-   branch outside `main`, `production`, `preview` and `slot/N`; `ignoreCommand` is the same list
+   branch outside `production`, `preview` and `slot/N`; `ignoreCommand` is the same list
    again, as a skip for anything that reaches the build step anyway. Only the first
    one saves the quota: a skipped deployment is still created, still shows as
    canceled, and still spends one of the 100 deployments per day. Before the creation
