@@ -8,6 +8,9 @@ import { recipe } from '../lib/recipe';
 import { shapeClass } from '../lib/shape';
 import { Button } from './Button';
 import { Drawer } from './Drawer';
+import { PortalTypeSetContext } from './portalTheme';
+import { TYPE_SET_ATTRIBUTE } from '../theme/type';
+import type { TypeSet } from '../theme/type';
 
 // The width at which the sidebar stops being off-canvas and stays on the page.
 // Tailwind's `lg` step, written as the same query so the CSS that shows the
@@ -82,6 +85,11 @@ export interface AppShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'cla
    * from inside the drawer, or the viewport widening past the breakpoint.
    */
   onSidebarOpenChange?: (open: boolean) => void;
+  /**
+   * What the pages in it are for. `dense`, the default, is a page you work in, whose group labels are
+   * in capitals. Give `page` for one that is read, such as docs.
+   */
+  'data-type-set'?: TypeSet | (string & {});
   /** Merged into the root's classes. */
   className?: string;
 }
@@ -131,6 +139,7 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
     defaultSidebarOpen = false,
     onSidebarOpenChange,
     className,
+    [TYPE_SET_ATTRIBUTE]: typeSet = 'dense',
     ...props
   },
   ref,
@@ -157,13 +166,15 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
 
   return (
     <AppShellContext.Provider value={context}>
-      <div ref={ref} data-slot="app-shell" className={styles.root({ class: className })} {...props}>
+     <PortalTypeSetContext.Provider value={typeSet}>
+      <div ref={ref} data-slot="app-shell" {...{ [TYPE_SET_ATTRIBUTE]: typeSet }} className={styles.root({ class: className })} {...props}>
         {sidebar}
         <div data-slot="app-shell-column" className={styles.column()}>
           {topbar}
           {children}
         </div>
       </div>
+     </PortalTypeSetContext.Provider>
     </AppShellContext.Provider>
   );
 });
@@ -298,7 +309,7 @@ export interface AppNavItem {
 const navStyles = recipe({
   slots: {
     nav: 'font-sans text-sm',
-    heading: 'mb-2 px-3 font-sans text-xs font-bold uppercase tracking-widest text-content-muted',
+    heading: 'mb-2 px-3 type-group text-content-muted',
     list: 'flex flex-col gap-1.5',
     nested: 'mt-1.5 ml-3 flex flex-col gap-1.5 border-l strong:border-l-2 border-edge-default strong:border-edge-strong pl-3',
     entry:

@@ -26,7 +26,7 @@ export const DefaultDeck: Story = {
             Use [LEFT] / [RIGHT] Arrow Keys or Spacebar to Navigate
           </p>
           <div style={{ marginTop: '2rem' }}>
-            <Badge accent="success">FULLSCREEN SUPPORT (Press 'F')</Badge>
+            <Badge>Press F for full screen</Badge>
           </div>
         </div>
       </Slide>
@@ -91,7 +91,7 @@ export const ControlledChromeless: Story = {
             No control bar, no arrow keys, no fullscreen.
           </p>
           <div style={{ marginTop: '2rem' }}>
-            <Badge accent="primary">THE CALLER OWNS THE INDEX</Badge>
+            <Badge accent="primary">The caller owns the index</Badge>
           </div>
         </div>
       </Slide>

@@ -211,7 +211,6 @@ html {
 
 .docs-codeblock-lang {
   color: var(--ds-text-muted);
-  text-transform: uppercase;
 }
 
 .docs-codeblock-body {
@@ -434,8 +433,6 @@ html {
   font-family: var(--ds-font-display);
   font-size: 1rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   text-decoration: none;
   color: var(--ds-text-primary);
   white-space: nowrap;
@@ -625,8 +622,6 @@ html {
 
 .docs-sidebar-group-label {
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   opacity: 0.9;
 }
 

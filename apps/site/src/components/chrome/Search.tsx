@@ -200,7 +200,7 @@ function SearchDialog({
                 {entry.page ? <span className="text-content-muted">{entry.page} › </span> : null}
                 <span className="font-bold">{entry.title}</span>
               </span>
-              <span className="shrink-0 text-xs uppercase tracking-wide text-content-muted">{entry.trail}</span>
+              <span className="shrink-0 text-xs text-content-muted">{entry.trail}</span>
             </li>
           );
         })}

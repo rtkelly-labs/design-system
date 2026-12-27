@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import type { ReactNode } from 'react';
 import { semanticTokens } from '../../lib/theme';
 import { inlineParts } from './parse';
-import type { Manifesto } from './parse';
+import type { Belief, Manifesto } from './parse';
 import { SPECIMENS } from './specimens';
 
 const DISPLAY = { fontFamily: semanticTokens.font.display } as const;
@@ -20,6 +20,32 @@ export function Inline({ text }: { text: string }) {
           <Fragment key={i}>{part.text}</Fragment>
         ),
       )}
+    </>
+  );
+}
+
+/** What a belief says: its paragraph, and its list where it has one. */
+export function BeliefText({ belief, className }: { belief: Belief; className: string }) {
+  return (
+    <>
+      <p className={className}>
+        <Inline text={belief.body} />
+      </p>
+      {belief.list ? (
+        <ol className={`${className} list-decimal pl-6`}>
+          {belief.list.map((item) => (
+            <li key={item.name}>
+              <strong className="text-content-primary">{item.name}</strong>
+              <Inline text={item.text} />
+            </li>
+          ))}
+        </ol>
+      ) : null}
+      {belief.close ? (
+        <p className={className}>
+          <Inline text={belief.close} />
+        </p>
+      ) : null}
     </>
   );
 }
@@ -60,9 +86,7 @@ export function ManifestoPage({ manifesto }: { manifesto: Manifesto }) {
             <h2 className="text-title font-bold" style={DISPLAY}>
               {belief.title}
             </h2>
-            <p className="max-w-[70ch] text-body text-content-secondary">
-              <Inline text={belief.body} />
-            </p>
+            <BeliefText belief={belief} className="max-w-[70ch] text-body text-content-secondary" />
           </div>
           {SPECIMENS[belief.id]}
         </section>

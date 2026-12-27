@@ -142,7 +142,7 @@ function RowsAt({ size }: { size: ControlSize }) {
         <Button size={size} variant="primary">
           Search
         </Button>
-        <Badge accent="quiet">12 RESULTS</Badge>
+        <Badge accent="quiet">12 results</Badge>
       </Row>
       <Row name={`${size} · filter bar`}>
         <Slot>
@@ -523,7 +523,7 @@ export const Composition: Story = {
         <span>Deployed to</span>
         <Tag text="production" />
         <span>with</span>
-        <Badge accent="quiet">3 WARNINGS</Badge>
+        <Badge accent="quiet">3 warnings</Badge>
         <span>and no failed checks.</span>
       </Inline>
       <Caption flagged>the same sentence centred</Caption>
@@ -536,7 +536,7 @@ export const Composition: Story = {
         <span>Deployed to</span>
         <Tag text="production" />
         <span>with</span>
-        <Badge accent="quiet">3 WARNINGS</Badge>
+        <Badge accent="quiet">3 warnings</Badge>
         <span>and no failed checks.</span>
       </Inline>
     </OnBothLevels>
@@ -610,7 +610,7 @@ export const InContext: Story = {
           <TableRow {...measured('table row of xs controls', { step: 'xs' })}>
             <TableCell>api</TableCell>
             <TableCell>
-              <Badge accent="quiet">LIVE</Badge>
+              <Badge status accent="quiet">Live</Badge>
             </TableCell>
             <TableCell>
               <Select aria-label="Target" options={STATUSES} defaultValue="open" />
@@ -627,7 +627,7 @@ export const InContext: Story = {
           <TableRow {...measured('table row with one control told md', { expect: 'flagged' })}>
             <TableCell>web</TableCell>
             <TableCell>
-              <Badge accent="quiet">LIVE</Badge>
+              <Badge status accent="quiet">Live</Badge>
             </TableCell>
             <TableCell>
               <Select aria-label="Target" options={STATUSES} defaultValue="open" />

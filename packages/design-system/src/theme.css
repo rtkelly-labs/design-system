@@ -382,7 +382,7 @@
 
 /* Type roles (ADR 0017), declared in `src/theme/type.ts`. A component writes
  * `type-label` or `type-code`, and `type-strong` or `type-normal` where one
- * part differs. `data-type-set` on a container picks its sizes; overriding a
+ * part differs. `data-type-set` on a page picks its sizes and whether group labels are in capitals; overriding a
  * setting there (`--ds-font-mono`) or one role (`--ds-role-label-strength`)
  * swaps it for everything inside. The values are defaults: every one can be
  * changed, and a set of your own is a `[data-type-set="yours"]` rule. */
@@ -403,8 +403,12 @@
   --ds-role-stat-leading: 1.2;
   --ds-role-code-size: 0.875rem;
   --ds-role-code-leading: 1.5;
-  --ds-role-stamp-size: 0.8125rem;
-  --ds-role-stamp-leading: 1.3;
+  --ds-role-status-size: 0.8125rem;
+  --ds-role-status-leading: 1.3;
+  --ds-role-group-size: 0.8125rem;
+  --ds-role-group-leading: 1.3;
+  --ds-role-group-case: none;
+  --ds-role-group-tracking: normal;
 }
 
 [data-type-set="dense"] {
@@ -424,8 +428,12 @@
   --ds-role-stat-leading: 1.2;
   --ds-role-code-size: 0.8125rem;
   --ds-role-code-leading: 1.5;
-  --ds-role-stamp-size: 0.8125rem;
-  --ds-role-stamp-leading: 1.3;
+  --ds-role-status-size: 0.8125rem;
+  --ds-role-status-leading: 1.3;
+  --ds-role-group-size: 0.8125rem;
+  --ds-role-group-leading: 1.3;
+  --ds-role-group-case: uppercase;
+  --ds-role-group-tracking: 0.06em;
 }
 
 @utility type-title {
@@ -516,15 +524,26 @@
   font-variant-numeric: var(--ds-role-code-figures, normal);
 }
 
-@utility type-stamp {
-  font-family: var(--ds-role-stamp-face, var(--ds-font-body)) !important;
-  font-size: var(--ds-role-stamp-size, 0.8125rem);
-  line-height: var(--ds-role-stamp-leading, 1.3);
-  font-weight: var(--ds-role-stamp-strength, var(--ds-weight-bold));
-  letter-spacing: var(--ds-role-stamp-tracking, 0.06em);
-  word-spacing: var(--ds-role-stamp-word, var(--ds-word-text)) !important;
-  text-transform: var(--ds-role-stamp-case, uppercase);
-  font-variant-numeric: var(--ds-role-stamp-figures, normal);
+@utility type-status {
+  font-family: var(--ds-role-status-face, var(--ds-font-body)) !important;
+  font-size: var(--ds-role-status-size, 0.8125rem);
+  line-height: var(--ds-role-status-leading, 1.3);
+  font-weight: var(--ds-role-status-strength, var(--ds-weight-bold));
+  letter-spacing: var(--ds-role-status-tracking, 0.06em);
+  word-spacing: var(--ds-role-status-word, var(--ds-word-text)) !important;
+  text-transform: var(--ds-role-status-case, uppercase);
+  font-variant-numeric: var(--ds-role-status-figures, normal);
+}
+
+@utility type-group {
+  font-family: var(--ds-role-group-face, var(--ds-font-body)) !important;
+  font-size: var(--ds-role-group-size, 0.8125rem);
+  line-height: var(--ds-role-group-leading, 1.3);
+  font-weight: var(--ds-role-group-strength, var(--ds-weight-bold));
+  letter-spacing: var(--ds-role-group-tracking, normal);
+  word-spacing: var(--ds-role-group-word, var(--ds-word-text)) !important;
+  text-transform: var(--ds-role-group-case, none);
+  font-variant-numeric: var(--ds-role-group-figures, normal);
 }
 
 @utility type-normal {

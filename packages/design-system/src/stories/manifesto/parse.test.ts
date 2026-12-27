@@ -10,7 +10,7 @@ describe('the manifesto', () => {
     const { line, lead, beliefs, not } = parseManifesto(design);
     expect(Object.keys(SPECIMENS)).toEqual(beliefs.map((b) => b.id));
     // Nothing of the Markdown is left in what a page prints, `code` aside.
-    for (const text of [line, lead, not, ...beliefs.flatMap((b) => [b.title, b.body])]) {
+    for (const text of [line, lead, not, ...beliefs.flatMap((b) => [b.title, b.body, b.close ?? '', ...(b.list ?? []).flatMap((item) => [item.name, item.text])])]) {
       expect(text).not.toMatch(/\*\*|\]\(|^#|\n/);
     }
   });
@@ -21,6 +21,12 @@ describe('the manifesto', () => {
     expect(() => parseManifesto(design.replace('### Edges are drawn\n', '### Edges are drawn\n\nOne.\n\nTwo.\n'))).toThrow(
       /one paragraph/,
     );
+  });
+
+  it('reads a belief that is a list', () => {
+    const capitals = parseManifesto(design).beliefs.find((b) => b.id === 'capitals-are-signposts');
+    expect(capitals?.list?.map((item) => item.name)).toEqual(['The page title', 'A status', 'A group label on a page you work in']);
+    expect(capitals?.close).toMatch(/never its case\.$/);
   });
 
   it('splits code out of a paragraph', () => {

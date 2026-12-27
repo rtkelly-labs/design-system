@@ -25,7 +25,6 @@ export const TLDR: React.FC<TLDRProps> = ({ children }) => {
             fontFamily: 'var(--ds-font-display)',
             fontWeight: 800,
             fontSize: '1rem',
-            textTransform: 'uppercase',
             color: 'var(--ds-accent-secondary)',
           }}
         >

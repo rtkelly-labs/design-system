@@ -5,11 +5,12 @@ import { BoxIcon, FlaskIcon, PaletteIcon, PresentationIcon, SparklesIcon, Termin
 import { PageTitle } from '../PageTitle';
 import { Badge } from '../Badge';
 import type { AccentToken } from '../../lib/theme';
+import { sentence } from '../../lib/sentence';
 
 export interface ExperimentItem {
   /** Stable identifier, handed back by `onSelectExperiment`. */
   id: string;
-  /** Card heading, uppercased by the type scale. */
+  /** Card heading. */
   name: string;
   /** One line under the heading saying what the experiment explores. */
   description: string;
@@ -174,7 +175,7 @@ export const ExperimentsView: React.FC<ExperimentsViewProps> = ({
                 >
                   {exp.name}
                 </h3>
-                <Badge accent={STATUS_ACCENT[exp.status]}>{exp.status.toUpperCase()}</Badge>
+                <Badge status accent={STATUS_ACCENT[exp.status]}>{sentence(exp.status)}</Badge>
               </div>
               <p
                 style={{

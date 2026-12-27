@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { ReactNode } from 'react';
 import { ThemeProvider, type ThemeLevel } from '@rtkelly-labs/design-system';
-import { Inline, SPECIMENS, parseManifesto, type Belief } from '../../design-system/src/stories/manifesto';
+import { BeliefText, Inline, SPECIMENS, parseManifesto, type Belief } from '../../design-system/src/stories/manifesto';
 import { QuadrantFrame } from '../../design-system/src/stories/tour';
 
 // From the package root, where `pnpm manifesto` and the tests run: a bundled report has no source path of its own.
@@ -21,12 +21,12 @@ const { line, lead, beliefs, not } = parseManifesto(readFileSync(path.resolve('.
 /** The line is two halves, one to a surface. */
 const [chalk = '', ink = ''] = line.replace(/\.$/, '').split(', ');
 
-/** The first page after the cover holds the tall pair; the rest fit on the last. `--strict` fails a page that overflows. */
-const SPREADS = [beliefs.slice(0, 2), beliefs.slice(2)];
+/** The first page after the cover holds the tall pair, and the rest are shared out. `--strict` fails a page that overflows. */
+const SPREADS = [beliefs.slice(0, 2), beliefs.slice(2, 4), beliefs.slice(4)];
 const PAGES = SPREADS.length + 1;
 
 /** Specimens are laid out for a screen; this is the fraction that fits each page. */
-const SPECIMEN_ZOOM = [0.72, 0.56] as const;
+const SPECIMEN_ZOOM = [0.72, 0.72, 0.56] as const;
 
 function Half({ level, words, children }: { level: ThemeLevel; words: string; children?: ReactNode }) {
   return (
@@ -44,9 +44,7 @@ function BeliefSection({ belief, zoom }: { belief: Belief; zoom: number }) {
   return (
     <section className="flex break-inside-avoid flex-col gap-3">
       <h2 className="m-0 font-display text-[1.5rem] font-bold leading-tight">{belief.title}</h2>
-      <p className="m-0 max-w-[72ch] font-sans text-[0.9375rem] leading-normal text-content-secondary">
-        <Inline text={belief.body} />
-      </p>
+      <BeliefText belief={belief} className="m-0 max-w-[72ch] font-sans text-[0.9375rem] leading-normal text-content-secondary" />
       <div style={{ zoom }}>{SPECIMENS[belief.id]}</div>
     </section>
   );

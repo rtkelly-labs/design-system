@@ -399,7 +399,6 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
           <div
             style={{
               fontWeight: 700,
-              textTransform: 'uppercase',
               fontSize: 'var(--ds-type-caption)',
               letterSpacing: '0.08em',
               color: 'var(--ds-accent-secondary)',

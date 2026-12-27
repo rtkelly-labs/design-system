@@ -54,7 +54,7 @@ export const SwatchCompare = React.forwardRef<HTMLDivElement, SwatchCompareProps
           <tr>
             <th scope="col" className="sr-only">State</th>
             {columns.map((c) => (
-              <th key={c.name} scope="col" className="px-1 pb-2 text-center font-bold uppercase tracking-[0.08em] text-content-muted">
+              <th key={c.name} scope="col" className="px-1 pb-2 text-center font-bold text-content-muted">
                 {c.name}
               </th>
             ))}
@@ -63,7 +63,7 @@ export const SwatchCompare = React.forwardRef<HTMLDivElement, SwatchCompareProps
         <tbody>
           {rows.map((row, ri) => (
             <tr key={`${row.label}-${ri}`}>
-              <th scope="row" className="pr-3 text-left font-bold uppercase tracking-[0.08em] text-content-muted">{row.label}</th>
+              <th scope="row" className="pr-3 text-left font-bold text-content-muted">{row.label}</th>
               {columns.map((c, i) => {
                 const value = row.values[i] ?? null;
                 return (
@@ -87,7 +87,7 @@ export const SwatchCompare = React.forwardRef<HTMLDivElement, SwatchCompareProps
               {columns.map((c) => (
                 <td key={c.name} className="px-1 pt-2 text-center">
                   {c.verdict && (
-                    <span className={cn('inline-block border-2 px-1 py-0.5 font-bold uppercase', VERDICT[c.tone ?? 'neutral'])}>{c.verdict}</span>
+                    <span className={cn('inline-block border-2 px-1 py-0.5 type-status', VERDICT[c.tone ?? 'neutral'])}>{c.verdict}</span>
                   )}
                 </td>
               ))}

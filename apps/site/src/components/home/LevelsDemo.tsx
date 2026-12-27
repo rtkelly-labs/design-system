@@ -8,10 +8,10 @@ function Specimen({ level }: { level: ThemeLevel }) {
     <ThemeProvider scoped defaultLevel={level} persist={false} followSystem={false} className="h-full">
       <div className="flex h-full flex-col gap-5 border-2 border-edge-strong bg-surface-base p-6 text-content-primary">
         <div className="flex items-center justify-between gap-3">
-          <span className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-content-muted">
+          <span className="font-mono text-xs font-bold text-content-muted">
             data-theme=&quot;{level}&quot;
           </span>
-          <Badge accent="success">14 / 14 CHECKS</Badge>
+          <Badge accent="success">14 / 14 checks</Badge>
         </div>
         <div className="border-2 border-edge-strong bg-surface-raised p-4 shadow-hard-md">
           <p className="m-0 font-display text-xl font-extrabold">billing-api</p>

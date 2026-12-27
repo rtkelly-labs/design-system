@@ -5,6 +5,7 @@ import { CheckIcon } from '../icons';
 import { useControllableState } from '../hooks/useControllableState';
 import { useRovingFocus } from '../hooks/useRovingFocus';
 import { cn, recipe } from '../lib/recipe';
+import { sentence } from '../lib/sentence';
 import { formatRangeDuration } from '../lib/timeRange';
 import { severityAccent, type AlertSeverity, type AlertState } from '../lib/severity';
 import { SeverityBadge } from './SeverityBadge';
@@ -77,7 +78,7 @@ const alertList = recipe({
   slots: {
     root: 'flex min-w-0 flex-col border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base font-sans tabular-nums text-sm text-content-primary',
     header: 'flex flex-wrap items-center gap-2 border-b strong:border-b-2 border-edge-default strong:border-edge-strong bg-surface-raised px-3 py-2',
-    heading: 'mr-auto text-xs font-bold uppercase tracking-wider text-content-secondary',
+    heading: 'mr-auto type-group text-content-secondary',
     filter: cn(
       'inline-flex items-center gap-1.5 border-2 border-edge-default bg-surface-base px-2 py-0.5 text-xs font-bold text-content-secondary transition-colors hover:border-edge-strong motion-reduce:transition-none aria-pressed:border-edge-strong aria-pressed:bg-surface-sunken aria-pressed:text-content-primary',
       FOCUS,
@@ -89,7 +90,7 @@ const alertList = recipe({
     state: 'justify-self-start',
     body: 'flex min-w-0 flex-col gap-0.5',
     title: 'flex min-w-0 flex-wrap items-baseline gap-x-2',
-    severity: 'text-xs font-bold uppercase',
+    severity: 'type-status',
     name: 'truncate font-bold',
     service: 'truncate text-xs text-content-muted',
     summary: 'truncate text-xs text-content-secondary',
@@ -215,7 +216,7 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
       <SeverityBadge severity={alert.state} className={styles.state()} />
       <span className={styles.body()}>
         <span className={styles.title()}>
-          <span data-slot="alert-list-severity" className={cn(styles.severity(), SEVERITY_TEXT[alert.severity])}>{alert.severity}</span>
+          <span data-slot="alert-list-severity" className={cn(styles.severity(), SEVERITY_TEXT[alert.severity])}>{sentence(alert.severity)}</span>
           <span data-slot="alert-list-name" className={styles.name()}>{alert.name}</span>
           {alert.service ? <span data-slot="alert-list-service" className={styles.service()}>{alert.service}</span> : null}
         </span>

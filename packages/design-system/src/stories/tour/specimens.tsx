@@ -94,7 +94,7 @@ export function LevelDiptych() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Badge>Draft</Badge>
+            <Badge status>Draft</Badge>
             <Badge accent="warning">Needs you</Badge>
             <Tag text="tokens" accent="secondary" />
             <Button size="sm">Publish</Button>
@@ -328,7 +328,7 @@ export function EmphasisSpecimen() {
         ).map(([name, state]) => (
           <Card key={name} variant="panel">
             <div className="flex flex-col items-start gap-2">
-              <Badge>Done</Badge>
+              <Badge status>Done</Badge>
               <span className="text-lead font-bold">{name}</span>
               <span className="text-caption text-content-secondary">{state}</span>
             </div>
@@ -342,6 +342,30 @@ export function EmphasisSpecimen() {
         <Button variant="secondary">View changes</Button>
         <Button variant="quiet">Dismiss</Button>
       </div>
+    </div>
+  );
+}
+
+/** The same markup on a page that is read and on one that is worked in. Only `data-type-set` differs. */
+export function CapitalsSpecimen() {
+  return (
+    <div className="grid gap-5 md:grid-cols-2">
+      {(
+        [
+          ['page', 'A page you read'],
+          ['dense', 'A page you work in'],
+        ] as const
+      ).map(([set, name]) => (
+        <figure key={set} className="m-0 flex flex-col gap-2">
+          <figcaption className="text-caption text-content-secondary">{name}</figcaption>
+          <div data-type-set={set} className="flex flex-col items-start gap-3 border border-edge-default p-5">
+            <span className="type-title">Payouts</span>
+            <Badge accent="danger">Failed</Badge>
+            <span className="type-group text-content-secondary">Bank account</span>
+            <span className="type-body">Paid to the account ending 4207.</span>
+          </div>
+        </figure>
+      ))}
     </div>
   );
 }

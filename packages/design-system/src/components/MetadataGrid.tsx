@@ -26,7 +26,7 @@ export interface MetadataGridProps extends HTMLAttributes<HTMLDivElement> {
   published?: string;
   /** Estimated reading time or word count (e.g. "12 MIN READ" or "~3,400 WORDS"). */
   readTime?: string;
-  /** Optional series context (e.g. { name: "DISTRIBUTED // PART 02", part: 2, totalParts: 5 }). */
+  /** Optional series context (e.g. { name: "Distributed // Part 02", part: 2, totalParts: 5 }). */
   series?: MetadataGridSeries;
   /** List of topic or technology tags. */
   tags?: string[];
@@ -46,7 +46,7 @@ export interface MetadataGridProps extends HTMLAttributes<HTMLDivElement> {
  * <MetadataGrid
  *   published="SEPTEMBER 16, 2026"
  *   readTime="14 MIN READ"
- *   series={{ name: "DISTRIBUTED SYSTEMS", part: 2, totalParts: 4 }}
+ *   series={{ name: "Distributed systems", part: 2, totalParts: 4 }}
  *   tags={["rust", "consensus", "raft"]}
  * />
  * ```
@@ -196,7 +196,7 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
                       key={tag}
                       className="px-1.5 py-0.5 text-[length:var(--ds-type-caption)] font-bold bg-surface-sunken text-content-secondary border border-edge-subtle hover:border-accent-primary hover:text-accent-primary transition-colors"
                     >
-                      #{tag.toUpperCase()}
+                      #{tag}
                     </span>
                   ))}
                   {tags.length > 3 && (

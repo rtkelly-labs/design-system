@@ -14,7 +14,7 @@ export type TelemetryMachineState =
 export interface TelemetryGaugeProps extends HTMLAttributes<HTMLDivElement> {
   /** Current machine operating state. */
   state?: TelemetryMachineState;
-  /** Custom label override for state pill. Defaults to uppercase state name. */
+  /** Custom label override for state pill. Defaults to the state's name. */
   stateLabel?: string;
   /** Current value between min and max (0..100). */
   value: number;
@@ -43,37 +43,37 @@ const STATE_BADGE_STYLES: Record<TelemetryMachineState, StateBadgeConfig> = {
   cruise: {
     bg: 'bg-intent-success',
     text: 'text-content-inverse',
-    label: 'CRUISE',
+    label: 'Cruise',
     accent: 'success',
   },
   braking: {
     bg: 'bg-intent-warning',
     text: 'text-content-inverse',
-    label: 'BRAKING',
+    label: 'Braking',
     accent: 'warning',
   },
   halted: {
     bg: 'bg-intent-danger',
     text: 'text-content-inverse',
-    label: 'HALTED',
+    label: 'Halted',
     accent: 'danger',
   },
   spooling: {
     bg: 'bg-accent-primary',
     text: 'text-content-inverse',
-    label: 'SPOOLING',
+    label: 'Spooling',
     accent: 'primary',
   },
   idle: {
     bg: 'bg-surface-sunken',
     text: 'text-content-muted',
-    label: 'IDLE',
+    label: 'Idle',
     accent: 'quiet',
   },
   online: {
     bg: 'bg-intent-success',
     text: 'text-content-inverse',
-    label: 'ONLINE',
+    label: 'Online',
     accent: 'success',
   },
 };
@@ -126,7 +126,7 @@ export const TelemetryGauge = forwardRef<HTMLDivElement, TelemetryGaugeProps>(
           <span
             data-slot="telemetry-gauge-pill"
             className={cn(
-              'px-1.5 py-0.5 text-[length:var(--ds-type-caption)] font-black uppercase tracking-wider',
+              'px-1.5 py-0.5 type-status',
               badgeConfig.bg,
               badgeConfig.text,
             )}

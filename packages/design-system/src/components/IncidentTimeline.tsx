@@ -2,6 +2,7 @@
 
 import { forwardRef, useMemo, type HTMLAttributes, type ReactNode } from 'react';
 import { cn, recipe } from '../lib/recipe';
+import { sentence } from '../lib/sentence';
 import { formatRangeDuration, formatTimestamp } from '../lib/timeRange';
 import type { AlertSeverity } from '../lib/severity';
 import { SeverityBadge } from './SeverityBadge';
@@ -95,7 +96,7 @@ const incidentTimeline = recipe({
     railLine: 'w-0.5 flex-1 bg-edge-subtle',
     marker: 'mt-1 size-3 shrink-0 border-2 border-edge-strong',
     body: 'flex min-w-0 flex-col gap-0.5 pb-3',
-    kind: 'text-xs font-bold uppercase text-content-muted',
+    kind: 'text-xs font-bold text-content-muted',
     eventTitle: 'font-bold',
     eventButton: 'text-left font-bold underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary',
     detail: 'text-content-secondary',
@@ -143,8 +144,8 @@ export const IncidentTimeline = forwardRef<HTMLDivElement, IncidentTimelineProps
   const styles = incidentTimeline();
 
   const status = summary.status === 'resolved'
-    ? 'RESOLVED'
-    : `ONGOING${summary.duration === null ? '' : ` · ${formatRangeDuration(summary.duration)}`}`;
+    ? 'Resolved'
+    : `Ongoing${summary.duration === null ? '' : ` · ${formatRangeDuration(summary.duration)}`}`;
 
   const stats: Array<[string, string]> = [
     ['Status', summary.status === 'ongoing' && summary.duration !== null ? `ongoing · ${formatRangeDuration(summary.duration)}` : summary.status],
@@ -196,7 +197,7 @@ export const IncidentTimeline = forwardRef<HTMLDivElement, IncidentTimelineProps
                   {isLast ? null : <span className={styles.railLine()} />}
                 </span>
                 <div className={styles.body()}>
-                  <span className={styles.kind()}>{event.kind}</span>
+                  <span className={styles.kind()}>{sentence(event.kind)}</span>
                   {onEventSelect ? (
                     <button type="button" className={styles.eventButton()} onClick={() => onEventSelect(event)}>{event.title}</button>
                   ) : (

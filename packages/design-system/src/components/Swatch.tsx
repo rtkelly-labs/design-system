@@ -80,7 +80,7 @@ export const SwatchGroup = forwardRef<HTMLElement, SwatchGroupProps>(function Sw
     <section ref={ref} data-slot="swatch-group" className={cn('mb-8', className)} {...props}>
       <h3
         data-slot="swatch-group-title"
-        className="mb-3 font-display text-xs font-extrabold uppercase tracking-widest text-accent-secondary"
+        className="mb-3 type-group text-accent-secondary"
       >
         {title}
       </h3>

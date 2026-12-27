@@ -1,14 +1,13 @@
 import { forwardRef } from 'react';
 import { cn } from '../lib/recipe';
+import { sentence } from '../lib/sentence';
 import { severityAccent, type Severity } from '../lib/severity';
 import { Badge, type BadgeProps } from './Badge';
-
-const LABELS: Partial<Record<Severity, string>> = { warn: 'WARN', fatal: 'FATAL' };
 
 export interface SeverityBadgeProps extends Omit<BadgeProps, 'accent' | 'children'> {
   /** A log level, an alert state or an alert severity. */
   severity: Severity;
-  /** Replaces the upper-cased severity as the visible text. */
+  /** Replaces the severity as the visible text. */
   children?: BadgeProps['children'];
 }
 
@@ -22,8 +21,8 @@ export const SeverityBadge = forwardRef<HTMLSpanElement, SeverityBadgeProps>(fun
   ref,
 ) {
   return (
-    <Badge ref={ref} data-slot="severity-badge" data-severity={severity} accent={severityAccent(severity)} {...props} className={cn('whitespace-nowrap', className)}>
-      {children ?? LABELS[severity] ?? severity.toUpperCase()}
+    <Badge ref={ref} data-slot="severity-badge" data-severity={severity} status accent={severityAccent(severity)} {...props} className={cn('whitespace-nowrap', className)}>
+      {children ?? sentence(severity)}
     </Badge>
   );
 });

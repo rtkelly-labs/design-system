@@ -1444,7 +1444,7 @@ export interface ShellPageProps extends Omit<HTMLAttributes<HTMLElement>, 'class
  *
  * @example
  * ```tsx
- * <ShellPage title="Trim" context={<Button size="sm">TRIM 3 SELECTED</Button>}>
+ * <ShellPage title="Trim" context={<Button size="sm">Trim 3 selected</Button>}>
  *   <DataTable … />
  * </ShellPage>
  * ```

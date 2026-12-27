@@ -13,7 +13,7 @@ describe('TelemetryGauge', () => {
       />,
     );
 
-    expect(screen.getByText('CRUISE')).toBeDefined();
+    expect(screen.getByText('Cruise')).toBeDefined();
     expect(screen.getByText('52px/s')).toBeDefined();
     expect(screen.getByRole('meter')).toBeDefined();
   });
@@ -25,7 +25,7 @@ describe('TelemetryGauge', () => {
 
   it('hides state pill in compact mode', () => {
     render(<TelemetryGauge state="cruise" value={50} compact />);
-    expect(screen.queryByText('CRUISE')).toBeNull();
+    expect(screen.queryByText('Cruise')).toBeNull();
   });
 
   it('emits no palette-pinned class', () => {

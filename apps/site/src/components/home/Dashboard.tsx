@@ -44,9 +44,9 @@ export function Dashboard() {
   const [promoted, setPromoted] = useState<ReadonlySet<string>>(new Set());
 
   const columns: Column<Deployment>[] = [
-    { header: 'SERVICE', accessor: 'service', rowHeader: true },
+    { header: 'Service', accessor: 'service', rowHeader: true },
     {
-      header: 'STATUS',
+      header: 'Status',
       accessor: (row) => (
         <Badge accent={promoted.has(row.id) ? 'success' : STATUS_INTENT[row.status]}>
           {promoted.has(row.id) ? 'LIVE' : row.status}
@@ -54,16 +54,16 @@ export function Dashboard() {
       ),
       sortValue: (row) => row.status,
     },
-    { header: 'BRANCH', accessor: 'branch', className: 'max-w-40 truncate' },
+    { header: 'Branch', accessor: 'branch', className: 'max-w-40 truncate' },
     {
-      header: 'BUILD',
+      header: 'Build',
       accessor: (row) => (row.duration ? formatDuration(row.duration) : '—'),
       sortValue: (row) => row.duration,
       className: 'tabular-nums',
     },
-    { header: 'STARTED', accessor: (row) => formatStamp(row.startedAt), sortValue: (row) => row.startedAt },
+    { header: 'Started', accessor: (row) => formatStamp(row.startedAt), sortValue: (row) => row.startedAt },
     {
-      header: 'ACTION',
+      header: 'Action',
       enableSorting: false,
       accessor: (row) =>
         row.environment === 'preview' && row.status === 'LIVE' && !promoted.has(row.id) ? (

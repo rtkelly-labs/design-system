@@ -15,7 +15,7 @@ export const Default: Story = {
     published: 'SEPTEMBER 16, 2026',
     readTime: '14 MIN READ',
     series: {
-      name: 'DISTRIBUTED SYSTEMS // MINI-KAFKA',
+      name: 'Distributed systems // Mini-Kafka',
       part: 2,
       totalParts: 4,
       href: '#',

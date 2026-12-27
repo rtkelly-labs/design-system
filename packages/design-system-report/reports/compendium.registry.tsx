@@ -328,14 +328,14 @@ function BackgroundCatalogue() {
 }
 
 export const PLATES: readonly PlateSpec[] = [
-  { component: 'TypeSpecimen', group: 'Foundations', height: 230, layout: 'side', states: fromStories(TypeSpecimenStories, ['Sets', 'InUse']) },
+  { component: 'TypeSpecimen', group: 'Foundations', height: 233, layout: 'side', states: fromStories(TypeSpecimenStories, ['Sets', 'InUse']) },
   { component: 'Button', group: 'Primitives', height: 84, layout: 'side', states: buttonStates() },
   { component: 'ButtonGroup', group: 'Primitives', height: 30, layout: 'side', states: fromStories(ButtonGroupStories, ['Default']) },
   // The composition layer (ADR 0012). Heights measured in print: 28.55, 49.28 and 29.34mm.
   { component: 'Inline', group: 'Layout', height: 30, layout: 'side', states: fromStories(InlineStories, ['Default']) },
   { component: 'Stack', group: 'Layout', height: 51, layout: 'side', states: fromStories(StackStories, ['Default']) },
   { component: 'Toolbar', group: 'Layout', height: 31, layout: 'side', states: fromStories(ToolbarStories, ['Default']) },
-  { component: 'FieldAction', group: 'Layout', height: 45, layout: 'side', states: fromStories(FieldActionStories, ['Default']) },
+  { component: 'FieldAction', group: 'Layout', height: 46, layout: 'side', states: fromStories(FieldActionStories, ['Default']) },
   { component: 'InlineAction', group: 'Primitives', height: 21, layout: 'side', states: fromStories(InlineActionStories, ['Tones']) },
   { component: 'Badge', group: 'Primitives', height: 80, layout: 'side', states: badgeStates() },
   { component: 'Card', group: 'Primitives', height: 61, layout: 'side', states: fromStories(CardStories, ['FullCard']) },

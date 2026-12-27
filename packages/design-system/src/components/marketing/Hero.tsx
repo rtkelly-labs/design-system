@@ -61,7 +61,7 @@ const hero = recipe({
  * @example
  * ```tsx
  * <Hero
- *   eyebrow={<Badge accent="primary">NEW</Badge>}
+ *   eyebrow={<Badge accent="primary">New</Badge>}
  *   title="Ship the thing"
  *   subtitle="One line on why."
  *   actions={<Button href="/start" variant="tertiary" size="lg">Start</Button>}
