@@ -126,6 +126,8 @@ than skipped.
 | `deltaGround` | `added` `removed` `hunk` | the grounds behind diff rows |
 | `statusGround` | `warning` `danger` | the fill a warning or danger mark is drawn on |
 | `statusInk` | `warning` `danger` | the word printed on that fill |
+| `syntax` | `keyword` `string` `constant` `function` `type` `comment` `punctuation` | source code, by what each token is |
+| `codeGround` | one colour | what a code block is drawn on; see §5 |
 
 `accent` and `intent` are deliberately separate. Emphasis is not meaning: a red *accent* is a
 visual choice, a red *intent* says something is wrong.
@@ -155,7 +157,7 @@ component**.
 | `teal` | `#34d399` | `#00f7ae` | `#006859` | `#004d34` | 163° | The cool half of green; ANSI has no slot for it.
 | `cyan` | `#38c8e0` | `#88ebff` | `#006675` | `#004b56` | 212° | Brand, and the most-used hue in the estate.
 | `blue` | `#38bdf8` | `#8cd7ff` | `#1450d7` | `#004e6d` | 233° | Information. A sky blue at 233 degrees by heritage rather than a true blue.
-| `violet` | `#b9a6ff` | `#ddd4ff` | `#7d00f4` | `#6000bd` | 295° | Added by this work — no canonical violet existed. Fills ANSI magenta-adjacent space.
+| `violet` | `#b9a6ff` | `#ddd4ff` | `#7d00f4` | `#5b0a8a` | 295° | Added by this work — no canonical violet existed. Fills ANSI magenta-adjacent space.
 | `magenta` | `#ee92ea` | `#ff88fd` | `#a300ad` | `#7f0080` | 328° | ANSI magenta, which no Role previously reached.
 | `pink` | `#fd81bc` | `#ff8ebe` | `#b4006c` | `#8a0052` | 354° | Brand. Emphasis.
 Ten is the **ceiling**, not a comfortable middle: the tightest pair already sits at ΔE 0.049,
@@ -182,7 +184,7 @@ alias is still the wrong shape.
 ## 4. Contrast is arithmetic, and it is a gate
 
 Colour is the one axis with a machine-checkable definition of correct, so it is checked.
-`pnpm check:contrast` audits **300 pairs — 150 per theme** on every build and fails CI, plus 24 selection devices and 22 Role→Hue agreement checks. The per-theme figure is the one to reason from: it is what a third theme would add.
+`pnpm check:contrast` audits **386 pairs — 193 per theme** on every build and fails CI, plus 24 selection devices and 36 Role→Hue agreement checks. The per-theme figure is the one to reason from: it is what a third theme would add.
 
 | | Floor | Why |
 |---|---|---|
@@ -204,8 +206,12 @@ Four grounds per theme, each answering a different question. Not decoration.
 |---|---|
 | `surface.base` | the page itself |
 | `surface.raised` | panels, cards, menus — above the page |
-| `surface.sunken` | wells, code blocks, inputs — recessed into it |
+| `surface.sunken` | wells, inputs — recessed into it |
 | `surface.overlay` | the modal scrim; the only value carrying alpha |
+
+A code block has a ground of its own, `codeGround`: recessed on `midnight`, where it is the
+`sunken` slate, and a white sheet on `sketch`, where the pens read clearest. The prose around it
+stays on the page.
 
 Two things that are not obvious:
 
@@ -428,9 +434,9 @@ whole frames because a fractional frame lands a render mid-transition. See
 **The contrast floor is Medium-keyed too**, which is the part most easily got wrong: colour
 values do not vary by Medium, but the floors they must clear do. `pnpm check:contrast` defaults
 to the web floors; `--medium=video` and `--medium=graphic` enforce the stricter 7:1 frame floors
-and report **51 of 300 pairs below minimum**. That is deliberate, not a regression — no video or
+and report **58 of 386 pairs below minimum**. That is deliberate, not a regression — no video or
 graphic artifact is emitted yet, and only the `web` run gates CI. If palette values ever move,
-those 51 are the number that moves first.
+those 58 are the number that moves first.
 
 ## 8. Motion
 

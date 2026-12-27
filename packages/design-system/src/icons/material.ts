@@ -27,6 +27,9 @@ export const BookIcon = /* @__PURE__ */ createIcon('Book', 'M248-300q53.57 0 104
 /** Material's `deployed_code`. */
 export const BoxIcon = /* @__PURE__ */ createIcon('Box', 'M450-154v-309L180-619v309l270 156Zm60 0 270-156v-310L510-463v309Zm-30-360 266-155-266-154-267 154 267 155ZM120-275v-410l360-207 360 207v410L480-68 120-275Zm360-205Z');
 
+/** Material's `data_object`. */
+export const BracesIcon = /* @__PURE__ */ createIcon('Braces', 'M570-160v-60h170v-245h80v-30h-80v-245H570v-60h230v249h80v142h-80v249H570Zm-410 0v-249H80v-142h80v-249h230v60H220v245h-80v30h80v245h170v60H160Z');
+
 /** Material's `calendar_today`. */
 export const CalendarIcon = /* @__PURE__ */ createIcon('Calendar', 'M120-80v-740h125v-60h65v60h340v-60h65v60h125v740H120Zm60-60h600v-430H180v430Zm0-490h600v-130H180v130Zm0 0v-130 130Z');
 
@@ -77,6 +80,9 @@ export const DashboardIcon = /* @__PURE__ */ createIcon('Dashboard', 'M510-570v-
 
 /** Material's `database`. */
 export const DatabaseIcon = /* @__PURE__ */ createIcon('Database', 'M480-120q-151 0-255.5-46.5T120-280v-400q0-66 105.5-113T480-840q149 0 254.5 47T840-680v400q0 67-104.5 113.5T480-120Zm0-488q86 0 176.5-26.5T773-694q-27-32-117.5-59T480-780q-88 0-177 26t-117 60q28 35 116 60.5T480-608Zm-1 214q42 0 84-4.5t80.5-13.5q38.5-9 73.5-22t63-29v-155q-29 16-64 29t-74 22q-39 9-80 14t-83 5q-42 0-84-5t-80.5-14q-38.5-9-73-22T180-618v155q27 16 61 29t72.5 22q38.5 9 80.5 13.5t85 4.5Zm1 214q48 0 99-8.5t93.5-22.5q42.5-14 72-31t35.5-35v-125q-28 16-63 28.5T643.5-352q-38.5 9-80 13.5T479-334q-43 0-85-4.5T313.5-352q-38.5-9-72.5-21.5T180-402v126q5 17 34 34.5t72 31q43 13.5 94 22t100 8.5Z');
+
+/** Material's `difference`. */
+export const DiffIcon = /* @__PURE__ */ createIcon('Diff', 'M490-526h60v-84h84v-60h-84v-84h-60v84h-84v60h84v84Zm-84 156h228v-60H406v60ZM200-160v-760h408l232 232v528H200Zm60-60h520v-442L578-860H260v640ZM80-40v-679h60v619h498v60H80Zm180-180v-640 640Z');
 
 /** Material's `attach_money`. */
 export const DollarIcon = /* @__PURE__ */ createIcon('Dollar', 'M451-120v-84q-57-10-93.5-43.5T305-332l56-23q17 48 49 71.5t77 23.5q48 0 79-24t31-66q0-44-27.5-68T466-467q-72-23-107.5-61T323-623q0-55 35.5-92t92.5-42v-83h60v83q45 5 77.5 29.5T638-665l-56 24q-14-32-37.5-46.5T483-702q-46 0-73 21t-27 57q0 38 30 61.5T524-514q68 21 100.5 60.5T657-354q0 63-37 101.5T511-203v83h-60Z');

@@ -94,7 +94,7 @@ A visual representation built from character cells. A documentation figure can u
 without requiring `Ascii` in its name; the data meaning determines the public name.
 
 **Documentation block**:
-A semantic prose or command block such as `Steps` or `Terminal`. It can appear inside a
+A semantic prose or command block such as `Steps` or `TerminalOutput`. It can appear inside a
 `FigureFrame`, but its public name describes the content.
 
 **Interactive chart**:

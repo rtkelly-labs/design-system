@@ -220,11 +220,11 @@
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.4269,
-            0.2342,
-            295.17
+            0.3745,
+            0.184,
+            307.05
           ],
-          "hex": "#6000bd"
+          "hex": "#5b0a8a"
         }
       },
       "magenta": {
@@ -559,6 +559,62 @@
         ],
         "hex": "#ffffff"
       }
+    }
+  },
+  "syntax": {
+    "$type": "color",
+    "$description": "Source code, by what each token is. Aliased onto Hues by the declared `syntaxHue` map; independent of the accents and intents.",
+    "keyword": {
+      "$value": "{palette.bright.violet}"
+    },
+    "string": {
+      "$value": "{palette.green}"
+    },
+    "constant": {
+      "$value": "{palette.magenta}"
+    },
+    "function": {
+      "$value": "{palette.blue}"
+    },
+    "type": {
+      "$value": "{palette.cyan}"
+    },
+    "comment": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.4517,
+          0.0252,
+          85.94
+        ],
+        "hex": "#5c5546"
+      }
+    },
+    "punctuation": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.3361,
+          0.0151,
+          264.35
+        ],
+        "hex": "#33373f"
+      }
+    }
+  },
+  "codeGround": {
+    "$type": "color",
+    "color": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          1,
+          0,
+          0
+        ],
+        "hex": "#ffffff"
+      },
+      "$description": "What a code block is drawn on."
     }
   },
   "shadow": {

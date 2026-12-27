@@ -15,6 +15,8 @@
  *
  * It opens with the tour: the same chapters as Storybook's `Guides/Tour`, one page of the whole system
  * before the reference. How the system should look, and why, is `DESIGN.md`; the plates only show it.
+ * The sheet after the index is the typefaces (compendium.faces.tsx), large and side by side, which
+ * is the one thing no component's plate shows.
  *
  * Coverage (every public component has a plate, an exemption or a backlog entry; every part is
  * exercised in its parent's plate) is compendium.test.ts's job, not this file's.
@@ -25,7 +27,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { ThemeProvider, type ThemeLevel } from '@rtkelly-labs/design-system';
 import { RUNGS, blockKey, blocksOf, orderedPlates, type Block, type PlateSpec } from './compendium.registry';
 import { FULL, paginate } from './compendium.layout';
-import { TOUR_SHEETS } from './compendium.tour';
+import { FaceSpecimen } from './compendium.faces';
+import { FRONT_SHEETS, TOUR_SHEETS } from './compendium.tour';
 import { CHAPTERS, TourChapter, type ChapterId } from '../../design-system/src/stories/tour';
 
 /** Display only: `data-state` keeps the story export name verbatim. */
@@ -62,8 +65,9 @@ function PageBox() {
 }
 
 const PLATES = orderedPlates();
-const PAGING = paginate(blocksOf(PLATES), TOUR_SHEETS.length);
+const PAGING = paginate(blocksOf(PLATES), FRONT_SHEETS);
 const PAGES = PAGING.total;
+const FACES_SHEET = TOUR_SHEETS.length + PAGING.index.length + 1;
 
 function Sheet({ n, head, children }: { n: number; head: string; children: ReactNode }) {
   return (
@@ -188,8 +192,13 @@ export default function Compendium() {
           </nav>
         </Sheet>
       ))}
+      <div id="faces">
+        <Sheet n={FACES_SHEET} head="Typefaces">
+          <FaceSpecimen />
+        </Sheet>
+      </div>
       {PAGING.sheets.map((plates, i) => (
-        <Sheet key={`sheet-${i}`} n={PAGING.index.length + TOUR_SHEETS.length + i + 1} head={[...new Set(plates.map((p) => p.group))].join(' · ')}>
+        <Sheet key={`sheet-${i}`} n={FACES_SHEET + i + 1} head={[...new Set(plates.map((p) => p.group))].join(' · ')}>
           {plates.map((block) => (
             <Plate key={block.key} block={block} />
           ))}

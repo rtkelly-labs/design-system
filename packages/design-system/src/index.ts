@@ -227,6 +227,7 @@ export * from './components/LatencyHistogram';
 export * from './components/LatencyHeatmap';
 export * from './lib/logs';
 export * from './components/LogViewer';
+export * from './components/Terminal';
 export * from './lib/filters';
 export * from './components/FilterBar';
 export * from './lib/serviceGraph';

@@ -229,6 +229,17 @@ function levelDocument(level) {
       $description: 'The ink printed on the matching statusGround.',
       ...Object.fromEntries(Object.entries(def.statusInk).map(([key, value]) => [key, colour(value)])),
     },
+    syntax: {
+      $type: 'color',
+      $description: 'Source code, by what each token is. Aliased onto Hues by the declared `syntaxHue` map; independent of the accents and intents.',
+      ...Object.fromEntries(
+        Object.entries(def.syntax).map(([key, value]) => {
+          const ref = def.syntaxHue[key];
+          return [key, ref === 'neutral' ? colour(value) : alias(ref)];
+        }),
+      ),
+    },
+    codeGround: { $type: 'color', color: colour(def.codeGround, 'What a code block is drawn on.') },
     shadow: { $type: 'color', color: colour(def.shadow, 'Colour of the hard offset shadows.') },
   };
 }

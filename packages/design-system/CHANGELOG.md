@@ -12,7 +12,7 @@ in [`docs/adr/`](./docs/adr/).
 ## Unreleased
 
 **Icons are Material Symbols, Sharp, at weight 400**, and `lucide-react` is no longer a dependency. Square corners and slimmer lines, one meaning for each icon. What to do:
-- If you import from `lucide-react` and relied on this package to install it, install it yourself, or use the icons exported here: `CloseIcon`, `CheckIcon`, `SearchIcon` and 83 more. An application loads the ones it uses.
+- If you import from `lucide-react` and relied on this package to install it, install it yourself, or use the icons exported here: `CloseIcon`, `CheckIcon`, `SearchIcon` and 85 more. An application loads the ones it uses.
 - An icon takes `size` (`sm` to `2xl`) or follows the text it is in. It hides itself from assistive technology unless it is given a `label`.
 - `Checkbox` is ticked with a tick, not an `X`, and a chosen `Select` option has a tick, not `>`. A test that looks for those characters looks for `[data-slot="icon"]`.
 - `Toast` draws a triangle for a warning and a circle for danger, as `NoteBlock` does. They were the other way round.
@@ -41,6 +41,10 @@ in [`docs/adr/`](./docs/adr/).
 **The terminal schemes are named `Midnight` and `Sketch`**, not `RTK Midnight` and `RTK Sketch`. If you copied one into Windows Terminal, update `colorScheme` when you copy it again. The import paths have not changed.
 
 **Every quiet frame is 1px, and small prose is in Barlow.** `StatCard`, `RunTree`, `AlertList`, `ColophonCard`, `TrackCard`, `BarChart`, `IncidentTimeline`, `VerdictBand`, `MetadataGrid`, `ReportDocument`, `ServiceMap`, `TraceViewer`, `LogViewer`, `ToolCall`, `EmptyState`, `NoteBlock`, `ExperimentsView`, `ObservabilityConsole`, `TLDR`, `CodeBlock` and `Prose` tables drew a 2px frame at the default weight; those with a strong drawing keep 2px there. `Card` and `NoteBlock` body text leaves mono, and `Prose` table headers are no longer upper-case or in the accent. Nothing to do unless you compare screenshots; each boxed component is 2px smaller in both directions.
+
+**Code has its own colours.** `syntax` (`keyword`, `string`, `constant`, `function`, `type`, `comment`, `punctuation`) and `codeGround` are new: `--ds-syntax-*`, `--ds-code-ground`, `text-syntax-*` and `bg-code-ground`. Point your highlighter's theme at them instead of at `accent` and `intent`. `CodeBlock` draws on `codeGround`, which is recessed on `midnight` and white on `sketch`. A `LevelDefinition` of your own needs `syntax`, `syntaxHue` and `codeGround`.
+
+**Labels on code are plain.** A `CodeBlock`'s file name and inline code in `Prose` are `text.primary`, and the language is `text.muted`. They were accents. Nothing to do unless you matched those colours.
 
 **A button in a field row goes in a `FieldAction`.** `<Inline align="field">` no longer moves items that have no label. Wrap the submit button, `<FieldAction><Button>Add</Button></FieldAction>`, or it sits level with the labels instead of the controls.
 
@@ -74,6 +78,9 @@ in [`docs/adr/`](./docs/adr/).
 - `AppSidebar`'s mobile drawer keeps the weight of the region the shell sits in: it portals out from under `data-weight`, so it now declares the weight again around its content.
 - New: `Button variant="bare"`, no edge or fill until hovered at any weight, for a toolbar's icon action. `TabsList` takes `actions`, shown at the strip's trailing end and centred on the tab row. The `underline` strip is one rule under the row, not a frame, with no top padding: put space above it in its container.
 - New: `Tabs variant="editor"`, a tool's tab bar. The selected tab takes `surface.base` and a 1px accent top line (2px when strong), with regular-weight labels and one `border.subtle` rule under the strip. `TabsTab` takes `onClose` (a close button inside the tab's trailing edge, shown on the selected tab and on hover or focus, out of the tab order; a screen reader or voice control finds the selected tab's close beside the `tablist`, named by `closeLabel` or after the tab; `Delete` on the focused tab closes it and moves focus to the next tab, or the previous one at the end), `closeLabel`, and `dirty` (a square mark in the close slot and ", unsaved changes" in the tab's name, an `aria-label` included). New slots `tabs-tab-frame`, `tabs-close`, `tabs-close-action`, `tabs-dirty`. Nothing to do for existing variants.
+- **Renamed:** `Terminal` is now `TerminalOutput`, with `TerminalOutputProps` and the slot `terminal-output`: the documentation block that prints a transcript. Rename it in TSX and in MDX. The name `Terminal` belongs to a new component, below, which takes no children.
+- `TerminalOutput` says how a line went: a failure (`✕`, `FAIL`, `error:`, `1 failed`) is in `intent.danger`, a warning in `intent.warning`, and a passing line is quiet but for a tick in `intent.success`. It was the other way round, with passes in the accent and failures muted. Ordinary output is `text.secondary`, commands are bold with space above, and the type is `text-sm` mono wherever it is put. ANSI colours in the text are drawn as roles rather than printed as codes. New prop: `wrap`.
+- New: `Terminal`, a tool's terminal pane. It takes `runs`, each a command, what it printed and its exit code, fills its container and scrolls inside it, staying at the latest line until the reader scrolls back. A run without an exit code is still going. `onCommand` adds a prompt to type at, with the arrow keys for earlier commands. It runs nothing itself. Slots `terminal`, `terminal-run`, `terminal-input`, `terminal-cursor`.
 
 The container owns composition (ADR 0012). New: `Inline` (a row), `Stack` (a column) and `Toolbar`
 (leading and trailing clusters), layout-only server components; `controlSize` on each (and on

@@ -9,8 +9,7 @@ import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
  *
  * Shiki runs where the page is rendered and ships no JavaScript: the output is
  * spans whose colours are CSS custom properties (`--shiki-token-keyword`), and
- * `globals.css` points each one at a design-system role. The package has no
- * syntax Group yet (issue 148), and `CodeBlock` deliberately takes pre-rendered
+ * `globals.css` points each one at a design-system role. `CodeBlock` deliberately takes pre-rendered
  * children rather than owning a highlighter (issue 209) — so the role mapping lives
  * in this site, in one place, and never names a hue.
  */

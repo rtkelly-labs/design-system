@@ -11,3 +11,6 @@ export const TOUR_SHEETS: readonly (readonly ChapterId[])[] = [
   ['Emphasis', 'Type', 'Steps', 'State'],
   ['Media', 'Ansi', 'Graphic'],
 ];
+
+/** Every sheet that is neither an index nor a plate: the tour, and the typefaces (compendium.faces.tsx). */
+export const FRONT_SHEETS = TOUR_SHEETS.length + 1;

@@ -82,7 +82,7 @@ export function CodeBlock({
         </div>
       )}
 
-      <div className="docs-codeblock-body">
+      <div className="docs-codeblock-body bg-code-ground">
         {copyable && (
           <button
             type="button"
