@@ -37,12 +37,16 @@ describe('AlertList', () => {
     expect(screen.queryByRole('button', { name: /FiringCrit/ })).toBeNull();
   });
 
-  it('fits the columns to the list and lets a long rule name wrap', () => {
+  it('wraps a long name only in narrow lists and keeps the wide column sizes', () => {
     const name = 'CheckoutInventorySyncOverTenMinutes';
     render(<AlertList alerts={[{ ...alerts[3]!, name }]} now={now} />);
     expect(screen.getByRole('list').classList.contains('@container')).toBe(true);
-    expect(screen.getByText(name).classList.contains('wrap-anywhere')).toBe(true);
-    expect(screen.getByText('firing for 12m').className).toContain('@3xl:col-start-auto');
+    const rule = screen.getByText(name);
+    expect(rule.classList.contains('@max-[40rem]:wrap-anywhere')).toBe(true);
+    expect(rule.classList.contains('@[40rem]:truncate')).toBe(true);
+    const duration = screen.getByText('firing for 12m');
+    expect(duration.className).toContain('@[40rem]:col-start-auto');
+    expect(duration.parentElement?.className).toContain('@[40rem]:grid-cols-[5.5rem_minmax(0,1fr)_auto_auto_7.5rem]');
   });
 
   it('filters by state with aria-pressed toggles and shows the empty state', () => {
