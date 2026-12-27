@@ -129,4 +129,14 @@ describe('restraint', () => {
       'text ceiling',
     ]);
   });
+
+  it('catches a name a colour-blind reader cannot tell from a keyword', () => {
+    // Types and functions in accent.primary: far enough apart with full colour
+    // vision, and nearly one colour without it.
+    const { midnight } = LEVELS;
+    const close = { ...LEVELS, midnight: { ...midnight, syntax: { ...midnight.syntax, type: midnight.accent.primary } } };
+    const failed = auditRestraint(close).filter((r) => !r.passes);
+    expect(failed.map((r) => `${r.level} ${r.rule}`)).toEqual(['midnight syntax distance']);
+    expect(failed[0]!.detail).toContain('syntax.type, with deuteranopia');
+  });
 });
