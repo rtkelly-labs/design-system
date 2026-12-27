@@ -1,0 +1,13 @@
+{
+  "pr": "587",
+  "head": "b7118e84b9c28f02c8ff76490b52ab0994ebbe8f",
+  "base": "cc0f4a6c65bcb6b4520ddacd517afe80a757db0b",
+  "baseRef": "rtkelly13/narrow-incident-summary",
+  "status": "rendered",
+  "total": 285,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
