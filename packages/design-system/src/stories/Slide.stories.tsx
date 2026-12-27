@@ -16,8 +16,8 @@ type Story = StoryObj<typeof Slide>;
 /** A single slide. `SlideDeck` composes these with navigation around them. */
 export const Default: Story = {
   args: {
-    title: 'One stack, three modes',
-    children: <p>Dark, dim and sketch resolve from the same semantic layer.</p>,
+    title: 'One stack, two levels',
+    children: <p>Midnight and sketch resolve from the same semantic layer.</p>,
   },
 };
 

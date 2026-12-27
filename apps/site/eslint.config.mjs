@@ -1,10 +1,12 @@
 import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
+import noEffect from 'eslint-plugin-react-you-might-not-need-an-effect';
+import { stableSubscribe } from '../../packages/design-system/scripts/eslint-subscribe-rule.mjs';
 
 /**
  * The site's lint: the same general-purpose rulesets the package ratchets
- * (`react-hooks`, `jsx-a11y`, typescript-eslint's recommended set), at zero —
+ * (`react-hooks`, `jsx-a11y`, effects that need not be effects, typescript-eslint's recommended set), at zero —
  * a new site starts clean rather than inheriting a budget. The colour rules are
  * `check:tokens`, which runs the package's own published scanner.
  */
@@ -13,11 +15,18 @@ export default tseslint.config(
   {
     files: ['src/**/*.{ts,tsx}', 'scripts/**/*.{mts,mjs}'],
     extends: [tseslint.configs.recommended],
-    plugins: { 'react-hooks': reactHooks, 'jsx-a11y': jsxA11y },
+    plugins: {
+      'react-hooks': reactHooks,
+      'jsx-a11y': jsxA11y,
+      'react-you-might-not-need-an-effect': noEffect,
+      'design-system': { rules: { 'stable-subscribe': stableSubscribe } },
+    },
     languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
     rules: {
       ...reactHooks.configs.recommended.rules,
       ...jsxA11y.flatConfigs.recommended.rules,
+      ...noEffect.configs.recommended.rules,
+      'design-system/stable-subscribe': 'error',
     },
   },
 );
