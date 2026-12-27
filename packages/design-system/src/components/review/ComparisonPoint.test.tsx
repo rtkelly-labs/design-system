@@ -35,6 +35,10 @@ describe('ComparisonPoint', () => {
     expect(joined).toEqual(['merge-base', 'parent', 'ancestor']);
   });
 
+  it('says so when the commit was compared with itself', () => {
+    expect(draw({ kind: 'given', base: { id: 'c' } })).toEqual({ text: ['ChangecThis change, compared with itself'], states: ['current'], lines: 0 });
+  });
+
   it('says that nothing was compared, and gives a reason only when it has one', () => {
     expect(draw({ kind: 'none', reason: 'First run.' })).toMatchObject({ states: ['current'], text: [expect.stringContaining('Not compared. First run.')] });
     expect(draw({ kind: 'none', base }).text).toEqual(['ChangecFollows an earlier commit.Not compared.']);

@@ -61,14 +61,18 @@ export const ComparisonPoint = React.forwardRef<HTMLDivElement, ComparisonPointP
   { label = 'What was compared', kind, commit, base, distance = 0, reason, ...rest },
   ref,
 ) {
-  const compared = kind !== 'none' && base ? { base, why: WHY[kind] } : undefined;
+  // Two rows cannot share an id, and one commit is one dot, so its only row says both things.
+  const itself = kind !== 'none' && base?.id === commit.id;
+  const compared = kind !== 'none' && base && !itself ? { base, why: WHY[kind] } : undefined;
   // The row for the commits passed over is named by its count, so that is its id.
   const skipped = compared && kind === 'ancestor' && distance > 0 ? `${distance} ${distance === 1 ? 'commit' : 'commits'} with no record` : undefined;
   const related = kind !== 'target' && kind !== 'given';
 
-  const commits: CommitGraphCommit[] = [
-    { ...commit, state: 'current', parents: compared && !related ? [] : [skipped ?? compared?.base.id ?? EARLIER], note: compared ? 'This change' : ['Not compared.', reason].filter(Boolean).join(' ') },
-  ];
+  const parent = skipped ?? compared?.base.id ?? EARLIER;
+  const joined = compared ? related : !itself;
+  const note = itself ? 'This change, compared with itself' : compared ? 'This change' : ['Not compared.', reason].filter(Boolean).join(' ');
+
+  const commits: CommitGraphCommit[] = [{ ...commit, state: 'current', parents: joined ? [parent] : [], note }];
   if (compared && skipped) commits.push({ id: skipped, state: 'missing', parents: [compared.base.id] });
   if (compared) commits.push({ ...compared.base, state: 'base', note: compared.why });
 
