@@ -62,10 +62,16 @@ export const LongNameWithActions: Story = {
   parameters: { docs: { description: { story: 'Every row gives its text the same least width, so the actions sit beside every row or under every row. A name too long for the space beside them is cut with an ellipsis.' } } },
 };
 
-/** Nothing matches: the success-toned empty state. */
+/** No alerts in any state. */
 export const AllClear: Story = {
+  args: { alerts: [] },
+  parameters: { docs: { description: { story: 'All four counts are zero. The empty list shows the all-clear.' } } },
+};
+
+/** A filter with no matching alerts. */
+export const NoMatches: Story = {
   args: { alerts: mixed.filter((alert) => alert.state === 'resolved'), defaultStateFilter: ['firing'] },
-  parameters: { docs: { description: { story: 'Only resolved alerts remain and the list is filtered to firing, so it says `No alerts firing.` in the success role. Clear the toggle to see the resolved ones.' } } },
+  parameters: { docs: { description: { story: 'Only resolved alerts remain. The firing filter has no matches. Clear the toggle to see the resolved alerts.' } } },
 };
 
 function SelectableList() {

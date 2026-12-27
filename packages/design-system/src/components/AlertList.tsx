@@ -103,6 +103,7 @@ const alertList = recipe({
     duration: 'col-start-2 text-xs tabular-nums text-content-muted',
     actions: 'mt-1.5 flex max-w-full shrink-0 flex-wrap items-center gap-2 px-3',
     empty: 'flex items-center gap-2 px-3 py-6 font-bold text-intent-success',
+    noMatches: 'px-3 py-6 text-content-secondary',
   },
   variants: {
     wide: {
@@ -151,7 +152,7 @@ export interface AlertListProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
   renderActions?: (alert: Alert) => ReactNode;
   /** The header's title. Default `Alerts`. */
   heading?: ReactNode;
-  /** Shown when no alert matches the filter. Default `No alerts firing.` */
+  /** Overrides the empty message for both an empty list and a filter with no matches. */
   emptyMessage?: ReactNode;
   /** Accessible name for the list of alerts. Default `Alerts`. */
   label?: string;
@@ -179,7 +180,7 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
     onSelectedChange,
     renderActions,
     heading = 'Alerts',
-    emptyMessage = 'No alerts firing.',
+    emptyMessage: emptyOverride,
     label = 'Alerts',
     className,
     ...props
@@ -225,6 +226,7 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
 
   const [probe, wide] = useRoom();
   const styles = alertList({ wide });
+  const emptyMessage = emptyOverride ?? 'No alerts firing.';
 
   const rowContent = (alert: Alert) => (
     <>
@@ -281,7 +283,11 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
           </div>
         </div>
       </div>
-      {rows.length === 0 ? (
+      {rows.length === 0 && alerts.length > 0 ? (
+        <p data-slot="alert-list-empty" role="status" className={styles.noMatches()}>
+          {emptyOverride ?? 'No alerts match this filter.'}
+        </p>
+      ) : rows.length === 0 ? (
         <p data-slot="alert-list-empty" role="status" className={styles.empty()}>
           <span aria-hidden="true">✓</span>
           {emptyMessage}

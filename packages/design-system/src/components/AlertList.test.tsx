@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import * as stories from '../stories/AlertList.stories';
 import { AlertList, formatAlertDuration, sortAlerts, type Alert } from './AlertList';
 
 const now = Date.UTC(2026, 9, 22, 14, 0);
@@ -78,9 +79,38 @@ describe('AlertList', () => {
     fireEvent.click(pending);
     expect(onChange).toHaveBeenCalledWith(['pending']);
     expect(pending.getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByRole('status').textContent).toContain('No alerts firing.');
+    expect(screen.getByRole('status').textContent).toBe('No alerts match this filter.');
     fireEvent.click(pending);
     expect(screen.getAllByRole('listitem')).toHaveLength(4);
+  });
+
+  it('shows the all-clear and the unmatched filter in separate stories', () => {
+    const { unmount } = render(<AlertList alerts={[]} {...stories.AllClear.args} now={now} />);
+    expect(screen.getByRole('status').textContent).toBe('✓No alerts firing.');
+    unmount();
+    render(<AlertList alerts={[]} {...stories.NoMatches.args} now={now} />);
+    expect(screen.getByRole('status').textContent).toBe('No alerts match this filter.');
+    fireEvent.click(screen.getByRole('button', { name: /firing/i }));
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+  });
+
+  it('reserves the all-clear for an empty list and honours a custom message in either case', () => {
+    const { rerender } = render(<AlertList alerts={[]} now={now} />);
+    expect(screen.getByRole('status').textContent).toContain('No alerts firing.');
+    for (const stateFilter of [[], ['pending']] as const) {
+      rerender(<AlertList alerts={[]} now={now} stateFilter={stateFilter} emptyMessage="Nothing here" />);
+      expect(screen.getByRole('status').textContent).toContain('Nothing here');
+    }
+    // Alerts present, none in the filtered state.
+    rerender(<AlertList alerts={alerts.filter((a) => a.state === 'resolved')} now={now} stateFilter={['firing']} emptyMessage="Nothing here" />);
+    expect(screen.getByRole('status').textContent).toBe('Nothing here');
+  });
+
+  it('shows the all-clear for no alerts at all, whatever the filter, and no matches only when it hides some', () => {
+    const { rerender } = render(<AlertList alerts={[]} now={now} stateFilter={['firing']} />);
+    expect(screen.getByRole('status').textContent).toBe('✓No alerts firing.');
+    rerender(<AlertList alerts={alerts.filter((a) => a.state === 'resolved')} now={now} stateFilter={['firing']} />);
+    expect(screen.getByRole('status').textContent).toBe('No alerts match this filter.');
   });
 
   it('selects with click and Enter, and roves focus with arrows, Home and End', () => {
