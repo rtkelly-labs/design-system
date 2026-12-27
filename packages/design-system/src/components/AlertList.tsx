@@ -1,8 +1,8 @@
 'use client';
 
-import { forwardRef, useMemo, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
+import { forwardRef, useMemo, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
-import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
+import { useRoom } from '../hooks/useRoom';
 import { useRovingFocus } from '../hooks/useRovingFocus';
 import { cn, recipe } from '../lib/recipe';
 import { formatRangeDuration } from '../lib/timeRange';
@@ -73,9 +73,20 @@ const COUNT_TEXT: Partial<Record<AlertState, string>> = { firing: 'text-intent-d
 
 const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary';
 
-// Badge, trend, duration, gaps and padding take 356px. Leave the rest for
-// the rule and value. Actions can wrap independently of the five columns.
-const ROW_WIDTH = 500;
+/**
+ * The least a row's text needs beside its actions, in each layout: its fixed
+ * columns, gaps and padding, plus the name and, in the wide one, the figures.
+ * Below it the actions wrap. The text is estimated from its character count: a
+ * few pixels either way only moves where the actions drop under the row.
+ */
+const rowBasis = ({ name, severity, value = '', threshold = '', trend }: Alert) => {
+  const text = Math.max(name.length, severity.length) * 0.5;
+  const figures = (value && threshold ? `${value} / ${threshold}` : value).length * 0.4;
+  return {
+    '--row-basis': `calc(8rem + ${text}em)`,
+    '--row-basis-wide': `calc(${trend?.length ? 22.25 : 17.75}rem + ${text + figures}em)`,
+  } as CSSProperties;
+};
 
 const alertList = recipe({
   slots: {
@@ -88,31 +99,32 @@ const alertList = recipe({
     ),
     count: 'tabular-nums',
     list: 'flex flex-col',
-    row: 'flex min-w-0 flex-col items-stretch border-b border-edge-subtle last:border-b-0',
-    main: 'grid min-w-0 flex-1 grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 border-l-4 border-transparent px-3 py-2 text-left',
+    // The row's bottom padding shows only under actions that have wrapped: the text covers it with
+    // its negative margin, and the actions' top margin keeps them centred when they sit beside it.
+    row: 'flex min-w-0 flex-wrap items-stretch border-b border-edge-subtle pb-1.5 last:border-b-0',
+    main: '-mb-1.5 grid min-w-0 grow basis-(--row-basis) grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 border-l-4 border-transparent px-3 py-2 text-left',
     state: 'justify-self-start',
     body: 'flex min-w-0 flex-col gap-0.5',
     title: 'flex min-w-0 flex-wrap items-baseline gap-x-2',
     severity: 'text-xs font-bold uppercase',
-    name: 'font-bold wrap-anywhere',
+    name: 'truncate font-bold',
     service: 'truncate text-xs text-content-muted',
     summary: 'truncate text-xs text-content-secondary',
     value: 'col-start-2 text-xs tabular-nums text-content-secondary wrap-anywhere',
     trend: 'hidden',
     duration: 'col-start-2 text-xs tabular-nums text-content-muted',
-    actions: 'flex shrink-0 flex-wrap items-center gap-2 px-3 pb-2',
+    actions: 'mt-1.5 flex max-w-full shrink-0 flex-wrap items-center gap-2 px-3',
     empty: 'flex items-center gap-2 px-3 py-6 font-bold text-intent-success',
   },
   variants: {
     wide: {
+      // A narrow panel on a desktop. A phone keeps the name on one line.
+      false: { name: 'sm:whitespace-normal sm:wrap-anywhere' },
       true: {
-        row: 'sm:flex-row sm:flex-wrap',
-        main: 'sm:basis-[500px] sm:grid-cols-[5.5rem_minmax(0,1fr)_auto_auto_7.5rem]',
-        name: 'sm:truncate',
+        main: 'sm:basis-(--row-basis-wide) sm:grid-cols-[5.5rem_minmax(0,1fr)_auto_auto_7.5rem]',
         value: 'sm:wrap-normal sm:col-start-auto sm:text-right',
         trend: 'sm:block',
         duration: 'sm:col-start-auto sm:text-right',
-        actions: 'sm:pb-0',
       },
     },
     selectable: { true: { main: cn('cursor-pointer transition-colors hover:bg-surface-sunken motion-reduce:transition-none', FOCUS) } },
@@ -223,9 +235,8 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
     setStateFilter(stateFilter.includes(state) ? stateFilter.filter((s) => s !== state) : [...stateFilter, state]);
   };
 
-  // Inline-size containment would discard the rows' width in a flex item.
-  const [measureList, width] = useMeasuredWidth<HTMLUListElement>(ROW_WIDTH);
-  const styles = alertList({ wide: width >= ROW_WIDTH });
+  const [probe, wide] = useRoom();
+  const styles = alertList({ wide });
 
   const rowContent = (alert: Alert) => (
     <>
@@ -260,6 +271,7 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
 
   return (
     <div ref={ref} data-slot="alert-list" {...props} className={styles.root({ className })}>
+      {probe}
       <div data-slot="alert-list-header" className={styles.header()}>
         <span className={styles.heading()}>{heading}</span>
         <div role="group" aria-label="Filter by state" className="flex flex-wrap gap-2">
@@ -285,7 +297,7 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
           {emptyMessage}
         </p>
       ) : (
-        <ul ref={measureList} aria-label={label} className={styles.list()}>
+        <ul aria-label={label} className={styles.list()}>
           {rows.map((alert) => {
             const selected = selectable && alert.id === selectedId;
             const actions = renderActions?.(alert);
@@ -308,11 +320,12 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
                     onClick={() => setSelectedId(alert.id)}
                     onKeyDown={(event) => onKeyDown(event, alert.id)}
                     className={styles.main({ selectable: true, selected })}
+                    style={rowBasis(alert)}
                   >
                     {rowContent(alert)}
                   </button>
                 ) : (
-                  <div className={styles.main()}>{rowContent(alert)}</div>
+                  <div className={styles.main()} style={rowBasis(alert)}>{rowContent(alert)}</div>
                 )}
                 {actions ? <div data-slot="alert-list-actions" className={styles.actions()}>{actions}</div> : null}
               </li>

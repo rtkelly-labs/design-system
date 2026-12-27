@@ -37,8 +37,8 @@ describe('AlertList', () => {
     expect(screen.queryByRole('button', { name: /FiringCrit/ })).toBeNull();
   });
 
-  it.each([360, 600])('fits the row to a %ipx list without suppressing its intrinsic width', (width) => {
-    const measure = vi.spyOn(HTMLUListElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, width, 100));
+  it.each([360, 600])('fits the row to %ipx of room without suppressing its intrinsic width', (width) => {
+    const measure = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, width, 100));
     try {
       const name = 'CheckoutInventorySyncOverTenMinutes';
       render(<AlertList alerts={[{ ...alerts[3]!, name }]} now={now} />);
@@ -46,10 +46,10 @@ describe('AlertList', () => {
       const rule = screen.getByText(name);
       const row = screen.getByText('firing for 12m').parentElement!;
       if (width === 360) {
-        expect(rule.classList.contains('wrap-anywhere')).toBe(true);
+        expect(rule.classList.contains('sm:wrap-anywhere')).toBe(true);
         expect(row.className).not.toContain('sm:grid-cols-');
       } else {
-        expect(rule.className).toContain('sm:truncate');
+        expect(rule.classList.contains('sm:wrap-anywhere')).toBe(false);
         expect(row.className).toContain('sm:grid-cols-[5.5rem_minmax(0,1fr)_auto_auto_7.5rem]');
       }
     } finally {

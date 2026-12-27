@@ -829,6 +829,8 @@ interface NarrowCase {
   minWidth: number;
   mayEllipsize?: string;
   wideGrid?: string;
+  /** Hidden to try rows whose own text needs far less than the wide layout's 500px. */
+  shorten?: string;
 }
 
 const NARROW_CASES: NarrowCase[] = [
@@ -840,6 +842,7 @@ const NARROW_CASES: NarrowCase[] = [
     minWidth: 56,
     wideGrid: '[data-slot="alert-list-item"] > :first-child',
     mayEllipsize: '[data-slot="alert-list-service"], [data-slot="alert-list-summary"]',
+    shorten: '[data-slot="alert-list-name"], [data-slot="alert-list-service"], [data-slot="alert-list-summary"], [data-slot="alert-list-value"]',
   },
 ];
 
@@ -856,7 +859,29 @@ test.describe('Narrow containers', () => {
         await root.evaluate((el) => { el.style.width = 'fit-content'; });
         await expect.poll(() => root.evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(500);
         await root.evaluate((el) => { el.style.width = '600px'; });
-        await expect(root.locator(entry.wideGrid).first()).toHaveCSS('grid-template-columns', /^(\S+ ){4}\S+$/);
+        const grid = root.locator(entry.wideGrid).first();
+        const fiveColumns = /^(\S+ ){4}\S+$/;
+        await expect(grid).toHaveCSS('grid-template-columns', fiveColumns);
+        // A parent sized by its content: the narrow layout must not hold it narrow.
+        const room = (width: number) => root.evaluate((el, px) => {
+          el.style.width = '';
+          el.parentElement!.style.cssText = `display: flex; flex-direction: column; align-items: flex-start; width: ${px}px`;
+        }, width);
+        await room(1000);
+        await expect(grid).toHaveCSS('grid-template-columns', fiveColumns);
+        await room(entry.width);
+        await expect(grid).toHaveCSS('grid-template-columns', /^\S+ \S+$/);
+        await room(1000);
+        await expect(grid).toHaveCSS('grid-template-columns', fiveColumns);
+        if (entry.shorten) {
+          await root.locator(entry.shorten).evaluateAll((els: HTMLElement[]) => els.forEach((el) => { el.style.display = 'none'; }));
+          await room(entry.width);
+          await expect(grid).toHaveCSS('grid-template-columns', /^\S+ \S+$/);
+          await room(1000);
+          await expect(grid).toHaveCSS('grid-template-columns', fiveColumns);
+          await root.locator(entry.shorten).evaluateAll((els: HTMLElement[]) => els.forEach((el) => { el.style.display = ''; }));
+        }
+        await root.evaluate((el) => { el.parentElement!.style.cssText = ''; });
       }
       if (!entry.phone) await root.evaluate((el, width) => { el.style.width = width + 'px'; }, entry.width);
       await expect.poll(() => root.evaluate(async (el, { required, minWidth, mayEllipsize, width }) => {
@@ -879,6 +904,26 @@ test.describe('Narrow containers', () => {
         }
         return issues;
       }, entry)).toEqual([]);
+    });
+  }
+
+  // Beside the row while its name fits, under it when it does not, and never on the row's border.
+  for (const [viewport, width, below] of [[390, 390, false], [1280, 600, true], [1280, 720, false], [1280, 1248, false]] as const) {
+    test(`AlertList actions at ${width}px sit ${below ? 'under' : 'beside'} the row`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'chromium', 'Container checks run in the chromium project');
+      const story = 'components-data-alertlist--with-actions';
+      await page.setViewportSize({ width: viewport, height: 900 });
+      await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+      await waitForStoryReady(page, story);
+      const root = page.locator('[data-slot="alert-list"]');
+      // The width of the list itself, whatever padding the story has.
+      await root.evaluate((el, px) => { el.style.cssText = `position: absolute; left: 0; width: ${px}px`; }, width);
+      await expect.poll(() => root.evaluate((el) => [...el.querySelectorAll<HTMLElement>('[data-slot="alert-list-actions"]')].map((actions) => {
+        const row = actions.parentElement!.getBoundingClientRect();
+        const text = actions.previousElementSibling!.getBoundingClientRect();
+        const box = actions.getBoundingClientRect();
+        return { below: box.top >= text.bottom - 1, padded: row.bottom - box.bottom >= 6 };
+      }))).toEqual([0, 1, 2].map(() => ({ below, padded: below ? true : expect.any(Boolean) })));
     });
   }
 });
