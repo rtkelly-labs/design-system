@@ -138,8 +138,8 @@ export function Dashboard() {
       </DemoPanel>
 
       <Modal
-        isOpen={promoting !== null}
-        onClose={() => setPromoting(null)}
+        open={promoting !== null}
+        onOpenChange={(next) => { if (!next) setPromoting(null); }}
         title={promoting ? `Promote ${promoting.service}` : 'Promote'}
         footer={
           <div className="flex flex-wrap justify-end gap-3">

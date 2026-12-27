@@ -101,7 +101,7 @@ function ControlledExample() {
   return (
     <div className="flex max-w-sm flex-col gap-3 font-mono text-sm text-content-primary">
       <Select label="Deployment region" name="region" options={REGIONS} value={value} onValueChange={setValue} />
-      <span>&gt; region: {value}</span>
+      <span>Region: {value}</span>
     </div>
   );
 }

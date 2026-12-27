@@ -20,11 +20,14 @@ One complete set of colour decisions, selected at runtime by a `data-theme` attr
 _Avoid_: rung, tier, mode, variant
 
 **Medium**:
-The class of surface a token is measured *for* — a unit system and a time base. `web` (CSS
-pixels, wall clock), `video` (a fixed 1920×1080 frame, frame clock), `graphic` (a fixed
-`viewBox`, no time base). Selected at build time by which artifact is being emitted, never at
-runtime. Carries geometry and time; never colour.
-_Avoid_: platform (that is a Target), surface, format, output
+The class of surface a token is measured *for*. It fixes the unit system and the time base:
+`web` (CSS pixels, wall clock), `video` (a fixed 1920×1080 frame, frame clock) and `graphic`
+(a fixed `viewBox`, no time base). Orthogonal to both Level and Polarity: a Level is selected
+at runtime and carries colour, a Medium is selected at build time, by which artifact is being
+emitted, and carries geometry and time. Developer themes are not a Medium — the host owns
+their geometry and their clock, so they consume colour only. See
+[`docs/adr/0004`](./docs/adr/0004-two-axes-level-and-medium.md).
+_Avoid_: platform (that is a Target), surface (that is a Group), format, context, output mode
 
 **Axis**:
 Which of the two orthogonal things a token varies on. A Level varies colour; a Medium varies
@@ -39,16 +42,6 @@ vocabularies stay separate because neither Level is named for its Polarity, whic
 makes a third Level cheap and what keeps the `dark:`/`light:` variants meaningful alongside
 `midnight:`/`sketch:`.
 _Avoid_: mode, scheme
-
-**Medium**:
-The class of surface a token is measured *for*. It fixes the unit system — a CSS pixel, a
-video frame, a `viewBox` unit — and the time base — wall clock, frame clock, none. `web`,
-`video` and `graphic` are the three. Orthogonal to both Level and Polarity: a Level is
-selected at runtime and carries colour, a Medium is selected at build time and carries
-geometry and time. Developer themes are not a Medium — the host owns their geometry and their
-clock, so they consume colour only. See
-[`docs/adr/0004`](./docs/adr/0004-two-axes-level-and-medium.md).
-_Avoid_: surface (that is a Group), platform, context, output mode
 
 **Group**:
 A named record of colours inside a Level, gathering the ones that answer the same
@@ -77,8 +70,8 @@ _Avoid_: palette name, colour name, raw colour
 An *ordered sequence* of Hues, of which a caller takes the first N, chosen so that any two
 members read as different from each other rather than as steps of one hierarchy. What a chart,
 a diagram or an ASCII panel addresses. Ordered because the guarantee has to survive
-truncation: dropping members must not create a collision among the ones that remain. `chart` is
-the Group; unlike every other Group it is a sequence and not a record.
+truncation: dropping members must not create a collision among the ones that remain. No Level
+declares one yet (#471). Unlike every Group, it would be a sequence and not a record.
 _Avoid_: chart palette, series colours, qualitative palette
 
 **Documentation figure**:
@@ -141,8 +134,8 @@ first one.
 _Avoid_: builder, compiler, exporter
 
 **Fan-out map**:
-The data an Emitter uses to fill many Slots from fewer Roles or Hues — VS Code's
-`parameter`, `property` and `namespace` all resolving to `syntax.variable`. Lives in the
+The data an Emitter uses to fill many Slots from fewer Roles or Hues — on `midnight`, a
+terminal's `brightBlack` and its selection both resolving to `surface.raised`. Lives with the
 Emitter, never in a Level, so that adding a Target cannot change a colour.
 _Avoid_: adapter, translation table, alias map
 
@@ -176,7 +169,8 @@ their luma by construction, so a luma test rates an entire palette as identical.
 **Pairwise separation**:
 Separation measured across *every* pair of a set rather than across pairs someone has judged
 adjacent, and re-measured at every length the set may be truncated to. What a Categorical
-scale needs and what no current Gate has the shape of.
+scale needs. `palette.test.ts` measures every pair of the ten Hues, but no Gate measures a set at
+its shorter lengths.
 
 **Composited contrast**:
 The ratio between a foreground and a background that is itself translucent over another

@@ -200,8 +200,8 @@ export function ApiKeys() {
       </Tabs>
 
       <AlertDialog
-        isOpen={rolling !== null}
-        onClose={() => setRolling(null)}
+        open={rolling !== null}
+        onOpenChange={(next) => { if (!next) setRolling(null); }}
         onConfirm={roll}
         title={`Roll ${rolling?.name ?? 'key'}?`}
         confirmLabel="Roll key"

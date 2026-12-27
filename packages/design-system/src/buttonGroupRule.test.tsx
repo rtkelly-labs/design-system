@@ -189,10 +189,10 @@ describe('the default footers', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     render(
       <>
-        <Modal isOpen onClose={() => {}} title="Modal">
+        <Modal open onOpenChange={() => {}} title="Modal">
           body
         </Modal>
-        <AlertDialog isOpen onClose={() => {}} onConfirm={() => {}} title="Delete">
+        <AlertDialog open onOpenChange={() => {}} onConfirm={() => {}} title="Delete">
           body
         </AlertDialog>
       </>,
@@ -207,8 +207,8 @@ describe('the default footers', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     render(
       <Modal
-        isOpen
-        onClose={() => {}}
+        open
+        onOpenChange={() => {}}
         title="Delete"
         footer={
           <>
