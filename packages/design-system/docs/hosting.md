@@ -251,6 +251,11 @@ past that, so both projects failed on every commit — previews of `main` includ
 "Deployment failed". The branch list is now one anchored regex, and
 `scripts/vercel-config.test.mjs` pins the length and which refs build.
 
+**A blank branch name builds.** `ignoreCommand` reads `$VERCEL_GIT_COMMIT_REF`, which Vercel leaves
+out when "Automatically expose System Environment Variables" is off. A blank name used to match
+nothing and cancel the build, production included, with nothing here to show for it. Now it builds:
+`git.deploymentEnabled` has already refused every other branch by then, and does not use the variable.
+
 The train's own health check did not notice either. It read the latest deployment of every
 environment whose name contained `production` among the last 15, and the storybook project's had
 long fallen out of that window behind previews — so it saw `Production – design-system`, a
