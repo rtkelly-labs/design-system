@@ -25,6 +25,12 @@ describe('DiffView', () => {
     expect(added.querySelector('td:nth-child(3)')!.className).toContain('text-delta-added');
   });
 
+  it('names every column, so a row\'s two line numbers can be told apart', () => {
+    const { container } = render(<DiffView path="a.txt" hunks={HUNKS} defaultOpen />);
+    expect(screen.getAllByRole('columnheader').map((th) => th.textContent)).toEqual(['Baseline line', 'Candidate line', 'Change', 'Text']);
+    expect(container.querySelector('tr[data-kind="context"]')!.children).toHaveLength(4);
+  });
+
   it('renders as a plain section when not collapsible', () => {
     const { container } = render(<DiffView path="a.txt" hunks={HUNKS} collapsible={false} />);
     expect(container.querySelector('details')).toBeNull();

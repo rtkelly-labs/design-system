@@ -26,6 +26,8 @@ export interface DiffViewProps extends Omit<React.HTMLAttributes<HTMLElement>, '
 const SIGN: Record<DiffLineKind, string> = { added: '+', removed: '−', context: ' ' };
 const SPOKEN: Record<DiffLineKind, string> = { added: 'added', removed: 'removed', context: '' };
 
+const COLUMNS = ['Baseline line', 'Candidate line', 'Change', 'Text'] as const;
+
 const diffStyles = recipe({
   slots: {
     root: 'border border-edge-default bg-surface-raised scroll-mt-3',
@@ -93,6 +95,15 @@ export const DiffView = React.forwardRef<HTMLElement, DiffViewProps>(function Di
       <div className={styles.scroll()} tabIndex={0} role="region" aria-label={`Diff of ${path}`}>
         <table data-slot="diff-view-table" className={styles.table()}>
           <caption className="sr-only">{`Changes to ${path}: ${added} added, ${removed} removed`}</caption>
+          {/* Names the two number columns for a screen reader. The row holds no visible text, so it has no height;
+              `relative` keeps each hidden name inside the scroller, where it cannot widen the page. */}
+          <thead className="select-none">
+            <tr>
+              {COLUMNS.map((column) => (
+                <th key={column} scope="col" className="relative p-0"><span className="sr-only">{column}</span></th>
+              ))}
+            </tr>
+          </thead>
           {hunks.map((hunk, h) => (
             <tbody key={`${hunk.header}-${h}`} data-slot="diff-view-hunk">
               <tr className="bg-delta-ground-hunk">
