@@ -1,0 +1,13 @@
+{
+  "pr": "621",
+  "head": "144d3ac8f24e9d858c7f1133bcb3c9ca5e626c56",
+  "base": "6a97a87f58233ef37a4e5424086ab5f39a6d4c36",
+  "baseRef": "fix/ladder-on-drawer",
+  "status": "rendered",
+  "total": 286,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
