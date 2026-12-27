@@ -67,6 +67,7 @@ commit-graph-commit	CommitGraph
 commit-graph-lines	CommitGraph
 commit-graph-note	CommitGraph
 commit-graph-ref	CommitGraph
+comparison-point	ComparisonPoint
 cta-section	CTASection
 cta-section-actions	CTASection
 cta-section-body	CTASection
