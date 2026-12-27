@@ -105,9 +105,9 @@ describe('Popover', () => {
   });
 
   describe('inside a Modal', () => {
-    function Stacked({ onModalClose }: { onModalClose: () => void }) {
+    function Stacked({ onModalOpenChange }: { onModalOpenChange: () => void }) {
       return (
-        <Modal isOpen onClose={onModalClose} title="Settings">
+        <Modal open onOpenChange={onModalOpenChange} title="Settings">
           <Popover title="About levels" trigger={<Button>What is a Level?</Button>}>
             <a href="#levels">Read the ladder</a>
           </Popover>
@@ -116,8 +116,8 @@ describe('Popover', () => {
     }
 
     it('closes only the popover on Escape, and leaves the modal standing', async () => {
-      const onModalClose = vi.fn();
-      render(<Stacked onModalClose={onModalClose} />);
+      const onModalOpenChange = vi.fn();
+      render(<Stacked onModalOpenChange={onModalOpenChange} />);
 
       const trigger = await screen.findByRole('button', { name: 'What is a Level?' });
       act(() => trigger.focus());
@@ -128,13 +128,13 @@ describe('Popover', () => {
       fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'Escape' });
 
       await waitFor(() => expect(screen.queryByRole('dialog', { name: 'About levels' })).toBeNull());
-      expect(onModalClose).not.toHaveBeenCalled();
+      expect(onModalOpenChange).not.toHaveBeenCalled();
       expect(screen.getByRole('dialog', { name: 'Settings' })).toBeTruthy();
       await waitFor(() => expect(document.activeElement).toBe(trigger));
     });
 
     it('paints above the modal and leaves none of its controls under an aria-hidden ancestor', async () => {
-      render(<Stacked onModalClose={vi.fn()} />);
+      render(<Stacked onModalOpenChange={vi.fn()} />);
 
       fireEvent.click(await screen.findByRole('button', { name: 'What is a Level?' }));
       const popover = await screen.findByRole('dialog', { name: 'About levels' });

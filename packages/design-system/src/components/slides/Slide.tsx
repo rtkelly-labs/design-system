@@ -7,6 +7,8 @@ export interface SlideProps {
   title?: string;
   subtitle?: string;
   children: React.ReactNode;
+  /** A line at the foot of the slide: a site's name, an event, a date. Not drawn unless given. */
+  footer?: React.ReactNode;
   /**
    * Presenter notes for this slide.
    *
@@ -31,6 +33,7 @@ export const Slide: React.FC<SlideProps> = ({
   title,
   subtitle,
   children,
+  footer,
   background,
 }) => {
   return (
@@ -89,22 +92,24 @@ export const Slide: React.FC<SlideProps> = ({
         {children}
       </div>
 
-      {/* Slide Footer Branding */}
-      <div
-        style={{
-          marginTop: '2rem',
-          paddingTop: '1rem',
-          borderTop: '2px solid var(--ds-border-strong)',
-          display: 'flex',
-          justifyContent: 'flex-end',
-          alignItems: 'center',
-          fontFamily: 'var(--ds-font-body)',
-          fontSize: 'var(--ds-type-caption)',
-          color: 'var(--slide-accent, var(--ds-accent-primary))',
-        }}
-      >
-        <span>RYANKELLY.DEV</span>
-      </div>
+      {footer ? (
+        <div
+          data-slot="slide-footer"
+          style={{
+            marginTop: '2rem',
+            paddingTop: '1rem',
+            borderTop: '2px solid var(--ds-border-strong)',
+            display: 'flex',
+            justifyContent: 'flex-end',
+            alignItems: 'center',
+            fontFamily: 'var(--ds-font-body)',
+            fontSize: 'var(--ds-type-caption)',
+            color: 'var(--slide-accent, var(--ds-accent-primary))',
+          }}
+        >
+          {footer}
+        </div>
+      ) : null}
     </div>
   );
 };

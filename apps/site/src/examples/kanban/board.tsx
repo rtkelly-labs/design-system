@@ -704,8 +704,8 @@ export default function KanbanBoard() {
       </div>
 
       <Modal
-        isOpen={draft !== null}
-        onClose={() => setDraft(null)}
+        open={draft !== null}
+        onOpenChange={(next) => { if (!next) setDraft(null); }}
         title={draft?.id === 'new' ? 'New card' : `Edit ${draft?.id ?? ''}`}
         footer={
           <div className="flex w-full flex-wrap justify-between gap-2">

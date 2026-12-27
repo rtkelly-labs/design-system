@@ -120,7 +120,7 @@ function ControlledExample() {
         onCheckedChange={setChecked}
         helperText="State lives in the page, not the control"
       />
-      <span>&gt; experimental: {checked ? 'ON' : 'OFF'}</span>
+      <span>Experimental: {checked ? 'on' : 'off'}</span>
     </div>
   );
 }

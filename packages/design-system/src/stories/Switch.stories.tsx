@@ -100,7 +100,7 @@ function ControlledExample() {
         onCheckedChange={setChecked}
         helperText="State lives in the page, not the control"
       />
-      <span>&gt; deployments: {checked ? 'LIVE' : 'PAUSED'}</span>
+      <span>Deployments: {checked ? 'live' : 'paused'}</span>
     </div>
   );
 }
