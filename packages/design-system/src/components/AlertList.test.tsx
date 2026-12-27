@@ -14,7 +14,7 @@ const alerts: Alert[] = [
   { id: 's', name: 'Silenced', state: 'silenced', severity: 'info', since: ago(60) },
 ];
 
-const names = () => screen.getAllByRole('listitem').map((li) => li.getAttribute('data-state') + ':' + within(li).getByText(/^(Resolved|Pending|FiringWarn|FiringCrit|Silenced)$/).textContent);
+const names = () => screen.getAllByRole('listitem').map((li) => li.getAttribute('data-state') + ':' + within(li).getByText(/^(Resolved|Pending|FiringWarn|FiringCrit|Silenced)$/, { ignore: '[data-slot="severity-badge"]' }).textContent);
 
 describe('AlertList', () => {
   it('sorts by state then severity, and formats durations', () => {
