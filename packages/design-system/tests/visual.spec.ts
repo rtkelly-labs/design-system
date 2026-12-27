@@ -412,6 +412,8 @@ const CASES: readonly VisualCase[] = [
   { id: 'docs-figures-termgrid--sketch-theme', snapshot: 'termgrid-sketch.png' },
   { id: 'docs-figures-figurecompositions--incident-report', snapshot: 'figurecompositions-incident.png' },
   { id: 'docs-figures-figurecompositions--editorial-plan', snapshot: 'figurecompositions-editorial.png' },
+  { id: 'components-data-terminal--session', snapshot: 'terminal-session.png' },
+  { id: 'components-data-terminal--running', snapshot: 'terminal-running.png' },
   { id: 'docs-content-terminaloutput--default', snapshot: 'terminal-output-default.png' },
   { id: 'docs-content-terminaloutput--failure', snapshot: 'terminal-output-failure.png' },
   { id: 'docs-content-terminaloutput--ansi-colours', snapshot: 'terminal-output-ansi.png' },
