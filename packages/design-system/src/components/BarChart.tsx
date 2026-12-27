@@ -63,8 +63,11 @@ const DEFAULT_HORIZONTAL_MARGIN = { top: 20, right: 52, bottom: 36, left: 92 };
 const INTERACTIVE_BAR =
   'cursor-pointer hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary';
 
-/** Room between the last tick and the plot's edge for the values printed under, or left of, a negative bar. */
-const NEGATIVE_LABEL_ROOM = { vertical: 20, horizontal: 40 };
+/** Between a bar's end and the value printed beyond it. */
+const LABEL_GAP = 6;
+/** What a printed value takes up: the height of its line, and the width of one 13px bold digit. */
+const LABEL_HEIGHT = 14;
+const LABEL_DIGIT = 8;
 
 /** A leading hyphen as a true minus, which is how the axis prints it. */
 const printed = (value: number) => String(value).replace(/^-/, '−');
@@ -138,8 +141,14 @@ function BarChartCanvas({
   const signed = minValue < 0;
   // Without negatives the scale never tops out below 1, so a row of zeros still has an axis.
   const maxValue = Math.max(signed ? 0 : 1, ...values);
-  // At most half the plot: more would turn the scale round, and draw negative bars upwards.
-  const labelRoom = signed && showValues ? Math.min(NEGATIVE_LABEL_ROOM[orientation], (isHorizontal ? xMax : yMax) / 2) : 0;
+  // Room past the last tick for the values printed under, or left of, the negative bars. A plot
+  // that would lose more than half of itself to it prints them across the zero line instead,
+  // where a negative bar leaves its row empty.
+  const labelSize = isHorizontal
+    ? LABEL_DIGIT * Math.max(0, ...values.filter((v) => v < 0).map((v) => printed(v).length))
+    : LABEL_HEIGHT;
+  const labelsBeyond = LABEL_GAP + labelSize <= (isHorizontal ? xMax : yMax) / 2;
+  const labelRoom = signed && showValues && labelsBeyond ? LABEL_GAP + labelSize : 0;
 
   const categoryScale = scaleBand<string>({
     domain: data.map((d) => d.label),
@@ -244,6 +253,7 @@ function BarChartCanvas({
         {data.map((d, index) => {
           const barAccent = d.accent ?? accent;
           const fillColor = accentVar(barAccent);
+          const below = d.value < 0 && labelsBeyond;
 
           if (isHorizontal) {
             const barY = categoryScale(d.label) ?? 0;
@@ -266,9 +276,9 @@ function BarChartCanvas({
                 />
                 {showValues && (
                   <text
-                    x={d.value < 0 ? end - 6 : end + 6}
+                    x={below ? end - LABEL_GAP : Math.max(zero, end) + LABEL_GAP}
                     y={barY + barHeight / 2}
-                    textAnchor={d.value < 0 ? 'end' : undefined}
+                    textAnchor={below ? 'end' : undefined}
                     dominantBaseline="central"
                     fill="var(--ds-text-primary)"
                     fontFamily="var(--ds-font-body)"
@@ -303,9 +313,9 @@ function BarChartCanvas({
               {showValues && (
                 <text
                   x={barX + barWidth / 2}
-                  y={d.value < 0 ? end + 6 : end - 6}
+                  y={below ? end + LABEL_GAP : Math.min(zero, end) - LABEL_GAP}
                   textAnchor="middle"
-                  dominantBaseline={d.value < 0 ? 'hanging' : undefined}
+                  dominantBaseline={below ? 'hanging' : undefined}
                   fill="var(--ds-text-primary)"
                   fontFamily="var(--ds-font-body)"
                   fontSize={13}
