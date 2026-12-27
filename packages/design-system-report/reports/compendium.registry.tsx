@@ -109,6 +109,7 @@ import * as DecisionStories from '../../design-system/src/stories/Decision.stori
 import * as TermGridStories from '../../design-system/src/stories/TermGrid.stories';
 import * as DrawingSheetStories from '../../design-system/src/stories/DrawingSheet.stories';
 import * as FigureFrameStories from '../../design-system/src/stories/FigureFrame.stories';
+import * as CommitGraphStories from '../../design-system/src/stories/CommitGraph.stories';
 import * as GanttChartStories from '../../design-system/src/stories/GanttChart.stories';
 import * as IndexedSectionStories from '../../design-system/src/stories/IndexedSection.stories';
 import * as TreeDiagramStories from '../../design-system/src/stories/TreeDiagram.stories';
@@ -474,6 +475,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'TermGrid', group: 'Figures', height: 81, layout: 'side', states: fromStories(TermGridStories, ['Default']) },
   { component: 'DrawingSheet', group: 'Figures', height: 138, layout: 'side', states: [custom('sheet', () => (<DrawingSheet columns={3} rows={2}><IndexedSection index="A" title="What changed"><p>One file.</p></IndexedSection><IndexedSection index="B" title="How it was checked"><p>All tests pass.</p></IndexedSection></DrawingSheet>)), custom('strong', () => (<DrawingSheet columns={3} rows={2} weight="strong"><IndexedSection index="A" title="What changed"><p>One file.</p></IndexedSection><IndexedSection index="B" title="How it was checked"><p>All tests pass.</p></IndexedSection></DrawingSheet>))] },
   { component: 'FigureFrame', group: 'Figures', height: 91, layout: 'side', states: fromStories(FigureFrameStories, ['EditorialFigure', 'Strong']) },
+  { component: 'CommitGraph', group: 'Figures', height: 74, layout: 'side', states: fromStories(CommitGraphStories, ['BranchesAndMerges']) },
   { component: 'GanttChart', group: 'Figures', height: 108, layout: 'stack', states: fromStories(GanttChartStories, ['ReleasePlan']) },
   { component: 'IndexedSection', group: 'Figures', height: 76, layout: 'side', states: [...fromStories(IndexedSectionStories, ['Numbered']), custom('strong', () => (<IndexedSection index="02" title="Verification" weight="strong"><p className="m-0 text-content-secondary">All tests pass.</p></IndexedSection>))] },
   { component: 'TreeDiagram', group: 'Figures', height: 53, layout: 'side', states: fromStories(TreeDiagramStories, ['Default']) },

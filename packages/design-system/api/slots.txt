@@ -62,6 +62,11 @@ colophon-card-marker	ColophonCard
 colophon-card-name	ColophonCard
 colophon-card-role	ColophonCard
 colophon-card-watermark	ColophonCard
+commit-graph	CommitGraph
+commit-graph-commit	CommitGraph
+commit-graph-lines	CommitGraph
+commit-graph-note	CommitGraph
+commit-graph-ref	CommitGraph
 cta-section	CTASection
 cta-section-actions	CTASection
 cta-section-body	CTASection
