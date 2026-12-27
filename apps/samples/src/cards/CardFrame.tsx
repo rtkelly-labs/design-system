@@ -13,6 +13,7 @@ export function CardFrame({
   levelLabel,
   statement,
   gloss,
+  flush = false,
   children,
 }: {
   format: CardFormat;
@@ -21,6 +22,8 @@ export function CardFrame({
   levelLabel: string;
   statement: string;
   gloss: string;
+  /** The evidence meets the frame's edges, for a card that draws its own grounds. */
+  flush?: boolean;
   children: ReactNode;
 }) {
   const { width, height } = CARD_FORMATS[format];
@@ -47,7 +50,7 @@ export function CardFrame({
           <h2 className="m-0 font-display text-[28px] leading-none font-extrabold uppercase">{statement}</h2>
           <p className="m-0 mt-3 text-[13px] leading-snug text-content-secondary">{gloss}</p>
         </div>
-        <div className="min-h-0 flex-1 overflow-hidden p-5">{children}</div>
+        <div className={flush ? 'min-h-0 flex-1 overflow-hidden' : 'min-h-0 flex-1 overflow-hidden p-5'}>{children}</div>
       </div>
     </article>
   );
