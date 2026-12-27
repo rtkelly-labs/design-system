@@ -35,6 +35,8 @@ export interface Field {
   /** Words that mean an order by this field: `slowest`. */
   order?: Readonly<Record<string, 'asc' | 'desc'>>;
   format?: (value: number) => string;
+  /** Round steps for an axis, smallest first, when they are not tens: `5m` on a duration. */
+  steps?: readonly number[];
 }
 
 /** One condition. Several values mean any of them. */

@@ -34,7 +34,7 @@ export const FIELDS: readonly Field[] = [
   { key: 'branch', label: 'Branch', type: 'text', words: ['ref'] },
   { key: 'author', label: 'Author', type: 'choice', words: ['started by', 'person'], choices: names(['mara', 'jonah', 'priya', 'theo', 'release-bot']) },
   {
-    key: 'duration', label: 'Duration', type: 'number', words: ['took', 'time'], format: limit,
+    key: 'duration', label: 'Duration', type: 'number', words: ['took', 'time'], format: limit, steps: [1, 5, 15, 30, 60, 120, 300, 600, 1800, 3600],
     units: [{ text: 'm', factor: 60 }, { text: 'min', factor: 60 }, { text: 'mins', factor: 60 }, { text: 'minutes', factor: 60 }, { text: 's', factor: 1 }, { text: 'seconds', factor: 1 }, { text: 'h', factor: 3600 }, { text: 'hour', factor: 3600 }, { text: 'hours', factor: 3600 }],
     compare: { longer: 'gt', slower: 'gt', shorter: 'lt', faster: 'lt', quicker: 'lt' },
     order: { slowest: 'desc', longest: 'desc', fastest: 'asc', quickest: 'asc', shortest: 'asc' },
@@ -78,11 +78,14 @@ export const RUNS: readonly Run[] = (() => {
     const status = i < 5 ? (['running', 'needs-you', 'running', 'failed', 'passed'] as const)[i]! : roll < 0.71 ? 'passed' : roll < 0.89 ? 'failed' : roll < 0.97 ? 'cancelled' : 'needs-you';
     const seconds = Math.max(8, Math.round(base[workflow]! * (0.55 + next() * next() * 2.6) * (status === 'cancelled' ? 0.4 : 1)));
     time -= Math.round((next() * next() * 130 + 2) * 60_000);
-    return {
+    const made: Run = {
       id: `R-${48213 - i}`, status, repo: pick(['oxbow', 'oxbow', 'rig', 'rig', 'diffra', 'docs', 'blog', 'hearth']), workflow,
       branch: workflow === 'release' ? 'main' : next() < 0.12 ? 'main' : `${pick(KINDS)}/${pick(TOPICS)}`,
       author: workflow === 'release' ? 'release-bot' : pick(['mara', 'mara', 'jonah', 'priya', 'theo']),
       duration: seconds, cost: Math.round(seconds * (0.0009 + next() * 0.0011) * 100) / 100, started: time,
     };
+    // Five bad days, so there is something to find: every smoke run that would have passed fails.
+    const bad = workflow === 'smoke' && status === 'passed' && time >= Date.UTC(2026, 11, 8) && time < Date.UTC(2026, 11, 13);
+    return bad ? { ...made, status: 'failed' } : made;
   });
 })();

@@ -4,7 +4,9 @@ import { Button, ChevronLeftIcon, ChevronRightIcon, MoreIcon, Popover, Select, S
 import { cn } from '../../src/lib/recipe';
 import { LoudFoot } from './LoudPager';
 import type { Weight } from '../../src/lib/theme';
-import type { Profile } from './profile';
+import { ChartNote, PagerChart } from './PagerChart';
+import type { Stretch } from './PagerChart';
+import type { Shape } from './shape';
 import { paginationRange } from '../../src/components/paginationRange';
 
 /** How many rows there are, and how well that is known. */
@@ -139,19 +141,25 @@ export interface TablePagerProps {
   busy?: boolean;
   label?: string;
   weight?: Weight;
-  /** Drawn by the loud pager only. Without it the pages are blocks of one height. */
-  profile?: Profile;
+  /** The result to draw. Without it the quiet pager has no chart, and the loud one draws its pages as bars of one height. */
+  shape?: Shape;
+  /** A stretch of the chart to set against the rest. */
+  stretch?: Stretch | null;
+  onStretch?: (stretch: Stretch | null) => void;
+  /** Controls for the chart. */
+  tools?: ReactNode;
 }
 
 /** The foot of a table: which rows these are, how many to a page, and the way to the others. */
-export function TablePager({ page, pageSize, count, hasNext, onPageChange, onPageSizeChange, pageSizes = [10, 25, 50], noun = 'rows', busy = false, label, weight = 'quiet', profile }: TablePagerProps) {
+export function TablePager({ page, pageSize, count, hasNext, onPageChange, onPageSizeChange, pageSizes = [10, 25, 50], noun = 'rows', busy = false, label, weight = 'quiet', shape, stretch, onStretch, tools }: TablePagerProps) {
+  const [near, setNear] = useState<number | null>(null);
   const exact = count !== 'unknown' && count.as === 'exact';
   const totalPages = exact ? Math.max(1, Math.ceil(count.rows / pageSize)) : undefined;
   const more = exact ? page < totalPages! : hasNext ?? true;
   const from = (page - 1) * pageSize + 1;
   const to = exact ? Math.min(page * pageSize, count.rows) : page * pageSize;
   const pager = { page, totalPages, hasNext: more, onPageChange, label };
-  if (weight === 'strong') return <LoudFoot {...pager} count={count} pageSize={pageSize} noun={noun} busy={busy} profile={profile} pageSizes={pageSizes} onPageSizeChange={onPageSizeChange} />;
+  if (weight === 'strong') return <LoudFoot {...pager} count={count} pageSize={pageSize} noun={noun} busy={busy} shape={shape} stretch={stretch} onStretch={onStretch} tools={tools} pageSizes={pageSizes} onPageSizeChange={onPageSizeChange} />;
   return (
     <div className="@container w-full border-t border-edge-default font-sans text-sm" data-control-size="sm">
       <div className="flex min-h-control flex-wrap items-center justify-between gap-x-6">
@@ -174,6 +182,12 @@ export function TablePager({ page, pageSize, count, hasNext, onPageChange, onPag
           )}
         </div>
       </div>
+      {shape && totalPages !== undefined && totalPages > 1 && (
+        <div className="pt-3">
+          <PagerChart shape={shape} page={page} totalPages={totalPages} label={`${label ?? 'Pages'}, drag to a page`} onPageChange={onPageChange} onDraft={setNear} onOver={setNear} stretch={stretch} onStretch={onStretch} before={<p className="text-sm">{shape.by}</p>} />
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-2"><ChartNote shape={shape} page={near} />{tools && <div className="flex gap-2">{tools}</div>}</div>
+        </div>
+      )}
     </div>
   );
 }

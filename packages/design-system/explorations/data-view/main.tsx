@@ -5,8 +5,11 @@ import { Checkbox, Pagination, SegmentedControl, Table, TableBody, TableCell, Ta
 import { TablePager } from './Pager';
 import type { Count } from './Pager';
 import type { Weight } from '../../src/lib/theme';
-import { profileOf } from './profile';
-import { RUNS } from './rows';
+import { PagerSpecimen } from './PagerChart';
+import { shapeOf } from './shape';
+import type { Asked } from './shape';
+import { run } from './query';
+import { FIELDS, NOW, RUNS } from './rows';
 import { DataCount, DataMenu, DataPager, DataRows, DataSearch, DataView } from './DataView';
 import type { View } from './DataView';
 import { PAGES, PARTS, markup, pageOf } from './mix';
@@ -86,7 +89,7 @@ function BeforeAfter() {
           </div>
           <div>
             <p className="pb-4 text-sm text-content-secondary">Loud, with the slowest runs first</p>
-            <TablePager {...props} weight="strong" profile={profileOf(SLOWEST, size, { field: 'duration', dir: 'desc' })} onPageSizeChange={(s, p) => { setSize(s); setPage(p); }} label={`Loud pages, ${level}`} />
+            <TablePager {...props} weight="strong" shape={shapeOf(SLOWEST, { size, sort: { field: 'duration', dir: 'desc' }, fields: FIELDS, noun: 'runs' })} onPageSizeChange={(s, p) => { setSize(s); setPage(p); }} label={`Loud pages, ${level}`} />
           </div>
         </div>
       ))}
@@ -103,6 +106,33 @@ function Case({ weight, title, note, count, start = 3, busy, last, panel }: { we
     </div>
   );
 }
+
+const inOrder = (sort: Asked['sort'], across?: Asked['across']) => shapeOf(run(RUNS, { clauses: [], sort }, FIELDS, NOW), { size: 25, sort, across, fields: FIELDS, noun: 'runs' });
+const CHARTS = [
+  { title: 'Sorted by a number', chart: 'Profile', d: 'The value at each page. It shows where the long tail starts, and how far down you have to go.', shape: inOrder({ field: 'duration', dir: 'desc' }), start: 7 },
+  { title: 'Sorted by a date', chart: 'Histogram', d: 'Rows in each day. It shows busy days and gaps, and a page is a thin slice of one of them.', shape: inOrder(undefined), start: 14 },
+  { title: 'Sorted by a category', chart: 'Blocks', d: 'Where each value starts and ends, like the tabs on a dictionary. Names with too many values are cut at their first letter.', shape: inOrder({ field: 'status', dir: 'asc' }), start: 8 },
+  { title: 'A number, spaced by its value', chart: 'Distribution', d: 'Rows at each step of the number. It shows where most of them are, which the profile hides.', shape: inOrder({ field: 'duration', dir: 'desc' }, 'values'), start: 20 },
+];
+const MANY: ReactNode[][] = [
+  ['What changes most', 'Which other columns go with this order?', 'Tests every number and every value of every category against the order, and draws up to four that beat chance. If none do, it says so'],
+  ['Every value of one column', 'How does the mix shift?', 'A row for each value, on one shared scale'],
+  ['Compare', 'What is different about this part?', 'Press Compare to start with the part that differs most, or drag across the rows under the chart. It lists what those runs have more of, and each category can be pressed to search for it'],
+];
+const ELASTIC: ReactNode[][] = [
+  ['Breakdown in Discover', <><A href="https://www.elastic.co/docs/explore-analyze/discover/discover-get-started">The histogram over the table can be split by the top values of a field</A>.</>, 'Every value of one column, in rows rather than stacked colours'],
+  ['Log rate analysis', <><A href="https://www.elastic.co/observability-labs/blog/error-spike-root-cause-kibana-logs">Compares one window with a baseline, and ranks the field and value pairs that explain the difference</A>.</>, 'Compare, and the ranking behind “what changes most”'],
+  ['Metrics in Discover', <><A href="https://www.elastic.co/docs/solutions/observability/infra-and-hosts/discover-metrics">Draws a grid with a chart for each metric it finds</A>, and folds the table away.</>, 'Pick the charts for the reader. The table stays'],
+  ['Field statistics', <><A href="https://www.elastic.co/docs/explore-analyze/discover/show-field-statistics">Lowest, median, highest and a distribution for each field</A>, in a view of its own.</>, 'Medians for numbers, shares for categories, beside the rows'],
+  ['SPARKLINE in ES|QL', <><A href="https://www.elastic.co/search-labs/blog/esql-sparkline-function">A query can return a small series as a value</A>. It is a technical preview.</>, 'One request can bring the page and its chart'],
+];
+const LEFT_OUT: ReactNode[][] = [
+  ['Scatter plot', 'It has no order of rows, so no page has a place on it'],
+  ['Stacked colours', 'Only the bottom band has a flat base. Past three or four values the colours are hard to tell apart'],
+  ['Two scales on one chart', 'Where the lines cross depends on the scales, not the data. A row for each column avoids it'],
+  ['Heat map', 'Good past about eight rows, but a shade is harder to read than a height. Worth adding if a table needs it'],
+  ['Parallel lines or radar', 'They compare a few items across many columns. That is a selection, not a pager'],
+];
 
 const PAGING: ReactNode[][] = [
   ['Cloudscape', <>Next stays live when the end is unknown (<code>openEnd</code>). A compact form reads “3 of 12+”. Has a go-to-page field.</>, 'Open end, compact form, go to page'],
@@ -140,14 +170,15 @@ const DIRECTIONS: ReactNode[][] = [
   ['Table', 'Hairlines. Row numbers turn into checkboxes under the pointer', 'A heavy frame, an ink header and roomier rows'],
   ['Status', 'A small mark beside the word', 'Failed and needs you are filled stamps. The others stay as they were'],
   ['Sorted column', 'An arrow in its header', 'Bold, and drawn as bars when it is a number'],
-  ['Pager', 'Numbers hang from the table’s bottom rule. The current page is a thicker piece of it', 'The page is a figure, Next is the one filled button, and every page is a bar you can drag'],
+  ['Pager', 'Numbers hang from the table’s bottom rule. The current page is a thicker piece of it', 'The page is a figure, Next is the one filled button, and the chart is tall. Either weight can have a chart or go without'],
 ];
 
 const BUILD: Array<[string, string, string]> = [
   ['Fix what is wrong now', 'Two values for one field match either. Comparisons such as duration>5 are read. Rows per page keeps your place.', 'Written and tested on main. Not merged'],
   ['Pager', 'The quiet strip, go to page, and icons from the new set.', 'After the icon PR, #639. Changes how it looks and its margins'],
-  ['Table foot', 'Row range, rows per page, and the four kinds of count. The loud foot with its bars is the strong weight of it. DataTable uses it, and reports page changes.', 'Closes part of #347'],
-  ['Search box', 'The reading rules move to lib and the box replaces FilterBar. The icon set gains eight glyphs across these five.', 'Settles #345. Breaking'],
+  ['Table foot', 'Row range, rows per page, and the four kinds of count. The loud foot is the strong weight of it. DataTable uses it, and reports page changes.', 'Closes part of #347'],
+  ['Chart in the pager', 'Profile, histogram and blocks first, from data the app passes in. Then the rows under it, and Compare last.', 'New. Compare could wait until a real table asks for it'],
+  ['Search box', 'The reading rules move to lib and the box replaces FilterBar. The icon set gains eight glyphs across these six.', 'Settles #345. Breaking'],
   ['The view and its parts', 'DataView holds search, sort, page, columns and selection, and reads and writes the URL. The parts inside it take a weight each. The View menu, count line and empty state.', 'Closes the rest of #347'],
 ];
 
@@ -162,7 +193,7 @@ function Page() {
       <header className="pt-8 pb-6 sm:pt-12">
         <h1 className="text-3xl font-bold sm:text-4xl">Table search and paging</h1>
         <p className="mt-3 max-w-[68ch] text-content-secondary">
-          A table page made of parts, and each part can be quiet or loud. Pick a kind of page, or tick the parts you want loud. The parts share one search, one order and one place, so nothing is lost when you change the mix. Try <q>faield or cancelled on oxbow over 10m</q>, or <q>over 5</q>, which could mean two things.
+          A table page made of parts, and each part can be quiet or loud. Pick a kind of page, or tick the parts you want loud. The parts share one search, one order and one place, so nothing is lost when you change the mix. Try <q>faield or cancelled on oxbow over 10m</q>. Or clear the search, sort by Started, and press Compare under the chart.
         </p>
       </header>
       <div className="top-0 z-raised -mx-4 mb-8 flex flex-wrap items-center gap-x-6 gap-y-2.5 border-b border-edge-default bg-surface-base px-4 py-2.5 sm:-mx-8 sm:px-8 lg:sticky" data-control-size="sm">
@@ -176,12 +207,38 @@ function Page() {
         <DataSearch weight={mix.search}><DataMenu /></DataSearch>
         <DataCount weight={mix.count} />
         <DataRows weight={mix.table} statusWeight={mix.status} sortedWeight={mix.sorted} />
-        <DataPager weight={mix.pager} />
+        <DataPager weight={mix.pager} chart={mix.chart} />
       </DataView>
-      <p className="mt-4 pb-12 text-sm text-content-muted">The 1,284 runs are made up, and the clock is fixed at 23 December 2026.</p>
+      <p className="mt-4 pb-12 text-sm text-content-muted">The 1,284 runs are made up, with a broken smoke test planted on 8 to 12 December so there is something to find. The clock is fixed at 23 December 2026.</p>
+
+      <Section id="charts" title="The sort picks the chart" lead="A pager already has an axis: the order of the rows. Whatever you sort by is what the axis means, so each kind of column gets its own chart. Drag any of these to turn its page.">
+        <ul className="grid gap-x-12 gap-y-10 md:grid-cols-2">
+          {CHARTS.map((c) => (
+            <li key={c.title} className="flex min-w-0 flex-col gap-3">
+              <div><h3 className="font-semibold">{c.title}: {c.chart.toLowerCase()}</h3><p className="text-sm text-content-secondary">{c.d}</p></div>
+              <div className="mt-auto"><PagerSpecimen shape={c.shape} pages={Math.ceil(RUNS.length / 25)} start={c.start} label={`${c.title}, pages`} /></div>
+            </li>
+          ))}
+        </ul>
+        <div>
+          <h3 className="text-xl font-bold">Many columns at once</h3>
+          <p className="mt-2 max-w-[72ch] text-content-secondary">Every other column can be drawn along the same axis, one thin row each, so you read down to see what goes together. Statisticians call this <A href="https://rdrr.io/cran/tabplot/">a tableplot</A>. Sort the runs above by duration and the docs runs collect at the quick end, regression runs at the slow end. A row is a share of the page for a category and the median for a number. Each has its own scale, and its value on this page is at the end.</p>
+        </div>
+        <Grid label="Three ways to read many columns" head={['Mode', 'The question', 'What it does']} rows={MANY} />
+        <div>
+          <h3 className="mb-3 text-xl font-bold">What I took from Elastic</h3>
+          <Grid label="Elastic’s charts beside tables" head={['Elastic', 'What it does', 'What I took']} rows={ELASTIC} />
+          <p className="mt-4 max-w-[72ch] text-content-secondary">The difference is what the chart is for. In Discover it sits over the table and sets the time range, and the table <A href="https://www.elastic.co/docs/explore-analyze/discover/document-explorer">loads 500 rows by default, then offers more</A>. Here the chart is the pager, so a place on the chart is a page. I read Elastic’s docs through search results, not a running Kibana.</p>
+        </div>
+        <Grid label="Charts left out" head={['Left out', 'Why']} rows={LEFT_OUT} />
+        <div>
+          <h3 className="text-lg font-bold">What a server has to send</h3>
+          <p className="mt-2 max-w-[72ch] text-content-secondary">At most 72 bars, each with its number of rows and one value for each row under it. Spaced by value, that is an ordinary histogram query, and adding up the counts gives the page each bar starts on. It also gives a cursor API somewhere to jump to. Spaced by page is dearer, because the server has to rank every row. Finding what changes most is dearer still, so it should run when asked for. This prototype has every row in the browser, so none of that cost shows.</p>
+        </div>
+      </Section>
 
       <Section id="mix" title="Each kind of page gets its own mix" lead="Loud works by contrast. Two or three loud parts say what a page is for, and the quiet ones leave room to hear it. When all six are loud, only the size of the screen can justify it.">
-        <Grid label="A mix for each kind of page" head={['Mix', 'The page', 'Loud parts', 'What they say']} rows={PAGES.map((p) => [p.label, p.page, PARTS.filter(({ key }) => p.mix[key] === 'strong').map(({ label }) => label).join(', ') || 'None', p.why])} />
+        <Grid label="A mix for each kind of page" head={['Mix', 'The page', 'Loud parts', 'Pager chart', 'What they say']} rows={PAGES.map((p) => [p.label, p.page, PARTS.filter(({ key }) => p.mix[key] === 'strong').map(({ label }) => label).join(', ') || 'None', { none: 'None', one: 'Sorted column', many: 'Several columns' }[p.mix.chart], p.why])} />
         <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div>
             <h3 className="text-lg font-bold">How you would write it</h3>
@@ -203,7 +260,7 @@ function Page() {
           {[
             ['Nothing moves as you turn pages.', 'The quiet cells are as wide as the longest number. The loud bars and buttons stay put as the figure changes.'],
             ['You can go to any page.', 'Press the gap in the quiet strip, or the big figure in the loud one, and type a number. Today the gap is three typed dots that do nothing.'],
-            ['The loud bars are data.', 'They show the sorted column, so you can see where the long tail starts and drag to it. The server has to send one value for each page. Without them the bars are one height.'],
+            ['The loud bars are data.', 'They show the sorted column, so you can see where the long tail starts and drag to it. Without data from the server they are one height.'],
             ['The margins go.', 'The pager adds its own space above and below, so it cannot sit in a panel’s foot. The container should own that.'],
           ].map(([t, d]) => <li key={t}><b className="font-semibold">{t}</b> <span className="text-content-secondary">{d}</span></li>)}
         </ul>
@@ -256,7 +313,7 @@ function Page() {
         <p className="max-w-[68ch] text-content-secondary">I left out infinite scroll. <A href="https://baymard.com/blog/external-load-more-vs-pagination-vs-infinite-scrolling">The evidence for it is from shopping sites</A>, where people browse. In a work table people come back to a row, so its position needs an address. Long lists that should scroll already have <code className="font-mono text-sm">virtualize</code>.</p>
       </Section>
 
-      <Section id="build" title="Build it in five pull requests">
+      <Section id="build" title="Build it in six pull requests">
         <ol className="flex flex-col">
           {BUILD.map(([t, d, w]) => (
             <li key={t} className="grid gap-x-8 gap-y-1 border-b border-edge-subtle py-4 first:pt-0 md:grid-cols-[13rem_minmax(0,1fr)_18rem]">

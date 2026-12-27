@@ -1,7 +1,7 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
-  ArrowDownIcon, ArrowUpIcon, Button, CheckIcon, Checkbox, FailedIcon, HandIcon, MinusIcon, PlayIcon, Popover, SegmentedControl, SlidersIcon, SortIcon,
+  ArrowDownIcon, ArrowUpIcon, Button, CheckIcon, Checkbox, FailedIcon, HandIcon, MinusIcon, PlayIcon, Popover, SegmentedControl, Select, SlidersIcon, SortIcon,
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, UndoIcon, useCopyToClipboard,
 } from '../../src';
 import type { TableDensity } from '../../src';
@@ -11,8 +11,10 @@ import { TablePager, n, pageForSize } from './Pager';
 import { QueryBox } from './QueryBox';
 import type { SavedView } from './QueryBox';
 import { apply, describe, format, read, run } from './query';
-import type { Query, Sort } from './query';
-import { profileOf } from './profile';
+import type { Clause, Field, Query, Sort } from './query';
+import type { Stretch } from './PagerChart';
+import { clausesFor, differences, orderOf, shapeOf } from './shape';
+import type { Across, Shape } from './shape';
 import { FIELDS, NOW, RUNS, duration, money } from './rows';
 import type { Run } from './rows';
 
@@ -25,21 +27,25 @@ const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', h
 
 /* ------------------------------------------------------------------ state */
 
+/** What the pager draws: nothing, the sorted column, or that and the columns that change with it. */
+export type Chart = 'none' | 'one' | 'many';
+
 export interface View { query: Query; page: number; size: number }
-const START: View = { query: apply({ clauses: [] }, read('failed regression runs slowest first', FIELDS)), page: 2, size: 10 };
+const START: View = { query: apply({ clauses: [] }, read('failed runs slowest first', FIELDS)), page: 2, size: 10 };
 
 /** Everything the parts share. Any part can be left out, moved or repeated, because none of them holds state of its own. */
 function useView(initial?: View, onView?: (view: View) => void) {
   const [view, setView] = useState<View>(initial ?? START);
   const [past, setPast] = useState<View | null>(null);
   const [density, setDensity] = useState<TableDensity | null>(null);
+  const [chart, setChart] = useState<Chart | null>(null);
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set(['author']));
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const { query, page, size } = view;
-  const found = run(RUNS, query, FIELDS, NOW);
+  const found = useMemo(() => run(RUNS, query, FIELDS, NOW), [query]);
   const go = (next: View) => { setView(next); onView?.(next); };
   return {
-    ...view, found, rows: found.slice((page - 1) * size, page * size), past, density, setDensity, hidden, setHidden, picked, setPicked,
+    ...view, found, rows: found.slice((page - 1) * size, page * size), past, density, setDensity, chart, setChart, hidden, setHidden, picked, setPicked,
     // A new question starts at its first page. The one before it is kept, so Undo can bring it back.
     ask: (next: Query) => { setPast(view); go({ query: next, page: 1, size }); },
     undo: () => { if (past) { setPast(null); go(past); } },
@@ -96,7 +102,7 @@ export function DataSearch({ weight: own, children }: PartProps & { children?: R
 /** Columns, row height and rows per page. */
 export function DataMenu({ weight: own }: PartProps) {
   const strong = useWeight(own) === 'strong';
-  const { size, resize, density, setDensity, hidden, setHidden } = useShared();
+  const { size, resize, density, setDensity, chart, setChart, hidden, setHidden } = useShared();
   const label = <><SlidersIcon /><span className="hidden sm:inline">View</span></>;
   const name = 'View: columns, row height and rows per page';
   const shown = COLUMNS.filter((c) => !hidden.has(c.key)).length;
@@ -108,6 +114,7 @@ export function DataMenu({ weight: own }: PartProps) {
       <div className="flex flex-col gap-4">
         <SegmentedControl label="Row height" value={density ?? 'auto'} onValueChange={(d) => setDensity(d === 'auto' ? null : (d as TableDensity))} choices={[{ value: 'auto', label: 'Auto' }, { value: 'compact', label: 'Compact' }, { value: 'comfortable', label: 'Roomy' }]} />
         <SegmentedControl label="Rows per page" value={String(size)} onValueChange={(s) => resize(Number(s))} choices={[10, 25, 50].map((s) => ({ value: String(s), label: String(s) }))} />
+        <SegmentedControl label="Chart in the pager" value={chart ?? 'auto'} onValueChange={(c) => setChart(c === 'auto' ? null : (c as Chart))} choices={[{ value: 'auto', label: 'Auto' }, { value: 'none', label: 'Off' }, { value: 'one', label: 'One' }, { value: 'many', label: 'Several' }]} />
         <fieldset className="flex flex-col gap-1">
           <legend className="pb-1 text-sm font-semibold">Columns</legend>
           {COLUMNS.map((c) => (
@@ -287,17 +294,98 @@ function Bar({ share, children }: { share: number; children: ReactNode }) {
 
 /* ------------------------------------------------------------------ pager */
 
+interface DataPagerProps extends PartProps {
+  /** The reader can change it in the View menu. */
+  chart?: Chart;
+}
+
 /** The way to the other pages. The quiet one sits on the rule under the table, and the loud one stands clear of it. */
-export function DataPager({ weight: own }: PartProps) {
+export function DataPager({ weight: own, chart: asked = 'none' }: DataPagerProps) {
   const weight = useWeight(own);
-  const { found, page, size, query, turn, resize } = useShared();
+  const view = useShared();
+  const { found, page, size, query, turn, resize } = view;
+  const chart = view.chart ?? asked;
+  const [across, setAcross] = useState<Across | undefined>();
+  const [split, setSplit] = useState('auto');
+  const [marked, setMarked] = useState<{ of: Shape; stretch: Stretch } | null>(null);
+  const { sort } = query;
+  const by = FIELDS.find((f) => f.key === orderOf(sort, FIELDS)?.field)!;
+  const lanes = chart === 'many' ? (split === by.key ? 'auto' : split) : 'none';
+  const shape = useMemo(() => (chart === 'none' ? undefined : shapeOf(found, { size, sort, fields: FIELDS, noun: 'runs', across, lanes })), [chart, found, size, sort, across, lanes]);
+  // A stretch belongs to the drawing it was marked on. Another search, order or page size makes another drawing.
+  const stretch = marked?.of === shape ? marked?.stretch : undefined;
+  const mark = (next: Stretch | null) => setMarked(next && shape ? { of: shape, stretch: next } : null);
+  // Compare opens on the part that differs most, or around this page when nothing does.
+  const markHere = () => {
+    if (!shape) return;
+    const most = shape.lanes[0]?.drift;
+    if (most) {
+      // The bars that are mostly inside it.
+      const inside = shape.bins.flatMap((b, i) => { const middle = (b.from + b.to) / 2; return b.to > b.from && middle >= most.from && middle < most.to ? [i] : []; });
+      mark({ from: inside[0] ?? 0, to: inside.at(-1) ?? 0 });
+      return;
+    }
+    const here = shape.binAt(page);
+    const reach = Math.max(1, Math.round(shape.bins.length / 12));
+    mark({ from: Math.max(0, here - reach), to: Math.min(shape.bins.length - 1, here + reach) });
+  };
+  const several = chart === 'many' && found.length >= 40;
+  const tools = shape && (shape.canSpace || several) && (
+    <>
+      {several && <Button size="sm" variant="bare" aria-pressed={stretch !== undefined} onClick={() => (stretch ? mark(null) : markHere())}>Compare</Button>}
+      <Popover title="Chart" align="end" trigger={<Button size="sm" variant="bare"><SlidersIcon />Chart</Button>}>
+        <div className="flex flex-col gap-4">
+          {shape.canSpace && <SegmentedControl label="Space the rows by" value={shape.across} onValueChange={(v) => setAcross(v as Across)} choices={[{ value: 'pages', label: 'Page' }, { value: 'values', label: by.type === 'date' ? 'Time' : by.label }]} />}
+          {chart === 'many' && <Select label="Rows under it" value={lanes} onValueChange={(v) => setSplit(String(v))} options={[{ value: 'auto', label: 'What changes most' }, ...FIELDS.filter((f) => f.choices && f.key !== by.key).map((f) => ({ value: f.key, label: `Every ${f.label.toLowerCase()}` }))]} />}
+        </div>
+      </Popover>
+    </>
+  );
+  const flat = several && split === 'auto' && shape?.lanes.length === 0;
   return (
     <div className={weight === 'strong' ? 'pt-8' : '-mt-px'}>
       <TablePager
-        weight={weight} profile={profileOf(found, size, query.sort)} page={page} pageSize={size} count={{ rows: found.length, as: 'exact' }} noun="runs" label="Pages of runs"
+        weight={weight} shape={shape} stretch={stretch} onStretch={several ? mark : undefined} tools={tools} page={page} pageSize={size} count={{ rows: found.length, as: 'exact' }} noun="runs" label="Pages of runs"
         onPageChange={turn} onPageSizeChange={weight === 'strong' ? resize : undefined}
       />
+      {flat && !stretch && <p className="mt-2 text-sm text-content-secondary">No other column changes along this order. Compare a part of it, or sort by another column.</p>}
+      {shape && stretch && <Comparison shape={shape} stretch={stretch} by={by} onClose={() => mark(null)} />}
     </div>
+  );
+}
+
+/** What the marked rows have more of than the others do. */
+function Comparison({ shape, stretch, by, onClose }: { shape: Shape; stretch: Stretch; by: Field; onClose: () => void }) {
+  const { found, query, ask } = useShared();
+  const from = shape.bins[stretch.from]!.from;
+  const to = Math.max(from, shape.bins[stretch.to]!.to);
+  const unusual = useMemo(() => differences(found, from, to, FIELDS, by.key), [found, from, to, by.key]);
+  const only = clausesFor(found, from, to, by);
+  // It narrows: a value replaces what was asked of that field, where typing one would add to it.
+  const keep = (clauses: Clause[]) => ask({ ...query, clauses: [...query.clauses.filter((c) => !clauses.some((k) => k.field === c.field && k.op === c.op)), ...clauses] });
+  const ends = [shape.rowSays(from), shape.rowSays(to - 1)];
+  // Dates read forwards, whichever way the rows run.
+  const [start, end] = by.type === 'date' && Number(found[from]?.[by.key]) > Number(found[to - 1]?.[by.key]) ? ends.reverse() : ends;
+  return (
+    <section aria-label="Comparison" className="mt-4 border-t border-edge-default pt-3">
+      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <h3 role="status" className="text-sm"><b className="font-semibold tabular-nums">{n(to - from)} runs{to > from && `, ${start === end ? start : `${start} to ${end}`}`}</b> <span className="text-content-secondary">against the other {n(found.length - to + from)}</span></h3>
+        <span className="flex gap-4 text-sm">
+          {only.length > 0 && <TextButton onClick={() => keep(only)}>Keep only these</TextButton>}
+          <TextButton onClick={onClose}>Stop comparing</TextButton>
+        </span>
+      </div>
+      {unusual.length === 0 ? <p className="mt-2 text-sm text-content-secondary">{to - from < 10 ? 'Too few runs to compare. Take in a few more pages.' : 'Nothing stands out. These runs look like the others.'}</p> : (
+        <ul className="mt-2 grid gap-x-8 text-sm sm:grid-cols-2">
+          {unusual.map((d) => (
+            <li key={d.key} className="flex items-baseline justify-between gap-4 border-b border-edge-subtle py-1.5">
+              {d.clause ? <TextButton onClick={() => keep([d.clause!])}>{d.label}</TextButton> : <span>{d.label}</span>}
+              <span className="whitespace-nowrap tabular-nums"><b className="font-semibold">{d.here}</b> <span className="text-content-secondary">here, {d.elsewhere} elsewhere</span></span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
