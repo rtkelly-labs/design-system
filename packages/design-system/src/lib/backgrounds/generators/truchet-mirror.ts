@@ -1,5 +1,5 @@
 import { chance, intRange, lerp, seeded } from '../kit';
-import { cornerArcs, LATEST, type Tile, tileAngle } from '../truchet';
+import { cornerArcs, LATEST, type Tile, tileAngle, tilesWithin } from '../truchet';
 import { defineBackground } from '../types';
 
 const tileSize = (density: number): number => lerp(128, 52, density);
@@ -50,8 +50,9 @@ export const truchetMirrorBackground = defineBackground({
     }
     return tiles;
   },
-  draw: (pen, tiles, t, o) => {
+  draw: (pen, all, t, o) => {
     const size = tileSize(o.density);
+    const tiles = tilesWithin(pen, all, size);
     for (const hot of [false, true]) {
       const trace = pen.stroke(hot ? 1 : 0, hot ? 0.9 : 0.42, o.strokeWidth * (hot ? 1.4 : 0.8));
       for (const tile of tiles) {

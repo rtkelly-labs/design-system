@@ -46,7 +46,11 @@ export const scatterBlocksBackground = defineBackground({
     }
     return { blocks, size };
   },
-  draw: (pen, { blocks, size }, t, o) => {
+  draw: (pen, { blocks: all, size }, t, o) => {
+    // Room for it wherever it sways to, so that none comes and goes.
+    const blocks = all.filter(
+      (b) => pen.room(b.x + b.dx * size * 0.75 * b.loose, b.y + b.dy * size * 0.75 * b.loose) >= size * (0.66 + 0.32 * b.loose),
+    );
     const square = (b: (typeof blocks)[number]): number[] => {
       const sway = 1 + 0.3 * swing(t, cycles(b.phase, 2), b.phase);
       const x = b.x + b.dx * size * 0.75 * b.loose * sway;

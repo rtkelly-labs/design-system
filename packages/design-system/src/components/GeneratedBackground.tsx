@@ -1,6 +1,6 @@
 import { type CSSProperties, forwardRef, type HTMLAttributes } from 'react';
 
-import { FLUID, type FluidOptions } from '../lib/backgrounds/fluid';
+import { bleedFor, FLUID, type FluidOptions, withBleed } from '../lib/backgrounds/fluid';
 import { backdropCeiling } from '../lib/backgrounds/legibility';
 import { stillMarks } from '../lib/backgrounds/still';
 import { type Background, type SceneOptions, sceneOptions } from '../lib/backgrounds/types';
@@ -38,6 +38,14 @@ export interface GeneratedBackgroundProps extends Omit<HTMLAttributes<HTMLDivEle
    * enough to sit behind a talk; a higher `strength` makes it something to play with. For a finger to stir and still scroll the page, put `touch-pan-y touch-pinch-zoom` on the container.
    */
   fluid?: boolean | Partial<FluidOptions>;
+  /**
+   * Leave clear space round the words on top, so the drawing passes between them and never under them.
+   * Mark each piece of text with `data-clear`, and a button or a card with `data-clear="box"`, anywhere in the
+   * container it fills. Whole shapes are left out, and long lines stop at the edge. A number
+   * multiplies the space. It needs script, and stays as quiet as a `backdrop` until the words have been
+   * measured, so it is safe with `use="art"`.
+   */
+  clearSpace?: boolean | number;
   /** Hold the frame it is on, and ignore the pointer. Motion that lasts needs a control that sets this. */
   paused?: boolean;
   /** Seconds in one loop at the background's own pace (default 12). */
@@ -55,7 +63,7 @@ const inkVar = (ink: BackgroundInk): string => (ink === 'ink' ? textVar('primary
  * and needs no script. With `animated` a worker then plays the same scene on a
  * canvas laid over it, off the page's thread. It holds still when it is off
  * screen or the reader has asked for less motion. `fluid` lets the pointer stir
- * it, with or without `animated`.
+ * it, with or without `animated`. `clearSpace` keeps it out from under the words.
  *
  * It fills the nearest positioned ancestor. Content that shares that ancestor
  * needs `relative` to be above it.
@@ -70,6 +78,7 @@ export const GeneratedBackground = forwardRef<HTMLDivElement, GeneratedBackgroun
     brightness = 1,
     animated = false,
     fluid = false,
+    clearSpace = false,
     paused = false,
     loopSeconds = 12,
     scene,
@@ -79,10 +88,16 @@ export const GeneratedBackground = forwardRef<HTMLDivElement, GeneratedBackgroun
   },
   ref,
 ) {
-  const options = sceneOptions(background, scene);
-  const ceiling = use === 'art' ? 1 : backdropCeiling(ground, accent === 'ink' || accentTo === 'ink');
-  const roles = { from: inkVar(accent), to: inkVar(accentTo), ground: surfaceVar(ground), ceiling };
-  const weight = background.weight[use];
+  const liquid = fluid ? { ...FLUID, ...(fluid === true ? {} : fluid) } : null;
+  const bleed = liquid ? bleedFor(liquid) : 0;
+  const options = withBleed(sceneOptions(background, scene), bleed);
+  const clears = clearSpace !== false;
+  const ceilingFor = (how: typeof use): number =>
+    how === 'art' ? 1 : backdropCeiling(ground, accent === 'ink' || accentTo === 'ink');
+  // The still knows nothing about where the words are.
+  const stillUse = clears ? 'backdrop' : use;
+  const roles = { from: inkVar(accent), to: inkVar(accentTo), ground: surfaceVar(ground), ceiling: ceilingFor(stillUse) };
+  const opacity = (how: typeof use, level: 'dark' | 'light'): number => Math.min(1, background.weight[how][level] * brightness);
   return (
     <div
       ref={ref}
@@ -90,12 +105,14 @@ export const GeneratedBackground = forwardRef<HTMLDivElement, GeneratedBackgroun
       aria-hidden="true"
       className={cn(
         'group/background pointer-events-none absolute inset-0 overflow-hidden opacity-(--background-dark) light:opacity-(--background-light)',
+        clears && 'data-live:opacity-(--background-live-dark) light:data-live:opacity-(--background-live-light)',
         className,
       )}
       style={
         {
-          '--background-dark': Math.min(1, weight.dark * brightness),
-          '--background-light': Math.min(1, weight.light * brightness),
+          '--background-dark': opacity(stillUse, 'dark'),
+          '--background-light': opacity(stillUse, 'light'),
+          ...(clears && { '--background-live-dark': opacity(use, 'dark'), '--background-live-light': opacity(use, 'light') }),
           // Nothing here has text or an outline. These are how the canvas reads the Roles once they resolve.
           color: roles.from,
           textDecorationColor: roles.to,
@@ -106,21 +123,22 @@ export const GeneratedBackground = forwardRef<HTMLDivElement, GeneratedBackgroun
       {...props}
     >
       <svg
-        viewBox={`0 0 ${options.width} ${options.height}`}
+        viewBox={`${bleed} ${bleed} ${options.width - 2 * bleed} ${options.height - 2 * bleed}`}
         preserveAspectRatio="xMidYMid slice"
         className="absolute inset-0 size-full group-data-live/background:invisible"
         dangerouslySetInnerHTML={{ __html: stillMarks(background, options, roles) }}
       />
-      {animated || fluid ? (
+      {animated || liquid || clears ? (
         <GeneratedBackgroundMotion
           show={{
             name: background.name,
             options,
-            ceiling,
+            ceiling: ceilingFor(use),
             duration: (loopSeconds * 1000) / background.pace,
             loops: animated,
-            fluid: fluid ? { ...FLUID, ...(fluid === true ? {} : fluid) } : null,
+            fluid: liquid,
           }}
+          clearSpace={clearSpace === false ? null : Number(clearSpace)}
           paused={paused}
         />
       ) : null}

@@ -1,4 +1,4 @@
-import { clamp, lerp, polygon, range, seeded, wave } from '../kit';
+import { clamp, fits, lerp, polygon, range, seeded, wave } from '../kit';
 import { defineBackground } from '../types';
 
 const LEVELS = 6;
@@ -41,9 +41,8 @@ export const ribbonGridBackground = defineBackground({
         const light = wave((x / o.width) * 1.2 + ribbon.phase, t, 1, ribbon.way) * (up ? 1 : 0.5) + ribbon.grain[c]!;
         const from = up ? y : y - rise;
         const to = up ? y - rise : y;
-        levels[Math.floor(clamp(light, 0, 0.999) ** 1.5 * LEVELS)]!.push(
-          x, from, x + width, to, x + width, to + thick, x, from + thick,
-        );
+        const slat = [x, from, x + width, to, x + width, to + thick, x, from + thick];
+        if (fits(pen, slat)) levels[Math.floor(clamp(light, 0, 0.999) ** 1.5 * LEVELS)]!.push(...slat);
       }
     });
     levels.forEach((points, i) => {

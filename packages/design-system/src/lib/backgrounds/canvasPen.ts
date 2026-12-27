@@ -1,5 +1,6 @@
 /** The pen that draws: straight onto a 2D context, in a worker or on the page. */
 
+import type { Clearing } from './clearing';
 import { ALPHA_STEPS, faceColour, type InkRoles, quieten, rampColour, step, TONE_STEPS } from './ink';
 import type { Background, Pen, SceneOptions, Trace } from './types';
 import { type Warp, warpedPen } from './warpPen';
@@ -23,7 +24,12 @@ export class CanvasPen implements Pen {
   constructor(
     private readonly context: DrawingContext,
     private readonly roles: InkRoles,
+    private readonly clearing: Clearing | null = null,
   ) {}
+
+  room(x: number, y: number): number {
+    return this.clearing?.room(x, y) ?? Infinity;
+  }
 
   private open(kind: number, colour: string, alpha: number, width: number, cap: CanvasLineCap): Trace {
     if (
@@ -90,6 +96,14 @@ export class CanvasPen implements Pen {
   }
 }
 
+export interface FrameExtras {
+  warp?: Warp | null;
+  /** What to stay out of, on top of the drawing. */
+  clearing?: Clearing | null;
+  /** How much of each edge of the scene is past the edge of the frame, in frame units. */
+  bleed?: number;
+}
+
 /** Draws one frame to cover the canvas, cropping whichever way the ratios differ. */
 export function paintFrame(
   context: DrawingContext,
@@ -98,16 +112,24 @@ export function paintFrame(
   options: SceneOptions,
   roles: InkRoles,
   t: number,
-  warp?: Warp | null,
+  { warp = null, clearing = null, bleed = 0 }: FrameExtras = {},
 ): void {
   const { width, height } = context.canvas;
   context.setTransform(1, 0, 0, 1, 0, 0);
   context.clearRect(0, 0, width, height);
-  const scale = Math.max(width / options.width, height / options.height);
+  const scale = Math.max(width / (options.width - 2 * bleed), height / (options.height - 2 * bleed));
   context.setTransform(scale, 0, 0, scale, (width - options.width * scale) / 2, (height - options.height * scale) / 2);
   // SVG's default. A canvas starts at 10, which draws spikes on tight angles that the still does not have.
   context.miterLimit = 4;
-  const pen = new CanvasPen(context, roles);
+  const pen = new CanvasPen(context, roles, clearing);
   background.draw(warp ? warpedPen(pen, warp) : pen, scene, t, options);
   pen.flush();
+  if (!clearing) return;
+  // Taken out of the picture and not painted over, so that any ground shows through.
+  context.globalAlpha = 1;
+  context.globalCompositeOperation = 'destination-out';
+  context.beginPath();
+  clearing.outline(context);
+  context.fill();
+  context.globalCompositeOperation = 'source-over';
 }

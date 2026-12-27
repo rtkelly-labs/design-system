@@ -1,4 +1,4 @@
-import { clamp, lerp, polygon, range, seeded, wave } from '../kit';
+import { clamp, fits, lerp, polygon, range, seeded, wave } from '../kit';
 import { defineBackground } from '../types';
 
 const LEVELS = 6;
@@ -26,8 +26,9 @@ export const isoCubesBackground = defineBackground({
   },
   // Three sides of every block tile the plane, so nothing hides anything and
   // the whole wall is a few fills.
-  draw: (pen, { blocks, side, w, phase }, t, o) => {
+  draw: (pen, { blocks: all, side, w, phase }, t, o) => {
     const h = side / 2;
+    const blocks = all.filter(({ x, y }) => fits(pen, [x, y - side, x + w, y - h, x + w, y + h, x, y + side, x - w, y + h, x - w, y - h]));
     const levels: number[][] = Array.from({ length: LEVELS }, () => []);
     for (const b of blocks) {
       const u = (b.x + b.y * 0.7) / o.width + phase;

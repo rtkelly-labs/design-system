@@ -43,6 +43,23 @@ follows a hand shows its lag. Pressing open ground takes hold of
 the drawing; pressing a control or words does what it always does. The default is broad, slight
 and slow, chosen by eye to sit behind someone talking.
 
+**A drawing can leave clear space for the words on it.** With `clearSpace`, whatever is marked `data-clear` is measured
+on the page: large letters by their outlines, small text and controls as boxes. A pen then answers `room(x, y)`, how
+far a place is from the words, and each generator asks it about whatever a reader would see as one thing. A tile, a
+cube or a dot that does not fit is left out whole; one that travels shrinks as it comes near; a thick arc is
+shortened and a tower stops lower. A line that runs on is cut at the edge. The generator decides because only it knows
+what one thing is: by the time marks reach a pen, a cube is three faces in three different paths. Both pens take the
+same shape, and `pnpm test:backgrounds` compares them with words in place and finds nothing drawn under them. The
+server cannot measure text, so the still stays at backdrop strength until the canvas has measured it. A background the
+stage cannot play keeps that still.
+
+**Words stand in the liquid.** The flow stops at them, and nothing is carried further than a share of the room it has,
+so nothing folds up against a letter or reaches it.
+
+**A background that can be pulled is drawn past its edges**, by as far as anything can be carried. Pulling inwards used
+to uncover bare ground. At the default that is 72 units a side, about a third more drawing. A higher `strength` or
+`reach` costs more.
+
 ## Why, in numbers
 
 Chromium on 4 cores with no GPU, 1280×720 at a device pixel ratio of 2, milliseconds for each second of animation.

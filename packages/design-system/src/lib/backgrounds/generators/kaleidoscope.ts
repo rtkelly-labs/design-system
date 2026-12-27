@@ -1,8 +1,20 @@
 import { centre, chance, cycles, farCorner, lerp, polygon, range, seeded, swing, TAU } from '../kit';
-import { defineBackground } from '../types';
+import { defineBackground, type Pen } from '../types';
 
 /** Mirrors, and so twice as many copies. */
 const FOLDS = 6;
+
+/** Draws a sliver in towards its middle until there is room for it, and empties it when there is none. */
+function shrinkToFit(pen: Pen, points: number[]): void {
+  const x = (points[0]! + points[2]! + points[4]!) / 3;
+  const y = (points[1]! + points[3]! + points[5]!) / 3;
+  const room = pen.room(x, y);
+  if (room === Infinity) return;
+  const reach = Math.max(...[0, 2, 4].map((i) => Math.hypot(points[i]! - x, points[i + 1]! - y)));
+  const scale = Math.min(1, room / reach);
+  if (scale < 0.15) points.length = 0;
+  points.forEach((v, i) => (points[i] = i % 2 ? y + (v - y) * scale : x + (v - x) * scale));
+}
 
 export const kaleidoscopeBackground = defineBackground({
   name: 'kaleidoscope',
@@ -56,10 +68,9 @@ export const kaleidoscopeBackground = defineBackground({
           const c = Math.cos(turn + (fold * TAU) / FOLDS);
           const s = Math.sin(turn + (fold * TAU) / FOLDS);
           for (const mirror of [1, -1]) {
-            polygon(
-              trace,
-              shapes[i]!.flatMap(([x, y]) => [cx + x * c - y * mirror * s, cy + x * s + y * mirror * c]),
-            );
+            const sliver = shapes[i]!.flatMap(([x, y]) => [cx + x * c - y * mirror * s, cy + x * s + y * mirror * c]);
+            shrinkToFit(pen, sliver);
+            if (sliver.length) polygon(trace, sliver);
           }
         }
       }

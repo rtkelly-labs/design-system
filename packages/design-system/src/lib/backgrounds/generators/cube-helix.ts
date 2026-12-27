@@ -37,7 +37,11 @@ export const cubeHelixBackground = defineBackground({
       return { tone: u, left: 0.06 + 0.2 * u, right: 0.03 + 0.07 * u, cap: 0.1 + 0.65 * u, edge: 0.2 + 0.4 * u, edgeWidth: o.strokeWidth * 0.8 };
     });
     for (const b of beads.sort((p, q) => p.depth - q.depth)) {
-      const cell = isoCell(size * lerp(0.6, 1.15, b.depth));
+      const full = size * lerp(0.6, 1.15, b.depth);
+      // They travel, so one shrinks as it nears the words and does not blink out.
+      const width = Math.min(full, pen.room(b.x, b.y) * 1.5);
+      if (width < full * 0.2) continue;
+      const cell = isoCell(width);
       const height = cell.halfWidth * 1.15;
       drawCubes(pen, cell, [{ x: b.x, y: b.y + height / 2 + cell.halfHeight, height, level: Math.floor(clamp(b.depth, 0, 0.999) * LEVELS) }], inks);
     }

@@ -7,7 +7,8 @@
  */
 
 import { type DrawingContext, paintFrame } from './canvasPen';
-import { Fluid, type FluidOptions } from './fluid';
+import { type Clear, Clearing } from './clearing';
+import { bleedFor, Fluid, type FluidOptions } from './fluid';
 import type { InkRoles } from './ink';
 import type { Background, SceneOptions } from './types';
 
@@ -22,6 +23,8 @@ export interface Show {
   loops: boolean;
   /** How it answers the pointer, if it does. */
   fluid: FluidOptions | null;
+  /** What it stays out of, in frame units. */
+  clear: Clear | null;
 }
 
 export type StageMessage =
@@ -97,6 +100,8 @@ interface Player {
   background: Background;
   scene: unknown;
   sceneKey: string;
+  clearing: Clearing | null;
+  clearKey: string;
   stir: Stir | null;
   elapsed: number;
   /** When it was last given a frame. */
@@ -110,8 +115,12 @@ interface Player {
 
 const moves = (player: Player): boolean => player.playing && player.width > 0 && (player.show.loops || !!player.stir?.moving);
 
-const stirFor = ({ fluid, options }: Show): Stir | null =>
-  fluid && { fluid: new Fluid(options.width, options.height), to: null, x: 0, y: 0, held: false, moving: false };
+const clearingFor = ({ clear, options }: Show): Clearing | null => clear && new Clearing(clear, options.width, options.height);
+
+const bleedOf = ({ fluid }: Show): number => (fluid ? bleedFor(fluid) : 0);
+
+const stirFor = ({ fluid, options }: Show, clearing: Clearing | null): Stir | null =>
+  fluid && { fluid: new Fluid(options.width, options.height, clearing), to: null, x: 0, y: 0, held: false, moving: false };
 
 /** Takes a place on the box to a place in the frame, which covers the box and is cropped by it. */
 function point(player: Player, at: { x: number; y: number } | null, held: boolean): void {
@@ -123,7 +132,8 @@ function point(player: Player, at: { x: number; y: number } | null, held: boolea
     return;
   }
   const { options } = player.show;
-  const scale = Math.max(width / options.width, height / options.height);
+  const bleed = bleedOf(player.show);
+  const scale = Math.max(width / (options.width - 2 * bleed), height / (options.height - 2 * bleed));
   const to = { x: options.width / 2 + ((at.x - 0.5) * width) / scale, y: options.height / 2 + ((at.y - 0.5) * height) / scale };
   // It arrives without having come from anywhere, so arriving pushes nothing.
   if (!state.to) Object.assign(state, to);
@@ -167,13 +177,16 @@ export class Stage {
         this.report({ id: message.id, news: 'refused' });
         return;
       }
+      const clearing = clearingFor(message.show);
       this.players.set(message.id, {
         context,
         show: message.show,
         background,
         scene: background.sample(message.show.options),
         sceneKey: JSON.stringify(message.show.options),
-        stir: stirFor(message.show),
+        clearing,
+        clearKey: JSON.stringify(message.show.clear),
+        stir: stirFor(message.show, clearing),
         elapsed: 0,
         last: 0,
         playing: true,
@@ -201,9 +214,14 @@ export class Stage {
           player.background = background;
           player.sceneKey = sceneKey;
         }
-        if (!message.show.fluid || !player.stir || player.show.options.width !== message.show.options.width || player.show.options.height !== message.show.options.height) {
-          player.stir = stirFor(message.show);
+        const resized = player.show.options.width !== message.show.options.width || player.show.options.height !== message.show.options.height;
+        const clearKey = JSON.stringify(message.show.clear);
+        const cleared = resized || clearKey !== player.clearKey;
+        if (cleared) {
+          player.clearing = clearingFor(message.show);
+          player.clearKey = clearKey;
         }
+        if (!message.show.fluid || !player.stir || cleared) player.stir = stirFor(message.show, player.clearing);
         player.show = message.show;
         this.paint(message.id, player);
         this.wake();
@@ -262,7 +280,7 @@ export class Stage {
       options,
       roles,
       (player.elapsed % duration) / duration,
-      player.stir?.moving ? player.stir.fluid : null,
+      { warp: player.stir?.moving ? player.stir.fluid : null, clearing: player.clearing, bleed: bleedOf(player.show) },
     );
     if (!player.drawn) {
       player.drawn = true;

@@ -24,6 +24,7 @@ export const flowFieldBackground = defineBackground({
     const ox = 0.45 * Math.cos(t * TAU);
     const oy = 0.45 * Math.sin(t * TAU);
     for (const q of quills) {
+      if (pen.room(q.x, q.y) < q.length / 2) continue;
       // One scale both ways, so the eddies are round.
       const nx = (q.x / o.width) * 2.6 + ox;
       const ny = (q.y / o.width) * 2.6 + oy;

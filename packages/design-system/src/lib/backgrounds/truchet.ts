@@ -1,7 +1,7 @@
 /** The tile field the three Truchet backgrounds share, and the turn that crosses it. */
 
-import { chance, clamp, disorderAt, intRange, scramble, seeded } from './kit';
-import type { SceneOptions, Trace } from './types';
+import { chance, clamp, disorderAt, fits, intRange, scramble, seeded } from './kit';
+import type { Pen, SceneOptions, Trace } from './types';
 
 export interface Tile {
   x: number;
@@ -39,6 +39,10 @@ export function tileField(o: SceneOptions, size: number, salt: number, hotChance
   }
   return tiles;
 }
+
+/** The tiles there is room for. By the square each turns in, so one does not come and go as it turns. */
+export const tilesWithin = <T extends Tile>(pen: Pen, tiles: readonly T[], size: number): T[] =>
+  tiles.filter(({ x, y }) => fits(pen, [x, y, x + size, y, x + size, y + size, x, y + size]));
 
 /**
  * A tile's angle. It makes two quarter turns a loop, both the same way, and

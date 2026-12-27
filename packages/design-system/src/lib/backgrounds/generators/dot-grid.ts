@@ -28,7 +28,8 @@ export const dotGridBackground = defineBackground({
   },
   // The dots hold still and only swell. A grid whose dots each wander stops being
   // a grid, and light that crosses it draws the eye less than anything that travels.
-  draw: (pen, { dots, spacing, phases }, t, o) => {
+  draw: (pen, { dots: all, spacing, phases }, t, o) => {
+    const dots = all.filter((d) => pen.room(d.x, d.y) > spacing * 0.17);
     const radius = (d: (typeof dots)[number]): number => {
       const u = d.x / o.width;
       const v = d.y / o.width;

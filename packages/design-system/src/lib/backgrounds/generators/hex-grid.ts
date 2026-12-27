@@ -1,4 +1,4 @@
-import { clamp, lerp, range, seeded, wave } from '../kit';
+import { clamp, fits, lerp, range, seeded, wave } from '../kit';
 import { hexagons, scaledCell } from '../tilings';
 import { defineBackground } from '../types';
 
@@ -19,7 +19,8 @@ export const hexGridBackground = defineBackground({
     }));
     return { cells, phases };
   },
-  draw: (pen, { cells, phases }, t, o) => {
+  draw: (pen, { cells: all, phases }, t, o) => {
+    const cells = all.filter(({ cell }) => fits(pen, cell.points));
     const lightAt = (x: number, y: number): number => {
       const a = wave(x / o.width + phases[0], t, 1.4, -1);
       const b = wave((x * 0.5 + y) / o.width + phases[1], t, 1.9, 1);
