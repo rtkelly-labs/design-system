@@ -192,54 +192,54 @@ export const TraceViewer = forwardRef<HTMLElement, TraceViewerProps>(function Tr
             animate={replay}
           />
           <aside aria-label="Span details" data-part="details" className={styles.details()}>
-          {selected ? (
-            <>
-              <p className={styles.detailsTitle()}>{selected.name}</p>
-              <dl className={styles.list()}>
-                <dt className={styles.term()}>service</dt><dd className={styles.value()}>{selected.service}</dd>
-                {selected.agentKind ? <><dt className={styles.term()}>agent kind</dt><dd className={styles.value()}>{selected.agentKind}</dd></> : null}
-                {selected.model ? <><dt className={styles.term()}>model</dt><dd className={styles.value()}>{selected.model}</dd></> : null}
-                {selected.usage.inputTokens || selected.usage.outputTokens ? (
-                  <><dt className={styles.term()}>tokens</dt><dd className={styles.value()}>{formatTraceTokens(selected.usage.inputTokens)} in · {formatTraceTokens(selected.usage.outputTokens)} out</dd></>
-                ) : null}
-                {selected.usage.cost !== undefined ? <><dt className={styles.term()}>cost</dt><dd className={styles.value()}>{formatTraceCost(selected.usage.cost, currency)}</dd></> : null}
-                {selected.children.length && (selected.total.inputTokens || selected.total.outputTokens) ? (
-                  <>
-                    <dt className={styles.term()}>subtree</dt>
-                    <dd className={styles.value()}>
-                      {formatTraceTokens(selected.total.inputTokens + selected.total.outputTokens)} tokens
-                      {selected.total.cost !== undefined ? ` · ${formatTraceCost(selected.total.cost, currency)}` : ''}
-                      {selected.total.partial ? ', so far' : ''}
-                    </dd>
-                  </>
-                ) : null}
-                {selected.kind ? <><dt className={styles.term()}>kind</dt><dd className={styles.value()}>{selected.kind}</dd></> : null}
-                <dt className={styles.term()}>status</dt>
-                <dd className={selected.status === 'error' ? 'text-intent-danger' : selected.agentKind === 'decision' && selected.inFlight ? 'text-intent-warning' : styles.value()}>
-                  {selected.agentKind === 'decision' && selected.inFlight ? 'needs you' : selected.inFlight ? 'in flight' : selected.status}
-                </dd>
-                <dt className={styles.term()}>start</dt><dd className={styles.value()}>+{formatTraceDuration(selected.offset)}</dd>
-                <dt className={styles.term()}>duration</dt><dd className={styles.value()}>{formatTraceDuration(selected.duration)}</dd>
-                <dt className={styles.term()}>self time</dt><dd className={styles.value()}>{formatTraceDuration(selected.selfTime)}</dd>
-                {parent ? <><dt className={styles.term()}>parent</dt><dd className={styles.value()}>{parent.name}</dd></> : null}
-                <dt className={styles.term()}>critical</dt><dd className={styles.value()}>{selected.critical ? 'yes' : 'no'}</dd>
-                <dt className={styles.term()}>span id</dt><dd className={styles.value()}>{selected.id}</dd>
-              </dl>
-              {Object.keys(selected.attributes).length ? (
-                <dl className={styles.list()} aria-label="Attributes">
-                  {Object.entries(selected.attributes).map(([key, value]) => (
-                    <div key={key} className="contents">
-                      <dt className={styles.term()}>{key}</dt>
-                      <dd className={styles.value()}>{String(value)}</dd>
-                    </div>
-                  ))}
+            {selected ? (
+              <>
+                <p className={styles.detailsTitle()}>{selected.name}</p>
+                <dl className={styles.list()}>
+                  <dt className={styles.term()}>service</dt><dd className={styles.value()}>{selected.service}</dd>
+                  {selected.agentKind ? <><dt className={styles.term()}>agent kind</dt><dd className={styles.value()}>{selected.agentKind}</dd></> : null}
+                  {selected.model ? <><dt className={styles.term()}>model</dt><dd className={styles.value()}>{selected.model}</dd></> : null}
+                  {selected.usage.inputTokens || selected.usage.outputTokens ? (
+                    <><dt className={styles.term()}>tokens</dt><dd className={styles.value()}>{formatTraceTokens(selected.usage.inputTokens)} in · {formatTraceTokens(selected.usage.outputTokens)} out</dd></>
+                  ) : null}
+                  {selected.usage.cost !== undefined ? <><dt className={styles.term()}>cost</dt><dd className={styles.value()}>{formatTraceCost(selected.usage.cost, currency)}</dd></> : null}
+                  {selected.children.length && (selected.total.inputTokens || selected.total.outputTokens) ? (
+                    <>
+                      <dt className={styles.term()}>subtree</dt>
+                      <dd className={styles.value()}>
+                        {formatTraceTokens(selected.total.inputTokens + selected.total.outputTokens)} tokens
+                        {selected.total.cost !== undefined ? ` · ${formatTraceCost(selected.total.cost, currency)}` : ''}
+                        {selected.total.partial ? ', so far' : ''}
+                      </dd>
+                    </>
+                  ) : null}
+                  {selected.kind ? <><dt className={styles.term()}>kind</dt><dd className={styles.value()}>{selected.kind}</dd></> : null}
+                  <dt className={styles.term()}>status</dt>
+                  <dd className={selected.status === 'error' ? 'text-intent-danger' : selected.agentKind === 'decision' && selected.inFlight ? 'text-intent-warning' : styles.value()}>
+                    {selected.agentKind === 'decision' && selected.inFlight ? 'needs you' : selected.inFlight ? 'in flight' : selected.status}
+                  </dd>
+                  <dt className={styles.term()}>start</dt><dd className={styles.value()}>+{formatTraceDuration(selected.offset)}</dd>
+                  <dt className={styles.term()}>duration</dt><dd className={styles.value()}>{formatTraceDuration(selected.duration)}</dd>
+                  <dt className={styles.term()}>self time</dt><dd className={styles.value()}>{formatTraceDuration(selected.selfTime)}</dd>
+                  {parent ? <><dt className={styles.term()}>parent</dt><dd className={styles.value()}>{parent.name}</dd></> : null}
+                  <dt className={styles.term()}>critical</dt><dd className={styles.value()}>{selected.critical ? 'yes' : 'no'}</dd>
+                  <dt className={styles.term()}>span id</dt><dd className={styles.value()}>{selected.id}</dd>
                 </dl>
-              ) : null}
-            </>
-          ) : (
-            <p className={styles.hint()}>Select a span to see its details.</p>
-          )}
-        </aside>
+                {Object.keys(selected.attributes).length ? (
+                  <dl className={styles.list()} aria-label="Attributes">
+                    {Object.entries(selected.attributes).map(([key, value]) => (
+                      <div key={key} className="contents">
+                        <dt className={styles.term()}>{key}</dt>
+                        <dd className={styles.value()}>{String(value)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : null}
+              </>
+            ) : (
+              <p className={styles.hint()}>Select a span to see its details.</p>
+            )}
+          </aside>
         </div>
       </div>
     </section>

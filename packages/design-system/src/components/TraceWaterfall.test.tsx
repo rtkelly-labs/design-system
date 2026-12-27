@@ -122,7 +122,7 @@ describe('TraceWaterfall', () => {
     expect(screen.getByText('No spans to display.')).toBeTruthy();
   });
 
-  it('reserves a minimum bar width while fitting a 390px phone and letting the name column shrink first', () => {
+  it('reserves a minimum bar width while fitting a 320px phone and letting the name column shrink first', () => {
     const parseTracks = (className: string, prefix = '') => {
       const escaped = prefix.replace(/[[\]]/g, '\\$&');
       const re = new RegExp(`(?:^|\\s)${escaped}grid-cols-\\[minmax\\(([\\d.]+)rem,([\\d.]+)rem\\)_minmax\\(([\\d.]+)rem,1fr\\)_([\\d.]+)rem\\](?:\\s|$)`);
@@ -136,9 +136,9 @@ describe('TraceWaterfall', () => {
       };
     };
 
-    // Inner budget inside TraceViewer (p-4 + border-2 = 36px) on a 390px phone with p-4 page padding (32px):
-    // 390 - 32 - 36 = 322px (20.125rem), minus row chrome (border-l-2 + px-1 = 0.625rem) and gap-2 (1rem) = 18.5rem.
-    const phoneTrackBudgetRem = 18.5;
+    // Inner budget inside TraceViewer (p-4 + border-2 = 36px) on a 320px phone with p-4 page padding (32px):
+    // 320 - 32 - 36 = 252px (15.75rem), minus row chrome (border-l-2 + px-1 = 0.625rem) and gap-2 (1rem) = 14.125rem.
+    const narrowPhoneTrackBudgetRem = 14.125;
 
     const { container, rerender } = render(<TraceWaterfall spans={spans} />);
     const root = container.querySelector('[data-slot="trace-waterfall"]')!;
@@ -152,7 +152,7 @@ describe('TraceWaterfall', () => {
     expect(parseTracks(axis.className, '@[28rem]:')).toEqual(stdWide);
     expect(stdNarrow.barMin).toBeGreaterThanOrEqual(5.5);
     expect(stdNarrow.nameMin).toBeLessThan(stdNarrow.barMin);
-    expect(stdNarrow.nameMin + stdNarrow.barMin + stdNarrow.duration).toBeLessThanOrEqual(phoneTrackBudgetRem);
+    expect(stdNarrow.nameMin + stdNarrow.barMin + stdNarrow.duration).toBeLessThanOrEqual(narrowPhoneTrackBudgetRem);
     expect(stdWide).toEqual({ nameMin: 5, nameMax: 16, barMin: 8, duration: 4.5 });
 
     const nameCell = within(row as HTMLElement).getByText('SELECT cart_items');
@@ -169,8 +169,20 @@ describe('TraceWaterfall', () => {
     expect(parseTracks(agentAxis.className, '@[28rem]:')).toEqual(agentWide);
     expect(agentNarrow.barMin).toBeGreaterThanOrEqual(5.5);
     expect(agentNarrow.nameMin).toBeLessThan(agentNarrow.barMin);
-    expect(agentNarrow.nameMin + agentNarrow.barMin + agentNarrow.duration).toBeLessThanOrEqual(phoneTrackBudgetRem);
+    expect(agentNarrow.nameMin + agentNarrow.barMin + agentNarrow.duration).toBeLessThanOrEqual(narrowPhoneTrackBudgetRem);
     expect(agentWide).toEqual({ nameMin: 5, nameMax: 16, barMin: 8, duration: 8.5 });
+
+    // Below 28rem the slowest/costliest badges hide so they cannot crowd out the span name;
+    // the row's accessible name keeps both facts.
+    const slowestMark = container.querySelector('[data-span-id="b1"] [data-part="mark"]')!;
+    const costliestMark = container.querySelector('[data-span-id="o2"] [data-part="mark"]')!;
+    for (const mark of [slowestMark, costliestMark]) {
+      const classes = mark.className.split(/\s+/);
+      expect(classes).toContain('hidden');
+      expect(classes).toContain('@[28rem]:inline');
+    }
+    expect(container.querySelector('[data-span-id="b1"]')!.getAttribute('aria-label')).toContain('slowest');
+    expect(agentRow.getAttribute('aria-label')).toContain('costliest');
   });
 });
 
