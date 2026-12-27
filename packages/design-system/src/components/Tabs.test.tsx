@@ -472,10 +472,11 @@ describe('a closable tab', () => {
     expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'b.ts' }));
   });
 
-  it('gives the close button a 24px target that the tab\'s trailing inset clears', () => {
+  it('gives the 20px close button a 24px hit area that the tab\'s trailing inset clears', () => {
     const { container } = render(<Files />);
     const close = (container.querySelector('[data-slot="tabs-close"]') as HTMLElement).className.split(/\s+/);
-    expect(close).toEqual(expect.arrayContaining(['size-6', 'right-1']));
+    // 20px, and 2px more on every side. `pr-7` (28px) clears it: 4px of `right-1`, less 2, plus 24.
+    expect(close).toEqual(expect.arrayContaining(['size-5', 'right-1', 'after:absolute', 'after:-inset-0.5']));
     expect(screen.getByRole('tab', { name: 'a.ts' }).className.split(/\s+/)).toContain('pr-7');
   });
 

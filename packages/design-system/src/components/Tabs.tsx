@@ -64,12 +64,12 @@ const tabs_ = recipe({
     // outside a tab. `!` because the global rule is unlayered and beats a plain utility.
     tab: 'inline-flex shrink-0 items-center whitespace-nowrap transition-colors focus-visible:-outline-offset-4!',
     // A closable tab: the tab and its close button side by side in one box, the
-    // close drawn over the tab's trailing inset so the tab's fill runs under it. It is 24px, the
-    // smallest target WCAG 2.5.8 allows, and `right-1` plus that is the tab's `pr-7`.
+    // close drawn over the tab's trailing inset so the tab's fill runs under it. Drawn at
+    // 20px, with a 24px hit area around it (`after`), the smallest target WCAG 2.5.8 allows.
     // Siblings, not nested: a button inside `role="tab"` is invalid HTML.
     frame: 'group/tab relative inline-flex shrink-0 items-stretch',
     // Above the tab it overlays: a selected `merged` tab is `relative z-10` on an opaque fill.
-    close: 'absolute right-1 top-1/2 z-20 flex size-6 -translate-y-1/2 items-center justify-center text-content-muted hover:bg-surface-sunken hover:text-content-primary',
+    close: 'absolute right-1 top-1/2 z-20 flex size-5 -translate-y-1/2 items-center justify-center text-content-muted after:absolute after:-inset-0.5 hover:bg-surface-sunken hover:text-content-primary',
     // Square, as every mark here is: the radius is zero everywhere (DESIGN.md).
     dirty: 'size-2 bg-content-primary',
   },
