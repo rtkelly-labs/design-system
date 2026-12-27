@@ -269,7 +269,10 @@ html {
   opacity: 1;
 }
 
-.docs-codeblock-copy:hover {
+/* Skip the inverted hover fill once copied: `intent.success` on `text.primary`
+ * drops to 1.39:1 on `midnight` and 2.26:1 on `sketch` while the pointer stays
+ * on the button. */
+.docs-codeblock-copy:hover:not([data-copied='true']) {
   background-color: var(--ds-text-primary);
   color: var(--ds-surface-base);
 }

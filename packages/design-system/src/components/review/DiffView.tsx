@@ -30,7 +30,8 @@ const diffStyles = recipe({
   slots: {
     root: 'border border-edge-default bg-surface-raised scroll-mt-3',
     summary: 'grid cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 font-mono text-sm sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] [&::-webkit-details-marker]:hidden group-open:border-b group-open:border-edge-default group-open:bg-surface-sunken',
-    scroll: 'overflow-x-auto bg-code-ground',
+    // A container, so a comment can be as wide as what shows of the table.
+    scroll: '@container overflow-x-auto bg-code-ground',
     table: 'w-full border-collapse font-mono [word-spacing:0] text-xs leading-relaxed',
     gutter: 'w-px select-none whitespace-nowrap border-r border-edge-subtle px-2.5 text-right align-top tabular-nums text-content-muted',
     sign: 'w-px select-none px-2 align-top font-bold',
@@ -110,16 +111,18 @@ export const DiffView = React.forwardRef<HTMLElement, DiffViewProps>(function Di
                 </tr>,
                 ...(line.comments ?? []).map((comment, c) => (
                   <tr key={`${l}-comment-${c}`} data-slot="diff-view-comment">
-                    <td colSpan={4} className="px-2.5 py-2 font-sans">
-                      {/* Sticky to the scroller's left edge and no wider than the viewport, so a comment stays
-                          readable on a narrow screen while the long lines beside it scroll. */}
-                      <div className="sticky left-2 flex w-[min(48rem,calc(100vw-4.5rem))] flex-col sm:ml-24 gap-1.5 whitespace-normal border border-l-2 border-edge-default border-l-accent-primary bg-surface-raised px-3 py-2.5">
-                        <p className="m-0 flex flex-wrap items-baseline gap-x-2 font-sans text-xs">
-                          <span className="font-bold text-content-primary">{comment.author}</span>
-                          {comment.meta ? <span className="text-content-muted">{comment.meta}</span> : null}
-                          <span className="sr-only">{`commented on ${line.kind === 'removed' ? 'removed' : ''} line ${line.newNumber ?? line.oldNumber ?? ''}`}</span>
-                        </p>
-                        <div className="text-sm text-content-primary [overflow-wrap:anywhere]">{comment.body}</div>
+                    <td colSpan={4} className="p-0 font-sans">
+                      {/* As wide as the scroller and held at its left edge, so a comment stays readable
+                          while the long lines beside it scroll. */}
+                      <div className="sticky left-0 w-[100cqw] px-2.5 py-2">
+                        <div className="flex max-w-3xl flex-col gap-1.5 whitespace-normal border border-l-2 border-edge-default border-l-accent-primary bg-surface-raised px-3 py-2.5">
+                          <p className="m-0 flex flex-wrap items-baseline gap-x-2 font-sans text-xs">
+                            <span className="font-bold text-content-primary">{comment.author}</span>
+                            {comment.meta ? <span className="text-content-muted">{comment.meta}</span> : null}
+                            <span className="sr-only">{`commented on ${line.kind === 'removed' ? 'removed' : ''} line ${line.newNumber ?? line.oldNumber ?? ''}`}</span>
+                          </p>
+                          <div className="text-sm text-content-primary [overflow-wrap:anywhere]">{comment.body}</div>
+                        </div>
                       </div>
                     </td>
                   </tr>

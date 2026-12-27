@@ -1,4 +1,5 @@
-import type { ElementType } from 'react';
+import { forwardRef } from 'react';
+import type { ElementType, HTMLAttributes } from 'react';
 import { accentHoverEdgeClass, accentTextClass } from '../lib/accentClasses';
 import { cn } from '../lib/recipe';
 import { shapeClass } from '../lib/shape';
@@ -18,7 +19,7 @@ export type StatCardAccent = AccentToken;
  */
 export type StatCardAppearance = 'boxed' | 'quiet';
 
-export interface StatCardProps {
+export interface StatCardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children'> {
   title: string;
   value: string | number;
   change?: string;
@@ -28,7 +29,6 @@ export interface StatCardProps {
   accent?: StatCardAccent;
   /** `boxed` by default. `quiet` for a card in a row of cards. */
   appearance?: StatCardAppearance;
-  className?: string;
 }
 
 /**
@@ -42,7 +42,8 @@ const CHANGE_CLASS: Record<NonNullable<StatCardProps['changeType']>, string> = {
   neutral: 'text-content-muted',
 };
 
-export function StatCard({
+/** One figure with its label, and optionally its change. `className`, `ref` and `div` attributes go to its root. */
+export const StatCard = forwardRef<HTMLDivElement, StatCardProps>(function StatCard({
   title,
   value,
   change,
@@ -52,9 +53,13 @@ export function StatCard({
   accent = 'primary',
   appearance = 'boxed',
   className,
-}: StatCardProps) {
+  ...props
+}, ref) {
   return (
-    <div data-slot="stat-card"
+    <div
+      ref={ref}
+      {...props}
+      data-slot="stat-card"
       className={cn(
         // The card sizes its type by its own width, not the page's: four across a 1280px page leaves ~160px.
         '@container',
@@ -90,4 +95,4 @@ export function StatCard({
       )}
     </div>
   );
-}
+});

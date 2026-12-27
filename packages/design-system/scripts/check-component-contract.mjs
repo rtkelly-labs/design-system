@@ -64,8 +64,8 @@ const BUDGET = {
   displayName: 0,
   recipe: 10,
   spread: 20,
-  classCalc: 4,
-  slotReach: 4,
+  classCalc: 2,
+  slotReach: 3,
 };
 
 const CLAUSE = {

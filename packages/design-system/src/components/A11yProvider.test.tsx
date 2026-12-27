@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -163,6 +164,25 @@ describe('A11yProvider and A11ySettings', () => {
   it('renders the default on the server, whatever is stored', () => {
     store({ colors: 'none' });
     expect(renderToString(<A11yProvider><A11ySettings /></A11yProvider>)).toMatch(/disabled=""[^>]*>[^]*Back to standard/);
+  });
+
+  it('hydrates to what is stored, and leaves what the init script put there', async () => {
+    store({ colors: 'none' });
+    const page = <A11yProvider><A11ySettings /></A11yProvider>;
+    const host = document.body.appendChild(document.createElement('div'));
+    host.innerHTML = renderToString(page);
+    runScript();
+    const removed = vi.spyOn(root, 'removeAttribute');
+    const complained = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const app = await act(async () => hydrateRoot(host, page));
+    expect(removed).not.toHaveBeenCalledWith('data-a11y-colors');
+    expect(complained).not.toHaveBeenCalled();
+    expect(applied().colors).toBe('none');
+    expect(within(host).getByRole<HTMLButtonElement>('button', { name: 'Back to standard' }).disabled).toBe(false);
+    removed.mockRestore();
+    complained.mockRestore();
+    act(() => app.unmount());
+    host.remove();
   });
 
   it('throws without a provider', () => {

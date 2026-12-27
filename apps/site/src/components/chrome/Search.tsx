@@ -111,29 +111,34 @@ function SearchDialog({
     router.push(entry.href);
   };
 
+  const optionId = (entry: SearchEntry) => `${uid}-opt-${entry.id}`;
+  const moveTo = (index: number) => {
+    const entry = results[index];
+    if (!entry) return;
+    setActive(index);
+    document.getElementById(optionId(entry))?.scrollIntoView({ block: 'nearest' });
+  };
+
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'ArrowDown') {
       event.preventDefault();
-      setActive((i) => (results.length ? (i + 1) % results.length : 0));
+      moveTo((active + 1) % results.length);
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
-      setActive((i) => (results.length ? (i - 1 + results.length) % results.length : 0));
+      moveTo((active - 1 + results.length) % results.length);
     } else if (event.key === 'Home') {
       event.preventDefault();
-      setActive(0);
+      moveTo(0);
     } else if (event.key === 'End') {
       event.preventDefault();
-      setActive(Math.max(0, results.length - 1));
+      moveTo(results.length - 1);
     } else if (event.key === 'Enter') {
       event.preventDefault();
       go(results[active]);
     }
   };
 
-  const activeId = results[active] ? `${uid}-opt-${results[active].id}` : undefined;
-  useEffect(() => {
-    if (isOpen && activeId) document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' });
-  }, [isOpen, activeId]);
+  const activeId = results[active] && optionId(results[active]);
 
   return (
     <Modal
@@ -157,6 +162,7 @@ function SearchDialog({
         onChange={(event) => {
           setQuery(event.target.value);
           setActive(0);
+          document.getElementById(listId)?.scrollTo({ top: 0 });
         }}
         onKeyDown={onKeyDown}
         role="combobox"
@@ -184,7 +190,7 @@ function SearchDialog({
             // eslint-disable-next-line jsx-a11y/click-events-have-key-events
             <li
               key={entry.id}
-              id={`${uid}-opt-${entry.id}`}
+              id={optionId(entry)}
               role="option"
               aria-selected={selected}
               onMouseMove={() => setActive(index)}

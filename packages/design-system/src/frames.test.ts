@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 /** DESIGN.md §6: a quiet frame is 1px. `border-2` in the quiet edge's colour is a strong width on a quiet line. */
 const ALLOWED: Record<string, string> = {
   'AlertList.tsx': 'the filter chips are buttons, which are 2px at every weight',
+  'Pagination.tsx': 'an unavailable end is a disabled button, as wide as the button at the other end',
   'docs/figures/FileChangeTree.tsx': 'the view switch is a row of buttons',
-  'docs/figures/SwatchCompare.tsx': 'the dashed box stands for a colour that is missing; it frames nothing',
 };
 
 const DIR = path.join(import.meta.dirname, 'components');

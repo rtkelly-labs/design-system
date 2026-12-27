@@ -545,11 +545,9 @@ export default function EditorWorkbench() {
   }, []);
 
   const closeFile = (id: string) => {
-    setFiles((f) => {
-      const next = f.filter((x) => x.id !== id);
-      if (active === id) setActive(next[next.length - 1]?.id ?? '');
-      return next;
-    });
+    const next = files.filter((x) => x.id !== id);
+    setFiles(next);
+    if (active === id) setActive(next[next.length - 1]?.id ?? '');
   };
 
   const run = (c: Command) => {

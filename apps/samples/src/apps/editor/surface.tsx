@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import { cn } from '@rtkelly-labs/design-system';
 import { diff, linesOf, tokenize } from './data';
@@ -87,6 +87,85 @@ export interface SurfaceProps {
   onCaret: (line: number, column: number) => void;
 }
 
+interface RowProps extends DiffRow, Pick<SurfaceProps, 'path' | 'wrap' | 'find'> {
+  /** The classes the text area shares. */
+  type: string;
+  writing: boolean;
+  /** Mark an added line in the gutter while writing. */
+  marked: boolean;
+  current: boolean;
+  note: Note | undefined;
+  onAction: SurfaceProps['onAction'] | undefined;
+}
+
+/** A line. Kept while nothing about it changes, so a key redraws the line it is typed on and not the file. */
+const Row = memo(function Row({ sign, text, line, path, type, writing, marked, wrap, find, current, note, onAction }: RowProps) {
+  const indent = Math.floor((/^ */.exec(text)?.[0].length ?? 0) / 2);
+  return (
+    <div
+      data-line={line}
+      className={cn(
+        'flex',
+        type,
+        // The sheet is the lightest surface on paper, so the line you are on is the page's own colour.
+        current && 'bg-surface-base high-contrast:outline-2 high-contrast:-outline-offset-2 high-contrast:outline-edge-strong',
+        !writing && sign === 'added' && 'bg-delta-ground-added',
+        !writing && sign === 'removed' && 'bg-delta-ground-removed',
+      )}
+    >
+      <span
+        className={cn(
+          'sticky left-0 z-raised flex w-18 shrink-0 justify-end bg-code-ground pr-4 text-content-muted tabular-nums select-none',
+          current && 'bg-surface-base text-content-primary',
+        )}
+      >
+        <span
+          className={cn(
+            'absolute inset-y-0 left-0 w-6 text-center font-bold',
+            sign === 'removed' && 'text-delta-removed',
+            sign === 'added' && 'text-delta-added',
+            writing && marked && sign === 'added' && 'w-1.5 bg-delta-added',
+          )}
+        >
+          {!writing && sign !== 'same' && (sign === 'added' ? '+' : '−')}
+        </span>
+        {note && <NoteMark kind={note.kind} className="absolute left-2.5" />}
+        <span>{line}</span>
+      </span>
+      <code className={cn('relative block min-w-0 font-[inherit]', !wrap && 'shrink-0')}>
+        {Array.from({ length: indent }, (_, level) => (
+          <span key={level} className="absolute inset-y-0 border-l border-edge-subtle print:hidden" style={{ left: `${level * 2}ch` }} />
+        ))}
+        {!writing && sign !== 'same' && <span className="sr-only">{sign}: </span>}
+        {text === '' ? '\u200b' : <Pieces text={text} path={path} find={find} note={note} />}
+      </code>
+      {/* What is wrong, where the line ends. It takes only the room that is left, so it never makes the page
+          scroll. The keyboard has the same words and the same fix in the panel. */}
+      {!wrap && note && note.kind !== 'pass' && (
+        <span className="z-raised ml-6 flex w-0 min-w-0 flex-1 items-baseline gap-3 overflow-hidden pr-4 font-sans [word-spacing:var(--ds-word-text)] text-sm leading-6 max-sm:hidden print:hidden">
+          {/* A program's words are output, and quote code. A person's are not. */}
+          <span className={cn('truncate', !note.by && 'font-mono', note.kind === 'error' ? 'text-intent-danger' : 'text-content-muted')}>
+            {note.by && <span className="font-semibold text-content-secondary">{note.by}: </span>}
+            {note.text}
+          </span>
+          {note.action && (
+            <button
+              type="button"
+              tabIndex={-1}
+              // The code keeps the caret.
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => onAction?.(note, note.action!)}
+              className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-accent-primary underline underline-offset-4 hover:text-content-primary"
+            >
+              {note.action.label}
+            </button>
+          )}
+        </span>
+      )}
+    </div>
+  );
+});
+
 /**
  * The code, and the place to type it: one text area laid exactly over its own
  * coloured text. The text area has the caret, the selection, undo and the name
@@ -113,71 +192,21 @@ export function Surface({
       <div aria-hidden={writing || undefined}>
         {[...shown, ...(writing && last > 0 ? [{ sign: 'same', text: '', line: last } satisfies DiffRow] : [])].map((row, i) => {
           const note = notes.find((one) => one.line === row.line);
-          const indent = Math.floor((/^ */.exec(row.text)?.[0].length ?? 0) / 2);
-          const current = writing && row.line === caretLine;
           return (
-            <div
+            <Row
               key={i}
-              data-line={row.line}
-              className={cn(
-                'flex',
-                type,
-                // The sheet is the lightest surface on paper, so the line you are on is the page's own colour.
-                current && 'bg-surface-base high-contrast:outline-2 high-contrast:-outline-offset-2 high-contrast:outline-edge-strong',
-                !writing && row.sign === 'added' && 'bg-delta-ground-added',
-                !writing && row.sign === 'removed' && 'bg-delta-ground-removed',
-              )}
-            >
-              <span
-                className={cn(
-                  'sticky left-0 z-raised flex w-18 shrink-0 justify-end bg-code-ground pr-4 text-content-muted tabular-nums select-none',
-                  current && 'bg-surface-base text-content-primary',
-                )}
-              >
-                <span
-                  className={cn(
-                    'absolute inset-y-0 left-0 w-6 text-center font-bold',
-                    row.sign === 'removed' && 'text-delta-removed',
-                    row.sign === 'added' && 'text-delta-added',
-                    writing && marked && row.sign === 'added' && 'w-1.5 bg-delta-added',
-                  )}
-                >
-                  {!writing && row.sign !== 'same' && (row.sign === 'added' ? '+' : '−')}
-                </span>
-                {writing && note && <NoteMark kind={note.kind} className="absolute left-2.5" />}
-                <span>{row.line}</span>
-              </span>
-              <code className={cn('relative block min-w-0 font-[inherit]', !wrap && 'shrink-0')}>
-                {Array.from({ length: indent }, (_, level) => (
-                  <span key={level} className="absolute inset-y-0 border-l border-edge-subtle print:hidden" style={{ left: `${level * 2}ch` }} />
-                ))}
-                {!writing && row.sign !== 'same' && <span className="sr-only">{row.sign}: </span>}
-                {row.text === '' ? '\u200b' : <Pieces text={row.text} path={path} find={find} note={writing ? note : undefined} />}
-              </code>
-              {/* What is wrong, where the line ends. It takes only the room that is left, so it never makes the page
-                  scroll. The keyboard has the same words and the same fix in the panel. */}
-              {writing && !wrap && note && note.kind !== 'pass' && (
-                <span className="z-raised ml-6 flex w-0 min-w-0 flex-1 items-baseline gap-3 overflow-hidden pr-4 font-sans [word-spacing:var(--ds-word-text)] text-sm leading-6 max-sm:hidden print:hidden">
-                  {/* A program's words are output, and quote code. A person's are not. */}
-                  <span className={cn('truncate', !note.by && 'font-mono', note.kind === 'error' ? 'text-intent-danger' : 'text-content-muted')}>
-                    {note.by && <span className="font-semibold text-content-secondary">{note.by}: </span>}
-                    {note.text}
-                  </span>
-                  {note.action && (
-                    <button
-                      type="button"
-                      tabIndex={-1}
-                      // The code keeps the caret.
-                      onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => onAction(note, note.action!)}
-                      className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-accent-primary underline underline-offset-4 hover:text-content-primary"
-                    >
-                      {note.action.label}
-                    </button>
-                  )}
-                </span>
-              )}
-            </div>
+              {...row}
+              path={path}
+              type={type}
+              writing={writing}
+              marked={marked}
+              wrap={wrap}
+              find={find}
+              current={writing && row.line === caretLine}
+              note={writing ? note : undefined}
+              // Only where it is used: it is new each time, and would redraw every line.
+              onAction={note?.action && onAction}
+            />
           );
         })}
       </div>

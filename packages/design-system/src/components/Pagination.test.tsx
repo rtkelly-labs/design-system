@@ -40,6 +40,16 @@ describe('Pagination', () => {
     expect(screen.getByLabelText('Previous Page').getAttribute('aria-disabled')).toBe('true');
   });
 
+  it('prints an unavailable end in the disabled roles, never faded', () => {
+    render(<Pagination totalPages={1} currentPage={1} onPageChange={() => {}} />);
+    for (const name of ['Previous Page', 'Next Page']) {
+      const classes = screen.getByLabelText(name).className.split(/\s+/);
+      expect(classes).toEqual(expect.arrayContaining(['text-content-muted', 'bg-surface-sunken', 'border-edge-subtle']));
+      // A fade lowers the label's contrast where the theme's audit can't see it.
+      expect(classes.filter((c) => c.startsWith('opacity-'))).toEqual([]);
+    }
+  });
+
   it('calls onPageChange with the neighbouring page', () => {
     const onPageChange = vi.fn();
     render(<Pagination totalPages={3} currentPage={2} onPageChange={onPageChange} />);

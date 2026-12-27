@@ -52,6 +52,7 @@
     "eslint": "^10.8.1",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-you-might-not-need-an-effect": "^1.4.1",
     "playwright": "1.62.1",
     "tailwindcss": "^4.3.3",
     "typescript": "^6.0.3",

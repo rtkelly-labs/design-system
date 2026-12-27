@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import {
   A11Y_DEFAULT,
@@ -72,6 +72,26 @@ function apply(state: A11yState): void {
   }
 }
 
+/** The choices, held outside React so that hydration can start from the default and move to what is stored by itself. */
+function createChoices(read: () => Partial<A11yState> | undefined) {
+  let current: A11yState | undefined;
+  const listeners = new Set<() => void>();
+  return {
+    /** Reads storage the first time it is asked, which is never on the server. */
+    get: (): A11yState => (current ??= { ...A11Y_DEFAULT, ...read() }),
+    put(next: A11yState) {
+      current = next;
+      listeners.forEach((listener) => listener());
+    },
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => void listeners.delete(listener);
+    },
+  };
+}
+
+const onServer = () => A11Y_DEFAULT;
+
 /**
  * Keeps the reader's accessibility settings and puts them on the document.
  *
@@ -91,48 +111,39 @@ function apply(state: A11yState): void {
  * ```
  */
 export function A11yProvider({ children, persist = true, storage = DEVICE }: A11yProviderProps) {
-  // The server and the first client render agree on the default; the effect below reads what is stored.
-  const [state, setState] = useState<A11yState>(A11Y_DEFAULT);
-  // Kept by `commit` rather than by render, so two changes in one tick both count.
-  const latest = useRef(state);
+  const [choices] = useState(() => createChoices(() => (persist ? storage.read() : undefined)));
+  const state = useSyncExternalStore(choices.subscribe, choices.get, onServer);
 
   useEffect(() => {
-    const stored = persist ? storage.read() : undefined;
-    latest.current = { ...latest.current, ...stored };
-    setState(latest.current);
-    apply(latest.current);
-    // The attributes are this component's, so they go when it does.
-    return () => A11Y_SETTINGS.forEach((setting) => document.documentElement.removeAttribute(a11yAttribute(setting)));
-    // Read once, as ThemeProvider reads its own.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // The system's request can change under a live page.
-  useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return undefined;
-    const query = window.matchMedia(CONTRAST_MORE_QUERY);
-    const onChange = () => apply(latest.current);
-    query.addEventListener?.('change', onChange);
-    return () => query.removeEventListener?.('change', onChange);
-  }, []);
+    // What is chosen, not `state`: while hydrating that is still the default, and would undo the init script.
+    const sync = () => apply(choices.get());
+    sync();
+    // The system's request can change under a live page.
+    const query = typeof window.matchMedia === 'function' ? window.matchMedia(CONTRAST_MORE_QUERY) : undefined;
+    query?.addEventListener?.('change', sync);
+    return () => {
+      query?.removeEventListener?.('change', sync);
+      // The attributes are this component's, so they go when it does.
+      A11Y_SETTINGS.forEach((setting) => document.documentElement.removeAttribute(a11yAttribute(setting)));
+    };
+  }, [choices]);
 
   const commit = useCallback(
     (next: A11yState) => {
-      latest.current = next;
-      setState(next);
+      choices.put(next);
       apply(next);
       if (persist) storage.write(next);
     },
-    [persist, storage],
+    [choices, persist, storage],
   );
 
   const value = useMemo<A11yContextValue>(
     () => ({
       state,
-      set: (setting, choice) => commit({ ...latest.current, [setting]: choice }),
+      set: (setting, choice) => commit({ ...choices.get(), [setting]: choice }),
       reset: () => commit(A11Y_DEFAULT),
     }),
-    [state, commit],
+    [state, choices, commit],
   );
 
   return <A11yContext.Provider value={value}>{children}</A11yContext.Provider>;

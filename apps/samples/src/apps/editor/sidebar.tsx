@@ -11,6 +11,8 @@ const ROW = 'flex min-h-7 w-full cursor-pointer items-center gap-2 border-0 bg-t
 
 const iconOf = (path: string) => (path.endsWith('.json') ? BracesIcon : path.endsWith('.md') ? FileIcon : CodeIcon);
 
+export type Side = 'files' | 'changes';
+
 /** The column beside the code: one thing at a time, chosen from the rail. */
 export function SideBar({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
   return (
