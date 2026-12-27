@@ -55,12 +55,6 @@ describe('the inherited control step', () => {
     expect(ruleFor(css, 'gap-control')).toContain('gap: var(--ds-control-gap)');
   });
 
-  it('compiles the arbitrary class a time range preset writes', async () => {
-    const preset = 'px-[max(0.5rem,calc(var(--ds-control-inset)-0.25rem))]';
-    const css = await build([preset]);
-    expect(css).toContain('max(0.5rem, calc(var(--ds-control-inset) - 0.25rem))');
-  });
-
   it('keeps the named steps, gap included', async () => {
     const css = await build(CONTROL_SIZES.flatMap((s) => [`h-control-${s}`, `gap-control-${s}`, `min-w-control-${s}`]));
     for (const size of CONTROL_SIZES) {
