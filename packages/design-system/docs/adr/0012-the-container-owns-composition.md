@@ -163,7 +163,7 @@ none tied to the size of what they space.
 - A portalled popup (a `Select` list, a `Menu`) is outside the container and keeps its own size.
   Popups are not on the line, so this is correct, not a gap.
 - Not on the scale yet, and flagged where the check meets them: `Tabs` (a segmented strip beside
-  buttons), in-cell `DataTable` controls, `Card`'s header strip (changed by #514; migrated after it
+  buttons; on the scale since), in-cell `DataTable` controls, `Card`'s header strip (changed by #514; migrated after it
   lands).
 
 ## Alternatives considered

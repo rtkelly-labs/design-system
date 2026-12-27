@@ -8,7 +8,7 @@
  * Time is epoch milliseconds, and nothing here reads the clock.
  */
 
-import type { LogSeverity } from './severity';
+import { severityLabel, type LogSeverity } from './severity';
 import { formatTimestamp, type TimeRange } from './timeRange';
 
 /** A log field value, flattened the way OTLP attributes are. */
@@ -148,5 +148,5 @@ export function nearestLogIndex(entries: readonly LogEntry[], time: number | nul
 
 /** What a screen reader hears for one line: time, severity, service, message. */
 export function describeLogEntry(entry: LogEntry): string {
-  return [`${formatTimestamp(entry.time, 'millisecond')} UTC`, entry.severity.toUpperCase(), entry.service, entry.message].filter(Boolean).join(', ');
+  return [`${formatTimestamp(entry.time, 'millisecond')} UTC`, severityLabel(entry.severity), entry.service, entry.message].filter(Boolean).join(', ');
 }

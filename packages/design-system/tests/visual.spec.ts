@@ -550,7 +550,7 @@ const INTERACTIONS: readonly InteractionCase[] = [
  * avoided renaming 44 existing baselines to add a segment.
  */
 const MOBILE_CASES: readonly VisualCase[] = [
-  { id: 'docs-layout-docslayout--mobile-drawer', snapshot: 'docs-layout-mobile.png', fullPage: true },
+  { id: 'docs-layout-docslayout--mobile-drawer', snapshot: 'docs-layout-mobile.png', fullPage: true, onScreen: '[data-slot="drawer"]' },
   // The two admin applications collapsed (issue 249): no sidebar column, the
   // toggle at the head of the topbar, the stat row in one column.
   { id: 'saas-admindashboard--finance-console', snapshot: 'admin-finance-console-mobile.png', fullPage: true },
@@ -819,6 +819,162 @@ test.describe('Application shapes', () => {
   });
 });
 
+// A half-width panel on a desktop still gets a desktop viewport. Constrain
+// the component itself so a viewport breakpoint cannot mask a cramped column.
+interface NarrowCase {
+  story: string;
+  root: string;
+  width: number;
+  phone?: boolean;
+  required: string;
+  minWidth: number;
+  mayEllipsize?: string;
+  wideGrid?: string;
+  /** Hidden to try content that needs far less than the wide layout's 31.25rem. */
+  shorten?: string;
+}
+
+const NARROW_CASES: NarrowCase[] = [
+  {
+    story: 'components-data-alertlist--mixed',
+    root: '[data-slot="alert-list"]',
+    width: 360,
+    required: '[data-slot="alert-list-name"]',
+    minWidth: 56,
+    wideGrid: '[data-slot="alert-list-item"] > :first-child',
+    mayEllipsize: '[data-slot="alert-list-service"], [data-slot="alert-list-summary"]',
+    shorten: '[data-slot="alert-list-name"], [data-slot="alert-list-service"], [data-slot="alert-list-summary"], [data-slot="alert-list-value"]',
+  },
+  {
+    story: 'components-data-incidenttimeline--resolved',
+    root: '[data-slot="incident-timeline"]',
+    width: 360,
+    wideGrid: '[data-slot="incident-timeline-summary"]',
+    shorten: '[data-slot="incident-timeline-header"], [data-slot="incident-timeline-event"]',
+    required: '[data-slot="incident-timeline-summary"] dt, [data-slot="incident-timeline-summary"] dd',
+    minWidth: 100,
+  },
+  {
+    story: 'saas-reviewreport--default',
+    root: '[data-slot="review-report-page"]',
+    width: 390,
+    phone: true,
+    required: 'header h1',
+    minWidth: 240,
+  },
+  {
+    // The bars, not the icons beside the names: at a phone's width they had none left (#591).
+    story: 'components-data-traceviewer--agent-run',
+    root: '[data-slot="trace-viewer"]',
+    width: 360,
+    required: '[data-slot="trace-waterfall"] [role="treeitem"] > svg',
+    minWidth: 80,
+  },
+];
+
+test.describe('Narrow containers', () => {
+  for (const entry of NARROW_CASES) {
+    test(`${entry.story} — text fits at ${entry.width}px`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'chromium', 'Container checks run in the chromium project');
+      if (entry.phone) await page.setViewportSize({ width: entry.width, height: 844 });
+      await page.goto(`/iframe.html?id=${entry.story}&viewMode=story`);
+      await waitForStoryReady(page, entry.story);
+      const root = page.locator(entry.root);
+      if (entry.wideGrid) {
+        // Shrink-to-fit parents must still see the child's intrinsic width.
+        await root.evaluate((el) => { el.style.width = 'fit-content'; });
+        await expect.poll(() => root.evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(500);
+        await root.evaluate((el) => { el.style.width = '600px'; });
+        const grid = root.locator(entry.wideGrid).first();
+        const fiveColumns = /^(\S+ ){4}\S+$/;
+        await expect(grid).toHaveCSS('grid-template-columns', fiveColumns);
+        // A parent sized by its content: the narrow layout must not hold it narrow.
+        const room = (width: number) => root.evaluate((el, px) => {
+          el.style.width = '';
+          el.parentElement!.style.cssText = `display: flex; flex-direction: column; align-items: flex-start; width: ${px}px`;
+        }, width);
+        await room(1000);
+        await expect(grid).toHaveCSS('grid-template-columns', fiveColumns);
+        await room(entry.width);
+        await expect(grid).toHaveCSS('grid-template-columns', /^\S+ \S+$/);
+        await room(1000);
+        await expect(grid).toHaveCSS('grid-template-columns', fiveColumns);
+        if (entry.shorten) {
+          await root.locator(entry.shorten).evaluateAll((els: HTMLElement[]) => els.forEach((el) => { el.style.display = 'none'; }));
+          await room(entry.width);
+          await expect(grid).toHaveCSS('grid-template-columns', /^\S+ \S+$/);
+          await room(1000);
+          await expect(grid).toHaveCSS('grid-template-columns', fiveColumns);
+          await root.locator(entry.shorten).evaluateAll((els: HTMLElement[]) => els.forEach((el) => { el.style.display = ''; }));
+        }
+        await root.evaluate((el) => { el.parentElement!.style.cssText = ''; });
+      }
+      if (!entry.phone) await root.evaluate((el, width) => { el.style.width = width + 'px'; }, entry.width);
+      await expect.poll(() => root.evaluate(async (el, { required, minWidth, mayEllipsize, width }) => {
+        await document.fonts.ready;
+        const issues: string[] = [];
+        const bounds = el.getBoundingClientRect();
+        if (bounds.width > width + 1) issues.push(`container grew to ${bounds.width}px`);
+        const labels = el.querySelectorAll<HTMLElement>(required);
+        if (!labels.length) issues.push(`missing ${required}`);
+        const optional = mayEllipsize ? el.querySelectorAll<HTMLElement>(mayEllipsize) : [];
+        for (const label of [...labels, ...optional]) {
+          const rect = label.getBoundingClientRect();
+          const style = getComputedStyle(label);
+          const ellipsis = !label.matches(required) && style.textOverflow === 'ellipsis' && style.overflowX === 'hidden';
+          if (rect.width < (label.matches(required) ? minWidth : 1) || !rect.height ||
+              rect.left < bounds.left - 1 || rect.right > bounds.right + 1 ||
+              (label.scrollWidth > label.clientWidth + 1 && !ellipsis) || label.scrollHeight > label.clientHeight + 1) {
+            issues.push(`${label.textContent} (${label.clientWidth} of ${label.scrollWidth}px)`);
+          }
+        }
+        return issues;
+      }, entry)).toEqual([]);
+    });
+  }
+
+  // All beside their rows or all under them, whatever the names, and never on the row's border.
+  for (const [story, viewport, width, below] of [
+    ['with-actions', 390, 358, false], ['with-actions', 390, 390, false], ['with-actions', 1280, 600, true], ['with-actions', 1280, 700, false], ['with-actions', 1280, 1248, false],
+    ['long-name-with-actions', 390, 390, false], ['long-name-with-actions', 1280, 600, true], ['long-name-with-actions', 1280, 800, false],
+  ] as const) {
+    test(`AlertList ${story} at ${width}px: actions sit ${below ? 'under' : 'beside'} the row`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'chromium', 'Container checks run in the chromium project');
+      const id = `components-data-alertlist--${story}`;
+      await page.setViewportSize({ width: viewport, height: 900 });
+      await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+      await waitForStoryReady(page, id);
+      const root = page.locator('[data-slot="alert-list"]');
+      // The width of the list itself, whatever padding the story has.
+      await root.evaluate((el, px) => { el.style.cssText = `position: absolute; left: 0; width: ${px}px`; }, width);
+      await expect.poll(() => root.evaluate((el) => [...el.querySelectorAll<HTMLElement>('[data-slot="alert-list-actions"]')].map((actions) => {
+        const row = actions.parentElement!.getBoundingClientRect();
+        const text = actions.previousElementSibling!.getBoundingClientRect();
+        const box = actions.getBoundingClientRect();
+        const below = box.top >= text.bottom - 1;
+        // Under the text: 4px clear of it for its focus outline, and 6px of the row's border, to half a pixel.
+        return { below, clear: !below || (box.top - text.bottom >= 3.5 && row.bottom - box.bottom >= 5.5) };
+      }))).toEqual([0, 1, 2].map(() => ({ below, clear: true })));
+    });
+  }
+
+  test('AlertList counts its room in the text size', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium', 'Container checks run in the chromium project');
+    const id = 'components-data-alertlist--mixed';
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+    await waitForStoryReady(page, id);
+    const root = page.locator('[data-slot="alert-list"]');
+    const grid = root.locator('[data-slot="alert-list-item"] > :first-child').first();
+    await root.evaluate((el) => { el.style.width = '520px'; });
+    // 520px holds five columns at 16px text and not at 20px.
+    for (const [size, columns] of [['16px', /^(\S+ ){4}\S+$/], ['20px', /^\S+ \S+$/], ['16px', /^(\S+ ){4}\S+$/]] as const) {
+      await page.evaluate((px) => { document.documentElement.style.fontSize = px; }, size);
+      await expect(grid).toHaveCSS('grid-template-columns', columns);
+    }
+  });
+});
+
 /**
  * Controls that share a line share a height and a centre line
  * (docs/adr/0011-one-control-height-scale.md).
@@ -850,4 +1006,49 @@ test.describe('Control rows', () => {
       }
     });
   }
+});
+
+/**
+ * Forced colours (Windows High Contrast) replace every background that is not a
+ * system colour, so a state drawn only as a fill vanishes. Each mark is compared
+ * with what it sits on, in this run: the same colour means it cannot be seen.
+ */
+test.describe('Forced colours', () => {
+  // `story`, not `id`: the edge gate counts every `id:` in this file as a visual case.
+  const MARKS = [
+    { story: 'components-actions-forms-switch--all-states', mark: '[data-slot="switch-thumb"]', count: 7 },
+    { story: 'components-actions-forms-radiogroup--all-states', mark: '[data-slot="radio-indicator"]', count: 4 },
+    { story: 'components-feedback-progress--accents', mark: '[data-slot="progress-indicator"]', count: 1 },
+    { story: 'components-actions-forms-segmentedcontrol--default', mark: '[data-slot="segmented-control"] [role="radio"][data-checked]', count: 1 },
+  ];
+  for (const { story, mark, count } of MARKS) {
+    test(`${story} — every mark can be told from its ground`, { tag: '@chromium-only' }, async ({ page }) => {
+      await page.emulateMedia({ forcedColors: 'active' });
+      await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+      await waitForStoryReady(page, story);
+      const drawn = await page.locator(mark).evaluateAll((marks) =>
+        marks.map((el) => {
+          // The ground is the nearest ancestor that paints one: a transparent parent shows what is behind it.
+          let behind = el.parentElement!;
+          while (/^rgba.*, 0\)$/.test(getComputedStyle(behind).backgroundColor)) behind = behind.parentElement!;
+          return { mark: getComputedStyle(el).backgroundColor, ground: getComputedStyle(behind).backgroundColor };
+        }),
+      );
+      expect(drawn.length, 'the story draws marks to measure').toBeGreaterThanOrEqual(count);
+      for (const { mark: fill, ground } of drawn) {
+        expect.soft(fill, 'the mark paints something').not.toMatch(/^rgba.*, 0\)$/);
+        expect.soft(fill).not.toBe(ground);
+      }
+    });
+  }
+
+  test('a switch that is on has a different track from one that is off', { tag: '@chromium-only' }, async ({ page }) => {
+    const story = 'components-actions-forms-switch--all-states';
+    await page.emulateMedia({ forcedColors: 'active' });
+    await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+    await waitForStoryReady(page, story);
+    const track = (name: string) =>
+      page.getByRole('switch', { name, exact: true }).evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(await track('On')).not.toBe(await track('Off'));
+  });
 });

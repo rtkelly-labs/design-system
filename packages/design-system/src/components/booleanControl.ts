@@ -20,6 +20,10 @@ import { recipe } from '../lib/recipe';
  * inherited from the enclosing `Field.Root`, which is what makes an error on
  * the field visible on the control without either being told about the other.
  *
+ * Forced colours (Windows High Contrast) replace every background that is not a
+ * system colour, so a mark drawn only as a fill disappears and on looks like off.
+ * `dot` and `track` name system colours for that mode; `box` keeps its `X`.
+ *
  * No focus class. The global `:focus-visible` outline in `styles.css` is the
  * ring, and a component-level override is exactly the #44 regression that rule
  * exists to prevent.
@@ -67,17 +71,23 @@ export const booleanControl = recipe({
        */
       dot: {
         control: 'size-6 cursor-pointer items-center justify-center',
-        mark: 'size-2.5 bg-[var(--field-accent)] data-[disabled]:bg-content-muted',
+        mark:
+          'size-2.5 bg-[var(--field-accent)] data-[disabled]:bg-content-muted '
+          + 'forced-colors:bg-[CanvasText] forced-colors:data-[disabled]:bg-[GrayText]',
       },
       /** A track the thumb travels along: the switch. */
       track: {
         control:
           'h-6 w-12 cursor-pointer items-center p-0.5 '
-          + 'data-[checked]:bg-[var(--field-accent)]',
+          + 'data-[checked]:bg-[var(--field-accent)] '
+          + 'forced-colors:data-[checked]:bg-[Highlight] '
+          + 'forced-colors:data-[checked]:data-[disabled]:bg-[Canvas]',
         mark:
           'size-4 bg-content-primary transition-transform duration-quick ease-brutalist '
           + 'data-[checked]:translate-x-6 data-[checked]:bg-content-inverse '
-          + 'data-[disabled]:bg-content-muted motion-reduce:transition-none',
+          + 'data-[disabled]:bg-content-muted motion-reduce:transition-none '
+          + 'forced-colors:bg-[CanvasText] forced-colors:data-[checked]:bg-[HighlightText] '
+          + 'forced-colors:data-[disabled]:bg-[GrayText] forced-colors:data-[checked]:data-[disabled]:bg-[GrayText]',
       },
     },
   },

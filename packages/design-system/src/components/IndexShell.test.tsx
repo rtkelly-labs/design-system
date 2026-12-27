@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { createRef, useState } from 'react';
+import { createRef, useEffect, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IndexShell, ShellPage, ShellPageTitle, ShellPanel, useIndexShell } from './IndexShell';
 import type { IndexShellGroup, IndexShellProps } from './IndexShell';
@@ -608,6 +608,33 @@ describe('IndexShell', () => {
       expect(preview()).toBeNull();
     });
 
+    it('mounts a preview only once the index is open, and lets it go after it has closed', () => {
+      vi.useFakeTimers();
+      const mounted = vi.fn();
+      const Costly = () => {
+        useEffect(() => {
+          mounted();
+        }, []);
+        return <i>costly</i>;
+      };
+      renderShell({ groups: [{ label: 'Kit', items: [page('Table', { preview: <Costly /> })] }] });
+      expect([preview(), mounted.mock.calls.length]).toEqual([null, 0]);
+      fireEvent.click(corner());
+      expect([preview()?.textContent, mounted.mock.calls.length]).toEqual(['costlyTable', 1]);
+      fireEvent.click(corner());
+      // The page slides back over it first.
+      expect(preview()).toBeTruthy();
+      act(() => vi.advanceTimersByTime(300));
+      expect(preview()).toBeNull();
+    });
+
+    it.each(['(width < 48rem)', '(hover: none)'])('does not mount a preview where none is drawn: %s', (where) => {
+      vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes(where) }));
+      renderShell({ defaultOpen: true, groups: [{ label: 'Kit', items: [page('Table', { preview: <b>a table</b> })] }] });
+      expect(preview()).toBeNull();
+      vi.unstubAllGlobals();
+    });
+
     describe('in a narrow index', () => {
       beforeEach(() => vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('width') })));
       afterEach(() => vi.unstubAllGlobals());
@@ -634,6 +661,23 @@ describe('IndexShell', () => {
           screen.getByRole('tab', { name: /Data/ }).focus();
           key('ArrowRight');
           expect([hidden('tablist'), hidden('tabpanel'), focused()]).toEqual([true, false, 'Table']);
+        } finally {
+          delete proto.checkVisibility;
+        }
+      });
+
+      it('goes from the field to the parts when no page is showing', () => {
+        const proto = HTMLElement.prototype as { checkVisibility?: () => boolean };
+        proto.checkVisibility = function visible(this: HTMLElement) {
+          return this.closest('.max-sm\\:hidden') === null;
+        };
+        try {
+          // With no page of its own, the section has no link above its parts either.
+          renderShell({ defaultOpen: true, groups: [{ label: 'Kit', items: [{ id: 'parts', label: 'Parts', groups: [{ label: 'Forms', items: [page('Input')] }, { label: 'Data', items: [page('Table')] }] }] }] });
+          fireEvent.click(entry('Parts')!);
+          field().focus();
+          key('ArrowDown');
+          expect(focused()).toBe('Forms');
         } finally {
           delete proto.checkVisibility;
         }

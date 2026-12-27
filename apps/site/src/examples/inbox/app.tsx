@@ -292,9 +292,9 @@ export default function InboxApp() {
 
       <Tabs value={view} onValueChange={(v) => setView(v as View)} variant="underline" accent="primary">
         <TabsList label="Issue views">
-          <TabsTab value="all">All [{counts.all}]</TabsTab>
-          <TabsTab value="mine">Mine [{counts.mine}]</TabsTab>
-          <TabsTab value="unread">Unread [{counts.unread}]</TabsTab>
+          <TabsTab value="all">All {counts.all}</TabsTab>
+          <TabsTab value="mine">Mine {counts.mine}</TabsTab>
+          <TabsTab value="unread">Unread {counts.unread}</TabsTab>
         </TabsList>
         {/* Panels are required by the tab model; the list below is shared by all three. */}
         <TabsPanel value="all" className="hidden">{null}</TabsPanel>
@@ -516,7 +516,7 @@ export default function InboxApp() {
             {detail}
           </aside>
         ) : (
-          <Drawer isOpen={open !== null} onClose={() => setOpenId(null)} title={open ? open.id : 'Issue'}>
+          <Drawer open={open !== null} onOpenChange={(next) => { if (!next) setOpenId(null); }} title={open ? open.id : 'Issue'}>
             {detail}
           </Drawer>
         )}
@@ -584,7 +584,7 @@ function IssueDetail({
       <Tabs defaultValue="details" variant="underline" accent="primary">
         <TabsList label="Issue sections">
           <TabsTab value="details">Details</TabsTab>
-          <TabsTab value="activity">Activity [{issue.comments}]</TabsTab>
+          <TabsTab value="activity">Activity {issue.comments}</TabsTab>
         </TabsList>
         <TabsPanel value="details">
           <dl className="mt-3 grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1 text-sm">

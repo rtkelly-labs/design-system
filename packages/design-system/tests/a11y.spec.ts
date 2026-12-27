@@ -673,7 +673,7 @@ test.describe('Account flows — keyboard', () => {
     await page.keyboard.press('Enter');
 
     await expect(summary(page)).toHaveCount(0);
-    await expect(root(page).getByText('> Settings saved')).toBeVisible();
+    await expect(root(page).getByText('Settings saved')).toBeVisible();
 
     // The destructive half: into the confirmation, and back out with focus intact.
     const del = root(page).getByRole('button', { name: 'Delete account' });

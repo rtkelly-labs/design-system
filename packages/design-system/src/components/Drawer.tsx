@@ -28,12 +28,13 @@ export type DrawerPlacement = 'left' | 'right';
 export interface DrawerProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children' | 'className'> {
   /** Whether the drawer is open. Controlled, as `Modal` is. */
-  isOpen: boolean;
+  open: boolean;
   /**
-   * Called on every dismissal — Escape, the backdrop, the close control, and
-   * the default footer button. The caller owns the state; this only reports.
+   * Called with `false` on every dismissal: Escape, the backdrop, the close
+   * control, and the default footer button. The caller owns the state; this
+   * only reports, so a state setter fits as it is.
    */
-  onClose: () => void;
+  onOpenChange: (open: boolean) => void;
   /**
    * The drawer's accessible name, rendered in the header. Required for the
    * same reason `Modal`'s is: an off-canvas surface a screen reader announces
@@ -116,15 +117,15 @@ export interface DrawerProps
  * const [open, setOpen] = useState(false);
  *
  * <Button onClick={() => setOpen(true)}>Menu</Button>
- * <Drawer isOpen={open} onClose={() => setOpen(false)} placement="left" title="Navigation">
+ * <Drawer open={open} onOpenChange={setOpen} placement="left" title="Navigation">
  *   <nav>…</nav>
  * </Drawer>
  * ```
  */
 export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
   {
-    isOpen,
-    onClose,
+    open,
+    onOpenChange,
     title,
     children,
     placement = 'right',
@@ -141,10 +142,8 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
   const portalTheme = usePortalThemeAttribute();
   return (
     <Dialog.Root
-      open={isOpen}
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
+      open={open}
+      onOpenChange={(next) => onOpenChange(next)}
       // Base UI's own name for "a click outside does not dismiss this",
       // inverted because the published API asks the question the other way
       // round — the same inversion `Modal` makes, and for the same reason: the
@@ -199,7 +198,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
 
             <div data-slot="drawer-footer" data-control-size="sm" className={slots.footer()}>
               {footer || (
-                <Button onClick={onClose}>
+                <Button onClick={() => onOpenChange(false)}>
                   Close
                 </Button>
               )}

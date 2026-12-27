@@ -9,12 +9,16 @@ import { shapeClass } from '../lib/shape';
 
 const control = recipe({
   slots: {
-    root: 'flex items-center gap-3 font-sans text-sm text-content-secondary',
-    label: '',
+    root: 'flex items-center gap-3 text-content-secondary',
+    label: 'type-label text-control-sm',
     choices: 'flex border-2 border-edge-strong',
     choice:
-      'flex min-h-8 cursor-pointer items-center px-3 font-medium text-content-primary [@media(any-pointer:coarse)]:min-h-11 '
-      + 'not-data-checked:hover:bg-surface-raised data-checked:bg-content-primary data-checked:text-surface-base',
+      'flex min-h-8 cursor-pointer items-center px-3 type-body text-control-sm text-content-primary [@media(any-pointer:coarse)]:min-h-11 '
+      + 'not-data-checked:hover:bg-surface-raised data-checked:bg-content-primary data-checked:text-surface-base '
+      // Forced colours drop every fill that is not a system colour, and the fill is the only mark.
+      + 'forced-colors:data-checked:bg-[Highlight] forced-colors:data-checked:text-[HighlightText]',
+    // The browser also paints a page-coloured plate behind text there, which would hide the chosen word.
+    word: 'forced-colors:in-data-checked:forced-color-adjust-none',
   },
   variants: { hideLabel: { true: { label: 'sr-only' } } },
 });
@@ -66,7 +70,7 @@ export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps
       >
         {choices.map((choice) => (
           <BaseRadio.Root key={choice.value} value={choice.value} className={styles.choice()}>
-            <span data-shape="label" className={shapeClass('label')}>{choice.label}</span>
+            <span data-shape="label" className={styles.word({ class: shapeClass('label') })}>{choice.label}</span>
           </BaseRadio.Root>
         ))}
       </BaseRadioGroup>

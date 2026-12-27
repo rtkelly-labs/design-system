@@ -73,7 +73,7 @@ export default function CreateTokenForm() {
         </Button>
         {created ? (
           <p role="status" className="m-0 font-mono text-sm text-intent-success">
-            &gt; created “{created}”
+            Created “{created}”
           </p>
         ) : null}
       </div>
