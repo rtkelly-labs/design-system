@@ -63,7 +63,7 @@ const BUDGET = {
   displayName: 0,
   recipe: 10,
   spread: 20,
-  classCalc: 3,
+  classCalc: 2,
   slotReach: 4,
 };
 
