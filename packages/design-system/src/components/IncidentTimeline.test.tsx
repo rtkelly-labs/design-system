@@ -32,6 +32,13 @@ describe('summariseIncident', () => {
 });
 
 describe('IncidentTimeline', () => {
+  it('keeps the summary in two columns inside a narrow desktop panel', () => {
+    const ref = createRef<HTMLDivElement>();
+    render(<IncidentTimeline ref={ref} events={events} />);
+    expect(ref.current?.classList.contains('@container')).toBe(true);
+    expect(screen.getByText('To acknowledge').closest('dl')?.className).toContain('sm:@max-2xl:grid-cols-2');
+  });
+
   it('renders an ordered list with time elements, gaps and kinds, oldest first', () => {
     const ref = createRef<HTMLDivElement>();
     render(<IncidentTimeline ref={ref} events={events} title="Checkout" severity="critical" />);

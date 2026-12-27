@@ -844,6 +844,13 @@ const NARROW_CASES: NarrowCase[] = [
     mayEllipsize: '[data-slot="alert-list-service"], [data-slot="alert-list-summary"]',
     shorten: '[data-slot="alert-list-name"], [data-slot="alert-list-service"], [data-slot="alert-list-summary"], [data-slot="alert-list-value"]',
   },
+  {
+    story: 'components-data-incidenttimeline--resolved',
+    root: '[data-slot="incident-timeline"]',
+    width: 360,
+    required: '[data-slot="incident-timeline-summary"] dt, [data-slot="incident-timeline-summary"] dd',
+    minWidth: 100,
+  },
 ];
 
 test.describe('Narrow containers', () => {

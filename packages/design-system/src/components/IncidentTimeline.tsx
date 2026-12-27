@@ -79,12 +79,12 @@ const MARKER: Record<IncidentEventKind, string> = {
 
 const incidentTimeline = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col gap-4 font-sans tabular-nums text-sm text-content-primary',
+    root: '@container flex min-w-0 flex-col gap-4 font-sans tabular-nums text-sm text-content-primary',
     header: 'flex flex-wrap items-center gap-2',
     title: 'mr-auto text-base font-bold',
     summary: 'grid grid-cols-2 gap-px border-2 border-edge-default strong:border-edge-strong bg-edge-default strong:bg-edge-strong sm:grid-cols-5',
     stat: 'flex flex-col gap-0.5 bg-surface-raised px-3 py-2',
-    statLabel: 'text-xs text-content-muted',
+    statLabel: 'wrap-anywhere text-xs text-content-muted',
     statValue: 'font-bold tabular-nums',
     list: 'flex flex-col',
     item: 'grid grid-cols-[minmax(0,9.5rem)_1rem_minmax(0,1fr)] gap-x-3',
@@ -163,7 +163,8 @@ export const IncidentTimeline = forwardRef<HTMLDivElement, IncidentTimelineProps
           <SeverityBadge severity={summary.status === 'resolved' ? 'resolved' : 'firing'}>{status}</SeverityBadge>
         </div>
       ) : null}
-      <dl data-slot="incident-timeline-summary" className={styles.summary()}>
+      {/* A wide window can still give the summary only half a dashboard. */}
+      <dl data-slot="incident-timeline-summary" className={styles.summary({ class: 'sm:@max-2xl:grid-cols-2' })}>
         {stats.map(([name, value]) => (
           <div key={name} className={styles.stat()}>
             <dt className={styles.statLabel()}>{name}</dt>
