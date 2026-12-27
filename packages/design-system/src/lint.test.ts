@@ -147,6 +147,39 @@ describe('no-custom-classname', () => {
   });
 }, 30_000);
 
+describe('stable-subscribe', () => {
+  const store = (body: string, outside = '') => `import { useCallback, useSyncExternalStore } from 'react';
+const read = () => 1;
+${outside}
+export function useStore(one: string) {
+  ${body}
+}
+`;
+
+  it.each([
+    ['written in the call', `return useSyncExternalStore(() => () => {}, read);`],
+    ['declared in the hook', `const subscribe = () => () => {};\n  return useSyncExternalStore(subscribe, read);`],
+    ['a function statement in the hook', `function subscribe() { return () => {}; }\n  return useSyncExternalStore(subscribe, read);`],
+    ['on one side of a condition', `return useSyncExternalStore(one ? () => () => {} : read, read);`],
+  ])('rejects a subscribe function %s', async (_name, body) => {
+    expect((await lintComponent(store(body))).join('\n')).toContain('design-system/stable-subscribe');
+  });
+
+  it.each([
+    ['declared in the module', `return useSyncExternalStore(subscribe, read);`, `const subscribe = () => () => {};`],
+    ['from useCallback', `const subscribe = useCallback(() => () => {}, [one]);\n  return useSyncExternalStore(subscribe, read);`, ''],
+  ])('accepts one %s', async (_name, body, outside) => {
+    expect((await lintComponent(store(body, outside))).join('\n')).not.toContain('design-system/stable-subscribe');
+  });
+
+  it('accepts one it is given', async () => {
+    const messages = await lintComponent(
+      `import { useSyncExternalStore } from 'react';\nexport const useStore = (subscribe: () => () => void) => useSyncExternalStore(subscribe, () => 1);\n`,
+    );
+    expect(messages.join('\n')).not.toContain('design-system/stable-subscribe');
+  });
+}, 30_000);
+
 describe('scope', () => {
   /**
    * `src/theme/levels.ts` is all hex by design: ladder rule 4 makes every level

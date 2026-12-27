@@ -269,7 +269,10 @@ html {
   opacity: 1;
 }
 
-.docs-codeblock-copy:hover {
+/* Skip the inverted hover fill once copied: `intent.success` on `text.primary`
+ * drops to 1.39:1 on `midnight` and 2.26:1 on `sketch` while the pointer stays
+ * on the button. */
+.docs-codeblock-copy:hover:not([data-copied='true']) {
   background-color: var(--ds-text-primary);
   color: var(--ds-surface-base);
 }
@@ -297,6 +300,11 @@ html {
   min-height: 100vh;
   background-color: var(--ds-surface-base);
   color: var(--ds-text-primary);
+}
+
+/* One above the sticky header, which comes later and would cover it. */
+.docs-skip-link {
+  z-index: calc(var(--ds-layer-top) + 1);
 }
 
 .docs-layout-body {
@@ -333,45 +341,9 @@ html {
   border-left: 2px solid var(--ds-border-strong);
 }
 
-.docs-layout-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: var(--ds-layer-overlay);
-  background-color: var(--ds-surface-overlay);
-}
-
-/* Mobile: the sidebar is an off-canvas drawer. */
-@media (max-width: 1023px) {
-  .docs-layout-sidebar {
-    position: fixed;
-    top: var(--docs-header-height);
-    left: 0;
-    bottom: 0;
-    /*
-     * One above the scrim it covers. The layer scale has four rungs and this
-     * chrome needs five — scrim, then sidebar, then header — so the extra step
-     * is expressed as an offset from the token rather than as a new literal.
-     */
-    z-index: calc(var(--ds-layer-overlay) + 1);
-    max-height: none;
-    background-color: var(--ds-surface-base);
-    transform: translateX(-100%);
-    /*
-     * `visibility` (set closed in DocsLayout.tsx, #309) interpolates as visible
-     * while either end is, so the drawer stays painted through the slide-out
-     * and is visible at once on the way in.
-     */
-    transition:
-      transform 0.2s ease,
-      visibility 0.2s;
-  }
-
-  .docs-layout-sidebar[data-open='true'] {
-    transform: translateX(0);
-  }
-}
-
-@media (min-width: 1024px) {
+/* In rem, as Tailwind's `lg` and `xl` are: DocsLayout hides the rail with
+   `max-lg:`, and in px the two part ways when the reader's text size isn't 16px. */
+@media (width >= 64rem) {
   .docs-layout-body {
     grid-template-columns: var(--docs-sidebar-width) minmax(0, 1fr);
   }
@@ -379,20 +351,16 @@ html {
   .docs-layout-main {
     padding: 2.5rem 2.5rem 5rem;
   }
-
-  .docs-layout-scrim {
-    display: none;
-  }
 }
 
-@media (min-width: 1280px) {
+@media (width >= 80rem) {
   .docs-layout-body {
     grid-template-columns: var(--docs-sidebar-width) minmax(0, 1fr) var(--docs-toc-width);
   }
 }
 
 /* Below xl there is no third column to put the contents rail in. */
-@media (max-width: 1279px) {
+@media (width < 80rem) {
   .docs-layout-toc {
     display: none;
   }
@@ -526,13 +494,13 @@ html {
 }
 
 /* The sidebar toggle only exists below lg, where the rail is a drawer. */
-@media (min-width: 1024px) {
+@media (width >= 64rem) {
   .docs-header-sidebar-toggle {
     display: none;
   }
 }
 
-@media (max-width: 1023px) {
+@media (width < 64rem) {
   .docs-header-nav {
     display: none;
   }

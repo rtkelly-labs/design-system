@@ -39,9 +39,9 @@ export const AlertStates: Story = {
 export const Severities: Story = {
   render: () => (
     <div className="flex flex-wrap gap-2">
-      <SeverityBadge severity="critical">CRITICAL · 2</SeverityBadge>
-      <SeverityBadge severity="warning">WARNING · 5</SeverityBadge>
-      <SeverityBadge severity="info">INFO · 12</SeverityBadge>
+      <SeverityBadge severity="critical">Critical · 2</SeverityBadge>
+      <SeverityBadge severity="warning">Warning · 5</SeverityBadge>
+      <SeverityBadge severity="info">Info · 12</SeverityBadge>
     </div>
   ),
   parameters: { docs: { description: { story: 'The colour comes from the severity; the text can be the caller’s, here a count.' } } },
