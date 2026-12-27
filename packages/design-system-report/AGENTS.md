@@ -249,9 +249,8 @@ rendering and is never byte-compared. Every cell carries `data-component`, `data
   design system (`src/slots/exports.ts`) and is reused here.
 - **What a plate neutralises.** Viewport units (`min-h-screen` etc.) and `print:hidden` inside a cell,
   because a plate shows the screen rendering at content height, printed at 0.65 scale (`PLATE_ZOOM`; 0.6 is about two sheets fewer, at 4pt captions). A `side` plate puts its
-  rungs next to each other, a `stack` plate one above the other (use it for anything wider than half a sheet, such as
-  the `Divider` rule); `FIT` trims a page
-  template's own page padding. Declared heights are mechanical: after any change that moves a plate's height, set each
+  rungs next to each other, a `stack` plate one above the other (use it for anything
+  that needs more than half a sheet's width); `FIT` trims a page template's own page padding. Declared heights are mechanical: after any change that moves a plate's height, set each
   `height` to its measured mm rounded up plus one, then re-run the print test.
 
 ### Checking the thing consumers actually get
