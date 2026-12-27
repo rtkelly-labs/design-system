@@ -187,9 +187,12 @@ code, pre {
  * landed and this rule kept its own hardcoded `2px` — a token with no reader,
  * which is the same fault the palette had before `accentHue` gave the Roles
  * something to point at. A ring that has to be thicker on a 1080p frame now
- * changes in one place. */
+ * changes in one place.
+ *
+ * `--ds-focus-color` is a setting, unset by default: a container whose edge
+ * already carries a colour gives the ring the same one (`ErrorSummary`). */
 :focus-visible {
-  outline: var(--ds-focus-width) solid var(--ds-accent-primary);
+  outline: var(--ds-focus-width) solid var(--ds-focus-color, var(--ds-accent-primary));
   outline-offset: var(--ds-focus-offset);
 }
 
