@@ -15,7 +15,7 @@ export const LoremIpsumPost: React.FC = () => {
       <TLDR>
         Modern web design systems often default to safe, generic rounded corners and muted colors.
         By enforcing zero border-radius, hard offset shadows, and a unified
-        dual-mode (<strong>DARK</strong> / <strong>SKETCH</strong>) token matrix,
+        dual-mode (<strong>Midnight</strong> / <strong>Sketch</strong>) token matrix,
         we achieve an unmistakable visual identity that scales across every application.
       </TLDR>
 
@@ -60,7 +60,7 @@ export const LoremIpsumPost: React.FC = () => {
       </div>
 
       <NoteBlock type="tip" title="Dual-mode theme synchronization">
-        When cycling to <strong>SKETCH</strong> mode, the dark screen transforms into a warm paper sheet,
+        When cycling to <strong>Sketch</strong> mode, the dark screen transforms into a warm paper sheet,
         while cyan and pink re-map into rich blue and red pen inks.
       </NoteBlock>
 
