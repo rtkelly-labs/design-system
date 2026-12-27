@@ -18,6 +18,7 @@ export const Default: Story = {
   args: {
     title: 'One stack, two levels',
     children: <p>Midnight and sketch resolve from the same semantic layer.</p>,
+    footer: 'Design systems meetup, 12 March',
   },
 };
 

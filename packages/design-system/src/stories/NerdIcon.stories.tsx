@@ -34,7 +34,7 @@ export const DeveloperGlyphs: Story = {
     return (
       <div className="p-8 space-y-6 max-w-2xl font-mono">
         <h3 className="font-display text-sm font-bold text-accent-primary">
-          Developer glyphs
+          Nerd fonts developer glyphs
         </h3>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {devIcons.map((name) => (
@@ -92,7 +92,7 @@ export const TableSortDemo: Story = {
   render: () => (
     <div className="p-8 max-w-xl font-mono">
       <h3 className="font-display text-sm font-bold text-accent-primary mb-4">
-        Table sort headers
+        Monospace table sort headers
       </h3>
       <div className="border-2 border-edge-strong bg-surface-base">
         <div className="flex border-b-2 border-edge-strong bg-surface-raised text-xs font-bold uppercase">

@@ -44,7 +44,7 @@ describe('portalled overlays keep a scoped Level', () => {
     ],
     [
       'Modal',
-      <Modal key="mo" isOpen onClose={vi.fn()} title="Settings">
+      <Modal key="mo" open onOpenChange={vi.fn()} title="Settings">
         Modal body
       </Modal>,
       'Modal body',
@@ -53,8 +53,8 @@ describe('portalled overlays keep a scoped Level', () => {
       'AlertDialog',
       <AlertDialog
         key="a"
-        isOpen
-        onClose={vi.fn()}
+        open
+        onOpenChange={vi.fn()}
         onConfirm={vi.fn()}
         title="Delete domain"
         confirmLabel="Delete"
@@ -65,7 +65,7 @@ describe('portalled overlays keep a scoped Level', () => {
     ],
     [
       'Drawer',
-      <Drawer key="d" isOpen onClose={vi.fn()} title="Navigation">
+      <Drawer key="d" open onOpenChange={vi.fn()} title="Navigation">
         Drawer body
       </Drawer>,
       'Drawer body',
@@ -120,7 +120,7 @@ describe('portalled overlays keep a scoped Level', () => {
   it('an unscoped provider leaves the portal to inherit the document Level', async () => {
     render(
       <ThemeProvider defaultLevel="sketch" persist={false}>
-        <Modal isOpen onClose={vi.fn()} title="Settings">
+        <Modal open onOpenChange={vi.fn()} title="Settings">
           Unscoped body
         </Modal>
       </ThemeProvider>,
