@@ -26,7 +26,7 @@ import * as ds from '../../design-system/src/index';
 import { CLIENT_ONLY_PARTS, EXEMPT, analyse, type Analysis } from './compendium.coverage';
 import { BACKLOG } from './compendium.backlog';
 import { PLATES } from './compendium.registry';
-import { MATRICES, stripStateOnlyAttrs } from './compendium.states';
+import { COMPARISONS, stripStateOnlyAttrs } from './compendium.states';
 import { showsComponent, slotLabel } from './compendium.slots';
 import { FACES } from './compendium.faces';
 
@@ -140,24 +140,24 @@ describe('compendium coverage', () => {
     }
   });
 
-  it('every forced state changes the markup, so none is invented', () => {
-    const html = (n: unknown) => renderToStaticMarkup(n as never);
-    for (const m of MATRICES) {
-      const [resting, ...rest] = m.ids;
-      const base = html(m.render(resting!));
-      for (const id of rest) expect(html(m.render(id)), `${m.component} forced state "${id}" renders the same as "${resting}"`).not.toBe(base);
+  it('no two cells of a comparison look the same, so no state is invented', () => {
+    for (const c of COMPARISONS) {
+      const looks = new Map<string, string>();
+      for (const cell of c.cells) {
+        const html = stripStateOnlyAttrs(renderToStaticMarkup(cell.node as never));
+        expect(looks.get(html), `${c.name}: "${cell.id}" looks the same as another cell`).toBeUndefined();
+        looks.set(html, cell.id);
+      }
     }
   });
 
-  it('every plated forced state also looks different; markup-only states differ in state attributes alone', () => {
-    const html = (n: unknown) => renderToStaticMarkup(n as never);
-    for (const m of MATRICES) {
-      const [resting, ...rest] = m.ids;
-      const base = stripStateOnlyAttrs(html(m.render(resting!)));
-      for (const id of rest) {
-        const looks = stripStateOnlyAttrs(html(m.render(id)));
-        if (m.markupOnly.includes(id)) expect(looks, `${m.component} "${id}" is listed markupOnly but changes more than state attributes; plate it`).toBe(base);
-        else expect(looks, `${m.component} "${id}" differs from "${resting}" only in required/read-only attributes, which no stylesheet draws; list it in markupOnly`).not.toBe(base);
+  it('a state left out as undrawn is carried by the markup and by nothing else', () => {
+    for (const c of COMPARISONS) {
+      const resting = renderToStaticMarkup(c.cells[0]!.node as never);
+      for (const state of c.undrawn) {
+        const html = renderToStaticMarkup(state.node as never);
+        expect(html, `${c.name}: "${state.id}" changes nothing at all`).not.toBe(resting);
+        expect(stripStateOnlyAttrs(html), `${c.name}: "${state.id}" is drawn now; add it to the table`).toBe(stripStateOnlyAttrs(resting));
       }
     }
   });
