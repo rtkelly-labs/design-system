@@ -41,7 +41,7 @@ in [`docs/adr/`](./docs/adr/).
 
 **`TickerTape` shows one item at a time** in place of a scrolling line, with pause and next buttons. What to do:
 - Delete `pixelsPerSecond`, `brakeDuration`, `spoolDuration` and `onVelocityChange`: there is no velocity.
-- Rename `paused` to `defaultPaused`. The reader can press play.
+- Rename `paused` to `defaultPaused`. It sets how the tape starts and is read once: the reader plays and pauses it from there.
 - `title` defaults to `Latest`. The tape no longer draws `>` or `/`, so write items in sentence case.
 - `endAddon` is not drawn where the tape is under 56rem wide.
 
