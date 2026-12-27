@@ -24,9 +24,16 @@ describe('FigureFrame', () => {
     const frame = screen.getByRole('figure', { name: 'FLOW' });
     expect(frame).toBeTruthy();
     expect(screen.getByText('FLOW')).toBeTruthy();
-    expect(frame.className).toContain('border-edge-strong');
+    expect(frame.className).toContain('border-edge-default');
     expect(frame.className).toContain('bg-surface-base');
     expect(screen.getByText('A request flow.')).toBeTruthy();
+  });
+
+  it('draws its title as written and no characters of its own', () => {
+    render(<FigureFrame title="Cache incident"><p>body</p></FigureFrame>);
+    const frame = screen.getByRole('figure', { name: 'Cache incident' });
+    expect(frame.textContent).toBe('Cache incidentbody');
+    expect(screen.getByText('Cache incident').className).not.toContain('uppercase');
   });
 
   it('extracts text from Markdown list items without coupling callers to DOM helpers', () => {
