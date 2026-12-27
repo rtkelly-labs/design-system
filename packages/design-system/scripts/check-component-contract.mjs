@@ -89,15 +89,11 @@ const KNOWN_GAPS = {
   Slide: CLOSED,
   SlideDeck: CLOSED,
 
-  Breadcrumbs: CLASS_ONLY,
-  CodeTabs: CLASS_ONLY,
   DataTable: CLASS_ONLY,
   DocPager: CLASS_ONLY,
   DocsHeader: CLASS_ONLY,
-  DocsLayout: CLASS_ONLY,
   DocsSidebar: CLASS_ONLY,
   PageHeader: CLASS_ONLY,
-  TableOfContents: CLASS_ONLY,
 
   AnchorHeading: ['ref'],
   BlueskyIcon: ['ref'],

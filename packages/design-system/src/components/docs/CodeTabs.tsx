@@ -1,7 +1,7 @@
 'use client';
 
-import { Children, Fragment, isValidElement } from 'react';
-import type { ReactNode } from 'react';
+import { Children, Fragment, forwardRef, isValidElement } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 import { cn } from '../../lib/recipe';
 import type { AccentToken } from '../../lib/theme';
 import { Tabs, TabsList, TabsPanel, TabsTab } from '../Tabs';
@@ -114,7 +114,9 @@ export function CodeTab({ children }: CodeTabProps) {
   return <>{children}</>;
 }
 
-export interface CodeTabsProps {
+// The group decides which tab is selected, so the root takes no value of its own.
+export interface CodeTabsProps
+  extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'defaultValue' | 'onChange'> {
   /** `CodeTab` children. Anything else is ignored. */
   children: ReactNode;
   /** Blocks sharing a group switch together, and the choice persists. */
@@ -133,14 +135,10 @@ export interface CodeTabsProps {
   className?: string;
 }
 
-export function CodeTabs({
-  children,
-  group,
-  variant = 'merged',
-  accent = 'primary',
-  label,
-  className = '',
-}: CodeTabsProps) {
+export const CodeTabs = forwardRef<HTMLDivElement, CodeTabsProps>(function CodeTabs(
+  { children, group, variant = 'merged', accent = 'primary', label, className = '', ...props },
+  ref,
+) {
   const tabs = flattenFragments(children)
     .filter(isValidElement<CodeTabProps>)
     .map((child, index) => ({
@@ -164,6 +162,8 @@ export function CodeTabs({
     // Controlled, because the selection lives in the group store rather than
     // in the strip: two blocks sharing a group have one selection between them.
     <Tabs
+      ref={ref}
+      {...props}
       value={activeLabel}
       onValueChange={select}
       variant={variant}
@@ -199,4 +199,4 @@ export function CodeTabs({
       </CodeBlockAttachment>
     </Tabs>
   );
-}
+});

@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback, useMemo } from 'react';
-import type { MouseEvent } from 'react';
+import { forwardRef, useCallback, useMemo } from 'react';
+import type { HTMLAttributes, MouseEvent } from 'react';
 import { useActiveHeading } from '../../hooks/useActiveHeading';
 import { cn } from '../../lib/recipe';
 
@@ -13,7 +13,7 @@ export interface TocEntry {
   depth: number;
 }
 
-export interface TableOfContentsProps {
+export interface TableOfContentsProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'className'> {
   /** Flat, document-ordered heading list. Nesting is derived from `depth`. */
   toc: readonly TocEntry[];
   /** Shallowest heading level to include. Defaults to 2 — `h1` is the page title. */
@@ -35,14 +35,19 @@ export interface TableOfContentsProps {
  * contents list would otherwise stack a history entry per section and turn the
  * browser back button into a section-by-section rewind.
  */
-export function TableOfContents({
-  toc,
-  fromDepth = 2,
-  toDepth = 3,
-  label = 'On this page',
-  spy = true,
-  className = '',
-}: TableOfContentsProps) {
+export const TableOfContents = forwardRef<HTMLElement, TableOfContentsProps>(function TableOfContents(
+  {
+    toc,
+    fromDepth = 2,
+    toDepth = 3,
+    label = 'On this page',
+    spy = true,
+    className = '',
+    'aria-label': ariaLabel = 'Table of contents',
+    ...props
+  },
+  ref,
+) {
   const visible = useMemo(
     () => toc.filter((e) => e.depth >= fromDepth && e.depth <= toDepth),
     [toc, fromDepth, toDepth],
@@ -72,7 +77,7 @@ export function TableOfContents({
   if (visible.length === 0) return null;
 
   return (
-    <nav data-slot="table-of-contents" className={cn('not-prose', className)} aria-label="Table of contents">
+    <nav ref={ref} {...props} data-slot="table-of-contents" className={cn('not-prose', className)} aria-label={ariaLabel}>
       {label && <p className="docs-toc-label">{label}</p>}
       <ul className="docs-toc-list">
         {visible.map((entry) => (
@@ -94,7 +99,7 @@ export function TableOfContents({
       </ul>
     </nav>
   );
-}
+});
 
 /**
  * Build a {@link TocEntry} list by reading headings out of the rendered DOM.

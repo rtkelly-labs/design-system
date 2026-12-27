@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 import { useOnWiden, useWideViewport } from '../../hooks/useWideViewport';
 import { cn } from '../../lib/recipe';
 import { Drawer } from '../Drawer';
 import { SidebarSectionsContext, type SectionOverrides } from './sidebarSections';
 
-interface DocsLayoutOwnProps {
+interface DocsLayoutOwnProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'> {
   /** Rendered above everything, sticky. Normally a `DocsHeader`. */
   header?: ReactNode;
   /** Left rail. Normally a `DocsSidebar`. */
@@ -59,16 +59,20 @@ function DrawerSidebar({ onPresence, children }: { onPresence: (present: boolean
  * A skip link to the content is the first thing a keyboard reaches, before the
  * header.
  */
-export function DocsLayout({
-  header,
-  sidebar,
-  toc,
-  children,
-  sidebarOpen = false,
-  onCloseSidebar,
-  sidebarTitle = 'Navigation',
-  className = '',
-}: DocsLayoutProps) {
+export const DocsLayout = forwardRef<HTMLDivElement, DocsLayoutProps>(function DocsLayout(
+  {
+    header,
+    sidebar,
+    toc,
+    children,
+    sidebarOpen = false,
+    onCloseSidebar,
+    sidebarTitle = 'Navigation',
+    className = '',
+    ...props
+  },
+  ref,
+) {
   const wide = useWideViewport();
   const drawerOpen = sidebarOpen && !wide;
   const [inDrawer, setInDrawer] = useState(false);
@@ -86,7 +90,7 @@ export function DocsLayout({
   }, [wide, inDrawer]);
 
   return (
-    <div data-slot="docs-layout" className={cn('docs-layout', className)}>
+    <div ref={ref} {...props} data-slot="docs-layout" className={cn('docs-layout', className)}>
       <a
         href="#docs-content"
         className="docs-skip-link sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:border-2 focus:border-edge-strong focus:bg-surface-base focus:px-4 focus:py-2 focus:font-bold focus:text-content-primary"
@@ -124,4 +128,4 @@ export function DocsLayout({
       </div>
     </div>
   );
-}
+});
