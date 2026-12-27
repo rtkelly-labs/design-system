@@ -21,6 +21,11 @@ describe('a portalled list', () => {
     expect(root.style.getPropertyValue('--ds-font-body')).toBe('Georgia');
   });
 
+  it('takes what the form has made of a control size', async () => {
+    render(<div style={{ '--ds-control-sm-size': '1.25rem' } as CSSProperties}><Select size="sm" label="Region" options={[{ label: 'Europe', value: 'eu' }]} /></div>);
+    expect((await open()).style.getPropertyValue('--ds-control-sm-size')).toBe('1.25rem');
+  });
+
   it('writes nothing where the form changes nothing', async () => {
     render(region);
     expect((await open()).style.cssText).not.toMatch(/--ds-(role|font)/);
