@@ -446,7 +446,7 @@ function CommandPalette({ open, onOpenChange, onRun }: { open: boolean; onOpenCh
         aria-controls={listId}
         aria-activedescendant={results[safeIndex] ? `${listId}-${results[safeIndex]!.id}` : undefined}
         aria-label="Type a command"
-        placeholder="> type a command"
+        placeholder="Type a command"
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);

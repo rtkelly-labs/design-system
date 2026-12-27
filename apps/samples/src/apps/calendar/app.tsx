@@ -650,7 +650,7 @@ function Agenda({ events, anchor, actions }: { events: CalEvent[]; anchor: numbe
         return (
           <section key={d} aria-label={dayLabel(d)} className="grid gap-2 border-b border-edge-subtle p-3 last:border-b-0 md:grid-cols-[9rem_1fr]">
             <h3 className={`m-0 font-mono text-sm font-bold ${d === TODAY ? 'text-accent-tertiary' : ''}`}>
-              {d === TODAY ? '> ' : ''}{dayLabel(d)}
+              {dayLabel(d)}{d === TODAY ? <span className="block text-xs">Today</span> : null}
             </h3>
             <ul className="m-0 flex list-none flex-col gap-1 p-0">
               {list.length ? list.map((ev) => (
@@ -838,7 +838,7 @@ export default function CalendarApp() {
             />
           </div>
           <fieldset className="m-0 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised p-2">
-            <legend className="px-1 font-mono text-xs font-bold">[ Calendars ]</legend>
+            <legend className="px-1 font-mono text-xs font-bold">Calendars</legend>
             <div className="flex flex-wrap gap-x-4 gap-y-1 lg:flex-col">
               {CALENDARS.map((c) => (
                 <Checkbox
@@ -858,7 +858,7 @@ export default function CalendarApp() {
           ) : null}
           {view === 'month' ? <MonthGrid events={visible} anchor={anchor} setAnchor={setAnchor} actions={actions} openDay={openDay} /> : null}
           {view === 'agenda' ? <Agenda events={visible} anchor={anchor} actions={actions} /> : null}
-          <p role="status" className="m-0 mt-2 min-h-5 font-mono text-xs text-content-secondary print:hidden">{toast ? `> ${toast}` : ''}</p>
+          <p role="status" className="m-0 mt-2 min-h-5 font-mono text-xs text-content-secondary print:hidden">{toast}</p>
         </div>
       </div>
       <CreateModal draft={draft} setDraft={setDraft} errors={errors} onClose={() => setDraft(null)} onSave={save} />
