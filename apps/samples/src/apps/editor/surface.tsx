@@ -7,18 +7,17 @@ import { diff, linesOf, tokenize } from './data';
 import type { DiffRow, Note, NoteAction, TokenKind } from './data';
 
 /**
- * Syntax in the accents and in weight. Strings are the one exception, in green
- * as on the blog: an added line is green too, but it has a sign and a ground to
- * say so. Red and yellow are only ever something about the code, not a part of it.
+ * Syntax by role, the same roles the code blocks use. An added line is green
+ * like a string, but it has a sign and a ground to say so.
  */
 const SYNTAX: Record<TokenKind, string> = {
-  keyword: 'text-accent-secondary',
-  string: 'text-intent-success',
-  number: 'text-accent-tertiary',
-  comment: 'text-content-muted italic',
-  function: 'text-accent-primary',
-  type: 'font-bold text-content-primary',
-  punct: 'text-content-secondary',
+  keyword: 'text-syntax-keyword',
+  string: 'text-syntax-string',
+  number: 'text-syntax-constant',
+  comment: 'text-syntax-comment italic',
+  function: 'text-syntax-function',
+  type: 'text-syntax-type',
+  punct: 'text-syntax-punctuation',
   plain: 'text-content-primary',
 };
 

@@ -44,6 +44,13 @@ export type DeltaGround = 'added' | 'removed' | 'hunk';
 export type FilledIntent = Extract<Intent, 'warning' | 'danger'>;
 
 /**
+ * Source code, by what each token is. Its own group: code used to borrow the
+ * accents and `intent.success`, so moving one moved the other, and a string was
+ * drawn as something that worked. `type` includes a language's built-in types.
+ */
+export type Syntax = 'keyword' | 'string' | 'constant' | 'function' | 'type' | 'comment' | 'punctuation';
+
+/**
  * Background elevation. `base` is the page, `raised` sits above it (cards,
  * header, drawers), `sunken` is inset (code wells), `overlay` is modal.
  */
@@ -104,6 +111,9 @@ export type AnsiHue = Extract<Hue, 'red' | 'green' | 'yellow' | 'blue' | 'magent
  * not.
  */
 export type HueRef = Hue | 'neutral';
+
+/** A {@link Syntax} Role may also point at a `bright` Hue: code needs more colours apart than a page does. */
+export type SyntaxHueRef = HueRef | `bright.${Hue}`;
 
 
 /**
@@ -187,6 +197,16 @@ const STATUS_INK_VARS: Record<FilledIntent, string> = {
   danger: 'var(--ds-status-ink-danger)',
 };
 
+const SYNTAX_VARS: Record<Syntax, string> = {
+  keyword: 'var(--ds-syntax-keyword)',
+  string: 'var(--ds-syntax-string)',
+  constant: 'var(--ds-syntax-constant)',
+  function: 'var(--ds-syntax-function)',
+  type: 'var(--ds-syntax-type)',
+  comment: 'var(--ds-syntax-comment)',
+  punctuation: 'var(--ds-syntax-punctuation)',
+};
+
 const SURFACE_VARS: Record<Surface, string> = {
   base: 'var(--ds-surface-base)',
   raised: 'var(--ds-surface-raised)',
@@ -267,6 +287,8 @@ export const semanticTokens = {
   deltaGround: DELTA_GROUND_VARS,
   statusGround: STATUS_GROUND_VARS,
   statusInk: STATUS_INK_VARS,
+  syntax: SYNTAX_VARS,
+  codeGround: 'var(--ds-code-ground)',
   surface: SURFACE_VARS,
   text: TEXT_VARS,
   border: BORDER_VARS,

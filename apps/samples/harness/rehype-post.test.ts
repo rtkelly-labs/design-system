@@ -45,6 +45,17 @@ test('a tag and a CSS property are keywords, and a unit goes with its number', a
   assert.equal(await roleOf('css', rule, 'rem'), 'constant');
 });
 
+test('a type is a type, built in or not, and a namespace is plain', async () => {
+  const cs = 'using System.Linq;\npublic class Shop { public async Task<Order> Find(string id) => null; }';
+  assert.equal(await roleOf('csharp', cs, 'public'), 'keyword');
+  for (const type of ['Shop', 'Task', 'Order', 'string']) assert.equal(await roleOf('csharp', cs, type), 'type', type);
+  assert.equal(await roleOf('csharp', cs, 'Find'), 'function');
+  assert.equal(await roleOf('csharp', cs, 'Linq'), 'foreground');
+  assert.equal(await roleOf('ts', 'let a: number;', 'number'), 'type');
+  assert.equal(await roleOf('rust', 'let a: u32 = 1;', 'u32'), 'type');
+  assert.equal(await roleOf('go', 'func f(a string) {}', 'string'), 'type');
+});
+
 test("a shell's bare words are plain, and its quoted ones are strings", async () => {
   const line = 'git push origin --porcelain "v1"';
   assert.equal(await roleOf('bash', line, 'origin'), 'foreground');

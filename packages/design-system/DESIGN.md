@@ -83,6 +83,8 @@ than skipped.
 | `deltaGround` | `added` `removed` `hunk` | the grounds behind diff rows |
 | `statusGround` | `warning` `danger` | the fill a warning or danger mark is drawn on |
 | `statusInk` | `warning` `danger` | the word printed on that fill |
+| `syntax` | `keyword` `string` `constant` `function` `type` `comment` `punctuation` | source code, by what each token is |
+| `codeGround` | one colour | what a code block is drawn on; see §5 |
 
 `accent` and `intent` are deliberately separate. Emphasis is not meaning: a red *accent* is a
 visual choice, a red *intent* says something is wrong.
@@ -139,7 +141,7 @@ alias is still the wrong shape.
 ## 4. Contrast is arithmetic, and it is a gate
 
 Colour is the one axis with a machine-checkable definition of correct, so it is checked.
-`pnpm check:contrast` audits **300 pairs — 150 per theme** on every build and fails CI, plus 24 selection devices and 22 Role→Hue agreement checks. The per-theme figure is the one to reason from: it is what a third theme would add.
+`pnpm check:contrast` audits **386 pairs — 193 per theme** on every build and fails CI, plus 24 selection devices and 36 Role→Hue agreement checks. The per-theme figure is the one to reason from: it is what a third theme would add.
 
 | | Floor | Why |
 |---|---|---|
@@ -161,8 +163,12 @@ Four grounds per theme, each answering a different question. Not decoration.
 |---|---|
 | `surface.base` | the page itself |
 | `surface.raised` | panels, cards, menus — above the page |
-| `surface.sunken` | wells, code blocks, inputs — recessed into it |
+| `surface.sunken` | wells, inputs — recessed into it |
 | `surface.overlay` | the modal scrim; the only value carrying alpha |
+
+A code block has a ground of its own, `codeGround`: recessed on `midnight`, where it is the
+`sunken` slate, and a white sheet on `sketch`, where the pens read clearest. The prose around it
+stays on the page.
 
 Two things that are not obvious:
 
@@ -320,9 +326,9 @@ whole frames because a fractional frame lands a render mid-transition. See
 **The contrast floor is Medium-keyed too**, which is the part most easily got wrong: colour
 values do not vary by Medium, but the floors they must clear do. `pnpm check:contrast` defaults
 to the web floors; `--medium=video` and `--medium=graphic` enforce the stricter 7:1 frame floors
-and report **51 of 300 pairs below minimum**. That is deliberate, not a regression — no video or
+and report **59 of 386 pairs below minimum**. That is deliberate, not a regression — no video or
 graphic artifact is emitted yet, and only the `web` run gates CI. If palette values ever move,
-those 51 are the number that moves first.
+those 59 are the number that moves first.
 
 ## 8. Motion
 
