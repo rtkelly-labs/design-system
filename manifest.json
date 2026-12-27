@@ -1,0 +1,16 @@
+{
+  "pr": "573",
+  "head": "f142ea6cb57f1bf9597989707f97c34f96b7dd9a",
+  "base": "9807488b58154aef46fa001b8435294784fcd638",
+  "baseRef": "rtkelly13/dialog-close-fill",
+  "status": "rendered",
+  "total": 269,
+  "baseStatus": "rendered",
+  "changed": [
+    "pull-request-default",
+    "pull-request-sketch"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
