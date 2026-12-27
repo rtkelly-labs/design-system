@@ -17,11 +17,12 @@ type Story = StoryObj<typeof TickerTape>;
 export const Default: Story = {
   args: {
     paused: true,
+    title: 'Latest',
     items: [
-      'DISTRIBUTED CONSENSUS: RAFT CLUSTER ONLINE',
-      'EVENT LOG: 1.2M OPS/SEC SUSTAINED',
-      'COMPILER EXTENSION: SOURCE GEN v0.8.0 PROMOTED',
-      'DESIGN SYSTEM: BRUTALIST TOKENS VERIFIED',
+      'Raft cluster online',
+      'Event log steady at 1.2M writes a second',
+      'Source generator 0.8.0 released',
+      'Design tokens verified',
     ],
     endAddon: (
       <TelemetryGauge
@@ -40,10 +41,10 @@ export const Default: Story = {
 export const Live: Story = {
   args: {
     items: [
-      'DISTRIBUTED CONSENSUS: RAFT CLUSTER ONLINE',
-      'EVENT LOG: 1.2M OPS/SEC SUSTAINED',
-      'COMPILER EXTENSION: SOURCE GEN v0.8.0 PROMOTED',
-      'DESIGN SYSTEM: BRUTALIST TOKENS VERIFIED',
+      'Raft cluster online',
+      'Event log steady at 1.2M writes a second',
+      'Source generator 0.8.0 released',
+      'Design tokens verified',
     ],
     paused: false,
     endAddon: (
@@ -63,11 +64,11 @@ export const Live: Story = {
 export const CustomTitle: Story = {
   args: {
     paused: true,
-    title: 'CRITICAL ALERTS // SRE',
+    title: 'Critical alerts',
     items: [
-      'INGEST NODE 04 DEGRADED (AUTO-REBALANCING)',
-      'MEMORY PRESSURE NORMALIZED',
-      'ALL GATE INVARIANTS SATISFIED',
+      'Ingest node 04 degraded, rebalancing',
+      'Memory pressure back to normal',
+      'All checks passing',
     ],
     endAddon: (
       <TelemetryGauge

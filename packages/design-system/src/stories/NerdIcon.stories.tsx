@@ -34,7 +34,7 @@ export const DeveloperGlyphs: Story = {
     return (
       <div className="p-8 space-y-6 max-w-2xl font-mono">
         <h3 className="font-display text-sm font-bold text-accent-primary">
-          [ Nerd fonts developer glyphs ]
+          Nerd fonts developer glyphs
         </h3>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {devIcons.map((name) => (
@@ -56,7 +56,7 @@ export const BracketedInUI: Story = {
   render: () => (
     <div className="p-8 space-y-6 max-w-2xl font-mono">
       <h3 className="font-display text-sm font-bold text-accent-primary">
-        [ Bracketed UI integration ]
+        Beside a label
       </h3>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -92,20 +92,20 @@ export const TableSortDemo: Story = {
   render: () => (
     <div className="p-8 max-w-xl font-mono">
       <h3 className="font-display text-sm font-bold text-accent-primary mb-4">
-        [ Monospace table sort headers ]
+        Monospace table sort headers
       </h3>
       <div className="border-2 border-edge-strong bg-surface-base">
         <div className="flex border-b-2 border-edge-strong bg-surface-raised text-xs font-bold uppercase">
           <div className="px-4 py-2.5 flex-1 border-r-2 border-edge-strong flex items-center justify-between">
-            <span>[ Repository ]</span>
+            <span>Repository</span>
             <NerdIcon name="sort" accent="muted" size="sm" />
           </div>
           <div className="px-4 py-2.5 w-32 border-r-2 border-edge-strong flex items-center justify-between text-accent-primary">
-            <span>[ Commits ]</span>
+            <span>Commits</span>
             <NerdIcon name="sort-asc" accent="primary" size="sm" />
           </div>
           <div className="px-4 py-2.5 w-32 flex items-center justify-between">
-            <span>[ Latency ]</span>
+            <span>Latency</span>
             <NerdIcon name="sort" accent="muted" size="sm" />
           </div>
         </div>
@@ -130,7 +130,7 @@ export const TypographicAsciiMix: Story = {
   render: () => (
     <div className="p-8 space-y-4 font-mono">
       <h3 className="font-display text-sm font-bold text-accent-primary">
-        [ Unified glyph hybrid mix ]
+        Icons and typed glyphs
       </h3>
       <div className="flex flex-wrap items-center gap-3">
         <Glyph bracketed accent="primary">-&gt;</Glyph>

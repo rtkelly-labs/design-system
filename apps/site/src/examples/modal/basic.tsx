@@ -13,9 +13,9 @@ export default function BasicModal() {
       </Button>
       <Modal open={open} onOpenChange={setOpen} title="Release 2026.38">
         <ul className="m-0 flex list-none flex-col gap-2 p-0 font-mono text-sm">
-          <li>&gt; edge-router: connection pool warmed during deploy</li>
-          <li>&gt; billing-api: invoices retried on 409, not dropped</li>
-          <li>&gt; docs-site: search index built at deploy time</li>
+          <li>edge-router: connection pool warmed during deploy</li>
+          <li>billing-api: invoices retried on 409, not dropped</li>
+          <li>docs-site: search index built at deploy time</li>
         </ul>
       </Modal>
     </>

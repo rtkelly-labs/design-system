@@ -223,6 +223,9 @@ export const TraceViewer = forwardRef<HTMLElement, TraceViewerProps>(function Tr
                   <dt className={styles.term()}>self time</dt><dd className={styles.value()}>{formatTraceDuration(selected.selfTime)}</dd>
                   {parent ? <><dt className={styles.term()}>parent</dt><dd className={styles.value()}>{parent.name}</dd></> : null}
                   <dt className={styles.term()}>critical</dt><dd className={styles.value()}>{selected.critical ? 'yes' : 'no'}</dd>
+                  {/* The waterfall has no room for these marks when it is narrow. */}
+                  {selected.slowest ? <><dt className={styles.term()}>slowest</dt><dd className={styles.value()}>yes</dd></> : null}
+                  {selected.costliest ? <><dt className={styles.term()}>costliest</dt><dd className={styles.value()}>yes</dd></> : null}
                   <dt className={styles.term()}>span id</dt><dd className={styles.value()}>{selected.id}</dd>
                 </dl>
                 {Object.keys(selected.attributes).length ? (

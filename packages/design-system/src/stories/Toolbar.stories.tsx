@@ -34,7 +34,7 @@ export const Default: Story = {
       actions={
         <>
           <Button>Clear filter</Button>
-          <Button variant="primary" bracketed>
+          <Button variant="primary">
             New card
           </Button>
         </>

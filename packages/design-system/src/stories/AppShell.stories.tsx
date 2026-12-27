@@ -77,7 +77,7 @@ function Topbar() {
   return (
     <AppTopbar
       actions={
-        <Button size="sm" bracketed>
+        <Button size="sm">
           New project
         </Button>
       }

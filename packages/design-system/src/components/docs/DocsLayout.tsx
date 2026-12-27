@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useOnWiden, useWideViewport } from '../../hooks/useWideViewport';
 import { cn } from '../../lib/recipe';
 import { Drawer } from '../Drawer';
 import { SidebarSectionsContext, type SectionOverrides } from './sidebarSections';
 
-export interface DocsLayoutProps {
+interface DocsLayoutOwnProps {
   /** Rendered above everything, sticky. Normally a `DocsHeader`. */
   header?: ReactNode;
   /** Left rail. Normally a `DocsSidebar`. */
@@ -15,21 +15,29 @@ export interface DocsLayoutProps {
   /** Right rail. Normally a `TableOfContents`. Hidden below `xl`. */
   toc?: ReactNode;
   children: ReactNode;
-  /**
-   * Mobile drawer state. Ignored at `lg` and up, where the rail is always shown;
-   * if it is still true when the viewport narrows, the drawer opens then.
-   */
-  sidebarOpen?: boolean;
-  /**
-   * Called when the drawer should close: Escape, the backdrop, its close
-   * buttons, or the viewport widening to `lg`. Following a link is the
-   * sidebar's own `onNavigate`.
-   */
-  onCloseSidebar?: () => void;
   /** The drawer's heading, and the name a screen reader announces as it opens. */
   sidebarTitle?: string;
   className?: string;
 }
+
+/** An open drawer holds focus, so whatever opens it has to be able to close it. */
+type DocsLayoutDrawer =
+  | {
+      /**
+       * Mobile drawer state. Ignored at `lg` and up, where the rail is always shown;
+       * if it is still true when the viewport narrows, the drawer opens then.
+       */
+      sidebarOpen: boolean;
+      /**
+       * Called when the drawer should close: Escape, the backdrop, its close
+       * buttons, or the viewport widening to `lg`. Following a link is the
+       * sidebar's own `onNavigate`. Required with `sidebarOpen`.
+       */
+      onCloseSidebar: () => void;
+    }
+  | { sidebarOpen?: false; onCloseSidebar?: () => void };
+
+export type DocsLayoutProps = DocsLayoutOwnProps & DocsLayoutDrawer;
 
 /** Reports when it is on the page, which in a drawer lasts until the panel has slid out. */
 function DrawerSidebar({ onPresence, children }: { onPresence: (present: boolean) => void; children: ReactNode }) {
@@ -64,11 +72,18 @@ export function DocsLayout({
   const wide = useWideViewport();
   const drawerOpen = sidebarOpen && !wide;
   const [inDrawer, setInDrawer] = useState(false);
+  const rail = useRef<HTMLElement>(null);
   const sections = useState<SectionOverrides>({});
 
   // Widening past the breakpoint closes the drawer, rather than leaving it to
   // reappear the next time the window narrows.
   useOnWiden(sidebarOpen, () => onCloseSidebar?.());
+
+  // The button that opened the drawer is hidden at this width, so focus follows
+  // the sidebar into the rail instead of going back to it.
+  useLayoutEffect(() => {
+    if (wide && inDrawer) rail.current?.focus({ preventScroll: true });
+  }, [wide, inDrawer]);
 
   return (
     <div data-slot="docs-layout" className={cn('docs-layout', className)}>
@@ -84,17 +99,20 @@ export function DocsLayout({
       <div className="docs-layout-body">
         {sidebar && (
           <SidebarSectionsContext.Provider value={sections}>
-            <aside className="docs-layout-sidebar max-lg:hidden">
+            <aside ref={rail} tabIndex={-1} className="docs-layout-sidebar max-lg:hidden">
               {drawerOpen || (inDrawer && !wide) ? null : sidebar}
             </aside>
-            <Drawer
-              open={drawerOpen}
-              onOpenChange={(next) => { if (!next) onCloseSidebar?.(); }}
-              placement="left"
-              title={sidebarTitle}
-            >
-              <DrawerSidebar onPresence={setInDrawer}>{sidebar}</DrawerSidebar>
-            </Drawer>
+            {/* Not left to slide out at `lg`: the rail has the sidebar back at once. */}
+            {!wide && (
+              <Drawer
+                open={drawerOpen}
+                onOpenChange={(next) => { if (!next) onCloseSidebar?.(); }}
+                placement="left"
+                title={sidebarTitle}
+              >
+                <DrawerSidebar onPresence={setInDrawer}>{sidebar}</DrawerSidebar>
+              </Drawer>
+            )}
           </SidebarSectionsContext.Provider>
         )}
 
