@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import createMDX from '@next/mdx';
 import type { NextConfig } from 'next';
@@ -22,9 +24,15 @@ const config: NextConfig = {
   turbopack: { root: process.cwd() },
 };
 
+// Turbopack caches a compiled page and does not see the plugin's own files, so an
+// edit to `mdx/` alone would build the old colours. Its options are part of the
+// cache key: a hash of those files recompiles the pages when one changes.
+const mdxFiles = readdirSync('mdx').sort().map((file) => readFileSync(path.join('mdx', file)));
+const version = createHash('sha256').update(Buffer.concat(mdxFiles)).digest('hex');
+
 // Plugins are named by path or package, not imported: Turbopack cannot take functions.
 const withMDX = createMDX({
-  options: { remarkPlugins: ['remark-gfm'], rehypePlugins: [path.resolve('mdx/rehype-post.mjs')] },
+  options: { remarkPlugins: ['remark-gfm'], rehypePlugins: [[path.resolve('mdx/rehype-post.mjs'), { version }]] },
 });
 
 export default withMDX(config);

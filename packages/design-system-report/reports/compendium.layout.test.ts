@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BODY_MM, GAP_MM, paginate, type Packable } from './compendium.layout';
+import { BODY_MM, FRONT_SHEETS, GAP_MM, paginate, type Packable } from './compendium.layout';
 
 const plate = (component: string, group: string, height: number): Packable => ({ key: component, component, group, height });
 const sheetCost = (s: Packable[]) => s.reduce((n, p) => n + p.height, 0) + GAP_MM * (s.length - 1);
@@ -62,10 +62,10 @@ describe('compendium pagination', () => {
     expect(sheets.length).toBe(2);
   });
 
-  it('puts the contents first, the plates next and the index last', () => {
+  it('puts the contents and the typefaces first, the plates next and the index last', () => {
     const { contents, sheets, index, pageOf, total } = paginate(plates);
-    expect(Math.min(...pageOf.values())).toBe(2);
-    expect(total).toBe(1 + sheets.length + index.length);
+    expect(Math.min(...pageOf.values())).toBe(FRONT_SHEETS + 1);
+    expect(total).toBe(FRONT_SHEETS + sheets.length + index.length);
     expect(contents.map((c) => c.group)).toEqual(['g1', 'g2', 'g3']);
     for (const c of contents) expect(c.page).toBe(Math.min(...c.plates.map((p) => pageOf.get(p.key)!)));
     expect(contents.flatMap((c) => c.plates.map((p) => p.component)).sort()).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G']);

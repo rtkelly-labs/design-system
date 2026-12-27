@@ -15,7 +15,7 @@
  * 5.90:1 while scoring Lc -41, the weakest text pair in the system (#372).
  */
 
-import type { Delta, DeltaGround, Emphasis, FilledIntent, Hue, HueRef, Intent, TextTone } from '../lib/theme';
+import type { Delta, DeltaGround, Emphasis, FilledIntent, Hue, Intent, Syntax, SyntaxHueRef, TextTone } from '../lib/theme';
 import type { LevelDefinition, ThemeLevel } from './levels';
 
 export interface Rgb {
@@ -165,7 +165,7 @@ export const MAXIMUM_NEUTRAL_CHROMA = 0.045;
 export interface HueAgreementCheck {
   readonly level: ThemeLevel;
   readonly role: string;
-  readonly declared: HueRef;
+  readonly declared: SyntaxHueRef;
   readonly value: string;
   /** The Hue's value, or null when the Role is declared `'neutral'`. */
   readonly expected: string | null;
@@ -298,7 +298,7 @@ export function auditHueAgreement(
   for (const level of Object.keys(ladder) as ThemeLevel[]) {
     const def = ladder[level];
 
-    const check = (role: string, value: string, ref: HueRef) => {
+    const check = (role: string, value: string, ref: SyntaxHueRef) => {
       if (ref === 'neutral') {
         const chroma = oklabChroma(value);
         results.push({
@@ -312,7 +312,9 @@ export function auditHueAgreement(
         });
         return;
       }
-      const expected = def.palette[ref];
+      const bright = ref.startsWith('bright.');
+      const hue = (bright ? ref.slice('bright.'.length) : ref) as Hue;
+      const expected = (bright ? def.paletteBright : def.palette)[hue];
       results.push({
         level,
         role,
@@ -332,6 +334,9 @@ export function auditHueAgreement(
     }
     for (const [role, ref] of Object.entries(def.deltaHue)) {
       check(`delta.${role}`, def.delta[role as Delta], ref);
+    }
+    for (const [role, ref] of Object.entries(def.syntaxHue)) {
+      check(`syntax.${role}`, def.syntax[role as Syntax], ref);
     }
   }
 
@@ -413,6 +418,18 @@ export function auditContrast(
       check(`border.default on ${groundName}`, def.border.default, ground, MINIMUM_RATIO.borderDefault);
       check(`border.subtle on ${groundName}`, def.border.subtle, ground, MINIMUM_RATIO.borderSubtle);
     }
+
+    // Code sits on its own ground, on any surface as inline code, and on a diff's tints.
+    const codeGrounds = [
+      ['codeGround', def.codeGround],
+      ...grounds,
+      ['deltaGround.added', def.deltaGround.added],
+      ['deltaGround.removed', def.deltaGround.removed],
+    ] as const;
+    for (const [groundName, ground] of codeGrounds) {
+      for (const [role, value] of Object.entries(def.syntax)) check(`syntax.${role} on ${groundName}`, value, ground, floor.role);
+    }
+    check('text.primary on codeGround', def.text.primary, def.codeGround, floor.role);
 
     // `text.inverse` is what a filled accent button prints in, so it is measured
     // against the accents rather than against a surface.
@@ -639,6 +656,12 @@ export const RESTRAINT = {
   ruleBelowMuted: 0.5,
   /** OKLab distance between any accent and any of success, warning, danger. */
   minimumAccentStatusDistance: 0.1,
+  /**
+   * OKLab distance from `syntax.keyword` to a name (`function`, `type`), as seen
+   * with full colour vision and with either red-green deficiency. They stand
+   * side by side with nothing else to tell them apart; a string has its quotes.
+   */
+  minimumSyntaxDistance: 0.1,
   /** OKLab lightness spread across accents and intents on a dark Level. */
   maximumLightnessSpread: 0.1,
   /** `surface.raised` against `surface.base` on a dark Level, where tone carries elevation. */
@@ -647,7 +670,7 @@ export const RESTRAINT = {
 
 export interface RestraintCheck {
   readonly level: ThemeLevel;
-  readonly rule: 'text ceiling' | 'quiet rules' | 'accent distance' | 'lightness band' | 'shadow direction' | 'elevation step';
+  readonly rule: 'text ceiling' | 'quiet rules' | 'accent distance' | 'syntax distance' | 'lightness band' | 'shadow direction' | 'elevation step';
   readonly detail: string;
   readonly passes: boolean;
 }
@@ -663,6 +686,27 @@ function oklab(hex: string): readonly [number, number, number] {
     1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
     0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
   ];
+}
+
+/** Red-green colour blindness, complete, over linear RGB (Machado, Oliveira and Fernandes, 2009). */
+const VISION = {
+  protanopia: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+  deuteranopia: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]],
+} as const;
+
+/** The colour a reader with this vision sees, as hex. */
+export function simulateVision(hex: string, vision: keyof typeof VISION): string {
+  const { r, g, b } = parseColor(hex);
+  const [lr, lg, lb] = [r, g, b].map((v) => {
+    const c = v / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  const channels = VISION[vision].map(([x, y, z]) => {
+    const v = Math.min(1, Math.max(0, x * lr + y * lg + z * lb));
+    const c = v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055;
+    return Math.round(c * 255).toString(16).padStart(2, '0');
+  });
+  return `#${channels.join('')}`;
 }
 
 /** What a Level may not overdo. See {@link RESTRAINT}. */
@@ -710,6 +754,21 @@ export function auditRestraint(
       rule: 'accent distance',
       detail: `${nearest.pair} are ${nearest.d.toFixed(3)} apart (min ${RESTRAINT.minimumAccentStatusDistance})`,
       passes: nearest.d >= RESTRAINT.minimumAccentStatusDistance,
+    });
+
+    let closest = { d: Number.POSITIVE_INFINITY, pair: '' };
+    for (const name of ['function', 'type'] as const) {
+      for (const vision of ['full colour vision', 'protanopia', 'deuteranopia'] as const) {
+        const see = (hex: string) => (vision === 'full colour vision' ? hex : simulateVision(hex, vision));
+        const d = distance(see(def.syntax.keyword), see(def.syntax[name]));
+        if (d < closest.d) closest = { d, pair: `syntax.keyword and syntax.${name}, with ${vision},` };
+      }
+    }
+    out.push({
+      level,
+      rule: 'syntax distance',
+      detail: `${closest.pair} are ${closest.d.toFixed(3)} apart (min ${RESTRAINT.minimumSyntaxDistance})`,
+      passes: closest.d >= RESTRAINT.minimumSyntaxDistance,
     });
 
     const shadowDarker = relativeLuminance(parseColor(def.shadow)) < relativeLuminance(parseColor(def.surface.raised));

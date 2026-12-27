@@ -22,6 +22,9 @@ export const SLACK_MM = 25;
 /** Index rows per sheet: entries and their letter headings, over four columns. The strict overflow check fails the build if the rows stop fitting. */
 export const INDEX_ROWS = 168;
 
+/** Sheets before the first plate: the contents, then the typefaces (compendium.faces.tsx). */
+export const FRONT_SHEETS = 2;
+
 export interface Packable {
   /** Unique per block: the component, or `component#rung` for a plate split across sheets. */
   key: string;
@@ -45,7 +48,7 @@ export type IndexRow<P extends Packable> = { kind: 'letter'; letter: string } | 
 export interface Pagination<P extends Packable> {
   /** The groups in document order. Always sheet 1. */
   contents: ContentsEntry<P>[];
-  /** Plate sheets, from sheet 2, each in registry order. */
+  /** Plate sheets, after FRONT_SHEETS, each in registry order. */
   sheets: P[][];
   /** Every plate from A to Z under its letter, per sheet. These sheets come last. */
   index: IndexRow<P>[][];
@@ -94,7 +97,7 @@ export function paginate<P extends Packable>(plates: readonly P[]): Pagination<P
   const sheets: P[][] = packed.map((s) => s.items.sort((a, b) => a.at - b.at).flatMap((u) => u.blocks));
 
   const pageOf = new Map<string, number>();
-  sheets.forEach((s, i) => s.forEach((p) => pageOf.set(p.key, 2 + i)));
+  sheets.forEach((s, i) => s.forEach((p) => pageOf.set(p.key, FRONT_SHEETS + 1 + i)));
 
   const contents: ContentsEntry<P>[] = [];
   for (const plate of sheets.flat()) {
@@ -116,5 +119,5 @@ export function paginate<P extends Packable>(plates: readonly P[]): Pagination<P
   const index: IndexRow<P>[][] = [];
   for (let i = 0; i < rows.length; i += INDEX_ROWS) index.push(rows.slice(i, i + INDEX_ROWS));
 
-  return { contents, index, sheets, pageOf, total: 1 + sheets.length + index.length };
+  return { contents, index, sheets, pageOf, total: FRONT_SHEETS + sheets.length + index.length };
 }
