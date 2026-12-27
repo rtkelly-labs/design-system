@@ -316,6 +316,9 @@ jobs:
           git checkout --quiet --orphan "evidence-${PR_NUMBER}"
           git rm -rq --cached . && git clean -fdxq
           cp -R "${RUNNER_TEMP}/evidence/." .
+          # Vercel reads its config from the commit that was pushed. Without one here it
+          # deploys the pictures, once per push, out of the quota production builds need.
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json
           git add -A
           git commit -qm "evidence: PR #${PR_NUMBER}"
           git push --force --quiet origin "HEAD:refs/heads/evidence/pr-${PR_NUMBER}"
