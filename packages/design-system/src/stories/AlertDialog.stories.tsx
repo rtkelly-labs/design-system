@@ -20,10 +20,10 @@ type Story = StoryObj<typeof AlertDialog>;
  */
 export const Destructive: Story = {
   args: {
-    isOpen: true,
+    open: true,
     title: 'Delete domain',
     confirmLabel: 'Delete',
-    onClose: () => {},
+    onOpenChange: () => {},
     onConfirm: () => {},
     children: 'Removing this domain unhosts the site immediately. There is no undo.',
   },
@@ -32,11 +32,11 @@ export const Destructive: Story = {
 /** The labels are the answer, so they are worth writing per question. */
 export const CustomLabels: Story = {
   args: {
-    isOpen: true,
+    open: true,
     title: 'Discard draft',
     confirmLabel: 'Discard',
     cancelLabel: 'Keep editing',
-    onClose: () => {},
+    onOpenChange: () => {},
     onConfirm: () => {},
     children: 'This draft has unsaved changes. Discarding returns to the last saved version.',
   },
@@ -65,8 +65,8 @@ function StackedExample() {
         Delete domain
       </Button>
       <AlertDialog
-        isOpen={confirming}
-        onClose={() => setConfirming(false)}
+        open={confirming}
+        onOpenChange={setConfirming}
         onConfirm={() => setConfirming(false)}
         title="Delete domain"
         confirmLabel="Delete"

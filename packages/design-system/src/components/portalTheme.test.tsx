@@ -53,8 +53,8 @@ describe('portalled overlays keep a scoped Level', () => {
       'AlertDialog',
       <AlertDialog
         key="a"
-        isOpen
-        onClose={vi.fn()}
+        open
+        onOpenChange={vi.fn()}
         onConfirm={vi.fn()}
         title="Delete domain"
         confirmLabel="Delete"

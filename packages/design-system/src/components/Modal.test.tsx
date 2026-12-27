@@ -187,8 +187,8 @@ describe('Modal and AlertDialog stacking', () => {
       <Modal open onOpenChange={onOuterOpenChange} title="Settings">
         <Button onClick={() => setConfirming(true)}>Delete account</Button>
         <AlertDialog
-          isOpen={confirming}
-          onClose={() => setConfirming(false)}
+          open={confirming}
+          onOpenChange={setConfirming}
           onConfirm={() => setConfirming(false)}
           title="Delete account"
           confirmLabel="Delete"
