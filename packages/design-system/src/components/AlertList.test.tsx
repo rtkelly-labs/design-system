@@ -78,9 +78,18 @@ describe('AlertList', () => {
     fireEvent.click(pending);
     expect(onChange).toHaveBeenCalledWith(['pending']);
     expect(pending.getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByRole('status').textContent).toContain('No alerts firing.');
+    expect(screen.getByRole('status').textContent).toBe('No alerts match this filter.');
     fireEvent.click(pending);
     expect(screen.getAllByRole('listitem')).toHaveLength(4);
+  });
+
+  it('reserves the all-clear for an empty list and honours a custom message in either case', () => {
+    const { rerender } = render(<AlertList alerts={[]} now={now} />);
+    expect(screen.getByRole('status').textContent).toContain('No alerts firing.');
+    for (const stateFilter of [[], ['pending']] as const) {
+      rerender(<AlertList alerts={[]} now={now} stateFilter={stateFilter} emptyMessage="Nothing here" />);
+      expect(screen.getByRole('status').textContent).toContain('Nothing here');
+    }
   });
 
   it('selects with click and Enter, and roves focus with arrows, Home and End', () => {
