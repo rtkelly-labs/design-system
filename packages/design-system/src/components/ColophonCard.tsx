@@ -37,14 +37,14 @@ const ICON_MAP = {
  *
  * Implements a literary and technical signoff block placed at the end of essays
  * and articles. Features a prominent section mark (§), monospace bio block,
- * and brutalist action chips with hover lift.
+ * and action chips with hover lift.
  *
  * @example
  * ```tsx
  * <ColophonCard
  *   authorName="RYAN KELLY"
  *   authorRole="STAFF ENGINEER"
- *   bio="Distributed systems engineer building retro-brutalist tooling."
+ *   bio="Distributed systems engineer building tooling."
  *   links={[{ label: 'GitHub', href: 'https://github.com/rtkelly13', icon: 'code' }]}
  * />
  * ```
@@ -54,7 +54,7 @@ export const ColophonCard = forwardRef<HTMLElement, ColophonCardProps>(
     {
       authorName = 'Ryan Kelly',
       authorRole = 'STAFF ENGINEER // DISTRIBUTED SYSTEMS & TOOLING',
-      bio = 'I build high-throughput data engines, compiler extensions, and retro-brutalist developer tooling.',
+      bio = 'I build high-throughput data engines, compiler extensions, and developer tooling.',
       sectionMarker = '§',
       links = [
         { label: 'GitHub', href: 'https://github.com/rtkelly13', icon: 'code' },
@@ -72,7 +72,7 @@ export const ColophonCard = forwardRef<HTMLElement, ColophonCardProps>(
         ref={ref}
         data-slot="colophon-card"
         className={cn(
-          'border-2 border-edge-default strong:border-edge-strong bg-surface-base font-sans text-content-primary p-6 strong:shadow-hard-md relative overflow-hidden',
+          'border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base font-sans text-content-primary p-6 strong:shadow-hard-md relative overflow-hidden',
           className,
         )}
         {...props}

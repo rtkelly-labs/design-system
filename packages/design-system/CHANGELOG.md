@@ -25,6 +25,8 @@ in [`docs/adr/`](./docs/adr/).
 - `title` defaults to `Latest`. The tape no longer draws `>` or `/`, so write items in sentence case.
 - `endAddon` is not drawn where the tape is under 56rem wide.
 
+**Every quiet frame is 1px, and small prose is in Barlow.** `StatCard`, `RunTree`, `AlertList`, `ColophonCard`, `TrackCard`, `BarChart`, `IncidentTimeline`, `VerdictBand`, `MetadataGrid`, `ReportDocument`, `ServiceMap`, `TraceViewer`, `LogViewer`, `ToolCall`, `EmptyState`, `NoteBlock`, `ExperimentsView`, `ObservabilityConsole`, `TLDR`, `CodeBlock` and `Prose` tables drew a 2px frame at the default weight; those with a strong drawing keep 2px there. `Card` and `NoteBlock` body text leaves mono, and `Prose` table headers are no longer upper-case or in the accent. Nothing to do unless you compare screenshots; each boxed component is 2px smaller in both directions.
+
 **The focus ring's colour is a setting.** Set `--ds-focus-color` on an element or a container; unset, it is `accent.primary` as before. `ErrorSummary` uses it: a focused summary has one red edge, not a blue ring round a red border. Nothing to do.
 
 **Code has its own colours.** `syntax` (`keyword`, `string`, `constant`, `function`, `type`, `comment`, `punctuation`) and `codeGround` are new: `--ds-syntax-*`, `--ds-code-ground`, `text-syntax-*` and `bg-code-ground`. Point your highlighter's theme at them instead of at `accent` and `intent`. `CodeBlock` draws on `codeGround`, which is recessed on `midnight` and white on `sketch`. A `LevelDefinition` of your own needs `syntax`, `syntaxHue` and `codeGround`.
