@@ -50,11 +50,9 @@ const KNOWN_GAPS: Record<string, Rule[]> = {
   DesignSandbox: CLOSED,
   ExperimentsView: CLOSED,
   LoremIpsumPost: CLOSED,
-  NoteBlock: CLOSED,
   SaasLandingPage: CLOSED,
   Slide: CLOSED,
   SlideDeck: CLOSED,
-  TLDR: CLOSED,
 
   Breadcrumbs: CLASS_ONLY,
   CodeTabs: CLASS_ONLY,
@@ -65,7 +63,6 @@ const KNOWN_GAPS: Record<string, Rule[]> = {
   DocsSidebar: CLASS_ONLY,
   PageHeader: CLASS_ONLY,
   SectionContainer: CLASS_ONLY,
-  StatCard: CLASS_ONLY,
   TableOfContents: CLASS_ONLY,
 
   Tag: ['props', 'style'],
