@@ -53,6 +53,20 @@ describe('vercel.json', () => {
   });
 });
 
+// An orphan branch does not inherit the root `vercel.json`, so its `"**": false` does
+// not reach the picture branches: they were deployed on every push until the workflow
+// wrote a config of its own into them.
+describe('the evidence branches', () => {
+  it('carry a vercel.json that switches deployment off, committed with the pictures', () => {
+    const workflow = readFileSync(path.join(ROOT, '.github/workflows/pr-evidence.yml'), 'utf8');
+    const push = workflow.slice(workflow.indexOf('- name: Push Images'), workflow.indexOf('- name: Comment'));
+    const written = push.match(/echo '(.+)' > vercel\.json/);
+    expect(JSON.parse(written?.[1] ?? 'null')).toEqual({ git: { deploymentEnabled: false } });
+    expect(push.indexOf('git clean')).toBeLessThan(written.index);
+    expect(written.index).toBeLessThan(push.indexOf('git add -A'));
+  });
+});
+
 // The deployment is Storybook at `/` and the applied site under `/site`,
 // assembled by `scripts/assemble-deploy.mjs` (docs/hosting.md, "The applied
 // site, embedded"). The header rules are read through the same matcher the

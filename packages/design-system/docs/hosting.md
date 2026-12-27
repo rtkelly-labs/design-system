@@ -159,6 +159,14 @@ latest Ready production build matches `origin/main`.
 release train and daily. That turns silence into a red mark someone owns, and catches a stuck
 deploy within one train instead of thirty merges.
 
+**A branch with no `vercel.json` is not gated.** Vercel reads the config from the commit that
+was pushed, so `"**": false` covers only branches that carry this repository's files. The
+`evidence/pr-<n>` branches are orphans holding nothing but pictures, and Vercel deployed every
+push to them: about 135 in one day in December, which used up the account's limit and left
+production unable to build. `pr-evidence.yml` now writes a `vercel.json` with
+`deploymentEnabled: false` into each one. Any other workflow that pushes an orphan branch has to
+do the same.
+
 ### The production domain tracks `production`, and the release train moves it
 
 The table above said `main` until 21 September. It was wrong, and the correction has two
