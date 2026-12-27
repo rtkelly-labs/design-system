@@ -22,7 +22,7 @@ export const Default: Story = {
     <ButtonGroup aria-label="Draft actions">
       <Button>Cancel</Button>
       <Button variant="secondary">Save draft</Button>
-      <Button variant="primary" bracketed>
+      <Button variant="primary">
         Publish
       </Button>
     </ButtonGroup>
@@ -39,7 +39,7 @@ export const DangerBesideQuiet: Story = {
   render: () => (
     <ButtonGroup aria-label="Delete project">
       <Button>Cancel</Button>
-      <Button variant="danger" bracketed>
+      <Button variant="danger">
         Delete project
       </Button>
     </ButtonGroup>
