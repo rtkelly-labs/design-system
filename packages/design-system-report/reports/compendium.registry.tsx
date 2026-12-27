@@ -342,9 +342,9 @@ export const PLATES: readonly PlateSpec[] = [
             <TableCaption>Edge clusters, last 5 minutes</TableCaption>
             <TableHeader>
               <TableRow>
-                <TableHead>[ CLUSTER ]</TableHead>
-                <TableHead>[ REQUESTS ]</TableHead>
-                <TableHead>[ P95 ]</TableHead>
+                <TableHead>Cluster</TableHead>
+                <TableHead>Requests</TableHead>
+                <TableHead>p95</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

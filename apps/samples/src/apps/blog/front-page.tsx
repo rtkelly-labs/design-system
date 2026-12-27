@@ -43,7 +43,7 @@ export default function BlogFrontPage() {
           </h1>
         )}
       >
-        <p className="m-0 font-mono text-base font-bold text-accent-primary sm:text-lg">&gt; full_stack_engineer.exe</p>
+        <p className="m-0 font-mono text-base font-bold text-accent-primary sm:text-lg">full_stack_engineer.exe</p>
       </Horizon>
 
       <section aria-labelledby="posts-title" className="px-6 py-12 lg:px-24 lg:py-16">

@@ -96,7 +96,7 @@ export function AccountSettingsPage({
             in cancels the deletion.
           </p>
           <p role="status" className="font-mono text-sm font-bold text-intent-warning">
-            {scheduled ? '> Deletion scheduled for 14 days from now.' : ''}
+            {scheduled ? 'Deletion scheduled for 14 days from now.' : ''}
           </p>
           {/*
             One button, relabelled, rather than one swapped for another. The
@@ -117,8 +117,8 @@ export function AccountSettingsPage({
         </section>
 
         <AlertDialog
-          isOpen={confirming}
-          onClose={() => setConfirming(false)}
+          open={confirming}
+          onOpenChange={setConfirming}
           onConfirm={confirmDelete}
           title="Delete account"
           confirmLabel="Delete account"
