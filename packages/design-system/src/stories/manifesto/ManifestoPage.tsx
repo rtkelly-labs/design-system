@@ -24,7 +24,7 @@ export function Inline({ text }: { text: string }) {
   );
 }
 
-/** What a belief says: its paragraph, and its list where it has one. */
+/** What a belief says: its paragraphs, and its list where it has one. */
 export function BeliefText({ belief, className }: { belief: Belief; className: string }) {
   return (
     <>
@@ -41,11 +41,11 @@ export function BeliefText({ belief, className }: { belief: Belief; className: s
           ))}
         </ol>
       ) : null}
-      {belief.close ? (
-        <p className={className}>
-          <Inline text={belief.close} />
+      {belief.rest?.map((text) => (
+        <p key={text} className={className}>
+          <Inline text={text} />
         </p>
-      ) : null}
+      ))}
     </>
   );
 }
