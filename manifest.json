@@ -1,0 +1,13 @@
+{
+  "pr": "624",
+  "head": "e4982c3b77823f862d85459784549f76751dbfdc",
+  "base": "6d0fe80e8f73cce8c663c53b79825b0e7494f10f",
+  "baseRef": "rtkelly13/typed-decoration",
+  "status": "rendered",
+  "total": 286,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
