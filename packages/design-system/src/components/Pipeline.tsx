@@ -2,7 +2,7 @@
 
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { Check, X } from 'lucide-react';
-import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import {
   PIPELINE_MAX_ACROSS,
   PIPELINE_MAX_LANES,
@@ -123,12 +123,12 @@ const pipeline = recipe({
       near: {
         root: '@container/pipeline w-full',
         list: '@[36rem]/pipeline:flex-row',
-        stage: '@[36rem]/pipeline:flex @[36rem]/pipeline:min-w-0 @[36rem]/pipeline:flex-1 @[36rem]/pipeline:basis-0 @[36rem]/pipeline:flex-col @[36rem]/pipeline:gap-y-2',
+        stage: '@[36rem]/pipeline:flex @[36rem]/pipeline:min-w-0 @[36rem]/pipeline:grow-(--pipeline-room) @[36rem]/pipeline:basis-0 @[36rem]/pipeline:flex-col @[36rem]/pipeline:gap-y-2',
         rail: '@[36rem]/pipeline:w-full @[36rem]/pipeline:flex-row',
         line: '@[36rem]/pipeline:h-0 @[36rem]/pipeline:w-auto @[36rem]/pipeline:border-t-4 @[36rem]/pipeline:border-l-0',
         body: '@[36rem]/pipeline:pr-4 @[36rem]/pipeline:pb-0',
         detail: '@[36rem]/pipeline:ml-0',
-        fork: '@[36rem]/pipeline:flex @[36rem]/pipeline:min-w-0 @[36rem]/pipeline:basis-29 @[36rem]/pipeline:[container-type:normal]',
+        fork: '@[36rem]/pipeline:flex @[36rem]/pipeline:min-w-0 @[36rem]/pipeline:grow-(--pipeline-room) @[36rem]/pipeline:basis-29 @[36rem]/pipeline:[container-type:normal]',
         forkBody: '@[36rem]/pipeline:flex @[36rem]/pipeline:min-w-0 @[36rem]/pipeline:flex-1',
         forkGutter: '@[36rem]/pipeline:hidden',
         lanes: '@[36rem]/pipeline:flex-1',
@@ -148,12 +148,12 @@ const pipeline = recipe({
       far: {
         root: '@container/pipeline w-full',
         list: '@[60rem]/pipeline:flex-row',
-        stage: '@[60rem]/pipeline:flex @[60rem]/pipeline:min-w-0 @[60rem]/pipeline:flex-1 @[60rem]/pipeline:basis-0 @[60rem]/pipeline:flex-col @[60rem]/pipeline:gap-y-2',
+        stage: '@[60rem]/pipeline:flex @[60rem]/pipeline:min-w-0 @[60rem]/pipeline:grow-(--pipeline-room) @[60rem]/pipeline:basis-0 @[60rem]/pipeline:flex-col @[60rem]/pipeline:gap-y-2',
         rail: '@[60rem]/pipeline:w-full @[60rem]/pipeline:flex-row',
         line: '@[60rem]/pipeline:h-0 @[60rem]/pipeline:w-auto @[60rem]/pipeline:border-t-4 @[60rem]/pipeline:border-l-0',
         body: '@[60rem]/pipeline:pr-4 @[60rem]/pipeline:pb-0',
         detail: '@[60rem]/pipeline:ml-0',
-        fork: '@[60rem]/pipeline:flex @[60rem]/pipeline:min-w-0 @[60rem]/pipeline:basis-29 @[60rem]/pipeline:[container-type:normal]',
+        fork: '@[60rem]/pipeline:flex @[60rem]/pipeline:min-w-0 @[60rem]/pipeline:grow-(--pipeline-room) @[60rem]/pipeline:basis-29 @[60rem]/pipeline:[container-type:normal]',
         forkBody: '@[60rem]/pipeline:flex @[60rem]/pipeline:min-w-0 @[60rem]/pipeline:flex-1',
         forkGutter: '@[60rem]/pipeline:hidden',
         lanes: '@[60rem]/pipeline:flex-1',
@@ -176,6 +176,9 @@ const pipeline = recipe({
 
 type Styles = ReturnType<typeof pipeline>;
 type Across = 'near' | 'far';
+
+/** A part's share of the length. A variable, so that only a pipeline lying down reads it. */
+const roomStyle = (stops: number | undefined) => ({ '--pipeline-room': stops }) as CSSProperties;
 
 function Marker({ state, dense, styles }: { state: PipelineState; dense: boolean; styles: Styles }) {
   return (
@@ -285,7 +288,7 @@ function Stage({ stage, line, room, end, spread, stepLimit, dense, styles }: {
 }) {
   const more = stage.content !== undefined || Boolean(stage.steps?.length);
   return (
-    <li data-slot="pipeline-stage" data-state={stage.state} className={styles.stage({ class: end ? 'flex-1' : undefined })} style={{ flexGrow: room }}>
+    <li data-slot="pipeline-stage" data-state={stage.state} className={styles.stage({ class: end ? 'flex-1' : undefined })} style={roomStyle(room)}>
       <span aria-hidden="true" className={styles.rail()}>
         <Marker state={stage.state} dense={dense} styles={styles} />
         {line ? <span data-slot="pipeline-line" data-line={line} className={styles.line({ class: cn(LINE[line], end && styles.lastLine({ spread })) })} /> : null}
@@ -314,7 +317,7 @@ function Fork({ fork, arriving, line, stepLimit, dense, across, styles }: { fork
   const stops = itemStops(fork, !dense);
   const joins = line !== undefined && (spread || across);
   return (
-    <li data-slot="pipeline-fork" data-state={itemState(fork)} className={styles.fork()} style={{ flexGrow: stops }}>
+    <li data-slot="pipeline-fork" data-state={itemState(fork)} className={styles.fork()} style={roomStyle(stops)}>
       <span aria-hidden="true" className={styles.drop({ spread })}>
         <span className={styles.line({ class: LINE[arriving] })} />
       </span>
