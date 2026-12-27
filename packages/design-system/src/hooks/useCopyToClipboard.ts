@@ -24,21 +24,32 @@ export function useCopyToClipboard(resetAfter = 2000): UseCopyToClipboardResult 
   const [copied, setCopied] = useState(false);
   const [failed, setFailed] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** The latest press. Unmounting counts as one, so a clipboard that answers late is ignored. */
+  const attempt = useRef(0);
 
   useEffect(() => {
     return () => {
+      attempt.current += 1;
       if (timer.current) clearTimeout(timer.current);
     };
   }, []);
 
   const copy = useCallback(
     async (value: string): Promise<boolean> => {
+      const mine = ++attempt.current;
+
+      // Back to nothing first: a status that says the same thing twice is only
+      // announced once, so a second press would be silent.
+      if (timer.current) clearTimeout(timer.current);
+      setCopied(false);
+      setFailed(false);
+
       const ok = await writeToClipboard(value);
+      if (mine !== attempt.current) return ok;
 
       setCopied(ok);
       setFailed(!ok);
 
-      if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => {
         setCopied(false);
         setFailed(false);

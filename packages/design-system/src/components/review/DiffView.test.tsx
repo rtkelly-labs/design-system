@@ -20,9 +20,25 @@ describe('DiffView', () => {
     const { container } = render(<DiffView path="a.txt" hunks={HUNKS} defaultOpen />);
     const removed = container.querySelector('tr[data-kind="removed"]')!;
     expect(removed.className).toContain('bg-delta-ground-removed');
-    expect([...removed.querySelectorAll('td')].map((td) => td.textContent)).toEqual(['8', '', '−removed', 'old total']);
+    expect([...removed.querySelectorAll('td')].map((td) => td.textContent)).toEqual(['baseline line 8', '', '−removed', 'old total']);
     const added = container.querySelector('tr[data-kind="added"]')!;
     expect(added.querySelector('td:nth-child(3)')!.className).toContain('text-delta-added');
+  });
+
+  it('says which side each line number is from', () => {
+    const { container } = render(<DiffView path="a.txt" hunks={HUNKS} defaultOpen />);
+    const context = container.querySelector('tr[data-kind="context"]')!;
+    expect([...context.querySelectorAll('td')].slice(0, 2).map((td) => td.textContent)).toEqual(['baseline line 7', 'candidate line 7']);
+  });
+
+  it('makes the hunk header a header, with no hidden cell or column name to misplace it', () => {
+    const { container } = render(<DiffView path="a.txt" hunks={HUNKS} defaultOpen />);
+    const header = screen.getByRole('rowheader', { name: '@@ -7,3 +7,3 @@' });
+    expect(header.getAttribute('scope')).toBe('rowgroup');
+    expect(header.previousElementSibling!.textContent).toBe('hunk');
+    expect(container.querySelector('td[aria-hidden], th[aria-hidden]')).toBeNull();
+    expect(screen.queryAllByRole('columnheader')).toEqual([]);
+    for (const row of container.querySelectorAll('tr')) expect([...row.cells].reduce((n, cell) => n + cell.colSpan, 0)).toBe(4);
   });
 
   it('renders as a plain section when not collapsible', () => {
