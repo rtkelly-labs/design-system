@@ -62,7 +62,6 @@ const KNOWN_GAPS: Record<string, Rule[]> = {
   DocsLayout: CLASS_ONLY,
   DocsSidebar: CLASS_ONLY,
   PageHeader: CLASS_ONLY,
-  SectionContainer: CLASS_ONLY,
   TableOfContents: CLASS_ONLY,
 
   Tag: ['props', 'style'],
