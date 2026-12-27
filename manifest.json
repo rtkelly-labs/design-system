@@ -1,0 +1,13 @@
+{
+  "pr": "574",
+  "head": "b634c615e220dc78a16830e2b2a09d452bca35e9",
+  "base": "f142ea6cb57f1bf9597989707f97c34f96b7dd9a",
+  "baseRef": "rtkelly13/diff-comment-column",
+  "status": "rendered",
+  "total": 269,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
