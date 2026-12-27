@@ -191,7 +191,7 @@ all of it and costs the agent less code than the HTML would.
 
 ### The compendium: every component, as a golden artifact
 
-`reports/compendium.tsx` is a repo-local report. It opens with the tour (`compendium.tour.ts`), the same
+`reports/compendium.tsx` is a repo-local report. After its contents comes the tour (`compendium.tour.ts`), the same
 chapters as Storybook's `Guides/Tour`, then an index and one plate per component, packed several to an A4
 sheet, each shown on the `sketch` and `midnight` rungs (page-scale templates on `sketch` only, or one
 rung per sheet when a pair is too tall). The self-contained HTML is the golden artifact; the PDF is its human
