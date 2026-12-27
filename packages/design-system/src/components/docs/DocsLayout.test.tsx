@@ -1,44 +1,164 @@
-import { fireEvent, render } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { useState } from 'react';
+import type { ReactNode } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DocsLayout } from './DocsLayout';
+import { DocsSidebar } from './DocsSidebar';
+
+function Page({ onClose, sidebar = <a id="start" href="/start">Getting started</a> }: { onClose?: () => void; sidebar?: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <DocsLayout
+      header={
+        <button type="button" onClick={() => setOpen(true)}>
+          Open navigation
+        </button>
+      }
+      sidebar={sidebar}
+      sidebarOpen={open}
+      onCloseSidebar={() => {
+        onClose?.();
+        setOpen(false);
+      }}
+    >
+      <p>Content</p>
+    </DocsLayout>
+  );
+}
+
+// jsdom ships no `matchMedia`, so without this the layout reads as narrow.
+function mockWidth(wide: boolean) {
+  const listeners = new Set<() => void>();
+  let matches = wide;
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    writable: true,
+    value: () => ({
+      get matches() {
+        return matches;
+      },
+      addEventListener: (_: string, fn: () => void) => listeners.add(fn),
+      removeEventListener: (_: string, fn: () => void) => listeners.delete(fn),
+    }),
+  });
+  return (next: boolean) => {
+    matches = next;
+    act(() => listeners.forEach((fn) => fn()));
+  };
+}
+
+async function openDrawer() {
+  const toggle = screen.getByRole('button', { name: 'Open navigation' });
+  toggle.focus();
+  fireEvent.click(toggle);
+  return { toggle, drawer: await screen.findByRole('dialog', { name: 'Navigation' }) };
+}
 
 describe('DocsLayout', () => {
-  it('hands Escape to the drawer while the drawer is open', () => {
-    const onCloseSidebar = vi.fn();
-    render(
-      <DocsLayout sidebar={<nav>NAV</nav>} sidebarOpen={true} onCloseSidebar={onCloseSidebar}>
-        <p>CONTENT</p>
-      </DocsLayout>,
-    );
+  afterEach(() => {
+    delete (window as { matchMedia?: unknown }).matchMedia;
+  });
 
-    fireEvent.keyDown(document.body, { key: 'Escape' });
-    expect(onCloseSidebar).toHaveBeenCalledTimes(1);
+  it('opens the sidebar in a drawer that takes focus and hides the page behind (issue 309)', async () => {
+    render(<Page />);
+    const { toggle, drawer } = await openDrawer();
+
+    await waitFor(() => expect(drawer.contains(document.activeElement)).toBe(true));
+    expect(within(drawer).getByRole('link', { name: 'Getting started' })).toBeTruthy();
+    expect(toggle.closest('[aria-hidden="true"]')).not.toBeNull();
+  });
+
+  it('closes on Escape and gives focus back to what opened it', async () => {
+    const onClose = vi.fn();
+    render(<Page onClose={onClose} />);
+    const { toggle, drawer } = await openDrawer();
+    await waitFor(() => expect(drawer.contains(document.activeElement)).toBe(true));
+
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(toggle));
   });
 
   it('does not claim Escape while the drawer is closed', () => {
-    const onCloseSidebar = vi.fn();
-    render(
-      <DocsLayout sidebar={<nav>NAV</nav>} sidebarOpen={false} onCloseSidebar={onCloseSidebar}>
-        <p>CONTENT</p>
-      </DocsLayout>,
-    );
+    const onClose = vi.fn();
+    render(<Page onClose={onClose} />);
 
     fireEvent.keyDown(document.body, { key: 'Escape' });
-    expect(onCloseSidebar).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('hides the closed drawer below lg so its links leave the tab order (issue 309)', () => {
-    const { container, rerender } = render(
-      <DocsLayout sidebar={<a href="/x">Getting started</a>}>Body</DocsLayout>,
-    );
-    const aside = container.querySelector('.docs-layout-sidebar');
-    expect(aside?.className).toContain('max-lg:invisible');
+  it('takes the rail out of the page below lg, so its links leave the tab order', () => {
+    const { container } = render(<Page />);
+    expect(container.querySelector('aside')?.className).toContain('max-lg:hidden');
+  });
 
-    rerender(
-      <DocsLayout sidebar={<a href="/x">Getting started</a>} sidebarOpen>
-        Body
-      </DocsLayout>,
-    );
-    expect(aside?.className).not.toContain('max-lg:invisible');
+  it('has one copy of the sidebar, in the drawer while it is there and in the rail otherwise', async () => {
+    const { container } = render(<Page />);
+    const copies = () => document.querySelectorAll('#start');
+    const rail = container.querySelector('aside')!;
+    expect(rail.contains(copies()[0]!)).toBe(true);
+
+    const counts: number[] = [];
+    const observer = new MutationObserver(() => counts.push(copies().length));
+    observer.observe(document.body, { childList: true, subtree: true });
+    const { drawer } = await openDrawer();
+    expect(copies()).toHaveLength(1);
+    expect(drawer.contains(document.getElementById('start'))).toBe(true);
+
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    await waitFor(() => expect(rail.contains(document.getElementById('start'))).toBe(true));
+    observer.disconnect();
+    expect(Math.max(...counts)).toBe(1);
+  });
+
+  it('keeps the sections a reader closed in the drawer', async () => {
+    render(<Page sidebar={<DocsSidebar nav={[{ label: 'Guides', items: [{ label: 'Theming', href: '/theming' }] }]} />} />);
+    const first = await openDrawer();
+    fireEvent.click(within(first.drawer).getByRole('button', { name: 'Collapse Guides' }));
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+    const { drawer } = await openDrawer();
+    expect(within(drawer).getByRole('button', { name: 'Expand Guides' })).toBeTruthy();
+  });
+
+  // In px the grid and the rail disagree when the reader's text size isn't 16px,
+  // and the article lands in the sidebar's narrow column.
+  it('switches its columns at the widths the rail is hidden at, in rem', () => {
+    const css = readFileSync(path.resolve('src/prose.css'), 'utf8');
+    const queries = [...css.matchAll(/@media (\([^{]*?\)) \{([\s\S]*?)\n\}/g)]
+      .filter(([, , body]) => /\.docs-(layout-|header-sidebar-toggle|header-nav)/.test(body!))
+      .map(([, query]) => query);
+
+    expect(queries).toEqual([
+      '(width >= 64rem)',
+      '(width >= 80rem)',
+      '(width < 80rem)',
+      '(width >= 64rem)',
+      '(width < 64rem)',
+    ]);
+  });
+
+  it('opens no drawer at lg, and closes an open one as the viewport widens', async () => {
+    const setWide = mockWidth(false);
+    const onClose = vi.fn();
+    render(<Page onClose={onClose} />);
+    await openDrawer();
+
+    setWide(true);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('puts a skip link to the content before the header', () => {
+    const { container } = render(<Page />);
+    const first = container.querySelector('a, button');
+
+    expect(first?.textContent).toBe('Skip to content');
+    expect(container.querySelector(first!.getAttribute('href')!)?.tagName).toBe('MAIN');
   });
 });
