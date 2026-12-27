@@ -29,6 +29,16 @@ describe('Switch', () => {
     expect(control().getAttribute('aria-checked')).toBe('true');
   });
 
+  // jsdom cannot emulate forced colours; `tests/visual.spec.ts` measures the drawing.
+  it('names system colours for on and off, because forced colours drop every other fill', () => {
+    const { container } = render(<Switch label="Send telemetry" />);
+
+    expect(control().className).toContain('forced-colors:data-[checked]:bg-[Highlight]');
+    const thumb = container.querySelector('[data-slot="switch-thumb"]')?.className;
+    expect(thumb).toContain('forced-colors:bg-[CanvasText]');
+    expect(thumb).toContain('forced-colors:data-[checked]:bg-[HighlightText]');
+  });
+
   it('toggles on Space', () => {
     render(<Switch label="Send telemetry" />);
 

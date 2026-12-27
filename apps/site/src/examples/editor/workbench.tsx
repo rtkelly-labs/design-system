@@ -220,7 +220,7 @@ function EditorPane({ file, wrap, findOn }: { file: 'paginate.ts' | 'math.ts'; w
   const current = file === 'paginate.ts' ? 13 : 3;
 
   return (
-    <div className="flex min-h-0 flex-1 bg-surface-sunken print:block">
+    <div className="flex min-h-0 flex-1 bg-code-ground print:block">
       <div
         role="region"
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be focusable (axe scrollable-region-focusable)
@@ -243,7 +243,7 @@ function EditorPane({ file, wrap, findOn }: { file: 'paginate.ts' | 'math.ts'; w
 
 function DiffPane() {
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-auto bg-surface-sunken">
+    <div className="flex min-h-0 flex-1 flex-col overflow-auto bg-code-ground">
       <div
         role="region"
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be focusable (axe scrollable-region-focusable)
@@ -412,7 +412,7 @@ function AnsiStrip({ polarity }: { polarity: 'dark' | 'light' }) {
 
 /* ── command palette ─────────────────────────────────────────────────────── */
 
-function CommandPalette({ isOpen, onClose, onRun }: { isOpen: boolean; onClose: () => void; onRun: (c: Command) => void }) {
+function CommandPalette({ open, onOpenChange, onRun }: { open: boolean; onOpenChange: (open: boolean) => void; onRun: (c: Command) => void }) {
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
   const listId = useId();
@@ -432,12 +432,12 @@ function CommandPalette({ isOpen, onClose, onRun }: { isOpen: boolean; onClose: 
     } else if (e.key === 'Enter' && results[safeIndex]) {
       e.preventDefault();
       onRun(results[safeIndex]!);
-      onClose();
+      onOpenChange(false);
     }
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Command palette">
+    <Modal open={open} onOpenChange={onOpenChange} title="Command palette">
       <input
         // eslint-disable-next-line jsx-a11y/no-autofocus -- Modal has no initialFocus prop (gap); without this, focus lands on the dialog and typing goes nowhere
         autoFocus
@@ -446,7 +446,7 @@ function CommandPalette({ isOpen, onClose, onRun }: { isOpen: boolean; onClose: 
         aria-controls={listId}
         aria-activedescendant={results[safeIndex] ? `${listId}-${results[safeIndex]!.id}` : undefined}
         aria-label="Type a command"
-        placeholder="> type a command"
+        placeholder="Type a command"
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
@@ -467,7 +467,7 @@ function CommandPalette({ isOpen, onClose, onRun }: { isOpen: boolean; onClose: 
             onMouseEnter={() => setIndex(i)}
             onClick={() => {
               onRun(c);
-              onClose();
+              onOpenChange(false);
             }}
             className={`flex cursor-pointer items-center justify-between gap-3 px-3 py-2 ${i === safeIndex ? 'bg-accent-primary text-content-inverse' : ''}`}
           >
@@ -623,7 +623,7 @@ export default function EditorWorkbench() {
         <aside aria-label="Side bar" className="hidden w-60 shrink-0 flex-col border-r-2 border-edge-default bg-surface-base md:flex print:hidden">
           {sidebar}
         </aside>
-        <Drawer isOpen={drawerOpen} onClose={() => setDrawerOpen(false)} title="Explorer" placement="left">
+        <Drawer open={drawerOpen} onOpenChange={setDrawerOpen} title="Explorer" placement="left">
           {sidebar}
         </Drawer>
 
@@ -746,7 +746,7 @@ export default function EditorWorkbench() {
         <span>TypeScript</span>
       </footer>
 
-      <CommandPalette isOpen={paletteOpen} onClose={() => setPaletteOpen(false)} onRun={run} />
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} onRun={run} />
     </div>
   );
 }

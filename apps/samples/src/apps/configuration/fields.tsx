@@ -83,7 +83,7 @@ export function PresetField({
         </div>
       </div>
       <p id={message} className={cn('m-0 font-mono text-xs', error ? 'font-bold text-intent-danger' : 'text-content-muted')}>
-        &gt; {error ?? helperText}
+        {error ?? helperText}
       </p>
     </div>
   );
@@ -245,7 +245,7 @@ export function VariableRows({
                     <span aria-hidden="true">&times;</span>
                   </button>
                 </div>
-                {error ? <p id={message} className="m-0 py-2 font-mono text-xs font-bold text-intent-danger">&gt; {error}</p> : null}
+                {error ? <p id={message} className="m-0 py-2 font-mono text-xs font-bold text-intent-danger">{error}</p> : null}
               </li>
             );
           })}

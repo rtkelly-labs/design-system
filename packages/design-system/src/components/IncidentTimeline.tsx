@@ -1,6 +1,7 @@
 'use client';
 
 import { forwardRef, useMemo, type HTMLAttributes, type ReactNode } from 'react';
+import { useRoom } from '../hooks/useRoom';
 import { cn, recipe } from '../lib/recipe';
 import { formatRangeDuration, formatTimestamp } from '../lib/timeRange';
 import type { AlertSeverity } from '../lib/severity';
@@ -84,7 +85,7 @@ const incidentTimeline = recipe({
     title: 'mr-auto text-base font-bold',
     summary: 'grid grid-cols-2 gap-px border-2 border-edge-default strong:border-edge-strong bg-edge-default strong:bg-edge-strong sm:grid-cols-5',
     stat: 'flex flex-col gap-0.5 bg-surface-raised px-3 py-2',
-    statLabel: 'text-xs text-content-muted',
+    statLabel: 'text-xs text-content-muted wrap-anywhere',
     statValue: 'font-bold tabular-nums',
     list: 'flex flex-col',
     item: 'grid grid-cols-[minmax(0,9.5rem)_1rem_minmax(0,1fr)] gap-x-3',
@@ -140,11 +141,14 @@ export const IncidentTimeline = forwardRef<HTMLDivElement, IncidentTimelineProps
   const summary = useMemo(() => summariseIncident(events, now), [events, now]);
   const chronological = useMemo(() => [...events].sort((a, b) => a.time - b.time), [events]);
   const shown = order === 'newest-first' ? [...chronological].reverse() : chronological;
+  // Five cells need 74px each for “acknowledge” plus 24px padding, gaps
+  // and borders: just under the 31.25rem (500px) the probe looks for.
+  const [probe, wide] = useRoom();
   const styles = incidentTimeline();
 
   const status = summary.status === 'resolved'
-    ? 'RESOLVED'
-    : `ONGOING${summary.duration === null ? '' : ` · ${formatRangeDuration(summary.duration)}`}`;
+    ? 'Resolved'
+    : `Ongoing${summary.duration === null ? '' : ` · ${formatRangeDuration(summary.duration)}`}`;
 
   const stats: Array<[string, string]> = [
     ['Status', summary.status === 'ongoing' && summary.duration !== null ? `ongoing · ${formatRangeDuration(summary.duration)}` : summary.status],
@@ -163,16 +167,19 @@ export const IncidentTimeline = forwardRef<HTMLDivElement, IncidentTimelineProps
           <SeverityBadge severity={summary.status === 'resolved' ? 'resolved' : 'firing'}>{status}</SeverityBadge>
         </div>
       ) : null}
-      <dl data-slot="incident-timeline-summary" className={styles.summary()}>
-        {stats.map(([name, value]) => (
-          <div key={name} className={styles.stat()}>
-            <dt className={styles.statLabel()}>{name}</dt>
-            <dd className={cn(styles.statValue(), name === 'Status' && (summary.status === 'resolved' ? 'text-intent-success' : 'text-intent-danger'))}>
-              {value}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <div>
+        {probe}
+        <dl data-slot="incident-timeline-summary" className={styles.summary({ class: !wide && 'sm:grid-cols-2' })}>
+          {stats.map(([name, value]) => (
+            <div key={name} className={styles.stat()}>
+              <dt className={styles.statLabel()}>{name}</dt>
+              <dd className={cn(styles.statValue(), name === 'Status' && (summary.status === 'resolved' ? 'text-intent-success' : 'text-intent-danger'))}>
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
       {shown.length === 0 ? (
         <p className={styles.empty()}>No events yet.</p>
       ) : (

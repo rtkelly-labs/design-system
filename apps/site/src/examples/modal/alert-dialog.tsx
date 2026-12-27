@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { AlertDialog, Button } from '@rtkelly-labs/design-system';
 
 export default function DeleteProject() {
-  const [isOpen, setOpen] = useState(false);
+  const [open, setOpen] = useState(false);
   const [deleted, setDeleted] = useState(false);
 
   return (
@@ -18,8 +18,8 @@ export default function DeleteProject() {
         </Button>
       ) : null}
       <AlertDialog
-        isOpen={isOpen}
-        onClose={() => setOpen(false)}
+        open={open}
+        onOpenChange={setOpen}
         onConfirm={() => {
           setDeleted(true);
           setOpen(false);

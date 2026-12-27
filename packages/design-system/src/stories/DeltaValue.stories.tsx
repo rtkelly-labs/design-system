@@ -9,7 +9,7 @@ const meta: Meta<typeof DeltaValue> = {
     docs: {
       description: {
         component:
-          'A measured change, `before → after +n`. With a declared direction, a move toward it reads as success and one against it as danger, drawn heavier with ▲ or ▼; a move inside the noise band, or with no direction, stays neutral. New, missing and unchanged values say so in words.',
+          'A measured change, `before → after +n`. With a declared direction, a move toward it reads as success and one against it as danger, drawn heavier with ▲ or ▼; a move inside the noise band, or with no direction, stays uncoloured. A move of 10% or more is bold with or without a direction. New, missing and unchanged values say so in words.',
       },
     },
   },

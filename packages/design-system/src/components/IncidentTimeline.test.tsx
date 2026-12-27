@@ -32,6 +32,22 @@ describe('summariseIncident', () => {
 });
 
 describe('IncidentTimeline', () => {
+  it.each([[360, 2], [500, 5], [600, 5]])('uses %ipx of summary space for %i columns on desktop', (width, columns) => {
+    const measure = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      // The box inside the probe is always the full 500px.
+      return new DOMRect(0, 0, this.parentElement?.getAttribute('aria-hidden') === 'true' ? 500 : width, 100);
+    });
+    try {
+      const ref = createRef<HTMLDivElement>();
+      render(<IncidentTimeline ref={ref} events={events} />);
+      expect(ref.current?.className).not.toContain('@container');
+      const summary = screen.getByText('To acknowledge').closest('dl')!;
+      expect(summary.className).toContain(`sm:grid-cols-${columns}`);
+    } finally {
+      measure.mockRestore();
+    }
+  });
+
   it('renders an ordered list with time elements, gaps and kinds, oldest first', () => {
     const ref = createRef<HTMLDivElement>();
     render(<IncidentTimeline ref={ref} events={events} title="Checkout" severity="critical" />);
@@ -42,7 +58,7 @@ describe('IncidentTimeline', () => {
     expect(items[0]!.querySelector('time')?.getAttribute('dateTime')).toBe('2026-10-22T12:04:00.000Z');
     expect(items[0]!.querySelector('time')?.textContent).toBe('Oct 22 12:04:00');
     expect(items[1]!.querySelector('[data-slot="incident-timeline-gap"]')?.textContent).toBe('Gap +6m');
-    expect(screen.getByText('RESOLVED')).toBeTruthy();
+    expect(screen.getByText('Resolved', { selector: '[data-slot="severity-badge"]' })).toBeTruthy();
     expect(screen.getAllByText('58m', { selector: 'dd' })).toHaveLength(2);
     expect(screen.getByText('— alertmanager')).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();

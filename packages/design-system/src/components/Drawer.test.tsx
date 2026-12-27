@@ -22,7 +22,7 @@ describe('Drawer', () => {
   it('portals an open drawer and exposes its accessible name', async () => {
     render(
       <main data-testid="page">
-        <Drawer isOpen onClose={vi.fn()} title="Navigation">
+        <Drawer open onOpenChange={vi.fn()} title="Navigation">
           <p>Links</p>
         </Drawer>
       </main>,
@@ -43,7 +43,7 @@ describe('Drawer', () => {
    */
   it('anchors to the right by default, bordered on its inner edge', async () => {
     render(
-      <Drawer isOpen onClose={vi.fn()} title="Filters">
+      <Drawer open onOpenChange={vi.fn()} title="Filters">
         Content
       </Drawer>,
     );
@@ -66,7 +66,7 @@ describe('Drawer', () => {
 
   it('anchors to the left when asked, mirrored', async () => {
     render(
-      <Drawer isOpen onClose={vi.fn()} placement="left" title="Navigation">
+      <Drawer open onOpenChange={vi.fn()} placement="left" title="Navigation">
         Content
       </Drawer>,
     );
@@ -89,7 +89,7 @@ describe('Drawer', () => {
    */
   it('slides in from its edge, and not at all under prefers-reduced-motion', async () => {
     render(
-      <Drawer isOpen onClose={vi.fn()} placement="left" title="Navigation">
+      <Drawer open onOpenChange={vi.fn()} placement="left" title="Navigation">
         Content
       </Drawer>,
     );
@@ -106,7 +106,7 @@ describe('Drawer', () => {
   /* The `--ds-layer-*` scale, never a literal `z-` value. */
   it('takes its stacking value from the layer scale', async () => {
     render(
-      <Drawer isOpen onClose={vi.fn()} title="Filters">
+      <Drawer open onOpenChange={vi.fn()} title="Filters">
         Content
       </Drawer>,
     );
@@ -120,11 +120,11 @@ describe('Drawer', () => {
   });
 
   it('sends focus into the drawer on open, closes on Escape, and restores focus to the opener', async () => {
-    const onClose = vi.fn();
+    const onOpenChange = vi.fn();
     const drawer = (isOpen: boolean) => (
       <>
         <button type="button">Open navigation</button>
-        <Drawer isOpen={isOpen} onClose={onClose} placement="left" title="Navigation">
+        <Drawer open={isOpen} onOpenChange={onOpenChange} placement="left" title="Navigation">
           Content
         </Drawer>
       </>
@@ -144,7 +144,7 @@ describe('Drawer', () => {
 
     fireEvent.keyDown(panel, { key: 'Escape' });
 
-    expect(onClose).toHaveBeenCalledOnce();
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
 
     rerender(drawer(false));
     await waitFor(() => expect(document.activeElement).toBe(opener));
@@ -153,7 +153,7 @@ describe('Drawer', () => {
   it('locks body scrolling while open and restores the previous value on close', async () => {
     document.body.style.overflowY = 'auto';
     const { rerender } = render(
-      <Drawer isOpen onClose={vi.fn()} title="Filters">
+      <Drawer open onOpenChange={vi.fn()} title="Filters">
         Content
       </Drawer>,
     );
@@ -165,7 +165,7 @@ describe('Drawer', () => {
     expect(document.documentElement.style.scrollbarGutter).toBe('stable');
 
     rerender(
-      <Drawer isOpen={false} onClose={vi.fn()} title="Filters">
+      <Drawer open={false} onOpenChange={vi.fn()} title="Filters">
         Content
       </Drawer>,
     );
@@ -174,9 +174,9 @@ describe('Drawer', () => {
   });
 
   it('closes when the backdrop itself is clicked, but not when the panel is clicked', async () => {
-    const onClose = vi.fn();
+    const onOpenChange = vi.fn();
     render(
-      <Drawer isOpen onClose={onClose} title="Filters">
+      <Drawer open onOpenChange={onOpenChange} title="Filters">
         Content
       </Drawer>,
     );
@@ -185,16 +185,16 @@ describe('Drawer', () => {
     const backdrop = document.querySelector('[data-slot="drawer-backdrop"]') as HTMLElement;
 
     press(drawer);
-    expect(onClose).not.toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
 
     press(backdrop);
-    expect(onClose).toHaveBeenCalledOnce();
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
   });
 
   it('leaves the backdrop inert when closeOnBackdropClick is off', async () => {
-    const onClose = vi.fn();
+    const onOpenChange = vi.fn();
     render(
-      <Drawer isOpen onClose={onClose} title="Filters" closeOnBackdropClick={false}>
+      <Drawer open onOpenChange={onOpenChange} title="Filters" closeOnBackdropClick={false}>
         Content
       </Drawer>,
     );
@@ -202,13 +202,31 @@ describe('Drawer', () => {
     await screen.findByRole('dialog');
     press(document.querySelector('[data-slot="drawer-backdrop"]') as HTMLElement);
 
-    expect(onClose).not.toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it('reports a plain `false` from the close control and the default footer button', async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <Drawer open onOpenChange={onOpenChange} title="Filters">
+        Content
+      </Drawer>,
+    );
+    await screen.findByRole('dialog');
+
+    // One argument each: Base UI's event details stay inside, as they do in
+    // Popover, Menu and Tooltip, so the published type names nothing of theirs.
+    fireEvent.click(document.querySelector('[data-slot="drawer-close"]') as HTMLElement);
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onOpenChange.mock.calls).toEqual([[false], [false]]);
   });
 
   it('hides the rest of the page from assistive technology while open', async () => {
     render(
       <main data-testid="page">
-        <Drawer isOpen onClose={vi.fn()} title="Navigation">
+        <Drawer open onOpenChange={vi.fn()} title="Navigation">
           Content
         </Drawer>
       </main>,
@@ -226,8 +244,8 @@ describe('Drawer', () => {
     let node: HTMLDivElement | null = null;
     render(
       <Drawer
-        isOpen
-        onClose={vi.fn()}
+        open
+        onOpenChange={vi.fn()}
         title="Filters"
         ref={(el) => {
           node = el;
@@ -247,7 +265,7 @@ describe('Drawer', () => {
 
   it('merges a caller’s width rather than emitting both', async () => {
     render(
-      <Drawer isOpen onClose={vi.fn()} title="Filters" className="max-w-md">
+      <Drawer open onOpenChange={vi.fn()} title="Filters" className="max-w-md">
         Content
       </Drawer>,
     );
@@ -271,14 +289,14 @@ describe('Drawer', () => {
  * and fail here.
  */
 describe('Drawer stacking', () => {
-  function DrawerOverModal({ onModalClose }: { onModalClose: () => void }) {
+  function DrawerOverModal({ onModalOpenChange }: { onModalOpenChange: () => void }) {
     const [filtering, setFiltering] = useState(false);
     return (
-      <Modal isOpen onClose={onModalClose} title="Reports">
+      <Modal open onOpenChange={onModalOpenChange} title="Reports">
         <Button onClick={() => setFiltering(true)}>Filter results</Button>
         <Drawer
-          isOpen={filtering}
-          onClose={() => setFiltering(false)}
+          open={filtering}
+          onOpenChange={setFiltering}
           title="Filters"
         >
           Content
@@ -288,8 +306,8 @@ describe('Drawer stacking', () => {
   }
 
   it('closes only the drawer when it is raised over a modal', async () => {
-    const onModalClose = vi.fn();
-    render(<DrawerOverModal onModalClose={onModalClose} />);
+    const onModalOpenChange = vi.fn();
+    render(<DrawerOverModal onModalOpenChange={onModalOpenChange} />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Filter results' }));
 
@@ -298,23 +316,23 @@ describe('Drawer stacking', () => {
 
     fireEvent.keyDown(drawer, { key: 'Escape' });
 
-    // The drawer goes; the modal underneath it stays, and its `onClose` is
+    // The drawer goes; the modal underneath it stays, and its `onOpenChange` is
     // never reached. One Escape, one surface.
     await waitFor(() =>
       expect(screen.queryByRole('dialog', { name: 'Filters' })).toBeNull(),
     );
-    expect(onModalClose).not.toHaveBeenCalled();
+    expect(onModalOpenChange).not.toHaveBeenCalled();
     expect(screen.getByRole('dialog', { name: 'Reports' })).toBeTruthy();
   });
 
-  function AlertOverDrawer({ onDrawerClose }: { onDrawerClose: () => void }) {
+  function AlertOverDrawer({ onDrawerOpenChange }: { onDrawerOpenChange: () => void }) {
     const [confirming, setConfirming] = useState(false);
     return (
-      <Drawer isOpen onClose={onDrawerClose} placement="left" title="Navigation">
+      <Drawer open onOpenChange={onDrawerOpenChange} placement="left" title="Navigation">
         <Button onClick={() => setConfirming(true)}>Sign out</Button>
         <AlertDialog
-          isOpen={confirming}
-          onClose={() => setConfirming(false)}
+          open={confirming}
+          onOpenChange={setConfirming}
           onConfirm={() => setConfirming(false)}
           title="Sign out"
           confirmLabel="Sign out"
@@ -326,8 +344,8 @@ describe('Drawer stacking', () => {
   }
 
   it('closes only the alert when one is raised over a drawer', async () => {
-    const onDrawerClose = vi.fn();
-    render(<AlertOverDrawer onDrawerClose={onDrawerClose} />);
+    const onDrawerOpenChange = vi.fn();
+    render(<AlertOverDrawer onDrawerOpenChange={onDrawerOpenChange} />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
 
@@ -337,7 +355,7 @@ describe('Drawer stacking', () => {
     fireEvent.keyDown(alert, { key: 'Escape' });
 
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
-    expect(onDrawerClose).not.toHaveBeenCalled();
+    expect(onDrawerOpenChange).not.toHaveBeenCalled();
     expect(screen.getByRole('dialog', { name: 'Navigation' })).toBeTruthy();
   });
 });
