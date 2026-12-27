@@ -11,6 +11,8 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**`DocsLayout`'s `sidebarOpen` needs `onCloseSidebar`.** An open drawer holds focus, so one that could not be closed trapped the reader. If you pass `sidebarOpen`, pass both; `DocsLayoutProps` is now a type, not an interface, so extend it with `&`.
+
 **The focus ring's colour is a setting.** Set `--ds-focus-color` on an element or a container; unset, it is `accent.primary` as before. `ErrorSummary` uses it: a focused summary has one red edge, not a blue ring round a red border. Nothing to do.
 
 **Code has its own colours.** `syntax` (`keyword`, `string`, `constant`, `function`, `type`, `comment`, `punctuation`) and `codeGround` are new: `--ds-syntax-*`, `--ds-code-ground`, `text-syntax-*` and `bg-code-ground`. Point your highlighter's theme at them instead of at `accent` and `intent`. `CodeBlock` draws on `codeGround`, which is recessed on `midnight` and white on `sketch`. A `LevelDefinition` of your own needs `syntax`, `syntaxHue` and `codeGround`.
