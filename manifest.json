@@ -1,0 +1,15 @@
+{
+  "pr": "582",
+  "head": "c8fdd32bfa84598a523bed4eec99e6961ff2169d",
+  "base": "b62d463fbba2c401d72f06696953602f8eaa0d91",
+  "baseRef": "fix/inbox-plain-words",
+  "status": "rendered",
+  "total": 269,
+  "baseStatus": "rendered",
+  "changed": [
+    "emptystate-first-run"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
