@@ -63,8 +63,6 @@ const ROOT = path.join(import.meta.dirname, 'components');
 const ALLOWED_CSS: Record<string, string> = {
   '.docs-codeblock-lang': 'stamp: the language',
   '.docs-header-brand': 'stamp: the wordmark',
-  '.docs-sidebar-label': 'stamp: the label over the list',
-  '.docs-toc-label': 'stamp: the label over the list',
   '.docs-sidebar-group-label': 'stamp: the label over a group',
 };
 

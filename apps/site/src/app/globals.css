@@ -4,6 +4,12 @@
  * package's own `@source` covers the compiled components. */
 @import "@rtkelly-labs/design-system/styles.css";
 
+/* The docs bar's height, before `DocsHeader` has measured it: a link straight
+ * to a heading is scrolled to before any script runs. */
+:root {
+  --docs-header-height: 3.5rem;
+}
+
 /* Code colours, by role.
  *
  * Shiki's css-variables theme emits `var(--shiki-token-*)`; these point each

@@ -44,7 +44,7 @@ export const installation: ArticleDef = {
 export const catalogue: ArticleDef = {
   href: '/docs/components',
   title: 'All components',
-  group: 'Getting started',
+  group: 'Components',
   lede:
     'Every component with a story, filed exactly as Storybook files it. Components with a page here link to it. The rest link to their Storybook docs until their page is written.',
   sections: catalogueSections().map((s) => ({ id: s.id, title: s.title, depth: 2 as const })),

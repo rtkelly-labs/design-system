@@ -552,12 +552,10 @@ html {
 .docs-sidebar-label,
 .docs-toc-label {
   margin: 0 0 0.75rem;
-  font-family: var(--ds-font-display);
+  font-family: var(--ds-font-body);
   font-size: var(--ds-type-caption);
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ds-accent-secondary);
+  font-weight: 700;
+  color: var(--ds-text-primary);
 }
 
 .docs-sidebar-list {
