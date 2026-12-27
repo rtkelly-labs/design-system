@@ -62,7 +62,7 @@ own snapshot.**
 | yellow | `#facc15` | **kept**, unchanged |
 | pink | `#ec4899` | **lifted** to `#f955a4` — was 4.77:1, below the floor. ΔE 0.036, imperceptible. |
 | bright cyan | `#00ffff` | **retired** as a Role; returns as `palette.brightCyan` |
-| orange | `#ff8c00` | **kept**, unchanged |
+| orange | `#ff8c00` | **softened** to `#fe9b45` — stronger than the hues beside it in code. The red-green reader set still uses it. |
 | sketch paper | `#f5f3ec` | **kept** as `light.surface.base` |
 | sketch ink | `#23262e` | **kept** as `light.text.primary` |
 | sketch well | `#efeadf` | **kept** as `light.surface.sunken` — and it is the binding ground the whole light palette is solved against |

@@ -20,7 +20,7 @@ colors:
     border_default: "#737e84"
     border_subtle: "#414b51"
     accent_primary: "#38c8e0" # cyan
-    accent_secondary: "#b9a6ff" # violet
+    accent_secondary: "#ca95fe" # violet
     accent_tertiary: "#ee92ea" # magenta
     accent_quiet: "#9999b0"
     intent_info: "#38c8e0" # cyan
@@ -41,7 +41,7 @@ colors:
     border_default: "#8f8672"
     border_subtle: "#c8c3b4"
     accent_primary: "#1450d7" # blue
-    accent_secondary: "#7d00f4" # violet
+    accent_secondary: "#7719b6" # violet
     accent_tertiary: "#b4006c" # pink
     accent_quiet: "#6a6252"
     intent_info: "#1450d7" # blue

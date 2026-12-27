@@ -34,8 +34,9 @@ chooses it in the page's settings, and each choice is designed and measured like
    keyboard and a screen reader, and colour is never the only sign of a state. A colour set is
    never the reason a page passes WCAG 1.4.1.
 3. **A setting overrides the active Level; it is not a Level.** There is no
-   `midnight-high-contrast`. Inks are named by Hue in `READER_COLORS`, so a set cannot use a colour
-   its Level does not have. Only the two diff tints are colours of their own.
+   `midnight-high-contrast`. Inks are named by Hue in `READER_COLORS`. Where no Hue serves that
+   reader, `syntaxInk` gives an exact colour, as the red-green set does for constants on slate. When
+   a standard colour and a set pull apart, the set changes and the standard does not.
 4. **With no colour, weight and slant do it.** Keywords are bold and types italic. No choice of hue
    can help that reader.
 5. **`check:contrast` measures every combination** against the floors a Level clears, and each

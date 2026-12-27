@@ -21,7 +21,7 @@ function resolveHue(def: LevelDefinition, ref: SyntaxHueRef, neutral: string): s
 
 /** A Level with one of the reader colour sets in place of the standard code and diff colours. */
 export function applyReaderColors(level: ThemeLevel, def: LevelDefinition, set: ReaderColorSet): LevelDefinition {
-  const { syntaxHue, deltaHue, deltaGround } = READER_COLORS[level][set];
+  const { syntaxHue, syntaxInk, deltaHue, deltaGround } = READER_COLORS[level][set];
   const ink = (ref: SyntaxHueRef) => resolveHue(def, ref, def.text.primary);
   const mark = (ref: SyntaxHueRef) => resolveHue(def, ref, def.text.secondary);
   return {
@@ -34,6 +34,7 @@ export function applyReaderColors(level: ThemeLevel, def: LevelDefinition, set: 
       constant: ink(syntaxHue.constant),
       function: ink(syntaxHue.function),
       type: ink(syntaxHue.type),
+      ...syntaxInk,
     },
     ...(deltaHue && {
       delta: { added: mark(deltaHue.added), removed: mark(deltaHue.removed), moved: mark(deltaHue.moved) },

@@ -105,11 +105,11 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.5162,
-          0.2836,
-          294.89
+          0.4599,
+          0.2203,
+          305.68
         ],
-        "hex": "#7d00f4"
+        "hex": "#7719b6"
       },
       "$description": "Added by this work — no canonical violet existed. Fills ANSI magenta-adjacent space."
     },
