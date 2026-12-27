@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { BarChart, type BarChartDatum } from './BarChart';
+import { BarChart, type BarChartDatum, type BarChartProps } from './BarChart';
 
 const SAMPLE_DATA: BarChartDatum[] = [
   { label: 'ALPHA', value: 45, accent: 'primary' },
@@ -80,6 +80,32 @@ describe('BarChart', () => {
       if (horizontal) expect(at(down)).toBeLessThan(at(up));
       else expect(at(down)).toBeGreaterThan(at(up));
     }
+  });
+
+  it('prints a negative value clear of the category names', () => {
+    const label = (value: number, props: Partial<BarChartProps>) => {
+      const { container } = render(<BarChart data={[{ label: 'up', value: -value }, { label: 'down', value }]} {...props} />);
+      // The value is the text beside its bar; the axes print theirs elsewhere.
+      const bar = container.querySelectorAll('rect.visx-bar')[1];
+      const text = bar.parentElement!.querySelector('text')!;
+      return { bar, text, x: Number(text.getAttribute('x')), y: Number(text.getAttribute('y')) };
+    };
+
+    // Beyond its bar, with the room its own digits take: about 8px each.
+    for (const value of [-10, -1500, -1234567]) {
+      const { bar, text, x } = label(value, { orientation: 'horizontal' });
+      expect(text.getAttribute('text-anchor')).toBe('end');
+      expect(x).toBeLessThan(Number(bar.getAttribute('x')));
+      expect(x - text.textContent!.length * 8).toBeGreaterThanOrEqual(0);
+    }
+
+    // Too narrow, or too short, for that: across the zero line, where a negative bar leaves its row empty.
+    const narrow = label(-10, { orientation: 'horizontal', width: 170 });
+    expect(narrow.text.getAttribute('text-anchor')).toBeNull();
+    expect(narrow.x).toBeGreaterThan(Number(narrow.bar.getAttribute('x')) + Number(narrow.bar.getAttribute('width')));
+    const short = label(-10, { height: 80 });
+    expect(short.text.getAttribute('dominant-baseline')).toBeNull();
+    expect(short.y).toBeLessThan(Number(short.bar.getAttribute('y')));
   });
 
   it('scales a chart whose values are all negative, or all zero', () => {
