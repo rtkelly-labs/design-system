@@ -32,23 +32,23 @@ const DIM = 0.25;
 
 const serviceMap = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col gap-3 font-sans tabular-nums text-sm text-content-primary lg:flex-row lg:items-start',
+    root: 'flex min-w-0 flex-col gap-3 type-data text-content-primary lg:flex-row lg:items-start',
     canvas: 'block h-auto w-full min-w-0 flex-1 overflow-visible',
     node: 'cursor-pointer',
-    name: 'fill-content-primary text-[13px] font-bold',
-    kind: 'fill-content-muted text-[13px] uppercase tracking-wider',
-    stats: 'fill-content-secondary text-[13px]',
-    latency: 'fill-content-muted text-[13px]',
-    label: 'fill-content-secondary text-[13px]',
+    name: 'fill-content-primary type-label',
+    kind: 'fill-content-muted type-stamp type-normal',
+    stats: 'fill-content-secondary type-note tabular-nums',
+    latency: 'fill-content-muted type-note tabular-nums',
+    label: 'fill-content-secondary type-note tabular-nums',
     details: 'flex w-full shrink-0 flex-col gap-3 border-2 border-edge-default strong:border-edge-strong bg-surface-raised p-3 lg:w-72',
-    heading: 'flex items-baseline justify-between gap-2 font-bold',
-    stat: 'grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs',
+    heading: 'flex items-baseline justify-between gap-2 type-strong',
+    stat: 'grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 type-note',
     term: 'text-content-muted',
     value: 'text-right tabular-nums',
-    group: 'flex flex-col gap-1 text-xs',
-    groupTitle: 'text-content-muted uppercase tracking-wider',
+    group: 'flex flex-col gap-1 type-note tabular-nums',
+    groupTitle: 'text-content-muted type-stamp type-normal',
     link: 'flex w-full cursor-pointer items-baseline justify-between gap-2 border border-edge-subtle bg-surface-base px-2 py-1 text-left hover:border-edge-strong hover:bg-surface-sunken',
-    clear: 'cursor-pointer self-start border border-edge-default px-2 py-1 text-xs hover:bg-surface-sunken',
+    clear: 'cursor-pointer self-start border border-edge-default px-2 py-1 type-note hover:bg-surface-sunken',
     empty: 'text-content-muted',
   },
   variants: {
@@ -397,7 +397,7 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
                   {flaggedNode ? (
                     <g data-part="danger-badge" transform={`translate(${NODE_WIDTH} 0)`}>
                       <circle r={9} className="fill-intent-danger" />
-                      <text y={4} textAnchor="middle" className="fill-content-inverse text-[13px] font-bold">!</text>
+                      <text y={4} textAnchor="middle" className="fill-content-inverse type-label">!</text>
                     </g>
                   ) : null}
                 </g>
@@ -433,7 +433,7 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
         <section data-slot="service-map-details" aria-label={`${selected.id} details`} className={styles.details()}>
           <div className={styles.heading()}>
             <span className="truncate">{selected.id}</span>
-            <span className="shrink-0 text-xs font-normal text-content-muted">{KIND_WORD[selected.kind ?? 'service']}</span>
+            <span className="shrink-0 type-note text-content-muted">{KIND_WORD[selected.kind ?? 'service']}</span>
           </div>
           <dl className={styles.stat()}>
             <dt className={styles.term()}>Requests</dt>
