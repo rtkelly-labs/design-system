@@ -412,7 +412,7 @@ function AnsiStrip({ polarity }: { polarity: 'dark' | 'light' }) {
 
 /* ── command palette ─────────────────────────────────────────────────────── */
 
-function CommandPalette({ isOpen, onClose, onRun }: { isOpen: boolean; onClose: () => void; onRun: (c: Command) => void }) {
+function CommandPalette({ open, onOpenChange, onRun }: { open: boolean; onOpenChange: (open: boolean) => void; onRun: (c: Command) => void }) {
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
   const listId = useId();
@@ -432,12 +432,12 @@ function CommandPalette({ isOpen, onClose, onRun }: { isOpen: boolean; onClose: 
     } else if (e.key === 'Enter' && results[safeIndex]) {
       e.preventDefault();
       onRun(results[safeIndex]!);
-      onClose();
+      onOpenChange(false);
     }
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Command palette">
+    <Modal open={open} onOpenChange={onOpenChange} title="Command palette">
       <input
         // eslint-disable-next-line jsx-a11y/no-autofocus -- Modal has no initialFocus prop (gap); without this, focus lands on the dialog and typing goes nowhere
         autoFocus
@@ -467,7 +467,7 @@ function CommandPalette({ isOpen, onClose, onRun }: { isOpen: boolean; onClose: 
             onMouseEnter={() => setIndex(i)}
             onClick={() => {
               onRun(c);
-              onClose();
+              onOpenChange(false);
             }}
             className={`flex cursor-pointer items-center justify-between gap-3 px-3 py-2 ${i === safeIndex ? 'bg-accent-primary text-content-inverse' : ''}`}
           >
@@ -748,7 +748,7 @@ export default function EditorWorkbench() {
         <span>TypeScript</span>
       </footer>
 
-      <CommandPalette isOpen={paletteOpen} onClose={() => setPaletteOpen(false)} onRun={run} />
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} onRun={run} />
     </div>
   );
 }

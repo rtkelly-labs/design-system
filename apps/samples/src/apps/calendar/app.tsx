@@ -652,8 +652,8 @@ function CreateModal({ draft, setDraft, errors, onClose, onSave }: { draft: Draf
   const formId = useId();
   return (
     <Modal
-      isOpen={d !== null}
-      onClose={onClose}
+      open={d !== null}
+      onOpenChange={(next) => { if (!next) onClose(); }}
       title="New event"
       footer={
         <div className="flex justify-end gap-3">

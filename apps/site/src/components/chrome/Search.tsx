@@ -65,19 +65,19 @@ export function SearchProvider({ entries, children }: { entries: readonly Search
   return (
     <SearchContext.Provider value={value}>
       {children}
-      <SearchDialog key={session} entries={entries} isOpen={isOpen} onClose={() => setOpen(false)} />
+      <SearchDialog key={session} entries={entries} open={isOpen} onOpenChange={setOpen} />
     </SearchContext.Provider>
   );
 }
 
 function SearchDialog({
   entries,
-  isOpen,
-  onClose,
+  open,
+  onOpenChange,
 }: {
   entries: readonly SearchEntry[];
-  isOpen: boolean;
-  onClose: () => void;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }) {
   const router = useRouter();
   const uid = useId();
@@ -96,14 +96,14 @@ function SearchDialog({
   // search dialog wants the input instead, and the package offers no
   // `initialFocus` override — so focus moves one frame after open.
   useEffect(() => {
-    if (!isOpen) return;
+    if (!open) return;
     const frame = requestAnimationFrame(() => document.getElementById(inputId)?.focus());
     return () => cancelAnimationFrame(frame);
-  }, [isOpen, inputId]);
+  }, [open, inputId]);
 
   const go = (entry: SearchEntry | undefined) => {
     if (!entry) return;
-    onClose();
+    onOpenChange(false);
     router.push(entry.href);
   };
 
@@ -128,13 +128,13 @@ function SearchDialog({
 
   const activeId = results[active] ? `${uid}-opt-${results[active].id}` : undefined;
   useEffect(() => {
-    if (isOpen && activeId) document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' });
-  }, [isOpen, activeId]);
+    if (open && activeId) document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' });
+  }, [open, activeId]);
 
   return (
     <Modal
-      isOpen={isOpen}
-      onClose={onClose}
+      open={open}
+      onOpenChange={onOpenChange}
       title="Search"
       className="max-w-2xl"
       footer={
