@@ -1,0 +1,24 @@
+{
+  "pr": "642",
+  "head": "4c20317d0494a8f0d2261b540a8e1703c9d34948",
+  "base": "ae8f61d140cbf3059ea9577d8bdadae611f08aeb",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 297,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "pipeline-compact",
+    "pipeline-default",
+    "pipeline-detail",
+    "pipeline-detail-horizontal",
+    "pipeline-fork",
+    "pipeline-horizontal",
+    "pipeline-horizontal-compact",
+    "pipeline-narrow",
+    "pipeline-nested",
+    "pipeline-skipped"
+  ],
+  "unavailable": [],
+  "failures": []
+}
