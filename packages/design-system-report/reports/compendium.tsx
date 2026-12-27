@@ -13,6 +13,9 @@
  * `min-h-[297mm]`, so `ds-report --pdf --strict` fails a sheet that outgrows the paper. Every value is fixed; colours
  * are roles only.
  *
+ * The sheet after the contents is the typefaces (compendium.faces.tsx), large and side by
+ * side, which is the one thing no component's plate shows.
+ *
  * Coverage (every public component has a plate, an exemption or a backlog entry; every part is
  * exercised in its parent's plate) is compendium.test.ts's job, not this file's.
  */
@@ -21,7 +24,8 @@ import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ThemeProvider, type ThemeLevel } from '@rtkelly-labs/design-system';
 import { RUNGS, blockKey, blocksOf, orderedPlates, type Block, type PlateSpec } from './compendium.registry';
-import { FULL, paginate } from './compendium.layout';
+import { FRONT_SHEETS, FULL, paginate } from './compendium.layout';
+import { FaceSpecimen } from './compendium.faces';
 
 /** Display only: `data-state` keeps the story export name verbatim. */
 const words = (id: string) => id.replace(/([a-z])([A-Z])/g, '$1 $2');
@@ -59,6 +63,8 @@ function PageBox() {
 const PLATES = orderedPlates();
 const PAGING = paginate(blocksOf(PLATES));
 const PAGES = PAGING.total;
+/** The typefaces follow the contents. */
+const FACES_SHEET = 2;
 const INDEX_FROM = PAGES - PAGING.index.length + 1;
 /** "12", or "12–13" for a plate whose two rungs are on different sheets. */
 const pagesOf = (block: Block) => [...new Set(RUNGS.map((r) => PAGING.pageOf.get(blockKey(block.plate, r))))].join('–');
@@ -148,6 +154,10 @@ export default function Compendium() {
           </p>
         </div>
         <nav aria-label="Contents" className="flex flex-1 flex-col justify-between">
+          <a href={`#page-${FACES_SHEET}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pb-1 pt-1">
+            <span className="font-display text-base font-bold leading-tight">Typefaces</span>
+            <span className="font-display text-base font-bold leading-tight tabular-nums">{FACES_SHEET}</span>
+          </a>
           {PAGING.contents.map((entry) => (
             <a key={entry.group} href={`#page-${entry.page}`} className="grid break-inside-avoid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pb-1 pt-1">
               <span className="font-display text-base font-bold leading-tight">{entry.group}</span>
@@ -161,8 +171,13 @@ export default function Compendium() {
           </a>
         </nav>
       </Sheet>
+      <div id="faces">
+        <Sheet n={FACES_SHEET} head="Typefaces">
+          <FaceSpecimen />
+        </Sheet>
+      </div>
       {PAGING.sheets.map((plates, i) => (
-        <Sheet key={`sheet-${i}`} n={2 + i} head={[...new Set(plates.map((p) => p.group))].join(' · ')}>
+        <Sheet key={`sheet-${i}`} n={FRONT_SHEETS + 1 + i} head={[...new Set(plates.map((p) => p.group))].join(' · ')}>
           {plates.map((block) => (
             <Plate key={block.key} block={block} />
           ))}

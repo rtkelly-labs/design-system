@@ -279,7 +279,7 @@ export function ContrastGate() {
 const SURFACE_JOBS: Readonly<Record<Surface, string>> = {
   base: 'the page itself',
   raised: 'panels, cards, menus — above the page',
-  sunken: 'wells, code blocks, inputs — recessed into it',
+  sunken: 'wells, inputs — recessed into it',
   overlay: 'the modal scrim; the only value carrying alpha',
 };
 

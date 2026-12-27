@@ -176,9 +176,9 @@ html {
   --tw-prose-quote-borders: var(--ds-accent-tertiary);
   --tw-prose-captions: var(--ds-text-muted);
   --tw-prose-kbd: var(--ds-text-primary);
-  --tw-prose-code: var(--ds-accent-secondary);
+  --tw-prose-code: var(--ds-text-primary);
   --tw-prose-pre-code: var(--ds-text-primary);
-  --tw-prose-pre-bg: var(--ds-surface-sunken);
+  --tw-prose-pre-bg: var(--ds-code-ground);
   --tw-prose-th-borders: var(--ds-border-strong);
   --tw-prose-td-borders: var(--ds-border-default);
 }
@@ -206,11 +206,11 @@ html {
 }
 
 .docs-codeblock-title {
-  color: var(--ds-accent-secondary);
+  color: var(--ds-text-primary);
 }
 
 .docs-codeblock-lang {
-  color: var(--ds-accent-tertiary);
+  color: var(--ds-text-muted);
   text-transform: uppercase;
 }
 
