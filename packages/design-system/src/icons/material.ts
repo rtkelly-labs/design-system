@@ -6,14 +6,38 @@ import { createIcon } from './createIcon';
 /** Material's `vital_signs`. */
 export const ActivityIcon = /* @__PURE__ */ createIcon('Activity', 'M48-450v-60h213l102 241 232-579 146 338h171v60H699L597-689 364-110 219-450H48Z');
 
+/** Material's `arrow_downward`. */
+export const ArrowDownIcon = /* @__PURE__ */ createIcon('ArrowDown', 'M450-800v526L202-522l-42 42 320 320 320-320-42-42-248 248v-526h-60Z');
+
 /** Material's `arrow_back`. */
 export const ArrowLeftIcon = /* @__PURE__ */ createIcon('ArrowLeft', 'm274-450 248 248-42 42-320-320 320-320 42 42-248 248h526v60H274Z');
 
 /** Material's `arrow_forward`. */
 export const ArrowRightIcon = /* @__PURE__ */ createIcon('ArrowRight', 'M686-450H160v-60h526L438-758l42-42 320 320-320 320-42-42 248-248Z');
 
+/** Material's `arrow_upward`. */
+export const ArrowUpIcon = /* @__PURE__ */ createIcon('ArrowUp', 'M450-160v-526L202-438l-42-42 320-320 320 320-42 42-248-248v526h-60Z');
+
 /** Material's `arrow_outward`. */
 export const ArrowUpRightIcon = /* @__PURE__ */ createIcon('ArrowUpRight', 'm242-246-42-42 412-412H234v-60h480v480h-60v-378L242-246Z');
+
+/** Material's `bookmark`. */
+export const BookmarkIcon = /* @__PURE__ */ createIcon('Bookmark', 'M200-120v-725h560v725L480-240 200-120Zm60-91 220-93 220 93v-574H260v574Zm0-574h440-440Z');
+
+/** Material's `filter_list`. */
+export const FilterIcon = /* @__PURE__ */ createIcon('Filter', 'M400-240v-60h160v60H400ZM240-450v-60h480v60H240ZM120-660v-60h720v60H120Z');
+
+/** Material's `history`. */
+export const HistoryIcon = /* @__PURE__ */ createIcon('History', 'M477-120q-149 0-253-105.5T120-481h60q0 125 86 213t211 88q127 0 215-89t88-216q0-124-89-209.5T477-780q-68 0-127.5 31T246-667h105v60H142v-208h60v106q52-61 123.5-96T477-840q75 0 141 28t115.5 76.5Q783-687 811.5-622T840-482q0 75-28.5 141t-78 115Q684-177 618-148.5T477-120Zm128-197L451-469v-214h60v189l137 134-43 43Z');
+
+/** Material's `more_horiz`. */
+export const MoreIcon = /* @__PURE__ */ createIcon('More', 'M207.86-432Q188-432 174-446.14t-14-34Q160-500 174.14-514t34-14Q228-528 242-513.86t14 34Q256-460 241.86-446t-34 14Zm272 0Q460-432 446-446.14t-14-34Q432-500 446.14-514t34-14Q500-528 514-513.86t14 34Q528-460 513.86-446t-34 14Zm272 0Q732-432 718-446.14t-14-34Q704-500 718.14-514t34-14Q772-528 786-513.86t14 34Q800-460 785.86-446t-34 14Z');
+
+/** Material's `unfold_more`. */
+export const SortIcon = /* @__PURE__ */ createIcon('Sort', 'M480-120 300-300l44-44 136 136 136-136 44 44-180 180ZM344-612l-44-44 180-180 180 180-44 44-136-136-136 136Z');
+
+/** Material's `undo`. */
+export const UndoIcon = /* @__PURE__ */ createIcon('Undo', 'M259-200v-60h310q70 0 120.5-46.5T740-422q0-69-50.5-115.5T569-584H274l114 114-42 42-186-186 186-186 42 42-114 114h294q95 0 163.5 64T800-422q0 94-68.5 158T568-200H259Z');
 
 /** Material's `notifications`. */
 export const BellIcon = /* @__PURE__ */ createIcon('Bell', 'M160-200v-60h80v-304q0-84 49.5-150.5T420-798v-82h120v82q81 17 130.5 83.5T720-564v304h80v60H160Zm320-302Zm0 422q-33 0-56.5-23.5T400-160h160q0 33-23.5 56.5T480-80ZM300-260h360v-304q0-75-52.5-127.5T480-744q-75 0-127.5 52.5T300-564v304Z');

@@ -3,7 +3,9 @@
   "version": "0.51.0",
   "style": "sharp",
   "icons": {
-    "Activity": "vital_signs", "ArrowLeft": "arrow_back", "ArrowRight": "arrow_forward", "ArrowUpRight": "arrow_outward",
+    "Activity": "vital_signs", "ArrowDown": "arrow_downward", "ArrowLeft": "arrow_back", "ArrowRight": "arrow_forward", "ArrowUp": "arrow_upward", "ArrowUpRight": "arrow_outward",
+    "Bookmark": "bookmark", "Filter": "filter_list", "History": "history", "More": "more_horiz",
+    "Sort": "unfold_more", "Undo": "undo",
     "Bell": "notifications", "Bolt": "bolt", "Book": "menu_book", "Box": "deployed_code", "Braces": "data_object", "Calendar": "calendar_today",
     "Card": "credit_card", "Chart": "bar_chart", "Check": "check", "CheckCircle": "check_circle",
     "ChevronDown": "keyboard_arrow_down", "ChevronLeft": "keyboard_arrow_left", "ChevronRight": "keyboard_arrow_right",
