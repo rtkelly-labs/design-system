@@ -146,7 +146,7 @@ const EventButton = forwardRef<HTMLButtonElement, EventButtonProps>(function Eve
         <span className={glyphOnly ? 'max-md:sr-only' : ''}>
           {continuesLeft ? <ChevronLeftIcon size="sm" /> : null}
           {ev.title}
-          {continuesRight ? ' >' : ''}
+          {continuesRight ? <ChevronRightIcon size="sm" className="ml-1" /> : null}
         </span>
       </button>
     );
