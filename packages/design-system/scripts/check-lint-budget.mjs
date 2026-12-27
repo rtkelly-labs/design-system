@@ -5,8 +5,9 @@
  * its value instead of its role, and a class that names nothing. Those stay
  * errors, and `pnpm lint` stays a gate that means something.
  *
- * Everything else — `react-hooks`, `jsx-a11y`, `no-explicit-any` — reports as a
- * **warning**, because 25 of them exist today and a rule set that cannot pass on
+ * Everything else — `react-hooks`, `jsx-a11y`, effects that need not be effects,
+ * `no-explicit-any` — reports as a
+ * **warning**, because they exist today and a rule set that cannot pass on
  * the day it lands does not land. PR #58 is the proof: it added these as errors
  * together with the fixes they demand, failed its own `lint` job on a run of
  * `no-explicit-any` it had not reached, and never merged.
@@ -63,6 +64,13 @@ const BUDGET = {
   'jsx-a11y/click-events-have-key-events': 2,
   'react-hooks/incompatible-library': 1,
   'jsx-a11y/anchor-ambiguous-text': 1,
+  // Counted when the rules landed, not judged one by one. Some follow a value
+  // only the consumer or the browser changes, which is what an effect is for.
+  'react-you-might-not-need-an-effect/no-event-handler': 13,
+  'react-you-might-not-need-an-effect/no-adjust-state-on-prop-change': 4,
+  'react-you-might-not-need-an-effect/no-external-store-subscription': 3,
+  'react-you-might-not-need-an-effect/no-derived-state': 2,
+  'react-you-might-not-need-an-effect/no-pass-data-to-parent': 2,
 };
 
 // `eslint` exits 1 when it reports an error. That is a result to read here,
