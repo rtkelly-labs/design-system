@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, useMemo, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
+import { forwardRef, useMemo, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
 import { useRoom } from '../hooks/useRoom';
 import { useRovingFocus } from '../hooks/useRovingFocus';
@@ -73,21 +73,6 @@ const COUNT_TEXT: Partial<Record<AlertState, string>> = { firing: 'text-intent-d
 
 const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary';
 
-/**
- * The least a row's text needs beside its actions, in each layout: its fixed
- * columns, gaps and padding, plus the name and, in the wide one, the figures.
- * Below it the actions wrap. The text is estimated from its character count: a
- * few pixels either way only moves where the actions drop under the row.
- */
-const rowBasis = ({ name, severity, value = '', threshold = '', trend }: Alert) => {
-  const text = Math.max(name.length, severity.length) * 0.5;
-  const figures = (value && threshold ? `${value} / ${threshold}` : value).length * 0.4;
-  return {
-    '--row-basis': `calc(8rem + ${text}em)`,
-    '--row-basis-wide': `calc(${trend?.length ? 22.25 : 17.75}rem + ${text + figures}em)`,
-  } as CSSProperties;
-};
-
 const alertList = recipe({
   slots: {
     root: 'flex min-w-0 flex-col border-2 border-edge-default strong:border-edge-strong bg-surface-base font-sans tabular-nums text-sm text-content-primary',
@@ -102,7 +87,9 @@ const alertList = recipe({
     // The row's bottom padding shows only under actions that have wrapped: the text covers it with
     // its negative margin, and the actions' top margin keeps them centred when they sit beside it.
     row: 'flex min-w-0 flex-wrap items-stretch border-b border-edge-subtle pb-1.5 last:border-b-0',
-    main: '-mb-1.5 grid min-w-0 grow basis-(--row-basis) grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 border-l-4 border-transparent px-3 py-2 text-left',
+    // The basis is the least the text keeps beside actions, about 4rem of name here and 6rem in the
+    // wide layout. It is the same for every row, so a list moves its actions together.
+    main: '-mb-1.5 grid min-w-0 grow basis-48 grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 border-l-4 border-transparent px-3 py-2 text-left',
     state: 'justify-self-start',
     body: 'flex min-w-0 flex-col gap-0.5',
     title: 'flex min-w-0 flex-wrap items-baseline gap-x-2',
@@ -121,7 +108,7 @@ const alertList = recipe({
       // A narrow panel on a desktop. A phone keeps the name on one line.
       false: { name: 'sm:whitespace-normal sm:wrap-anywhere' },
       true: {
-        main: 'sm:basis-(--row-basis-wide) sm:grid-cols-[5.5rem_minmax(0,1fr)_auto_auto_7.5rem]',
+        main: 'sm:basis-128 sm:grid-cols-[5.5rem_minmax(0,1fr)_auto_auto_7.5rem]',
         value: 'sm:wrap-normal sm:col-start-auto sm:text-right',
         trend: 'sm:block',
         duration: 'sm:col-start-auto sm:text-right',
@@ -320,12 +307,11 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
                     onClick={() => setSelectedId(alert.id)}
                     onKeyDown={(event) => onKeyDown(event, alert.id)}
                     className={styles.main({ selectable: true, selected })}
-                    style={rowBasis(alert)}
                   >
                     {rowContent(alert)}
                   </button>
                 ) : (
-                  <div className={styles.main()} style={rowBasis(alert)}>{rowContent(alert)}</div>
+                  <div className={styles.main()}>{rowContent(alert)}</div>
                 )}
                 {actions ? <div data-slot="alert-list-actions" className={styles.actions()}>{actions}</div> : null}
               </li>

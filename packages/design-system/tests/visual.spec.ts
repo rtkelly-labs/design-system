@@ -907,14 +907,17 @@ test.describe('Narrow containers', () => {
     });
   }
 
-  // Beside the row while its name fits, under it when it does not, and never on the row's border.
-  for (const [viewport, width, below] of [[390, 390, false], [1280, 600, true], [1280, 720, false], [1280, 1248, false]] as const) {
-    test(`AlertList actions at ${width}px sit ${below ? 'under' : 'beside'} the row`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  // All beside their rows or all under them, whatever the names, and never on the row's border.
+  for (const [story, viewport, width, below] of [
+    ['with-actions', 390, 358, false], ['with-actions', 390, 390, false], ['with-actions', 1280, 600, true], ['with-actions', 1280, 700, false], ['with-actions', 1280, 1248, false],
+    ['long-name-with-actions', 390, 390, false], ['long-name-with-actions', 1280, 600, true], ['long-name-with-actions', 1280, 800, false],
+  ] as const) {
+    test(`AlertList ${story} at ${width}px: actions sit ${below ? 'under' : 'beside'} the row`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
       test.skip(testInfo.project.name !== 'chromium', 'Container checks run in the chromium project');
-      const story = 'components-data-alertlist--with-actions';
+      const id = `components-data-alertlist--${story}`;
       await page.setViewportSize({ width: viewport, height: 900 });
-      await page.goto(`/iframe.html?id=${story}&viewMode=story`);
-      await waitForStoryReady(page, story);
+      await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+      await waitForStoryReady(page, id);
       const root = page.locator('[data-slot="alert-list"]');
       // The width of the list itself, whatever padding the story has.
       await root.evaluate((el, px) => { el.style.cssText = `position: absolute; left: 0; width: ${px}px`; }, width);
