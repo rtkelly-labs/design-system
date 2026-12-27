@@ -82,6 +82,6 @@ describe('nearestLogIndex', () => {
 
 describe('describeLogEntry', () => {
   it('says time, severity, service and message', () => {
-    expect(describeLogEntry(entries[1])).toBe('Oct 22 14:00:00.000 UTC, INFO, web, Request started');
+    expect(describeLogEntry(entries[1])).toBe('Oct 22 14:00:00.000 UTC, Info, web, Request started');
   });
 });

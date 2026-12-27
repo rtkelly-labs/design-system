@@ -37,7 +37,7 @@ export const MANIFEST = {
   },
   '@tanstack/react-hotkeys': {
     kind: 'runtime',
-    why: 'Keyboard bindings for SlideDeck and the DocsLayout drawer (#205). Same exemption as react-table and react-virtual: a binding engine with no DOM of its own, no focus model and no ARIA — it listens, matches and fires; the components keep every keystroke\u2019s consequence. The binding tables it feeds are also the single source the docs cheatsheet renders from.',
+    why: 'Keyboard bindings for SlideDeck (#205). Same exemption as react-table and react-virtual: a binding engine with no DOM of its own, no focus model and no ARIA — it listens, matches and fires; the components keep every keystroke\u2019s consequence. The binding tables it feeds are also the single source the docs cheatsheet renders from.',
   },
   '@tanstack/react-table': {
     kind: 'runtime',
@@ -128,6 +128,10 @@ export const MANIFEST = {
   'eslint-plugin-react-hooks': {
     kind: 'dev',
     why: 'The Rules of Hooks, reported as warnings and held by `check:lint-budget` rather than as errors \u2014 4 violations exist today and PR #58 proved that landing this set as errors alongside its own fixes does not merge. Registered as a plugin object because the recommended set is still eslintrc-shaped and flat config rejects its `plugins` array.',
+  },
+  'eslint-plugin-react-you-might-not-need-an-effect': {
+    kind: 'dev',
+    why: 'Effects that only copy state, answer an event or tell a parent, which `react-hooks` does not report. Warnings held by `check:lint-budget` here, and errors in the apps, which are at zero.',
   },
   'eslint-plugin-jsx-a11y': {
     kind: 'dev',

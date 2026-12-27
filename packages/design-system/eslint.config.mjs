@@ -2,12 +2,14 @@ import tseslint from 'typescript-eslint';
 import tailwindcss from 'eslint-plugin-tailwindcss';
 import reactHooks from 'eslint-plugin-react-hooks';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
+import noEffect from 'eslint-plugin-react-you-might-not-need-an-effect';
 
 import { authoredClasses } from './scripts/authored-classes.mjs';
+import { stableSubscribe } from './scripts/eslint-subscribe-rule.mjs';
 import { noColourLiterals } from './scripts/eslint-token-rule.mjs';
 
 /**
- * Lint config. Two rules, answering the two ways a class can be wrong: a colour
+ * Lint config. Two rules lead it, answering the two ways a class can be wrong: a colour
  * named by its value instead of its role, and a class that names nothing at all.
  * `src/lint.test.ts` pins both, and pins this configuration — most of what can
  * break here is a setting, not rule logic.
@@ -48,6 +50,9 @@ import { noColourLiterals } from './scripts/eslint-token-rule.mjs';
  * template literal would generate no CSS at all.
  */
 
+// One object: flat config refuses the same plugin name given twice as different objects.
+const designSystem = { rules: { 'no-colour-literals': noColourLiterals, 'stable-subscribe': stableSubscribe } };
+
 export default tseslint.config(
   {
     // Build output, reports and coverage are not source.
@@ -68,7 +73,7 @@ export default tseslint.config(
       parser: tseslint.parser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
-    plugins: { 'design-system': { rules: { 'no-colour-literals': noColourLiterals } } },
+    plugins: { 'design-system': designSystem },
     rules: { 'design-system/no-colour-literals': 'error' },
   },
   {
@@ -138,6 +143,19 @@ export default tseslint.config(
     },
   },
 
+  {
+    // React compares `subscribe` by identity; a new one each render subscribes
+    // again each render. At zero, so an error. The apps' configs use it too.
+    name: 'design-system/stable-subscribe',
+    files: ['src/**/*.{ts,tsx}'],
+    languageOptions: {
+      parser: tseslint.parser,
+      parserOptions: { ecmaFeatures: { jsx: true } },
+    },
+    plugins: { 'design-system': designSystem },
+    rules: { 'design-system/stable-subscribe': 'error' },
+  },
+
   /**
    * The general-purpose ruleset, as **warnings**.
    *
@@ -163,8 +181,14 @@ export default tseslint.config(
       parser: tseslint.parser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
-    plugins: { 'react-hooks': reactHooks, 'jsx-a11y': jsxA11y, '@typescript-eslint': tseslint.plugin },
+    plugins: {
+      'react-hooks': reactHooks,
+      'jsx-a11y': jsxA11y,
+      'react-you-might-not-need-an-effect': noEffect,
+      '@typescript-eslint': tseslint.plugin,
+    },
     rules: {
+      ...noEffect.configs.recommended.rules,
       ...Object.fromEntries(
         Object.entries(reactHooks.configs.recommended.rules ?? {}).map(([rule]) => [rule, 'warn']),
       ),
