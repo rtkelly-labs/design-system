@@ -65,7 +65,7 @@ export const blog: SiteFixture = {
     { label: 'About', href: '/about' },
   ],
   headline: 'Posts',
-  body: 'Notes on building a brutalist design system in public, one gate at a time.',
+  body: 'Notes on building a design system in public, one gate at a time.',
   footerColumns: [
     {
       label: 'Elsewhere',

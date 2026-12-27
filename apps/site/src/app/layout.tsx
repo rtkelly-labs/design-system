@@ -6,9 +6,9 @@ import { ThemeInitScript } from '@/components/chrome/ThemeInitScript';
 import { searchIndex } from '@/content/registry';
 
 export const metadata: Metadata = {
-  title: { default: 'A brutalist design system', template: '%s · Design system' },
+  title: { default: 'Design System: chalk on slate, ink on paper', template: '%s · Design System' },
   description:
-    'Components, levels and tokens for ryankelly.dev: zero radius, hard offset shadows, colour by role, contrast checked in CI.',
+    'Components, levels and tokens for ryankelly.dev: square corners, quiet by default, colour by role, contrast checked in CI.',
 };
 
 export const viewport: Viewport = {
