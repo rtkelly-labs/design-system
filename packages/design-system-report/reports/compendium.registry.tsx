@@ -459,7 +459,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'LatencyHistogram', group: 'Data display', height: 112, layout: 'stack', states: fromStories(LatencyHistogramStories, ['Checkout']) },
   { component: 'LatencyHeatmap', group: 'Data display', height: 138, layout: 'stack', states: fromStories(LatencyHeatmapStories, ['Bimodal']) },
   { component: 'TraceWaterfall', group: 'Data display', height: 120, layout: 'stack', states: fromStories(TraceWaterfallStories, ['Checkout']) },
-  { component: 'TraceViewer', rungs: ['sketch'], group: 'Data display', height: 145, layout: 'stack', states: fromStories(TraceViewerStories, ['Checkout']) },
+  { component: 'TraceViewer', rungs: ['sketch'], group: 'Data display', height: 149, layout: 'stack', states: fromStories(TraceViewerStories, ['Checkout']) },
   { component: 'ToolCall', group: 'Data display', height: 109, layout: 'stack', states: fromStories(ToolCallStories, ['Group']) },
   { component: 'RunTree', group: 'Data display', height: 124, layout: 'stack', states: fromStories(RunTreeStories, ['Waiting']) },
   { component: 'Terminal', clips: 'a fixed-height pane: earlier runs scroll inside it by design', group: 'Data display', height: 84, layout: 'side', states: fromStories(TerminalStories, ['Session']) },
