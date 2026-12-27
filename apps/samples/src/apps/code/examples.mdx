@@ -1,0 +1,279 @@
+## Programs
+
+Keywords, calls and strings on the same line, in six grammars.
+
+<div className="grid items-start gap-x-8 lg:grid-cols-2 [&>*]:min-w-0">
+
+```ts title="retry.ts"
+import { setTimeout as sleep } from 'node:timers/promises';
+
+export interface RetryOptions {
+  attempts: number;
+  label?: string;
+}
+
+// Waits twice as long after each failure.
+export async function retry<T>(
+  run: () => Promise<T>,
+  { attempts, label = 'job' }: RetryOptions,
+) {
+  for (let i = 0; i < attempts; i += 1) {
+    try {
+      return await run();
+    } catch (error) {
+      console.warn(`${label} failed, try ${i + 1} of ${attempts}`, error);
+      await sleep(250 * 2 ** i);
+    }
+  }
+  throw new Error("Gave up: it's still failing\n");
+}
+```
+
+```python title="report.py"
+from dataclasses import dataclass
+import re
+
+SKU = re.compile(r"^[A-Z]{3}-\d{4}$")
+
+@dataclass
+class Line:
+    """One line of an order."""
+    sku: str
+    price: float = 0.0
+    gift: bool = False
+
+    def label(self, width: int = 24) -> str:
+        if not SKU.match(self.sku):
+            raise ValueError(f"bad sku: {self.sku!r}")
+        # Prices are in pounds.
+        name = "gift" if self.gift else 'item'
+        return f"{name:<{width}} £{self.price:,.2f}"
+```
+
+```go title="server.go"
+package main
+
+import (
+	"fmt"
+	"net/http"
+	"time"
+)
+
+const timeout = 5 * time.Second
+
+// health answers the load balancer.
+func health(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "method not allowed", 405)
+		return
+	}
+	fmt.Fprintf(w, "{\"ok\": %t}\n", true)
+}
+```
+
+```rust title="parse.rs"
+use std::collections::HashMap;
+
+#[derive(Debug, Clone)]
+pub enum Value<'a> {
+    Text(&'a str),
+    Count(u32),
+}
+
+/// Reads `key=value` pairs, one to a line.
+pub fn parse(input: &str) -> HashMap<&str, Value<'_>> {
+    input
+        .lines()
+        .filter_map(|line| line.split_once('='))
+        .map(|(key, raw)| match raw.parse::<u32>() {
+            Ok(n) => (key, Value::Count(n)),
+            Err(_) => (key, Value::Text(raw)),
+        })
+        .collect()
+}
+```
+
+```csharp title="OrderService.cs"
+using System.Linq;
+
+namespace Shop.Orders;
+
+public sealed record Order(string Id, decimal Total);
+
+public class OrderService(ILogger<OrderService> log)
+{
+    private const int PageSize = 25;
+
+    public async Task<Order?> FindAsync(string id)
+    {
+        if (string.IsNullOrEmpty(id)) return null;
+        log.LogInformation("Looking for {Id}", id);
+        // A verbatim path, then an interpolated one.
+        var root = @"C:\orders\2026";
+        return await LoadAsync($"{root}\\{id}.json");
+    }
+}
+```
+
+```tsx title="Price.tsx"
+import { Badge } from '@rtkelly-labs/design-system';
+
+interface PriceProps {
+  amount: number;
+  sale?: boolean;
+}
+
+export function Price({ amount, sale = false }: PriceProps) {
+  const text = amount.toFixed(2);
+  return (
+    <p className="font-mono text-lg" data-sale={sale}>
+      {/* The badge says it, not only the colour. */}
+      {sale && <Badge variant="success">Sale</Badge>}
+      <strong>£{text}</strong> each, or 3 for £{(amount * 2.5).toFixed(2)}
+    </p>
+  );
+}
+```
+
+</div>
+
+## Data and settings
+
+Mostly strings and numbers, so mostly these two colours.
+
+<div className="grid items-start gap-x-8 lg:grid-cols-2 [&>*]:min-w-0">
+
+```json title="package.json"
+{
+  "name": "pagination-kit",
+  "version": "1.4.0",
+  "private": false,
+  "sideEffects": ["*.css"],
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "test": "node --test",
+    "build": "tsc -p tsconfig.json"
+  },
+  "config": { "port": 8131, "retries": 3, "proxy": null }
+}
+```
+
+```yaml title="ci.yml"
+name: Tests
+on:
+  pull_request:
+    branches: [main, "release/**"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10 # the slowest run took 4
+    steps:
+      - uses: actions/checkout@v6
+      - run: pnpm install --frozen-lockfile
+      - name: 'Unit tests'
+        run: pnpm test
+        env:
+          CI: true
+          SEED: 42
+```
+
+```sql title="top-customers.sql"
+-- Customers who spent the most this quarter.
+SELECT c.name,
+       COUNT(*) AS orders,
+       SUM(o.total) AS spent
+FROM customers AS c
+JOIN orders AS o ON o.customer_id = c.id
+WHERE o.placed_at >= '2026-10-01'
+  AND o.status IN ('paid', 'shipped')
+GROUP BY c.name
+HAVING SUM(o.total) > 1000
+ORDER BY spent DESC
+LIMIT 10;
+```
+
+```bash title="release.sh"
+#!/usr/bin/env bash
+set -euo pipefail
+
+version="${1:?usage: release.sh <version>}"
+notes='Fixes and small changes'
+
+# Never release from a dirty checkout.
+if [[ -n "$(git status --porcelain)" ]]; then
+  echo "Commit your changes first" >&2
+  exit 1
+fi
+
+git tag -a "v$version" -m "$notes"
+git push origin "v$version"
+```
+
+</div>
+
+## Markup, style and changes
+
+Attributes and values, then green as an added line beside green as a string.
+
+<div className="grid items-start gap-x-8 lg:grid-cols-2 [&>*]:min-w-0">
+
+```html title="signup.html"
+<!-- Sent as a normal form when there is no script. -->
+<form action="/signup" method="post" class="stack">
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" required>
+  <button type="submit" disabled>Join &amp; continue</button>
+  <script>
+    document.querySelector('button').disabled = false;
+  </script>
+</form>
+```
+
+```css title="button.css"
+/* The press moves it by its own shadow. */
+.button {
+  --lift: 4px;
+  padding: 0.5rem 1rem;
+  background: url("/noise.svg") rebeccapurple 50% 0;
+  transition: transform 120ms ease-out;
+}
+
+.button:not([disabled]):active {
+  transform: translate(var(--lift), calc(var(--lift) * -1));
+}
+
+@media (width < 40rem) {
+  .button { width: 100% !important; }
+}
+```
+
+```diff title="paginate.diff"
+--- a/src/paginate.ts
++++ b/src/paginate.ts
+@@ -9,6 +9,7 @@ export function paginate(items, cursor) {
+   const start = clamp(cursor, 0, items.length);
+-  const label = 'page';
++  const label = 'page ' + start;
++  const total = items.length;
+   return { items: slice, label };
+```
+
+```ts title="paginate.test.ts"
+import { expect, test } from 'vitest';
+import { paginate } from './paginate';
+
+test('clamps the cursor into range', () => {
+  expect(paginate(items, 500).cursor).toBe(120);
+});
+
+test.each([
+  ['first page', 0, true],
+  ['past the end', 999, false],
+])('%s', (_name, cursor, more) => {
+  expect(paginate(items, cursor).more).toBe(more);
+  expect('a-b_c').toMatch(/^[a-z]-\w+$/i);
+});
+```
+
+</div>
