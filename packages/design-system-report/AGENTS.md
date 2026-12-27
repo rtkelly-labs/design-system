@@ -237,8 +237,8 @@ rendering and is never byte-compared. Every cell carries `data-component`, `data
   static document and are not faked.
 - **Backlog, with reasons.** `compendium.backlog.ts` is a record of typed reasons and a pinned ceiling.
   What remains: six overlays (below) and five components taller than a sheet even for one rung.
-- **Overlays (Modal, Drawer, AlertDialog, Popover, Menu, Tooltip, Toast).** All take `open`,
-  `defaultOpen` or `isOpen`, and none shows its popup in a static render: every one portals through
+- **Overlays (Modal, Drawer, AlertDialog, Popover, Menu, Tooltip, Toast).** All but Toast take `open`,
+  some `defaultOpen`, and none shows its popup in a static render: every one portals through
   Base UI, whose Portal mounts on the client only, so `renderToStaticMarkup` emits the trigger
   (`aria-expanded="false"` even with `defaultOpen`) and nothing else. Options for the owner: render the
   open state client-side (jsdom or the browser) and serialise it into the plate, or add a portal-less

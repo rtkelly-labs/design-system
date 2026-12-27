@@ -40,9 +40,11 @@ const progress = recipe({
      * "33% done", a number this component does not have, and a still bar reads
      * as hung. Moving says "working, amount unknown", which is what
      * `aria-valuetext` says too.
+     *
+     * Forced colours drop `bg-current`, so the fill names a system colour there.
      */
     indicator:
-      'h-full bg-current data-[indeterminate]:w-1/3 data-[indeterminate]:animate-ds-march '
+      'h-full bg-current forced-colors:bg-[Highlight] data-[indeterminate]:w-1/3 data-[indeterminate]:animate-ds-march '
       + 'motion-reduce:data-[indeterminate]:animate-ds-march-slow',
   },
 });

@@ -19,6 +19,13 @@ describe('Progress', () => {
     expect(bar.getAttribute('aria-valuemax')).toBe('100');
   });
 
+  // jsdom cannot emulate forced colours; `tests/visual.spec.ts` measures the drawing.
+  it('fills with a system colour in forced colours, which drop `bg-current`', () => {
+    const { container } = render(<Progress value={40} label="Uploading evidence" />);
+
+    expect(container.querySelector('[data-slot="progress-indicator"]')?.className).toContain('forced-colors:bg-[Highlight]');
+  });
+
   it('scales a value against a non-percentage max', () => {
     render(<Progress value={3} max={4} label="Steps" />);
 

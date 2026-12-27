@@ -62,7 +62,7 @@ export const WithReference: Story = {
     ),
     children: (
       <p className="font-mono text-xs uppercase tracking-wider text-content-muted">
-        &gt; reference: req_7f3a9c21
+        Reference: req_7f3a9c21
       </p>
     ),
   },

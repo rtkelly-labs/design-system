@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # A page can be rendered as its shape, and its shape is data
