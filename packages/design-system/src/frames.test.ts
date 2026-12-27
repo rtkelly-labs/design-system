@@ -6,7 +6,6 @@ import { describe, expect, it } from 'vitest';
 const ALLOWED: Record<string, string> = {
   'AlertList.tsx': 'the filter chips are buttons, which are 2px at every weight',
   'docs/figures/FileChangeTree.tsx': 'the view switch is a row of buttons',
-  'docs/figures/SwatchCompare.tsx': 'the dashed box stands for a colour that is missing; it frames nothing',
 };
 
 const DIR = path.join(import.meta.dirname, 'components');
