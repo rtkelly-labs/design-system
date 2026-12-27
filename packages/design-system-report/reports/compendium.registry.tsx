@@ -390,7 +390,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'DataTable', group: 'Data display', height: 109, layout: 'stack', states: fromStories(DataTableStories, ['Default']) },
   { component: 'Sparkline', group: 'Data display', height: 42, layout: 'side', states: fromStories(SparklineStories, ['PrimaryTrend', 'DangerLatencySpike']) },
 
-  { component: 'Input', group: 'Forms', height: 113, layout: 'side', states: inputStates() },
+  { component: 'Input', group: 'Forms', height: 119, layout: 'side', states: inputStates() },
   { component: 'Checkbox', group: 'Forms', height: 67, layout: 'side', states: checkboxStates() },
 
   { component: 'FlowDiagram', group: 'Figures', height: 98, layout: 'side', states: [...fromStories(FlowDiagramStories, ['OptimisticUi']), mdxState('mdx-items', () => (<FigureFrame title="MDX ITEMS"><FlowDiagram><Path>write → review → ship</Path><Path>hotfix → ship</Path></FlowDiagram></FigureFrame>))] },
