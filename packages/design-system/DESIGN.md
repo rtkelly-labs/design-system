@@ -303,6 +303,11 @@ were the voice of a terminal, and once capitals and heavy frames went they read 
 `bracketed` and `BracketText` remain for a page whose subject is a terminal, and are off by
 default.
 
+**A character may carry information, never decoration.** A tree's branches, a flow's arrow and a
+grid's shaded cells say something, so they stay. An edge, a corner or a rule says nothing, so it is
+a CSS border: a figure's frame is 1px `border.default` with its title inside it, and a `Divider` is
+a hairline in `border.subtle`, dashed on `sketch`.
+
 When a design feels too plain, the fix is the form — a heavier border, an offset
 shadow in the section's accent, a sunken well — not another bracket or another mono label.
 
