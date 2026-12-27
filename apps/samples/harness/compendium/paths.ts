@@ -522,6 +522,30 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     ],
   },
   {
+    slug: 'code',
+    paths: [
+      { id: 'default', label: 'Every language', description: 'Fourteen short files under one set of code colours, with the key above them.', kind: 'default', fullPage: true },
+      {
+        id: 'data',
+        label: 'Data and settings',
+        description: 'JSON, YAML, SQL and a shell script: strings and numbers with little else.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('heading', { name: 'Data and settings' }).evaluate((node) => node.scrollIntoView());
+        },
+      },
+      {
+        id: 'markup',
+        label: 'Markup, style and changes',
+        description: 'HTML, CSS and a diff, where green is a string and an added line.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('heading', { name: 'Markup, style and changes' }).evaluate((node) => node.scrollIntoView());
+        },
+      },
+    ],
+  },
+  {
     slug: 'backgrounds',
     paths: [
       {
