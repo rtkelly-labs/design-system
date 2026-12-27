@@ -42,8 +42,8 @@ const KINDS = [
 ];
 
 /** A row reads down, not across, so on a phone nothing is off the side. */
-const LIST = 'm-0 list-none border-t border-edge-subtle p-0 lg:-mt-5 lg:border-t-0';
-const ROW = 'grid items-center gap-x-6 gap-y-3 border-b border-edge-subtle py-5 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_auto]';
+const LIST = 'm-0 list-none border-t border-edge-subtle p-0 lg:border-t-0';
+const ROW = 'grid items-center gap-x-6 gap-y-3 border-b border-edge-subtle py-5 last:border-b-0 lg:first:pt-0 sm:grid-cols-[minmax(0,1fr)_auto]';
 
 const mask = (v: string) => `${v.slice(0, 8)}${'•'.repeat(14)}${v.slice(-4)}`;
 const NAME_ID = 'key-name';

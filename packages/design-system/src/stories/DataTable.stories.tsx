@@ -251,9 +251,9 @@ export const CompoundTable: Story = {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>[ CLUSTER ]</TableHead>
-          <TableHead>[ HEALTH ]</TableHead>
-          <TableHead>[ LATENCY ]</TableHead>
+          <TableHead>Cluster</TableHead>
+          <TableHead>Health</TableHead>
+          <TableHead>Latency</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -299,7 +299,7 @@ export const AppearanceMatrix: Story = {
           className="flex min-w-0 flex-col gap-4 border-2 border-edge-strong bg-surface-base p-4 text-content-primary"
         >
           <div className="flex items-baseline justify-between gap-4 border-b border-edge-subtle pb-2">
-            <h2 className="font-display text-xl font-bold">[ {LEVELS[level].label} ]</h2>
+            <h2 className="font-display text-xl font-bold">{LEVELS[level].label}</h2>
             <span className="font-mono text-xs uppercase text-content-muted">
               {LEVELS[level].polarity} level
             </span>
