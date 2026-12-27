@@ -383,12 +383,8 @@ function measured(
   };
 }
 
-/**
- * A field label's type, larger than the system sets it. `--text-xs` is what the
- * label reads; the caption step behind it resolves on `:root`, so setting that
- * here would move nothing. The role is set too, for a label asked for by role.
- */
-const LARGE_LABELS = { '--text-xs': '1.25rem', '--ds-role-label-size': '1.25rem' } as CSSProperties;
+/** A field label's type, larger than the system sets it. */
+const LARGE_LABELS = { '--ds-role-label-size': '1.25rem' } as CSSProperties;
 
 /** A caption above a measured container, saying what the check requires of it. */
 function Caption({ children, flagged = false }: { children: ReactNode; flagged?: boolean }) {
