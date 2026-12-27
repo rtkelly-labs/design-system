@@ -4,14 +4,14 @@ import { useState } from 'react';
 import { Button, Modal } from '@rtkelly-labs/design-system';
 
 export default function BasicModal() {
-  const [isOpen, setOpen] = useState(false);
+  const [open, setOpen] = useState(false);
 
   return (
     <>
       <Button variant="secondary" onClick={() => setOpen(true)}>
         What changed
       </Button>
-      <Modal isOpen={isOpen} onClose={() => setOpen(false)} title="Release 2026.38">
+      <Modal open={open} onOpenChange={setOpen} title="Release 2026.38">
         <ul className="m-0 flex list-none flex-col gap-2 p-0 font-mono text-sm">
           <li>&gt; edge-router: connection pool warmed during deploy</li>
           <li>&gt; billing-api: invoices retried on 409, not dropped</li>

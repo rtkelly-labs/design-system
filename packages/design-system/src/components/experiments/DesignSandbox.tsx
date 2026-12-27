@@ -279,7 +279,7 @@ export const DesignSandbox: React.FC = () => {
       )}
 
       {/* Modal Dialog */}
-      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Confirm system override">
+      <Modal open={isModalOpen} onOpenChange={setIsModalOpen} title="Confirm system override">
         <p className="mb-4">Are you sure you want to execute system configuration override on node <strong>cluster-us-east-1</strong>?</p>
         <p className="text-xs font-mono text-content-muted">This action will trigger a rolling reload of active workload containers.</p>
       </Modal>

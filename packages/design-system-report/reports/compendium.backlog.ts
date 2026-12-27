@@ -18,7 +18,7 @@ export const BACKLOG: Readonly<Record<string, { kind: BacklogKind; reason: strin
   AlertDialog: { kind: 'overlay-inert', reason: 'Base UI AlertDialog.Portal renders nothing in a static render; the Destructive story markup is empty.' },
   Drawer: { kind: 'overlay-inert', reason: 'Base UI Dialog.Portal renders nothing in a static render; FromTheRight and FromTheLeft markup is empty.' },
   Menu: { kind: 'overlay-inert', reason: 'Has defaultOpen, but Menu.Portal renders nothing statically; only the trigger is emitted.' },
-  Modal: { kind: 'overlay-inert', reason: 'Dialog.Portal renders nothing statically even with isOpen; the Open story markup is empty.' },
+  Modal: { kind: 'overlay-inert', reason: 'Dialog.Portal renders nothing statically even with open; the Open story markup is empty.' },
   Popover: { kind: 'overlay-inert', reason: 'Has open/defaultOpen, but Popover.Portal renders nothing statically; the trigger shows aria-expanded=false.' },
   Tooltip: { kind: 'overlay-inert', reason: 'Has open/defaultOpen, but Tooltip.Portal renders nothing statically; only the trigger is emitted.' },
   DocsLayout: { kind: 'taller-than-sheet', reason: 'Full docs page frame (sidebar, header, article, TOC); about 320mm per rung.' },

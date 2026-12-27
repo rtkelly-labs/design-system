@@ -101,7 +101,7 @@ function ToggleableExample() {
 function StackedExample() {
   const [filtering, setFiltering] = useState(false);
   return (
-    <Modal isOpen onClose={() => {}} title="Deployments">
+    <Modal open onOpenChange={() => {}} title="Deployments">
       <p style={{ marginBottom: '1rem' }}>Twelve deployments in the last seven days.</p>
       <Button bracketed onClick={() => setFiltering(true)}>
         Filter results

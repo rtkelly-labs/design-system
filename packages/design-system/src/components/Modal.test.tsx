@@ -33,7 +33,7 @@ describe('Modal', () => {
   it('portals an open dialog and exposes its accessible name', async () => {
     render(
       <main data-testid="page">
-        <Modal isOpen onClose={vi.fn()} title="Settings">
+        <Modal open onOpenChange={vi.fn()} title="Settings">
           <p>Preferences</p>
         </Modal>
       </main>,
@@ -53,11 +53,11 @@ describe('Modal', () => {
   });
 
   it('sends focus into the dialog on open, closes on Escape, and restores focus to the opener', async () => {
-    const onClose = vi.fn();
+    const onOpenChange = vi.fn();
     const modal = (isOpen: boolean) => (
       <>
         <button type="button">Open settings</button>
-        <Modal isOpen={isOpen} onClose={onClose} title="Settings">
+        <Modal open={isOpen} onOpenChange={onOpenChange} title="Settings">
           Content
         </Modal>
       </>
@@ -75,7 +75,7 @@ describe('Modal', () => {
 
     fireEvent.keyDown(dialog, { key: 'Escape' });
 
-    expect(onClose).toHaveBeenCalledOnce();
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
 
     rerender(modal(false));
     await waitFor(() => expect(document.activeElement).toBe(opener));
@@ -84,7 +84,7 @@ describe('Modal', () => {
   it('locks body scrolling while open and restores the previous value on close', async () => {
     document.body.style.overflowY = 'auto';
     const { rerender } = render(
-      <Modal isOpen onClose={vi.fn()} title="Settings">
+      <Modal open onOpenChange={vi.fn()} title="Settings">
         Content
       </Modal>,
     );
@@ -96,7 +96,7 @@ describe('Modal', () => {
     expect(document.documentElement.style.scrollbarGutter).toBe('stable');
 
     rerender(
-      <Modal isOpen={false} onClose={vi.fn()} title="Settings">
+      <Modal open={false} onOpenChange={vi.fn()} title="Settings">
         Content
       </Modal>,
     );
@@ -105,9 +105,9 @@ describe('Modal', () => {
   });
 
   it('closes when the backdrop itself is clicked, but not when the dialog is clicked', async () => {
-    const onClose = vi.fn();
+    const onOpenChange = vi.fn();
     render(
-      <Modal isOpen onClose={onClose} title="Settings">
+      <Modal open onOpenChange={onOpenChange} title="Settings">
         Content
       </Modal>,
     );
@@ -116,16 +116,16 @@ describe('Modal', () => {
     const backdrop = document.querySelector('[data-slot="modal-backdrop"]') as HTMLElement;
 
     press(dialog);
-    expect(onClose).not.toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
 
     press(backdrop);
-    expect(onClose).toHaveBeenCalledOnce();
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
   });
 
   it('leaves the backdrop inert when closeOnBackdropClick is off', async () => {
-    const onClose = vi.fn();
+    const onOpenChange = vi.fn();
     render(
-      <Modal isOpen onClose={onClose} title="Draft" closeOnBackdropClick={false}>
+      <Modal open onOpenChange={onOpenChange} title="Draft" closeOnBackdropClick={false}>
         Content
       </Modal>,
     );
@@ -133,13 +133,30 @@ describe('Modal', () => {
     await screen.findByRole('dialog');
     press(document.querySelector('[data-slot="modal-backdrop"]') as HTMLElement);
 
-    expect(onClose).not.toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it('reports a plain `false` from the close control and the default footer button', async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <Modal open onOpenChange={onOpenChange} title="Settings">
+        Content
+      </Modal>,
+    );
+    await screen.findByRole('dialog');
+
+    fireEvent.click(document.querySelector('[data-slot="modal-close"]') as HTMLElement);
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+    // One argument each: Base UI's event details stay inside, as they do in
+    // Popover, Menu and Tooltip, so the published type names nothing of theirs.
+    expect(onOpenChange.mock.calls).toEqual([[false], [false]]);
   });
 
   it('hides the rest of the page from assistive technology while open', async () => {
     render(
       <main data-testid="page">
-        <Modal isOpen onClose={vi.fn()} title="Settings">
+        <Modal open onOpenChange={vi.fn()} title="Settings">
           Content
         </Modal>
       </main>,
@@ -164,10 +181,10 @@ describe('Modal', () => {
  * inherits the stack this asserts.
  */
 describe('Modal and AlertDialog stacking', () => {
-  function Stack({ onOuterClose }: { onOuterClose: () => void }) {
+  function Stack({ onOuterOpenChange }: { onOuterOpenChange: () => void }) {
     const [confirming, setConfirming] = useState(false);
     return (
-      <Modal isOpen onClose={onOuterClose} title="Settings">
+      <Modal open onOpenChange={onOuterOpenChange} title="Settings">
         <Button onClick={() => setConfirming(true)}>Delete account</Button>
         <AlertDialog
           isOpen={confirming}
@@ -183,8 +200,8 @@ describe('Modal and AlertDialog stacking', () => {
   }
 
   it('closes only the topmost surface on Escape', async () => {
-    const onOuterClose = vi.fn();
-    render(<Stack onOuterClose={onOuterClose} />);
+    const onOuterOpenChange = vi.fn();
+    render(<Stack onOuterOpenChange={onOuterOpenChange} />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Delete account' }));
 
@@ -193,10 +210,10 @@ describe('Modal and AlertDialog stacking', () => {
 
     fireEvent.keyDown(alert, { key: 'Escape' });
 
-    // The alert goes; the modal underneath it stays, and its `onClose` is
+    // The alert goes; the modal underneath it stays, and its `onOpenChange` is
     // never reached. One Escape, one surface.
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
-    expect(onOuterClose).not.toHaveBeenCalled();
+    expect(onOuterOpenChange).not.toHaveBeenCalled();
     expect(screen.getByRole('dialog')).toBeTruthy();
   });
 });

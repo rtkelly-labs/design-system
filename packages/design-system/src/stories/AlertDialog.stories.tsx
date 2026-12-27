@@ -59,7 +59,7 @@ export const OverAModal: Story = {
 function StackedExample() {
   const [confirming, setConfirming] = useState(false);
   return (
-    <Modal isOpen onClose={() => {}} title="Domain settings">
+    <Modal open onOpenChange={() => {}} title="Domain settings">
       <p style={{ marginBottom: '1rem' }}>ryankelly.dev is serving the production build.</p>
       <Button bracketed variant="danger" onClick={() => setConfirming(true)}>
         Delete domain

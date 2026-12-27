@@ -271,10 +271,10 @@ describe('Drawer', () => {
  * and fail here.
  */
 describe('Drawer stacking', () => {
-  function DrawerOverModal({ onModalClose }: { onModalClose: () => void }) {
+  function DrawerOverModal({ onModalOpenChange }: { onModalOpenChange: () => void }) {
     const [filtering, setFiltering] = useState(false);
     return (
-      <Modal isOpen onClose={onModalClose} title="Reports">
+      <Modal open onOpenChange={onModalOpenChange} title="Reports">
         <Button onClick={() => setFiltering(true)}>Filter results</Button>
         <Drawer
           isOpen={filtering}
@@ -288,8 +288,8 @@ describe('Drawer stacking', () => {
   }
 
   it('closes only the drawer when it is raised over a modal', async () => {
-    const onModalClose = vi.fn();
-    render(<DrawerOverModal onModalClose={onModalClose} />);
+    const onModalOpenChange = vi.fn();
+    render(<DrawerOverModal onModalOpenChange={onModalOpenChange} />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Filter results' }));
 
@@ -303,7 +303,7 @@ describe('Drawer stacking', () => {
     await waitFor(() =>
       expect(screen.queryByRole('dialog', { name: 'Filters' })).toBeNull(),
     );
-    expect(onModalClose).not.toHaveBeenCalled();
+    expect(onModalOpenChange).not.toHaveBeenCalled();
     expect(screen.getByRole('dialog', { name: 'Reports' })).toBeTruthy();
   });
 
