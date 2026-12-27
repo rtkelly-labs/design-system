@@ -37,7 +37,7 @@ export const MANIFEST = {
   },
   '@tanstack/react-hotkeys': {
     kind: 'runtime',
-    why: 'Keyboard bindings for SlideDeck and the DocsLayout drawer (#205). Same exemption as react-table and react-virtual: a binding engine with no DOM of its own, no focus model and no ARIA — it listens, matches and fires; the components keep every keystroke\u2019s consequence. The binding tables it feeds are also the single source the docs cheatsheet renders from.',
+    why: 'Keyboard bindings for SlideDeck (#205). Same exemption as react-table and react-virtual: a binding engine with no DOM of its own, no focus model and no ARIA — it listens, matches and fires; the components keep every keystroke\u2019s consequence. The binding tables it feeds are also the single source the docs cheatsheet renders from.',
   },
   '@tanstack/react-table': {
     kind: 'runtime',

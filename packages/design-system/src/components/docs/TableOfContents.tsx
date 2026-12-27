@@ -58,7 +58,9 @@ export function TableOfContents({
     const target = document.getElementById(id);
     if (!target) return;
 
-    target.scrollIntoView({ behavior: 'smooth' });
+    // No `behavior`: the page's `scroll-behavior` decides, and prose.css turns
+    // smooth scrolling off for a reader who asked for reduced motion.
+    target.scrollIntoView();
     window.history.replaceState(null, '', `#${id}`);
 
     // scrollIntoView does not move focus, so a keyboard user would stay
