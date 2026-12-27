@@ -18,30 +18,45 @@
  * was the other project's build of `main`, reporting success. The train
  * printed that and called the site healthy while it served an old build.
  *
- * So the environment is matched **exactly**, the caller asks the API for that
- * environment rather than a window, and "no deployment" is a reason to deploy,
- * never silence.
+ * So the environment is matched **exactly**, the caller asks the API for it
+ * rather than for a window, and "no deployment" is a reason to deploy, never
+ * silence.
+ *
+ * Vercel has used two names for the site: plain `Production` in August 2026 and
+ * again in December, and `Production – <project>` between. It appears to add the
+ * project only while the repository has more than one connected. Reading one
+ * name, the train took a September record for the site's latest and called every
+ * build outdated. Both names count, and a plain `Production` has to be served
+ * from the site project's own address, so another project still cannot answer.
  */
 
-/** The GitHub deployment environment Vercel posts for the site's project. */
-export const PRODUCTION_ENVIRONMENT = 'Production – design-system-storybook';
+/** The Vercel project design-system.ryankelly.dev serves. */
+export const PROJECT = 'design-system-storybook';
+
+/** The names Vercel gives the site's production deployments on GitHub. */
+export const PRODUCTION_ENVIRONMENTS = [`Production – ${PROJECT}`, 'Production'];
 
 /**
- * The newest deployment of exactly `environment`, or `null`.
- *
- * The caller already filters with `?environment=`; matching again here is what
- * keeps another project out if that filter is ever dropped or ignored.
- *
- * @param deployments  the array from the repository deployments API
- * @param environment  defaults to {@link PRODUCTION_ENVIRONMENT}
+ * Whether a deployment is the site's. A plain `Production` says nothing about
+ * the project, so its address does: `<project>-<hash>-<team>.vercel.app`. One
+ * with no address yet counts, because holding a train is safer than missing a
+ * build in progress.
  */
-export function selectProductionDeployment(
-  deployments,
-  { environment = PRODUCTION_ENVIRONMENT } = {},
-) {
-  const matching = (deployments || []).filter(
-    (d) => d.environment === environment,
-  );
+export function isSiteDeployment(deployment) {
+  if (!PRODUCTION_ENVIRONMENTS.includes(deployment.environment)) return false;
+  if (deployment.environment !== 'Production') return true;
+  const url = deployment.latestStatus?.environment_url || deployment.latestStatus?.target_url;
+  return !url || new RegExp(`^https://${PROJECT}-`).test(url);
+}
+
+/**
+ * The site's newest production deployment, or `null`.
+ *
+ * @param deployments  from the repository deployments API, each carrying its
+ *                     newest status as `latestStatus`
+ */
+export function selectProductionDeployment(deployments) {
+  const matching = (deployments || []).filter(isSiteDeployment);
   if (matching.length === 0) return null;
   return matching.reduce((newest, d) =>
     Date.parse(d.created_at) > Date.parse(newest.created_at) ? d : newest,
@@ -54,20 +69,15 @@ export function selectProductionDeployment(
  * @param deployment  from {@link selectProductionDeployment}, carrying the
  *                    newest status as `latestStatus`; `null` when there is none
  * @param sourceSha   the head of `main`
- * @param environment the name to report, defaults to {@link PRODUCTION_ENVIRONMENT}
  */
-export function assessProductionDeployment(
-  deployment,
-  sourceSha,
-  { environment = PRODUCTION_ENVIRONMENT } = {},
-) {
+export function assessProductionDeployment(deployment, sourceSha) {
   if (!deployment) {
     return {
       missing: true,
       failed: false,
       pending: false,
       outdated: true,
-      detail: `${environment}: no deployment found`,
+      detail: `${PROJECT}: no production deployment found`,
     };
   }
 
@@ -79,6 +89,6 @@ export function assessProductionDeployment(
     failed: ['failure', 'error'].includes(state),
     pending: ['pending', 'in_progress', 'queued'].includes(state),
     outdated: sha !== sourceSha,
-    detail: `${environment}: [${sha.slice(0, 7)}] ${state}`,
+    detail: `${PROJECT}: [${sha.slice(0, 7)}] ${state}`,
   };
 }

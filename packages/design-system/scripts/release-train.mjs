@@ -7,7 +7,8 @@ import {
   summariseChecks,
 } from './release-train-checks.mjs';
 import {
-  PRODUCTION_ENVIRONMENT,
+  PRODUCTION_ENVIRONMENTS,
+  PROJECT,
   assessProductionDeployment,
   selectProductionDeployment,
 } from './release-train-deployment.mjs';
@@ -61,28 +62,24 @@ if (targetRefLine) {
   targetSha = targetRefLine.split(/\s+/)[0];
 }
 
-// 4. Query the site's production deployment — one environment, by exact name.
+// 4. Query the site's production deployments, by each exact name Vercel has used.
 //    See release-train-deployment.mjs for why not "anything named production".
 let prodDeployment = null;
 try {
-  const deploymentsJson = run(
-    `gh api "repos/${repo}/deployments?environment=${encodeURIComponent(PRODUCTION_ENVIRONMENT)}&per_page=5"`,
-  );
-  if (deploymentsJson) {
-    prodDeployment = selectProductionDeployment(JSON.parse(deploymentsJson));
-  } else {
-    console.warn(
-      `⚠️ Warning: Could not fetch deployments for ${PRODUCTION_ENVIRONMENT}.`,
+  const candidates = PRODUCTION_ENVIRONMENTS.flatMap((environment) => {
+    const found = run(
+      `gh api "repos/${repo}/deployments?environment=${encodeURIComponent(environment)}&per_page=5"`,
     );
-  }
-  if (prodDeployment) {
-    const statusesJson = run(
-      `gh api "repos/${repo}/deployments/${prodDeployment.id}/statuses?per_page=1"`,
+    if (!found) console.warn(`⚠️ Warning: Could not fetch deployments for ${environment}.`);
+    return found ? JSON.parse(found) : [];
+  });
+  for (const deployment of candidates) {
+    const statuses = run(
+      `gh api "repos/${repo}/deployments/${deployment.id}/statuses?per_page=1"`,
     );
-    if (statusesJson) {
-      prodDeployment.latestStatus = JSON.parse(statusesJson)[0] || null;
-    }
+    if (statuses) deployment.latestStatus = JSON.parse(statuses)[0] || null;
   }
+  prodDeployment = selectProductionDeployment(candidates);
 } catch (e) {
   console.warn(`⚠️ Warning: Could not fetch deployments: ${e.message}`);
 }
@@ -152,7 +149,7 @@ if (anyDeployPending && !force) {
   } else if (!targetSha) {
     actionReason = `Initial release: initializing ${targetBranch} pointer to ${sourceSha.slice(0, 7)}.`;
   } else if (deployment.missing) {
-    actionReason = `No ${PRODUCTION_ENVIRONMENT} deployment found; ${targetBranch} needs deploying.`;
+    actionReason = `No production deployment of ${PROJECT} found; ${targetBranch} needs deploying.`;
   } else {
     actionReason = `Deployed code is behind ${sourceBranch} (${sourceSha.slice(0, 7)}).`;
   }
