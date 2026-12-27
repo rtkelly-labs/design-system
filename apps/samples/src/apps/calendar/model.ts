@@ -273,6 +273,18 @@ export function layoutDay(events: CalEvent[], day: number, minVisible: number): 
   return placed;
 }
 
+/**
+ * Where a block sits across its day, in percent: its own columns, or with `cascade` a step in from
+ * the block before it and on to the day's end, which covers the end of that block's title.
+ */
+export function blockBox(p: Pick<Placed, 'col' | 'cols' | 'span'>, cascade: boolean): { left: number; width: number } {
+  if (cascade) {
+    const left = p.col * (100 / (p.cols + 2));
+    return { left, width: 100 - left };
+  }
+  return { left: (p.col / p.cols) * 100, width: (p.span / p.cols) * 100 };
+}
+
 export interface Lane {
   ev: CalEvent;
   /** 0-based first and last column inside the row (clipped to the row). */
