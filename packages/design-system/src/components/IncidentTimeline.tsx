@@ -84,7 +84,7 @@ const incidentTimeline = recipe({
     title: 'mr-auto text-base font-bold',
     summary: 'grid grid-cols-2 gap-px border-2 border-edge-default strong:border-edge-strong bg-edge-default strong:bg-edge-strong sm:grid-cols-5',
     stat: 'flex flex-col gap-0.5 bg-surface-raised px-3 py-2',
-    statLabel: 'wrap-anywhere text-xs text-content-muted',
+    statLabel: 'text-xs text-content-muted @max-[40rem]:wrap-anywhere',
     statValue: 'font-bold tabular-nums',
     list: 'flex flex-col',
     item: 'grid grid-cols-[minmax(0,9.5rem)_1rem_minmax(0,1fr)] gap-x-3',
@@ -164,7 +164,7 @@ export const IncidentTimeline = forwardRef<HTMLDivElement, IncidentTimelineProps
         </div>
       ) : null}
       {/* A wide window can still give the summary only half a dashboard. */}
-      <dl data-slot="incident-timeline-summary" className={styles.summary({ class: 'sm:@max-2xl:grid-cols-2' })}>
+      <dl data-slot="incident-timeline-summary" className={styles.summary({ class: 'sm:@max-[40rem]:grid-cols-2' })}>
         {stats.map(([name, value]) => (
           <div key={name} className={styles.stat()}>
             <dt className={styles.statLabel()}>{name}</dt>

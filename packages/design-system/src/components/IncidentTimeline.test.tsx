@@ -36,7 +36,11 @@ describe('IncidentTimeline', () => {
     const ref = createRef<HTMLDivElement>();
     render(<IncidentTimeline ref={ref} events={events} />);
     expect(ref.current?.classList.contains('@container')).toBe(true);
-    expect(screen.getByText('To acknowledge').closest('dl')?.className).toContain('sm:@max-2xl:grid-cols-2');
+    const label = screen.getByText('To acknowledge');
+    expect(label.classList.contains('@max-[40rem]:wrap-anywhere')).toBe(true);
+    const summary = label.closest('dl');
+    expect(summary?.className).toContain('sm:@max-[40rem]:grid-cols-2');
+    expect(summary?.className).toContain('sm:grid-cols-5');
   });
 
   it('renders an ordered list with time elements, gaps and kinds, oldest first', () => {
