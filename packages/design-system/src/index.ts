@@ -88,7 +88,6 @@ export * from './components/Stack';
 export * from './components/Toolbar';
 export * from './components/FieldAction';
 export * from './components/Divider';
-export * from './components/AsciiDivider';
 export * from './components/ThemeProvider';
 // Server-safe: a root layout calls `getThemeInitScript`, and that layout is a
 // server component under the Next App Router. See the module's header.
