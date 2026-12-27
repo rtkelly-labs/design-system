@@ -175,11 +175,9 @@ held to 4.5:1 where the base hues are held to 5.5:1.
 | `fixed.white` | `#ffffff` | referenced by the light theme's `surface.raised` |
 | `fixed.transparent` | — | the explicit absence of a ground |
 
-**Do not use `--color-black` or `--color-white` for this.** They are deprecated compat aliases
-tracking `surface.base` and `text.primary`, so `--color-black` resolves to `#ffffff` on the
-`sketch` theme — a token named for an appearance holding warm paper. The `white` level, where
-it resolved to literal `#ffffff` and the inversion was starkest, is gone with the collapse; the
-alias is still the wrong shape.
+**Do not use `--color-black` or `--color-white` for this.** This package no longer sets them. They
+were aliases of `surface.base` and `text.primary`, so on `sketch` a token named black held warm
+paper, and they were removed in 0.6.0.
 
 ## 4. Contrast is arithmetic, and it is a gate
 
@@ -195,8 +193,8 @@ Colour is the one axis with a machine-checkable definition of correct, so it is 
 | `border.subtle` | 1.4:1 | decorative hairline — must be visible, not accessible |
 
 **Separation is measured in OKLab ΔE, not luma.** Solving a set of hues to the same contrast
-against one ground equalises their luma by construction — the measured spread across these ten
-is 1.000–1.009, so a luma test rates the entire palette as identical. Minimum ΔE is 0.04.
+against one ground equalises their luma by construction: on `sketch` the ten sit within 1.02:1
+of each other, so a luma test rates the entire palette as identical. Minimum ΔE is 0.04.
 
 ## 5. Background hierarchy
 
@@ -218,7 +216,7 @@ Two things that are not obvious:
 **Elevation is carried differently on each Level.** On `sketch` it is the shadow, not the
 background: the `base → raised` step is ΔE 0.037, barely visible on its own, and a `6px 6px 0`
 offset shadow with a 2px border does the work a subtle fill does in a soft design. On `midnight`
-it is the tone first: `raised` is visibly lighter than the page (1.23:1), and the offset shadow is
+it is the tone first: `raised` is visibly lighter than the page (1.20:1), and the offset shadow is
 kept but is darker than the surface that casts it. A shadow is never lighter than what casts it;
 `pnpm check:contrast` asserts that on both Levels. Do not widen `sketch`'s ramp or invent a fourth
 surface.

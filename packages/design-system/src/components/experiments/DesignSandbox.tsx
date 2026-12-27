@@ -31,6 +31,12 @@ interface UserRecord {
   usage: string;
 }
 
+const STATUS_LABEL: Record<UserRecord['status'], string> = {
+  active: 'Active',
+  pending: 'Pending',
+  disabled: 'Disabled',
+};
+
 export const DesignSandbox: React.FC = () => {
   /*
    * The strict hook, deliberately. Unlike `DocsHeader`, this component does
@@ -116,7 +122,7 @@ export const DesignSandbox: React.FC = () => {
             {levels.map((t, i) => (
               <React.Fragment key={t}>
                 {i > 0 && (i === levels.length - 1 ? ', and ' : ', ')}
-                <strong>{LEVELS[t].label.toUpperCase()}</strong> ({LEVELS[t].description.replace(/\.$/, '')})
+                <strong>{LEVELS[t].label}</strong> ({LEVELS[t].description.replace(/\.$/, '')})
               </React.Fragment>
             ))}
             . Every level declares its own surfaces, inks and accents; components address roles, never levels.
@@ -128,10 +134,10 @@ export const DesignSandbox: React.FC = () => {
               Badges & button variants
             </h3>
             <div className="flex gap-3 flex-wrap mb-6">
-              <Badge accent="primary">CYAN BADGE</Badge>
-              <Badge accent="tertiary">PINK BADGE</Badge>
-              <Badge accent="secondary">YELLOW BADGE</Badge>
-              <Badge accent="success">NEON GREEN</Badge>
+              <Badge accent="primary">Primary badge</Badge>
+              <Badge accent="tertiary">Tertiary badge</Badge>
+              <Badge accent="secondary">Secondary badge</Badge>
+              <Badge accent="success">Success badge</Badge>
             </div>
             <div className="flex gap-3 flex-wrap">
               <Button variant="primary">Primary cyan</Button>
@@ -201,18 +207,18 @@ export const DesignSandbox: React.FC = () => {
             <DataTable<UserRecord>
               keyExtractor={(r) => r.id}
               columns={[
-                { header: 'USER ID', accessor: 'id' },
-                { header: 'OPERATOR NAME', accessor: 'name' },
-                { header: 'ROLE ASSIGNMENT', accessor: 'role' },
+                { header: 'User ID', accessor: 'id' },
+                { header: 'Operator name', accessor: 'name' },
+                { header: 'Role assignment', accessor: 'role' },
                 {
-                  header: 'STATUS',
+                  header: 'Status',
                   accessor: (r) => (
                     <Badge accent={r.status === 'active' ? 'success' : r.status === 'pending' ? 'secondary' : 'tertiary'}>
-                      {r.status.toUpperCase()}
+                      {STATUS_LABEL[r.status]}
                     </Badge>
                   ),
                 },
-                { header: 'RESOURCE USAGE', accessor: 'usage' },
+                { header: 'Resource usage', accessor: 'usage' },
               ]}
               data={filteredUsers}
             />
@@ -226,10 +232,10 @@ export const DesignSandbox: React.FC = () => {
           <PageHeader title="Brutalist hardware gear" subtitle="High-performance developer gear & edge modules" accent="tertiary" icon={ShoppingBagIcon} />
 
           <div className="flex gap-2 flex-wrap mb-4">
-            <Tag text="ALL GEAR" accent="tertiary" />
-            <Tag text="EDGE NODES" accent="primary" />
-            <Tag text="TERMINAL HARDWARE" accent="secondary" />
-            <Tag text="SECURITY KEYS" accent="success" />
+            <Tag text="All gear" accent="tertiary" />
+            <Tag text="Edge nodes" accent="primary" />
+            <Tag text="Terminal hardware" accent="secondary" />
+            <Tag text="Security keys" accent="success" />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -261,11 +267,11 @@ export const DesignSandbox: React.FC = () => {
           <SlideDeck>
             <Slide title="Building singular design surfaces">
               <p className="text-xl text-content-secondary font-mono mb-4">Dual-Mode Token Remappings across Dark, Dim, and Sketch.</p>
-              <Badge accent="primary">REUSABLE ENGINE</Badge>
+              <Badge accent="primary">Reusable engine</Badge>
             </Slide>
             <Slide title="Zero token drift principle">
               <p className="text-xl text-content-secondary font-mono mb-4">Every downstream app imports @rtkelly-labs/design-system/tailwind-preset.</p>
-              <Badge accent="tertiary">SINGLE SOURCE OF TRUTH</Badge>
+              <Badge accent="tertiary">Single source of truth</Badge>
             </Slide>
           </SlideDeck>
         </div>

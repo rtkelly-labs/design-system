@@ -22,7 +22,7 @@ export default function PerBarAccent() {
         ariaLabel={`p95 latency by region. ${breaches.join(', ')} over the ${SLO_MS} ms objective`}
       />
       <figcaption className="font-mono text-xs text-content-muted">
-        &gt; over {SLO_MS} ms: {breaches.join(', ') || 'none'}
+        Over {SLO_MS} ms: {breaches.join(', ') || 'none'}
       </figcaption>
     </figure>
   );

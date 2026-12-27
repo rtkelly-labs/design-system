@@ -84,7 +84,7 @@ export const InAPanel: Story = {
       >
         <Spinner size="lg" label="Loading rules" />
         <p className="font-mono text-xs uppercase tracking-wider text-content-muted">
-          &gt; contacting the engine
+          Contacting the engine
         </p>
       </div>
     </Card>

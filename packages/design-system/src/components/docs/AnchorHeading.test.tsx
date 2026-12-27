@@ -99,4 +99,26 @@ describe('AnchorHeading copy feedback', () => {
     render(<AnchorHeading level={2}>Usage</AnchorHeading>);
     expect(screen.getByRole('link').classList.contains('opacity-100!')).toBe(false);
   });
+
+  it.each([
+    ['copied', 'Link copied'],
+    ['failed', 'Copy failed'],
+  ])('announces a second press too, when it %s', async (outcome, message) => {
+    if (outcome === 'failed') writeText.mockRejectedValue(new Error('denied'));
+    const control = await copyLink();
+    const status = screen.getByRole('status');
+    expect(status.textContent).toBe(message);
+
+    // Emptied while the clipboard is working, so the same words are a change when they return.
+    let answer = () => {};
+    writeText.mockImplementation(
+      () => new Promise<void>((resolve, reject) => {
+        answer = outcome === 'failed' ? () => reject(new Error('denied')) : resolve;
+      }),
+    );
+    fireEvent.click(control);
+    expect(status.textContent).toBe('');
+    await act(async () => answer());
+    expect(status.textContent).toBe(message);
+  });
 });
