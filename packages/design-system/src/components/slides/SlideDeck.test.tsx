@@ -175,6 +175,8 @@ describe('SlideDeck — keys a focused control keeps', () => {
     ['→', 'ArrowRight', '<button role="tab">Tab</button>'],
     ['→', 'ArrowRight', '<span role="slider" tabindex="0"></span>'],
     ['→', 'ArrowRight', '<div role="menuitem" tabindex="-1">Item</div>'],
+    ['→', 'ArrowRight', '<div role="option" tabindex="-1">Option</div>'],
+    ['→', 'ArrowRight', '<button role="tab" tabindex="-1">Tab</button>'],
   ])('leaves %s to it (%#)', (_name, key, html) => {
     expect(press(html, key)).toEqual({ moved: false, taken: false });
   });
@@ -183,8 +185,23 @@ describe('SlideDeck — keys a focused control keeps', () => {
     ['a button', '<button>Run</button>'],
     ['a link', '<a href="#x">Read</a>'],
     ['a container focused by script', '<div tabindex="-1">Body</div>'],
+    ['a region focused by script', '<div role="region" tabindex="-1">Body</div>'],
+    ['a group focused by script', '<div role="group" tabindex="-1">Body</div>'],
   ])('still pages on → from %s', (_name, html) => {
     expect(press(html, 'ArrowRight')).toEqual({ moved: true, taken: true });
+  });
+
+  it.each([
+    ['Space', ' ', 'a button', '<button>Run</button>'],
+    ['→', 'ArrowRight', 'a slider', '<span role="slider" tabindex="0"></span>'],
+  ])('leaves %s (%j) to %s inside an open shadow root', (_name, key, _control, html) => {
+    const onSlideChange = vi.fn();
+    deck({ onSlideChange });
+    const root = screen.getByText('ALPHA').attachShadow({ mode: 'open' });
+    root.innerHTML = html;
+    // `composed`, as a real key press is: that is what carries it out of the shadow root.
+    expect(fireEvent.keyDown(root.firstElementChild!, { key, composed: true })).toBe(true);
+    expect(onSlideChange).not.toHaveBeenCalled();
   });
 
   it('leaves Space to its own Prev button, which it used to answer with the next slide', () => {

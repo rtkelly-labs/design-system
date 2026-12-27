@@ -46,17 +46,26 @@ function announcementOf(node: React.ReactNode, index: number, total: number): st
   return `Slide ${index + 1} of ${total}${title ? `: ${title}` : ''}`;
 }
 
+/** Roles whose widgets use keys. In a menu or a tab strip the focused one may have `tabindex="-1"`. */
+const KEYED_ROLES = new Set([
+  'checkbox', 'combobox', 'grid', 'gridcell', 'listbox', 'menu', 'menubar', 'menuitem', 'menuitemcheckbox',
+  'menuitemradio', 'option', 'radio', 'radiogroup', 'scrollbar', 'searchbox', 'slider', 'spinbutton', 'switch',
+  'tab', 'tablist', 'textbox', 'tree', 'treegrid', 'treeitem',
+]);
+
 /**
  * Whether the focused element has its own use for a key. A plain button or link only wants Space, so
  * the arrows still page after a click on Next. Anything else a reader can focus (tabs, a slider, a
  * scrolling code block) keeps every key. The key library already leaves form fields alone.
  */
 function controlKeeps(event: KeyboardEvent): boolean {
-  const focused = event.target;
+  // Not `event.target`, which is the host when the control is inside a shadow root.
+  const focused = event.composedPath()[0];
   if (!(focused instanceof HTMLElement) || focused === document.body) return false;
   const role = focused.getAttribute('role');
   const isPlain = role ? role === 'button' || role === 'link' : focused.matches('button, a[href], summary, input');
-  return isPlain ? event.key === ' ' : role !== null || focused.tabIndex >= 0;
+  if (isPlain) return event.key === ' ';
+  return focused.tabIndex >= 0 || KEYED_ROLES.has(role ?? '');
 }
 
 /**
