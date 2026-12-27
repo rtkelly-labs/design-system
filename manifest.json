@@ -1,0 +1,13 @@
+{
+  "pr": "589",
+  "head": "7f03143424de527f59fb46973715c2da0ec86e7c",
+  "base": "c8fdd32bfa84598a523bed4eec99e6961ff2169d",
+  "baseRef": "fix/stories-plain-words",
+  "status": "rendered",
+  "total": 269,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
