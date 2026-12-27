@@ -404,7 +404,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'Prose', group: 'Content', height: 145, layout: 'stack', states: fromStories(ProseStories, ['Default']) },
   { component: 'CodeBlock', group: 'Content', height: 118, layout: 'side', states: [...fromStories(CodeBlockStories, ['Default', 'NotCopyable']), custom('attached', () => (<CodeBlockAttachment value={true}><CodeBlock title="app.ts" language="ts">{'export const answer = 42;'}</CodeBlock></CodeBlockAttachment>))] },
   { component: 'CodeTabs', group: 'Content', height: 49, layout: 'side', states: fromStories(CodeTabsStories, ['Merged']) },
-  { component: 'TerminalOutput', group: 'Content', height: 58, layout: 'side', states: fromStories(TerminalOutputStories, ['Default']) },
+  { component: 'TerminalOutput', group: 'Content', height: 64, layout: 'side', states: fromStories(TerminalOutputStories, ['Default']) },
   { component: 'Steps', group: 'Content', height: 79, layout: 'side', states: fromStories(StepsStories, ['Default']) },
   { component: 'Swatch', group: 'Content', height: 45, layout: 'side', states: fromStories(SwatchStories, ['Group']) },
   {

@@ -724,7 +724,7 @@ export default function EditorWorkbench() {
                     ))}
                   </ul>
                 </TabsPanel>
-                <TabsPanel value="terminal" className="min-h-0 flex-1 overflow-auto px-2 py-2 text-xs">
+                <TabsPanel value="terminal" className="min-h-0 flex-1 overflow-auto bg-code-ground px-2 py-2 text-xs">
                   <Terminal label="pagination-kit" runs={TERMINAL_SESSION} className="h-auto p-0" />
                   <AnsiStrip polarity={theme?.polarity ?? 'dark'} />
                 </TabsPanel>

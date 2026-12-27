@@ -127,7 +127,7 @@ than skipped.
 | `statusGround` | `warning` `danger` | the fill a warning or danger mark is drawn on |
 | `statusInk` | `warning` `danger` | the word printed on that fill |
 | `syntax` | `keyword` `string` `constant` `function` `type` `comment` `punctuation` | source code, by what each token is |
-| `codeGround` | one colour | what a code block is drawn on; see §5 |
+| `codeGround` | one colour | what code and terminals are drawn on; see §5 |
 
 `accent` and `intent` are deliberately separate. Emphasis is not meaning: a red *accent* is a
 visual choice, a red *intent* says something is wrong.
@@ -222,8 +222,8 @@ Four grounds per theme, each answering a different question. Not decoration.
 
 A code block has a ground of its own, `codeGround`: recessed on `midnight`, where it is the
 `sunken` slate, and a white sheet on `sketch`, where the pens read clearest. The prose around it
-stays on the page. It is one rule everywhere: a code block, an editor and the lines of a diff all sit
-on `codeGround`.
+stays on the page. It is one rule everywhere: a code block, an editor, the lines of a diff and a
+terminal all sit on `codeGround`, and what is around them takes the page.
 
 Two things that are not obvious:
 
