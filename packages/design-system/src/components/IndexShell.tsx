@@ -993,7 +993,8 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
   const turn = (by: number) => setLook({ id: looked?.id, at: (at + by + previews.length) % previews.length });
   // A preview is mounted only while it can be seen, so what it loads and runs waits for the index to
   // be opened. It stays until the page has slid back over it.
-  const room = !useSyncExternalStore(onPreviewRoom, () => previewQuery()?.matches ?? false, () => true);
+  // The server cannot measure, so it takes it there is room, and an index that starts open is whole at once.
+  const room = !useSyncExternalStore(onPreviewRoom, () => previewQuery()?.matches ?? false, () => false);
   const [lingers, setLingers] = useState(open);
   if (open && !lingers) setLingers(true);
   useEffect(() => {
