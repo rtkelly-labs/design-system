@@ -11,6 +11,12 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**Several `=` filters on one field match any of them.** `matchFilters` with `status=failed` and `status=cancelled` used to match nothing. Every other pair still narrows. If you relied on two `=` on a field that holds a list to require both, use `~`.
+
+**Filters compare numbers.** `FilterBar` and `parseFilter` read `duration>5`, `>=`, `<` and `<=`, which were a text search, or a field named `duration>`. `FilterOperator` has four more members: a `switch` or a `Record` over it needs them. `<` and `>` in other text, such as `List<string>`, are still text.
+
+**`DataTable` keeps your place when `pageSize` changes.** It turns to the page that holds the first row on screen, not to page one. Nothing to do.
+
 **Icons are Material Symbols, Sharp, at weight 400**, and `lucide-react` is no longer a dependency. Square corners and slimmer lines, one meaning for each icon. What to do:
 - If you import from `lucide-react` and relied on this package to install it, install it yourself, or use the icons exported here: `CloseIcon`, `CheckIcon`, `SearchIcon` and 85 more. An application loads the ones it uses.
 - An icon takes `size` (`sm` to `2xl`) or follows the text it is in. It hides itself from assistive technology unless it is given a `label`.

@@ -233,7 +233,7 @@ describe('DataTable', () => {
     expect(bodyRows()[0]?.getAttribute('aria-rowindex')).toBe('27');
   });
 
-  it('follows a pageSize that changes after mount, starting again at page one', () => {
+  it('follows a pageSize that changes after mount, keeping the first row on screen', () => {
     const thirty: TestItem[] = Array.from({ length: 30 }, (_, i) => ({
       id: `id-${i}`,
       name: `row-${i}`,
@@ -254,7 +254,14 @@ describe('DataTable', () => {
     // initialState is read once; the prop must win on every render.
     rerender(<DataTable {...props} pageSize={20} />);
     expect(bodyRows()).toHaveLength(20);
-    expect(screen.getByText('row-0')).toBeDefined();
+    expect(screen.getByText('row-10')).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Page 1' }).getAttribute('aria-current')).toBe('page');
+
+    // Smaller again, from the last page: the page that holds the row it began with.
+    fireEvent.click(screen.getByRole('button', { name: 'Page 2' }));
+    rerender(<DataTable {...props} pageSize={5} />);
+    expect(screen.getByText('row-20')).toBeDefined();
+    expect(bodyRows()).toHaveLength(5);
   });
 
   it('renders no pager when everything fits on one page', () => {

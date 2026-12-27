@@ -311,15 +311,16 @@ export function DataTable<T>({
   // `pageSize` used to switch the pagination model on and nothing else, so
   // TanStack's default of 10 applied whatever was asked for (#276). It is read
   // from the prop on every render, not handed to `initialState` once, so a
-  // later change is honoured; only the page index is state. A new size starts
-  // again at page one rather than stranding the reader past the last page.
+  // later change is honoured; only the page index is state. A new size turns to
+  // the page that holds the first row on screen, so the reader keeps their
+  // place, and that page always exists.
   const paginated = !virtualization && 'pageSize' in rest && Boolean(rest.pageSize);
   const requestedPageSize = paginated ? (rest as { pageSize: number }).pageSize : 10;
   const [pageIndexState, setPageIndexState] = useState(0);
   const [pageSizeSeen, setPageSizeSeen] = useState(requestedPageSize);
   if (pageSizeSeen !== requestedPageSize) {
     setPageSizeSeen(requestedPageSize);
-    setPageIndexState(0);
+    setPageIndexState(Math.floor((pageIndexState * pageSizeSeen) / requestedPageSize));
   }
   const pagination = { pageIndex: pageIndexState, pageSize: requestedPageSize };
   const defaultTable = useReactTable<T>({
