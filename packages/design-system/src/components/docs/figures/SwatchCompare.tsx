@@ -68,14 +68,7 @@ export const SwatchCompare = React.forwardRef<HTMLDivElement, SwatchCompareProps
                 const value = row.values[i] ?? null;
                 return (
                   <td key={c.name} className="px-1 py-1 align-top">
-                    {value === null ? (
-                      <>
-                        <span aria-hidden="true" className="block h-10 w-full border-2 border-dashed border-edge-subtle" />
-                        <span className="sr-only">{`${row.label}: no ${c.name}`}</span>
-                      </>
-                    ) : (
-                      <Swatch value={value} name={value} size="md" className="flex-col items-start gap-1 [&>[data-slot=swatch-well]]:w-full" />
-                    )}
+                    <Swatch value={value} name={value ?? `${row.label}: no ${c.name}`} layout="stacked" />
                   </td>
                 );
               })}

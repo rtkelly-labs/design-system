@@ -55,7 +55,7 @@ export function SettingRow({
   disabled?: boolean;
 }) {
   return (
-    <div className="border-b border-edge-subtle py-3 last:border-b-0">
+    <div className="border-b border-edge-subtle py-3 first:pt-0 last:border-b-0">
       <Switch
         id={id}
         label={label}
