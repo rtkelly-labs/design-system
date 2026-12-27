@@ -3,33 +3,80 @@
  * the four that belong to a component and not to its file. `Table.tsx` exports
  * eight components: asked of the file, one that forwards a ref answers for all.
  *
- * Read from the source, for `check-component-contract.mjs`.
+ * Read from the source, for `check-component-contract.mjs`. TypeScript says
+ * which declaration a name means, so a prop or a local that shares one is not
+ * mistaken for it. Where the source leaves room for doubt, it is a gap: a false
+ * one is seen, a hidden one is not.
+ *
+ * Not seen: a component made by a function from another file.
  */
 
+import path from 'node:path';
 import ts from 'typescript';
 
 import { ACRONYM_COMPONENTS, ALIASES } from './slot-contract.mjs';
 
-const isExported = (node) => node.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
 const isFunction = (node) => ts.isArrowFunction(node) || ts.isFunctionExpression(node) || ts.isFunctionDeclaration(node);
-const isForwardRef = (node) => ts.isCallExpression(node) && /(?:^|\.)forwardRef$/.test(node.expression.getText());
+const isClassComponent = (node) => ts.isClassLike(node) && /\bextends\s+(?:\w+\.)?(?:Pure)?Component\b/.test(node.heritageClauses?.[0]?.getText() ?? '');
+const isCallTo = (node, name) => ts.isCallExpression(node) && node.expression.getText().replace(/^React\./, '') === name;
+const isForwardRef = (node) => isCallTo(node, 'forwardRef');
 const isPropsSpread = (node) => ts.isJsxSpreadAttribute(node) && /(?:props|rest)/i.test(node.expression.getText());
 
-/** Whether `test` holds for a node or anything in it. */
-const some = (node, test) => test(node) || Boolean(ts.forEachChild(node, (child) => some(child, test) || undefined));
+/** Every node in these that `test` holds for. */
+function all(nodes, test) {
+  const found = [];
+  const visit = (node) => {
+    if (test(node)) found.push(node);
+    ts.forEachChild(node, visit);
+  };
+  nodes.forEach(visit);
+  return found;
+}
 
-/** Providers draw nothing, and an MDX item is read as data by its parent. */
+/** An MDX item is read as data by its parent. */
 const isComponentName = (name) =>
-  /^[A-Z]/.test(name) &&
-  (/[a-z]/.test(name) || ACRONYM_COMPONENTS.has(name)) &&
-  !/(?:Provider|Context)$/.test(name) &&
-  ALIASES[name]?.kind !== 'data-carrier';
+  /^[A-Z]/.test(name) && (/[a-z]/.test(name) || ACRONYM_COMPONENTS.has(name)) && ALIASES[name]?.kind !== 'data-carrier';
 
-/** Props go to a root whose only class is the caller's, so there is nothing for it to merge with. */
-function handsClassOn(node) {
-  if (!isPropsSpread(node)) return false;
-  const own = node.parent.properties.find((p) => ts.isJsxAttribute(p) && p.name.getText() === 'className');
-  return !own || own.initializer?.expression?.getText() === 'className';
+/** A provider draws nothing, unless it renders something besides other providers. */
+const PROVIDER = /(?:Provider|Context)$/;
+const draws = (nodes) => all(nodes, (n) => ts.isJsxOpeningLikeElement(n) && !PROVIDER.test(n.tagName.getText())).length > 0;
+
+const isClassAttribute = (node) => ts.isJsxAttribute(node) && node.name.getText() === 'className';
+
+/** The caller's class reaches an element untouched and is used nowhere else, so there is nothing for it to merge with. */
+function handsClassOn(nodes) {
+  const spreads = all(nodes, isPropsSpread);
+  const names = all(nodes, (n) => ts.isIdentifier(n) && n.text === 'className' && !ts.isJsxAttribute(n.parent) && !ts.isTypeElement(n.parent));
+  const uses = names.filter((n) => !ts.isBindingElement(n.parent));
+  const untouched = (n) => {
+    const value = ts.isPropertyAccessExpression(n.parent) ? n.parent : n;
+    return ts.isJsxExpression(value.parent) && isClassAttribute(value.parent.parent);
+  };
+  const beside = (spread) => spread.parent.properties.find(isClassAttribute)?.initializer?.expression;
+  return (
+    spreads.length > 0 &&
+    spreads.every((s) => !s.parent.properties.some(isClassAttribute) || /^(?:\w+\.)?className$/.test(beside(s)?.getText() ?? '')) &&
+    uses.every(untouched) &&
+    (uses.length > 0 || names.length === 0)
+  );
+}
+
+/** The file, and what TypeScript knows of its names. Nothing outside it is read. */
+function parse(source, fileName) {
+  const sf = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const host = {
+    getSourceFile: (name) => (name === fileName ? sf : undefined),
+    fileExists: (name) => name === fileName,
+    readFile: () => undefined,
+    writeFile: () => {},
+    getDefaultLibFileName: () => '',
+    getCurrentDirectory: () => '',
+    getCanonicalFileName: (name) => name,
+    useCaseSensitiveFileNames: () => true,
+    getNewLine: () => '\n',
+  };
+  const options = { noLib: true, noResolve: true, types: [], jsx: ts.JsxEmit.Preserve, target: ts.ScriptTarget.Latest };
+  return { sf, checker: ts.createProgram([fileName], options, host).getTypeChecker() };
 }
 
 /**
@@ -37,65 +84,75 @@ function handsClassOn(node) {
  * A file that exports none is asked as a whole, under `fileName`.
  */
 export function componentGaps(source, fileName) {
-  const sf = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-  const declared = new Map();
-  const exportedNames = new Set();
-  const recipeNames = new Set();
-  const named = new Set();
+  const { sf, checker } = parse(source, fileName);
+  // A type can share a component's name, so the value comes first.
+  const declared = (symbol) => symbol?.valueDeclaration ?? symbol?.declarations?.[0];
+  const declarationOf = (node) => declared(checker.getSymbolAtLocation(node));
 
-  const declare = (name, node, statement) => {
-    declared.set(name, node);
-    if (isExported(statement)) exportedNames.add(name);
-  };
-  for (const st of sf.statements) {
-    if (ts.isFunctionDeclaration(st) && st.name) declare(st.name.text, st, st);
-    if (ts.isVariableStatement(st)) {
-      for (const d of st.declarationList.declarations) if (ts.isIdentifier(d.name)) declare(d.name.text, d, st);
-    }
-    if (ts.isExportDeclaration(st) && !st.moduleSpecifier && st.exportClause && ts.isNamedExports(st.exportClause)) {
-      for (const el of st.exportClause.elements) exportedNames.add((el.propertyName ?? el.name).text);
-    }
-    if (ts.isImportDeclaration(st) && st.moduleSpecifier.text.includes('lib/recipe')) {
-      const bindings = st.importClause?.namedBindings;
-      if (bindings && ts.isNamedImports(bindings)) for (const el of bindings.elements) recipeNames.add(el.name.text);
-    }
-    if (ts.isExpressionStatement(st) && ts.isBinaryExpression(st.expression)) {
-      const { left } = st.expression;
-      if (ts.isPropertyAccessExpression(left) && left.name.text === 'displayName') named.add(left.expression.getText());
-    }
+  /**
+   * Whether a call merges classes: `cn` and `recipe`, and what this file makes
+   * with them. `class` is a recipe's own key, so a call to something imported
+   * that is given one is a recipe from another file.
+   */
+  function merges(call, seen = new Set()) {
+    const givesClass = call.arguments.some((a) => ts.isObjectLiteralExpression(a) && a.properties.some((p) => p.name?.getText() === 'class'));
+    const from = (node) => {
+      if (!node || seen.has(node)) return false;
+      if (ts.isIdentifier(node)) return from(declarationOf(node));
+      if (ts.isPropertyAccessExpression(node) || ts.isCallExpression(node)) return from(node.expression);
+      if (ts.isConditionalExpression(node)) return from(node.whenTrue) && from(node.whenFalse);
+      if (ts.isImportSpecifier(node)) return givesClass || node.parent.parent.parent.moduleSpecifier.text.includes('lib/recipe');
+      if (ts.isVariableDeclaration(node)) return from(node.initializer);
+      if (!isFunction(node)) return false;
+      seen.add(node);
+      return all([node], (n) => ts.isCallExpression(n) && merges(n, seen)).length > 0;
+    };
+    return from(call.expression);
   }
 
-  const components = [...exportedNames].filter(
-    (name) => isComponentName(name) && declared.has(name) && some(declared.get(name), (n) => isFunction(n) || isForwardRef(n)),
+  /** What a component is made of: its declaration, and the function it wraps or is made by. Not what it only mentions. */
+  function parts(node, seen = new Set()) {
+    if (!node || seen.has(node)) return seen;
+    if (ts.isIdentifier(node)) return parts(declarationOf(node), seen);
+    if (ts.isVariableDeclaration(node) || isFunction(node) || ts.isClassLike(node)) seen.add(node);
+    if (ts.isVariableDeclaration(node)) return parts(node.initializer, seen);
+    if (ts.isExportAssignment(node)) return parts(node.expression, seen.add(node));
+    if (ts.isAsExpression(node) || ts.isSatisfiesExpression(node) || ts.isParenthesizedExpression(node)) return parts(node.expression, seen);
+    if (ts.isCallExpression(node)) return parts(isForwardRef(node) || isCallTo(node, 'memo') ? node.arguments[0] : node.expression, seen);
+    return seen;
+  }
+
+  const named = new Set(
+    all([sf], (n) => ts.isBinaryExpression(n) && ts.isPropertyAccessExpression(n.left) && n.left.name.text === 'displayName').map((n) =>
+      declarationOf(n.left.expression),
+    ),
   );
 
-  /** The component, and what it names in this file: its recipe, or the function it wraps. Not another component. */
-  function parts(name) {
-    const seen = new Set([name]);
-    const follow = (node) => {
-      if (ts.isIdentifier(node) && declared.has(node.text) && !seen.has(node.text) && !components.includes(node.text)) {
-        const inJsx = ts.isJsxOpeningLikeElement(node.parent) || ts.isJsxClosingElement(node.parent);
-        if (!inJsx) {
-          seen.add(node.text);
-          follow(declared.get(node.text));
-        }
-      }
-      ts.forEachChild(node, follow);
-    };
-    follow(declared.get(name));
-    return [...seen].map((n) => declared.get(n));
+  const components = new Map();
+  const exported = sf.symbol ? checker.getExportsOfModule(sf.symbol) : [];
+  // A default export has no name of its own, so it is only added if it has not been exported by name.
+  for (const symbol of [...exported].sort((a, b) => (a.name === 'default') - (b.name === 'default'))) {
+    const declaration = declared(symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol);
+    const isDefault = symbol.name === 'default';
+    if (!declaration || (isDefault && [...components.values()].some((c) => c.declaration === declaration))) continue;
+    const own = declaration.name?.text;
+    const name = !isDefault ? symbol.name : own && isComponentName(own) ? own : path.basename(fileName, '.tsx');
+    const nodes = [...parts(declaration)];
+    const isComponent = all(nodes, (n) => isFunction(n) || isForwardRef(n) || isClassComponent(n)).length > 0;
+    if (isComponentName(name) && isComponent && (!PROVIDER.test(name) || draws(nodes))) components.set(name, { declaration, nodes });
   }
+  if (!components.size) components.set(fileName, { nodes: [sf] });
 
-  const units = components.length ? components.map((name) => [name, parts(name)]) : [[fileName, [sf]]];
   return new Map(
-    units.map(([name, nodes]) => {
-      const has = (test) => nodes.some((node) => some(node, test));
+    [...components].map(([name, { declaration, nodes }]) => {
+      const has = (test) => all(nodes, test).length > 0;
       // A named function already gives React the name; an arrow function needs `displayName`.
       const unnamed = (n) => isForwardRef(n) && !(n.arguments[0] && ts.isFunctionExpression(n.arguments[0]) && n.arguments[0].name);
+      const mergesClass = (n) => ts.isCallExpression(n) && merges(n) && /className|props/i.test(n.arguments.map((a) => a.getText()).join());
       const gaps = [];
       if (!has(isForwardRef)) gaps.push('ref');
-      if (has(unnamed) && !named.has(name)) gaps.push('displayName');
-      if (!has((n) => ts.isIdentifier(n) && recipeNames.has(n.text)) && !has(handsClassOn)) gaps.push('recipe');
+      if (has(unnamed) && !named.has(declaration)) gaps.push('displayName');
+      if (!has(mergesClass) && !handsClassOn(nodes)) gaps.push('recipe');
       if (!has(isPropsSpread)) gaps.push('spread');
       return [name, gaps];
     }),
