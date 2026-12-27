@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useWideViewport } from '../../hooks/useWideViewport';
 import { cn } from '../../lib/recipe';
 import { Drawer } from '../Drawer';
+import { SidebarSectionsContext, type SectionOverrides } from './sidebarSections';
 
 export interface DocsLayoutProps {
   /** Rendered above everything, sticky. Normally a `DocsHeader`. */
@@ -27,11 +28,22 @@ export interface DocsLayoutProps {
   className?: string;
 }
 
+/** Reports when it is on the page, which in a drawer lasts until the panel has slid out. */
+function DrawerSidebar({ onPresence, children }: { onPresence: (present: boolean) => void; children: ReactNode }) {
+  useEffect(() => {
+    onPresence(true);
+    return () => onPresence(false);
+  }, [onPresence]);
+  return children;
+}
+
 /**
  * Three-column documentation shell: sidebar, content, contents rail.
  *
  * Below `lg` the rail is hidden and the same sidebar opens in a `Drawer`, which
  * takes focus, keeps it, locks the page behind and gives focus back on close.
+ * The rail is empty meanwhile, so an `id` in the sidebar is on the page once. The
+ * sections a reader opened or closed in a `DocsSidebar` are kept between the two.
  *
  * A skip link to the content is the first thing a keyboard reaches, before the
  * header.
@@ -47,6 +59,9 @@ export function DocsLayout({
   className = '',
 }: DocsLayoutProps) {
   const wide = useWideViewport();
+  const drawerOpen = sidebarOpen && !wide;
+  const [inDrawer, setInDrawer] = useState(false);
+  const sections = useState<SectionOverrides>({});
 
   // Widening past the breakpoint closes the drawer, rather than leaving it to
   // reappear the next time the window narrows.
@@ -67,17 +82,19 @@ export function DocsLayout({
 
       <div className="docs-layout-body">
         {sidebar && (
-          <>
-            <aside className="docs-layout-sidebar max-lg:hidden">{sidebar}</aside>
+          <SidebarSectionsContext.Provider value={sections}>
+            <aside className="docs-layout-sidebar max-lg:hidden">
+              {drawerOpen || (inDrawer && !wide) ? null : sidebar}
+            </aside>
             <Drawer
-              isOpen={sidebarOpen && !wide}
+              isOpen={drawerOpen}
               onClose={() => onCloseSidebar?.()}
               placement="left"
               title={sidebarTitle}
             >
-              {sidebar}
+              <DrawerSidebar onPresence={setInDrawer}>{sidebar}</DrawerSidebar>
             </Drawer>
-          </>
+          </SidebarSectionsContext.Provider>
         )}
 
         <main className="docs-layout-main" id="docs-content">

@@ -1,9 +1,13 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DocsLayout } from './DocsLayout';
+import { DocsSidebar } from './DocsSidebar';
 
-function Page({ onClose }: { onClose?: () => void }) {
+function Page({ onClose, sidebar = <a id="start" href="/start">Getting started</a> }: { onClose?: () => void; sidebar?: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <DocsLayout
@@ -12,7 +16,7 @@ function Page({ onClose }: { onClose?: () => void }) {
           Open navigation
         </button>
       }
-      sidebar={<a href="/start">Getting started</a>}
+      sidebar={sidebar}
       sidebarOpen={open}
       onCloseSidebar={() => {
         onClose?.();
@@ -90,6 +94,53 @@ describe('DocsLayout', () => {
   it('takes the rail out of the page below lg, so its links leave the tab order', () => {
     const { container } = render(<Page />);
     expect(container.querySelector('aside')?.className).toContain('max-lg:hidden');
+  });
+
+  it('has one copy of the sidebar, in the drawer while it is there and in the rail otherwise', async () => {
+    const { container } = render(<Page />);
+    const copies = () => document.querySelectorAll('#start');
+    const rail = container.querySelector('aside')!;
+    expect(rail.contains(copies()[0]!)).toBe(true);
+
+    const counts: number[] = [];
+    const observer = new MutationObserver(() => counts.push(copies().length));
+    observer.observe(document.body, { childList: true, subtree: true });
+    const { drawer } = await openDrawer();
+    expect(copies()).toHaveLength(1);
+    expect(drawer.contains(document.getElementById('start'))).toBe(true);
+
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    await waitFor(() => expect(rail.contains(document.getElementById('start'))).toBe(true));
+    observer.disconnect();
+    expect(Math.max(...counts)).toBe(1);
+  });
+
+  it('keeps the sections a reader closed in the drawer', async () => {
+    render(<Page sidebar={<DocsSidebar nav={[{ label: 'Guides', items: [{ label: 'Theming', href: '/theming' }] }]} />} />);
+    const first = await openDrawer();
+    fireEvent.click(within(first.drawer).getByRole('button', { name: 'Collapse Guides' }));
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+    const { drawer } = await openDrawer();
+    expect(within(drawer).getByRole('button', { name: 'Expand Guides' })).toBeTruthy();
+  });
+
+  // In px the grid and the rail disagree when the reader's text size isn't 16px,
+  // and the article lands in the sidebar's narrow column.
+  it('switches its columns at the widths the rail is hidden at, in rem', () => {
+    const css = readFileSync(path.resolve('src/prose.css'), 'utf8');
+    const queries = [...css.matchAll(/@media (\([^{]*?\)) \{([\s\S]*?)\n\}/g)]
+      .filter(([, , body]) => /\.docs-(layout-|header-sidebar-toggle|header-nav)/.test(body!))
+      .map(([, query]) => query);
+
+    expect(queries).toEqual([
+      '(width >= 64rem)',
+      '(width >= 80rem)',
+      '(width < 80rem)',
+      '(width >= 64rem)',
+      '(width < 64rem)',
+    ]);
   });
 
   it('opens no drawer at lg, and closes an open one as the viewport widens', async () => {

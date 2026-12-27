@@ -13,7 +13,8 @@ import { REPO_URL, STORYBOOK_URL } from '@/lib/links';
  * `TableOfContents` from the package, one instance for every docs page.
  *
  * Below `lg` the layout opens the same sidebar in a drawer, and following a link
- * in it closes the drawer.
+ * in it closes the drawer. The drawer has a title, so the tree's own label is for
+ * the rail.
  */
 export function DocsShell({
   nav,
@@ -48,7 +49,15 @@ export function DocsShell({
           <SocialIcon name="github" href={REPO_URL} label="GitHub repository" className="size-5" />
         </DocsHeader>
       }
-      sidebar={<DocsSidebar nav={nav} currentPath={pathname} label="Docs" onNavigate={() => setDrawerOpen(false)} />}
+      sidebar={
+        <DocsSidebar
+          nav={nav}
+          currentPath={pathname}
+          label="Docs"
+          onNavigate={() => setDrawerOpen(false)}
+          className="max-lg:[&_.docs-sidebar-label]:hidden"
+        />
+      }
       sidebarOpen={drawerOpen}
       onCloseSidebar={() => setDrawerOpen(false)}
       sidebarTitle="Documentation"

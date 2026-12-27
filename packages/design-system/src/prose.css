@@ -338,7 +338,9 @@ html {
   border-left: 2px solid var(--ds-border-strong);
 }
 
-@media (min-width: 1024px) {
+/* In rem, as Tailwind's `lg` and `xl` are: DocsLayout hides the rail with
+   `max-lg:`, and in px the two part ways when the reader's text size isn't 16px. */
+@media (width >= 64rem) {
   .docs-layout-body {
     grid-template-columns: var(--docs-sidebar-width) minmax(0, 1fr);
   }
@@ -348,14 +350,14 @@ html {
   }
 }
 
-@media (min-width: 1280px) {
+@media (width >= 80rem) {
   .docs-layout-body {
     grid-template-columns: var(--docs-sidebar-width) minmax(0, 1fr) var(--docs-toc-width);
   }
 }
 
 /* Below xl there is no third column to put the contents rail in. */
-@media (max-width: 1279px) {
+@media (width < 80rem) {
   .docs-layout-toc {
     display: none;
   }
@@ -489,13 +491,13 @@ html {
 }
 
 /* The sidebar toggle only exists below lg, where the rail is a drawer. */
-@media (min-width: 1024px) {
+@media (width >= 64rem) {
   .docs-header-sidebar-toggle {
     display: none;
   }
 }
 
-@media (max-width: 1023px) {
+@media (width < 64rem) {
   .docs-header-nav {
     display: none;
   }
