@@ -77,7 +77,9 @@ export function AnchorHeading({
 
       if (typeof window !== 'undefined') {
         window.history.replaceState(null, '', `#${headingId}`);
-        document.getElementById(headingId)?.scrollIntoView({ behavior: 'smooth' });
+        // No `behavior`: the page's `scroll-behavior` decides, and prose.css turns
+        // smooth scrolling off for a reader who asked for reduced motion.
+        document.getElementById(headingId)?.scrollIntoView();
       }
     },
     [copy, headingId],
@@ -97,7 +99,8 @@ export function AnchorHeading({
         <a
           href={`#${headingId}`}
           onClick={onCopyLink}
-          className="docs-anchor-link"
+          // `!`, because `prose.css` is unlayered and beats a plain utility.
+          className="docs-anchor-link motion-reduce:duration-0! motion-reduce:transform-none!"
           style={{ color }}
           aria-label={copied ? 'Link copied' : 'Copy link to this section'}
           title={copied ? 'Copied!' : 'Copy link to this section'}
