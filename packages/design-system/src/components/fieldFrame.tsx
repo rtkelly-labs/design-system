@@ -487,14 +487,18 @@ export interface FieldItemProps {
  *
  * The label is the `inline` one `FieldFrame` gives a boolean — the control
  * inside it, so the words are the hit target.
+ *
+ * The option is a two-column grid, the control then its words. The label spans
+ * both on the item's own columns (`subgrid`), so the guidance under it starts
+ * where the words do, whatever the control's size or the gap.
  */
 export function FieldItem({ label, helperText, disabled, children }: FieldItemProps) {
   const styles = frame({ layout: 'inline' });
 
   return (
-    <BaseField.Item data-slot="field-item" className="flex flex-col gap-1" disabled={disabled}>
+    <BaseField.Item data-slot="field-item" className="grid w-fit max-w-full grid-cols-[auto_minmax(0,auto)] gap-x-3 gap-y-1" disabled={disabled}>
       {label ? (
-        <BaseField.Label data-slot="field-label" className={styles.label()}>
+        <BaseField.Label data-slot="field-label" className={styles.label({ class: 'col-span-2 grid w-auto grid-cols-subgrid' })}>
           {children}
           {label}
         </BaseField.Label>
@@ -504,8 +508,7 @@ export function FieldItem({ label, helperText, disabled, children }: FieldItemPr
       {helperText && (
         <BaseField.Description
           data-slot="field-description"
-          // Indented past the control, so the guidance sits under its words.
-          className={styles.message({ class: 'pl-9' })}
+          className={styles.message({ class: 'col-start-2' })}
           render={<span />}
         >
           {helperText}
