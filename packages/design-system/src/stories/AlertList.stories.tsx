@@ -62,8 +62,14 @@ export const LongNameWithActions: Story = {
   parameters: { docs: { description: { story: 'Every row gives its text the same least width, so the actions sit beside every row or under every row. A name too long for the space beside them is cut with an ellipsis.' } } },
 };
 
-/** A filter with no matching alerts. */
+/** No alerts in any state. */
 export const AllClear: Story = {
+  args: { alerts: [] },
+  parameters: { docs: { description: { story: 'All four counts are zero. The empty list shows the all-clear.' } } },
+};
+
+/** A filter with no matching alerts. */
+export const NoMatches: Story = {
   args: { alerts: mixed.filter((alert) => alert.state === 'resolved'), defaultStateFilter: ['firing'] },
   parameters: { docs: { description: { story: 'Only resolved alerts remain. The firing filter has no matches. Clear the toggle to see the resolved alerts.' } } },
 };
