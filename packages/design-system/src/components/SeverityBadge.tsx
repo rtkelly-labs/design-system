@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import { cn } from '../lib/recipe';
-import { severityAccent, type Severity } from '../lib/severity';
+import { severityAccent, severityLabel, type Severity } from '../lib/severity';
 import { Badge, type BadgeProps } from './Badge';
 
 export interface SeverityBadgeProps extends Omit<BadgeProps, 'accent' | 'children'> {
@@ -21,7 +21,7 @@ export const SeverityBadge = forwardRef<HTMLSpanElement, SeverityBadgeProps>(fun
 ) {
   return (
     <Badge ref={ref} data-slot="severity-badge" data-severity={severity} accent={severityAccent(severity)} {...props} className={cn('whitespace-nowrap', className)}>
-      {children ?? severity.charAt(0).toUpperCase() + severity.slice(1)}
+      {children ?? severityLabel(severity)}
     </Badge>
   );
 });
