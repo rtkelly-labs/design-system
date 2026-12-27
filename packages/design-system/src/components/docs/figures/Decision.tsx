@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { cn } from '../../../lib/recipe';
-import { childItems, defineAsciiItem } from './FigureFrame';
+import { childItems, defineFigureItem } from './FigureFrame';
 
 export interface DecisionOption {
   /** The option, as a short heading. */
@@ -14,7 +14,7 @@ export interface DecisionOption {
 }
 
 /** MDX-only option, for example `<Option title="5.5:1" picked cost="…">…</Option>`. */
-export const Option = defineAsciiItem<DecisionOption>('Option');
+export const Option = defineFigureItem<DecisionOption>('Option');
 
 export interface DecisionProps extends React.HTMLAttributes<HTMLDivElement> {
   /** The question being decided. Also the accessible name. */

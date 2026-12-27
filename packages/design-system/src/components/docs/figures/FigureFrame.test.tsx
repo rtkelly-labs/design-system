@@ -2,8 +2,8 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import {
   FigureFrame,
-  AsciiFrameBody,
-  AsciiFrameProse,
+  FigureBody,
+  FigureProse,
   listItems,
   textOf,
 } from './FigureFrame';
@@ -12,12 +12,12 @@ describe('FigureFrame', () => {
   it('renders an accessible titled frame with semantic design-system classes', () => {
     render(
       <FigureFrame title="FLOW">
-        <AsciiFrameBody>
-          <AsciiFrameProse>
+        <FigureBody>
+          <FigureProse>
             <p>request reaches middleware</p>
-          </AsciiFrameProse>
+          </FigureProse>
           <span className="sr-only">A request flow.</span>
-        </AsciiFrameBody>
+        </FigureBody>
       </FigureFrame>,
     );
 

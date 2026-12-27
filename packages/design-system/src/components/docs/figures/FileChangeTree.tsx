@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import * as React from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
-import { AsciiFrameBody } from './FigureFrame';
+import { FigureBody } from './FigureFrame';
 import { cn } from '../../../lib/recipe';
 
 export type FileChange = 'add' | 'modify' | 'remove' | 'rename';
@@ -150,7 +150,7 @@ export const FileChangeTree = React.forwardRef<HTMLDivElement, FileChangeTreePro
   const connected = columns.length > 1;
 
   return (
-    <AsciiFrameBody ref={ref} {...rest} data-slot="file-change-tree" className={cn('flex flex-col gap-6 font-mono text-sm', className)}>
+    <FigureBody ref={ref} {...rest} data-slot="file-change-tree" className={cn('flex flex-col gap-6 font-mono text-sm', className)}>
       <div role="list" aria-label={label} className="flex flex-col gap-8 sm:flex-row sm:gap-6">
         {columns.map((column, index) => {
           const first = index === 0;
@@ -209,6 +209,6 @@ export const FileChangeTree = React.forwardRef<HTMLDivElement, FileChangeTreePro
           </div>
         </div>
       )}
-    </AsciiFrameBody>
+    </FigureBody>
   );
 });

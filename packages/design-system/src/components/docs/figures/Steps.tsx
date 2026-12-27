@@ -9,9 +9,9 @@ import type { ReactNode } from 'react';
 import * as React from 'react';
 import {
   childItems,
-  defineAsciiItem,
-  AsciiFrameBody,
-  AsciiFrameProse,
+  defineFigureItem,
+  FigureBody,
+  FigureProse,
   hasHost,
   itemText,
   listItems,
@@ -42,7 +42,7 @@ export interface StepsProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /** MDX-only step item, for example `<Step title="Install">Run the CLI.</Step>`. */
-export const Step = defineAsciiItem<StepProps>('Step');
+export const Step = defineFigureItem<StepProps>('Step');
 
 function stepsOf(children: ReactNode): StepProps[] {
   const listed = listItems(children);
@@ -63,7 +63,7 @@ export const Steps = React.forwardRef<HTMLDivElement, StepsProps>(function Steps
   const steps = stepsOf(children);
   const digits = String(steps.length).length;
   return (
-      <AsciiFrameBody data-slot="steps" ref={ref} {...rest} className={className}>
+      <FigureBody data-slot="steps" ref={ref} {...rest} className={className}>
         <ol className="flex flex-col" aria-label={`${label} procedure`}>
           {steps.map((step, index) => {
             const state = step.state ?? 'done';
@@ -75,7 +75,7 @@ export const Steps = React.forwardRef<HTMLDivElement, StepsProps>(function Steps
                 <span aria-hidden="true" className={cn('select-none text-center tabular-nums', titleClass)}>{number}</span>
                 <div className="flex min-w-0 flex-col gap-2">
                   {step.title ? <p className={cn('text-pretty', titleClass)}>{step.title}</p> : null}
-                  {step.children ? <AsciiFrameProse className={state === 'next' ? 'text-content-muted' : 'text-content-secondary'}>{step.children}</AsciiFrameProse> : null}
+                  {step.children ? <FigureProse className={state === 'next' ? 'text-content-muted' : 'text-content-secondary'}>{step.children}</FigureProse> : null}
                 </div>
               </div>
               {last ? null : <div aria-hidden="true" className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 py-2"><span className="select-none text-center text-content-muted">│</span></div>}
@@ -83,6 +83,6 @@ export const Steps = React.forwardRef<HTMLDivElement, StepsProps>(function Steps
           })}
         </ol>
         <span className="sr-only">{steps.length === 0 ? 'Empty procedure.' : `${steps.length} step${steps.length === 1 ? '' : 's'}.`}</span>
-      </AsciiFrameBody>
+      </FigureBody>
   );
 });

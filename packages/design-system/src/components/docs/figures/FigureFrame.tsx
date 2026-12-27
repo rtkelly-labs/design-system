@@ -93,15 +93,15 @@ export const FigureFrame = React.forwardRef<HTMLElement, FigureFrameProps>(funct
 });
 
 /** Internal root for a renderer. The frame owns the inset. */
-export const AsciiFrameBody = React.forwardRef<HTMLDivElement, React.ComponentProps<'div'>>(function AsciiFrameBody({ className, ...props }, ref) {
+export const FigureBody = React.forwardRef<HTMLDivElement, React.ComponentProps<'div'>>(function FigureBody({ className, ...props }, ref) {
   // A figure draws its own `code` and lists, so an article's rules stop here.
-  return <div data-slot="ascii-frame-body" ref={ref} className={cn('not-prose min-w-0', className)} {...props} />;
+  return <div data-slot="figure-body" ref={ref} className={cn('not-prose min-w-0', className)} {...props} />;
 });
 
 /** Markdown children inside a documentation visual. */
-export function AsciiFrameProse({ className, ...props }: React.ComponentProps<'div'>) {
+export function FigureProse({ className, ...props }: React.ComponentProps<'div'>) {
   return (
-    <div data-slot="ascii-frame-prose"
+    <div data-slot="figure-prose"
       className={cn(
         'flex min-w-0 flex-col gap-3 leading-relaxed',
         '[&_p]:m-0 [&_p]:text-pretty',
@@ -121,29 +121,29 @@ export function AsciiFrameProse({ className, ...props }: React.ComponentProps<'d
 }
 
 /** A horizontal rule inside a documentation visual, drawn as `Divider` is. */
-export function AsciiFrameRule({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div data-slot="ascii-frame-rule" aria-hidden="true" className={cn('my-1 h-px w-full border-t border-edge-subtle sketch:border-dashed', className)} {...props} />;
+export function FigureRule({ className, ...props }: React.ComponentProps<'div'>) {
+  return <div data-slot="figure-rule" aria-hidden="true" className={cn('my-1 h-px w-full border-t border-edge-subtle sketch:border-dashed', className)} {...props} />;
 }
 
 /** A vertical rule inside a documentation visual, drawn as `Divider` is. */
-export function AsciiFrameRuleY({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div data-slot="ascii-frame-rule-y" aria-hidden="true" className={cn('w-px self-stretch border-l border-edge-subtle sketch:border-dashed', className)} {...props} />;
+export function FigureRuleY({ className, ...props }: React.ComponentProps<'div'>) {
+  return <div data-slot="figure-rule-y" aria-hidden="true" className={cn('w-px self-stretch border-l border-edge-subtle sketch:border-dashed', className)} {...props} />;
 }
 
 /** A full-width character track used by uptime and related figures. */
-export function AsciiFrameTrack({ className, ...props }: React.ComponentProps<'span'>) {
-  return <span data-slot="ascii-frame-track" aria-hidden="true" className={cn('flex w-full min-w-0 select-none', className)} {...props} />;
+export function FigureTrack({ className, ...props }: React.ComponentProps<'span'>) {
+  return <span data-slot="figure-track" aria-hidden="true" className={cn('flex w-full min-w-0 select-none', className)} {...props} />;
 }
 
 /** One flexible cell in a character track. */
-export function AsciiFrameTick({ className, ...props }: React.ComponentProps<'span'>) {
-  return <span data-slot="ascii-frame-tick" className={cn('min-w-0 flex-1 overflow-hidden text-center', className)} {...props} />;
+export function FigureTick({ className, ...props }: React.ComponentProps<'span'>) {
+  return <span data-slot="figure-tick" className={cn('min-w-0 flex-1 overflow-hidden text-center', className)} {...props} />;
 }
 
-/** ASCII arrow used by flow diagrams. */
-export function AsciiFrameArrow({ accent = false, stretch = false, className }: { accent?: boolean; stretch?: boolean; className?: string }) {
+/** Arrow used by flow diagrams. */
+export function FigureArrow({ accent = false, stretch = false, className }: { accent?: boolean; stretch?: boolean; className?: string }) {
   return (
-    <span data-slot="ascii-frame-arrow" aria-hidden="true" className={cn('flex min-w-6 items-center text-content-muted', stretch && 'flex-1', className)}>
+    <span data-slot="figure-arrow" aria-hidden="true" className={cn('flex min-w-6 items-center text-content-muted', stretch && 'flex-1', className)}>
       <span className={cn('w-full border-t border-dashed border-current', accent && 'text-accent-primary')} />
       <span className={cn('-ml-1', accent ? 'text-accent-primary' : 'text-content-muted')}>▶</span>
     </span>
@@ -151,14 +151,14 @@ export function AsciiFrameArrow({ accent = false, stretch = false, className }: 
 }
 
 type WithChildren<P> = P & { children?: ReactNode };
-type AsciiItemComponent<P extends object> = ((props: WithChildren<P>) => null) & {
+type FigureItemComponent<P extends object> = ((props: WithChildren<P>) => null) & {
   graphItem: string;
   displayName?: string;
 };
 
 /** Defines an MDX-only data child that its parent renderer reads. */
-export function defineAsciiItem<P extends object>(name: string): AsciiItemComponent<P> {
-  const Item = (() => null) as unknown as AsciiItemComponent<P>;
+export function defineFigureItem<P extends object>(name: string): FigureItemComponent<P> {
+  const Item = (() => null) as unknown as FigureItemComponent<P>;
   Item.displayName = name;
   Item.graphItem = name;
   return Item;
@@ -234,7 +234,7 @@ export function hasHost(children: ReactNode, tags: string | readonly string[]): 
   });
 }
 
-export function childItems<P extends object>(children: ReactNode, item: AsciiItemComponent<P>): (P & { children?: ReactNode })[] {
+export function childItems<P extends object>(children: ReactNode, item: FigureItemComponent<P>): (P & { children?: ReactNode })[] {
   return elementsOf(children)
     .filter((element) => typeName(element.type) === item.graphItem)
     .map((element) => element.props as P & { children?: ReactNode });

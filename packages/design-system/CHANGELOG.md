@@ -11,6 +11,8 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**`AsciiGauge` is `Gauge`.** No component is named for being drawn in characters. Rename the import, and `AsciiGaugeProps` and `AsciiGaugeVariant` with it. CSS or tests that select `[data-slot^="ascii-gauge"]` select `gauge`, and the slots inside figures are `figure-*`, not `ascii-frame-*`.
+
 **Frames and dividers are lines, not characters.** `FigureFrame` is a 1px solid box with its title inside at the top left, in the case you typed it. `Divider`, the rules inside figures and `---` in `Prose` are the same hairline, dashed on `sketch`. What to do:
 - `FigureFrame`: remove `corner`. Write titles in sentence case, because they are no longer drawn in capitals.
 - `Divider`: remove `variant` and `pattern`. `DIVIDER_PATTERNS`, `DIVIDER_MARKS` and `DividerVariant` are gone.

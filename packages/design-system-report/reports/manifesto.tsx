@@ -14,7 +14,7 @@
  */
 
 import { useId, type ReactNode } from 'react';
-import { ThemeProvider, type ThemeLevel, AsciiGauge, Badge } from '@rtkelly-labs/design-system';
+import { ThemeProvider, type ThemeLevel, Gauge, Badge } from '@rtkelly-labs/design-system';
 
 const SET = 'DS-MFST-01';
 const REV = 'REV 2026.10';
@@ -461,7 +461,7 @@ export default function ManifestoC() {
             ).map(([label, v, max, accent, verdict]) => (
               <div key={label} className="grid grid-cols-[13.5rem_1fr_11rem] items-center gap-3">
                 <span className="text-content-secondary">{label}</span>
-                <AsciiGauge label={label} value={v} max={max} length={16} accent={accent} />
+                <Gauge label={label} value={v} max={max} length={16} accent={accent} />
                 <span className={`text-right font-bold uppercase ${accent === 'success' ? 'text-intent-success' : 'text-intent-warning'}`}>{verdict}</span>
               </div>
             ))}

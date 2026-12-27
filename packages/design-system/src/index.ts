@@ -192,7 +192,7 @@ export * from './components/SocialIcon';
 export * from './components/Glyph';
 
 // Terminal & Monospace Telemetry Primitives
-export * from './components/AsciiGauge';
+export * from './components/Gauge';
 export * from './components/TelemetryGauge';
 export * from './components/TickerTape';
 

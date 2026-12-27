@@ -9,9 +9,9 @@ import type { ReactNode } from 'react';
 import * as React from 'react';
 import {
   childItems,
-  defineAsciiItem,
-  AsciiFrameBody,
-  AsciiFrameRule,
+  defineFigureItem,
+  FigureBody,
+  FigureRule,
   hasHost,
   itemText,
   listItems,
@@ -66,7 +66,7 @@ export interface ChangeSummaryProps extends React.HTMLAttributes<HTMLDivElement>
 }
 
 /** MDX-only diff item, for example `<Line sign="add" value="31 kb">app</Line>`. */
-export const Line = defineAsciiItem<DiffLineProps>('Line');
+export const Line = defineFigureItem<DiffLineProps>('Line');
 
 function signOf(value: string): DiffSign | undefined {
   if (/^\+/.test(value.trim())) return 'add';
@@ -177,7 +177,7 @@ export const ChangeSummary = React.forwardRef<HTMLDivElement, ChangeSummaryProps
   ].filter((t) => t.count > 0);
 
   return (
-      <AsciiFrameBody data-slot="change-summary" ref={ref} {...rest} className={cn('flex flex-col gap-3', className)}>
+      <FigureBody data-slot="change-summary" ref={ref} {...rest} className={cn('flex flex-col gap-3', className)}>
         {tally.length > 0 ? (
           <p data-slot="change-summary-tally" className="m-0 flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold uppercase tracking-wider">
             {tally.map((t) => (
@@ -192,8 +192,8 @@ export const ChangeSummary = React.forwardRef<HTMLDivElement, ChangeSummaryProps
             <Row key={`${lineText(judged.row)}-${index}`} judged={judged} scale={scale} />
           ))}
         </ul>
-        {footer ? <><AsciiFrameRule /><ul className="flex flex-col"><Row judged={footer} scale={scale} total /></ul></> : null}
+        {footer ? <><FigureRule /><ul className="flex flex-col"><Row judged={footer} scale={scale} total /></ul></> : null}
         <span className="sr-only">{rows.length === 0 && !footer ? 'Empty diff.' : `${rows.length} changed row${rows.length === 1 ? '' : 's'}${footer ? `, total ${lineText(footer.row)}` : ''}.`}</span>
-      </AsciiFrameBody>
+      </FigureBody>
   );
 });

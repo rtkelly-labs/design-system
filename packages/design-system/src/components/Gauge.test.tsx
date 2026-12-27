@@ -1,10 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { AsciiGauge } from './AsciiGauge';
+import { Gauge } from './Gauge';
 
-describe('AsciiGauge', () => {
+describe('Gauge', () => {
   it('renders standard block gauge with brackets and role="meter"', () => {
-    render(<AsciiGauge value={50} showValue />);
+    render(<Gauge value={50} showValue />);
 
     const meter = screen.getByRole('meter');
     expect(meter).toBeDefined();
@@ -17,40 +17,40 @@ describe('AsciiGauge', () => {
   });
 
   it('clamps value between min and max', () => {
-    render(<AsciiGauge value={150} min={0} max={100} showValue />);
+    render(<Gauge value={150} min={0} max={100} showValue />);
     const meter = screen.getByRole('meter');
     expect(meter.getAttribute('aria-valuenow')).toBe('100');
     expect(screen.getByText('100%')).toBeDefined();
   });
 
   it('supports bare meter without brackets', () => {
-    const { container } = render(<AsciiGauge value={50} brackets={null} />);
+    const { container } = render(<Gauge value={50} brackets={null} />);
     expect(container.textContent).not.toContain('[');
     expect(container.textContent).not.toContain(']');
   });
 
   it('renders target pin glyph', () => {
     const { container } = render(
-      <AsciiGauge value={30} target={70} length={10} />,
+      <Gauge value={30} target={70} length={10} />,
     );
     expect(container.textContent).toContain('|');
   });
 
   it('renders alternative glyph variants', () => {
     const { container: lineContainer } = render(
-      <AsciiGauge value={50} variant="line" length={10} />,
+      <Gauge value={50} variant="line" length={10} />,
     );
     expect(lineContainer.textContent).toContain('=');
 
     const { container: asciiContainer } = render(
-      <AsciiGauge value={50} variant="ascii" length={10} />,
+      <Gauge value={50} variant="ascii" length={10} />,
     );
     expect(asciiContainer.textContent).toContain('#');
   });
 
   it('formats custom value readout', () => {
     render(
-      <AsciiGauge
+      <Gauge
         value={42}
         showValue
         valueFormat={(val) => `${val} ms`}
@@ -63,7 +63,7 @@ describe('AsciiGauge', () => {
     const FORBIDDEN =
       /brutalist-|--color-white|--border-color|zinc-|-red-\d|bg-black|text-white|border-white/;
     const { container } = render(
-      <AsciiGauge value={50} target={80} accent="primary" showValue />,
+      <Gauge value={50} target={80} accent="primary" showValue />,
     );
 
     for (const node of container.querySelectorAll<HTMLElement>('*')) {
