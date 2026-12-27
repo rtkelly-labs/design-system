@@ -29,6 +29,19 @@ describe('DeltaValue', () => {
     expect(noise.innerHTML).not.toMatch(/text-intent-/);
   });
 
+  it('is bold at `major` with or without a direction, and below it only against one', () => {
+    const bold = (ui: React.ReactElement) => {
+      const root = render(ui).container.firstElementChild!;
+      return [root.getAttribute('data-significance'), root.querySelector('[data-slot="delta-value-change"]')!.classList.contains('font-bold')];
+    };
+    expect(bold(<DeltaValue before={20} after={25} />)).toEqual(['major', true]);
+    expect(bold(<DeltaValue before={20} after={25} direction="higher-is-better" />)).toEqual(['major', true]);
+    expect(bold(<DeltaValue before={100} after={105} />)).toEqual(['notable', false]);
+    expect(bold(<DeltaValue before={100} after={105} direction="higher-is-better" />)).toEqual(['notable', false]);
+    expect(bold(<DeltaValue before={100} after={105} direction="lower-is-better" />)).toEqual(['notable', true]);
+    expect(bold(<DeltaValue before={100} after={101} direction="lower-is-better" />)).toEqual(['noise', false]);
+  });
+
   it('bands relative change into noise, notable and major', () => {
     expect(deltaSignificance(0.01)).toBe('noise');
     expect(deltaSignificance(-0.05)).toBe('notable');
