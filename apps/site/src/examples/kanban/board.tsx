@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
+import { flushSync } from 'react-dom';
 import {
   Avatar,
   cn,
@@ -194,9 +195,11 @@ export default function KanbanBoard() {
     focusId.current = null;
   }, [focusTick]);
 
-  useEffect(() => {
-    if (adding) document.querySelector<HTMLElement>(`[data-col="${adding}"] form input`)?.focus();
-  }, [adding]);
+  const startAdding = (col: ColumnId) => {
+    // The field has to be there before it can have focus.
+    flushSync(() => setAdding(col));
+    document.querySelector<HTMLElement>(`[data-col="${col}"] form input`)?.focus();
+  };
 
   const describe = (s: BoardState, id: string) => {
     const col = columnOf(s, id);
@@ -676,7 +679,7 @@ export default function KanbanBoard() {
                     </ButtonGroup>
                   </form>
                 ) : (
-                  <Button size="xs" onClick={() => setAdding(col.id)}>
+                  <Button size="xs" onClick={() => startAdding(col.id)}>
                     + Add card
                   </Button>
                 )}

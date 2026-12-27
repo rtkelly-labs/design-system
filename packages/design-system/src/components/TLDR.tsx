@@ -1,21 +1,27 @@
-import type React from 'react';
+import { forwardRef } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 import { BoltIcon } from '../icons';
+import { cn } from '../lib/recipe';
 
-export interface TLDRProps {
-  children: React.ReactNode;
+export interface TLDRProps extends HTMLAttributes<HTMLDivElement> {
+  children: ReactNode;
 }
 
-export const TLDR: React.FC<TLDRProps> = ({ children }) => {
+/** A short summary at the head of an article. `className`, `style`, `ref` and `div` attributes go to its frame. */
+export const TLDR = forwardRef<HTMLDivElement, TLDRProps>(function TLDR(
+  { children, className, style, ...props },
+  ref,
+) {
   return (
     <div
+      ref={ref}
+      {...props}
       data-slot="tldr"
       // The offset shadow is the strong drawing, behind `strong:` (DESIGN.md §6).
-      className="border strong:border-2 strong:shadow-hard-accent-secondary"
+      className={cn('my-8 border bg-surface-base p-6 strong:border-2 strong:shadow-hard-accent-secondary', className)}
       style={{
-        margin: '2rem 0',
-        padding: '1.5rem',
         borderColor: 'var(--ds-accent-secondary)',
-        backgroundColor: 'var(--ds-surface-base)',
+        ...style,
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
@@ -47,4 +53,4 @@ export const TLDR: React.FC<TLDRProps> = ({ children }) => {
       </div>
     </div>
   );
-};
+});
