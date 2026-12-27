@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Bell, CreditCard, KeyRound, UserRound } from 'lucide-react';
+import { BellIcon, CardIcon, KeyIcon, PersonIcon } from '../../icons';
 import { AlertDialog } from '../../components/AlertDialog';
 import { AppMain, AppShell, AppSidebar, AppSidebarNav, AppTopbar } from '../../components/AppShell';
 import type { AppNavItem } from '../../components/AppShell';
@@ -16,10 +16,10 @@ import { AccountSettingsForm } from './AccountSettingsForm';
 // only the application around it and the danger zone under it.
 
 const NAV: AppNavItem[] = [
-  { id: 'profile', label: 'Profile', href: '#profile', icon: UserRound },
-  { id: 'security', label: 'Sign-in & security', href: '#security', icon: KeyRound },
-  { id: 'notifications', label: 'Notifications', href: '#notifications', icon: Bell },
-  { id: 'billing', label: 'Billing', href: '#billing', icon: CreditCard },
+  { id: 'profile', label: 'Profile', href: '#profile', icon: PersonIcon },
+  { id: 'security', label: 'Sign-in & security', href: '#security', icon: KeyIcon },
+  { id: 'notifications', label: 'Notifications', href: '#notifications', icon: BellIcon },
+  { id: 'billing', label: 'Billing', href: '#billing', icon: CardIcon },
 ];
 
 export interface AccountSettingsPageProps {

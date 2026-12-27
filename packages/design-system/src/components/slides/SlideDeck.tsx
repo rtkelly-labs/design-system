@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, FileText, Maximize2, Minimize2, Play, Pause, Waves } from 'lucide-react';
+import { ChevronLeftIcon, ChevronRightIcon, CollapseIcon, ExpandIcon, FileIcon, PauseIcon, PlayIcon, WavesIcon } from '../../icons';
 import { useHotkeys, type RegisterableHotkey } from '@tanstack/react-hotkeys';
 import type { Background } from '../../lib/backgrounds/types';
 import { useControllableState } from '../../hooks/useControllableState';
@@ -312,7 +312,7 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
         {/* Action Controls */}
         <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
           <Button onClick={prevSlide} style={{ padding: '0.4rem 0.8rem' }}>
-            <ChevronLeft size={16} /> Prev
+            <ChevronLeftIcon size="sm" /> Prev
           </Button>
 
           {autoPlayInterval > 0 && (
@@ -323,13 +323,13 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
                 aria-label={isPlaying ? 'Pause autoplay' : 'Start autoplay'}
                 style={{ padding: '0.4rem 0.8rem' }}
               >
-                {isPlaying ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+                {isPlaying ? <PauseIcon size="sm" /> : <PlayIcon size="sm" />}
               </Button>
             </Tooltip>
           )}
 
           <Button onClick={nextSlide} style={{ padding: '0.4rem 0.8rem' }}>
-            Next <ChevronRight size={16} />
+            Next <ChevronRightIcon size="sm" />
           </Button>
 
           {/*
@@ -346,7 +346,7 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
                 aria-label={showNotes ? 'Hide speaker notes' : 'Show speaker notes'}
                 style={{ padding: '0.4rem 0.8rem' }}
               >
-                <FileText size={16} aria-hidden="true" />
+                <FileIcon size="sm" />
               </Button>
             </Tooltip>
           )}
@@ -359,7 +359,7 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
                 aria-label="Hold background still"
                 style={{ padding: '0.4rem 0.8rem' }}
               >
-                <Waves size={16} aria-hidden="true" />
+                <WavesIcon size="sm" />
               </Button>
             </Tooltip>
           )}
@@ -371,7 +371,7 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
               aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
               style={{ padding: '0.4rem 0.8rem' }}
             >
-              {isFullscreen ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
+              {isFullscreen ? <CollapseIcon size="sm" /> : <ExpandIcon size="sm" />}
             </Button>
           </Tooltip>
         </div>

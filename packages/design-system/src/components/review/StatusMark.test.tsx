@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { StatusMark } from './StatusMark';
+import { CheckIcon, FailedIcon, WarningIcon } from '../../icons';
 import { STATUS_APPEARANCE } from './vocabulary';
 
 describe('StatusMark', () => {
@@ -45,9 +46,16 @@ describe('StatusMark', () => {
     expect(mark().hasAttribute('data-filled')).toBe(false);
   });
 
+  it('has one mark for each meaning, whichever document says it', () => {
+    const { outcome, delta, evidence, trust } = STATUS_APPEARANCE;
+    expect(outcome.pass.glyph).toBe(CheckIcon);
+    for (const failed of [outcome.fail, delta.invalid, evidence.invalid, trust.corrupt]) expect(failed.glyph).toBe(FailedIcon);
+    for (const warned of [outcome.warn, trust.untrusted]) expect(warned.glyph).toBe(WarningIcon);
+  });
+
   it('gives every status in every vocabulary a distinct glyph-and-word pair', () => {
     for (const table of Object.values(STATUS_APPEARANCE)) {
-      const pairs = Object.values(table).map((a) => `${a.glyph} ${a.word}`);
+      const pairs = Object.values(table).map((a) => `${typeof a.glyph === 'string' ? a.glyph : a.glyph.displayName} ${a.word}`);
       expect(new Set(pairs).size).toBe(pairs.length);
     }
   });

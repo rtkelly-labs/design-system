@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import * as React from 'react';
 import { cn } from '../../lib/recipe';
-import { STATUS_TONE_TEXT, statusAppearance, type AssessmentOutcome } from './vocabulary';
+import { STATUS_TONE_TEXT, statusAppearance, type AssessmentOutcome, drawGlyph } from './vocabulary';
 
 export interface VerdictBandProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
   /** The Assessment's outcome, or `none` when the report carries no Assessment. */
@@ -53,7 +53,7 @@ export const VerdictBand = React.forwardRef<HTMLDivElement, VerdictBandProps>(fu
           STATUS_TONE_TEXT[look.tone],
         )}
       >
-        <span aria-hidden="true">{look.glyph}</span>
+        {drawGlyph(look.glyph)}
         <span>{label ?? look.word}</span>
       </span>
       <p data-slot="verdict-band-title" className="m-0 font-semibold text-content-primary">

@@ -1,18 +1,5 @@
 import { useState } from 'react';
-import {
-  Database,
-  FileText,
-  Image,
-  LayoutDashboard,
-  LineChart,
-  MessageSquare,
-  PenLine,
-  RefreshCw,
-  Settings,
-  ShieldCheck,
-  Sliders,
-  Users,
-} from 'lucide-react';
+import { DashboardIcon, DatabaseIcon, EditIcon, FileIcon, ImageIcon, LineChartIcon, MessageIcon, RefreshIcon, SettingsIcon, ShieldCheckIcon, SlidersIcon, UsersIcon } from '../../icons';
 import { AppMain, AppShell, AppSidebar, AppSidebarNav, AppTopbar } from '../../components/AppShell';
 import type { AppNavItem } from '../../components/AppShell';
 import { Avatar } from '../../components/Avatar';
@@ -44,11 +31,11 @@ import { LEVELS } from '../../theme/levels';
 // ---------------------------------------------------------------------------
 
 const FINANCE_NAV: AppNavItem[] = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'reconciliation', label: 'Reconciliation', icon: FileText, badge: <Badge accent="primary">3</Badge> },
-  { id: 'rules', label: 'Rule engine', icon: Sliders },
-  { id: 'cashflow', label: 'Cashflow forecast', icon: LineChart },
-  { id: 'backups', label: 'Drive backups', icon: Database },
+  { id: 'dashboard', label: 'Dashboard', icon: DashboardIcon },
+  { id: 'reconciliation', label: 'Reconciliation', icon: FileIcon, badge: <Badge accent="primary">3</Badge> },
+  { id: 'rules', label: 'Rule engine', icon: SlidersIcon },
+  { id: 'cashflow', label: 'Cashflow forecast', icon: LineChartIcon },
+  { id: 'backups', label: 'Drive backups', icon: DatabaseIcon },
 ];
 
 interface Ingestion {
@@ -112,7 +99,7 @@ function SyncButton({ onSync }: { onSync?: () => void }) {
         });
       }}
     >
-      <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> Trigger sync
+      <RefreshIcon size="sm" /> Trigger sync
     </Button>
   );
 }
@@ -120,7 +107,7 @@ function SyncButton({ onSync }: { onSync?: () => void }) {
 function FinanceOverview() {
   return (
     <>
-      <PageHeader title="System overview" subtitle="Statements, reconciliation and backups at a glance." icon={LayoutDashboard} />
+      <PageHeader title="System overview" subtitle="Statements, reconciliation and backups at a glance." icon={DashboardIcon} />
       <div className="grid grid-cols-1 border-y border-edge-subtle md:grid-cols-3">
         <StatCard appearance="quiet" title="Net cashflow" value="+$4,280.00" change="+12.4%" changeType="positive" subtitle="vs last month" accent="primary" />
         <StatCard appearance="quiet" title="Unreconciled audits" value="3 variances" subtitle="Action required" accent="tertiary" />
@@ -184,7 +171,7 @@ export function FinanceConsole({ onSync }: FinanceConsoleProps) {
       topbar={
         <AppTopbar label="Admin console" actions={<SyncButton onSync={onSync} />}>
           <Badge accent="success" className="whitespace-nowrap">
-            <ShieldCheck className="mr-1 inline h-3.5 w-3.5 align-middle" aria-hidden="true" />
+            <ShieldCheckIcon size="sm" className="mr-1 inline align-middle" />
             SYSTEM HEALTH: 100%
           </Badge>
           <Badge accent="primary" className="whitespace-nowrap">
@@ -215,17 +202,17 @@ const STUDIO_NAV: AppNavItem[] = [
   {
     id: 'content',
     label: 'Content',
-    icon: PenLine,
+    icon: EditIcon,
     items: [
       { id: 'posts', label: 'Posts', badge: <Badge accent="secondary">12</Badge> },
       { id: 'pages', label: 'Pages' },
       { id: 'drafts', label: 'Drafts', badge: <Badge accent="tertiary">3</Badge> },
     ],
   },
-  { id: 'media', label: 'Media library', icon: Image },
-  { id: 'comments', label: 'Comments', icon: MessageSquare, badge: <Badge accent="danger">5</Badge> },
-  { id: 'authors', label: 'Authors', icon: Users },
-  { id: 'settings', label: 'Settings', icon: Settings },
+  { id: 'media', label: 'Media library', icon: ImageIcon },
+  { id: 'comments', label: 'Comments', icon: MessageIcon, badge: <Badge accent="danger">5</Badge> },
+  { id: 'authors', label: 'Authors', icon: UsersIcon },
+  { id: 'settings', label: 'Settings', icon: SettingsIcon },
 ];
 
 interface Post {
@@ -267,7 +254,7 @@ function StudioAccount() {
 function StudioPosts() {
   return (
     <>
-      <PageHeader title="Posts" subtitle="Twelve posts, three drafts waiting on review." icon={FileText}>
+      <PageHeader title="Posts" subtitle="Twelve posts, three drafts waiting on review." icon={FileIcon}>
         <Button size="sm">
           New post
         </Button>

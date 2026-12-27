@@ -1,7 +1,7 @@
 'use client';
 
 import type React from 'react';
-import { Beaker, Boxes, Palette, Type, Sparkles, Projector, Terminal } from 'lucide-react';
+import { BoxIcon, FlaskIcon, PaletteIcon, PresentationIcon, SparklesIcon, TerminalIcon, TypeIcon } from '../../icons';
 import { PageTitle } from '../PageTitle';
 import { Badge } from '../Badge';
 import type { AccentToken } from '../../lib/theme';
@@ -36,7 +36,7 @@ export const DEFAULT_EXPERIMENTS: ExperimentItem[] = [
     id: 'component-library',
     name: 'Component Library',
     description: 'Every core primitive component rendered across the full theme ladder, side by side',
-    icon: <Boxes size={36} color="var(--ds-accent-primary)" />,
+    icon: <BoxIcon size="2xl" color="var(--ds-accent-primary)" />,
     status: 'active',
     componentCount: 8,
   },
@@ -44,7 +44,7 @@ export const DEFAULT_EXPERIMENTS: ExperimentItem[] = [
     id: 'design-sandbox',
     name: 'Design System Sandbox',
     description: 'Interactive component variations, theme toggles, and live presentation playground',
-    icon: <Palette size={36} color="var(--ds-accent-tertiary)" />,
+    icon: <PaletteIcon size="2xl" color="var(--ds-accent-tertiary)" />,
     status: 'active',
     componentCount: 12,
   },
@@ -52,7 +52,7 @@ export const DEFAULT_EXPERIMENTS: ExperimentItem[] = [
     id: 'typography-proposals',
     name: 'Editorial Typography Proposals',
     description: 'Font roles (Barlow + IBM Plex Mono)',
-    icon: <Type size={36} color="var(--ds-accent-secondary)" />,
+    icon: <TypeIcon size="2xl" color="var(--ds-accent-secondary)" />,
     status: 'active',
     componentCount: 4,
   },
@@ -60,7 +60,7 @@ export const DEFAULT_EXPERIMENTS: ExperimentItem[] = [
     id: 'presentation-decks',
     name: 'Brutalist Slide Decks',
     description: 'Keyboard-navigated presentation deck engine with fullscreen support',
-    icon: <Projector size={36} color="var(--ds-intent-success)" />,
+    icon: <PresentationIcon size="2xl" color="var(--ds-intent-success)" />,
     status: 'active',
     componentCount: 6,
   },
@@ -68,7 +68,7 @@ export const DEFAULT_EXPERIMENTS: ExperimentItem[] = [
     id: 'graphics-generators',
     name: 'Graphics Generators',
     description: 'Seed-driven SVG background and hero graphics generators for talks',
-    icon: <Sparkles size={36} color="var(--ds-accent-primary)" />,
+    icon: <SparklesIcon size="2xl" color="var(--ds-accent-primary)" />,
     status: 'active',
     componentCount: 5,
   },
@@ -141,7 +141,7 @@ export const ExperimentsView: React.FC<ExperimentsViewProps> = ({
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
-        <Beaker size={40} color="var(--ds-accent-primary)" />
+        <FlaskIcon size="2xl" color="var(--ds-accent-primary)" />
         <PageTitle subtitle="Interactive prototypes, design systems, and creative explorations">
           Experiments & labs
         </PageTitle>
@@ -188,7 +188,7 @@ export const ExperimentsView: React.FC<ExperimentsViewProps> = ({
                 {exp.description}
               </p>
               <div style={{ marginTop: '0.75rem', fontSize: 'var(--ds-type-caption)', fontFamily: 'var(--ds-font-body)', color: 'var(--ds-accent-secondary)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <Terminal size={14} />
+                <TerminalIcon size="sm" />
                 <span>{exp.componentCount} primitives contained</span>
               </div>
             </div>

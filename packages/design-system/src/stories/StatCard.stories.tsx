@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { StatCard } from '../components/StatCard';
-import { Activity, Cpu, ShieldCheck, DollarSign } from 'lucide-react';
+import { ActivityIcon, CpuIcon, DollarIcon, ShieldCheckIcon } from '../icons';
 
 const meta: Meta<typeof StatCard> = {
   title: 'Components/Data/StatCard',
@@ -18,7 +18,7 @@ export const SystemHealth: Story = {
     change: '+0.04%',
     changeType: 'positive',
     subtitle: '42 Nodes Healthy',
-    icon: Activity,
+    icon: ActivityIcon,
     accent: 'primary',
   },
 };
@@ -30,7 +30,7 @@ export const ComputeLatency: Story = {
     change: '-3.1 ms',
     changeType: 'positive',
     subtitle: 'Sub-20ms SLA MET',
-    icon: Cpu,
+    icon: CpuIcon,
     accent: 'tertiary',
   },
 };
@@ -41,7 +41,7 @@ export const SecurityAudit: Story = {
     value: '100%',
     change: 'PASSED',
     changeType: 'positive',
-    icon: ShieldCheck,
+    icon: ShieldCheckIcon,
     accent: 'success',
     subtitle: '0 Critical Alerts',
   },

@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
-import { Check } from 'lucide-react';
+import { CheckIcon } from '../../icons';
 import { recipe } from '../../lib/recipe';
 import { ACCENT_CLASS_MAPS, accentTextClass, canonicalAccent } from '../../lib/accentClasses';
 import { Card, type CardWeight } from '../Card';
@@ -190,7 +190,7 @@ export const PricingTier = forwardRef<HTMLDivElement, PricingTierProps>(function
           <ul data-slot="pricing-tier-features" className={styles.features()}>
             {features.map((item, i) => (
               <li key={typeof item === 'string' ? item : i} className={styles.feature()}>
-                <Check size={14} aria-hidden="true" className={styles.tick()} />
+                <CheckIcon size="sm" className={styles.tick()} />
                 <span>{item}</span>
               </li>
             ))}

@@ -13,7 +13,7 @@ export interface PageHeaderProps {
   title: string;
   /** Mono strapline under the title. */
   subtitle?: ReactNode;
-  /** Optional leading glyph — a lucide icon or SVG component. */
+  /** Optional leading icon. */
   icon?: ElementType<{ className?: string }>;
   /** Themes the icon. */
   accent?: AccentToken;
