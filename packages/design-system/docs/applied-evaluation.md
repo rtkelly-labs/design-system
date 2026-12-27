@@ -27,7 +27,7 @@ under `packages/design-system/docs/applied-evaluation/`. The decision board live
 | D10 | Superseded by R6 | The owner rejected the first two syntax directions |
 | D11 | Labels inside tables are hairline: a 1px subtle outline, no fill, secondary text | "We have a lot of colour already." Kanban cards keep filled Tags |
 | Tabs | A closable tab's × is a real button named "Close &lt;file&gt;", rendered beside the tablist rather than inside it | Voice-control users need a target they can name. Inside the tablist, axe fails `aria-required-children` |
-| R6 | A role-based code theme. Keywords `accent.tertiary` (red on Sketch), functions `accent.primary`, strings green, numbers and types `accent.secondary` on Midnight and violet on Sketch. Selection is one region at about 30% with a forced ink. Find matches are drawn as borders, not fills | The structure comes from [Pink Ink](https://github.com/IEvangelist/pink-ink) (MIT). Its hues do not. The theme is cited, not vendored ([`reference-material.md`](./reference-material.md)) |
+| R6 | A role-based code theme. The colours given here are superseded by the `syntax` roles in [`levels.ts`](../src/theme/levels.ts); the structure stands. Keywords `accent.tertiary` (red on Sketch), functions `accent.primary`, strings green, numbers and types `accent.secondary` on Midnight and violet on Sketch. Selection is one region at about 30% with a forced ink. Find matches are drawn as borders, not fills | The structure comes from [Pink Ink](https://github.com/IEvangelist/pink-ink) (MIT). Its hues do not. The theme is cited, not vendored ([`reference-material.md`](./reference-material.md)) |
 
 ## Still open
 
