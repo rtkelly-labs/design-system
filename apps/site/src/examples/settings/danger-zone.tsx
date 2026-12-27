@@ -68,8 +68,8 @@ export function DangerZone() {
       </ul>
 
       <AlertDialog
-        isOpen={action !== null}
-        onClose={close}
+        open={action !== null}
+        onOpenChange={(next) => { if (!next) close(); }}
         onConfirm={confirm}
         title={row ? `${row.title}?` : ''}
         footer={

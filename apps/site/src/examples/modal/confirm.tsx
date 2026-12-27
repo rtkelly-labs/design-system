@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Badge, Button, Modal, useToast } from '@rtkelly-labs/design-system';
 
 export default function ConfirmDeploy() {
-  const [isOpen, setOpen] = useState(false);
+  const [open, setOpen] = useState(false);
   const toast = useToast();
 
   const promote = () => {
@@ -18,8 +18,8 @@ export default function ConfirmDeploy() {
         Promote to production
       </Button>
       <Modal
-        isOpen={isOpen}
-        onClose={() => setOpen(false)}
+        open={open}
+        onOpenChange={setOpen}
         title="Promote billing-api"
         footer={
           <div className="flex flex-wrap justify-end gap-3">

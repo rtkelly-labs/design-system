@@ -146,8 +146,8 @@ export const MobileNav = forwardRef<HTMLDivElement, MobileNavProps>(function Mob
       </Button>
       <Drawer
         ref={ref}
-        isOpen={drawerOpen}
-        onClose={close}
+        open={drawerOpen}
+        onOpenChange={setOpen}
         placement="left"
         title={title}
         footer={footer}

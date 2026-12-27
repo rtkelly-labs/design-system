@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import * as stories from '../stories/AlertList.stories';
 import { AlertList, formatAlertDuration, sortAlerts, type Alert } from './AlertList';
 
 const now = Date.UTC(2026, 9, 22, 14, 0);
@@ -14,7 +15,7 @@ const alerts: Alert[] = [
   { id: 's', name: 'Silenced', state: 'silenced', severity: 'info', since: ago(60) },
 ];
 
-const names = () => screen.getAllByRole('listitem').map((li) => li.getAttribute('data-state') + ':' + within(li).getByText(/^(Resolved|Pending|FiringWarn|FiringCrit|Silenced)$/).textContent);
+const names = () => screen.getAllByRole('listitem').map((li) => li.getAttribute('data-state') + ':' + within(li).getByText(/^(Resolved|Pending|FiringWarn|FiringCrit|Silenced)$/, { ignore: '[data-slot="severity-badge"]' }).textContent);
 
 describe('AlertList', () => {
   it('sorts by state then severity, and formats durations', () => {
@@ -37,6 +38,38 @@ describe('AlertList', () => {
     expect(screen.queryByRole('button', { name: /FiringCrit/ })).toBeNull();
   });
 
+  it.each([360, 600])('fits the row to %ipx of room without suppressing its intrinsic width', (width) => {
+    const measure = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      // The box inside the probe is always the full 500px.
+      return new DOMRect(0, 0, this.parentElement?.getAttribute('aria-hidden') === 'true' ? 500 : width, 100);
+    });
+    try {
+      const name = 'CheckoutInventorySyncOverTenMinutes';
+      render(<AlertList alerts={[{ ...alerts[3]!, name }]} now={now} />);
+      expect(screen.getByRole('list').className).not.toContain('@container');
+      const rule = screen.getByText(name);
+      const row = screen.getByText('firing for 12m').parentElement!;
+      if (width === 360) {
+        expect(rule.classList.contains('sm:wrap-anywhere')).toBe(true);
+        expect(row.className).not.toContain('sm:grid-cols-');
+      } else {
+        expect(rule.classList.contains('sm:wrap-anywhere')).toBe(false);
+        expect(row.className).toContain('sm:grid-cols-[5.5rem_minmax(0,1fr)_auto_auto_7.5rem]');
+      }
+    } finally {
+      measure.mockRestore();
+    }
+  });
+
+  it('keeps its measuring probe out of the root, where a gap would open above the header', () => {
+    const ref = createRef<HTMLDivElement>();
+    render(<AlertList ref={ref} alerts={alerts} now={now} className="gap-4" />);
+    const [header, list, ...rest] = ref.current!.children;
+    expect(header!.querySelector('[data-slot="alert-list-header"]')).toBeTruthy();
+    expect(list!.tagName).toBe('UL');
+    expect(rest).toEqual([]);
+  });
+
   it('filters by state with aria-pressed toggles and shows the empty state', () => {
     const onChange = vi.fn();
     render(<AlertList alerts={alerts.filter((a) => a.state !== 'pending')} now={now} onStateFilterChange={onChange} />);
@@ -46,9 +79,38 @@ describe('AlertList', () => {
     fireEvent.click(pending);
     expect(onChange).toHaveBeenCalledWith(['pending']);
     expect(pending.getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByRole('status').textContent).toContain('No alerts firing.');
+    expect(screen.getByRole('status').textContent).toBe('No alerts match this filter.');
     fireEvent.click(pending);
     expect(screen.getAllByRole('listitem')).toHaveLength(4);
+  });
+
+  it('shows the all-clear and the unmatched filter in separate stories', () => {
+    const { unmount } = render(<AlertList alerts={[]} {...stories.AllClear.args} now={now} />);
+    expect(screen.getByRole('status').textContent).toBe('No alerts firing.');
+    unmount();
+    render(<AlertList alerts={[]} {...stories.NoMatches.args} now={now} />);
+    expect(screen.getByRole('status').textContent).toBe('No alerts match this filter.');
+    fireEvent.click(screen.getByRole('button', { name: /firing/i }));
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+  });
+
+  it('reserves the all-clear for an empty list and honours a custom message in either case', () => {
+    const { rerender } = render(<AlertList alerts={[]} now={now} />);
+    expect(screen.getByRole('status').textContent).toContain('No alerts firing.');
+    for (const stateFilter of [[], ['pending']] as const) {
+      rerender(<AlertList alerts={[]} now={now} stateFilter={stateFilter} emptyMessage="Nothing here" />);
+      expect(screen.getByRole('status').textContent).toContain('Nothing here');
+    }
+    // Alerts present, none in the filtered state.
+    rerender(<AlertList alerts={alerts.filter((a) => a.state === 'resolved')} now={now} stateFilter={['firing']} emptyMessage="Nothing here" />);
+    expect(screen.getByRole('status').textContent).toBe('Nothing here');
+  });
+
+  it('shows the all-clear for no alerts at all, whatever the filter, and no matches only when it hides some', () => {
+    const { rerender } = render(<AlertList alerts={[]} now={now} stateFilter={['firing']} />);
+    expect(screen.getByRole('status').textContent).toBe('No alerts firing.');
+    rerender(<AlertList alerts={alerts.filter((a) => a.state === 'resolved')} now={now} stateFilter={['firing']} />);
+    expect(screen.getByRole('status').textContent).toBe('No alerts match this filter.');
   });
 
   it('selects with click and Enter, and roves focus with arrows, Home and End', () => {
