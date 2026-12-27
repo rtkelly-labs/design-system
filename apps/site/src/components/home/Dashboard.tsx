@@ -28,7 +28,7 @@ import {
 import type { Deployment } from '@/data/fixtures';
 import { DemoPanel } from './DemoPanel';
 
-const STATUS_INTENT = { LIVE: 'success', FAILED: 'danger', 'ROLLED BACK': 'warning', BUILDING: 'info' } as const;
+const STATUS_INTENT = { Live: 'success', Failed: 'danger', 'Rolled back': 'warning', Building: 'info' } as const;
 const WINDOWS = ['24h', '7d', '30d'] as const;
 
 /**
@@ -49,7 +49,7 @@ export function Dashboard() {
       header: 'Status',
       accessor: (row) => (
         <Badge accent={promoted.has(row.id) ? 'success' : STATUS_INTENT[row.status]}>
-          {promoted.has(row.id) ? 'LIVE' : row.status}
+          {promoted.has(row.id) ? 'Live' : row.status}
         </Badge>
       ),
       sortValue: (row) => row.status,
@@ -66,7 +66,7 @@ export function Dashboard() {
       header: 'Action',
       enableSorting: false,
       accessor: (row) =>
-        row.environment === 'preview' && row.status === 'LIVE' && !promoted.has(row.id) ? (
+        row.environment === 'preview' && row.status === 'Live' && !promoted.has(row.id) ? (
           <Button size="sm" variant="primary" onClick={() => setPromoting(row)}>
             Promote<span className="sr-only"> {row.service} {row.commit}</span>
           </Button>
@@ -109,7 +109,7 @@ export function Dashboard() {
           <TabsList label="Traffic window">
             {WINDOWS.map((w) => (
               <TabsTab key={w} value={w}>
-                {w.toUpperCase()}
+                {w}
               </TabsTab>
             ))}
           </TabsList>

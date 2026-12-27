@@ -4,10 +4,10 @@ import { Badge, DataTable, type Column } from '@rtkelly-labs/design-system';
 import { DEPLOYMENTS, formatDuration, formatStamp, type Deployment } from '@/data/fixtures';
 
 const STATUS_INTENT = {
-  LIVE: 'success',
-  FAILED: 'danger',
-  'ROLLED BACK': 'warning',
-  BUILDING: 'info',
+  Live: 'success',
+  Failed: 'danger',
+  'Rolled back': 'warning',
+  Building: 'info',
 } as const;
 
 const columns: Column<Deployment>[] = [

@@ -18,6 +18,8 @@ import {
   Button,
   ButtonGroup,
   Checkbox,
+  ChevronLeftIcon,
+  ChevronRightIcon,
   Input,
   Menu,
   MenuItem,
@@ -138,7 +140,7 @@ const EventButton = forwardRef<HTMLButtonElement, EventButtonProps>(function Eve
         {...rest}
       >
         <span className={glyphOnly ? 'max-md:sr-only' : ''}>
-          {continuesLeft ? '< ' : ''}
+          {continuesLeft ? <ChevronLeftIcon size="sm" /> : null}
           {ev.title}
           {continuesRight ? ' >' : ''}
         </span>
@@ -174,9 +176,9 @@ const EventButton = forwardRef<HTMLButtonElement, EventButtonProps>(function Eve
       {...rest}
     >
       <span className={`block ${glyphOnly ? 'max-md:sr-only' : ''}`}>
-        <span className="font-bold">{continuesLeft ? '< ' : ''}{ev.title}</span>
+        <span className="font-bold">{continuesLeft ? <ChevronLeftIcon size="sm" /> : null}{ev.title}</span>
         {showTime && time ? <span className="ml-1 text-content-secondary">{time}</span> : null}
-        {continuesRight ? <span className="text-content-secondary"> &gt;</span> : null}
+        {continuesRight ? <ChevronRightIcon size="sm" className="text-content-secondary" /> : null}
       </span>
     </button>
   );
@@ -240,7 +242,6 @@ const MINI_CLASSES = {
   months: 'grid',
   month: 'grid gap-2',
   month_caption: 'flex h-8 items-center justify-center font-bold',
-  caption_label: 'before:content-["[_"] after:content-["_]"]',
   nav: 'absolute inset-x-0 top-0 flex justify-between',
   button_previous: 'size-8 cursor-pointer border strong:border-2 border-edge-default strong:border-edge-strong hover:bg-surface-sunken [&_svg]:mx-auto [&_svg]:size-3 [&_svg]:fill-current',
   button_next: 'size-8 cursor-pointer border strong:border-2 border-edge-default strong:border-edge-strong hover:bg-surface-sunken [&_svg]:mx-auto [&_svg]:size-3 [&_svg]:fill-current',
@@ -627,7 +628,7 @@ function Agenda({ events, anchor, actions }: { events: CalEvent[]; anchor: numbe
         return (
           <section key={d} aria-label={dayLabel(d)} className="grid gap-2 border-b border-edge-subtle p-3 last:border-b-0 md:grid-cols-[9rem_1fr]">
             <h3 className={`m-0 font-mono text-sm font-bold ${d === TODAY ? 'text-accent-tertiary' : ''}`}>
-              {d === TODAY ? '> ' : ''}{dayLabel(d)}
+              {d === TODAY ? 'Today, ' : ''}{dayLabel(d)}
             </h3>
             <ul className="m-0 flex list-none flex-col gap-1 p-0">
               {list.length ? list.map((ev) => (
@@ -677,7 +678,7 @@ function CreateModal({ draft, setDraft, errors, onClose, onSave }: { draft: Draf
             label="Calendar"
             value={d.cal}
             onValueChange={(v) => setDraft({ ...d, cal: v as CalendarId })}
-            options={CALENDARS.map((c) => ({ value: c.id, label: `[${c.code}] ${c.label}` }))}
+            options={CALENDARS.map((c) => ({ value: c.id, label: `${c.label} (${c.code})` }))}
           />
         </form>
       ) : null}
@@ -733,8 +734,8 @@ export default function CalendarApp() {
     const id = `n${serial + 1}`;
     setSerial(serial + 1);
     const ev: CalEvent = draft.allDay
-      ? { id, title: draft.title.trim().toUpperCase(), cal: draft.cal, s: day * MIN_DAY, e: (day + 1) * MIN_DAY, allDay: true }
-      : { id, title: draft.title.trim().toUpperCase(), cal: draft.cal, s: day * MIN_DAY + (a as number), e: day * MIN_DAY + (b as number), allDay: false };
+      ? { id, title: draft.title.trim(), cal: draft.cal, s: day * MIN_DAY, e: (day + 1) * MIN_DAY, allDay: true }
+      : { id, title: draft.title.trim(), cal: draft.cal, s: day * MIN_DAY + (a as number), e: day * MIN_DAY + (b as number), allDay: false };
     setEvents((list) => [...list, ev]);
     setAnchor(day);
     setDraft(null);
@@ -770,14 +771,14 @@ export default function CalendarApp() {
   return (
     // The shortcut layer is a progressive enhancement over the visible controls.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
-    <div className="bg-surface-base text-content-primary" onKeyDown={onRootKey}>
+    <div data-type-set="dense" className="bg-surface-base text-content-primary" onKeyDown={onRootKey}>
       {/* One control step for the whole toolbar: the default md, a touch target on a phone, so buttons, view switch and menu share one height. */}
       <div className="flex flex-wrap items-center gap-2 border-b strong:border-b-2 border-edge-default strong:border-edge-strong p-2 print:hidden">
         <ButtonGroup aria-label="Calendar navigation" className="gap-2">
           <Button variant="primary" onClick={() => create(anchor, null)}>Create</Button>
           <Button onClick={() => setAnchor(TODAY)}>Today</Button>
-          <Button square aria-label="Previous" onClick={() => step(-1)}>&lt;</Button>
-          <Button square aria-label="Next" onClick={() => step(1)}>&gt;</Button>
+          <Button square aria-label="Previous" onClick={() => step(-1)}><ChevronLeftIcon /></Button>
+          <Button square aria-label="Next" onClick={() => step(1)}><ChevronRightIcon /></Button>
         </ButtonGroup>
         <h2 className="m-0 min-w-0 flex-1 max-sm:order-last max-sm:basis-full font-display text-xl font-bold uppercase tracking-tight sm:text-2xl" aria-live="polite">{title}</h2>
         {/* A segmented control on the toolbar's step: no title bar around it, so it is one box the buttons' height.
@@ -801,7 +802,7 @@ export default function CalendarApp() {
         </Menu>
       </div>
       <p className="m-0 hidden border-b border-edge-subtle px-3 py-1 font-mono text-xs text-content-muted print:block">
-        {title} / {view.toUpperCase()}
+        {title}, {view} view
       </p>
       <div className="grid gap-3 p-2 lg:grid-cols-[15rem_1fr]">
         <aside className="flex flex-col gap-3 print:hidden" aria-label="Calendar navigation">
@@ -815,12 +816,12 @@ export default function CalendarApp() {
             />
           </div>
           <fieldset className="m-0 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised p-2">
-            <legend className="px-1 font-mono text-xs font-bold">[ Calendars ]</legend>
+            <legend className="px-1 font-mono text-xs font-bold">Calendars</legend>
             <div className="flex flex-wrap gap-x-4 gap-y-1 lg:flex-col">
               {CALENDARS.map((c) => (
                 <Checkbox
                   key={c.id}
-                  label={`[${c.code}] ${c.label}`}
+                  label={`${c.label} (${c.code})`}
                   accent={c.role}
                   checked={!off.includes(c.id)}
                   onCheckedChange={(v) => setOff((o) => (v ? o.filter((x) => x !== c.id) : [...o, c.id]))}
@@ -835,7 +836,7 @@ export default function CalendarApp() {
           ) : null}
           {view === 'month' ? <MonthGrid events={visible} anchor={anchor} setAnchor={setAnchor} actions={actions} openDay={openDay} /> : null}
           {view === 'agenda' ? <Agenda events={visible} anchor={anchor} actions={actions} /> : null}
-          <p role="status" className="m-0 mt-2 min-h-5 font-mono text-xs text-content-secondary print:hidden">{toast ? `> ${toast}` : ''}</p>
+          <p role="status" className="m-0 mt-2 min-h-5 font-mono text-xs text-content-secondary print:hidden">{toast}</p>
         </div>
       </div>
       <CreateModal draft={draft} setDraft={setDraft} errors={errors} onClose={() => setDraft(null)} onSave={save} />
