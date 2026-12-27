@@ -23,8 +23,8 @@ describe('SaasLandingPage', () => {
         ]}
       />,
     );
-    expect(screen.getByText('POPULAR')).toBeDefined();
-    expect(screen.getByRole('button', { name: /SELECT PLAN/ })).toBeDefined();
+    expect(screen.getByText('Popular')).toBeDefined();
+    expect(screen.getByRole('button', { name: /Select plan/ })).toBeDefined();
     expect(screen.getByRole('button', { name: /BUY B/ })).toBeDefined();
   });
 
