@@ -88,6 +88,8 @@ in [`docs/adr/`](./docs/adr/).
 
 **`DataTable` keeps your place when `pageSize` changes.** It turns to the page that holds the first row on screen, not to page one. Nothing to do.
 
+**`AsciiGauge` is `Gauge`.** No component is named for being drawn in characters. Rename the import, and `AsciiGaugeProps` and `AsciiGaugeVariant` with it. CSS or tests that select `[data-slot^="ascii-gauge"]` select `gauge`, and the slots inside figures are `figure-*`, not `ascii-frame-*`. The `ascii` option is gone too, from `variant` on `Gauge`, `gaugeVariant` on `TelemetryGauge`, and `glyphs` on `UptimeStrip` and `ActivityGrid`: use another, or pass `glyphs` your own list of characters.
+
 **A divider is a line, not characters.** `Divider` and `---` in `Prose` are one hairline, dashed on `sketch`. What to do:
 - Remove `variant` and `pattern` from `Divider`. `DIVIDER_PATTERNS`, `DIVIDER_MARKS` and `DividerVariant` are gone.
 - `AsciiDivider` is gone, from MDX too. Write `<Divider />`, and `DividerProps` for `AsciiDividerProps`.

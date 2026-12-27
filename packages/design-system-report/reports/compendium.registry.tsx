@@ -95,7 +95,7 @@ import * as ResourceStateStories from '../../design-system/src/stories/ResourceS
 import * as IdChipStories from '../../design-system/src/stories/IdChip.stories';
 import * as BulletChartStories from '../../design-system/src/stories/BulletChart.stories';
 import * as ActivityGridStories from '../../design-system/src/stories/ActivityGrid.stories';
-import * as AsciiGaugeStories from '../../design-system/src/stories/AsciiGauge.stories';
+import * as GaugeStories from '../../design-system/src/stories/Gauge.stories';
 import * as TelemetryGaugeStories from '../../design-system/src/stories/TelemetryGauge.stories';
 import * as TickerTapeStories from '../../design-system/src/stories/TickerTape.stories';
 import * as UptimeStripStories from '../../design-system/src/stories/UptimeStrip.stories';
@@ -461,7 +461,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'ResourceState', group: 'Feedback', height: 127, layout: 'side', states: fromStories(ResourceStateStories, ['Loading', 'Failed', 'Stale']) },
   { component: 'BulletChart', group: 'Data display', height: 24, layout: 'side', states: fromStories(BulletChartStories, ['PrimaryBenchmark']) },
   { component: 'ActivityGrid', group: 'Data display', height: 70, layout: 'side', states: fromStories(ActivityGridStories, ['Commits']) },
-  { component: 'AsciiGauge', group: 'Data display', height: 23, layout: 'side', states: fromStories(AsciiGaugeStories, ['Default']) },
+  { component: 'Gauge', group: 'Data display', height: 23, layout: 'side', states: fromStories(GaugeStories, ['Default']) },
   { component: 'TelemetryGauge', group: 'Data display', height: 24, layout: 'side', states: fromStories(TelemetryGaugeStories, ['Default']) },
   { component: 'TickerTape', group: 'Data display', height: 44, layout: 'stack', states: fromStories(TickerTapeStories, ['Default']) },
   { component: 'UptimeStrip', group: 'Figures', height: 57, layout: 'side', states: fromStories(UptimeStripStories, ['Default']) },
