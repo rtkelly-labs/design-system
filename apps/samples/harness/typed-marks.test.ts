@@ -1,5 +1,5 @@
 /**
- * Words on a page are words. A sample listed here draws no terminal marks around its text: no
+ * Words on a page are words. A sample draws no terminal marks around its text: no
  * brackets (`[ Inbox ]`, `All [60]`), no leading `>`, and no typed `X`, `<` or `>` for a control.
  * The package's components stopped drawing them, so a sample that types them disagrees with
  * the components beside it.
@@ -10,15 +10,18 @@
  */
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import ts from 'typescript';
 
-const ROOT = path.join(import.meta.dirname, '..');
+const ROOT = path.join(import.meta.dirname, '../src/apps');
 
-/** The samples cleared of typed marks. Add a file once it is. */
-const CLEARED = ['src/apps/inbox/app.tsx'];
+/** Marks that stay, by file. Remove an entry when its marks go. */
+const ALLOWED: Record<string, readonly string[]> = {
+  // The previous, next and continues-over controls wait for icons (#561). `[WK]` is a calendar's key.
+  'calendar/app.tsx': ['<', '>', '[', ']'],
+};
 
 /** Attributes that hold classes, ids or keys, not words. */
 const NOT_WORDS = new Set(['className', 'containerClassName', 'id', 'key', 'value', 'variant', 'role']);
@@ -45,10 +48,16 @@ function typedMarks(name: string, source: string): string[] {
   return found;
 }
 
-test('the cleared samples type no terminal marks', () => {
-  for (const file of CLEARED) {
-    assert.deepEqual(typedMarks(file, readFileSync(path.join(ROOT, file), 'utf8')), [], file);
-  }
+test('the samples type no terminal marks', () => {
+  const files = readdirSync(ROOT, { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.tsx'));
+  assert.ok(files.length > 10, 'found the samples');
+  const typed = files.flatMap((file) => {
+    const name = file.split(path.sep).join('/');
+    return typedMarks(name, readFileSync(path.join(ROOT, file), 'utf8'))
+      .filter((mark) => !ALLOWED[name]?.includes(mark.replace(/^\d+: /, '')))
+      .map((mark) => `${name}:${mark}`);
+  });
+  assert.deepEqual(typed, []);
 });
 
 test('the detector finds each mark, and passes a key name and an index', () => {

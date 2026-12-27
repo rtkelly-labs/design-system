@@ -95,7 +95,7 @@ export function whenLabel(ev: CalEvent): string {
   const d0 = Math.floor(ev.s / MIN_DAY);
   if (ev.allDay) {
     const d1 = Math.floor((ev.e - 1) / MIN_DAY);
-    return d0 === d1 ? `${dayLabel(d0)} / ALL DAY` : `${dayLabel(d0)} > ${dayLabel(d1)} / ALL DAY`;
+    return d0 === d1 ? `${dayLabel(d0)} / ALL DAY` : `${dayLabel(d0)} - ${dayLabel(d1)} / ALL DAY`;
   }
   const d1 = Math.floor((ev.e - 1) / MIN_DAY);
   const t0 = hhmm(ev.s - d0 * MIN_DAY);
