@@ -10,7 +10,7 @@ import { usePortalThemeAttribute } from '../../src/components/portalTheme';
 import { DATE_PRESETS, apply, describe, formatClause, isFiller, read, run } from './query';
 import type { Clause, Field, Operator, Query, Row } from './query';
 import { complete, count, settle } from './suggest';
-import type { Look } from './look';
+import type { Weight } from '../../src/lib/theme';
 
 const TYPE_ICON: Record<Field['type'], Icon> = { choice: TagIcon, number: ChartIcon, date: CalendarIcon, text: TypeIcon };
 const n = (value: number) => value.toLocaleString('en-GB');
@@ -107,7 +107,7 @@ function ClauseEditor({ clause, field, rows, query, fields, now, onChange }: {
 }
 
 /** How each direction draws the same box. */
-const LOOKS = {
+const STYLES = {
   quiet: {
     group: 'min-h-control border-b border-edge-default has-[input:focus-visible]:border-accent-primary has-[input:focus-visible]:shadow-[0_1px_0_0_var(--ds-accent-primary)]',
     mark: 'items-center self-start h-control pr-2.5 text-content-muted',
@@ -121,7 +121,7 @@ const LOOKS = {
     item: 'min-h-9 data-[highlighted]:bg-surface-sunken',
     piece: 'gap-1 not-last:after:text-content-muted not-last:after:content-["·"]',
   },
-  loud: {
+  strong: {
     group: 'min-h-16 border-2 border-edge-strong bg-surface-raised shadow-hard-lg has-[input:focus-visible]:border-accent-primary has-[input:focus-visible]:shadow-hard-accent-primary',
     mark: 'w-10 items-center justify-center bg-accent-primary text-content-inverse sm:w-16',
     line: 'gap-2 px-2 py-2.5 sm:px-3',
@@ -133,7 +133,7 @@ const LOOKS = {
     item: 'min-h-12 data-[highlighted]:bg-accent-primary data-[highlighted]:text-content-inverse data-[highlighted]:**:text-content-inverse',
     piece: 'gap-1 border-2 border-current px-2 py-0.5',
   },
-} satisfies Record<Look, Record<string, string>>;
+} satisfies Record<Weight, Record<string, string>>;
 
 /** The loud chip prints the field as a stamp and the value large. "Is" goes without saying. */
 function Plate({ clause, fields }: { clause: Clause; fields: readonly Field[] }) {
@@ -157,16 +157,16 @@ export interface QueryBoxProps {
   views?: readonly SavedView[];
   /** What the rows are: `runs`. */
   noun?: string;
-  look?: Look;
+  weight?: Weight;
 }
 
 /**
  * One box for every search on a table. Plain words are read against the table's fields, the reading
  * is shown before it is applied, and each condition becomes a chip that opens its own small editor.
  */
-export function QueryBox({ query, onQueryChange, fields, rows, now, views = [], noun = 'rows', look = 'quiet' }: QueryBoxProps) {
-  const styles = LOOKS[look];
-  const loud = look === 'loud';
+export function QueryBox({ query, onQueryChange, fields, rows, now, views = [], noun = 'rows', weight = 'quiet' }: QueryBoxProps) {
+  const styles = STYLES[weight];
+  const strong = weight === 'strong';
   const [text, setText] = useState('');
   const [open, setOpen] = useState(false);
   const [recent, setRecent] = useState<readonly string[]>([]);
@@ -256,7 +256,7 @@ export function QueryBox({ query, onQueryChange, fields, rows, now, views = [], 
         data-slot="query-box"
         className={cn('flex w-full items-stretch font-sans', styles.group)}
       >
-        <span aria-hidden="true" className={cn('flex shrink-0', styles.mark)}><SearchIcon size={loud ? 'xl' : 'md'} /></span>
+        <span aria-hidden="true" className={cn('flex shrink-0', styles.mark)}><SearchIcon size={strong ? 'xl' : 'md'} /></span>
         <div className={cn('flex min-w-0 flex-1 flex-wrap items-center', styles.line)}>
         {query.clauses.length > 0 && (
           <ul aria-label="Conditions" className="contents">
@@ -265,10 +265,10 @@ export function QueryBox({ query, onQueryChange, fields, rows, now, views = [], 
               const said = Object.values(describe(clause, fields)).filter(Boolean).join(' ');
               return (
                 <li key={`${clause.field} ${i}`} className={styles.chip}>
-                  <Popover title={field?.label ?? 'Any column'} trigger={<button type="button" aria-label={`Change ${said}`} className={styles.chipText}>{loud ? <Plate clause={clause} fields={fields} /> : <Words clause={clause} fields={fields} />}</button>}>
+                  <Popover title={field?.label ?? 'Any column'} trigger={<button type="button" aria-label={`Change ${said}`} className={styles.chipText}>{strong ? <Plate clause={clause} fields={fields} /> : <Words clause={clause} fields={fields} />}</button>}>
                     <ClauseEditor clause={clause} field={field} rows={rows} query={query} fields={fields} now={now} onChange={(to) => onQueryChange({ ...query, clauses: query.clauses.map((c) => (c === clause ? to : c)) })} />
                   </Popover>
-                  <button type="button" aria-label={`Remove ${said}`} onClick={() => drop(clause)} className={styles.chipClose}><CloseIcon size={loud ? 'md' : 'sm'} /></button>
+                  <button type="button" aria-label={`Remove ${said}`} onClick={() => drop(clause)} className={styles.chipClose}><CloseIcon size={strong ? 'md' : 'sm'} /></button>
                 </li>
               );
             })}
@@ -276,7 +276,7 @@ export function QueryBox({ query, onQueryChange, fields, rows, now, views = [], 
         )}
         <Autocomplete.Input
           ref={input} aria-label={`Search ${noun}`} aria-describedby={noteId} spellCheck={false} autoComplete="off" onKeyDown={onKeyDown} enterKeyHint="search"
-          placeholder={query.clauses.length > 0 ? (loud ? 'And…' : 'Add to the search') : loud ? 'Slowest failed runs last week' : `Search ${noun}, such as slowest failed runs last week`}
+          placeholder={query.clauses.length > 0 ? (strong ? 'And…' : 'Add to the search') : strong ? 'Slowest failed runs last week' : `Search ${noun}, such as slowest failed runs last week`}
           className={cn('flex-1 bg-transparent text-content-primary placeholder:text-content-muted [--ds-focus-width:0px]', styles.input)}
         />
         {(query.clauses.length > 0 || text) && (
@@ -290,7 +290,7 @@ export function QueryBox({ query, onQueryChange, fields, rows, now, views = [], 
         </div>
       </Autocomplete.InputGroup>
       <Autocomplete.Portal>
-        <Autocomplete.Positioner {...portalTheme} sideOffset={loud ? 10 : 4} align="start" className="z-top w-(--anchor-width) will-change-auto!">
+        <Autocomplete.Positioner {...portalTheme} sideOffset={strong ? 10 : 4} align="start" className="z-top w-(--anchor-width) will-change-auto!">
           <Autocomplete.Popup className={cn('flex max-h-[min(26rem,var(--available-height))] flex-col bg-surface-raised font-sans text-sm text-content-primary', styles.popup)}>
             <Autocomplete.List className="min-h-0 overflow-y-auto py-1">
               {(group: (typeof groups)[number]) => (

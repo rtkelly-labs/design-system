@@ -1,13 +1,16 @@
 import { StrictMode, useEffect, useLayoutEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Pagination, SegmentedControl, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../src';
+import { Checkbox, Pagination, SegmentedControl, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../src';
 import { TablePager } from './Pager';
 import type { Count } from './Pager';
-import type { Look } from './look';
+import type { Weight } from '../../src/lib/theme';
 import { profileOf } from './profile';
 import { RUNS } from './rows';
-import { RunsTable } from './RunsTable';
+import { DataCount, DataMenu, DataPager, DataRows, DataSearch, DataView } from './DataView';
+import type { View } from './DataView';
+import { PAGES, PARTS, markup, pageOf } from './mix';
+import type { Mix } from './mix';
 import '../../src/styles.css';
 
 type Ground = 'midnight' | 'sketch';
@@ -83,7 +86,7 @@ function BeforeAfter() {
           </div>
           <div>
             <p className="pb-4 text-sm text-content-secondary">Loud, with the slowest runs first</p>
-            <TablePager {...props} look="loud" profile={profileOf(SLOWEST, size, { field: 'duration', dir: 'desc' })} onPageSizeChange={(s, p) => { setSize(s); setPage(p); }} label={`Loud pages, ${level}`} />
+            <TablePager {...props} weight="strong" profile={profileOf(SLOWEST, size, { field: 'duration', dir: 'desc' })} onPageSizeChange={(s, p) => { setSize(s); setPage(p); }} label={`Loud pages, ${level}`} />
           </div>
         </div>
       ))}
@@ -91,12 +94,12 @@ function BeforeAfter() {
   );
 }
 
-function Case({ look, title, note, count, start = 3, busy, last, panel }: { look: Look; title: string; note: string; count: Count; start?: number; busy?: boolean; last?: number; panel?: boolean }) {
+function Case({ weight, title, note, count, start = 3, busy, last, panel }: { weight: Weight; title: string; note: string; count: Count; start?: number; busy?: boolean; last?: number; panel?: boolean }) {
   const [page, setPage] = useState(start);
   return (
     <div className={panel ? 'flex max-w-[24rem] flex-col gap-3 border border-edge-default p-4' : 'grid gap-x-8 gap-y-3 border-b border-edge-subtle py-6 first:pt-0 lg:grid-cols-[19rem_minmax(0,1fr)] lg:items-center'}>
       <div><h3 className="font-semibold">{title}</h3><p className="text-sm text-content-secondary">{note}</p></div>
-      <TablePager look={look} page={page} pageSize={25} count={count} hasNext={last === undefined || page < last} busy={busy} noun="runs" onPageChange={setPage} label={title} />
+      <TablePager weight={weight} page={page} pageSize={25} count={count} hasNext={last === undefined || page < last} busy={busy} noun="runs" onPageChange={setPage} label={title} />
     </div>
   );
 }
@@ -132,51 +135,66 @@ const TABLE: ReactNode[][] = [
 ];
 
 const DIRECTIONS: ReactNode[][] = [
-  ['The idea', 'A ledger. The page is the data, and the controls wait at its edges', 'A sign. You can read where you are from across the room'],
   ['Search', 'A ruled line. Conditions are underlined words, and the cross waits for the pointer', 'A framed block. Conditions are plates: a stamped field and a large value'],
-  ['How many match', 'One line of text', 'The biggest figure on the screen. It turns into the number selected'],
-  ['Table', 'Hairlines. Row numbers turn into checkboxes under the pointer. A failed run is one small red mark', 'An ink header. The sorted column is drawn as bars, and a failed run is a filled stamp'],
+  ['Count', 'One line of text', 'The biggest figure on the screen. It turns into the number selected'],
+  ['Table', 'Hairlines. Row numbers turn into checkboxes under the pointer', 'A heavy frame, an ink header and roomier rows'],
+  ['Status', 'A small mark beside the word', 'Failed and needs you are filled stamps. The others stay as they were'],
+  ['Sorted column', 'An arrow in its header', 'Bold, and drawn as bars when it is a number'],
   ['Pager', 'Numbers hang from the table’s bottom rule. The current page is a thicker piece of it', 'The page is a figure, Next is the one filled button, and every page is a bar you can drag'],
-  ['Rows per page', 'In the View menu, because you set it once', 'Beside the pager'],
-  ['Best for', 'A table among other things, or one you work in all day', 'A page that is the table: a report, a wall screen, the one list that needs someone'],
-  ['What it costs', 'Things that wait for the pointer are harder to find the first time', 'About 300px more height for ten rows, a third of it from roomier rows'],
 ];
 
 const BUILD: Array<[string, string, string]> = [
-  ['Fix what is wrong now', 'Two values for one field match either. Rows per page keeps your place. DataTable reports page changes.', 'Small, on main today'],
+  ['Fix what is wrong now', 'Two values for one field match either. Comparisons such as duration>5 are read. Rows per page keeps your place.', 'Written and tested on main. Not merged'],
   ['Pager', 'The quiet strip, go to page, and icons from the new set.', 'After the icon PR, #639. Changes how it looks and its margins'],
-  ['Table foot', 'Row range, rows per page, and the four kinds of count. The loud foot with its bars is the strong weight of it. DataTable uses it.', 'Closes part of #347'],
+  ['Table foot', 'Row range, rows per page, and the four kinds of count. The loud foot with its bars is the strong weight of it. DataTable uses it, and reports page changes.', 'Closes part of #347'],
   ['Search box', 'The reading rules move to lib and the box replaces FilterBar. The icon set gains eight glyphs across these five.', 'Settles #345. Breaking'],
-  ['One view state', 'A hook that holds search, sort, page, columns and selection, and reads and writes the URL. The View menu, selection line and empty state.', 'Closes the rest of #347'],
+  ['The view and its parts', 'DataView holds search, sort, page, columns and selection, and reads and writes the URL. The parts inside it take a weight each. The View menu, count line and empty state.', 'Closes the rest of #347'],
 ];
 
 function Page() {
   const [ground, setGround] = useGround();
-  const kept = (window as { claude?: { hot?: { data?: { view?: never; look?: Look }; snapshot?: (f: () => unknown) => void } } }).claude?.hot;
-  const [look, setLook] = useState<Look>(kept?.data?.look ?? 'quiet');
-  const [view, setView] = useState(kept?.data?.view);
-  useEffect(() => kept?.snapshot?.(() => ({ view, look })), [kept, view, look]);
+  const kept = (window as { claude?: { hot?: { data?: { view?: View; mix?: Mix }; snapshot?: (f: () => unknown) => void } } }).claude?.hot;
+  const [mix, setMix] = useState<Mix>(kept?.data?.mix ?? PAGES.find((p) => p.key === 'explore')!.mix);
+  const [view, setView] = useState<View | undefined>(kept?.data?.view);
+  useEffect(() => kept?.snapshot?.(() => ({ view, mix })), [kept, view, mix]);
   return (
     <main className="mx-auto max-w-[76rem] px-4 pb-16 font-sans text-base leading-normal text-content-primary sm:px-8">
       <header className="pt-8 pb-6 sm:pt-12">
         <h1 className="text-3xl font-bold sm:text-4xl">Table search and paging</h1>
         <p className="mt-3 max-w-[68ch] text-content-secondary">
-          Two directions for the same table, working on the real tokens and the new icons. They read a search the same way and answer to the same keys, so switching keeps your place. Try <q>faield or cancelled on oxbow over 10m</q>, or <q>over 5</q>, which could mean two things.
+          A table page made of parts, and each part can be quiet or loud. Pick a kind of page, or tick the parts you want loud. The parts share one search, one order and one place, so nothing is lost when you change the mix. Try <q>faield or cancelled on oxbow over 10m</q>, or <q>over 5</q>, which could mean two things.
         </p>
       </header>
-      <div className="sticky top-0 z-raised -mx-4 mb-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-edge-default bg-surface-base px-4 py-2.5 sm:-mx-8 sm:px-8" data-control-size="sm">
-        <SegmentedControl label="Direction" hideLabel value={look} onValueChange={(v) => setLook(v as Look)} choices={[{ value: 'quiet', label: 'Quiet' }, { value: 'loud', label: 'Loud' }]} />
-        <SegmentedControl label="Theme" hideLabel value={ground} onValueChange={(v) => setGround(v as Ground)} choices={[{ value: 'sketch', label: 'Sketch' }, { value: 'midnight', label: 'Midnight' }]} />
+      <div className="top-0 z-raised -mx-4 mb-8 flex flex-wrap items-center gap-x-6 gap-y-2.5 border-b border-edge-default bg-surface-base px-4 py-2.5 sm:-mx-8 sm:px-8 lg:sticky" data-control-size="sm">
+        <SegmentedControl label="Kind of page" hideLabel value={pageOf(mix)?.key ?? ''} onValueChange={(v) => setMix(PAGES.find((p) => p.key === v)!.mix)} choices={PAGES.map((p) => ({ value: p.key, label: p.label }))} />
+        <div role="group" aria-label="Loud parts" className="grid grid-cols-[auto_auto_auto] gap-x-5 gap-y-1 sm:flex">
+          {PARTS.map((part) => <div key={part.key} className="whitespace-nowrap"><Checkbox label={part.label} checked={mix[part.key] === 'strong'} onCheckedChange={(on) => setMix({ ...mix, [part.key]: on ? 'strong' : 'quiet' })} /></div>)}
+        </div>
+        <SegmentedControl label="Theme" hideLabel className="lg:ml-auto" value={ground} onValueChange={(v) => setGround(v as Ground)} choices={[{ value: 'sketch', label: 'Sketch' }, { value: 'midnight', label: 'Midnight' }]} />
       </div>
-      <RunsTable look={look} initial={kept?.data?.view} onView={(to) => setView(to as never)} />
+      <DataView initial={kept?.data?.view} onView={setView}>
+        <DataSearch weight={mix.search}><DataMenu /></DataSearch>
+        <DataCount weight={mix.count} />
+        <DataRows weight={mix.table} statusWeight={mix.status} sortedWeight={mix.sorted} />
+        <DataPager weight={mix.pager} />
+      </DataView>
       <p className="mt-4 pb-12 text-sm text-content-muted">The 1,284 runs are made up, and the clock is fixed at 23 December 2026.</p>
 
-      <Section id="directions" title="Quiet gets out of the way. Loud says where you are" lead="Today’s pager is loud by accident: three accents, a frame on everything, and the brightest marks on the least useful parts. Both directions spend one accent, on what you came for.">
-        <Grid label="The two directions" head={['Part', 'Quiet', 'Loud']} rows={DIRECTIONS} />
-        <div className="max-w-[72ch]">
-          <h3 className="text-lg font-bold">How they could live together</h3>
-          <p className="mt-2 text-content-secondary">The system already has the switch: <code className="font-mono text-sm">weight</code>. Quiet would be how every table is drawn, and <code className="font-mono text-sm">weight=&quot;strong&quot;</code> would make the one table that is the page loud. Loud breaks two written rules. Table headers are never strong, and figures do not go in a hero. If you like it, those rules need an exception for a page that is one table.</p>
+      <Section id="mix" title="Each kind of page gets its own mix" lead="Loud works by contrast. Two or three loud parts say what a page is for, and the quiet ones leave room to hear it. When all six are loud, only the size of the screen can justify it.">
+        <Grid label="A mix for each kind of page" head={['Mix', 'The page', 'Loud parts', 'What they say']} rows={PAGES.map((p) => [p.label, p.page, PARTS.filter(({ key }) => p.mix[key] === 'strong').map(({ label }) => label).join(', ') || 'None', p.why])} />
+        <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div>
+            <h3 className="text-lg font-bold">How you would write it</h3>
+            <p className="mt-2 text-content-secondary">The view holds the state and sets the weight. A part can set its own, the same way a control in a row can set its own size. Leave a part out, move it, or put your own between them. This is the mix chosen above.</p>
+          </div>
+          {/* Scrolls sideways on a phone, so it takes focus. */}
+          <pre tabIndex={0} role="region" aria-label="The mix above, as code" className="overflow-x-auto border border-edge-default bg-code-ground p-4 font-mono text-sm leading-relaxed"><code>{markup(mix)}</code></pre>
         </div>
+      </Section>
+
+      <Section id="directions" title="What quiet and loud mean for each part" lead="Today’s pager is loud by accident: three accents, a frame on everything, and the brightest marks on the least useful parts. Here both weights spend one accent, on what you came for.">
+        <Grid label="The two weights" head={['Part', 'Quiet', 'Loud']} rows={DIRECTIONS} />
+        <p className="max-w-[72ch] text-content-secondary">Loud is the <code className="font-mono text-sm">weight=&quot;strong&quot;</code> the system already has. Two written rules need a line added: table headers are never strong, and figures do not go in a hero. I would allow both only inside a <code className="font-mono text-sm">DataView</code>, so an ordinary table cannot do it.</p>
       </Section>
 
       <Section id="pager" title="The same pager, three ways" lead="Previous and Next are filled in two different accents today and pushed to opposite edges, and nothing says which rows you are looking at. Turn a page in any of these and the others follow.">
@@ -191,15 +209,15 @@ function Page() {
         </ul>
       </Section>
 
-      <Section id="counts" title="Some servers cannot say how many pages there are" lead="Today the last page is required, so a cursor API has to make one up. How well the count is known becomes part of the data, and the pager offers only what is true. These follow the Quiet and Loud switch.">
+      <Section id="counts" title="Some servers cannot say how many pages there are" lead="Today the last page is required, so a cursor API has to make one up. How well the count is known becomes part of the data, and the pager offers only what is true. These follow the Pager choice at the top.">
         <div>
-          <Case look={look} title="Exact" note="Every page, and go to page" count={{ rows: 1284, as: 'exact' }} start={14} />
-          <Case look={look} title="At least" note="The server stopped counting at 10,000" count={{ rows: 10000, as: 'at-least' }} start={4} />
-          <Case look={look} title="About" note="An estimate, such as a planner’s row count" count={{ rows: 48000, as: 'about' }} start={2} />
-          <Case look={look} title="Unknown" note="A cursor. Next turns off at page 5" count="unknown" start={3} last={5} />
-          <Case look={look} title="Loading" note="The old rows stay until the new ones arrive" count={{ rows: 1284, as: 'exact' }} busy start={6} />
+          <Case weight={mix.pager} title="Exact" note="Every page, and go to page" count={{ rows: 1284, as: 'exact' }} start={14} />
+          <Case weight={mix.pager} title="At least" note="The server stopped counting at 10,000" count={{ rows: 10000, as: 'at-least' }} start={4} />
+          <Case weight={mix.pager} title="About" note="An estimate, such as a planner’s row count" count={{ rows: 48000, as: 'about' }} start={2} />
+          <Case weight={mix.pager} title="Unknown" note="A cursor. Next turns off at page 5" count="unknown" start={3} last={5} />
+          <Case weight={mix.pager} title="Loading" note="The old rows stay until the new ones arrive" count={{ rows: 1284, as: 'exact' }} busy start={6} />
         </div>
-        <Case look={look} panel title="In a side panel" note="Below 672px of its own width, the pager folds" count={{ rows: 1284, as: 'exact' }} start={14} />
+        <Case weight={mix.pager} panel title="In a side panel" note="Below 672px of its own width, the pager folds" count={{ rows: 1284, as: 'exact' }} start={14} />
       </Section>
 
       <Section id="search" title="The box shows what it understood before it acts" lead="Plain words are matched against the table’s own fields, by rules. No model and no request, so it answers as you type and the same words always give the same rows.">
@@ -247,12 +265,11 @@ function Page() {
           ))}
         </ol>
         <div>
-          <h3 className="text-lg font-bold">Four decisions for you</h3>
+          <h3 className="text-lg font-bold">Three decisions left</h3>
           <ol className="mt-3 flex max-w-[72ch] list-decimal flex-col gap-3 pl-5">
-            <li><b className="font-semibold">Quiet, loud, or both?</b> I recommend both: quiet as the default, and loud as the strong weight, for a page that is one table.</li>
             <li><b className="font-semibold">Replace FilterBar, or keep both?</b> I recommend replacing it before 1.0. Two search boxes with different grammars would be worse than either.</li>
             <li><b className="font-semibold">Leave out nested groups?</b> I recommend yes. Any of several values in a field, and all fields together, covers the searches here and fits on one line of chips.</li>
-            <li><b className="font-semibold">Wait for the icon PR?</b> I recommend starting the first pull request now, and putting the pager on top of #639.</li>
+            <li><b className="font-semibold">Let a strong table have a strong header?</b> I recommend yes, inside a <code className="font-mono text-sm">DataView</code> only.</li>
           </ol>
         </div>
       </Section>

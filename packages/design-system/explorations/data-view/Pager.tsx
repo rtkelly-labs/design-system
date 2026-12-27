@@ -3,7 +3,7 @@ import type { FormEvent, ReactNode } from 'react';
 import { Button, ChevronLeftIcon, ChevronRightIcon, MoreIcon, Popover, Select, Spinner } from '../../src';
 import { cn } from '../../src/lib/recipe';
 import { LoudFoot } from './LoudPager';
-import type { Look } from './look';
+import type { Weight } from '../../src/lib/theme';
 import type { Profile } from './profile';
 import { paginationRange } from '../../src/components/paginationRange';
 
@@ -138,20 +138,20 @@ export interface TablePagerProps {
   /** The rows on screen are the last page's while the next one loads. */
   busy?: boolean;
   label?: string;
-  look?: Look;
+  weight?: Weight;
   /** Drawn by the loud pager only. Without it the pages are blocks of one height. */
   profile?: Profile;
 }
 
 /** The foot of a table: which rows these are, how many to a page, and the way to the others. */
-export function TablePager({ page, pageSize, count, hasNext, onPageChange, onPageSizeChange, pageSizes = [10, 25, 50], noun = 'rows', busy = false, label, look = 'quiet', profile }: TablePagerProps) {
+export function TablePager({ page, pageSize, count, hasNext, onPageChange, onPageSizeChange, pageSizes = [10, 25, 50], noun = 'rows', busy = false, label, weight = 'quiet', profile }: TablePagerProps) {
   const exact = count !== 'unknown' && count.as === 'exact';
   const totalPages = exact ? Math.max(1, Math.ceil(count.rows / pageSize)) : undefined;
   const more = exact ? page < totalPages! : hasNext ?? true;
   const from = (page - 1) * pageSize + 1;
   const to = exact ? Math.min(page * pageSize, count.rows) : page * pageSize;
   const pager = { page, totalPages, hasNext: more, onPageChange, label };
-  if (look === 'loud') return <LoudFoot {...pager} count={count} pageSize={pageSize} noun={noun} busy={busy} profile={profile} pageSizes={pageSizes} onPageSizeChange={onPageSizeChange} />;
+  if (weight === 'strong') return <LoudFoot {...pager} count={count} pageSize={pageSize} noun={noun} busy={busy} profile={profile} pageSizes={pageSizes} onPageSizeChange={onPageSizeChange} />;
   return (
     <div className="@container w-full border-t border-edge-default font-sans text-sm" data-control-size="sm">
       <div className="flex min-h-control flex-wrap items-center justify-between gap-x-6">
