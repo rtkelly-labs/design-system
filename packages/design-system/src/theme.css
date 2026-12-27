@@ -825,10 +825,10 @@
   --ds-status-ground-danger: #bd0010;
   --ds-status-ink-warning: #23262e;
   --ds-status-ink-danger: #ffffff;
-  --ds-syntax-keyword: #1450d7;
+  --ds-syntax-keyword: #5b0a8a;
   --ds-syntax-string: #006b2e;
   --ds-syntax-constant: #a300ad;
-  --ds-syntax-function: #006675;
+  --ds-syntax-function: #1450d7;
   --ds-syntax-type: #006675;
   --ds-syntax-comment: #5c5546;
   --ds-syntax-punctuation: #33373f;
@@ -850,7 +850,7 @@
   --ds-palette-bright-teal: #004d34;
   --ds-palette-bright-cyan: #004b56;
   --ds-palette-bright-blue: #004e6d;
-  --ds-palette-bright-violet: #6000bd;
+  --ds-palette-bright-violet: #5b0a8a;
   --ds-palette-bright-magenta: #7f0080;
   --ds-palette-bright-pink: #8a0052;
   --ds-shadow-color: #23262e;
