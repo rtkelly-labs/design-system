@@ -23,8 +23,8 @@ import { ThemeProvider, type ThemeLevel } from '@rtkelly-labs/design-system';
 import { RUNGS, blockKey, blocksOf, orderedPlates, type Block, type PlateSpec } from './compendium.registry';
 import { FULL, paginate } from './compendium.layout';
 
-/** Display only: `data-state` keeps the story export name verbatim. */
-const words = (id: string) => id.replace(/([a-z])([A-Z])/g, '$1 $2');
+/** Display only: `data-state` keeps the story export name, or the id, verbatim. */
+const words = (id: string) => id.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/-/g, ' ');
 const REV = 'REV 2026.10';
 /** Plates print at this fraction of their natural size: a component sheet is a reference, not a proof of the real size, and the scale is what keeps ~100 components near 30 sheets. Cells are wider in CSS pixels at a lower zoom, so fewer components wrap or clip. */
 const PLATE_ZOOM = 0.65;
@@ -91,8 +91,9 @@ function Cell({ plate, state, rung, node }: { plate: PlateSpec; state: string; r
   return (
     <div data-component={plate.component} data-state={state} data-rung={rung} className="flex min-w-0 flex-col border-2 border-edge-strong">
       <div className="flex items-center justify-between gap-2 border-b border-edge-default bg-surface-raised px-2.5 py-1 text-content-primary">
-        <Kicker>{words(state)}</Kicker>
         <Kicker>{rung}</Kicker>
+        {/* A name tells one box from another. The only box of an entry is the entry. */}
+        {plate.states.length > 1 && <Kicker>{words(state)}</Kicker>}
       </div>
       <ThemeProvider scoped defaultLevel={rung} className="min-w-0 flex-1 bg-surface-base p-3 text-content-primary">
         {FIT.has(plate.component) ? <div data-fit>{node}</div> : node}
@@ -112,7 +113,7 @@ function PlateBody({ block }: { block: Block }) {
       <div className="flex items-end justify-between gap-4 border-b border-edge-default pb-2">
         <h2 className={`m-0 font-display font-bold leading-none tracking-tight ${plate.height >= FULL ? 'text-[2.5rem]' : 'text-[1.5rem]'}`}>{plate.component}</h2>
         <Kicker>
-          {plate.group} · {plate.states.length} state{plate.states.length === 1 ? '' : 's'}
+          {plate.group}
           {plate.split ? ` · ${block.rungs[0]}` : block.rungs.length === 1 ? ` · ${block.rungs[0]} only` : ''}
         </Kicker>
       </div>
@@ -144,7 +145,7 @@ export default function Compendium() {
         <div className="flex flex-col gap-3">
           <h1 className="m-0 font-display text-[3rem] font-bold uppercase leading-[0.9] tracking-[-0.02em]">Compendium</h1>
           <p className="m-0 max-w-[40rem] font-sans text-sm leading-snug text-content-secondary">
-            Every component in the design system, drawn from its own stories and shown in both themes. The components are grouped by what they are for. To find one by name, turn to the index on page {INDEX_FROM}.
+            Every component in the design system, drawn from its own stories, most of them in both themes. The components are grouped by what they are for. To find one by name, turn to the index on page {INDEX_FROM}.
           </p>
         </div>
         <nav aria-label="Contents" className="flex flex-1 flex-col justify-between">
