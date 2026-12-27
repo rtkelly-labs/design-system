@@ -544,6 +544,18 @@ describe('IndexShell', () => {
       expect(focused()).toBe('Components');
     });
 
+    it('comes back out of a section to the part it was in', () => {
+      const charts = { id: 'charts', label: 'Charts', items: [page('Bar')] };
+      renderShell({ defaultOpen: true, groups: [{ label: 'Kit', items: [{ id: 'c', label: 'All', groups: [{ label: 'Forms', items: [page('Input')] }, { label: 'Data', items: [charts] }] }] }] });
+      fireEvent.click(entry('All')!);
+      fireEvent.click(screen.getByRole('tab', { name: /Data/ }));
+      fireEvent.click(entry('Charts')!);
+      expect(heading()).toBe('Charts');
+      entry('Bar')!.focus();
+      key('ArrowLeft');
+      expect([screen.getByRole('tab', { selected: true }).textContent, focused()]).toEqual(['Data1', 'Charts']);
+    });
+
     it('walks to either end, and from the first entry back to the field', () => {
       renderShell({ defaultOpen: true, groups: deep });
       field().focus();
@@ -609,6 +621,22 @@ describe('IndexShell', () => {
         expect([hidden('tablist'), hidden('tabpanel'), focused()]).toEqual([true, false, 'Table']);
         fireEvent.click(screen.getByRole('button', { name: 'Components' }));
         expect([hidden('tablist'), hidden('tabpanel'), focused()]).toEqual([false, true, 'Data']);
+      });
+
+      it('goes into a part with right, though its pages are not showing yet', () => {
+        const proto = HTMLElement.prototype as { checkVisibility?: () => boolean };
+        proto.checkVisibility = function visible(this: HTMLElement) {
+          return this.closest('.max-sm\\:hidden') === null;
+        };
+        try {
+          renderShell({ defaultOpen: true, groups: big });
+          fireEvent.click(entry('Components')!);
+          screen.getByRole('tab', { name: /Data/ }).focus();
+          key('ArrowRight');
+          expect([hidden('tablist'), hidden('tabpanel'), focused()]).toEqual([true, false, 'Table']);
+        } finally {
+          delete proto.checkVisibility;
+        }
       });
 
       it('opens on the pages of your part', () => {

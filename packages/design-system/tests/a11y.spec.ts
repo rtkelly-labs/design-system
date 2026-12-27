@@ -343,6 +343,14 @@ test('the focus-guard exclusion still reports a real aria-hidden-focus', { tag: 
     button.textContent = 'Hidden';
     wrapper.append(button);
     menu?.append(span, wrapper);
+    // Behind an open menu Base UI lays a backdrop, with a hole for the trigger.
+    // Where axe takes that for a dialog over the whole page it says of this rule
+    // that it cannot tell, and it takes it for one unless the hole happens to be
+    // on a point it samples. Out of its way, the answer is not up to how wide
+    // the trigger is.
+    for (const backdrop of Array.from(document.querySelectorAll<HTMLElement>('[data-base-ui-inert][role="presentation"]'))) {
+      backdrop.style.pointerEvents = 'none';
+    }
   });
   await markScope(page);
 

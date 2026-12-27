@@ -805,9 +805,9 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
   const home = () => trailTo([...groups, ...panels.values()].flatMap((group): readonly ShellPanelItem[] => group.items), activeId);
   const [trail, setTrail] = useState(home);
   const inside = trail.at(-1);
-  // Each step in, with the trail and the search it was made from. A search-only
-  // section is not there to go back to without its search.
-  const [steps, setSteps] = useState<readonly { text: string; trail: readonly string[] }[]>([]);
+  // Each step in, with the trail, the search and the part it was made from. A
+  // search-only section is not there to go back to without its search.
+  const [steps, setSteps] = useState<readonly { text: string; trail: readonly string[]; part?: string }[]>([]);
   // The entry to give focus to after a step: the one it was made from, or the first there.
   const refocus = useRef<{ id?: string; part?: string } | null>(null);
   // The part being read. A narrow index shows the parts or the pages of one, so there it is also entered.
@@ -994,7 +994,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
 
   const stepIn = (section: IndexShellSection) => {
     refocus.current = {};
-    setSteps([...steps, { text, trail }]);
+    setSteps([...steps, { text, trail, part: reading?.label }]);
     setTrail(trailTo(listed.flatMap((group) => group.items), section.id));
     setText('');
     setPart({ entered: false });
@@ -1005,7 +1005,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     setSteps(steps.slice(0, -1));
     setTrail(from?.trail ?? trail.slice(0, -1));
     setText(from?.text ?? '');
-    setPart({ entered: true });
+    setPart({ label: from?.part, entered: true });
   };
   const above = trail.length > 1 && !steps.at(-1)?.text ? everything.find((item) => item.id === trail.at(-2))?.label : undefined;
   const enter = (label: string) => {
@@ -1058,7 +1058,8 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
       case 'ArrowRight':
         event.preventDefault();
         if (list === tabs) {
-          refocus.current = { id: all('[role="tabpanel"] [data-slot="index-shell-item"]')[0]?.dataset.id };
+          // From the data, because a narrow index is not showing the pages yet.
+          refocus.current = { id: parts.find((one) => one.label === from.dataset.part)?.items[0]?.id };
           setPart({ label: from.dataset.part, entered: true });
         } else if (item && isSection(item) && item.id !== inside) from.click();
         else if (item && item.id === looked?.id && at < previews.length - 1) turn(1);
