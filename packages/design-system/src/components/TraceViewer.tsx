@@ -17,7 +17,8 @@ const traceViewer = recipe({
     stat: 'flex items-baseline gap-1.5',
     statLabel: 'text-xs text-content-muted',
     statValue: 'tabular-nums',
-    body: 'grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]',
+    bodyFrame: '@container min-w-0',
+    body: 'grid min-w-0 gap-4 @[50rem]:grid-cols-[minmax(0,1fr)_18rem]',
     details: 'flex min-w-0 flex-col gap-3 border border-edge-default bg-surface-raised p-3',
     detailsTitle: 'break-words font-mono font-bold',
     list: 'grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs',
@@ -177,19 +178,20 @@ export const TraceViewer = forwardRef<HTMLElement, TraceViewerProps>(function Tr
           <span className={styles.clock()}>{formatTraceDuration(player.elapsed)} / {formatTraceDuration(full.duration)}</span>
         </div>
       ) : null}
-      <div className={styles.body()}>
-        <TraceWaterfall
-          spans={model}
-          currency={currency}
-          filter={query}
-          selectedId={selected?.id ?? null}
-          onSelectedChange={setSelectedId}
-          label={`${title} spans`}
-          range={replay ? full.duration : undefined}
-          playhead={replaying ? player.elapsed : undefined}
-          animate={replay}
-        />
-        <aside aria-label="Span details" data-part="details" className={styles.details()}>
+      <div className={styles.bodyFrame()}>
+        <div className={styles.body()}>
+          <TraceWaterfall
+            spans={model}
+            currency={currency}
+            filter={query}
+            selectedId={selected?.id ?? null}
+            onSelectedChange={setSelectedId}
+            label={`${title} spans`}
+            range={replay ? full.duration : undefined}
+            playhead={replaying ? player.elapsed : undefined}
+            animate={replay}
+          />
+          <aside aria-label="Span details" data-part="details" className={styles.details()}>
           {selected ? (
             <>
               <p className={styles.detailsTitle()}>{selected.name}</p>
@@ -238,6 +240,7 @@ export const TraceViewer = forwardRef<HTMLElement, TraceViewerProps>(function Tr
             <p className={styles.hint()}>Select a span to see its details.</p>
           )}
         </aside>
+        </div>
       </div>
     </section>
   );

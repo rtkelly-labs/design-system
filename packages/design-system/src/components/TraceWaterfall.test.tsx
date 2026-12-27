@@ -121,6 +121,42 @@ describe('TraceWaterfall', () => {
     render(<TraceWaterfall spans={[]} />);
     expect(screen.getByText('No spans to display.')).toBeTruthy();
   });
+
+  it('reserves a minimum bar width while letting the name column shrink and truncate with full text reachable', () => {
+    const parseTracks = (className: string) => {
+      const match = className.match(/grid-cols-\[minmax\(([\d.]+)rem,([\d.]+)rem\)_minmax\(([\d.]+)rem,1fr\)_([\d.]+)rem\]/);
+      expect(match, `expected constrained bar track in "${className}"`).not.toBeNull();
+      return {
+        nameMin: Number(match![1]),
+        nameMax: Number(match![2]),
+        barMin: Number(match![3]),
+        duration: Number(match![4]),
+      };
+    };
+
+    const { container, rerender } = render(<TraceWaterfall spans={spans} />);
+    const axis = container.querySelector('[data-part="axis"]')!;
+    const row = container.querySelector('[data-span-id="c"]')!;
+    const stdAxis = parseTracks(axis.className);
+    const stdRow = parseTracks(row.className);
+    expect(stdAxis).toEqual(stdRow);
+    expect(stdRow.barMin).toBeGreaterThanOrEqual(7);
+    expect(stdRow.nameMin).toBeLessThan(stdRow.barMin);
+    expect(stdRow.nameMax).toBe(16);
+
+    const nameCell = within(row as HTMLElement).getByText('SELECT cart_items');
+    expect(nameCell.className.split(/\s+/)).toContain('truncate');
+    expect(nameCell.getAttribute('title')).toContain('SELECT cart_items');
+    expect(row.getAttribute('aria-label')).toContain('SELECT cart_items');
+
+    rerender(<TraceWaterfall spans={agentRunTrace} now={AGENT_RUN_NOW} price={samplePrice} />);
+    const agentAxis = parseTracks(container.querySelector('[data-part="axis"]')!.className);
+    const agentRow = parseTracks(container.querySelector('[data-span-id="o2"]')!.className);
+    expect(agentAxis).toEqual(agentRow);
+    expect(agentRow.barMin).toBeGreaterThanOrEqual(7);
+    expect(agentRow.nameMin).toBeLessThan(agentRow.barMin);
+    expect(agentRow.nameMax).toBe(16);
+  });
 });
 
 describe('TraceWaterfall on an agent run', () => {

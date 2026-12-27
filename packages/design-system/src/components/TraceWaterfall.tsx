@@ -25,9 +25,9 @@ const SCALE = 1000;
 const traceWaterfall = recipe({
   slots: {
     root: 'flex min-w-0 flex-col font-sans tabular-nums text-sm text-content-primary',
-    axis: 'grid grid-cols-[minmax(8rem,16rem)_minmax(0,1fr)_4.5rem] gap-3 border-b border-edge-subtle pb-1 text-xs text-content-muted',
+    axis: 'grid grid-cols-[minmax(5rem,16rem)_minmax(8rem,1fr)_4.5rem] gap-3 border-b border-edge-subtle pb-1 text-xs text-content-muted',
     tree: 'flex flex-col py-1',
-    row: 'grid cursor-pointer grid-cols-[minmax(8rem,16rem)_minmax(0,1fr)_4.5rem] items-center gap-3 border-l-2 border-transparent px-1 py-0.5 hover:bg-surface-sunken',
+    row: 'grid cursor-pointer grid-cols-[minmax(5rem,16rem)_minmax(8rem,1fr)_4.5rem] items-center gap-3 border-l-2 border-transparent px-1 py-0.5 hover:bg-surface-sunken',
     label: 'flex min-w-0 items-center gap-1',
     guide: 'h-[1.5em] w-3 shrink-0 border-l border-edge-subtle',
     toggle: 'w-3 shrink-0 select-none text-center text-content-muted',
@@ -42,8 +42,8 @@ const traceWaterfall = recipe({
     // An agent run's right-hand cell carries `duration · cost`, so it is wider.
     agentic: {
       true: {
-        axis: 'grid-cols-[minmax(8rem,16rem)_minmax(0,1fr)_8.5rem]',
-        row: 'grid-cols-[minmax(8rem,16rem)_minmax(0,1fr)_8.5rem]',
+        axis: 'grid-cols-[minmax(4.5rem,16rem)_minmax(7rem,1fr)_8.5rem]',
+        row: 'grid-cols-[minmax(4.5rem,16rem)_minmax(7rem,1fr)_8.5rem]',
       },
     },
     selected: { true: { row: 'border-accent-primary bg-surface-raised' } },
