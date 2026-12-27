@@ -26,8 +26,6 @@ export interface DiffViewProps extends Omit<React.HTMLAttributes<HTMLElement>, '
 const SIGN: Record<DiffLineKind, string> = { added: '+', removed: '−', context: ' ' };
 const SPOKEN: Record<DiffLineKind, string> = { added: 'added', removed: 'removed', context: '' };
 
-const COLUMNS = ['Baseline line', 'Candidate line', 'Change', 'Text'] as const;
-
 const diffStyles = recipe({
   slots: {
     root: 'border border-edge-default bg-surface-raised scroll-mt-3',
@@ -71,6 +69,15 @@ function PathLabel({ path }: { path: string }) {
 }
 
 /**
+ * A line number that says which side it belongs to. The word is in the cell and not a column header,
+ * because a hunk's header and a comment span the columns and would be read out under the wrong one.
+ */
+function LineNumber({ side, value }: { side: 'baseline' | 'candidate'; value?: number }) {
+  if (value == null) return null;
+  return <><span className="sr-only">{`${side} line `}</span>{value}</>;
+}
+
+/**
  * One file's line diff: a summary row with the path, a change count and a bar, then each hunk's
  * header and its lines with baseline and candidate line numbers in two gutters.
  *
@@ -95,25 +102,16 @@ export const DiffView = React.forwardRef<HTMLElement, DiffViewProps>(function Di
       <div className={styles.scroll()} tabIndex={0} role="region" aria-label={`Diff of ${path}`}>
         <table data-slot="diff-view-table" className={styles.table()}>
           <caption className="sr-only">{`Changes to ${path}: ${added} added, ${removed} removed`}</caption>
-          {/* Names the two number columns for a screen reader. The row holds no visible text, so it has no height;
-              `relative` keeps each hidden name inside the scroller, where it cannot widen the page. */}
-          <thead className="select-none">
-            <tr>
-              {COLUMNS.map((column) => (
-                <th key={column} scope="col" className="relative p-0"><span className="sr-only">{column}</span></th>
-              ))}
-            </tr>
-          </thead>
           {hunks.map((hunk, h) => (
             <tbody key={`${hunk.header}-${h}`} data-slot="diff-view-hunk">
               <tr className="bg-delta-ground-hunk">
-                <td className={cn(styles.gutter(), 'border-r-0')} colSpan={3} aria-hidden="true" />
-                <td className="px-2.5 py-0.5 text-content-secondary whitespace-pre-wrap [overflow-wrap:anywhere]">{hunk.header}</td>
+                <td className={cn(styles.gutter(), 'border-r-0')} colSpan={3}><span className="sr-only">hunk</span></td>
+                <th scope="rowgroup" className="px-2.5 py-0.5 text-left font-normal text-content-secondary whitespace-pre-wrap [overflow-wrap:anywhere]">{hunk.header}</th>
               </tr>
               {hunk.lines.flatMap((line, l) => [
                 <tr key={l} data-kind={line.kind} className={ROW[line.kind]}>
-                  <td className={styles.gutter()}>{line.oldNumber ?? ''}</td>
-                  <td className={styles.gutter()}>{line.newNumber ?? ''}</td>
+                  <td className={styles.gutter()}><LineNumber side="baseline" value={line.oldNumber} /></td>
+                  <td className={styles.gutter()}><LineNumber side="candidate" value={line.newNumber} /></td>
                   <td className={cn(styles.sign(), SIGN_TONE[line.kind])}>
                     <span aria-hidden="true">{SIGN[line.kind]}</span>
                     {line.kind !== 'context' ? <span className="sr-only">{SPOKEN[line.kind]}</span> : null}
