@@ -129,6 +129,10 @@ export const MANIFEST = {
     kind: 'dev',
     why: 'The Rules of Hooks, reported as warnings and held by `check:lint-budget` rather than as errors \u2014 4 violations exist today and PR #58 proved that landing this set as errors alongside its own fixes does not merge. Registered as a plugin object because the recommended set is still eslintrc-shaped and flat config rejects its `plugins` array.',
   },
+  'eslint-plugin-react-you-might-not-need-an-effect': {
+    kind: 'dev',
+    why: 'Effects that only copy state, answer an event or tell a parent, which `react-hooks` does not report. Warnings held by `check:lint-budget` here, and errors in the apps, which are at zero.',
+  },
   'eslint-plugin-jsx-a11y': {
     kind: 'dev',
     why: 'Static accessibility rules \u2014 interactive handlers on non-interactive elements, ambiguous anchor text. Complements #52\u2019s runtime axe gate rather than replacing it: this reads source, that renders the component.',
