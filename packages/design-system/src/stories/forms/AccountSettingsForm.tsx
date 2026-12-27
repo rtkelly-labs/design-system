@@ -250,7 +250,7 @@ export function AccountSettingsForm({
             Discard changes
           </Button>
           <p role="status" className="font-mono text-sm font-bold text-intent-success">
-            {saved ? '> Settings saved' : ''}
+            {saved ? 'Settings saved' : ''}
           </p>
         </div>
       </form>
