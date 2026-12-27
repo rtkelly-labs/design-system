@@ -86,7 +86,8 @@ const alertList = recipe({
     list: 'flex flex-col',
     // The row's bottom padding shows only under actions that have wrapped: the text covers it with
     // its negative margin, and the actions' top margin keeps them centred when they sit beside it.
-    row: 'flex min-w-0 flex-wrap items-stretch border-b border-edge-subtle pb-1.5 last:border-b-0',
+    // The row gap applies only between them once wrapped, and leaves room for the text's focus outline.
+    row: 'flex min-w-0 flex-wrap items-stretch gap-y-1.5 border-b border-edge-subtle pb-1.5 last:border-b-0',
     // The basis is the least the text keeps beside actions, about 4rem of name here and 6rem in the
     // wide layout. It is the same for every row, so a list moves its actions together.
     main: '-mb-1.5 grid min-w-0 grow basis-48 grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 border-l-4 border-transparent px-3 py-2 text-left',
@@ -258,24 +259,26 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
 
   return (
     <div ref={ref} data-slot="alert-list" {...props} className={styles.root({ className })}>
-      {probe}
-      <div data-slot="alert-list-header" className={styles.header()}>
-        <span className={styles.heading()}>{heading}</span>
-        <div role="group" aria-label="Filter by state" className="flex flex-wrap gap-2">
-          {ALERT_STATE_ORDER.map((state) => (
-            <button
-              key={state}
-              type="button"
-              data-slot="alert-list-filter"
-              data-state={state}
-              aria-pressed={stateFilter.includes(state)}
-              onClick={() => toggleState(state)}
-              className={styles.filter()}
-            >
-              <span>{state}</span>
-              <span className={cn(styles.count(), counts[state] > 0 && COUNT_TEXT[state])}>{counts[state]}</span>
-            </button>
-          ))}
+      <div>
+        {probe}
+        <div data-slot="alert-list-header" className={styles.header()}>
+          <span className={styles.heading()}>{heading}</span>
+          <div role="group" aria-label="Filter by state" className="flex flex-wrap gap-2">
+            {ALERT_STATE_ORDER.map((state) => (
+              <button
+                key={state}
+                type="button"
+                data-slot="alert-list-filter"
+                data-state={state}
+                aria-pressed={stateFilter.includes(state)}
+                onClick={() => toggleState(state)}
+                className={styles.filter()}
+              >
+                <span>{state}</span>
+                <span className={cn(styles.count(), counts[state] > 0 && COUNT_TEXT[state])}>{counts[state]}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
       {rows.length === 0 ? (

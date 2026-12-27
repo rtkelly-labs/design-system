@@ -38,7 +38,10 @@ describe('AlertList', () => {
   });
 
   it.each([360, 600])('fits the row to %ipx of room without suppressing its intrinsic width', (width) => {
-    const measure = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, width, 100));
+    const measure = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      // The box inside the probe is always the full 500px.
+      return new DOMRect(0, 0, this.parentElement?.getAttribute('aria-hidden') === 'true' ? 500 : width, 100);
+    });
     try {
       const name = 'CheckoutInventorySyncOverTenMinutes';
       render(<AlertList alerts={[{ ...alerts[3]!, name }]} now={now} />);
@@ -55,6 +58,15 @@ describe('AlertList', () => {
     } finally {
       measure.mockRestore();
     }
+  });
+
+  it('keeps its measuring probe out of the root, where a gap would open above the header', () => {
+    const ref = createRef<HTMLDivElement>();
+    render(<AlertList ref={ref} alerts={alerts} now={now} className="gap-4" />);
+    const [header, list, ...rest] = ref.current!.children;
+    expect(header!.querySelector('[data-slot="alert-list-header"]')).toBeTruthy();
+    expect(list!.tagName).toBe('UL');
+    expect(rest).toEqual([]);
   });
 
   it('filters by state with aria-pressed toggles and shows the empty state', () => {

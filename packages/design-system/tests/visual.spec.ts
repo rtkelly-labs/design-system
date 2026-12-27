@@ -829,7 +829,7 @@ interface NarrowCase {
   minWidth: number;
   mayEllipsize?: string;
   wideGrid?: string;
-  /** Hidden to try rows whose own text needs far less than the wide layout's 500px. */
+  /** Hidden to try rows whose own text needs far less than the wide layout's 31.25rem. */
   shorten?: string;
 }
 
@@ -925,10 +925,28 @@ test.describe('Narrow containers', () => {
         const row = actions.parentElement!.getBoundingClientRect();
         const text = actions.previousElementSibling!.getBoundingClientRect();
         const box = actions.getBoundingClientRect();
-        return { below: box.top >= text.bottom - 1, padded: row.bottom - box.bottom >= 6 };
-      }))).toEqual([0, 1, 2].map(() => ({ below, padded: below ? true : expect.any(Boolean) })));
+        const below = box.top >= text.bottom - 1;
+        // Under the text: 4px clear of it for its focus outline, and 6px of the row's border, to half a pixel.
+        return { below, clear: !below || (box.top - text.bottom >= 3.5 && row.bottom - box.bottom >= 5.5) };
+      }))).toEqual([0, 1, 2].map(() => ({ below, clear: true })));
     });
   }
+
+  test('AlertList counts its room in the text size', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium', 'Container checks run in the chromium project');
+    const id = 'components-data-alertlist--mixed';
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+    await waitForStoryReady(page, id);
+    const root = page.locator('[data-slot="alert-list"]');
+    const grid = root.locator('[data-slot="alert-list-item"] > :first-child').first();
+    await root.evaluate((el) => { el.style.width = '520px'; });
+    // 520px holds five columns at 16px text and not at 20px.
+    for (const [size, columns] of [['16px', /^(\S+ ){4}\S+$/], ['20px', /^\S+ \S+$/], ['16px', /^(\S+ ){4}\S+$/]] as const) {
+      await page.evaluate((px) => { document.documentElement.style.fontSize = px; }, size);
+      await expect(grid).toHaveCSS('grid-template-columns', columns);
+    }
+  });
 });
 
 /**
