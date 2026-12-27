@@ -34,7 +34,6 @@ import { renderReport } from '../src/render';
 import { blockKey, blocksOf, orderedPlates, rungsOf } from './compendium.registry';
 import { checkPdf, collectGeometry, type CellGeometry } from './compendium.pdfcheck';
 import { SLACK_MM, paginate } from './compendium.layout';
-import { FRONT_SHEETS } from './compendium.tour';
 
 const scratch = path.resolve('.compendium-print-tmp');
 const PAPER_W = 794; // A4 at 96dpi, rounded
@@ -148,7 +147,7 @@ describe.skipIf(!chromiumAvailable())('compendium: rendered and printed (needs a
     });
     const plates = orderedPlates();
     const mayClip = new Set(plates.filter((p) => p.clips).map((p) => p.component));
-    const paging = paginate(blocksOf(plates), FRONT_SHEETS);
+    const paging = paginate(blocksOf(plates));
     const expected = new Map<string, number>();
     plates.forEach((p) => p.states.forEach((s) => rungsOf(p).forEach((r) => expected.set(`${p.component}/${s.id}/${r}`, paging.pageOf.get(blockKey(p, r)) ?? 0))));
 
