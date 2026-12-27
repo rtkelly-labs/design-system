@@ -39,6 +39,7 @@ import {
   SEED_EVENTS,
   TODAY,
   WEEKDAYS,
+  blockBox,
   dayLabel,
   eventsOnDay,
   hhmm,
@@ -100,6 +101,10 @@ type View = 'week' | 'day' | 'month' | 'agenda';
 type Density = 'compact' | 'cozy';
 const HOUR_PX: Record<Density, number> = { compact: 36, cozy: 52 };
 const GUTTER = 52;
+/** One line of an event's label: `leading-4`. */
+const LINE_PX = 16;
+/** The part of a line under its letters, which a block may cut without losing any. */
+const LINE_GAP = 4;
 const MAX_LANES = 3;
 
 /* ---------- the event surface: one button, three shapes ---------- */
@@ -113,10 +118,12 @@ interface EventButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   showTime?: boolean;
   /** Hide the label and keep only the coloured bar (narrow month cells). */
   glyphOnly?: boolean;
+  /** How many whole lines of label a block has room for. */
+  lines?: number;
 }
 
 const EventButton = forwardRef<HTMLButtonElement, EventButtonProps>(function EventButton(
-  { ev, shape, continuesLeft, continuesRight, showTime, glyphOnly, className = '', style, ...rest },
+  { ev, shape, continuesLeft, continuesRight, showTime, glyphOnly, lines = 1, className = '', style, ...rest },
   ref,
 ) {
   const cal = calOf(ev.cal);
@@ -169,14 +176,19 @@ const EventButton = forwardRef<HTMLButtonElement, EventButtonProps>(function Eve
       title={`${ev.title} / ${whenLabel(ev)}`}
       // No frame: the role's bar and its tint say what it is, as calendars draw events. A 1px frame
       // beside the grid's own rules read as doubled lines (shape.ts, 'nearMiss').
-      className={`${base} border-0 border-l-4 px-1 text-content-primary ${role.block} ${className}`}
+      className={`${base} border-0 border-l-4 pl-1 text-content-primary ${role.block} ${className}`}
       style={style}
       {...rest}
     >
-      <span className={`block ${glyphOnly ? 'max-md:sr-only' : ''}`}>
-        <span className="font-bold">{continuesLeft ? '< ' : ''}{ev.title}</span>
-        {showTime && time ? <span className="ml-1 text-content-secondary">{time}</span> : null}
-        {continuesRight ? <span className="text-content-secondary"> &gt;</span> : null}
+      {/* Whole lines only: a time with no room beside the title wraps to a line of its own, and out of sight if
+          there is none, so neither is cut part-way. The accessible name and the popover keep it. */}
+      <span
+        className={`flex flex-wrap gap-x-1 overflow-hidden ${glyphOnly ? 'max-md:sr-only' : ''}`}
+        style={{ maxHeight: lines * LINE_PX }}
+      >
+        <span className={`max-w-full font-bold ${lines > 1 ? '' : 'truncate'}`}>{continuesLeft ? '< ' : ''}{ev.title}</span>
+        {showTime && time ? <span className="text-content-secondary">{time}</span> : null}
+        {continuesRight ? <span className="text-content-secondary">&gt;</span> : null}
       </span>
     </button>
   );
@@ -457,9 +469,9 @@ function TimeGrid({
                       <div aria-hidden className="pointer-events-none absolute inset-x-0 z-0 border-2 border-accent-primary bg-accent-primary/10" style={{ top: slot * 30 * ppm, height: 30 * ppm }} />
                     ) : null}
                     {placed.map((p) => {
-                      const overlay = p.cols >= 3;
-                      const left = overlay ? p.col * (100 / (p.cols + 2)) : (p.col / p.cols) * 100;
-                      const width = overlay ? 100 - left : (p.span / p.cols) * 100;
+                      // A week's day is too narrow for three titles side by side, so there the blocks cascade.
+                      const cascade = n > 1 && p.cols >= 3;
+                      const { left, width } = blockBox(p, cascade);
                       const px = p.height * ppm - 1;
                       // Flush with the day's rule on the left, so the bar and the rule read as one edge; a gap on the right.
                       const style: CSSProperties = {
@@ -482,8 +494,8 @@ function TimeGrid({
                               showTime={p.height >= 30 && !p.contFrom}
                               continuesLeft={p.contFrom}
                               continuesRight={p.contTo}
-                              // Too short for two lines: one line, cut at the box's end rather than below it.
-                              className={`${overlay && p.col > 0 ? 'shadow-hard-sm ring-1 ring-surface-raised' : ''} ${px < 34 ? 'whitespace-nowrap' : ''}`}
+                              lines={Math.max(1, Math.floor((px + LINE_GAP) / LINE_PX))}
+                              className={cascade && p.col > 0 ? 'shadow-hard-sm ring-1 ring-surface-raised' : ''}
                               style={style}
                             />
                           }
@@ -565,7 +577,7 @@ function MonthGrid({ events, anchor, setAnchor, actions, openDay }: { events: Ca
                       onKeyDown={(e) => move(e, d)}
                       className={`absolute inset-0 flex cursor-pointer items-start justify-start text-left font-mono text-xs hover:bg-surface-sunken ${d === anchor ? 'outline-2 -outline-offset-2 outline-accent-primary' : ''}`}
                     >
-                      <span className={`m-1 inline-block min-w-6 px-1 text-center font-bold ${d === TODAY ? 'bg-accent-tertiary text-content-inverse' : out ? 'text-content-muted' : ''}`}>
+                      <span className={`m-1 inline-block min-w-6 whitespace-nowrap px-1 text-center font-bold ${d === TODAY ? 'bg-accent-tertiary text-content-inverse' : out ? 'text-content-muted' : ''}`}>
                         {parts(d).d === 1 ? `${MONTHS[parts(d).m - 1]} 1` : parts(d).d}
                       </span>
                     </button>
@@ -581,7 +593,7 @@ function MonthGrid({ events, anchor, setAnchor, actions, openDay }: { events: Ca
                       l.ev.allDay || l.c1 > l.c0 ? (
                         <EventButton ev={l.ev} shape="bar" continuesLeft={l.clipL} continuesRight={l.clipR} glyphOnly />
                       ) : (
-                        <EventButton ev={l.ev} shape="block" showTime className="h-[var(--lane)] truncate max-md:h-[var(--lane)]" glyphOnly />
+                        <EventButton ev={l.ev} shape="block" showTime className="h-[var(--lane)]" glyphOnly />
                       )
                     }
                   />
