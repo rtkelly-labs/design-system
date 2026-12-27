@@ -18,7 +18,7 @@ const traceViewer = recipe({
     statLabel: 'text-xs text-content-muted',
     statValue: 'tabular-nums',
     bodyFrame: '@container min-w-0',
-    body: 'grid min-w-0 gap-4 @[50rem]:grid-cols-[minmax(0,1fr)_18rem]',
+    body: 'grid min-w-0 gap-4 lg:@[50rem]:grid-cols-[minmax(0,1fr)_18rem]',
     details: 'flex min-w-0 flex-col gap-3 border border-edge-default bg-surface-raised p-3',
     detailsTitle: 'break-words font-mono font-bold',
     list: 'grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs',

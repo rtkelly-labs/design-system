@@ -46,14 +46,15 @@ describe('TraceViewer', () => {
     expect(screen.queryByLabelText('Filter spans')).toBeNull();
   });
 
-  it('switches to a side-by-side details layout by container width rather than viewport width', () => {
+  it('requires both the lg viewport and container width before switching to side-by-side details', () => {
     render(<TraceViewer spans={spans} />);
     const details = screen.getByRole('complementary', { name: 'Span details' });
     const body = details.parentElement!;
     const frame = body.parentElement!;
     expect(frame.className.split(/\s+/)).toContain('@container');
-    expect(body.className).toMatch(/@\[\d+(?:\.\d+)?rem\]:grid-cols-\[minmax\(0,1fr\)_18rem\]/);
-    expect(body.className).not.toContain('lg:grid-cols-');
+    expect(body.className).toMatch(/(?:^|\s)lg:@\[\d+(?:\.\d+)?rem\]:grid-cols-\[minmax\(0,1fr\)_18rem\](?:\s|$)/);
+    expect(body.className).not.toMatch(/(?:^|\s)lg:grid-cols-/);
+    expect(body.className).not.toMatch(/(?:^|\s)@\[\d+(?:\.\d+)?rem\]:grid-cols-/);
   });
 
   describe('replay', () => {

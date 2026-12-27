@@ -122,10 +122,12 @@ describe('TraceWaterfall', () => {
     expect(screen.getByText('No spans to display.')).toBeTruthy();
   });
 
-  it('reserves a minimum bar width while letting the name column shrink and truncate with full text reachable', () => {
-    const parseTracks = (className: string) => {
-      const match = className.match(/grid-cols-\[minmax\(([\d.]+)rem,([\d.]+)rem\)_minmax\(([\d.]+)rem,1fr\)_([\d.]+)rem\]/);
-      expect(match, `expected constrained bar track in "${className}"`).not.toBeNull();
+  it('reserves a minimum bar width while fitting a 390px phone and letting the name column shrink first', () => {
+    const parseTracks = (className: string, prefix = '') => {
+      const escaped = prefix.replace(/[[\]]/g, '\\$&');
+      const re = new RegExp(`(?:^|\\s)${escaped}grid-cols-\\[minmax\\(([\\d.]+)rem,([\\d.]+)rem\\)_minmax\\(([\\d.]+)rem,1fr\\)_([\\d.]+)rem\\](?:\\s|$)`);
+      const match = className.match(re);
+      expect(match, `expected ${prefix || 'base'} constrained bar track in "${className}"`).not.toBeNull();
       return {
         nameMin: Number(match![1]),
         nameMax: Number(match![2]),
@@ -134,15 +136,24 @@ describe('TraceWaterfall', () => {
       };
     };
 
+    // Inner budget inside TraceViewer (p-4 + border-2 = 36px) on a 390px phone with p-4 page padding (32px):
+    // 390 - 32 - 36 = 322px (20.125rem), minus row chrome (border-l-2 + px-1 = 0.625rem) and gap-2 (1rem) = 18.5rem.
+    const phoneTrackBudgetRem = 18.5;
+
     const { container, rerender } = render(<TraceWaterfall spans={spans} />);
+    const root = container.querySelector('[data-slot="trace-waterfall"]')!;
+    expect(root.className.split(/\s+/)).toContain('@container');
+
     const axis = container.querySelector('[data-part="axis"]')!;
     const row = container.querySelector('[data-span-id="c"]')!;
-    const stdAxis = parseTracks(axis.className);
-    const stdRow = parseTracks(row.className);
-    expect(stdAxis).toEqual(stdRow);
-    expect(stdRow.barMin).toBeGreaterThanOrEqual(7);
-    expect(stdRow.nameMin).toBeLessThan(stdRow.barMin);
-    expect(stdRow.nameMax).toBe(16);
+    const stdNarrow = parseTracks(row.className);
+    const stdWide = parseTracks(row.className, '@[28rem]:');
+    expect(parseTracks(axis.className)).toEqual(stdNarrow);
+    expect(parseTracks(axis.className, '@[28rem]:')).toEqual(stdWide);
+    expect(stdNarrow.barMin).toBeGreaterThanOrEqual(5.5);
+    expect(stdNarrow.nameMin).toBeLessThan(stdNarrow.barMin);
+    expect(stdNarrow.nameMin + stdNarrow.barMin + stdNarrow.duration).toBeLessThanOrEqual(phoneTrackBudgetRem);
+    expect(stdWide).toEqual({ nameMin: 5, nameMax: 16, barMin: 8, duration: 4.5 });
 
     const nameCell = within(row as HTMLElement).getByText('SELECT cart_items');
     expect(nameCell.className.split(/\s+/)).toContain('truncate');
@@ -150,12 +161,16 @@ describe('TraceWaterfall', () => {
     expect(row.getAttribute('aria-label')).toContain('SELECT cart_items');
 
     rerender(<TraceWaterfall spans={agentRunTrace} now={AGENT_RUN_NOW} price={samplePrice} />);
-    const agentAxis = parseTracks(container.querySelector('[data-part="axis"]')!.className);
-    const agentRow = parseTracks(container.querySelector('[data-span-id="o2"]')!.className);
-    expect(agentAxis).toEqual(agentRow);
-    expect(agentRow.barMin).toBeGreaterThanOrEqual(7);
-    expect(agentRow.nameMin).toBeLessThan(agentRow.barMin);
-    expect(agentRow.nameMax).toBe(16);
+    const agentAxis = container.querySelector('[data-part="axis"]')!;
+    const agentRow = container.querySelector('[data-span-id="o2"]')!;
+    const agentNarrow = parseTracks(agentRow.className);
+    const agentWide = parseTracks(agentRow.className, '@[28rem]:');
+    expect(parseTracks(agentAxis.className)).toEqual(agentNarrow);
+    expect(parseTracks(agentAxis.className, '@[28rem]:')).toEqual(agentWide);
+    expect(agentNarrow.barMin).toBeGreaterThanOrEqual(5.5);
+    expect(agentNarrow.nameMin).toBeLessThan(agentNarrow.barMin);
+    expect(agentNarrow.nameMin + agentNarrow.barMin + agentNarrow.duration).toBeLessThanOrEqual(phoneTrackBudgetRem);
+    expect(agentWide).toEqual({ nameMin: 5, nameMax: 16, barMin: 8, duration: 8.5 });
   });
 });
 
