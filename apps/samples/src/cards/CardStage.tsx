@@ -54,6 +54,7 @@ export function CardStage({ card }: { card: string }) {
           levelLabel={def.fixedLevel ? 'Both Levels' : LEVELS[level].label}
           statement={def.statement}
           gloss={def.gloss}
+          flush={def.flush}
         >
           {def.render({ level, format })}
         </CardFrame>
