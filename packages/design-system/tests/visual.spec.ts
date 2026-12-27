@@ -549,7 +549,7 @@ const INTERACTIONS: readonly InteractionCase[] = [
  * avoided renaming 44 existing baselines to add a segment.
  */
 const MOBILE_CASES: readonly VisualCase[] = [
-  { id: 'docs-layout-docslayout--mobile-drawer', snapshot: 'docs-layout-mobile.png', fullPage: true },
+  { id: 'docs-layout-docslayout--mobile-drawer', snapshot: 'docs-layout-mobile.png', fullPage: true, onScreen: '[data-slot="drawer"]' },
   // The two admin applications collapsed (issue 249): no sidebar column, the
   // toggle at the head of the topbar, the stat row in one column.
   { id: 'saas-admindashboard--finance-console', snapshot: 'admin-finance-console-mobile.png', fullPage: true },
