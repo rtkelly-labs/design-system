@@ -61,7 +61,7 @@ export function ManifestoPage({ children }: { children: ReactNode }) {
         passing this package's `mdxComponents` map through
         `parameters.docs.components` does not reach an unattached docs page.
       */}
-      <Prose className="max-w-none [&_code]:bg-surface-raised! [&_code]:text-accent-secondary!">
+      <Prose className="max-w-none [&_code]:bg-surface-raised! [&_code]:text-content-primary!">
         {children}
       </Prose>
     </div>
