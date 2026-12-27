@@ -146,7 +146,6 @@ import { GeneratedBackground } from '../../design-system/src/components/Generate
 import { BACKGROUNDS } from '../../design-system/src/lib/backgrounds/registry';
 import { CodeBlock, CodeBlockAttachment } from '../../design-system/src/components/docs/CodeBlock';
 import { Prose } from '../../design-system/src/components/docs/Prose';
-import { GitHubIcon, LinkedInIcon, BlueskyIcon, XIcon, MailIcon } from '../../design-system/src/components/SocialIcon';
 import { BarChart } from '../../design-system/src/components/BarChart';
 import { buttonStates, checkboxStates, inputStates, radioGroupStates, selectStates, switchStates } from './compendium.states';
 import { ReportDocument, ReportSection } from '../../design-system/src/components/ReportDocument';
@@ -156,7 +155,6 @@ import { PullRequestPage } from '../../design-system/src/components/review/PullR
 import { DEFAULT_PULL_REQUEST, DEFAULT_REVIEW_REPORT } from '../../design-system/src/components/review/samples';
 import { IndexedSection } from '../../design-system/src/components/docs/figures/IndexedSection';
 import { Glyph } from '../../design-system/src/components/Glyph';
-import { AsciiDivider } from '../../design-system/src/components/AsciiDivider';
 import { SiteLink } from '../../design-system/src/components/LinkProvider';
 import { DocsLink } from '../../design-system/src/components/docs/DocsLinkProvider';
 
@@ -405,18 +403,19 @@ export const PLATES: readonly PlateSpec[] = [
       { ...s, id: 'anchor-revealed', render: () => <div className="compendium-anchor-revealed"><style>{'.compendium-anchor-revealed .docs-anchor-link { opacity: 1; }'}</style><Prose>{s.render()}</Prose></div> },
     ]),
   },
-  { component: 'Divider', group: 'Layout', height: 87, layout: 'stack', states: fromStories(DividerStories, ['Variants']) },
+  { component: 'Divider', group: 'Layout', height: 67, layout: 'side', states: fromStories(DividerStories, ['Default', 'Variants']) },
   { component: 'PageHeader', group: 'Layout', height: 100, layout: 'stack', states: fromStories(PageHeaderStories, ['WithChildren']) },
   { component: 'PageTitle', group: 'Layout', height: 56, layout: 'side', states: fromStories(PageTitleStories, ['WithSubtitle']) },
   { component: 'SectionContainer', group: 'Layout', height: 38, layout: 'side', states: fromStories(SectionContainerStories, ['Default']) },
   { component: 'NerdIcon', group: 'Icons', height: 87, layout: 'side', states: fromStories(NerdIconStories, ['DeveloperGlyphs']) },
-  { component: 'SocialIcon', group: 'Icons', height: 48, layout: 'side', states: [...fromStories(SocialIconStories, ['BrandMarks']), custom('named-icons', () => (<div className="flex gap-3"><GitHubIcon /><LinkedInIcon /><BlueskyIcon /><XIcon /><MailIcon /></div>))] },
+  { component: 'SocialIcon', group: 'Icons', height: 33, layout: 'side', states: fromStories(SocialIconStories, ['ExternalLinks']) },
   { component: 'Breadcrumbs', group: 'Navigation', height: 25, layout: 'side', states: fromStories(BreadcrumbsStories, ['WithUnlinkedGroup']) },
   { component: 'Pagination', group: 'Navigation', height: 66, layout: 'stack', states: fromStories(PaginationStories, ['ManyPages']) },
   { component: 'SiteNav', group: 'Navigation', height: 32, layout: 'side', states: fromStories(SiteNavStories, ['Default']) },
   { component: 'SiteFooter', group: 'Navigation', height: 111, layout: 'stack', states: fromStories(SiteFooterStories, ['Columns']) },
   { component: 'SiteHeader', group: 'Navigation', height: 127, layout: 'stack', states: fromStories(SiteHeaderStories, ['Portfolio']) },
-  { component: 'MobileNav', group: 'Navigation', height: 71, layout: 'side', states: fromStories(MobileNavStories, ['Open']) },
+  // Its button: the open drawer portals to the page body on the client, so a static page cannot hold it.
+  { component: 'MobileNav', group: 'Navigation', height: 32, layout: 'side', states: fromStories(MobileNavStories, ['Closed']) },
   { component: 'DocsHeader', group: 'Navigation', height: 49, layout: 'stack', states: fromStories(DocsHeaderStories, ['WithSearch']) },
   { component: 'DocsSidebar', group: 'Navigation', height: 66, layout: 'side', states: fromStories(DocsSidebarStories, ['Default']) },
   { component: 'TableOfContents', group: 'Navigation', height: 51, layout: 'side', states: fromStories(TableOfContentsStories, ['Default']) },
@@ -455,7 +454,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'IdChip', group: 'Data display', height: 80, layout: 'stack', states: fromStories(IdChipStories, ['InTable']) },
   { component: 'SeverityBadge', group: 'Feedback', height: 40, layout: 'side', states: fromStories(SeverityBadgeStories, ['LogLevels', 'AlertStates']) },
   { component: 'FreshnessIndicator', group: 'Feedback', height: 38, layout: 'side', states: fromStories(FreshnessIndicatorStories, ['Fresh', 'Stale']) },
-  { component: 'ResourceState', group: 'Feedback', height: 63, layout: 'side', states: fromStories(ResourceStateStories, ['Stale']) },
+  { component: 'ResourceState', group: 'Feedback', height: 127, layout: 'side', states: fromStories(ResourceStateStories, ['Loading', 'Failed', 'Stale']) },
   { component: 'BulletChart', group: 'Data display', height: 24, layout: 'side', states: fromStories(BulletChartStories, ['PrimaryBenchmark']) },
   { component: 'ActivityGrid', group: 'Data display', height: 70, layout: 'side', states: fromStories(ActivityGridStories, ['Commits']) },
   { component: 'AsciiGauge', group: 'Data display', height: 23, layout: 'side', states: fromStories(AsciiGaugeStories, ['Default']) },
@@ -500,7 +499,6 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'KeyedDiff', group: 'Data display', height: 120, layout: 'stack', states: fromStories(KeyedDiffStories, ['Default']) },
 
   { component: 'Glyph', group: 'Icons', height: 38, layout: 'side', states: [custom('named', () => <Glyph name="git-branch" accent="primary" label="branch" />), custom('typographic', () => <Glyph bracketed accent="secondary">{'->'}</Glyph>)] },
-  { component: 'AsciiDivider', group: 'Layout', height: 54, layout: 'stack', states: [custom('deprecated-alias', () => <AsciiDivider />)] },
   // SiteLink is a bare anchor: `aria-current="page"` is its whole current state and nothing styles it here (SiteNavItem does, through an
   // `aria-[current=page]:` variant, so the current look is on the SiteNav plate). A second cell would be a pixel copy of this one.
   { component: 'SiteLink', group: 'Navigation', height: 23, layout: 'side', states: [custom('link', () => <SiteLink href="/docs">Docs</SiteLink>)] },
