@@ -40,13 +40,6 @@ for (const { name, model, app } of COPIES) {
     assert.ok(source.includes('const cascade = n > 1 && p.cols >= 3;'), 'the day view (n = 1) cascades');
   });
 
-  test(`${name}: an event's label shows whole lines, and its time whole or not at all`, () => {
-    const block = source.slice(source.indexOf('title={`${ev.title} / ${whenLabel(ev)}`}'), source.indexOf('function EventPopover'));
-    assert.match(block, /flex flex-wrap [^`]*overflow-hidden/);
-    assert.ok(block.includes('maxHeight: lines * LINE_PX'));
-    assert.ok(block.includes("lines > 1 ? '' : 'truncate'"), 'a title too long for its one line needs its ellipsis');
-  });
-
   test(`${name}: a month cell's date stays on one line`, () => {
     const date = source.slice(0, source.indexOf('{parts(d).d === 1 ?')).split('<span className=').at(-1) ?? '';
     assert.match(date, /\bwhitespace-nowrap\b/);

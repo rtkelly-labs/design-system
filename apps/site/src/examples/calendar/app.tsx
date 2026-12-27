@@ -165,25 +165,37 @@ const EventButton = forwardRef<HTMLButtonElement, EventButtonProps>(function Eve
       </button>
     );
   }
+  const clock = showTime && time ? <span className={`inline-block whitespace-nowrap text-content-secondary ${continuesRight ? '' : '-mr-1'}`}>{time}</span> : null;
+  // The time keeps to the title's last word (or the part after its hyphen, where a line may break too), and leaves it only where the two are wider than the block.
+  const last = Math.max(ev.title.lastIndexOf(' '), ev.title.lastIndexOf('-')) + 1;
   return (
     <button
       ref={ref}
       type="button"
       aria-label={label}
       title={`${ev.title} / ${whenLabel(ev)}`}
-      className={`${base} border border-l-4 border-edge-subtle pl-1 text-content-primary ${role.block} ${className}`}
+      className={`${base} border border-l-4 border-edge-subtle px-1 text-content-primary ${role.block} ${className}`}
       style={style}
       {...rest}
     >
-      {/* Whole lines only: a time with no room beside the title wraps to a line of its own, and out of sight if
-          there is none, so neither is cut part-way. The accessible name and the popover keep it. */}
-      <span
-        className={`flex flex-wrap gap-x-1 overflow-hidden ${glyphOnly ? 'max-md:sr-only' : ''}`}
-        style={{ maxHeight: lines * LINE_PX }}
-      >
-        <span className={`max-w-full font-bold ${lines > 1 ? '' : 'truncate'}`}>{continuesLeft ? '< ' : ''}{ev.title}</span>
-        {showTime && time ? <span className="text-content-secondary">{time}</span> : null}
-        {continuesRight ? <span className="text-content-secondary">&gt;</span> : null}
+      {/* Whole lines only: a time wraps whole or, with no room left, out of sight. The accessible name and the
+          popover keep it. The ">" stands outside the clip, so it always shows. A long word or a time may run into the
+          right padding, as it could before; a title cut with an ellipsis stays clear of the frame. */}
+      <span className={`flex items-end gap-x-1 ${glyphOnly ? 'max-md:sr-only' : ''}`}>
+        <span className="-mr-1 block min-w-0 overflow-hidden pr-1" style={{ maxHeight: lines * LINE_PX }}>
+          {lines > 1 && clock && !continuesLeft ? (
+            <>
+              <span className="font-bold">{ev.title.slice(0, last)}</span>
+              <span className="inline-block"><span className="mr-1 font-bold">{ev.title.slice(last)}</span>{clock}</span>
+            </>
+          ) : (
+            <>
+              <span className={`mr-1 font-bold ${lines > 1 ? '' : 'inline-block max-w-full truncate align-bottom'}`}>{continuesLeft ? '< ' : ''}{ev.title}</span>
+              {clock}
+            </>
+          )}
+        </span>
+        {continuesRight ? <span className="shrink-0 text-content-secondary">&gt;</span> : null}
       </span>
     </button>
   );
