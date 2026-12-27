@@ -1,22 +1,53 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Terminal } from '../components/docs/figures/Terminal';
-import { FigureFrame } from '../components/docs/figures/FigureFrame';
+import { useState } from 'react';
+import { Terminal, type TerminalRun } from '../components/Terminal';
 
 const meta: Meta<typeof Terminal> = {
-  title: 'Docs/Content/Terminal',
+  title: 'Components/Data/Terminal',
   component: Terminal,
   tags: ['autodocs', 'stable'],
-  parameters: { docs: { description: { component: 'A keyboard-focusable terminal transcript for technical documentation. Adapted from [mdxcn](https://github.com/keshav-exe/mdxcn), `registry/default/terminal/terminal.tsx`.' } } },
+  parameters: { docs: { description: { component: "A tool's terminal pane: the commands run in it, what each printed and how each ended. It draws a session and runs nothing. To print a transcript in a post or a guide, use `TerminalOutput`." } } },
+  decorators: [(Story) => <div className="h-72 border border-edge-default"><Story /></div>],
 };
 
 export default meta;
 type Story = StoryObj<typeof Terminal>;
 
-/** Commands, comments, output, and success lines receive distinct roles. */
-export const Default: Story = { args: { children: `$ pnpm test\n# running focused checks\n✓ 483 tests passed\nDone in 4.2s` }, render: (args) => <FigureFrame title="Shell"><Terminal {...args} /></FigureFrame> };
+const TYPES: TerminalRun = { id: 'types', command: 'pnpm typecheck', output: 'No errors in 5 files', exitCode: 0 };
+const TESTS: TerminalRun = {
+  id: 'tests',
+  command: 'pnpm test paginate',
+  output: [
+    ' \u001b[32m✓\u001b[39m clamps the cursor into range',
+    ' \u001b[31m✕ counts every item\u001b[39m',
+    '',
+    '\u001b[41m\u001b[1m FAIL \u001b[22m\u001b[49m src/paginate.test.ts',
+    '\u001b[31mAssertionError: expected undefined to be 120\u001b[39m',
+  ].join('\n'),
+  exitCode: 1,
+};
 
-/** The prompt can match a different shell or local terminal convention. */
-export const CustomPrompt: Story = { args: { prompt: '❯', children: `❯ git diff --check\n✓ clean\n` }, render: (args) => <FigureFrame title="Zsh"><Terminal {...args} /></FigureFrame> };
+/** A run that failed says so beside its command, and its prompt is in `intent.danger`. ANSI colours in the output are drawn as roles. */
+export const Session: Story = { args: { runs: [TYPES, TESTS] } };
 
-/** Long output remains horizontally scrollable in the sketch level. */
-export const SketchTheme: Story = { args: { children: `$ pnpm build-storybook\nOutput is intentionally preserved on one line for copying.` }, render: (args) => <FigureFrame title="Sketch"><Terminal {...args} /></FigureFrame>, globals: { level: 'sketch' } };
+/** A run with no exit code is still going, and a cursor waits under what it has printed so far. */
+export const Running: Story = { args: { runs: [TYPES, { id: 'build', command: 'pnpm build', output: '✓ tokens built\nBundling 142 modules' }] } };
+
+function Echo() {
+  const [runs, setRuns] = useState<readonly TerminalRun[]>([TYPES]);
+  return (
+    <Terminal
+      runs={runs}
+      onCommand={(command) => setRuns((now) => (command === 'clear' ? [] : [...now, { id: String(now.length), command, output: command.replace(/^echo /, ''), exitCode: 0 }]))}
+    />
+  );
+}
+
+/** `onCommand` adds a prompt. Enter hands the command over, and the up and down arrows go through earlier ones. Here each is echoed, and `clear` clears. */
+export const WithPrompt: Story = { render: () => <Echo /> };
+
+/** In a narrow pane, where scrolling sideways would hide the end of every message. */
+export const Wrapped: Story = {
+  args: { wrap: true, runs: [{ id: 'types', command: 'pnpm typecheck', output: "src/paginate.ts:13:23: error TS2551: Property 'lenght' does not exist on type 'T[]'. Did you mean 'length'?", exitCode: 2 }] },
+  decorators: [(Story) => <div className="h-full max-w-sm"><Story /></div>],
+};

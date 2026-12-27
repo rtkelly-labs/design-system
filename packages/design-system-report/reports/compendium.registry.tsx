@@ -37,6 +37,7 @@ import * as ProseStories from '../../design-system/src/stories/Prose.stories';
 import * as CodeBlockStories from '../../design-system/src/stories/CodeBlock.stories';
 import * as CodeTabsStories from '../../design-system/src/stories/CodeTabs.stories';
 import * as TerminalStories from '../../design-system/src/stories/Terminal.stories';
+import * as TerminalOutputStories from '../../design-system/src/stories/TerminalOutput.stories';
 import * as StepsStories from '../../design-system/src/stories/Steps.stories';
 import * as SwatchStories from '../../design-system/src/stories/Swatch.stories';
 import * as AnchorHeadingStories from '../../design-system/src/stories/AnchorHeading.stories';
@@ -385,7 +386,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'Prose', group: 'Content', height: 81, layout: 'side', states: fromStories(ProseStories, ['Default']) },
   { component: 'CodeBlock', group: 'Content', height: 118, layout: 'side', states: [...fromStories(CodeBlockStories, ['Default', 'NotCopyable']), custom('attached', () => (<CodeBlockAttachment value={true}><CodeBlock title="app.ts" language="ts">{'export const answer = 42;'}</CodeBlock></CodeBlockAttachment>))] },
   { component: 'CodeTabs', group: 'Content', height: 49, layout: 'side', states: fromStories(CodeTabsStories, ['Merged']) },
-  { component: 'Terminal', group: 'Content', height: 58, layout: 'side', states: fromStories(TerminalStories, ['Default']) },
+  { component: 'TerminalOutput', group: 'Content', height: 58, layout: 'side', states: fromStories(TerminalOutputStories, ['Default']) },
   { component: 'Steps', group: 'Content', height: 79, layout: 'side', states: fromStories(StepsStories, ['Default']) },
   { component: 'Swatch', group: 'Content', height: 45, layout: 'side', states: fromStories(SwatchStories, ['Group']) },
   {
@@ -444,6 +445,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'TraceViewer', rungs: ['sketch'], group: 'Data display', height: 145, layout: 'stack', states: fromStories(TraceViewerStories, ['Checkout']) },
   { component: 'ToolCall', group: 'Data display', height: 109, layout: 'stack', states: fromStories(ToolCallStories, ['Group']) },
   { component: 'RunTree', group: 'Data display', height: 124, layout: 'stack', states: fromStories(RunTreeStories, ['Waiting']) },
+  { component: 'Terminal', clips: 'a fixed-height pane: earlier runs scroll inside it by design', group: 'Data display', height: 84, layout: 'side', states: fromStories(TerminalStories, ['Session']) },
   { component: 'LogViewer', clips: 'a fixed-height log window: the tail scrolls inside it by design', rungs: ['sketch'], group: 'Data display', height: 84, layout: 'stack', states: fromStories(LogViewerStories, ['Tail']) },
   { component: 'FilterBar', group: 'Data display', height: 44, layout: 'stack', states: fromStories(FilterBarStories, ['Default']) },
   { component: 'ServiceMap', rungs: ['sketch'], group: 'Data display', height: 65, layout: 'stack', states: fromStories(ServiceMapStories, ['Checkout']) },
