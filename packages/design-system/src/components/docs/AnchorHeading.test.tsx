@@ -47,3 +47,56 @@ describe('AnchorHeading motion', () => {
     expect(link.classList.contains('motion-reduce:transform-none!')).toBe(true);
   });
 });
+
+describe('AnchorHeading copy feedback', () => {
+  it('has an empty status waiting, and none without a link', () => {
+    const { rerender } = render(<AnchorHeading level={2}>Usage</AnchorHeading>);
+    expect(screen.getByRole('status').textContent).toBe('');
+    rerender(
+      <AnchorHeading level={2} anchor={false}>
+        Usage
+      </AnchorHeading>,
+    );
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('announces a copy', async () => {
+    const link = await copyLink();
+    expect(screen.getByRole('status').textContent).toBe('Link copied');
+    expect(link.textContent).toBe('Copied');
+  });
+
+  it('says so when the copy failed, and shows no success', async () => {
+    // Both routes fail: the clipboard refuses, and jsdom has no `execCommand`.
+    writeText.mockRejectedValue(new Error('denied'));
+    const link = await copyLink();
+    expect(screen.getByRole('status').textContent).toBe('Copy failed');
+    expect(link.textContent).toBe('✕Copy failed');
+  });
+
+  it('keeps a mark for the failure where prose.css hides the label', async () => {
+    writeText.mockRejectedValue(new Error('denied'));
+    const link = await copyLink();
+    expect(link.querySelector('span')?.classList.contains('inline!')).toBe(true);
+  });
+
+  it.each([
+    ['copied', 'Link copied'],
+    ['failed', 'Copy failed'],
+  ])('says %s once in the heading name, and keeps the link in view', async (outcome, message) => {
+    if (outcome === 'failed') writeText.mockRejectedValue(new Error('denied'));
+    const link = await copyLink();
+    expect(link.classList.contains('opacity-100!')).toBe(true);
+    expect(link.getAttribute('title')).toBe('Copy link to this section');
+    screen.getByRole('link', { name: 'Copy link to this section' });
+    // jsdom has no layout, so it joins the parts of the name without spaces.
+    screen.getByRole('heading', {
+      name: (name) => name.replace(/\s/g, '') === `UsageCopy link to this section${message}`.replace(/\s/g, ''),
+    });
+  });
+
+  it('leaves the link to hover and focus until there is a result', () => {
+    render(<AnchorHeading level={2}>Usage</AnchorHeading>);
+    expect(screen.getByRole('link').classList.contains('opacity-100!')).toBe(false);
+  });
+});
