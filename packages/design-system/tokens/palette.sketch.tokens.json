@@ -220,11 +220,11 @@
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.4269,
-            0.2342,
-            295.17
+            0.3745,
+            0.184,
+            307.05
           ],
-          "hex": "#6000bd"
+          "hex": "#5b0a8a"
         }
       },
       "magenta": {
@@ -565,7 +565,7 @@
     "$type": "color",
     "$description": "Source code, by what each token is. Aliased onto Hues by the declared `syntaxHue` map; independent of the accents and intents.",
     "keyword": {
-      "$value": "{palette.blue}"
+      "$value": "{palette.bright.violet}"
     },
     "string": {
       "$value": "{palette.green}"
@@ -574,7 +574,7 @@
       "$value": "{palette.magenta}"
     },
     "function": {
-      "$value": "{palette.cyan}"
+      "$value": "{palette.blue}"
     },
     "type": {
       "$value": "{palette.cyan}"

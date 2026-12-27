@@ -406,22 +406,24 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       removed: '#f6dcd8',
       hunk: '#e7e2d4',
     },
-    // Ten pens equally dark, so only hue tells them apart. Types share the
-    // function cyan: the spare hues sit beside comments, strings or danger.
+    // Keywords are violet and functions blue, near slate's own; types are cyan,
+    // because slate's yellow has to go brown to be read on white. The violet is
+    // the bright one: with red-green colour blindness the plain one is the blue.
+    // The darkest pen is on keywords, so a type stands out from a plain name.
     syntax: {
-      keyword: '#1450d7', // palette.blue
+      keyword: '#5b0a8a', // palette.bright.violet
       string: '#006b2e', // palette.green
       constant: '#a300ad', // palette.magenta
-      function: '#006675', // palette.cyan
+      function: '#1450d7', // palette.blue
       type: '#006675', // palette.cyan
       comment: '#5c5546', // text.muted
       punctuation: '#33373f', // text.secondary
     },
     syntaxHue: {
-      keyword: 'blue',
+      keyword: 'bright.violet',
       string: 'green',
       constant: 'magenta',
-      function: 'cyan',
+      function: 'blue',
       type: 'cyan',
       comment: 'neutral',
       punctuation: 'neutral',
@@ -476,7 +478,7 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       teal: '#004d34',
       cyan: '#004b56',
       blue: '#004e6d',
-      violet: '#6000bd',
+      violet: '#5b0a8a', // was #6000bd, 0.06 from blue with deuteranopia
       magenta: '#7f0080',
       pink: '#8a0052',
     },
