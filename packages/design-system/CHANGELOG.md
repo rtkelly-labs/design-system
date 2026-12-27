@@ -11,6 +11,8 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**The focus ring's colour is a setting.** Set `--ds-focus-color` on an element or a container; unset, it is `accent.primary` as before. `ErrorSummary` uses it: a focused summary has one red edge, not a blue ring round a red border. Nothing to do.
+
 **A button in a field row goes in a `FieldAction`.** `<Inline align="field">` no longer moves items that have no label. Wrap the submit button, `<FieldAction><Button>Add</Button></FieldAction>`, or it sits level with the labels instead of the controls.
 
 **Interface text is set in Barlow, not in mono.** Buttons, fields, labels, messages, badges, navigation, tables and chart labels move to the text face, with tabular figures where numbers line up. Code, paths, ids, tokens, logs and span names stay in IBM Plex Mono. If a table cell or a badge of yours holds code, wrap it in `<code>` or give it `font-mono`.

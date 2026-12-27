@@ -9,11 +9,17 @@ import { recipe } from '../lib/recipe';
 // danger role, as a field's own error does. The hard shadow is the strong
 // drawing, behind `strong:`: quiet is the default (ADR 0010), and a form that
 // wants the summary to lift writes `data-weight="strong"` on it or around it.
+//
+// The box is focused the moment it appears, so its focus ring is part of how it
+// looks. The ring takes the danger colour and sits against the border: one
+// thicker red edge, not a blue line round a red one. The colour is
+// `--ds-focus-color`, so `style` can set another.
 const errorSummary = recipe({
   slots: {
     root:
       'flex flex-col gap-3 border-2 border-intent-danger bg-surface-base p-5 ' +
-      'strong:shadow-hard-intent-danger',
+      'strong:shadow-hard-intent-danger ' +
+      '[--ds-focus-color:var(--ds-intent-danger)] focus-visible:[--ds-focus-offset:0px]',
     title: 'm-0 type-heading text-content-primary',
     description: 'max-w-prose type-body text-control-sm text-content-secondary',
     list: 'm-0 flex list-none flex-col gap-2 p-0',
