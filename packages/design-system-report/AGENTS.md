@@ -198,13 +198,13 @@ rung per sheet when a pair is too tall). The self-contained HTML is the golden a
 rendering and is never byte-compared. Every cell carries `data-component`, `data-state` and
 `data-rung`, so a text diff localises to one component.
 
-- **The sheet after the index is the typefaces, `compendium.faces.tsx`**: large and side by side, with the pairs that get
+- **The sheet after the contents is the typefaces, `compendium.faces.tsx`**: large and side by side, with the pairs that get
   mistaken for each other and the weights. (Type roles have a plate of their own, `TypeSpecimen`.) Faces are set through
   their `--ds-font-*` settings, and `compendium.test.ts` fails when a printed name is not the one the theme draws, or a
   face is missing.
 - **Generated from the stories, not retyped.** `compendium.registry.tsx` names story exports and
   renders them (meta args, `render`, decorators); a deleted story throws. Hand-written states exist
-  only where no story does (Table, the MDX-only `Path` and `Event`). The report imports the design
+  only where no story does (Table). The report imports the design
   system's `src/` (stories import `../components/*`), which is the allowed direction; the design
   system never imports the report.
 - **Coverage is a test, `reports/compendium.test.ts`.** Every export is classified from the running
@@ -223,17 +223,18 @@ rendering and is never byte-compared. Every cell carries `data-component`, `data
   `clipped` check sees it); transparent text next to other painted content is not flagged (a pending
   Button hides its label on purpose); icon-font glyphs are checked by pixels only.
 - **Pagination is a function of the registry.** Each plate declares a `height` in mm
-  (`compendium.layout.ts`); sheets are packed best-fit decreasing over whole plates (both rungs of a plate stay
-  on one sheet; only a plate too tall for that splits), and the
-  footer, the index and the print test read one page map. The print test fails a plate taller than its
+  (`compendium.layout.ts`). The contents is sheet 1, the tour and the typefaces follow it, the A to Z index comes last, and between them
+  whole plates are packed best-fit decreasing, one group at a time: a group may start on the sheet the
+  last one ended on and reaches no further back, so it has a page the contents can name. Both rungs of a
+  plate stay on one sheet; only a plate too tall for that splits. The contents, the footer, the index and
+  the print test read one page map. The print test fails a plate taller than its
   declared height or more than `SLACK_MM` shorter, so the declarations cannot lie.
 - **Ids.** `useId` ids depend on tree position, so each plate is rendered as its own root with its
   component as `identifierPrefix`; otherwise adding a plate renumbers every later id.
-- **State matrix.** `compendium.states.tsx` holds a typed list of forced props per control (Button,
-  Badge, Checkbox, Switch, Input, Select, RadioGroup), typed `Partial<ComponentProps>` so a prop the
-  component lacks is a compile error; a test proves each forced state changes the markup, so none is
-  invented. Cells are `data-state="forced-<id>"`. `:hover`, `:focus`, `:active` cannot be forced in a
-  static document and are not faked.
+- **Control tables.** `compendium.states.tsx` shows each control (Button, Checkbox, Switch, Input, Select,
+  RadioGroup) as one table, its kinds against its states, typed `Partial<Props>` so a prop the component
+  lacks is a compile error; a test proves no two cells look the same, so none is invented. `:hover`,
+  `:focus` and `:active` cannot be shown in a static document and are not faked.
 - **Backlog, with reasons.** `compendium.backlog.ts` is a record of typed reasons and a pinned ceiling.
   What remains: six overlays (below) and five components taller than a sheet even for one rung.
 - **Overlays (Modal, Drawer, AlertDialog, Popover, Menu, Tooltip, Toast).** All but Toast take `open`,
@@ -249,9 +250,8 @@ rendering and is never byte-compared. Every cell carries `data-component`, `data
   design system (`src/slots/exports.ts`) and is reused here.
 - **What a plate neutralises.** Viewport units (`min-h-screen` etc.) and `print:hidden` inside a cell,
   because a plate shows the screen rendering at content height, printed at 0.65 scale (`PLATE_ZOOM`; 0.6 is about two sheets fewer, at 4pt captions). A `side` plate puts its
-  rungs next to each other, a `stack` plate one above the other (use it for anything wider than half a sheet, such as
-  the `Divider` rule); `COLUMNS` in `compendium.tsx` packs small controls four cells to a row; `FIT` trims a page
-  template's own page padding. Declared heights are mechanical: after any change that moves a plate's height, set each
+  rungs next to each other, a `stack` plate one above the other (use it for anything
+  that needs more than half a sheet's width); `FIT` trims a page template's own page padding. Declared heights are mechanical: after any change that moves a plate's height, set each
   `height` to its measured mm rounded up plus one, then re-run the print test.
 
 ### Checking the thing consumers actually get
