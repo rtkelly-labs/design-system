@@ -1,6 +1,7 @@
 'use client';
 
 import { forwardRef, useMemo, type HTMLAttributes, type ReactNode } from 'react';
+import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
 import { cn, recipe } from '../lib/recipe';
 import { formatRangeDuration, formatTimestamp } from '../lib/timeRange';
 import type { AlertSeverity } from '../lib/severity';
@@ -79,12 +80,12 @@ const MARKER: Record<IncidentEventKind, string> = {
 
 const incidentTimeline = recipe({
   slots: {
-    root: '@container flex min-w-0 flex-col gap-4 font-sans tabular-nums text-sm text-content-primary',
+    root: 'flex min-w-0 flex-col gap-4 font-sans tabular-nums text-sm text-content-primary',
     header: 'flex flex-wrap items-center gap-2',
     title: 'mr-auto text-base font-bold',
     summary: 'grid grid-cols-2 gap-px border-2 border-edge-default strong:border-edge-strong bg-edge-default strong:bg-edge-strong sm:grid-cols-5',
     stat: 'flex flex-col gap-0.5 bg-surface-raised px-3 py-2',
-    statLabel: 'text-xs text-content-muted @max-[40rem]:wrap-anywhere',
+    statLabel: 'text-xs text-content-muted wrap-anywhere',
     statValue: 'font-bold tabular-nums',
     list: 'flex flex-col',
     item: 'grid grid-cols-[minmax(0,9.5rem)_1rem_minmax(0,1fr)] gap-x-3',
@@ -140,6 +141,9 @@ export const IncidentTimeline = forwardRef<HTMLDivElement, IncidentTimelineProps
   const summary = useMemo(() => summariseIncident(events, now), [events, now]);
   const chronological = useMemo(() => [...events].sort((a, b) => a.time - b.time), [events]);
   const shown = order === 'newest-first' ? [...chronological].reverse() : chronological;
+  // Five cells need 74px each for “acknowledge” plus 24px padding, gaps
+  // and borders. Measure the strip without suppressing its intrinsic width.
+  const [measureSummary, width] = useMeasuredWidth<HTMLDListElement>(500);
   const styles = incidentTimeline();
 
   const status = summary.status === 'resolved'
@@ -163,8 +167,7 @@ export const IncidentTimeline = forwardRef<HTMLDivElement, IncidentTimelineProps
           <SeverityBadge severity={summary.status === 'resolved' ? 'resolved' : 'firing'}>{status}</SeverityBadge>
         </div>
       ) : null}
-      {/* A wide window can still give the summary only half a dashboard. */}
-      <dl data-slot="incident-timeline-summary" className={styles.summary({ class: 'sm:@max-[40rem]:grid-cols-2' })}>
+      <dl ref={measureSummary} data-slot="incident-timeline-summary" className={styles.summary({ class: width < 500 && 'sm:grid-cols-2' })}>
         {stats.map(([name, value]) => (
           <div key={name} className={styles.stat()}>
             <dt className={styles.statLabel()}>{name}</dt>

@@ -32,15 +32,17 @@ describe('summariseIncident', () => {
 });
 
 describe('IncidentTimeline', () => {
-  it('keeps the summary in two columns inside a narrow desktop panel', () => {
-    const ref = createRef<HTMLDivElement>();
-    render(<IncidentTimeline ref={ref} events={events} />);
-    expect(ref.current?.classList.contains('@container')).toBe(true);
-    const label = screen.getByText('To acknowledge');
-    expect(label.classList.contains('@max-[40rem]:wrap-anywhere')).toBe(true);
-    const summary = label.closest('dl');
-    expect(summary?.className).toContain('sm:@max-[40rem]:grid-cols-2');
-    expect(summary?.className).toContain('sm:grid-cols-5');
+  it.each([[360, 2], [500, 5], [600, 5]])('uses %ipx of summary space for %i columns on desktop', (width, columns) => {
+    const measure = vi.spyOn(HTMLDListElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, width, 100));
+    try {
+      const ref = createRef<HTMLDivElement>();
+      render(<IncidentTimeline ref={ref} events={events} />);
+      expect(ref.current?.className).not.toContain('@container');
+      const summary = screen.getByText('To acknowledge').closest('dl')!;
+      expect(summary.className).toContain(`sm:grid-cols-${columns}`);
+    } finally {
+      measure.mockRestore();
+    }
   });
 
   it('renders an ordered list with time elements, gaps and kinds, oldest first', () => {

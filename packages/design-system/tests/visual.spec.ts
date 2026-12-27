@@ -848,6 +848,7 @@ const NARROW_CASES: NarrowCase[] = [
     story: 'components-data-incidenttimeline--resolved',
     root: '[data-slot="incident-timeline"]',
     width: 360,
+    wideGrid: '[data-slot="incident-timeline-summary"]',
     required: '[data-slot="incident-timeline-summary"] dt, [data-slot="incident-timeline-summary"] dd',
     minWidth: 100,
   },
