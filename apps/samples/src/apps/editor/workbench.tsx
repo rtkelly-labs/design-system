@@ -11,7 +11,7 @@ import {
   MenuItem,
   Modal,
   NerdIcon,
-  Terminal,
+  TerminalOutput,
   Tabs,
   TabsList,
   TabsPanel,
@@ -732,7 +732,7 @@ export default function EditorWorkbench() {
                   </ul>
                 </TabsPanel>
                 <TabsPanel value="terminal" className="min-h-0 flex-1 overflow-auto px-2 py-2 text-xs">
-                  <Terminal label="pagination-kit" prompt="$">{TERMINAL_SESSION}</Terminal>
+                  <TerminalOutput label="pagination-kit" prompt="$">{TERMINAL_SESSION}</TerminalOutput>
                   <AnsiStrip polarity={theme?.polarity ?? 'dark'} />
                 </TabsPanel>
               </Tabs>

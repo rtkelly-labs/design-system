@@ -116,7 +116,7 @@ the changes below:
 
 And the primitives that are heavy by default, which is where those pages get their weight:
 `Card`, `StatCard`, `NoteBlock`, `IndexedSection`, `PricingTier`, `Feature`, `Hero`,
-`CTASection`, `TLDR`, a grid `DataTable`, `CodeBlock`, `Terminal`, and `FigureFrame` (its dashed
+`CTASection`, `TLDR`, a grid `DataTable`, `CodeBlock`, `TerminalOutput`, and `FigureFrame` (its dashed
 edge is 2px strong, so it counts). At that census, 102 of the 180 stories carried at least one heavy panel; 78 carried
 none.
 
