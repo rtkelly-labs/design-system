@@ -24,9 +24,10 @@ describe('ChangeBar', () => {
     expect(container.querySelector('svg')!.getAttribute('role')).toBe('img');
   });
 
-  it('never draws past the track', () => {
-    const { container } = render(<ChangeBar added={90} removed={90} max={100} />);
-    const [a, d] = widths(container);
-    expect(a! + d!).toBe(100);
+  it('fills the track in proportion when the change is larger than `max`', () => {
+    const { container, rerender } = render(<ChangeBar added={90} removed={90} max={100} />);
+    expect(widths(container)).toEqual([50, 50]);
+    rerender(<ChangeBar added={150} removed={50} max={100} />);
+    expect(widths(container)).toEqual([75, 25]);
   });
 });

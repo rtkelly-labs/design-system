@@ -8,7 +8,7 @@ export interface ChangeBarProps extends Omit<React.SVGAttributes<SVGSVGElement>,
   removed: number;
   /**
    * The size of a full bar. Pass the largest change in the list so sibling bars share a scale;
-   * defaults to this change alone, which fills the bar.
+   * defaults to this change alone, which fills the bar, as does any change larger than `max`.
    */
   max?: number;
   /** Accessible name. Without one the bar is decorative, and a `ChangeCount` beside it carries the figures. */
@@ -27,9 +27,10 @@ export const ChangeBar = React.forwardRef<SVGSVGElement, ChangeBarProps>(functio
   { added, removed, max, label, className, ...rest },
   ref,
 ) {
-  const scale = Math.max(max ?? added + removed, 1);
-  const a = Math.min((added / scale) * 100, 100);
-  const d = Math.min((removed / scale) * 100, 100 - a);
+  // A change larger than `max` fills the bar, both segments in proportion.
+  const scale = Math.max(max ?? 0, added + removed, 1);
+  const a = (added / scale) * 100;
+  const d = (removed / scale) * 100;
   return (
     <svg
       ref={ref}
