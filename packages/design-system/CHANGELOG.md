@@ -19,7 +19,7 @@ in [`docs/adr/`](./docs/adr/).
 
 **A button in a field row goes in a `FieldAction`.** `<Inline align="field">` no longer moves items that have no label. Wrap the submit button, `<FieldAction><Button>Add</Button></FieldAction>`, or it sits level with the labels instead of the controls.
 
-**`Modal` takes `open` and `onOpenChange`.** They replace `isOpen` and `onClose`, and match `Popover`, `Menu` and `Tooltip`. Write `<Modal open={open} onOpenChange={setOpen}>`. `onOpenChange` is given `false` on every dismissal, so a handler that clears something else is `(next) => { if (!next) clear(); }`.
+**`Modal` and `AlertDialog` take `open` and `onOpenChange`.** They replace `isOpen` and `onClose`, and match `Popover`, `Menu` and `Tooltip`. Write `<Modal open={open} onOpenChange={setOpen}>`. `onOpenChange` is given `false` on every dismissal, so a handler that clears something else is `(next) => { if (!next) clear(); }`.
 
 **Interface text is set in Barlow, not in mono.** Buttons, fields, labels, messages, badges, navigation, tables and chart labels move to the text face, with tabular figures where numbers line up. Code, paths, ids, tokens, logs and span names stay in IBM Plex Mono. If a table cell or a badge of yours holds code, wrap it in `<code>` or give it `font-mono`.
 

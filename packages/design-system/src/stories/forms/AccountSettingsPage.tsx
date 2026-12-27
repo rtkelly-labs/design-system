@@ -117,8 +117,8 @@ export function AccountSettingsPage({
         </section>
 
         <AlertDialog
-          isOpen={confirming}
-          onClose={() => setConfirming(false)}
+          open={confirming}
+          onOpenChange={setConfirming}
           onConfirm={confirmDelete}
           title="Delete account"
           confirmLabel="Delete account"

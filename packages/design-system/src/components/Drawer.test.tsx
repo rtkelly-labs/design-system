@@ -313,8 +313,8 @@ describe('Drawer stacking', () => {
       <Drawer isOpen onClose={onDrawerClose} placement="left" title="Navigation">
         <Button onClick={() => setConfirming(true)}>Sign out</Button>
         <AlertDialog
-          isOpen={confirming}
-          onClose={() => setConfirming(false)}
+          open={confirming}
+          onOpenChange={setConfirming}
           onConfirm={() => setConfirming(false)}
           title="Sign out"
           confirmLabel="Sign out"

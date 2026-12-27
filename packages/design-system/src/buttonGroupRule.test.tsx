@@ -192,7 +192,7 @@ describe('the default footers', () => {
         <Modal open onOpenChange={() => {}} title="Modal">
           body
         </Modal>
-        <AlertDialog isOpen onClose={() => {}} onConfirm={() => {}} title="Delete">
+        <AlertDialog open onOpenChange={() => {}} onConfirm={() => {}} title="Delete">
           body
         </AlertDialog>
       </>,
