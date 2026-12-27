@@ -18,6 +18,11 @@
  * rises. Per clause rather than one total, so an improvement to `recipe` cannot
  * pay for a regression in `ref`.
  *
+ * Four clauses belong to a component, not to its file: `ref`, `displayName`,
+ * `recipe` and `spread`. They are asked of each exported component
+ * (`component-gaps.mjs`), and what does not hold yet is named in `KNOWN_GAPS`
+ * rather than counted, so one component cannot pay for another either.
+ *
  * PR #58 is why this is not an assertion: it landed a rule set together with the
  * fixes it demanded, failed its own job, and never merged.
  *
@@ -40,6 +45,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
+import { componentGaps } from './component-gaps.mjs';
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const COMPONENTS = path.join(ROOT, 'src/components');
 const LIB = path.join(ROOT, 'src/lib');
@@ -59,12 +66,74 @@ const PROVIDERS = {
 const BUDGET = {
   untested: 17,
   inlineStyle: 91,
-  ref: 30,
-  displayName: 0,
-  recipe: 10,
-  spread: 20,
   classCalc: 2,
   slotReach: 3,
+};
+
+/** Whole pages and demos, which take content and not composition. */
+const CLOSED = ['ref', 'recipe', 'spread'];
+/** Takes a class, and drops a ref and any prop it does not name. */
+const CLASS_ONLY = ['ref', 'spread'];
+
+/**
+ * What does not hold yet, by component. The list only shrinks: fixing a
+ * component fails this check until its entry goes too, and a new component
+ * does not get one.
+ */
+const KNOWN_GAPS = {
+  BlogPost: CLOSED,
+  ExperimentsView: CLOSED,
+  LoremIpsumPost: CLOSED,
+  SaasLandingPage: CLOSED,
+  Slide: CLOSED,
+  SlideDeck: CLOSED,
+
+  Breadcrumbs: CLASS_ONLY,
+  CodeTabs: CLASS_ONLY,
+  DataTable: CLASS_ONLY,
+  DesignSandbox: CLASS_ONLY,
+  DocPager: CLASS_ONLY,
+  DocsHeader: CLASS_ONLY,
+  DocsLayout: CLASS_ONLY,
+  DocsSidebar: CLASS_ONLY,
+  PageHeader: CLASS_ONLY,
+  SectionContainer: CLASS_ONLY,
+  TableOfContents: CLASS_ONLY,
+
+  AnchorHeading: ['ref'],
+  AsciiDivider: ['ref'],
+  BlueskyIcon: ['ref'],
+  BracketText: ['ref'],
+  CodeBlock: ['ref'],
+  Divider: ['ref'],
+  GitHubIcon: ['ref'],
+  Glyph: ['ref'],
+  LinkedInIcon: ['ref'],
+  MailIcon: ['ref'],
+  NerdIcon: ['ref'],
+  PageTitle: ['ref'],
+  Prose: ['ref'],
+  Table: ['ref'],
+  TableBody: ['ref'],
+  TableCaption: ['ref'],
+  TableCell: ['ref'],
+  TableFooter: ['ref'],
+  TableHead: ['ref'],
+  TableHeader: ['ref'],
+  TableRow: ['ref'],
+  XIcon: ['ref'],
+
+  Tag: ['spread'],
+
+  // Parts the package keeps to itself.
+  AsciiFrameArrow: CLASS_ONLY,
+  AsciiFrameProse: ['ref'],
+  AsciiFrameRule: ['ref'],
+  AsciiFrameRuleY: ['ref'],
+  AsciiFrameTick: ['ref'],
+  AsciiFrameTrack: ['ref'],
+  FieldItem: CLASS_ONLY,
+  FieldMessage: CLASS_ONLY,
 };
 
 const CLAUSE = {
@@ -109,6 +178,8 @@ function files(dir = COMPONENTS) {
 
 const bare = Object.fromEntries(Object.keys(BUDGET).map((clause) => [clause, []]));
 const counted = [];
+/** Component name -> the per-component clauses it breaks. */
+const gaps = new Map();
 
 for (const file of files().sort()) {
   const rel = path.relative(COMPONENTS, file);
@@ -141,11 +212,6 @@ for (const file of files().sort()) {
 
   const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 
-  let forwardRefCall = null;
-  let hasDisplayName = false;
-  let importsRecipe = false;
-  let hasSpreadProps = false;
-
   function visit(node) {
     if (ts.isJsxAttribute(node) && node.name.text === 'style') {
       if (
@@ -158,58 +224,13 @@ for (const file of files().sort()) {
       }
     }
 
-    if (ts.isCallExpression(node)) {
-      const expr = node.expression;
-      if (
-        (ts.isIdentifier(expr) && expr.text === 'forwardRef') ||
-        (ts.isPropertyAccessExpression(expr) && expr.name.text === 'forwardRef')
-      ) {
-        forwardRefCall = node;
-      }
-    }
-
-    if (
-      ts.isBinaryExpression(node) &&
-      ts.isPropertyAccessExpression(node.left) &&
-      node.left.name.text === 'displayName'
-    ) {
-      hasDisplayName = true;
-    }
-
-    if (ts.isImportDeclaration(node)) {
-      if (ts.isStringLiteral(node.moduleSpecifier) && node.moduleSpecifier.text.includes('lib/recipe')) {
-        importsRecipe = true;
-      }
-    }
-
-    if (ts.isJsxSpreadAttribute(node)) {
-      if (/(?:props|rest)/i.test(node.expression.getText(sf))) {
-        hasSpreadProps = true;
-      }
-    }
-
     ts.forEachChild(node, visit);
   }
   visit(sf);
 
-  if (!forwardRefCall) bare.ref.push(rel);
-
-  /*
-   * Only meaningful where a ref is forwarded, and a *named* function expression
-   * already supplies it — `forwardRef(function Swatch(...))` gives React the
-   * name, so requiring a separate `displayName` there would be ceremony. An
-   * arrow function passed to `forwardRef` is the case that needs one.
-   */
-  if (forwardRefCall) {
-    const firstArg = forwardRefCall.arguments[0];
-    const hasNamedFunction = firstArg && ts.isFunctionExpression(firstArg) && Boolean(firstArg.name);
-    if (!hasDisplayName && !hasNamedFunction) {
-      bare.displayName.push(rel);
-    }
+  for (const [name, missing] of componentGaps(source, rel)) {
+    gaps.set(gaps.has(name) ? `${name} (${rel})` : name, missing);
   }
-
-  if (!importsRecipe) bare.recipe.push(rel);
-  if (!hasSpreadProps) bare.spread.push(rel);
 }
 
 /** Every module that can hold a class name: the components, their recipes, and `src/lib`. */
@@ -251,6 +272,13 @@ if (process.argv.includes('--list')) {
     for (const f of shown) console.log(`    ${f}${perUse ? ` (${missing.filter((m) => m === f).length})` : ''}`);
     console.log('');
   }
+  for (const clause of ['ref', 'displayName', 'recipe', 'spread']) {
+    const missing = [...gaps].filter(([, broken]) => broken.includes(clause)).map(([name]) => name);
+    console.log(`${clause} — ${CLAUSE[clause]}`);
+    console.log(`  ${gaps.size - missing.length} of ${gaps.size} components`);
+    for (const name of missing) console.log(`    ${name}`);
+    console.log('');
+  }
   console.log(`Exempt (${Object.keys(PROVIDERS).length}):`);
   for (const [f, why] of Object.entries(PROVIDERS)) console.log(`  ${f} — ${why}`);
   console.log('');
@@ -260,10 +288,28 @@ const over = Object.entries(bare).filter(([clause, missing]) => missing.length >
 const under = Object.entries(bare).filter(([clause, missing]) => missing.length < BUDGET[clause]);
 
 console.log(
-  `Component contract — ${counted.length} components, ${Object.keys(PROVIDERS).length} exempt.`,
+  `Component contract — ${gaps.size} components in ${counted.length} files, ${Object.keys(PROVIDERS).length} exempt.`,
 );
 for (const clause of Object.keys(BUDGET)) {
   console.log(`  ${clause.padEnd(12)} ${String(bare[clause].length).padStart(3)} / ${BUDGET[clause]}`);
+}
+
+const said = (clauses) => clauses.join(', ') || 'nothing';
+const wrong = [...new Set([...gaps.keys(), ...Object.keys(KNOWN_GAPS)])]
+  .filter((name) => said(gaps.get(name) ?? []) !== said(KNOWN_GAPS[name] ?? []))
+  .map((name) =>
+    gaps.has(name)
+      ? `${name}: misses ${said(gaps.get(name))}, KNOWN_GAPS lists ${said(KNOWN_GAPS[name] ?? [])}.`
+      : `${name}: listed in KNOWN_GAPS, and no component has that name.`,
+  );
+console.log(`  ${'known gaps'.padEnd(12)} ${String([...gaps.values()].filter((broken) => broken.length).length).padStart(3)} components`);
+
+if (wrong.length) {
+  console.error(`\nComponent contract failed — KNOWN_GAPS is not what the source says:\n`);
+  for (const line of wrong) console.error(`  - ${line}`);
+  for (const clause of ['ref', 'displayName', 'recipe', 'spread']) console.error(`      ${clause}: ${CLAUSE[clause]}`);
+  console.error('\nFix a component that misses more than it lists; do not add an entry for a new one. Delete what is paid down.');
+  process.exitCode = 1;
 }
 
 if (over.length) {
