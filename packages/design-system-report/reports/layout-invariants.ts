@@ -568,7 +568,13 @@ export function mutateCell(arg: { kind: MutantKind; css: string; cell: string })
     return { target: name(t), effective: eff };
   }
   if (arg.kind === 'flex-min-width') {
-    const t = els.find((e) => e.parentElement && e !== body && /flex/.test(getComputedStyle(e.parentElement).display) && !/column/.test(getComputedStyle(e.parentElement).flexDirection) && ownText(e).length + (e.textContent ?? '').length > 3);
+    // Not inside a scroll container: an item wider than one is what it scrolls, so it is no defect,
+    // and the detector leaves it alone on purpose.
+    const scrolled = (e: HTMLElement) => {
+      for (let a = e.parentElement; a && a !== body.parentElement; a = a.parentElement) if (/auto|scroll/.test(getComputedStyle(a).overflowX)) return true;
+      return false;
+    };
+    const t = els.find((e) => e.parentElement && e !== body && !scrolled(e) && /flex/.test(getComputedStyle(e.parentElement).display) && !/column/.test(getComputedStyle(e.parentElement).flexDirection) && ownText(e).length + (e.textContent ?? '').length > 3);
     if (!t) return null;
     apply(t);
     const r = t.getBoundingClientRect();
