@@ -101,6 +101,9 @@ describe('AlertList', () => {
       rerender(<AlertList alerts={[]} now={now} stateFilter={stateFilter} emptyMessage="Nothing here" />);
       expect(screen.getByRole('status').textContent).toContain('Nothing here');
     }
+    // Alerts present, none in the filtered state.
+    rerender(<AlertList alerts={alerts.filter((a) => a.state === 'resolved')} now={now} stateFilter={['firing']} emptyMessage="Nothing here" />);
+    expect(screen.getByRole('status').textContent).toBe('Nothing here');
   });
 
   it('shows the all-clear for no alerts at all, whatever the filter, and no matches only when it hides some', () => {
