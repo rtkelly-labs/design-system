@@ -70,7 +70,7 @@ const BUDGET = {
   slotReach: 3,
 };
 
-/** Whole pages and demos, which take content and not composition. */
+/** Takes content and not composition: whole pages, demos and one internal part. */
 const CLOSED = ['ref', 'recipe', 'spread'];
 /** Takes a class, and drops a ref and any prop it does not name. */
 const CLASS_ONLY = ['ref', 'spread'];
@@ -82,6 +82,7 @@ const CLASS_ONLY = ['ref', 'spread'];
  */
 const KNOWN_GAPS = {
   BlogPost: CLOSED,
+  DesignSandbox: CLOSED,
   ExperimentsView: CLOSED,
   LoremIpsumPost: CLOSED,
   SaasLandingPage: CLOSED,
@@ -91,7 +92,6 @@ const KNOWN_GAPS = {
   Breadcrumbs: CLASS_ONLY,
   CodeTabs: CLASS_ONLY,
   DataTable: CLASS_ONLY,
-  DesignSandbox: CLASS_ONLY,
   DocPager: CLASS_ONLY,
   DocsHeader: CLASS_ONLY,
   DocsLayout: CLASS_ONLY,
@@ -132,7 +132,7 @@ const KNOWN_GAPS = {
   AsciiFrameRuleY: ['ref'],
   AsciiFrameTick: ['ref'],
   AsciiFrameTrack: ['ref'],
-  FieldItem: CLASS_ONLY,
+  FieldItem: CLOSED,
   FieldMessage: CLASS_ONLY,
 };
 
