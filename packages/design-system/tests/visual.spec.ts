@@ -853,6 +853,14 @@ const NARROW_CASES: NarrowCase[] = [
     required: '[data-slot="incident-timeline-summary"] dt, [data-slot="incident-timeline-summary"] dd',
     minWidth: 100,
   },
+  {
+    story: 'saas-reviewreport--default',
+    root: '[data-slot="review-report-page"]',
+    width: 390,
+    phone: true,
+    required: 'header h1',
+    minWidth: 240,
+  },
 ];
 
 test.describe('Narrow containers', () => {
