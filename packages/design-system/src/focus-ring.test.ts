@@ -68,4 +68,12 @@ describe('the global :focus-visible outline', () => {
 
     expect(offenders).toEqual([]);
   });
+
+  // The outline is always there, so a `ring` on focus is a second one around or inside it.
+  it('is the only ring: no component adds a `ring-*` utility on focus', () => {
+    const offenders = tsxFiles(COMPONENTS).filter((file) =>
+      /focus(?:-visible|-within)?:(?:inset-)?ring/.test(fs.readFileSync(file, 'utf8')),
+    );
+    expect(offenders.map((file) => path.relative(ROOT, file))).toEqual([]);
+  });
 });

@@ -27,7 +27,7 @@ Everything is a `pnpm` script; these are the ones whose names do not give them a
 | `pnpm check:component-contract` | refs, `displayName`, `recipe`, prop spreading, and no arithmetic or `data-slot` selector in a class name — a per-clause ratchet |
 | `pnpm check:licences` | every shipped package against `licenses.baseline.json`, default-deny |
 | `pnpm check:reference-material` | unlicensed reference artwork stays out of the tree, and its catalogue stays in it |
-| `pnpm check:lint-budget` | `react-hooks`, `jsx-a11y` and `no-explicit-any` as a per-rule ratchet |
+| `pnpm check:lint-budget` | `react-hooks`, `jsx-a11y`, effects that need not be effects and `no-explicit-any` as a per-rule ratchet |
 | `pnpm evidence:api` | the type surface as evidence, from a local build: every declaration file and the normalised API report; **not a gate** — the surface is data for Diffra, not a committed golden |
 | `pnpm evidence:bytes` | byte sizes of shipped CSS, `dist/`, each import case and each dependency, from a local build — data for comparison, **never a gate**; `--out` writes the CI evidence part |
 | `pnpm check:import-graph` | what a *subset* of imports reaches, bundled through the package name: fails on a package the subset does not use, an `export *` or a side-effect-only import left in `dist/` — `--list` for what each set reaches |
@@ -50,6 +50,8 @@ Everything is a `pnpm` script; these are the ones whose names do not give them a
 | `pnpm test:backgrounds` | every generated background, drawn by the canvas and compared with its SVG, which is the reference |
 | `pnpm test:edges` | heavy panels and box nesting per asserted story, against `tests/edges.baseline.json` — see [`docs/edge-hierarchy.md`](./docs/edge-hierarchy.md) |
 | `pnpm walkthrough` | screenshot every story on every level, for review rather than assertion |
+
+Skills for React work here are in [`.claude/skills`](../../.claude/skills/README.md); the ones in `skills/` are for the package's consumers.
 
 `pnpm lint` reports colour literals at the site that wrote them; in CI its errors are read out of `check:lint-budget`'s pass rather than a second one. `pnpm check:deps`,
 `pnpm check:css` and `pnpm check:fonts` are ratchets with stated budgets.

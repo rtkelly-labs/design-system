@@ -18,37 +18,45 @@ import { cn } from '../lib/recipe';
  * is utilities throughout.
  */
 export interface SwatchProps extends Omit<HTMLAttributes<HTMLDivElement>, 'color'> {
-  /** The colour to draw. Any CSS colour — usually a `var(--ds-*)` read. */
-  value: string;
+  /**
+   * The colour to draw. Any CSS colour — usually a `var(--ds-*)` read. `null`
+   * where there is none: the well is a dashed outline of the same size, and
+   * `name` is left to a screen reader.
+   */
+  value: string | null;
   /** What the colour is called. Rendered in mono beside the well. */
   name: string;
   /** Optional second line — a contrast ratio, a hex, a note. */
   detail?: string;
   /** `md` is the reference grid; `sm` suits a dense inline list. */
   size?: 'sm' | 'md';
+  /** `beside` puts the name next to the well; `stacked` puts it under a well as wide as its column. */
+  layout?: 'beside' | 'stacked';
 }
 
 export const Swatch = forwardRef<HTMLDivElement, SwatchProps>(function Swatch(
-  { value, name, detail, size = 'md', className, ...props },
+  { value, name, detail, size = 'md', layout = 'beside', className, ...props },
   ref,
 ) {
   return (
     <div
       ref={ref}
       data-slot="swatch"
-      className={cn('flex items-center gap-3 font-mono', className)}
+      className={cn('flex font-mono', layout === 'stacked' ? 'flex-col items-start gap-1' : 'items-center gap-3', className)}
       {...props}
     >
       <span
         data-slot="swatch-well"
         aria-hidden="true"
         className={cn(
-          'flex-none border-2 border-edge-strong',
+          'flex-none border-2',
+          value === null ? 'border-dashed border-edge-subtle' : 'border-edge-strong',
           size === 'sm' ? 'h-6 w-6' : 'h-10 w-10',
+          layout === 'stacked' && 'w-full',
         )}
-        style={{ backgroundColor: value }}
+        style={value === null ? undefined : { backgroundColor: value }}
       />
-      <span data-slot="swatch-label" className="flex min-w-0 flex-col">
+      <span data-slot="swatch-label" className={value === null ? 'sr-only' : 'flex min-w-0 flex-col'}>
         <span className="truncate text-xs text-content-secondary">{name}</span>
         {detail && <span className="truncate text-xs text-content-muted">{detail}</span>}
       </span>
