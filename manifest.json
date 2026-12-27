@@ -1,0 +1,20 @@
+{
+  "pr": "567",
+  "head": "a70255fa300f354cc0064bd1e2a1888c7a5bbbb3",
+  "base": "e9a234d01e8fe2bbe2ea596629e98ce4a39cf3f6",
+  "baseRef": "syntax-roles",
+  "status": "rendered",
+  "total": 269,
+  "baseStatus": "rendered",
+  "changed": [
+    "saas-landing-project-site-mobile",
+    "codeblock-with-title-and-language",
+    "portal-full",
+    "prose-default",
+    "reportdocument-quality-gate",
+    "saas-landing-project-site"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
