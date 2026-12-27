@@ -250,6 +250,24 @@ describe('useCopyToClipboard', () => {
     }).not.toThrow();
   });
 
+  it('starts no timer when the clipboard answers after unmount', async () => {
+    let answer = () => {};
+    stubClipboard(() => new Promise<void>((resolve) => { answer = resolve; }));
+
+    const { result, unmount } = renderHook(() => useCopyToClipboard(100));
+    let pending: Promise<boolean> | undefined;
+    act(() => {
+      pending = result.current.copy('hello');
+    });
+    unmount();
+    // Counted from here: React may have scheduled work of its own.
+    const before = vi.getTimerCount();
+    answer();
+
+    await expect(pending).resolves.toBe(true);
+    expect(vi.getTimerCount()).toBe(before);
+  });
+
   it('keeps a stable copy callback across renders', async () => {
     stubClipboard(vi.fn().mockResolvedValue(undefined));
 

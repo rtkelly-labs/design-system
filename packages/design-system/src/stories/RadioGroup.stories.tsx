@@ -107,7 +107,7 @@ function ControlledExample() {
       <RadioGroup legend="Preferred deployment" name="deployment" value={value} onValueChange={setValue}>
         <DeploymentOptions />
       </RadioGroup>
-      <span>&gt; deployment: {value}</span>
+      <span>Deployment: {value}</span>
     </div>
   );
 }

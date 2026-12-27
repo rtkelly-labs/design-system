@@ -97,6 +97,12 @@ const STATUS_ACCENT: Record<ExperimentItem['status'], AccentToken> = {
   archived: 'quiet',
 };
 
+const STATUS_LABEL: Record<ExperimentItem['status'], string> = {
+  active: 'Active',
+  experimental: 'Experimental',
+  archived: 'Archived',
+};
+
 export interface ExperimentsViewProps {
   /**
    * The catalogue to render, in display order. Defaults to
@@ -174,7 +180,7 @@ export const ExperimentsView: React.FC<ExperimentsViewProps> = ({
                 >
                   {exp.name}
                 </h3>
-                <Badge accent={STATUS_ACCENT[exp.status]}>{exp.status.toUpperCase()}</Badge>
+                <Badge accent={STATUS_ACCENT[exp.status]}>{STATUS_LABEL[exp.status]}</Badge>
               </div>
               <p
                 style={{
