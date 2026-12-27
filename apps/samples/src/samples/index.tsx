@@ -19,6 +19,7 @@ import CalendarApp from '@/apps/calendar/app';
 import BlogFrontPage from '@/apps/blog/front-page';
 import BlogPostPage, { BlogNotePage } from '@/apps/blog/post';
 import EditorWorkbench from '@/apps/editor/workbench';
+import CodeExamples from '@/apps/code/app';
 import BackgroundsApp from '@/apps/backgrounds/app';
 import AtomicLadder from '@/tiers/AtomicLadder';
 import { CardStage } from '@/cards/CardStage';
@@ -61,6 +62,7 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
   blog: () => <BlogFrontPage />,
   'blog-post': () => <BlogPostPage />,
   'blog-note': () => <BlogNotePage />,
+  code: () => <CodeExamples />,
   backgrounds: () => (
     <main id="main-content">
       <BackgroundsApp />

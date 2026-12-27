@@ -34,7 +34,8 @@ When constructing a screen or report:
 3. **Hierarchy of Grounds:**
    * Page canvas sits on `surface.base`.
    * Grouped content and interactive cards lift into `surface.raised`.
-   * Form inputs, code blocks, and data wells are recessed into `surface.sunken`.
+   * Form inputs and data wells are recessed into `surface.sunken`.
+   * Code blocks sit on `codeGround`: the sunken slate on `midnight`, a white sheet on `sketch`.
 
 ---
 
