@@ -861,6 +861,14 @@ const NARROW_CASES: NarrowCase[] = [
     required: 'header h1',
     minWidth: 240,
   },
+  {
+    // The bars, not the icons beside the names: at a phone's width they had none left (#591).
+    story: 'components-data-traceviewer--agent-run',
+    root: '[data-slot="trace-viewer"]',
+    width: 360,
+    required: '[data-slot="trace-waterfall"] [role="treeitem"] > svg',
+    minWidth: 80,
+  },
 ];
 
 test.describe('Narrow containers', () => {
