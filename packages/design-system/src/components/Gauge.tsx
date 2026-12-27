@@ -6,8 +6,7 @@ import type { AccentToken } from '../lib/theme';
 export type GaugeVariant =
   | 'block'
   | 'shade'
-  | 'line'
-  | 'ascii';
+  | 'line';
 
 export interface GaugeProps
   extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
@@ -23,7 +22,7 @@ export interface GaugeProps
   target?: number;
   /** Total character length of inner bar (excluding brackets, default 10). */
   length?: number;
-  /** Enclosing boundary characters (default ['[', ']']). Pass null for bare meter. */
+  /** Characters drawn at each end, e.g. `['[', ']']` to match a program's own output. None by default. */
   brackets?: [string, string] | null;
   /** Visual glyph set (default 'block'). */
   variant?: GaugeVariant;
@@ -42,7 +41,6 @@ const GLYPH_SETS: Record<
   block: { fill: '█', empty: '░', target: '|' },
   shade: { fill: '▓', empty: '░', target: '|', shades: ['▓', '▒', '░'] },
   line: { fill: '=', empty: '-', target: '|' },
-  ascii: { fill: '#', empty: '-', target: '|' },
 };
 
 /**
@@ -67,7 +65,7 @@ export const Gauge = forwardRef<HTMLSpanElement, GaugeProps>(
       max = 100,
       target,
       length = 10,
-      brackets = ['[', ']'],
+      brackets = null,
       variant = 'block',
       accent = 'primary',
       showValue = false,

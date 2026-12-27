@@ -43,10 +43,6 @@ export const GlyphVariants: Story = {
         <span className="w-20 text-content-muted">Line:</span>
         <Gauge value={66} target={80} variant="line" accent="tertiary" showValue />
       </div>
-      <div className="flex items-center gap-4">
-        <span className="w-20 text-content-muted">Ascii:</span>
-        <Gauge value={66} target={80} variant="ascii" accent="warning" showValue />
-      </div>
     </div>
   ),
 };

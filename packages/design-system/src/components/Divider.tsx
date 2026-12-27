@@ -1,7 +1,10 @@
 import type React from 'react';
 import { cn } from '../lib/recipe';
 
-export type DividerProps = React.HTMLAttributes<HTMLDivElement>;
+export interface DividerProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** Additional classes, e.g. `my-3` for a tighter gap. */
+  className?: string;
+}
 
 /**
  * A rule between two parts of a page: a hairline, solid on `midnight` and a pencil dash on

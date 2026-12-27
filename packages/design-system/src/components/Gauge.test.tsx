@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { Gauge } from './Gauge';
 
 describe('Gauge', () => {
-  it('renders standard block gauge with brackets and role="meter"', () => {
+  it('renders a block gauge with role="meter"', () => {
     render(<Gauge value={50} showValue />);
 
     const meter = screen.getByRole('meter');
@@ -12,8 +12,6 @@ describe('Gauge', () => {
     expect(meter.getAttribute('aria-valuemin')).toBe('0');
     expect(meter.getAttribute('aria-valuemax')).toBe('100');
     expect(screen.getByText('50%')).toBeDefined();
-    expect(screen.getAllByText('[').length).toBeGreaterThan(0);
-    expect(screen.getAllByText(']').length).toBeGreaterThan(0);
   });
 
   it('clamps value between min and max', () => {
@@ -23,10 +21,11 @@ describe('Gauge', () => {
     expect(screen.getByText('100%')).toBeDefined();
   });
 
-  it('supports bare meter without brackets', () => {
-    const { container } = render(<Gauge value={50} brackets={null} />);
-    expect(container.textContent).not.toContain('[');
-    expect(container.textContent).not.toContain(']');
+  it('draws brackets only when asked', () => {
+    const { container, rerender } = render(<Gauge value={50} />);
+    expect(container.textContent).not.toMatch(/[[\]]/);
+    rerender(<Gauge value={50} brackets={['[', ']']} />);
+    expect(container.textContent).toMatch(/^\[.*\]$/);
   });
 
   it('renders target pin glyph', () => {
@@ -41,11 +40,6 @@ describe('Gauge', () => {
       <Gauge value={50} variant="line" length={10} />,
     );
     expect(lineContainer.textContent).toContain('=');
-
-    const { container: asciiContainer } = render(
-      <Gauge value={50} variant="ascii" length={10} />,
-    );
-    expect(asciiContainer.textContent).toContain('#');
   });
 
   it('formats custom value readout', () => {
