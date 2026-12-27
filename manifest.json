@@ -1,0 +1,15 @@
+{
+  "pr": "565",
+  "head": "e9a234d01e8fe2bbe2ea596629e98ce4a39cf3f6",
+  "base": "253cb67249ee79993463671a7d4d5a56dd46e01d",
+  "baseRef": "code-syntax-sample",
+  "status": "rendered",
+  "total": 269,
+  "baseStatus": "rendered",
+  "changed": [
+    "portal-full"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
