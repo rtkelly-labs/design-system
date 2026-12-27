@@ -53,6 +53,15 @@ export const WithActions: Story = {
   parameters: { docs: { description: { story: '`renderActions` returns buttons for firing and pending alerts. They sit in a sibling of the row, so nothing interactive nests.' } } },
 };
 
+/** A long rule name among short ones: the actions stay in one place down the list. */
+export const LongNameWithActions: Story = {
+  args: {
+    ...WithActions.args,
+    alerts: mixed.slice(0, 3).map((alert, index) => (index === 1 ? { ...alert, name: 'PostgresReplicationSlotLagOverLimit' } : alert)),
+  },
+  parameters: { docs: { description: { story: 'Every row gives its text the same least width, so the actions sit beside every row or under every row. A name too long for the space beside them is cut with an ellipsis.' } } },
+};
+
 /** Nothing matches: the success-toned empty state. */
 export const AllClear: Story = {
   args: { alerts: mixed.filter((alert) => alert.state === 'resolved'), defaultStateFilter: ['firing'] },

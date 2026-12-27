@@ -818,6 +818,137 @@ test.describe('Application shapes', () => {
   });
 });
 
+// A half-width panel on a desktop still gets a desktop viewport. Constrain
+// the component itself so a viewport breakpoint cannot mask a cramped column.
+interface NarrowCase {
+  story: string;
+  root: string;
+  width: number;
+  phone?: boolean;
+  required: string;
+  minWidth: number;
+  mayEllipsize?: string;
+  wideGrid?: string;
+  /** Hidden to try rows whose own text needs far less than the wide layout's 31.25rem. */
+  shorten?: string;
+}
+
+const NARROW_CASES: NarrowCase[] = [
+  {
+    story: 'components-data-alertlist--mixed',
+    root: '[data-slot="alert-list"]',
+    width: 360,
+    required: '[data-slot="alert-list-name"]',
+    minWidth: 56,
+    wideGrid: '[data-slot="alert-list-item"] > :first-child',
+    mayEllipsize: '[data-slot="alert-list-service"], [data-slot="alert-list-summary"]',
+    shorten: '[data-slot="alert-list-name"], [data-slot="alert-list-service"], [data-slot="alert-list-summary"], [data-slot="alert-list-value"]',
+  },
+];
+
+test.describe('Narrow containers', () => {
+  for (const entry of NARROW_CASES) {
+    test(`${entry.story} — text fits at ${entry.width}px`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'chromium', 'Container checks run in the chromium project');
+      if (entry.phone) await page.setViewportSize({ width: entry.width, height: 844 });
+      await page.goto(`/iframe.html?id=${entry.story}&viewMode=story`);
+      await waitForStoryReady(page, entry.story);
+      const root = page.locator(entry.root);
+      if (entry.wideGrid) {
+        // Shrink-to-fit parents must still see the child's intrinsic width.
+        await root.evaluate((el) => { el.style.width = 'fit-content'; });
+        await expect.poll(() => root.evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(500);
+        await root.evaluate((el) => { el.style.width = '600px'; });
+        const grid = root.locator(entry.wideGrid).first();
+        const fiveColumns = /^(\S+ ){4}\S+$/;
+        await expect(grid).toHaveCSS('grid-template-columns', fiveColumns);
+        // A parent sized by its content: the narrow layout must not hold it narrow.
+        const room = (width: number) => root.evaluate((el, px) => {
+          el.style.width = '';
+          el.parentElement!.style.cssText = `display: flex; flex-direction: column; align-items: flex-start; width: ${px}px`;
+        }, width);
+        await room(1000);
+        await expect(grid).toHaveCSS('grid-template-columns', fiveColumns);
+        await room(entry.width);
+        await expect(grid).toHaveCSS('grid-template-columns', /^\S+ \S+$/);
+        await room(1000);
+        await expect(grid).toHaveCSS('grid-template-columns', fiveColumns);
+        if (entry.shorten) {
+          await root.locator(entry.shorten).evaluateAll((els: HTMLElement[]) => els.forEach((el) => { el.style.display = 'none'; }));
+          await room(entry.width);
+          await expect(grid).toHaveCSS('grid-template-columns', /^\S+ \S+$/);
+          await room(1000);
+          await expect(grid).toHaveCSS('grid-template-columns', fiveColumns);
+          await root.locator(entry.shorten).evaluateAll((els: HTMLElement[]) => els.forEach((el) => { el.style.display = ''; }));
+        }
+        await root.evaluate((el) => { el.parentElement!.style.cssText = ''; });
+      }
+      if (!entry.phone) await root.evaluate((el, width) => { el.style.width = width + 'px'; }, entry.width);
+      await expect.poll(() => root.evaluate(async (el, { required, minWidth, mayEllipsize, width }) => {
+        await document.fonts.ready;
+        const issues: string[] = [];
+        const bounds = el.getBoundingClientRect();
+        if (bounds.width > width + 1) issues.push(`container grew to ${bounds.width}px`);
+        const labels = el.querySelectorAll<HTMLElement>(required);
+        if (!labels.length) issues.push(`missing ${required}`);
+        const optional = mayEllipsize ? el.querySelectorAll<HTMLElement>(mayEllipsize) : [];
+        for (const label of [...labels, ...optional]) {
+          const rect = label.getBoundingClientRect();
+          const style = getComputedStyle(label);
+          const ellipsis = !label.matches(required) && style.textOverflow === 'ellipsis' && style.overflowX === 'hidden';
+          if (rect.width < (label.matches(required) ? minWidth : 1) || !rect.height ||
+              rect.left < bounds.left - 1 || rect.right > bounds.right + 1 ||
+              (label.scrollWidth > label.clientWidth + 1 && !ellipsis) || label.scrollHeight > label.clientHeight + 1) {
+            issues.push(`${label.textContent} (${label.clientWidth} of ${label.scrollWidth}px)`);
+          }
+        }
+        return issues;
+      }, entry)).toEqual([]);
+    });
+  }
+
+  // All beside their rows or all under them, whatever the names, and never on the row's border.
+  for (const [story, viewport, width, below] of [
+    ['with-actions', 390, 358, false], ['with-actions', 390, 390, false], ['with-actions', 1280, 600, true], ['with-actions', 1280, 700, false], ['with-actions', 1280, 1248, false],
+    ['long-name-with-actions', 390, 390, false], ['long-name-with-actions', 1280, 600, true], ['long-name-with-actions', 1280, 800, false],
+  ] as const) {
+    test(`AlertList ${story} at ${width}px: actions sit ${below ? 'under' : 'beside'} the row`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'chromium', 'Container checks run in the chromium project');
+      const id = `components-data-alertlist--${story}`;
+      await page.setViewportSize({ width: viewport, height: 900 });
+      await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+      await waitForStoryReady(page, id);
+      const root = page.locator('[data-slot="alert-list"]');
+      // The width of the list itself, whatever padding the story has.
+      await root.evaluate((el, px) => { el.style.cssText = `position: absolute; left: 0; width: ${px}px`; }, width);
+      await expect.poll(() => root.evaluate((el) => [...el.querySelectorAll<HTMLElement>('[data-slot="alert-list-actions"]')].map((actions) => {
+        const row = actions.parentElement!.getBoundingClientRect();
+        const text = actions.previousElementSibling!.getBoundingClientRect();
+        const box = actions.getBoundingClientRect();
+        const below = box.top >= text.bottom - 1;
+        // Under the text: 4px clear of it for its focus outline, and 6px of the row's border, to half a pixel.
+        return { below, clear: !below || (box.top - text.bottom >= 3.5 && row.bottom - box.bottom >= 5.5) };
+      }))).toEqual([0, 1, 2].map(() => ({ below, clear: true })));
+    });
+  }
+
+  test('AlertList counts its room in the text size', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium', 'Container checks run in the chromium project');
+    const id = 'components-data-alertlist--mixed';
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+    await waitForStoryReady(page, id);
+    const root = page.locator('[data-slot="alert-list"]');
+    const grid = root.locator('[data-slot="alert-list-item"] > :first-child').first();
+    await root.evaluate((el) => { el.style.width = '520px'; });
+    // 520px holds five columns at 16px text and not at 20px.
+    for (const [size, columns] of [['16px', /^(\S+ ){4}\S+$/], ['20px', /^\S+ \S+$/], ['16px', /^(\S+ ){4}\S+$/]] as const) {
+      await page.evaluate((px) => { document.documentElement.style.fontSize = px; }, size);
+      await expect(grid).toHaveCSS('grid-template-columns', columns);
+    }
+  });
+});
+
 /**
  * Controls that share a line share a height and a centre line
  * (docs/adr/0011-one-control-height-scale.md).

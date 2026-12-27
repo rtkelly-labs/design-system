@@ -37,6 +37,38 @@ describe('AlertList', () => {
     expect(screen.queryByRole('button', { name: /FiringCrit/ })).toBeNull();
   });
 
+  it.each([360, 600])('fits the row to %ipx of room without suppressing its intrinsic width', (width) => {
+    const measure = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      // The box inside the probe is always the full 500px.
+      return new DOMRect(0, 0, this.parentElement?.getAttribute('aria-hidden') === 'true' ? 500 : width, 100);
+    });
+    try {
+      const name = 'CheckoutInventorySyncOverTenMinutes';
+      render(<AlertList alerts={[{ ...alerts[3]!, name }]} now={now} />);
+      expect(screen.getByRole('list').className).not.toContain('@container');
+      const rule = screen.getByText(name);
+      const row = screen.getByText('firing for 12m').parentElement!;
+      if (width === 360) {
+        expect(rule.classList.contains('sm:wrap-anywhere')).toBe(true);
+        expect(row.className).not.toContain('sm:grid-cols-');
+      } else {
+        expect(rule.classList.contains('sm:wrap-anywhere')).toBe(false);
+        expect(row.className).toContain('sm:grid-cols-[5.5rem_minmax(0,1fr)_auto_auto_7.5rem]');
+      }
+    } finally {
+      measure.mockRestore();
+    }
+  });
+
+  it('keeps its measuring probe out of the root, where a gap would open above the header', () => {
+    const ref = createRef<HTMLDivElement>();
+    render(<AlertList ref={ref} alerts={alerts} now={now} className="gap-4" />);
+    const [header, list, ...rest] = ref.current!.children;
+    expect(header!.querySelector('[data-slot="alert-list-header"]')).toBeTruthy();
+    expect(list!.tagName).toBe('UL');
+    expect(rest).toEqual([]);
+  });
+
   it('filters by state with aria-pressed toggles and shows the empty state', () => {
     const onChange = vi.fn();
     render(<AlertList alerts={alerts.filter((a) => a.state !== 'pending')} now={now} onStateFilterChange={onChange} />);
