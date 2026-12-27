@@ -322,52 +322,52 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     paths: [
       {
         id: 'default',
-        label: 'Code editor & problems',
-        description: 'Workbench with paginate.ts, find overlay, diagnostics squiggles and Problems panel.',
+        label: 'A problem on its line',
+        description: 'paginate.ts open beside the file tree, with a type error underlined and said at the end of its line, and the problems panel under it.',
         kind: 'default',
       },
       {
-        id: 'terminal',
-        label: 'Terminal panel',
-        description: 'Bottom panel switched to Terminal with session output and ANSI strip.',
+        id: 'ready',
+        label: 'Ready to commit',
+        description: 'The problem fixed from the panel, the tests run again in the terminal, and the changes with their commit message.',
         kind: 'view',
         drive: async (page) => {
+          await page.getByRole('tabpanel', { name: /Problems/ }).getByRole('button', { name: 'Change to length' }).click();
+          await page.getByRole('button', { name: 'Run tests' }).click();
+          await page.getByRole('tabpanel', { name: 'Terminal' }).getByText('3 passed').waitFor({ state: 'visible' });
+          await page.getByRole('navigation', { name: 'Editor' }).getByRole('button', { name: /^Changes/ }).click();
+          await page.getByRole('button', { name: 'Commit', exact: true }).waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'changes',
+        label: 'What changed',
+        description: 'The same file with the lines it lost put back in their places.',
+        kind: 'detail',
+        drive: async (page) => {
+          await page.getByRole('button', { name: /^Show changes/ }).click();
+          await page.getByRole('region', { name: /^What changed in/ }).waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'test-results',
+        label: 'Test results',
+        description: 'The test file, with each result marked beside its test, and the terminal.',
+        kind: 'error',
+        drive: async (page) => {
+          await page.getByRole('tab', { name: /paginate\.test\.ts/ }).click();
           await page.getByRole('tab', { name: 'Terminal' }).click();
           await page.getByRole('tabpanel', { name: 'Terminal' }).waitFor({ state: 'visible' });
         },
       },
       {
-        id: 'command-palette',
-        label: 'Command palette',
-        description: 'Command palette dialog open over the workbench.',
+        id: 'search',
+        label: 'Search',
+        description: 'The project searched from the bar, with matches marked in the open file.',
         kind: 'overlay',
         drive: async (page) => {
-          await page.getByRole('button', { name: /Search commands/ }).click();
-          await page.getByRole('dialog').waitFor({ state: 'visible' });
-        },
-      },
-      {
-        id: 'diff-view',
-        label: 'Unified diff & summary',
-        description: 'Unified diff tab opened via Command Palette with ChangeSummary footer.',
-        kind: 'detail',
-        drive: async (page) => {
-          await page.getByRole('button', { name: /Search commands/ }).click();
-          const dialog = page.getByRole('dialog');
-          await dialog.waitFor({ state: 'visible' });
-          await dialog.getByText('Open Changes').click();
-          await page.getByRole('region', { name: 'Unified diff of paginate.ts' }).waitFor({ state: 'visible' });
-        },
-      },
-      {
-        id: 'empty',
-        label: 'No editors open',
-        description: 'Empty editor state after closing all open file tabs.',
-        kind: 'empty',
-        drive: async (page) => {
-          await page.getByRole('button', { name: 'Close paginate.ts' }).click();
-          await page.getByRole('button', { name: 'Close math.ts' }).click();
-          await page.getByText('[ no editors open — Ctrl K ]').waitFor({ state: 'visible' });
+          await page.getByRole('combobox', { name: 'Search the project' }).fill('cursor');
+          await page.getByRole('listbox', { name: 'Found in the project' }).waitFor({ state: 'visible' });
         },
       },
     ],

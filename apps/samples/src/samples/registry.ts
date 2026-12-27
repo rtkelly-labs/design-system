@@ -56,8 +56,11 @@ export interface SampleDef {
   source: 'local' | 'package';
   /** Fills exactly the window under the bar, scrolling inside itself (an app shell, not a page). */
   fullHeight?: boolean;
-  /** Drop the bar on a wide window: the page leaves the corner a margin of its own. A narrow one keeps it. */
-  bare?: boolean;
+  /**
+   * Drop the site's bar. `wide`: on a wide window only, where the page leaves the
+   * corner a margin of its own. `always`: the page has a bar, which leaves the corner its place at any width.
+   */
+  bare?: 'wide' | 'always';
 }
 
 export const SAMPLES: readonly SampleDef[] = [
@@ -100,10 +103,11 @@ export const SAMPLES: readonly SampleDef[] = [
   {
     slug: 'editor',
     group: 'pages',
-    title: 'Editor workbench',
-    lede: 'A code editor workbench: file tabs, explorer, problems and terminal panels.',
+    title: 'IDE',
+    lede: 'A code editor: files, tabs, a panel of problems and a terminal around code that can be typed in, tested and committed.',
     source: 'local',
     fullHeight: true,
+    bare: 'always',
   },
   {
     slug: 'landing-page',
@@ -139,7 +143,7 @@ export const SAMPLES: readonly SampleDef[] = [
     title: 'Blog front page',
     lede: 'A personal site: one name on a drawn horizon, then the writing, with no header between them.',
     source: 'local',
-    bare: true,
+    bare: 'wide',
   },
   {
     slug: 'blog-post',
@@ -147,7 +151,7 @@ export const SAMPLES: readonly SampleDef[] = [
     title: 'Blog post',
     lede: 'An article written in MDX: the title once, a narrow column, contents in the margin, with code, a terminal and figures.',
     source: 'local',
-    bare: true,
+    bare: 'wide',
   },
   {
     slug: 'blog-note',
@@ -155,7 +159,7 @@ export const SAMPLES: readonly SampleDef[] = [
     title: 'Blog post, short',
     lede: 'The same page for a two minute article: no contents, because it is its own.',
     source: 'local',
-    bare: true,
+    bare: 'wide',
   },
   {
     slug: 'backgrounds',
