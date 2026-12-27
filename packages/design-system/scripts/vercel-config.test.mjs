@@ -39,9 +39,17 @@ describe('vercel.json', () => {
   // `production` is the release train's pointer and the branch the domain
   // serves; leaving it out of either gate is how the train moved the pointer
   // and deployed nothing.
-  it.each(['main', 'production', 'preview', 'slot/3'])('creates and builds %s', (ref) => {
+  it.each(['production', 'preview', 'slot/3'])('creates and builds %s', (ref) => {
     expect(config.git.deploymentEnabled[ref] ?? config.git.deploymentEnabled['slot/*']).toBe(true);
     expect(decides(ref)).toBe('build');
+  });
+
+  // A merge ships with the next train. Building `main` as well spent one of the
+  // day's deployments per merge on a preview the domain never serves.
+  it('creates nothing for main', () => {
+    expect(config.git.deploymentEnabled).not.toHaveProperty('main');
+    expect(config.git.deploymentEnabled['**']).toBe(false);
+    expect(decides('main')).toBe('skip');
   });
 
   it.each(['feat/x', 'mainline', 'slot/x'])('skips %s', (ref) => {
