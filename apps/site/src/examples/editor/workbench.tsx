@@ -220,7 +220,7 @@ function EditorPane({ file, wrap, findOn }: { file: 'paginate.ts' | 'math.ts'; w
   const current = file === 'paginate.ts' ? 13 : 3;
 
   return (
-    <div className="flex min-h-0 flex-1 bg-surface-sunken print:block">
+    <div className="flex min-h-0 flex-1 bg-code-ground print:block">
       <div
         role="region"
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be focusable (axe scrollable-region-focusable)
@@ -243,7 +243,7 @@ function EditorPane({ file, wrap, findOn }: { file: 'paginate.ts' | 'math.ts'; w
 
 function DiffPane() {
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-auto bg-surface-sunken">
+    <div className="flex min-h-0 flex-1 flex-col overflow-auto bg-code-ground">
       <div
         role="region"
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be focusable (axe scrollable-region-focusable)
