@@ -32,6 +32,22 @@ describe('summariseIncident', () => {
 });
 
 describe('IncidentTimeline', () => {
+  it.each([[360, 2], [500, 5], [600, 5]])('uses %ipx of summary space for %i columns on desktop', (width, columns) => {
+    const measure = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      // The box inside the probe is always the full 500px.
+      return new DOMRect(0, 0, this.parentElement?.getAttribute('aria-hidden') === 'true' ? 500 : width, 100);
+    });
+    try {
+      const ref = createRef<HTMLDivElement>();
+      render(<IncidentTimeline ref={ref} events={events} />);
+      expect(ref.current?.className).not.toContain('@container');
+      const summary = screen.getByText('To acknowledge').closest('dl')!;
+      expect(summary.className).toContain(`sm:grid-cols-${columns}`);
+    } finally {
+      measure.mockRestore();
+    }
+  });
+
   it('renders an ordered list with time elements, gaps and kinds, oldest first', () => {
     const ref = createRef<HTMLDivElement>();
     render(<IncidentTimeline ref={ref} events={events} title="Checkout" severity="critical" />);

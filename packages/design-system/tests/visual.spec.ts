@@ -829,7 +829,7 @@ interface NarrowCase {
   minWidth: number;
   mayEllipsize?: string;
   wideGrid?: string;
-  /** Hidden to try rows whose own text needs far less than the wide layout's 31.25rem. */
+  /** Hidden to try content that needs far less than the wide layout's 31.25rem. */
   shorten?: string;
 }
 
@@ -843,6 +843,15 @@ const NARROW_CASES: NarrowCase[] = [
     wideGrid: '[data-slot="alert-list-item"] > :first-child',
     mayEllipsize: '[data-slot="alert-list-service"], [data-slot="alert-list-summary"]',
     shorten: '[data-slot="alert-list-name"], [data-slot="alert-list-service"], [data-slot="alert-list-summary"], [data-slot="alert-list-value"]',
+  },
+  {
+    story: 'components-data-incidenttimeline--resolved',
+    root: '[data-slot="incident-timeline"]',
+    width: 360,
+    wideGrid: '[data-slot="incident-timeline-summary"]',
+    shorten: '[data-slot="incident-timeline-header"], [data-slot="incident-timeline-event"]',
+    required: '[data-slot="incident-timeline-summary"] dt, [data-slot="incident-timeline-summary"] dd',
+    minWidth: 100,
   },
 ];
 
