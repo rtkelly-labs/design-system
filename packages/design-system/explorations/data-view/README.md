@@ -14,7 +14,7 @@ A working proposal for `Pagination`, `FilterBar` and the state `DataTable` share
 | `mix.ts` | which parts are loud on each kind of page, and the page written as code | docs |
 | `LoudPager.tsx` | the loud foot | the strong weight of `TablePager` |
 | `shape.ts` | a result drawn small: which chart a sort gets, which columns change along it, and how a stretch differs from the rest. Pure | `src/lib` |
-| `PagerChart.tsx` | draws a shape, and turns pages from it | `src/components` |
+| `PagerChart.tsx` | a shape as `Strips` from `../charts`, with a page as the thing that moves | `src/components` |
 | `Pager.tsx` | the quiet strip of pages, and the foot of a table | `Pagination`, and a new `TablePager` |
 | `DataView.tsx` | the state, and the parts that show it: `DataSearch`, `DataMenu`, `DataCount`, `DataRows`, `DataPager`. Each takes a `weight`, or follows the view | `src/components` |
 | `rows.ts`, `main.tsx` | the sample data and the page that explains it | stories |

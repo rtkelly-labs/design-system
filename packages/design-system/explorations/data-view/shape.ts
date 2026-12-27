@@ -1,3 +1,5 @@
+import { DAY, drift, median, percent, plain, ranks, sayDay, sayTime, stepFor } from '../charts/measure';
+import type { Drift } from '../charts/measure';
 import { describe } from './query';
 import type { Clause, Field, Row, Sort } from './query';
 
@@ -47,28 +49,8 @@ export interface Shape {
 
 /** More bars than this are too thin to see or to press. */
 const MOST_BINS = 72;
-const HOUR = 3_600_000;
-const DAY = 24 * HOUR;
-const shortDay = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-
-const dayAndTime = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
-
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
-const median = (values: number[]) => {
-  const list = [...values].sort((a, b) => a - b);
-  const mid = list.length >> 1;
-  return list.length % 2 ? list[mid]! : (list[mid - 1]! + list[mid]!) / 2;
-};
-const percent = (share: number) => `${Math.round(share * 100)}%`;
-export const sayOf = (field: Field) => (value: number) => (field.type === 'date' ? shortDay.format(value) : field.format?.(value) ?? String(Math.round(value * 100) / 100));
-
-/** A round step that cuts `span` into at most `most` pieces. */
-export function stepFor(span: number, most: number, { type, steps: own = [] }: Pick<Field, 'type' | 'steps'>): number {
-  const steps = type === 'date' ? [HOUR, 3 * HOUR, 6 * HOUR, 12 * HOUR, DAY, 7 * DAY, 28 * DAY, 91 * DAY, 364 * DAY] : own;
-  for (const step of steps) if (span / step <= most) return step;
-  const size = 10 ** Math.floor(Math.log10(span / most || 1));
-  return [1, 2, 5, 10].map((m) => m * size).find((step) => span / step <= most) ?? size * 10;
-}
+export const sayOf = (field: Field) => (value: number) => (field.type === 'date' ? sayDay(value) : field.format?.(value) ?? plain(value));
 
 /** Without a sort the rows arrive newest first. */
 export const orderOf = (sort: Sort | undefined, fields: readonly Field[]): Sort | undefined => {
@@ -128,9 +110,9 @@ export function shapeOf(rows: readonly Row[], { size, sort, fields, noun = 'rows
     const each = Math.ceil(count / 6);
     // A number is marked where it falls, between two bars. A date names the bar to its right, which when the newest come first ends at the mark.
     const named = (b: number) => (by.type === 'date' ? (down ? end - (b + 1) * step : start + b * step) : down ? end - b * step : start + b * step);
-    const name = by.type === 'date' && step < DAY ? (v: number) => dayAndTime.format(v) : say!;
+    const name = by.type === 'date' && step < DAY ? sayTime : say!;
     ticks = bins.map((b, i) => ({ x: b.x0, label: name(named(i)) })).filter((t, i) => i % each === 0 && t.x <= 0.94);
-    const unit = by.type !== 'date' ? `a ${say!(step)} step of ${by.label.toLowerCase()}` : step === DAY ? 'a day' : step < DAY ? `${step / HOUR} hour${step === HOUR ? '' : 's'}` : `${step / DAY} days`;
+    const unit = by.type !== 'date' ? `a ${say!(step)} step of ${by.label.toLowerCase()}` : step === DAY ? 'a day' : step < DAY ? `${step / (DAY / 24)} hour${step === DAY / 24 ? '' : 's'}` : `${step / DAY} days`;
     says = `Each bar is ${unit}, as tall as its number of ${noun}`;
     extent = (page) => [x(at((page - 1) * size)), x(at(page * size - 1))];
     // Several pages can share one bar, so the pointer finds the row at its place within it.
@@ -163,7 +145,7 @@ export function shapeOf(rows: readonly Row[], { size, sort, fields, noun = 'rows
 
   return {
     by: by?.label, across: spaced ? 'values' : 'pages', canSpace, bins, main, ticks, says, rowSays, extent, pageAt,
-    landmark: (page) => { const row = rows[(page - 1) * size]; return row && by?.type === 'date' ? dayAndTime.format(Number(row[by.key])) : rowSays((page - 1) * size); },
+    landmark: (page) => { const row = rows[(page - 1) * size]; return row && by?.type === 'date' ? sayTime(Number(row[by.key])) : rowSays((page - 1) * size); },
     binAt: (page) => Math.max(0, bins.findIndex((b) => (page - 1) * size >= b.from && (page - 1) * size < b.to)),
     lanes: lanes === 'none' ? [] : lanesOf(rows, bins, fields.filter((f) => f.key !== by?.key), lanes),
   };
@@ -195,47 +177,6 @@ function blocksOf(rows: readonly Row[], field: Field, slots: number) {
 
 /* ----------------------------------------------------------- what changes */
 
-/** Ranks from 1, with ties sharing their mean. */
-function ranks(values: number[]): number[] {
-  const order = values.map((v, i) => [v, i] as const).sort((a, b) => a[0] - b[0]);
-  const out = new Array<number>(values.length);
-  for (let i = 0; i < order.length;) {
-    let j = i;
-    while (j < order.length && order[j]![0] === order[i]![0]) j++;
-    for (let k = i; k < j; k++) out[order[k]![1]] = (i + 1 + j) / 2;
-    i = j;
-  }
-  return out;
-}
-
-/** The stretch of rows that is least like the rest, and by how many standard deviations. */
-export interface Drift { z: number; from: number; to: number }
-
-/** Tries every window of up to 24 equal parts, so it finds a short burst as well as a long drift. Shares are 1 and 0, and numbers are compared by rank. */
-export function drift(hits: readonly number[], kind: 'share' | 'number'): Drift {
-  const total = hits.length;
-  const groups = Math.min(24, Math.floor(total / 10));
-  const best: Drift = { z: 0, from: 0, to: total };
-  if (groups < 3) return best;
-  const list = kind === 'number' ? ranks([...hits]) : hits;
-  const sums = [0];
-  for (const value of list) sums.push(sums.at(-1)! + value);
-  const mean = sums[total]! / total;
-  // A handful of hits always sits in some window. Ten is the fewest that can be said to gather.
-  if (kind === 'share' && Math.min(sums[total]!, total - sums[total]!) < 10) return best;
-  const spread = kind === 'number' ? (total * (total + 1)) / 12 : mean * (1 - mean);
-  if (spread <= 0) return best;
-  const cut = (g: number) => Math.floor((g * total) / groups);
-  for (let a = 0; a < groups; a++) {
-    for (let b = a + 1; b <= groups; b++) {
-      const [from, to] = [cut(a), cut(b)];
-      if (to - from > total / 2) break;
-      const z = Math.abs((sums[to]! - sums[from]!) / (to - from) - mean) / Math.sqrt(spread * (1 / (to - from) - 1 / total));
-      if (z > best.z) Object.assign(best, { z, from, to });
-    }
-  }
-  return best;
-}
 /** Set high, because every window of every value of every column is tried. */
 const NOTABLE = 4.5;
 

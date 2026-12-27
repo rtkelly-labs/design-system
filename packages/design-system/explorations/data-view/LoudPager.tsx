@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon, Popover, Select, Spinner } from '../../src';
 import { cn } from '../../src/lib/recipe';
 import { GoTo, n, ofHowMany, pageForSize } from './Pager';
@@ -58,7 +58,7 @@ export function LoudFoot({ page, totalPages, hasNext, pageSize, count, noun, bus
   const last = known ? Math.min(shown * pageSize, (count as { rows: number }).rows) : shown * pageSize;
   if (count !== 'unknown' && count.rows === 0) return null;
   const figure = (
-    <div className="flex items-end gap-2 leading-none tabular-nums">
+    <div className="flex items-end gap-2 leading-none tabular-nums @2xl:min-w-(--figure)" style={known ? { '--figure': `${String(totalPages).length * 3 + 1 + (String(totalPages).length + 3) * 0.7}rem` } as CSSProperties : undefined}>
       {known && totalPages > 1 ? (
         <Popover
           title="Go to page" align="start"

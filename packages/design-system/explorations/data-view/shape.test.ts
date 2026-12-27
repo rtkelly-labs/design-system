@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { run } from './query';
 import { FIELDS, NOW, RUNS } from './rows';
-import { clausesFor, differences, drift, plainShape, shapeOf, stepFor } from './shape';
+import { drift, stepFor } from '../charts/measure';
+import { clausesFor, differences, plainShape, shapeOf } from './shape';
 import type { Asked } from './shape';
 
 const slow = run(RUNS, { clauses: [], sort: { field: 'duration', dir: 'desc' } }, FIELDS, NOW);
