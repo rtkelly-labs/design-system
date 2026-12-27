@@ -1,5 +1,5 @@
 /**
- * The typefaces: the sheet after the compendium's index, showing the faces the way a type
+ * The typefaces: the sheet after the compendium's contents, showing the faces the way a type
  * foundry's sheet does.
  *
  * At text size two faces are hard to tell apart, so this sets them large and side by side: the same
