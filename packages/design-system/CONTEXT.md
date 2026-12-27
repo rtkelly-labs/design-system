@@ -70,8 +70,8 @@ _Avoid_: palette name, colour name, raw colour
 An *ordered sequence* of Hues, of which a caller takes the first N, chosen so that any two
 members read as different from each other rather than as steps of one hierarchy. What a chart,
 a diagram or an ASCII panel addresses. Ordered because the guarantee has to survive
-truncation: dropping members must not create a collision among the ones that remain. `chart` is
-the Group; unlike every other Group it is a sequence and not a record.
+truncation: dropping members must not create a collision among the ones that remain. No Level
+declares one yet (#471). Unlike every Group, it would be a sequence and not a record.
 _Avoid_: chart palette, series colours, qualitative palette
 
 **Documentation figure**:
@@ -169,7 +169,8 @@ their luma by construction, so a luma test rates an entire palette as identical.
 **Pairwise separation**:
 Separation measured across *every* pair of a set rather than across pairs someone has judged
 adjacent, and re-measured at every length the set may be truncated to. What a Categorical
-scale needs and what no current Gate has the shape of.
+scale needs. `palette.test.ts` measures every pair of the ten Hues, but no Gate measures a set at
+its shorter lengths.
 
 **Composited contrast**:
 The ratio between a foreground and a background that is itself translucent over another
