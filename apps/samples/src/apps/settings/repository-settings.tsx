@@ -230,7 +230,7 @@ export default function RepositorySettings() {
             <SettingGroup title="Features" lede="Switch off what the team does not use.">
               {(titleId) => (
                 <Fieldset aria-labelledby={titleId}>
-                  <div className="-mt-3 flex flex-col">
+                  <div className="flex flex-col">
                     {FEATURES.map((f) => (
                       <SettingRow key={f.key} id={id(f.key)} label={f.label} helperText={f.help} checked={values[f.key]} onCheckedChange={(v) => set(f.key, v)} />
                     ))}
