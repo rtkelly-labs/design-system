@@ -12,7 +12,7 @@
  * stylesheet does not have.
  */
 
-import { Fragment, type ComponentProps, type ComponentType, type ReactNode } from 'react';
+import { type ComponentProps, type ComponentType, type ReactNode } from 'react';
 import { Button } from '../../design-system/src/components/Button';
 import { Checkbox } from '../../design-system/src/components/Checkbox';
 import { Input, TextArea } from '../../design-system/src/components/Input';
@@ -46,22 +46,28 @@ function ComparisonTable<P extends object>({ of: Component, comparison: c }: { o
   const inset = c.hug ? 'pl-1.5 pr-1' : 'pl-3';
   const track = c.hug ? 'minmax(max-content, 1fr)' : 'minmax(0, 1fr)';
   return (
-    <div className="grid" style={{ gridTemplateColumns: `auto repeat(${columns.length}, ${track})` }}>
-      <span />
-      {columns.map((column) => (
-        <span key={column} className={`type-label pb-2 text-content-secondary ${inset}`}>
-          {column}
-        </span>
-      ))}
+    // A table to a screen reader, a grid to the eye. Roles rather than `<table>`, which cannot give one column its
+    // content's width and share the rest equally.
+    <div role="table" className="grid" style={{ gridTemplateColumns: `auto repeat(${columns.length}, ${track})` }}>
+      <div role="row" className="contents">
+        <span role="cell" />
+        {columns.map((column) => (
+          <span key={column} role="columnheader" className={`type-label pb-2 text-content-secondary ${inset}`}>
+            {column}
+          </span>
+        ))}
+      </div>
       {Object.keys(c.rows).map((row) => (
-        <Fragment key={row}>
-          <span className="type-label border-t border-edge-default py-3 text-content-primary">{row}</span>
+        <div key={row} role="row" className="contents">
+          <span role="rowheader" className="type-label border-t border-edge-default py-3 text-content-primary">
+            {row}
+          </span>
           {columns.map((column) => (
-            <div key={column} className={`border-t border-edge-default py-2.5 ${inset}`}>
+            <div key={column} role="cell" className={`border-t border-edge-default py-2.5 ${inset}`}>
               <Component {...cellProps(c, row, column)} />
             </div>
           ))}
-        </Fragment>
+        </div>
       ))}
     </div>
   );
