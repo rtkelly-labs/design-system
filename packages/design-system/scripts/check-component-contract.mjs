@@ -64,7 +64,7 @@ const BUDGET = {
   recipe: 10,
   spread: 20,
   classCalc: 2,
-  slotReach: 4,
+  slotReach: 3,
 };
 
 const CLAUSE = {
