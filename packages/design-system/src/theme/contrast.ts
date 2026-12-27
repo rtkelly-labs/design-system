@@ -16,7 +16,8 @@
  */
 
 import type { Delta, DeltaGround, Emphasis, FilledIntent, Hue, Intent, Syntax, SyntaxHueRef, TextTone } from '../lib/theme';
-import type { LevelDefinition, ThemeLevel } from './levels';
+import type { LevelDefinition, ReaderColorSet, ThemeLevel } from './levels';
+import { readerLadder } from './preferences.ts';
 
 export interface Rgb {
   r: number;
@@ -657,9 +658,10 @@ export const RESTRAINT = {
   /** OKLab distance between any accent and any of success, warning, danger. */
   minimumAccentStatusDistance: 0.1,
   /**
-   * OKLab distance from `syntax.keyword` to a name (`function`, `type`), as seen
-   * with full colour vision and with either red-green deficiency. They stand
-   * side by side with nothing else to tell them apart; a string has its quotes.
+   * OKLab distance from `syntax.keyword` to a name (`function`, `type`). They
+   * stand side by side with nothing else to tell them apart; a string has its
+   * quotes. Measured with full colour vision: a reader without it has a set of
+   * their own, held by {@link auditReaderColors}.
    */
   minimumSyntaxDistance: 0.1,
   /** OKLab lightness spread across accents and intents on a dark Level. */
@@ -688,10 +690,18 @@ function oklab(hex: string): readonly [number, number, number] {
   ];
 }
 
-/** Red-green colour blindness, complete, over linear RGB (Machado, Oliveira and Fernandes, 2009). */
+/** How far apart two colours are, in OKLab. */
+function distance(a: string, b: string): number {
+  const x = oklab(a);
+  const y = oklab(b);
+  return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
+}
+
+/** Colour blindness, complete, over linear RGB (Machado, Oliveira and Fernandes, 2009). */
 const VISION = {
   protanopia: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
   deuteranopia: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]],
+  tritanopia: [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.3039]],
 } as const;
 
 /** The colour a reader with this vision sees, as hex. */
@@ -714,11 +724,6 @@ export function auditRestraint(
   levels: Readonly<Record<ThemeLevel, LevelDefinition>>,
 ): RestraintCheck[] {
   const out: RestraintCheck[] = [];
-  const distance = (a: string, b: string) => {
-    const x = oklab(a);
-    const y = oklab(b);
-    return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
-  };
   for (const level of Object.keys(levels) as ThemeLevel[]) {
     const def = levels[level];
     const base = def.surface.base;
@@ -758,11 +763,8 @@ export function auditRestraint(
 
     let closest = { d: Number.POSITIVE_INFINITY, pair: '' };
     for (const name of ['function', 'type'] as const) {
-      for (const vision of ['full colour vision', 'protanopia', 'deuteranopia'] as const) {
-        const see = (hex: string) => (vision === 'full colour vision' ? hex : simulateVision(hex, vision));
-        const d = distance(see(def.syntax.keyword), see(def.syntax[name]));
-        if (d < closest.d) closest = { d, pair: `syntax.keyword and syntax.${name}, with ${vision},` };
-      }
+      const d = distance(def.syntax.keyword, def.syntax[name]);
+      if (d < closest.d) closest = { d, pair: `syntax.keyword and syntax.${name}` };
     }
     out.push({
       level,
@@ -797,6 +799,70 @@ export function auditRestraint(
         detail: `surface.raised is ${step.toFixed(2)}:1 on surface.base (min ${RESTRAINT.minimumDarkElevationStep})`,
         passes: step >= RESTRAINT.minimumDarkElevationStep,
       });
+    }
+  }
+  return out;
+}
+
+/** The colour vision each hued reader set is for. `none` has no hue to measure. */
+const READER_VISIONS = {
+  'red-green': ['protanopia', 'deuteranopia'],
+  'blue-yellow': ['tritanopia'],
+} as const satisfies Partial<Record<ReaderColorSet, readonly (keyof typeof VISION)[]>>;
+
+/** The least distance a reader set may leave, as its reader sees it. Set just outside the shipped values. */
+export const READER_DISTANCE = {
+  /** Between any two of the five code colours, and from each to plain text. */
+  syntax: 0.08,
+  /** Between a diff's added and removed inks. */
+  delta: 0.2,
+} as const;
+
+export interface ReaderColorCheck {
+  readonly level: ThemeLevel;
+  readonly set: ReaderColorSet;
+  readonly what: 'syntax' | 'delta';
+  readonly detail: string;
+  readonly distance: number;
+  readonly passes: boolean;
+}
+
+/**
+ * Whether each reader set does its job: seen through the vision it is for, are
+ * its colours still different colours? The contrast floors are asked separately,
+ * by running {@link auditContrast} over {@link readerLadder}.
+ */
+export function auditReaderColors(
+  ladder: Readonly<Record<ThemeLevel, LevelDefinition>>,
+): ReaderColorCheck[] {
+  const out: ReaderColorCheck[] = [];
+  for (const set of Object.keys(READER_VISIONS) as (keyof typeof READER_VISIONS)[]) {
+    const levels = readerLadder(ladder, { colors: set });
+    for (const level of Object.keys(levels) as ThemeLevel[]) {
+      const def = levels[level];
+      const { keyword, string, constant, function: fn, type } = def.syntax;
+      const code = Object.entries({ keyword, string, constant, function: fn, type, 'plain text': def.text.primary });
+      const groups = {
+        syntax: code.flatMap(([a, x], i) => code.slice(i + 1).map(([b, y]) => [`${a} and ${b}`, x, y] as const)),
+        delta: [['added and removed', def.delta.added, def.delta.removed] as const],
+      };
+      for (const what of ['syntax', 'delta'] as const) {
+        let closest = { d: Number.POSITIVE_INFINITY, pair: '' };
+        for (const vision of READER_VISIONS[set]) {
+          for (const [pair, a, b] of groups[what]) {
+            const d = distance(simulateVision(a, vision), simulateVision(b, vision));
+            if (d < closest.d) closest = { d, pair: `${pair}, with ${vision},` };
+          }
+        }
+        out.push({
+          level,
+          set,
+          what,
+          distance: closest.d,
+          detail: `${closest.pair} are ${closest.d.toFixed(3)} apart (min ${READER_DISTANCE[what]})`,
+          passes: closest.d >= READER_DISTANCE[what],
+        });
+      }
     }
   }
   return out;

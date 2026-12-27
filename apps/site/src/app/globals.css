@@ -37,3 +37,8 @@
   --shiki-token-deleted: var(--ds-delta-removed);
   --shiki-token-changed: var(--ds-intent-warning);
 }
+
+/* Without colour, weight does it, as the system does for its own code (ADR 0018). */
+[data-a11y-colors='none'] :is(.docs-codeblock, [data-slot='inline-code']) [style*='token-keyword'] {
+  font-weight: 700;
+}

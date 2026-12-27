@@ -571,13 +571,13 @@
       "$value": "{palette.green}"
     },
     "constant": {
-      "$value": "{palette.magenta}"
+      "$value": "{palette.orange}"
     },
     "function": {
-      "$value": "{palette.bright.cyan}"
+      "$value": "{palette.blue}"
     },
     "type": {
-      "$value": "{palette.yellow}"
+      "$value": "{palette.pink}"
     },
     "comment": {
       "$value": {

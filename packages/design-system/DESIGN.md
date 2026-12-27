@@ -142,6 +142,15 @@ The aliases are the same on every Level. `intent.info` is `accent.primary`, `del
 `intent.success` and `delta.removed` is `intent.danger`. No accent shares a colour with
 `intent.success`, `intent.warning` or `intent.danger`, so an accent never reads as a status.
 
+### Reader colours — a choice, never the default
+
+The colours above are the standard ones, chosen for how they read. A reader who cannot tell
+some of them apart picks a set in the page's settings: `red-green`, `blue-yellow` or `none`.
+A set changes code and diffs, where colour does the telling apart, and with any set on, chart
+lines take dashes. Statuses stay as they are, because each has a word and a shape. Do not tone
+down a standard colour for a reader who has a set. See
+[ADR 0018](./docs/adr/0018-accessibility-is-the-readers-choice.md).
+
 ### Hues — what a Target addresses when it has no notion of jobs
 
 A terminal has sixteen positions named by colour and no concept of a keyword. So a Hue
@@ -434,9 +443,9 @@ whole frames because a fractional frame lands a render mid-transition. See
 **The contrast floor is Medium-keyed too**, which is the part most easily got wrong: colour
 values do not vary by Medium, but the floors they must clear do. `pnpm check:contrast` defaults
 to the web floors; `--medium=video` and `--medium=graphic` enforce the stricter 7:1 frame floors
-and report **58 of 386 pairs below minimum**. That is deliberate, not a regression — no video or
+and report **61 of 386 pairs below minimum**. That is deliberate, not a regression — no video or
 graphic artifact is emitted yet, and only the `web` run gates CI. If palette values ever move,
-those 58 are the number that moves first.
+those 61 are the number that moves first.
 
 ## 8. Motion
 

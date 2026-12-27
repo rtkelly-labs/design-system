@@ -93,6 +93,10 @@ export * from './components/ThemeProvider';
 // Server-safe: a root layout calls `getThemeInitScript`, and that layout is a
 // server component under the Next App Router. See the module's header.
 export * from './components/themeInitScript';
+export * from './components/a11yInitScript';
+export * from './components/A11yProvider';
+export { A11yMenu, A11ySettings } from './components/A11ySettings';
+export type { A11yMenuProps, A11ySettingsProps } from './components/A11ySettings';
 export * from './components/NoteBlock';
 export * from './components/TLDR';
 // Named rather than `export *`: `Input.tsx` also exports the field recipe

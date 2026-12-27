@@ -1,0 +1,52 @@
+---
+status: accepted
+---
+
+# Accessibility is strong, and it is the reader's choice
+
+Carries out decision D9, first built in the closed #392. Amends
+[`0004`](./0004-two-axes-level-and-medium.md), which says a token varies by Level or by Medium.
+
+## Context
+
+The code colours were once toned down so that one set would serve every reader. That set served
+nobody well: it lost the hues that made code pleasant to read, and still put two of its colours 0.03
+apart for a reader who cannot see red. Red-green is also not the only kind of colour blindness. A
+set solved for red-green, blue-yellow and full colour vision together is worse for each than a set
+solved for one.
+
+## Decision
+
+**The standard design is drawn for how it reads and feels. A reader who needs something else
+chooses it in the page's settings, and each choice is designed and measured like a theme.**
+
+| Setting | Choices | What it changes |
+|---|---|---|
+| Colours | Standard, Red-green, Blue-yellow, No colour | code, diffs, and dashes on chart lines |
+| Contrast | System, Standard, More | lines and small text step up |
+| Motion | System, Full, Reduced | what `motion-reduce:` already answers, and motion drawn by a script |
+| Links | Standard, Underlined | links in running text |
+
+1. **By default nothing is on.** A setting is a `data-a11y-*` attribute on the document, present
+   only while it is chosen. The one thing followed without asking is the system's own request for
+   less motion or more contrast, because there the reader has already asked.
+2. **Some things are never a setting.** Text meets the contrast floor, everything works from a
+   keyboard and a screen reader, and colour is never the only sign of a state. A colour set is
+   never the reason a page passes WCAG 1.4.1.
+3. **A setting overrides the active Level; it is not a Level.** There is no
+   `midnight-high-contrast`. Inks are named by Hue in `READER_COLORS`, so a set cannot use a colour
+   its Level does not have. Only the two diff tints are colours of their own.
+4. **With no colour, weight and slant do it.** Keywords are bold and types italic. No choice of hue
+   can help that reader.
+5. **`check:contrast` measures every combination** against the floors a Level clears, and each
+   colour set through a simulation of the vision it is for.
+6. **The settings are offered wherever there is an `A11yProvider`.** `IndexShell` and `DocsHeader`
+   show them with nothing to pass. Elsewhere, place an `A11yMenu`.
+
+## Consequences
+
+- The standard code colours are violet, green, orange, blue and pink on both Levels.
+- Statuses do not change with the colour setting, because each has a word and a shape.
+- Choices are kept on the device. `A11yProvider` takes a `storage` to keep them with an account.
+- The sets are measured against simulations. They need trying by readers with each kind of colour
+  blindness before 1.0.

@@ -11,8 +11,10 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**Readers have accessibility settings.** Colours (Red-green, Blue-yellow, No colour), contrast, motion and links. Wrap the application in `<A11yProvider>` inside `ThemeProvider`, and add `getA11yInitScript()` to the script in the head. `IndexShell` and `DocsHeader` then show the settings; in a header of your own, place `<A11yMenu />`. `motion-reduce:` now follows the setting too. A script that reads `prefers-reduced-motion` itself does not. The standard code colours change with it, to violet, green, orange, blue and pink. See ADR 0018.
+
 **Icons are Material Symbols, Sharp, at weight 400**, and `lucide-react` is no longer a dependency. Square corners and slimmer lines, one meaning for each icon. What to do:
-- If you import from `lucide-react` and relied on this package to install it, install it yourself, or use the icons exported here: `CloseIcon`, `CheckIcon`, `SearchIcon` and 85 more. An application loads the ones it uses.
+- If you import from `lucide-react` and relied on this package to install it, install it yourself, or use the icons exported here: `CloseIcon`, `CheckIcon`, `SearchIcon` and 86 more. An application loads the ones it uses.
 - An icon takes `size` (`sm` to `2xl`) or follows the text it is in. It hides itself from assistive technology unless it is given a `label`.
 - `Checkbox` is ticked with a tick, not an `X`, and a chosen `Select` option has a tick, not `>`. A test that looks for those characters looks for `[data-slot="icon"]`.
 - `Toast` draws a triangle for a warning and a circle for danger, as `NoteBlock` does. They were the other way round.

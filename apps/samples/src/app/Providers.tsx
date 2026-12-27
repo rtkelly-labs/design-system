@@ -1,13 +1,15 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { ThemeProvider, ToastProvider } from '@rtkelly-labs/design-system';
+import { A11yProvider, ThemeProvider, ToastProvider } from '@rtkelly-labs/design-system';
 
-/** The level and the toast queue: the two providers the samples rely on. */
+/** The level, the reader's accessibility settings and the toast queue: the providers the samples rely on. */
 export function Providers({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider defaultLevel="midnight">
-      <ToastProvider>{children}</ToastProvider>
+      <A11yProvider>
+        <ToastProvider>{children}</ToastProvider>
+      </A11yProvider>
     </ThemeProvider>
   );
 }

@@ -565,19 +565,19 @@
     "$type": "color",
     "$description": "Source code, by what each token is. Aliased onto Hues by the declared `syntaxHue` map; independent of the accents and intents.",
     "keyword": {
-      "$value": "{palette.bright.violet}"
+      "$value": "{palette.violet}"
     },
     "string": {
       "$value": "{palette.green}"
     },
     "constant": {
-      "$value": "{palette.magenta}"
+      "$value": "{palette.orange}"
     },
     "function": {
       "$value": "{palette.blue}"
     },
     "type": {
-      "$value": "{palette.cyan}"
+      "$value": "{palette.pink}"
     },
     "comment": {
       "$value": {

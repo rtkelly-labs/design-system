@@ -19,6 +19,8 @@ import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, IndexIcon, SlidersIcon } from
 import { accentFillClass } from '../lib/accentClasses';
 import { cn, recipe } from '../lib/recipe';
 import { shapeClass } from '../lib/shape';
+import { A11Y_PANEL, A11ySettings, a11yChanged, describeA11y } from './A11ySettings';
+import { useOptionalA11y } from './A11yProvider';
 import { SiteLink } from './LinkProvider';
 import { Menu, MenuRadioGroup, MenuRadioItem } from './Menu';
 import { Popover } from './Popover';
@@ -562,6 +564,7 @@ const chosen = ({ choices, value }: IndexShellSetting) => choices.find((choice) 
 
 function FooterBar({ settings, facts, open, accent }: FooterProps & { open: boolean; accent: IndexShellAccent }) {
   const styles = foot({ open, accent });
+  const a11y = useOptionalA11y();
   return (
     <div data-slot="index-shell-bar" className={styles.bar()}>
       {settings.map((setting) => (
@@ -583,6 +586,22 @@ function FooterBar({ settings, facts, open, accent }: FooterProps & { open: bool
           </MenuRadioGroup>
         </Menu>
       ))}
+      {a11y && (
+        <Popover
+          side="top"
+          title="Accessibility"
+          className={A11Y_PANEL}
+          trigger={(
+            <button type="button" className={styles.segment({ class: styles.opens() })}>
+              Accessibility
+              {' '}
+              <strong>{describeA11y(a11y.state)}</strong>
+            </button>
+          )}
+        >
+          <A11ySettings />
+        </Popover>
+      )}
       {facts.map((fact, at) => {
         const far = at === 0 && 'ml-auto';
         const shown = (
@@ -614,18 +633,20 @@ function FooterBar({ settings, facts, open, accent }: FooterProps & { open: bool
 
 function FooterCorner({ settings, facts, always }: FooterProps & { always: boolean }) {
   const styles = foot({ always });
+  const a11y = useOptionalA11y();
   const urgent = facts.filter((fact) => fact.intent === 'danger' || fact.intent === 'warning');
   return (
     <Popover
       side="top"
       title="Options"
+      className={a11y && A11Y_PANEL}
       trigger={(
         <button type="button" data-slot="index-shell-options" className={styles.corner()}>
           <span className={styles.square()}><SlidersIcon size="md" /></span>
           <span className={styles.summary()}>
             <span>
               <span className={cn(settings.length > 0 && 'sr-only')}>Options </span>
-              {settings.map(chosen).join(', ')}
+              {[...settings.map(chosen), ...(a11y && a11yChanged(a11y.state) ? [describeA11y(a11y.state)] : [])].join(', ')}
             </span>
             {urgent.map((fact) => (
               <span key={fact.label} className={cn('px-1.5 text-sm font-bold', accentFillClass(fact.intent))}>{fact.value}</span>
@@ -638,8 +659,14 @@ function FooterCorner({ settings, facts, always }: FooterProps & { always: boole
         {settings.map((setting) => (
           <SegmentedControl key={setting.label} {...setting} className="flex-wrap justify-between text-base" />
         ))}
+        {a11y && (
+          <section aria-label="Accessibility" className={cn(settings.length > 0 && 'border-t-2 border-edge-subtle pt-4')}>
+            <h4 className="m-0 mb-4 text-base font-bold">Accessibility</h4>
+            <A11ySettings />
+          </section>
+        )}
         {facts.length > 0 && (
-          <dl className={cn('m-0 grid gap-3', settings.length > 0 && 'border-t-2 border-edge-subtle pt-4')}>
+          <dl className={cn('m-0 grid gap-3', (settings.length > 0 || a11y) && 'border-t-2 border-edge-subtle pt-4')}>
             {facts.map((fact) => (
               <div key={fact.label} className={styles.row()}>
                 <dt className="text-content-secondary">{fact.label}</dt>
@@ -742,7 +769,8 @@ function Preview({ item, at, onStep }: PreviewProps) {
  *
  * `settings` and `facts` are given once. With a wide screen and a mouse they
  * are a status bar; by touch, or with `footer="corner"`, one control in the
- * bottom left opens them all.
+ * bottom left opens them all. Under an `A11yProvider` the reader's
+ * accessibility settings are there too, with nothing to pass.
  *
  * ## A section is stepped into
  *
@@ -942,7 +970,8 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
       ? { ...group, items: group.items.filter((item) => matched.has(item.id) || innerOf(item).some((one) => matched.has(one.item.id))) }
       : group))
     .filter((group) => group.items.length > 0 || group.panel?.hasContent);
-  const hasFooter = settings.length + facts.length > 0;
+  const hasA11y = useOptionalA11y() !== undefined;
+  const hasFooter = hasA11y || settings.length + facts.length > 0;
 
   const foundState = (item: ShellPanelItem) => {
     if (!searching) return undefined;
