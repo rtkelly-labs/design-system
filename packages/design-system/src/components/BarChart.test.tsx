@@ -70,6 +70,18 @@ describe('BarChart', () => {
     expect(box(horizontal[0], 'x')).toBeCloseTo(box(horizontal[1], 'x') + box(horizontal[1], 'width'));
   });
 
+  it('keeps negative bars on their own side when there is hardly room to draw', () => {
+    const data = [{ label: 'up', value: 10 }, { label: 'down', value: -10 }];
+    for (const size of [{ height: 80 }, { orientation: 'horizontal', width: 170 }] as const) {
+      const [up, down] = render(<BarChart data={data} {...size} />).container.querySelectorAll('rect.visx-bar');
+      const horizontal = 'width' in size;
+      const at = (bar: Element) => Number(bar.getAttribute(horizontal ? 'x' : 'y'));
+      expect(Number(down.getAttribute(horizontal ? 'width' : 'height'))).toBeGreaterThan(0);
+      if (horizontal) expect(at(down)).toBeLessThan(at(up));
+      else expect(at(down)).toBeGreaterThan(at(up));
+    }
+  });
+
   it('scales a chart whose values are all negative, or all zero', () => {
     const heights = (values: number[]) =>
       [...render(<BarChart data={values.map((value, i) => ({ label: `c${i}`, value }))} />).container.querySelectorAll('rect.visx-bar')]
