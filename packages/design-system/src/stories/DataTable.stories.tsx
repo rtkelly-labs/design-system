@@ -251,9 +251,9 @@ export const CompoundTable: Story = {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>[ CLUSTER ]</TableHead>
-          <TableHead>[ HEALTH ]</TableHead>
-          <TableHead>[ LATENCY ]</TableHead>
+          <TableHead>Cluster</TableHead>
+          <TableHead>Health</TableHead>
+          <TableHead>Latency</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
