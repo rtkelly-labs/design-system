@@ -230,11 +230,10 @@ rendering and is never byte-compared. Every cell carries `data-component`, `data
   declared height or more than `SLACK_MM` shorter, so the declarations cannot lie.
 - **Ids.** `useId` ids depend on tree position, so each plate is rendered as its own root with its
   component as `identifierPrefix`; otherwise adding a plate renumbers every later id.
-- **State matrix.** `compendium.states.tsx` holds a typed list of forced props per control (Button,
-  Badge, Checkbox, Switch, Input, Select, RadioGroup), typed `Partial<ComponentProps>` so a prop the
-  component lacks is a compile error; a test proves each forced state changes the markup, so none is
-  invented. Cells are `data-state="forced-<id>"`. `:hover`, `:focus`, `:active` cannot be forced in a
-  static document and are not faked.
+- **Control tables.** `compendium.states.tsx` shows each control (Button, Checkbox, Switch, Input, Select,
+  RadioGroup) as one table, its kinds against its states, typed `Partial<Props>` so a prop the component
+  lacks is a compile error; a test proves no two cells look the same, so none is invented. `:hover`,
+  `:focus` and `:active` cannot be shown in a static document and are not faked.
 - **Backlog, with reasons.** `compendium.backlog.ts` is a record of typed reasons and a pinned ceiling.
   What remains: six overlays (below) and five components taller than a sheet even for one rung.
 - **Overlays (Modal, Drawer, AlertDialog, Popover, Menu, Tooltip, Toast).** All but Toast take `open`,
@@ -251,7 +250,7 @@ rendering and is never byte-compared. Every cell carries `data-component`, `data
 - **What a plate neutralises.** Viewport units (`min-h-screen` etc.) and `print:hidden` inside a cell,
   because a plate shows the screen rendering at content height, printed at 0.65 scale (`PLATE_ZOOM`; 0.6 is about two sheets fewer, at 4pt captions). A `side` plate puts its
   rungs next to each other, a `stack` plate one above the other (use it for anything wider than half a sheet, such as
-  the `Divider` rule); `COLUMNS` in `compendium.tsx` packs small controls four cells to a row; `FIT` trims a page
+  the `Divider` rule); `FIT` trims a page
   template's own page padding. Declared heights are mechanical: after any change that moves a plate's height, set each
   `height` to its measured mm rounded up plus one, then re-run the print test.
 
