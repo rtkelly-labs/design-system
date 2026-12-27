@@ -122,15 +122,16 @@ export function Surface({
               className={cn(
                 'flex',
                 type,
-                current && 'bg-surface-raised',
+                // The sheet is the lightest surface on paper, so the line you are on is the page's own colour.
+                current && 'bg-surface-base',
                 !writing && row.sign === 'added' && 'bg-delta-ground-added',
                 !writing && row.sign === 'removed' && 'bg-delta-ground-removed',
               )}
             >
               <span
                 className={cn(
-                  'sticky left-0 z-raised flex w-18 shrink-0 justify-end bg-surface-base pr-4 text-content-muted tabular-nums select-none',
-                  current && 'bg-surface-raised text-content-primary',
+                  'sticky left-0 z-raised flex w-18 shrink-0 justify-end bg-code-ground pr-4 text-content-muted tabular-nums select-none',
+                  current && 'bg-surface-base text-content-primary',
                 )}
               >
                 <span
