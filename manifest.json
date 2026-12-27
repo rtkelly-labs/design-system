@@ -1,0 +1,13 @@
+{
+  "pr": "618",
+  "head": "4eac6d6332f413178dbcf74c48cb50fd06c8b148",
+  "base": "7fb3e202997e773cc82522a031a0460922a578c1",
+  "baseRef": "rtkelly13/overlay-close-assertions",
+  "status": "rendered",
+  "total": 286,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
