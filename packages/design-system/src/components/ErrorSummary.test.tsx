@@ -1,6 +1,7 @@
 import { createEvent, fireEvent, render, screen, within } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import type { CSSProperties } from 'react';
 import { describe, expect, it } from 'vitest';
 import { Checkbox } from './Checkbox';
 import { ErrorSummary } from './ErrorSummary';
@@ -36,6 +37,18 @@ describe('ErrorSummary', () => {
       const { container } = render(<ErrorSummary errors={[]} />);
 
       expect(container.innerHTML).toBe('');
+    });
+
+    it('draws its focus ring as a thicker danger edge, in a colour a caller can change', () => {
+      render(<ErrorSummary errors={ERRORS} style={{ '--ds-focus-color': 'black' } as CSSProperties} />);
+
+      const classes = summary().className.split(/\s+/);
+      expect(classes).toContain('[--ds-focus-color:var(--ds-intent-danger)]');
+      // Only while the box itself is focused, so a link inside keeps the usual gap.
+      expect(classes).toContain('focus-visible:[--ds-focus-offset:0px]');
+      expect(summary().style.getPropertyValue('--ds-focus-color')).toBe('black');
+      const css = readFileSync(path.resolve(process.cwd(), 'src/styles.css'), 'utf8');
+      expect(css).toContain('solid var(--ds-focus-color, var(--ds-accent-primary))');
     });
 
     it('is a region named by its heading', () => {
