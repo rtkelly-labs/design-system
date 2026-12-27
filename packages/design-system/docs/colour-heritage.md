@@ -163,7 +163,7 @@ grounds, and they are not decoration — each answers a different question:
 |---|---|
 | `surface.base` | the page itself |
 | `surface.raised` | panels, cards, menus — anything above the page |
-| `surface.sunken` | wells, code blocks, inputs — anything recessed into it |
+| `surface.sunken` | wells, inputs — anything recessed into it |
 | `surface.overlay` | the scrim behind a modal; the only value with alpha |
 
 Three opaque grounds plus a scrim is the convention, and this system already had it. What it did

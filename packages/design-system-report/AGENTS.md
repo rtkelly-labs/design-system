@@ -197,6 +197,10 @@ rung per sheet when a pair is too tall). The self-contained HTML is the golden a
 rendering and is never byte-compared. Every cell carries `data-component`, `data-state` and
 `data-rung`, so a text diff localises to one component.
 
+- **The sheet after the contents is the typefaces, `compendium.faces.tsx`**: large and side by side, with the pairs that get
+  mistaken for each other and the weights. (Type roles have a plate of their own, `TypeSpecimen`.) Faces are set through
+  their `--ds-font-*` settings, and `compendium.test.ts` fails when a printed name is not the one the theme draws, or a
+  face is missing.
 - **Generated from the stories, not retyped.** `compendium.registry.tsx` names story exports and
   renders them (meta args, `render`, decorators); a deleted story throws. Hand-written states exist
   only where no story does (Table). The report imports the design
@@ -218,7 +222,7 @@ rendering and is never byte-compared. Every cell carries `data-component`, `data
   `clipped` check sees it); transparent text next to other painted content is not flagged (a pending
   Button hides its label on purpose); icon-font glyphs are checked by pixels only.
 - **Pagination is a function of the registry.** Each plate declares a `height` in mm
-  (`compendium.layout.ts`). The contents is sheet 1, the A to Z index comes last, and between them
+  (`compendium.layout.ts`). The contents is sheet 1, the typefaces sheet 2, the A to Z index comes last, and between them
   whole plates are packed best-fit decreasing, one group at a time: a group may start on the sheet the
   last one ended on and reaches no further back, so it has a page the contents can name. Both rungs of a
   plate stay on one sheet; only a plate too tall for that splits. The contents, the footer, the index and
