@@ -147,6 +147,109 @@ describe('SlideDeck — chrome', () => {
   });
 });
 
+describe('SlideDeck — keys a focused control keeps', () => {
+  /** Press `key` on `html`, inside a slide. Says whether the deck moved, and whether it took the key. */
+  const press = (html: string, key: string) => {
+    const onSlideChange = vi.fn();
+    render(
+      <SlideDeck onSlideChange={onSlideChange}>
+        <div data-testid="slide" />
+        <div>BETA</div>
+      </SlideDeck>,
+    );
+    screen.getByTestId('slide').innerHTML = html;
+    const control = screen.getByTestId('slide').firstElementChild as HTMLElement;
+    // `fireEvent` returns false when the default action was prevented.
+    const taken = !fireEvent.keyDown(control, { key });
+    return { moved: onSlideChange.mock.calls.length > 0, taken };
+  };
+
+  it.each([
+    ['Space', ' ', '<button>Run</button>'],
+    ['Space', ' ', '<a href="#x">Read</a>'],
+    ['Space', ' ', '<summary>More</summary>'],
+    ['Space', ' ', '<input type="button" value="Run">'],
+    ['Space', ' ', '<span role="button" tabindex="0">Run</span>'],
+    ['Space', ' ', '<pre tabindex="0">code</pre>'],
+    ['→', 'ArrowRight', '<pre tabindex="0">code</pre>'],
+    ['→', 'ArrowRight', '<button role="tab">Tab</button>'],
+    ['→', 'ArrowRight', '<span role="slider" tabindex="0"></span>'],
+    ['→', 'ArrowRight', '<div role="menuitem" tabindex="-1">Item</div>'],
+  ])('leaves %s to it (%#)', (_name, key, html) => {
+    expect(press(html, key)).toEqual({ moved: false, taken: false });
+  });
+
+  it.each([
+    ['a button', '<button>Run</button>'],
+    ['a link', '<a href="#x">Read</a>'],
+    ['a container focused by script', '<div tabindex="-1">Body</div>'],
+  ])('still pages on → from %s', (_name, html) => {
+    expect(press(html, 'ArrowRight')).toEqual({ moved: true, taken: true });
+  });
+
+  it('leaves Space to its own Prev button, which it used to answer with the next slide', () => {
+    const onSlideChange = vi.fn();
+    deck({ slide: 1, onSlideChange });
+    expect(fireEvent.keyDown(screen.getByRole('button', { name: /Prev/ }), { key: ' ' })).toBe(true);
+    expect(onSlideChange).not.toHaveBeenCalled();
+  });
+
+  it('still pages on Space with nothing focused, and stops the page scrolling', () => {
+    deck();
+    expect(fireEvent.keyDown(document.body, { key: ' ' })).toBe(false);
+    expect(shown()).toBe('BETA');
+  });
+
+  it('leaves N to a widget that may search by letter', () => {
+    deckWithNotes();
+    const widget = document.createElement('div');
+    widget.setAttribute('role', 'listbox');
+    widget.tabIndex = 0;
+    screen.getByText('First').append(widget);
+    fireEvent.keyDown(widget, { key: 'n' });
+    expect(screen.queryByText(/Notes for the first slide/)).toBeNull();
+  });
+});
+
+describe('SlideDeck — announcing the slide', () => {
+  const status = () => screen.getByRole('status').textContent;
+
+  it('is silent until the deck moves, then says where it is and the title', () => {
+    deckWithNotes();
+    expect(status()).toBe('');
+    fireEvent.click(screen.getByText(/Next/));
+    expect(status()).toBe('Slide 2 of 3: TWO');
+    fireEvent.keyDown(document.body, { key: 'ArrowLeft' });
+    expect(status()).toBe('Slide 1 of 3: ONE');
+  });
+
+  it('gives the position alone when a slide has no title', () => {
+    deck();
+    fireEvent.click(screen.getByText(/Next/));
+    expect(status()).toBe('Slide 2 of 3');
+  });
+
+  it('is quiet while autoplay moves the deck, and speaks once it is paused', () => {
+    vi.useFakeTimers();
+    try {
+      deck({ autoPlayInterval: 1000 });
+      fireEvent.click(screen.getByRole('button', { name: 'Start autoplay' }));
+      act(() => vi.advanceTimersByTime(1000));
+      expect(shown()).toBe('BETA');
+      expect(status()).toBe('');
+      fireEvent.click(screen.getByRole('button', { name: 'Pause autoplay' }));
+      expect(status()).toBe('Slide 2 of 3');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('has no status when the page owns the navigation', () => {
+    deck({ chrome: false });
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+});
+
 describe('SlideDeck — edges', () => {
   it('survives an empty deck', () => {
     // Previously `prevSlide` sent the index to -1 here, which indexed nothing.
