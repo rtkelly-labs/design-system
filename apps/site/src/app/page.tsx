@@ -25,7 +25,7 @@ export default function Home() {
                 <Button href="/docs/installation" variant="primary" weight="strong" size="lg">
                   Get started
                 </Button>
-                <Button href="/docs/components" variant="inverse" size="lg">
+                <Button href="/docs/components" variant="secondary" size="lg">
                   Browse components
                 </Button>
               </>

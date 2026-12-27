@@ -202,7 +202,6 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
         subtitle={subtitle}
         // A marketing page is bold by design: the root declares strong, so both actions keep the
         // press shadow and the terminal lifts.
-        framed={false}
         actions={
           <>
             <Button variant="tertiary" weight="strong" size="lg">

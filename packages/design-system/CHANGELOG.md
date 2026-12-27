@@ -19,6 +19,10 @@ in [`docs/adr/`](./docs/adr/).
 - A status has an icon and not a character: `CheckIcon` for done, `FailedIcon` for failed, `HandIcon` for waiting on a person, `WarningIcon` for a warning. A test that looks for `✓`, `✕` or `!` looks for the word.
 - New: `drawIcon` draws an icon Material does not have, and `iconProblems` says what in it does not match ([`DESIGN.md` §6](./DESIGN.md)).
 
+**A page title stands on a 2px line, not in a double-ruled box.** `PageTitle`, `Hero` and the `h1` of `Prose`. For the box, pass `framed`; `framed={false}` can go.
+
+**The lines of `SiteHeader` and `SiteFooter` are 2px**, not 4px. Nothing to do.
+
 **`IndexShell` shows one colour at a time.** Open, its close mark is no longer filled and its search field has no outline: one line under the row takes the colour of the group you are in while you type, and is the page's own line otherwise. Every focus ring in the index is in its group's colour.
 
 **`IndexShell`'s index takes its form from its data.** Nothing to do unless you test it. New, on any entry and at any depth, in `groups` and in a `ShellPanel`:

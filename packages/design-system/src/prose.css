@@ -151,7 +151,7 @@ html {
 
    What stays in CSS is the part the styling-lives-in-TSX rule already sanctions:
    variables. `prose-ladder` maps the plugin's `--tw-prose-*` knobs onto this
-   system's role tokens. The brutalist deltas — the double rule under an h1, the
+   system's role tokens. Its own marks — the line under an h1, the
    uppercase display headings, the ruled tables — are `prose-h1:` / `prose-table:`
    modifiers on the element, in `Prose.tsx`.
 

@@ -25,7 +25,7 @@ export interface HeroProps
    * sample. Give it its own width; the hero does not constrain it.
    */
   children?: ReactNode;
-  /** Draw the title in its double-ruled box. `true` by default; `false` when the hero's media leads. */
+  /** Draw the title in a double-ruled box and not over a line, where the headline is the page's one heavy object. */
   framed?: boolean;
   /** Where the headline and actions sit — `center` (the default) or `start`. */
   align?: SectionAlign;
@@ -69,7 +69,7 @@ const hero = recipe({
  * ```
  */
 export const Hero = forwardRef<HTMLElement, HeroProps>(function Hero(
-  { title, subtitle, eyebrow, actions, children, framed = true, align = 'center', className, ...props },
+  { title, subtitle, eyebrow, actions, children, framed = false, align = 'center', className, ...props },
   ref,
 ) {
   const styles = hero({ align });
