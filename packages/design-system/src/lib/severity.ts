@@ -40,3 +40,7 @@ export function severityAccent(severity: string): AccentToken {
   return SEVERITY_ACCENTS[severity as Severity] ?? 'quiet';
 }
 
+/** The word shown and spoken for a severity: `warn` is "Warn". */
+export function severityLabel(severity: Severity): string {
+  return severity.charAt(0).toUpperCase() + severity.slice(1);
+}

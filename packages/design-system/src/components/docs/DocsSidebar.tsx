@@ -1,9 +1,10 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useContext, useMemo, useState } from 'react';
 import { ChevronRightIcon } from '../../icons';
 import { DocsLink } from './DocsLinkProvider';
 import { cn } from '../../lib/recipe';
+import { SidebarSectionsContext, type SectionOverrides } from './sidebarSections';
 
 export interface DocsNavNode {
   label: string;
@@ -46,11 +47,12 @@ export function DocsSidebar({
   onNavigate,
   className = '',
 }: DocsSidebarProps) {
-  const [overrides, setOverrides] = useState<Record<string, boolean>>({});
+  const own = useState<SectionOverrides>({});
+  const [overrides, setOverrides] = useContext(SidebarSectionsContext) ?? own;
 
   const toggle = useCallback((key: string, next: boolean) => {
     setOverrides((prev) => ({ ...prev, [key]: next }));
-  }, []);
+  }, [setOverrides]);
 
   return (
     <nav data-slot="docs-sidebar" className={cn('not-prose print:hidden', className)} aria-label="Documentation">

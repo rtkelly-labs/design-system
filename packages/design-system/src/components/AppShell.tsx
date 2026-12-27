@@ -1,9 +1,10 @@
 'use client';
 
-import { createContext, forwardRef, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { createContext, forwardRef, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ElementType, HTMLAttributes, ReactNode } from 'react';
 import { MenuIcon } from '../icons';
 import { useControllableState } from '../hooks/useControllableState';
+import { useWideViewport } from '../hooks/useWideViewport';
 import { recipe } from '../lib/recipe';
 import { shapeClass } from '../lib/shape';
 import { Button } from './Button';
@@ -11,34 +12,6 @@ import { Drawer } from './Drawer';
 import { PortalTypeSetContext } from './portalTheme';
 import { TYPE_SET_ATTRIBUTE } from '../theme/type';
 import type { TypeSet } from '../theme/type';
-
-// The width at which the sidebar stops being off-canvas and stays on the page.
-// Tailwind's `lg` step, written as the same query so the CSS that shows the
-// persistent sidebar and the script that suppresses the drawer agree on one
-// number — a gap between them would leave a band of widths with both, or
-// neither.
-const WIDE_QUERY = '(min-width: 64rem)';
-
-function canMatchMedia(): boolean {
-  return typeof window !== 'undefined' && typeof window.matchMedia === 'function';
-}
-
-function subscribeToWidth(onChange: () => void): () => void {
-  if (!canMatchMedia()) return () => {};
-  const query = window.matchMedia(WIDE_QUERY);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
-}
-
-function isWide(): boolean {
-  return canMatchMedia() && window.matchMedia(WIDE_QUERY).matches;
-}
-
-// The server renders narrow: the persistent sidebar is shown by CSS alone, so
-// the only thing a narrow first paint decides is that no drawer is open yet.
-function isWideOnServer(): boolean {
-  return false;
-}
 
 interface AppShellContextValue {
   /** Whether `AppShell` was given a sidebar, so the topbar knows to offer a toggle. */
@@ -146,7 +119,7 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
 ) {
   const styles = shell();
   const [open, setSidebarOpen] = useControllableState(sidebarOpen, defaultSidebarOpen, onSidebarOpenChange);
-  const wide = useSyncExternalStore(subscribeToWidth, isWide, isWideOnServer);
+  const wide = useWideViewport();
   const hasSidebar = sidebar != null && sidebar !== false;
   // One derived value, read everywhere: the drawer, the toggle's
   // `aria-expanded` and the context all ask the same question of the same
@@ -264,8 +237,8 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(function AppS
       </aside>
       {context && (
         <Drawer
-          isOpen={context.drawerOpen}
-          onClose={() => context.setSidebarOpen(false)}
+          open={context.drawerOpen}
+          onOpenChange={context.setSidebarOpen}
           placement="left"
           title={label}
           footer={footer ?? undefined}

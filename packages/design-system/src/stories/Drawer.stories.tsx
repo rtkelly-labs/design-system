@@ -21,9 +21,9 @@ type Story = StoryObj<typeof Drawer>;
  */
 export const FromTheRight: Story = {
   args: {
-    isOpen: true,
+    open: true,
     title: 'Filters',
-    onClose: () => {},
+    onOpenChange: () => {},
     children: (
       <ul style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
         <li>Status — failing</li>
@@ -41,10 +41,10 @@ export const FromTheRight: Story = {
  */
 export const FromTheLeft: Story = {
   args: {
-    isOpen: true,
+    open: true,
     placement: 'left',
     title: 'Navigation',
-    onClose: () => {},
+    onOpenChange: () => {},
     children: (
       <nav>
         <ul style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
@@ -82,13 +82,13 @@ export const OverAModal: Story = {
  * is right that a bare `render` arrow is not a component.
  */
 function ToggleableExample() {
-  const [isOpen, setIsOpen] = useState(false);
+  const [open, setOpen] = useState(false);
   return (
     <div style={{ padding: '2rem' }}>
-      <Button onClick={() => setIsOpen(true)}>Open drawer</Button>
+      <Button onClick={() => setOpen(true)}>Open drawer</Button>
       <Drawer
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
+        open={open}
+        onOpenChange={setOpen}
         placement="left"
         title="Navigation"
       >
@@ -101,12 +101,12 @@ function ToggleableExample() {
 function StackedExample() {
   const [filtering, setFiltering] = useState(false);
   return (
-    <Modal isOpen onClose={() => {}} title="Deployments">
+    <Modal open onOpenChange={() => {}} title="Deployments">
       <p style={{ marginBottom: '1rem' }}>Twelve deployments in the last seven days.</p>
       <Button onClick={() => setFiltering(true)}>
         Filter results
       </Button>
-      <Drawer isOpen={filtering} onClose={() => setFiltering(false)} title="Filters">
+      <Drawer open={filtering} onOpenChange={setFiltering} title="Filters">
         Narrowing the list leaves the deployments dialog underneath it open.
       </Drawer>
     </Modal>

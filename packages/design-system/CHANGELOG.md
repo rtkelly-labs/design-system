@@ -63,6 +63,8 @@ in [`docs/adr/`](./docs/adr/).
 
 **A button in a field row goes in a `FieldAction`.** `<Inline align="field">` no longer moves items that have no label. Wrap the submit button, `<FieldAction><Button>Add</Button></FieldAction>`, or it sits level with the labels instead of the controls.
 
+**`Modal`, `AlertDialog` and `Drawer` take `open` and `onOpenChange`.** They replace `isOpen` and `onClose`, and match `Popover`, `Menu` and `Tooltip`. Write `<Modal open={open} onOpenChange={setOpen}>`. `onOpenChange` is given `false` on every dismissal, so a handler that clears something else is `(next) => { if (!next) clear(); }`.
+
 **Interface text is set in Barlow, not in mono.** Buttons, fields, labels, messages, badges, navigation, tables and chart labels move to the text face, with tabular figures where numbers line up. Code, paths, ids, tokens, logs and span names stay in IBM Plex Mono. If a table cell or a badge of yours holds code, wrap it in `<code>` or give it `font-mono`.
 
 **Components no longer draw terminal marks.** `[ ]`, `>` and `//` are gone from titles, labels, field messages, tooltips and empty states. What to do:
@@ -71,6 +73,10 @@ in [`docs/adr/`](./docs/adr/).
 - A test that finds a dialog, tooltip or field message by `'[ Title ]'` or `'> Message'` finds it by its own text.
 
 **Type roles.** `type-title`, `type-heading`, `type-body`, `type-label`, `type-note`, `type-data`, `type-stat`, `type-code`, `type-status` and `type-group` set the font, size, weight and case of a piece of text by what it is. `data-type-set="dense"` on a container draws them smaller, and group labels in capitals, on a page you work in, and overriding a setting such as `--ds-font-mono`, or one role such as `--ds-role-label-strength`, swaps it for everything inside. Every field of every role is yours to change, and a set of your own is one `[data-type-set="yours"]` rule. `TypeSpecimen` shows them all. Buttons and form controls use them for their font and strength, and keep the control scale's sizes, so text areas and a `Select`'s options now match the field at every `size` (16px at `md`, were 14px). `SegmentedControl`'s label is strong and its choices are not, and `ErrorSummary`'s title is 20px (was 18px) ([ADR 0017](./docs/adr/0017-type-is-asked-for-by-role.md)).
+
+**`Slide` no longer prints `RYANKELLY.DEV`.** It has no footer unless you give it one: pass `footer="your-site.dev"` to keep the line.
+
+**Severity and state words are in sentence case.** The label of a `LogViewer` row reads `Warn`, not `WARN`, and `IncidentTimeline`'s status is `Resolved`. A test that looks for the capitals looks for the word.
 
 **Text and headings are set in Barlow**, which replaces Inter and Space Grotesk. If you import `theme.css` and bring your own fonts, load Barlow or set `--font-barlow`; `--font-inter` and `--font-space-grotesk` are no longer read. `styles.css` widens the space between words by 0.06em on `body`, because Barlow's is narrow; if you import only `theme.css`, set it yourself. The smallest text is now 13px (was 12px, and 9 to 11px in chart ticks and small marks): `--ds-type-caption` and `text-xs` are `0.8125rem`, because Barlow is as tall at 13px as Inter was at 12px. Your own `text-xs` moves with it, and the time charts, `ServiceMap` and `BarChart` give their labels more room. `DS Brackets` is gone: Barlow's own brackets sit level with its capitals. On `sketch`, running text resolves to the 500 cut, because Barlow has no variable build.
 

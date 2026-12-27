@@ -19,8 +19,8 @@ describe('TelemetryGauge', () => {
   });
 
   it('allows custom stateLabel override', () => {
-    render(<TelemetryGauge state="spooling" stateLabel="WARMING UP" value={20} />);
-    expect(screen.getByText('WARMING UP')).toBeDefined();
+    render(<TelemetryGauge state="spooling" stateLabel="Warming up" value={20} />);
+    expect(screen.getByText('Warming up')).toBeDefined();
   });
 
   it('hides state pill in compact mode', () => {

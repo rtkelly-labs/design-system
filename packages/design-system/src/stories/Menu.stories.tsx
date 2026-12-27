@@ -111,7 +111,7 @@ export const AtTheViewportEdge: Story = {
  */
 export const InsideAModal: Story = {
   render: () => (
-    <Modal isOpen onClose={() => {}} title="Deployments">
+    <Modal open onOpenChange={() => {}} title="Deployments">
       <p className="mb-4">Build 1482 failed on `check:visual`.</p>
       <Menu defaultOpen trigger={<Button size="sm">Build actions</Button>}>
         <MenuItem>Re-run failed gates</MenuItem>

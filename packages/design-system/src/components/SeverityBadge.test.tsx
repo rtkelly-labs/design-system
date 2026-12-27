@@ -21,7 +21,7 @@ describe('SeverityBadge', () => {
   });
 
   it('accepts its own text', () => {
-    render(<SeverityBadge severity="firing">3 FIRING</SeverityBadge>);
-    expect(screen.getByText('3 FIRING')).toBeTruthy();
+    render(<SeverityBadge severity="firing">3 firing</SeverityBadge>);
+    expect(screen.getByText('3 firing')).toBeTruthy();
   });
 });

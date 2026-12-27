@@ -559,7 +559,7 @@ export default function InboxApp() {
             {detail}
           </aside>
         ) : (
-          <Drawer isOpen={open !== null} onClose={() => setOpenId(null)} title={open ? open.id : 'Issue'}>
+          <Drawer open={open !== null} onOpenChange={(next) => { if (!next) setOpenId(null); }} title={open ? open.id : 'Issue'}>
             {detail}
           </Drawer>
         )}
