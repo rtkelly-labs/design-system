@@ -15,7 +15,7 @@ function Specimen({ level }: { level: ThemeLevel }) {
         </div>
         <div className="border-2 border-edge-strong bg-surface-raised p-4 shadow-hard-md">
           <p className="m-0 font-display text-xl font-extrabold">billing-api</p>
-          <p className="mt-1 mb-0 font-mono text-sm text-content-secondary">&gt; 3f9c2e1 fix: retry invoices on 409</p>
+          <p className="mt-1 mb-0 font-mono text-sm text-content-secondary">3f9c2e1 fix: retry invoices on 409</p>
         </div>
         <Input label="Release note" defaultValue="Retries 409s instead of dropping them" />
         <ButtonGroup>

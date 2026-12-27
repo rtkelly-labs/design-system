@@ -54,8 +54,9 @@ them yet (#245).
 ## SlideDeck keyboard
 
 Deck bindings live in the exported `SLIDE_DECK_HOTKEYS` table (←/→/Space page,
-F fullscreen, N notes when any slide has them). `chrome={false}` disables the
-bindings entirely — a page owning its keyboard should pass it.
+F fullscreen, N notes when any slide has them). A focused control keeps the
+keys it uses: Space presses a button, arrows move a slider. `chrome={false}`
+disables the bindings entirely — a page owning its keyboard should pass it.
 
 ## Common mistakes
 

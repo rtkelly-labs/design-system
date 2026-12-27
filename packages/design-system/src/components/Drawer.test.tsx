@@ -214,11 +214,12 @@ describe('Drawer', () => {
     );
     await screen.findByRole('dialog');
 
-    fireEvent.click(document.querySelector('[data-slot="drawer-close"]') as HTMLElement);
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-
     // One argument each: Base UI's event details stay inside, as they do in
     // Popover, Menu and Tooltip, so the published type names nothing of theirs.
+    fireEvent.click(document.querySelector('[data-slot="drawer-close"]') as HTMLElement);
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onOpenChange.mock.calls).toEqual([[false], [false]]);
   });
 
