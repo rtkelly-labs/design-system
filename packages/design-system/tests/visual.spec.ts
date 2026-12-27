@@ -818,6 +818,63 @@ test.describe('Application shapes', () => {
   });
 });
 
+// A half-width panel on a desktop still gets a desktop viewport. Constrain
+// the component itself so a viewport breakpoint cannot mask a cramped column.
+interface NarrowCase {
+  story: string;
+  root: string;
+  width: number;
+  phone?: boolean;
+  required: string;
+  minWidth: number;
+  mayEllipsize?: string;
+}
+
+const NARROW_CASES: NarrowCase[] = [
+  {
+    story: 'components-data-alertlist--mixed',
+    root: '[data-slot="alert-list"]',
+    width: 360,
+    required: '[data-slot="alert-list-name"]',
+    minWidth: 56,
+    mayEllipsize: '[data-slot="alert-list-service"], [data-slot="alert-list-summary"]',
+  },
+];
+
+test.describe('Narrow containers', () => {
+  for (const entry of NARROW_CASES) {
+    test(`${entry.story} — text fits at ${entry.width}px`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'chromium', 'Container checks run in the chromium project');
+      if (entry.phone) await page.setViewportSize({ width: entry.width, height: 844 });
+      await page.goto(`/iframe.html?id=${entry.story}&viewMode=story`);
+      await waitForStoryReady(page, entry.story);
+      const root = page.locator(entry.root);
+      if (!entry.phone) await root.evaluate((el, width) => { el.style.width = width + 'px'; }, entry.width);
+      const failures = await root.evaluate(async (el, { required, minWidth, mayEllipsize, width }) => {
+        await document.fonts.ready;
+        const issues: string[] = [];
+        const bounds = el.getBoundingClientRect();
+        if (bounds.width > width + 1) issues.push(`container grew to ${bounds.width}px`);
+        const labels = el.querySelectorAll<HTMLElement>(required);
+        if (!labels.length) issues.push(`missing ${required}`);
+        const optional = mayEllipsize ? el.querySelectorAll<HTMLElement>(mayEllipsize) : [];
+        for (const label of [...labels, ...optional]) {
+          const rect = label.getBoundingClientRect();
+          const style = getComputedStyle(label);
+          const ellipsis = !label.matches(required) && style.textOverflow === 'ellipsis' && style.overflowX === 'hidden';
+          if (rect.width < (label.matches(required) ? minWidth : 1) || !rect.height ||
+              rect.left < bounds.left - 1 || rect.right > bounds.right + 1 ||
+              (label.scrollWidth > label.clientWidth + 1 && !ellipsis) || label.scrollHeight > label.clientHeight + 1) {
+            issues.push(`${label.textContent} (${label.clientWidth} of ${label.scrollWidth}px)`);
+          }
+        }
+        return issues;
+      }, entry);
+      expect(failures).toEqual([]);
+    });
+  }
+});
+
 /**
  * Controls that share a line share a height and a centre line
  * (docs/adr/0011-one-control-height-scale.md).

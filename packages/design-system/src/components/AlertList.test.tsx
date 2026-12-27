@@ -37,6 +37,14 @@ describe('AlertList', () => {
     expect(screen.queryByRole('button', { name: /FiringCrit/ })).toBeNull();
   });
 
+  it('fits the columns to the list and lets a long rule name wrap', () => {
+    const name = 'CheckoutInventorySyncOverTenMinutes';
+    render(<AlertList alerts={[{ ...alerts[3]!, name }]} now={now} />);
+    expect(screen.getByRole('list').classList.contains('@container')).toBe(true);
+    expect(screen.getByText(name).classList.contains('wrap-anywhere')).toBe(true);
+    expect(screen.getByText('firing for 12m').className).toContain('@3xl:col-start-auto');
+  });
+
   it('filters by state with aria-pressed toggles and shows the empty state', () => {
     const onChange = vi.fn();
     render(<AlertList alerts={alerts.filter((a) => a.state !== 'pending')} now={now} onStateFilterChange={onChange} />);
