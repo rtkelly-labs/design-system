@@ -83,7 +83,8 @@ export const fieldControl = recipe({
     },
     invalid: {
       true: {
-        control: 'border-intent-danger',
+        // Focused too, or the accent takes the edge's place while the error is being fixed.
+        control: 'border-intent-danger focus:border-intent-danger',
       },
     },
     interactive: {

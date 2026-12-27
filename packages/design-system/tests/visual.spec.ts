@@ -861,6 +861,14 @@ const NARROW_CASES: NarrowCase[] = [
     required: 'header h1',
     minWidth: 240,
   },
+  {
+    // The bars, not the icons beside the names: at a phone's width they had none left (#591).
+    story: 'components-data-traceviewer--agent-run',
+    root: '[data-slot="trace-viewer"]',
+    width: 360,
+    required: '[data-slot="trace-waterfall"] [role="treeitem"] > svg',
+    minWidth: 80,
+  },
 ];
 
 test.describe('Narrow containers', () => {
@@ -1010,6 +1018,7 @@ test.describe('Forced colours', () => {
     { story: 'components-actions-forms-switch--all-states', mark: '[data-slot="switch-thumb"]', count: 7 },
     { story: 'components-actions-forms-radiogroup--all-states', mark: '[data-slot="radio-indicator"]', count: 4 },
     { story: 'components-feedback-progress--accents', mark: '[data-slot="progress-indicator"]', count: 1 },
+    { story: 'components-actions-forms-segmentedcontrol--default', mark: '[data-slot="segmented-control"] [role="radio"][data-checked]', count: 1 },
   ];
   for (const { story, mark, count } of MARKS) {
     test(`${story} — every mark can be told from its ground`, { tag: '@chromium-only' }, async ({ page }) => {
@@ -1017,10 +1026,18 @@ test.describe('Forced colours', () => {
       await page.goto(`/iframe.html?id=${story}&viewMode=story`);
       await waitForStoryReady(page, story);
       const drawn = await page.locator(mark).evaluateAll((marks) =>
-        marks.map((el) => ({ mark: getComputedStyle(el).backgroundColor, ground: getComputedStyle(el.parentElement!).backgroundColor })),
+        marks.map((el) => {
+          // The ground is the nearest ancestor that paints one: a transparent parent shows what is behind it.
+          let behind = el.parentElement!;
+          while (/^rgba.*, 0\)$/.test(getComputedStyle(behind).backgroundColor)) behind = behind.parentElement!;
+          return { mark: getComputedStyle(el).backgroundColor, ground: getComputedStyle(behind).backgroundColor };
+        }),
       );
       expect(drawn.length, 'the story draws marks to measure').toBeGreaterThanOrEqual(count);
-      for (const { mark: fill, ground } of drawn) expect.soft(fill).not.toBe(ground);
+      for (const { mark: fill, ground } of drawn) {
+        expect.soft(fill, 'the mark paints something').not.toMatch(/^rgba.*, 0\)$/);
+        expect.soft(fill).not.toBe(ground);
+      }
     });
   }
 
