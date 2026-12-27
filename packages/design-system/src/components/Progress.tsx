@@ -16,10 +16,10 @@ import type { AccentToken } from '../lib/theme';
  */
 const progress = recipe({
   slots: {
-    root: 'flex w-full flex-col gap-1.5 font-sans tabular-nums',
+    root: 'flex w-full flex-col gap-1.5',
     header: 'flex items-baseline justify-between gap-3',
-    label: 'text-xs font-bold text-content-secondary',
-    value: 'text-xs font-bold tabular-nums text-content-primary',
+    label: 'type-label text-content-secondary',
+    value: 'type-label tabular-nums text-content-primary',
     /*
      * `overflow-hidden` keeps the indeterminate cell inside the well: it is a
      * third of the track, stepped through the track's three cells.
