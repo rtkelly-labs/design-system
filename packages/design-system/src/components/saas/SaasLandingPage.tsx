@@ -75,9 +75,6 @@ const MONO = 'var(--ds-font-mono)';
 
 const DIVIDER_STYLE: React.CSSProperties = {
   margin: '3rem 0',
-  color: 'var(--ds-accent-primary)',
-  fontFamily: MONO,
-  fontSize: '0.85rem',
 };
 
 // This page's feature copy. It lives here rather than in `Feature`, which holds

@@ -46,7 +46,6 @@ const ALLOWED: Record<string, readonly [count: number, use: Use, what: string]> 
   'slides/SlideDeck.tsx': [1, 'stamp', 'the label over the notes'],
   'docs/figures/ChangeSummary.tsx': [1, 'stamp', 'the tally of states'],
   'docs/figures/Decision.tsx': [1, 'stamp', 'the recommended mark'],
-  'docs/figures/FigureFrame.tsx': [1, 'stamp', 'the caption on the frame'],
   'docs/figures/SwatchCompare.tsx': [3, 'stamp', 'column and row headings, and a verdict'],
   'docs/figures/TokenTable.tsx': [1, 'stamp', 'a column heading'],
   'docs/Prose.tsx': [1, 'statement', 'the article title'],

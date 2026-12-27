@@ -383,7 +383,7 @@ Fallback chains are load-bearing: when the web font has not loaded, the next ent
 metrics, and a different fallback reflows the page.
 
 **No symbol reaches the operating system.** Barlow has no box drawing and Nerd Fonts' symbol set has
-none either, so every ASCII-art rule, `✓` and `⌘` used to be drawn by whatever font the machine had —
+none either, so every tree branch, `✓` and `⌘` used to be drawn by whatever font the machine had —
 Courier New on the CI runner, no glyph at all for `⌘` there. DS Symbols draws them now, cut from
 JetBrains Mono at the same 600/1000 advance, so box drawing keeps the mono column width. In the mono
 stack JetBrains Mono draws the ones it has itself, and DS Symbols the rest; a report embeds only the
@@ -415,7 +415,12 @@ Dashboards are where this fails first, because they are mostly small, dense, sca
 **No terminal marks.** Components do not draw `[ ]`, `>` or `//` round their own text. The marks
 were the voice of a terminal, and on a page that is not one they read as a costume. A terminal is
 something the system can be printed on (§3), not what it looks like. The components that draw a
-terminal as their subject (`Terminal`, `AsciiGauge`, `AsciiDivider`) may.
+terminal as their subject (`Terminal`, `AsciiGauge`) may.
+
+**A character may carry information, never decoration.** A tree's branches, a flow's arrow and a
+grid's shaded cells say something, so they stay. An edge, a corner or a rule says nothing, so it is
+a CSS border: a figure's frame is 1px `border.default` with its title inside it, and a `Divider` is
+a hairline in `border.subtle`, dashed on `sketch`.
 
 When a design feels too plain, the fix is the form on the one element that earns it: `weight="strong"`
 on that card, or a sunken well. It is not another mono label, and not a shadow on everything.
@@ -634,5 +639,5 @@ Read §1, then the section for the thing you are drawing. Then:
    `sketch` is the one that breaks. The `design-taste` skill says what to look for.
 
 The mistakes made most often: a hue name in a component (§3), a page of mono labels or bracketed text
-(§7), a frame and a shadow on every card (§6), a spinner on every row (§8), and controls of three heights
+(§7), a frame or divider drawn out of characters (§7), a frame and a shadow on every card (§6), a spinner on every row (§8), and controls of three heights
 on one line (§6).

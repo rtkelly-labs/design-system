@@ -11,7 +11,7 @@ import { TLDR } from '../TLDR';
 import { Badge } from '../Badge';
 import { Card } from '../Card';
 import { Tag } from '../Tag';
-import { AsciiDivider } from '../AsciiDivider';
+import { Divider } from '../Divider';
 import {
   FigureFrame,
   ActivityGrid,
@@ -106,7 +106,7 @@ export const mdxComponents = {
   Badge,
   Card,
   Tag,
-  AsciiDivider,
+  Divider,
   CodeBlock,
   CodeTabs,
   CodeTab,

@@ -107,7 +107,7 @@ const MIN_STORIES = 3;
  * never rise. Lower it in the same commit that documents a component. This gate
  * is finished when the number is 0 and this constant is deleted.
  */
-const CEILING = 42;
+const CEILING = 41;
 
 const EXCLUDED = {
   'Showcase/ChartLab': {
@@ -157,8 +157,6 @@ const EXCLUDED = {
 const UNSTORIED = {
   ToolCallGroup:
     'A part of `ToolCall`, documented in place on `Components/Data/ToolCall`: its `Group` and `Live` stories show the folded header, the one live mark and the one live region against the calls it folds. A group with no calls in it has nothing to show.',
-  AsciiDivider:
-    'Deprecated alias of `Divider`, kept for existing call sites. A story is a recommendation, and this is not one — `Components/Layout/Divider` documents the alias in its description.',
   TextArea:
     'Documented on `Components/Actions & Forms/Input` beside `Input`: the two share one label/error/helper contract and one recipe, so two pages would be one component described twice. `Select` shares them too, but has its own page since #164 — its open list is a surface the other two do not have.',
   ReportSection:
