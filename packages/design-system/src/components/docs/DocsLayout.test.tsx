@@ -154,6 +154,43 @@ describe('DocsLayout', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
+  it('opens no drawer when already open at lg, and opens it once the viewport narrows', async () => {
+    const setWide = mockWidth(true);
+    const onClose = vi.fn();
+    render(
+      <DocsLayout sidebar={<a href="/start">Getting started</a>} sidebarOpen onCloseSidebar={onClose}>
+        <p>Content</p>
+      </DocsLayout>,
+    );
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Getting started' }).closest('aside')).not.toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+
+    setWide(false);
+    expect(await screen.findByRole('dialog', { name: 'Navigation' })).toBeTruthy();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('asks to close once per widening, with an inline callback and a parent that ignores it', () => {
+    const setWide = mockWidth(false);
+    const onClose = vi.fn();
+    const layout = () => (
+      <DocsLayout sidebar={<a href="/start">Getting started</a>} sidebarOpen onCloseSidebar={() => onClose()}>
+        <p>Content</p>
+      </DocsLayout>
+    );
+    const { rerender } = render(layout());
+
+    setWide(true);
+    rerender(layout());
+    rerender(layout());
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    setWide(false);
+    setWide(true);
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
   it('puts a skip link to the content before the header', () => {
     const { container } = render(<Page />);
     const first = container.querySelector('a, button');
