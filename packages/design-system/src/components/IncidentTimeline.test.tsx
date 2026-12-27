@@ -33,7 +33,7 @@ describe('summariseIncident', () => {
 
 describe('IncidentTimeline', () => {
   it.each([[360, 2], [500, 5], [600, 5]])('uses %ipx of summary space for %i columns on desktop', (width, columns) => {
-    const measure = vi.spyOn(HTMLDListElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, width, 100));
+    const measure = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, width, 100));
     try {
       const ref = createRef<HTMLDivElement>();
       render(<IncidentTimeline ref={ref} events={events} />);

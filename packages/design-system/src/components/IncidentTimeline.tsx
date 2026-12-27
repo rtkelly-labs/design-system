@@ -1,7 +1,7 @@
 'use client';
 
 import { forwardRef, useMemo, type HTMLAttributes, type ReactNode } from 'react';
-import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
+import { useRoom } from '../hooks/useRoom';
 import { cn, recipe } from '../lib/recipe';
 import { formatRangeDuration, formatTimestamp } from '../lib/timeRange';
 import type { AlertSeverity } from '../lib/severity';
@@ -142,8 +142,8 @@ export const IncidentTimeline = forwardRef<HTMLDivElement, IncidentTimelineProps
   const chronological = useMemo(() => [...events].sort((a, b) => a.time - b.time), [events]);
   const shown = order === 'newest-first' ? [...chronological].reverse() : chronological;
   // Five cells need 74px each for “acknowledge” plus 24px padding, gaps
-  // and borders. Measure the strip without suppressing its intrinsic width.
-  const [measureSummary, width] = useMeasuredWidth<HTMLDListElement>(500);
+  // and borders: just under the 500px the probe looks for.
+  const [probe, wide] = useRoom();
   const styles = incidentTimeline();
 
   const status = summary.status === 'resolved'
@@ -167,16 +167,19 @@ export const IncidentTimeline = forwardRef<HTMLDivElement, IncidentTimelineProps
           <SeverityBadge severity={summary.status === 'resolved' ? 'resolved' : 'firing'}>{status}</SeverityBadge>
         </div>
       ) : null}
-      <dl ref={measureSummary} data-slot="incident-timeline-summary" className={styles.summary({ class: width < 500 && 'sm:grid-cols-2' })}>
-        {stats.map(([name, value]) => (
-          <div key={name} className={styles.stat()}>
-            <dt className={styles.statLabel()}>{name}</dt>
-            <dd className={cn(styles.statValue(), name === 'Status' && (summary.status === 'resolved' ? 'text-intent-success' : 'text-intent-danger'))}>
-              {value}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <div>
+        {probe}
+        <dl data-slot="incident-timeline-summary" className={styles.summary({ class: !wide && 'sm:grid-cols-2' })}>
+          {stats.map(([name, value]) => (
+            <div key={name} className={styles.stat()}>
+              <dt className={styles.statLabel()}>{name}</dt>
+              <dd className={cn(styles.statValue(), name === 'Status' && (summary.status === 'resolved' ? 'text-intent-success' : 'text-intent-danger'))}>
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
       {shown.length === 0 ? (
         <p className={styles.empty()}>No events yet.</p>
       ) : (
