@@ -12,6 +12,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react';
 import type { ElementType, HTMLAttributes, KeyboardEvent, MouseEvent, ReactElement, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -19,6 +20,7 @@ import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, IndexIcon, SlidersIcon } from
 import { accentFillClass } from '../lib/accentClasses';
 import { cn, recipe } from '../lib/recipe';
 import { shapeClass } from '../lib/shape';
+import { MEDIA_DEFINITIONS } from '../theme/media';
 import { SiteLink } from './LinkProvider';
 import { Menu, MenuRadioGroup, MenuRadioItem } from './Menu';
 import { Popover } from './Popover';
@@ -226,6 +228,15 @@ const ACCENTS: readonly IndexShellAccent[] = ['primary', 'secondary', 'tertiary'
 
 // Where the index shows the parts of a section or the pages of one, and not both. It is Tailwind's `max-sm`.
 const isNarrow = () => typeof window.matchMedia === 'function' && window.matchMedia('(width < 40rem)').matches;
+
+// Where a preview is not drawn: the opposite of `md:[@media(hover:hover)]`, which hides it in the styles.
+const NO_PREVIEW = '(width < 48rem), (hover: none)';
+const previewQuery = () => (typeof window.matchMedia === 'function' ? window.matchMedia(NO_PREVIEW) : undefined);
+const onPreviewRoom = (onChange: () => void) => {
+  const query = previewQuery();
+  query?.addEventListener?.('change', onChange);
+  return () => query?.removeEventListener?.('change', onChange);
+};
 
 const isApple = () => /Mac|iPhone|iPad/.test(navigator.platform);
 
@@ -980,6 +991,17 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
   const previews = previewsOf(looked);
   const at = looked?.id === look.id && look.at < previews.length ? look.at : 0;
   const turn = (by: number) => setLook({ id: looked?.id, at: (at + by + previews.length) % previews.length });
+  // A preview is mounted only while it can be seen, so what it loads and runs waits for the index to
+  // be opened. It stays until the page has slid back over it.
+  const room = !useSyncExternalStore(onPreviewRoom, () => previewQuery()?.matches ?? false, () => true);
+  const [lingers, setLingers] = useState(open);
+  if (open && !lingers) setLingers(true);
+  useEffect(() => {
+    if (open) return;
+    const timer = setTimeout(() => setLingers(false), MEDIA_DEFINITIONS.web.motion.considered);
+    return () => clearTimeout(timer);
+  }, [open]);
+  const preview = looked && lingers && room && <Preview item={looked} at={at} onStep={turn} />;
   const watch = (id: string) => {
     const see = () => setLook((now) => (now.id === id ? now : { id, at: 0 }));
     return {
@@ -1037,9 +1059,9 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
       to?.focus();
     };
     if (from === field.current) {
-      // In a section, straight to the page you are on.
+      // In a section, straight to the page you are on. A narrow index may have only its parts to go to.
       const start = landing && entries.find((entry) => entry.getAttribute('aria-current') === 'page');
-      if (event.key === 'ArrowDown') go(start ?? entries[0]);
+      if (event.key === 'ArrowDown') go(start ?? entries[0] ?? tabs.find((tab) => tab.getAttribute('aria-selected') === 'true') ?? tabs[0]);
       else if (event.key === 'Enter' && best) {
         event.preventDefault();
         entries.find((entry) => entry.dataset.id === best.id)?.click();
@@ -1266,7 +1288,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
                     </div>
                   )}
                 </div>
-                {looked && <Preview item={looked} at={at} onStep={turn} />}
+                {preview}
               </div>
             </nav>
             {landing.section.overview != null && (
@@ -1316,7 +1338,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
                 </section>
               ))}
             </div>
-            {looked && <Preview item={looked} at={at} onStep={turn} />}
+            {preview}
           </nav>
         )}
         <p role="status" className={styles.status()}>
