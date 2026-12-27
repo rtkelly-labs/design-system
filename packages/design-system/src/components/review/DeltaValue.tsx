@@ -16,7 +16,7 @@ export interface DeltaValueProps extends Omit<React.HTMLAttributes<HTMLSpanEleme
    * against it in danger with ▲ or ▼ in bold. Without one, change stays uncoloured.
    */
   direction?: MetricDirection;
-  /** Relative-change bands. A move under `noise` stays uncoloured; at or over `major` it is bold. */
+  /** Relative-change bands. A move under `noise` stays uncoloured; at or over `major` it is bold, with or without a direction. */
   significance?: DeltaSignificance;
   /** Also print the relative change. A zero baseline prints `n/a` rather than infinity. */
   relative?: boolean;
@@ -127,7 +127,7 @@ export const DeltaValue = React.forwardRef<HTMLSpanElement, DeltaValueProps>(fun
       <span aria-hidden="true" className="text-content-muted">→</span>
       <span className="sr-only">to</span>
       <span>{withUnit(after)}</span>
-      <span data-slot="delta-value-change" className={cn(trendTone(trend, size), trend && size !== 'noise' && (trend === 'against' || size === 'major') && 'font-bold')}>
+      <span data-slot="delta-value-change" className={cn(trendTone(trend, size), (size === 'major' || (trend === 'against' && size !== 'noise')) && 'font-bold')}>
         {signed(change, format)}
         {rel != null ? <span className="pl-1 text-content-muted">({rel})</span> : null}
       </span>

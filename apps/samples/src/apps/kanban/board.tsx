@@ -110,7 +110,7 @@ function CardFace({ task, overdueLabel = true }: { task: Task; overdueLabel?: bo
           </Badge>
           {task.due && (
             <span className={overdue ? 'font-bold text-intent-danger' : 'text-content-secondary'}>
-              {overdue && overdueLabel ? '[LATE] ' : ''}
+              {overdue && overdueLabel ? 'Late: ' : ''}
               {formatDue(task.due)}
             </span>
           )}
@@ -406,8 +406,8 @@ export default function KanbanBoard() {
       <header className="mb-4 flex flex-col gap-4 print:mb-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="m-0 text-xs font-bold tracking-widest text-accent-primary uppercase">&gt; PROJECT / DS-CORE</p>
-            <h1 className="m-0 font-display text-3xl font-bold uppercase tracking-tight">[ SPRINT_42 BOARD ]</h1>
+            <p className="m-0 text-xs font-bold tracking-widest text-accent-primary uppercase">Project / DS-CORE</p>
+            <h1 className="m-0 font-display text-3xl font-bold uppercase tracking-tight">Sprint 42 board</h1>
           </div>
           <div className="w-full max-w-xs print:max-w-[16rem]">
             <Progress

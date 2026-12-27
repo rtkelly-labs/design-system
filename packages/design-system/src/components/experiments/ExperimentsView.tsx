@@ -5,7 +5,6 @@ import { BoxIcon, FlaskIcon, PaletteIcon, PresentationIcon, SparklesIcon, Termin
 import { PageTitle } from '../PageTitle';
 import { Badge } from '../Badge';
 import type { AccentToken } from '../../lib/theme';
-import { sentence } from '../../lib/sentence';
 
 export interface ExperimentItem {
   /** Stable identifier, handed back by `onSelectExperiment`. */
@@ -98,6 +97,12 @@ const STATUS_ACCENT: Record<ExperimentItem['status'], AccentToken> = {
   archived: 'quiet',
 };
 
+const STATUS_LABEL: Record<ExperimentItem['status'], string> = {
+  active: 'Active',
+  experimental: 'Experimental',
+  archived: 'Archived',
+};
+
 export interface ExperimentsViewProps {
   /**
    * The catalogue to render, in display order. Defaults to
@@ -175,7 +180,7 @@ export const ExperimentsView: React.FC<ExperimentsViewProps> = ({
                 >
                   {exp.name}
                 </h3>
-                <Badge status accent={STATUS_ACCENT[exp.status]}>{sentence(exp.status)}</Badge>
+                <Badge status accent={STATUS_ACCENT[exp.status]}>{STATUS_LABEL[exp.status]}</Badge>
               </div>
               <p
                 style={{
