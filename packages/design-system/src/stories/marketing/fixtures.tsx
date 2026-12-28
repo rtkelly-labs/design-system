@@ -17,6 +17,7 @@ import type { PricingTierAccent } from '../../components/marketing/PricingGrid';
 import type { AccentToken } from '../../lib/theme';
 import { footerNav, marketing, navItems, projectSite } from '../siteChrome/fixtures';
 import type { SiteFixture } from '../siteChrome/fixtures';
+import { PACKAGE } from '../packageInfo';
 
 // The copy for the marketing-section stories, and the two landing pages issue
 // 248 asks the sections to build.
@@ -171,7 +172,7 @@ export const projectCta: CtaFixture = {
   accent: 'secondary',
 };
 
-export const installSnippet = 'pnpm add @rtkelly-labs/design-system';
+export const installSnippet = `pnpm add ${PACKAGE.name}`;
 
 export function features(items: readonly FeatureFixture[]) {
   return items.map((item) => (
@@ -298,7 +299,7 @@ export function ProjectSitePage() {
     <MarketingPage site={projectSite}>
       <Hero
         align="start"
-        eyebrow={<Badge accent="success">v0.9 · MIT</Badge>}
+        eyebrow={<Badge accent="success">v{PACKAGE.version} · MIT</Badge>}
         title="A design system"
         subtitle="Tokens, components and the gates that hold them."
         actions={

@@ -73,8 +73,11 @@ There are exactly two, and **neither is derived from the other** — see
 
 | Level | `data-theme` | Character |
 |---|---|---|
-| **Midnight** | `midnight` | Coloured chalk on slate `#1e2428`: one lightness band, so hue carries the meaning. The dark half of the pair. |
+| **Slate** | `midnight` | Coloured chalk on slate `#1e2428`: one lightness band, so hue carries the meaning. The dark half of the pair. |
 | **Sketch** | `sketch` | Warm paper `#f5f3ec`, graphite ink, pen-coloured accents. Not the dark theme lightened; a different drawing. |
+
+**Slate is the name people read; `midnight` is the id in code**, and stays so that no consumer has to change. Print
+`LEVELS[level].label`, never the id.
 
 The levels are deliberately **not** named `dark` and `light`. `midnight` names a ground and
 `sketch` names a surface and a way of drawing on it; neither is a synonym for its polarity. That
