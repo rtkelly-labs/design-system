@@ -64,6 +64,8 @@ interface VisualCase {
  * depth within one.
  */
 const CASES: readonly VisualCase[] = [
+  { id: 'components-actions-forms-colorfield--nearest-role', snapshot: 'colorfield-nearest-role.png' },
+  { id: 'components-actions-forms-colorfield--with-an-error', snapshot: 'colorfield-with-an-error.png' },
   { id: 'components-actions-forms-button--default', snapshot: 'button-default.png' },
   { id: 'components-actions-forms-button--bracketed', snapshot: 'button-bracketed.png' },
   { id: 'components-content-card--default', snapshot: 'card-default.png' },

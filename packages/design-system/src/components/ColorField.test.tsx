@@ -1,0 +1,74 @@
+/* eslint-disable design-system/no-colour-literals -- the colours are the data */
+import { useState } from 'react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ColorField } from './ColorField';
+import type { ColorFieldProps } from './ColorField';
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+function Held({ start = '#1f6feb', onValueChange, ...props }: Partial<ColorFieldProps> & { start?: string }) {
+  const [value, setValue] = useState(start);
+  return (
+    <ColorField
+      label="Label colour"
+      {...props}
+      value={value}
+      onValueChange={(next) => {
+        setValue(next);
+        onValueChange?.(next);
+      }}
+    />
+  );
+}
+const field = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Label colour' });
+const well = () => screen.getByLabelText<HTMLInputElement>('Label colour: choose');
+
+describe('ColorField', () => {
+  it('keeps what is typed, and the well shows it once it is a colour', () => {
+    render(<Held />);
+    expect(well().value).toBe('#1f6feb');
+    fireEvent.change(field(), { target: { value: '#f0' } });
+    expect(field().value).toBe('#f0');
+    expect(well().value).toBe('#1f6feb');
+    fireEvent.change(field(), { target: { value: 'rgb(255, 0, 0)' } });
+    expect(well().value).toBe('#ff0000');
+  });
+
+  it('writes what the picker chose into the field', () => {
+    render(<Held />);
+    fireEvent.change(well(), { target: { value: '#00ff00' } });
+    expect(field().value).toBe('#00ff00');
+  });
+
+  it('picks from the screen only where the browser can', async () => {
+    const { unmount } = render(<Held />);
+    expect(screen.queryByRole('button')).toBeNull();
+    unmount();
+    const open = vi.fn().mockResolvedValueOnce({ sRGBHex: '#abcdef' }).mockRejectedValueOnce(new DOMException('', 'AbortError'));
+    vi.stubGlobal('EyeDropper', class { open = open; });
+    const onValueChange = vi.fn();
+    render(<Held onValueChange={onValueChange} />);
+    const pick = screen.getByRole('button', { name: 'Label colour: pick from the screen' });
+    fireEvent.click(pick);
+    await waitFor(() => expect(field().value).toBe('#abcdef'));
+    fireEvent.click(pick);
+    await waitFor(() => expect(open).toHaveBeenCalledTimes(2));
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('says what is wrong with it', () => {
+    render(<Held start="#12" error="Enter a hex colour" />);
+    expect(field().getAttribute('aria-invalid')).toBe('true');
+    expect(document.getElementById(field().getAttribute('aria-describedby')!)!.textContent).toBe('Enter a hex colour');
+  });
+
+  it('is disabled as a whole', () => {
+    vi.stubGlobal('EyeDropper', class {});
+    render(<Held disabled />);
+    expect([field(), well(), screen.getByRole<HTMLButtonElement>('button')].every((one) => one.disabled)).toBe(true);
+  });
+});
