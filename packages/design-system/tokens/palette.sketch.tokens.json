@@ -105,11 +105,11 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.5162,
-          0.2836,
-          294.89
+          0.4599,
+          0.2203,
+          305.68
         ],
-        "hex": "#7d00f4"
+        "hex": "#7719b6"
       },
       "$description": "Added by this work — no canonical violet existed. Fills ANSI magenta-adjacent space."
     },
@@ -565,19 +565,19 @@
     "$type": "color",
     "$description": "Source code, by what each token is. Aliased onto Hues by the declared `syntaxHue` map; independent of the accents and intents.",
     "keyword": {
-      "$value": "{palette.bright.violet}"
+      "$value": "{palette.violet}"
     },
     "string": {
       "$value": "{palette.green}"
     },
     "constant": {
-      "$value": "{palette.magenta}"
+      "$value": "{palette.orange}"
     },
     "function": {
       "$value": "{palette.blue}"
     },
     "type": {
-      "$value": "{palette.cyan}"
+      "$value": "{palette.pink}"
     },
     "comment": {
       "$value": {
