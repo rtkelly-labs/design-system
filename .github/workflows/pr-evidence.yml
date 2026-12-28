@@ -15,7 +15,8 @@ name: PR Evidence
 # place, never added to.
 #
 # Not a gate: no step here can fail a build, and the `visual` job in `ci.yml`
-# is unaffected. Runs on every PR push, and on demand:
+# is unaffected. Runs when a PR is labelled `ready-to-merge` and on every push
+# while the label stays, and on demand before that:
 #   - comment `/evidence` on a PR (OWNER/MEMBER/COLLABORATOR only)
 #   - dispatch with `pr: <n>` — which is how a PR whose branch predates this
 #     file gets evidence: dispatch runs this file from the ref it names, and
@@ -23,7 +24,7 @@ name: PR Evidence
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, labeled]
   issue_comment:
     types: [created]
   workflow_dispatch:
@@ -32,13 +33,21 @@ on:
         description: 'Pull request number'
         required: true
 
-# One run per PR, the newest winning. A comment that `resolve` would reject —
-# not `/evidence`, not on a PR, or from someone without write access — gets a
-# group of its own, so it cannot cancel a real run.
+# One run per PR, the newest winning. An event that `resolve` would reject — a
+# comment that is not `/evidence`, not on a PR, or from someone without write
+# access; a push to a PR that is not labelled ready; some other label — gets a
+# group of its own, so it cannot cancel a real run. The condition is `resolve`'s,
+# word for word.
 concurrency:
   group: >-
     pr-evidence-${{
-      (github.event_name != 'issue_comment' || (
+      (github.event_name == 'workflow_dispatch' || (
+        github.event_name == 'pull_request' && (
+          (github.event.action == 'labeled' && github.event.label.name == 'ready-to-merge') ||
+          (github.event.action != 'labeled' && contains(github.event.pull_request.labels.*.name, 'ready-to-merge'))
+        )
+      ) || (
+        github.event_name == 'issue_comment' &&
         github.event.issue.pull_request &&
         startsWith(github.event.comment.body, '/evidence') &&
         contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
@@ -55,7 +64,13 @@ jobs:
   resolve:
     name: Resolve PR
     if: >-
-      github.event_name != 'issue_comment' || (
+      github.event_name == 'workflow_dispatch' || (
+        github.event_name == 'pull_request' && (
+          (github.event.action == 'labeled' && github.event.label.name == 'ready-to-merge') ||
+          (github.event.action != 'labeled' && contains(github.event.pull_request.labels.*.name, 'ready-to-merge'))
+        )
+      ) || (
+        github.event_name == 'issue_comment' &&
         github.event.issue.pull_request &&
         startsWith(github.event.comment.body, '/evidence') &&
         contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
