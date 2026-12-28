@@ -9,7 +9,7 @@
  *   - `@rtkelly-labs/design-system-report`'s linter runs them over a report's TSX
  *     at **budget zero**. A
  *     report is new code written today; there is no debt to grandfather, and a
- *     hex literal in one renders identically on `midnight` and on `white`, which
+ *     hex literal in one renders identically on `slate` and on `sketch`, which
  *     is the whole failure the ladder exists to prevent.
  *
  * The check script imports this `.ts` file directly — Node strips the types.
@@ -52,7 +52,7 @@ export const TOKEN_RULES: readonly TokenRule[] = [
     id: 'darkVariant',
     label: 'dark: colour variants',
     pattern: /\bdark:(?:bg|text|border|divide|placeholder|ring|from|to|via)-/g,
-    fix: 'Tokens switch on their own. dark: is only for non-colour utilities, and means "midnight or dim" now.',
+    fix: 'Tokens switch on their own. dark: is only for non-colour utilities, and matches every dark level.',
   },
 ];
 

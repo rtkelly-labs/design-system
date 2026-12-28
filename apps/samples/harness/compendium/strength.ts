@@ -15,7 +15,7 @@
  *   is rule. Quiet edges in quantity read as busy too (owner, 15 Dec).
  *
  * Roles, not hues: the same page measures the same on both Levels, though a
- * strong edge is ~13:1 on Sketch and ~4:1 on Midnight. `top` names the largest
+ * strong edge is ~13:1 on Sketch and ~4:1 on Slate. `top` names the largest
  * contributors, so a number can be traced to what to soften. Data only.
  */
 import type { Page } from 'playwright';
