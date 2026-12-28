@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { frontWindow, keepReachable, openAll, readOpen, reduceWindows, snapAt, spreadOut, writeOpen } from '../src/apps/desktop/windows.ts';
+import { readAppLink } from '../src/apps/desktop/links.ts';
 import { reduceNotifications } from '../src/apps/desktop/notifications.ts';
 
 const area = { width: 1200, height: 800 };
@@ -123,4 +124,13 @@ test('notifications are newest first, unread until read, and no more than anyone
   for (let i = 0; i < 50; i += 1) many = reduceNotifications(many, say(String(i)));
   assert.equal(many.length, 30);
   assert.equal(new Set(many.map((n) => n.key)).size, 30);
+});
+
+test('only a link to one of the apps, on this site, opens a window', () => {
+  const read = (href: string) => readAppLink(href, 'https://samples.test', ['inbox', 'kanban']);
+  assert.deepEqual(read('https://samples.test/inbox/?item=DS-0871'), { app: 'inbox', item: 'DS-0871' });
+  assert.deepEqual(read('https://samples.test/kanban'), { app: 'kanban' });
+  for (const other of ['https://elsewhere.test/inbox/', 'https://samples.test/', 'https://samples.test/blog/', 'https://samples.test/inbox/deeper/', 'mailto:a@b.test', '']) {
+    assert.equal(read(other), null, other);
+  }
 });

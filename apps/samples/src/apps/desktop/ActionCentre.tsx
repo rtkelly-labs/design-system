@@ -18,7 +18,7 @@ const EDGE = {
 export interface ActionCentreProps {
   notifications: readonly Notification[];
   onAction: (action: NotificationAction) => void;
-  onOpenApp: (id: string) => void;
+  onOpenApp: (id: string, item?: string) => void;
 }
 
 /**
@@ -68,7 +68,7 @@ export function ActionCentre({ notifications, onAction, onOpenApp }: ActionCentr
         {notifications.length === 0 ? <EmptyState title="Nothing new" description="What the apps say is kept here." /> : (
           <div className="flex flex-col gap-3">
             <ul className="m-0 flex list-none flex-col gap-2 p-0">
-              {notifications.map(({ key, app, title, detail, intent, at, unread: isNew }) => {
+              {notifications.map(({ key, app, item, title, detail, intent, at, unread: isNew }) => {
                 const { name, Icon } = APPS.find((one) => one.id === app)!;
                 return (
                   <li key={key} className={cn('flex items-start border-2 border-l-8 border-edge-default bg-surface-raised', EDGE[intent])}>
@@ -76,7 +76,7 @@ export function ActionCentre({ notifications, onAction, onOpenApp }: ActionCentr
                       type="button"
                       onClick={() => {
                         change(false);
-                        onOpenApp(app);
+                        onOpenApp(app, item);
                       }}
                       className="min-w-0 flex-1 cursor-pointer border-0 bg-transparent p-3 text-left text-content-primary hover:bg-surface-sunken"
                     >

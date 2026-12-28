@@ -24,6 +24,7 @@ import {
   Button,
   ButtonGroup,
   EmptyState,
+  InlineAction,
   Input,
   Menu,
   MenuItem,
@@ -38,6 +39,7 @@ import {
   Toolbar,
   useToast,
 } from '@rtkelly-labs/design-system';
+import { useLinkedItem } from '../../samples/useLinkedItem';
 import {
   ASSIGNEES,
   COLUMNS,
@@ -332,6 +334,10 @@ export default function KanbanBoard() {
     }
     setDraft(null);
   };
+
+  useLinkedItem((id) => {
+    if (stateRef.current.tasks[id]) openDraft(id);
+  });
 
   const remove = (id: string) => {
     const before = stateRef.current;
@@ -643,6 +649,11 @@ export default function KanbanBoard() {
               value={draft.description}
               onChange={(e) => setDraft({ ...draft, description: e.target.value })}
             />
+            {state.tasks[draft.id]?.issue && (
+              <p className="m-0 text-sm text-content-secondary">
+                Made from <InlineAction href={`/inbox/?item=${state.tasks[draft.id].issue}`}>{state.tasks[draft.id].issue}</InlineAction> in the inbox
+              </p>
+            )}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <Select
                 label="Column"

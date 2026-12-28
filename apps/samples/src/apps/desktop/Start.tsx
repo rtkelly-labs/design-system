@@ -5,10 +5,10 @@ import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { DEFAULT_PULL_REQUEST, ShellPanel, Sparkline, cn, useIndexShell } from '@rtkelly-labs/design-system';
 import { LATEST } from '../blog/posts';
-import { MIN_DAY, NOW_MIN, SEED_EVENTS, TODAY, hhmm } from '../calendar/model';
+import { MIN_DAY, TODAY, hhmm } from '../calendar/model';
 import { ISSUES } from '../inbox/data';
 import { COLUMNS, INITIAL_ORDER } from '../kanban/data';
-import { APPS } from './data';
+import { APPS, NEXT_EVENT } from './data';
 
 interface Tile {
   id: string;
@@ -17,21 +17,22 @@ interface Tile {
   figure?: ReactNode;
   /** What the figure is of, or the newest thing in the app. */
   line: ReactNode;
+  /** What `line` is about, which the tile opens in the app. */
+  item?: string;
   /** In need of somebody. The figure takes the colour, never the tile. */
   urgent?: boolean;
   chart?: ReactNode;
 }
 
 const unread = ISSUES.filter((issue) => issue.unread);
-const next = SEED_EVENTS.filter((event) => !event.allDay && event.s >= NOW_MIN).sort((a, b) => a.s - b.s)[0]!;
 const doing = COLUMNS.find((column) => column.id === 'doing')!;
 const started = INITIAL_ORDER.doing.length;
 const requested = DEFAULT_PULL_REQUEST.reviewers!.filter((reviewer) => reviewer.state === 'changes-requested').length;
 
 /** What each app has to say, read from the fixtures the app itself opens with. An app with nothing to say has no tile. */
 const TILES: readonly Tile[] = [
-  { id: 'inbox', wide: true, figure: unread.length, line: unread[0]!.title },
-  { id: 'calendar', figure: hhmm(next.s - TODAY * MIN_DAY), line: next.title },
+  { id: 'inbox', wide: true, figure: unread.length, line: unread[0]!.title, item: unread[0]!.id },
+  { id: 'calendar', figure: hhmm(NEXT_EVENT.s - TODAY * MIN_DAY), line: NEXT_EVENT.title, item: NEXT_EVENT.id },
   {
     id: 'kanban',
     figure: `${started}/${doing.wip}`,
@@ -57,7 +58,7 @@ export interface StartProps {
   /** The apps with a window, front or not. */
   running: readonly string[];
   /** Must keep its identity: the index lists the apps again whenever it changes. */
-  onOpen: (id: string) => void;
+  onOpen: (id: string, item?: string) => void;
 }
 
 /**
@@ -74,23 +75,23 @@ export function Start({ running, onOpen }: StartProps) {
     () => APPS.map(({ id, name }) => ({ id: `open-${id}`, label: name, onSelect: () => queueMicrotask(() => onOpen(id)) })),
     [onOpen],
   );
-  const choose = (id: string) => {
+  const choose = (id: string, item?: string) => {
     // First, so that the desktop is no longer `inert` when the window takes focus.
     flushSync(() => shell?.setOpen(false));
-    onOpen(id);
+    onOpen(id, item);
   };
   return (
     <>
       <ShellPanel label="Start">
         <ul className="m-0 grid list-none auto-rows-32 grid-cols-2 gap-2 p-0 sm:grid-cols-4">
-          {TILES.map(({ id, wide, figure, line, urgent, chart }) => {
+          {TILES.map(({ id, wide, figure, line, item, urgent, chart }) => {
             const { name, Icon } = APPS.find((app) => app.id === id)!;
             const open = running.includes(id);
             return (
               <li key={id} className={cn(wide && 'col-span-2')}>
                 <button
                   type="button"
-                  onClick={() => choose(id)}
+                  onClick={() => choose(id, item)}
                   className={cn(
                     'relative flex size-full cursor-pointer flex-col justify-between gap-1 border-2 border-edge-default bg-surface-raised p-3 text-left text-content-primary hover:border-edge-strong',
                     open && 'border-b-accent-primary hover:border-b-accent-primary',

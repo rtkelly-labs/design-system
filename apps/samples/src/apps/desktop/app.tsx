@@ -14,8 +14,11 @@ import {
   cn,
   terrainMeshBackground,
 } from '@rtkelly-labs/design-system';
+import { LINKED } from '../../samples/useLinkedItem';
 import { ActionCentre } from './ActionCentre';
 import { APPS, APP_IDS, CLOCK, EARLIER, FIRST_OPEN } from './data';
+import { listenForLinks } from './links';
+import type { AppLink } from './links';
 import { Overview } from './Overview';
 import { listenForToasts, reduceNotifications } from './notifications';
 import type { Said } from './notifications';
@@ -27,6 +30,7 @@ import type { Snap, Spread, WindowAction } from './windows';
 const never = () => () => {};
 const taskId = (id: string) => `task-${id}`;
 const iconId = (id: string) => `icon-${id}`;
+const frameId = (id: string) => `frame-${id}`;
 const focus = (id: string) => document.getElementById(id)?.focus();
 
 /**
@@ -57,12 +61,18 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
   const front = frontWindow(windows);
 
   // Focus follows what the person did, and goes nowhere when a link opens the windows.
-  const open = useCallback((id: string) => {
+  const open = useCallback((id: string, item?: string) => {
     flushSync(() => {
       setSpread(null);
       send({ type: 'open', id });
     });
     focus(titleId(id));
+    if (item) {
+      // The app is not loaded again, so it keeps its filters and its drafts. One that has yet to start reads the frame when it does.
+      const frame = document.getElementById(frameId(id)) as HTMLIFrameElement;
+      frame.dataset.item = item;
+      frame.contentWindow!.dispatchEvent(new Event(LINKED));
+    }
   }, [send]);
   const minimise = (id: string) => {
     flushSync(() => send({ type: 'minimise', id }));
@@ -168,7 +178,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
                 onMinimise={() => minimise(w.id)}
                 onClose={() => close(w.id)}
               >
-                <Sample slug={w.id} title={app.name} onToast={(said) => notify({ type: 'add', app: w.id, at: CLOCK, ...said })} />
+                <Sample slug={w.id} title={app.name} onToast={(said) => notify({ type: 'add', app: w.id, at: CLOCK, ...said })} onLink={(link) => open(link.app, link.item)} />
               </Window>
             );
           })}
@@ -212,8 +222,15 @@ function useWindows(hydrated: boolean) {
 
 const fromAddress = () => readOpen(new URLSearchParams(location.search).get('open'), APP_IDS) ?? openAll(FIRST_OPEN);
 
+interface SampleProps {
+  slug: string;
+  title: string;
+  onToast: (said: Said) => void;
+  onLink: (link: AppLink) => void;
+}
+
 /** One sample, on its own. */
-function Sample({ slug, title, onToast }: { slug: string; title: string; onToast: (said: Said) => void }) {
+function Sample({ slug, title, onToast, onLink }: SampleProps) {
   const stop = useRef<() => void>(undefined);
   useEffect(() => () => stop.current?.(), []);
   // Kept from the first render: a new `src` would load the app again and lose what is in it.
@@ -224,8 +241,10 @@ function Sample({ slug, title, onToast }: { slug: string; title: string; onToast
   });
   // On every load, because an app that is reloaded is a new page.
   const listen = (event: SyntheticEvent<HTMLIFrameElement>) => {
+    const page = event.currentTarget.contentDocument!;
     stop.current?.();
-    stop.current = listenForToasts(event.currentTarget.contentDocument!, onToast);
+    const stops = [listenForToasts(page, onToast), listenForLinks(page, APP_IDS, onLink)];
+    stop.current = () => stops.forEach((end) => end());
   };
-  return <iframe src={src} title={title} onLoad={listen} className="block size-full border-0" />;
+  return <iframe id={frameId(slug)} src={src} title={title} onLoad={listen} className="block size-full border-0" />;
 }

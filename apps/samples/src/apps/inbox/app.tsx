@@ -16,6 +16,7 @@ import {
   Checkbox,
   Drawer,
   EmptyState,
+  InlineAction,
   Input,
   Menu,
   MenuItem,
@@ -37,6 +38,8 @@ import {
   useToast,
 } from '@rtkelly-labs/design-system';
 import type { AccentToken, TableDensity } from '@rtkelly-labs/design-system';
+import { useLinkedItem } from '../../samples/useLinkedItem';
+import { TASKS } from '../kanban/data';
 import {
   ISSUES,
   ME,
@@ -277,6 +280,15 @@ export default function InboxApp() {
     setStatusFilter('any');
     setPriorityFilter('any');
   };
+
+  useLinkedItem((id) => {
+    if (!issues.some((issue) => issue.id === id)) return;
+    // Whatever it was filtered to may not have it.
+    clearFilters();
+    setCursor(id);
+    setOpenId(id);
+    document.getElementById(`inbox-row-${id}`)?.scrollIntoView({ block: 'center' });
+  });
 
   const detail = open ? (
     <IssueDetail issue={open} onArchive={() => archive([open.id])} onPatch={(c) => patch([open.id], c)} />
@@ -596,6 +608,7 @@ function IssueDetail({
   onArchive: () => void;
   onPatch: (c: Partial<Pick<Issue, 'status' | 'priority'>>) => void;
 }) {
+  const card = TASKS.find((task) => task.issue === issue.id);
   return (
     <div className="flex flex-col gap-3 p-4">
       <div className="flex items-start justify-between gap-3">
@@ -636,6 +649,12 @@ function IssueDetail({
             <dd className="tabular-nums">{stamp(issue.updatedMs)} UTC</dd>
             <dt className="text-content-muted">Comments</dt>
             <dd className="tabular-nums">{issue.comments}</dd>
+            {card && (
+              <>
+                <dt className="text-content-muted">Board</dt>
+                <dd><InlineAction href={`/kanban/?item=${card.id}`}>{card.id}</InlineAction></dd>
+              </>
+            )}
           </dl>
           <p className="mt-3 font-sans text-sm leading-relaxed text-content-secondary">{issue.body}</p>
         </TabsPanel>

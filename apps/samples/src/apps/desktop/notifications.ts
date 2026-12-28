@@ -6,6 +6,8 @@ export interface Notification {
   key: number;
   /** The app it came from, which it opens. */
   app: string;
+  /** What in that app it is about, which it opens there. */
+  item?: string;
   title: string;
   detail?: string;
   intent: Intent;

@@ -1,6 +1,6 @@
 import { Calendar, Code2, FileText, GitPullRequest, Inbox, Kanban, LineChart, Newspaper, Settings } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { MIN_DAY, NOW_MIN, TODAY, hhmm } from '../calendar/model';
+import { MIN_DAY, NOW_MIN, SEED_EVENTS, TODAY, hhmm } from '../calendar/model';
 import type { Notification } from './notifications';
 
 export interface DesktopApp {
@@ -25,9 +25,12 @@ export const APPS: readonly DesktopApp[] = [
 /** The time on the desktop: the calendar's, which stands still so that every render is the same. */
 export const CLOCK = hhmm(NOW_MIN - TODAY * MIN_DAY);
 
+/** The next thing in the calendar. */
+export const NEXT_EVENT = SEED_EVENTS.filter((event) => !event.allDay && event.s >= NOW_MIN).sort((a, b) => a.s - b.s)[0]!;
+
 /** Said before the desktop was opened. */
 export const EARLIER: readonly Notification[] = [
-  { key: 3, app: 'calendar', title: '1:1 / ALEX in 3 minutes', detail: '10:45, walk', intent: 'info', at: '10:42', unread: true },
+  { key: 3, app: 'calendar', item: NEXT_EVENT.id, title: `${NEXT_EVENT.title} in ${NEXT_EVENT.s - NOW_MIN} minutes`, detail: NEXT_EVENT.where, intent: 'info', at: '10:42', unread: true },
   { key: 2, app: 'observability', title: 'Inventory sync lag > 10m', detail: 'Firing for 14 minutes', intent: 'warning', at: '10:28', unread: true },
   { key: 1, app: 'pull-request', title: 'kestrel asked for changes', detail: 'FieldId and AdjustedToUtc on column attributes', intent: 'info', at: '09:51', unread: false },
 ];
