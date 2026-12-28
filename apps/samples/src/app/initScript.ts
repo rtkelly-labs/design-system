@@ -20,6 +20,6 @@ import { LEVELS, getThemeInitScript } from '@rtkelly-labs/design-system';
 export function initScript(): string {
   const levels = JSON.stringify(Object.keys(LEVELS));
   const weights = JSON.stringify(['strong', 'quiet']);
-  const fallback = getThemeInitScript({ defaultLevel: 'midnight' });
+  const fallback = getThemeInitScript({ defaultLevel: 'slate' });
   return `(function(){var d=document.documentElement,p=new URLSearchParams(location.search);if(p.get('embed')==='1')d.setAttribute('data-embed','');var w=p.get('weight');if(${weights}.indexOf(w)!==-1)d.setAttribute('data-weight',w);var l=p.get('level');if(${levels}.indexOf(l)!==-1){d.setAttribute('data-theme',l);d.classList.add(l);return}${fallback}})();`;
 }

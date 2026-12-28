@@ -10,7 +10,7 @@ generated from or verified against `src/theme/levels.ts`, which is the only plac
 originates — see [`docs/adr/0002`](./docs/adr/0002-one-source-many-emitted-surfaces.md).
 
 Machine-readable form: [`tokens/palette.<level>.tokens.json`](./tokens), Design Tokens Format
-Module 2025.10, installable as `@rtkelly-labs/design-system/tokens/midnight.tokens.json`.
+Module 2025.10, installable as `@rtkelly-labs/design-system/tokens/slate.tokens.json`.
 
 ---
 
@@ -35,17 +35,16 @@ There are exactly two, and **neither is derived from the other** — see
 
 | Level | `data-theme` | Character |
 |---|---|---|
-| **Slate** | `midnight` | Coloured chalk on slate `#1e2428`: one lightness band, so hue carries the meaning. The dark half of the pair. |
-| **Sketch** | `sketch` | Warm paper `#f5f3ec`, graphite ink, pen-coloured accents. Not the dark theme lightened; a different drawing. |
+| **Slate** | `slate` | Coloured chalk on slate `#1e2428`: one lightness band, so hue carries the meaning. The dark half of the pair. |
+| **Sketch** | `sketch` | Warm paper `#f5f3ec`, near-black ink, blue-grey pencil, pen-coloured accents. Not the dark theme lightened; a different drawing. |
 
-**Slate is the name people read; `midnight` is the id in code**, and stays so that no consumer has to change. Print
-`LEVELS[level].label`, never the id.
+Print `LEVELS[level].label`, never the id. `slate` was called `midnight` up to 0.20.
 
-The levels are deliberately **not** named `dark` and `light`. `midnight` names a ground and
+The levels are deliberately **not** named `dark` and `light`. `slate` names a ground and
 `sketch` names a surface and a way of drawing on it; neither is a synonym for its polarity. That
 keeps `polarity` a real declared property rather than collapsing into the level name — which is
 what keeps a third level cheap to add — and it means both the `dark:` and `light:` variants
-survive alongside `midnight:` and `sketch:`.
+survive alongside `slate:` and `sketch:`.
 
 `sketch` is also the name `rtkelly13/blog` has used for its light theme since 2026-07-14, so the
 consumer's existing `.sketch` rules keep their selector.
@@ -108,7 +107,7 @@ A terminal has sixteen positions named by colour and no concept of a keyword. So
 vocabulary is declared *underneath* the Roles, referenced by them, and **never addressed by a
 component**.
 
-| Hue | Midnight | Midnight bright | Sketch | Sketch bright | Angle | Note |
+| Hue | Slate | Slate bright | Sketch | Sketch bright | Angle | Note |
 |---|---|---|---|---|---|---|
 | `red` | `#ff8585` | `#ff939b` | `#bd0010` | `#8f002a` | 17° | Danger and ANSI red.
 | `orange` | `#ff8c00` | `#ffba85` | `#974503` | `#6c3700` | 58° | The ANSI slot between red and yellow.
@@ -167,7 +166,7 @@ Four grounds per theme, each answering a different question. Not decoration.
 | `surface.sunken` | wells, inputs — recessed into it |
 | `surface.overlay` | the modal scrim; the only value carrying alpha |
 
-A code block has a ground of its own, `codeGround`: recessed on `midnight`, where it is the
+A code block has a ground of its own, `codeGround`: recessed on `slate`, where it is the
 `sunken` slate, and a white sheet on `sketch`, where the pens read clearest. The prose around it
 stays on the page.
 
@@ -175,7 +174,7 @@ Two things that are not obvious:
 
 **Elevation is carried differently on each Level.** On `sketch` it is the shadow, not the
 background: the `base → raised` step is ΔE 0.037, barely visible on its own, and a `6px 6px 0`
-offset shadow with a 2px border does the work a subtle fill does in a soft design. On `midnight`
+offset shadow with a 2px border does the work a subtle fill does in a soft design. On `slate`
 it is the tone first: `raised` is visibly lighter than the page (1.20:1), and the offset shadow is
 kept but is darker than the surface that casts it. A shadow is never lighter than what casts it;
 `pnpm check:contrast` asserts that on both Levels. Do not widen `sketch`'s ramp or invent a fourth
@@ -183,7 +182,7 @@ surface.
 
 **The light scrim inverts which ink applies.** `surface.overlay` composited over `sketch`'s page becomes a mid-grey, on which `text.primary` scores 2.3–2.5:1 and *fails*, while
 `text.inverse` scores 5.4–5.9:1. So anything painted on `sketch`'s scrim uses `text.inverse` —
-the opposite of `midnight`. No gate can currently see this; it is tracked in #81.
+the opposite of `slate`. No gate can currently see this; it is tracked in #81.
 
 ## 6. Form
 
@@ -347,7 +346,7 @@ one reads as wrong in exactly the way a rounded corner does.
 
 **The quadrant is the reference mark.** A square in `border.subtle` with one quarter drawn in
 the accent, stepping clockwise round its four quarters, one step per `considered`, so a loop is
-four of them. On `midnight` the quarter is a lit cell, a block cursor on a CRT. On `sketch` it is
+four of them. On `slate` the quarter is a lit cell, a block cursor on a CRT. On `sketch` it is
 hatched in pen with 45° section lines, over the square as a 2H construction line. Same box, same
 four steps, same clock.
 

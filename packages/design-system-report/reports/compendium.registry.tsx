@@ -182,7 +182,7 @@ export interface PlateSpec {
   layout: 'side' | 'stack';
   /**
    * Too tall for both rungs on one sheet: show each rung as its own block, packed independently
-   * (the sketch block, then the midnight block). `height` is then per block.
+   * (the sketch block, then the slate block). `height` is then per block.
    */
   split?: boolean;
   /** Show only these rungs (default both). For page-scale templates, where a second rung would double a full sheet. */
@@ -192,7 +192,7 @@ export interface PlateSpec {
   states: PlateState[];
 }
 
-export const RUNGS: readonly ThemeLevel[] = ['sketch', 'midnight'];
+export const RUNGS: readonly ThemeLevel[] = ['sketch', 'slate'];
 
 /** What the paginator packs: a whole plate, or one rung of a split plate. */
 export interface Block {
@@ -282,7 +282,7 @@ function IndexShellPlate({ open = false }: { open?: boolean }) {
       groups={IndexShellStories.Default.args?.groups ?? []}
       activeId="orders"
       open={open}
-      settings={[{ label: 'Theme', value: 'sketch', choices: [{ value: 'midnight', label: 'Slate' }, { value: 'sketch', label: 'Sketch' }], onValueChange: () => {} }]}
+      settings={[{ label: 'Theme', value: 'sketch', choices: [{ value: 'slate', label: 'Slate' }, { value: 'sketch', label: 'Sketch' }], onValueChange: () => {} }]}
       facts={[{ label: 'Signed in', value: 'Ada' }]}
       // A closed shell prints its page alone; the plate is of the shell, so it keeps what the screen shows.
       className={open ? 'h-80' : 'h-36 print:h-36 print:overflow-hidden print:[&>[data-slot=index-shell-corner]]:flex! print:[&_[data-slot=shell-page-header]]:pl-18'}
@@ -385,7 +385,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'TLDR', group: 'Content', height: 42, layout: 'side', states: fromStories(TLDRStories, ['Default']) },
   { component: 'Tag', group: 'Content', height: 23, layout: 'side', states: fromStories(TagStories, ['Row']) },
   { component: 'Prose', group: 'Content', height: 81, layout: 'side', states: fromStories(ProseStories, ['Default']) },
-  { component: 'CodeBlock', group: 'Content', height: 97, layout: 'side', states: [...fromStories(CodeBlockStories, ['Default', 'NotCopyable']), custom('attached', () => (<CodeBlockAttachment value={true}><CodeBlock title="app.ts" language="ts">{'export const answer = 42;'}</CodeBlock></CodeBlockAttachment>))] },
+  { component: 'CodeBlock', group: 'Content', height: 103, layout: 'side', states: [...fromStories(CodeBlockStories, ['Default', 'NotCopyable']), custom('attached', () => (<div><div className="type-label border-2 border-edge-strong px-3 py-2">A strip that draws the top edge</div><CodeBlockAttachment value={true}><CodeBlock title="app.ts" language="ts">{'export const answer = 42;'}</CodeBlock></CodeBlockAttachment></div>))] },
   { component: 'CodeTabs', group: 'Content', height: 40, layout: 'side', states: fromStories(CodeTabsStories, ['Merged']) },
   { component: 'TerminalOutput', group: 'Content', height: 58, layout: 'side', states: fromStories(TerminalOutputStories, ['Default']) },
   { component: 'Steps', group: 'Content', height: 79, layout: 'side', states: fromStories(StepsStories, ['Default']) },

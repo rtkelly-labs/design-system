@@ -3,10 +3,10 @@ version: "1.0"
 name: "@rtkelly-labs/design-system"
 description: "Machine-readable design tokens for Google Stitch CLI and automated parsers for rtkelly labs."
 themes:
-  default: "midnight"
-  supported: ["midnight", "sketch"]
+  default: "slate"
+  supported: ["slate", "sketch"]
 colors:
-  midnight:
+  slate:
     canvas: "#1e2428"
     surface_base: "#1e2428"
     surface_raised: "#2a3237"
@@ -32,14 +32,14 @@ colors:
     surface_sunken: "#efeadf"
     text_primary: "#23262e"
     text_secondary: "#33373f"
-    text_muted: "#5c5546"
+    text_muted: "#4b5767"
     border_strong: "#23262e"
-    border_default: "#8f8672"
-    border_subtle: "#c8c3b4"
+    border_default: "#778495"
+    border_subtle: "#bdc4cc"
     accent_primary: "#1450d7" # Blue
     accent_secondary: "#7d00f4" # Violet
     accent_tertiary: "#b4006c" # Pink
-    accent_quiet: "#6a6252"
+    accent_quiet: "#576475"
     intent_info: "#1450d7"
     intent_success: "#006b2e"
     intent_warning: "#705a00"
