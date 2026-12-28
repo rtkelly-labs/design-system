@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { gone, hillAt, HILLS } from '../src/apps/night-shift/ridges.ts';
+import { gone, hillAt, HILLS } from '../src/apps/ridgeline/ridges.ts';
 
 const HILL = [0, 1, 2];
 

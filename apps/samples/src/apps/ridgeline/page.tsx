@@ -14,7 +14,7 @@ const NAV = [['Docs', '#docs'], ['Components', '#components'], ['Examples', '#ex
 const BEAT = 220;
 
 /** A front page that is one screen: the title cut out of a landscape, which goes slowly by. */
-export default function NightShiftPage() {
+export default function RidgelinePage() {
   const [steps, setSteps] = useState(0);
   const [paused, setPaused] = useState(false);
   useEffect(() => {
@@ -27,7 +27,7 @@ export default function NightShiftPage() {
     <div className="flex min-h-svh flex-col overflow-x-clip bg-surface-base text-content-primary">
       <SiteHeader
         brand="Design System"
-        brandHref="/night-shift/"
+        brandHref="/ridgeline/"
         nav={<SiteNav label="Primary">{NAV}</SiteNav>}
         mobileNav={<MobileNav label="Primary">{NAV}</MobileNav>}
         className="border-b-2 bg-surface-base [&>[data-slot=site-header-bar]]:max-w-none sm:[&>[data-slot=site-header-bar]]:px-8 lg:[&>[data-slot=site-header-bar]]:px-14"

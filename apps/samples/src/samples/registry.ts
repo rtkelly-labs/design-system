@@ -145,9 +145,9 @@ export const SAMPLES: readonly SampleDef[] = [
     source: 'local',
   },
   {
-    slug: 'night-shift',
+    slug: 'ridgeline',
     group: 'pages',
-    title: 'Front page with a landscape',
+    title: 'Front page with a ridgeline',
     lede: 'One screen of solid hills in the three accents. The title is cut out of the sky and stands behind them.',
     source: 'local',
   },

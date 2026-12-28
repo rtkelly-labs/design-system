@@ -490,7 +490,7 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     ],
   },
   {
-    slug: 'night-shift',
+    slug: 'ridgeline',
     paths: [
       {
         id: 'default',
