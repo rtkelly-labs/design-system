@@ -3,6 +3,9 @@
 // The paths are Google's, unchanged. Only their wrapping is ours.
 import { createIcon } from './createIcon';
 
+/** Material's `accessibility_new`. */
+export const AccessibilityIcon = /* @__PURE__ */ createIcon('Accessibility', 'M428.5-755.5Q407-777 407-807t21.5-51.5Q450-880 480-880t51.5 21.5Q553-837 553-807t-21.5 51.5Q510-734 480-734t-51.5-21.5ZM373-80v-533q-68-5-131.5-14T120-650l15-60q85 20 169 28.5t176 8.5q92 0 176-8.5T825-710l15 60q-58 14-121.5 23T587-613v533h-60v-260h-94v260h-60Z');
+
 /** Material's `vital_signs`. */
 export const ActivityIcon = /* @__PURE__ */ createIcon('Activity', 'M48-450v-60h213l102 241 232-579 146 338h171v60H699L597-689 364-110 219-450H48Z');
 

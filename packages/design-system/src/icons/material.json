@@ -3,7 +3,7 @@
   "version": "0.51.0",
   "style": "sharp",
   "icons": {
-    "Activity": "vital_signs", "Apps": "apps", "ArrowLeft": "arrow_back", "ArrowRight": "arrow_forward", "ArrowUpRight": "arrow_outward",
+    "Accessibility": "accessibility_new", "Activity": "vital_signs", "Apps": "apps", "ArrowLeft": "arrow_back", "ArrowRight": "arrow_forward", "ArrowUpRight": "arrow_outward",
     "Bell": "notifications", "Bolt": "bolt", "Book": "menu_book", "Box": "deployed_code", "Braces": "data_object", "Calendar": "calendar_today",
     "Card": "credit_card", "Chart": "bar_chart", "Check": "check", "CheckCircle": "check_circle",
     "ChevronDown": "keyboard_arrow_down", "ChevronLeft": "keyboard_arrow_left", "ChevronRight": "keyboard_arrow_right", "Clipboard": "content_paste",
