@@ -21,6 +21,8 @@ import BlogPostPage, { BlogNotePage } from '@/apps/blog/post';
 import EditorWorkbench from '@/apps/editor/workbench';
 import CodeExamples from '@/apps/code/app';
 import BackgroundsApp from '@/apps/backgrounds/app';
+import TwoSurfacesPage from '@/apps/two-surfaces/page';
+import DocsHomePage from '@/apps/docs-home/page';
 import AtomicLadder from '@/tiers/AtomicLadder';
 import { CardStage } from '@/cards/CardStage';
 
@@ -52,6 +54,8 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
       </div>
     </main>
   ),
+  'two-surfaces': () => <TwoSurfacesPage />,
+  'docs-home': () => <DocsHomePage />,
   observability: () => <ObservabilityConsole />,
   'review-report': () => (
     <main id="main-content" className="bg-surface-base text-content-primary">
