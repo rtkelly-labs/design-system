@@ -59,6 +59,8 @@ import * as DocsHeaderStories from '../../design-system/src/stories/DocsHeader.s
 import * as DocsSidebarStories from '../../design-system/src/stories/DocsSidebar.stories';
 import * as TableOfContentsStories from '../../design-system/src/stories/TableOfContents.stories';
 import * as DocPagerStories from '../../design-system/src/stories/DocPager.stories';
+import * as A11yMenuStories from '../../design-system/src/stories/A11yMenu.stories';
+import * as A11ySettingsStories from '../../design-system/src/stories/A11ySettings.stories';
 import * as SegmentedControlStories from '../../design-system/src/stories/SegmentedControl.stories';
 import * as FieldActionStories from '../../design-system/src/stories/FieldAction.stories';
 import * as FieldsetStories from '../../design-system/src/stories/Fieldset.stories';
@@ -385,7 +387,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'Prose', group: 'Content', height: 81, layout: 'side', states: fromStories(ProseStories, ['Default']) },
   { component: 'CodeBlock', group: 'Content', height: 103, layout: 'side', states: [...fromStories(CodeBlockStories, ['Default', 'NotCopyable']), custom('attached', () => (<div><div className="type-label border-2 border-edge-strong px-3 py-2">A strip that draws the top edge</div><CodeBlockAttachment value={true}><CodeBlock title="app.ts" language="ts">{'export const answer = 42;'}</CodeBlock></CodeBlockAttachment></div>))] },
   { component: 'CodeTabs', group: 'Content', height: 40, layout: 'side', states: fromStories(CodeTabsStories, ['Merged']) },
-  { component: 'TerminalOutput', group: 'Content', height: 58, layout: 'side', states: fromStories(TerminalOutputStories, ['Default']) },
+  { component: 'TerminalOutput', group: 'Content', height: 64, layout: 'side', states: fromStories(TerminalOutputStories, ['Default']) },
   { component: 'Steps', group: 'Content', height: 79, layout: 'side', states: fromStories(StepsStories, ['Default']) },
   { component: 'Swatch', group: 'Content', height: 39, layout: 'side', states: fromStories(SwatchStories, ['Group']) },
   {
@@ -419,6 +421,8 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'DocsSidebar', group: 'Navigation', height: 67, layout: 'side', states: fromStories(DocsSidebarStories, ['Default']) },
   { component: 'TableOfContents', group: 'Navigation', height: 51, layout: 'side', states: fromStories(TableOfContentsStories, ['Default']) },
   { component: 'DocPager', group: 'Navigation', height: 64, layout: 'stack', states: fromStories(DocPagerStories, ['Both']) },
+  { component: 'A11yMenu', group: 'Forms', height: 30, layout: 'side', states: fromStories(A11yMenuStories, ['InAHeader']) },
+  { component: 'A11ySettings', group: 'Forms', height: 90, layout: 'side', states: fromStories(A11ySettingsStories, ['Changed']) },
   { component: 'SegmentedControl', group: 'Forms', height: 43, layout: 'side', states: fromStories(SegmentedControlStories, ['Default', 'HiddenLabel']) },
   { component: 'Switch', group: 'Forms', height: 47, layout: 'side', states: switchStates() },
   { component: 'RadioGroup', group: 'Forms', height: 69, layout: 'side', states: radioGroupStates() },
