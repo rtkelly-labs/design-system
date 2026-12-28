@@ -136,6 +136,7 @@ import * as SliderStories from '../../design-system/src/stories/Slider.stories';
 import * as AccordionStories from '../../design-system/src/stories/Accordion.stories';
 import * as ComboboxStories from '../../design-system/src/stories/Combobox.stories';
 import * as DatePickerStories from '../../design-system/src/stories/DatePicker.stories';
+import * as TreeViewStories from '../../design-system/src/stories/TreeView.stories';
 import {
   Table,
   TableBody,
@@ -453,6 +454,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'TraceViewer', rungs: ['sketch'], group: 'Data display', height: 150, layout: 'stack', states: fromStories(TraceViewerStories, ['Checkout']) },
   { component: 'ToolCall', group: 'Data display', height: 109, layout: 'stack', states: fromStories(ToolCallStories, ['Group']) },
   { component: 'Pipeline', rungs: ['sketch'], group: 'Data display', height: 179, layout: 'stack', states: fromStories(PipelineStories, ['Default', 'DetailHorizontal']) },
+  { component: 'TreeView', group: 'Data display', height: 62, layout: 'side', states: fromStories(TreeViewStories, ['Default']) },
   { component: 'Accordion', group: 'Data display', height: 51, layout: 'side', states: fromStories(AccordionStories, ['Default']) },
   { component: 'RunTree', group: 'Data display', height: 124, layout: 'stack', states: fromStories(RunTreeStories, ['Waiting']) },
   { component: 'Terminal', clips: 'a fixed-height pane: earlier runs scroll inside it by design', group: 'Data display', height: 68, layout: 'side', states: fromStories(TerminalStories, ['Session']) },

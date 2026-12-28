@@ -443,6 +443,13 @@ track-card-stats	TrackCard
 track-card-summary	TrackCard
 track-card-title	TrackCard
 tree-diagram	TreeDiagram
+tree-view	TreeView
+tree-view-detail	TreeView
+tree-view-guide	TreeView
+tree-view-icon	TreeView
+tree-view-item	TreeView
+tree-view-label	TreeView
+tree-view-toggle	TreeView
 type-specimen	TypeSpecimen
 uptime-strip	UptimeStrip
 verdict-band	VerdictBand
