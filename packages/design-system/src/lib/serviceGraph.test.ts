@@ -127,6 +127,7 @@ describe('formatting', () => {
     expect(formatServiceCount(1234)).toBe('1.2k');
     expect(formatServiceCount(34_000)).toBe('34k');
     expect(formatServiceCount(1_500_000)).toBe('1.5M');
+    expect(formatServiceCount(Number.NaN)).toBe('—');
     expect(formatServiceErrorRate(0, 10)).toBe('0%');
     expect(formatServiceErrorRate(1, 250)).toBe('0.4%');
     expect(formatServiceErrorRate(24, 1200)).toBe('2%');
