@@ -27,6 +27,7 @@ import type { Snap, Spread, WindowAction } from './windows';
 const never = () => () => {};
 const taskId = (id: string) => `task-${id}`;
 const iconId = (id: string) => `icon-${id}`;
+const SHOW_ALL = 'show-all';
 const focus = (id: string) => document.getElementById(id)?.focus();
 
 /**
@@ -53,7 +54,11 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
   const [notifications, notify] = useReducer(reduceNotifications, EARLIER);
   // Every window at once, or `null`.
   const [spread, setSpread] = useState<readonly Spread[] | null>(null);
-  const leaveSpread = useCallback(() => setSpread(null), []);
+  // Left with nothing picked, so focus goes back to what opened it and not to the page.
+  const leaveSpread = useCallback(() => {
+    setSpread(null);
+    focus(SHOW_ALL);
+  }, []);
   const front = frontWindow(windows);
 
   // Focus follows what the person did, and goes nowhere when a link opens the windows.
@@ -70,7 +75,11 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
   };
   const close = (id: string) => {
     const next = frontWindow(windows.filter((w) => w.id !== id));
-    flushSync(() => send({ type: 'close', id }));
+    flushSync(() => {
+      // It was laid out with this window in it.
+      setSpread(null);
+      send({ type: 'close', id });
+    });
     focus(next ? titleId(next.id) : iconId(id));
   };
   const measure = () => ({ width: area.current!.clientWidth, height: area.current!.clientHeight });
@@ -97,7 +106,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
           }}>
             <Monitor aria-hidden="true" className="size-4" />
           </Button>
-          <Button size="icon" variant="quiet" aria-label="Show all windows" aria-pressed={spread !== null} disabled={windows.length === 0} onClick={toggleSpread}>
+          <Button id={SHOW_ALL} size="icon" variant="quiet" aria-label="Show all windows" aria-pressed={spread !== null} disabled={windows.length === 0} onClick={toggleSpread}>
             <LayoutGrid aria-hidden="true" className="size-4" />
           </Button>
           {windows.map((w) => {
