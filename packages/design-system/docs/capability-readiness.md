@@ -11,7 +11,7 @@ This is the current source of truth for readiness, and the file 1.0 is measured 
 [`surface-readiness.md`](./surface-readiness.md) is the earlier, surface-by-surface assessment. It is
 kept as history, apart from its status-tag table, which is still live.
 
-**48 capabilities: 42 `ready`, 5 `partial`, 1 `absent`. An app outside this repository uses 19 of them.**
+**49 capabilities: 42 `ready`, 6 `partial`, 1 `absent`. An app outside this repository uses 19 of them.**
 
 Read both halves of that. `ready` is a claim about the component: it is built, tested and gated. It
 is not a claim that anyone has built with it, and for most rows nobody has. Two more things this
@@ -82,6 +82,7 @@ column is as good as its date.
 | Application layout | `AppShell` + `AppSidebar` / `AppSidebarNav` / `AppTopbar` / `AppMain` — sidebar off-canvas in a `Drawer` below desktop width; `SaaS/AdminDashboard` composes two unrelated admins on it | `ready` | no one yet | |
 | Application layout, navigation hidden | `IndexShell` + `ShellPage` / `ShellPageTitle` / `ShellPanel` — one corner control opens an index of every destination; at desktop width a page gets a bar only when it passes `context` to keep on screen, and below it always; a page adds its own entries, actions and content to the index with a `ShellPanel` ([ADR 0014](./adr/0014-a-page-declares-its-chrome.md)) | `ready` | no one yet | |
 | General site layout | `SiteHeader` (skip link, breakpoint swap to `MobileNav`) / `SiteFooter` | `ready` | no one yet | |
+| Find one of many | `Combobox` — typing narrows the list; holds only one of its options. **Missing:** choosing several, groups, options fetched as you type | `partial` | no one yet | none filed |
 | Set a number by feel | `Slider` / `RangeSlider` | `ready` | no one yet | |
 | Open and close sections | `Accordion` + `AccordionItem` — closed text stays findable in the page | `ready` | no one yet | |
 | Choose a theme | `DocsHeader` has it built in. **Missing:** one for any other header (#310); and an open tab does not follow a theme changed in another | `partial` | `docs` (inside `DocsHeader`) | #662 |
@@ -169,14 +170,14 @@ Nothing below blocks 1.0 unless it has a row above. Where the answer is a stand-
 | Button | `Button` |
 | Carousel | **Not built** |
 | Checkbox | `Checkbox` |
-| Combobox | **Not built.** `Input` takes a `list`, which is the browser's own suggestions |
+| Combobox | `Combobox` |
 | Dialog (modal) | `Modal`, `Drawer` |
 | Disclosure | `Accordion` with one item |
 | Feed | **Not built** |
 | Grid | **Not built.** `DataTable` is a table: its cells cannot be moved between or edited (#347) |
 | Landmarks | `SiteHeader`, `SiteFooter`, `AppShell` |
 | Link | `Button` with `href`, `Prose`. **Not built:** a text link outside `Prose` (#300) |
-| Listbox | inside `Select`. **Not built** open on the page, or for choosing several |
+| Listbox | inside `Select` and `Combobox`. **Not built** open on the page, or for choosing several |
 | Menu and menubar | `Menu`. **Not built:** a menubar |
 | Menu button | `Menu` |
 | Meter | `AsciiGauge` |
@@ -205,7 +206,7 @@ Nothing below blocks 1.0 unless it has a row above. Where the answer is a stand-
 | checkbox | `Checkbox` |
 | checkbox-group | `Fieldset` round `Checkbox`es. **Not built:** one box that ticks them all, outside `DataTable` |
 | collapsible | `Accordion` with one item |
-| combobox | **Not built.** `Input` takes a `list`, which is the browser's own suggestions |
+| combobox | `Combobox` |
 | context-menu | **Not built.** #679 is open |
 | dialog | `Modal` |
 | drawer | `Drawer` |
@@ -243,7 +244,7 @@ Nothing below blocks 1.0 unless it has a row above. Where the answer is a stand-
 | Find and run a command | #158 |
 | Give files | #680 is open |
 | Pick a colour | #690 is open |
-| Choose several of many | `Checkbox`es, while they fit on the page |
+| Choose several of many | a `Combobox` that holds more than one |
 | Pick a range of days | two `Input`s with `type="date"`; `TimeRangePicker` is for a span that ends now |
 | Pick a time of day | `Input` with `type="time"` |
 | Work through a list from the keyboard, as in an inbox | #432 |

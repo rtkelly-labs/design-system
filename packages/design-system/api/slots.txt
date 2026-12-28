@@ -76,6 +76,10 @@ colophon-card-marker	ColophonCard
 colophon-card-name	ColophonCard
 colophon-card-role	ColophonCard
 colophon-card-watermark	ColophonCard
+combobox	Combobox
+combobox-clear	Combobox
+combobox-input	Combobox
+combobox-trigger	Combobox
 cta-section	CTASection
 cta-section-actions	CTASection
 cta-section-body	CTASection
