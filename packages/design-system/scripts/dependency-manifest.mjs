@@ -23,10 +23,6 @@ export const MANIFEST = {
     kind: 'runtime',
     why: 'Self-hosted IBM Plex Mono, the mono face. No variable build exists, so four static weights are imported individually.',
   },
-  '@fontsource/vt323': {
-    kind: 'runtime',
-    why: 'Self-hosted VT323, the pixel face. Single weight.',
-  },
   'lucide-react': {
     kind: 'runtime',
     why: 'Icon set rendered by DocsHeader, AppShell, IndexShell and the sandbox. Runtime rather than peer so a consumer gets working icons without opting in — at the cost of a possible duplicate copy for consumers already using lucide. Worth revisiting if that bites.',

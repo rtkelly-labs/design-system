@@ -29,7 +29,6 @@ import * as AppShellStories from '../../design-system/src/stories/AppShell.stori
 import * as GeneratedBackgroundStories from '../../design-system/src/stories/GeneratedBackground.stories';
 import * as IndexShellStories from '../../design-system/src/stories/IndexShell.stories';
 import * as AvatarStories from '../../design-system/src/stories/Avatar.stories';
-import * as BracketTextStories from '../../design-system/src/stories/BracketText.stories';
 import * as NoteBlockStories from '../../design-system/src/stories/NoteBlock.stories';
 import * as TLDRStories from '../../design-system/src/stories/TLDR.stories';
 import * as TagStories from '../../design-system/src/stories/Tag.stories';
@@ -380,7 +379,6 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'Timeline', group: 'Figures', height: 61, layout: 'side', states: fromStories(TimelineStories, ['Shipped']) },
 
   { component: 'Avatar', group: 'Content', height: 26, layout: 'side', states: fromStories(AvatarStories, ['Default']) },
-  { component: 'BracketText', group: 'Content', height: 39, layout: 'side', states: fromStories(BracketTextStories, ['Emphasis']) },
   { component: 'NoteBlock', group: 'Content', height: 118, layout: 'side', states: fromStories(NoteBlockStories, ['AllTypes']) },
   { component: 'TLDR', group: 'Content', height: 42, layout: 'side', states: fromStories(TLDRStories, ['Default']) },
   { component: 'Tag', group: 'Content', height: 23, layout: 'side', states: fromStories(TagStories, ['Row']) },
@@ -500,7 +498,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'DiffView', group: 'Data display', height: 173, layout: 'stack', states: fromStories(DiffViewStories, ['Default']) },
   { component: 'KeyedDiff', group: 'Data display', height: 119, layout: 'stack', states: fromStories(KeyedDiffStories, ['Default']) },
 
-  { component: 'Glyph', group: 'Icons', height: 38, layout: 'side', states: [custom('named', () => <Glyph name="git-branch" accent="primary" label="branch" />), custom('typographic', () => <Glyph bracketed accent="secondary">{'->'}</Glyph>)] },
+  { component: 'Glyph', group: 'Icons', height: 38, layout: 'side', states: [custom('named', () => <Glyph name="git-branch" accent="primary" label="branch" />), custom('typographic', () => <Glyph accent="secondary">{'->'}</Glyph>)] },
   // SiteLink is a bare anchor: `aria-current="page"` is its whole current state and nothing styles it here (SiteNavItem does, through an
   // `aria-[current=page]:` variant, so the current look is on the SiteNav plate). A second cell would be a pixel copy of this one.
   { component: 'SiteLink', group: 'Navigation', height: 23, layout: 'side', states: [custom('link', () => <SiteLink href="/docs">Docs</SiteLink>)] },

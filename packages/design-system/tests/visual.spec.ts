@@ -65,7 +65,6 @@ interface VisualCase {
  */
 const CASES: readonly VisualCase[] = [
   { id: 'components-actions-forms-button--default', snapshot: 'button-default.png' },
-  { id: 'components-actions-forms-button--bracketed', snapshot: 'button-bracketed.png' },
   { id: 'components-content-card--default', snapshot: 'card-default.png' },
   // DESIGN.md §6: a quiet page with one strong card and one primary action.
   { id: 'components-content-card--emphasis-budget', snapshot: 'card-emphasis-budget.png' },
@@ -76,7 +75,6 @@ const CASES: readonly VisualCase[] = [
   { id: 'foundations-swatch--group', snapshot: 'swatch-group.png' },
   { id: 'components-content-badge--intent', snapshot: 'badge-intent.png' },
   { id: 'components-content-tag--row', snapshot: 'tag-row.png' },
-  { id: 'components-content-brackettext--emphasis', snapshot: 'brackettext-emphasis.png' },
   { id: 'components-layout-divider--patterns', snapshot: 'divider-patterns.png' },
   // Generated backgrounds: one behind text, and a gallery of a family. Stills, so
   // the pictures are the same every time.

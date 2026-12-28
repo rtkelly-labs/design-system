@@ -25,6 +25,13 @@ in [`docs/adr/`](./docs/adr/).
 - `title` defaults to `Latest`. The tape no longer draws `>` or `/`, so write items in sentence case.
 - `endAddon` is not drawn where the tape is under 56rem wide.
 
+**Glow, the pixel font and brackets are removed.** What to do:
+- `shadow-glow-*` is gone, with no replacement: use `shadow-hard-*`, or no shadow.
+- `font-pixel`, `--ds-font-pixel`, `fontVar.pixel` and the `@fontsource/vt323` dependency are gone. Use `font-mono`, or load the face yourself.
+- `BracketText` is gone, and so is the `bracketed` prop of `Button`, `PageTitle`, `Hero`, `NerdIcon` and `Glyph`. Delete the prop.
+
+**The terminal schemes are named `Slate` and `Sketch`**, not `RTK Midnight` and `RTK Sketch`. If you copied one into Windows Terminal, update `colorScheme` when you copy it again.
+
 **Every quiet frame is 1px, and small prose is in Barlow.** `StatCard`, `RunTree`, `AlertList`, `ColophonCard`, `TrackCard`, `BarChart`, `IncidentTimeline`, `VerdictBand`, `MetadataGrid`, `ReportDocument`, `ServiceMap`, `TraceViewer`, `LogViewer`, `ToolCall`, `EmptyState`, `NoteBlock`, `ExperimentsView`, `ObservabilityConsole`, `TLDR`, `CodeBlock` and `Prose` tables drew a 2px frame at the default weight; those with a strong drawing keep 2px there. `Card` and `NoteBlock` body text leaves mono, and `Prose` table headers are no longer upper-case or in the accent. Nothing to do unless you compare screenshots; each boxed component is 2px smaller in both directions.
 
 **`sketch`'s greys are blue-grey, not brown.** `text.muted`, `border.default`, `border.subtle`, `accent.quiet` and `syntax.comment` change, at about the same lightness. The paper, the ink and the pen colours do not. Nothing to do unless you copied a value: `#5c5546` is `#4b5767`, `#8f8672` is `#778495`, `#c8c3b4` is `#bdc4cc` and `#6a6252` is `#576475`.
@@ -32,7 +39,7 @@ in [`docs/adr/`](./docs/adr/).
 **The dark theme is called Slate, and its id is `slate`.** It was `midnight`, and nothing answers to that name now. What to do:
 - Replace `midnight` with `slate` wherever you name the level: `data-theme="slate"`, `defaultLevel="slate"`, `LEVELS.slate`, `ds-report --theme slate`. A `data-theme="midnight"` left in your HTML is not an error, and leaves the page on the default theme.
 - Rename the `midnight:` variant in your classes to `slate:`. Tailwind drops a variant it does not know without a word, so search for it.
-- Import `tokens/slate.tokens.json` and `terminal/slate.*`. The terminal theme is now `RTK Slate`: install it again and pick it by that name.
+- Import `tokens/slate.tokens.json` and `terminal/slate.*`. The terminal theme is now `Slate`: install it again and pick it by that name.
 - A reader's saved `midnight` is ignored, so they get their system's light or dark theme until they choose again (your `defaultLevel`, with `followSystem={false}`). To keep their choice, rewrite the stored value before the theme script runs.
 - Change a test that looks for "Midnight".
 

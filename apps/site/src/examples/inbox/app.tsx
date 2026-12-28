@@ -274,7 +274,7 @@ export default function InboxApp() {
     <IssueDetail issue={open} onArchive={() => archive([open.id])} onPatch={(c) => patch([open.id], c)} />
   ) : (
     <div className="flex h-full min-h-48 items-center justify-center p-6 text-center font-mono text-xs text-content-muted">
-      [ No issue open ]
+      No issue open
     </div>
   );
 
@@ -283,7 +283,7 @@ export default function InboxApp() {
       {/* Title + view tabs */}
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <h2 className="font-display text-2xl font-bold uppercase tracking-wider text-content-primary">
-          [ Inbox ]
+          Inbox
         </h2>
         <p className="text-xs text-content-muted">
           {rows.length} of {issues.length} issues
@@ -310,7 +310,7 @@ export default function InboxApp() {
           className="flex min-h-14 flex-wrap items-center gap-3 border-2 border-edge-strong bg-surface-raised px-3 py-2 shadow-hard-sm"
         >
           <span className="text-sm font-bold text-accent-primary">
-            [ {selectedRows.length} selected ]
+            {selectedRows.length} selected
           </span>
           <ButtonGroup aria-label="Apply to selection">
           <Menu trigger={<Button size="xs">Status</Button>}>
@@ -503,7 +503,7 @@ export default function InboxApp() {
             </Table>
           )}
           <p className="mt-2 text-xs text-content-muted">
-            [ J/K MOVE ] [ X SELECT ] [ SHIFT+J/K RANGE ] [ ENTER OPEN ] [ E ARCHIVE ] [ / FILTER ] [ ESC CLEAR ]
+            J/K move · X select · Shift+J/K range · Enter open · E archive · / filter · Esc clear
           </p>
         </div>
 

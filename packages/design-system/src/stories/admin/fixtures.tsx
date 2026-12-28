@@ -76,7 +76,7 @@ function FinanceAccount() {
   return (
     <div className="flex flex-col gap-3">
       {theme && (
-        <Button size="sm" bracketed onClick={theme.cycleLevel}>
+        <Button size="sm" onClick={theme.cycleLevel}>
           Level: {LEVELS[theme.level].label.toUpperCase()}
         </Button>
       )}
@@ -102,7 +102,6 @@ function SyncButton({ onSync }: { onSync?: () => void }) {
     <Button
       size="sm"
       variant="tertiary"
-      bracketed
       onClick={() => {
         onSync?.();
         toast?.show({
@@ -142,7 +141,7 @@ function FinanceOverview() {
           {
             header: 'ACTION',
             accessor: (row) => (
-              <Button size="sm" bracketed aria-label={`View ${row.source}`}>
+              <Button size="sm" aria-label={`View ${row.source}`}>
                 View
               </Button>
             ),
@@ -269,7 +268,7 @@ function StudioPosts() {
   return (
     <>
       <PageHeader title="Posts" subtitle="Twelve posts, three drafts waiting on review." icon={FileText}>
-        <Button size="sm" bracketed>
+        <Button size="sm">
           New post
         </Button>
       </PageHeader>
@@ -316,7 +315,7 @@ export function ContentStudio() {
               <Button size="sm" variant="secondary">
                 Preview site
               </Button>
-              <Button size="sm" bracketed>
+              <Button size="sm">
                 Publish
               </Button>
             </>

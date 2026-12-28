@@ -299,7 +299,6 @@ export function ProjectSitePage() {
     <MarketingPage site={projectSite}>
       <Hero
         align="start"
-        bracketed={false}
         eyebrow={<Badge accent="success">v{PACKAGE.version} · MIT</Badge>}
         title="A design system"
         subtitle="Tokens, components and the gates that hold them."
