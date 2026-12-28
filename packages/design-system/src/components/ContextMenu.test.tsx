@@ -70,6 +70,28 @@ describe('ContextMenu', () => {
     expect(screen.queryByRole('menu', { name: 'Page' })).toBeNull();
   });
 
+  it('leaves a disabled area to the browser, not to the area round it', () => {
+    render(
+      <ContextMenu label="Page" trigger={<main><ContextMenu disabled label="Row" trigger={<p>api</p>}><MenuItem>Restart</MenuItem></ContextMenu></main>}>
+        <MenuItem>New</MenuItem>
+      </ContextMenu>,
+    );
+    expect(rightClick(screen.getByText('api'))).toBe(true);
+    expect(screen.queryByRole('menu')).toBeNull();
+    vi.useFakeTimers();
+    try {
+      fireEvent.touchStart(screen.getByText('api'), { touches: [{ clientX: 40, clientY: 30 }] });
+      act(() => { vi.advanceTimersByTime(1000); });
+      expect(screen.queryByRole('menu')).toBeNull();
+      // The same press on the area round it is a long press.
+      fireEvent.touchStart(screen.getByRole('main'), { touches: [{ clientX: 40, clientY: 30 }] });
+      act(() => { vi.advanceTimersByTime(1000); });
+      expect(screen.getByRole('menu', { name: 'Page' })).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('leaves alone a press in a menu that something inside it has opened', async () => {
     render(
       <ContextMenu label="Row" trigger={<div><Menu trigger={<button type="button">More</button>}><MenuItem>Rename</MenuItem></Menu></div>}>
