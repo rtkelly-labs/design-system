@@ -19,6 +19,6 @@ export const POSTS: readonly PostDef[] = [
     title: 'Colour',
     group: 'Foundations',
     lede: 'Colour is addressed by role. Ten hues per Level, and every role pair measured.',
-    keywords: 'colour color hue palette role contrast WCAG APCA Level midnight sketch',
+    keywords: 'colour color hue palette role contrast WCAG APCA Level slate sketch',
   },
 ];

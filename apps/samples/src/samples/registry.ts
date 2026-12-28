@@ -223,7 +223,7 @@ export const SAMPLES: readonly SampleDef[] = [
     slug: 'card-levels',
     group: 'cards',
     title: 'Card: two Levels',
-    lede: 'The same composition on midnight and on sketch, side by side.',
+    lede: 'The same composition on slate and on sketch, side by side.',
     source: 'local',
   },
   {
