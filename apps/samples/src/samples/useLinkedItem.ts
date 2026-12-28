@@ -5,16 +5,16 @@ import { useEffect, useEffectEvent } from 'react';
 const LINKED = 'linked-item';
 
 /** What the desktop asked for last, kept for a sample that has yet to start. */
-let asked: string | null = null;
+let asked: { item: string; then: () => void } | null = null;
 
-/** Goes to one thing in the sample on this page. */
-export function linkTo(item: string): void {
-  asked = item;
+/** Goes to one thing in the sample on this page, and `then` calls back, whatever came of it. */
+export function linkTo(item: string, then: () => void): void {
+  asked = { item, then };
   window.dispatchEvent(new Event(LINKED));
 }
 
 /** A link names one thing in a sample with `?item=`: `/inbox/?item=DS-0871`. In a window of the desktop, the desktop does. */
-const linkedItem = () => asked ?? new URLSearchParams(location.search).get('item');
+const linkedItem = () => asked?.item ?? new URLSearchParams(location.search).get('item');
 
 /**
  * Calls back with the thing this page was linked to, on arrival and each time
@@ -24,6 +24,7 @@ export function useLinkedItem(onItem: (id: string) => void): void {
   const take = useEffectEvent(() => {
     const id = linkedItem();
     if (id) onItem(id);
+    asked?.then();
   });
   useEffect(() => {
     let gone = false;

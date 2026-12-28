@@ -4,7 +4,7 @@ import { useFileDrop } from './useFileDrop';
 
 function Page({ onFiles }: { onFiles: () => void }) {
   const { over, dropProps } = useFileDrop({ onFiles, multiple: true });
-  return <main {...dropProps} data-over={over}><p>Inside</p></main>;
+  return <main {...dropProps} data-over={over}><p>Inside</p><iframe title="Frame" /></main>;
 }
 
 const files = { types: ['Files'], files: [new File(['x'], 'a.txt')] };
@@ -22,8 +22,13 @@ describe('useFileDrop', () => {
     };
     leaveFor(screen.getByText('Inside'));
     expect(page.dataset.over).toBe('true');
-    leaveFor(document.body);
-    expect(page.dataset.over).toBe('false');
+    // The page in a frame hears the rest of the drag, and this one does not.
+    for (const outside of [document.body, screen.getByTitle('Frame')]) {
+      fireEvent.dragEnter(page, { dataTransfer: files });
+      expect(page.dataset.over).toBe('true');
+      leaveFor(outside);
+      expect(page.dataset.over).toBe('false');
+    }
   });
 
   it('gives a drop to the innermost of two', () => {

@@ -19,15 +19,22 @@ export function readAppLink(href: string, apps: readonly string[]): AppLink | nu
   return app ? { app, ...(item && { item }) } : null;
 }
 
+/** Whether `to` is a place in the page at `here`: a tab or a heading, which the page goes to by itself. */
+export function isInPage(to: string, here: string): boolean {
+  const [page, hash] = to.split('#');
+  return hash !== undefined && page === here.split('#')[0];
+}
+
 /**
  * Calls back instead of following a plain click on a link to an app. A click
- * the page dealt with itself, one for another tab and any other link are left alone.
+ * the page dealt with itself, one for another tab, one to a place in the page
+ * and any other link are left alone.
  */
 export function listenForLinks(page: Document, apps: () => readonly string[], onLink: (href: string) => void): () => void {
   const onClick = (event: MouseEvent) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const anchor = (event.target as Element).closest<HTMLAnchorElement>('a[href]');
-    if (!anchor || (anchor.target && anchor.target !== '_self') || !readAppLink(anchor.href, apps())) return;
+    if (!anchor || (anchor.target && anchor.target !== '_self') || isInPage(anchor.href, page.URL) || !readAppLink(anchor.href, apps())) return;
     event.preventDefault();
     onLink(anchor.href);
   };

@@ -23,6 +23,8 @@ export type FromApp =
   | { type: 'at'; item: string; title: string }
   /** It was asked for something and is not going there, because of work it would lose. */
   | { type: 'refused'; item: string }
+  /** It has dealt with what it was asked for. It may have said nothing else, having it open already or not at all. */
+  | { type: 'done'; item: string }
   /** Something worth knowing when its window is covered. */
   | ({ type: 'notify' } & Said)
   /** Where files would go in it as it is now, such as "DS-0871", or `null` when it has no use for any. */
@@ -45,9 +47,12 @@ export type FromDesktop =
 const MARK = 'desktop-app';
 /** Longer than any title or address here, and short enough that nothing can be flooded. */
 const LONGEST = 2000;
+/** What somebody copies can be a whole file of code. */
+const LONGEST_COPY = 1_000_000;
 
 const INTENTS: readonly unknown[] = ['info', 'success', 'warning', 'danger'] satisfies Intent[];
-const text = (value: unknown): value is string => typeof value === 'string' && value.length > 0 && value.length <= LONGEST;
+const upTo = (value: unknown, longest: number): value is string => typeof value === 'string' && value.length > 0 && value.length <= longest;
+const text = (value: unknown): value is string => upTo(value, LONGEST);
 
 const files = (value: unknown): value is File[] => Array.isArray(value) && value.length > 0 && value.every((one) => one instanceof File);
 
@@ -60,9 +65,9 @@ export function readFromApp(data: unknown): FromApp | null {
   const { type, href, item, title, detail, intent, into, text: copy, files: given } = fields(data);
   if (type === 'ready') return { type };
   if (type === 'open') return text(href) ? { type, href } : null;
-  if (type === 'refused') return text(item) ? { type, item } : null;
+  if (type === 'refused' || type === 'done') return text(item) ? { type, item } : null;
   if (type === 'at') return text(item) && text(title) ? { type, item, title } : null;
-  if (type === 'copied') return text(copy) ? { type, text: copy } : null;
+  if (type === 'copied') return upTo(copy, LONGEST_COPY) ? { type, text: copy } : null;
   if (type === 'takes') return into === null || text(into) ? { type, into } : null;
   if (type === 'files') return files(given) ? { type, files: given } : null;
   if (type === 'notify' && text(title) && INTENTS.includes(intent)) {
