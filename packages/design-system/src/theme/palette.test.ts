@@ -111,7 +111,7 @@ describe('hue separation', () => {
 describe('Role -> Hue agreement', () => {
   // This is the arithmetic ADR 0001 rejects its third option for lacking. The
   // repo shipped without it for one commit and immediately grew the fault:
-  // midnight's accent.tertiary was #ec4899 while palette.pink was #f955a4 —
+  // slate's accent.tertiary was #ec4899 while palette.pink was #f955a4 —
   // both clearing their own floors, 0.036 apart in OKLab, so invisible to a
   // screenshot as well as to both gates.
   it('has every Role holding the value of the Hue it declares', () => {
@@ -150,16 +150,16 @@ describe('Role -> Hue agreement', () => {
     // and assert the audit names it, so nobody can quietly widen the check.
     const drifted = {
       ...LEVELS,
-      midnight: {
-        ...LEVELS.midnight,
-        accent: { ...LEVELS.midnight.accent, tertiary: '#ec4899' },
+      slate: {
+        ...LEVELS.slate,
+        accent: { ...LEVELS.slate.accent, tertiary: '#ec4899' },
       },
     };
     const failures = auditHueAgreement(drifted).filter((r) => !r.passes);
     expect(failures).toHaveLength(1);
     expect(failures[0]?.role).toBe('accent.tertiary');
     expect(failures[0]?.value).toBe('#ec4899');
-    expect(failures[0]?.expected).toBe(LEVELS.midnight.palette.magenta);
+    expect(failures[0]?.expected).toBe(LEVELS.slate.palette.magenta);
   });
 });
 

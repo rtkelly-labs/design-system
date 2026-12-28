@@ -7,7 +7,7 @@ const experiment = (over: Partial<Experiment> = {}): Experiment => ({
   id: 'x',
   question: 'q',
   samples: ['kanban', 'inbox'],
-  levels: ['midnight', 'sketch'],
+  levels: ['slate', 'sketch'],
   widths: [1440],
   criteria: [],
   repeats: 3,
