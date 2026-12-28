@@ -52,9 +52,9 @@ role's font and word space are `!important` inside the utilities layer. Change t
 
 **Strength still belongs to each part.** A part chooses `type-strong` or `type-normal` where it differs
 from its role. The setting says only what "strong" looks like, so this is not the page-wide weight
-switch that [DESIGN.md §6](../../DESIGN.md) rejects.
+switch that [DESIGN.md §6](../../../../DESIGN.md) rejects.
 
-**Capitals are part of a role**, and three have them ([DESIGN.md §1](../../DESIGN.md)): `title` and `status`
+**Capitals are part of a role**, and three have them ([DESIGN.md §1](../../../../DESIGN.md)): `title` and `status`
 always, and `group` in the `dense` set only. So a component never decides, and a page decides once.
 
 ## Consequences

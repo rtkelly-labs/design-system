@@ -10,7 +10,7 @@ This document defines the automated guardrails that prevent UI erosion and style
 
 ## 1. Where the rules are
 
-The design rules are in [`DESIGN.md`](../packages/design-system/DESIGN.md) and are not repeated here.
+The design rules are in [`DESIGN.md`](../DESIGN.md) and are not repeated here.
 This page is how a repository is made to follow them. Section 5 lists what the audit script checks.
 
 A repository depends on `@rtkelly-labs/design-system` from npm. It never uses a legacy scope
