@@ -525,7 +525,7 @@ function FooterCorner({ settings, facts, always }: FooterProps & { always: boole
     >
       <div className={styles.panel()}>
         {settings.map((setting) => (
-          <SegmentedControl key={setting.label} {...setting} className="flex-wrap justify-between text-base" />
+          <SegmentedControl key={setting.label} {...setting} data-control-size="sm" className="flex-wrap justify-between text-base" />
         ))}
         {facts.length > 0 && (
           <dl className={cn('m-0 grid gap-3', settings.length > 0 && 'border-t-2 border-edge-subtle pt-4')}>
