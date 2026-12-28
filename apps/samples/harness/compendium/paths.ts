@@ -62,11 +62,6 @@ async function scrollToHeading(page: Page, name: string | RegExp): Promise<void>
   await target.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
 }
 
-/** The event page keeps the time of its scroll position, so a talk is scrolled to the line its link leads to. */
-async function scrollToTalk(page: Page, hour: number): Promise<void> {
-  await page.locator(`#talk-${hour}`).evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
-}
-
 export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
   {
     slug: 'kanban',
@@ -479,23 +474,16 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     paths: [
       {
         id: 'default',
-        label: 'The clock',
-        description: 'A station clock at eight, with nine rings each open at the hour its talk begins.',
+        label: 'The rings',
+        description: 'The upper half of nine rings, with nine hands cut out, each longer than the last.',
         kind: 'default',
       },
       {
-        id: 'hour',
-        label: 'Three o’clock',
-        description: 'The hands at three. The first seven rings have come round with the hour hand.',
+        id: 'talks',
+        label: 'The talks',
+        description: 'Nine talks, each with its own half ring and hand.',
         kind: 'view',
-        drive: async (page) => scrollToTalk(page, 15),
-      },
-      {
-        id: 'last',
-        label: 'The last talk',
-        description: 'Five o’clock, with all nine rings open together.',
-        kind: 'view',
-        drive: async (page) => scrollToTalk(page, 17),
+        drive: async (page) => scrollToHeading(page, 'Start with the empty page'),
       },
     ],
   },

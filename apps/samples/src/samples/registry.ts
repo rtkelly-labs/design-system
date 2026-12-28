@@ -141,7 +141,7 @@ export const SAMPLES: readonly SampleDef[] = [
     slug: 'one-day',
     group: 'pages',
     title: 'Event page',
-    lede: 'A one day conference as a station clock. Scrolling the page winds the hands, and each talk is a ring that opens at its hour.',
+    lede: 'A one day conference led by the upper half of nine rings, with a hand cut out for each talk. Point at them and the hands close like a fan.',
     source: 'local',
   },
   {

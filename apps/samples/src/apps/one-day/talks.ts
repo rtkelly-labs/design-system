@@ -18,6 +18,5 @@ export const TALKS: readonly Talk[] = [
   { hour: 17, title: 'What we stopped measuring', speaker: 'Noor Castellan' },
 ];
 
-export const talkId = (hour: number) => `talk-${hour}`;
-/** The hour as the clock face has it: 9am, 12pm, 5pm. */
+/** 9am, 12pm, 5pm. */
 export const spoken = (hour: number) => `${hour % 12 || 12}${hour < 12 ? 'am' : 'pm'}`;
