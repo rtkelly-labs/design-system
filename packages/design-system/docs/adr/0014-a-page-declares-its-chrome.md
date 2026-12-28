@@ -44,8 +44,11 @@ to keep on screen.**
    application's own, and either applies to the whole index. An entry cannot bring its own markup.
 8. **A section is stepped into.** An item with pages of its own, or an `overview`, opens a landing
    page in the index's place. The shell draws the frame: the way back, the title, the pages. The
-   `overview` is the application's, and is given the group's accent. One level only, and what needs acting on inside a section shows
-   on it from outside.
+   `overview` is the application's, and is given the group's accent. Sections go as deep as they need to and are never folded out in
+   place, which moves the list under the reader. What needs acting on inside a section shows on it from
+   outside. The data decides the form of the index, with no setting for it and no count that flips it:
+   `groups` in a section list its parts with the pages of one beside them, and a `preview` shows what an
+   entry looks like beside the list.
 9. **The footer is for the application, the index for its pages.** Theme, density and who is signed
    in are not places. The application gives them once, as `settings` and `facts`, and the shell shows
    them to suit the hand: a status bar with a mouse on a wide screen, and one control in the bottom
