@@ -1,0 +1,13 @@
+{
+  "pr": "674",
+  "head": "18af4d0fea543509433c185b29cb57904677b2aa",
+  "base": "46e8340fd48c083ca4a07f1d2f0eae6c59502500",
+  "baseRef": "claude/desktop-app-links",
+  "status": "rendered",
+  "total": 297,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
