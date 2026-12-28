@@ -93,7 +93,7 @@ function coverage(scheme) {
   //
   // The four achromatic slots are deliberately exempt, and working out why was
   // the useful part. They *are* the ramp, so two of them sit near the
-  // background by construction: on `midnight` that is `black` and
+  // background by construction: on `slate` that is `black` and
   // `brightBlack`, and on `sketch` it is `white` and `brightWhite`. A first
   // version excluded only the dark pair and duly failed the light Level at
   // 1.08:1 — which is not a defect in the scheme, it is a light terminal theme
