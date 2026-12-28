@@ -100,7 +100,7 @@ Module](https://www.designtokens.org/tr/drafts/format/) files, one per Level wit
 token paths:
 
 ```
-tokens/palette.midnight.tokens.json
+tokens/palette.slate.tokens.json
 tokens/palette.sketch.tokens.json
 ```
 
