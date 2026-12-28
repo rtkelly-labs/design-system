@@ -1,0 +1,21 @@
+{
+  "pr": "693",
+  "head": "700559b5ab289be198a9c66dbd4000334c427316",
+  "base": "b5452df06618717f60a8e091398a58022c8024fb",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 297,
+  "baseStatus": "rendered",
+  "changed": [
+    "control-rows-composites",
+    "control-rows-composition",
+    "control-rows-in-context",
+    "control-rows-sample-rows",
+    "control-rows-scale",
+    "drawer-from-the-right",
+    "portal-full"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
