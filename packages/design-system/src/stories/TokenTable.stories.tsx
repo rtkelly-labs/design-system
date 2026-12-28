@@ -19,7 +19,7 @@ const tones = ['primary', 'secondary', 'muted'] as const;
 /** Text tones on midnight, each with its contrast ratio against the base surface. */
 export const Default: Story = {
   args: {
-    label: 'Midnight text tones',
+    label: 'Slate text tones',
     measures: ['WCAG on base'],
     rows: tones.map((tone) => ({
       token: `text.${tone}`,

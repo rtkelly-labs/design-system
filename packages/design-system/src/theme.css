@@ -635,7 +635,7 @@
    The ladder
    ========================================================================== */
 
-/* Midnight — Coloured chalk on slate. The dark half of the pair. */
+/* Slate — Coloured chalk on slate. The dark half of the pair. */
 :root, [data-theme="midnight"] {
   color-scheme: dark;
   --ds-ink-weight: 400;
