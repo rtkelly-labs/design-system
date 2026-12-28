@@ -7,8 +7,10 @@ import {
   summariseChecks,
 } from './release-train-checks.mjs';
 import {
-  PRODUCTION_ENVIRONMENT,
+  PRODUCTION_ENVIRONMENTS,
+  PROJECT,
   assessProductionDeployment,
+  isSiteDeployment,
   selectProductionDeployment,
 } from './release-train-deployment.mjs';
 
@@ -61,28 +63,29 @@ if (targetRefLine) {
   targetSha = targetRefLine.split(/\s+/)[0];
 }
 
-// 4. Query the site's production deployment — one environment, by exact name.
+// 4. Query the site's production deployments, by each exact name Vercel has used.
 //    See release-train-deployment.mjs for why not "anything named production".
 let prodDeployment = null;
 try {
-  const deploymentsJson = run(
-    `gh api "repos/${repo}/deployments?environment=${encodeURIComponent(PRODUCTION_ENVIRONMENT)}&per_page=5"`,
-  );
-  if (deploymentsJson) {
-    prodDeployment = selectProductionDeployment(JSON.parse(deploymentsJson));
-  } else {
-    console.warn(
-      `⚠️ Warning: Could not fetch deployments for ${PRODUCTION_ENVIRONMENT}.`,
+  const candidates = [];
+  for (const environment of PRODUCTION_ENVIRONMENTS) {
+    const found = run(
+      `gh api "repos/${repo}/deployments?environment=${encodeURIComponent(environment)}&per_page=100"`,
     );
-  }
-  if (prodDeployment) {
-    const statusesJson = run(
-      `gh api "repos/${repo}/deployments/${prodDeployment.id}/statuses?per_page=1"`,
-    );
-    if (statusesJson) {
-      prodDeployment.latestStatus = JSON.parse(statusesJson)[0] || null;
+    if (!found) console.warn(`⚠️ Warning: Could not fetch deployments for ${environment}.`);
+    // Newest first: read each one's status until one is the site's, however many of another project's come before it.
+    for (const deployment of found ? JSON.parse(found) : []) {
+      const statuses = run(
+        `gh api "repos/${repo}/deployments/${deployment.id}/statuses?per_page=1"`,
+      );
+      deployment.latestStatus = (statuses && JSON.parse(statuses)[0]) || null;
+      if (isSiteDeployment(deployment)) {
+        candidates.push(deployment);
+        break;
+      }
     }
   }
+  prodDeployment = selectProductionDeployment(candidates);
 } catch (e) {
   console.warn(`⚠️ Warning: Could not fetch deployments: ${e.message}`);
 }
@@ -152,7 +155,7 @@ if (anyDeployPending && !force) {
   } else if (!targetSha) {
     actionReason = `Initial release: initializing ${targetBranch} pointer to ${sourceSha.slice(0, 7)}.`;
   } else if (deployment.missing) {
-    actionReason = `No ${PRODUCTION_ENVIRONMENT} deployment found; ${targetBranch} needs deploying.`;
+    actionReason = `No production deployment of ${PROJECT} found; ${targetBranch} needs deploying.`;
   } else {
     actionReason = `Deployed code is behind ${sourceBranch} (${sourceSha.slice(0, 7)}).`;
   }
