@@ -16,15 +16,11 @@ export interface ComparisonCommit {
   href?: string;
 }
 
-export interface ComparisonPointProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
+interface ComparisonPointOwnProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
   /** Accessible name for the drawing. */
   label?: string;
-  /** Why `base` is the commit compared with. */
-  kind: ComparisonKind;
   /** The commit under review. */
   commit: ComparisonCommit;
-  /** The commit it was compared with. Left out when `kind` is `none`. */
-  base?: ComparisonCommit;
   /** For `ancestor`: how many commits were passed over because they have no record. */
   distance?: number;
   /** For `none`: why nothing could be compared. */
@@ -33,16 +29,28 @@ export interface ComparisonPointProps extends Omit<React.HTMLAttributes<HTMLDivE
   className?: string;
 }
 
-const WHY: Record<Exclude<ComparisonKind, 'none'>, string> = {
-  target: "Compared with this, the target branch's newest commit",
-  'merge-base': 'Compared with this, where the branch left its target',
-  parent: 'Compared with this, the commit before',
-  ancestor: 'Compared with this, the nearest earlier commit with a record',
-  given: 'Compared with this, as asked',
-};
+interface ComparisonPointCompared {
+  /** Why `base` is the commit compared with, or `none` when nothing was. */
+  kind: Exclude<ComparisonKind, 'none'>;
+  /** The commit it was compared with. Left out when `kind` is `none`. */
+  base: ComparisonCommit;
+}
 
-/** Stands for a parent that is not drawn. A space cannot be in a hash or a branch name. */
-const EARLIER = 'an earlier commit';
+interface ComparisonPointNotCompared {
+  kind: 'none';
+  base?: never;
+}
+
+export type ComparisonPointProps = ComparisonPointOwnProps & (ComparisonPointCompared | ComparisonPointNotCompared);
+
+/** Follows "Compared with this" or "compared with itself". */
+const WHY: Record<Exclude<ComparisonKind, 'none'>, string> = {
+  target: "the target branch's newest commit",
+  'merge-base': 'where the branch left its target',
+  parent: 'the commit before',
+  ancestor: 'the nearest earlier commit with a record',
+  given: 'as asked',
+};
 
 /**
  * What a result was compared with, drawn: the commit under review, the one it was held against,
@@ -50,7 +58,7 @@ const EARLIER = 'an earlier commit';
  *
  * It draws only what the result says. `target` and `given` get no line between the two, because
  * neither says that the change was built on the other commit. With nothing to compare (`none`) the
- * line runs off the end.
+ * change is drawn alone.
  *
  * @example
  * ```tsx
@@ -63,16 +71,15 @@ export const ComparisonPoint = React.forwardRef<HTMLDivElement, ComparisonPointP
 ) {
   // Two rows cannot share an id, and one commit is one dot, so its only row says both things.
   const itself = kind !== 'none' && base?.id === commit.id;
-  const compared = kind !== 'none' && base && !itself ? { base, why: WHY[kind] } : undefined;
+  const compared = kind !== 'none' && base && !itself ? { base, why: `Compared with this, ${WHY[kind]}` } : undefined;
   // The row for the commits passed over is named by its count, so that is its id.
   const skipped = compared && kind === 'ancestor' && distance > 0 ? `${distance} ${distance === 1 ? 'commit' : 'commits'} with no record` : undefined;
   const related = kind !== 'target' && kind !== 'given';
 
-  const parent = skipped ?? compared?.base.id ?? EARLIER;
-  const joined = compared ? related : !itself;
-  const note = itself ? 'This change, compared with itself' : compared ? 'This change' : ['Not compared.', reason].filter(Boolean).join(' ');
+  const parents = compared && related ? [skipped ?? compared.base.id] : [];
+  const note = itself ? `This change, compared with itself, ${WHY[kind]}` : compared ? 'This change' : ['Not compared.', reason].filter(Boolean).join(' ');
 
-  const commits: CommitGraphCommit[] = [{ ...commit, state: 'current', parents: joined ? [parent] : [], note }];
+  const commits: CommitGraphCommit[] = [{ ...commit, state: 'current', parents, note }];
   if (compared && skipped) commits.push({ id: skipped, state: 'missing', parents: [compared.base.id] });
   if (compared) commits.push({ ...compared.base, state: 'base', note: compared.why });
 
