@@ -34,6 +34,20 @@ describe('TraceViewer', () => {
     expect(within(details).getByText('GET /checkout')).toBeTruthy();
   });
 
+  it('says in the details which call was slowest and which cost most, and only for those', () => {
+    const { container } = render(<TraceViewer spans={agentRunTrace} now={AGENT_RUN_NOW} price={samplePrice} />);
+    const details = screen.getByRole('complementary', { name: 'Span details' });
+    const marks = (id: string) => {
+      fireEvent.click(container.querySelector(`[data-span-id="${id}"]`)!);
+      return ['slowest', 'costliest'].filter((term) => within(details).queryByText(term)?.nextElementSibling?.textContent === 'yes');
+    };
+    const ids = [...container.querySelectorAll<HTMLElement>('[data-span-id]')].map((row) => row.dataset.spanId!);
+    const said = Object.fromEntries(ids.map((id) => [id, marks(id)] as const).filter(([, terms]) => terms.length));
+
+    expect(said).toEqual({ b1: ['slowest'], o2: ['costliest'] });
+    expect(within(details).queryByText('slowest')).toBeNull();
+  });
+
   it('filters the waterfall from its search field', () => {
     render(<TraceViewer spans={spans} />);
     fireEvent.change(screen.getByLabelText('Filter spans'), { target: { value: 'payments' } });

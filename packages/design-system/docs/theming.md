@@ -3,7 +3,7 @@
 **Parent:** [`AGENTS.md`](../AGENTS.md)
 
 How theming works in code. The design rules, including which role to use and how a selection is
-marked, are in [`DESIGN.md`](../DESIGN.md). Vocabulary is in [`CONTEXT.md`](../CONTEXT.md); the Group/Target matrices are in [`theme-taxonomy.md`](./theme-taxonomy.md).
+marked, are in [`DESIGN.md`](../../../DESIGN.md). Vocabulary is in [`CONTEXT.md`](../CONTEXT.md); the Group/Target matrices are in [`theme-taxonomy.md`](./theme-taxonomy.md).
 
 ---
 
@@ -75,7 +75,7 @@ one rather than a tidy-up.
 
 `src/components/Input.tsx` is the worked example of a migrated component.
 
-The roles, and what each is for, are in [`DESIGN.md`](../DESIGN.md) §3.
+The roles, and what each is for, are in [`DESIGN.md`](../../../DESIGN.md) §3.
 
 From TypeScript, use `accentVar()`, `surfaceVar()`, `textVar()`, `borderVar()`, or the
 `semanticTokens` object from `src/lib/theme.ts`. From Tailwind, use the semantic aliases:

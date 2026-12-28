@@ -48,7 +48,7 @@ differently.
    that are not told a size agree.
 
 How controls are composed on a line (one step to a row, where a label sits, what a mark does) is a
-design rule, in [`DESIGN.md`](../../DESIGN.md) §6. *Who* picks the step is
+design rule, in [`DESIGN.md`](../../../../DESIGN.md) §6. *Who* picks the step is
 [`0012`](./0012-the-container-owns-composition.md).
 
 ## How it is held

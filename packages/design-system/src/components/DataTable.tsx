@@ -626,7 +626,7 @@ export function DataTable<T>({
               colSpan={colSpan}
               className={cn(
                 density === 'compact' ? 'px-3 py-4' : 'px-4 py-8',
-                'text-center text-content-muted font-sans',
+                'text-center text-content-muted',
               )}
             >
               {emptyText}

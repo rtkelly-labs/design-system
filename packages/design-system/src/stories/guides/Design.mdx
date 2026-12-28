@@ -1,12 +1,12 @@
 import { Meta, Markdown } from '@storybook/addon-docs/blocks';
-import designMd from '../../../DESIGN.md?raw';
+import designMd from '../../../../../DESIGN.md?raw';
 
-export const PACKAGE_ROOT =
-  'https://github.com/rtkelly-labs/design-system/blob/main/packages/design-system';
+export const REPO_ROOT =
+  'https://github.com/rtkelly-labs/design-system/blob/main';
 
 export const content = designMd.replace(
   /\]\(\.\/([^)]+)\)/g,
-  `](${PACKAGE_ROOT}/$1)`
+  `](${REPO_ROOT}/$1)`
 );
 
 <Meta title="Guides/DESIGN.md" tags={['stable']} />

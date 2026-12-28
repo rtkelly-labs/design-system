@@ -24,7 +24,7 @@ Everything is a `pnpm` script; these are the ones whose names do not give them a
 | `pnpm check:skills` | the agent-facing skills tree (`skills/**/SKILL.md`) parses and its frontmatter is schema-valid |
 | `pnpm check:doc-snippets` | props and level names in documentation code fences against the built `dist/index.d.ts` — needs `pnpm build` |
 | `pnpm check:component-docs` | every component carries a JSDoc — a ratchet, budget **11** |
-| `pnpm check:component-contract` | refs, `displayName`, `recipe`, prop spreading, and no arithmetic or `data-slot` selector in a class name — a per-clause ratchet |
+| `pnpm check:component-contract` | refs, `displayName`, `recipe`, prop spreading, and no arithmetic or `data-slot` selector in a class name — the first four asked of each component, with what does not hold yet named in `KNOWN_GAPS`; the rest a per-clause ratchet |
 | `pnpm check:licences` | every shipped package against `licenses.baseline.json`, default-deny |
 | `pnpm check:reference-material` | unlicensed reference artwork stays out of the tree, and its catalogue stays in it |
 | `pnpm check:lint-budget` | `react-hooks`, `jsx-a11y`, effects that need not be effects and `no-explicit-any` as a per-rule ratchet |
@@ -115,7 +115,7 @@ Load these when the task is in them, not before.
 
 | Topic | |
 |---|---|
-| **The manifesto and every design rule — start here** | [`DESIGN.md`](./DESIGN.md) |
+| **The manifesto and every design rule — start here** | [`DESIGN.md`](../../DESIGN.md) |
 | **Is the system complete? The 1.0 capability matrix** | [`docs/capability-readiness.md`](./docs/capability-readiness.md) |
 | The vocabulary in plain terms, if the glossary reads as jargon | [`docs/orientation.md`](./docs/orientation.md) |
 | Domain vocabulary | [`CONTEXT.md`](./CONTEXT.md) |
