@@ -323,7 +323,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'Badge', group: 'Primitives', height: 40, layout: 'side', states: fromStories(BadgeStories, ['Emphasis', 'Intent']) },
   { component: 'Card', group: 'Primitives', height: 61, layout: 'side', states: fromStories(CardStories, ['FullCard']) },
 
-  { component: 'StatCard', group: 'Data display', height: 81, layout: 'side', states: fromStories(StatCardStories, ['SystemHealth', 'ComputeLatency']) },
+  { component: 'StatCard', group: 'Data display', height: 82, layout: 'side', states: fromStories(StatCardStories, ['SystemHealth', 'ComputeLatency']) },
   {
     // No story exists for Table (DataTable's stories cover it), so this one is written by hand, and
     // it is the proof that a part is exercised: the coverage test fails if any Table* is dropped.
@@ -450,7 +450,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'FilterBar', group: 'Data display', height: 44, layout: 'stack', states: fromStories(FilterBarStories, ['Default']) },
   { component: 'ServiceMap', rungs: ['sketch'], group: 'Data display', height: 65, layout: 'stack', states: fromStories(ServiceMapStories, ['Checkout']) },
   { component: 'AlertList', rungs: ['sketch'], group: 'Data display', height: 94, layout: 'stack', states: fromStories(AlertListStories, ['Mixed']) },
-  { component: 'IncidentTimeline', rungs: ['sketch'], group: 'Data display', height: 161, layout: 'stack', states: fromStories(IncidentTimelineStories, ['Resolved']) },
+  { component: 'IncidentTimeline', rungs: ['sketch'], group: 'Data display', height: 163, layout: 'stack', states: fromStories(IncidentTimelineStories, ['Resolved']) },
   { component: 'IdChip', group: 'Data display', height: 80, layout: 'stack', states: fromStories(IdChipStories, ['InTable']) },
   { component: 'SeverityBadge', group: 'Feedback', height: 40, layout: 'side', states: fromStories(SeverityBadgeStories, ['LogLevels', 'AlertStates']) },
   { component: 'FreshnessIndicator', group: 'Feedback', height: 38, layout: 'side', states: fromStories(FreshnessIndicatorStories, ['Fresh', 'Stale']) },
