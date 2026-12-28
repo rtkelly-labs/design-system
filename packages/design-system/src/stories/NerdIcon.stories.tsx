@@ -56,7 +56,7 @@ export const InUI: Story = {
   render: () => (
     <div className="p-8 space-y-6 max-w-2xl font-mono">
       <h3 className="font-display text-sm font-bold text-accent-primary">
-        UI integration
+        Beside a label
       </h3>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -130,7 +130,7 @@ export const TypographicAsciiMix: Story = {
   render: () => (
     <div className="p-8 space-y-4 font-mono">
       <h3 className="font-display text-sm font-bold text-accent-primary">
-        Unified glyph hybrid mix
+        Icons and typed glyphs
       </h3>
       <div className="flex flex-wrap items-center gap-3">
         <Glyph accent="primary">-&gt;</Glyph>
