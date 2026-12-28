@@ -1,8 +1,8 @@
 ---
 name: design-system-usage
 description: >
-  Build pages and components against @rtkelly-labs/design-system (brutalist React
-  + Tailwind 4 system). Activate when importing from @rtkelly-labs/design-system,
+  Build pages and components against @rtkelly-labs/design-system (React + Tailwind 4
+  system). Activate when importing from @rtkelly-labs/design-system,
   theming with its Level ladder, or using DataTable, SlideDeck, ThemeProvider.
   Covers the token rules, the single-primitive-library rule, and the component
   surfaces an agent cannot discover from code alone.

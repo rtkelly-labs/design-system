@@ -31,7 +31,7 @@ describe('StatusMark', () => {
     expect(mark.className).toContain('text-status-ink-danger');
   });
 
-  it('fills warning and danger at every weight, and leaves success an ink (ADR 0010)', () => {
+  it('fills warning and danger at every weight, and leaves success an ink (DESIGN.md §6)', () => {
     const { rerender } = render(<StatusMark vocabulary="outcome" status="warn" />);
     const mark = () => document.querySelector('[data-slot="status-mark"]')!;
     expect(mark().className).toContain('bg-status-ground-warning');

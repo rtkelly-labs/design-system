@@ -17,7 +17,7 @@ export const TLDR = forwardRef<HTMLDivElement, TLDRProps>(function TLDR(
       ref={ref}
       {...props}
       data-slot="tldr"
-      // The offset shadow is the strong drawing, behind `strong:` (ADR 0010).
+      // The offset shadow is the strong drawing, behind `strong:` (DESIGN.md §6).
       className={cn('my-8 bg-surface-base p-6 strong:shadow-hard-accent-secondary', className)}
       style={{
         border: '2px solid var(--ds-accent-secondary)',

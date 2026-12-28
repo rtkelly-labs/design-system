@@ -301,7 +301,7 @@ export function ProjectSitePage() {
         align="start"
         bracketed={false}
         eyebrow={<Badge accent="success">v{PACKAGE.version} · MIT</Badge>}
-        title="A brutalist design system"
+        title="A design system"
         subtitle="Tokens, components and the gates that hold them."
         actions={
           <Button href="/docs" variant="primary">
