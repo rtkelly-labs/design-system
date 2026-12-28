@@ -33,11 +33,11 @@ import {
  */
 
 describe('public type surface', () => {
-  it('keeps the filter grammar a closed set of four operators', () => {
-    expectTypeOf<FilterOperator>().toEqualTypeOf<'=' | '!=' | '~' | '!~'>();
+  it('keeps the filter grammar a closed set of eight operators', () => {
+    expectTypeOf<FilterOperator>().toEqualTypeOf<'=' | '!=' | '~' | '!~' | '>' | '>=' | '<' | '<='>();
     expectTypeOf(FILTER_OPERATORS).toEqualTypeOf<readonly FilterOperator[]>();
     expectTypeOf<Filter>().toEqualTypeOf<{ key: string; operator: FilterOperator; value: string }>();
-    expect([...FILTER_OPERATORS].sort()).toEqual(['!=', '!~', '=', '~']);
+    expect([...FILTER_OPERATORS].sort()).toEqual(['!=', '!~', '<', '<=', '=', '>', '>=', '~']);
   });
 
   it('types the parser as fallible, and the formatter as total', () => {
