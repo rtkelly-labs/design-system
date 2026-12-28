@@ -163,7 +163,7 @@ const GLYPH = {
  * than the platform's, so it is drawn from the Level's roles like every other
  * surface: `surface.raised` behind the rows, an accent fill on the highlighted
  * one, an accent mark beside the chosen one. On a native `<select>` that list
- * belonged to the operating system, and `midnight` and `sketch` reached it only
+ * belonged to the operating system, and `slate` and `sketch` reached it only
  * as far as `color-scheme` allowed.
  *
  * The keyboard is a listbox's: Enter, Space or the arrows open it; the arrows,

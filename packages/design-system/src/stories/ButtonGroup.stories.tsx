@@ -49,7 +49,7 @@ export const DangerBesideQuiet: Story = {
 /**
  * Danger beside a filled accent. No accent shares a hue with `danger` on
  * either Level, so the group raises no warning here: `tertiary` is pink on
- * `midnight` and cyan on `sketch`, and `danger` is red on both. The rule still
+ * `slate` and cyan on `sketch`, and `danger` is red on both. The rule still
  * runs in development and would log one `console.warn` if a Level gave an
  * accent danger's hue. A neutral neighbour, as in the story above, remains the
  * clearer pairing.
