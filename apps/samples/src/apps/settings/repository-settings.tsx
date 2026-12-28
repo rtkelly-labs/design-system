@@ -177,12 +177,12 @@ export default function RepositorySettings() {
           <Badge accent="secondary">{saved.visibility.toUpperCase()}</Badge>
         </div>
       </header>
-      {/* The section's mark: lit on `midnight`, hatched in pen on `sketch`.
+      {/* The section's mark: lit on `slate`, hatched in pen on `sketch`.
           Once on a page, and on few pages: see the design-taste skill. */}
       <div
         aria-hidden="true"
         className={cn(
-          'h-4 border-2 border-b-0 midnight:bg-current sketch:bg-[repeating-linear-gradient(135deg,currentColor_0_2px,transparent_2px_8px)]',
+          'h-4 border-2 border-b-0 slate:bg-current sketch:bg-[repeating-linear-gradient(135deg,currentColor_0_2px,transparent_2px_8px)]',
           section === 'danger' ? 'border-intent-danger text-intent-danger' : 'border-accent-primary text-accent-primary',
         )}
       />

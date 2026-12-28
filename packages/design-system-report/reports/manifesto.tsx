@@ -2,9 +2,9 @@
  * The Design Manifesto — the brand outline's ten claims as an A4 print publication.
  *
  * Editorial base: poster-scale display type, generous spacing, and the theme following the job a
- * page does. Midnight pages are full-bleed statements (cover, claim C, the type specimen, the back
+ * page does. Slate pages are full-bleed statements (cover, claim C, the type specimen, the back
  * cover); sketch pages carry the evidence on hairlines. Borrowed from the drawing-set treatment:
- * a zone ruler under the running head, an engineering title block as the folio, and midnight proof
+ * a zone ruler under the running head, an engineering title block as the folio, and slate proof
  * insets mounted on the paper pages — the CRT on the drafting table.
  *
  * Fill rule: sections keep their natural height and the page distributes the remaining space
@@ -38,7 +38,7 @@ const CLAIMS = [
 // Page furniture
 // ---------------------------------------------------------------------------------------------
 
-/** The report owns its page box, so a midnight page bleeds to the trim. */
+/** The report owns its page box, so a slate page bleeds to the trim. */
 function PageBox() {
   return <style>{'@media print { @page { size: A4; margin: 0; } }'}</style>;
 }
@@ -152,10 +152,10 @@ function ClaimHead({ index, title, section }: { index: string; title: string; se
   );
 }
 
-/** A midnight proof mounted on a paper page. */
+/** A slate proof mounted on a paper page. */
 function Inset({ label, className = '', children }: { label: string; className?: string; children: ReactNode }) {
   return (
-    <ThemeProvider scoped defaultLevel="midnight" className={`flex flex-col border-2 border-edge-strong bg-surface-base text-content-primary shadow-hard-md ${className}`}>
+    <ThemeProvider scoped defaultLevel="slate" className={`flex flex-col border-2 border-edge-strong bg-surface-base text-content-primary shadow-hard-md ${className}`}>
       <div className="flex items-center justify-between border-b border-edge-default px-3 py-1">
         <Kicker>{label}</Kicker>
         <Kicker>Slate</Kicker>
@@ -226,8 +226,8 @@ export default function ManifestoC() {
     <main className="w-full bg-surface-base font-sans text-content-primary">
       <PageBox />
 
-      {/* 01 — COVER · midnight ----------------------------------------------------------- */}
-      <Page n={1} level="midnight" head="Ryan Kelly · ryankelly.dev" title="Cover & contents" claims="A–J" source="DESIGN.md" fill="grow">
+      {/* 01 — COVER · slate ----------------------------------------------------------- */}
+      <Page n={1} level="slate" head="Ryan Kelly · ryankelly.dev" title="Cover & contents" claims="A–J" source="DESIGN.md" fill="grow">
         <div className="flex flex-col gap-5">
           <Kicker className="text-accent-primary">[ The brand outline · ten claims ]</Kicker>
           <h1 className="m-0 font-display text-[7.25rem] font-bold uppercase leading-[0.86] tracking-[-0.02em]">
@@ -294,21 +294,21 @@ export default function ManifestoC() {
         <section className="flex flex-col gap-4">
           <ClaimHead index="B" title={CLAIMS[1].title} section="§2 · levels" />
           <Body>
-            There are exactly two, and neither is derived from the other. <Code>midnight</Code> names a ground; <Code>sketch</Code> names a surface and a way
+            There are exactly two, and neither is derived from the other. <Code>slate</Code> names a ground; <Code>sketch</Code> names a surface and a way
             of drawing on it. Neither is a synonym for its polarity — which keeps <Code>polarity</Code> a real declared property, keeps a third level cheap,
             and leaves the <Code>dark:</Code> and <Code>light:</Code> variants free.
           </Body>
         </section>
         <section className="flex flex-col gap-3">
           <div className="grid grid-cols-2 border-2 border-edge-strong">
-            {(['midnight', 'sketch'] as const).map((lvl) => (
+            {(['slate', 'sketch'] as const).map((lvl) => (
               <ThemeProvider key={lvl} scoped defaultLevel={lvl} className="flex flex-col gap-2.5 bg-surface-base p-3.5 text-content-primary">
                 <div className="flex items-baseline justify-between">
                   <span className="font-display text-3xl font-bold uppercase leading-none">{lvl}</span>
-                  <Kicker>{lvl === 'midnight' ? 'dark · default' : 'light · paper'}</Kicker>
+                  <Kicker>{lvl === 'slate' ? 'dark · default' : 'light · paper'}</Kicker>
                 </div>
                 <p className="m-0 font-sans text-[0.8125rem] leading-snug text-content-secondary">
-                  {lvl === 'midnight'
+                  {lvl === 'slate'
                     ? 'Coloured chalk on slate. Levelled accents. The signature, and the default.'
                     : 'Warm paper, graphite ink, pen-coloured accents. Not the dark theme lightened; a different drawing.'}
                 </p>
@@ -319,8 +319,8 @@ export default function ManifestoC() {
                   <Badge accent="danger">danger</Badge>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <span className={`border-2 border-edge-strong bg-surface-raised px-2 py-2 font-mono text-xs shadow-hard-sm ${lvl === 'midnight' ? 'outline-2 outline-offset-2 outline-dashed outline-accent-primary' : ''}`}>
-                    raised{lvl === 'midnight' ? ' · tightest' : ''}
+                  <span className={`border-2 border-edge-strong bg-surface-raised px-2 py-2 font-mono text-xs shadow-hard-sm ${lvl === 'slate' ? 'outline-2 outline-offset-2 outline-dashed outline-accent-primary' : ''}`}>
+                    raised{lvl === 'slate' ? ' · tightest' : ''}
                   </span>
                   <span className={`border-2 border-edge-strong bg-surface-sunken px-2 py-2 font-mono text-xs ${lvl === 'sketch' ? 'outline-2 outline-offset-2 outline-dashed outline-accent-primary' : ''}`}>
                     sunken{lvl === 'sketch' ? ' · tightest' : ''}
@@ -336,8 +336,8 @@ export default function ManifestoC() {
         </section>
       </Page>
 
-      {/* 03 — C · midnight: the single most important rule ------------------------------ */}
-      <Page n={3} level="midnight" head="§3 · Colour" title="Colour roles & intent" claims="C" source="DESIGN.md §3">
+      {/* 03 — C · slate: the single most important rule ------------------------------ */}
+      <Page n={3} level="slate" head="§3 · Colour" title="Colour roles & intent" claims="C" source="DESIGN.md §3">
         <section id="claim-c" className="flex flex-col gap-4">
           <Kicker className="text-accent-primary">Claim C · the single most important rule</Kicker>
           <h2 className="m-0 font-display text-[4.2rem] font-bold leading-[0.95] tracking-tight">
@@ -498,7 +498,7 @@ export default function ManifestoC() {
         </section>
         <section className="flex flex-col gap-3">
           <div className="grid grid-cols-2 border-2 border-edge-strong">
-            {(['midnight', 'sketch'] as const).map((lvl) => (
+            {(['slate', 'sketch'] as const).map((lvl) => (
               <ThemeProvider key={lvl} scoped defaultLevel={lvl} className="flex flex-col gap-2 bg-surface-base p-3.5 text-content-primary">
                 <Kicker>{lvl}</Kicker>
                 <span className="border-2 border-edge-strong bg-surface-base px-3 py-2 font-mono text-xs">base — the page itself</span>
@@ -515,7 +515,7 @@ export default function ManifestoC() {
           </div>
           <Body className="text-[0.875rem]">
             <strong className="text-content-primary">The light scrim inverts which ink applies.</strong> Over sketch&apos;s page the overlay is a mid-grey on
-            which <Code>text.primary</Code> scores 2.3–2.5:1 and fails while <Code>text.inverse</Code> scores 5.4–5.9:1 — the opposite of midnight.
+            which <Code>text.primary</Code> scores 2.3–2.5:1 and fails while <Code>text.inverse</Code> scores 5.4–5.9:1 — the opposite of slate.
           </Body>
         </section>
         <section className="flex flex-col gap-4">
@@ -548,8 +548,8 @@ export default function ManifestoC() {
         </section>
       </Page>
 
-      {/* 06 — G · midnight: the type specimen --------------------------------------------- */}
-      <Page n={6} level="midnight" head="§7 · Type" title="Typography" claims="G" source="DESIGN.md §7" fill="grow">
+      {/* 06 — G · slate: the type specimen --------------------------------------------- */}
+      <Page n={6} level="slate" head="§7 · Type" title="Typography" claims="G" source="DESIGN.md §7" fill="grow">
         <div id="claim-g" className="flex flex-col gap-1 border-b border-edge-default pb-3">
           <Kicker className="text-accent-primary">Claim G · type</Kicker>
           <h2 className="m-0 font-display text-[3rem] font-bold leading-none tracking-tight">Four stacks. Load-bearing fallbacks.</h2>
@@ -576,7 +576,7 @@ export default function ManifestoC() {
               'Mono',
               'IBM Plex Mono → symbols → Courier New',
               <pre key="m" className="m-0 font-mono text-[1.05rem] leading-[1.35] text-content-primary">
-                {'tokens/\n├── palette.midnight.tokens.json\n├── palette.sketch.tokens.json\n└── DTCG 2025.10 · 600/1000 advance'}
+                {'tokens/\n├── palette.slate.tokens.json\n├── palette.sketch.tokens.json\n└── DTCG 2025.10 · 600/1000 advance'}
               </pre>,
             ],
             ['Pixel', 'VT323 → symbols → monospace', <span key="p" className="font-pixel text-[3.75rem] leading-none text-accent-primary">&gt; READY_ 8/8</span>],
@@ -614,8 +614,8 @@ export default function ManifestoC() {
         </div>
       </Page>
 
-      {/* 07 — H · midnight: motion ----------------------------------------------------- */}
-      <Page n={7} level="midnight" head="§8 · Motion" title="Motion" claims="H" source="DESIGN.md §8">
+      {/* 07 — H · slate: motion ----------------------------------------------------- */}
+      <Page n={7} level="slate" head="§8 · Motion" title="Motion" claims="H" source="DESIGN.md §8">
         <section id="claim-h" className="flex flex-col gap-4">
           <Kicker className="text-accent-primary">Claim H · motion</Kicker>
           <h2 className="m-0 font-display text-[4.2rem] font-bold leading-[0.95] tracking-tight">
@@ -640,11 +640,11 @@ export default function ManifestoC() {
         <section className="flex flex-col gap-3">
           <Kicker>The quadrant · four steps of considered · one loop · both Levels</Kicker>
           <div className="grid grid-cols-2 border-2 border-edge-strong">
-            {(['midnight', 'sketch'] as const).map((lvl) => (
+            {(['slate', 'sketch'] as const).map((lvl) => (
               <ThemeProvider key={lvl} scoped defaultLevel={lvl} className="flex flex-col gap-3 bg-surface-base p-3.5 text-content-primary">
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="font-display text-2xl font-bold uppercase leading-none">{lvl}</span>
-                  <Kicker>{lvl === 'midnight' ? 'a lit cell' : 'pen hatching · 2H square'}</Kicker>
+                  <Kicker>{lvl === 'slate' ? 'a lit cell' : 'pen hatching · 2H square'}</Kicker>
                 </div>
                 <div className="grid grid-cols-4 gap-2">
                   {[0, 1, 2, 3].map((i) => (
@@ -771,8 +771,8 @@ export default function ManifestoC() {
         </section>
       </Page>
 
-      {/* 10 — BACK COVER · midnight ----------------------------------------------------- */}
-      <Page n={10} level="midnight" head="Colophon" title="Enforcement & colophon" claims="§11" source="DESIGN.md §11">
+      {/* 10 — BACK COVER · slate ----------------------------------------------------- */}
+      <Page n={10} level="slate" head="Colophon" title="Enforcement & colophon" claims="§11" source="DESIGN.md §11">
         <section className="flex flex-col gap-3">
           <Kicker className="text-accent-primary">[ Enforcement in pipelines ]</Kicker>
           <h2 className="m-0 font-display text-[4.6rem] font-bold leading-[0.95] tracking-tight">
