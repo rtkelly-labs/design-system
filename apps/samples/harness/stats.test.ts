@@ -5,7 +5,7 @@ import type { Verdict } from './stats.ts';
 
 const v = (left: string, right: string, choice: 'left' | 'right', control = false): Verdict => ({
   sample: 'kanban',
-  level: 'midnight',
+  level: 'slate',
   width: 1440,
   control,
   left: { variant: left },

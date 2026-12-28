@@ -6,7 +6,7 @@
  *
  *   text    every visible word of the cell body (read from the print-layout DOM) appears among the PDF
  *           text items that sit inside that cell's rectangle on that page. Positional, because the
- *           sketch and midnight cells of one state carry identical text and a blank twin must not pass
+ *           sketch and slate cells of one state carry identical text and a blank twin must not pass
  *           on the other's words.
  *   pixels  the PDF page is rasterised and the cell body must not be one flat colour. This is the
  *           only check a text-less cell (Divider, Spinner, a chart) gets, and it also catches a

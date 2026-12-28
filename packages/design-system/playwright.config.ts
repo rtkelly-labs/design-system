@@ -99,7 +99,7 @@ export default defineConfig({
       //
       // ## Why no other number works either
       //
-      // The interesting part. To catch a real regression — `midnight`'s
+      // The interesting part. To catch a real regression — `slate`'s
       // accent.tertiary moving #ec4899 -> #f955a4, a brand accent shifting
       // across every component that draws it — the threshold must be below
       // **0.0023**. To absorb a 10% anti-aliasing shift on a high-contrast edge
