@@ -1,12 +1,12 @@
 import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
-import { AlertCircle, CheckCircle2, Info, AlertTriangle } from 'lucide-react';
+import { CheckCircleIcon, ErrorIcon, InfoIcon, WarningIcon } from '../icons';
 import { semanticTokens } from '../lib/theme';
 import { cn } from '../lib/recipe';
 import { STATUS_FILL } from '../lib/statusFill';
 
 /**
- * The hard shadow in the note's own colour, behind `strong:`: quiet is the default (ADR 0010), so
+ * The hard shadow in the note's own colour, behind `strong:`: quiet is the default (DESIGN.md §6), so
  * a note on a bare page is its frame alone, and a note inside a strong molecule lifts. Literal
  * strings, because Tailwind reads the source text.
  */
@@ -35,28 +35,28 @@ export const NoteBlock = forwardRef<HTMLDivElement, NoteBlockProps>(function Not
         return {
           borderColor: semanticTokens.intent.success,
           color: semanticTokens.intent.success,
-          icon: CheckCircle2,
+          icon: CheckCircleIcon,
           defaultTitle: 'PRO TIP'
         };
       case 'warning':
         return {
           borderColor: semanticTokens.intent.warning,
           color: semanticTokens.intent.warning,
-          icon: AlertTriangle,
+          icon: WarningIcon,
           defaultTitle: 'WARNING'
         };
       case 'important':
         return {
           borderColor: semanticTokens.accent.secondary,
           color: semanticTokens.accent.secondary,
-          icon: AlertCircle,
+          icon: ErrorIcon,
           defaultTitle: 'IMPORTANT'
         };
       default:
         return {
           borderColor: semanticTokens.intent.info,
           color: semanticTokens.intent.info,
-          icon: Info,
+          icon: InfoIcon,
           defaultTitle: 'NOTE'
         };
     }
@@ -70,15 +70,15 @@ export const NoteBlock = forwardRef<HTMLDivElement, NoteBlockProps>(function Not
       ref={ref}
       {...props}
       data-slot="note-block"
-      className={cn('my-6 bg-surface-base px-6 py-5', STRONG_SHADOW[type], className)}
+      className={cn('my-6 border bg-surface-base px-6 py-5 strong:border-2', STRONG_SHADOW[type], className)}
       style={{
-        border: `2px solid ${config.borderColor}`,
+        borderColor: config.borderColor,
         ...style,
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.6rem' }}>
-        <Icon size={18} color={config.color} />
-        {/* ADR 0010: a warning's label is a filled mark, its word on `statusGround.warning`. */}
+        <Icon size="md" color={config.color} />
+        {/* DESIGN.md §6: a warning's label is a filled mark, its word on `statusGround.warning`. */}
         <span
           className={type === 'warning' ? cn('border-2 px-1', STATUS_FILL.warning) : undefined}
           style={{
@@ -92,7 +92,7 @@ export const NoteBlock = forwardRef<HTMLDivElement, NoteBlockProps>(function Not
         </span>
       </div>
       {/* In an article its paragraphs have margins, which the box's padding is instead of. */}
-      <div className="[&>:first-child]:mt-0 [&>:last-child]:mb-0" style={{ fontFamily: semanticTokens.font.mono, fontSize: '0.875rem', color: semanticTokens.text.primary, lineHeight: 1.6 }}>
+      <div className="[&>:first-child]:mt-0 [&>:last-child]:mb-0" style={{ fontFamily: semanticTokens.font.body, fontSize: '0.875rem', color: semanticTokens.text.primary, lineHeight: 1.6 }}>
         {children}
       </div>
     </div>

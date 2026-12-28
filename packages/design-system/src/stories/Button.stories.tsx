@@ -21,19 +21,6 @@ type Story = StoryObj<typeof Button>;
 export const Default: Story = {
   args: {
     children: 'Cancel',
-    bracketed: false,
-  },
-};
-
-/**
- * `bracketed` adds the `[ ]` cue. Right where a button is the point of the
- * screen — a form's submit, a confirm — and wrong on a row of them, where
- * every button shouting is the same as none of them doing so.
- */
-export const Bracketed: Story = {
-  args: {
-    children: 'Submit form',
-    bracketed: true,
   },
 };
 
@@ -64,7 +51,6 @@ export const Variants: Story = {
 export const Danger: Story = {
   args: {
     children: 'Delete record',
-    bracketed: true,
     variant: 'danger',
   },
 };
@@ -110,10 +96,10 @@ export const Sizes: Story = {
 export const Disabled: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-4">
-      <Button variant="primary" bracketed>
+      <Button variant="primary">
         Save changes
       </Button>
-      <Button variant="primary" bracketed disabled>
+      <Button variant="primary" disabled>
         Save changes
       </Button>
       <Button variant="inverse" disabled>
@@ -135,13 +121,13 @@ export const Disabled: Story = {
 export const Pending: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-4">
-      <Button variant="primary" bracketed>
+      <Button variant="primary">
         Save changes
       </Button>
-      <Button variant="primary" bracketed pending pendingLabel="Saving your changes">
+      <Button variant="primary" pending pendingLabel="Saving your changes">
         Save changes
       </Button>
-      <Button variant="primary" bracketed disabled>
+      <Button variant="primary" disabled>
         Save changes
       </Button>
       <Button variant="inverse" pending pendingLabel="Discarding">
