@@ -44,6 +44,9 @@ export * from './lib/shape';
 
 // Hooks
 export * from './hooks/useCopyToClipboard';
+export { useFileDrop } from './hooks/useFileDrop';
+export type { UseFileDropOptions } from './hooks/useFileDrop';
+export type { FileRules, RefusedFile } from './lib/files';
 export * from './hooks/useActiveHeading';
 export * from './hooks/useTraceClock';
 export * from './hooks/useTraceReplay';
@@ -116,6 +119,8 @@ export * from './components/Switch';
 // and error on the same Field contract, and `RadioGroup` / `Radio` are the
 // choose-one control built on that frame rather than beside it.
 export * from './components/Fieldset';
+export * from './components/FileDrop';
+export * from './components/StagedFiles';
 export * from './components/RadioGroup';
 // The form-level half of validation (issue 50): the field errors above,
 // gathered at the top of the form as links that move focus to each field.
