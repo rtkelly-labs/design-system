@@ -16,7 +16,7 @@ function Tile({ entry }: { entry: CatalogueEntry }) {
     <>
       <span className="flex items-baseline justify-between gap-3">
         <span className="font-display text-base font-extrabold text-content-primary">{entry.name}</span>
-        <span className={'shrink-0 font-mono text-[0.65rem] font-bold uppercase tracking-wider ' + (page ? 'text-accent-primary' : 'text-content-muted')}>
+        <span className={'shrink-0 type-label ' + (page ? 'text-accent-primary' : 'text-content-muted')}>
           {page ? 'Page' : 'Storybook ↗'}
         </span>
       </span>
@@ -26,7 +26,7 @@ function Tile({ entry }: { entry: CatalogueEntry }) {
     </>
   );
   const cls =
-    'flex h-full flex-col gap-2 border-2 border-edge-strong bg-surface-raised p-4 no-underline transition-[box-shadow,translate] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-hard-md';
+    'flex h-full flex-col gap-2 border border-edge-default bg-surface-raised p-4 no-underline transition-[box-shadow,translate] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-hard-md';
   return page ? (
     <Link href={componentHref(page)} className={cls}>
       {body}

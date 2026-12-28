@@ -49,7 +49,7 @@ export default function OverviewPage() {
         </li>
         <li>
           Props tables come from react-docgen-typescript run over the package source, with Storybook&apos;s own options.
-          The sidebar files components by their Storybook titles and category order.
+          The index files components by their Storybook titles and category order.
         </li>
         <li>
           Fake data comes from a seeded generator with a fixed start time. Every build, and every screenshot, shows the
