@@ -19,19 +19,14 @@ const EXAMPLES = path.resolve(import.meta.dirname, '../../../apps/site/src/examp
 const ALLOWED: Record<string, readonly string[]> = {
   // The mark is the subject: ASCII art, a terminal glyph, a brand's logo, a key.
   'Card.stories.tsx': ['[///]'],
-  'NerdIcon.stories.tsx': ['[+]', '[x]', '[ Bracketed UI integration ]', '[ Unified glyph hybrid mix ]'],
+  'NerdIcon.stories.tsx': ['x'],
   'SlideDeck.stories.tsx': ['Use [LEFT] / [RIGHT] Arrow Keys or Spacebar to Navigate'],
   'SocialIcon.stories.tsx': ['X'],
   'StatusPage.stories.tsx': ['[ ~ ]'],
-  // The parked page-title design.
-  'manifesto/specimens.tsx': ['> FULL_STACK_ENGINEER.exe', '[ LATEST POSTS ]', '[ Palette ]'],
-  // On or beside lines #561 changes, so most of these go once it lands. `[WK]` in the calendar is
-  // a calendar's key, and `[12:4]` in the editor is a cursor position.
-  'ControlRows.stories.tsx': ['[ rtk.edit ]'],
-  'calendar/app.tsx': ['<', '>', '[', ']', '[ Calendars ]'],
-  'editor/workbench.tsx': ['[', ']', '[ Explorer ]', '[ Outline ]', '[ no editors open — Ctrl K ]'],
-  'inbox/app.tsx': ['[', '[ Inbox ]', '[ No issue open ]', 'selected ]', '[ J/K MOVE ] [ X SELECT ] [ SHIFT+J/K RANGE ] [ ENTER OPEN ] [ E ARCHIVE ] [ / FILTER ] [ ESC CLEAR ]'],
-  'kanban/board.tsx': ['[', ']', '[LATE]', '> PROJECT / DS-CORE', '[ SPRINT_42 BOARD ]'],
+  // `[WK]` in the calendar is a calendar's key, and `[12:4]` in the editor is a cursor position.
+  'calendar/app.tsx': ['<', '>', '[', ']'],
+  'editor/workbench.tsx': ['[', ']'],
+  'kanban/board.tsx': ['> PROJECT / DS-CORE'],
 };
 
 /** Attributes and properties that hold code, an address or a key, not words. */

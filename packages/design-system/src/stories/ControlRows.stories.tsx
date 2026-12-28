@@ -166,7 +166,7 @@ function RowsAt({ size }: { size: ControlSize }) {
         <Slot wide>
           <Input size={size} label="Email" labelPlacement="beside" placeholder="you@example.com" />
         </Slot>
-        <Button size={size} variant="primary" bracketed>
+        <Button size={size} variant="primary">
           Subscribe
         </Button>
       </Row>
@@ -280,7 +280,7 @@ export const SampleRows: Story = {
         <div className="w-52">
           <Select label="Assignee" options={ASSIGNEES} defaultValue="all" />
         </div>
-        <Button variant="primary" bracketed>
+        <Button variant="primary">
           New card
         </Button>
         <Button size="xs">Stress +20</Button>
@@ -293,7 +293,7 @@ export const SampleRows: Story = {
         <div className="w-52">
           <Select label="Assignee" options={ASSIGNEES} defaultValue="all" />
         </div>
-        <Button variant="primary" bracketed>
+        <Button variant="primary">
           New card
         </Button>
         <Button>Stress +20</Button>
@@ -313,14 +313,14 @@ export const SampleRows: Story = {
         <Button size="icon" aria-label="Open file explorer">
           <NerdIcon name="folder" size="sm" />
         </Button>
-        <span className="font-display text-base font-bold uppercase tracking-wider text-accent-primary">
-          [ rtk.edit ]
+        <span className="font-display text-base font-bold text-accent-primary">
+          Editor
         </span>
         <ButtonGroup aria-label="Editor view" className="flex-nowrap gap-2">
-          <Button size="xs" variant="primary" bracketed aria-pressed>
+          <Button size="xs" variant="primary" aria-pressed>
             wrap
           </Button>
-          <Button size="xs" bracketed>
+          <Button size="xs">
             slate
           </Button>
         </ButtonGroup>
@@ -344,17 +344,17 @@ export const SampleRows: Story = {
         <Button size="icon" aria-label="Open file explorer">
           <NerdIcon name="folder" size="sm" />
         </Button>
-        <span className="font-display text-base font-bold uppercase tracking-wider text-accent-primary">
-          [ rtk.edit ]
+        <span className="font-display text-base font-bold text-accent-primary">
+          Editor
         </span>
         <Slot wide>
           <Input size="sm" type="search" aria-label="Search commands" placeholder="Search commands" />
         </Slot>
         <ButtonGroup aria-label="Editor view" className="flex-nowrap gap-2">
-          <Button size="sm" variant="primary" bracketed aria-pressed>
+          <Button size="sm" variant="primary" aria-pressed>
             wrap
           </Button>
-          <Button size="sm" bracketed>
+          <Button size="sm">
             slate
           </Button>
         </ButtonGroup>
@@ -597,7 +597,7 @@ export const InContext: Story = {
       <ButtonGroup controlSize="sm" aria-label="Dialog actions" {...measured('dialog footer with caller buttons', { step: 'sm' })}>
         <Button>Cancel</Button>
         <Button variant="secondary">Save draft</Button>
-        <Button variant="primary" bracketed>
+        <Button variant="primary">
           Publish
         </Button>
       </ButtonGroup>
@@ -676,7 +676,7 @@ export const Phone: Story = {
         actions={
           <>
             <Button>Clear</Button>
-            <Button variant="primary" bracketed>
+            <Button variant="primary">
               New card
             </Button>
           </>
@@ -700,7 +700,7 @@ export const Phone: Story = {
         actions={
           <>
             <Button size="xs">Clear</Button>
-            <Button variant="primary" bracketed>
+            <Button variant="primary">
               New card
             </Button>
           </>

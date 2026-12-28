@@ -19,6 +19,8 @@ belongs to the repository rather than to any one package: the workflows, the
 The report generator is a separate package because it depends on the design system and the design
 system does not depend on it. Installing the components does not bring in the report tooling.
 
+**How anything here should look is in [`DESIGN.md`](./DESIGN.md)**: the manifesto, and every design rule.
+
 ## Working in here
 
 ```sh

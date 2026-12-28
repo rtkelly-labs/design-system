@@ -2,15 +2,14 @@
 
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { ChevronDown, ChevronRight, FileCode, FileJson, FileText } from 'lucide-react';
-import { Button, ChangeCount, cn } from '@rtkelly-labs/design-system';
+import { BracesIcon, Button, ChangeCount, ChevronDownIcon, ChevronRightIcon, CodeIcon, FileIcon, cn } from '@rtkelly-labs/design-system';
 import { BRANCH, PATHS, countChange, diff, nameOf } from './data';
 import type { Sources } from './data';
 
 const ROW = 'flex min-h-7 w-full cursor-pointer items-center gap-2 border-0 bg-transparent py-0.5 pr-3 text-left text-sm text-content-secondary '
   + 'hover:bg-surface-raised hover:text-content-primary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary pointer-coarse:min-h-11';
 
-const iconOf = (path: string) => (path.endsWith('.json') ? FileJson : path.endsWith('.md') ? FileText : FileCode);
+const iconOf = (path: string) => (path.endsWith('.json') ? BracesIcon : path.endsWith('.md') ? FileIcon : CodeIcon);
 
 export type Side = 'files' | 'changes';
 
@@ -36,7 +35,7 @@ export interface FilesProps {
 /** The project's files, as a tree. */
 export function Files({ path, sources, committed, errorsIn, onOpen }: FilesProps) {
   const [expanded, setExpanded] = useState(true);
-  const Chevron = expanded ? ChevronDown : ChevronRight;
+  const Chevron = expanded ? ChevronDownIcon : ChevronRightIcon;
   const file = (one: string, nested: boolean) => {
     const Icon = iconOf(one);
     const errors = errorsIn(one);
@@ -49,7 +48,7 @@ export function Files({ path, sources, committed, errorsIn, onOpen }: FilesProps
           onClick={() => onOpen(one)}
           className={cn(ROW, nested ? 'pl-9' : 'pl-4', one === path && 'bg-surface-raised text-content-primary shadow-[inset_2px_0_0_var(--color-accent-primary)]')}
         >
-          <Icon aria-hidden="true" className="size-4 shrink-0" />
+          <Icon size="sm" />
           <span className={cn('min-w-0 flex-1 truncate', errors > 0 && 'text-intent-danger')}>{nameOf(one)}</span>
           {errors > 0 && <span className="text-xs text-intent-danger">{errors}<span className="sr-only"> to fix</span></span>}
           {changed && (
@@ -66,7 +65,7 @@ export function Files({ path, sources, committed, errorsIn, onOpen }: FilesProps
     <ul className="m-0 list-none p-0">
       <li>
         <button type="button" aria-expanded={expanded} onClick={() => setExpanded((now) => !now)} className={cn(ROW, 'pl-3')}>
-          <Chevron aria-hidden="true" className="size-4 shrink-0" />
+          <Chevron size="sm" />
           src
         </button>
         {expanded && <ul className="m-0 list-none p-0">{PATHS.filter((one) => one.startsWith('src/')).map((one) => file(one, true))}</ul>}
@@ -121,7 +120,7 @@ export function Changes({ changed, sources, committed, ready, waiting, message, 
           return (
             <li key={one}>
               <button type="button" onClick={() => onOpen(one)} className={cn(ROW, 'pl-4')}>
-                <Icon aria-hidden="true" className="size-4 shrink-0" />
+                <Icon size="sm" />
                 <span className="min-w-0 flex-1 truncate">{nameOf(one)}</span>
                 <ChangeCount added={count.added} removed={count.removed} noun={['line', 'lines']} className="text-xs" />
               </button>
