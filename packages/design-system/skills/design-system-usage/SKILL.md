@@ -58,6 +58,7 @@ built (#347).
 
 One of a few that fit on screen: `RadioGroup`. One of up to about fifteen:
 `Select`. More than that: `Combobox`, which holds only one of its options. A
+day: `DatePicker`, which takes and gives `YYYY-MM-DD` text, never a `Date`. A
 number where near enough is good enough: `Slider`; an exact one: `Input` with
 `type="number"`.
 

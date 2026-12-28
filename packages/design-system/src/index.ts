@@ -110,6 +110,8 @@ export * from './components/SegmentedControl';
 export * from './components/Select';
 // `Select` with a text field in it, for a list too long to read.
 export * from './components/Combobox';
+// A day, typed or picked. Days are `YYYY-MM-DD` text, never a `Date`.
+export * from './components/DatePicker';
 export * from './components/Slider';
 // The booleans, added together: one capability in two presentations,
 // composing the same Field as the text controls above.
