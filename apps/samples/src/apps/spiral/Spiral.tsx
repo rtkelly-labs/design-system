@@ -15,7 +15,7 @@ const SHORT = 292;
 const LONG = 30 / DEGREES;
 
 /**
- * Three arms, one for each accent, with two clock hands cut out of them, from
+ * Three arms, one for each accent, that wind in to a point, with two clock hands cut out of them, from
  * one line of the spiral out to another. It tells no time. The long
  * hand comes round to the pointer and stays, and the short one follows at a twelfth of the pace.
  */
@@ -36,8 +36,8 @@ export function Spiral({ className }: { className?: string }) {
     setTowards(stepTowards(at, angle));
   };
   const hands = [
-    handPath({ angle: SHORT + ((at - LONG) * DEGREES) / 12, to: 48, base: 3.5, tip: 14 }),
-    handPath({ angle: at * DEGREES, to: 64, base: 2.5, tip: 10.5 }),
+    handPath({ angle: SHORT + ((at - LONG) * DEGREES) / 12, to: 48, tip: 14 }),
+    handPath({ angle: at * DEGREES, to: 68, tip: 10.5 }),
   ];
   return (
     <div aria-hidden="true" className={cn('aspect-square touch-pan-y', className)} onPointerMove={point} onPointerDown={point}>
