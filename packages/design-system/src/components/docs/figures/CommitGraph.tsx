@@ -94,9 +94,9 @@ function Lines({ row, width }: { row: CommitGraphRow<CommitGraphCommit>; width: 
 }
 
 /** What the lines say, in words, where the order of the list does not already say it. */
-function parentsInWords(commit: CommitGraphCommit, next: CommitGraphCommit | undefined): string | null {
-  const parents = [...new Set(commit.parents)];
-  if (parents.length === 0 || (parents.length === 1 && parents[0] === next?.id)) return null;
+function parentsInWords({ parents }: CommitGraphRow<CommitGraphCommit>, next: CommitGraphRow<CommitGraphCommit> | undefined): string | null {
+  if (parents.length === 0) return next ? 'No parent shown.' : null;
+  if (parents.length === 1 && parents[0] === next?.commit.id) return null;
   return `${parents.length > 1 ? 'Merges' : 'Follows'} ${parents.map(shortCommitId).join(' and ')}.`;
 }
 
@@ -135,16 +135,16 @@ export const CommitGraph = React.forwardRef<HTMLDivElement, CommitGraphProps>(fu
           {rows.map((row, index) => {
             const { commit } = row;
             const id = shortCommitId(commit.id);
-            const words = parentsInWords(commit, rows[index + 1]?.commit);
+            const words = parentsInWords(row, rows[index + 1]);
             return (
               <li key={commit.id} data-slot="commit-graph-commit" data-state={commit.state} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">
                 <Lines row={row} width={width} />
                 <div className="min-w-0 py-1.5">
-                  <p className="m-0 flex min-w-0 flex-wrap items-baseline gap-x-2 leading-5">
-                    <span className={cn('min-w-0 [overflow-wrap:anywhere]', commit.state === 'missing' && 'text-content-muted', commit.state === 'current' && 'font-bold', !commit.subject && 'font-mono')}>
+                  <p className="m-0 flex min-w-0 flex-wrap items-baseline gap-x-2 leading-5 [overflow-wrap:anywhere]">
+                    <span className={cn('min-w-0', commit.state === 'missing' && 'text-content-muted', commit.state === 'current' && 'font-bold', !commit.subject && 'font-mono')}>
                       {commit.href ? (
-                        <a href={commit.href} className="text-inherit underline decoration-edge-default underline-offset-2 hover:decoration-current">{commit.subject ?? id}</a>
-                      ) : (commit.subject ?? id)}
+                        <a href={commit.href} className="text-inherit underline decoration-edge-default underline-offset-2 hover:decoration-current">{commit.subject || id}</a>
+                      ) : (commit.subject || id)}
                     </span>
                     {commit.refs?.map((name) => (
                       <span key={name} data-slot="commit-graph-ref" className="border border-edge-default px-1 font-mono text-xs leading-4 text-content-secondary">{name}</span>
@@ -152,7 +152,7 @@ export const CommitGraph = React.forwardRef<HTMLDivElement, CommitGraphProps>(fu
                     {commit.subject ? <span className="font-mono text-xs text-content-muted">{id}</span> : null}
                   </p>
                   {words ? <span className="sr-only">{words}</span> : null}
-                  {commit.note != null ? <div data-slot="commit-graph-note" className="text-pretty leading-5 text-content-secondary">{commit.note}</div> : null}
+                  {commit.note != null ? <div data-slot="commit-graph-note" className="break-words text-pretty leading-5 text-content-secondary">{commit.note}</div> : null}
                 </div>
               </li>
             );

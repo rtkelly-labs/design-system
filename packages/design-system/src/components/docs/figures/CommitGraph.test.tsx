@@ -28,6 +28,27 @@ describe('CommitGraph', () => {
     expect(rows[3]).toBe('Roota');
   });
 
+  it('tells a commit with nothing before it from one that follows on', () => {
+    const texts = (parents: string[]) => {
+      const { unmount } = render(<CommitGraph commits={[{ id: 'b', parents }, { id: 'a' }]} />);
+      const rows = screen.getAllByRole('listitem').map((row) => row.textContent);
+      unmount();
+      return rows;
+    };
+    expect(texts(['a'])).toEqual(['b', 'a']);
+    expect(texts([])).toEqual(['bNo parent shown.', 'a']);
+  });
+
+  it('names only the parents it draws a line to', () => {
+    render(<CommitGraph commits={[
+      { id: 'c', parents: ['c', 'a'] },
+      { id: 'b', parents: ['b'] },
+      { id: 'a' },
+    ]} />);
+    // A commit cannot be its own parent, and the layout draws no line for one that says it is.
+    expect(screen.getAllByRole('listitem').map((row) => row.textContent)).toEqual(['cFollows a.', 'bNo parent shown.', 'a']);
+  });
+
   it('draws a dot for each commit and dashes only the line that leaves the list', () => {
     const { container } = render(<CommitGraph commits={[{ id: 'b', parents: ['a'] }, { id: 'a', parents: ['gone'] }]} />);
     const drawings = [...container.querySelectorAll('[data-slot="commit-graph-lines"]')];
@@ -43,9 +64,10 @@ describe('CommitGraph', () => {
   });
 
   it('links a subject, uses the id when there is none, and says when there is nothing', () => {
-    const { rerender } = render(<CommitGraph commits={[{ id: '#12', subject: 'Sort rows', href: '/pull/12' }, { id: 'main', href: '/tree/main' }]} />);
+    const { rerender } = render(<CommitGraph commits={[{ id: '#12', subject: 'Sort rows', href: '/pull/12' }, { id: 'main', href: '/tree/main' }, { id: 'c1', subject: '', href: '/commit/c1' }]} />);
     expect(screen.getByRole('link', { name: 'Sort rows' }).getAttribute('href')).toBe('/pull/12');
     expect(screen.getByRole('link', { name: 'main' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'c1' }).getAttribute('href')).toBe('/commit/c1');
     rerender(<CommitGraph commits={[]} />);
     expect(screen.getByText('No commits to show.')).toBeTruthy();
     expect(screen.queryByRole('list')).toBeNull();

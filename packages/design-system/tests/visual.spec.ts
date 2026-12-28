@@ -867,6 +867,30 @@ test.describe('UptimeStrip', () => {
   });
 });
 
+test.describe('CommitGraph', () => {
+  test('a long branch name, id or note wraps inside a narrow figure', { tag: '@chromium-only' }, async ({ page }) => {
+    const story = 'docs-figures-commitgraph--sketch-theme';
+    await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+    await waitForStoryReady(page, story);
+    const spill = await page.locator('[data-slot="commit-graph"]').evaluate((figure) => {
+      figure.style.width = '240px';
+      const commit = figure.querySelector('[data-slot="commit-graph-commit"]:has([data-slot="commit-graph-note"])')!;
+      const note = commit.querySelector('[data-slot="commit-graph-note"]')!;
+      const id = commit.querySelector('p > span:last-child')!;
+      const ref = id.cloneNode() as Element;
+      id.before(ref);
+      const edge = figure.getBoundingClientRect().right;
+      return Object.entries({ ref, id, note }).map(([name, element]) => {
+        const text = document.createRange();
+        element.textContent = 'x'.repeat(80);
+        text.selectNodeContents(element);
+        return { name, past: Math.max(0, Math.round(text.getBoundingClientRect().right - edge)) };
+      });
+    });
+    expect(spill).toEqual([{ name: 'ref', past: 0 }, { name: 'id', past: 0 }, { name: 'note', past: 0 }]);
+  });
+});
+
 // A half-width panel on a desktop still gets a desktop viewport. Constrain
 // the component itself so a viewport breakpoint cannot mask a cramped column.
 interface NarrowCase {
