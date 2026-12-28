@@ -1,5 +1,8 @@
 import { render } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { cloneElement, createRef } from 'react';
+import type { ComponentRef } from 'react';
+import { describe, expect, expectTypeOf, it } from 'vitest';
+import { AsciiDivider } from './AsciiDivider';
 import { DIVIDER_MARKS, Divider } from './Divider';
 
 describe('Divider', () => {
@@ -29,8 +32,23 @@ describe('Divider', () => {
     expect(container.querySelector('[data-slot="divider-fill"]')).toBeNull();
   });
 
-  it('is decoration', () => {
-    const { container } = render(<Divider />);
-    expect(container.querySelector('[data-slot="divider"]')!.getAttribute('aria-hidden')).toBe('true');
+  it.each([
+    ['a line', <Divider key="d" />],
+    ['characters', <Divider key="d" variant="terminal" />],
+    ['a pattern', <Divider key="d" pattern="* * *" />],
+    ['its old name', <AsciiDivider key="d" variant="pencil" />],
+  ])('is decoration whatever it is given, drawn as %s', (_, divider) => {
+    const ref = createRef<HTMLDivElement>();
+    const { container } = render(cloneElement(divider, { ref, id: 'rule', 'aria-hidden': false, 'data-slot': 'mine' }));
+    expect(ref.current).toBe(container.firstElementChild);
+    expect(ref.current?.id).toBe('rule');
+    expect(ref.current?.getAttribute('aria-hidden')).toBe('true');
+    expect(ref.current?.getAttribute('data-slot')).toBe('divider');
+  });
+
+  // React 19 hands a ref to any component, so only the types say whether it is part of the contract.
+  it('takes a ref to its element, under both names', () => {
+    expectTypeOf<ComponentRef<typeof Divider>>().toEqualTypeOf<HTMLDivElement>();
+    expectTypeOf<ComponentRef<typeof AsciiDivider>>().toEqualTypeOf<HTMLDivElement>();
   });
 });

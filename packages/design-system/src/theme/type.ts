@@ -39,7 +39,7 @@ export interface TypeRoleDefinition {
   readonly size: Readonly<Record<TypeSet, TypeSize>>;
   /** Capitals are a statement or a stamp (ADR 0015), so only those two roles have them. */
   readonly capitals?: true;
-  /** Extra space between letters, in `em`. */
+  /** Extra space between letters, in `em`. Negative draws large figures together, as one number. */
   readonly tracking?: number;
   /** Figures of one width, so columns of numbers line up. */
   readonly figures?: true;
@@ -55,7 +55,7 @@ export const TYPE_ROLES: Readonly<Record<TypeRole, TypeRoleDefinition>> = {
   label: { use: 'The name of a field, control or figure', face: 'text', strength: 'strong', size: { page: [0.8125, 1.4], dense: [0.8125, 1.4] } },
   note: { use: 'Help, captions and messages beside something', face: 'text', strength: 'normal', size: { page: [0.8125, 1.4], dense: [0.8125, 1.4] } },
   data: { use: 'Table cells, times and counts that line up', face: 'text', strength: 'normal', figures: true, size: { page: [0.875, 1.4], dense: [0.8125, 1.4] } },
-  stat: { use: 'One large number', face: 'heading', strength: 'strong', figures: true, size: { page: [1.875, 1.2], dense: [1.5, 1.2] } },
+  stat: { use: 'One large number', face: 'heading', strength: 'strong', figures: true, tracking: -0.025, size: { page: [1.875, 1.2], dense: [1.5, 1.2] } },
   code: { use: 'Code, ids, paths and commands', face: 'code', strength: 'normal', size: { page: [0.875, 1.5], dense: [0.8125, 1.5] } },
   stamp: { use: 'A short fixed word: a status, a group name', face: 'text', strength: 'strong', capitals: true, tracking: 0.06, size: { page: [0.8125, 1.3], dense: [0.8125, 1.3] } },
 };
