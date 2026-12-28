@@ -2,10 +2,11 @@
 
 import { useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
-import { A11yProvider, ThemeProvider, ToastProvider } from '@rtkelly-labs/design-system';
+import { A11yProvider, ThemeProvider, ToastProvider, isThemeLevel } from '@rtkelly-labs/design-system';
 
 const never = () => () => {};
-const pinned = () => new URLSearchParams(location.search).has('level');
+/** Only by a level there is, as the head script has it. */
+const pinned = () => isThemeLevel(new URLSearchParams(location.search).get('level'));
 
 /** The level, the reader's accessibility settings and the toast queue: the providers the samples rely on. */
 export function Providers({ children }: { children: ReactNode }) {

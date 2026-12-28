@@ -169,7 +169,11 @@ describe('ThemeProvider', () => {
       render(<ThemeProvider><Probe /></ThemeProvider>);
       await waitFor(() => expect(screen.getByTestId('level').textContent).toBe('slate'));
 
+      // Stored without its own event, so that only reading at the wrong time would find it.
+      store.set(THEME_STORAGE_KEY, 'sketch');
       changeElsewhere(store, 'sketch', 'something-else');
+      expect(screen.getByTestId('level').textContent).toBe('slate');
+
       changeElsewhere(store, 'solarized');
 
       expect(screen.getByTestId('level').textContent).toBe('slate');
