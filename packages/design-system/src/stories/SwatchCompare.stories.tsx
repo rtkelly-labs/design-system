@@ -35,8 +35,8 @@ export const Verdicts: Story = {
     label: 'Slate palette, one hue new',
     columns: hues.map((h, i) => ({ name: h, verdict: i === 0 ? 'new' : 'kept', tone: i === 0 ? 'info' : 'success' })),
     rows: [
-      { label: 'Before', values: hues.map((h, i) => (i === 0 ? null : LEVELS.midnight.palette[h])) },
-      { label: 'After', values: hues.map((h) => LEVELS.midnight.palette[h]) },
+      { label: 'Before', values: hues.map((h, i) => (i === 0 ? null : LEVELS.slate.palette[h])) },
+      { label: 'After', values: hues.map((h) => LEVELS.slate.palette[h]) },
     ],
   },
   render: (args) => <FigureFrame title="Verdicts"><SwatchCompare {...args} /></FigureFrame>,

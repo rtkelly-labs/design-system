@@ -173,7 +173,7 @@ describe('SiteNavItem with children', () => {
   });
 
   it('opens with the scoped Level, not the document one', async () => {
-    document.documentElement.setAttribute('data-theme', 'midnight');
+    document.documentElement.setAttribute('data-theme', 'slate');
     render(
       <ThemeProvider scoped defaultLevel="sketch">
         <Nav defaultOpen />

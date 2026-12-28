@@ -15,7 +15,7 @@ import { ThemeProvider } from '../../components/ThemeProvider';
  * asserts the printed string names the same level the preview actually mounts.
  * The moment those two can disagree is the moment the page starts lying.
  */
-export const LEVEL = 'midnight' as const;
+export const LEVEL = 'slate' as const;
 
 /** Step 1 — the stylesheet, once, wherever your app boots. */
 export const STYLES_SOURCE = `import '@rtkelly-labs/design-system/styles.css';`;

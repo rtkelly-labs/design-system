@@ -4,7 +4,7 @@ Every background came from the blog and was looked at on its own: still and movi
 text, at desktop and phone size, with its cost. This is what was found and what changed.
 
 **Under 4.5:1** is the share of the frame, by area, where `text.secondary` falls below that contrast when the
-background is a backdrop on Midnight, before and after.
+background is a backdrop on Slate, before and after.
 
 | Background | Verdict | What was wrong | What changed | Under 4.5:1 |
 |---|---|---|---|---|
