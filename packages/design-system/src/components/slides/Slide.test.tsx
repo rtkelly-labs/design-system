@@ -16,4 +16,14 @@ describe('Slide', () => {
     const { container } = render(<Slide title="One stack" footer="Leeds, 12 March">Body</Slide>);
     expect(footer(container)?.textContent).toBe('Leeds, 12 March');
   });
+
+  it('prints a footer of 0', () => {
+    const { container } = render(<Slide footer={0}>Body</Slide>);
+    expect(footer(container)?.textContent).toBe('0');
+  });
+
+  it.each([null, undefined, false, true, ''])('draws no footer for %j', (empty) => {
+    const { container } = render(<Slide footer={empty}>Body</Slide>);
+    expect(footer(container)).toBeNull();
+  });
 });
