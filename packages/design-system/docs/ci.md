@@ -231,10 +231,10 @@ release, built from git, packs byte for byte to the registry's tarball.
 
 ### The printed reports
 
-`reports.yml` prints the Design Manifesto and the Compendium and checks the pages. It is outside `ci`
-and no merge waits for it, but a red run on `main` holds the release train. On a pull request it runs
-on every push that changes the report package, and otherwise once the PR is labelled `ready-to-merge`.
-Its `gate` job decides, because a `paths:` filter cannot also ask about a label.
+`reports.yml` prints the Design Manifesto and the Compendium and checks the pages. It is outside `ci`,
+but a red run on `main` holds the release train, so it blocks a merge: `regression.yml` calls it once
+the PR is labelled `ready-to-merge` and fails if it fails. Before that, a pull request runs it only if
+it changes the report package.
 
 ## 📸 Screenshot Walkthrough
 
