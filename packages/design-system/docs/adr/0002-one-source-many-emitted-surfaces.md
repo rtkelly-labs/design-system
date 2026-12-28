@@ -11,7 +11,7 @@ chronological identifiers: one is never renumbered or reused, because the refere
 live in #79, #116, #117 and `AGENTS.md`.
 
 These records are for technical structure only. How the system should look is decided in
-[`DESIGN.md`](../../DESIGN.md), and three records that were design decisions moved there in
+[`DESIGN.md`](../../../../DESIGN.md), and three records that were design decisions moved there in
 December 2026: 0010 (emphasis) to §6, 0014 (page chrome) to §10 and 0015 (capitals) to §7.
 
 The system is not a stylesheet with a Storybook attached. It is one set of colour and type
