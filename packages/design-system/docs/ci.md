@@ -247,7 +247,7 @@ where the gated suite captures one representative per component.
 
 The cross-level gap the gated suite used to have is closed —
 `Foundations/Theme Ladder → AllLevels` renders every rung in one screenshot
-and is now a `CASES` row, so a token change that reads fine on `midnight` and is
+and is now a `CASES` row, so a token change that reads fine on `slate` and is
 unusable on `sketch` fails a required check rather than merely showing up in a
 report nobody opened.
 

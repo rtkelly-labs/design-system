@@ -65,7 +65,7 @@ Each Level authors its own ten hues. They share hue angles, so the two read as o
 
 <FigureFrame title="Slate">
   {hueHalves.map((hues, i) => (
-    <SwatchCompare key={i} label={`Slate hues, ${i + 1} of 2`} level="midnight" columns={hueColumns(hues)} rows={hueRows("midnight", hues)} />
+    <SwatchCompare key={i} label={`Slate hues, ${i + 1} of 2`} level="slate" columns={hueColumns(hues)} rows={hueRows("slate", hues)} />
   ))}
 </FigureFrame>
 
@@ -80,7 +80,7 @@ Each Level authors its own ten hues. They share hue angles, so the two read as o
 Components ask for `text.primary` or `intent.danger`. Each Level answers with a value declared below the role and checked against it. Both tables measure every answer against its Level's tightest ground, the one with the lowest WCAG ratio across base, raised and sunken. The APCA value is read on that same ground.
 
 <FigureFrame title="Slate roles">
-  <TokenTable label="Slate roles" measures={['WCAG', 'APCA Lc']} rows={roleRows('midnight')} />
+  <TokenTable label="Slate roles" measures={['WCAG', 'APCA Lc']} rows={roleRows('slate')} />
 </FigureFrame>
 
 <FigureFrame title="Sketch roles">
@@ -111,7 +111,7 @@ The contrast gate audits every pair in both Levels. One failing pair fails the c
     WCAG AA. An editor draws selection and find-match backgrounds behind the same tokens, so a palette solved to exactly this has no room left to tint the ground.
   </Option>
   <Option title={`${MINIMUM_RATIO.palette}:1`} picked>
-    Above AA on purpose. The tightest ground is raised on midnight and sunken on sketch.
+    Above AA on purpose. The tightest ground is raised on slate and sunken on sketch.
   </Option>
 </Decision>
 

@@ -13,7 +13,7 @@ export const App: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <StatCard title="Compliance score" value="100%" subtitle="0 negative guardrail hits" />
-        <StatCard title="Tokens grounded" value="--ds-*" subtitle="Dual-theme midnight & sketch" />
+        <StatCard title="Tokens grounded" value="--ds-*" subtitle="Dual-theme slate & sketch" />
         <StatCard title="Border radius" value="0px" subtitle="Square corners everywhere" />
       </div>
 

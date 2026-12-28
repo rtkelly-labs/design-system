@@ -15,7 +15,7 @@ video renderer, a PDF export, a visual-regression suite. This repo's own suite i
 
 ### 1. `scoped` is the determinism switch
 
-It reads as being about nesting — theming a subtree, a `sketch` panel inside a `midnight` page —
+It reads as being about nesting — theming a subtree, a `sketch` panel inside a `slate` page —
 and it is. That undersells it. **Both** of `ThemeProvider`'s effects early-return on it:
 
 ```ts
@@ -27,7 +27,7 @@ So `scoped` alone means nothing reads `localStorage`, nothing reads `matchMedia`
 `documentElement`, and `level` never moves off `defaultLevel`. A fully determined theme in one prop.
 
 ```tsx
-<ThemeProvider defaultLevel="midnight" scoped>
+<ThemeProvider defaultLevel="slate" scoped>
 ```
 
 **`persist={false} followSystem={false}` look like the determinism controls and are redundant under
@@ -129,7 +129,7 @@ stopped reads as a page that has hung.
 ## All three together
 
 ```tsx
-<ThemeProvider defaultLevel="midnight" scoped>
+<ThemeProvider defaultLevel="slate" scoped>
   <App />
 </ThemeProvider>
 ```
