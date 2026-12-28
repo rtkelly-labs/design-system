@@ -104,9 +104,10 @@ measurements rather than a guess:
   over five minutes, because nothing read those timings.
 - **The a11y suite's narrow viewport is scoped on pull requests.** `mobile` scans
   only components with a narrow-viewport case in `visual.spec.ts` (58 scans, not
-  233); every push to `main` runs the full matrix with `A11Y_FULL_MATRIX=1`, so the
-  claim that the rest agree with desktop is re-checked after every merge rather
-  than trusted. The evidence and the rule are in `scannedIn`, `tests/a11y.spec.ts`.
+  233). `regression.yml` scans the rest (`A11Y_NARROW=rest`, one runner) once the PR is
+  labelled `ready-to-merge`, and every push to `main` runs the full matrix (`all`), so the
+  claim that the rest agree with desktop is checked rather than trusted. The gate used to
+  run the whole of `ci.yml` a second time for those scans. The evidence and the rule are in `scannedIn`, `tests/a11y.spec.ts`.
 - **`visual` reuses a verdict its inputs already earned.** Its first step hashes
   every tracked file that can reach the job's result (`scripts/render-inputs.mjs`,
   default-deny; `--list` prints what it leaves out) and, on a pull request,
