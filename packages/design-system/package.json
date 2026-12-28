@@ -118,7 +118,8 @@
     "ansi:build": "node scripts/build-ansi.mjs",
     "ansi:check": "node scripts/build-ansi.mjs --check",
     "test:explore": "node scripts/explore.mjs",
-    "test:mutation": "stryker run"
+    "test:mutation": "stryker run",
+    "test:oracles": "oracle-gaps --package . --seed 1"
   },
   "publishConfig": {
     "access": "public"
@@ -180,6 +181,7 @@
     "@stryker-mutator/vitest-runner": "^10.1.1",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.3",
+    "@tanstack/eslint-plugin-oracles": "^0.0.2",
     "@tanstack/intent": "^0.4.0",
     "@tanstack/oracles": "^0.0.11",
     "@testing-library/react": "^16.3.2",
