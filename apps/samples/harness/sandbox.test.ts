@@ -112,3 +112,9 @@ test('an address says all of it, and only what is not usual', () => {
   assert.deepEqual(readAddress('?component=constructor&seed=-1&pattern=nope'), readAddress(''));
   assert.ok(CHOICES.length > 20 && CHOICES.length < DRAWN.length);
 });
+
+test('looking at one component keeps the drawings to come back to', () => {
+  const drawings = readAddress('?pattern=form&seed=9&rules=off&hold=Words=long');
+  const back = { ...readAddress(writeAddress({ ...drawings, view: 'component' })), view: drawings.view };
+  assert.equal(writeAddress(back), writeAddress(drawings));
+});

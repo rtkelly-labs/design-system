@@ -1,9 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 import { ArrowLeft, ChevronLeft, ChevronRight, Shuffle, X } from 'lucide-react';
 import { Badge, Button, CodeBlock, Inline, LEVELS, SegmentedControl, Select, Stack, Switch, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Toolbar, cn } from '@rtkelly-labs/design-system';
-import { ADDRESS, CHOICES, VIEWS, WIDTHS, useAddress, writeAddress } from './address';
+import { ADDRESS, CHOICES, MOST, VIEWS, WIDTHS, useAddress, writeAddress } from './address';
 import type { Address, Width } from './address';
 import { PATTERNS, draw, hash } from './draw';
 import type { Axis, Pattern } from './draw';
@@ -52,18 +53,28 @@ function Sketched({ address, seed, go }: { address: Address; seed: number; go: G
       <div className="flex items-center gap-3 border-b border-edge-default px-4 py-2">
         <h2 className="m-0 font-mono text-sm">{seed}</h2>
         {found.length > 0 && <Badge accent="warning">{found.length} to look at</Badge>}
-        <div className="ml-auto"><Button size="xs" variant="quiet" aria-label={`Open drawing ${seed}`} onClick={() => go({ open: seed })}>Open</Button></div>
+        <div className="ml-auto"><Button size="xs" variant="quiet" id={openId(seed)} aria-label={`Open drawing ${seed}`} onClick={() => goTo(HEADING, () => go({ open: seed }))}>Open</Button></div>
       </div>
       <div className={cn('grid flex-1', address.both && 'lg:grid-cols-2')}>
         {levels.map((level, i) => (
           // Measured on one Level: a Level changes colour, never geometry (ADR 0004).
-          <Stage key={level ?? 'page'} piece={root} scope={`s${seed}-${i}`} level={level} onFound={i === 0 ? setFound : ignore} />
+          // And made again when the drawing changes: a field keeps what it was first given.
+          <Stage key={`${level ?? 'page'}/${hash(JSON.stringify(root))}`} piece={root} scope={`s${seed}-${i}`} level={level} onFound={i === 0 ? setFound : ignore} />
         ))}
       </div>
     </li>
   );
 }
 const ignore = () => {};
+
+const HEADING = 'sandbox-drawing';
+const PAGER = 'sandbox-pager';
+const openId = (seed: number) => `sandbox-open-${seed}`;
+/** What was pressed goes with what it changed, so focus is given to what comes in its place. */
+function goTo(id: string, change: () => void) {
+  flushSync(change);
+  document.getElementById(id)?.focus();
+}
 
 function Combinations({ address, go }: { address: Address; go: Go }) {
   const { pattern, seed } = address;
@@ -75,10 +86,10 @@ function Combinations({ address, go }: { address: Address; go: Go }) {
         label="What to draw"
         controlSize="sm"
         actions={
-          <Inline>
+          <Inline id={PAGER} tabIndex={-1} role="group" aria-label="Which drawings">
             <Button square variant="secondary" aria-label="The ones before" disabled={seed <= 1} onClick={() => go({ seed: Math.max(1, seed - count) })}><ChevronLeft aria-hidden className="size-4" /></Button>
             <span className="font-mono text-sm" aria-live="polite">{seed} to {seed + count - 1}</span>
-            <Button square variant="secondary" aria-label="The next ones" onClick={() => go({ seed: seed + count })}><ChevronRight aria-hidden className="size-4" /></Button>
+            <Button square variant="secondary" aria-label="The next ones" disabled={seed + count > MOST} onClick={() => go({ seed: seed + count })}><ChevronRight aria-hidden className="size-4" /></Button>
             {/* From where you are, so that a page of the site never has a random number in it. */}
             <Button variant="primary" onClick={() => go({ seed: 1 + (hash(`shuffle/${seed}`) % 9999) })}><Shuffle aria-hidden className="size-4" /> Shuffle</Button>
           </Inline>
@@ -92,11 +103,11 @@ function Combinations({ address, go }: { address: Address; go: Go }) {
         <Inline>
           <span className="text-sm text-content-secondary">Held:</span>
           {held.map(([key, value]) => (
-            <Button key={key} size="xs" variant="secondary" aria-label={`Let go of ${key}, ${value}`} onClick={() => go({ held: Object.fromEntries(held.filter(([other]) => other !== key)) })}>
+            <Button key={key} size="xs" variant="secondary" aria-label={`Let go of ${key}, ${value}`} onClick={() => goTo(PAGER, () => go({ held: Object.fromEntries(held.filter(([other]) => other !== key)) }))}>
               {key} {value} <X aria-hidden className="size-3" />
             </Button>
           ))}
-          <Button size="xs" variant="quiet" onClick={() => go({ held: {} })}>Let go of all</Button>
+          <Button size="xs" variant="quiet" onClick={() => goTo(PAGER, () => go({ held: {} }))}>Let go of all</Button>
         </Inline>
       )}
       <ul className={cn('m-0 grid list-none gap-6 p-0', NARROW.has(pattern) && !address.both && 'lg:grid-cols-2 2xl:grid-cols-3')}>
@@ -117,7 +128,8 @@ function AxisSelect({ axis, address, go }: { axis: Axis; address: Address; go: G
     <Select
       size="sm"
       label={axis.key}
-      value={value ?? DRAWN_VALUE}
+      // The rules do not offer every value that can be held without them.
+      value={value !== undefined && axis.values.some((one) => String(one) === value) ? value : DRAWN_VALUE}
       options={[{ value: DRAWN_VALUE, label: `Drawn: ${drawn}` }, ...optionsOf(axis.values)]}
       onValueChange={(next) => go({ held: next === DRAWN_VALUE ? others : { ...others, [axis.key]: next } })}
     />
@@ -191,10 +203,10 @@ function One({ address, seed, go }: { address: Address; seed: number; go: Go }) 
         controlSize="sm"
         actions={<SegmentedControl label="Window" value={address.width} choices={WIDTHS} onValueChange={(next) => go({ width: next as Width })} />}
       >
-        <Button variant="secondary" onClick={() => go({ open: null })}><ArrowLeft aria-hidden className="size-4" /> All drawings</Button>
-        <h2 className="m-0 font-mono text-base">{PATTERNS.find((one) => one.value === address.pattern)!.label} {seed}</h2>
+        <Button variant="secondary" onClick={() => goTo(openId(seed), () => go({ open: null }))}><ArrowLeft aria-hidden className="size-4" /> All drawings</Button>
+        <h2 id={HEADING} tabIndex={-1} className="m-0 font-mono text-base">{PATTERNS.find((one) => one.value === address.pattern)!.label} {seed}</h2>
         <Button square variant="quiet" aria-label="The drawing before" disabled={seed <= 1} onClick={() => go({ open: seed - 1 })}><ChevronLeft aria-hidden className="size-4" /></Button>
-        <Button square variant="quiet" aria-label="The next drawing" onClick={() => go({ open: seed + 1 })}><ChevronRight aria-hidden className="size-4" /></Button>
+        <Button square variant="quiet" aria-label="The next drawing" disabled={seed >= MOST} onClick={() => go({ open: seed + 1 })}><ChevronRight aria-hidden className="size-4" /></Button>
       </Toolbar>
       <Found found={found} />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">

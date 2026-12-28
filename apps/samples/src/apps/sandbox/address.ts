@@ -43,6 +43,8 @@ export interface Address {
 }
 
 const among = <T extends string>(choices: readonly { value: T }[], asked: string | null, usual: T): T => choices.find((one) => one.value === asked)?.value ?? usual;
+/** The last drawing there is an address for. */
+export const MOST = 999_999_999;
 const whole = (text: string | null): number | null => (text !== null && /^\d{1,9}$/.test(text) ? Number(text) : null);
 
 export function readAddress(search: string): Address {
@@ -73,9 +75,10 @@ export function writeAddress(address: Address, search = ''): string {
   const set = (key: string, value: string | false) => (value === false ? query.delete(key) : query.set(key, value));
   const one = address.view === 'component';
   set('view', one && 'component');
-  set('pattern', !one && address.pattern !== 'page' && address.pattern);
-  set('seed', !one && address.seed !== 1 && String(address.seed));
-  set('rules', !one && !address.rules && 'off');
+  // Kept while one component is looked at, to come back to.
+  set('pattern', address.pattern !== 'page' && address.pattern);
+  set('seed', address.seed !== 1 && String(address.seed));
+  set('rules', !address.rules && 'off');
   set('levels', address.both && 'both');
   set('open', !one && address.open !== null && String(address.open));
   set('width', !one && address.open !== null && address.width !== 'wide' && address.width);
@@ -84,7 +87,7 @@ export function writeAddress(address: Address, search = ''): string {
   set('down', one && address.down);
   set('only', address.only && '1');
   query.delete('hold');
-  if (!one) for (const [key, value] of Object.entries(address.held)) query.append('hold', `${key}=${value}`);
+  for (const [key, value] of Object.entries(address.held)) query.append('hold', `${key}=${value}`);
   return query.size > 0 ? `?${query}` : '';
 }
 

@@ -13,12 +13,23 @@ const called = (element: Element) => {
   return text ? `${slot} “${text.length > 24 ? `${text.slice(0, 24)}…` : text}”` : slot;
 };
 
+/** How far something in it is past its left edge. `scrollWidth` counts only what is past the right one. */
+function pastLeft(one: Element): number {
+  const { left } = one.getBoundingClientRect();
+  // One that is not drawn has no width, and is measured at 0.
+  const past = [...one.children].filter((child) => child.clientWidth > 0 && !/absolute|fixed/.test(getComputedStyle(child).position)).map((child) => left - child.getBoundingClientRect().left);
+  return Math.max(0, ...past);
+}
+
+/** How far what is in it goes past its edges. */
+const past = (one: Element) => Math.round(Math.max(one.scrollWidth - one.clientWidth, pastLeft(one)));
+
 /** What has something in it wider than itself, and neither scrolls nor cuts it off. */
 function spills(root: Element): string[] {
-  const out = [root, ...root.querySelectorAll('*')].filter((one) => one.clientWidth > 0 && one.scrollWidth > one.clientWidth + PRESS && getComputedStyle(one).overflowX === 'visible');
+  const out = [root, ...root.querySelectorAll('*')].filter((one) => one.clientWidth > 0 && past(one) > PRESS && getComputedStyle(one).overflowX === 'visible');
   // The innermost ones: what is around them spills only because they do.
   const inner = out.filter((one) => !out.some((other) => other !== one && one.contains(other)));
-  return inner.slice(0, 3).map((one) => `${called(one)} spills over its edge by ${one.scrollWidth - one.clientWidth}px`);
+  return inner.slice(0, 3).map((one) => `${called(one)} spills over its edge by ${past(one)}px`);
 }
 
 function heights(root: Element): string[] {
