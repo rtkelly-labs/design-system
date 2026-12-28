@@ -54,6 +54,8 @@ in [`docs/adr/`](./docs/adr/).
 
 **Every quiet frame is 1px, and small prose is in Barlow.** `StatCard`, `RunTree`, `AlertList`, `ColophonCard`, `TrackCard`, `BarChart`, `IncidentTimeline`, `VerdictBand`, `MetadataGrid`, `ReportDocument`, `ServiceMap`, `TraceViewer`, `LogViewer`, `ToolCall`, `EmptyState`, `NoteBlock`, `ExperimentsView`, `ObservabilityConsole`, `TLDR`, `CodeBlock` and `Prose` tables drew a 2px frame at the default weight; those with a strong drawing keep 2px there. `Card` and `NoteBlock` body text leaves mono, and `Prose` table headers are no longer upper-case or in the accent. Nothing to do unless you compare screenshots; each boxed component is 2px smaller in both directions.
 
+**The dark theme is called Slate.** `LEVELS.midnight.label` is `Slate`, so `DocsHeader`'s theme menu says it too. The id is still `midnight` everywhere. Change a test that looks for "Midnight"; nothing else to do.
+
 **`Pipeline` is new.** Work moving through stages, and where it has stopped. Give it `stages`, each `done`, `running`, `blocked`, `waiting` or `skipped`; a stage can have `steps`, an item with `branches` is a fork, and a stage or a step takes a `detail` and any `content`. `density="compact"` is one line a stage, with the rest in a preview on hover or press. `orientation="horizontal"` runs left to right where there is room, up to seven stops. Nothing to do.
 
 **The focus ring's colour is a setting.** Set `--ds-focus-color` on an element or a container; unset, it is `accent.primary` as before. `ErrorSummary` uses it: a focused summary has one red edge, not a blue ring round a red border. Nothing to do.
