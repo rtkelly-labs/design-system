@@ -448,24 +448,24 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
       {
         id: 'default',
         label: 'The cube',
-        description: 'One cube beside the title, each face a link in its own accent.',
+        description: 'One cube, cropped by the page. Each face is a link, and carries a component from the package.',
         kind: 'default',
       },
       {
         id: 'face',
         label: 'A face pointed at',
-        description: 'The left face has come off the cube.',
+        description: 'The panel on the left face has lifted.',
         kind: 'view',
         drive: async (page) => {
-          await page.getByRole('navigation', { name: 'Places' }).getByRole('link', { name: /Parts/ }).focus();
+          await page.getByRole('navigation', { name: 'Places' }).getByRole('link', { name: 'Components' }).focus();
         },
       },
       {
-        id: 'parts',
-        label: 'Parts',
+        id: 'components',
+        label: 'Components',
         description: 'Six controls that work where they stand.',
         kind: 'view',
-        drive: async (page) => scrollToHeading(page, 'Parts'),
+        drive: async (page) => scrollToHeading(page, 'Components'),
       },
     ],
   },

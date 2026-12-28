@@ -3,6 +3,7 @@ import { Button, cn, CodeBlock, MobileNav, SiteHeader, SiteNav, SiteNavItem } fr
 import { SAMPLES } from '@/samples/registry';
 import { Cube, CubeMark, SIDES } from './Cube';
 import { Parts } from './Parts';
+import { WORKS } from './Works';
 
 const WIDTH = 'max-w-[96rem] px-4 sm:px-8 lg:px-14';
 const NAV = SIDES.map(({ id, title }) => <SiteNavItem key={id} href={`#${id}`}>{title}</SiteNavItem>);
@@ -43,13 +44,17 @@ export default function ThreeSidesPage() {
         className="border-b-2 bg-surface-base [&>[data-slot=site-header-bar]]:max-w-none sm:[&>[data-slot=site-header-bar]]:px-8 lg:[&>[data-slot=site-header-bar]]:px-14"
       />
       <main id="main-content">
-        <div className={cn('grid items-center gap-10 px-4 py-10 sm:px-8 lg:px-14 [--edge:min(46vw,16rem)] lg:min-h-[clamp(36rem,calc(100svh-8rem),54rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:[--edge:clamp(14rem,min(25vw,38svh),27rem)]')}>
-          <div>
-            <h1 className="m-0 font-display text-[clamp(3.5rem,9.6vw,10rem)] leading-[0.92] font-bold tracking-[-0.02em] uppercase">Design System</h1>
-            <p className="mt-6 mb-0 max-w-[24em] text-xl leading-snug">React components for slate and for paper</p>
-            <Button href="#docs" variant="primary" weight="strong" size="lg" className="mt-6">Get started</Button>
+        <div className="relative overflow-hidden lg:h-[clamp(34rem,min(calc(100svh-5.75rem),55vw),64rem)]">
+          <div className="pointer-events-none relative z-10 flex flex-col items-start gap-8 px-4 pt-10 sm:px-8 lg:h-full lg:justify-between lg:px-14 lg:py-12">
+            <h1 className="m-0 font-display text-[clamp(3.5rem,9vw,15rem)] leading-[0.92] font-bold tracking-[-0.02em] uppercase">Design<br />System</h1>
+            <div className="pointer-events-auto">
+              <p className="mt-0 mb-5 text-xl leading-snug text-balance lg:max-xl:max-w-60">React components for slate and for paper</p>
+              <Button href="#docs" variant="primary" weight="strong" size="lg">Get started</Button>
+            </div>
           </div>
-          <Cube className="justify-self-center" />
+          <Cube className="mt-[6vw] ml-4 h-[128vw] [--vw:680px] sm:ml-8 lg:absolute lg:top-0 lg:left-[39.5vw] lg:mt-[-12.5vw] lg:ml-0 lg:h-auto lg:[--vw:1290px]">
+            {WORKS}
+          </Cube>
         </div>
 
         <Side side={0} title="Docs">
@@ -63,11 +68,11 @@ export default function ThreeSidesPage() {
           </ol>
         </Side>
 
-        <Side side={1} title="Parts">
+        <Side side={1} title="Components">
           <Parts />
         </Side>
 
-        <Side side={2} title="Pages">
+        <Side side={2} title="Examples">
           <ul className="m-0 grid list-none gap-x-10 p-0 sm:grid-cols-2 lg:grid-cols-3">
             {SAMPLES.filter(({ slug }) => WHOLE.includes(slug)).map(({ slug, title }) => (
               <li key={slug} className="border-t-2 border-accent-tertiary py-5">

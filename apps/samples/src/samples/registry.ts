@@ -134,7 +134,7 @@ export const SAMPLES: readonly SampleDef[] = [
     slug: 'three-sides',
     group: 'pages',
     title: 'Front page with three sides',
-    lede: 'A documentation front page that is one large cube. Each face is a way in, and the section behind it carries the same mark.',
+    lede: 'A documentation front page on one large cube. Each face is a way in, and carries a component from the package.',
     source: 'local',
   },
   {
