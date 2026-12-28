@@ -62,6 +62,11 @@ async function scrollToHeading(page: Page, name: string | RegExp): Promise<void>
   await target.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
 }
 
+/** The event page keeps the time of its scroll position, so a talk is scrolled to the line its link leads to. */
+async function scrollToTalk(page: Page, hour: number): Promise<void> {
+  await page.locator(`#talk-${hour}`).evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+}
+
 export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
   {
     slug: 'kanban',
@@ -474,25 +479,23 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     paths: [
       {
         id: 'default',
-        label: 'The day as rings',
-        description: 'Nine rings at rest, each open at the hour its talk begins.',
+        label: 'The clock',
+        description: 'A station clock at eight, with nine rings each open at the hour its talk begins.',
         kind: 'default',
       },
       {
         id: 'hour',
-        label: 'An hour chosen',
-        description: 'Every gap turned to three o’clock, with that talk named under the hours.',
+        label: 'Three o’clock',
+        description: 'The hands at three. The first seven rings have come round with the hour hand.',
         kind: 'view',
-        drive: async (page) => {
-          await page.getByRole('link', { name: /^15:00/ }).focus();
-        },
+        drive: async (page) => scrollToTalk(page, 15),
       },
       {
-        id: 'programme',
-        label: 'The programme',
-        description: 'The nine talks in order, each with its own ring.',
+        id: 'last',
+        label: 'The last talk',
+        description: 'Five o’clock, with all nine rings open together.',
         kind: 'view',
-        drive: async (page) => scrollToHeading(page, 'The day'),
+        drive: async (page) => scrollToTalk(page, 17),
       },
     ],
   },

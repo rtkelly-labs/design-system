@@ -2,9 +2,9 @@ import { cn } from '@rtkelly-labs/design-system';
 
 /** The three places, in the order their faces are drawn. On paper the inks are stepped, full on top. */
 export const SIDES = [
-  { id: 'docs', title: 'Docs', lede: 'Install it and read', fill: 'bg-accent-primary', ink: 'fill-accent-primary', words: 'text-content-inverse', rule: 'border-accent-primary' },
-  { id: 'parts', title: 'Parts', lede: 'Each with its props', fill: 'bg-accent-secondary sketch:bg-accent-secondary/55', ink: 'fill-accent-secondary sketch:fill-accent-secondary/55', words: 'midnight:text-content-inverse sketch:text-content-primary', rule: 'border-accent-secondary' },
-  { id: 'pages', title: 'Pages', lede: 'Whole ones to copy', fill: 'bg-accent-tertiary sketch:bg-accent-tertiary/25', ink: 'fill-accent-tertiary sketch:fill-accent-tertiary/25', words: 'midnight:text-content-inverse sketch:text-content-primary', rule: 'border-accent-tertiary' },
+  { id: 'docs', title: 'Docs', fill: 'bg-accent-primary', ink: 'fill-accent-primary', words: 'text-content-inverse', rule: 'border-accent-primary' },
+  { id: 'parts', title: 'Parts', fill: 'bg-accent-secondary sketch:bg-accent-secondary/55', ink: 'fill-accent-secondary sketch:fill-accent-secondary/55', words: 'midnight:text-content-inverse sketch:text-content-primary', rule: 'border-accent-secondary' },
+  { id: 'pages', title: 'Pages', fill: 'bg-accent-tertiary sketch:bg-accent-tertiary/25', ink: 'fill-accent-tertiary sketch:fill-accent-tertiary/25', words: 'midnight:text-content-inverse sketch:text-content-primary', rule: 'border-accent-tertiary' },
 ] as const;
 
 /**
@@ -21,7 +21,7 @@ const HANG = [
 export function Cube({ className }: { className?: string }) {
   return (
     <nav aria-label="Places" className={cn('relative h-[calc(var(--edge)*2)] w-[calc(var(--edge)*1.732)]', className)}>
-      {SIDES.map(({ id, title, lede, fill, words }, side) => (
+      {SIDES.map(({ id, title, fill, words }, side) => (
         <a
           key={id}
           href={`#${id}`}
@@ -34,8 +34,7 @@ export function Cube({ className }: { className?: string }) {
             words,
           )}
         >
-          <span className="font-display text-[calc(var(--edge)*0.27)] leading-[1.08] font-bold tracking-[-0.02em]">{title}</span>
-          <span className="text-[max(0.8125rem,calc(var(--edge)*0.056))] leading-tight font-semibold">{lede}</span>
+          <span className="font-display text-[calc(var(--edge)*0.3)] leading-none font-bold tracking-[-0.02em]">{title}</span>
         </a>
       ))}
     </nav>

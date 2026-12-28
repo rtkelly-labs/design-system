@@ -1,14 +1,14 @@
 /** The three places, each with one accent that it keeps all the way down the page. */
 export const PLACES = [
-  { id: 'docs', title: 'Docs', lede: 'Install it, theme it and read the rules', ink: 'text-accent-primary', fill: 'bg-accent-primary', rule: 'border-accent-primary' },
-  { id: 'components', title: 'Components', lede: 'Each with its props and examples', ink: 'text-accent-secondary', fill: 'bg-accent-secondary', rule: 'border-accent-secondary' },
-  { id: 'examples', title: 'Examples', lede: 'Whole pages to start from', ink: 'text-accent-tertiary', fill: 'bg-accent-tertiary', rule: 'border-accent-tertiary' },
+  { id: 'docs', title: 'Docs', lede: 'Install and theme it', ink: 'text-accent-primary', fill: 'bg-accent-primary', rule: 'border-accent-primary' },
+  { id: 'components', title: 'Components', lede: 'Every one, by use', ink: 'text-accent-secondary', fill: 'bg-accent-secondary', rule: 'border-accent-secondary' },
+  { id: 'examples', title: 'Examples', lede: 'Whole pages', ink: 'text-accent-tertiary', fill: 'bg-accent-tertiary', rule: 'border-accent-tertiary' },
 ] as const;
 
 export const GUIDES = [
-  { group: 'Start', pages: [['Install', 'The package, the stylesheet and the provider'], ['Next.js', 'Set the theme before the first paint'], ['Your first page', 'A header, a table and one button']] },
-  { group: 'Theme', pages: [['Midnight and Sketch', 'What each one is, and how to nest them'], ['Colour by job', 'The roles, and which to ask for'], ['Type', 'Three faces, and when to use each']] },
-  { group: 'Build', pages: [['Rows of controls', 'One height, one gap and one centre line'], ['Emphasis', 'What may be loud, and how often'], ['Keyboard and focus', 'What each control does for you']] },
+  { group: 'Start', pages: ['Install', 'Next.js', 'Your first page'] },
+  { group: 'Theme', pages: ['Midnight and Sketch', 'Colour by job', 'Type'] },
+  { group: 'Build', pages: ['Rows of controls', 'Emphasis', 'Keyboard and focus'] },
 ] as const;
 
 type Exported = keyof typeof import('@rtkelly-labs/design-system');

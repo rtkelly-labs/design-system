@@ -57,11 +57,11 @@ function Opening({ copy }: { copy: boolean }) {
   );
 }
 
-function Heading({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+function Heading({ id, title, children }: { id: string; title: string; children?: ReactNode }) {
   return (
     <div>
       <h2 id={id} className="m-0 max-w-[16em] font-display text-3xl leading-[1.05] font-bold tracking-tight text-balance sm:text-5xl">{title}</h2>
-      <p className="mt-4 mb-0 max-w-[56ch] text-lg leading-relaxed text-content-secondary">{children}</p>
+      {children && <p className="mt-4 mb-0 max-w-[56ch] text-lg leading-relaxed text-content-secondary">{children}</p>}
     </div>
   );
 }
@@ -144,10 +144,7 @@ export default function TwoSurfacesPage() {
 
         <section aria-labelledby="twice">
           <div className={`${WIDTH} py-14 lg:py-20`}>
-            <Heading id="twice" title="Written once, drawn twice">
-              Neither theme is the other one inverted. Each has its own colours, its own edges and its own shadows, and your
-              markup does not change.
-            </Heading>
+            <Heading id="twice" title="Written once, drawn twice" />
           </div>
           <div className="grid border-y-2 border-edge-strong md:grid-cols-2">
             {THEME_LEVELS.map((level) => (
@@ -160,24 +157,20 @@ export default function TwoSurfacesPage() {
 
         <section aria-labelledby="jobs" className={`${WIDTH} py-16 lg:py-24`}>
           <Heading id="jobs" title="Ask for a job, not a colour">
-            A component names what a colour is for, and each surface answers with its own. The number is
-            its contrast with the page. All {auditContrast(LEVELS).length} pairs are measured on every build, and one that is too faint fails it.
+            Contrast is measured on every build, for all {auditContrast(LEVELS).length} pairs.
           </Heading>
           <Jobs />
         </section>
 
         <section aria-labelledby="whole" className="border-t-2 border-edge-strong">
           <div className={`${WIDTH} py-16 lg:py-24`}>
-            <Heading id="whole" title="Start from a whole page">
-              Each of these is built from the components you install, and its source is there to copy.
-            </Heading>
+            <Heading id="whole" title="Start from a whole page" />
             <ul className="m-0 mt-12 grid list-none gap-x-14 p-0 md:grid-cols-2">
-              {WHOLE.map(({ slug, title, lede }) => (
+              {WHOLE.map(({ slug, title }) => (
                 <li key={slug} className="border-t border-edge-default py-6">
                   <h3 className="m-0 text-2xl font-bold">
                     <a href={`/${slug}/`} className="text-content-primary underline decoration-accent-primary decoration-2 underline-offset-4 hover:text-accent-primary">{title}</a>
                   </h3>
-                  <p className="mt-2 mb-0 max-w-[52ch] leading-relaxed text-content-secondary">{lede}</p>
                 </li>
               ))}
             </ul>
@@ -188,7 +181,7 @@ export default function TwoSurfacesPage() {
           <div className={`${WIDTH} grid grid-cols-[minmax(0,1fr)] items-start gap-x-16 gap-y-10 py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:py-24`}>
             <div>
               <Heading id="install-title" title="One package, one stylesheet">
-                It needs React 18 or 19, and Tailwind 4. The theme follows the reader’s system until they choose one.
+                For React 18 or 19, with Tailwind 4.
               </Heading>
               <div className="mt-8"><Button href={DOCS} variant="primary" weight="strong" size="lg">Read the docs</Button></div>
             </div>

@@ -1,30 +1,24 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { settled, STEPS_PER_HOUR, turnRings } from '../src/apps/one-day/dial.ts';
+import { hourAngle, minuteAngle, ringAngle, scrollAt, timeAt } from '../src/apps/one-day/dial.ts';
 
-const HOURS = [9, 10, 11, 0, 1, 2, 3, 4, 5];
-const RESTING = HOURS.map((hour) => hour * STEPS_PER_HOUR);
+const STOPS = [0, 640, 1200, 1790, 2400, 2980, 3500, 4100, 4720, 5300, 5900];
+const TALKS = [9, 10, 11, 12, 13, 14, 15, 16, 17];
 
-function stepsTo(from: readonly number[], goals: readonly number[]) {
-  let at = from;
-  for (let steps = 0; steps <= 24; steps++) {
-    if (settled(at, goals)) return { at, steps };
-    const next = turnRings(at, goals);
-    assert.ok(next.every((step, ring) => Math.abs(step - at[ring]!) <= 1), 'a ring moved more than one step');
-    at = next;
-  }
-  return assert.fail(`the rings never reached ${goals.join()}`);
-}
-
-test('the rings reach every hour on the face, and find their way back', () => {
-  for (let mark = 0; mark < 12; mark++) {
-    const there = stepsTo(RESTING, RESTING.map(() => mark * STEPS_PER_HOUR));
-    stepsTo(there.at, RESTING);
-  }
+test('the clock is on the hour exactly where that hour begins on the page', () => {
+  STOPS.forEach((stop, hour) => assert.equal(timeAt(stop, STOPS), (8 + hour) * 60));
+  assert.equal(timeAt(-50, STOPS), 8 * 60);
+  assert.equal(timeAt(9000, STOPS), 18 * 60);
 });
 
-test('a goal that changes halfway is still reached', () => {
-  let at: readonly number[] = RESTING;
-  for (const mark of [3, 9, 6, 0]) for (let step = 0; step < 4; step++) at = turnRings(at, RESTING.map(() => mark * STEPS_PER_HOUR));
-  stepsTo(at, RESTING);
+test('turning the hands to a time scrolls to where the clock shows it', () => {
+  for (let minutes = 8 * 60; minutes <= 18 * 60; minutes++) assert.equal(timeAt(scrollAt(minutes, STOPS), STOPS), minutes);
+});
+
+test('each ring waits at its own hour, then goes with the hour hand', () => {
+  for (const now of TALKS) {
+    const withHand = TALKS.filter((hour) => ringAngle(hour, now * 60 + 20) === hourAngle(now * 60 + 20));
+    assert.deepEqual(withHand, TALKS.filter((hour) => hour <= now));
+    assert.equal(minuteAngle(now * 60) % 360, 0);
+  }
 });
