@@ -5,17 +5,17 @@ import { Meta } from '@storybook/addon-docs/blocks';
 # The ladder: two Levels, independently authored
 
 A **Level** is one complete set of colour decisions, selected at runtime by a `data-theme`
-attribute. There are two: `midnight` and `sketch`.
+attribute. There are two: `slate` and `sketch`.
 
 ## Neither is named for its polarity, and that is the point
 
-`midnight` has polarity `dark`; `sketch` has `light`. Calling them `dark` and `light` would
+`slate` has polarity `dark`; `sketch` has `light`. Calling them `dark` and `light` would
 have collapsed the Level and its polarity into one thing — and then a third Level would need a
 new vocabulary rather than a new name.
 
-`midnight` names a ground. `sketch` names a surface and a way of drawing on it. Polarity
+`slate` names a ground. `sketch` names a surface and a way of drawing on it. Polarity
 survives as a *declared property of* a Level, which is why `dark:` and `light:` variants still
-mean something alongside `midnight:` and `sketch:`.
+mean something alongside `slate:` and `sketch:`.
 
 ## Neither is derived from the other
 
@@ -32,7 +32,7 @@ the manual review.
 ## Selecting one
 
 ```tsx
-<ThemeProvider defaultLevel="midnight">
+<ThemeProvider defaultLevel="slate">
 ```
 
 `persist` writes the choice to `localStorage`; `followSystem` reads `prefers-color-scheme`.
