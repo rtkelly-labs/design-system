@@ -13,10 +13,8 @@
  * `min-h-[297mm]`, so `ds-report --pdf --strict` fails a sheet that outgrows the paper. Every value is fixed; colours
  * are roles only.
  *
- * After the contents comes the tour: the same chapters as Storybook's `Guides/Tour`, one page of the
- * whole system before the reference. How the system should look, and why, is `DESIGN.md`; the plates
- * only show it. Then the typefaces (compendium.faces.tsx), large and side by side, which is the one
- * thing no component's plate shows.
+ * The sheet after the contents is the typefaces (compendium.faces.tsx), large and side by
+ * side, which is the one thing no component's plate shows.
  *
  * Coverage (every public component has a plate, an exemption or a backlog entry; every part is
  * exercised in its parent's plate) is compendium.test.ts's job, not this file's.
@@ -28,8 +26,6 @@ import { ThemeProvider, type ThemeLevel } from '@rtkelly-labs/design-system';
 import { RUNGS, blockKey, blocksOf, orderedPlates, type Block, type PlateSpec } from './compendium.registry';
 import { FRONT_SHEETS, FULL, paginate } from './compendium.layout';
 import { FaceSpecimen } from './compendium.faces';
-import { TOUR_SHEETS } from './compendium.tour';
-import { CHAPTERS, TourChapter, type ChapterId } from '../../design-system/src/stories/tour';
 
 /** Display only: `data-state` keeps the story export name, or the id, verbatim. */
 const words = (id: string) => id.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/-/g, ' ');
@@ -67,9 +63,8 @@ function PageBox() {
 const PLATES = orderedPlates();
 const PAGING = paginate(blocksOf(PLATES));
 const PAGES = PAGING.total;
-/** The tour follows the contents, and the typefaces the tour. */
-const TOUR_FROM = 2;
-const FACES_SHEET = FRONT_SHEETS;
+/** The typefaces follow the contents. */
+const FACES_SHEET = 2;
 const INDEX_FROM = PAGES - PAGING.index.length + 1;
 /** "12", or "12–13" for a plate whose two rungs are on different sheets. */
 const pagesOf = (block: Block) => [...new Set(RUNGS.map((r) => PAGING.pageOf.get(blockKey(block.plate, r))))].join('–');
@@ -148,12 +143,6 @@ function Plate({ block }: { block: Block }) {
   return <div data-plate={plate.component} data-block={block.key} data-group={plate.group} data-height={block.height} id={block.rungs[0] === RUNGS[0] ? `plate-${plate.component}` : undefined} className="break-inside-avoid" style={{ zoom: PLATE_ZOOM }} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-/** A tour chapter, as its own React root for the reason a plate is one. */
-function Chapter({ id }: { id: ChapterId }) {
-  const html = renderToStaticMarkup(<TourChapter chapter={CHAPTERS.find((c) => c.id === id)!} />, { identifierPrefix: `tour-${id}` });
-  return <div data-chapter={id} className="break-inside-avoid" style={{ zoom: PLATE_ZOOM }} dangerouslySetInnerHTML={{ __html: html }} />;
-}
-
 export default function Compendium() {
   return (
     <main className="w-full bg-surface-base font-sans text-content-primary">
@@ -161,15 +150,11 @@ export default function Compendium() {
       <Sheet n={1} head="Contents">
         <div className="flex flex-col gap-3">
           <h1 className="m-0 font-display text-[3rem] font-bold uppercase leading-[0.9] tracking-[-0.02em]">Compendium</h1>
-          <p className="m-0 font-sans text-sm leading-snug text-content-secondary">
-            The whole system seen once, then every component drawn from its own stories, most in both themes, grouped by what it is for. To find one by name, turn to the index on page {INDEX_FROM}.
+          <p className="m-0 max-w-[40rem] font-sans text-sm leading-snug text-content-secondary">
+            Every component in the design system, drawn from its own stories, most of them in both themes. The components are grouped by what they are for. To find one by name, turn to the index on page {INDEX_FROM}.
           </p>
         </div>
         <nav aria-label="Contents" className="flex flex-1 flex-col justify-between">
-          <a href={`#page-${TOUR_FROM}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pb-1 pt-1">
-            <span className="font-display text-base font-bold leading-tight">Tour</span>
-            <span className="font-display text-base font-bold leading-tight tabular-nums">{TOUR_FROM}</span>
-          </a>
           <a href={`#page-${FACES_SHEET}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pb-1 pt-1">
             <span className="font-display text-base font-bold leading-tight">Typefaces</span>
             <span className="font-display text-base font-bold leading-tight tabular-nums">{FACES_SHEET}</span>
@@ -187,13 +172,6 @@ export default function Compendium() {
           </a>
         </nav>
       </Sheet>
-      {TOUR_SHEETS.map((ids, i) => (
-        <Sheet key={`tour-${i}`} n={TOUR_FROM + i} head="Tour">
-          {ids.map((id) => (
-            <Chapter key={id} id={id} />
-          ))}
-        </Sheet>
-      ))}
       <div id="faces">
         <Sheet n={FACES_SHEET} head="Typefaces">
           <FaceSpecimen />
