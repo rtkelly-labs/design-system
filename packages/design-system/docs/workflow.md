@@ -39,7 +39,7 @@ The rules in `AGENTS.md` § *Conventions*, with the reasoning and the incidents 
    **Smoke, then the rest.** `ci.yml` on a pull request is the smoke suite: every
    job, with the narrow-viewport a11y scan cut to the `MOBILE_CASES` components.
    Labelling the PR **`ready-to-merge`** runs `regression.yml`, which makes the
-   scans that cut left out and waits for the PR evidence, on that push and every later one
+   scans that cut left out, prints the reports and waits for the PR evidence, on that push and every later one
    while the label stays. Both are required on one commit, so together they are
    what `main` runs. **Anything else cut from the smoke suite has to be added to
    `regression.yml`**, or nothing runs it before the merge. It reports as the
