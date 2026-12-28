@@ -33,6 +33,7 @@ export const installation: ArticleDef = {
     { id: 'stylesheet', title: 'Import the stylesheet', depth: 2 },
     { id: 'provider', title: 'Mount the provider', depth: 2 },
     { id: 'flash', title: 'Prevent the theme flash', depth: 2 },
+    { id: 'accessibility', title: 'Offer the accessibility settings', depth: 2 },
     { id: 'nextjs', title: 'Next.js App Router', depth: 2 },
     { id: 'client-boundary', title: 'The client boundary', depth: 3 },
     { id: 'router-links', title: 'Router links', depth: 3 },

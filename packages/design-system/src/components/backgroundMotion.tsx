@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 
 import { openShow, type Playing } from '../lib/backgrounds/connectStage';
 import type { Show } from '../lib/backgrounds/stage';
+import { prefersReducedMotion, watchReducedMotion } from '../lib/reducedMotion';
 import { THEME_ATTRIBUTE } from './themeInitScript';
 
 interface MotionProps {
@@ -53,7 +54,6 @@ export function GeneratedBackgroundMotion({ show, paused }: MotionProps) {
     if (!box || !root || typeof ResizeObserver === 'undefined' || typeof IntersectionObserver === 'undefined') {
       return undefined;
     }
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     let onScreen = false;
     /** Bumped on every stop, so a show that finishes opening after one is closed again. */
     let turn = 0;
@@ -116,7 +116,7 @@ export function GeneratedBackgroundMotion({ show, paused }: MotionProps) {
 
     /** Brings the stage up to date with everything that can change while it plays. */
     const sync = (): void => {
-      if (still.matches) {
+      if (prefersReducedMotion()) {
         stop();
         return;
       }
@@ -150,12 +150,12 @@ export function GeneratedBackgroundMotion({ show, paused }: MotionProps) {
     seen.observe(root);
     resized.observe(box);
     themed.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: [THEME_ATTRIBUTE] });
-    still.addEventListener('change', sync);
+    const unwatch = watchReducedMotion(sync);
     return () => {
       seen.disconnect();
       resized.disconnect();
       themed.disconnect();
-      still.removeEventListener('change', sync);
+      unwatch();
       stop();
       bridge.sync = () => {};
     };

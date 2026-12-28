@@ -32,7 +32,7 @@ export interface TerminalOutputProps extends React.HTMLAttributes<HTMLDivElement
 
 const terminalOutput = recipe({
   slots: {
-    root: 'overflow-x-auto font-mono text-sm',
+    root: 'overflow-x-auto bg-code-ground p-4 font-mono text-sm',
     lines: 'm-0 flex flex-col gap-0.5 leading-relaxed',
     line: 'grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-2',
     prompt: 'text-center text-accent-primary select-none',
