@@ -105,11 +105,11 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.5162,
-          0.2836,
-          294.89
+          0.4599,
+          0.2203,
+          305.68
         ],
-        "hex": "#7d00f4"
+        "hex": "#7719b6"
       },
       "$description": "Added by this work — no canonical violet existed. Fills ANSI magenta-adjacent space."
     },
@@ -135,7 +135,7 @@
         ],
         "hex": "#b4006c"
       },
-      "$description": "Brand. Emphasis, and the neon-terminal signature."
+      "$description": "Brand. Emphasis."
     },
     "bright": {
       "$description": "The `bright` half of each Hue. ANSI's upper eight.",
@@ -511,7 +511,7 @@
   },
   "statusGround": {
     "$type": "color",
-    "$description": "The fill a warning or danger mark is drawn on. Status as a ground, not an ink (ADR 0010).",
+    "$description": "The fill a warning or danger mark is drawn on. Status as a ground, not an ink (DESIGN.md §6).",
     "warning": {
       "$value": {
         "colorSpace": "oklch",
@@ -565,19 +565,19 @@
     "$type": "color",
     "$description": "Source code, by what each token is. Aliased onto Hues by the declared `syntaxHue` map; independent of the accents and intents.",
     "keyword": {
-      "$value": "{palette.bright.violet}"
+      "$value": "{palette.violet}"
     },
     "string": {
       "$value": "{palette.green}"
     },
     "constant": {
-      "$value": "{palette.magenta}"
+      "$value": "{palette.orange}"
     },
     "function": {
       "$value": "{palette.blue}"
     },
     "type": {
-      "$value": "{palette.cyan}"
+      "$value": "{palette.pink}"
     },
     "comment": {
       "$value": {

@@ -219,9 +219,10 @@ red run.
   way rule 9 asks — so a red run keeps what it got. Every evidence step is
   `continue-on-error`.
 - `manifest-fragment-*` (one day) and `verdict-key-*` are plumbing, not evidence.
-- A run of the full regression (`regression.yml` calls `ci.yml`) uploads under the
-  same names in its own run, so one sha can list two artifacts of a name. Take the
-  newest, or read `mode` (`smoke` or `full`) in each run's manifest.
+- A re-run uploads under the same names in its own run, so one sha can list two
+  artifacts of a name. Take the newest. `mode` in a manifest is `smoke` on a pull
+  request and `full` elsewhere. `regression.yml` uploads only a failure's report,
+  `evidence-playwright-report-narrow-<sha>`, and writes no manifest.
 
 ### Two tiers: ephemeral and durable
 
