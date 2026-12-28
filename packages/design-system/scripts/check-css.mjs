@@ -37,7 +37,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
  * `theme.css` is generated and is variables-only by construction, so it is not
  * scanned at all — `pnpm tokens:check` already guarantees its shape.
  */
-const FILES = ['src/styles.css', 'src/prose.css'];
+const FILES = ['src/styles.css', 'src/prose.css', 'src/mermaid.css'];
 
 /**
  * Class names this repo styles but does not render. Markdown pipelines emit
@@ -54,6 +54,8 @@ const THIRD_PARTY = [
   'remark-code-title',
   'task-list-item',
   'sb-show-main',
+  // The root of a diagram drawn by @rtkelly-labs/mermaid-toolkit.
+  'pele',
 ];
 
 /** Counts as of the commit that introduced this rule. */

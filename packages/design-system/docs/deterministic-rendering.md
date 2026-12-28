@@ -139,6 +139,31 @@ await document.fonts.ready;
 await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' });
 ```
 
+## Video and social images
+
+The three switches make one frame repeatable. Two more rules make a set of them a clip.
+
+**Everything that moves comes from the frame number.** Components take the state to show as a prop: `at` on
+`GeneratedBackground`, `runs` on `Terminal`, the points so far on `TimeSeriesChart`. Work each out from the frame. Do not
+use `GeneratedBackground` with `animated`: it plays by the clock on a worker, and two renders of it share no frame.
+
+**Lay out at reading size and let the renderer enlarge it.** The type is sized for reading, so a frame laid out at
+1920×1080 has 13px labels in it. Lay it out smaller and raise the device scale:
+
+| For | Lay out at | Scale | File |
+|---|---|---|---|
+| Video, 16:9 | 960×540 | 2 | 1920×1080 |
+| Story, 9:16 | 360×640 | 3 | 1080×1920 |
+| Feed, 4:5 | 360×450 | 3 | 1080×1350 |
+| Square | 360×360 | 3 | 1080×1080 |
+| Link preview | 600×315 | 2 | 1200×630 |
+
+In Remotion that is a 960×540 composition rendered with `--scale=2`. In Playwright it is `deviceScaleFactor`. The feed
+sizes are a phone's own width, so type is as large in the feed as it was on the page.
+
+[`apps/samples`](../../../apps/samples/README.md#graphics-and-video) is the worked example: its
+`posts` script saves stills and clips this way, and fails when a post runs out of its frame.
+
 ## What this is not
 
 - **Not a promise about pixels across platforms.** Font rasterisation and sub-pixel antialiasing

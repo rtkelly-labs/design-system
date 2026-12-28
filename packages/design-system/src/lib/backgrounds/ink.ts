@@ -40,13 +40,16 @@ export const quieten = (alpha: number, ceiling: number): number =>
 
 const percent = (v: number): string => `${Math.round(v * 1000) / 10}%`;
 
-const mix = (a: string, b: string, amount: number): string => `color-mix(in oklab, ${a}, ${b} ${percent(amount)})`;
+/** Mixes two colours, `amount` of the way from the first to the second. */
+export type Mix = (a: string, b: string, amount: number) => string;
 
-export function rampColour(roles: InkRoles, tone: number): string {
+const mixInCss: Mix = (a, b, amount) => `color-mix(in oklab, ${a}, ${b} ${percent(amount)})`;
+
+export function rampColour(roles: InkRoles, tone: number, mix: Mix = mixInCss): string {
   if (roles.from === roles.to || tone === 0) return roles.from;
   return tone === 1 ? roles.to : mix(roles.from, roles.to, tone);
 }
 
-export function faceColour(roles: InkRoles, tone: number, tint: number): string {
-  return tint === 0 ? roles.ground : mix(roles.ground, rampColour(roles, tone), tint);
+export function faceColour(roles: InkRoles, tone: number, tint: number, mix: Mix = mixInCss): string {
+  return tint === 0 ? roles.ground : mix(roles.ground, rampColour(roles, tone, mix), tint);
 }

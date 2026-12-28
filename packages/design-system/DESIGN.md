@@ -326,8 +326,8 @@ whole frames because a fractional frame lands a render mid-transition. See
 **The contrast floor is Medium-keyed too**, which is the part most easily got wrong: colour
 values do not vary by Medium, but the floors they must clear do. `pnpm check:contrast` defaults
 to the web floors; `--medium=video` and `--medium=graphic` enforce the stricter 7:1 frame floors
-and report **58 of 386 pairs below minimum**. That is deliberate, not a regression — no video or
-graphic artifact is emitted yet, and only the `web` run gates CI. If palette values ever move,
+and report **58 of 386 pairs below minimum**. That is deliberate, not a regression: what is
+drawn for video and graphics today is laid out on the web Medium and enlarged, so only the `web` run gates CI. If palette values ever move,
 those 58 are the number that moves first.
 
 ## 8. Motion

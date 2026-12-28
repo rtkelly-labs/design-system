@@ -23,6 +23,10 @@ estate rather than like a different company made them.
 > - **The ladder is two rungs, not four.** #123 collapsed it to `slate` + `sketch`,
 >   so "all four rungs" in §5 now means both.
 >
+> - **§6, `transform: scale(1.5)` — superseded.** Lay out at 960×540 and render with `--scale=2`: see
+>   [`deterministic-rendering.md`](./deterministic-rendering.md#video-and-social-images). A transform also made the
+>   charts measure themselves wrong, which is fixed.
+>
 > **#71 — nothing documents deterministic rendering (§2, §3, §4) — is still open**, and
 > is the live half of this document.
 

@@ -28,6 +28,15 @@ describe('GeneratedBackground', () => {
     expect(Number(style.getPropertyValue('--background-light'))).toBeCloseTo(light / 2);
   });
 
+  it('draws the moment it is asked for, and the same one every time', () => {
+    const at = (moment?: number) => renderToStaticMarkup(<GeneratedBackground background={hexGridBackground} at={moment} />);
+    expect(at(0.25)).toBe(at(0.25));
+    expect(at(0.25)).not.toBe(at(0));
+    expect(at(1)).toBe(at(0));
+    expect(at(1.25)).toBe(at(0.25));
+    expect(at()).toBe(at(0));
+  });
+
   it('never goes past full strength', () => {
     const { container } = render(<GeneratedBackground background={dotGridBackground} use="art" brightness={4} />);
     expect((container.firstElementChild as HTMLElement).style.getPropertyValue('--background-dark')).toBe('1');

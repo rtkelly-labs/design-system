@@ -25,7 +25,9 @@ describe('useMeasuredWidth', () => {
       disconnect() {}
     });
     let width = 812.6;
-    const spy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(() => ({ width }) as DOMRect);
+    const spy = vi.spyOn(window, 'getComputedStyle').mockImplementation(() => ({ width: `${width}px` }) as CSSStyleDeclaration);
+    // What a parent's `transform: scale(2)` does to the box on screen, which is not the box to draw in.
+    const onScreen = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(() => ({ width: width * 2 }) as DOMRect);
     const widths: number[] = [];
     render(<Probe onRender={(next) => widths.push(next)} />);
     // The layout effect measured synchronously inside render(): no timer had to run.
@@ -33,6 +35,11 @@ describe('useMeasuredWidth', () => {
     width = 400;
     act(() => report());
     expect(widths.at(-1)).toBe(400);
+    // Hidden: the style still says 400px, and there is no box.
+    onScreen.mockImplementation(() => ({ width: 0 }) as DOMRect);
+    act(() => report());
+    expect(widths.at(-1)).toBe(640);
     spy.mockRestore();
+    onScreen.mockRestore();
   });
 });

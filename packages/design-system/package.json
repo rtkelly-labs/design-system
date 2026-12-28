@@ -13,6 +13,7 @@
     "./styles.css": "./dist/styles.css",
     "./theme.css": "./dist/theme.css",
     "./prose.css": "./dist/prose.css",
+    "./mermaid.css": "./dist/mermaid.css",
     "./tokens/slate.tokens.json": "./tokens/palette.slate.tokens.json",
     "./tokens/sketch.tokens.json": "./tokens/palette.sketch.tokens.json",
     "./terminal/slate.itermcolors": "./terminal/rtk-slate.itermcolors",

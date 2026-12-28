@@ -4,7 +4,7 @@
  */
 
 import { TAU } from './kit';
-import { ALPHA_STEPS, TONE_STEPS, type InkRoles, faceColour, quieten, rampColour, step } from './ink';
+import { ALPHA_STEPS, TONE_STEPS, type InkRoles, type Mix, faceColour, quieten, rampColour, step } from './ink';
 import type { Background, Pen, SceneOptions, Trace } from './types';
 
 /** A tenth of a frame unit is under a device pixel at any size a background is shown. */
@@ -64,7 +64,7 @@ class SvgPen implements Pen {
   private style = '';
   private path = new PathData();
 
-  constructor(private readonly roles: InkRoles) {}
+  constructor(private readonly roles: InkRoles, private readonly mix?: Mix) {}
 
   private strength(alpha: number): number {
     return Math.round(step(quieten(alpha, this.roles.ceiling), ALPHA_STEPS) * 1000) / 1000;
@@ -84,18 +84,18 @@ class SvgPen implements Pen {
   }
 
   stroke(tone: number, alpha: number, width: number, cap: 'butt' | 'round' = 'butt'): Trace {
-    const colour = rampColour(this.roles, step(tone, TONE_STEPS));
+    const colour = rampColour(this.roles, step(tone, TONE_STEPS), this.mix);
     return this.open(
       `fill="none" stroke="${colour}" stroke-opacity="${this.strength(alpha)}" stroke-width="${n(width)}"${cap === 'round' ? ' stroke-linecap="round"' : ''}`,
     );
   }
 
   fill(tone: number, alpha: number): Trace {
-    return this.open(`fill="${rampColour(this.roles, step(tone, TONE_STEPS))}" fill-opacity="${this.strength(alpha)}"`);
+    return this.open(`fill="${rampColour(this.roles, step(tone, TONE_STEPS), this.mix)}" fill-opacity="${this.strength(alpha)}"`);
   }
 
   face(tone: number, tint: number): Trace {
-    return this.open(`fill="${faceColour(this.roles, step(tone, TONE_STEPS), this.strength(tint))}"`);
+    return this.open(`fill="${faceColour(this.roles, step(tone, TONE_STEPS), this.strength(tint), this.mix)}"`);
   }
 
   finish(): string {
@@ -105,8 +105,8 @@ class SvgPen implements Pen {
 }
 
 /** The marks of one frame, as the inside of an `<svg>`. */
-export function svgMarks(background: Background, options: SceneOptions, roles: InkRoles, t = 0): string {
-  const pen = new SvgPen(roles);
+export function svgMarks(background: Background, options: SceneOptions, roles: InkRoles, t = 0, mix?: Mix): string {
+  const pen = new SvgPen(roles, mix);
   background.draw(pen, background.sample(options), t, options);
   return pen.finish();
 }

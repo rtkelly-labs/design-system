@@ -1,0 +1,40 @@
+/*
+ * Mermaid diagrams in the system's colours.
+ *
+ *   @import "@rtkelly-labs/design-system/theme.css";
+ *   @import "@rtkelly-labs/design-system/mermaid.css";
+ *
+ * For diagrams drawn to SVG ahead of time by `@rtkelly-labs/mermaid-toolkit`,
+ * or by Pele, which it uses. Their SVG names no colours: it reads the
+ * properties below, so one drawing follows the theme with no redrawing. It
+ * needs neither Tailwind nor React. Mermaid's own library, the one that draws
+ * in the reader's browser, does not read these.
+ *
+ * Roles for the drawing, and hues for a series, whose slices have to be told
+ * apart and mean nothing more than that. The order keeps neighbours far apart
+ * on the wheel, and leaves red until last, because red reads as wrong.
+ */
+.pele {
+  --pele-bg: var(--ds-surface-base);
+  --pele-fg: var(--ds-text-primary);
+  --pele-muted: var(--ds-text-muted);
+  --pele-line: var(--ds-text-muted);
+  --pele-surface: var(--ds-surface-raised);
+  --pele-surface-alt: var(--ds-surface-sunken);
+  --pele-border: var(--ds-border-strong);
+  --pele-accent: var(--ds-accent-primary);
+  --pele-radius: var(--ds-radius-none);
+  --pele-font: var(--ds-font-body);
+  --pele-font-mono: var(--ds-font-mono);
+  --pele-title-weight: 700;
+  --pele-heading-weight: 700;
+  --pele-header-weight: 700;
+  --pele-series-1: var(--ds-palette-blue);
+  --pele-series-2: var(--ds-palette-orange);
+  --pele-series-3: var(--ds-palette-violet);
+  --pele-series-4: var(--ds-palette-green);
+  --pele-series-5: var(--ds-palette-pink);
+  --pele-series-6: var(--ds-palette-teal);
+  --pele-series-7: var(--ds-palette-yellow);
+  --pele-series-8: var(--ds-palette-red);
+}

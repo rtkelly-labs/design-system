@@ -71,7 +71,7 @@ describe('published package shape', () => {
    * error. `check:deps` covers that from the dependency side; this covers the
    * map itself.
    */
-  it.each(['./styles.css', './theme.css', './prose.css'])('exports %s', (subpath) => {
+  it.each(['./styles.css', './theme.css', './prose.css', './mermaid.css'])('exports %s', (subpath) => {
     expect(pkg.exports[subpath]).toBeDefined();
   });
 });

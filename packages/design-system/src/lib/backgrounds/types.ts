@@ -124,3 +124,6 @@ export function sceneOptions(background: Background, overrides: Partial<SceneOpt
     originY: overrides.originY ?? 0.5,
   };
 }
+
+/** Any number as a moment of the loop, from 0 up to 1. A generator closes only on that range. */
+export const loopMoment = (at: number): number => ((at % 1) + 1) % 1;

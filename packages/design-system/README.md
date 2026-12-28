@@ -16,9 +16,10 @@ video composition, not a graphic generator, not an editor theme.
 |---|---|---|
 | **Websites** | Tailwind v4 tokens via generated `theme.css` | ships today |
 | **Design tokens** | `tokens/palette.<level>.tokens.json`, DTCG 2025.10, OKLCH | ships today |
-| **Developer themes** | VS Code · Zed · Shiki · Neovim · JetBrains, and a terminal's 16 ANSI slots | designed, blocked on a hue vocabulary |
-| **Graphics** | generated diagrams, charts, ASCII-art panels | forked in the consumer — to be reclaimed |
-| **Video** | Remotion frames at 1080p, where a 16px web type scale is wrong | groundwork only |
+| **Terminals** | `terminal/<level>.*`: iTerm2, Windows Terminal, Alacritty, Ghostty | ships today |
+| **Graphics** | 40 generated backgrounds, in a page or as an SVG file (`backgroundSvg`); Mermaid diagrams (`mermaid.css`); social posts from real components ([`apps/samples`](../../apps/samples/README.md#graphics-and-video)) | ships today |
+| **Video** | the same components, asked for one frame at a time ([how](./docs/deterministic-rendering.md#video-and-social-images)) | ships today, as a recipe: this package renders no files |
+| **Editor themes** | VS Code · Zed · Shiki · Neovim · JetBrains | designed, not built |
 
 Two decisions carry this, and they are worth reading before changing anything about colour:
 

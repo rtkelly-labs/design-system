@@ -260,6 +260,8 @@ export * from './components/experiments/DesignSandbox';
 export * from './components/GeneratedBackground';
 export { BACKGROUNDS } from './lib/backgrounds/registry';
 export type { FluidOptions } from './lib/backgrounds/fluid';
+export { backgroundSvg } from './lib/backgrounds/svgFile';
+export type { BackgroundSvgOptions } from './lib/backgrounds/svgFile';
 export { BACKGROUND_FAMILIES, defineBackground, sceneOptions } from './lib/backgrounds/types';
 export type {
   Background,

@@ -33,9 +33,13 @@ describe('summariseIncident', () => {
 
 describe('IncidentTimeline', () => {
   it.each([[360, 2], [500, 5], [600, 5]])('uses %ipx of summary space for %i columns on desktop', (width, columns) => {
-    const measure = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    const box = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 1, 1));
+    const styleOf = window.getComputedStyle.bind(window);
+    const measure = vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+      const style = styleOf(element, pseudo);
       // The box inside the probe is always the full 500px.
-      return new DOMRect(0, 0, this.parentElement?.getAttribute('aria-hidden') === 'true' ? 500 : width, 100);
+      Object.defineProperty(style, 'width', { value: `${element.parentElement?.getAttribute('aria-hidden') === 'true' ? 500 : width}px`, configurable: true });
+      return style;
     });
     try {
       const ref = createRef<HTMLDivElement>();
@@ -45,6 +49,7 @@ describe('IncidentTimeline', () => {
       expect(summary.className).toContain(`sm:grid-cols-${columns}`);
     } finally {
       measure.mockRestore();
+      box.mockRestore();
     }
   });
 

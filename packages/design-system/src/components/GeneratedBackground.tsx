@@ -3,7 +3,7 @@ import { type CSSProperties, forwardRef, type HTMLAttributes } from 'react';
 import { FLUID, type FluidOptions } from '../lib/backgrounds/fluid';
 import { backdropCeiling } from '../lib/backgrounds/legibility';
 import { stillMarks } from '../lib/backgrounds/still';
-import { type Background, type SceneOptions, sceneOptions } from '../lib/backgrounds/types';
+import { type Background, loopMoment, type SceneOptions, sceneOptions } from '../lib/backgrounds/types';
 import { cn } from '../lib/recipe';
 import { type AccentToken, accentVar, type Surface, surfaceVar, textVar } from '../lib/theme';
 import { GeneratedBackgroundMotion } from './backgroundMotion';
@@ -30,6 +30,14 @@ export interface GeneratedBackgroundProps extends Omit<HTMLAttributes<HTMLDivEle
    * for light, set by how strong its marks are and how much of the frame they cover.
    */
   brightness?: number;
+  /**
+   * Which moment of the loop the drawing in the page shows, 0 to 1 (default 0). It is where the loop
+   * starts again, so 1 is the same picture as 0.
+   *
+   * For a video or a capture, pass the frame: `at={frame / framesInLoop}`. The same `at` is always the
+   * same drawing. `animated` plays by the clock instead and cannot be captured frame by frame.
+   */
+  at?: number;
   /** Play the loop. Without it the background is a still that needs no script. */
   animated?: boolean;
   /**
@@ -68,6 +76,7 @@ export const GeneratedBackground = forwardRef<HTMLDivElement, GeneratedBackgroun
     ground = 'base',
     use = 'backdrop',
     brightness = 1,
+    at = 0,
     animated = false,
     fluid = false,
     paused = false,
@@ -109,7 +118,7 @@ export const GeneratedBackground = forwardRef<HTMLDivElement, GeneratedBackgroun
         viewBox={`0 0 ${options.width} ${options.height}`}
         preserveAspectRatio="xMidYMid slice"
         className="absolute inset-0 size-full group-data-live/background:invisible"
-        dangerouslySetInnerHTML={{ __html: stillMarks(background, options, roles) }}
+        dangerouslySetInnerHTML={{ __html: stillMarks(background, options, roles, loopMoment(at)) }}
       />
       {animated || fluid ? (
         <GeneratedBackgroundMotion

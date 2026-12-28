@@ -11,6 +11,13 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**Graphics and video are supported surfaces.** Three additions, and nothing to do for a page that uses none of them:
+- `GeneratedBackground` takes `at`, a moment of its loop from 0 to 1. The same `at` is always the same drawing, so a video or a capture can ask for each frame: `at={frame / framesInLoop}`.
+- `backgroundSvg(background, { level, accent, at, scene })` gives a background as the text of an SVG file, with its colours written in. It opens anywhere, and needs no browser.
+- `mermaid.css` colours diagrams that `@rtkelly-labs/mermaid-toolkit` draws, on both Levels. Import it after `theme.css`, and delete your own `--pele-*` values.
+
+**A chart keeps its size in a scaled frame.** `TimeSeriesChart`, `LatencyHistogram` and `LatencyHeatmap` measured the box after a parent's CSS `transform`, so in a frame scaled up for a video or a preview they came out too small.
+
 **`sketch`'s greys are blue-grey, not brown.** `text.muted`, `border.default`, `border.subtle`, `accent.quiet` and `syntax.comment` change, at about the same lightness. The paper, the ink and the pen colours do not. Nothing to do unless you copied a value: `#5c5546` is `#4b5767`, `#8f8672` is `#778495`, `#c8c3b4` is `#bdc4cc` and `#6a6252` is `#576475`.
 
 **The dark theme is called Slate, and its id is `slate`.** It was `midnight`, and nothing answers to that name now. What to do:

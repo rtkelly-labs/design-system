@@ -85,5 +85,7 @@ late, and 57% when the same drawings were handed to `innerHTML`.
 - A bundler has to follow `new Worker(new URL(…, import.meta.url))`. Vite, webpack 5 and Turbopack do.
 - The same SVG on every machine is tested between Node and Chromium, which share an engine. Another engine may round the
   last digit of a sine differently, which could move a point by a tenth of a unit.
+- A frame of a video is the SVG at a moment: `at` on `GeneratedBackground`, or `backgroundSvg` for a file with its colours
+  written in, mixed as CSS mixes them. The canvas plays by the clock, so it is never captured frame by frame.
 - After changing how one looks, run `pnpm backgrounds:calibrate`. It needs a browser, so CI does not check it.
 - The review of each one is in [`generated-backgrounds.md`](../generated-backgrounds.md).
