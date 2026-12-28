@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import manifest from '../../package.json';
+import manifest from '../../package.json' with { type: 'json' };
 import { PACKAGE, readPackageInfo } from './packageInfo';
 
 describe('readPackageInfo', () => {
