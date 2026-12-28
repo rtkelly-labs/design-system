@@ -283,7 +283,7 @@ function IndexShellPlate({ open = false }: { open?: boolean }) {
       groups={IndexShellStories.Default.args?.groups ?? []}
       activeId="orders"
       open={open}
-      settings={[{ label: 'Theme', value: 'sketch', choices: [{ value: 'midnight', label: 'Midnight' }, { value: 'sketch', label: 'Sketch' }], onValueChange: () => {} }]}
+      settings={[{ label: 'Theme', value: 'sketch', choices: [{ value: 'midnight', label: 'Slate' }, { value: 'sketch', label: 'Sketch' }], onValueChange: () => {} }]}
       facts={[{ label: 'Signed in', value: 'Ada' }]}
       // A closed shell prints its page alone; the plate is of the shell, so it keeps what the screen shows.
       className={open ? 'h-80' : 'h-36 print:h-36 print:overflow-hidden print:[&>[data-slot=index-shell-corner]]:flex! print:[&_[data-slot=shell-page-header]]:pl-18'}
