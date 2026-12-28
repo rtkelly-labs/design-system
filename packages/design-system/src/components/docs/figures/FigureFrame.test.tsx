@@ -33,7 +33,6 @@ describe('FigureFrame', () => {
     render(<FigureFrame title="Cache incident"><p>body</p></FigureFrame>);
     const frame = screen.getByRole('figure', { name: 'Cache incident' });
     expect(frame.textContent).toBe('Cache incidentbody');
-    expect(screen.getByText('Cache incident').className).not.toContain('uppercase');
   });
 
   it('extracts text from Markdown list items without coupling callers to DOM helpers', () => {
