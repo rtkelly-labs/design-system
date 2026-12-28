@@ -38,7 +38,7 @@ import {
   useToast,
 } from '@rtkelly-labs/design-system';
 import type { AccentToken, TableDensity } from '@rtkelly-labs/design-system';
-import { useLinkedItem } from '../../samples/useLinkedItem';
+import { reveal, useLinkedItem } from '../../samples/useLinkedItem';
 import { TASKS } from '../kanban/data';
 import {
   ISSUES,
@@ -287,7 +287,8 @@ export default function InboxApp() {
     clearFilters();
     setCursor(id);
     setOpenId(id);
-    document.getElementById(`inbox-row-${id}`)?.scrollIntoView({ block: 'center' });
+    const row = document.getElementById(`inbox-row-${id}`);
+    if (row) reveal(row);
   });
 
   const detail = open ? (

@@ -33,7 +33,7 @@ import {
   TabsTab,
 } from '@rtkelly-labs/design-system';
 import { flushSync } from 'react-dom';
-import { useLinkedItem } from '../../samples/useLinkedItem';
+import { reveal, useLinkedItem } from '../../samples/useLinkedItem';
 import {
   CALENDARS,
   MIN_DAY,
@@ -792,7 +792,7 @@ export default function CalendarApp() {
     });
     const block = root.current?.querySelector<HTMLElement>(`[data-event="${id}"]`);
     if (!block) return;
-    block.scrollIntoView({ block: 'center' });
+    reveal(block);
     if (block.getAttribute('aria-expanded') !== 'true') block.click();
   });
   const openDay = (d: number) => { setAnchor(d); setView('day'); };

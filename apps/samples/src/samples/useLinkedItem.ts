@@ -35,3 +35,18 @@ export function useLinkedItem(onItem: (id: string) => void): void {
     };
   }, []);
 }
+
+/**
+ * Scrolls to `element` in this page alone. `scrollIntoView` goes on into the
+ * page around it, and moves a desktop that is not meant to scroll at all.
+ */
+export function reveal(element: Element): void {
+  for (let box = element.parentElement; box; box = box.parentElement) {
+    const page = box === document.scrollingElement;
+    if (!page && !/auto|scroll/.test(getComputedStyle(box).overflowY)) continue;
+    const { top, height } = element.getBoundingClientRect();
+    const frame = page ? { top: 0, height: window.innerHeight } : box.getBoundingClientRect();
+    // At once: what opens over it next would stop a smooth scroll on its way.
+    box.scrollBy({ top: top + height / 2 - (frame.top + frame.height / 2), behavior: 'instant' });
+  }
+}
