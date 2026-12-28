@@ -45,7 +45,7 @@ const NAV: AppNavItem[] = [
 ];
 
 const DEPLOY_ANNOTATION = { time: OBSERVABILITY_INCIDENT.events.find((event) => event.kind === 'deploy')!.time, label: 'rollback payments v2.13.2', intent: 'info' as const };
-const SECTION = 'flex min-w-0 flex-col gap-3 border-2 border-edge-default bg-surface-raised p-4';
+const SECTION = 'flex min-w-0 flex-col gap-3 border border-edge-default bg-surface-raised p-4';
 const HEADING = 'font-sans text-xs font-bold uppercase tracking-wide text-content-secondary';
 
 /** The trace a log line points at, or the slowest failing one. */

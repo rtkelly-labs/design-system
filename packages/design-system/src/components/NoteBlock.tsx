@@ -70,9 +70,9 @@ export const NoteBlock = forwardRef<HTMLDivElement, NoteBlockProps>(function Not
       ref={ref}
       {...props}
       data-slot="note-block"
-      className={cn('my-6 bg-surface-base px-6 py-5', STRONG_SHADOW[type], className)}
+      className={cn('my-6 border bg-surface-base px-6 py-5 strong:border-2', STRONG_SHADOW[type], className)}
       style={{
-        border: `2px solid ${config.borderColor}`,
+        borderColor: config.borderColor,
         ...style,
       }}
     >
@@ -92,7 +92,7 @@ export const NoteBlock = forwardRef<HTMLDivElement, NoteBlockProps>(function Not
         </span>
       </div>
       {/* In an article its paragraphs have margins, which the box's padding is instead of. */}
-      <div className="[&>:first-child]:mt-0 [&>:last-child]:mb-0" style={{ fontFamily: semanticTokens.font.mono, fontSize: '0.875rem', color: semanticTokens.text.primary, lineHeight: 1.6 }}>
+      <div className="[&>:first-child]:mt-0 [&>:last-child]:mb-0" style={{ fontFamily: semanticTokens.font.body, fontSize: '0.875rem', color: semanticTokens.text.primary, lineHeight: 1.6 }}>
         {children}
       </div>
     </div>

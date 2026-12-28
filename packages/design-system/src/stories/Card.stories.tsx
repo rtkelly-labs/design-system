@@ -24,9 +24,9 @@ export const Default: Story = {
     <Card style={{ maxWidth: '400px' }}>
       <Badge accent="primary">v1.1.0 ACTIVE</Badge>
       <h3 style={{ fontFamily: 'var(--ds-font-display)', fontSize: '1.25rem', margin: '0.75rem 0' }}>
-        Brutalist container
+        Container
       </h3>
-      <p style={{ fontFamily: 'var(--ds-font-mono)', fontSize: '0.875rem', marginBottom: '1.25rem' }}>
+      <p style={{ fontSize: '0.875rem', marginBottom: '1.25rem' }}>
         Zero border-radius. Quiet by default: a 1px frame and no shadow.
       </p>
       <Button bracketed variant="primary">Details</Button>

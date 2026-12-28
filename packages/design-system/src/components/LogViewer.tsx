@@ -51,7 +51,7 @@ function scrollBoxStyle(height: number) {
 const logViewer = recipe({
   slots: {
     // A line is a row that is pressed, so its size is the control scale's (ADR 0017), at the smallest step.
-    root: 'relative flex min-w-0 flex-col border-2 border-edge-default strong:border-edge-strong bg-surface-base type-code text-control-xs text-content-primary',
+    root: 'relative flex min-w-0 flex-col border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base type-code text-control-xs text-content-primary',
     scroll: 'relative w-full overflow-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
     // The columns are in `ch`, so the row keeps the code font its lines have and only the words are stamps.
     header: 'sticky top-0 z-10 grid h-8 min-w-[36rem] items-center gap-3 border-b border-edge-default bg-surface-raised px-2 text-content-muted *:type-stamp *:type-normal',
