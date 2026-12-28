@@ -187,8 +187,8 @@ describe('compendium coverage', () => {
       else if (!(name in CLIENT_ONLY_PARTS)) missing.push(`${plate.component}${name === plate.component ? '' : ` -> ${name}`}: no data-slot="${slotLabel(name)}" in the plate`);
     }
     expect(missing, 'The design system carries the slot (see scripts/slot-contract.mjs); a plate must show the component or part it claims').toEqual([]);
-    const parts = new Set(analysis.byClass.part);
-    expect(Object.keys(CLIENT_ONLY_PARTS).filter((n) => shown.has(n) || !parts.has(n)), 'CLIENT_ONLY_PARTS entry now shown, or no longer a part: delete it').toEqual([]);
+    const used = new Set([...analysis.byClass.part, ...plated]);
+    expect(Object.keys(CLIENT_ONLY_PARTS).filter((n) => shown.has(n) || !used.has(n)), 'CLIENT_ONLY_PARTS entry now shown, or no longer a part or a plated component: delete it').toEqual([]);
   });
 });
 

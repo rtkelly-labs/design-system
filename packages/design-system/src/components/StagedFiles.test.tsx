@@ -1,0 +1,63 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
+import type { FormEvent } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { StagedFiles } from './StagedFiles';
+import type { StagedFile } from './StagedFiles';
+
+const FILES: StagedFile[] = [
+  { id: '1', name: 'january.csv', bytes: 2048, state: 'sent' },
+  { id: '2', name: 'february.csv', bytes: 4096, state: 'sending', percent: 40 },
+  { id: '3', name: 'march.csv', bytes: 1024, state: 'failed', note: 'The server closed the connection.' },
+  { id: '4', name: 'april.csv', bytes: 512, state: 'ready' },
+];
+
+describe('StagedFiles', () => {
+  it('draws nothing for no files', () => {
+    const { container } = render(<StagedFiles label="Files" files={[]} />);
+    expect(container.childElementCount).toBe(0);
+  });
+
+  it('says how far each file has got, and sums it up for a screen reader', () => {
+    render(<StagedFiles label="Files to send" files={FILES} />);
+    expect(screen.getByRole('list', { name: 'Files to send' }).childElementCount).toBe(4);
+    expect(screen.getByRole('status').textContent).toBe('4 files, 1 sent, 1 failed');
+    expect(screen.getByRole('progressbar', { name: 'Sending february.csv' }).getAttribute('aria-valuenow')).toBe('40');
+    expect(screen.getByText('The server closed the connection.')).toBeTruthy();
+    expect(screen.getByText('512 B')).toBeTruthy();
+    expect(screen.queryAllByRole('button')).toEqual([]);
+  });
+
+  it('offers to send again only what failed, and names every button for its file', () => {
+    const onRetry = vi.fn();
+    const onRemove = vi.fn();
+    render(<StagedFiles label="Files" files={FILES} onRetry={onRetry} onRemove={onRemove} />);
+    expect(screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
+      'Remove january.csv', 'Stop sending february.csv', 'Send march.csv again', 'Remove march.csv', 'Remove april.csv',
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: 'Send march.csv again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove april.csv' }));
+    expect([onRetry.mock.calls, onRemove.mock.calls]).toEqual([[['3']], [['4']]]);
+  });
+
+  it('does not send the form it is in', () => {
+    const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
+    render(<form onSubmit={onSubmit}><StagedFiles label="Files" files={FILES} onRemove={() => {}} onRetry={() => {}} /></form>);
+    for (const button of screen.getAllByRole('button')) fireEvent.click(button);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('keeps focus in the list when a file is taken out', () => {
+    function List() {
+      const [files, setFiles] = useState(FILES);
+      return <StagedFiles label="Files" files={files} onRemove={(id) => setFiles(files.filter((file) => file.id !== id))} />;
+    }
+    render(<List />);
+    for (const [press, next] of [['Remove january.csv', 'Stop sending february.csv'], ['Remove april.csv', 'Remove march.csv']] as const) {
+      const button = screen.getByRole('button', { name: press });
+      act(() => button.focus());
+      fireEvent.click(button);
+      expect(document.activeElement?.getAttribute('aria-label')).toBe(next);
+    }
+  });
+});

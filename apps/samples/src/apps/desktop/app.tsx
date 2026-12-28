@@ -137,7 +137,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
       <Start running={windows.map((w) => w.id)} onOpen={open} />
       <div className="flex min-w-0 flex-1 flex-col">
         {/* `isolate`: however many windows have been raised, a menu opened over them is still on top. */}
-        <div ref={area} className="relative isolate min-h-0 flex-1 overflow-hidden">
+        <div ref={area} className="relative isolate min-h-0 flex-1 overflow-clip">
           <GeneratedBackground background={terrainMeshBackground} />
           <nav aria-label="Apps" className={cn('relative h-full overflow-y-auto p-3', spread && 'invisible')}>
             <ul className="m-0 grid list-none grid-cols-3 gap-1 p-0 md:w-24 md:grid-cols-1">
