@@ -14,7 +14,7 @@ import type { ThemeLevel } from './theme/levels';
 
 /**
  * @deprecated Renamed to {@link ThemeLevel}. The ladder replaced the old
- * `dark | dim | sketch` set: `dark` is now `midnight`, `sketch` is now
+ * `dark | dim | sketch` set: `dark` is now `slate`, `sketch` is now
  * `bright`, and `white` is new.
  */
 export type BrutalistTheme = ThemeLevel;

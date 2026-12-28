@@ -109,7 +109,7 @@ const desc = (description) => (description ? { $description: description } : {})
  *
  * Read from `accentHue` / `intentHue` in `levels.ts`, never inferred by
  * matching hex. That distinction is the ADR: hex-matching is ambiguous when two
- * Roles share a value (`midnight`'s `accent.secondary` and `intent.warning` are
+ * Roles share a value (`slate`'s `accent.secondary` and `intent.warning` are
  * both yellow) and lossy when no Hue sits on a Role's value. `check:contrast`
  * asserts the declared map agrees with the values, so the alias is guaranteed
  * to resolve to the same colour the literal would have carried.

@@ -4,12 +4,12 @@ import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { ManifestError, loadExperiment, parseExperiment } from './experiment.ts';
 
-const LEVELS = ['midnight', 'sketch'];
+const LEVELS = ['slate', 'sketch'];
 const base = () => ({
   id: 'density',
   question: 'Which reads faster?',
   samples: ['kanban'],
-  levels: ['midnight'],
+  levels: ['slate'],
   widths: [1440],
   variants: [
     { id: 'a', ref: 'main' },
@@ -27,7 +27,7 @@ test('a minimal manifest takes the defaults', () => {
 
 test('errors name the file, the path, the expectation and what was found', () => {
   fails({ ...base(), samples: ['kanbam'] }, /^x\.json: \$\.samples\[0\]: expected one of kanban, .* found "kanbam"$/);
-  fails({ ...base(), levels: ['dim'] }, /\$\.levels\[0\]: expected one of midnight, sketch, found "dim"/);
+  fails({ ...base(), levels: ['dim'] }, /\$\.levels\[0\]: expected one of slate, sketch, found "dim"/);
   fails({ ...base(), widths: ['1440'] }, /\$\.widths\[0\]: expected an integer from 320 to 2560, found "1440"/);
 });
 

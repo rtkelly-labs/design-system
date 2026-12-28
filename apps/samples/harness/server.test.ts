@@ -60,7 +60,7 @@ async function session(state: LiveState) {
     id: 'race',
     question: 'q',
     samples: ['kanban'],
-    levels: ['midnight'],
+    levels: ['slate'],
     widths: [1280],
     criteria: [],
     repeats: 3,
@@ -186,5 +186,5 @@ test('the judging page is styled by Tailwind compiled from its own markup, on th
   // A role utility from judge.html, the ready-state variant judge.js sets, and the level tokens behind them.
   assert.match(css, /\.bg-surface-raised\s*\{\s*background-color:\s*var\(--color-surface-raised\)/);
   assert.match(css, /\.group-\\\[\\\.ready\\\]\\:visible/);
-  assert.match(css, /\[data-theme="midnight"\]/);
+  assert.match(css, /\[data-theme="slate"\]/);
 });
