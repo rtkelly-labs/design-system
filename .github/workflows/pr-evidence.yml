@@ -351,6 +351,12 @@ jobs:
           pnpm compendium --edition review --variant "base=@${base}" --variant "head=@${HEAD_SHA}" \
             --widths desktop,phone --weights default --out compendium-review
 
+      # `continue-on-error` draws a failed review as a passed step, and it once
+      # failed on every pull request without anyone seeing.
+      - name: Say So If It Failed
+        if: ${{ !cancelled() && steps.review.outcome == 'failure' }}
+        run: echo "::warning title=No samples review::The samples review failed, so this run has no artifact for it. See the Visual Review step's log."
+
       - name: Upload Visual Review
         if: ${{ !cancelled() && steps.review.outcome == 'success' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
