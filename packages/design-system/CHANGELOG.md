@@ -15,7 +15,7 @@ in [`docs/adr/`](./docs/adr/).
 - Replace `midnight` with `slate` wherever you name the level: `data-theme="slate"`, `defaultLevel="slate"`, `LEVELS.slate`, `ds-report --theme slate`. A `data-theme="midnight"` left in your HTML is not an error, and leaves the page on the default theme.
 - Rename the `midnight:` variant in your classes to `slate:`. Tailwind drops a variant it does not know without a word, so search for it.
 - Import `tokens/slate.tokens.json` and `terminal/slate.*`. The terminal theme is now `RTK Slate`: install it again and pick it by that name.
-- A reader's saved `midnight` is ignored, so they get the default until they choose again. To keep their choice, rewrite the stored value before the theme script runs.
+- A reader's saved `midnight` is ignored, so they get their system's light or dark theme until they choose again (your `defaultLevel`, with `followSystem={false}`). To keep their choice, rewrite the stored value before the theme script runs.
 - Change a test that looks for "Midnight".
 
 **`Pipeline` is new.** Work moving through stages, and where it has stopped. Give it `stages`, each `done`, `running`, `blocked`, `waiting` or `skipped`; a stage can have `steps`, an item with `branches` is a fork, and a stage or a step takes a `detail` and any `content`. `density="compact"` is one line a stage, with the rest in a preview on hover or press. `orientation="horizontal"` runs left to right where there is room, up to seven stops. Nothing to do.
