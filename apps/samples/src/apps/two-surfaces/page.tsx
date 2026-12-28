@@ -3,7 +3,6 @@ import {
   auditContrast,
   Badge,
   Button,
-  cn,
   CodeBlock,
   contrastRatio,
   Input,
@@ -31,11 +30,8 @@ const NAV = (
   </>
 );
 
-/** A control on paper rings when its twin on slate has the focus, which may be under the paper. */
-const TWIN = [
-  'outline-offset-3 outline-accent-primary group-has-[[data-words]_a:first-child:focus-visible]/surfaces:outline-3',
-  'outline-offset-3 outline-accent-primary group-has-[[data-words]_a:last-child:focus-visible]/surfaces:outline-3',
-];
+/** The button on paper rings when its twin on slate has the focus, which may be under the paper. */
+const TWIN = 'outline-offset-3 outline-accent-primary group-has-[[data-words]_a:focus-visible]/surfaces:outline-3';
 
 /** The words of the first screen, set once on each surface. */
 function Opening({ copy }: { copy: boolean }) {
@@ -44,14 +40,13 @@ function Opening({ copy }: { copy: boolean }) {
   return (
     <>
       <Title data-clear="" className="m-0 max-w-[9.2em] font-display text-[clamp(2.75rem,8.6vw,8rem)] leading-[0.92] font-bold tracking-[-0.02em] uppercase">
-        Chalk on slate, ink on paper
+        Design<br />System
       </Title>
       <p className="mt-5 mb-0 max-w-[26em] text-lg leading-snug sm:text-xl">
-        <span data-clear="">One set of React components, drawn two ways.</span>
+        <span data-clear="">React components for slate and for paper</span>
       </p>
-      <div className="mt-6 flex flex-wrap gap-4">
-        <Button data-clear="" href="#install" variant="primary" weight="strong" size="lg" tabIndex={tabIndex} className={copy ? TWIN[0] : undefined}>Get started</Button>
-        <Button data-clear="" href={`${DOCS}#components`} variant="secondary" size="lg" tabIndex={tabIndex} className={cn('bg-surface-base', copy && TWIN[1])}>Browse components</Button>
+      <div className="mt-6">
+        <Button data-clear="" href="#install" variant="primary" weight="strong" size="lg" tabIndex={tabIndex} className={copy ? TWIN : undefined}>Get started</Button>
       </div>
     </>
   );

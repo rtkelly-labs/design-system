@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { cn, CodeBlock, MobileNav, SiteHeader, SiteNav, SiteNavItem } from '@rtkelly-labs/design-system';
+import { Button, cn, CodeBlock, MobileNav, SiteHeader, SiteNav, SiteNavItem } from '@rtkelly-labs/design-system';
 import { SAMPLES } from '@/samples/registry';
 import { Cube, CubeMark, SIDES } from './Cube';
 import { Parts } from './Parts';
@@ -46,7 +46,8 @@ export default function ThreeSidesPage() {
         <div className={cn('grid items-center gap-10 px-4 py-10 sm:px-8 lg:px-14 [--edge:min(46vw,16rem)] lg:min-h-[clamp(36rem,calc(100svh-8rem),54rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:[--edge:clamp(14rem,min(25vw,38svh),27rem)]')}>
           <div>
             <h1 className="m-0 font-display text-[clamp(3.5rem,9.6vw,10rem)] leading-[0.92] font-bold tracking-[-0.02em] uppercase">Design System</h1>
-            <p className="mt-6 mb-0 max-w-[24em] text-xl leading-snug">React components for slate and for paper.</p>
+            <p className="mt-6 mb-0 max-w-[24em] text-xl leading-snug">React components for slate and for paper</p>
+            <Button href="#docs" variant="primary" weight="strong" size="lg" className="mt-6">Get started</Button>
           </div>
           <Cube className="justify-self-center" />
         </div>
