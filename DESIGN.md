@@ -131,7 +131,7 @@ than skipped.
 | `statusGround` | `warning` `danger` | the fill a warning or danger mark is drawn on |
 | `statusInk` | `warning` `danger` | the word printed on that fill |
 | `syntax` | `keyword` `string` `constant` `function` `type` `comment` `punctuation` | source code, by what each token is |
-| `codeGround` | one colour | what a code block is drawn on; see §5 |
+| `codeGround` | one colour | what code and terminals are drawn on; see §5 |
 
 `accent` and `intent` are deliberately separate. Emphasis is not meaning: a red *accent* is a
 visual choice, a red *intent* says something is wrong.
@@ -146,6 +146,17 @@ The aliases are the same on every Level. `intent.info` is `accent.primary`, `del
 `intent.success` and `delta.removed` is `intent.danger`. No accent shares a colour with
 `intent.success`, `intent.warning` or `intent.danger`, so an accent never reads as a status.
 
+### Reader colours — a choice, never the default
+
+The colours above are the standard ones, chosen for how they read. A reader who cannot tell
+some of them apart picks a set in the page's settings: `red-green`, `blue-yellow` or `none`.
+A set changes code and diffs, where colour does the telling apart, and with any set on, chart
+lines take dashes. Statuses stay as they are, because each has a word and a shape. High contrast is a setting too: every
+surface is pure white or black and lines are the ink, so a state shown only by a surface needs an
+outline (`high-contrast:`). Do not tone
+down a standard colour for a reader who has a set. See
+[ADR 0018](./packages/design-system/docs/adr/0018-accessibility-is-the-readers-choice.md).
+
 ### Hues — what a Target addresses when it has no notion of jobs
 
 A terminal has sixteen positions named by colour and no concept of a keyword. So a Hue
@@ -155,15 +166,15 @@ component**.
 | Hue | Slate | Slate bright | Sketch | Sketch bright | Angle | Note |
 |---|---|---|---|---|---|---|
 | `red` | `#ff8585` | `#ff939b` | `#bd0010` | `#8f002a` | 17° | Danger and ANSI red.
-| `orange` | `#ff8c00` | `#ffba85` | `#974503` | `#6c3700` | 58° | The ANSI slot between red and yellow.
+| `orange` | `#fe9b45` | `#ffba85` | `#974503` | `#6c3700` | 58° | The ANSI slot between red and yellow.
 | `yellow` | `#dcb548` | `#ffeaab` | `#705a00` | `#534200` | 92° | Brand. Attention without alarm.
 | `green` | `#68da78` | `#c0ffb8` | `#006b2e` | `#024f00` | 142° | Brand. Success and ANSI green.
 | `teal` | `#34d399` | `#00f7ae` | `#006859` | `#004d34` | 163° | The cool half of green; ANSI has no slot for it.
 | `cyan` | `#38c8e0` | `#88ebff` | `#006675` | `#004b56` | 212° | Brand, and the most-used hue in the estate.
-| `blue` | `#38bdf8` | `#8cd7ff` | `#1450d7` | `#004e6d` | 233° | Information. A sky blue at 233 degrees by heritage rather than a true blue.
-| `violet` | `#b9a6ff` | `#ddd4ff` | `#7d00f4` | `#5b0a8a` | 295° | Added by this work — no canonical violet existed. Fills ANSI magenta-adjacent space.
+| `blue` | `#47c5ff` | `#8cd7ff` | `#1450d7` | `#004e6d` | 233° | Information. A sky blue at 233 degrees by heritage rather than a true blue.
+| `violet` | `#ca95fe` | `#ddd4ff` | `#7719b6` | `#5b0a8a` | 306° | Added by this work — no canonical violet existed. Fills ANSI magenta-adjacent space.
 | `magenta` | `#ee92ea` | `#ff88fd` | `#a300ad` | `#7f0080` | 328° | ANSI magenta, which no Role previously reached.
-| `pink` | `#fd81bc` | `#ff8ebe` | `#b4006c` | `#8a0052` | 354° | Brand. Emphasis.
+| `pink` | `#ff8bbf` | `#ff8ebe` | `#b4006c` | `#8a0052` | 354° | Brand. Emphasis.
 Ten is the **ceiling**, not a comfortable middle: the tightest pair already sits at ΔE 0.049,
 and an eleventh candidate was dropped during derivation for landing 13° from the measured blue
 at ΔE 0.024. Adding one means re-running the separation gate, not just extending the list.
@@ -197,8 +208,8 @@ Colour is the one axis with a machine-checkable definition of correct, so it is 
 | `border.subtle` | 1.4:1 | decorative hairline — must be visible, not accessible |
 
 **Separation is measured in OKLab ΔE, not luma.** Solving a set of hues to the same contrast
-against one ground equalises their luma by construction: on `sketch` the ten sit within 1.02:1
-of each other, so a luma test rates the entire palette as identical. Minimum ΔE is 0.04.
+against one ground equalises their luma by construction: on `sketch` the ten sit within 1.22:1
+of each other, so a luma test rates the entire palette as nearly the same. Minimum ΔE is 0.04.
 
 ## 5. Background hierarchy
 
@@ -213,7 +224,8 @@ Four grounds per theme, each answering a different question. Not decoration.
 
 A code block has a ground of its own, `codeGround`: recessed on `slate`, where it is the
 `sunken` slate, and a white sheet on `sketch`, where the pens read clearest. The prose around it
-stays on the page.
+stays on the page. It is one rule everywhere: a code block, an editor, the lines of a diff and a
+terminal all sit on `codeGround`, and what is around them takes the page.
 
 Two things that are not obvious:
 
@@ -436,9 +448,9 @@ whole frames because a fractional frame lands a render mid-transition. See
 **The contrast floor is Medium-keyed too**, which is the part most easily got wrong: colour
 values do not vary by Medium, but the floors they must clear do. `pnpm check:contrast` defaults
 to the web floors; `--medium=video` and `--medium=graphic` enforce the stricter 7:1 frame floors
-and report **58 of 386 pairs below minimum**. That is deliberate, not a regression — no video or
+and report **56 of 386 pairs below minimum**. That is deliberate, not a regression — no video or
 graphic artifact is emitted yet, and only the `web` run gates CI. If palette values ever move,
-those 58 are the number that moves first.
+those 56 are the number that moves first.
 
 ## 8. Motion
 
