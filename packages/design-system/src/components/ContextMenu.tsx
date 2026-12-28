@@ -13,7 +13,7 @@ export interface ContextMenuProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   label: string;
   /** `MenuItem`, `MenuRadioGroup` and `MenuSeparator`, in order. */
   children: ReactNode;
-  /** Leave the area to the browser's own menu. */
+  /** Leave the area to the browser's own menu, even inside another area. */
   disabled?: boolean;
   /** Called with the next open state, whatever caused the change. */
   onOpenChange?: (open: boolean) => void;
@@ -27,20 +27,21 @@ const TYPED_IN = 'input, textarea, select, [contenteditable]:not([contenteditabl
 type Preventable = SyntheticEvent & { preventBaseUIHandler: () => void };
 
 /**
- * Two presses are not the area's. One is in something it drew elsewhere on the
- * page, such as an open `Menu`, which React still reports here.
+ * Some presses are not the area's. One in something it drew elsewhere on the
+ * page, such as an open `Menu`, is still reported here by React.
  *
- * The other is in a field, which keeps the browser's menu. Base UI also cancels the browser's from a
- * listener on the document, so the event has to stop short of it, and React
+ * One in a field, or anywhere in a disabled area, keeps the browser's menu. An
+ * area round this one would take it, and Base UI also cancels the browser's from a
+ * listener on the document, so the event has to stop short of both, and React
  * itself may be listening on the document.
  */
-function leaveOthersAlone(event: Preventable) {
+function leaveOthersAlone(event: Preventable, disabled: boolean) {
   if (!(event.target instanceof Element)) return;
   if (!event.currentTarget.contains(event.target)) {
     event.preventBaseUIHandler();
     return;
   }
-  if (!event.target.closest(TYPED_IN)) return;
+  if (!disabled && !event.target.closest(TYPED_IN)) return;
   event.preventBaseUIHandler();
   event.stopPropagation();
   event.nativeEvent.stopImmediatePropagation();
@@ -74,9 +75,10 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
 ) {
   const styles = menuSurface();
   const portalTheme = usePortalThemeAttribute();
+  const guard = (event: Preventable) => leaveOthersAlone(event, disabled);
   return (
     <BaseContextMenu.Root disabled={disabled} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}>
-      <BaseContextMenu.Trigger render={trigger} onContextMenu={leaveOthersAlone} onTouchStart={leaveOthersAlone} />
+      <BaseContextMenu.Trigger render={trigger} onContextMenu={guard} onTouchStart={guard} />
       <BaseContextMenu.Portal>
         <BaseContextMenu.Positioner
           {...portalTheme}
