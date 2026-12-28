@@ -27,6 +27,7 @@ app-topbar	AppTopbar
 app-topbar-actions	AppTopbar
 app-topbar-lead	AppTopbar
 ascii-frame-arrow	(shared)
+ascii-frame-connector	(shared)
 ascii-frame-prose	(shared)
 ascii-frame-rule	(shared)
 ascii-frame-tick	(shared)
