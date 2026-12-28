@@ -1,11 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, Copy } from 'lucide-react';
 import {
   Badge,
   Button,
+  CheckIcon,
   ColorField,
+  CopyIcon,
   LEVELS,
   Swatch,
   Table,
@@ -62,7 +63,7 @@ export default function Colours() {
                 <TableCell className="max-sm:px-2"><Swatch size="sm" name={one.utility} value={one.value} detail={`${closeness(one.distance)}, ${one.value}`} /></TableCell>
                 <TableCell className="text-right max-sm:px-2">
                   <Button size="icon" variant="quiet" aria-label={`Copy ${one.utility}`} onClick={() => write(one.utility)}>
-                    {copied && asked === one.utility ? <Check aria-hidden="true" className="size-4" /> : <Copy aria-hidden="true" className="size-4" />}
+                    {copied && asked === one.utility ? <CheckIcon size="sm" /> : <CopyIcon size="sm" />}
                   </Button>
                 </TableCell>
               </TableRow>
