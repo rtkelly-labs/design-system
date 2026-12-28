@@ -400,12 +400,12 @@ export interface SummarySheet {
  * Group and paginate default-path plates for the compact **Summary** edition.
  *
  * - Single-variant mode: one A4 sheet per sample. Desktop plates sit side by side
- *   (Sketch | Midnight) in one row per weight. When only a single weight is present
+ *   (Sketch | Slate) in one row per weight. When only a single weight is present
  *   and phone plates were captured, a single phone row is added beneath if it fits
  *   within `CONTENT_HEIGHT_MM` with at least `MIN_SUMMARY_PHONE_HEIGHT_MM` height.
  * - Multi-variant mode (`--variant`): variants sit side by side at desktop width
  *   in one row per `(weight, level)`. If all rows fit on one A4 page, they share
- *   one sheet; otherwise rows are split by weight so Sketch and Midnight stay paired.
+ *   one sheet; otherwise rows are split by weight so Sketch and Slate stay paired.
  */
 export function paginateSummaryPlates(
   plates: readonly PlateRecord[],

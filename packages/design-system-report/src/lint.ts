@@ -11,7 +11,7 @@
  *   - **Errors** are the token rules from `src/lib/tokenRules.ts`, at budget
  *     **zero**. Those files carry pre-existing debt and are ratcheted; a report
  *     written today has none, and a hex literal in one renders identically on
- *     `midnight` and on `sketch` — exactly the failure the ladder exists to
+ *     `slate` and on `sketch` — exactly the failure the ladder exists to
  *     prevent. Blocking is right.
  *   - **Warnings** are the two ways a report can be *valid* React and still
  *     wrong as a static document: it renders no client JS, and it should produce

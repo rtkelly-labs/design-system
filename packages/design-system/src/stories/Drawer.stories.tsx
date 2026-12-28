@@ -27,7 +27,7 @@ export const FromTheRight: Story = {
     children: (
       <ul style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
         <li>Status — failing</li>
-        <li>Level — midnight</li>
+        <li>Level — slate</li>
         <li>Updated — last 7 days</li>
       </ul>
     ),

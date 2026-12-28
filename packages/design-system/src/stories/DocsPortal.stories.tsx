@@ -153,7 +153,7 @@ function SampleBody() {
       <p>
         Colours are addressed by role and never by hue, so a retheme is a change to one
         file rather than a find-and-replace. <code>accent.primary</code> is cyan on{' '}
-        <code>midnight</code> and blue on <code>sketch</code>; the component asked for the
+        <code>slate</code> and blue on <code>sketch</code>; the component asked for the
         primary accent, not for cyan.
       </p>
       <DocPager

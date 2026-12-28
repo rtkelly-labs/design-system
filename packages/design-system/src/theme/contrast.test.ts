@@ -104,17 +104,17 @@ describe('restraint', () => {
   });
 
   it('catches the Level this was written for', () => {
-    // midnight as it shipped in 0.20: white text, white frame and shadow,
+    // slate as it shipped (as `midnight`) in 0.20: white text, white frame and shadow,
     // dividers in the muted ink, neon accents with pink beside red.
     const loud = {
       ...LEVELS,
-      midnight: {
-        ...LEVELS.midnight,
-        surface: { ...LEVELS.midnight.surface, base: '#0a0a1a', raised: '#14142a' },
-        text: { ...LEVELS.midnight.text, primary: '#ffffff', muted: '#9d9db4' },
-        border: { ...LEVELS.midnight.border, default: '#9d9db4' },
-        accent: { ...LEVELS.midnight.accent, primary: '#22d3ee', secondary: '#facc15', tertiary: '#f955a4' },
-        intent: { ...LEVELS.midnight.intent, success: '#39ff14', warning: '#ff8c00', danger: '#ff586e' },
+      slate: {
+        ...LEVELS.slate,
+        surface: { ...LEVELS.slate.surface, base: '#0a0a1a', raised: '#14142a' },
+        text: { ...LEVELS.slate.text, primary: '#ffffff', muted: '#9d9db4' },
+        border: { ...LEVELS.slate.border, default: '#9d9db4' },
+        accent: { ...LEVELS.slate.accent, primary: '#22d3ee', secondary: '#facc15', tertiary: '#f955a4' },
+        intent: { ...LEVELS.slate.intent, success: '#39ff14', warning: '#ff8c00', danger: '#ff586e' },
         shadow: '#ffffff',
       },
     };
@@ -135,10 +135,10 @@ describe('restraint', () => {
   it('catches a name a colour-blind reader cannot tell from a keyword', () => {
     // Types and functions in accent.primary: far enough apart with full colour
     // vision, and nearly one colour without it.
-    const { midnight } = LEVELS;
-    const close = { ...LEVELS, midnight: { ...midnight, syntax: { ...midnight.syntax, type: midnight.accent.primary } } };
+    const { slate } = LEVELS;
+    const close = { ...LEVELS, slate: { ...slate, syntax: { ...slate.syntax, type: slate.accent.primary } } };
     const failed = auditRestraint(close).filter((r) => !r.passes);
-    expect(failed.map((r) => `${r.level} ${r.rule}`)).toEqual(['midnight syntax distance']);
+    expect(failed.map((r) => `${r.level} ${r.rule}`)).toEqual(['slate syntax distance']);
     expect(failed[0]!.detail).toContain('syntax.type, with deuteranopia');
   });
 });
