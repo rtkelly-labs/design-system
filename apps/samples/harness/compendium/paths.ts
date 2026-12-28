@@ -600,6 +600,21 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     ],
   },
   {
+    slug: 'clip',
+    paths: [
+      { id: 'default', label: 'The clip and its rules', description: 'The clip on its last frame, its beats, and the guidance under them.', kind: 'default', fullPage: true },
+      {
+        id: 'beat',
+        label: 'One beat',
+        description: 'The line between the two surfaces, part way across.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('button', { name: /The line crosses/ }).click();
+        },
+      },
+    ],
+  },
+  {
     slug: 'atomic-ladder',
     paths: [
       {

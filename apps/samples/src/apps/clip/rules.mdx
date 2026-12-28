@@ -1,0 +1,70 @@
+## Before any code
+
+Write three lines, and stop if you cannot:
+
+1. **The one thing it says.** Here: many parts, one system.
+2. **The thread.** What stays put while the rest changes. Here it is the board, which never moves from its place.
+3. **The beats**, in words, with a time for each. Eight is plenty for twelve seconds.
+
+Then look for the picture in what you have. The spiral, the cubes and the line are from the front pages, and the count is the package's own backgrounds. A clip made from your own drawings looks like nobody else's.
+
+## How things move here
+
+**Steps, not glides.** A pose is held for two or three frames, then replaced. At 30 frames a second that is 10 to 15 poses. It is the same rule the rest of the system has: nothing blurred, nothing eased for its own sake.
+
+**Bursts and holds.** Stepping all the way through looks like a slow machine. Follow a second of quick changes with most of a second of nothing.
+
+**One move, one cause.** The number turns because the board is pressed. The scene changes because the squares met. If you cannot say what made something move, take it out.
+
+| Move | Frames |
+|---|---|
+| A flap of the number | 4 |
+| A word slamming in | 8 |
+| A scene covered and uncovered | 24 |
+| The camera through a shape | 12 in, 20 out |
+| The line across the frame | 48 |
+| The last hold | 60, or two seconds |
+
+**Words land and stay still.** Give each line half a second, and a third of a second more for each word.
+
+## What to leave out
+
+These are what a generated video falls back on, and most of them break the brand as well:
+
+- fades between scenes, and everything sliding up as it fades in;
+- anything that drifts, breathes or pulses to fill time;
+- glow, blur, gradients and floating particles;
+- a title that keeps growing after it lands;
+- a different trick for every scene. One way to change scene, one way to bring in a word.
+
+## What survives the feed
+
+Every network compresses what you upload. In a test on this machine, with settings like theirs and not their own:
+
+- lines of 2px and flat dark grounds came through well. Use 3px or more for a line that matters;
+- moving grain cost about 67 times the data of the same picture without it, so there is none;
+- fine dither turned to mush. Keep a cell to 9px or more in the saved file.
+
+**Most people watch without sound**, so the words carry it.
+
+**Keep words up and to the left in a story.** The apps cover the bottom and the right edge. This clip keeps its words out of the bottom 35% and the right-hand 18%. Those limits come from guidance for adverts that we read second-hand, so check a private upload.
+
+**It must be safe to watch.** `pnpm posts --clip` counts flashes, and fails a clip with more than three in any second. It does not check for saturated red, which has a stricter limit.
+
+## Make your own
+
+The clip is `src/posts/countdown/`. `timing.ts` has every beat in one place, `stage.ts` says where things stand in each size, and `Countdown.tsx` draws a frame from its number.
+
+```tsx title="src/posts/countdown/Countdown.tsx"
+const now = held(frame, 2);
+const turned = (1 - arrive(between(now, AT.accents, AT.into - 6))) * 300;
+```
+
+```bash
+pnpm build
+pnpm posts --post countdown --format story --level slate --clip
+```
+
+Then watch the MP4 on a phone, not the page. Look at one frame in every eight as a sheet as well: a word cut off or a dead second shows there first.
+
+Some of the timing rules are adapted from [HyperFrames](https://github.com/heygen-com/hyperframes) (Apache-2.0) and Digital Samba's [video toolkit](https://github.com/digitalsamba/claude-code-video-toolkit) (MIT).

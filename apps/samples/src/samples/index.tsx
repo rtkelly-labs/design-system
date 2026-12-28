@@ -21,6 +21,7 @@ import BlogPostPage, { BlogNotePage } from '@/apps/blog/post';
 import EditorWorkbench from '@/apps/editor/workbench';
 import CodeExamples from '@/apps/code/app';
 import BackgroundsApp from '@/apps/backgrounds/app';
+import ClipExample from '@/apps/clip/page';
 import GraphicsGuide from '@/apps/graphics/guide';
 import { PostStudio } from '@/posts/PostStudio';
 import AtomicLadder from '@/tiers/AtomicLadder';
@@ -72,6 +73,7 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
   ),
   graphics: () => <GraphicsGuide />,
   posts: () => <PostStudio />,
+  clip: () => <ClipExample />,
   'atomic-ladder': () => <AtomicLadder />,
   'card-palette': () => <CardStage card="palette" />,
   'card-type': () => <CardStage card="type" />,

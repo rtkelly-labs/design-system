@@ -190,6 +190,13 @@ export const SAMPLES: readonly SampleDef[] = [
     source: 'local',
   },
   {
+    slug: 'clip',
+    group: 'pages',
+    title: 'A clip, taken apart',
+    lede: 'Twelve seconds made from the backgrounds and the front pages, to play and to step through, with the rule behind each moment.',
+    source: 'local',
+  },
+  {
     slug: 'atomic-ladder',
     group: 'tiers',
     title: 'Atomic ladder',

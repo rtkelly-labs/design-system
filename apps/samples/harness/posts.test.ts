@@ -8,6 +8,7 @@ import { BACKGROUNDS } from '@rtkelly-labs/design-system';
 import { renderSvg } from '@rtkelly-labs/mermaid-toolkit';
 import { FLASH_HEIGHT, FLASH_WIDTH, MOST_FLASHES, mostFlashes } from './flash.ts';
 import { POST_FORMATS } from '../src/posts/formats.ts';
+import { AT } from '../src/posts/countdown/timing.ts';
 import { during, steadily } from '../src/posts/motion.ts';
 import { POSTS, framesIn } from '../src/posts/posts.ts';
 
@@ -68,4 +69,9 @@ test('a flicker is counted, and one change of theme is not', () => {
   const clip = (value: (frame: number) => number) => Uint8Array.from({ length: size * 60 }, (_, at) => value(Math.floor(at / size)));
   assert.equal(mostFlashes(clip((frame) => (frame < 30 ? 30 : 243)), 30), 0);
   assert.ok(mostFlashes(clip((frame) => (Math.floor(frame / 3) % 2 ? 30 : 243)), 30) > MOST_FLASHES);
+});
+
+test('the countdown is as long as its beats, and ends on two still seconds', () => {
+  assert.equal(framesIn(POSTS.find((post) => post.id === 'countdown')!), AT.end);
+  assert.ok(AT.end - AT.homeEnd >= 60);
 });

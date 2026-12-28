@@ -16,6 +16,8 @@ in [`docs/adr/`](./docs/adr/).
 - `backgroundSvg(background, { level, accent, at, scene })` gives a background as the text of an SVG file, with its colours written in. It opens anywhere, and needs no browser.
 - `mermaid.css` colours diagrams that `@rtkelly-labs/mermaid-toolkit` draws, on both Levels. Import it after `theme.css`, and delete your own `--pele-*` values.
 
+**A `clip-motion` skill ships with the package**, beside `design-taste`: how a clip moves in this brand, and how to review one.
+
 **A chart keeps its size in a scaled frame.** `TimeSeriesChart`, `LatencyHistogram` and `LatencyHeatmap` measured the box after a parent's CSS `transform`, so in a frame scaled up for a video or a preview they came out too small.
 
 **`sketch`'s greys are blue-grey, not brown.** `text.muted`, `border.default`, `border.subtle`, `accent.quiet` and `syntax.comment` change, at about the same lightness. The paper, the ink and the pen colours do not. Nothing to do unless you copied a value: `#5c5546` is `#4b5767`, `#8f8672` is `#778495`, `#c8c3b4` is `#bdc4cc` and `#6a6252` is `#576475`.

@@ -7,10 +7,9 @@ import type { PostFrameSize } from '../formats';
 import { armPath, lineAt } from './arms';
 import { Flap, Slam } from './Flap';
 import { pileFaces, type Face } from './pile';
+import { stageFor, type Stage } from './stage';
 import { AT, PER_BACKGROUND, SHOWN, arrive, between, held, leave } from './timing';
 
-/** Where words may stand in a story: clear of what the apps draw over it at the top, the bottom and the right. */
-const BOARD = { left: 32, top: 92, width: 262 };
 
 const ACCENTS = ['primary', 'secondary', 'tertiary'] as const;
 
@@ -41,14 +40,13 @@ function Counted({ frame, size }: { frame: number; size: PostFrameSize }) {
   );
 }
 
-const CELL = 40;
-
 /** Squares that swell until they are the frame, in rings out from the board, and then let it go again the same way. */
-function Squares({ frame, size }: { frame: number; size: PostFrameSize }) {
+function Squares({ frame, size, stage }: { frame: number; size: PostFrameSize; stage: Stage }) {
+  const CELL = stage.cell;
   const now = held(frame, 2);
   if (now < AT.squares || now >= AT.squaresGone) return null;
   const squares: ReactNode[] = [];
-  const middle = { x: 160, y: 250 };
+  const middle = stage.board.middle;
   const far = Math.hypot(size.width, size.height) * 0.75;
   for (let y = 0; y < size.height; y += CELL) {
     for (let x = 0; x < size.width; x += CELL) {
@@ -73,16 +71,16 @@ const INTO = (() => {
 const LINE = 'stroke-surface-base';
 
 /** The three accents wound together. It arrives spinning, slows to a stop, and the camera goes through one arm. */
-function Spiral({ frame }: { frame: number }) {
+function Spiral({ frame, size, stage }: { frame: number; size: PostFrameSize; stage: Stage }) {
   const now = held(frame, 2);
   const turned = (1 - arrive(between(now, AT.accents, AT.into - 6))) * 300;
   const zoom = 1 + leave(between(now, AT.into - 2, AT.surfaces - 2)) * 26;
   // The middle stands low in the frame, under the board. Zooming keeps `INTO` where it is and moves it to the centre.
   const near = Math.min(1, between(now, AT.into - 2, AT.surfaces - 6));
-  const scale = 3.6;
-  const at = { x: 180 + INTO.x * scale * (1 - near), y: 455 + (320 - 455) * near + INTO.y * scale * (1 - near) };
+  const { scale, x, y } = stage.spiral;
+  const at = { x: x + INTO.x * scale * (1 - near) + (size.width / 2 - x) * near, y: y + INTO.y * scale * (1 - near) + (size.height / 2 - y) * near };
   return (
-    <svg className={cn('absolute inset-0 size-full', LINE)} viewBox="0 0 360 640" strokeLinejoin="round">
+    <svg className={cn('absolute inset-0 size-full', LINE)} viewBox={`0 0 ${size.width} ${size.height}`} strokeLinejoin="round">
       <g transform={`translate(${at.x} ${at.y}) scale(${scale * zoom}) translate(${-INTO.x} ${-INTO.y}) rotate(${-turned})`}>
         {ARMS.map((path, arm) => (
           <path key={path} d={path} strokeWidth={4} vectorEffect="non-scaling-stroke" fill={`var(--ds-accent-${ACCENTS[arm]})`} />
@@ -92,7 +90,6 @@ function Spiral({ frame }: { frame: number }) {
   );
 }
 
-const PILE = { size: 58, x: 180, y: 424, tiers: 6 };
 const mixed = (accent: string, share: number) => `color-mix(in srgb, var(--ds-accent-${accent}) ${share}%, var(--ds-surface-base))`;
 /** Chalk at full strength; ink on paper stepped down, so three dark faces do not flatten. */
 const FACES: Record<'chalk' | 'ink', Record<Face, string>> = {
@@ -101,18 +98,18 @@ const FACES: Record<'chalk' | 'ink', Record<Face, string>> = {
 };
 
 /** Cubes that a passing line pushes along. The camera backs out of the top one's face. */
-function Pile({ frame, line, ink }: { frame: number; line: number; ink: boolean }) {
+function Pile({ frame, line, ink, size, stage: { pile, fill } }: { frame: number; line: number; ink: boolean; size: PostFrameSize; stage: Stage }) {
   const now = held(frame, 2);
-  const zoom = 1 + (1 - arrive(between(now, AT.surfaces - 2, AT.out))) * 15;
-  const face = { x: PILE.x, y: PILE.y + PILE.size / 2 };
+  const zoom = 1 + (1 - arrive(between(now, AT.surfaces - 2, AT.out))) * (fill - 1);
+  const face = { x: pile.x, y: pile.y + pile.size / 2 };
   return (
-    <svg className="absolute inset-0 size-full" viewBox="0 0 360 640" strokeLinejoin="round">
+    <svg className="absolute inset-0 size-full" viewBox={`0 0 ${size.width} ${size.height}`} strokeLinejoin="round">
       <g
         transform={`translate(${face.x} ${face.y}) scale(${zoom}) translate(${-face.x} ${-face.y})`}
         className={ink ? 'stroke-content-primary' : 'stroke-surface-base'}
         strokeWidth={ink ? 1.75 : 3}
       >
-        {pileFaces(PILE, line).map(({ face: side, points }, index) => (
+        {pileFaces(pile, line).map(({ face: side, points }, index) => (
           <polygon key={index} points={points.map((v) => v.toFixed(1)).join(' ')} fill={FACES[ink ? 'ink' : 'chalk'][side]} vectorEffect="non-scaling-stroke" />
         ))}
       </g>
@@ -140,38 +137,41 @@ function reading(frame: number): { value: string; was: string; since: number } {
 }
 
 /** The one thing that stays put. It is pressed into its own shadow each time the number changes scene. */
-function Board({ frame }: { frame: number }) {
+function Board({ frame, stage: { board, sign } }: { frame: number; stage: Stage }) {
   const { value, was, since } = reading(frame);
   const word = WORDS.findLast(({ from }) => frame >= from)!;
   const pressed = frame >= AT.accents && since < 4;
   const signed = frame - AT.signed;
   return (
-    <div className="absolute" style={{ left: BOARD.left, top: BOARD.top, width: BOARD.width }}>
+    <>
+      <div className="absolute origin-top-left" style={{ left: board.left, top: board.top, width: board.width, transform: `scale(${board.scale})` }}>
       <div
         className={cn('border-[3px] border-edge-strong bg-surface-raised px-4 pt-2 pb-3 text-content-primary', pressed ? 'translate-x-2 translate-y-2' : 'shadow-[8px_8px_0_var(--ds-shadow-color)]')}
       >
         <Flap value={value} was={was} since={since} />
         <div className="mt-2 flex h-[60px] items-end" style={{ fontSize: word.size }}><Slam since={word.from === 0 ? 9 : frame - word.from - 2}>{word.word}</Slam></div>
       </div>
+      </div>
       {signed >= 0 ? (
         <p
           data-signature
-          className="m-0 mt-5 w-fit border-[3px] border-edge-strong bg-accent-primary px-3 py-1.5 text-[15px] font-bold text-content-inverse"
-          style={{ transform: `translateX(${[-120, -40, 10, 0][Math.min(3, Math.floor(signed / 2))]}%)`, marginLeft: signed < 6 ? -BOARD.left : 0 }}
+          className={cn('absolute m-0 border-[3px] border-edge-strong bg-accent-primary px-3 py-1.5 font-bold text-content-inverse', sign.large ? 'text-2xl' : 'text-[15px]')}
+          style={{ transform: `translateX(${[-120, -40, 10, 0][Math.min(3, Math.floor(signed / 2))]}%)`, left: signed < 6 ? 0 : board.left, top: sign.top }}
         >
           design-system.ryankelly.dev
         </p>
       ) : null}
-    </div>
+    </>
   );
 }
 
 function Scene({ frame, size, line, ink }: { frame: number; size: PostFrameSize; line: number; ink: boolean }) {
+  const stage = stageFor(size);
   return (
     <>
-      {frame < AT.accents ? <Counted frame={frame} size={size} /> : frame < AT.surfaces - 2 ? <Spiral frame={frame} /> : <Pile frame={frame} line={line} ink={ink} />}
-      <Squares frame={frame} size={size} />
-      <Board frame={frame} />
+      {frame < AT.accents ? <Counted frame={frame} size={size} /> : frame < AT.surfaces - 2 ? <Spiral frame={frame} size={size} stage={stage} /> : <Pile frame={frame} line={line} ink={ink} size={size} stage={stage} />}
+      <Squares frame={frame} size={size} stage={stage} />
+      <Board frame={frame} stage={stage} />
     </>
   );
 }
@@ -184,7 +184,7 @@ function Scene({ frame, size, line, ink }: { frame: number; size: PostFrameSize;
 export function Countdown({ frame, size }: { frame: number; size: PostFrameSize }) {
   // The line crosses in hard steps, a cube's half-width at a time.
   const crossed = between(held(frame, 3), AT.line, AT.lineEnd);
-  const swept = Math.round((-10 + crossed * (size.width + 20)) / 10) * 10;
+  const swept = Math.round((-10 + crossed * (size.width + 20)) / (size.width / 36)) * (size.width / 36);
   // One system: once it has passed, the cubes it pushed go home, one after another.
   const home = between(held(frame, 3), AT.home, AT.homeEnd);
   const line = swept * (1 - home);

@@ -26,7 +26,8 @@ samples see is what any consumer of the package gets.
 ## Graphics and video
 
 The guide is a page of the app, [Making graphics](src/apps/graphics/guide.mdx) at `/graphics/`: which way to go for a
-picture, a clip, a diagram or a report, and what goes wrong. The posts themselves are at `/posts/`.
+picture, a clip, a diagram or a report, and what goes wrong. The posts themselves are at `/posts/`, and `/clip/` takes one
+apart: how it moves, and why.
 
 ```bash
 pnpm build

@@ -144,7 +144,7 @@ drawing for each kind in `drawings.tsx`. `scripts/posts.mjs` saves them.
 - **It has to be safe to watch.** `--clip` fails on a clip with more than three flashes in any second (WCAG 2.3.1,
   `harness/flash.ts`).
 - **It steps.** A pose is held for two or three frames (`motion.ts`). Mix bursts with long holds, or it reads as slow.
-- `countdown/` is a prototype: one post that carries the front pages' spiral and cubes (#672) and the generated
+- `countdown/` is the worked example, explained at `/clip/`: one post that carries the front pages' spiral and cubes (#672) and the generated
   backgrounds. Its geometry is a copy of that pull request's, to be shared once it lands.
 - **Mark invented figures** as example data, in the picture. A post travels without its page.
 

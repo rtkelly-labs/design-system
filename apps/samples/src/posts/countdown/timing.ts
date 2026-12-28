@@ -35,9 +35,10 @@ export const AT = {
   /** The line between the two surfaces crosses the frame. */
   line: 214,
   lineEnd: 262,
-  system: 276,
-  signed: 288,
-  home: 296,
-  homeEnd: 326,
-  end: 345,
+  system: 270,
+  signed: 280,
+  home: 286,
+  homeEnd: 310,
+  /** Two still seconds after the last cube is home. */
+  end: 372,
 } as const;

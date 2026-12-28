@@ -102,7 +102,6 @@ try {
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale });
     const clip = { x: 0, y: 0, width, height };
     for (const post of posts) {
-      if (post.formats && !post.formats.includes(format)) continue;
       for (const level of levels) {
         await page.goto(`${base}/posts/?embed=1&post=${post.id}&format=${format}&level=${level}`, { waitUntil: 'networkidle' });
         await page.evaluate(() => document.fonts.ready);
