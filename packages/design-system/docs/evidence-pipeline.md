@@ -100,9 +100,10 @@ the merge base's run never had its test: a renamed snapshot (whose old name simp
 disappears) or a base install, build or capture that failed leaves the same gap, and
 the comment lists those as *before unavailable*, with the reason. Images go to an orphan
 `evidence/pr-<n>` branch and one sticky comment per PR is edited in place. Runs
-when the PR is labelled `ready-to-merge` and on every push while the label stays,
-on a `/evidence` comment at any time before that, and on dispatch with `pr: <n>`
-for branches that predate it. It used to run on every push; two thirds of those
+when the PR is labelled `ready-to-merge` and on every push while the label stays:
+`regression.yml` calls it and waits for it to finish, pass or fail, so the PR
+cannot merge before its pictures are posted. Before that, on a `/evidence`
+comment, and on dispatch with `pr: <n>` for branches that predate it. It used to run on every push; two thirds of those
 renders were of commits nobody had called ready. Stacked PRs compare against their lower branch.
 
 The video version below is still the design for recordings of interaction.
@@ -221,9 +222,10 @@ red run.
   way rule 9 asks — so a red run keeps what it got. Every evidence step is
   `continue-on-error`.
 - `manifest-fragment-*` (one day) and `verdict-key-*` are plumbing, not evidence.
-- A run of the full regression (`regression.yml` calls `ci.yml`) uploads under the
-  same names in its own run, so one sha can list two artifacts of a name. Take the
-  newest, or read `mode` (`smoke` or `full`) in each run's manifest.
+- A re-run uploads under the same names in its own run, so one sha can list two
+  artifacts of a name. Take the newest. `mode` in a manifest is `smoke` on a pull
+  request and `full` elsewhere. `regression.yml` uploads only a failure's report,
+  `evidence-playwright-report-narrow-<sha>`, and writes no manifest.
 
 ### Two tiers: ephemeral and durable
 

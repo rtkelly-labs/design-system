@@ -64,8 +64,7 @@ on:
         default: both
 
 # No concurrency group of its own: when ci.yml calls it, ci.yml's group
-# governs, and a second group here would let `regression`'s full run cancel the
-# smoke run's samples job (or the reverse) — a required job cancelled.
+# governs, and a second group here could cancel a required job on its own.
 
 permissions:
   contents: read
