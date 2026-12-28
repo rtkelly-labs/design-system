@@ -1,4 +1,5 @@
 import '@rtkelly-labs/design-system/styles.css';
+import '@rtkelly-labs/design-system/mermaid.css';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { SamplesShell } from '@/samples/SamplesShell';

@@ -32,6 +32,9 @@ importers:
       '@rtkelly-labs/design-system':
         specifier: file:temp/design-system.tgz
         version: file:temp/design-system.tgz(@date-fns/tz@1.5.0)(@tailwindcss/typography@0.5.20(tailwindcss@4.3.5))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)
+      '@rtkelly-labs/mermaid-toolkit':
+        specifier: 0.1.0-alpha.1
+        version: 0.1.0-alpha.1
       cmdk:
         specifier: ^1.1.1
         version: 1.1.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -297,11 +300,8 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@fontsource-variable/inter@5.3.0':
-    resolution: {integrity: sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA==}
-
-  '@fontsource-variable/space-grotesk@5.3.0':
-    resolution: {integrity: sha512-2IxmvfB08i9vnGB3Ym/AXvhRE+8XOjWMXIyDum03c+tPwH0FUoMNQfGpU8NXPxjbws0Vvss3AH0Zqt4oJBBAdw==}
+  '@fontsource/barlow@6.0.1':
+    resolution: {integrity: sha512-R2Ny0DEvXBv+xsdVCIC9AtH9ywYKYxKXc1pVtFNfv/3WfkMsWTIfS7sb1+qGaJYBxSDDvFv9dbnGw9361CJxXg==}
 
   '@fontsource/ibm-plex-mono@5.3.0':
     resolution: {integrity: sha512-eTgnZjZEGk1QtD3ZstF+Vclo2HLAni8YMy34/DxllwZvyz1lR/1RF/xTiAquOBO7MvqBx8D2Ig2WCPMVfdZu7Q==}
@@ -928,7 +928,7 @@ packages:
     resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
 
   '@rtkelly-labs/design-system@file:temp/design-system.tgz':
-    resolution: {integrity: sha512-NfiEuSqN/GJUCnR7vNpcKEj6Hmej/jPzErRNmstvOYX43lNJiNCmCHJ5hkqPMsInL9XSXvHfd7w0XGT6Q4ov/A==, tarball: file:temp/design-system.tgz}
+    resolution: {integrity: sha512-5x8wR4k2ia7d71RqGru9T7jO/OIAS+Fu/wHTQrqtkQUxdOAnSsTY4Z/wDvdGjIuINYczaNnslBGJeYa7H8qeUQ==, tarball: file:temp/design-system.tgz}
     version: 0.20.0
     engines: {node: '>=22'}
     peerDependencies:
@@ -940,6 +940,16 @@ packages:
       '@tailwindcss/typography':
         optional: true
       tailwindcss:
+        optional: true
+
+  '@rtkelly-labs/mermaid-toolkit@0.1.0-alpha.1':
+    resolution: {integrity: sha512-HwyXJJt7N6exqp4o2TpqtjcxPyS4mwW9Od9IxNwsC4yvPfe/GU/Ex8SVwhCSeyAbgo2MGQE3TO6NWIK45VCJ9w==}
+    engines: {node: '>=20'}
+    hasBin: true
+    peerDependencies:
+      '@resvg/resvg-js': ^2.6.2
+    peerDependenciesMeta:
+      '@resvg/resvg-js':
         optional: true
 
   '@shikijs/core@4.8.2':
@@ -2453,6 +2463,10 @@ packages:
     resolution: {integrity: sha512-ojmeN0qd+y0jszEtoY48r0Peq5dwMEkIlCOu6Q5f41lfkswXuKtYrhgoTpLnyIcHm24Uhqx+5Tqm2InSwLhE6Q==}
     engines: {node: '>=8'}
 
+  pele@1.13.0:
+    resolution: {integrity: sha512-Ie8UKY9x00MsuR3jO6AzUwzK2Z6MIV3Tf4EDdITiuk8Uaz8K7g0R082WqsqNaSU8DdgkrRvZThzhit83mi/uiw==}
+    engines: {node: '>=20'}
+
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
 
@@ -3214,9 +3228,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@fontsource-variable/inter@5.3.0': {}
-
-  '@fontsource-variable/space-grotesk@5.3.0': {}
+  '@fontsource/barlow@6.0.1': {}
 
   '@fontsource/ibm-plex-mono@5.3.0': {}
 
@@ -3729,8 +3741,7 @@ snapshots:
   '@rtkelly-labs/design-system@file:temp/design-system.tgz(@date-fns/tz@1.5.0)(@tailwindcss/typography@0.5.20(tailwindcss@4.3.5))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)':
     dependencies:
       '@base-ui/react': 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@fontsource-variable/inter': 5.3.0
-      '@fontsource-variable/space-grotesk': 5.3.0
+      '@fontsource/barlow': 6.0.1
       '@fontsource/ibm-plex-mono': 5.3.0
       '@fontsource/vt323': 5.3.0
       '@microcharts/react': 0.19.1(react@19.3.1)
@@ -3757,6 +3768,10 @@ snapshots:
       - '@types/react-dom'
       - date-fns
       - tailwind-merge
+
+  '@rtkelly-labs/mermaid-toolkit@0.1.0-alpha.1':
+    dependencies:
+      pele: 1.13.0
 
   '@shikijs/core@4.8.2':
     dependencies:
@@ -5722,6 +5737,8 @@ snapshots:
   path-exists@4.0.0: {}
 
   path-key@3.1.1: {}
+
+  pele@1.13.0: {}
 
   picocolors@1.1.1: {}
 

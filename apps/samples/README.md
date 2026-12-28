@@ -7,7 +7,8 @@ an npm consumer gets it ([ADR 0013](../../packages/design-system/docs/adr/0013-s
 
 | Sample | Source |
 |---|---|
-| Kanban board, Inbox, Settings, Configuration, Calendar, IDE, Blog, Generated backgrounds | this app (`src/apps/`) |
+| Kanban board, Inbox, Settings, Configuration, Calendar, IDE, Blog, Generated backgrounds, Making graphics | this app (`src/apps/`) |
+| Social posts | this app (`src/posts/`) |
 | SaaS landing page, Observability console, Review report, Pull request review | compositions the package exports |
 
 ## Quick start
@@ -21,6 +22,21 @@ From the repository root, `pnpm samples:install` and `pnpm samples` do the same.
 `pnpm ds git:<ref>` and `pnpm ds path:<another monorepo checkout>` switch the source; `pnpm ds` alone
 (`local`) switches back. Each one is packed into the same tarball npm would serve, so what the
 samples see is what any consumer of the package gets.
+
+## Graphics and video
+
+The guide is a page of the app, [Making graphics](src/apps/graphics/guide.mdx) at `/graphics/`: which way to go for a
+picture, a clip, a diagram or a report, and what goes wrong. The posts themselves are at `/posts/`.
+
+```bash
+pnpm build
+pnpm posts                                        # every post, size and theme -> temp/posts/*.png
+pnpm posts --post chart --format story            # some of them
+pnpm posts --post chart --format story --clip     # as an MP4 (needs ffmpeg)
+```
+
+A post is an entry in `src/posts/posts.ts`. Sizes: a story (9:16), a feed post (4:5), a square, a link preview and a
+16:9 video.
 
 ## Blind trials
 

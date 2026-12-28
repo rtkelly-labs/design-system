@@ -5,7 +5,8 @@
  *   of them is exported from the file as `toc`, so the contents cannot drift
  *   from the headings;
  * - a fence is coloured by Shiki into spans that name a role's custom property,
- *   never a hue, and ` ```ts title="caps.test.ts" ` titles its block.
+ *   never a hue, and ` ```ts title="caps.test.ts" ` titles its block;
+ * - a `mermaid` fence becomes its drawing (`diagram.mjs`).
  *
  * `CodeBlock` takes finished children and owns no highlighter (issue 209), so
  * this is the application's part. It runs at build time.
@@ -15,6 +16,7 @@ import { Slugger } from '@rtkelly-labs/design-system';
 import { createHighlighterCore } from 'shiki/core';
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
 import { codeRoles } from './code-roles.mjs';
+import { drawDiagram } from './diagram.mjs';
 
 const LANGUAGES = ['ts', 'tsx', 'css', 'json', 'diff', 'python', 'go', 'rust', 'csharp', 'sql', 'bash', 'yaml', 'html'];
 
@@ -92,8 +94,12 @@ export default function rehypePost() {
       const code = element.tagName === 'pre' ? element.children[0] : undefined;
       if (code?.tagName !== 'code') continue;
       const title = /\btitle="([^"]+)"/.exec(code.data?.meta ?? '')?.[1];
-      if (title) element.properties.title = title;
       const lang = (code.properties.className ?? []).map(String).find((name) => name.startsWith('language-'))?.slice('language-'.length);
+      if (lang === 'mermaid') {
+        drawDiagram(element, textOf(code), title);
+        continue;
+      }
+      if (title) element.properties.title = title;
       // One without a language is output, or a terminal's lines: it stays as it is written.
       if (!lang) continue;
       // A typo would otherwise be plain text that nobody notices.

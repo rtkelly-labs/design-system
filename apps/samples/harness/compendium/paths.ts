@@ -569,6 +569,37 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     ],
   },
   {
+    slug: 'graphics',
+    paths: [
+      { id: 'default', label: 'The guide', description: 'Which way to go for each kind of graphic, the commands, and a Mermaid diagram drawn at build time.', kind: 'default', fullPage: true },
+      {
+        id: 'diagram',
+        label: 'A diagram',
+        description: 'A Mermaid diagram coloured by the roles of the current Level.',
+        kind: 'view',
+        drive: (page) => scrollToHeading(page, 'A diagram'),
+      },
+    ],
+  },
+  {
+    slug: 'posts',
+    paths: [
+      { id: 'default', label: 'Announcement, as a story', description: 'The first post on the frame that is its still.', kind: 'default' },
+      ...(['number', 'chart', 'terminal', 'screen'] as const).map((id): SamplePath => ({
+        id,
+        label: `The ${id} post`,
+        description: `The ${id} post on its last frame, as a story.`,
+        kind: 'view',
+        drive: async (page) => {
+          const address = new URL(page.url());
+          address.searchParams.set('post', id);
+          await page.goto(address.href);
+          await page.locator('[data-post]').waitFor({ state: 'visible' });
+        },
+      })),
+    ],
+  },
+  {
     slug: 'atomic-ladder',
     paths: [
       {

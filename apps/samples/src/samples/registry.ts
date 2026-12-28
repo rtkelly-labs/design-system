@@ -176,6 +176,20 @@ export const SAMPLES: readonly SampleDef[] = [
     source: 'local',
   },
   {
+    slug: 'graphics',
+    group: 'pages',
+    title: 'Making graphics',
+    lede: 'How to make a picture, a clip or a diagram with the system: which way to go for each, the commands, and what goes wrong.',
+    source: 'local',
+  },
+  {
+    slug: 'posts',
+    group: 'pages',
+    title: 'Social posts',
+    lede: 'Five posts drawn by real components in five sizes, from a story to a video, still or moving. Save them with pnpm posts.',
+    source: 'local',
+  },
+  {
     slug: 'atomic-ladder',
     group: 'tiers',
     title: 'Atomic ladder',

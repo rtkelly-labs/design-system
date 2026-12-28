@@ -1,0 +1,127 @@
+import { Diagram } from './Diagram';
+
+A picture made with the system uses the same components and the same colours as a page. What changes is the frame, and how the file is saved. Commands run in `apps/samples`.
+
+## Which way to go
+
+| You want | Use | Start from |
+|---|---|---|
+| A post for a phone, or a link preview | A post, saved as an image | [Social posts](/posts/) |
+| A short clip | The same post, saved as a video | [Social posts](/posts/) |
+| A diagram in a post or in docs | A `mermaid` block | [A diagram](#a-diagram), below |
+| A picture as a file, for a README or somebody else's software | `backgroundSvg` | [A picture as a file](#a-picture-as-a-file), below |
+| A report from a program that has no React | The package's `theme.css` | [A page without React](#a-page-without-react), below |
+
+## A post for a phone
+
+Add an entry to `src/posts/posts.ts`. The words go there, and `kind` picks the drawing: an announcement, one number, a chart, a terminal or an app screen.
+
+```ts title="src/posts/posts.ts"
+{
+  id: 'release',
+  label: 'Release',
+  kind: 'announce',
+  title: 'Backgrounds that draw themselves',
+  detail: 'In the colours of your theme, still or moving.',
+  background: 'hex-grid',
+  seconds: 4,
+}
+```
+
+Look at it in [Social posts](/posts/), in every size and both themes. Then save it.
+
+```bash
+pnpm build
+pnpm posts --post release
+```
+
+That writes one image for each size and theme to `temp/posts/`.
+
+| Size | Laid out at | Saved at |
+|---|---|---|
+| Story 9:16 | 360 by 640 | 1080 by 1920 |
+| Feed 4:5 | 360 by 450 | 1080 by 1350 |
+| Square 1:1 | 360 by 360 | 1080 by 1080 |
+| Link preview | 600 by 315 | 1200 by 630 |
+| Video 16:9 | 960 by 540 | 1920 by 1080 |
+
+**Say one thing.** Somebody scrolling gives a post about a second. If it needs two sentences to explain, it is two posts.
+
+**Keep words out of the bands a story covers.** The app draws its own header and reply bar there. The studio has a switch that marks them.
+
+## A clip
+
+Every post is also a clip, and ends on the frame that is its still.
+
+```bash
+pnpm posts --post release --format story --clip
+```
+
+This needs `ffmpeg`. Movement comes from the frame number and from nothing else, so a clip is the same every time it is saved. `progress` runs from 0 to 1 over the clip. Components take it as a prop:
+
+```tsx title="src/posts/drawings.tsx"
+<GeneratedBackground background={hexGridBackground} use="art" at={progress} />
+<Terminal runs={[{ id: 'install', command: command.slice(0, typed) }]} />
+```
+
+The same props work in Remotion, with `useCurrentFrame()` for the number.
+
+## A diagram
+
+Write a `mermaid` block in an MDX file, with a title. It is drawn when the page is built, so the reader downloads a drawing and no library. Change the theme and it follows.
+
+```mermaid title="How a post becomes a file"
+graph LR
+  Post[posts.ts] --> Page[Social posts]
+  Page --> Still{Still or clip?}
+  Still -->|still| Png[(PNG)]
+  Still -->|clip| Frames[One shot a frame]
+  Frames --> Mp4[(MP4)]
+```
+
+In a project of your own, add the toolkit and import the package's theme for it. That is all the colouring there is.
+
+```css
+@import "@rtkelly-labs/design-system/theme.css";
+@import "@rtkelly-labs/design-system/mermaid.css";
+```
+
+`mdx/diagram.mjs` is the build step here. Mermaid's own library, which draws in the reader's browser, does not read these colours.
+
+## A picture as a file
+
+`backgroundSvg` gives any of the generated backgrounds as the text of an SVG file, with the colours written in. It opens anywhere, and needs no browser to make.
+
+```ts title="cover.mjs"
+import { writeFileSync } from 'node:fs';
+import { backgroundSvg, contourBackground } from '@rtkelly-labs/design-system';
+
+const scene = { width: 1200, height: 630 };
+writeFileSync('cover.svg', backgroundSvg(contourBackground, { level: 'sketch', scene }));
+```
+
+For a chart or any other component, save an image with `pnpm posts`.
+
+## A page without React
+
+`theme.css` works in a plain HTML file, with no build. Put it beside the page, or paste it into a `style` element if the report has to be one file. Then colour by role.
+
+```html title="report.html"
+<html data-theme="sketch">
+  <link rel="stylesheet" href="theme.css">
+  <body style="background: var(--ds-surface-base); color: var(--ds-text-primary)">
+    <svg viewBox="0 0 200 60">
+      <rect width="120" height="20" style="fill: var(--ds-accent-primary)" />
+    </svg>
+  </body>
+</html>
+```
+
+It does not follow the reader's light or dark setting by itself: `data-theme` decides. Do not copy the colour values out of it. Copies go out of date, and nothing tells you.
+
+## What goes wrong
+
+- **Laying out at the size of the file.** The type is sized for reading. In a frame 1080 wide it comes out a third of the size on a phone.
+- **Laying out one size and hoping it fits another.** `pnpm posts` measures each post in its frame, and fails with the name of any that runs over.
+- **Capturing something that plays by the clock.** `GeneratedBackground` with `animated` gives a different picture each time. In a clip, give it `at`, the moment to draw.
+- **Saving a component's SVG on its own.** Its colours are in the page's CSS, so the file comes out black. Save an image, or use `backgroundSvg` for a background.

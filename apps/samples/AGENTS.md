@@ -35,6 +35,7 @@ pnpm report experiments/<id>.json  # win rates, position bias, ranking
 pnpm compendium                    # A4 summary + detail compendia + summary.json (compendium/; --edition summary|detail|both)
 pnpm test                          # harness unit tests (node --test)
 pnpm cards                         # every design-choice card as PNGs in temp/cards/ (needs pnpm start running)
+pnpm posts                         # social posts as PNGs in temp/posts/, or MP4s with --clip (needs pnpm build)
 pnpm check:parity            # the latest release built from git packs to the registry's tarball, byte for byte
 pnpm lint && pnpm typecheck && pnpm check:tokens
 ```
@@ -128,6 +129,22 @@ CI is `.github/workflows/samples.yml` (these checks, then the compendium as evid
   it is open (see Experiments), drawn beside that experiment. Once decided it is deleted, alternatives
   and all, and the commit message records the question, the choices, the answer and the evidence.
   A sample never keeps a decided alternative, and never draws something a decision ruled out.
+
+## Posts
+
+`src/posts/` draws social posts, and clips of them. The words are in `posts.ts`, the sizes in `formats.ts`, and one
+drawing for each kind in `drawings.tsx`. `scripts/posts.mjs` saves them.
+
+- **Lay out at reading size.** A feed post is 360px wide, a phone's own width, and the browser's device scale enlarges
+  it. Nothing in a post is under 14px (`harness/posts.test.ts`), except a chart's own axis labels at 13px.
+- **A drawing is a function of `progress`.** No transition, timer or clock: `pnpm posts --clip` asks for one frame at a
+  time, and the last frame is the still.
+- **It has to fit.** `pnpm posts` fails when a post's signature leaves the frame, or enters the band a story's own
+  controls cover, or when a terminal has more in it than shows.
+- **Mark invented figures** as example data, in the picture. A post travels without its page.
+
+A ` ```mermaid title="…" ` fence in any `.mdx` file is drawn at build time by `mdx/diagram.mjs`. The file has to import
+`Diagram` from `src/apps/graphics/Diagram.tsx`.
 
 ## Experiments
 
