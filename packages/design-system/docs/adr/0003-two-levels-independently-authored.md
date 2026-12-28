@@ -16,7 +16,7 @@ unreachable from the OS preference.
 
 But collapsing to two is not the interesting part of the decision. The authored colour across this
 repo and the blog holds two identities that are not variations of one theme. What each one is,
-and how it draws, is in [`DESIGN.md`](../../DESIGN.md) §2. This record is about the structure that
+and how it draws, is in [`DESIGN.md`](../../../../DESIGN.md) §2. This record is about the structure that
 follows from there being two.
 
 **The decision: the ladder is exactly two Levels, `midnight` and `sketch`. Each is an

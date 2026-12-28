@@ -7,7 +7,7 @@ import { LEVELS, PALETTE_HUES } from './theme/levels';
 /** DESIGN.md is copied into other tools without the code beside it, so the values it types are checked here. */
 const root = path.resolve(import.meta.dirname, '..');
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8').replace(/\s+/g, ' ');
-const design = read('DESIGN.md');
+const design = read('../../DESIGN.md');
 /** Fails with the sentence that is missing, not with the whole file. */
 const says = (words: string) => expect(design.includes(words), `DESIGN.md should say: ${words}`).toBe(true);
 

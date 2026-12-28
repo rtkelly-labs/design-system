@@ -52,9 +52,9 @@ role's font and word space are `!important` inside the utilities layer. Change t
 
 **Strength still belongs to each part.** A part chooses `type-strong` or `type-normal` where it differs
 from its role. The setting says only what "strong" looks like, so this is not the page-wide weight
-switch that [DESIGN.md §6](../../DESIGN.md) rejects.
+switch that [DESIGN.md §6](../../../../DESIGN.md) rejects.
 
-**Capitals** stay a statement or a stamp ([DESIGN.md §7](../../DESIGN.md)):
+**Capitals** stay a statement or a stamp ([DESIGN.md §7](../../../../DESIGN.md)):
 `title` and `stamp` have them and no other role does.
 
 ## Consequences
