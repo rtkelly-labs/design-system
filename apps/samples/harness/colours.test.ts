@@ -4,7 +4,7 @@ import { LEVELS } from '@rtkelly-labs/design-system';
 import { closeness, matches, reads } from '../src/apps/colours/match.ts';
 
 test('a token is found from its own colour, whichever job it is for', () => {
-  for (const level of ['midnight', 'sketch'] as const) {
+  for (const level of ['slate', 'sketch'] as const) {
     const { surface, text, border, accent, intent } = LEVELS[level];
     for (const [job, colors] of [['Ground', { base: surface.base, sunken: surface.sunken }], ['Text', text], ['Edge', border], ['Accent', accent], ['Meaning', intent]] as const) {
       for (const color of Object.values(colors)) {
