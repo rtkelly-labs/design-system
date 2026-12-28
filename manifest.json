@@ -1,0 +1,23 @@
+{
+  "pr": "630",
+  "head": "9d4dcec7ee1e1112d4e3c858c5a7be0db04c9dc8",
+  "base": "8af590137adfcd4b7923de836e6463f9c719d7db",
+  "baseRef": "sweep-ticker-tape",
+  "status": "rendered",
+  "total": 298,
+  "baseStatus": "rendered",
+  "changed": [
+    "indexshell-footer-with-options-mobile",
+    "indexshell-index-open-mobile",
+    "indexshell-stepped-in-mobile",
+    "indexshell-footer-in-the-corner",
+    "indexshell-footer-with-options",
+    "indexshell-index-open",
+    "indexshell-index-with-everything",
+    "indexshell-sections",
+    "indexshell-stepped-in"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
