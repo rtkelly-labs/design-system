@@ -832,7 +832,7 @@ test.describe('Application shapes', () => {
 
 /** Read from the rendered page: jsdom has no stylesheet, so a unit test could only match class names. */
 test.describe('Frames and dividers', () => {
-  for (const [level, style] of [['midnight', 'solid'], ['sketch', 'dashed']] as const) {
+  for (const [level, style] of [['slate', 'solid'], ['sketch', 'dashed']] as const) {
     test(`a divider is a hairline, ${style} on ${level}`, { tag: '@chromium-only' }, async ({ page }) => {
       const story = 'components-layout-divider--between-sections';
       await page.goto(`/iframe.html?id=${story}&viewMode=story&globals=level:${level}`);
