@@ -22,7 +22,8 @@ function foldersIn({ files, items }: DataTransfer): Set<File> {
 
 /**
  * Makes any element somewhere files can be dropped. Spread `dropProps` on it,
- * and draw `over` while files are held above it.
+ * and draw `over` while files are held above it. Of two, one inside the other,
+ * the inner one takes the drop.
  *
  * A drop cannot be done from a keyboard, so use it beside a way to choose
  * files, or use `FileDrop`, which is both. Anything else that is dragged, such
@@ -32,9 +33,13 @@ export function useFileDrop({ onFiles, disabled = false, ...rules }: UseFileDrop
   const [over, setOver] = useState(false);
   const hold = (event: DragEvent) => {
     if (disabled || !carriesFiles(event)) return;
+    // Something inside has it, and this may have been lit on the way there.
+    if (event.isDefaultPrevented()) {
+      setOver(false);
+      return;
+    }
     // Without this the browser opens the file in place of the page.
     event.preventDefault();
-    event.stopPropagation();
     event.dataTransfer.dropEffect = 'copy';
     setOver(true);
   };
@@ -49,9 +54,8 @@ export function useFileDrop({ onFiles, disabled = false, ...rules }: UseFileDrop
       },
       onDrop: (event: DragEvent) => {
         setOver(false);
-        if (disabled || !carriesFiles(event)) return;
+        if (disabled || !carriesFiles(event) || event.isDefaultPrevented()) return;
         event.preventDefault();
-        event.stopPropagation();
         const { taken, refused } = sortFiles(Array.from(event.dataTransfer.files), rules, foldersIn(event.dataTransfer));
         onFiles(taken, refused);
       },

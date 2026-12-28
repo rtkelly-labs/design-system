@@ -86,10 +86,11 @@ export const StagedFiles = forwardRef<HTMLDivElement, StagedFilesProps>(function
               {(note || state === 'failed') && <span className={cn('type-note', state === 'failed' ? 'type-strong text-intent-danger' : 'text-content-muted')}>{note ?? 'It was not sent.'}</span>}
             </div>
             {state === 'failed' && onRetry && (
-              <Button size="xs" variant="secondary" aria-label={`Send ${name} again`} onClick={() => onRetry(id)}><RotateCw aria-hidden className="size-3" />Retry</Button>
+              <Button type="button" size="xs" variant="secondary" aria-label={`Send ${name} again`} onClick={() => onRetry(id)}><RotateCw aria-hidden className="size-3" />Retry</Button>
             )}
             {onRemove && (
               <Button
+                type="button"
                 size="icon-xs"
                 variant="bare"
                 data-file-remove=""
