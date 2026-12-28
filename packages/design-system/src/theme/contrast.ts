@@ -533,7 +533,7 @@ export function auditContrast(
  * Reported, not gated. It is the other half of tuning `text.muted`: darkening it
  * for legibility is free until it lands so close to `text.secondary` that the
  * two stop reading as two tones. #372 measured `#4f4a3d` on sketch at 7 Lc from
- * secondary, which is why `#5c5546` was chosen instead.
+ * secondary, which is why its muted stays at the lightness it has.
  */
 export interface TextHierarchyStep {
   level: ThemeLevel;

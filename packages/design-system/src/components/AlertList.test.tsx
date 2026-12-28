@@ -54,7 +54,7 @@ describe('AlertList', () => {
         expect(row.className).not.toContain('sm:grid-cols-');
       } else {
         expect(rule.classList.contains('sm:wrap-anywhere')).toBe(false);
-        expect(row.className).toContain('sm:grid-cols-[5.5rem_minmax(0,1fr)_auto_auto_7.5rem]');
+        expect(row.className).toContain('sm:grid-cols-[5.5rem_minmax(0,1fr)_auto_auto_8.5rem]');
       }
     } finally {
       measure.mockRestore();
