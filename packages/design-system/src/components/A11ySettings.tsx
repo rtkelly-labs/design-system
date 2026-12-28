@@ -80,6 +80,7 @@ export const A11ySettings = forwardRef<HTMLDivElement, A11ySettingsProps>(functi
           <div key={setting}>
             <SegmentedControl
               label={label}
+              data-control-size="sm"
               value={state[setting]}
               choices={A11Y_CHOICES[setting].map((value) => ({ value, label: (choices as Record<string, string>)[value]! }))}
               onValueChange={(next) => set(setting, next as A11yState[typeof setting])}
