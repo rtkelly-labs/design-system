@@ -922,14 +922,14 @@ for (const job of jobsOf('.github/workflows/ci.yml')) {
     }
     const needs = /^\s{4}needs:\s*\[?[^\n]*\bvisual\b/m.test(job.body);
     const gated = /^\s{4}if:[^\n]*needs\.visual\.result == 'success'/m.test(job.body);
-    // A smoke run scans a fraction of the narrow viewport. The key means "the
-    // full matrix passed", so only `main` and the `ready-to-merge` regression
-    // may write it.
-    const fullOnly = /^\s{4}if:[^\n]*\(github\.event_name != 'pull_request' \|\| inputs\.full\)/m.test(job.body);
+    // A pull request scans a fraction of the narrow viewport here, and the rest
+    // in `regression.yml`. The key means "the full matrix passed", so no
+    // pull-request run may write it.
+    const fullOnly = /^\s{4}if:[^\n|]* && github\.event_name != 'pull_request'$/m.test(job.body);
     if (!fullOnly) {
       problems.push(
         `ci.yml \`${job.id}\` saves the visual verdict on smoke runs. Gate it on ` +
-          "`(github.event_name != 'pull_request' || inputs.full)`, or a full run reuses a scan it never had.",
+          "`&& github.event_name != 'pull_request'`, or a later run reuses a scan nothing made.",
       );
     }
     if (!needs || !gated) {
@@ -956,7 +956,7 @@ for (const job of jobsOf('.github/workflows/ci.yml')) {
             .filter(Boolean).join('; ')}). A job output holds one leg's key; legs on different runner images disagree.`,
       );
     }
-    note('verdict', sameImage && fullOnly && needs && gated && collects && compares && saveGated && published, `ci.yml ${job.id} — records the verdict on full runs only, after every visual shard, when all legs agree`);
+    note('verdict', sameImage && fullOnly && needs && gated && collects && compares && saveGated && published, `ci.yml ${job.id} — records the verdict off pull requests only, after every visual shard, when all legs agree`);
   }
   if (visual && /steps\.verdict\./.test(visual.body) && !recorders.length) {
     problems.push(
