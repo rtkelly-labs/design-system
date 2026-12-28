@@ -27,12 +27,20 @@ const TYPED_IN = 'input, textarea, select, [contenteditable]:not([contenteditabl
 type Preventable = SyntheticEvent & { preventBaseUIHandler: () => void };
 
 /**
- * A field keeps the browser's menu. Base UI also cancels the browser's from a
+ * Two presses are not the area's. One is in something it drew elsewhere on the
+ * page, such as an open `Menu`, which React still reports here.
+ *
+ * The other is in a field, which keeps the browser's menu. Base UI also cancels the browser's from a
  * listener on the document, so the event has to stop short of it, and React
  * itself may be listening on the document.
  */
-function leaveFieldsAlone(event: Preventable) {
-  if (!(event.target instanceof Element) || !event.target.closest(TYPED_IN)) return;
+function leaveOthersAlone(event: Preventable) {
+  if (!(event.target instanceof Element)) return;
+  if (!event.currentTarget.contains(event.target)) {
+    event.preventBaseUIHandler();
+    return;
+  }
+  if (!event.target.closest(TYPED_IN)) return;
   event.preventBaseUIHandler();
   event.stopPropagation();
   event.nativeEvent.stopImmediatePropagation();
@@ -68,9 +76,16 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
   const portalTheme = usePortalThemeAttribute();
   return (
     <BaseContextMenu.Root disabled={disabled} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}>
-      <BaseContextMenu.Trigger render={trigger} onContextMenu={leaveFieldsAlone} onTouchStart={leaveFieldsAlone} />
+      <BaseContextMenu.Trigger render={trigger} onContextMenu={leaveOthersAlone} onTouchStart={leaveOthersAlone} />
       <BaseContextMenu.Portal>
-        <BaseContextMenu.Positioner {...portalTheme} collisionPadding={8} data-slot="context-menu-positioner" className={styles.positioner()}>
+        <BaseContextMenu.Positioner
+          {...portalTheme}
+          collisionPadding={8}
+          // The menu has no menu of its own, and the browser's would cover it.
+          onContextMenu={(event) => event.preventDefault()}
+          data-slot="context-menu-positioner"
+          className={styles.positioner()}
+        >
           <BaseContextMenu.Popup ref={ref} aria-label={label} data-slot="context-menu" className={styles.popup({ class: className })} {...props}>
             {children}
           </BaseContextMenu.Popup>

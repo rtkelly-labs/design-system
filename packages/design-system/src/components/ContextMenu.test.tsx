@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { ContextMenu } from './ContextMenu';
-import { MenuItem } from './Menu';
+import { Menu, MenuItem } from './Menu';
 
 function Area({ onRename, disabled, onOpenChange }: { onRename?: () => void; disabled?: boolean; onOpenChange?: (open: boolean) => void }) {
   return (
@@ -65,6 +65,20 @@ describe('ContextMenu', () => {
     rightClick(screen.getByText('api'));
     await screen.findByRole('menu', { name: 'Row' });
     expect(screen.getAllByRole('menu')).toHaveLength(1);
+    // The menu is drawn at the end of the page, and to React it is still inside the outer area.
+    expect(rightClick(screen.getByRole('menuitem', { name: 'Restart' }))).toBe(false);
+    expect(screen.queryByRole('menu', { name: 'Page' })).toBeNull();
+  });
+
+  it('leaves alone a press in a menu that something inside it has opened', async () => {
+    render(
+      <ContextMenu label="Row" trigger={<div><Menu trigger={<button type="button">More</button>}><MenuItem>Rename</MenuItem></Menu></div>}>
+        <MenuItem>Restart</MenuItem>
+      </ContextMenu>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'More' }));
+    rightClick(await screen.findByRole('menuitem', { name: 'Rename' }));
+    expect(screen.queryByRole('menu', { name: 'Row' })).toBeNull();
   });
 
   it('gives its ref, classes and other props to the menu', async () => {
