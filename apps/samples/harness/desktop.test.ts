@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { frontWindow, keepReachable, openAll, readOpen, reduceWindows, snapAt, writeOpen } from '../src/apps/desktop/windows.ts';
+import { frontWindow, keepReachable, openAll, readOpen, reduceWindows, snapAt, spreadOut, writeOpen } from '../src/apps/desktop/windows.ts';
+import { reduceNotifications } from '../src/apps/desktop/notifications.ts';
 
 const area = { width: 1200, height: 800 };
 const three = openAll(['a', 'b', 'c']);
@@ -93,4 +94,33 @@ test('a link to many tiles keeps them as small as they were', () => {
     x: Math.round(w.rect.x), y: Math.round(w.rect.y), width: Math.round(w.rect.width), height: Math.round(w.rect.height),
   })));
   assert.ok(back[0]!.rect.width < 360 && back[0]!.rect.height < 240);
+});
+
+test('in the overview every window is inside the desktop, in its own shape, and none covers another', () => {
+  for (const at of [area, { width: 390, height: 780 }]) {
+    for (let count = 1; count <= 9; count += 1) {
+      const windows = reduceWindows(openAll([...'abcdefghi'].slice(0, count)), { type: 'minimise', id: 'a' });
+      const frames = spreadOut(windows, at).map((one) => one.frame);
+      assert.equal(frames.length, count);
+      frames.forEach((f, i) => {
+        assert.ok(f.width > 0 && f.x >= 0 && f.y >= 0 && f.x + f.width <= at.width && f.y + f.height + 32 <= at.height, `${count} at ${at.width}`);
+        assert.ok(Math.abs(f.width / f.height - 840 / 560) < 0.001);
+        for (const g of frames.slice(i + 1)) {
+          assert.ok(f.x + f.width <= g.x || g.x + g.width <= f.x || f.y + f.height <= g.y || g.y + g.height <= f.y, `${count} overlap`);
+        }
+      });
+    }
+  }
+});
+
+test('notifications are newest first, unread until read, and no more than anyone would read', () => {
+  const say = (title: string) => ({ type: 'add', app: 'a', title, intent: 'info', at: '10:42' }) as const;
+  const two = reduceNotifications(reduceNotifications([], say('one')), say('two'));
+  assert.deepEqual(two.map((n) => [n.title, n.unread]), [['two', true], ['one', true]]);
+  assert.ok(reduceNotifications(two, { type: 'read' }).every((n) => !n.unread));
+  assert.deepEqual(reduceNotifications(two, { type: 'dismiss', key: two[0]!.key }).map((n) => n.title), ['one']);
+  let many = two;
+  for (let i = 0; i < 50; i += 1) many = reduceNotifications(many, say(String(i)));
+  assert.equal(many.length, 30);
+  assert.equal(new Set(many.map((n) => n.key)).size, 30);
 });

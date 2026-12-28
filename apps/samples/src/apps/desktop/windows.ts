@@ -115,6 +115,47 @@ export function snapAt(x: number, y: number, area: Area): Snap | null {
   return y < GAP / 2 ? 'full' : null;
 }
 
+/** Where a window is drawn, which for a snapped one is not its own `rect`. */
+export function drawnRect({ rect, snap }: DesktopWindow, area: Area): Rect {
+  if (snap === 'full') return { x: 0, y: 0, ...area };
+  if (snap) return { x: snap === 'left' ? 0 : area.width / 2, y: 0, width: area.width / 2, height: area.height };
+  return { ...rect, x: Math.min(rect.x, area.width - REACH.x), y: Math.min(rect.y, area.height - REACH.y) };
+}
+
+export interface Spread {
+  id: string;
+  /** Where it is seen, made small. */
+  frame: Rect;
+  /** What takes the window from where it is drawn to its frame. */
+  transform: string;
+}
+
+/** Room round each window in the overview, and under it for its name. */
+const MARGIN = 24;
+const NAME = 32;
+
+/**
+ * Every window at once, minimised ones too, side by side and as large as fits.
+ * In the order they were opened, so each is where it was the last time.
+ */
+export function spreadOut(windows: readonly DesktopWindow[], area: Area, allFull = false): readonly Spread[] {
+  const columns = Math.ceil(Math.sqrt(windows.length * Math.min(1, area.width / area.height)));
+  const rows = Math.ceil(windows.length / columns);
+  const width = (area.width - MARGIN * (columns + 1)) / columns;
+  const height = (area.height - MARGIN * (rows + 1)) / rows - NAME;
+  return windows.map((w, index) => {
+    const from = drawnRect(allFull ? { ...w, snap: 'full' } : w, area);
+    const scale = Math.min(1, width / from.width, height / from.height);
+    const frame = {
+      width: from.width * scale,
+      height: from.height * scale,
+      x: MARGIN + (index % columns) * (width + MARGIN) + (width - from.width * scale) / 2,
+      y: MARGIN + Math.floor(index / columns) * (height + NAME + MARGIN) + (height - from.height * scale) / 2,
+    };
+    return { id: w.id, frame, transform: `translate(${frame.x - from.x}px, ${frame.y - from.y}px) scale(${scale})` };
+  });
+}
+
 const SNAPS: readonly string[] = ['left', 'right', 'full'] satisfies Snap[];
 
 /**

@@ -1,13 +1,13 @@
 'use client';
 
-import { useId, useRef } from 'react';
-import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
+import { useId, useRef, useState } from 'react';
+import type { CSSProperties, KeyboardEvent, PointerEvent, ReactNode } from 'react';
 import { Maximize2, Minimize2, Minus, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Button, cn } from '@rtkelly-labs/design-system';
 import { useDrag } from './useDrag';
 import { MIN_HEIGHT, MIN_WIDTH, REACH, keepReachable, snapAt } from './windows';
-import type { DesktopWindow, Rect, WindowAction } from './windows';
+import type { DesktopWindow, Rect, Snap, WindowAction } from './windows';
 
 const STEP = 24;
 
@@ -34,6 +34,8 @@ export interface WindowProps {
   Icon: LucideIcon;
   /** In front of the others. */
   active: boolean;
+  /** Set while every window is in view: what makes this one small and puts it in its place. */
+  transform?: string;
   onAction: (action: WindowAction) => void;
   onMinimise: () => void;
   onClose: () => void;
@@ -51,10 +53,13 @@ export interface WindowProps {
  * window and raises it, where an iframe would keep the click, and Tab does not
  * go into a page that is covered. Below `md` a window is the whole desktop.
  */
-export function Window({ window: win, title, Icon, active, onAction, onMinimise, onClose, children }: WindowProps) {
+export function Window({ window: win, title, Icon, active, transform, onAction, onMinimise, onClose, children }: WindowProps) {
   const box = useRef<HTMLElement>(null);
   const start = useRef<Rect>(win.rect);
   const keysId = useId();
+
+  /** Where it would snap if it were let go now. */
+  const [snapping, setSnapping] = useState<Snap | null>(null);
 
   const area = () => {
     const desktop = box.current!.offsetParent!;
@@ -65,6 +70,10 @@ export function Window({ window: win, title, Icon, active, onAction, onMinimise,
   const drawn = (): Rect => {
     const { offsetLeft: x, offsetTop: y, offsetWidth: width, offsetHeight: height } = box.current!;
     return { x, y, width, height };
+  };
+  const snapUnder = (event: PointerEvent<HTMLElement>) => {
+    const { left, top } = box.current!.offsetParent!.getBoundingClientRect();
+    return snapAt(event.clientX - left, event.clientY - top, area());
   };
   const toggleFull = () => onAction({ type: 'snap', id: win.id, snap: win.snap === 'full' ? null : 'full' });
 
@@ -78,13 +87,16 @@ export function Window({ window: win, title, Icon, active, onAction, onMinimise,
       const across = (event.clientX - left) / width;
       start.current = { ...win.rect, x: at.x + across * (at.width - win.rect.width), y: at.y };
     },
-    onMove: (dx, dy) => place({ ...start.current, x: start.current.x + dx, y: start.current.y + dy }),
+    onMove: (dx, dy, event) => {
+      place({ ...start.current, x: start.current.x + dx, y: start.current.y + dy });
+      setSnapping(snapUnder(event));
+    },
     onEnd: (event) => {
-      const desktop = box.current!.offsetParent!;
-      const { left, top } = desktop.getBoundingClientRect();
-      const snap = snapAt(event.clientX - left, event.clientY - top, area());
+      const snap = snapUnder(event);
+      setSnapping(null);
       if (snap) onAction({ type: 'snap', id: win.id, snap });
     },
+    onCancel: () => setSnapping(null),
   });
   const size = useDrag({
     onStart: () => {
@@ -105,6 +117,7 @@ export function Window({ window: win, title, Icon, active, onAction, onMinimise,
   const { x, y, width, height } = win.rect;
   const placed = {
     zIndex: win.z,
+    transform,
     // `keepReachable`'s limits again, for a browser made smaller since.
     '--x': `min(${x}px, 100% - ${REACH.x}px)`,
     '--y': `min(${y}px, 100% - ${REACH.y}px)`,
@@ -112,22 +125,38 @@ export function Window({ window: win, title, Icon, active, onAction, onMinimise,
     '--h': `${height}px`,
   } as CSSProperties;
   return (
+    <>
+    {snapping && (
+      <div
+        data-snapping={snapping}
+        aria-hidden="true"
+        style={{ zIndex: win.z }}
+        className={cn(
+          'pointer-events-none absolute inset-y-0 border-4 border-accent-primary bg-surface-raised opacity-70',
+          snapping === 'full' ? 'inset-x-0' : 'w-1/2',
+          snapping === 'left' && 'left-0',
+          snapping === 'right' && 'right-0',
+        )}
+      />
+    )}
     <section
       ref={box}
+      inert={transform !== undefined}
       aria-labelledby={titleId(win.id)}
       data-active={active || undefined}
       onPointerDownCapture={() => !active && onAction({ type: 'raise', id: win.id })}
       onFocus={() => !active && onAction({ type: 'raise', id: win.id })}
       style={placed}
       className={cn(
-        'absolute flex flex-col border-2 bg-surface-base',
+        'absolute flex origin-top-left flex-col border-2 bg-surface-base',
+        'transition-transform duration-(--ds-duration-considered) ease-brutalist motion-reduce:transition-none',
         active ? 'border-edge-strong shadow-hard-lg' : 'border-edge-default',
         !win.snap && 'top-(--y) left-(--x) h-(--h) w-(--w)',
         win.snap === 'left' && 'inset-y-0 left-0 w-1/2',
         win.snap === 'right' && 'inset-y-0 right-0 w-1/2',
         win.snap === 'full' && 'inset-0',
         'max-md:inset-0 max-md:size-auto max-md:border-0 max-md:shadow-none',
-        win.minimised && 'hidden',
+        win.minimised && !transform && 'hidden',
       )}
     >
       <div
@@ -163,5 +192,6 @@ export function Window({ window: win, title, Icon, active, onAction, onMinimise,
       <div inert={!active} className="min-h-0 flex-1">{children}</div>
       <span {...size} aria-hidden="true" className="absolute -right-1.5 -bottom-1.5 size-4 cursor-nwse-resize touch-none max-md:hidden" />
     </section>
+    </>
   );
 }

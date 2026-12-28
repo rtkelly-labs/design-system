@@ -110,7 +110,9 @@ export function SamplesShell({ children }: { children: ReactNode }) {
         className={
           '[[data-embed]_&]:contents [[data-embed]_&]:[&>[data-slot=index-shell-sheet]]:contents '
           + '[[data-embed]_&]:[&>[data-slot=index-shell-corner]]:hidden [[data-embed]_&]:[&>[data-slot=index-shell-index]]:hidden '
-          + '[[data-embed]_&]:[&>[data-slot=index-shell-bar]]:hidden!'
+          + '[[data-embed]_&]:[&>[data-slot=index-shell-bar]]:hidden! '
+          // A page's own content gets the index's width, as the desktop's tiles need.
+          + '[&_[data-slot=index-shell-nav]>section:has([data-slot=shell-panel])]:col-span-full'
         }
       >
         {/* The samples' own links stay plain anchors: most lead nowhere, and Next would prefetch them. */}
