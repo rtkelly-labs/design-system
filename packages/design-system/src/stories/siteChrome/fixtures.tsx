@@ -6,6 +6,7 @@ import { SiteFooter } from '../../components/SiteFooter';
 import { SiteHeader } from '../../components/SiteHeader';
 import type { SiteHeaderCollapse } from '../../components/SiteHeader';
 import { SiteNav, SiteNavItem } from '../../components/SiteNav';
+import { PACKAGE } from '../packageInfo';
 
 // The four sites issue 246 says the site chrome must build, as data.
 //
@@ -156,7 +157,7 @@ export const projectSite: SiteFixture = {
       ],
     },
   ],
-  footerMeta: 'MIT licensed · v0.9.0',
+  footerMeta: `MIT licensed · v${PACKAGE.version}`,
 };
 
 /** The fixture's top-level entries as `SiteNavItem`s — the one list both navs get. */

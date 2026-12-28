@@ -20,6 +20,7 @@ import { MEDIA, MEDIA_DEFINITIONS } from '../../theme/media';
 import type { Medium } from '../../theme/media';
 import { semanticTokens } from '../../lib/theme';
 import type { Emphasis, HueRef, Intent, Surface } from '../../lib/theme';
+import { PACKAGE } from '../packageInfo';
 
 /**
  * Live specimens for the manifesto.
@@ -523,7 +524,7 @@ export function VoiceSpecimen() {
  * held to the next best thing: every path in it is an entry in `package.json`'s
  * `exports` map, and every class name is one the token lint rule would accept.
  */
-const INSTALL = `pnpm add @rtkelly-labs/design-system
+const INSTALL = `pnpm add ${PACKAGE.name}
 
 # Published to public npm from main via npm Trusted Publishing.
 # Node >=22, and pnpm is the package manager here.`;
