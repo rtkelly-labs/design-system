@@ -1,8 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Bell, X } from 'lucide-react';
-import { Badge, Button, Drawer, EmptyState, LEVELS, SegmentedControl, cn, useTheme } from '@rtkelly-labs/design-system';
+import { Badge, BellIcon, Button, CloseIcon, Drawer, EmptyState, LEVELS, SegmentedControl, cn, useTheme } from '@rtkelly-labs/design-system';
 import type { ThemeLevel } from '@rtkelly-labs/design-system';
 import { useWeight } from '../../samples/useWeight';
 import { APPS, CLOCK } from './data';
@@ -40,7 +39,7 @@ export function ActionCentre({ notifications, onAction, onOpenApp }: ActionCentr
   return (
     <>
       <Button size="sm" variant="quiet" aria-label={`Notifications, ${unread} unread. ${CLOCK}`} onClick={() => change(true)}>
-        <Bell aria-hidden="true" className="size-4" />
+        <BellIcon size="sm" />
         {unread > 0 && <span className="text-accent-primary">{unread}</span>}
         <span className="tabular-nums">{CLOCK}</span>
       </Button>
@@ -81,7 +80,7 @@ export function ActionCentre({ notifications, onAction, onOpenApp }: ActionCentr
                       className="min-w-0 flex-1 cursor-pointer border-0 bg-transparent p-3 text-left text-content-primary hover:bg-surface-sunken"
                     >
                       <span className="flex items-center gap-2 text-sm text-content-secondary">
-                        <Icon aria-hidden="true" className="size-4 shrink-0" />
+                        <Icon size="sm" />
                         {name}
                         <span className="tabular-nums">{at}</span>
                         {isNew && <Badge accent="primary">New</Badge>}
@@ -90,7 +89,7 @@ export function ActionCentre({ notifications, onAction, onOpenApp }: ActionCentr
                       {detail && <span className="block text-sm text-content-secondary">{detail}</span>}
                     </button>
                     <Button size="icon-xs" variant="quiet" aria-label={`Dismiss ${title}`} className="m-2" onClick={() => onAction({ type: 'dismiss', key })}>
-                      <X aria-hidden="true" className="size-4" />
+                      <CloseIcon size="sm" />
                     </Button>
                   </li>
                 );

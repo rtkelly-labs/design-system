@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import type { SyntheticEvent } from 'react';
 import { flushSync } from 'react-dom';
-import { LayoutGrid, Monitor } from 'lucide-react';
 import {
+  AppsIcon,
   Button,
+  DesktopIcon,
   GeneratedBackground,
   Menu,
   MenuItem,
@@ -104,10 +105,10 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
             setSpread(null);
             send({ type: 'show-desktop' });
           }}>
-            <Monitor aria-hidden="true" className="size-4" />
+            <DesktopIcon size="sm" />
           </Button>
           <Button id={SHOW_ALL} size="icon" variant="quiet" aria-label="Show all windows" aria-pressed={spread !== null} disabled={windows.length === 0} onClick={toggleSpread}>
-            <LayoutGrid aria-hidden="true" className="size-4" />
+            <AppsIcon size="sm" />
           </Button>
           {windows.map((w) => {
             const { name, Icon } = APPS.find((one) => one.id === w.id)!;
@@ -120,7 +121,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
                 aria-pressed={w === front}
                 onClick={() => (w === front && !spread ? minimise(w.id) : open(w.id))}
               >
-                <Icon aria-hidden="true" className="size-4" />
+                <Icon size="sm" />
                 {name}
               </Button>
             );
@@ -159,7 +160,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
                     className="flex w-full cursor-pointer flex-col items-center gap-1 border-0 bg-transparent py-1 text-sm text-content-primary hover:bg-surface-raised"
                   >
                     <span className="flex size-9 items-center justify-center border-2 border-edge-strong bg-surface-raised">
-                      <Icon aria-hidden="true" className="size-5" />
+                      <Icon size="md" />
                     </span>
                     {name}
                   </button>
