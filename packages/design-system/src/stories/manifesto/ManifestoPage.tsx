@@ -53,7 +53,7 @@ export function ManifestoPage({ children }: { children: ReactNode }) {
         code. That rule is unlayered, and every Tailwind utility here — including
         everything the typography plugin emits — sits inside a cascade layer. An
         unlayered normal declaration beats a layered one whatever their
-        specificity, so inline code rendered near-black on the midnight ground
+        specificity, so inline code rendered near-black on the slate ground
         and a plain descendant selector at higher specificity still lost.
         `!important` is what outranks an unlayered declaration.
 

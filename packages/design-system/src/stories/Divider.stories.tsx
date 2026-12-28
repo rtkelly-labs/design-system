@@ -4,7 +4,7 @@ import { Divider } from '../components/Divider';
 
 /**
  * `Divider`, not `AsciiDivider`. The old name described a rule drawn in
- * characters, and the default is now a line: solid on `midnight`, dashed on `sketch`.
+ * characters, and the default is now a line: solid on `slate`, dashed on `sketch`.
  * `AsciiDivider` survives as a deprecated alias for existing call sites, so
  * there is deliberately no story for it: a story is a recommendation.
  */

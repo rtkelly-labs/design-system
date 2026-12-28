@@ -8,7 +8,7 @@
  * byte-compared.
  *
  * Plates are generated from the stories (see compendium.registry.tsx), each shown on the `sketch`
- * and `midnight` rungs inside scoped ThemeProviders. Several small plates share a sheet, packed by
+ * and `slate` rungs inside scoped ThemeProviders. Several small plates share a sheet, packed by
  * their declared heights (compendium.layout.ts); a big one keeps a sheet. Sheets are
  * `min-h-[297mm]`, so `ds-report --pdf --strict` fails a sheet that outgrows the paper. Every value is fixed; colours
  * are roles only.
@@ -56,6 +56,14 @@ const STATIC_CSS =
   '[data-component] [class*="line-clamp-"]{display:block!important;overflow:visible!important;-webkit-line-clamp:unset!important}' +
   // The blog-grid card is `md:w-1/2` of its container, and `md` is always true at paper width: in a cell it fills the cell instead of squeezing to 40% of it.
   '[data-component="Card"] [data-slot="card"]{width:100%!important}' +
+  // The space a block keeps from the prose around it (`my-8`, the pager's `margin-top`). In a cell there is no prose, so at the edge it is an empty band. Between blocks it stays. Two deep, for a story's own wrapper.
+  '[data-component]>[data-theme]>:first-child,[data-component]>[data-theme]>:first-child>:first-child{margin-top:0!important}' +
+  '[data-component]>[data-theme]>:last-child,[data-component]>[data-theme]>:last-child>:last-child{margin-bottom:0!important}' +
+  // The same for a code block, whose fill is a child of its border: the frame again, on top, less the edge an attached block leaves to its host.
+  '[data-component] .docs-codeblock{position:relative}' +
+  '[data-component] .docs-codeblock::after{content:"";position:absolute;inset:-2px;border:2px solid var(--ds-border-strong);pointer-events:none;z-index:2}' +
+  '[data-component] .docs-codeblock[data-attached]::after{top:0;border-top-width:0}' +
+  '[data-component] .docs-codeblock-bar{position:relative;z-index:1}' +
   // A page-scale template (whole-page padding, `py-24`) shows its content, not its margins.
   '[data-fit]>*{padding-block:1.5rem!important}';
 function PageBox() {
@@ -91,14 +99,19 @@ function Sheet({ n, head, children }: { n: number; head: string; children: React
   );
 }
 
-/** Whole-page templates: their own page padding is trimmed, so the plate sizes to the content shown. */
-const FIT = new Set(['NotFoundPage', 'ServerErrorPage', 'StatusPage']);
+/** Whole-page and whole-band templates: their own page padding is trimmed, so the plate sizes to the content shown. */
+const FIT = new Set(['NotFoundPage', 'ServerErrorPage', 'StatusPage', 'Hero', 'FeatureGrid', 'PricingGrid', 'CTASection']);
 
-/** One state of one component on one rung. This is the unit a diff localises to. */
+/**
+ * One state of one component on one rung. This is the unit a diff localises to.
+ *
+ * The frame is drawn twice, the second time over its contents (`after:`). Zoomed out, some PDF viewers round a fill
+ * outwards to whole pixels, and a fill painted after a thin border then covers it: a box loses an edge.
+ */
 function Cell({ plate, state, rung, node }: { plate: PlateSpec; state: string; rung: ThemeLevel; node: ReactNode }) {
   return (
-    <div data-component={plate.component} data-state={state} data-rung={rung} className="flex min-w-0 flex-col border-2 border-edge-strong">
-      <div className="flex items-center justify-between gap-2 border-b border-edge-default bg-surface-raised px-2.5 py-1 text-content-primary">
+    <div data-component={plate.component} data-state={state} data-rung={rung} className="relative flex min-w-0 flex-col border-2 border-edge-strong after:pointer-events-none after:absolute after:-inset-0.5 after:z-2 after:border-2 after:border-edge-strong after:content-['']">
+      <div className="relative z-1 flex items-center justify-between gap-2 border-b border-edge-default bg-surface-raised px-2.5 py-1 text-content-primary">
         <Kicker>{LEVELS[rung].label}</Kicker>
         {/* A name tells one box from another. The only box of an entry is the entry. */}
         {plate.states.length > 1 && <Kicker>{words(state)}</Kicker>}

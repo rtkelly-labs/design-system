@@ -11,7 +11,7 @@
  * perceived contrast, but it is not yet normative and its thresholds are not
  * stable; WCAG ratios are what an audit will be run against. So APCA is
  * computed alongside and reported, never gated. It is reported because WCAG 2
- * overrates light text on a dark ground: midnight's `text.muted` passed at
+ * overrates light text on a dark ground: slate's `text.muted` passed at
  * 5.90:1 while scoring Lc -41, the weakest text pair in the system (#372).
  */
 
@@ -157,7 +157,7 @@ export function apcaContrast(foreground: string, background: string): number {
  */
 /**
  * Above this, a colour declared `'neutral'` is not one. `accent.quiet` measures
- * 0.036 on `midnight` and 0.027 on `sketch` — both warm or cool greys with a
+ * 0.036 on `slate` and 0.027 on `sketch` — both warm or cool greys with a
  * deliberate tint, which is why the bar is not zero.
  */
 export const MAXIMUM_NEUTRAL_CHROMA = 0.045;
@@ -281,7 +281,7 @@ export interface ContrastCheck {
  *   > supposed to be.
  *
  * This is that arithmetic. It exists because the repo shipped the fault: after
- * `palette` landed, `midnight`'s `accent.tertiary` sat at `#ec4899` (5.12:1,
+ * `palette` landed, `slate`'s `accent.tertiary` sat at `#ec4899` (5.12:1,
  * clearing the 4.5 Role floor) while `palette.pink` sat at `#f955a4` (5.90:1,
  * clearing the 5.5 Hue floor). Both gates passed. The two values are 0.036
  * apart in OKLab — indistinguishable, so no screenshot would have caught it
@@ -582,7 +582,7 @@ export interface SelectionDeviceCheck {
  * exist to *layer* — a strip behind its tabs, a panel over a page — so they
  * are deliberately close in lightness, and on the light rungs they are a few
  * percent apart. A widget that marks its chosen tab `surface.base` among
- * `surface.raised` siblings reads acceptably on `midnight` and is invisible on
+ * `surface.raised` siblings reads acceptably on `slate` and is invisible on
  * `bright`. That is how the bug ships: it passes review on the dark rung the
  * reviewer happens to be on.
  *
@@ -643,7 +643,7 @@ export function auditSelectionDevices(
 
 /**
  * DECISION (owner, 2026-12): minimum contrast is not the only way a Level goes
- * wrong. `midnight` cleared every floor above and still drew its frames, its
+ * wrong. `slate` cleared every floor above and still drew its frames, its
  * dividers and its shadow as bright as its text, with one colour outshining
  * the rest. These are the ceilings and distances that would have caught it.
  * Each number is a regression floor set just outside the shipped values, not a

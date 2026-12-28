@@ -13,12 +13,13 @@
  * argument that two themes can share a polarity and still want different
  * grounds. That argument was sound; the assumption under it was not. Nothing
  * consumed the fourth rung and nothing reached the second, so three of the four
- * were paid for and never collected. The pair is `midnight` and `light`.
+ * were paid for and never collected. The pair is `slate`, which
+ * was `midnight` until its ground stopped being one, and `sketch`.
  *
  * Polarity nevertheless stays a *declared property of a level* rather than the
  * axis, and this is worth stating because the collapse is usually assumed to
  * end it. It does not, because **neither level is named for its polarity**:
- * `midnight` has polarity `dark`, `sketch` has polarity `light`. So
+ * `slate` has polarity `dark`, `sketch` has polarity `light`. So
  * {@link SYSTEM_LEVEL} still has a real job — mapping two media states onto two
  * names that are neither of them — and a `Record<Polarity, T>` remains a
  * different type from a `Record<ThemeLevel, T>`. Had the levels been called
@@ -27,7 +28,7 @@
  *
  * Both polarity variants therefore survive: `dark:` and `light:` each span a
  * polarity rather than naming a level, so neither collides with a level
- * variant. `midnight` names a ground; `sketch` names a surface and a way of
+ * variant. `slate` names a ground; `sketch` names a surface and a way of
  * drawing on it. Neither is a synonym for its polarity, which is the property
  * that keeps a third level cheap.
  *
@@ -54,7 +55,7 @@ import type { BorderTone, Delta, DeltaGround, Emphasis, FilledIntent, Hue, HueRe
  * `cycleLevel` steps through and what the Storybook toolbar and walkthrough
  * matrix render in.
  */
-export const THEME_LEVELS = ['midnight', 'sketch'] as const;
+export const THEME_LEVELS = ['slate', 'sketch'] as const;
 
 /** A level of the ladder. */
 export type ThemeLevel = (typeof THEME_LEVELS)[number];
@@ -118,8 +119,8 @@ export const PALETTE_HUES = [
  */
 export interface LevelDefinition {
   /**
-   * The name people read, in a theme menu, the Storybook toolbar and the reports. It can differ from the id, which is an
-   * API: `midnight` is shown as Slate.
+   * The name people read, in a theme menu, the Storybook toolbar and the reports. Print this, never the id: `slate` is
+   * shown as Slate.
    */
   readonly label: string;
   /** One line on what the level is for. Rendered in the sandbox. */
@@ -158,7 +159,7 @@ export interface LevelDefinition {
    * ground with their word on it, not as an ink. `statusGround` is the fill,
    * `statusInk` the text on it; `check:contrast` measures each pair. Danger's
    * ground is `intent.danger` on every Level. Warning's is `intent.warning` on
-   * `midnight`; on `sketch` it is a highlighter amber, because Sketch's warning
+   * `slate`; on `sketch` it is a highlighter amber, because Sketch's warning
    * ink is a dark olive that reads as dirt when filled.
    */
   readonly statusGround: Readonly<Record<FilledIntent, string>>;
@@ -187,7 +188,7 @@ export interface LevelDefinition {
    * assertion is the point: without it the two vocabularies drift silently,
    * which is the failure the ADR's rejected "both, independently declared"
    * option was rejected for — and which this repo shipped for exactly one
-   * commit, with two pinks on `midnight` 0.036 apart.
+   * commit, with two pinks on `slate` 0.036 apart.
    */
   readonly accentHue: Readonly<Record<Emphasis, HueRef>>;
   /** As `accentHue`, for the meaning Roles. */
@@ -211,7 +212,7 @@ export interface LevelDefinition {
  * ramps can.
  */
 export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
-  midnight: {
+  slate: {
     label: 'Slate',
     description: 'Coloured chalk on slate. The dark half of the pair.',
     polarity: 'dark',
@@ -488,7 +489,7 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
 };
 
 /** The level applied when nothing else has been chosen or persisted. */
-export const DEFAULT_LEVEL: ThemeLevel = 'midnight';
+export const DEFAULT_LEVEL: ThemeLevel = 'slate';
 
 /**
  * Which level each OS colour-scheme preference maps to. `prefers-color-scheme`
@@ -497,7 +498,7 @@ export const DEFAULT_LEVEL: ThemeLevel = 'midnight';
  * being an accident of ordering.
  */
 export const SYSTEM_LEVEL: Readonly<Record<Polarity, ThemeLevel>> = {
-  dark: 'midnight',
+  dark: 'slate',
   light: 'sketch',
 };
 
@@ -506,7 +507,7 @@ export const SYSTEM_LEVEL: Readonly<Record<Polarity, ThemeLevel>> = {
  *
  * Light strokes on a dark ground spread optically and read heavier than they
  * are; dark strokes on a light ground do not, so one weight cannot look the
- * same at both ends. The type was tuned on `midnight`, and on `sketch` body copy
+ * same at both ends. The type was tuned on `slate`, and on `sketch` body copy
  * read thin, most visibly on paper (#372). Same argument as `syntaxEmphasis`:
  * light grounds compress the usable luma band, so weight does work colour cannot.
  *
