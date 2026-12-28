@@ -4,6 +4,7 @@ import { Button } from '../components/Button';
 import { CodeBlock } from '../components/docs/CodeBlock';
 import { Hero } from '../components/marketing/Hero';
 import { installSnippet } from './marketing/fixtures';
+import { PACKAGE } from './packageInfo';
 
 const meta: Meta<typeof Hero> = {
   title: 'Components/Marketing/Hero',
@@ -51,7 +52,7 @@ export const Default: Story = {
 export const WithMedia: Story = {
   args: {
     align: 'start',
-    eyebrow: <Badge accent="quiet">v0.9 · MIT</Badge>,
+    eyebrow: <Badge accent="quiet">v{PACKAGE.version} · MIT</Badge>,
     title: 'A design system',
     subtitle: 'Tokens, components and the gates that hold them.',
     actions: (
