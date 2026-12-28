@@ -128,7 +128,7 @@ A useful way to hold it: contrast is foreground *versus background*, separation 
 
 ## Reading order from here
 
-1. [`DESIGN.md`](../DESIGN.md) — the brand itself: what it looks like, what the floors are, what
+1. [`DESIGN.md`](../../../DESIGN.md) — the brand itself: what it looks like, what the floors are, what
    a consumer is allowed to do. Start here if you want to *use* the system.
 2. [`CONTEXT.md`](../CONTEXT.md) — the precise definitions, once the shapes above are familiar.
 3. [`theming.md`](./theming.md) — the rules a component author follows.

@@ -36,6 +36,8 @@ on:
       - 'v*'
   pull_request:
     paths:
+      # The manifesto report prints it.
+      - 'DESIGN.md'
       - 'packages/design-system/**'
       - 'packages/design-system-report/**'
       - 'pnpm-lock.yaml'

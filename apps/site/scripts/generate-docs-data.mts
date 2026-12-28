@@ -281,7 +281,7 @@ writeFileSync(
       groups: GROUPS,
       categories: CATEGORIES,
       catalogue,
-      manifesto: parseManifesto(readFileSync(path.join(PKG, 'DESIGN.md'), 'utf8')),
+      manifesto: parseManifesto(readFileSync(path.join(PKG, '../../DESIGN.md'), 'utf8')),
       posts,
       components: Object.fromEntries(Object.entries(docs).sort(([a], [b]) => a.localeCompare(b))),
     },

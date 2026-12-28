@@ -13,10 +13,10 @@
  * `min-h-[297mm]`, so `ds-report --pdf --strict` fails a sheet that outgrows the paper. Every value is fixed; colours
  * are roles only.
  *
- * It opens with the tour: the same chapters as Storybook's `Guides/Tour`, one page of the whole system
- * before the reference. How the system should look, and why, is `DESIGN.md`; the plates only show it.
- * The sheet after the index is the typefaces (compendium.faces.tsx), large and side by side, which
- * is the one thing no component's plate shows.
+ * After the contents comes the tour: the same chapters as Storybook's `Guides/Tour`, one page of the
+ * whole system before the reference. How the system should look, and why, is `DESIGN.md`; the plates
+ * only show it. Then the typefaces (compendium.faces.tsx), large and side by side, which is the one
+ * thing no component's plate shows.
  *
  * Coverage (every public component has a plate, an exemption or a backlog entry; every part is
  * exercised in its parent's plate) is compendium.test.ts's job, not this file's.
@@ -26,9 +26,9 @@ import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ThemeProvider, type ThemeLevel } from '@rtkelly-labs/design-system';
 import { RUNGS, blockKey, blocksOf, orderedPlates, type Block, type PlateSpec } from './compendium.registry';
-import { FULL, paginate } from './compendium.layout';
+import { FRONT_SHEETS, FULL, paginate } from './compendium.layout';
 import { FaceSpecimen } from './compendium.faces';
-import { FRONT_SHEETS, TOUR_SHEETS } from './compendium.tour';
+import { TOUR_SHEETS } from './compendium.tour';
 import { CHAPTERS, TourChapter, type ChapterId } from '../../design-system/src/stories/tour';
 
 /** Display only: `data-state` keeps the story export name verbatim. */
@@ -65,13 +65,18 @@ function PageBox() {
 }
 
 const PLATES = orderedPlates();
-const PAGING = paginate(blocksOf(PLATES), FRONT_SHEETS);
+const PAGING = paginate(blocksOf(PLATES));
 const PAGES = PAGING.total;
-const FACES_SHEET = TOUR_SHEETS.length + PAGING.index.length + 1;
+/** The tour follows the contents, and the typefaces the tour. */
+const TOUR_FROM = 2;
+const FACES_SHEET = FRONT_SHEETS;
+const INDEX_FROM = PAGES - PAGING.index.length + 1;
+/** "12", or "12–13" for a plate whose two rungs are on different sheets. */
+const pagesOf = (block: Block) => [...new Set(RUNGS.map((r) => PAGING.pageOf.get(blockKey(block.plate, r))))].join('–');
 
 function Sheet({ n, head, children }: { n: number; head: string; children: ReactNode }) {
   return (
-    <section data-page={n} className={n === PAGES ? '' : 'break-after-page'}>
+    <section data-page={n} id={`page-${n}`} className={n === PAGES ? '' : 'break-after-page'}>
       <ThemeProvider scoped defaultLevel="sketch" className="flex min-h-[297mm] flex-col bg-surface-base px-[14mm] pb-[9mm] pt-[10mm] text-content-primary">
         <header className="flex items-center justify-between border-b-2 border-edge-strong pb-2">
           <Kicker className="text-content-primary">Compendium</Kicker>
@@ -89,12 +94,6 @@ function Sheet({ n, head, children }: { n: number; head: string; children: React
   );
 }
 
-/**
- * Controls and small marks whose cells are short and narrow: more cells per row, so a plate of nine
- * states is a few rows rather than nine half-empty ones. Cells run state-major, sketch then midnight,
- * so four columns is two states a row.
- */
-const COLUMNS: Readonly<Record<string, number>> = { Button: 4, Badge: 4, Switch: 4, Checkbox: 4, Select: 4, RadioGroup: 4, Input: 4 };
 /** Whole-page templates: their own page padding is trimmed, so the plate sizes to the content shown. */
 const FIT = new Set(['NotFoundPage', 'ServerErrorPage', 'StatusPage']);
 
@@ -118,7 +117,7 @@ function PlateBody({ block }: { block: Block }) {
   const { plate } = block;
   // Two rungs next to each other for a `side` plate; one cell a row for a `stack` plate. A block
   // with a single rung has no twin to sit beside, so a `side` plate's states take the columns.
-  const columns = COLUMNS[plate.component] ?? (plate.layout === 'side' ? 2 : 1);
+  const columns = plate.layout === 'side' ? 2 : 1;
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-end justify-between gap-4 border-b border-edge-default pb-2">
@@ -158,38 +157,40 @@ export default function Compendium() {
   return (
     <main className="w-full bg-surface-base font-sans text-content-primary">
       <PageBox />
+      <Sheet n={1} head="Contents">
+        <div className="flex flex-col gap-3">
+          <h1 className="m-0 font-display text-[3rem] font-bold uppercase leading-[0.9] tracking-[-0.02em]">Compendium</h1>
+          <p className="m-0 font-sans text-sm leading-snug text-content-secondary">
+            The whole system seen once, then every component drawn from its own stories in both themes, grouped by what it is for. To find one by name, turn to the index on page {INDEX_FROM}.
+          </p>
+        </div>
+        <nav aria-label="Contents" className="flex flex-1 flex-col justify-between">
+          <a href={`#page-${TOUR_FROM}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pb-0.5 pt-1">
+            <span className="font-display text-base font-bold leading-tight">Tour</span>
+            <span className="font-display text-base font-bold leading-tight tabular-nums">{TOUR_FROM}</span>
+          </a>
+          <a href={`#page-${FACES_SHEET}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pb-0.5 pt-1">
+            <span className="font-display text-base font-bold leading-tight">Typefaces</span>
+            <span className="font-display text-base font-bold leading-tight tabular-nums">{FACES_SHEET}</span>
+          </a>
+          {PAGING.contents.map((entry) => (
+            <a key={entry.group} href={`#page-${entry.page}`} className="grid break-inside-avoid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pb-0.5 pt-1">
+              <span className="font-display text-base font-bold leading-tight">{entry.group}</span>
+              <span className="font-display text-base font-bold leading-tight tabular-nums">{entry.page}</span>
+              <span className="type-note text-content-secondary">{entry.plates.map((block) => block.component).join(', ')}</span>
+            </a>
+          ))}
+          <a href={`#page-${INDEX_FROM}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pt-1">
+            <span className="font-display text-base font-bold leading-tight">Index</span>
+            <span className="font-display text-base font-bold leading-tight tabular-nums">{INDEX_FROM}</span>
+          </a>
+        </nav>
+      </Sheet>
       {TOUR_SHEETS.map((ids, i) => (
-        <Sheet key={`tour-${i}`} n={i + 1} head="Tour">
-          {i === 0 && (
-            <div className="flex flex-col gap-3">
-              <h1 className="m-0 font-display text-[3rem] font-bold uppercase leading-[0.9] tracking-[-0.02em]">Compendium</h1>
-              <p className="m-0 max-w-[44rem] font-sans text-sm leading-snug text-content-secondary">
-                First the whole system, seen once. Then an index, and each component of @rtkelly-labs/design-system as its own stories draw it, on sketch and on midnight.
-              </p>
-            </div>
-          )}
+        <Sheet key={`tour-${i}`} n={TOUR_FROM + i} head="Tour">
           {ids.map((id) => (
             <Chapter key={id} id={id} />
           ))}
-        </Sheet>
-      ))}
-      {PAGING.index.map((rows, i) => (
-        <Sheet key={`index-${i}`} n={TOUR_SHEETS.length + i + 1} head={i === 0 ? 'Index' : 'Index (continued)'}>
-          <nav aria-label="Index" className="columns-3 gap-6">
-            {rows.map((row) =>
-              row.kind === 'group' ? (
-                <div key={`g-${row.group}`} className="mt-2 break-after-avoid break-inside-avoid border-t-2 border-edge-strong pb-0.5 pt-1 first:mt-0">
-                  <Kicker>{row.group}</Kicker>
-                </div>
-              ) : (
-                // The page column is `auto` and nowrap: a range like "p. 19–20" must stay on one line, whatever the width.
-                <a key={row.plate.key} href={`#plate-${row.plate.component}`} className="grid break-inside-avoid grid-cols-[1fr_auto] items-baseline gap-2 border-t border-edge-default py-0.5">
-                  <span className="truncate font-display text-[0.8125rem] font-bold leading-tight">{row.plate.component}</span>
-                  <Kicker className="whitespace-nowrap text-right">p. {[...new Set(RUNGS.map((r) => PAGING.pageOf.get(blockKey(row.plate.plate, r))))].map((n) => String(n).padStart(2, '0')).join('–')}</Kicker>
-                </a>
-              ),
-            )}
-          </nav>
         </Sheet>
       ))}
       <div id="faces">
@@ -198,10 +199,29 @@ export default function Compendium() {
         </Sheet>
       </div>
       {PAGING.sheets.map((plates, i) => (
-        <Sheet key={`sheet-${i}`} n={FACES_SHEET + i + 1} head={[...new Set(plates.map((p) => p.group))].join(' · ')}>
+        <Sheet key={`sheet-${i}`} n={FRONT_SHEETS + 1 + i} head={[...new Set(plates.map((p) => p.group))].join(' · ')}>
           {plates.map((block) => (
             <Plate key={block.key} block={block} />
           ))}
+        </Sheet>
+      ))}
+      {PAGING.index.map((rows, i) => (
+        <Sheet key={`index-${i}`} n={INDEX_FROM + i} head={i === 0 ? 'Index' : 'Index (continued)'}>
+          <nav aria-label="Index" className="columns-4 gap-5">
+            {rows.map((row) =>
+              row.kind === 'letter' ? (
+                <div key={row.letter} className="mt-2 break-after-avoid break-inside-avoid border-t-2 border-edge-strong pb-0.5 pt-1 first:mt-0">
+                  <Kicker>{row.letter}</Kicker>
+                </div>
+              ) : (
+                <a key={row.plate.key} href={`#plate-${row.plate.component}`} className="type-note grid break-inside-avoid grid-cols-[1fr_auto] gap-2 py-px leading-snug text-content-primary">
+                  <span>{row.plate.component}</span>
+                  {/* Nowrap: a range like "19–20" must stay on one line, whatever the width. */}
+                  <span className="whitespace-nowrap text-right tabular-nums">{pagesOf(row.plate)}</span>
+                </a>
+              ),
+            )}
+          </nav>
         </Sheet>
       ))}
     </main>
