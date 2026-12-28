@@ -1024,6 +1024,10 @@ test.describe('Page shells', () => {
     const id = 'components-layout-indexshell--footer-with-options';
     await page.goto(`/iframe.html?id=${id}&viewMode=story`);
     await waitForStoryReady(page, id);
+    // The story opens with the index showing, and the footer with it.
+    await page.keyboard.press('Escape');
+    const footer = page.locator('[data-slot="index-shell-bar"]');
+    await expect(footer).toBeHidden();
     const moved = await page.locator('[data-slot="index-shell"]').evaluate((shell) => {
       for (const one of shell.querySelectorAll('*')) {
         one.scrollIntoView({ behavior: 'instant', block: 'start' });
