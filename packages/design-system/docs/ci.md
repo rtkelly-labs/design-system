@@ -224,6 +224,13 @@ is evidence (the summary edition on a pull request, both on `main`), uploaded as
 own with a design-system ref and a `compare` ref. `samples-parity.yml` checks weekly that the latest
 release, built from git, packs byte for byte to the registry's tarball.
 
+### The printed reports
+
+`reports.yml` prints the Design Manifesto and the Compendium and checks the pages. It is outside `ci`
+and no merge waits for it, but a red run on `main` holds the release train. On a pull request it runs
+on every push that changes the report package, and otherwise once the PR is labelled `ready-to-merge`.
+Its `gate` job decides, because a `paths:` filter cannot also ask about a label.
+
 ## 📸 Screenshot Walkthrough
 
 `pnpm walkthrough` captures every Storybook story on **every level**

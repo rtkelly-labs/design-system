@@ -6,8 +6,11 @@ name: Reports
 # Three jobs of work in one file because they are one thing seen from three
 # places:
 #   - a pull request renders them, so the overflow check, the per-cell PDF
-#     read-back and the layout-invariants ratchet are real gates, and the
-#     reviewer can open the PR's own PDF from the run's artifacts;
+#     read-back and the layout-invariants ratchet are run before it merges, and
+#     the reviewer can open the PR's own PDF from the run's artifacts. On every
+#     push when it changes the report package, and otherwise once it is labelled
+#     `ready-to-merge` and on each push after that: a component can break a
+#     sheet, but it need only be asked before the merge, not on every draft;
 #   - a push to main does the same and keeps the result as the artifact a
 #     baseline can be taken from (the HTML is byte-deterministic; the PDF carries
 #     a CreationDate and is never byte-compared);
@@ -35,6 +38,7 @@ on:
     tags:
       - 'v*'
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
     paths:
       - 'packages/design-system/**'
       - 'packages/design-system-report/**'
@@ -42,10 +46,6 @@ on:
       - '.github/workflows/reports.yml'
       - '.github/actions/setup/**'
   workflow_dispatch:
-
-concurrency:
-  group: reports-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # `actions: read` lets the evidence plan confirm a merge base's artifact still
 # exists before pointing at it; without it the plan falls back on the base
@@ -68,8 +68,53 @@ env:
   EVIDENCE_COMMIT_TIME: ${{ github.event.head_commit.timestamp }}
 
 jobs:
+  # Whether this run has anything to print. A `paths:` filter cannot say "these
+  # files, or this label", so the workflow starts for either and asks here, on a
+  # bare runner, before the image is pulled.
+  gate:
+    name: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - name: Decide
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          EVENT_LABEL: ${{ github.event.label.name }}
+          READY: ${{ contains(github.event.pull_request.labels.*.name, 'ready-to-merge') }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          decide() { echo "$2"; echo "run=$1" >> "$GITHUB_OUTPUT"; exit 0; }
+          if [ "${EVENT}" != pull_request ]; then decide true "Not a pull request: always rendered."; fi
+          if [ "${ACTION}" = labeled ]; then
+            if [ "${EVENT_LABEL}" = ready-to-merge ]; then decide true "Labelled ready-to-merge."; fi
+            decide false "Label '${EVENT_LABEL}' does not ask for the reports."
+          fi
+          if [ "${READY}" = true ]; then decide true "Ready to merge."; fi
+          # Read whole before it is searched: `grep -q` leaving a pipe early
+          # fails the writer under `pipefail`.
+          files="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR}/files?per_page=100" --jq '.[].filename')"
+          if grep -qE '^(packages/design-system-report/|\.github/workflows/reports\.yml$)' <<< "${files}"; then
+            decide true "Changes the report package or this workflow."
+          fi
+          decide false "Waits for the ready-to-merge label."
+
   build:
     name: build
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    # On the job, not the workflow: an unrelated label starts a run that skips
+    # this job, and in a workflow-wide group it would cancel a render first.
+    concurrency:
+      group: reports-${{ github.event_name }}-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     # The render environment, pinned: the same reference `visual` uses, so the
     # fonts and the rasteriser that printed a PDF are the ones that checked it.
