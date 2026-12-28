@@ -467,7 +467,7 @@ export function auditContrast(
       check(`diff sign: delta.${tone} on deltaGround.${tone}`, def.delta[tone], def.deltaGround[tone], floor.role);
     }
     check('diff hunk: text.secondary on deltaGround.hunk', def.text.secondary, def.deltaGround.hunk, floor.role);
-    // ADR 0010: a warning or danger mark is its word printed on a fill.
+    // DESIGN.md §6: a warning or danger mark is its word printed on a fill.
     for (const tone of ['warning', 'danger'] as const satisfies readonly FilledIntent[]) {
       check(`status mark: statusInk.${tone} on statusGround.${tone}`, def.statusInk[tone], def.statusGround[tone], floor.role);
     }
@@ -532,7 +532,7 @@ export function auditContrast(
  * Reported, not gated. It is the other half of tuning `text.muted`: darkening it
  * for legibility is free until it lands so close to `text.secondary` that the
  * two stop reading as two tones. #372 measured `#4f4a3d` on sketch at 7 Lc from
- * secondary, which is why `#5c5546` was chosen instead.
+ * secondary, which is why its muted stays at the lightness it has.
  */
 export interface TextHierarchyStep {
   level: ThemeLevel;

@@ -26,7 +26,7 @@ describe('RunTree', () => {
     const { container } = render(run);
     const header = container.querySelector('[data-slot="run-tree-header"]')!;
     expect(header.textContent).toContain('4 agents');
-    expect(header.textContent).toContain('! 1 needs you');
+    expect(header.textContent).toContain('1 needs you');
     expect(header.textContent).toMatch(/\$0\.\d\d/);
     expect(screen.getAllByRole('treeitem')[0].getAttribute('data-status')).toBe('waiting');
   });

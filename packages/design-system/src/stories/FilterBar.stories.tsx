@@ -14,7 +14,7 @@ const meta: Meta<typeof FilterBar> = {
     docs: {
       description: {
         component:
-          'A query bar for log, span and event lists. Each condition is a chip — `key op value` with `=`, `!=`, `~` (contains) or `!~` — and one input adds more: type `service=checkout` and press Enter, or plain text to search every field. Backspace in the empty input removes the last chip, Escape clears the input, and pressing a chip puts it back for editing. Suggestions are a native `<datalist>`. `parseFilter`, `formatFilter` and `matchFilters` from `lib/filters` are the same grammar as data.',
+          'A query bar for log, span and event lists. Each condition is a chip — `key op value` with `=`, `!=`, `~` (contains), `!~`, or a comparison with a number such as `duration>5` — and one input adds more: type `service=checkout` and press Enter, or plain text to search every field. Several `=` on one field match any of them; everything else narrows. Backspace in the empty input removes the last chip, Escape clears the input, and pressing a chip puts it back for editing. Suggestions are a native `<datalist>`. `parseFilter`, `formatFilter` and `matchFilters` from `lib/filters` are the same grammar as data.',
       },
     },
   },
@@ -108,7 +108,7 @@ function FilteredSpans() {
 /** Controlled, filtering a seeded span table with `matchFilters`. */
 export const Interactive: Story = {
   render: () => <FilteredSpans />,
-  parameters: { docs: { description: { story: 'Add `status!=200` or the free text `timeout` and the table narrows; remove a chip and it widens again. The count in the summary is computed from the same `matchFilters` call.' } } },
+  parameters: { docs: { description: { story: 'Add `duration>400` or the free text `timeout` and the table narrows; add two `service=` values and it shows either; remove a chip and it widens again. The count in the summary is computed from the same `matchFilters` call.' } } },
 };
 
 /** An expression with no field name stays in the input, with a message. */

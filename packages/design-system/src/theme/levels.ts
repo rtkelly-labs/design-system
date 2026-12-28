@@ -155,7 +155,7 @@ export interface LevelDefinition {
   /** What a code block is drawn on. Not a step of `surface`: it is recessed on one Level and a white sheet on the other. */
   readonly codeGround: string;
   /**
-   * DECISION (owner, 2026-12, ADR 0010): warning and danger are drawn as a
+   * DECISION (owner, 2026-12, DESIGN.md §6): warning and danger are drawn as a
    * ground with their word on it, not as an ink. `statusGround` is the fill,
    * `statusInk` the text on it; `check:contrast` measures each pair. Danger's
    * ground is `intent.danger` on every Level. Warning's is `intent.warning` on
@@ -359,7 +359,7 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
 
   sketch: {
     label: 'Sketch',
-    description: 'Warm paper and pen ink. The light half of the pair.',
+    description: 'Warm paper, pen ink and blue-grey pencil. The light half of the pair.',
     polarity: 'light',
     surface: {
       base: '#f5f3ec', // sketch paper
@@ -370,17 +370,15 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     text: {
       primary: '#23262e', // sketch ink
       secondary: '#33373f',
-      // Was #6a6252: 5.03:1 / APCA Lc 68 on `sunken`, carried by 11px labels.
-      // Now 6.16:1 / Lc 73 there. Darker still (#4f4a3d) left muted 7 Lc from
-      // `secondary`, and the two tones stopped reading as two. accent.quiet keeps
-      // the old value.
-      muted: '#5c5546',
+      // Blue-grey, like the ink: these greys were brown, at the same lightness. Darker
+      // leaves muted too close to `secondary` for the two to read as two.
+      muted: '#4b5767',
       inverse: '#f5f3ec',
     },
     border: {
       strong: '#23262e',
-      default: '#8f8672',
-      subtle: '#c8c3b4', // darker than sketch's #d8d3c4, which was 1.25:1 on a pure-white `raised`
+      default: '#778495',
+      subtle: '#bdc4cc'
     },
     accent: {
       primary: '#1450d7', // palette.blue
@@ -391,7 +389,7 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       // status colour to either is 0.118 away.
       secondary: '#7d00f4', // palette.violet
       tertiary: '#b4006c', // palette.pink
-      quiet: '#6a6252',
+      quiet: '#576475',
     },
     intent: {
       info: '#1450d7',
@@ -420,7 +418,7 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       constant: '#a300ad', // palette.magenta
       function: '#1450d7', // palette.blue
       type: '#006675', // palette.cyan
-      comment: '#5c5546', // text.muted
+      comment: '#4b5767', // text.muted
       punctuation: '#33373f', // text.secondary
     },
     syntaxHue: {

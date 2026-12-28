@@ -1,8 +1,7 @@
 'use client';
 
 import type { RefObject } from 'react';
-import { ChevronRight } from 'lucide-react';
-import { ChangeCount, Tabs, TabsList, TabsPanel, TabsTab, cn } from '@rtkelly-labs/design-system';
+import { ChangeCount, ChevronRightIcon, Tabs, TabsList, TabsPanel, TabsTab, cn } from '@rtkelly-labs/design-system';
 import { countChange, diff, nameOf, symbolAt } from './data';
 import type { Note, NoteAction } from './data';
 import { Surface } from './surface';
@@ -55,7 +54,7 @@ export function Code({ tabs, path, onOpen, onClose, errorsIn, source, before, vi
             <p className="m-0 flex min-w-0 items-center gap-1 truncate">
               {[...path.split('/'), ...(symbol ? [symbol] : [])].map((part, i) => (
                 <span key={part} className="flex min-w-0 items-center gap-1">
-                  {i > 0 && <ChevronRight aria-hidden="true" className="size-3.5 shrink-0" />}
+                  {i > 0 && <ChevronRightIcon size="sm" />}
                   <span className="truncate">{part}</span>
                 </span>
               ))}
