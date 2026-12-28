@@ -84,7 +84,7 @@ describe('warpedPen', () => {
       arc: () => arcs++,
       closePath: () => {},
     };
-    const pen = { stroke: () => trace, fill: () => trace, face: () => trace };
+    const pen = { stroke: () => trace, fill: () => trace, face: () => trace, room: () => Infinity };
     draw(warpedPen(pen, fluid).stroke(0, 1, 1));
     return { points, arcs };
   }
@@ -123,7 +123,7 @@ describe('warpedPen', () => {
       real &&= values.every(Number.isFinite);
     };
     const trace: Trace = { moveTo: check, lineTo: check, arc: (x, y, r, a, b) => check(x, y, r, a, b), closePath: () => {} };
-    const pen = { stroke: () => trace, fill: () => trace, face: () => trace };
+    const pen = { stroke: () => trace, fill: () => trace, face: () => trace, room: () => Infinity };
     background.draw(warpedPen(pen, pulled()), background.sample(options), 0.3, options);
     expect(real).toBe(true);
     // What a frame can afford, as for the drawings themselves, with room for the cuts.

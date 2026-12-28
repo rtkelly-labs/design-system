@@ -1,4 +1,4 @@
-import { centre, farCorner, lerp, range, seeded, TAU } from '../kit';
+import { arcWithin, centre, farCorner, lerp, range, seeded, TAU } from '../kit';
 import { defineBackground } from '../types';
 
 export const brokenRingBackground = defineBackground({
@@ -40,8 +40,7 @@ export const brokenRingBackground = defineBackground({
         for (const arc of track.arcs) {
           if (arc.level !== level) continue;
           const turn = t * TAU * track.spin;
-          trace.moveTo(cx + Math.cos(arc.from + turn) * track.r, cy + Math.sin(arc.from + turn) * track.r);
-          trace.arc(cx, cy, track.r, arc.from + turn, arc.to + turn);
+          arcWithin(pen, trace, cx, cy, track.r, track.width, arc.from + turn, arc.to + turn);
         }
       }
     }

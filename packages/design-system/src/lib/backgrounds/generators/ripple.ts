@@ -1,4 +1,4 @@
-import { dot, lerp, range, seeded, TAU } from '../kit';
+import { dotWithin, lerp, range, seeded, TAU } from '../kit';
 import { defineBackground } from '../types';
 
 const LEVELS = 5;
@@ -55,7 +55,7 @@ export const rippleBackground = defineBackground({
     }
     levels.forEach((marks, i) => {
       const trace = pen.fill(i / (LEVELS - 1), 0.3 + (0.55 * i) / (LEVELS - 1));
-      for (let k = 0; k < marks.length; k += 3) dot(trace, marks[k]!, marks[k + 1]!, marks[k + 2]!);
+      for (let k = 0; k < marks.length; k += 3) dotWithin(pen, trace, marks[k]!, marks[k + 1]!, marks[k + 2]!);
     });
   },
 });

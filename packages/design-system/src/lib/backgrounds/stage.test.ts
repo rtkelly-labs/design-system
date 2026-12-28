@@ -27,7 +27,7 @@ function setUp(budget: Budget = { framesPerSecond: 20, stirredFramesPerSecond: 6
     const context = { canvas: element, setTransform() {}, clearRect() {}, beginPath() {}, stroke() {}, fill() {} };
     return Object.assign(element, { getContext: () => context }) as unknown as HTMLCanvasElement;
   };
-  const show = { name: 'plain', options: sceneOptions(plain), roles: { from: 'a', to: 'a', ground: 'b', ceiling: 1 }, duration: 1000, loops: true, fluid: null };
+  const show = { name: 'plain', options: sceneOptions(plain), roles: { from: 'a', to: 'a', ground: 'b', ceiling: 1 }, duration: 1000, loops: true, fluid: null, clear: null };
   return {
     stage,
     show,

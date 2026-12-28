@@ -46,6 +46,7 @@ export const radialDashesBackground = defineBackground({
         const ux = Math.cos(angle);
         const uy = Math.sin(angle);
         const long = half * (1 + (0.4 * r) / far);
+        if (pen.room(cx + ux * r, cy + uy * r) < long) continue;
         line(trace, cx + ux * (r - long), cy + uy * (r - long), cx + ux * (r + long), cy + uy * (r + long));
       }
     });

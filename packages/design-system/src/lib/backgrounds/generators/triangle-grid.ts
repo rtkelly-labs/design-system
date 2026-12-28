@@ -1,4 +1,4 @@
-import { clamp, lerp, range, seeded, wave } from '../kit';
+import { clamp, fits, lerp, range, seeded, wave } from '../kit';
 import { scaledCell, triangles } from '../tilings';
 import { defineBackground } from '../types';
 
@@ -22,7 +22,8 @@ export const triangleGridBackground = defineBackground({
   },
   // One wave for each way a triangle points, out of step, so the plane turns its
   // facets to the light one set at a time.
-  draw: (pen, cells, t, o) => {
+  draw: (pen, all, t, o) => {
+    const cells = all.filter(({ cell }) => fits(pen, cell.points));
     const light = cells.map((c) =>
       clamp((wave(c.u + (c.cell.flipped ? 0.3 : 0), t, 1.3, -1) * c.weight - 0.3) / 0.7, 0, 1),
     );

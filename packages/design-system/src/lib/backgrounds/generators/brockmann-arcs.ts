@@ -1,4 +1,4 @@
-import { centre, intRange, lerp, range, seeded, TAU } from '../kit';
+import { arcWithin, centre, intRange, lerp, range, seeded, TAU } from '../kit';
 import { defineBackground } from '../types';
 
 /** Every arc begins and ends on one of these, so ends line up across bands. */
@@ -47,8 +47,7 @@ export const brockmannArcsBackground = defineBackground({
       for (const arc of band.arcs) {
         const from = (arc.from / STOPS) * TAU + turn;
         const trace = pen.stroke(band.r / 1.1, arc.alpha, band.width * reach);
-        trace.moveTo(cx + Math.cos(from) * band.r * reach, cy + Math.sin(from) * band.r * reach);
-        trace.arc(cx, cy, band.r * reach, from, (arc.to / STOPS) * TAU + turn);
+        arcWithin(pen, trace, cx, cy, band.r * reach, band.width * reach, from, (arc.to / STOPS) * TAU + turn);
       }
     }
   },

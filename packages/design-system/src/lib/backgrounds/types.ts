@@ -52,6 +52,15 @@ export interface Pen {
   fill(tone: number, alpha: number): Trace;
   /** An opaque area in the ground colour, tinted towards the ramp, which hides what is behind it. */
   face(tone: number, tint: number): Trace;
+  /**
+   * How much room there is at a place before the drawing must stop for the words on top of it, in
+   * frame units. `Infinity` when there is nothing to leave room for.
+   *
+   * Ask it about anything a reader sees as one thing, such as a tile or a dot, and leave the thing
+   * out, or make it smaller, when it does not fit. What is drawn regardless is cut at the edge, which
+   * suits a line that runs on and nothing else.
+   */
+  room(x: number, y: number): number;
 }
 
 /** What a generator is of, for grouping a gallery. */

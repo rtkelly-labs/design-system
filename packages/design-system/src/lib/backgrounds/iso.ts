@@ -73,6 +73,26 @@ export function drawCubes(pen: Pen, { halfWidth: w, halfHeight: h }: IsoCell, cu
   });
 }
 
+/** A cube shorter than this has only a lid, and is left out. */
+const LOWEST = 3;
+
+/**
+ * How high a cube may stand before it reaches the words, up to `height`. 0 when there is no room for it.
+ *
+ * It depends on the place and not on the moment, so a rising cube stops short of the words and is not taken away.
+ */
+export function headroom(pen: Pen, { halfWidth, halfHeight }: IsoCell, x: number, y: number, height: number): number {
+  if (pen.room(x, y) === Infinity) return height;
+  let up = 0;
+  while (up < height) {
+    const spare = pen.room(x, y - halfHeight - up) - halfWidth;
+    if (spare <= 0) break;
+    up += Math.max(2, spare);
+  }
+  const high = Math.min(up, height);
+  return high < LOWEST ? 0 : high;
+}
+
 export interface Plot {
   x: number;
   y: number;

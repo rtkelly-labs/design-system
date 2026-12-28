@@ -1,4 +1,4 @@
-import { centre, chance, dot, farCorner, intRange, lerp, range, seeded, TAU } from '../kit';
+import { centre, chance, dot, dotWithin, farCorner, intRange, lerp, range, seeded, TAU } from '../kit';
 import { defineBackground } from '../types';
 
 /** Pieces a trail is drawn in, each fainter than the last. */
@@ -54,7 +54,7 @@ export const orbitRingsBackground = defineBackground({
     for (const { r, bodies } of orbits) {
       for (const b of bodies) {
         const a = b.angle + t * TAU * b.turns;
-        dot(pen.fill(r / far, 0.95), cx + Math.cos(a) * r, cy + Math.sin(a) * r, b.radius);
+        dotWithin(pen, pen.fill(r / far, 0.95), cx + Math.cos(a) * r, cy + Math.sin(a) * r, b.radius);
       }
     }
   },

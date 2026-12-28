@@ -1,4 +1,4 @@
-import { chance, lerp, pick, polygon, range, seeded, TAU } from '../kit';
+import { chance, fits, lerp, pick, polygon, range, seeded, TAU } from '../kit';
 import { defineBackground } from '../types';
 
 const DISC = Array.from({ length: 44 }, (_, i): [number, number] => [
@@ -65,10 +65,10 @@ export const cellMaskBackground = defineBackground({
       }),
     };
   },
-  draw: (pen, { side, cells }, t, o) => {
-    for (const c of cells) {
-      polygon(pen.stroke(c.tone, 0.16, 1), [c.x, c.y, c.x + side, c.y, c.x + side, c.y + side, c.x, c.y + side]);
-    }
+  draw: (pen, { side, cells: all }, t, o) => {
+    const window = (c: { x: number; y: number }): number[] => [c.x, c.y, c.x + side, c.y, c.x + side, c.y + side, c.x, c.y + side];
+    const cells = all.filter((c) => fits(pen, window(c)));
+    for (const c of cells) polygon(pen.stroke(c.tone, 0.16, 1), window(c));
     for (const kind of [0, 1, 2]) {
       for (const c of cells) {
         if (c.kind !== kind) continue;

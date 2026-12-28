@@ -3,6 +3,7 @@
  * script, and takes its colours from the Level around it.
  */
 
+import type { Clearing } from './clearing';
 import { TAU } from './kit';
 import { ALPHA_STEPS, TONE_STEPS, type InkRoles, faceColour, quieten, rampColour, step } from './ink';
 import type { Background, Pen, SceneOptions, Trace } from './types';
@@ -64,7 +65,14 @@ class SvgPen implements Pen {
   private style = '';
   private path = new PathData();
 
-  constructor(private readonly roles: InkRoles) {}
+  constructor(
+    private readonly roles: InkRoles,
+    private readonly clearing: Clearing | null,
+  ) {}
+
+  room(x: number, y: number): number {
+    return this.clearing?.room(x, y) ?? Infinity;
+  }
 
   private strength(alpha: number): number {
     return Math.round(step(quieten(alpha, this.roles.ceiling), ALPHA_STEPS) * 1000) / 1000;
@@ -104,9 +112,25 @@ class SvgPen implements Pen {
   }
 }
 
+/** A name for a mask that two drawings share only when it is the same mask. */
+function nameOf(d: string): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < d.length; i++) hash = Math.imul(hash ^ d.charCodeAt(i), 0x01000193);
+  return `background-clear-${(hash >>> 0).toString(36)}`;
+}
+
 /** The marks of one frame, as the inside of an `<svg>`. */
-export function svgMarks(background: Background, options: SceneOptions, roles: InkRoles, t = 0): string {
-  const pen = new SvgPen(roles);
+export function svgMarks(background: Background, options: SceneOptions, roles: InkRoles, t = 0, clearing: Clearing | null = null): string {
+  const pen = new SvgPen(roles, clearing);
   background.draw(pen, background.sample(options), t, options);
-  return pen.finish();
+  const marks = pen.finish();
+  if (!clearing) return marks;
+  const path = new PathData();
+  clearing.outline(path);
+  const frame = `width="${n(options.width)}" height="${n(options.height)}"`;
+  const name = nameOf(`${frame}${path.d}`);
+  return (
+    `<mask id="${name}" maskUnits="userSpaceOnUse" x="0" y="0" ${frame}>` +
+    `<rect ${frame} fill="white"/><path fill="black" d="${path.d}"/></mask><g mask="url(#${name})">${marks}</g>`
+  );
 }

@@ -47,6 +47,7 @@ function record(background: Background, options: SceneOptions, t: number) {
     stroke: (tone, alpha, width, cap = 'butt') => open('stroke', tone, alpha, width, cap),
     fill: (tone, alpha) => open('fill', tone, alpha),
     face: (tone, tint) => open('face', tone, tint),
+    room: () => Infinity,
   };
   background.draw(pen, background.sample(options), t, options);
   return { points, inks, runs };
@@ -125,6 +126,7 @@ function lines(background: Background, options: SceneOptions, t: number) {
       arc: (x: number, y: number, r: number) => void (drawn.at(-1)!.points = [[x, y], [r, r]]),
       closePath: () => {},
     }),
+    room: () => Infinity,
   } as unknown as Pen;
   background.draw(pen, background.sample(options), t, options);
   return drawn;

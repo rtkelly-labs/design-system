@@ -28,6 +28,20 @@ describe('GeneratedBackground', () => {
     expect(Number(style.getPropertyValue('--background-light'))).toBeCloseTo(light / 2);
   });
 
+  it('is as quiet as a backdrop until the words have been measured', () => {
+    const { container } = render(<GeneratedBackground background={hexGridBackground} use="art" clearSpace />);
+    const { style } = container.firstElementChild as HTMLElement;
+    expect(Number(style.getPropertyValue('--background-dark'))).toBeCloseTo(hexGridBackground.weight.backdrop.dark);
+    expect(Number(style.getPropertyValue('--background-live-dark'))).toBeCloseTo(hexGridBackground.weight.art.dark);
+    const strongest = (html: string): number => Math.max(...[...html.matchAll(/opacity="([\d.]+)"/g)].map((found) => Number(found[1])));
+    expect(strongest(container.innerHTML)).toBeLessThan(0.3);
+  });
+
+  it('is drawn past every edge when it can be pulled away from them', () => {
+    const { container } = render(<GeneratedBackground background={dotGridBackground} fluid />);
+    expect(container.querySelector('svg')!.getAttribute('viewBox')).toBe('72 72 1280 720');
+  });
+
   it('never goes past full strength', () => {
     const { container } = render(<GeneratedBackground background={dotGridBackground} use="art" brightness={4} />);
     expect((container.firstElementChild as HTMLElement).style.getPropertyValue('--background-dark')).toBe('1');

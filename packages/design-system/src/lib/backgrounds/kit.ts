@@ -3,7 +3,7 @@
  * its loop, and the shapes they draw.
  */
 
-import type { SceneOptions, Trace } from './types';
+import type { Pen, SceneOptions, Trace } from './types';
 
 export const TAU = Math.PI * 2;
 
@@ -94,6 +94,79 @@ export function line(trace: Trace, x0: number, y0: number, x1: number, y1: numbe
 export function dot(trace: Trace, x: number, y: number, radius: number): void {
   trace.moveTo(x + radius, y);
   trace.arc(x, y, radius, 0, TAU);
+}
+
+/** How close together the sides of a shape are looked at. */
+const LOOK = 14;
+
+/** Whether there is room for the whole of a straight line. */
+export function fitsLine(pen: Pen, x0: number, y0: number, x1: number, y1: number): boolean {
+  const looks = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / LOOK));
+  for (let i = 0; i <= looks; i++) {
+    if (pen.room(x0 + ((x1 - x0) * i) / looks, y0 + ((y1 - y0) * i) / looks) <= 0) return false;
+  }
+  return true;
+}
+
+/** Whether there is room for the whole of a polygon, given as flat `x, y` pairs. */
+export function fits(pen: Pen, points: ArrayLike<number>): boolean {
+  if (pen.room(points[0]!, points[1]!) === Infinity) return true;
+  let x = 0;
+  let y = 0;
+  for (let i = 0; i < points.length; i += 2) {
+    const j = (i + 2) % points.length;
+    if (!fitsLine(pen, points[i]!, points[i + 1]!, points[j]!, points[j + 1]!)) return false;
+    x += points[i]!;
+    y += points[i + 1]!;
+  }
+  // Something small enough to be missed by the sides would be in the middle.
+  return pen.room((x * 2) / points.length, (y * 2) / points.length) > 0;
+}
+
+/**
+ * As much of a thick arc as there is room for the whole width of, so that it is shortened and never
+ * sliced along its length, and no scraps. The stops are fixed places, so an arc that turns slides past them.
+ */
+export function arcWithin(pen: Pen, trace: Trace, x: number, y: number, radius: number, width: number, from: number, to: number): void {
+  const draw = (a: number, b: number): void => {
+    trace.moveTo(x + Math.cos(a) * radius, y + Math.sin(a) * radius);
+    trace.arc(x, y, radius, a, b);
+  };
+  if (pen.room(x, y) === Infinity) {
+    draw(from, to);
+    return;
+  }
+  const stop = TAU / Math.ceil((TAU * radius) / LOOK);
+  const [inner, outer] = [radius - width / 2, radius + width / 2];
+  const clear = (a: number): boolean => {
+    const [ux, uy] = [Math.cos(a), Math.sin(a)];
+    return fitsLine(pen, x + ux * inner, y + uy * inner, x + ux * outer, y + uy * outer);
+  };
+  const first = Math.floor(from / stop);
+  // Two more each way, to see whether a stretch that starts or ends here is long enough to keep.
+  const open = Array.from({ length: Math.ceil(to / stop) - first + 5 }, (_, i) => clear((first + i - 2) * stop));
+  const kept = (i: number): boolean =>
+    !!open[i] && ((!!open[i - 1] && !!open[i - 2]) || (!!open[i - 1] && !!open[i + 1]) || (!!open[i + 1] && !!open[i + 2]));
+  let start: number | null = null;
+  for (let k = first; k * stop < to; k++) {
+    const i = k - first + 2;
+    const a = Math.max(from, k * stop);
+    if (kept(i) && kept(i + 1)) start ??= a;
+    else if (start !== null) {
+      draw(start, a);
+      start = null;
+    }
+  }
+  if (start !== null) draw(start, to);
+}
+
+/** Smallest dot worth drawing. */
+const SPECK = 0.35;
+
+/** A dot that shrinks as it nears the words, for one that travels: left out whole, it would blink. */
+export function dotWithin(pen: Pen, trace: Trace, x: number, y: number, radius: number): void {
+  const fitted = Math.min(radius, pen.room(x, y));
+  if (fitted === radius || fitted > SPECK) dot(trace, x, y, fitted);
 }
 
 /** An open run through flat `x, y` pairs. */

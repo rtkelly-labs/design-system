@@ -1,4 +1,4 @@
-import { chance, disorderAt, intRange, lerp, line, polygon, range, scramble, seeded } from '../kit';
+import { chance, disorderAt, fits, intRange, lerp, line, polygon, range, scramble, seeded } from '../kit';
 import { defineBackground } from '../types';
 
 export const isoGridBackground = defineBackground({
@@ -53,7 +53,8 @@ export const isoGridBackground = defineBackground({
             const chaos = disorderAt(o, y) * w;
             const cx = x + chaos * scramble(at, lane, 3);
             const cy = y + chaos * scramble(at, lane, 4);
-            polygon(pen.fill(x / o.width, bright ? 0.85 : 0.34 - 0.07 * k), [cx, cy - h, cx + w, cy, cx, cy + h, cx - w, cy]);
+            const tile = [cx, cy - h, cx + w, cy, cx, cy + h, cx - w, cy];
+            if (fits(pen, tile)) polygon(pen.fill(x / o.width, bright ? 0.85 : 0.34 - 0.07 * k), tile);
           }
         }
       }

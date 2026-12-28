@@ -1,4 +1,4 @@
-import { centre, chance, cycles, dot, lerp, line, range, seeded, swing } from '../kit';
+import { centre, chance, cycles, dot, fitsLine, lerp, line, range, seeded, swing } from '../kit';
 import { defineBackground } from '../types';
 
 export const nodeNetworkBackground = defineBackground({
@@ -41,7 +41,12 @@ export const nodeNetworkBackground = defineBackground({
     });
     return { nodes, edges, pitch };
   },
-  draw: (pen, { nodes, edges, pitch }, t, o) => {
+  draw: (pen, { nodes, edges: all, pitch }, t, o) => {
+    // By where they are at rest, so that a line does not come and go as its ends drift.
+    const shown = nodes.map((n) => pen.room(n.x, n.y) > n.radius + pitch * 0.06);
+    const edges = all.filter(
+      ({ a, b }) => shown[a] && shown[b] && fitsLine(pen, nodes[a]!.x, nodes[a]!.y, nodes[b]!.x, nodes[b]!.y),
+    );
     const [ox, oy] = centre(o);
     const far = Math.hypot(o.width, o.height) / 2;
     const toneAt = (x: number, y: number): number => Math.hypot(x - ox, y - oy) / far;
@@ -72,7 +77,7 @@ export const nodeNetworkBackground = defineBackground({
     }
     nodes.forEach((n, i) => {
       const p = at[i]!;
-      dot(pen.fill(toneAt(p.x, p.y), 0.85), p.x, p.y, n.radius);
+      if (shown[i]) dot(pen.fill(toneAt(p.x, p.y), 0.85), p.x, p.y, n.radius);
     });
   },
 });

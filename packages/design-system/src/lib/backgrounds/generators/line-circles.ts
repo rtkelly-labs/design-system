@@ -41,8 +41,11 @@ export const lineCirclesBackground = defineBackground({
           const heading = a + Math.PI / 2 + s.tilt * (1 + 0.5 * swing(t, 2, s.angle));
           const x = cx + Math.cos(a) * ring.r;
           const y = cy + Math.sin(a) * ring.r;
-          const dx = Math.cos(heading) * s.half;
-          const dy = Math.sin(heading) * s.half;
+          // They go round, so one shortens as it nears the words and does not blink out.
+          const half = Math.min(s.half, pen.room(x, y));
+          if (half < s.half * 0.2) continue;
+          const dx = Math.cos(heading) * half;
+          const dy = Math.sin(heading) * half;
           line(trace, x - dx, y - dy, x + dx, y + dy);
         }
       }

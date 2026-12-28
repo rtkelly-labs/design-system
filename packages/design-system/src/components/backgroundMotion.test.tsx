@@ -153,6 +153,54 @@ describe('an animated background', () => {
     expect(fireEvent(document, new Event('selectstart', { cancelable: true }))).toBe(true);
   });
 
+  describe('with clear space', () => {
+    /** 640×360 on screen, for a frame of 1280×720, with a button at 100, 60. */
+    const page = (props: Partial<GeneratedBackgroundProps> = {}) => (
+      <section>
+        {scene({ animated: false, clearSpace: true, ...props })}
+        <button type="button" data-clear>Go</button>
+        <p>Not marked</p>
+      </section>
+    );
+    beforeEach(() => {
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(640);
+      vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(360);
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+        return this.tagName === 'BUTTON' ? new DOMRect(100, 60, 80, 40) : new DOMRect(0, 0, 640, 360);
+      });
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    it('tells the stage where what is marked is, in the units of the frame, and nothing else', async () => {
+      render(page());
+      await see(true);
+      expect(openShow.mock.calls[0]![1].clear).toEqual([[172, 106, 388, 106, 388, 214, 172, 214]]);
+    });
+
+    it('allows for the part of the frame that is past the edge', async () => {
+      render(page({ fluid: true }));
+      await see(true);
+      expect(openShow.mock.calls[0]![1].clear![0]!.slice(0, 2)).toEqual([172 + 72, 106 + 72]);
+    });
+
+    it('takes a number as a share of the usual space, and hears when it is turned off', async () => {
+      const { rerender } = render(page({ clearSpace: 0 }));
+      await see(true);
+      expect(openShow.mock.calls[0]![1].clear![0]!.slice(0, 2)).toEqual([200, 120]);
+      rerender(page({ clearSpace: false, animated: true }));
+      expect(playing.show.mock.lastCall![0].clear).toBeNull();
+    });
+
+    it('is drawn once, and does not move, for a reader who asked for less motion', async () => {
+      reduced = true;
+      render(page({ animated: true, fluid: true }));
+      await see(true);
+      expect(openShow.mock.calls[0]![1]).toMatchObject({ loops: false });
+      fireEvent(window, new MouseEvent('pointermove', { clientX: 150, clientY: 150 }));
+      expect(playing.point).not.toHaveBeenCalled();
+    });
+  });
+
   it('never moves for a reader who asked for less motion', async () => {
     reduced = true;
     const { container } = render(scene());

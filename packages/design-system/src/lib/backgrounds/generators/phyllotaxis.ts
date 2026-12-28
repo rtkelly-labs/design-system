@@ -1,4 +1,4 @@
-import { centre, dot, farCorner, lerp, range, seeded, TAU } from '../kit';
+import { centre, dotWithin, farCorner, lerp, range, seeded, TAU } from '../kit';
 import { defineBackground } from '../types';
 
 const LEVELS = 5;
@@ -48,7 +48,7 @@ export const phyllotaxisBackground = defineBackground({
     levels.forEach((seeds, i) => {
       const u = i / (LEVELS - 1);
       const trace = pen.fill(u, 0.26 + 0.5 * u);
-      for (let k = 0; k < seeds.length; k += 3) dot(trace, seeds[k]!, seeds[k + 1]!, seeds[k + 2]!);
+      for (let k = 0; k < seeds.length; k += 3) dotWithin(pen, trace, seeds[k]!, seeds[k + 1]!, seeds[k + 2]!);
     });
   },
 });

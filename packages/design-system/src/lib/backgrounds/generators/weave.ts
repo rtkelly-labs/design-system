@@ -1,4 +1,4 @@
-import { chance, cycles, lerp, line, range, type Rng, seeded, swing, TAU } from '../kit';
+import { chance, cycles, fits, lerp, line, range, type Rng, seeded, swing, TAU } from '../kit';
 import { defineBackground } from '../types';
 
 /** Threads to a band. */
@@ -35,30 +35,40 @@ export const weaveBackground = defineBackground({
   draw: (pen, { pitch, rows, cols }, t, o) => {
     const half = pitch * 0.33;
     const clear = half + pitch * 0.07;
-    const place = (b: Band): number => b.at + pitch * 0.09 * swing(t, cycles(b.phase, 2), b.phase);
+    const sway = pitch * 0.09;
+    const place = (b: Band): number => b.at + sway * swing(t, cycles(b.phase, 2), b.phase);
     const rowAt = rows.map(place);
     const colAt = cols.map(place);
     for (const hot of [false, true]) {
       for (const upright of [false, true]) {
         const bands = upright ? cols : rows;
+        const others = upright ? rows : cols;
         const at = upright ? colAt : rowAt;
         const crossing = upright ? rowAt : colAt;
         const end = upright ? o.height : o.width;
         const trace = pen.stroke(upright ? 1 : 0, hot ? 0.9 : upright ? 0.34 : 0.5, o.strokeWidth * (hot ? 1.3 : 0.7));
+        /** Whether there is room for every thread of a band between two crossings, wherever they sway to. */
+        const clearOf = (band: Band, from: number, to: number): boolean => {
+          const [a, b] = [band.at - half - sway, band.at + half + sway];
+          return fits(pen, upright ? [a, from, b, from, b, to, a, to] : [from, a, to, a, to, b, from, b]);
+        };
         bands.forEach((band, i) => {
+          const last = crossing.length - 1;
+          const shown = others.map((other, j) => clearOf(band, (others[j - 2]?.at ?? -pitch) + clear - sway, other.at - clear + sway));
+          const ends = clearOf(band, (others[last - ((i + last) % 2 === 0 === upright ? 1 : 0)]?.at ?? 0) + clear - sway, end);
           for (let k = 0; k < THREADS; k++) {
             if ((band.hot === k) !== hot) continue;
             const across = at[i]! + half * ((2 * k) / (THREADS - 1) - 1);
             let from = 0;
             crossing.forEach((c, j) => {
               if (((i + j) % 2 === 0) === upright) return;
-              if (c - clear > from) {
+              if (c - clear > from && shown[j]) {
                 if (upright) line(trace, across, from, across, c - clear);
                 else line(trace, from, across, c - clear, across);
               }
               from = c + clear;
             });
-            if (from < end) {
+            if (from < end && ends) {
               if (upright) line(trace, across, from, across, end);
               else line(trace, from, across, end, across);
             }

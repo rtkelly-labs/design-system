@@ -5,6 +5,7 @@ import { Button } from '../components/Button';
 import { GeneratedBackground, type GeneratedBackgroundProps } from '../components/GeneratedBackground';
 import { contourBackground } from '../lib/backgrounds/generators/contour';
 import { flowFieldBackground } from '../lib/backgrounds/generators/flow-field';
+import { isoCubesBackground } from '../lib/backgrounds/generators/iso-cubes';
 import { isoTerrainBackground } from '../lib/backgrounds/generators/iso-terrain';
 import { radialDashesBackground } from '../lib/backgrounds/generators/radial-dashes';
 import { ridgelineBackground } from '../lib/backgrounds/generators/ridgeline';
@@ -81,6 +82,24 @@ export const AsArt: Story = {
 export const TwoColours: Story = {
   args: { background: ridgelineBackground, use: 'art', accent: 'secondary', accentTo: 'primary' },
   render: AsArt.render,
+};
+
+/**
+ * Clear space round the words. Each piece of text is marked `data-clear`, and the drawing leaves out whole
+ * shapes where they stand, so it can be at full strength with words on it. The words stand in the liquid like stones.
+ */
+export const ClearSpace: Story = {
+  args: { background: isoCubesBackground, use: 'art', clearSpace: true, fluid: true },
+  render: (args) => (
+    <section className={`${panel} min-h-[36rem] touch-pan-y touch-pinch-zoom p-8 sm:p-16`}>
+      <GeneratedBackground {...args} />
+      <div className="relative max-w-xl space-y-6">
+        <h2 className="text-6xl font-bold sm:text-8xl" data-clear>Design System</h2>
+        <p className="max-w-sm" data-clear>The drawing passes between the letters and round this paragraph, and never under them.</p>
+        <Button data-clear="box">Read the guide</Button>
+      </div>
+    </section>
+  ),
 };
 
 /** A centred background moved to one side, so its middle is where the text is not. */

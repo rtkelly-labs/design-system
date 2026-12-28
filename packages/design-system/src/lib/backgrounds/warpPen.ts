@@ -87,5 +87,7 @@ export function warpedPen(pen: Pen, warp: Warp): Pen {
     stroke: (tone, alpha, width, cap = 'butt') => open(pen.stroke(tone, alpha, width, cap), `stroke ${tone} ${alpha} ${width} ${cap}`),
     fill: (tone, alpha) => open(pen.fill(tone, alpha), `fill ${tone} ${alpha}`),
     face: (tone, tint) => open(pen.face(tone, tint), `face ${tone} ${tint}`),
+    // Asked of where a thing rests, so that it does not come and go as it floats. Nothing is carried as far as the words.
+    room: (x, y) => pen.room(x, y),
   };
 }

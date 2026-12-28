@@ -1,4 +1,4 @@
-import { type Cube, drawCubes, isoCell, isoField } from '../iso';
+import { drawCubes, headroom, isoCell, isoField, type Cube } from '../iso';
 import { chance, cycles, lerp, range, seeded, swing, TAU } from '../kit';
 import { defineBackground } from '../types';
 
@@ -37,12 +37,10 @@ export const isoBlocksBackground = defineBackground({
       { tone: 1, left: 0.22, right: 0.09, cap: 0.7, edge: 0.6, edgeWidth: o.strokeWidth },
     ];
     for (const row of rows) {
-      const cubes: Cube[] = row.map((b) => ({
-        x: b.x,
-        y: b.y,
-        level: b.level,
-        height: b.height * (1 + (b.level === 2 ? 0.12 : 0.2) * swing(t, cycles(b.phase, 2), b.phase)),
-      }));
+      const cubes: Cube[] = row.flatMap((b) => {
+        const height = headroom(pen, cell, b.x, b.y, b.height * (1 + (b.level === 2 ? 0.12 : 0.2) * swing(t, cycles(b.phase, 2), b.phase)));
+        return height > 0 ? [{ x: b.x, y: b.y, level: b.level, height }] : [];
+      });
       drawCubes(pen, cell, cubes, inks);
     }
   },

@@ -7,6 +7,8 @@
  * and a spring brings each one home, so at rest the drawing is exactly itself.
  */
 
+import type { Clearing } from './clearing';
+import type { SceneOptions } from './types';
 import type { Warp } from './warpPen';
 
 export interface FluidOptions {
@@ -39,6 +41,30 @@ const FURTHEST = 1.5;
 /** Under this, in frame units, a marker is home. */
 const HOME = 0.25;
 
+/** Cells from the words over which the flow comes to a stop. */
+const BANK = 2.5;
+/** Share of its room a marker may be carried. Under one, so nothing folds over itself against the words or reaches them. */
+const LEASH = 0.6;
+
+/**
+ * How far past each edge of the frame to draw, in frame units: as far as anything can be carried,
+ * so that a pull inwards brings in more of the drawing and not bare ground.
+ */
+export const bleedFor = ({ strength, reach }: FluidOptions): number => Math.ceil(reach * strength * FURTHEST);
+
+/** The same scene with room past each edge, and its centre where it was. */
+export const withBleed = (options: SceneOptions, bleed: number): SceneOptions => {
+  if (bleed === 0) return options;
+  const [width, height] = [options.width + 2 * bleed, options.height + 2 * bleed];
+  return {
+    ...options,
+    width,
+    height,
+    originX: (options.originX * options.width + bleed) / width,
+    originY: (options.originY * options.height + bleed) / height,
+  };
+};
+
 export class Fluid implements Warp {
   private readonly cell: number;
   private readonly rows: number;
@@ -57,13 +83,21 @@ export class Fluid implements Warp {
   private top = Infinity;
   private right = -Infinity;
   private bottom = -Infinity;
+  /** How freely it runs at each marker, 0 at the words. They stand in it like stones. */
+  private readonly freely: Float32Array | null;
+  /** Furthest each marker may be carried, in frame units. */
+  private readonly leash: Float32Array | null;
 
-  constructor(width: number, height: number) {
+  constructor(width: number, height: number, clearing: Clearing | null = null) {
     this.cell = width / (COLS - 1);
     this.rows = Math.ceil(height / this.cell) + 1;
     const field = () => new Float32Array(COLS * this.rows);
     [this.vx, this.vy, this.nextX, this.nextY] = [field(), field(), field(), field()];
     [this.pressure, this.squeeze, this.offX, this.offY] = [field(), field(), field(), field()];
+    const rooms = clearing && field().map((_, k) => clearing.room((k % COLS) * this.cell, Math.floor(k / COLS) * this.cell));
+    this.freely = rooms && rooms.map((room) => Math.min(1, room / (this.cell * BANK)));
+    // Less a cell, because what is between two markers goes with the further one too.
+    this.leash = rooms && rooms.map((room) => Math.max(0, room - this.cell * 1.2) * LEASH);
   }
 
   /** Brings the flow around a point towards the speed of the pointer there. */
@@ -90,6 +124,7 @@ export class Fluid implements Warp {
     this.takeOutSqueezing();
     this.even(this.offX, dt);
     this.even(this.offY, dt);
+    if (this.freely) for (const field of [this.vx, this.vy]) for (let k = 0; k < field.length; k++) field[k]! *= this.freely[k]!;
     return this.carryMarkers(dt, Math.exp(-dt / (held ? pace * 4 : pace)), reach * strength * FURTHEST);
   }
 
@@ -174,7 +209,9 @@ export class Fluid implements Warp {
         const nowY = y + offY[k]!;
         const toX = (offX[k]! + this.at(this.vx, nowX, nowY) * dt) * away;
         const toY = (offY[k]! + this.at(this.vy, nowX, nowY) * dt) * away;
-        const within = Math.min(1, furthest / Math.max(1, Math.hypot(toX, toY)));
+        const long = Math.hypot(toX, toY);
+        const most = this.leash ? Math.min(furthest, this.leash[k]!) : furthest;
+        const within = long > most ? most / long : 1;
         offX[k] = toX * within;
         offY[k] = toY * within;
         if (Math.abs(offX[k]!) + Math.abs(offY[k]!) < HOME) continue;
