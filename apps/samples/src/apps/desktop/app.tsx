@@ -6,13 +6,11 @@ import { flushSync } from 'react-dom';
 import { LayoutGrid, Monitor } from 'lucide-react';
 import {
   Button,
-  GeneratedBackground,
   Menu,
   MenuItem,
   MenuSeparator,
   ShellPage,
   cn,
-  terrainMeshBackground,
 } from '@rtkelly-labs/design-system';
 import { LINKED } from '../../samples/useLinkedItem';
 import { ActionCentre } from './ActionCentre';
@@ -23,6 +21,8 @@ import { Overview } from './Overview';
 import { listenForToasts, reduceNotifications } from './notifications';
 import type { Said } from './notifications';
 import { Start } from './Start';
+import { Wallpaper, readWallpaper } from './Wallpaper';
+import type { WallpaperName } from './Wallpaper';
 import { Window, titleId } from './Window';
 import { frontWindow, openAll, readOpen, reduceWindows, spreadOut, writeOpen } from './windows';
 import type { Snap, Spread, WindowAction } from './windows';
@@ -55,6 +55,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
   const area = useRef<HTMLDivElement>(null);
   const [windows, send] = useWindows(hydrated);
   const [notifications, notify] = useReducer(reduceNotifications, EARLIER);
+  const [wallpaper, setWallpaper] = useState(() => readWallpaper(hydrated ? new URLSearchParams(location.search).get('wallpaper') : null));
   // Every window at once, or `null`.
   const [spread, setSpread] = useState<readonly Spread[] | null>(null);
   const leaveSpread = useCallback(() => setSpread(null), []);
@@ -82,6 +83,12 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
     const next = frontWindow(windows.filter((w) => w.id !== id));
     flushSync(() => send({ type: 'close', id }));
     focus(next ? titleId(next.id) : iconId(id));
+  };
+  const hang = (name: WallpaperName) => {
+    setWallpaper(name);
+    const url = new URL(location.href);
+    url.searchParams.set('wallpaper', name);
+    history.replaceState(null, '', url);
   };
   const measure = () => ({ width: area.current!.clientWidth, height: area.current!.clientHeight });
   const tile = () => send({ type: 'tile', area: measure() });
@@ -133,7 +140,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
           <MenuSeparator />
           <MenuItem disabled={!front} onClick={tile}>Tile all</MenuItem>
         </Menu>
-        <ActionCentre notifications={notifications} onAction={notify} onOpenApp={open} />
+        <ActionCentre wallpaper={wallpaper} onWallpaper={hang} notifications={notifications} onAction={notify} onOpenApp={open} />
         </>
       )}
       // With no site around it there is no corner control to leave room for.
@@ -143,7 +150,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* `isolate`: however many windows have been raised, a menu opened over them is still on top. */}
         <div ref={area} className="relative isolate min-h-0 flex-1 overflow-hidden">
-          <GeneratedBackground background={terrainMeshBackground} />
+          <Wallpaper name={wallpaper} />
           <nav aria-label="Apps" className={cn('relative h-full overflow-y-auto p-3', spread && 'invisible')}>
             <ul className="m-0 grid list-none grid-cols-3 gap-1 p-0 md:w-24 md:grid-cols-1">
               {APPS.map(({ id, name, Icon }) => (
@@ -157,7 +164,8 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
                     <span className="flex size-9 items-center justify-center border-2 border-edge-strong bg-surface-raised">
                       <Icon aria-hidden="true" className="size-5" />
                     </span>
-                    {name}
+                    {/* On its own ground, so that no line of the wallpaper runs through it. */}
+                    <span className="bg-surface-base px-1">{name}</span>
                   </button>
                 </li>
               ))}

@@ -6,6 +6,8 @@ import { Badge, Button, Drawer, EmptyState, LEVELS, SegmentedControl, cn, useThe
 import type { ThemeLevel } from '@rtkelly-labs/design-system';
 import { useWeight } from '../../samples/useWeight';
 import { APPS, CLOCK } from './data';
+import { WALLPAPERS } from './Wallpaper';
+import type { WallpaperName } from './Wallpaper';
 import type { Notification, NotificationAction } from './notifications';
 
 const EDGE = {
@@ -16,6 +18,8 @@ const EDGE = {
 };
 
 export interface ActionCentreProps {
+  wallpaper: WallpaperName;
+  onWallpaper: (name: WallpaperName) => void;
   notifications: readonly Notification[];
   onAction: (action: NotificationAction) => void;
   onOpenApp: (id: string, item?: string) => void;
@@ -27,7 +31,7 @@ export interface ActionCentreProps {
  * A toast is gone in seconds and is drawn in its app's window, which may be
  * covered. Here it is kept, and leads back to the app.
  */
-export function ActionCentre({ notifications, onAction, onOpenApp }: ActionCentreProps) {
+export function ActionCentre({ wallpaper, onWallpaper, notifications, onAction, onOpenApp }: ActionCentreProps) {
   const [open, setOpen] = useState(false);
   const theme = useTheme();
   const [weight, setWeight] = useWeight();
@@ -62,6 +66,7 @@ export function ActionCentre({ notifications, onAction, onOpenApp }: ActionCentr
               choices={[{ value: 'strong', label: 'Strong' }, { value: 'quiet', label: 'Quiet' }]}
               onValueChange={setWeight}
             />
+            <SegmentedControl label="Wallpaper" value={wallpaper} choices={WALLPAPERS} onValueChange={(next) => onWallpaper(next as WallpaperName)} />
           </div>
         )}
       >
