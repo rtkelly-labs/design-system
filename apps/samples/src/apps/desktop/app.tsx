@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { Monitor } from 'lucide-react';
 import {
@@ -165,25 +165,32 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
   );
 }
 
+/** Long enough that a drag, which sends on every frame, writes once: browsers limit how often an address may change. */
+const SETTLE = 200;
+
 /**
- * The windows, with their order kept in `?open=`, so that a desktop can be linked to.
+ * The windows, kept in `?open=` as they are, so that a desktop can be linked to and comes back on a reload.
  * None on the server, which knows neither the address nor the theme they are drawn in.
  */
 function useWindows(hydrated: boolean) {
   const [windows, setWindows] = useState(() => (hydrated ? fromAddress() : []));
   // The newest state, for a drag that sends again before React has drawn the last.
   const latest = useRef(windows);
+  const settling = useRef(0);
+
+  // Left before it settled, the next page keeps its own address.
+  useEffect(() => () => window.clearTimeout(settling.current), []);
 
   const send = useCallback((action: WindowAction) => {
-    const before = latest.current;
-    const next = reduceWindows(before, action);
+    const next = reduceWindows(latest.current, action);
     latest.current = next;
     setWindows(next);
-    // Only when it changed: a drag sends on every frame, and browsers limit how often the address may.
-    if (writeOpen(next) === writeOpen(before)) return;
-    const url = new URL(location.href);
-    url.searchParams.set('open', writeOpen(next));
-    history.replaceState(null, '', url);
+    window.clearTimeout(settling.current);
+    settling.current = window.setTimeout(() => {
+      const url = new URL(location.href);
+      url.searchParams.set('open', writeOpen(latest.current));
+      history.replaceState(null, '', url);
+    }, SETTLE);
   }, []);
 
   return [windows, send] as const;
