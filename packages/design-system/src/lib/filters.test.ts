@@ -30,6 +30,25 @@ describe('parseFilter', () => {
     expect(tryParseFilter('service=')).toEqual({ ok: false, error: expect.stringContaining('value after service=') });
     expect(tryParseFilter('http route = x')).toMatchObject({ ok: false });
   });
+
+  it('reads a comparison with a number, tolerating whitespace', () => {
+    expect(parseFilter('duration>5')).toEqual({ key: 'duration', operator: '>', value: '5' });
+    expect(parseFilter('duration >= 5')).toEqual({ key: 'duration', operator: '>=', value: '5' });
+    expect(parseFilter('cost<0.25')).toEqual({ key: 'cost', operator: '<', value: '0.25' });
+    expect(parseFilter('delta <= -3')).toEqual({ key: 'delta', operator: '<=', value: '-3' });
+  });
+
+  it('says what a comparison is missing', () => {
+    expect(tryParseFilter('duration>')).toEqual({ ok: false, error: 'Add a value after duration>.' });
+    expect(tryParseFilter('>5')).toEqual({ ok: false, error: 'Add a field name before >, as in duration>5.' });
+    expect(tryParseFilter('duration>5m')).toEqual({ ok: false, error: expect.stringContaining('“5m” is not a plain number') });
+    expect(tryParseFilter('duration>=fast')).toEqual({ ok: false, error: expect.stringContaining('“fast” is not a plain number') });
+    expect(tryParseFilter('http status > 500')).toEqual({ ok: false, error: expect.stringContaining('“http status” is not a field name') });
+  });
+
+  it.each(['List<string>', '<div>', '</div>', 'a -> b', 'a->5', 'took 5 > 3', 'x <y'])('leaves %s as text', (text) => {
+    expect(parseFilter(text)).toEqual({ key: '*', operator: '~', value: text });
+  });
 });
 
 describe('formatFilter', () => {
@@ -41,6 +60,9 @@ describe('formatFilter', () => {
     { key: 'msg', operator: '=', value: '' },
     { key: '*', operator: '~', value: 'timeout' },
     { key: '*', operator: '~', value: 'a=b' },
+    { key: '*', operator: '~', value: 'duration>5' },
+    { key: '*', operator: '~', value: 'List<string>' },
+    { key: 'duration', operator: '>=', value: '5' },
     { key: '*', operator: '!~', value: 'health' },
   ];
 
@@ -76,6 +98,29 @@ describe('matchFilters', () => {
     expect(matchFilters(span, [{ key: 'service', operator: '=', value: 'checkout' }, { key: 'status', operator: '!=', value: '500' }])).toBe(false);
   });
 
+  it('takes several = on one field as a choice', () => {
+    const either: Filter[] = [{ key: 'service', operator: '=', value: 'cart' }, { key: 'service', operator: '=', value: 'checkout' }];
+    expect(matchFilters(span, either)).toBe(true);
+    expect(matchFilters({ service: 'web' }, either)).toBe(false);
+    // Only `=`: everything else still narrows, and a choice does not excuse another field.
+    expect(matchFilters(span, [...either, { key: 'status', operator: '=', value: '200' }])).toBe(false);
+    expect(matchFilters(span, [{ key: 'msg', operator: '~', value: 'timeout' }, { key: 'msg', operator: '~', value: 'refused' }])).toBe(false);
+    expect(matchFilters({ service: 'cart' }, [{ key: 'service', operator: '!=', value: 'cart' }, { key: 'service', operator: '!=', value: 'web' }])).toBe(false);
+    expect(matchFilters(span, [...either, { key: 'service', operator: '!=', value: 'checkout' }])).toBe(false);
+  });
+
+  it('compares numbers, and numbers written as text, as numbers', () => {
+    const at = (operator: Filter['operator'], value: string) => matchFilters({ duration: 10, size: '10' }, [{ key: 'duration', operator, value }, { key: 'size', operator, value }]);
+    expect([at('>', '9'), at('>', '10'), at('>=', '10'), at('<', '11'), at('<', '10'), at('<=', '10')]).toEqual([true, false, true, true, false, true]);
+  });
+
+  it('never matches a comparison on something that is not a number', () => {
+    expect(matchFilters({ name: 'zebra', note: '', ok: true }, [{ key: 'name', operator: '>', value: '5' }])).toBe(false);
+    expect(matchFilters({ note: '' }, [{ key: 'note', operator: '<', value: '5' }])).toBe(false);
+    expect(matchFilters({}, [{ key: 'duration', operator: '<', value: '5' }])).toBe(false);
+    expect(matchFilters({ duration: 5 }, [{ key: 'duration', operator: '<', value: 'x' }])).toBe(false);
+  });
+
   it('compares equality exactly and containment case-insensitively', () => {
     expect(matchFilters(span, [{ key: 'service', operator: '=', value: 'Checkout' }])).toBe(false);
     expect(matchFilters(span, [{ key: 'msg', operator: '~', value: 'timeout' }])).toBe(true);
@@ -105,5 +150,39 @@ describe('matchFilters', () => {
     expect(matchFilters(span, [{ key: '*', operator: '~', value: '500' }])).toBe(true);
     expect(matchFilters(span, [{ key: '*', operator: '~', value: 'redis' }])).toBe(false);
     expect(matchFilters(span, [{ key: '*', operator: '!~', value: 'redis' }])).toBe(true);
+  });
+});
+
+describe('comparisons at the edges', () => {
+  it('reads a quoted number after every comparison', () => {
+    for (const operator of ['>', '>=', '<', '<='] as const) {
+      expect(parseFilter(`duration${operator}"5"`)).toEqual({ key: 'duration', operator, value: '5' });
+    }
+    expect(parseFilter('List<"5">')).toEqual({ key: '*', operator: '~', value: 'List<"5">' });
+  });
+
+  it('gives back a field that ends in < or >', () => {
+    for (const text of ['a> =5', 'a< =5', '> =5']) {
+      const filter = parseFilter(text)!;
+      expect(filter.operator).toBe('=');
+      expect(parseFilter(formatFilter(filter))).toEqual(filter);
+    }
+  });
+
+  it('gives back a comparison over any field', () => {
+    for (const operator of ['>', '>=', '<', '<='] as const) {
+      const filter = { key: '*', operator, value: '5' };
+      expect(parseFilter(formatFilter(filter))).toEqual(filter);
+    }
+  });
+
+  it('leaves a sum between numbers as text', () => {
+    expect(parseFilter('3>2')).toEqual({ key: '*', operator: '~', value: '3>2' });
+  });
+
+  it('gives a choice on each field that has several =', () => {
+    const filters = ['a=1', 'b=1', 'a=2', 'b=2'].map((text) => parseFilter(text)!);
+    expect(matchFilters({ a: 2, b: 1 }, filters)).toBe(true);
+    expect(matchFilters({ a: 2, b: 3 }, filters)).toBe(false);
   });
 });

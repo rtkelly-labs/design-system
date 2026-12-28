@@ -54,7 +54,7 @@ describe('AlertList', () => {
         expect(row.className).not.toContain('sm:grid-cols-');
       } else {
         expect(rule.classList.contains('sm:wrap-anywhere')).toBe(false);
-        expect(row.className).toContain('sm:grid-cols-[5.5rem_minmax(0,1fr)_auto_auto_7.5rem]');
+        expect(row.className).toContain('sm:grid-cols-[5.5rem_minmax(0,1fr)_auto_auto_8.5rem]');
       }
     } finally {
       measure.mockRestore();
@@ -86,7 +86,7 @@ describe('AlertList', () => {
 
   it('shows the all-clear and the unmatched filter in separate stories', () => {
     const { unmount } = render(<AlertList alerts={[]} {...stories.AllClear.args} now={now} />);
-    expect(screen.getByRole('status').textContent).toBe('✓No alerts firing.');
+    expect(screen.getByRole('status').textContent).toBe('No alerts firing.');
     unmount();
     render(<AlertList alerts={[]} {...stories.NoMatches.args} now={now} />);
     expect(screen.getByRole('status').textContent).toBe('No alerts match this filter.');
@@ -108,7 +108,7 @@ describe('AlertList', () => {
 
   it('shows the all-clear for no alerts at all, whatever the filter, and no matches only when it hides some', () => {
     const { rerender } = render(<AlertList alerts={[]} now={now} stateFilter={['firing']} />);
-    expect(screen.getByRole('status').textContent).toBe('✓No alerts firing.');
+    expect(screen.getByRole('status').textContent).toBe('No alerts firing.');
     rerender(<AlertList alerts={alerts.filter((a) => a.state === 'resolved')} now={now} stateFilter={['firing']} />);
     expect(screen.getByRole('status').textContent).toBe('No alerts match this filter.');
   });

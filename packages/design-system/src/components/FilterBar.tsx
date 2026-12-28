@@ -3,6 +3,7 @@
 import { forwardRef, useId, useRef, useState } from 'react';
 import type { ChangeEvent, HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
 import { Field as BaseField } from '@base-ui/react/field';
+import { CloseIcon } from '../icons';
 import { useControllableState } from '../hooks/useControllableState';
 import { recipe } from '../lib/recipe';
 import { FREE_TEXT_KEY, describeFilter, formatFilter, sameFilter, tryParseFilter } from '../lib/filters';
@@ -108,8 +109,8 @@ function ChipText({ filter, styles }: { filter: Filter; styles: ReturnType<typeo
  * `service = checkout`, `status != 500`, `msg ~ timeout` — and one text input
  * adds more.
  *
- * Type `key=value` (or `!=`, `~`, `!~`, or plain text to search everything) and
- * press Enter to add a chip. Backspace in the empty input removes the last
+ * Type `key=value` (or `!=`, `~`, `!~`, a comparison such as `duration>5`, or
+ * plain text to search everything) and press Enter to add a chip. Backspace in the empty input removes the last
  * chip; Escape clears the input. Pressing a chip's text puts it back in the
  * input for editing — Enter replaces it in place, Escape abandons the edit.
  *
@@ -245,7 +246,7 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(function Fil
                     onClick={() => remove(index)}
                     className={styles.chipRemove()}
                   >
-                    <span aria-hidden="true">×</span>
+                    <CloseIcon />
                   </button>
                 </li>
               );

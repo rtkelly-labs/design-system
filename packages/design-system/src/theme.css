@@ -51,7 +51,7 @@
 @custom-variant light (&:where([data-theme="sketch"], [data-theme="sketch"] *):not(:where([data-theme="sketch"] [data-theme]:not([data-theme="sketch"]), [data-theme="sketch"] [data-theme]:not([data-theme="sketch"]) *)));
 
 /* Weight: how heavily a molecule is drawn. See `Weight` in lib/theme.ts and
- * ADR 0010. Quiet is the default: `quiet:` matches where no weight is declared.
+ * DESIGN.md §6. Quiet is the default: `quiet:` matches where no weight is declared.
  * Colour and shadow only: a quiet atom keeps its box. */
 @custom-variant strong (&:where([data-weight="strong"], [data-weight="strong"] *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]), [data-weight="strong"] [data-weight]:not([data-weight="strong"]) *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"], [data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"] *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"] [data-weight]:not([data-weight="strong"]), [data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"] [data-weight]:not([data-weight="strong"]) *)))));
 @custom-variant quiet (&:not(:where([data-weight="strong"], [data-weight="strong"] *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]), [data-weight="strong"] [data-weight]:not([data-weight="strong"]) *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"], [data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"] *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"] [data-weight]:not([data-weight="strong"]), [data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"] [data-weight]:not([data-weight="strong"]) *))))));
@@ -142,20 +142,10 @@
   --shadow-hard-intent-success: 4px 4px 0px 0px var(--ds-intent-success);
   --shadow-hard-intent-warning: 4px 4px 0px 0px var(--ds-intent-warning);
   --shadow-hard-intent-danger: 4px 4px 0px 0px var(--ds-intent-danger);
-  --shadow-glow-accent-primary: 0 0 10px color-mix(in oklab, var(--ds-accent-primary) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-primary) 30%, transparent);
-  --shadow-glow-accent-secondary: 0 0 10px color-mix(in oklab, var(--ds-accent-secondary) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-secondary) 30%, transparent);
-  --shadow-glow-accent-tertiary: 0 0 10px color-mix(in oklab, var(--ds-accent-tertiary) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-tertiary) 30%, transparent);
-  --shadow-glow-accent-quiet: 0 0 10px color-mix(in oklab, var(--ds-accent-quiet) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-quiet) 30%, transparent);
-  --shadow-glow-intent-info: 0 0 10px color-mix(in oklab, var(--ds-intent-info) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-intent-info) 30%, transparent);
-  --shadow-glow-intent-success: 0 0 10px color-mix(in oklab, var(--ds-intent-success) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-intent-success) 30%, transparent);
-  --shadow-glow-intent-warning: 0 0 10px color-mix(in oklab, var(--ds-intent-warning) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-intent-warning) 30%, transparent);
-  --shadow-glow-intent-danger: 0 0 10px color-mix(in oklab, var(--ds-intent-danger) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-intent-danger) 30%, transparent);
-  --shadow-glow-accent: 0 0 10px color-mix(in oklab, var(--ds-accent-primary) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-primary) 30%, transparent);
 
   --font-sans: var(--ds-font-body);
   --font-display: var(--ds-font-display);
   --font-mono: var(--ds-font-mono);
-  --font-pixel: var(--ds-font-pixel);
 }
 
 /* ==========================================================================
@@ -639,7 +629,6 @@
   --ds-font-display: var(--font-barlow, "Barlow"), "Symbols Nerd Font Mono", "DS Symbols", sans-serif;
   --ds-font-body: var(--font-barlow, "Barlow"), "Symbols Nerd Font Mono", "DS Symbols", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --ds-font-mono: var(--font-ibm-plex-mono, "IBM Plex Mono"), "Symbols Nerd Font Mono", "DS Symbols", "Courier New", monospace;
-  --ds-font-pixel: var(--font-vt323, "VT323"), "Symbols Nerd Font Mono", "DS Symbols", monospace;
 }
 
 /* ==========================================================================
@@ -779,19 +768,10 @@
   --shadow-hard-intent-success: 4px 4px 0px 0px var(--ds-intent-success);
   --shadow-hard-intent-warning: 4px 4px 0px 0px var(--ds-intent-warning);
   --shadow-hard-intent-danger: 4px 4px 0px 0px var(--ds-intent-danger);
-  --shadow-glow-accent-primary: 0 0 10px color-mix(in oklab, var(--ds-accent-primary) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-primary) 30%, transparent);
-  --shadow-glow-accent-secondary: 0 0 10px color-mix(in oklab, var(--ds-accent-secondary) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-secondary) 30%, transparent);
-  --shadow-glow-accent-tertiary: 0 0 10px color-mix(in oklab, var(--ds-accent-tertiary) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-tertiary) 30%, transparent);
-  --shadow-glow-accent-quiet: 0 0 10px color-mix(in oklab, var(--ds-accent-quiet) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-quiet) 30%, transparent);
-  --shadow-glow-intent-info: 0 0 10px color-mix(in oklab, var(--ds-intent-info) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-intent-info) 30%, transparent);
-  --shadow-glow-intent-success: 0 0 10px color-mix(in oklab, var(--ds-intent-success) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-intent-success) 30%, transparent);
-  --shadow-glow-intent-warning: 0 0 10px color-mix(in oklab, var(--ds-intent-warning) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-intent-warning) 30%, transparent);
-  --shadow-glow-intent-danger: 0 0 10px color-mix(in oklab, var(--ds-intent-danger) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-intent-danger) 30%, transparent);
-  --shadow-glow-accent: 0 0 10px color-mix(in oklab, var(--ds-accent-primary) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-primary) 30%, transparent);
 
 }
 
-/* Sketch — Warm paper and pen ink. The light half of the pair. */
+/* Sketch — Warm paper, pen ink and blue-grey pencil. The light half of the pair. */
 [data-theme="sketch"] {
   color-scheme: light;
   --ds-ink-weight: 450;
@@ -802,15 +782,15 @@
   --ds-surface-overlay: rgba(35, 38, 46, 0.72);
   --ds-text-primary: #23262e;
   --ds-text-secondary: #33373f;
-  --ds-text-muted: #5c5546;
+  --ds-text-muted: #4b5767;
   --ds-text-inverse: #f5f3ec;
   --ds-border-strong: #23262e;
-  --ds-border-default: #8f8672;
-  --ds-border-subtle: #c8c3b4;
+  --ds-border-default: #778495;
+  --ds-border-subtle: #bdc4cc;
   --ds-accent-primary: #1450d7;
   --ds-accent-secondary: #7d00f4;
   --ds-accent-tertiary: #b4006c;
-  --ds-accent-quiet: #6a6252;
+  --ds-accent-quiet: #576475;
   --ds-intent-info: #1450d7;
   --ds-intent-success: #006b2e;
   --ds-intent-warning: #705a00;
@@ -830,7 +810,7 @@
   --ds-syntax-constant: #a300ad;
   --ds-syntax-function: #1450d7;
   --ds-syntax-type: #006675;
-  --ds-syntax-comment: #5c5546;
+  --ds-syntax-comment: #4b5767;
   --ds-syntax-punctuation: #33373f;
   --ds-code-ground: #ffffff;
   --ds-palette-red: #bd0010;
@@ -924,15 +904,6 @@
   --shadow-hard-intent-success: 4px 4px 0px 0px var(--ds-intent-success);
   --shadow-hard-intent-warning: 4px 4px 0px 0px var(--ds-intent-warning);
   --shadow-hard-intent-danger: 4px 4px 0px 0px var(--ds-intent-danger);
-  --shadow-glow-accent-primary: 0 0 10px color-mix(in oklab, var(--ds-accent-primary) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-primary) 30%, transparent);
-  --shadow-glow-accent-secondary: 0 0 10px color-mix(in oklab, var(--ds-accent-secondary) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-secondary) 30%, transparent);
-  --shadow-glow-accent-tertiary: 0 0 10px color-mix(in oklab, var(--ds-accent-tertiary) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-tertiary) 30%, transparent);
-  --shadow-glow-accent-quiet: 0 0 10px color-mix(in oklab, var(--ds-accent-quiet) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-quiet) 30%, transparent);
-  --shadow-glow-intent-info: 0 0 10px color-mix(in oklab, var(--ds-intent-info) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-intent-info) 30%, transparent);
-  --shadow-glow-intent-success: 0 0 10px color-mix(in oklab, var(--ds-intent-success) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-intent-success) 30%, transparent);
-  --shadow-glow-intent-warning: 0 0 10px color-mix(in oklab, var(--ds-intent-warning) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-intent-warning) 30%, transparent);
-  --shadow-glow-intent-danger: 0 0 10px color-mix(in oklab, var(--ds-intent-danger) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-intent-danger) 30%, transparent);
-  --shadow-glow-accent: 0 0 10px color-mix(in oklab, var(--ds-accent-primary) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-primary) 30%, transparent);
 
 }
 

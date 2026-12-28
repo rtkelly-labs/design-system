@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import type { RefObject } from 'react';
+import { SearchIcon } from '@rtkelly-labs/design-system';
 import { Command } from 'cmdk';
-import { Search as SearchIcon } from 'lucide-react';
 import { nameOf, search } from './data';
 import type { Found, Sources } from './data';
 
@@ -43,7 +43,7 @@ export function Search({ sources, text, onText, onGo, field }: SearchProps) {
     >
       {/* eslint-disable-next-line jsx-a11y/label-has-associated-control -- cmdk's input is in it, and has a name of its own */}
       <label className="flex h-full min-w-0 flex-1 cursor-text items-center gap-2 border-l border-edge-default px-3 -outline-offset-2 outline-accent-primary strong:border-l-2 strong:border-edge-strong focus-within:bg-surface-raised has-focus-visible:outline-2 sm:gap-3 sm:px-4">
-        <SearchIcon aria-hidden="true" className="size-5 shrink-0 text-content-secondary" />
+        <SearchIcon size="md" className="text-content-secondary" />
         <Command.Input
           ref={field}
           aria-keyshortcuts="Control+K Meta+K"

@@ -233,7 +233,28 @@ describe('DataTable', () => {
     expect(bodyRows()[0]?.getAttribute('aria-rowindex')).toBe('27');
   });
 
-  it('follows a pageSize that changes after mount, starting again at page one', () => {
+  it('turns to a page that exists when pageSize and the rows change together', () => {
+    const rows = (count: number): TestItem[] => Array.from({ length: count }, (_, i) => ({ id: `id-${i}`, name: `row-${i}`, count: i }));
+    const props = { columns: [{ header: 'Name', accessor: 'name' as const }], keyExtractor: (row: TestItem) => row.id };
+    const { rerender } = render(<DataTable {...props} data={rows(30)} pageSize={5} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Page 5' }));
+
+    rerender(<DataTable {...props} data={rows(15)} pageSize={10} />);
+    expect(screen.getByText('row-10')).toBeDefined();
+  });
+
+  it('starts at page one when paging is turned off and on again', () => {
+    const data: TestItem[] = Array.from({ length: 30 }, (_, i) => ({ id: `id-${i}`, name: `row-${i}`, count: i }));
+    const props = { columns: [{ header: 'Name', accessor: 'name' as const }], data, keyExtractor: (row: TestItem) => row.id };
+    const { rerender } = render(<DataTable {...props} pageSize={5} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Page 5' }));
+
+    rerender(<DataTable {...props} />);
+    rerender(<DataTable {...props} pageSize={5} />);
+    expect(screen.getByText('row-0')).toBeDefined();
+  });
+
+  it('follows a pageSize that changes after mount, keeping the first row on screen', () => {
     const thirty: TestItem[] = Array.from({ length: 30 }, (_, i) => ({
       id: `id-${i}`,
       name: `row-${i}`,
@@ -254,7 +275,14 @@ describe('DataTable', () => {
     // initialState is read once; the prop must win on every render.
     rerender(<DataTable {...props} pageSize={20} />);
     expect(bodyRows()).toHaveLength(20);
-    expect(screen.getByText('row-0')).toBeDefined();
+    expect(screen.getByText('row-10')).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Page 1' }).getAttribute('aria-current')).toBe('page');
+
+    // Smaller again, from the last page: the page that holds the row it began with.
+    fireEvent.click(screen.getByRole('button', { name: 'Page 2' }));
+    rerender(<DataTable {...props} pageSize={5} />);
+    expect(screen.getByText('row-20')).toBeDefined();
+    expect(bodyRows()).toHaveLength(5);
   });
 
   it('renders no pager when everything fits on one page', () => {
@@ -811,7 +839,7 @@ describe('DataTable selection', () => {
   });
 });
 
-/** ADR 0010: a table header is never strong — no brackets, no upper case. */
+/** DESIGN.md §6: a table header is never strong — no brackets, no upper case. */
 describe('DataTable headers are never strong', () => {
   it('draws a sortable header without brackets or upper case', () => {
     render(<DataTable columns={[{ header: 'Name', accessor: 'name' }]} data={[{ name: 'a' }]} />);
