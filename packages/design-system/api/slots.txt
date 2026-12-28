@@ -1,3 +1,9 @@
+accordion	Accordion
+accordion-item	AccordionItem
+accordion-item-body	AccordionItem
+accordion-item-heading	AccordionItem
+accordion-item-panel	AccordionItem
+accordion-item-trigger	AccordionItem
 activity-grid	ActivityGrid
 alert-list	AlertList
 alert-list-actions	AlertList

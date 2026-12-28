@@ -11,7 +11,7 @@ This is the current source of truth for readiness, and the file 1.0 is measured 
 [`surface-readiness.md`](./surface-readiness.md) is the earlier, surface-by-surface assessment. It is
 kept as history, apart from its status-tag table, which is still live.
 
-**47 capabilities: 41 `ready`, 5 `partial`, 1 `absent`. An app outside this repository uses 19 of them.**
+**48 capabilities: 42 `ready`, 5 `partial`, 1 `absent`. An app outside this repository uses 19 of them.**
 
 Read both halves of that. `ready` is a claim about the component: it is built, tested and gated. It
 is not a claim that anyone has built with it, and for most rows nobody has. Two more things this
@@ -83,6 +83,7 @@ column is as good as its date.
 | Application layout, navigation hidden | `IndexShell` + `ShellPage` / `ShellPageTitle` / `ShellPanel` — one corner control opens an index of every destination; at desktop width a page gets a bar only when it passes `context` to keep on screen, and below it always; a page adds its own entries, actions and content to the index with a `ShellPanel` ([ADR 0014](./adr/0014-a-page-declares-its-chrome.md)) | `ready` | no one yet | |
 | General site layout | `SiteHeader` (skip link, breakpoint swap to `MobileNav`) / `SiteFooter` | `ready` | no one yet | |
 | Set a number by feel | `Slider` / `RangeSlider` | `ready` | no one yet | |
+| Open and close sections | `Accordion` + `AccordionItem` — closed text stays findable in the page | `ready` | no one yet | |
 | Choose a theme | `DocsHeader` has it built in. **Missing:** one for any other header (#310); and an open tab does not follow a theme changed in another | `partial` | `docs` (inside `DocsHeader`) | #662 |
 | Select rows | `DataTable` with `selectedKeys` and `onSelectionChange` — by key, so it survives a sort and a page change; a row can refuse and say why | `ready` | `rig` | |
 
@@ -161,7 +162,7 @@ Nothing below blocks 1.0 unless it has a row above. Where the answer is a stand-
 
 | Pattern | Here |
 |---|---|
-| Accordion | **Not built.** The browser's own `<details>` |
+| Accordion | `Accordion` |
 | Alert | `NoteBlock`, `ToastProvider` |
 | Alert and message dialogs | `AlertDialog` |
 | Breadcrumb | `Breadcrumbs` |
@@ -170,7 +171,7 @@ Nothing below blocks 1.0 unless it has a row above. Where the answer is a stand-
 | Checkbox | `Checkbox` |
 | Combobox | **Not built.** `Input` takes a `list`, which is the browser's own suggestions |
 | Dialog (modal) | `Modal`, `Drawer` |
-| Disclosure | **Not built.** The browser's own `<details>` |
+| Disclosure | `Accordion` with one item |
 | Feed | **Not built** |
 | Grid | **Not built.** `DataTable` is a table: its cells cannot be moved between or edited (#347) |
 | Landmarks | `SiteHeader`, `SiteFooter`, `AppShell` |
@@ -196,14 +197,14 @@ Nothing below blocks 1.0 unless it has a row above. Where the answer is a stand-
 
 | Component | Here |
 |---|---|
-| accordion | **Not built.** The browser's own `<details>` |
+| accordion | `Accordion` |
 | alert-dialog | `AlertDialog` |
 | autocomplete | **Not built.** `Input` takes a `list`, which is the browser's own suggestions |
 | avatar | `Avatar` |
 | button | `Button` |
 | checkbox | `Checkbox` |
 | checkbox-group | `Fieldset` round `Checkbox`es. **Not built:** one box that ticks them all, outside `DataTable` |
-| collapsible | **Not built.** The browser's own `<details>` |
+| collapsible | `Accordion` with one item |
 | combobox | **Not built.** `Input` takes a `list`, which is the browser's own suggestions |
 | context-menu | **Not built.** #679 is open |
 | dialog | `Modal` |

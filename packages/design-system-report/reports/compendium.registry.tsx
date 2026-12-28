@@ -133,6 +133,7 @@ import * as DiffViewStories from '../../design-system/src/stories/DiffView.stori
 import * as KeyedDiffStories from '../../design-system/src/stories/KeyedDiff.stories';
 import * as InlineActionStories from '../../design-system/src/stories/InlineAction.stories';
 import * as SliderStories from '../../design-system/src/stories/Slider.stories';
+import * as AccordionStories from '../../design-system/src/stories/Accordion.stories';
 import {
   Table,
   TableBody,
@@ -448,6 +449,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'TraceViewer', rungs: ['sketch'], group: 'Data display', height: 150, layout: 'stack', states: fromStories(TraceViewerStories, ['Checkout']) },
   { component: 'ToolCall', group: 'Data display', height: 109, layout: 'stack', states: fromStories(ToolCallStories, ['Group']) },
   { component: 'Pipeline', rungs: ['sketch'], group: 'Data display', height: 179, layout: 'stack', states: fromStories(PipelineStories, ['Default', 'DetailHorizontal']) },
+  { component: 'Accordion', group: 'Data display', height: 51, layout: 'side', states: fromStories(AccordionStories, ['Default']) },
   { component: 'RunTree', group: 'Data display', height: 124, layout: 'stack', states: fromStories(RunTreeStories, ['Waiting']) },
   { component: 'Terminal', clips: 'a fixed-height pane: earlier runs scroll inside it by design', group: 'Data display', height: 68, layout: 'side', states: fromStories(TerminalStories, ['Session']) },
   { component: 'LogViewer', clips: 'a fixed-height log window: the tail scrolls inside it by design', rungs: ['sketch'], group: 'Data display', height: 81, layout: 'stack', states: fromStories(LogViewerStories, ['Tail']) },

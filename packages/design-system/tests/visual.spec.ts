@@ -205,6 +205,9 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-actions-forms-slider--with-error', snapshot: 'slider-with-error.png' },
   { id: 'components-actions-forms-slider--range', snapshot: 'slider-range.png' },
   { id: 'components-actions-forms-slider--all-states', snapshot: 'slider-all-states.png' },
+  { id: 'components-content-accordion--default', snapshot: 'accordion-default.png' },
+  { id: 'components-content-accordion--multiple', snapshot: 'accordion-multiple.png' },
+  { id: 'components-content-accordion--disabled-item', snapshot: 'accordion-disabled-item.png' },
   { id: 'components-actions-forms-fieldset--all-states', snapshot: 'fieldset-all-states.png' },
   // The form layer's proof (issue 50): one account-settings form holding every
   // control, a disabled one, required ones, helper text and field errors, in
