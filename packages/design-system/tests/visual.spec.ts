@@ -845,6 +845,25 @@ test.describe('Dividers', () => {
   }
 });
 
+test.describe('UptimeStrip', () => {
+  test('an outage is the one filled mark, in the danger colour', { tag: '@chromium-only' }, async ({ page }) => {
+    const story = 'docs-figures-uptimestrip--default';
+    await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+    await waitForStoryReady(page, story);
+    const { danger, filled } = await page.locator('[data-slot="uptime-strip"]').evaluate((strip) => {
+      const probe = strip.appendChild(document.createElement('i'));
+      const clear = getComputedStyle(probe).backgroundColor;
+      probe.style.backgroundColor = 'var(--ds-intent-danger)';
+      const danger = getComputedStyle(probe).backgroundColor;
+      const filled = [...strip.querySelectorAll('[data-slot="figure-tick"]')]
+        .map((tick) => ({ mark: tick.textContent, fill: getComputedStyle(tick).backgroundColor }))
+        .filter(({ fill }) => fill !== clear);
+      return { danger, filled };
+    });
+    expect(filled).toEqual([{ mark: '✕', fill: danger }]);
+  });
+});
+
 // A half-width panel on a desktop still gets a desktop viewport. Constrain
 // the component itself so a viewport breakpoint cannot mask a cramped column.
 interface NarrowCase {

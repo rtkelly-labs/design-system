@@ -9,11 +9,10 @@ describe('UptimeStrip', () => {
     expect(screen.getByText(/50 percent uptime over 4 days, Mar 1 to Mar 5/)).toBeTruthy();
   });
 
-  it('makes an outage the one mark in the danger colour, whatever the glyph set', () => {
+  it('marks an outage with a cross no other status uses, whatever the glyph set', () => {
     for (const glyphs of [undefined, 'bar', ['·', '█']] as const) {
       const { container, unmount } = render(<UptimeStrip days="ok degraded down empty" glyphs={glyphs} />);
       const marks = [...container.querySelectorAll('[data-slot="figure-tick"]')];
-      expect(marks.map((mark) => mark.className.includes('bg-intent-danger'))).toEqual([false, false, true, false]);
       expect(marks[2].textContent).toBe('✕');
       expect(new Set(marks.map((mark) => mark.textContent)).size).toBe(4);
       unmount();
