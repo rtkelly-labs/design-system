@@ -12,6 +12,7 @@ Six chart parts for tables, cards and reports. They know nothing about runs or p
 | `ColumnSummary` | What is in this column? | `header` or `card`. It picks the drawing from the column type |
 
 - `measure.ts` cuts values into bars and puts them into words. It has no React in it.
+- `tones.ts` holds two slate versions of sketch's greys, and `Papers.tsx` shows them beside today's. Not in the theme yet.
 - `Explorer.tsx`, `main.tsx` and `page.tsx` are the demo. The sample runs come from `../data-view/rows.ts` and are made up.
 - `../data-view/PagerChart.tsx` is `Strips` with a page as the thing that moves.
 

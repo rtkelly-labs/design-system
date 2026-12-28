@@ -2,8 +2,7 @@ import { StrictMode, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Checkbox, Pagination, SegmentedControl } from '../../src';
-import { A, Grid, Section, useGround } from '../charts/page';
-import type { Ground } from '../charts/page';
+import { A, Grid, Section, ThemeSwitch } from '../charts/page';
 import { TablePager } from './Pager';
 import type { Count } from './Pager';
 import type { Weight } from '../../src/lib/theme';
@@ -132,7 +131,6 @@ const BUILD: Array<[string, string, string]> = [
 ];
 
 function Page() {
-  const [ground, setGround] = useGround();
   const kept = (window as { claude?: { hot?: { data?: { view?: View; mix?: Mix }; snapshot?: (f: () => unknown) => void } } }).claude?.hot;
   const [mix, setMix] = useState<Mix>(kept?.data?.mix ?? PAGES.find((p) => p.key === 'explore')!.mix);
   const [view, setView] = useState<View | undefined>(kept?.data?.view);
@@ -150,7 +148,7 @@ function Page() {
         <div role="group" aria-label="Loud parts" className="grid grid-cols-[auto_auto_auto] gap-x-5 gap-y-1 sm:flex">
           {PARTS.map((part) => <div key={part.key} className="whitespace-nowrap"><Checkbox label={part.label} checked={mix[part.key] === 'strong'} onCheckedChange={(on) => setMix({ ...mix, [part.key]: on ? 'strong' : 'quiet' })} /></div>)}
         </div>
-        <SegmentedControl label="Theme" hideLabel className="lg:ml-auto" value={ground} onValueChange={(v) => setGround(v as Ground)} choices={[{ value: 'sketch', label: 'Sketch' }, { value: 'midnight', label: 'Midnight' }]} />
+        <ThemeSwitch className="lg:ml-auto" />
       </div>
       <DataView initial={kept?.data?.view} onView={setView}>
         <DataSearch weight={mix.search}><DataMenu /></DataSearch>

@@ -15,8 +15,8 @@ import type { Part } from './ShareBar';
 import { Strips } from './Strips';
 import type { Stretch, Strip } from './Strips';
 import { DAY, group, middle, percent, plain, tally } from './measure';
-import { A, Grid, Section, useGround } from './page';
-import type { Ground } from './page';
+import { Papers } from './Papers';
+import { A, Grid, Section, ThemeSwitch } from './page';
 import '../../src/styles.css';
 
 const steps = FIELDS.find((f) => f.key === 'duration')!.steps;
@@ -232,7 +232,6 @@ const BUILD: ReadonlyArray<readonly [string, string, string]> = [
 ];
 
 function Page() {
-  const [ground, setGround] = useGround();
   return (
     <main className="mx-auto max-w-[76rem] px-4 pb-16 font-sans text-base leading-normal text-content-primary sm:px-8">
       <header className="flex flex-wrap items-end justify-between gap-6 pt-8 pb-8 sm:pt-12">
@@ -240,11 +239,14 @@ function Page() {
           <h1 className="text-3xl font-bold sm:text-4xl">Small charts for data</h1>
           <p className="mt-3 max-w-[68ch] text-content-secondary">Six parts taken out of the pager and made to work anywhere. Below, every chart is also a filter. Drag across the days where failures rise, from 8 to 12 December, then look at which workflow stands out once you press <q>failed</q>.</p>
         </div>
-        <div data-control-size="sm"><SegmentedControl label="Theme" hideLabel value={ground} onValueChange={(v) => setGround(v as Ground)} choices={[{ value: 'sketch', label: 'Sketch' }, { value: 'midnight', label: 'Midnight' }]} /></div>
+        <ThemeSwitch />
       </header>
       <Explorer />
       <p className="mt-6 pb-12 text-sm text-content-muted">The 1,284 runs are made up, with a broken smoke test planted on 8 to 12 December. So are the survey answers further down.</p>
 
+      <Section id="slate" title="Sketch, in slate" lead="Sketch’s ink is already a cool near-black. Its pencil, which draws borders, bars and quiet text, is brown. The first is what you have. The second changes the pencil, and the third changes the paper too. All three pass the system’s contrast check. The switch at the top changes this whole page.">
+        <Papers />
+      </Section>
       <Section id="choose" title="Start from the question" lead="Each part answers one question, and its modes are ways of putting that question. If two parts could both do it, the question is not clear yet.">
         <Grid label="Which chart to use" head={['The question', 'Use', 'Its modes', '']} rows={CHOOSE.map(([q, name, modes, have]) => [q, code(String(name)), modes, have])} />
       </Section>

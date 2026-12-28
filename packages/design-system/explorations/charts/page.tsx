@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../src';
+import { SegmentedControl, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../src';
+import { PAPERS, toneVars } from './tones';
+import type { Paper } from './tones';
 
-export type Ground = 'midnight' | 'sketch';
+type Ground = 'midnight' | 'sketch';
 
 /** The reader's theme is `light` or `dark` on the root, or nothing. Here those are sketch and midnight, until the switch says otherwise. */
 const dark = matchMedia('(prefers-color-scheme: dark)');
@@ -10,7 +12,7 @@ const asked = (): Ground => {
   const theme = document.documentElement.dataset.theme;
   return (theme ? theme === 'dark' : dark.matches) ? 'midnight' : 'sketch';
 };
-export function useGround(): [Ground, (ground: Ground) => void] {
+function useGround(): [Ground, (ground: Ground) => void] {
   const [chosen, setChosen] = useState<Ground | null>(null);
   const [reader, setReader] = useState(asked);
   const ground = chosen ?? reader;
@@ -25,6 +27,23 @@ export function useGround(): [Ground, (ground: Ground) => void] {
   return [ground, setChosen];
 }
 document.body.dataset.theme = asked();
+
+/** The theme, and while it is sketch, which neutrals it is drawn with. */
+export function ThemeSwitch({ className = '' }: { className?: string }) {
+  const [ground, setGround] = useGround();
+  const [paper, setPaper] = useState<Paper>('pencil');
+  useLayoutEffect(() => {
+    const tones = Object.entries(ground === 'sketch' ? toneVars(paper) : {});
+    for (const [name, value] of tones) document.body.style.setProperty(name, value);
+    return () => { for (const [name] of tones) document.body.style.removeProperty(name); };
+  }, [ground, paper]);
+  return (
+    <div className={`flex flex-wrap items-center gap-x-4 gap-y-2 ${className}`} data-control-size="sm">
+      {ground === 'sketch' && <SegmentedControl label="Sketch greys" hideLabel value={paper} onValueChange={(v) => setPaper(v as Paper)} choices={Object.entries(PAPERS).map(([value, p]) => ({ value, label: p.name }))} />}
+      <SegmentedControl label="Theme" hideLabel value={ground} onValueChange={(v) => setGround(v as Ground)} choices={[{ value: 'sketch', label: 'Sketch' }, { value: 'midnight', label: 'Midnight' }]} />
+    </div>
+  );
+}
 
 export const A = ({ href, children }: { href: string; children: ReactNode }) => <a href={href} className="underline decoration-edge-default underline-offset-2 hover:decoration-accent-primary">{children}</a>;
 
