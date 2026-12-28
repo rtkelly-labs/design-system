@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { CheckIcon, ChevronDownIcon, ChevronRightIcon, FailedIcon, HandIcon } from '../icons';
 import { forwardRef, useMemo, type HTMLAttributes, type KeyboardEvent } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
 import { nearestShown, useRovingFocus } from '../hooks/useRovingFocus';
@@ -13,8 +13,8 @@ const STATUS_WORD: Record<RunNodeStatus, string> = { running: 'running', waiting
 
 const runTree = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col border-2 border-edge-default strong:border-edge-strong bg-surface-raised text-content-primary',
-    header: 'flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b-2 border-edge-strong px-3 py-2 type-data',
+    root: 'flex min-w-0 flex-col border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised text-content-primary',
+    header: 'flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b strong:border-b-2 border-edge-default strong:border-edge-strong px-3 py-2 type-data',
     // The run's one large figure. It shares a line with the counts, so a heading's size and not a stat's.
     total: 'type-heading tabular-nums leading-none',
     count: 'text-content-muted',
@@ -25,7 +25,7 @@ const runTree = recipe({
     row: 'grid cursor-pointer grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 border-l-2 border-transparent px-3 py-1.5 hover:bg-surface-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
     who: 'flex min-w-0 items-center gap-1.5',
     guide: 'h-8 w-3 flex-none border-l-2 border-edge-subtle',
-    toggle: 'w-3.5 flex-none text-content-muted',
+    toggle: 'w-4 flex-none text-content-muted',
     label: 'flex min-w-0 flex-col',
     name: 'type-data type-strong',
     model: 'type-code text-content-muted',
@@ -185,7 +185,7 @@ export const RunTree = forwardRef<HTMLDivElement, RunTreeProps>(function RunTree
             {summary.running} running
           </span>
         ) : null}
-        {summary.waiting ? <span data-slot="run-tree-waiting" className={styles.waiting()}>! {summary.waiting} needs you</span> : null}
+        {summary.waiting ? <span data-slot="run-tree-waiting" className={styles.waiting()}><HandIcon /> {summary.waiting} needs you</span> : null}
       </div>
       {rows.length ? (
         <div
@@ -223,7 +223,7 @@ export const RunTree = forwardRef<HTMLDivElement, RunTreeProps>(function RunTree
                     <span key={index} aria-hidden="true" data-slot="run-tree-guide" className={styles.guide()} />
                   ))}
                   <span aria-hidden="true" data-slot="run-tree-toggle" className={styles.toggle()}>
-                    {hasChildren ? open ? <ChevronDown size={14} /> : <ChevronRight size={14} /> : null}
+                    {hasChildren ? open ? <ChevronDownIcon size="sm" /> : <ChevronRightIcon size="sm" /> : null}
                   </span>
                   <span data-slot="run-tree-label" className={styles.label()}>
                     <span>
@@ -239,7 +239,7 @@ export const RunTree = forwardRef<HTMLDivElement, RunTreeProps>(function RunTree
                 </span>
                 <span aria-hidden="true" data-slot="run-tree-state" className={styles.state({ status: node.status })}>
                   {/* Separate elements, so the flex gap separates mark and word. */}
-                  {node.status === 'running' ? <Spinner size="sm" accent="current" still label="" /> : <span>{node.status === 'waiting' ? '!' : node.status === 'done' ? '✓' : '✕'}</span>}
+                  {node.status === 'running' ? <Spinner size="sm" accent="current" still label="" /> : <span>{node.status === 'waiting' ? <HandIcon /> : node.status === 'done' ? <CheckIcon /> : <FailedIcon />}</span>}
                   <span>{STATUS_WORD[node.status]}</span>
                 </span>
                 <span aria-hidden="true" data-slot="run-tree-cost" className={styles.money()}>
