@@ -36,6 +36,9 @@ const LINE: Record<PipelineLine, string> = {
   ahead: 'border-dotted border-edge-default',
 };
 
+/** What stopped it is its own shape, so the icon is the marker: cropped to its edge, and as big as the box. */
+const OCTAGON = { viewBox: '120 -840 720 720', className: 'size-full' };
+
 const pipeline = recipe({
   slots: {
     root: 'min-w-0 text-content-primary [--pipeline-marker:1.5rem] [--pipeline-bar-top:0.625rem] [--pipeline-bar-end:-0.875rem]',
@@ -186,7 +189,7 @@ function Marker({ state, dense, styles }: { state: PipelineState; dense: boolean
   return (
     <span aria-hidden="true" data-slot="pipeline-marker" className={styles.marker({ state, dense })}>
       {state === 'done' ? <CheckIcon className={size} /> : null}
-      {state === 'blocked' ? <FailedIcon className={dense ? 'size-5' : 'size-8'} /> : null}
+      {state === 'blocked' ? <FailedIcon {...OCTAGON} /> : null}
       {state === 'skipped' ? <MinusIcon className={size} /> : null}
       {state === 'running' ? <span className={cn('border-4 border-accent-primary', dense ? 'size-1.5' : 'size-2.5')} /> : null}
     </span>
@@ -203,7 +206,7 @@ function Step({ step, styles }: { step: PipelineStep; styles: Styles }) {
     <li data-slot="pipeline-step" data-state={step.state} className={styles.step()}>
       <span aria-hidden="true" className={styles.stepMark({ state: step.state })}>
         {step.state === 'done' ? <CheckIcon className="size-3" /> : null}
-        {step.state === 'blocked' ? <FailedIcon className="size-4.5" /> : null}
+        {step.state === 'blocked' ? <FailedIcon {...OCTAGON} /> : null}
         {step.state === 'skipped' ? <MinusIcon className="size-3" /> : null}
       </span>
       {step.content === undefined ? (
