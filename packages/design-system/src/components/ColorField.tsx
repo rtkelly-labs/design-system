@@ -44,7 +44,7 @@ export interface ColorFieldProps
  * ```
  */
 export const ColorField = forwardRef<HTMLInputElement, ColorFieldProps>(function ColorField(
-  { label, error, helperText, accent = 'primary', value, onValueChange, disabled = false, className, id, style, ...props },
+  { label, error, helperText, accent = 'primary', value, onValueChange, disabled = false, readOnly = false, className, id, style, ...props },
   ref,
 ) {
   const hex = toHex(value);
@@ -70,11 +70,12 @@ export const ColorField = forwardRef<HTMLInputElement, ColorFieldProps>(function
           aria-label={`${name}: choose`}
           // Empty is the browser's own default, black.
           value={last ?? ''}
-          disabled={disabled}
+          disabled={disabled || readOnly}
           onChange={(event) => onValueChange(event.target.value)}
           className={cn(
             'h-control w-control shrink-0 cursor-pointer appearance-none border-2 border-edge-strong bg-transparent p-0 forced-color-adjust-none',
-            'disabled:cursor-not-allowed disabled:border-edge-subtle disabled:opacity-50',
+            'disabled:cursor-not-allowed',
+            disabled && 'border-edge-subtle opacity-50',
             '[&::-moz-color-swatch]:border-0 [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0',
           )}
         />
@@ -88,11 +89,12 @@ export const ColorField = forwardRef<HTMLInputElement, ColorFieldProps>(function
           className={styles.control({ class: cn('min-w-0 flex-1', className) })}
           {...props}
           disabled={disabled}
+          readOnly={readOnly}
           value={value}
           onValueChange={onValueChange}
         />
         {canPick && (
-          <Button square aria-label={`${name}: pick from the screen`} disabled={disabled} onClick={pick}>
+          <Button type="button" square aria-label={`${name}: pick from the screen`} disabled={disabled || readOnly} onClick={pick}>
             <Pipette aria-hidden="true" className="size-4" />
           </Button>
         )}
