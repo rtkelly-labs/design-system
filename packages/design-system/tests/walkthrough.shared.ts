@@ -20,7 +20,7 @@ export const STORYBOOK_INDEX = path.join(REPO_ROOT, 'storybook-static', 'index.j
 /**
  * Every level the system ships, re-exported from the ladder rather than
  * re-listed. Capturing all of them is the point of the walkthrough: a token
- * change that reads fine on `midnight` can be unusable on `bright`, and a pixel
+ * change that reads fine on `slate` can be unusable on `bright`, and a pixel
  * diff against a single-level baseline will never surface that.
  *
  * Adding a rung to `src/theme/levels.ts` widens this matrix automatically.
