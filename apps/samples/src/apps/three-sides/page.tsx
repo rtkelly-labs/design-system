@@ -44,8 +44,8 @@ export default function ThreeSidesPage() {
         className="border-b-2 bg-surface-base [&>[data-slot=site-header-bar]]:max-w-none sm:[&>[data-slot=site-header-bar]]:px-8 lg:[&>[data-slot=site-header-bar]]:px-14"
       />
       <main id="main-content">
-        <div className="relative overflow-hidden lg:h-[clamp(34rem,min(calc(100svh-5.75rem),55vw),64rem)]">
-          <div className="pointer-events-none relative z-10 flex flex-col items-start gap-8 px-4 pt-10 sm:px-8 lg:h-full lg:justify-between lg:px-14 lg:py-12">
+        <div className="relative overflow-hidden lg:flex lg:min-h-[clamp(34rem,min(calc(100svh-5.75rem),55vw),64rem)]">
+          <div className="pointer-events-none relative z-10 flex flex-col items-start gap-8 px-4 pt-10 sm:px-8 lg:grow lg:justify-between lg:px-14 lg:py-12">
             <h1 className="m-0 font-display text-[clamp(3.5rem,9vw,15rem)] leading-[0.92] font-bold tracking-[-0.02em] uppercase">Design<br />System</h1>
             <div className="pointer-events-auto">
               <p className="mt-0 mb-5 text-xl leading-snug text-balance lg:max-xl:max-w-60">React components for slate and for paper</p>

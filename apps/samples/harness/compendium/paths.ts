@@ -499,13 +499,14 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         kind: 'default',
       },
       {
-        id: 'later',
-        label: 'Further on',
-        description: 'The hills have gone by for a while, and are paused.',
+        id: 'focus',
+        label: 'The button in focus',
+        description: 'The focus ring on an accent at full strength.',
         kind: 'view',
         drive: async (page) => {
-          await page.waitForTimeout(2500);
-          await page.getByRole('button', { name: 'Pause the landscape' }).click();
+          await page.getByRole('main').getByRole('link', { name: 'Get started' }).focus();
+          // The ring eases in with the rest of the button.
+          await page.waitForTimeout(300);
         },
       },
     ],

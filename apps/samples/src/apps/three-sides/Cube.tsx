@@ -31,7 +31,7 @@ export function Cube({ children, className }: { children: ReactNode; className?:
             key={id}
             className={cn('group/face absolute flex size-[500px] origin-top-left flex-col gap-4 p-6 outline-2 midnight:outline-surface-base sketch:outline-content-primary', HANG[side], fill, words)}
           >
-            <a href={`#${id}`} className="font-display text-[52px] leading-none font-bold tracking-[-0.02em] text-inherit no-underline outline-none after:absolute after:inset-0 after:z-10 focus-visible:after:outline-4 focus-visible:after:-outline-offset-4 focus-visible:after:outline-content-primary">
+            <a href={`#${id}`} className="font-display text-[52px] leading-none font-bold tracking-[-0.02em] text-inherit no-underline [--ds-focus-width:0px] after:absolute after:inset-0 after:z-10 focus-visible:after:outline-4 focus-visible:after:-outline-offset-8 focus-visible:after:outline-current">
               {title}
             </a>
             {/* A picture of the component, not one to use: the face is a link. */}

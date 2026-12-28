@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Pause, Play } from 'lucide-react';
 import { Button, MobileNav, SiteHeader, SiteNav, SiteNavItem } from '@rtkelly-labs/design-system';
 import { STATEMENT } from '../statement';
@@ -13,15 +13,24 @@ const NAV = [['Docs', '#docs'], ['Components', '#components'], ['Examples', '#ex
 /** Milliseconds between one step of the hills and the next: they move the way a cut-out film does. */
 const BEAT = 220;
 
+const STILL = '(prefers-reduced-motion: reduce)';
+function subscribeStill(changed: () => void) {
+  const media = window.matchMedia(STILL);
+  media.addEventListener('change', changed);
+  return () => media.removeEventListener('change', changed);
+}
+const wantsStill = () => window.matchMedia(STILL).matches;
+
 /** A front page that is one screen: the title cut out of a landscape, which goes slowly by. */
 export default function RidgelinePage() {
   const [steps, setSteps] = useState(0);
   const [paused, setPaused] = useState(false);
+  const still = useSyncExternalStore(subscribeStill, wantsStill, () => true);
   useEffect(() => {
-    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (paused || still) return;
     const beat = setInterval(() => setSteps((now) => now + 1), BEAT);
     return () => clearInterval(beat);
-  }, [paused]);
+  }, [paused, still]);
 
   return (
     <div className="flex min-h-svh flex-col overflow-x-clip bg-surface-base text-content-primary">
@@ -45,7 +54,8 @@ export default function RidgelinePage() {
           <Hills steps={steps} className="absolute top-0 left-0 h-[80vw] w-[280%] sm:h-[min(50vw,40svh)] sm:w-[170%] lg:h-[min(18vw,22svh)] lg:w-full" />
           <div className="relative flex flex-wrap items-center justify-between gap-x-8 gap-y-4 text-content-inverse">
             <p className="m-0 text-xl leading-snug font-bold text-balance">React components for slate and for paper</p>
-            <div className="flex gap-3">
+            {/* The usual focus ring is lost on an accent at full strength. The ground shows on all three. */}
+            <div className="flex gap-3 [--ds-focus-color:var(--ds-surface-base)]">
               <Button variant="secondary" size="lg" className="bg-surface-base motion-reduce:hidden" aria-label={paused ? 'Play the landscape' : 'Pause the landscape'} onClick={() => setPaused((now) => !now)}>
                 {paused ? <Play aria-hidden="true" className="size-5" /> : <Pause aria-hidden="true" className="size-5" />}
               </Button>
