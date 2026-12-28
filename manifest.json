@@ -1,0 +1,27 @@
+{
+  "pr": "659",
+  "head": "0b52b5348dd24594d7d7951065432cc69a83ce42",
+  "base": "36d07c58c2428baf67e9d1a890509d25995a55c3",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 297,
+  "baseStatus": "rendered",
+  "changed": [
+    "barchart-responsive",
+    "barchart-vertical",
+    "charttooltip-primary",
+    "control-rows-composition",
+    "control-rows-scale",
+    "latencyheatmap-bimodal",
+    "latencyhistogram-checkout",
+    "observabilityconsole-checkout-incident",
+    "servicemap-checkout",
+    "telemetrygauge-default",
+    "tickertape-default",
+    "timerangepicker-last-hour",
+    "timeserieschart-latency"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
