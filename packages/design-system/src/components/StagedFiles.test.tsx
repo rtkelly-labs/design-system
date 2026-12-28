@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
+import type { FormEvent } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { StagedFiles } from './StagedFiles';
 import type { StagedFile } from './StagedFiles';
@@ -37,6 +38,13 @@ describe('StagedFiles', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Send march.csv again' }));
     fireEvent.click(screen.getByRole('button', { name: 'Remove april.csv' }));
     expect([onRetry.mock.calls, onRemove.mock.calls]).toEqual([[['3']], [['4']]]);
+  });
+
+  it('does not send the form it is in', () => {
+    const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
+    render(<form onSubmit={onSubmit}><StagedFiles label="Files" files={FILES} onRemove={() => {}} onRetry={() => {}} /></form>);
+    for (const button of screen.getAllByRole('button')) fireEvent.click(button);
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it('keeps focus in the list when a file is taken out', () => {
