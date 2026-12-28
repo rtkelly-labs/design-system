@@ -7,7 +7,7 @@ export default function NotFound() {
         title="404: Nothing here"
         description="Every page here is built ahead of time, so this one has never existed."
         action={
-          <Button href="/" variant="primary" bracketed>
+          <Button href="/" variant="primary">
             All samples
           </Button>
         }
