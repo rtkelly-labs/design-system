@@ -13,7 +13,7 @@ drawing should look different on the other Level, and the first component that n
 
 ## Context
 
-[`DESIGN.md`](../../DESIGN.md) §2 says how each Level draws: solid on `midnight`, pen and hatching on
+[`DESIGN.md`](../../../../DESIGN.md) §2 says how each Level draws: solid on `midnight`, pen and hatching on
 `sketch`. Until now that difference has been carried by colour alone, because colour was the only
 thing a Level could vary. Every component draws the same shape on both Levels and lets the tokens
 repaint it. That stops being enough for a mark whose whole job is to be drawn, such as the stepped

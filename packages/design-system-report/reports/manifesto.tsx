@@ -16,7 +16,7 @@ import { BeliefText, Inline, SPECIMENS, parseManifesto, type Belief } from '../.
 import { QuadrantFrame } from '../../design-system/src/stories/tour';
 
 // From the package root, where `pnpm manifesto` and the tests run: a bundled report has no source path of its own.
-const { line, lead, beliefs, not } = parseManifesto(readFileSync(path.resolve('../design-system/DESIGN.md'), 'utf8'));
+const { line, lead, beliefs, not } = parseManifesto(readFileSync(path.resolve('../../DESIGN.md'), 'utf8'));
 
 /** The line is two halves, one to a surface. */
 const [chalk = '', ink = ''] = line.replace(/\.$/, '').split(', ');
