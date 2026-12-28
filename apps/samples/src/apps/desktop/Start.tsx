@@ -111,7 +111,7 @@ export function Start({ running, recent, onOpen }: StartProps) {
                   )}
                 >
                   <span className="flex w-full items-center gap-2 text-sm font-bold">
-                    <Icon aria-hidden="true" className="size-4 shrink-0" />
+                    <Icon size="sm" />
                     {name}
                     {open && <span className="sr-only">, open</span>}
                   </span>

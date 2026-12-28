@@ -2,9 +2,8 @@
 
 import { useId, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, PointerEvent, ReactNode } from 'react';
-import { Maximize2, Minimize2, Minus, X } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
-import { Button, ContextMenu, cn } from '@rtkelly-labs/design-system';
+import { Button, CloseIcon, CollapseIcon, ContextMenu, ExpandIcon, MinusIcon, cn } from '@rtkelly-labs/design-system';
+import type { Icon as IconType } from '@rtkelly-labs/design-system';
 import { useDrag } from './useDrag';
 import { WindowItems } from './WindowItems';
 import type { WindowItemsProps } from './WindowItems';
@@ -33,7 +32,7 @@ export const titleId = (id: string) => `window-title-${id}`;
 export interface WindowProps {
   window: DesktopWindow;
   title: string;
-  Icon: LucideIcon;
+  Icon: IconType;
   /** In front of the others. */
   active: boolean;
   /** Set while every window is in view: what makes this one small and puts it in its place. */
@@ -181,18 +180,18 @@ export function Window({ window: win, title, Icon, active, transform, onAction, 
               {...move}
               className="relative flex h-7 min-w-0 flex-1 cursor-grab touch-none items-center gap-2 border-0 after:absolute after:inset-x-0 after:-inset-y-1.5 bg-transparent pl-3 text-left text-inherit select-none [--ds-focus-offset:-2px] active:cursor-grabbing max-md:pointer-events-none"
             >
-              <Icon aria-hidden="true" className="size-4 shrink-0" />
+              <Icon size="sm" />
               <span className="truncate font-display text-sm font-bold">{title}</span>
             </button>
             <span id={keysId} hidden>Arrow keys move the window. Shift and an arrow key size it.</span>
             <Button size="icon-xs" variant="quiet" aria-label={`Minimise ${title}`} onClick={() => onMinimise(win.id)}>
-              <Minus aria-hidden="true" className="size-4" />
+              <MinusIcon size="sm" />
             </Button>
             <Button size="icon-xs" variant="quiet" aria-label={`${win.snap === 'full' ? 'Restore' : 'Maximise'} ${title}`} onClick={toggleFull} className="max-md:hidden">
-              {win.snap === 'full' ? <Minimize2 aria-hidden="true" className="size-3.5" /> : <Maximize2 aria-hidden="true" className="size-3.5" />}
+              {win.snap === 'full' ? <CollapseIcon size="sm" /> : <ExpandIcon size="sm" />}
             </Button>
             <Button size="icon-xs" variant="quiet" aria-label={`Close ${title}`} onClick={() => onClose(win.id)}>
-              <X aria-hidden="true" className="size-4" />
+              <CloseIcon size="sm" />
             </Button>
           </div>
           <div inert={!active} className="min-h-0 flex-1">{children}</div>
