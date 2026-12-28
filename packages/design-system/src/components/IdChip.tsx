@@ -26,9 +26,9 @@ export interface IdChipProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'chil
 
 const idChip = recipe({
   slots: {
-    root: 'inline-flex max-w-full items-stretch border border-edge-default bg-surface-sunken font-mono text-xs leading-tight text-content-primary',
-    label: 'flex items-center border-r border-edge-default px-1 text-[length:var(--ds-type-caption)] text-content-muted',
-    value: 'flex items-center whitespace-nowrap px-1 py-0.5 tabular-nums',
+    root: 'inline-flex max-w-full items-stretch border border-edge-default bg-surface-sunken type-code text-control-xs leading-tight text-content-primary',
+    label: 'flex items-center border-r border-edge-default px-1 type-note leading-tight text-content-muted',
+    value: 'flex items-center whitespace-nowrap px-1 py-0.5',
     link: 'text-accent-primary underline decoration-dotted underline-offset-2 hover:decoration-solid',
     copy:
       'flex cursor-pointer items-center border-l border-edge-default px-1 text-content-secondary hover:bg-surface-raised hover:text-content-primary',

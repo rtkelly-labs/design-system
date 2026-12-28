@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useRef } from 'react';
+import { CONTROL_SIZES } from '../theme/media';
 import { FACE_SETTING, STRENGTH_SETTING, TYPE_ROLES, TYPE_ROLE_FIELDS } from '../theme/type';
 
 // The type settings for a surface portalled out of its trigger's subtree.
@@ -18,6 +19,8 @@ const SETTINGS = [
   // The control step (ADR 0012), which the options of a field with no `size` of its own take.
   '--ds-control-size',
   '--ds-control-leading',
+  // And each named step, for a field that has one where the form has changed what it holds.
+  ...CONTROL_SIZES.flatMap((size) => [`--ds-control-${size}-size`, `--ds-control-${size}-leading`]),
   ...Object.keys(TYPE_ROLES).flatMap((role) => TYPE_ROLE_FIELDS.map((field) => `--ds-role-${role}-${field}`)),
 ];
 

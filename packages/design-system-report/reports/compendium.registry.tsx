@@ -76,6 +76,7 @@ import * as BarChartStories from '../../design-system/src/stories/BarChart.stori
 import * as TraceWaterfallStories from '../../design-system/src/stories/TraceWaterfall.stories';
 import * as TraceViewerStories from '../../design-system/src/stories/TraceViewer.stories';
 import * as ToolCallStories from '../../design-system/src/stories/ToolCall.stories';
+import * as PipelineStories from '../../design-system/src/stories/Pipeline.stories';
 import * as RunTreeStories from '../../design-system/src/stories/RunTree.stories';
 import * as TimeRangePickerStories from '../../design-system/src/stories/TimeRangePicker.stories';
 import * as SeverityBadgeStories from '../../design-system/src/stories/SeverityBadge.stories';
@@ -322,7 +323,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'Badge', group: 'Primitives', height: 40, layout: 'side', states: fromStories(BadgeStories, ['Emphasis', 'Intent']) },
   { component: 'Card', group: 'Primitives', height: 61, layout: 'side', states: fromStories(CardStories, ['FullCard']) },
 
-  { component: 'StatCard', group: 'Data display', height: 81, layout: 'side', states: fromStories(StatCardStories, ['SystemHealth', 'ComputeLatency']) },
+  { component: 'StatCard', group: 'Data display', height: 82, layout: 'side', states: fromStories(StatCardStories, ['SystemHealth', 'ComputeLatency']) },
   {
     // No story exists for Table (DataTable's stories cover it), so this one is written by hand, and
     // it is the proof that a part is exercised: the coverage test fails if any Table* is dropped.
@@ -440,15 +441,16 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'LatencyHistogram', group: 'Data display', height: 59, layout: 'side', states: fromStories(LatencyHistogramStories, ['Checkout']) },
   { component: 'LatencyHeatmap', group: 'Data display', height: 67, layout: 'side', states: fromStories(LatencyHeatmapStories, ['Bimodal']) },
   { component: 'TraceWaterfall', group: 'Data display', height: 120, layout: 'stack', states: fromStories(TraceWaterfallStories, ['Checkout']) },
-  { component: 'TraceViewer', rungs: ['sketch'], group: 'Data display', height: 145, layout: 'stack', states: fromStories(TraceViewerStories, ['Checkout']) },
+  { component: 'TraceViewer', rungs: ['sketch'], group: 'Data display', height: 149, layout: 'stack', states: fromStories(TraceViewerStories, ['Checkout']) },
   { component: 'ToolCall', group: 'Data display', height: 109, layout: 'stack', states: fromStories(ToolCallStories, ['Group']) },
+  { component: 'Pipeline', rungs: ['sketch'], group: 'Data display', height: 179, layout: 'stack', states: fromStories(PipelineStories, ['Default', 'DetailHorizontal']) },
   { component: 'RunTree', group: 'Data display', height: 124, layout: 'stack', states: fromStories(RunTreeStories, ['Waiting']) },
   { component: 'Terminal', clips: 'a fixed-height pane: earlier runs scroll inside it by design', group: 'Data display', height: 84, layout: 'side', states: fromStories(TerminalStories, ['Session']) },
   { component: 'LogViewer', clips: 'a fixed-height log window: the tail scrolls inside it by design', rungs: ['sketch'], group: 'Data display', height: 84, layout: 'stack', states: fromStories(LogViewerStories, ['Tail']) },
   { component: 'FilterBar', group: 'Data display', height: 44, layout: 'stack', states: fromStories(FilterBarStories, ['Default']) },
   { component: 'ServiceMap', rungs: ['sketch'], group: 'Data display', height: 65, layout: 'stack', states: fromStories(ServiceMapStories, ['Checkout']) },
   { component: 'AlertList', rungs: ['sketch'], group: 'Data display', height: 94, layout: 'stack', states: fromStories(AlertListStories, ['Mixed']) },
-  { component: 'IncidentTimeline', rungs: ['sketch'], group: 'Data display', height: 161, layout: 'stack', states: fromStories(IncidentTimelineStories, ['Resolved']) },
+  { component: 'IncidentTimeline', rungs: ['sketch'], group: 'Data display', height: 163, layout: 'stack', states: fromStories(IncidentTimelineStories, ['Resolved']) },
   { component: 'IdChip', group: 'Data display', height: 80, layout: 'stack', states: fromStories(IdChipStories, ['InTable']) },
   { component: 'SeverityBadge', group: 'Feedback', height: 40, layout: 'side', states: fromStories(SeverityBadgeStories, ['LogLevels', 'AlertStates']) },
   { component: 'FreshnessIndicator', group: 'Feedback', height: 38, layout: 'side', states: fromStories(FreshnessIndicatorStories, ['Fresh', 'Stale']) },

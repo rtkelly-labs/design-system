@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Badge, ErrorSummary, Input, Switch, useOptionalToast } from '@rtkelly-labs/design-system';
-import type { ErrorSummaryError } from '@rtkelly-labs/design-system';
+import { Badge, ErrorSummary, Input, Pipeline, Switch, useOptionalToast } from '@rtkelly-labs/design-system';
+import type { ErrorSummaryError, PipelineItem } from '@rtkelly-labs/design-system';
 import { SaveBar, SettingGroup } from '@/apps/settings/parts';
 import { PairField, PresetField, ReadLines, VariableRows } from './fields';
 import type { Line, Variable } from './fields';
@@ -44,6 +44,20 @@ const SAVED: Values = {
     { id: 'var-4', name: 'STORAGE_TOKEN', value: 'sample-value-not-a-token' },
   ],
 };
+
+// The last deployment, with the settings below as they were for it.
+const LATEST: PipelineItem[] = [
+  { id: 'install', title: 'Install', state: 'done', steps: [
+    { id: 'fetch', title: 'Fetch the code', state: 'done', detail: '4 s' },
+    { id: 'packages', title: 'Install packages', state: 'done', detail: '38 s' },
+  ] },
+  { id: 'build', title: 'Build', state: 'done', content: '412 files, 9.6 MB.' },
+  { id: 'regions', branches: [
+    { id: 'eu', title: 'Ireland', stages: [{ id: 'eu-start', title: 'Start', state: 'done' }, { id: 'eu-health', title: 'Health check', state: 'done' }] },
+    { id: 'us', title: 'Virginia', stages: [{ id: 'us-start', title: 'Start', state: 'done' }, { id: 'us-health', title: 'Health check', state: 'blocked', content: '/healthz answered 503 for 45 seconds.' }] },
+  ] },
+  { id: 'live', title: 'Take over', state: 'waiting' },
+];
 
 const BUILD: Omit<Line, 'value'>[] = [
   { key: 'build', label: 'Build command', fallback: 'npm run build', helperText: 'Runs in the root directory', presets: [{ value: 'npm run build' }, { value: 'pnpm build' }, { value: 'yarn build' }, { value: 'bun run build' }] },
@@ -150,6 +164,9 @@ export default function DeploymentConfiguration() {
       </header>
       <form noValidate onSubmit={save}>
         {summary.length > 0 ? <div className="pt-10"><ErrorSummary key={attempt} errors={summary} /></div> : null}
+        <SettingGroup title="Last deployment" lede="Stopped at 14:05. The version before it is still live.">
+          {() => <Pipeline density="compact" label="Last deployment" stages={LATEST} />}
+        </SettingGroup>
         <SettingGroup title="Build" lede="How the code becomes a site.">
           {() => (
             <ReadLines
