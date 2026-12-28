@@ -77,7 +77,8 @@ export function DocsHeader({
    * of the header renders.
    */
   const theme = useOptionalTheme();
-  // The same arrangement: offered where there is a provider to keep the choice.
+  // The same arrangement: offered where there is a provider to keep the choice. These
+  // settings hold the theme too, so with them the menu of levels is not drawn.
   const a11y = useOptionalA11y();
 
   useEffect(() => {
@@ -166,7 +167,7 @@ export function DocsHeader({
           * The menu names every level, marks the current one, and closes on
           * a choice — the choice is the whole point of opening it.
           */}
-        {theme && (
+        {theme && !a11y && (
           <Menu
             align="end"
             trigger={

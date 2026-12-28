@@ -32,7 +32,7 @@ import type { SegmentedControlChoice } from './SegmentedControl';
 
 /** A choice about the application itself, for the menu's footer. It takes effect at once, and the application keeps it. */
 export interface IndexShellSetting {
-  /** What is being chosen: "Theme". */
+  /** What is being chosen: "Density". */
   label: string;
   /** What it can be set to, in order. Two to five, a word each. */
   choices: readonly SegmentedControlChoice[];
@@ -490,8 +490,9 @@ export interface IndexShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
    */
   children: ReactNode;
   /**
-   * Small choices about the application itself: theme, density, text size. They
-   * and `facts` are the menu's footer; `footer` says how it is shown.
+   * Small choices about the application itself: density, text size. They and
+   * `facts` are the menu's footer; `footer` says how it is shown. Leave the
+   * theme out under an `A11yProvider`: `accessibility` offers it.
    */
   settings?: readonly IndexShellSetting[];
   /** What is so about the application: the version, the connection, who is signed in. */
@@ -504,8 +505,8 @@ export interface IndexShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
    */
   footer?: 'bar' | 'corner';
   /**
-   * Offer the reader's accessibility settings in the footer, under an
-   * `A11yProvider`. On by default. Turn it off where the page already offers
+   * Offer the reader's accessibility settings in the footer, the theme with
+   * them, under an `A11yProvider`. On by default. Turn it off where the page already offers
    * them, as `DocsHeader` does, so that they are in one place.
    */
   accessibility?: boolean;
@@ -788,7 +789,7 @@ function Preview({ item, at, onStep }: PreviewProps) {
  * `settings` and `facts` are given once. With a wide screen and a mouse they
  * are a status bar; by touch, or with `footer="corner"`, one control in the
  * bottom left opens them all. Under an `A11yProvider` the reader's
- * accessibility settings are there too, unless `accessibility` is off.
+ * accessibility settings and theme are there too, unless `accessibility` is off.
  *
  * ## A section is stepped into
  *
