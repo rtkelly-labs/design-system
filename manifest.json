@@ -1,0 +1,13 @@
+{
+  "pr": "673",
+  "head": "46e8340fd48c083ca4a07f1d2f0eae6c59502500",
+  "base": "caaeb90c7c838c29ee61f80b2b7cc7560cc86881",
+  "baseRef": "claude/desktop-start",
+  "status": "rendered",
+  "total": 297,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
