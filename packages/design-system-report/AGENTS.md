@@ -58,7 +58,7 @@ components render inert in a static document — is
 
 ```bash
 ds-report audit.tsx --theme white               # → audit.html, self-contained
-ds-report audit.tsx --theme midnight,white      # both rungs, one render
+ds-report audit.tsx --theme slate,white      # both rungs, one render
 ds-report audit.tsx --pdf                       # → audit.html + audit.pdf: the same markup on paper
 ds-report a.tsx b.tsx c.tsx --strict            # a batch, lint warnings fatal
 pnpm report src/templates/sample.tsx            # the same thing from a checkout
@@ -166,7 +166,7 @@ the same module, so the two can never drift. What differs is the budget:
 | Budget | the count when the ladder landed | **zero** |
 | Why | pre-existing debt, migrated file by file | new code, no debt to grandfather |
 
-A hex literal in a report renders identically on `midnight` and on `white`, which
+A hex literal in a report renders identically on `slate` and on `sketch`, which
 is precisely the failure the ladder exists to prevent — so those four rules are
 **errors** and they block.
 
@@ -192,7 +192,7 @@ all of it and costs the agent less code than the HTML would.
 ### The compendium: every component, as a golden artifact
 
 `reports/compendium.tsx` is a repo-local report with one plate per component, packed several to an A4
-sheet, each shown on the `sketch` and `midnight` rungs (page-scale templates on `sketch` only, or one
+sheet, each shown on the `sketch` and `slate` rungs (page-scale templates on `sketch` only, or one
 rung per sheet when a pair is too tall). The self-contained HTML is the golden artifact; the PDF is its human
 rendering and is never byte-compared. Every cell carries `data-component`, `data-state` and
 `data-rung`, so a text diff localises to one component.
@@ -215,7 +215,7 @@ rendering and is never byte-compared. Every cell carries `data-component`, `data
   present once, visible, non-empty, unclipped, wholly on its own sheet, the sheet manifest matches the
   registry, and every plate fits its declared height. Then the PDF itself is read back with
   `pdfjs-dist` (`compendium.pdfcheck.ts`): each cell's words must be among the PDF text items inside
-  that cell's rectangle on that page (positional, because the sketch and midnight twins share text), and
+  that cell's rectangle on that page (positional, because the sketch and slate twins share text), and
   the cell body, rasterised from the PDF, must not be one flat colour. `compendium.pdfcheck.test.ts`
   mutation-tests it (opacity 0, hidden or transparent content, an unfilled graphic, text moved off its
   cell). Known gaps: text clipped by an `overflow:hidden` ancestor is still in the PDF (the DOM

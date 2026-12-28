@@ -20,6 +20,7 @@ import { MEDIA, MEDIA_DEFINITIONS } from '../../theme/media';
 import type { Medium } from '../../theme/media';
 import { semanticTokens } from '../../lib/theme';
 import type { Emphasis, HueRef, Intent, Surface } from '../../lib/theme';
+import { PACKAGE } from '../packageInfo';
 
 /**
  * Live specimens for the manifesto.
@@ -482,7 +483,7 @@ export function AnsiTarget() {
               ))}
             </div>
             <pre className="overflow-x-auto text-caption" style={{ color: scheme.chrome.foreground }}>
-              <span style={{ color: scheme.slots.green }}>ryan@midnight</span>
+              <span style={{ color: scheme.slots.green }}>ryan@slate</span>
               <span style={{ color: scheme.chrome.foreground }}>:</span>
               <span style={{ color: scheme.slots.blue }}>~/design-system</span>
               <span style={{ color: scheme.slots.cyan }}>$ </span>pnpm ansi:check{'\n'}
@@ -523,7 +524,7 @@ export function VoiceSpecimen() {
  * held to the next best thing: every path in it is an entry in `package.json`'s
  * `exports` map, and every class name is one the token lint rule would accept.
  */
-const INSTALL = `pnpm add @rtkelly-labs/design-system
+const INSTALL = `pnpm add ${PACKAGE.name}
 
 # Published to public npm from main via npm Trusted Publishing.
 # Node >=22, and pnpm is the package manager here.`;
@@ -567,10 +568,10 @@ const ROLES_CODE = `// Address the job, never the appearance.
 
 const TOKENS_CODE = `// Design Tokens Format Module 2025.10, for anything that
 // cannot read CSS — a diagram generator, an editor scheme.
-import midnight from '@rtkelly-labs/design-system/tokens/midnight.tokens.json';
+import slate from '@rtkelly-labs/design-system/tokens/slate.tokens.json';
 
 // Or take the terminal straight out of the box:
-//   @rtkelly-labs/design-system/terminal/midnight.ghostty.conf
+//   @rtkelly-labs/design-system/terminal/slate.ghostty.conf
 //   @rtkelly-labs/design-system/terminal/sketch.alacritty.toml`;
 
 export function UsageTabs() {
@@ -816,7 +817,7 @@ export function MotionSpecimen() {
  * is read from `MEDIA_DEFINITIONS.web` at render time, so the labels cannot
  * drift from the Medium.
  *
- * Midnight lights a cell; sketch hatches the quarter in pen over the square's
+ * Slate lights a cell; sketch hatches the quarter in pen over the square's
  * construction line, the variation ADR 0007 permits. The drawing is passed per
  * Level here because the specimen sets both Levels side by side; a component
  * takes it from the `sketch:` variant instead. Box, strokes and steps are

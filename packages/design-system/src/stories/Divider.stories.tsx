@@ -10,7 +10,7 @@ const meta: Meta<typeof Divider> = {
 export default meta;
 type Story = StoryObj<typeof Divider>;
 
-/** A hairline, solid on `midnight` and dashed on `sketch`. */
+/** A hairline, solid on `slate` and dashed on `sketch`. */
 export const Default: Story = {};
 
 /** Between two parts of a page. Space does most of the separating, and the line confirms it. */

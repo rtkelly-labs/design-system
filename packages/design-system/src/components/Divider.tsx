@@ -8,7 +8,7 @@ export interface DividerProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * A rule between two parts of a page: a hairline, solid on `midnight` and a pencil dash on
+ * A rule between two parts of a page: a hairline, solid on `slate` and a pencil dash on
  * `sketch`. It is decoration: it says nothing to a screen reader, and the headings either side
  * carry the structure.
  */

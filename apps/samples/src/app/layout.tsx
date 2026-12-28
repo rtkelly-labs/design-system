@@ -16,13 +16,13 @@ export const viewport: Viewport = {
 };
 
 /**
- * `data-theme="midnight"` is the no-JavaScript default; the init script
+ * `data-theme="slate"` is the no-JavaScript default; the init script
  * replaces it before first paint, which is why React is told not to warn when
  * the attribute it hydrates differs from the one it rendered.
  */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-theme="midnight" suppressHydrationWarning>
+    <html lang="en" data-theme="slate" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: initScript() }} />
       </head>

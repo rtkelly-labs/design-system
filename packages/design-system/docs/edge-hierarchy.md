@@ -67,7 +67,7 @@ None of them puts more than one heavy object on a screen, and none nests deeper 
 
 ## Where this package sits
 
-The asserted stories at the first census (180; the set has grown since, and `pnpm edges:census` re-measures it), on `midnight`:
+The asserted stories at the first census (180; the set has grown since, and `pnpm edges:census` re-measures it), on `slate`:
 
 | | Median | 90th percentile | Max |
 |---|---:|---:|---:|
@@ -183,7 +183,7 @@ leaves it on.
 
 ## The gate
 
-`pnpm test:edges` (`tests/edges.spec.ts`) measures every asserted story on `midnight` and holds
+`pnpm test:edges` (`tests/edges.spec.ts`) measures every asserted story on `slate` and holds
 two numbers as a ratchet against `tests/edges.baseline.json`: heavy panels, and depth. A story may
 not rise above its record. A story with no record — a new one — is held to the benchmark's shape
 with a little room for the brand: **at most two heavy panels, and no box deeper than a box in a

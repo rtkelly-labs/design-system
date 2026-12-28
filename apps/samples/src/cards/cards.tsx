@@ -244,7 +244,7 @@ export const CARDS: readonly CardDef[] = [
   {
     id: 'levels',
     statement: 'One system, two Levels.',
-    gloss: 'Midnight and Sketch change colour and nothing else. Spacing, type and geometry stay where they are.',
+    gloss: 'Slate and Sketch change colour and nothing else. Spacing, type and geometry stay where they are.',
     fixedLevel: true,
     flush: true,
     render: ({ format }) => <LevelsCard format={format} />,

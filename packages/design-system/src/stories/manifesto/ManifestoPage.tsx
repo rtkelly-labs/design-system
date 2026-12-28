@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Prose } from '../../components/docs/Prose';
 import { BracketText } from '../../components/BracketText';
 import { semanticTokens } from '../../lib/theme';
+import { PACKAGE } from '../packageInfo';
 
 /**
  * The frame the manifesto renders inside.
@@ -32,7 +33,7 @@ export function ManifestoPage({ children }: { children: ReactNode }) {
           className="text-caption font-bold tracking-[0.24em] text-content-muted uppercase"
           style={{ fontFamily: semanticTokens.font.mono }}
         >
-          @rtkelly-labs/design-system
+          {PACKAGE.name}
         </span>
         <span
           className="text-caption tracking-[0.16em] text-content-muted uppercase"
@@ -52,7 +53,7 @@ export function ManifestoPage({ children }: { children: ReactNode }) {
         code. That rule is unlayered, and every Tailwind utility here — including
         everything the typography plugin emits — sits inside a cascade layer. An
         unlayered normal declaration beats a layered one whatever their
-        specificity, so inline code rendered near-black on the midnight ground
+        specificity, so inline code rendered near-black on the slate ground
         and a plain descendant selector at higher specificity still lost.
         `!important` is what outranks an unlayered declaration.
 
