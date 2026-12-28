@@ -18,7 +18,7 @@ name: Full Regression
 # That is the scan which caught `SwatchCompare` and `TokenTable` only on `main`,
 # nine days after they merged. This file used to call the whole of `ci.yml` a
 # second time to get it. In four days of December 2026 that was 191 commits run
-# twice, a fifth of pull-request runner time, and the second run failed on
+# twice, 15% of pull-request runner time, and the second run failed on
 # nothing the first had not. Something else cut from the smoke suite has to be
 # added here, or nothing runs it before the merge.
 #
