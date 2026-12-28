@@ -8,6 +8,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type HTMLAttributes,
   type KeyboardEvent,
   type PointerEvent,
@@ -125,6 +126,13 @@ const SERIES_TONES = [
 ] as const;
 /** Dash patterns for each pass through the cycle after the first. */
 const SERIES_DASHES = [undefined, '6 3', '2 3', '8 3 2 3'] as const;
+/**
+ * A dash for each series by position, first to last, drawn only while a reader
+ * colour set is on (ADR 0018): two of the three colours are close with a
+ * red-green deficiency, and all of them are without colour.
+ */
+const READER_DASHES = ['none', '9 5', '2 4', '12 4 2 4', '18 6', '6 4 2 4 2 4'] as const;
+const READER_DASH = 'reader-colors:[stroke-dasharray:var(--reader-dash)]';
 /** The roles a caller may pin a series to, when its colour carries a meaning. */
 const NAMED_TONES = {
   primary: SERIES_TONES[0],
@@ -135,13 +143,14 @@ const NAMED_TONES = {
   warning: { stroke: 'stroke-intent-warning', fill: 'fill-intent-warning', swatch: 'bg-intent-warning' },
   danger: { stroke: 'stroke-intent-danger', fill: 'fill-intent-danger', swatch: 'bg-intent-danger' },
 } as const;
-type Tone = { stroke: string; fill: string; swatch: string; dash?: string };
+type Tone = { stroke: string; fill: string; swatch: string; dash?: string; readerDash?: string };
+const readerDash = (tone: Tone) => ({ '--reader-dash': tone.readerDash }) as CSSProperties;
 
 /** A short line sample of a series' stroke — colour and, past the third series, dash. */
 function Swatch({ tone, className }: { tone: Tone; className?: string }) {
   return (
     <svg aria-hidden="true" width={16} height={8} className={cn('shrink-0 overflow-visible', className)}>
-      <line x1={0} x2={16} y1={4} y2={4} className={tone.stroke} strokeWidth={3} strokeDasharray={tone.dash} />
+      <line x1={0} x2={16} y1={4} y2={4} className={cn(tone.stroke, READER_DASH)} style={readerDash(tone)} strokeWidth={3} strokeDasharray={tone.dash} />
     </svg>
   );
 }
@@ -344,7 +353,7 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
       const tone: Tone = colorStrategy === 'emphasis'
         ? (entry.id === emphasised ? SERIES_TONES[0] : MUTED_TONE)
         : entry.tone ? NAMED_TONES[entry.tone] : cycled;
-      return { ...entry, points: cleanPoints(entry.points), tone };
+      return { ...entry, points: cleanPoints(entry.points), tone: { ...tone, readerDash: READER_DASHES[index % READER_DASHES.length] } };
     }),
     [series, colorStrategy, emphasised],
   );
@@ -675,7 +684,7 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
                   {drawOrder.map(({ entry, bands, lines, marks }) => (
                     <g key={entry.id} data-series={entry.id}>
                       {bands.length ? <path data-part="area" d={areaPath(bands, curve)} className={entry.tone.fill} fillOpacity={areaOpacity} /> : null}
-                      <path data-part="line" d={linePath(lines, curve)} className={cn('fill-none', entry.tone.stroke)} strokeDasharray={entry.tone.dash} strokeWidth={strokeWidth} strokeLinejoin="round" strokeLinecap="round" />
+                      <path data-part="line" d={linePath(lines, curve)} className={cn('fill-none', entry.tone.stroke, READER_DASH)} style={readerDash(entry.tone)} strokeDasharray={entry.tone.dash} strokeWidth={strokeWidth} strokeLinejoin="round" strokeLinecap="round" />
                       {pointMarkers === 'all'
                         ? marks.map((mark) => <circle key={mark.time} data-part="point" cx={mark.x} cy={mark.y} r={markerRadius} className={entry.tone.fill} />)
                         : null}

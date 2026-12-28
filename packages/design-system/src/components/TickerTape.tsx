@@ -2,6 +2,7 @@
 
 import { forwardRef, type HTMLAttributes, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { cn } from '../lib/recipe';
+import { prefersReducedMotion, watchReducedMotion } from '../lib/reducedMotion';
 import { MEDIA_DEFINITIONS } from '../theme/media';
 import { Button } from './Button';
 import { NerdIcon } from './NerdIcon';
@@ -25,21 +26,13 @@ const HOLD = 16 * MEDIA_DEFINITIONS.web.motion.considered;
 /** The most squares the title has room for beside it. Past this it counts in figures. */
 const MOST_SQUARES = 8;
 
-const REDUCED = '(prefers-reduced-motion: reduce)';
-const query = () => (typeof window === 'undefined' ? undefined : window.matchMedia?.(REDUCED));
-const subscribe = (onChange: () => void) => {
-  const media = query();
-  media?.addEventListener?.('change', onChange);
-  return () => media?.removeEventListener?.('change', onChange);
-};
-
 /**
  * A line of short dispatches, one at a time. Each item is held, then replaced by the next: text is
  * swapped, never slid (`DESIGN.md` §8). The row of squares is the live mark, one square an item with
  * the current one filled, or a count where there are more than eight.
  *
  * It waits while the pointer or focus is on the item, and the reader can pause it or step through.
- * Under `prefers-reduced-motion` it starts paused. Every item sits in the same cell, so the tape is
+ * Where motion is reduced it starts paused. Every item sits in the same cell, so the tape is
  * as tall as its longest item and nothing below it shifts. One to a page.
  *
  * ```tsx
@@ -50,7 +43,7 @@ export const TickerTape = forwardRef<HTMLDivElement, TickerTapeProps>(function T
   { items, title = 'Latest', sticky = false, endAddon, defaultPaused = false, className, ...props },
   ref,
 ) {
-  const reduced = useSyncExternalStore(subscribe, () => query()?.matches ?? false, () => false);
+  const reduced = useSyncExternalStore(watchReducedMotion, prefersReducedMotion, () => false);
   // Null until the reader or the caller decides, so the motion preference decides.
   const [choice, setChoice] = useState<boolean | null>(defaultPaused ? false : null);
   const [hovered, setHovered] = useState(false);
