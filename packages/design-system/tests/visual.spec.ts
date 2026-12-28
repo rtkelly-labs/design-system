@@ -868,27 +868,26 @@ test.describe('UptimeStrip', () => {
 });
 
 test.describe('CommitGraph', () => {
-  test('a long branch name, id or note wraps inside a narrow figure', { tag: '@chromium-only' }, async ({ page }) => {
-    const story = 'docs-figures-commitgraph--sketch-theme';
-    await page.goto(`/iframe.html?id=${story}&viewMode=story`);
-    await waitForStoryReady(page, story);
-    const spill = await page.locator('[data-slot="commit-graph"]').evaluate((figure) => {
-      figure.style.width = '240px';
-      const commit = figure.querySelector('[data-slot="commit-graph-commit"]:has([data-slot="commit-graph-note"])')!;
-      const note = commit.querySelector('[data-slot="commit-graph-note"]')!;
-      const id = commit.querySelector('p > span:last-child')!;
-      const ref = id.cloneNode() as Element;
-      id.before(ref);
-      const edge = figure.getBoundingClientRect().right;
-      return Object.entries({ ref, id, note }).map(([name, element]) => {
-        const text = document.createRange();
+  for (const [part, story, selector] of [
+    ['branch name', 'branches-and-merges', '[data-slot="commit-graph-ref"]'],
+    ['id', 'branches-and-merges', '[data-slot="commit-graph-commit"] p > span:last-child'],
+    ['note', 'sketch-theme', '[data-slot="commit-graph-note"]'],
+  ] as const) {
+    test(`a long ${part} wraps inside a narrow figure`, { tag: '@chromium-only' }, async ({ page }) => {
+      const id = `docs-figures-commitgraph--${story}`;
+      await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+      await waitForStoryReady(page, id);
+      const past = await page.locator('[data-slot="commit-graph"]').evaluate((figure, selector) => {
+        figure.style.width = '240px';
+        const element = figure.querySelector(selector)!;
         element.textContent = 'x'.repeat(80);
+        const text = document.createRange();
         text.selectNodeContents(element);
-        return { name, past: Math.max(0, Math.round(text.getBoundingClientRect().right - edge)) };
-      });
+        return Math.max(0, Math.round(text.getBoundingClientRect().right - figure.getBoundingClientRect().right));
+      }, selector);
+      expect(past).toBe(0);
     });
-    expect(spill).toEqual([{ name: 'ref', past: 0 }, { name: 'id', past: 0 }, { name: 'note', past: 0 }]);
-  });
+  }
 });
 
 // A half-width panel on a desktop still gets a desktop viewport. Constrain
