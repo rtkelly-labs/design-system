@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { FileDrop } from '../components/FileDrop';
 import { StagedFiles } from '../components/StagedFiles';
@@ -31,20 +31,27 @@ const WAITING: StagedFile[] = [
 
 function Staging() {
   const [files, setFiles] = useState(WAITING);
+  const given = useRef(0);
+  const field = useRef<HTMLInputElement>(null);
   return (
     <Stack>
       <FileDrop
+        ref={field}
         label="Statements"
         helperText="CSV, up to 10 MiB each."
         accept=".csv"
         maxBytes={10 * 1024 ** 2}
         multiple
-        onFiles={(given) => setFiles([...files, ...given.map((file, at): StagedFile => ({ id: `${files.length + at} ${file.name}`, name: file.name, bytes: file.size, state: 'ready' }))])}
+        onFiles={(taken) => setFiles([...files, ...taken.map((file): StagedFile => ({ id: `given-${given.current++}`, name: file.name, bytes: file.size, state: 'ready' }))])}
       />
       <StagedFiles
         label="Statements to send"
         files={files}
-        onRemove={(id) => setFiles(files.filter((file) => file.id !== id))}
+        onRemove={(id) => {
+          // The list goes with its last file, and the button that was pressed with it.
+          if (files.length === 1) field.current?.focus();
+          setFiles(files.filter((file) => file.id !== id));
+        }}
         onRetry={(id) => setFiles(files.map((file) => (file.id === id ? { ...file, state: 'sending', note: undefined } : file)))}
       />
     </Stack>

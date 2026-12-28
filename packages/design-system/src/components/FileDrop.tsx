@@ -52,13 +52,19 @@ function because({ file, reason }: RefusedFile, maxBytes?: number): string {
   }
 }
 
+/** The first in a sentence, and how many more there were. Empty when every file was taken. */
+function whyNot([first, ...others]: RefusedFile[], maxBytes?: number): string {
+  if (!first) return '';
+  return `${because(first, maxBytes)}${others.length > 0 ? ` ${others.length} more ${others.length === 1 ? 'was' : 'were'} not taken.` : ''}`;
+}
+
 /**
  * Somewhere to give a page files: press it to choose them, or drop them on it.
  *
  * It holds nothing. `onFiles` hands over what was taken, and `StagedFiles`
  * shows it while it waits, is sent or fails. A drop is held to `accept` just as
- * the picker is, and a file that was not taken is named under the area with the
- * reason, until files are given again or you pass an `error` of your own.
+ * the picker is, and a file that was not taken is announced, and named under the
+ * area with the reason, until files are given again or you pass an `error` of your own.
  *
  * The browser's own validation cannot see what you hold, so there is no
  * `required`: pass an `error` when a form is sent without files.
@@ -75,9 +81,10 @@ export const FileDrop = forwardRef<HTMLInputElement, FileDropProps>(function Fil
   { label, error, helperText, accept, maxBytes, multiple = false, disabled = false, onFiles, prompt, className, id, ...props },
   ref,
 ) {
-  const [refused, setRefused] = useState<RefusedFile[]>([]);
+  // The sentence and not the files, since the rules can change before the next ones are given.
+  const [refusal, setRefusal] = useState('');
   const give = (files: File[], left: RefusedFile[]) => {
-    setRefused(left);
+    setRefusal(whyNot(left, maxBytes));
     onFiles(files, left);
   };
   const { over, dropProps } = useFileDrop({ accept, maxBytes, multiple, disabled, onFiles: give });
@@ -87,8 +94,7 @@ export const FileDrop = forwardRef<HTMLInputElement, FileDropProps>(function Fil
     event.target.value = '';
     if (taken.length + left.length > 0) give(taken, left);
   };
-  const [first, ...others] = refused;
-  const message = error ?? (first && `${because(first, maxBytes)}${others.length > 0 ? ` ${others.length} more ${others.length === 1 ? 'was' : 'were'} not taken.` : ''}`);
+  const message = error ?? (refusal || undefined);
   const styles = fileDrop({ invalid: Boolean(message), disabled, over });
   return (
     <FieldFrame label={label} error={message} helperText={helperText} disabled={disabled}>
@@ -110,6 +116,8 @@ export const FileDrop = forwardRef<HTMLInputElement, FileDropProps>(function Fil
           <Upload className={styles.icon()} />
           {prompt ?? (multiple ? 'Choose files, or drop them here' : 'Choose a file, or drop it here')}
         </div>
+        {/* A field's error is not announced, because a form's summary does that. This one answers a drop, which moves no focus. */}
+        <span role="status" className="sr-only">{error === undefined ? refusal : ''}</span>
       </div>
     </FieldFrame>
   );
