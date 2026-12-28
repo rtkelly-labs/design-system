@@ -24,6 +24,7 @@ import DataTableBasic from './data-table/basic';
 import DataTableFiltering from './data-table/filtering';
 import DataTablePagination from './data-table/pagination';
 import DataTableRenderedCells from './data-table/rendered-cells';
+import DataTableSelection from './data-table/selection';
 import DataTableVirtualized from './data-table/virtualized';
 import InputBasic from './input/basic';
 import InputHelperAndError from './input/helper-and-error';
@@ -51,6 +52,7 @@ export const EXAMPLES: Record<string, ComponentType> = {
   'data-table/filtering.tsx': DataTableFiltering,
   'data-table/pagination.tsx': DataTablePagination,
   'data-table/rendered-cells.tsx': DataTableRenderedCells,
+  'data-table/selection.tsx': DataTableSelection,
   'data-table/virtualized.tsx': DataTableVirtualized,
   'input/basic.tsx': InputBasic,
   'input/helper-and-error.tsx': InputHelperAndError,
