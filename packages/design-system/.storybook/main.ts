@@ -1,5 +1,8 @@
 import type { StorybookConfig } from '@storybook/react-vite';
 import tailwindcss from '@tailwindcss/vite';
+// For its check, not its value: a story's modules run in the browser, so without this a package.json with no version
+// builds, and the pages that print it break when somebody opens them.
+import '../src/stories/packageInfo.ts';
 
 /**
  * Composed Storybooks, keyed by the ref id that appears in the sidebar.

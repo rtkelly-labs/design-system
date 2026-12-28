@@ -15,9 +15,10 @@
 
 import { useId, type ReactNode } from 'react';
 import { ThemeProvider, type ThemeLevel, AsciiGauge, Badge } from '@rtkelly-labs/design-system';
+import { PACKAGE } from '../../design-system/src/stories/packageInfo';
 
 const SET = 'DS-MFST-01';
-const REV = 'REV 2026.10';
+const REV = `Rev ${PACKAGE.version}`;
 const PAGES = 10;
 
 const CLAIMS = [
@@ -157,7 +158,7 @@ function Inset({ label, className = '', children }: { label: string; className?:
     <ThemeProvider scoped defaultLevel="midnight" className={`flex flex-col border-2 border-edge-strong bg-surface-base text-content-primary shadow-hard-md ${className}`}>
       <div className="flex items-center justify-between border-b border-edge-default px-3 py-1">
         <Kicker>{label}</Kicker>
-        <Kicker>midnight</Kicker>
+        <Kicker>Slate</Kicker>
       </div>
       <div className="flex flex-1 flex-col p-3.5">{children}</div>
     </ThemeProvider>

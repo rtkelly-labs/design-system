@@ -22,6 +22,7 @@ import {
   STYLES_SOURCE,
   TAILWIND_SOURCE,
 } from './portal/integration';
+import { PACKAGE } from './packageInfo';
 
 const meta: Meta = {
   title: 'Docs/Layout/Portal',
@@ -97,8 +98,8 @@ function SampleBody() {
         Install
       </AnchorHeading>
       <CodeTabs group="pkg">
-        <CodeTab label="pnpm">pnpm add @rtkelly-labs/design-system</CodeTab>
-        <CodeTab label="npm">npm install @rtkelly-labs/design-system</CodeTab>
+        <CodeTab label="pnpm">{`pnpm add ${PACKAGE.name}`}</CodeTab>
+        <CodeTab label="npm">{`npm install ${PACKAGE.name}`}</CodeTab>
       </CodeTabs>
       <CodeBlock title="main.tsx" language="tsx">
         {STYLES_SOURCE}

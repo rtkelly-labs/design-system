@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Prose } from '../../components/docs/Prose';
 import { BracketText } from '../../components/BracketText';
 import { semanticTokens } from '../../lib/theme';
+import { PACKAGE } from '../packageInfo';
 
 /**
  * The frame the manifesto renders inside.
@@ -32,7 +33,7 @@ export function ManifestoPage({ children }: { children: ReactNode }) {
           className="text-caption font-bold tracking-[0.24em] text-content-muted uppercase"
           style={{ fontFamily: semanticTokens.font.mono }}
         >
-          @rtkelly-labs/design-system
+          {PACKAGE.name}
         </span>
         <span
           className="text-caption tracking-[0.16em] text-content-muted uppercase"
