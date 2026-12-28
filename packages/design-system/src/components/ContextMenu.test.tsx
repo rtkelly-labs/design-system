@@ -16,6 +16,17 @@ function Area({ onRename, disabled, onOpenChange }: { onRename?: () => void; dis
 /** What a browser does: its own menu shows unless something cancelled the event. */
 const rightClick = (element: Element) => fireEvent.contextMenu(element, { clientX: 40, clientY: 30 });
 
+/** A finger held down for longer than a long press takes. */
+function longPress(element: Element) {
+  vi.useFakeTimers();
+  try {
+    fireEvent.touchStart(element, { touches: [{ clientX: 40, clientY: 30 }] });
+    act(() => { vi.advanceTimersByTime(1000); });
+  } finally {
+    vi.useRealTimers();
+  }
+}
+
 describe('ContextMenu', () => {
   it('is drawn as its trigger, with nothing round it, until it is opened', () => {
     const { container } = render(<Area />);
@@ -49,7 +60,11 @@ describe('ContextMenu', () => {
 
   it('leaves a field, and everything when it is disabled, to the browser', () => {
     const { rerender } = render(<Area />);
-    expect(rightClick(screen.getByRole('textbox', { name: 'Name' }))).toBe(true);
+    const field = screen.getByRole('textbox', { name: 'Name' });
+    // With focus in it, as the keyboard's menu key would find it.
+    act(() => field.focus());
+    expect(rightClick(field)).toBe(true);
+    longPress(field);
     expect(screen.queryByRole('menu')).toBeNull();
     rerender(<Area disabled />);
     expect(rightClick(screen.getByTestId('area'))).toBe(true);
@@ -68,6 +83,20 @@ describe('ContextMenu', () => {
     // The menu is drawn at the end of the page, and to React it is still inside the outer area.
     expect(rightClick(screen.getByRole('menuitem', { name: 'Restart' }))).toBe(false);
     expect(screen.queryByRole('menu', { name: 'Page' })).toBeNull();
+  });
+
+  it('leaves a disabled area to the browser, not to the area round it', () => {
+    render(
+      <ContextMenu label="Page" trigger={<main><ContextMenu disabled label="Row" trigger={<p>api</p>}><MenuItem>Restart</MenuItem></ContextMenu></main>}>
+        <MenuItem>New</MenuItem>
+      </ContextMenu>,
+    );
+    expect(rightClick(screen.getByText('api'))).toBe(true);
+    expect(screen.queryByRole('menu')).toBeNull();
+    longPress(screen.getByText('api'));
+    expect(screen.queryByRole('menu')).toBeNull();
+    longPress(screen.getByRole('main'));
+    expect(screen.getByRole('menu', { name: 'Page' })).toBeTruthy();
   });
 
   it('leaves alone a press in a menu that something inside it has opened', async () => {
