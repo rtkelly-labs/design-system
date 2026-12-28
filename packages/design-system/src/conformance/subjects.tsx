@@ -7,6 +7,7 @@
 import { isValidElement, useEffect } from 'react';
 import type { ComponentProps, ComponentType, ReactNode } from 'react';
 import * as ds from '../index';
+import { A11yProvider } from '../components/A11yProvider';
 import { ThemeProvider } from '../components/ThemeProvider';
 import { TimeRangeProvider } from '../components/TimeRange';
 import { analyse } from '../slots/exports';
@@ -46,7 +47,9 @@ const PROPS: Record<string, Props> = {
 export function Frame({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider>
-      <TimeRangeProvider now={0}>{children}</TimeRangeProvider>
+      <A11yProvider persist={false}>
+        <TimeRangeProvider now={0}>{children}</TimeRangeProvider>
+      </A11yProvider>
     </ThemeProvider>
   );
 }

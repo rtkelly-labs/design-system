@@ -115,7 +115,7 @@ function DeployPreview({ log }: { log: string }) {
         maxWidth: '800px',
         margin: '0 auto',
         border: '3px solid var(--ds-border-strong)',
-        backgroundColor: 'var(--ds-surface-base)',
+        backgroundColor: 'var(--ds-code-ground)',
         overflow: 'hidden',
       }}
       // The page spends its strong drawing on the launch action and the recommended tier

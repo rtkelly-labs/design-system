@@ -2,12 +2,15 @@
 
 import { useEffect, useRef } from 'react';
 import type { ElementType, ReactNode } from 'react';
-import { CloseIcon, MenuIcon, PaletteIcon, SearchIcon } from '../../icons';
+import { AccessibilityIcon, CloseIcon, MenuIcon, PaletteIcon, SearchIcon } from '../../icons';
 import { DocsLink } from './DocsLinkProvider';
+import { A11Y_PANEL, A11ySettings } from '../A11ySettings';
+import { useOptionalA11y } from '../A11yProvider';
 import { useOptionalTheme } from '../ThemeProvider';
 import { LEVELS, isThemeLevel } from '../../theme/levels';
 import { cn } from '../../lib/recipe';
 import { Menu, MenuRadioGroup, MenuRadioItem } from '../Menu';
+import { Popover } from '../Popover';
 
 export interface DocsNavItem {
   label: string;
@@ -74,6 +77,8 @@ export function DocsHeader({
    * of the header renders.
    */
   const theme = useOptionalTheme();
+  // The same arrangement: offered where there is a provider to keep the choice.
+  const a11y = useOptionalA11y();
 
   useEffect(() => {
     const el = ref.current;
@@ -188,6 +193,20 @@ export function DocsHeader({
               ))}
             </MenuRadioGroup>
           </Menu>
+        )}
+        {a11y && (
+          <Popover
+            title="Accessibility"
+            align="end"
+            className={A11Y_PANEL}
+            trigger={
+              <button type="button" className="docs-header-icon-btn" aria-label="Accessibility">
+                <AccessibilityIcon size="md" />
+              </button>
+            }
+          >
+            <A11ySettings />
+          </Popover>
         )}
       </div>
     </header>
