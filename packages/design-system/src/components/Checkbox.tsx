@@ -2,6 +2,7 @@
 
 import { forwardRef } from 'react';
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox';
+import { CheckIcon, MinusIcon } from '../icons';
 import { cn } from '../lib/recipe';
 import { booleanControl } from './booleanControl';
 import { FieldFrame, accentStyle } from './fieldFrame';
@@ -92,14 +93,8 @@ export const Checkbox = forwardRef<HTMLSpanElement, CheckboxProps>(function Chec
         {...props}
       >
         <BaseCheckbox.Indicator data-slot="checkbox-indicator" className={styles.mark()}>
-          {/*
-            * ASCII, not an icon: the mark is a glyph in the same mono face the
-            * rest of the system sets, so it scales with the type rather than
-            * being a second unit of measure. `aria-hidden` because the control
-            * announces itself through `aria-checked` — the glyph would
-            * otherwise be read as part of the name.
-            */}
-          <span aria-hidden="true">{indeterminate ? '-' : 'X'}</span>
+          {/* It hides itself: the control says what it is through `aria-checked`. */}
+          {indeterminate ? <MinusIcon size="sm" /> : <CheckIcon size="sm" />}
         </BaseCheckbox.Indicator>
       </BaseCheckbox.Root>
     </FieldFrame>

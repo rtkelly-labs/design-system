@@ -234,7 +234,7 @@ release, built from git, packs byte for byte to the registry's tarball.
 `reports.yml` prints the Design Manifesto and the Compendium and checks the pages. It is outside `ci`,
 but a red run on `main` holds the release train, so it blocks a merge: `regression.yml` calls it once
 the PR is labelled `ready-to-merge` and fails if it fails. Before that, a pull request runs it only if
-it changes the report package.
+it changes the report package or `DESIGN.md`, which the manifesto is printed from.
 
 ## 📸 Screenshot Walkthrough
 

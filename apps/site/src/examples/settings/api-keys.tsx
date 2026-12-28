@@ -164,7 +164,7 @@ export function ApiKeys() {
               <Input id={NAME_ID} name="name" label="Name" placeholder="Nightly export" error={errorFor(NAME_ID)} helperText="Shown in the key list and in audit logs" />
               <Select id={KIND_ID} name="kind" label="Access" placeholder="Choose access" options={KINDS} error={errorFor(KIND_ID)} />
               <div>
-                <Button type="submit" variant="primary" bracketed>
+                <Button type="submit" variant="primary">
                   Create key
                 </Button>
               </div>

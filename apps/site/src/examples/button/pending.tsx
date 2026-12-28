@@ -18,7 +18,6 @@ export default function PendingButton() {
     <div className="flex flex-wrap items-center gap-4">
       <Button
         variant="primary"
-        bracketed
         pending={phase === 'publishing'}
         pendingLabel="Publishing"
         onClick={() => setPhase(phase === 'published' ? 'idle' : 'publishing')}

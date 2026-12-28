@@ -59,7 +59,7 @@ export const Actions: Story = {
   args: { defaultOpen: true },
   render: (args) => (
     <Stage>
-      <Menu {...args} trigger={<Button size="sm" bracketed>Actions</Button>}>
+      <Menu {...args} trigger={<Button size="sm">Actions</Button>}>
         <RowActions />
       </Menu>
     </Stage>

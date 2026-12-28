@@ -39,6 +39,8 @@ on:
       - 'v*'
   pull_request:
     paths:
+      # The manifesto report prints it.
+      - 'DESIGN.md'
       - 'packages/design-system-report/**'
       - '.github/workflows/reports.yml'
   # From `regression.yml`. A called run sees its caller's event, so `gate` is

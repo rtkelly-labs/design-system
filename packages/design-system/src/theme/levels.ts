@@ -155,7 +155,7 @@ export interface LevelDefinition {
   /** What a code block is drawn on. Not a step of `surface`: it is recessed on one Level and a white sheet on the other. */
   readonly codeGround: string;
   /**
-   * DECISION (owner, 2026-12, ADR 0010): warning and danger are drawn as a
+   * DECISION (owner, 2026-12, DESIGN.md §6): warning and danger are drawn as a
    * ground with their word on it, not as an ink. `statusGround` is the fill,
    * `statusInk` the text on it; `check:contrast` measures each pair. Danger's
    * ground is `intent.danger` on every Level. Warning's is `intent.warning` on
@@ -256,7 +256,7 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     },
     accent: {
       primary: '#38c8e0', // palette.cyan
-      secondary: '#b9a6ff', // palette.violet
+      secondary: '#ca95fe', // palette.violet
       // Was palette.pink, 0.080 from intent.danger. Magenta is 0.139 away.
       tertiary: '#ee92ea', // palette.magenta
       quiet: '#9999b0',
@@ -272,32 +272,31 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     delta: {
       added: '#68da78',
       removed: '#ff8585', // red, the same Hue as intent.danger, as on sketch
-      moved: '#b9a6ff',
+      moved: '#ca95fe',
     },
     deltaGround: {
       added: '#17321f',
       removed: '#3a2329',
       hunk: '#26303f',
     },
-    // DECISION (owner, 2026-12): types are yellow, apart from functions. In C#
-    // a type stands beside keywords all day, and accent.primary for both was
-    // 0.04 from the keyword violet to a red-green colour-blind reader.
-    // Functions take the bright cyan for the same reason.
+    // DECISION (owner, 2026-12): five hues, chosen for how code reads. They are
+    // not toned down for colour blindness: a reader who needs that chooses it,
+    // and gets the set in READER_COLORS below.
     syntax: {
-      keyword: '#b9a6ff', // palette.violet
+      keyword: '#ca95fe', // palette.violet
       string: '#68da78', // palette.green
-      constant: '#ee92ea', // palette.magenta
-      function: '#88ebff', // palette.bright.cyan
-      type: '#dcb548', // palette.yellow
+      constant: '#fe9b45', // palette.orange
+      function: '#47c5ff', // palette.blue
+      type: '#ff8bbf', // palette.pink
       comment: '#9a9aa1', // text.muted
       punctuation: '#b9b9bf', // text.secondary
     },
     syntaxHue: {
       keyword: 'violet',
       string: 'green',
-      constant: 'magenta',
-      function: 'bright.cyan',
-      type: 'yellow',
+      constant: 'orange',
+      function: 'blue',
+      type: 'pink',
       comment: 'neutral',
       punctuation: 'neutral',
     },
@@ -330,15 +329,15 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     },
     palette: {
       red: '#ff8585', // 16deg — levelled from #ff586e
-      orange: '#ff8c00', // 58deg — kept — 410 commits
+      orange: '#fe9b45', // 58deg — was #ff8c00, stronger than the hues beside it in code
       yellow: '#dcb548', // 92deg — levelled from #facc15 (brand)
       green: '#68da78', // 142deg — levelled from #39ff14 (brand)
       teal: '#34d399', // 163deg — kept — 364 commits
       cyan: '#38c8e0', // 212deg — levelled from #22d3ee (brand)
-      blue: '#38bdf8', // 233deg — kept — dim accent.primary, 233deg (a sky blue by heritage)
-      violet: '#b9a6ff', // 295deg — levelled from #c3afff
+      blue: '#47c5ff', // 233deg — was #38bdf8, a sky blue by heritage
+      violet: '#ca95fe', // 306deg — was #b9a6ff, pale and near the text
       magenta: '#ee92ea', // 328deg — levelled from #ff1cff
-      pink: '#fd81bc', // 354deg — lifted from #fa69af to clear 5.5:1 on the slate `raised`
+      pink: '#ff8bbf', // 354deg — was #fd81bc; clears 5.5:1 on the slate `raised`
     },
     paletteBright: {
       red: '#ff939b',
@@ -387,7 +386,7 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       // An accent does not share a colour with success, warning or danger on
       // either Level. Violet and pink: neither is near green, and the nearest
       // status colour to either is 0.118 away.
-      secondary: '#7d00f4', // palette.violet
+      secondary: '#7719b6', // palette.violet
       tertiary: '#b4006c', // palette.pink
       quiet: '#576475',
     },
@@ -401,32 +400,29 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     delta: {
       added: '#006b2e',
       removed: '#bd0010',
-      moved: '#7d00f4',
+      moved: '#7719b6',
     },
     deltaGround: {
       added: '#dcefdc',
       removed: '#f6dcd8',
       hunk: '#e7e2d4',
     },
-    // Keywords are violet and functions blue, near slate's own; types are cyan,
-    // because slate's yellow has to go brown to be read on white. The violet is
-    // the bright one: with red-green colour blindness the plain one is the blue.
-    // The darkest pen is on keywords, so a type stands out from a plain name.
+    // The same five hues as slate, in pen.
     syntax: {
-      keyword: '#5b0a8a', // palette.bright.violet
+      keyword: '#7719b6', // palette.violet
       string: '#006b2e', // palette.green
-      constant: '#a300ad', // palette.magenta
+      constant: '#974503', // palette.orange
       function: '#1450d7', // palette.blue
-      type: '#006675', // palette.cyan
+      type: '#b4006c', // palette.pink
       comment: '#4b5767', // text.muted
       punctuation: '#33373f', // text.secondary
     },
     syntaxHue: {
-      keyword: 'bright.violet',
+      keyword: 'violet',
       string: 'green',
-      constant: 'magenta',
+      constant: 'orange',
       function: 'blue',
-      type: 'cyan',
+      type: 'pink',
       comment: 'neutral',
       punctuation: 'neutral',
     },
@@ -468,7 +464,7 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       teal: '#006859', // 163deg — new
       cyan: '#006675', // 212deg — new
       blue: '#1450d7', // 233deg — was #2563eb, 4.31:1 — failed
-      violet: '#7d00f4', // 295deg — new
+      violet: '#7719b6', // 307deg — was #7d00f4, a third stronger than any other pen
       magenta: '#a300ad', // 328deg — new
       pink: '#b4006c', // 354deg — new
     },
@@ -485,6 +481,71 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       pink: '#8a0052',
     },
     shadow: '#23262e',
+  },
+};
+
+/** The colour sets a reader can choose instead of the standard one. */
+export const READER_COLOR_SETS = ['red-green', 'blue-yellow', 'none'] as const;
+
+export type ReaderColorSet = (typeof READER_COLOR_SETS)[number];
+
+/**
+ * What one reader set changes on one Level. Only the parts where colour is
+ * doing the telling apart: code, and the two sides of a diff. Inks are named by
+ * Hue. `syntaxInk` is for the reader whom no Hue on the Level serves.
+ */
+export interface ReaderColors {
+  /** The Hue each code Role takes. `neutral` is the ordinary ink, and the weight and slant in `theme.css` do the work. */
+  readonly syntaxHue: Readonly<Record<Exclude<Syntax, 'comment' | 'punctuation'>, SyntaxHueRef>>;
+  /** An exact ink for a Role, in place of its Hue, where the Level's own shades sit too close for this reader. */
+  readonly syntaxInk?: Readonly<Partial<Record<Exclude<Syntax, 'comment' | 'punctuation'>, string>>>;
+  /** The Hue each change takes, where the standard red and green would merge. `neutral` is `text.secondary`. */
+  readonly deltaHue?: Readonly<Record<Delta, HueRef>>;
+  /** The tints to match. */
+  readonly deltaGround?: Readonly<Pick<Record<DeltaGround, string>, 'added' | 'removed'>>;
+}
+
+const NO_COLOUR: ReaderColors = {
+  syntaxHue: { keyword: 'neutral', string: 'neutral', constant: 'neutral', function: 'neutral', type: 'neutral' },
+};
+
+/**
+ * DECISION (owner, 2026-12, ADR 0018): the standard colours are designed for how
+ * they look, and a reader with a colour vision deficiency chooses one of these
+ * in the page's settings. When the two pull apart, the set changes and the
+ * standard does not, with an exact ink if the palette has none that works. Each set was searched for in the Level's own palette:
+ * the five that stay furthest apart, from each other and from plain text, as
+ * that reader sees them. `check:contrast` measures every set as it measures a
+ * Level, and `auditReaderColors` holds the distances.
+ *
+ * `red-green` covers both protanopia and deuteranopia; `blue-yellow` is
+ * tritanopia; `none` is achromatopsia, where no choice of hue can help.
+ */
+export const READER_COLORS: Readonly<Record<ThemeLevel, Readonly<Record<ReaderColorSet, ReaderColors>>>> = {
+  slate: {
+    'red-green': {
+      syntaxHue: { keyword: 'violet', string: 'green', constant: 'orange', function: 'bright.yellow', type: 'bright.pink' },
+      // The palette's orange is 0.055 from its green with deuteranopia.
+      syntaxInk: { constant: '#ff8c00' },
+      // Red and green are 0.04 apart with deuteranopia. Blue and orange are 0.28.
+      deltaHue: { added: 'blue', removed: 'orange', moved: 'neutral' },
+      deltaGround: { added: '#15304a', removed: '#40290f' },
+    },
+    'blue-yellow': {
+      syntaxHue: { keyword: 'violet', string: 'bright.teal', constant: 'bright.orange', function: 'blue', type: 'red' },
+    },
+    none: NO_COLOUR,
+  },
+  sketch: {
+    'red-green': {
+      syntaxHue: { keyword: 'bright.violet', string: 'bright.teal', constant: 'yellow', function: 'blue', type: 'pink' },
+      deltaHue: { added: 'blue', removed: 'orange', moved: 'neutral' },
+      deltaGround: { added: '#d9e6fa', removed: '#f8e0c8' },
+    },
+    'blue-yellow': {
+      syntaxHue: { keyword: 'bright.violet', string: 'bright.green', constant: 'yellow', function: 'blue', type: 'pink' },
+    },
+    none: NO_COLOUR,
   },
 };
 
