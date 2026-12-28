@@ -110,6 +110,15 @@ export const SAMPLES: readonly SampleDef[] = [
     bare: 'always',
   },
   {
+    slug: 'desktop',
+    group: 'pages',
+    title: 'Desktop',
+    lede: 'The other pages as windows on one desktop: drag them, size them, snap them to a side and link to what is open.',
+    source: 'local',
+    fullHeight: true,
+    bare: 'always',
+  },
+  {
     slug: 'landing-page',
     group: 'pages',
     title: 'SaaS landing page',
