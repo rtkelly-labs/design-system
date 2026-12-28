@@ -15,7 +15,7 @@ export const LoremIpsumPost: React.FC = () => {
       <TLDR>
         Modern web design systems often default to safe, generic rounded corners and muted colors.
         By enforcing zero border-radius, hard offset shadows, and a unified
-        dual-mode (<strong>Midnight</strong> / <strong>Sketch</strong>) token matrix,
+        dual-mode (<strong>Slate</strong> / <strong>Sketch</strong>) token matrix,
         we achieve an unmistakable visual identity that scales across every application.
       </TLDR>
 
