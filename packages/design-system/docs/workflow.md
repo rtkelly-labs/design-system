@@ -31,17 +31,18 @@ The rules in `AGENTS.md` § *Conventions*, with the reasoning and the incidents 
    runs them in full, which is what checks the key. `visual` is sharded, so the
    verdict is recorded by the `record` job, which needs every shard to have
    passed and to have computed the same key, as a miss — never by a shard, and
-   only on a full run (`main`, or the `ready-to-merge` regression), so the key
-   means the whole a11y matrix passed. `pnpm check:governance`
+   never on a pull request, so the key means the whole a11y matrix passed. `pnpm check:governance`
    holds the exception to that shape: no other job may read the verdict, the
-   lookup is pull-request-only, the recorder is full-run-only, and the key
+   lookup is pull-request-only, the recorder never runs on one, and the key
    names both the input hash and the image.
 
-   **Smoke, then full.** `ci.yml` on a pull request is the smoke suite: every
+   **Smoke, then the rest.** `ci.yml` on a pull request is the smoke suite: every
    job, with the narrow-viewport a11y scan cut to the `MOBILE_CASES` components.
-   Labelling the PR **`ready-to-merge`** runs `regression.yml`, which calls
-   `ci.yml` with `full: true` — the whole a11y matrix, as `main` runs it — on
-   that push and every later one while the label stays. It reports as the
+   Labelling the PR **`ready-to-merge`** runs `regression.yml`, which makes the
+   scans that cut left out and nothing else, on that push and every later one
+   while the label stays. Both are required on one commit, so together they are
+   what `main` runs. **Anything else cut from the smoke suite has to be added to
+   `regression.yml`**, or nothing runs it before the merge. It reports as the
    commit status **`regression`**: *pending* with "Add the ready-to-merge label
    to run full regression" until then, so it blocks the merge without reading
    as a failure. It is a status rather than a job because a job skipped by its
