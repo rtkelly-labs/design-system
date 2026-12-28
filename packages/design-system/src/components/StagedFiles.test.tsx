@@ -13,9 +13,14 @@ const FILES: StagedFile[] = [
 ];
 
 describe('StagedFiles', () => {
-  it('draws nothing for no files', () => {
-    const { container } = render(<StagedFiles label="Files" files={[]} />);
-    expect(container.childElementCount).toBe(0);
+  it('draws nothing for no files, and is already there to announce the first', () => {
+    const { container, rerender } = render(<StagedFiles label="Files" files={[]} className="mt-4" />);
+    const status = screen.getByRole('status');
+    expect(container.firstElementChild!.className).toBe('sr-only');
+    expect([container.textContent, screen.queryByRole('list')]).toEqual(['', null]);
+    rerender(<StagedFiles label="Files" files={FILES.slice(0, 1)} className="mt-4" />);
+    expect(screen.getByRole('status')).toBe(status);
+    expect(status.textContent).toBe('1 file, 1 sent');
   });
 
   it('says how far each file has got, and sums it up for a screen reader', () => {
@@ -59,5 +64,18 @@ describe('StagedFiles', () => {
       fireEvent.click(button);
       expect(document.activeElement?.getAttribute('aria-label')).toBe(next);
     }
+  });
+
+  it('keeps focus on the file when it is sent again and the button goes', () => {
+    function List() {
+      const [files, setFiles] = useState(FILES);
+      return <StagedFiles label="Files" files={files} onRetry={(id) => setFiles(files.map((file) => (file.id === id ? { ...file, state: 'sending' } : file)))} />;
+    }
+    render(<List />);
+    const button = screen.getByRole('button', { name: 'Send march.csv again' });
+    act(() => button.focus());
+    fireEvent.click(button);
+    expect(button.isConnected).toBe(false);
+    expect(document.activeElement).toBe(screen.getByText('march.csv').closest('li'));
   });
 });

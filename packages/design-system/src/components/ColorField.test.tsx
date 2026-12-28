@@ -1,7 +1,8 @@
 /* eslint-disable design-system/no-colour-literals -- the colours are the data */
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { RenderResult } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ColorField } from './ColorField';
 import type { ColorFieldProps } from './ColorField';
@@ -59,6 +60,26 @@ describe('ColorField', () => {
     fireEvent.click(pick);
     await waitFor(() => expect(open).toHaveBeenCalledTimes(2));
     expect(onValueChange).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['is locked', (view: RenderResult, onValueChange: () => void) => view.rerender(<Held readOnly onValueChange={onValueChange} />)],
+    ['is disabled', (view: RenderResult, onValueChange: () => void) => view.rerender(<Held disabled onValueChange={onValueChange} />)],
+    ['goes away', (view: RenderResult) => view.unmount()],
+  ])('drops a pick from the screen when the field %s first', async (_, change) => {
+    let choose = (_color: { sRGBHex: string }) => {};
+    vi.stubGlobal('EyeDropper', class {
+      open = ({ signal }: { signal?: AbortSignal } = {}) => new Promise((resolve, reject) => {
+        choose = resolve;
+        signal?.addEventListener('abort', () => reject(signal.reason));
+      });
+    });
+    const onValueChange = vi.fn();
+    const view = render(<Held onValueChange={onValueChange} />);
+    fireEvent.click(screen.getByRole('button'));
+    change(view, onValueChange);
+    await act(async () => choose({ sRGBHex: '#abcdef' }));
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 
   it('says what is wrong with it', () => {

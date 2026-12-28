@@ -25,7 +25,7 @@ export interface StagedFile {
 export interface StagedFilesProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'> {
   /** What the files are for: "Files to send". The list's accessible name. */
   label: string;
-  /** The files, in the order they were given. With none, nothing is drawn, so move focus when the last is removed: to the `FileDrop`, say. */
+  /** The files, in the order they were given. Render it with none as well: nothing is drawn, and the first is then announced. Move focus when the last is removed: to the `FileDrop`, say. */
   files: readonly StagedFile[];
   /** Called to take one out, or to stop it while it is being sent. Without it there is no button. */
   onRemove?: (id: string) => void;
@@ -39,6 +39,7 @@ const count = (files: readonly StagedFile[], state: StagedFile['state']) => file
 
 /** What has changed, for someone who cannot see the list change. */
 function summary(files: readonly StagedFile[]): string {
+  if (files.length === 0) return '';
   const parts = [`${files.length} ${files.length === 1 ? 'file' : 'files'}`];
   if (count(files, 'sent')) parts.push(`${count(files, 'sent')} sent`);
   if (count(files, 'failed')) parts.push(`${count(files, 'failed')} failed`);
@@ -49,6 +50,11 @@ function summary(files: readonly StagedFile[]): string {
 function passFocusOn({ currentTarget }: MouseEvent<HTMLElement>) {
   const row = currentTarget.closest('li');
   (row?.nextElementSibling ?? row?.previousElementSibling)?.querySelector<HTMLElement>('[data-file-remove]')?.focus();
+}
+
+/** Retry goes once the file is being sent. The row and not its Stop button, which a second press of the same key would then press. */
+function stayOnRow({ currentTarget }: MouseEvent<HTMLElement>) {
+  currentTarget.closest('li')?.focus();
 }
 
 /**
@@ -68,13 +74,14 @@ export const StagedFiles = forwardRef<HTMLDivElement, StagedFilesProps>(function
   { label, files, onRemove, onRetry, className, ...props },
   ref,
 ) {
-  if (files.length === 0) return null;
+  const empty = files.length === 0;
   return (
-    <div ref={ref} data-slot="staged-files" className={cn('border border-edge-default strong:border-2 strong:border-edge-strong', className)} {...props}>
+    <div ref={ref} data-slot="staged-files" className={empty ? 'sr-only' : cn('border border-edge-default strong:border-2 strong:border-edge-strong', className)} {...props}>
+      {/* Here before there is anything to say, or the first file would not be announced. */}
       <span role="status" className="sr-only">{summary(files)}</span>
-      <ul aria-label={label} className="m-0 list-none divide-y divide-edge-default p-0">
+      {!empty && <ul aria-label={label} className="m-0 list-none divide-y divide-edge-default p-0">
         {files.map(({ id, name, bytes, state, percent, note }) => (
-          <li key={id} data-slot="staged-file" data-state={state} className="flex items-center gap-3 px-3 py-2">
+          <li key={id} tabIndex={-1} data-slot="staged-file" data-state={state} className="flex items-center gap-3 px-3 py-2">
             <div className="grid min-w-0 flex-1 grid-cols-1 gap-1">
               <div className="flex items-baseline gap-3">
                 <span className="min-w-0 flex-1 truncate type-body text-sm text-content-primary" title={name}>{name}</span>
@@ -86,7 +93,7 @@ export const StagedFiles = forwardRef<HTMLDivElement, StagedFilesProps>(function
               {(note || state === 'failed') && <span className={cn('type-note', state === 'failed' ? 'type-strong text-intent-danger' : 'text-content-muted')}>{note ?? 'It was not sent.'}</span>}
             </div>
             {state === 'failed' && onRetry && (
-              <Button type="button" size="xs" variant="secondary" aria-label={`Send ${name} again`} onClick={() => onRetry(id)}><RotateCw aria-hidden className="size-3" />Retry</Button>
+              <Button type="button" size="xs" variant="secondary" aria-label={`Send ${name} again`} onClick={(event) => { stayOnRow(event); onRetry(id); }}><RotateCw aria-hidden className="size-3" />Retry</Button>
             )}
             {onRemove && (
               <Button
@@ -102,7 +109,7 @@ export const StagedFiles = forwardRef<HTMLDivElement, StagedFilesProps>(function
             )}
           </li>
         ))}
-      </ul>
+      </ul>}
     </div>
   );
 });
