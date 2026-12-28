@@ -75,11 +75,11 @@ const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 
 const alertList = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base font-sans tabular-nums text-sm text-content-primary',
+    root: 'flex min-w-0 flex-col border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base type-data text-content-primary',
     header: 'flex flex-wrap items-center gap-2 border-b strong:border-b-2 border-edge-default strong:border-edge-strong bg-surface-raised px-3 py-2',
-    heading: 'mr-auto text-xs font-bold uppercase tracking-wider text-content-secondary',
+    heading: 'mr-auto type-stamp text-content-secondary',
     filter: cn(
-      'inline-flex items-center gap-1.5 border-2 border-edge-default bg-surface-base px-2 py-0.5 text-xs font-bold text-content-secondary transition-colors hover:border-edge-strong motion-reduce:transition-none aria-pressed:border-edge-strong aria-pressed:bg-surface-sunken aria-pressed:text-content-primary',
+      'inline-flex items-center gap-1.5 border-2 border-edge-default bg-surface-base px-2 py-0.5 type-label text-content-secondary transition-colors hover:border-edge-strong motion-reduce:transition-none aria-pressed:border-edge-strong aria-pressed:bg-surface-sunken aria-pressed:text-content-primary',
       FOCUS,
     ),
     count: 'tabular-nums',
@@ -94,15 +94,15 @@ const alertList = recipe({
     state: 'justify-self-start',
     body: 'flex min-w-0 flex-col gap-0.5',
     title: 'flex min-w-0 flex-wrap items-baseline gap-x-2',
-    severity: 'text-xs font-bold uppercase',
-    name: 'truncate font-bold',
-    service: 'truncate text-xs text-content-muted',
-    summary: 'truncate text-xs text-content-secondary',
-    value: 'col-start-2 text-xs tabular-nums text-content-secondary wrap-anywhere',
+    severity: 'type-stamp',
+    name: 'truncate type-strong',
+    service: 'truncate type-note text-content-muted',
+    summary: 'truncate type-note text-content-secondary',
+    value: 'col-start-2 type-note tabular-nums text-content-secondary wrap-anywhere',
     trend: 'hidden',
-    duration: 'col-start-2 text-xs tabular-nums text-content-muted',
+    duration: 'col-start-2 type-note tabular-nums text-content-muted',
     actions: 'mt-1.5 flex max-w-full shrink-0 flex-wrap items-center gap-2 px-3',
-    empty: 'flex items-center gap-2 px-3 py-6 font-bold text-intent-success',
+    empty: 'flex items-center gap-2 px-3 py-6 type-strong text-intent-success',
     noMatches: 'px-3 py-6 text-content-secondary',
   },
   variants: {

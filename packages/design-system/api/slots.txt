@@ -214,6 +214,17 @@ pagination-list	Pagination
 pagination-nav	Pagination
 pagination-page	Pagination
 pagination-status	Pagination
+pipeline	Pipeline
+pipeline-branch	Pipeline
+pipeline-fold	Pipeline
+pipeline-fork	Pipeline
+pipeline-line	Pipeline
+pipeline-marker	Pipeline
+pipeline-preview-trigger	Pipeline
+pipeline-stage	Pipeline
+pipeline-step	Pipeline
+pipeline-step-content	Pipeline
+pipeline-steps	Pipeline
 pricing-grid	PricingGrid
 pricing-grid-header	PricingGrid
 pricing-grid-items	PricingGrid
