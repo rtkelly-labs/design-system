@@ -111,7 +111,7 @@ const alertList = recipe({
       // A narrow panel on a desktop. A phone keeps the name on one line.
       false: { name: 'sm:whitespace-normal sm:wrap-anywhere' },
       true: {
-        main: 'sm:basis-128 sm:grid-cols-[5.5rem_minmax(0,1fr)_auto_auto_7.5rem]',
+        main: 'sm:basis-132 sm:grid-cols-[5.5rem_minmax(0,1fr)_auto_auto_8.5rem]',
         value: 'sm:wrap-normal sm:col-start-auto sm:text-right',
         trend: 'sm:block',
         duration: 'sm:col-start-auto sm:text-right',
