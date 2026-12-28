@@ -16,6 +16,7 @@ in [`docs/adr/`](./docs/adr/).
 **Frames and dividers are lines, not characters.** `FigureFrame` is a 1px solid box with its title inside at the top left, in the case you typed it. `Divider`, the rules inside figures and `---` in `Prose` are the same hairline, dashed on `sketch`. What to do:
 - `FigureFrame`: remove `corner`. Write titles in sentence case, because they are no longer drawn in capitals.
 - `Divider`: remove `variant` and `pattern`. `DIVIDER_PATTERNS`, `DIVIDER_MARKS` and `DividerVariant` are gone.
+- `FlowDiagram`'s arrows and the lines that join `Steps` and `Timeline` entries are drawn, and `ReportDetails` and `DiffView` open with a chevron, not `[+]`. Nothing to do.
 - `AsciiDivider` is gone, from MDX too. Write `<Divider />`, and `DividerProps` for `AsciiDividerProps`.
 
 **The focus ring's colour is a setting.** Set `--ds-focus-color` on an element or a container; unset, it is `accent.primary` as before. `ErrorSummary` uses it: a focused summary has one red edge, not a blue ring round a red border. Nothing to do.

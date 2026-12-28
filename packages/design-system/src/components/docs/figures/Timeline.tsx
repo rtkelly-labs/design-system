@@ -11,6 +11,7 @@ import {
   childItems,
   defineAsciiItem,
   AsciiFrameBody,
+  AsciiFrameConnector,
   hasHost,
   itemText,
   listItems,
@@ -84,13 +85,13 @@ export const Timeline = React.forwardRef<HTMLDivElement, TimelineProps>(function
             const last = index === events.length - 1;
             const label = event.label ?? '';
             return (
-              <li className="flex flex-col" key={`${event.date}-${label}-${index}`}>
+              <li className={cn('relative flex flex-col', !last && 'pb-7')} key={`${event.date}-${label}-${index}`}>
                 <div className="grid grid-cols-[1.25rem_7rem_minmax(0,1fr)] items-baseline gap-x-4" aria-label={`${event.date}: ${label}`}>
                   <span aria-hidden="true" className={cn('select-none text-center leading-none', stateClass(palette, state))}>{MARK[state]}</span>
                   <span className={cn('tabular-nums', state === 'next' ? 'text-content-muted' : 'text-content-primary')}>{event.date}</span>
                   <span className={stateClass(palette, state)}>{label}</span>
                 </div>
-                {last ? null : <div aria-hidden="true" className="grid grid-cols-[1.25rem_7rem_minmax(0,1fr)] gap-x-4 py-1"><span className="select-none text-center text-content-muted">│</span></div>}
+                {last ? null : <AsciiFrameConnector className="left-2.5" />}
               </li>
             );
           })}

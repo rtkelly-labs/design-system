@@ -11,6 +11,7 @@ import {
   childItems,
   defineAsciiItem,
   AsciiFrameBody,
+  AsciiFrameConnector,
   AsciiFrameProse,
   hasHost,
   itemText,
@@ -70,7 +71,7 @@ export const Steps = React.forwardRef<HTMLDivElement, StepsProps>(function Steps
             const last = index === steps.length - 1;
             const number = String(index + 1).padStart(Math.max(2, digits), '0');
             const titleClass = state === 'now' ? 'text-accent-primary' : state === 'next' ? 'text-content-muted' : 'text-content-primary';
-            return <li className="flex flex-col" key={`${index}-${step.title ?? ''}`}>
+            return <li className={cn('relative flex flex-col', !last && 'pb-8')} key={`${index}-${step.title ?? ''}`}>
               <div className="grid grid-cols-[2.5rem_minmax(0,1fr)] items-baseline gap-x-3">
                 <span aria-hidden="true" className={cn('select-none text-center tabular-nums', titleClass)}>{number}</span>
                 <div className="flex min-w-0 flex-col gap-2">
@@ -78,7 +79,7 @@ export const Steps = React.forwardRef<HTMLDivElement, StepsProps>(function Steps
                   {step.children ? <AsciiFrameProse className={state === 'next' ? 'text-content-muted' : 'text-content-secondary'}>{step.children}</AsciiFrameProse> : null}
                 </div>
               </div>
-              {last ? null : <div aria-hidden="true" className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 py-2"><span className="select-none text-center text-content-muted">│</span></div>}
+              {last ? null : <AsciiFrameConnector className="left-5" />}
             </li>;
           })}
         </ol>

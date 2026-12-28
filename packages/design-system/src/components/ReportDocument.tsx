@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import { cn, recipe } from '../lib/recipe';
 import { childrenToText, slugify } from '../lib/slug';
 
@@ -173,11 +174,10 @@ export const ReportDetails = forwardRef<HTMLDetailsElement, ReportDetailsProps>(
     return (
       <details data-slot="report-details" ref={ref} open={open} className={cn(styles.details(), className)} {...props}>
         <summary className={styles.summary()}>
-        {/* Text, not an icon: the marker has to survive greyscale printing and a
-            reader who cannot see colour. */}
-          <span aria-hidden="true" className="text-accent-primary">
-            <span className="group-open:hidden">[+]</span>
-            <span className="hidden group-open:inline">[-]</span>
+          {/* Told by its direction, not its colour, so it survives greyscale printing. */}
+          <span aria-hidden="true" className="shrink-0 text-accent-primary">
+            <ChevronRight size={16} className="group-open:hidden" />
+            <ChevronDown size={16} className="hidden group-open:block" />
           </span>
           <span className="flex-1">{summary}</span>
           {note ? <span className={styles.summaryNote()}>{note}</span> : null}

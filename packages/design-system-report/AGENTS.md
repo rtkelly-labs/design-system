@@ -102,7 +102,7 @@ JavaScript:
    element, so a 200-row table folds away with no script at all. This is the one
    interactive affordance a static document genuinely has.
 5. **Severity never rides on colour alone.** Every badge carries a word and the
-   disclosure marker is `[+]`/`[-]` text, so the report survives greyscale
+   disclosure marker is a chevron that turns, so the report survives greyscale
    printing and a reader who cannot distinguish the hues.
 6. **Sections are addressable.** `ReportSection` derives an `id` from its title,
    so a reader can link to one instead of describing it.
