@@ -1,20 +1,12 @@
-/** The hands move in steps of five degrees. Nought is straight up, and the half that shows runs from -18 to 18. */
+/** The long hand moves in steps of five degrees. Nought is straight up. */
 export const DEGREES = 5;
-const APART = 4;
-/** Close enough for every hand of a shut fan to stay above the base. */
-const LOWEST = 13;
+const ROUND = 360 / DEGREES;
 
-/** The hands at rest, spread evenly from low on the left to low on the right. */
-export const spread = (count: number): number[] => Array.from({ length: count }, (_, hand) => (hand - (count - 1) / 2) * APART);
-
-/** The hands closed up beside each other round one direction. */
-export function shut(count: number, towards: number): number[] {
-  const middle = Math.min(LOWEST, Math.max(-LOWEST, towards));
-  return Array.from({ length: count }, (_, hand) => middle + hand - (count - 1) / 2);
+/** The step that points in a direction, the shortest way round from where the hand is. Steps go on past a full turn. */
+export function stepTowards(at: number, degrees: number): number {
+  const away = (Math.round(degrees / DEGREES) - at) % ROUND;
+  return at + ((away + ROUND * 1.5) % ROUND) - ROUND / 2;
 }
-
-/** One step for every hand towards its goal. */
-export const turnHands = (at: readonly number[], goals: readonly number[]) => at.map((step, hand) => step + Math.sign(goals[hand]! - step));
 
 /** A cut from the middle out to `reach`, narrow at the middle and widest at its tip. The angle is in degrees. */
 export interface Cut {
@@ -37,10 +29,29 @@ function halfAngle({ from, to, reach }: Cut, radius: number): number {
   return (Math.asin(Math.min(1, width / radius)) * 180) / Math.PI;
 }
 
+/**
+ * An arc from one angle to another. It is drawn in two halves, because the middle of an arc close to
+ * half a circle is not fixed by its two ends, and rounding them would move it.
+ */
+function arc(radius: number, from: number, to: number): string {
+  const size = radius.toFixed(2);
+  const sweep = to > from ? 1 : 0;
+  return [(from + to) / 2, to].map((end) => `A${size} ${size} 0 0 ${sweep} ${at(radius, end)}`).join('');
+}
+
+/** The cuts in order round the ring, starting after the widest space, so that cuts either side of twelve stay together. */
+function inOrder(cuts: readonly Cut[]): Cut[] {
+  const sorted = cuts.toSorted((a, b) => a.angle - b.angle);
+  const space = (index: number) => sorted[index]!.angle - (index ? sorted[index - 1]!.angle : sorted.at(-1)!.angle - 360);
+  const first = sorted.reduce((widest, _, index) => (space(index) > space(widest) ? index : widest), 0);
+  return [...sorted.slice(first), ...sorted.slice(0, first).map((cut) => ({ ...cut, angle: cut.angle + 360 }))];
+}
+
 /** What is left of a flat ring once the cuts are out of it. Cuts that touch become one. */
 export function ringPath(inner: number, outer: number, cuts: readonly Cut[]): string {
+  if (cuts.length === 0) return `M${at(outer, 0)}${arc(outer, 0, 360)}ZM${at(inner, 360)}${arc(inner, 360, 0)}Z`;
   const gaps: { near: [number, number]; far: [number, number] }[] = [];
-  for (const cut of cuts.toSorted((a, b) => a.angle - b.angle)) {
+  for (const cut of inOrder(cuts)) {
     const [near, far] = [halfAngle(cut, inner), halfAngle(cut, outer)];
     const last = gaps.at(-1);
     if (last && (cut.angle - near <= last.near[1] || cut.angle - far <= last.far[1])) {
@@ -48,14 +59,11 @@ export function ringPath(inner: number, outer: number, cuts: readonly Cut[]): st
       last.far[1] = Math.max(last.far[1], cut.angle + far);
     } else gaps.push({ near: [cut.angle - near, cut.angle + near], far: [cut.angle - far, cut.angle + far] });
   }
-  const [r, R] = [inner.toFixed(2), outer.toFixed(2)];
   return gaps
     .map((gap, index) => {
       const next = gaps[(index + 1) % gaps.length]!;
       const round = index === gaps.length - 1 ? 360 : 0;
-      const [near, far] = [next.near[0] + round, next.far[0] + round];
-      const long = far - gap.far[1] > 180 ? 1 : 0;
-      return `M${at(outer, gap.far[1])}A${R} ${R} 0 ${long} 1 ${at(outer, far)}L${at(inner, near)}A${r} ${r} 0 ${long} 0 ${at(inner, gap.near[1])}Z`;
+      return `M${at(outer, gap.far[1])}${arc(outer, gap.far[1], next.far[0] + round)}L${at(inner, next.near[0] + round)}${arc(inner, next.near[0] + round, gap.near[1])}Z`;
     })
     .join('');
 }

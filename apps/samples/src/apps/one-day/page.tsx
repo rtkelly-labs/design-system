@@ -16,7 +16,7 @@ const FACTS = [
   ['Access', 'Step-free, hearing loop'],
 ] as const;
 
-/** An event led by one large picture: the upper half of nine rings, with a hand cut out for each talk. */
+/** An event led by one large picture: a wheel of nine rings with two hands cut out of it, too big for the page. */
 export default function OneDayPage() {
   return (
     <div className="overflow-x-clip bg-surface-base text-content-primary">
@@ -34,14 +34,14 @@ export default function OneDayPage() {
             <p className="mt-6 mb-0 text-xl leading-snug">14 May 2027, Corn Exchange</p>
             <div className="mt-6"><Button href="#tickets" variant="primary" weight="strong" size="lg">Get a ticket</Button></div>
           </div>
-          <Rings className="mx-auto mt-10 w-[calc(100%-2rem)] lg:absolute lg:right-14 lg:bottom-0 lg:mt-0 lg:w-[min(75vw,calc(2*(min(100svh-6rem,58rem)-3rem)))]" />
+          <Rings className="mt-8 -mb-[36vw] w-[125vw] lg:absolute lg:top-[52%] lg:left-[76%] lg:mt-0 lg:mb-0 lg:w-[clamp(min(calc(112svh-7rem),72vw),59vw,80rem)] lg:-translate-1/2" />
         </div>
 
         <section id="talks" aria-label="Talks">
           <ol className={cn(WIDTH, 'm-0 grid list-none gap-x-10 py-6 sm:grid-cols-2 lg:grid-cols-3 lg:py-14')}>
             {TALKS.map(({ hour, title, speaker }, ring) => (
               <li key={hour} className="py-6 lg:py-8">
-                <RingMark ring={ring} className="w-28 lg:w-36" />
+                <RingMark ring={ring} className="w-20 lg:w-24" />
                 <p className="mt-4 mb-0 font-bold">{spoken(hour)}</p>
                 <h2 className="m-0 font-display text-2xl leading-tight font-bold xl:text-3xl">{title}</h2>
                 <p className="mt-1 mb-0 text-content-secondary">{speaker}</p>

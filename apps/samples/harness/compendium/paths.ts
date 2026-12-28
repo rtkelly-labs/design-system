@@ -475,13 +475,13 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
       {
         id: 'default',
         label: 'The rings',
-        description: 'The upper half of nine rings, with nine hands cut out, each longer than the last.',
+        description: 'Nine rings that run off the page, with a short and a long hand cut out.',
         kind: 'default',
       },
       {
         id: 'talks',
         label: 'The talks',
-        description: 'Nine talks, each with its own half ring and hand.',
+        description: 'Nine talks, each with its own ring and hand.',
         kind: 'view',
         drive: async (page) => scrollToHeading(page, 'Start with the empty page'),
       },

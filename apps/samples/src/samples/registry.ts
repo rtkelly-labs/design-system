@@ -141,7 +141,7 @@ export const SAMPLES: readonly SampleDef[] = [
     slug: 'one-day',
     group: 'pages',
     title: 'Event page',
-    lede: 'A one day conference led by the upper half of nine rings, with a hand cut out for each talk. Point at them and the hands close like a fan.',
+    lede: 'A one day conference led by a wheel of nine rings, one for each talk, with two hands cut out. The long one comes round to the pointer.',
     source: 'local',
   },
   {
