@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { MobileNav, SiteFooter, SiteHeader, SiteNav, SiteNavItem } from '@rtkelly-labs/design-system';
+import { A11yMenu, MobileNav, SiteFooter, SiteHeader, SiteNav, SiteNavItem } from '@rtkelly-labs/design-system';
 import { REPO_URL, STORYBOOK_URL } from '@/lib/links';
 import { SearchButton } from './SearchButton';
 import { ThemeMenu } from './ThemeMenu';
@@ -33,6 +33,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
           <>
             <SearchButton />
             <ThemeMenu />
+            <A11yMenu />
           </>
         }
       />
