@@ -44,6 +44,9 @@ export * from './lib/shape';
 
 // Hooks
 export * from './hooks/useCopyToClipboard';
+export { useFileDrop } from './hooks/useFileDrop';
+export type { UseFileDropOptions } from './hooks/useFileDrop';
+export type { FileRules, RefusedFile } from './lib/files';
 export * from './hooks/useActiveHeading';
 export * from './hooks/useTraceClock';
 export * from './hooks/useTraceReplay';
@@ -111,11 +114,14 @@ export * from './components/Select';
 // The booleans, added together: one capability in two presentations,
 // composing the same Field as the text controls above.
 export * from './components/Checkbox';
+export * from './components/ColorField';
 export * from './components/Switch';
 // The groups (#239): `Fieldset` and `Legend` are the set's label, description
 // and error on the same Field contract, and `RadioGroup` / `Radio` are the
 // choose-one control built on that frame rather than beside it.
 export * from './components/Fieldset';
+export * from './components/FileDrop';
+export * from './components/StagedFiles';
 export * from './components/RadioGroup';
 // The form-level half of validation (issue 50): the field errors above,
 // gathered at the top of the form as links that move focus to each field.
@@ -149,10 +155,12 @@ export * from './components/StatusPage';
 
 // The floating set (#166): anchored to a trigger, positioned by the same
 // engine, dismissed by the same stack as the dialogs above. `Tooltip` labels,
-// `Popover` shows content, `Menu` offers actions.
+// `Popover` shows content, `Menu` offers actions, and
+// `ContextMenu` offers them where the pointer is.
 export * from './components/Tooltip';
 export * from './components/Popover';
 export * from './components/Menu';
+export * from './components/ContextMenu';
 
 // Site chrome (issue 246): the banner, the navigation in its two widths, and
 // the footer — layouts and landmarks that hold no items of their own. The

@@ -45,11 +45,13 @@ navigation* and *General site layout* with #246, *Long-form content* with #250, 
 | Navigate somewhere | `Button` with `href` (renders `<a>`); inline links styled by `Prose` | `ready` | |
 | Primary site navigation | `SiteNav` + `SiteNavItem` — groups open in `Menu`; the current page comes from the consumer's route via `LinkProvider` | `ready` | |
 | Mobile navigation | `MobileNav` — the same `SiteNavItem`s in a left `Drawer` | `ready` | |
-| Context actions | `Menu` — items, a radio group, a separator | `ready` | |
+| Context actions | `Menu` — items, a radio group, a separator; `ContextMenu` — the same, on a right click or a long press | `ready` | |
 | Switch sections | `Tabs` | `ready` | |
+| Give files | `FileDrop` — choose or drop; `StagedFiles` — what is waiting, being sent, sent or failed; `useFileDrop` for a whole page | `ready` | |
 | Explain an icon/control | `Tooltip` | `ready` | |
 | Show contextual content | `Popover` | `ready` | |
 | Enter text | `Input` / `TextArea` | `ready` | |
+| Give a colour | `ColorField`; `nearestColors` for the token nearest to one | `ready` | |
 | Choose one | `Select` / `RadioGroup` | `ready` | |
 | Choose how to see something | `SegmentedControl` | `ready` | |
 | Choose many | `Checkbox` | `ready` | |
@@ -143,7 +145,7 @@ component for it.
 
 - **Domain components** — `ProductCard`, `Calendar`, `Player` — are not rows. They compose
   capabilities; they are not one.
-- **Not yet asked for:** date picker, carousel, file upload, OTP input, tree view, resizable panels,
+- **Not yet asked for:** date picker, carousel, OTP input, tree view, resizable panels,
   menubar, context menu, rich-text controls.
 
 These are **absent from the table, not marked `absent` in it**. The difference matters: an `absent`
