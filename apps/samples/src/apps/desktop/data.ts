@@ -1,4 +1,4 @@
-import { Calendar, Code2, FileText, GitPullRequest, Inbox, Kanban, LineChart, Newspaper, Settings } from 'lucide-react';
+import { Calendar, Code2, FileText, GitPullRequest, Inbox, Kanban, LineChart, Newspaper, Pipette, Settings } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { MIN_DAY, NOW_MIN, SEED_EVENTS, TODAY, hhmm } from '../calendar/model';
 import type { Notification } from './notifications';
@@ -21,6 +21,7 @@ export const APPS: readonly DesktopApp[] = [
   { id: 'pull-request', name: 'Review', Icon: GitPullRequest },
   { id: 'review-report', name: 'Report', Icon: FileText },
   { id: 'blog-post', name: 'Writing', Icon: Newspaper },
+  { id: 'colours', name: 'Colours', Icon: Pipette },
   { id: 'settings', name: 'Settings', Icon: Settings },
 ];
 

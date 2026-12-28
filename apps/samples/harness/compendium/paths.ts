@@ -434,6 +434,27 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     ],
   },
   {
+    slug: 'colours',
+    paths: [
+      {
+        id: 'default',
+        label: 'A token of the system',
+        description: 'A colour that is a token already, with the nearest one for each job and how it reads on each ground.',
+        kind: 'default',
+      },
+      {
+        id: 'unreadable',
+        label: 'Not a colour yet',
+        description: 'Half a colour typed: the field says so, and the answers stay with the last one.',
+        kind: 'error',
+        drive: async (page) => {
+          await page.getByRole('textbox', { name: 'Colour', exact: true }).fill('#1f');
+          await page.getByText('Enter hex or rgb()').waitFor({ state: 'visible' });
+        },
+      },
+    ],
+  },
+  {
     slug: 'landing-page',
     paths: [
       {
