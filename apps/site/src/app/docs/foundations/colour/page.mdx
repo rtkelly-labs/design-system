@@ -63,9 +63,9 @@ A component names a job. A Level decides what the job looks like. Colour is addr
 
 Each Level authors its own ten hues. They share hue angles, so the two read as one brand, and they share no values. A base hue clears {MINIMUM_RATIO.palette}:1 against the tightest ground of its Level. A bright hue carries emphasis, so it clears {MINIMUM_RATIO.paletteBright}:1.
 
-<FigureFrame title="Midnight">
+<FigureFrame title="Slate">
   {hueHalves.map((hues, i) => (
-    <SwatchCompare key={i} label={`Midnight hues, ${i + 1} of 2`} level="midnight" columns={hueColumns(hues)} rows={hueRows("midnight", hues)} />
+    <SwatchCompare key={i} label={`Slate hues, ${i + 1} of 2`} level="midnight" columns={hueColumns(hues)} rows={hueRows("midnight", hues)} />
   ))}
 </FigureFrame>
 
@@ -79,8 +79,8 @@ Each Level authors its own ten hues. They share hue angles, so the two read as o
 
 Components ask for `text.primary` or `intent.danger`. Each Level answers with a value declared below the role and checked against it. Both tables measure every answer against its Level's tightest ground, the one with the lowest WCAG ratio across base, raised and sunken. The APCA value is read on that same ground.
 
-<FigureFrame title="Midnight roles">
-  <TokenTable label="Midnight roles" measures={['WCAG', 'APCA Lc']} rows={roleRows('midnight')} />
+<FigureFrame title="Slate roles">
+  <TokenTable label="Slate roles" measures={['WCAG', 'APCA Lc']} rows={roleRows('midnight')} />
 </FigureFrame>
 
 <FigureFrame title="Sketch roles">

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge } from '../components/Badge';
@@ -388,6 +389,11 @@ function measured(
 /** A field label's type, larger than the system sets it. */
 const LARGE_LABELS = { '--ds-role-label-size': '1.25rem' } as CSSProperties;
 
+function ViewSwitch() {
+  const [view, setView] = useState('list');
+  return <SegmentedControl label="View" hideLabel choices={VIEWS} value={view} onValueChange={setView} />;
+}
+
 /** A caption above a measured container, saying what the check requires of it. */
 function Caption({ children, flagged = false }: { children: ReactNode; flagged?: boolean }) {
   return (
@@ -423,7 +429,7 @@ export const Composition: Story = {
             <TimeRangeProvider now={NOW}>
               <TimeRangePicker />
             </TimeRangeProvider>
-            <SegmentedControl label="View" hideLabel choices={VIEWS} value="list" onValueChange={() => {}} />
+            <ViewSwitch />
             <Button variant="primary">Add</Button>
             <Button square aria-label="Settings">
               <NerdIcon name="settings" />
