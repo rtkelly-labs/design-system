@@ -865,7 +865,19 @@ jobs:
     # viewport, so a verdict it recorded would let a full run skip the scan
     # it exists for.
     if: needs.visual.result == 'success' && needs.visual.outputs.hit != 'true' && (github.event_name != 'pull_request' || inputs.full)
-    timeout-minutes: 5
+    # In `visual`'s image, though it renders nothing. A cache entry is matched on
+    # its compression as well as its key: the runner has zstd, the image does
+    # not and falls back to gzip. Saved from the bare runner, the verdict was
+    # invisible to every lookup made in the image, and 1,777 lookups in four
+    # days of December 2026 found none. `check:governance` holds the two equal.
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --ipc=host --init
+    # The image is pulled before the first step runs.
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
 
     steps:
       - name: Shard Keys
