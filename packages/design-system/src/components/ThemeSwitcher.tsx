@@ -29,7 +29,8 @@ export interface ThemeSwitcherProps extends Omit<MenuProps, 'trigger' | 'childre
  *
  * It reads and sets the nearest `ThemeProvider`, which is what remembers the
  * choice. With no provider there is nothing to choose, so it draws nothing.
- * `DocsHeader` has one built in.
+ * `DocsHeader` has one built in, and `IndexShell` offers the theme with the
+ * reader's other settings in its footer: neither needs this as well.
  *
  * ```tsx
  * <SiteHeader brand="Relay" actions={<ThemeSwitcher />}>…</SiteHeader>

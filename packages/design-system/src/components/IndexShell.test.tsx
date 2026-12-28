@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IndexShell, ShellPage, ShellPageTitle, ShellPanel, useIndexShell } from './IndexShell';
 import type { IndexShellGroup, IndexShellProps } from './IndexShell';
 import { LinkProvider } from './LinkProvider';
+import { ThemeProvider } from './ThemeProvider';
 
 const GROUPS: IndexShellGroup[] = [
   {
@@ -457,6 +458,39 @@ describe('IndexShell', () => {
       renderShell({ ...footer(), footer: 'corner' });
       expect(bar()).toBeNull();
       expect(options().className).not.toContain('hidden');
+    });
+
+    describe('under a ThemeProvider', () => {
+      const themed = (props: Partial<IndexShellProps> = {}) =>
+        render(
+          <ThemeProvider scoped defaultLevel="slate">
+            <IndexShell label="Menu" groups={GROUPS} defaultOpen {...props}><ShellPage title="Jobs">Page body</ShellPage></IndexShell>
+          </ThemeProvider>,
+        );
+      const level = () => document.querySelector('[data-slot="theme-provider"]')?.getAttribute('data-theme');
+
+      it('offers the theme with nothing passed, and sets it', async () => {
+        themed();
+        fireEvent.click(within(bar()).getByRole('button', { name: 'Theme Slate' }));
+        fireEvent.click(await screen.findByRole('menuitemradio', { name: 'Sketch' }));
+        expect(level()).toBe('sketch');
+      });
+
+      it('puts the theme before the application’s own settings, in the corner as well', async () => {
+        themed({ settings: [{ label: 'Rows', value: 'roomy', choices: [{ value: 'roomy', label: 'Roomy' }, { value: 'snug', label: 'Snug' }], onValueChange: vi.fn() }] });
+        expect(options().textContent).toBe('Options Slate, Roomy');
+        fireEvent.click(options());
+        const panel = await screen.findByRole('dialog', { name: 'Options' });
+        expect(within(panel).getAllByRole('radiogroup')).toHaveLength(2);
+        fireEvent.click(within(panel).getByRole('radio', { name: 'Sketch' }));
+        expect(level()).toBe('sketch');
+      });
+
+      it('leaves it out where the page offers it elsewhere', () => {
+        themed({ accessibility: false });
+        expect(bar()).toBeNull();
+        expect(options()).toBeNull();
+      });
     });
 
     it('shows what needs acting on beside the control', () => {

@@ -88,7 +88,7 @@ column is as good as its date.
 | Open and close sections | `Accordion` + `AccordionItem` — closed text stays findable in the page | `ready` | no one yet | |
 | Browse things inside things | `TreeView` — one tab stop, one item chosen. **Missing:** choosing several, children fetched on opening, windowing for thousands of rows | `partial` | no one yet | #346 |
 | Find and run a command | `CommandPalette` — grouped commands found by typing; the consumer binds the key. **Missing:** the parts #158 asks for, to compose one from children | `partial` | no one yet | #158 |
-| Choose a theme | `ThemeSwitcher` in any header; `DocsHeader` has it built in. **Missing:** an open tab does not follow a theme changed in another | `partial` | `docs` (inside `DocsHeader`) | #662 |
+| Choose a theme | `IndexShell` offers it in its footer and `DocsHeader` in its bar, with nothing to pass; `ThemeSwitcher` for any other header. **Missing:** an open tab does not follow a theme changed in another | `partial` | `docs` (inside `DocsHeader`) | #662 |
 | Select rows | `DataTable` with `selectedKeys` and `onSelectionChange` — by key, so it survives a sort and a page change; a row can refuse and say why | `ready` | `rig` | |
 
 ### Review a change

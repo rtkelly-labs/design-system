@@ -18,7 +18,11 @@ in [`docs/adr/`](./docs/adr/).
 - `CommandPalette`: `commands`, grouped and found by typing. It binds no key, so open it from your own `⌘K` handler and from a button.
 - `Accordion` and `AccordionItem`: sections that open and close. Closed text stays in the page, where the browser can find it.
 - `TreeView`: nested `items`, opened a branch at a time, with one that can be chosen.
-- `ThemeSwitcher`: the reader's choice of theme as a menu behind one button, for `SiteHeader`'s or `AppTopbar`'s `actions`. If you built one from `Menu`, delete it. `DocsHeader` still has its own.
+- `ThemeSwitcher`: the reader's choice of theme as a menu behind one button, for `SiteHeader`'s or `AppTopbar`'s `actions`. If you built one from `Menu`, delete it. `DocsHeader` still has its own, and `IndexShell` offers the theme in its footer.
+
+**`IndexShell` offers the theme in its footer.** Under a `ThemeProvider` it is the first setting there, with nothing to pass. What to do:
+- If you pass a theme in `settings`, remove it, or it is there twice.
+- If the page offers the theme somewhere else, as `DocsHeader` does, pass `accessibility={false}`.
 
 **`Modal` takes `initialFocus`.** A ref to the element to focus as it opens, such as a search field. Without it, focus goes where it did. Nothing to do.
 

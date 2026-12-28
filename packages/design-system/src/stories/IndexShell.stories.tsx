@@ -194,16 +194,13 @@ const FACTS = [
  */
 export const FooterWithOptions: Story = {
   args: { label: 'Works menu', groups: GROUPS, activeId: 'orders', defaultOpen: true, facts: FACTS },
-  // Held here so the story changes nothing outside itself. An application reads
-  // and sets its theme with `useTheme`.
+  // Theme is not passed: the shell offers it wherever there is a `ThemeProvider`.
   render: function WithSettings(args) {
-    const [theme, setTheme] = useState('sketch');
     const [rows, setRows] = useState('roomy');
     return (
       <IndexShell
         {...args}
         settings={[
-          { label: 'Theme', value: theme, onValueChange: setTheme, choices: [{ value: 'slate', label: 'Slate' }, { value: 'sketch', label: 'Sketch' }] },
           { label: 'Rows', value: rows, onValueChange: setRows, choices: [{ value: 'roomy', label: 'Roomy' }, { value: 'snug', label: 'Snug' }, { value: 'tight', label: 'Tight' }] },
         ]}
       >

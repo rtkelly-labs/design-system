@@ -17,15 +17,17 @@ import { ArrowLeft, ArrowRight, SlidersHorizontal } from 'lucide-react';
 import { accentFillClass } from '../lib/accentClasses';
 import { cn, recipe } from '../lib/recipe';
 import { shapeClass } from '../lib/shape';
+import { LEVELS, isThemeLevel } from '../theme/levels';
 import { SiteLink } from './LinkProvider';
 import { Menu, MenuRadioGroup, MenuRadioItem } from './Menu';
 import { Popover } from './Popover';
 import { SegmentedControl } from './SegmentedControl';
 import type { SegmentedControlChoice } from './SegmentedControl';
+import { useOptionalTheme } from './ThemeProvider';
 
 /** A choice about the application itself, for the menu's footer. It takes effect at once, and the application keeps it. */
 export interface IndexShellSetting {
-  /** What is being chosen: "Theme". */
+  /** What is being chosen: "Density". */
   label: string;
   /** What it can be set to, in order. Two to five, a word each. */
   choices: readonly SegmentedControlChoice[];
@@ -365,8 +367,9 @@ export interface IndexShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
    */
   children: ReactNode;
   /**
-   * Small choices about the application itself: theme, density, text size. They
-   * and `facts` are the menu's footer; `footer` says how it is shown.
+   * Small choices about the application itself: density, text size. They and
+   * `facts` are the menu's footer; `footer` says how it is shown. Leave the
+   * theme out: `accessibility` offers it.
    */
   settings?: readonly IndexShellSetting[];
   /** What is so about the application: the version, the connection, who is signed in. */
@@ -378,6 +381,12 @@ export interface IndexShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
    * in the bottom left. Touch and narrow screens always have the corner.
    */
   footer?: 'bar' | 'corner';
+  /**
+   * Offer the reader's own settings first in the footer. That is the theme,
+   * under a `ThemeProvider`. On by default. Turn it off where the page already
+   * offers them, as `DocsHeader` does, so that they are in one place.
+   */
+  accessibility?: boolean;
   /**
    * What every entry shows with its label. `['status']` by default; `[]` for
    * labels alone. One choice for the whole index, not one per entry: an entry
@@ -569,7 +578,8 @@ function FooterCorner({ settings, facts, always }: FooterProps & { always: boole
  *
  * `settings` and `facts` are given once. With a wide screen and a mouse they
  * are a status bar; by touch, or with `footer="corner"`, one control in the
- * bottom left opens them all.
+ * bottom left opens them all. Under a `ThemeProvider` the reader's choice of
+ * theme is there too, unless `accessibility` is off.
  *
  * ## A section is stepped into
  *
@@ -597,9 +607,10 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     groups,
     activeId,
     children,
-    settings = [],
+    settings: own = [],
     facts = [],
     footer = 'bar',
+    accessibility = true,
     show = ['status'],
     renderDetail,
     searchPlaceholder = 'Go to…',
@@ -740,6 +751,17 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
       : group))
     .filter((group) => group.items.length > 0 || group.panel?.hasContent);
   const styles = shell({ open, accent });
+  const theme = useOptionalTheme();
+  const settings: readonly IndexShellSetting[] = accessibility && theme
+    ? [{
+        label: 'Theme',
+        value: theme.level,
+        choices: theme.levels.map((value) => ({ value, label: LEVELS[value].label })),
+        onValueChange: (next) => {
+          if (isThemeLevel(next)) theme.setLevel(next);
+        },
+      }, ...own]
+    : own;
   const hasFooter = settings.length + facts.length > 0;
 
   const foundState = (item: IndexShellItem | ShellPanelItem) => {
