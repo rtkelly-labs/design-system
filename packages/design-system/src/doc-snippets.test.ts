@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+/** A small repository: `DESIGN.md` at its root, the package where the checker expects it. */
+let repo: string;
 let fixture: string;
 
 /**
@@ -26,7 +28,8 @@ export { Button, type ButtonProps };
 
 beforeAll(() => {
   mkdirSync(path.join(ROOT, 'temp'), { recursive: true });
-  fixture = mkdtempSync(path.join(ROOT, 'temp', 'doc-snippets-'));
+  repo = mkdtempSync(path.join(ROOT, 'temp', 'doc-snippets-'));
+  fixture = path.join(repo, 'packages/design-system');
   for (const directory of ['scripts', 'dist', 'src/theme']) {
     mkdirSync(path.join(fixture, directory), { recursive: true });
   }
@@ -35,13 +38,14 @@ beforeAll(() => {
   }
   writeFileSync(path.join(fixture, 'dist', 'index.d.ts'), DECLARATIONS);
   symlinkSync(path.join(ROOT, 'node_modules'), path.join(fixture, 'node_modules'), 'dir');
-  for (const file of ['DESIGN.md', 'AGENTS.md', 'CONTEXT.md']) {
+  writeFileSync(path.join(repo, 'DESIGN.md'), '');
+  for (const file of ['AGENTS.md', 'CONTEXT.md']) {
     writeFileSync(path.join(fixture, file), '');
   }
 });
 
 afterAll(() => {
-  if (fixture) rmSync(fixture, { recursive: true, force: true });
+  if (repo) rmSync(repo, { recursive: true, force: true });
 });
 
 describe('documentation literal prop validation', () => {

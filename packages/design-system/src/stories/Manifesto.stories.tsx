@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import designMd from '../../DESIGN.md?raw';
+import designMd from '../../../../DESIGN.md?raw';
 import { ManifestoPage, parseManifesto } from './manifesto';
 import { TourPage } from './tour';
 

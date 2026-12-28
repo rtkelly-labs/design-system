@@ -3,7 +3,7 @@
 **Siblings:** [`visual-regression.md`](./visual-regression.md) (pixels) ·
 [`storybook-benchmarks.md`](./storybook-benchmarks.md) (the other benchmark against public systems)
 
-[`DESIGN.md`](../DESIGN.md) §6 has the rule: a heavy frame and an offset shadow read as emphasis only
+[`DESIGN.md`](../../../DESIGN.md) §6 has the rule: a heavy frame and an offset shadow read as emphasis only
 while they are rare. The first cut of the review family broke it, with twenty strong boxes down one
 report.
 
@@ -143,7 +143,7 @@ figures), and `Card weight="quiet"` (a 1px `border.default` frame that keeps the
 which `Feature` and `PricingTier` pass through. Defaults are unchanged, so a consumer that does
 not opt in renders exactly as before.
 
-**Since [`DESIGN.md` §6](../DESIGN.md) the default is inverted:** quiet is the
+**Since [`DESIGN.md` §6](../../../DESIGN.md) the default is inverted:** quiet is the
 default weight everywhere, and `Card weight="strong"` (the 2px frame plus the offset shadow) is the
 opt-in for the one card that needs attention.
 
