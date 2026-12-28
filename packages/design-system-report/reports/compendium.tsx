@@ -22,7 +22,7 @@
 
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ThemeProvider, type ThemeLevel } from '@rtkelly-labs/design-system';
+import { LEVELS, ThemeProvider, type ThemeLevel } from '@rtkelly-labs/design-system';
 import { RUNGS, blockKey, blocksOf, orderedPlates, type Block, type PlateSpec } from './compendium.registry';
 import { FRONT_SHEETS, FULL, paginate } from './compendium.layout';
 import { FaceSpecimen } from './compendium.faces';
@@ -99,7 +99,7 @@ function Cell({ plate, state, rung, node }: { plate: PlateSpec; state: string; r
   return (
     <div data-component={plate.component} data-state={state} data-rung={rung} className="flex min-w-0 flex-col border-2 border-edge-strong">
       <div className="flex items-center justify-between gap-2 border-b border-edge-default bg-surface-raised px-2.5 py-1 text-content-primary">
-        <Kicker>{rung}</Kicker>
+        <Kicker>{LEVELS[rung].label}</Kicker>
         {/* A name tells one box from another. The only box of an entry is the entry. */}
         {plate.states.length > 1 && <Kicker>{words(state)}</Kicker>}
       </div>
@@ -116,7 +116,7 @@ function PlateBody({ block, namesGroup }: { block: Block; namesGroup: boolean })
   // Two rungs next to each other for a `side` plate; one cell a row for a `stack` plate. A block
   // with a single rung has no twin to sit beside, so a `side` plate's states take the columns.
   const columns = plate.layout === 'side' ? 2 : 1;
-  const note = [namesGroup && plate.group, plate.split ? block.rungs[0] : block.rungs.length === 1 && `${block.rungs[0]} only`].filter(Boolean);
+  const note = [namesGroup && plate.group, plate.split ? LEVELS[block.rungs[0]!].label : block.rungs.length === 1 && `${LEVELS[block.rungs[0]!].label} only`].filter(Boolean);
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-end justify-between gap-4 border-b border-edge-default pb-2">
