@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import type { ElementType, ReactNode } from 'react';
-import { Menu as MenuIcon, Palette, Search, X } from 'lucide-react';
+import { CloseIcon, MenuIcon, PaletteIcon, SearchIcon } from '../../icons';
 import { DocsLink } from './DocsLinkProvider';
 import { useOptionalTheme } from '../ThemeProvider';
 import { LEVELS, isThemeLevel } from '../../theme/levels';
@@ -22,7 +22,7 @@ export interface DocsHeaderProps {
   title: string;
   /** Href the brand links to. Defaults to the site root. */
   titleHref?: string;
-  /** Optional glyph before the brand — a lucide icon or any SVG component. */
+  /** Optional icon before the brand. */
   icon?: ElementType<{ className?: string }>;
   /** Top-level sections, shown inline on desktop only. */
   nav?: readonly DocsNavItem[];
@@ -111,7 +111,7 @@ export function DocsHeader({
             aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'}
             aria-expanded={sidebarOpen}
           >
-            {sidebarOpen ? <X size={18} /> : <MenuIcon size={18} />}
+            {sidebarOpen ? <CloseIcon size="md" /> : <MenuIcon size="md" />}
           </button>
         )}
 
@@ -146,7 +146,7 @@ export function DocsHeader({
             className="docs-header-search"
             aria-label="Search documentation"
           >
-            <Search size={15} aria-hidden="true" />
+            <SearchIcon size="sm" />
             <span className="docs-header-search-label">Search</span>
             {searchShortcut && (
               <kbd className="docs-header-kbd">{searchShortcut}</kbd>
@@ -170,7 +170,7 @@ export function DocsHeader({
                 className="docs-header-icon-btn"
                 aria-label={`Theme level (current: ${LEVELS[theme.level].label})`}
               >
-                <Palette size={18} aria-hidden="true" />
+                <PaletteIcon size="md" />
               </button>
             }
           >

@@ -3,7 +3,7 @@
 import { forwardRef, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { InputHTMLAttributes } from 'react';
 import { Field as BaseField } from '@base-ui/react/field';
-import { Pipette } from 'lucide-react';
+import { PipetteIcon } from '../icons';
 import { toHex } from '../theme/contrast';
 import { cn } from '../lib/recipe';
 import { Button } from './Button';
@@ -98,7 +98,7 @@ export const ColorField = forwardRef<HTMLInputElement, ColorFieldProps>(function
         />
         {canPick && (
           <Button type="button" square aria-label={`${name}: pick from the screen`} disabled={locked} onClick={pick}>
-            <Pipette aria-hidden="true" className="size-4" />
+            <PipetteIcon size="sm" />
           </Button>
         )}
       </div>

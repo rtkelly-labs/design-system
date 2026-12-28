@@ -18,11 +18,11 @@ export default function Home() {
       <div className="mx-auto max-w-6xl px-4 md:px-6">
         <div className="pt-16 pb-4 sm:pt-24">
           <Hero
-            title="Design system"
-            subtitle="Brutalist components for React and Tailwind v4. Zero radius, hard shadows, colour by role, and contrast checked in CI. Everything on this page is a live component."
+            title="Design System"
+            subtitle="Chalk on slate, ink on paper. React and Tailwind v4 components with square corners, colour by role, and contrast checked in CI. Everything on this page is a live component."
             actions={
               <>
-                <Button href="/docs/installation" variant="primary" weight="strong" size="lg" bracketed>
+                <Button href="/docs/installation" variant="primary" weight="strong" size="lg">
                   Get started
                 </Button>
                 <Button href="/docs/components" variant="inverse" size="lg">
@@ -75,7 +75,7 @@ export default function Home() {
           <CTASection
             title="Install it and ship something square"
             actions={
-              <Button href="/docs/installation" variant="primary" bracketed>
+              <Button href="/docs/installation" variant="primary">
                 Read the install guide
               </Button>
             }
