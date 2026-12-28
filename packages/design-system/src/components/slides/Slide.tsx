@@ -36,6 +36,9 @@ export const Slide: React.FC<SlideProps> = ({
   footer,
   background,
 }) => {
+  // React prints nothing for these, so neither does the line above them. It does print `0`.
+  const hasFooter = footer != null && typeof footer !== 'boolean' && footer !== '';
+
   return (
     <div data-slot="slide"
       className="relative isolate"
@@ -92,7 +95,7 @@ export const Slide: React.FC<SlideProps> = ({
         {children}
       </div>
 
-      {footer ? (
+      {hasFooter ? (
         <div
           data-slot="slide-footer"
           style={{

@@ -70,26 +70,26 @@ export const StatCard = forwardRef<HTMLDivElement, StatCardProps>(function StatC
       )}
     >
       <div data-slot="statcard-header" className="flex justify-between items-start mb-2">
-        <span data-slot="statcard-label" data-shape="label" className={cn('font-sans tabular-nums text-xs font-bold text-balance text-content-muted', shapeClass('label'))}>
+        <span data-slot="statcard-label" data-shape="label" className={cn('type-label text-balance text-content-muted', shapeClass('label'))}>
           {title}
         </span>
         {Icon && <Icon className={cn('h-6 w-6', accentTextClass(accent))} />}
       </div>
-      {/* The figure steps down to 3xl in a narrow card so a short one fits on its line; a value wider
-          than the card (`Synced 10m ago` in a third of a tablet) wraps between words, balanced, rather
-          than overflowing it. */}
-      <div data-slot="statcard-value-row" className="flex flex-wrap items-baseline gap-x-3 gap-y-1 my-1">
-        <span data-slot="statcard-value" data-shape="figure" className={cn('font-display text-3xl @[14rem]:text-4xl text-balance font-extrabold text-content-primary tracking-tight', shapeClass('figure'))}>
+      {/* The figure is a stat, and a fifth larger where the card has room for it. A value wider than the
+          card (`Synced 10m ago` in a third of a tablet) wraps between words, balanced, rather than
+          overflowing it. */}
+      <div data-slot="statcard-value-row" className="flex flex-wrap items-baseline gap-x-3 gap-y-1 my-1 type-stat">
+        <span data-slot="statcard-value" data-shape="figure" className={cn('@[14rem]:text-[1.2em] text-balance text-content-primary', shapeClass('figure'))}>
           {value}
         </span>
         {change && (
-          <span data-slot="statcard-change" data-shape="figure" className={cn('font-sans tabular-nums text-xs font-bold whitespace-nowrap', CHANGE_CLASS[changeType], shapeClass('figure'))}>
+          <span data-slot="statcard-change" data-shape="figure" className={cn('type-label tabular-nums whitespace-nowrap', CHANGE_CLASS[changeType], shapeClass('figure'))}>
             {change}
           </span>
         )}
       </div>
       {subtitle && (
-        <p data-slot="statcard-detail" data-shape="phrase" className={cn('font-sans tabular-nums text-xs text-content-muted mt-2', shapeClass('phrase'))}>
+        <p data-slot="statcard-detail" data-shape="phrase" className={cn('type-note text-content-muted mt-2', shapeClass('phrase'))}>
           {subtitle}
         </p>
       )}

@@ -26,4 +26,21 @@ describe('TableOfContents', () => {
     expect(scrollIntoView.mock.calls[0]?.[0]?.behavior).toBeUndefined();
     expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Install' }));
   });
+
+  it('runs a click handler on the root as well as its own', () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const onClick = vi.fn();
+    render(
+      <>
+        <TableOfContents toc={[{ id: 'install', title: 'Install', depth: 2 }]} spy={false} onClick={onClick} aria-label="Contents" />
+        <h2 id="install">Install</h2>
+      </>,
+    );
+    expect(screen.getByRole('navigation', { name: 'Contents' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('link', { name: 'Install' }));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Install' }));
+  });
 });
