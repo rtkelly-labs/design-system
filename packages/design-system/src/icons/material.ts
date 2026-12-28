@@ -3,11 +3,11 @@
 // The paths are Google's, unchanged. Only their wrapping is ours.
 import { createIcon } from './createIcon';
 
+/** Material's `accessibility_new`. */
+export const AccessibilityIcon = /* @__PURE__ */ createIcon('Accessibility', 'M428.5-755.5Q407-777 407-807t21.5-51.5Q450-880 480-880t51.5 21.5Q553-837 553-807t-21.5 51.5Q510-734 480-734t-51.5-21.5ZM373-80v-533q-68-5-131.5-14T120-650l15-60q85 20 169 28.5t176 8.5q92 0 176-8.5T825-710l15 60q-58 14-121.5 23T587-613v533h-60v-260h-94v260h-60Z');
+
 /** Material's `vital_signs`. */
 export const ActivityIcon = /* @__PURE__ */ createIcon('Activity', 'M48-450v-60h213l102 241 232-579 146 338h171v60H699L597-689 364-110 219-450H48Z');
-
-/** Material's `arrow_downward`. */
-export const ArrowDownIcon = /* @__PURE__ */ createIcon('ArrowDown', 'M450-800v526L202-522l-42 42 320 320 320-320-42-42-248 248v-526h-60Z');
 
 /** Material's `arrow_back`. */
 export const ArrowLeftIcon = /* @__PURE__ */ createIcon('ArrowLeft', 'm274-450 248 248-42 42-320-320 320-320 42 42-248 248h526v60H274Z');
@@ -15,11 +15,14 @@ export const ArrowLeftIcon = /* @__PURE__ */ createIcon('ArrowLeft', 'm274-450 2
 /** Material's `arrow_forward`. */
 export const ArrowRightIcon = /* @__PURE__ */ createIcon('ArrowRight', 'M686-450H160v-60h526L438-758l42-42 320 320-320 320-42-42 248-248Z');
 
-/** Material's `arrow_upward`. */
-export const ArrowUpIcon = /* @__PURE__ */ createIcon('ArrowUp', 'M450-160v-526L202-438l-42-42 320-320 320 320-42 42-248-248v526h-60Z');
-
 /** Material's `arrow_outward`. */
 export const ArrowUpRightIcon = /* @__PURE__ */ createIcon('ArrowUpRight', 'm242-246-42-42 412-412H234v-60h480v480h-60v-378L242-246Z');
+
+/** Material's `arrow_downward`. */
+export const ArrowDownIcon = /* @__PURE__ */ createIcon('ArrowDown', 'M450-800v526L202-522l-42 42 320 320 320-320-42-42-248 248v-526h-60Z');
+
+/** Material's `arrow_upward`. */
+export const ArrowUpIcon = /* @__PURE__ */ createIcon('ArrowUp', 'M450-160v-526L202-438l-42-42 320-320 320 320-42 42-248-248v526h-60Z');
 
 /** Material's `bookmark`. */
 export const BookmarkIcon = /* @__PURE__ */ createIcon('Bookmark', 'M200-120v-725h560v725L480-240 200-120Zm60-91 220-93 220 93v-574H260v574Zm0-574h440-440Z');
