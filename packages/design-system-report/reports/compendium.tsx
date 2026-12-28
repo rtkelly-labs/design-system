@@ -56,6 +56,9 @@ const STATIC_CSS =
   '[data-component] [class*="line-clamp-"]{display:block!important;overflow:visible!important;-webkit-line-clamp:unset!important}' +
   // The blog-grid card is `md:w-1/2` of its container, and `md` is always true at paper width: in a cell it fills the cell instead of squeezing to 40% of it.
   '[data-component="Card"] [data-slot="card"]{width:100%!important}' +
+  // The space a block keeps from the prose around it (`my-8`, the pager's `margin-top`). In a cell there is no prose, so at the edge it is an empty band. Between blocks it stays. Two deep, for a story's own wrapper.
+  '[data-component]>[data-theme]>:first-child,[data-component]>[data-theme]>:first-child>:first-child{margin-top:0!important}' +
+  '[data-component]>[data-theme]>:last-child,[data-component]>[data-theme]>:last-child>:last-child{margin-bottom:0!important}' +
   // A page-scale template (whole-page padding, `py-24`) shows its content, not its margins.
   '[data-fit]>*{padding-block:1.5rem!important}';
 function PageBox() {
@@ -91,8 +94,8 @@ function Sheet({ n, head, children }: { n: number; head: string; children: React
   );
 }
 
-/** Whole-page templates: their own page padding is trimmed, so the plate sizes to the content shown. */
-const FIT = new Set(['NotFoundPage', 'ServerErrorPage', 'StatusPage']);
+/** Whole-page and whole-band templates: their own page padding is trimmed, so the plate sizes to the content shown. */
+const FIT = new Set(['NotFoundPage', 'ServerErrorPage', 'StatusPage', 'Hero', 'FeatureGrid', 'PricingGrid', 'CTASection']);
 
 /** One state of one component on one rung. This is the unit a diff localises to. */
 function Cell({ plate, state, rung, node }: { plate: PlateSpec; state: string; rung: ThemeLevel; node: ReactNode }) {
