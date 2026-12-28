@@ -27,7 +27,10 @@ export interface Rgb {
 }
 
 const HEX = /^#([0-9a-f]{3,8})$/i;
-const RGB_FN = /^rgba?\(\s*(\d*\.?\d+)[\s,]+(\d*\.?\d+)[\s,]+(\d*\.?\d+)(?:[\s,/]+(\d*\.?\d+))?\s*\)$/i;
+// Digits can match in only one way, so a long value that is not a colour is refused as fast as a short one.
+const NUMBER = String.raw`(\d+(?:\.\d+)?|\.\d+)`;
+const RGB_COMMAS = new RegExp(String.raw`^rgba?\(\s*${NUMBER}\s*,\s*${NUMBER}\s*,\s*${NUMBER}(?:\s*,\s*${NUMBER})?\s*\)$`, 'i');
+const RGB_SPACES = new RegExp(String.raw`^rgba?\(\s*${NUMBER}\s+${NUMBER}\s+${NUMBER}(?:\s*/\s*${NUMBER})?\s*\)$`, 'i');
 
 /** Parse `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb()` and `rgba()`. */
 export function parseColor(value: string): Rgb {
@@ -55,7 +58,7 @@ export function parseColor(value: string): Rgb {
     }
   }
 
-  const fn = RGB_FN.exec(input);
+  const fn = RGB_COMMAS.exec(input) ?? RGB_SPACES.exec(input);
   if (fn) {
     return {
       r: Number(fn[1]),
