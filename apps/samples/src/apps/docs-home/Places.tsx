@@ -23,7 +23,13 @@ export function Places() {
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const choose = useRef<(place: number | null) => void>(() => {});
+  /** The link under the pointer and the one with the focus. They come and go on their own. */
+  const at = useRef<{ pointer: number | null; focus: number | null }>({ pointer: null, focus: null });
   const { level } = useTheme();
+  const point = (by: 'pointer' | 'focus', place: number | null) => {
+    at.current[by] = place;
+    choose.current(at.current.pointer ?? at.current.focus);
+  };
 
   useEffect(() => {
     const box = root.current;
@@ -96,10 +102,10 @@ export function Places() {
         <a
           key={id}
           href={`#${id}`}
-          onPointerEnter={() => choose.current(place)}
-          onPointerLeave={() => choose.current(null)}
-          onFocus={() => choose.current(place)}
-          onBlur={() => choose.current(null)}
+          onPointerEnter={() => point('pointer', place)}
+          onPointerLeave={() => point('pointer', null)}
+          onFocus={() => point('focus', place)}
+          onBlur={() => point('focus', null)}
           className={cn('grid justify-items-start gap-3 text-content-primary no-underline sm:gap-4', SIDE[place])}
         >
           <span data-clear="" className={cn('font-display text-[clamp(3rem,8.6vw,8rem)] leading-[0.92] font-bold tracking-[-0.03em]', ink)}>{title}</span>
