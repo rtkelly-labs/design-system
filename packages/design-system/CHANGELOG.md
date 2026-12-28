@@ -11,7 +11,7 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
-**`SegmentedControl` takes its size from its row.** It was 36px high everywhere, so it stood level with no button or field. In an `Inline`, a `Toolbar` or anything with `data-control-size` it is now that step, and `md` (40px, 16px text) in none. Put it in `<Inline controlSize="sm">` for about the size it was.
+**`SegmentedControl` takes its size from its row.** It was 36px high everywhere, so it stood level with no button or field. In an `Inline`, a `Toolbar` or anything with `data-control-size` it is now that step, and `md` (40px, 16px text) in none. Put it in `<Inline controlSize="sm">` for about the size it was. On a touch screen each choice is still at least 44px high, so there it can be taller than its row.
 
 **Segmented `Tabs` scroll when they do not fit.** The strip scrolls, as the other three variants did, and no longer widens the page on a phone. Nothing to do.
 

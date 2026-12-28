@@ -1017,6 +1017,27 @@ test.describe('Control rows', () => {
   }
 });
 
+test.describe('Tab strips', () => {
+  // A wrapping row sizes its items by their content, so it is where a strip would push its box wider.
+  for (const story of ['default', 'controlled', 'underline', 'editor']) {
+    test(`${story} scrolls in a narrow wrapping row, and does not widen it`, { tag: '@chromium-only' }, async ({ page }) => {
+      const id = `components-navigation-tabs--${story}`;
+      await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+      await waitForStoryReady(page, id);
+      const found = await page.locator('[data-slot="tabs-list"]').first().evaluate((strip) => {
+        const tabs = strip.closest('[data-slot="tabs"]')!;
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;flex-wrap:wrap;width:150px';
+        tabs.replaceWith(row);
+        row.append(tabs);
+        return { tabs: tabs.getBoundingClientRect().width, scrolls: strip.scrollWidth > strip.clientWidth, overflow: getComputedStyle(strip).overflowX };
+      });
+      expect(found.tabs).toBeLessThanOrEqual(150);
+      expect(found).toMatchObject({ scrolls: true, overflow: 'auto' });
+    });
+  }
+});
+
 test.describe('Page shells', () => {
   // The footer waits below the shell's edge. A page's own script, or a page in a
   // frame, that scrolled something into view would bring it up and leave it there.
