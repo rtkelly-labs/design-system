@@ -30,12 +30,19 @@ describe('useFileDrop', () => {
     const outer = vi.fn();
     const inner = vi.fn();
     function Both() {
-      const { dropProps } = useFileDrop({ onFiles: outer });
-      return <div {...dropProps}><Page onFiles={inner} /></div>;
+      const { over, dropProps } = useFileDrop({ onFiles: outer });
+      return <div {...dropProps} data-testid="outer" data-over={over}><Page onFiles={inner} /></div>;
     }
     render(<Both />);
+    const area = screen.getByTestId('outer');
+    fireEvent.dragEnter(area, { dataTransfer: files });
+    expect(area.dataset.over).toBe('true');
+    fireEvent.dragEnter(screen.getByText('Inside'), { dataTransfer: files });
+    expect(area.dataset.over).toBe('false');
+    expect(screen.getByRole('main').dataset.over).toBe('true');
     fireEvent.drop(screen.getByText('Inside'), { dataTransfer: files });
     expect(inner).toHaveBeenCalledOnce();
     expect(outer).not.toHaveBeenCalled();
+    expect([area, screen.getByRole('main')].map((one) => one.dataset.over)).toEqual(['false', 'false']);
   });
 });
