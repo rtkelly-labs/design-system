@@ -142,6 +142,8 @@ file-change-tree-note	FileChangeTree
 file-change-tree-root	FileChangeTree
 file-change-tree-tally	FileChangeTree
 file-change-tree-views	FileChangeTree
+file-drop	FileDrop
+file-drop-input	FileDrop
 filter-bar	FilterBar
 filter-bar-chip	FilterBar
 filter-bar-field	FilterBar
@@ -282,6 +284,7 @@ run-tree-who	RunTree
 saas-landing-page	SaasLandingPage
 section-container	SectionContainer
 segmented-control	SegmentedControl
+segmented-control-choices	SegmentedControl
 select-icon	Select
 select-trigger	Select
 select-value	Select
@@ -327,6 +330,8 @@ spinner	Spinner
 spinner-mark	Spinner
 spinner-quarter	Spinner
 stack	Stack
+staged-file	(shared)
+staged-files	StagedFiles
 stat-card	StatCard
 statcard-change	(shared)
 statcard-detail	(shared)

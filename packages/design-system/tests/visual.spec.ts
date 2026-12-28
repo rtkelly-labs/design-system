@@ -114,6 +114,8 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-overlays-tooltip--on-an-icon-button', snapshot: 'tooltip-on-an-icon-button.png' },
   { id: 'components-overlays-popover--open', snapshot: 'popover-open.png' },
   { id: 'components-overlays-menu--actions', snapshot: 'menu-actions.png' },
+  { id: 'components-overlays-contextmenu--on-a-row', snapshot: 'contextmenu-on-a-row.png' },
+  { id: 'components-overlays-contextmenu--nested-areas', snapshot: 'contextmenu-nested-areas.png' },
   // `fullPage`: the report frame is a page, and the part most likely to drift
   // — the header strip against the body rhythm — is only visible whole.
   {
@@ -192,6 +194,8 @@ const CASES: readonly VisualCase[] = [
   // single reviewed PNG rather than eight almost-identical ones.
   { id: 'components-actions-forms-checkbox--all-states', snapshot: 'checkbox-all-states.png' },
   { id: 'components-actions-forms-segmentedcontrol--default', snapshot: 'segmentedcontrol-default.png' },
+  { id: 'components-actions-forms-filedrop--with-staged-files', snapshot: 'filedrop-with-staged-files.png' },
+  { id: 'components-actions-forms-filedrop--with-an-error', snapshot: 'filedrop-with-an-error.png' },
   { id: 'components-actions-forms-switch--all-states', snapshot: 'switch-all-states.png' },
   // The groups (#239), on their `AllStates` stories for the same reason: the
   // legend, the group message, the invalid border and group- and option-level
@@ -1017,6 +1021,28 @@ test.describe('Control rows', () => {
       }
     });
   }
+});
+
+test.describe('Page shells', () => {
+  // The footer waits below the shell's edge. A page's own script, or a page in a
+  // frame, that scrolled something into view would bring it up and leave it there.
+  test('nothing in a page scrolls IndexShell itself', { tag: '@chromium-only' }, async ({ page }) => {
+    const id = 'components-layout-indexshell--footer-with-options';
+    await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+    await waitForStoryReady(page, id);
+    // The story opens with the index showing, and the footer with it.
+    await page.keyboard.press('Escape');
+    const footer = page.locator('[data-slot="index-shell-bar"]');
+    await expect(footer).toBeHidden();
+    const moved = await page.locator('[data-slot="index-shell"]').evaluate((shell) => {
+      for (const one of shell.querySelectorAll('*')) {
+        one.scrollIntoView({ behavior: 'instant', block: 'start' });
+        if (shell.scrollTop > 0) return shell.scrollTop;
+      }
+      return 0;
+    });
+    expect(moved).toBe(0);
+  });
 });
 
 /**

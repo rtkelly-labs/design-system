@@ -45,6 +45,7 @@ export const CONTROL_SLOTS = [
   'button',
   'field-control',
   'select-trigger',
+  'segmented-control-choices',
   'filter-bar-field',
   'time-range-presets',
   'pagination-end',
