@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { armPath, lineAt } from '../src/apps/spiral/spiral.ts';
+import { armPath, lineAt } from '../src/apps/spiral/arms.ts';
 
 test('each arm is one even width, and is the next one turned by a third', () => {
   const width = lineAt(0, 270) - lineAt(1, 270);

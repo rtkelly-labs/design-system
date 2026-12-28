@@ -1,5 +1,5 @@
 import { cn } from '@rtkelly-labs/design-system';
-import { armPath } from './spiral';
+import { armPath } from './arms';
 
 /** On paper each accent has a strength of its own. */
 const FILL = ['fill-accent-primary', 'fill-accent-secondary sketch:fill-accent-secondary/55', 'fill-accent-tertiary sketch:fill-accent-tertiary/25'];

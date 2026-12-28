@@ -1,5 +1,5 @@
 import { cn } from '@rtkelly-labs/design-system';
-import { gone, hill, HILLS, mountain, SKY } from './land';
+import { gone, hill, HILLS, mountain, SKY } from './ridges';
 
 /** Every accent at full strength, on paper too: the title is cut out of them, and needs them solid. */
 const FILL = ['fill-accent-primary', 'fill-accent-secondary', 'fill-accent-tertiary'];
