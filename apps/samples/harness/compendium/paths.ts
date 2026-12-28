@@ -475,7 +475,7 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
       {
         id: 'default',
         label: 'The spiral',
-        description: 'Three arms that run off the page, with a short and a long hand cut out.',
+        description: 'Three arms, one for each accent, that run off the page.',
         kind: 'default',
       },
       {

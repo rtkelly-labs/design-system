@@ -1,13 +1,12 @@
 /**
- * A spiral of three arms, and two hands that end on its lines. Angles are in degrees clockwise from
- * straight up. Lengths are hundredths of the distance from the middle to the spiral's left side.
+ * A spiral of three arms of one even width. Angles are in degrees clockwise from straight up. Lengths
+ * are hundredths of the distance from the middle to the spiral's left side.
  */
+
 /** The arms all end here, past the right, where the page crops them. */
 const END = 510;
 /** How many turns an arm takes to come from the middle to the left side. */
-const TURNS = 4;
-/** How quickly an arm widens on its way out. High enough that it starts as a point. */
-const TAPER = 3.4;
+const TURNS = 1.8;
 /** How far an arm has come at its end, where the left side is 1. */
 const LAST = 1 + (END - 270) / (360 * TURNS);
 /** Three arms lie side by side in each turn. */
@@ -17,8 +16,7 @@ type Point = [number, number];
 
 /** How far out a line of the spiral is at an angle. Line 0 is the outside, and every third belongs to the same arm. */
 export function lineAt(line: number, angle: number): number {
-  const along = LAST - line * LANE - (END - angle) / (360 * TURNS);
-  return 100 * Math.max(0, along) ** TAPER;
+  return 100 * Math.max(0, LAST - line * LANE - (END - angle) / (360 * TURNS));
 }
 
 const point = (radius: number, angle: number): Point => {
@@ -50,45 +48,4 @@ export function armPath(arm: number): string {
   const from = END - (LAST - arm * LANE) * 360 * TURNS;
   const start = write(point(lineAt(arm, from), from));
   return `M${start}${follow(arm, from, END)}L${write(point(lineAt(arm + 1, END), END))}${follow(arm + 1, END, from)}Z`;
-}
-
-/** The line whose distance is nearest to a length, for a hand at an angle from 100 up to 460. */
-export function nearestLine(angle: number, length: number): number {
-  const lines = [1, 2, 3, 4, 5, 6, 7];
-  return lines.reduce((best, line) => (Math.abs(lineAt(line, angle) - length) < Math.abs(lineAt(best, angle) - length) ? line : best));
-}
-
-/** The closest line to the middle that is still far enough out for a hand to begin on. */
-export const innerLine = (angle: number) => [9, 8, 7, 6, 5, 4, 3, 2].find((line) => lineAt(line, angle) >= 1.6) ?? 1;
-
-export interface Hand {
-  angle: number;
-  /** About how far out it ends. It ends on the nearest line, and begins on the innermost. */
-  to: number;
-  /** How wide where it ends. It begins as a point. */
-  tip: number;
-}
-
-const POINT = 0.3;
-
-/** A hand from one line of the spiral out to another. Its ends take their curves. */
-export function handPath({ angle, to, tip }: Hand): string {
-  const turned = ((((angle - 100) % 360) + 360) % 360) + 100;
-  const [near, far] = [innerLine(turned), nearestLine(turned, to)];
-  const [inner, outer] = [lineAt(near, turned), lineAt(far, turned)];
-  const end = (line: number, radius: number, width: number, way: 1 | -1) => {
-    const side = (Math.asin(width / 2 / radius) * 180) / Math.PI;
-    return [-1, -0.5, 0, 0.5, 1].map((share) => turned + way * share * side).map((at) => write(point(lineAt(line, at), at)));
-  };
-  return `M${[...end(far, outer, tip, 1), ...end(near, inner, POINT, -1)].join('L')}Z`;
-}
-
-/** The long hand moves in steps of five degrees. */
-export const DEGREES = 5;
-const ROUND = 360 / DEGREES;
-
-/** The step that points in a direction, the shortest way round from where the hand is. Steps go on past a full turn. */
-export function stepTowards(at: number, degrees: number): number {
-  const away = (Math.round(degrees / DEGREES) - at) % ROUND;
-  return at + ((away + ROUND * 1.5) % ROUND) - ROUND / 2;
 }

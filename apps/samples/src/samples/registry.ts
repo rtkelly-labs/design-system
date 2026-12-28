@@ -141,7 +141,7 @@ export const SAMPLES: readonly SampleDef[] = [
     slug: 'spiral',
     group: 'pages',
     title: 'Front page with a spiral',
-    lede: 'The three accents wound into one large spiral, with two clock hands cut out of it. The long hand comes round to the pointer.',
+    lede: 'The three accents wound into one large spiral, too big for the page.',
     source: 'local',
   },
   {
