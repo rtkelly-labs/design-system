@@ -238,6 +238,8 @@ export * from './lib/serviceGraph';
 export * from './components/ServiceMap';
 export * from './components/AlertList';
 export * from './components/IncidentTimeline';
+export * from './lib/pipeline';
+export * from './components/Pipeline';
 export * from './components/FreshnessIndicator';
 export * from './components/ResourceState';
 export * from './lib/ids';

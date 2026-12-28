@@ -56,6 +56,14 @@ describe('vercel.json', () => {
     expect(decides(ref)).toBe('skip');
   });
 
+  // With "Automatically expose System Environment Variables" off, Vercel leaves the
+  // branch name out. Reading that as "not on the list" canceled every production build.
+  // The creation gate above does not use the variable, so it still holds.
+  it('builds when Vercel does not say which branch it is', () => {
+    expect(decides('')).toBe('build');
+    expect(decides('', '')).toBe('build');
+  });
+
   it('builds any branch whose commit asks for it', () => {
     expect(decides('feat/x', 'docs: try this [storybook]')).toBe('build');
   });

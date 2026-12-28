@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { useState } from 'react';
+import { createRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DocsLayout } from './DocsLayout';
@@ -59,6 +59,7 @@ async function openDrawer() {
 describe('DocsLayout', () => {
   afterEach(() => {
     delete (window as { matchMedia?: unknown }).matchMedia;
+    delete (Element.prototype as { getAnimations?: unknown }).getAnimations;
   });
 
   it('opens the sidebar in a drawer that takes focus and hides the page behind (issue 309)', async () => {
@@ -152,6 +153,44 @@ describe('DocsLayout', () => {
     setWide(true);
     expect(onClose).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('moves the sidebar and focus from the drawer to the rail as the viewport widens', async () => {
+    const setWide = mockWidth(false);
+    const { container } = render(<Page />);
+    const { toggle, drawer } = await openDrawer();
+    await waitFor(() => expect(drawer.contains(document.activeElement)).toBe(true));
+
+    // jsdom has no transitions and focuses what CSS hides. These stand in for a
+    // drawer still sliding out, and for the button the header hides at `lg`.
+    Element.prototype.getAnimations = () => [{ finished: new Promise(() => {}) } as unknown as Animation];
+    (toggle as HTMLButtonElement).disabled = true;
+    setWide(true);
+    await act(async () => { await new Promise((resolve) => requestAnimationFrame(resolve)); });
+
+    expect(document.querySelectorAll('#start')).toHaveLength(1);
+    expect(document.activeElement).toBe(container.querySelector('aside'));
+  });
+
+  it('is not opened without a way to close it', () => {
+    // @ts-expect-error — the drawer holds focus, so opening it needs `onCloseSidebar`.
+    const stuck = <DocsLayout sidebar="Links" sidebarOpen>Content</DocsLayout>;
+    // @ts-expect-error — nor does a ref or an HTML attribute stand in for it.
+    const stuckWithProps = <DocsLayout ref={createRef<HTMLDivElement>()} id="docs" sidebar="Links" sidebarOpen>Content</DocsLayout>;
+    expect([stuck, stuckWithProps]).toHaveLength(2);
+  });
+
+  it('gives a caller its root, open or closed', () => {
+    mockWidth(false);
+    const ref = createRef<HTMLDivElement>();
+    const { container, rerender } = render(
+      <DocsLayout ref={ref} id="docs" sidebar="Links" sidebarOpen onCloseSidebar={() => {}}>Content</DocsLayout>,
+    );
+    expect(ref.current).toBe(container.querySelector('[data-slot="docs-layout"]'));
+    expect(ref.current?.id).toBe('docs');
+
+    rerender(<DocsLayout ref={ref} id="docs" sidebar="Links">Content</DocsLayout>);
+    expect(ref.current).toBe(container.querySelector('#docs'));
   });
 
   it('opens no drawer when already open at lg, and opens it once the viewport narrows', async () => {

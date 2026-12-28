@@ -1,4 +1,5 @@
-import { Fragment } from 'react';
+import { Fragment, forwardRef } from 'react';
+import type { HTMLAttributes } from 'react';
 import { DocsLink } from './DocsLinkProvider';
 import { cn } from '../../lib/recipe';
 
@@ -8,7 +9,7 @@ export interface Crumb {
   href?: string;
 }
 
-export interface BreadcrumbsProps {
+export interface BreadcrumbsProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'className'> {
   items: readonly Crumb[];
   /** Separator glyph between crumbs. */
   separator?: string;
@@ -22,11 +23,14 @@ export interface BreadcrumbsProps {
  * even when it carries an `href` — self-links read as navigation to assistive
  * tech but go nowhere.
  */
-export function Breadcrumbs({ items, separator = '/', className = '' }: BreadcrumbsProps) {
+export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(function Breadcrumbs(
+  { items, separator = '/', className = '', 'aria-label': ariaLabel = 'Breadcrumb', ...props },
+  ref,
+) {
   if (items.length === 0) return null;
 
   return (
-    <nav data-slot="breadcrumbs" className={cn('not-prose', className)} aria-label="Breadcrumb">
+    <nav ref={ref} {...props} data-slot="breadcrumbs" className={cn('not-prose', className)} aria-label={ariaLabel}>
       <ol className="docs-breadcrumbs-list">
         {items.map((crumb, index) => {
           const isLast = index === items.length - 1;
@@ -58,4 +62,4 @@ export function Breadcrumbs({ items, separator = '/', className = '' }: Breadcru
       </ol>
     </nav>
   );
-}
+});
