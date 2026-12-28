@@ -16,7 +16,7 @@ test('opening a window that is open raises it, minimised or not', () => {
 test('raising a window leaves its place in the list, which an iframe would load again for', () => {
   const raised = reduceWindows(three, { type: 'raise', id: 'a' });
   assert.deepEqual(raised.map((w) => w.id), ['a', 'b', 'c']);
-  assert.equal(writeOpen(raised), 'b.c.a');
+  assert.equal(frontWindow(raised)?.id, 'a');
 });
 
 test('no window is in front when every one is minimised', () => {
@@ -58,7 +58,39 @@ test('a window snaps to the edge it is let go at', () => {
 
 test('a link opens its windows from back to front, and skips what it does not know', () => {
   const known = ['a', 'b', 'c'];
-  assert.equal(writeOpen(readOpen('c.nope.a', known)!), 'c.a');
+  assert.deepEqual(readOpen('c.nope.a.c', known), openAll(['c', 'a']));
   assert.deepEqual(readOpen('', known), []);
   assert.equal(readOpen(null, known), null);
+});
+
+test('a link brings back what was open, where it was and how it was shown', () => {
+  let windows = reduceWindows(three, { type: 'place', id: 'a', rect: { x: -40, y: 12.4, width: 500.6, height: 300 } });
+  windows = reduceWindows(windows, { type: 'snap', id: 'b', snap: 'left' });
+  windows = reduceWindows(windows, { type: 'minimise', id: 'b' });
+  windows = reduceWindows(windows, { type: 'raise', id: 'a' });
+  const link = writeOpen(windows);
+  assert.equal(new URLSearchParams({ open: link }).toString(), `open=${link}`, 'nothing in it is escaped');
+  const back = readOpen(link, ['a', 'b', 'c'])!;
+  assert.equal(writeOpen(back), link);
+  assert.equal(frontWindow(back)?.id, 'a');
+  assert.deepEqual(back.find((w) => w.id === 'a')?.rect, { x: -40, y: 12, width: 501, height: 300 });
+  const b = back.find((w) => w.id === 'b');
+  assert.deepEqual([b?.snap, b?.minimised, b?.rect], ['left', true, three[1]!.rect]);
+});
+
+test('a link with a place that makes no sense opens the window anyway', () => {
+  const [opened] = openAll(['a']);
+  for (const link of ['a_', 'a_1_2', 'a_x_y_z_w', 'a_1e9_0_1_1', 'a_NaN_0_0_0']) assert.deepEqual(readOpen(link, ['a']), [opened], link);
+  assert.deepEqual(readOpen('a_0_-50_1_1', ['a'])![0]!.rect, { x: 0, y: 0, width: 96, height: 40 });
+  assert.deepEqual(readOpen('a_-99999_24_840_560', ['a'])![0]!.rect, { x: -744, y: 24, width: 840, height: 560 });
+});
+
+test('a link to many tiles keeps them as small as they were', () => {
+  const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'];
+  const tiled = reduceWindows(openAll(ids), { type: 'tile', area: { width: 1024, height: 600 } });
+  const back = readOpen(writeOpen(tiled), ids)!;
+  assert.deepEqual(back.map((w) => w.rect), tiled.map((w) => ({
+    x: Math.round(w.rect.x), y: Math.round(w.rect.y), width: Math.round(w.rect.width), height: Math.round(w.rect.height),
+  })));
+  assert.ok(back[0]!.rect.width < 360 && back[0]!.rect.height < 240);
 });
