@@ -1,0 +1,13 @@
+{
+  "pr": "704",
+  "head": "f68ede3d0c8371dca05300ed1ecb69458950fdeb",
+  "base": "c6f83b35003f63d5e56ddc17e27dd72cf8497a2a",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 298,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
