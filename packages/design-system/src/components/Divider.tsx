@@ -4,7 +4,7 @@ import type { Polarity } from '../theme/levels';
 import { cn } from '../lib/recipe';
 
 /**
- * How the rule is drawn. `rule` is a line: ruled on `midnight`, a pencil dash on `sketch`.
+ * How the rule is drawn. `rule` is a line: ruled on `slate`, a pencil dash on `sketch`.
  * `terminal` and `pencil` are the same two in characters, for a page that is about a terminal.
  */
 export type DividerVariant = 'rule' | 'terminal' | 'pencil';

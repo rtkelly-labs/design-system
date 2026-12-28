@@ -12,7 +12,7 @@ git histories rather than either docs site.
 > written rather than silently rewritten.
 >
 > - **The ladder is two rungs, not four.** #123 collapsed `midnight`/`dim`/`bright`/`white`
->   to `midnight` + `sketch`. Wherever the text says *four rungs*, or names `dim`, `bright`
+>   to `midnight` (now `slate`) + `sketch`. Wherever the text says *four rungs*, or names `dim`, `bright`
 >   or `white`, read it as the two-rung ladder; the argument it supports — that a vendored
 >   `dark:` utility is wrong on any rung that is not a light/dark flip — holds unchanged,
 >   and holds on `sketch`.

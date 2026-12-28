@@ -8,7 +8,7 @@
  * byte-compared.
  *
  * Plates are generated from the stories (see compendium.registry.tsx), each shown on the `sketch`
- * and `midnight` rungs inside scoped ThemeProviders. Several small plates share a sheet, packed by
+ * and `slate` rungs inside scoped ThemeProviders. Several small plates share a sheet, packed by
  * their declared heights (compendium.layout.ts); a big one keeps a sheet. Sheets are
  * `min-h-[297mm]`, so `ds-report --pdf --strict` fails a sheet that outgrows the paper. Every value is fixed; colours
  * are roles only.

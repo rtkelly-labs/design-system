@@ -56,7 +56,7 @@ const traceWaterfall = recipe({
 });
 
 /**
- * Bars are painted by outcome, never by service: on midnight a secondary
+ * Bars are painted by outcome, never by service: on slate a secondary
  * accent sits too close to the danger role, and an error has to read as one at
  * a glance. The service is in the row's title and in the details.
  */

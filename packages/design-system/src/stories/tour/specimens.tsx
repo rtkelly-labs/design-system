@@ -522,7 +522,7 @@ export function AnsiTarget() {
               ))}
             </div>
             <pre className="overflow-x-auto text-caption" style={{ color: scheme.chrome.foreground }}>
-              <span style={{ color: scheme.slots.green }}>ryan@midnight</span>
+              <span style={{ color: scheme.slots.green }}>ryan@slate</span>
               <span style={{ color: scheme.chrome.foreground }}>:</span>
               <span style={{ color: scheme.slots.blue }}>~/design-system</span>
               <span style={{ color: scheme.slots.cyan }}>$ </span>pnpm ansi:check{'\n'}
@@ -760,7 +760,7 @@ export function MotionSpecimen() {
  * is read from `MEDIA_DEFINITIONS.web` at render time, so the labels cannot
  * drift from the Medium.
  *
- * Midnight fills the quarter solid; sketch hatches it in pen over the square's
+ * Slate fills the quarter solid; sketch hatches it in pen over the square's
  * construction line, the variation ADR 0007 permits. The drawing is passed per
  * Level here because the specimen sets both Levels side by side; a component
  * takes it from the `sketch:` variant instead. Box, strokes and steps are
