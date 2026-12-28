@@ -1,12 +1,16 @@
-import type { ReactNode } from 'react';
+import { forwardRef } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 import { cn } from '../lib/recipe';
 
-export interface SectionContainerProps {
+export interface SectionContainerProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'className'> {
   children: ReactNode;
   className?: string;
 }
 
-export function SectionContainer({ children, className = '' }: SectionContainerProps) {
+export const SectionContainer = forwardRef<HTMLElement, SectionContainerProps>(function SectionContainer(
+  { children, className = '', ...props },
+  ref,
+) {
   return (
     /*
      * `cn()`, not a template. Appending the caller's `className` to a template
@@ -14,8 +18,13 @@ export function SectionContainer({ children, className = '' }: SectionContainerP
      * `max-w-3xl` against `max-w-7xl` by CSS source order, not by the order the
      * classes appear in the attribute. `cn()` merges, so the caller wins.
      */
-    <section data-slot="section-container" className={cn('mx-auto max-w-3xl px-4 sm:px-6 xl:max-w-5xl xl:px-0', className)}>
+    <section
+      ref={ref}
+      {...props}
+      data-slot="section-container"
+      className={cn('mx-auto max-w-3xl px-4 sm:px-6 xl:max-w-5xl xl:px-0', className)}
+    >
       {children}
     </section>
   );
-}
+});

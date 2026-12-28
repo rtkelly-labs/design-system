@@ -42,7 +42,7 @@ export interface TypeRoleDefinition {
   readonly size: Readonly<Record<TypeSet, TypeSize>>;
   /** The sets it is in capitals in. Capitals are signposts (DESIGN.md §1): a title, a status, and a group label where the page is worked in. */
   readonly capitals?: readonly TypeSet[];
-  /** Extra space between letters, in `em`, where it is in capitals. */
+  /** Extra space between letters, in `em`: where it is in capitals, or everywhere for a role that never is. Negative draws large figures together, as one number. */
   readonly tracking?: number;
   /** Figures of one width, so columns of numbers line up. */
   readonly figures?: true;
@@ -58,7 +58,7 @@ export const TYPE_ROLES: Readonly<Record<TypeRole, TypeRoleDefinition>> = {
   label: { use: 'The name of a field, control or figure', face: 'text', strength: 'strong', size: { page: [0.8125, 1.4], dense: [0.8125, 1.4] } },
   note: { use: 'Help, captions and messages beside something', face: 'text', strength: 'normal', size: { page: [0.8125, 1.4], dense: [0.8125, 1.4] } },
   data: { use: 'Table cells, times and counts that line up', face: 'text', strength: 'normal', figures: true, size: { page: [0.875, 1.4], dense: [0.8125, 1.4] } },
-  stat: { use: 'One large number', face: 'heading', strength: 'strong', figures: true, size: { page: [1.875, 1.2], dense: [1.5, 1.2] } },
+  stat: { use: 'One large number', face: 'heading', strength: 'strong', figures: true, tracking: -0.025, size: { page: [1.875, 1.2], dense: [1.5, 1.2] } },
   code: { use: 'Code, ids, paths and commands', face: 'code', strength: 'normal', size: { page: [0.875, 1.5], dense: [0.8125, 1.5] } },
   status: { use: 'A state, from a fixed list', face: 'text', strength: 'strong', capitals: TYPE_SETS, tracking: 0.06, size: { page: [0.8125, 1.3], dense: [0.8125, 1.3] } },
   group: { use: 'The name of the set of controls or links under it', face: 'text', strength: 'strong', capitals: ['dense'], tracking: 0.06, size: { page: [0.8125, 1.3], dense: [0.8125, 1.3] } },

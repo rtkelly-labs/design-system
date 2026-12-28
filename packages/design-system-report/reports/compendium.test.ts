@@ -151,6 +151,20 @@ describe('compendium coverage', () => {
     }
   });
 
+  it('a comparison is a table to a screen reader: every cell has a named row and a named column', () => {
+    const tables = PLATES.flatMap((p) => p.states)
+      .map((s) => renderToStaticMarkup(s.render() as never))
+      .filter((html) => html.includes('role="table"'));
+    expect(tables).toHaveLength(COMPARISONS.length);
+    for (const html of tables) {
+      const count = (role: string) => html.split(`role="${role}"`).length - 1;
+      expect(count('row')).toBe(count('rowheader') + 1);
+      // The corner above the row names is the one cell without either.
+      expect(count('cell')).toBe(count('rowheader') * count('columnheader') + 1);
+      expect(html).not.toMatch(/role="(?:row|column)header"[^>]*><\//);
+    }
+  });
+
   it('a state left out as undrawn is carried by the markup and by nothing else', () => {
     for (const c of COMPARISONS) {
       const resting = renderToStaticMarkup(c.cells[0]!.node as never);

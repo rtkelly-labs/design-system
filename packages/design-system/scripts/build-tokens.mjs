@@ -428,7 +428,7 @@ function mediumTheme(medium) {
 }
 
 const roleCase = (role, set) => (role.capitals?.includes(set) ? 'uppercase' : 'none');
-const roleTracking = (role, set) => (role.tracking && role.capitals?.includes(set) ? `${role.tracking}em` : 'normal');
+const roleTracking = (role, set) => (role.tracking && (!role.capitals || role.capitals.includes(set)) ? `${role.tracking}em` : 'normal');
 
 /** The sizes of each set (ADR 0017), and the capitals of a role that has them in one set only. `page` is also what a role falls back to with no set declared. */
 function typeSets() {

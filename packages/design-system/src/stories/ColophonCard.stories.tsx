@@ -13,7 +13,7 @@ type Story = StoryObj<typeof ColophonCard>;
 export const Default: Story = {
   args: {
     authorName: 'Ryan Kelly',
-    authorRole: 'STAFF ENGINEER // DISTRIBUTED SYSTEMS & TOOLING',
+    authorRole: 'Staff engineer, distributed systems and tooling',
     bio: 'I build high-throughput data engines, compiler extensions, and developer tooling. Author of Parquet.SourceGenerator, Parquet.TypeProvider, and Resultful.',
     sectionMarker: '§',
     links: [

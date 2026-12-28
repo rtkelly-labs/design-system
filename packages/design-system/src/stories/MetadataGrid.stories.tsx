@@ -12,10 +12,10 @@ type Story = StoryObj<typeof MetadataGrid>;
 
 export const Default: Story = {
   args: {
-    published: 'SEPTEMBER 16, 2026',
-    readTime: '14 MIN READ',
+    published: '16 September 2026',
+    readTime: '14 min read',
     series: {
-      name: 'Distributed systems // Mini-Kafka',
+      name: 'Distributed systems: a small log',
       part: 2,
       totalParts: 4,
       href: '#',
@@ -26,8 +26,8 @@ export const Default: Story = {
 
 export const Standalone: Story = {
   args: {
-    published: 'AUGUST 11, 2026',
-    readTime: '6 MIN READ',
+    published: '11 August 2026',
+    readTime: '6 min read',
     tags: ['css', 'design-systems'],
   },
 };
@@ -35,10 +35,10 @@ export const Standalone: Story = {
 export const CustomColumns: Story = {
   args: {
     items: [
-      { label: 'Classification', value: 'INTERNAL // SPEC' },
-      { label: 'Target', value: 'PRODUCTION CLUSTER' },
-      { label: 'Operator', value: 'SYSTEMS ARCHITECTURE' },
-      { label: 'Status', value: 'ACTIVE RUNTIME', href: '#' },
+      { label: 'Classification', value: 'Internal specification' },
+      { label: 'Target', value: 'Production cluster' },
+      { label: 'Operator', value: 'Systems architecture' },
+      { label: 'Status', value: 'Active', href: '#' },
     ],
   },
 };

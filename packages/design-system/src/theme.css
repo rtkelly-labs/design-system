@@ -507,7 +507,7 @@
   font-size: var(--ds-role-stat-size, 1.875rem);
   line-height: var(--ds-role-stat-leading, 1.2);
   font-weight: var(--ds-role-stat-strength, var(--ds-weight-bold));
-  letter-spacing: var(--ds-role-stat-tracking, normal);
+  letter-spacing: var(--ds-role-stat-tracking, -0.025em);
   word-spacing: var(--ds-role-stat-word, var(--ds-word-text)) !important;
   text-transform: var(--ds-role-stat-case, none);
   font-variant-numeric: var(--ds-role-stat-figures, tabular-nums);
