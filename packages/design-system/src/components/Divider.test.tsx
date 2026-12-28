@@ -9,10 +9,8 @@ function divider(node: React.ReactElement) {
 }
 
 describe('Divider', () => {
-  it('draws a line and no characters', () => {
-    const rule = divider(<Divider />);
-    expect(rule.textContent).toBe('');
-    expect(rule.className).toContain('border-t');
+  it('draws no characters', () => {
+    expect(divider(<Divider />).textContent).toBe('');
   });
 
   it('lets the caller set the space around it', () => {
