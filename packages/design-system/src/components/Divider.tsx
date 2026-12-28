@@ -77,7 +77,7 @@ export const Divider = forwardRef<HTMLDivElement, DividerProps>(function Divider
         ref={ref}
         {...props}
         data-slot="divider"
-        className={cn('my-6 border-t border-edge-default sketch:border-dashed', className)}
+        className={cn('my-6 border-t border-edge-subtle sketch:border-dashed', className)}
         aria-hidden="true"
       />
     );
