@@ -15,7 +15,7 @@ export default function ExamplesIndex() {
     <SiteChrome>
       <div className="mx-auto max-w-6xl px-4 pt-10 pb-16 md:px-6">
         <PageIntro
-          eyebrow="EXAMPLES"
+          eyebrow="Examples"
           title="Whole pages, from the box"
           lede="Each example is a composition the package exports, rendered full-page with its own sample data. Switch the level from the bar at the top of any of them."
         />
