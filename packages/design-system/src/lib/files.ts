@@ -5,7 +5,10 @@
 
 /** What a file area takes. */
 export interface FileRules {
-  /** The types it takes, written as a file input writes them: `.csv, image/*`. All of them when unset. */
+  /**
+   * The types it takes, written as a file input writes them: `.csv, image/*`. All of them when unset.
+   * Name extensions, or both: a type is what the reader's system says it is, and Windows can call a `.csv` an Excel file.
+   */
   accept?: string;
   /** The most one file can weigh, in bytes. */
   maxBytes?: number;
