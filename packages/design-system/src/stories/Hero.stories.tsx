@@ -32,10 +32,10 @@ export const Default: Story = {
     subtitle: 'A contrast-checked palette, two levels and every export, from one source file.',
     actions: (
       <>
-        <Button href="/signup" variant="tertiary" bracketed size="lg">
+        <Button href="/signup" variant="tertiary" size="lg">
           Start free
         </Button>
-        <Button href="/features" variant="inverse" bracketed size="lg">
+        <Button href="/features" variant="inverse" size="lg">
           Tour
         </Button>
       </>
@@ -56,7 +56,7 @@ export const WithMedia: Story = {
     title: 'A design system',
     subtitle: 'Tokens, components and the gates that hold them.',
     actions: (
-      <Button href="/docs" variant="primary" bracketed>
+      <Button href="/docs" variant="primary">
         Read the docs
       </Button>
     ),

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { createRef } from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CodeBlock } from './CodeBlock';
 import { CodeTab, CodeTabs } from './CodeTabs';
 import { resetCodeTabGroups } from './codeTabsStore';
@@ -170,5 +171,24 @@ describe('CodeTabs', () => {
     const bars = container.querySelectorAll('.docs-codeblock-bar');
     expect(bars).toHaveLength(1);
     expect(bars[0]?.textContent).toBe('config.tsts');
+  });
+
+  it('still switches tabs and keeps its accent with the root props a caller adds', () => {
+    const ref = createRef<HTMLDivElement>();
+    const onClick = vi.fn();
+    render(
+      <CodeTabs ref={ref} id="install" style={{ maxWidth: 400 }} onClick={onClick}>
+        <CodeTab label="pnpm">pnpm add x</CodeTab>
+        <CodeTab label="npm">npm install x</CodeTab>
+      </CodeTabs>,
+    );
+    expect(ref.current?.id).toBe('install');
+    expect(ref.current?.style.maxWidth).toBe('400px');
+    expect(ref.current?.style.getPropertyValue('--tabs-accent')).not.toBe('');
+
+    fireEvent.click(screen.getByRole('tab', { name: 'npm' }));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(selectedTab(screen.getByRole('tablist'))?.textContent).toBe('npm');
   });
 });
