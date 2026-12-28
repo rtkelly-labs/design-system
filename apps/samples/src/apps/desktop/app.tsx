@@ -74,10 +74,15 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
     focus(next ? titleId(next.id) : iconId(id));
   };
   const measure = () => ({ width: area.current!.clientWidth, height: area.current!.clientHeight });
-  const tile = () => send({ type: 'tile', area: measure() });
+  /** The overview shows the windows as they were placed when it was opened, so it goes first. */
+  const arrange = (action: WindowAction) => {
+    setSpread(null);
+    send(action);
+  };
+  const tile = () => arrange({ type: 'tile', area: measure() });
   const toggleSpread = () => setSpread(spread ? null : spreadOut(windows, measure(), !matchMedia('(min-width: 48rem)').matches));
   const snapItem = (label: string, snap: Snap | null) => (
-    <MenuItem disabled={!front} onClick={() => front && send({ type: 'snap', id: front.id, snap })}>{label}</MenuItem>
+    <MenuItem disabled={!front} onClick={() => front && arrange({ type: 'snap', id: front.id, snap })}>{label}</MenuItem>
   );
 
   return (
