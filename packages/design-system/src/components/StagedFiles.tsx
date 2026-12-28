@@ -25,7 +25,7 @@ export interface StagedFile {
 export interface StagedFilesProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'> {
   /** What the files are for: "Files to send". The list's accessible name. */
   label: string;
-  /** The files, in the order they were given. With none, nothing is drawn. */
+  /** The files, in the order they were given. With none, nothing is drawn, so move focus when the last is removed: to the `FileDrop`, say. */
   files: readonly StagedFile[];
   /** Called to take one out, or to stop it while it is being sent. Without it there is no button. */
   onRemove?: (id: string) => void;

@@ -5,6 +5,7 @@ import { Check, Copy as CopyIcon, X } from 'lucide-react';
 import { Button, Drawer, EmptyState, FileDrop, InlineAction, Stack, StagedFiles, Tabs, TabsList, TabsPanel, TabsTab, useCopyToClipboard } from '@rtkelly-labs/design-system';
 import type { Copy } from './copies';
 import type { Place } from './trail';
+import { aboutFolders } from '../../samples/files';
 import { waiting } from './tray';
 import type { TrayAction, TrayFile } from './tray';
 
@@ -20,6 +21,9 @@ export interface Taker extends Takes {
   name: string;
 }
 
+/** More than three lines of a drawer hold. The rest is copied and not drawn. */
+const SEEN = 500;
+
 export type ClipboardTab = 'copied' | 'files';
 
 export interface ClipboardProps {
@@ -33,7 +37,10 @@ export interface ClipboardProps {
   nameOf: (place: Place) => string;
   onOpen: (place: Place) => void;
   tray: readonly TrayFile[];
+  /** Folders that were just dropped and not taken. */
+  folders: readonly string[];
   takers: readonly Taker[];
+  onAdd: (files: File[]) => void;
   onAction: (action: TrayAction) => void;
   onSend: (to: Taker) => void;
 }
@@ -43,11 +50,12 @@ export interface ClipboardProps {
  * files, which wait here so that they can be gathered from more than one place
  * and the app found afterwards.
  */
-export function Clipboard({ tab, onTab, copies, onCopy, onDrop, nameOf, onOpen, tray, takers, onAction, onSend }: ClipboardProps) {
+export function Clipboard({ tab, onTab, copies, onCopy, onDrop, nameOf, onOpen, tray, folders, takers, onAdd, onAction, onSend }: ClipboardProps) {
   // Kept while the drawer closes, so that it does not change as it goes.
   const [last, setLast] = useState<ClipboardTab>('copied');
   if (tab && tab !== last) setLast(tab);
   const shown = tab ?? last;
+  const field = useRef<HTMLInputElement>(null);
   const ready = waiting(tray).length;
   return (
     <Drawer
@@ -76,8 +84,12 @@ export function Clipboard({ tab, onTab, copies, onCopy, onDrop, nameOf, onOpen, 
         </TabsPanel>
         <TabsPanel value="files" className="pt-4">
           <Stack>
-            <FileDrop label="Add files" helperText="Or drop them anywhere on the desktop." multiple onFiles={(files) => onAction({ type: 'add', files })} />
-            <StagedFiles label="Files" files={tray} onRemove={(id) => onAction({ type: 'remove', id })} />
+            <FileDrop ref={field} label="Add files" helperText="Or drop them anywhere on the desktop." error={aboutFolders(folders)} multiple onFiles={(files) => onAdd(files)} />
+            <StagedFiles label="Files" files={tray} onRemove={(id) => {
+              // The list goes with its last file, and the button that was pressed with it.
+              if (tray.length === 1) field.current?.focus();
+              onAction({ type: 'remove', id });
+            }} />
           </Stack>
         </TabsPanel>
       </Tabs>
@@ -95,7 +107,7 @@ function Copies({ copies, onCopy, onDrop, nameOf, onOpen }: Pick<ClipboardProps,
         {copies.map((one) => (
           <li key={one.text} className="flex items-start gap-2 border-2 border-edge-default bg-surface-raised p-3">
             <div className="min-w-0 flex-1">
-              <p className="m-0 line-clamp-3 font-mono text-sm break-words whitespace-pre-wrap">{one.text}</p>
+              <p className="m-0 line-clamp-3 font-mono text-sm break-words whitespace-pre-wrap">{one.text.slice(0, SEEN)}</p>
               <p className="m-0 mt-1 text-sm"><InlineAction onClick={() => onOpen(one.from)}>From {nameOf(one.from)}</InlineAction></p>
             </div>
             <Button

@@ -307,9 +307,11 @@ export default function InboxApp() {
     const issue = issues.find((one) => one.id === id);
     if (!issue) return;
     // Whatever it was filtered to may not have it.
-    clearFilters();
-    setCursor(id);
-    openIssue(issue);
+    flushSync(() => {
+      clearFilters();
+      setCursor(id);
+      openIssue(issue);
+    });
     const row = document.getElementById(`inbox-row-${id}`);
     if (row) reveal(row);
   });
@@ -648,6 +650,7 @@ function IssueDetail({
   onArchive: () => void;
   onPatch: (c: Partial<Pick<Issue, 'status' | 'priority'>>) => void;
 }) {
+  const field = useRef<HTMLInputElement>(null);
   const card = TASKS.find((task) => task.issue === issue.id);
   return (
     <div className="flex flex-col gap-3 p-4">
@@ -698,8 +701,12 @@ function IssueDetail({
           </dl>
           <p className="mt-3 font-sans text-sm leading-relaxed text-content-secondary">{issue.body}</p>
           <div className="mt-4 grid gap-3">
-            <FileDrop label="Attachments" multiple onFiles={onAttach} />
-            <StagedFiles id={ATTACHED} label={`Attached to ${issue.id}`} files={attached} onRemove={onDetach} />
+            <FileDrop ref={field} label="Attachments" multiple onFiles={onAttach} />
+            <StagedFiles id={ATTACHED} label={`Attached to ${issue.id}`} files={attached} onRemove={(id) => {
+              // The list goes with its last file, and the button that was pressed with it.
+              if (attached.length === 1) field.current?.focus();
+              onDetach(id);
+            }} />
           </div>
         </TabsPanel>
         <TabsPanel value="activity">
