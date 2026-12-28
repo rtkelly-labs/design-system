@@ -102,30 +102,44 @@ describe('layoutCommitGraph', () => {
     }
   });
 
-  /** Large enough that searching the list, or every lane there has been, again for each commit goes over the limit. */
-  const long = Array.from({ length: 100_000 }, (_, at): CommitGraphInput => ({ id: `${at}`, parents: [`${at + 1}`] }));
-  const timed = (history: CommitGraphInput[]) => {
-    const started = performance.now();
-    const layout = layoutCommitGraph(history);
-    return { layout, took: performance.now() - started };
+  /** `size` commits in one line, newest first. */
+  const chain = (size: number) => Array.from({ length: size }, (_, at): CommitGraphInput => ({ id: `${at}`, parents: [`${at + 1}`] }));
+  /**
+   * The quickest of three runs of each history, a run of each in turn. The tests below compare these
+   * with each other and not with a number of milliseconds, which a busy machine would go over.
+   */
+  const quickest = (...histories: CommitGraphInput[][]) => {
+    const best = histories.map(() => Infinity);
+    for (let run = 0; run < 3; run += 1) {
+      histories.forEach((history, index) => {
+        const started = performance.now();
+        layoutCommitGraph(history);
+        best[index] = Math.min(best[index]!, performance.now() - started);
+      });
+    }
+    return best;
   };
 
   it.each([
-    ['newest first', long],
-    ['oldest first', [...long].reverse()],
-    ['every other commit first', [...long.filter((_, at) => at % 2), ...long.filter((_, at) => at % 2 === 0)]],
-  ])('lays out a long history quickly: %s', (_, history) => {
-    const { layout, took } = timed(history);
+    ['newest first', (history: CommitGraphInput[]) => history],
+    ['oldest first', (history: CommitGraphInput[]) => [...history].reverse()],
+    ['every other commit first', (history: CommitGraphInput[]) => [...history.filter((_, at) => at % 2), ...history.filter((_, at) => at % 2 === 0)]],
+  ])('takes time in proportion to the history: %s', (_, arrange) => {
+    const layout = layoutCommitGraph(arrange(chain(4000)));
     expect(layout.lanes).toBe(1);
     expect(layout.rows[0]!.commit.id).toBe('0');
-    expect(took).toBeLessThan(2000);
+    const [short, long] = quickest(arrange(chain(4000)), arrange(chain(40_000)));
+    // Ten times the commits is about ten times the work. Searching the list again for each commit makes it nearer a hundred.
+    expect(long! / short!).toBeLessThan(30);
   });
 
   it('is not slowed down by a wide merge once its lanes have closed', () => {
     const roots = Array.from({ length: 1500 }, (_, at): CommitGraphInput => ({ id: `root ${at}` }));
-    const { layout, took } = timed([{ id: 'merge', parents: roots.map((root) => root.id) }, ...roots, ...long]);
-    expect(layout.lanes).toBe(1500);
-    expect(took).toBeLessThan(2000);
+    const wide = [{ id: 'merge', parents: roots.map((root) => root.id) }, ...roots];
+    expect(layoutCommitGraph(wide).lanes).toBe(1500);
+    const [merge, rest, both] = quickest(wide, chain(40_000), [...wide, ...chain(40_000)]);
+    // One after the other costs what each costs alone. Searching the closed lanes at every row costs several times that.
+    expect(both! / (merge! + rest!)).toBeLessThan(3);
   });
 });
 
