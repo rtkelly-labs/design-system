@@ -11,12 +11,15 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
-**Five controls are new.** Nothing to do. They are first versions, and nothing outside this repository has used them yet: tell us what does not fit.
+**Six controls are new.** Nothing to do. They are first versions, and nothing outside this repository has used them yet: tell us what does not fit.
 - `Combobox`: one of a long list, found by typing. It takes the `options` `Select` does.
 - `DatePicker`: a day, typed in the browser's own date field or picked from a calendar. The value is `YYYY-MM-DD` text. `min`, `max` and `isDateDisabled` rule days out.
 - `Slider`, and `RangeSlider` with two ends. `onValueCommit` is for work too slow to do on every step.
+- `CommandPalette`: `commands`, grouped and found by typing. It binds no key, so open it from your own `⌘K` handler and from a button.
 - `Accordion` and `AccordionItem`: sections that open and close. Closed text stays in the page, where the browser can find it.
 - `TreeView`: nested `items`, opened a branch at a time, with one that can be chosen.
+
+**`Modal` takes `initialFocus`.** A ref to the element to focus as it opens, such as a search field. Without it, focus goes where it did. Nothing to do.
 
 **`Select` shows the highlighted option in forced colours.** In Windows high contrast nothing said which option the arrows were on. Nothing to do.
 

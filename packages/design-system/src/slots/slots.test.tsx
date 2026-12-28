@@ -38,6 +38,7 @@ const OPAQUE: Record<string, string> = {
   MenuRadioGroup: PORTAL,
   MenuRadioItem: PORTAL,
   MenuSeparator: PORTAL,
+  CommandPalette: PORTAL,
   ShellPanel: 'Adds itself to the index in an effect and draws through a portal into it: a static render runs neither.',
 };
 

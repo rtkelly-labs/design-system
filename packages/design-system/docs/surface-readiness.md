@@ -57,7 +57,7 @@ consumer sees it without reading this file.
 | `SaaS/*` | `experimental` | ~20–25%, "screenshots of one specific product" |
 | `Showcase/*` | `experimental` | a sandbox, not a component |
 
-Thirty-three entries depart from their group, all tagged `preview` rather than `stable` for the same
+Thirty-four entries depart from their group, all tagged `preview` rather than `stable` for the same
 reason. Each is gated end to end like everything else in the group, but no consumer depends on
 it yet, so its API has not met a caller. `stable` claims a shape has survived use, and these
 have survived a story. Retag each one when something depends on it.
@@ -78,8 +78,8 @@ have survived a story. Retag each one when something depends on it.
   `KeyedDiff`. Their callers are the review pages in this repository; no PR-review tool renders
   them yet.
 - The controls built for the readiness audit rather than for a caller: under
-  `Components/Actions & Forms`, `Slider`, `Combobox` and `DatePicker`;
-  `Components/Content/Accordion`; and `Components/Data/TreeView`.
+  `Components/Actions & Forms`, `Slider`, `Combobox` and `DatePicker`; `Components/Content/Accordion`;
+  `Components/Data/TreeView`; and `Components/Overlays/CommandPalette`.
 
 The vocabulary is Storybook's own feature lifecycle — `stable`, `experimental`, `preview`,
 `deprecated` — rather than a second one to maintain. A group cannot be added to the sidebar
