@@ -1,0 +1,17 @@
+{
+  "pr": "708",
+  "head": "8bcdec191033bc993a56b5b7977247546777128d",
+  "base": "016c6cdcfe654ea36e6aeba5876a717536ad5b15",
+  "baseRef": "claude/fervent-meitner-kelrex-2-readiness",
+  "status": "rendered",
+  "total": 301,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "themeswitcher-default",
+    "themeswitcher-in-a-header",
+    "themeswitcher-own-trigger"
+  ],
+  "unavailable": [],
+  "failures": []
+}
