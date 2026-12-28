@@ -1,12 +1,9 @@
 import type { ReactNode, HTMLAttributes } from 'react';
-import { BracketText } from './BracketText';
 import { cn } from '../lib/recipe';
 
 export interface PageTitleProps extends HTMLAttributes<HTMLHeadingElement> {
   children: ReactNode;
   subtitle?: string;
-  /** Set the title in `[ ]`. Off by default: it is a terminal's mark, for a page about one. */
-  bracketed?: boolean;
   /**
    * Draw the title in its double-ruled box. `true` by default. Set `false` where something else
    * on the page is the heavy object — a hero whose demo leads, for instance — so the title does
@@ -19,7 +16,6 @@ export interface PageTitleProps extends HTMLAttributes<HTMLHeadingElement> {
 export function PageTitle({
   children,
   subtitle,
-  bracketed = false,
   framed = true,
   className = '',
   ...props
@@ -32,7 +28,7 @@ export function PageTitle({
   return (
     <div data-slot="page-title" className="mb-8">
       <h1 className={cn(baseClasses, className)} {...props}>
-        {bracketed ? <BracketText>{children}</BracketText> : children}
+        {children}
       </h1>
       {subtitle && (
         <p className="mt-2 font-sans text-sm text-accent-primary">

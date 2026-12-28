@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Calendar, Clock, User, Tag as TagIcon } from 'lucide-react';
+import { CalendarIcon, ClockIcon, PersonIcon, TagIcon } from '../../icons';
 import { PageTitle } from '../PageTitle';
 import { Card } from '../Card';
 import { Badge } from '../Badge';
@@ -120,18 +120,18 @@ export const BlogPost: React.FC<BlogPostProps> = ({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <User size={15} />
+            <PersonIcon size="sm" />
             <span>{author.name}</span>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <Calendar size={15} />
+            <CalendarIcon size="sm" />
             <span>{date}</span>
           </div>
 
           {readingTime && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-              <Clock size={15} />
+              <ClockIcon size="sm" />
               <span>{readingTime}</span>
             </div>
           )}

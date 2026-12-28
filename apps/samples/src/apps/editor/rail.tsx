@@ -1,8 +1,7 @@
 'use client';
 
-import { CircleAlert, Files, GitCompare, SquareTerminal } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
-import { cn } from '@rtkelly-labs/design-system';
+import { DiffIcon, ErrorIcon, FileIcon, TerminalIcon, cn } from '@rtkelly-labs/design-system';
+import type { Icon as IconType } from '@rtkelly-labs/design-system';
 import type { PanelView } from './panel';
 import type { Side } from './sidebar';
 
@@ -13,7 +12,7 @@ const RAIL = 'relative flex size-14 cursor-pointer items-center justify-center b
 
 function RailButton({ label, icon: Icon, open, count = 0, onClick, className }: {
   label: string;
-  icon: LucideIcon;
+  icon: IconType;
   open: boolean;
   count?: number;
   onClick: () => void;
@@ -22,7 +21,7 @@ function RailButton({ label, icon: Icon, open, count = 0, onClick, className }: 
   return (
     <button type="button" title={label} aria-expanded={open} onClick={onClick} className={cn(RAIL, className)}>
       <span className="relative">
-        <Icon aria-hidden="true" className="size-6 max-sm:size-5" strokeWidth={1.75} />
+        <Icon size="lg" className="max-sm:size-5" />
         {count > 0 && (
           <span aria-hidden="true" className="absolute -right-2.5 -bottom-2 min-w-4 bg-accent-primary px-1 text-center text-xs leading-4 font-semibold text-content-inverse tabular-nums">{count}</span>
         )}
@@ -48,10 +47,10 @@ export interface RailProps {
 export function Rail({ side, onSide, panel, onPanel, changed, problems }: RailProps) {
   return (
     <nav aria-label="Editor" className="flex shrink-0 border-edge-subtle bg-surface-sunken max-sm:order-last max-sm:h-14 max-sm:border-t sm:w-14 sm:flex-col sm:border-r print:hidden">
-      <RailButton label="Files" icon={Files} open={side === 'files'} onClick={() => onSide('files')} />
-      <RailButton label="Changes" icon={GitCompare} open={side === 'changes'} count={changed} onClick={() => onSide('changes')} />
-      <RailButton label="Problems" icon={CircleAlert} open={panel === 'problems'} count={problems} onClick={() => onPanel('problems')} className="sm:mt-auto" />
-      <RailButton label="Terminal" icon={SquareTerminal} open={panel === 'terminal'} onClick={() => onPanel('terminal')} />
+      <RailButton label="Files" icon={FileIcon} open={side === 'files'} onClick={() => onSide('files')} />
+      <RailButton label="Changes" icon={DiffIcon} open={side === 'changes'} count={changed} onClick={() => onSide('changes')} />
+      <RailButton label="Problems" icon={ErrorIcon} open={panel === 'problems'} count={problems} onClick={() => onPanel('problems')} className="sm:mt-auto" />
+      <RailButton label="Terminal" icon={TerminalIcon} open={panel === 'terminal'} onClick={() => onPanel('terminal')} />
     </nav>
   );
 }
