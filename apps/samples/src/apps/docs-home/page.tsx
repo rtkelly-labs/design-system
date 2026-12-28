@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn, MobileNav, SiteHeader, SiteNav, SiteNavItem } from '@rtkelly-labs/design-system';
 import { SAMPLES } from '@/samples/registry';
+import { Title } from '../Title';
 import { ComponentIndex } from './ComponentIndex';
 import { Swell } from './Swell';
 import { GUIDES, PLACES } from './ways';
@@ -35,7 +36,7 @@ const WHOLE = SAMPLES.filter(({ slug }) =>
  * The front page of the documentation. Colour is place: each of the three has one accent, which the
  * reader meets in the squares and then follows down the page.
  */
-export default function DocsHomePage() {
+export default function DocsHomePage({ title }: { title?: string }) {
   const [docs, components, examples] = PLACES;
   return (
     <div className="bg-surface-base text-content-primary">
@@ -51,7 +52,7 @@ export default function DocsHomePage() {
           {/* As tall as the window leaves room for, and always a whole number of cells both ways, so that no square is cut. */}
           <div className="relative [--cell:calc(100cqw/6)] sm:h-[max(7*var(--cell),round(down,min(100svh-5.75rem,9*var(--cell)),var(--cell)))] sm:[--cell:calc(100cqw/max(14,round(tan(atan2(100cqw,max(92px,(100svh-5.75rem)/7))),1)))]">
             <div className="pointer-events-none relative z-10 px-4 pt-10 pb-8 sm:w-[calc(5*var(--cell))] sm:px-8 sm:pt-[calc(0.4*var(--cell))] sm:pr-0 sm:pb-0 lg:pl-14">
-              <h1 className="m-0 font-display text-[calc(1.4*var(--cell))] leading-[0.92] font-bold tracking-[-0.02em] uppercase sm:text-[calc(1.15*var(--cell))]">Design<br />System</h1>
+              <Title className="[--tall:66cqw] sm:w-[calc(100%-0.25*var(--cell))] sm:[--tall:58cqw]">{title}</Title>
               <p className="mt-5 mb-0 text-xl leading-snug text-balance sm:mt-[calc(0.25*var(--cell))] sm:text-[max(1rem,0.215*var(--cell))]">React components for slate and for paper</p>
             </div>
             <Swell className="relative h-[calc(9*var(--cell))] sm:absolute sm:inset-0 sm:h-auto" />

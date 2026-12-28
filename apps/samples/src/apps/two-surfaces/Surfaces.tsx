@@ -64,11 +64,15 @@ export function Surfaces({ children }: { children: (copy: boolean) => ReactNode 
     };
     const sized = new ResizeObserver(lay);
     sized.observe(box);
+    // Another title takes another space.
+    const said = new MutationObserver(lay);
+    said.observe(box.querySelector('[data-words]')!, { characterData: true, childList: true, subtree: true });
     // The words are measured, so they are measured in their own typeface.
     void document.fonts.ready.then(lay);
     return () => {
       live = false;
       sized.disconnect();
+      said.disconnect();
     };
   }, []);
 

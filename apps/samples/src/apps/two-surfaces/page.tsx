@@ -16,6 +16,7 @@ import {
 } from '@rtkelly-labs/design-system';
 import type { ThemeLevel } from '@rtkelly-labs/design-system';
 import { SAMPLES } from '@/samples/registry';
+import { Title } from '../Title';
 import { Surfaces } from './Surfaces';
 
 const DOCS = '/docs-home/';
@@ -34,14 +35,11 @@ const NAV = (
 const TWIN = 'outline-offset-3 outline-accent-primary group-has-[[data-words]_a:focus-visible]/surfaces:outline-3';
 
 /** The words of the first screen, set once on each surface. */
-function Opening({ copy }: { copy: boolean }) {
-  const Title = copy ? 'p' : 'h1';
+function Opening({ copy, title }: { copy: boolean; title?: string }) {
   const tabIndex = copy ? -1 : undefined;
   return (
     <>
-      <Title data-clear="" className="m-0 max-w-[9.2em] font-display text-[clamp(2.75rem,8.6vw,8rem)] leading-[0.92] font-bold tracking-[-0.02em] uppercase">
-        Design<br />System
-      </Title>
+      <Title as={copy ? 'p' : 'h1'} clear className="[--tall:44vw] sm:w-[52vw] sm:[--tall:30vw] lg:w-[min(34vw,48rem)] lg:[--tall:min(18vw,24rem)]">{title}</Title>
       <p className="mt-5 mb-0 max-w-[26em] text-lg leading-snug sm:text-xl">
         <span data-clear="">React components for slate and for paper</span>
       </p>
@@ -124,7 +122,7 @@ const WHOLE = ['inbox', 'editor', 'calendar', 'observability', 'pull-request', '
  * The design system's own front page. It opens on the idea the system is named for, its two
  * surfaces, and the reader moves the line between them.
  */
-export default function TwoSurfacesPage() {
+export default function TwoSurfacesPage({ title }: { title?: string }) {
   return (
     <div className="bg-surface-base text-content-primary">
       <SiteHeader
@@ -135,7 +133,7 @@ export default function TwoSurfacesPage() {
         className="border-b-2 bg-surface-base [&>[data-slot=site-header-bar]]:max-w-none sm:[&>[data-slot=site-header-bar]]:px-8 lg:[&>[data-slot=site-header-bar]]:px-14"
       />
       <main id="main-content">
-        <Surfaces>{(copy) => <Opening copy={copy} />}</Surfaces>
+        <Surfaces>{(copy) => <Opening copy={copy} title={title} />}</Surfaces>
 
         <section aria-labelledby="twice">
           <div className={`${WIDTH} py-14 lg:py-20`}>

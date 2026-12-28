@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Button, cn, CodeBlock, MobileNav, SiteHeader, SiteNav, SiteNavItem } from '@rtkelly-labs/design-system';
 import { SAMPLES } from '@/samples/registry';
+import { Title } from '../Title';
 import { Cube, CubeMark, SIDES } from './Cube';
 import { Parts } from './Parts';
 import { WORKS } from './Works';
@@ -33,7 +34,7 @@ function Side({ side, title, children }: { side: number; title: string; children
 }
 
 /** A front page with exactly three ways in, and one object that holds all of them. */
-export default function ThreeSidesPage() {
+export default function ThreeSidesPage({ title }: { title?: string }) {
   return (
     <div className="overflow-x-clip bg-surface-base text-content-primary">
       <SiteHeader
@@ -46,7 +47,7 @@ export default function ThreeSidesPage() {
       <main id="main-content">
         <div className="relative overflow-hidden lg:flex lg:min-h-[clamp(34rem,min(calc(100svh-5.75rem),55vw),64rem)]">
           <div className="pointer-events-none relative z-10 flex flex-col items-start gap-8 px-4 pt-10 sm:px-8 lg:grow lg:justify-between lg:px-14 lg:py-12">
-            <h1 className="m-0 font-display text-[clamp(3.5rem,9vw,15rem)] leading-[0.92] font-bold tracking-[-0.02em] uppercase">Design<br />System</h1>
+            <Title className="w-full [--tall:64vw] lg:w-[33vw] lg:[--tall:max(12rem,min(31vw,100svh-20rem))]">{title}</Title>
             <div className="pointer-events-auto">
               <p className="mt-0 mb-5 text-xl leading-snug text-balance lg:max-xl:max-w-60">React components for slate and for paper</p>
               <Button href="#docs" variant="primary" weight="strong" size="lg">Get started</Button>

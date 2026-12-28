@@ -113,6 +113,13 @@ CI is `.github/workflows/samples.yml` (these checks, then the compendium as evid
     colours (Shiki, into role properties that `BlogPost` sets) and ` ```ts title="…" `. A prop misspelt in an `.mdx` file
     is not a type error, so look at the page.
 
+## Front pages
+
+Five pages are led by one large picture: `two-surfaces`, `docs-home`, `three-sides`, `spiral` and `ridgeline`.
+Each takes a `title`, and `?title=<text>` in the address stands in for it, to try one. `src/apps/Title.tsx` sets it
+as large as its box allows, in the statement face, from letter widths kept in `src/apps/statement.ts`. That face is
+for the title and nothing else. Try a new layout with one short word, one long word, three words and an accent.
+
 ## Tiers, cards and proposals
 
 - **Tiers** (`src/tiers/`). `manifest.ts` defines the six tiers (tokens, atoms, molecules, organisms,
