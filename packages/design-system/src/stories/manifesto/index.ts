@@ -1,21 +1,7 @@
-// The manifesto page's frame and its live specimens. Imported by
-// `src/stories/Manifesto.mdx`, which is Storybook's landing entry.
+// The manifesto: `DESIGN.md` §1 parsed, and the page Storybook opens on.
+// The report package prints the same parse, and the docs site quotes it.
 
-export { ManifestoPage, Specimen } from './ManifestoPage';
-export {
-  SystemFacts,
-  LevelDiptych,
-  RoleLookup,
-  HueLadder,
-  ContrastGate,
-  SurfaceRamp,
-  FormSpecimen,
-  TypeSpecimen,
-  MediumTable,
-  AnsiTarget,
-  GraphicTarget,
-  MotionSpecimen,
-  StepSpecimen,
-  UsageTabs,
-  VoiceSpecimen,
-} from './specimens';
+export { Inline, ManifestoPage } from './ManifestoPage';
+export { parseManifesto } from './parse';
+export type { Belief, Manifesto } from './parse';
+export { SPECIMENS } from './specimens';
