@@ -8,7 +8,7 @@ Sits on [`0011`](./0011-one-control-height-scale.md), which gave every inline co
 scale and said a row picks one step. This decides **who** picks it, and what else a row owns: the
 gap between its items and the line they align on. It sits beside
 [`0004`](./0004-two-axes-level-and-medium.md), [`0007`](./0007-drawing-varies-by-level.md),
-[`0008`](./0008-application-shapes.md) and the weight rules in [`DESIGN.md`](../../DESIGN.md) §6, and is written to
+[`0008`](./0008-application-shapes.md) and the weight rules in [`DESIGN.md`](../../../../DESIGN.md) §6, and is written to
 change none of them.
 
 ## Context
