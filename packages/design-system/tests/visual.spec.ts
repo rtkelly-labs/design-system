@@ -830,6 +830,27 @@ test.describe('Application shapes', () => {
   });
 });
 
+/** Read from the rendered page: jsdom has no stylesheet, so a unit test could only match class names. */
+test.describe('Frames and dividers', () => {
+  for (const [level, style] of [['midnight', 'solid'], ['sketch', 'dashed']] as const) {
+    test(`a divider is a hairline, ${style} on ${level}`, { tag: '@chromium-only' }, async ({ page }) => {
+      const story = 'components-layout-divider--between-sections';
+      await page.goto(`/iframe.html?id=${story}&viewMode=story&globals=level:${level}`);
+      await waitForStoryReady(page, story);
+      const rule = page.locator('[data-slot="divider"]').first();
+      await expect(rule).toHaveCSS('border-top-width', '1px');
+      await expect(rule).toHaveCSS('border-top-style', style);
+    });
+  }
+
+  test('a figure title keeps the case it was typed in', { tag: '@chromium-only' }, async ({ page }) => {
+    const story = 'docs-figures-figureframe--editorial-figure';
+    await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+    await waitForStoryReady(page, story);
+    await expect(page.locator('figcaption').first()).toHaveCSS('text-transform', 'none');
+  });
+});
+
 // A half-width panel on a desktop still gets a desktop viewport. Constrain
 // the component itself so a viewport breakpoint cannot mask a cramped column.
 interface NarrowCase {
