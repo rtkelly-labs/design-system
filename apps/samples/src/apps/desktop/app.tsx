@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
-import { Monitor } from 'lucide-react';
 import {
   Button,
+  DesktopIcon,
   GeneratedBackground,
   LEVELS,
   Menu,
@@ -117,7 +117,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
                     className="flex w-full cursor-pointer flex-col items-center gap-1 border-0 bg-transparent py-1 text-sm text-content-primary hover:bg-surface-raised"
                   >
                     <span className="flex size-9 items-center justify-center border-2 border-edge-strong bg-surface-raised">
-                      <Icon aria-hidden="true" className="size-5" />
+                      <Icon size="md" />
                     </span>
                     {name}
                   </button>
@@ -145,7 +145,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
         </div>
         <nav aria-label="Open windows" data-control-size="xs" className="flex h-11 shrink-0 items-center gap-control overflow-x-auto border-t-2 border-edge-strong bg-surface-base px-3">
           <Button size="icon-xs" variant="quiet" aria-label="Show the desktop" disabled={!front} onClick={() => send({ type: 'show-desktop' })}>
-            <Monitor aria-hidden="true" className="size-4" />
+            <DesktopIcon size="sm" />
           </Button>
           {windows.map((w) => (
             <Button

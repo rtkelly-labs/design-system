@@ -6,6 +6,9 @@ import { createIcon } from './createIcon';
 /** Material's `vital_signs`. */
 export const ActivityIcon = /* @__PURE__ */ createIcon('Activity', 'M48-450v-60h213l102 241 232-579 146 338h171v60H699L597-689 364-110 219-450H48Z');
 
+/** Material's `apps`. */
+export const AppsIcon = /* @__PURE__ */ createIcon('Apps', 'M179-179q-19-19-19-47t19-47q19-19 47-19t47 19q19 19 19 47t-19 47q-19 19-47 19t-47-19Zm254 0q-19-19-19-47t19-47q19-19 47-19t47 19q19 19 19 47t-19 47q-19 19-47 19t-47-19Zm254 0q-19-19-19-47t19-47q19-19 47-19t47 19q19 19 19 47t-19 47q-19 19-47 19t-47-19ZM179-433q-19-19-19-47t19-47q19-19 47-19t47 19q19 19 19 47t-19 47q-19 19-47 19t-47-19Zm254 0q-19-19-19-47t19-47q19-19 47-19t47 19q19 19 19 47t-19 47q-19 19-47 19t-47-19Zm254 0q-19-19-19-47t19-47q19-19 47-19t47 19q19 19 19 47t-19 47q-19 19-47 19t-47-19ZM179-687q-19-19-19-47t19-47q19-19 47-19t47 19q19 19 19 47t-19 47q-19 19-47 19t-47-19Zm254 0q-19-19-19-47t19-47q19-19 47-19t47 19q19 19 19 47t-19 47q-19 19-47 19t-47-19Zm254 0q-19-19-19-47t19-47q19-19 47-19t47 19q19 19 19 47t-19 47q-19 19-47 19t-47-19Z');
+
 /** Material's `arrow_back`. */
 export const ArrowLeftIcon = /* @__PURE__ */ createIcon('ArrowLeft', 'm274-450 248 248-42 42-320-320 320-320 42 42-248 248h526v60H274Z');
 
@@ -54,6 +57,9 @@ export const ChevronLeftIcon = /* @__PURE__ */ createIcon('ChevronLeft', 'M561-2
 /** Material's `keyboard_arrow_right`. */
 export const ChevronRightIcon = /* @__PURE__ */ createIcon('ChevronRight', 'M530-481 332-679l43-43 241 241-241 241-43-43 198-198Z');
 
+/** Material's `content_paste`. */
+export const ClipboardIcon = /* @__PURE__ */ createIcon('Clipboard', 'M120-120v-720h262q7-35 34.5-57.5T480-920q36 0 63.5 22.5T578-840h262v720H120Zm60-60h600v-600h-60v90H240v-90h-60v600Zm328.5-611.5Q520-803 520-820t-11.5-28.5Q497-860 480-860t-28.5 11.5Q440-837 440-820t11.5 28.5Q463-780 480-780t28.5-11.5Z');
+
 /** Material's `schedule`. */
 export const ClockIcon = /* @__PURE__ */ createIcon('Clock', 'm627-287 45-45-159-160v-201h-60v225l174 181ZM480-80q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-82 31.5-155t86-127.5Q252-817 325-848.5T480-880q82 0 155 31.5t127.5 86Q817-708 848.5-635T880-480q0 82-31.5 155t-86 127.5Q708-143 635-111.5T480-80Zm0-400Zm0 340q140 0 240-100t100-240q0-140-100-240T480-820q-140 0-240 100T140-480q0 140 100 240t240 100Z');
 
@@ -80,6 +86,9 @@ export const DashboardIcon = /* @__PURE__ */ createIcon('Dashboard', 'M510-570v-
 
 /** Material's `database`. */
 export const DatabaseIcon = /* @__PURE__ */ createIcon('Database', 'M480-120q-151 0-255.5-46.5T120-280v-400q0-66 105.5-113T480-840q149 0 254.5 47T840-680v400q0 67-104.5 113.5T480-120Zm0-488q86 0 176.5-26.5T773-694q-27-32-117.5-59T480-780q-88 0-177 26t-117 60q28 35 116 60.5T480-608Zm-1 214q42 0 84-4.5t80.5-13.5q38.5-9 73.5-22t63-29v-155q-29 16-64 29t-74 22q-39 9-80 14t-83 5q-42 0-84-5t-80.5-14q-38.5-9-73-22T180-618v155q27 16 61 29t72.5 22q38.5 9 80.5 13.5t85 4.5Zm1 214q48 0 99-8.5t93.5-22.5q42.5-14 72-31t35.5-35v-125q-28 16-63 28.5T643.5-352q-38.5 9-80 13.5T479-334q-43 0-85-4.5T313.5-352q-38.5-9-72.5-21.5T180-402v126q5 17 34 34.5t72 31q43 13.5 94 22t100 8.5Z');
+
+/** Material's `desktop_windows`. */
+export const DesktopIcon = /* @__PURE__ */ createIcon('Desktop', 'M334-120v-60h86v-100H80v-560h800v560H540v100h86v60H334ZM140-340h680v-440H140v440Zm0 0v-440 440Z');
 
 /** Material's `difference`. */
 export const DiffIcon = /* @__PURE__ */ createIcon('Diff', 'M490-526h60v-84h84v-60h-84v-84h-60v84h-84v60h84v84Zm-84 156h228v-60H406v60ZM200-160v-760h408l232 232v528H200Zm60-60h520v-442L578-860H260v640ZM80-40v-679h60v619h498v60H80Zm180-180v-640 640Z');
