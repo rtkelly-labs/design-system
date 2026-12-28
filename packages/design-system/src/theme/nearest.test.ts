@@ -3,8 +3,15 @@ import { LEVELS } from './levels';
 import { nearestColors, toHex } from './contrast';
 
 describe('toHex', () => {
-  it.each([['#ABC', '#aabbcc'], ['rgb(255, 0, 8)', '#ff0008'], ['#11223344', '#112233'], [' #112233 ', '#112233'], ['tomato', null], ['#12', null], ['', null], ['rgb(1..2, 0, 0)', null], ['rgb(., 0, 0)', null], ['rgb(999, .4, 0)', '#ff0000']])('%s', (value, hex) => {
+  it.each([['#ABC', '#aabbcc'], ['rgb(255, 0, 8)', '#ff0008'], ['#11223344', '#112233'], [' #112233 ', '#112233'], ['tomato', null], ['#12', null], ['', null], ['rgb(1..2, 0, 0)', null], ['rgb(., 0, 0)', null], ['rgb(999, .4, 0)', '#ff0000'],
+    ['rgba(1 2 3 / 0.5)', '#010203'], ['RGBA( 1 , 2 , 3 , 0.5 )', '#010203'], ['rgb(1,,2,3)', null], ['rgb(1 2, 3)', null], ['rgb(1, 2, 3 / 0.5)', null], ['rgb(1 2 3, 0.5)', null]])('%s', (value, hex) => {
     expect(toHex(value)).toBe(hex);
+  });
+
+  it('is quick about a long value it cannot read, since a field asks on every key', () => {
+    const start = performance.now();
+    expect(toHex(`rgb(${'1'.repeat(100_000)}x)`)).toBeNull();
+    expect(performance.now() - start).toBeLessThan(1000);
   });
 });
 
