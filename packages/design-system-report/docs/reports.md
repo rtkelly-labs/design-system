@@ -301,7 +301,7 @@ same module, so the two enforcers cannot drift. What differs is the budget:
 | Budget | the count when the ladder landed | **zero** |
 | Why | pre-existing debt, migrated file by file | new code, no debt to grandfather |
 
-A hex literal in a report renders identically on `midnight` and on `white`, which
+A hex literal in a report renders identically on `slate` and on `sketch`, which
 is precisely the failure the ladder exists to prevent. Those four rules are
 **errors** and they block.
 

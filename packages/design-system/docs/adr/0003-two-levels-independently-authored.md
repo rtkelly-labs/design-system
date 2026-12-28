@@ -9,6 +9,9 @@ Sits under [`0002`](./0002-one-source-many-emitted-surfaces.md) and alongside
 0001 says the vocabulary is layered hue-below-role. This one says **how many origins there
 are, and whether either can be computed from the other.**
 
+> **Renamed, December 2026.** `midnight` is now `slate`: its ground stopped being near-black. The
+> decision records keep the name they were written with.
+
 The ladder currently has four rungs — `midnight`, `dim`, `bright`, `white` — and #116 records
 the evidence that nothing consumes the fourth or reaches the second: `levelsByPolarity` has no
 callers, and `SYSTEM_LEVEL` maps two media states onto four rungs so half the ladder is

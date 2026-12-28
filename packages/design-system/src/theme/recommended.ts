@@ -59,12 +59,12 @@ export interface RecommendedThemeColours {
  * where CSS custom properties cannot resolve.
  */
 export const RECOMMENDED_COLOURS: Readonly<Record<ThemeLevel, RecommendedThemeColours>> = {
-  midnight: {
-    surface: LEVELS.midnight.surface,
-    content: LEVELS.midnight.text,
-    edge: LEVELS.midnight.border,
-    accent: LEVELS.midnight.accent,
-    intent: LEVELS.midnight.intent,
+  slate: {
+    surface: LEVELS.slate.surface,
+    content: LEVELS.slate.text,
+    edge: LEVELS.slate.border,
+    accent: LEVELS.slate.accent,
+    intent: LEVELS.slate.intent,
   },
   sketch: {
     surface: LEVELS.sketch.surface,
@@ -167,7 +167,7 @@ const CLASS_SET: ReadonlySet<string> = new Set<string>(RECOMMENDED_COLOUR_CLASSE
  * Test whether a Tailwind class addresses a recommended role utility.
  * Non-colour variants (`hover:`, `md:`) are stripped; polarity variants
  * (`dark:`, `light:`) are rejected outright — role tokens already switch per
- * level, and `dark:` now means "midnight or dim", not "not sketch", so a
+ * level, and `dark:` now matches every dark level, not "not sketch", so a
  * polarity-prefixed colour utility is the bug this validator exists to catch.
  */
 export function isRecommendedColourClass(className: string): boolean {

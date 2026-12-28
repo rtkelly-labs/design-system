@@ -94,7 +94,7 @@ describe('summarisePlaywright', () => {
             file: 'a11y.spec.ts',
             specs: [
               {
-                title: 'button — midnight',
+                title: 'button — slate',
                 tests: [
                   { projectName: 'chromium', status: 'expected', results: [{ duration: 4000, retry: 0 }] },
                   {
@@ -119,7 +119,7 @@ describe('summarisePlaywright', () => {
     const summary = summarisePlaywright(report);
 
     expect(summary).toMatchObject({ tests: 3, ran: 2, skipped: 1, failed: 0, busyMs: 13_000 });
-    expect(summary.flaky).toEqual([{ title: 'Accessibility › button — midnight', project: 'mobile' }]);
+    expect(summary.flaky).toEqual([{ title: 'Accessibility › button — slate', project: 'mobile' }]);
     expect(summary.slowest[0]).toMatchObject({ project: 'mobile', attempts: 2, total: 9000 });
     expect(summary.projects).toEqual({ chromium: { tests: 1, ms: 4000 }, mobile: { tests: 1, ms: 9000 } });
   });

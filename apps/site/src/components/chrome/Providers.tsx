@@ -20,7 +20,7 @@ export function Providers({ children, search }: { children: ReactNode; search: r
     [pathname],
   );
   return (
-    <ThemeProvider defaultLevel="midnight">
+    <ThemeProvider defaultLevel="slate">
       <LinkProvider component={RouterLink} isCurrent={isCurrent}>
         <ToastProvider>
           <SearchProvider entries={search}>{children}</SearchProvider>

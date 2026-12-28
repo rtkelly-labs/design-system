@@ -133,6 +133,6 @@ describe('the 62-degree gap', () => {
     };
     // If this ever moves toward 260, an eleventh hue was added and the note in
     // `ansi.ts` needs deleting.
-    expect(Math.round(hue(LEVELS.midnight.palette.blue))).toBeLessThan(245);
+    expect(Math.round(hue(LEVELS.slate.palette.blue))).toBeLessThan(245);
   });
 });
