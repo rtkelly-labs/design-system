@@ -1,7 +1,6 @@
 'use client';
 
-import { Palette } from 'lucide-react';
-import { LEVELS, Menu, MenuRadioGroup, MenuRadioItem, useTheme } from '@rtkelly-labs/design-system';
+import { LEVELS, Menu, MenuRadioGroup, MenuRadioItem, PaletteIcon, useTheme } from '@rtkelly-labs/design-system';
 import type { ThemeLevel } from '@rtkelly-labs/design-system';
 
 /**
@@ -22,7 +21,7 @@ export function ThemeMenu() {
           className="inline-flex size-11 cursor-pointer items-center justify-center border-2 border-edge-strong bg-surface-base text-content-primary hover:text-accent-primary"
           aria-label={`Theme level (current: ${LEVELS[theme.level].label})`}
         >
-          <Palette size={18} aria-hidden="true" />
+          <PaletteIcon size="md" />
         </button>
       }
     >

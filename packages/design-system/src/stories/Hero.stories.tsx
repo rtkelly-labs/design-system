@@ -45,16 +45,15 @@ export const Default: Story = {
 };
 
 /**
- * Start-aligned, unbracketed, with media: a project site's hero, where the
+ * Start-aligned, with media: a project site's hero, where the
  * install command is the thing to show. The media slot takes any node and
  * sets no width of its own.
  */
 export const WithMedia: Story = {
   args: {
     align: 'start',
-    bracketed: false,
     eyebrow: <Badge accent="success">v{PACKAGE.version} · MIT</Badge>,
-    title: 'A brutalist design system',
+    title: 'A design system',
     subtitle: 'Tokens, components and the gates that hold them.',
     actions: (
       <Button href="/docs" variant="primary">

@@ -87,7 +87,7 @@ describe('Table', () => {
   });
 });
 
-/** ADR 0010: a table header is never strong, at any appearance. */
+/** DESIGN.md §6: a table header is never strong, at any appearance. */
 describe('Table headers are never strong', () => {
   it.each(['grid', 'quiet', 'index'] as const)('%s: no upper case, no tracking, no accent ink', (appearance) => {
     render(
@@ -150,7 +150,7 @@ describe('Table density', () => {
   });
 });
 
-/** docs/theming.md: a selected item is marked by an accent fill or edge, never one surface against another. */
+/** DESIGN.md §5: a selected item is marked by an accent fill or edge, never one surface against another. */
 describe('Table selection', () => {
   it('marks a selected row with an accent edge, not a surface fill', () => {
     render(

@@ -56,7 +56,7 @@ export const Open: Story = {
   args: { title: 'Build 1482', defaultOpen: true },
   render: (args) => (
     <Stage>
-      <Popover {...args} trigger={<Button size="sm" bracketed>Build 1482</Button>}>
+      <Popover {...args} trigger={<Button size="sm">Build 1482</Button>}>
         <BuildDetail />
       </Popover>
     </Stage>
