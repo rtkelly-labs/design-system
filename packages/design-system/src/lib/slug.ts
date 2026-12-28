@@ -11,19 +11,17 @@
 
 /**
  * What github-slugger strips: everything but letters, marks, decimal digits,
- * connectors such as `_`, and `-`. So accented latin and CJK survive, and
- * emoji and symbols do not. Whitespace is left for `slugify`, except the wide
- * spaces and separators github-slugger strips too.
+ * connectors such as `_`, `-` and the plain space. So accented latin and CJK
+ * survive; emoji, symbols, tabs and line breaks do not.
  */
-const STRIP = /[^\p{Alphabetic}\p{M}\p{Nd}\p{Pc}\p{Cs}\s-]|[\u2000-\u200a\u2028\u2029\u202f\u205f]/gu;
+const STRIP = /[^\p{Alphabetic}\p{M}\p{Nd}\p{Pc}\p{Cs}\- ]/gu;
 
-/** Slugify a single heading string. Does not deduplicate — see {@link Slugger}. */
+/**
+ * Slugify a single heading string. The text is not trimmed, so a space at an
+ * end is a hyphen. Does not deduplicate — see {@link Slugger}.
+ */
 export function slugify(value: string): string {
-  return value
-    .trim()
-    .toLowerCase()
-    .replace(STRIP, '')
-    .replace(/\s/g, '-');
+  return value.toLowerCase().replace(STRIP, '').replace(/ /g, '-');
 }
 
 /**

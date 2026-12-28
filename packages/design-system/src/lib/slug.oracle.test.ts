@@ -27,10 +27,12 @@
  * marks, decimal digits, connectors such as `_`, and `-`, turns each space into
  * `-`, and drops everything else: "deliberately compatible with
  * `github-slugger`". A dropped character does not take the space beside it, so
- * `Input → output` is `input--output`. `²`, `½` and `①` are numbers but not
- * decimal digits, and go; `Ⅷ` and `ⓐ` are alphabetic, and stay. The variation
- * selector in `⚠️` is a mark, so it stays when the sign goes. When this breaks,
- * a link in the rail goes nowhere.
+ * `Input → output` is `input--output`. Only the plain space becomes `-`, and it
+ * does so at the ends too: the text beside an image, ` Acme`, is `-acme`, and a
+ * heading written over two lines loses the break and joins its words. `²`, `½`
+ * and `①` are numbers but not decimal digits, and go; `Ⅷ` and `ⓐ` are
+ * alphabetic, and stay. The variation selector in `⚠️` is a mark, so it stays
+ * when the sign goes. When this breaks, a link in the rail goes nowhere.
  *
  * For every document, each heading gets its slug if that anchor is not taken,
  * and otherwise the first of slug`-1`, slug`-2`, … that is not. When this
@@ -45,12 +47,9 @@
  * ones meet. The driver records the returned strings and any error. Each is
  * compared as it is returned.
  *
- * Limits. Whitespace at either end of a heading, and tabs, line breaks,
- * no-break and ideographic spaces and U+FEFF inside one, are outside the first
- * law: `slugify` trims and hyphenates them, and `github-slugger` does neither.
- * Letters that Unicode gained after `github-slugger` 2.0.0's table are outside
- * it too: that table drops them, and GitHub's own rule keeps letters.
- * `childrenToText` has its own promise.
+ * Limits. Letters that Unicode gained after `github-slugger` 2.0.0's table are
+ * outside the first law: that table drops them, and GitHub's own rule keeps
+ * letters. `childrenToText` has its own promise.
  */
 import { differs, oracleProperty, pass } from '@tanstack/oracles';
 import fc from 'fast-check';
@@ -73,14 +72,12 @@ function slugOf(heading: string): string {
   return slug;
 }
 
-/** Whitespace the first law does not decide. */
-const UNDECIDED = new Set('\t\n\v\f\r\u00a0\u1680\u3000\ufeff');
-
 /** Every character of the scripts below U+0870, which `github-slugger`'s table covers completely. */
-const COVERED = Array.from({ length: 0x870 }, (_, code) => String.fromCodePoint(code)).filter((c) => !UNDECIDED.has(c));
+const COVERED = Array.from({ length: 0x870 }, (_, code) => String.fromCodePoint(code));
 
-/** Every space and separator `github-slugger` drops: the general punctuation block's. */
-const WIDE_SPACES = [
+/** Every character JavaScript calls whitespace but the plain space: `github-slugger` drops them all. */
+const OTHER_WHITESPACE = [
+  '\t', '\n', '\v', '\f', '\r', '\u00a0', '\u1680', '\u3000', '\ufeff',
   ...Array.from({ length: 0x200b - 0x2000 }, (_, at) => String.fromCodePoint(0x2000 + at)),
   '\u2028', '\u2029', '\u202f', '\u205f',
 ];
@@ -90,7 +87,7 @@ const BEYOND = [
   // Letters, marks and digits: kept.
   '日', 'の', '한', 'ह', 'ि', '९', 'ẞ', 'Ⅷ', 'ⓐ', '𝒜', '\ufe0f', '‿', 'ⸯ',
   // Punctuation, symbols, other numbers and joiners: dropped.
-  '—', '…', '’', '「', '€', '→', '™', '①', '⁴', '⚠', '🚀', '✅', '\u200b', '\u200d', ...WIDE_SPACES,
+  '—', '…', '’', '「', '€', '→', '™', '①', '⁴', '⚠', '🚀', '✅', '\u200b', '\u200d', ...OTHER_WHITESPACE,
   // Halves of a pair, which meet as one character when they are neighbours.
   '\ud83d', '\ude80',
 ];
@@ -101,23 +98,18 @@ const character = fc.oneof(
   { weight: 3, arbitrary: fc.constantFrom(...BEYOND) },
 );
 
-/** Whitespace at the ends is undecided, so the heading starts and ends without it. */
-const headingOf = (characters: readonly string[]) =>
-  characters.join('').replace(/^[ \u2000-\u200a\u2028\u2029\u202f\u205f]+|[ \u2000-\u200a\u2028\u2029\u202f\u205f]+$/g, '');
-
 oracleProperty({
   id: 'slug-same-characters',
   owns: ['src/lib/slug.ts#slugify', 'src/lib/slug.ts#STRIP'],
   law: {
     statement:
-      'For every heading, slugify lowercases it, keeps letters, marks, decimal digits, connectors and "-", turns each space into "-", and drops every other character.',
+      'For every heading, slugify lowercases it, keeps letters, marks, decimal digits, connectors and "-", turns each plain space into "-", at the ends too, and drops every other character, other whitespace included.',
     authority: `src/lib/slug.ts, opening comment: "kept deliberately compatible with github-slugger". ${DECISION}`,
-    limits:
-      'Whitespace at the ends of a heading, and tabs, line breaks, U+00A0, U+1680, U+3000 and U+FEFF inside it. Letters newer than the table in github-slugger 2.0.0.',
+    limits: 'Letters newer than the table in github-slugger 2.0.0.',
   },
   histories: {
-    arbitrary: fc.array(character, { maxLength: 20 }),
-    states: ['drops a symbol or emoji', 'keeps a letter outside ASCII', 'keeps a connector', 'drops all of it', 'a space beside a dropped character', 'every wide space'],
+    arbitrary: fc.array(character, { maxLength: 30 }),
+    states: ['drops a symbol or emoji', 'keeps a letter outside ASCII', 'keeps a connector', 'drops all of it', 'a space beside a dropped character', 'all other whitespace', 'a space at each end'],
     runs: 300,
     fixedSeeds: [1],
     // Each puts one kind of character into a generated heading, between letters so that nothing joins it.
@@ -126,25 +118,29 @@ oracleProperty({
       { name: 'an arrow between words', enters: ['drops a symbol or emoji', 'a space beside a dropped character'], build: (base) => [...base.slice(0, 2), 'a', ' ', '→', ' ', 'B'] },
       { name: 'a letter outside ASCII', enters: ['keeps a letter outside ASCII'], build: (base) => [...base.slice(0, 5), 'a', '日', 'B'] },
       { name: 'a rare connector', enters: ['keeps a connector'], build: (base) => [...base.slice(0, 5), 'a', '‿', 'B'] },
-      { name: 'each wide space', enters: ['every wide space'], build: () => ['a', ...WIDE_SPACES, 'B'] },
+      { name: 'a space at each end', enters: ['a space at each end'], build: (base) => [' ', ...base.slice(0, 5), 'a', ' '] },
+      { name: 'all other whitespace', enters: ['all other whitespace'], build: () => ['a', ...OTHER_WHITESPACE, 'B'] },
       { name: 'only punctuation', enters: ['drops all of it'], build: () => ['!', '€', '—'] },
     ],
     fixed: [
       { name: 'What’s New?', history: ['W', 'h', 'a', 't', '’', 's'] },
       { name: 'an emoji with a variation selector', history: ['⚠', '\ufe0f', ' ', 'a'] },
       { name: 'a number that is not a digit', history: ['a', '²'] },
+      { name: 'the text beside an image', history: [' ', 'a'] },
+      { name: 'a heading over two lines', history: ['a', '\n', 'B'] },
       { name: 'an empty heading', history: [] },
     ],
   },
-  resolve: headingOf,
+  resolve: (characters) => characters.join(''),
   model: slugOf,
   reached: function* (heading, _trace, expected) {
     if (/[\p{So}\p{Sc}\p{Sm}]/u.test(heading.replace(/\p{Alphabetic}/gu, ''))) yield 'drops a symbol or emoji';
     if (/[^\0-\x7f]/.test(expected) && /[\p{L}]/u.test(expected.replace(/[\0-\x7f]/g, ''))) yield 'keeps a letter outside ASCII';
     if (/\p{Pc}/u.test(expected)) yield 'keeps a connector';
-    if (WIDE_SPACES.every((space) => heading.includes(space))) yield 'every wide space';
+    if (OTHER_WHITESPACE.every((space) => heading.includes(space))) yield 'all other whitespace';
+    if (/^ .* $/su.test(heading)) yield 'a space at each end';
     if (heading !== '' && expected === '') yield 'drops all of it';
-    if (/ [^\p{Alphabetic}\p{M}\p{Nd}\p{Pc}\p{Cs}\s-]|[^\p{Alphabetic}\p{M}\p{Nd}\p{Pc}\p{Cs}\s-] /u.test(heading)) yield 'a space beside a dropped character';
+    if (/ [^\p{Alphabetic}\p{M}\p{Nd}\p{Pc}\p{Cs}\- ]|[^\p{Alphabetic}\p{M}\p{Nd}\p{Pc}\p{Cs}\- ] /u.test(heading)) yield 'a space beside a dropped character';
   },
   driver: (heading, observe) => observe('slug', slugify(heading)),
   check: (_heading, observations, expected) => differs('slug', 'same characters', observations.find((o) => o.checkpoint === 'slug')?.value, expected) ?? pass,
@@ -154,6 +150,12 @@ oracleProperty({
       law: 'same characters',
       history: { constructed: 'an emoji first' },
       corrupt: (trace) => trace.map((o) => (o.checkpoint === 'slug' ? { ...o, value: `🚀${String(o.value)}` } : o)),
+    },
+    {
+      name: 'the ends trimmed',
+      law: 'same characters',
+      history: { constructed: 'a space at each end' },
+      corrupt: (trace) => trace.map((o) => (o.checkpoint === 'slug' ? { ...o, value: String(o.value).replace(/^-|-$/g, '') } : o)),
     },
     {
       name: 'two hyphens collapsed into one',
