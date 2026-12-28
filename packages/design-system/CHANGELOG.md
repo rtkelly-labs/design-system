@@ -11,6 +11,8 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**Open tabs follow a theme picked in another.** So do a page and its iframes on the same site. Nothing to do. A provider that must keep its own level takes `persist={false}` or `scoped`.
+
 **`ThemeProvider` stores a level only when the reader picks it.** It also stored the one it took from the OS or the page, so a site stopped following the OS after the first visit. Nothing to do. A level that is already stored still counts as a choice.
 
 **`Pipeline` is new.** Work moving through stages, and where it has stopped. Give it `stages`, each `done`, `running`, `blocked`, `waiting` or `skipped`; a stage can have `steps`, an item with `branches` is a fork, and a stage or a step takes a `detail` and any `content`. `density="compact"` is one line a stage, with the rest in a preview on hover or press. `orientation="horizontal"` runs left to right where there is room, up to seven stops. Nothing to do.

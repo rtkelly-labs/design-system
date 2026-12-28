@@ -36,8 +36,9 @@ export interface ThemeProviderProps {
   defaultLevel?: ThemeLevel;
   /**
    * Persist the choice to `localStorage`: a level set with `setLevel` or
-   * `cycleLevel`, never one that came from the OS or the page. Turn off for a
-   * preview surface — a Storybook decorator, an embedded demo — that should not
+   * `cycleLevel`, never one that came from the OS or the page. The
+   * provider also follows a choice made in another tab, or in an iframe of the
+   * same site, while the page is open. Turn off for a preview surface — a Storybook decorator, an embedded demo — that should not
    * write to the host page's storage.
    */
   persist?: boolean;
@@ -137,6 +138,20 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
       // See readStoredLevel.
     }
   }, [level, chosen, persist, scoped, resolved]);
+
+  useEffect(() => {
+    if (scoped || !persist) return;
+    // The browser sends this to every other document of the site, not to the one that wrote.
+    const follow = (event: StorageEvent) => {
+      if (event.key !== THEME_STORAGE_KEY) return;
+      // Read again and not taken from the event, which may be older than the last choice.
+      const stored = readStoredLevel();
+      // Not `chosen` here, so not written back: two tabs would answer each other.
+      if (stored) setState({ level: stored, chosen: false });
+    };
+    window.addEventListener('storage', follow);
+    return () => window.removeEventListener('storage', follow);
+  }, [scoped, persist]);
 
   const setLevel = useCallback((next: ThemeLevel) => setState({ level: next, chosen: true }), []);
   const cycleLevel = useCallback(() => setState((current) => ({ level: nextLevel(current.level), chosen: true })), []);
