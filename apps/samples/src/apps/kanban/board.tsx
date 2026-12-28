@@ -292,21 +292,19 @@ export default function KanbanBoard() {
 
   /* --------------------------------------------------------------- mutations */
 
-  const openDraft = (id: string | 'new', column: ColumnId = 'backlog') => {
-    if (id === 'new') {
-      setDraft({ id, title: '', description: '', column, priority: 'P2', assignee: 'none' });
-      return;
-    }
+  const draftOf = (id: string | 'new', column: ColumnId = 'backlog'): Draft => {
+    if (id === 'new') return { id, title: '', description: '', column, priority: 'P2', assignee: 'none' };
     const t = stateRef.current.tasks[id];
-    setDraft({
+    return {
       id,
       title: t.title,
       description: t.description,
       column: columnOf(stateRef.current, id),
       priority: t.priority,
       assignee: t.assignee ?? 'none',
-    });
+    };
   };
+  const openDraft = (id: string | 'new', column?: ColumnId) => setDraft(draftOf(id, column));
 
   const saveDraft = () => {
     if (!draft || draft.title.trim() === '') return;
@@ -336,7 +334,16 @@ export default function KanbanBoard() {
   };
 
   useLinkedItem((id) => {
-    if (stateRef.current.tasks[id]) openDraft(id);
+    // A deleted card is still a task, for Undo, but is in no column.
+    if (draft?.id === id || !COLUMNS.some((col) => stateRef.current.order[col.id].includes(id))) return;
+    if (draft) {
+      const saved = draftOf(draft.id, draft.column);
+      if ((Object.keys(saved) as (keyof Draft)[]).some((key) => saved[key] !== draft[key])) {
+        toast.show({ title: `${id} not opened`, description: 'Save or cancel the card that is open first.', intent: 'warning' });
+        return;
+      }
+    }
+    openDraft(id);
   });
 
   const remove = (id: string) => {
