@@ -11,6 +11,19 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**Seven controls are new.** Nothing to do. They are first versions, and nothing outside this repository has used them yet: tell us what does not fit.
+- `Combobox`: one of a long list, found by typing. It takes the `options` `Select` does.
+- `DatePicker`: a day, typed in the browser's own date field or picked from a calendar. The value is `YYYY-MM-DD` text. `min`, `max` and `isDateDisabled` rule days out.
+- `Slider`, and `RangeSlider` with two ends. `onValueCommit` is for work too slow to do on every step.
+- `CommandPalette`: `commands`, grouped and found by typing. It binds no key, so open it from your own `⌘K` handler and from a button.
+- `Accordion` and `AccordionItem`: sections that open and close. Closed text stays in the page, where the browser can find it.
+- `TreeView`: nested `items`, opened a branch at a time, with one that can be chosen.
+- `ThemeSwitcher`: the reader's choice of theme as a menu behind one button, for `SiteHeader`'s or `AppTopbar`'s `actions`. If you built one from `Menu`, delete it. `DocsHeader` still has its own.
+
+**`Modal` takes `initialFocus`.** A ref to the element to focus as it opens, such as a search field. Without it, focus goes where it did. Nothing to do.
+
+**`Select` shows the highlighted option in forced colours.** In Windows high contrast nothing said which option the arrows were on. Nothing to do.
+
 **`sketch`'s greys are blue-grey, not brown.** `text.muted`, `border.default`, `border.subtle`, `accent.quiet` and `syntax.comment` change, at about the same lightness. The paper, the ink and the pen colours do not. Nothing to do unless you copied a value: `#5c5546` is `#4b5767`, `#8f8672` is `#778495`, `#c8c3b4` is `#bdc4cc` and `#6a6252` is `#576475`.
 
 **The dark theme is called Slate, and its id is `slate`.** It was `midnight`, and nothing answers to that name now. What to do:

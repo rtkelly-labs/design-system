@@ -47,9 +47,21 @@ The semantics are the component's, not TanStack's: every header has
 header is a native `<button>`, a `rowHeader` column (`meta.rowHeader` on a
 `ColumnDef`) renders `<th scope="row">`, and a windowed body reports the full
 dataset through `aria-rowcount` / `aria-rowindex`. Pass `caption` to say what
-the table is a table of — it becomes the table's accessible name. Row
-selection and a sticky header are deliberately not built: no consumer needs
-them yet (#245).
+the table is a table of — it becomes the table's accessible name.
+
+`onSelectionChange` with `selectedKeys` adds a column of checkboxes. Pass a
+`keyExtractor`, or the selection follows a row's position and not the row.
+`isRowSelectable` can refuse a row and give the reason. A sticky header is not
+built (#347).
+
+## Which field
+
+One of a few that fit on screen: `RadioGroup`. One of up to about fifteen:
+`Select`. More than that: `Combobox`, which holds only one of its options. A
+day: `DatePicker`, which takes and gives `YYYY-MM-DD` text, never a `Date`. A
+number where near enough is good enough: `Slider`; an exact one: `Input` with
+`type="number"`. `CommandPalette` runs commands and is not a form field, and it
+binds no key: open it from your own `⌘K` handler and from a button.
 
 ## SlideDeck keyboard
 
