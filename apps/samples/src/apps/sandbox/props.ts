@@ -9,7 +9,6 @@ export const PROPS = {
     accent: ['danger', 'info', 'primary', 'quiet', 'secondary', 'success', 'tertiary', 'warning'],
   },
   Button: {
-    bracketed: [false, true],
     pending: [false, true],
     size: ['lg', 'md', 'sm', 'xs'],
     variant: ['bare', 'danger', 'default', 'inverse', 'primary', 'quiet', 'secondary', 'tertiary'],

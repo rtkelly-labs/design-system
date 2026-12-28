@@ -2,8 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
-import { ArrowLeft, ChevronLeft, ChevronRight, Shuffle, X } from 'lucide-react';
-import { Badge, Button, CodeBlock, Inline, LEVELS, SegmentedControl, Select, Stack, Switch, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Toolbar, cn } from '@rtkelly-labs/design-system';
+import { ArrowLeftIcon, Badge, Button, ChevronLeftIcon, ChevronRightIcon, CloseIcon, CodeBlock, Inline, LEVELS, SegmentedControl, Select, Stack, Switch, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Toolbar, cn } from '@rtkelly-labs/design-system';
 import { ADDRESS, CHOICES, MOST, VIEWS, WIDTHS, useAddress, writeAddress } from './address';
 import type { Address, Width } from './address';
 import { PATTERNS, draw, hash } from './draw';
@@ -87,11 +86,11 @@ function Combinations({ address, go }: { address: Address; go: Go }) {
         controlSize="sm"
         actions={
           <Inline id={PAGER} tabIndex={-1} role="group" aria-label="Which drawings">
-            <Button square variant="secondary" aria-label="The ones before" disabled={seed <= 1} onClick={() => go({ seed: Math.max(1, seed - count) })}><ChevronLeft aria-hidden className="size-4" /></Button>
+            <Button square variant="secondary" aria-label="The ones before" disabled={seed <= 1} onClick={() => go({ seed: Math.max(1, seed - count) })}><ChevronLeftIcon size="sm" /></Button>
             <span className="font-mono text-sm" aria-live="polite">{seed} to {seed + count - 1}</span>
-            <Button square variant="secondary" aria-label="The next ones" disabled={seed + count > MOST} onClick={() => go({ seed: seed + count })}><ChevronRight aria-hidden className="size-4" /></Button>
+            <Button square variant="secondary" aria-label="The next ones" disabled={seed + count > MOST} onClick={() => go({ seed: seed + count })}><ChevronRightIcon size="sm" /></Button>
             {/* From where you are, so that a page of the site never has a random number in it. */}
-            <Button variant="primary" onClick={() => go({ seed: 1 + (hash(`shuffle/${seed}`) % 9999) })}><Shuffle aria-hidden className="size-4" /> Shuffle</Button>
+            <Button variant="primary" onClick={() => go({ seed: 1 + (hash(`shuffle/${seed}`) % 9999) })}>Shuffle</Button>
           </Inline>
         }
       >
@@ -104,7 +103,7 @@ function Combinations({ address, go }: { address: Address; go: Go }) {
           <span className="text-sm text-content-secondary">Held:</span>
           {held.map(([key, value]) => (
             <Button key={key} size="xs" variant="secondary" aria-label={`Let go of ${key}, ${value}`} onClick={() => goTo(PAGER, () => go({ held: Object.fromEntries(held.filter(([other]) => other !== key)) }))}>
-              {key} {value} <X aria-hidden className="size-3" />
+              {key} {value} <CloseIcon />
             </Button>
           ))}
           <Button size="xs" variant="quiet" onClick={() => goTo(PAGER, () => go({ held: {} }))}>Let go of all</Button>
@@ -203,10 +202,10 @@ function One({ address, seed, go }: { address: Address; seed: number; go: Go }) 
         controlSize="sm"
         actions={<SegmentedControl label="Window" value={address.width} choices={WIDTHS} onValueChange={(next) => go({ width: next as Width })} />}
       >
-        <Button variant="secondary" onClick={() => goTo(openId(seed), () => go({ open: null }))}><ArrowLeft aria-hidden className="size-4" /> All drawings</Button>
+        <Button variant="secondary" onClick={() => goTo(openId(seed), () => go({ open: null }))}><ArrowLeftIcon size="sm" /> All drawings</Button>
         <h2 id={HEADING} tabIndex={-1} className="m-0 font-mono text-base">{PATTERNS.find((one) => one.value === address.pattern)!.label} {seed}</h2>
-        <Button square variant="quiet" aria-label="The drawing before" disabled={seed <= 1} onClick={() => go({ open: seed - 1 })}><ChevronLeft aria-hidden className="size-4" /></Button>
-        <Button square variant="quiet" aria-label="The next drawing" disabled={seed >= MOST} onClick={() => go({ open: seed + 1 })}><ChevronRight aria-hidden className="size-4" /></Button>
+        <Button square variant="quiet" aria-label="The drawing before" disabled={seed <= 1} onClick={() => go({ open: seed - 1 })}><ChevronLeftIcon size="sm" /></Button>
+        <Button square variant="quiet" aria-label="The next drawing" disabled={seed >= MOST} onClick={() => go({ open: seed + 1 })}><ChevronRightIcon size="sm" /></Button>
       </Toolbar>
       <Found found={found} />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
