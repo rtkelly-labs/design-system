@@ -117,7 +117,10 @@ export const PALETTE_HUES = [
  * union cannot provide.
  */
 export interface LevelDefinition {
-  /** Human-facing name, used in the Storybook toolbar and the sandbox. */
+  /**
+   * The name people read, in a theme menu, the Storybook toolbar and the reports. It can differ from the id, which is an
+   * API: `midnight` is shown as Slate.
+   */
   readonly label: string;
   /** One line on what the level is for. Rendered in the sandbox. */
   readonly description: string;
@@ -209,7 +212,7 @@ export interface LevelDefinition {
  */
 export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
   midnight: {
-    label: 'Midnight',
+    label: 'Slate',
     description: 'Coloured chalk on slate. The dark half of the pair.',
     polarity: 'dark',
     surface: {

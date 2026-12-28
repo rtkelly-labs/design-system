@@ -17,7 +17,7 @@ export function Principles() {
         budget of zero.
       </Feature>
       <Feature title="Two levels" icon={<LayersIcon />} accent="tertiary">
-        Midnight and sketch are drawn separately. Neither is the other inverted, and both are tested on every change.
+        Slate and Sketch are drawn separately. Neither is the other inverted, and both are tested on every change.
       </Feature>
       <Feature title="Contrast as arithmetic" icon={<ContrastIcon />} accent="info">
         260 role pairs, checked as numbers on every build. If the check fails, the colour is wrong, not the check.
