@@ -108,8 +108,8 @@ function ChipText({ filter, styles }: { filter: Filter; styles: ReturnType<typeo
  * `service = checkout`, `status != 500`, `msg ~ timeout` — and one text input
  * adds more.
  *
- * Type `key=value` (or `!=`, `~`, `!~`, or plain text to search everything) and
- * press Enter to add a chip. Backspace in the empty input removes the last
+ * Type `key=value` (or `!=`, `~`, `!~`, a comparison such as `duration>5`, or
+ * plain text to search everything) and press Enter to add a chip. Backspace in the empty input removes the last
  * chip; Escape clears the input. Pressing a chip's text puts it back in the
  * input for editing — Enter replaces it in place, Escape abandons the edit.
  *
