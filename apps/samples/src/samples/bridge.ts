@@ -1,0 +1,93 @@
+/**
+ * What an app in a window of the desktop, and the desktop round it, say to each other.
+ *
+ * They are messages, so an app can be on any site: a page of another origin can
+ * be drawn in a window and cannot be read or called. This file has no imports,
+ * so that an app elsewhere can take a copy of it.
+ */
+
+export type Intent = 'info' | 'success' | 'warning' | 'danger';
+
+export interface Said {
+  title: string;
+  detail?: string;
+  intent: Intent;
+}
+
+export type FromApp =
+  /** It has started and is listening. Sent again when it is loaded again. */
+  | { type: 'ready' }
+  /** Somebody followed a link to one of the desktop's apps. */
+  | { type: 'open'; href: string }
+  /** What it is showing now, by the id a link to it would have. */
+  | { type: 'at'; item: string; title: string }
+  /** Something worth knowing when its window is covered. */
+  | ({ type: 'notify' } & Said);
+
+export type FromDesktop =
+  /** The addresses of the desktop's apps. A link to one opens its window. */
+  | { type: 'apps'; hrefs: string[] }
+  /** The theme and weight to draw in, once it has started and whenever they change. */
+  | { type: 'look'; theme: string; weight: string }
+  /** The one thing to show. An app that does not have it does nothing. */
+  | { type: 'item'; item: string };
+
+const MARK = 'desktop-app';
+/** Longer than any title or address here, and short enough that nothing can be flooded. */
+const LONGEST = 2000;
+
+const INTENTS: readonly unknown[] = ['info', 'success', 'warning', 'danger'] satisfies Intent[];
+const text = (value: unknown): value is string => typeof value === 'string' && value.length > 0 && value.length <= LONGEST;
+
+type Fields = Record<string, unknown>;
+/** The parts of a message, when `data` is one of these. A page is sent all sorts, by extensions too. */
+const fields = (data: unknown): Fields => (typeof data === 'object' && data !== null && (data as Fields).mark === MARK ? data as Fields : {});
+
+/** What an app said, with nothing in it that was not checked, or `null`. */
+export function readFromApp(data: unknown): FromApp | null {
+  const { type, href, item, title, detail, intent } = fields(data);
+  if (type === 'ready') return { type };
+  if (type === 'open') return text(href) ? { type, href } : null;
+  if (type === 'at') return text(item) && text(title) ? { type, item, title } : null;
+  if (type === 'notify' && text(title) && INTENTS.includes(intent)) {
+    return { type, title, intent: intent as Intent, ...(text(detail) && { detail }) };
+  }
+  return null;
+}
+
+/** What the desktop said, checked the same way. */
+export function readFromDesktop(data: unknown): FromDesktop | null {
+  const { type, hrefs, theme, weight, item } = fields(data);
+  if (type === 'apps') return Array.isArray(hrefs) && hrefs.every(text) ? { type, hrefs } : null;
+  if (type === 'look') return text(theme) && text(weight) ? { type, theme, weight } : null;
+  return type === 'item' && text(item) ? { type, item } : null;
+}
+
+/** Sends to one origin and no other, so that what is said is not read by a page that has taken the place of the one meant. */
+export const post = (to: Window, origin: string, message: FromApp | FromDesktop) => to.postMessage({ mark: MARK, ...message }, origin);
+
+export interface Desktop {
+  tell: (message: FromApp) => void;
+  leave: () => void;
+}
+
+/** Whose page this one is in a frame of. Firefox has no `ancestorOrigins`, and a frame's referrer is the page round it. */
+const outside = () => location.ancestorOrigins?.[0] ?? (document.referrer && new URL(document.referrer).origin);
+
+/**
+ * Joins the desktop this page is in a window of, when that is on one of
+ * `origins`. `null` anywhere else, such as in a tab of its own.
+ */
+export function joinDesktop(origins: readonly string[], onMessage: (message: FromDesktop) => void): Desktop | null {
+  const origin = window.parent === window ? undefined : outside();
+  if (!origin || !origins.includes(origin)) return null;
+  const listen = (event: MessageEvent) => {
+    if (event.source !== window.parent || event.origin !== origin) return;
+    const message = readFromDesktop(event.data);
+    if (message) onMessage(message);
+  };
+  const tell = (message: FromApp) => post(window.parent, origin, message);
+  window.addEventListener('message', listen);
+  tell({ type: 'ready' });
+  return { tell, leave: () => window.removeEventListener('message', listen) };
+}

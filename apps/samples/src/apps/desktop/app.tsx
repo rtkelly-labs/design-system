@@ -1,9 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react';
-import type { SyntheticEvent } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
-import { LayoutGrid, Monitor } from 'lucide-react';
+import { ArrowLeft, ArrowRight, LayoutGrid, Monitor } from 'lucide-react';
 import {
   Button,
   Menu,
@@ -11,16 +10,20 @@ import {
   MenuSeparator,
   ShellPage,
   cn,
+  useTheme,
 } from '@rtkelly-labs/design-system';
-import { LINKED } from '../../samples/useLinkedItem';
+import { post, readFromApp } from '../../samples/bridge';
+import type { FromApp, FromDesktop } from '../../samples/bridge';
+import { readAppLink } from '../../samples/links';
+import { useWeight } from '../../samples/useWeight';
 import { ActionCentre } from './ActionCentre';
-import { APPS, APP_IDS, CLOCK, EARLIER, FIRST_OPEN } from './data';
-import { listenForLinks } from './links';
-import type { AppLink } from './links';
+import { APPS, APP_IDS, CLOCK, EARLIER, FIRST_OPEN, addressOf } from './data';
+import type { DesktopApp } from './data';
 import { Overview } from './Overview';
-import { listenForToasts, reduceNotifications } from './notifications';
-import type { Said } from './notifications';
+import { reduceNotifications } from './notifications';
 import { Start } from './Start';
+import { NOWHERE, lastIn, name, recent, step, visit } from './trail';
+import type { Place } from './trail';
 import { Wallpaper, readWallpaper } from './Wallpaper';
 import type { WallpaperName } from './Wallpaper';
 import { Window, titleId } from './Window';
@@ -30,7 +33,7 @@ import type { Snap, Spread, WindowAction } from './windows';
 const never = () => () => {};
 const taskId = (id: string) => `task-${id}`;
 const iconId = (id: string) => `icon-${id}`;
-const frameId = (id: string) => `frame-${id}`;
+const nameOf = ({ app, item, title }: Place) => title ?? item ?? APPS.find((one) => one.id === app)!.name;
 const focus = (id: string) => document.getElementById(id)?.focus();
 
 /**
@@ -43,8 +46,8 @@ const focus = (id: string) => document.getElementById(id)?.focus();
  * straight into the desktop, a narrow window would keep the wide layout.
  *
  * What it costs: the desktop does not hear keys pressed inside an app, and a
- * dialog cannot be larger than its window. The theme crosses over in
- * `useParentLook`.
+ * dialog cannot be larger than its window. What crosses over is messages, so
+ * an app can be on another site: `src/samples/bridge.ts` is all of them.
  */
 export default function DesktopSample() {
   const hydrated = useSyncExternalStore(never, () => true, () => false);
@@ -60,21 +63,38 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
   const [spread, setSpread] = useState<readonly Spread[] | null>(null);
   const leaveSpread = useCallback(() => setSpread(null), []);
   const front = frontWindow(windows);
+  const [trail, setTrail] = useState(NOWHERE);
+  /** What each app was asked to show last, as an object of its own each time, since the same thing can be asked for twice. */
+  const [asked, setAsked] = useState<Readonly<Record<string, Asked>>>({});
 
   // Focus follows what the person did, and goes nowhere when a link opens the windows.
-  const open = useCallback((id: string, item?: string) => {
+  const show = useCallback((id: string, item?: string) => {
     flushSync(() => {
       setSpread(null);
       send({ type: 'open', id });
+      // The app is not loaded again, so it keeps its filters and its drafts.
+      if (item) setAsked((all) => ({ ...all, [id]: { item } }));
     });
     focus(titleId(id));
-    if (item) {
-      // The app is not loaded again, so it keeps its filters and its drafts. One that has yet to start reads the frame when it does.
-      const frame = document.getElementById(frameId(id)) as HTMLIFrameElement;
-      frame.dataset.item = item;
-      frame.contentWindow!.dispatchEvent(new Event(LINKED));
-    }
   }, [send]);
+  const open = useCallback((id: string, item?: string) => {
+    show(id, item);
+    setTrail((now) => visit(now, item ? { app: id, item } : lastIn(now, id)));
+  }, [show, setTrail]);
+  const go = (by: -1 | 1) => {
+    const next = step(trail, by);
+    const place = next.places[next.at]!;
+    show(place.app, place.item);
+    setTrail(next);
+  };
+  const goButton = (by: -1 | 1, label: string, Icon: typeof ArrowLeft) => {
+    const to = trail.places[trail.at + by];
+    return (
+      <Button size="icon" variant="quiet" className="max-md:hidden" aria-label={to ? `${label} to ${nameOf(to)}` : label} disabled={!to} onClick={() => go(by)}>
+        <Icon aria-hidden="true" className="size-4" />
+      </Button>
+    );
+  };
   const minimise = (id: string) => {
     flushSync(() => send({ type: 'minimise', id }));
     focus(taskId(id));
@@ -102,12 +122,16 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
     <MenuItem disabled={!front} onClick={() => front && arrange({ type: 'snap', id: front.id, snap })}>{label}</MenuItem>
   );
 
+  const recentPlaces = useMemo(() => recent(trail), [trail]);
+
   return (
     <ShellPage
       title="Desktop"
       layout="panes"
       context={(
         <nav aria-label="Open windows" data-control-size="sm" className="flex items-center gap-control">
+          {goButton(-1, 'Back', ArrowLeft)}
+          {goButton(1, 'Forward', ArrowRight)}
           <Button size="icon" variant="quiet" aria-label="Show the desktop" disabled={!front} onClick={() => {
             setSpread(null);
             send({ type: 'show-desktop' });
@@ -151,7 +175,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
       // With no site around it there is no corner control to leave room for.
       className="bg-surface-base [[data-embed]_&]:[&>header]:pl-4 [&>header]:pr-4"
     >
-      <Start running={windows.map((w) => w.id)} onOpen={open} />
+      <Start running={windows.map((w) => w.id)} recent={recentPlaces} onOpen={open} />
       <div className="flex min-w-0 flex-1 flex-col">
         {/* `isolate`: however many windows have been raised, a menu opened over them is still on top. */}
         <div ref={area} className="relative isolate min-h-0 flex-1 overflow-hidden">
@@ -191,7 +215,13 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
                 onMinimise={() => minimise(w.id)}
                 onClose={() => close(w.id)}
               >
-                <Sample slug={w.id} title={app.name} onToast={(said) => notify({ type: 'add', app: w.id, at: CLOCK, ...said })} onLink={(link) => open(link.app, link.item)} />
+                <App
+                  app={app}
+                  asked={asked[w.id]}
+                  onSaid={(said) => notify({ ...said, type: 'add', app: w.id, at: CLOCK })}
+                  onOpen={open}
+                  onPlace={(place, answer) => setTrail((now) => (answer ? name(now, place) : visit(now, place)))}
+                />
               </Window>
             );
           })}
@@ -235,29 +265,80 @@ function useWindows(hydrated: boolean) {
 
 const fromAddress = () => readOpen(new URLSearchParams(location.search).get('open'), APP_IDS) ?? openAll(FIRST_OPEN);
 
-interface SampleProps {
-  slug: string;
-  title: string;
-  onToast: (said: Said) => void;
-  onLink: (link: AppLink) => void;
+interface Asked {
+  item: string;
 }
 
-/** One sample, on its own. */
-function Sample({ slug, title, onToast, onLink }: SampleProps) {
-  const stop = useRef<() => void>(undefined);
-  useEffect(() => () => stop.current?.(), []);
+interface AppProps {
+  app: DesktopApp;
+  asked?: Asked;
+  onSaid: (said: Extract<FromApp, { type: 'notify' }>) => void;
+  onOpen: (id: string, item?: string) => void;
+  /** What the app has gone to, and whether that is only what it was asked for. */
+  onPlace: (place: Place, answer: boolean) => void;
+}
+
+/** One app, on its own. */
+function App({ app, asked, onSaid, onOpen, onPlace }: AppProps) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const started = useRef(false);
+  const { level } = useTheme();
+  const [weight] = useWeight();
+  // The last thing asked for that the app has yet to answer. Its answer is not somewhere new.
+  const awaited = useRef<Asked>(undefined);
   // Kept from the first render: a new `src` would load the app again and lose what is in it.
   const [src] = useState(() => {
-    const { theme, weight } = document.documentElement.dataset;
-    const query = new URLSearchParams({ embed: '1', ...(theme && { level: theme }), ...(weight && { weight }) });
-    return `/${slug}/?${query}`;
+    const { theme, weight: drawn } = document.documentElement.dataset;
+    const url = new URL(addressOf(app));
+    for (const [name, value] of Object.entries({ embed: '1', level: theme, weight: drawn })) if (value) url.searchParams.set(name, value);
+    return url.href;
   });
-  // On every load, because an app that is reloaded is a new page.
-  const listen = (event: SyntheticEvent<HTMLIFrameElement>) => {
-    const page = event.currentTarget.contentDocument!;
-    stop.current?.();
-    const stops = [listenForToasts(page, onToast), listenForLinks(page, APP_IDS, onLink)];
-    stop.current = () => stops.forEach((end) => end());
-  };
-  return <iframe id={frameId(slug)} src={src} title={title} onLoad={listen} className="block size-full border-0" />;
+
+  const tell = useEffectEvent((message: FromDesktop) => post(frame.current!.contentWindow!, new URL(src).origin, message));
+  const ask = useEffectEvent(() => {
+    if (!asked) return;
+    awaited.current = asked;
+    tell({ type: 'item', item: asked.item });
+  });
+  const hear = useEffectEvent((message: FromApp) => {
+    switch (message.type) {
+      case 'ready':
+        // Every time, because an app that is loaded again is a new page.
+        started.current = true;
+        tell({ type: 'apps', hrefs: APPS.map(addressOf) });
+        tell({ type: 'look', theme: level, weight });
+        return ask();
+      case 'notify':
+        return onSaid(message);
+      case 'at': {
+        const { item, title } = message;
+        const answer = awaited.current?.item === item;
+        awaited.current = undefined;
+        return onPlace({ app: app.id, item, title }, answer);
+      }
+      case 'open': {
+        const link = readAppLink(message.href, APPS.map(addressOf));
+        if (link) onOpen(APPS.find((one) => addressOf(one) === link.app)!.id, link.item);
+      }
+    }
+  });
+  useEffect(() => {
+    const { origin } = new URL(src);
+    const listen = (event: MessageEvent) => {
+      if (event.source !== frame.current?.contentWindow || event.origin !== origin) return;
+      const message = readFromApp(event.data);
+      if (message) hear(message);
+    };
+    window.addEventListener('message', listen);
+    return () => window.removeEventListener('message', listen);
+  }, [src]);
+  // Before it has started there is nobody to tell.
+  useEffect(() => {
+    if (started.current) tell({ type: 'look', theme: level, weight });
+  }, [level, weight]);
+  useEffect(() => {
+    if (started.current) ask();
+  }, [asked]);
+
+  return <iframe ref={frame} src={src} title={app.name} className="block size-full border-0" />;
 }

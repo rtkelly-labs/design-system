@@ -9,6 +9,7 @@ import { MIN_DAY, TODAY, hhmm } from '../calendar/model';
 import { ISSUES } from '../inbox/data';
 import { COLUMNS, INITIAL_ORDER } from '../kanban/data';
 import { APPS, NEXT_EVENT } from './data';
+import type { Place } from './trail';
 
 interface Tile {
   id: string;
@@ -57,6 +58,8 @@ const TILES: readonly Tile[] = [
 export interface StartProps {
   /** The apps with a window, front or not. */
   running: readonly string[];
+  /** Things opened before, newest first. Must keep its identity, as `onOpen` must. */
+  recent: readonly Place[];
   /** Must keep its identity: the index lists the apps again whenever it changes. */
   onOpen: (id: string, item?: string) => void;
 }
@@ -64,16 +67,26 @@ export interface StartProps {
 /**
  * The desktop's part of the site's index, which makes that index a Start screen.
  *
- * Tiles for what each app has to say, then every app as an entry the search
+ * Tiles for what each app has to say, then what was opened
+ * lately and every app, each as an entry the search
  * finds: Ctrl or Command and K, "cal", Enter opens the calendar's window. Below
  * them the site's own pages still lead away from the desktop.
  */
-export function Start({ running, onOpen }: StartProps) {
+export function Start({ running, recent, onOpen }: StartProps) {
   const shell = useIndexShell();
   const items = useMemo(
     // A step later: the index calls this from an effect, where React cannot draw the window at once for focus to go to.
     () => APPS.map(({ id, name }) => ({ id: `open-${id}`, label: name, onSelect: () => queueMicrotask(() => onOpen(id)) })),
     [onOpen],
+  );
+  const places = useMemo(
+    () => recent.map(({ app, item, title }) => ({
+      id: `recent-${app}-${item}`,
+      label: title ?? item!,
+      description: APPS.find((one) => one.id === app)!.name,
+      onSelect: () => queueMicrotask(() => onOpen(app, item)),
+    })),
+    [recent, onOpen],
   );
   const choose = (id: string, item?: string) => {
     // First, so that the desktop is no longer `inert` when the window takes focus.
@@ -117,6 +130,7 @@ export function Start({ running, onOpen }: StartProps) {
           })}
         </ul>
       </ShellPanel>
+      {places.length > 0 && <ShellPanel label="Recent" items={places} />}
       <ShellPanel label="Apps" items={items} />
     </>
   );

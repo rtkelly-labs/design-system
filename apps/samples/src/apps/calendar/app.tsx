@@ -33,6 +33,7 @@ import {
   TabsTab,
 } from '@rtkelly-labs/design-system';
 import { flushSync } from 'react-dom';
+import { shown } from '../../samples/useDesktop';
 import { reveal, useLinkedItem } from '../../samples/useLinkedItem';
 import {
   CALENDARS,
@@ -225,7 +226,7 @@ function EventPopover({
 }) {
   const cal = calOf(ev.cal);
   return (
-    <Popover trigger={trigger as never} title={ev.title} side="right" align="start">
+    <Popover trigger={trigger as never} title={ev.title} side="right" align="start" onOpenChange={(open) => open && shown(ev.id, ev.title)}>
       <dl className="m-0 grid grid-cols-[5.5rem_1fr] gap-x-3 gap-y-2 font-mono text-xs">
         <dt className="text-content-muted">When</dt>
         <dd className="m-0">{whenLabel(ev)}</dd>

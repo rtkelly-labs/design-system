@@ -39,6 +39,7 @@ import {
   Toolbar,
   useToast,
 } from '@rtkelly-labs/design-system';
+import { shown } from '../../samples/useDesktop';
 import { useLinkedItem } from '../../samples/useLinkedItem';
 import {
   ASSIGNEES,
@@ -304,7 +305,11 @@ export default function KanbanBoard() {
       assignee: t.assignee ?? 'none',
     };
   };
-  const openDraft = (id: string | 'new', column?: ColumnId) => setDraft(draftOf(id, column));
+  const openDraft = (id: string | 'new', column?: ColumnId) => {
+    const next = draftOf(id, column);
+    setDraft(next);
+    if (id !== 'new') shown(id, next.title);
+  };
 
   const saveDraft = () => {
     if (!draft || draft.title.trim() === '') return;

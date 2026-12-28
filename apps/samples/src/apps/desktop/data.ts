@@ -8,6 +8,8 @@ export interface DesktopApp {
   id: string;
   name: string;
   Icon: LucideIcon;
+  /** Where it is, when it is not a sample of this site. It has to join the desktop: see `src/samples/bridge.ts`. */
+  href?: string;
 }
 
 export const APPS: readonly DesktopApp[] = [
@@ -36,6 +38,9 @@ export const EARLIER: readonly Notification[] = [
 ];
 
 export const APP_IDS = APPS.map((app) => app.id);
+
+/** The app's whole address. In the browser only, since the site can be served from anywhere. */
+export const addressOf = ({ id, href = `/${id}/` }: DesktopApp) => new URL(href, location.origin).href;
 
 /** Open when the address does not say, from back to front. */
 export const FIRST_OPEN = ['observability', 'inbox', 'editor'];

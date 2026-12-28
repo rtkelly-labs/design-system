@@ -38,6 +38,7 @@ import {
   useToast,
 } from '@rtkelly-labs/design-system';
 import type { AccentToken, TableDensity } from '@rtkelly-labs/design-system';
+import { shown } from '../../samples/useDesktop';
 import { reveal, useLinkedItem } from '../../samples/useLinkedItem';
 import { TASKS } from '../kanban/data';
 import {
@@ -137,6 +138,11 @@ export default function InboxApp() {
   }, [issues, query, view, statusFilter, priorityFilter]);
 
   const filtered = query.trim() !== '' || statusFilter !== 'any' || priorityFilter !== 'any' || view !== 'all';
+  /** Opened on purpose, and not passed by on the way down the list. */
+  const openIssue = ({ id, title }: Issue) => {
+    setOpenId(id);
+    shown(id, title);
+  };
   const open = openId ? (issues.find((i) => i.id === openId) ?? null) : null;
   const selectedRows = rows.filter((r) => selected.has(r.id));
   const allSelected = rows.length > 0 && selectedRows.length === rows.length;
@@ -260,7 +266,7 @@ export default function InboxApp() {
       case 'o':
         if (!cur) return;
         e.preventDefault();
-        setOpenId(cur.id);
+        openIssue(cur);
         break;
       case 'e':
         e.preventDefault();
@@ -282,11 +288,12 @@ export default function InboxApp() {
   };
 
   useLinkedItem((id) => {
-    if (!issues.some((issue) => issue.id === id)) return;
+    const issue = issues.find((one) => one.id === id);
+    if (!issue) return;
     // Whatever it was filtered to may not have it.
     clearFilters();
     setCursor(id);
-    setOpenId(id);
+    openIssue(issue);
     const row = document.getElementById(`inbox-row-${id}`);
     if (row) reveal(row);
   });
@@ -466,7 +473,7 @@ export default function InboxApp() {
                       data-cursor={isCur ? 'true' : undefined}
                       onClick={() => {
                         setCursor(r.id);
-                        setOpenId(r.id);
+                        openIssue(r);
                       }}
                       // One mark per state. `Table` draws selection as a 4px accent edge; the cursor
                       // is an inset outline. The open row is the cursor's row wherever the reading

@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { frontWindow, keepReachable, openAll, readOpen, reduceWindows, snapAt, spreadOut, writeOpen } from '../src/apps/desktop/windows.ts';
-import { readAppLink } from '../src/apps/desktop/links.ts';
+import { NOWHERE, lastIn, name, recent, step, visit } from '../src/apps/desktop/trail.ts';
+import { readFromApp, readFromDesktop } from '../src/samples/bridge.ts';
+import { readAppLink } from '../src/samples/links.ts';
 import { reduceNotifications } from '../src/apps/desktop/notifications.ts';
 
 const area = { width: 1200, height: 800 };
@@ -126,11 +128,64 @@ test('notifications are newest first, unread until read, and no more than anyone
   assert.equal(new Set(many.map((n) => n.key)).size, 30);
 });
 
-test('only a link to one of the apps, on this site, opens a window', () => {
-  const read = (href: string) => readAppLink(href, 'https://samples.test', ['inbox', 'kanban']);
-  assert.deepEqual(read('https://samples.test/inbox/?item=DS-0871'), { app: 'inbox', item: 'DS-0871' });
-  assert.deepEqual(read('https://samples.test/kanban'), { app: 'kanban' });
+test('only a link to one of the apps opens a window, whichever site the app is on', () => {
+  const inbox = 'https://samples.test/inbox/';
+  const board = 'https://board.test/';
+  const read = (href: string) => readAppLink(href, [inbox, board]);
+  assert.deepEqual(read('https://samples.test/inbox/?item=DS-0871'), { app: inbox, item: 'DS-0871' });
+  assert.deepEqual(read('https://samples.test/inbox'), { app: inbox });
+  assert.deepEqual(read('https://board.test/?item=4'), { app: board, item: '4' });
   for (const other of ['https://elsewhere.test/inbox/', 'https://samples.test/', 'https://samples.test/blog/', 'https://samples.test/inbox/deeper/', 'mailto:a@b.test', '']) {
     assert.equal(read(other), null, other);
   }
+});
+
+test('a message is read only when it is one of ours and whole, and nothing else in it gets through', () => {
+  const mark = 'desktop-app';
+  assert.deepEqual(readFromApp({ mark, type: 'notify', title: 'Saved', intent: 'success', html: '<b>' }), { type: 'notify', title: 'Saved', intent: 'success' });
+  assert.deepEqual(readFromApp({ mark, type: 'at', item: 'DS-1', title: 'One' }), { type: 'at', item: 'DS-1', title: 'One' });
+  assert.deepEqual(readFromDesktop({ mark, type: 'look', theme: 'sketch', weight: 'quiet' }), { type: 'look', theme: 'sketch', weight: 'quiet' });
+  for (const junk of [
+    null, undefined, 'ready', 7, [], {}, { type: 'ready' }, { mark, type: 'item', item: 'DS-1' }, { mark, type: 'notify', title: 'x', intent: 'loud' },
+    { mark, type: 'at', item: 'DS-1' }, { mark, type: 'open', href: 4 }, { mark, type: 'open', href: 'x'.repeat(2001) },
+  ]) assert.equal(readFromApp(junk), null, JSON.stringify(junk));
+  for (const junk of [null, { mark, type: 'ready' }, { mark, type: 'item', item: '' }, { mark, type: 'apps', hrefs: 'all' }, { mark, type: 'apps', hrefs: [1] }]) {
+    assert.equal(readFromDesktop(junk), null, JSON.stringify(junk));
+  }
+});
+
+const issue = { app: 'inbox', item: 'DS-1' };
+const card = { app: 'kanban', item: 'DS-2' };
+
+test('back and forward go through what was opened, and opening something forgets what was ahead', () => {
+  let trail = [issue, card, { app: 'calendar' }].reduce(visit, NOWHERE);
+  trail = step(step(trail, -1), -1);
+  assert.deepEqual(trail.places[trail.at], issue);
+  assert.equal(step(trail, -1), trail, 'there is nothing before the first');
+  assert.deepEqual(step(trail, 1).places[1], card);
+  trail = visit(trail, { app: 'editor' });
+  assert.deepEqual(trail.places, [issue, { app: 'editor' }]);
+  assert.equal(step(trail, 1), trail);
+});
+
+test('going where one already is goes nowhere, and a title is kept for every visit', () => {
+  const twice = visit(visit(NOWHERE, issue), issue);
+  assert.equal(twice.places.length, 1);
+  const trail = visit(visit(name(twice, { ...issue, title: 'Flaky test' }), card), issue);
+  assert.deepEqual(trail.places.map((one) => one.title), ['Flaky test', undefined, 'Flaky test']);
+});
+
+test('an app that is opened again is still at what it was showing', () => {
+  const trail = [issue, card].reduce(visit, NOWHERE);
+  assert.deepEqual(lastIn(trail, 'inbox'), issue);
+  assert.deepEqual(lastIn(trail, 'editor'), { app: 'editor' });
+});
+
+test('the recent things are newest first, once each, without the one that is open or an app alone', () => {
+  const trail = [issue, card, { app: 'editor' }, issue, { app: 'calendar', item: 'e1' }].reduce(visit, NOWHERE);
+  assert.deepEqual(recent(trail), [issue, card]);
+  assert.deepEqual(recent(trail, 1), [issue]);
+  let long = NOWHERE;
+  for (let i = 0; i < 90; i += 1) long = visit(long, { app: 'inbox', item: String(i) });
+  assert.deepEqual([long.places.length, long.at], [50, 49]);
 });

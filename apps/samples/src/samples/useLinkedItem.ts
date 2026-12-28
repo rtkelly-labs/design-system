@@ -2,15 +2,19 @@
 
 import { useEffect, useEffectEvent } from 'react';
 
-/** Sent to a page in a window of the desktop when its frame's `data-item` has been set. */
-export const LINKED = 'linked-item';
+const LINKED = 'linked-item';
 
-/**
- * A link names one thing in a sample with `?item=`: `/inbox/?item=DS-0871`. In
- * a window of the desktop it is on the frame instead, which can be set again
- * without loading the page, and whether or not the page has started.
- */
-const linkedItem = () => window.frameElement?.getAttribute('data-item') ?? new URLSearchParams(location.search).get('item');
+/** What the desktop asked for last, kept for a sample that has yet to start. */
+let asked: string | null = null;
+
+/** Goes to one thing in the sample on this page. */
+export function linkTo(item: string): void {
+  asked = item;
+  window.dispatchEvent(new Event(LINKED));
+}
+
+/** A link names one thing in a sample with `?item=`: `/inbox/?item=DS-0871`. In a window of the desktop, the desktop does. */
+const linkedItem = () => asked ?? new URLSearchParams(location.search).get('item');
 
 /**
  * Calls back with the thing this page was linked to, on arrival and each time
