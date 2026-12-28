@@ -37,7 +37,7 @@ describe('the danger hue rule against a Level that collides', () => {
 
   it('can be narrowed to one Level', () => {
     expect(findHueCollisions([tertiary, danger], ['sketch'])).toHaveLength(1);
-    expect(findHueCollisions([tertiary, danger], ['midnight'])).toEqual([]);
+    expect(findHueCollisions([tertiary, danger], ['slate'])).toEqual([]);
   });
 
   it('warns once, naming the hue and the Level', () => {

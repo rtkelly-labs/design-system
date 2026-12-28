@@ -2,7 +2,7 @@
 
 The foundational visual design system for **ryankelly.dev** and every personal surface that has
 to look like it. Built around a **brutalist / neon-terminal** aesthetic: hard edges, zero
-border-radius, offset shadows, and two themes — `midnight`, coloured chalk on slate, and `sketch`,
+border-radius, offset shadows, and two themes — `slate`, coloured chalk on slate, and `sketch`,
 warm paper and pen ink.
 
 ## This is a multi-surface system, and that is the foundational decision
@@ -26,7 +26,7 @@ Two decisions carry this, and they are worth reading before changing anything ab
   The root decision. Why per-surface palettes, manual ports and a runtime theming service were
   all rejected, and why the source is TypeScript rather than JSON.
 - [**ADR 0003 — Two Levels, each independently authored**](./docs/adr/0003-two-levels-independently-authored.md).
-  `midnight` and `sketch`, neither derived from the other. Neither is named for its polarity,
+  `slate` and `sketch`, neither derived from the other. Neither is named for its polarity,
   which is what keeps `Polarity` a real declared property.
 - [**ADR 0001 — Hues are declared below Roles**](./docs/adr/0001-hues-declared-below-roles.md).
   Components address a colour by its **job** (`accent.primary`), never its appearance (`cyan`).
@@ -144,7 +144,7 @@ import { ThemeProvider, Button, Card, PageTitle, Badge, Divider } from '@rtkelly
 
 export function App() {
   return (
-    <ThemeProvider defaultLevel="midnight">
+    <ThemeProvider defaultLevel="slate">
       <main style={{ padding: '2rem' }}>
         <PageTitle subtitle="Foundation Design System Surface">
           [ MY APPLICATION ]
