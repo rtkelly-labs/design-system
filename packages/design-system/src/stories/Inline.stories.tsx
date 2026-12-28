@@ -42,7 +42,7 @@ export const Default: Story = {
       <Button square aria-label="Settings">
         <NerdIcon name="settings" aria-hidden />
       </Button>
-      <Badge accent="quiet">12 cards</Badge>
+      <Badge accent="quiet">12 CARDS</Badge>
     </Inline>
   ),
 };
@@ -58,7 +58,7 @@ export const Baseline: Story = {
       <span>Deployed to</span>
       <Tag text="production" />
       <span>with</span>
-      <Badge accent="quiet">3 warnings</Badge>
+      <Badge accent="quiet">3 WARNINGS</Badge>
       <span>and no failed checks.</span>
     </Inline>
   ),

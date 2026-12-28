@@ -12,10 +12,10 @@ export default function BasicTable() {
       data={[...rows]}
       keyExtractor={(row) => row.id}
       columns={[
-        { header: 'Service', accessor: 'service', rowHeader: true },
-        { header: 'Region', accessor: 'region' },
-        { header: 'Branch', accessor: 'branch' },
-        { header: 'Commit', accessor: 'commit' },
+        { header: 'SERVICE', accessor: 'service', rowHeader: true },
+        { header: 'REGION', accessor: 'region' },
+        { header: 'BRANCH', accessor: 'branch' },
+        { header: 'COMMIT', accessor: 'commit' },
       ]}
     />
   );

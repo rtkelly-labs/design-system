@@ -118,15 +118,15 @@ function FinanceOverview() {
         data={INGESTIONS}
         keyExtractor={(row) => row.id}
         columns={[
-          { header: 'Timestamp', accessor: 'timestamp' },
-          { header: 'Statement source', accessor: 'source' },
-          { header: 'Count', accessor: (row) => `${row.count} items` },
+          { header: 'TIMESTAMP', accessor: 'timestamp' },
+          { header: 'STATEMENT SOURCE', accessor: 'source' },
+          { header: 'COUNT', accessor: (row) => `${row.count} items` },
           {
-            header: 'Status',
-            accessor: (row) => <Badge status accent={INGESTION_ACCENT[row.status]}>{row.status}</Badge>,
+            header: 'STATUS',
+            accessor: (row) => <Badge accent={INGESTION_ACCENT[row.status]}>{row.status.toUpperCase()}</Badge>,
           },
           {
-            header: 'Action',
+            header: 'ACTION',
             accessor: (row) => (
               <Button size="sm" aria-label={`View ${row.source}`}>
                 View
@@ -264,10 +264,10 @@ function StudioPosts() {
         data={POSTS}
         keyExtractor={(row) => row.id}
         columns={[
-          { header: 'Title', accessor: 'title' },
-          { header: 'Author', accessor: 'author' },
-          { header: 'Updated', accessor: 'updated' },
-          { header: 'State', accessor: (row) => <Badge status accent={POST_ACCENT[row.state]}>{row.state}</Badge> },
+          { header: 'TITLE', accessor: 'title' },
+          { header: 'AUTHOR', accessor: 'author' },
+          { header: 'UPDATED', accessor: 'updated' },
+          { header: 'STATE', accessor: (row) => <Badge accent={POST_ACCENT[row.state]}>{row.state.toUpperCase()}</Badge> },
         ]}
       />
     </>
@@ -288,7 +288,7 @@ export function ContentStudio() {
       sidebar={
         <AppSidebar
           label="Content studio"
-          header={<Badge accent="secondary">Field notes · Studio</Badge>}
+          header={<Badge accent="secondary">FIELD NOTES · STUDIO</Badge>}
           footer={<StudioAccount />}
         >
           <AppSidebarNav label="Content" items={STUDIO_NAV} activeId={activeId} onNavigate={setActiveId} />

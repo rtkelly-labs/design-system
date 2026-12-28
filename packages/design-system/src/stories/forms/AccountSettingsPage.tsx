@@ -65,7 +65,7 @@ export function AccountSettingsPage({
   return (
     <AppShell
       sidebar={
-        <AppSidebar label="Account" header={<Badge accent="secondary">Your account</Badge>}>
+        <AppSidebar label="Account" header={<Badge accent="secondary">YOUR ACCOUNT</Badge>}>
           <AppSidebarNav label="Account sections" items={NAV} activeId="profile" />
         </AppSidebar>
       }
@@ -77,7 +77,7 @@ export function AccountSettingsPage({
             </Button>
           }
         >
-          <Badge accent="quiet">Signed in as Ada</Badge>
+          <Badge accent="success">SIGNED IN AS ADA</Badge>
         </AppTopbar>
       }
     >

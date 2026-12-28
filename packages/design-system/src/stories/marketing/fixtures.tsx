@@ -95,7 +95,7 @@ export const launchTiers: readonly TierFixture[] = [
     description: 'For a small team theming several products.',
     features: ['Unlimited projects', 'Custom levels', 'Contrast reports', 'Terminal schemes'],
     accent: 'tertiary',
-    badge: 'Popular',
+    badge: 'POPULAR',
     action: 'Start trial',
     href: '/signup?plan=studio',
   },
@@ -264,7 +264,7 @@ export function ProductLaunchPage() {
   return (
     <MarketingPage site={marketing}>
       <Hero
-        eyebrow={<Badge accent="tertiary">Now in beta</Badge>}
+        eyebrow={<Badge accent="tertiary">NOW IN BETA</Badge>}
         title="Themes you can audit"
         subtitle="A contrast-checked palette, two levels and every export, from one source file."
         actions={
@@ -298,7 +298,7 @@ export function ProjectSitePage() {
     <MarketingPage site={projectSite}>
       <Hero
         align="start"
-        eyebrow={<Badge accent="quiet">v0.9 · MIT</Badge>}
+        eyebrow={<Badge accent="success">v0.9 · MIT</Badge>}
         title="A design system"
         subtitle="Tokens, components and the gates that hold them."
         actions={

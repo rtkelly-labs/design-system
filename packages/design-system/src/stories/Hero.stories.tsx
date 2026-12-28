@@ -27,7 +27,7 @@ type Story = StoryObj<typeof Hero>;
  */
 export const Default: Story = {
   args: {
-    eyebrow: <Badge accent="tertiary">Now in beta</Badge>,
+    eyebrow: <Badge accent="tertiary">NOW IN BETA</Badge>,
     title: 'Themes you can audit',
     subtitle: 'A contrast-checked palette, two levels and every export, from one source file.',
     actions: (
@@ -51,7 +51,7 @@ export const Default: Story = {
 export const WithMedia: Story = {
   args: {
     align: 'start',
-    eyebrow: <Badge accent="quiet">v0.9 · MIT</Badge>,
+    eyebrow: <Badge accent="success">v0.9 · MIT</Badge>,
     title: 'A design system',
     subtitle: 'Tokens, components and the gates that hold them.',
     actions: (

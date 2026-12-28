@@ -43,8 +43,8 @@ export const WithChildren: Story = {
   render: () => (
     <PageHeader title="Deployments" subtitle="Every build, newest first" accent="primary">
       <div style={{ display: 'flex', gap: '0.5rem' }}>
-        <Badge accent="success">14 passing</Badge>
-        <Badge accent="warning">1 skipped</Badge>
+        <Badge accent="success">14 PASSING</Badge>
+        <Badge accent="warning">1 SKIPPED</Badge>
       </div>
     </PageHeader>
   ),

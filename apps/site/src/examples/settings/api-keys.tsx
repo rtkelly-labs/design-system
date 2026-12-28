@@ -189,7 +189,7 @@ export function ApiKeys() {
                     </TableCell>
                     <TableCell>{h.events}</TableCell>
                     <TableCell>
-                      <Badge status accent={h.status === 'enabled' ? 'secondary' : 'quiet'}>{h.status}</Badge>
+                      <Badge accent={h.status === 'enabled' ? 'secondary' : 'quiet'}>{h.status}</Badge>
                     </TableCell>
                   </TableRow>
                 ))}

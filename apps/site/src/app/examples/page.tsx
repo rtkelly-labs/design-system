@@ -30,7 +30,7 @@ export default function ExamplesIndex() {
                 <span className="text-content-secondary">{sample.lede}</span>
                 <span className="font-mono text-xs text-content-muted">{sample.components.join(' · ')}</span>
               </Link>
-              <div className="flex justify-between border-t-2 border-edge-strong px-5 py-2 font-sans text-xs font-bold">
+              <div className="flex justify-between border-t-2 border-edge-strong px-5 py-2 font-mono text-xs font-bold uppercase tracking-wider">
                 <Link href={sampleHref(sample)} className="text-accent-primary no-underline hover:underline">
                   Open →<span className="sr-only"> {sample.title}</span>
                 </Link>

@@ -40,10 +40,10 @@ const runs: Run[] = [
 ];
 
 const runColumns: Column<Run>[] = [
-  { header: 'Job', accessor: 'job', rowHeader: true },
-  { header: 'State', accessor: 'state' },
+  { header: 'JOB', accessor: 'job', rowHeader: true },
+  { header: 'STATE', accessor: 'state' },
   {
-    header: 'Output',
+    header: 'OUTPUT',
     accessor: (row) => (
       <InlineAction className="font-mono" disabled={row.state === 'running'} onClick={() => undefined}>
         view output
@@ -51,7 +51,7 @@ const runColumns: Column<Run>[] = [
     ),
   },
   {
-    header: 'Run',
+    header: 'RUN',
     accessor: (row) => (
       <InlineAction className="font-mono" href={`#${row.id}`}>
         {row.id}

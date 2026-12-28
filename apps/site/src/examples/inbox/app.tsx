@@ -417,11 +417,11 @@ export default function InboxApp() {
                   </TableHead>
                   <TableHead className="w-10 px-1">PRI</TableHead>
                   <TableHead className="hidden w-24 md:table-cell">ID</TableHead>
-                  <TableHead>Title</TableHead>
-                  <TableHead className="hidden w-32 md:table-cell">Status</TableHead>
+                  <TableHead>TITLE</TableHead>
+                  <TableHead className="hidden w-32 md:table-cell">STATUS</TableHead>
                   <TableHead className="hidden w-12 text-center md:table-cell">WHO</TableHead>
                   <TableHead className="hidden w-12 text-right lg:table-cell">CMT</TableHead>
-                  <TableHead className="w-28 text-right">Updated</TableHead>
+                  <TableHead className="w-28 text-right">UPDATED</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -482,7 +482,7 @@ export default function InboxApp() {
                         </div>
                       </TableCell>
                       <TableCell className="hidden md:table-cell">
-                        <Badge status accent={STATUS_ACCENT[r.status]} className="border px-1.5 py-0 text-[0.65rem]">
+                        <Badge accent={STATUS_ACCENT[r.status]} className="border px-1.5 py-0 text-[0.65rem]">
                           {r.status}
                         </Badge>
                       </TableCell>
@@ -574,7 +574,7 @@ function IssueDetail({
         </Menu>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Badge status accent={STATUS_ACCENT[issue.status]}>{issue.status}</Badge>
+        <Badge accent={STATUS_ACCENT[issue.status]}>{issue.status}</Badge>
         <Badge accent="quiet">{issue.priority}</Badge>
         {issue.labels.map((l) => (
           <Badge key={l} accent="quiet">{l}</Badge>

@@ -29,10 +29,10 @@ export default function FilteredTable() {
         keyExtractor={(row) => row.id}
         emptyText={`NO DEPLOYMENTS MATCH “${query.trim()}”`}
         columns={[
-          { header: 'Service', accessor: 'service', rowHeader: true },
-          { header: 'Branch', accessor: 'branch' },
-          { header: 'Author', accessor: 'author' },
-          { header: 'Region', accessor: 'region' },
+          { header: 'SERVICE', accessor: 'service', rowHeader: true },
+          { header: 'BRANCH', accessor: 'branch' },
+          { header: 'AUTHOR', accessor: 'author' },
+          { header: 'REGION', accessor: 'region' },
         ]}
       />
     </div>

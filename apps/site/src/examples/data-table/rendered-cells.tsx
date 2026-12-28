@@ -11,25 +11,25 @@ const STATUS_INTENT = {
 } as const;
 
 const columns: Column<Deployment>[] = [
-  { header: 'Service', accessor: 'service', rowHeader: true },
+  { header: 'SERVICE', accessor: 'service', rowHeader: true },
   {
-    header: 'Status',
+    header: 'STATUS',
     accessor: (row) => <Badge accent={STATUS_INTENT[row.status]}>{row.status}</Badge>,
     // Sort on the value, not on the rendered badge.
     sortValue: (row) => row.status,
   },
   {
-    header: 'Duration',
+    header: 'DURATION',
     accessor: (row) => (row.duration ? formatDuration(row.duration) : '—'),
     sortValue: (row) => row.duration,
     className: 'text-right tabular-nums',
   },
   {
-    header: 'Started',
+    header: 'STARTED',
     accessor: (row) => formatStamp(row.startedAt),
     sortValue: (row) => row.startedAt,
   },
-  { header: 'Author', accessor: 'author', enableSorting: false },
+  { header: 'AUTHOR', accessor: 'author', enableSorting: false },
 ];
 
 export default function RenderedCells() {

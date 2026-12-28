@@ -91,7 +91,7 @@ export const ControlledChromeless: Story = {
             No control bar, no arrow keys, no fullscreen.
           </p>
           <div style={{ marginTop: '2rem' }}>
-            <Badge accent="primary">The caller owns the index</Badge>
+            <Badge accent="primary">THE CALLER OWNS THE INDEX</Badge>
           </div>
         </div>
       </Slide>

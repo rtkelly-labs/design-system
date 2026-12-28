@@ -30,10 +30,10 @@ export default function VirtualizedTable() {
       keyExtractor={(row) => row.seq}
       columns={[
         { header: '#', accessor: 'seq', rowHeader: true, className: 'tabular-nums' },
-        { header: 'Service', accessor: 'service' },
-        { header: 'Region', accessor: 'region' },
-        { header: 'Status', accessor: 'status', className: 'tabular-nums' },
-        { header: 'Latency ms', accessor: 'latency', className: 'text-right tabular-nums' },
+        { header: 'SERVICE', accessor: 'service' },
+        { header: 'REGION', accessor: 'region' },
+        { header: 'STATUS', accessor: 'status', className: 'tabular-nums' },
+        { header: 'LATENCY MS', accessor: 'latency', className: 'text-right tabular-nums' },
       ]}
     />
   );
