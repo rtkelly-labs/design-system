@@ -70,6 +70,8 @@ colophon-card-marker	ColophonCard
 colophon-card-name	ColophonCard
 colophon-card-role	ColophonCard
 colophon-card-watermark	ColophonCard
+color-field	ColorField
+color-field-well	ColorField
 cta-section	CTASection
 cta-section-actions	CTASection
 cta-section-body	CTASection
