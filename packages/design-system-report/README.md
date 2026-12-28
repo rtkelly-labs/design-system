@@ -7,7 +7,7 @@ byte of CSS it needs, inlined. No build step, nothing to serve, styled by
 ```bash
 pnpm add -D @rtkelly-labs/design-system @rtkelly-labs/design-system-report esbuild tailwindcss
 npx ds-report audit.tsx --theme white              # → audit.html
-npx ds-report audit.tsx --theme midnight,sketch    # both rungs, one render
+npx ds-report audit.tsx --theme slate,sketch    # both rungs, one render
 ```
 
 ```tsx
@@ -48,7 +48,7 @@ esbuild strips types without reading them, so without this a wrong prop is not a
 error but a report with `[object Object]` in it. Adds about 850ms.
 
 **Linted** against the design system's own rules. Colours must address roles — a
-hex literal renders identically on `midnight` and on `sketch`, so those four rules
+hex literal renders identically on `slate` and on `sketch`, so those four rules
 block. Two more warn: values that change between runs (`new Date()`,
 `Math.random()`) and behaviour that cannot run (`onClick`, `useState`) in a
 document with no client JS.
@@ -56,7 +56,7 @@ document with no client JS.
 | Flag | |
 |---|---|
 | `-o, --output <file>` | Default: the input with an `.html` extension. |
-| `-t, --theme <rungs>` | Comma-separated: `midnight` · `sketch`. Default `sketch`. |
+| `-t, --theme <rungs>` | Comma-separated: `slate` · `sketch`. Default `sketch`. |
 | `--title <text>` | Document `<title>`. Default: the input's filename. |
 | `--offline` | Drop the webfont import. Type falls back to the system stacks. |
 | `--strict` | Treat lint warnings as errors. Use this in CI. |
