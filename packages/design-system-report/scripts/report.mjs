@@ -2,7 +2,7 @@
  * Runs the report CLI straight from `src/`, so a report can be rendered in this
  * repo without building first.
  *
- *   pnpm report path/to/report.tsx --theme midnight
+ *   pnpm report path/to/report.tsx --theme slate
  *
  * Consumers get the built `ds-report` bin instead. The one subtlety is *where*
  * the bundle is written: the renderer resolves

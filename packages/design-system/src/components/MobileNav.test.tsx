@@ -220,7 +220,7 @@ describe('MobileNav', () => {
   // `Drawer` carries the scoped Level across (#281); this holds `MobileNav`
   // to inheriting it rather than rendering a portal of its own that does not.
   it('opens with the scoped Level, not the document one', async () => {
-    document.documentElement.setAttribute('data-theme', 'midnight');
+    document.documentElement.setAttribute('data-theme', 'slate');
     render(
       <ThemeProvider scoped defaultLevel="sketch">
         <MobileNav label="Primary" defaultOpen>

@@ -11,7 +11,7 @@ This document is the visual contract and design judgment guide for `@rtkelly-lab
 
 ## 1. Product Feel & Identity
 
-The aesthetic is **Brutalist Neon Terminal** (`midnight` dark default) meets **Architectural Drafting Table** (`sketch` warm paper light).
+The aesthetic is **Brutalist Neon Terminal** (`slate` dark default) meets **Architectural Drafting Table** (`sketch` warm paper light).
 
 * **Information Density:** High. Favor compact data presentations, technical grids, and dense command surfaces over sprawling whitespace.
 * **Structural Edges:** Edges are razor-sharp and drawn with high contrast. Never imply boundaries with background gradients; draw them with 1px or 2px solid rules.
@@ -35,7 +35,7 @@ When constructing a screen or report:
    * Page canvas sits on `surface.base`.
    * Grouped content and interactive cards lift into `surface.raised`.
    * Form inputs and data wells are recessed into `surface.sunken`.
-   * Code blocks sit on `codeGround`: the sunken slate on `midnight`, a white sheet on `sketch`.
+   * Code blocks sit on `codeGround`: the sunken slate on `slate`, a white sheet on `sketch`.
 
 ---
 
@@ -43,7 +43,7 @@ When constructing a screen or report:
 
 Do not treat themes as an inverted "light and dark" switch. Neither theme is derived from the other:
 
-* **`midnight` (Dark Default):** Coloured chalk on a slate ground (`#1e2428`). Levelled accents (Cyan, Violet, Magenta).
+* **`slate` (Dark Default):** Coloured chalk on a slate ground (`#1e2428`). Levelled accents (Cyan, Violet, Magenta).
 * **`sketch` (Warm Paper Light):** Deep graphite ink on warm architectural drafting paper (`#f5f3ec`). Pen-colored accents (India ink, 2H pencil, technical ochre).
 
 ---
@@ -71,7 +71,7 @@ Do not treat themes as an inverted "light and dark" switch. Neither theme is der
 * ❌ **DON'T** use emoji as section markers or bullet icons. Use the form itself, or `✓` and `•` in a list.
 * ❌ **DON'T** bracket headings or set dashboards in small mono labels. Terminal marks on a page that is not a terminal read as a costume.
 * ❌ **DON'T** hardcode arbitrary Tailwind color classes (`bg-blue-500`, `text-purple-400`). Use semantic role tokens (`bg-surface-raised`, `text-accent-primary`).
-* ✅ **DO** verify designs in both `midnight` (chalk on slate) and `sketch` (ink on warm paper).
+* ✅ **DO** verify designs in both `slate` (chalk on slate) and `sketch` (ink on warm paper).
 * ✅ **DO** keep information density compact, structured, and legible for developer workflows.
 * ✅ **DO** ensure high contrast: all text-to-ground pairs must clear WCAG AA (4.5:1) floor minimums.
 * ❌ **DON'T** animate with glides, fades, shimmer or easing on a loop. A loop steps, like a cursor.
@@ -88,7 +88,7 @@ Every form rule above has a counterpart in time. Full rules: `DESIGN.md` §8.
 * **The moving part is a drawn mark**: a lit cell, an inked side, a hatched quarter. No gradient sweep, shimmer or cross-fade.
 * **One live mark per region.** A group header, a working line, a pending button. Rows show the still first frame, and their elapsed time does the moving.
 * **Motion moves the mark, never the layout.** Fixed box; nothing beside it shifts.
-* **One clock, two drawings.** Box, steps and period are the Medium's and identical on both themes; only the drawing differs (`docs/adr/0007`). The quadrant is the reference mark: a lit cell on `midnight`, a pen-hatched quarter over a pencil square on `sketch`, one step per `considered`.
+* **One clock, two drawings.** Box, steps and period are the Medium's and identical on both themes; only the drawing differs (`docs/adr/0007`). The quadrant is the reference mark: a lit cell on `slate`, a pen-hatched quarter over a pencil square on `sketch`, one step per `considered`.
 * **Time is declared.** Periods are whole multiples of `considered`; components take `now` as a prop and never read the clock.
 * **Reduced motion slows an indicator to a third, never stops it.** Decorative motion is removed.
 * **Text is swapped, never animated.** No typewriter, no shimmer.

@@ -16,7 +16,7 @@ When an agent writes UI in this estate, it must conform to these non-negotiable 
    * Always depend on `@rtkelly-labs/design-system` (published on npm).
    * Never use legacy scopes (`@rtkelly13/design-system`) or brittle relative file links (`file:../../...`). A packed archive (`file:temp/design-system.tgz`) is allowed: it installs what npm would.
 2. **Dual-Theme Ladder**:
-   * Two independent rungs: **`midnight`** (dark slate/neon terminal default) and **`sketch`** (warm architectural drafting paper).
+   * Two independent rungs: **`slate`** (dark slate/neon terminal default) and **`sketch`** (warm architectural drafting paper).
    * Themes are not an inverted light/dark flip. Every view must resolve through semantic role tokens (`--ds-*`).
 3. **Zero Border Radius**:
    * Strictly 0px radius (`rounded-none`). No `rounded-sm`, `rounded-md`, `rounded-lg`, or `rounded-full`.

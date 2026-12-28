@@ -142,13 +142,13 @@ try {
   const cli = ['--yes', 'ds-report'];
   console.log('\nDriving ds-report:');
 
-  const first = run('npx', [...cli, 'report.tsx', '--theme', 'midnight,sketch', '--strict'], project);
+  const first = run('npx', [...cli, 'report.tsx', '--theme', 'slate,sketch', '--strict'], project);
   check('renders both rungs from one invocation', first.ok);
 
   const sketch = path.join(project, 'report.sketch.html');
-  const midnight = path.join(project, 'report.midnight.html');
+  const slate = path.join(project, 'report.slate.html');
   const sketchHtml = readFileSync(sketch, 'utf8');
-  check('writes one file per rung', sketchHtml.length > 0 && readFileSync(midnight, 'utf8').length > 0);
+  check('writes one file per rung', sketchHtml.length > 0 && readFileSync(slate, 'utf8').length > 0);
   check('declares the rung on the root element', sketchHtml.includes('data-theme="sketch"'));
   check('emits no script tag', !/<script\b/.test(sketchHtml));
   check('emits no external stylesheet', !/<link\b/.test(sketchHtml));

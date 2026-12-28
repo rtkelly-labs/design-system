@@ -16,8 +16,8 @@ function Probe() {
       <button type="button" onClick={cycleLevel}>
         Next
       </button>
-      <button type="button" onClick={() => setLevel('midnight')}>
-        Midnight
+      <button type="button" onClick={() => setLevel('slate')}>
+        Slate
       </button>
     </>
   );
@@ -52,12 +52,12 @@ describe('ThemeProvider', () => {
 
   it('provides level state and cycles through the ladder', async () => {
     render(
-      <ThemeProvider defaultLevel="midnight" persist={false} followSystem={false}>
+      <ThemeProvider defaultLevel="slate" persist={false} followSystem={false}>
         <Probe />
       </ThemeProvider>,
     );
 
-    expect(screen.getByTestId('level').textContent).toBe('midnight');
+    expect(screen.getByTestId('level').textContent).toBe('slate');
     expect(screen.getByTestId('polarity').textContent).toBe('dark');
     expect(screen.getByTestId('levels').textContent).toBe(THEME_LEVELS.join(','));
 
@@ -65,14 +65,14 @@ describe('ThemeProvider', () => {
     await waitFor(() => expect(screen.getByTestId('level').textContent).toBe('sketch'));
     expect(screen.getByTestId('polarity').textContent).toBe('light');
 
-    screen.getByRole('button', { name: 'Midnight' }).click();
-    await waitFor(() => expect(screen.getByTestId('level').textContent).toBe('midnight'));
+    screen.getByRole('button', { name: 'Slate' }).click();
+    await waitFor(() => expect(screen.getByTestId('level').textContent).toBe('slate'));
   });
 
   it('keeps the stored level under StrictMode (issue 395)', async () => {
     // StrictMode mounts, unmounts and remounts. The first pass must not write the
     // default to the document or storage, or the remount trusts it over the stored level.
-    const store = new Map<string, string>([[THEME_STORAGE_KEY, 'midnight']]);
+    const store = new Map<string, string>([[THEME_STORAGE_KEY, 'slate']]);
     const original = Object.getOwnPropertyDescriptor(window, 'localStorage');
     Object.defineProperty(window, 'localStorage', {
       configurable: true,
@@ -91,9 +91,9 @@ describe('ThemeProvider', () => {
         </StrictMode>,
       );
 
-      await waitFor(() => expect(screen.getByTestId('level').textContent).toBe('midnight'));
-      expect(document.documentElement.getAttribute(THEME_ATTRIBUTE)).toBe('midnight');
-      expect(store.get(THEME_STORAGE_KEY)).toBe('midnight');
+      await waitFor(() => expect(screen.getByTestId('level').textContent).toBe('slate'));
+      expect(document.documentElement.getAttribute(THEME_ATTRIBUTE)).toBe('slate');
+      expect(store.get(THEME_STORAGE_KEY)).toBe('slate');
     } finally {
       if (original) Object.defineProperty(window, 'localStorage', original);
       else Reflect.deleteProperty(window, 'localStorage');
@@ -152,7 +152,7 @@ describe('ThemeProvider', () => {
   });
 
   it('themes a scoped subtree without changing the document or persisting', async () => {
-    document.documentElement.setAttribute(THEME_ATTRIBUTE, 'midnight');
+    document.documentElement.setAttribute(THEME_ATTRIBUTE, 'slate');
     render(
       <ThemeProvider
         defaultLevel="sketch"
@@ -168,7 +168,7 @@ describe('ThemeProvider', () => {
     const wrapper = screen.getByTestId('level').parentElement as HTMLElement;
     expect(wrapper.getAttribute(THEME_ATTRIBUTE)).toBe('sketch');
     expect(wrapper.className).toContain('mt-4');
-    expect(document.documentElement.getAttribute(THEME_ATTRIBUTE)).toBe('midnight');
+    expect(document.documentElement.getAttribute(THEME_ATTRIBUTE)).toBe('slate');
     await waitFor(() => expect(screen.getByTestId('level').textContent).toBe('sketch'));
   });
 
@@ -176,7 +176,7 @@ describe('ThemeProvider', () => {
     // Replace the ambient storage with an explicit spy surface: jsdom's
     // `localStorage` is per-environment and asserting against its emptiness
     // proves nothing if a host ever swaps it out.
-    const store = new Map<string, string>([[THEME_STORAGE_KEY, 'midnight']]);
+    const store = new Map<string, string>([[THEME_STORAGE_KEY, 'slate']]);
     const getItem = vi.fn((key: string) => store.get(key) ?? null);
     const setItem = vi.fn((key: string, value: string) => store.set(key, value));
     const original = Object.getOwnPropertyDescriptor(window, 'localStorage');
@@ -201,7 +201,7 @@ describe('ThemeProvider', () => {
 
       expect(getItem).not.toHaveBeenCalled();
       expect(setItem).not.toHaveBeenCalled();
-      expect(store.get(THEME_STORAGE_KEY)).toBe('midnight');
+      expect(store.get(THEME_STORAGE_KEY)).toBe('slate');
     } finally {
       if (original) {
         Object.defineProperty(window, 'localStorage', original);
