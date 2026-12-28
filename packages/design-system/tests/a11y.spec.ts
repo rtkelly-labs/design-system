@@ -24,7 +24,7 @@ import { IS_STORY_SURFACE, waitForStoryRendered } from './story-ready';
  * ## Both Levels, because half the rules are about colour
  *
  * `color-contrast` is the rule most likely to catch something here, and it can
- * only be true of a rendered Level. `midnight` and `sketch` are authored
+ * only be true of a rendered Level. `slate` and `sketch` are authored
  * independently (ADR 0003), so passing on one says nothing about the other.
  *
  * ## A ratchet, with the violations listed
@@ -53,7 +53,7 @@ function assertedStoryIds(): string[] {
  */
 const KNOWN: Record<string, number> = {};
 
-const LEVELS = ['midnight', 'sketch'] as const;
+const LEVELS = ['slate', 'sketch'] as const;
 
 /**
  * The components the visual suite asserts at a narrow viewport, read from its
@@ -125,7 +125,7 @@ function projectTag(id: string): { tag?: string } {
  * genuine, and is fixed.
  */
 function pinsItsOwnLevel(id: string): boolean {
-  return /--(dark|sketch|midnight)-mode$|--all-levels$/.test(id);
+  return /--(dark|sketch|slate)-mode$|--all-levels$/.test(id);
 }
 
 /**

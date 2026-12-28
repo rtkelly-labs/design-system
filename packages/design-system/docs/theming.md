@@ -13,7 +13,7 @@ marked, are in [`DESIGN.md`](../../../DESIGN.md). Vocabulary is in [`CONTEXT.md`
 Everything else derives from it: `src/theme.css` (generated), the runtime provider, the
 Storybook toolbar, the walkthrough matrix, and the contrast gate.
 
-There are two, `midnight` (polarity `dark`) and `sketch` (polarity `light`).
+There are two, `slate` (polarity `dark`) and `sketch` (polarity `light`).
 
 The ladder ran to four rungs — `midnight`, `dim`, `bright`, `white` — until `0.5.0`. The
 argument for four was sound: two themes can share a polarity and still want different grounds.
@@ -42,10 +42,10 @@ Four rules follow from that, and they are what keep hand-authored levels maintai
    the opposite of what the collapse is usually assumed to do. `LEVELS[x].polarity` drives
    `color-scheme`, the `dark:`/`light:` variants, and the `prefers-color-scheme` mapping in
    `SYSTEM_LEVEL`. That survives because **neither level is named for its polarity**:
-   `midnight` names a ground, `sketch` names a surface. Had they been called `dark` and
+   `slate` names a ground, `sketch` names a surface. Had they been called `dark` and
    `light`, `SYSTEM_LEVEL` would have degenerated to an identity map and
    `Record<Polarity, T>` would have become `Record<ThemeLevel, T>`. `dark:` now means
-   `midnight` and `light:` means `sketch`, and both remain for non-colour utilities.
+   `slate` and `light:` means `sketch`, and both remain for non-colour utilities.
 4. **Every level colour is a literal.** No `color-mix` derivation, because percentages tuned
    against near-black do not hold at the light end — and because literals make
    `pnpm check:contrast` able to audit all 386 pairs without a browser — including every
@@ -54,7 +54,7 @@ Four rules follow from that, and they are what keep hand-authored levels maintai
 
 Selection is `data-theme="<level>"` on the root (the level class is mirrored for consumers
 whose own CSS selects on it). `<ThemeProvider scoped>` themes a subtree instead — a `sketch`
-panel inside a `midnight` page resolves correctly at any depth. For SSR, render
+panel inside a `slate` page resolves correctly at any depth. For SSR, render
 `getThemeInitScript()` in an inline `<script>` in `<head>`: it sets the attribute before
 first paint, which React cannot do without either a flash or a hydration mismatch.
 

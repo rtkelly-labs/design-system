@@ -35,7 +35,7 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
  * a `Button`, and one that needs to be removed is a `Tag`.
  *
  * The accent carries the meaning, so choose it by role rather than by colour —
- * `intent.danger` for a failure, `quiet` for a neutral count. On `midnight`
+ * `intent.danger` for a failure, `quiet` for a neutral count. On `slate`
  * that is pink and grey; on another level it is whatever those roles resolve
  * to, and the badge stays correct because it never names a hue.
  *
