@@ -27,7 +27,7 @@ export interface Rgb {
 }
 
 const HEX = /^#([0-9a-f]{3,8})$/i;
-const RGB_FN = /^rgba?\(\s*([0-9.]+)[\s,]+([0-9.]+)[\s,]+([0-9.]+)(?:[\s,/]+([0-9.]+))?\s*\)$/i;
+const RGB_FN = /^rgba?\(\s*(\d*\.?\d+)[\s,]+(\d*\.?\d+)[\s,]+(\d*\.?\d+)(?:[\s,/]+(\d*\.?\d+))?\s*\)$/i;
 
 /** Parse `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb()` and `rgba()`. */
 export function parseColor(value: string): Rgb {

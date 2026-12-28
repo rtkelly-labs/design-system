@@ -1,5 +1,6 @@
 /* eslint-disable design-system/no-colour-literals -- the colours are the data */
 import { useState } from 'react';
+import type { FormEvent } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ColorField } from './ColorField';
@@ -64,6 +65,21 @@ describe('ColorField', () => {
     render(<Held start="#12" error="Enter a hex colour" />);
     expect(field().getAttribute('aria-invalid')).toBe('true');
     expect(document.getElementById(field().getAttribute('aria-describedby')!)!.textContent).toBe('Enter a hex colour');
+  });
+
+  it('cannot be changed any way while it is read-only', () => {
+    vi.stubGlobal('EyeDropper', class {});
+    render(<Held readOnly />);
+    expect(field().readOnly).toBe(true);
+    expect([well(), screen.getByRole<HTMLButtonElement>('button')].every((one) => one.disabled)).toBe(true);
+  });
+
+  it('does not send the form it is in when a colour is picked', () => {
+    vi.stubGlobal('EyeDropper', class { open = () => new Promise(() => {}); });
+    const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
+    render(<form onSubmit={onSubmit}><Held /></form>);
+    fireEvent.click(screen.getByRole('button'));
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it('is disabled as a whole', () => {

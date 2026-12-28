@@ -3,7 +3,7 @@ import { LEVELS } from './levels';
 import { nearestColors, toHex } from './contrast';
 
 describe('toHex', () => {
-  it.each([['#ABC', '#aabbcc'], ['rgb(255, 0, 8)', '#ff0008'], ['#11223344', '#112233'], [' #112233 ', '#112233'], ['tomato', null], ['#12', null], ['', null]])('%s', (value, hex) => {
+  it.each([['#ABC', '#aabbcc'], ['rgb(255, 0, 8)', '#ff0008'], ['#11223344', '#112233'], [' #112233 ', '#112233'], ['tomato', null], ['#12', null], ['', null], ['rgb(1..2, 0, 0)', null], ['rgb(., 0, 0)', null], ['rgb(999, .4, 0)', '#ff0000']])('%s', (value, hex) => {
     expect(toHex(value)).toBe(hex);
   });
 });
