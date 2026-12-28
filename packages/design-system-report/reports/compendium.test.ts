@@ -123,12 +123,14 @@ describe('compendium coverage', () => {
     const missing: string[] = [];
     for (const plate of PLATES) {
       const all = exercised(plate);
+      // A component excused from showing its slot has only this to say its plate uses it.
+      if (plate.component in CLIENT_ONLY_PARTS && !all.has((ds as Record<string, unknown>)[plate.component])) missing.push(plate.component);
       const parts = analysis.exports.filter((e) => e.class === 'part' && e.parent === plate.component);
       for (const part of parts) {
         if (!all.has((ds as Record<string, unknown>)[part.name])) missing.push(`${plate.component} -> ${part.name} (${part.basis})`);
       }
     }
-    expect(missing, 'part not exercised in its parent plate; add it to a story or a custom state').toEqual([]);
+    expect(missing, 'part, or component excused from showing its slot, not exercised in its plate; add it to a story or a custom state').toEqual([]);
   });
 
   it('every plate renders something', () => {
