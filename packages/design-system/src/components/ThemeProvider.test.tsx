@@ -113,15 +113,15 @@ describe('ThemeProvider', () => {
     expect(store.has(THEME_STORAGE_KEY)).toBe(false);
 
     // Picking the level already shown is still a choice.
-    screen.getByRole('button', { name: 'Midnight' }).click();
-    await waitFor(() => expect(store.get(THEME_STORAGE_KEY)).toBe('midnight'));
+    screen.getByRole('button', { name: 'Slate' }).click();
+    await waitFor(() => expect(store.get(THEME_STORAGE_KEY)).toBe('slate'));
 
     screen.getByRole('button', { name: 'Next' }).click();
     await waitFor(() => expect(store.get(THEME_STORAGE_KEY)).toBe('sketch'));
   });
 
   it('leaves the stored level alone on a page that pins another', async () => {
-    const store = stubStorage('midnight');
+    const store = stubStorage('slate');
     document.documentElement.setAttribute(THEME_ATTRIBUTE, 'sketch');
     render(
       <ThemeProvider>
@@ -130,7 +130,7 @@ describe('ThemeProvider', () => {
     );
 
     await waitFor(() => expect(document.documentElement.classList.contains('sketch')).toBe(true));
-    expect(store.get(THEME_STORAGE_KEY)).toBe('midnight');
+    expect(store.get(THEME_STORAGE_KEY)).toBe('slate');
   });
 
   it('uses the system mapping when no stored level or document level exists', async () => {
