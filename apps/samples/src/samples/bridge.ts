@@ -25,6 +25,8 @@ export type FromApp =
   | ({ type: 'notify' } & Said)
   /** Where files would go in it as it is now, such as "DS-0871", or `null` when it has no use for any. */
   | { type: 'takes'; into: string | null }
+  /** Text somebody copied in it, and never a secret. */
+  | { type: 'copied'; text: string }
   /** Files that were dropped on it and that it did nothing with. */
   | { type: 'files'; files: File[] };
 
@@ -53,10 +55,11 @@ const fields = (data: unknown): Fields => (typeof data === 'object' && data !== 
 
 /** What an app said, with nothing in it that was not checked, or `null`. */
 export function readFromApp(data: unknown): FromApp | null {
-  const { type, href, item, title, detail, intent, into, files: given } = fields(data);
+  const { type, href, item, title, detail, intent, into, text: copy, files: given } = fields(data);
   if (type === 'ready') return { type };
   if (type === 'open') return text(href) ? { type, href } : null;
   if (type === 'at') return text(item) && text(title) ? { type, item, title } : null;
+  if (type === 'copied') return text(copy) ? { type, text: copy } : null;
   if (type === 'takes') return into === null || text(into) ? { type, into } : null;
   if (type === 'files') return files(given) ? { type, files: given } : null;
   if (type === 'notify' && text(title) && INTENTS.includes(intent)) {

@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Button, ButtonGroup, Switch, useOptionalToast } from '@rtkelly-labs/design-system';
+import { copied as tellDesktop } from '../../samples/useDesktop';
 
 /**
  * Pieces the settings examples share. None of these exist in the package; each
@@ -104,8 +105,9 @@ export function SaveBar({
 /**
  * Copies `value`, then says so in a status region. The clipboard is reached
  * from the click handler only, which is the one place the browser permits it.
+ * A `secret` value is not kept in the desktop's clipboard.
  */
-export function CopyButton({ value, label }: { value: string; label: string }) {
+export function CopyButton({ value, label, secret = false }: { value: string; label: string; secret?: boolean }) {
   const [copied, setCopied] = useState(false);
   const toast = useOptionalToast();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -116,6 +118,7 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
     try {
       await navigator.clipboard.writeText(value);
       setCopied(true);
+      if (!secret) tellDesktop(value);
       toast?.show({ intent: 'success', title: 'Copied to clipboard', timeout: 2500 });
       if (timer.current !== null) clearTimeout(timer.current);
       timer.current = setTimeout(() => setCopied(false), 1800);

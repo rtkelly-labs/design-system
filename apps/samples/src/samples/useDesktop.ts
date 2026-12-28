@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent } from 'react';
 import { THEME_ATTRIBUTE, WEIGHT_ATTRIBUTE, isThemeLevel, useTheme } from '@rtkelly-labs/design-system';
 import { joinDesktop } from './bridge';
 import type { Desktop } from './bridge';
+import { listenForCopies } from './copies';
 import { listenForLinks } from './links';
 import { listenForToasts } from './toasts';
 import { linkTo } from './useLinkedItem';
@@ -51,6 +52,7 @@ export function useDesktop(): void {
       joined.leave,
       listenForToasts(document, (said) => joined.tell({ type: 'notify', ...said })),
       listenForLinks(document, () => apps, (href) => joined.tell({ type: 'open', href })),
+      listenForCopies(document, copied),
       listenForFiles(document, (files) => joined.tell({ type: 'files', files })),
     ];
     return () => {
@@ -91,6 +93,11 @@ export function useTakesFiles(into: string | null, onFiles: (files: File[]) => v
       desktop?.tell({ type: 'takes', into: null });
     };
   }, [into]);
+}
+
+/** Tells the desktop what a button has copied. Do not call it for a secret: the desktop keeps what it is told. */
+export function copied(text: string): void {
+  desktop?.tell({ type: 'copied', text });
 }
 
 /** Tells the desktop what somebody has opened in a sample, so that it can lead back there. Nothing, in a page of its own. */

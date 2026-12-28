@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { frontWindow, keepReachable, openAll, readOpen, reduceWindows, snapAt, spreadOut, writeOpen } from '../src/apps/desktop/windows.ts';
 import { NOWHERE, lastIn, name, recent, step, visit } from '../src/apps/desktop/trail.ts';
+import { keep } from '../src/apps/desktop/copies.ts';
 import { reduceTray, waiting } from '../src/apps/desktop/tray.ts';
 import { readFromApp, readFromDesktop } from '../src/samples/bridge.ts';
 import { readAppLink } from '../src/samples/links.ts';
@@ -204,4 +205,12 @@ test('files wait until they are sent, and what comes after waits for the next ti
   assert.deepEqual(tray.map((one) => [one.name, one.state, one.note]), [['a.txt', 'sent', 'DS-1 in Inbox'], ['b.txt', 'sent', 'DS-1 in Inbox'], ['c.txt', 'ready', undefined]]);
   assert.deepEqual(waiting(tray).map((one) => one.name), ['c.txt']);
   assert.equal(new Set(tray.map((one) => one.id)).size, 3);
+});
+
+test('the same text is kept once, from where it was copied last, and the oldest go', () => {
+  const copies = ['a', 'b', 'a'].reduce<Parameters<typeof keep>[0]>((all, text, i) => keep(all, { text, from: { app: String(i) } }), []);
+  assert.deepEqual(copies, [{ text: 'a', from: { app: '2' } }, { text: 'b', from: { app: '1' } }]);
+  const many = Array.from({ length: 30 }, (_, i) => String(i)).reduce<Parameters<typeof keep>[0]>((all, text) => keep(all, { text, from: { app: 'x' } }), copies);
+  assert.equal(many.length, 20);
+  assert.equal(many[0]!.text, '29');
 });

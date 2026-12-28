@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useEffectEvent, useMemo, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
-import { ArrowLeft, ArrowRight, LayoutGrid, Monitor, Paperclip } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Clipboard as ClipboardIcon, LayoutGrid, Monitor } from 'lucide-react';
 import {
   Button,
   ContextMenu,
@@ -23,8 +23,10 @@ import { useWeight } from '../../samples/useWeight';
 import { ActionCentre } from './ActionCentre';
 import { APPS, APP_IDS, CLOCK, EARLIER, FIRST_OPEN, addressOf } from './data';
 import type { DesktopApp } from './data';
-import { Files } from './Files';
-import type { Taker, Takes } from './Files';
+import { Clipboard } from './Clipboard';
+import type { ClipboardTab, Taker, Takes } from './Clipboard';
+import { drop, keep } from './copies';
+import type { Copy } from './copies';
 import { Overview } from './Overview';
 import { reduceNotifications } from './notifications';
 import { Start } from './Start';
@@ -75,12 +77,14 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
   /** What each app was asked to show last, as an object of its own each time, since the same thing can be asked for twice. */
   const [asked, setAsked] = useState<Readonly<Record<string, Asked>>>({});
   const [tray, changeTray] = useReducer(reduceTray, []);
-  const [trayOpen, setTrayOpen] = useState(false);
+  const [copies, setCopies] = useState<readonly Copy[]>([]);
+  /** The half of the clipboard that is open. */
+  const [clipboard, setClipboard] = useState<ClipboardTab | null>(null);
   /** Where files would go in each app, for the apps that have said. */
   const [takes, setTakes] = useState<Readonly<Record<string, Takes | null>>>({});
   const addFiles = (files: File[]) => {
     changeTray({ type: 'add', files });
-    setTrayOpen(true);
+    setClipboard('files');
   };
   const { over, dropProps } = useFileDrop({ multiple: true, onFiles: addFiles });
 
@@ -140,7 +144,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
   const items = { onSnap: snap, onMinimise: minimise, onClose: close };
   const sendFiles = ({ id, name: app, into, give }: Taker) => {
     // First, so that the desktop is no longer `inert` when the window takes focus.
-    flushSync(() => setTrayOpen(false));
+    flushSync(() => setClipboard(null));
     give(waiting(tray));
     changeTray({ type: 'send', to: `${into} in ${app}` });
     open(id);
@@ -204,8 +208,8 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
           <MenuSeparator />
           <MenuItem disabled={!front} onClick={tile}>Tile all</MenuItem>
         </Menu>
-        <Button size="sm" variant="quiet" aria-label={`Files, ${left} waiting`} onClick={() => setTrayOpen(true)}>
-          <Paperclip aria-hidden="true" className="size-4" />
+        <Button size="sm" variant="quiet" aria-label={`Clipboard, ${left} ${left === 1 ? 'file' : 'files'} waiting`} onClick={() => setClipboard(left > 0 ? 'files' : 'copied')}>
+          <ClipboardIcon aria-hidden="true" className="size-4" />
           {left > 0 && <span className="text-accent-primary">{left}</span>}
         </Button>
         <ActionCentre wallpaper={wallpaper} onWallpaper={hang} notifications={notifications} onAction={notify} onOpenApp={open} />
@@ -259,6 +263,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
                     <App
                       app={app}
                       asked={asked[w.id]}
+                      onCopied={(text) => setCopies((all) => keep(all, { text, from: lastIn(trail, w.id) }))}
                       onFiles={addFiles}
                       onTakes={(to) => setTakes((all) => ({ ...all, [w.id]: to }))}
                       onSaid={(said) => notify({ ...said, type: 'add', app: w.id, at: CLOCK })}
@@ -270,14 +275,15 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
               })}
               {over && (
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-top flex items-center justify-center border-4 border-accent-primary">
-                  <span className="border-2 border-edge-strong bg-surface-raised px-4 py-2 font-display font-bold">Drop to add to Files</span>
+                  <span className="border-2 border-edge-strong bg-surface-raised px-4 py-2 font-display font-bold">Drop to keep on the clipboard</span>
                 </div>
               )}
               {spread && <Overview spread={spread} frontId={front?.id} onPick={open} onLeave={leaveSpread} />}
             </div>
           )}
         >
-          <MenuItem onClick={() => setTrayOpen(true)}>Add files</MenuItem>
+          <MenuItem onClick={() => setClipboard('copied')}>Clipboard</MenuItem>
+          <MenuItem onClick={() => setClipboard('files')}>Add files</MenuItem>
           <MenuSeparator />
           <MenuItem disabled={!front} onClick={tile}>Tile all windows</MenuItem>
           <MenuItem disabled={windows.length === 0} onClick={toggleSpread}>Show all windows</MenuItem>
@@ -287,7 +293,22 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
             {WALLPAPERS.map(({ value, label }) => <MenuRadioItem key={value} value={value}>{label}</MenuRadioItem>)}
           </MenuRadioGroup>
         </ContextMenu>
-        <Files open={trayOpen} onOpenChange={setTrayOpen} tray={tray} takers={takers} onAction={changeTray} onSend={sendFiles} />
+        <Clipboard
+          tab={clipboard}
+          onTab={setClipboard}
+          copies={copies}
+          onCopy={(copy) => setCopies((all) => keep(all, copy))}
+          onDrop={(text) => setCopies((all) => drop(all, text))}
+          nameOf={nameOf}
+          onOpen={({ app, item }) => {
+            flushSync(() => setClipboard(null));
+            open(app, item);
+          }}
+          tray={tray}
+          takers={takers}
+          onAction={changeTray}
+          onSend={sendFiles}
+        />
       </div>
     </ShellPage>
   );
@@ -333,6 +354,7 @@ interface Asked {
 interface AppProps {
   app: DesktopApp;
   asked?: Asked;
+  onCopied: (text: string) => void;
   /** Files dropped on it that it had no use for. */
   onFiles: (files: File[]) => void;
   onTakes: (to: Takes | null) => void;
@@ -343,7 +365,7 @@ interface AppProps {
 }
 
 /** One app, on its own. */
-function App({ app, asked, onFiles, onTakes, onSaid, onOpen, onPlace }: AppProps) {
+function App({ app, asked, onCopied, onFiles, onTakes, onSaid, onOpen, onPlace }: AppProps) {
   const frame = useRef<HTMLIFrameElement>(null);
   const started = useRef(false);
   const { level } = useTheme();
@@ -375,6 +397,8 @@ function App({ app, asked, onFiles, onTakes, onSaid, onOpen, onPlace }: AppProps
         return ask();
       case 'notify':
         return onSaid(message);
+      case 'copied':
+        return onCopied(message.text);
       case 'takes':
         return onTakes(message.into === null ? null : { into: message.into, give: (files) => post(frame.current!.contentWindow!, new URL(src).origin, { type: 'files', files }) });
       case 'files':
