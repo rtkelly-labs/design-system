@@ -27,6 +27,8 @@ const RULES = [
   ]),
   // A namespace only says where the type is, and a lifetime is not one.
   role('foreground', ['entity.name.type.namespace', 'entity.name.type.package', 'entity.name.type.lifetime']),
+  // `console`, `log` and `order.Total` are names like any other. The constants are the literals and what is written in capitals.
+  role('foreground', ['variable.other.object', 'support.variable']),
   // A unit is part of its number: `0.5rem` is one colour.
   role('token-constant', ['keyword.other.unit']),
   // A shell's bare words and flags are not strings. Quoted ones still are.
