@@ -74,7 +74,7 @@ There are exactly two, and **neither is derived from the other** — see
 | Level | `data-theme` | Character |
 |---|---|---|
 | **Slate** | `slate` | Coloured chalk on slate `#1e2428`: one lightness band, so hue carries the meaning. The dark half of the pair. |
-| **Sketch** | `sketch` | Warm paper `#f5f3ec`, graphite ink, pen-coloured accents. Not the dark theme lightened; a different drawing. |
+| **Sketch** | `sketch` | Warm paper `#f5f3ec`, near-black ink, blue-grey pencil, pen-coloured accents. Not the dark theme lightened; a different drawing. |
 
 Print `LEVELS[level].label`, never the id. `slate` was called `midnight` up to 0.20.
 
