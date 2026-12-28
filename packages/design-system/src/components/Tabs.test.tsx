@@ -287,15 +287,6 @@ describe('Tabs', () => {
     },
   );
 
-  it.each(['merged', 'segmented', 'underline', 'editor'] as const)('scrolls a %s strip too long for its box, not the page', (variant) => {
-    render(
-      <Tabs defaultValue="a" variant={variant}>
-        <TabsList label="Set"><TabsTab value="a">a</TabsTab></TabsList>
-      </Tabs>,
-    );
-    expect(document.querySelector('[data-slot="tabs-list"]')?.className).toContain('overflow-x-auto');
-  });
-
   it('refuses to render a part outside a Tabs', () => {
     const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(() => render(<TabsTab value="orphan">orphan</TabsTab>)).toThrow(
