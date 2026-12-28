@@ -9,7 +9,7 @@ type Choice = 'page' | ThemeLevel;
 
 const CHOICES: { value: Choice; label: string }[] = [
   { value: 'page', label: 'Page' },
-  { value: 'midnight', label: 'Midnight' },
+  { value: 'slate', label: 'Slate' },
   { value: 'sketch', label: 'Sketch' },
 ];
 

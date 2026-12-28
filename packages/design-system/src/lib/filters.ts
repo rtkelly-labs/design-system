@@ -57,8 +57,8 @@ function quote(text: string): string {
 
 const NUMBER = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i;
 const STARTS_AS_NUMBER = /^[+-]?\.?\d/;
-/** Text that ends in what could be a field name. `a-` is not one, so `a->5` stays text. */
-const ENDS_IN_FIELD = /(?:^|\s)[\p{L}_][^\s<>"!]*(?<!-)$/u;
+/** Text that ends in what could be a field name, or is `*`. `a-` is not one, so `a->5` stays text; nor is `3`, so `3>2` does. */
+const ENDS_IN_FIELD = /^\*$|(?:^|\s)[\p{L}_][^\s<>"!]*(?<!-)$/u;
 
 /**
  * Whether the `<` or `>` at `index` compares. They are common in text people
@@ -69,7 +69,7 @@ function comparisonAt(text: string, index: number): FilterOperator | null {
   const bare = text[index] as '<' | '>';
   const operator: FilterOperator = text[index + 1] === '=' ? `${bare}=` : bare;
   const before = text.slice(0, index).trim();
-  const after = text.slice(index + operator.length).trim();
+  const after = unquote(text.slice(index + operator.length).trim());
   const compares = before === '' ? STARTS_AS_NUMBER.test(after)
     : ENDS_IN_FIELD.test(before) && (operator !== bare || after === '' || STARTS_AS_NUMBER.test(after));
   return compares ? operator : null;
@@ -158,7 +158,9 @@ export function formatFilter(filter: Filter): string {
     return freeTextNeedsQuotes(filter.value) ? quote(filter.value) : filter.value;
   }
   const value = valueNeedsQuotes(filter.value) ? quote(filter.value) : filter.value;
-  return `${filter.key}${filter.operator}${value}`;
+  // `a>` equals 5 is `a> =5`: without the space it reads as `a` is at least 5.
+  const gap = filter.operator === '=' && /[<>]$/.test(filter.key) ? ' ' : '';
+  return `${filter.key}${gap}${filter.operator}${value}`;
 }
 
 /**
@@ -242,12 +244,6 @@ function matchOne(candidates: string[], filter: Filter): boolean {
   }
 }
 
-/** The filters that `filter` shares a choice with: every `=` on its field, or itself alone. */
-function choices(filter: Filter, filters: readonly Filter[]): readonly Filter[] {
-  if (filter.operator !== '=' || filter.key === FREE_TEXT_KEY) return [filter];
-  return filters.filter((other) => other.operator === '=' && other.key === filter.key);
-}
-
 /**
  * Whether a record satisfies the filters (no filters matches all).
  *
@@ -255,14 +251,23 @@ function choices(filter: Filter, filters: readonly Filter[]): readonly Filter[] 
  *   `status=failed` with `status=cancelled` matches either.
  * - `=` and `!=` compare exactly; `~` and `!~` are case-insensitive substring tests.
  * - `>`, `>=`, `<` and `<=` compare numbers, and never match a value that is not one.
+ *   They are JavaScript numbers: past about 16 digits, neighbours compare as equal.
  * - Numbers and booleans compare by their string form, so `status=500` works.
  * - An array matches when any element does; `!=`/`!~` when none does.
  * - A missing field has no value to match, so it passes only `!=` and `!~`.
  * - Key `*` searches every string, number and boolean in the record, nested included.
  */
 export function matchFilters(record: Record<string, unknown>, filters: readonly Filter[]): boolean {
-  return filters.every((filter) => {
+  // Each field that has an `=`, and whether any of its `=` has matched.
+  const choices = new Map<string, boolean>();
+  for (const filter of filters) {
     const candidates = filter.key === FREE_TEXT_KEY ? everyScalar(record) : scalars(lookupField(record, filter.key));
-    return choices(filter, filters).some((choice) => matchOne(candidates, choice));
-  });
+    const matches = matchOne(candidates, filter);
+    if (filter.operator === '=' && filter.key !== FREE_TEXT_KEY) {
+      choices.set(filter.key, matches || choices.get(filter.key) === true);
+    } else if (!matches) {
+      return false;
+    }
+  }
+  return [...choices.values()].every(Boolean);
 }

@@ -25,7 +25,7 @@ function BeforeAfter() {
   const props = { page, pageSize: size, count: { rows: RUNS.length, as: 'exact' }, noun: 'runs', onPageChange: setPage } as const;
   return (
     <div className="grid gap-px border border-edge-default bg-edge-default">
-      {(['midnight', 'sketch'] as const).map((level) => (
+      {(['slate', 'sketch'] as const).map((level) => (
         <div key={level} data-theme={level} className="flex min-w-0 flex-col gap-10 bg-surface-base px-4 py-6 text-content-primary sm:px-6">
           <div>
             <p className="text-sm text-content-secondary">Today</p>

@@ -1,9 +1,9 @@
 {
   "$schema": "https://www.designtokens.org/schema.json",
-  "$description": "Midnight — Coloured chalk on slate. The dark half of the pair. Generated from src/theme/levels.ts; do not edit. DTCG 2025.10. Token paths are identical across every level file.",
+  "$description": "Slate — Coloured chalk on slate. The dark half of the pair. Generated from src/theme/levels.ts; do not edit. DTCG 2025.10. Token paths are identical across every level file.",
   "$extensions": {
     "dev.ryankelly.design-system": {
-      "level": "midnight",
+      "level": "slate",
       "polarity": "dark",
       "specVersion": "2025.10",
       "generatedFrom": "src/theme/levels.ts",

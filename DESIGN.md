@@ -24,7 +24,7 @@ A rule found anywhere else is a mistake: move it here and leave a link.
 Paths in this file, such as `src/theme/levels.ts`, are inside [`packages/design-system/`](./packages/design-system).
 
 Machine-readable form: [`tokens/palette.<level>.tokens.json`](./packages/design-system/tokens), Design Tokens Format
-Module 2025.10, installable as `@rtkelly-labs/design-system/tokens/midnight.tokens.json`.
+Module 2025.10, installable as `@rtkelly-labs/design-system/tokens/slate.tokens.json`.
 
 ---
 
@@ -35,7 +35,7 @@ is for tools, documentation and writing, so a page is there to be read and worke
 
 ### Two surfaces, each drawn on its own terms
 
-`midnight` is coloured chalk on slate. `sketch` is ink and pencil on warm paper. Neither is the other
+`slate` is drawn in coloured chalk. `sketch` is ink and pencil on warm paper. Neither is the other
 one inverted: each has its own colours and its own way of filling a shape. A design is finished when
 it has been seen on both.
 
@@ -73,14 +73,16 @@ There are exactly two, and **neither is derived from the other** — see
 
 | Level | `data-theme` | Character |
 |---|---|---|
-| **Midnight** | `midnight` | Coloured chalk on slate `#1e2428`: one lightness band, so hue carries the meaning. The dark half of the pair. |
-| **Sketch** | `sketch` | Warm paper `#f5f3ec`, graphite ink, pen-coloured accents. Not the dark theme lightened; a different drawing. |
+| **Slate** | `slate` | Coloured chalk on slate `#1e2428`: one lightness band, so hue carries the meaning. The dark half of the pair. |
+| **Sketch** | `sketch` | Warm paper `#f5f3ec`, near-black ink, blue-grey pencil, pen-coloured accents. Not the dark theme lightened; a different drawing. |
 
-The levels are deliberately **not** named `dark` and `light`. `midnight` names a ground and
+Print `LEVELS[level].label`, never the id. `slate` was called `midnight` up to 0.20.
+
+The levels are deliberately **not** named `dark` and `light`. `slate` names a ground and
 `sketch` names a surface and a way of drawing on it; neither is a synonym for its polarity. That
 keeps `polarity` a real declared property rather than collapsing into the level name — which is
 what keeps a third level cheap to add — and it means both the `dark:` and `light:` variants
-survive alongside `midnight:` and `sketch:`.
+survive alongside `slate:` and `sketch:`.
 
 `sketch` is also the name `rtkelly13/blog` has used for its light theme since 2026-07-14, so the
 consumer's existing `.sketch` rules keep their selector.
@@ -89,7 +91,7 @@ Chalk on slate, inverted, is pale colour on white, which is a third thing nobody
 themes also have opposite tightest grounds — dark's is its `raised` surface, light's is its
 `sunken` — so no single transform produces one from the other.
 
-**Each surface has its own hand.** On `midnight` a shape is filled solid, as with the side of a stick of
+**Each surface has its own hand.** On `slate` a shape is filled solid, as with the side of a stick of
 chalk. On `sketch` an ink pen draws the edge that matters, a hard pencil draws construction lines and
 hairlines, and a shape is filled by hatching: a solid block of colour on paper reads as the slate
 drawing with the lights turned up. Lines are ruled on both, never wobbly. A component may change how
@@ -150,7 +152,7 @@ A terminal has sixteen positions named by colour and no concept of a keyword. So
 vocabulary is declared *underneath* the Roles, referenced by them, and **never addressed by a
 component**.
 
-| Hue | Midnight | Midnight bright | Sketch | Sketch bright | Angle | Note |
+| Hue | Slate | Slate bright | Sketch | Sketch bright | Angle | Note |
 |---|---|---|---|---|---|---|
 | `red` | `#ff8585` | `#ff939b` | `#bd0010` | `#8f002a` | 17° | Danger and ANSI red.
 | `orange` | `#ff8c00` | `#ffba85` | `#974503` | `#6c3700` | 58° | The ANSI slot between red and yellow.
@@ -209,7 +211,7 @@ Four grounds per theme, each answering a different question. Not decoration.
 | `surface.sunken` | wells, inputs — recessed into it |
 | `surface.overlay` | the modal scrim; the only value carrying alpha |
 
-A code block has a ground of its own, `codeGround`: recessed on `midnight`, where it is the
+A code block has a ground of its own, `codeGround`: recessed on `slate`, where it is the
 `sunken` slate, and a white sheet on `sketch`, where the pens read clearest. The prose around it
 stays on the page.
 
@@ -217,7 +219,7 @@ Two things that are not obvious:
 
 **Elevation is carried differently on each Level.** On `sketch` it is the shadow, not the
 background: the `base → raised` step is ΔE 0.037, barely visible on its own, and a `6px 6px 0`
-offset shadow with a 2px border does the work a subtle fill does in a soft design. On `midnight`
+offset shadow with a 2px border does the work a subtle fill does in a soft design. On `slate`
 it is the tone first: `raised` is visibly lighter than the page (1.20:1), and the offset shadow is
 kept but is darker than the surface that casts it. A shadow is never lighter than what casts it;
 `pnpm check:contrast` asserts that on both Levels. Do not widen `sketch`'s ramp or invent a fourth
@@ -225,12 +227,12 @@ surface.
 
 **The light scrim inverts which ink applies.** `surface.overlay` composited over `sketch`'s page becomes a mid-grey, on which `text.primary` scores 2.3–2.5:1 and *fails*, while
 `text.inverse` scores 5.4–5.9:1. So anything painted on `sketch`'s scrim uses `text.inverse` —
-the opposite of `midnight`. No gate can currently see this; it is tracked in #81.
+the opposite of `slate`. No gate can currently see this; it is tracked in #81.
 
 ### Selection is a fill or an edge, never a ground
 
 A selected item is marked with an accent `fill` or a 4px accent `edge`. The surfaces exist to layer, so
-they are close in lightness: a chosen tab marked `base` among `raised` siblings can be read on `midnight`
+they are close in lightness: a chosen tab marked `base` among `raised` siblings can be read on `slate`
 and is invisible on `sketch`. Change the text as well (`text.muted` to `text.primary`, or
 `text.inverse` on a fill), so the state is not only a colour. `pnpm check:contrast` holds every accent
 fill and edge to 3:1 against `base` and `raised`.
@@ -454,7 +456,7 @@ one reads as wrong in exactly the way a rounded corner does.
 
 **The quadrant is the reference mark.** A square in `border.subtle` with one quarter drawn in
 the accent, stepping clockwise round its four quarters, one step per `considered`, so a loop is
-four of them. On `midnight` the quarter is filled solid, in chalk. On `sketch` it is
+four of them. On `slate` the quarter is filled solid, in chalk. On `sketch` it is
 hatched in pen with 45° section lines, over the square as a hard-pencil construction line. Same box, same
 four steps, same clock.
 

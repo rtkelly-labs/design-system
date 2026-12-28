@@ -22,6 +22,7 @@ import {
   STYLES_SOURCE,
   TAILWIND_SOURCE,
 } from './portal/integration';
+import { PACKAGE } from './packageInfo';
 
 const meta: Meta = {
   title: 'Docs/Layout/Portal',
@@ -97,8 +98,8 @@ function SampleBody() {
         Install
       </AnchorHeading>
       <CodeTabs group="pkg">
-        <CodeTab label="pnpm">pnpm add @rtkelly-labs/design-system</CodeTab>
-        <CodeTab label="npm">npm install @rtkelly-labs/design-system</CodeTab>
+        <CodeTab label="pnpm">{`pnpm add ${PACKAGE.name}`}</CodeTab>
+        <CodeTab label="npm">{`npm install ${PACKAGE.name}`}</CodeTab>
       </CodeTabs>
       <CodeBlock title="main.tsx" language="tsx">
         {STYLES_SOURCE}
@@ -152,7 +153,7 @@ function SampleBody() {
       <p>
         Colours are addressed by role and never by hue, so a retheme is a change to one
         file rather than a find-and-replace. <code>accent.primary</code> is cyan on{' '}
-        <code>midnight</code> and blue on <code>sketch</code>; the component asked for the
+        <code>slate</code> and blue on <code>sketch</code>; the component asked for the
         primary accent, not for cyan.
       </p>
       <DocPager

@@ -313,14 +313,17 @@ export function DataTable<T>({
   // from the prop on every render, not handed to `initialState` once, so a
   // later change is honoured; only the page index is state. A new size turns to
   // the page that holds the first row on screen, so the reader keeps their
-  // place, and that page always exists.
+  // place, or to the last page if the rows went with it. Without paging every
+  // row is on screen, so paging starts at page one.
   const paginated = !virtualization && 'pageSize' in rest && Boolean(rest.pageSize);
   const requestedPageSize = paginated ? (rest as { pageSize: number }).pageSize : 10;
   const [pageIndexState, setPageIndexState] = useState(0);
-  const [pageSizeSeen, setPageSizeSeen] = useState(requestedPageSize);
-  if (pageSizeSeen !== requestedPageSize) {
-    setPageSizeSeen(requestedPageSize);
-    setPageIndexState(Math.floor((pageIndexState * pageSizeSeen) / requestedPageSize));
+  const activePageSize = paginated ? requestedPageSize : 0;
+  const [pageSizeSeen, setPageSizeSeen] = useState(activePageSize);
+  if (pageSizeSeen !== activePageSize) {
+    setPageSizeSeen(activePageSize);
+    const lastPage = Math.max(0, Math.ceil((data?.length ?? 0) / requestedPageSize) - 1);
+    setPageIndexState(activePageSize ? Math.min(lastPage, Math.floor((pageIndexState * pageSizeSeen) / activePageSize)) : 0);
   }
   const pagination = { pageIndex: pageIndexState, pageSize: requestedPageSize };
   const defaultTable = useReactTable<T>({

@@ -69,6 +69,7 @@ own snapshot.**
 | sketch blue | `#2563eb` | **retired** — 4.31:1, fails WCAG AA today. Becomes `#1450d7`. |
 | sketch green | `#15803d` | **retired** — 4.18:1, fails today. Becomes `#006b2e`. |
 | sketch red | `#dc2626` | **retired** — 4.03:1, the worst failure. Becomes `#bd0010`. |
+| sketch pencil | `#5c5546` `#6a6252` `#8f8672` `#c8c3b4` | **retired** — brown beside a cool ink. Blue-grey at the same lightness: `#4b5767` `#576475` `#778495` `#bdc4cc`. |
 | dim ink | `#d8d8d2` | **retired** — superseded by `#e4e4e7` |
 | dim ground | `#1c1f27` / `#17171b` | **retired** — superseded by `#121316` / `#1c1d21` |
 
@@ -129,7 +130,7 @@ two Levels there is no third scope to forget.
 change: `raised` is the *loosest* ground for dark ink at 15.13:1, so darkening it to 14.63:1
 costs no gate. The binding ground is `sunken`, and every palette value was solved against that.
 
-Pure white as *ink* is a separate question and mostly already resolved: `midnight` uses
+Pure white as *ink* is a separate question and mostly already resolved: `slate` uses
 `text.primary: #ffffff`, but `dim` uses `#e4e4e7` and #116's `dark` takes `#e4e4e7`. So the
 collapse retires the harsh white ink too.
 
@@ -140,7 +141,7 @@ a difference cannot be seen:
 
 | Level | base → raised | verdict |
 |---|---|---|
-| `midnight` | 0.050 | visible |
+| `slate` | 0.050 | visible |
 | `dim` | 0.044 | visible, just |
 | **`bright`** | **0.012** | **invisible — a raised panel does not read as raised** |
 | `white` | 0.021 | invisible |

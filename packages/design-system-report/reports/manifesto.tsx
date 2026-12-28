@@ -13,6 +13,7 @@ import path from 'node:path';
 import type { ReactNode } from 'react';
 import { ThemeProvider, type ThemeLevel } from '@rtkelly-labs/design-system';
 import { Inline, SPECIMENS, parseManifesto, type Belief } from '../../design-system/src/stories/manifesto';
+import { PACKAGE } from '../../design-system/src/stories/packageInfo';
 import { QuadrantFrame } from '../../design-system/src/stories/tour';
 
 // From the package root, where `pnpm manifesto` and the tests run: a bundled report has no source path of its own.
@@ -33,7 +34,7 @@ function Half({ level, words, children }: { level: ThemeLevel; words: string; ch
     <ThemeProvider scoped defaultLevel={level} className="flex h-[148.5mm] flex-col justify-between bg-surface-base px-[16mm] py-[16mm] text-content-primary">
       <div className="flex items-start justify-between gap-8">
         <span className="max-w-[9ch] font-display text-[5.25rem] font-bold uppercase leading-[0.92] tracking-[-0.02em]">{words}</span>
-        <QuadrantFrame step={level === 'midnight' ? 0 : 2} drawing={level === 'midnight' ? 'cell' : 'hatch'} size={168} />
+        <QuadrantFrame step={level === 'slate' ? 0 : 2} drawing={level === 'slate' ? 'cell' : 'hatch'} size={168} />
       </div>
       {children}
     </ThemeProvider>
@@ -59,7 +60,7 @@ export default function Manifesto() {
       <section data-page={1} className="break-after-page">
         <h1 className="sr-only">{line}</h1>
         <div aria-hidden="true">
-          <Half level="midnight" words={chalk} />
+          <Half level="slate" words={chalk} />
         </div>
         <Half level="sketch" words={ink}>
           <p className="m-0 max-w-[52ch] text-lead text-content-secondary">
@@ -82,7 +83,9 @@ export default function Manifesto() {
               </section>
             )}
             <footer className="mt-auto flex justify-between border-t border-edge-default pt-2 text-caption text-content-muted">
-              <span>@rtkelly-labs/design-system, DESIGN.md §1</span>
+              <span>
+                {PACKAGE.name} {PACKAGE.version}, DESIGN.md §1
+              </span>
               <span>
                 {i + 2} / {PAGES}
               </span>

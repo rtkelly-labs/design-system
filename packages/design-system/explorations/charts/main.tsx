@@ -15,7 +15,6 @@ import type { Part } from './ShareBar';
 import { Strips } from './Strips';
 import type { Stretch, Strip } from './Strips';
 import { DAY, group, middle, percent, plain, tally } from './measure';
-import { Papers } from './Papers';
 import { A, Grid, Section, ThemeSwitch } from './page';
 import '../../src/styles.css';
 
@@ -244,9 +243,6 @@ function Page() {
       <Explorer />
       <p className="mt-6 pb-12 text-sm text-content-muted">The 1,284 runs are made up, with a broken smoke test planted on 8 to 12 December. So are the survey answers further down.</p>
 
-      <Section id="slate" title="Sketch, in slate" lead="Sketch’s ink is already a cool near-black. Its pencil, which draws borders, bars and quiet text, is brown. The first is what you have. The second changes the pencil, and the third changes the paper too. All three pass the system’s contrast check. The switch at the top changes this whole page.">
-        <Papers />
-      </Section>
       <Section id="choose" title="Start from the question" lead="Each part answers one question, and its modes are ways of putting that question. If two parts could both do it, the question is not clear yet.">
         <Grid label="Which chart to use" head={['The question', 'Use', 'Its modes', '']} rows={CHOOSE.map(([q, name, modes, have]) => [q, code(String(name)), modes, have])} />
       </Section>
