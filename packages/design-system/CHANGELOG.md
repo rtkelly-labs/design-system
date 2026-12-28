@@ -27,6 +27,8 @@ in [`docs/adr/`](./docs/adr/).
 - Right and left go in and out of a section, and Enter goes to the entry called what was typed before one that only mentions it.
 - Changed: the index opens in the section that holds the current page, not at the top. A test that opens it and looks for a top-level entry goes back out first.
 
+**The headings of `TableOfContents` and `DocsSidebar` are quiet**: as written, in the text colour, and not in spaced capitals in the accent. Nothing to do.
+
 **`TickerTape` shows one item at a time** in place of a scrolling line, with pause and next buttons. What to do:
 - Delete `pixelsPerSecond`, `brakeDuration`, `spoolDuration` and `onVelocityChange`: there is no velocity.
 - Rename `paused` to `defaultPaused`. It sets how the tape starts and is read once: the reader plays and pauses it from there.

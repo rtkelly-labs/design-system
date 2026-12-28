@@ -39,9 +39,9 @@ export function PreviewFrame({ label, wide, children }: { label: string; wide?: 
   );
 
   return (
-    <div className="border-2 border-edge-strong">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-edge-strong bg-surface-raised px-3 py-1.5 font-mono text-xs uppercase tracking-wider">
-        <span className="font-bold text-content-muted">Preview</span>
+    <div className="border border-edge-default">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-edge-default bg-surface-raised px-3 py-1.5 type-label">
+        <span className="text-content-muted">Preview</span>
         <div role="group" aria-label={`Level for the ${label} preview`} className="flex gap-1">
           {CHOICES.map((choice) => (
             <button
@@ -50,7 +50,7 @@ export function PreviewFrame({ label, wide, children }: { label: string; wide?: 
               aria-pressed={level === choice.value}
               onClick={() => setLevel(choice.value)}
               className={
-                'min-h-8 cursor-pointer border-2 px-2 font-bold ' +
+                'min-h-8 cursor-pointer border-2 px-2 ' +
                 (level === choice.value
                   ? 'border-accent-primary bg-accent-primary text-content-inverse'
                   : 'border-transparent text-content-secondary hover:text-accent-primary')
