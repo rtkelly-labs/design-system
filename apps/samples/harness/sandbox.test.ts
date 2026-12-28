@@ -47,6 +47,15 @@ test('holding one thing leaves the rest of the drawing as it was', () => {
   }
 });
 
+test('what a thing is held at is what every use of it is drawn with', () => {
+  for (const seed of seeds(60)) {
+    const gaps = pieces(draw(asked({ seed, held: { 'Page: main': 'tabs', 'Stack.gap': 'md' } })).root).filter((one) => one.name === 'Stack').map((one) => one.props.gap);
+    // The page's own is not a choice.
+    assert.deepEqual([...new Set(gaps)], ['lg', 'md'], String(seed));
+    for (const { value: pattern } of PATTERNS) assert.ok(draw(asked({ pattern, seed })).axes.every((axis) => axis.values.length > 1 && axis.drawn.length === 1), pattern);
+  }
+});
+
 test('by the rules there is one primary action, and no control in a row has a size of its own', () => {
   for (const { value: pattern } of PATTERNS) {
     for (const seed of seeds(200)) {

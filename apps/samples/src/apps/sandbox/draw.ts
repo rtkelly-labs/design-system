@@ -83,6 +83,8 @@ class Chooser {
   /** `least` draws the last value only once in so many. `again` draws anew for each use of a component. */
   one<T extends AxisValue>(key: string, values: readonly T[], { again = false, least = 0 } = {}): T {
     const axis = this.axes.get(key) ?? { values, drawn: [] };
+    // One axis is one choice: a second list of values would be neither shown nor held.
+    if (values.join() !== axis.values.join()) throw new Error(`${key} is offered as ${axis.values.join()} and as ${values.join()}`);
     this.axes.set(key, axis);
     const held = values.find((value) => String(value) === this.held[key]);
     const salt = again ? `${key}#${axis.drawn.length}` : key;
@@ -106,6 +108,8 @@ class Chooser {
 const MEANING = ['success', 'warning', 'danger'] as const;
 const STATUS = ['success', 'warning', 'danger', 'info', 'quiet'] as const;
 const QUIET_BUTTONS = ['secondary', 'tertiary', 'quiet'] as const;
+/** The gaps between the parts of one thing. A page's own gap is not a choice. */
+const GAPS = ['sm', 'md', 'lg'] as const;
 /** The steps a row of controls is drawn at. `lg` is for a page with one control on it. */
 const STEPS = ['xs', 'sm', 'md'] as const;
 
@@ -137,7 +141,7 @@ const search = (c: Chooser, about: Said) => piece('Input', { 'aria-label': `Sear
 const view = (c: Chooser) =>
   piece('SegmentedControl', {
     label: 'View',
-    ...c.props('SegmentedControl', { hideLabel: [true] }),
+    ...(c.rules ? { hideLabel: true } : c.props('SegmentedControl')),
     value: 'list',
     choices: [{ value: 'list', label: 'List' }, { value: 'board', label: 'Board' }],
     onValueChange: { handler: 'setView' },
@@ -188,7 +192,7 @@ function form(c: Chooser, about: Said, lead: boolean): Piece {
     { variant: 'panel', title: about.words(`New ${about.one}`), ...c.props('Card') },
     piece(
       'Stack',
-      c.props('Stack', { gap: ['md', 'lg'] }),
+      c.props('Stack', { gap: GAPS }),
       wrong === 'wrong' && piece('ErrorSummary', { headingLevel: 4, focusOnAppear: false, errors: [{ id: 'field-0', message: about.fields[0]!.error }] }),
       ...(row ? [row] : fields),
       extra === 'a switch' && piece('Switch', { label: about.words(about.toggle), ...c.props('Switch') }),
@@ -207,7 +211,7 @@ function record(c: Chooser, about: Said, lead: boolean): Piece {
     { variant: 'panel', title: about.words(row.name), ...c.props('Card', { weight: ['quiet', 'strong'] }) },
     piece(
       'Stack',
-      c.props('Stack', { gap: ['sm', 'md', 'lg'] }),
+      c.props('Stack', { gap: GAPS }),
       piece(
         'Inline',
         c.props('Inline'),
@@ -244,7 +248,7 @@ function table(c: Chooser, about: Said, lead: boolean): Piece {
   const heads = [about.one, 'Status', 'Owner', about.unit, ...(actions ? ['Action'] : [])];
   return piece(
     'Stack',
-    c.props('Stack', { gap: ['sm', 'md'] }),
+    c.props('Stack', { gap: GAPS }),
     toolbar(c, about, lead),
     piece(
       'Table',
@@ -268,8 +272,8 @@ function table(c: Chooser, about: Said, lead: boolean): Piece {
 function state(c: Chooser, about: Said, lead: boolean): Piece {
   const kind = c.one('State', ['empty', 'loading', 'wrong'] as const);
   if (kind === 'empty') return piece('EmptyState', { title: about.words(`No ${about.many} yet`), headingLevel: 3, description: about.note, action: act(c, about.action, lead) });
-  if (kind === 'wrong') return piece('NoteBlock', { title: `Could not load ${about.many}`, ...c.props('NoteBlock', { type: ['warning', 'important'] }) }, about.words(about.note));
-  return piece('Stack', c.props('Stack', { gap: ['sm', 'md'] }), piece('Skeleton', { shape: 'heading' }), ...[0, 1, 2].map(() => piece('Skeleton', c.props('Skeleton', { shape: ['text', 'block'] }))));
+  if (kind === 'wrong') return piece('NoteBlock', { title: `Could not load ${about.many}`, ...(c.rules ? { type: c.one('State: note', ['warning', 'important'] as const) } : c.props('NoteBlock')) }, about.words(about.note));
+  return piece('Stack', c.props('Stack', { gap: GAPS }), piece('Skeleton', { shape: 'heading' }), ...[0, 1, 2].map(() => piece('Skeleton', c.props('Skeleton', { shape: ['text', 'block'] }))));
 }
 
 function tabs(c: Chooser, about: Said, lead: boolean): Piece {
@@ -291,7 +295,7 @@ function page(c: Chooser, about: Said): Piece {
   const part = { table, form, record, tabs, state }[main](c, about, !header);
   return piece(
     'Stack',
-    c.props('Stack', { gap: ['lg'] }),
+    c.rules ? { gap: 'lg' } : c.props('Stack'),
     piece('PageHeader', {
       title: about.words(about.title),
       subtitle: about.note,
