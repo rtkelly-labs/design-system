@@ -93,6 +93,11 @@ export function useTakesFiles(into: string | null, onFiles: (files: File[]) => v
   }, [into]);
 }
 
+/** Tells the desktop that this sample is staying where it is, though it was asked for `item`. */
+export function refused(item: string): void {
+  desktop?.tell({ type: 'refused', item });
+}
+
 /** Tells the desktop what somebody has opened in a sample, so that it can lead back there. Nothing, in a page of its own. */
 export function shown(item: string, title: string): void {
   desktop?.tell({ type: 'at', item, title: title || item });
