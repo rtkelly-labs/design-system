@@ -11,12 +11,51 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**Readers have accessibility settings.** Colours (Red-green, Blue-yellow, No colour), contrast and motion. High contrast makes every surface pure white or black. Wrap the application in `<A11yProvider>` inside `ThemeProvider`, and add `getA11yInitScript()` to the script in the head. `IndexShell` and `DocsHeader` then show the settings; in a header of your own, place `<A11yMenu />`. Where a page has both, pass `accessibility={false}` to `IndexShell`. A state you show only by changing a surface needs a `high-contrast:` outline, unless it is a `hover:bg-surface-*` or `aria-*:bg-surface-*` utility, which gets one. `motion-reduce:` now follows the setting too. A script that reads `prefers-reduced-motion` itself does not. The standard code colours change with it, to violet, green, orange, blue and pink. See ADR 0018.
+
+**Code and terminals share one ground.** `DiffView`, `Terminal` and `TerminalOutput` now sit on `codeGround`, as `CodeBlock` does: white on `sketch`, the darkest slate on `slate`. Give an editor or a terminal of your own `bg-code-ground`, and leave what is around it on the page.
+
+**Violet is purpler, and calmer on paper.** `violet`, and so `accent.secondary` and `delta.moved`, is `#ca95fe` on `slate` and `#7719b6` on `sketch`. On `slate`, `orange` is `#fe9b45`, `blue` is `#47c5ff` and `pink` is `#ff8bbf`. Nothing to do unless you copied the values; reinstall the `slate` terminal scheme for its new blue.
+
+**Icons are Material Symbols, Sharp, at weight 400**, and `lucide-react` is no longer a dependency. Square corners and slimmer lines, one meaning for each icon. What to do:
+- If you import from `lucide-react` and relied on this package to install it, install it yourself, or use the icons exported here: `CloseIcon`, `CheckIcon`, `SearchIcon` and 83 more. An application loads the ones it uses.
+- An icon takes `size` (`sm` to `2xl`) or follows the text it is in. It hides itself from assistive technology unless it is given a `label`.
+- `Checkbox` is ticked with a tick, not an `X`, and a chosen `Select` option has a tick, not `>`. A test that looks for those characters looks for `[data-slot="icon"]`.
+- `Toast` draws a triangle for a warning and a circle for danger, as `NoteBlock` does. They were the other way round.
+- A status has an icon and not a character: `CheckIcon` for done, `FailedIcon` for failed, `HandIcon` for waiting on a person, `WarningIcon` for a warning. A test that looks for `✓`, `✕` or `!` looks for the word.
+- New: `drawIcon` draws an icon Material does not have, and `iconProblems` says what in it does not match ([`DESIGN.md` §6](../../DESIGN.md)).
+
+**`IndexShell` shows one colour at a time.** Open, its close mark is no longer filled and its search field has no outline: one line under the row takes the colour of the group you are in while you type, and is the page's own line otherwise. Every focus ring in the index is in its group's colour.
+
+**`IndexShell`'s index takes its form from its data.** Nothing to do unless you test it. New, on any entry and at any depth, in `groups` and in a `ShellPanel`:
+- `preview` shows what an entry looks like, beside the list, on hover and on focus. Give it several, each named, and they can be stepped through.
+- `groups` in a section lists its parts, with the pages of one beside them. `items` can hold sections.
+- Right and left go in and out of a section, and Enter goes to the entry called what was typed before one that only mentions it.
+- Changed: the index opens in the section that holds the current page, not at the top. A test that opens it and looks for a top-level entry goes back out first.
+
+**The headings of `TableOfContents` and `DocsSidebar` are quiet**: as written, in the text colour, and not in spaced capitals in the accent. Nothing to do.
+
+**`TickerTape` shows one item at a time** in place of a scrolling line, with pause and next buttons. What to do:
+- Delete `pixelsPerSecond`, `brakeDuration`, `spoolDuration` and `onVelocityChange`: there is no velocity.
+- Rename `paused` to `defaultPaused`. It sets how the tape starts and is read once: the reader plays and pauses it from there.
+- `title` defaults to `Latest`. The tape no longer draws `>` or `/`, so write items in sentence case.
+- `endAddon` is not drawn where the tape is under 56rem wide.
+
+**Glow, the pixel font and brackets are removed.** What to do:
+- `shadow-glow-*` is gone, with no replacement: use `shadow-hard-*`, or no shadow.
+- `font-pixel`, `--ds-font-pixel`, `fontVar.pixel` and the `@fontsource/vt323` dependency are gone. Use `font-mono`, or load the face yourself.
+- `BracketText` is gone, and so is the `bracketed` prop of `Button`, `PageTitle`, `Hero`, `NerdIcon` and `Glyph`. Delete the prop.
+
+**The terminal schemes are named `Slate` and `Sketch`**, not `RTK Midnight` and `RTK Sketch`. If you copied one into Windows Terminal, update `colorScheme` when you copy it again.
+
+**Every quiet frame is 1px, and small prose is in Barlow.** `StatCard`, `RunTree`, `AlertList`, `ColophonCard`, `TrackCard`, `BarChart`, `IncidentTimeline`, `VerdictBand`, `MetadataGrid`, `ReportDocument`, `ServiceMap`, `TraceViewer`, `LogViewer`, `ToolCall`, `EmptyState`, `NoteBlock`, `ExperimentsView`, `ObservabilityConsole`, `TLDR`, `CodeBlock` and `Prose` tables drew a 2px frame at the default weight; those with a strong drawing keep 2px there. `Card` and `NoteBlock` body text leaves mono, and `Prose` table headers are no longer upper-case or in the accent. Nothing to do unless you compare screenshots; each boxed component is 2px smaller in both directions.
+
 **`sketch`'s greys are blue-grey, not brown.** `text.muted`, `border.default`, `border.subtle`, `accent.quiet` and `syntax.comment` change, at about the same lightness. The paper, the ink and the pen colours do not. Nothing to do unless you copied a value: `#5c5546` is `#4b5767`, `#8f8672` is `#778495`, `#c8c3b4` is `#bdc4cc` and `#6a6252` is `#576475`.
 
 **The dark theme is called Slate, and its id is `slate`.** It was `midnight`, and nothing answers to that name now. What to do:
 - Replace `midnight` with `slate` wherever you name the level: `data-theme="slate"`, `defaultLevel="slate"`, `LEVELS.slate`, `ds-report --theme slate`. A `data-theme="midnight"` left in your HTML is not an error, and leaves the page on the default theme.
 - Rename the `midnight:` variant in your classes to `slate:`. Tailwind drops a variant it does not know without a word, so search for it.
-- Import `tokens/slate.tokens.json` and `terminal/slate.*`. The terminal theme is now `RTK Slate`: install it again and pick it by that name.
+- Import `tokens/slate.tokens.json` and `terminal/slate.*`. The terminal theme is now `Slate`: install it again and pick it by that name.
 - A reader's saved `midnight` is ignored, so they get their system's light or dark theme until they choose again (your `defaultLevel`, with `followSystem={false}`). To keep their choice, rewrite the stored value before the theme script runs.
 - Change a test that looks for "Midnight".
 
@@ -41,7 +80,6 @@ in [`docs/adr/`](./docs/adr/).
 **Interface text is set in Barlow, not in mono.** Buttons, fields, labels, messages, badges, navigation, tables and chart labels move to the text face, with tabular figures where numbers line up. Code, paths, ids, tokens, logs and span names stay in IBM Plex Mono. If a table cell or a badge of yours holds code, wrap it in `<code>` or give it `font-mono`.
 
 **Components no longer draw terminal marks.** `[ ]`, `>` and `//` are gone from titles, labels, field messages, tooltips and empty states. What to do:
-- `PageTitle` and `Hero` default to `bracketed={false}`; `Button`'s `bracketed` was already opt-in. Pass it for a page about a terminal.
 - `Divider` draws a line (dashed on `sketch`). `variant="terminal"` and `variant="pencil"` draw the characters; `variant="auto"` is removed. `AsciiDivider` follows it.
 - `Slide`'s footer no longer says `BRUTALIST PRESENTATION ENGINE`.
 - A test that finds a dialog, tooltip or field message by `'[ Title ]'` or `'> Message'` finds it by its own text.
@@ -49,6 +87,8 @@ in [`docs/adr/`](./docs/adr/).
 **Type roles.** `type-title`, `type-heading`, `type-body`, `type-label`, `type-note`, `type-data`, `type-stat`, `type-code` and `type-stamp` set the font, size, weight and case of a piece of text by what it is. `data-type-set="dense"` on a container draws them smaller for dashboards, and overriding a setting such as `--ds-font-mono`, or one role such as `--ds-role-label-strength`, swaps it for everything inside. Every field of every role is yours to change, and a set of your own is one `[data-type-set="yours"]` rule. `TypeSpecimen` shows them all. Buttons and form controls use them for their font and strength, and keep the control scale's sizes, so text areas and a `Select`'s options now match the field at every `size` (16px at `md`, were 14px). `SegmentedControl`'s label is strong and its choices are not, and `ErrorSummary`'s title is 20px (was 18px) ([ADR 0017](./docs/adr/0017-type-is-asked-for-by-role.md)).
 
 **Tables, lists and records use the type roles.** They follow a set or a swapped setting like everything else. What moves by default: `IncidentTimeline` and `TraceViewer` titles are 20px (were 16px); the main figures in `TraceViewer` for an agent run and `RunTree` are 20px (were 18px); `MetadataGrid` values, a `TableFooter` and the code values in a trace's details are 14px (were 13px); a `RunTree` name is 14px (it took the page's size). Table headings are bold, not semibold.
+
+**Charts use the type roles.** Axis and value text is `type-note`, and a chart's title and marks are `type-label`, so a swapped font or strength reaches the text inside a drawing. The titles of `LatencyHistogram` and `LatencyHeatmap` are now strong, as `TimeSeriesChart`'s is, and `BarChart`'s figures line up. The room round a plot is fixed: check a chart if you make `note` or `label` much larger.
 
 **`DocsLayout`'s `sidebarOpen` needs `onCloseSidebar`.** An open drawer holds focus, so one that could not be closed trapped the reader. If you pass `sidebarOpen`, pass both; `DocsLayoutProps` is now a type, not an interface, so extend it with `&`.
 
@@ -60,7 +100,7 @@ in [`docs/adr/`](./docs/adr/).
 
 **`slate`'s ground is slate, not indigo.** `surface.base` is `#1e2428` (was `#12121f`), `raised` `#2a3237`, `sunken` `#171c20`; borders are the same grey, and `text.muted` and `accent.quiet` are lifted to hold 4.5:1 on `raised`. Accents and intents did not move; `palette.pink` did, by one step. Nothing to do if you address colours by role. Reinstall the terminal themes, and replace any copied hex.
 
-**Quiet is the default weight everywhere** ([ADR 0010](./docs/adr/0010-emphasis-is-a-budget.md)). Nothing draws the strong drawing (`border.strong` frame plus hard offset shadow) unless asked. What to do:
+**Quiet is the default weight everywhere** ([`DESIGN.md` §6](../../DESIGN.md)). Nothing draws the strong drawing (`border.strong` frame plus hard offset shadow) unless asked. What to do:
 - Give the page's one primary action `weight="strong"` (`<Button variant="primary" weight="strong">`); a button, `primary` and `secondary` included, has a shadow at rest only when it is given `weight="strong"` itself or sits unweighted inside a strong molecule (a `<Card weight="strong">`), whose weight it inherits. Set `weight="quiet"` on a button there that must stay quiet. `quiet` and `danger` buttons have no rest shadow at either weight.
 - `Card` defaults to `weight="quiet"` (was `strong`). Set `weight="strong"` on the one card that needs attention; it now also carries the offset shadow. `PricingTier` and `Feature` follow `Card`.
 - A region written `data-weight="strong"` draws the atoms and class-drawn molecules inside it strong again; each `Card` still declares its own weight. The `quiet:` variant now matches where no weight is declared; `strong:` only inside a strong declaration. `DEFAULT_WEIGHT` is exported.
@@ -141,7 +181,7 @@ actions and content, for as long as it is mounted. `useIndexShell` opens and clo
 `IndexShell`. Before, the last heading was always marked.
 
 **Capitals are now a statement or a stamp**, and everything else is in sentence case
-([ADR 0015](./docs/adr/0015-capitals-are-a-statement-or-a-stamp.md)). Page titles, tags, statuses, column headings outside `Table` and
+([`DESIGN.md` §7](../../DESIGN.md)). Page titles, tags, statuses, column headings outside `Table` and
 `DataTable`, and the small label over a group keep them. Section headings, card and dialog titles, buttons, tabs, navigation, field labels, figure
 labels and tooltips do not. Default copy changes with it: `Close`, `Confirm`, `Cancel`, `Go home`, `Menu`, `No data`,
 `On this page`, `Docs`. **A test that finds a control by its old default name needs the new one**, and labels an

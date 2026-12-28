@@ -33,11 +33,11 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.7505,
-          0.1791,
-          58.28
+          0.7772,
+          0.1537,
+          58.21
         ],
-        "hex": "#ff8c00"
+        "hex": "#fe9b45"
       },
       "$description": "Warning, and the ANSI slot between red and yellow."
     },
@@ -93,11 +93,11 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.7535,
-          0.139,
-          232.66
+          0.7785,
+          0.1362,
+          232.55
         ],
-        "hex": "#38bdf8"
+        "hex": "#47c5ff"
       },
       "$description": "Information. A sky blue at 233 degrees by heritage rather than a true blue."
     },
@@ -105,11 +105,11 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.7752,
-          0.1261,
-          293.03
+          0.7601,
+          0.1549,
+          306.31
         ],
-        "hex": "#b9a6ff"
+        "hex": "#ca95fe"
       },
       "$description": "Added by this work — no canonical violet existed. Fills ANSI magenta-adjacent space."
     },
@@ -129,13 +129,13 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.7595,
-          0.1635,
-          351.84
+          0.7773,
+          0.1512,
+          352.91
         ],
-        "hex": "#fd81bc"
+        "hex": "#ff8bbf"
       },
-      "$description": "Brand. Emphasis, and the neon-terminal signature."
+      "$description": "Brand. Emphasis."
     },
     "bright": {
       "$description": "The `bright` half of each Hue. ANSI's upper eight.",
@@ -511,7 +511,7 @@
   },
   "statusGround": {
     "$type": "color",
-    "$description": "The fill a warning or danger mark is drawn on. Status as a ground, not an ink (ADR 0010).",
+    "$description": "The fill a warning or danger mark is drawn on. Status as a ground, not an ink (DESIGN.md §6).",
     "warning": {
       "$value": {
         "colorSpace": "oklch",
@@ -571,13 +571,13 @@
       "$value": "{palette.green}"
     },
     "constant": {
-      "$value": "{palette.magenta}"
+      "$value": "{palette.orange}"
     },
     "function": {
-      "$value": "{palette.bright.cyan}"
+      "$value": "{palette.blue}"
     },
     "type": {
-      "$value": "{palette.yellow}"
+      "$value": "{palette.pink}"
     },
     "comment": {
       "$value": {

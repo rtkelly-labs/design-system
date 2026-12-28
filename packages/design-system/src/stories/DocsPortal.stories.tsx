@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { BookOpen } from 'lucide-react';
+import { BookIcon } from '../icons';
 import { AnchorHeading } from '../components/docs/AnchorHeading';
 import { Breadcrumbs } from '../components/docs/Breadcrumbs';
 import { CodeBlock } from '../components/docs/CodeBlock';
@@ -119,7 +119,7 @@ function SampleBody() {
       <MountedApp>
         <div style={{ display: 'flex', gap: '0.75rem', padding: '1rem' }}>
           <Button variant="primary">Execute</Button>
-          <Button variant="tertiary" bracketed>
+          <Button variant="tertiary">
             Cancel
           </Button>
         </div>
@@ -175,7 +175,7 @@ export const FullPortal: Story = {
         header={
           <DocsHeader
             title="TVS Docs"
-            icon={BookOpen}
+            icon={BookIcon}
             nav={[
               { label: 'Docs', href: '/docs', active: true },
               { label: 'CLI', href: '/docs/cli' },

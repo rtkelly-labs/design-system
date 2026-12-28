@@ -3,13 +3,13 @@
 import { usePathname } from 'next/navigation';
 import { useCallback } from 'react';
 import type { ReactNode } from 'react';
-import { LinkProvider, ThemeProvider, ToastProvider } from '@rtkelly-labs/design-system';
+import { A11yProvider, LinkProvider, ThemeProvider, ToastProvider } from '@rtkelly-labs/design-system';
 import type { SearchEntry } from '@/lib/search';
 import { RouterLink } from './RouterLink';
 import { SearchProvider } from './Search';
 
 /**
- * The providers every page shares: the level, the router, the toast queue and
+ * The providers every page shares: the level, the reader's accessibility settings, the router, the toast queue and
  * the search dialog. One client boundary at the root; pages under it stay
  * Server Components and hand their client islands serialisable props.
  */
@@ -21,11 +21,13 @@ export function Providers({ children, search }: { children: ReactNode; search: r
   );
   return (
     <ThemeProvider defaultLevel="slate">
-      <LinkProvider component={RouterLink} isCurrent={isCurrent}>
-        <ToastProvider>
-          <SearchProvider entries={search}>{children}</SearchProvider>
-        </ToastProvider>
-      </LinkProvider>
+      <A11yProvider>
+        <LinkProvider component={RouterLink} isCurrent={isCurrent}>
+          <ToastProvider>
+            <SearchProvider entries={search}>{children}</SearchProvider>
+          </ToastProvider>
+        </LinkProvider>
+      </A11yProvider>
     </ThemeProvider>
   );
 }
