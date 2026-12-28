@@ -55,7 +55,8 @@ to a region. When a page looks plain, make the one thing that matters louder and
 
 Text appears as its author typed it. The system adds capitals in three places only:
 
-1. **The page title**, once to a page.
+1. **The page title**, once to a page. A title that is a name or somebody's own words, such as a
+   repository or a pull request, stays as it was typed.
 2. **A status**: one or two words from a fixed list, drawn small as a mark.
 3. **A group label on a page you work in**, such as settings, a form or a dashboard. On a page you
    read, such as docs, an article or a report, it stays as typed.
@@ -426,7 +427,7 @@ on that card, or a sunken well. It is not another mono label, and not a shadow o
 
 | Text | What it does | Example | Capitals |
 |---|---|---|---|
-| Page title | Names the page, once, large | `PageTitle`, a report's title | always |
+| Page title | Names the page, once, large | `PageTitle`, a report's title | unless it is a name or somebody's own words |
 | Status | Gives a state, from a fixed list | failed, needs you | always |
 | Group label | Names the set of controls or links under it | Repository, Getting started | only on a page you work in |
 | Field label | Names one control | Repository name | never |
