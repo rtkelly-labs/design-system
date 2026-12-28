@@ -127,7 +127,7 @@ export const SAMPLES: readonly SampleDef[] = [
     slug: 'docs-home',
     group: 'pages',
     title: 'Docs home',
-    lede: 'Documentation that opens on three places. A field of marks turns to face the one you point at, and its colour carries on down the page.',
+    lede: 'Documentation that opens on three places, each a block in a grid of squares that grow towards it. The one you point at spreads, and its colour carries on down the page.',
     source: 'local',
   },
   {

@@ -427,8 +427,17 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
       {
         id: 'default',
         label: 'Three places',
-        description: 'Three links in a field of marks, each mark facing its nearest link in that link’s accent.',
+        description: 'Three links in a grid of squares, which grow towards the nearest link and wear its accent.',
         kind: 'default',
+      },
+      {
+        id: 'pointed',
+        label: 'A place pointed at',
+        description: 'The squares round Components have spread, and the rest have shrunk.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('navigation', { name: 'Places' }).getByRole('link', { name: 'Components' }).focus();
+        },
       },
       {
         id: 'components',
