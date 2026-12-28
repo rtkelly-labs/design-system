@@ -29,7 +29,7 @@ export function useDesktop(): void {
           apps = message.hrefs;
           break;
         case 'item':
-          linkTo(message.item);
+          linkTo(message.item, () => desktop?.tell({ type: 'done', item: message.item }));
           break;
         case 'look':
           root.setAttribute(WEIGHT_ATTRIBUTE, message.weight);

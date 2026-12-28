@@ -34,6 +34,7 @@ const never = () => () => {};
 const taskId = (id: string) => `task-${id}`;
 const iconId = (id: string) => `icon-${id}`;
 const nameOf = ({ app, item, title }: Place) => title ?? item ?? APPS.find((one) => one.id === app)!.name;
+const SHOW_ALL = 'show-all';
 const focus = (id: string) => document.getElementById(id)?.focus();
 
 /**
@@ -61,7 +62,11 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
   const [wallpaper, setWallpaper] = useState(() => readWallpaper(hydrated ? new URLSearchParams(location.search).get('wallpaper') : null));
   // Every window at once, or `null`.
   const [spread, setSpread] = useState<readonly Spread[] | null>(null);
-  const leaveSpread = useCallback(() => setSpread(null), []);
+  // Left with nothing picked, so focus goes back to what opened it and not to the page.
+  const leaveSpread = useCallback(() => {
+    setSpread(null);
+    focus(SHOW_ALL);
+  }, []);
   const front = frontWindow(windows);
   const [trail, setTrail] = useState(NOWHERE);
   /** What each app was asked to show last, as an object of its own each time, since the same thing can be asked for twice. */
@@ -102,6 +107,8 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
   const close = (id: string) => {
     const next = frontWindow(windows.filter((w) => w.id !== id));
     flushSync(() => {
+      // It was laid out with this window in it.
+      setSpread(null);
       send({ type: 'close', id });
       // Opened again it is a new page, which has not been asked for anything.
       setAsked((all) => ({ ...all, [id]: undefined }));
@@ -143,7 +150,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
           }}>
             <Monitor aria-hidden="true" className="size-4" />
           </Button>
-          <Button size="icon" variant="quiet" aria-label="Show all windows" aria-pressed={spread !== null} disabled={windows.length === 0} onClick={toggleSpread}>
+          <Button id={SHOW_ALL} size="icon" variant="quiet" aria-label="Show all windows" aria-pressed={spread !== null} disabled={windows.length === 0} onClick={toggleSpread}>
             <LayoutGrid aria-hidden="true" className="size-4" />
           </Button>
           {windows.map((w) => {
@@ -183,7 +190,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
       <Start running={windows.map((w) => w.id)} recent={recentPlaces} onOpen={open} />
       <div className="flex min-w-0 flex-1 flex-col">
         {/* `isolate`: however many windows have been raised, a menu opened over them is still on top. */}
-        <div ref={area} className="relative isolate min-h-0 flex-1 overflow-hidden">
+        <div ref={area} className="relative isolate min-h-0 flex-1 overflow-clip">
           <Wallpaper name={wallpaper} />
           <nav aria-label="Apps" className={cn('relative h-full overflow-y-auto p-3', spread && 'invisible')}>
             <ul className="m-0 grid list-none grid-cols-3 gap-1 p-0 md:w-24 md:grid-cols-1">
@@ -325,6 +332,9 @@ function App({ app, asked, onSaid, onOpen, onRefused, onPlace }: AppProps) {
         awaited.current = undefined;
         return onRefused(last.before);
       }
+      case 'done':
+        if (awaited.current?.item === message.item) awaited.current = undefined;
+        return;
       case 'at': {
         const { item, title } = message;
         const answer = awaited.current?.item === item;

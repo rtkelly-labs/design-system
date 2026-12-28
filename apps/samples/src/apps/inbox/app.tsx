@@ -9,6 +9,7 @@ import {
   useSyncExternalStore,
   type KeyboardEvent,
 } from 'react';
+import { flushSync } from 'react-dom';
 import {
   Badge,
   Button,
@@ -291,9 +292,11 @@ export default function InboxApp() {
     const issue = issues.find((one) => one.id === id);
     if (!issue) return;
     // Whatever it was filtered to may not have it.
-    clearFilters();
-    setCursor(id);
-    openIssue(issue);
+    flushSync(() => {
+      clearFilters();
+      setCursor(id);
+      openIssue(issue);
+    });
     const row = document.getElementById(`inbox-row-${id}`);
     if (row) reveal(row);
   });

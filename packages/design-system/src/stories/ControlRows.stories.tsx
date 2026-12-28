@@ -9,6 +9,7 @@ import { FilterBar } from '../components/FilterBar';
 import { Input } from '../components/Input';
 import { NerdIcon } from '../components/NerdIcon';
 import { Pagination } from '../components/Pagination';
+import { SegmentedControl } from '../components/SegmentedControl';
 import { Select } from '../components/Select';
 import { Switch } from '../components/Switch';
 import { Tabs, TabsList, TabsPanel, TabsTab } from '../components/Tabs';
@@ -54,6 +55,7 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
+const VIEWS = [{ value: 'list', label: 'List' }, { value: 'board', label: 'Board' }];
 const NOW = Date.UTC(2026, 9, 22, 14, 0);
 
 /** The icon-button square that matches each labelled step. */
@@ -421,6 +423,7 @@ export const Composition: Story = {
             <TimeRangeProvider now={NOW}>
               <TimeRangePicker />
             </TimeRangeProvider>
+            <SegmentedControl label="View" hideLabel choices={VIEWS} value="list" onValueChange={() => {}} />
             <Button variant="primary">Add</Button>
             <Button square aria-label="Settings">
               <NerdIcon name="settings" />
