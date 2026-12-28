@@ -25,7 +25,7 @@ Storybook toolbar, the walkthrough matrix, and the contrast gate.
 | Level | Polarity | Ground | For |
 |---|---|---|---|
 | `midnight` | dark | `#1e2428` | Coloured chalk on slate — the dark half of the pair |
-| `sketch` | light | `#f5f3ec` | Warm paper, pen ink and slate pencil |
+| `sketch` | light | `#f5f3ec` | Warm paper, pen ink and blue-grey pencil |
 
 The ladder ran to four rungs — `midnight`, `dim`, `bright`, `white` — until `0.5.0`. The
 argument for four was sound: two themes can share a polarity and still want different grounds.

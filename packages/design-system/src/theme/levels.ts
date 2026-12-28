@@ -355,7 +355,7 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
 
   sketch: {
     label: 'Sketch',
-    description: 'Warm paper, pen ink and slate pencil. The light half of the pair.',
+    description: 'Warm paper, pen ink and blue-grey pencil. The light half of the pair.',
     polarity: 'light',
     surface: {
       base: '#f5f3ec', // sketch paper
@@ -366,7 +366,7 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     text: {
       primary: '#23262e', // sketch ink
       secondary: '#33373f',
-      // Slate, like the ink: these greys were brown, at the same lightness. Darker
+      // Blue-grey, like the ink: these greys were brown, at the same lightness. Darker
       // leaves muted too close to `secondary` for the two to read as two.
       muted: '#4b5767',
       inverse: '#f5f3ec',

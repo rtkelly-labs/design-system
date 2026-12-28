@@ -11,7 +11,7 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
-**`sketch`'s greys are slate, not brown.** `text.muted`, `border.default`, `border.subtle`, `accent.quiet` and `syntax.comment` change, at about the same lightness. The paper, the ink and the pen colours do not. Nothing to do unless you copied a value: `#5c5546` is `#4b5767`, `#8f8672` is `#778495`, `#c8c3b4` is `#bdc4cc` and `#6a6252` is `#576475`.
+**`sketch`'s greys are blue-grey, not brown.** `text.muted`, `border.default`, `border.subtle`, `accent.quiet` and `syntax.comment` change, at about the same lightness. The paper, the ink and the pen colours do not. Nothing to do unless you copied a value: `#5c5546` is `#4b5767`, `#8f8672` is `#778495`, `#c8c3b4` is `#bdc4cc` and `#6a6252` is `#576475`.
 
 **`Pipeline` is new.** Work moving through stages, and where it has stopped. Give it `stages`, each `done`, `running`, `blocked`, `waiting` or `skipped`; a stage can have `steps`, an item with `branches` is a fork, and a stage or a step takes a `detail` and any `content`. `density="compact"` is one line a stage, with the rest in a preview on hover or press. `orientation="horizontal"` runs left to right where there is room, up to seven stops. Nothing to do.
 
