@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Pause, Play } from 'lucide-react';
-import { Button, MobileNav, SiteHeader, SiteNav, SiteNavItem } from '@rtkelly-labs/design-system';
+import { Button, MobileNav, PauseIcon, PlayIcon, SiteHeader, SiteNav, SiteNavItem, useOptionalA11y } from '@rtkelly-labs/design-system';
 import { Title } from '../Title';
 import { Hills, Mountains } from './Land';
 
@@ -25,7 +24,10 @@ const wantsStill = () => window.matchMedia(STILL).matches;
 export default function RidgelinePage({ title }: { title?: string }) {
   const [steps, setSteps] = useState(0);
   const [paused, setPaused] = useState(false);
-  const still = useSyncExternalStore(subscribeStill, wantsStill, () => true);
+  // The reader's own setting decides; with none, the system's does.
+  const chosen = useOptionalA11y()?.state.motion ?? 'system';
+  const system = useSyncExternalStore(subscribeStill, wantsStill, () => true);
+  const still = chosen === 'system' ? system : chosen === 'reduced';
   useEffect(() => {
     if (paused || still) return;
     const beat = setInterval(() => setSteps((now) => now + 1), BEAT);
@@ -55,7 +57,7 @@ export default function RidgelinePage({ title }: { title?: string }) {
             {/* The usual focus ring is lost on an accent at full strength. The ground shows on all three. */}
             <div className="flex gap-3 [--ds-focus-color:var(--ds-surface-base)]">
               <Button variant="secondary" size="lg" className="bg-surface-base motion-reduce:hidden" aria-label={paused ? 'Play the landscape' : 'Pause the landscape'} onClick={() => setPaused((now) => !now)}>
-                {paused ? <Play aria-hidden="true" className="size-5" /> : <Pause aria-hidden="true" className="size-5" />}
+                {paused ? <PlayIcon size="md" /> : <PauseIcon size="md" />}
               </Button>
               <Button href="/docs-home/#docs" variant="secondary" weight="strong" size="lg" className="bg-surface-base">Get started</Button>
             </div>

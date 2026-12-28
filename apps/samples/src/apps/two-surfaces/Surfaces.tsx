@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { MoveHorizontal } from 'lucide-react';
-import { cn, THEME_LEVELS } from '@rtkelly-labs/design-system';
+import { ChevronLeftIcon, ChevronRightIcon, cn, THEME_LEVELS } from '@rtkelly-labs/design-system';
 import type { ThemeLevel } from '@rtkelly-labs/design-system';
 import { clearBoxes, penOn } from '../drawing';
 import { drawPile, pileFaces, planPile } from './pile';
@@ -114,7 +113,10 @@ export function Surfaces({ children }: { children: (copy: boolean) => ReactNode 
           aria-hidden="true"
           className="pointer-events-none absolute bottom-6 left-(--line) grid size-11 -translate-x-1/2 place-items-center border-2 border-edge-strong bg-surface-raised text-content-primary outline-offset-3 outline-accent-primary peer-focus-visible:outline-3 print:hidden"
         >
-          <MoveHorizontal className="size-6" />
+          <span className="flex -space-x-2.5">
+            <ChevronLeftIcon size="lg" />
+            <ChevronRightIcon size="lg" />
+          </span>
         </div>
       </div>
     </div>
