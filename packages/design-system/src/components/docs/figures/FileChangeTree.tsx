@@ -55,7 +55,8 @@ const GLYPH: Record<FileChange, string> = { add: '+', modify: '~', rename: '→'
  * A change is a change, so it is addressed through the `delta` roles — not `intent`, which would
  * call an added file a success and a removed one a danger, and not accents, which carry nothing.
  * A modification has no delta role of its own: it is neither an addition nor a removal, so it
- * takes the secondary ink and is told apart by its `~` mark.
+ * takes the secondary ink and is told apart by its `~` mark. `delta.moved` is the same ink, so a
+ * rename and a modification differ by mark alone, and the mark is never optional.
  */
 const TONE: Record<FileChange, { text: string; fill: string }> = {
   add: { text: 'text-delta-added', fill: 'bg-delta-added' },
