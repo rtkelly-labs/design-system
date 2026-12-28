@@ -41,7 +41,7 @@ export const NearestRole: Story = {
     return (
       <Stack>
         <ColorField label="A colour from a screenshot" value={value} onValueChange={setValue} />
-        {nearestColors(value, LEVELS.midnight.accent).map((one) => (
+        {nearestColors(value, LEVELS.slate.accent).map((one) => (
           <Swatch key={one.name} value={one.value} name={`accent.${one.name}`} detail={`${one.distance.toFixed(2)} away`} />
         ))}
       </Stack>

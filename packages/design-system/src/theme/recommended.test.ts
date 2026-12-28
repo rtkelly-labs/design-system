@@ -13,7 +13,7 @@ import {
 
 describe('recommended colours', () => {
   it('covers both theme levels', () => {
-    expect(Object.keys(RECOMMENDED_COLOURS)).toEqual(['midnight', 'sketch']);
+    expect(Object.keys(RECOMMENDED_COLOURS)).toEqual(['slate', 'sketch']);
   });
 
   it('matches the values declared in LEVELS', () => {
@@ -30,7 +30,7 @@ describe('recommended colours', () => {
   });
 
   it('provides getRecommendedColours helper defaulting to the ladder default', () => {
-    expect(getRecommendedColours('midnight')).toBe(RECOMMENDED_COLOURS.midnight);
+    expect(getRecommendedColours('slate')).toBe(RECOMMENDED_COLOURS.slate);
     expect(getRecommendedColours('sketch')).toBe(RECOMMENDED_COLOURS.sketch);
     expect(getRecommendedColours()).toBe(RECOMMENDED_COLOURS[DEFAULT_LEVEL]);
   });

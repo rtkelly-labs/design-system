@@ -37,7 +37,7 @@ describe('DocsHeader without a ThemeProvider', () => {
 describe('DocsHeader within a ThemeProvider', () => {
   function Header() {
     return (
-      <ThemeProvider persist={false} defaultLevel="midnight">
+      <ThemeProvider persist={false} defaultLevel="slate">
         <DocsHeader title="Docs" />
       </ThemeProvider>
     );

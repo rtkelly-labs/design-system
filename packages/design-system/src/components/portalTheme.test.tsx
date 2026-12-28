@@ -71,7 +71,7 @@ describe('portalled overlays keep a scoped Level', () => {
       'Drawer body',
     ],
   ])('%s resolves its colours from the scoped provider, not the document', async (_, ui, text) => {
-    document.documentElement.setAttribute('data-theme', 'midnight');
+    document.documentElement.setAttribute('data-theme', 'slate');
     render(
       <ThemeProvider scoped defaultLevel="sketch">
         {ui}
@@ -84,7 +84,7 @@ describe('portalled overlays keep a scoped Level', () => {
   // `Select` has no `defaultOpen` to pass, so the list is opened the way a
   // reader opens it.
   it('Select resolves its colours from the scoped provider, not the document', async () => {
-    document.documentElement.setAttribute('data-theme', 'midnight');
+    document.documentElement.setAttribute('data-theme', 'slate');
     render(
       <ThemeProvider scoped defaultLevel="sketch">
         <Select label="Region" options={[{ label: 'EU West', value: 'eu-west-1' }]} />
@@ -96,7 +96,7 @@ describe('portalled overlays keep a scoped Level', () => {
   });
 
   it('Toast resolves its colours from the scoped provider, not the document', async () => {
-    document.documentElement.setAttribute('data-theme', 'midnight');
+    document.documentElement.setAttribute('data-theme', 'slate');
     function Show() {
       const toast = useToast();
       useEffect(() => {
