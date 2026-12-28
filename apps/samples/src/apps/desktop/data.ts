@@ -1,5 +1,5 @@
-import { Calendar, Code2, FileText, GitPullRequest, Inbox, Kanban, LineChart, Newspaper, Settings } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { CalendarIcon, CodeIcon, DashboardIcon, EditIcon, FileIcon, GitBranchIcon, InboxIcon, LineChartIcon, SettingsIcon } from '@rtkelly-labs/design-system';
+import type { Icon as IconType } from '@rtkelly-labs/design-system';
 import { MIN_DAY, NOW_MIN, SEED_EVENTS, TODAY, hhmm } from '../calendar/model';
 import type { Notification } from './notifications';
 
@@ -7,21 +7,21 @@ export interface DesktopApp {
   /** The sample it opens, by its slug in `src/samples/registry.ts`. */
   id: string;
   name: string;
-  Icon: LucideIcon;
+  Icon: IconType;
   /** Where it is, when it is not a sample of this site. It has to join the desktop: see `src/samples/bridge.ts`. */
   href?: string;
 }
 
 export const APPS: readonly DesktopApp[] = [
-  { id: 'inbox', name: 'Inbox', Icon: Inbox },
-  { id: 'kanban', name: 'Board', Icon: Kanban },
-  { id: 'calendar', name: 'Calendar', Icon: Calendar },
-  { id: 'editor', name: 'Editor', Icon: Code2 },
-  { id: 'observability', name: 'Console', Icon: LineChart },
-  { id: 'pull-request', name: 'Review', Icon: GitPullRequest },
-  { id: 'review-report', name: 'Report', Icon: FileText },
-  { id: 'blog-post', name: 'Writing', Icon: Newspaper },
-  { id: 'settings', name: 'Settings', Icon: Settings },
+  { id: 'inbox', name: 'Inbox', Icon: InboxIcon },
+  { id: 'kanban', name: 'Board', Icon: DashboardIcon },
+  { id: 'calendar', name: 'Calendar', Icon: CalendarIcon },
+  { id: 'editor', name: 'Editor', Icon: CodeIcon },
+  { id: 'observability', name: 'Console', Icon: LineChartIcon },
+  { id: 'pull-request', name: 'Review', Icon: GitBranchIcon },
+  { id: 'review-report', name: 'Report', Icon: FileIcon },
+  { id: 'blog-post', name: 'Writing', Icon: EditIcon },
+  { id: 'settings', name: 'Settings', Icon: SettingsIcon },
 ];
 
 /** The time on the desktop: the calendar's, which stands still so that every render is the same. */

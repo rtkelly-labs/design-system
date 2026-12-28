@@ -2,10 +2,14 @@
 
 import { useCallback, useEffect, useEffectEvent, useMemo, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
-import { ArrowLeft, ArrowRight, Clipboard as ClipboardIcon, LayoutGrid, Monitor } from 'lucide-react';
 import {
+  AppsIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
   Button,
+  ClipboardIcon,
   ContextMenu,
+  DesktopIcon,
   Menu,
   MenuItem,
   MenuRadioGroup,
@@ -120,11 +124,11 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
     show(place.app, place.item);
     setTrail(next);
   };
-  const goButton = (by: -1 | 1, label: string, Icon: typeof ArrowLeft) => {
+  const goButton = (by: -1 | 1, label: string, Icon: typeof ArrowLeftIcon) => {
     const to = trail.places[trail.at + by];
     return (
       <Button size="icon" variant="quiet" className="max-md:hidden" aria-label={to ? `${label} to ${nameOf(to)}` : label} disabled={!to} onClick={() => go(by)}>
-        <Icon aria-hidden="true" className="size-4" />
+        <Icon size="sm" />
       </Button>
     );
   };
@@ -185,16 +189,16 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
       layout="panes"
       context={(
         <nav aria-label="Open windows" data-control-size="sm" className="flex items-center gap-control">
-          {goButton(-1, 'Back', ArrowLeft)}
-          {goButton(1, 'Forward', ArrowRight)}
+          {goButton(-1, 'Back', ArrowLeftIcon)}
+          {goButton(1, 'Forward', ArrowRightIcon)}
           <Button size="icon" variant="quiet" aria-label="Show the desktop" disabled={!front} onClick={() => {
             setSpread(null);
             send({ type: 'show-desktop' });
           }}>
-            <Monitor aria-hidden="true" className="size-4" />
+            <DesktopIcon size="sm" />
           </Button>
           <Button id={SHOW_ALL} size="icon" variant="quiet" aria-label="Show all windows" aria-pressed={spread !== null} disabled={windows.length === 0} onClick={toggleSpread}>
-            <LayoutGrid aria-hidden="true" className="size-4" />
+            <AppsIcon size="sm" />
           </Button>
           {windows.map((w) => {
             const { name: app, Icon } = APPS.find((one) => one.id === w.id)!;
@@ -210,7 +214,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
                     aria-pressed={w === front}
                     onClick={() => (w === front && !spread ? minimise(w.id) : open(w.id))}
                   >
-                    <Icon aria-hidden="true" className="size-4" />
+                    <Icon size="sm" />
                     {app}
                   </Button>
                 )}
@@ -229,7 +233,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
           <MenuItem disabled={!front} onClick={tile}>Tile all</MenuItem>
         </Menu>
         <Button size="sm" variant="quiet" aria-label={`Clipboard, ${left} ${left === 1 ? 'file' : 'files'} waiting`} onClick={() => setClipboard(left > 0 ? 'files' : 'copied')}>
-          <ClipboardIcon aria-hidden="true" className="size-4" />
+          <ClipboardIcon size="sm" />
           {left > 0 && <span className="text-accent-primary">{left}</span>}
         </Button>
         <ActionCentre wallpaper={wallpaper} onWallpaper={hang} notifications={notifications} onAction={notify} onOpenApp={open} />
@@ -257,7 +261,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
                         className="flex w-full cursor-pointer flex-col items-center gap-1 border-0 bg-transparent py-1 text-sm text-content-primary hover:bg-surface-raised"
                       >
                         <span className="flex size-9 items-center justify-center border-2 border-edge-strong bg-surface-raised">
-                          <Icon aria-hidden="true" className="size-5" />
+                          <Icon size="md" />
                         </span>
                         {/* On its own ground, so that no line of the wallpaper runs through it. */}
                         <span className="bg-surface-base px-1">{name}</span>

@@ -1,8 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { Check, Copy as CopyIcon, X } from 'lucide-react';
-import { Button, Drawer, EmptyState, FileDrop, InlineAction, Stack, StagedFiles, Tabs, TabsList, TabsPanel, TabsTab, useCopyToClipboard } from '@rtkelly-labs/design-system';
+import { Button, CheckIcon, CloseIcon, CopyIcon, Drawer, EmptyState, FileDrop, InlineAction, Stack, StagedFiles, Tabs, TabsList, TabsPanel, TabsTab, useCopyToClipboard } from '@rtkelly-labs/design-system';
 import type { Copy } from './copies';
 import type { Place } from './trail';
 import { aboutFolders } from '../../samples/files';
@@ -118,7 +117,7 @@ function Copies({ copies, onCopy, onDrop, nameOf, onOpen }: Pick<ClipboardProps,
                 if (await copy(one.text)) onCopy(one);
               }}
             >
-              {copied && one === copies[0] ? <Check aria-hidden="true" className="size-4" /> : <CopyIcon aria-hidden="true" className="size-4" />}
+              {copied && one === copies[0] ? <CheckIcon size="sm" /> : <CopyIcon size="sm" />}
             </Button>
             <Button
               size="icon-xs"
@@ -130,7 +129,7 @@ function Copies({ copies, onCopy, onDrop, nameOf, onOpen }: Pick<ClipboardProps,
                 onDrop(one.text);
               }}
             >
-              <X aria-hidden="true" className="size-4" />
+              <CloseIcon size="sm" />
             </Button>
           </li>
         ))}
