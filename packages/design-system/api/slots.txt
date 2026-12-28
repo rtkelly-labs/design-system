@@ -248,6 +248,7 @@ pull-request-state	(shared)
 pull-request-status	(shared)
 radio	Radio
 radio-indicator	Radio
+range-slider	RangeSlider
 report-details	ReportDetails
 report-document	ReportDocument
 report-section	ReportSection
@@ -319,6 +320,12 @@ skeleton	Skeleton
 slide	Slide
 slide-deck	SlideDeck
 slide-footer	Slide
+slider	Slider
+slider-control	Slider
+slider-fill	Slider
+slider-thumb	Slider
+slider-track	Slider
+slider-value	Slider
 social-icon	SocialIcon
 sparkline	Sparkline
 spinner	Spinner

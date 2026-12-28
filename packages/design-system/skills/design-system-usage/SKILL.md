@@ -54,6 +54,12 @@ the table is a table of — it becomes the table's accessible name.
 `isRowSelectable` can refuse a row and give the reason. A sticky header is not
 built (#347).
 
+## Which field
+
+One of a few that fit on screen: `RadioGroup`. One of more than that:
+`Select`. A number where near enough is good enough: `Slider`; an exact one:
+`Input` with `type="number"`.
+
 ## SlideDeck keyboard
 
 Deck bindings live in the exported `SLIDE_DECK_HOTKEYS` table (←/→/Space page,
