@@ -21,7 +21,7 @@ import { CARD_FORMAT_IDS } from '../src/cards/formats.ts';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const base = (process.argv[2] ?? 'http://localhost:8132').replace(/\/$/, '');
 const out = path.join(ROOT, 'temp/cards');
-const LEVELS = ['midnight', 'sketch'];
+const LEVELS = ['slate', 'sketch'];
 
 let chromium;
 try {

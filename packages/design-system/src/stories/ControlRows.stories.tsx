@@ -126,7 +126,7 @@ function WrongOnPurpose({ children }: { children: ReactNode }) {
 function OnBothLevels({ children }: { children: ReactNode }) {
   return (
     <div className="flex flex-col gap-6">
-      {(['midnight', 'sketch'] as const).map((level) => (
+      {(['slate', 'sketch'] as const).map((level) => (
         <section
           key={level}
           data-theme={level}
@@ -257,7 +257,7 @@ export const Composites: Story = {
  */
 export const PaginationRow: Story = {
   render: () => (
-    <section data-theme="midnight" aria-label="midnight" className="bg-surface-base p-4 text-content-primary">
+    <section data-theme="slate" aria-label="slate" className="bg-surface-base p-4 text-content-primary">
       <Row name="md · pagination beside a page size">
         <div className="min-w-0 flex-1">
           <Pagination totalPages={12} currentPage={4} className="p-0" />
@@ -320,7 +320,7 @@ export const SampleRows: Story = {
             wrap
           </Button>
           <Button size="sm" bracketed>
-            midnight
+            slate
           </Button>
         </ButtonGroup>
       </Row>
@@ -350,7 +350,7 @@ export const SampleRows: Story = {
               wrap
             </Button>
             <Button size="xs" bracketed>
-              midnight
+              slate
             </Button>
           </ButtonGroup>
         </Row>

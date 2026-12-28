@@ -361,7 +361,7 @@ describe('AppShell', () => {
 
   describe('the scoped Level', () => {
     it('carries a scoped provider Level into the portalled drawer', async () => {
-      document.documentElement.setAttribute('data-theme', 'midnight');
+      document.documentElement.setAttribute('data-theme', 'slate');
       render(
         <ThemeProvider scoped defaultLevel="sketch">
           <Shell defaultSidebarOpen />
@@ -372,7 +372,7 @@ describe('AppShell', () => {
     });
 
     it('carries it into an account menu opened from inside the drawer', async () => {
-      document.documentElement.setAttribute('data-theme', 'midnight');
+      document.documentElement.setAttribute('data-theme', 'slate');
       render(
         <ThemeProvider scoped defaultLevel="sketch">
           <AppShell
