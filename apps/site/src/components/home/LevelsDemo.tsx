@@ -34,12 +34,12 @@ function Specimen({ level }: { level: ThemeLevel }) {
 /**
  * The same markup under both levels, side by side. Each half is a *scoped*
  * `ThemeProvider`: the tokens resolve by ordinary CSS inheritance, so a sketch
- * panel inside a midnight page is just a `data-theme` attribute on a div.
+ * panel inside a slate page is just a `data-theme` attribute on a div.
  */
 export function LevelsDemo() {
   return (
     <div className="grid gap-6 md:grid-cols-2">
-      <Specimen level="midnight" />
+      <Specimen level="slate" />
       <Specimen level="sketch" />
     </div>
   );

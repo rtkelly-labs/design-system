@@ -108,7 +108,7 @@ html {
  * changes the foreground after `check:contrast` has read it, so a dimmed
  * `text.primary` is invisible to the gate: this rule was 0.55, which composites
  * to 3.45:1 on `sketch` and fails AA on every touch device permanently.
- * `text.muted` is a Role the gate measures — 5.90 on midnight, 5.43 on sketch.
+ * `text.muted` is a Role the gate measures — 5.90 on slate, 5.43 on sketch.
  */
 @media (hover: none) {
   .docs-anchor-link {
@@ -270,7 +270,7 @@ html {
 }
 
 /* Skip the inverted hover fill once copied: `intent.success` on `text.primary`
- * drops to 1.39:1 on `midnight` and 2.26:1 on `sketch` while the pointer stays
+ * drops to 1.39:1 on `slate` and 2.26:1 on `sketch` while the pointer stays
  * on the button. */
 .docs-codeblock-copy:hover:not([data-copied='true']) {
   background-color: var(--ds-text-primary);

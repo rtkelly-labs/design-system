@@ -4,7 +4,7 @@
  *
  * One opacity for all of them cannot work. A background that covers most of the
  * frame is louder than a few fine lines drawn in the same ink, and the same ink
- * is louder on paper than on midnight. So each background carries its own
+ * is louder on paper than on slate. So each background carries its own
  * default for a dark and a light Level, and this works it out from two things:
  *
  *   - lift:     how far the drawing stands off the bare ground, as the root mean
@@ -180,7 +180,7 @@ await browser.close();
 
 if (flag('--impact')) {
   console.log('Loudness behind text, as a share of the target, at half and at full default brightness.\n');
-  console.log(`${'background'.padEnd(17)}density   midnight      sketch        worst unreadable   strokes  points`);
+  console.log(`${'background'.padEnd(17)}density   slate      sketch        worst unreadable   strokes  points`);
   for (const { name, densities } of rows) {
     for (const { density, strokes, points, levels } of densities) {
       const [dark, light] = levels.map((at) => at.map((m) => `${Math.round(m.loudness)}%`.padStart(5)).join(' '));

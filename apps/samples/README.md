@@ -74,7 +74,7 @@ captures once with a single Chromium instance across every reachable application
 1280×800 and `phone` 390×844), and emits two gitignored editions under `compendium/`:
 
 - **Summary** (`summary.html`, `summary.pdf`, `summary.json`): one compact A4 page per sample
-  (default path only, Sketch and Midnight side by side at desktop width, plus a phone row when it
+  (default path only, Sketch and Slate side by side at desktop width, plus a phone row when it
   fits the page) using compact 1x JPEG plates for a small PDF, paired with `summary.json` for agents
   (sample, path, level, width, design-system source/commit, image path, DOM visual-weight facts:
   strong elements, framed elements, offset-shadow elements, uppercase labels; and horizontal row

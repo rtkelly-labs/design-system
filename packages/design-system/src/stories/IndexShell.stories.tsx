@@ -203,7 +203,7 @@ export const FooterWithOptions: Story = {
       <IndexShell
         {...args}
         settings={[
-          { label: 'Theme', value: theme, onValueChange: setTheme, choices: [{ value: 'midnight', label: 'Slate' }, { value: 'sketch', label: 'Sketch' }] },
+          { label: 'Theme', value: theme, onValueChange: setTheme, choices: [{ value: 'slate', label: 'Slate' }, { value: 'sketch', label: 'Sketch' }] },
           { label: 'Rows', value: rows, onValueChange: setRows, choices: [{ value: 'roomy', label: 'Roomy' }, { value: 'snug', label: 'Snug' }, { value: 'tight', label: 'Tight' }] },
         ]}
       >

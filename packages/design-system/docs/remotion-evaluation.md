@@ -20,7 +20,7 @@ estate rather than like a different company made them.
 > - **§1, `speakerNotes` "it never renders" — fixed.** Filed as #94, landed as #101:
 >   `SlideDeck` reads notes off its children and shows the current slide's in a panel,
 >   toggled with `N`, off by default.
-> - **The ladder is two rungs, not four.** #123 collapsed it to `midnight` + `sketch`,
+> - **The ladder is two rungs, not four.** #123 collapsed it to `slate` + `sketch`,
 >   so "all four rungs" in §5 now means both.
 >
 > **#71 — nothing documents deterministic rendering (§2, §3, §4) — is still open**, and
@@ -210,14 +210,14 @@ consumer ("a preview surface — a Storybook decorator, an embedded demo — tha
 should not write to the host page's storage"):
 
 ```tsx
-<ThemeProvider defaultLevel="midnight" scoped>
+<ThemeProvider defaultLevel="slate" scoped>
 ```
 
 **`scoped` on its own is sufficient**, and stronger than it looks: *both*
 effects in `ThemeProvider.tsx` early-return on it (lines 123 and 139). Nothing
 reads `localStorage`, nothing reads `matchMedia`, nothing touches
 `documentElement`, and `level` never moves off `defaultLevel`. The component
-renders a single `<div data-theme="midnight">` and the tokens resolve down the
+renders a single `<div data-theme="slate">` and the tokens resolve down the
 tree by ordinary inheritance. `persist={false} followSystem={false}` are then
 redundant — harmless as documentation of intent, but they are not what makes it
 deterministic.
