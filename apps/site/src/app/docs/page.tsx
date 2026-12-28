@@ -4,16 +4,9 @@ import { Article, Heading } from '@/components/docs/Article';
 import { Inline } from '@/components/docs/Inline';
 import { overview as article } from '@/content/articles';
 import { COMPONENT_PAGES, componentHref } from '@/content/registry';
+import { MANIFESTO } from '@/lib/docs-data';
 
 export const metadata: Metadata = { title: article.title, description: article.lede };
-
-const PRINCIPLES: [string, string][] = [
-  ['Zero radius, hard shadows, 2px edges', 'The most recognisable property of the system, and a token rather than a reset. `rounded-lg` is square in a consumer\'s own markup too.'],
-  ['Colour by role, never by hue', 'A component asks for `bg-surface-raised` or `text-intent-danger`, never `cyan`. A lint rule keeps the hue-named call-site count at zero.'],
-  ['Two levels, drawn separately', '`midnight` is coloured chalk on slate. `sketch` is warm paper and pen ink. Neither is the other inverted, which is why a sketch preview sits beside every example here.'],
-  ['Contrast is a gate', 'Every role pair on every level is checked as arithmetic in CI: 260 pairs, WCAG AA for text, 3:1 for UI edges.'],
-  ['One interaction library', 'Focus, dialogs, menus and popups come from Base UI and nothing else. Two focus models in one tree is worse than either one.'],
-];
 
 export default function OverviewPage() {
   return (
@@ -21,9 +14,7 @@ export default function OverviewPage() {
       <Heading article={article} id="what-it-is" />
       <p>
         <code>@rtkelly-labs/design-system</code> is the visual language of ryankelly.dev, packaged as React components and
-        Tailwind v4 tokens. Its character is <strong>brutalist neon terminal</strong>: hard edges, offset shadows, 2px
-        borders, high-chroma accents on near-black, or ink on warm paper. It should read as a CRT and a drafting table,
-        not as a SaaS dashboard. Monospace and bracketed labels are its loudest marks, so they are spent rarely and big.
+        Tailwind v4 tokens. <strong>{MANIFESTO.line}</strong> <Inline text={MANIFESTO.lead} />
       </p>
       <p>
         Every colour starts in one TypeScript module. The Tailwind theme, the DTCG token files and the terminal schemes
@@ -32,15 +23,18 @@ export default function OverviewPage() {
 
       <Heading article={article} id="principles" />
       <dl>
-        {PRINCIPLES.map(([term, detail]) => (
-          <div key={term}>
-            <dt>{term}</dt>
+        {MANIFESTO.beliefs.map((belief) => (
+          <div key={belief.id}>
+            <dt>{belief.title}</dt>
             <dd>
-              <Inline text={detail} />
+              <Inline text={belief.body} />
             </dd>
           </div>
         ))}
       </dl>
+      <p>
+        <strong>What it is not.</strong> <Inline text={MANIFESTO.not} />
+      </p>
 
       <Heading article={article} id="this-site" />
       <p>This site is the package&apos;s first real Next.js consumer, and it hides nothing about how it is built:</p>

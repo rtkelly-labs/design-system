@@ -39,23 +39,9 @@ export function App() {
 }
 ```
 
-## Two axes, and no token varies on both
+## Where to go next
 
-**Level** varies colour and is chosen at runtime by a `data-theme` attribute. `midnight` and
-`sketch` are the two, and neither is named for its polarity — which is what keeps a third one
-cheap.
-
-**Medium** varies geometry and time — a unit system and a time base — and is chosen at build
-time by which artifact is emitted. `web`, `video`, `graphic`.
-
-The prefixes do not overlap, deliberately: `--ds-text-primary` is an ink, `--ds-type-body` is
-a size. They were renamed before shipping rather than after.
-
-## What is measured rather than reviewed
-
-Colour is chosen by arithmetic here, which is unusual and load-bearing. `pnpm check:contrast`
-audits every role pair on every Level on every build and fails CI — so a review that disagrees
-with it is wrong, and most rules about colour can be gates rather than conventions.
-
-See **Colour is addressed by role** for why a component may never name a hue, and
-**Accessibility** for what that does and does not guarantee.
+- **Manifesto**: what the system believes, on one page.
+- **Tour**: what it looks like, from the two surfaces to the terminal.
+- **DESIGN.md**: every design rule, with its reason.
+- **Accessibility**: what is measured, and what is not.

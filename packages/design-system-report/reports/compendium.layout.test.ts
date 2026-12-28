@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { CHAPTERS } from '../../design-system/src/stories/tour';
 import { BODY_MM, FRONT_SHEETS, GAP_MM, paginate, type Packable } from './compendium.layout';
+import { TOUR_SHEETS } from './compendium.tour';
 
 const plate = (component: string, group: string, height: number): Packable => ({ key: component, component, group, height });
 const sheetCost = (s: Packable[]) => s.reduce((n, p) => n + p.height, 0) + GAP_MM * (s.length - 1);
@@ -62,7 +64,7 @@ describe('compendium pagination', () => {
     expect(sheets.length).toBe(2);
   });
 
-  it('puts the contents and the typefaces first, the plates next and the index last', () => {
+  it('puts the contents, the tour and the typefaces first, the plates next and the index last', () => {
     const { contents, sheets, index, pageOf, total } = paginate(plates);
     expect(Math.min(...pageOf.values())).toBe(FRONT_SHEETS + 1);
     expect(total).toBe(FRONT_SHEETS + sheets.length + index.length);
@@ -74,5 +76,9 @@ describe('compendium pagination', () => {
   it('lists every plate once in the index, from A to Z whatever its case, under its letter', () => {
     const { index } = paginate([plate('Tabs', 'g', 10), plate('TLDR', 'g', 10), plate('Tag', 'g', 10), { ...plate('Card', 'g', 10), key: 'Card#sketch' }, { ...plate('Card', 'g', 10), key: 'Card#midnight', continuation: true }]);
     expect(index.flat().map((r) => (r.kind === 'letter' ? `[${r.letter}]` : r.plate.component))).toEqual(['[C]', 'Card', '[T]', 'Tabs', 'Tag', 'TLDR']);
+  });
+
+  it('puts every printable tour chapter on one sheet, in the tour\'s order', () => {
+    expect(TOUR_SHEETS.flat()).toEqual(CHAPTERS.filter((c) => !('print' in c)).map((c) => c.id));
   });
 });
