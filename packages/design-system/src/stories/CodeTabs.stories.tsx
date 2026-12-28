@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CodeTab, CodeTabs } from '../components/docs/CodeTabs';
+import { PACKAGE } from './packageInfo';
 
 const meta: Meta<typeof CodeTabs> = {
   title: 'Docs/Content/CodeTabs',
@@ -21,13 +22,13 @@ type Story = StoryObj<typeof CodeTabs>;
 const install = (
   <>
     <CodeTab label="pnpm" language="bash">
-      pnpm add @rtkelly-labs/design-system
+      {`pnpm add ${PACKAGE.name}`}
     </CodeTab>
     <CodeTab label="npm" language="bash">
-      npm install @rtkelly-labs/design-system
+      {`npm install ${PACKAGE.name}`}
     </CodeTab>
     <CodeTab label="yarn" language="bash">
-      yarn add @rtkelly-labs/design-system
+      {`yarn add ${PACKAGE.name}`}
     </CodeTab>
   </>
 );
