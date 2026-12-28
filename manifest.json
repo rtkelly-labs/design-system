@@ -1,0 +1,23 @@
+{
+  "pr": "610",
+  "head": "1dd3fc64d8ff234beccf92844c5a391ecec68bcc",
+  "base": "36d07c58c2428baf67e9d1a890509d25995a55c3",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 299,
+  "baseStatus": "rendered",
+  "changed": [
+    "icons-all",
+    "swatchcompare-sketch",
+    "terminal-output-ansi",
+    "terminal-output-default",
+    "terminal-output-failure",
+    "terminal-output-sketch"
+  ],
+  "added": [
+    "a11ymenu-open",
+    "a11ysettings-changed"
+  ],
+  "unavailable": [],
+  "failures": []
+}
