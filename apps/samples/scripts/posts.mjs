@@ -7,7 +7,8 @@
  *   pnpm posts --post chart --format story --clip     # ... as an MP4 instead (needs ffmpeg)
  *   pnpm posts --url http://localhost:8131            # from `pnpm dev`, not from the build
  *
- * It says which posts do not fit their frame, and fails if any does not.
+ * It says which posts do not fit their frame, and which clips flash more than
+ * three times in a second, and fails if there are any.
  *
  * They go to temp/posts/<post>.<level>.<format>.png or .mp4.
  *
@@ -26,6 +27,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { launchChromium } from '../harness/compendium/capture.ts';
+import { FLASH_HEIGHT, FLASH_WIDTH, MOST_FLASHES, mostFlashes } from '../harness/flash.ts';
 import { serveStatic } from '../harness/static.ts';
 import { POST_FORMATS, POST_FORMAT_IDS } from '../src/posts/formats.ts';
 import { POSTS, POST_FPS, framesIn } from '../src/posts/posts.ts';
@@ -83,6 +85,14 @@ function overflowing(safeBottom) {
   if (pane && pane.scrollHeight > pane.clientHeight + 1) wrong.push('has more in its terminal than shows');
   return wrong;
 }
+/**
+ * Runs in the page. Shows a frame and waits for it to be painted. A screenshot taken straight after the
+ * change can catch a large drawing part way through, and its edges then differ from one run to the next.
+ */
+const showFrame = (detail) => new Promise((resolve) => {
+  window.dispatchEvent(new CustomEvent('post-frame', { detail }));
+  requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 20)));
+});
 const misfits = [];
 const browser = await launchChromium();
 
@@ -92,6 +102,7 @@ try {
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale });
     const clip = { x: 0, y: 0, width, height };
     for (const post of posts) {
+      if (post.formats && !post.formats.includes(format)) continue;
       for (const level of levels) {
         await page.goto(`${base}/posts/?embed=1&post=${post.id}&format=${format}&level=${level}`, { waitUntil: 'networkidle' });
         await page.evaluate(() => document.fonts.ready);
@@ -103,12 +114,15 @@ try {
           const ffmpeg = encoder(file);
           const closed = once(ffmpeg, 'close');
           for (let frame = 0; frame < framesIn(post); frame += 1) {
-            await page.evaluate((detail) => window.dispatchEvent(new CustomEvent('post-frame', { detail })), frame);
+            await page.evaluate(showFrame, frame);
             if (!ffmpeg.stdin.write(await shoot({ type: 'png' }))) await once(ffmpeg.stdin, 'drain');
           }
           ffmpeg.stdin.end();
           const [code] = await closed;
           if (code !== 0) throw new Error(`ffmpeg could not write ${file}`);
+          const small = spawnSync('ffmpeg', ['-loglevel', 'error', '-i', file, '-vf', `scale=${FLASH_WIDTH}:${FLASH_HEIGHT}:flags=area`, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 1 << 28 });
+          const flashes = mostFlashes(small.stdout, POST_FPS);
+          if (flashes > MOST_FLASHES) misfits.push(`${post.id} at ${format} (${level}) flashes ${flashes} times in a second`);
         } else {
           await shoot({ path: file });
         }
@@ -122,4 +136,4 @@ try {
   server?.close();
 }
 
-if (misfits.length) fail(`${misfits.length} do not fit:\n  ${misfits.join('\n  ')}`);
+if (misfits.length) fail(`${misfits.length} to put right:\n  ${misfits.join('\n  ')}`);

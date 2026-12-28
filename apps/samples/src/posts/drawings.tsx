@@ -5,6 +5,7 @@ import { BACKGROUNDS, GeneratedBackground, Terminal, TimeSeriesChart, cn } from 
 import type { TimeSeries } from '@rtkelly-labs/design-system';
 import { MiniApp } from '@/cards/MiniApp';
 import { EPOCH, seeded } from '@/data/fixtures';
+import { Countdown } from './countdown/Countdown';
 import type { PostFrameSize } from './formats';
 import { during, steadily } from './motion';
 import type { Post } from './posts';
@@ -145,7 +146,7 @@ export function Signature({ size }: { size: PostFrameSize }) {
 }
 
 /** Whether a drawing places the signature itself, because it runs off the bottom of the frame. */
-export const signsItself = (post: Post, size: PostFrameSize) => post.kind === 'screen' && size.shape !== 'wide';
+export const signsItself = (post: Post, size: PostFrameSize) => post.kind === 'countdown' || (post.kind === 'screen' && size.shape !== 'wide');
 
 /** A phone, cropped by the frame. The screen in it is 312px wide or more, so its components are at their real size. */
 function Screen({ post, size, progress }: DrawingProps<'screen'>) {
@@ -171,12 +172,14 @@ function Screen({ post, size, progress }: DrawingProps<'screen'>) {
   );
 }
 
-export function Drawing({ post, size, progress }: { post: Post; size: PostFrameSize; progress: number }) {
+export function Drawing({ post, size, progress, frame }: { post: Post; size: PostFrameSize; progress: number; frame: number }) {
   switch (post.kind) {
     case 'announce': return <Announce post={post} size={size} progress={progress} />;
     case 'number': return <BigNumber post={post} size={size} progress={progress} />;
     case 'chart': return <Chart post={post} size={size} progress={progress} />;
     case 'terminal': return <Shell post={post} size={size} progress={progress} />;
+    // Times its own poses.
+    case 'countdown': return <Countdown frame={frame} size={size} />;
     case 'screen': return <Screen post={post} size={size} progress={progress} />;
   }
 }

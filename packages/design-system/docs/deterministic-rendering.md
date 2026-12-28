@@ -147,6 +147,9 @@ The three switches make one frame repeatable. Two more rules make a set of them 
 `GeneratedBackground`, `runs` on `Terminal`, the points so far on `TimeSeriesChart`. Work each out from the frame. Do not
 use `GeneratedBackground` with `animated`: it plays by the clock on a worker, and two renders of it share no frame.
 
+**Wait for the frame to be painted.** A screenshot taken as soon as the DOM changes can catch a large drawing part way
+through, and its edges then differ between runs. Two animation frames and 20 ms were enough in Chromium.
+
 **Lay out at reading size and let the renderer enlarge it.** The type is sized for reading, so a frame laid out at
 1920×1080 has 13px labels in it. Lay it out smaller and raise the device scale:
 

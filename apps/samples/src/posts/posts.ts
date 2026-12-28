@@ -5,6 +5,8 @@
  * No React here, so `scripts/posts.mjs` and the tests read the same list.
  */
 
+import type { PostFormat } from './formats.ts';
+
 /** Frames in a second of a clip. */
 export const POST_FPS = 30;
 
@@ -16,6 +18,8 @@ interface PostBase {
   title: string;
   /** Length of its clip, in seconds. It ends on the frame that is the still. */
   seconds: number;
+  /** The only formats it is drawn for. Left out, it is drawn for all of them. */
+  formats?: readonly PostFormat[];
 }
 
 export type Post = PostBase &
@@ -25,6 +29,7 @@ export type Post = PostBase &
     | { kind: 'chart'; note: string; emphasis: string }
     | { kind: 'terminal'; command: string; output: readonly string[] }
     | { kind: 'screen'; detail: string }
+    | { kind: 'countdown' }
   );
 
 export const POSTS: readonly Post[] = [
@@ -70,6 +75,15 @@ export const POSTS: readonly Post[] = [
     title: 'Real components, at the size of a phone',
     detail: 'Example data',
     seconds: 3,
+  },
+  {
+    id: 'countdown',
+    label: 'Countdown',
+    kind: 'countdown',
+    title: 'Forty backgrounds, three accents, two surfaces, one system',
+    seconds: 11.5,
+    // Both themes are in the picture, so it looks the same on either.
+    formats: ['story'],
   },
 ];
 

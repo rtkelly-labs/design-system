@@ -6,12 +6,13 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { BACKGROUNDS } from '@rtkelly-labs/design-system';
 import { renderSvg } from '@rtkelly-labs/mermaid-toolkit';
+import { FLASH_HEIGHT, FLASH_WIDTH, MOST_FLASHES, mostFlashes } from './flash.ts';
 import { POST_FORMATS } from '../src/posts/formats.ts';
 import { during, steadily } from '../src/posts/motion.ts';
 import { POSTS, framesIn } from '../src/posts/posts.ts';
 
 const DIR = path.join(import.meta.dirname, '../src/posts');
-const sources = readdirSync(DIR).map((file) => ({ file, text: readFileSync(path.join(DIR, file), 'utf8') }));
+const sources = readdirSync(DIR, { recursive: true, encoding: 'utf8' }).filter((file) => /\.tsx?$/.test(file)).map((file) => ({ file, text: readFileSync(path.join(DIR, file), 'utf8') }));
 
 test('each format is saved at the size its network asks for', () => {
   const saved = Object.fromEntries(Object.entries(POST_FORMATS).map(([id, f]) => [id, [f.width * f.scale, f.height * f.scale]]));
@@ -60,4 +61,11 @@ test('the package\'s Mermaid theme answers every property a drawing asks for', (
   const asked = new Set(drawings.flatMap((source) => [...renderSvg(source).svg.matchAll(/var\((--pele-[a-z0-9-]+)/g)].map((match) => match[1])));
   assert.ok(asked.size > 8, 'the drawings ask for colours');
   assert.deepEqual([...asked].filter((name) => !set.has(name)), []);
+});
+
+test('a flicker is counted, and one change of theme is not', () => {
+  const size = FLASH_WIDTH * FLASH_HEIGHT * 3;
+  const clip = (value: (frame: number) => number) => Uint8Array.from({ length: size * 60 }, (_, at) => value(Math.floor(at / size)));
+  assert.equal(mostFlashes(clip((frame) => (frame < 30 ? 30 : 243)), 30), 0);
+  assert.ok(mostFlashes(clip((frame) => (Math.floor(frame / 3) % 2 ? 30 : 243)), 30) > MOST_FLASHES);
 });

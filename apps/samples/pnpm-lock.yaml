@@ -20,6 +20,9 @@ importers:
       '@dnd-kit/utilities':
         specifier: ^3.2.2
         version: 3.2.2(react@19.3.1)
+      '@fontsource/big-shoulders-display':
+        specifier: ^6.0.1
+        version: 6.0.1
       '@mdx-js/loader':
         specifier: ^3.1.1
         version: 3.1.1
@@ -302,6 +305,9 @@ packages:
 
   '@fontsource/barlow@6.0.1':
     resolution: {integrity: sha512-R2Ny0DEvXBv+xsdVCIC9AtH9ywYKYxKXc1pVtFNfv/3WfkMsWTIfS7sb1+qGaJYBxSDDvFv9dbnGw9361CJxXg==}
+
+  '@fontsource/big-shoulders-display@6.0.1':
+    resolution: {integrity: sha512-sOfDjyGzTFQNw+x8kno8a7taaMaAHOKpsToHu5kW9q1IIJIi5+u83uj2R9JsBWJseqNTxQJR4I4nHqefNhJHlw==}
 
   '@fontsource/ibm-plex-mono@5.3.0':
     resolution: {integrity: sha512-eTgnZjZEGk1QtD3ZstF+Vclo2HLAni8YMy34/DxllwZvyz1lR/1RF/xTiAquOBO7MvqBx8D2Ig2WCPMVfdZu7Q==}
@@ -3229,6 +3235,8 @@ snapshots:
   '@floating-ui/utils@0.2.12': {}
 
   '@fontsource/barlow@6.0.1': {}
+
+  '@fontsource/big-shoulders-display@6.0.1': {}
 
   '@fontsource/ibm-plex-mono@5.3.0': {}
 
