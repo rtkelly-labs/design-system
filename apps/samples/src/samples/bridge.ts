@@ -21,6 +21,8 @@ export type FromApp =
   | { type: 'open'; href: string }
   /** What it is showing now, by the id a link to it would have. */
   | { type: 'at'; item: string; title: string }
+  /** It was asked for something and is not going there, because of work it would lose. */
+  | { type: 'refused'; item: string }
   /** Something worth knowing when its window is covered. */
   | ({ type: 'notify' } & Said);
 
@@ -48,6 +50,7 @@ export function readFromApp(data: unknown): FromApp | null {
   const { type, href, item, title, detail, intent } = fields(data);
   if (type === 'ready') return { type };
   if (type === 'open') return text(href) ? { type, href } : null;
+  if (type === 'refused') return text(item) ? { type, item } : null;
   if (type === 'at') return text(item) && text(title) ? { type, item, title } : null;
   if (type === 'notify' && text(title) && INTENTS.includes(intent)) {
     return { type, title, intent: intent as Intent, ...(text(detail) && { detail }) };
