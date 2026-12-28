@@ -23,7 +23,7 @@ function detail(item: ShellPanelItem) {
  * The docs chrome: every page is a sheet over one `IndexShell`, with
  * `DocsHeader` as its bar and `TableOfContents` beside the text where there is
  * room for it. The index is the navigation and the search, so there is no
- * sidebar, and the text has the width.
+ * sidebar, and the text has the width. The header has the accessibility settings.
  */
 export function DocsShell({
   groups,
@@ -36,7 +36,7 @@ export function DocsShell({
 }) {
   const pathname = usePathname().replace(/\/$/, '') || '/';
   return (
-    <IndexShell label="Docs index" searchPlaceholder="Find a page…" groups={groups} activeId={pathname} renderDetail={detail}>
+    <IndexShell label="Docs index" searchPlaceholder="Find a page…" groups={groups} activeId={pathname} renderDetail={detail} accessibility={false}>
       <DocsPage pathname={pathname} toc={tocByPath[pathname] ?? []}>
         {children}
       </DocsPage>

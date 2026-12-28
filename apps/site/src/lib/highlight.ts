@@ -14,12 +14,21 @@ import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
  * in this site, in one place, and never names a hue.
  */
 
-const theme = createCssVariablesTheme({
+const base = createCssVariablesTheme({
   name: 'ds-roles',
   variablePrefix: '--shiki-',
   variableDefaults: {},
   fontStyle: true,
 });
+
+// Shiki gives `console` and `theme.level` the colour of a constant. They are names like any other.
+const theme = {
+  ...base,
+  tokenColors: [
+    ...(base.tokenColors ?? []),
+    { scope: ['variable.other.object', 'support.variable'], settings: { foreground: 'var(--shiki-foreground)' } },
+  ],
+};
 
 let highlighter: Promise<HighlighterCore> | undefined;
 
