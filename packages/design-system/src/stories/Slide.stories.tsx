@@ -16,7 +16,7 @@ type Story = StoryObj<typeof Slide>;
 export const Default: Story = {
   args: {
     title: 'One stack, two levels',
-    children: <p>Midnight and sketch resolve from the same semantic layer.</p>,
+    children: <p>Slate and Sketch resolve from the same semantic layer.</p>,
     footer: 'Design systems meetup, 12 March',
   },
 };
