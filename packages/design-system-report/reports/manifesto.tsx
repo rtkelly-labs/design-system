@@ -13,6 +13,7 @@ import path from 'node:path';
 import type { ReactNode } from 'react';
 import { ThemeProvider, type ThemeLevel } from '@rtkelly-labs/design-system';
 import { Inline, SPECIMENS, parseManifesto, type Belief } from '../../design-system/src/stories/manifesto';
+import { PACKAGE } from '../../design-system/src/stories/packageInfo';
 import { QuadrantFrame } from '../../design-system/src/stories/tour';
 
 // From the package root, where `pnpm manifesto` and the tests run: a bundled report has no source path of its own.
@@ -82,7 +83,9 @@ export default function Manifesto() {
               </section>
             )}
             <footer className="mt-auto flex justify-between border-t border-edge-default pt-2 text-caption text-content-muted">
-              <span>@rtkelly-labs/design-system, DESIGN.md §1</span>
+              <span>
+                {PACKAGE.name} {PACKAGE.version}, DESIGN.md §1
+              </span>
               <span>
                 {i + 2} / {PAGES}
               </span>
