@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, useState, useSyncExternalStore } from 'react';
+import { forwardRef, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { InputHTMLAttributes } from 'react';
 import { Field as BaseField } from '@base-ui/react/field';
 import { Pipette } from 'lucide-react';
@@ -13,7 +13,7 @@ import { fieldControl } from './Input';
 
 /** Not in TypeScript's DOM library, since only Chromium has it. */
 interface EyeDropper {
-  open(): Promise<{ sRGBHex: string }>;
+  open(options: { signal: AbortSignal }): Promise<{ sRGBHex: string }>;
 }
 const eyeDropper = () => (window as { EyeDropper?: new () => EyeDropper }).EyeDropper;
 const never = () => () => {};
@@ -53,12 +53,15 @@ export const ColorField = forwardRef<HTMLInputElement, ColorFieldProps>(function
   if (hex && hex !== last) setLast(hex);
   const canPick = useSyncExternalStore(never, () => eyeDropper() !== undefined, () => false);
   const name = label ?? props['aria-label'] ?? 'Colour';
+  const locked = disabled || readOnly;
+  const picking = useRef<AbortController | null>(null);
+  // Closes the picker if the field is locked or goes while it is open.
+  useEffect(() => () => picking.current?.abort(), [locked]);
   const pick = async () => {
-    try {
-      onValueChange((await new (eyeDropper()!)().open()).sRGBHex);
-    } catch {
-      // Escape, which leaves the colour as it was.
-    }
+    const { signal } = (picking.current = new AbortController());
+    const picked = await new (eyeDropper()!)().open({ signal }).catch(() => null);
+    // Nothing after Escape, which leaves the colour as it was.
+    if (picked && !signal.aborted) onValueChange(picked.sRGBHex);
   };
   const styles = fieldControl({ invalid: Boolean(error) });
   return (
@@ -70,7 +73,7 @@ export const ColorField = forwardRef<HTMLInputElement, ColorFieldProps>(function
           aria-label={`${name}: choose`}
           // Empty is the browser's own default, black.
           value={last ?? ''}
-          disabled={disabled || readOnly}
+          disabled={locked}
           onChange={(event) => onValueChange(event.target.value)}
           className={cn(
             'h-control w-control shrink-0 cursor-pointer appearance-none border-2 border-edge-strong bg-transparent p-0 forced-color-adjust-none',
@@ -94,7 +97,7 @@ export const ColorField = forwardRef<HTMLInputElement, ColorFieldProps>(function
           onValueChange={onValueChange}
         />
         {canPick && (
-          <Button type="button" square aria-label={`${name}: pick from the screen`} disabled={disabled || readOnly} onClick={pick}>
+          <Button type="button" square aria-label={`${name}: pick from the screen`} disabled={locked} onClick={pick}>
             <Pipette aria-hidden="true" className="size-4" />
           </Button>
         )}

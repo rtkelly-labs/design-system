@@ -7,6 +7,7 @@ const csv = new File(['a,b'], 'march.csv', { type: 'text/csv' });
 const exe = new File(['x'], 'setup.exe');
 
 const input = () => screen.getByLabelText<HTMLInputElement>('Statements');
+const described = () => document.getElementById(input().getAttribute('aria-describedby')!)?.textContent;
 /** `true` when nothing cancelled it, which is when a browser would open the file itself. */
 const drag = (kind: 'dragEnter' | 'dragOver' | 'dragLeave' | 'drop', dataTransfer: object, on: Element = input()) => fireEvent[kind](on, { dataTransfer });
 const holding = (files: File[], folders: File[] = []) => ({
@@ -22,7 +23,7 @@ describe('FileDrop', () => {
     render(<FileDrop ref={ref} label="Statements" helperText="One a month." accept=".csv" multiple onFiles={onFiles} />);
     expect(ref.current).toBe(input());
     expect(input()).toMatchObject({ type: 'file', accept: '.csv', multiple: true });
-    expect(document.getElementById(input().getAttribute('aria-describedby')!)?.textContent).toBe('One a month.');
+    expect(described()).toBe('One a month.');
     fireEvent.change(input(), { target: { files: [csv] } });
     expect(onFiles).toHaveBeenCalledExactlyOnceWith([csv], []);
     expect(input().value).toBe('');
@@ -34,7 +35,7 @@ describe('FileDrop', () => {
     expect(drag('drop', holding([csv, exe]))).toBe(false);
     expect(onFiles).toHaveBeenCalledExactlyOnceWith([csv], [{ file: exe, reason: 'type' }]);
     expect(input().getAttribute('aria-invalid')).toBe('true');
-    expect(screen.getByText('setup.exe is not a type of file this takes.')).toBeTruthy();
+    expect(described()).toBe('setup.exe is not a type of file this takes.');
     drag('drop', holding([csv]));
     expect(screen.queryByText(/setup\.exe/)).toBeNull();
   });
@@ -47,7 +48,25 @@ describe('FileDrop', () => {
   ])('says why: %s', (_, rules, files, folders, said) => {
     render(<FileDrop label="Statements" {...rules} onFiles={() => {}} />);
     drag('drop', holding(files, folders));
-    expect(screen.getByText(said)).toBeTruthy();
+    expect(described()).toBe(said);
+  });
+
+  it('announces a refusal as it happens, since focus is elsewhere after a drop', () => {
+    const { rerender } = render(<FileDrop label="Statements" accept=".csv" onFiles={() => {}} />);
+    const status = screen.getByRole('status');
+    expect(status.textContent).toBe('');
+    drag('drop', holding([exe]));
+    expect(screen.getByRole('status')).toBe(status);
+    expect(status.textContent).toBe('setup.exe is not a type of file this takes.');
+    rerender(<FileDrop label="Statements" accept=".csv" error="Add at least one." onFiles={() => {}} />);
+    expect(status.textContent).toBe('');
+  });
+
+  it('keeps the limit a file broke when the limit changes', () => {
+    const { rerender } = render(<FileDrop label="Statements" maxBytes={2} onFiles={() => {}} />);
+    drag('drop', holding([csv]));
+    rerender(<FileDrop label="Statements" maxBytes={4} onFiles={() => {}} />);
+    expect(described()).toBe('march.csv is 3 B, and the most is 2 B.');
   });
 
   it('shows that it would take what is held over it', () => {
