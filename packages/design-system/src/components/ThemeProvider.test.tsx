@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ThemeProvider, useTheme } from './ThemeProvider';
 import { getThemeInitScript, THEME_ATTRIBUTE, THEME_STORAGE_KEY } from './themeInitScript';
 import { SYSTEM_LEVEL, THEME_LEVELS } from '../theme/levels';
@@ -23,7 +23,19 @@ function Probe() {
   );
 }
 
+/** A `localStorage` of the test's own, put back by `afterEach`. */
+function stubStorage(stored?: string) {
+  const store = new Map<string, string>(stored ? [[THEME_STORAGE_KEY, stored]] : []);
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, value: string) => void store.set(key, value),
+  });
+  return store;
+}
+
 describe('ThemeProvider', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
   beforeEach(() => {
     document.documentElement.removeAttribute(THEME_ATTRIBUTE);
     document.documentElement.className = '';
@@ -86,6 +98,39 @@ describe('ThemeProvider', () => {
       if (original) Object.defineProperty(window, 'localStorage', original);
       else Reflect.deleteProperty(window, 'localStorage');
     }
+  });
+
+  it('stores a level the reader picks, and not one it resolved for them', async () => {
+    const store = stubStorage();
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    render(
+      <ThemeProvider>
+        <Probe />
+      </ThemeProvider>,
+    );
+
+    await waitFor(() => expect(document.documentElement.getAttribute(THEME_ATTRIBUTE)).toBe(SYSTEM_LEVEL.dark));
+    expect(store.has(THEME_STORAGE_KEY)).toBe(false);
+
+    // Picking the level already shown is still a choice.
+    screen.getByRole('button', { name: 'Midnight' }).click();
+    await waitFor(() => expect(store.get(THEME_STORAGE_KEY)).toBe('midnight'));
+
+    screen.getByRole('button', { name: 'Next' }).click();
+    await waitFor(() => expect(store.get(THEME_STORAGE_KEY)).toBe('sketch'));
+  });
+
+  it('leaves the stored level alone on a page that pins another', async () => {
+    const store = stubStorage('midnight');
+    document.documentElement.setAttribute(THEME_ATTRIBUTE, 'sketch');
+    render(
+      <ThemeProvider>
+        <Probe />
+      </ThemeProvider>,
+    );
+
+    await waitFor(() => expect(document.documentElement.classList.contains('sketch')).toBe(true));
+    expect(store.get(THEME_STORAGE_KEY)).toBe('midnight');
   });
 
   it('uses the system mapping when no stored level or document level exists', async () => {
