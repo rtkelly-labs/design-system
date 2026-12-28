@@ -45,6 +45,39 @@ export interface CommitGraphOptions {
   trunk?: string;
 }
 
+/** Positions, taken lowest first: a binary heap, so a list in any order is sorted without searching it again for each commit. */
+class Earliest {
+  private readonly heap: number[] = [];
+
+  add(value: number): void {
+    const { heap } = this;
+    let at = heap.push(value) - 1;
+    while (at > 0) {
+      const above = (at - 1) >> 1;
+      if (heap[above]! <= value) break;
+      heap[at] = heap[above]!;
+      at = above;
+    }
+    heap[at] = value;
+  }
+
+  take(): number | undefined {
+    const { heap } = this;
+    const first = heap[0];
+    const value = heap.pop();
+    if (value === undefined || heap.length === 0) return first;
+    let at = 0;
+    for (let below = 1; below < heap.length; below = 2 * at + 1) {
+      if (below + 1 < heap.length && heap[below + 1]! < heap[below]!) below += 1;
+      if (heap[below]! >= value) break;
+      heap[at] = heap[below]!;
+      at = below;
+    }
+    heap[at] = value;
+    return first;
+  }
+}
+
 /** The commits children first, otherwise in the order given. A cycle cannot be ordered, so what is left of one goes last. */
 function childrenFirst<T extends CommitGraphInput>(commits: readonly T[]): T[] {
   const position = new Map<string, number>();
@@ -55,19 +88,15 @@ function childrenFirst<T extends CommitGraphInput>(commits: readonly T[]): T[] {
 
   const done = unique.map(() => false);
   const order: T[] = [];
-  // Each pass starts at the first commit still waiting. Taking a commit can only free later ones or
-  // send the search back to an earlier one, so a list that is already in order takes one pass.
-  let at = 0;
-  while (at < unique.length) {
-    if (done[at] || children[at]! > 0) { at += 1; continue; }
+  const ready = new Earliest();
+  children.forEach((count, index) => { if (count === 0) ready.add(index); });
+  for (let at = ready.take(); at !== undefined; at = ready.take()) {
     done[at] = true;
     order.push(unique[at]!);
-    let next = at + 1;
     for (const parent of parentsOf[at]!) {
       children[parent]! -= 1;
-      if (children[parent] === 0 && parent < next) next = parent;
+      if (children[parent] === 0) ready.add(parent);
     }
-    at = next;
   }
   return [...order, ...unique.filter((_, index) => !done[index])];
 }
@@ -112,6 +141,9 @@ export function layoutCommitGraph<T extends CommitGraphInput>(commits: readonly 
       lanes[to] = { id };
       out.push(line(to));
     });
+
+    // Forget lanes past the last one in use, so one wide merge does not slow down every row below it.
+    while (lanes.length > 0 && !lanes[lanes.length - 1]) lanes.pop();
 
     width = Math.max(width, lane + 1, ...[...into, ...through, ...out].map((each) => each.lane + 1));
     return { commit, lane, into, through, out };

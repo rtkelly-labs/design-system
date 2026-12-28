@@ -102,12 +102,30 @@ describe('layoutCommitGraph', () => {
     }
   });
 
-  it('lays out a long history quickly, whichever way round it comes', () => {
-    const history = Array.from({ length: 5000 }, (_, at): CommitGraphInput => ({ id: `${at}`, parents: [`${at + 1}`] }));
+  /** Large enough that searching the list, or every lane there has been, again for each commit goes over the limit. */
+  const long = Array.from({ length: 100_000 }, (_, at): CommitGraphInput => ({ id: `${at}`, parents: [`${at + 1}`] }));
+  const timed = (history: CommitGraphInput[]) => {
     const started = performance.now();
-    expect(layoutCommitGraph(history).lanes).toBe(1);
-    expect(layoutCommitGraph([...history].reverse()).rows[0]!.commit.id).toBe('0');
-    expect(performance.now() - started).toBeLessThan(2000);
+    const layout = layoutCommitGraph(history);
+    return { layout, took: performance.now() - started };
+  };
+
+  it.each([
+    ['newest first', long],
+    ['oldest first', [...long].reverse()],
+    ['every other commit first', [...long.filter((_, at) => at % 2), ...long.filter((_, at) => at % 2 === 0)]],
+  ])('lays out a long history quickly: %s', (_, history) => {
+    const { layout, took } = timed(history);
+    expect(layout.lanes).toBe(1);
+    expect(layout.rows[0]!.commit.id).toBe('0');
+    expect(took).toBeLessThan(2000);
+  });
+
+  it('is not slowed down by a wide merge once its lanes have closed', () => {
+    const roots = Array.from({ length: 1500 }, (_, at): CommitGraphInput => ({ id: `root ${at}` }));
+    const { layout, took } = timed([{ id: 'merge', parents: roots.map((root) => root.id) }, ...roots, ...long]);
+    expect(layout.lanes).toBe(1500);
+    expect(took).toBeLessThan(2000);
   });
 });
 
