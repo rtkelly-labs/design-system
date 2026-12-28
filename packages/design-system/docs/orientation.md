@@ -55,7 +55,7 @@ remembers. That is **Gate**.
 | Term | In plain terms | Example here |
 |---|---|---|
 | **Token** | One named design decision, used instead of a literal value. | `accent.primary` rather than `#22d3ee` |
-| **Level** | One complete theme. The *reader* picks it, live, in the browser. | `slate` (neon on near-black), `sketch` (ink on warm paper) |
+| **Level** | One complete theme. The *reader* picks it, live, in the browser. | `slate` (chalk on slate), `sketch` (ink on warm paper) |
 | **Polarity** | Just "is this theme dark or light". | `slate` is `dark`; `sketch` is `light` |
 | **Group** | A bundle of tokens answering one question. | `surface` = backgrounds, `text` = text colours, `intent` = meaning |
 | **Role** | A name for a colour's **job**. What a component is allowed to ask for. | `intent.danger`, `text.muted` |
@@ -128,7 +128,7 @@ A useful way to hold it: contrast is foreground *versus background*, separation 
 
 ## Reading order from here
 
-1. [`DESIGN.md`](../DESIGN.md) — the brand itself: what it looks like, what the floors are, what
+1. [`DESIGN.md`](../../../DESIGN.md) — the brand itself: what it looks like, what the floors are, what
    a consumer is allowed to do. Start here if you want to *use* the system.
 2. [`CONTEXT.md`](../CONTEXT.md) — the precise definitions, once the shapes above are familiar.
 3. [`theming.md`](./theming.md) — the rules a component author follows.

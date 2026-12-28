@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { Input, Modal } from '@rtkelly-labs/design-system';
@@ -26,7 +26,7 @@ const SearchContext = createContext<SearchContextValue>({ open: () => {} });
 
 export const useSearch = () => useContext(SearchContext);
 
-const isTypingTarget = (target: EventTarget | null) =>
+export const isTypingTarget = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
 
@@ -40,12 +40,16 @@ export function SearchProvider({ entries, children }: { entries: readonly Search
     setOpen(true);
   }, []);
 
+  // In the docs the index is the search, and answers these keys itself.
+  const inDocs = /^\/docs(\/|$)/.test(usePathname());
+
   const openRef = useRef(isOpen);
   useEffect(() => {
     openRef.current = isOpen;
   }, [isOpen]);
 
   useEffect(() => {
+    if (inDocs) return;
     const onKey = (event: globalThis.KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
@@ -58,7 +62,7 @@ export function SearchProvider({ entries, children }: { entries: readonly Search
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
+  }, [open, inDocs]);
 
   const value = useMemo(() => ({ open }), [open]);
 
@@ -171,9 +175,9 @@ function SearchDialog({
       <p className="mt-4 mb-2 font-mono text-xs font-bold text-content-muted" aria-live="polite">
         {query.trim()
           ? results.length
-            ? `[ ${results.length} RESULT${results.length === 1 ? '' : 'S'} ]`
-            : `[ NO MATCHES FOR “${query.trim()}” ]`
-          : '[ PAGES ]'}
+            ? `${results.length} ${results.length === 1 ? 'result' : 'results'}`
+            : `No matches for “${query.trim()}”`
+          : 'Pages'}
       </p>
 
       <ul id={listId} role="listbox" aria-label="Results" className="m-0 max-h-[50vh] list-none overflow-y-auto p-0">

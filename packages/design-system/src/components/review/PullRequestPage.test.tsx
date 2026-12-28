@@ -29,7 +29,7 @@ describe('PullRequestPage', () => {
   it('leads with whether it can merge, then why, then the tallies worst first', () => {
     render(<PullRequestPage pullRequest={DEFAULT_PULL_REQUEST} />);
     const status = screen.getByRole('region', { name: 'Merge status' });
-    expect(within(within(status).getByRole('list', { name: 'Checks' })).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['!1warn', '?1needs review', '~1pending', '○1no verdict', '✓2pass']);
+    expect(within(within(status).getByRole('list', { name: 'Checks' })).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['1warn', '?1needs review', '~1pending', '○1no verdict', '2pass']);
     expect(within(screen.getByRole('region', { name: 'Checks' })).getByText(/2 passing/).closest('details')!.open).toBe(false);
   });
 
