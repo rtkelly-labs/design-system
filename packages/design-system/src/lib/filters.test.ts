@@ -152,3 +152,37 @@ describe('matchFilters', () => {
     expect(matchFilters(span, [{ key: '*', operator: '!~', value: 'redis' }])).toBe(true);
   });
 });
+
+describe('comparisons at the edges', () => {
+  it('reads a quoted number after every comparison', () => {
+    for (const operator of ['>', '>=', '<', '<='] as const) {
+      expect(parseFilter(`duration${operator}"5"`)).toEqual({ key: 'duration', operator, value: '5' });
+    }
+    expect(parseFilter('List<"5">')).toEqual({ key: '*', operator: '~', value: 'List<"5">' });
+  });
+
+  it('gives back a field that ends in < or >', () => {
+    for (const text of ['a> =5', 'a< =5', '> =5']) {
+      const filter = parseFilter(text)!;
+      expect(filter.operator).toBe('=');
+      expect(parseFilter(formatFilter(filter))).toEqual(filter);
+    }
+  });
+
+  it('gives back a comparison over any field', () => {
+    for (const operator of ['>', '>=', '<', '<='] as const) {
+      const filter = { key: '*', operator, value: '5' };
+      expect(parseFilter(formatFilter(filter))).toEqual(filter);
+    }
+  });
+
+  it('leaves a sum between numbers as text', () => {
+    expect(parseFilter('3>2')).toEqual({ key: '*', operator: '~', value: '3>2' });
+  });
+
+  it('gives a choice on each field that has several =', () => {
+    const filters = ['a=1', 'b=1', 'a=2', 'b=2'].map((text) => parseFilter(text)!);
+    expect(matchFilters({ a: 2, b: 1 }, filters)).toBe(true);
+    expect(matchFilters({ a: 2, b: 3 }, filters)).toBe(false);
+  });
+});
