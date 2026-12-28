@@ -9,6 +9,7 @@ import {
   useSyncExternalStore,
   type KeyboardEvent,
 } from 'react';
+import { flushSync } from 'react-dom';
 import {
   Badge,
   Button,
@@ -16,6 +17,7 @@ import {
   Checkbox,
   Drawer,
   EmptyState,
+  FileDrop,
   InlineAction,
   Input,
   Menu,
@@ -25,6 +27,7 @@ import {
   MenuSeparator,
   Select,
   Skeleton,
+  StagedFiles,
   Table,
   TableBody,
   TableCell,
@@ -37,8 +40,8 @@ import {
   TabsTab,
   useToast,
 } from '@rtkelly-labs/design-system';
-import type { AccentToken, TableDensity } from '@rtkelly-labs/design-system';
-import { shown } from '../../samples/useDesktop';
+import type { AccentToken, StagedFile, TableDensity } from '@rtkelly-labs/design-system';
+import { shown, useTakesFiles } from '../../samples/useDesktop';
 import { reveal, useLinkedItem } from '../../samples/useLinkedItem';
 import { TASKS } from '../kanban/data';
 import {
@@ -144,6 +147,19 @@ export default function InboxApp() {
     shown(id, title);
   };
   const open = openId ? (issues.find((i) => i.id === openId) ?? null) : null;
+  const [attached, setAttached] = useState<Readonly<Record<string, readonly StagedFile[]>>>({});
+  const attach = (files: readonly File[]) => {
+    if (!open || files.length === 0) return;
+    flushSync(() => setAttached((all) => {
+      const had = all[open.id] ?? [];
+      const next = Math.max(0, ...had.map((one) => Number(one.id))) + 1;
+      return { ...all, [open.id]: [...had, ...files.map((file, i): StagedFile => ({ id: String(next + i), name: file.name, bytes: file.size, state: 'ready' }))] };
+    }));
+    const list = document.getElementById(ATTACHED);
+    if (list) reveal(list);
+    toast.show({ title: `${files.length} ${files.length === 1 ? 'file' : 'files'} attached`, description: open.id, intent: 'success' });
+  };
+  useTakesFiles(open?.id ?? null, attach);
   const selectedRows = rows.filter((r) => selected.has(r.id));
   const allSelected = rows.length > 0 && selectedRows.length === rows.length;
   const someSelected = selectedRows.length > 0 && !allSelected;
@@ -299,7 +315,14 @@ export default function InboxApp() {
   });
 
   const detail = open ? (
-    <IssueDetail issue={open} onArchive={() => archive([open.id])} onPatch={(c) => patch([open.id], c)} />
+    <IssueDetail
+      issue={open}
+      onArchive={() => archive([open.id])}
+      onPatch={(c) => patch([open.id], c)}
+      attached={attached[open.id] ?? []}
+      onAttach={attach}
+      onDetach={(id) => setAttached((all) => ({ ...all, [open.id]: all[open.id]!.filter((one) => one.id !== id) }))}
+    />
   ) : (
     <div className="flex h-full min-h-48 items-center justify-center p-6 text-center font-mono text-xs text-content-muted">
       No issue open
@@ -607,11 +630,20 @@ function ListSkeleton({ density }: { density: TableDensity }) {
   );
 }
 
+/** The id of what is attached to the open issue. */
+const ATTACHED = 'inbox-attached';
+
 function IssueDetail({
   issue,
   onArchive,
   onPatch,
+  attached,
+  onAttach,
+  onDetach,
 }: {
+  attached: readonly StagedFile[];
+  onAttach: (files: readonly File[]) => void;
+  onDetach: (id: string) => void;
   issue: Issue;
   onArchive: () => void;
   onPatch: (c: Partial<Pick<Issue, 'status' | 'priority'>>) => void;
@@ -665,6 +697,10 @@ function IssueDetail({
             )}
           </dl>
           <p className="mt-3 font-sans text-sm leading-relaxed text-content-secondary">{issue.body}</p>
+          <div className="mt-4 grid gap-3">
+            <FileDrop label="Attachments" multiple onFiles={onAttach} />
+            <StagedFiles id={ATTACHED} label={`Attached to ${issue.id}`} files={attached} onRemove={onDetach} />
+          </div>
         </TabsPanel>
         <TabsPanel value="activity">
           <p className="mt-3 text-sm text-content-muted">

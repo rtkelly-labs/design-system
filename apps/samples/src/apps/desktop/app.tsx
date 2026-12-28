@@ -2,14 +2,18 @@
 
 import { useCallback, useEffect, useEffectEvent, useMemo, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
-import { ArrowLeft, ArrowRight, LayoutGrid, Monitor } from 'lucide-react';
+import { ArrowLeft, ArrowRight, LayoutGrid, Monitor, Paperclip } from 'lucide-react';
 import {
   Button,
+  ContextMenu,
   Menu,
   MenuItem,
+  MenuRadioGroup,
+  MenuRadioItem,
   MenuSeparator,
   ShellPage,
   cn,
+  useFileDrop,
   useTheme,
 } from '@rtkelly-labs/design-system';
 import { post, readFromApp } from '../../samples/bridge';
@@ -19,14 +23,18 @@ import { useWeight } from '../../samples/useWeight';
 import { ActionCentre } from './ActionCentre';
 import { APPS, APP_IDS, CLOCK, EARLIER, FIRST_OPEN, addressOf } from './data';
 import type { DesktopApp } from './data';
+import { Files } from './Files';
+import type { Taker, Takes } from './Files';
 import { Overview } from './Overview';
 import { reduceNotifications } from './notifications';
 import { Start } from './Start';
 import { NOWHERE, lastIn, name, recent, step, visit } from './trail';
 import type { Place } from './trail';
-import { Wallpaper, readWallpaper } from './Wallpaper';
+import { reduceTray, waiting } from './tray';
+import { WALLPAPERS, Wallpaper, readWallpaper } from './Wallpaper';
 import type { WallpaperName } from './Wallpaper';
 import { Window, titleId } from './Window';
+import { WindowItems } from './WindowItems';
 import { frontWindow, openAll, readOpen, reduceWindows, spreadOut, writeOpen } from './windows';
 import type { Snap, Spread, WindowAction } from './windows';
 
@@ -66,6 +74,15 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
   const [trail, setTrail] = useState(NOWHERE);
   /** What each app was asked to show last, as an object of its own each time, since the same thing can be asked for twice. */
   const [asked, setAsked] = useState<Readonly<Record<string, Asked>>>({});
+  const [tray, changeTray] = useReducer(reduceTray, []);
+  const [trayOpen, setTrayOpen] = useState(false);
+  /** Where files would go in each app, for the apps that have said. */
+  const [takes, setTakes] = useState<Readonly<Record<string, Takes | null>>>({});
+  const addFiles = (files: File[]) => {
+    changeTray({ type: 'add', files });
+    setTrayOpen(true);
+  };
+  const { over, dropProps } = useFileDrop({ multiple: true, onFiles: addFiles });
 
   // Focus follows what the person did, and goes nowhere when a link opens the windows.
   const show = useCallback((id: string, item?: string) => {
@@ -116,11 +133,25 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
     setSpread(null);
     send(action);
   };
+  const snap = (id: string, to: Snap | null) => {
+    show(id);
+    send({ type: 'snap', id, snap: to });
+  };
+  const items = { onSnap: snap, onMinimise: minimise, onClose: close };
+  const sendFiles = ({ id, name: app, into, give }: Taker) => {
+    // First, so that the desktop is no longer `inert` when the window takes focus.
+    flushSync(() => setTrayOpen(false));
+    give(waiting(tray));
+    changeTray({ type: 'send', to: `${into} in ${app}` });
+    open(id);
+  };
+  const takers = APPS.flatMap(({ id, name: app }): Taker[] => {
+    const to = windows.some((w) => w.id === id) && takes[id];
+    return to ? [{ id, name: app, ...to }] : [];
+  });
+  const left = waiting(tray).length;
   const tile = () => arrange({ type: 'tile', area: measure() });
   const toggleSpread = () => setSpread(spread ? null : spreadOut(windows, measure(), !matchMedia('(min-width: 48rem)').matches));
-  const snapItem = (label: string, snap: Snap | null) => (
-    <MenuItem disabled={!front} onClick={() => front && arrange({ type: 'snap', id: front.id, snap })}>{label}</MenuItem>
-  );
 
   const recentPlaces = useMemo(() => recent(trail), [trail]);
 
@@ -142,19 +173,26 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
             <LayoutGrid aria-hidden="true" className="size-4" />
           </Button>
           {windows.map((w) => {
-            const { name, Icon } = APPS.find((one) => one.id === w.id)!;
+            const { name: app, Icon } = APPS.find((one) => one.id === w.id)!;
             return (
-              <Button
+              <ContextMenu
                 key={w.id}
-                id={taskId(w.id)}
-                size="sm"
-                variant={w === front ? 'primary' : 'quiet'}
-                aria-pressed={w === front}
-                onClick={() => (w === front && !spread ? minimise(w.id) : open(w.id))}
+                label={`${app} window`}
+                trigger={(
+                  <Button
+                    id={taskId(w.id)}
+                    size="sm"
+                    variant={w === front ? 'primary' : 'quiet'}
+                    aria-pressed={w === front}
+                    onClick={() => (w === front && !spread ? minimise(w.id) : open(w.id))}
+                  >
+                    <Icon aria-hidden="true" className="size-4" />
+                    {app}
+                  </Button>
+                )}
               >
-                <Icon aria-hidden="true" className="size-4" />
-                {name}
-              </Button>
+                <WindowItems window={w} {...items} />
+              </ContextMenu>
             );
           })}
         </nav>
@@ -162,13 +200,14 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
       actions={(
         <>
         <Menu align="end" trigger={<Button size="sm" variant="quiet" className="max-md:hidden">Window</Button>}>
-          {snapItem('Left half', 'left')}
-          {snapItem('Right half', 'right')}
-          {snapItem('Full size', 'full')}
-          {snapItem('Own size', null)}
+          <WindowItems window={front} {...items} />
           <MenuSeparator />
           <MenuItem disabled={!front} onClick={tile}>Tile all</MenuItem>
         </Menu>
+        <Button size="sm" variant="quiet" aria-label={`Files, ${left} waiting`} onClick={() => setTrayOpen(true)}>
+          <Paperclip aria-hidden="true" className="size-4" />
+          {left > 0 && <span className="text-accent-primary">{left}</span>}
+        </Button>
         <ActionCentre wallpaper={wallpaper} onWallpaper={hang} notifications={notifications} onAction={notify} onOpenApp={open} />
         </>
       )}
@@ -178,55 +217,77 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
       <Start running={windows.map((w) => w.id)} recent={recentPlaces} onOpen={open} />
       <div className="flex min-w-0 flex-1 flex-col">
         {/* `isolate`: however many windows have been raised, a menu opened over them is still on top. */}
-        <div ref={area} className="relative isolate min-h-0 flex-1 overflow-hidden">
-          <Wallpaper name={wallpaper} />
-          <nav aria-label="Apps" className={cn('relative h-full overflow-y-auto p-3', spread && 'invisible')}>
-            <ul className="m-0 grid list-none grid-cols-3 gap-1 p-0 md:w-24 md:grid-cols-1">
-              {APPS.map(({ id, name, Icon }) => (
-                <li key={id}>
-                  <button
-                    type="button"
-                    id={iconId(id)}
-                    onClick={() => open(id)}
-                    className="flex w-full cursor-pointer flex-col items-center gap-1 border-0 bg-transparent py-1 text-sm text-content-primary hover:bg-surface-raised"
+        <ContextMenu
+          label="Desktop"
+          trigger={(
+            <div ref={area} {...dropProps} className="relative isolate min-h-0 flex-1 overflow-hidden">
+              <Wallpaper name={wallpaper} />
+              <nav aria-label="Apps" className={cn('relative h-full overflow-y-auto p-3', spread && 'invisible')}>
+                <ul className="m-0 grid list-none grid-cols-3 gap-1 p-0 md:w-24 md:grid-cols-1">
+                  {APPS.map(({ id, name, Icon }) => (
+                    <li key={id}>
+                      <button
+                        type="button"
+                        id={iconId(id)}
+                        onClick={() => open(id)}
+                        className="flex w-full cursor-pointer flex-col items-center gap-1 border-0 bg-transparent py-1 text-sm text-content-primary hover:bg-surface-raised"
+                      >
+                        <span className="flex size-9 items-center justify-center border-2 border-edge-strong bg-surface-raised">
+                          <Icon aria-hidden="true" className="size-5" />
+                        </span>
+                        {/* On its own ground, so that no line of the wallpaper runs through it. */}
+                        <span className="bg-surface-base px-1">{name}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+              {spread && <div aria-hidden="true" className="absolute inset-0 bg-surface-sunken opacity-90" />}
+              {windows.map((w) => {
+                const app = APPS.find((one) => one.id === w.id)!;
+                return (
+                  <Window
+                    key={w.id}
+                    window={w}
+                    title={app.name}
+                    Icon={app.Icon}
+                    active={w === front}
+                    transform={spread?.find((one) => one.id === w.id)?.transform}
+                    onAction={send}
+                    {...items}
                   >
-                    <span className="flex size-9 items-center justify-center border-2 border-edge-strong bg-surface-raised">
-                      <Icon aria-hidden="true" className="size-5" />
-                    </span>
-                    {/* On its own ground, so that no line of the wallpaper runs through it. */}
-                    <span className="bg-surface-base px-1">{name}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          {spread && <div aria-hidden="true" className="absolute inset-0 bg-surface-sunken opacity-90" />}
-          {windows.map((w) => {
-            const app = APPS.find((one) => one.id === w.id)!;
-            return (
-              <Window
-                key={w.id}
-                window={w}
-                title={app.name}
-                Icon={app.Icon}
-                active={w === front}
-                transform={spread?.find((one) => one.id === w.id)?.transform}
-                onAction={send}
-                onMinimise={() => minimise(w.id)}
-                onClose={() => close(w.id)}
-              >
-                <App
-                  app={app}
-                  asked={asked[w.id]}
-                  onSaid={(said) => notify({ ...said, type: 'add', app: w.id, at: CLOCK })}
-                  onOpen={open}
-                  onPlace={(place, answer) => setTrail((now) => (answer ? name(now, place) : visit(now, place)))}
-                />
-              </Window>
-            );
-          })}
-          {spread && <Overview spread={spread} frontId={front?.id} onPick={open} onLeave={leaveSpread} />}
-        </div>
+                    <App
+                      app={app}
+                      asked={asked[w.id]}
+                      onFiles={addFiles}
+                      onTakes={(to) => setTakes((all) => ({ ...all, [w.id]: to }))}
+                      onSaid={(said) => notify({ ...said, type: 'add', app: w.id, at: CLOCK })}
+                      onOpen={open}
+                      onPlace={(place, answer) => setTrail((now) => (answer ? name(now, place) : visit(now, place)))}
+                    />
+                  </Window>
+                );
+              })}
+              {over && (
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-top flex items-center justify-center border-4 border-accent-primary">
+                  <span className="border-2 border-edge-strong bg-surface-raised px-4 py-2 font-display font-bold">Drop to add to Files</span>
+                </div>
+              )}
+              {spread && <Overview spread={spread} frontId={front?.id} onPick={open} onLeave={leaveSpread} />}
+            </div>
+          )}
+        >
+          <MenuItem onClick={() => setTrayOpen(true)}>Add files</MenuItem>
+          <MenuSeparator />
+          <MenuItem disabled={!front} onClick={tile}>Tile all windows</MenuItem>
+          <MenuItem disabled={windows.length === 0} onClick={toggleSpread}>Show all windows</MenuItem>
+          <MenuItem disabled={!front} onClick={() => arrange({ type: 'show-desktop' })}>Show the desktop</MenuItem>
+          <MenuSeparator />
+          <MenuRadioGroup label="Wallpaper" value={wallpaper} onValueChange={(next) => hang(next as WallpaperName)}>
+            {WALLPAPERS.map(({ value, label }) => <MenuRadioItem key={value} value={value}>{label}</MenuRadioItem>)}
+          </MenuRadioGroup>
+        </ContextMenu>
+        <Files open={trayOpen} onOpenChange={setTrayOpen} tray={tray} takers={takers} onAction={changeTray} onSend={sendFiles} />
       </div>
     </ShellPage>
   );
@@ -272,6 +333,9 @@ interface Asked {
 interface AppProps {
   app: DesktopApp;
   asked?: Asked;
+  /** Files dropped on it that it had no use for. */
+  onFiles: (files: File[]) => void;
+  onTakes: (to: Takes | null) => void;
   onSaid: (said: Extract<FromApp, { type: 'notify' }>) => void;
   onOpen: (id: string, item?: string) => void;
   /** What the app has gone to, and whether that is only what it was asked for. */
@@ -279,7 +343,7 @@ interface AppProps {
 }
 
 /** One app, on its own. */
-function App({ app, asked, onSaid, onOpen, onPlace }: AppProps) {
+function App({ app, asked, onFiles, onTakes, onSaid, onOpen, onPlace }: AppProps) {
   const frame = useRef<HTMLIFrameElement>(null);
   const started = useRef(false);
   const { level } = useTheme();
@@ -305,11 +369,16 @@ function App({ app, asked, onSaid, onOpen, onPlace }: AppProps) {
       case 'ready':
         // Every time, because an app that is loaded again is a new page.
         started.current = true;
+        onTakes(null);
         tell({ type: 'apps', hrefs: APPS.map(addressOf) });
         tell({ type: 'look', theme: level, weight });
         return ask();
       case 'notify':
         return onSaid(message);
+      case 'takes':
+        return onTakes(message.into === null ? null : { into: message.into, give: (files) => post(frame.current!.contentWindow!, new URL(src).origin, { type: 'files', files }) });
+      case 'files':
+        return onFiles(message.files);
       case 'at': {
         const { item, title } = message;
         const answer = awaited.current?.item === item;

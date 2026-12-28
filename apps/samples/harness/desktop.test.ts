@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { frontWindow, keepReachable, openAll, readOpen, reduceWindows, snapAt, spreadOut, writeOpen } from '../src/apps/desktop/windows.ts';
 import { NOWHERE, lastIn, name, recent, step, visit } from '../src/apps/desktop/trail.ts';
+import { reduceTray, waiting } from '../src/apps/desktop/tray.ts';
 import { readFromApp, readFromDesktop } from '../src/samples/bridge.ts';
 import { readAppLink } from '../src/samples/links.ts';
 import { reduceNotifications } from '../src/apps/desktop/notifications.ts';
@@ -149,6 +150,10 @@ test('a message is read only when it is one of ours and whole, and nothing else 
     null, undefined, 'ready', 7, [], {}, { type: 'ready' }, { mark, type: 'item', item: 'DS-1' }, { mark, type: 'notify', title: 'x', intent: 'loud' },
     { mark, type: 'at', item: 'DS-1' }, { mark, type: 'open', href: 4 }, { mark, type: 'open', href: 'x'.repeat(2001) },
   ]) assert.equal(readFromApp(junk), null, JSON.stringify(junk));
+  const file = new File(['x'], 'a.txt');
+  assert.deepEqual(readFromDesktop({ mark, type: 'files', files: [file] }), { type: 'files', files: [file] });
+  assert.deepEqual(readFromApp({ mark, type: 'takes', into: null }), { type: 'takes', into: null });
+  for (const files of [[], ['a.txt'], [file, {}], file]) assert.equal(readFromApp({ mark, type: 'files', files }), null);
   for (const junk of [null, { mark, type: 'ready' }, { mark, type: 'item', item: '' }, { mark, type: 'apps', hrefs: 'all' }, { mark, type: 'apps', hrefs: [1] }]) {
     assert.equal(readFromDesktop(junk), null, JSON.stringify(junk));
   }
@@ -188,4 +193,15 @@ test('the recent things are newest first, once each, without the one that is ope
   let long = NOWHERE;
   for (let i = 0; i < 90; i += 1) long = visit(long, { app: 'inbox', item: String(i) });
   assert.deepEqual([long.places.length, long.at], [50, 49]);
+});
+
+test('files wait until they are sent, and what comes after waits for the next time', () => {
+  const file = (name: string) => new File(['x'], name);
+  let tray = reduceTray([], { type: 'add', files: [file('a.txt'), file('a.txt'), file('b.txt')] });
+  tray = reduceTray(tray, { type: 'remove', id: tray[0]!.id });
+  tray = reduceTray(tray, { type: 'send', to: 'DS-1 in Inbox' });
+  tray = reduceTray(tray, { type: 'add', files: [file('c.txt')] });
+  assert.deepEqual(tray.map((one) => [one.name, one.state, one.note]), [['a.txt', 'sent', 'DS-1 in Inbox'], ['b.txt', 'sent', 'DS-1 in Inbox'], ['c.txt', 'ready', undefined]]);
+  assert.deepEqual(waiting(tray).map((one) => one.name), ['c.txt']);
+  assert.equal(new Set(tray.map((one) => one.id)).size, 3);
 });

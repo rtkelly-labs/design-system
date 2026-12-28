@@ -49,8 +49,8 @@ with several trials per pair.
 A window of `/desktop/` is an iframe, and the two talk by messages alone, so an app can be a page of
 any site. `src/samples/bridge.ts` is the whole of it and imports nothing: copy it into the app, and call
 `joinDesktop` with the origins of the desktops it may join. Then add the app to `src/apps/desktop/data.ts`
-with its `href`. The app can say what it has opened, send a notification and follow a link into another
-window; the desktop sends it the theme and the thing to show. Each side drops a message from any other
+with its `href`. The app can say what it has opened, send a notification, follow a link into another window and
+say that it takes files; the desktop sends it the theme, the thing to show and the files. Each side drops a message from any other
 page or origin. The app's server has to allow being framed by the desktop (`frame-ancestors`).
 
 ## Samples Compendium (A4 HTML, PDF & JSON)

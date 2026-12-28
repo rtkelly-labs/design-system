@@ -4,8 +4,10 @@ import { useId, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, PointerEvent, ReactNode } from 'react';
 import { Maximize2, Minimize2, Minus, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { Button, cn } from '@rtkelly-labs/design-system';
+import { Button, ContextMenu, cn } from '@rtkelly-labs/design-system';
 import { useDrag } from './useDrag';
+import { WindowItems } from './WindowItems';
+import type { WindowItemsProps } from './WindowItems';
 import { MIN_HEIGHT, MIN_WIDTH, REACH, keepReachable, snapAt } from './windows';
 import type { DesktopWindow, Rect, Snap, WindowAction } from './windows';
 
@@ -37,8 +39,9 @@ export interface WindowProps {
   /** Set while every window is in view: what makes this one small and puts it in its place. */
   transform?: string;
   onAction: (action: WindowAction) => void;
-  onMinimise: () => void;
-  onClose: () => void;
+  onSnap: WindowItemsProps['onSnap'];
+  onMinimise: WindowItemsProps['onMinimise'];
+  onClose: WindowItemsProps['onClose'];
   children: ReactNode;
 }
 
@@ -46,14 +49,14 @@ export interface WindowProps {
  * One window. Its parent is the desktop: positioned, and the area it moves in.
  *
  * The title is a button, so that everything the pointer does has a key: the
- * arrows move the window and Shift with them sizes it. Halves, tiles and full
- * size are in the desktop's Window menu too.
+ * arrows move the window and Shift with them sizes it. Halves and full size are
+ * in the desktop's Window menu too, and on a right click.
  *
  * What is in a window behind the others is `inert`. A click there reaches the
  * window and raises it, where an iframe would keep the click, and Tab does not
  * go into a page that is covered. Below `md` a window is the whole desktop.
  */
-export function Window({ window: win, title, Icon, active, transform, onAction, onMinimise, onClose, children }: WindowProps) {
+export function Window({ window: win, title, Icon, active, transform, onAction, onSnap, onMinimise, onClose, children }: WindowProps) {
   const box = useRef<HTMLElement>(null);
   const start = useRef<Rect>(win.rect);
   const keysId = useId();
@@ -139,59 +142,66 @@ export function Window({ window: win, title, Icon, active, transform, onAction, 
         )}
       />
     )}
-    <section
-      ref={box}
-      inert={transform !== undefined}
-      aria-labelledby={titleId(win.id)}
-      data-active={active || undefined}
-      onPointerDownCapture={() => !active && onAction({ type: 'raise', id: win.id })}
-      onFocus={() => !active && onAction({ type: 'raise', id: win.id })}
-      style={placed}
-      className={cn(
-        'absolute flex origin-top-left flex-col border-2 bg-surface-base',
-        'transition-transform duration-(--ds-duration-considered) ease-brutalist motion-reduce:transition-none',
-        active ? 'border-edge-strong shadow-hard-lg' : 'border-edge-default',
-        !win.snap && 'top-(--y) left-(--x) h-(--h) w-(--w)',
-        win.snap === 'left' && 'inset-y-0 left-0 w-1/2',
-        win.snap === 'right' && 'inset-y-0 right-0 w-1/2',
-        win.snap === 'full' && 'inset-0',
-        'max-md:inset-0 max-md:size-auto max-md:border-0 max-md:shadow-none',
-        win.minimised && !transform && 'hidden',
+    <ContextMenu
+      label={`${title} window`}
+      trigger={(
+        <section
+          ref={box}
+          inert={transform !== undefined}
+          aria-labelledby={titleId(win.id)}
+          data-active={active || undefined}
+          onPointerDownCapture={() => !active && onAction({ type: 'raise', id: win.id })}
+          onFocus={() => !active && onAction({ type: 'raise', id: win.id })}
+          style={placed}
+          className={cn(
+            'absolute flex origin-top-left flex-col border-2 bg-surface-base',
+            'transition-transform duration-(--ds-duration-considered) ease-brutalist motion-reduce:transition-none',
+            active ? 'border-edge-strong shadow-hard-lg' : 'border-edge-default',
+            !win.snap && 'top-(--y) left-(--x) h-(--h) w-(--w)',
+            win.snap === 'left' && 'inset-y-0 left-0 w-1/2',
+            win.snap === 'right' && 'inset-y-0 right-0 w-1/2',
+            win.snap === 'full' && 'inset-0',
+            'max-md:inset-0 max-md:size-auto max-md:border-0 max-md:shadow-none',
+            win.minimised && !transform && 'hidden',
+          )}
+        >
+          <div
+            data-control-size="xs"
+            className={cn(
+              'flex h-10 shrink-0 items-center gap-control border-b-2 pr-1.5',
+              active ? 'border-edge-strong bg-surface-raised' : 'border-edge-default bg-surface-sunken text-content-muted',
+            )}
+          >
+            <button
+              type="button"
+              id={titleId(win.id)}
+              aria-describedby={keysId}
+              onKeyDown={onKeyDown}
+              onDoubleClick={toggleFull}
+              {...move}
+              className="relative flex h-7 min-w-0 flex-1 cursor-grab touch-none items-center gap-2 border-0 after:absolute after:inset-x-0 after:-inset-y-1.5 bg-transparent pl-3 text-left text-inherit select-none [--ds-focus-offset:-2px] active:cursor-grabbing max-md:pointer-events-none"
+            >
+              <Icon aria-hidden="true" className="size-4 shrink-0" />
+              <span className="truncate font-display text-sm font-bold">{title}</span>
+            </button>
+            <span id={keysId} hidden>Arrow keys move the window. Shift and an arrow key size it.</span>
+            <Button size="icon-xs" variant="quiet" aria-label={`Minimise ${title}`} onClick={() => onMinimise(win.id)}>
+              <Minus aria-hidden="true" className="size-4" />
+            </Button>
+            <Button size="icon-xs" variant="quiet" aria-label={`${win.snap === 'full' ? 'Restore' : 'Maximise'} ${title}`} onClick={toggleFull} className="max-md:hidden">
+              {win.snap === 'full' ? <Minimize2 aria-hidden="true" className="size-3.5" /> : <Maximize2 aria-hidden="true" className="size-3.5" />}
+            </Button>
+            <Button size="icon-xs" variant="quiet" aria-label={`Close ${title}`} onClick={() => onClose(win.id)}>
+              <X aria-hidden="true" className="size-4" />
+            </Button>
+          </div>
+          <div inert={!active} className="min-h-0 flex-1">{children}</div>
+          <span {...size} aria-hidden="true" className="absolute -right-1.5 -bottom-1.5 size-4 cursor-nwse-resize touch-none max-md:hidden" />
+        </section>
       )}
     >
-      <div
-        data-control-size="xs"
-        className={cn(
-          'flex h-10 shrink-0 items-center gap-control border-b-2 pr-1.5',
-          active ? 'border-edge-strong bg-surface-raised' : 'border-edge-default bg-surface-sunken text-content-muted',
-        )}
-      >
-        <button
-          type="button"
-          id={titleId(win.id)}
-          aria-describedby={keysId}
-          onKeyDown={onKeyDown}
-          onDoubleClick={toggleFull}
-          {...move}
-          className="relative flex h-7 min-w-0 flex-1 cursor-grab touch-none items-center gap-2 border-0 after:absolute after:inset-x-0 after:-inset-y-1.5 bg-transparent pl-3 text-left text-inherit select-none [--ds-focus-offset:-2px] active:cursor-grabbing max-md:pointer-events-none"
-        >
-          <Icon aria-hidden="true" className="size-4 shrink-0" />
-          <span className="truncate font-display text-sm font-bold">{title}</span>
-        </button>
-        <span id={keysId} hidden>Arrow keys move the window. Shift and an arrow key size it.</span>
-        <Button size="icon-xs" variant="quiet" aria-label={`Minimise ${title}`} onClick={onMinimise}>
-          <Minus aria-hidden="true" className="size-4" />
-        </Button>
-        <Button size="icon-xs" variant="quiet" aria-label={`${win.snap === 'full' ? 'Restore' : 'Maximise'} ${title}`} onClick={toggleFull} className="max-md:hidden">
-          {win.snap === 'full' ? <Minimize2 aria-hidden="true" className="size-3.5" /> : <Maximize2 aria-hidden="true" className="size-3.5" />}
-        </Button>
-        <Button size="icon-xs" variant="quiet" aria-label={`Close ${title}`} onClick={onClose}>
-          <X aria-hidden="true" className="size-4" />
-        </Button>
-      </div>
-      <div inert={!active} className="min-h-0 flex-1">{children}</div>
-      <span {...size} aria-hidden="true" className="absolute -right-1.5 -bottom-1.5 size-4 cursor-nwse-resize touch-none max-md:hidden" />
-    </section>
+      <WindowItems window={win} onSnap={onSnap} onMinimise={onMinimise} onClose={onClose} />
+    </ContextMenu>
     </>
   );
 }

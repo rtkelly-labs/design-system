@@ -22,7 +22,11 @@ export type FromApp =
   /** What it is showing now, by the id a link to it would have. */
   | { type: 'at'; item: string; title: string }
   /** Something worth knowing when its window is covered. */
-  | ({ type: 'notify' } & Said);
+  | ({ type: 'notify' } & Said)
+  /** Where files would go in it as it is now, such as "DS-0871", or `null` when it has no use for any. */
+  | { type: 'takes'; into: string | null }
+  /** Files that were dropped on it and that it did nothing with. */
+  | { type: 'files'; files: File[] };
 
 export type FromDesktop =
   /** The addresses of the desktop's apps. A link to one opens its window. */
@@ -30,7 +34,9 @@ export type FromDesktop =
   /** The theme and weight to draw in, once it has started and whenever they change. */
   | { type: 'look'; theme: string; weight: string }
   /** The one thing to show. An app that does not have it does nothing. */
-  | { type: 'item'; item: string };
+  | { type: 'item'; item: string }
+  /** Files to put where it last said they would go. */
+  | { type: 'files'; files: File[] };
 
 const MARK = 'desktop-app';
 /** Longer than any title or address here, and short enough that nothing can be flooded. */
@@ -39,16 +45,20 @@ const LONGEST = 2000;
 const INTENTS: readonly unknown[] = ['info', 'success', 'warning', 'danger'] satisfies Intent[];
 const text = (value: unknown): value is string => typeof value === 'string' && value.length > 0 && value.length <= LONGEST;
 
+const files = (value: unknown): value is File[] => Array.isArray(value) && value.length > 0 && value.every((one) => one instanceof File);
+
 type Fields = Record<string, unknown>;
 /** The parts of a message, when `data` is one of these. A page is sent all sorts, by extensions too. */
 const fields = (data: unknown): Fields => (typeof data === 'object' && data !== null && (data as Fields).mark === MARK ? data as Fields : {});
 
 /** What an app said, with nothing in it that was not checked, or `null`. */
 export function readFromApp(data: unknown): FromApp | null {
-  const { type, href, item, title, detail, intent } = fields(data);
+  const { type, href, item, title, detail, intent, into, files: given } = fields(data);
   if (type === 'ready') return { type };
   if (type === 'open') return text(href) ? { type, href } : null;
   if (type === 'at') return text(item) && text(title) ? { type, item, title } : null;
+  if (type === 'takes') return into === null || text(into) ? { type, into } : null;
+  if (type === 'files') return files(given) ? { type, files: given } : null;
   if (type === 'notify' && text(title) && INTENTS.includes(intent)) {
     return { type, title, intent: intent as Intent, ...(text(detail) && { detail }) };
   }
@@ -57,9 +67,10 @@ export function readFromApp(data: unknown): FromApp | null {
 
 /** What the desktop said, checked the same way. */
 export function readFromDesktop(data: unknown): FromDesktop | null {
-  const { type, hrefs, theme, weight, item } = fields(data);
+  const { type, hrefs, theme, weight, item, files: given } = fields(data);
   if (type === 'apps') return Array.isArray(hrefs) && hrefs.every(text) ? { type, hrefs } : null;
   if (type === 'look') return text(theme) && text(weight) ? { type, theme, weight } : null;
+  if (type === 'files') return files(given) ? { type, files: given } : null;
   return type === 'item' && text(item) ? { type, item } : null;
 }
 
