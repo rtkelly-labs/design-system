@@ -86,7 +86,7 @@ export const StagedFiles = forwardRef<HTMLDivElement, StagedFilesProps>(function
               <div className="flex items-baseline gap-3">
                 <span className="min-w-0 flex-1 truncate type-body text-sm text-content-primary" title={name}>{name}</span>
                 <span className="shrink-0 type-note text-content-muted">
-                  {state === 'sent' ? <span className="inline-flex items-center gap-1 text-intent-success"><CheckIcon />Sent</span> : formatBytes(bytes)}
+                  {state === 'sent' ? <span className="inline-flex items-center gap-1 text-intent-success"><CheckIcon /><span className="self-baseline">Sent</span></span> : formatBytes(bytes)}
                 </span>
               </div>
               {state === 'sending' && <Progress label={`Sending ${name}`} hideLabel value={percent ?? null} />}
