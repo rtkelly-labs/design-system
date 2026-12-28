@@ -490,6 +490,27 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     ],
   },
   {
+    slug: 'night-shift',
+    paths: [
+      {
+        id: 'default',
+        label: 'The landscape',
+        description: 'The title cut out of the sky, standing behind the nearest hills.',
+        kind: 'default',
+      },
+      {
+        id: 'later',
+        label: 'Further on',
+        description: 'The hills have gone by for a while, and are paused.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.waitForTimeout(2500);
+          await page.getByRole('button', { name: 'Pause the landscape' }).click();
+        },
+      },
+    ],
+  },
+  {
     slug: 'observability',
     paths: [
       {

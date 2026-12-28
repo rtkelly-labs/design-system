@@ -145,6 +145,13 @@ export const SAMPLES: readonly SampleDef[] = [
     source: 'local',
   },
   {
+    slug: 'night-shift',
+    group: 'pages',
+    title: 'Front page with a landscape',
+    lede: 'One screen of solid hills in the three accents. The title is cut out of the sky and stands behind them.',
+    source: 'local',
+  },
+  {
     slug: 'observability',
     group: 'pages',
     title: 'Observability console',

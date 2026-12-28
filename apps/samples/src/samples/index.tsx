@@ -25,6 +25,7 @@ import TwoSurfacesPage from '@/apps/two-surfaces/page';
 import DocsHomePage from '@/apps/docs-home/page';
 import ThreeSidesPage from '@/apps/three-sides/page';
 import SpiralPage from '@/apps/spiral/page';
+import NightShiftPage from '@/apps/night-shift/page';
 import AtomicLadder from '@/tiers/AtomicLadder';
 import { CardStage } from '@/cards/CardStage';
 
@@ -60,6 +61,7 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
   'docs-home': () => <DocsHomePage />,
   'three-sides': () => <ThreeSidesPage />,
   spiral: () => <SpiralPage />,
+  'night-shift': () => <NightShiftPage />,
   observability: () => <ObservabilityConsole />,
   'review-report': () => (
     <main id="main-content" className="bg-surface-base text-content-primary">
