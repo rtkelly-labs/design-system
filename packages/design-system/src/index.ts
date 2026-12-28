@@ -149,10 +149,12 @@ export * from './components/StatusPage';
 
 // The floating set (#166): anchored to a trigger, positioned by the same
 // engine, dismissed by the same stack as the dialogs above. `Tooltip` labels,
-// `Popover` shows content, `Menu` offers actions.
+// `Popover` shows content, `Menu` offers actions, and
+// `ContextMenu` offers them where the pointer is.
 export * from './components/Tooltip';
 export * from './components/Popover';
 export * from './components/Menu';
+export * from './components/ContextMenu';
 
 // Site chrome (issue 246): the banner, the navigation in its two widths, and
 // the footer — layouts and landmarks that hold no items of their own. The

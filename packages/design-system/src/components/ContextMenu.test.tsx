@@ -1,0 +1,79 @@
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { createRef } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { ContextMenu } from './ContextMenu';
+import { MenuItem } from './Menu';
+
+function Area({ onRename, disabled, onOpenChange }: { onRename?: () => void; disabled?: boolean; onOpenChange?: (open: boolean) => void }) {
+  return (
+    <ContextMenu label="Actions for api" disabled={disabled} onOpenChange={onOpenChange} trigger={<section data-testid="area" className="p-4"><button type="button">Open</button><input aria-label="Name" /></section>}>
+      <MenuItem onClick={onRename}>Rename</MenuItem>
+      <MenuItem>Copy</MenuItem>
+    </ContextMenu>
+  );
+}
+
+/** What a browser does: its own menu shows unless something cancelled the event. */
+const rightClick = (element: Element) => fireEvent.contextMenu(element, { clientX: 40, clientY: 30 });
+
+describe('ContextMenu', () => {
+  it('is drawn as its trigger, with nothing round it, until it is opened', () => {
+    const { container } = render(<Area />);
+    expect(container.firstElementChild).toBe(screen.getByTestId('area'));
+    expect(screen.getByTestId('area').className).toBe('p-4');
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+
+  it('opens in place of the browser menu, named by its label, and runs what is chosen', async () => {
+    const onRename = vi.fn();
+    const onOpenChange = vi.fn();
+    render(<Area onRename={onRename} onOpenChange={onOpenChange} />);
+    expect(rightClick(screen.getByTestId('area'))).toBe(false);
+    await screen.findByRole('menu', { name: 'Actions for api' });
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Rename' }));
+    expect(onRename).toHaveBeenCalledOnce();
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it('gives focus back to what had it', async () => {
+    render(<Area />);
+    const button = screen.getByRole('button', { name: 'Open' });
+    act(() => button.focus());
+    rightClick(button);
+    const menu = await screen.findByRole('menu');
+    await waitFor(() => expect(menu.contains(document.activeElement)).toBe(true));
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    await waitFor(() => expect(document.activeElement).toBe(button));
+  });
+
+  it('leaves a field, and everything when it is disabled, to the browser', () => {
+    const { rerender } = render(<Area />);
+    expect(rightClick(screen.getByRole('textbox', { name: 'Name' }))).toBe(true);
+    expect(screen.queryByRole('menu')).toBeNull();
+    rerender(<Area disabled />);
+    expect(rightClick(screen.getByTestId('area'))).toBe(true);
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+
+  it('opens the innermost of two areas', async () => {
+    render(
+      <ContextMenu label="Page" trigger={<main><ContextMenu label="Row" trigger={<p>api</p>}><MenuItem>Restart</MenuItem></ContextMenu></main>}>
+        <MenuItem>New</MenuItem>
+      </ContextMenu>,
+    );
+    rightClick(screen.getByText('api'));
+    await screen.findByRole('menu', { name: 'Row' });
+    expect(screen.getAllByRole('menu')).toHaveLength(1);
+  });
+
+  it('gives its ref, classes and other props to the menu', async () => {
+    const ref = createRef<HTMLDivElement>();
+    render(<ContextMenu ref={ref} label="Row" className="w-80" data-x="1" trigger={<p>api</p>}><MenuItem>Restart</MenuItem></ContextMenu>);
+    rightClick(screen.getByText('api'));
+    const menu = await screen.findByRole('menu');
+    expect(ref.current).toBe(menu);
+    expect(menu.dataset).toMatchObject({ x: '1', slot: 'context-menu' });
+    expect(menu.className).toContain('w-80');
+  });
+});
