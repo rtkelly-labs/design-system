@@ -40,10 +40,37 @@ function ServiceActions() {
   );
 }
 
-const openOn = (text: string): Story['play'] => async ({ canvasElement }) => {
+function CardActions() {
+  return (
+    <>
+      <MenuItem>Assign to me</MenuItem>
+      <MenuItem>Move to done</MenuItem>
+    </>
+  );
+}
+
+function BoardActions() {
+  return (
+    <>
+      <MenuItem>New card</MenuItem>
+      <MenuItem>Paste</MenuItem>
+    </>
+  );
+}
+
+function ReleaseActions() {
+  return (
+    <>
+      <MenuItem>Duplicate</MenuItem>
+      <MenuItem intent="danger">Discard</MenuItem>
+    </>
+  );
+}
+
+const openOn = (text: string, along = 24): Story['play'] => async ({ canvasElement }) => {
   const target = await within(canvasElement).findByText(text);
   const { left, bottom } = target.getBoundingClientRect();
-  await userEvent.pointer({ keys: '[MouseRight]', target, coords: { clientX: left + 24, clientY: bottom - 8 } });
+  await userEvent.pointer({ keys: '[MouseRight]', target, coords: { clientX: left + along, clientY: bottom - 8 } });
 };
 
 /**
@@ -82,7 +109,7 @@ export const OnARow: Story = {
 
 /**
  * One area inside another. The card's menu opens over the card, and the
- * board's everywhere else.
+ * board's everywhere else. Each has a button with the same actions.
  */
 export const NestedAreas: Story = {
   render: () => (
@@ -90,27 +117,41 @@ export const NestedAreas: Story = {
       label="Board"
       trigger={
         <div className={STAGE}>
-          <ContextMenu label="Rotate the signing keys" trigger={<Card variant="panel" title="Rotate the signing keys" className="max-w-sm">Due on Friday.</Card>}>
-            <MenuItem>Assign to me</MenuItem>
-            <MenuItem>Move to done</MenuItem>
+          <div className="mb-4"><Menu trigger={<Button size="xs">Board actions</Button>}><BoardActions /></Menu></div>
+          <ContextMenu
+            label="Rotate the signing keys"
+            trigger={
+              <Card variant="panel" title="Rotate the signing keys" className="max-w-sm">
+                <p className="mb-4">Due on Friday.</p>
+                <Menu trigger={<Button size="xs">Card actions</Button>}><CardActions /></Menu>
+              </Card>
+            }
+          >
+            <CardActions />
           </ContextMenu>
         </div>
       }
     >
-      <MenuItem>New card</MenuItem>
-      <MenuItem>Paste</MenuItem>
+      <BoardActions />
     </ContextMenu>
   ),
-  play: openOn('Due on Friday.'),
+  play: openOn('Due on Friday.', 160),
 };
 
 /** A field inside the area keeps the browser's menu, for paste and spelling. The rest of the card opens its own. */
 export const AroundAField: Story = {
   render: () => (
     <div className={STAGE}>
-      <ContextMenu label="Release" trigger={<Card variant="panel" title="Release" className="max-w-sm"><Input label="Title" defaultValue="Quieter alerts" /></Card>}>
-        <MenuItem>Duplicate</MenuItem>
-        <MenuItem intent="danger">Discard</MenuItem>
+      <ContextMenu
+        label="Release"
+        trigger={
+          <Card variant="panel" title="Release" className="max-w-sm">
+            <div className="mb-4"><Input label="Title" defaultValue="Quieter alerts" /></div>
+            <Menu trigger={<Button size="xs">Release actions</Button>}><ReleaseActions /></Menu>
+          </Card>
+        }
+      >
+        <ReleaseActions />
       </ContextMenu>
     </div>
   ),
