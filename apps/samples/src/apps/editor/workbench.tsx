@@ -3,9 +3,8 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { Play } from 'lucide-react';
 import { Group, Panel } from 'react-resizable-panels';
-import { Button, IndexShell, LEVELS, ShellPage, useTheme } from '@rtkelly-labs/design-system';
+import { Button, IndexShell, LEVELS, PlayIcon, ShellPage, useTheme } from '@rtkelly-labs/design-system';
 import type { IndexShellSetting, ThemeLevel } from '@rtkelly-labs/design-system';
 import { useEmbedded } from '@/samples/useEmbedded';
 import { usePageSetting } from '@/samples/usePageSetting';
@@ -199,7 +198,7 @@ function Workbench({ wrap }: { wrap: boolean }) {
       context={<Search sources={sources} text={find} onText={setFind} onGo={(found) => goTo(found.path, found.line)} field={field} />}
       actions={(
         <Button size="sm" variant={stale ? 'primary' : 'quiet'} pending={running} pendingLabel="Running the tests" onClick={startRun} className="max-sm:px-2">
-          <span className="flex items-center gap-2"><Play aria-hidden="true" className="size-4" /><span className="max-sm:sr-only">Run tests</span></span>
+          <span className="flex items-center gap-2"><PlayIcon size="sm" /><span className="max-sm:sr-only">Run tests</span></span>
         </Button>
       )}
       className="bg-surface-base [&_[data-slot=shell-page-context]]:overflow-visible [&>header]:relative [&>header]:z-overlay [&>header]:pr-4 max-sm:[&>header]:gap-2 max-sm:[&>header]:pr-2"

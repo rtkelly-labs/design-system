@@ -21,7 +21,7 @@ export function DemoPanel({
   return (
     <div className={'flex min-w-0 flex-col border-2 border-edge-strong bg-surface-raised shadow-hard-md ' + className}>
       <div className="flex items-center justify-between gap-3 border-b-2 border-edge-strong px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider">
-        <span className="text-content-muted">[ {label} ]</span>
+        <span className="text-content-muted">{label}</span>
         <Link href={docs} className="text-accent-primary no-underline hover:underline">
           Docs →<span className="sr-only"> for {label}</span>
         </Link>
@@ -31,7 +31,7 @@ export function DemoPanel({
   );
 }
 
-/** A section heading on the homepage: bracketed eyebrow, display title, one line. */
+/** A section heading on the homepage: eyebrow, display title, one line. */
 export function SectionHead({
   id,
   eyebrow,
@@ -45,7 +45,7 @@ export function SectionHead({
 }) {
   return (
     <div className="mb-8 flex max-w-3xl flex-col gap-3">
-      <p className="m-0 font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent-primary">[ {eyebrow} ]</p>
+      <p className="m-0 font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent-primary">{eyebrow}</p>
       <h2 id={id} className="m-0 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h2>
       {children ? <p className="m-0 text-lg text-content-secondary">{children}</p> : null}
     </div>

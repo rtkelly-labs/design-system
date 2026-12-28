@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
-import { Check } from 'lucide-react';
+import { CheckIcon } from '../../icons';
 import { recipe } from '../../lib/recipe';
 import { ACCENT_CLASS_MAPS, accentTextClass, canonicalAccent } from '../../lib/accentClasses';
 import { Card, type CardWeight } from '../Card';
@@ -85,7 +85,7 @@ export interface PricingTierProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   /** The plan's name, set as the tier's `<h3>`. */
   name: ReactNode;
   /**
-   * The tier's weight. Quiet by default (ADR 0010); set the recommended tier `strong`, so the plan
+   * The tier's weight. Quiet by default (DESIGN.md §6); set the recommended tier `strong`, so the plan
    * the page recommends is the one heavy object in the row.
    */
   weight?: CardWeight;
@@ -154,7 +154,7 @@ const pricingTier = recipe({
  *   features={['Shared workspaces', 'Audit log']}
  *   accent="tertiary"
  *   badge="POPULAR"
- *   action={<Button variant="tertiary" bracketed className="w-full justify-center">Start</Button>}
+ *   action={<Button variant="tertiary" className="w-full justify-center">Start</Button>}
  * />
  * ```
  */
@@ -190,7 +190,7 @@ export const PricingTier = forwardRef<HTMLDivElement, PricingTierProps>(function
           <ul data-slot="pricing-tier-features" className={styles.features()}>
             {features.map((item, i) => (
               <li key={typeof item === 'string' ? item : i} className={styles.feature()}>
-                <Check size={14} aria-hidden="true" className={styles.tick()} />
+                <CheckIcon size="sm" className={styles.tick()} />
                 <span>{item}</span>
               </li>
             ))}

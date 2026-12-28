@@ -4,8 +4,8 @@ import { forwardRef, useState } from 'react';
 import type { ChangeEvent, InputHTMLAttributes } from 'react';
 import { Field as BaseField } from '@base-ui/react/field';
 import { mergeProps } from '@base-ui/react/merge-props';
-import { Upload } from 'lucide-react';
 import { useFileDrop } from '../hooks/useFileDrop';
+import { UploadIcon } from '../icons';
 import { sortFiles } from '../lib/files';
 import type { FileRules, RefusedFile } from '../lib/files';
 import { recipe } from '../lib/recipe';
@@ -19,11 +19,10 @@ const fileDrop = recipe({
     // Dashed for the reason `EmptyState` is: a container waiting for something. The browser's
     // "No file chosen" is drawn at no size, since forced colours would show it in any colour.
     input:
-      'peer block h-24 w-full cursor-pointer border-2 border-dashed border-edge-default bg-surface-base text-[0px] file:hidden '
+      'peer block h-24 w-full cursor-pointer border strong:border-2 border-dashed border-edge-default bg-surface-base text-[0px] file:hidden '
       + 'transition-colors duration-quick motion-reduce:transition-none disabled:cursor-not-allowed',
     words:
       'pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center type-body text-content-secondary',
-    icon: 'size-5 shrink-0',
   },
   variants: {
     disabled: { true: { words: 'text-content-muted' }, false: { input: 'hover:border-edge-strong', words: 'peer-hover:text-content-primary' } },
@@ -113,7 +112,7 @@ export const FileDrop = forwardRef<HTMLInputElement, FileDropProps>(function Fil
           onChange={choose}
         />
         <div aria-hidden className={styles.words()}>
-          <Upload className={styles.icon()} />
+          <UploadIcon size="md" />
           {prompt ?? (multiple ? 'Choose files, or drop them here' : 'Choose a file, or drop it here')}
         </div>
         {/* A field's error is not announced, because a form's summary does that. This one answers a drop, which moves no focus. */}

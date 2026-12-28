@@ -15,7 +15,7 @@ import type { AccentToken, Weight } from '../lib/theme';
 export type CardVariant = 'panel' | 'card';
 
 /**
- * How heavily the card is drawn. `quiet`, the default (ADR 0010), is a 1px `border.default`
+ * How heavily the card is drawn. `quiet`, the default (DESIGN.md §6), is a 1px `border.default`
  * frame with no shadow: most cards on a page sit beside other boxes and should not compete with
  * the one that matters — see `docs/edge-hierarchy.md`. `strong` is the brand's 2px
  * `border.strong` box with the hard offset shadow, for **the one card that needs attention**:
@@ -197,7 +197,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
               display: 'inline-block',
               padding: '0.15rem 0.5rem',
               fontSize: 'var(--ds-type-caption)',
-              fontFamily: semanticTokens.font.mono,
+              fontFamily: semanticTokens.font.body,
               fontWeight: 700,
               textTransform: 'uppercase',
               color: 'var(--ds-text-inverse)',
@@ -222,7 +222,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
           </h3>
         )}
         {description && (
-          <p style={{ fontFamily: semanticTokens.font.mono, fontSize: '0.85rem', color: semanticTokens.text.primary, opacity: 0.9, lineHeight: 1.6 }}>
+          <p style={{ fontFamily: semanticTokens.font.body, fontSize: '0.875rem', color: semanticTokens.text.primary, opacity: 0.9, lineHeight: 1.6 }}>
             {description}
           </p>
         )}
@@ -325,7 +325,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
             <a
               href={href}
               style={{
-                fontFamily: semanticTokens.font.mono,
+                fontFamily: semanticTokens.font.body,
                 fontWeight: 700,
                 color: semanticTokens.accent.primary,
                 textDecoration: 'none',
