@@ -64,6 +64,8 @@ interface VisualCase {
  * depth within one.
  */
 const CASES: readonly VisualCase[] = [
+  { id: 'components-actions-forms-colorfield--nearest-role', snapshot: 'colorfield-nearest-role.png' },
+  { id: 'components-actions-forms-colorfield--with-an-error', snapshot: 'colorfield-with-an-error.png' },
   { id: 'components-actions-forms-button--default', snapshot: 'button-default.png' },
   { id: 'components-actions-forms-button--bracketed', snapshot: 'button-bracketed.png' },
   { id: 'components-content-card--default', snapshot: 'card-default.png' },
@@ -1019,6 +1021,28 @@ test.describe('Control rows', () => {
       }
     });
   }
+});
+
+test.describe('Page shells', () => {
+  // The footer waits below the shell's edge. A page's own script, or a page in a
+  // frame, that scrolled something into view would bring it up and leave it there.
+  test('nothing in a page scrolls IndexShell itself', { tag: '@chromium-only' }, async ({ page }) => {
+    const id = 'components-layout-indexshell--footer-with-options';
+    await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+    await waitForStoryReady(page, id);
+    // The story opens with the index showing, and the footer with it.
+    await page.keyboard.press('Escape');
+    const footer = page.locator('[data-slot="index-shell-bar"]');
+    await expect(footer).toBeHidden();
+    const moved = await page.locator('[data-slot="index-shell"]').evaluate((shell) => {
+      for (const one of shell.querySelectorAll('*')) {
+        one.scrollIntoView({ behavior: 'instant', block: 'start' });
+        if (shell.scrollTop > 0) return shell.scrollTop;
+      }
+      return 0;
+    });
+    expect(moved).toBe(0);
+  });
 });
 
 /**

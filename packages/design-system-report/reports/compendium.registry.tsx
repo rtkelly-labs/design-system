@@ -60,6 +60,7 @@ import * as DocsHeaderStories from '../../design-system/src/stories/DocsHeader.s
 import * as DocsSidebarStories from '../../design-system/src/stories/DocsSidebar.stories';
 import * as TableOfContentsStories from '../../design-system/src/stories/TableOfContents.stories';
 import * as DocPagerStories from '../../design-system/src/stories/DocPager.stories';
+import * as ColorFieldStories from '../../design-system/src/stories/ColorField.stories';
 import * as FileDropStories from '../../design-system/src/stories/FileDrop.stories';
 import * as ContextMenuStories from '../../design-system/src/stories/ContextMenu.stories';
 import * as SegmentedControlStories from '../../design-system/src/stories/SegmentedControl.stories';
@@ -425,8 +426,9 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'DocsSidebar', group: 'Navigation', height: 66, layout: 'side', states: fromStories(DocsSidebarStories, ['Default']) },
   { component: 'TableOfContents', group: 'Navigation', height: 51, layout: 'side', states: fromStories(TableOfContentsStories, ['Default']) },
   { component: 'DocPager', group: 'Navigation', height: 84, layout: 'stack', states: fromStories(DocPagerStories, ['Both']) },
+  { component: 'ColorField', group: 'Forms', height: 82, layout: 'side', states: fromStories(ColorFieldStories, ['Default', 'WithAnError', 'Disabled']) },
   { component: 'FileDrop', group: 'Forms', height: 90, layout: 'side', states: fromStories(FileDropStories, ['WithStagedFiles']) },
-  { component: 'SegmentedControl', group: 'Forms', height: 42, layout: 'side', states: fromStories(SegmentedControlStories, ['Default', 'HiddenLabel']) },
+  { component: 'SegmentedControl', group: 'Forms', height: 43, layout: 'side', states: fromStories(SegmentedControlStories, ['Default', 'HiddenLabel']) },
   { component: 'Switch', group: 'Forms', height: 47, layout: 'side', states: switchStates() },
   { component: 'RadioGroup', group: 'Forms', height: 69, layout: 'side', states: radioGroupStates() },
   { component: 'Select', group: 'Forms', height: 71, layout: 'side', states: selectStates() },

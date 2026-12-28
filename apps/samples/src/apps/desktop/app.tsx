@@ -18,6 +18,7 @@ import {
 } from '@rtkelly-labs/design-system';
 import { post, readFromApp } from '../../samples/bridge';
 import type { FromApp, FromDesktop } from '../../samples/bridge';
+import { listenForFiles } from '../../samples/files';
 import { readAppLink } from '../../samples/links';
 import { useWeight } from '../../samples/useWeight';
 import { ActionCentre } from './ActionCentre';
@@ -42,6 +43,7 @@ const never = () => () => {};
 const taskId = (id: string) => `task-${id}`;
 const iconId = (id: string) => `icon-${id}`;
 const nameOf = ({ app, item, title }: Place) => title ?? item ?? APPS.find((one) => one.id === app)!.name;
+const SHOW_ALL = 'show-all';
 const focus = (id: string) => document.getElementById(id)?.focus();
 
 /**
@@ -69,20 +71,30 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
   const [wallpaper, setWallpaper] = useState(() => readWallpaper(hydrated ? new URLSearchParams(location.search).get('wallpaper') : null));
   // Every window at once, or `null`.
   const [spread, setSpread] = useState<readonly Spread[] | null>(null);
-  const leaveSpread = useCallback(() => setSpread(null), []);
+  // Left with nothing picked, so focus goes back to what opened it and not to the page.
+  const leaveSpread = useCallback(() => {
+    setSpread(null);
+    focus(SHOW_ALL);
+  }, []);
   const front = frontWindow(windows);
   const [trail, setTrail] = useState(NOWHERE);
   /** What each app was asked to show last, as an object of its own each time, since the same thing can be asked for twice. */
   const [asked, setAsked] = useState<Readonly<Record<string, Asked | undefined>>>({});
   const [tray, changeTray] = useReducer(reduceTray, []);
   const [trayOpen, setTrayOpen] = useState(false);
+  /** The names of folders that were dropped, which cannot be sent. */
+  const [folders, setFolders] = useState<readonly string[]>([]);
   /** Where files would go in each app, for the apps that have said. */
   const [takes, setTakes] = useState<Readonly<Record<string, Takes | null>>>({});
-  const addFiles = (files: File[]) => {
+  const addFiles = (files: File[], left: readonly string[] = []) => {
+    setFolders(left);
     changeTray({ type: 'add', files });
     setTrayOpen(true);
   };
-  const { over, dropProps } = useFileDrop({ multiple: true, onFiles: addFiles });
+  const { over, dropProps } = useFileDrop({ multiple: true, onFiles: (files, refused) => addFiles(files, refused.map((one) => one.file.name)) });
+  const addDropped = useEffectEvent(addFiles);
+  // Beside the area too, on the bar or on a drawer over it.
+  useEffect(() => listenForFiles(document, (files, left) => addDropped(files, left)), []);
 
   // Focus follows what the person did, and goes nowhere when a link opens the windows.
   const show = useCallback((id: string, item?: string) => {
@@ -119,6 +131,8 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
   const close = (id: string) => {
     const next = frontWindow(windows.filter((w) => w.id !== id));
     flushSync(() => {
+      // It was laid out with this window in it.
+      setSpread(null);
       send({ type: 'close', id });
       // Opened again it is a new page, which has not been asked for anything.
       setAsked((all) => ({ ...all, [id]: undefined }));
@@ -175,7 +189,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
           }}>
             <Monitor aria-hidden="true" className="size-4" />
           </Button>
-          <Button size="icon" variant="quiet" aria-label="Show all windows" aria-pressed={spread !== null} disabled={windows.length === 0} onClick={toggleSpread}>
+          <Button id={SHOW_ALL} size="icon" variant="quiet" aria-label="Show all windows" aria-pressed={spread !== null} disabled={windows.length === 0} onClick={toggleSpread}>
             <LayoutGrid aria-hidden="true" className="size-4" />
           </Button>
           {windows.map((w) => {
@@ -226,7 +240,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
         <ContextMenu
           label="Desktop"
           trigger={(
-            <div ref={area} {...dropProps} className="relative isolate min-h-0 flex-1 overflow-hidden">
+            <div ref={area} {...dropProps} className="relative isolate min-h-0 flex-1 overflow-clip">
               <Wallpaper name={wallpaper} />
               <nav aria-label="Apps" className={cn('relative h-full overflow-y-auto p-3', spread && 'invisible')}>
                 <ul className="m-0 grid list-none grid-cols-3 gap-1 p-0 md:w-24 md:grid-cols-1">
@@ -265,7 +279,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
                     <App
                       app={app}
                       asked={asked[w.id]}
-                      onFiles={addFiles}
+                      onFiles={(files) => addFiles(files)}
                       onTakes={(to) => setTakes((all) => ({ ...all, [w.id]: to }))}
                       onSaid={(said) => notify({ ...said, type: 'add', app: w.id, at: CLOCK })}
                       onOpen={open}
@@ -294,7 +308,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
             {WALLPAPERS.map(({ value, label }) => <MenuRadioItem key={value} value={value}>{label}</MenuRadioItem>)}
           </MenuRadioGroup>
         </ContextMenu>
-        <Files open={trayOpen} onOpenChange={setTrayOpen} tray={tray} takers={takers} onAction={changeTray} onSend={sendFiles} />
+        <Files open={trayOpen} onOpenChange={setTrayOpen} tray={tray} folders={folders} takers={takers} onAdd={addFiles} onAction={changeTray} onSend={sendFiles} />
       </div>
     </ShellPage>
   );
@@ -395,6 +409,9 @@ function App({ app, asked, onFiles, onTakes, onSaid, onOpen, onRefused, onPlace 
         awaited.current = undefined;
         return onRefused(last.before);
       }
+      case 'done':
+        if (awaited.current?.item === message.item) awaited.current = undefined;
+        return;
       case 'at': {
         const { item, title } = message;
         const answer = awaited.current?.item === item;

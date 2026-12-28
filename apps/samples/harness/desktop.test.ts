@@ -4,7 +4,7 @@ import { frontWindow, keepReachable, openAll, readOpen, reduceWindows, snapAt, s
 import { NOWHERE, lastIn, leave, name, recent, refuse, step, visit } from '../src/apps/desktop/trail.ts';
 import { reduceTray, waiting } from '../src/apps/desktop/tray.ts';
 import { readFromApp, readFromDesktop } from '../src/samples/bridge.ts';
-import { readAppLink } from '../src/samples/links.ts';
+import { isInPage, readAppLink } from '../src/samples/links.ts';
 import { reduceNotifications } from '../src/apps/desktop/notifications.ts';
 
 const area = { width: 1200, height: 800 };
@@ -141,6 +141,14 @@ test('only a link to one of the apps opens a window, whichever site the app is o
   }
 });
 
+test('a link to a place in the page is the page\'s own', () => {
+  const here = 'https://samples.test/pull-request/?embed=1#files';
+  assert.ok(isInPage('https://samples.test/pull-request/?embed=1#checks', here));
+  for (const other of ['https://samples.test/pull-request/?embed=1', 'https://samples.test/inbox/#checks', 'https://samples.test/pull-request/?item=4#checks']) {
+    assert.equal(isInPage(other, here), false, other);
+  }
+});
+
 test('a message is read only when it is one of ours and whole, and nothing else in it gets through', () => {
   const mark = 'desktop-app';
   assert.deepEqual(readFromApp({ mark, type: 'notify', title: 'Saved', intent: 'success', html: '<b>' }), { type: 'notify', title: 'Saved', intent: 'success' });
@@ -148,7 +156,7 @@ test('a message is read only when it is one of ours and whole, and nothing else 
   assert.deepEqual(readFromDesktop({ mark, type: 'look', theme: 'sketch', weight: 'quiet' }), { type: 'look', theme: 'sketch', weight: 'quiet' });
   for (const junk of [
     null, undefined, 'ready', 7, [], {}, { type: 'ready' }, { mark, type: 'item', item: 'DS-1' }, { mark, type: 'notify', title: 'x', intent: 'loud' },
-    { mark, type: 'at', item: 'DS-1' }, { mark, type: 'refused' }, { mark, type: 'open', href: 4 }, { mark, type: 'open', href: 'x'.repeat(2001) },
+    { mark, type: 'at', item: 'DS-1' }, { mark, type: 'refused' }, { mark, type: 'done' }, { mark, type: 'open', href: 4 }, { mark, type: 'open', href: 'x'.repeat(2001) },
   ]) assert.equal(readFromApp(junk), null, JSON.stringify(junk));
   const file = new File(['x'], 'a.txt');
   assert.deepEqual(readFromDesktop({ mark, type: 'files', files: [file] }), { type: 'files', files: [file] });

@@ -49,8 +49,10 @@ export function useFileDrop({ onFiles, disabled = false, ...rules }: UseFileDrop
       onDragEnter: hold,
       onDragOver: hold,
       onDragLeave: (event: DragEvent) => {
-        // Moving onto something inside is leaving too, as far as the event is concerned.
-        if (!(event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget))) setOver(false);
+        // Moving onto something inside is leaving too, as far as the event is concerned. A frame inside is a
+        // page of its own: the rest of the drag is told to that page and never to this one.
+        const to = event.relatedTarget;
+        if (!(to instanceof Node && event.currentTarget.contains(to)) || to instanceof HTMLIFrameElement) setOver(false);
       },
       onDrop: (event: DragEvent) => {
         setOver(false);

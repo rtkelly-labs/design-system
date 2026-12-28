@@ -23,6 +23,8 @@ export type FromApp =
   | { type: 'at'; item: string; title: string }
   /** It was asked for something and is not going there, because of work it would lose. */
   | { type: 'refused'; item: string }
+  /** It has dealt with what it was asked for. It may have said nothing else, having it open already or not at all. */
+  | { type: 'done'; item: string }
   /** Something worth knowing when its window is covered. */
   | ({ type: 'notify' } & Said)
   /** Where files would go in it as it is now, such as "DS-0871", or `null` when it has no use for any. */
@@ -58,7 +60,7 @@ export function readFromApp(data: unknown): FromApp | null {
   const { type, href, item, title, detail, intent, into, files: given } = fields(data);
   if (type === 'ready') return { type };
   if (type === 'open') return text(href) ? { type, href } : null;
-  if (type === 'refused') return text(item) ? { type, item } : null;
+  if (type === 'refused' || type === 'done') return text(item) ? { type, item } : null;
   if (type === 'at') return text(item) && text(title) ? { type, item, title } : null;
   if (type === 'takes') return into === null || text(into) ? { type, into } : null;
   if (type === 'files') return files(given) ? { type, files: given } : null;

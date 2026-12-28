@@ -1,6 +1,8 @@
 'use client';
 
+import { useRef } from 'react';
 import { Drawer, Button, FileDrop, Stack, StagedFiles } from '@rtkelly-labs/design-system';
+import { aboutFolders } from '../../samples/files';
 import { waiting } from './tray';
 import type { TrayAction, TrayFile } from './tray';
 
@@ -20,7 +22,10 @@ export interface FilesProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   tray: readonly TrayFile[];
+  /** Folders that were just dropped and not taken. */
+  folders: readonly string[];
   takers: readonly Taker[];
+  onAdd: (files: File[]) => void;
   onAction: (action: TrayAction) => void;
   onSend: (to: Taker) => void;
 }
@@ -29,7 +34,8 @@ export interface FilesProps {
  * Files on their way to an app. They wait here, so that they can be gathered
  * from more than one place and the app found afterwards.
  */
-export function Files({ open, onOpenChange, tray, takers, onAction, onSend }: FilesProps) {
+export function Files({ open, onOpenChange, tray, folders, takers, onAdd, onAction, onSend }: FilesProps) {
+  const field = useRef<HTMLInputElement>(null);
   const ready = waiting(tray).length;
   return (
     <Drawer
@@ -47,8 +53,12 @@ export function Files({ open, onOpenChange, tray, takers, onAction, onSend }: Fi
       )}
     >
       <Stack>
-        <FileDrop label="Add files" helperText="Or drop them anywhere on the desktop." multiple onFiles={(files) => onAction({ type: 'add', files })} />
-        <StagedFiles label="Files" files={tray} onRemove={(id) => onAction({ type: 'remove', id })} />
+        <FileDrop ref={field} label="Add files" helperText="Or drop them anywhere on the desktop." error={aboutFolders(folders)} multiple onFiles={(files) => onAdd(files)} />
+        <StagedFiles label="Files" files={tray} onRemove={(id) => {
+          // The list goes with its last file, and the button that was pressed with it.
+          if (tray.length === 1) field.current?.focus();
+          onAction({ type: 'remove', id });
+        }} />
       </Stack>
     </Drawer>
   );
