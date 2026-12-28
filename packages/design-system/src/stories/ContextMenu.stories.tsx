@@ -41,7 +41,9 @@ function ServiceActions() {
 }
 
 const openOn = (text: string): Story['play'] => async ({ canvasElement }) => {
-  await userEvent.pointer({ keys: '[MouseRight]', target: await within(canvasElement).findByText(text) });
+  const target = await within(canvasElement).findByText(text);
+  const { left, bottom } = target.getBoundingClientRect();
+  await userEvent.pointer({ keys: '[MouseRight]', target, coords: { clientX: left + 24, clientY: bottom - 8 } });
 };
 
 /**
