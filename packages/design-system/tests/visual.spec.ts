@@ -1017,6 +1017,24 @@ test.describe('Control rows', () => {
   }
 });
 
+test.describe('Page shells', () => {
+  // The footer waits below the shell's edge. A page's own script, or a page in a
+  // frame, that scrolled something into view would bring it up and leave it there.
+  test('nothing in a page scrolls IndexShell itself', { tag: '@chromium-only' }, async ({ page }) => {
+    const id = 'components-layout-indexshell--footer-with-options';
+    await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+    await waitForStoryReady(page, id);
+    const moved = await page.locator('[data-slot="index-shell"]').evaluate((shell) => {
+      for (const one of shell.querySelectorAll('*')) {
+        one.scrollIntoView({ behavior: 'instant', block: 'start' });
+        if (shell.scrollTop > 0) return shell.scrollTop;
+      }
+      return 0;
+    });
+    expect(moved).toBe(0);
+  });
+});
+
 /**
  * Forced colours (Windows High Contrast) replace every background that is not a
  * system colour, so a state drawn only as a fill vanishes. Each mark is compared
