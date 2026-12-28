@@ -158,7 +158,7 @@ function Inset({ label, className = '', children }: { label: string; className?:
     <ThemeProvider scoped defaultLevel="midnight" className={`flex flex-col border-2 border-edge-strong bg-surface-base text-content-primary shadow-hard-md ${className}`}>
       <div className="flex items-center justify-between border-b border-edge-default px-3 py-1">
         <Kicker>{label}</Kicker>
-        <Kicker>midnight</Kicker>
+        <Kicker>Slate</Kicker>
       </div>
       <div className="flex flex-1 flex-col p-3.5">{children}</div>
     </ThemeProvider>
