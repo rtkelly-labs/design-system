@@ -65,7 +65,7 @@ export function Code({ tabs, path, onOpen, onClose, errorsIn, source, before, vi
             data-scroller
             // There is nothing to type in here, so the region itself is what the keyboard scrolls.
             {...(view === 'changes' && { role: 'region', 'aria-label': `What changed in ${path}`, tabIndex: 0 })}
-            className="min-h-0 flex-1 overflow-auto -outline-offset-2 print:overflow-visible"
+            className="min-h-0 flex-1 overflow-auto bg-code-ground -outline-offset-2 print:overflow-visible"
           >
             <div className={cn('flex min-h-full', !wrap && 'w-max min-w-full')}>
               <Surface

@@ -19,7 +19,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { LEVELS, THEME_LEVELS, FIXED_COLOURS, INK_WEIGHT } from '../src/theme/levels.ts';
+import { LEVELS, THEME_LEVELS, FIXED_COLOURS, INK_WEIGHT, READER_COLOR_SETS } from '../src/theme/levels.ts';
+import { applyHighContrast, applyReaderColors } from '../src/theme/preferences.ts';
 import { CONTROL_SIZE_ATTRIBUTE, CSS_MEDIUM, LOOPS, LOOP_KEYFRAMES, MEDIA_DEFINITIONS } from '../src/theme/media.ts';
 import { FACE_SETTING, STRENGTH_SETTING, TYPE_ROLES, TYPE_SETS, TYPE_SET_ATTRIBUTE, WORD_SPACE } from '../src/theme/type.ts';
 
@@ -551,6 +552,73 @@ function loopTheme() {
   return lines.join('\n');
 }
 
+/** The variables `changed` sets differently from `definition`: a diff, so a field a setting starts to touch is emitted without a second list. */
+function changedVariables(definition, changed) {
+  const before = new Set(levelVariables(definition).split('\n'));
+  return levelVariables(changed).split('\n').filter((line) => line && !before.has(line)).join('\n');
+}
+
+/**
+ * The reader's settings (ADR 0018): overrides of whichever Level is active,
+ * selected by a `data-a11y-*` attribute that is on the document only while the
+ * setting is. By default none is, and nothing here matches.
+ */
+function readerSettings() {
+  const [firstLevel] = THEME_LEVELS;
+  // (0,2,0) beats a level block's (0,1,0). The first selector is a document with
+  // no Level set, which the first Level draws; the second is a document with
+  // both attributes, the third a themed panel inside it.
+  const blocks = (attribute, change) =>
+    THEME_LEVELS.map((level) => {
+      const selector = [
+        ...(level === firstLevel ? [`:root${attribute}:not([data-theme])`] : []),
+        `${attribute}[data-theme="${level}"]`,
+        `${attribute} [data-theme="${level}"]`,
+      ].join(',\n');
+      return `${selector} {\n${changedVariables(LEVELS[level], change(level, LEVELS[level]))}\n}`;
+    }).join('\n\n');
+
+  return `
+/* ==========================================================================
+   The reader's settings — an override of the active Level (ADR 0018)
+   ========================================================================== */
+
+/* Colours. READER_COLORS in src/theme/levels.ts. */
+${READER_COLOR_SETS.map((set) => blocks(`[data-a11y-colors="${set}"]`, (level, def) => applyReaderColors(level, def, set))).join('\n\n')}
+
+/* With no colour to tell code apart, weight and slant do it. */
+[data-a11y-colors="none"] :is(.text-syntax-keyword, [style*="--ds-syntax-keyword"]) {
+  font-weight: 700;
+}
+
+[data-a11y-colors="none"] :is(.text-syntax-type, [style*="--ds-syntax-type"]) {
+  font-style: italic;
+}
+
+/* Contrast. After the colours, so the two can be on together. */
+${blocks('[data-a11y-contrast="high"]', (_, def) => applyHighContrast(def))}
+
+/* In high contrast every surface is the same colour, so a state shown by a
+ * utility such as \`hover:bg-surface-raised\` is outlined instead. One that a
+ * component decides for itself uses the \`high-contrast:\` variant. */
+[data-a11y-contrast="high"] :is(
+  [class*="hover:bg-surface-"]:hover:not(:focus-visible, :disabled, [aria-disabled="true"]),
+  [class*="[highlighted]:bg-surface-"][data-highlighted],
+  [class*="aria-selected:bg-surface-"][aria-selected="true"]:not(:focus-visible),
+  [class*="aria-pressed:bg-surface-"][aria-pressed="true"]:not(:focus-visible),
+  [class*="[current=page]:bg-surface-"][aria-current="page"]:not(:focus-visible)
+) {
+  outline: 2px solid var(--ds-border-strong);
+  outline-offset: -2px;
+}
+
+/* Motion is \`motion-reduce:\`, above. This is the one movement no class asks for. */
+:root[data-a11y-motion="reduced"] {
+  scroll-behavior: auto;
+}
+`;
+}
+
 function render() {
   const [firstLevel] = THEME_LEVELS;
   const byPolarity = (polarity) => THEME_LEVELS.filter((l) => LEVELS[l].polarity === polarity);
@@ -611,6 +679,25 @@ ${['strong', 'quiet'].map((weight) => `@custom-variant ${weight} (${weightVarian
    fixed-size placeholders (\`src/lib/shape.ts\`, ADR 0008). */
 
 @custom-variant shape (${shapeVariant()});`);
+
+  sections.push(`
+/* The reader's settings, as variants (ADR 0018). \`motion-reduce:\` is Tailwind's
+ * own, answered by the page's setting as well as the system's: \`reduced\` asks
+ * for it with the system silent, and \`full\` declines it. \`reader-colors:\` is
+ * for what colour alone was telling apart, while any reader colour set is on, and
+ * \`high-contrast:\` for what one surface against another was. */
+@custom-variant motion-reduce {
+  @media (prefers-reduced-motion: reduce) {
+    &:where(:root:not([data-a11y-motion="full"]), :root:not([data-a11y-motion="full"]) *) {
+      @slot;
+    }
+  }
+  &:where(:root[data-a11y-motion="reduced"], :root[data-a11y-motion="reduced"] *) {
+    @slot;
+  }
+}
+@custom-variant reader-colors (&:where(:root[data-a11y-colors] *));
+@custom-variant high-contrast (&:where(:root[data-a11y-contrast="high"] *));`);
 
   sections.push(`
 /* ==========================================================================
@@ -749,6 +836,8 @@ ${TAILWIND_ALIASES}
 }
 `);
   }
+
+  sections.push(readerSettings());
 
   sections.push(`/* Native form controls, scrollbars and the caret follow \`color-scheme\`, which
  * each level declares above. Without it a light level renders dark scrollbars
