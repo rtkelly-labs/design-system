@@ -971,6 +971,29 @@ test.describe('Narrow containers', () => {
     });
   }
 
+  test('AlertList keeps the longest times on one line', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium', 'Container checks run in the chromium project');
+    const id = 'components-data-alertlist--mixed';
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+    await waitForStoryReady(page, id);
+    const cell = page.locator('[data-slot="alert-list-duration"]').first();
+    for (const text of ['resolved 23h 59m ago', 'silenced for 23h 59m', 'resolved 364d 23h ago']) {
+      const slack = await cell.evaluate((el, words) => {
+        el.textContent = words;
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+        // A browser that sets the words a little wider must not wrap them either.
+        el.style.whiteSpace = 'nowrap';
+        const spare = el.getBoundingClientRect().width - range.getBoundingClientRect().width;
+        el.style.whiteSpace = '';
+        return { lines, roomy: spare >= 2 };
+      }, text);
+      expect(slack, text).toEqual({ lines: 1, roomy: true });
+    }
+  });
+
   test('AlertList counts its room in the text size', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'chromium', 'Container checks run in the chromium project');
     const id = 'components-data-alertlist--mixed';
