@@ -15,9 +15,10 @@
 
 import { useId, type ReactNode } from 'react';
 import { ThemeProvider, type ThemeLevel, AsciiGauge, Badge } from '@rtkelly-labs/design-system';
+import { PACKAGE } from '../../design-system/src/stories/packageInfo';
 
 const SET = 'DS-MFST-01';
-const REV = 'REV 2026.10';
+const REV = `Rev ${PACKAGE.version}`;
 const PAGES = 10;
 
 const CLAIMS = [
