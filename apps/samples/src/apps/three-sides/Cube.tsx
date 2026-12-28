@@ -5,8 +5,8 @@ import { cn } from '@rtkelly-labs/design-system';
 /** The three places, in the order their faces are drawn. On paper the inks are stepped, full on top. */
 export const SIDES = [
   { id: 'docs', title: 'Docs', fill: 'bg-accent-primary', ink: 'fill-accent-primary', words: 'text-content-inverse', rule: 'border-accent-primary' },
-  { id: 'components', title: 'Components', fill: 'bg-accent-secondary sketch:bg-accent-secondary/55', ink: 'fill-accent-secondary sketch:fill-accent-secondary/55', words: 'midnight:text-content-inverse sketch:text-content-primary', rule: 'border-accent-secondary' },
-  { id: 'examples', title: 'Examples', fill: 'bg-accent-tertiary sketch:bg-accent-tertiary/25', ink: 'fill-accent-tertiary sketch:fill-accent-tertiary/25', words: 'midnight:text-content-inverse sketch:text-content-primary', rule: 'border-accent-tertiary' },
+  { id: 'components', title: 'Components', fill: 'bg-accent-secondary sketch:bg-accent-secondary/55', ink: 'fill-accent-secondary sketch:fill-accent-secondary/55', words: 'slate:text-content-inverse sketch:text-content-primary', rule: 'border-accent-secondary' },
+  { id: 'examples', title: 'Examples', fill: 'bg-accent-tertiary sketch:bg-accent-tertiary/25', ink: 'fill-accent-tertiary sketch:fill-accent-tertiary/25', words: 'slate:text-content-inverse sketch:text-content-primary', rule: 'border-accent-tertiary' },
 ] as const;
 
 /** Where each face hangs on a cube of edge 500, and how it is sheared to lie there. 433 is half its width. */
@@ -29,7 +29,7 @@ export function Cube({ children, className }: { children: ReactNode; className?:
         {SIDES.map(({ id, title, fill, words }, side) => (
           <div
             key={id}
-            className={cn('group/face absolute flex size-[500px] origin-top-left flex-col gap-4 p-6 outline-2 midnight:outline-surface-base sketch:outline-content-primary', HANG[side], fill, words)}
+            className={cn('group/face absolute flex size-[500px] origin-top-left flex-col gap-4 p-6 outline-2 slate:outline-surface-base sketch:outline-content-primary', HANG[side], fill, words)}
           >
             <a href={`#${id}`} className="font-display text-[52px] leading-none font-bold tracking-[-0.02em] text-inherit no-underline [--ds-focus-width:0px] after:absolute after:inset-0 after:z-10 focus-visible:after:outline-4 focus-visible:after:-outline-offset-8 focus-visible:after:outline-current">
               {title}

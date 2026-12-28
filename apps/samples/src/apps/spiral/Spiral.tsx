@@ -12,7 +12,7 @@ export function Spiral({ className }: { className?: string }) {
       <svg
         viewBox="-100 -100 200 200"
         strokeLinejoin="round"
-        className="size-full overflow-visible midnight:stroke-surface-base midnight:stroke-[4px] sketch:stroke-content-primary sketch:stroke-[1.75px]"
+        className="size-full overflow-visible slate:stroke-surface-base slate:stroke-[4px] sketch:stroke-content-primary sketch:stroke-[1.75px]"
       >
         {ARM.map((path, arm) => <path key={path} d={path} vectorEffect="non-scaling-stroke" className={FILL[arm]} />)}
       </svg>

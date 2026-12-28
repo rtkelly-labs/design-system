@@ -21,7 +21,7 @@ import { Surfaces } from './Surfaces';
 
 const DOCS = '/docs-home/';
 const WIDTH = 'max-w-[96rem] px-4 sm:px-8 lg:px-14';
-const SURFACE: Record<ThemeLevel, string> = { midnight: 'Slate', sketch: 'Paper' };
+const SURFACE: Record<ThemeLevel, string> = { slate: 'Slate', sketch: 'Paper' };
 
 const NAV = (
   <>

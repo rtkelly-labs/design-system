@@ -3,7 +3,7 @@ import { gone, hill, HILLS, mountain, SKY } from './ridges';
 
 /** Every accent at full strength, on paper too: the title is cut out of them, and needs them solid. */
 const FILL = ['fill-accent-primary', 'fill-accent-secondary', 'fill-accent-tertiary'];
-const LINE = 'midnight:stroke-surface-base midnight:stroke-2 sm:midnight:stroke-4 sketch:stroke-content-primary sketch:stroke-[1.75px]';
+const LINE = 'slate:stroke-surface-base slate:stroke-2 sm:slate:stroke-4 sketch:stroke-content-primary sketch:stroke-[1.75px]';
 
 const FAR = [1, 2, 0, 1].map((fill, at) => ({ path: mountain(at), fill: FILL[fill] }));
 const NEAR = [2, 0, 1].map((fill, at) => ({ path: hill(at), fill: FILL[fill] }));

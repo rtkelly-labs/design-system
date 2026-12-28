@@ -18,7 +18,7 @@ export const PLACES = [
     ink: 'text-accent-secondary',
     fill: 'bg-accent-secondary',
     rule: 'border-accent-secondary',
-    block: 'bg-accent-secondary sketch:bg-accent-secondary/55 midnight:text-content-inverse sketch:text-content-primary',
+    block: 'bg-accent-secondary sketch:bg-accent-secondary/55 slate:text-content-inverse sketch:text-content-primary',
     square: 'fill-accent-secondary sketch:fill-accent-secondary/55',
   },
   {
@@ -27,7 +27,7 @@ export const PLACES = [
     ink: 'text-accent-tertiary',
     fill: 'bg-accent-tertiary',
     rule: 'border-accent-tertiary',
-    block: 'bg-accent-tertiary sketch:bg-accent-tertiary/25 midnight:text-content-inverse sketch:text-content-primary',
+    block: 'bg-accent-tertiary sketch:bg-accent-tertiary/25 slate:text-content-inverse sketch:text-content-primary',
     square: 'fill-accent-tertiary sketch:fill-accent-tertiary/25',
   },
 ] as const;

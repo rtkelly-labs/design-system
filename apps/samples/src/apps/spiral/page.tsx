@@ -5,8 +5,8 @@ import { Spiral } from './Spiral';
 /** The three ways in, each in the colour of one arm. */
 const WAYS = [
   { title: 'Docs', href: '/docs-home/#docs', look: 'bg-accent-primary text-content-inverse' },
-  { title: 'Components', href: '/docs-home/#components', look: 'bg-accent-secondary sketch:bg-accent-secondary/55 midnight:text-content-inverse sketch:text-content-primary' },
-  { title: 'Examples', href: '/docs-home/#examples', look: 'bg-accent-tertiary sketch:bg-accent-tertiary/25 midnight:text-content-inverse sketch:text-content-primary' },
+  { title: 'Components', href: '/docs-home/#components', look: 'bg-accent-secondary sketch:bg-accent-secondary/55 slate:text-content-inverse sketch:text-content-primary' },
+  { title: 'Examples', href: '/docs-home/#examples', look: 'bg-accent-tertiary sketch:bg-accent-tertiary/25 slate:text-content-inverse sketch:text-content-primary' },
 ] as const;
 const NAV = WAYS.map(({ title, href }) => <SiteNavItem key={title} href={href}>{title}</SiteNavItem>);
 
