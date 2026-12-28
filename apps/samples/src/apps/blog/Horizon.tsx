@@ -21,7 +21,7 @@ for (let y = HORIZON + 7; y < EDGE; y += BARS.at(-1)!.height + 4 + BARS.length *
  * whatever is said about it on the floor below.
  *
  * The ring is one circle made of two halves: a rim above the horizon, and its
- * reflection in bars below. The rim is lit in Midnight and hatched in Sketch,
+ * reflection in bars below. The rim is lit in Slate and hatched in Sketch,
  * which are the same drawing on a screen and on paper.
  *
  * `middle` is a poster, for a short name. `side` leaves the left to a long
@@ -51,7 +51,7 @@ export function Horizon({ sun, title, children }: { sun: 'middle' | 'side'; titl
             </defs>
             <circle r={R} strokeWidth="18" className="fill-none stroke-accent-primary opacity-55 blur-lg sketch:hidden" />
             <circle r={R} className="fill-surface-base" />
-            <circle r={R} fill="url(#horizon-hatch)" className="midnight:hidden" />
+            <circle r={R} fill="url(#horizon-hatch)" className="slate:hidden" />
             <circle r={R} strokeWidth="12" className="fill-none stroke-accent-primary" />
           </svg>
         </div>
