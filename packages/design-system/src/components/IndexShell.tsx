@@ -166,7 +166,7 @@ const isApple = () => /Mac|iPhone|iPad/.test(navigator.platform);
 // least 72px on screen: something to come back to, and to press.
 const shell = recipe({
   slots: {
-    root: 'group/shell relative h-dvh w-full overflow-hidden bg-surface-sunken font-sans text-content-primary',
+    root: 'group/shell relative h-dvh w-full overflow-clip bg-surface-sunken font-sans text-content-primary',
     /*
      * One cell, the height of a bar, in the very corner. It is the same with
      * and without a bar, so nothing about it changes from page to page but the
@@ -525,7 +525,7 @@ function FooterCorner({ settings, facts, always }: FooterProps & { always: boole
     >
       <div className={styles.panel()}>
         {settings.map((setting) => (
-          <SegmentedControl key={setting.label} {...setting} className="flex-wrap justify-between text-base" />
+          <SegmentedControl key={setting.label} {...setting} data-control-size="sm" className="flex-wrap justify-between text-base" />
         ))}
         {facts.length > 0 && (
           <dl className={cn('m-0 grid gap-3', settings.length > 0 && 'border-t-2 border-edge-subtle pt-4')}>
