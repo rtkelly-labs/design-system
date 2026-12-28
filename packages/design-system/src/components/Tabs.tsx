@@ -55,7 +55,8 @@ const tabs_ = recipe({
   slots: {
     // The root owns no spacing: a page margin is the caller's decision, and
     // `CodeTabs` supplies its own `my-6`.
-    root: '',
+    // Never wider than what it is in, a wrapping row included, so that it is the strip that scrolls.
+    root: 'min-w-0 max-w-full',
     strip: 'relative z-10 flex border strong:border-2 border-edge-default strong:border-edge-strong',
     caption: 'truncate text-xs text-content-secondary',
     actions: 'ml-auto flex shrink-0 items-center gap-1 self-center pl-2',
