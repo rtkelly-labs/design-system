@@ -59,7 +59,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Every file that may state a figure. Prose and the comments beside the data. */
 function sources() {
-  const files = ['DESIGN.md', 'README.md', 'AGENTS.md', 'CONTEXT.md'];
+  const files = ['../../DESIGN.md', 'README.md', 'AGENTS.md', 'CONTEXT.md'];
   const walk = (dir) => {
     for (const entry of readdirSync(path.join(ROOT, dir))) {
       const rel = path.join(dir, entry);
@@ -70,6 +70,8 @@ function sources() {
   walk('docs');
   walk(path.join('src', 'theme'));
   return files.filter((file) => {
+    // Always read, so a move that leaves this path behind fails here and is not skipped.
+    if (file === '../../DESIGN.md') return true;
     try {
       statSync(path.join(ROOT, file));
       return true;
