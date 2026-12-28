@@ -21,7 +21,7 @@ in [`docs/adr/`](./docs/adr/).
 
 **Labels on code are plain.** A `CodeBlock`'s file name and inline code in `Prose` are `text.primary`, and the language is `text.muted`. They were accents. Nothing to do unless you matched those colours.
 
-**A button in a field row goes in a `FieldAction`.** `<Inline align="field">` no longer moves items that have no label. Wrap the submit button, `<FieldAction><Button>Add</Button></FieldAction>`, or it sits level with the labels instead of the controls.
+**A button in a field row goes in a `FieldAction`.** `<Inline align="field">` no longer moves items that have no label. Wrap the submit button, `<FieldAction><Button>Add</Button></FieldAction>`, or it sits level with the labels instead of the controls. In development, a `Button` there without one is warned about once.
 
 **`Modal`, `AlertDialog` and `Drawer` take `open` and `onOpenChange`.** They replace `isOpen` and `onClose`, and match `Popover`, `Menu` and `Tooltip`. Write `<Modal open={open} onOpenChange={setOpen}>`. `onOpenChange` is given `false` on every dismissal, so a handler that clears something else is `(next) => { if (!next) clear(); }`.
 
