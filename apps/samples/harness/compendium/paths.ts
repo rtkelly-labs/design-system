@@ -443,6 +443,60 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     ],
   },
   {
+    slug: 'three-sides',
+    paths: [
+      {
+        id: 'default',
+        label: 'The cube',
+        description: 'One cube beside the title, each face a link in its own accent.',
+        kind: 'default',
+      },
+      {
+        id: 'face',
+        label: 'A face pointed at',
+        description: 'The left face has come off the cube.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('navigation', { name: 'Places' }).getByRole('link', { name: /Parts/ }).focus();
+        },
+      },
+      {
+        id: 'parts',
+        label: 'Parts',
+        description: 'Six controls that work where they stand.',
+        kind: 'view',
+        drive: async (page) => scrollToHeading(page, 'Parts'),
+      },
+    ],
+  },
+  {
+    slug: 'one-day',
+    paths: [
+      {
+        id: 'default',
+        label: 'The day as rings',
+        description: 'Nine rings at rest, each open at the hour its talk begins.',
+        kind: 'default',
+      },
+      {
+        id: 'hour',
+        label: 'An hour chosen',
+        description: 'Every gap turned to three o’clock, with that talk named under the hours.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('link', { name: /^15:00/ }).focus();
+        },
+      },
+      {
+        id: 'programme',
+        label: 'The programme',
+        description: 'The nine talks in order, each with its own ring.',
+        kind: 'view',
+        drive: async (page) => scrollToHeading(page, 'The day'),
+      },
+    ],
+  },
+  {
     slug: 'observability',
     paths: [
       {

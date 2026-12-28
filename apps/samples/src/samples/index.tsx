@@ -23,6 +23,8 @@ import CodeExamples from '@/apps/code/app';
 import BackgroundsApp from '@/apps/backgrounds/app';
 import TwoSurfacesPage from '@/apps/two-surfaces/page';
 import DocsHomePage from '@/apps/docs-home/page';
+import ThreeSidesPage from '@/apps/three-sides/page';
+import OneDayPage from '@/apps/one-day/page';
 import AtomicLadder from '@/tiers/AtomicLadder';
 import { CardStage } from '@/cards/CardStage';
 
@@ -56,6 +58,8 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
   ),
   'two-surfaces': () => <TwoSurfacesPage />,
   'docs-home': () => <DocsHomePage />,
+  'three-sides': () => <ThreeSidesPage />,
+  'one-day': () => <OneDayPage />,
   observability: () => <ObservabilityConsole />,
   'review-report': () => (
     <main id="main-content" className="bg-surface-base text-content-primary">

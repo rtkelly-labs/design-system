@@ -131,6 +131,20 @@ export const SAMPLES: readonly SampleDef[] = [
     source: 'local',
   },
   {
+    slug: 'three-sides',
+    group: 'pages',
+    title: 'Front page with three sides',
+    lede: 'A documentation front page that is one large cube. Each face is a way in, and the section behind it carries the same mark.',
+    source: 'local',
+  },
+  {
+    slug: 'one-day',
+    group: 'pages',
+    title: 'Event page',
+    lede: 'A one day conference. Nine rings are the nine talks, each open at the hour it begins, and all of them turn to the hour you point at.',
+    source: 'local',
+  },
+  {
     slug: 'observability',
     group: 'pages',
     title: 'Observability console',
