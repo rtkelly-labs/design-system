@@ -906,17 +906,30 @@ for (const job of jobsOf('.github/workflows/ci.yml')) {
         'nothing about the others — record it in a job that `needs: [visual]`.',
     );
   }
+  const imageOf = (body) => /^ {4}container:\n {6}image:\s*(\S+)\s*$/m.exec(body)?.[1];
   for (const job of recorders) {
+    // A cache is matched on its compression as well as its key, and the image
+    // and the runner compress differently. A verdict saved outside the image it
+    // is looked up in is never found, and nothing reports it: every run is green
+    // and every run does the work again.
+    const sameImage = Boolean(visual) && imageOf(job.body) === imageOf(visual.body);
+    if (!sameImage) {
+      problems.push(
+        `ci.yml \`${job.id}\` saves the visual verdict in ${imageOf(job.body) ?? 'no container'}, and ` +
+          `\`visual\` looks it up in ${imageOf(visual?.body ?? '') ?? 'no container'}. The two compress caches ` +
+          'differently, so the lookup never finds it. Run both in the same image.',
+      );
+    }
     const needs = /^\s{4}needs:\s*\[?[^\n]*\bvisual\b/m.test(job.body);
     const gated = /^\s{4}if:[^\n]*needs\.visual\.result == 'success'/m.test(job.body);
-    // A smoke run scans a fraction of the narrow viewport. The key means "the
-    // full matrix passed", so only `main` and the `ready-to-merge` regression
-    // may write it.
-    const fullOnly = /^\s{4}if:[^\n]*\(github\.event_name != 'pull_request' \|\| inputs\.full\)/m.test(job.body);
+    // A pull request scans a fraction of the narrow viewport here, and the rest
+    // in `regression.yml`. The key means "the full matrix passed", so no
+    // pull-request run may write it.
+    const fullOnly = /^\s{4}if:[^\n|]* && github\.event_name != 'pull_request'$/m.test(job.body);
     if (!fullOnly) {
       problems.push(
         `ci.yml \`${job.id}\` saves the visual verdict on smoke runs. Gate it on ` +
-          "`(github.event_name != 'pull_request' || inputs.full)`, or a full run reuses a scan it never had.",
+          "`&& github.event_name != 'pull_request'`, or a later run reuses a scan nothing made.",
       );
     }
     if (!needs || !gated) {
@@ -943,7 +956,7 @@ for (const job of jobsOf('.github/workflows/ci.yml')) {
             .filter(Boolean).join('; ')}). A job output holds one leg's key; legs on different runner images disagree.`,
       );
     }
-    note('verdict', fullOnly && needs && gated && collects && compares && saveGated && published, `ci.yml ${job.id} — records the verdict on full runs only, after every visual shard, when all legs agree`);
+    note('verdict', sameImage && fullOnly && needs && gated && collects && compares && saveGated && published, `ci.yml ${job.id} — records the verdict off pull requests only, after every visual shard, when all legs agree`);
   }
   if (visual && /steps\.verdict\./.test(visual.body) && !recorders.length) {
     problems.push(

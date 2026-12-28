@@ -40,7 +40,7 @@ trigger is the post-merge signal for the default branch specifically.
 | `unit` | `typecheck`, `test:coverage` | 95s | 10m |
 | `package` | `build`, `check:import-graph`, `check:doc-snippets` (reads the built `dist/index.d.ts`), the byte and API evidence, and the report generator | 85s | 10m |
 | `visual` | `build-storybook`, `check:visual-coverage`, `check:docgen-props`, `check:story-conventions`, `test:visual`, `test:a11y`, `test:edges`, `test:backgrounds` | 430s | 25m |
-| `record` | nothing — saves the verdict key once every `visual` shard passed; not in `verify`'s `needs` | 5s | 5m |
+| `record` | nothing — saves the verdict key once every `visual` shard passed; not in `verify`'s `needs` | 30s | 10m |
 | `site` | builds this package, then the applied site in `apps/site` against its `dist/`: docgen, lint and the published colour scanner at zero, a typecheck and the static Next.js export | 90s | 15m |
 | `samples` | calls `samples.yml`: packs this package, installs the tarball into `apps/samples`, then its lint, colour scanner at zero, typecheck, harness tests and static export; the compendium after them is evidence | ~180s | 25m |
 | `evidence` | nothing — writes the run's evidence manifest from what `unit`, `package` and `visual` uploaded; not in `verify`'s `needs` (see [`evidence-pipeline.md`](./evidence-pipeline.md#evidence-per-commit)) | 10s | 5m |
@@ -104,16 +104,19 @@ measurements rather than a guess:
   over five minutes, because nothing read those timings.
 - **The a11y suite's narrow viewport is scoped on pull requests.** `mobile` scans
   only components with a narrow-viewport case in `visual.spec.ts` (58 scans, not
-  233); every push to `main` runs the full matrix with `A11Y_FULL_MATRIX=1`, so the
-  claim that the rest agree with desktop is re-checked after every merge rather
-  than trusted. The evidence and the rule are in `scannedIn`, `tests/a11y.spec.ts`.
+  233). `regression.yml` scans the rest (`A11Y_NARROW=rest`, one runner) once the PR is
+  labelled `ready-to-merge`, and every push to `main` runs the full matrix (`all`), so the
+  claim that the rest agree with desktop is checked rather than trusted. The gate used to
+  run the whole of `ci.yml` a second time for those scans. The evidence and the rule are in `scannedIn`, `tests/a11y.spec.ts`.
 - **`visual` reuses a verdict its inputs already earned.** Its first step hashes
   every tracked file that can reach the job's result (`scripts/render-inputs.mjs`,
   default-deny; `--list` prints what it leaves out) and, on a pull request,
   looks that hash up as a cache key. A hit skips everything after checkout, which is
   the whole ~5 minutes, on every shard; a pass of every shard records one. `main` never looks up and always
   records, so it is both the source most PRs hit and the run where a wrong
-  exclusion would show. The key is inputs rather than `storybook-static/` because
+  exclusion would show. `record` saves from the same image `visual` looks up in,
+  because a cache is matched on its compression as well as its key and the bare
+  runner's differs; `check:governance` holds the two equal. The key is inputs rather than `storybook-static/` because
   the build is not reproducible: `react-docgen-typescript` reorders props between
   runs of one tree, moving 79 of 313 files.
   The path rules are the ones story selection judges a change by, and live in
@@ -219,8 +222,10 @@ it is part of the required `ci` check, and a required check that never runs leav
 The samples are documentation; a change anywhere in the package can break them, so they build on
 every change. One job, `build`, in the pinned image: lint, the colour scanner at zero, a typecheck,
 the harness tests and the static export fail it as any check would; the samples compendium after them
-is evidence (the summary edition on a pull request, both on `main`), uploaded as
-`evidence-samples-compendium-<sha>`, and fails nothing. `samples.yml` can also be dispatched on its
+is evidence, uploaded from `main` as `evidence-samples-compendium-<sha>`, and fails nothing. A pull
+request does not render it: `pr-evidence.yml`'s `samples` job compares these pages with the merge
+base's instead, when the PR is labelled `ready-to-merge` or on `/evidence`
+(`evidence-samples-review-<sha>`). `samples.yml` can also be dispatched on its
 own with a design-system ref and a `compare` ref. `samples-parity.yml` checks weekly that the latest
 release, built from git, packs byte for byte to the registry's tarball.
 

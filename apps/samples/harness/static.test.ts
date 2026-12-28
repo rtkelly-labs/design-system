@@ -17,6 +17,7 @@ writeFileSync(path.join(root, 'build-info.json'), '{"ok":true}');
 // 8139 is the block's spare port (AGENTS.md rule 8): the harness tests' own server.
 const PORT = 8139;
 let server: Server;
+const nodeEnv = process.env.NODE_ENV;
 before(async () => {
   server = await serveStatic(root, PORT);
 });
@@ -36,6 +37,10 @@ function get(urlPath: string): Promise<{ status: number; body: string; location?
     req.end();
   });
 }
+
+test('serving leaves NODE_ENV as it was: the next variant installs in this process', () => {
+  assert.equal(process.env.NODE_ENV, nodeEnv);
+});
 
 test('a directory path serves its index.html, query and all', async () => {
   assert.match((await get('/kanban/?level=sketch&embed=1')).body, /board/);

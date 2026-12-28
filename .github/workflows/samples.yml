@@ -15,8 +15,9 @@ name: Samples
 #     the static export are ordinary checks: red here means the samples, or the
 #     package as a consumer sees it, are broken.
 #   - the compendium is evidence, never a gate (rule 5): its step and its
-#     upload are `continue-on-error`. A PR carries the summary edition; `main`
-#     and a dispatch carry both editions.
+#     upload are `continue-on-error`. `main` and a dispatch carry both editions.
+#     A pull request renders none here: what it changes on these pages is the
+#     `samples` job in `pr-evidence.yml`, outside the required check.
 #
 # Required: ci.yml calls this as its `samples` job and `verify` (the `ci`
 # check) fails when it does. The examples are documentation, so they must build
@@ -63,8 +64,7 @@ on:
         default: both
 
 # No concurrency group of its own: when ci.yml calls it, ci.yml's group
-# governs, and a second group here would let `regression`'s full run cancel the
-# smoke run's samples job (or the reverse) — a required job cancelled.
+# governs, and a second group here could cancel a required job on its own.
 
 permissions:
   contents: read
@@ -74,13 +74,12 @@ env:
   # "Evidence per commit"): the PR head on a pull request, not the merge commit
   # GitHub tests; `github.sha` everywhere else.
   EVIDENCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-  # Pull requests are the ephemeral tier (14 days). Until the evidence archive
-  # (#512) publishes `main`'s parts as release assets, `main` keeps its own
-  # artifact for 30 days; when it lands, add this part to the archive's list and
-  # drop `main` to the archive's 7.
-  EVIDENCE_RETENTION: ${{ github.event_name == 'pull_request' && 14 || 30 }}
-  # Summary on a pull request; both editions on `main`; the input on dispatch.
-  EDITION: ${{ inputs.edition || (github.event_name == 'pull_request' && 'summary' || 'both') }}
+  # Until the evidence archive (#512) publishes this part of `main`'s as a release
+  # asset, `main` keeps its own artifact for 30 days; when it does, add it to the
+  # archive's list and drop this to the archive's 7.
+  EVIDENCE_RETENTION: 30
+  # Both editions, or the input on dispatch.
+  EDITION: ${{ inputs.edition || 'both' }}
 
 jobs:
   build:
@@ -100,15 +99,11 @@ jobs:
     # ~1m root install and package build, ~1m samples install and export,
     # ~1m summary capture; detail roughly doubles the capture. A compare run
     # builds two more worktrees.
-    # 25 for the checks and compendium, plus up to 18 for the visual review and its upload on a PR.
-    timeout-minutes: 45
+    timeout-minutes: 25
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          # The visual review builds the PR's merge base beside its head, so it needs the history.
-          fetch-depth: 0
 
       # The container is root over a runner-owned checkout: without this, git
       # refuses the workspace, and the packing script and build-info both ask it
@@ -155,14 +150,15 @@ jobs:
         working-directory: apps/samples
         run: pnpm build
 
-      # Evidence from here down: nothing below can fail the run.
+      # Evidence from here down: nothing below can fail the run, and a pull
+      # request runs none of it.
       # `continue-on-error` does not survive the job's own timeout: a capture
       # that stalls past `timeout-minutes` cancels the job, and a cancelled
       # `build` fails `ci` and the release train. So every evidence step has its
       # own budget, and the largest path (compared capture, stage, upload: 17m)
       # leaves the checks above, ~2m on a normal run, 8m of the job's 25.
       - name: Compendium
-        if: ${{ !inputs.compare }}
+        if: ${{ github.event_name != 'pull_request' && !inputs.compare }}
         continue-on-error: true
         timeout-minutes: 8
         working-directory: apps/samples
@@ -180,49 +176,8 @@ jobs:
 
       # One folder, one fixed layout (the staging rule in evidence-pipeline.md):
       # the compendium as written, plus what was installed and built.
-      # On a pull request: the merge base against the PR, each built from its own
-      # commit (samples and package both), every page measured by elements and
-      # pixels (harness/compendium/review.ts). Evidence only: nothing is gated, and
-      # a base that cannot be built leaves no review artifact, never a zero.
-      - name: Visual Review
-        if: ${{ github.event_name == 'pull_request' }}
-        id: review
-        continue-on-error: true
-        timeout-minutes: 15
-        working-directory: apps/samples
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: |
-          set -euo pipefail
-          # The checkout is GitHub's test merge, and its first parent is what the
-          # PR lands on. In a stack that is the PRs beneath merged into the trunk,
-          # where github.base_ref names only the trunk (it read main for a PR
-          # stacked on another).
-          if git rev-parse --verify --quiet HEAD^2 >/dev/null; then
-            base="$(git rev-parse HEAD^1)"
-          else
-            git fetch --no-tags origin "refs/heads/${BASE_REF}"
-            base="$(git merge-base HEAD FETCH_HEAD)"
-          fi
-          echo "base ${base}, head $(git rev-parse HEAD)"
-          pnpm compendium --edition review --variant "base=@${base}" --variant "head=@HEAD" \
-            --widths desktop,phone --weights default --out compendium-review
-
-      - name: Upload Visual Review
-        if: ${{ github.event_name == 'pull_request' && steps.review.outcome == 'success' }}
-        continue-on-error: true
-        timeout-minutes: 3
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: evidence-samples-review-${{ env.EVIDENCE_SHA }}
-          path: |
-            apps/samples/compendium-review/review.html
-            apps/samples/compendium-review/review
-          if-no-files-found: error
-          retention-days: ${{ env.EVIDENCE_RETENTION }}
-
       - name: Stage Evidence
-        if: success() || failure()
+        if: (success() || failure()) && github.event_name != 'pull_request'
         continue-on-error: true
         timeout-minutes: 2
         run: |
@@ -236,7 +191,7 @@ jobs:
           find "${stage}" -maxdepth 1 | sort
 
       - name: Upload Evidence
-        if: success() || failure()
+        if: (success() || failure()) && github.event_name != 'pull_request'
         continue-on-error: true
         timeout-minutes: 3
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
