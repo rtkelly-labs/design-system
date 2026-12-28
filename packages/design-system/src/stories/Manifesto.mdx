@@ -19,7 +19,7 @@ import * as Manifesto from './Manifesto.stories';
   `sb-unstyled` is Storybook's own opt-out: every selector its docs typography
   emits excludes that subtree. Without it the docs stylesheet and `prose-ladder`
   both style the same bare `h2`, and Storybook's near-black-on-white wins on a
-  midnight ground. Inside it, this system's own `Prose` scope does the
+  slate ground. Inside it, this system's own `Prose` scope does the
   typography — the page is set in the thing it documents.
 
   Every specimen reads `src/theme/levels.ts` at render time. Nothing is
@@ -56,7 +56,7 @@ has regressed to the mean and is wrong.
 ## Two themes, not a light-and-dark pair
 
 There are exactly two, and neither is derived from the other. The levels are deliberately not
-named `dark` and `light`: `midnight` names a ground, `sketch` names a surface and a way of
+named `dark` and `light`: `slate` names a ground, `sketch` names a surface and a way of
 drawing on it, and neither is a synonym for its polarity. That keeps polarity a real declared
 property rather than something collapsed into the level name — which is what keeps a third level
 cheap to add.
@@ -195,7 +195,7 @@ frame still and let their elapsed time do the moving. And an offset that sits be
 under becomes **motion that moves the mark, never the layout**.
 
 The two Levels keep one clock. The box, the steps and the period belong to the Medium; only how
-a step is drawn belongs to the Level. On `midnight` the quadrant's quarter is a lit cell, and on
+a step is drawn belongs to the Level. On `slate` the quadrant's quarter is a lit cell, and on
 `sketch` it is hatched in pen over the square's construction line. Reduced motion slows an
 indicator to a third of its speed and never stops it, because a stopped spinner reads as a hung
 page.
@@ -271,7 +271,7 @@ adjectives. A control says exactly what happens: `PUBLISH`, then `PUBLISHED`.
 Two stylesheets and one provider. `styles.css` is the opinionated whole — tokens, the web
 fonts and the global resets; `theme.css` alone is the tokens and nothing else, for a consumer
 bringing its own. The inline init script matters more than it looks: it runs before first
-paint, so a reader who chose `sketch` never sees `midnight` flash and correct itself.
+paint, so a reader who chose `sketch` never sees `slate` flash and correct itself.
 
 <Specimen
   label="getting the system into a project"

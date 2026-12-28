@@ -10,7 +10,7 @@ The Level system's rules. Vocabulary is in [`CONTEXT.md`](../CONTEXT.md); the Gr
 
 - **Zero Border-Radius**: `0px` globally enforced.
 - **Hard Offset Shadows**: `shadow-hard-*` utilities (2px, 4px, 6px offset, no blur).
-- **Two Themes**: `midnight` and `sketch`, selected by a `data-theme` attribute. Independently authored, neither derived from the other — see Theme Ladder below.
+- **Two Themes**: `slate` and `sketch`, selected by a `data-theme` attribute. Independently authored, neither derived from the other — see Theme Ladder below.
 - **Display Typography**: Headings render in Barlow, bold.
 - **Semantic Roles Over Hues**: Components address roles, never colours. See below.
 - **Styling Lives in TSX**: Tailwind utilities on the element. CSS files declare variables and nothing else. See below.
@@ -24,7 +24,7 @@ Storybook toolbar, the walkthrough matrix, and the contrast gate.
 
 | Level | Polarity | Ground | For |
 |---|---|---|---|
-| `midnight` | dark | `#1e2428` | Coloured chalk on slate — the dark half of the pair |
+| `slate` | dark | `#1e2428` | Coloured chalk on slate — the dark half of the pair |
 | `sketch` | light | `#f5f3ec` | Warm paper and pen ink |
 
 The ladder ran to four rungs — `midnight`, `dim`, `bright`, `white` — until `0.5.0`. The
@@ -54,10 +54,10 @@ Four rules follow from that, and they are what keep hand-authored levels maintai
    the opposite of what the collapse is usually assumed to do. `LEVELS[x].polarity` drives
    `color-scheme`, the `dark:`/`light:` variants, and the `prefers-color-scheme` mapping in
    `SYSTEM_LEVEL`. That survives because **neither level is named for its polarity**:
-   `midnight` names a ground, `sketch` names a surface. Had they been called `dark` and
+   `slate` names a ground, `sketch` names a surface. Had they been called `dark` and
    `light`, `SYSTEM_LEVEL` would have degenerated to an identity map and
    `Record<Polarity, T>` would have become `Record<ThemeLevel, T>`. `dark:` now means
-   `midnight` and `light:` means `sketch`, and both remain for non-colour utilities.
+   `slate` and `light:` means `sketch`, and both remain for non-colour utilities.
 4. **Every level colour is a literal.** No `color-mix` derivation, because percentages tuned
    against near-black do not hold at the light end — and because literals make
    `pnpm check:contrast` able to audit all 386 pairs without a browser — including every
@@ -66,7 +66,7 @@ Four rules follow from that, and they are what keep hand-authored levels maintai
 
 Selection is `data-theme="<level>"` on the root (the level class is mirrored for consumers
 whose own CSS selects on it). `<ThemeProvider scoped>` themes a subtree instead — a `sketch`
-panel inside a `midnight` page resolves correctly at any depth. For SSR, render
+panel inside a `slate` page resolves correctly at any depth. For SSR, render
 `getThemeInitScript()` in an inline `<script>` in `<head>`: it sets the attribute before
 first paint, which React cannot do without either a flash or a hydration mismatch.
 
@@ -123,7 +123,7 @@ The surfaces exist to *layer* — a strip behind its tabs, a panel over a page �
 so they are deliberately close in lightness: `surface.raised` against
 `surface.base` is under 1.1:1 on both levels, and on `sketch` it is 1.11:1. A
 widget that marks its chosen tab `bg-surface-base` among `bg-surface-raised`
-siblings therefore reads on `midnight`, where the reviewer usually is, and is
+siblings therefore reads on `slate`, where the reviewer usually is, and is
 invisible on the light rungs. That is exactly how it shipped once, in the blog.
 
 `pnpm check:contrast` now carries the rule as arithmetic
