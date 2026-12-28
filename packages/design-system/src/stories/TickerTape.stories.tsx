@@ -12,10 +12,10 @@ export default meta;
 type Story = StoryObj<typeof TickerTape>;
 
 const items = [
-  'Raft cluster is online',
-  'Event log sustained 1.2M operations a second',
-  'Source generator v0.8.0 was promoted',
-  'Design system tokens are verified',
+  'Raft cluster online',
+  'Event log steady at 1.2M writes a second',
+  'Source generator 0.8.0 released',
+  'Design tokens verified',
 ];
 
 const endAddon = <TelemetryGauge state="cruise" stateLabel="CPU" value={52} metricLabel="52%" className="border-none" />;
