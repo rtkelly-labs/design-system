@@ -33,7 +33,7 @@ const fileDrop = recipe({
 });
 
 export interface FileDropProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'accept' | 'className' | 'multiple' | 'type' | 'value' | 'defaultValue' | 'name' | 'onChange'>,
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'accept' | 'className' | 'multiple' | 'type' | 'value' | 'defaultValue' | 'name' | 'onChange' | 'required'>,
     Omit<FieldProps, 'accent'>,
     FileRules {
   /** Called with the files that were taken, and with the ones that were not and why. Either list can be empty. */
@@ -59,6 +59,9 @@ function because({ file, reason }: RefusedFile, maxBytes?: number): string {
  * shows it while it waits, is sent or fails. A drop is held to `accept` just as
  * the picker is, and a file that was not taken is named under the area with the
  * reason, until files are given again or you pass an `error` of your own.
+ *
+ * The browser's own validation cannot see what you hold, so there is no
+ * `required`: pass an `error` when a form is sent without files.
  *
  * To let files be dropped on something larger, such as a whole page, put
  * `useFileDrop` on that as well.
@@ -97,7 +100,11 @@ export const FileDrop = forwardRef<HTMLInputElement, FileDropProps>(function Fil
           data-over={over || undefined}
           className={styles.input({ class: className })}
           {...mergeProps<'input'>(dropProps, props)}
-          render={<input type="file" accept={accept} multiple={multiple} disabled={disabled} onChange={choose} />}
+          type="file"
+          accept={accept}
+          multiple={multiple}
+          disabled={disabled}
+          onChange={choose}
         />
         <div aria-hidden className={styles.words()}>
           <Upload className={styles.icon()} />

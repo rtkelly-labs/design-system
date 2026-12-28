@@ -3,7 +3,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Button, ButtonGroup, Switch, useOptionalToast } from '@rtkelly-labs/design-system';
-import { copied as tellDesktop } from '../../samples/useDesktop';
 
 /**
  * Pieces the settings examples share. None of these exist in the package; each
@@ -118,7 +117,6 @@ export function CopyButton({ value, label, secret = false }: { value: string; la
     try {
       await navigator.clipboard.writeText(value);
       setCopied(true);
-      if (!secret) tellDesktop(value);
       toast?.show({ intent: 'success', title: 'Copied to clipboard', timeout: 2500 });
       if (timer.current !== null) clearTimeout(timer.current);
       timer.current = setTimeout(() => setCopied(false), 1800);
@@ -127,7 +125,7 @@ export function CopyButton({ value, label, secret = false }: { value: string; la
     }
   }
   return (
-    <Button type="button" size="xs" onClick={copy} aria-label={`Copy ${label}`}>
+    <Button type="button" size="xs" data-private={secret || undefined} onClick={copy} aria-label={`Copy ${label}`}>
       {copied ? 'Copied' : 'Copy'}
     </Button>
   );

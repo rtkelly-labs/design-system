@@ -30,8 +30,8 @@ import type { Copy } from './copies';
 import { Overview } from './Overview';
 import { reduceNotifications } from './notifications';
 import { Start } from './Start';
-import { NOWHERE, lastIn, name, recent, step, visit } from './trail';
-import type { Place } from './trail';
+import { NOWHERE, lastIn, leave, name, recent, refuse, step, visit } from './trail';
+import type { Place, Trail } from './trail';
 import { reduceTray, waiting } from './tray';
 import { WALLPAPERS, Wallpaper, readWallpaper } from './Wallpaper';
 import type { WallpaperName } from './Wallpaper';
@@ -75,7 +75,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
   const front = frontWindow(windows);
   const [trail, setTrail] = useState(NOWHERE);
   /** What each app was asked to show last, as an object of its own each time, since the same thing can be asked for twice. */
-  const [asked, setAsked] = useState<Readonly<Record<string, Asked>>>({});
+  const [asked, setAsked] = useState<Readonly<Record<string, Asked | undefined>>>({});
   const [tray, changeTray] = useReducer(reduceTray, []);
   const [copies, setCopies] = useState<readonly Copy[]>([]);
   /** The half of the clipboard that is open. */
@@ -94,10 +94,10 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
       setSpread(null);
       send({ type: 'open', id });
       // The app is not loaded again, so it keeps its filters and its drafts.
-      if (item) setAsked((all) => ({ ...all, [id]: { item } }));
+      if (item) setAsked((all) => ({ ...all, [id]: { item, before: trail } }));
     });
     focus(titleId(id));
-  }, [send]);
+  }, [send, trail]);
   const open = useCallback((id: string, item?: string) => {
     show(id, item);
     setTrail((now) => visit(now, item ? { app: id, item } : lastIn(now, id)));
@@ -122,7 +122,13 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
   };
   const close = (id: string) => {
     const next = frontWindow(windows.filter((w) => w.id !== id));
-    flushSync(() => send({ type: 'close', id }));
+    flushSync(() => {
+      send({ type: 'close', id });
+      // Opened again it is a new page, which has not been asked for anything.
+      setAsked((all) => ({ ...all, [id]: undefined }));
+      setTakes((all) => ({ ...all, [id]: null }));
+      setTrail((now) => leave(now, id));
+    });
     focus(next ? titleId(next.id) : iconId(id));
   };
   const hang = (name: WallpaperName) => {
@@ -268,6 +274,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
                       onTakes={(to) => setTakes((all) => ({ ...all, [w.id]: to }))}
                       onSaid={(said) => notify({ ...said, type: 'add', app: w.id, at: CLOCK })}
                       onOpen={open}
+                      onRefused={(before) => setTrail(refuse(before, w.id))}
                       onPlace={(place, answer) => setTrail((now) => (answer ? name(now, place) : visit(now, place)))}
                     />
                   </Window>
@@ -349,6 +356,8 @@ const fromAddress = () => readOpen(new URLSearchParams(location.search).get('ope
 
 interface Asked {
   item: string;
+  /** Where everything was then, to go back to if the app will not. */
+  before: Trail;
 }
 
 interface AppProps {
@@ -360,12 +369,13 @@ interface AppProps {
   onTakes: (to: Takes | null) => void;
   onSaid: (said: Extract<FromApp, { type: 'notify' }>) => void;
   onOpen: (id: string, item?: string) => void;
+  onRefused: (before: Trail) => void;
   /** What the app has gone to, and whether that is only what it was asked for. */
   onPlace: (place: Place, answer: boolean) => void;
 }
 
 /** One app, on its own. */
-function App({ app, asked, onCopied, onFiles, onTakes, onSaid, onOpen, onPlace }: AppProps) {
+function App({ app, asked, onCopied, onFiles, onTakes, onSaid, onOpen, onRefused, onPlace }: AppProps) {
   const frame = useRef<HTMLIFrameElement>(null);
   const started = useRef(false);
   const { level } = useTheme();
@@ -403,6 +413,12 @@ function App({ app, asked, onCopied, onFiles, onTakes, onSaid, onOpen, onPlace }
         return onTakes(message.into === null ? null : { into: message.into, give: (files) => post(frame.current!.contentWindow!, new URL(src).origin, { type: 'files', files }) });
       case 'files':
         return onFiles(message.files);
+      case 'refused': {
+        const last = awaited.current;
+        if (last?.item !== message.item) return;
+        awaited.current = undefined;
+        return onRefused(last.before);
+      }
       case 'at': {
         const { item, title } = message;
         const answer = awaited.current?.item === item;

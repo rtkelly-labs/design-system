@@ -19,7 +19,6 @@ import {
   useCopyToClipboard,
   useTheme,
 } from '@rtkelly-labs/design-system';
-import { copied as tellDesktop } from '../../samples/useDesktop';
 import { GROUNDS, START, closeness, matches, reads } from './match';
 
 /** Which token a colour is, and where it can be read. For a colour from a screenshot, an old stylesheet or anywhere on the screen. */
@@ -33,9 +32,9 @@ export default function Colours() {
 
   const { copied, failed, copy } = useCopyToClipboard();
   const [asked, setAsked] = useState('');
-  const write = async (utility: string) => {
+  const write = (utility: string) => {
     setAsked(utility);
-    if (await copy(utility)) tellDesktop(utility);
+    void copy(utility);
   };
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-8 p-6">

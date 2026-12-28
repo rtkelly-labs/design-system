@@ -39,7 +39,7 @@ import {
   Toolbar,
   useToast,
 } from '@rtkelly-labs/design-system';
-import { shown } from '../../samples/useDesktop';
+import { refused, shown } from '../../samples/useDesktop';
 import { useLinkedItem } from '../../samples/useLinkedItem';
 import {
   ASSIGNEES,
@@ -345,6 +345,7 @@ export default function KanbanBoard() {
       const saved = draftOf(draft.id, draft.column);
       if ((Object.keys(saved) as (keyof Draft)[]).some((key) => saved[key] !== draft[key])) {
         toast.show({ title: `${id} not opened`, description: 'Save or cancel the card that is open first.', intent: 'warning' });
+        refused(id);
         return;
       }
     }

@@ -52,7 +52,7 @@ export function useDesktop(): void {
       joined.leave,
       listenForToasts(document, (said) => joined.tell({ type: 'notify', ...said })),
       listenForLinks(document, () => apps, (href) => joined.tell({ type: 'open', href })),
-      listenForCopies(document, copied),
+      listenForCopies(document, (text) => joined.tell({ type: 'copied', text })),
       listenForFiles(document, (files) => joined.tell({ type: 'files', files })),
     ];
     return () => {
@@ -95,9 +95,9 @@ export function useTakesFiles(into: string | null, onFiles: (files: File[]) => v
   }, [into]);
 }
 
-/** Tells the desktop what a button has copied. Do not call it for a secret: the desktop keeps what it is told. */
-export function copied(text: string): void {
-  desktop?.tell({ type: 'copied', text });
+/** Tells the desktop that this sample is staying where it is, though it was asked for `item`. */
+export function refused(item: string): void {
+  desktop?.tell({ type: 'refused', item });
 }
 
 /** Tells the desktop what somebody has opened in a sample, so that it can lead back there. Nothing, in a page of its own. */
