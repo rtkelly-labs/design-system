@@ -13,7 +13,7 @@ const STEPS = [
   { title: 'Use', file: 'app/page.tsx', language: 'tsx', code: '<Button variant="primary">Save changes</Button>' },
 ] as const;
 
-const WHOLE = ['inbox', 'kanban', 'calendar', 'editor', 'observability', 'one-day'];
+const WHOLE = ['inbox', 'kanban', 'calendar', 'editor', 'observability', 'spiral'];
 
 /** One side of the cube, opened out: the face it came from, then what is behind it. */
 function Side({ side, title, children }: { side: number; title: string; children: ReactNode }) {

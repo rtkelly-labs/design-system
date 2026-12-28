@@ -470,20 +470,22 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     ],
   },
   {
-    slug: 'one-day',
+    slug: 'spiral',
     paths: [
       {
         id: 'default',
-        label: 'The rings',
-        description: 'Nine rings that run off the page, with a short and a long hand cut out.',
+        label: 'The spiral',
+        description: 'Three arms that run off the page, with a short and a long hand cut out.',
         kind: 'default',
       },
       {
-        id: 'talks',
-        label: 'The talks',
-        description: 'Nine talks, each with its own ring and hand.',
+        id: 'ways',
+        label: 'The ways in',
+        description: 'Three links under the picture, each in the colour of one arm.',
         kind: 'view',
-        drive: async (page) => scrollToHeading(page, 'Start with the empty page'),
+        drive: async (page) => {
+          await page.getByRole('navigation', { name: 'Ways in' }).evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
+        },
       },
     ],
   },

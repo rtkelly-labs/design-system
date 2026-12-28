@@ -138,10 +138,10 @@ export const SAMPLES: readonly SampleDef[] = [
     source: 'local',
   },
   {
-    slug: 'one-day',
+    slug: 'spiral',
     group: 'pages',
-    title: 'Event page',
-    lede: 'A one day conference led by a wheel of nine rings, one for each talk, with two hands cut out. The long one comes round to the pointer.',
+    title: 'Front page with a spiral',
+    lede: 'The three accents wound into one large spiral, with two clock hands cut out of it. The long hand comes round to the pointer.',
     source: 'local',
   },
   {
