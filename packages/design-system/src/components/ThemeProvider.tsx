@@ -52,7 +52,7 @@ export interface ThemeProviderProps {
    * Theme a subtree instead of the document.
    *
    * The token layer resolves by ordinary CSS inheritance, so a `bright` panel
-   * inside a `midnight` page works at any depth — this is the React API for it.
+   * inside a `slate` page works at any depth — this is the React API for it.
    * A scoped provider never touches `documentElement` and never persists.
    */
   scoped?: boolean;

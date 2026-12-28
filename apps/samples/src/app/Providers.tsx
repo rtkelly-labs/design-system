@@ -12,7 +12,7 @@ export function Providers({ children }: { children: ReactNode }) {
   // A page whose address says which level to draw keeps it, whatever is picked in another tab.
   const persist = !useSyncExternalStore(never, pinned, () => false);
   return (
-    <ThemeProvider defaultLevel="midnight" persist={persist}>
+    <ThemeProvider defaultLevel="slate" persist={persist}>
       <ToastProvider>{children}</ToastProvider>
     </ThemeProvider>
   );
