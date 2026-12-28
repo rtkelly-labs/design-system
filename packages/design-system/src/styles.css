@@ -78,11 +78,13 @@
 
 /* Every symbol a story renders, drawn by a font this package ships.
  *
- * None of the text faces above carry arrows, box drawing, blocks, geometric
- * shapes, dingbats or `⌘`; their latin cuts leave them out and Nerd Fonts' symbol
- * set covers none of U+2500-259F. So `→`, `✓`, `⌘` and every ASCII-art rule
- * were drawn by whatever the machine had installed — Courier New on one runner,
- * nothing at all for `⌘` there, a different font in the Playwright image. The
+ * Barlow carries no arrows, box drawing, blocks, geometric shapes, dingbats or
+ * `⌘`, and Nerd Fonts' symbol set covers none of U+2500-259F. JetBrains Mono's
+ * `extra` cut has most of them, so on screen the mono face draws its own; a
+ * report embeds the latin cuts only and uses this face. Without it `→`, `✓`, `⌘`
+ * and every ASCII-art rule were drawn by whatever the machine had installed —
+ * Courier New on one runner, nothing at all for `⌘` there, a different font in
+ * the Playwright image. The
  * visual suite could not tell a regression from a different operating system.
  *
  * A 21 KB subset of JetBrains Mono (OFL-1.1, `fonts/DSSymbols-OFL.txt`), cut to

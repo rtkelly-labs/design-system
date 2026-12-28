@@ -62,6 +62,6 @@ Shrink to the minimal failing width and string. Record counterexamples as fixed 
 2. Wrapped-text checks: line count change between widths for labels that should stay on one line
    (catches the wrapped bracket in MetadataGrid, which no overflow rule sees).
 3. Text sequence checks for duplicated adjacent words (Gantt "May May 4" is content, not geometry).
-4. Fix the font fallback findings (box-drawing and arrow glyphs drawn in JetBrains Mono, section sign in
-   Georgia) or add a fallback face to the allowed set on purpose.
+4. A glyph-level font check. The font rule works by family, and DS Symbols is cut from JetBrains Mono and
+   carries its name, so the rule cannot tell which of the two drew a character.
 5. The property layer above, starting with Card, MetadataGrid, TrackCard and Pagination.

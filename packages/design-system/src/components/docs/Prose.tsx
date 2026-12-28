@@ -59,9 +59,9 @@ const prose = recipe({
         // no colour of its own. Only code outside a `pre`: a code block sets its own size and ground.
         // Inside a hovered link the tint would sit under inverse text, so it goes. High contrast has
         // no tints, so there it is outlined.
-        'prose-code:[:not(pre)>&]:bg-surface-sunken prose-code:[:not(pre)>&]:text-[0.9em] prose-code:[:not(pre)>&]:font-medium',
-        'prose-code:[:not(pre)>&]:px-[0.3em] prose-code:[:not(pre)>&]:py-[0.1em] [&_a:hover_code]:bg-transparent',
-        'high-contrast:prose-code:[:not(pre)>&]:outline-1 high-contrast:prose-code:[:not(pre)>&]:outline-edge-subtle',
+        'prose-code:[&:not(pre_*)]:bg-surface-sunken prose-code:[&:not(pre_*)]:text-[0.9em] prose-code:[&:not(pre_*)]:font-medium',
+        'prose-code:[&:not(pre_*)]:px-[0.3em] prose-code:[&:not(pre_*)]:py-[0.1em] [&_a:hover_code]:bg-transparent',
+        'high-contrast:prose-code:[&:not(pre_*)]:outline-1 high-contrast:prose-code:[&:not(pre_*)]:outline-edge-subtle',
         'prose-code:before:content-none prose-code:after:content-none',
 
         'prose-blockquote:border-l-4 prose-blockquote:bg-surface-raised prose-blockquote:px-5 prose-blockquote:py-3 [&_blockquote>:first-child]:mt-0 [&_blockquote>:last-child]:mb-0',

@@ -382,11 +382,12 @@ what the text face lacks.
 Fallback chains are load-bearing: when the web font has not loaded, the next entry decides the
 metrics, and a different fallback reflows the page.
 
-**The text faces are latin-only, and no symbol reaches the operating system.** The latin
-cuts of the text faces have no box drawing and Nerd Fonts' symbol set has none either, so every ASCII-art rule, `✓` and `⌘`
-used to be drawn by whatever font the machine had — Courier New on the CI runner, no glyph at all
-for `⌘` there. DS Symbols draws them now, cut from JetBrains Mono at the same 600/1000 advance, so box
-drawing keeps the mono column width and matches the letters beside it. `pnpm check:fonts` fails when a character rendered in `src/`
+**No symbol reaches the operating system.** Barlow has no box drawing and Nerd Fonts' symbol set has
+none either, so every ASCII-art rule, `✓` and `⌘` used to be drawn by whatever font the machine had —
+Courier New on the CI runner, no glyph at all for `⌘` there. DS Symbols draws them now, cut from
+JetBrains Mono at the same 600/1000 advance, so box drawing keeps the mono column width. In the mono
+stack JetBrains Mono draws the ones it has itself, and DS Symbols the rest; a report embeds only the
+latin cuts, so there DS Symbols draws all but `↑` and `↓`. `pnpm check:fonts` fails when a character rendered in `src/`
 has no shipped glyph in any of the three stacks, and when a component writes a font stack of its
 own instead of using one of the three, since that skips the symbol faces entirely. `--list` prints
 the census.
