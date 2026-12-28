@@ -22,7 +22,7 @@ const meta: Meta<typeof ReviewReportPage> = {
 export default meta;
 type Story = StoryObj<typeof ReviewReportPage>;
 
-/** The sample comparison on `midnight`: a Delta with no policy applied, so the verdict is `none`. */
+/** The sample comparison on `slate`: a Delta with no policy applied, so the verdict is `none`. */
 export const Default: Story = {};
 
 /** The same comparison after a policy ran and failed two complexity budgets. */

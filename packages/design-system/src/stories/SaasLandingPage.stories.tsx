@@ -16,10 +16,10 @@ const meta: Meta<typeof SaasLandingPage> = {
 export default meta;
 type Story = StoryObj<typeof SaasLandingPage>;
 
-/** `SaasLandingPage` whole, pinned to `midnight` — its defaults, composed from the marketing sections. */
+/** `SaasLandingPage` whole, pinned to `slate` — its defaults, composed from the marketing sections. */
 export const DarkMode: Story = {
   render: () => (
-    <ThemeProvider defaultLevel="midnight" persist={false} followSystem={false}>
+    <ThemeProvider defaultLevel="slate" persist={false} followSystem={false}>
       <div className="bg-surface-base min-h-screen text-content-primary">
         <SaasLandingPage />
       </div>
