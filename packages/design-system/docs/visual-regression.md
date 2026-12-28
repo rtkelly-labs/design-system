@@ -18,7 +18,7 @@ short version.
 | **Question** | what does this PR change visually? | do baseline-free visual claims hold? | what does it look like? | is anything unwatched? |
 | **Asserts** | **nothing** — a before/after report | yes — renders compared within one run (application shapes), and each case's non-image claims | **nothing** | yes — component enrolment |
 | **Scope** | the `CASES`, `MOBILE_CASES` and `INTERACTIONS` tables | the shape checks; the cases that assert bounds, layers, focus or paint order | every story × every level | every component in the index |
-| **Gate** | none: a sticky PR comment with before/after/diff | part of the required `visual` job | artifact on every PR | required check |
+| **Gate** | none: a sticky PR comment with before/after/diff | part of the required `visual` job | artifact on every `main` commit, and on a PR labelled `walkthrough` | required check |
 
 The tables in `tests/visual.spec.ts` are the **asserted stories**: the a11y suite, the edge
 hierarchy and story selection all enrol from them, and PR evidence renders them. Their screenshots
