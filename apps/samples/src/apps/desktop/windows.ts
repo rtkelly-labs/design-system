@@ -155,12 +155,15 @@ export function readOpen(value: string | null, known: readonly string[]): readon
   }, []);
 }
 
-const toRect = ([x, y, width, height]: number[]): Rect => ({
-  x: x!,
-  y: Math.max(0, y!),
-  width: Math.max(MIN_WIDTH, width!),
-  height: Math.max(MIN_HEIGHT, height!),
-});
+/**
+ * A place from a link, with its title bar in reach. Not held to the smallest
+ * size a window can be dragged to, because many tiled are smaller. The right
+ * and the bottom depend on the desktop, so the window holds those as it draws.
+ */
+function toRect([x, y, w, h]: number[]): Rect {
+  const width = Math.max(REACH.x, w!);
+  return { x: Math.max(REACH.x - width, x!), y: Math.max(0, y!), width, height: Math.max(REACH.y, h!) };
+}
 
 export function openAll(ids: readonly string[]): readonly DesktopWindow[] {
   return ids.reduce<readonly DesktopWindow[]>((windows, id) => reduceWindows(windows, { type: 'open', id }), []);

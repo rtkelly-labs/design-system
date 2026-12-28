@@ -81,5 +81,16 @@ test('a link brings back what was open, where it was and how it was shown', () =
 test('a link with a place that makes no sense opens the window anyway', () => {
   const [opened] = openAll(['a']);
   for (const link of ['a_', 'a_1_2', 'a_x_y_z_w', 'a_1e9_0_1_1', 'a_NaN_0_0_0']) assert.deepEqual(readOpen(link, ['a']), [opened], link);
-  assert.deepEqual(readOpen('a_0_-50_1_1', ['a'])![0]!.rect, { x: 0, y: 0, width: 360, height: 240 });
+  assert.deepEqual(readOpen('a_0_-50_1_1', ['a'])![0]!.rect, { x: 0, y: 0, width: 96, height: 40 });
+  assert.deepEqual(readOpen('a_-99999_24_840_560', ['a'])![0]!.rect, { x: -744, y: 24, width: 840, height: 560 });
+});
+
+test('a link to many tiles keeps them as small as they were', () => {
+  const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'];
+  const tiled = reduceWindows(openAll(ids), { type: 'tile', area: { width: 1024, height: 600 } });
+  const back = readOpen(writeOpen(tiled), ids)!;
+  assert.deepEqual(back.map((w) => w.rect), tiled.map((w) => ({
+    x: Math.round(w.rect.x), y: Math.round(w.rect.y), width: Math.round(w.rect.width), height: Math.round(w.rect.height),
+  })));
+  assert.ok(back[0]!.rect.width < 360 && back[0]!.rect.height < 240);
 });
