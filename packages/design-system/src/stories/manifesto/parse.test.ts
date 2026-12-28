@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { inlineParts, parseManifesto } from './parse';
 import { SPECIMENS } from './specimens';
 
-const design = readFileSync('DESIGN.md', 'utf8');
+const design = readFileSync('../../DESIGN.md', 'utf8');
 
 describe('the manifesto', () => {
   it('has a specimen for every belief in DESIGN.md §1, and no others', () => {

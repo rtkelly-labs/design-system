@@ -7,7 +7,7 @@ technical publications (`ryankelly.dev`), terminal interfaces, and agent-generat
 This file is the portable form of the brand. It is written for an autonomous coding agent or engineer arriving
 with no context and asked to make something that looks like the rest of it. Everything here is
 generated from or verified against `src/theme/levels.ts`, which is the only place a colour
-originates — see [`docs/adr/0002`](./docs/adr/0002-one-source-many-emitted-surfaces.md).
+originates — see [`docs/adr/0002`](./packages/design-system/docs/adr/0002-one-source-many-emitted-surfaces.md).
 
 **This is the only place a design rule is written.** Everything else points here:
 
@@ -15,13 +15,15 @@ originates — see [`docs/adr/0002`](./docs/adr/0002-one-source-many-emitted-sur
 |---|---|
 | Storybook's landing page, the manifesto PDF, the docs site's overview | print §1, from this file |
 | the tour (Storybook, and the front of the compendium) and the compendium's plates | show what the system looks like |
-| [`docs/adr/`](./docs/adr/) | records how it is built, never how it should look |
+| [`docs/adr/`](./packages/design-system/docs/adr/) | records how it is built, never how it should look |
 | the `design-taste` skill | how to judge a screen against these rules |
 | the `check:*` scripts | hold the rules that can be measured |
 
 A rule found anywhere else is a mistake: move it here and leave a link.
 
-Machine-readable form: [`tokens/palette.<level>.tokens.json`](./tokens), Design Tokens Format
+Paths in this file, such as `src/theme/levels.ts`, are inside [`packages/design-system/`](./packages/design-system).
+
+Machine-readable form: [`tokens/palette.<level>.tokens.json`](./packages/design-system/tokens), Design Tokens Format
 Module 2025.10, installable as `@rtkelly-labs/design-system/tokens/midnight.tokens.json`.
 
 ---
@@ -67,7 +69,7 @@ drifts toward any of those is wrong.
 ## 2. Two themes, not a light-and-dark pair
 
 There are exactly two, and **neither is derived from the other** — see
-[`docs/adr/0003`](./docs/adr/0003-two-levels-independently-authored.md).
+[`docs/adr/0003`](./packages/design-system/docs/adr/0003-two-levels-independently-authored.md).
 
 | Level | `data-theme` | Character |
 |---|---|---|
@@ -92,12 +94,12 @@ chalk. On `sketch` an ink pen draws the edge that matters, a hard pencil draws c
 hairlines, and a shape is filled by hatching: a solid block of colour on paper reads as the slate
 drawing with the lights turned up. Lines are ruled on both, never wobbly. A component may change how
 it fills or inks a shape from one Level to the other, and never its size, its timing or its
-behaviour ([`docs/adr/0007`](./docs/adr/0007-drawing-varies-by-level.md) has the mechanism).
+behaviour ([`docs/adr/0007`](./packages/design-system/docs/adr/0007-drawing-varies-by-level.md) has the mechanism).
 
 ## 3. Colour is addressed by job, never by appearance
 
 The single most important rule. A component says `bg-surface-raised` or `text-intent-danger`.
-It never says `cyan`. See [`docs/adr/0001`](./docs/adr/0001-hues-declared-below-roles.md).
+It never says `cyan`. See [`docs/adr/0001`](./packages/design-system/docs/adr/0001-hues-declared-below-roles.md).
 
 There are two vocabularies and they point one way:
 
@@ -274,7 +276,7 @@ Three things may be strong, each by explicit opt-in:
 
 Controls that share a line share a height and a centre line. There is one control-height scale,
 and every inline control takes a step of it — see
-[`docs/adr/0011`](./docs/adr/0011-one-control-height-scale.md).
+[`docs/adr/0011`](./packages/design-system/docs/adr/0011-one-control-height-scale.md).
 
 | Step | Height | Type | Inset | Icon square |
 |---|---|---|---|---|
@@ -298,7 +300,7 @@ and every inline control takes a step of it — see
 - `md` is 40px, under WCAG 2.5.5's 44px. A surface a finger uses takes `lg` or `icon-lg`.
 
 **The container owns the row, not the controls in it** — see
-[`docs/adr/0012`](./docs/adr/0012-the-container-owns-composition.md). Declare the step once, on
+[`docs/adr/0012`](./packages/design-system/docs/adr/0012-the-container-owns-composition.md). Declare the step once, on
 the row, and tell no control its size; a control's `size` is an override.
 
 | Primitive | Owns | Reach for it for |
@@ -404,7 +406,7 @@ do not collide with the colour ones: `--ds-text-primary` is an ink, `--ds-type-b
 
 `video` is **not** the web scaled — its type steps are its own, and its motion is measured in
 whole frames because a fractional frame lands a render mid-transition. See
-[`docs/adr/0004`](./docs/adr/0004-two-axes-level-and-medium.md).
+[`docs/adr/0004`](./packages/design-system/docs/adr/0004-two-axes-level-and-medium.md).
 
 **The contrast floor is Medium-keyed too**, which is the part most easily got wrong: colour
 values do not vary by Medium, but the floors they must clear do. `pnpm check:contrast` defaults
@@ -424,7 +426,7 @@ one reads as wrong in exactly the way a rounded corner does.
 | Edges are drawn, not implied | **The moving part is a drawn mark**: a filled cell, an inked side, a hatched quarter. Never a gradient sweep, a shimmer or a cross-fade. |
 | Emphasis is a budget | **Motion is a budget: one live mark per region.** A group header, a working line, a pending button. Rows in it hold their first frame still, and their elapsed time is what moves. |
 | Offsets sit beside, not under | **Motion moves the mark, never the layout.** An animated mark has a fixed box, and nothing beside it shifts by a pixel. |
-| Two themes, each drawn on its own | **One clock, two drawings.** The box, the steps and the period belong to the Medium and are the same on both Levels. Only how a step is drawn belongs to the Level ([`docs/adr/0007`](./docs/adr/0007-drawing-varies-by-level.md)). |
+| Two themes, each drawn on its own | **One clock, two drawings.** The box, the steps and the period belong to the Medium and are the same on both Levels. Only how a step is drawn belongs to the Level ([`docs/adr/0007`](./packages/design-system/docs/adr/0007-drawing-varies-by-level.md)). |
 | Contrast is arithmetic | **Time is declared.** A period is a whole multiple of the Medium's `considered`, and a component takes `now` as a prop rather than reading the clock, so a story, a snapshot or a video frame is a function of its inputs. |
 
 **The quadrant is the reference mark.** A square in `border.subtle` with one quarter drawn in

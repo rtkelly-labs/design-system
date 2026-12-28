@@ -23,7 +23,7 @@ There is no word for that axis, which is why #49 has nowhere to land: it asks fo
 type, motion and z-index tokens and then has to guess whether they are fields on
 `LevelDefinition` or a flat sibling record. Both answers are wrong, and the reason is that
 they are answers about one axis to a question about two. § 7 of
-[`DESIGN.md`](../../DESIGN.md) states the gap in the terms a consumer meets it in — "there is
+[`DESIGN.md`](../../../../DESIGN.md) states the gap in the terms a consumer meets it in — "there is
 no type scale, spacing scale, motion or z-index in the token layer yet … a 1080p video frame
 and a 16px page disagree about the scale" — and that is the sentence this ADR gives a shape
 to.
