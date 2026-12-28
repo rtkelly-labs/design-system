@@ -18,7 +18,7 @@ import { ThemeProvider, type ThemeLevel, AsciiGauge, Badge } from '@rtkelly-labs
 import { PACKAGE } from '../../design-system/src/stories/packageInfo';
 
 const SET = 'DS-MFST-01';
-const REV = `Version ${PACKAGE.version}`;
+const REV = `Rev ${PACKAGE.version}`;
 const PAGES = 10;
 
 const CLAIMS = [
