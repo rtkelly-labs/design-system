@@ -21,13 +21,13 @@ export const viewport: Viewport = {
  * enters through `Providers`, the single client boundary at the root, and the
  * search index is built here, at build time, from the page registry.
  *
- * `data-theme="midnight"` is the no-JavaScript default; the init script
+ * `data-theme="slate"` is the no-JavaScript default; the init script
  * replaces it before first paint, which is why React is told not to warn when
  * the attribute it hydrates differs from the one it rendered.
  */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-theme="midnight" suppressHydrationWarning>
+    <html lang="en" data-theme="slate" suppressHydrationWarning>
       <head>
         <ThemeInitScript />
       </head>

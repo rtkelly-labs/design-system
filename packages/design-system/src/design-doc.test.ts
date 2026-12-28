@@ -13,13 +13,13 @@ const says = (words: string) => expect(design.includes(words), `DESIGN.md should
 
 describe('the values DESIGN.md types', () => {
   it.each(PALETTE_HUES)('give the declared colours of %s', (hue) => {
-    const { midnight, sketch } = LEVELS;
-    const cells = [midnight.palette, midnight.paletteBright, sketch.palette, sketch.paletteBright].map((half) => `\`${half[hue]}\``);
+    const { slate, sketch } = LEVELS;
+    const cells = [slate.palette, slate.paletteBright, sketch.palette, sketch.paletteBright].map((half) => `\`${half[hue]}\``);
     says(`| \`${hue}\` | ${cells.join(' | ')} |`);
   });
 
-  it('give the step from the page to a raised surface on midnight', () => {
-    const { raised, base } = LEVELS.midnight.surface;
+  it('give the step from the page to a raised surface on slate', () => {
+    const { raised, base } = LEVELS.slate.surface;
     says(`visibly lighter than the page (${contrastRatio(raised, base).toFixed(2)}:1)`);
   });
 
@@ -36,7 +36,7 @@ describe('the values DESIGN.md types', () => {
 });
 
 it('the glossary names no Group a Level lacks', () => {
-  expect(Object.keys(LEVELS.midnight)).not.toContain('chart');
+  expect(Object.keys(LEVELS.slate)).not.toContain('chart');
   expect(read('CONTEXT.md').includes('`chart` is the Group')).toBe(false);
 });
 

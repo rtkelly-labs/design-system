@@ -7,7 +7,7 @@
  *
  *   - Every colour addresses a **role** (`text-content-secondary`,
  *     `border-edge-subtle`, `text-intent-danger`), never a hue. That is what
- *     makes `--theme midnight` and `--theme sketch` both correct.
+ *     makes `--theme slate` and `--theme sketch` both correct.
  *   - Styling is Tailwind utilities on the element. There is no stylesheet to
  *     edit and no `<style>` block to add.
  *   - Nothing here runs in a browser. The output is static HTML, so an

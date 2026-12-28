@@ -40,14 +40,14 @@
    free. Reach for these only for what tokens genuinely cannot express, such as
    a different border weight on one level. */
 
-@custom-variant midnight (&:where([data-theme="midnight"], [data-theme="midnight"] *):not(:where([data-theme="midnight"] [data-theme]:not([data-theme="midnight"]), [data-theme="midnight"] [data-theme]:not([data-theme="midnight"]) *)));
+@custom-variant slate (&:where([data-theme="slate"], [data-theme="slate"] *):not(:where([data-theme="slate"] [data-theme]:not([data-theme="slate"]), [data-theme="slate"] [data-theme]:not([data-theme="slate"]) *)));
 @custom-variant sketch (&:where([data-theme="sketch"], [data-theme="sketch"] *):not(:where([data-theme="sketch"] [data-theme]:not([data-theme="sketch"]), [data-theme="sketch"] [data-theme]:not([data-theme="sketch"]) *)));
 
 /* Polarity is a declared property of a level, so these are derived rather than
  * being the axis the system hangs off. Use them for non-colour utilities that
  * genuinely depend on light-vs-dark — a shadow spread, an image filter — never
  * for colour, which the tokens already handle. */
-@custom-variant dark (&:where([data-theme="midnight"], [data-theme="midnight"] *):not(:where([data-theme="midnight"] [data-theme]:not([data-theme="midnight"]), [data-theme="midnight"] [data-theme]:not([data-theme="midnight"]) *)));
+@custom-variant dark (&:where([data-theme="slate"], [data-theme="slate"] *):not(:where([data-theme="slate"] [data-theme]:not([data-theme="slate"]), [data-theme="slate"] [data-theme]:not([data-theme="slate"]) *)));
 @custom-variant light (&:where([data-theme="sketch"], [data-theme="sketch"] *):not(:where([data-theme="sketch"] [data-theme]:not([data-theme="sketch"]), [data-theme="sketch"] [data-theme]:not([data-theme="sketch"]) *)));
 
 /* Weight: how heavily a molecule is drawn. See `Weight` in lib/theme.ts and
@@ -647,7 +647,7 @@
    ========================================================================== */
 
 /* Slate — Coloured chalk on slate. The dark half of the pair. */
-:root, [data-theme="midnight"] {
+:root, [data-theme="slate"] {
   color-scheme: dark;
   --ds-ink-weight: 400;
 

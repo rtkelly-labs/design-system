@@ -19,7 +19,7 @@ export const overview: ArticleDef = {
     { id: 'this-site', title: 'How this site is built', depth: 2 },
     { id: 'where-next', title: 'Where next', depth: 2 },
   ],
-  keywords: 'introduction about principles roles levels midnight sketch',
+  keywords: 'introduction about principles roles levels slate sketch',
 };
 
 export const installation: ArticleDef = {
