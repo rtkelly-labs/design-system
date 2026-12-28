@@ -357,7 +357,7 @@ export const MEDIA_DEFINITIONS: Readonly<Record<Medium, MediumDefinition>> = {
  * there the motion is the message.
  *
  * `blink` is `Skeleton` and the live `FreshnessIndicator` dot: lit for two
- * `considered`, dimmed for two, as a block cursor blinks. Two held states and
+ * `considered`, dimmed for two. Two held states and
  * a jump, never a fade. Under reduced motion it is removed at the call site,
  * because a placeholder's geometry already says what is coming (§8: motion
  * that carries no information is removed outright).

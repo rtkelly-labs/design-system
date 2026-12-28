@@ -97,7 +97,6 @@ const KNOWN_GAPS = {
 
   AnchorHeading: ['ref'],
   BlueskyIcon: ['ref'],
-  BracketText: ['ref'],
   CodeBlock: ['ref'],
   GitHubIcon: ['ref'],
   Glyph: ['ref'],

@@ -24,12 +24,12 @@ export const Default: Story = {
     <Card style={{ maxWidth: '400px' }}>
       <Badge accent="primary">v1.1.0 ACTIVE</Badge>
       <h3 style={{ fontFamily: 'var(--ds-font-display)', fontSize: '1.25rem', margin: '0.75rem 0' }}>
-        Brutalist container
+        Container
       </h3>
-      <p style={{ fontFamily: 'var(--ds-font-mono)', fontSize: '0.875rem', marginBottom: '1.25rem' }}>
+      <p style={{ fontSize: '0.875rem', marginBottom: '1.25rem' }}>
         Zero border-radius. Quiet by default: a 1px frame and no shadow.
       </p>
-      <Button bracketed variant="primary">Details</Button>
+      <Button variant="primary">Details</Button>
     </Card>
   ),
 };
@@ -100,7 +100,7 @@ export const SameContentBothForms: Story = {
 };
 
 /**
- * **Emphasis is a budget** (ADR 0010). A quiet page: three cards with no `weight`, which is
+ * **Emphasis is a budget** (DESIGN.md §6). A quiet page: three cards with no `weight`, which is
  * quiet, beside the one card that needs attention, `weight="strong"` — the 2px frame and the
  * hard offset shadow, and the badge and button inside drawn strong with it. The page has one
  * primary action, `<Button variant="primary" weight="strong">`; every other button outside the strong card is quiet.

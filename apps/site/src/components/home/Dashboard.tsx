@@ -149,7 +149,6 @@ export function Dashboard() {
             <Button
               size="sm"
               variant="primary"
-              bracketed
               onClick={() => {
                 if (!promoting) return;
                 setPromoted((current) => new Set(current).add(promoting.id));
