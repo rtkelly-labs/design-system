@@ -37,7 +37,7 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DOCS = ['README.md', 'DESIGN.md', 'AGENTS.md', 'CONTEXT.md'];
+const DOCS = ['README.md', '../../DESIGN.md', 'AGENTS.md', 'CONTEXT.md'];
 const API_PATH = path.join(ROOT, 'dist/index.d.ts');
 if (!existsSync(API_PATH)) {
   console.error('dist/index.d.ts is missing — run `pnpm build` first. This reads the published declarations.');

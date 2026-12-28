@@ -155,7 +155,7 @@ export interface LevelDefinition {
   /** What a code block is drawn on. Not a step of `surface`: it is recessed on one Level and a white sheet on the other. */
   readonly codeGround: string;
   /**
-   * DECISION (owner, 2026-12, ADR 0010): warning and danger are drawn as a
+   * DECISION (owner, 2026-12, DESIGN.md §6): warning and danger are drawn as a
    * ground with their word on it, not as an ink. `statusGround` is the fill,
    * `statusInk` the text on it; `check:contrast` measures each pair. Danger's
    * ground is `intent.danger` on every Level. Warning's is `intent.warning` on

@@ -2,7 +2,7 @@
 
 import { forwardRef } from 'react';
 import type { HTMLAttributes, MouseEvent } from 'react';
-import { Check, RotateCw, X } from 'lucide-react';
+import { CheckIcon, CloseIcon, RefreshIcon } from '../icons';
 import { cn } from '../lib/recipe';
 import { formatBytes } from '../lib/units';
 import { Button } from './Button';
@@ -86,14 +86,14 @@ export const StagedFiles = forwardRef<HTMLDivElement, StagedFilesProps>(function
               <div className="flex items-baseline gap-3">
                 <span className="min-w-0 flex-1 truncate type-body text-sm text-content-primary" title={name}>{name}</span>
                 <span className="shrink-0 type-note text-content-muted">
-                  {state === 'sent' ? <span className="inline-flex items-center gap-1 text-intent-success"><Check aria-hidden className="size-3" />Sent</span> : formatBytes(bytes)}
+                  {state === 'sent' ? <span className="inline-flex items-center gap-1 text-intent-success"><CheckIcon />Sent</span> : formatBytes(bytes)}
                 </span>
               </div>
               {state === 'sending' && <Progress label={`Sending ${name}`} hideLabel value={percent ?? null} />}
               {(note || state === 'failed') && <span className={cn('type-note', state === 'failed' ? 'type-strong text-intent-danger' : 'text-content-muted')}>{note ?? 'It was not sent.'}</span>}
             </div>
             {state === 'failed' && onRetry && (
-              <Button type="button" size="xs" variant="secondary" aria-label={`Send ${name} again`} onClick={(event) => { stayOnRow(event); onRetry(id); }}><RotateCw aria-hidden className="size-3" />Retry</Button>
+              <Button type="button" size="xs" variant="secondary" aria-label={`Send ${name} again`} onClick={(event) => { stayOnRow(event); onRetry(id); }}><RefreshIcon />Retry</Button>
             )}
             {onRemove && (
               <Button
@@ -104,7 +104,7 @@ export const StagedFiles = forwardRef<HTMLDivElement, StagedFilesProps>(function
                 aria-label={`${state === 'sending' ? 'Stop sending' : 'Remove'} ${name}`}
                 onClick={(event) => { passFocusOn(event); onRemove(id); }}
               >
-                <X aria-hidden className="size-4" />
+                <CloseIcon size="sm" />
               </Button>
             )}
           </li>

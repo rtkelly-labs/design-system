@@ -39,7 +39,7 @@ export const FIXTURES: Record<string, () => ReactNode> = {
   Glyph: () => (
     <>
       <Glyph name="git-branch" />
-      <Glyph bracketed>{'->'}</Glyph>
+      <Glyph>{'->'}</Glyph>
     </>
   ),
   GitHubIcon: () => <GitHubIcon />,
