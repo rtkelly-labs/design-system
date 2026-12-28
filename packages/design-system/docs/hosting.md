@@ -261,12 +261,18 @@ environment whose name contained `production` among the last 15, and the storybo
 long fallen out of that window behind previews — so it saw `Production – design-system`, a
 different project that deploys `main`, report success, and read that as this site being healthy.
 
-It now reads one environment, `Production – design-system-storybook`, matched exactly and asked
+It now reads the site's own environment, matched exactly and asked
 for with the deployments API's `?environment=` filter, so no number of previews can push it out of
 view. Finding no deployment for that environment is a reason to deploy, not a quiet `SKIP`. The
 selection is a pure function in `scripts/release-train-deployment.mjs`, tested beside
 `scripts/release-train-checks.mjs`: another project's deployment is ignored, a missing one departs,
 a failed one redeploys.
+
+Vercel uses two names for that environment: `Production – design-system-storybook`, and plain
+`Production`, apparently whenever this is the only project connected to the repository. When it went
+back to the plain name in December, the train read a September record as the latest and called every
+build outdated. Both names are read now, and a plain `Production` counts only when it is served from
+the storybook project's own address.
 
 ### Deploying on command
 
