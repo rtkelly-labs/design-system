@@ -153,6 +153,8 @@ export * from './components/StatusPage';
 export * from './components/Tooltip';
 export * from './components/Popover';
 export * from './components/Menu';
+// The Levels as a menu behind one button (#310). `DocsHeader` draws the same one.
+export * from './components/ThemeSwitcher';
 
 // Site chrome (issue 246): the banner, the navigation in its two widths, and
 // the footer — layouts and landmarks that hold no items of their own. The

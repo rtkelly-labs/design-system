@@ -11,6 +11,9 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**One control is new.** Nothing to do. It is a first version, and nothing outside this repository has used it yet: tell us what does not fit.
+- `ThemeSwitcher`: the reader's choice of theme as a menu behind one button, for `SiteHeader`'s or `AppTopbar`'s `actions`. If you built one from `Menu`, delete it. `DocsHeader` still has its own.
+
 **`sketch`'s greys are blue-grey, not brown.** `text.muted`, `border.default`, `border.subtle`, `accent.quiet` and `syntax.comment` change, at about the same lightness. The paper, the ink and the pen colours do not. Nothing to do unless you copied a value: `#5c5546` is `#4b5767`, `#8f8672` is `#778495`, `#c8c3b4` is `#bdc4cc` and `#6a6252` is `#576475`.
 
 **The dark theme is called Slate, and its id is `slate`.** It was `midnight`, and nothing answers to that name now. What to do:

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ThemeMenu } from '@/components/chrome/ThemeMenu';
+import { ThemeSwitcher } from '@rtkelly-labs/design-system';
 
 /**
  * The one strip of site on a sample page: a way back, the same composition in
@@ -25,7 +25,7 @@ export function SampleBar({ title, story }: { title: string; story?: string }) {
             Storybook ↗
           </a>
         ) : null}
-        <ThemeMenu />
+        <ThemeSwitcher />
       </div>
     </nav>
   );

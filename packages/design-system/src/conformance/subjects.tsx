@@ -30,6 +30,8 @@ const PROPS: Record<string, Props> = {
   GanttChart: { items: [{ label: 'Build', start: '2026-01-05', end: '2026-01-09' }] },
   TextArea: { label: 'Notes' },
   MobileNav: { label: 'Site', children: 'x', defaultOpen: true },
+  // Closed, it is its trigger, and what a caller sends goes to the menu.
+  ThemeSwitcher: { defaultOpen: true },
   ResourceState: { state: { data: 'ready' }, children: String },
 };
 

@@ -200,6 +200,10 @@ const CASES: readonly VisualCase[] = [
   // and a second accent. The open list is an interaction row below, since a
   // list that is open on mount would steal focus on the docs page.
   { id: 'components-actions-forms-select--all-states', snapshot: 'select-all-states.png' },
+  // The controls of the readiness audit.
+  { id: 'components-navigation-themeswitcher--default', snapshot: 'themeswitcher-default.png' },
+  { id: 'components-navigation-themeswitcher--in-a-header', snapshot: 'themeswitcher-in-a-header.png' },
+  { id: 'components-navigation-themeswitcher--own-trigger', snapshot: 'themeswitcher-own-trigger.png' },
   { id: 'components-actions-forms-fieldset--all-states', snapshot: 'fieldset-all-states.png' },
   // The form layer's proof (issue 50): one account-settings form holding every
   // control, a disabled one, required ones, helper text and field errors, in
