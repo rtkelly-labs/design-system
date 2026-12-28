@@ -40,14 +40,14 @@
    free. Reach for these only for what tokens genuinely cannot express, such as
    a different border weight on one level. */
 
-@custom-variant midnight (&:where([data-theme="midnight"], [data-theme="midnight"] *):not(:where([data-theme="midnight"] [data-theme]:not([data-theme="midnight"]), [data-theme="midnight"] [data-theme]:not([data-theme="midnight"]) *)));
+@custom-variant slate (&:where([data-theme="slate"], [data-theme="slate"] *):not(:where([data-theme="slate"] [data-theme]:not([data-theme="slate"]), [data-theme="slate"] [data-theme]:not([data-theme="slate"]) *)));
 @custom-variant sketch (&:where([data-theme="sketch"], [data-theme="sketch"] *):not(:where([data-theme="sketch"] [data-theme]:not([data-theme="sketch"]), [data-theme="sketch"] [data-theme]:not([data-theme="sketch"]) *)));
 
 /* Polarity is a declared property of a level, so these are derived rather than
  * being the axis the system hangs off. Use them for non-colour utilities that
  * genuinely depend on light-vs-dark — a shadow spread, an image filter — never
  * for colour, which the tokens already handle. */
-@custom-variant dark (&:where([data-theme="midnight"], [data-theme="midnight"] *):not(:where([data-theme="midnight"] [data-theme]:not([data-theme="midnight"]), [data-theme="midnight"] [data-theme]:not([data-theme="midnight"]) *)));
+@custom-variant dark (&:where([data-theme="slate"], [data-theme="slate"] *):not(:where([data-theme="slate"] [data-theme]:not([data-theme="slate"]), [data-theme="slate"] [data-theme]:not([data-theme="slate"]) *)));
 @custom-variant light (&:where([data-theme="sketch"], [data-theme="sketch"] *):not(:where([data-theme="sketch"] [data-theme]:not([data-theme="sketch"]), [data-theme="sketch"] [data-theme]:not([data-theme="sketch"]) *)));
 
 /* Weight: how heavily a molecule is drawn. See `Weight` in lib/theme.ts and
@@ -654,7 +654,7 @@
    ========================================================================== */
 
 /* Slate — Coloured chalk on slate. The dark half of the pair. */
-:root, [data-theme="midnight"] {
+:root, [data-theme="slate"] {
   color-scheme: dark;
   --ds-ink-weight: 400;
 
@@ -931,8 +931,8 @@
 
 /* Colours. READER_COLORS in src/theme/levels.ts. */
 :root[data-a11y-colors="red-green"]:not([data-theme]),
-[data-a11y-colors="red-green"][data-theme="midnight"],
-[data-a11y-colors="red-green"] [data-theme="midnight"] {
+[data-a11y-colors="red-green"][data-theme="slate"],
+[data-a11y-colors="red-green"] [data-theme="slate"] {
   --ds-delta-added: #47c5ff;
   --ds-delta-removed: #fe9b45;
   --ds-delta-moved: #b9b9bf;
@@ -956,8 +956,8 @@
 }
 
 :root[data-a11y-colors="blue-yellow"]:not([data-theme]),
-[data-a11y-colors="blue-yellow"][data-theme="midnight"],
-[data-a11y-colors="blue-yellow"] [data-theme="midnight"] {
+[data-a11y-colors="blue-yellow"][data-theme="slate"],
+[data-a11y-colors="blue-yellow"] [data-theme="slate"] {
   --ds-syntax-string: #00f7ae;
   --ds-syntax-constant: #ffba85;
   --ds-syntax-type: #ff8585;
@@ -971,8 +971,8 @@
 }
 
 :root[data-a11y-colors="none"]:not([data-theme]),
-[data-a11y-colors="none"][data-theme="midnight"],
-[data-a11y-colors="none"] [data-theme="midnight"] {
+[data-a11y-colors="none"][data-theme="slate"],
+[data-a11y-colors="none"] [data-theme="slate"] {
   --ds-syntax-keyword: #e4e4e7;
   --ds-syntax-string: #b9b9bf;
   --ds-syntax-constant: #e4e4e7;
@@ -1000,8 +1000,8 @@
 
 /* Contrast. After the colours, so the two can be on together. */
 :root[data-a11y-contrast="high"]:not([data-theme]),
-[data-a11y-contrast="high"][data-theme="midnight"],
-[data-a11y-contrast="high"] [data-theme="midnight"] {
+[data-a11y-contrast="high"][data-theme="slate"],
+[data-a11y-contrast="high"] [data-theme="slate"] {
   --ds-surface-base: #000000;
   --ds-surface-raised: #000000;
   --ds-surface-sunken: #000000;

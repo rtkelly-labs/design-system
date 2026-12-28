@@ -2,7 +2,7 @@
  * What a reader's settings change about a Level, as data (ADR 0018).
  *
  * A setting is an override of whichever Level is active, never a Level of its
- * own, so there is no `midnight-high-contrast` to keep in step. Each function
+ * own, so there is no `slate-high-contrast` to keep in step. Each function
  * here takes a Level and returns the Level that reader gets, and the generator
  * emits the difference. The result is an ordinary {@link LevelDefinition}, so
  * the same gate that measures a Level measures it.

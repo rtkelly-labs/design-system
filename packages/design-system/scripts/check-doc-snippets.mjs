@@ -3,7 +3,7 @@
  *
  * `README.md` told consumers to write `<ThemeProvider defaultTheme="dark">` for
  * months. Two bugs in one line: the prop is `defaultLevel`, and `dark` stopped
- * being a level when #123 collapsed the ladder to `midnight` and `sketch`. It
+ * being a level when #123 collapsed the ladder to `slate` and `sketch`. It
  * was the first thing a new consumer would copy, and nothing could see it —
  * `check:docs` reads these same files but compares *figures*, and a prop name is
  * not a figure.

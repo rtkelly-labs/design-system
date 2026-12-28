@@ -129,7 +129,7 @@ export type SyntaxHueRef = HueRef | `bright.${Hue}`;
  * The choice is made **on the molecule**, not on each atom and not on the
  * application. A molecule writes `data-weight` on its root and the atoms inside
  * follow it through the `strong:` and `quiet:` variants, which match the
- * nearest declaration the way `midnight:` and `sketch:` match a Level. An atom
+ * nearest declaration the way `slate:` and `sketch:` match a Level. An atom
  * has no context of its own and does not decide how important it is.
  *
  * Weight changes colour, shadow and a frame's width: a quiet frame is 1px

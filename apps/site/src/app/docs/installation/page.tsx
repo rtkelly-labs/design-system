@@ -50,7 +50,7 @@ export default function InstallationPage() {
 
       <Heading article={article} id="provider" />
       <p>
-        <code>ThemeProvider</code> owns the level (<code>midnight</code> or <code>sketch</code>). It sets{' '}
+        <code>ThemeProvider</code> owns the level (<code>slate</code> or <code>sketch</code>). It sets{' '}
         <code>data-theme</code> on the document, and every role token resolves from that. Mount it once, near the root, in a
         client component.
       </p>
@@ -61,7 +61,7 @@ export default function InstallationPage() {
 import { ThemeProvider } from '@rtkelly-labs/design-system';
 
 export function Providers({ children }: { children: React.ReactNode }) {
-  return <ThemeProvider defaultLevel="midnight">{children}</ThemeProvider>;
+  return <ThemeProvider defaultLevel="slate">{children}</ThemeProvider>;
 }`}
       />
 
@@ -77,7 +77,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
         code={`import { getThemeInitScript } from '@rtkelly-labs/design-system';
 
 export function ThemeInitScript() {
-  return <script dangerouslySetInnerHTML={{ __html: getThemeInitScript({ defaultLevel: 'midnight' }) }} />;
+  return <script dangerouslySetInnerHTML={{ __html: getThemeInitScript({ defaultLevel: 'slate' }) }} />;
 }`}
       />
       <Code
@@ -88,7 +88,7 @@ import { ThemeInitScript } from './theme-init-script';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="midnight" suppressHydrationWarning>
+    <html lang="en" data-theme="slate" suppressHydrationWarning>
       <head>
         <ThemeInitScript />
       </head>
@@ -114,7 +114,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </p>
       <Code
         title="app/providers.tsx"
-        code={`<ThemeProvider defaultLevel="midnight">
+        code={`<ThemeProvider defaultLevel="slate">
   <A11yProvider>{children}</A11yProvider>
 </ThemeProvider>`}
       />
@@ -168,7 +168,7 @@ const RouterLink = forwardRef<HTMLAnchorElement, LinkComponentProps>(function Ro
 export function Providers({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   return (
-    <ThemeProvider defaultLevel="midnight">
+    <ThemeProvider defaultLevel="slate">
       <LinkProvider component={RouterLink} isCurrent={(href) => href === pathname}>
         {children}
       </LinkProvider>

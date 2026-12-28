@@ -193,13 +193,13 @@ ${ROLE_SHADOWS}`;
  * Reads as: inside this level (or being it), and not inside (or being) a
  * differently-themed element that is itself inside this level. The exclusion is
  * anchored to the level on purpose. Unanchored — "not inside any other level"
- * — it also excluded a sketch panel scoped inside a midnight page, so inside
+ * — it also excluded a sketch panel scoped inside a slate page, so inside
  * every nested provider neither variant matched, and nothing noticed until a
  * component varied its drawing by Level (ADR 0007). `theme.css.test.ts` pins
  * the nested cases.
  *
  * Still not handled: re-entering a level after leaving it inside itself
- * (midnight > sketch > midnight), where the innermost subtree is excluded. The
+ * (slate > sketch > slate), where the innermost subtree is excluded. The
  * variables themselves resolve correctly there; only the variant is affected.
  */
 function levelVariant(level) {
@@ -656,7 +656,7 @@ ${(['dark', 'light'])
     // and silently divergent the moment it has two, with the later definition
     // winning.
     //
-    // Inert as it stands: the levels are `midnight` and `sketch`, so neither
+    // Inert as it stands: the levels are `slate` and `sketch`, so neither
     // takes `dark` or `light`. Kept because it costs one array filter and the
     // alternative is a footgun armed by a rename.
     const clash = THEME_LEVELS.includes(polarity);

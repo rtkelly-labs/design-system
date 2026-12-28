@@ -3,10 +3,10 @@ version: "1.0"
 name: "@rtkelly-labs/design-system"
 description: "Machine-readable design tokens for Google Stitch CLI and automated parsers for rtkelly labs."
 themes:
-  default: "midnight"
-  supported: ["midnight", "sketch"]
+  default: "slate"
+  supported: ["slate", "sketch"]
 colors:
-  midnight:
+  slate:
     canvas: "#1e2428"
     surface_base: "#1e2428"
     surface_raised: "#2a3237"

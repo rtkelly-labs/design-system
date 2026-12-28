@@ -21,9 +21,9 @@ describe('reader colour sets', () => {
 
   it('does better than the standard colours, which is the point of choosing it', () => {
     // The standard diff on slate, measured as the set replaces it: 0.04 with deuteranopia.
-    const midnight = { ...LEVELS.midnight.palette, blue: LEVELS.midnight.delta.added, orange: LEVELS.midnight.delta.removed };
-    const standard = auditReaderColors({ ...LEVELS, midnight: { ...LEVELS.midnight, palette: midnight } });
-    const diff = standard.find((r) => r.level === 'midnight' && r.set === 'red-green' && r.what === 'delta')!;
+    const slate = { ...LEVELS.slate.palette, blue: LEVELS.slate.delta.added, orange: LEVELS.slate.delta.removed };
+    const standard = auditReaderColors({ ...LEVELS, slate: { ...LEVELS.slate, palette: slate } });
+    const diff = standard.find((r) => r.level === 'slate' && r.set === 'red-green' && r.what === 'delta')!;
     expect(diff.passes).toBe(false);
     expect(diff.distance).toBeLessThan(READER_DISTANCE.delta / 4);
   });

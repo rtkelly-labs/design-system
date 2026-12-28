@@ -6,7 +6,7 @@ import { A11yProvider, ThemeProvider, ToastProvider } from '@rtkelly-labs/design
 /** The level, the reader's accessibility settings and the toast queue: the providers the samples rely on. */
 export function Providers({ children }: { children: ReactNode }) {
   return (
-    <ThemeProvider defaultLevel="midnight">
+    <ThemeProvider defaultLevel="slate">
       <A11yProvider>
         <ToastProvider>{children}</ToastProvider>
       </A11yProvider>

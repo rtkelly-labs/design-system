@@ -267,7 +267,7 @@ const CASES: readonly VisualCase[] = [
 
   // The one case where a single screenshot is worth more than the others put
   // together: every rung side by side. The gated suite otherwise asserts one
-  // level, so a token change that reads well on `midnight` and is unusable on
+  // level, so a token change that reads well on `slate` and is unusable on
   // `sketch` passes everything. This is AGENTS.md rule 7's worked example and the
   // gap its own § *Screenshot Walkthrough* calls out.
   { id: 'foundations-theme-ladder--all-levels', snapshot: 'theme-ladder-all-levels.png', fullPage: true },
@@ -494,7 +494,7 @@ interface InteractionCase extends VisualCase {
   keys?: readonly string[];
   /**
    * The Level to render on, for a surface whose whole point is that it is
-   * painted by the Level. Omitted, the story's default (`midnight`).
+   * painted by the Level. Omitted, the story's default (`slate`).
    */
   level?: 'sketch';
 }

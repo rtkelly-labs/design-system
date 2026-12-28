@@ -129,7 +129,7 @@ two Levels there is no third scope to forget.
 change: `raised` is the *loosest* ground for dark ink at 15.13:1, so darkening it to 14.63:1
 costs no gate. The binding ground is `sunken`, and every palette value was solved against that.
 
-Pure white as *ink* is a separate question and mostly already resolved: `midnight` uses
+Pure white as *ink* is a separate question and mostly already resolved: `slate` uses
 `text.primary: #ffffff`, but `dim` uses `#e4e4e7` and #116's `dark` takes `#e4e4e7`. So the
 collapse retires the harsh white ink too.
 
@@ -140,7 +140,7 @@ a difference cannot be seen:
 
 | Level | base → raised | verdict |
 |---|---|---|
-| `midnight` | 0.050 | visible |
+| `slate` | 0.050 | visible |
 | `dim` | 0.044 | visible, just |
 | **`bright`** | **0.012** | **invisible — a raised panel does not read as raised** |
 | `white` | 0.021 | invisible |

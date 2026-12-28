@@ -230,7 +230,7 @@ describe('the generated stylesheet', () => {
     root.setAttribute('data-a11y-contrast', 'high');
     const strong = () => getComputedStyle(root).getPropertyValue('--ds-border-strong').trim();
     const before = root.getAttribute('data-theme');
-    root.setAttribute('data-theme', 'midnight');
+    root.setAttribute('data-theme', 'slate');
     expect(strong()).toBe(FIXED_COLOURS.white);
     root.setAttribute('data-theme', 'sketch');
     expect(strong()).toBe('');

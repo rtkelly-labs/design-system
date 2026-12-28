@@ -12,7 +12,7 @@
  *   pnpm compendium --render-only --out compendium               # rebuild review.html from a captured review, no capture
  *   pnpm compendium --variant git:origin/main --variant npm:0.21.0
  *   pnpm compendium --variant a=git:origin/main --variant b=local
- *   pnpm compendium --samples kanban,inbox --levels sketch,midnight --widths desktop,phone --weights strong,quiet
+ *   pnpm compendium --samples kanban,inbox --levels sketch,slate --widths desktop,phone --weights strong,quiet
  *   pnpm compendium --out compendium --no-build
  */
 
@@ -252,9 +252,9 @@ function toVariantMetadata(id: string, label: string, info: BuildInfo, outDir: s
   };
 }
 
-/** Order levels with light (`sketch`) before dark (`midnight`), then alphabetically. */
+/** Order levels with light (`sketch`) before dark (`slate`), then alphabetically. */
 function orderLevels(levels: readonly string[]): string[] {
-  const rank = (l: string) => (l === 'sketch' ? 0 : l === 'midnight' ? 1 : 2);
+  const rank = (l: string) => (l === 'sketch' ? 0 : l === 'slate' ? 1 : 2);
   return [...levels].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 }
 

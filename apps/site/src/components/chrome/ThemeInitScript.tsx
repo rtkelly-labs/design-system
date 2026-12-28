@@ -6,7 +6,7 @@ export function ThemeInitScript() {
     <script
       // Same default as the ThemeProvider in `Providers`, or the first paint
       // and the markup disagree.
-      dangerouslySetInnerHTML={{ __html: getThemeInitScript({ defaultLevel: 'midnight' }) + getA11yInitScript() }}
+      dangerouslySetInnerHTML={{ __html: getThemeInitScript({ defaultLevel: 'slate' }) + getA11yInitScript() }}
     />
   );
 }
