@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Input } from '@rtkelly-labs/design-system';
-import { COMPONENTS } from './places';
+import { COMPONENTS } from './ways';
 
 const GROUPS = Object.entries(COMPONENTS);
 const TOTAL = GROUPS.reduce((sum, [, names]) => sum + names.length, 0);

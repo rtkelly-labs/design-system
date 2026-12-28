@@ -3,7 +3,7 @@ import { cn, MobileNav, SiteHeader, SiteNav, SiteNavItem } from '@rtkelly-labs/d
 import { SAMPLES } from '@/samples/registry';
 import { ComponentIndex } from './ComponentIndex';
 import { Places } from './Places';
-import { GUIDES, PLACES } from './places';
+import { GUIDES, PLACES } from './ways';
 
 const WIDTH = 'max-w-[96rem] px-4 sm:px-8 lg:px-14';
 

@@ -6,7 +6,7 @@ import { accentsOf, clearBoxes, penOn } from '../drawing';
 import type { Box } from '../drawing';
 import { drawField, planField, stepField } from './field';
 import type { Field } from './field';
-import { PLACES } from './places';
+import { PLACES } from './ways';
 
 /** One step of the turn, in milliseconds. */
 const STEP = 100;
