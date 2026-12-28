@@ -15,13 +15,15 @@ in [`docs/adr/`](./docs/adr/).
 
 **`FileDrop` and `StagedFiles` are new.** `FileDrop` is a field to choose files in or drop them on; it holds a drop to `accept` and `maxBytes` and names what it did not take. `StagedFiles` lists what was given while it waits, is sent or fails. `useFileDrop` makes anything else, such as a whole page, somewhere to drop files. Neither sends anything. Nothing to do.
 
-**`ContextMenu` is new.** A `Menu` for the thing under the pointer, on a right click, a long press or the keyboard's menu key: `<ContextMenu label="Actions for billing" trigger={<TableRow>…</TableRow>}>` with `MenuItem`s inside. Keep each action somewhere visible as well. A field inside keeps the browser's menu. Nothing to do.
+**`ContextMenu` is new.** A `Menu` for the thing under the pointer, on a right click, a long press or the keyboard's menu key: `<ContextMenu label="Actions for billing" trigger={<TableRow>…</TableRow>}>` with `MenuItem`s inside. Keep each action somewhere visible as well. A field inside keeps the browser's menu, and so does an area with `disabled`. `TableRow` now takes a ref, which React 18 needs for this. Nothing to do.
 
 **`SegmentedControl` takes its size from its row.** It was 36px high everywhere, so it stood level with no button or field. In an `Inline`, a `Toolbar` or anything with `data-control-size` it is now that step, and `md` (40px, 16px text) in none. Put it in `<Inline controlSize="sm">` for about the size it was. On a touch screen each choice is still at least 44px high, so there it can be taller than its row.
 
 **Segmented `Tabs` scroll when they do not fit.** The strip scrolls, as the other three variants did, and no longer widens the page on a phone. Nothing to do.
 
 **`IndexShell` cannot be scrolled out of place.** Its footer waits below its edge, and a page that scrolled something into view, or a page in a frame that did, could move the whole shell up by the footer's height. It now clips. Nothing to do.
+
+**`sketch`'s greys are blue-grey, not brown.** `text.muted`, `border.default`, `border.subtle`, `accent.quiet` and `syntax.comment` change, at about the same lightness. The paper, the ink and the pen colours do not. Nothing to do unless you copied a value: `#5c5546` is `#4b5767`, `#8f8672` is `#778495`, `#c8c3b4` is `#bdc4cc` and `#6a6252` is `#576475`.
 
 **The dark theme is called Slate, and its id is `slate`.** It was `midnight`, and nothing answers to that name now. What to do:
 - Replace `midnight` with `slate` wherever you name the level: `data-theme="slate"`, `defaultLevel="slate"`, `LEVELS.slate`, `ds-report --theme slate`. A `data-theme="midnight"` left in your HTML is not an error, and leaves the page on the default theme.
@@ -31,6 +33,12 @@ in [`docs/adr/`](./docs/adr/).
 - Change a test that looks for "Midnight".
 
 **`Pipeline` is new.** Work moving through stages, and where it has stopped. Give it `stages`, each `done`, `running`, `blocked`, `waiting` or `skipped`; a stage can have `steps`, an item with `branches` is a fork, and a stage or a step takes a `detail` and any `content`. `density="compact"` is one line a stage, with the rest in a preview on hover or press. `orientation="horizontal"` runs left to right where there is room, up to seven stops. Nothing to do.
+
+**Several `=` filters on one field match any of them.** `matchFilters` with `status=failed` and `status=cancelled` used to match nothing. Every other pair still narrows. If you relied on two `=` on a field that holds a list to require both, call `matchFilters` once for each; two `~` also require both, but match part of a word.
+
+**Filters compare numbers.** `FilterBar` and `parseFilter` read `duration>5`, `>=`, `<` and `<=`, which were a text search, or a field named `duration>`. `FilterOperator` has four more members: a `switch` or a `Record` over it needs them. `<` and `>` in other text, such as `List<string>`, are still text.
+
+**`DataTable` keeps your place when `pageSize` changes.** It turns to the page that holds the first row on screen, not to page one. Nothing to do.
 
 **The focus ring's colour is a setting.** Set `--ds-focus-color` on an element or a container; unset, it is `accent.primary` as before. `ErrorSummary` uses it: a focused summary has one red edge, not a blue ring round a red border. Nothing to do.
 
