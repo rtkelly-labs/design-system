@@ -47,7 +47,7 @@ export interface FeatureGridProps
  * @example
  * ```tsx
  * <FeatureGrid title="Built for control" columns={3}>
- *   <Feature title="Sync" icon={<Cpu size={28} />} accent="primary">
+ *   <Feature title="Sync" icon={<CpuIcon />} accent="primary">
  *     Changes land everywhere at once.
  *   </Feature>
  * </FeatureGrid>
@@ -61,7 +61,7 @@ export interface FeatureProps extends Omit<HTMLAttributes<HTMLDivElement>, 'titl
   /** The feature's name, set as the cell's `<h3>` in the accent. */
   title: string;
   /**
-   * A decorative icon above the text — a `lucide-react` icon at about 28px.
+   * A decorative icon above the text.
    * Coloured by `accent`, and hidden from assistive technology: the title
    * already names the feature.
    */
@@ -94,7 +94,7 @@ const feature = recipe({
  *
  * @example
  * ```tsx
- * <Feature title="Backups" icon={<Shield size={28} />} accent="secondary">
+ * <Feature title="Backups" icon={<ShieldIcon />} accent="secondary">
  *   Written on a schedule, restored in one step.
  * </Feature>
  * ```

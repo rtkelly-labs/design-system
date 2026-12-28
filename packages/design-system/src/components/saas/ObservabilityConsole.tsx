@@ -1,6 +1,6 @@
 'use client';
 
-import { Activity, Bell, FileText, GitBranch, LayoutDashboard, Network } from 'lucide-react';
+import { ActivityIcon, BellIcon, DashboardIcon, FileIcon, GitBranchIcon, NetworkIcon } from '../../icons';
 import { forwardRef, useMemo, useState, type HTMLAttributes } from 'react';
 import { AlertList } from '../AlertList';
 import { AppMain, AppShell, AppSidebar, AppSidebarNav, AppTopbar, type AppNavItem } from '../AppShell';
@@ -37,11 +37,11 @@ import {
 type View = 'overview' | 'logs' | 'traces' | 'services' | 'alerts';
 
 const NAV: AppNavItem[] = [
-  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { id: 'logs', label: 'Logs', icon: FileText },
-  { id: 'traces', label: 'Traces', icon: GitBranch },
-  { id: 'services', label: 'Service map', icon: Network },
-  { id: 'alerts', label: 'Alerts', icon: Bell, badge: <Badge accent="danger">1</Badge> },
+  { id: 'overview', label: 'Overview', icon: DashboardIcon },
+  { id: 'logs', label: 'Logs', icon: FileIcon },
+  { id: 'traces', label: 'Traces', icon: GitBranchIcon },
+  { id: 'services', label: 'Service map', icon: NetworkIcon },
+  { id: 'alerts', label: 'Alerts', icon: BellIcon, badge: <Badge accent="danger">1</Badge> },
 ];
 
 const DEPLOY_ANNOTATION = { time: OBSERVABILITY_INCIDENT.events.find((event) => event.kind === 'deploy')!.time, label: 'rollback payments v2.13.2', intent: 'info' as const };
@@ -199,7 +199,7 @@ export const ObservabilityConsole = forwardRef<HTMLDivElement, ObservabilityCons
             label="Observability"
             header={
               <div className="flex flex-col gap-1">
-                <span className="flex items-center gap-2 font-display text-lg font-black uppercase text-accent-primary"><Activity aria-hidden="true" className="h-5 w-5" /> OBSERVE</span>
+                <span className="flex items-center gap-2 font-display text-lg font-black uppercase text-accent-primary"><ActivityIcon size="md" /> OBSERVE</span>
                 <span className="font-sans text-xs text-content-muted">checkout · eu-west-1 · prod</span>
               </div>
             }

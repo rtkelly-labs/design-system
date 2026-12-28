@@ -48,7 +48,7 @@ function renderShell(props: Partial<IndexShellProps> = {}) {
 }
 
 const corner = () => screen.getByRole('button', { name: /^Menu/ });
-const mark = () => corner().firstElementChild as HTMLElement;
+const mark = () => corner().firstElementChild!;
 const searchRow = () => slot('index-shell-search').parentElement!;
 const field = () => screen.getByRole('textbox', { name: 'Search Menu' });
 const slot = (name: string) => document.querySelector(`[data-slot="${name}"]`) as HTMLElement;
@@ -234,13 +234,13 @@ describe('IndexShell', () => {
   it('colours the top bar of its mark for the group you are in, and leaves it plain when you are in none', () => {
     const coloured = (activeId: string) => {
       const { unmount } = renderShell({ activeId });
-      const bars = [...mark().children].map((el) => /border-accent-(\w+)/.exec(el.className)?.[1]);
+      const lead = /lead\]\]:text-accent-(\w+)/.exec(mark().getAttribute('class') ?? '')?.[1];
       unmount();
-      return bars;
+      return lead;
     };
-    expect(coloured('jobs')).toEqual(['primary', undefined, undefined]);
-    expect(coloured('estate')).toEqual(['secondary', undefined, undefined]);
-    expect(coloured('nowhere')).toEqual([undefined, undefined, undefined]);
+    expect(coloured('jobs')).toBe('primary');
+    expect(coloured('estate')).toBe('secondary');
+    expect(coloured('nowhere')).toBeUndefined();
   });
 
   it('gives each group an accent in turn, unless it has its own, and the corner the current one', () => {
