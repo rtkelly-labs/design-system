@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import type { Preview } from '@storybook/react';
+import type { Preview } from '@storybook/react-vite';
 import { DocsContainer, type DocsContainerProps } from '@storybook/addon-docs/blocks';
 import { create } from 'storybook/theming';
 import { ThemeProvider } from '../src/components/ThemeProvider';
@@ -177,46 +177,6 @@ const preview: Preview = {
   parameters: {
     docs: {
       container: ThemedDocsContainer,
-    },
-
-    /**
-     * The sidebar order is an argument, not a filing choice.
-     *
-     * The landing page is whichever entry sorts first, so the manifesto is
-     * pinned rather than left to the alphabet. Before this, Storybook opened on
-     * `SaaS/AdminDashboardLayout` — first by title, and the least
-     * system-shaped thing in the sidebar.
-     *
-     * The rest reads outward from the system to its applications: the token
-     * surfaces a consumer adopts, then the docs chrome built on them, then the
-     * product mockups that only demonstrate. Left to the alphabet, `Blog/`
-     * landed first — so a consumer's first impression of a token system was a
-     * lorem-ipsum blog post, and two mockups at ~20-25% readiness sat at the
-     * same visual weight as `Docs/*` at ~90% (`docs/surface-readiness.md`).
-     *
-     * The vocabulary lives in `sidebar.ts`, which `check:story-conventions`
-     * also reads, so a group or category cannot arrive here without a decision
-     * about what this system claims to be.
-     */
-    options: {
-      storySort: {
-        // A literal because Storybook reads `storySort` statically; it must equal
-        // `storySortOrder()` in `sidebar.ts`, and `check:story-conventions` fails if not.
-        order: [
-          'Manifesto',
-          'Guides',
-          'Foundations',
-          'Components',
-          ['Actions & Forms', 'Content', 'Feedback', 'Overlays', 'Navigation', 'Layout', 'Icons', 'Data', 'Marketing', 'Reports', '*'],
-          'Docs',
-          ['Layout', 'Content', 'Figures', '*'],
-          'Blog',
-          'Presentation',
-          'SaaS',
-          'Showcase',
-          '*',
-        ],
-      },
     },
 
     controls: {

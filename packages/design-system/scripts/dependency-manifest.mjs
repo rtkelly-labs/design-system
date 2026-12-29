@@ -99,7 +99,6 @@ export const MANIFEST = {
 
   '@playwright/test': { kind: 'dev', why: 'Visual regression suite and the screenshot walkthrough.' },
   '@storybook/addon-docs': { kind: 'dev', why: 'MDX docs pages in Storybook.' },
-  '@storybook/react': { kind: 'dev', why: 'Story types (Meta, StoryObj).' },
   '@storybook/react-vite': { kind: 'dev', why: 'Storybook framework adapter for the Vite builder.' },
   '@tanstack/intent': {
     kind: 'dev',
@@ -128,6 +127,10 @@ export const MANIFEST = {
   'eslint-plugin-jsx-a11y': {
     kind: 'dev',
     why: 'Static accessibility rules \u2014 interactive handlers on non-interactive elements, ambiguous anchor text. Complements #52\u2019s runtime axe gate rather than replacing it: this reads source, that renders the component.',
+  },
+  'eslint-plugin-storybook': {
+    kind: 'dev',
+    why: 'Storybook\u2019s own rules for story files, added by its upgrade: a default export, no import from the renderer package, awaited interactions. Versioned with `storybook`.',
   },
   '@axe-core/playwright': {
     kind: 'dev',

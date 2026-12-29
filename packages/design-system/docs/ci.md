@@ -118,8 +118,8 @@ measurements rather than a guess:
   the source most PRs hit. `record` saves from the same image `visual` looks up in,
   because a cache is matched on its compression as well as its key and the bare
   runner's differs; `check:governance` holds the two equal. The key is inputs rather than `storybook-static/` because
-  the build is not reproducible: `react-docgen-typescript` reorders props between
-  runs of one tree, moving 79 of 313 files.
+  the build was not reproducible when this was written: the props extractor then reordered props
+  between runs of one tree, moving 79 of 313 files.
   The path rules are the ones story selection judges a change by, and live in
   `render-inputs.mjs`: a PR that only edits another workflow, prose or the version
   keeps the verdict, where it used to re-run everything that selection had

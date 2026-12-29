@@ -338,18 +338,20 @@ consumer would write:
 "foundations-button": {
   "name": "Button",
   "import": "import { Button } from \"@rtkelly-labs/design-system\";",
-  "reactDocgenTypescript": { "props": { "variant": …, "size": …, "bracketed": …, "href": … } }
+  "docgen": { "$ref": "../services/core/docgen/foundations-button.json#/components/foundations-button" }
 }
 ```
 
+The props are in the file `docgen` points at, under `reactComponentMeta.props` (Storybook 11 moved
+them out of the manifest itself).
+
 It was **not being produced**. Storybook 10.4 renamed the flag and defaults it to `true`; this
-repo is on 10.5.5 and a real build emitted no `manifests/` directory at all. So the flag is
+repo was on 10.5.5 and a real build emitted no `manifests/` directory at all. So the flag is
 declared rather than relied on, and `check:docgen-props` asserts the file exists and that most
 entries carry props — a manifest from an extractor that emits nothing would describe the
 catalogue as propless and look authoritative doing it.
 
-It resolves more than the docs pages do: `Button`'s union yields five props here and two on
-its own page, so this is the surface worth pointing a tool at.
+The docs pages read the same files, so the two agree.
 
 `@storybook/addon-mcp` would expose it over MCP. Not added — that is a decision about
 exposing an endpoint, not a build setting, and belongs with whoever wants the integration.
@@ -418,10 +420,10 @@ The blog's Storybook is deployed by a second Vercel project reading
 `blog-storybook`. That project needs **"Include source files outside of the Root
 Directory in the Build Step"** ticked by hand — the Vercel provider does not expose it.
 
-Both repos are on Storybook 10 — this one on 10.5, the blog on 10.4 — so host and
+This repo is on Storybook 11 and the blog on 10.4, so host and
 ref agree on the `index.json` v5 format the manager reads. That was not true when
 this was written: #23 aligned them precisely so composition would not depend on
-cross-major tolerance. Keep them on the same major; see
+cross-major tolerance. Keep them on the same major — the blog has still to move to 11; see
 [`docs/evaluation.md`](./evaluation.md).
 
 
