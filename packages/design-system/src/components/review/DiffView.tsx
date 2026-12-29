@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDownIcon, ChevronRightIcon } from '../../icons';
 import { cn, recipe } from '../../lib/recipe';
 import { ChangeBar } from './ChangeBar';
 import { ChangeCount } from './ChangeCount';
@@ -148,8 +148,8 @@ export const DiffView = React.forwardRef<HTMLElement, DiffViewProps>(function Di
     <>
       {collapsible ? (
         <span aria-hidden="true" className="text-content-muted">
-          <ChevronRight size={16} className="group-open:hidden" />
-          <ChevronDown size={16} className="hidden group-open:block" />
+          <ChevronRightIcon className="group-open:hidden" />
+          <ChevronDownIcon className="hidden group-open:inline-block" />
         </span>
       ) : (
         <span aria-hidden="true" />

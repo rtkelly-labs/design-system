@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDownIcon, ChevronRightIcon } from '../icons';
 import { cn, recipe } from '../lib/recipe';
 import { childrenToText, slugify } from '../lib/slug';
 
@@ -176,8 +176,8 @@ export const ReportDetails = forwardRef<HTMLDetailsElement, ReportDetailsProps>(
         <summary className={styles.summary()}>
           {/* Told by its direction, not its colour, so it survives greyscale printing. */}
           <span aria-hidden="true" className="shrink-0 text-accent-primary">
-            <ChevronRight size={16} className="group-open:hidden" />
-            <ChevronDown size={16} className="hidden group-open:block" />
+            <ChevronRightIcon className="group-open:hidden" />
+            <ChevronDownIcon className="hidden group-open:inline-block" />
           </span>
           <span className="flex-1">{summary}</span>
           {note ? <span className={styles.summaryNote()}>{note}</span> : null}
