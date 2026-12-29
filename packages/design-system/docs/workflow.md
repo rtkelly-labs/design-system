@@ -33,7 +33,7 @@ The rules in `AGENTS.md` § *Conventions*, with the reasoning and the incidents 
    run it runs them all. See [`docs/ci.md`](./ci.md).) `visual` is sharded, so the
    verdict is recorded by the `record` job, which needs every shard to have
    passed and to have computed the same key, as a miss — never by a shard, and
-   never on a pull request, so the key means the whole a11y matrix passed. `pnpm check:governance`
+   never on a pull request, so the key means every suite of the required check passed. `pnpm check:governance`
    holds the exception to that shape: no other job may read the verdict, the
    lookup is pull-request-only, the recorder never runs on one, and the key
    names both the input hash and the image.
@@ -43,7 +43,8 @@ The rules in `AGENTS.md` § *Conventions*, with the reasoning and the incidents 
    background suites, the applied site and the samples run there only when the
    pull request edits what they are about; otherwise the merge queue is the
    first to run them, and it always runs all of them, in full. **Nothing may be
-   cut from both.** See "Most suites wait for the queue" in [`docs/ci.md`](./ci.md).
+   cut from both**, with one exception the owner accepted: the phone-width accessibility scans of
+   components with no phone-width case run once a day on `main` (`a11y-daily.yml`). See "Most suites wait for the queue" in [`docs/ci.md`](./ci.md).
    Labelling the PR **`ready-to-merge`** runs `regression.yml`, which prints the
    reports and waits for the PR evidence, on that push and every later one
    while the label stays. It reports as the
