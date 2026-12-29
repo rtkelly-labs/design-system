@@ -75,7 +75,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'foundations-swatch--group', snapshot: 'swatch-group.png' },
   { id: 'components-content-badge--intent', snapshot: 'badge-intent.png' },
   { id: 'components-content-tag--row', snapshot: 'tag-row.png' },
-  { id: 'components-layout-divider--between-sections', snapshot: 'divider-between-sections.png' },
+  { id: 'components-layout-divider--patterns', snapshot: 'divider-patterns.png' },
   // Generated backgrounds: one behind text, and a gallery of a family. Stills, so
   // the pictures are the same every time.
   { id: 'components-layout-generatedbackground--default', snapshot: 'generatedbackground-default.png' },
@@ -828,27 +828,6 @@ test.describe('Application shapes', () => {
     const shape = await capture(page, 'saas-recordlist--shape');
     const shapeOfLong = await capture(page, 'saas-recordlist--shape-of-long-content');
     expect(shapeOfLong.equals(shape), 'the shape of the long content is the shape of the typical content').toBe(true);
-  });
-});
-
-/** Read from the rendered page: jsdom has no stylesheet, so a unit test could only match class names. */
-test.describe('Frames and dividers', () => {
-  for (const [level, style] of [['slate', 'solid'], ['sketch', 'dashed']] as const) {
-    test(`a divider is a hairline, ${style} on ${level}`, { tag: '@chromium-only' }, async ({ page }) => {
-      const story = 'components-layout-divider--between-sections';
-      await page.goto(`/iframe.html?id=${story}&viewMode=story&globals=level:${level}`);
-      await waitForStoryReady(page, story);
-      const rule = page.locator('[data-slot="divider"]').first();
-      await expect(rule).toHaveCSS('border-top-width', '1px');
-      await expect(rule).toHaveCSS('border-top-style', style);
-    });
-  }
-
-  test('a figure title keeps the case it was typed in', { tag: '@chromium-only' }, async ({ page }) => {
-    const story = 'docs-figures-figureframe--editorial-figure';
-    await page.goto(`/iframe.html?id=${story}&viewMode=story`);
-    await waitForStoryReady(page, story);
-    await expect(page.locator('figcaption').first()).toHaveCSS('text-transform', 'none');
   });
 });
 

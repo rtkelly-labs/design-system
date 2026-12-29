@@ -40,6 +40,7 @@ export const ACRONYM_COMPONENTS = new Set(['TLDR']);
 /** @typedef {'shared-frame'|'delegate'|'no-dom-root'|'legacy-name'|'data-carrier'} AliasKind */
 /** @type {Record<string, {kind: AliasKind, reason: string, slot?: string, family?: string}>} */
 export const ALIASES = {
+  AsciiDivider: { kind: 'delegate', slot: 'divider', reason: 'Deprecated alias; renders Divider.' },
   BarChart: { kind: 'legacy-name', slot: 'barchart', reason: 'Predates the rule; consumers and visual tests target "barchart".' },
   DataTable: { kind: 'delegate', family: 'table', reason: 'Renders Table (or a paginated / virtual-scroll wrapper); its elements are table-*, datatable-paginated, datatable-select, datatable-select-all and table-virtual-scroll.' },
   Legend: { kind: 'legacy-name', slot: 'fieldset-legend', reason: 'The legend of Fieldset; named for its parent before the rule.' },

@@ -17,7 +17,7 @@
  *
  * The classes that used to live here — `.brutalist-card`, `.brutalist-btn`,
  * `.brutalist-badge`, `.ascii-divider` — are now utilities inside `Card`,
- * `Badge` and `Divider`. `.brutalist-btn` and `.brutalist-btn-pink` had no
+ * `Badge` and `AsciiDivider`. `.brutalist-btn` and `.brutalist-btn-pink` had no
  * caller anywhere in this package and are gone; use `<Button />`.
  */
 /* Fonts are self-hosted, from `@fontsource`, and that is a correctness choice

@@ -104,11 +104,15 @@ measurements rather than a guess:
   `--runs`, `--branch`, `--json`). The "Roughly" column above is its p50 over
   20 runs in September 2026. It had said `visual` took 60s when its median was
   over five minutes, because nothing read those timings.
-- **The a11y suite's narrow viewport is scoped on pull requests.** `mobile` scans
-  only components with a narrow-viewport case in `visual.spec.ts` (58 scans, not
-  233), when it runs the suite at all. Every merge-queue commit runs the full matrix (`all`), so the
-  claim that the rest agree with desktop is checked rather than trusted. The gate used to
-  run the whole of `ci.yml` a second time for those scans. The evidence and the rule are in `scannedIn`, `tests/a11y.spec.ts`.
+- **The a11y suite's narrow viewport is scoped.** In the required check `mobile` scans
+  only components with a narrow-viewport case in `visual.spec.ts` (124 scans, not
+  504). `a11y-daily.yml` scans all of them once a day on `main`, so the claim that the rest agree
+  with desktop is still checked, up to a day late. Those scans ran on every merge-queue commit until
+  December 2026, four runner-minutes a merge, and found three problems in all. When the daily scan fails, its
+  check is on `main`'s head, and the release train deploys nothing from that commit. Fix the component
+  and add its row to `MOBILE_CASES`, which puts it in the required check. The evidence and the rule are in `scannedIn`, `tests/a11y.spec.ts`.
+- **A daily run needs something new to look at.** `scripts/since-last-run.mjs` skips it when `main` has not
+  moved since the workflow last passed, or has had no commit for a month. A failed run is tried again the next day, and after a quiet month it stays red without being tried.
 - **`visual` reuses a verdict its inputs already earned.** Its first step hashes
   every tracked file that can reach the job's result (`scripts/render-inputs.mjs`,
   default-deny; `--list` prints what it leaves out) and, on a pull request,
@@ -153,7 +157,7 @@ measurements rather than a guess:
   (`gh run list --event merge_group`), not on the pull request. Fix it, push, and it queues again.
   To run everything beforehand, dispatch the workflow on the branch: `gh workflow run ci.yml --ref <branch>`.
 - **The walkthrough reuses a report the same way.** Same hash, keyed
-  `walkthrough-report-*`: on `main`, or a pull request labelled `walkthrough`, whose inputs already
+  `walkthrough-report-*`: the daily run on `main`, or a pull request labelled `walkthrough`, whose inputs already
   rendered one, the report (~22 MB) is restored from cache instead of re-captured.
   On `main` that restored set is not uploaded again: the evidence manifest points
   at the main commit that rendered it.
@@ -258,10 +262,9 @@ it changes the report package or `DESIGN.md`, which the manifesto is printed fro
 `pnpm walkthrough` captures every Storybook story on **every level**
 (derived from `THEME_LEVELS`, so a new rung widens the matrix automatically)
 and publishes Playwright's own HTML report to
-`walkthrough-report/`. CI attaches it as `evidence-walkthrough-<sha>`: the full
-render set for every `main` commit (or a pointer to the main commit whose set it
-restored, when nothing a story renders changed), and on a pull request labelled
-`walkthrough` only the captures its merge base lacks — unpack the base's set (the manifest's
+`walkthrough-report/`. CI attaches it as `evidence-walkthrough-<sha>`: once a day the full
+render set of `main`'s newest commit (or a pointer to the last set, when nothing a story
+renders changed), and on a pull request labelled `walkthrough` only the captures main's last set lacks — unpack that set (the manifest's
 `complementOf`) first, then the PR's artifact into the same folder on top, so the
 PR's `index.html` is the one you open. The [evidence manifest](./evidence-pipeline.md#evidence-per-commit) says which.
 

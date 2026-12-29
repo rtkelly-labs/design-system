@@ -108,7 +108,7 @@ export const TreeDiagram = React.forwardRef<HTMLDivElement, TreeDiagramProps>(fu
           {rows.map((row) => {
             const emphasized = hasAccent && row.accent;
             return <li className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-6" key={row.key}>
-              <span className="whitespace-nowrap"><span aria-hidden="true" className="select-none whitespace-pre font-mono text-content-muted">{row.branch}</span><span className={cn(emphasized ? 'text-accent-primary' : 'text-content-primary')}>{row.label}</span></span>
+              <span className="whitespace-nowrap"><span aria-hidden="true" className="select-none text-content-muted">{row.branch}</span><span className={cn(emphasized ? 'text-accent-primary' : 'text-content-primary')}>{row.label}</span></span>
               {row.meta ? <span className={cn('tabular-nums', emphasized ? 'text-accent-secondary' : 'text-content-secondary')}>{row.meta}</span> : <span />}
             </li>;
           })}

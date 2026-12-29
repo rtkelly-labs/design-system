@@ -1,6 +1,13 @@
+import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Divider } from '../components/Divider';
 
+/**
+ * `Divider`, not `AsciiDivider`. The old name described a rule drawn in
+ * characters, and the default is now a line: solid on `slate`, dashed on `sketch`.
+ * `AsciiDivider` survives as a deprecated alias for existing call sites, so
+ * there is deliberately no story for it: a story is a recommendation.
+ */
 const meta: Meta<typeof Divider> = {
   title: 'Components/Layout/Divider',
   component: Divider,
@@ -10,27 +17,34 @@ const meta: Meta<typeof Divider> = {
 export default meta;
 type Story = StoryObj<typeof Divider>;
 
-/** A hairline, solid on `slate` and dashed on `sketch`. */
 export const Default: Story = {};
 
-/** Between two parts of a page. Space does most of the separating, and the line confirms it. */
-export const BetweenSections: Story = {
+/**
+ * The default, `rule`, is a line. These two draw it in characters instead, for a
+ * page whose subject is a terminal.
+ */
+export const Variants: Story = {
   render: () => (
-    <div className="max-w-xl font-sans text-content-primary">
-      <p className="m-0">The writer flushes a row group when it reaches the size you set.</p>
-      <Divider />
-      <p className="m-0">The reader opens one row group at a time, so memory follows that size.</p>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+      <Divider variant="terminal" />
+      <Divider variant="pencil" />
     </div>
   ),
 };
 
-/** `className` sets the space around it. */
-export const Tight: Story = {
+/**
+ * `pattern` repeats to fill the width, overriding both the variant and the
+ * level. Keep it to characters the mono stack actually carries — the display
+ * font is latin-only, so box-drawing glyphs can fall back to a different face
+ * mid-rule.
+ */
+export const Patterns: Story = {
   render: () => (
-    <div className="max-w-xl font-sans text-content-primary">
-      <p className="m-0">Rows written: 1,204</p>
-      <Divider className="my-2" />
-      <p className="m-0">Rows skipped: 3</p>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+      <Divider />
+      <Divider pattern="=" />
+      <Divider pattern="-=" />
+      <Divider pattern="*" />
     </div>
   ),
 };

@@ -291,7 +291,7 @@
     "heavyPanels": 0,
     "maxDepth": 1
   },
-  "components-layout-divider--between-sections": {
+  "components-layout-divider--patterns": {
     "heavyPanels": 0,
     "maxDepth": 0
   },
@@ -568,35 +568,35 @@
     "maxDepth": 0
   },
   "docs-content-terminaloutput--default": {
-    "heavyPanels": 0,
+    "heavyPanels": 1,
     "maxDepth": 0
   },
   "docs-content-terminaloutput--sketch-theme": {
-    "heavyPanels": 0,
+    "heavyPanels": 1,
     "maxDepth": 0
   },
   "docs-figures-activitygrid--blog-posting-cadence": {
-    "heavyPanels": 0,
+    "heavyPanels": 1,
     "maxDepth": 0
   },
   "docs-figures-activitygrid--sketch-theme": {
-    "heavyPanels": 0,
+    "heavyPanels": 1,
     "maxDepth": 0
   },
   "docs-figures-beforeafter--default": {
-    "heavyPanels": 0,
+    "heavyPanels": 1,
     "maxDepth": 0
   },
   "docs-figures-beforeafter--sketch-theme": {
-    "heavyPanels": 0,
+    "heavyPanels": 1,
     "maxDepth": 0
   },
   "docs-figures-changesummary--default": {
-    "heavyPanels": 0,
+    "heavyPanels": 1,
     "maxDepth": 0
   },
   "docs-figures-changesummary--sketch-theme": {
-    "heavyPanels": 0,
+    "heavyPanels": 1,
     "maxDepth": 0
   },
   "docs-figures-decision--default": {
@@ -608,12 +608,12 @@
     "maxDepth": 1
   },
   "docs-figures-drawingsheet--change-review": {
-    "heavyPanels": 6,
-    "maxDepth": 2
+    "heavyPanels": 0,
+    "maxDepth": 1
   },
   "docs-figures-drawingsheet--sketch-theme": {
-    "heavyPanels": 5,
-    "maxDepth": 2
+    "heavyPanels": 0,
+    "maxDepth": 1
   },
   "docs-figures-figurecompositions--editorial-plan": {
     "heavyPanels": 0,
@@ -633,90 +633,90 @@
   },
   "docs-figures-filechangetree--default": {
     "heavyPanels": 0,
-    "maxDepth": 1
+    "maxDepth": 0
   },
   "docs-figures-filechangetree--sketch-theme": {
     "heavyPanels": 0,
-    "maxDepth": 1
+    "maxDepth": 0
   },
   "docs-figures-flowdiagram--optimistic-ui": {
-    "heavyPanels": 0,
+    "heavyPanels": 1,
     "maxDepth": 0
   },
   "docs-figures-flowdiagram--sketch-theme": {
-    "heavyPanels": 0,
+    "heavyPanels": 1,
     "maxDepth": 0
   },
   "docs-figures-ganttchart--editorial-calendar": {
-    "heavyPanels": 0,
+    "heavyPanels": 1,
     "maxDepth": 0
   },
   "docs-figures-ganttchart--sketch-theme": {
-    "heavyPanels": 0,
+    "heavyPanels": 1,
     "maxDepth": 0
   },
   "docs-figures-indexedsection--default": {
-    "heavyPanels": 4,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "docs-figures-indexedsection--sketch-theme": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "docs-figures-metricstrip--default": {
-    "heavyPanels": 0,
+    "heavyPanels": 1,
     "maxDepth": 0
   },
   "docs-figures-metricstrip--sketch-theme": {
-    "heavyPanels": 0,
+    "heavyPanels": 1,
     "maxDepth": 0
   },
   "docs-figures-swatchcompare--default": {
-    "heavyPanels": 0,
+    "heavyPanels": 1,
     "maxDepth": 1
   },
   "docs-figures-swatchcompare--sketch-theme": {
-    "heavyPanels": 0,
+    "heavyPanels": 1,
     "maxDepth": 1
   },
   "docs-figures-termgrid--default": {
-    "heavyPanels": 0,
+    "heavyPanels": 1,
     "maxDepth": 0
   },
   "docs-figures-termgrid--sketch-theme": {
-    "heavyPanels": 0,
+    "heavyPanels": 1,
     "maxDepth": 0
   },
   "docs-figures-timeline--shipped": {
-    "heavyPanels": 0,
+    "heavyPanels": 1,
     "maxDepth": 0
   },
   "docs-figures-timeline--sketch-theme": {
-    "heavyPanels": 0,
+    "heavyPanels": 1,
     "maxDepth": 0
   },
   "docs-figures-tokentable--default": {
-    "heavyPanels": 0,
+    "heavyPanels": 1,
     "maxDepth": 1
   },
   "docs-figures-tokentable--sketch-theme": {
-    "heavyPanels": 0,
+    "heavyPanels": 1,
     "maxDepth": 1
   },
   "docs-figures-treediagram--default": {
-    "heavyPanels": 0,
+    "heavyPanels": 1,
     "maxDepth": 0
   },
   "docs-figures-treediagram--sketch-theme": {
-    "heavyPanels": 0,
+    "heavyPanels": 1,
     "maxDepth": 0
   },
   "docs-figures-uptimestrip--default": {
-    "heavyPanels": 0,
+    "heavyPanels": 1,
     "maxDepth": 0
   },
   "docs-figures-uptimestrip--sketch-theme": {
-    "heavyPanels": 0,
+    "heavyPanels": 1,
     "maxDepth": 0
   },
   "docs-layout-breadcrumbs--default": {

@@ -115,8 +115,8 @@ the changes below:
 
 And the primitives that are heavy by default, which is where those pages get their weight:
 `Card`, `StatCard`, `NoteBlock`, `IndexedSection`, `PricingTier`, `Feature`, `Hero`,
-`CTASection`, `TLDR`, a grid `DataTable`, `CodeBlock`, `TerminalOutput`, and `FigureFrame` (its
-edge was 2px strong; it is now 1px `border.default`, so it no longer counts). At that census, 102 of the 180 stories carried at least one heavy panel; 78 carried
+`CTASection`, `TLDR`, a grid `DataTable`, `CodeBlock`, `TerminalOutput`, and `FigureFrame`. `FigureFrame`,
+`DrawingSheet` and `IndexedSection` are quiet since, and heavy only with `weight="strong"`. At that census, 102 of the 180 stories carried at least one heavy panel; 78 carried
 none.
 
 `VerdictBand/AllOutcomes` and `Foundations/ThemeLadder` also rank high, and are not problems:

@@ -11,7 +11,6 @@ import {
   childItems,
   defineAsciiItem,
   AsciiFrameBody,
-  AsciiFrameConnector,
   hasHost,
   itemText,
   listItems,
@@ -91,7 +90,7 @@ export const Timeline = React.forwardRef<HTMLDivElement, TimelineProps>(function
                   <span className={cn('tabular-nums', state === 'next' ? 'text-content-muted' : 'text-content-primary')}>{event.date}</span>
                   <span className={stateClass(palette, state)}>{label}</span>
                 </div>
-                {last ? null : <AsciiFrameConnector className="left-2.5" />}
+                {last ? null : <span aria-hidden="true" className="absolute top-7 bottom-1 left-2.5 border-l border-edge-default" />}
               </li>
             );
           })}

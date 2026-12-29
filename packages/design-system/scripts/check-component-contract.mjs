@@ -120,7 +120,6 @@ const KNOWN_GAPS = {
 
   // Parts the package keeps to itself.
   AsciiFrameArrow: CLASS_ONLY,
-  AsciiFrameConnector: CLASS_ONLY,
   AsciiFrameProse: ['ref'],
   AsciiFrameRule: ['ref'],
   AsciiFrameRuleY: ['ref'],
