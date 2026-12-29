@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import type { ReactElement } from 'react';
 import { describe, expect, it } from 'vitest';
 import {
   FigureFrame,
@@ -24,9 +25,22 @@ describe('FigureFrame', () => {
     const frame = screen.getByRole('figure', { name: 'FLOW' });
     expect(frame).toBeTruthy();
     expect(screen.getByText('FLOW')).toBeTruthy();
-    expect(frame.className).toContain('border-edge-strong');
-    expect(frame.className).toContain('bg-surface-base');
     expect(screen.getByText('A request flow.')).toBeTruthy();
+    expect(frame.className).not.toContain('border-dashed');
+  });
+
+  it('is a box round several parts and a line over one, unless form says otherwise', () => {
+    const root = (node: ReactElement) => render(node).container.querySelector('[data-slot="figure-frame"]')!.className.split(' ');
+    expect(root(<FigureFrame><p>a</p><p>b</p></FigureFrame>)).toContain('border');
+    expect(root(<FigureFrame><p>a</p></FigureFrame>)).toContain('border-t');
+    expect(root(<FigureFrame form="line"><p>a</p><p>b</p></FigureFrame>)).toContain('border-t');
+    expect(root(<FigureFrame form="box"><p>a</p></FigureFrame>)).toContain('border');
+  });
+
+  it('declares a weight only when it is given one, so that it follows what it is in', () => {
+    const weight = (node: ReactElement) => render(node).container.querySelector('[data-slot="figure-frame"]')!.getAttribute('data-weight');
+    expect(weight(<FigureFrame weight="strong">a</FigureFrame>)).toBe('strong');
+    expect(weight(<FigureFrame>a</FigureFrame>)).toBeNull();
   });
 
   it('extracts text from Markdown list items without coupling callers to DOM helpers', () => {

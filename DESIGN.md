@@ -288,17 +288,20 @@ emphasis only while they are rare. When every card was framed and lifted, nothin
 **quiet is the default everywhere** (`DEFAULT_WEIGHT`): with no `data-weight` declared, nothing is
 strong, the primary button and the status marks included.
 
-Three things may be strong, each by explicit opt-in:
+Four things may be strong, each by explicit opt-in:
 
 | | Strong drawing | How it is asked for |
 |---|---|---|
 | the page's **one primary action** | keeps its frame and gains the offset shadow at rest | `<Button variant="primary" weight="strong">` |
 | a **warning or danger** mark | framed in `border.strong`, with the offset shadow | a strong molecule around it, or `data-weight="strong"` on a container |
 | the **one card that needs attention** | the 2px `border.strong` frame and the offset shadow | `<Card weight="strong">` |
+| the **one figure or procedure the page is about** | 2px lines in `border.strong`, a solid reference, and what is done is filled. No shadow | `weight="strong"` on `FigureFrame`, `DrawingSheet`, `IndexedSection` or `Steps` |
 
 - **Weight belongs to the molecule.** It declares `data-weight="strong"` and the atoms inside follow it
   through the `strong:` variant, because a badge does not know whether its card is the one that
   matters. Each `Card` declares its own weight, so a strong region does not make every card in it strong.
+- **A quiet figure never puts a box in a box.** Round several parts it is a thin box; over one part, or inside
+  something already framed (`data-framed`), it is a line. A strong one keeps its box anywhere.
 - **There is no strong mode for an application.** If everything is louder, the one card that needs
   attention cannot stand out.
 - **Table headers are never strong**: no capitals, no accent, at any weight. There is one on every table.

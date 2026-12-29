@@ -14,4 +14,27 @@ describe('Steps', () => {
     render(<Steps />);
     expect(screen.getByText('Empty procedure.')).toBeTruthy();
   });
+
+  const markers = (container: HTMLElement) => [...container.querySelectorAll('[data-slot="steps-marker"]')].map((marker) => marker.textContent);
+
+  it('is plain instructions when no step has a state', () => {
+    const { container } = render(<Steps><ol><li>Copy</li><li>Register</li></ol></Steps>);
+    expect(markers(container)).toEqual(['1', '2']);
+    expect(container.querySelector('[aria-current]')).toBeNull();
+    expect(screen.queryByText('(Done)')).toBeNull();
+  });
+
+  it('says each state in words as well as drawing it', () => {
+    const { container } = render(<Steps><ol><li>Copy</li><li><strong>Register</strong></li><li><em>Document</em></li></ol></Steps>);
+    expect(markers(container)).toEqual(['', '2', '3']);
+    expect(container.querySelector('[aria-current="step"]')?.textContent).toContain('Register');
+    for (const word of ['(Done)', 'Now', '(Next)']) expect(screen.getByText(word)).toBeTruthy();
+  });
+
+  it('takes its own markers, words and weight', () => {
+    const { container } = render(<Steps weight="strong" stateLabels={{ now: 'You are here' }}><Step title="Copy" marker="A" state="done" /><Step title="Register" marker="B" state="now" /></Steps>);
+    expect(markers(container)).toEqual(['A', 'B']);
+    expect(screen.getByText('You are here')).toBeTruthy();
+    expect(container.querySelector('[data-slot="steps"]')?.getAttribute('data-weight')).toBe('strong');
+  });
 });
