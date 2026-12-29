@@ -15,7 +15,7 @@ describe('PullRequestPage', () => {
     const checks = screen.getByRole('region', { name: 'Checks' });
     expect(within(checks).getAllByRole('listitem')).toHaveLength(6);
     expect(within(checks).getByText('pending')).toBeTruthy();
-    expect(within(checks).getByText('no verdict')).toBeTruthy();
+    expect(within(checks).getByText('No verdict')).toBeTruthy();
   });
 
   it('opens the files that carry review comments and counts them', () => {

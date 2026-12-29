@@ -313,7 +313,7 @@ function BackgroundCatalogue() {
 }
 
 export const PLATES: readonly PlateSpec[] = [
-  { component: 'TypeSpecimen', group: 'Foundations', height: 220, layout: 'side', states: fromStories(TypeSpecimenStories, ['Sets', 'InUse']) },
+  { component: 'TypeSpecimen', group: 'Foundations', height: 232, layout: 'side', states: fromStories(TypeSpecimenStories, ['Sets', 'InUse']) },
   { component: 'Button', group: 'Primitives', height: 126, layout: 'side', states: buttonStates() },
   { component: 'ButtonGroup', group: 'Primitives', height: 25, layout: 'side', states: fromStories(ButtonGroupStories, ['Default']) },
   // The composition layer (ADR 0012). Heights measured in print: 28.55, 49.28 and 29.34mm.
@@ -454,7 +454,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'FilterBar', group: 'Data display', height: 43, layout: 'stack', states: fromStories(FilterBarStories, ['Default']) },
   { component: 'ServiceMap', rungs: ['sketch'], group: 'Data display', height: 59, layout: 'stack', states: fromStories(ServiceMapStories, ['Checkout']) },
   { component: 'AlertList', rungs: ['sketch'], group: 'Data display', height: 94, layout: 'stack', states: fromStories(AlertListStories, ['Mixed']) },
-  { component: 'IncidentTimeline', rungs: ['sketch'], group: 'Data display', height: 162, layout: 'stack', states: fromStories(IncidentTimelineStories, ['Resolved']) },
+  { component: 'IncidentTimeline', rungs: ['sketch'], group: 'Data display', height: 163, layout: 'stack', states: fromStories(IncidentTimelineStories, ['Resolved']) },
   { component: 'IdChip', group: 'Data display', height: 75, layout: 'stack', states: fromStories(IdChipStories, ['InTable']) },
   { component: 'SeverityBadge', group: 'Feedback', height: 40, layout: 'side', states: fromStories(SeverityBadgeStories, ['LogLevels', 'AlertStates']) },
   { component: 'FreshnessIndicator', group: 'Feedback', height: 38, layout: 'side', states: fromStories(FreshnessIndicatorStories, ['Fresh', 'Stale']) },

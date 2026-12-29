@@ -23,6 +23,7 @@ import {
   Badge,
   Button,
   ButtonGroup,
+  DragIcon,
   EmptyState,
   Input,
   Menu,
@@ -31,6 +32,7 @@ import {
   MenuRadioItem,
   MenuSeparator,
   Modal,
+  MoreIcon,
   Progress,
   Select,
   Tag,
@@ -402,11 +404,11 @@ export default function KanbanBoard() {
   );
 
   return (
-    <main className="min-h-screen bg-surface-base p-4 font-mono text-content-primary sm:p-6 print:p-0">
+    <main data-type-set="dense" className="min-h-screen bg-surface-base p-4 font-mono text-content-primary sm:p-6 print:p-0">
       <header className="mb-4 flex flex-col gap-4 print:mb-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="m-0 text-xs font-bold tracking-widest text-accent-primary uppercase">Project / DS-CORE</p>
+            <p className="m-0 font-sans text-sm font-bold text-content-secondary">DS Core</p>
             <h1 className="m-0 font-display text-3xl font-bold uppercase tracking-tight">Sprint 42 board</h1>
           </div>
           <div className="w-full max-w-xs print:max-w-[16rem]">
@@ -503,7 +505,7 @@ export default function KanbanBoard() {
                         : `${ids.length} cards`
                     }
                   >
-                    {col.wip !== undefined ? `${ids.length}/${col.wip}${wipOver ? ' OVER' : ''}` : ids.length}
+                    {col.wip !== undefined ? `${ids.length}/${col.wip}${wipOver ? ' over' : ''}` : ids.length}
                   </span>
                 </div>
                 <SortableContext id={col.id} items={vis} strategy={verticalListSortingStrategy}>
@@ -571,7 +573,7 @@ export default function KanbanBoard() {
                     </form>
                   ) : (
                     <Button size="xs" onClick={() => startAdding(col.id)}>
-                      + Add card
+                      Add card
                     </Button>
                   )}
                 </div>
@@ -717,7 +719,7 @@ function CardItem({ task, column, onOpen, onMove, onDelete }: CardItemProps) {
         <div className="mb-1 flex items-center justify-between gap-2">
           <span className="flex items-center gap-2 text-xs text-content-muted">
             <span className="cursor-grab px-1 font-bold" aria-hidden="true">
-              ::
+              <DragIcon />
             </span>
             {task.id}
           </span>
@@ -726,7 +728,7 @@ function CardItem({ task, column, onOpen, onMove, onDelete }: CardItemProps) {
               align="end"
               trigger={
                 <Button size="icon" className="border-transparent" aria-label={`Actions for ${task.id}`}>
-                  ...
+                  <MoreIcon />
                 </Button>
               }
             >

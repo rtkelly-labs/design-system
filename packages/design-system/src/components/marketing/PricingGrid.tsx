@@ -41,7 +41,7 @@ export interface PricingGridProps
  * ```tsx
  * <PricingGrid title="Pricing" columns={2}>
  *   <PricingTier name="Solo" price="$0" period="/month" features={['One workspace']} />
- *   <PricingTier name="Team" price="$12" period="/seat" badge="POPULAR" accent="tertiary" />
+ *   <PricingTier name="Team" price="$12" period="/seat" badge="Popular" accent="tertiary" />
  * </PricingGrid>
  * ```
  */
@@ -122,7 +122,7 @@ export interface PricingTierProps extends Omit<HTMLAttributes<HTMLDivElement>, '
 const pricingTier = recipe({
   slots: {
     root: 'relative flex flex-col justify-between',
-    badge: 'absolute -top-3 left-4 inline-block px-2 py-[0.15rem] font-sans text-[length:var(--ds-type-caption)] font-bold uppercase text-content-inverse',
+    badge: 'absolute -top-3 left-4 inline-block px-2 py-[0.15rem] type-status text-content-inverse',
     name: 'mb-2 font-display text-[1.1rem] font-extrabold text-content-primary',
     priceRow: 'mb-4',
     price: 'font-display text-[3rem] font-black',
@@ -153,7 +153,7 @@ const pricingTier = recipe({
  *   description="For a team that ships together."
  *   features={['Shared workspaces', 'Audit log']}
  *   accent="tertiary"
- *   badge="POPULAR"
+ *   badge="Popular"
  *   action={<Button variant="tertiary" className="w-full justify-center">Start</Button>}
  * />
  * ```

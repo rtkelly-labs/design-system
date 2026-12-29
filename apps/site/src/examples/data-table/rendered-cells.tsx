@@ -4,32 +4,32 @@ import { Badge, DataTable, type Column } from '@rtkelly-labs/design-system';
 import { DEPLOYMENTS, formatDuration, formatStamp, type Deployment } from '@/data/fixtures';
 
 const STATUS_INTENT = {
-  LIVE: 'success',
-  FAILED: 'danger',
-  'ROLLED BACK': 'warning',
-  BUILDING: 'info',
+  Live: 'success',
+  Failed: 'danger',
+  'Rolled back': 'warning',
+  Building: 'info',
 } as const;
 
 const columns: Column<Deployment>[] = [
-  { header: 'SERVICE', accessor: 'service', rowHeader: true },
+  { header: 'Service', accessor: 'service', rowHeader: true },
   {
-    header: 'STATUS',
+    header: 'Status',
     accessor: (row) => <Badge accent={STATUS_INTENT[row.status]}>{row.status}</Badge>,
     // Sort on the value, not on the rendered badge.
     sortValue: (row) => row.status,
   },
   {
-    header: 'DURATION',
+    header: 'Duration',
     accessor: (row) => (row.duration ? formatDuration(row.duration) : '—'),
     sortValue: (row) => row.duration,
     className: 'text-right tabular-nums',
   },
   {
-    header: 'STARTED',
+    header: 'Started',
     accessor: (row) => formatStamp(row.startedAt),
     sortValue: (row) => row.startedAt,
   },
-  { header: 'AUTHOR', accessor: 'author', enableSorting: false },
+  { header: 'Author', accessor: 'author', enableSorting: false },
 ];
 
 export default function RenderedCells() {

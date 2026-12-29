@@ -128,7 +128,7 @@ measurements rather than a guess:
   A reused run is visible: the job's summary opens with *Visual verdict reused*
   and names the key, and every step after the lookup reports skipped.
 - **The walkthrough reuses a report the same way.** Same hash, keyed
-  `walkthrough-report-*`: on a pull request — and on `main` — whose inputs already
+  `walkthrough-report-*`: on `main`, or a pull request labelled `walkthrough`, whose inputs already
   rendered one, the report (~22 MB) is restored from cache instead of re-captured.
   On `main` that restored set is not uploaded again: the evidence manifest points
   at the main commit that rendered it.
@@ -146,7 +146,7 @@ the merge base; on `main`, published for good as assets of a weekly
 `evidence-<ISO week>` prerelease by `evidence-archive.yml`. The parts, names and how to read the history back are in
 [`evidence-pipeline.md`](./evidence-pipeline.md#evidence-per-commit).
 
-- **The walkthrough is the long pole of the whole PR**, not `ci.yml` — one test
+- **The walkthrough is one of the longest jobs**, so a pull request runs it only when asked — one test
   per story, four captures each, and it grows by four screenshots per component.
 - **Both Playwright suites are wait-bound, not CPU-bound.** They spend their time
   on page loads, `document.fonts.ready` and per-capture settle waits, so they
@@ -243,13 +243,18 @@ it changes the report package or `DESIGN.md`, which the manifesto is printed fro
 and publishes Playwright's own HTML report to
 `walkthrough-report/`. CI attaches it as `evidence-walkthrough-<sha>`: the full
 render set for every `main` commit (or a pointer to the main commit whose set it
-restored, when nothing a story renders changed), and on a pull request only the
-captures its merge base lacks — unpack the base's set (the manifest's
+restored, when nothing a story renders changed), and on a pull request labelled
+`walkthrough` only the captures its merge base lacks — unpack the base's set (the manifest's
 `complementOf`) first, then the PR's artifact into the same folder on top, so the
 PR's `index.html` is the one you open. The [evidence manifest](./evidence-pipeline.md#evidence-per-commit) says which.
 
 Download it, unzip, open `index.html` — it works straight from `file://`, no
 server needed. `pnpm walkthrough:show` serves it locally.
+
+**A pull request runs it only with the `walkthrough` label**: once when the label is
+added, then on every push while it stays. It used to run on every push, about a tenth of all
+pull-request runner time. The before/after comment (`pr-evidence.yml`) shows what a change
+looks like; add the label when the change could reach every story, such as a token or a font.
 
 It is **not** a gate. It asserts nothing about how things should look; it makes
 what they *do* look like reviewable. Visual regression stays in `ci.yml`.
