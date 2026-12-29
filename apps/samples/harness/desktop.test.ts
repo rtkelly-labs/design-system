@@ -160,10 +160,11 @@ test('a message is read only when it is one of ours and whole, and nothing else 
   const mark = 'desktop-app';
   assert.deepEqual(readFromApp({ mark, type: 'notify', title: 'Saved', intent: 'success', html: '<b>' }), { type: 'notify', title: 'Saved', intent: 'success' });
   assert.deepEqual(readFromApp({ mark, type: 'at', item: 'DS-1', title: 'One' }), { type: 'at', item: 'DS-1', title: 'One' });
+  assert.deepEqual(readFromApp({ mark, type: 'at', item: 'DS-1', title: 'x'.repeat(2001) }), { type: 'at', item: 'DS-1', title: 'x'.repeat(2000) }, 'a long title is cut');
   assert.deepEqual(readFromDesktop({ mark, type: 'look', theme: 'sketch', weight: 'quiet' }), { type: 'look', theme: 'sketch', weight: 'quiet' });
   for (const junk of [
     null, undefined, 'ready', 7, [], {}, { type: 'ready' }, { mark, type: 'item', item: 'DS-1' }, { mark, type: 'notify', title: 'x', intent: 'loud' },
-    { mark, type: 'at', item: 'DS-1' }, { mark, type: 'refused' }, { mark, type: 'done' }, { mark, type: 'open', href: 4 }, { mark, type: 'open', href: 'x'.repeat(2001) },
+    { mark, type: 'at', item: 'DS-1' }, { mark, type: 'at', item: 'x'.repeat(2001), title: 'One' }, { mark, type: 'refused' }, { mark, type: 'done' }, { mark, type: 'open', href: 4 }, { mark, type: 'open', href: 'x'.repeat(2001) },
   ]) assert.equal(readFromApp(junk), null, JSON.stringify(junk));
   for (const junk of [null, { mark, type: 'ready' }, { mark, type: 'item', item: '' }, { mark, type: 'apps', hrefs: 'all' }, { mark, type: 'apps', hrefs: [1] }]) {
     assert.equal(readFromDesktop(junk), null, JSON.stringify(junk));
@@ -201,10 +202,14 @@ test('an app is at what it is showing, wherever one has gone back to, until it i
 test('an app that will not go somewhere leaves the history as it was', () => {
   const other = { ...card, item: 'DS-3' };
   const before = [other, card].reduce(visit, NOWHERE);
-  assert.deepEqual(refuse(before, 'kanban'), before);
+  assert.deepEqual(refuse(step(before, -1), before, other), before);
   // Asked from another app, the one that would not is now in front, with what it had.
   const away = visit(before, issue);
-  assert.deepEqual(refuse(away, 'kanban').places, [other, card, issue, card]);
+  assert.deepEqual(refuse(visit(away, other), away, other).places, [other, card, issue, card]);
+  // What was done before it said so is not undone.
+  assert.equal(refuse(leave(visit(away, other), 'inbox'), away, other).shown.inbox, undefined);
+  const on = visit(visit(away, other), { app: 'editor' });
+  assert.equal(refuse(on, away, other), on);
 });
 
 test('the recent things are newest first, once each, without the one that is open or an app alone', () => {

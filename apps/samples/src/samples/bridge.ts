@@ -42,6 +42,9 @@ const LONGEST = 2000;
 
 const INTENTS: readonly unknown[] = ['info', 'success', 'warning', 'danger'] satisfies Intent[];
 const text = (value: unknown): value is string => typeof value === 'string' && value.length > 0 && value.length <= LONGEST;
+/** Somebody's own words, which are cut when they are too long. An id or an address that was cut would be of something else. */
+const words = (value: unknown): value is string => typeof value === 'string' && value.length > 0;
+const cut = (value: string) => value.slice(0, LONGEST);
 
 type Fields = Record<string, unknown>;
 /** The parts of a message, when `data` is one of these. A page is sent all sorts, by extensions too. */
@@ -53,9 +56,9 @@ export function readFromApp(data: unknown): FromApp | null {
   if (type === 'ready') return { type };
   if (type === 'open') return text(href) ? { type, href } : null;
   if (type === 'refused' || type === 'done') return text(item) ? { type, item } : null;
-  if (type === 'at') return text(item) && text(title) ? { type, item, title } : null;
-  if (type === 'notify' && text(title) && INTENTS.includes(intent)) {
-    return { type, title, intent: intent as Intent, ...(text(detail) && { detail }) };
+  if (type === 'at') return text(item) && words(title) ? { type, item, title: cut(title) } : null;
+  if (type === 'notify' && words(title) && INTENTS.includes(intent)) {
+    return { type, title: cut(title), intent: intent as Intent, ...(words(detail) && { detail: cut(detail) }) };
   }
   return null;
 }
