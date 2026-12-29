@@ -1,0 +1,26 @@
+{
+  "pr": "694",
+  "head": "4115772d13ae6b25b01ed46023f8bc248e1832c4",
+  "base": "c884118d8388d15207303d95bdbef8549a2a02b4",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 301,
+  "baseStatus": "rendered",
+  "changed": [
+    "diffview-default",
+    "diffview-sketch",
+    "figurecompositions-incident",
+    "flowdiagram-optimistic",
+    "flowdiagram-sketch",
+    "pull-request-default",
+    "pull-request-sketch",
+    "reportdocument-quality-gate",
+    "review-report-default",
+    "review-report-sketch",
+    "timeline-shipped",
+    "timeline-sketch"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
