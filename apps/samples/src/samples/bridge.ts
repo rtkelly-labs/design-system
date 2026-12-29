@@ -29,8 +29,8 @@ export type FromApp =
   | ({ type: 'notify' } & Said)
   /** Where files would go in it as it is now, such as "DS-0871", or `null` when it has no use for any. */
   | { type: 'takes'; into: string | null }
-  /** Text somebody copied in it, and never a secret. */
-  | { type: 'copied'; text: string }
+  /** Text somebody copied in it, and never a secret, with what it was showing then as `at` has it. */
+  | { type: 'copied'; text: string; item?: string; title?: string }
   /** Files that were dropped on it and that it did nothing with. */
   | { type: 'files'; files: File[] };
 
@@ -72,7 +72,7 @@ export function readFromApp(data: unknown): FromApp | null {
   if (type === 'open') return text(href) ? { type, href } : null;
   if (type === 'refused' || type === 'done') return text(item) ? { type, item } : null;
   if (type === 'at') return text(item) && words(title) ? { type, item, title: cut(title) } : null;
-  if (type === 'copied') return upTo(copy, LONGEST_COPY) ? { type, text: copy } : null;
+  if (type === 'copied') return upTo(copy, LONGEST_COPY) ? { type, text: copy, ...(text(item) && words(title) && { item, title: cut(title) }) } : null;
   if (type === 'takes') return into === null || text(into) ? { type, into } : null;
   if (type === 'files') return files(given) ? { type, files: given } : null;
   if (type === 'notify' && words(title) && INTENTS.includes(intent)) {

@@ -12,6 +12,8 @@ import { linkTo } from './useLinkedItem';
 
 /** The desktop this page is in a window of, and there is only ever one. */
 let desktop: Desktop | null = null;
+/** What was opened last on this page. */
+let here: { item: string; title: string } | null = null;
 /** What this page would do with files, for as long as it would. */
 let taker: { into: string; take: (files: File[]) => void } | null = null;
 
@@ -53,7 +55,10 @@ export function useDesktop(): void {
       joined.leave,
       listenForToasts(document, (said) => joined.tell({ type: 'notify', ...said })),
       listenForLinks(document, () => apps, (href) => joined.tell({ type: 'open', href })),
-      listenForCopies(document, (text) => joined.tell({ type: 'copied', text })),
+      listenForCopies(document, () => {
+        const from = here;
+        return (text) => joined.tell({ type: 'copied', text, ...from });
+      }),
       listenForFiles(document, (files, folders) => {
         if (files.length > 0) joined.tell({ type: 'files', files });
         const detail = aboutFolders(folders);
@@ -88,5 +93,6 @@ export function refused(item: string): void {
 
 /** Tells the desktop what somebody has opened in a sample, so that it can lead back there. Nothing, in a page of its own. */
 export function shown(item: string, title: string): void {
-  desktop?.tell({ type: 'at', item, title: title || item });
+  here = { item, title: title || item };
+  desktop?.tell({ type: 'at', ...here });
 }
