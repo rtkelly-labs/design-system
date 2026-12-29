@@ -34,6 +34,44 @@ describe('LatencyHistogram', () => {
     over.forEach((rect) => expect(rect.getAttribute('class')).toContain('fill-intent-danger'));
   });
 
+  describe('labels', () => {
+    const rows = (container: HTMLElement) =>
+      [...container.querySelectorAll('[data-part="percentile"], [data-part="slo"]')]
+        .map((group) => {
+          const [line, text] = [group.querySelector('line')!, group.querySelector('text')!];
+          return {
+            name: text.textContent!.split(' ')[0],
+            x: Number(line.getAttribute('x1')),
+            top: Number(text.getAttribute('y')),
+            lineTop: Number(line.getAttribute('y1')),
+            opensLeft: text.getAttribute('text-anchor') === 'end',
+          };
+        })
+        .sort((a, b) => a.top - b.top);
+    const plotTop = (container: HTMLElement) =>
+      Number(/,(\d+)/.exec(container.querySelector('[role="row"]')!.getAttribute('transform')!)![1]);
+
+    it('gives the SLO a row of its own above the bars, and keeps the plot its height', () => {
+      const plain = render(<LatencyHistogram samples={samples} />).container;
+      const { container } = render(<LatencyHistogram samples={samples} slo={{ value: 20 }} />);
+      expect(rows(container).map((row) => row.name)).toContain('SLO');
+      expect(new Set(rows(container).map((row) => row.top)).size).toBe(4);
+      expect(Math.max(...rows(container).map((row) => row.top)) + 15).toBeLessThanOrEqual(plotTop(container));
+      const height = (root: HTMLElement) => Number(root.querySelector('svg')!.getAttribute('height'));
+      expect(height(container) - plotTop(container)).toBe(height(plain) - plotTop(plain));
+    });
+
+    it.each([2, 20, 45, 60, 80, 95, 99.5])('draws no line through another label, with an SLO of %d', (value) => {
+      const { container } = render(<LatencyHistogram samples={samples} slo={{ value }} />);
+      const all = rows(container);
+      for (const label of all) {
+        const [from, to] = label.opensLeft ? [label.x - 66, label.x] : [label.x, label.x + 66];
+        const crossing = all.filter((other) => other !== label && other.lineTop <= label.top && other.x > from && other.x < to);
+        expect(crossing.map((other) => `${other.name} through ${label.name}`)).toEqual([]);
+      }
+    });
+  });
+
   it('shows the empty state', () => {
     render(<LatencyHistogram samples={[]} />);
     expect(screen.getByText('No samples.')).toBeTruthy();
