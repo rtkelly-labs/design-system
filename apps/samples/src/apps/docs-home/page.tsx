@@ -49,13 +49,13 @@ export default function DocsHomePage({ title }: { title?: string }) {
       />
       <main id="main-content">
         <div className="[container-type:inline-size]">
-          {/* As tall as the window leaves room for, and always a whole number of cells both ways, so that no square is cut. */}
-          <div className="relative [--cell:calc(100cqw/6)] sm:h-[max(7*var(--cell),round(down,min(100svh-5.75rem,9*var(--cell)),var(--cell)))] sm:[--cell:calc(100cqw/max(14,round(tan(atan2(100cqw,max(92px,(100svh-5.75rem)/7))),1)))]">
+          {/* A cell is a fourteenth of the page, or smaller, so that seven rows fit the window. Always whole rows, so that none is cut. */}
+          <div className="relative [--cell:calc(100cqw/6)] [--room:calc(100svh-5.75rem)] sm:h-[max(7*var(--cell),round(down,min(var(--room),9*var(--cell)),var(--cell)))] sm:[--cell:min(100cqw/14,max(92px,var(--room)/7))]">
             <div className="pointer-events-none relative z-10 px-4 pt-10 pb-8 sm:w-[calc(5*var(--cell))] sm:px-8 sm:pt-[calc(0.4*var(--cell))] sm:pr-0 sm:pb-0 lg:pl-14">
               <Title className="[--tall:66cqw] sm:w-[calc(100%-0.25*var(--cell))] sm:[--tall:58cqw]">{title}</Title>
               <p className="mt-5 mb-0 text-xl leading-snug text-balance sm:mt-[calc(0.25*var(--cell))] sm:text-[max(1rem,0.215*var(--cell))]">React components for slate and for paper</p>
             </div>
-            <Swell className="relative h-[calc(9*var(--cell))] sm:absolute sm:inset-0 sm:h-auto" />
+            <Swell />
           </div>
         </div>
 

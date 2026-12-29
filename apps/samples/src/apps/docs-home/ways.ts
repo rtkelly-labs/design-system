@@ -34,7 +34,7 @@ export const PLACES = [
 
 export const GUIDES = [
   { group: 'Start', pages: ['Install', 'Next.js', 'Your first page'] },
-  { group: 'Theme', pages: ['Midnight and Sketch', 'Colour by job', 'Type'] },
+  { group: 'Theme', pages: ['Slate and Sketch', 'Colour by job', 'Type'] },
   { group: 'Build', pages: ['Rows of controls', 'Emphasis', 'Keyboard and focus'] },
 ] as const;
 
