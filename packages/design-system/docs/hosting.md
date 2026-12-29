@@ -203,8 +203,8 @@ Reason:     CI checks failed for 4bb0717. Release blocked.
 ```
 
 `deployment-drift` now sits with `backup-main` in the set the train ignores: both observe the
-deployment rather than judge the code. The evidence jobs (`evidence`, `archive`) joined them
-later, for the same reason: they record what CI produced.
+deployment rather than judge the code. The evidence jobs (`evidence`, `archive`) and the
+screenshot walkthrough joined them later, for the same reason: they record what CI produced.
 
 ### And a third fault behind the second
 
