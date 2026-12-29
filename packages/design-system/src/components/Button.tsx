@@ -424,6 +424,10 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
     return group.register(id, BUTTON_COLOUR_ROLE[variant]);
   }, [group, id, variant]);
 
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'production') checkFieldRows();
+  }, []);
+
   const label = <span className="inline-flex items-center justify-center gap-2">{children}</span>;
 
   if (typeof props.href === 'string') {
@@ -516,6 +520,25 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
     </>
   );
 });
+
+/** Replaced by a consumer's bundler, so a production build has no check in it (see `ButtonGroup`). */
+declare const process: { env: { NODE_ENV?: string } };
+
+const BARE_IN_FIELD_ROW = '[data-field-row] > [data-slot="button"]';
+let warned = false;
+
+/**
+ * Says, once and in development, why a button beside labelled fields sits too high. It looks in the
+ * page, not at an `Inline`'s children, so it also finds a button drawn by another component.
+ */
+function checkFieldRows() {
+  if (warned || !document.querySelector(BARE_IN_FIELD_ROW)) return;
+  warned = true;
+  console.warn(
+    '[design-system] Button: a Button in an <Inline align="field"> has no label line above it, so it sits ' +
+      'higher than the fields. Wrap it: <FieldAction><Button>Add</Button></FieldAction>.',
+  );
+}
 
 /** A pending button's click: cancelled, so neither `onClick` nor a submit runs. */
 function preventActivation(event: MouseEvent<HTMLButtonElement>) {
