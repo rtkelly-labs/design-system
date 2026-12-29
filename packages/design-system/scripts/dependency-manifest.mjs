@@ -99,7 +99,6 @@ export const MANIFEST = {
 
   '@playwright/test': { kind: 'dev', why: 'Visual regression suite and the screenshot walkthrough.' },
   '@storybook/addon-docs': { kind: 'dev', why: 'MDX docs pages in Storybook.' },
-  '@storybook/react': { kind: 'dev', why: 'Story types (Meta, StoryObj).' },
   '@storybook/react-vite': { kind: 'dev', why: 'Storybook framework adapter for the Vite builder.' },
   '@tanstack/intent': {
     kind: 'dev',
@@ -129,6 +128,10 @@ export const MANIFEST = {
     kind: 'dev',
     why: 'Static accessibility rules \u2014 interactive handlers on non-interactive elements, ambiguous anchor text. Complements #52\u2019s runtime axe gate rather than replacing it: this reads source, that renders the component.',
   },
+  'eslint-plugin-storybook': {
+    kind: 'dev',
+    why: 'Storybook\u2019s own rules for story files, added by its upgrade: a default export, no import from the renderer package, awaited interactions. Versioned with `storybook`.',
+  },
   '@axe-core/playwright': {
     kind: 'dev',
     why: 'Runs axe against a rendered story in `tests/a11y.spec.ts` \u2014 the runtime half of the accessibility surface, where `eslint-plugin-jsx-a11y` is the static half. Nine gates could measure colour to two decimal places and none could observe an accessibility regression until this landed.',
@@ -143,7 +146,11 @@ export const MANIFEST = {
   },
   storybook: { kind: 'dev', why: 'The docs and review surface, and what both visual suites screenshot.' },
   tsup: { kind: 'dev', why: 'Bundles ESM, CJS and types. Read the TypeScript 7 note in AGENTS.md before changing it.' },
-  typescript: { kind: 'dev', why: 'Type checking and declaration output. Pinned — see AGENTS.md.' },
+  typescript: { kind: 'dev', why: 'Declaration output, and the compiler API that `tsup`, ESLint and the scripts read. Held on 6 — see docs/dependencies.md, "The TypeScript 7 blocker".' },
+  '@typescript/native': {
+    kind: 'dev',
+    why: 'TypeScript 7 (`npm:typescript@7`), for `pnpm typecheck` and nothing else: the same check in about a seventh of the time. Goes away when `typescript` itself moves to 7.',
+  },
   vite: { kind: 'dev', why: 'Underlies the Storybook builder.' },
   vitest: {
     kind: 'dev',

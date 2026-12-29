@@ -3,6 +3,7 @@ import tailwindcss from '@tailwindcss/vite';
 // For its check, not its value: a story's modules run in the browser, so without this a package.json with no version
 // builds, and the pages that print it break when somebody opens them.
 import '../src/stories/packageInfo.ts';
+import { storySortOrder } from './sidebar.ts';
 
 /**
  * Composed Storybooks, keyed by the ref id that appears in the sidebar.
@@ -38,8 +39,8 @@ if (blogStorybookUrl) {
 const config: StorybookConfig = {
   /**
    * MDX is listed first because `Manifesto.mdx` is the landing page and the
-   * order here is the tiebreak the sidebar falls back on. `storySort` in
-   * `preview.ts` is what actually pins it, but a glob that never matched `.mdx`
+   * order here is the tiebreak the sidebar falls back on. `storySorts`
+   * below is what actually pins it, but a glob that never matched `.mdx`
    * at all was the earlier state: an `.mdx` file added to `src/` was ignored
    * silently, with no error and no sidebar entry.
    */
@@ -58,36 +59,20 @@ const config: StorybookConfig = {
   },
   docs: {},
 
-  /**
-   * `react-docgen-typescript`, not the `react-docgen` default.
-   *
-   * The default resolves neither a union type nor the `DetailedHTMLProps`
-   * intersections inside one, and it emits the component **with no props rather
-   * than failing**. `Button` is the case that matters: its props are
-   * `ButtonElementProps | ButtonLinkProps`, so the most-copied component in the
-   * package published an empty table where `variant`, `size` and
-   * `href` belong — and the long JSDoc on `variant`, which is the entire
-   * mitigation for the naming #90 was about, reached no consumer at all.
-   * `Table*` failed for the same class of reason.
-   *
-   * The `propFilter` is not optional and must not be removed: without it every
-   * inherited `HTMLAttributes` member lands in every table, and a 250-row props
-   * table documents nothing. It keeps a prop only if it is declared in this
-   * repo, which is also what makes the tables honest about what a component
-   * actually adds.
-   *
-   * The cost is a slower Storybook build. Grafana and EUI both pay it and both
-   * chose this extractor; `docs/storybook-benchmarks.md` § 3 has the comparison.
+  /*
+   * Props come from Storybook's own extractor (`features.docgenServer`, on by
+   * default since 11), which reads the TypeScript types. It replaced
+   * `react-docgen-typescript`, chosen here because the older `react-docgen`
+   * emitted a component whose props are a union — `Button` — with no props
+   * rather than failing. This one resolves the union, and keeps a prop only if
+   * this repo declares it, as the `propFilter` before it did.
+   * `check:docgen-props` is what would notice either stopping.
    */
   /**
    * The components manifest: `manifests/components.json` in the build output.
    *
-   * Storybook 10 generates it from static analysis of CSF plus the prop
-   * extraction configured below, and 10.4 renamed the flag from
-   * `experimentalComponentsManifest` and defaults it to `true`. This repo is on
-   * 10.5.5 and a real build emitted **no `manifests/` directory at all**, so the
-   * flag is declared rather than relied on — whatever the default is meant to
-   * be, nothing was being produced.
+   * Declared rather than left to its default of `true`: on 10.5.5 a real build
+   * emitted **no `manifests/` directory at all** until it was.
    *
    * It matters here more than most: this is the most agent-oriented repo in the
    * estate, `AGENTS.md` is a knowledge base of topic docs each introduced with
@@ -103,14 +88,26 @@ const config: StorybookConfig = {
     componentsManifest: true,
   },
 
-  typescript: {
-    reactDocgen: 'react-docgen-typescript',
-    reactDocgenTypescriptOptions: {
-      shouldExtractLiteralValuesFromEnum: true,
-      shouldRemoveUndefinedFromOptional: true,
-      propFilter: (prop) => !prop.parent?.fileName.includes('node_modules'),
-    },
-  },
+  /**
+   * The sidebar order is an argument, not a filing choice.
+   *
+   * The landing page is whichever entry sorts first, so the manifesto is
+   * pinned rather than left to the alphabet. Before this, Storybook opened on
+   * `SaaS/AdminDashboardLayout` — first by title, and the least
+   * system-shaped thing in the sidebar.
+   *
+   * The rest reads outward from the system to its applications: the token
+   * surfaces a consumer adopts, then the docs chrome built on them, then the
+   * product mockups that only demonstrate. Left to the alphabet, `Blog/`
+   * landed first — so a consumer's first impression of a token system was a
+   * lorem-ipsum blog post, and two mockups at ~20-25% readiness sat at the
+   * same visual weight as `Docs/*` at ~90% (`docs/surface-readiness.md`).
+   *
+   * The vocabulary lives in `sidebar.ts`, which `check:story-conventions`
+   * also reads, so a group or category cannot arrive here without a decision
+   * about what this system claims to be.
+   */
+  storySorts: [{ order: storySortOrder() }],
 };
 
 export default config;

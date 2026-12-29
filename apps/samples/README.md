@@ -53,6 +53,7 @@ pnpm compendium --edition detail                           # full-resolution det
 pnpm compendium --variant git:origin/main --variant npm:0.21.0   # side-by-side comparison plate by plate
 pnpm compendium --variant a=git:origin/main --variant b=local
 pnpm compendium --samples kanban,inbox --widths phone --weights strong,quiet
+pnpm compendium --workers 4                                # four pages at once; one by default, CI uses four
 ```
 
 `pnpm compendium` builds the static export (or reuses cached variant builds via `harness/variants.ts`),
@@ -74,8 +75,10 @@ Each plate carries its sample, path, level, width, weight axis status, design-sy
 commit, and DOM visual-weight counts. When a design-system source does not declare `data-weight`
 rules, the weight axis runs as a no-op and is labelled as such on the cover and on every plate.
 
-In CI, `samples.yml` prints the summary edition on every pull request that touches the package or
-the samples, and both editions on `main`, as the `evidence-samples-compendium-<sha>` artifact.
+In CI, `samples.yml` prints both editions in the merge queue, as the `evidence-samples-compendium-<sha>`
+artifact. A pull request gets a review of the pages against its merge base instead, from
+`pr-evidence.yml` once it is labelled `ready-to-merge` or on a `/evidence` comment, as
+`evidence-samples-review-<sha>`.
 
 ## License
 

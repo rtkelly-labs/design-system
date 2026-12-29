@@ -7,7 +7,10 @@ name: Reports
 # places:
 #   - a pull request renders them, so the overflow check, the per-cell PDF
 #     read-back and the layout-invariants ratchet are real gates, and the
-#     reviewer can open the PR's own PDF from the run's artifacts;
+#     reviewer can open the PR's own PDF from the run's artifacts.
+#     `regression.yml` calls this file once the PR is labelled `ready-to-merge`,
+#     and fails if it fails. A PR that changes the reports themselves also gets
+#     them on every push before that;
 #   - a push to main does the same and keeps the result as the artifact a
 #     baseline can be taken from (the HTML is byte-deterministic; the PDF carries
 #     a CreationDate and is never byte-compared);
@@ -26,7 +29,7 @@ name: Reports
 #
 # Deliberately not part of the `ci` aggregate in ci.yml: it reports its own
 # checks, and the aggregate's roster is a governance contract this does not need
-# to disturb. Add it there if it should block merge.
+# to disturb. It blocks a merge through `regression`, which waits for it.
 
 on:
   push:
@@ -38,15 +41,19 @@ on:
     paths:
       # The manifesto report prints it.
       - 'DESIGN.md'
-      - 'packages/design-system/**'
       - 'packages/design-system-report/**'
-      - 'pnpm-lock.yaml'
       - '.github/workflows/reports.yml'
-      - '.github/actions/setup/**'
+  # From `regression.yml`. A called run sees its caller's event, so `gate` is
+  # how it tells itself from the `pull_request` trigger above.
+  workflow_call:
+    inputs:
+      gate:
+        type: boolean
+        default: false
   workflow_dispatch:
 
 concurrency:
-  group: reports-${{ github.event_name }}-${{ github.ref }}
+  group: reports-${{ inputs.gate && 'gate' || github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # `actions: read` lets the evidence plan confirm a merge base's artifact still
@@ -72,6 +79,8 @@ env:
 jobs:
   build:
     name: build
+    # A labelled PR gets them from `regression.yml`; once is enough.
+    if: github.event_name != 'pull_request' || inputs.gate || !contains(github.event.pull_request.labels.*.name, 'ready-to-merge')
     runs-on: ubuntu-latest
     # The render environment, pinned: the same reference `visual` uses, so the
     # fonts and the rasteriser that printed a PDF are the ones that checked it.

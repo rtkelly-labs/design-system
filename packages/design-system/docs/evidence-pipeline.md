@@ -100,8 +100,13 @@ the merge base's run never had its test: a renamed snapshot (whose old name simp
 disappears) or a base install, build or capture that failed leaves the same gap, and
 the comment lists those as *before unavailable*, with the reason. Images go to an orphan
 `evidence/pr-<n>` branch and one sticky comment per PR is edited in place. Runs
-on every PR push, on a `/evidence` comment, and on dispatch with `pr: <n>` for
-branches that predate it. Stacked PRs compare against their lower branch.
+when the PR is labelled `ready-to-merge` and on every push while the label stays:
+`regression.yml` calls it and waits for the attempt to finish, pass or fail. That is
+not a promise of pictures: if it failed or was cancelled, `regression` can still
+pass, and its status then says so (`before/after pictures: failure`). Before that,
+on a `/evidence` comment, and on dispatch with `pr: <n>` for branches that predate
+it. It used to run on every push; two thirds of those renders were of commits
+nobody had called ready. Stacked PRs compare against their lower branch.
 
 The video version below is still the design for recordings of interaction.
 
@@ -221,8 +226,9 @@ red run.
 - `manifest-fragment-*` (one day) and `verdict-key-*` are plumbing, not evidence.
 - A re-run uploads under the same names in its own run, so one sha can list two
   artifacts of a name. Take the newest. `mode` in a manifest is `smoke` on a pull
-  request and `full` elsewhere. `regression.yml` uploads only a failure's report,
-  `evidence-playwright-report-narrow-<sha>`, and writes no manifest.
+  request and `full` elsewhere. `regression.yml` writes no manifest.
+- A pull request that leaves the browser suites to the merge queue runs one `visual`
+  shard, so its manifest records shards 2 and 3 as `absent`.
 
 ### Two tiers: ephemeral and durable
 
@@ -289,7 +295,9 @@ is sha256 over its sorted `path<TAB>sha256` lines.
   yet (the base's runs may still be going), or a different hash all mean store.
 - **Tags and dispatches store every part.**
 - **Never-deduplicated parts** (telemetry, failure reports, the walkthrough index)
-  carry timings and are always stored; each is small.
+  carry timings and are always stored; each is small. On `main` the suites are not run again
+  when the merge queue passed the same commit ([`ci.md`](./ci.md)), so `ci.yml`'s telemetry is the
+  queue run's: the manifest entry's `runId` names that run, and the archive fetches it from there.
 - **The walkthrough is deduplicated by capture.** The HTML reporter names every
   capture by its own hash (`data/<sha1>.png`), so the listing is a content
   address. The identity also holds which capture each story shows on each level,

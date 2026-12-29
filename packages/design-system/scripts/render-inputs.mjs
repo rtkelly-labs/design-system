@@ -28,10 +28,10 @@
  *
  * ## Why inputs, not the build output
  *
- * Hashing `storybook-static/` would be the exact answer, and it does not
- * exist: two builds of one tree differ in 79 of 313 files, because
- * `react-docgen-typescript` emits a component's props in a different order
- * each run and every chunk hash downstream moves with it.
+ * Hashing `storybook-static/` would be the exact answer, and it did not exist
+ * when this was written: two builds of one tree differed in 79 of 313 files,
+ * because the props extractor of the time emitted a component's props in a
+ * different order each run and every chunk hash downstream moved with it.
  *
  * ## Default-deny
  *

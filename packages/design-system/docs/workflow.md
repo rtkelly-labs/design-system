@@ -19,16 +19,18 @@ The rules in `AGENTS.md` § *Conventions*, with the reasoning and the incidents 
    - The Tailwind contract consumers import is **`theme.css`** (`@theme` tokens, per-level and polarity variants, `@source`) — now **generated** from `src/theme/levels.ts`; `styles.css` layers fonts + global resets on top. There is no JS tailwind preset — do not reintroduce one.
 5. **No Golden Images** — the reasoning is [ADR 0009](./adr/0009-no-golden-images.md), and the operating reference is [`docs/visual-regression.md`](./visual-regression.md); these are the rules:
    - Nothing is asserted against a committed image, and `tests/__snapshots__/` is gitignored. 229 baselines and the `/update-snapshots` workflows were removed because re-baselining was the slowest step in landing a change, for people and for agents, on a pre-release package.
-   - A visual change is **shown, not gated**: `pr-evidence.yml` renders the PR's merge base in a worktree, then the head, in the same pinned image and the same job, and posts every changed case as before/after/diff. Both sides share one environment, so the comparison is exact without anything committed.
+   - A visual change is **shown, not gated**: `pr-evidence.yml` renders the PR's merge base in a worktree, then the head, in the same pinned image and the same job, and posts every changed case as before/after/diff — once the PR is labelled `ready-to-merge`, or earlier on a `/evidence` comment. `regression` waits for it to finish and ignores what it finds. Both sides share one environment, so the comparison is exact without anything committed.
    - Colour is gated by arithmetic (`check:contrast`, including `auditHueAgreement`); structure that has a right answer by text (application-shape outlines, `api/slots.txt`) or by renders compared within one run (`test:visual`).
    - **Clean URLs must stay off in the static server.** `serve` enables them by default, which 301s `/iframe.html?id=<story>` to `/iframe` and **drops the query string**; Storybook then renders "No Preview", and evidence would compare two placeholders. Both Playwright configs pass `--config ../serve.json` (`cleanUrls: false`), and `tests/story-ready.ts` fails a run that reaches a non-render.
-6. **Required Checks** — all of these run on every PR, spread across four
+6. **Required Checks** — all of these run before every merge, spread across four
    parallel jobs in `ci.yml`; see § *CI Shape* for which job runs what and why.
    One exception, and only one: the `visual` job's gates may be satisfied by a
    **verdict those exact inputs already earned** — the same
    `scripts/render-inputs.mjs` hash on the same runner image — and then are
-   skipped rather than re-run. Only on a pull request; a push to `main` always
-   runs them in full, which is what checks the key. `visual` is sharded, so the
+   skipped rather than re-run. Only on a pull request; the merge queue always
+   runs them in full, which is what checks the key. (A push to `main` does not
+   repeat the suites the queue passed on that same commit; with no such queue
+   run it runs them all. See [`docs/ci.md`](./ci.md).) `visual` is sharded, so the
    verdict is recorded by the `record` job, which needs every shard to have
    passed and to have computed the same key, as a miss — never by a shard, and
    never on a pull request, so the key means the whole a11y matrix passed. `pnpm check:governance`
@@ -36,19 +38,20 @@ The rules in `AGENTS.md` § *Conventions*, with the reasoning and the incidents 
    lookup is pull-request-only, the recorder never runs on one, and the key
    names both the input hash and the image.
 
-   **Smoke, then the rest.** `ci.yml` on a pull request is the smoke suite: every
-   job, with the narrow-viewport a11y scan cut to the `MOBILE_CASES` components.
-   Labelling the PR **`ready-to-merge`** runs `regression.yml`, which makes the
-   scans that cut left out and nothing else, on that push and every later one
-   while the label stays. Both are required on one commit, so together they are
-   what `main` runs. **Anything else cut from the smoke suite has to be added to
-   `regression.yml`**, or nothing runs it before the merge. It reports as the
+   **Smoke, then the rest.** `ci.yml` on a pull request is the smoke suite: lint,
+   types, unit tests, the builds and `test:visual`. The accessibility, edge and
+   background suites, the applied site and the samples run there only when the
+   pull request edits what they are about; otherwise the merge queue is the
+   first to run them, and it always runs all of them, in full. **Nothing may be
+   cut from both.** See "Most suites wait for the queue" in [`docs/ci.md`](./ci.md).
+   Labelling the PR **`ready-to-merge`** runs `regression.yml`, which prints the
+   reports and waits for the PR evidence, on that push and every later one
+   while the label stays. It reports as the
    commit status **`regression`**: *pending* with "Add the ready-to-merge label
-   to run full regression" until then, so it blocks the merge without reading
+   to check the reports and queue" until then, so it blocks the merge without reading
    as a failure. It is a status rather than a job because a job skipped by its
    `if:` reports Success, and a required check that reports Success merges.
-   This exists because `SwatchCompare` and `TokenTable` failed the narrow scan
-   only on `main`, nine days after their PR passed. Commits pushed with
+   Commits pushed with
    `GITHUB_TOKEN` start no workflow, so after a bot's commit remove and re-add
    the label to run the gate on the new head.
 
