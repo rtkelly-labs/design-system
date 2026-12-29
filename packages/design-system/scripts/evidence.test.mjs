@@ -27,6 +27,8 @@ import {
   repoFromRemote,
   resolve,
   tarMember,
+  completeRun,
+  mergeRuns,
   storesEverything,
   publishedRun,
   tierOf,
@@ -515,6 +517,34 @@ describe('partsLost — a publish retry never replaces more with less', () => {
     expect(partsLost(null, published)).toEqual([]);
     const earlierPartial = { parts: { ...published.parts, 'snapshots-2': { status: 'missing' } } };
     expect(partsLost(earlierPartial, published)).toEqual([]);
+  });
+});
+
+describe('stored renders as a "before"', () => {
+  const report = (status, extra = {}) => ({
+    stats: { duration: 12.5 },
+    suites: [{ title: 'visual.spec.ts', specs: [{ title: 'card', tests: [{ projectName: 'chromium', status, results: [{ duration: 3 }] }] }] }],
+    ...extra,
+  });
+  const complete = { image: 'abc', suites: [{ title: 'visual.spec.ts', suites: [], specs: [{ title: 'card', tests: [{ projectName: 'chromium', status: 'expected' }] }] }] };
+
+  it('marks a set complete with its cases and image, and nothing that differs between runs', () => {
+    expect(completeRun(report('expected'), 'abc')).toEqual(complete);
+    expect(completeRun(report('flaky'), 'abc')).toEqual(complete);
+  });
+
+  it('does not mark a set with a failed case, a failed run or no cases', () => {
+    expect(completeRun(report('unexpected'), 'abc')).toBeNull();
+    expect(completeRun(report('expected', { errors: [{ message: 'no server' }] }), 'abc')).toBeNull();
+    expect(completeRun({ suites: [] }, 'abc')).toBeNull();
+    expect(completeRun(null, 'abc')).toBeNull();
+  });
+
+  it('uses the shards together, and only when every one is complete and from this image', () => {
+    expect(mergeRuns([complete, complete], 'abc').suites).toHaveLength(2);
+    expect(mergeRuns([complete, null], 'abc')).toBeNull();
+    expect(mergeRuns([complete, complete], 'other')).toBeNull();
+    expect(mergeRuns([], 'abc')).toBeNull();
   });
 });
 
