@@ -25,6 +25,16 @@ in [`docs/adr/`](./docs/adr/).
 - A status has an icon and not a character: `CheckIcon` for done, `FailedIcon` for failed, `HandIcon` for waiting on a person, `WarningIcon` for a warning. A test that looks for `✓`, `✕` or `!` looks for the word.
 - New: `drawIcon` draws an icon Material does not have, and `iconProblems` says what in it does not match ([`DESIGN.md` §6](../../DESIGN.md)).
 
+**Capitals are signposts** ([`DESIGN.md` §1](../../DESIGN.md)): the page title, a status, and a group label on a page you work in. Everything else is as you typed it. What to do:
+- A page you work in says so: `data-type-set="dense"` on it, or on `<body>` so that menus and dialogs have it too. `AppShell` sets it for you. Without it, the group labels of `Fieldset`, `FilterBar`, `AlertList`, `ServiceMap` and menus are as typed.
+- `Badge` draws its label in capitals when `accent` is an intent. For a state in another accent add `status`; for something that is not a state, such as a version, use an emphasis accent or `status={false}`. Type the label normally: `Failed`, not `FAILED`.
+- `Tag`, `MetadataGrid`'s tags, `Tabs` captions, `SiteHeader`'s brand, `TLDR`, `Avatar`'s initials, table heads and captions are no longer changed to capitals.
+- `SeverityBadge`, `StatusMark`, `DeltaValue`, `TelemetryGauge` and `NoteBlock` hold their words in sentence case and draw the capitals. A test that looks for `WARN` looks for `Warn`.
+
+**A page title stands on a 2px line, not in a double-ruled box.** `PageTitle`, `Hero` and the `h1` of `Prose`. For the box, pass `framed`; `framed={false}` can go.
+
+**The lines of `SiteHeader` and `SiteFooter` are 2px**, not 4px. Nothing to do.
+
 **`IndexShell` shows one colour at a time.** Open, its close mark is no longer filled and its search field has no outline: one line under the row takes the colour of the group you are in while you type, and is the page's own line otherwise. Every focus ring in the index is in its group's colour.
 
 **`IndexShell`'s index takes its form from its data.** Nothing to do unless you test it. New, on any entry and at any depth, in `groups` and in a `ShellPanel`:
@@ -84,7 +94,7 @@ in [`docs/adr/`](./docs/adr/).
 - `Slide`'s footer no longer says `BRUTALIST PRESENTATION ENGINE`.
 - A test that finds a dialog, tooltip or field message by `'[ Title ]'` or `'> Message'` finds it by its own text.
 
-**Type roles.** `type-title`, `type-heading`, `type-body`, `type-label`, `type-note`, `type-data`, `type-stat`, `type-code` and `type-stamp` set the font, size, weight and case of a piece of text by what it is. `data-type-set="dense"` on a container draws them smaller for dashboards, and overriding a setting such as `--ds-font-mono`, or one role such as `--ds-role-label-strength`, swaps it for everything inside. Every field of every role is yours to change, and a set of your own is one `[data-type-set="yours"]` rule. `TypeSpecimen` shows them all. Buttons and form controls use them for their font and strength, and keep the control scale's sizes, so text areas and a `Select`'s options now match the field at every `size` (16px at `md`, were 14px). `SegmentedControl`'s label is strong and its choices are not, and `ErrorSummary`'s title is 20px (was 18px) ([ADR 0017](./docs/adr/0017-type-is-asked-for-by-role.md)).
+**Type roles.** `type-title`, `type-heading`, `type-body`, `type-label`, `type-note`, `type-data`, `type-stat`, `type-code`, `type-status` and `type-group` set the font, size, weight and case of a piece of text by what it is. `data-type-set="dense"` on a container draws them smaller, and group labels in capitals, on a page you work in, and overriding a setting such as `--ds-font-mono`, or one role such as `--ds-role-label-strength`, swaps it for everything inside. Every field of every role is yours to change, and a set of your own is one `[data-type-set="yours"]` rule. `TypeSpecimen` shows them all. Buttons and form controls use them for their font and strength, and keep the control scale's sizes, so text areas and a `Select`'s options now match the field at every `size` (16px at `md`, were 14px). `SegmentedControl`'s label is strong and its choices are not, and `ErrorSummary`'s title is 20px (was 18px) ([ADR 0017](./docs/adr/0017-type-is-asked-for-by-role.md)).
 
 **Tables, lists and records use the type roles.** They follow a set or a swapped setting like everything else. What moves by default: `IncidentTimeline` and `TraceViewer` titles are 20px (were 16px); the main figures in `TraceViewer` for an agent run and `RunTree` are 20px (were 18px); `MetadataGrid` values, a `TableFooter` and the code values in a trace's details are 14px (were 13px); a `RunTree` name is 14px (it took the page's size). Table headings are bold, not semibold.
 
@@ -94,7 +104,7 @@ in [`docs/adr/`](./docs/adr/).
 
 **`Slide` no longer prints `RYANKELLY.DEV`.** It has no footer unless you give it one: pass `footer="your-site.dev"` to keep the line.
 
-**Severity and state words are in sentence case.** `SeverityBadge` and the label of a `LogViewer` row read `Warn`, not `WARN`, and `IncidentTimeline`'s status reads `Resolved`. `TelemetryGauge` looks the same, but its text is `Cruise`. A test that looks for the capitals looks for the word.
+**Severity and state words are in sentence case.** The label of a `LogViewer` row reads `Warn`, not `WARN`, and `IncidentTimeline`'s status is `Resolved`. A test that looks for the capitals looks for the word.
 
 **Text and headings are set in Barlow**, which replaces Inter and Space Grotesk. If you import `theme.css` and bring your own fonts, load Barlow or set `--font-barlow`; `--font-inter` and `--font-space-grotesk` are no longer read. `styles.css` widens the space between words by 0.06em on `body`, because Barlow's is narrow; if you import only `theme.css`, set it yourself. The smallest text is now 13px (was 12px, and 9 to 11px in chart ticks and small marks): `--ds-type-caption` and `text-xs` are `0.8125rem`, because Barlow is as tall at 13px as Inter was at 12px. Your own `text-xs` moves with it, and the time charts, `ServiceMap` and `BarChart` give their labels more room. `DS Brackets` is gone: Barlow's own brackets sit level with its capitals. On `sketch`, running text resolves to the 500 cut, because Barlow has no variable build.
 

@@ -31,7 +31,6 @@ export const TLDR = forwardRef<HTMLDivElement, TLDRProps>(function TLDR(
             fontFamily: 'var(--ds-font-display)',
             fontWeight: 800,
             fontSize: '1rem',
-            textTransform: 'uppercase',
             color: 'var(--ds-accent-secondary)',
           }}
         >

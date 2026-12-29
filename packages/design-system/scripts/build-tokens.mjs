@@ -428,12 +428,18 @@ function mediumTheme(medium) {
   return lines.join('\n');
 }
 
-/** The sizes of each set (ADR 0017). `page` is also what a role falls back to with no set declared. */
+const roleCase = (role, set) => (role.capitals?.includes(set) ? 'uppercase' : 'none');
+const roleTracking = (role, set) => (role.tracking && (!role.capitals || role.capitals.includes(set)) ? `${role.tracking}em` : 'normal');
+
+/** The sizes of each set (ADR 0017), and the capitals of a role that has them in one set only. `page` is also what a role falls back to with no set declared. */
 function typeSets() {
   return TYPE_SETS.map((set) => {
     const body = Object.entries(TYPE_ROLES).flatMap(([name, role]) => {
       const [size, leading] = role.size[set];
-      return [`  --ds-role-${name}-size: ${size}rem;`, `  --ds-role-${name}-leading: ${leading};`];
+      const lines = [`  --ds-role-${name}-size: ${size}rem;`, `  --ds-role-${name}-leading: ${leading};`];
+      // A role whose capitals depend on the set says so in every set, so one inside another is right.
+      if (role.capitals && role.capitals.length < TYPE_SETS.length) lines.push(`  --ds-role-${name}-case: ${roleCase(role, set)};`, `  --ds-role-${name}-tracking: ${roleTracking(role, set)};`);
+      return lines;
     });
     return `[${TYPE_SET_ATTRIBUTE}="${set}"] {\n${body.join('\n')}\n}`;
   }).join('\n\n');
@@ -457,9 +463,9 @@ function typeUtilities() {
   font-size: ${own('size', `${size}rem`)};
   line-height: ${own('leading', leading)};
   font-weight: ${own('strength', `var(${STRENGTH_SETTING[role.strength]})`)};
-  letter-spacing: ${own('tracking', role.tracking ? `${role.tracking}em` : 'normal')};
+  letter-spacing: ${own('tracking', roleTracking(role, 'page'))};
   word-spacing: ${own('word', `var(--ds-word-${role.face === 'code' ? 'code' : 'text'})`)} !important;
-  text-transform: ${own('case', role.capitals ? 'uppercase' : 'none')};
+  text-transform: ${own('case', roleCase(role, 'page'))};
   font-variant-numeric: ${own('figures', role.figures ? 'tabular-nums' : 'normal')};
 }`;
   });
@@ -773,7 +779,7 @@ ${currentControlTheme()}
 
 /* Type roles (ADR 0017), declared in \`src/theme/type.ts\`. A component writes
  * \`type-label\` or \`type-code\`, and \`type-strong\` or \`type-normal\` where one
- * part differs. \`data-type-set\` on a container picks its sizes; overriding a
+ * part differs. \`data-type-set\` on a page picks its sizes and whether group labels are in capitals; overriding a
  * setting there (\`--ds-font-mono\`) or one role (\`--ds-role-label-strength\`)
  * swaps it for everything inside. The values are defaults: every one can be
  * changed, and a set of your own is a \`[data-type-set="yours"]\` rule. */

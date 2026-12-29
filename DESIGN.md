@@ -51,6 +51,18 @@ Quiet is the default. A heavy frame, an offset shadow, capitals, large mono and 
 marks, and each is spent rarely: one primary action and one title in capitals to a page, one live mark
 to a region. When a page looks plain, make the one thing that matters louder and leave the rest alone.
 
+### Capitals are signposts
+
+Text appears as its author typed it. The system adds capitals in three places only:
+
+1. **The page title**, once to a page. A title that is a name or somebody's own words, such as a
+   repository or a pull request, stays as it was typed.
+2. **A status**: one or two words from a fixed list, drawn small as a mark.
+3. **A group label on a page you work in**, such as settings, a form or a dashboard. On a page you
+   read, such as docs, an article or a report, it stays as typed.
+
+If anything else does not stand out, change its size, weight, colour or spacing, never its case.
+
 ### Colour is a job
 
 A component asks for `intent.danger` or `surface.raised`, never for red or grey. Emphasis and meaning
@@ -61,6 +73,18 @@ the check fails, the colour is wrong.
 
 Use plain words in sentence case. A button names what it does. A state is a word and a shape before it
 is a colour, so it survives greyscale, print and a reader who cannot tell the hues apart.
+
+### The design leads, and the reader can change it
+
+The standard look is chosen for how it reads and feels. It is not toned down to suit every reader at
+once.
+
+Every page has accessibility settings beside the theme: colours, contrast and motion. Each is
+designed and tested as carefully as the standard look, and the choice is remembered.
+
+Some things are never left to a setting: text meets the contrast floor, everything works from a
+keyboard and a screen reader, and colour is never the only sign of a state. If a reader's device
+already asks for less motion or more contrast, the page follows it.
 
 **What it is not.** Soft shadows, gradients, rounded cards, glass, Inter on white with an indigo
 accent, emoji as section markers, or terminal marks on a page that is not a terminal. A design that
@@ -420,22 +444,30 @@ terminal as their subject (`Terminal`, `AsciiGauge`, `AsciiDivider`) may.
 When a design feels too plain, the fix is the form on the one element that earns it: `weight="strong"`
 on that card, or a sunken well. It is not another mono label, and not a shadow on everything.
 
-### Capitals are a statement or a stamp
+### Which kind of label it is
 
-Text is in sentence case unless it is one of two things:
+§1 says where capitals go. This says which text is which:
 
-1. **A statement: the one title of a page, large.** `PageTitle`, `PageHeader`, a report's or a slide's
-   title, the `h1` of an article. One to a page. In a bar the same title is small and says where you
-   are, so it is a label and in sentence case.
-2. **A stamp: a short fixed word that is recognised, not read.** A status, a tag, the small label over a
-   group, a wordmark. Never a sentence. Table headers are the exception: sentence case, because they
-   are never strong (§6).
+| Text | What it does | Example | Capitals |
+|---|---|---|---|
+| Page title | Names the page, once, large | `PageTitle`, a report's title | unless it is a name or somebody's own words |
+| Status | Gives a state, from a fixed list | failed, needs you | always |
+| Group label | Names the set of controls or links under it | Repository, Getting started | only on a page you work in |
+| Field label | Names one control | Repository name | never |
+| Line above a title | Says where you are | Actions & forms | never |
+| Caption | Names a figure, a table or a block of code | Cache incident | never |
+| Tag | A name somebody chose | `#api` | never |
 
-Everything that is read, scanned or chosen is in sentence case: section headings, card and dialog
-titles, buttons, tabs, links, field labels, tooltips. So is anything that comes from data, because
-capitals destroy a name: `media-transcoder` and `Button` are spelled one way. Write copy in sentence
-case and let the component decide; `<Button>SAVE</Button>` is a mistake. `src/caps.test.ts` lists
-every place that uses capitals and which of the two it is.
+Section headings, card and dialog titles, buttons, tabs, links, table headers and the site's own name are
+not in the table, so they are as typed too: capitals destroy a name such as `media-transcoder`.
+
+**A page says once what it is for.** `data-type-set="dense"` is a page you work in, and `AppShell` sets
+it; `page` is one you read, and the default. The group labels follow (`type-group`), so nobody decides
+label by label.
+
+**Type the word normally and let the component draw the capitals.** `<Badge>FAILED</Badge>` is a
+mistake: some screen readers spell a typed capital out. `src/caps.test.ts` lists every use in a component
+and which of the three it is.
 
 ### Geometry and time
 
