@@ -36,6 +36,7 @@ release of the components.
 - `pnpm manifesto`: Renders the Design Manifesto (`reports/manifesto.tsx`) — `DESIGN.md` §1 of the design system, parsed,
   with nothing written here — to HTML and `--pdf` paper. Lint-strict; output is ignored, the `.tsx` is the artefact.
 - `pnpm compendium`: Renders the Compendium (`reports/compendium.tsx`), one plate per component, packed several to an A4 sheet, to HTML and `--pdf`. See below.
+- `pnpm compendium:diff <before> [<after>]`: What looks different between two compendiums. See below.
 - **Showing the design in a Claude session**: render both with `--pdf` and send the two PDFs; they are the same files a release carries. Where the installed playwright has no browser downloaded (a cloud session ships one Chromium for every project), point at it: `DS_REPORT_CHROMIUM=/opt/pw-browsers/chromium pnpm manifesto` (and `pnpm compendium`). Build `@rtkelly-labs/design-system` first.
 - **On a release**: `reports.yml` attaches the four files to the GitHub release for the `v<version>` tag. They are never in the npm tarball.
 - `pnpm verify:report-cli`: Packs both packages, installs them into a throwaway project and drives `ds-report` as a consumer. Runs in CI.
@@ -253,6 +254,32 @@ rendering and is never byte-compared. Every cell carries `data-component`, `data
   rungs next to each other, a `stack` plate one above the other (use it for anything
   that needs more than half a sheet's width); `FIT` trims a page template's own page padding. Declared heights are mechanical: after any change that moves a plate's height, set each
   `height` to its measured mm rounded up plus one, then re-run the print test.
+
+### What changed between two compendiums
+
+`pnpm compendium:diff <before> [<after>]` compares two compendiums cell by cell. Each side is a commit of `main`,
+whose compendium comes from the evidence archive with no build, or a compendium's `.html`. Without
+`<after>` it is this checkout, rendered now. It lists the entries that look different and writes three files:
+
+- `reports/compendium-diff.html` and `.pdf`: each of those entries, before and after.
+- `reports/compendium-changed.pdf`: the later compendium's own pages that hold one, to see the result as it will be.
+
+```bash
+pnpm compendium:diff origin/main                    # what this checkout changes
+pnpm compendium:diff 6b44bbc5 origin/main           # what changed between two commits of main
+pnpm compendium:diff main.html ../other/reports/compendium.html
+```
+
+`reports.yml` runs it on a pull request against the commit it branched from: the list is in the run's summary, and the
+two PDFs are in the `evidence-reports-<sha>` artifact. It is not a gate. The archive has the last commit of each push to
+`main`, so a pull request that branched from another branch has no comparison there: render both and pass the files.
+
+- **It compares pixels, exactly, and not markup** (`compendium.compare.ts`). A changed token alters components whose markup
+  is the same. An entry whose markup alone changed is named in one line: it may be what a screen reader hears.
+- **There is no threshold**, so a small change of colour is found. That needs each cell to be photographed out of its
+  sheet, at a place it has in both documents: Chromium smooths curves differently at another height.
+- **The frame and the label over a cell are left out.** They are the compendium's own, and a change to them would mark
+  every component.
 
 ### Checking the thing consumers actually get
 

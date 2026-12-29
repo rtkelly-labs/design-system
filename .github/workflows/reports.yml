@@ -124,6 +124,17 @@ jobs:
           pnpm typecheck
           pnpm test
 
+      # Which components this pull request makes look different, in the run's
+      # summary and as two PDFs beside the reports. Not a gate, and there is
+      # nothing to compare with when the merge base is not a commit of main.
+      - name: Compendium Changes
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        working-directory: packages/design-system-report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: pnpm compendium:diff base reports/compendium.html --summary
+
       # The `reports` evidence part (docs/evidence-pipeline.md). Hashed on the
       # two HTML files' bytes, which are deterministic, and on which PDFs
       # exist but not their bytes, which carry a CreationDate: a set whose
@@ -146,13 +157,13 @@ jobs:
 
       # Staged into one folder and uploaded as that folder, so the artifact's
       # layout is fixed — `manifesto.{html,pdf}`, `compendium.{html,pdf}` at its
-      # root. Several `path:` lines root an artifact at their common ancestor,
+      # root, and on a pull request `compendium-{diff,changed}.pdf`. Several `path:` lines root an artifact at their common ancestor,
       # which in this container can be `/`.
       - name: Stage Reports
         if: (success() || failure()) && steps.plan.outputs.store-reports != 'false'
         run: |
           mkdir -p evidence/reports
-          for file in manifesto.html manifesto.pdf compendium.html compendium.pdf; do
+          for file in manifesto.html manifesto.pdf compendium.html compendium.pdf compendium-diff.pdf compendium-changed.pdf; do
             [ -f "packages/design-system-report/reports/${file}" ] && cp "packages/design-system-report/reports/${file}" evidence/reports/
           done
           ls -l evidence/reports
