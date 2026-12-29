@@ -40,7 +40,7 @@ export function Title({ children = TITLE, as: Tag = 'h1', clear, className, text
         data-clear={clear ? '' : undefined}
         style={{ fontSize: statementSize(statement), lineHeight: statement.leading }}
         // Not `font-[…]`, which `cn` takes for a second weight and drops.
-        className={cn("-ml-[0.03em] block [font-family:'Big_Shoulders_Display'] font-black text-balance wrap-anywhere uppercase", textClassName)}
+        className={cn("-ml-[0.03em] block [font-family:'Big_Shoulders_Display',var(--font-display)] font-black text-balance wrap-anywhere uppercase", textClassName)}
       >
         {statement.text}
       </span>
