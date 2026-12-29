@@ -35,6 +35,11 @@ describe('compendium diff: what is reported', () => {
     ]);
   });
 
+  it('counts a cell that is gone among the cells of its entry', () => {
+    const diff = summarise(doc([unit('Button', 'sizes', 1), unit('Button', 'old', 1)]), doc([unit('Button', 'sizes', 1)]), [{ key: 'Button/sizes', before: 'a', after: 'b' }, { key: 'Button/old', before: 'c' }]);
+    expect(diff.entries.map(({ kind, cells, units }) => [kind, cells, units.length])).toEqual([['changed', 2, 2]]);
+  });
+
   it('names an entry whose markup alone is different, and a new order', () => {
     const diff = summarise(doc([unit('Button', 'x', 1, '<a>')]), doc([unit('Button', 'x', 1, '<b>')], ['Forms', 'Contents']), []);
     expect(diff.entries).toEqual([]);
@@ -87,6 +92,11 @@ describe.skipIf(!existsSync(executablePath ?? chromium.executablePath()))('compe
   it('keeps a component that takes its height from the window off its neighbours', async () => {
     const tall = '<div style="min-height:80vh">Shell</div>';
     expect(await names(html([sheet(1, [['A', tall]]), sheet(2, [['B', round]])]), html([sheet(1, [['A', tall]]), sheet(2, [['B', round], ['C', line]])]))).toEqual(['C added']);
+  });
+
+  it('knows the dark theme by the name it had before', async () => {
+    const dark = (name: string) => html([sheet(1, [['A', line]]).replace('data-rung="sketch"', `data-rung="${name}"`)]);
+    expect(await names(dark('midnight'), dark('slate'))).toEqual([]);
   });
 
   it('photographs a chapter, which has its own zoom, at the size it is printed', async () => {

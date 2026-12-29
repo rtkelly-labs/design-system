@@ -3,36 +3,34 @@
  *
  *   pnpm compendium:diff <before> [<after>]
  *
- * Each side is a commit of `main`, by any name git knows it by, whose compendium is read from the
- * evidence archive (docs/evidence-pipeline.md in the design system), or the path of a compendium's
- * `.html`. Without `<after>` it is this checkout, rendered now. On a pull request's run, `base` is
- * the commit it branched from.
+ * Each side is a commit, by any name git knows it by, or the path of a compendium's `.html`. A
+ * commit's compendium is read from the evidence archive (docs/evidence-pipeline.md in the design
+ * system), which has the last one of each push to `main`; for any other, a release included, it is
+ * made in a worktree, which takes about a minute. Without `<after>` it is this checkout, rendered now.
  *
  * Prints the changed entries, and writes to `reports/`, all three ignored by git:
  *
  *   compendium-diff.html, .pdf   each changed entry, before and after
  *   compendium-changed.pdf       the later compendium's own pages that hold one
- *
- * In CI, `--summary` adds the list to the run's summary.
  */
 
 import { execFileSync } from 'node:child_process';
-import { appendFileSync } from 'node:fs';
-import { readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { build } from 'esbuild';
 import { chromium } from 'playwright';
-import { baseFor, loadDurableFile, loadManifest, repoFromRemote } from '../../design-system/scripts/evidence.mjs';
+import { loadDurableFile, repoFromRemote } from '../../design-system/scripts/evidence.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const reports = path.join(root, 'reports');
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
 
-const { values, positionals } = parseArgs({ allowPositionals: true, options: { summary: { type: 'boolean', default: false } } });
+const { positionals } = parseArgs({ allowPositionals: true });
 if (positionals.length < 1 || positionals.length > 2) {
-  console.error('usage: pnpm compendium:diff <before> [<after>]   (each a commit of main, or a compendium .html)');
+  console.error('usage: pnpm compendium:diff <before> [<after>]   (each a commit, or a compendium .html)');
   process.exit(2);
 }
 
@@ -56,15 +54,23 @@ async function load() {
 }
 const { compareCompendiums, printChangedSheets, renderReport, htmlToPdf } = await load();
 
-/** The nearest commit before this one that the archive has a compendium for, as the end of a sentence. */
-async function nearest(sha) {
+/** The compendium of a commit the archive does not have, made from that commit's own code. */
+async function make(sha, name) {
+  console.error(`No compendium is saved for ${name}. Making it, which takes about a minute.`);
+  const dir = await mkdtemp(path.join(tmpdir(), 'compendium-'));
+  const run = (cwd, command, ...args) => execFileSync(command, args, { cwd: path.join(dir, cwd), stdio: ['ignore', 'ignore', 'pipe'], maxBuffer: 1 << 26 });
   try {
-    const earlier = git('rev-list', '--first-parent', '--skip=1', '--max-count=8', sha).split('\n');
-    const has = await Promise.all(earlier.map(async (at) => ['stored', 'same-as'].includes((await loadManifest(at, 'reports'))?.parts?.reports?.status)));
-    const at = earlier[has.indexOf(true)];
-    return at ? ` The nearest before it that has one is ${at.slice(0, 8)}.` : '';
-  } catch {
-    return '';
+    git('worktree', 'add', '--detach', dir, sha);
+    // A newer pnpm fails when it skips a package's install script. Nothing here needs one.
+    run('.', 'pnpm', 'install', '--frozen-lockfile', '--prefer-offline', '--config.strict-dep-builds=false');
+    run('packages/design-system', 'pnpm', 'build');
+    run('packages/design-system-report', process.execPath, 'scripts/report.mjs', 'reports/compendium.tsx', '--no-typecheck', '--title', 'Compendium');
+    return await readFile(path.join(dir, 'packages/design-system-report/reports/compendium.html'), 'utf8');
+  } catch (error) {
+    throw new Error(`The compendium of ${name} could not be made: ${error.stderr?.toString().trim().split('\n').slice(-5).join('\n') || error.message}`);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+    git('worktree', 'prune');
   }
 }
 
@@ -75,19 +81,15 @@ async function side(spec) {
   }
   // pnpm runs a script in its package; a path is written from where the person is.
   if (spec.endsWith('.html')) return { label: path.basename(spec), html: await readFile(path.resolve(process.env.INIT_CWD ?? '.', spec), 'utf8') };
-  let sha = spec === 'base' ? await baseFor() : null;
-  if (spec === 'base' && !sha) throw new Error('`base` is for a pull request\'s run in CI; here, name a commit.');
+  let sha;
   try {
-    sha ??= git('rev-parse', '--verify', `${spec}^{commit}`);
+    sha = git('rev-parse', '--verify', `${spec}^{commit}`);
   } catch {
-    // A shallow checkout, as CI's is, does not hold the commit; the archive may.
-    if (!/^[0-9a-f]{40}$/.test(spec)) throw new Error(`${spec} is no commit, branch or tag here, and no .html file. If it is on the remote, fetch it first.`);
-    sha = spec;
+    throw new Error(`${spec} is no commit, branch or tag here, and no .html file. If it is on the remote, fetch it first.`);
   }
+  const label = sha.startsWith(spec) ? sha.slice(0, 8) : `${spec} (${sha.slice(0, 8)})`;
   process.env.GITHUB_REPOSITORY ||= repoFromRemote(git('remote', 'get-url', 'origin')) ?? '';
-  const html = await loadDurableFile('reports', sha, 'reports', 'compendium.html');
-  if (!html) throw new Error(`The archive has no compendium for ${spec} (${sha.slice(0, 8)}). It has the last commit of each push to main.${await nearest(sha)} For any other, run \`pnpm compendium\` there and pass its reports/compendium.html.`);
-  return { label: sha.startsWith(spec) || spec === 'base' ? sha.slice(0, 8) : `${spec} (${sha.slice(0, 8)})`, html };
+  return { label, html: (await loadDurableFile('reports', sha, 'reports', 'compendium.html')) ?? (await make(sha, label)) };
 }
 
 const [before, after] = await Promise.all([side(positionals[0]), side(positionals[1])]).catch((error) => {
@@ -116,5 +118,4 @@ const lines = [
   ...(diff.order ? [`The sections are in another order: ${diff.order.after.join(', ')}.`] : []),
 ];
 console.log(lines.join('\n'));
-if (values.summary && process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Compendium changes\n\n${lines.join('\n')}\n`);
 console.log([files.html, output, ...(sheets.length > 0 ? [files.changed] : [])].map((file) => path.relative(process.cwd(), file)).join('\n'));

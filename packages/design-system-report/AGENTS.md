@@ -257,22 +257,20 @@ rendering and is never byte-compared. Every cell carries `data-component`, `data
 
 ### What changed between two compendiums
 
-`pnpm compendium:diff <before> [<after>]` compares two compendiums cell by cell. Each side is a commit of `main`,
-whose compendium comes from the evidence archive with no build, or a compendium's `.html`. Without
-`<after>` it is this checkout, rendered now. It lists the entries that look different and writes three files:
+`pnpm compendium:diff <before> [<after>]` compares two compendiums cell by cell. Each side is a commit, a branch or
+a release tag, or a compendium's `.html`. Without `<after>` it is this checkout, rendered now. It lists the entries that look different and writes three files:
 
 - `reports/compendium-diff.html` and `.pdf`: each of those entries, before and after.
 - `reports/compendium-changed.pdf`: the later compendium's own pages that hold one, to see the result as it will be.
 
 ```bash
 pnpm compendium:diff origin/main                    # what this checkout changes
-pnpm compendium:diff 6b44bbc5 origin/main           # what changed between two commits of main
+pnpm compendium:diff v0.20.0 origin/main            # what changed since a release
 pnpm compendium:diff main.html ../other/reports/compendium.html
 ```
 
-`reports.yml` runs it on a pull request against the commit it branched from: the list is in the run's summary, and the
-two PDFs are in the `evidence-reports-<sha>` artifact. It is not a gate. The archive has the last commit of each push to
-`main`, so a pull request that branched from another branch has no comparison there: render both and pass the files.
+The evidence archive has the compendium of the last commit of each push to `main`, so those need no build. For any
+other commit it is made in a temporary worktree, from that commit's own code, which takes about a minute.
 
 - **It compares pixels, exactly, and not markup** (`compendium.compare.ts`). A changed token alters components whose markup
   is the same. An entry whose markup alone changed is named in one line: it may be what a screen reader hears.

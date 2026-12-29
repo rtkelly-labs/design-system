@@ -60,7 +60,7 @@ export interface EntryChange {
   kind: Kind;
   /** The sheets its changed cells are on, in each document. */
   pages: { before: number[]; after: number[] };
-  /** How many cells it has, in the later document unless it is gone. */
+  /** How many cells it has, counting one that is in both documents once. */
   cells: number;
   units: UnitChange[];
 }
@@ -96,7 +96,9 @@ function flatten(): Collected {
     ...[...document.querySelectorAll<HTMLElement>('[data-chapter]')].map((el) => ({ el, key: `Tour/${el.dataset.chapter}`, name: 'Tour', detail: el.dataset.chapter! })),
     ...[...document.querySelectorAll<HTMLElement>('#faces header + div')].map((el) => ({ el, key: 'Typefaces', name: 'Typefaces', detail: '' })),
     ...[...document.querySelectorAll<HTMLElement>('[data-component][data-state][data-rung]')].map((el) => {
-      const { component, state, rung } = el.dataset;
+      const { component, state } = el.dataset;
+      // The dark theme was `midnight` up to v0.20.0.
+      const rung = el.dataset.rung === 'midnight' ? 'slate' : el.dataset.rung;
       return { el, key: `${component}/${state}/${rung}`, name: component!, detail: `${state!.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/-/g, ' ')}, ${rung}` };
     }),
   ];
@@ -236,7 +238,7 @@ export function summarise(before: Collected, after: Collected, cuts: { key: stri
     if (units.length > 0) {
       const kind = old.length === 0 ? 'added' : now.length === 0 ? 'removed' : 'changed';
       const on = (list: Unit[]) => pagesOf(list.filter((unit) => cutOf.has(unit.key)));
-      entries.push({ name, kind, pages: { before: on(old), after: on(now) }, cells: (now.length > 0 ? now : old).length, units });
+      entries.push({ name, kind, pages: { before: on(old), after: on(now) }, cells: new Set([...keys, ...old.map((unit) => unit.key)]).size, units });
     } else if (now.some((unit) => markupBefore.get(unit.key) !== unit.markup)) markupOnly.push(name);
   }
   const moved = before.order.join('\n') !== after.order.join('\n');

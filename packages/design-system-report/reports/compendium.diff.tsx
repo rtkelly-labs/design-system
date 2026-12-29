@@ -54,9 +54,10 @@ function Entry({ entry }: { entry: EntryChange }) {
       {entry.units.map((unit) => (
         <div key={unit.key} className="flex break-inside-avoid flex-col gap-1">
           {unit.detail && <h3 className="type-note m-0 font-bold text-content-primary">{unit.detail}</h3>}
-          <div className={unit.width > HALF ? 'flex flex-col gap-3' : 'grid grid-cols-2 gap-4'}>
-            <Side label="Before" src={unit.before} unit={unit} />
-            <Side label="After" src={unit.after} unit={unit} />
+          {/* An entry that is all new or all gone says so in its heading, and has one side to show. */}
+          <div className={unit.width > HALF || entry.kind !== 'changed' ? 'flex flex-col gap-3' : 'grid grid-cols-2 gap-4'}>
+            {entry.kind !== 'added' && <Side label="Before" src={unit.before} unit={unit} />}
+            {entry.kind !== 'removed' && <Side label="After" src={unit.after} unit={unit} />}
           </div>
         </div>
       ))}
