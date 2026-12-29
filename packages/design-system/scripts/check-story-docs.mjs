@@ -43,8 +43,8 @@
  * type in the component's own file, following unions, intersections and locally
  * declared aliases, and stopping at anything imported (`HTMLAttributes` and
  * friends are React's to document, not ours). That is the same set
- * `react-docgen` puts in the table — except where react-docgen gives up
- * entirely, which it does on `Button`'s discriminated union, emitting zero
+ * Storybook puts in the table. An earlier extractor, `react-docgen`, gave up
+ * entirely on `Button`'s discriminated union and emitted zero
  * props for the most-used component in the package. A props table that is
  * *empty* passes any check that trusts the generator, so this does not trust
  * it: it finds the props from the type and requires either a JSDoc on the
