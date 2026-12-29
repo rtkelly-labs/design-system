@@ -15,7 +15,7 @@ function Tile({ entry }: { entry: CatalogueEntry }) {
   const page = COMPONENT_PAGES.find((p) => p.name === entry.name);
   const body = (
     <span className="flex gap-4">
-      <Thumbnail name={entry.name} />
+      {entry.drawing ? <Thumbnail drawing={entry.drawing} /> : null}
       <span className="flex min-w-0 flex-1 flex-col gap-2">
         <span className="flex flex-wrap items-baseline justify-between gap-x-3">
           <span className="font-display text-base font-extrabold text-content-primary">{entry.name}</span>
@@ -23,8 +23,8 @@ function Tile({ entry }: { entry: CatalogueEntry }) {
             {page ? 'Page' : 'Storybook ↗'}
           </span>
         </span>
-        {entry.description ? (
-          <span className="line-clamp-2 font-sans text-sm leading-snug text-content-secondary">{entry.description}</span>
+        {entry.summary ? (
+          <span className="font-sans text-sm leading-snug text-content-secondary">{entry.summary}</span>
         ) : null}
       </span>
     </span>

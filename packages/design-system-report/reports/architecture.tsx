@@ -3,7 +3,7 @@
  *
  * A PROPOSAL, not a catalogue: most of these parts are not components yet, so each says what it is
  * built from or that it is not built, and the sheets stay out of the compendium, which prints only
- * what the package has. The drawings follow ADR 0018. All but Change use a real C# source generator:
+ * what the package has. The drawings follow ADR 0019. All but Change use a real C# source generator:
  * the matrix, the size map and the circle are drawn from its data (`dependencyFixtures.ts`).
  *
  *   pnpm report reports/architecture.tsx --strict --pdf

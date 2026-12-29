@@ -52,7 +52,7 @@ describe('ServiceMap', () => {
     expect(weight('users')).toBe('3.5');
   });
 
-  it('dashes nothing: a link back up the graph loops underneath (ADR 0018)', () => {
+  it('dashes nothing: a link back up the graph loops underneath (ADR 0019)', () => {
     const { container } = render(<ServiceMap {...stories.Wide.args} />);
     act(() => node('catalog').focus());
     expect(container.querySelector('[data-part="focus-ring"]')).toBeTruthy();

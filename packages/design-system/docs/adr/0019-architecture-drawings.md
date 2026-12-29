@@ -1,4 +1,4 @@
-# ADR 0018 — In an architecture drawing, a dash means not confirmed and colour means state
+# ADR 0019 — In an architecture drawing, a dash means not confirmed and colour means state
 
 **Status:** accepted, December 2026.
 
