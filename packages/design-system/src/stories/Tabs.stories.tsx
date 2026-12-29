@@ -178,8 +178,7 @@ export const Controlled: Story = {
 };
 
 /**
- * Technical / code-oriented tab styling with `font="mono"`, retaining monospace
- * and uppercase tracking for package managers or developer toolbars.
+ * `font="mono"`, for tabs that name code: package managers, files or a developer toolbar.
  */
 export const Monospace: Story = {
   args: {
