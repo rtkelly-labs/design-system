@@ -8,6 +8,8 @@
 import * as React from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { cn } from '../../../lib/recipe';
+import { DEFAULT_WEIGHT } from '../../../lib/theme';
+import type { Weight } from '../../../lib/theme';
 
 export type FigurePalette = 'mono' | 'duo' | 'multi';
 export type FigureTone = 'primary' | 'secondary' | 'tertiary' | 'idle' | 'empty';
@@ -66,42 +68,65 @@ export function words<T extends string>(value: T[] | string): T[] {
   return Array.isArray(value) ? value : value.split(/[\s,]+/).filter(Boolean) as T[];
 }
 
+/** How a figure is set apart from what is round it. */
+export type FigureForm = 'box' | 'line';
+
 export interface FigureFrameProps extends Omit<React.ComponentProps<'figure'>, 'title'> {
-  /** Short caption drawn across the top edge. */
+  /** What the figure is called, drawn as written at its top left. */
   title?: string;
-  /** Character used at each frame corner. */
-  corner?: string;
+  /**
+   * `box` draws a box; `line` draws one line over the title and nothing else. Left out, the parent
+   * decides: a figure is a box, and a quiet one inside something already framed (`data-framed`) is a line.
+   * Use `line` round something that draws boxes of its own, such as `FileChangeTree`.
+   */
+  form?: FigureForm;
+  /**
+   * `quiet` is a thin box with the title inside it, and gives up the box inside another frame. `strong`
+   * is a 2px box with the title in a bar, and keeps its edges wherever it is, for the one figure a page
+   * is about. Like a `Card`, a figure is quiet until it is asked, so one inside something strong stays
+   * quiet. What it holds follows it.
+   */
+  weight?: Weight;
 }
 
+const EDGE = 'border-edge-default strong:border-edge-strong';
+// Quiet, the title is the first line inside the box. Strong, it has a bar of its own.
+const BAR = `strong:border-b-2 ${EDGE} strong:px-4 strong:py-2`;
+const FRAME = {
+  box: {
+    root: `border strong:border-2 ${EDGE} bg-surface-base`,
+    title: `quiet:px-5 quiet:pt-5 ${BAR}`,
+    body: 'p-5',
+    titled: 'quiet:pt-4',
+  },
+  line: { root: `border-t strong:border-t-2 ${EDGE}`, title: 'pt-2', body: 'py-4', titled: '' },
+  /** A box that a framed parent turns into a line, unless it is strong. */
+  auto: {
+    root: `border strong:border-2 ${EDGE} bg-surface-base quiet:in-data-framed:border-x-0 quiet:in-data-framed:border-b-0 quiet:in-data-framed:bg-transparent quiet:in-data-framed:first:border-t-0`,
+    title: `quiet:px-5 quiet:pt-5 quiet:in-data-framed:px-0 quiet:in-data-framed:pt-2 ${BAR}`,
+    body: 'p-5 quiet:in-data-framed:px-0 quiet:in-data-framed:py-4',
+    titled: 'quiet:pt-4',
+  },
+} as const;
+
 /**
- * Shared border and caption for one or more documentation renderers.
+ * Shared frame and title for one or more documentation renderers.
  * Renderers own their data and can also appear without a frame.
  */
-export const FigureFrame = React.forwardRef<HTMLElement, FigureFrameProps>(function FigureFrame({ title, corner = '+', className, children, ...rest }, ref) {
+export const FigureFrame = React.forwardRef<HTMLElement, FigureFrameProps>(function FigureFrame({ title, form, weight = DEFAULT_WEIGHT, className, children, ...rest }, ref) {
+  const resolved = form ?? 'auto';
+  const look = FRAME[resolved];
   return (
     <figure data-slot="figure-frame"
+      data-weight={weight}
       ref={ref}
       aria-label={title ?? 'Document figure'}
-      className={cn(
-        'relative mx-auto my-8 w-full max-w-5xl border-2 border-dashed border-edge-strong bg-surface-base font-sans text-sm text-content-primary',
-        className,
-      )}
+      className={cn('mx-auto my-8 w-full max-w-5xl font-sans text-sm text-content-primary in-data-framed:my-4 in-data-framed:first:mt-0 in-data-framed:last:mb-0', look.root, className)}
       {...rest}
     >
-      <span aria-hidden="true" className="pointer-events-none absolute left-0 top-0 z-10 flex size-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center bg-surface-base font-mono text-xs leading-none text-content-muted">
-        {corner}
-      </span>
-      <span aria-hidden="true" className="pointer-events-none absolute right-0 top-0 z-10 flex size-4 translate-x-1/2 -translate-y-1/2 items-center justify-center bg-surface-base font-mono text-xs leading-none text-content-muted">
-        {corner}
-      </span>
-      <span aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 z-10 flex size-4 -translate-x-1/2 translate-y-1/2 items-center justify-center bg-surface-base font-mono text-xs leading-none text-content-muted">
-        {corner}
-      </span>
-      <span aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 z-10 flex size-4 translate-x-1/2 translate-y-1/2 items-center justify-center bg-surface-base font-mono text-xs leading-none text-content-muted">
-        {corner}
-      </span>
-      {title ? <figcaption className="not-prose absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap bg-surface-base px-3 text-accent-primary">{title}</figcaption> : null}
-      <div className="flex min-w-0 flex-col gap-6 px-5 py-7 sm:px-8 sm:py-8">{children}</div>
+      {title ? <figcaption className={cn('not-prose text-sm font-bold', look.title)}>{title}</figcaption> : null}
+      {/* On the body and not the figure, so the title and the body still answer to the parent. */}
+      <div data-framed={resolved === 'line' ? undefined : ''} className={cn('flex min-w-0 flex-col gap-6', look.body, title && look.titled)}>{children}</div>
     </figure>
   );
 });
@@ -134,14 +159,14 @@ export function AsciiFrameProse({ className, ...props }: React.ComponentProps<'d
   );
 }
 
-/** A dashed horizontal rule inside a documentation visual. */
+/** A horizontal line inside a documentation visual. */
 export function AsciiFrameRule({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div data-slot="ascii-frame-rule" aria-hidden="true" className={cn('my-1 h-px w-full border-t border-dashed border-edge-subtle', className)} {...props} />;
+  return <div data-slot="ascii-frame-rule" aria-hidden="true" className={cn('my-1 h-px w-full border-t border-edge-subtle', className)} {...props} />;
 }
 
-/** A dashed vertical rule inside a documentation visual. */
+/** A vertical line inside a documentation visual. */
 export function AsciiFrameRuleY({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div data-slot="ascii-frame-rule-y" aria-hidden="true" className={cn('w-px self-stretch border-l border-dashed border-edge-subtle', className)} {...props} />;
+  return <div data-slot="ascii-frame-rule-y" aria-hidden="true" className={cn('w-px self-stretch border-l border-edge-subtle', className)} {...props} />;
 }
 
 /** A full-width character track used by uptime and related figures. */

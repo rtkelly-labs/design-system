@@ -303,11 +303,12 @@ export function complementTarget(part, base) {
 export const tierOf = (eventName) => (['pull_request', 'pull_request_target', 'merge_group'].includes(eventName) ? 'ephemeral' : 'durable');
 
 /**
- * Whether `evidence-archive.yml` publishes this run: a push to `main` only. A
+ * Whether `evidence-archive.yml` publishes this run: a push to `main`, or the
+ * daily walkthrough, which a schedule starts there. A
  * tag or dispatch run is durable in what it stores, but nothing publishes it,
  * so its manifest names no release asset that will never exist.
  */
-export const publishedRun = (env = process.env) => env.GITHUB_EVENT_NAME === 'push' && env.GITHUB_REF === 'refs/heads/main';
+export const publishedRun = (env = process.env) => ['push', 'schedule'].includes(env.GITHUB_EVENT_NAME) && env.GITHUB_REF === 'refs/heads/main';
 
 /** One run's manifest, from the per-part fragments its jobs wrote. */
 export function buildManifest({ source, fragments, meta, mode, storage = 'durable', release = null, uploaded = null, tested = null }) {
@@ -594,7 +595,9 @@ async function plan(values) {
 
   let base = null;
   if (!full && wanted.some(([, , dedupe]) => dedupe)) {
-    const at = await baseSha(event, eventName);
+    // `--base-sha`: the walkthrough is captured once a day, so what to compare
+    // with is the commit last captured, not the merge base or the last push.
+    const at = values['base-sha'] || (await baseSha(event, eventName));
     const manifest = at && at !== sha ? await loadManifest(at, values.source) : null;
     base = manifest ? { sha: at, manifest } : null;
     console.log(base ? `base ${at}: manifest-${values.source} found` : `base ${at ?? '(none)'}: no manifest — storing every part`);

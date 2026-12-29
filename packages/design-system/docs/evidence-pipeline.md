@@ -235,7 +235,7 @@ red run.
 | Tier | Runs | Where | Kept |
 |---|---|---|---|
 | **Ephemeral** | `pull_request`, `merge_group` | Actions artifacts only | 14 days — a superseded push's evidence has no lasting value |
-| **Durable** | pushes to `main` | release assets on the weekly prerelease `evidence-<ISO week>`; the same artifacts for 7 days, for the run page | for good |
+| **Durable** | pushes to `main`, and the walkthrough's daily run there | release assets on the weekly prerelease `evidence-<ISO week>`; the same artifacts for 7 days, for the run page | for good |
 
 Tags and dispatches upload artifacts (7 days) and store every part, but are not
 published, and their manifests name no release asset: only `main` is the
@@ -243,6 +243,9 @@ history. `EVIDENCE_RETENTION` in each workflow is
 the switch.
 
 ### Release assets
+
+The walkthrough's run is daily, so most commits have no `manifest-walkthrough`: read the
+nearest earlier commit that has one.
 
 `evidence-archive.yml` runs after every `main` run of the three producing
 workflows (`workflow_run`; the only job with `contents: write`) and publishes
@@ -289,7 +292,7 @@ is sha256 over its sorted `path<TAB>sha256` lines.
 - **Every run compares each part with its base's manifest**, read from the base's
   weekly release: on a pull request the merge base (the compare API), in the
   queue `merge_group.base_sha`, on a push to `main` the previous main commit
-  (`before`). A part whose hash matches is **not uploaded**: the manifest records
+  (`before`). The walkthrough's base is always the commit last captured on `main` (`--base-sha`). A part whose hash matches is **not uploaded**: the manifest records
   `status: same-as`, `sameAs: <main sha>`, and the `release`, `asset` and `member`
   to fetch instead. Anything else is stored. It fails open — no base, no manifest
   yet (the base's runs may still be going), or a different hash all mean store.
@@ -302,10 +305,10 @@ is sha256 over its sorted `path<TAB>sha256` lines.
   capture by its own hash (`data/<sha1>.png`), so the listing is a content
   address. The identity also holds which capture each story shows on each level,
   read from the report's own data, so a renamed story is a different set even
-  when no capture changed; pruning is still by capture alone. On `main` the walkthrough looks its cache up by `render-inputs.mjs`
-  hash, so a merge that changed nothing a story renders restores the last render
-  set rather than capturing it again — and its listing then equals the previous
-  commit's, so it is `same-as`. A pull request whose listing equals its base's
+  when no capture changed; pruning is still by capture alone. On `main` the daily walkthrough looks its cache up by `render-inputs.mjs`
+  hash, so a day that changed nothing a story renders restores the last render
+  set rather than capturing it again — and its listing then equals the last
+  captured commit's, so it is `same-as`. A pull request whose listing equals its base's
   stores nothing; one that differs stores the report with only the captures its
   base lacks, marked `complementOf` with where the base's full set lives — and
   only when that set is durably stored; a base whose walkthrough is `missing` or

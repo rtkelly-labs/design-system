@@ -568,11 +568,11 @@
     "maxDepth": 0
   },
   "docs-content-steps--default": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 0
   },
   "docs-content-steps--sketch-theme": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 0
   },
   "docs-content-terminaloutput--default": {
@@ -616,36 +616,36 @@
     "maxDepth": 1
   },
   "docs-figures-drawingsheet--change-review": {
-    "heavyPanels": 6,
-    "maxDepth": 2
+    "heavyPanels": 0,
+    "maxDepth": 1
   },
   "docs-figures-drawingsheet--sketch-theme": {
-    "heavyPanels": 5,
-    "maxDepth": 2
+    "heavyPanels": 0,
+    "maxDepth": 1
   },
   "docs-figures-figurecompositions--editorial-plan": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 0
   },
   "docs-figures-figurecompositions--incident-report": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 0
   },
   "docs-figures-figureframe--editorial-figure": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 0
   },
   "docs-figures-figureframe--sketch-theme": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 0
   },
   "docs-figures-filechangetree--default": {
-    "heavyPanels": 1,
-    "maxDepth": 1
+    "heavyPanels": 0,
+    "maxDepth": 0
   },
   "docs-figures-filechangetree--sketch-theme": {
-    "heavyPanels": 1,
-    "maxDepth": 1
+    "heavyPanels": 0,
+    "maxDepth": 0
   },
   "docs-figures-flowdiagram--optimistic-ui": {
     "heavyPanels": 1,
@@ -664,11 +664,11 @@
     "maxDepth": 0
   },
   "docs-figures-indexedsection--default": {
-    "heavyPanels": 4,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "docs-figures-indexedsection--sketch-theme": {
-    "heavyPanels": 1,
+    "heavyPanels": 0,
     "maxDepth": 1
   },
   "docs-figures-metricstrip--default": {

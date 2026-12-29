@@ -56,7 +56,7 @@ their own frame, so related views can share one. For example:
 ```tsx
 import { FigureFrame, Timeline, UptimeStrip } from '@rtkelly-labs/design-system';
 
-<FigureFrame title="SERVICE INCIDENT">
+<FigureFrame title="Service incident">
 	<Timeline events={[{ date: '14:02', label: 'Latency rose' }, { date: '14:11', label: 'Rolled back' }]} />
 	<UptimeStrip days="ok degraded down ok" />
 </FigureFrame>
