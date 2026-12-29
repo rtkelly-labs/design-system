@@ -9,7 +9,7 @@ export const preview: Preview = {
       drawing: {
         ...FIGURE,
         line: 'M52 20V62M16 41H88',
-        name: 'M16 25H34M59 25H74M16 49H38M59 49H72',
+        name: `${FIGURE.name}M16 25H34M59 25H74M16 49H38M59 49H72`,
         text: 'M16 33H45M59 33H86M16 57H41M59 57H88',
       },
     },

@@ -1,15 +1,17 @@
 import type { Preview } from '../../../lib/preview.ts';
+import { FIGURE } from './FigureFrame.preview.ts';
 
 export const preview: Preview = {
-  reviewed: '35a0eac7e88c',
+  reviewed: '6a0cf3445c9b',
   entries: {
     Steps: {
       summary: 'A numbered procedure, with the current step marked.',
       drawing: {
-        text: 'M12 14H20M28 22H74M28 45H80M12 60H20M28 68H66',
-        name: 'M28 14H52M28 60H54',
-        accent: 'M12 37H20M28 37H56',
-        line: 'M16 20V31M16 43V54',
+        ...FIGURE,
+        text: 'M14 24H19M26 31H70M26 48H78M14 58H19M26 65H62',
+        name: `${FIGURE.name}M26 24H48M26 41H50M26 58H50`,
+        accent: 'M14 41H19M55 41H64',
+        line: 'M16.5 28V37M16.5 45V54',
       },
     },
   },

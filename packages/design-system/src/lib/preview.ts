@@ -11,6 +11,8 @@ export const MARKS = [
   'fill',
   'tint',
   'dashed',
+  /** A box with nothing behind it. */
+  'frame',
   'box',
   'shade',
   'inkFill',

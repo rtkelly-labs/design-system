@@ -5,6 +5,7 @@ const PAINT: Record<(typeof MARKS)[number], string> = {
   fill: 'fill-edge-default stroke-none',
   tint: 'fill-edge-default stroke-none opacity-40',
   dashed: 'fill-none stroke-edge-default [stroke-width:1.5] [stroke-dasharray:3_3]',
+  frame: 'fill-none stroke-edge-default [stroke-width:1.5]',
   box: 'fill-surface-raised stroke-edge-strong [stroke-width:1.5]',
   shade: 'fill-edge-default stroke-none opacity-25',
   inkFill: 'fill-content-primary stroke-none',

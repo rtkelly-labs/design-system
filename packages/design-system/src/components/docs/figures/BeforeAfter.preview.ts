@@ -10,7 +10,7 @@ export const preview: Preview = {
         ...FIGURE,
         text: 'M16 32H28M42 32H54M16 50H28M42 50H54',
         line: 'M60 32H70M66 28L70 32L66 36M60 50H70M66 46L70 50L66 54',
-        name: 'M76 32H89M76 50H89',
+        name: `${FIGURE.name}M76 32H89M76 50H89`,
       },
     },
   },

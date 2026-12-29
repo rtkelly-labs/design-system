@@ -9,8 +9,8 @@ export const preview: Preview = {
       drawing: {
         ...FIGURE,
         box: boxes([15, 22, 74, 38]),
-        accent: `${FIGURE.accent}M21 28L25 31L21 34`,
-        name: 'M31 31H62',
+        accent: 'M21 28L25 31L21 34',
+        name: `${FIGURE.name}M31 31H62`,
         text: 'M21 41H68',
         success: 'M21 51L24 54L29 48M34 51H60',
       },

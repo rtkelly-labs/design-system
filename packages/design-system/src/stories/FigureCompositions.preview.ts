@@ -13,7 +13,7 @@ export const preview: Preview = {
         tint: boxes([30, 51, 5, 11], [51, 51, 5, 11]),
         line: 'M18.5 27V32M16 44H88',
         text: 'M28 23.5H38M46 23.5H78M28 35.5H38',
-        name: 'M46 35.5H72M70 56.5H86',
+        name: `${FIGURE.name}M46 35.5H72M70 56.5H86`,
       },
     },
   },
