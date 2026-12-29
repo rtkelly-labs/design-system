@@ -27,8 +27,10 @@ The rules in `AGENTS.md` § *Conventions*, with the reasoning and the incidents 
    One exception, and only one: the `visual` job's gates may be satisfied by a
    **verdict those exact inputs already earned** — the same
    `scripts/render-inputs.mjs` hash on the same runner image — and then are
-   skipped rather than re-run. Only on a pull request; a push to `main` always
-   runs them in full, which is what checks the key. `visual` is sharded, so the
+   skipped rather than re-run. Only on a pull request; the merge queue always
+   runs them in full, which is what checks the key. (A push to `main` does not
+   repeat the suites the queue passed on that same commit; with no such queue
+   run it runs them all. See [`docs/ci.md`](./ci.md).) `visual` is sharded, so the
    verdict is recorded by the `record` job, which needs every shard to have
    passed and to have computed the same key, as a miss — never by a shard, and
    never on a pull request, so the key means the whole a11y matrix passed. `pnpm check:governance`

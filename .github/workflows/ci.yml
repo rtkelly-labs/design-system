@@ -17,7 +17,8 @@ on:
   # queue's merge commit as well as on the PR, or every entry waits out the
   # queue's timeout and is thrown out. Not a `pull_request` event, so it runs
   # the full matrix, as `main` does: the queue commit is the last look at the
-  # change on top of whatever merged ahead of it.
+  # change on top of whatever merged ahead of it. `main` then fast-forwards to
+  # that same commit, so the push run does not repeat it: see `queue` below.
   merge_group:
   # Manual re-run, for a commit pushed with `GITHUB_TOKEN` (a bot's commit),
   # from which GitHub starts no workflow run: the PR would otherwise hold its
@@ -85,6 +86,53 @@ env:
 # a name that describes the work has to change when the work changes.
 # `repo-governance check-names` warns on names that drift from this.
 jobs:
+  # On a push to `main`: did the merge queue already pass this exact commit?
+  #
+  # The queue tests the squash commit and `main` fast-forwards to it, so the
+  # push run used to repeat, on one sha, everything the queue had just passed:
+  # about thirty runner-minutes a merge. When `ci` succeeded on this sha in a
+  # `merge_group` run, `unit`, `site`, `samples` and `visual`'s suites are not
+  # run again. What still runs is what only `main` can do: `gates` and `visual`
+  # save caches a pull request may read (one saved on a queue ref is invisible
+  # to it), `record` saves the verdict, `visual` renders the evidence set, and
+  # `package` measures the parts `evidence-archive.yml` publishes.
+  #
+  # Fails closed: no such run, or no answer, and `passed` is not `true`, so the
+  # push runs in full. A commit that reached `main` around the queue has no
+  # such run. The *job* is read, not the run: `main` moves as soon as `ci`
+  # reports, while the queue's run is still writing its manifest.
+  queue:
+    name: queue
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    # Two API calls.
+    timeout-minutes: 5
+    outputs:
+      passed: ${{ steps.lookup.outputs.passed }}
+      run: ${{ steps.lookup.outputs.run }}
+
+    steps:
+      - name: Queue Verdict
+        id: lookup
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          run="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?event=merge_group&head_sha=${GITHUB_SHA}&per_page=1" --jq '.workflow_runs[0].id // empty')"
+          if ! [[ "${run}" =~ ^[0-9]+$ ]]; then
+            echo "No merge-queue run for ${GITHUB_SHA}: running everything." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          ci="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${run}/jobs?per_page=100" --jq '[.jobs[] | select(.name == "ci") | .conclusion][0] // empty')"
+          if [ "${ci}" != "success" ]; then
+            echo "\`ci\` is '${ci}' in merge-queue run ${run}: running everything." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "passed=true" >> "$GITHUB_OUTPUT"
+          echo "run=${run}" >> "$GITHUB_OUTPUT"
+          echo "The merge queue passed this commit in [run ${run}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${run}); its suites are not repeated." | tee -a "$GITHUB_STEP_SUMMARY"
+
   gates:
     name: lint
     runs-on: ubuntu-latest
@@ -274,6 +322,10 @@ jobs:
   unit:
     name: test
     runs-on: ubuntu-latest
+    needs: [queue]
+    # `!cancelled()` because `queue` is skipped off `main`, and a job that needs
+    # a skipped one is skipped too unless its condition says otherwise.
+    if: ${{ !cancelled() && needs.queue.outputs.passed != 'true' }}
     defaults:
       run:
         # Every `pnpm` step below is this package's. The workspace root holds
@@ -488,6 +540,10 @@ jobs:
   visual:
     name: visual
     runs-on: ubuntu-latest
+    # Always runs on `main`; when the queue passed this commit, only to save the
+    # Storybook cache and render the evidence set. Its suites carry the skip.
+    needs: [queue]
+    if: ${{ !cancelled() }}
     # The render environment, pinned: the official Playwright image at the
     # lockfile's Playwright version, by digest — rule 14's reasoning applied to
     # the one input no tracked file recorded. It carries Chromium and every
@@ -569,10 +625,11 @@ jobs:
       # reaches no story (another workflow, prose, a version bump) keeps the
       # verdict too.
       #
-      # Only pull requests look the verdict up. A push to `main` always runs in
-      # full, with the full a11y matrix, and records the verdict it reached —
-      # so `main` is where a wrong exclusion in that script would surface, one
-      # run after merge, and it is also what every pull request can reuse.
+      # Only pull requests look the verdict up. The merge queue always runs in
+      # full, with the full a11y matrix, so the queue is where a wrong exclusion
+      # in that script would surface, before the merge. `main` records what the
+      # queue reached on the same commit, or runs in full itself when there was
+      # no queue run, and that record is what every pull request can reuse.
       # Only a full run records one, which on a pull request nothing is,
       # so the key means "the full matrix passed", and the `full-` segment
       # retires every verdict a smoke run recorded before that rule existed.
@@ -666,25 +723,25 @@ jobs:
       # Reads storybook-static/index.json, so it has to follow the build. Fails
       # if a story lands without being asserted or explicitly excluded.
       - name: Visual Coverage
-        if: steps.verdict.outputs.cache-hit != 'true' && matrix.shard == 1
+        if: steps.verdict.outputs.cache-hit != 'true' && matrix.shard == 1 && needs.queue.outputs.passed != 'true'
         run: pnpm check:visual-coverage
 
       # Same build, same index.json: does every documented component publish its
       # props, or carry a stated reason not to. An empty table errors nowhere.
       - name: Docgen Props
-        if: steps.verdict.outputs.cache-hit != 'true' && matrix.shard == 1
+        if: steps.verdict.outputs.cache-hit != 'true' && matrix.shard == 1 && needs.queue.outputs.passed != 'true'
         run: pnpm check:docgen-props
 
       # Title vocabulary, one-level-deep titles, and an autodocs decision per
       # component. A retitled story changes its id, and every case that names it.
       - name: Story Conventions
-        if: steps.verdict.outputs.cache-hit != 'true' && matrix.shard == 1
+        if: steps.verdict.outputs.cache-hit != 'true' && matrix.shard == 1 && needs.queue.outputs.passed != 'true'
         run: pnpm check:story-conventions
 
       # Each suite names its own JSON report: they share one config, and a
       # fixed path would keep only whichever ran second.
       - name: Run Visual Regression Tests
-        if: steps.verdict.outputs.cache-hit != 'true'
+        if: steps.verdict.outputs.cache-hit != 'true' && needs.queue.outputs.passed != 'true'
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: telemetry/visual.json
         run: pnpm test:visual
@@ -710,11 +767,11 @@ jobs:
       # because it needs the same Storybook build and the same browser install,
       # and building either twice is the longest thing in CI.
       # On a pull request the narrow viewport scans only the components the
-      # visual suite asserts there; on `main` it scans everything, which is what
+      # visual suite asserts there; in the queue it scans everything, which is what
       # keeps that scope honest. `regression.yml` scans the rest before a merge.
       # See `scannedIn` in `tests/a11y.spec.ts`.
       - name: Run Accessibility Tests
-        if: steps.verdict.outputs.cache-hit != 'true'
+        if: steps.verdict.outputs.cache-hit != 'true' && needs.queue.outputs.passed != 'true'
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: telemetry/a11y.json
           A11Y_NARROW: ${{ github.event_name == 'pull_request' && 'cases' || 'all' }}
@@ -725,7 +782,7 @@ jobs:
       # taken from the GOV.UK / Primer / Carbon benchmark in `docs/edge-hierarchy.md`. Same
       # build, same browser, one `page.evaluate` a story, so it rides along with the suites.
       - name: Run Edge Hierarchy Tests
-        if: steps.verdict.outputs.cache-hit != 'true'
+        if: steps.verdict.outputs.cache-hit != 'true' && needs.queue.outputs.passed != 'true'
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: telemetry/edges.json
         run: pnpm test:edges
@@ -734,7 +791,7 @@ jobs:
       # canvas that plays each one has to draw the same picture. Same browser, no Storybook,
       # and about ten seconds for all of them.
       - name: Run Background Parity Tests
-        if: steps.verdict.outputs.cache-hit != 'true'
+        if: steps.verdict.outputs.cache-hit != 'true' && needs.queue.outputs.passed != 'true'
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: telemetry/backgrounds.json
         run: pnpm test:backgrounds
@@ -742,7 +799,7 @@ jobs:
       # Per-story selection, in shadow mode (`scripts/select-stories.mjs`): which
       # asserted stories this change can reach, and whether any failure above
       # fell outside that set — a "selection miss". It skips nothing and gates
-      # nothing: both suites above ran every story either way. On `main` it
+      # nothing: both suites above ran every story either way. In the queue it
       # judges the squash commit against its parent, which is where a miss that
       # merged green would show. The criteria for letting it decide are in
       # `docs/ci.md`, counted from what this writes to the telemetry artifact.
@@ -752,7 +809,7 @@ jobs:
       # own limit gets the job cancelled, which it does not. That cost #570 a run.
       # It normally takes 8 to 16 seconds.
       - name: Story Selection (shadow)
-        if: (success() || failure()) && steps.verdict.outputs.cache-hit != 'true'
+        if: (success() || failure()) && steps.verdict.outputs.cache-hit != 'true' && needs.queue.outputs.passed != 'true'
         continue-on-error: true
         timeout-minutes: 2
         env:
@@ -768,7 +825,7 @@ jobs:
       # a build red is telemetry that gets deleted. On failure too, since a
       # slow or flaky test is most worth seeing on the run it broke.
       - name: Telemetry
-        if: (success() || failure()) && steps.verdict.outputs.cache-hit != 'true'
+        if: (success() || failure()) && steps.verdict.outputs.cache-hit != 'true' && needs.queue.outputs.passed != 'true'
         continue-on-error: true
         run: >-
           node scripts/ci-telemetry.mjs tests
@@ -777,7 +834,7 @@ jobs:
           --cache storybook=${{ steps.storybook-cache.outputs.cache-hit }}
 
       - name: Upload Telemetry
-        if: (success() || failure()) && steps.verdict.outputs.cache-hit != 'true'
+        if: (success() || failure()) && steps.verdict.outputs.cache-hit != 'true' && needs.queue.outputs.passed != 'true'
         continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -845,7 +902,8 @@ jobs:
   # that *its* third passed, so a marker written there would claim a verdict
   # two other runners had not reached yet. Here it `needs` the matrix, and a
   # matrix job's result is `success` only when every leg succeeded, so the
-  # marker means what the key says. No checkout: it writes one file under the
+  # marker means what the key says. On `main` after the queue, the legs ran no
+  # suite and the queue's three did, on this commit and so on this key. No checkout: it writes one file under the
   # same path the lookup restores, which is part of the cache's identity.
   #
   # Not in `verify`'s `needs`: the marker is an optimisation for the next run.
@@ -857,7 +915,8 @@ jobs:
     # Full runs only. A smoke run's a11y scan skipped most of the narrow
     # viewport, so a verdict it recorded would let a full run skip the scan
     # it exists for.
-    if: needs.visual.result == 'success' && needs.visual.outputs.hit != 'true' && github.event_name != 'pull_request'
+    # `!cancelled()`: `queue`, above `visual`, is skipped off `main`.
+    if: needs.visual.result == 'success' && !cancelled() && needs.visual.outputs.hit != 'true' && github.event_name != 'pull_request'
     # In `visual`'s image, though it renders nothing. A cache entry is matched on
     # its compression as well as its key: the runner has zstd, the image does
     # not and falls back to gzip. Saved from the bare runner, the verdict was
@@ -932,7 +991,7 @@ jobs:
   evidence:
     name: evidence
     runs-on: ubuntu-latest
-    needs: [unit, package, visual]
+    needs: [queue, unit, package, visual]
     if: ${{ !cancelled() }}
     # Never fails the run: evidence must not be able to turn one red. The release
     # train ignores this job too.
@@ -959,10 +1018,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MODE: ${{ github.event_name != 'pull_request' && 'full' || 'smoke' }}
+          # The run that tested this commit, when it was not this one: its
+          # telemetry is this commit's, and is filed as such.
+          TESTED_RUN: ${{ needs.queue.outputs.run }}
         run: >-
           node packages/design-system/scripts/evidence.mjs manifest --source ci
           --fragments evidence/fragments --out evidence/manifest.json
-          --mode "${MODE}" --run-artifacts
+          --mode "${MODE}" --run-artifacts --tested-run "${TESTED_RUN}"
 
       - name: Upload Manifest
         if: success() || failure()
@@ -993,6 +1055,8 @@ jobs:
   site:
     name: build
     runs-on: ubuntu-latest
+    needs: [queue]
+    if: ${{ !cancelled() && needs.queue.outputs.passed != 'true' }}
     # ~40s for the package build, ~40s for docgen, lint, typecheck and the
     # static export. No browser.
     timeout-minutes: 15
@@ -1023,6 +1087,8 @@ jobs:
   # example is a broken doc. Its compendium is evidence and fails nothing.
   samples:
     name: samples
+    needs: [queue]
+    if: ${{ !cancelled() && needs.queue.outputs.passed != 'true' }}
     uses: ./.github/workflows/samples.yml
 
   # One check that stands or falls with all the jobs above.
@@ -1043,7 +1109,7 @@ jobs:
   verify:
     name: ci
     runs-on: ubuntu-latest
-    needs: [gates, unit, package, visual, site, samples]
+    needs: [queue, gates, unit, package, visual, site, samples]
     # `always()`, so this reports a verdict when a job fails rather than being
     # skipped. Skipped is worse than it looks: GitHub reports a job skipped by
     # a condition as Success, and a required check that reports Success lets
@@ -1064,6 +1130,7 @@ jobs:
           VISUAL: ${{ needs.visual.result }}
           SITE: ${{ needs.site.result }}
           SAMPLES: ${{ needs.samples.result }}
+          QUEUE_PASSED: ${{ needs.queue.outputs.passed }}
         run: |
           set -uo pipefail
           failed=0
@@ -1071,6 +1138,11 @@ jobs:
             result="${!job}"
             if [ "${result}" = "success" ]; then
               echo "✅ ${job}: ${result}"
+            # Skipped is a pass only for the jobs `queue` skips, and only when
+            # the queue passed this commit.
+            elif [ "${result}" = "skipped" ] && [ "${QUEUE_PASSED}" = "true" ] \
+              && [[ "${job}" =~ ^(UNIT|SITE|SAMPLES)$ ]]; then
+              echo "✅ ${job}: passed in the merge queue on this commit"
             else
               echo "::error::${job} did not succeed (${result})"
               failed=1

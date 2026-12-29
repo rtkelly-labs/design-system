@@ -74,7 +74,7 @@ Each plate carries its sample, path, level, width, weight axis status, design-sy
 commit, and DOM visual-weight counts. When a design-system source does not declare `data-weight`
 rules, the weight axis runs as a no-op and is labelled as such on the cover and on every plate.
 
-In CI, `samples.yml` prints both editions on `main`, as the `evidence-samples-compendium-<sha>`
+In CI, `samples.yml` prints both editions in the merge queue, as the `evidence-samples-compendium-<sha>`
 artifact. A pull request gets a review of the pages against its merge base instead, from
 `pr-evidence.yml` once it is labelled `ready-to-merge` or on a `/evidence` comment, as
 `evidence-samples-review-<sha>`.
