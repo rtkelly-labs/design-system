@@ -7,7 +7,7 @@
  */
 
 import { RULES } from '../tests/composition/rules.ts';
-import { sceneOf } from './composition-from-jsx.mjs';
+import { scenesOf } from './composition-from-jsx.mjs';
 
 const LINTED = Object.entries(RULES).filter(([, rule]) => rule.guard === 'lint');
 
@@ -30,12 +30,11 @@ export const composition = {
         // Read once, from the outermost element: the rest of the tree is in its scene.
         for (let up = node.parent; up; up = up.parent) if (up.type === 'JSXElement') return;
         for (const root of outermost(node, others)) {
-          const { scene, from } = sceneOf(root, others);
+          const scenes = scenesOf(root, others);
           for (const [id, rule] of LINTED) {
-            for (const at of rule.breaks(scene)) {
-              const element = from.get(at);
-              if (element) context.report({ node: element.openingElement, message: `${rule.says} (${id})` });
-            }
+            // Once for an element, however many of the scenes it breaks the rule in.
+            const broken = new Set(scenes.flatMap(({ scene, from }) => rule.breaks(scene).map((at) => from.get(at))));
+            for (const element of broken) if (element) context.report({ node: element.openingElement, message: `${rule.says} (${id})` });
           }
         }
       },
@@ -51,7 +50,7 @@ function outermost(node, others) {
     if (!at || typeof at.type !== 'string') return;
     if (at.type === 'JSXElement' && !covered.has(at)) {
       roots.push(at);
-      for (const element of sceneOf(at, others).from.values()) covered.add(element);
+      for (const { from } of scenesOf(at, others)) for (const element of from.values()) covered.add(element);
     }
     for (const [key, value] of Object.entries(at)) {
       if (key === 'parent') continue;

@@ -2,12 +2,12 @@
  * What is measured on a generated scene. Runs in the page.
  *
  * Two of the detectors are the ones the repository already trusts, called as they are: the layout
- * invariants from the report package and the control-row check (ADR 0011, 0012). The rest exist because a generated scene can show what a written story cannot: what moves when
+ * invariants the report package runs on its plates and the control-row check (ADR 0011, 0012). The rest exist because a generated scene can show what a written story cannot: what moves when
  * something changes.
  */
 
-import { inspectLayout } from '../../../design-system-report/reports/layout-invariants';
 import { measureControlRows } from '../control-rows';
+import { inspectLayout } from '../layout-invariants';
 import type { Check } from './checks';
 import { PARTS, valueOf, type Scene } from './vocabulary';
 import { find, placed } from './walk';

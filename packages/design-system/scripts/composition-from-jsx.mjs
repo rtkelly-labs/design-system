@@ -46,23 +46,43 @@ function valueOf(element, name) {
   return value.type === 'Literal' ? String(value.value) : null;
 }
 
-/** Every element an expression can come to: both sides of a condition, and what a `map` returns. */
-function elementsIn(node) {
+/** What a condition can come to, one entry for each branch of a chain. */
+const branches = (node) => (node?.type === 'ConditionalExpression' ? [...branches(node.consequent), ...branches(node.alternate)] : [node]);
+
+/** Every element an expression comes to, with `choose` taking one branch of each condition. A `map` is what it returns. */
+function elementsIn(node, choose) {
+  const within = (one) => elementsIn(one, choose);
   switch (node?.type) {
     case 'JSXElement': return [node];
-    case 'JSXFragment': return node.children.flatMap(elementsIn);
-    case 'JSXExpressionContainer': return elementsIn(node.expression);
-    case 'LogicalExpression': return elementsIn(node.right);
-    case 'ConditionalExpression': return [...elementsIn(node.consequent), ...elementsIn(node.alternate)];
-    case 'CallExpression': return node.arguments.flatMap(elementsIn);
-    case 'ArrowFunctionExpression': return elementsIn(node.body);
-    case 'BlockStatement': return node.body.filter((one) => one.type === 'ReturnStatement').flatMap((one) => elementsIn(one.argument));
+    case 'JSXFragment': return node.children.flatMap(within);
+    case 'JSXExpressionContainer': return within(node.expression);
+    case 'LogicalExpression': return within(node.right);
+    case 'ConditionalExpression': return within(choose(branches(node)));
+    case 'CallExpression': return node.arguments.flatMap(within);
+    case 'ArrowFunctionExpression': return within(node.body);
+    case 'BlockStatement': return node.body.filter((one) => one.type === 'ReturnStatement').flatMap((one) => within(one.argument));
     default: return [];
   }
 }
 
-/** A scene for one element, and which element each node came from. A name in `others` is some other component's. */
-export function sceneOf(root, others = new Set()) {
+/**
+ * The scenes one element can come to, and which element each node came from. A name in `others` is
+ * some other component's. Two branches of a condition are never on screen together, so they are never
+ * in one scene: the first scene takes the first branch everywhere, the second the second, and so on.
+ */
+export function scenesOf(root, others = new Set()) {
+  const scenes = [];
+  let most = 1;
+  for (let turn = 0; turn < most; turn++) {
+    scenes.push(sceneOf(root, others, (options) => {
+      most = Math.max(most, options.length);
+      return options[Math.min(turn, options.length - 1)];
+    }));
+  }
+  return scenes;
+}
+
+function sceneOf(root, others, choose) {
   const from = new Map();
   let made = 0;
   const read = (element) => {
@@ -72,7 +92,7 @@ export function sceneOf(root, others = new Set()) {
     const leaf = (part) => ({ id, part, props: {}, slots: {} });
     const holding = (part, props) => ({
       id, part, props,
-      slots: Object.fromEntries((HOLDS[part] ?? []).map((slot) => [slot, (slot === 'children' ? element.children : [attribute(element, slot)?.value]).flatMap(elementsIn).map(read)])),
+      slots: Object.fromEntries((HOLDS[part] ?? []).map((slot) => [slot, (slot === 'children' ? element.children : [attribute(element, slot)?.value]).flatMap((one) => elementsIn(one, choose)).map(read)])),
     });
     if (!Object.hasOwn(COMPONENTS, name) || others.has(name)) {
       // Any other element decides the width of what is in it, as far as can be told from here.

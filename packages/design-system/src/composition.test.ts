@@ -118,6 +118,10 @@ describe('the lint rule', () => {
     ['<Inline><Input aria-label="Filter" /><Button>Go</Button></Inline>', 'a-field-on-a-line-has-a-width'],
     ['<Inline><div className="w-56"><Input label="Title" /></div><Button>Go</Button></Inline>', 'no-label-above-on-a-line'],
     ['<Card><EmptyState title="No runs" /></Card>', 'one-frame'],
+    // In either branch, and once when it is in both.
+    ['<Inline>{busy ? <Button>Stop</Button> : <StatCard title="Sent" value={1} />}<Tag>on</Tag></Inline>', 'width-is-given'],
+    ['<Inline>{busy ? <StatCard title="Sent" value={1} /> : late ? <StatCard title="Late" value={1} /> : null}</Inline>', 'width-is-given'],
+    ['<Inline><Button size="icon-lg" aria-label="Settings" /><Button size="sm">Add</Button></Inline>', 'one-step-a-line'],
   ])('reports %s', (jsx, id) => { expect(lint(jsx)).toEqual([id]); });
 
   it.each([
@@ -126,6 +130,11 @@ describe('the lint rule', () => {
     '<Inline><div className="w-56"><StatCard title="Sent" value={1} /></div><Button>Go</Button></Inline>',
     '<Inline controlSize="sm"><div className="w-56"><Input aria-label="Filter" /></div><Button>Go</Button></Inline>',
     '<Card><EmptyState className="border-0" title="No runs" /></Card>',
+    // Never on screen together.
+    '<Inline>{busy ? <Button size="sm">Stop</Button> : <Button size="lg">Go</Button>}</Inline>',
+    '<Inline>{a ? <Button size="sm">A</Button> : b ? <Button size="lg">B</Button> : <Button>C</Button>}</Inline>',
+    // One step, named two ways.
+    '<Inline><Button size="sm">Add</Button><Button size="icon" aria-label="Settings" /></Inline>',
     // Only a run would tell, so nothing is said.
     '<Inline><Button size={size}>Add</Button><Button {...rest}>Go</Button></Inline>',
   ])('leaves %s', (jsx) => { expect(lint(jsx)).toEqual([]); });

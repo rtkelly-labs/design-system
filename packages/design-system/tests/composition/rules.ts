@@ -51,6 +51,9 @@ const isLine = (node: SceneNode) => node.part === 'inline' || node.part === 'too
 /** A line of controls and marks and nothing else, which is what the row check can measure. */
 const isRow = (node: SceneNode) => isLine(node) && held(node).length > 1
   && held(node).every((one) => ['control', 'mark'].includes(PARTS[one.part].kind) || one.part === 'field-action' || one.part === 'cell');
+/** A square button names its step another way: `icon` is the square `sm` (`Button.tsx`). */
+const SQUARE_STEP: Record<string, string> = { 'icon-xs': 'xs', icon: 'sm', 'icon-touch': 'md', 'icon-lg': 'lg' };
+const stepOf = (node: SceneNode) => { const size = valueOf(node, 'size') || 'inherit'; return SQUARE_STEP[size] ?? size; };
 const isControl = (node: SceneNode) => PARTS[node.part].kind === 'control';
 /** What is on a line, seen through the wrapper that gives a field its width. */
 const onLine = (node: SceneNode): SceneNode[] => held(node).flatMap((one) => (one.part === 'cell' ? held(one) : [one]));
@@ -130,7 +133,7 @@ export const RULES = {
     from: 'ADR 0012',
     prevents: /^row (inline|toolbar) (height|type|centre)$/,
     breaks: (scene) => nodes(scene, (node) => {
-      const sizes = onLine(node).filter(isControl).map((one) => valueOf(one, 'size') || 'inherit');
+      const sizes = onLine(node).filter(isControl).map(stepOf);
       return isRow(node) && sizes.length > 1 && new Set(sizes).size > 1;
     }),
     repair: (scene, id) => { for (const one of onLine(at(scene, id))) delete one.props.size; },
