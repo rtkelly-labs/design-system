@@ -71,13 +71,13 @@ in [`docs/adr/`](./docs/adr/).
 
 **Code has its own colours.** `syntax` (`keyword`, `string`, `constant`, `function`, `type`, `comment`, `punctuation`) and `codeGround` are new: `--ds-syntax-*`, `--ds-code-ground`, `text-syntax-*` and `bg-code-ground`. Point your highlighter's theme at them instead of at `accent` and `intent`. `CodeBlock` draws on `codeGround`, which is recessed on `slate` and white on `sketch`. A `LevelDefinition` of your own needs `syntax`, `syntaxHue` and `codeGround`.
 
-**Labels on code are plain.** A `CodeBlock`'s file name and inline code in `Prose` are `text.primary`, and the language is `text.muted`. They were accents. Nothing to do unless you matched those colours.
+**Labels on code are plain.** A `CodeBlock`'s file name is `text.primary` and the language is `text.muted`; inline code in `Prose` takes the colour of its sentence. They were accents. Nothing to do unless you matched those colours.
 
 **A button in a field row goes in a `FieldAction`.** `<Inline align="field">` no longer moves items that have no label. Wrap the submit button, `<FieldAction><Button>Add</Button></FieldAction>`, or it sits level with the labels instead of the controls.
 
 **`Modal`, `AlertDialog` and `Drawer` take `open` and `onOpenChange`.** They replace `isOpen` and `onClose`, and match `Popover`, `Menu` and `Tooltip`. Write `<Modal open={open} onOpenChange={setOpen}>`. `onOpenChange` is given `false` on every dismissal, so a handler that clears something else is `(next) => { if (!next) clear(); }`.
 
-**Interface text is set in Barlow, not in mono.** Buttons, fields, labels, messages, badges, navigation, tables and chart labels move to the text face, with tabular figures where numbers line up. Code, paths, ids, tokens, logs and span names stay in IBM Plex Mono. If a table cell or a badge of yours holds code, wrap it in `<code>` or give it `font-mono`.
+**Interface text is set in Barlow, not in mono.** Buttons, fields, labels, messages, badges, navigation, tables and chart labels move to the text face, with tabular figures where numbers line up. Code, paths, ids, tokens, logs and span names stay in the mono face. If a table cell or a badge of yours holds code, wrap it in `<code>` or give it `font-mono`.
 
 **Components no longer draw terminal marks.** `[ ]`, `>` and `//` are gone from titles, labels, field messages, tooltips and empty states. What to do:
 - `Divider` draws a line (dashed on `sketch`). `variant="terminal"` and `variant="pencil"` draw the characters; `variant="auto"` is removed. `AsciiDivider` follows it.
@@ -97,6 +97,12 @@ in [`docs/adr/`](./docs/adr/).
 **Severity and state words are in sentence case.** `SeverityBadge` and the label of a `LogViewer` row read `Warn`, not `WARN`, and `IncidentTimeline`'s status reads `Resolved`. `TelemetryGauge` looks the same, but its text is `Cruise`. A test that looks for the capitals looks for the word.
 
 **Text and headings are set in Barlow**, which replaces Inter and Space Grotesk. If you import `theme.css` and bring your own fonts, load Barlow or set `--font-barlow`; `--font-inter` and `--font-space-grotesk` are no longer read. `styles.css` widens the space between words by 0.06em on `body`, because Barlow's is narrow; if you import only `theme.css`, set it yourself. The smallest text is now 13px (was 12px, and 9 to 11px in chart ticks and small marks): `--ds-type-caption` and `text-xs` are `0.8125rem`, because Barlow is as tall at 13px as Inter was at 12px. Your own `text-xs` moves with it, and the time charts, `ServiceMap` and `BarChart` give their labels more room. `DS Brackets` is gone: Barlow's own brackets sit level with its capitals. On `sketch`, running text resolves to the 500 cut, because Barlow has no variable build.
+
+**Code is set in JetBrains Mono**, which replaces IBM Plex Mono. Both are 600/1000 wide, so columns keep their width. What to do:
+- If you import `theme.css` and bring your own fonts, load JetBrains Mono or set `--font-jetbrains-mono`; `--font-ibm-plex-mono` is no longer read.
+- Its code ligatures are off: `styles.css` sets `font-variant-ligatures: no-contextual` on `html`. With `theme.css` alone, add that rule yourself. For one block that should have them, set `font-variant-ligatures: normal`.
+
+**Inline code in `Prose` is quieter**: a `surface.sunken` tint at 0.9em and medium weight, in the colour of its sentence. It was a bordered `surface.raised` chip in `accent.secondary`, semibold. Nothing to do; `--tw-prose-code` is now `currentColor`.
 
 **`slate`'s ground is slate, not indigo.** `surface.base` is `#1e2428` (was `#12121f`), `raised` `#2a3237`, `sunken` `#171c20`; borders are the same grey, and `text.muted` and `accent.quiet` are lifted to hold 4.5:1 on `raised`. Accents and intents did not move; `palette.pink` did, by one step. Nothing to do if you address colours by role. Reinstall the terminal themes, and replace any copied hex.
 

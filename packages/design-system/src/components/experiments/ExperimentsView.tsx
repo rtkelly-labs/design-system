@@ -51,7 +51,7 @@ export const DEFAULT_EXPERIMENTS: ExperimentItem[] = [
   {
     id: 'typography-proposals',
     name: 'Editorial Typography Proposals',
-    description: 'Font roles (Barlow + IBM Plex Mono)',
+    description: 'Font roles (Barlow + JetBrains Mono)',
     icon: <TypeIcon size="2xl" color="var(--ds-accent-secondary)" />,
     status: 'active',
     componentCount: 4,

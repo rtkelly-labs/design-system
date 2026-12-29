@@ -24,7 +24,7 @@ export interface Face {
 
 export const FACES: readonly Face[] = [
   { role: 'body', name: 'Barlow', font: 'font-sans', use: 'Everything people read' },
-  { role: 'mono', name: 'IBM Plex Mono', font: 'font-mono', use: 'Code and what a program prints' },
+  { role: 'mono', name: 'JetBrains Mono', font: 'font-mono', use: 'Code and what a program prints' },
 ];
 
 const WEIGHTS = [
@@ -34,7 +34,7 @@ const WEIGHTS = [
   { name: 'Bold', className: 'font-bold' },
 ] as const;
 
-/** Where a sans and a slab-footed mono part company. */
+/** Where a sans and a mono part company. */
 const TELLING = ['r', 'i', 'l', 'j', 'f', 'a', 'g', 'y', '0', '1', '{', '$', 'R'] as const;
 
 function Label({ children }: { children: ReactNode }) {
