@@ -183,7 +183,7 @@ export default function Compendium() {
         <div className="flex flex-col gap-3">
           <h1 className="m-0 font-display text-[3rem] font-bold uppercase leading-[0.9] tracking-[-0.02em]">Compendium</h1>
           <p className="m-0 font-sans text-sm leading-snug text-content-secondary">
-            The tour before this page shows the whole system once. After it comes every component, drawn from its own stories, most in both themes, grouped by what it is for. To find one by name, turn to the index on page {INDEX_FROM}.
+            The tour before this page shows the whole system. Next comes every component from its own stories, most in both themes, grouped by use. To find one by name, see the index on page {INDEX_FROM}.
           </p>
         </div>
         <nav aria-label="Contents" className="flex flex-1 flex-col justify-between">
