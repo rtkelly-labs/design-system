@@ -52,7 +52,9 @@ const text = (value: unknown): value is string => typeof value === 'string' && v
 const words = (value: unknown): value is string => typeof value === 'string' && value.length > 0;
 const cut = (value: string) => value.slice(0, LONGEST);
 
-const files = (value: unknown): value is File[] => Array.isArray(value) && value.length > 0 && value.every((one) => one instanceof File);
+/** `findIndex` stops at a gap in a list, which `every` passes over. */
+const listOf = <T>(value: unknown, is: (one: unknown) => one is T): value is T[] => Array.isArray(value) && value.findIndex((one) => !is(one)) === -1;
+const files = (value: unknown): value is File[] => listOf(value, (one) => one instanceof File) && value.length > 0;
 
 type Fields = Record<string, unknown>;
 /** The parts of a message, when `data` is one of these. A page is sent all sorts, by extensions too. */
@@ -76,7 +78,7 @@ export function readFromApp(data: unknown): FromApp | null {
 /** What the desktop said, checked the same way. */
 export function readFromDesktop(data: unknown): FromDesktop | null {
   const { type, hrefs, theme, weight, item, files: given } = fields(data);
-  if (type === 'apps') return Array.isArray(hrefs) && hrefs.every(text) ? { type, hrefs } : null;
+  if (type === 'apps') return listOf(hrefs, text) ? { type, hrefs } : null;
   if (type === 'look') return text(theme) && text(weight) ? { type, theme, weight } : null;
   if (type === 'files') return files(given) ? { type, files: given } : null;
   return type === 'item' && text(item) ? { type, item } : null;
