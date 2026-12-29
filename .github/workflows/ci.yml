@@ -788,6 +788,7 @@ jobs:
       # and after, and the full set is the merge base's, in main's manifest.
       # `main` never looks the verdict up, so it always renders.
       - name: Render Evidence on Main
+        id: evidence_render
         if: steps.verdict.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         continue-on-error: true
         env:
@@ -796,6 +797,14 @@ jobs:
         # `evidence:render`, spelled out: it is not a check, so it stays out of
         # the rosters `check:governance` holds to "runs on every PR".
         run: pnpm exec playwright test tests/visual.spec.ts --update-snapshots=all
+
+      # What makes the set usable as a pull request's "before" (pr-evidence.yml):
+      # which cases it holds and the image that drew them. Written only when every
+      # case rendered, so a set without it is never compared against.
+      - name: Mark the Renders Complete
+        if: steps.evidence_render.outcome == 'success'
+        continue-on-error: true
+        run: node scripts/evidence.mjs renders --report telemetry/evidence-render.json --image dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e --out tests/__snapshots__/run.json
 
       # axe over every asserted story, on both Levels. Shares the visual job
       # because it needs the same Storybook build and the same browser install,

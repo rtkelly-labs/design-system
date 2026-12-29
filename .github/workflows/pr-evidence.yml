@@ -137,7 +137,9 @@ jobs:
         with:
           ref: ${{ github.workflow_sha }}
           path: .pr-evidence-tool
-          sparse-checkout: packages/design-system/scripts/pr-evidence.mjs
+          sparse-checkout: |
+            packages/design-system/scripts/pr-evidence.mjs
+            packages/design-system/scripts/evidence.mjs
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
@@ -153,6 +155,24 @@ jobs:
           git fetch --no-tags origin "refs/heads/${BASE_REF}"
           echo "sha=$(git merge-base HEAD FETCH_HEAD)" >> "$GITHUB_OUTPUT"
 
+      # `main` already drew every case at the merge base, in this same image, and
+      # keeps the set (`snapshots-<shard>`, docs/evidence-pipeline.md). Two runs of
+      # one tree draw the same bytes, so that set is the "before". `found` is set
+      # only for a complete set from this image: a stacked pull request, a base
+      # still being archived or a new image renders its own below, as before.
+      # Before `setup`, so nothing of the pull request's has run beside the token.
+      - name: Stored Renders of the Merge Base
+        id: stored
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ steps.base.outputs.sha }}
+        run: >-
+          node "${GITHUB_WORKSPACE}/.pr-evidence-tool/packages/design-system/scripts/evidence.mjs" before
+          --base-sha "${BASE_SHA}"
+          --image dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+          --out "${RUNNER_TEMP}/stored" --report "${RUNNER_TEMP}/base-run.json"
+
       - name: Setup
         uses: ./.github/actions/setup
 
@@ -161,9 +181,17 @@ jobs:
         continue-on-error: true
         run: pnpm build-storybook
 
-      # "Before" is the merge base, rendered here in a worktree: no baseline is
-      # committed (ADR 0009), so every PR renders its own. This was once only the
-      # stacked-PR path; the default branch read committed baselines instead.
+      - name: Use the Stored Renders
+        if: steps.build.outcome == 'success' && steps.stored.outputs.found == 'true'
+        run: |
+          set -euo pipefail
+          rm -rf tests/__snapshots__
+          mkdir -p tests/__snapshots__
+          cp -R "${RUNNER_TEMP}/stored/." tests/__snapshots__/
+          find tests/__snapshots__ -name '*.png' > "${RUNNER_TEMP}/base-snapshots.txt"
+
+      # With no stored set, "before" is the merge base rendered here in a worktree:
+      # no baseline is committed (ADR 0009). Until December 2026 every PR did this.
       # `DS_EVIDENCE=1` (job env) switches the visual suite's screenshot cases on.
       #
       # A base failure is recorded, not raised: `status` is `rendered`,
@@ -173,7 +201,7 @@ jobs:
       # base report to tell a missing "before" from a story the PR adds.
       - name: Render the Merge Base
         id: base_render
-        if: steps.build.outcome == 'success'
+        if: steps.build.outcome == 'success' && steps.stored.outputs.found != 'true'
         continue-on-error: true
         env:
           BASE_SHA: ${{ steps.base.outputs.sha }}
@@ -215,7 +243,7 @@ jobs:
         env:
           BASE_SHA: ${{ steps.base.outputs.sha }}
           STATUS: ${{ steps.build.outcome == 'success' && 'rendered' || 'build-failed' }}
-          BASE_STATUS: ${{ steps.base_render.outputs.status || 'unavailable' }}
+          BASE_STATUS: ${{ steps.stored.outputs.found == 'true' && 'rendered' || steps.base_render.outputs.status || 'unavailable' }}
         run: >-
           node "${GITHUB_WORKSPACE}/.pr-evidence-tool/packages/design-system/scripts/pr-evidence.mjs" collect
           --results test-results

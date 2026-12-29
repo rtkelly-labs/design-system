@@ -40,6 +40,8 @@
  *        [--always telemetry-unit=telemetry/] [--complement] [--full]
  *   node scripts/evidence.mjs manifest --source ci --fragments <dir> --out <file>
  *        [--mode smoke|full] [--run-artifacts] [--tested-run <id>]
+ *   node scripts/evidence.mjs renders --report <playwright.json> --image <digest> --out tests/__snapshots__/run.json
+ *   node scripts/evidence.mjs before --base-sha <sha> --image <digest> --out <dir> --report <file>
  *   node scripts/evidence.mjs walkthrough-index --report <dir> [--run <json>] --out <file>
  *   node scripts/evidence.mjs prune --report <dir> --base-sha <sha> --out <dir>
  *   node scripts/evidence.mjs publish --run-id <id> --sha <sha> --timestamp <iso>
@@ -470,6 +472,14 @@ export async function fetchAsset(release, asset) {
   }
 }
 
+const readJson = (file) => {
+  try {
+    return JSON.parse(readFileSync(file, 'utf8'));
+  } catch {
+    return null;
+  }
+};
+
 /** The commit a run is compared with: merge base on a PR, queue base, previous main commit on a push. */
 async function baseSha(event, eventName) {
   if (eventName === 'merge_group') return event?.merge_group?.base_sha ?? null;
@@ -568,6 +578,38 @@ export async function loadDurableFile(part, sha, source, file) {
   } catch {
     return null;
   }
+}
+
+/**
+ * What a shard's set of renders holds, from the run's Playwright report: the
+ * image that drew it and every case, in the report's own shape with nothing that
+ * changes between runs. Null when a case failed or nothing ran: such a set is
+ * kept as evidence, and never used as a "before".
+ */
+export function completeRun(report, image) {
+  if (!image || !report || report.errors?.length) return null;
+  let tests = 0;
+  let failed = false;
+  const strip = (suite) => ({
+    title: suite.title,
+    suites: (suite.suites ?? []).map(strip),
+    specs: (suite.specs ?? []).map((spec) => ({
+      title: spec.title,
+      tests: (spec.tests ?? []).map((t) => {
+        tests++;
+        failed ||= t.status === 'unexpected';
+        return { projectName: t.projectName, status: t.status === 'skipped' ? 'skipped' : 'expected' };
+      }),
+    })),
+  });
+  const suites = (report.suites ?? []).map(strip);
+  return tests && !failed ? { image, suites } : null;
+}
+
+/** Every shard's `run.json` as one report, or null unless all of them are there and came from `image`. */
+export function mergeRuns(runs, image) {
+  if (!runs.length || runs.some((r) => !r?.suites || r.image !== image)) return null;
+  return { suites: runs.flatMap((r) => r.suites) };
 }
 
 /* ------------------------------------------------------------------ *
@@ -782,6 +824,59 @@ async function prune(values) {
   );
 }
 
+/** Mark a shard's renders as a complete set, when they are one. */
+function renders(values) {
+  const complete = completeRun(readJson(values.report), values.image);
+  if (complete) writeFileSync(values.out, `${JSON.stringify(complete, null, 2)}\n`);
+  console.log(complete ? `renders: complete, ${values.out}` : 'renders: a case failed or none ran, so the set is not marked complete');
+}
+
+/**
+ * A main commit's stored renders, every shard of them, into `--out`, and what
+ * they hold into `--report`. `found=true` only for a complete set drawn in
+ * `--image`; anything else leaves nothing behind and the caller renders its own.
+ */
+async function before(values) {
+  const miss = (why) => {
+    rmSync(values.out, { recursive: true, force: true });
+    output('found', 'false');
+    console.log(`before: ${why}, so the merge base has to be rendered`);
+  };
+  const manifests = new Map();
+  const load = async (sha) => {
+    if (!manifests.has(sha)) manifests.set(sha, await loadManifest(sha, 'ci'));
+    return manifests.get(sha);
+  };
+  const work = mkdtempSync(path.join(os.tmpdir(), 'evidence-before-'));
+  const archives = new Map();
+  const runs = [];
+  rmSync(values.out, { recursive: true, force: true });
+  mkdirSync(values.out, { recursive: true });
+  for (const part of Object.keys(KNOWN_PARTS.ci).filter((name) => name.startsWith('snapshots-'))) {
+    const found = await resolve(part, values['base-sha'], load);
+    if (!found?.release || !found.asset || !found.member) return miss(`${values['base-sha']} has no stored ${part}`);
+    if (!archives.has(found.asset)) {
+      const bytes = await fetchAsset(found.release, found.asset);
+      if (!bytes) return miss(`${found.asset} could not be fetched`);
+      archives.set(found.asset, path.join(work, found.asset));
+      writeFileSync(archives.get(found.asset), bytes);
+    }
+    run('tar', ['-xzf', archives.get(found.asset), '-C', work, found.member]);
+    const from = path.join(work, found.member);
+    runs.push(readJson(path.join(from, 'run.json')));
+    for (const file of walk(from).filter((name) => name.endsWith('.png'))) {
+      const to = path.join(values.out, path.relative(from, file));
+      mkdirSync(path.dirname(to), { recursive: true });
+      copyFileSync(file, to);
+    }
+  }
+  const report = mergeRuns(runs, values.image);
+  if (!report) return miss('the stored set is incomplete or from another image');
+  writeFileSync(values.report, `${JSON.stringify(report)}\n`);
+  output('found', 'true');
+  console.log(`before: ${walk(values.out).length} renders of ${values['base-sha']} from main's own run`);
+}
+
 const run = (command, args, options = {}) =>
   execFileSync(command, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...options });
 
@@ -973,6 +1068,7 @@ async function main() {
       out: { type: 'string' },
       report: { type: 'string' },
       run: { type: 'string' },
+      image: { type: 'string' },
       'base-index': { type: 'string' },
       'base-sha': { type: 'string' },
       sha: { type: 'string' },
@@ -982,7 +1078,7 @@ async function main() {
       'tested-run': { type: 'string' },
     },
   });
-  const commands = { plan, manifest, 'walkthrough-index': walkthroughIndexCommand, prune, publish, resolve: resolveCommand };
+  const commands = { plan, manifest, 'walkthrough-index': walkthroughIndexCommand, prune, renders, before, publish, resolve: resolveCommand };
   if (!commands[command]) {
     console.error(`usage: evidence.mjs <${Object.keys(commands).join('|')}> …`);
     process.exit(2);

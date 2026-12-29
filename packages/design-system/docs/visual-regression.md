@@ -4,8 +4,8 @@ How this repo screenshots itself, what those screenshots are allowed to mean, an
 
 **No baseline image is committed** ([ADR 0009](./adr/0009-no-golden-images.md)). A visual change is
 not checked against a picture someone approved; it is *shown*, on the pull request, as the
-difference between the PR's merge base and its head, both rendered in the same pinned image in the
-same job. Nothing is gated on that difference and nothing is ever re-baselined. Structure that has a
+difference between the PR's merge base and its head, both rendered in the same pinned image: the head
+in the PR's own job, the merge base by `main`'s run of that commit, or in the PR's job when there is none. Nothing is gated on that difference and nothing is ever re-baselined. Structure that has a
 right answer is checked as text or as arithmetic instead. `AGENTS.md` rules 5, 7 and 8 are the
 short version.
 
@@ -48,7 +48,8 @@ way visual testing dies — not by being switched off, but by being disbelieved.
   which is why the version is exact in `package.json`: before and after must be
   drawn by the same browser.
 
-  A PR that bumps Playwright cannot get a valid comparison. The merge base is
+  A PR that bumps Playwright cannot get a valid comparison. `main`'s stored renders
+  came from the old image, so they are not used, and the merge base is
   rendered inside the *head's* pinned image, with the merge base's own lockfile,
   so its Playwright looks for a browser revision the image does not carry; when
   the revision changed, the base cannot launch and every case comes back
