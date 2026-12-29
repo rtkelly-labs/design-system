@@ -16,20 +16,19 @@ import {
   TableHeader,
   TableRow,
   contrastRatio,
-  toHex,
   useCopyToClipboard,
   useTheme,
 } from '@rtkelly-labs/design-system';
-import { GROUNDS, START, closeness, matches, reads } from './match';
+import { GROUNDS, START, asRatio, asSeen, closeness, matches, reads } from './match';
 
 /** Which token a colour is, and where it can be read. For a colour from a screenshot, an old stylesheet or anywhere on the screen. */
 export default function Colours() {
   const [value, setValue] = useState(START);
   const { level } = useTheme();
-  const hex = toHex(value);
+  const color = asSeen(value);
   // While another is typed, the answers are still about the last one.
   const [last, setLast] = useState(START);
-  if (hex && hex !== last) setLast(hex);
+  if (color && color !== last) setLast(color);
 
   const { copied, failed, copy } = useCopyToClipboard();
   const [asked, setAsked] = useState('');
@@ -43,7 +42,7 @@ export default function Colours() {
         <h1 className="m-0 font-display text-3xl font-bold">Which colour is this?</h1>
         <p className="m-0 mt-2 text-content-secondary">Pick or paste a colour to find the token nearest to it in {LEVELS[level].label}.</p>
       </header>
-      <ColorField label="Colour" value={value} onValueChange={setValue} error={hex ? undefined : 'Enter hex or rgb()'} />
+      <ColorField label="Colour" value={value} onValueChange={setValue} error={color ? undefined : 'Enter hex or rgb()'} />
       <section aria-labelledby="nearest" className="flex flex-col gap-3">
         <h2 id="nearest" className="m-0 font-display text-xl font-bold">Nearest token</h2>
         <p className="m-0 text-content-secondary">One for each job, since two jobs can share a colour. Choose by what the colour is for.</p>
@@ -84,7 +83,7 @@ export default function Colours() {
                 <span className="font-mono text-sm text-content-secondary">surface-{ground}</span>
                 <span className="flex flex-wrap items-center gap-2">
                   <Badge accent={verdict === 'Any text' ? 'success' : verdict === 'Large text only' ? 'warning' : 'danger'}>{verdict}</Badge>
-                  <span className="text-sm tabular-nums">{ratio.toFixed(1)}:1</span>
+                  <span className="text-sm tabular-nums">{asRatio(ratio)}</span>
                 </span>
               </li>
             );
