@@ -173,7 +173,9 @@ test('a message is read only when it is one of ours and whole, and nothing else 
   assert.deepEqual(readFromDesktop({ mark, type: 'files', files: [file] }), { type: 'files', files: [file] });
   assert.deepEqual(readFromApp({ mark, type: 'takes', into: null }), { type: 'takes', into: null });
   for (const files of [[], ['a.txt'], [file, {}], file]) assert.equal(readFromApp({ mark, type: 'files', files }), null);
-  for (const junk of [null, { mark, type: 'ready' }, { mark, type: 'item', item: '' }, { mark, type: 'apps', hrefs: 'all' }, { mark, type: 'apps', hrefs: [1] }]) {
+  // A list can come with gaps in it, and `every` passes over them.
+  assert.equal(readFromApp({ mark, type: 'files', files: new Array(4_000_000_000) }), null);
+  for (const junk of [null, { mark, type: 'ready' }, { mark, type: 'item', item: '' }, { mark, type: 'apps', hrefs: 'all' }, { mark, type: 'apps', hrefs: [1] }, { mark, type: 'apps', hrefs: new Array(1) }]) {
     assert.equal(readFromDesktop(junk), null, JSON.stringify(junk));
   }
 });
