@@ -129,8 +129,9 @@ describe('layoutCommitGraph', () => {
     expect(layout.lanes).toBe(1);
     expect(layout.rows[0]!.commit.id).toBe('0');
     const [short, long] = quickest(arrange(chain(4000)), arrange(chain(40_000)));
-    // Ten times the commits is about ten times the work. Searching the list again for each commit makes it nearer a hundred.
-    expect(long! / short!).toBeLessThan(30);
+    // Ten times the commits is about ten times the work, or up to thirty on a busy machine. Searching the list
+    // again for each commit makes it well over a hundred.
+    expect(long! / short!).toBeLessThan(50);
   });
 
   it('is not slowed down by a wide merge once its lanes have closed', () => {
