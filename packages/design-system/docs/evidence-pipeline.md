@@ -101,10 +101,12 @@ disappears) or a base install, build or capture that failed leaves the same gap,
 the comment lists those as *before unavailable*, with the reason. Images go to an orphan
 `evidence/pr-<n>` branch and one sticky comment per PR is edited in place. Runs
 when the PR is labelled `ready-to-merge` and on every push while the label stays:
-`regression.yml` calls it and waits for it to finish, pass or fail, so the PR
-cannot merge before its pictures are posted. Before that, on a `/evidence`
-comment, and on dispatch with `pr: <n>` for branches that predate it. It used to run on every push; two thirds of those
-renders were of commits nobody had called ready. Stacked PRs compare against their lower branch.
+`regression.yml` calls it and waits for the attempt to finish, pass or fail. That is
+not a promise of pictures: if it failed or was cancelled, `regression` can still
+pass, and its status then says so (`before/after pictures: failure`). Before that,
+on a `/evidence` comment, and on dispatch with `pr: <n>` for branches that predate
+it. It used to run on every push; two thirds of those renders were of commits
+nobody had called ready. Stacked PRs compare against their lower branch.
 
 The video version below is still the design for recordings of interaction.
 
