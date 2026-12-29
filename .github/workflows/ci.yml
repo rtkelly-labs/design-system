@@ -650,7 +650,7 @@ jobs:
       # already passed skips the work of re-deriving it: the Storybook build,
       # the three index gates and both browser suites, ~5 minutes. The key is
       # `scripts/render-inputs.mjs` — default-deny over every tracked file, by
-      # the same path rules story selection uses, so a change selection says
+      # the same path rules `stories:replay` uses, so a change it says
       # reaches no story (another workflow, prose, a version bump) keeps the
       # verdict too.
       #
@@ -824,29 +824,6 @@ jobs:
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: telemetry/backgrounds.json
         run: pnpm test:backgrounds
-
-      # Per-story selection, in shadow mode (`scripts/select-stories.mjs`): which
-      # asserted stories this change can reach, and whether any failure above
-      # fell outside that set — a "selection miss". It skips nothing and gates
-      # nothing: both suites above ran every story either way. In the queue it
-      # judges the squash commit against its parent, which is where a miss that
-      # merged green would show. The criteria for letting it decide are in
-      # `docs/ci.md`, counted from what this writes to the telemetry artifact.
-      #
-      # The time limit is what lets `continue-on-error` do its job. A step that
-      # times out has failed, which it covers; a step that runs until the job's
-      # own limit gets the job cancelled, which it does not. That cost #570 a run.
-      # It normally takes 8 to 16 seconds.
-      - name: Story Selection (shadow)
-        if: (success() || failure()) && steps.verdict.outputs.cache-hit != 'true' && needs.queue.outputs.passed != 'true'
-        continue-on-error: true
-        timeout-minutes: 2
-        env:
-          RENDER_IMAGE: ${{ job.container.image }}
-        run: >-
-          node scripts/select-stories.mjs shadow
-          --playwright telemetry/visual.json
-          --playwright telemetry/a11y.json
 
       # Per-test and per-file timings, one level below the step — see
       # `scripts/ci-telemetry.mjs`. Not a gate: it exits 0 on a missing report,

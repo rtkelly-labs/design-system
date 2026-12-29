@@ -193,10 +193,12 @@ the merge base; on `main`, published for good as assets of a weekly
   already did. The group includes the event name so rule 8's manual
   `workflow_dispatch` re-run is never cancelled by a push or queued behind one.
 
-**Per-story selection runs in shadow mode.** `visual` ends with
-`scripts/select-stories.mjs shadow`, which says which asserted stories the change
-can reach and why, in the job summary and `telemetry/story-selection.json`. It skips
-nothing. Its graph is the source imports — relative, dynamic, CSS `@import` and
+**Per-story selection is a script, not a CI step.** `scripts/select-stories.mjs` says which
+asserted stories a change can reach and why. It ran in shadow mode at the end of `visual`, skipping
+nothing, to collect the evidence for letting it choose which stories a pull request scans. Most pull
+requests now leave the long suites to the merge queue, which has to run every story whatever
+selection says, so there is little left on a pull request for it to shorten, and it cost 14 seconds
+on each shard. Its graph is the source imports — relative, dynamic, CSS `@import` and
 `url()`, and self-imports through `exports`, type-only imports left out. Vite's bundle
 graph (`--stats-json`) was unioned in until it was measured: over 137 stories it saw
 no file the source graph misses, and a 100-PR replay selected identically without it,
@@ -216,21 +218,11 @@ runs (read from `ci.yml`, followed through the scripts it calls), a workflow-lev
 through `styles.css`) — left these figures unchanged: the three PRs that trip them
 already reached every story for another reason.
 
-**What would let it decide.** The detector is the point of shadow mode: every
-failing visual or a11y test is checked against the selection, and one outside it is
-a **selection miss**. Enforcement — running only the selected stories on a pull
-request — is justified when all of these hold:
-
-- **at least 50 pull-request runs** with a partial selection, and **zero misses**
-  across them and across every merge-queue run in the same period;
-- every miss ever recorded has a rule or graph fix and a test in
-  `story-selection.test.mjs` that pins it;
-- the runner image is compared with the one `main` last verified (the key
-  `visual` already records) and a change selects everything — today it is only
-  reported.
-
-Even then **the merge queue keeps running everything**: it is what checks the graph, and a red
-queue run never reaches `main`, so a miss cannot reach production.
+**If the suites come back to pull requests**, restore the step: `select-stories.mjs shadow` still checks every
+failing visual or a11y test against the selection, and one outside it is a **selection miss**.
+Letting it decide needs at least 50 pull-request runs with a partial selection and zero misses, a test in
+`story-selection.test.mjs` for every miss found, and a changed runner image selecting everything.
+Even then the merge queue keeps running every story.
 
 Not done, and the next lever if the story count doubles again: sharding the
 walkthrough across runners with `--shard` and `merge-reports`. Worth roughly
