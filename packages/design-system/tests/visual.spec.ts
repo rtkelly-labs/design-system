@@ -75,7 +75,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'foundations-swatch--group', snapshot: 'swatch-group.png' },
   { id: 'components-content-badge--intent', snapshot: 'badge-intent.png' },
   { id: 'components-content-tag--row', snapshot: 'tag-row.png' },
-  { id: 'components-layout-divider--patterns', snapshot: 'divider-patterns.png' },
+  { id: 'components-layout-divider--between-sections', snapshot: 'divider-between-sections.png' },
   // Generated backgrounds: one behind text, and a gallery of a family. Stills, so
   // the pictures are the same every time.
   { id: 'components-layout-generatedbackground--default', snapshot: 'generatedbackground-default.png' },
@@ -829,6 +829,20 @@ test.describe('Application shapes', () => {
     const shapeOfLong = await capture(page, 'saas-recordlist--shape-of-long-content');
     expect(shapeOfLong.equals(shape), 'the shape of the long content is the shape of the typical content').toBe(true);
   });
+});
+
+/** Read from the rendered page: jsdom has no stylesheet, so a unit test could only match class names. */
+test.describe('Dividers', () => {
+  for (const [level, style] of [['slate', 'solid'], ['sketch', 'dashed']] as const) {
+    test(`a divider is a hairline, ${style} on ${level}`, { tag: '@chromium-only' }, async ({ page }) => {
+      const story = 'components-layout-divider--between-sections';
+      await page.goto(`/iframe.html?id=${story}&viewMode=story&globals=level:${level}`);
+      await waitForStoryReady(page, story);
+      const rule = page.locator('[data-slot="divider"]').first();
+      await expect(rule).toHaveCSS('border-top-width', '1px');
+      await expect(rule).toHaveCSS('border-top-style', style);
+    });
+  }
 });
 
 // A half-width panel on a desktop still gets a desktop viewport. Constrain

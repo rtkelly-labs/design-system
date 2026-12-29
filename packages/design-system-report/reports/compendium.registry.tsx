@@ -404,7 +404,7 @@ export const PLATES: readonly PlateSpec[] = [
       { ...s, id: 'anchor-revealed', render: () => <div className="compendium-anchor-revealed"><style>{'.compendium-anchor-revealed .docs-anchor-link { opacity: 1; }'}</style><Prose>{s.render()}</Prose></div> },
     ]),
   },
-  { component: 'Divider', group: 'Layout', height: 67, layout: 'side', states: fromStories(DividerStories, ['Default', 'Variants']) },
+  { component: 'Divider', group: 'Layout', height: 63, layout: 'stack', states: fromStories(DividerStories, ['BetweenSections']) },
   { component: 'PageHeader', group: 'Layout', height: 100, layout: 'stack', states: fromStories(PageHeaderStories, ['WithChildren']) },
   { component: 'PageTitle', group: 'Layout', height: 50, layout: 'side', states: fromStories(PageTitleStories, ['WithSubtitle']) },
   { component: 'SectionContainer', group: 'Layout', height: 38, layout: 'side', states: fromStories(SectionContainerStories, ['Default']) },
