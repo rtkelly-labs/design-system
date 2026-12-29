@@ -138,16 +138,19 @@ export interface Spread {
 /** Room round each window in the overview, and under it for its name. */
 const MARGIN = 24;
 const NAME = 32;
+/** The lowest one is worth being, where fewer rows would make it higher. */
+const FRAME_HEIGHT = 40;
 
 /**
  * Every window at once, minimised ones too, side by side and as large as fits.
  * In the order they were opened, so each is where it was the last time.
  */
 export function spreadOut(windows: readonly DesktopWindow[], area: Area, allFull = false): readonly Spread[] {
-  const columns = Math.ceil(Math.sqrt(windows.length * Math.min(1, area.width / area.height)));
-  const rows = Math.ceil(windows.length / columns);
-  const width = (area.width - MARGIN * (columns + 1)) / columns;
-  const height = (area.height - MARGIN * (rows + 1)) / rows - NAME;
+  const square = Math.ceil(windows.length / Math.ceil(Math.sqrt(windows.length * Math.min(1, area.width / area.height))));
+  const rows = Math.max(1, Math.min(square, Math.floor((area.height - MARGIN) / (FRAME_HEIGHT + NAME + MARGIN))));
+  const columns = Math.ceil(windows.length / rows);
+  const width = Math.max(1, (area.width - MARGIN * (columns + 1)) / columns);
+  const height = Math.max(1, (area.height - MARGIN * (rows + 1)) / rows - NAME);
   return windows.map((w, index) => {
     const from = drawnRect(allFull ? { ...w, snap: 'full' } : w, area);
     const scale = Math.min(1, width / from.width, height / from.height);
