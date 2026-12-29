@@ -40,11 +40,11 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
 const STEP = 'inline-flex items-center justify-center h-control text-control';
 
 const activeBtnClasses =
-  STEP + ' border-2 border-edge-strong text-content-inverse px-control font-bold strong:shadow-hard-md hover:shadow-hard-lg active:translate-x-1 active:translate-y-1 active:shadow-none transition-all';
+  STEP + ' border-2 border-edge-strong text-content-inverse px-control type-strong strong:shadow-hard-md hover:shadow-hard-lg active:translate-x-1 active:translate-y-1 active:shadow-none transition-all';
 // The colours `Button` and `Input` use when disabled. Fading the control instead
 // took its label below the contrast floor on both levels.
 const disabledBtnClasses =
-  STEP + ' cursor-not-allowed border-2 border-edge-subtle bg-surface-sunken text-content-muted px-control font-bold';
+  STEP + ' cursor-not-allowed border-2 border-edge-subtle bg-surface-sunken text-content-muted px-control type-strong';
 
 /*
  * A page item shares the ends' press language and swaps their fill for the
@@ -55,7 +55,7 @@ const disabledBtnClasses =
  * The ellipses are `aria-hidden`: a gap is visual shorthand, and the page
  * labels either side of it already say what is missing.
  */
-const pageItemClasses = STEP + ' min-w-control px-2 font-bold border-2 border-edge-strong';
+const pageItemClasses = STEP + ' min-w-control px-2 type-strong border-2 border-edge-strong';
 
 /*
  * PREV, NEXT and the status never wrap their own text. At a phone's width the
@@ -184,11 +184,11 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
     >
       {/* The compact row is about 375px at the `lg` step on a phone; below `md` its gap is 8px, and
           when it still runs out NEXT wraps under the row rather than past the container's edge. */}
-      <nav data-slot="pagination-nav" className="flex flex-wrap justify-between items-center gap-x-2 gap-y-2 md:gap-x-4 font-sans tabular-nums" aria-label="Pagination Navigation">
+      <nav data-slot="pagination-nav" className="flex flex-wrap justify-between items-center gap-x-2 gap-y-2 md:gap-x-4 type-body text-control tabular-nums" aria-label="Pagination Navigation">
         {hasPrev
           ? renderEnd(prevPageNum, 'prev', 'Previous Page', 'Previous', 'bg-accent-primary')
           : renderDisabledEnd('Previous Page', 'Previous')}
-        <span data-slot="pagination-status" className="inline-flex h-control items-center text-control md:hidden whitespace-nowrap text-content-primary font-bold border-2 border-edge-strong px-control-sm bg-surface-base">
+        <span data-slot="pagination-status" className="inline-flex h-control items-center text-control md:hidden whitespace-nowrap text-content-primary type-strong border-2 border-edge-strong px-control-sm bg-surface-base">
           {current} / {totalPages}
         </span>
         <ul data-slot="pagination-list" className="hidden md:flex items-center gap-3">
@@ -196,7 +196,7 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
             typeof item === 'number' ? (
               <li key={item}>{renderPage(item)}</li>
             ) : (
-              <li key={item} aria-hidden="true" data-slot="pagination-ellipsis" className="inline-flex h-control min-w-control items-center justify-center text-control font-bold text-content-primary">
+              <li key={item} aria-hidden="true" data-slot="pagination-ellipsis" className="inline-flex h-control min-w-control items-center justify-center text-control type-strong text-content-primary">
                 ...
               </li>
             ),
