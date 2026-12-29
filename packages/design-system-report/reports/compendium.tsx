@@ -40,7 +40,7 @@ const REV = `Version ${PACKAGE.version}`;
 const PLATE_ZOOM = 0.65;
 
 function Kicker({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <span className={`type-stamp text-content-muted ${className}`}>{children}</span>;
+  return <span className={`type-label text-content-muted ${className}`}>{children}</span>;
 }
 
 /**
@@ -179,16 +179,16 @@ export default function Compendium() {
           </p>
         </div>
         <nav aria-label="Contents" className="flex flex-1 flex-col justify-between">
-          <a href={`#page-${TOUR_FROM}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pb-1 pt-1">
+          <a href={`#page-${TOUR_FROM}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pb-0.5 pt-1">
             <span className="font-display text-base font-bold leading-tight">Tour</span>
             <span className="font-display text-base font-bold leading-tight tabular-nums">{TOUR_FROM}</span>
           </a>
-          <a href={`#page-${FACES_SHEET}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pb-1 pt-1">
+          <a href={`#page-${FACES_SHEET}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pb-0.5 pt-1">
             <span className="font-display text-base font-bold leading-tight">Typefaces</span>
             <span className="font-display text-base font-bold leading-tight tabular-nums">{FACES_SHEET}</span>
           </a>
           {PAGING.contents.map((entry) => (
-            <a key={entry.group} href={`#page-${entry.page}`} className="grid break-inside-avoid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pb-1 pt-1">
+            <a key={entry.group} href={`#page-${entry.page}`} className="grid break-inside-avoid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pb-0.5 pt-1">
               <span className="font-display text-base font-bold leading-tight">{entry.group}</span>
               <span className="font-display text-base font-bold leading-tight tabular-nums">{entry.page}</span>
               <span className="type-note text-content-secondary">{entry.plates.map((block) => block.component).join(', ')}</span>

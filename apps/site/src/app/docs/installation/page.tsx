@@ -105,6 +105,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         before first paint.
       </p>
 
+      <Heading article={article} id="accessibility" />
+      <p>
+        <code>A11yProvider</code> gives every reader settings for colours, contrast and motion, and keeps what
+        they choose. Mount it inside <code>ThemeProvider</code>, and add <code>getA11yInitScript()</code> to the script
+        in the head, so a choice is there from the first paint. <code>IndexShell</code> and <code>DocsHeader</code> then
+        show the settings by themselves. In a header of your own, place an <code>A11yMenu</code>.
+      </p>
+      <Code
+        title="app/providers.tsx"
+        code={`<ThemeProvider defaultLevel="slate">
+  <A11yProvider>{children}</A11yProvider>
+</ThemeProvider>`}
+      />
+
       <Heading article={article} id="nextjs" />
       <p>
         This site is a Next.js App Router application, statically exported. It proves the package in Server Components
@@ -178,7 +192,7 @@ import { Button } from '@rtkelly-labs/design-system';
 export function DeployButton() {
   return (
     <div className="border-2 border-edge-strong bg-surface-raised p-6 shadow-hard-md">
-      <p className="mb-4 font-mono text-sm text-content-secondary">&gt; billing-api 3f9c2e1 is ready</p>
+      <p className="mb-4 font-mono text-sm text-content-secondary">billing-api 3f9c2e1 is ready</p>
       <Button variant="primary" onClick={() => console.log('deploy')}>
         DEPLOY
       </Button>

@@ -20,7 +20,7 @@ colors:
     border_default: "#737e84"
     border_subtle: "#414b51"
     accent_primary: "#38c8e0" # cyan
-    accent_secondary: "#b9a6ff" # violet
+    accent_secondary: "#ca95fe" # violet
     accent_tertiary: "#ee92ea" # magenta
     accent_quiet: "#9999b0"
     intent_info: "#38c8e0" # cyan
@@ -41,7 +41,7 @@ colors:
     border_default: "#778495"
     border_subtle: "#bdc4cc"
     accent_primary: "#1450d7" # blue
-    accent_secondary: "#7d00f4" # violet
+    accent_secondary: "#7719b6" # violet
     accent_tertiary: "#b4006c" # pink
     accent_quiet: "#576475"
     intent_info: "#1450d7" # blue
@@ -51,7 +51,7 @@ colors:
 typography:
   display: '"Barlow", "Symbols Nerd Font Mono", "DS Symbols", sans-serif'
   body: '"Barlow", "Symbols Nerd Font Mono", "DS Symbols", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
-  mono: '"IBM Plex Mono", "Symbols Nerd Font Mono", "DS Symbols", "Courier New", monospace'
+  mono: '"JetBrains Mono", "Symbols Nerd Font Mono", "DS Symbols", "Courier New", monospace'
 rounded:
   none: "0px"
   sm: "0px"

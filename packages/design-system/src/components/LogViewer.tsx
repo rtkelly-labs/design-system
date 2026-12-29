@@ -53,8 +53,8 @@ const logViewer = recipe({
     // A line is a row that is pressed, so its size is the control scale's (ADR 0017), at the smallest step.
     root: 'relative flex min-w-0 flex-col border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base type-code text-control-xs text-content-primary',
     scroll: 'relative w-full overflow-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
-    // The columns are in `ch`, so the row keeps the code font its lines have and only the words are stamps.
-    header: 'sticky top-0 z-10 grid h-8 min-w-[36rem] items-center gap-3 border-b border-edge-default bg-surface-raised px-2 text-content-muted *:type-stamp *:type-normal',
+    // The columns are in `ch`, so the row keeps the code font its lines have and only the words are notes.
+    header: 'sticky top-0 z-10 grid h-8 min-w-[36rem] items-center gap-3 border-b border-edge-default bg-surface-raised px-2 text-content-muted *:type-note',
     list: 'flex min-w-[36rem] flex-col',
     row: 'flex flex-col border-l-2 border-l-transparent',
     summary: 'grid h-8 w-full cursor-pointer items-center gap-3 border-b border-edge-subtle px-2 text-left hover:bg-surface-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
@@ -79,7 +79,7 @@ const logViewer = recipe({
       true: { header: 'grid-cols-[1rem_19ch_4.5rem_8rem_minmax(0,1fr)]', summary: 'grid-cols-[1rem_19ch_4.5rem_8rem_minmax(0,1fr)]' },
       false: { header: 'grid-cols-[1rem_19ch_4.5rem_minmax(0,1fr)]', summary: 'grid-cols-[1rem_19ch_4.5rem_minmax(0,1fr)]' },
     },
-    cursor: { true: { row: 'border-l-accent-primary bg-surface-raised' } },
+    cursor: { true: { row: 'border-l-accent-primary bg-surface-raised high-contrast:outline-2 high-contrast:-outline-offset-2 high-contrast:outline-edge-strong' } },
     expanded: { true: { row: 'bg-surface-raised' } },
   },
 });

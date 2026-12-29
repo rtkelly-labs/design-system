@@ -106,9 +106,9 @@ importers:
       '@fontsource/barlow':
         specifier: ^6.0.0
         version: 6.0.0
-      '@fontsource/ibm-plex-mono':
-        specifier: ^5.3.0
-        version: 5.3.0
+      '@fontsource/jetbrains-mono':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@microcharts/react':
         specifier: ^0.19.1
         version: 0.19.1(react@19.2.8)
@@ -914,8 +914,8 @@ packages:
   '@fontsource/barlow@6.0.0':
     resolution: {integrity: sha512-0zU7Q9otRAMJXmXuCzHE76c5kQwQGXW/NGvJYt85t4t7hWj9W3DP19/o+bILyAhe3NJWmh+fxY54YNBWGDPUnA==}
 
-  '@fontsource/ibm-plex-mono@5.3.0':
-    resolution: {integrity: sha512-eTgnZjZEGk1QtD3ZstF+Vclo2HLAni8YMy34/DxllwZvyz1lR/1RF/xTiAquOBO7MvqBx8D2Ig2WCPMVfdZu7Q==}
+  '@fontsource/jetbrains-mono@6.0.0':
+    resolution: {integrity: sha512-S4DbTHiYD4Vt6i84EbC9TJPpk2WdanSxkNYrMvNhV0HW/mR3MWftWpsMNe2/7zwutbDrcsRuOfsl5ZSgnE/Olw==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -5763,7 +5763,7 @@ snapshots:
 
   '@fontsource/barlow@6.0.0': {}
 
-  '@fontsource/ibm-plex-mono@5.3.0': {}
+  '@fontsource/jetbrains-mono@6.0.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

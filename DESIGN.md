@@ -51,6 +51,18 @@ Quiet is the default. A heavy frame, an offset shadow, capitals, large mono and 
 marks, and each is spent rarely: one primary action and one title in capitals to a page, one live mark
 to a region. When a page looks plain, make the one thing that matters louder and leave the rest alone.
 
+### Capitals are signposts
+
+Text appears as its author typed it. The system adds capitals in three places only:
+
+1. **The page title**, once to a page. A title that is a name or somebody's own words, such as a
+   repository or a pull request, stays as it was typed.
+2. **A status**: one or two words from a fixed list, drawn small as a mark.
+3. **A group label on a page you work in**, such as settings, a form or a dashboard. On a page you
+   read, such as docs, an article or a report, it stays as typed.
+
+If anything else does not stand out, change its size, weight, colour or spacing, never its case.
+
 ### Colour is a job
 
 A component asks for `intent.danger` or `surface.raised`, never for red or grey. Emphasis and meaning
@@ -61,6 +73,18 @@ the check fails, the colour is wrong.
 
 Use plain words in sentence case. A button names what it does. A state is a word and a shape before it
 is a colour, so it survives greyscale, print and a reader who cannot tell the hues apart.
+
+### The design leads, and the reader can change it
+
+The standard look is chosen for how it reads and feels. It is not toned down to suit every reader at
+once.
+
+Every page has accessibility settings beside the theme: colours, contrast and motion. Each is
+designed and tested as carefully as the standard look, and the choice is remembered.
+
+Some things are never left to a setting: text meets the contrast floor, everything works from a
+keyboard and a screen reader, and colour is never the only sign of a state. If a reader's device
+already asks for less motion or more contrast, the page follows it.
 
 **What it is not.** Soft shadows, gradients, rounded cards, glass, Inter on white with an indigo
 accent, emoji as section markers, or terminal marks on a page that is not a terminal. A design that
@@ -131,7 +155,7 @@ than skipped.
 | `statusGround` | `warning` `danger` | the fill a warning or danger mark is drawn on |
 | `statusInk` | `warning` `danger` | the word printed on that fill |
 | `syntax` | `keyword` `string` `constant` `function` `type` `comment` `punctuation` | source code, by what each token is |
-| `codeGround` | one colour | what a code block is drawn on; see §5 |
+| `codeGround` | one colour | what code and terminals are drawn on; see §5 |
 
 `accent` and `intent` are deliberately separate. Emphasis is not meaning: a red *accent* is a
 visual choice, a red *intent* says something is wrong.
@@ -146,6 +170,17 @@ The aliases are the same on every Level. `intent.info` is `accent.primary`, `del
 `intent.success` and `delta.removed` is `intent.danger`. No accent shares a colour with
 `intent.success`, `intent.warning` or `intent.danger`, so an accent never reads as a status.
 
+### Reader colours — a choice, never the default
+
+The colours above are the standard ones, chosen for how they read. A reader who cannot tell
+some of them apart picks a set in the page's settings: `red-green`, `blue-yellow` or `none`.
+A set changes code and diffs, where colour does the telling apart, and with any set on, chart
+lines take dashes. Statuses stay as they are, because each has a word and a shape. High contrast is a setting too: every
+surface is pure white or black and lines are the ink, so a state shown only by a surface needs an
+outline (`high-contrast:`). Do not tone
+down a standard colour for a reader who has a set. See
+[ADR 0018](./packages/design-system/docs/adr/0018-accessibility-is-the-readers-choice.md).
+
 ### Hues — what a Target addresses when it has no notion of jobs
 
 A terminal has sixteen positions named by colour and no concept of a keyword. So a Hue
@@ -155,15 +190,15 @@ component**.
 | Hue | Slate | Slate bright | Sketch | Sketch bright | Angle | Note |
 |---|---|---|---|---|---|---|
 | `red` | `#ff8585` | `#ff939b` | `#bd0010` | `#8f002a` | 17° | Danger and ANSI red.
-| `orange` | `#ff8c00` | `#ffba85` | `#974503` | `#6c3700` | 58° | The ANSI slot between red and yellow.
+| `orange` | `#fe9b45` | `#ffba85` | `#974503` | `#6c3700` | 58° | The ANSI slot between red and yellow.
 | `yellow` | `#dcb548` | `#ffeaab` | `#705a00` | `#534200` | 92° | Brand. Attention without alarm.
 | `green` | `#68da78` | `#c0ffb8` | `#006b2e` | `#024f00` | 142° | Brand. Success and ANSI green.
 | `teal` | `#34d399` | `#00f7ae` | `#006859` | `#004d34` | 163° | The cool half of green; ANSI has no slot for it.
 | `cyan` | `#38c8e0` | `#88ebff` | `#006675` | `#004b56` | 212° | Brand, and the most-used hue in the estate.
-| `blue` | `#38bdf8` | `#8cd7ff` | `#1450d7` | `#004e6d` | 233° | Information. A sky blue at 233 degrees by heritage rather than a true blue.
-| `violet` | `#b9a6ff` | `#ddd4ff` | `#7d00f4` | `#5b0a8a` | 295° | Added by this work — no canonical violet existed. Fills ANSI magenta-adjacent space.
+| `blue` | `#47c5ff` | `#8cd7ff` | `#1450d7` | `#004e6d` | 233° | Information. A sky blue at 233 degrees by heritage rather than a true blue.
+| `violet` | `#ca95fe` | `#ddd4ff` | `#7719b6` | `#5b0a8a` | 306° | Added by this work — no canonical violet existed. Fills ANSI magenta-adjacent space.
 | `magenta` | `#ee92ea` | `#ff88fd` | `#a300ad` | `#7f0080` | 328° | ANSI magenta, which no Role previously reached.
-| `pink` | `#fd81bc` | `#ff8ebe` | `#b4006c` | `#8a0052` | 354° | Brand. Emphasis.
+| `pink` | `#ff8bbf` | `#ff8ebe` | `#b4006c` | `#8a0052` | 354° | Brand. Emphasis.
 Ten is the **ceiling**, not a comfortable middle: the tightest pair already sits at ΔE 0.049,
 and an eleventh candidate was dropped during derivation for landing 13° from the measured blue
 at ΔE 0.024. Adding one means re-running the separation gate, not just extending the list.
@@ -197,8 +232,8 @@ Colour is the one axis with a machine-checkable definition of correct, so it is 
 | `border.subtle` | 1.4:1 | decorative hairline — must be visible, not accessible |
 
 **Separation is measured in OKLab ΔE, not luma.** Solving a set of hues to the same contrast
-against one ground equalises their luma by construction: on `sketch` the ten sit within 1.02:1
-of each other, so a luma test rates the entire palette as identical. Minimum ΔE is 0.04.
+against one ground equalises their luma by construction: on `sketch` the ten sit within 1.22:1
+of each other, so a luma test rates the entire palette as nearly the same. Minimum ΔE is 0.04.
 
 ## 5. Background hierarchy
 
@@ -213,7 +248,8 @@ Four grounds per theme, each answering a different question. Not decoration.
 
 A code block has a ground of its own, `codeGround`: recessed on `slate`, where it is the
 `sunken` slate, and a white sheet on `sketch`, where the pens read clearest. The prose around it
-stays on the page.
+stays on the page. It is one rule everywhere: a code block, an editor, the lines of a diff and a
+terminal all sit on `codeGround`, and what is around them takes the page.
 
 Two things that are not obvious:
 
@@ -360,7 +396,7 @@ size per line, to half a pixel.
 |---|---|
 | Display | Barlow → symbols → sans-serif |
 | Body | Barlow → symbols → system sans |
-| Mono | IBM Plex Mono → symbols → Courier New |
+| Mono | JetBrains Mono → symbols → Courier New |
 
 "Symbols" is the same pair of shipped faces in every stack: Symbols Nerd Font Mono (icons, the
 private-use area) then DS Symbols (arrows, box drawing, blocks, geometric shapes, dingbats, `⌘`,
@@ -370,14 +406,23 @@ what the text face lacks.
 Fallback chains are load-bearing: when the web font has not loaded, the next entry decides the
 metrics, and a different fallback reflows the page.
 
-**The text faces are latin-only, and no symbol reaches the operating system.** IBM Plex Mono has
-no box drawing and Nerd Fonts' symbol set has none either, so every ASCII-art rule, `✓` and `⌘`
-used to be drawn by whatever font the machine had — Courier New on the CI runner, no glyph at all
-for `⌘` there. DS Symbols draws them now, at the same 600/1000 advance as IBM Plex Mono so box
-drawing keeps the mono column width. `pnpm check:fonts` fails when a character rendered in `src/`
+**No symbol reaches the operating system.** Barlow has no box drawing and Nerd Fonts' symbol set has
+none either, so every ASCII-art rule, `✓` and `⌘` used to be drawn by whatever font the machine had —
+Courier New on the CI runner, no glyph at all for `⌘` there. DS Symbols draws them now, cut from
+JetBrains Mono at the same 600/1000 advance, so box drawing keeps the mono column width. In the mono
+stack JetBrains Mono draws the ones it has itself, and DS Symbols the rest; a report embeds only the
+latin cuts, so there DS Symbols draws all but `↑` and `↓`. `pnpm check:fonts` fails when a character rendered in `src/`
 has no shipped glyph in any of the three stacks, and when a component writes a font stack of its
 own instead of using one of the three, since that skips the symbol faces entirely. `--list` prints
 the census.
+
+**Code ligatures are off.** JetBrains Mono joins `!==`, `=>` and `<>` into one sign, which a reader who is learning
+cannot type and a terminal does not print. `styles.css` sets `font-variant-ligatures: no-contextual` on the root,
+which leaves Barlow's own `fi` alone. To have them in one block, set `font-variant-ligatures: normal` there.
+
+**Inline code is part of its sentence.** The mono face and a light `surface.sunken` tint mark it: no border, no colour
+of its own, at 0.9em and medium weight. A code block and `TerminalOutput` are the framed ones. In high contrast,
+where there are no tints, it takes a thin outline.
 
 ### The type budget — where each face goes
 
@@ -389,7 +434,7 @@ Dashboards are where this fails first, because they are mostly small, dense, sca
 |---|---|---|
 | **Body** (Barlow) | Everything people read or scan: running text, labels, descriptions, table headers and cells, captions, notes, buttons, nav | — it is the default; reach for it first |
 | **Display** (Barlow, bold) | Headings. Uppercase only at title scale | small labels, body copy |
-| **Mono** (IBM Plex Mono) | Large and bold: stat values, a hero label, step numbers. And real code, paths, hashes and commands, inline or in blocks | running text, captions, table cells, kickers, form controls, anything small and dense |
+| **Mono** (JetBrains Mono) | Large and bold: stat values, a hero label, step numbers. And real code, paths, hashes and commands, inline or in blocks | running text, captions, table cells, kickers, form controls, anything small and dense |
 
 **No terminal marks.** Components do not draw `[ ]`, `>` or `//` round their own text. The marks
 were the voice of a terminal, and on a page that is not one they read as a costume. A terminal is
@@ -399,22 +444,30 @@ terminal as their subject (`Terminal`, `AsciiGauge`, `AsciiDivider`) may.
 When a design feels too plain, the fix is the form on the one element that earns it: `weight="strong"`
 on that card, or a sunken well. It is not another mono label, and not a shadow on everything.
 
-### Capitals are a statement or a stamp
+### Which kind of label it is
 
-Text is in sentence case unless it is one of two things:
+§1 says where capitals go. This says which text is which:
 
-1. **A statement: the one title of a page, large.** `PageTitle`, `PageHeader`, a report's or a slide's
-   title, the `h1` of an article. One to a page. In a bar the same title is small and says where you
-   are, so it is a label and in sentence case.
-2. **A stamp: a short fixed word that is recognised, not read.** A status, a tag, the small label over a
-   group, a wordmark. Never a sentence. Table headers are the exception: sentence case, because they
-   are never strong (§6).
+| Text | What it does | Example | Capitals |
+|---|---|---|---|
+| Page title | Names the page, once, large | `PageTitle`, a report's title | unless it is a name or somebody's own words |
+| Status | Gives a state, from a fixed list | failed, needs you | always |
+| Group label | Names the set of controls or links under it | Repository, Getting started | only on a page you work in |
+| Field label | Names one control | Repository name | never |
+| Line above a title | Says where you are | Actions & forms | never |
+| Caption | Names a figure, a table or a block of code | Cache incident | never |
+| Tag | A name somebody chose | `#api` | never |
 
-Everything that is read, scanned or chosen is in sentence case: section headings, card and dialog
-titles, buttons, tabs, links, field labels, tooltips. So is anything that comes from data, because
-capitals destroy a name: `media-transcoder` and `Button` are spelled one way. Write copy in sentence
-case and let the component decide; `<Button>SAVE</Button>` is a mistake. `src/caps.test.ts` lists
-every place that uses capitals and which of the two it is.
+Section headings, card and dialog titles, buttons, tabs, links, table headers and the site's own name are
+not in the table, so they are as typed too: capitals destroy a name such as `media-transcoder`.
+
+**A page says once what it is for.** `data-type-set="dense"` is a page you work in, and `AppShell` sets
+it; `page` is one you read, and the default. The group labels follow (`type-group`), so nobody decides
+label by label.
+
+**Type the word normally and let the component draw the capitals.** `<Badge>FAILED</Badge>` is a
+mistake: some screen readers spell a typed capital out. `src/caps.test.ts` lists every use in a component
+and which of the three it is.
 
 ### Geometry and time
 
@@ -436,9 +489,9 @@ whole frames because a fractional frame lands a render mid-transition. See
 **The contrast floor is Medium-keyed too**, which is the part most easily got wrong: colour
 values do not vary by Medium, but the floors they must clear do. `pnpm check:contrast` defaults
 to the web floors; `--medium=video` and `--medium=graphic` enforce the stricter 7:1 frame floors
-and report **58 of 386 pairs below minimum**. That is deliberate, not a regression — no video or
+and report **56 of 386 pairs below minimum**. That is deliberate, not a regression — no video or
 graphic artifact is emitted yet, and only the `web` run gates CI. If palette values ever move,
-those 58 are the number that moves first.
+those 56 are the number that moves first.
 
 ## 8. Motion
 

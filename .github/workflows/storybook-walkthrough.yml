@@ -7,6 +7,12 @@ name: Storybook Walkthrough
 # it asserts nothing about how things *should* look, it just makes what they do
 # look like reviewable. Visual regression stays in `ci.yml` where it can block
 # a merge.
+#
+# Every push to `main` captures it, which is the record. A pull request asks for
+# it with the `walkthrough` label: that captures once, and again on every push
+# while the label stays. It used to run on every push to every pull request, ten
+# per cent of their runner time, and what a change looks like is answered there
+# by `pr-evidence.yml`.
 
 on:
   push:
@@ -15,21 +21,8 @@ on:
   pull_request:
     branches:
       - main
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+    types: [labeled, synchronize, reopened]
   workflow_dispatch:
-
-# A walkthrough for an outdated commit is noise on a pull request — drop
-# in-flight runs when the branch moves on. Not on `main`: every main commit's
-# render set is evidence (docs/evidence-pipeline.md), the history a pull
-# request's captures are deduplicated against, and a cancelled run leaves a
-# hole in it.
-#
-# Keyed by commit on `main`, not by ref: GitHub keeps one *pending* run per
-# group and cancels the rest, so a ref-wide group would still drop a commit
-# when three merges land together.
-concurrency:
-  group: walkthrough-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # `actions: read` lets the evidence plan confirm a base's artifact still exists
 # before pointing at it; otherwise it falls back on the base manifest's age.
@@ -52,7 +45,26 @@ env:
 jobs:
   walkthrough:
     name: Capture Screenshot Walkthrough
-    if: "!contains(github.event.pull_request.labels.*.name, 'skip-walkthrough')"
+    # `labeled` fires for every label, so it has to be this one.
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.action == 'labeled' && github.event.label.name == 'walkthrough') ||
+      (github.event.action != 'labeled' && contains(github.event.pull_request.labels.*.name, 'walkthrough'))
+    # A walkthrough for an outdated commit is noise on a pull request — drop
+    # in-flight runs when the branch moves on. Not on `main`: every main commit's
+    # render set is evidence (docs/evidence-pipeline.md), the history a pull
+    # request's captures are deduplicated against, and a cancelled run leaves a
+    # hole in it.
+    #
+    # Keyed by commit on `main`, not by ref: GitHub keeps one *pending* run per
+    # group and cancels the rest, so a ref-wide group would still drop a commit
+    # when three merges land together.
+    #
+    # On the job, not the workflow: an unrelated label starts a run that skips
+    # this job, and in a workflow-wide group it would cancel a capture first.
+    concurrency:
+      group: walkthrough-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     # The render environment, pinned: the official Playwright image at the
     # lockfile's Playwright version, by digest — rule 14's reasoning applied to

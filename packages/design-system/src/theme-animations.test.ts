@@ -95,10 +95,14 @@ describe('theme.css alone generates the animations the components use', () => {
     expect([...referenced].filter((name) => !declared.has(name))).toEqual([]);
   });
 
-  it('keeps the reduced-motion partners behind the media query', async () => {
+  it('keeps the reduced-motion partners behind the media query, or the page\'s own setting (ADR 0018)', async () => {
     const css = await compileConsumer(['motion-reduce:animate-ds-step-slow']);
-    expect(css).toMatch(
-      /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.motion-reduce\\:animate-ds-step-slow\s*\{\s*animation: var\(--animate-ds-step-slow\)/,
-    );
+    const rules = [...css.matchAll(/(@media \(prefers-reduced-motion: reduce\)\s*\{\s*)?\.motion-reduce\\:animate-ds-step-slow(\S.*?)\s*\{\s*animation: var\(--animate-ds-step-slow\)/g)];
+    expect(rules.map(([, media, where]) => [media !== undefined, where])).toEqual([
+      // The system asks, and the reader has not chosen full motion.
+      [true, ':where(:root:not([data-a11y-motion="full"]), :root:not([data-a11y-motion="full"]) *)'],
+      // The reader asks, whatever the system says.
+      [false, ':where(:root[data-a11y-motion="reduced"], :root[data-a11y-motion="reduced"] *)'],
+    ]);
   });
 });
