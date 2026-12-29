@@ -15,15 +15,17 @@ name: PR Evidence
 # place, never added to.
 #
 # Not a gate: no step here can fail a build, and the `visual` job in `ci.yml`
-# is unaffected. Runs on every PR push, and on demand:
+# is unaffected. `regression.yml` calls it once a PR is labelled
+# `ready-to-merge`, and waits for it to finish, so a PR cannot merge before its
+# pictures are on it (AGENTS.md rule 8); what it finds never fails that gate.
+# Before then it runs on demand:
 #   - comment `/evidence` on a PR (OWNER/MEMBER/COLLABORATOR only)
 #   - dispatch with `pr: <n>` — which is how a PR whose branch predates this
 #     file gets evidence: dispatch runs this file from the ref it names, and
 #     only the PR's *head* is checked out for rendering.
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_call:
   issue_comment:
     types: [created]
   workflow_dispatch:

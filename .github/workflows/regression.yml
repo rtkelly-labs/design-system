@@ -22,6 +22,11 @@ name: Full Regression
 # nothing the first had not. Something else cut from the smoke suite has to be
 # added here, or nothing runs it before the merge.
 #
+# It also waits for the work that is due before a merge without being a check on
+# the code: the before and after (`pr-evidence.yml`), which has to be on the pull
+# request by then but whose result is ignored. Left to its own trigger it lost
+# the race: auto-merge waits for required checks and for nothing else.
+#
 # Commits pushed with `GITHUB_TOKEN` (a bot's commit) start no workflow, so
 # they get no status and the PR waits. Remove and re-add the label to run the
 # gate on them.
@@ -157,9 +162,25 @@ jobs:
           retention-days: 14
           overwrite: true
 
+  # The before and after, posted to the pull request. `report` waits for it, so
+  # the PR merges with its pictures, and ignores its result: evidence gates
+  # nothing. Called, not awaited from its own run, because waiting on another
+  # run means a runner that polls. Its own concurrency group is per PR, so a new
+  # push or a `/evidence` comment supersedes this one, which counts as finished.
+  evidence:
+    name: evidence
+    needs: gate
+    if: needs.gate.outputs.full == 'true'
+    uses: ./.github/workflows/pr-evidence.yml
+    # The most any job in it asks for: `publish` pushes the images to
+    # `evidence/pr-<n>` and writes the comment.
+    permissions:
+      contents: write
+      pull-requests: write
+
   report:
     name: report
-    needs: [gate, narrow]
+    needs: [gate, narrow, evidence]
     if: always() && needs.gate.outputs.full == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -172,12 +193,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RESULT: ${{ needs.narrow.result }}
+          EVIDENCE: ${{ needs.evidence.result }}
           SHA: ${{ github.event.pull_request.head.sha }}
           PR: ${{ github.event.pull_request.number }}
         run: |
           set -euo pipefail
           case "${RESULT}" in
-            success) state=success; description="Full regression passed" ;;
+            success)
+              state=success; description="Full regression passed"
+              if [ "${EVIDENCE}" != success ]; then description="${description}; before/after pictures: ${EVIDENCE}"; fi ;;
             cancelled) state=pending; description="Superseded by a newer run" ;;
             *) state=failure; description="Full regression failed (${RESULT})" ;;
           esac
