@@ -12,7 +12,7 @@ const meta: Meta<typeof IndexedSection> = {
     docs: {
       description: {
         component:
-          'A section with a reference to point at: the reference, a heading, an optional actions slot and a body. On its own it is a thin box; inside another frame it is a line. `weight="strong"` gives it a 2px box and a solid reference.',
+          'A section with a reference to point at: the reference, a heading, an optional actions slot and a body. On its own it is a thin box with the title inside it; inside another frame it is a line. `weight="strong"` gives it a 2px box and a solid reference.',
       },
     },
   },

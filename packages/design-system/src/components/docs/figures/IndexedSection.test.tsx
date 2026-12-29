@@ -30,6 +30,14 @@ describe('IndexedSection', () => {
     expect(classes).toContain('strong:in-data-framed:bg-surface-raised');
   });
 
+  it('has the title inside the box when quiet, and in a bar when strong', () => {
+    const { container } = render(<IndexedSection index="1" title="Standalone" />);
+    const header = [...container.querySelector('[data-slot="indexed-section-header"]')!.classList];
+    expect(header).toContain('quiet:pt-5');
+    expect(header).toContain('strong:border-b-2');
+    expect(header.filter((name) => /^border-[bt]/.test(name))).toEqual([]);
+  });
+
   it('declares its weight for what is inside it', () => {
     const { container } = render(<IndexedSection index="1" title="Standalone" weight="strong" />);
     expect(container.firstElementChild!.getAttribute('data-weight')).toBe('strong');

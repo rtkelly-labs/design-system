@@ -14,12 +14,12 @@ export interface IndexedSectionProps extends Omit<React.HTMLAttributes<HTMLEleme
   /** Controls drawn at the right of the header, such as a comment button. */
   actions?: ReactNode;
   /**
-   * `box` draws a thin box; `line` draws only the reference, the title and one line under them. Left
+   * `box` draws a box; `line` draws only the reference, the title and one line under them. Left
    * out, a section is a box unless its parent is already framed (`data-framed`), as a `DrawingSheet` is.
    */
   form?: FigureForm;
   /**
-   * `strong` is a 2px box with a solid reference, raised when it is in another frame, and it keeps its
+   * `quiet` is a thin box with the reference and the title inside it. `strong` is a 2px box with the title in a bar and a solid reference, raised when it is in another frame, and it keeps its
    * box there. Left out, the section follows the nearest `data-weight`, so a strong `DrawingSheet`
    * has strong sections.
    */
@@ -31,21 +31,22 @@ export interface IndexedSectionProps extends Omit<React.HTMLAttributes<HTMLEleme
 }
 
 const EDGE = 'border-edge-default strong:border-edge-strong';
-const TAB = 'strong:min-w-12 strong:justify-center strong:bg-content-primary strong:text-content-inverse';
+// Quiet, the title is the first line inside the box, as in a `FigureFrame`. Strong, it has a bar of its own.
+const BAR = `strong:border-b-2 ${EDGE}`;
 const SECTION = {
   box: {
     root: `border strong:border-2 ${EDGE} bg-surface-base strong:in-data-framed:bg-surface-raised`,
-    index: `border-r strong:border-r-0 ${EDGE} px-3 ${TAB}`,
-    title: 'px-4',
-    body: 'p-4 sm:p-6',
+    header: `quiet:px-5 quiet:pt-5 ${BAR}`,
+    title: 'strong:py-2',
+    body: 'p-5 quiet:pt-3',
   },
-  line: { root: '', index: `pr-3 strong:px-3 ${TAB}`, title: 'strong:px-4', body: 'py-4' },
+  line: { root: '', header: `border-b ${BAR}`, title: 'py-2', body: 'py-4' },
   /** A box that a framed parent turns into a line, unless it is strong. */
   auto: {
     root: `border strong:border-2 ${EDGE} bg-surface-base quiet:in-data-framed:border-0 quiet:in-data-framed:bg-transparent strong:in-data-framed:bg-surface-raised`,
-    index: `border-r strong:border-r-0 ${EDGE} px-3 quiet:in-data-framed:border-r-0 quiet:in-data-framed:pl-0 ${TAB}`,
-    title: 'px-4 quiet:in-data-framed:px-0',
-    body: 'p-4 sm:p-6 quiet:in-data-framed:px-0 quiet:in-data-framed:py-4',
+    header: `quiet:px-5 quiet:pt-5 quiet:in-data-framed:border-b quiet:in-data-framed:px-0 quiet:in-data-framed:pt-0 ${BAR}`,
+    title: 'strong:py-2 quiet:in-data-framed:py-2',
+    body: 'p-5 quiet:pt-3 quiet:in-data-framed:px-0 quiet:in-data-framed:py-4',
   },
 } as const;
 
@@ -69,22 +70,22 @@ export const IndexedSection = React.forwardRef<HTMLElement, IndexedSectionProps>
       data-weight={weight}
       className={cn('flex min-w-0 flex-col', look.root, className)}
     >
-      <header data-slot="indexed-section-header" className="flex items-stretch border-b strong:border-b-2 border-edge-default strong:border-edge-strong">
+      <header data-slot="indexed-section-header" className={cn('flex items-stretch', look.header)}>
         <span
           data-slot="indexed-section-index"
-          className={cn('flex items-center font-sans text-lg font-bold text-content-primary', look.index)}
+          className="flex items-center pr-3 font-sans text-lg font-bold text-content-primary strong:min-w-12 strong:justify-center strong:bg-content-primary strong:px-3 strong:text-content-inverse"
         >
           {index}
         </span>
         <Heading
           id={headingId}
           data-slot="indexed-section-title"
-          className={cn('m-0 flex flex-1 items-center py-2 font-sans text-lg font-bold tracking-tight text-content-primary', look.title)}
+          className={cn('m-0 flex flex-1 items-center font-sans text-lg font-bold tracking-tight text-content-primary strong:px-4', look.title)}
         >
           {title}
         </Heading>
         {actions != null ? (
-          <div data-slot="indexed-section-actions" className="flex items-center gap-2 px-3">
+          <div data-slot="indexed-section-actions" className="flex items-center gap-2 pl-3 strong:pr-3">
             {actions}
           </div>
         ) : null}

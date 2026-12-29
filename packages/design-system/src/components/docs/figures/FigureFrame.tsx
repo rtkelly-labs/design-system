@@ -8,6 +8,7 @@
 import * as React from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { cn } from '../../../lib/recipe';
+import { DEFAULT_WEIGHT } from '../../../lib/theme';
 import type { Weight } from '../../../lib/theme';
 
 export type FigurePalette = 'mono' | 'duo' | 'multi';
@@ -81,8 +82,9 @@ export interface FigureFrameProps extends Omit<React.ComponentProps<'figure'>, '
   form?: FigureForm;
   /**
    * `quiet` is a thin box with the title inside it, and gives up the box inside another frame. `strong`
-   * is a 2px box with the title in a bar, and keeps its edges wherever it is, for the one figure a page is about. Left out, the figure follows
-   * the nearest `data-weight`, which is quiet by default.
+   * is a 2px box with the title in a bar, and keeps its edges wherever it is, for the one figure a page
+   * is about. Like a `Card`, a figure is quiet until it is asked, so one inside something strong stays
+   * quiet. What it holds follows it.
    */
   weight?: Weight;
 }
@@ -111,7 +113,7 @@ const FRAME = {
  * Shared frame and title for one or more documentation renderers.
  * Renderers own their data and can also appear without a frame.
  */
-export const FigureFrame = React.forwardRef<HTMLElement, FigureFrameProps>(function FigureFrame({ title, form, weight, className, children, ...rest }, ref) {
+export const FigureFrame = React.forwardRef<HTMLElement, FigureFrameProps>(function FigureFrame({ title, form, weight = DEFAULT_WEIGHT, className, children, ...rest }, ref) {
   const resolved = form ?? 'auto';
   const look = FRAME[resolved];
   return (

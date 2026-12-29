@@ -299,7 +299,8 @@ Four things may be strong, each by explicit opt-in:
 
 - **Weight belongs to the molecule.** It declares `data-weight="strong"` and the atoms inside follow it
   through the `strong:` variant, because a badge does not know whether its card is the one that
-  matters. Each `Card` declares its own weight, so a strong region does not make every card in it strong.
+  matters. Each `Card` and `FigureFrame` declares its own weight, so a strong region does not make
+  every card or figure in it strong. The sections of a strong `DrawingSheet` are part of it, and are strong.
 - **A quiet figure never puts a box in a box.** It is a thin box with its title inside; inside
   something already framed (`data-framed`), it is a line. A strong one keeps its box anywhere.
 - **There is no strong mode for an application.** If everything is louder, the one card that needs

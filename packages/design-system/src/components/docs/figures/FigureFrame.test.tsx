@@ -45,10 +45,10 @@ describe('FigureFrame', () => {
     expect(title.filter((name) => name.startsWith('border-b'))).toEqual([]);
   });
 
-  it('declares a weight only when it is given one, so that it follows what it is in', () => {
+  it('is quiet until it is asked, so that something strong does not make every figure in it strong', () => {
     const weight = (node: ReactElement) => render(node).container.querySelector('[data-slot="figure-frame"]')!.getAttribute('data-weight');
     expect(weight(<FigureFrame weight="strong">a</FigureFrame>)).toBe('strong');
-    expect(weight(<FigureFrame>a</FigureFrame>)).toBeNull();
+    expect(weight(<FigureFrame>a</FigureFrame>)).toBe('quiet');
   });
 
   it('extracts text from Markdown list items without coupling callers to DOM helpers', () => {
