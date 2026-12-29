@@ -88,7 +88,10 @@ export interface ButtonLabelledSize {
    * declares `lg` on its container.
    */
   size?: ControlSize;
-  /** Not a square: see {@link ButtonSquare}, which requires an accessible name. */
+  /**
+   * `true` draws the button as a square of its step, for a glyph with no label.
+   * That requires an `aria-label`: see {@link ButtonSquare}.
+   */
   square?: false;
 }
 
