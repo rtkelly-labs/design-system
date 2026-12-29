@@ -81,6 +81,13 @@ decision	Decision
 decision-option	Decision
 delta-value	DeltaValue
 delta-value-change	DeltaValue
+dependency-circle	DependencyCircle
+dependency-circle-canvas	DependencyCircle
+dependency-circle-details	DependencyCircle
+dependency-circle-details-link	DependencyCircle
+dependency-circle-item	DependencyCircle
+dependency-circle-key	DependencyCircle
+dependency-circle-link	DependencyCircle
 design-sandbox	DesignSandbox
 diff-view	DiffView
 diff-view-comment	DiffView

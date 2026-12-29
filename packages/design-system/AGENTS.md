@@ -129,6 +129,7 @@ Load these when the task is in them, not before.
 | Rendering deterministically — for capture, print, video | [`docs/deterministic-rendering.md`](./docs/deterministic-rendering.md); `ds-report --pdf` in the report package applies all three switches for paper |
 | The reader's accessibility settings — colours, contrast, motion | [`docs/adr/0018-accessibility-is-the-readers-choice.md`](./docs/adr/0018-accessibility-is-the-readers-choice.md); `src/theme/preferences.ts` |
 | Generated backgrounds — the contract, the numbers, and the review of each | [`docs/adr/0016-generated-backgrounds.md`](./docs/adr/0016-generated-backgrounds.md); [`docs/generated-backgrounds.md`](./docs/generated-backgrounds.md) |
+| Drawing architecture — what a dash and a colour mean | [`docs/adr/0018-architecture-drawings.md`](./docs/adr/0018-architecture-drawings.md) |
 | Edge hierarchy — the census, the gate, and the GOV.UK / Primer / Carbon benchmark | [`docs/edge-hierarchy.md`](./docs/edge-hierarchy.md) |
 | Visual regression — determinism contract, operating instructions | [`docs/visual-regression.md`](./docs/visual-regression.md) |
 | CI shape, and the screenshot walkthrough | [`docs/ci.md`](./docs/ci.md) |
