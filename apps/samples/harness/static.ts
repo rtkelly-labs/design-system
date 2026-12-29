@@ -86,8 +86,9 @@ export async function serveStatic(dir: string, port: number): Promise<Server> {
     build: { outDir: root },
     plugins: [nextExport(root)],
     preview: { host: '127.0.0.1', port, strictPort: true, open: false, headers: { 'cache-control': 'no-store' } },
+  }).finally(() => {
+    if (nodeEnv === undefined) delete env.NODE_ENV;
+    else env.NODE_ENV = nodeEnv;
   });
-  if (nodeEnv === undefined) delete env.NODE_ENV;
-  else env.NODE_ENV = nodeEnv;
   return server.httpServer as Server;
 }

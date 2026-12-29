@@ -42,6 +42,11 @@ test('serving leaves NODE_ENV as it was: the next variant installs in this proce
   assert.equal(process.env.NODE_ENV, nodeEnv);
 });
 
+test('a server that cannot start leaves NODE_ENV as it was too', async () => {
+  await assert.rejects(serveStatic(root, PORT), /8139/);
+  assert.equal(process.env.NODE_ENV, nodeEnv);
+});
+
 test('a directory path serves its index.html, query and all', async () => {
   assert.match((await get('/kanban/?level=sketch&embed=1')).body, /board/);
   assert.match((await get('/')).body, /home/);
