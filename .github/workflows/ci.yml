@@ -25,10 +25,10 @@ on:
   # previous result with no way to refresh it short of an empty commit.
   # Dispatch requires this file on the default branch.
   workflow_dispatch:
-  # On `pull_request` this file is the smoke suite: every job, with the
-  # narrow-viewport a11y scan cut to `MOBILE_CASES`. Every other event runs the
-  # whole matrix. The scans a pull request leaves out are `regression.yml`'s,
-  # once it is labelled `ready-to-merge`.
+  # On `pull_request` this file is the smoke suite: the browser suites after
+  # `test:visual`, the applied site and the samples wait for the merge queue,
+  # unless the pull request edits what they are about (the `scope` job). Every
+  # other event runs everything.
 
 # Supersede an in-flight run when the branch moves on: a result for a commit
 # nobody is looking at any more is holding a runner the next push needs.
@@ -132,6 +132,33 @@ jobs:
           echo "passed=true" >> "$GITHUB_OUTPUT"
           echo "run=${run}" >> "$GITHUB_OUTPUT"
           echo "The merge queue passed this commit in [run ${run}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${run}); its suites are not repeated." | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # What a pull request leaves to the merge queue, which runs everything on the
+  # commit that becomes `main`. The rules, and why, are in `scripts/ci-scope.mjs`.
+  #
+  # An output is `true` only when the script said so. A step that fails, and
+  # every other event, leaves them empty, and everything runs.
+  scope:
+    name: scope
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      defer-browser: ${{ steps.scope.outputs.defer-browser }}
+      defer-site: ${{ steps.scope.outputs.defer-site }}
+      defer-samples: ${{ steps.scope.outputs.defer-samples }}
+
+    steps:
+      # GitHub's merge commit and its first parent, the base it was merged onto.
+      - name: Checkout Repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 2
+
+      - name: Scope
+        id: scope
+        continue-on-error: true
+        run: node packages/design-system/scripts/ci-scope.mjs
 
   gates:
     name: lint
@@ -542,7 +569,7 @@ jobs:
     runs-on: ubuntu-latest
     # Always runs on `main`; when the queue passed this commit, only to save the
     # Storybook cache and render the evidence set. Its suites carry the skip.
-    needs: [queue]
+    needs: [queue, scope]
     if: ${{ !cancelled() }}
     # The render environment, pinned: the official Playwright image at the
     # lockfile's Playwright version, by digest — rule 14's reasoning applied to
@@ -578,7 +605,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        # One runner when the other browser suites wait for the queue: what is
+        # left is about a minute of tests, and each runner costs that to start.
+        shard: ${{ fromJSON(needs.scope.outputs.defer-browser == 'true' && '[1]' || '[1, 2, 3]') }}
     env:
       PLAYWRIGHT_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
     # The key and the hit are the same on every leg, so it does not matter
@@ -768,10 +797,10 @@ jobs:
       # and building either twice is the longest thing in CI.
       # On a pull request the narrow viewport scans only the components the
       # visual suite asserts there; in the queue it scans everything, which is what
-      # keeps that scope honest. `regression.yml` scans the rest before a merge.
+      # keeps that scope honest.
       # See `scannedIn` in `tests/a11y.spec.ts`.
       - name: Run Accessibility Tests
-        if: steps.verdict.outputs.cache-hit != 'true' && needs.queue.outputs.passed != 'true'
+        if: steps.verdict.outputs.cache-hit != 'true' && needs.queue.outputs.passed != 'true' && needs.scope.outputs.defer-browser != 'true'
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: telemetry/a11y.json
           A11Y_NARROW: ${{ github.event_name == 'pull_request' && 'cases' || 'all' }}
@@ -782,7 +811,7 @@ jobs:
       # taken from the GOV.UK / Primer / Carbon benchmark in `docs/edge-hierarchy.md`. Same
       # build, same browser, one `page.evaluate` a story, so it rides along with the suites.
       - name: Run Edge Hierarchy Tests
-        if: steps.verdict.outputs.cache-hit != 'true' && needs.queue.outputs.passed != 'true'
+        if: steps.verdict.outputs.cache-hit != 'true' && needs.queue.outputs.passed != 'true' && needs.scope.outputs.defer-browser != 'true'
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: telemetry/edges.json
         run: pnpm test:edges
@@ -791,7 +820,7 @@ jobs:
       # canvas that plays each one has to draw the same picture. Same browser, no Storybook,
       # and about ten seconds for all of them.
       - name: Run Background Parity Tests
-        if: steps.verdict.outputs.cache-hit != 'true' && needs.queue.outputs.passed != 'true'
+        if: steps.verdict.outputs.cache-hit != 'true' && needs.queue.outputs.passed != 'true' && needs.scope.outputs.defer-browser != 'true'
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: telemetry/backgrounds.json
         run: pnpm test:backgrounds
@@ -1055,8 +1084,8 @@ jobs:
   site:
     name: build
     runs-on: ubuntu-latest
-    needs: [queue]
-    if: ${{ !cancelled() && needs.queue.outputs.passed != 'true' }}
+    needs: [queue, scope]
+    if: ${{ !cancelled() && needs.queue.outputs.passed != 'true' && needs.scope.outputs.defer-site != 'true' }}
     # ~40s for the package build, ~40s for docgen, lint, typecheck and the
     # static export. No browser.
     timeout-minutes: 15
@@ -1087,8 +1116,8 @@ jobs:
   # example is a broken doc. Its compendium is evidence and fails nothing.
   samples:
     name: samples
-    needs: [queue]
-    if: ${{ !cancelled() && needs.queue.outputs.passed != 'true' }}
+    needs: [queue, scope]
+    if: ${{ !cancelled() && needs.queue.outputs.passed != 'true' && needs.scope.outputs.defer-samples != 'true' }}
     uses: ./.github/workflows/samples.yml
 
   # One check that stands or falls with all the jobs above.
@@ -1109,7 +1138,7 @@ jobs:
   verify:
     name: ci
     runs-on: ubuntu-latest
-    needs: [queue, gates, unit, package, visual, site, samples]
+    needs: [queue, scope, gates, unit, package, visual, site, samples]
     # `always()`, so this reports a verdict when a job fails rather than being
     # skipped. Skipped is worse than it looks: GitHub reports a job skipped by
     # a condition as Success, and a required check that reports Success lets
@@ -1131,6 +1160,8 @@ jobs:
           SITE: ${{ needs.site.result }}
           SAMPLES: ${{ needs.samples.result }}
           QUEUE_PASSED: ${{ needs.queue.outputs.passed }}
+          DEFER_SITE: ${{ needs.scope.outputs.defer-site }}
+          DEFER_SAMPLES: ${{ needs.scope.outputs.defer-samples }}
         run: |
           set -uo pipefail
           failed=0
@@ -1143,6 +1174,10 @@ jobs:
             elif [ "${result}" = "skipped" ] && [ "${QUEUE_PASSED}" = "true" ] \
               && [[ "${job}" =~ ^(UNIT|SITE|SAMPLES)$ ]]; then
               echo "✅ ${job}: passed in the merge queue on this commit"
+            # And for the two `scope` leaves to the queue, on a pull request.
+            elif [ "${result}" = "skipped" ] && [ "${GITHUB_EVENT_NAME}" = "pull_request" ] \
+              && { [ "${job}=${DEFER_SITE}" = "SITE=true" ] || [ "${job}=${DEFER_SAMPLES}" = "SAMPLES=true" ]; }; then
+              echo "✅ ${job}: left to the merge queue"
             else
               echo "::error::${job} did not succeed (${result})"
               failed=1

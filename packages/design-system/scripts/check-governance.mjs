@@ -891,6 +891,31 @@ for (const job of jobsOf('.github/workflows/ci.yml')) {
 }
 
 /*
+ * The third way: on a pull request, a suite `scope` leaves to the merge queue.
+ * Only a pull request may leave one out, the queue must run what it left, and
+ * `ci` accepts a skip from no job but the two `scope` can skip.
+ */
+{
+  const jobs = jobsOf('.github/workflows/ci.yml').map((job) => ({
+    id: job.id,
+    body: job.body.map(({ text }) => text).join('\n'),
+  }));
+  const scope = jobs.find((job) => job.id === 'scope');
+  const readers = jobs.filter((job) => /needs\.scope\.outputs\./.test(job.body));
+  if (readers.length) {
+    const wrong = [];
+    if (!scope || !/^ {4}if: github\.event_name == 'pull_request'$/m.test(scope.body)) wrong.push("`scope` must be `if: github.event_name == 'pull_request'`, or the queue could skip what a pull request left to it");
+    for (const { id } of readers) if (!['visual', 'site', 'samples', 'verify'].includes(id)) wrong.push(`\`${id}\` may not be left to the queue: it is what fails on pull requests`);
+    const verify = jobs.find((job) => job.id === 'verify');
+    if (!verify || !/"\$\{GITHUB_EVENT_NAME\}" = "pull_request" \] \\\n\s+&& \{ \[ "\$\{job\}=\$\{DEFER_SITE\}" = "SITE=true" \] \|\| \[ "\$\{job\}=\$\{DEFER_SAMPLES\}" = "SAMPLES=true" \]; \}/.test(verify.body)) {
+      wrong.push('`verify` must accept a skip `scope` asked for only on a pull request, and only from SITE and SAMPLES');
+    }
+    for (const problem of wrong) problems.push(`ci.yml: ${problem}. See docs/ci.md, "Most suites wait for the queue".`);
+    note('verdict', !wrong.length, 'ci.yml scope — only a pull request leaves a suite out, and the merge queue runs it');
+  }
+}
+
+/*
  * Who may *record* the verdict. `visual` is sharded, so a leg reaching its
  * last step means only that its own slice passed — a marker saved there would
  * claim a verdict the other legs had not reached. So `visual` must not save
@@ -953,8 +978,7 @@ for (const job of jobsOf('.github/workflows/ci.yml')) {
     }
     const needs = /^\s{4}needs:\s*\[?[^\n]*\bvisual\b/m.test(job.body);
     const gated = /^\s{4}if:[^\n]*needs\.visual\.result == 'success'/m.test(job.body);
-    // A pull request scans a fraction of the narrow viewport here, and the rest
-    // in `regression.yml`. The key means "the full matrix passed", so no
+    // A pull request leaves most of the browser suites to the merge queue. The key means "the full matrix passed", so no
     // pull-request run may write it.
     const fullOnly = /^\s{4}if:[^\n|]* && github\.event_name != 'pull_request'$/m.test(job.body);
     if (!fullOnly) {

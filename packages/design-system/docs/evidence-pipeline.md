@@ -226,8 +226,9 @@ red run.
 - `manifest-fragment-*` (one day) and `verdict-key-*` are plumbing, not evidence.
 - A re-run uploads under the same names in its own run, so one sha can list two
   artifacts of a name. Take the newest. `mode` in a manifest is `smoke` on a pull
-  request and `full` elsewhere. `regression.yml` uploads only a failure's report,
-  `evidence-playwright-report-narrow-<sha>`, and writes no manifest.
+  request and `full` elsewhere. `regression.yml` writes no manifest.
+- A pull request that leaves the browser suites to the merge queue runs one `visual`
+  shard, so its manifest records shards 2 and 3 as `absent`.
 
 ### Two tiers: ephemeral and durable
 
