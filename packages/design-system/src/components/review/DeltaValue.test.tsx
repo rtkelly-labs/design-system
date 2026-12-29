@@ -60,8 +60,8 @@ describe('DeltaValue', () => {
 
   it('says unchanged, new and gone in words', () => {
     expect(text(<DeltaValue before={88} after={88} />)).toBe('88=unchanged');
-    expect(text(<DeltaValue after={8} />)).toBe('new8');
-    expect(text(<DeltaValue before={5} />)).toBe('5gone');
+    expect(text(<DeltaValue after={8} />)).toBe('New8');
+    expect(text(<DeltaValue before={5} />)).toBe('5Gone');
     expect(text(<DeltaValue />)).toBe('—not measured');
   });
 

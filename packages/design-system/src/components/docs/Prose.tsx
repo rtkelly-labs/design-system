@@ -41,7 +41,7 @@ const prose = recipe({
         // Headings: display face, heavy, the h1 alone in capitals — and a hierarchy of rules
         // rather than a hierarchy of sizes alone.
         'prose-headings:font-display prose-headings:font-extrabold',
-        'prose-h1:uppercase prose-h1:border-b-4 prose-h1:border-double prose-h1:border-edge-strong prose-h1:pb-3',
+        'prose-h1:uppercase prose-h1:w-fit prose-h1:border-b-2 prose-h1:border-edge-strong prose-h1:pb-2',
         'prose-h2:border-b-2 prose-h2:border-solid prose-h2:border-edge-strong prose-h2:pb-1.5',
         'prose-h3:text-accent-primary prose-h4:text-accent-secondary',
 

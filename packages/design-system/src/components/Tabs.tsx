@@ -77,11 +77,11 @@ const tabs_ = recipe({
     font: {
       sans: {
         tab: 'font-sans text-sm font-semibold tracking-normal normal-case',
-        caption: 'font-sans text-xs font-semibold uppercase tracking-wider',
+        caption: 'font-sans text-xs font-semibold',
       },
       mono: {
         tab: 'font-mono text-xs font-bold',
-        caption: 'font-mono text-xs font-bold uppercase tracking-widest',
+        caption: 'font-mono text-xs font-bold',
       },
     },
     variant: {

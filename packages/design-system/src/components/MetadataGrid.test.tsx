@@ -20,7 +20,7 @@ describe('MetadataGrid', () => {
     expect(screen.getByText('Series track')).toBeDefined();
     expect(screen.getByText(/DISTRIBUTED ARCHITECTURES/)).toBeDefined();
     expect(screen.getByText('Topics')).toBeDefined();
-    expect(screen.getByText('#KAFKA')).toBeDefined();
+    expect(screen.getByText('#kafka')).toBeDefined();
   });
 
   it('renders standalone label when no series is provided', () => {

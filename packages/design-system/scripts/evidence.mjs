@@ -39,7 +39,7 @@
  *        --part bytes=evidence/bytes.json --part api=evidence/api/surface
  *        [--always telemetry-unit=telemetry/] [--complement] [--full]
  *   node scripts/evidence.mjs manifest --source ci --fragments <dir> --out <file>
- *        [--mode smoke|full] [--run-artifacts]
+ *        [--mode smoke|full] [--run-artifacts] [--tested-run <id>]
  *   node scripts/evidence.mjs walkthrough-index --report <dir> [--run <json>] --out <file>
  *   node scripts/evidence.mjs prune --report <dir> --base-sha <sha> --out <dir>
  *   node scripts/evidence.mjs publish --run-id <id> --sha <sha> --timestamp <iso>
@@ -310,7 +310,7 @@ export const tierOf = (eventName) => (['pull_request', 'pull_request_target', 'm
 export const publishedRun = (env = process.env) => env.GITHUB_EVENT_NAME === 'push' && env.GITHUB_REF === 'refs/heads/main';
 
 /** One run's manifest, from the per-part fragments its jobs wrote. */
-export function buildManifest({ source, fragments, meta, mode, storage = 'durable', release = null, uploaded = null }) {
+export function buildManifest({ source, fragments, meta, mode, storage = 'durable', release = null, uploaded = null, tested = null }) {
   const known = KNOWN_PARTS[source] ?? {};
   const parts = {};
   for (const name of Object.keys(known)) {
@@ -337,6 +337,15 @@ export function buildManifest({ source, fragments, meta, mode, storage = 'durabl
       const artifact = artifactName(name, meta.sha);
       if (entry.status === 'absent' && uploaded.has(artifact)) entry.status = 'stored';
       else if (entry.status === 'stored' && !uploaded.has(artifact)) entry.status = 'missing';
+    }
+  }
+  // On `main` after the merge queue, the suites ran in the queue's run of this
+  // same commit, not in this one. What only a run of the suites produces (the
+  // never-deduplicated parts) is taken from there, and `runId` says so.
+  if (tested) {
+    for (const [name, entry] of Object.entries(parts)) {
+      if (entry.status !== 'absent' || entry.dedupe || !tested.uploaded.has(artifactName(name, meta.sha))) continue;
+      Object.assign(entry, { status: 'stored', runId: tested.runId });
     }
   }
   for (const [name, entry] of Object.entries(parts)) {
@@ -623,11 +632,12 @@ async function manifest(values) {
     .filter((file) => file.endsWith('.json'))
     .map((file) => JSON.parse(readFileSync(file, 'utf8')));
   const storage = tierOf(process.env.GITHUB_EVENT_NAME ?? 'local');
-  let uploaded = null;
-  if (values['run-artifacts'] && process.env.GITHUB_RUN_ID) {
-    const listed = await github(`/actions/runs/${process.env.GITHUB_RUN_ID}/artifacts?per_page=100`);
-    if (listed) uploaded = new Set(listed.artifacts.map((a) => a.name));
-  }
+  const artifactsOf = async (runId) => {
+    const listed = await github(`/actions/runs/${runId}/artifacts?per_page=100`);
+    return listed ? new Set(listed.artifacts.map((a) => a.name)) : null;
+  };
+  const uploaded = values['run-artifacts'] && process.env.GITHUB_RUN_ID ? await artifactsOf(process.env.GITHUB_RUN_ID) : null;
+  const testedUploads = values['tested-run'] ? await artifactsOf(values['tested-run']) : null;
   const meta = runMeta();
   const release = storage === 'durable' && publishedRun() ? releaseTag(new Date(meta.commitTime ?? Date.now())) : null;
   const built = buildManifest({
@@ -638,6 +648,7 @@ async function manifest(values) {
     storage,
     release,
     uploaded,
+    tested: testedUploads && { runId: values['tested-run'], uploaded: testedUploads },
   });
   mkdirSync(path.dirname(values.out), { recursive: true });
   writeFileSync(values.out, `${JSON.stringify(built, null, 2)}\n`);
@@ -784,9 +795,9 @@ async function publish(values) {
   const repo = process.env.GITHUB_REPOSITORY;
   const work = mkdtempSync(path.join(os.tmpdir(), 'evidence-publish-'));
   const gh = (args) => run('gh', [...args, '--repo', repo]);
-  const download = (name, dir) => {
+  const download = (name, dir, runId = values['run-id']) => {
     try {
-      gh(['run', 'download', values['run-id'], '-n', name, '-D', dir]);
+      gh(['run', 'download', runId, '-n', name, '-D', dir]);
       return true;
     } catch {
       return false;
@@ -829,7 +840,7 @@ async function publish(values) {
     for (const { asset, members } of planned.tarballs) {
       const stage = path.join(work, 'stage', asset);
       for (const part of members) {
-        if (!download(artifactName(part, values.sha), path.join(stage, part))) missing(part);
+        if (!download(artifactName(part, values.sha), path.join(stage, part), manifest.parts[part].runId)) missing(part);
       }
       if (!walk(stage).length) continue;
       // Members named, not `.`: the archive holds `snapshots-1/…`, exactly the
@@ -965,6 +976,7 @@ async function main() {
       'run-id': { type: 'string' },
       timestamp: { type: 'string' },
       'run-artifacts': { type: 'boolean', default: false },
+      'tested-run': { type: 'string' },
     },
   });
   const commands = { plan, manifest, 'walkthrough-index': walkthroughIndexCommand, prune, publish, resolve: resolveCommand };

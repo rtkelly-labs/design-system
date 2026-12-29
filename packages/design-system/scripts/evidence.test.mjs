@@ -237,6 +237,27 @@ describe('buildManifest', () => {
     expect(checked.parts['playwright-report-1'].status).toBe('absent');
   });
 
+  it('files the queue run\'s telemetry under the main commit it tested, and nothing else of its', () => {
+    const uploads = ['telemetry-unit', 'telemetry-visual-1', 'bytes', 'api'].map((part) => `evidence-${part}-${SHA}`);
+    const merged = buildManifest({
+      source: 'ci',
+      mode: 'full',
+      storage: 'durable',
+      release: WEEK,
+      meta,
+      uploaded: new Set([`evidence-bytes-${SHA}`, `evidence-telemetry-visual-1-${SHA}`]),
+      tested: { runId: '42', uploaded: new Set(uploads) },
+      fragments: [{ part: 'bytes', status: 'stored', contentHash: 'sha256:1' }],
+    });
+    expect(merged.parts['telemetry-unit']).toMatchObject({ status: 'stored', runId: '42', asset: `${SHA}-telemetry.tar.gz`, member: 'telemetry-unit/' });
+    // This run's own upload wins over the queue's.
+    expect(merged.parts['telemetry-visual-1'].runId).toBeUndefined();
+    expect(merged.parts.bytes.runId).toBeUndefined();
+    // A part this run should have produced itself stays absent: it is not hidden by the queue's.
+    expect(merged.parts.api.status).toBe('absent');
+    expect(merged.parts['telemetry-visual-2'].status).toBe('absent');
+  });
+
   it("points at the other workflows' evidence for the same commit, not at itself", () => {
     expect(manifest.elsewhere.visual.artifact).toBe(`evidence-visual-${SHA}`);
     expect(manifest.elsewhere['manifest-ci']).toBeUndefined();

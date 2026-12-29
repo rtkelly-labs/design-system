@@ -57,7 +57,7 @@ export const sourceHref = (file: string) => `${REPO_URL}/blob/main/packages/desi
 export const MANIFESTO = data.manifesto as {
   line: string;
   lead: string;
-  beliefs: { id: string; title: string; body: string }[];
+  beliefs: { id: string; title: string; body: string; list?: { name: string; text: string }[]; rest?: string[] }[];
   not: string;
 };
 

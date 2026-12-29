@@ -36,28 +36,28 @@ export const NoteBlock = forwardRef<HTMLDivElement, NoteBlockProps>(function Not
           borderColor: semanticTokens.intent.success,
           color: semanticTokens.intent.success,
           icon: CheckCircleIcon,
-          defaultTitle: 'PRO TIP'
+          defaultTitle: 'Pro tip'
         };
       case 'warning':
         return {
           borderColor: semanticTokens.intent.warning,
           color: semanticTokens.intent.warning,
           icon: WarningIcon,
-          defaultTitle: 'WARNING'
+          defaultTitle: 'Warning'
         };
       case 'important':
         return {
           borderColor: semanticTokens.accent.secondary,
           color: semanticTokens.accent.secondary,
           icon: ErrorIcon,
-          defaultTitle: 'IMPORTANT'
+          defaultTitle: 'Important'
         };
       default:
         return {
           borderColor: semanticTokens.intent.info,
           color: semanticTokens.intent.info,
           icon: InfoIcon,
-          defaultTitle: 'NOTE'
+          defaultTitle: 'Note'
         };
     }
   };
