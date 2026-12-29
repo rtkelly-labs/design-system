@@ -1,0 +1,15 @@
+{
+  "pr": "604",
+  "head": "2c7ffde920bc64d39f2c75b630f0e09109163c95",
+  "base": "4c43e9fcb78f7a88ff62641443d420a90739b559",
+  "baseRef": "sweep-typed-words",
+  "status": "rendered",
+  "total": 299,
+  "baseStatus": "rendered",
+  "changed": [
+    "icons-all"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
