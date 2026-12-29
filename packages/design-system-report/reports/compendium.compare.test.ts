@@ -89,6 +89,14 @@ describe.skipIf(!existsSync(executablePath ?? chromium.executablePath()))('compe
     expect(await names(html([sheet(1, [['A', tall]]), sheet(2, [['B', round]])]), html([sheet(1, [['A', tall]]), sheet(2, [['B', round], ['C', line]])]))).toEqual(['C added']);
   });
 
+  it('photographs a chapter, which has its own zoom, at the size it is printed', async () => {
+    const chapter = (body: string) => html([`<section data-page="1"><div><header><span>Compendium</span><span>Tour</span></header><div data-chapter="Type" style="zoom:0.5"><div style="width:400px;height:200px">${body}</div></div></div></section>`]);
+    const [entry] = (await compareCompendiums(browser, chapter('one'), chapter('two'))).entries;
+    const png = Buffer.from(entry!.units[0]!.after!.split(',')[1]!, 'base64');
+    // The height in a PNG's header: 200px at half size, photographed at two pixels each.
+    expect(png.readUInt32BE(20)).toBe(200);
+  });
+
   it('prints only the later sheets that changed', async () => {
     const after = html([sheet(1, [['A', line]]), sheet(2, [['B', line]]), sheet(3, [['C', line]])]);
     const diff = await compareCompendiums(browser, html([sheet(1, [['A', line]]), sheet(2, [['B', round]]), sheet(3, [['C', line]]), sheet(4, [['D', line]])]), after);

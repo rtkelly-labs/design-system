@@ -124,6 +124,8 @@ function flatten(): Collected {
     box.style.cssText = 'position:absolute;left:0;top:0';
     box.dataset.unit = key;
     zoomed.style.cssText = `zoom:${facts[i]!.zoom};width:${facts[i]!.width / facts[i]!.zoom}px`;
+    // A chapter carries the zoom itself; left on, it would apply twice.
+    el.style.zoom = '';
     zoomed.append(el);
     box.append(zoomed);
     host.append(box);
