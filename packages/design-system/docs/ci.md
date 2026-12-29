@@ -138,13 +138,14 @@ measurements rather than a guess:
   answer, everything runs. `check:governance` holds this to its shape.
 - **Most suites wait for the queue.** On a pull request `test:a11y`, `test:edges`, `test:backgrounds`,
   `site` and `samples` run only when it edits what they are about: the tokens, the stylesheets, the
-  generated backgrounds or `tests/` for the browser suites, `apps/site` and `apps/samples` for the
-  other two, and `ci.yml` for all of them. `scripts/ci-scope.mjs` has the rules. The merge queue runs
-  every one of them on the commit that becomes `main`, so nothing merges without them.
+  generated backgrounds, or those three specs, their helpers and the edge baseline for the browser suites;
+  `apps/site` and `apps/samples` for the other two; `ci.yml` for all of them. A new row in
+  `tests/visual.spec.ts` is not a reason, since every new component adds one. `scripts/ci-scope.mjs` has the
+  rules. The merge queue runs every one of them on the commit that becomes `main`, so nothing merges without them.
   They were about ten of the fifteen runner-minutes of a run, and in the 30 days to 29 December 2026
   they failed 12 of 833 finished runs. Tried on the 11 pull requests those suites failed on since
-  October, the rules run the suite early on 8 and leave 3 to the queue; over the last 150
-  merges they leave the browser suites to it for 63%, the site for 75% and the samples for 64%.
+  October, the rules run the suite early on 7 and leave 4 to the queue; over the last 150
+  merges they leave the browser suites to it for 73%, the site for 75% and the samples for 63%.
   What stays on every push is what fails: lint, types, unit tests, the package and report
   builds, and the visual suite, on one runner instead of three. `check:governance` holds this to its shape.
   **When the queue drops a pull request**, the failure is in its `merge_group` run
