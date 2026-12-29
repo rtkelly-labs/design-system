@@ -191,8 +191,8 @@ all of it and costs the agent less code than the HTML would.
 
 ### The compendium: every component, as a golden artifact
 
-`reports/compendium.tsx` is a repo-local report. After its contents comes the tour (`compendium.tour.ts`), the same
-chapters as Storybook's `Guides/Tour`, then an index and one plate per component, packed several to an A4
+`reports/compendium.tsx` is a repo-local report. It opens with the tour (`compendium.tour.ts`), the same chapters as
+Storybook's `Guides/Tour`. Then come the contents, the typefaces, one plate per component and an index. Plates are packed several to an A4
 sheet, each shown on the `sketch` and `slate` rungs (page-scale templates on `sketch` only, or one
 rung per sheet when a pair is too tall). The self-contained HTML is the golden artifact; the PDF is its human
 rendering and is never byte-compared. Every cell carries `data-component`, `data-state` and
@@ -223,7 +223,7 @@ rendering and is never byte-compared. Every cell carries `data-component`, `data
   `clipped` check sees it); transparent text next to other painted content is not flagged (a pending
   Button hides its label on purpose); icon-font glyphs are checked by pixels only.
 - **Pagination is a function of the registry.** Each plate declares a `height` in mm
-  (`compendium.layout.ts`). The contents is sheet 1, the tour and the typefaces follow it, the A to Z index comes last, and between them
+  (`compendium.layout.ts`). The tour is first, the contents and the typefaces follow it, the A to Z index comes last, and between them
   whole plates are packed best-fit decreasing, one group at a time: a group may start on the sheet the
   last one ended on and reaches no further back, so it has a page the contents can name. Both rungs of a
   plate stay on one sheet; only a plate too tall for that splits. The contents, the footer, the index and

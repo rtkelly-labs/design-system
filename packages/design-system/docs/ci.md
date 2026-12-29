@@ -44,7 +44,7 @@ trigger is the post-merge signal for the default branch specifically.
 | `visual` | `build-storybook`, `check:visual-coverage`, `check:docgen-props`, `check:story-conventions`, `test:visual`, `test:a11y`, `test:edges`, `test:backgrounds` | 430s | 25m |
 | `record` | nothing — saves the verdict key once every `visual` shard passed; not in `verify`'s `needs` | 30s | 10m |
 | `site` | builds this package, then the applied site in `apps/site` against its `dist/`: docgen, lint and the published colour scanner at zero, a typecheck and the static Next.js export | 90s | 15m |
-| `samples` | calls `samples.yml`: packs this package, installs the tarball into `apps/samples`, then its lint, colour scanner at zero, typecheck, harness tests and static export; the compendium after them is evidence | ~180s | 25m |
+| `samples` | calls `samples.yml`: packs this package, installs the tarball into `apps/samples`, then its lint, colour scanner at zero, typecheck, harness tests and static export | ~180s | 25m |
 | `evidence` | nothing — writes the run's evidence manifest from what `unit`, `package` and `visual` uploaded; not in `verify`'s `needs` (see [`evidence-pipeline.md`](./evidence-pipeline.md#evidence-per-commit)) | 10s | 5m |
 | `verify` | nothing — fails unless the six checks above succeeded, or `queue` or `scope` skipped them | 10s | 5m |
 
@@ -114,8 +114,8 @@ measurements rather than a guess:
   default-deny; `--list` prints what it leaves out) and, on a pull request,
   looks that hash up as a cache key. A hit skips everything after checkout, which is
   the whole ~5 minutes, on every shard; a pass of every shard records one. The merge queue never looks
-  up, so it is the run where a wrong exclusion would show, and `main` always records, so it is
-  the source most PRs hit. `record` saves from the same image `visual` looks up in,
+  up, so it is the run where a wrong exclusion would show, and it records nothing, since no pull request can
+  read a cache saved on a queue ref. `main` always records, so it is the source PRs hit. `record` saves from the same image `visual` looks up in,
   because a cache is matched on its compression as well as its key and the bare
   runner's differs; `check:governance` holds the two equal. The key is inputs rather than `storybook-static/` because
   the build was not reproducible when this was written: the props extractor then reordered props
@@ -132,19 +132,21 @@ measurements rather than a guess:
   fast-forwards to it, so the push run used to repeat every check on the same sha: about thirty
   runner-minutes a merge. `queue` looks for a `merge_group` run of that sha whose `ci` job succeeded.
   When there is one, `unit`, `site`, `samples` and the suites in `visual` are skipped, and `ci`
-  accepts those skips and no others. What only `main` can do still runs: `gates` (its ESLint cache),
+  accepts those skips and no others. The report generator's own checks in `package` are
+  skipped the same way. What only `main` can do still runs: `gates` (its ESLint cache),
   `visual`'s Storybook build and evidence render, `record`, `package` and `evidence`. Pull requests
   can read a cache saved on `main` and not one saved on a queue ref. With no such run, or no
   answer, everything runs. `check:governance` holds this to its shape.
 - **Most suites wait for the queue.** On a pull request `test:a11y`, `test:edges`, `test:backgrounds`,
   `site` and `samples` run only when it edits what they are about: the tokens, the stylesheets, the
-  generated backgrounds or `tests/` for the browser suites, `apps/site` and `apps/samples` for the
-  other two, and `ci.yml` for all of them. `scripts/ci-scope.mjs` has the rules. The merge queue runs
-  every one of them on the commit that becomes `main`, so nothing merges without them.
+  generated backgrounds, or those three specs, their helpers and the edge baseline for the browser suites;
+  `apps/site` and `apps/samples` for the other two; `ci.yml` for all of them. A new row in
+  `tests/visual.spec.ts` is not a reason, since every new component adds one. `scripts/ci-scope.mjs` has the
+  rules. The merge queue runs every one of them on the commit that becomes `main`, so nothing merges without them.
   They were about ten of the fifteen runner-minutes of a run, and in the 30 days to 29 December 2026
   they failed 12 of 833 finished runs. Tried on the 11 pull requests those suites failed on since
-  October, the rules run the suite early on 8 and leave 3 to the queue; over the last 150
-  merges they leave the browser suites to it for 63%, the site for 75% and the samples for 64%.
+  October, the rules run the suite early on 7 and leave 4 to the queue; over the last 150
+  merges they leave the browser suites to it for 73%, the site for 75% and the samples for 63%.
   What stays on every push is what fails: lint, types, unit tests, the package and report
   builds, and the visual suite, on one runner instead of three. `check:governance` holds this to its shape.
   **When the queue drops a pull request**, the failure is in its `merge_group` run
@@ -237,7 +239,7 @@ it is part of the required `ci` check, which accepts a skip only when `scope` or
 The samples are documentation; a change anywhere in the package can break them, so they build on
 every change before it merges. One job, `build`, in the pinned image: lint, the colour scanner at zero, a typecheck,
 the harness tests and the static export fail it as any check would; the samples compendium after them
-is evidence, uploaded from the merge queue as `evidence-samples-compendium-<sha>`, and fails nothing. A pull
+is evidence, printed only on a dispatch and uploaded as `evidence-samples-compendium-<sha>`, and fails nothing. A pull
 request does not render it: `pr-evidence.yml`'s `samples` job compares these pages with the merge
 base's instead, when the PR is labelled `ready-to-merge` or on `/evidence`
 (`evidence-samples-review-<sha>`). `samples.yml` can also be dispatched on its
