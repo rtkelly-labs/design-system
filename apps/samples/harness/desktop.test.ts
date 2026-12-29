@@ -104,7 +104,7 @@ test('a link to many tiles keeps them as small as they were', () => {
 });
 
 test('in the overview every window is inside the desktop, in its own shape, and none covers another', () => {
-  for (const at of [area, { width: 390, height: 780 }]) {
+  for (const at of [area, { width: 390, height: 780 }, { width: 1200, height: 130 }]) {
     for (let count = 1; count <= 9; count += 1) {
       const windows = reduceWindows(openAll([...'abcdefghi'].slice(0, count)), { type: 'minimise', id: 'a' });
       const frames = spreadOut(windows, at).map((one) => one.frame);
@@ -118,6 +118,10 @@ test('in the overview every window is inside the desktop, in its own shape, and 
       });
     }
   }
+});
+
+test('in the overview of a desktop with no room for it, windows are small and not upside down', () => {
+  for (const { frame } of spreadOut(openAll([...'abcdefghi']), { width: 1200, height: 60 })) assert.ok(frame.width > 0 && frame.height > 0);
 });
 
 test('notifications are newest first, unread until read, and no more than anyone would read', () => {
