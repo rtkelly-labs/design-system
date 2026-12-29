@@ -200,13 +200,13 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
       >
         {badge && (
           <span
+            className={cn(badgeStatus && 'uppercase')}
             style={{
               display: 'inline-block',
               padding: '0.15rem 0.5rem',
               fontSize: 'var(--ds-type-caption)',
               fontFamily: semanticTokens.font.body,
               fontWeight: 700,
-              textTransform: badgeStatus ? 'uppercase' : undefined,
               color: 'var(--ds-text-inverse)',
               backgroundColor: accentColor ?? semanticTokens.accent.tertiary,
               marginBottom: '0.75rem',

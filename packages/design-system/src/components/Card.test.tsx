@@ -115,17 +115,17 @@ describe('Card weight', () => {
 });
 
 describe('Card badge', () => {
-  const badge = (node: ReactElement) => render(node).getByText('Draft').style.textTransform;
+  const badge = (node: ReactElement) => render(node).getByText('Draft').classList.contains('uppercase');
 
   it('draws a state in capitals', () => {
-    expect(badge(<Card variant="panel" accent="info" badge="Draft" />)).toBe('uppercase');
+    expect(badge(<Card variant="panel" accent="info" badge="Draft" />)).toBe(true);
   });
 
   it('leaves a label that is not a state as typed', () => {
-    expect(badge(<Card variant="panel" accent="tertiary" badge="Draft" />)).toBe('');
+    expect(badge(<Card variant="panel" accent="tertiary" badge="Draft" />)).toBe(false);
   });
 
   it('does what badgeStatus says over what the accent implies', () => {
-    expect(badge(<Card variant="panel" accent="info" badge="Draft" badgeStatus={false} />)).toBe('');
+    expect(badge(<Card variant="panel" accent="info" badge="Draft" badgeStatus={false} />)).toBe(false);
   });
 });

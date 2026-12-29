@@ -22,7 +22,7 @@ export interface RecordListContent {
   product: string;
   version: string;
   nav: readonly AppNavItem[];
-  status: readonly string[];
+  status: readonly { label: string; state?: boolean }[];
   title: string;
   subtitle: string;
   figures: readonly { title: string; value: string; change: string; subtitle: string }[];
@@ -40,7 +40,7 @@ export const TYPICAL: RecordListContent = {
     { id: 'accounts', label: 'Accounts' },
     { id: 'settings', label: 'Settings' },
   ],
-  status: ['Live', 'EU-WEST'],
+  status: [{ label: 'Live', state: true }, { label: 'EU-WEST' }],
   title: 'Payouts',
   subtitle: 'Scheduled and settled this month',
   figures: [
@@ -69,7 +69,7 @@ export const LONG: RecordListContent = {
     { id: 'accounts', label: 'Connected bank accounts' },
     { id: 'settings', label: 'Workspace settings and permissions' },
   ],
-  status: ['Degraded: retrying settlement batch', 'EU-WEST-1 / EU-CENTRAL-2'],
+  status: [{ label: 'Degraded: retrying settlement batch', state: true }, { label: 'EU-WEST-1 / EU-CENTRAL-2' }],
   title: 'Scheduled and settled payouts',
   subtitle: 'Every payout scheduled, settled, retried or reversed across all connected accounts this month',
   figures: [
@@ -129,9 +129,9 @@ export function RecordList({ content, render = 'content' }: RecordListProps) {
         }
         topbar={
           <AppTopbar label={content.product}>
-            {content.status.map((status) => (
-              <Badge key={status} accent="quiet">
-                {status}
+            {content.status.map(({ label, state }) => (
+              <Badge key={label} accent="quiet" status={state}>
+                {label}
               </Badge>
             ))}
           </AppTopbar>
