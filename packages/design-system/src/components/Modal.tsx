@@ -114,6 +114,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
             // `.current` at focus time is the same intent without the race.
             initialFocus={() => popup.current}
             data-slot="modal"
+            data-framed=""
             // `class`, not an appended string: a caller's `max-w-3xl` would
             // otherwise emit alongside `max-w-lg` and leave CSS source order to
             // pick one. A dialog is sized by its caller often enough that this

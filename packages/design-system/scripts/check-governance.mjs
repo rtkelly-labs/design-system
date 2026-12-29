@@ -798,10 +798,10 @@ for (const job of ALL_JOBS) {
   }
   images.set(image, [...(images.get(image) ?? []), `${job.file} ${job.id}`]);
   for (const text of texts) {
-    if (/key=(?:visual-verdict|walkthrough-report)-/.test(text) && !text.includes(parsed[2])) {
+    if (/key=(?:visual-verdict|walkthrough-report)-|\s--image\s/.test(text) && !text.includes(parsed[2])) {
       problems.push(
-        `${at}: job \`${job.id}\` builds a cache key from render-inputs.mjs without the image ` +
-          `digest. The hash covers tracked files; the image is the one input none records.`,
+        `${at}: job \`${job.id}\` names a verdict, a report or stored renders without the digest of the ` +
+          `image it runs in. Tracked files are hashed; the image is the one input none records.`,
       );
     }
   }
@@ -868,7 +868,8 @@ for (const job of jobsOf('.github/workflows/ci.yml')) {
  * below may skip on the answer, and `ci` accepts a skip from no other job.
  */
 {
-  const REUSERS = ['unit', 'site', 'samples', 'visual', 'evidence', 'verify'];
+  // `package` skips one step on it, the report generator, and never the job.
+  const REUSERS = ['unit', 'package', 'site', 'samples', 'visual', 'evidence', 'verify'];
   const jobs = jobsOf('.github/workflows/ci.yml').map((job) => ({
     id: job.id,
     body: job.body.map(({ text }) => text).join('\n'),
