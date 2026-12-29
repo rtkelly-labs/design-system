@@ -821,7 +821,7 @@ if (images.size > 1) {
  * A gate that can be skipped is a gate that can be skipped by accident, and
  * the roster above only checks that a command is *written* in a job. So the
  * exception is pinned here instead: only `visual` reads the verdict, only a
- * pull request looks it up (so `main` always runs in full), and the key is the
+ * pull request looks it up (so the merge queue always runs in full), and the key is the
  * input hash plus the runner image — the one input no tracked file records.
  * ------------------------------------------------------------------ */
 
@@ -847,7 +847,7 @@ for (const job of jobsOf('.github/workflows/ci.yml')) {
   if (readsVerdict && !lookup) {
     problems.push(
       'ci.yml `visual`: the `Previous Verdict` lookup must be `if: github.event_name == ' +
-        "'pull_request'`. A push to `main` has to run in full — it is what checks the key.",
+        "'pull_request'`. The merge queue has to run in full — it is what checks the key.",
     );
   }
   if (readsVerdict && !key) {
@@ -859,6 +859,35 @@ for (const job of jobsOf('.github/workflows/ci.yml')) {
     );
   }
   note('verdict', !readsVerdict || (lookup && key), `ci.yml visual — ${readsVerdict ? 'reuses a verdict; PR-only lookup, keyed on inputs and image' : 'no verdict reuse'}`);
+}
+
+/*
+ * The other way a suite is not run: on a push to `main`, when the merge queue
+ * already passed that commit. Held to its shape for the same reason. Only a push
+ * may ask, only a `merge_group` run of this exact sha may answer, only the jobs
+ * below may skip on the answer, and `ci` accepts a skip from no other job.
+ */
+{
+  const REUSERS = ['unit', 'site', 'samples', 'visual', 'evidence', 'verify'];
+  const jobs = jobsOf('.github/workflows/ci.yml').map((job) => ({
+    id: job.id,
+    body: job.body.map(({ text }) => text).join('\n'),
+  }));
+  const queue = jobs.find((job) => job.id === 'queue');
+  const readers = jobs.filter((job) => /needs\.queue\.outputs\./.test(job.body));
+  if (readers.length) {
+    const wrong = [];
+    if (!queue || !/^ {4}if: github\.event_name == 'push'$/m.test(queue.body)) wrong.push('`queue` must be `if: github.event_name == \'push\'`');
+    if (!queue || !/runs\?event=merge_group&head_sha=\$\{GITHUB_SHA\}/.test(queue.body)) wrong.push('`queue` must look up a `merge_group` run of `${GITHUB_SHA}`');
+    if (!queue || !/if \[ "\$\{ci\}" != "success" \]/.test(queue.body)) wrong.push('`queue` must require that run\'s `ci` job to be `success`');
+    for (const { id } of readers) if (!REUSERS.includes(id)) wrong.push(`\`${id}\` may not read the queue's verdict: \`main\` still needs what it makes`);
+    const verify = jobs.find((job) => job.id === 'verify');
+    if (!verify || !/"\$\{QUEUE_PASSED\}" = "true" \] \\\n\s+&& \[\[ "\$\{job\}" =~ \^\(UNIT\|SITE\|SAMPLES\)\$ \]\]/.test(verify.body)) {
+      wrong.push('`verify` must accept `skipped` only from UNIT, SITE and SAMPLES, and only when the queue passed');
+    }
+    for (const problem of wrong) problems.push(`ci.yml: ${problem}. See docs/ci.md, "main does not repeat the queue".`);
+    note('verdict', !wrong.length, 'ci.yml queue — a push to main reuses only a merge-queue pass of the same commit');
+  }
 }
 
 /*

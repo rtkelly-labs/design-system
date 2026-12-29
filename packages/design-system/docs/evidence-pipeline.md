@@ -294,7 +294,9 @@ is sha256 over its sorted `path<TAB>sha256` lines.
   yet (the base's runs may still be going), or a different hash all mean store.
 - **Tags and dispatches store every part.**
 - **Never-deduplicated parts** (telemetry, failure reports, the walkthrough index)
-  carry timings and are always stored; each is small.
+  carry timings and are always stored; each is small. On `main` the suites are not run again
+  when the merge queue passed the same commit ([`ci.md`](./ci.md)), so `ci.yml`'s telemetry is the
+  queue run's: the manifest entry's `runId` names that run, and the archive fetches it from there.
 - **The walkthrough is deduplicated by capture.** The HTML reporter names every
   capture by its own hash (`data/<sha1>.png`), so the listing is a content
   address. The identity also holds which capture each story shows on each level,

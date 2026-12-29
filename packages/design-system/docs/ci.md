@@ -37,6 +37,7 @@ trigger is the post-merge signal for the default branch specifically.
 | Job | What it runs | Roughly | Ceiling |
 | --- | --- | --- | --- |
 | `gates` | `tokens:check`, `tokens:design:check`, `check:contrast`, `check:docs`, `check:skills`, `check:component-docs`, `check:story-docs`, `check:component-contract`, `check:slots`, `check:licences`, `check:reference-material`, `check:lint-budget`, `check:css`, `check:tokens`, `ansi:check`, `check:fonts`, `check:deps`, `check:governance` | 55s | 10m |
+| `queue` | nothing — on a push to `main`, asks whether the merge queue passed this commit (see *`main` does not repeat the queue*); skipped on every other event | 10s | 5m |
 | `unit` | `typecheck`, `test:coverage` | 95s | 10m |
 | `package` | `build`, `check:import-graph`, `check:doc-snippets` (reads the built `dist/index.d.ts`), the byte and API evidence, and the report generator | 85s | 10m |
 | `visual` | `build-storybook`, `check:visual-coverage`, `check:docgen-props`, `check:story-conventions`, `test:visual`, `test:a11y`, `test:edges`, `test:backgrounds` | 430s | 25m |
@@ -44,7 +45,7 @@ trigger is the post-merge signal for the default branch specifically.
 | `site` | builds this package, then the applied site in `apps/site` against its `dist/`: docgen, lint and the published colour scanner at zero, a typecheck and the static Next.js export | 90s | 15m |
 | `samples` | calls `samples.yml`: packs this package, installs the tarball into `apps/samples`, then its lint, colour scanner at zero, typecheck, harness tests and static export; the compendium after them is evidence | ~180s | 25m |
 | `evidence` | nothing — writes the run's evidence manifest from what `unit`, `package` and `visual` uploaded; not in `verify`'s `needs` (see [`evidence-pipeline.md`](./evidence-pipeline.md#evidence-per-commit)) | 10s | 5m |
-| `verify` | nothing — fails unless the six above succeeded | 10s | 5m |
+| `verify` | nothing — fails unless the six checks above succeeded, or `queue` skipped them | 10s | 5m |
 
 **Check names are lowercase, snake_case, and at most two words**, taken from the
 shared lexicon in `shared-utilities` (`ci`, `build`, `test`, `lint`, `visual`,
@@ -105,16 +106,16 @@ measurements rather than a guess:
 - **The a11y suite's narrow viewport is scoped on pull requests.** `mobile` scans
   only components with a narrow-viewport case in `visual.spec.ts` (58 scans, not
   233). `regression.yml` scans the rest (`A11Y_NARROW=rest`, one runner) once the PR is
-  labelled `ready-to-merge`, and every push to `main` runs the full matrix (`all`), so the
+  labelled `ready-to-merge`, and every merge-queue commit runs the full matrix (`all`), so the
   claim that the rest agree with desktop is checked rather than trusted. The gate used to
   run the whole of `ci.yml` a second time for those scans. The evidence and the rule are in `scannedIn`, `tests/a11y.spec.ts`.
 - **`visual` reuses a verdict its inputs already earned.** Its first step hashes
   every tracked file that can reach the job's result (`scripts/render-inputs.mjs`,
   default-deny; `--list` prints what it leaves out) and, on a pull request,
   looks that hash up as a cache key. A hit skips everything after checkout, which is
-  the whole ~5 minutes, on every shard; a pass of every shard records one. `main` never looks up and always
-  records, so it is both the source most PRs hit and the run where a wrong
-  exclusion would show. `record` saves from the same image `visual` looks up in,
+  the whole ~5 minutes, on every shard; a pass of every shard records one. The merge queue never looks
+  up, so it is the run where a wrong exclusion would show, and `main` always records, so it is
+  the source most PRs hit. `record` saves from the same image `visual` looks up in,
   because a cache is matched on its compression as well as its key and the bare
   runner's differs; `check:governance` holds the two equal. The key is inputs rather than `storybook-static/` because
   the build is not reproducible: `react-docgen-typescript` reorders props between
@@ -127,6 +128,14 @@ measurements rather than a guess:
   every story and component, not only the asserted closures.
   A reused run is visible: the job's summary opens with *Visual verdict reused*
   and names the key, and every step after the lookup reports skipped.
+- **`main` does not repeat the queue.** The merge queue tests the squash commit and `main`
+  fast-forwards to it, so the push run used to repeat every check on the same sha: about thirty
+  runner-minutes a merge. `queue` looks for a `merge_group` run of that sha whose `ci` job succeeded.
+  When there is one, `unit`, `site`, `samples` and the suites in `visual` are skipped, and `ci`
+  accepts those skips and no others. What only `main` can do still runs: `gates` (its ESLint cache),
+  `visual`'s Storybook build and evidence render, `record`, `package` and `evidence`. Pull requests
+  can read a cache saved on `main` and not one saved on a queue ref. With no such run, or no
+  answer, everything runs. `check:governance` holds this to its shape.
 - **The walkthrough reuses a report the same way.** Same hash, keyed
   `walkthrough-report-*`: on `main`, or a pull request labelled `walkthrough`, whose inputs already
   rendered one, the report (~22 MB) is restored from cache instead of re-captured.
@@ -199,15 +208,15 @@ a **selection miss**. Enforcement — running only the selected stories on a pul
 request — is justified when all of these hold:
 
 - **at least 50 pull-request runs** with a partial selection, and **zero misses**
-  across them and across every `main` run in the same period;
+  across them and across every merge-queue run in the same period;
 - every miss ever recorded has a rule or graph fix and a test in
   `story-selection.test.mjs` that pins it;
 - the runner image is compared with the one `main` last verified (the key
   `visual` already records) and a change selects everything — today it is only
   reported.
 
-Even then **`main` keeps running everything**: it is what checks the graph, and a red
-`main` holds the release train (rule 5), so a miss cannot reach production.
+Even then **the merge queue keeps running everything**: it is what checks the graph, and a red
+queue run never reaches `main`, so a miss cannot reach production.
 
 Not done, and the next lever if the story count doubles again: sharding the
 walkthrough across runners with `--shard` and `merge-reports`. Worth roughly
@@ -222,7 +231,7 @@ it is part of the required `ci` check, and a required check that never runs leav
 The samples are documentation; a change anywhere in the package can break them, so they build on
 every change. One job, `build`, in the pinned image: lint, the colour scanner at zero, a typecheck,
 the harness tests and the static export fail it as any check would; the samples compendium after them
-is evidence, uploaded from `main` as `evidence-samples-compendium-<sha>`, and fails nothing. A pull
+is evidence, uploaded from the merge queue as `evidence-samples-compendium-<sha>`, and fails nothing. A pull
 request does not render it: `pr-evidence.yml`'s `samples` job compares these pages with the merge
 base's instead, when the PR is labelled `ready-to-merge` or on `/evidence`
 (`evidence-samples-review-<sha>`). `samples.yml` can also be dispatched on its
