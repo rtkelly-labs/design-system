@@ -868,7 +868,8 @@ for (const job of jobsOf('.github/workflows/ci.yml')) {
  * below may skip on the answer, and `ci` accepts a skip from no other job.
  */
 {
-  const REUSERS = ['unit', 'site', 'samples', 'visual', 'evidence', 'verify'];
+  // `package` skips one step on it, the report generator, and never the job.
+  const REUSERS = ['unit', 'package', 'site', 'samples', 'visual', 'evidence', 'verify'];
   const jobs = jobsOf('.github/workflows/ci.yml').map((job) => ({
     id: job.id,
     body: job.body.map(({ text }) => text).join('\n'),
