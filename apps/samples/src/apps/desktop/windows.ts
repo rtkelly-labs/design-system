@@ -41,8 +41,10 @@ export const MIN_WIDTH = 360;
 export const MIN_HEIGHT = 240;
 const SIZE = { width: 840, height: 560 };
 const GAP = 12;
-/** How much of a window stays on the desktop, so there is always a title bar to take hold of. */
-export const REACH = { x: 96, y: 40 };
+/** How much of a window stays on the desktop: on the left its buttons, and enough of its title to take hold of. */
+export const REACH = { x: 160, y: 40 };
+/** The lowest a tile is worth being: a title bar, and as much again of the page. */
+const TILE_HEIGHT = 2 * REACH.y;
 
 const topOf = (windows: readonly DesktopWindow[]) => Math.max(0, ...windows.map((w) => w.z));
 
@@ -85,8 +87,11 @@ export function reduceWindows(windows: readonly DesktopWindow[], action: WindowA
 function tile(windows: readonly DesktopWindow[], area: Area): readonly DesktopWindow[] {
   const shown = windows.filter((w) => !w.minimised);
   if (shown.length === 0) return windows;
-  const columns = Math.ceil(Math.sqrt(shown.length));
-  const rows = Math.ceil(shown.length / columns);
+  const square = Math.ceil(shown.length / Math.ceil(Math.sqrt(shown.length)));
+  const rows = Math.min(square, Math.floor((area.height - GAP) / (TILE_HEIGHT + GAP)));
+  const columns = Math.ceil(shown.length / rows);
+  // Too many for a desktop this small: they are left as they are.
+  if (rows < 1 || (area.width - GAP) / columns - GAP < REACH.x) return windows;
   const height = (area.height - GAP * (rows + 1)) / rows;
   return windows.map((w) => {
     const at = shown.indexOf(w);
