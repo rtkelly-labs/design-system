@@ -112,7 +112,7 @@ measurements rather than a guess:
   check is on `main`'s head, and the release train deploys nothing from that commit. Fix the component
   and add its row to `MOBILE_CASES`, which puts it in the required check. The evidence and the rule are in `scannedIn`, `tests/a11y.spec.ts`.
 - **A daily run needs something new to look at.** `scripts/since-last-run.mjs` skips it when `main` has not
-  moved since the workflow last passed, or has had no commit for a month. A failed run is tried again the next day.
+  moved since the workflow last passed, or has had no commit for a month. A failed run is tried again the next day, and after a quiet month it stays red without being tried.
 - **`visual` reuses a verdict its inputs already earned.** Its first step hashes
   every tracked file that can reach the job's result (`scripts/render-inputs.mjs`,
   default-deny; `--list` prints what it leaves out) and, on a pull request,
