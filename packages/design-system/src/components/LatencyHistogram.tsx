@@ -42,6 +42,8 @@ export const LATENCY_HISTOGRAM_VARIANTS = {
 
 /** How many rows of labels each layout's top margin has room for. */
 const LABEL_ROWS = 3;
+/** The least height the bars are drawn in, in pixels. */
+const MIN_PLOT = 10;
 
 /** The CDF overlay: a step-free line through each bucket's upper edge at its running share. */
 function cumulativePath(buckets: readonly LatencyBucket[], total: number, x: (value: number) => number, innerHeight: number): string {
@@ -177,8 +179,11 @@ export const LatencyHistogram = forwardRef<HTMLDivElement, LatencyHistogramProps
   // Every label has a row of its own above the plot, so it is clear of the bars whatever the data is.
   const drawnMarkers = markerStyle === 'none' ? [] : markers;
   const labelRows = drawnMarkers.length + (sloShown ? 1 : 0);
-  const extraTop = Math.max(0, labelRows - LABEL_ROWS) * layout.line;
-  const height = heightProp ?? layout.height + extraTop;
+  const wantedTop = Math.max(0, labelRows - LABEL_ROWS) * layout.line;
+  const height = heightProp ?? layout.height + wantedTop;
+  // A `height` too small for every row keeps the axis inside the chart, and the rows close up instead.
+  const extraTop = Math.max(0, Math.min(wantedTop, height - layout.margin.top - layout.margin.bottom - MIN_PLOT));
+  const rowStep = extraTop < wantedTop ? (layout.margin.top + extraTop - 4) / labelRows : layout.line;
   const MARGIN = useMemo(
     () => ({ ...layout.margin, top: layout.margin.top + extraTop, right: layout.margin.right + (cumulative ? 34 : 0) }),
     [cumulative, layout, extraTop],
@@ -197,7 +202,7 @@ export const LatencyHistogram = forwardRef<HTMLDivElement, LatencyHistogramProps
   const shown = hover ?? (focused ? activeIndex : null);
 
   const innerWidth = Math.max(10, width - MARGIN.left - MARGIN.right);
-  const innerHeight = Math.max(10, height - MARGIN.top - MARGIN.bottom);
+  const innerHeight = Math.max(MIN_PLOT, height - MARGIN.top - MARGIN.bottom);
   const useLog = scale === 'log' && lo > 0;
   const xScale = useMemo(
     () => (useLog ? scaleLog<number>({ domain: [lo, hi], range: [0, innerWidth] }) : scaleLinear<number>({ domain: [lo, hi], range: [0, innerWidth] })),
@@ -269,7 +274,7 @@ export const LatencyHistogram = forwardRef<HTMLDivElement, LatencyHistogramProps
   // inwards, and the rest go lowest value first: so no line runs through another's label.
   labels.sort((a, b) => (a.flip === b.flip ? (a.flip ? b.x - a.x : a.x - b.x) : a.flip ? -1 : 1));
   const flips = (key: number) => labels.some((entry) => entry.key === key && entry.flip);
-  const labelTop = (key: number) => 4 + labels.findIndex((entry) => entry.key === key) * layout.line;
+  const labelTop = (key: number) => 4 + labels.findIndex((entry) => entry.key === key) * rowStep;
   const label = title ?? 'Latency distribution';
 
   return (

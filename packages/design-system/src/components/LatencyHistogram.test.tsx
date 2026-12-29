@@ -72,6 +72,16 @@ describe('LatencyHistogram', () => {
     });
   });
 
+  it('keeps the axis inside a small height, with every label above the bars', () => {
+    const { container } = render(<LatencyHistogram samples={samples} slo={{ value: 20 }} height={90} />);
+    const top = Number(/,(\d+)/.exec(container.querySelector('[role="row"]')!.getAttribute('transform')!)![1]);
+    // The plot is at least 10px, and the axis labels sit 18px under it.
+    expect(top + 10 + 18).toBeLessThanOrEqual(90);
+    const tops = [...container.querySelectorAll('[data-part="percentile"] text, [data-part="slo"] text')].map((text) => Number(text.getAttribute('y')));
+    expect(new Set(tops).size).toBe(4);
+    expect(Math.max(...tops)).toBeLessThan(top);
+  });
+
   it('keeps a long label inside the left edge of the chart', () => {
     const label = 'The objective agreed with the payments team, and measured at the edge of the network';
     const { container } = render(
