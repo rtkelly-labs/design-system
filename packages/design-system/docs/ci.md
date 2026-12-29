@@ -157,7 +157,7 @@ measurements rather than a guess:
   (`gh run list --event merge_group`), not on the pull request. Fix it, push, and it queues again.
   To run everything beforehand, dispatch the workflow on the branch: `gh workflow run ci.yml --ref <branch>`.
 - **The walkthrough reuses a report the same way.** Same hash, keyed
-  `walkthrough-report-*`: on `main`, or a pull request labelled `walkthrough`, whose inputs already
+  `walkthrough-report-*`: the daily run on `main`, or a pull request labelled `walkthrough`, whose inputs already
   rendered one, the report (~22 MB) is restored from cache instead of re-captured.
   On `main` that restored set is not uploaded again: the evidence manifest points
   at the main commit that rendered it.
@@ -262,10 +262,9 @@ it changes the report package or `DESIGN.md`, which the manifesto is printed fro
 `pnpm walkthrough` captures every Storybook story on **every level**
 (derived from `THEME_LEVELS`, so a new rung widens the matrix automatically)
 and publishes Playwright's own HTML report to
-`walkthrough-report/`. CI attaches it as `evidence-walkthrough-<sha>`: the full
-render set for every `main` commit (or a pointer to the main commit whose set it
-restored, when nothing a story renders changed), and on a pull request labelled
-`walkthrough` only the captures its merge base lacks — unpack the base's set (the manifest's
+`walkthrough-report/`. CI attaches it as `evidence-walkthrough-<sha>`: once a day the full
+render set of `main`'s newest commit (or a pointer to the last set, when nothing a story
+renders changed), and on a pull request labelled `walkthrough` only the captures main's last set lacks — unpack that set (the manifest's
 `complementOf`) first, then the PR's artifact into the same folder on top, so the
 PR's `index.html` is the one you open. The [evidence manifest](./evidence-pipeline.md#evidence-per-commit) says which.
 
