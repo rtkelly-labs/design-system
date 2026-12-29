@@ -179,12 +179,12 @@ export function AsciiFrameTick({ className, ...props }: React.ComponentProps<'sp
   return <span data-slot="ascii-frame-tick" className={cn('min-w-0 flex-1 overflow-hidden text-center', className)} {...props} />;
 }
 
-/** ASCII arrow used by flow diagrams. */
+/** An arrow between two nodes of a flow: a line that takes the room there is, and its head. */
 export function AsciiFrameArrow({ accent = false, stretch = false, className }: { accent?: boolean; stretch?: boolean; className?: string }) {
   return (
-    <span data-slot="ascii-frame-arrow" aria-hidden="true" className={cn('flex min-w-6 items-center text-content-muted', stretch && 'flex-1', className)}>
-      <span className={cn('w-full border-t border-dashed border-current', accent && 'text-accent-primary')} />
-      <span className={cn('-ml-1', accent ? 'text-accent-primary' : 'text-content-muted')}>▶</span>
+    <span data-slot="ascii-frame-arrow" aria-hidden="true" className={cn('flex min-w-8 items-center', accent ? 'text-accent-primary' : 'text-content-muted', stretch && 'flex-1', className)}>
+      <span className="flex-1 border-t border-current" />
+      <svg viewBox="0 0 8 6" className="h-1.5 w-2 shrink-0 fill-current"><path d="M0 0 8 3 0 6z" /></svg>
     </span>
   );
 }
