@@ -292,7 +292,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
                       onTakes={(to) => setTakes((all) => ({ ...all, [w.id]: to }))}
                       onSaid={(said) => notify({ ...said, type: 'add', app: w.id, at: CLOCK })}
                       onOpen={open}
-                      onRefused={(before) => setTrail(refuse(before, w.id))}
+                      onRefused={({ item, before }) => setTrail((now) => refuse(now, before, { app: w.id, item }))}
                       onPlace={(place, answer) => setTrail((now) => (answer ? name(now, place) : visit(now, place)))}
                     />
                   </Window>
@@ -389,7 +389,7 @@ interface AppProps {
   onTakes: (to: Takes | null) => void;
   onSaid: (said: Extract<FromApp, { type: 'notify' }>) => void;
   onOpen: (id: string, item?: string) => void;
-  onRefused: (before: Trail) => void;
+  onRefused: (asked: Asked) => void;
   /** What the app has gone to, and whether that is only what it was asked for. */
   onPlace: (place: Place, answer: boolean) => void;
 }
@@ -400,8 +400,8 @@ function App({ app, asked, onCopied, onFiles, onTakes, onSaid, onOpen, onRefused
   const started = useRef(false);
   const { level } = useTheme();
   const [weight] = useWeight();
-  // The last thing asked for that the app has yet to answer. Its answer is not somewhere new.
-  const awaited = useRef<Asked>(undefined);
+  // What the app has yet to answer, oldest first. An answer is not somewhere new.
+  const awaited = useRef<Asked[]>([]);
   // Kept from the first render: a new `src` would load the app again and lose what is in it.
   const [src] = useState(() => {
     const { theme, weight: drawn } = document.documentElement.dataset;
@@ -413,7 +413,7 @@ function App({ app, asked, onCopied, onFiles, onTakes, onSaid, onOpen, onRefused
   const tell = useEffectEvent((message: FromDesktop) => post(frame.current!.contentWindow!, new URL(src).origin, message));
   const ask = useEffectEvent(() => {
     if (!asked) return;
-    awaited.current = asked;
+    awaited.current.push(asked);
     tell({ type: 'item', item: asked.item });
   });
   const hear = useEffectEvent((message: FromApp) => {
@@ -422,6 +422,7 @@ function App({ app, asked, onCopied, onFiles, onTakes, onSaid, onOpen, onRefused
         // Every time, because an app that is loaded again is a new page.
         started.current = true;
         onTakes(null);
+        awaited.current = [];
         tell({ type: 'apps', hrefs: APPS.map(addressOf) });
         tell({ type: 'look', theme: level, weight });
         return ask();
@@ -434,18 +435,18 @@ function App({ app, asked, onCopied, onFiles, onTakes, onSaid, onOpen, onRefused
       case 'files':
         return onFiles(message.files);
       case 'refused': {
-        const last = awaited.current;
-        if (last?.item !== message.item) return;
-        awaited.current = undefined;
-        return onRefused(last.before);
+        const question = awaited.current.find((one) => one.item === message.item);
+        return question && onRefused(question);
       }
       case 'done':
-        if (awaited.current?.item === message.item) awaited.current = undefined;
+        // It answers in the order it was asked.
+        awaited.current.splice(0, awaited.current.findIndex((one) => one.item === message.item) + 1);
         return;
       case 'at': {
         const { item, title } = message;
-        const answer = awaited.current?.item === item;
-        awaited.current = undefined;
+        const answer = awaited.current.some((one) => one.item === item);
+        // Gone to by hand, so an answer still to come takes the app somewhere new again.
+        if (!answer) awaited.current = [];
         return onPlace({ app: app.id, item, title }, answer);
       }
       case 'open': {
