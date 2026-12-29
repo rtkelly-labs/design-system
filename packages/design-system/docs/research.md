@@ -133,6 +133,39 @@ untracked — `check:deps` gates that every dependency is *justified*, not that 
 
 ---
 
+## 6. How other systems write rules for putting parts together
+
+Read before writing the composition rules in [`DESIGN.md`](../../../DESIGN.md) §6 and §10, to see which ones
+others needed, how far each goes, and what holds it.
+
+| Our rule | Who else says it | Where we differ |
+|---|---|---|
+| An inner `Stack` is tighter | **[Braid](https://seek-oss.github.io/braid-design-system/foundations/layout)** gives spacing to its layout components alone, and its example of a card nests a `small` stack in a `large` one. **[Carbon](https://carbondesignsystem.com/elements/spacing/overview/)** says nearness reads as relation, and an equal pattern as equal weight | Both describe it. Neither says that a default can undo it, and ours did: two nested stacks have one gap |
+| One frame deep | **[Carbon](https://carbondesignsystem.com/elements/spacing/overview/)** notes that space makes sections without lines. **[Polaris](https://polaris-react.shopify.com/design/layout/spacial-organization)** says the opposite: it groups inset surfaces inside a card, with a smaller radius for each level | Polaris tells the levels apart by ground and radius. Our frames are a line and have no radius, so a second one says nothing the first did not |
+| A field on a line is given a width | **[GOV.UK](https://design-system.service.gov.uk/components/text-input/)**: a text input fills its container by default, and is sized to its answer where that has a known length | The same rule, with the reason it matters more on a shared line |
+| A figure is given its width | **[MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/container-type)**: a size container takes its width from context, and collapses where there is none | A fact about CSS. We name the two components it applies to |
+| Columns fit what they are in | **[Braid](https://seek-oss.github.io/braid-design-system/components/Tiles)** and **[Polaris](https://polaris-react.shopify.com/components/layout-and-structure/inline-grid)** both set columns by the window's breakpoint | We ask the container, because the same grid is drawn in a page, a pane and a drawer |
+| A line that holds words may wrap | **[Braid](https://seek-oss.github.io/braid-design-system/components/Inline)** defines `Inline` as content that may wrap | We allow turning it off, and say for what |
+| A button is about twenty characters | **[Carbon](https://carbondesignsystem.com/components/button/usage/)** asks for a verb and a noun, and lets a compact or translated screen shorten it | We give a number, because our button's height is fixed |
+
+A change of state that moves its neighbours is measured the way
+**[web.dev](https://web.dev/articles/cls)** defines a layout shift, with one difference. It forgives a
+shift within 500ms of an input. A design system cannot: the status that turns a card strong comes from a
+server, not from a click.
+
+**On the shape.** The rules that travel are one sentence with the reason beside it, and name the component.
+**[Primer](https://github.com/primer/eslint-plugin-primer-react/blob/main/docs/rules/direct-slot-children.md)**
+goes one step further and lints a composition rule, only on components imported from its own package.
+
+**What it means here.** Each rule was tried before it was written: random screens that broke it were
+measured, repaired in that one respect and measured again. The seven that went in removed between 82% and
+100% of the defect they name. Rules that did less, such as "what changes width goes last", stayed out.
+
+**Status:** acted on, in `DESIGN.md` §6 and §10. There is no `Grid` primitive to make the columns rule true
+by default, and no smaller default gap for a nested `Stack`. Either would let its rule go.
+
+---
+
 ## What we do that the canon does not describe
 
 Recorded because it is the part most likely to be argued with, and the reasoning should be findable.
