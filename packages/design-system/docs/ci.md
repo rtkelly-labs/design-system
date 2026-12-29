@@ -222,8 +222,10 @@ it is part of the required `ci` check, and a required check that never runs leav
 The samples are documentation; a change anywhere in the package can break them, so they build on
 every change. One job, `build`, in the pinned image: lint, the colour scanner at zero, a typecheck,
 the harness tests and the static export fail it as any check would; the samples compendium after them
-is evidence (the summary edition on a pull request, both on `main`), uploaded as
-`evidence-samples-compendium-<sha>`, and fails nothing. `samples.yml` can also be dispatched on its
+is evidence, uploaded from `main` as `evidence-samples-compendium-<sha>`, and fails nothing. A pull
+request does not render it: `pr-evidence.yml`'s `samples` job compares these pages with the merge
+base's instead, when the PR is labelled `ready-to-merge` or on `/evidence`
+(`evidence-samples-review-<sha>`). `samples.yml` can also be dispatched on its
 own with a design-system ref and a `compare` ref. `samples-parity.yml` checks weekly that the latest
 release, built from git, packs byte for byte to the registry's tarball.
 
