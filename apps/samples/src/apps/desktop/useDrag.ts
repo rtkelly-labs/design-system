@@ -22,16 +22,17 @@ const THRESHOLD = 4;
  * otherwise take the events for its own page.
  */
 export function useDrag({ onStart, onMove, onEnd, onCancel }: Drag) {
-  const from = useRef<{ x: number; y: number; dragging: boolean } | null>(null);
+  // One pointer's at a time: a second finger neither moves it nor ends it.
+  const from = useRef<{ id: number; x: number; y: number; dragging: boolean } | null>(null);
   return {
     onPointerDown: (event: PointerEvent<HTMLElement>) => {
-      if (event.button !== 0) return;
+      if (event.button !== 0 || (from.current && event.currentTarget.hasPointerCapture(from.current.id))) return;
       event.currentTarget.setPointerCapture(event.pointerId);
-      from.current = { x: event.clientX, y: event.clientY, dragging: false };
+      from.current = { id: event.pointerId, x: event.clientX, y: event.clientY, dragging: false };
     },
     onPointerMove: (event: PointerEvent<HTMLElement>) => {
       const start = from.current;
-      if (!start) return;
+      if (start?.id !== event.pointerId) return;
       const dx = event.clientX - start.x;
       const dy = event.clientY - start.y;
       if (!start.dragging) {
@@ -42,11 +43,13 @@ export function useDrag({ onStart, onMove, onEnd, onCancel }: Drag) {
       onMove(dx, dy, event);
     },
     onPointerUp: (event: PointerEvent<HTMLElement>) => {
-      const dragged = from.current?.dragging;
+      const start = from.current;
+      if (start?.id !== event.pointerId) return;
       from.current = null;
-      if (dragged) onEnd?.(event);
+      if (start.dragging) onEnd?.(event);
     },
-    onPointerCancel: () => {
+    onPointerCancel: (event: PointerEvent<HTMLElement>) => {
+      if (from.current?.id !== event.pointerId) return;
       from.current = null;
       onCancel?.();
     },

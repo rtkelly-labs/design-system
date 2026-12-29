@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createElement } from 'react';
+import type { PointerEvent } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { useDrag } from '../src/apps/desktop/useDrag.ts';
 import { frontWindow, keepReachable, openAll, readOpen, reduceWindows, snapAt, spreadOut, writeOpen } from '../src/apps/desktop/windows.ts';
 import { NOWHERE, lastIn, leave, name, recent, refuse, step, visit } from '../src/apps/desktop/trail.ts';
 import { readFromApp, readFromDesktop } from '../src/samples/bridge.ts';
@@ -49,8 +53,8 @@ test('tiles stay on the desktop, do not overlap, and leave a minimised window al
 
 test('a window cannot be put where its title bar is out of reach', () => {
   const size = { width: 400, height: 300 };
-  assert.deepEqual(keepReachable({ x: -900, y: -50, ...size }, area), { x: -304, y: 0, ...size });
-  assert.deepEqual(keepReachable({ x: 5000, y: 5000, ...size }, area), { x: 1104, y: 760, ...size });
+  assert.deepEqual(keepReachable({ x: -900, y: -50, ...size }, area), { x: -240, y: 0, ...size });
+  assert.deepEqual(keepReachable({ x: 5000, y: 5000, ...size }, area), { x: 1040, y: 760, ...size });
 });
 
 test('a window snaps to the edge it is let go at', () => {
@@ -85,8 +89,8 @@ test('a link brings back what was open, where it was and how it was shown', () =
 test('a link with a place that makes no sense opens the window anyway', () => {
   const [opened] = openAll(['a']);
   for (const link of ['a_', 'a_1_2', 'a_x_y_z_w', 'a_1e9_0_1_1', 'a_NaN_0_0_0']) assert.deepEqual(readOpen(link, ['a']), [opened], link);
-  assert.deepEqual(readOpen('a_0_-50_1_1', ['a'])![0]!.rect, { x: 0, y: 0, width: 96, height: 40 });
-  assert.deepEqual(readOpen('a_-99999_24_840_560', ['a'])![0]!.rect, { x: -744, y: 24, width: 840, height: 560 });
+  assert.deepEqual(readOpen('a_0_-50_1_1', ['a'])![0]!.rect, { x: 0, y: 0, width: 160, height: 40 });
+  assert.deepEqual(readOpen('a_-99999_24_840_560', ['a'])![0]!.rect, { x: -680, y: 24, width: 840, height: 560 });
 });
 
 test('a link to many tiles keeps them as small as they were', () => {
@@ -206,4 +210,40 @@ test('the recent things are newest first, once each, without the one that is ope
   let long = NOWHERE;
   for (let i = 0; i < 90; i += 1) long = visit(long, { app: 'inbox', item: String(i) });
   assert.deepEqual([long.places.length, long.at], [50, 49]);
+});
+
+test('on a low desktop, tiles go in fewer rows, and stay as they are when none would do', () => {
+  const windows = openAll(['a', 'b', 'c', 'd', 'e', 'f', 'g']);
+  const low = reduceWindows(windows, { type: 'tile', area: { width: 1400, height: 200 } });
+  assert.deepEqual([...new Set(low.map((w) => w.rect.height))], [82]);
+  assert.equal(new Set(low.map((w) => w.rect.y)).size, 2);
+  assert.equal(reduceWindows(windows, { type: 'tile', area: { width: 1024, height: 150 } }), windows);
+});
+
+test('a drag is one pointer\'s, and a second does not move it or end it', () => {
+  const said: string[] = [];
+  let drag!: ReturnType<typeof useDrag>;
+  renderToStaticMarkup(createElement(() => {
+    drag = useDrag({ onStart: () => said.push('start'), onMove: (dx) => said.push(`move ${dx}`), onEnd: () => said.push('end') });
+    return null;
+  }));
+  const captured = new Set<number>();
+  const currentTarget = { setPointerCapture: (id: number) => captured.add(id), hasPointerCapture: (id: number) => captured.has(id) };
+  const at = (pointerId: number, clientX: number) => ({ button: 0, pointerId, clientX, clientY: 0, currentTarget }) as unknown as PointerEvent<HTMLElement>;
+  drag.onPointerDown(at(1, 200));
+  drag.onPointerMove(at(1, 210));
+  drag.onPointerDown(at(2, 400));
+  drag.onPointerMove(at(2, 450));
+  drag.onPointerUp(at(2, 450));
+  drag.onPointerCancel(at(2, 450));
+  drag.onPointerMove(at(1, 215));
+  drag.onPointerUp(at(1, 215));
+  assert.deepEqual(said, ['start', 'move 10', 'move 15', 'end']);
+  // One that went without a word does not keep the next from starting.
+  said.length = 0;
+  drag.onPointerDown(at(3, 0));
+  captured.clear();
+  drag.onPointerDown(at(4, 100));
+  drag.onPointerMove(at(4, 120));
+  assert.deepEqual(said, ['start', 'move 20']);
 });
