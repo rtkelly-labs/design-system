@@ -143,7 +143,11 @@ export const MANIFEST = {
   },
   storybook: { kind: 'dev', why: 'The docs and review surface, and what both visual suites screenshot.' },
   tsup: { kind: 'dev', why: 'Bundles ESM, CJS and types. Read the TypeScript 7 note in AGENTS.md before changing it.' },
-  typescript: { kind: 'dev', why: 'Type checking and declaration output. Pinned — see AGENTS.md.' },
+  typescript: { kind: 'dev', why: 'Declaration output, and the compiler API that `tsup`, ESLint and the scripts read. Held on 6 — see docs/dependencies.md, "The TypeScript 7 blocker".' },
+  '@typescript/native': {
+    kind: 'dev',
+    why: 'TypeScript 7 (`npm:typescript@7`), for `pnpm typecheck` and nothing else: the same check in about a seventh of the time. Goes away when `typescript` itself moves to 7.',
+  },
   vite: { kind: 'dev', why: 'Underlies the Storybook builder.' },
   vitest: {
     kind: 'dev',

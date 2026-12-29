@@ -334,7 +334,7 @@ jobs:
         # this once per job keeps each step reading exactly as it did when the
         # package was the repository.
         working-directory: packages/design-system
-    # ~95s: tsc and the Vitest suite. The build half is `package` below.
+    # ~80s: the type check and the Vitest suite. The build half is `package` below.
     timeout-minutes: 10
 
     steps:
