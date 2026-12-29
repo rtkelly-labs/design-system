@@ -25,7 +25,7 @@ export default function SelectableTable() {
         keyExtractor={(row) => row.id}
         selectedKeys={selected}
         onSelectionChange={setSelected}
-        isRowSelectable={(row) => (row.status === 'BUILDING' ? 'Still building' : true)}
+        isRowSelectable={(row) => (row.status === 'Building' ? 'Still building' : true)}
         columns={[
           { header: 'ID', accessor: 'id', rowHeader: true, className: 'font-mono' },
           { header: 'Service', accessor: 'service' },

@@ -128,7 +128,7 @@ export function ApiKeys() {
                     <TableRow key={k.id}>
                       <TableCell>
                         <span className="font-bold">{k.name}</span>{' '}
-                        <Badge accent={k.kind === 'secret' ? 'tertiary' : k.kind === 'publishable' ? 'secondary' : 'primary'}>{k.kind}</Badge>
+                        <Badge status accent={k.kind === 'secret' ? 'tertiary' : k.kind === 'publishable' ? 'secondary' : 'primary'}>{k.kind}</Badge>
                       </TableCell>
                       <TableCell>
                         <code className="font-mono text-xs break-all" aria-label={shown ? `${k.name} key value` : `${k.name} key, hidden`}>

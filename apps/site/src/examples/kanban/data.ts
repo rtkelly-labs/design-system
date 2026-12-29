@@ -46,7 +46,7 @@ export const LABELS: Record<LabelId, { text: string; accent: 'primary' | 'second
   perf: { text: 'perf', accent: 'warning' },
 };
 
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export function formatDue(iso: string): string {
   const [, m, d] = iso.split('-').map(Number);

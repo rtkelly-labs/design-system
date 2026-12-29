@@ -22,6 +22,7 @@ import {
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
+  MoreIcon,
   Select,
   Skeleton,
   Table,
@@ -58,11 +59,11 @@ import {
  */
 
 const STATUS_ACCENT: Record<Status, AccentToken> = {
-  BACKLOG: 'quiet',
-  TODO: 'secondary',
-  IN_PROGRESS: 'warning',
-  REVIEW: 'info',
-  DONE: 'success',
+  Backlog: 'quiet',
+  'To do': 'secondary',
+  'In progress': 'warning',
+  Review: 'info',
+  Done: 'success',
 };
 
 const PRIORITY_CLASS: Record<Priority, string> = {
@@ -415,12 +416,12 @@ export default function InboxApp() {
                       onCheckedChange={(on) => setSelected(on ? new Set(rows.map((r) => r.id)) : new Set())}
                     />
                   </TableHead>
-                  <TableHead className="w-10 px-1">PRI</TableHead>
+                  <TableHead className="w-10 px-1">Pri</TableHead>
                   <TableHead className="hidden w-24 md:table-cell">ID</TableHead>
                   <TableHead>Title</TableHead>
                   <TableHead className="hidden w-32 md:table-cell">Status</TableHead>
-                  <TableHead className="hidden w-12 text-center md:table-cell">WHO</TableHead>
-                  <TableHead className="hidden w-12 text-right lg:table-cell">CMT</TableHead>
+                  <TableHead className="hidden w-12 text-center md:table-cell">Who</TableHead>
+                  <TableHead className="hidden w-12 text-right lg:table-cell">Notes</TableHead>
                   <TableHead className="w-28 text-right">Updated</TableHead>
                 </TableRow>
               </TableHeader>
@@ -482,7 +483,7 @@ export default function InboxApp() {
                         </div>
                       </TableCell>
                       <TableCell className="hidden md:table-cell">
-                        <Badge status accent={STATUS_ACCENT[r.status]} className="border px-1.5 py-0 text-[0.65rem]">
+                        <Badge status accent={STATUS_ACCENT[r.status]} className="whitespace-nowrap border px-1.5 py-0 text-[0.65rem]">
                           {r.status}
                         </Badge>
                       </TableCell>
@@ -563,7 +564,7 @@ function IssueDetail({
             {issue.title}
           </h3>
         </div>
-        <Menu trigger={<Button size="icon" aria-label={`Actions for ${issue.id}`}>...</Button>} align="end">
+        <Menu trigger={<Button size="icon" aria-label={`Actions for ${issue.id}`}><MoreIcon /></Button>} align="end">
           {STATUSES.map((s) => (
             <MenuItem key={s} onClick={() => onPatch({ status: s })}>
               Set {s}
