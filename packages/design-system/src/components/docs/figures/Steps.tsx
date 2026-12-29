@@ -29,11 +29,11 @@ export interface StepProps {
   /** One-line title drawn beside the number. */
   title?: string;
   /**
-   * How far the reader is: `done` has a tick, `now` is marked in words, `next` has a dashed box. With
-   * no state on any step, the procedure is plain instructions.
+   * How far the reader is. `now` is marked in words, and the line after it is dashed, so what is left
+   * shows without colour. With no state on any step, the procedure is plain instructions.
    */
   state?: StepState;
-  /** Drawn in the box in place of the number or the tick: an icon, or a short reference such as `A`. */
+  /** Drawn in place of the number or the tick: an icon, or a short reference such as `A`. */
   marker?: ReactNode;
   /** Markdown body for the step. */
   children?: ReactNode;
@@ -43,8 +43,8 @@ export interface StepsProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Accessible name; the enclosing FigureFrame owns the caption. */
   label?: string;
   /**
-   * `quiet` draws thin boxes and a thin line. `strong` draws them at 2px and fills what is done, for a
-   * procedure the page is about. Left out, it follows the nearest `data-weight`, so a strong
+   * `quiet` draws numbers on a thin line. `strong` draws each in a box, with a tick in what is done, for
+   * a procedure the page is about. Left out, it follows the nearest `data-weight`, so a strong
    * `FigureFrame` has strong steps.
    */
   weight?: Weight;
@@ -78,10 +78,10 @@ function stepsOf(children: ReactNode): StepProps[] {
 }
 
 const BOX: Record<StepState | 'plain', string> = {
-  plain: 'border-edge-default strong:border-edge-strong text-content-primary',
-  done: 'border-accent-primary text-accent-primary strong:bg-accent-primary strong:text-content-inverse',
-  now: 'border-accent-primary text-accent-primary',
-  next: 'border-dashed border-edge-default text-content-secondary',
+  plain: 'strong:border-edge-strong text-content-primary',
+  done: 'text-content-primary strong:border-accent-primary strong:bg-accent-primary strong:text-content-inverse',
+  now: 'text-accent-primary strong:border-accent-primary',
+  next: 'text-content-secondary strong:border-dashed strong:border-edge-default',
 };
 
 /** A numbered procedure on one line, with or without progress. */
@@ -95,15 +95,15 @@ export const Steps = React.forwardRef<HTMLDivElement, StepsProps>(function Steps
             const last = index === steps.length - 1;
             return <li className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3" key={`${index}-${title ?? ''}`} aria-current={state === 'now' ? 'step' : undefined}>
               <div aria-hidden="true" className="flex flex-col items-center">
-                <span data-slot="steps-marker" className={cn('flex h-7 min-w-7 shrink-0 items-center justify-center border strong:border-2 px-0.5 font-bold leading-none tabular-nums', BOX[state ?? 'plain'])}>
-                  {marker ?? (state === 'done' ? <CheckIcon /> : index + 1)}
+                <span data-slot="steps-marker" className={cn('flex h-7 min-w-7 shrink-0 items-center justify-center px-0.5 leading-none tabular-nums strong:border-2 strong:font-bold', BOX[state ?? 'plain'])}>
+                  {marker ?? (state === 'done' ? <><span className="strong:hidden">{index + 1}</span><CheckIcon className="quiet:hidden" /></> : index + 1)}
                 </span>
-                {last ? null : <span className={cn('flex-1 border-l strong:border-l-2', state === 'done' ? 'border-accent-primary' : 'border-edge-default', state === 'now' && 'border-dashed')} />}
+                {last ? null : <span className={cn('flex-1 border-l border-edge-default quiet:my-1 strong:border-l-2', state === 'done' && 'strong:border-accent-primary', (state === 'now' || state === 'next') && 'border-dashed')} />}
               </div>
               <div className={cn('flex min-w-0 flex-col gap-1', !last && 'pb-5')}>
-                <p className="flex min-h-7 items-center gap-2 text-pretty font-bold text-content-primary">
+                <p className="flex min-h-7 items-center gap-2 text-pretty text-content-primary strong:font-bold">
                   {title}
-                  {state === 'now' ? <span className="text-accent-primary">{words.now}</span> : state ? <span className="sr-only">({words[state]})</span> : null}
+                  {state === 'now' ? <span className="font-bold text-accent-primary">{words.now}</span> : state ? <span className="sr-only">({words[state]})</span> : null}
                 </p>
                 {body ? <AsciiFrameProse className="text-content-secondary">{body}</AsciiFrameProse> : null}
               </div>

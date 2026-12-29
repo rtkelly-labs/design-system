@@ -26,7 +26,7 @@ in [`docs/adr/`](./docs/adr/).
 - New: `MoreIcon` for a menu of actions and `DragIcon` for a handle, in place of typed `...` and `::`.
 - New: `drawIcon` draws an icon Material does not have, and `iconProblems` says what in it does not match ([`DESIGN.md` §6](../../DESIGN.md)).
 
-**A figure is quiet or strong**, like a card. `FigureFrame`, `DrawingSheet`, `IndexedSection` and `Steps` take `weight`; quiet is thin lines, strong is 2px. The dashed frame with a mark at each corner is gone. What to do:
+**A figure is quiet or strong**, like a card. `FigureFrame`, `DrawingSheet`, `IndexedSection` and `Steps` take `weight`; quiet is a thin box with the title inside it, and numbered steps; strong is 2px, with the title in a bar, and a tick in each step that is done. The dashed frame with a mark at each corner is gone. What to do:
 - Remove `corner` from `FigureFrame` and `surface` from `IndexedSection`. The type `FigureSurface` is gone.
 - For the heavier drawing you had in `DrawingSheet` and `IndexedSection`, pass `weight="strong"`, on the sheet if you have one.
 - A quiet figure inside something framed is a line, not a box. If your own container has a frame, put `data-framed` on it. To choose, pass `form="box"` or `form="line"`.

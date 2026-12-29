@@ -29,12 +29,20 @@ describe('FigureFrame', () => {
     expect(frame.className).not.toContain('border-dashed');
   });
 
-  it('is a box round several parts and a line over one, unless form says otherwise', () => {
+  it('is a box, unless form says otherwise', () => {
     const root = (node: ReactElement) => render(node).container.querySelector('[data-slot="figure-frame"]')!.className.split(' ');
     expect(root(<FigureFrame><p>a</p><p>b</p></FigureFrame>)).toContain('border');
-    expect(root(<FigureFrame><p>a</p></FigureFrame>)).toContain('border-t');
+    expect(root(<FigureFrame><p>a</p></FigureFrame>)).toContain('border');
     expect(root(<FigureFrame form="line"><p>a</p><p>b</p></FigureFrame>)).toContain('border-t');
     expect(root(<FigureFrame form="box"><p>a</p></FigureFrame>)).toContain('border');
+  });
+
+  it('has the title inside the box when quiet, and in a bar when strong', () => {
+    const { container } = render(<FigureFrame title="Usage"><p>a</p></FigureFrame>);
+    const title = container.querySelector('figcaption')!.className.split(' ');
+    expect(title).toContain('quiet:pt-5');
+    expect(title).toContain('strong:border-b-2');
+    expect(title.filter((name) => name.startsWith('border-b'))).toEqual([]);
   });
 
   it('declares a weight only when it is given one, so that it follows what it is in', () => {

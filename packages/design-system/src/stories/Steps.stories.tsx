@@ -25,8 +25,8 @@ export const SketchTheme: Story = { render: () => <FigureFrame title="Sketch"><S
 /** With no `state` on any step, the procedure is plain instructions. */
 export const Instructions: Story = { render: () => <Steps label="Install"><Step title="Copy">Copy the source into your repository.</Step><Step title="Register">Export it from the MDX component map.</Step><Step title="Document">Add a tested Storybook example.</Step></Steps> };
 
-/** `weight="strong"` for the procedure a page is about: 2px lines, and what is done is filled. */
-export const Strong: Story = { render: () => <Steps label="Install" weight="strong"><Step title="Copy" state="done">Copy the source into your repository.</Step><Step title="Register" state="now">Export it from the MDX component map.</Step><Step title="Document" state="next">Add a tested Storybook example.</Step></Steps> };
+/** `weight="strong"` on the figure, for the procedure a page is about: each step in a box, and a tick in what is done. */
+export const Strong: Story = { render: () => <FigureFrame title="Install" weight="strong"><Steps><Step title="Copy" state="done">Copy the source into your repository.</Step><Step title="Register" state="now">Export it from the MDX component map.</Step><Step title="Document" state="next">Add a tested Storybook example.</Step></Steps></FigureFrame> };
 
 /** A step can have its own `marker`, an icon or a short reference, and `stateLabels` changes the words. */
 export const CustomMarkers: Story = { render: () => <Steps label="Release" stateLabels={{ now: 'You are here' }}><Step title="Prepare" marker="A" state="done">Write the changelog.</Step><Step title="Check" marker="B" state="now">Run the full checks.</Step><Step title="Approve" marker={<HandIcon />} state="next">Waits for a person.</Step></Steps> };

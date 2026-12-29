@@ -26,9 +26,18 @@ describe('Steps', () => {
 
   it('says each state in words as well as drawing it', () => {
     const { container } = render(<Steps><ol><li>Copy</li><li><strong>Register</strong></li><li><em>Document</em></li></ol></Steps>);
-    expect(markers(container)).toEqual(['', '2', '3']);
+    expect(markers(container)).toEqual(['1', '2', '3']);
     expect(container.querySelector('[aria-current="step"]')?.textContent).toContain('Register');
     for (const word of ['(Done)', 'Now', '(Next)']) expect(screen.getByText(word)).toBeTruthy();
+  });
+
+  it('has a tick for a done step only when strong, and a dashed line to what is left at either weight', () => {
+    const { container } = render(<Steps><Step title="Copy" state="done" /><Step title="Register" state="now" /><Step title="Document" state="next" /></Steps>);
+    const [done, now] = container.querySelectorAll('[data-slot="steps-marker"]');
+    expect(done!.querySelector('svg')?.classList.contains('quiet:hidden')).toBe(true);
+    expect(done!.querySelector('span')?.className).toBe('strong:hidden');
+    expect(done!.nextElementSibling?.classList.contains('border-dashed')).toBe(false);
+    expect(now!.nextElementSibling?.classList.contains('border-dashed')).toBe(true);
   });
 
   it('takes its own markers, words and weight', () => {
