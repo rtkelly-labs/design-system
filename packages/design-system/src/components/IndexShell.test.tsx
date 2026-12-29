@@ -55,6 +55,66 @@ const slot = (name: string) => document.querySelector(`[data-slot="${name}"]`) a
 const entry = (label: string) =>
   [...document.querySelectorAll<HTMLElement>('[data-slot="index-shell-item"]')].find((el) => el.textContent?.startsWith(label));
 
+/** Gives the element that scrolls a window shorter than its content, and puts each group's heading at a height in it. */
+function cutAt(scroller: HTMLElement, { window: room, content, headings }: { window: number; content: number; headings: readonly number[] }) {
+  Object.defineProperties(scroller, {
+    clientHeight: { configurable: true, value: room },
+    scrollHeight: { configurable: true, value: content },
+  });
+  scroller.getBoundingClientRect = () => new DOMRect(0, 0, 300, room);
+  scroller.querySelectorAll<HTMLElement>('[data-slot="index-shell-group"]').forEach((one, i) => {
+    one.getBoundingClientRect = () => new DOMRect(0, headings[i]! - scroller.scrollTop, 100, 20);
+  });
+  fireEvent.scroll(scroller);
+}
+
+describe('an index longer than its window', () => {
+  const more = () => slot('index-shell-more');
+
+  it('says there is more, and names the groups that are out of view', () => {
+    renderShell({ defaultOpen: true });
+    expect(more()).toBeNull();
+    cutAt(slot('index-shell-nav'), { window: 200, content: 400, headings: [30, 230] });
+    expect(more().getAttribute('aria-label')).toBe('More below: Machine');
+    expect(more().textContent).toBe('Machine');
+  });
+
+  it('says only that there is more when the last group is the one that is cut', () => {
+    renderShell({ defaultOpen: true });
+    cutAt(slot('index-shell-nav'), { window: 200, content: 400, headings: [30, 90] });
+    expect(more().getAttribute('aria-label')).toBe('More below');
+  });
+
+  it('is gone at the end, with only the padding out of view', () => {
+    renderShell({ defaultOpen: true });
+    const nav = slot('index-shell-nav');
+    cutAt(nav, { window: 200, content: 400, headings: [30, 230] });
+    nav.scrollTop = 180;
+    fireEvent.scroll(nav);
+    expect(more()).toBeNull();
+  });
+
+  it('moves on when it is pressed, and is not on the way of the Tab key', () => {
+    renderShell({ defaultOpen: true });
+    const nav = slot('index-shell-nav');
+    nav.scrollBy = vi.fn();
+    cutAt(nav, { window: 200, content: 400, headings: [30, 230] });
+    expect(more().tabIndex).toBe(-1);
+    fireEvent.click(more());
+    expect(nav.scrollBy).toHaveBeenCalledWith({ top: 160 });
+  });
+
+  it('follows a section as well', () => {
+    renderShell({
+      defaultOpen: true,
+      activeId: 'one',
+      groups: [{ label: 'Work', items: [{ id: 'queue', label: 'Queue', items: [{ id: 'one', label: 'One', href: '/one' }] }] }],
+    });
+    cutAt(slot('index-shell-landing'), { window: 200, content: 400, headings: [] });
+    expect(more().getAttribute('aria-label')).toBe('More below');
+  });
+});
+
 describe('IndexShell', () => {
   it('names the corner for the index and the page being shown', () => {
     renderShell();

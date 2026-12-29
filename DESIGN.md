@@ -643,6 +643,8 @@ always be visible.
   because a page was added.
 - **A section is stepped into**, as deep as it goes, and never folded out in place: that moves the list under
   the reader. The index opens in the section you are in.
+- **A list that goes on says so.** Where the index is longer than the window, a line at its end names the groups
+  still below. A short list comes first: past about six entries, group them or make a section.
 - **The keys are the same in every form.** Up and down walk a list, right goes further in, left comes back out.
 - **The footer is for the application, the index for its pages.** Theme, density and who is signed in are
   not places. The shell shows them as a status bar with a mouse on a wide screen, and behind one
