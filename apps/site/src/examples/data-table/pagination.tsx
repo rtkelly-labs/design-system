@@ -12,9 +12,9 @@ export default function PaginatedTable() {
       keyExtractor={(row) => row.id}
       columns={[
         { header: 'ID', accessor: 'id', rowHeader: true, className: 'font-mono' },
-        { header: 'SERVICE', accessor: 'service' },
-        { header: 'ENVIRONMENT', accessor: 'environment' },
-        { header: 'STARTED', accessor: (row) => formatStamp(row.startedAt), sortValue: (row) => row.startedAt },
+        { header: 'Service', accessor: 'service' },
+        { header: 'Environment', accessor: 'environment' },
+        { header: 'Started', accessor: (row) => formatStamp(row.startedAt), sortValue: (row) => row.startedAt },
       ]}
     />
   );

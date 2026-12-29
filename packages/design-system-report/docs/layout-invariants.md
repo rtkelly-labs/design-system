@@ -13,7 +13,7 @@ Rendering defects that show up as geometry, checked in real Chromium at paper wi
 | spill | a text `Range` rect past the content box of its nearest non-inline ancestor (visible: it prints over the border; hidden/clip: it is cut off); any in-flow box past the cell's right edge | 1px |
 | truncation | `text-overflow: ellipsis` or `-webkit-line-clamp` with scroll size above client size | 1px |
 | overlap | sibling boxes, and text rects of unrelated elements (not ancestor/descendant, not out of flow), intersecting | 1.5px both axes; text must also overlap by 35% of the shorter rect vertically, since tight line boxes graze |
-| font | from the PDF with pdfjs-dist: fonts drawn that are not IBM Plex Mono, Barlow, DS Symbols, Symbols Nerd Font Mono, with the characters drawn in them and the cell they sit in | none |
+| font | from the PDF with pdfjs-dist: fonts drawn that are not JetBrains Mono, Barlow, DS Symbols, Symbols Nerd Font Mono, with the characters drawn in them and the cell they sit in | none |
 
 Plates print under a transform, so computed lengths (padding, border) are multiplied by `rect / offset`
 before being compared to rects. Without that, every padded box "spills" by 20%.
@@ -62,6 +62,6 @@ Shrink to the minimal failing width and string. Record counterexamples as fixed 
 2. Wrapped-text checks: line count change between widths for labels that should stay on one line
    (catches the wrapped bracket in MetadataGrid, which no overflow rule sees).
 3. Text sequence checks for duplicated adjacent words (Gantt "May May 4" is content, not geometry).
-4. Fix the font fallback findings (box-drawing and arrow glyphs drawn in JetBrains Mono, section sign in
-   Georgia) or add a fallback face to the allowed set on purpose.
+4. A glyph-level font check. The font rule works by family, and DS Symbols is cut from JetBrains Mono and
+   carries its name, so the rule cannot tell which of the two drew a character.
 5. The property layer above, starting with Card, MetadataGrid, TrackCard and Pagination.
