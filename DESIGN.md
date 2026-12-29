@@ -306,6 +306,9 @@ Three things may be strong, each by explicit opt-in:
   `statusInk`) at every weight, so neither reads as the lesser. Success and info stay an ink.
 - **States keep their fill at every weight.** A selected tab or the current page tells the reader where
   they are, which is not emphasis.
+- **A change of state keeps the size.** A card that turns strong or takes an accent is as large as it was,
+  and its text stays where it was: the padding gives back what the frame takes. Status changes while someone
+  is reading, and nothing beside it should move.
 - **`Tag` and `Avatar` are always quiet.** There are many to a screen.
 - **Floating layers keep their shadow** (tooltip, menu, toast). That is elevation, not emphasis.
 

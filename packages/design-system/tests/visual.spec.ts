@@ -882,6 +882,23 @@ const NARROW_CASES: NarrowCase[] = [
   },
 ];
 
+test('Card keeps its size and its text keeps its place at any weight or accent', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-content-card--same-size-at-any-weight';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  for (const variant of ['panel', 'card']) {
+    // Height, then where the description starts from the card's own corner.
+    const measure = () => page.getByTestId(variant).evaluate((row) => [...row.children].map((card) => {
+      const box = card.getBoundingClientRect();
+      const text = card.querySelector('p')!.getBoundingClientRect();
+      return [box.height, text.left - box.left, text.top - box.top].map((value) => Math.round(value * 10) / 10);
+    }));
+    await expect.poll(async () => new Set((await measure()).map(String)).size, variant).toBe(1);
+    expect(await measure()).toHaveLength(4);
+  }
+});
+
 test.describe('Narrow containers', () => {
   for (const entry of NARROW_CASES) {
     test(`${entry.story} — text fits at ${entry.width}px`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
