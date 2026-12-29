@@ -153,7 +153,7 @@ export const Controlled: Story = {
     const [value, setValue] = useState('week');
     return (
       <div className="flex flex-col gap-3">
-        <p className="font-mono text-xs uppercase tracking-widest text-content-muted">
+        <p className="text-xs text-content-muted">
           Range: {value}
         </p>
         <Tabs value={value} onValueChange={setValue} variant="segmented" accent="info">

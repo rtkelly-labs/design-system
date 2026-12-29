@@ -40,7 +40,7 @@ export const TYPICAL: RecordListContent = {
     { id: 'accounts', label: 'Accounts' },
     { id: 'settings', label: 'Settings' },
   ],
-  status: ['LIVE', 'EU-WEST'],
+  status: ['Live', 'EU-WEST'],
   title: 'Payouts',
   subtitle: 'Scheduled and settled this month',
   figures: [
@@ -50,12 +50,12 @@ export const TYPICAL: RecordListContent = {
   ],
   columns: ['Payee', 'Amount', 'Due', 'State'],
   rows: [
-    { cells: ['Acme Ltd', '£4,200', '02 Dec'], state: 'SETTLED', accent: 'success' },
-    { cells: ['Northwind', '£1,150', '03 Dec'], state: 'PENDING', accent: 'warning' },
-    { cells: ['Globex', '£980', '03 Dec'], state: 'SETTLED', accent: 'success' },
-    { cells: ['Initech', '£12,400', '04 Dec'], state: 'FAILED', accent: 'danger' },
-    { cells: ['Umbrella', '£310', '05 Dec'], state: 'PENDING', accent: 'warning' },
-    { cells: ['Hooli', '£7,775', '06 Dec'], state: 'SETTLED', accent: 'success' },
+    { cells: ['Acme Ltd', '£4,200', '02 Dec'], state: 'Settled', accent: 'success' },
+    { cells: ['Northwind', '£1,150', '03 Dec'], state: 'Pending', accent: 'warning' },
+    { cells: ['Globex', '£980', '03 Dec'], state: 'Settled', accent: 'success' },
+    { cells: ['Initech', '£12,400', '04 Dec'], state: 'Failed', accent: 'danger' },
+    { cells: ['Umbrella', '£310', '05 Dec'], state: 'Pending', accent: 'warning' },
+    { cells: ['Hooli', '£7,775', '06 Dec'], state: 'Settled', accent: 'success' },
   ],
 };
 
@@ -69,7 +69,7 @@ export const LONG: RecordListContent = {
     { id: 'accounts', label: 'Connected bank accounts' },
     { id: 'settings', label: 'Workspace settings and permissions' },
   ],
-  status: ['DEGRADED: RETRYING SETTLEMENT BATCH', 'EU-WEST-1 / EU-CENTRAL-2'],
+  status: ['Degraded: retrying settlement batch', 'EU-WEST-1 / EU-CENTRAL-2'],
   title: 'Scheduled and settled payouts',
   subtitle: 'Every payout scheduled, settled, retried or reversed across all connected accounts this month',
   figures: [
@@ -79,12 +79,12 @@ export const LONG: RecordListContent = {
   ],
   columns: ['Registered payee name', 'Amount in settlement currency', 'Scheduled settlement date', 'Current state'],
   rows: [
-    { cells: ['Acme Consolidated Holdings International Ltd', '£4,200,000.00', 'Tuesday 2 December 2026'], state: 'SETTLED AFTER RETRY', accent: 'success' },
-    { cells: ['Northwind Traders (Europe) GmbH', '£1,150.99', 'Wednesday 3 December 2026'], state: 'PENDING CONFIRMATION', accent: 'warning' },
-    { cells: ['Globex Corporation Subsidiary 12', '£980.01', 'Wednesday 3 December 2026'], state: 'SETTLED', accent: 'success' },
-    { cells: ['Initech Software Services Limited', '£12,400,000.00', 'Thursday 4 December 2026'], state: 'FAILED: ACCOUNT CLOSED', accent: 'danger' },
-    { cells: ['Umbrella Pharmaceuticals plc', '£310.42', 'Friday 5 December 2026'], state: 'PENDING CONFIRMATION', accent: 'warning' },
-    { cells: ['Hooli Extended Platforms Incorporated', '£7,775.75', 'Saturday 6 December 2026'], state: 'SETTLED', accent: 'success' },
+    { cells: ['Acme Consolidated Holdings International Ltd', '£4,200,000.00', 'Tuesday 2 December 2026'], state: 'Settled after retry', accent: 'success' },
+    { cells: ['Northwind Traders (Europe) GmbH', '£1,150.99', 'Wednesday 3 December 2026'], state: 'Pending confirmation', accent: 'warning' },
+    { cells: ['Globex Corporation Subsidiary 12', '£980.01', 'Wednesday 3 December 2026'], state: 'Settled', accent: 'success' },
+    { cells: ['Initech Software Services Limited', '£12,400,000.00', 'Thursday 4 December 2026'], state: 'Failed: account closed', accent: 'danger' },
+    { cells: ['Umbrella Pharmaceuticals plc', '£310.42', 'Friday 5 December 2026'], state: 'Pending confirmation', accent: 'warning' },
+    { cells: ['Hooli Extended Platforms Incorporated', '£7,775.75', 'Saturday 6 December 2026'], state: 'Settled', accent: 'success' },
   ],
 };
 
@@ -114,7 +114,7 @@ export function RecordList({ content, render = 'content' }: RecordListProps) {
               <div className="flex flex-col gap-1">
                 <span
                   data-shape="label"
-                  className={cn('font-display text-lg font-black uppercase text-accent-primary', shapeClass('label'))}
+                  className={cn('font-display text-lg font-black text-accent-primary', shapeClass('label'))}
                 >
                   {content.product}
                 </span>

@@ -3,6 +3,7 @@ import type { ReactNode, HTMLAttributes, CSSProperties } from 'react';
 import { cn } from '../lib/recipe';
 import { DEFAULT_WEIGHT, accentVar, semanticTokens } from '../lib/theme';
 import type { AccentToken, Weight } from '../lib/theme';
+import { isIntent } from '../lib/statusFill';
 
 
 /**
@@ -74,8 +75,13 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   className?: string;
   /** Semantic accent for the left border highlight. */
   accent?: AccentToken;
-  /** Badge text shown in the card header */
+  /** Badge text shown in the card header. Write it in sentence case. */
   badge?: string;
+  /**
+   * Whether `badge` gives a state, which is drawn in capitals (DESIGN.md §1). Left out, it is one
+   * when `accent` is an intent, as it is for `Badge`.
+   */
+  badgeStatus?: boolean;
   /**
    * Render the plain panel.
    *
@@ -143,6 +149,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
   className = '',
   accent,
   badge,
+  badgeStatus = isIntent(accent),
   panel = false,
   variant,
   weight = DEFAULT_WEIGHT,
@@ -199,6 +206,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
               fontSize: 'var(--ds-type-caption)',
               fontFamily: semanticTokens.font.body,
               fontWeight: 700,
+              textTransform: badgeStatus ? 'uppercase' : undefined,
               color: 'var(--ds-text-inverse)',
               backgroundColor: accentColor ?? semanticTokens.accent.tertiary,
               marginBottom: '0.75rem',

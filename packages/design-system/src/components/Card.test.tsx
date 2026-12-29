@@ -1,4 +1,4 @@
-import { createRef } from 'react';
+import { createRef, type ReactElement } from 'react';
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Card } from './Card';
@@ -111,5 +111,21 @@ describe('Card weight', () => {
     expect(root(container).style.borderLeftWidth).toBe('4px');
     rerender(<Card variant="panel" weight="strong" accent="danger">x</Card>);
     expect(root(container).style.borderLeftWidth).toBe('4px');
+  });
+});
+
+describe('Card badge', () => {
+  const badge = (node: ReactElement) => render(node).getByText('Draft').style.textTransform;
+
+  it('draws a state in capitals', () => {
+    expect(badge(<Card variant="panel" accent="info" badge="Draft" />)).toBe('uppercase');
+  });
+
+  it('leaves a label that is not a state as typed', () => {
+    expect(badge(<Card variant="panel" accent="tertiary" badge="Draft" />)).toBe('');
+  });
+
+  it('does what badgeStatus says over what the accent implies', () => {
+    expect(badge(<Card variant="panel" accent="info" badge="Draft" badgeStatus={false} />)).toBe('');
   });
 });

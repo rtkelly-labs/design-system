@@ -44,7 +44,7 @@ function LevelPanel({ level }: { level: ThemeLevel }) {
       className="bg-surface-base text-content-primary border-2 border-edge-strong p-6 flex flex-col gap-4"
     >
       <div className="flex flex-col gap-1">
-        <span className="font-mono text-xs uppercase tracking-[0.18em] text-content-muted">
+        <span className="text-xs text-content-muted">
           {definition.polarity}
         </span>
         <span className="font-display text-2xl font-bold">{definition.label}</span>
