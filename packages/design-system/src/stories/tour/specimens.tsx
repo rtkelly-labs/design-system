@@ -410,7 +410,7 @@ export function ReaderSpecimen() {
 const TYPE_ROLES = [
   ['display', 'Barlow → symbols → sans-serif', 'Chalk on slate, ink on paper', 'text-title font-bold'],
   ['body', 'Barlow → symbols → system sans', 'Everything people read or scan is set in this.', 'text-body'],
-  ['mono', 'IBM Plex Mono → symbols → Courier New', '1,284 ms', 'text-display font-bold'],
+  ['mono', 'JetBrains Mono → symbols → Courier New', '1,284 ms', 'text-display font-bold'],
 ] as const;
 
 export function TypeSpecimen() {
