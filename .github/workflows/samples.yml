@@ -15,7 +15,7 @@ name: Samples
 #     the static export are ordinary checks: red here means the samples, or the
 #     package as a consumer sees it, are broken.
 #   - the compendium is evidence, never a gate (rule 5): its step and its
-#     upload are `continue-on-error`. the merge queue and a dispatch carry both editions.
+#     upload are `continue-on-error`. The merge queue and a dispatch carry both editions.
 #     A pull request renders none here: what it changes on these pages is the
 #     `samples` job in `pr-evidence.yml`, outside the required check.
 #
