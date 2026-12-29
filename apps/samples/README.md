@@ -53,6 +53,7 @@ pnpm compendium --edition detail                           # full-resolution det
 pnpm compendium --variant git:origin/main --variant npm:0.21.0   # side-by-side comparison plate by plate
 pnpm compendium --variant a=git:origin/main --variant b=local
 pnpm compendium --samples kanban,inbox --widths phone --weights strong,quiet
+pnpm compendium --workers 4                                # four pages at once; one by default, CI uses four
 ```
 
 `pnpm compendium` builds the static export (or reuses cached variant builds via `harness/variants.ts`),

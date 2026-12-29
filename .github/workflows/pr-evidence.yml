@@ -328,6 +328,10 @@ jobs:
         continue-on-error: true
         timeout-minutes: 15
         working-directory: apps/samples
+        env:
+          # A variable and not the flag: this runs the pull request's own
+          # harness, and one from before the flag would refuse it.
+          COMPENDIUM_WORKERS: 4
         run: |
           set -euo pipefail
           # The PR's own base, from the API: the lower branch of a stack, which
