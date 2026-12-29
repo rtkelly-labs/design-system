@@ -37,6 +37,8 @@ trigger is the post-merge signal for the default branch specifically.
 | Job | What it runs | Roughly | Ceiling |
 | --- | --- | --- | --- |
 | `gates` | `tokens:check`, `tokens:design:check`, `check:contrast`, `check:docs`, `check:skills`, `check:component-docs`, `check:story-docs`, `check:component-contract`, `check:slots`, `check:licences`, `check:reference-material`, `check:lint-budget`, `check:css`, `check:tokens`, `ansi:check`, `check:fonts`, `check:deps`, `check:governance` | 55s | 10m |
+| `queue` | nothing — on a push to `main`, asks whether the merge queue passed this commit (see *`main` does not repeat the queue*); skipped on every other event | 10s | 5m |
+| `scope` | nothing — on a pull request, says which suites wait for the merge queue (see *Most suites wait for the queue*); skipped on every other event | 10s | 5m |
 | `unit` | `typecheck`, `test:coverage` | 95s | 10m |
 | `package` | `build`, `check:import-graph`, `check:doc-snippets` (reads the built `dist/index.d.ts`), the byte and API evidence, and the report generator | 85s | 10m |
 | `visual` | `build-storybook`, `check:visual-coverage`, `check:docgen-props`, `check:story-conventions`, `test:visual`, `test:a11y`, `test:edges`, `test:backgrounds` | 430s | 25m |
@@ -44,7 +46,7 @@ trigger is the post-merge signal for the default branch specifically.
 | `site` | builds this package, then the applied site in `apps/site` against its `dist/`: docgen, lint and the published colour scanner at zero, a typecheck and the static Next.js export | 90s | 15m |
 | `samples` | calls `samples.yml`: packs this package, installs the tarball into `apps/samples`, then its lint, colour scanner at zero, typecheck, harness tests and static export; the compendium after them is evidence | ~180s | 25m |
 | `evidence` | nothing — writes the run's evidence manifest from what `unit`, `package` and `visual` uploaded; not in `verify`'s `needs` (see [`evidence-pipeline.md`](./evidence-pipeline.md#evidence-per-commit)) | 10s | 5m |
-| `verify` | nothing — fails unless the six above succeeded | 10s | 5m |
+| `verify` | nothing — fails unless the six checks above succeeded, or `queue` or `scope` skipped them | 10s | 5m |
 
 **Check names are lowercase, snake_case, and at most two words**, taken from the
 shared lexicon in `shared-utilities` (`ci`, `build`, `test`, `lint`, `visual`,
@@ -104,21 +106,20 @@ measurements rather than a guess:
   over five minutes, because nothing read those timings.
 - **The a11y suite's narrow viewport is scoped on pull requests.** `mobile` scans
   only components with a narrow-viewport case in `visual.spec.ts` (58 scans, not
-  233). `regression.yml` scans the rest (`A11Y_NARROW=rest`, one runner) once the PR is
-  labelled `ready-to-merge`, and every push to `main` runs the full matrix (`all`), so the
+  233), when it runs the suite at all. Every merge-queue commit runs the full matrix (`all`), so the
   claim that the rest agree with desktop is checked rather than trusted. The gate used to
   run the whole of `ci.yml` a second time for those scans. The evidence and the rule are in `scannedIn`, `tests/a11y.spec.ts`.
 - **`visual` reuses a verdict its inputs already earned.** Its first step hashes
   every tracked file that can reach the job's result (`scripts/render-inputs.mjs`,
   default-deny; `--list` prints what it leaves out) and, on a pull request,
   looks that hash up as a cache key. A hit skips everything after checkout, which is
-  the whole ~5 minutes, on every shard; a pass of every shard records one. `main` never looks up and always
-  records, so it is both the source most PRs hit and the run where a wrong
-  exclusion would show. `record` saves from the same image `visual` looks up in,
+  the whole ~5 minutes, on every shard; a pass of every shard records one. The merge queue never looks
+  up, so it is the run where a wrong exclusion would show, and `main` always records, so it is
+  the source most PRs hit. `record` saves from the same image `visual` looks up in,
   because a cache is matched on its compression as well as its key and the bare
   runner's differs; `check:governance` holds the two equal. The key is inputs rather than `storybook-static/` because
-  the build is not reproducible: `react-docgen-typescript` reorders props between
-  runs of one tree, moving 79 of 313 files.
+  the build was not reproducible when this was written: the props extractor then reordered props
+  between runs of one tree, moving 79 of 313 files.
   The path rules are the ones story selection judges a change by, and live in
   `render-inputs.mjs`: a PR that only edits another workflow, prose or the version
   keeps the verdict, where it used to re-run everything that selection had
@@ -127,8 +128,30 @@ measurements rather than a guess:
   every story and component, not only the asserted closures.
   A reused run is visible: the job's summary opens with *Visual verdict reused*
   and names the key, and every step after the lookup reports skipped.
+- **`main` does not repeat the queue.** The merge queue tests the squash commit and `main`
+  fast-forwards to it, so the push run used to repeat every check on the same sha: about thirty
+  runner-minutes a merge. `queue` looks for a `merge_group` run of that sha whose `ci` job succeeded.
+  When there is one, `unit`, `site`, `samples` and the suites in `visual` are skipped, and `ci`
+  accepts those skips and no others. What only `main` can do still runs: `gates` (its ESLint cache),
+  `visual`'s Storybook build and evidence render, `record`, `package` and `evidence`. Pull requests
+  can read a cache saved on `main` and not one saved on a queue ref. With no such run, or no
+  answer, everything runs. `check:governance` holds this to its shape.
+- **Most suites wait for the queue.** On a pull request `test:a11y`, `test:edges`, `test:backgrounds`,
+  `site` and `samples` run only when it edits what they are about: the tokens, the stylesheets, the
+  generated backgrounds or `tests/` for the browser suites, `apps/site` and `apps/samples` for the
+  other two, and `ci.yml` for all of them. `scripts/ci-scope.mjs` has the rules. The merge queue runs
+  every one of them on the commit that becomes `main`, so nothing merges without them.
+  They were about ten of the fifteen runner-minutes of a run, and in the 30 days to 29 December 2026
+  they failed 12 of 833 finished runs. Tried on the 11 pull requests those suites failed on since
+  October, the rules run the suite early on 8 and leave 3 to the queue; over the last 150
+  merges they leave the browser suites to it for 63%, the site for 75% and the samples for 64%.
+  What stays on every push is what fails: lint, types, unit tests, the package and report
+  builds, and the visual suite, on one runner instead of three. `check:governance` holds this to its shape.
+  **When the queue drops a pull request**, the failure is in its `merge_group` run
+  (`gh run list --event merge_group`), not on the pull request. Fix it, push, and it queues again.
+  To run everything beforehand, dispatch the workflow on the branch: `gh workflow run ci.yml --ref <branch>`.
 - **The walkthrough reuses a report the same way.** Same hash, keyed
-  `walkthrough-report-*`: on a pull request — and on `main` — whose inputs already
+  `walkthrough-report-*`: on `main`, or a pull request labelled `walkthrough`, whose inputs already
   rendered one, the report (~22 MB) is restored from cache instead of re-captured.
   On `main` that restored set is not uploaded again: the evidence manifest points
   at the main commit that rendered it.
@@ -146,7 +169,7 @@ the merge base; on `main`, published for good as assets of a weekly
 `evidence-<ISO week>` prerelease by `evidence-archive.yml`. The parts, names and how to read the history back are in
 [`evidence-pipeline.md`](./evidence-pipeline.md#evidence-per-commit).
 
-- **The walkthrough is the long pole of the whole PR**, not `ci.yml` — one test
+- **The walkthrough is one of the longest jobs**, so a pull request runs it only when asked — one test
   per story, four captures each, and it grows by four screenshots per component.
 - **Both Playwright suites are wait-bound, not CPU-bound.** They spend their time
   on page loads, `document.fonts.ready` and per-capture settle waits, so they
@@ -170,10 +193,12 @@ the merge base; on `main`, published for good as assets of a weekly
   already did. The group includes the event name so rule 8's manual
   `workflow_dispatch` re-run is never cancelled by a push or queued behind one.
 
-**Per-story selection runs in shadow mode.** `visual` ends with
-`scripts/select-stories.mjs shadow`, which says which asserted stories the change
-can reach and why, in the job summary and `telemetry/story-selection.json`. It skips
-nothing. Its graph is the source imports — relative, dynamic, CSS `@import` and
+**Per-story selection is a script, not a CI step.** `scripts/select-stories.mjs` says which
+asserted stories a change can reach and why. It ran in shadow mode at the end of `visual`, skipping
+nothing, to collect the evidence for letting it choose which stories a pull request scans. Most pull
+requests now leave the long suites to the merge queue, which has to run every story whatever
+selection says, so there is little left on a pull request for it to shorten, and it cost 14 seconds
+on each shard. Its graph is the source imports — relative, dynamic, CSS `@import` and
 `url()`, and self-imports through `exports`, type-only imports left out. Vite's bundle
 graph (`--stats-json`) was unioned in until it was measured: over 137 stories it saw
 no file the source graph misses, and a 100-PR replay selected identically without it,
@@ -193,21 +218,11 @@ runs (read from `ci.yml`, followed through the scripts it calls), a workflow-lev
 through `styles.css`) — left these figures unchanged: the three PRs that trip them
 already reached every story for another reason.
 
-**What would let it decide.** The detector is the point of shadow mode: every
-failing visual or a11y test is checked against the selection, and one outside it is
-a **selection miss**. Enforcement — running only the selected stories on a pull
-request — is justified when all of these hold:
-
-- **at least 50 pull-request runs** with a partial selection, and **zero misses**
-  across them and across every `main` run in the same period;
-- every miss ever recorded has a rule or graph fix and a test in
-  `story-selection.test.mjs` that pins it;
-- the runner image is compared with the one `main` last verified (the key
-  `visual` already records) and a change selects everything — today it is only
-  reported.
-
-Even then **`main` keeps running everything**: it is what checks the graph, and a red
-`main` holds the release train (rule 5), so a miss cannot reach production.
+**If the suites come back to pull requests**, restore the step: `select-stories.mjs shadow` still checks every
+failing visual or a11y test against the selection, and one outside it is a **selection miss**.
+Letting it decide needs at least 50 pull-request runs with a partial selection and zero misses, a test in
+`story-selection.test.mjs` for every miss found, and a changed runner image selecting everything.
+Even then the merge queue keeps running every story.
 
 Not done, and the next lever if the story count doubles again: sharding the
 walkthrough across runners with `--shard` and `merge-reports`. Worth roughly
@@ -216,16 +231,25 @@ another 30s, at the cost of a merge job and three times the runner minutes.
 ### The samples, a required part of `ci`
 
 `ci.yml`'s `samples` job calls `samples.yml`, which builds `apps/samples` against this package packed
-from the commit under test ([ADR 0013](./adr/0013-samples-live-in-the-monorepo.md)), on every pull
-request, `main` push and merge-queue commit. There is no path filter: it is in `verify`'s `needs`, so
-it is part of the required `ci` check, and a required check that never runs leaves the PR waiting.
+from the commit under test ([ADR 0013](./adr/0013-samples-live-in-the-monorepo.md)), on every merge-queue
+commit, and on a pull request that edits `apps/samples`. It is in `verify`'s `needs`, so
+it is part of the required `ci` check, which accepts a skip only when `scope` or `queue` asked for it.
 The samples are documentation; a change anywhere in the package can break them, so they build on
-every change. One job, `build`, in the pinned image: lint, the colour scanner at zero, a typecheck,
+every change before it merges. One job, `build`, in the pinned image: lint, the colour scanner at zero, a typecheck,
 the harness tests and the static export fail it as any check would; the samples compendium after them
-is evidence (the summary edition on a pull request, both on `main`), uploaded as
-`evidence-samples-compendium-<sha>`, and fails nothing. `samples.yml` can also be dispatched on its
+is evidence, uploaded from the merge queue as `evidence-samples-compendium-<sha>`, and fails nothing. A pull
+request does not render it: `pr-evidence.yml`'s `samples` job compares these pages with the merge
+base's instead, when the PR is labelled `ready-to-merge` or on `/evidence`
+(`evidence-samples-review-<sha>`). `samples.yml` can also be dispatched on its
 own with a design-system ref and a `compare` ref. `samples-parity.yml` checks weekly that the latest
 release, built from git, packs byte for byte to the registry's tarball.
+
+### The printed reports
+
+`reports.yml` prints the Design Manifesto and the Compendium and checks the pages. It is outside `ci`,
+but a red run on `main` holds the release train, so it blocks a merge: `regression.yml` calls it once
+the PR is labelled `ready-to-merge` and fails if it fails. Before that, a pull request runs it only if
+it changes the report package or `DESIGN.md`, which the manifesto is printed from.
 
 ## 📸 Screenshot Walkthrough
 
@@ -234,13 +258,18 @@ release, built from git, packs byte for byte to the registry's tarball.
 and publishes Playwright's own HTML report to
 `walkthrough-report/`. CI attaches it as `evidence-walkthrough-<sha>`: the full
 render set for every `main` commit (or a pointer to the main commit whose set it
-restored, when nothing a story renders changed), and on a pull request only the
-captures its merge base lacks — unpack the base's set (the manifest's
+restored, when nothing a story renders changed), and on a pull request labelled
+`walkthrough` only the captures its merge base lacks — unpack the base's set (the manifest's
 `complementOf`) first, then the PR's artifact into the same folder on top, so the
 PR's `index.html` is the one you open. The [evidence manifest](./evidence-pipeline.md#evidence-per-commit) says which.
 
 Download it, unzip, open `index.html` — it works straight from `file://`, no
 server needed. `pnpm walkthrough:show` serves it locally.
+
+**A pull request runs it only with the `walkthrough` label**: once when the label is
+added, then on every push while it stays. It used to run on every push, about a tenth of all
+pull-request runner time. The before/after comment (`pr-evidence.yml`) shows what a change
+looks like; add the label when the change could reach every story, such as a token or a font.
 
 It is **not** a gate. It asserts nothing about how things should look; it makes
 what they *do* look like reviewable. Visual regression stays in `ci.yml`.

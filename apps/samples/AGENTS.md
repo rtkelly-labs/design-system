@@ -56,7 +56,8 @@ CI is `.github/workflows/samples.yml` (these checks, then the compendium as evid
    `files` allow-list and brings a second React. `pnpm check:parity` (and `samples-parity.yml`)
    holds the git path to the npm path: same files, same bytes.
 2. **The lockfile's design-system entry moves.** Its integrity changes with every package change, so
-   `pnpm ds` (and CI) install without `--frozen-lockfile`. Commit `pnpm-lock.yaml` when the samples'
+   `pnpm ds` (and CI) drop that entry (`scripts/lockfile.ts`) and install without `--frozen-lockfile`.
+   Every other version stays as locked. Commit `pnpm-lock.yaml` when the samples'
    own dependencies change; a diff that only moves the design-system entry is noise, so leave it out
    of unrelated commits. The root lockfile never mentions the samples.
 3. **Samples are deterministic.** Fake data comes from `src/data/fixtures.ts` (fixed seed, fixed

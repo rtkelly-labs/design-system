@@ -20,7 +20,7 @@ export const SeverityBadge = forwardRef<HTMLSpanElement, SeverityBadgeProps>(fun
   ref,
 ) {
   return (
-    <Badge ref={ref} data-slot="severity-badge" data-severity={severity} accent={severityAccent(severity)} {...props} className={cn('whitespace-nowrap', className)}>
+    <Badge ref={ref} data-slot="severity-badge" data-severity={severity} status accent={severityAccent(severity)} {...props} className={cn('whitespace-nowrap', className)}>
       {children ?? severityLabel(severity)}
     </Badge>
   );

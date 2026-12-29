@@ -179,7 +179,7 @@ export const ChangeSummary = React.forwardRef<HTMLDivElement, ChangeSummaryProps
   return (
       <AsciiFrameBody data-slot="change-summary" ref={ref} {...rest} className={cn('flex flex-col gap-3', className)}>
         {tally.length > 0 ? (
-          <p data-slot="change-summary-tally" className="m-0 flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold uppercase tracking-wider">
+          <p data-slot="change-summary-tally" className="m-0 flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold">
             {tally.map((t) => (
               <span key={t.word} className={t.tone}>
                 <span className="text-base tabular-nums">{t.count}</span> {t.word}

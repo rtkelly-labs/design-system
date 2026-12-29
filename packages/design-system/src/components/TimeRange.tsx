@@ -121,7 +121,7 @@ const timeRangePicker = recipe({
     presets: 'flex items-stretch border border-edge-default',
     preset: 'inline-flex cursor-pointer items-center border-l border-edge-default tabular-nums text-content-secondary first:border-l-0 hover:bg-surface-raised hover:text-content-primary aria-pressed:bg-accent-primary aria-pressed:text-content-inverse',
     range: 'tabular-nums text-content-secondary',
-    custom: 'border border-accent-primary px-1.5 py-0.5 type-stamp type-normal text-accent-primary',
+    custom: 'border border-accent-primary px-1.5 py-0.5 text-accent-primary',
     reset: 'cursor-pointer underline decoration-dotted underline-offset-2 text-content-secondary hover:text-content-primary',
   },
   variants: {

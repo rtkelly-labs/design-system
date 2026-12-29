@@ -24,7 +24,7 @@ export const SLACK_MM = 25;
 /** Index rows per sheet: entries and their letter headings, over four columns. The strict overflow check fails the build if the rows stop fitting. */
 export const INDEX_ROWS = 168;
 
-/** Sheets before the first plate: the contents, the tour, then the typefaces (compendium.faces.tsx). */
+/** Sheets before the first plate: the tour, the contents, then the typefaces (compendium.faces.tsx). */
 export const FRONT_SHEETS = 1 + TOUR_SHEETS.length + 1;
 
 export interface Packable {

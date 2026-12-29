@@ -135,11 +135,24 @@ Anything here is **pinned below latest for a reason**. Check this list before
 
 | Package      | Held at  | Latest | Why, and what unblocks it |
 | ------------ | -------- | ------ | ------------------------- |
-| `typescript` | `^6.0.3` | 7.0.2  | TS 7 breaks `pnpm build` — see below. Also keeps this package aligned with the blog, which consumes it. |
+| `typescript` | `^6.0.3` | 7.1.2  | TS 7 breaks `pnpm build` — see below. `pnpm typecheck` already runs on 7. Also keeps this package aligned with the blog, which consumes it. |
+
+### TypeScript 7 checks, TypeScript 6 builds
+
+`pnpm typecheck` in this package runs TypeScript 7, installed beside 6 as `@typescript/native`
+(`npm:typescript@^7.1.2`). It reports the same result in about a seventh of the time (15s to 2s
+on four cores). Everything else — `tsup`'s declarations, ESLint, `react-docgen-typescript` and the
+scripts that `import ts from 'typescript'` — still loads 6.
+
+The script calls the compiler by path rather than as `tsc`, because both packages install a `tsc`
+and which one lands in `node_modules/.bin` is not something to rely on. When the two disagree about
+the code, 6 is what consumers' declarations are built with, so `pnpm build` has the last word.
 
 ### The TypeScript 7 blocker
 
-TS 7 does two things this repo cannot yet absorb:
+TS 7.1 has a compiler API again, but a new one, under `typescript/sync`, `typescript/async` and
+`typescript/ast`; `import ts from 'typescript'` gives only the version. Each tool has to move to
+it. TypeScript 7 does two things this repo cannot yet absorb:
 
 1. **`baseUrl` was removed** (`error TS5102`). Our own `tsconfig.json` no longer
    sets it — the `@/*` mapping is tsconfig-relative — but `tsup`'s dts worker
@@ -154,12 +167,15 @@ TS 7 does two things this repo cannot yet absorb:
        at rollup-plugin-dts.cjs
    ```
 
-   This is upstream, not a config mistake: `rollup-plugin-dts@6.4.1` (latest)
-   still declares `typescript: ^4.5 || ^5.0 || ^6.0`. Note the failure is
-   **`pnpm build` only** — `pnpm typecheck` passes fine on TS 7, so a green
-   typecheck is not evidence the upgrade works. Always run `pnpm build`.
+   This is upstream, not a config mistake: `tsup@9.0.0` still needs the old
+   API and stops with an error on 7.1.2. Note the failure is **`pnpm build`
+   only** — `pnpm typecheck` passes on TS 7, so a green typecheck is not
+   evidence the upgrade works. Always run `pnpm build`.
 
-**Unblocked when** `rollup-plugin-dts` supports TS 7, or this package moves off
+`typescript-eslint` (8.79) also declares `typescript <6.1.0`, and about twenty scripts and tests
+here read the old API, so they move in the same change.
+
+**Unblocked when** `tsup` builds declarations on TS 7, or this package moves off
 `tsup` for bundling (`tsdown`, the rolldown-era successor, is the likely
 candidate). Because the blog consumes this package, move both repos together.
 
