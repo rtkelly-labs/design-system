@@ -62,7 +62,8 @@ exist only to judge and print these pages, and nothing else in the monorepo uses
 
    *Amended, December 2026:* the evidence left the required check. A pull request no longer prints
    the summary edition; `pr-evidence.yml` compares its pages with the merge base's when it is
-   labelled `ready-to-merge`, or on `/evidence`. `main` is unchanged.
+   labelled `ready-to-merge`, or on `/evidence`. The merge queue stopped
+   printing the compendium later that month, and only a dispatch prints it now.
 
 4. **The samples' Playwright is pinned to the root's.** The render image carries one Chromium, built
    for the root lockfile's Playwright. `check:governance` holds `apps/samples/pnpm-lock.yaml` to

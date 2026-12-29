@@ -418,6 +418,10 @@ jobs:
   package:
     name: build
     runs-on: ubuntu-latest
+    # Always runs: `main` keeps the byte and API evidence. Only the report
+    # generator's own checks are skipped when the queue passed this commit.
+    needs: [queue]
+    if: ${{ !cancelled() }}
     defaults:
       run:
         # Every `pnpm` step below is this package's. The workspace root holds
@@ -557,6 +561,7 @@ jobs:
       # would. A generator that works in the workspace and not from a tarball
       # is a generator nobody else can run.
       - name: Report Generator
+        if: needs.queue.outputs.passed != 'true'
         working-directory: packages/design-system-report
         run: |
           pnpm typecheck
@@ -922,7 +927,10 @@ jobs:
     # viewport, so a verdict it recorded would let a full run skip the scan
     # it exists for.
     # `!cancelled()`: `queue`, above `visual`, is skipped off `main`.
-    if: needs.visual.result == 'success' && !cancelled() && needs.visual.outputs.hit != 'true' && github.event_name != 'pull_request'
+    #
+    # Not in the merge queue: a cache saved on a queue ref can be read by no pull
+    # request and not by `main`, which records the same key from its own push.
+    if: needs.visual.result == 'success' && !cancelled() && needs.visual.outputs.hit != 'true' && github.event_name != 'merge_group' && github.event_name != 'pull_request'
     # In `visual`'s image, though it renders nothing. A cache entry is matched on
     # its compression as well as its key: the runner has zstd, the image does
     # not and falls back to gzip. Saved from the bare runner, the verdict was
