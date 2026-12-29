@@ -72,6 +72,14 @@ describe('LatencyHistogram', () => {
     });
   });
 
+  it('keeps a long label inside the left edge of the chart', () => {
+    const label = 'The objective agreed with the payments team, and measured at the edge of the network';
+    const { container } = render(
+      <LatencyHistogram buckets={[{ from: 0, to: 100, count: 100 }]} scale="linear" percentiles={[90]} slo={{ value: 10, label }} />,
+    );
+    expect(container.querySelector('[data-part="slo"] text')?.getAttribute('text-anchor')).toBe('start');
+  });
+
   it('shows the empty state', () => {
     render(<LatencyHistogram samples={[]} />);
     expect(screen.getByText('No samples.')).toBeTruthy();

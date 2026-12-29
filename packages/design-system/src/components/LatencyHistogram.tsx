@@ -258,11 +258,12 @@ export const LatencyHistogram = forwardRef<HTMLDivElement, LatencyHistogramProps
     ...(sloX === null ? [] : [{ key: -1, text: sloText, x: sloX }]),
   ].map((entry) => ({ ...entry, flip: false })).sort((a, b) => b.x - a.x);
   // From the right-hand edge inwards: a label opens to the left when it would run off the plot, or into a
-  // line whose own label opens to the left.
+  // line whose own label opens to the left. It never does so where it would leave the chart on that side.
   labels.forEach((entry, index) => {
     const room = Math.max(72, entry.text.length * 8);
     const next = labels[index - 1];
-    entry.flip = (entry.x > innerWidth - room && entry.x > innerWidth / 2) || Boolean(next?.flip && next.x - entry.x < room);
+    const roomLeft = entry.x + MARGIN.left >= room;
+    entry.flip = roomLeft && (entry.x > innerWidth - room || Boolean(next?.flip && next.x - entry.x < room));
   });
   // A line starts at its label's row. Labels that open to the left take the top rows, from the edge
   // inwards, and the rest go lowest value first: so no line runs through another's label.
