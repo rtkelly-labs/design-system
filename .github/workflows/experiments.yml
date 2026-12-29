@@ -4,16 +4,17 @@ name: Testing Experiments
 #
 # Nothing here gates a merge. Each job answers one question about the test
 # suite (how many mutants survive it, what a long property campaign or a random
-# walk through the built stories finds) and uploads its evidence. These jobs are slow and their verdicts are numbers
-# rather than pass or fail, so they run on request rather than on every push.
+# walk through the built stories, or through made-up layouts, finds) and uploads
+# its evidence. These jobs are slow and their verdicts are numbers rather than
+# pass or fail, so they run on request rather than on every push.
 #
 # Two ways to ask:
 #
 # - `workflow_dispatch`, once this file is on the default branch.
 # - A label on a pull request: adding `experiment:mutation`,
-#   `experiment:properties` or `experiment:exploration` runs that job
-#   once, and while the label stays on, every push re-runs it. Remove the
-#   label to stop paying for it.
+#   `experiment:properties`, `experiment:exploration` or
+#   `experiment:composition` runs that job once, and while the label stays
+#   on, every push re-runs it. Remove the label to stop paying for it.
 on:
   workflow_dispatch:
     inputs:
@@ -151,4 +152,56 @@ jobs:
         with:
           name: exploration-${{ github.run_attempt }}
           path: temp/exploration/
+          retention-days: 30
+
+  composition:
+    name: composition
+    # Scenes built one random edit at a time (`docs/composition.md`). It fails on
+    # a defect that is not pinned in `known.json`, then tries the rules again.
+    # Same trigger rules as the jobs above.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.action == 'labeled' && github.event.label.name == 'experiment:composition') ||
+      (github.event.action == 'synchronize' && contains(github.event.pull_request.labels.*.name, 'experiment:composition'))
+    concurrency:
+      group: experiments-composition-${{ github.event_name }}-${{ github.ref }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    # The one pinned image every job that renders names (`check:governance`).
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --ipc=host --init
+    defaults:
+      run:
+        shell: bash
+        working-directory: packages/design-system
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # See storybook-walkthrough.yml: the container is root over another user's checkout.
+      - name: Trust the Workspace
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      # First, so that the page the next step writes shows what they came to.
+      - name: Try the Rules
+        run: pnpm test:compose --rules --tries 100
+
+      - name: Known Defects, and Anything New
+        if: success() || failure()
+        run: pnpm test:compose --check
+
+      - name: Upload Findings
+        if: success() || failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: composition-${{ github.run_attempt }}
+          path: |
+            temp/composition/*.json
+            temp/composition/*.html
           retention-days: 30

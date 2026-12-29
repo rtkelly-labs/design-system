@@ -1,0 +1,138 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { Linter } from 'eslint';
+import tseslint from 'typescript-eslint';
+import { beforeAll, describe, expect, it } from 'vitest';
+
+import { composition } from '../scripts/eslint-composition-rule.mjs';
+import known from '../tests/composition/known.json';
+import verdicts from '../tests/composition/verdicts.json';
+import { DRAWN, LEFT_OUT, NOT_YET } from '../tests/composition/enrolment';
+import { KEPT, RULES, RULE_IDS, TOLD_THEIR_WIDTH, settle } from '../tests/composition/rules';
+import { PARTS, PART_NAMES, type Scene } from '../tests/composition/vocabulary';
+import { describe as line, placed, shrink, walk } from '../tests/composition/walk';
+import { analyse } from './slots/exports';
+
+/**
+ * The half of the composition walk that needs no browser: that a seed is a walk, that a repair
+ * repairs, that every component is in it or accounted for, and that the lint rule reads JSX as the
+ * scenes the rules were tried on. What a scene looks like is `pnpm test:compose`.
+ */
+
+const walks = Array.from({ length: 150 }, (_, seed) => walk(seed, 24));
+const scenes = walks.map((steps) => steps.at(-1)!.scene);
+
+describe('the walk', () => {
+  it('is the same walk for the same seed, and another for another', () => {
+    expect(walk(17, 24)).toEqual(walk(17, 24));
+    expect(walk(17, 24)).not.toEqual(walk(18, 24));
+  });
+
+  it('puts each part only where its container takes it', () => {
+    for (const scene of scenes) {
+      for (const { node, parent, slot } of placed(scene.root)) if (parent) expect(PARTS[parent.part].slots![slot]).toContain(PARTS[node.part].kind);
+    }
+  });
+
+  it('reaches every part', () => {
+    const met = new Set(scenes.flatMap((scene) => placed(scene.root).map(({ node }) => node.part)));
+    expect(PART_NAMES.filter((name) => !met.has(name))).toEqual([]);
+  });
+
+  it('shrinks to what a finding needs', async () => {
+    const has = (scene: Scene) => placed(scene.root).some(({ node, parent }) => node.part === 'stat-card' && parent?.part === 'card');
+    const scene = walks.flat().map((step) => step.scene).find(has)!;
+    const small = await shrink(scene, (scene) => Promise.resolve(has(scene)));
+    expect(line(small.root)).toBe('card > [stat-card]');
+  });
+});
+
+describe('the rules', () => {
+  it.each(RULE_IDS)('%s is not broken where it has been repaired', (id) => {
+    const broken = scenes.filter((scene) => RULES[id].breaks(scene).length > 0);
+    for (const scene of broken) {
+      const next = structuredClone(scene);
+      for (const site of RULES[id].breaks(next)) RULES[id].repair(next, site);
+      expect(RULES[id].breaks(next), line(scene.root)).toEqual([]);
+    }
+  });
+
+  it('can all be kept at once', () => {
+    for (const scene of scenes) {
+      const kept = settle(scene);
+      expect(KEPT.filter((id) => RULES[id].breaks(kept).length > 0), line(kept.root)).toEqual([]);
+    }
+  });
+
+  it('have a verdict each', () => { expect(Object.keys(verdicts)).toEqual(RULE_IDS); });
+
+  it('are enforced only when a trial earned it or an ADR had decided it', () => {
+    const enforced = RULE_IDS.filter((id) => RULES[id].guard === 'lint' && !RULES[id].from.startsWith('ADR'));
+    expect(enforced.filter((id) => !['holds', 'default'].includes(verdicts[id].verdict)), 'a trial no longer supports it: change its guard').toEqual([]);
+    expect(RULE_IDS.filter((id) => verdicts[id].verdict === 'idle'), 'nothing it forbids is a defect any more: retire it').toEqual([]);
+  });
+
+  it('name every size container there is', () => {
+    const source = (component: string) => {
+      for (const dir of ['', 'review/', 'docs/']) {
+        try { return readFileSync(path.join(import.meta.dirname, 'components', `${dir}${component}.tsx`), 'utf8'); } catch { /* the next one */ }
+      }
+      return '';
+    };
+    const containers = Object.entries(DRAWN).filter(([component]) => /['" ]@container['" ]/.test(source(component))).map(([, part]) => part);
+    expect(containers.sort()).toEqual([...TOLD_THEIR_WIDTH].sort());
+  });
+});
+
+describe('enrolment', () => {
+  let components: string[];
+  beforeAll(async () => { components = (await analyse()).byClass.component; }, 30_000);
+
+  it('accounts for every component once', () => {
+    const accounted = [...Object.keys(DRAWN), ...Object.keys(LEFT_OUT), ...NOT_YET];
+    expect(accounted.filter((name, at) => accounted.indexOf(name) !== at), 'named twice').toEqual([]);
+    expect(components.filter((name) => !accounted.includes(name)), 'add it to the vocabulary, or say why not in enrolment.ts').toEqual([]);
+    expect(accounted.filter((name) => !components.includes(name)), 'no longer exported').toEqual([]);
+  });
+
+  it('only lets NOT_YET get shorter', () => { expect(NOT_YET.length).toBeLessThanOrEqual(63); });
+
+  it('pins only scenes the vocabulary can still draw', () => {
+    for (const { scene } of known as unknown as { scene: Scene }[]) for (const { node } of placed(scene.root)) expect(PART_NAMES).toContain(node.part);
+  });
+});
+
+describe('the lint rule', () => {
+  const linter = new Linter();
+  const lint = (jsx: string, imports = '') => linter.verify(`${imports} const A = () => ${jsx};`, [{
+    files: ['**/*.tsx'],
+    languageOptions: { parser: tseslint.parser as Linter.Parser, parserOptions: { ecmaFeatures: { jsx: true } } },
+    plugins: { ds: { rules: { composition } } },
+    rules: { 'ds/composition': 'error' },
+  }], 'a.tsx').map(({ message }) => /\(([a-z-]+)\)$/.exec(message)?.[1] ?? message);
+
+  it.each([
+    ['<Inline><StatCard title="Sent" value={1} /></Inline>', 'width-is-given'],
+    ['<Panel><Stack align="start">{runs.map((run) => <MetadataGrid key={run} />)}</Stack></Panel>', 'width-is-given'],
+    ['<Inline><Button size="lg">Add</Button><Button>Go</Button></Inline>', 'one-step-a-line'],
+    ['<Inline><Input aria-label="Filter" /><Button>Go</Button></Inline>', 'a-field-on-a-line-has-a-width'],
+    ['<Inline><div className="w-56"><Input label="Title" /></div><Button>Go</Button></Inline>', 'no-label-above-on-a-line'],
+    ['<Card><EmptyState title="No runs" /></Card>', 'one-frame'],
+  ])('reports %s', (jsx, id) => { expect(lint(jsx)).toEqual([id]); });
+
+  it.each([
+    '<Stack><StatCard title="Sent" value={1} /></Stack>',
+    '<Inline><StatCard className="w-64" title="Sent" value={1} /><Button>Go</Button></Inline>',
+    '<Inline><div className="w-56"><StatCard title="Sent" value={1} /></div><Button>Go</Button></Inline>',
+    '<Inline controlSize="sm"><div className="w-56"><Input aria-label="Filter" /></div><Button>Go</Button></Inline>',
+    '<Card><EmptyState className="border-0" title="No runs" /></Card>',
+    // Only a run would tell, so nothing is said.
+    '<Inline><Button size={size}>Add</Button><Button {...rest}>Go</Button></Inline>',
+  ])('leaves %s', (jsx) => { expect(lint(jsx)).toEqual([]); });
+
+  it('knows a component of the same name from somewhere else', () => {
+    const jsx = '<Toolbar><StatCard title="Sent" value={1} /></Toolbar>';
+    expect(lint(jsx, "import { StatCard, Toolbar } from '@rtkelly-labs/design-system';")).toEqual(['width-is-given']);
+    expect(lint(jsx, "import { StatCard } from '@rtkelly-labs/design-system'; import { Toolbar } from './OpsCommon';")).toEqual([]);
+  });
+});

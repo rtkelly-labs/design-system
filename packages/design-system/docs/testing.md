@@ -184,3 +184,11 @@ violation prints the property and the state, and leaves a trace to step through 
 bombadil browser inspect`. **Read the trace before believing it.** The usual false alarm is a property
 that mistakes one element for another as a live story redraws. Fix that in the property. Do not
 delete the property or stop the action that found it.
+
+## 🧩 Composition
+
+`pnpm test:compose` builds scenes from the parts at random and measures them: what overflows, what
+collapses, what is off its line, and what moves when something else changes. Unlike exploration, a
+seed is a walk, so a run repeats exactly. How it works, and the rules it is there to test, are in
+[`composition.md`](./composition.md). It runs in `experiments.yml` when a PR carries the
+`experiment:composition` label.

@@ -8,13 +8,14 @@
     "scripts/*.mjs",
     "tests/*.ts",
     "tests/exploration/*.ts",
+    "tests/composition/harness/main.tsx",
     "*.config.{ts,mts,mjs}",
     "stryker-setup.ts"
   ],
   "project": [
     "src/**/*.{ts,tsx}",
     "scripts/**/*.mjs",
-    "tests/**/*.ts",
+    "tests/**/*.{ts,tsx}",
     ".storybook/**/*.ts"
   ],
   "ignoreDependencies": [

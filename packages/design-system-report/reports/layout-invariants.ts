@@ -34,6 +34,8 @@ export interface Violation {
   page: number;
   /** data-slot of the offending element, else a short selector path. */
   where: string;
+  /** The value of `InspectOptions.nodeAttribute` on the nearest element that has it. */
+  node?: string;
   detail: string;
   /** Stable across runs: invariant | component | where. Rung and state are deliberately left out. */
   ratchetKey: string;
@@ -55,6 +57,8 @@ export interface InspectOptions {
   tolerance?: number;
   /** px of overlap on both axes before two boxes count as overlapping. */
   overlapTolerance?: number;
+  /** Also name the nearest element at or above the offender that carries this attribute. */
+  nodeAttribute?: string;
 }
 
 export interface RawViolation extends Omit<Violation, 'ratchetKey'> {
@@ -158,6 +162,7 @@ export function inspectLayout(opts: InspectOptions = {}): RawViolation[] {
       rung: cell.dataset.rung ?? '',
       page: Number(sheet?.dataset.page ?? 0),
       where: path(el, cell),
+      ...(opts.nodeAttribute ? { node: el.closest(`[${opts.nodeAttribute}]`)?.getAttribute(opts.nodeAttribute) ?? undefined } : {}),
       detail,
     });
   };
@@ -227,8 +232,8 @@ export function inspectLayout(opts: InspectOptions = {}): RawViolation[] {
       const vis = { l: -Infinity, t: -Infinity, r: Infinity, b: Infinity };
       for (let a: HTMLElement | null = owner; a && a !== body.parentElement; a = a.parentElement) {
         const o = getComputedStyle(a);
-        if (/hidden|clip/.test(o.overflowX)) { const q = a.getBoundingClientRect(); vis.l = Math.max(vis.l, q.left); vis.r = Math.min(vis.r, q.right); }
-        if (/hidden|clip/.test(o.overflowY)) { const q = a.getBoundingClientRect(); vis.t = Math.max(vis.t, q.top); vis.b = Math.min(vis.b, q.bottom); }
+        if (o.overflowX !== 'visible') { const q = a.getBoundingClientRect(); vis.l = Math.max(vis.l, q.left); vis.r = Math.min(vis.r, q.right); }
+        if (o.overflowY !== 'visible') { const q = a.getBoundingClientRect(); vis.t = Math.max(vis.t, q.top); vis.b = Math.min(vis.b, q.bottom); }
       }
       for (const r of rects) {
         if (!oop) {

@@ -6,6 +6,7 @@ import jsxA11y from 'eslint-plugin-jsx-a11y';
 import noEffect from 'eslint-plugin-react-you-might-not-need-an-effect';
 
 import { authoredClasses } from './scripts/authored-classes.mjs';
+import { composition } from './scripts/eslint-composition-rule.mjs';
 import { stableSubscribe } from './scripts/eslint-subscribe-rule.mjs';
 import { noColourLiterals } from './scripts/eslint-token-rule.mjs';
 
@@ -52,7 +53,7 @@ import { noColourLiterals } from './scripts/eslint-token-rule.mjs';
  */
 
 // One object: flat config refuses the same plugin name given twice as different objects.
-const designSystem = { rules: { 'no-colour-literals': noColourLiterals, 'stable-subscribe': stableSubscribe } };
+const designSystem = { rules: { 'no-colour-literals': noColourLiterals, 'stable-subscribe': stableSubscribe, composition } };
 
 export default tseslint.config(
   // First, so that the rules below win: it switches `rules-of-hooks` off in
@@ -158,6 +159,19 @@ export default tseslint.config(
     },
     plugins: { 'design-system': designSystem },
     rules: { 'design-system/stable-subscribe': 'error' },
+  },
+
+  {
+    // Parts go together the way they were measured to hold (docs/composition.md). At zero, so an
+    // error. The apps' configs use it too.
+    name: 'design-system/composition',
+    files: ['src/components/**/*.tsx', 'src/stories/**/*.tsx'],
+    languageOptions: {
+      parser: tseslint.parser,
+      parserOptions: { ecmaFeatures: { jsx: true } },
+    },
+    plugins: { 'design-system': designSystem },
+    rules: { 'design-system/composition': ['error', { local: true }] },
   },
 
   /**
