@@ -80,6 +80,7 @@ env:
   EVIDENCE_RETENTION: 30
   # Both editions, or the input on dispatch.
   EDITION: ${{ inputs.edition || 'both' }}
+  COMPENDIUM_WORKERS: 4
 
 jobs:
   build:
@@ -157,6 +158,9 @@ jobs:
       # `build` fails `ci` and the release train. So every evidence step has its
       # own budget, and the largest path (compared capture, stage, upload: 17m)
       # leaves the checks above, ~2m on a normal run, 8m of the job's 25.
+      #
+      # Four pages at once (`COMPENDIUM_WORKERS`), one per core of the runner. The
+      # plates are the same bytes as one at a time produces.
       - name: Compendium
         if: ${{ github.event_name != 'pull_request' && !inputs.compare }}
         continue-on-error: true
