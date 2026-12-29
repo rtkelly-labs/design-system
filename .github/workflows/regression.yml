@@ -22,10 +22,12 @@ name: Full Regression
 # nothing the first had not. Something else cut from the smoke suite has to be
 # added here, or nothing runs it before the merge.
 #
-# It also waits for the work that is due before a merge without being a check on
-# the code: the before and after (`pr-evidence.yml`), which has to be on the pull
-# request by then but whose result is ignored. Left to its own trigger it lost
-# the race: auto-merge waits for required checks and for nothing else.
+# It also waits for the work that is due before a merge but not on every push:
+#   - the printed reports (`reports.yml`), which fail it if they fail;
+#   - the before and after (`pr-evidence.yml`), which has to be on the pull
+#     request by then but whose result is ignored.
+# Left to their own triggers they lost the race: auto-merge waits for required
+# checks and for nothing else.
 #
 # Commits pushed with `GITHUB_TOKEN` (a bot's commit) start no workflow, so
 # they get no status and the PR waits. Remove and re-add the label to run the
@@ -178,9 +180,24 @@ jobs:
       contents: write
       pull-requests: write
 
+  # The manifesto and compendium, printed and checked. A component can overflow a
+  # sheet, and on `main` that is red and holds the release train.
+  reports:
+    name: reports
+    needs: gate
+    if: needs.gate.outputs.full == 'true'
+    uses: ./.github/workflows/reports.yml
+    with:
+      gate: true
+    # `contents: write` is for its `publish` job, which runs only on a tag. A
+    # called job may not ask for more than this grants, even one that is skipped.
+    permissions:
+      contents: write
+      actions: read
+
   report:
     name: report
-    needs: [gate, narrow, evidence]
+    needs: [gate, narrow, reports, evidence]
     if: always() && needs.gate.outputs.full == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -192,18 +209,20 @@ jobs:
       - name: Report the verdict
         env:
           GH_TOKEN: ${{ github.token }}
-          RESULT: ${{ needs.narrow.result }}
+          VISUAL: ${{ needs.narrow.result }}
+          REPORTS: ${{ needs.reports.result }}
           EVIDENCE: ${{ needs.evidence.result }}
           SHA: ${{ github.event.pull_request.head.sha }}
           PR: ${{ github.event.pull_request.number }}
         run: |
           set -euo pipefail
-          case "${RESULT}" in
-            success)
+          results=" ${VISUAL} ${REPORTS} "
+          case "${results}" in
+            " success success ")
               state=success; description="Full regression passed"
               if [ "${EVIDENCE}" != success ]; then description="${description}; before/after pictures: ${EVIDENCE}"; fi ;;
-            cancelled) state=pending; description="Superseded by a newer run" ;;
-            *) state=failure; description="Full regression failed (${RESULT})" ;;
+            *" failure "*|*" skipped "*) state=failure; description="Full regression failed (visual: ${VISUAL}, reports: ${REPORTS})" ;;
+            *) state=pending; description="Superseded by a newer run" ;;
           esac
           # The label may have come off while this ran. Removing it posts pending
           # but skips `narrow`, so it never cancels this run; read the label now,

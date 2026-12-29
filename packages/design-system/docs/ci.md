@@ -229,6 +229,13 @@ base's instead, when the PR is labelled `ready-to-merge` or on `/evidence`
 own with a design-system ref and a `compare` ref. `samples-parity.yml` checks weekly that the latest
 release, built from git, packs byte for byte to the registry's tarball.
 
+### The printed reports
+
+`reports.yml` prints the Design Manifesto and the Compendium and checks the pages. It is outside `ci`,
+but a red run on `main` holds the release train, so it blocks a merge: `regression.yml` calls it once
+the PR is labelled `ready-to-merge` and fails if it fails. Before that, a pull request runs it only if
+it changes the report package or `DESIGN.md`, which the manifesto is printed from.
+
 ## 📸 Screenshot Walkthrough
 
 `pnpm walkthrough` captures every Storybook story on **every level**
