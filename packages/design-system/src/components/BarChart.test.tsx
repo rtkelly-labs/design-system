@@ -106,6 +106,10 @@ describe('BarChart', () => {
     const short = label(-10, { height: 80 });
     expect(short.text.getAttribute('dominant-baseline')).toBeNull();
     expect(short.y).toBeLessThan(Number(short.bar.getAttribute('y')));
+
+    // With a true minus (U+2212), as the axis prints it.
+    expect(narrow.text.textContent).toBe('\u221210');
+    expect(short.text.textContent).toBe('\u221210');
   });
 
   it('scales a chart whose values are all negative, or all zero', () => {
