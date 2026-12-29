@@ -1,0 +1,17 @@
+{
+  "pr": "697",
+  "head": "409fb7e698f7392b793bd283226d4a9f1174b4b7",
+  "base": "323d320c9c8e724b1ab5b2b226794eeda31b66cb",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 299,
+  "baseStatus": "rendered",
+  "changed": [
+    "control-rows-composition",
+    "control-rows-in-context",
+    "control-rows-sample-rows"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
