@@ -6,9 +6,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { useDrag } from '../src/apps/desktop/useDrag.ts';
 import { frontWindow, keepReachable, openAll, readOpen, reduceWindows, snapAt, spreadOut, writeOpen } from '../src/apps/desktop/windows.ts';
 import { NOWHERE, lastIn, leave, name, recent, refuse, step, visit } from '../src/apps/desktop/trail.ts';
-import { keep } from '../src/apps/desktop/copies.ts';
+import { keep, raise } from '../src/apps/desktop/copies.ts';
 import { reduceTray, waiting } from '../src/apps/desktop/tray.ts';
 import { readFromApp, readFromDesktop } from '../src/samples/bridge.ts';
+import { listenForCopies } from '../src/samples/copies.ts';
 import { isInPage, readAppLink } from '../src/samples/links.ts';
 import { reduceNotifications } from '../src/apps/desktop/notifications.ts';
 
@@ -162,7 +163,12 @@ test('a message is read only when it is one of ours and whole, and nothing else 
   const mark = 'desktop-app';
   assert.deepEqual(readFromApp({ mark, type: 'notify', title: 'Saved', intent: 'success', html: '<b>' }), { type: 'notify', title: 'Saved', intent: 'success' });
   assert.deepEqual(readFromApp({ mark, type: 'at', item: 'DS-1', title: 'One' }), { type: 'at', item: 'DS-1', title: 'One' });
-  assert.deepEqual(readFromApp({ mark, type: 'copied', text: 'x'.repeat(50_000) }), { type: 'copied', text: 'x'.repeat(50_000) });
+  const longest = 'x'.repeat(1_000_000);
+  assert.deepEqual(readFromApp({ mark, type: 'copied', text: longest }), { type: 'copied', text: longest });
+  assert.equal(readFromApp({ mark, type: 'copied', text: `${longest}x` }), null, 'a copy that is too long');
+  assert.equal(readFromApp({ mark, type: 'copied', text: '' }), null, 'a copy of nothing');
+  assert.deepEqual(readFromApp({ mark, type: 'copied', text: 'x', item: 'DS-1', title: 'One' }), { type: 'copied', text: 'x', item: 'DS-1', title: 'One' });
+  assert.deepEqual(readFromApp({ mark, type: 'copied', text: 'x', item: 4, title: 'One' }), { type: 'copied', text: 'x' });
   assert.deepEqual(readFromApp({ mark, type: 'at', item: 'DS-1', title: 'x'.repeat(2001) }), { type: 'at', item: 'DS-1', title: 'x'.repeat(2000) }, 'a long title is cut');
   assert.deepEqual(readFromDesktop({ mark, type: 'look', theme: 'sketch', weight: 'quiet' }), { type: 'look', theme: 'sketch', weight: 'quiet' });
   for (const junk of [
@@ -247,6 +253,37 @@ test('the same text is kept once, from where it was copied last, and the oldest 
   const many = Array.from({ length: 30 }, (_, i) => String(i)).reduce<Parameters<typeof keep>[0]>((all, text) => keep(all, { text, from: { app: 'x' } }), copies);
   assert.equal(many.length, 20);
   assert.equal(many[0]!.text, '29');
+});
+
+test('a copy made again goes first, and does not come back once it is gone', () => {
+  const [b, a] = ['a', 'b'].reduce<Parameters<typeof keep>[0]>((all, text) => keep(all, { text, from: { app: 'x' } }), []);
+  assert.deepEqual(raise([b!, a!], a!), [a, b]);
+  assert.deepEqual(raise([b!], a!), [b]);
+});
+
+test('a copy by a button says what was open when it was pressed, and nothing once stopped', async () => {
+  const written: (() => void)[] = [];
+  const write = () => new Promise<void>((done) => written.push(done));
+  const clipboard = { writeText: write as (text: string) => Promise<void> };
+  const page = Object.assign(new EventTarget(), { defaultView: { navigator: { clipboard } } }) as unknown as Document;
+  let open = 'DS-1';
+  const heard: string[] = [];
+  const stop = listenForCopies(page, () => {
+    const from = open;
+    return (text) => heard.push(`${text} from ${from}`);
+  });
+  const settle = () => new Promise((done) => setTimeout(done));
+  void clipboard.writeText('one');
+  open = 'DS-2';
+  written[0]!();
+  await settle();
+  assert.deepEqual(heard, ['one from DS-1']);
+  void clipboard.writeText('two');
+  stop();
+  written[1]!();
+  await settle();
+  assert.deepEqual(heard, ['one from DS-1']);
+  assert.equal(clipboard.writeText, write);
 });
 
 test('on a low desktop, tiles go in fewer rows, and stay as they are when none would do', () => {

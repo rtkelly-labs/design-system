@@ -30,7 +30,7 @@ import { APPS, APP_IDS, CLOCK, EARLIER, FIRST_OPEN, addressOf } from './data';
 import type { DesktopApp } from './data';
 import { Clipboard } from './Clipboard';
 import type { ClipboardTab, Taker, Takes } from './Clipboard';
-import { drop, keep } from './copies';
+import { drop, keep, raise } from './copies';
 import type { Copy } from './copies';
 import { Overview } from './Overview';
 import { reduceNotifications } from './notifications';
@@ -287,7 +287,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
                     <App
                       app={app}
                       asked={asked[w.id]}
-                      onCopied={(text) => setCopies((all) => keep(all, { text, from: lastIn(trail, w.id) }))}
+                      onCopied={(copy) => setCopies((all) => keep(all, copy))}
                       onFiles={(files) => addFiles(files)}
                       onTakes={(to) => setTakes((all) => ({ ...all, [w.id]: to }))}
                       onSaid={(said) => notify({ ...said, type: 'add', app: w.id, at: CLOCK })}
@@ -322,7 +322,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
           tab={clipboard}
           onTab={setClipboard}
           copies={copies}
-          onCopy={(copy) => setCopies((all) => keep(all, copy))}
+          onCopy={(copy) => setCopies((all) => raise(all, copy))}
           onDrop={(text) => setCopies((all) => drop(all, text))}
           nameOf={nameOf}
           onOpen={({ app, item }) => {
@@ -383,7 +383,7 @@ interface Asked {
 interface AppProps {
   app: DesktopApp;
   asked?: Asked;
-  onCopied: (text: string) => void;
+  onCopied: (copy: Copy) => void;
   /** Files dropped on it that it had no use for. */
   onFiles: (files: File[]) => void;
   onTakes: (to: Takes | null) => void;
@@ -429,7 +429,7 @@ function App({ app, asked, onCopied, onFiles, onTakes, onSaid, onOpen, onRefused
       case 'notify':
         return onSaid(message);
       case 'copied':
-        return onCopied(message.text);
+        return onCopied({ text: message.text, from: { app: app.id, item: message.item, title: message.title } });
       case 'takes':
         return onTakes(message.into === null ? null : { into: message.into, give: (files) => post(frame.current!.contentWindow!, new URL(src).origin, { type: 'files', files }) });
       case 'files':

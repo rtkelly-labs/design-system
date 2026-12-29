@@ -98,6 +98,8 @@ export function Clipboard({ tab, onTab, copies, onCopy, onDrop, nameOf, onOpen, 
 
 function Copies({ copies, onCopy, onDrop, nameOf, onOpen }: Pick<ClipboardProps, 'copies' | 'onCopy' | 'onDrop' | 'nameOf' | 'onOpen'>) {
   const { copied, failed, copy } = useCopyToClipboard();
+  /** The text that was copied from here last. */
+  const [last, setLast] = useState<string | null>(null);
   const list = useRef<HTMLUListElement>(null);
   return (
     <>
@@ -114,10 +116,12 @@ function Copies({ copies, onCopy, onDrop, nameOf, onOpen }: Pick<ClipboardProps,
               variant="quiet"
               aria-label={`Copy ${one.text.slice(0, 40)}`}
               onClick={async () => {
-                if (await copy(one.text)) onCopy(one);
+                if (!(await copy(one.text))) return;
+                setLast(one.text);
+                onCopy(one);
               }}
             >
-              {copied && one === copies[0] ? <CheckIcon size="sm" /> : <CopyIcon size="sm" />}
+              {copied && one.text === last ? <CheckIcon size="sm" /> : <CopyIcon size="sm" />}
             </Button>
             <Button
               size="icon-xs"
