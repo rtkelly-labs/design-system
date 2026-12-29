@@ -58,6 +58,7 @@ const LIB = path.join(ROOT, 'src/lib');
 const PROVIDERS = {
   'backgroundMotion.tsx': 'Internal to GeneratedBackground, which holds the contract. Its element only holds the canvas.',
   'ThemeProvider.tsx': 'A context provider. Its children render, it does not.',
+  'A11yProvider.tsx': 'A context provider. Its children render, it does not.',
   'docs/DocsLinkProvider.tsx': 'A context provider for the link component.',
   'docs/mdxComponents.tsx': 'A mapping object handed to MDXProvider, not a component.',
 };
@@ -97,7 +98,6 @@ const KNOWN_GAPS = {
 
   AnchorHeading: ['ref'],
   BlueskyIcon: ['ref'],
-  BracketText: ['ref'],
   CodeBlock: ['ref'],
   GitHubIcon: ['ref'],
   Glyph: ['ref'],

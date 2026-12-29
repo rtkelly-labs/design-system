@@ -56,6 +56,8 @@ export interface BarChartProps extends Omit<SVGProps<SVGSVGElement>, 'data'> {
   onBarClick?: (datum: BarChartDatum, index: number) => void;
 }
 
+/** What the axis leaves for a label when it places one, in px. The label's own size is its role's. */
+const TICK_ROOM = 13;
 const DEFAULT_VERTICAL_MARGIN = { top: 28, right: 24, bottom: 44, left: 48 };
 const DEFAULT_HORIZONTAL_MARGIN = { top: 20, right: 52, bottom: 36, left: 92 };
 
@@ -115,7 +117,7 @@ function BarChartCanvas({
         role="img"
         aria-label={ariaLabel ?? 'Empty chart'}
         className={cn(
-          'w-full max-w-full overflow-visible border-2 border-edge-default strong:border-edge-strong bg-surface-base',
+          'w-full max-w-full overflow-visible border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base',
           className,
         )}
         {...props}
@@ -126,9 +128,7 @@ function BarChartCanvas({
           textAnchor="middle"
           dominantBaseline="central"
           fill="var(--ds-text-muted)"
-          fontFamily="var(--ds-font-body)"
-          fontSize={13}
-          fontWeight="bold"
+          className="type-label tabular-nums"
         >
           {emptyMessage}
         </text>
@@ -227,7 +227,7 @@ function BarChartCanvas({
       role={interactive ? 'group' : 'img'}
       aria-label={ariaLabel ?? `Bar chart with ${data.length} categories`}
       className={cn(
-        'w-full max-w-full overflow-visible border-2 border-edge-default strong:border-edge-strong bg-surface-base',
+        'w-full max-w-full overflow-visible border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base',
         className,
       )}
       {...props}
@@ -281,9 +281,7 @@ function BarChartCanvas({
                     textAnchor={below ? 'end' : undefined}
                     dominantBaseline="central"
                     fill="var(--ds-text-primary)"
-                    fontFamily="var(--ds-font-body)"
-                    fontSize={13}
-                    fontWeight="bold"
+                    className="type-label tabular-nums"
                   >
                     {printed(d.value)}
                   </text>
@@ -317,9 +315,7 @@ function BarChartCanvas({
                   textAnchor="middle"
                   dominantBaseline={below ? 'hanging' : undefined}
                   fill="var(--ds-text-primary)"
-                  fontFamily="var(--ds-font-body)"
-                  fontSize={13}
-                  fontWeight="bold"
+                  className="type-label tabular-nums"
                 >
                   {printed(d.value)}
                 </text>
@@ -352,8 +348,8 @@ function BarChartCanvas({
               tickLength={4}
               tickLabelProps={{
                 fill: 'var(--ds-text-secondary)',
-                fontFamily: 'var(--ds-font-body)',
-                fontSize: 13,
+                className: 'type-note tabular-nums',
+                fontSize: TICK_ROOM,
                 textAnchor: 'end',
                 dominantBaseline: 'central',
                 dx: '-0.25em',
@@ -368,8 +364,8 @@ function BarChartCanvas({
               tickLength={4}
               tickLabelProps={{
                 fill: 'var(--ds-text-secondary)',
-                fontFamily: 'var(--ds-font-body)',
-                fontSize: 13,
+                className: 'type-note tabular-nums',
+                fontSize: TICK_ROOM,
                 textAnchor: 'middle',
                 dominantBaseline: 'hanging',
                 dy: '0.25em',
@@ -389,8 +385,8 @@ function BarChartCanvas({
               tickLength={4}
               tickLabelProps={{
                 fill: 'var(--ds-text-secondary)',
-                fontFamily: 'var(--ds-font-body)',
-                fontSize: 13,
+                className: 'type-note tabular-nums',
+                fontSize: TICK_ROOM,
                 textAnchor: 'middle',
                 dominantBaseline: 'hanging',
                 dy: '0.25em',
@@ -404,8 +400,8 @@ function BarChartCanvas({
               tickLength={4}
               tickLabelProps={{
                 fill: 'var(--ds-text-secondary)',
-                fontFamily: 'var(--ds-font-body)',
-                fontSize: 13,
+                className: 'type-note tabular-nums',
+                fontSize: TICK_ROOM,
                 textAnchor: 'end',
                 dominantBaseline: 'central',
                 dx: '-0.25em',

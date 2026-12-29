@@ -13,7 +13,7 @@ import { recipe } from '../../lib/recipe';
  *
  * The recipe below is the **delta** between the plugin's defaults and this
  * system: display headings, the first in capitals, rules under h1 and h2, hard-edged code
- * chips, mono tables, square list markers. Element modifiers (`prose-h1:`,
+ * chips, ruled tables, square list markers. Element modifiers (`prose-h1:`,
  * `prose-table:`) are the plugin's own mechanism for exactly this, so the
  * styling lives on the element as utilities and no descendant CSS is authored.
  *
@@ -55,23 +55,27 @@ const prose = recipe({
         'prose-ul:list-[square]',
         'prose-ol:marker:font-sans prose-ol:marker:font-bold',
 
-        // Inline code as a hard-edged chip. `pre > code` is untouched — the code
-        // block owns that.
-        'prose-code:border prose-code:border-edge-default prose-code:bg-surface-raised',
-        'prose-code:px-[0.35rem] prose-code:py-[0.1rem] prose-code:before:content-none prose-code:after:content-none',
+        // Inline code belongs to its sentence: the face and a light tint mark it, with no frame and
+        // no colour of its own. Only code outside a `pre`: a code block sets its own size and ground.
+        // Inside a hovered link the tint would sit under inverse text, so it goes. High contrast has
+        // no tints, so there it is outlined.
+        'prose-code:[&:not(pre_*)]:bg-surface-sunken prose-code:[&:not(pre_*)]:text-[0.9em] prose-code:[&:not(pre_*)]:font-medium',
+        'prose-code:[&:not(pre_*)]:px-[0.3em] prose-code:[&:not(pre_*)]:py-[0.1em] [&_a:hover_code]:bg-transparent',
+        'high-contrast:prose-code:[&:not(pre_*)]:outline-1 high-contrast:prose-code:[&:not(pre_*)]:outline-edge-subtle',
+        'prose-code:before:content-none prose-code:after:content-none',
 
         'prose-blockquote:border-l-4 prose-blockquote:bg-surface-raised prose-blockquote:px-5 prose-blockquote:py-3 [&_blockquote>:first-child]:mt-0 [&_blockquote>:last-child]:mb-0',
         'prose-hr:border-t prose-hr:border-edge-subtle sketch:prose-hr:border-dashed',
         'prose-img:border-2 prose-img:border-edge-strong',
         'prose-kbd:border-2 prose-kbd:border-edge-strong prose-kbd:shadow-hard-sm',
 
-        // Tables are data, so they read in mono at a tighter size, with every
+        // Tables are data, so they read at a tighter size, with every
         // cell ruled rather than only the header. The plugin sets the outer cells
         // flush, which suits a table with no box; in this one they need the room.
-        'prose-table:border-2 prose-table:border-edge-strong prose-table:font-sans prose-table:tabular-nums prose-table:text-[0.85rem]',
+        'prose-table:border prose-table:border-edge-default prose-table:font-sans prose-table:tabular-nums prose-table:text-[0.85rem]',
         'prose-thead:bg-surface-raised prose-th:px-3 prose-th:py-2 prose-td:px-3',
-        'prose-th:border-2 prose-th:border-edge-strong prose-th:uppercase prose-th:tracking-[0.04em] prose-th:text-accent-primary',
-        'prose-td:border-2 prose-td:border-edge-default prose-td:align-top',
+        'prose-th:border prose-th:border-edge-default prose-th:text-content-primary',
+        'prose-td:border prose-td:border-edge-default prose-td:align-top',
       ],
     },
   },

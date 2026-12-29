@@ -65,9 +65,8 @@ interface VisualCase {
  */
 const CASES: readonly VisualCase[] = [
   { id: 'components-actions-forms-button--default', snapshot: 'button-default.png' },
-  { id: 'components-actions-forms-button--bracketed', snapshot: 'button-bracketed.png' },
   { id: 'components-content-card--default', snapshot: 'card-default.png' },
-  // ADR 0010: a quiet page with one strong card and one primary action.
+  // DESIGN.md §6: a quiet page with one strong card and one primary action.
   { id: 'components-content-card--emphasis-budget', snapshot: 'card-emphasis-budget.png' },
   { id: 'presentation-slidedeck--default-deck', snapshot: 'slidedeck-default.png' },
   { id: 'blog-loremipsumpost--foundational-blog-post', snapshot: 'blog-post-foundational.png', fullPage: true },
@@ -76,7 +75,6 @@ const CASES: readonly VisualCase[] = [
   { id: 'foundations-swatch--group', snapshot: 'swatch-group.png' },
   { id: 'components-content-badge--intent', snapshot: 'badge-intent.png' },
   { id: 'components-content-tag--row', snapshot: 'tag-row.png' },
-  { id: 'components-content-brackettext--emphasis', snapshot: 'brackettext-emphasis.png' },
   { id: 'components-layout-divider--between-sections', snapshot: 'divider-between-sections.png' },
   // Generated backgrounds: one behind text, and a gallery of a family. Stills, so
   // the pictures are the same every time.
@@ -95,7 +93,7 @@ const CASES: readonly VisualCase[] = [
   // is in `MOBILE_CASES` below with the drawer open, so the pair asserts the
   // desktop and off-canvas layouts as one component.
   { id: 'components-layout-appshell--sidebar-open', snapshot: 'appshell-sidebar-open.png' },
-  // The shell with no permanent chrome (ADR 0014): a page with nothing to keep
+  // The shell with no permanent chrome (DESIGN.md §10): a page with nothing to keep
   // on screen, one with a bar for what it does, one that fills the window, and
   // the index itself.
   { id: 'components-layout-indexshell--default', snapshot: 'indexshell-default.png' },
@@ -111,6 +109,7 @@ const CASES: readonly VisualCase[] = [
   // asserted closed asserts nothing — the trap #132 names for press states.
   { id: 'components-overlays-tooltip--on-an-icon-button', snapshot: 'tooltip-on-an-icon-button.png' },
   { id: 'components-overlays-popover--open', snapshot: 'popover-open.png' },
+  { id: 'components-overlays-a11ymenu--open', snapshot: 'a11ymenu-open.png' },
   { id: 'components-overlays-menu--actions', snapshot: 'menu-actions.png' },
   // `fullPage`: the report frame is a page, and the part most likely to drift
   // — the header strip against the body rhythm — is only visible whole.
@@ -189,6 +188,7 @@ const CASES: readonly VisualCase[] = [
   // mark, track, thumb travel, disabled treatment and error border in a
   // single reviewed PNG rather than eight almost-identical ones.
   { id: 'components-actions-forms-checkbox--all-states', snapshot: 'checkbox-all-states.png' },
+  { id: 'components-actions-forms-a11ysettings--changed', snapshot: 'a11ysettings-changed.png' },
   { id: 'components-actions-forms-segmentedcontrol--default', snapshot: 'segmentedcontrol-default.png' },
   { id: 'components-actions-forms-switch--all-states', snapshot: 'switch-all-states.png' },
   // The groups (#239), on their `AllStates` stories for the same reason: the
@@ -357,6 +357,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-feedback-freshnessindicator--fresh', snapshot: 'freshnessindicator-fresh.png' },
   { id: 'components-data-idchip--in-table', snapshot: 'idchip-in-table.png' },
   { id: 'saas-observabilityconsole--checkout-incident', snapshot: 'observabilityconsole-checkout-incident.png', fullPage: true },
+  { id: 'components-icons-icons--all', snapshot: 'icons-all.png' },
   { id: 'components-icons-socialicon--brand-marks', snapshot: 'socialicon-brand-marks.png' },
 
   // System feedback. Each row is the state that rots unseen — a loading card
@@ -584,7 +585,7 @@ const MOBILE_CASES: readonly VisualCase[] = [
     snapshot: 'appshell-sidebar-open-mobile.png',
     onScreen: '[data-slot="drawer"]',
   },
-  // The index shell where every page has the bar (ADR 0014), and its index in
+  // The index shell where every page has the bar (DESIGN.md §10), and its index in
   // one column with the page's edge still in view.
   { id: 'components-layout-indexshell--default', snapshot: 'indexshell-default-mobile.png' },
   { id: 'components-layout-indexshell--index-open', snapshot: 'indexshell-index-open-mobile.png' },

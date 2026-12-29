@@ -1,8 +1,8 @@
 ---
 name: design-system-usage
 description: >
-  Build pages and components against @rtkelly-labs/design-system (brutalist React
-  + Tailwind 4 system). Activate when importing from @rtkelly-labs/design-system,
+  Build pages and components against @rtkelly-labs/design-system (React + Tailwind 4
+  system). Activate when importing from @rtkelly-labs/design-system,
   theming with its Level ladder, or using DataTable, SlideDeck, ThemeProvider.
   Covers the token rules, the single-primitive-library rule, and the component
   surfaces an agent cannot discover from code alone.
@@ -35,6 +35,28 @@ import { Button, DataTable, ThemeProvider } from '@rtkelly-labs/design-system';
    (table/virtual/hotkeys). Do not add Radix, shadcn, MUI, or Chakra
    alongside — focus-management collisions are the reason.
 
+## Icons
+
+Import them from the package: `CloseIcon`, `CheckIcon`, `SearchIcon`. They are Material Symbols,
+Sharp, at weight 400. Do not add another icon package and do not type `×` or `✓`. Leave `size` out
+and the icon follows its text; on its own it is `sm` 16, `md` 20, `lg` 24, `xl` 32 or `2xl` 40.
+`CloseIcon` closes, `CheckIcon` is chosen, passed or done, `FailedIcon` is failed, `HandIcon` waits on a
+person, `WarningIcon` warns and `ErrorIcon` heads a message about danger.
+
+When the one you need is missing, draw it with `drawIcon(name, path)`:
+
+1. Write only the centre lines of the strokes, on a 24px grid. Weight, ends and colour are given.
+2. Whole numbers from 3 to 21. Straight lines at 0, 45 or 90 degrees. A curve is a whole circle.
+3. Draw the object with about as many lines as its neighbours, no two closer than 2px.
+4. Assert `iconProblems(path)` is empty, then render it at 16px beside `WorkflowIcon`,
+   `NetworkIcon` and `TerminalIcon`, look at the picture, and redraw it if it stands out.
+
+```tsx
+import { drawIcon } from '@rtkelly-labs/design-system';
+
+export const PlugIcon = drawIcon('Plug', 'M8 3v6M16 3v6M5 9h14v6H5zM12 15v6');
+```
+
 ## DataTable
 
 `columns` + `data` (legacy `Column<T>[]` or TanStack `ColumnDef<T>[]`), or pass
@@ -47,9 +69,12 @@ The semantics are the component's, not TanStack's: every header has
 header is a native `<button>`, a `rowHeader` column (`meta.rowHeader` on a
 `ColumnDef`) renders `<th scope="row">`, and a windowed body reports the full
 dataset through `aria-rowcount` / `aria-rowindex`. Pass `caption` to say what
-the table is a table of — it becomes the table's accessible name. Row
-selection and a sticky header are deliberately not built: no consumer needs
-them yet (#245).
+the table is a table of — it becomes the table's accessible name.
+
+`onSelectionChange` with `selectedKeys` adds a column of checkboxes. Pass a
+`keyExtractor`, or the selection follows a row's position and not the row.
+`isRowSelectable` can refuse a row and give the reason. A sticky header is not
+built (#347).
 
 ## SlideDeck keyboard
 

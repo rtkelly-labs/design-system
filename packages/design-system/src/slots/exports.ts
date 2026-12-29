@@ -1,7 +1,7 @@
 /**
  * What the design system exports, classified from the running module, not from a list.
  *
- * `analyse()` reads `src/index.ts` as the module and sorts every export into one of four classes, and
+ * `analyse()` reads `src/index.ts` as the module and sorts every export into one of five classes, and
  * derives each composition part's parent mechanically. Three things consume it: the slot contract
  * (`slots.test.tsx`), the compendium's coverage test in `@rtkelly-labs/design-system-report`, and the
  * compendium's slot map. A NEW export is classified the moment it exists; nothing here is a list of
@@ -11,12 +11,14 @@
  *   component  a standalone, visible component.
  *   part       a composition piece of a parent (TabsList of Tabs). Derived from, in order: a story's
  *              `subcomponents`, living in the parent's file, or a name prefix of a parent export.
+ *   icon       one of `src/icons`: a single component under many names, whose slot is `icon`.
  *   provider   a context/wrapper with no visual of its own (name ends in Provider).
  *   nonvisual  hooks, tokens, utilities, classes, constants. Types are erased at runtime, so the type
  *              surface is the `api` evidence part's (scripts/evidence-api.mjs).
  */
 
 import * as ds from '../index';
+import * as icons from '../icons';
 import { ACRONYM_COMPONENTS } from '../../scripts/slot-contract.mjs';
 
 // Vite's `import.meta.glob`, typed locally: `vite/client` is not in this package's tsconfig, and
@@ -27,7 +29,7 @@ declare global {
   }
 }
 
-export type ExportClass = 'component' | 'part' | 'provider' | 'nonvisual';
+export type ExportClass = 'component' | 'part' | 'icon' | 'provider' | 'nonvisual';
 export type PartBasis = 'story-subcomponent' | 'same-file' | 'name-prefix';
 
 export interface ExportInfo {
@@ -106,6 +108,10 @@ export async function analyse(): Promise<Analysis> {
       continue;
     }
     const own = stories.get(name) ?? [];
+    if (name in icons) {
+      out.push({ name, class: 'icon', stories: own });
+      continue;
+    }
     if (/Provider$/.test(name)) {
       out.push({ name, class: 'provider', stories: own });
       continue;
@@ -126,7 +132,7 @@ export async function analyse(): Promise<Analysis> {
     out.push(base);
   }
 
-  const byClass: Record<ExportClass, string[]> = { component: [], part: [], provider: [], nonvisual: [] };
+  const byClass: Record<ExportClass, string[]> = { component: [], part: [], icon: [], provider: [], nonvisual: [] };
   for (const e of out) byClass[e.class].push(e.name);
   return { exports: out, storyFiles: Object.keys(storyLoaders).length, storyExports, byClass, storyModules };
 }

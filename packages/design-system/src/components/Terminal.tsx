@@ -39,7 +39,7 @@ export interface TerminalProps extends Omit<React.HTMLAttributes<HTMLDivElement>
 const terminal = recipe({
   slots: {
     // A reversed column starts at its end and stays there as it grows or the pane is resized, until someone scrolls back.
-    root: 'flex h-full min-h-0 flex-col-reverse overflow-auto bg-surface-base px-4 py-3 font-mono [word-spacing:0] text-sm leading-relaxed text-content-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
+    root: 'flex h-full min-h-0 flex-col-reverse overflow-auto bg-code-ground px-4 py-3 font-mono [word-spacing:0] text-sm leading-relaxed text-content-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
     // The free space goes under a session that does not fill the pane.
     session: 'mb-auto flex flex-col gap-3',
     run: 'flex flex-col gap-0.5',
