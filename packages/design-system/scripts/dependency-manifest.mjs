@@ -19,9 +19,9 @@ export const MANIFEST = {
     kind: 'runtime',
     why: 'Self-hosted Barlow, for text and headings. `styles.css` imports it, so it resolves from the consumer\u2019s install \u2014 see the banner in that file for why these are not fetched from Google. No variable build exists, so each weight is imported individually.',
   },
-  '@fontsource/ibm-plex-mono': {
+  '@fontsource/jetbrains-mono': {
     kind: 'runtime',
-    why: 'Self-hosted IBM Plex Mono, the mono face. No variable build exists, so four static weights are imported individually.',
+    why: 'Self-hosted JetBrains Mono, the mono face. Four static weights, the same four as Barlow, so a weight means one thing in both faces.',
   },
   'tailwind-variants': {
     kind: 'runtime',
