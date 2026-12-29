@@ -82,6 +82,21 @@ test('without them every prop of a component is drawn, each use on its own', () 
   assert.ok(axes.some((axis) => axis.drawn.length > 1));
 });
 
+test('without them a held prop is what every use of the component has', () => {
+  const missed = new Set<string>();
+  for (const { value: pattern } of PATTERNS) {
+    for (const seed of seeds(40)) {
+      const { axes } = draw(asked({ pattern, seed, rules: false }));
+      const held = Object.fromEntries(axes.filter(({ key }) => key.split('.')[0]! in PROPS).map(({ key, values }) => [key, String(values[0])]));
+      for (const { name, props } of pieces(draw(asked({ pattern, seed, rules: false, held })).root)) {
+        if (name === 'div') continue;
+        for (const [prop, values] of Object.entries(PROPS[name])) if (props[prop] !== values[0]) missed.add(`${name}.${prop}`);
+      }
+    }
+  }
+  assert.deepEqual([...missed].sort(), []);
+});
+
 test('the code it prints is code: it passes the package\'s own types', () => {
   const drawings = [true, false].flatMap((rules) => PATTERNS.flatMap(({ value: pattern }) => seeds(rules ? 12 : 4).map((seed) => print(draw(asked({ pattern, seed, rules })).root))));
   const name = (i: number) => path.join(ROOT, `src/apps/sandbox/printed-${i}.tsx`);

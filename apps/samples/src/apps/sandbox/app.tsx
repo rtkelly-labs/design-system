@@ -69,15 +69,19 @@ const ignore = () => {};
 const HEADING = 'sandbox-drawing';
 const PAGER = 'sandbox-pager';
 const openId = (seed: number) => `sandbox-open-${seed}`;
-/** What was pressed goes with what it changed, so focus is given to what comes in its place. */
+/**
+ * What was pressed goes with what it changed, so focus is given to what comes in
+ * its place: the choice of drawings, if the one that was open is not among them.
+ */
 function goTo(id: string, change: () => void) {
   flushSync(change);
-  document.getElementById(id)?.focus();
+  (document.getElementById(id) ?? document.getElementById(PAGER))?.focus();
 }
 
 function Combinations({ address, go }: { address: Address; go: Go }) {
   const { pattern, seed } = address;
   const count = AT_ONCE[pattern];
+  const last = Math.min(seed + count - 1, MOST);
   const held = Object.entries(address.held);
   return (
     <Stack gap="lg">
@@ -87,7 +91,7 @@ function Combinations({ address, go }: { address: Address; go: Go }) {
         actions={
           <Inline id={PAGER} tabIndex={-1} role="group" aria-label="Which drawings">
             <Button square variant="secondary" aria-label="The ones before" disabled={seed <= 1} onClick={() => go({ seed: Math.max(1, seed - count) })}><ChevronLeftIcon size="sm" /></Button>
-            <span className="font-mono text-sm" aria-live="polite">{seed} to {seed + count - 1}</span>
+            <span className="font-mono text-sm" aria-live="polite">{seed} to {last}</span>
             <Button square variant="secondary" aria-label="The next ones" disabled={seed + count > MOST} onClick={() => go({ seed: seed + count })}><ChevronRightIcon size="sm" /></Button>
             {/* From where you are, so that a page of the site never has a random number in it. */}
             <Button variant="primary" onClick={() => go({ seed: 1 + (hash(`shuffle/${seed}`) % 9999) })}>Shuffle</Button>
@@ -110,7 +114,7 @@ function Combinations({ address, go }: { address: Address; go: Go }) {
         </Inline>
       )}
       <ul className={cn('m-0 grid list-none gap-6 p-0', NARROW.has(pattern) && !address.both && 'lg:grid-cols-2 2xl:grid-cols-3')}>
-        {Array.from({ length: count }, (_, i) => seed + i).map((one) => <Sketched key={one} address={address} seed={one} go={go} />)}
+        {Array.from({ length: last - seed + 1 }, (_, i) => seed + i).map((one) => <Sketched key={one} address={address} seed={one} go={go} />)}
       </ul>
     </Stack>
   );
@@ -265,13 +269,15 @@ function Component({ address, go }: { address: Address; go: Go }) {
 
 /** What the page has in its frame: the drawing, and word to the page of what was found. */
 function Only({ address }: { address: Address }) {
-  const { root } = draw({ ...address, seed: address.open ?? address.seed });
+  const seed = address.open ?? address.seed;
+  const { root } = draw({ ...address, seed });
   const tell = useCallback((found: readonly string[]) => {
     document.documentElement.dataset.found = JSON.stringify(found);
     window.frameElement?.dispatchEvent(new CustomEvent(FOUND, { detail: found }));
   }, []);
   // Made again rather than changed, or it is measured with its sizes halfway from one drawing to the next.
-  return <main id="main-content"><Stage key={hash(JSON.stringify(root))} piece={root} scope="only" className="min-h-dvh sm:p-8" onFound={tell} /></main>;
+  // For each number too: two that are the same drawing are each told of.
+  return <main id="main-content"><Stage key={`${seed}/${hash(JSON.stringify(root))}`} piece={root} scope="only" className="min-h-dvh sm:p-8" onFound={tell} /></main>;
 }
 
 /**

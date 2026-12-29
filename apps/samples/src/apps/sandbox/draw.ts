@@ -273,18 +273,18 @@ function state(c: Chooser, about: Said, lead: boolean): Piece {
   const kind = c.one('State', ['empty', 'loading', 'wrong'] as const);
   if (kind === 'empty') return piece('EmptyState', { title: about.words(`No ${about.many} yet`), headingLevel: 3, description: about.note, action: act(c, about.action, lead) });
   if (kind === 'wrong') return piece('NoteBlock', { title: `Could not load ${about.many}`, ...(c.rules ? { type: c.one('State: note', ['warning', 'important'] as const) } : c.props('NoteBlock')) }, about.words(about.note));
-  return piece('Stack', c.props('Stack', { gap: GAPS }), piece('Skeleton', { shape: 'heading' }), ...[0, 1, 2].map(() => piece('Skeleton', c.props('Skeleton', { shape: ['text', 'block'] }))));
+  return piece('Stack', c.props('Stack', { gap: GAPS }), piece('Skeleton', c.rules ? { shape: 'heading' } : c.props('Skeleton')), ...[0, 1, 2].map(() => piece('Skeleton', c.props('Skeleton', { shape: ['text', 'block'] }))));
 }
 
 function tabs(c: Chooser, about: Said, lead: boolean): Piece {
   return piece(
     'Tabs',
     { defaultValue: 'list', ...c.props('Tabs', { variant: ['underline', 'segmented', 'merged'] }) },
-    piece('TabsList', { label: about.title }, piece('TabsTab', { value: 'list' }, about.words(about.title)), piece('TabsTab', { value: 'new' }, `New ${about.one}`), piece('TabsTab', { value: 'state' }, 'Archive')),
-    piece('TabsPanel', { value: 'list' }, c.one('Tabs: first', ['table', 'record'] as const) === 'table' ? table(c, about, lead) : record(c, about, lead)),
+    piece('TabsList', { label: about.title }, piece('TabsTab', { value: 'list', ...c.props('TabsTab') }, about.words(about.title)), piece('TabsTab', { value: 'new', ...c.props('TabsTab') }, `New ${about.one}`), piece('TabsTab', { value: 'state', ...c.props('TabsTab') }, 'Archive')),
+    piece('TabsPanel', { value: 'list', ...c.props('TabsPanel') }, c.one('Tabs: first', ['table', 'record'] as const) === 'table' ? table(c, about, lead) : record(c, about, lead)),
     // One panel is seen at a time, so each may lead.
-    piece('TabsPanel', { value: 'new' }, form(c, about, lead)),
-    piece('TabsPanel', { value: 'state' }, state(c, about, lead)),
+    piece('TabsPanel', { value: 'new', ...c.props('TabsPanel') }, form(c, about, lead)),
+    piece('TabsPanel', { value: 'state', ...c.props('TabsPanel') }, state(c, about, lead)),
   );
 }
 
