@@ -46,8 +46,14 @@ export const lastIn = ({ shown }: Trail, app: string): Place => shown[app] ?? { 
 /** A closed app starts afresh, so it is no longer at anything. */
 export const leave = (trail: Trail, app: string): Trail => ({ ...trail, shown: Object.fromEntries(Object.entries(trail.shown).filter(([id]) => id !== app)) });
 
-/** An app would not go where it was asked to. Its window is in front all the same, with what it was showing `before`. */
-export const refuse = (before: Trail, app: string): Trail => visit(before, lastIn(before, app));
+/**
+ * An app would not go to `place`. Its window is in front all the same, with what it was showing `before`.
+ * What has been closed since stays closed, and somebody who has gone on elsewhere stays there.
+ */
+export function refuse(now: Trail, before: Trail, place: Place): Trail {
+  if (!same(now.places[now.at], place)) return now;
+  return visit({ ...before, shown: leave(now, place.app).shown }, lastIn(before, place.app));
+}
 
 /** One back (`-1`) or forward (`1`), or the same trail at either end. */
 export function step(trail: Trail, by: -1 | 1): Trail {
