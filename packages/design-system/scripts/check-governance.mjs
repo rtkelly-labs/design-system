@@ -798,10 +798,10 @@ for (const job of ALL_JOBS) {
   }
   images.set(image, [...(images.get(image) ?? []), `${job.file} ${job.id}`]);
   for (const text of texts) {
-    if (/key=(?:visual-verdict|walkthrough-report)-/.test(text) && !text.includes(parsed[2])) {
+    if (/key=(?:visual-verdict|walkthrough-report)-|\s--image\s/.test(text) && !text.includes(parsed[2])) {
       problems.push(
-        `${at}: job \`${job.id}\` builds a cache key from render-inputs.mjs without the image ` +
-          `digest. The hash covers tracked files; the image is the one input none records.`,
+        `${at}: job \`${job.id}\` names a verdict, a report or stored renders without the digest of the ` +
+          `image it runs in. Tracked files are hashed; the image is the one input none records.`,
       );
     }
   }
