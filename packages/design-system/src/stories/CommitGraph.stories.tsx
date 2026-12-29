@@ -6,7 +6,7 @@ import { StatusMark } from '../components/review/StatusMark';
 const meta: Meta<typeof CommitGraph> = {
   title: 'Docs/Figures/CommitGraph',
   component: CommitGraph,
-  tags: ['autodocs', 'stable'],
+  tags: ['autodocs', 'preview'],
   parameters: { docs: { description: { component: 'A list of commits with their branches and merges drawn beside it. It draws anything that sits on a parent, so a stack of pull requests is the same figure. Every commit is a row of text, so nothing is only in the drawing.' } } },
 };
 
