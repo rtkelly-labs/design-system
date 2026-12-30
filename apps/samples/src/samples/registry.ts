@@ -152,6 +152,13 @@ export const SAMPLES: readonly SampleDef[] = [
     source: 'local',
   },
   {
+    slug: 'peaks',
+    group: 'pages',
+    title: 'Front page with peaks',
+    lede: 'A personal site’s first screen: a name, and a sun going down behind mountains. The picture is drawn from one number, so it can change every day.',
+    source: 'local',
+  },
+  {
     slug: 'observability',
     group: 'pages',
     title: 'Observability console',

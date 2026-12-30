@@ -116,10 +116,11 @@ CI is `.github/workflows/samples.yml` (these checks, then the compendium as evid
 
 ## Front pages
 
-Five pages are led by one large picture: `two-surfaces`, `docs-home`, `three-sides`, `spiral` and `ridgeline`.
+Six pages are led by one large picture: `two-surfaces`, `docs-home`, `three-sides`, `spiral`, `ridgeline` and `peaks`.
 Each takes a `title`, and `?title=<text>` in the address stands in for it, to try one. `src/apps/Title.tsx` sets it
 as large as its box allows, in the statement face, from letter widths kept in `src/apps/statement.ts`. That face is
 for the title and nothing else. Try a new layout with one short word, one long word, three words and an accent.
+`peaks` also takes a `seed`, and `?seed=<number>` tries one: look at several, because no two are alike.
 
 ## Tiers, cards and proposals
 

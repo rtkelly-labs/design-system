@@ -521,6 +521,26 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     ],
   },
   {
+    slug: 'peaks',
+    paths: [
+      {
+        id: 'default',
+        label: 'The landscape',
+        description: 'A name, and a sun behind mountains that keep clear of it.',
+        kind: 'default',
+      },
+      {
+        id: 'another',
+        label: 'Another seed',
+        description: 'The next number draws other mountains, and moves the sun.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('button', { name: 'Draw another' }).click();
+        },
+      },
+    ],
+  },
+  {
     slug: 'observability',
     paths: [
       {
