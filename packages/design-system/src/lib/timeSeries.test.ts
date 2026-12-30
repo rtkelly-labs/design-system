@@ -87,6 +87,10 @@ describe('timeSeries', () => {
     expect(withUnit('42', undefined)).toBe('42');
   });
 
+  it('moves a value to the next unit when it rounds up to 1000', () => {
+    expect([999.4, 999.5, 999_499, 999_500, -999_500, 999.6e6].map(formatMetric)).toEqual(['999', '1k', '999k', '1M', '-1M', '1G']);
+  });
+
   it('builds paths per run and curve', () => {
     const run = [{ x: 0, y: 0 }, { x: 10, y: 10 }, { x: 20, y: 0 }];
     expect(linePath([run])).toBe('M0,0L10,10L20,0');

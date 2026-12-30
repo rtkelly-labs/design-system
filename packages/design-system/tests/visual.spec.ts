@@ -94,7 +94,6 @@ const CASES: readonly VisualCase[] = [
   // width where it must not: the persistent column, no drawer. The same story
   // is in `MOBILE_CASES` below with the drawer open, so the pair asserts the
   // desktop and off-canvas layouts as one component.
-  { id: 'components-layout-appshell--sidebar-open', snapshot: 'appshell-sidebar-open.png' },
   // The shell with no permanent chrome (DESIGN.md §10): a page with nothing to keep
   // on screen, one with a bar for what it does, one that fills the window, and
   // the index itself.
@@ -266,7 +265,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-actions-forms-button-group--danger-beside-quiet', snapshot: 'buttongroup-danger-beside-quiet.png' },
   // The account flows (#252), every state a reader meets on the way through:
   // each flow at rest and after a failed submit, the reset flow's middle step,
-  // and the settings page in `AppShell`. The a11y suite reads these ids, so
+  // and the settings page in `IndexShell`. The a11y suite reads these ids, so
   // this list is also what puts the error states in front of axe.
   { id: 'saas-account-flows--sign-in', snapshot: 'account-flows-sign-in.png' },
   { id: 'saas-account-flows--sign-in-rejected', snapshot: 'account-flows-sign-in-rejected.png' },
@@ -333,7 +332,7 @@ const CASES: readonly VisualCase[] = [
   // than four. `DimMode` is gone: with `dim` collapsed into `midnight` it
   // rendered exactly what `DarkMode` renders, so asserting both was asserting
   // the same pixels twice under two names.
-  // Two admin applications on one `AppShell` (issue 249), in place of
+  // Two admin applications on one `IndexShell` (issue 249), in place of
   // `AdminDashboardLayout`'s pinned-Level pair: the finance console it
   // shipped, now a story fixture, and an unrelated CMS. Neither pins a Level,
   // so the a11y suite axes both on both, at both widths.
@@ -401,6 +400,11 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-code-symbolcard--class', snapshot: 'symbolcard-class.png' },
   { id: 'components-code-symbolcard--long-signature', snapshot: 'symbolcard-long-signature.png' },
   { id: 'components-code-symbolpopover--in-code', snapshot: 'symbolpopover-in-code.png' },
+  { id: 'components-code-dependencyneighbours--file', snapshot: 'dependencyneighbours-file.png' },
+  { id: 'components-code-dependencyneighbours--systems', snapshot: 'dependencyneighbours-systems.png' },
+  { id: 'components-code-dependencyneighbours--one-side', snapshot: 'dependencyneighbours-one-side.png' },
+  { id: 'components-code-filestrips--uses', snapshot: 'filestrips-uses.png' },
+  { id: 'components-code-filestrips--findings', snapshot: 'filestrips-findings.png' },
   { id: 'components-data-alertlist--mixed', snapshot: 'alertlist-mixed.png' },
   { id: 'components-data-incidenttimeline--resolved', snapshot: 'incidenttimeline-resolved.png' },
   { id: 'components-feedback-freshnessindicator--fresh', snapshot: 'freshnessindicator-fresh.png' },
@@ -610,7 +614,7 @@ const INTERACTIONS: readonly InteractionCase[] = [
  * The narrow viewport, where behaviour exists that the desktop set cannot reach.
  *
  * Every other case in this file is Desktop Chrome at 1280x720, so the docs
- * sidebar toggle, its scrim, the app-shell drawer and the responsive type and
+ * sidebar toggle, its scrim, the bar every `ShellPage` has there and the responsive type and
  * padding steps were asserted nowhere. `walkthrough` captures them, and
  * `AGENTS.md` says plainly that it is not a gate and its report is "nobody's job
  * to look" at.
@@ -643,12 +647,6 @@ const MOBILE_CASES: readonly VisualCase[] = [
   // column, the toggle at the head of the topbar. Open: the desktop row's
   // story again, where the same request now puts the sidebar in a left
   // drawer — `onScreen` asserts the panel is actually in the viewport.
-  { id: 'components-layout-appshell--default', snapshot: 'appshell-default-mobile.png' },
-  {
-    id: 'components-layout-appshell--sidebar-open',
-    snapshot: 'appshell-sidebar-open-mobile.png',
-    onScreen: '[data-slot="drawer"]',
-  },
   // The index shell where every page has the bar (DESIGN.md §10), and its index in
   // one column with the page's edge still in view.
   { id: 'components-layout-indexshell--default', snapshot: 'indexshell-default-mobile.png' },

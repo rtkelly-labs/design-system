@@ -20,7 +20,7 @@ export function PageTitle({
   ...props
 }: PageTitleProps) {
   const baseClasses = cn(
-    'inline-block max-w-full text-balance wrap-break-word type-title text-content-primary',
+    'inline-block max-w-full text-balance wrap-break-word type-heading-1 text-content-primary',
     framed ? 'border-4 border-double border-[var(--ds-border-strong)] px-6 py-4' : 'border-b-2 border-[var(--ds-border-strong)] py-2',
   );
 

@@ -145,6 +145,18 @@ describe('IndexShell', () => {
     expect(document.activeElement).toBe(corner());
   });
 
+  // It stays visible while it slides shut, and focus given to it then is lost when it hides.
+  it('is inert whenever it is closed, so Tab cannot follow it as it closes', () => {
+    renderShell();
+    const index = slot('index-shell-index');
+    expect(index.hasAttribute('inert')).toBe(true);
+    fireEvent.click(corner());
+    expect(index.hasAttribute('inert')).toBe(false);
+    fireEvent.keyDown(field(), { key: 'Escape' });
+    expect(index.hasAttribute('inert')).toBe(true);
+    expect(document.activeElement).toBe(corner());
+  });
+
   it('leaves focus alone on first render when closed', () => {
     renderShell();
     expect(document.activeElement).toBe(document.body);
@@ -1111,6 +1123,26 @@ describe('ShellPanel', () => {
       renderShell({ menu: 'launcher', groups: PICTURES, defaultOpen: true });
       fireEvent.click(screen.getByRole('button', { name: /^MMachine|^Machine/ }));
       expect(screen.getByRole('link', { name: 'Estate' }).dataset.tile).toBeUndefined();
+    });
+  });
+
+  describe('onNavigate', () => {
+    it('is told the page and the link is not followed, from the menu and from the dock', () => {
+      const onNavigate = vi.fn();
+      renderShell({ onNavigate, dock: ['jobs'], defaultOpen: true });
+      expect(fireEvent.click(entry('Jobs')!)).toBe(false);
+      expect(slot('index-shell-corner').getAttribute('aria-expanded')).toBe('false');
+      const dock = screen.getByRole('navigation', { name: 'Menu, main pages' });
+      expect(fireEvent.click(within(dock).getByRole('link', { name: /^Jobs/ }))).toBe(false);
+      expect(onNavigate.mock.calls).toEqual([['jobs'], ['jobs']]);
+    });
+
+    it('leaves a click that opens another tab to the link', () => {
+      const onNavigate = vi.fn();
+      renderShell({ onNavigate, defaultOpen: true, groups: [...GROUPS, { label: 'Out', items: [{ id: 'handbook', label: 'Handbook', href: 'https://example.com/handbook' }] }] });
+      expect(fireEvent.click(entry('Jobs')!, { ctrlKey: true })).toBe(true);
+      expect(fireEvent.click(entry('Handbook')!)).toBe(true);
+      expect(onNavigate).not.toHaveBeenCalled();
     });
   });
 

@@ -24,9 +24,12 @@ import { A11Y_PANEL, A11ySettings, a11yChanged, describeA11y } from './A11ySetti
 import { useOptionalA11y } from './A11yProvider';
 import type { A11yContextValue } from './A11yProvider';
 import { MEDIA_DEFINITIONS } from '../theme/media';
+import { TYPE_SET_ATTRIBUTE } from '../theme/type';
+import type { TypeSet } from '../theme/type';
 import { SiteLink } from './LinkProvider';
 import { Menu, MenuRadioGroup, MenuRadioItem } from './Menu';
 import { Popover } from './Popover';
+import { PortalTypeSetContext } from './portalTheme';
 import { SegmentedControl } from './SegmentedControl';
 import type { SegmentedControlChoice } from './SegmentedControl';
 
@@ -333,7 +336,7 @@ const shell = recipe({
       'flex min-h-11 shrink-0 cursor-pointer items-center gap-2 self-start border-0 bg-transparent px-3 type-body '
       + 'text-content-secondary underline-offset-4 hover:text-content-primary hover:underline',
     landingTitle:
-      'mx-3 mt-2 mb-2 flex border-b border-edge-default type-heading text-content-primary',
+      'mx-3 mt-2 mb-2 flex border-b border-edge-default type-heading-3 text-content-primary',
     landingLink: 'flex min-w-0 flex-1 items-center justify-between gap-3 text-content-primary no-underline',
     // One column with a rule to a row, so a note at the far end stays with its page.
     landingList: 'm-0 list-none p-0 [&>li]:mx-3 [&>li]:border-b [&>li]:border-edge-subtle [&_a]:-mx-3 [&_a]:w-auto',
@@ -349,7 +352,7 @@ const shell = recipe({
       + 'aria-selected:bg-surface-base aria-selected:type-strong',
     partCount: 'type-data text-content-muted',
     // In a narrow index the parts give way to the pages of the one chosen.
-    partTitle: 'mx-3 mb-2 type-heading sm:hidden',
+    partTitle: 'mx-3 mb-2 type-heading-3 sm:hidden',
     overview: 'mt-8 px-3',
     // Pages a search finds inside a section, under it.
     inside: 'mt-1 mb-3 ml-3 list-none border-l-2 p-0',
@@ -364,7 +367,7 @@ const shell = recipe({
       'flex size-8 shrink-0 cursor-pointer items-center justify-center border-0 border-l border-edge-default bg-transparent p-0 '
       + 'text-content-primary hover:bg-content-primary hover:text-surface-base',
     about: 'p-3',
-    aboutLabel: 'm-0 type-heading',
+    aboutLabel: 'm-0 type-heading-3',
     aboutText: 'm-0 mt-1 type-note text-content-secondary',
     // The groups follow the sheet across, one after another.
     group:
@@ -598,7 +601,7 @@ const FILL: Record<IndexShellAccent | NonNullable<IndexShellPage['noteIntent']>,
 /** An entry's icon, or its first letter if it has none. */
 function Picture({ item, className }: { item: ShellPanelItem; className: string }) {
   if (item.icon) return <item.icon className={cn('shrink-0', className)} />;
-  return <span aria-hidden="true" className={cn('flex shrink-0 items-center justify-center type-heading', className)}>{item.label.charAt(0)}</span>;
+  return <span aria-hidden="true" className={cn('flex shrink-0 items-center justify-center type-heading-3', className)}>{item.label.charAt(0)}</span>;
 }
 
 /**
@@ -624,12 +627,13 @@ interface DockProps {
   elsewhere?: ShellPanelItem;
   activeId?: string;
   highlight: IndexShellHighlight;
+  onChoose: (id: string) => (event: MouseEvent) => void;
   onMenu: () => void;
   menuRef: Ref<HTMLButtonElement>;
 }
 
 /** The pages gone between all day, under the bottom edge until they are reached for. */
-function Dock({ label, pages, elsewhere, activeId, highlight, onMenu, menuRef }: DockProps) {
+function Dock({ label, pages, elsewhere, activeId, highlight, onChoose, onMenu, menuRef }: DockProps) {
   const styles = shell();
   // Escape puts it away under a pointer that is still on it, until the pointer or the focus comes back.
   const [dismissed, setDismissed] = useState(false);
@@ -676,6 +680,7 @@ function Dock({ label, pages, elsewhere, activeId, highlight, onMenu, menuRef }:
                 <SiteLink
                   href={item.href}
                   current={current}
+                  onClick={onChoose(item.id)}
                   data-id={item.id}
                   data-filled={filled ? '' : undefined}
                   className={shell(filled ? {} : { accent }).dockEntry({ class: fill })}
@@ -789,10 +794,19 @@ export interface IndexShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
   defaultOpen?: boolean;
   /** Called with the next state: the corner control, the shortcut, Escape, a press on the page, a choice. */
   onOpenChange?: (open: boolean) => void;
+  /**
+   * Called with a page's `id` when it is chosen, here or in the dock, and its
+   * link is then not followed. For an application that changes view without a
+   * router. A click that opens another tab still follows the link, and a
+   * `LinkProvider` is the way to give every link to a router.
+   */
+  onNavigate?: (id: string) => void;
   /** Open and close on Ctrl+K, or Command+K on an Apple device. On by default; turn it off if the application uses it. */
   shortcut?: boolean;
   /** Merged into the root's classes. */
   className?: string;
+  /** `dense` for an application people work in all day: its titles are smaller. See `docs/adr/0017-type-is-asked-for-by-role.md`. */
+  'data-type-set'?: TypeSet;
 }
 
 /*
@@ -1128,8 +1142,6 @@ function MoreBelow({ scroller }: { scroller: HTMLElement | null }) {
  * tiles, and an entry's `live` gives its tile a figure or a few words. `highlight`
  * says what the one coloured tile means.
  *
- * Reach for `AppShell` instead when navigation should always be visible.
- *
  * @example
  * ```tsx
  * <IndexShell label="Rig menu" activeId="jobs" groups={groups}>
@@ -1156,12 +1168,15 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     open: controlledOpen,
     defaultOpen = false,
     onOpenChange,
+    onNavigate,
     shortcut = true,
     className,
+    [TYPE_SET_ATTRIBUTE]: typeSet,
     ...props
   },
   ref,
 ) {
+  const inheritedTypeSet = useContext(PortalTypeSetContext);
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   const open = controlledOpen ?? ownOpen;
   const [text, setText] = useState('');
@@ -1208,6 +1223,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     setScroller(element);
   }, []);
   const sheet = useRef<HTMLDivElement>(null);
+  const indexRef = useRef<HTMLDivElement>(null);
 
   // Read at call time, so the listeners below keep one identity however the
   // caller writes its callback.
@@ -1222,10 +1238,12 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
   }, []);
 
   // `inert` through the DOM: React 18, which the peer range allows, does not
-  // know the boolean.
+  // know the boolean. The index stays visible while it slides shut, and focus
+  // that went into it then would be lost when it hides.
   const wasOpen = useRef(false);
   useEffect(() => {
     sheet.current?.toggleAttribute('inert', open);
+    indexRef.current?.toggleAttribute('inert', !open);
     if (open) {
       // On a touch screen the field would raise the keyboard over the index.
       const touch = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
@@ -1333,9 +1351,14 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     const chip = !renderDetail && item.noteIntent && [styles.chip(), accentFillClass(item.noteIntent)];
     return <span data-slot="index-shell-detail" className={styles.detail({ class: chip })}>{content}</span>;
   };
-  const choose = (event: MouseEvent) => {
-    // A modified click opens another tab; this one stays as it is.
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const choose = (id: string) => (event: MouseEvent) => {
+    // One that opens another tab leaves this one as it is: a modified click, or a link out.
+    const { target } = event.currentTarget as HTMLAnchorElement;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || target === '_blank') return;
+    if (onNavigate) {
+      event.preventDefault();
+      onNavigate(id);
+    }
     setOpen(false);
   };
   const landing = searching ? undefined : listed
@@ -1564,14 +1587,15 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         {content}
       </button>
     ) : (
-      <SiteLink href={item.href} current={item.id === activeId} onClick={choose} {...shared}>
+      <SiteLink href={item.href} current={item.id === activeId} onClick={choose(item.id)} {...shared}>
         {content}
       </SiteLink>
     );
   };
 
   return (
-    <div ref={ref} data-slot="index-shell" data-docked={hasDock ? '' : undefined} className={styles.root({ class: className })} {...props}>
+    <PortalTypeSetContext.Provider value={typeSet ?? inheritedTypeSet}>
+    <div ref={ref} data-slot="index-shell" {...{ [TYPE_SET_ATTRIBUTE]: typeSet }} data-docked={hasDock ? '' : undefined} className={styles.root({ class: className })} {...props}>
       <button
         ref={corner}
         type="button"
@@ -1587,7 +1611,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         {open ? <CloseIcon size="xl" /> : <IndexIcon size="xl" className={here ? styles.mark() : undefined} />}
       </button>
 
-      <div id={id} data-slot="index-shell-index" className={styles.index({ class: hasFooter && footer === 'bar' && 'lg:[@media(pointer:fine)]:pb-8' })}>
+      <div ref={indexRef} id={id} data-slot="index-shell-index" className={styles.index({ class: hasFooter && footer === 'bar' && 'lg:[@media(pointer:fine)]:pb-8' })}>
         <div className={styles.searchRow()}>
           {/* Not `type="search"`: there the first Escape clears the text, and one press should close the index. */}
           <input
@@ -1636,7 +1660,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
                     current={landing.section.id === activeId}
                     data-slot="index-shell-item"
                     className={shell({ open, accent: landing.group.accent }).landingLink()}
-                    onClick={choose}
+                    onClick={choose(landing.section.id)}
                   >
                     {landingLabel}
                     <ArrowRightIcon size="lg" />
@@ -1757,7 +1781,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         {hasFooter && <FooterCorner settings={settings} facts={facts} a11y={a11y} always={footer === 'corner'} />}
       </div>
       {hasDock && !open && (
-        <Dock label={label} pages={docked} elsewhere={elsewhere} activeId={activeId} highlight={highlight} onMenu={() => setOpen(true)} menuRef={all} />
+        <Dock label={label} pages={docked} elsewhere={elsewhere} activeId={activeId} highlight={highlight} onChoose={choose} onMenu={() => setOpen(true)} menuRef={all} />
       )}
       {hasFooter && footer === 'bar' && <FooterBar settings={settings} facts={facts} a11y={a11y} open={open} />}
 
@@ -1779,6 +1803,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         />
       )}
     </div>
+    </PortalTypeSetContext.Provider>
   );
 });
 
@@ -1795,8 +1820,10 @@ const ShellPageContext = createContext<ShellPageContextValue | null>(null);
 const page = recipe({
   slots: {
     root: 'h-full print:h-auto print:overflow-visible',
-    header: 'z-raised flex h-14 shrink-0 items-center gap-4 border-b strong:border-b-2 border-edge-default strong:border-edge-strong bg-surface-base pr-6 pl-18 print:static print:pl-6',
-    title: 'min-w-0 truncate type-heading text-content-primary',
+    header: 'z-raised flex h-14 shrink-0 items-center gap-4 border-b strong:border-b-2 border-edge-default strong:border-edge-strong bg-surface-base pr-6 pl-18 print:static print:pl-6 '
+      // With a dock there is no corner to leave room for.
+      + 'group-data-docked/shell:lg:[@media(hover:hover)]:pl-6',
+    title: 'min-w-0 truncate type-heading-3 text-content-primary',
     count: 'ml-2 type-body text-content-muted tabular-nums',
     // One line, scrolled sideways when it does not fit: a second line would cover the page.
     context: 'flex min-w-0 flex-1 items-center gap-3 self-stretch overflow-x-auto whitespace-nowrap *:shrink-0',
@@ -1827,11 +1854,11 @@ const page = recipe({
         // under; without it the icon would cover whatever passed.
         header: 'lg:static lg:pl-20',
         // Large, it is the page's one statement, so it is in capitals (DESIGN.md §7). In a bar it is a label.
-        title: 'lg:type-title',
-        body: 'lg:ml-14',
+        title: 'lg:type-heading-1',
+        body: 'lg:ml-14 group-data-docked/shell:lg:[@media(hover:hover)]:ml-0',
       },
     },
-    { chrome: 'icon', layout: 'panes', class: { title: 'lg:type-heading' } },
+    { chrome: 'icon', layout: 'panes', class: { title: 'lg:type-heading-3' } },
   ],
 });
 

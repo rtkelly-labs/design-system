@@ -14,8 +14,10 @@ export interface TypeSpecimenProps extends React.HTMLAttributes<HTMLDivElement> 
 
 /* Written out in full: Tailwind finds a utility by reading its name in the source. */
 const ROLE_CLASS: Record<TypeRole, string> = {
-  title: 'type-title',
-  heading: 'type-heading',
+  'heading-1': 'type-heading-1',
+  'heading-2': 'type-heading-2',
+  'heading-3': 'type-heading-3',
+  'heading-4': 'type-heading-4',
   body: 'type-body',
   label: 'type-label',
   note: 'type-note',
@@ -27,8 +29,10 @@ const ROLE_CLASS: Record<TypeRole, string> = {
 };
 
 const SAMPLES: Record<TypeRole, string> = {
-  title: 'Payouts',
-  heading: 'Waiting on a bank',
+  'heading-1': 'Payouts',
+  'heading-2': 'This month',
+  'heading-3': 'Waiting on a bank',
+  'heading-4': 'Bank details',
   body: 'Each payout is retried twice before it is handed to a person.',
   label: 'Paid this month',
   note: '21 payouts in 4 currencies',
