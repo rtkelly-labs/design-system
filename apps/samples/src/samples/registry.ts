@@ -131,7 +131,7 @@ export const SAMPLES: readonly SampleDef[] = [
   },
   {
     slug: 'desktop',
-    group: 'pages',
+    group: 'work',
     title: 'Desktop',
     lede: 'The other pages as windows on one desktop: drag them, size them, snap them to a side and link to what is open.',
     source: 'local',
@@ -140,7 +140,7 @@ export const SAMPLES: readonly SampleDef[] = [
   },
   {
     slug: 'colours',
-    group: 'pages',
+    group: 'system',
     title: 'Colour finder',
     lede: 'Pick a colour off the screen to find the token nearest to it for each job, and the grounds it can be read on.',
     source: 'local',
