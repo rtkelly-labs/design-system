@@ -45,6 +45,7 @@ Everything is a `pnpm` script; these are the ones whose names do not give them a
 | `pnpm check:guardrails` | estate & consumer guardrails verifier (`.ls-lint.yml` CSS ban, token rules, escape hatches) |
 | `pnpm test:types` | the public types as a consumer compiles them: assertions in `type-tests/` against the **built** `dist/index.d.ts` — needs `pnpm build`; see [`docs/testing.md`](./docs/testing.md) |
 | `pnpm test:leaks` | the unit suite shuffled with no per-file isolation, N times — the detector `isolate: false` stands on; not a gate |
+| `pnpm test:compose` | builds scenes nobody wrote, one seeded random edit at a time, and measures each; `--rules` tries the composition rules, `--check` fails on a defect that is not already pinned; not a gate, see [`docs/composition.md`](./docs/composition.md) |
 | `pnpm test:explore` | random keys, clicks and pointing on the built stories that own the keyboard, checking focus after each — needs `pnpm build-storybook`; not a gate, see [`docs/testing.md`](./docs/testing.md) |
 | `pnpm test:visual` | the baseline-free visual checks (application shapes, control rows, and each case's non-image assertions) — **in the pinned image only**; no golden images, see [`docs/visual-regression.md`](./docs/visual-regression.md) |
 | `pnpm evidence:render` | the screenshot cases, for PR evidence — writes every image (`--update-snapshots=all`) and compares none; the non-image assertions still run |
@@ -138,6 +139,7 @@ Load these when the task is in them, not before.
 | CI shape, and the screenshot walkthrough | [`docs/ci.md`](./docs/ci.md) |
 | Evidence on a PR — before/after stills built (`/evidence`), video still a design; **evidence per commit** — `evidence-<part>-<sha>` artifacts, manifests, dedupe against the merge base, weekly `evidence-*` release assets for `main` | [`docs/evidence-pipeline.md`](./docs/evidence-pipeline.md) |
 | Whole-page samples, the blind-trial harness and the samples compendium (`apps/samples`, outside the workspace, installed from a packed tarball) | [`../../apps/samples/AGENTS.md`](../../apps/samples/AGENTS.md); [`docs/adr/0013-samples-live-in-the-monorepo.md`](./docs/adr/0013-samples-live-in-the-monorepo.md) |
+| Composition rules — what was tried, what came of it, and what enforces each | [`docs/composition.md`](./docs/composition.md) |
 | Unit tests | [`docs/testing.md`](./docs/testing.md) |
 | The published API surface | [`docs/api-surface.md`](./docs/api-surface.md) |
 | Dependencies, and the ones held back | [`docs/dependencies.md`](./docs/dependencies.md) |

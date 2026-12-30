@@ -208,3 +208,11 @@ bombadil browser inspect`. **Read the trace before believing it.** The usual fal
 that mistakes one element for another as a live story redraws. Fix that in the property. Do not
 delete the property or stop the action that found it. The explorer acts every 35 ms, so repeat what it
 did at a person's speed too: some findings need a key inside one frame, and others are there all day.
+
+## 🧩 Composition
+
+`pnpm test:compose` builds scenes from the parts at random and measures them: what overflows, what
+collapses, what is off its line, and what moves when something else changes. Unlike exploration, a
+seed is a walk, so a run repeats exactly. How it works, and the rules it is there to test, are in
+[`composition.md`](./composition.md). It runs in `experiments.yml` when a PR carries the
+`experiment:composition` label.
