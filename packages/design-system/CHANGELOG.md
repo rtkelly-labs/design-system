@@ -39,6 +39,8 @@ in [`docs/adr/`](./docs/adr/).
 
 **`AppsIcon`, `ClipboardIcon` and `DesktopIcon` are new.** Nothing to do.
 
+**A stale `FreshnessIndicator` says less.** It reads `Stale · 5m ago`, not `Stale · updated 5m ago`, so it takes no more room than when it was fresh, and does not wrap and move the page when the data goes stale. Update a test that looks for the old words.
+
 **Heading anchors are the ones `github-slugger` makes.** `slugify` and `Slugger` promised that and missed it three ways, so a link built from one could go nowhere on a page built by `rehype-slug`. Emoji, symbols and punctuation outside ASCII are dropped (`🚀 Getting started` is `-getting-started`). A space at an end is a hyphen, and a tab or line break is dropped: the text is no longer trimmed. A repeated heading skips a number another heading has (`Example`, `Example`, `Example 1` ends in `example-1-1`). Check links you have written by hand to such headings.
 
 **`ColorField` is new.** A colour to type, to choose in the browser's picker, or to pick off the screen where the browser can. `toHex` says whether what was typed is a colour, and `nearestColors(value, LEVELS.sketch.accent)` finds the tokens that look most like one. `PipetteIcon` is new too. Nothing to do.
