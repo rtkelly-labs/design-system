@@ -1,12 +1,12 @@
 'use client';
 
 import '@fontsource/big-shoulders-display/latin-900.css';
-import { useMemo, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { cn } from '@rtkelly-labs/design-system';
 import { planStatement, statementSize } from './statement';
 
 /** What the front pages say unless they are told otherwise. */
-export const TITLE = 'Design System';
+const TITLE = 'Design System';
 
 const LONGEST = 60;
 const never = () => () => {};
@@ -28,7 +28,7 @@ export function Title({ children = TITLE, className, textClassName }: {
   textClassName?: string;
 }) {
   const title = useSyncExternalStore(never, asked, () => null) ?? children;
-  const statement = useMemo(() => planStatement(title), [title]);
+  const statement = planStatement(title);
   return (
     <h1 className={cn('m-0 [container-type:inline-size]', className)}>
       {/* The package sets the face of a heading itself, so this one goes on an element inside it. */}

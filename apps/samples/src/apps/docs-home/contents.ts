@@ -1,37 +1,3 @@
-/**
- * The three places, each with one accent that it keeps all the way down the page. Large areas are
- * stepped on paper: `block` and `square` are the same colour, for the link and the squares round it.
- */
-export const PLACES = [
-  {
-    id: 'docs',
-    title: 'Docs',
-    ink: 'text-accent-primary',
-    fill: 'bg-accent-primary',
-    rule: 'border-accent-primary',
-    block: 'bg-accent-primary text-content-inverse',
-    square: 'fill-accent-primary',
-  },
-  {
-    id: 'components',
-    title: 'Components',
-    ink: 'text-accent-secondary',
-    fill: 'bg-accent-secondary',
-    rule: 'border-accent-secondary',
-    block: 'bg-accent-secondary sketch:bg-accent-secondary/55 slate:text-content-inverse sketch:text-content-primary',
-    square: 'fill-accent-secondary sketch:fill-accent-secondary/55',
-  },
-  {
-    id: 'examples',
-    title: 'Examples',
-    ink: 'text-accent-tertiary',
-    fill: 'bg-accent-tertiary',
-    rule: 'border-accent-tertiary',
-    block: 'bg-accent-tertiary sketch:bg-accent-tertiary/25 slate:text-content-inverse sketch:text-content-primary',
-    square: 'fill-accent-tertiary sketch:fill-accent-tertiary/25',
-  },
-] as const;
-
 export const GUIDES = [
   { group: 'Start', pages: ['Install', 'Next.js', 'Your first page'] },
   { group: 'Theme', pages: ['Slate and Sketch', 'Colour by job', 'Type'] },

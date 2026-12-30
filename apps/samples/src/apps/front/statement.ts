@@ -11,32 +11,28 @@ const WIDTHS: Record<number, string> = {
   410: 'EFLTªº"/\\', 420: 'Z', 460: 'JY“”^-™¢', 475: 'BPRSXÞ$§¥®', 480: 'A?¿×', 490: '27CHU', 500: 'DGKOQVØ689„',
   520: '0345=−', 545: 'NÐ£~+±÷–', 575: '<>€½¼¶', 620: '&', 690: 'ÆŒ%©_', 725: '@¾…', 745: '#M', 800: 'W', 905: '—',
 };
-const WIDTH = new Map(Object.entries(WIDTHS).flatMap(([width, letters]) => [...letters].map((letter) => [letter, Number(width) / 1000])));
+const WIDTH = new Map(Object.entries(WIDTHS).flatMap(([width, letters]) => [...letters].map((letter) => [letter, Number(width)])));
+const SPACE = WIDTH.get(' ')!;
 
-/** The width of a line in ems. An accent takes no more than its letter does, and an unknown letter gets a whole em. */
+/** The width of a line. An accent takes no more than its letter does, and an unknown letter gets a whole em. */
 export const lineWidth = (line: string): number =>
-  [...line.toUpperCase().normalize('NFD').replace(/\p{Mn}/gu, '')].reduce((sum, letter) => sum + (WIDTH.get(letter) ?? 1), 0);
+  [...line.toUpperCase().normalize('NFD').replace(/\p{Mn}/gu, '')].reduce((sum, letter) => sum + (WIDTH.get(letter) ?? 1000), 0);
 
 /** A sign on its own goes with the word after it, not at the end of a line. */
 const joined = (title: string) => title.trim().replace(/\s+/g, ' ').replace(/(?<=^| )([&+–—-]) /g, '$1\u00a0');
 
-/** The narrowest that `words` can be set in, for one line, then for up to two, and so on. */
-function narrowest(words: readonly string[], most: number): number[] {
-  const widths = words.map(lineWidth);
-  // What the words from each one on need. Past the last there is nothing left to set.
-  let rest = [...words.map(() => Infinity), 0];
-  return Array.from({ length: most }, () => {
-    rest = rest.map((_, first) => {
-      let best = first === words.length ? 0 : Infinity;
-      let width = -lineWidth(' ');
-      for (let last = first; last < words.length; last++) {
-        width += lineWidth(' ') + widths[last]!;
-        best = Math.min(best, Math.max(width, rest[last + 1]!));
-      }
-      return best;
-    });
-    return rest[0]!;
-  });
+/** How many lines a browser makes of words `widths` wide: each line takes as many as fit in `room`. */
+function linesIn(room: number, widths: readonly number[]): number {
+  let lines = 1;
+  let taken = -SPACE;
+  for (const width of widths) {
+    taken += SPACE + width;
+    if (taken > room) {
+      lines++;
+      taken = width;
+    }
+  }
+  return lines;
 }
 
 export interface Setting {
@@ -57,16 +53,14 @@ const MOST_LINES = 5;
 
 export function planStatement(title: string): Statement {
   const text = joined(title);
-  const words = text.split(' ');
   const capitals = text.toUpperCase();
   const above = /\p{Mn}/u.test(capitals.normalize('NFD').replace(/\u0327/g, ''));
   const below = /[QÇ,;$()[\]{}]/.test(capitals);
-  const settings: Setting[] = [];
-  narrowest(words, Math.min(MOST_LINES, words.length)).forEach((needs, index) => {
-    const width = Math.ceil(needs * 102) / 100;
-    // One more line is only worth having if it makes the title narrower.
-    if (width < (settings.at(-1)?.width ?? Infinity)) settings.push({ width, lines: index + 1 });
-  });
+  const widths = text.split(' ').map(lineWidth);
+  // The narrowest room for each number of lines is as wide as some run of the words. Widest first, so the narrowest is kept.
+  const runs = widths.flatMap((_, from) => widths.slice(from).map((_, more) => widths.slice(from, from + more + 1).reduce((sum, width) => sum + SPACE + width)));
+  const rooms = new Map(runs.filter((room) => room >= Math.max(...widths)).sort((a, b) => b - a).map((room) => [linesIn(room, widths), room]));
+  const settings = [...rooms].filter(([lines]) => lines <= MOST_LINES).map(([lines, room]) => ({ lines, width: Math.ceil(room * 0.102) / 100 }));
   return { text, leading: 0.84 + (below ? 0.12 : 0) + (above ? 0.2 : 0), settings };
 }
 

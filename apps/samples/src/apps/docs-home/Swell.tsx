@@ -2,11 +2,11 @@
 
 import { useState } from 'react';
 import { cn } from '@rtkelly-labs/design-system';
+import { PLACES } from '../front/places';
 import { LETTERS, NARROW, swell, WIDE } from './squares';
 import type { Field } from './squares';
-import { PLACES } from './ways';
 
-/** One map, drawn as a grid whose cell is 1em. */
+/** One map, drawn as a grid. */
 function Places({ field, className }: { field: Field; className: string }) {
   // The pointer and the focus come and go on their own.
   const [pointer, setPointer] = useState<number | null>(null);
@@ -15,7 +15,7 @@ function Places({ field, className }: { field: Field; className: string }) {
     <nav
       aria-label="Places"
       style={{ gridTemplateAreas: field.areas }}
-      className={cn('grid auto-cols-[1em] auto-rows-[1em] justify-end overflow-hidden text-(length:--cell)', className)}
+      className={cn('grid auto-cols-[1em] auto-rows-[1em] justify-end overflow-hidden', className)}
     >
       <svg viewBox={`0 0 ${field.columns} ${field.rows}`} aria-hidden="true" className="col-span-full row-span-full size-full sketch:stroke-content-primary sketch:stroke-[1.75px]">
         {field.squares.map(({ x, y, far }) => {
@@ -29,7 +29,7 @@ function Places({ field, className }: { field: Field; className: string }) {
               height={1}
               vectorEffect="non-scaling-stroke"
               style={{ scale: size, transitionDelay: `${Math.round(travel * 40)}ms` }}
-              className={cn('origin-center [transform-box:fill-box] [transition:scale_320ms_steps(4),fill_0s] motion-reduce:transition-none', PLACES[place]!.square)}
+              className={cn('origin-center [transform-box:fill-box] [transition:scale_320ms_steps(4),fill_0s] motion-reduce:transition-none', PLACES[place]!.shape)}
             />
           );
         })}
@@ -58,7 +58,7 @@ function Places({ field, className }: { field: Field; className: string }) {
 
 /**
  * The page's index: three links in a grid of squares that grow towards them. Point at a link, or
- * move the focus to it, and its colour spreads. `--cell` is the side of a cell.
+ * move the focus to it, and its colour spreads. A cell is 1em.
  */
 export function Swell() {
   return (
