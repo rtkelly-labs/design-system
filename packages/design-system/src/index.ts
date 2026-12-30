@@ -88,7 +88,6 @@ export * from './components/Stack';
 export * from './components/Toolbar';
 export * from './components/FieldAction';
 export * from './components/Divider';
-export * from './components/AsciiDivider';
 export * from './components/ThemeProvider';
 // Server-safe: a root layout calls `getThemeInitScript`, and that layout is a
 // server component under the Next App Router. See the module's header.
@@ -200,7 +199,7 @@ export * from './components/SocialIcon';
 export * from './components/Glyph';
 
 // Terminal & Monospace Telemetry Primitives
-export * from './components/AsciiGauge';
+export * from './components/Gauge';
 export * from './components/TelemetryGauge';
 export * from './components/TickerTape';
 
@@ -236,6 +235,7 @@ export * from './components/LogViewer';
 export * from './components/Terminal';
 export * from './lib/filters';
 export * from './components/FilterBar';
+export * from './lib/commitGraph';
 export * from './lib/serviceGraph';
 export * from './components/ServiceMap';
 export * from './components/AlertList';
