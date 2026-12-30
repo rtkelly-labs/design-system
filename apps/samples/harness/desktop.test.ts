@@ -117,6 +117,10 @@ test('the arrows go to the window that way and stop at the edge, among tiles and
   assert.equal(neighbour(startWith([]), area, 'left'), undefined);
 });
 
+test('a window at a half becomes a tile like the others', () => {
+  assert.deepEqual(after({ type: 'snap', id: 'c', snap: 'left' }, { type: 'tile' }).windows.map((w) => w.snap), [null, null, null]);
+});
+
 test('tiles change places, and the first keeps enough width to be of use', () => {
   const swapped = after({ type: 'tile' }, { type: 'swap', id: 'c', with: 'a' });
   assert.deepEqual(idsIn(swapped)[0], ['c', 'b', 'a']);
@@ -132,6 +136,7 @@ test('a link names the workspaces when there is something to say', () => {
   const desktop = after({ type: 'tile' }, { type: 'split', by: 0.1 }, { type: 'swap', id: 'a', with: 'c' }, { type: 'send', id: 'b', to: 1 });
   assert.equal(writeWorkspaces(desktop), '2.60_c_a.0_b.0.0');
   assert.deepEqual(idsIn(readWorkspaces('2.60_c_a.0_b.0.0', three)), [['c', 'a'], ['b'], [], []]);
+  assert.deepEqual(idsIn(readWorkspaces('1.0_c', three)), [['c', 'a', 'b'], [], [], []], 'after those it does');
   assert.deepEqual(idsIn(readWorkspaces('1.0.0_b', three)), [['a', 'c'], ['b'], [], []], 'one it does not place is in the first');
   assert.equal(writeWorkspaces(after({ type: 'raise', id: 'a' })), '1.0_a_b_c.0.0.0', 'a tile keeps its turn, whichever window is in front');
 });
