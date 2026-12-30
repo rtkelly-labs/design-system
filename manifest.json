@@ -1,0 +1,17 @@
+{
+  "pr": "711",
+  "head": "8a76c4e1c134232a7e43c0f2fc2c73b967642d28",
+  "base": "5f4d159e9d32d4c6f3bae67c97731d7f6c011c1d",
+  "baseRef": "claude/fervent-meitner-kelrex-5-slider",
+  "status": "rendered",
+  "total": 342,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "accordion-default",
+    "accordion-disabled-item",
+    "accordion-multiple"
+  ],
+  "unavailable": [],
+  "failures": []
+}
