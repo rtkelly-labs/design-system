@@ -23,6 +23,7 @@ const EXEMPT = {
   'src/components/A11yProvider.tsx': 'A context provider. It draws nothing.',
   'src/components/Glyph.tsx': 'No story page of its own; Icons draws the set.',
   'src/components/LinkProvider.tsx': 'A context provider. It draws nothing.',
+  'src/components/PageJump.tsx': 'Internal to TablePagination.',
   'src/components/StagedFiles.tsx': 'No story page of its own; FileDrop shows it.',
   'src/components/Table.tsx': 'No story page of its own; DataTable is made of it.',
   'src/components/ThemeProvider.tsx': 'A context provider. It draws nothing.',

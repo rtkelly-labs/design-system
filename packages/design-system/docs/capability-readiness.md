@@ -75,7 +75,7 @@ column is as good as its date.
 | No content | `EmptyState` | `ready` | `rig` | |
 | System & error pages | `NotFoundPage` / `ServerErrorPage`; maintenance, offline and unauthorized as `StatusPage` recipes — each inside the site chrome or `standalone` | `ready` | no one yet | |
 | Validation | field `error` + `ErrorSummary` — links to each invalid field, focus moves to the summary when it appears; a field error is described, not announced | `ready` | no one yet | |
-| Paginate | `Pagination` — numbered pages, callback or `href` mode | `ready` | `blog` | |
+| Paginate | `Pagination` — numbered pages, callback or `href` mode; `TablePagination` — the foot of a table, with the rows shown, the page size and a page to go to | `ready` | `blog` | |
 | Display records | `Table` / `DataTable` — sorting, virtualisation, `caption`, row headers. **Missing:** a header that stays in view, and hiding or resizing columns | `partial` | `blog`, `rig`, `docs` | #347 |
 | Display metrics | `StatCard` and the chart family | `ready` | `rig`, a private app (`StatCard`; the charts, no one) | |
 | Long-form content | `Prose` / `BlogPost` — the author card from a `BlogAuthor` (name, initials, `Avatar`, link, description) or the `authorCard` slot | `ready` | `rig` (`Prose`) | |
@@ -214,7 +214,7 @@ Nothing below blocks 1.0 unless it has a row above. Where the answer is a stand-
 | Tooltip | `Tooltip` |
 | Tree view | `TreeView` |
 | Treegrid | **Not built.** `RunTree`, for the agents of a run only |
-| Window splitter | **Not built** |
+| Window splitter | `SplitPane` |
 
 ### Base UI components
 

@@ -13,6 +13,15 @@ in [`docs/adr/`](./docs/adr/).
 
 **Charts and backgrounds can be drawn at any moment**, for a video frame or a scroll position. Nothing to do. `barsBetween(from, to, moment)` and `seriesBetween` give a chart's data part of the way to its values. `BarChart` takes `valueDomain`, which holds its axis while the bars move, and `formatValue`. `GeneratedBackground` takes `moment`, from 0 to 1, for the still. `animated` still runs on a clock, so do not capture it.
 
+**`Pagination` is a strip on a rule, with no boxes.** The current page is a thicker piece of the rule, and the ends are arrows. Three things to check:
+- It has no padding of its own (it had 24px above and 32px below), so space it from outside. If you passed `className="p-0"`, drop it.
+- It starts at the left and no longer spreads to both edges. `className="text-center"` or `text-end` moves it.
+- The navigation region is named `Pagination`, not `Pagination Navigation`, and the narrow form reads `7 of 20`, not `7 / 20`, and is always as wide as on the last page. Change tests that look for either. `label` names it, for two on one page.
+
+`totalPages` can be left out when nobody has counted: give `hasNext`.
+
+**`TablePagination` is new, and `DataTable` uses it.** The foot of a table: which rows these are and how many there are, the page size if you give `onPageSizeChange`, and the pages, where a gap opens a field for a page number. A `DataTable` with a `pageSize` has it already when there is more than one page, so if you wrote your own "1–25 of 300" under one, show yours only when the rows fit on one page.
+
 **`AppShell` is removed, and `IndexShell` replaces it.** It has no sidebar and no top bar: the menu is one press away and the page has the whole window. `AppSidebar`, `AppSidebarNav`, `AppTopbar`, `AppMain` and `AppNavItem` are gone. To move an application:
 
 | Was | Now |
@@ -39,6 +48,7 @@ in [`docs/adr/`](./docs/adr/).
 - `FileStrips`: files as bars, each as long as its code, marked where something is.
 - `DependencyLayers`: layers in order, counted between, with only the links that break the rule drawn and named.
 - `ScatterChart`: things measured two ways, to find the ones that are high on both. For code, size against how often a file changes.
+- `SplitPane`: two panes with a divider that can be dragged or moved with the arrow keys.
 
 **`AppsIcon`, `ClipboardIcon` and `DesktopIcon` are new.** Nothing to do.
 
@@ -47,8 +57,6 @@ in [`docs/adr/`](./docs/adr/).
 **Heading anchors are the ones `github-slugger` makes.** `slugify` and `Slugger` promised that and missed it three ways, so a link built from one could go nowhere on a page built by `rehype-slug`. Emoji, symbols and punctuation outside ASCII are dropped (`🚀 Getting started` is `-getting-started`). A space at an end is a hyphen, and a tab or line break is dropped: the text is no longer trimmed. A repeated heading skips a number another heading has (`Example`, `Example`, `Example 1` ends in `example-1-1`). Check links you have written by hand to such headings.
 
 **`ColorField` is new.** A colour to type, to choose in the browser's picker, or to pick off the screen where the browser can. `toHex` says whether what was typed is a colour, and `nearestColors(value, LEVELS.sketch.accent)` finds the tokens that look most like one. `PipetteIcon` is new too. Nothing to do.
-
-**A narrow `Pagination` stays on one line.** With less than 24rem of room `Previous` reads `Prev`, and the `7 / 12` between the ends is always as wide as on the last page, so paging moves nothing. Its accessible name is still `Previous Page`. Nothing to do, unless a test looks for the word.
 
 **A moved change is neutral, not violet.** `--ds-delta-moved` is the colour of `text.secondary` on both themes, so a moved line no longer looks like a keyword. Nothing to do if you show a mark beside it, as `ChangeCount` does; if you told a move apart by colour alone, add one.
 
