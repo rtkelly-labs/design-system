@@ -147,6 +147,27 @@ consumer builds on: narrowing, ref element types, rejected props. The `api`
 evidence part records the text of the surface; this file sees what that text
 allows, and it is the gate of the two.
 
+## 🔮 Oracles
+
+`*.oracle.test.ts` files state what a pure function promises as laws ("for every heading, …"), each
+with where the promise is written, and check the code against a simple model of the answer over
+generated inputs. They use [`@tanstack/oracles`](https://github.com/TanStack/oracles) and run with
+the unit suite.
+
+Write one when the promise is stated somewhere, the right answer is simpler to say than the code,
+and the inputs are too many to list: a parser, a formatter, a layout rule. Otherwise an example test
+is cheaper. Not every module in `src/lib` needs one.
+
+- **The laws are the maintainer's.** Do not add or change one without asking. Where nothing decides,
+  the file says so under its limits.
+- **A bug goes into the oracle first.** Watch it fail on the unchanged code, then fix the code. Never
+  skip a law or loosen it to get to green.
+- **`pnpm test:oracles` finds what no law notices.** It changes the code each oracle owns, one place
+  at a time, and lists the changes that still pass. It takes under a minute, and is not a gate. It does not change
+  regular expressions: "0 gaps" says nothing about those, so try a few edits by hand.
+- **Before writing or changing one**, read
+  `node_modules/@tanstack/oracles/skills/oracles-design/SKILL.md`.
+
 ## 🧬 Mutation testing
 
 `pnpm test:mutation` runs StrykerJS over the modules named in

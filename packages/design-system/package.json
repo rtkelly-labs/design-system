@@ -12,6 +12,7 @@
     },
     "./styles.css": "./dist/styles.css",
     "./theme.css": "./dist/theme.css",
+    "./theme.strict.css": "./dist/theme.strict.css",
     "./prose.css": "./dist/prose.css",
     "./tokens/slate.tokens.json": "./tokens/palette.slate.tokens.json",
     "./tokens/sketch.tokens.json": "./tokens/palette.sketch.tokens.json",
@@ -73,6 +74,9 @@
     "check:governance": "node scripts/check-governance.mjs",
     "check:governance:list": "node scripts/check-governance.mjs --list",
     "check:slots": "node scripts/check-slots.mjs",
+    "check:previews": "node scripts/check-previews.mjs",
+    "check:previews:list": "node scripts/check-previews.mjs --list",
+    "previews:reviewed": "node scripts/check-previews.mjs --reviewed",
     "slots:update": "UPDATE_SLOTS=1 vitest run src/slots",
     "check:component-contract": "node scripts/check-component-contract.mjs",
     "check:component-contract:list": "node scripts/check-component-contract.mjs --list",
@@ -121,7 +125,8 @@
     "ansi:check": "node scripts/build-ansi.mjs --check",
     "test:explore": "node scripts/explore.mjs",
     "test:compose": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/compose.mjs",
-    "test:mutation": "stryker run"
+    "test:mutation": "stryker run",
+    "test:oracles": "oracle-gaps --package . --seed 1"
   },
   "publishConfig": {
     "access": "public"
@@ -179,7 +184,9 @@
     "@stryker-mutator/vitest-runner": "^10.1.1",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.3",
+    "@tanstack/eslint-plugin-oracles": "^0.0.2",
     "@tanstack/intent": "^0.4.0",
+    "@tanstack/oracles": "^0.0.11",
     "@testing-library/react": "^16.3.2",
     "@types/node": "^26.2.0",
     "@types/react": "^19.2.18",

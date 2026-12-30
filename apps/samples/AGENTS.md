@@ -68,8 +68,8 @@ CI is `.github/workflows/samples.yml` (these checks, then the compendium as evid
    the renderer in `src/samples/index.tsx`, keyed by the same slug. `local` samples live under
    `src/apps/<slug>/`; `package` samples render a composition the package exports and are changed in
    `packages/design-system`, not here. Every sample has a `group`, which is how the menu and the front page sort it.
-   A page goes in `work`, `operate` or `publish` by what someone goes there to do; `blog` is one site and a single
-   line in the menu; `system` is the design system on its own, `cards` is `src/cards/`, and `proposals` is
+   A page goes in `work`, `operate` or `publish` by what someone goes there to do; `fronts` (first screens led by one picture)
+   and `blog` (one site) are a single line each in the menu; `system` is the design system on its own, `cards` is `src/cards/`, and `proposals` is
    `src/proposals/`, empty unless an A/B comparison is open. Past about six in a group, make a section of the
    pages that belong together rather than a longer list.
 5. **Colour by role, budget zero.** `pnpm check:tokens` runs the package's own `scanTokenRules` over
@@ -115,6 +115,14 @@ CI is `.github/workflows/samples.yml` (these checks, then the compendium as evid
     package. `mdx/rehype-post.mjs` does the application's part at build time: heading ids and the exported `toc`, code
     colours (Shiki, into role properties that `BlogPost` sets) and ` ```ts title="…" `. A prop misspelt in an `.mdx` file
     is not a type error, so look at the page.
+
+## Front pages
+
+Four pages are led by one large picture: `docs-home`, `three-sides`, `spiral` and `ridgeline`. What they share is in
+`src/apps/front/`: the header, the three places and their accents, a hero with its words on the left, and the title.
+Each takes a `title`, and `?title=<text>` in the address stands in for it, to try one. `src/apps/front/Title.tsx` sets it
+as large as its box allows, in the statement face, from letter widths kept in `src/apps/front/statement.ts`. That face is
+for the title and nothing else. Try a new layout with one short word, one long word, three words and an accent.
 
 ## Tiers, cards and proposals
 

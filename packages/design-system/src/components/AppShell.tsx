@@ -281,16 +281,16 @@ export interface AppNavItem {
 
 const navStyles = recipe({
   slots: {
-    nav: 'font-sans text-sm',
+    nav: 'type-body text-control-sm',
     heading: 'mb-2 px-3 type-group text-content-muted',
     list: 'flex flex-col gap-1.5',
     nested: 'mt-1.5 ml-3 flex flex-col gap-1.5 border-l strong:border-l-2 border-edge-default strong:border-edge-strong pl-3',
     entry:
-      'flex w-full items-center gap-2.5 border-2 px-3 py-2 text-left font-bold no-underline',
+      'flex w-full items-center gap-2.5 border-2 px-3 py-2 text-left type-strong no-underline',
     iconFrame: 'inline-flex shrink-0',
     icon: 'h-4 w-4',
     label: `min-w-0 flex-1 truncate ${shapeClass('label')}`,
-    group: 'flex items-center gap-2.5 px-3 py-2 font-bold text-content-muted',
+    group: 'flex items-center gap-2.5 px-3 py-2 type-strong text-content-muted',
   },
   variants: {
     active: {

@@ -20,21 +20,21 @@ const why = (reason: string, names: string) => Object.fromEntries(names.split(' 
 /** Not something a page puts beside something else. */
 export const LEFT_OUT: Readonly<Record<string, string>> = {
   ...why('A whole page, or the frame of one. It composes; it is not composed.', 'ReportDocument ReviewReportPage PullRequestPage AppShell IndexShell StatusPage NotFoundPage ServerErrorPage BlogPost LoremIpsumPost ExperimentsView DesignSandbox SaasLandingPage ObservabilityConsole DocsLayout Slide SlideDeck DrawingSheet'),
-  ...why('It floats over the page, so it takes no room in it.', 'Modal AlertDialog Drawer Tooltip Popover Menu ChartTooltip A11yMenu'),
+  ...why('It floats over the page, so it takes no room in it.', 'Modal AlertDialog Drawer Tooltip Popover Menu ContextMenu CommandPalette ChartTooltip A11yMenu'),
   ...why('A page has one, at an edge of it.', 'SiteHeader SiteNav MobileNav SiteFooter DocsHeader DocsSidebar DocPager Breadcrumbs TableOfContents TickerTape'),
   ...why('A full-width band of a landing page.', 'Hero FeatureGrid PricingGrid CTASection'),
   ...why('A glyph or a link inside words, with no layout of its own.', 'SiteLink DocsLink NerdIcon SocialIcon Glyph'),
-  ...why('The old name for Divider.', 'AsciiDivider'),
   ...why('It is drawn behind a page.', 'GeneratedBackground'),
 };
 
 /** It could be composed and is not yet. This list only gets shorter. */
 export const NOT_YET: readonly string[] = [
   'A11ySettings', 'InlineAction', 'ButtonGroup', 'VerdictBand', 'ProvenanceStrip', 'ChangeCount', 'ChangeBar', 'ChangeIndex', 'DiffView', 'KeyedDiff',
-  'PageTitle', 'PageHeader', 'SectionContainer', 'Divider', 'TLDR', 'ErrorSummary', 'Swatch', 'Table', 'Skeleton', 'AsciiGauge', 'TelemetryGauge',
+  'PageTitle', 'PageHeader', 'SectionContainer', 'Divider', 'TLDR', 'ErrorSummary', 'Swatch', 'Table', 'Skeleton', 'Gauge', 'TelemetryGauge',
   'BarChart', 'BulletChart', 'TraceWaterfall', 'TraceViewer', 'ToolCall', 'WorkingLine', 'RunTree', 'SeverityBadge', 'TimeSeriesChart',
   'LatencyHistogram', 'LatencyHeatmap', 'LogViewer', 'Terminal', 'ServiceMap', 'AlertList', 'IncidentTimeline', 'Pipeline', 'TrackCard',
   'ColophonCard', 'AnchorHeading', 'CodeBlock', 'CodeTabs', 'Prose', 'FigureFrame', 'FlowDiagram', 'Timeline', 'ChangeSummary', 'BeforeAfter',
   'UptimeStrip', 'TreeDiagram', 'FileChangeTree', 'IndexedSection', 'ActivityGrid', 'GanttChart', 'TerminalOutput', 'Steps', 'SwatchCompare',
-  'MetricStrip', 'TokenTable', 'TypeSpecimen', 'Decision', 'TermGrid',
+  'MetricStrip', 'TokenTable', 'TypeSpecimen', 'Decision', 'TermGrid', 'Combobox', 'DatePicker', 'Slider', 'ColorField', 'FileDrop',
+  'Accordion', 'TreeView', 'ComparisonPoint', 'CommitGraph', 'DependencyCircle', 'CodeView', 'ReferenceList',
 ];

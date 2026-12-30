@@ -271,6 +271,11 @@ jobs:
       - name: Slot contract
         run: pnpm check:slots
 
+      # Every component has a preview beside it (a summary and a drawing), and
+      # somebody has looked at it since the component's code changed.
+      - name: Component previews
+        run: pnpm check:previews
+
       # Default-deny: every shipped package, and the licence it had last time.
       - name: Shipped licences
         run: pnpm check:licences

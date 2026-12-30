@@ -11,12 +11,20 @@ This is the current source of truth for readiness, and the file 1.0 is measured 
 [`surface-readiness.md`](./surface-readiness.md) is the earlier, surface-by-surface assessment. It is
 kept as history, apart from its status-tag table, which is still live.
 
+**58 capabilities: 48 `ready`, 9 `partial`, 1 `absent`. An app outside this repository uses 19 of them.**
+
+Read both halves of that. `ready` is a claim about the component: it is built, tested and gated. It
+is not a claim that anyone has built with it, and for most rows nobody has. Two more things this
+file does so that it cannot flatter itself: a row that is missing something says what, and
+[what is not built](#what-is-not-built) is counted against two lists written by other people,
+whether or not anyone has asked.
+
 ## The 1.0 criterion
 
 **No foundational capability is `absent`.**
 
-Every row below is foundational. `partial` rows do not block 1.0 by themselves, but each names the
-issue that finishes it, and none may be quietly left `partial` without one.
+Every row in the first table is foundational. `partial` rows do not block 1.0 by themselves, but
+none may be quietly left `partial` without saying what is missing.
 
 ## Statuses
 
@@ -25,77 +33,88 @@ Three, and only three. A fourth would mean "nearly", and "nearly" is what this f
 | Status | Means |
 |---|---|
 | `ready` | A consumer composes existing exports. No local CSS, no invented behaviour. |
-| `partial` | Exists, but is missing something a normal site needs. **Must name an open issue.** |
+| `partial` | Exists, but is missing something a normal site needs. **Must say what is missing**, and name the open issue, or `none filed`. |
 | `absent` | No system answer. **Must name an open issue.** |
 
 A row moves in the same PR that moves it — the PR that lands `Tooltip` edits the *Explain an
 icon/control* row. A row is `ready` only against what is on `main`, never against an open branch.
 
+**Used by** names the apps outside this repository that import a component of the row from the
+package, on their default branch. The docs site and samples here do not count: they are written to
+show the component off. Counted on 2026-12-28 in the four apps that depend on the package: `blog`
+(which is still on 0.7), `rig`, `docs`, and one private app. `src/readiness.test.ts` keeps the
+statuses, the names and the totals true to the tables; it cannot see other repositories, so the
+column is as good as its date.
+
 ## The matrix
 
-Assessed against `main` after #271 (`Pagination`); *Notify* moved to `ready` with #243, *Display
-records* with #245, *Context actions*, *Explain an icon/control* and *Show contextual content*
-with #166, *Application layout* with #247, *Primary site navigation*, *Mobile
-navigation* and *General site layout* with #246, *Long-form content* with #250, *Validation* with
-#50, *Marketing* with #248, *Choose one* with #164 (`Select`'s list painted by the palette, with
-`native` kept for the platform picker), and *System & error pages* with #251.
-
-| Capability | System answer | Status | Issue |
-|---|---|---|---|
-| Navigate somewhere | `Button` with `href` (renders `<a>`); inline links styled by `Prose` | `ready` | |
-| Primary site navigation | `SiteNav` + `SiteNavItem` — groups open in `Menu`; the current page comes from the consumer's route via `LinkProvider` | `ready` | |
-| Mobile navigation | `MobileNav` — the same `SiteNavItem`s in a left `Drawer` | `ready` | |
-| Context actions | `Menu` — items, a radio group, a separator | `ready` | |
-| Switch sections | `Tabs` | `ready` | |
-| Explain an icon/control | `Tooltip` | `ready` | |
-| Show contextual content | `Popover` | `ready` | |
-| Enter text | `Input` / `TextArea` | `ready` | |
-| Choose one | `Select` / `RadioGroup` | `ready` | |
-| Choose how to see something | `SegmentedControl` | `ready` | |
-| Choose many | `Checkbox` | `ready` | |
-| Toggle state | `Switch` | `ready` | |
-| Group fields | `Fieldset` + `Legend` | `ready` | |
-| Submit an action | `Button` — `pending` while a request is in flight: keeps focus, `aria-disabled`, refuses a second submit; `disabled` has its own treatment | `ready` | |
-| Confirm a destructive action | `AlertDialog` | `ready` | |
-| Display a modal workflow | `Modal` | `ready` | |
-| Show an off-canvas panel | `Drawer` | `ready` | |
-| Notify | `NoteBlock` + `ToastProvider` / `useToast` | `ready` | |
-| Loading | `Spinner` / `Skeleton` | `ready` | |
-| Progress | `Progress` | `ready` | |
-| No content | `EmptyState` | `ready` | |
-| System & error pages | `NotFoundPage` / `ServerErrorPage`; maintenance, offline and unauthorized as `StatusPage` recipes — each inside the site chrome or `standalone` | `ready` | |
-| Validation | field `error` + `ErrorSummary` — links to each invalid field, focus moves to the summary when it appears; a field error is described, not announced | `ready` | |
-| Paginate | `Pagination` — numbered pages, callback or `href` mode | `ready` | |
-| Display records | `Table` / `DataTable` — sorting, virtualisation, `caption`, row headers | `ready` | |
-| Display metrics | `StatCard` and the chart family | `ready` | |
-| Long-form content | `Prose` / `BlogPost` — the author card from a `BlogAuthor` (name, initials, `Avatar`, link, description) or the `authorCard` slot | `ready` | |
-| Documentation | the docs system (`DocsLayout`, `CodeTabs`, …) | `ready` | |
-| Marketing | `Hero`, `FeatureGrid` + `Feature`, `PricingGrid` + `PricingTier`, `CTASection` — `SaasLandingPage` is one composition of them | `ready` | |
-| Application layout | `AppShell` + `AppSidebar` / `AppSidebarNav` / `AppTopbar` / `AppMain` — sidebar off-canvas in a `Drawer` below desktop width; `SaaS/AdminDashboard` composes two unrelated admins on it | `ready` | |
-| Application layout, navigation hidden | `IndexShell` + `ShellPage` / `ShellPageTitle` / `ShellPanel` — one corner control opens an index of every destination; at desktop width a page gets a bar only when it passes `context` to keep on screen, and below it always; a page adds its own entries, actions and content to the index with a `ShellPanel` ([`DESIGN.md` §10](../../../DESIGN.md)) | `ready` | |
-| General site layout | `SiteHeader` (skip link, breakpoint swap to `MobileNav`) / `SiteFooter` | `ready` | |
+| Capability | System answer | Status | Used by | Issue |
+|---|---|---|---|---|
+| Navigate somewhere | `Button` with `href` (renders `<a>`); inline links styled by `Prose`. **Missing:** a text link outside `Prose` | `partial` | `blog`, `rig`, a private app | #300 |
+| Primary site navigation | `SiteNav` + `SiteNavItem` — groups open in `Menu`; the current page comes from the consumer's route via `LinkProvider` | `ready` | no one yet | |
+| Mobile navigation | `MobileNav` — the same `SiteNavItem`s in a left `Drawer` | `ready` | no one yet | |
+| Context actions | `Menu` — items, a radio group, a separator; `ContextMenu` — the same, on a right click or a long press | `ready` | no one yet | |
+| Switch sections | `Tabs` | `ready` | no one yet | |
+| Give files | `FileDrop` — choose or drop; `StagedFiles` — what is waiting, being sent, sent or failed; `useFileDrop` for a whole page | `ready` | no one yet | |
+| Explain an icon/control | `Tooltip` | `ready` | `rig` | |
+| Show contextual content | `Popover` | `ready` | `rig` | |
+| Enter text | `Input` / `TextArea` | `ready` | `rig` | |
+| Give a colour | `ColorField`; `nearestColors` for the token nearest to one | `ready` | no one yet | |
+| Choose one | `Select` / `RadioGroup` | `ready` | `rig` (`Select`) | |
+| Choose how to see something | `SegmentedControl` | `ready` | no one yet | |
+| Choose many | `Checkbox` | `ready` | no one yet | |
+| Toggle state | `Switch` | `ready` | no one yet | |
+| Group fields | `Fieldset` + `Legend` | `ready` | no one yet | |
+| Submit an action | `Button` — `pending` while a request is in flight: keeps focus, `aria-disabled`, refuses a second submit; `disabled` has its own treatment | `ready` | `blog`, `rig`, a private app | |
+| Confirm a destructive action | `AlertDialog` | `ready` | `rig` | |
+| Display a modal workflow | `Modal` | `ready` | no one yet | |
+| Show an off-canvas panel | `Drawer` | `ready` | `docs` (inside `DocsLayout`) | |
+| Notify | `NoteBlock` + `ToastProvider` / `useToast` | `ready` | `blog` (`NoteBlock`), `rig` | |
+| Loading | `Spinner` / `Skeleton` | `ready` | `rig` (`Spinner`) | |
+| Progress | `Progress` | `ready` | `rig` | |
+| No content | `EmptyState` | `ready` | `rig` | |
+| System & error pages | `NotFoundPage` / `ServerErrorPage`; maintenance, offline and unauthorized as `StatusPage` recipes — each inside the site chrome or `standalone` | `ready` | no one yet | |
+| Validation | field `error` + `ErrorSummary` — links to each invalid field, focus moves to the summary when it appears; a field error is described, not announced | `ready` | no one yet | |
+| Paginate | `Pagination` — numbered pages, callback or `href` mode | `ready` | `blog` | |
+| Display records | `Table` / `DataTable` — sorting, virtualisation, `caption`, row headers. **Missing:** a header that stays in view, and hiding or resizing columns | `partial` | `blog`, `rig`, `docs` | #347 |
+| Display metrics | `StatCard` and the chart family | `ready` | `rig`, a private app (`StatCard`; the charts, no one) | |
+| Long-form content | `Prose` / `BlogPost` — the author card from a `BlogAuthor` (name, initials, `Avatar`, link, description) or the `authorCard` slot | `ready` | `rig` (`Prose`) | |
+| Documentation | the docs system (`DocsLayout`, `CodeTabs`, …) | `ready` | `docs` | |
+| Marketing | `Hero`, `FeatureGrid` + `Feature`, `PricingGrid` + `PricingTier`, `CTASection` — `SaasLandingPage` is one composition of them | `ready` | no one yet | |
+| Application layout | `AppShell` + `AppSidebar` / `AppSidebarNav` / `AppTopbar` / `AppMain` — sidebar off-canvas in a `Drawer` below desktop width; `SaaS/AdminDashboard` composes two unrelated admins on it | `ready` | no one yet | |
+| Application layout, navigation hidden | `IndexShell` + `ShellPage` / `ShellPageTitle` / `ShellPanel` — one corner control opens an index of every destination; at desktop width a page gets a bar only when it passes `context` to keep on screen, and below it always; a page adds its own entries, actions and content to the index with a `ShellPanel` ([`DESIGN.md` §10](../../../DESIGN.md)) | `ready` | no one yet | |
+| General site layout | `SiteHeader` (skip link, breakpoint swap to `MobileNav`) / `SiteFooter` | `ready` | no one yet | |
+| Find one of many | `Combobox` — typing narrows the list; holds only one of its options. **Missing:** choosing several, groups, options fetched as you type | `partial` | no one yet | none filed |
+| Pick a day | `DatePicker` — typed in the browser's date field or picked from a calendar; `min`, `max` and days ruled out. **Missing:** a range of days, a time | `partial` | no one yet | none filed |
+| Set a number by feel | `Slider` / `RangeSlider` | `ready` | no one yet | |
+| Open and close sections | `Accordion` + `AccordionItem` — closed text stays findable in the page | `ready` | no one yet | |
+| Browse things inside things | `TreeView` — one tab stop, one item chosen. **Missing:** choosing several, children fetched on opening, windowing for thousands of rows | `partial` | no one yet | #346 |
+| Find and run a command | `CommandPalette` — grouped commands found by typing; the consumer binds the key. **Missing:** the parts #158 asks for, to compose one from children | `partial` | no one yet | #158 |
+| Choose a theme | `DocsHeader` has it built in. **Missing:** one for any other header (#310) | `partial` | `docs` (inside `DocsHeader`) | #310 |
+| Select rows | `DataTable` with `selectedKeys` and `onSelectionChange` — by key, so it survives a sort and a page change; a row can refuse and say why | `ready` | `rig` | |
 
 ### Review a change
 
-Added with the `review/` family, for Diffra, the first consumer that reached for them: a report
+Added with the `review/` family, for Diffra, which does not use them yet: a report
 that compares a candidate with a trusted baseline and has to say what changed, by how much, from
 what, and — only when a policy ran — whether that is acceptable. Every row is static-safe, so a
 `ds-report` document can use all of them with no client script.
 
-| Capability | System answer | Status | Issue |
-|---|---|---|---|
-| State the outcome | `VerdictBand` — an Assessment outcome, or `none` for a report that carries no verdict | `ready` | |
-| Name a status | `StatusMark` — the outcome, Delta, Evidence and trust vocabularies; a fixed glyph and word, colour repeating them | `ready` | |
-| Show where it came from | `ProvenanceStrip` — subject, baseline role and commit, digest, trust, comparator | `ready` | |
-| Show a measured change | `DeltaValue` — before → after, signed change, unit, declared direction as success or danger colour (noise and undirected stay neutral), new / gone / ÷0 | `ready` | |
-| Count a change | `ChangeCount` + `ChangeBar` — `delta` roles, one shared scale | `ready` | |
-| Index changed files | `ChangeIndex` — groups, then files, each linking to its diff | `ready` | |
-| Read a line diff | `DiffView` + `parseUnifiedDiff` — hunks, two gutters, sign column, `delta` grounds, folds as `<details>` | `ready` | |
-| Compare keyed records | `KeyedDiff` — one row per stable identity, so a signature change is one change | `ready` | |
-| Comment on a line | `DiffView` line `comments` — pinned under the line, readable at phone width | `ready` | |
-| Move through a long review | none: filter and `j`/`k` need script, and a report has none | `absent` | #455 |
-| Show a trend against a baseline | `Sparkline`, with no baseline rule or candidate point | `partial` | #456 |
-| Compare images | `BeforeAfter` pairs measurements; no overlay, blink, wipe or heatmap | `partial` | #457 |
+| Capability | System answer | Status | Used by | Issue |
+|---|---|---|---|---|
+| State the outcome | `VerdictBand` — an Assessment outcome, or `none` for a report that carries no verdict | `ready` | no one yet | |
+| Name a status | `StatusMark` — the outcome, Delta, Evidence and trust vocabularies; a fixed glyph and word, colour repeating them | `ready` | no one yet | |
+| Show where it came from | `ProvenanceStrip` — subject, baseline role and commit, digest, trust, comparator | `ready` | no one yet | |
+| Show what it was compared with | `ComparisonPoint` — the change, the commit it was held against and why that one, and any commits passed over for having no record | `ready` | no one yet | |
+| Show a measured change | `DeltaValue` — before → after, signed change, unit, declared direction as success or danger colour (noise and undirected stay neutral), new / gone / ÷0 | `ready` | no one yet | |
+| Count a change | `ChangeCount` + `ChangeBar` — `delta` roles, one shared scale | `ready` | no one yet | |
+| Index changed files | `ChangeIndex` — groups, then files, each linking to its diff | `ready` | no one yet | |
+| Read a line diff | `DiffView` + `parseUnifiedDiff` — hunks, two gutters, sign column, `delta` grounds, folds as `<details>` | `ready` | no one yet | |
+| Compare keyed records | `KeyedDiff` — one row per stable identity, so a signature change is one change | `ready` | no one yet | |
+| Comment on a line | `DiffView` line `comments` — pinned under the line, readable at phone width | `ready` | no one yet | |
+| Move through a long review | none: filter and `j`/`k` need script, and a report has none | `absent` | — | #455 |
+| Show a trend against a baseline | `Sparkline`, with no baseline rule or candidate point | `partial` | no one yet | #456 |
+| Compare images | `BeforeAfter` pairs measurements; no overlay, blink, wipe or heatmap | `partial` | no one yet | #457 |
 
 `ReviewReportPage` and `PullRequestPage` compose the rows above into the two pages a developer
 tool needs — the report a comparison emits, and a pull request under review — the way
@@ -117,6 +136,17 @@ capability separable: *Group fields* (the half of #239 that is not radio-specifi
 checkboxes or an address block wants the same group label, description and error) and *Show an
 off-canvas panel* (`Drawer`, #241, which *Mobile navigation* composes but does not exhaust).
 
+### Inspect code
+
+For a tool that draws a codebase and has to lead from the drawing to the source. What a drawing may
+use a dash and a colour for is in [ADR 0019](./adr/0019-architecture-drawings.md).
+
+| Capability | System answer | Status | Used by | Issue |
+|---|---|---|---|---|
+| See what uses what | `DependencyCircle` — up to about a hundred things, grouped, with the two directions of each listed | `ready` | no one yet | |
+| Read source, and point at a line | `CodeView` — the file's own line numbers, excerpts, marks with a note; highlighting is brought as tokens | `ready` | no one yet | |
+| Find every use of a name | `ReferenceList` — the lines themselves, by file, folding, counted; the caller does the search | `ready` | no one yet |  |
+
 ## The proof: account flows
 
 `SaaS/Account Flows` ([#252](https://github.com/rtkelly-labs/design-system/issues/252)) composes four
@@ -136,16 +166,108 @@ form rows are `ready` together and not only one at a time. What it found:
   there. `tests/a11y.spec.ts` asserts that after each failed submit.
   [#299](https://github.com/rtkelly-labs/design-system/issues/299).
 
-## What is deliberately not a row
+## What is not built
 
-A capability earns a row when a consumer reaches for it, not because another design system has a
-component for it.
+This section used to list the controls nobody had asked for in one sentence, and leave them out of
+every count. Someone choosing a system needs to know what is not here, asked for or not.
 
-- **Domain components** — `ProductCard`, `Calendar`, `Player` — are not rows. They compose
-  capabilities; they are not one.
-- **Not yet asked for:** date picker, carousel, file upload, OTP input, tree view, resizable panels,
-  menubar, context menu, rich-text controls.
+So here are two lists that other people wrote, whole: the patterns of the
+[ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/patterns/), and the components of
+[Base UI](https://base-ui.com/react/overview/quick-start), which most of this package is built on.
+Nothing below blocks 1.0 unless it has a row above. Where the answer is a stand-in, it is named.
 
-These are **absent from the table, not marked `absent` in it**. The difference matters: an `absent`
-row blocks 1.0; a missing row is a statement that nobody needs it yet. Adding one is a proposal,
-made the way any row change is — in a PR, with the consumer that reached for it.
+### ARIA patterns
+
+| Pattern | Here |
+|---|---|
+| Accordion | `Accordion` |
+| Alert | `NoteBlock`, `ToastProvider` |
+| Alert and message dialogs | `AlertDialog` |
+| Breadcrumb | `Breadcrumbs` |
+| Button | `Button` |
+| Carousel | **Not built** |
+| Checkbox | `Checkbox` |
+| Combobox | `Combobox` |
+| Dialog (modal) | `Modal`, `Drawer` |
+| Disclosure | `Accordion` with one item |
+| Feed | **Not built** |
+| Grid | **Not built.** `DataTable` is a table: its cells cannot be moved between or edited (#347) |
+| Landmarks | `SiteHeader`, `SiteFooter`, `AppShell` |
+| Link | `Button` with `href`, `Prose`. **Not built:** a text link outside `Prose` (#300) |
+| Listbox | inside `Select` and `Combobox`. **Not built** open on the page, or for choosing several |
+| Menu and menubar | `Menu`, `ContextMenu`. **Not built:** a menubar |
+| Menu button | `Menu` |
+| Meter | `Gauge` |
+| Radio group | `RadioGroup` |
+| Slider | `Slider` |
+| Slider (multi-thumb) | `RangeSlider` |
+| Spinbutton | **Not built.** `Input` with `type="number"` |
+| Switch | `Switch` |
+| Table | `Table`, `DataTable` |
+| Tabs | `Tabs` |
+| Toolbar | `Toolbar` |
+| Tooltip | `Tooltip` |
+| Tree view | `TreeView` |
+| Treegrid | **Not built.** `RunTree`, for the agents of a run only |
+| Window splitter | **Not built** |
+
+### Base UI components
+
+| Component | Here |
+|---|---|
+| accordion | `Accordion` |
+| alert-dialog | `AlertDialog` |
+| autocomplete | `CommandPalette`, for commands. **Not built** as a field: `Input` takes a `list`, which is the browser's own suggestions |
+| avatar | `Avatar` |
+| button | `Button` |
+| checkbox | `Checkbox` |
+| checkbox-group | `Fieldset` round `Checkbox`es. **Not built:** one box that ticks them all, outside `DataTable` |
+| collapsible | `Accordion` with one item |
+| combobox | `Combobox` |
+| context-menu | `ContextMenu` |
+| dialog | `Modal` |
+| drawer | `Drawer` |
+| field | built into every field |
+| fieldset | `Fieldset` |
+| form | a plain `<form>`, with `ErrorSummary` |
+| input | `Input` |
+| menu | `Menu` |
+| menubar | **Not built** |
+| meter | `Gauge` |
+| navigation-menu | `SiteNav` |
+| number-field | **Not built.** `Input` with `type="number"` has the browser's own buttons |
+| otp-field | **Not built.** `Input` with `autoComplete="one-time-code"` |
+| popover | `Popover` |
+| preview-card | **Not built.** `Popover`, on a press and not on hover |
+| progress | `Progress` |
+| radio, radio-group | `RadioGroup` |
+| scroll-area | **Not built.** The browser's own scrollbars, on purpose |
+| select | `Select` |
+| separator | `Divider` |
+| slider | `Slider`, `RangeSlider` |
+| switch | `Switch` |
+| tabs | `Tabs` |
+| toast | `ToastProvider` |
+| toggle | **Not built** alone. `Switch`, or `SegmentedControl` for a choice |
+| toggle-group | `SegmentedControl`, one of a few. **Not built:** several of a few |
+| toolbar | `Toolbar` |
+| tooltip | `Tooltip` |
+
+### On neither list, and not built
+
+| To | Instead |
+|---|---|
+| Choose several of many | `Checkbox`es, while they fit on the page |
+| Pick a range of days | two `DatePicker`s; `TimeRangePicker` is for a span that ends now |
+| Pick a time of day | `Input` with `type="time"` |
+| Work through a list from the keyboard, as in an inbox | #432 |
+| Rich text | bring an editor |
+| Move things by dragging | nothing; Base UI has nothing either |
+| A calendar of events | `apps/site` has a sample; it is not a component |
+| A form in steps | `Pipeline` shows steps, and holds no form |
+| A picture viewer | nothing |
+
+**Domain components** — a product card, a player — are not on any list here. They compose
+capabilities; they are not one.
+
+Building one of these moves it to a row in [the matrix](#the-matrix), in the same PR.
