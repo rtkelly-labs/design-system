@@ -121,7 +121,8 @@ CI is `.github/workflows/samples.yml` (these checks, then the compendium as evid
 Ten pages are led by one large picture: `docs-home`, `three-sides`, `spiral`, `ridgeline`, `peaks`, `eclipse`, `horizon`,
 `still-water`, `moonrise` and `lines`. `horizon` and `moonrise` use the ring in
 `src/apps/blog/Horizon.tsx`, and `moonrise` is `still-water` with it and rougher water. What the pages share is in
-`src/apps/front/`: the header, the three places and their accents, a hero with its words on the left, and the title.
+`src/apps/front/`: the header, the three places and their accents, the title, a hero with its words on the left, and
+a row above the picture for the pages that centre their title (`horizon`, `still-water` and `moonrise`).
 Each takes a `title`, and `?title=<text>` in the address stands in for it, to try one. `src/apps/front/Title.tsx` sets it
 as large as its box allows, in the statement face, from letter widths kept in `src/apps/front/statement.ts`. That face is
 for the title and nothing else. Try a new layout with one short word, one long word, three words and an accent.
