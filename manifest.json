@@ -1,0 +1,16 @@
+{
+  "pr": "762",
+  "head": "0ca71f61e94e6cdb852a9fe558e13786540ff04f",
+  "base": "32ce2913438e3f739458dbe329c58d692ff9461c",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 401,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "dependencylayers-broken",
+    "dependencylayers-next-layer-only"
+  ],
+  "unavailable": [],
+  "failures": []
+}
