@@ -14,6 +14,7 @@ in [`docs/adr/`](./docs/adr/).
 **A set for inspecting code is new.** Nothing to do. These are first versions, and nothing outside this repository has used them yet: tell us what does not fit.
 - `DependencyCircle`: what uses what, on a circle, with the things that use each other in the danger role.
 - `CodeView`: a file's lines under their own numbers, with some of them picked out and what was found said underneath. It brings no highlighter; give it `tokens`.
+- `ReferenceList`: every place a name is used, as its line of code, grouped by file. Give it the places; it searches nothing.
 
 **`AppsIcon`, `ClipboardIcon` and `DesktopIcon` are new.** Nothing to do.
 

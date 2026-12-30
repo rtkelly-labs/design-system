@@ -47,8 +47,17 @@ export function CodePath({ path }: { path: string }) {
   );
 }
 
+export interface CodeLinesProps {
+  label: string;
+  excerpts: readonly CodeExcerpt[];
+  marks?: readonly CodeMark[];
+  wrap?: boolean;
+  /** Every line is there because it was picked, so the gaps between them and the bar beside each are left out. */
+  picksOnly?: boolean;
+}
+
 /** Numbered lines of one file, in a region that scrolls sideways. `CodeView` and `ReferenceList` draw it. */
-export function CodeLines({ label, excerpts, marks = [], wrap = false }: { label: string; excerpts: readonly CodeExcerpt[]; marks?: readonly CodeMark[]; wrap?: boolean }) {
+export function CodeLines({ label, excerpts, marks = [], wrap = false, picksOnly = false }: CodeLinesProps) {
   const shown = excerpts.map(codeLines).filter((lines) => lines.length > 0);
   return (
     // It takes focus so that the keyboard can scroll a long line into view.
@@ -60,7 +69,7 @@ export function CodeLines({ label, excerpts, marks = [], wrap = false }: { label
           const first = lines[0]!.number;
           return (
             <tbody key={`${first}-${index}`}>
-              {before !== undefined && first !== before + 1 ? (
+              {!picksOnly && before !== undefined && first !== before + 1 ? (
                 <tr data-part="gap">
                   <td className="border-y border-r border-edge-subtle bg-surface-raised px-2.5 text-right text-content-muted"><span aria-hidden="true">…</span></td>
                   <td className="border-y border-edge-subtle bg-surface-raised px-2.5 font-sans text-content-muted">
@@ -70,7 +79,7 @@ export function CodeLines({ label, excerpts, marks = [], wrap = false }: { label
               ) : null}
               {lines.map((line) => {
                 const on = marks.filter((mark) => line.number >= mark.line && line.number <= Math.max(mark.line, mark.to ?? mark.line));
-                const tone = on.some((mark) => mark.tone === 'finding') ? 'finding' : on.length ? 'selected' : null;
+                const tone = on.some((mark) => mark.tone === 'finding') ? 'finding' : on.length && !picksOnly ? 'selected' : null;
                 // Where two cover the same text the first one is drawn, so a finding goes before a selection.
                 const picked = on.filter((mark) => mark.columns && line.number === mark.line)
                   .sort((a, b) => Number(b.tone === 'finding') - Number(a.tone === 'finding'));

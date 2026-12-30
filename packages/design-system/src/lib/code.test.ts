@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { codeLines, codePieces, type CodeColumns, type CodeToken } from './code';
+import { codeLines, codePieces, groupReferences, type CodeColumns, type CodeToken } from './code';
 
 const LINE = 'return total(rows);';
 const TOKENS: CodeToken[] = [{ text: 'return', role: 'keyword' }, { text: ' ' }, { text: 'total', role: 'function' }, { text: '(rows);', role: 'punctuation' }];
@@ -43,5 +43,22 @@ describe('codePieces', () => {
         expect(codePieces({ text: LINE, tokens: TOKENS }, [[start, end], [4, 9]]).map((piece) => piece.text).join('')).toBe(LINE);
       }
     }
+  });
+});
+
+describe('groupReferences', () => {
+  it('keeps files in the order given and lines in the order of the file', () => {
+    const groups = groupReferences([
+      { path: 'b', line: 9, text: 'nine' }, { path: 'a', line: 1, text: 'one' }, { path: 'b', line: 2, text: 'two' },
+    ]);
+    expect(groups.map((group) => [group.path, group.count, group.lines.map((line) => line.number)])).toEqual([['b', 2, [2, 9]], ['a', 1, [1]]]);
+  });
+
+  it('leaves out the space at the start, and moves the columns and tokens with it', () => {
+    const [group] = groupReferences([
+      { path: 'a', line: 1, text: '    total(rows)', columns: [10, 14], tokens: [{ text: '  ' }, { text: '  total', role: 'function' }, { text: '(rows)' }] },
+      { path: 'a', line: 1, text: '    total(rows)', columns: [4, 9] },
+    ]);
+    expect(group).toEqual({ path: 'a', count: 2, lines: [{ number: 1, text: 'total(rows)', tokens: [{ text: 'total', role: 'function' }, { text: '(rows)' }], columns: [[0, 5], [6, 10]] }] });
   });
 });
