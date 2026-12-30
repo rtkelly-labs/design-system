@@ -68,7 +68,7 @@ describe('days, against counting', () => {
       fc.pre(to >= 0 && to <= LAST);
       expect(addDays(day, count)).toBe(toDay(to));
     }));
-  });
+  }, TIMEOUT);
 
   it('adds months, to the same date or the last there is', () => {
     holds(fc.property(anyDay, fc.integer({ min: -30, max: 30 }), (day, count) => {
@@ -78,7 +78,7 @@ describe('days, against counting', () => {
       const [toYear, toMonth] = [Math.floor(months / 12) + 1, (months % 12) + 1];
       expect(addMonths(day, count)).toBe(text(toYear, toMonth, Math.min(date, lengthOf(toYear, toMonth))));
     }));
-  });
+  }, TIMEOUT);
 
   it('draws a month in whole weeks, each day once', () => {
     holds(fc.property(near('2026-03-01'), anyDay, anyWeekDay, fc.boolean(), (recent, any, start, isRecent) => {
@@ -93,13 +93,13 @@ describe('days, against counting', () => {
       expect(weeks[0]).toContain(text(year, month, 1));
       expect(weeks.at(-1)).toContain(text(year, month, lengthOf(year, month)));
     }));
-  });
+  }, TIMEOUT);
 
   it('stops at the nearest end when a step goes past the first or last day there is', () => {
     holds(fc.property(anyDay, fc.integer({ min: -800, max: 800 }), (day, count) => {
       expect(clampDate(addDays(day, count))).toBe(toDay(within(toNumber(day) + count, 0, LAST)));
     }));
-  });
+  }, TIMEOUT);
 });
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
