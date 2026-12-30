@@ -1,4 +1,4 @@
-import { CalendarIcon, CodeIcon, DashboardIcon, EditIcon, FileIcon, GitBranchIcon, InboxIcon, LineChartIcon, SettingsIcon } from '@rtkelly-labs/design-system';
+import { CalendarIcon, CodeIcon, DashboardIcon, EditIcon, FileIcon, GitBranchIcon, InboxIcon, LineChartIcon, PipetteIcon, SettingsIcon } from '@rtkelly-labs/design-system';
 import type { Icon as IconType } from '@rtkelly-labs/design-system';
 import { MIN_DAY, NOW_MIN, SEED_EVENTS, TODAY, hhmm } from '../calendar/model';
 import type { Notification } from './notifications';
@@ -21,6 +21,7 @@ export const APPS: readonly DesktopApp[] = [
   { id: 'pull-request', name: 'Review', Icon: GitBranchIcon },
   { id: 'review-report', name: 'Report', Icon: FileIcon },
   { id: 'blog-post', name: 'Writing', Icon: EditIcon },
+  { id: 'colours', name: 'Colours', Icon: PipetteIcon },
   { id: 'settings', name: 'Settings', Icon: SettingsIcon },
 ];
 
