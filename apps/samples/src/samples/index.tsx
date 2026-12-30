@@ -11,7 +11,6 @@ import {
   SaasLandingPage,
   terrainMeshBackground,
 } from '@rtkelly-labs/design-system';
-import TwoSurfacesPage from '@/apps/two-surfaces/page';
 import DocsHomePage from '@/apps/docs-home/page';
 import ThreeSidesPage from '@/apps/three-sides/page';
 import SpiralPage from '@/apps/spiral/page';
@@ -62,7 +61,6 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
       </div>
     </main>
   ),
-  'two-surfaces': () => <TwoSurfacesPage />,
   'docs-home': () => <DocsHomePage />,
   'three-sides': () => <ThreeSidesPage />,
   spiral: () => <SpiralPage />,

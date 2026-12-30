@@ -158,14 +158,6 @@ export const SAMPLES: readonly SampleDef[] = [
     source: 'package',
   },
   {
-    slug: 'two-surfaces',
-    group: 'fronts',
-    title: 'Landing page on two surfaces',
-    short: 'Two surfaces',
-    lede: 'The design system’s own front page: one pile of cubes in chalk on slate and ink on paper, with a line between them to drag.',
-    source: 'local',
-  },
-  {
     slug: 'docs-home',
     group: 'fronts',
     title: 'Docs home',

@@ -477,33 +477,6 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     ],
   },
   {
-    slug: 'two-surfaces',
-    paths: [
-      {
-        id: 'default',
-        label: 'Both surfaces',
-        description: 'The headline and the pile of cubes, cut between slate and paper.',
-        kind: 'default',
-      },
-      {
-        id: 'paper',
-        label: 'Mostly paper',
-        description: 'The line moved left, which pushes the loose cubes along as it passes them.',
-        kind: 'view',
-        drive: async (page) => {
-          await page.getByRole('slider', { name: 'Move the line between slate and paper' }).fill('12');
-        },
-      },
-      {
-        id: 'jobs',
-        label: 'Colour by job',
-        description: 'Six roles, what each is for, and the colour each surface answers with.',
-        kind: 'view',
-        drive: async (page) => scrollToHeading(page, 'Ask for a job, not a colour'),
-      },
-    ],
-  },
-  {
     slug: 'docs-home',
     paths: [
       {

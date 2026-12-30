@@ -29,7 +29,7 @@ function Place({ place, children }: { place: (typeof PLACES)[number]; children: 
 }
 
 const WHOLE = SAMPLES.filter(({ slug }) =>
-  ['two-surfaces', 'inbox', 'editor', 'calendar', 'kanban', 'settings', 'observability', 'pull-request', 'blog'].includes(slug),
+  ['landing-page', 'inbox', 'editor', 'calendar', 'kanban', 'settings', 'observability', 'pull-request', 'blog'].includes(slug),
 );
 
 /**
@@ -42,7 +42,7 @@ export default function DocsHomePage({ title }: { title?: string }) {
     <div className="bg-surface-base text-content-primary">
       <SiteHeader
         brand="Design System"
-        brandHref="/two-surfaces/"
+        brandHref="/docs-home/"
         nav={<SiteNav label="Primary">{NAV}</SiteNav>}
         mobileNav={<MobileNav label="Primary">{NAV}</MobileNav>}
         className="border-b-2 bg-surface-base [&>[data-slot=site-header-bar]]:max-w-none sm:[&>[data-slot=site-header-bar]]:px-8 lg:[&>[data-slot=site-header-bar]]:px-14"
