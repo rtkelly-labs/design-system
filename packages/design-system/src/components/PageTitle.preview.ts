@@ -1,7 +1,7 @@
 import type { Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'c9ffdc8bbf6b',
+  reviewed: '4de489be046c',
   entries: {
     PageTitle: {
       summary: "A page's title in capitals, over a line or in a double-ruled box.",

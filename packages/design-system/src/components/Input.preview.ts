@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '406b540854de',
+  reviewed: '37592cf0bc44',
   entries: {
     Input: {
       summary: 'A single line of text, with its label, help and error.',

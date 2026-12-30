@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'b0b181686792',
+  reviewed: 'ae1423b29f6f',
   entries: {
     Modal: {
       summary: 'A dialog over the page, for a task to finish before going on.',

@@ -21,9 +21,9 @@ import { fingerprint, previewProblems, stamp } from './previews.mjs';
 /** Component files that need no preview, each with the reason. */
 const EXEMPT = {
   'src/components/A11yProvider.tsx': 'A context provider. It draws nothing.',
-  'src/components/AsciiDivider.tsx': 'No story page of its own.',
   'src/components/Glyph.tsx': 'No story page of its own; Icons draws the set.',
   'src/components/LinkProvider.tsx': 'A context provider. It draws nothing.',
+  'src/components/StagedFiles.tsx': 'No story page of its own; FileDrop shows it.',
   'src/components/Table.tsx': 'No story page of its own; DataTable is made of it.',
   'src/components/ThemeProvider.tsx': 'A context provider. It draws nothing.',
   'src/components/backgroundMotion.tsx': 'Internal to GeneratedBackground.',

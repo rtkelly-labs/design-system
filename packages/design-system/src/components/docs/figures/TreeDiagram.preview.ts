@@ -2,7 +2,7 @@ import type { Preview } from '../../../lib/preview.ts';
 import { FIGURE } from './FigureFrame.preview.ts';
 
 export const preview: Preview = {
-  reviewed: '1ef9bd81a296',
+  reviewed: '25da1b35b3b1',
   entries: {
     TreeDiagram: {
       summary: 'A nested tree, such as files in folders.',

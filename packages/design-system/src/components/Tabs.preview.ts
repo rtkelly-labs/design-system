@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'ec7a30f8c7d6',
+  reviewed: '4e7ef904333b',
   entries: {
     Tabs: {
       summary: 'Several panels in one place, one shown at a time.',

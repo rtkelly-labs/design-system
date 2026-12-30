@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '8c11410fad0c',
+  reviewed: 'a30fd4602f69',
   entries: {
     AppShell: {
       summary: "An application's frame: navigation down the side, a bar across the top, and the page.",

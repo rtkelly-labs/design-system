@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '013b10c6f201',
+  reviewed: '70fcf18ee06c',
   entries: {
     IndexShell: {
       summary: "An application's frame with no fixed navigation. One button moves the page aside to show the index.",

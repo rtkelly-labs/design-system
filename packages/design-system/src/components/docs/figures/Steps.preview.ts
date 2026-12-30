@@ -2,7 +2,7 @@ import type { Preview } from '../../../lib/preview.ts';
 import { FIGURE } from './FigureFrame.preview.ts';
 
 export const preview: Preview = {
-  reviewed: '6a0cf3445c9b',
+  reviewed: 'e68d78e5f320',
   entries: {
     Steps: {
       summary: 'A numbered procedure, with the current step marked.',

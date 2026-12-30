@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '1da96e614351',
+  reviewed: 'bed808e1f207',
   entries: {
     'Control Rows': {
       summary: 'Buttons, fields and selects side by side, all on one height.',

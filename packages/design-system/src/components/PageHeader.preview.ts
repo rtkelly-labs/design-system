@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'fed300b9eac2',
+  reviewed: '421367e8e263',
   entries: {
     PageHeader: {
       summary: "A page's title, a line under it, and its actions.",
