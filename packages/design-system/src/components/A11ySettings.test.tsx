@@ -14,22 +14,22 @@ describe('where the settings are offered', () => {
 
   it('is in a docs header and an index only where there is a provider', () => {
     const { rerender } = render(<>{header}{shell}</>);
-    expect(screen.queryByRole('button', { name: /Accessibility/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Display/ })).toBeNull();
     rerender(<A11yProvider persist={false}>{header}{shell}</A11yProvider>);
-    expect(screen.getByRole('button', { name: 'Accessibility' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Accessibility Standard' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Display' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Display Standard' })).toBeTruthy();
   });
 
   it('is left out of an index whose page offers it already', () => {
     render(<A11yProvider persist={false}><IndexShell label="Menu" groups={[]} defaultOpen shortcut={false} accessibility={false}>page</IndexShell></A11yProvider>);
-    expect(screen.queryByRole('button', { name: /Accessibility/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Display/ })).toBeNull();
     expect(document.querySelector('[data-slot="index-shell-bar"], [data-slot="index-shell-options"]')).toBeNull();
   });
 
   it('opens from its button', async () => {
     render(<A11yProvider persist={false}><A11yMenu /></A11yProvider>);
-    fireEvent.click(screen.getByRole('button', { name: 'Accessibility' }));
-    expect(await screen.findByRole('dialog', { name: 'Accessibility' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Display' }));
+    expect(await screen.findByRole('dialog', { name: 'Display' })).toBeTruthy();
     expect(screen.getAllByRole('radiogroup')).toHaveLength(3);
   });
 
@@ -64,14 +64,14 @@ describe('the theme', () => {
   it('is in one place in a docs header', async () => {
     both(<DocsHeader title="Docs" />);
     expect(screen.queryByRole('button', { name: /Theme level/ })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Accessibility' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Display' }));
     expect(await screen.findByRole('radiogroup', { name: 'Theme' })).toBeTruthy();
   });
 
   it('is in the footer of an index', async () => {
     both(<IndexShell label="Menu" groups={[]} defaultOpen shortcut={false}>page</IndexShell>);
-    fireEvent.click(screen.getByRole('button', { name: 'Accessibility Standard' }));
-    await screen.findByRole('dialog', { name: 'Accessibility' });
+    fireEvent.click(screen.getByRole('button', { name: 'Display Standard' }));
+    await screen.findByRole('dialog', { name: 'Display' });
     fireEvent.click(within(themes()).getByRole('radio', { name: 'Sketch' }));
     expect(level()).toBe('sketch');
   });

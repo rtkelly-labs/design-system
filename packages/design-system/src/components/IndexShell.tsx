@@ -879,11 +879,11 @@ function FooterBar({ settings, facts, a11y, open }: FooterProps & { open: boolea
       {a11y && (
         <Popover
           side="top"
-          title="Accessibility"
+          title="Display"
           className={A11Y_PANEL}
           trigger={(
             <button type="button" className={styles.segment({ class: styles.opens() })}>
-              Accessibility
+              Display
               {' '}
               <strong>{describeA11y(a11y.state)}</strong>
             </button>
@@ -949,8 +949,8 @@ function FooterCorner({ settings, facts, a11y, always }: FooterProps & { always:
           <SegmentedControl key={setting.label} {...setting} data-control-size="sm" className="flex-wrap justify-between text-base" />
         ))}
         {a11y && (
-          <section aria-label="Accessibility" className={cn(settings.length > 0 && 'border-t-2 border-edge-subtle pt-4')}>
-            <h4 className="m-0 mb-4 text-base font-bold">Accessibility</h4>
+          <section aria-label="Display" className={cn(settings.length > 0 && 'border-t-2 border-edge-subtle pt-4')}>
+            <h4 className="m-0 mb-4 text-base font-bold">Display</h4>
             <A11ySettings />
           </section>
         )}

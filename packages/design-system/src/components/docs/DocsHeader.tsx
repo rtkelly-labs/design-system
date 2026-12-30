@@ -197,11 +197,11 @@ export function DocsHeader({
         )}
         {a11y && (
           <Popover
-            title="Accessibility"
+            title="Display"
             align="end"
             className={A11Y_PANEL}
             trigger={
-              <button type="button" className="docs-header-icon-btn" aria-label="Accessibility">
+              <button type="button" className="docs-header-icon-btn" aria-label="Display">
                 <AccessibilityIcon size="md" />
               </button>
             }

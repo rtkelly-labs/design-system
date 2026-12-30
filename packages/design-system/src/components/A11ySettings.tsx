@@ -72,8 +72,8 @@ export type A11ySettingsProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' 
  * change about the look of a page is in one place. The theme is still the
  * `ThemeProvider`'s to keep, and "Back to standard" leaves it alone.
  *
- * `IndexShell` and `DocsHeader` offer it already. Use it directly on a page of
- * settings, and `A11yMenu` for a button that opens it.
+ * `IndexShell` and `DocsHeader` offer it already, under the name "Display". Use
+ * it directly on a page of settings, and `A11yMenu` for a button that opens it.
  */
 export const A11ySettings = forwardRef<HTMLDivElement, A11ySettingsProps>(function A11ySettings({ className, ...props }, ref) {
   const { state, set, reset } = useA11y();
@@ -149,12 +149,12 @@ export const A11yMenu = forwardRef<HTMLButtonElement, A11yMenuProps>(function A1
 ) {
   return (
     <Popover
-      title="Accessibility"
+      title="Display"
       align={align}
       defaultOpen={defaultOpen}
       className={A11Y_PANEL}
       trigger={(
-        <button ref={ref} type="button" data-slot="a11y-menu" aria-label="Accessibility" className={cn(TRIGGER, className)} {...props}>
+        <button ref={ref} type="button" data-slot="a11y-menu" aria-label="Display" className={cn(TRIGGER, className)} {...props}>
           <AccessibilityIcon size="md" />
         </button>
       )}

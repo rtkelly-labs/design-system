@@ -11,7 +11,7 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
-**The theme is chosen with the reader's accessibility settings.** Under both providers it is the first of them, in `IndexShell`, `DocsHeader` and `A11yMenu`, and `DocsHeader` no longer has a menu for it as well. What to do once you mount `A11yProvider`:
+**The theme is chosen with the reader's accessibility settings, and the panel of them is called Display.** Under both providers the theme is the first of them, in `IndexShell`, `DocsHeader` and `A11yMenu`, and `DocsHeader` no longer has a menu for it as well. What to do once you mount `A11yProvider`:
 - If you pass a theme in `IndexShell`'s `settings`, remove it, or it is there twice.
 - If you built a theme menu for a header, put `<A11yMenu />` in its place.
 
