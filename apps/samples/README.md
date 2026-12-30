@@ -22,6 +22,19 @@ From the repository root, `pnpm samples:install` and `pnpm samples` do the same.
 (`local`) switches back. Each one is packed into the same tarball npm would serve, so what the
 samples see is what any consumer of the package gets.
 
+## The sandbox
+
+`/sandbox/` draws the components in combinations nobody wrote down: toolbars, forms, tables and whole
+pages, each from a number, so a link to one is the same drawing for whoever opens it. Hold a value to
+keep it in every drawing after, see one in a window of a phone's width, and copy its code. By default
+it keeps the package's rules (one primary action, and the row sets the size of its controls); without
+them, every prop is drawn on its own. What can be chosen is read from the package's types: run
+`node scripts/sandbox-props.mjs` when `pnpm test` says it has moved.
+
+```bash
+pnpm build && pnpm sandbox:sweep     # 100 of each pattern at three widths: what spills, and what does not line up
+```
+
 ## Blind trials
 
 ```bash
