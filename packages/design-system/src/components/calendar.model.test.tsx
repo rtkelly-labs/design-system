@@ -54,24 +54,24 @@ const anyDay = fc.oneof(
 const anyWeekDay = fc.integer({ min: 0, max: 6 }) as fc.Arbitrary<WeekDay>;
 
 describe('days, against counting', () => {
-  const holds = <T extends [unknown, ...unknown[]]>(property: fc.IPropertyWithHooks<T>) => fc.assert(property, { numRuns: NUM_RUNS * 20 });
+  const holds = <T extends [unknown, ...unknown[]]>(property: fc.Property<T>) => fc.assert(property, { numRuns: NUM_RUNS * 20 });
 
-  it('knows which dates there are', () => {
-    holds(fc.property(fc.integer({ min: 1, max: 9999 }), fc.nat(13), fc.nat(32), (year, month, day) => {
+  it('knows which dates there are', async () => {
+    await holds(fc.property(fc.integer({ min: 1, max: 9999 }), fc.nat(13), fc.nat(32), (year, month, day) => {
       expect(isCalendarDate(text(year, month, day))).toBe(month >= 1 && month <= 12 && day >= 1 && day <= lengthOf(year, month));
     }));
   });
 
-  it('adds days', () => {
-    holds(fc.property(anyDay, fc.integer({ min: -800, max: 800 }), (day, count) => {
+  it('adds days', async () => {
+    await holds(fc.property(anyDay, fc.integer({ min: -800, max: 800 }), (day, count) => {
       const to = toNumber(day) + count;
       fc.pre(to >= 0 && to <= LAST);
       expect(addDays(day, count)).toBe(toDay(to));
     }));
   }, TIMEOUT);
 
-  it('adds months, to the same date or the last there is', () => {
-    holds(fc.property(anyDay, fc.integer({ min: -30, max: 30 }), (day, count) => {
+  it('adds months, to the same date or the last there is', async () => {
+    await holds(fc.property(anyDay, fc.integer({ min: -30, max: 30 }), (day, count) => {
       const [year, month, date] = read(day);
       const months = (year - 1) * 12 + month - 1 + count;
       fc.pre(months >= 0 && months < 9999 * 12);
@@ -80,8 +80,8 @@ describe('days, against counting', () => {
     }));
   }, TIMEOUT);
 
-  it('draws a month in whole weeks, each day once', () => {
-    holds(fc.property(near('2026-03-01'), anyDay, anyWeekDay, fc.boolean(), (recent, any, start, isRecent) => {
+  it('draws a month in whole weeks, each day once', async () => {
+    await holds(fc.property(near('2026-03-01'), anyDay, anyWeekDay, fc.boolean(), (recent, any, start, isRecent) => {
       const day = isRecent ? recent : any;
       fc.pre(!day.startsWith('0001-01') && !day.startsWith('9999-12'));
       expect(startOfWeek(day, start)).toBe(toDay(toNumber(day) - ((weekday(toNumber(day)) - start + 7) % 7)));
@@ -95,8 +95,8 @@ describe('days, against counting', () => {
     }));
   }, TIMEOUT);
 
-  it('stops at the nearest end when a step goes past the first or last day there is', () => {
-    holds(fc.property(anyDay, fc.integer({ min: -800, max: 800 }), (day, count) => {
+  it('stops at the nearest end when a step goes past the first or last day there is', async () => {
+    await holds(fc.property(anyDay, fc.integer({ min: -800, max: 800 }), (day, count) => {
       expect(clampDate(addDays(day, count))).toBe(toDay(within(toNumber(day) + count, 0, LAST)));
     }));
   }, TIMEOUT);
@@ -140,8 +140,8 @@ function byMonths(day: number, count: number): number {
 }
 
 describe('Calendar model', () => {
-  it('is always on one day that can be reached, and chooses only one that is allowed', () => {
-    fc.assert(
+  it('is always on one day that can be reached, and chooses only one that is allowed', async () => {
+    await fc.assert(
       fc.property(setup, steps, ({ today, chosen, limits, hasMin, hasMax, start, closed }, sequence) => {
         const middle = toNumber(chosen || today);
         const low = limits && hasMin ? within(middle + limits[0], 0, LAST) : 0;
