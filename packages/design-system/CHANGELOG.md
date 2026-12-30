@@ -353,6 +353,8 @@ On `sketch`, `accent.secondary` is violet (`#7d00f4`, was success green), `accen
 Square brackets in the display face are centred on its capitals, by a face of two glyphs (`DS Brackets`) at the head of
 `--ds-font-display`. An application that sets that variable itself should add it there.
 
+**The sizes for each Medium are no longer exported.** `MEDIA`, `MEDIA_DEFINITIONS`, `CSS_MEDIUM`, `isMedium` and the types `Medium`, `MediumDefinition`, `TypeStep`, `TypeStepName`, `Motion` and `ControlStep` are gone. Nothing outside this package drew with the `video` and `graphic` sizes. What to do: for the web's sizes use the `--ds-*` variables, such as `--ds-type-title`, and for its contrast floors `WEB_FLOOR`. For video, lay the page out at 960×540 and render it at twice the size ([`deterministic-rendering.md`](./docs/deterministic-rendering.md)).
+
 ## 0.20.0
 
 Review surfaces and lighter page weight. Re-baseline snapshots of anything showing a page title,

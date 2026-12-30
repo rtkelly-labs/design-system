@@ -498,7 +498,8 @@ and which of the three it is.
 picked at runtime; a **Medium** varies geometry and time and is picked at build time by which
 artifact is being emitted. There are three — `web` (CSS pixels, wall clock), `video` (a fixed
 1920×1080 frame, frame clock) and `graphic` (a fixed `viewBox`, no time base) — and no token
-varies on both axes.
+varies on both axes. The package publishes only the web's: the other two are working numbers until
+something is drawn with them.
 
 `theme.css` carries exactly one, the web Medium: `--ds-space-*`, `--ds-type-*`,
 `--ds-leading-*`, `--ds-weight-*`, `--ds-stroke-*`, `--ds-elev-*`, `--ds-radius-*`,
