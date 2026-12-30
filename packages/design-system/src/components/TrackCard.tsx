@@ -144,7 +144,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
         {/* Track Milestones / Item Rows */}
         <div
           data-slot="track-card-items"
-          className="divide-y divide-edge-subtle p-2 space-y-2"
+          className="divide-y divide-edge-subtle"
         >
           {items.map((item) => {
             const isCompleted = item.status === 'completed';
@@ -155,13 +155,12 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
               <div
                 data-slot="track-card-item-row"
                 className={cn(
-                  'group flex items-center justify-between gap-4 p-3 border border-edge-subtle transition-all duration-150',
+                  'group flex items-center justify-between gap-4 px-4 py-3 transition-colors duration-150',
                   isCurrent
-                    ? 'bg-surface-raised border-accent-primary strong:shadow-hard-sm'
+                    ? 'bg-surface-raised'
                     : isCompleted
-                      ? 'bg-surface-raised/80 hover:bg-surface-raised'
-                      : 'bg-surface-base border-dashed hover:bg-surface-raised/40',
-                  'hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-hard-sm',
+                      ? 'hover:bg-surface-raised'
+                      : 'hover:bg-surface-raised/40',
                 )}
               >
                 <div className="flex items-center gap-3 min-w-0">

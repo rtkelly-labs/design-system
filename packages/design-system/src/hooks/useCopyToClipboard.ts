@@ -75,19 +75,23 @@ async function writeToClipboard(value: string): Promise<boolean> {
 
   if (typeof document === 'undefined') return false;
 
+  const el = document.createElement('textarea');
+  const focused = document.activeElement;
   try {
-    const el = document.createElement('textarea');
     el.value = value;
     el.setAttribute('readonly', '');
     el.style.position = 'fixed';
     el.style.top = '-9999px';
     el.style.opacity = '0';
     document.body.appendChild(el);
+    el.focus({ preventScroll: true });
     el.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(el);
-    return ok;
+    return document.execCommand('copy');
   } catch {
     return false;
+  } finally {
+    el.remove();
+    // It went with the field, so a keyboard user would start again from the top of the page.
+    if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
   }
 }

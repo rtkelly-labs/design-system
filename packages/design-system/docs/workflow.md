@@ -96,6 +96,7 @@ The rules in `AGENTS.md` § *Conventions*, with the reasoning and the incidents 
    - `pnpm typecheck`
    - `pnpm test:coverage` (unit and V8 coverage — see "Unit Tests" below)
    - `pnpm build`
+   - `pnpm test:types` (the public types, compiled as a consumer compiles them, against the built `dist/index.d.ts`)
    - `pnpm check:import-graph` (what a subset of imports reaches — `Button` alone, one Base UI control, the blog's twelve names — and no `export *` or side-effect-only import in `dist/`)
    - `pnpm build-storybook`
    - `pnpm test:visual` (Linux CI)
@@ -178,7 +179,7 @@ The rules in `AGENTS.md` § *Conventions*, with the reasoning and the incidents 
     indistinguishable from one still running, and auto-merge would wait forever.
 14. **Pinned Action SHAs**: workflows MUST reference third-party actions by
     40-character commit SHA, never a mutable tag, with the version in a trailing
-    comment (`uses: actions/checkout@11d5960… # v4.4.0`). A tag is a promise that
+    comment (`uses: actions/checkout@3d3c42e… # v7.0.1`). A tag is a promise that
     someone else's future commit will run with this repository's `GITHUB_TOKEN`,
     against a tree that can publish to npm through Trusted Publishing — and `v4`
     is a *moving* ref, retagged by its author whenever they choose. This rule was

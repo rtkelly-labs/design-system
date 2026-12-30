@@ -97,22 +97,22 @@ const CASES: readonly VisualCase[] = [
   // The shell with no permanent chrome (DESIGN.md §10): a page with nothing to keep
   // on screen, one with a bar for what it does, one that fills the window, and
   // the index itself.
-  { id: 'components-layout-indexshell--default', snapshot: 'indexshell-default.png' },
-  { id: 'components-layout-indexshell--with-context', snapshot: 'indexshell-with-context.png' },
-  { id: 'components-layout-indexshell--panes', snapshot: 'indexshell-panes.png' },
-  { id: 'components-layout-indexshell--index-open', snapshot: 'indexshell-index-open.png' },
-  { id: 'components-layout-indexshell--index-with-everything', snapshot: 'indexshell-index-with-everything.png' },
+  { id: 'components-layout-appshell--default', snapshot: 'appshell-default.png' },
+  { id: 'components-layout-appshell--with-context', snapshot: 'appshell-with-context.png' },
+  { id: 'components-layout-appshell--panes', snapshot: 'appshell-panes.png' },
+  { id: 'components-layout-appshell--index-open', snapshot: 'appshell-index-open.png' },
+  { id: 'components-layout-appshell--index-with-everything', snapshot: 'appshell-index-with-everything.png' },
   // Longer than its window, so the line that says there is more is showing.
-  { id: 'components-layout-indexshell--more-below', snapshot: 'indexshell-more-below.png' },
-  { id: 'components-layout-indexshell--launcher', snapshot: 'indexshell-launcher.png' },
-  { id: 'components-layout-indexshell--launcher-current', snapshot: 'indexshell-launcher-current.png' },
-  { id: 'components-layout-indexshell--launcher-long-text', snapshot: 'indexshell-launcher-long-text.png' },
-  { id: 'components-layout-indexshell--dock', snapshot: 'indexshell-dock.png' },
-  { id: 'components-layout-indexshell--dock-raised', snapshot: 'indexshell-dock-raised.png' },
-  { id: 'components-layout-indexshell--sections', snapshot: 'indexshell-sections.png' },
-  { id: 'components-layout-indexshell--stepped-in', snapshot: 'indexshell-stepped-in.png' },
-  { id: 'components-layout-indexshell--footer-with-options', snapshot: 'indexshell-footer-with-options.png' },
-  { id: 'components-layout-indexshell--footer-in-the-corner', snapshot: 'indexshell-footer-in-the-corner.png' },
+  { id: 'components-layout-appshell--more-below', snapshot: 'appshell-more-below.png' },
+  { id: 'components-layout-appshell--launcher', snapshot: 'appshell-launcher.png' },
+  { id: 'components-layout-appshell--launcher-current', snapshot: 'appshell-launcher-current.png' },
+  { id: 'components-layout-appshell--launcher-long-text', snapshot: 'appshell-launcher-long-text.png' },
+  { id: 'components-layout-appshell--dock', snapshot: 'appshell-dock.png' },
+  { id: 'components-layout-appshell--dock-raised', snapshot: 'appshell-dock-raised.png' },
+  { id: 'components-layout-appshell--sections', snapshot: 'appshell-sections.png' },
+  { id: 'components-layout-appshell--stepped-in', snapshot: 'appshell-stepped-in.png' },
+  { id: 'components-layout-appshell--footer-with-options', snapshot: 'appshell-footer-with-options.png' },
+  { id: 'components-layout-appshell--footer-in-the-corner', snapshot: 'appshell-footer-in-the-corner.png' },
   // The floating set (#166), each open on load: a tooltip, popover or menu
   // asserted closed asserts nothing — the trap #132 names for press states.
   { id: 'components-overlays-tooltip--on-an-icon-button', snapshot: 'tooltip-on-an-icon-button.png' },
@@ -234,9 +234,18 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-actions-forms-datepicker--limited', snapshot: 'datepicker-limited.png' },
   { id: 'components-actions-forms-datepicker--with-error', snapshot: 'datepicker-with-error.png' },
   { id: 'components-actions-forms-datepicker--open', snapshot: 'datepicker-open.png' },
+  { id: 'components-actions-forms-datepicker--with-a-time', snapshot: 'datepicker-with-a-time.png' },
+  { id: 'components-actions-forms-datepicker--with-a-time-open', snapshot: 'datepicker-with-a-time-open.png' },
+  { id: 'components-actions-forms-daterangepicker--default', snapshot: 'daterangepicker-default.png' },
+  { id: 'components-actions-forms-daterangepicker--with-error', snapshot: 'daterangepicker-with-error.png' },
+  { id: 'components-actions-forms-daterangepicker--disabled', snapshot: 'daterangepicker-disabled.png' },
+  { id: 'components-actions-forms-daterangepicker--open', snapshot: 'daterangepicker-open.png' },
   { id: 'components-data-treeview--default', snapshot: 'treeview-default.png' },
   { id: 'components-data-treeview--closed', snapshot: 'treeview-closed.png' },
   { id: 'components-data-treeview--with-details', snapshot: 'treeview-with-details.png' },
+  { id: 'components-data-treeview--checkable', snapshot: 'treeview-checkable.png' },
+  { id: 'components-data-treeview--fetched-on-opening', snapshot: 'treeview-fetched.png' },
+  { id: 'components-data-treeview--loading-and-failed', snapshot: 'treeview-loading-and-failed.png' },
   { id: 'components-overlays-commandpalette--default', snapshot: 'commandpalette-default.png' },
   { id: 'components-overlays-commandpalette--loading', snapshot: 'commandpalette-loading.png' },
   { id: 'components-overlays-commandpalette--empty', snapshot: 'commandpalette-empty.png' },
@@ -270,7 +279,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-actions-forms-button-group--danger-beside-quiet', snapshot: 'buttongroup-danger-beside-quiet.png' },
   // The account flows (#252), every state a reader meets on the way through:
   // each flow at rest and after a failed submit, the reset flow's middle step,
-  // and the settings page in `IndexShell`. The a11y suite reads these ids, so
+  // and the settings page in `AppShell`. The a11y suite reads these ids, so
   // this list is also what puts the error states in front of axe.
   { id: 'saas-account-flows--sign-in', snapshot: 'account-flows-sign-in.png' },
   { id: 'saas-account-flows--sign-in-rejected', snapshot: 'account-flows-sign-in-rejected.png' },
@@ -337,7 +346,7 @@ const CASES: readonly VisualCase[] = [
   // than four. `DimMode` is gone: with `dim` collapsed into `midnight` it
   // rendered exactly what `DarkMode` renders, so asserting both was asserting
   // the same pixels twice under two names.
-  // Two admin applications on one `IndexShell` (issue 249), in place of
+  // Two admin applications on one `AppShell` (issue 249), in place of
   // `AdminDashboardLayout`'s pinned-Level pair: the finance console it
   // shipped, now a story fixture, and an unrelated CMS. Neither pins a Level,
   // so the a11y suite axes both on both, at both widths.
@@ -347,6 +356,10 @@ const CASES: readonly VisualCase[] = [
   { id: 'saas-reviewreport--sketch-theme', snapshot: 'review-report-sketch.png', fullPage: true },
   { id: 'saas-pullrequest--default', snapshot: 'pull-request-default.png', fullPage: true },
   { id: 'saas-pullrequest--sketch-theme', snapshot: 'pull-request-sketch.png', fullPage: true },
+  // The parts for inspecting code, on one selection.
+  { id: 'saas-code-inspector--circular-use', snapshot: 'code-inspector-circular-use.png', fullPage: true },
+  { id: 'saas-code-inspector--circle', snapshot: 'code-inspector-circle.png', fullPage: true },
+  { id: 'saas-code-inspector--hotspots', snapshot: 'code-inspector-hotspots.png', fullPage: true },
   { id: 'saas-admindashboard--content-studio', snapshot: 'admin-content-studio.png', fullPage: true },
   // The first application shape (docs/adr/0008-application-shapes.md): a record-list page with its
   // content, and the same page as its shape. The shape's render changes only when the page's
@@ -415,6 +428,9 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-code-dependencylayers--next-layer-only', snapshot: 'dependencylayers-next-layer-only.png' },
   { id: 'components-data-scatterchart--hotspots', snapshot: 'scatterchart-hotspots.png' },
   { id: 'components-data-scatterchart--requests', snapshot: 'scatterchart-requests.png' },
+  { id: 'components-layout-splitpane--horizontal', snapshot: 'splitpane-horizontal.png' },
+  { id: 'components-layout-splitpane--vertical', snapshot: 'splitpane-vertical.png' },
+  { id: 'components-layout-splitpane--stacked', snapshot: 'splitpane-stacked.png' },
   { id: 'components-data-alertlist--mixed', snapshot: 'alertlist-mixed.png' },
   { id: 'components-data-incidenttimeline--resolved', snapshot: 'incidenttimeline-resolved.png' },
   { id: 'components-feedback-freshnessindicator--fresh', snapshot: 'freshnessindicator-fresh.png' },
@@ -681,12 +697,14 @@ const MOBILE_CASES: readonly VisualCase[] = [
   // drawer — `onScreen` asserts the panel is actually in the viewport.
   // The index shell where every page has the bar (DESIGN.md §10), and its index in
   // one column with the page's edge still in view.
-  { id: 'components-layout-indexshell--default', snapshot: 'indexshell-default-mobile.png' },
-  { id: 'components-layout-indexshell--index-open', snapshot: 'indexshell-index-open-mobile.png' },
-  { id: 'components-layout-indexshell--launcher', snapshot: 'indexshell-launcher-mobile.png' },
-  { id: 'components-layout-indexshell--launcher-long-text', snapshot: 'indexshell-launcher-long-text-mobile.png' },
-  { id: 'components-layout-indexshell--stepped-in', snapshot: 'indexshell-stepped-in-mobile.png' },
-  { id: 'components-layout-indexshell--footer-with-options', snapshot: 'indexshell-footer-with-options-mobile.png' },
+  { id: 'components-layout-appshell--default', snapshot: 'appshell-default-mobile.png' },
+  { id: 'components-layout-appshell--index-open', snapshot: 'appshell-index-open-mobile.png' },
+  { id: 'components-layout-appshell--launcher', snapshot: 'appshell-launcher-mobile.png' },
+  { id: 'components-layout-appshell--launcher-long-text', snapshot: 'appshell-launcher-long-text-mobile.png' },
+  { id: 'components-layout-appshell--stepped-in', snapshot: 'appshell-stepped-in-mobile.png' },
+  { id: 'components-layout-appshell--footer-with-options', snapshot: 'appshell-footer-with-options-mobile.png' },
+  // No room for the panel, so the pictures are on the entries.
+  { id: 'components-layout-appshell--with-previews', snapshot: 'appshell-with-previews-mobile.png' },
   // Pagination's degraded form. At this width the seven-slot page list gives
   // way to `7 of 20` instead of wrapping onto a second line —
   // behaviour that exists only in a narrow container, so asserting it anywhere else
@@ -1347,15 +1365,15 @@ test('A Stack keeps wide content inside a narrow pane', { tag: '@chromium-only' 
 test.describe('Page shells', () => {
   // The footer waits below the shell's edge. A page's own script, or a page in a
   // frame, that scrolled something into view would bring it up and leave it there.
-  test('nothing in a page scrolls IndexShell itself', { tag: '@chromium-only' }, async ({ page }) => {
-    const id = 'components-layout-indexshell--footer-with-options';
+  test('nothing in a page scrolls AppShell itself', { tag: '@chromium-only' }, async ({ page }) => {
+    const id = 'components-layout-appshell--footer-with-options';
     await page.goto(`/iframe.html?id=${id}&viewMode=story`);
     await waitForStoryReady(page, id);
     // The story opens with the index showing, and the footer with it.
     await page.keyboard.press('Escape');
-    const footer = page.locator('[data-slot="index-shell-bar"]');
+    const footer = page.locator('[data-slot="app-shell-bar"]');
     await expect(footer).toBeHidden();
-    const moved = await page.locator('[data-slot="index-shell"]').evaluate((shell) => {
+    const moved = await page.locator('[data-slot="app-shell"]').evaluate((shell) => {
       for (const one of shell.querySelectorAll('*')) {
         one.scrollIntoView({ behavior: 'instant', block: 'start' });
         if (shell.scrollTop > 0) return shell.scrollTop;
@@ -1366,7 +1384,7 @@ test.describe('Page shells', () => {
   });
 });
 
-/** The dock of an `IndexShell` is under the edge until it is reached for, which only a browser can tell. */
+/** The dock of an `AppShell` is under the edge until it is reached for, which only a browser can tell. */
 test('TimeRangePicker keeps every preset inside a narrow pane', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
   const id = 'components-data-timerangepicker--in-a-sidebar';
@@ -1385,16 +1403,16 @@ test('TimeRangePicker keeps every preset inside a narrow pane', { tag: '@chromiu
 });
 
 test.describe('Dock', () => {
-  const id = 'components-layout-indexshell--dock';
+  const id = 'components-layout-appshell--dock';
 
   test('rises to the pointer and to Tab, goes on Escape, and gives focus back', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'chromium', 'Only a wide screen with a mouse has a dock');
     await page.goto(`/iframe.html?id=${id}&viewMode=story`);
     await waitForStoryReady(page, id);
-    const link = page.locator('[data-slot="index-shell-dock"] a').first();
+    const link = page.locator('[data-slot="app-shell-dock"] a').first();
     const inView = () => link.evaluate((one) => one.getBoundingClientRect().bottom <= window.innerHeight);
     const { width, height } = page.viewportSize()!;
-    await expect(page.locator('[data-slot="index-shell-corner"]')).toBeHidden();
+    await expect(page.locator('[data-slot="app-shell-corner"]')).toBeHidden();
     expect(await inView()).toBe(false);
     await page.mouse.move(width / 2, height - 4);
     await expect.poll(inView).toBe(true);
@@ -1410,9 +1428,9 @@ test.describe('Dock', () => {
     await link.focus();
     await expect.poll(inView).toBe(true);
     await page.getByRole('button', { name: 'Works menu' }).last().press('Enter');
-    await expect(page.locator('[data-slot="index-shell-corner"]')).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('[data-slot="app-shell-corner"]')).toHaveAttribute('aria-expanded', 'true');
     await page.keyboard.press('Escape');
-    await expect(page.locator('[data-slot="index-shell-dock"] button')).toBeFocused();
+    await expect(page.locator('[data-slot="app-shell-dock"] button')).toBeFocused();
   });
 });
 

@@ -129,13 +129,18 @@ Components address [colour by role](/docs/foundations/colour/), and an architect
 
 ## What the package has today
 
-`DependencyCircle` is the first component made for this. The other parts are from elsewhere in the package or still to be built.
+The parts for inspecting code are new. The others are from elsewhere in the package or still to be built. The story `SaaS/Code Inspector` puts them on one screen, with one selection that drives them all.
 
 | Part | Today |
 | --- | --- |
 | Map | `ServiceMap` draws services and the traffic between them. It does not draw C4 levels |
-| Matrix | `Table`, by hand |
+| Matrix | `Table`, by hand. `DependencyLayers` for layers in order, and what breaks their rule |
 | Circle | `DependencyCircle` |
+| One thing and what it touches | `DependencyNeighbours` |
+| Two measures against each other | `ScatterChart` |
+| Where something is in many files | `FileStrips` |
+| The lines behind a link | `DependencyLink`, `ReferenceList` and `CodeView` |
+| What a name is | `SymbolCard` and `SymbolPopover` |
 | Size map | Nothing yet |
 | Trail between levels | `Breadcrumbs` |
 | Switch between drawings | `SegmentedControl` |
@@ -143,6 +148,7 @@ Components address [colour by role](/docs/foundations/colour/), and an architect
 | Findings | `StatusMark` and `SeverityBadge` |
 | Before and after | `FileChangeTree`, for files |
 | Key | Part of `DependencyCircle`. Not one that other drawings can use |
-| Frame, focus by distance | Nothing yet |
+| Frame | `SplitPane`, for panes the reader sizes |
+| Focus by distance | Nothing yet |
 
 </Post>

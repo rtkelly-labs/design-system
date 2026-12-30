@@ -9,7 +9,7 @@ import {
   KeyIcon,
   ErrorSummary,
   Fieldset,
-  IndexShell,
+  AppShell,
   Input,
   NoteBlock,
   Radio,
@@ -21,7 +21,7 @@ import {
   WarningIcon,
   useOptionalToast,
 } from '@rtkelly-labs/design-system';
-import type { ErrorSummaryError, IndexShellPage } from '@rtkelly-labs/design-system';
+import type { ErrorSummaryError, AppShellPage } from '@rtkelly-labs/design-system';
 import { ApiKeys } from './api-keys';
 import { DangerZone } from './danger-zone';
 import { SaveBar, SectionHead, SettingRow } from './parts';
@@ -58,7 +58,7 @@ const SAVED: Values = {
   autoDelete: true,
 };
 
-const SECTIONS: IndexShellPage[] = [
+const SECTIONS: AppShellPage[] = [
   { id: 'general', label: 'General', href: '#general', icon: SlidersIcon },
   { id: 'features', label: 'Features', href: '#features', icon: GitBranchIcon },
   { id: 'keys', label: 'Keys', href: '#keys', icon: KeyIcon, description: 'Developer keys and webhooks' },
@@ -149,7 +149,7 @@ export default function RepositorySettings() {
 
   return (
     <div className="w-full overflow-hidden border-2 border-edge-strong">
-      <IndexShell
+      <AppShell
         className="h-[min(48rem,90dvh)]"
         label="Repository settings"
         data-type-set="dense"
@@ -168,9 +168,12 @@ export default function RepositorySettings() {
               <form noValidate onSubmit={save} className="flex flex-col gap-8">
                 <ErrorSummary key={`${attempt}-${section}`} errors={sectionErrors} />
                 {otherErrorCount > 0 ? (
-                  <Button type="button" variant="tertiary" onClick={() => setSection(otherSection)}>
-                    {otherErrorCount} {otherErrorCount === 1 ? 'error' : 'errors'} in {otherSection === 'features' ? 'Features & merging' : 'General'} — review
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <Button type="button" variant="tertiary" onClick={() => setSection(otherSection)}>
+                      Review {otherErrorCount} {otherErrorCount === 1 ? 'error' : 'errors'}
+                    </Button>
+                    <span className="text-sm text-content-secondary">In {otherSection === 'features' ? 'Features & merging' : 'General'}</span>
+                  </div>
                 ) : null}
                 {section === 'general' ? (
                   <>
@@ -215,7 +218,7 @@ export default function RepositorySettings() {
             ) : null}
           </div>
         </ShellPage>
-      </IndexShell>
+      </AppShell>
     </div>
   );
 }

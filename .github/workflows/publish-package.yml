@@ -80,10 +80,10 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           registry-url: 'https://registry.npmjs.org'
@@ -109,7 +109,7 @@ jobs:
 
       - name: Setup pnpm
         if: steps.public.outputs.public != 'true'
-        uses: pnpm/action-setup@a3252b78c470c02df07e9d59298aecedc3ccdd6d # v3.0.0
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Install Dependencies
         if: steps.public.outputs.public != 'true'
@@ -212,7 +212,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Comment the stage id on the PR
-        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           STAGE_VERSION: ${{ needs.build-and-stage.outputs.version }}
           STAGE_ID: ${{ needs.build-and-stage.outputs.stage-id }}
@@ -257,7 +257,7 @@ jobs:
     steps:
       # No checkout, install or branch-controlled build runs with this token.
       - name: Tag the approved release
-        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           RELEASE_VERSION: ${{ needs.build-and-stage.outputs.version }}
           RELEASE_SHA: ${{ needs.build-and-stage.outputs.sha }}
