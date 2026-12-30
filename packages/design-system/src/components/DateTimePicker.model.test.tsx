@@ -30,8 +30,8 @@ const step = fc.oneof(
 );
 
 describe('DateTimePicker model', () => {
-  it('gives a day with a time, inside the limits, whatever is pressed', () => {
-    fc.assert(
+  it('gives a day with a time, inside the limits, whatever is pressed', async () => {
+    await fc.assert(
       fc.property(limit, limit, minute, fc.array(step, { minLength: 1, maxLength: 6 }), (one, other, usual, steps) => {
         const [min, max] = one && other && one.at > other.at ? [other, one] : [one, other];
         const given = (which: typeof min) => which && (which.timed ? text(which.at) : dayText(which.at));
