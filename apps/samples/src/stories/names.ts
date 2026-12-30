@@ -10,5 +10,5 @@ export function storyTitle({ group, part }: SampleDef): string {
 /** The id Storybook gives a sample's story, whose export is its slug in PascalCase. */
 export const storyId = (sample: SampleDef) => `${storyTitle(sample).toLowerCase().replaceAll(/[^a-z]+/g, '-')}--${sample.slug}`;
 
-/** Samples that are no story. The desktop opens the others in windows by their addresses, which are not there in a Storybook. */
-export const NO_STORY: readonly string[] = ['desktop'];
+/** The address of a sample's story by itself, for a frame. Storybook serves every story from the one page. */
+export const storyPage = (sample: SampleDef) => `iframe.html?id=${storyId(sample)}&viewMode=story`;
