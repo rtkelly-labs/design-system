@@ -202,7 +202,7 @@ describe('DataTable', () => {
     expect(screen.getByText('row-5')).toBeDefined();
   });
 
-  it('honours pageSize and reaches every page through Pagination (issue 276)', () => {
+  it('honours pageSize and reaches every page through TablePagination (issue 276)', () => {
     const thirty: TestItem[] = Array.from({ length: 30 }, (_, i) => ({
       id: `id-${i}`,
       name: `row-${i}`,
@@ -222,6 +222,7 @@ describe('DataTable', () => {
     expect(bodyRows()).toHaveLength(25);
     expect(screen.getByText('row-24')).toBeDefined();
     expect(screen.queryByText('row-25')).toBeNull();
+    expect(screen.getByRole('status').textContent).toBe('1–25 of 30 rows');
 
     fireEvent.click(screen.getByRole('button', { name: 'Page 2' }));
     expect(bodyRows()).toHaveLength(5);

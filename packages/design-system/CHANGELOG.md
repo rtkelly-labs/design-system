@@ -11,6 +11,15 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**`Pagination` is a strip on a rule, with no boxes.** The current page is a thicker piece of the rule, and the ends are arrows. Three things to check:
+- It has no padding of its own (it had 24px above and 32px below), so space it from outside. If you passed `className="p-0"`, drop it.
+- It starts at the left and no longer spreads to both edges. `className="text-center"` or `text-end` moves it.
+- The navigation region is named `Pagination`, not `Pagination Navigation`, and the narrow form reads `7 of 20`, not `7 / 20`. Change tests that look for either. `label` names it, for two on one page.
+
+`totalPages` can be left out when nobody has counted: give `hasNext`.
+
+**`TablePagination` is new, and `DataTable` uses it.** The foot of a table: which rows these are and how many there are, the page size if you give `onPageSizeChange`, and the pages, where a gap opens a field for a page number. A `DataTable` with a `pageSize` has it already, so if you wrote your own "1–25 of 300" under one, take it out.
+
 **`AppShell` is removed, and `IndexShell` replaces it.** It has no sidebar and no top bar: the menu is one press away and the page has the whole window. `AppSidebar`, `AppSidebarNav`, `AppTopbar`, `AppMain` and `AppNavItem` are gone. To move an application:
 
 | Was | Now |
