@@ -214,7 +214,7 @@ Nothing below blocks 1.0 unless it has a row above. Where the answer is a stand-
 | Tooltip | `Tooltip` |
 | Tree view | `TreeView` |
 | Treegrid | **Not built.** `RunTree`, for the agents of a run only |
-| Window splitter | **Not built** |
+| Window splitter | `SplitPane` |
 
 ### Base UI components
 
