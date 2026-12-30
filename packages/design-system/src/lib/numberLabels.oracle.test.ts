@@ -47,7 +47,7 @@ import { formatMetric } from './timeSeries';
 
 const AUTHORITY =
   'src/lib/units.ts, formatBytes: "The unit is chosen *after* rounding, so a value that would round up to the base moves to the next unit". ' +
-  'That it holds for these labels too is proposed, 2026-12-28, for Ryan Kelly (GitHub rtkelly13) to confirm.';
+  'DECISION (owner, 2026-12-30): it holds for these labels too.';
 
 /** What a formatter gives a value, or what it threw. */
 function labelled(format: (value: number) => string, value: number): string {
