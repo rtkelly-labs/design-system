@@ -92,7 +92,7 @@ export function buildIndex(): IndexShellGroup[] {
       const page = COMPONENT_PAGES.find((p) => p.name === entry.name);
       return page
         ? indexed(componentHref(page), page.name, page.lede, componentSections(page), page.keywords)
-        : { id: entry.storyId, label: entry.name, href: storybookHref(entry), description: plain(entry.description) };
+        : { id: entry.storyId, label: entry.name, href: storybookHref(entry), description: entry.summary ?? '' };
     }),
   }));
 

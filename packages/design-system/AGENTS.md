@@ -16,6 +16,7 @@ Everything is a `pnpm` script; these are the ones whose names do not give them a
 | `pnpm tokens:check` | fail if that generated file is stale |
 | `pnpm tokens:design` | regenerate `tokens/palette.<level>.tokens.json` — the DTCG export |
 | `pnpm tokens:design:check` | fail if a token file is stale **or orphaned** |
+| `pnpm check:previews` | every component has an `X.preview.ts` beside it, and it was reviewed against the component's code as it is now; `pnpm previews:reviewed X` records that you looked |
 | `pnpm check:slots` | every exported component carries `data-slot="<kebab-case name>"` or a typed alias; `pnpm slots:update` rewrites `api/slots.txt` after an intended change |
 | `pnpm backgrounds:calibrate` | how bright each generated background is behind text, measured and written back; `--impact` prints it for other densities and brightnesses, and the drawing cost — needs a browser, so **not a gate** |
 | `pnpm backgrounds:bench` | what animating them costs, `--tiles 8 --dpr 2` for the worst case — machine-dependent, **never a gate** |
@@ -35,7 +36,7 @@ Everything is a `pnpm` script; these are the ones whose names do not give them a
 | `pnpm check:visual-coverage` | every component has an asserted story, or a stated reason |
 | `pnpm check:docgen-props` | every documented component publishes its props, and the components manifest carries them |
 | `pnpm check:story-conventions` | story title vocabulary, and an autodocs decision per component |
-| `pnpm check:story-docs` | what a component page actually tells a reader — docs page, description, three samples, story captions, prop docs. A ratchet, ceiling **43** |
+| `pnpm check:story-docs` | what a component page actually tells a reader — docs page, description, three samples, story captions, prop docs. A ratchet, ceiling **42** |
 | `pnpm check:deployed` | the live Storybook against this build — deliberately **not** a PR gate |
 | `pnpm ci:history` | where CI's minutes go: p50/p90 per job and step over recent runs, from GitHub's own timings — not a gate |
 | `pnpm release:train --dry-run` | why the last train did or did not depart — assessment only, moves nothing |
@@ -129,6 +130,8 @@ Load these when the task is in them, not before.
 | Rendering deterministically — for capture, print, video | [`docs/deterministic-rendering.md`](./docs/deterministic-rendering.md); `ds-report --pdf` in the report package applies all three switches for paper |
 | The reader's accessibility settings — colours, contrast, motion | [`docs/adr/0018-accessibility-is-the-readers-choice.md`](./docs/adr/0018-accessibility-is-the-readers-choice.md); `src/theme/preferences.ts` |
 | Generated backgrounds — the contract, the numbers, and the review of each | [`docs/adr/0016-generated-backgrounds.md`](./docs/adr/0016-generated-backgrounds.md); [`docs/generated-backgrounds.md`](./docs/generated-backgrounds.md) |
+| A component's preview — the summary and small drawing in the site's catalogue, and reviewing it when the component changes | [`docs/previews.md`](./docs/previews.md) |
+| Drawing architecture — what a dash and a colour mean | [`docs/adr/0019-architecture-drawings.md`](./docs/adr/0019-architecture-drawings.md) |
 | Edge hierarchy — the census, the gate, and the GOV.UK / Primer / Carbon benchmark | [`docs/edge-hierarchy.md`](./docs/edge-hierarchy.md) |
 | Visual regression — determinism contract, operating instructions | [`docs/visual-regression.md`](./docs/visual-regression.md) |
 | CI shape, and the screenshot walkthrough | [`docs/ci.md`](./docs/ci.md) |

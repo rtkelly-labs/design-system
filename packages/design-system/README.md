@@ -56,14 +56,15 @@ their own frame, so related views can share one. For example:
 ```tsx
 import { FigureFrame, Timeline, UptimeStrip } from '@rtkelly-labs/design-system';
 
-<FigureFrame title="SERVICE INCIDENT">
+<FigureFrame title="Service incident">
 	<Timeline events={[{ date: '14:02', label: 'Latency rose' }, { date: '14:11', label: 'Rolled back' }]} />
 	<UptimeStrip days="ok degraded down ok" />
 </FigureFrame>
 ```
 
 Use `ActivityGrid` for dated counts such as commits or blog posts, and
-`GanttChart` for work with start and end dates. `FlowDiagram`, `TreeDiagram`,
+`GanttChart` for work with start and end dates. `CommitGraph` draws commits, or
+a stack of pull requests, with their branches. `FlowDiagram`, `TreeDiagram`,
 `ChangeSummary`, and `BeforeAfter` cover relationships and comparisons.
 `SwatchCompare`, `TokenTable`, and `MetricStrip` are measured comparisons, and
 `TermGrid` is a glossary. `TypeSpecimen` shows every type role as it is drawn
@@ -186,6 +187,17 @@ utilities the compiled components use:
 
 `theme.css` is **generated** from `src/theme/levels.ts`, which is the single place
 any level name or colour is written.
+
+**Stricter surface (opt-in).** Import
+`@rtkelly-labs/design-system/theme.strict.css` instead to remove Tailwind's default colour,
+font-family, radius and shadow namespaces before the system aliases are declared. `bg-slate-*`,
+`text-indigo-*`, `font-serif` and `shadow-lg` then emit no rules, while the system surface
+(`bg-surface-raised`, `shadow-hard-sm`, `bg-palette-*`, zero-radius `rounded-sm`…`rounded-4xl`)
+keeps working. `styles.css` still bundles the regular `theme.css`, so a strict consumer composes
+`theme.strict.css` + `prose.css` + the font imports itself. This is a utility-generation
+boundary, not a security boundary: arbitrary values, static utilities and later namespace
+declarations still bypass it. What each reset removes, and what still gets past
+it, is in [`docs/agent-guardrails.md`](./docs/agent-guardrails.md).
 
 `styles.css` = `theme.css` + `prose.css` + web-font imports + opinionated global
 resets (zero border-radius everywhere, base typography). Import that, or compose

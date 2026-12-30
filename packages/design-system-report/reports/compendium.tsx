@@ -183,26 +183,26 @@ export default function Compendium() {
         <div className="flex flex-col gap-3">
           <h1 className="m-0 font-display text-[3rem] font-bold uppercase leading-[0.9] tracking-[-0.02em]">Compendium</h1>
           <p className="m-0 font-sans text-sm leading-snug text-content-secondary">
-            The tour before this page shows the whole system once. After it comes every component, drawn from its own stories, most in both themes, grouped by what it is for. To find one by name, turn to the index on page {INDEX_FROM}.
+            The tour before this page shows the whole system. Next comes every component from its own stories, most in both themes, grouped by use. To find one by name, see the index on page {INDEX_FROM}.
           </p>
         </div>
         <nav aria-label="Contents" className="flex flex-1 flex-col justify-between">
-          <a href={`#page-${TOUR_FROM}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pb-0.5 pt-1">
+          <a href={`#page-${TOUR_FROM}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pt-0.5">
             <span className="font-display text-base font-bold leading-tight">Tour</span>
             <span className="font-display text-base font-bold leading-tight tabular-nums">{TOUR_FROM}</span>
           </a>
-          <a href={`#page-${FACES_SHEET}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pb-0.5 pt-1">
+          <a href={`#page-${FACES_SHEET}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pt-0.5">
             <span className="font-display text-base font-bold leading-tight">Typefaces</span>
             <span className="font-display text-base font-bold leading-tight tabular-nums">{FACES_SHEET}</span>
           </a>
           {PAGING.contents.map((entry) => (
-            <a key={entry.group} href={`#page-${entry.page}`} className="grid break-inside-avoid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pb-0.5 pt-1">
+            <a key={entry.group} href={`#page-${entry.page}`} className="grid break-inside-avoid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pt-0.5">
               <span className="font-display text-base font-bold leading-tight">{entry.group}</span>
               <span className="font-display text-base font-bold leading-tight tabular-nums">{entry.page}</span>
               <span className="type-note text-content-secondary">{entry.plates.map((block) => block.component).join(', ')}</span>
             </a>
           ))}
-          <a href={`#page-${INDEX_FROM}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pt-1">
+          <a href={`#page-${INDEX_FROM}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pt-0.5">
             <span className="font-display text-base font-bold leading-tight">Index</span>
             <span className="font-display text-base font-bold leading-tight tabular-nums">{INDEX_FROM}</span>
           </a>

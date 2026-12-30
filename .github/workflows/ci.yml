@@ -16,7 +16,7 @@ on:
   # The merge queue. `ci` is a required check, so it has to report on the
   # queue's merge commit as well as on the PR, or every entry waits out the
   # queue's timeout and is thrown out. Not a `pull_request` event, so it runs
-  # the full matrix, as `main` does: the queue commit is the last look at the
+  # every suite, as `main` does: the queue commit is the last look at the
   # change on top of whatever merged ahead of it. `main` then fast-forwards to
   # that same commit, so the push run does not repeat it: see `queue` below.
   merge_group:
@@ -271,6 +271,11 @@ jobs:
       - name: Slot contract
         run: pnpm check:slots
 
+      # Every component has a preview beside it (a summary and a drawing), and
+      # somebody has looked at it since the component's code changed.
+      - name: Component previews
+        run: pnpm check:previews
+
       # Default-deny: every shipped package, and the licence it had last time.
       - name: Shipped licences
         run: pnpm check:licences
@@ -418,6 +423,10 @@ jobs:
   package:
     name: build
     runs-on: ubuntu-latest
+    # Always runs: `main` keeps the byte and API evidence. Only the report
+    # generator's own checks are skipped when the queue passed this commit.
+    needs: [queue]
+    if: ${{ !cancelled() }}
     defaults:
       run:
         # Every `pnpm` step below is this package's. The workspace root holds
@@ -557,6 +566,7 @@ jobs:
       # would. A generator that works in the workspace and not from a tarball
       # is a generator nobody else can run.
       - name: Report Generator
+        if: needs.queue.outputs.passed != 'true'
         working-directory: packages/design-system-report
         run: |
           pnpm typecheck
@@ -655,12 +665,12 @@ jobs:
       # verdict too.
       #
       # Only pull requests look the verdict up. The merge queue always runs in
-      # full, with the full a11y matrix, so the queue is where a wrong exclusion
+      # full, so the queue is where a wrong exclusion
       # in that script would surface, before the merge. `main` records what the
       # queue reached on the same commit, or runs in full itself when there was
       # no queue run, and that record is what every pull request can reuse.
       # Only a full run records one, which on a pull request nothing is,
-      # so the key means "the full matrix passed", and the `full-` segment
+      # so the key means "every suite passed", and the `full-` segment
       # retires every verdict a smoke run recorded before that rule existed.
       # Node is on the runner before `setup`, and this needs nothing else.
       - name: Rendering Inputs
@@ -783,6 +793,7 @@ jobs:
       # and after, and the full set is the merge base's, in main's manifest.
       # `main` never looks the verdict up, so it always renders.
       - name: Render Evidence on Main
+        id: evidence_render
         if: steps.verdict.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         continue-on-error: true
         env:
@@ -792,18 +803,26 @@ jobs:
         # the rosters `check:governance` holds to "runs on every PR".
         run: pnpm exec playwright test tests/visual.spec.ts --update-snapshots=all
 
+      # What makes the set usable as a pull request's "before" (pr-evidence.yml):
+      # which cases it holds and the image that drew them. Written only when every
+      # case rendered, so a set without it is never compared against.
+      - name: Mark the Renders Complete
+        if: steps.evidence_render.outcome == 'success'
+        continue-on-error: true
+        run: node scripts/evidence.mjs renders --report telemetry/evidence-render.json --image dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e --out tests/__snapshots__/run.json
+
       # axe over every asserted story, on both Levels. Shares the visual job
       # because it needs the same Storybook build and the same browser install,
       # and building either twice is the longest thing in CI.
-      # On a pull request the narrow viewport scans only the components the
-      # visual suite asserts there; in the queue it scans everything, which is what
-      # keeps that scope honest.
+      # The narrow viewport scans only the components the visual suite asserts
+      # there. `a11y-daily.yml` scans everything once a day on `main`, which is what
+      # keeps that scope honest; a dispatch of this workflow does too.
       # See `scannedIn` in `tests/a11y.spec.ts`.
       - name: Run Accessibility Tests
         if: steps.verdict.outputs.cache-hit != 'true' && needs.queue.outputs.passed != 'true' && needs.scope.outputs.defer-browser != 'true'
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: telemetry/a11y.json
-          A11Y_NARROW: ${{ github.event_name == 'pull_request' && 'cases' || 'all' }}
+          A11Y_NARROW: ${{ github.event_name == 'workflow_dispatch' && 'all' || 'cases' }}
         run: pnpm test:a11y
 
       # Edge hierarchy (`tests/edges.spec.ts`): heavy panels and box nesting per asserted
@@ -918,11 +937,13 @@ jobs:
     name: verdict
     runs-on: ubuntu-latest
     needs: [visual]
-    # Full runs only. A smoke run's a11y scan skipped most of the narrow
-    # viewport, so a verdict it recorded would let a full run skip the scan
-    # it exists for.
+    # Full runs only. A pull request leaves suites to the merge queue, so a
+    # verdict it recorded would vouch for suites nothing ran.
     # `!cancelled()`: `queue`, above `visual`, is skipped off `main`.
-    if: needs.visual.result == 'success' && !cancelled() && needs.visual.outputs.hit != 'true' && github.event_name != 'pull_request'
+    #
+    # Not in the merge queue: a cache saved on a queue ref can be read by no pull
+    # request and not by `main`, which records the same key from its own push.
+    if: needs.visual.result == 'success' && !cancelled() && needs.visual.outputs.hit != 'true' && github.event_name != 'merge_group' && github.event_name != 'pull_request'
     # In `visual`'s image, though it renders nothing. A cache entry is matched on
     # its compression as well as its key: the runner has zstd, the image does
     # not and falls back to gzip. Saved from the bare runner, the verdict was

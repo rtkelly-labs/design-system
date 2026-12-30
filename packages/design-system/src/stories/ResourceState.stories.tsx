@@ -34,7 +34,7 @@ function JobList({ jobs }: { jobs: Job[] }) {
 const meta: Meta<typeof ResourceState> = {
   title: 'Components/Feedback/ResourceState',
   component: ResourceState,
-  tags: ['autodocs', 'preview'],
+  tags: ['autodocs', 'stable'],
   decorators: [(Story) => <div className="max-w-md">{Story()}</div>],
 };
 export default meta;

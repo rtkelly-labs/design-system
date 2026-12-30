@@ -51,7 +51,8 @@ map, as an npm consumer would.
    `src/examples/<page>/<name>.tsx`, registered in `src/examples/index.ts`. The
    preview mounts it and the code block prints the same file, highlighted at
    build time. Never paste a snippet into page metadata.
-3. **Nothing about the package is hand-written.** Props tables, the catalogue,
+3. **Nothing about the package is hand-written.** Props tables, the catalogue
+   (what it says and draws is each component's `.preview.ts`, in the package),
    the component categories and the nav vocabulary come from
    `scripts/generate-docs-data.mts`. It runs react-docgen-typescript with
    Storybook's options and reads story titles plus `.storybook/sidebar.ts`. When a

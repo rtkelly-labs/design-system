@@ -1,20 +1,24 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { armPath, lineAt } from '../src/apps/spiral/arms.ts';
+import { ARMS } from '../src/apps/spiral/arms.ts';
 
-test('each arm is one even width, and is the next one turned by a third', () => {
-  const width = lineAt(0, 270) - lineAt(1, 270);
-  for (let angle = 150; angle <= 510; angle += 10) {
-    for (const line of [0, 1, 2]) assert.ok(Math.abs(lineAt(line, angle) - lineAt(line + 1, angle) - width) < 1e-9);
-    assert.ok(Math.abs(lineAt(0, angle) - lineAt(1, angle + 120)) < 1e-9);
+const pointsOf = (path: string) => path.slice(1, -1).split('L');
+/** An arm goes out along one line, and back to the middle along the next. */
+const linesOf = (path: string) => {
+  const points = pointsOf(path);
+  const turn = points.findIndex((point, at) => at > 0 && Math.hypot(...far(point)) < Math.hypot(...far(points[at - 1]!)));
+  return [points.slice(0, turn), points.slice(turn).reverse()] as const;
+};
+const far = (point: string) => point.split(' ').map(Number) as [number, number];
+
+test('each arm begins and ends in the middle', () => {
+  for (const arm of ARMS) {
+    assert.ok(!/NaN|Infinity/.test(arm));
+    for (const end of [pointsOf(arm)[0]!, pointsOf(arm).at(-1)!]) assert.equal(Math.hypot(...far(end)), 0);
   }
-  assert.ok(Math.abs(lineAt(0, 270) - 100) < 1e-9);
 });
 
-test('each arm begins in the middle', () => {
-  for (const arm of [0, 1, 2]) {
-    const [x, y] = [...armPath(arm).matchAll(/-?\d+\.\d+/g)].map(Number) as [number, number];
-    assert.ok(Math.hypot(x, y) < 0.01);
-    assert.ok(!/NaN|Infinity/.test(armPath(arm)));
-  }
+test('an arm lies against the next one all the way out', () => {
+  assert.deepEqual(linesOf(ARMS[0]!)[1], linesOf(ARMS[1]!)[0]);
+  assert.deepEqual(linesOf(ARMS[1]!)[1], linesOf(ARMS[2]!)[0]);
 });

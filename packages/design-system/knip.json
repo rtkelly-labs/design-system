@@ -2,6 +2,7 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
     "src/stories/**/*.stories.tsx",
+    "src/**/*.preview.ts",
     "src/stories/manifesto/index.ts",
     "src/stories/tour/index.ts",
     ".storybook/{main,preview}.ts",

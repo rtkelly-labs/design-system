@@ -39,6 +39,8 @@ export interface CalEvent {
   allDay: boolean;
   where?: string;
   note?: string;
+  /** Something in another sample it is about. */
+  link?: { label: string; href: string };
 }
 
 import { UTCDate } from '@date-fns/utc';
@@ -148,8 +150,8 @@ function buildSeed(): CalEvent[] {
   out.push(
     // Overlap cluster on Wednesday (today): 4 events, 3 columns.
     timed('Design review', 'work', '2026-10-14', '10:00', '11:00', 'Room 4', 'Calendar grid, final pass.'),
-    timed('Vendor call', 'work', '2026-10-14', '10:30', '11:30', 'Meet', 'Renewal terms.'),
-    timed('1:1 Alex', 'team', '2026-10-14', '10:45', '12:00', 'Walk', 'Quarter goals.'),
+    { ...timed('Vendor call', 'work', '2026-10-14', '10:30', '11:30', 'Meet', 'Renewal terms.'), link: { label: 'DS-114 on the board', href: '/kanban/?item=DS-114' } },
+    { ...timed('1:1 Alex', 'team', '2026-10-14', '10:45', '12:00', 'Walk', 'Quarter goals.'), link: { label: 'DS-102 on the board', href: '/kanban/?item=DS-102' } },
     timed('Ship notes', 'work', '2026-10-14', '11:45', '12:15', undefined, 'Draft in the release doc.'),
     timed('Lunch', 'personal', '2026-10-14', '12:30', '13:15'),
     timed('Pairing on tokens', 'team', '2026-10-14', '14:00', '16:00', 'Room 2'),

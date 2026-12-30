@@ -2,19 +2,19 @@
 
 import { useState } from 'react';
 import { Input } from '@rtkelly-labs/design-system';
-import { COMPONENTS } from './ways';
+import { COMPONENTS } from './contents';
 
 const GROUPS = Object.entries(COMPONENTS);
-const TOTAL = GROUPS.reduce((sum, [, names]) => sum + names.length, 0);
+const TOTAL = GROUPS.flatMap(([, names]) => names).length;
 
 /** The components by what they are for, narrowed as the reader types. */
 export function ComponentIndex() {
   const [query, setQuery] = useState('');
   const wanted = query.replace(/\s+/g, '').toLowerCase();
-  const groups = GROUPS.map(([group, names]) => ({ group, names: names.filter((name) => name.toLowerCase().includes(wanted)) })).filter(
-    ({ names }) => names.length > 0,
-  );
-  const found = groups.reduce((sum, { names }) => sum + names.length, 0);
+  const groups = GROUPS
+    .map(([group, names]) => ({ group, names: names.filter((name) => name.toLowerCase().includes(wanted)) }))
+    .filter(({ names }) => names.length > 0);
+  const found = groups.flatMap(({ names }) => names).length;
   return (
     <>
       <div className="max-w-md">

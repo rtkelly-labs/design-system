@@ -8,16 +8,18 @@ name: Storybook Walkthrough
 # look like reviewable. Visual regression stays in `ci.yml` where it can block
 # a merge.
 #
-# Every push to `main` captures it, which is the record. A pull request asks for
-# it with the `walkthrough` label: that captures once, and again on every push
-# while the label stays. It used to run on every push to every pull request, ten
+# `main` captures it once a day, when there are commits since the last capture,
+# which is the record. It was every push until December 2026: four runner-minutes
+# a merge, for a set the next merge replaced. A pull request asks for it with the
+# `walkthrough` label: that captures once, and again on every push while the
+# label stays. It used to run on every push to every pull request, ten
 # per cent of their runner time, and what a change looks like is answered there
 # by `pr-evidence.yml`.
 
 on:
-  push:
-    branches:
-      - main
+  schedule:
+    # At night, after the phone-width scan (`a11y-daily.yml`).
+    - cron: '40 0 * * *'
   pull_request:
     branches:
       - main
@@ -38,27 +40,43 @@ env:
   # on the run page for 7, because `evidence-archive.yml` publishes them as
   # release assets that do not expire.
   EVIDENCE_RETENTION: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 14 || 7 }}
-  # Which weekly release a main commit's evidence goes to is its commit time's
-  # ISO week; the manifest records it so the archive and readers agree.
-  EVIDENCE_COMMIT_TIME: ${{ github.event.head_commit.timestamp }}
 
 jobs:
-  walkthrough:
-    name: Capture Screenshot Walkthrough
+  # Whether there is anything new to capture, and the commit last captured on
+  # `main`, which is what this run's captures are compared with.
+  changed:
+    name: Walkthrough Due
     # `labeled` fires for every label, so it has to be this one.
     if: >-
       github.event_name != 'pull_request' ||
       (github.event.action == 'labeled' && github.event.label.name == 'walkthrough') ||
       (github.event.action != 'labeled' && contains(github.event.pull_request.labels.*.name, 'walkthrough'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.since.outputs.run }}
+      last: ${{ steps.since.outputs.last }}
+    steps:
+      - name: Checkout Scripts
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          sparse-checkout: packages/design-system/scripts
+          persist-credentials: false
+
+      - name: Since the Last Run
+        id: since
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node packages/design-system/scripts/since-last-run.mjs --workflow storybook-walkthrough.yml
+
+  walkthrough:
+    name: Capture Screenshot Walkthrough
+    needs: [changed]
+    if: needs.changed.outputs.run == 'true'
     # A walkthrough for an outdated commit is noise on a pull request — drop
-    # in-flight runs when the branch moves on. Not on `main`: every main commit's
-    # render set is evidence (docs/evidence-pipeline.md), the history a pull
-    # request's captures are deduplicated against, and a cancelled run leaves a
-    # hole in it.
-    #
-    # Keyed by commit on `main`, not by ref: GitHub keeps one *pending* run per
-    # group and cancels the rest, so a ref-wide group would still drop a commit
-    # when three merges land together.
+    # in-flight runs when the branch moves on. Not on `main`, whose captures are
+    # evidence (docs/evidence-pipeline.md), the history a pull request's are
+    # deduplicated against: a cancelled run leaves a hole in it.
     #
     # On the job, not the workflow: an unrelated label starts a run that skips
     # this job, and in a workflow-wide group it would cancel a capture first.
@@ -101,6 +119,15 @@ jobs:
       # its own git calls, so it is trusted here for everyone else's.
       - name: Trust the Workspace
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      # Which weekly release a main commit's evidence goes to is its commit time's
+      # ISO week; the manifest records it so the archive and readers agree.
+      - name: Commit Time
+        if: github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          time="$(git log -1 --format=%cI)"
+          echo "EVIDENCE_COMMIT_TIME=${time}" >> "$GITHUB_ENV"
 
       # The report is a function of its inputs: the ones the `visual` job's
       # verdict is keyed on (`scripts/render-inputs.mjs`), plus this workflow and
@@ -176,18 +203,18 @@ jobs:
             --run walkthrough-results/run.json --out evidence/walkthrough-index/walkthrough-index.json
           if [ -f walkthrough-results/run.json ]; then cp walkthrough-results/run.json evidence/walkthrough-index/run.json; fi
 
-      # Compared with the base's listing — the merge base on a pull request,
-      # the previous main commit on main: equal stores nothing and records
+      # Compared with the listing of the commit last captured on `main`: equal stores nothing and records
       # `sameAs`; different stores the set (on a pull request, only the
-      # captures the base lacks).
+      # captures that one lacks).
       - name: Evidence Plan
         id: plan
         if: success() || failure()
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
+          LAST: ${{ needs.changed.outputs.last }}
         run: >-
-          node scripts/evidence.mjs plan --source walkthrough --dir evidence/fragments
+          node scripts/evidence.mjs plan --source walkthrough --dir evidence/fragments --base-sha "${LAST}"
           --part walkthrough=evidence/walkthrough-index/walkthrough-index.json
           --always walkthrough-index=evidence/walkthrough-index/walkthrough-index.json
           --complement
@@ -288,8 +315,8 @@ jobs:
               echo "Download **evidence-walkthrough-${SHA}** below, unzip, and open"
               echo "\`index.html\` directly — it works from \`file://\`, no server needed."
               echo "Each test is one story; open it to see dark / dim / sketch together."
-              echo "On a pull request it can hold only the captures the merge base lacks (the"
-              echo "manifest's \`complementOf\` names the base's release asset). Unpack that asset"
+              echo "On a pull request it can hold only the captures main's last set lacks (the"
+              echo "manifest's \`complementOf\` names that set's release asset). Unpack that asset"
               echo "first, then this artifact into the same folder, so this run's \`index.html\` wins."
             fi
             if [ -n "${{ steps.upload.outputs.artifact-url }}" ]; then

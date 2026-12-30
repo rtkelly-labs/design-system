@@ -11,8 +11,5 @@
     "src/**/*.{ts,tsx}",
     "scripts/**/*.mjs",
     "reports/*.{ts,tsx}"
-  ],
-  "ignoreDependencies": [
-    "playwright"
   ]
 }

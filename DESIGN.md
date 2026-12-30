@@ -121,6 +121,7 @@ hairlines, and a shape is filled by hatching: a solid block of colour on paper r
 drawing with the lights turned up. Lines are ruled on both, never wobbly. A component may change how
 it fills or inks a shape from one Level to the other, and never its size, its timing or its
 behaviour ([`docs/adr/0007`](./packages/design-system/docs/adr/0007-drawing-varies-by-level.md) has the mechanism).
+The one picture that leads a front page is filled differently on `sketch` (§10).
 
 ## 3. Colour is addressed by job, never by appearance
 
@@ -288,17 +289,21 @@ emphasis only while they are rare. When every card was framed and lifted, nothin
 **quiet is the default everywhere** (`DEFAULT_WEIGHT`): with no `data-weight` declared, nothing is
 strong, the primary button and the status marks included.
 
-Three things may be strong, each by explicit opt-in:
+Four things may be strong, each by explicit opt-in:
 
 | | Strong drawing | How it is asked for |
 |---|---|---|
 | the page's **one primary action** | keeps its frame and gains the offset shadow at rest | `<Button variant="primary" weight="strong">` |
 | a **warning or danger** mark | framed in `border.strong`, with the offset shadow | a strong molecule around it, or `data-weight="strong"` on a container |
 | the **one card that needs attention** | the 2px `border.strong` frame and the offset shadow | `<Card weight="strong">` |
+| the **one figure or procedure the page is about** | 2px lines in `border.strong`, the title in a bar, a solid reference, and each step in a box with a tick in what is done. No shadow | `weight="strong"` on `FigureFrame`, `DrawingSheet`, `IndexedSection` or `Steps` |
 
 - **Weight belongs to the molecule.** It declares `data-weight="strong"` and the atoms inside follow it
   through the `strong:` variant, because a badge does not know whether its card is the one that
-  matters. Each `Card` declares its own weight, so a strong region does not make every card in it strong.
+  matters. Each `Card` and `FigureFrame` declares its own weight, so a strong region does not make
+  every card or figure in it strong. The sections of a strong `DrawingSheet` are part of it, and are strong.
+- **A quiet figure never puts a box in a box.** It is a thin box with its title inside; inside
+  something already framed (`data-framed`), it is a line. A strong one keeps its box anywhere.
 - **There is no strong mode for an application.** If everything is louder, the one card that needs
   attention cannot stand out.
 - **Table headers are never strong**: no capitals, no accent, at any weight. There is one on every table.
@@ -306,6 +311,9 @@ Three things may be strong, each by explicit opt-in:
   `statusInk`) at every weight, so neither reads as the lesser. Success and info stay an ink.
 - **States keep their fill at every weight.** A selected tab or the current page tells the reader where
   they are, which is not emphasis.
+- **A change of state keeps the size.** A card that turns strong or takes an accent is as large as it was,
+  and its text stays where it was: the padding gives back what the frame takes. Status changes while someone
+  is reading, and nothing beside it should move.
 - **`Tag` and `Avatar` are always quiet.** There are many to a screen.
 - **Floating layers keep their shadow** (tooltip, menu, toast). That is elevation, not emphasis.
 
@@ -322,7 +330,7 @@ Three things may be strong, each by explicit opt-in:
   `HandIcon` is waiting on a person. `WarningIcon`, the triangle, is a warning and `ErrorIcon`, the circle,
   heads a message about danger.
 - **Never typed.** `×`, `✓` and `>` are not icons. A character stays one where it is part of the text: the
-  `▲` of a delta, a key on the keyboard, and the drawings of the `Ascii` components.
+  `▲` of a delta, a key on the keyboard, and what `Gauge` and `TreeDiagram` draw.
 - **An icon beside words says nothing.** It is hidden from assistive technology. Give it a `label` only
   where no words say the same.
 
@@ -398,6 +406,8 @@ size per line, to half a pixel.
 | Body | Barlow → symbols → system sans |
 | Mono | JetBrains Mono → symbols → Courier New |
 
+The title of a front page has a face of its own (§10).
+
 "Symbols" is the same pair of shipped faces in every stack: Symbols Nerd Font Mono (icons, the
 private-use area) then DS Symbols (arrows, box drawing, blocks, geometric shapes, dingbats, `⌘`,
 Greek; a subset of JetBrains Mono, OFL-1.1). Both are `unicode-range` bounded, so they draw only
@@ -407,7 +417,7 @@ Fallback chains are load-bearing: when the web font has not loaded, the next ent
 metrics, and a different fallback reflows the page.
 
 **No symbol reaches the operating system.** Barlow has no box drawing and Nerd Fonts' symbol set has
-none either, so every ASCII-art rule, `✓` and `⌘` used to be drawn by whatever font the machine had —
+none either, so every tree branch, `✓` and `⌘` used to be drawn by whatever font the machine had —
 Courier New on the CI runner, no glyph at all for `⌘` there. DS Symbols draws them now, cut from
 JetBrains Mono at the same 600/1000 advance, so box drawing keeps the mono column width. In the mono
 stack JetBrains Mono draws the ones it has itself, and DS Symbols the rest; a report embeds only the
@@ -439,7 +449,11 @@ Dashboards are where this fails first, because they are mostly small, dense, sca
 **No terminal marks.** Components do not draw `[ ]`, `>` or `//` round their own text. The marks
 were the voice of a terminal, and on a page that is not one they read as a costume. A terminal is
 something the system can be printed on (§3), not what it looks like. The components that draw a
-terminal as their subject (`Terminal`, `AsciiGauge`, `AsciiDivider`) may.
+terminal as their subject (`Terminal`, `Gauge`) may.
+
+**A character may carry information, never decoration.** A tree's branches and a
+grid's shaded cells say something, so they stay. An edge or a rule says nothing, so it is a CSS
+border: a `Divider` is a hairline in `border.subtle`, dashed on `sketch`.
 
 When a design feels too plain, the fix is the form on the one element that earns it: `weight="strong"`
 on that card, or a sunken well. It is not another mono label, and not a shadow on everything.
@@ -590,6 +604,22 @@ Everything else is below the fold and drawn quieter. **Fold what is fine**: pass
 rows collapse behind a `<details>` that says how many it holds. **Say a thing once.** An application
 screen starts in the work: no hero, no welcome, and no sentence describing itself.
 
+### A front page has its own rules
+
+A front page introduces something: a landing page, or the way in to some documentation. A page people work
+in or read is not one. It has two things that no other page has:
+
+- **One large picture, in flat colour.** On `sketch` a picture is normally hatched. Across half a screen that
+  is all lines, and nothing in it leads. So this one is filled, under an ink outline of 1.75px, with the
+  first accent at full strength, the second at 55% and the third at 25%, because three dark inks side by
+  side flatten. Where the title is cut out of the picture, all three are at full strength.
+- **A title in the statement face**: Big Shoulders Display at 900, as large as its space allows, once to a
+  page and for nothing else. The package does not ship it, so the page loads it, with the display stack
+  behind it.
+
+Everything else on it follows the rest of this file. Charts, marks and smaller drawings are still hatched,
+and headings are still in Barlow.
+
 ### Composition
 
 - **Density is high.** These pages are scanned and worked in. There is less space inside a group than
@@ -639,6 +669,8 @@ always be visible.
   because a page was added.
 - **A section is stepped into**, as deep as it goes, and never folded out in place: that moves the list under
   the reader. The index opens in the section you are in.
+- **A list that goes on says so.** Where the index is longer than the window, a line at its end names the groups
+  still below. A short list comes first: past about six entries, group them or make a section.
 - **The keys are the same in every form.** Up and down walk a list, right goes further in, left comes back out.
 - **The footer is for the application, the index for its pages.** Theme, density and who is signed in are
   not places. The shell shows them as a status bar with a mouse on a wide screen, and behind one
@@ -666,5 +698,5 @@ Read §1, then the section for the thing you are drawing. Then:
    `sketch` is the one that breaks. The `design-taste` skill says what to look for.
 
 The mistakes made most often: a hue name in a component (§3), a page of mono labels or bracketed text
-(§7), a frame and a shadow on every card (§6), a spinner on every row (§8), and controls of three heights
+(§7), a frame or divider drawn out of characters (§7), a frame and a shadow on every card (§6), a spinner on every row (§8), and controls of three heights
 on one line (§6).

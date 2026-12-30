@@ -24,12 +24,13 @@
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node node_modules/@typescript/native/bin/tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "report": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/report.mjs",
     "manifesto": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/report.mjs reports/manifesto.tsx --strict --pdf --no-typecheck --title \"Design Manifesto\"",
     "compendium": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/report.mjs reports/compendium.tsx --strict --pdf --no-typecheck --title Compendium",
+    "compendium:diff": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/compendium-diff.mjs",
     "verify:report-cli": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify-report-cli.mjs",
     "check:deps": "knip --no-progress --include dependencies,unlisted,unresolved"
   },
@@ -78,6 +79,7 @@
     "@types/node": "^26.2.0",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "esbuild": "^0.27.7",
     "knip": "^6.32.2",
     "pdfjs-dist": "6.3.289",
