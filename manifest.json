@@ -1,0 +1,26 @@
+{
+  "pr": "796",
+  "head": "12640722734d3c863f1eec63ff3b74516026b027",
+  "base": "480577a62a4d7a4eead9d35369f1bd88489a66e9",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 415,
+  "baseStatus": "rendered",
+  "changed": [
+    "pagination-many-pages-mobile",
+    "control-rows-pagination",
+    "datatable-paginated",
+    "dataview-pager-charts",
+    "dataview-pager-counts",
+    "dataview-quiet",
+    "pagination-as-links-many-pages",
+    "pagination-middle-page"
+  ],
+  "added": [
+    "tablepagination-default-mobile",
+    "tablepagination-default",
+    "tablepagination-how-many"
+  ],
+  "unavailable": [],
+  "failures": []
+}
