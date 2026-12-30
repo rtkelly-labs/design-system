@@ -25,7 +25,7 @@ export const Default: Story = { args: { vocabulary: 'outcome', status: 'needs-re
 function Vocabulary({ name }: { name: StatusVocabulary }) {
   return (
     <div className="flex flex-col gap-2">
-      <span className="font-mono text-xs font-bold uppercase tracking-wider text-content-muted">{name}</span>
+      <span className="font-mono text-xs font-bold text-content-muted">{name}</span>
       <div className="flex flex-wrap gap-2">
         {Object.keys(STATUS_APPEARANCE[name]).map((status) => (
           <StatusMark key={status} {...({ vocabulary: name, status } as StatusMarkProps)} />

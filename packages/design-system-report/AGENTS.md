@@ -37,4 +37,6 @@ How to use it is in the [README](./README.md). How a page should look is in [`DE
 - **A new export fails the test until it is classified**, and a component needs a plate or a stated reason.
 - **Each plate declares its height**, and the print test checks it. After a change, set `height` to the measured
   millimetres, rounded up, plus one.
-- **The HTML is what gets compared, not the PDF.**
+- **The HTML is what gets compared, not the PDF.** `pnpm compendium:diff <before> [<after>]` lists what looks different
+  between two commits, releases or files. It compares pixels and not markup, because a changed token alters components
+  whose markup is the same, and it has no threshold, so a small change of colour is found.

@@ -4,9 +4,9 @@ import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactElement, ReactNode } from 'react';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { CheckIcon } from '../icons';
-import { cn, recipe } from '../lib/recipe';
+import { cn } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
-import { floatingSurface, floatingParts } from './floatingSurface';
+import { floatingParts, menuSurface } from './floatingSurface';
 import type { OverlayAlign, OverlaySide } from './Tooltip';
 
 export interface MenuProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'> {
@@ -32,13 +32,6 @@ export interface MenuProps extends Omit<HTMLAttributes<HTMLDivElement>, 'childre
   /** Merged into the popup's classes. */
   className?: string;
 }
-
-// A list: a minimum width so short labels do not make a sliver, and the
-// available height as a cap, so a long menu scrolls inside itself.
-const menu = recipe({
-  extend: floatingSurface,
-  slots: { popup: 'min-w-48 max-h-(--available-height) overflow-y-auto py-1' },
-});
 
 /**
  * A list of actions or choices, opened from a button.
@@ -80,7 +73,7 @@ export const Menu = forwardRef<HTMLDivElement, MenuProps>(function Menu(
   },
   ref,
 ) {
-  const styles = menu();
+  const styles = menuSurface();
 
   const portalTheme = usePortalThemeAttribute();
   return (
@@ -137,7 +130,7 @@ export interface MenuItemProps extends Omit<HTMLAttributes<HTMLDivElement>, 'cla
 }
 
 /**
- * One action in a {@link Menu}.
+ * One action in a {@link Menu} or a `ContextMenu`.
  *
  * Handle it with `onClick`, which fires for a pointer press and for Enter or
  * Space alike — Base UI routes the keyboard through the same handler.

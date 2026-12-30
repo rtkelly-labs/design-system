@@ -14,8 +14,10 @@ name: Daily Accessibility Scan
 
 on:
   schedule:
-    # Before the 08:00 train, so what it finds is known when the train asks.
-    - cron: '23 5 * * *'
+    # At night, when nobody is waiting on a runner. GitHub has been starting this
+    # repository's schedules hours late, so early in the night also leaves room to
+    # finish before the 08:00 train asks.
+    - cron: '30 0 * * *'
   workflow_dispatch:
 
 permissions:

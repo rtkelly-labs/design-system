@@ -12,6 +12,7 @@
     },
     "./styles.css": "./dist/styles.css",
     "./theme.css": "./dist/theme.css",
+    "./theme.strict.css": "./dist/theme.strict.css",
     "./prose.css": "./dist/prose.css",
     "./tokens/slate.tokens.json": "./tokens/palette.slate.tokens.json",
     "./tokens/sketch.tokens.json": "./tokens/palette.sketch.tokens.json",
@@ -25,10 +26,10 @@
     "./terminal/sketch.ghostty.conf": "./terminal/sketch.ghostty.conf"
   },
   "files": [
+    "CHANGELOG.md",
     "dist",
     "tokens",
     "terminal",
-    "CHANGELOG.md",
     "README.md",
     "LICENSE",
     "LICENSE-material-symbols",

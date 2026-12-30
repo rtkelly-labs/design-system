@@ -112,18 +112,17 @@ const KNOWN_GAPS = {
   TableFooter: ['ref'],
   TableHead: ['ref'],
   TableHeader: ['ref'],
-  TableRow: ['ref'],
   XIcon: ['ref'],
 
   Tag: ['spread'],
 
   // Parts the package keeps to itself.
-  AsciiFrameArrow: CLASS_ONLY,
-  AsciiFrameProse: ['ref'],
-  AsciiFrameRule: ['ref'],
-  AsciiFrameRuleY: ['ref'],
-  AsciiFrameTick: ['ref'],
-  AsciiFrameTrack: ['ref'],
+  FigureArrow: CLASS_ONLY,
+  FigureProse: ['ref'],
+  FigureRule: ['ref'],
+  FigureRuleY: ['ref'],
+  FigureTick: ['ref'],
+  FigureTrack: ['ref'],
   FieldItem: CLOSED,
   FieldMessage: CLASS_ONLY,
 };

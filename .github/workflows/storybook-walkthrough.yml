@@ -18,7 +18,8 @@ name: Storybook Walkthrough
 
 on:
   schedule:
-    - cron: '41 5 * * *'
+    # At night, after the phone-width scan (`a11y-daily.yml`).
+    - cron: '40 0 * * *'
   pull_request:
     branches:
       - main

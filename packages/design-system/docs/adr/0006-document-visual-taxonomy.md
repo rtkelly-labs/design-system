@@ -7,8 +7,7 @@ status: accepted
 ## Decision
 
 1. **A visual is named for what it shows**: `Timeline`, `ChangeSummary`, `ActivityGrid`. Not `Graph`, which hides what the
-   data is, and not `Ascii*`, which names a way of drawing. `Ascii` is kept for a component whose public promise is
-   character cells.
+   data is, and never `Ascii`, which names a way of drawing. What it draws with is in its documentation.
 2. **The frame is separate and optional.** `FigureFrame` gives one border, one caption and one landmark to one or more
    visuals. A visual never draws its own, so related ones can share a frame without nesting borders.
 3. **A documentation visual is not an application chart.** It sits beside prose, owns its data and a readable summary, and

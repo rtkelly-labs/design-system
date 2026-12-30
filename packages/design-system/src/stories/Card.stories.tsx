@@ -65,7 +65,7 @@ export const FullCard: Story = {
       title="Where a theme stops applying"
       description="A custom property substitutes where it is declared, not where it is used."
       href="#article"
-      asciiArt="[///]"
+      art="[///]"
       accent="primary"
     />
   ),
@@ -95,6 +95,25 @@ export const SameContentBothForms: Story = {
         title="Scoped themes"
         description="A custom property substitutes where it is declared."
       />
+    </div>
+  ),
+};
+
+/**
+ * The frame is drawn inside the card's size. The four cards of each row are as large as each other
+ * and their text starts at the same place, so a card that turns strong or takes an accent when its
+ * status changes moves nothing.
+ */
+export const SameSizeAtAnyWeight: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: '1rem', justifyItems: 'start' }}>
+      {(['panel', 'card'] as const).map((variant) => (
+        <div key={variant} data-testid={variant} style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 260px)', gap: '1rem', alignItems: 'start' }}>
+          {([{}, { weight: 'strong' }, { accent: 'danger' }, { weight: 'strong', accent: 'danger' }] as const).map((look, index) => (
+            <Card key={index} variant={variant} title="prod-eu" description="Waiting for approval." className="md:w-full" {...look} />
+          ))}
+        </div>
+      ))}
     </div>
   ),
 };

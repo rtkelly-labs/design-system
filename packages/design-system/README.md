@@ -46,6 +46,11 @@ in your own stylesheet:
 With `next build --webpack`, add the package to `experimental.optimizePackageImports`, or unused components stay in the
 bundle.
 
+To make Tailwind's own colours, fonts, corners and shadows do nothing, import `theme.strict.css` in place of `theme.css`,
+with `prose.css` and the fonts you want, and not `styles.css`. Then `bg-slate-500` and `shadow-lg` draw nothing. So do
+`bg-white` and `text-black`: use `bg-fixed-white` or `text-content-inverse`. It says nothing when it drops a class, and an
+arbitrary value still gets past it, so keep a lint.
+
 ## Use colours by their job
 
 ```tsx

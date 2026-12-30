@@ -11,6 +11,7 @@ pnpm ds npm:<version>              # or a published version, git:<ref> or path:<
 pnpm dev
 pnpm judge experiments/<id>.json   # a blind session
 pnpm report experiments/<id>.json  # what it found
+pnpm build && pnpm sandbox:sweep   # look for combinations of components that do not fit
 pnpm compendium                    # print every sample; `node harness/cli.ts` lists its options
 ```
 
@@ -23,6 +24,7 @@ pnpm compendium                    # print every sample; `node harness/cli.ts` l
 3. **Samples are deterministic.** Fake data comes from `src/data/fixtures.ts`. No `Math.random`, `Date.now` or
    `toLocaleString` in a render: in a blind trial, a difference that is not the design spoils the answer.
 4. **A sample is registered twice**: its facts in `src/samples/registry.ts`, its renderer in `src/samples/index.tsx`.
+   Its `group` is what someone goes there to do. Past about six in a group, make a section rather than a longer list.
 5. **Colour by role, with no exceptions** but the colours an open proposal is comparing, in
    `src/proposals/candidates.ts`.
 6. **`?level=`, `?weight=` and `?embed=1` must keep working.** The harness sets a pane through them, because panes are on
@@ -35,6 +37,10 @@ pnpm compendium                    # print every sample; `node harness/cli.ts` l
 11. **Styling is Tailwind only**, in the harness too. `harness/no-css.test.ts` names the exceptions.
 12. **Posts use the package's MDX map unchanged**, because what a post looks like here is what a consumer gets. A misspelt
     prop in `.mdx` is not a type error, so look at the page.
+
+**A window of the desktop is an iframe, and the two talk by messages alone**, so an app can be a page of any site.
+`src/samples/bridge.ts` is the whole of it. It imports nothing, so it can be copied, and each side drops a message from
+any other page or origin.
 
 **A proposal lives only while its comparison is open.** Once decided, delete it and every alternative, and put the
 question, the choices, the answer and the evidence in the commit message.

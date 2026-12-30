@@ -20,7 +20,7 @@ export function PageTitle({
   ...props
 }: PageTitleProps) {
   const baseClasses = cn(
-    'text-3xl font-display font-bold leading-tight tracking-tight text-[var(--ds-text-primary)] uppercase text-balance sm:text-4xl md:text-5xl inline-block',
+    'inline-block max-w-full text-balance wrap-break-word type-title text-content-primary',
     framed ? 'border-4 border-double border-[var(--ds-border-strong)] px-6 py-4' : 'border-b-2 border-[var(--ds-border-strong)] py-2',
   );
 
@@ -30,7 +30,7 @@ export function PageTitle({
         {children}
       </h1>
       {subtitle && (
-        <p className="mt-2 font-sans text-sm text-accent-primary">
+        <p className="mt-2 type-body text-accent-primary">
           {subtitle}
         </p>
       )}
