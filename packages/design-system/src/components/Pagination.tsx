@@ -91,7 +91,8 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
   const current = Math.max(known ? Math.min(currentPage, totalPages) : currentPage, 1);
   const items = known
     ? paginationRange(totalPages, current)
-    : [...(current > 3 ? [1, 'ellipsis-start' as const] : []), ...[current - 2, current - 1, current].filter((page) => page >= 1)];
+    : current > 5 ? [1, 'ellipsis-start' as const, current - 2, current - 1, current]
+    : Array.from({ length: current }, (_, i) => i + 1);
   const longest = String(totalPages ?? current + 1).length;
   const jump = known ? renderJump : undefined;
   const status = known ? `${current} of ${totalPages}` : `Page ${current}`;

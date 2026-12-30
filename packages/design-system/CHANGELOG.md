@@ -18,7 +18,7 @@ in [`docs/adr/`](./docs/adr/).
 
 `totalPages` can be left out when nobody has counted: give `hasNext`.
 
-**`TablePagination` is new, and `DataTable` uses it.** The foot of a table: which rows these are and how many there are, the page size if you give `onPageSizeChange`, and the pages, where a gap opens a field for a page number. A `DataTable` with a `pageSize` has it already, so if you wrote your own "1–25 of 300" under one, take it out.
+**`TablePagination` is new, and `DataTable` uses it.** The foot of a table: which rows these are and how many there are, the page size if you give `onPageSizeChange`, and the pages, where a gap opens a field for a page number. A `DataTable` with a `pageSize` has it already when there is more than one page, so if you wrote your own "1–25 of 300" under one, show yours only when the rows fit on one page.
 
 **`AppShell` is removed, and `IndexShell` replaces it.** It has no sidebar and no top bar: the menu is one press away and the page has the whole window. `AppSidebar`, `AppSidebarNav`, `AppTopbar`, `AppMain` and `AppNavItem` are gone. To move an application:
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef } from 'react';
+import { forwardRef, useEffect, useRef } from 'react';
 import type { HTMLAttributes } from 'react';
 import { cn } from '../lib/recipe';
 import { PageJump } from './PageJump';
@@ -21,7 +21,10 @@ export interface TablePaginationProps extends Omit<HTMLAttributes<HTMLDivElement
    * `at-least` reads `of 10,000+` and `about` reads `of about 10,000`, and both need `hasNext`.
    */
   rowCountIs?: 'exact' | 'at-least' | 'about';
-  /** Whether there is a page after this one. Read only when the count is missing or not exact. */
+  /**
+   * Whether there is a page after this one. Read only when the count is missing or not exact.
+   * On the last page you can count: give `rowCount` the pages before it and the rows you have.
+   */
   hasNext?: boolean;
   /** Called with the page to show. */
   onPageChange: (page: number) => void;
@@ -64,9 +67,18 @@ export const TablePagination = forwardRef<HTMLDivElement, TablePaginationProps>(
   const totalPages = exact ? Math.max(1, Math.ceil(rowCount / pageSize)) : undefined;
   const page = Math.max(1, Math.min(currentPage, totalPages ?? currentPage));
   const last = exact ? Math.min(page * pageSize, rowCount) : page * pageSize;
-  const total = rowCount === undefined ? '' : { exact: `of ${number(rowCount)} `, 'at-least': `of ${number(rowCount)}+ `, about: `of about ${number(rowCount)} ` }[rowCountIs];
+  const total = !rowCount ? '' : { exact: `of ${number(rowCount)} `, 'at-least': `of ${number(rowCount)}+ `, about: `of about ${number(rowCount)} ` }[rowCountIs];
   // A size the caller is using but did not list still has to be the one chosen.
   const sizes = [...new Set([...pageSizes, pageSize])].sort((a, b) => a - b);
+
+  // A jump can remove the gap it was made from, and focus with it. The page it went to is still there.
+  const strip = useRef<HTMLDivElement>(null);
+  const jumpedTo = useRef<number>(undefined);
+  useEffect(() => {
+    if (jumpedTo.current === page && document.activeElement === document.body) strip.current?.querySelector<HTMLElement>('[aria-current="page"]')?.focus();
+    jumpedTo.current = undefined;
+  }, [page]);
+  const jump = (to: number) => { jumpedTo.current = to; onPageChange(to); };
 
   return (
     <div
@@ -78,7 +90,7 @@ export const TablePagination = forwardRef<HTMLDivElement, TablePaginationProps>(
     >
       <p role="status" data-slot="table-pagination-status" className="flex min-h-control items-center gap-2 tabular-nums text-content-secondary">
         {busy && <Spinner size="sm" label={`Loading page ${page}`} />}
-        {rowCount === 0 ? `No ${noun}` : (
+        {exact && rowCount === 0 ? `No ${noun}` : (
           <span><span className="type-strong text-content-primary">{number((page - 1) * pageSize + 1)}–{number(last)}</span> {total}{noun}</span>
         )}
       </p>
@@ -96,13 +108,14 @@ export const TablePagination = forwardRef<HTMLDivElement, TablePaginationProps>(
       )}
       {totalPages !== 1 && (
         <Pagination
+          ref={strip}
           className="-mt-px min-w-48 flex-1 text-end"
           label={label}
           currentPage={page}
           totalPages={totalPages}
           hasNext={hasNext}
           onPageChange={onPageChange}
-          renderJump={totalPages === undefined ? undefined : (trigger) => <PageJump trigger={trigger} totalPages={totalPages} currentPage={page} onPageChange={onPageChange} />}
+          renderJump={totalPages === undefined ? undefined : (trigger) => <PageJump trigger={trigger} totalPages={totalPages} currentPage={page} onPageChange={jump} />}
         />
       )}
     </div>

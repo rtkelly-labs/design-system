@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { TablePagination } from './TablePagination';
 
@@ -24,6 +25,12 @@ describe('TablePagination', () => {
     rerender(<TablePagination currentPage={3} pageSize={25} onPageChange={() => {}} />);
     expect(says()).toBe('51–75 rows');
     expect(screen.getByRole('button', { name: 'Next Page' }).getAttribute('aria-disabled')).toBe('true');
+    // None counted yet is not none.
+    rerender(<TablePagination currentPage={2} pageSize={25} rowCount={0} rowCountIs="at-least" hasNext onPageChange={() => {}} />);
+    expect(says()).toBe('26–50 rows');
+    // The last page is where a caller can count: two full pages and the ten rows it has.
+    rerender(<TablePagination currentPage={3} pageSize={25} rowCount={60} onPageChange={() => {}} />);
+    expect(says()).toBe('51–60 of 60 rows');
   });
 
   it('has no pages to turn with one page or no rows', () => {
@@ -48,6 +55,22 @@ describe('TablePagination', () => {
     fireEvent.submit(field);
     expect(onPageChange).toHaveBeenCalledExactlyOnceWith(90);
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it.each([['129', 'Page 129'], ['90', 'Later pages. Go to page']])('after a jump to page %s, focus is on "%s"', async (to, name) => {
+    function Held() {
+      const [page, setPage] = useState(7);
+      return <TablePagination currentPage={page} pageSize={25} rowCount={3204} onPageChange={setPage} />;
+    }
+    render(<Held />);
+    const gap = screen.getByRole('button', { name: 'Later pages. Go to page' });
+    gap.focus();
+    fireEvent.click(gap);
+    const field = screen.getByLabelText('Page number, 1 to 129');
+    fireEvent.change(field, { target: { value: to } });
+    fireEvent.submit(field);
+    // Page 129 has no later gap, so the button that opened the field is gone.
+    await waitFor(() => expect(document.activeElement?.getAttribute('aria-label')).toBe(name));
   });
 
   it('keeps the first row on screen when the page size changes, and offers a size it was not told of', () => {

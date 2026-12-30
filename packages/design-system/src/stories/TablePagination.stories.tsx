@@ -20,7 +20,7 @@ function Held({ currentPage, pageSize, onPageSizeChange, ...props }: TablePagina
 const meta: Meta<typeof TablePagination> = {
   title: 'Components/Navigation/TablePagination',
   component: TablePagination,
-  tags: ['autodocs', 'experimental'],
+  tags: ['autodocs', 'preview'],
   args: { currentPage: 7, pageSize: 25, rowCount: 3204, noun: 'runs' },
   render: (args) => <Held {...args} />,
 };

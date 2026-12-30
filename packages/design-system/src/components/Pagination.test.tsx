@@ -170,6 +170,11 @@ describe('Pagination', () => {
     expect(screen.getByText('3 of 3')).toBeTruthy();
   });
 
+  it.each([[4, '1 2 3 4'], [5, '1 2 3 4 5'], [6, '1 … 4 5 6']])('uncounted, page %i shows %s: a gap stands for two pages or more', (page, shows) => {
+    render(<Pagination currentPage={page} hasNext onPageChange={() => {}} />);
+    expect([...document.querySelectorAll('[data-slot="pagination-page"], [data-slot="pagination-ellipsis"]')].map((item) => item.textContent || '…').join(' ')).toBe(shows);
+  });
+
   it('ends at the current page when nobody has counted the pages', () => {
     const onPageChange = vi.fn();
     const { rerender } = render(<Pagination currentPage={8} hasNext onPageChange={onPageChange} renderJump={(trigger) => trigger} />);
