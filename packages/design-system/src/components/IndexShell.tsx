@@ -1258,9 +1258,8 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     latest.current.onOpenChange?.(next);
   }, []);
 
-  // `inert` through the DOM: React 18, which the peer range allows, does not
-  // know the boolean. The index stays visible while it slides shut, and focus
-  // that went into it then would be lost when it hides.
+  // The index stays visible while it slides shut, and focus that went into it
+  // then would be lost when it hides, so it is `inert` from the press.
   const wasOpen = useRef(false);
   useEffect(() => {
     sheet.current?.toggleAttribute('inert', open);
