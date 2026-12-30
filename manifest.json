@@ -1,0 +1,15 @@
+{
+  "pr": "784",
+  "head": "6205be2d9fc8fad10dd9cdd9258a512bb88fb0d3",
+  "base": "ee0252bf67e5cca0afc8acfa8b485b4bc273688f",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 386,
+  "baseStatus": "rendered",
+  "changed": [
+    "pagination-many-pages-mobile"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
