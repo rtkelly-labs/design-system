@@ -1,6 +1,6 @@
 import type { AppShellGroup, AppShellPage, TocEntry } from '@rtkelly-labs/design-system';
 import { CATEGORIES, POST_SECTIONS, catalogueEntry, storybookHref } from '@/lib/docs-data';
-import { REPO_URL, STORYBOOK_URL } from '@/lib/links';
+import { CATALOGUE_HREF, REPO_URL, STORYBOOK_URL } from '@/lib/links';
 import type { SearchEntry } from '@/lib/search';
 import { ARTICLES } from './articles';
 import { catalogueSections } from './catalogue';
@@ -20,9 +20,6 @@ import type { ArticleDef, ComponentPageDef, Section } from './types';
  */
 
 export const COMPONENT_PAGES: readonly ComponentPageDef[] = [button, input, modal, dataTable, barChart];
-
-/** The list of every component, which is also the index's Components section. */
-export const CATALOGUE_HREF = '/docs/components';
 
 export const componentHref = (page: ComponentPageDef) => `${CATALOGUE_HREF}/${page.slug}`;
 

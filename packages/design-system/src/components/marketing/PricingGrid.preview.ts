@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '7a248e7e92b8',
+  reviewed: '75391d02f4c9',
   entries: {
     PricingGrid: {
       summary: 'Plans side by side, with their actions level.',

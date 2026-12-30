@@ -26,13 +26,18 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.resolve(ROOT, '../../temp/exploration');
 const AT_ONCE = 2;
 
-/** Composites that move their own focus, and stories whose items come and go on their own. */
+/**
+ * Composites that move their own focus, and stories whose items come and go on their own. Not one
+ * with a play function, or that opens something as it loads: that reads as focus being taken.
+ */
 const STORIES = [
   'components-data-alertlist--selectable',
   'components-data-runtree--replay',
   'components-data-tracewaterfall--replay',
   'saas-observabilityconsole--service-map-view',
   'saas-observabilityconsole--traces',
+  'components-layout-appshell--default',
+  'components-layout-appshell--dock',
 ];
 
 const { values, positionals } = parseArgs({

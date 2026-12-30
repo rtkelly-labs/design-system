@@ -51,7 +51,7 @@ function usesIn(file: string): number {
   return readFileSync(path.join(ROOT, file), 'utf8')
     .split('\n')
     .filter((line) => !COMMENT.test(line))
-    .reduce((sum, line) => sum + (line.match(/(?<![\w-])(?:uppercase|type-(?:title|status|group))(?![\w-])/g)?.length ?? 0), 0);
+    .reduce((sum, line) => sum + (line.match(/(?<![\w-])(?:uppercase|type-(?:heading-1|status|group))(?![\w-])/g)?.length ?? 0), 0);
 }
 
 describe('capitals', () => {

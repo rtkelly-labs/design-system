@@ -425,7 +425,7 @@ const place = (label: string, more: Partial<AppShellPage> = {}): AppShellPage =>
 function Sheet({ title, lines, wide = false }: { title: string; lines: readonly string[]; wide?: boolean }) {
   return (
     <div className={`border border-edge-default bg-surface-raised p-4 text-content-primary ${wide ? 'w-72' : 'w-48'}`}>
-      <p className="m-0 mb-2 border-b-4 border-accent-primary pb-2 type-heading">{title}</p>
+      <p className="m-0 mb-2 border-b-4 border-accent-primary pb-2 type-heading-3">{title}</p>
       {lines.map((line) => <p key={line} className="m-0 type-note text-content-secondary">{line}</p>)}
     </div>
   );

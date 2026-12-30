@@ -96,7 +96,7 @@ export function Start({ running, recent, onOpen }: StartProps) {
   return (
     <>
       <ShellPanel label="Start">
-        <ul className="m-0 grid list-none auto-rows-32 grid-cols-2 gap-2 p-0 sm:grid-cols-4">
+        <ul className="m-0 grid list-none auto-rows-32 grid-cols-2 gap-2 p-0">
           {TILES.map(({ id, wide, figure, line, item, urgent, chart }) => {
             const { name, Icon } = APPS.find((app) => app.id === id)!;
             const open = running.includes(id);

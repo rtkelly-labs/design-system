@@ -33,7 +33,7 @@ const sectionGrid = recipe({
   slots: {
     root: 'my-12',
     header: 'mb-12',
-    heading: 'type-heading text-content-primary',
+    heading: 'type-heading-2 text-content-primary',
     description: 'mt-4 max-w-2xl text-balance type-body text-content-secondary',
     grid: 'grid grid-cols-1 items-stretch gap-8',
   },

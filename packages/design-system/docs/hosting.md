@@ -38,6 +38,7 @@ it from the same deployment, under a path, on every domain the project has — p
 | --- | --- |
 | `/` | Storybook, unchanged |
 | `/site/` | the applied site: home, `/site/docs/…`, `/site/docs/components/<slug>/` |
+| `/samples/` | the samples' own Storybook, which the one at `/` shows in its sidebar ([Composition](#composition)) |
 | `/site/examples/<slug>/` | the sample projects, full-page, with only a thin bar of site around them |
 
 **How it is built.** `vercel.json`'s `buildCommand` is `pnpm build:deploy`, which runs
@@ -400,6 +401,15 @@ it". It is driven by `STORYBOOK_REF_BLOG_URL` in `.storybook/main.ts`, not hardc
 the URL differs per environment, and an unreachable ref renders as a permanently
 erroring sidebar entry. Unset — the default for `pnpm storybook` locally — composes
 nothing.
+
+The whole-page samples (`apps/samples`) are composed too, as **`Samples`**, and served from the same deployment under
+`/samples/`. `scripts/assemble-deploy.mjs` packs the package, builds their Storybook against it, and sets
+`STORYBOOK_REF_SAMPLES_URL=/samples` for the main build. If they do not build it warns, leaves them out and deploys the
+rest. This adds about half a minute to a deployment. To see both locally, run `pnpm build:deploy` and
+`pnpm serve:deploy`.
+
+Storybook sends its toolbar's globals to its own stories only, so `.storybook/manager.ts` passes the level on to the
+samples.
 
 Composition is resolved **in the browser**, which has two consequences worth knowing
 before debugging it:

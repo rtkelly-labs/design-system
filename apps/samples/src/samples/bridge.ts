@@ -31,12 +31,16 @@ export type FromApp =
   | { type: 'takes'; into: string | null }
   /** Text somebody copied in it, and never a secret, with what it was showing then as `at` has it. */
   | { type: 'copied'; text: string; item?: string; title?: string }
+  /** One of the desktop's own keys, pressed in the app. */
+  | { type: 'key'; key: string }
   /** Files that were dropped on it and that it did nothing with. */
   | { type: 'files'; files: File[] };
 
 export type FromDesktop =
   /** The addresses of the desktop's apps. A link to one opens its window. */
   | { type: 'apps'; hrefs: string[] }
+  /** The keys that are the desktop's wherever they are pressed. An app sends them on, and does nothing with them itself. */
+  | { type: 'keys'; keys: string[] }
   /** The theme and weight to draw in, once it has started and whenever they change. */
   | { type: 'look'; theme: string; weight: string }
   /** The one thing to show. An app that does not have it does nothing. */
@@ -67,8 +71,9 @@ const fields = (data: unknown): Fields => (typeof data === 'object' && data !== 
 
 /** What an app said, with nothing in it that was not checked, or `null`. */
 export function readFromApp(data: unknown): FromApp | null {
-  const { type, href, item, title, detail, intent, into, text: copy, files: given } = fields(data);
+  const { type, href, item, title, detail, intent, into, text: copy, files: given, key } = fields(data);
   if (type === 'ready') return { type };
+  if (type === 'key') return text(key) ? { type, key } : null;
   if (type === 'open') return text(href) ? { type, href } : null;
   if (type === 'refused' || type === 'done') return text(item) ? { type, item } : null;
   if (type === 'at') return text(item) && words(title) ? { type, item, title: cut(title) } : null;
@@ -83,8 +88,9 @@ export function readFromApp(data: unknown): FromApp | null {
 
 /** What the desktop said, checked the same way. */
 export function readFromDesktop(data: unknown): FromDesktop | null {
-  const { type, hrefs, theme, weight, item, files: given } = fields(data);
+  const { type, hrefs, theme, weight, item, files: given, keys } = fields(data);
   if (type === 'apps') return listOf(hrefs, text) ? { type, hrefs } : null;
+  if (type === 'keys') return listOf(keys, text) ? { type, keys } : null;
   if (type === 'look') return text(theme) && text(weight) ? { type, theme, weight } : null;
   if (type === 'files') return files(given) ? { type, files: given } : null;
   return type === 'item' && text(item) ? { type, item } : null;

@@ -18,7 +18,7 @@ import { test } from 'node:test';
 const ROOT = path.join(import.meta.dirname, '..');
 
 /** Generated, installed or local-only: not source. Paths from this folder; `node_modules` anywhere. */
-const SKIP_DIRS = new Set(['.next', 'out', 'temp', 'compendium', 'results']);
+const SKIP_DIRS = new Set(['.next', 'out', 'temp', 'compendium', 'storybook-static', 'results']);
 const SOURCE = /\.(?:[cm]?[jt]sx?|html?)$/;
 const STYLESHEET = /\.(?:css|scss|sass|less|pcss|styl)$/;
 

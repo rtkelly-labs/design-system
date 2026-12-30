@@ -1,12 +1,26 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { lazy, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { DocsHeader, AppShell, ShellPanel, SocialIcon, TableOfContents, useAppShell } from '@rtkelly-labs/design-system';
 import type { AppShellGroup, ShellPanelItem, TocEntry } from '@rtkelly-labs/design-system';
 import { isTypingTarget } from '@/components/chrome/Search';
-import { REPO_URL, STORYBOOK_URL, isStorybookHref } from '@/lib/links';
+import { CATALOGUE_HREF, REPO_URL, STORYBOOK_URL, isStorybookHref } from '@/lib/links';
+
+// All the drawings are one file, and nobody needs it until the index is open.
+const Thumbnail = lazy(async () => ({ default: (await import('@/components/docs/Thumbnail')).Thumbnail }));
+
+/** The index with each component's drawing beside it: the one on its tile, as large as the panel takes. */
+const withDrawings = (groups: readonly AppShellGroup[]): AppShellGroup[] =>
+  groups.map((group) => ({
+    ...group,
+    items: group.items.map((item) =>
+      item.id === CATALOGUE_HREF && 'groups' in item
+        ? { ...item, groups: item.groups?.map((part) => ({ ...part, items: part.items.map((page) => ({ ...page, preview: <Thumbnail name={page.label} className="h-37.5 w-50" /> })) })) }
+        : item,
+    ),
+  }));
 
 /** The end of an entry's line: how many are in a section, or that it leaves the site. */
 function detail(item: ShellPanelItem) {
@@ -35,8 +49,9 @@ export function DocsShell({
   children: ReactNode;
 }) {
   const pathname = usePathname().replace(/\/$/, '') || '/';
+  const drawn = useMemo(() => withDrawings(groups), [groups]);
   return (
-    <AppShell label="Docs index" searchPlaceholder="Find a page…" groups={groups} activeId={pathname} renderDetail={detail} accessibility={false}>
+    <AppShell label="Docs index" searchPlaceholder="Find a page…" groups={drawn} activeId={pathname} renderDetail={detail} accessibility={false}>
       <DocsPage pathname={pathname} toc={tocByPath[pathname] ?? []}>
         {children}
       </DocsPage>
