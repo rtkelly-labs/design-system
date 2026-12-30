@@ -10,9 +10,9 @@ import { stableSubscribe } from '../../packages/design-system/scripts/eslint-sub
  * warnings. Colour rules are `check:tokens`, the package's own scanner.
  */
 export default tseslint.config(
-  { ignores: ['.next/**', 'out/**', 'compendium/**', 'temp/**', 'next-env.d.ts'] },
+  { ignores: ['.next/**', 'out/**', 'compendium/**', 'storybook-static/**', 'temp/**', 'next-env.d.ts'] },
   {
-    files: ['src/**/*.{ts,tsx}', 'harness/**/*.{ts,js}', 'scripts/**/*.mjs', 'mdx/**/*.mjs'],
+    files: ['src/**/*.{ts,tsx}', '.storybook/*.{ts,tsx}', 'harness/**/*.{ts,js}', 'scripts/**/*.mjs', 'mdx/**/*.mjs'],
     extends: [tseslint.configs.recommended],
     plugins: {
       'react-hooks': reactHooks,

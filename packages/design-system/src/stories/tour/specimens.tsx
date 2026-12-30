@@ -360,7 +360,7 @@ export function CapitalsSpecimen() {
         <figure key={set} className="m-0 flex flex-col gap-2">
           <figcaption className="text-caption text-content-secondary">{name}</figcaption>
           <div data-type-set={set} className="flex flex-col items-start gap-3 border border-edge-default p-5">
-            <span className="type-title">Payouts</span>
+            <span className="type-heading-1">Payouts</span>
             <Badge accent="danger">Failed</Badge>
             <span className="type-group text-content-secondary">Bank account</span>
             <span className="type-body">Paid to the account ending 4207.</span>

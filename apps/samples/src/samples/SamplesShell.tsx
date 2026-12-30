@@ -4,8 +4,8 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { IndexShell, LEVELS, LinkProvider, useTheme } from '@rtkelly-labs/design-system';
-import type { IndexShellFact, IndexShellGroup, IndexShellPage, IndexShellSection, IndexShellSetting, ThemeLevel } from '@rtkelly-labs/design-system';
+import { IndexShell, LinkProvider } from '@rtkelly-labs/design-system';
+import type { IndexShellFact, IndexShellGroup, IndexShellPage, IndexShellPart, IndexShellSection, IndexShellSetting } from '@rtkelly-labs/design-system';
 import { SAMPLES, SAMPLE_GROUPS } from './registry';
 import type { SampleGroup } from './registry';
 import { useBuildInfo } from './useBuildInfo';
@@ -16,8 +16,8 @@ import { useWeight } from './useWeight';
 
 const HOME = 'index';
 
-const pagesIn = (group: SampleGroup): IndexShellPage[] =>
-  SAMPLES.filter((sample) => sample.group === group).map((sample) => ({
+const pagesIn = (group: SampleGroup, part?: string): IndexShellPage[] =>
+  SAMPLES.filter((sample) => sample.group === group && sample.part === part).map((sample) => ({
     id: sample.slug,
     label: sample.short ?? sample.title,
     href: `/${sample.slug}/`,
@@ -27,9 +27,13 @@ const pagesIn = (group: SampleGroup): IndexShellPage[] =>
 
 const titleOf = (group: SampleGroup) => SAMPLE_GROUPS.find((one) => one.id === group)?.title ?? group;
 
+/** The parts of a group, for one whose samples name them. */
+const partsOf = (group: SampleGroup): IndexShellPart[] =>
+  [...new Set(SAMPLES.filter((sample) => sample.group === group).flatMap(({ part }) => part ?? []))].map((label) => ({ label, items: pagesIn(group, label) }));
+
 /** A group that is one thing with several pages: one line in the menu, stepped into. */
 const section = (group: SampleGroup, overview?: ReactNode): IndexShellSection => (
-  { id: `in-${group}`, label: titleOf(group), items: pagesIn(group), overview }
+  { id: `in-${group}`, label: titleOf(group), items: pagesIn(group), groups: partsOf(group), overview }
 );
 
 const GROUPS: IndexShellGroup[] = [
@@ -51,19 +55,12 @@ const GROUPS: IndexShellGroup[] = [
   { label: titleOf('proposals'), items: pagesIn('proposals') },
 ].filter((group) => group.items.length > 0);
 
-/** The two axes every sample is judged on, the Level and how heavily its parts are drawn, then the open page's own setting, and what was built. */
+/** How heavily a sample's parts are drawn, the open page's own setting, and what was built. The theme is in the reader's settings, which the shell offers. */
 function useFooter(own: IndexShellSetting | null): { settings: IndexShellSetting[]; facts: IndexShellFact[] } {
-  const theme = useTheme();
   const [weight, setWeight] = useWeight();
   const build = useBuildInfo();
   return {
     settings: [
-      {
-        label: 'Theme',
-        value: theme.level,
-        choices: theme.levels.map((value) => ({ value, label: LEVELS[value].label })),
-        onValueChange: (next) => theme.setLevel(next as ThemeLevel),
-      },
       {
         label: 'Weight',
         value: weight,

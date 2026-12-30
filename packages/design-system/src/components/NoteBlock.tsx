@@ -80,7 +80,7 @@ export const NoteBlock = forwardRef<HTMLDivElement, NoteBlockProps>(function Not
         <Icon size="md" color={config.color} />
         {/* DESIGN.md §6: a warning's label is a filled mark, its word on `statusGround.warning`. */}
         <span
-          className={cn('type-body type-strong', type === 'warning' && ['border-2 px-1', STATUS_FILL.warning])}
+          className={cn('type-heading-4', type === 'warning' && ['border-2 px-1', STATUS_FILL.warning])}
           style={type === 'warning' ? undefined : { color: config.color }}
         >
           {title || config.defaultTitle}

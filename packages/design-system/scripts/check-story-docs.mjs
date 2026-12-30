@@ -114,6 +114,8 @@ const EXCLUDED = {
     propsTable:
       'A bench, not a component (issue 418): it draws `TimeSeriesChart`, `LatencyHistogram` and `LatencyHeatmap` through stress datasets. Its controls are those charts\u2019 variation props, and each chart\u2019s own page carries the props table they come from.',
   },
+  'Showcase/DataView': { propsTable: 'A prototype made of several parts. Its controls are the weight of each.' },
+  'Showcase/SmallCharts': { propsTable: 'Prototypes of six parts, none exported. Each gets a props table when it moves into `src/components`.' },
   'Showcase/DesignSandbox': {
     samples:
       'The kitchen sink — one page rendering every component at once, several screens tall. Its variants are the four theme levels, and those are the toolbar, not stories.',

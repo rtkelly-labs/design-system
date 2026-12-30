@@ -145,6 +145,18 @@ describe('IndexShell', () => {
     expect(document.activeElement).toBe(corner());
   });
 
+  // It stays visible while it slides shut, and focus given to it then is lost when it hides.
+  it('is inert whenever it is closed, so Tab cannot follow it as it closes', () => {
+    renderShell();
+    const index = slot('index-shell-index');
+    expect(index.hasAttribute('inert')).toBe(true);
+    fireEvent.click(corner());
+    expect(index.hasAttribute('inert')).toBe(false);
+    fireEvent.keyDown(field(), { key: 'Escape' });
+    expect(index.hasAttribute('inert')).toBe(true);
+    expect(document.activeElement).toBe(corner());
+  });
+
   it('leaves focus alone on first render when closed', () => {
     renderShell();
     expect(document.activeElement).toBe(document.body);

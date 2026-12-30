@@ -28,3 +28,6 @@ export const STORYBOOK_URL = storybookUrl('/docs/guides-introduction--docs');
 export const isStorybookHref = (href: string) => href.startsWith('/?');
 
 export const REPO_URL = 'https://github.com/rtkelly-labs/design-system';
+
+/** The list of every component, which is also the index's Components section. */
+export const CATALOGUE_HREF = '/docs/components';
