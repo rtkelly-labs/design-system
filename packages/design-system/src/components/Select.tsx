@@ -73,10 +73,9 @@ export interface SelectProps
 
 // The closed control is as wide as its longest option, as a native `<select>` is, so that choosing one
 // does not move what is beside it. Up to 20rem: one very long option does not widen every row it is in.
-// The words are in `::after`, hidden and with no height, so no screen reader or text query finds them twice.
-const RESERVE = 'after:invisible after:block after:h-0 after:max-w-80 after:overflow-hidden after:whitespace-pre after:content-[attr(data-longest)]';
-/** The four with the most characters, a line each: the most characters are not always the widest. */
-const longest = (labels: readonly string[]) => [...labels].sort((a, b) => b.length - a.length).slice(0, 4).join('\n');
+// Every label is in `::after`, one to a line, because the longest is not always the widest. It is hidden
+// and has no height, so no screen reader or text query finds a label twice.
+const RESERVE = 'after:invisible after:block after:h-0 after:max-w-80 after:overflow-hidden after:whitespace-pre after:content-[attr(data-labels)]';
 
 // Base UI's listbox lets the arrows, Home and End land on a disabled row (it
 // passes `disabledIndices: []` on purpose, after the APG), and a row that can
@@ -287,7 +286,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
         >
           <BaseSelect.Value
             data-slot="select-value"
-            data-longest={longest([...options.map((option) => option.label), placeholder ?? ''])}
+            data-labels={[...options.map((option) => option.label), placeholder ?? ''].join('\n')}
             placeholder={placeholder}
             className={styles.value({ class: RESERVE })}
           />
