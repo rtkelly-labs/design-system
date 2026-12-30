@@ -51,4 +51,10 @@ describe('DependencyNeighbours', () => {
     rerender(<DependencyNeighbours graph={{ nodes: [], edges: [] }} />);
     expect(screen.getByText('No dependencies to draw.')).toBeTruthy();
   });
+
+  it('starts at the first node of a graph that arrives later', () => {
+    const { rerender } = render(<DependencyNeighbours graph={{ nodes: [], edges: [] }} />);
+    rerender(<DependencyNeighbours graph={graph} />);
+    expect(screen.getByRole('group', { name: 'page, uses 2, used by 1' })).toBeTruthy();
+  });
 });

@@ -69,7 +69,9 @@ export const DependencyNeighbours = forwardRef<HTMLDivElement, DependencyNeighbo
   { graph, centreId: centreProp, defaultCentreId, onCentreChange, onLinkSelect, className, ...props },
   ref,
 ) {
-  const [centreId, setCentreId] = useControllableState<string>(centreProp, defaultCentreId ?? graph.nodes[0]?.id ?? '', onCentreChange);
+  const [chosen, setCentreId] = useControllableState<string | null, string>(centreProp, defaultCentreId ?? null, onCentreChange);
+  // Read from the graph each time, because the first one may be empty while its data loads.
+  const centreId = chosen ?? graph.nodes[0]?.id ?? '';
   const around = useMemo(() => dependencyNeighbours(graph, centreId), [graph, centreId]);
   const centreRef = useRef<HTMLDivElement>(null);
   const styles = neighbourhood();
