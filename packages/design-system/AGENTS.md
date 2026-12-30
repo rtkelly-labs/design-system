@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Foundational brutalist design system for ryankelly.dev and personal web applications (`@rtkelly-labs/design-system`, published to public npm).
+Foundational design system for ryankelly.dev and personal web applications (`@rtkelly-labs/design-system`, published to public npm).
 
 Package manager is **pnpm** (`node >=22`). The package is **ESM only** (`"type": "module"`, one
 build, `dist/*.js`), and `verbatimModuleSyntax` is on: a binding used only as a type is imported
@@ -16,6 +16,7 @@ Everything is a `pnpm` script; these are the ones whose names do not give them a
 | `pnpm tokens:check` | fail if that generated file is stale |
 | `pnpm tokens:design` | regenerate `tokens/palette.<level>.tokens.json` — the DTCG export |
 | `pnpm tokens:design:check` | fail if a token file is stale **or orphaned** |
+| `pnpm check:previews` | every component has an `X.preview.ts` beside it, and it was reviewed against the component's code as it is now; `pnpm previews:reviewed X` records that you looked |
 | `pnpm check:slots` | every exported component carries `data-slot="<kebab-case name>"` or a typed alias; `pnpm slots:update` rewrites `api/slots.txt` after an intended change |
 | `pnpm backgrounds:calibrate` | how bright each generated background is behind text, measured and written back; `--impact` prints it for other densities and brightnesses, and the drawing cost — needs a browser, so **not a gate** |
 | `pnpm backgrounds:bench` | what animating them costs, `--tiles 8 --dpr 2` for the worst case — machine-dependent, **never a gate** |
@@ -35,7 +36,7 @@ Everything is a `pnpm` script; these are the ones whose names do not give them a
 | `pnpm check:visual-coverage` | every component has an asserted story, or a stated reason |
 | `pnpm check:docgen-props` | every documented component publishes its props, and the components manifest carries them |
 | `pnpm check:story-conventions` | story title vocabulary, and an autodocs decision per component |
-| `pnpm check:story-docs` | what a component page actually tells a reader — docs page, description, three samples, story captions, prop docs. A ratchet, ceiling **43** |
+| `pnpm check:story-docs` | what a component page actually tells a reader — docs page, description, three samples, story captions, prop docs. A ratchet, ceiling **42** |
 | `pnpm check:deployed` | the live Storybook against this build — deliberately **not** a PR gate |
 | `pnpm ci:history` | where CI's minutes go: p50/p90 per job and step over recent runs, from GitHub's own timings — not a gate |
 | `pnpm release:train --dry-run` | why the last train did or did not depart — assessment only, moves nothing |
@@ -115,19 +116,22 @@ Load these when the task is in them, not before.
 
 | Topic | |
 |---|---|
-| **The brand outline — start here** | [`DESIGN.md`](./DESIGN.md) |
+| **The manifesto and every design rule — start here** | [`DESIGN.md`](../../DESIGN.md) |
 | **Is the system complete? The 1.0 capability matrix** | [`docs/capability-readiness.md`](./docs/capability-readiness.md) |
 | The vocabulary in plain terms, if the glossary reads as jargon | [`docs/orientation.md`](./docs/orientation.md) |
 | Domain vocabulary | [`CONTEXT.md`](./CONTEXT.md) |
-| Architectural decisions | [`docs/adr/`](./docs/adr/) |
-| Theming — the ladder, semantic roles, selection state | [`docs/theming.md`](./docs/theming.md) |
+| Technical decisions: how the system is built. A decision about how it looks goes in `DESIGN.md`, never here | [`docs/adr/`](./docs/adr/) |
+| Theming in code — the ladder, and resolving a role | [`docs/theming.md`](./docs/theming.md) |
 | What a theme declares, and what it can emit | [`docs/theme-taxonomy.md`](./docs/theme-taxonomy.md) |
 | Where the base palette came from, and how it was solved | [`docs/palette-provenance.md`](./docs/palette-provenance.md) |
 | Retired colours, and the five design eras | [`docs/colour-heritage.md`](./docs/colour-heritage.md) |
 | Styling in TSX, the CSS ratchet, and the `data-slot` contract (every component and part carries one; `pnpm check:slots`, `api/slots.txt`) | [`docs/styling.md`](./docs/styling.md) |
 | Shapes — rendering a page without its content, and its outline as text | [`docs/adr/0008-application-shapes.md`](./docs/adr/0008-application-shapes.md); `src/lib/shape.ts`; the archetype is `src/stories/shapes/` |
 | Rendering deterministically — for capture, print, video | [`docs/deterministic-rendering.md`](./docs/deterministic-rendering.md); `ds-report --pdf` in the report package applies all three switches for paper |
+| The reader's accessibility settings — colours, contrast, motion | [`docs/adr/0018-accessibility-is-the-readers-choice.md`](./docs/adr/0018-accessibility-is-the-readers-choice.md); `src/theme/preferences.ts` |
 | Generated backgrounds — the contract, the numbers, and the review of each | [`docs/adr/0016-generated-backgrounds.md`](./docs/adr/0016-generated-backgrounds.md); [`docs/generated-backgrounds.md`](./docs/generated-backgrounds.md) |
+| A component's preview — the summary and small drawing in the site's catalogue, and reviewing it when the component changes | [`docs/previews.md`](./docs/previews.md) |
+| Drawing architecture — what a dash and a colour mean | [`docs/adr/0019-architecture-drawings.md`](./docs/adr/0019-architecture-drawings.md) |
 | Edge hierarchy — the census, the gate, and the GOV.UK / Primer / Carbon benchmark | [`docs/edge-hierarchy.md`](./docs/edge-hierarchy.md) |
 | Visual regression — determinism contract, operating instructions | [`docs/visual-regression.md`](./docs/visual-regression.md) |
 | CI shape, and the screenshot walkthrough | [`docs/ci.md`](./docs/ci.md) |
@@ -167,7 +171,7 @@ citation names a rule that does not exist.
 3. **Linear History**: rebase onto `main` before merging; no merge commits.
 4. **Publishing**: CI only stages. A push to `main` stages the release via npm Trusted Publishing — no tokens — and it becomes public when a maintainer approves it with 2FA (`npm stage approve <stage-id>`). Bump `package.json` in the PR. Comment `/publish-dev` to stage a prerelease; it needs the same approval before anyone can install it.
 5. **No Golden Images**: nothing is asserted against a committed image. A visual change is shown as before/after evidence on the PR — the merge base and the head rendered in one pinned image, in one job (`pr-evidence.yml`) — and gates nothing. Colour is gated by arithmetic, structure by text. See [`docs/adr/0009-no-golden-images.md`](./docs/adr/0009-no-golden-images.md).
-6. **Required Checks**: branch protection requires the aggregate check named **`ci`** (the smoke suite, every push) and the status **`regression`** (the full suite, once the PR is labelled **`ready-to-merge`**; pending until then). Both names are content-free and **must stay that way** — `shared-utilities` governance matches on the strings.
+6. **Required Checks**: branch protection requires the aggregate check named **`ci`** (the smoke suite, every push) and the status **`regression`** (the printed reports, once the PR is labelled **`ready-to-merge`**; pending until then). The merge queue runs the suites a PR's `ci` left out (`docs/ci.md`). Both names are content-free and **must stay that way** — `shared-utilities` governance matches on the strings.
 7. **New Components Are Enrolled**: every component has a row in the `tests/visual.spec.ts` tables, which enrols it in the a11y and edge suites and in PR evidence. `pnpm check:visual-coverage` is the gate, and its budget is **0**.
 8. **Nothing Is Re-baselined**: a PR that changes rendering merges with its evidence. There is no approval step and no image to update; never commit anything under `tests/__snapshots__/`.
 9. **Every CI Job Has A Ceiling**: every job carries `timeout-minutes`, a job that drives a browser runs in the pinned Playwright image and installs none, and an upload step uses `if: success() || failure()`, never `always()`.

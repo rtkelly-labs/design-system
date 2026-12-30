@@ -37,7 +37,7 @@ describe('DocsHeader without a ThemeProvider', () => {
 describe('DocsHeader within a ThemeProvider', () => {
   function Header() {
     return (
-      <ThemeProvider persist={false} defaultLevel="midnight">
+      <ThemeProvider persist={false} defaultLevel="slate">
         <DocsHeader title="Docs" />
       </ThemeProvider>
     );
@@ -45,7 +45,7 @@ describe('DocsHeader within a ThemeProvider', () => {
 
   it('renders the level control as a menu trigger', () => {
     render(<Header />);
-    const trigger = screen.getByRole('button', { name: 'Theme level (current: Midnight)' });
+    const trigger = screen.getByRole('button', { name: 'Theme level (current: Slate)' });
     expect(trigger.getAttribute('aria-haspopup')).toBe('menu');
   });
 
@@ -66,11 +66,11 @@ describe('DocsHeader within a ThemeProvider', () => {
     expect(items.map((item) => item.textContent)).toEqual(
       THEME_LEVELS.map((level) => LEVELS[level].label),
     );
-    expect(within(menu).getByRole('menuitemradio', { name: 'Midnight' }).getAttribute('aria-checked')).toBe(
+    expect(within(menu).getByRole('menuitemradio', { name: 'Slate' }).getAttribute('aria-checked')).toBe(
       'true',
     );
 
-    await waitFor(() => expect(document.activeElement?.textContent).toBe('Midnight'));
+    await waitFor(() => expect(document.activeElement?.textContent).toBe('Slate'));
     fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'ArrowDown' });
     await waitFor(() => expect(document.activeElement?.textContent).toBe('Sketch'));
     fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'Enter' });

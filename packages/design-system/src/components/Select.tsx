@@ -2,12 +2,12 @@
 
 import { forwardRef, useCallback, useId } from 'react';
 import type { HTMLAttributes, KeyboardEvent, Ref } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { CheckIcon, ChevronDownIcon } from '../icons';
 import { Field as BaseField } from '@base-ui/react/field';
 import { Select as BaseSelect } from '@base-ui/react/select';
-import { recipe } from '../lib/recipe';
 import { FieldFrame, accentStyle } from './fieldFrame';
 import { fieldControl } from './Input';
+import { GLYPH, TYPE, optionList } from './optionList';
 import { usePortalThemeAttribute } from './portalTheme';
 import { usePortalType } from './portalType';
 import type { FieldProps } from './fieldFrame';
@@ -71,36 +71,6 @@ export interface SelectProps
   native?: boolean;
 }
 
-// The open list. The closed trigger is `fieldControl`, so it matches the text
-// controls; everything that only exists once the list is open is here. The
-// highlighted row is an accent fill with inverse text and the chosen row
-// carries an accent mark: selection devices in the sense
-// `auditSelectionDevices` means, never a surface swap, and pairs
-// `check:contrast` measures under `select.*`. (Comments inside the object
-// literal would ship: esbuild keeps them there.)
-const list = recipe({
-  slots: {
-    trigger:
-      'flex items-center justify-between gap-3 text-left data-[disabled]:cursor-not-allowed '
-      + 'data-[disabled]:border-edge-subtle data-[disabled]:bg-surface-sunken data-[disabled]:text-content-muted',
-    value: 'truncate data-[placeholder]:text-content-muted',
-    icon: 'flex shrink-0 text-content-secondary',
-    // No compositor layer at high pixel density — `floatingSurface.ts` has why.
-    positioner: 'z-top will-change-auto!',
-    popup:
-      'min-w-[var(--anchor-width)] border-2 border-edge-strong bg-surface-raised type-body '
-      + 'text-content-primary shadow-hard-md',
-    list: 'max-h-[min(var(--available-height),20rem)] overflow-y-auto py-1',
-    item:
-      'group flex cursor-pointer items-center gap-2 px-3 py-2 select-none '
-      + 'data-[highlighted]:bg-[var(--field-accent)] data-[highlighted]:text-content-inverse '
-      + 'data-[selected]:type-strong '
-      + 'data-[disabled]:cursor-not-allowed data-[disabled]:text-content-muted',
-    mark: 'w-3 shrink-0 text-[var(--field-accent)] group-data-[highlighted]:text-content-inverse',
-    empty: 'px-3 py-2 text-content-muted',
-  },
-});
-
 // Base UI's listbox lets the arrows, Home and End land on a disabled row (it
 // passes `disabledIndices: []` on purpose, after the APG), and a row that can
 // be focused but not chosen is a dead end under Enter. Native `<select>` skips
@@ -137,24 +107,6 @@ function skipDisabledRows(event: KeyboardEvent<HTMLElement>) {
   target?.focus();
 }
 
-/** The options' type, at the step of the field they open from. Spelled out for Tailwind. */
-const TYPE = {
-  inherit: 'text-control',
-  xs: 'text-control-xs',
-  sm: 'text-control-sm',
-  md: 'text-control-md',
-  lg: 'text-control-lg',
-} as const;
-
-/** The chevron at each step of the control scale. Spelled out for Tailwind. */
-const GLYPH = {
-  inherit: 'size-control-glyph',
-  xs: 'size-control-xs-glyph',
-  sm: 'size-control-sm-glyph',
-  md: 'size-control-md-glyph',
-  lg: 'size-control-lg-glyph',
-} as const;
-
 /**
  * One of a fixed set, chosen from a list this system paints.
  *
@@ -163,7 +115,7 @@ const GLYPH = {
  * than the platform's, so it is drawn from the Level's roles like every other
  * surface: `surface.raised` behind the rows, an accent fill on the highlighted
  * one, an accent mark beside the chosen one. On a native `<select>` that list
- * belonged to the operating system, and `midnight` and `sketch` reached it only
+ * belonged to the operating system, and `slate` and `sketch` reached it only
  * as far as `color-scheme` allowed.
  *
  * The keyboard is a listbox's: Enter, Space or the arrows open it; the arrows,
@@ -281,7 +233,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
     );
   }
 
-  const styles = list();
+  const styles = optionList();
   // The listbox is named by the same label as the trigger, or by the trigger's
   // own `aria-label` when there is no visible one — a list that opens with no
   // name is announced as "listbox" and nothing else.
@@ -328,7 +280,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
         >
           <BaseSelect.Value data-slot="select-value" placeholder={placeholder} className={styles.value()} />
           <BaseSelect.Icon data-slot="select-icon" className={styles.icon()}>
-            <ChevronDown strokeWidth={2.5} className={GLYPH[step]} />
+            <ChevronDownIcon className={GLYPH[step]} />
           </BaseSelect.Icon>
         </BaseSelect.Trigger>
         <BaseSelect.Portal>
@@ -361,7 +313,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
                     className={styles.item()}
                   >
                     <span aria-hidden="true" className={styles.mark()}>
-                      <BaseSelect.ItemIndicator>&gt;</BaseSelect.ItemIndicator>
+                      <BaseSelect.ItemIndicator><CheckIcon /></BaseSelect.ItemIndicator>
                     </span>
                     <BaseSelect.ItemText data-slot="select-item-text">{opt.label}</BaseSelect.ItemText>
                   </BaseSelect.Item>

@@ -15,7 +15,7 @@ each one is *for* — and come back here for the precise wording.
 
 **Level**:
 One complete set of colour decisions, selected at runtime by a `data-theme` attribute.
-`midnight` and `sketch` are the two. Deliberately not named for their Polarity — see
+`slate` and `sketch` are the two. Deliberately not named for their Polarity — see
 [`docs/adr/0003`](./docs/adr/0003-two-levels-independently-authored.md).
 _Avoid_: rung, tier, mode, variant
 
@@ -37,10 +37,10 @@ The distinction is load-bearing: it is why `--ds-text-primary` (a colour, Level 
 
 **Polarity**:
 Whether a Level is fundamentally dark or light — a declared property *of* a Level, not the
-axis Levels hang off. `midnight` has Polarity `dark`; `sketch` has `light`. The two
+axis Levels hang off. `slate` has Polarity `dark`; `sketch` has `light`. The two
 vocabularies stay separate because neither Level is named for its Polarity, which is what
 makes a third Level cheap and what keeps the `dark:`/`light:` variants meaningful alongside
-`midnight:`/`sketch:`.
+`slate:`/`sketch:`.
 _Avoid_: mode, scheme
 
 **Group**:
@@ -83,8 +83,8 @@ The optional `FigureFrame` wrapper. It provides one border, caption, and figure 
 more documentation visuals. Renderers do not create the frame.
 
 **ASCII rendering**:
-A visual representation built from character cells. A documentation figure can use ASCII rendering
-without requiring `Ascii` in its name; the data meaning determines the public name.
+A visual representation built from character cells. It never puts `Ascii` in a component's name; the
+data meaning determines the public name.
 
 **Documentation block**:
 A semantic prose or command block such as `Steps` or `TerminalOutput`. It can appear inside a
@@ -134,7 +134,7 @@ first one.
 _Avoid_: builder, compiler, exporter
 
 **Fan-out map**:
-The data an Emitter uses to fill many Slots from fewer Roles or Hues — on `midnight`, a
+The data an Emitter uses to fill many Slots from fewer Roles or Hues — on `slate`, a
 terminal's `brightBlack` and its selection both resolving to `surface.raised`. Lives with the
 Emitter, never in a Level, so that adding a Target cannot change a colour.
 _Avoid_: adapter, translation table, alias map

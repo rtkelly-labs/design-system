@@ -8,7 +8,8 @@ type Reason =
   | 'table rule'
   | 'heading rule'
   | 'frame of the page'
-  | 'full outline, one side thicker';
+  | 'full outline, one side thicker'
+  | 'joins two marks';
 
 /**
  * DECISION (owner, 2026-12): `border.default` outlines a frame or a control and
@@ -26,9 +27,13 @@ const ONE_SIDED: Readonly<Record<string, Reason>> = {
   'LogViewer.tsx': 'table rule',
   'ReportDocument.tsx': 'heading rule',
   'Tabs.tsx': 'segment of a control',
+  'TickerTape.tsx': 'frame of the page',
   'TimeRange.tsx': 'segment of a control',
   'TraceViewer.tsx': 'segment of a control',
+  'docs/figures/DrawingSheet.tsx': 'table rule',
   'docs/figures/FileChangeTree.tsx': 'segment of a control',
+  'docs/figures/Steps.tsx': 'joins two marks',
+  'docs/figures/Timeline.tsx': 'joins two marks',
   'review/DiffView.tsx': 'full outline, one side thicker',
   'review/KeyedDiff.tsx': 'table rule',
   'review/PullRequestPage.tsx': 'heading rule',

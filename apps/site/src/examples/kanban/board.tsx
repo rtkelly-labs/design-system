@@ -9,6 +9,7 @@ import {
   Badge,
   Button,
   ButtonGroup,
+  DragIcon,
   EmptyState,
   Input,
   Menu,
@@ -17,6 +18,7 @@ import {
   MenuRadioItem,
   MenuSeparator,
   Modal,
+  MoreIcon,
   Progress,
   Select,
   Tag,
@@ -95,7 +97,7 @@ function CardFace({ task, overdueLabel = true }: { task: Task; overdueLabel?: bo
           </Badge>
           {task.due && (
             <span className={overdue ? 'font-bold text-intent-danger' : 'text-content-secondary'}>
-              {overdue && overdueLabel ? '[LATE] ' : ''}
+              {overdue && overdueLabel ? 'Late: ' : ''}
               {formatDue(task.due)}
             </span>
           )}
@@ -496,12 +498,12 @@ export default function KanbanBoard() {
   );
 
   return (
-    <main className="min-h-screen bg-surface-base p-4 font-mono text-content-primary sm:p-6 print:p-0">
+    <main data-type-set="dense" className="min-h-screen bg-surface-base p-4 font-mono text-content-primary sm:p-6 print:p-0">
       <header className="mb-4 flex flex-col gap-4 print:mb-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="m-0 text-xs font-bold tracking-widest text-accent-primary uppercase">&gt; PROJECT / DS-CORE</p>
-            <h1 className="m-0 font-display text-3xl font-bold uppercase tracking-tight">[ SPRINT_42 BOARD ]</h1>
+            <p className="m-0 font-sans text-sm font-bold text-content-secondary">DS Core</p>
+            <h1 className="m-0 font-display text-3xl font-bold uppercase tracking-tight">Sprint 42 board</h1>
           </div>
           <div className="w-full max-w-xs print:max-w-[16rem]">
             <Progress
@@ -526,7 +528,7 @@ export default function KanbanBoard() {
           <div className="w-full sm:w-52">
             <Select label="Assignee" options={assigneeOptions} value={who} onValueChange={setWho} />
           </div>
-          <Button variant="primary" bracketed onClick={() => openDraft('new')}>
+          <Button variant="primary" onClick={() => openDraft('new')}>
             New card
           </Button>
           <Button size="xs" onClick={stress}>
@@ -582,7 +584,7 @@ export default function KanbanBoard() {
             >
               <div className="flex items-center justify-between gap-2 border-b-2 border-edge-subtle px-3 py-2">
                 <h2 id={headId} className="m-0 font-display text-sm font-bold">
-                  [ {col.title} ]
+                  {col.title}
                 </h2>
                 <span
                   className={['text-xs font-bold', wipOver ? 'text-intent-danger' : 'text-content-secondary'].join(' ')}
@@ -592,7 +594,7 @@ export default function KanbanBoard() {
                       : `${ids.length} cards`
                   }
                 >
-                  {col.wip !== undefined ? `${ids.length}/${col.wip}${wipOver ? ' OVER' : ''}` : ids.length}
+                  {col.wip !== undefined ? `${ids.length}/${col.wip}${wipOver ? ' over' : ''}` : ids.length}
                 </span>
               </div>
               <ul
@@ -679,8 +681,8 @@ export default function KanbanBoard() {
                     </ButtonGroup>
                   </form>
                 ) : (
-                  <Button size="xs" bracketed onClick={() => startAdding(col.id)}>
-                    + Add card
+                  <Button size="xs" onClick={() => startAdding(col.id)}>
+                    Add card
                   </Button>
                 )}
               </div>
@@ -813,7 +815,7 @@ function CardItem({ task, column, lifted, helpId, onPointerDown, onKeyDown, onBl
         <div className="mb-1 flex items-center justify-between gap-2">
           <span className="flex items-center gap-2 text-xs text-content-muted">
             <span data-handle="" className="cursor-grab touch-none px-1 font-bold" aria-hidden="true">
-              ::
+              <DragIcon />
             </span>
             {task.id}
           </span>
@@ -822,7 +824,7 @@ function CardItem({ task, column, lifted, helpId, onPointerDown, onKeyDown, onBl
               align="end"
               trigger={
                 <Button size="icon" aria-label={`Actions for ${task.id}`}>
-                  ...
+                  <MoreIcon />
                 </Button>
               }
             >

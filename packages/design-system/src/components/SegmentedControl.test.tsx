@@ -29,6 +29,14 @@ describe('SegmentedControl', () => {
     expect(screen.getByRole('radiogroup', { name: 'Format' })).toBeTruthy();
   });
 
+  it('takes its size from its row, as a button does', () => {
+    render(<SegmentedControl label="Format" choices={CHOICES} value="tall" onValueChange={() => {}} />);
+    expect(screen.getByRole('radiogroup').className).toContain('min-h-control');
+    const choice = screen.getByRole('radio', { name: '4:5' }).className.split(' ');
+    expect(choice).toEqual(expect.arrayContaining(['px-control', 'text-control']));
+    expect(choice.filter((one) => /^(min-h|h|px)-\d|^text-control-/.test(one))).toEqual([]);
+  });
+
   // jsdom cannot emulate forced colours; `tests/visual.spec.ts` measures the drawing.
   it('marks the current choice with a system colour in forced colours', () => {
     render(<SegmentedControl label="Format" choices={CHOICES} value="tall" onValueChange={() => {}} />);

@@ -125,7 +125,7 @@ describe('InlineAction', () => {
         columns={[
           { header: 'Run', accessor: 'id' },
           {
-            header: 'OUTPUT',
+            header: 'Output',
             accessor: (row) => <InlineAction onClick={() => onOpen(row.id)}>view output</InlineAction>,
           },
         ]}

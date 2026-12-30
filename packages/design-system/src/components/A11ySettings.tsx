@@ -1,0 +1,145 @@
+'use client';
+
+import { forwardRef } from 'react';
+import type { ButtonHTMLAttributes, HTMLAttributes } from 'react';
+import { AccessibilityIcon } from '../icons';
+import { cn, recipe } from '../lib/recipe';
+import { useA11y } from './A11yProvider';
+import { A11Y_CHOICES, A11Y_DEFAULT, A11Y_SETTINGS } from './a11yInitScript';
+import type { A11ySetting, A11yState } from './a11yInitScript';
+import { Button } from './Button';
+import { Popover } from './Popover';
+import { SegmentedControl } from './SegmentedControl';
+
+/** Each setting in a reader's words: its name, what it does, its choices, and each choice where its setting is not beside it. */
+const WORDS: { readonly [S in A11ySetting]: { label: string; help: string; choices: Record<A11yState[S], string>; alone: Partial<Record<A11yState[S], string>> } } = {
+  colors: {
+    label: 'Colours',
+    help: 'The ones you find hard to tell apart. Changes code, diffs and charts.',
+    choices: { standard: 'Standard', 'red-green': 'Red-green', 'blue-yellow': 'Blue-yellow', none: 'No colour' },
+    alone: { 'red-green': 'Red-green', 'blue-yellow': 'Blue-yellow', none: 'No colour' },
+  },
+  contrast: {
+    label: 'Contrast',
+    help: 'Pure black and white, with solid lines.',
+    choices: { system: 'System', standard: 'Standard', high: 'High' },
+    alone: { standard: 'Standard contrast', high: 'High contrast' },
+  },
+  motion: {
+    label: 'Motion',
+    help: 'Stops things sliding and fading.',
+    choices: { system: 'System', full: 'Full', reduced: 'Reduced' },
+    alone: { full: 'Full motion', reduced: 'Reduced motion' },
+  },
+};
+
+/** Whether the reader has chosen anything. */
+export const a11yChanged = (state: A11yState): boolean => A11Y_SETTINGS.some((setting) => state[setting] !== A11Y_DEFAULT[setting]);
+
+/** The settings in a few words, for a control that opens them: what was changed, or how many were. */
+export function describeA11y(state: A11yState): string {
+  const changed = A11Y_SETTINGS.filter((setting) => state[setting] !== A11Y_DEFAULT[setting]);
+  if (changed.length === 0) return 'Standard';
+  if (changed.length > 1) return `${changed.length} changed`;
+  const [only] = changed as [A11ySetting];
+  return (WORDS[only].alone as Record<string, string>)[state[only]]!;
+}
+
+const settings = recipe({
+  slots: {
+    root: 'grid gap-4 font-sans text-base',
+    // On a phone four choices are two by two, so no name is broken over two lines.
+    row:
+      'flex-wrap justify-between text-base font-bold text-content-primary '
+      + 'max-sm:[&_[role=radio]]:whitespace-nowrap max-sm:[&_[role=radiogroup]:has(>[role=radio]:nth-of-type(4))]:grid '
+      + 'max-sm:[&_[role=radiogroup]:has(>[role=radio]:nth-of-type(4))]:grid-cols-2',
+    help: 'm-0 mt-1 text-sm text-content-secondary',
+  },
+});
+
+export type A11ySettingsProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'> & {
+  /** Merged into the root's classes. */
+  className?: string;
+};
+
+/**
+ * The reader's accessibility settings: colours, contrast and motion,
+ * each taking effect as it is chosen. Needs an `A11yProvider`.
+ *
+ * `IndexShell` and `DocsHeader` offer it already. Use it directly on a page of
+ * settings, and `A11yMenu` for a button that opens it.
+ */
+export const A11ySettings = forwardRef<HTMLDivElement, A11ySettingsProps>(function A11ySettings({ className, ...props }, ref) {
+  const { state, set, reset } = useA11y();
+  const styles = settings();
+  return (
+    <div ref={ref} data-slot="a11y-settings" className={styles.root({ class: className })} {...props}>
+      {A11Y_SETTINGS.map((setting) => {
+        const { label, help, choices } = WORDS[setting];
+        return (
+          <div key={setting}>
+            <SegmentedControl
+              label={label}
+              data-control-size="sm"
+              value={state[setting]}
+              choices={A11Y_CHOICES[setting].map((value) => ({ value, label: (choices as Record<string, string>)[value]! }))}
+              onValueChange={(next) => set(setting, next as A11yState[typeof setting])}
+              className={styles.row()}
+            />
+            <p className={styles.help()}>{help}</p>
+          </div>
+        );
+      })}
+      {/* Always there: appearing on the first choice, it would move the choices from under the pointer. */}
+      <Button size="sm" className="justify-self-start" disabled={!a11yChanged(state)} onClick={reset}>Back to standard</Button>
+    </div>
+  );
+});
+
+A11ySettings.displayName = 'A11ySettings';
+
+/** The popover's width: four choices in a row, and never wider than a phone. */
+export const A11Y_PANEL = 'w-[34rem] max-w-(--available-width)';
+
+export interface A11yMenuProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'type'> {
+  /** Which edge of the button the panel lines up with. `end` by default, for the end of a header. */
+  align?: 'start' | 'center' | 'end';
+  /** Open on first render, uncontrolled: for a story. */
+  defaultOpen?: boolean;
+}
+
+const TRIGGER =
+  'inline-flex size-11 cursor-pointer items-center justify-center border-2 border-edge-strong bg-surface-base text-content-primary '
+  + 'hover:bg-content-primary hover:text-surface-base';
+
+/**
+ * A button that opens the {@link A11ySettings}, for a header of your own.
+ * `DocsHeader` has one already.
+ *
+ * @example
+ * ```tsx
+ * <SiteHeader brand="Site name" actions={<A11yMenu />} />
+ * ```
+ */
+export const A11yMenu = forwardRef<HTMLButtonElement, A11yMenuProps>(function A11yMenu(
+  { align = 'end', defaultOpen, className, ...props },
+  ref,
+) {
+  return (
+    <Popover
+      title="Accessibility"
+      align={align}
+      defaultOpen={defaultOpen}
+      className={A11Y_PANEL}
+      trigger={(
+        <button ref={ref} type="button" data-slot="a11y-menu" aria-label="Accessibility" className={cn(TRIGGER, className)} {...props}>
+          <AccessibilityIcon size="md" />
+        </button>
+      )}
+    >
+      <A11ySettings />
+    </Popover>
+  );
+});
+
+A11yMenu.displayName = 'A11yMenu';

@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 import type { ReactNode, HTMLAttributes, CSSProperties } from 'react';
+import { Badge } from './Badge';
 import { cn } from '../lib/recipe';
 import { DEFAULT_WEIGHT, accentVar, semanticTokens } from '../lib/theme';
 import type { AccentToken, Weight } from '../lib/theme';
@@ -15,7 +16,7 @@ import type { AccentToken, Weight } from '../lib/theme';
 export type CardVariant = 'panel' | 'card';
 
 /**
- * How heavily the card is drawn. `quiet`, the default (ADR 0010), is a 1px `border.default`
+ * How heavily the card is drawn. `quiet`, the default (DESIGN.md §6), is a 1px `border.default`
  * frame with no shadow: most cards on a page sit beside other boxes and should not compete with
  * the one that matters — see `docs/edge-hierarchy.md`. `strong` is the brand's 2px
  * `border.strong` box with the hard offset shadow, for **the one card that needs attention**:
@@ -39,7 +40,7 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
    */
   description?: string;
   /**
-   * A cover image above the card's text. Mutually exclusive with `asciiArt` in
+   * A cover image above the card's text. Mutually exclusive with `art` in
    * practice rather than in types: both occupy the same slot, and a card given
    * both shows the image.
    */
@@ -55,7 +56,7 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
    * latin-only by deliberate choice: box-drawing characters must land on the
    * same advance width or the art shears.
    */
-  asciiArt?: string;
+  art?: string;
   /**
    * Shown in the card's header strip as a file name would be in an editor
    * tab. A label for the card's provenance, not a download.
@@ -74,8 +75,11 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   className?: string;
   /** Semantic accent for the left border highlight. */
   accent?: AccentToken;
-  /** Badge text shown in the card header */
-  badge?: string;
+  /**
+   * A mark above the title. Text is drawn as a `Badge` in the card's accent, so it is in capitals
+   * when that accent is an intent; write it in sentence case. For any other `Badge`, pass one.
+   */
+  badge?: ReactNode;
   /**
    * Render the plain panel.
    *
@@ -125,7 +129,7 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
  * is why a card conveys category rather than status.
  *
  * ```tsx
- * <Card variant="panel" accent="info" badge="DRAFT">
+ * <Card variant="panel" accent="info" badge="Draft">
  *   <p>Anything.</p>
  * </Card>
  *
@@ -137,7 +141,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
   description,
   imgSrc,
   href,
-  asciiArt,
+  art,
   filename,
   children,
   className = '',
@@ -181,32 +185,26 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
     ...style,
   };
 
+  // The padding gives back what a heavier frame takes, so a card keeps its size and its text keeps
+  // its place when a status changes the weight or the accent. `space` is measured from a 1px edge.
+  const inset = (space: string, edgeWidth = width) => `calc(${space} + 1px - ${edgeWidth})`;
+  const insetLeft = (space: string) => inset(space, accentColor ? '4px' : width);
+
   // Simple panel mode: no filename header, no width constraints
   if (form === 'panel') {
     return (
       <div data-slot="card"
         data-weight={weight}
+        data-framed=""
         ref={ref}
         className={cn(className)}
-        style={{ ...baseCardStyle, padding: '1.5rem' }}
+        style={{ ...baseCardStyle, padding: `${inset('1.5rem')} ${inset('1.5rem')} ${inset('1.5rem')} ${insetLeft('1.5rem')}` }}
         {...props}
       >
         {badge && (
-          <span
-            style={{
-              display: 'inline-block',
-              padding: '0.15rem 0.5rem',
-              fontSize: 'var(--ds-type-caption)',
-              fontFamily: semanticTokens.font.mono,
-              fontWeight: 700,
-              textTransform: 'uppercase',
-              color: 'var(--ds-text-inverse)',
-              backgroundColor: accentColor ?? semanticTokens.accent.tertiary,
-              marginBottom: '0.75rem',
-            }}
-          >
-            {badge}
-          </span>
+          <div className="mb-3">
+            {typeof badge === 'string' ? <Badge accent={accent ?? 'tertiary'}>{badge}</Badge> : badge}
+          </div>
         )}
         {title && (
           <h3
@@ -222,7 +220,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
           </h3>
         )}
         {description && (
-          <p style={{ fontFamily: semanticTokens.font.mono, fontSize: '0.85rem', color: semanticTokens.text.primary, opacity: 0.9, lineHeight: 1.6 }}>
+          <p style={{ fontFamily: semanticTokens.font.body, fontSize: '0.875rem', color: semanticTokens.text.primary, opacity: 0.9, lineHeight: 1.6 }}>
             {description}
           </p>
         )}
@@ -237,6 +235,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
   return (
     <div data-slot="card" data-weight={weight} ref={ref} className={cn('p-4 md:w-1/2', className)} style={{ maxWidth: '544px' }} {...props}>
       <div
+        data-framed=""
         style={{
           height: '100%',
           ...baseCardStyle,
@@ -245,7 +244,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
         <div
           style={{
             borderBottom: rule,
-            padding: '0.5rem 1rem',
+            padding: `${inset('0.5rem')} ${inset('1rem')} ${inset('0.5rem')} ${insetLeft('1rem')}`,
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -266,9 +265,9 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
           >
             {computedFilename}
           </span>
-          {asciiArt && (
+          {art && (
             <pre style={{ fontSize: 'var(--ds-type-caption)', color: semanticTokens.accent.primary, lineHeight: 1 }}>
-              {asciiArt}
+              {art}
             </pre>
           )}
         </div>
@@ -293,7 +292,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
           </div>
         )}
 
-        <div style={{ padding: '1.5rem' }}>
+        <div style={{ padding: `${imgSrc ? inset('1.5rem') : '1.5rem'} ${inset('1.5rem')} ${inset('1.5rem')} ${insetLeft('1.5rem')}` }}>
           {title && (
             <h2
               style={{
@@ -325,7 +324,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
             <a
               href={href}
               style={{
-                fontFamily: semanticTokens.font.mono,
+                fontFamily: semanticTokens.font.body,
                 fontWeight: 700,
                 color: semanticTokens.accent.primary,
                 textDecoration: 'none',

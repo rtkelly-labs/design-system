@@ -55,15 +55,15 @@ remembers. That is **Gate**.
 | Term | In plain terms | Example here |
 |---|---|---|
 | **Token** | One named design decision, used instead of a literal value. | `accent.primary` rather than `#22d3ee` |
-| **Level** | One complete theme. The *reader* picks it, live, in the browser. | `midnight` (neon on near-black), `sketch` (ink on warm paper) |
-| **Polarity** | Just "is this theme dark or light". | `midnight` is `dark`; `sketch` is `light` |
+| **Level** | One complete theme. The *reader* picks it, live, in the browser. | `slate` (chalk on slate), `sketch` (ink on warm paper) |
+| **Polarity** | Just "is this theme dark or light". | `slate` is `dark`; `sketch` is `light` |
 | **Group** | A bundle of tokens answering one question. | `surface` = backgrounds, `text` = text colours, `intent` = meaning |
 | **Role** | A name for a colour's **job**. What a component is allowed to ask for. | `intent.danger`, `text.muted` |
 | **Hue** | A name for a colour's **appearance**. What a component may never ask for. | `cyan`, `pink` |
 | **Slot** | A hole that some other tool demands you fill. Its shape, not ours. | a terminal's 16 colour positions |
 | **Target** | An output format. | Tailwind CSS, a VS Code theme, a Mermaid theme |
 | **Emitter** | The generator that writes one Target. | `scripts/build-tokens.mjs` |
-| **Fan-out map** | The lookup for when a Target wants more names than we have. | on `midnight`, a terminal's `brightBlack` and its selection both → `surface.raised` |
+| **Fan-out map** | The lookup for when a Target wants more names than we have. | on `slate`, a terminal's `brightBlack` and its selection both → `surface.raised` |
 | **Declared** | A human typed this value. | everything in `levels.ts` |
 | **Derived** | A script computed this, and CI checks it still matches. | `src/theme.css` — editing it by hand is a bug |
 | **Gate** | A check that fails CI. As opposed to a convention someone has to remember. | `pnpm check:contrast` |
@@ -128,7 +128,7 @@ A useful way to hold it: contrast is foreground *versus background*, separation 
 
 ## Reading order from here
 
-1. [`DESIGN.md`](../DESIGN.md) — the brand itself: what it looks like, what the floors are, what
+1. [`DESIGN.md`](../../../DESIGN.md) — the brand itself: what it looks like, what the floors are, what
    a consumer is allowed to do. Start here if you want to *use* the system.
 2. [`CONTEXT.md`](../CONTEXT.md) — the precise definitions, once the shapes above are familiar.
 3. [`theming.md`](./theming.md) — the rules a component author follows.

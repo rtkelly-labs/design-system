@@ -15,7 +15,7 @@ video renderer, a PDF export, a visual-regression suite. This repo's own suite i
 
 ### 1. `scoped` is the determinism switch
 
-It reads as being about nesting — theming a subtree, a `sketch` panel inside a `midnight` page —
+It reads as being about nesting — theming a subtree, a `sketch` panel inside a `slate` page —
 and it is. That undersells it. **Both** of `ThemeProvider`'s effects early-return on it:
 
 ```ts
@@ -27,7 +27,7 @@ So `scoped` alone means nothing reads `localStorage`, nothing reads `matchMedia`
 `documentElement`, and `level` never moves off `defaultLevel`. A fully determined theme in one prop.
 
 ```tsx
-<ThemeProvider defaultLevel="midnight" scoped>
+<ThemeProvider defaultLevel="slate" scoped>
 ```
 
 **`persist={false} followSystem={false}` look like the determinism controls and are redundant under
@@ -42,11 +42,11 @@ second.
 `styles.css` self-hosts four families and `theme.css` resolves them **by name**:
 
 ```css
---ds-font-mono: var(--font-ibm-plex-mono, "IBM Plex Mono"), "Symbols Nerd Font Mono", "DS Symbols", "Courier New", monospace;
+--ds-font-mono: var(--font-jetbrains-mono, "JetBrains Mono"), "Symbols Nerd Font Mono", "DS Symbols", "Courier New", monospace;
 ```
 
 A name only resolves once the face is registered with the document. Capture before that and you get
-the fallback — `Courier New` for IBM Plex Mono — and because it is a race it does not reproduce
+the fallback — `Courier New` for JetBrains Mono — and because it is a race it does not reproduce
 identically between runs. On a monospace surface the column widths move too, so it reads as the
 layout jumping rather than as a font swap.
 
@@ -63,7 +63,7 @@ layer down — silent, plausible-looking, wrong output.
 
 ### 3. Turn the transitions off
 
-There are 79 CSS transitions and **6** `@keyframes`. Most of the transitions are hover- or focus-intent — the observability
+There are 76 CSS transitions and **6** `@keyframes`. Most of the transitions are hover- or focus-intent — the observability
 set (#407) adds only hover colour on legend toggles, filter chips and alert rows — so they are
 inert wherever there is no pointer — but since #162 that is no longer all of them. `Modal`,
 `AlertDialog` and `Drawer` fade their backdrop and popup on open and close, driven by Base UI's
@@ -129,7 +129,7 @@ stopped reads as a page that has hung.
 ## All three together
 
 ```tsx
-<ThemeProvider defaultLevel="midnight" scoped>
+<ThemeProvider defaultLevel="slate" scoped>
   <App />
 </ThemeProvider>
 ```

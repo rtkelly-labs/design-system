@@ -1,8 +1,5 @@
-import { CATALOGUE, CATEGORIES, GROUPS } from '@/lib/docs-data';
+import { CATALOGUE, CATALOGUED, CATEGORIES, GROUPS } from '@/lib/docs-data';
 import type { CatalogueEntry } from '@/lib/docs-data';
-
-/** The groups a reader of a component catalogue is looking for, in Storybook's order. */
-const SHOWN = ['Foundations', 'Components', 'Docs'];
 
 const slugify = (s: string) =>
   s
@@ -19,7 +16,7 @@ export interface CatalogueSection {
 /** Every catalogued story, grouped as Storybook's sidebar groups it. */
 export function catalogueSections(): CatalogueSection[] {
   const sections: CatalogueSection[] = [];
-  for (const group of GROUPS.filter((g) => SHOWN.includes(g))) {
+  for (const group of GROUPS.filter((g) => CATALOGUED.includes(g))) {
     const inGroup = CATALOGUE.filter((e) => e.group === group);
     const categories = CATEGORIES[group];
     if (categories) {

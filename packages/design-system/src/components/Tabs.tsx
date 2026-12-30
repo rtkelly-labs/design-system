@@ -55,7 +55,8 @@ const tabs_ = recipe({
   slots: {
     // The root owns no spacing: a page margin is the caller's decision, and
     // `CodeTabs` supplies its own `my-6`.
-    root: '',
+    // Never wider than what it is in, a wrapping row included, so that it is the strip that scrolls.
+    root: 'min-w-0 max-w-full',
     strip: 'relative z-10 flex border strong:border-2 border-edge-default strong:border-edge-strong',
     caption: 'truncate text-xs text-content-secondary',
     actions: 'ml-auto flex shrink-0 items-center gap-1 self-center pl-2',
@@ -77,11 +78,11 @@ const tabs_ = recipe({
     font: {
       sans: {
         tab: 'font-sans text-sm font-semibold tracking-normal normal-case',
-        caption: 'font-sans text-xs font-semibold uppercase tracking-wider',
+        caption: 'font-sans text-xs font-semibold',
       },
       mono: {
         tab: 'font-mono text-xs font-bold',
-        caption: 'font-mono text-xs font-bold uppercase tracking-widest',
+        caption: 'font-mono text-xs font-bold',
       },
     },
     variant: {
@@ -110,7 +111,7 @@ const tabs_ = recipe({
       },
       // A title bar with a caption slot; the tabs are a segmented control.
       segmented: {
-        strip: 'items-center justify-between gap-4 bg-surface-raised px-3 py-2.5',
+        strip: 'items-center justify-between gap-4 overflow-x-auto bg-surface-raised px-3 py-2.5',
         // The frame is the control's height, its border inside it, so a segmented control stands level with a button of its step.
         list: 'h-control gap-0 border strong:border-2 border-edge-default strong:border-edge-strong',
         // Height, inset and type all from the control step, so its labels match a button's beside it.

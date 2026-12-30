@@ -51,13 +51,15 @@ map, as an npm consumer would.
    `src/examples/<page>/<name>.tsx`, registered in `src/examples/index.ts`. The
    preview mounts it and the code block prints the same file, highlighted at
    build time. Never paste a snippet into page metadata.
-3. **Nothing about the package is hand-written.** Props tables, the catalogue,
+3. **Nothing about the package is hand-written.** Props tables, the catalogue
+   (what it says and draws is each component's `.preview.ts`, in the package),
    the component categories and the nav vocabulary come from
    `scripts/generate-docs-data.mts`. It runs react-docgen-typescript with
    Storybook's options and reads story titles plus `.storybook/sidebar.ts`. When a
+   The overview's principles are `DESIGN.md` §1, parsed by the same script. When a
    table looks wrong, fix the package's JSDoc or types, not the site. The
    `SHIMS` table there is the one exception, and each entry names its issue.
-4. **One registry.** `src/content/registry.ts` builds the sidebar, pager order,
+4. **One registry.** `src/content/registry.ts` builds the index, pager order,
    contents rail and search index from the page definitions in
    `src/content/`. Headings are rendered from the same definitions, so an id
    cannot drift from its anchor.
