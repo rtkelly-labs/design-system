@@ -1,5 +1,5 @@
 import { fireEvent, render } from '@testing-library/react';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
@@ -300,8 +300,8 @@ describe.each(['uncontrolled', 'controlled', 'frozen'] as const)('FilterBar mode
   it.each([
     ['uniform', uniform],
     ['swarm', swarm],
-  ] as const)('agrees with the model under %s command mixes', (_, sequence) => {
-    fc.assert(
+  ] as const)('agrees with the model under %s command mixes', async (_, sequence) => {
+    await fc.assert(
       fc.property(initialFilters, sequence, (initial, cmds) => {
         const { model, real, unmount } = setup(mode, initial);
         try {
@@ -338,8 +338,8 @@ describe('filter grammar', () => {
     fc.record({ key: fc.constant(FREE_TEXT_KEY), operator: fc.constant('~' as const), value: anyValue }),
   );
 
-  it('parses what it formats', () => {
-    fc.assert(
+  it('parses what it formats', async () => {
+    await fc.assert(
       fc.property(anyFilter, (f) => {
         expect(parseFilter(formatFilter(f))).toEqual(f);
       }),

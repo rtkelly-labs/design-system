@@ -2,18 +2,19 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { ChartIcon, DropletIcon, InboxIcon, LayersIcon, PrinterIcon, ReceiptIcon, StampIcon, TruckIcon } from '../icons';
-import { IndexShell, ShellPage, ShellPageTitle, ShellPanel } from '../components/IndexShell';
-import type { IndexShellGroup, IndexShellLive, IndexShellPage, IndexShellSection } from '../components/IndexShell';
+import { AppShell, ShellPage, ShellPageTitle, ShellPanel } from '../components/AppShell';
+import type { AppShellGroup, AppShellLive, AppShellPage, AppShellSection } from '../components/AppShell';
 import { Badge } from '../components/Badge';
+import { A11yProvider } from '../components/A11yProvider';
 import { Button } from '../components/Button';
 import { Progress } from '../components/Progress';
 import { LinkProvider } from '../components/LinkProvider';
 import type { LinkComponentProps } from '../components/LinkProvider';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/Table';
 
-const meta: Meta<typeof IndexShell> = {
-  title: 'Components/Layout/IndexShell',
-  component: IndexShell,
+const meta: Meta<typeof AppShell> = {
+  title: 'Components/Layout/AppShell',
+  component: AppShell,
   subcomponents: { ShellPage, ShellPageTitle, ShellPanel },
   tags: ['autodocs', 'stable'],
   parameters: {
@@ -30,10 +31,10 @@ const meta: Meta<typeof IndexShell> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof IndexShell>;
+type Story = StoryObj<typeof AppShell>;
 
 // A print works: unrelated to the application the shell was cut from.
-const GROUPS: IndexShellGroup[] = [
+const GROUPS: AppShellGroup[] = [
   {
     label: 'Today',
     items: [
@@ -69,7 +70,7 @@ const GROUPS: IndexShellGroup[] = [
 ];
 
 // What some of the pages have to say now. The rest have nothing, and stay small.
-const LIVE: Record<string, IndexShellLive> = {
+const LIVE: Record<string, AppShellLive> = {
   presses: { figure: '1 stopped', text: ['Heidelberg 2: paper jam', 'Four running'] },
   proofs: { text: 'Tea labels and one more' },
   orders: { figure: 14, text: 'New since yesterday' },
@@ -119,11 +120,11 @@ function Orders({ rows = ORDERS }: { rows?: typeof ORDERS }) {
 export const Default: Story = {
   args: { label: 'Works menu', groups: GROUPS, activeId: 'orders' },
   render: (args) => (
-    <IndexShell {...args}>
+    <AppShell {...args}>
       <ShellPage title="Orders" count={ORDERS.length} actions={<Button size="sm">New order</Button>}>
         <Orders />
       </ShellPage>
-    </IndexShell>
+    </AppShell>
   ),
 };
 
@@ -195,7 +196,7 @@ export const Dock: Story = {
 export const DockRaised: Story = {
   ...Dock,
   play: async ({ canvasElement }) => {
-    const dock = canvasElement.querySelector<HTMLElement>('[data-slot="index-shell-dock"]')!;
+    const dock = canvasElement.querySelector<HTMLElement>('[data-slot="app-shell-dock"]')!;
     // Where there is no pointer to hover with, there is the corner instead.
     if (getComputedStyle(dock).display === 'none') return;
     within(dock).getByRole('link', { name: /^Orders/ }).focus();
@@ -211,15 +212,15 @@ export const DockRaised: Story = {
 export const MoreBelow: Story = {
   args: { label: 'Works menu', groups: GROUPS, activeId: 'orders', defaultOpen: true, className: 'h-96' },
   render: (args) => (
-    <IndexShell {...args}>
+    <AppShell {...args}>
       <ShellPage title="Orders">
         <Orders />
       </ShellPage>
-    </IndexShell>
+    </AppShell>
   ),
   play: async ({ canvasElement }) => {
     const more = await within(canvasElement).findByRole('button', { name: /^More below: Records/ });
-    const list = canvasElement.querySelector('[data-slot="index-shell-nav"]')!;
+    const list = canvasElement.querySelector('[data-slot="app-shell-nav"]')!;
     list.scrollTop = list.scrollHeight;
     await waitFor(() => expect(more).not.toBeInTheDocument());
     list.scrollTop = 0;
@@ -235,7 +236,7 @@ export const MoreBelow: Story = {
 export const WithContext: Story = {
   args: { label: 'Works menu', groups: GROUPS, activeId: 'orders' },
   render: (args) => (
-    <IndexShell {...args}>
+    <AppShell {...args}>
       <ShellPage
         title="Orders"
         context={
@@ -249,7 +250,7 @@ export const WithContext: Story = {
       >
         <Orders />
       </ShellPage>
-    </IndexShell>
+    </AppShell>
   ),
 };
 
@@ -262,7 +263,7 @@ export const WithContext: Story = {
 export const Panes: Story = {
   args: { label: 'Works menu', groups: GROUPS, activeId: 'proofs' },
   render: (args) => (
-    <IndexShell {...args}>
+    <AppShell {...args}>
       <ShellPage title="Proofs" count={5} layout="panes" titlePlacement="content">
         <div className="flex w-full shrink-0 flex-col border-edge-strong lg:w-72 lg:border-r-2">
           <ShellPageTitle />
@@ -287,7 +288,7 @@ export const Panes: Story = {
           <div className="min-h-0 flex-1 border-2 border-edge-default bg-surface-sunken" />
         </div>
       </ShellPage>
-    </IndexShell>
+    </AppShell>
   ),
 };
 
@@ -303,23 +304,23 @@ const FACTS = [
  */
 export const FooterWithOptions: Story = {
   args: { label: 'Works menu', groups: GROUPS, activeId: 'orders', defaultOpen: true, facts: FACTS },
-  // Held here so the story changes nothing outside itself. An application reads
-  // and sets its theme with `useTheme`.
+  // The theme is not passed: it is in the reader's settings, which the shell offers
+  // under an `A11yProvider`. `persist` off, so the story writes nothing.
   render: function WithSettings(args) {
-    const [theme, setTheme] = useState('sketch');
     const [rows, setRows] = useState('roomy');
     return (
-      <IndexShell
-        {...args}
-        settings={[
-          { label: 'Theme', value: theme, onValueChange: setTheme, choices: [{ value: 'slate', label: 'Slate' }, { value: 'sketch', label: 'Sketch' }] },
-          { label: 'Rows', value: rows, onValueChange: setRows, choices: [{ value: 'roomy', label: 'Roomy' }, { value: 'snug', label: 'Snug' }, { value: 'tight', label: 'Tight' }] },
-        ]}
-      >
-        <ShellPage title="Orders" count={ORDERS.length} actions={<Button size="sm">New order</Button>}>
-          <Orders />
-        </ShellPage>
-      </IndexShell>
+      <A11yProvider persist={false}>
+        <AppShell
+          {...args}
+          settings={[
+            { label: 'Rows', value: rows, onValueChange: setRows, choices: [{ value: 'roomy', label: 'Roomy' }, { value: 'snug', label: 'Snug' }, { value: 'tight', label: 'Tight' }] },
+          ]}
+        >
+          <ShellPage title="Orders" count={ORDERS.length} actions={<Button size="sm">New order</Button>}>
+            <Orders />
+          </ShellPage>
+        </AppShell>
+      </A11yProvider>
     );
   },
 };
@@ -366,7 +367,7 @@ export const CustomDetail: Story = {
 };
 
 // The presses as a section: three pages, and a look at the floor.
-const SECTIONS: IndexShellGroup[] = GROUPS.map((group) => ({
+const SECTIONS: AppShellGroup[] = GROUPS.map((group) => ({
   ...group,
   items: group.items.map((item) => (item.id === 'presses'
     ? {
@@ -419,7 +420,7 @@ export const SteppedIn: Story = {
   },
 };
 
-const place = (label: string, more: Partial<IndexShellPage> = {}): IndexShellPage => ({ id: label, label, href: `#${label.toLowerCase().replaceAll(' ', '-')}`, ...more });
+const place = (label: string, more: Partial<AppShellPage> = {}): AppShellPage => ({ id: label, label, href: `#${label.toLowerCase().replaceAll(' ', '-')}`, ...more });
 
 // A printed sheet, small: enough to tell one design from another.
 function Sheet({ title, lines, wide = false }: { title: string; lines: readonly string[]; wide?: boolean }) {
@@ -431,7 +432,7 @@ function Sheet({ title, lines, wide = false }: { title: string; lines: readonly 
   );
 }
 
-const DESIGNS: IndexShellSection = {
+const DESIGNS: AppShellSection = {
   id: 'designs',
   label: 'Designs',
   href: '#designs',
@@ -474,17 +475,18 @@ export const SectionInParts: Story = {
     activeId: 'Exhibition',
     defaultOpen: true,
   },
-  render: (args) => <IndexShell {...args}><ShellPage title="Exhibition"><Orders rows={ORDERS.slice(0, 5)} /></ShellPage></IndexShell>,
+  render: (args) => <AppShell {...args}><ShellPage title="Exhibition"><Orders rows={ORDERS.slice(0, 5)} /></ShellPage></AppShell>,
 };
 
 /**
  * The same section with a `preview` on its pages, which is all that adds the
  * panel. It shows the page you are on, then whatever the pointer rests on or
- * the keyboard reaches. An entry can have several: right steps through them.
+ * the keyboard reaches. An entry can have several: right steps through them. On a
+ * phone or a touch screen the pages are tiles instead, two or more to a row.
  */
 export const WithPreviews: Story = {
   args: { ...SectionInParts.args, groups: [GROUPS[0]!, { label: 'Library', items: [DESIGNS] }], activeId: 'Calling card' },
-  render: (args) => <IndexShell {...args}><ShellPage title="Calling card"><Orders rows={ORDERS.slice(0, 5)} /></ShellPage></IndexShell>,
+  render: (args) => <AppShell {...args}><ShellPage title="Calling card"><Orders rows={ORDERS.slice(0, 5)} /></ShellPage></AppShell>,
 };
 
 /** A small index can have previews too, with no section to step into. */
@@ -495,7 +497,7 @@ export const PreviewsInAList: Story = {
     activeId: 'Invitation',
     defaultOpen: true,
   },
-  render: (args) => <IndexShell {...args}><ShellPage title="Invitation"><Orders rows={ORDERS.slice(0, 5)} /></ShellPage></IndexShell>,
+  render: (args) => <AppShell {...args}><ShellPage title="Invitation"><Orders rows={ORDERS.slice(0, 5)} /></ShellPage></AppShell>,
 };
 
 /**
@@ -527,7 +529,7 @@ export const DeepSections: Story = {
     activeId: 'Litho Press 2 log',
     defaultOpen: true,
   },
-  render: (args) => <IndexShell {...args}><ShellPage title="Service log"><Orders rows={ORDERS.slice(0, 5)} /></ShellPage></IndexShell>,
+  render: (args) => <AppShell {...args}><ShellPage title="Service log"><Orders rows={ORDERS.slice(0, 5)} /></ShellPage></AppShell>,
 };
 
 /**
@@ -539,7 +541,7 @@ export const DeepSections: Story = {
 export const PageAddsToIt: Story = {
   args: { label: 'Works menu', groups: GROUPS, activeId: 'presses', defaultOpen: true },
   render: (args) => (
-    <IndexShell {...args}>
+    <AppShell {...args}>
       <ShellPage title="Heidelberg 1">
         <ShellPanel
           label="This press"
@@ -556,7 +558,7 @@ export const PageAddsToIt: Story = {
         </ShellPanel>
         <Orders />
       </ShellPage>
-    </IndexShell>
+    </AppShell>
   ),
 };
 
@@ -611,11 +613,11 @@ function NavigatingExample() {
 
   return (
     <LinkProvider component={Link}>
-      <IndexShell label="Works menu" groups={ROUTED} activeId={active}>
+      <AppShell label="Works menu" groups={ROUTED} activeId={active}>
         <ShellPage key={active} title={title} context={active === 'invoices' ? filter : undefined}>
           <Orders rows={active === 'invoices' && customer ? ORDERS.filter((o) => o.customer === customer) : ORDERS} />
         </ShellPage>
-      </IndexShell>
+      </AppShell>
     </LinkProvider>
   );
 }

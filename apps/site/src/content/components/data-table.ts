@@ -28,7 +28,7 @@ export const dataTable: ComponentPageDef = {
       id: 'pagination',
       title: 'Pagination',
       description:
-        '`pageSize` attaches a `Pagination` control under the table. The table still reports every row to assistive technology through `aria-rowcount` and `aria-rowindex`, so page 3 does not read as rows 1 to 8.',
+        '`pageSize` attaches a `TablePagination` under the table, which says which rows are shown and how many there are. The table still reports every row to assistive technology through `aria-rowcount` and `aria-rowindex`, so page 3 does not read as rows 1 to 8.',
       file: 'data-table/pagination.tsx',
       wide: true,
     },

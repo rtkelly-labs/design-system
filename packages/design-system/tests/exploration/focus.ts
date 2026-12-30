@@ -9,6 +9,7 @@
 import { always, next } from '@antithesishq/bombadil';
 import { actions, extract, weighted } from '@antithesishq/bombadil/browser';
 import { clicks, scroll, waitOnce } from '@antithesishq/bombadil/browser/defaults/actions';
+import { did } from './did.ts';
 
 export { noConsoleErrors, noUncaughtExceptions, noUnhandledPromiseRejections } from '@antithesishq/bombadil/browser/defaults/properties';
 
@@ -41,13 +42,6 @@ const canTab = extract(({ document }) =>
   [...document.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')]
     .filter((at) => at.checkVisibility() && !at.matches(':disabled, [tabindex="-1"]')).length > 1);
 
-const did = extract(({ lastAction }) => {
-  if (lastAction === null) return 'nothing';
-  if (typeof lastAction === 'string') return lastAction;
-  if ('PressKey' in lastAction) return `key ${lastAction.PressKey.code}`;
-  return Object.keys(lastAction)[0] ?? 'nothing';
-});
-
 const ARROWS_HOME_END = [35, 36, 37, 38, 39, 40];
 const isArrow = () => ARROWS_HOME_END.some((code) => did.current === `key ${code}`);
 const isPassive = () => ['Hover', 'Wait', 'Scroll'].includes(did.current);
@@ -67,9 +61,12 @@ export const arrowsKeepFocus = always(() => {
   return next(() => !isArrow() || before === null || focus.current !== null);
 });
 
+/** A date or a time is one element with a stop for each of its parts, and Tab goes through them. */
+const hasParts = extract(({ document }) => document.activeElement?.matches('input[type="date"], input[type="datetime-local"], input[type="time"]') ?? false);
+
 /** Tab leaves where it was: no keyboard trap (WCAG 2.1.2). From the last stop it leaves the page. */
 export const tabMovesOn = always(() => {
-  const before = focus.current;
+  const before = hasParts.current ? null : focus.current;
   return next(() => did.current !== 'key 9' || before === null || !canTab.current || focus.current !== before);
 });
 

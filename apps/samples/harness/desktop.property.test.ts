@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { byHand, commandsOf } from '../src/apps/desktop/commands.ts';
 import { KEYS } from '../src/apps/desktop/keys.ts';
 import { drawnRect, frontWindow, openAll, readOpen, spreadOut, writeOpen } from '../src/apps/desktop/windows.ts';

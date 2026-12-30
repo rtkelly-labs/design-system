@@ -7,6 +7,7 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
+  type CellContext,
   type ColumnDef,
   type SortingState,
   type Table as TanStackTable,
@@ -25,7 +26,7 @@ import {
 import { cn } from '../lib/recipe';
 import { Checkbox } from './Checkbox';
 import { NerdIcon } from './NerdIcon';
-import { Pagination } from './Pagination';
+import { TablePagination } from './TablePagination';
 import {
   Table,
   TableBody,
@@ -92,9 +93,21 @@ function isSortable<T>(column: Column<T>, rows: readonly T[] = []): boolean {
   return rows.some((row) => sortKey(column, row) !== undefined);
 }
 
-interface DataTableColumnMeta {
+interface DataTableColumnMeta<T = unknown> {
   className?: string;
   rowHeader?: boolean;
+  /** What a `Column` draws, for `SimpleCell`. */
+  accessor?: Column<T>['accessor'];
+}
+
+/**
+ * The cell of every `Column`. TanStack renders `cell` as a component, so it is one function for all
+ * of them: a new one per render, from columns written inline, would remount every cell and lose
+ * what was typed in it.
+ */
+function SimpleCell<T>({ column, row, getValue }: CellContext<T, unknown>): ReactNode {
+  const { accessor } = column.columnDef.meta as DataTableColumnMeta<T>;
+  return typeof accessor === 'function' ? accessor(row.original) : (getValue() as ReactNode);
 }
 
 // What a press on a sort button does, keyed by the column's next order so the
@@ -215,7 +228,11 @@ export type DataTableProps<T> = DataTableSharedProps<T> &
       }
     | {
         table?: never;
-        /** Column definitions (either simple Column<T>[] or TanStack ColumnDef<T>[]) */
+        /**
+         * Column definitions: simple `Column<T>[]`, which can be written inline, or TanStack
+         * `ColumnDef<T>[]`, which cannot. TanStack renders a `ColumnDef`'s `cell` as a component, so
+         * a new one on each render remounts its cells. Define those outside the component or memoise them.
+         */
         columns: Column<T>[] | ColumnDef<T, any>[];
         data: T[];
         /** `false` turns sorting off for every column. Defaults to `true`. */
@@ -264,9 +281,8 @@ export function DataTable<T>({
   } = virtualization ?? {};
   const [globalFilter, setGlobalFilter] = useState('');
 
-  // Normalize columns if legacy format is provided. Not from `data`: TanStack
-  // renders `cell` as a component, so a new function per refresh remounts every
-  // cell, and an editor in one loses what was typed.
+  // Normalize columns if legacy format is provided. Not from `data`, which
+  // refreshes more often than the columns do.
   const normalizedColumns = useMemo<ColumnDef<T, any>[]>(() => {
     if (!columns) return [];
 
@@ -283,13 +299,9 @@ export function DataTable<T>({
         header: legacy.header,
         enableSorting: legacy.enableSorting ?? true,
         accessorFn: (row: T) => (readsCellText(legacy) ? sortKey(legacy, row) ?? '' : sortKey(legacy, row)),
-        cell: (info: any) => {
-          if (typeof legacy.accessor === 'function') {
-            return legacy.accessor(info.row.original);
-          }
-          return info.getValue() as ReactNode;
-        },
+        cell: SimpleCell,
         meta: {
+          accessor: legacy.accessor,
           className: legacy.className,
           rowHeader: legacy.rowHeader,
         },
@@ -649,17 +661,19 @@ export function DataTable<T>({
   );
 
   // A paginated body needs a way to the other pages, or every row past the
-  // first page is unreachable. It is the system's own `Pagination`, in its
-  // callback mode, rather than a second pager written here. Only for the
+  // first page is unreachable. It is the system's own `TablePagination`
+  // rather than a second pager written here. Only for the
   // table this component builds: a caller passing `table` owns its state.
   const pageCount = activeTable.getPageCount();
   if (paginated && !providedTable && pageCount > 1) {
     return (
-      <div data-slot="datatable-paginated" className="flex flex-col gap-4">
+      <div data-slot="datatable-paginated" className="flex flex-col">
         {table}
-        <Pagination
-          totalPages={pageCount}
+        <TablePagination
+          className="-mt-px"
           currentPage={pageIndex + 1}
+          pageSize={pageSize}
+          rowCount={activeTable.getRowCount()}
           onPageChange={(page) => activeTable.setPageIndex(page - 1)}
         />
       </div>

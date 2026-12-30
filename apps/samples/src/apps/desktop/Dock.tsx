@@ -23,7 +23,7 @@ const ENTRY =
   + '[--ds-focus-offset:-4px] xl:w-20';
 
 /**
- * Every app, in the middle of the bottom edge: `IndexShell`'s dock, for windows
+ * Every app, in the middle of the bottom edge: `AppShell`'s dock, for windows
  * in place of pages. An app with a window has a bar under it, and the one in
  * front is filled. Below `md` the desktop's own icons stand in for it.
  */

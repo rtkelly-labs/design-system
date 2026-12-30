@@ -63,7 +63,7 @@ layer down — silent, plausible-looking, wrong output.
 
 ### 3. Turn the transitions off
 
-There are 78 CSS transitions and **6** `@keyframes`. Most of the transitions are hover- or focus-intent — the observability
+There are 79 CSS transitions and **6** `@keyframes`. Most of the transitions are hover- or focus-intent — the observability
 set (#407) adds only hover colour on legend toggles, filter chips and alert rows — so they are
 inert wherever there is no pointer — but since #162 that is no longer all of them. `Modal`,
 `AlertDialog` and `Drawer` fade their backdrop and popup on open and close, driven by Base UI's
@@ -138,6 +138,30 @@ stopped reads as a page that has hung.
 await document.fonts.ready;
 await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' });
 ```
+
+## Moving something from a frame number
+
+A renderer that asks for one frame at a time, as Remotion does, needs a picture that is a function of
+the frame. Nothing here has to be animated to give one:
+
+- **A chart** draws its data and has no clock. `barsBetween` and `seriesBetween` give the data at a
+  moment from 0 to 1. Hold the axis, with `valueDomain` on `BarChart` and a `[min, max]` `yDomain` on
+  `TimeSeriesChart`: an axis that fits the data grows with it, and the bars stand still.
+- **A generated background** takes `moment`. Do not capture one that is `animated`: it runs on a clock.
+
+```tsx
+// A loop: the frame after the last one is the first.
+const turn = frame / durationInFrames;
+// A change from one state to another: the last frame has arrived.
+const arrived = durationInFrames > 1 ? frame / (durationInFrames - 1) : 1;
+
+<GeneratedBackground background={contourBackground} moment={turn} />
+<BarChart data={barsBetween([], data, arrived)} valueDomain={[0, 100]} formatValue={(value) => value.toFixed(0)} />
+```
+
+Lay a 1080p frame out at 960×540 and have the renderer draw it at twice the size: `scale: 2` in
+Remotion, a device pixel ratio of 2 elsewhere. The smallest text is then 26px. CSS `zoom` is not the
+same: `TimeSeriesChart` measures its width on the screen, so under `zoom` it is drawn at half size.
 
 ## What this is not
 

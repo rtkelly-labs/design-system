@@ -43,9 +43,12 @@ chooses it in the page's settings, and each choice is designed and measured like
 6. **High contrast is one ground and one ink.** Lines hold the layout, so a state that only a
    surface showed is outlined. Dividers stay quieter than outlines. Diff tints and filled statuses
    stay, because they carry meaning.
-7. **The settings are offered wherever there is an `A11yProvider`.** `IndexShell` and `DocsHeader`
+7. **The settings are offered wherever there is an `A11yProvider`.** `AppShell` and `DocsHeader`
    show them with nothing to pass. Elsewhere, place an `A11yMenu`. A page offers them once, so an
-   `IndexShell` under a `DocsHeader` takes `accessibility={false}`.
+   `AppShell` under a `DocsHeader` takes `accessibility={false}`.
+8. **The theme is chosen in the same place, first.** A reader looks for one place that changes how
+   the page looks, not two. It stays a Level and `ThemeProvider` still keeps it, so going back to
+   standard leaves it alone. With no `A11yProvider`, `DocsHeader` keeps its menu of themes.
 
 ## Consequences
 

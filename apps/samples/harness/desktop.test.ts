@@ -120,6 +120,8 @@ test('the arrows go to the window that way and stop at the edge, among tiles and
 test('tiles change places, and the first keeps enough width to be of use', () => {
   const swapped = after({ type: 'tile' }, { type: 'swap', id: 'c', with: 'a' });
   assert.deepEqual(idsIn(swapped)[0], ['c', 'b', 'a']);
+  const reopened = after({ type: 'close', id: 'a' }, { type: 'open', id: 'd' }, { type: 'swap', id: 'd', with: 'c' });
+  assert.deepEqual(idsIn(reopened)[0], ['b', 'd', 'c'], 'one opened since has a turn of its own');
   assert.equal(after({ type: 'tile' }, { type: 'split', by: 5 }).splits[0], 0.8);
   assert.equal(after({ type: 'tile' }, { type: 'split', by: -5 }).splits[0], 0.2);
   assert.equal(after({ type: 'split', by: 0.1 }).splits[0], null);

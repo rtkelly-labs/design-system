@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import type { ReactElement } from 'react';
 import { describe, expect, it } from 'vitest';
 import { AlertList } from '../components/AlertList';
@@ -151,8 +151,8 @@ describe('roving focus', () => {
   });
 
   describe.each([['uniform', uniform], ['swarm', swarm]] as const)('under a %s mix', (_, sequence) => {
-    it.each(Object.keys(LISTS))('%s keeps one tab stop, and moves focus only when asked', (name) => {
-      fc.assert(
+    it.each(Object.keys(LISTS))('%s keeps one tab stop, and moves focus only when asked', async (name) => {
+      await fc.assert(
         fc.property(sequence, (drawn) => {
           try {
             run(LISTS[name]!, drawn);
