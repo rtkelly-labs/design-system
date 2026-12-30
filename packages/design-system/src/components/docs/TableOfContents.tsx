@@ -78,7 +78,7 @@ export const TableOfContents = forwardRef<HTMLElement, TableOfContentsProps>(fun
 
   return (
     <nav ref={ref} {...props} data-slot="table-of-contents" className={cn('not-prose', className)} aria-label={ariaLabel}>
-      {label && <p className="docs-toc-label">{label}</p>}
+      {label && <p className="docs-toc-label type-group">{label}</p>}
       <ul className="docs-toc-list">
         {visible.map((entry) => (
           <li
@@ -88,7 +88,7 @@ export const TableOfContents = forwardRef<HTMLElement, TableOfContentsProps>(fun
             <a
               href={`#${entry.id}`}
               onClick={(event) => onClick(event, entry.id)}
-              className="docs-toc-link"
+              className={cn('docs-toc-link type-note', active === entry.id && 'type-strong')}
               data-active={active === entry.id ? 'true' : undefined}
               {...(active === entry.id ? { 'aria-current': 'location' as const } : {})}
             >

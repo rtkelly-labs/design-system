@@ -120,7 +120,7 @@ export function DocsHeader({
           </button>
         )}
 
-        <DocsLink href={titleHref} className="docs-header-brand">
+        <DocsLink href={titleHref} className="docs-header-brand type-heading-4">
           {Icon && <Icon className="docs-header-brand-icon" />}
           <span>{title}</span>
         </DocsLink>
@@ -132,7 +132,7 @@ export function DocsHeader({
             <DocsLink
               key={item.href}
               href={item.href}
-              className="docs-header-nav-link"
+              className="docs-header-nav-link type-label"
               {...(item.active ? { 'aria-current': 'page' as const } : {})}
             >
               {item.label}
@@ -148,13 +148,13 @@ export function DocsHeader({
           <button
             type="button"
             onClick={onSearch}
-            className="docs-header-search"
+            className="docs-header-search type-label"
             aria-label="Search documentation"
           >
             <SearchIcon size="sm" />
             <span className="docs-header-search-label">Search</span>
             {searchShortcut && (
-              <kbd className="docs-header-kbd">{searchShortcut}</kbd>
+              <kbd className="docs-header-kbd type-note">{searchShortcut}</kbd>
             )}
           </button>
         )}

@@ -101,7 +101,7 @@ export function AnchorHeading({
           onClick={onCopyLink}
           // `!`, because `prose.css` is unlayered and beats a plain utility.
           className={cn(
-            'docs-anchor-link motion-reduce:duration-0! motion-reduce:transform-none!',
+            'docs-anchor-link type-code type-strong motion-reduce:duration-0! motion-reduce:transform-none!',
             // The scroll can take the heading from under the pointer, and the link shows on hover.
             (copied || failed) && 'opacity-100!',
           )}

@@ -30,10 +30,10 @@ export function DocPager({ prev, next, className = '' }: DocPagerProps) {
     <nav data-slot="doc-pager" className={cn('not-prose docs-pager print:hidden', className)} aria-label="Page navigation">
       {prev ? (
         <DocsLink href={prev.href} className="docs-pager-link" rel="prev">
-          <span className="docs-pager-dir">
+          <span className="docs-pager-dir type-label">
             <ArrowLeftIcon /> Previous
           </span>
-          <span className="docs-pager-label">{prev.label}</span>
+          <span className="docs-pager-label wrap-anywhere type-heading-4">{prev.label}</span>
         </DocsLink>
       ) : (
         <span aria-hidden="true" />
@@ -41,10 +41,10 @@ export function DocPager({ prev, next, className = '' }: DocPagerProps) {
 
       {next ? (
         <DocsLink href={next.href} className="docs-pager-link docs-pager-next" rel="next">
-          <span className="docs-pager-dir">
+          <span className="docs-pager-dir type-label">
             Next <ArrowRightIcon />
           </span>
-          <span className="docs-pager-label">{next.label}</span>
+          <span className="docs-pager-label wrap-anywhere type-heading-4">{next.label}</span>
         </DocsLink>
       ) : (
         <span aria-hidden="true" />

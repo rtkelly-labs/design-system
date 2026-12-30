@@ -56,7 +56,7 @@ export function DocsSidebar({
 
   return (
     <nav data-slot="docs-sidebar" className={cn('not-prose print:hidden', className)} aria-label="Documentation">
-      {label && <p className="docs-sidebar-label">{label}</p>}
+      {label && <p className="docs-sidebar-label type-group">{label}</p>}
       <NodeList
         nodes={nav}
         currentPath={currentPath}
@@ -128,7 +128,7 @@ function NodeItem({
         {node.href ? (
           <DocsLink
             href={node.href}
-            className="docs-sidebar-link"
+            className={cn('docs-sidebar-link wrap-anywhere type-note', isActive && 'type-strong')}
             data-active={isActive ? 'true' : undefined}
             onClick={onNavigate}
             {...(isActive ? { 'aria-current': 'page' as const } : {})}
@@ -136,7 +136,7 @@ function NodeItem({
             {node.label}
           </DocsLink>
         ) : (
-          <span className="docs-sidebar-link docs-sidebar-link-static">{node.label}</span>
+          <span className="docs-sidebar-link docs-sidebar-link-static wrap-anywhere type-note">{node.label}</span>
         )}
       </li>
     );
@@ -165,7 +165,7 @@ function NodeItem({
         {node.href ? (
           <DocsLink
             href={node.href}
-            className="docs-sidebar-link docs-sidebar-group-label"
+            className="docs-sidebar-link docs-sidebar-group-label wrap-anywhere type-note type-strong"
             data-active={isActive ? 'true' : undefined}
             onClick={onNavigate}
             {...(isActive ? { 'aria-current': 'page' as const } : {})}
@@ -175,7 +175,7 @@ function NodeItem({
         ) : (
           <button
             type="button"
-            className="docs-sidebar-link docs-sidebar-group-label"
+            className="docs-sidebar-link docs-sidebar-group-label wrap-anywhere type-note type-strong"
             onClick={() => onToggle(path, !expanded)}
             aria-expanded={expanded}
           >
