@@ -1,0 +1,13 @@
+{
+  "pr": "682",
+  "head": "0e467aab68ab06be3cedee4e25486c9a0010dfd6",
+  "base": "dd45d7effeaabeb025b4288b0e5f542c5bcb6430",
+  "baseRef": "claude/desktop-messages",
+  "status": "rendered",
+  "total": 335,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
