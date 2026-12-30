@@ -290,6 +290,7 @@ run-tree-who	RunTree
 saas-landing-page	SaasLandingPage
 section-container	SectionContainer
 segmented-control	SegmentedControl
+segmented-control-choices	SegmentedControl
 select-icon	Select
 select-trigger	Select
 select-value	Select

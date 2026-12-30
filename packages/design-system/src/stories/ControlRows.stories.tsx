@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge } from '../components/Badge';
@@ -9,6 +10,7 @@ import { FilterBar } from '../components/FilterBar';
 import { Input } from '../components/Input';
 import { NerdIcon } from '../components/NerdIcon';
 import { Pagination } from '../components/Pagination';
+import { SegmentedControl } from '../components/SegmentedControl';
 import { Select } from '../components/Select';
 import { Switch } from '../components/Switch';
 import { Tabs, TabsList, TabsPanel, TabsTab } from '../components/Tabs';
@@ -54,6 +56,7 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
+const VIEWS = [{ value: 'list', label: 'List' }, { value: 'board', label: 'Board' }];
 const NOW = Date.UTC(2026, 9, 22, 14, 0);
 
 /** The icon-button square that matches each labelled step. */
@@ -400,6 +403,11 @@ function measured(
 /** A field label's type, larger than the system sets it. */
 const LARGE_LABELS = { '--ds-role-label-size': '1.25rem' } as CSSProperties;
 
+function ViewSwitch() {
+  const [view, setView] = useState('list');
+  return <SegmentedControl label="View" hideLabel choices={VIEWS} value={view} onValueChange={setView} />;
+}
+
 /** A caption above a measured container, saying what it is. */
 function Caption({ children }: { children: ReactNode }) {
   return <p className="m-0 text-xs text-content-muted">{children}</p>;
@@ -430,6 +438,7 @@ export const Composition: Story = {
             <TimeRangeProvider now={NOW}>
               <TimeRangePicker />
             </TimeRangeProvider>
+            <ViewSwitch />
             <Button variant="primary">Add</Button>
             <Button square aria-label="Settings">
               <NerdIcon name="settings" />
