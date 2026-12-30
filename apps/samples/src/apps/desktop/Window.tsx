@@ -8,8 +8,9 @@ import { useDrag } from './useDrag';
 import { WindowItems } from './WindowItems';
 import type { WindowItemsProps } from './WindowItems';
 import { MIN_HEIGHT, MIN_WIDTH, REACH, keepReachable, snapAt } from './windows';
-import type { DesktopWindow, Rect, Snap, WindowAction } from './windows';
+import type { DesktopWindow, Rect, Snap } from './windows';
 import { tileStyle } from './workspaces';
+import type { WindowAction } from './workspaces';
 
 const STEP = 24;
 

@@ -14,7 +14,7 @@ export interface FieldActionProps extends HTMLAttributes<HTMLDivElement> {
  *
  * ```tsx
  * <Inline align="field">
- *   <Input label="Title" />
+ *   <div className="min-w-0 flex-1"><Input label="Title" /></div>
  *   <FieldAction>
  *     <Button variant="primary">Add</Button>
  *   </FieldAction>

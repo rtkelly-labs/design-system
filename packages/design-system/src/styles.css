@@ -112,6 +112,13 @@
  * `LOOPS` in `src/theme/media.ts`, and reach this sheet through the import
  * above. */
 
+/* Says this sheet reached the page. A build without Tailwind can leave the
+ * imports above unresolved, so no token arrives to say it, and
+ * `components/stylesheetCheck.ts` reads this to report that. */
+:root {
+  --ds-stylesheet: loaded;
+}
+
 body, html {
   font-family: var(--ds-font-body);
   background-color: var(--ds-surface-base);

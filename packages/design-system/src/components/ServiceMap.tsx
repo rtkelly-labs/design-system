@@ -32,7 +32,8 @@ const DIM = 0.25;
 
 const serviceMap = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col gap-3 type-data text-content-primary lg:flex-row lg:items-start',
+    root: '@container min-w-0 max-w-full [contain-intrinsic-inline-size:48rem] type-data text-content-primary',
+    layout: 'flex min-w-0 flex-col gap-3 @3xl:flex-row @3xl:items-start',
     canvas: 'block h-auto w-full min-w-0 flex-1 overflow-visible',
     node: 'cursor-pointer',
     name: 'fill-content-primary type-label',
@@ -40,7 +41,7 @@ const serviceMap = recipe({
     stats: 'fill-content-secondary type-note tabular-nums',
     latency: 'fill-content-muted type-note tabular-nums',
     label: 'fill-content-secondary type-note tabular-nums',
-    details: 'flex w-full shrink-0 flex-col gap-3 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised p-3 lg:w-72',
+    details: 'flex w-full shrink-0 flex-col gap-3 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised p-3 @3xl:w-72',
     heading: 'flex items-baseline justify-between gap-2 type-strong',
     stat: 'grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 type-note',
     term: 'text-content-muted',
@@ -290,176 +291,178 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
   return (
     <div ref={ref} data-slot="service-map" {...props} className={styles.root({ className })}>
       <p id={summaryId} className="sr-only">{summary}</p>
-      <svg
-        data-slot="service-map-canvas"
-        role="group"
-        aria-label={title}
-        aria-describedby={summaryId}
-        viewBox={`0 0 ${viewWidth} ${viewHeight}`}
-        width="100%"
-        height={height}
-        preserveAspectRatio="xMidYMid meet"
-        className={styles.canvas()}
-      >
-        <defs>
-          <marker id={`${uid}-arrow`} viewBox="0 0 10 10" refX={9} refY={5} markerWidth={9} markerHeight={9} markerUnits="userSpaceOnUse" orient="auto">
-            <path d="M 0 0 L 10 5 L 0 10 z" className="fill-edge-default" />
-          </marker>
-          <marker id={`${uid}-arrow-danger`} viewBox="0 0 10 10" refX={9} refY={5} markerWidth={9} markerHeight={9} markerUnits="userSpaceOnUse" orient="auto">
-            <path d="M 0 0 L 10 5 L 0 10 z" className="fill-intent-danger" />
-          </marker>
-          <marker id={`${uid}-arrow-active`} viewBox="0 0 10 10" refX={9} refY={5} markerWidth={9} markerHeight={9} markerUnits="userSpaceOnUse" orient="auto">
-            <path d="M 0 0 L 10 5 L 0 10 z" className="fill-accent-primary" />
-          </marker>
-        </defs>
-        <g transform={`translate(${PAD} ${PAD})`}>
-          <g data-part="edges">
-            {layout.edges.map((placed) => {
-              const key = `${placed.from}\u0000${placed.to}`;
-              const edge = edgeByKey.get(key);
-              if (!edge) return null;
-              const failing = edge.errors > 0;
-              const touchesSelected = selectedId !== null && (placed.from === selectedId || placed.to === selectedId);
-              const active = touchesSelected && !failing;
-              const d = serviceEdgePath(placed);
-              return (
-                <g
-                  key={key}
-                  data-slot="service-map-edge"
-                  data-from={placed.from}
-                  data-to={placed.to}
-                  data-error={failing || undefined}
-                  opacity={selectedId !== null && !touchesSelected ? DIM : undefined}
-                  onMouseEnter={() => setHoveredEdge(key)}
-                  onMouseLeave={() => setHoveredEdge((current) => (current === key ? null : current))}
-                >
-                  <path d={d} fill="none" className="stroke-transparent" strokeWidth={12} />
-                  <path
-                    d={d}
-                    fill="none"
-                    strokeWidth={edgeWeight(edge.calls)}
-                    markerEnd={`url(#${uid}-arrow${failing ? '-danger' : active ? '-active' : ''})`}
-                    className={failing ? 'stroke-intent-danger' : active ? 'stroke-accent-primary' : 'stroke-edge-default'}
-                  />
-                </g>
-              );
-            })}
+      <div className={styles.layout()}>
+        <svg
+          data-slot="service-map-canvas"
+          role="group"
+          aria-label={title}
+          aria-describedby={summaryId}
+          viewBox={`0 0 ${viewWidth} ${viewHeight}`}
+          width="100%"
+          height={height}
+          preserveAspectRatio="xMidYMid meet"
+          className={styles.canvas()}
+        >
+          <defs>
+            <marker id={`${uid}-arrow`} viewBox="0 0 10 10" refX={9} refY={5} markerWidth={9} markerHeight={9} markerUnits="userSpaceOnUse" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" className="fill-edge-default" />
+            </marker>
+            <marker id={`${uid}-arrow-danger`} viewBox="0 0 10 10" refX={9} refY={5} markerWidth={9} markerHeight={9} markerUnits="userSpaceOnUse" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" className="fill-intent-danger" />
+            </marker>
+            <marker id={`${uid}-arrow-active`} viewBox="0 0 10 10" refX={9} refY={5} markerWidth={9} markerHeight={9} markerUnits="userSpaceOnUse" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" className="fill-accent-primary" />
+            </marker>
+          </defs>
+          <g transform={`translate(${PAD} ${PAD})`}>
+            <g data-part="edges">
+              {layout.edges.map((placed) => {
+                const key = `${placed.from}\u0000${placed.to}`;
+                const edge = edgeByKey.get(key);
+                if (!edge) return null;
+                const failing = edge.errors > 0;
+                const touchesSelected = selectedId !== null && (placed.from === selectedId || placed.to === selectedId);
+                const active = touchesSelected && !failing;
+                const d = serviceEdgePath(placed);
+                return (
+                  <g
+                    key={key}
+                    data-slot="service-map-edge"
+                    data-from={placed.from}
+                    data-to={placed.to}
+                    data-error={failing || undefined}
+                    opacity={selectedId !== null && !touchesSelected ? DIM : undefined}
+                    onMouseEnter={() => setHoveredEdge(key)}
+                    onMouseLeave={() => setHoveredEdge((current) => (current === key ? null : current))}
+                  >
+                    <path d={d} fill="none" className="stroke-transparent" strokeWidth={12} />
+                    <path
+                      d={d}
+                      fill="none"
+                      strokeWidth={edgeWeight(edge.calls)}
+                      markerEnd={`url(#${uid}-arrow${failing ? '-danger' : active ? '-active' : ''})`}
+                      className={failing ? 'stroke-intent-danger' : active ? 'stroke-accent-primary' : 'stroke-edge-default'}
+                    />
+                  </g>
+                );
+              })}
+            </g>
+            <g data-part="nodes">
+              {layout.nodes.map((placed) => {
+                const node = nodeById.get(placed.id)!;
+                const kind = node.kind ?? 'service';
+                const flaggedNode = over(node);
+                const isSelected = placed.id === selectedId;
+                const dimmed = neighbourhood !== null && !neighbourhood.has(placed.id);
+                const inbound = inboundOf(placed.id).length;
+                const outbound = outboundOf(placed.id).length;
+                const roving = itemProps(placed.id);
+                return (
+                  <g
+                    key={placed.id}
+                    {...roving}
+                    tabIndex={placed.id === tabStop ? 0 : -1}
+                    data-slot="service-map-node"
+                    data-service={placed.id}
+                    data-kind={kind}
+                    data-over-threshold={flaggedNode || undefined}
+                    data-selected={isSelected || undefined}
+                    role="button"
+                    aria-pressed={isSelected}
+                    aria-label={describeNode(node, inbound, outbound, flaggedNode)}
+                    transform={`translate(${placed.x} ${placed.y})`}
+                    opacity={dimmed ? DIM : undefined}
+                    className={styles.node()}
+                    onFocus={(event) => { roving.onFocus(event); setFocusedId(placed.id); }}
+                    onBlur={(event) => { roving.onBlur(event); setFocusedId((current) => (current === placed.id ? null : current)); }}
+                    onClick={() => setSelectedId(placed.id)}
+                    onKeyDown={(event) => onKeyDown(event, placed)}
+                  >
+                    {/* The tooltip. SVG never draws a title; hidden says so to what reads the box's text. */}
+                    <title className="hidden">{placed.id}</title>
+                    {focusedId === placed.id ? (
+                      <rect data-part="focus-ring" x={-5} y={-5} width={NODE_WIDTH + 10} height={NODE_HEIGHT + 10} rx={6} fill="none" strokeWidth={2} className="stroke-accent-primary" />
+                    ) : null}
+                    <rect
+                      width={NODE_WIDTH}
+                      height={NODE_HEIGHT}
+                      rx={4}
+                      strokeWidth={isSelected ? 3 : 2}
+                      className={cn('fill-surface-raised', isSelected ? 'stroke-accent-primary' : flaggedNode ? 'stroke-intent-danger' : 'stroke-edge-strong')}
+                    />
+                    <text x={10} y={22} className={styles.name()}>{truncate(placed.id, nameChars)}</text>{' '}
+                    <text x={NODE_WIDTH - 10} y={21} textAnchor="end" className={styles.kind()}>{KIND_LABEL[kind]}</text>{' '}
+                    <text x={10} y={42} className={styles.stats()}>
+                      {plural(node.requests, 'req', 'req')} · <tspan className={flaggedNode ? 'fill-intent-danger' : undefined}>{formatServiceErrorRate(node.errors, node.requests)} err</tspan>
+                    </text>{' '}
+                    <text x={10} y={60} className={styles.latency()}>
+                      avg {formatTraceDuration(node.avgDuration)}{node.p95Duration !== undefined ? ` · p95 ${formatTraceDuration(node.p95Duration)}` : ''}
+                    </text>
+                    {flaggedNode ? (
+                      <g data-part="danger-badge" transform={`translate(${NODE_WIDTH} 0)`}>
+                        <circle r={9} className="fill-intent-danger" />
+                        <text y={4} textAnchor="middle" className="fill-content-inverse type-label">!</text>
+                      </g>
+                    ) : null}
+                  </g>
+                );
+              })}
+            </g>
+            <g data-part="edge-labels" aria-hidden="true">
+              {layout.edges.map((placed) => {
+                const key = `${placed.from}\u0000${placed.to}`;
+                const edge = edgeByKey.get(key);
+                if (!edge) return null;
+                const touches = (id: string | null) => id !== null && (placed.from === id || placed.to === id);
+                const shown = edgeLabels === 'always'
+                  || (edgeLabels === 'auto' && fitting.has(key))
+                  || hoveredEdge === key
+                  || touches(focusedId)
+                  || touches(selectedId);
+                if (!shown) return null;
+                const text = edgeLabel(edge);
+                const mid = serviceEdgeMidpoint(placed);
+                const width = text.length * LABEL_CHAR + 8;
+                return (
+                  <g key={key} data-slot="service-map-edge-label" transform={`translate(${mid.x} ${mid.y})`} opacity={selectedId !== null && !touches(selectedId) ? DIM : undefined}>
+                    <rect x={-width / 2} y={-LABEL_HEIGHT / 2} width={width} height={LABEL_HEIGHT} rx={2} className="fill-surface-base" />
+                    <text y={4.5} textAnchor="middle" className={cn(styles.label(), edge.errors > 0 && 'fill-intent-danger')}>{text}</text>
+                  </g>
+                );
+              })}
+            </g>
           </g>
-          <g data-part="nodes">
-            {layout.nodes.map((placed) => {
-              const node = nodeById.get(placed.id)!;
-              const kind = node.kind ?? 'service';
-              const flaggedNode = over(node);
-              const isSelected = placed.id === selectedId;
-              const dimmed = neighbourhood !== null && !neighbourhood.has(placed.id);
-              const inbound = inboundOf(placed.id).length;
-              const outbound = outboundOf(placed.id).length;
-              const roving = itemProps(placed.id);
-              return (
-                <g
-                  key={placed.id}
-                  {...roving}
-                  tabIndex={placed.id === tabStop ? 0 : -1}
-                  data-slot="service-map-node"
-                  data-service={placed.id}
-                  data-kind={kind}
-                  data-over-threshold={flaggedNode || undefined}
-                  data-selected={isSelected || undefined}
-                  role="button"
-                  aria-pressed={isSelected}
-                  aria-label={describeNode(node, inbound, outbound, flaggedNode)}
-                  transform={`translate(${placed.x} ${placed.y})`}
-                  opacity={dimmed ? DIM : undefined}
-                  className={styles.node()}
-                  onFocus={(event) => { roving.onFocus(event); setFocusedId(placed.id); }}
-                  onBlur={(event) => { roving.onBlur(event); setFocusedId((current) => (current === placed.id ? null : current)); }}
-                  onClick={() => setSelectedId(placed.id)}
-                  onKeyDown={(event) => onKeyDown(event, placed)}
-                >
-                  {/* The tooltip. SVG never draws a title; hidden says so to what reads the box's text. */}
-                  <title className="hidden">{placed.id}</title>
-                  {focusedId === placed.id ? (
-                    <rect data-part="focus-ring" x={-5} y={-5} width={NODE_WIDTH + 10} height={NODE_HEIGHT + 10} rx={6} fill="none" strokeWidth={2} className="stroke-accent-primary" />
-                  ) : null}
-                  <rect
-                    width={NODE_WIDTH}
-                    height={NODE_HEIGHT}
-                    rx={4}
-                    strokeWidth={isSelected ? 3 : 2}
-                    className={cn('fill-surface-raised', isSelected ? 'stroke-accent-primary' : flaggedNode ? 'stroke-intent-danger' : 'stroke-edge-strong')}
-                  />
-                  <text x={10} y={22} className={styles.name()}>{truncate(placed.id, nameChars)}</text>{' '}
-                  <text x={NODE_WIDTH - 10} y={21} textAnchor="end" className={styles.kind()}>{KIND_LABEL[kind]}</text>{' '}
-                  <text x={10} y={42} className={styles.stats()}>
-                    {plural(node.requests, 'req', 'req')} · <tspan className={flaggedNode ? 'fill-intent-danger' : undefined}>{formatServiceErrorRate(node.errors, node.requests)} err</tspan>
-                  </text>{' '}
-                  <text x={10} y={60} className={styles.latency()}>
-                    avg {formatTraceDuration(node.avgDuration)}{node.p95Duration !== undefined ? ` · p95 ${formatTraceDuration(node.p95Duration)}` : ''}
-                  </text>
-                  {flaggedNode ? (
-                    <g data-part="danger-badge" transform={`translate(${NODE_WIDTH} 0)`}>
-                      <circle r={9} className="fill-intent-danger" />
-                      <text y={4} textAnchor="middle" className="fill-content-inverse type-label">!</text>
-                    </g>
-                  ) : null}
-                </g>
-              );
-            })}
-          </g>
-          <g data-part="edge-labels" aria-hidden="true">
-            {layout.edges.map((placed) => {
-              const key = `${placed.from}\u0000${placed.to}`;
-              const edge = edgeByKey.get(key);
-              if (!edge) return null;
-              const touches = (id: string | null) => id !== null && (placed.from === id || placed.to === id);
-              const shown = edgeLabels === 'always'
-                || (edgeLabels === 'auto' && fitting.has(key))
-                || hoveredEdge === key
-                || touches(focusedId)
-                || touches(selectedId);
-              if (!shown) return null;
-              const text = edgeLabel(edge);
-              const mid = serviceEdgeMidpoint(placed);
-              const width = text.length * LABEL_CHAR + 8;
-              return (
-                <g key={key} data-slot="service-map-edge-label" transform={`translate(${mid.x} ${mid.y})`} opacity={selectedId !== null && !touches(selectedId) ? DIM : undefined}>
-                  <rect x={-width / 2} y={-LABEL_HEIGHT / 2} width={width} height={LABEL_HEIGHT} rx={2} className="fill-surface-base" />
-                  <text y={4.5} textAnchor="middle" className={cn(styles.label(), edge.errors > 0 && 'fill-intent-danger')}>{text}</text>
-                </g>
-              );
-            })}
-          </g>
-        </g>
-      </svg>
-      {selected ? (
-        <section data-slot="service-map-details" aria-label={`${selected.id} details`} className={styles.details()}>
-          <div className={styles.heading()}>
-            <span className="truncate">{selected.id}</span>
-            <span className="shrink-0 type-note text-content-muted">{KIND_WORD[selected.kind ?? 'service']}</span>
-          </div>
-          <dl className={styles.stat()}>
-            <dt className={styles.term()}>Requests</dt>
-            <dd className={styles.value()}>{formatServiceCount(selected.requests)}</dd>
-            <dt className={styles.term()}>Errors</dt>
-            <dd className={styles.value({ danger: selected.errors > 0 })}>{formatServiceCount(selected.errors)}</dd>
-            <dt className={styles.term()}>Error rate</dt>
-            <dd className={styles.value({ danger: over(selected) })}>{formatServiceErrorRate(selected.errors, selected.requests)}</dd>
-            <dt className={styles.term()}>Avg latency</dt>
-            <dd className={styles.value()}>{formatTraceDuration(selected.avgDuration)}</dd>
-            <dt className={styles.term()}>p95 latency</dt>
-            <dd className={styles.value()}>{selected.p95Duration !== undefined ? formatTraceDuration(selected.p95Duration) : '—'}</dd>
-          </dl>
-          <div className={styles.group()}>
-            <span className={styles.groupTitle()}>Inbound</span>
-            {inboundOf(selected.id).length ? <ul className="flex flex-col gap-1">{inboundOf(selected.id).map((edge) => edgeLink(edge, edge.from, '←'))}</ul> : <span className="text-content-muted">Nothing calls this service.</span>}
-          </div>
-          <div className={styles.group()}>
-            <span className={styles.groupTitle()}>Outbound</span>
-            {outboundOf(selected.id).length ? <ul className="flex flex-col gap-1">{outboundOf(selected.id).map((edge) => edgeLink(edge, edge.to, '→'))}</ul> : <span className="text-content-muted">Calls no other service.</span>}
-          </div>
-          <button type="button" className={styles.clear()} onClick={() => setSelectedId(null)}>Clear selection</button>
-        </section>
-      ) : null}
+        </svg>
+        {selected ? (
+          <section data-slot="service-map-details" aria-label={`${selected.id} details`} className={styles.details()}>
+            <div className={styles.heading()}>
+              <span className="truncate">{selected.id}</span>
+              <span className="shrink-0 type-note text-content-muted">{KIND_WORD[selected.kind ?? 'service']}</span>
+            </div>
+            <dl className={styles.stat()}>
+              <dt className={styles.term()}>Requests</dt>
+              <dd className={styles.value()}>{formatServiceCount(selected.requests)}</dd>
+              <dt className={styles.term()}>Errors</dt>
+              <dd className={styles.value({ danger: selected.errors > 0 })}>{formatServiceCount(selected.errors)}</dd>
+              <dt className={styles.term()}>Error rate</dt>
+              <dd className={styles.value({ danger: over(selected) })}>{formatServiceErrorRate(selected.errors, selected.requests)}</dd>
+              <dt className={styles.term()}>Avg latency</dt>
+              <dd className={styles.value()}>{formatTraceDuration(selected.avgDuration)}</dd>
+              <dt className={styles.term()}>p95 latency</dt>
+              <dd className={styles.value()}>{selected.p95Duration !== undefined ? formatTraceDuration(selected.p95Duration) : '—'}</dd>
+            </dl>
+            <div className={styles.group()}>
+              <span className={styles.groupTitle()}>Inbound</span>
+              {inboundOf(selected.id).length ? <ul className="flex flex-col gap-1">{inboundOf(selected.id).map((edge) => edgeLink(edge, edge.from, '←'))}</ul> : <span className="text-content-muted">Nothing calls this service.</span>}
+            </div>
+            <div className={styles.group()}>
+              <span className={styles.groupTitle()}>Outbound</span>
+              {outboundOf(selected.id).length ? <ul className="flex flex-col gap-1">{outboundOf(selected.id).map((edge) => edgeLink(edge, edge.to, '→'))}</ul> : <span className="text-content-muted">Calls no other service.</span>}
+            </div>
+            <button type="button" className={styles.clear()} onClick={() => setSelectedId(null)}>Clear selection</button>
+          </section>
+        ) : null}
+      </div>
     </div>
   );
 });

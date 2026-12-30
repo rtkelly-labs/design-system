@@ -77,6 +77,7 @@ export const GLOBAL_PATHS = [
 
 /** Files that reach no gated story, each with the reason. */
 export const INERT_PATHS = [
+  [new RegExp(`^${PKG}(type-tests/|vitest\\.types\\.config\\.mts$)`), 'type-level tests; the compiler reads them, no story imports them'],
   [new RegExp(`^${PKG}docs/`), 'prose'],
   [PREVIEW, "a component's preview; the site's catalogue is drawn from it, and no story imports it"],
   [UNIT_TEST, 'a unit test or its set-up; Vitest runs it, no story imports it'],

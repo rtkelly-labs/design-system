@@ -28,6 +28,7 @@ const EXEMPT = {
   'src/components/Table.tsx': 'No story page of its own; DataTable is made of it.',
   'src/components/ThemeProvider.tsx': 'A context provider. It draws nothing.',
   'src/components/backgroundMotion.tsx': 'Internal to GeneratedBackground.',
+  'src/components/calendar.tsx': 'Internal to the date fields.',
   'src/components/docs/DocsLinkProvider.tsx': 'A context provider. It draws nothing.',
   'src/components/docs/mdxComponents.tsx': 'A mapping object handed to MDXProvider, not a component.',
   'src/components/experiments/DesignSandbox.tsx': 'A bench for trying themes, not a component.',

@@ -88,7 +88,7 @@ const datasetById = (id: string): LabDataset => LAB_DATASETS.find((dataset) => d
 
 function Cell({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <figure className="flex min-w-0 flex-col gap-1 border border-edge-subtle bg-surface-raised p-2">
+    <figure className="flex min-w-0 flex-col gap-1 bg-surface-raised p-2">
       <figcaption className="font-mono text-xs text-content-secondary">{label}</figcaption>
       {children}
     </figure>

@@ -195,7 +195,9 @@ async function measureDependencies(esbuild, distFiles) {
   const { CONSUMER_BUILD } = await import('./import-cases.mjs');
   const { default: ts } = await import('typescript');
   const bySpecifier = new Map();
-  for (const file of distFiles.filter((f) => /\.m?js$/.test(f))) {
+  // A command (`dist/cli/`) runs in Node: no page loads it, and its `node:fs` cannot be bundled for one.
+  const shipped = distFiles.filter((f) => /\.m?js$/.test(f) && !f.startsWith(path.join(ROOT, 'dist', 'cli') + path.sep));
+  for (const file of shipped) {
     for (const [specifier, bindings] of bindingsFromSource(ts, readFileSync(file, 'utf8'), file)) {
       if (!bySpecifier.has(specifier)) bySpecifier.set(specifier, new Set());
       for (const binding of bindings) bySpecifier.get(specifier).add(binding);
