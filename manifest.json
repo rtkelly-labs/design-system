@@ -1,0 +1,1522 @@
+{
+  "pr": "814",
+  "head": "91bb3479a09f9b4ba795f7a935e7ce219f79612e",
+  "base": "421d6dbae408f4937593839a02d69913c0e5b1a4",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 431,
+  "baseStatus": "unavailable",
+  "changed": [],
+  "added": [],
+  "unavailable": [
+    {
+      "name": "account-flows-account-settings-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "account-flows-create-account-failed-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "account-flows-sign-in-rejected-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "admin-content-studio-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "admin-finance-console-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "appshell-default-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "appshell-footer-with-options-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "appshell-index-open-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "appshell-launcher-long-text-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "appshell-launcher-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "appshell-stepped-in-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "appshell-with-previews-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "card-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "commandpalette-default-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "dataview-explore-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "datepicker-open-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "docs-layout-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "drawer-from-the-left-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "errorsummary-account-settings-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "menu-at-the-viewport-edge-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "mobilenav-open-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "mobilenav-with-group-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "notfoundpage-in-site-chrome-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "pageheader-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "pagination-many-pages-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "popover-at-the-viewport-edge-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "recordlist-shape-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "saas-landing-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "saas-landing-product-launch-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "saas-landing-project-site-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "servererrorpage-standalone-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "siteheader-marketing-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "smallcharts-strip-rows-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "statuspage-unauthorized-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "swatchcompare-default-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "tablepagination-default-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "tokentable-default-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "tooltip-at-the-viewport-edge-mobile",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "a11ymenu-open",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "a11ysettings-changed",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "accordion-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "accordion-disabled-item",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "accordion-multiple",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "account-flows-account-settings",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "account-flows-account-settings-failed",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "account-flows-create-account",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "account-flows-create-account-failed",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "account-flows-reset-password",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "account-flows-reset-password-mismatch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "account-flows-reset-password-sent",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "account-flows-sign-in",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "account-flows-sign-in-rejected",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "activitygrid-blog",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "activitygrid-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "admin-content-studio",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "admin-finance-console",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "alertdialog-destructive",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "alertlist-mixed",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "anchorheading-levels",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "appshell-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "appshell-dock",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "appshell-dock-raised",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "appshell-footer-in-the-corner",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "appshell-footer-with-options",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "appshell-index-open",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "appshell-index-with-everything",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "appshell-launcher",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "appshell-launcher-current",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "appshell-launcher-long-text",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "appshell-more-below",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "appshell-panes",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "appshell-sections",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "appshell-stepped-in",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "appshell-with-context",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "avatar-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "badge-emphasis",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "badge-intent",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "barchart-negative",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "barchart-negative-horizontal",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "barchart-part-way",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "barchart-responsive",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "barchart-vertical",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "beforeafter-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "beforeafter-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "blog-post-foundational",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "blogpost-custom-author-card",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "blogpost-full-metadata",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "blogpost-guest-author",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "blogpost-with-avatar",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "breadcrumbs-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "bulletchart-primary-benchmark",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "button-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "button-disabled",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "button-hover",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "button-pending",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "button-pressed",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "button-variants",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "buttongroup-danger-beside-quiet",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "card-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "card-emphasis-budget",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "changebar-shared-scale",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "changebar-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "changecount-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "changecount-with-bar",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "changeindex-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "changeindex-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "changesummary-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "changesummary-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "charttooltip-primary",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "checkbox-all-states",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "code-inspector-circle",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "code-inspector-circular-use",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "code-inspector-hotspots",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "codeblock-with-title-and-language",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "codetabs-merged",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "codeview-excerpts",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "codeview-finding",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "codeview-range",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "colophoncard-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "colorfield-nearest-role",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "colorfield-with-an-error",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "combobox-all-states",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "combobox-chosen",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "combobox-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "combobox-fetched",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "combobox-grouped",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "combobox-open",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "combobox-several",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "combobox-several-open",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "combobox-with-error",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "commandpalette-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "commandpalette-empty",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "commandpalette-from-a-button",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "commandpalette-loading",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "commitgraph-branches",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "commitgraph-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "commitgraph-stack",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "comparisonpoint-earlier-record",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "comparisonpoint-merge-base",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "comparisonpoint-not-compared",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "comparisonpoint-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "comparisonpoint-target",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "contextmenu-nested-areas",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "contextmenu-on-a-row",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "control-rows-composites",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "control-rows-composition",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "control-rows-in-context",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "control-rows-pagination",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "control-rows-sample-rows",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "control-rows-scale",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "ctasection-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "datatable-paginated",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "datatable-selectable",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "datatable-sorted-with-caption",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "datatable-virtualized",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "dataview-explore",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "dataview-loud",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "dataview-pager-charts",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "dataview-pager-counts",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "dataview-quiet",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "datepicker-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "datepicker-limited",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "datepicker-open",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "datepicker-with-a-time",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "datepicker-with-a-time-open",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "datepicker-with-error",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "daterangepicker-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "daterangepicker-disabled",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "daterangepicker-open",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "daterangepicker-with-error",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "decision-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "decision-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "deltavalue-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "deltavalue-states",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "dependencycircle-files",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "dependencycircle-selected",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "dependencylayers-broken",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "dependencylayers-next-layer-only",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "dependencylink-each-other",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "dependencylink-not-confirmed",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "dependencyneighbours-file",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "dependencyneighbours-one-side",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "dependencyneighbours-systems",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "diffview-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "diffview-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "divider-between-sections",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "docpager-both",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "docsheader-with-search",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "docslayout-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "docssidebar-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "drawer-from-the-right",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "drawingsheet-change-review",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "drawingsheet-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "emptystate-first-run",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "errorsummary-account-settings",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "experimentsview-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "featuregrid-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "field-action-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "fieldset-all-states",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "figurecompositions-editorial",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "figurecompositions-incident",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "figureframe-editorial",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "figureframe-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "filechangetree-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "filechangetree-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "filedrop-with-an-error",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "filedrop-with-staged-files",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "filestrips-findings",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "filestrips-uses",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "filterbar-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "flowdiagram-optimistic",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "flowdiagram-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "freshnessindicator-fresh",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "ganttchart-editorial",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "ganttchart-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "gauge-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "generatedbackground-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "generatedbackground-isometric",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "hero-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "icons-all",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "idchip-in-table",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "incidenttimeline-resolved",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "indexedsection-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "indexedsection-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "inline-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "inlineaction-in-table",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "input-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "input-keyboard-focus",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "keyeddiff-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "keyeddiff-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "latencyheatmap-bimodal",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "latencyhistogram-checkout",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "logviewer-tail",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "menu-actions",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "metadatagrid-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "metricstrip-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "metricstrip-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "modal-with-footer",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "noteblock-all-types",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "notfoundpage-in-site-chrome",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "observabilityconsole-checkout-incident",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "pageheader-with-children",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "pagetitle-with-subtitle",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "pagination-as-links-many-pages",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "pagination-middle-page",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "pipeline-compact",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "pipeline-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "pipeline-detail",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "pipeline-detail-horizontal",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "pipeline-fork",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "pipeline-horizontal",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "pipeline-horizontal-compact",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "pipeline-narrow",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "pipeline-nested",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "pipeline-skipped",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "popover-open",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "portal-full",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "pricinggrid-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "progress-accents",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "prose-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "provenancestrip-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "provenancestrip-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "pull-request-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "pull-request-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "radiogroup-all-states",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "recordlist-content",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "recordlist-shape",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "referencelist-folded",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "referencelist-uses",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "reportdocument-quality-gate",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "resourcestate-stale",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "review-report-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "review-report-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "runtree-waiting",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "saas-landing-midnight",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "saas-landing-product-launch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "saas-landing-project-site",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "saas-landing-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "scatterchart-hotspots",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "scatterchart-requests",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "sectioncontainer-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "segmentedcontrol-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "select-all-states",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "select-open-midnight",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "select-open-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "semantic-tokens-roles",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "servererrorpage-standalone",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "servicemap-checkout",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "severitybadge-log-levels",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "sitefooter-columns",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "siteheader-blog",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "siteheader-marketing",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "siteheader-portfolio",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "siteheader-project-site",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "siteheader-sticky-tabs",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "sitenav-with-children",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "skeleton-loading-card",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "slide-with-subtitle",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "slidedeck-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "slider-all-states",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "slider-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "slider-range",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "slider-with-error",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "smallcharts-column-summaries",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "smallcharts-distributions",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "smallcharts-ranked",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "smallcharts-share-bars",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "smallcharts-strip-rows",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "smallcharts-together",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "socialicon-brand-marks",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "sparkline-primary-trend",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "spinner-sizes",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "splitpane-horizontal",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "splitpane-stacked",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "splitpane-vertical",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "stack-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "statcard-system-health",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "statusmark-all-vocabularies",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "statusmark-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "statuspage-maintenance",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "statuspage-offline",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "statuspage-unauthorized",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "steps-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "steps-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "swatch-group",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "swatchcompare-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "swatchcompare-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "switch-all-states",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "symbolcard-class",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "symbolcard-long-signature",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "symbolpopover-in-code",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "tableofcontents-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "tablepagination-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "tablepagination-how-many",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "tabs-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "tabs-editor",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "tag-row",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "telemetrygauge-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "termgrid-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "termgrid-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "terminal-output-ansi",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "terminal-output-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "terminal-output-failure",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "terminal-output-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "terminal-running",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "terminal-session",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "theme-ladder-all-levels",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "tickertape-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "timeline-shipped",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "timeline-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "timerangepicker-last-hour",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "timeserieschart-latency",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "tldr-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "toast-all-intents",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "tokentable-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "tokentable-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "toolbar-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "toolcall-group",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "tooltip-on-an-icon-button",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "traceviewer-agent-run",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "traceviewer-checkout",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "tracewaterfall-checkout",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "trackcard-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "treediagram-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "treediagram-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "treeview-checkable",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "treeview-closed",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "treeview-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "treeview-fetched",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "treeview-loading-and-failed",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "treeview-with-details",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "type-roles-in-use",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "uptimestrip-default",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "uptimestrip-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "verdictband-all-outcomes",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "verdictband-sketch",
+      "reason": "the merge base did not install or build"
+    },
+    {
+      "name": "workingline-states",
+      "reason": "the merge base did not install or build"
+    }
+  ],
+  "failures": []
+}
