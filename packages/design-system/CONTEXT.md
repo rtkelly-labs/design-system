@@ -83,8 +83,8 @@ The optional `FigureFrame` wrapper. It provides one border, caption, and figure 
 more documentation visuals. Renderers do not create the frame.
 
 **ASCII rendering**:
-A visual representation built from character cells. A documentation figure can use ASCII rendering
-without requiring `Ascii` in its name; the data meaning determines the public name.
+A visual representation built from character cells. It never puts `Ascii` in a component's name; the
+data meaning determines the public name.
 
 **Documentation block**:
 A semantic prose or command block such as `Steps` or `TerminalOutput`. It can appear inside a

@@ -9,8 +9,8 @@ import type { ReactNode } from 'react';
 import * as React from 'react';
 import {
   childItems,
-  defineAsciiItem,
-  AsciiFrameBody,
+  defineFigureItem,
+  FigureBody,
   itemText,
   listItems,
   numberOf,
@@ -45,7 +45,7 @@ export interface BeforeAfterProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /** MDX-only slope item, for example `<Slope from={8200} to={12400}>docs</Slope>`. */
-export const Slope = defineAsciiItem<SlopeItem>('Slope');
+export const Slope = defineFigureItem<SlopeItem>('Slope');
 
 type SlopeRow = { label: string; from: number; to: number; fromDisplay: string; toDisplay: string };
 
@@ -78,7 +78,7 @@ export const BeforeAfter = React.forwardRef<HTMLDivElement, BeforeAfterProps>(fu
   }));
 
   return (
-      <AsciiFrameBody data-slot="before-after" ref={ref} {...rest} className={cn('flex flex-col gap-3', className)}>
+      <FigureBody data-slot="before-after" ref={ref} {...rest} className={cn('flex flex-col gap-3', className)}>
         <div className="grid grid-cols-[minmax(0,1fr)_6.5rem_2rem_6.5rem] items-end gap-x-3">
           <span />
           <span className="text-right text-content-muted">{fromLabel}</span>
@@ -101,6 +101,6 @@ export const BeforeAfter = React.forwardRef<HTMLDivElement, BeforeAfterProps>(fu
           })}
         </ul>
         <span className="sr-only">{items.length === 0 ? 'Empty comparison.' : `${items.length} before and after comparison${items.length === 1 ? '' : 's'}.`}</span>
-      </AsciiFrameBody>
+      </FigureBody>
   );
 });
