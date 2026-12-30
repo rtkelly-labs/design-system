@@ -7,7 +7,7 @@ const meta: Meta<typeof TypeSpecimen> = {
   title: 'Foundations/Type Roles',
   component: TypeSpecimen,
   tags: ['autodocs', 'stable'],
-  parameters: { docs: { description: { component: 'The nine type roles. A component asks for a role by what the text is, and the fonts, sizes and strengths behind it are settings that a level, a page or one container can swap.' } } },
+  parameters: { docs: { description: { component: 'Every type role, with headings in four levels. A component asks for a role by what the text is, and the fonts, sizes and strengths behind it are settings that a level, a page or one container can swap.' } } },
 };
 
 export default meta;
@@ -32,7 +32,7 @@ export const YourOwnSet: Story = {
   render: (args) => (
     <>
       <style>{`[data-type-set="reading"] {
-  --ds-role-title-case: none;
+  --ds-role-heading-1-case: none;
   --ds-role-body-size: 1.125rem;
   --ds-role-label-strength: var(--ds-ink-weight);
 }`}</style>
@@ -47,7 +47,7 @@ function Panel({ set }: { set: TypeSet }) {
       <figcaption className="type-label text-content-muted">{set === 'page' ? 'Page' : 'Dense'}</figcaption>
       <section className="flex flex-1 flex-col gap-4 border border-edge-default bg-surface-raised p-4">
       <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="m-0 type-heading">Payouts</h3>
+        <h3 className="m-0 type-heading-3">Payouts</h3>
         <span className="type-status text-intent-success">Settled</span>
       </header>
       <p className="m-0 type-body text-content-secondary">Each payout is retried twice before it is handed to a person.</p>

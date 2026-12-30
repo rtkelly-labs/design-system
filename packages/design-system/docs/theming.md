@@ -112,7 +112,7 @@ change ([ADR 0017](./adr/0017-type-is-asked-for-by-role.md)). Set these on the p
 | How strong "strong" is | `--ds-weight-bold` |
 | One role | `--ds-role-<role>-<field>` |
 
-The roles are `title`, `heading`, `body`, `label`, `note`, `data`, `stat`, `code`, `status` and `group`. The fields
+The roles are `heading-1` to `heading-4`, `body`, `label`, `note`, `data`, `stat`, `code`, `status` and `group`. The fields
 are `face`, `size`, `leading`, `strength`, `tracking`, `word`, `case` and `figures`. Change a label's
 size or leading on the whole row of fields, not on one field, or that field's control sits off the others' line.
 
@@ -121,7 +121,7 @@ A set of your own is one rule, under any name:
 ```css
 [data-type-set="reading"] {
   --ds-role-body-size: 1.125rem;
-  --ds-role-title-case: none;
+  --ds-role-heading-1-case: none;
 }
 ```
 

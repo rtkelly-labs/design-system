@@ -477,6 +477,11 @@ on that card, or a sunken well. It is not another mono label, and not a shadow o
 Section headings, card and dialog titles, buttons, tabs, links, table headers and the site's own name are
 not in the table, so they are as typed too: capitals destroy a name such as `media-transcoder`.
 
+**Headings have four levels, and the number is the size, not the tag.** `type-heading-1` titles the page,
+`type-heading-2` a section of it, `type-heading-3` a dialog, a panel or a large card, and
+`type-heading-4` a small card, a note or a tier. Pick the tag from the page's outline, and the level from
+where the heading sits.
+
 **A page says once what it is for.** `data-type-set="dense"` is a page you work in, set on the
 `IndexShell` round it; `page` is one you read, and the default. The group labels follow (`type-group`), so nobody decides
 label by label.
