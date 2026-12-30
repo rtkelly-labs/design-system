@@ -47,21 +47,23 @@ function summary(files: readonly StagedFile[]): string {
 }
 
 /**
- * When the file whose button was pressed goes, focus moves to the same button on the next row, or the
- * one before. Not before it goes: a file that is stopped can stay in the list, and a second press must
- * not land on another file.
+ * When the file whose button was pressed goes, focus moves to the same button on the next row that is
+ * still there, or the one before. Not before it goes: a file that is stopped can stay in the list, and
+ * a second press must not land on another file.
  */
 function usePassFocusOn() {
-  const leaving = useRef<{ row: Element | null; next: Element | null } | null>(null);
+  const leaving = useRef<{ row: Element | null; others: Element[] } | null>(null);
   useEffect(() => {
     const left = leaving.current;
     if (!left || left.row?.isConnected) return;
     leaving.current = null;
-    if (document.activeElement === document.body) left.next?.querySelector<HTMLElement>('[data-file-remove]')?.focus();
+    if (document.activeElement === document.body) left.others.find((row) => row.isConnected)?.querySelector<HTMLElement>('[data-file-remove]')?.focus();
   });
   return ({ currentTarget }: MouseEvent<HTMLElement>) => {
     const row = currentTarget.closest('li');
-    leaving.current = { row, next: row?.nextElementSibling ?? row?.previousElementSibling ?? null };
+    const rows = [...(row?.parentElement?.children ?? [])];
+    const at = rows.findIndex((other) => other === row);
+    leaving.current = { row, others: [...rows.slice(at + 1), ...rows.slice(0, at).reverse()] };
   };
 }
 
@@ -104,10 +106,10 @@ export const StagedFiles = forwardRef<HTMLDivElement, StagedFilesProps>(function
                 </span>
               </div>
               {state === 'sending' && <Progress label={`Sending ${name}`} hideLabel value={percent ?? null} />}
-              {(note || state === 'failed') && <span className={cn('type-note', state === 'failed' ? 'type-strong text-intent-danger' : 'text-content-muted')}>{note ?? 'It was not sent.'}</span>}
+              {(note || state === 'failed') && <span className={cn('type-note', state === 'failed' ? 'type-strong text-intent-danger' : 'text-content-muted')}>{note || 'It was not sent.'}</span>}
             </div>
             {state === 'failed' && onRetry && (
-              <Button type="button" size="xs" variant="secondary" aria-label={`Send ${name} again`} onClick={(event) => { stayOnRow(event); onRetry(id); }}><RefreshIcon />Retry</Button>
+              <Button type="button" size="xs" variant="secondary" aria-label={`Retry sending ${name}`} onClick={(event) => { stayOnRow(event); onRetry(id); }}><RefreshIcon />Retry</Button>
             )}
             {onRemove && (
               <Button
