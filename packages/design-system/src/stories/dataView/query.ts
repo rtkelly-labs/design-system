@@ -5,7 +5,7 @@
  * one table. Everything they recognise comes from the `Field`s they are given.
  */
 
-import { sayTime } from '../charts/measure';
+import { sayTime } from '../smallCharts/measure';
 
 export type Operator = 'is' | 'not' | 'has' | 'lacks' | 'gt' | 'gte' | 'lt' | 'lte' | 'in';
 

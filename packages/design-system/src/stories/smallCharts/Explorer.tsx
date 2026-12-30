@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { Button, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../src';
-import { FIELDS, RUNS, duration, money } from '../data-view/rows';
-import type { Run } from '../data-view/rows';
+import { Button, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../..';
+import { FIELDS, RUNS, duration, money } from '../dataView/rows';
+import type { Run } from '../dataView/rows';
 import { ColumnSummary } from './ColumnSummary';
 import type { Column } from './ColumnSummary';
 import { RankedBars } from './RankedBars';

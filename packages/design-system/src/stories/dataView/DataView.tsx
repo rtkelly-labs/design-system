@@ -3,11 +3,12 @@ import type { ReactNode } from 'react';
 import {
   ArrowDownIcon, ArrowUpIcon, Button, CheckIcon, Checkbox, FailedIcon, HandIcon, MinusIcon, PlayIcon, Popover, SegmentedControl, Select, SlidersIcon, SortIcon,
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, UndoIcon, useCopyToClipboard,
-} from '../../src';
-import type { TableDensity } from '../../src';
-import { cn } from '../../src/lib/recipe';
-import type { Weight } from '../../src/lib/theme';
-import { TablePager, n, pageForSize } from './Pager';
+} from '../..';
+import type { TableDensity } from '../..';
+import { cn } from '../../lib/recipe';
+import type { Weight } from '../../lib/theme';
+import { plain as n, sayTime } from '../smallCharts/measure';
+import { TablePager, pageForSize } from './Pager';
 import { QueryBox } from './QueryBox';
 import type { SavedView } from './QueryBox';
 import { apply, describe, format, read, run } from './query';
@@ -23,19 +24,18 @@ const VIEWS: readonly SavedView[] = [
   { name: 'Slow regressions this month', query: 'workflow:regression duration:>30 started:this-month sort:-duration' },
   { name: 'Failed on main', query: 'status:failed branch:main' },
 ];
-const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
 
 /* ------------------------------------------------------------------ state */
 
 /** What the pager draws: nothing, the sorted column, or that and the columns that change with it. */
 export type Chart = 'none' | 'one' | 'many';
 
-export interface View { query: Query; page: number; size: number }
+interface View { query: Query; page: number; size: number }
 const START: View = { query: apply({ clauses: [] }, read('failed runs slowest first', FIELDS)), page: 2, size: 10 };
 
 /** Everything the parts share. Any part can be left out, moved or repeated, because none of them holds state of its own. */
-function useView(initial?: View, onView?: (view: View) => void) {
-  const [view, setView] = useState<View>(initial ?? START);
+function useView() {
+  const [view, setView] = useState<View>(START);
   const [past, setPast] = useState<View | null>(null);
   const [density, setDensity] = useState<TableDensity | null>(null);
   const [chart, setChart] = useState<Chart | null>(null);
@@ -43,14 +43,13 @@ function useView(initial?: View, onView?: (view: View) => void) {
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const { query, page, size } = view;
   const found = useMemo(() => run(RUNS, query, FIELDS, NOW), [query]);
-  const go = (next: View) => { setView(next); onView?.(next); };
   return {
     ...view, found, rows: found.slice((page - 1) * size, page * size), past, density, setDensity, chart, setChart, hidden, setHidden, picked, setPicked,
     // A new question starts at its first page. The one before it is kept, so Undo can bring it back.
-    ask: (next: Query) => { setPast(view); go({ query: next, page: 1, size }); },
-    undo: () => { if (past) { setPast(null); go(past); } },
-    turn: (to: number) => go({ ...view, page: to }),
-    resize: (to: number, onPage = pageForSize(page, size, to)) => go({ ...view, size: to, page: onPage }),
+    ask: (next: Query) => { setPast(view); setView({ query: next, page: 1, size }); },
+    undo: () => { if (past) { setPast(null); setView(past); } },
+    turn: (to: number) => setView({ ...view, page: to }),
+    resize: (to: number, onPage = pageForSize(page, size, to)) => setView({ ...view, size: to, page: onPage }),
     pick: (ids: string[], on: boolean) => setPicked((now) => { const next = new Set(now); for (const id of ids) if (on) next.add(id); else next.delete(id); return next; }),
   };
 }
@@ -72,8 +71,8 @@ interface PartProps {
 }
 
 /** One question asked of one set of rows. It holds the state, and the parts inside show it in any order and at any weight. */
-export function DataView({ weight = 'quiet', initial, onView, children }: PartProps & { initial?: View; onView?: (view: View) => void; children: ReactNode }) {
-  const view = useView(initial, onView);
+export function DataView({ weight = 'quiet', children }: PartProps & { children: ReactNode }) {
+  const view = useView();
   return (
     <ViewContext.Provider value={view}>
       <WeightContext.Provider value={weight}>
@@ -171,7 +170,7 @@ const STAMP: Record<string, string> = { failed: 'bg-status-ground-danger text-st
 
 function Status({ value, weight }: { value: string; weight: Weight }) {
   const said = value.replace('-', ' ');
-  if (weight === 'strong' && STAMP[value]) return <span className={cn('inline-flex h-6 items-center px-2 align-middle type-stamp whitespace-nowrap', STAMP[value])}>{said}</span>;
+  if (weight === 'strong' && STAMP[value]) return <span className={cn('inline-flex h-6 items-center px-2 align-middle type-status whitespace-nowrap', STAMP[value])}>{said}</span>;
   const { Icon, ink } = STATUS[value as keyof typeof STATUS];
   return <span className="inline-flex items-center gap-1.5 align-middle whitespace-nowrap"><Icon size="sm" className={ink} />{said}</span>;
 }
@@ -184,7 +183,7 @@ const COLUMNS: ReadonlyArray<{ key: keyof Run & string; label: string; right?: b
   { key: 'author', label: 'Author', cell: (r) => r.author },
   { key: 'duration', label: 'Duration', right: true, cell: (r) => duration(r.duration) },
   { key: 'cost', label: 'Cost', right: true, cell: (r) => money(r.cost) },
-  { key: 'started', label: 'Started', right: true, cell: (r) => day.format(r.started) },
+  { key: 'started', label: 'Started', right: true, cell: (r) => sayTime(r.started) },
 ];
 
 interface DataRowsProps extends PartProps {

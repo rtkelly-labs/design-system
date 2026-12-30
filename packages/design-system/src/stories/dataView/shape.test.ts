@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { apply, format, read, run } from './query';
 import { FIELDS, NOW, RUNS } from './rows';
-import { drift, stepFor } from '../charts/measure';
+import { drift, stepFor } from '../smallCharts/measure';
 import { clausesFor, differences, plainShape, shapeOf } from './shape';
 import type { Asked } from './shape';
 

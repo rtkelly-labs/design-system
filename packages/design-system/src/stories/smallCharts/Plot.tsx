@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { cn } from '../../src/lib/recipe';
+import { cn } from '../../lib/recipe';
 import type { Bin, Middle } from './measure';
 
 type Span = Pick<Bin, 'x0' | 'x1'>;
@@ -19,8 +19,6 @@ export type PlotData =
   | { kind: 'events'; marks: ReadonlyArray<{ x: number; label: string; tone?: 'danger' | 'warning' | 'info' }> }
   /** Named stretches. */
   | { kind: 'spans'; spans: ReadonlyArray<Span & { label: string }> };
-
-export const PLOT_KINDS = ['bars', 'line', 'range', 'heat', 'events', 'spans'] as const satisfies ReadonlyArray<PlotData['kind']>;
 
 /** The highest and lowest a plot reaches, with zero always between them. */
 export function reach(data: PlotData): [number, number] {

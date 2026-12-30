@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { cn } from '../../src/lib/recipe';
+import { cn } from '../../lib/recipe';
 import { percent, plain } from './measure';
 
 export type ShareTone = 'accent' | 'danger' | 'warning' | 'neutral';

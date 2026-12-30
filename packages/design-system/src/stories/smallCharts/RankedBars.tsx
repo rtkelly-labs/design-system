@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { cn } from '../../src/lib/recipe';
+import { cn } from '../../lib/recipe';
 import { plain } from './measure';
 
 export interface RankedItem { key: string; label: string; value: number; against?: number }

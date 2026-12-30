@@ -1,5 +1,5 @@
-import { DAY, drift, median, percent, plain, ranks, sayDay, sayTime, stepFor } from '../charts/measure';
-import type { Drift } from '../charts/measure';
+import { DAY, drift, median, percent, plain, ranks, sayDay, sayTime, stepFor } from '../smallCharts/measure';
+import type { Drift } from '../smallCharts/measure';
 import { dateRange, describe } from './query';
 import type { Clause, Field, Row, Sort } from './query';
 

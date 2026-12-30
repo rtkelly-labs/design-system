@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent, ReactNode } from 'react';
-import { cn } from '../../src/lib/recipe';
-import type { Weight } from '../../src/lib/theme';
+import { cn } from '../../lib/recipe';
+import type { Weight } from '../../lib/theme';
 import { Plot, reach } from './Plot';
 import type { PlotData } from './Plot';
 import type { Bin, Middle, Tick } from './measure';
@@ -55,9 +55,8 @@ export interface StripsProps {
   /** Dragging marks a stretch: on the rows below the first when there is a mover, and on any row when there is not. */
   stretch?: Stretch | null;
   onStretch?: (stretch: Stretch | null) => void;
-  /** The part being read, so charts beside each other can follow one pointer. */
-  reading?: number | null;
-  onReading?: (bin: number | null, x: number | null) => void;
+  /** The place being read, from 0 to 1. */
+  onReading?: (x: number | null) => void;
   weight?: Weight;
 }
 
@@ -83,7 +82,7 @@ export function valueText(strip: Strip, bin: Bin, index: number): string {
  * One slider covers all of it from the keyboard: it moves the mover, or else the place being read. Enter
  * marks a stretch where it is, and the ends of a stretch are sliders too. Escape takes the stretch away.
  */
-export function Strips({ label, bins, strips, ticks = [], marks = [], scale = 'own', mover, stretch, onStretch, reading, onReading, weight = 'quiet' }: StripsProps) {
+export function Strips({ label, bins, strips, ticks = [], marks = [], scale = 'own', mover, stretch, onStretch, onReading, weight = 'quiet' }: StripsProps) {
   const strong = weight === 'strong';
   const help = useId();
   const plot = useRef<HTMLDivElement>(null);
@@ -94,10 +93,10 @@ export function Strips({ label, bins, strips, ticks = [], marks = [], scale = 'o
   if (bins.length === 0) return null;
 
   const setDraft = (to: number | null) => { setDraftState(to); mover?.onDraft?.(to); };
-  const setOver = (to: number | null) => { if (to === null && over === null) return; setOverState(to); onReading?.(to === null ? null : binAt(bins, to), to); };
+  const setOver = (to: number | null) => { if (to === null && over === null) return; setOverState(to); onReading?.(to); };
   const shown = draft ?? mover?.value ?? 0;
   const extent = mover?.extent(shown);
-  const read = over !== null ? binAt(bins, over) : keyed ?? reading ?? undefined;
+  const read = over !== null ? binAt(bins, over) : keyed ?? undefined;
   const lit = read ?? (extent && binAt(bins, extent[0] + 1e-9));
   const holds = mover?.fills === true;
 
@@ -184,6 +183,7 @@ export function Strips({ label, bins, strips, ticks = [], marks = [], scale = 'o
           </div>
         )}
         {strips.map((strip, i) => {
+          const { key, ...drawing } = strip;
           const drag = drags(i);
           const first = i === 0;
           const [low, high] = shared ?? reaches[i]!;
@@ -191,7 +191,7 @@ export function Strips({ label, bins, strips, ticks = [], marks = [], scale = 'o
           const level = first && ticks.length > 0 ? (strips.length > 1 ? '@2xl:pb-7' : '@2xl:pb-5') : strip.tall && '@2xl:pb-0';
           const quietValue = read === undefined && !mover && strip.summary !== undefined;
           return (
-            <div key={strip.key} className="col-span-full grid grid-cols-subgrid">
+            <div key={key} className="col-span-full grid grid-cols-subgrid">
               {!bare && (
                 <>
                   <div className={cn('min-w-0 self-end @2xl:whitespace-nowrap', !first && 'mt-1.5 @2xl:mt-0', strip.tall ? (strong ? 'pb-3' : 'pb-1') : 'text-sm @2xl:leading-7', level)}>{strip.label}</div>
@@ -208,7 +208,7 @@ export function Strips({ label, bins, strips, ticks = [], marks = [], scale = 'o
               )}
               <div className={cn('col-span-2 min-w-0', !bare && '@2xl:col-span-1')}>
                 <div
-                  ref={first ? plot : undefined} data-chart={first ? 'main' : 'lanes'} data-lane={strip.key}
+                  ref={first ? plot : undefined} data-chart={first ? 'main' : 'lanes'} data-lane={key}
                   onPointerDown={drag && grab(drag)} {...watch}
                   className={cn(
                     'relative touch-pan-y select-none', drag === 'move' ? 'cursor-ew-resize' : drag === 'stretch' ? 'cursor-crosshair' : undefined,
@@ -217,7 +217,7 @@ export function Strips({ label, bins, strips, ticks = [], marks = [], scale = 'o
                   )}
                 >
                   {lit !== undefined && !first && <span className="pointer-events-none absolute inset-y-0 min-w-0.5 bg-accent-primary/20" style={{ left: at(bins[lit]!.x0), width: at(bins[lit]!.x1 - bins[lit]!.x0) }} />}
-                  <div className="pointer-events-none relative size-full"><Plot {...strip} bins={bins} domain={[low, high]} lit={first && mover && !holds && over === null ? undefined : lit} floor={first && holds ? 0.1 : 0} /></div>
+                  <div className="pointer-events-none relative size-full"><Plot {...drawing} bins={bins} domain={[low, high]} lit={first && mover && !holds && over === null ? undefined : lit} floor={first && holds ? 0.1 : 0} /></div>
                   {first && extent && !holds && <span className={cn('absolute bottom-0 min-w-1 bg-accent-primary', strip.kind === 'spans' ? 'top-6' : 'top-0')} style={{ left: `min(${at(extent[0])}, calc(100% - 4px))`, width: at(Math.max(0, extent[1] - extent[0])) }} />}
                   {marks.map((m) => <span key={m.label} className="pointer-events-none absolute inset-y-0 w-px bg-content-primary" style={{ left: at(m.x) }} />)}
                   {stretch && (
@@ -237,8 +237,8 @@ export function Strips({ label, bins, strips, ticks = [], marks = [], scale = 'o
                   {first && readable && (
                     <input
                       type="range" min={0} max={bins.length - 1} value={read ?? 0} aria-label={`Read ${label}`} aria-valuetext={told(read ?? 0)}
-                      onChange={(e) => { const to = Number(e.target.value); byKey(); setKeyed(to); onReading?.(to, (bins[to]!.x0 + bins[to]!.x1) / 2); }}
-                      onFocus={() => setKeyed(read ?? 0)} onBlur={() => { setKeyed(null); onReading?.(null, null); }} onKeyDown={press} aria-describedby={onStretch && help}
+                      onChange={(e) => { const to = Number(e.target.value); byKey(); setKeyed(to); onReading?.((bins[to]!.x0 + bins[to]!.x1) / 2); }}
+                      onFocus={() => setKeyed(read ?? 0)} onBlur={() => { setKeyed(null); onReading?.(null); }} onKeyDown={press} aria-describedby={onStretch && help}
                       className="pointer-events-none absolute inset-0 m-0 size-full appearance-none opacity-0"
                     />
                   )}

@@ -1,11 +1,11 @@
 import { useId, useState } from 'react';
-import type { CSSProperties, ReactNode } from 'react';
-import { ChevronLeftIcon, ChevronRightIcon, Popover, Select, Spinner } from '../../src';
-import { cn } from '../../src/lib/recipe';
-import { GoTo, n, ofHowMany, pageForSize } from './Pager';
-import type { Count } from './Pager';
+import type { CSSProperties } from 'react';
+import { ChevronLeftIcon, ChevronRightIcon, Popover, Spinner } from '../..';
+import { cn } from '../../lib/recipe';
+import { plain as n } from '../smallCharts/measure';
+import { GoTo, PageSize, ofHowMany } from './Pager';
+import type { TablePagerProps } from './Pager';
 import { ChartNote, PagerChart } from './PagerChart';
-import type { Stretch } from './PagerChart';
 import { plainShape } from './shape';
 import type { Shape } from './shape';
 
@@ -30,24 +30,7 @@ function OpenTrack({ page, hasNext }: { page: number; hasNext: boolean }) {
   );
 }
 
-export interface LoudFootProps {
-  page: number;
-  totalPages?: number;
-  hasNext: boolean;
-  pageSize: number;
-  count: Count;
-  noun: string;
-  busy: boolean;
-  shape?: Shape;
-  stretch?: Stretch | null;
-  onStretch?: (stretch: Stretch | null) => void;
-  /** What can be done with the chart. */
-  tools?: ReactNode;
-  label?: string;
-  pageSizes: readonly number[];
-  onPageChange: (page: number) => void;
-  onPageSizeChange?: (size: number, page: number) => void;
-}
+type LoudFootProps = TablePagerProps & { totalPages?: number; hasNext: boolean; noun: string; pageSizes: readonly number[] };
 
 /** The loud foot: the page as a figure, all of the pages as a drawing, and one filled button that goes on. */
 export function LoudFoot({ page, totalPages, hasNext, pageSize, count, noun, busy, shape, stretch, onStretch, tools, label = 'Pages', pageSizes, onPageChange, onPageSizeChange }: LoudFootProps) {
@@ -100,12 +83,7 @@ export function LoudFoot({ page, totalPages, hasNext, pageSize, count, noun, bus
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3" data-control-size="sm">
           {tools}
-          {onPageSizeChange && (
-            <Select
-              label="Per page" labelPlacement="beside" size="sm" value={String(pageSize)} options={pageSizes.map((s) => ({ value: String(s), label: String(s) }))}
-              onValueChange={(v) => onPageSizeChange(Number(v), pageForSize(page, pageSize, Number(v)))}
-            />
-          )}
+          <PageSize page={page} pageSize={pageSize} pageSizes={pageSizes} onPageSizeChange={onPageSizeChange} />
         </div>
       </div>
     </div>

@@ -1,24 +1,24 @@
-import { Fragment, useId, useMemo, useRef, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { Autocomplete } from '@base-ui/react/autocomplete';
 import {
   BookmarkIcon, CalendarIcon, Checkbox, ChartIcon, CloseIcon, FilterIcon, HistoryIcon, Input, Popover, SearchIcon, SegmentedControl, SortIcon, TagIcon, TypeIcon,
-} from '../../src';
-import type { Icon } from '../../src';
-import { cn } from '../../src/lib/recipe';
-import { usePortalThemeAttribute } from '../../src/components/portalTheme';
-import { DATE_PRESETS, apply, describe, formatClause, isFiller, read, run } from './query';
+} from '../..';
+import type { Icon } from '../..';
+import { cn } from '../../lib/recipe';
+import { usePortalThemeAttribute } from '../../components/portalTheme';
+import { DATE_PRESETS, addClause, apply, describe, formatClause, isFiller, read, run } from './query';
 import type { Clause, Field, Operator, Query, Row } from './query';
-import { complete, count, settle } from './suggest';
-import type { Weight } from '../../src/lib/theme';
+import { complete, settle } from './suggest';
+import type { Weight } from '../../lib/theme';
+import { plain as n } from '../smallCharts/measure';
 
 const TYPE_ICON: Record<Field['type'], Icon> = { choice: TagIcon, number: ChartIcon, date: CalendarIcon, text: TypeIcon };
-const n = (value: number) => value.toLocaleString('en-GB');
 
 const ORDER: Record<Field['type'], [string, string]> = {
   number: ['lowest first', 'highest first'], date: ['oldest first', 'newest first'], choice: ['A to Z', 'Z to A'], text: ['A to Z', 'Z to A'],
 };
-export function sayOrder(sort: { field: string; dir: 'asc' | 'desc' }, fields: readonly Field[]) {
+function sayOrder(sort: { field: string; dir: 'asc' | 'desc' }, fields: readonly Field[]) {
   const field = fields.find((f) => f.key === sort.field)!;
   return `${field.label}, ${ORDER[field.type][sort.dir === 'asc' ? 0 : 1]}`;
 }
@@ -53,7 +53,7 @@ function ClauseEditor({ clause, field, rows, query, fields, now, onChange }: {
       onValueChange={(op) => onChange({ ...clause, op: op as Operator })}
     />
   );
-  const others: Query = { clauses: query.clauses.filter((c) => c !== clause) };
+  const others = query.clauses.filter((c) => c !== clause);
   if (field?.choices) {
     return (
       <div className="flex flex-col gap-3">
@@ -68,7 +68,7 @@ function ClauseEditor({ clause, field, rows, query, fields, now, onChange }: {
                   if (values.length > 0) onChange({ ...clause, values });
                 }}
               />
-              <span className="tabular-nums text-content-muted">{n(count(rows, others, { ...clause, op: 'is', values: [choice.value] }, fields, now))}</span>
+              <span className="tabular-nums text-content-muted">{n(run(rows, { clauses: addClause(others, { ...clause, op: 'is', values: [choice.value] }) }, fields, now).length)}</span>
             </li>
           ))}
         </ul>
@@ -140,7 +140,7 @@ function Plate({ clause, fields }: { clause: Clause; fields: readonly Field[] })
   const said = describe(clause, fields);
   return (
     <>
-      <span className="flex shrink-0 items-center bg-content-primary px-2 type-stamp text-content-inverse">{said.field}</span>
+      <span className="flex shrink-0 items-center bg-content-primary px-2 type-status text-content-inverse">{said.field}</span>
       <span className="truncate px-2 leading-9 font-bold sm:px-2.5 sm:text-lg">{said.op && said.op !== 'is' ? `${said.op} ` : ''}{said.value}</span>
     </>
   );
@@ -312,7 +312,7 @@ export function QueryBox({ query, onQueryChange, fields, rows, now, views = [], 
               )}
             </Autocomplete.List>
             <Autocomplete.Status id={noteId} className="flex flex-wrap gap-x-5 gap-y-1 border-t border-edge-default bg-surface-base px-3 py-2 text-xs text-content-secondary">
-              {notes.length > 0 ? notes.map((note) => <Fragment key={note}><span>{note}</span></Fragment>)
+              {notes.length > 0 ? notes.map((note) => <span key={note}>{note}</span>)
                 : text.trim() ? <><span>Enter applies</span>{completions.length > 0 && <span>Right arrow finishes the word</span>}<span>Quotes search for the exact words</span></>
                   : <span>Type what you want in plain words, or choose a field</span>}
             </Autocomplete.Status>

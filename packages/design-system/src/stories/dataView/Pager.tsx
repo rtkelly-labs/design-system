@@ -1,21 +1,20 @@
-import { useId, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { Button, ChevronLeftIcon, ChevronRightIcon, MoreIcon, Popover, Select, Spinner } from '../../src';
-import { cn } from '../../src/lib/recipe';
+import { Button, ChevronLeftIcon, ChevronRightIcon, Input, MoreIcon, Popover, Select, Spinner } from '../..';
+import { cn } from '../../lib/recipe';
+import { plain as n } from '../smallCharts/measure';
 import { LoudFoot } from './LoudPager';
-import type { Weight } from '../../src/lib/theme';
+import type { Weight } from '../../lib/theme';
 import { ChartNote, PagerChart } from './PagerChart';
 import type { Stretch } from './PagerChart';
 import type { Shape } from './shape';
-import { paginationRange } from '../../src/components/paginationRange';
+import { paginationRange } from '../../components/paginationRange';
 
 /** How many rows there are, and how well that is known. */
 export type Count = { rows: number; as: 'exact' | 'at-least' | 'about' } | 'unknown';
 
 /** The page that holds the first row now on screen, once pages are another size. */
 export const pageForSize = (page: number, from: number, to: number) => Math.floor(((page - 1) * from) / to) + 1;
-
-export const n = (value: number) => value.toLocaleString('en-GB');
 
 // Every cell carries a bar on its top edge, and the strip sits on the table's bottom rule, so the
 // current page is a thicker piece of that rule.
@@ -43,8 +42,10 @@ function End({ to, off, label, children, onPageChange }: { to: number; off: bool
 }
 
 export function GoTo({ totalPages, page, onPageChange, onDone }: { totalPages: number; page: number; onPageChange: (page: number) => void; onDone?: () => void }) {
-  const id = useId();
+  const field = useRef<HTMLInputElement>(null);
   const [text, setText] = useState('');
+  // Opened to type a number, so the number is where it starts, and not the cross.
+  useEffect(() => field.current?.focus(), []);
   const wanted = Number(text);
   const bad = text !== '' && !(Number.isInteger(wanted) && wanted >= 1 && wanted <= totalPages);
   const submit = (event: FormEvent) => {
@@ -54,17 +55,9 @@ export function GoTo({ totalPages, page, onPageChange, onDone }: { totalPages: n
     onDone?.();
   };
   return (
-    <form onSubmit={submit} className="flex flex-col gap-2 text-sm">
-      <label htmlFor={id}>Page number, 1 to {n(totalPages)}</label>
-      <div className="flex gap-2" data-control-size="sm">
-        <input
-          id={id} inputMode="numeric" autoFocus autoComplete="off" value={text} placeholder={String(page)} aria-invalid={bad || undefined} aria-describedby={bad ? `${id}-why` : undefined}
-          onChange={(e) => setText(e.target.value)}
-          className={cn('h-control w-24 border bg-surface-sunken px-control text-control tabular-nums', bad ? 'border-intent-danger' : 'border-edge-default')}
-        />
-        <Button type="submit">Go</Button>
-      </div>
-      {bad && <p id={`${id}-why`} className="text-intent-danger">There is no page {text}.</p>}
+    <form onSubmit={submit} className="flex flex-col items-start gap-2">
+      <Input ref={field} label={`Page number, 1 to ${n(totalPages)}`} size="sm" inputMode="numeric" autoComplete="off" value={text} placeholder={String(page)} error={bad ? `There is no page ${text}.` : undefined} onChange={(e) => setText(e.target.value)} />
+      <Button type="submit" size="sm">Go</Button>
     </form>
   );
 }
@@ -150,6 +143,15 @@ export interface TablePagerProps {
   tools?: ReactNode;
 }
 
+export function PageSize({ page, pageSize, pageSizes, onPageSizeChange }: Pick<TablePagerProps, 'page' | 'pageSize' | 'onPageSizeChange'> & { pageSizes: readonly number[] }) {
+  return onPageSizeChange && (
+    <Select
+      label="Per page" labelPlacement="beside" size="sm" value={String(pageSize)} options={pageSizes.map((s) => ({ value: String(s), label: String(s) }))}
+      onValueChange={(v) => onPageSizeChange(Number(v), pageForSize(page, pageSize, Number(v)))}
+    />
+  );
+}
+
 /** The foot of a table: which rows these are, how many to a page, and the way to the others. */
 export function TablePager({ page, pageSize, count, hasNext, onPageChange, onPageSizeChange, pageSizes = [10, 25, 50], noun = 'rows', busy = false, label, weight = 'quiet', shape, stretch, onStretch, tools }: TablePagerProps) {
   const [near, setNear] = useState<number | null>(null);
@@ -168,12 +170,7 @@ export function TablePager({ page, pageSize, count, hasNext, onPageChange, onPag
           {exact && count.rows === 0 ? `No ${noun}` : <span className="whitespace-nowrap"><b className="font-semibold text-content-primary">{n(from)}–{n(to)}</b> {ofHowMany(count, noun)}</span>}
         </p>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          {onPageSizeChange && (
-            <Select
-              label="Per page" labelPlacement="beside" size="sm" value={String(pageSize)} options={pageSizes.map((s) => ({ value: String(s), label: String(s) }))}
-              onValueChange={(v) => onPageSizeChange(Number(v), pageForSize(page, pageSize, Number(v)))}
-            />
-          )}
+          <PageSize page={page} pageSize={pageSize} pageSizes={pageSizes} onPageSizeChange={onPageSizeChange} />
           {(totalPages === undefined || totalPages > 1) && (
             <>
               <div className="hidden @2xl:block"><Pager {...pager} /></div>

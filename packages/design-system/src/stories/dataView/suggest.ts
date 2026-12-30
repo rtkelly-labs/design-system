@@ -1,4 +1,4 @@
-import { addClause, ANYWHERE, apply, DATE_PRESETS, describe, formatClause, negate, read, run } from './query';
+import { apply, DATE_PRESETS, describe, formatClause, negate, read, run } from './query';
 import type { Clause, Field, Part, Query, Row } from './query';
 
 /** One line of the list. `text` is what the box holds once it is taken. */
@@ -15,11 +15,6 @@ export interface Suggestion {
 
 const names = (field: Field) => [field.label, field.key, ...(field.words ?? [])];
 const starts = (name: string, part: string) => name.toLowerCase().startsWith(part) || (part.length > 2 && name.toLowerCase().includes(part));
-
-/** The query as it would be with these parts added, for counting. */
-export function count(rows: readonly Row[], query: Query, clause: Clause, fields: readonly Field[], now: number): number {
-  return run(rows, { clauses: addClause(query.clauses, clause) }, fields, now).length;
-}
 
 /** Rows left once all of these parts are added. */
 const counted = (rows: readonly Row[], query: Query, parts: readonly Part[], fields: readonly Field[], now: number) =>
@@ -95,5 +90,3 @@ export function settle(input: string, parts: readonly Part[], query: Query, fiel
     };
   }));
 }
-
-export const isPlainText = (clause: Clause) => clause.field === ANYWHERE;

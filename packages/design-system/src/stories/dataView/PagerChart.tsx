@@ -1,8 +1,7 @@
-import { useState } from 'react';
 import type { ReactNode } from 'react';
-import type { Weight } from '../../src/lib/theme';
-import { Strips } from '../charts/Strips';
-import type { Stretch, Strip } from '../charts/Strips';
+import type { Weight } from '../../lib/theme';
+import { Strips } from '../smallCharts/Strips';
+import type { Stretch, Strip } from '../smallCharts/Strips';
 import type { Shape } from './shape';
 
 export type { Stretch };
@@ -43,20 +42,8 @@ export function PagerChart({ shape, page, totalPages, weight, label, onPageChang
         value: page, max: totalPages, onMove: onPageChange, onDraft, valueAt: shape.pageAt, extent: shape.extent, fills: shape.across === 'pages' && main.kind === 'bars',
         text: (p) => [`Page ${p} of ${totalPages}`, shape.landmark(p) && `from ${shape.landmark(p)}`].filter(Boolean).join(', '),
       }}
-      onReading={(_, x) => onOver?.(x === null ? null : shape.pageAt(x))} stretch={stretch} onStretch={onStretch}
+      onReading={(x) => onOver?.(x === null ? null : shape.pageAt(x))} stretch={stretch} onStretch={onStretch}
     />
-  );
-}
-
-/** A chart by itself, with a place of its own to be at. */
-export function PagerSpecimen({ shape, pages, start, label }: { shape: Shape; pages: number; start: number; label: string }) {
-  const [page, setPage] = useState(start);
-  const [near, setNear] = useState<number | null>(null);
-  return (
-    <div className="flex flex-col gap-2">
-      <PagerChart shape={shape} page={page} totalPages={pages} label={label} onPageChange={setPage} onDraft={setNear} onOver={setNear} />
-      <ChartNote shape={shape} page={near} />
-    </div>
   );
 }
 

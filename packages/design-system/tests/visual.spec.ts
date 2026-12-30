@@ -514,6 +514,19 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-reports-diffview--sketch-theme', snapshot: 'diffview-sketch.png' },
   { id: 'components-reports-keyeddiff--default', snapshot: 'keyeddiff-default.png' },
   { id: 'components-reports-keyeddiff--sketch-theme', snapshot: 'keyeddiff-sketch.png' },
+
+  // The prototypes of table search, paging and small charts: a story for each part, since each is a component to be.
+  { id: 'showcase-dataview--quiet', snapshot: 'dataview-quiet.png' },
+  { id: 'showcase-dataview--explore', snapshot: 'dataview-explore.png', fullPage: true },
+  { id: 'showcase-dataview--loud', snapshot: 'dataview-loud.png', fullPage: true },
+  { id: 'showcase-dataview--pager-charts', snapshot: 'dataview-pager-charts.png' },
+  { id: 'showcase-dataview--pager-counts', snapshot: 'dataview-pager-counts.png', fullPage: true },
+  { id: 'showcase-smallcharts--together', snapshot: 'smallcharts-together.png', fullPage: true },
+  { id: 'showcase-smallcharts--strip-rows', snapshot: 'smallcharts-strip-rows.png', fullPage: true },
+  { id: 'showcase-smallcharts--distributions', snapshot: 'smallcharts-distributions.png', fullPage: true },
+  { id: 'showcase-smallcharts--share-bars', snapshot: 'smallcharts-share-bars.png' },
+  { id: 'showcase-smallcharts--ranked', snapshot: 'smallcharts-ranked.png', fullPage: true },
+  { id: 'showcase-smallcharts--column-summaries', snapshot: 'smallcharts-column-summaries.png', fullPage: true },
 ];
 
 /**
@@ -749,6 +762,8 @@ const MOBILE_CASES: readonly VisualCase[] = [
   // keyboard access to that scroll failed only on `main`, nine days running.
   { id: 'docs-figures-swatchcompare--default', snapshot: 'swatchcompare-default-mobile.png' },
   { id: 'docs-figures-tokentable--default', snapshot: 'tokentable-default-mobile.png' },
+  { id: 'showcase-dataview--explore', snapshot: 'dataview-explore-mobile.png', fullPage: true },
+  { id: 'showcase-smallcharts--strip-rows', snapshot: 'smallcharts-strip-rows-mobile.png', fullPage: true },
 ];
 
 test.describe('Design System Visual Regression - Narrow viewport', () => {

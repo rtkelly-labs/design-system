@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import type { Weight } from '../../src/lib/theme';
 import { Strips } from './Strips';
 import type { Strip } from './Strips';
 import { axisOf, group, inOrder, percent, plain, quantile, sayDay } from './measure';
@@ -22,11 +21,10 @@ export interface DistributionProps extends Scale {
   /** The values between which something is kept. Give `onSelectionChange` as well and it is a range filter. */
   selection?: readonly [number, number] | null;
   onSelectionChange?: (selection: [number, number] | null) => void;
-  weight?: Weight;
 }
 
 /** How the values of one column are spread. */
-export function Distribution({ values, noun, label, view = 'bars', against, marks = [], selection, onSelectionChange, weight = 'quiet', type, scale, steps, most = 40, format }: DistributionProps) {
+export function Distribution({ values, noun, label, view = 'bars', against, marks = [], selection, onSelectionChange, type, scale, steps, most = 40, format }: DistributionProps) {
   const say = format ?? (type === 'date' ? sayDay : plain);
   const axis = useMemo(() => axisOf(against ? [...values, ...against.values] : values, { type, scale, steps, most, format }), [values, against, type, scale, steps, most, format]);
   // Only bars and the running share sit on the axis, so only they can leave a value out.
@@ -43,7 +41,7 @@ export function Distribution({ values, noun, label, view = 'bars', against, mark
     const down = [...sorted].reverse();
     const bins = Array.from({ length: count }, (_, i) => ({ x0: i / count, x1: (i + 1) / count, name: cut(i) + 1 === cut(i + 1) ? `Number ${cut(i) + 1}` : `${plain(cut(i) + 1)} to ${plain(cut(i + 1))}` }));
     const ticks: Tick[] = [0, 0.25, 0.5, 0.75].map((x) => ({ x, label: x === 0 ? 'Highest' : `${percent(x)} down` }));
-    return <Strips label={label} weight={weight} bins={bins} ticks={ticks} strips={[{ key: 'rank', kind: 'bars', tall: true, label: 'Highest first', values: bins.map((_, i) => down[cut(i)]), say, summary: `median ${say(quantile(sorted, 0.5))}` }]} />;
+    return <Strips label={label} bins={bins} ticks={ticks} strips={[{ key: 'rank', kind: 'bars', tall: true, label: 'Highest first', values: bins.map((_, i) => down[cut(i)]), say, summary: `median ${say(quantile(sorted, 0.5))}` }]} />;
   }
 
   const share = (list: readonly number[]) => { const of = list.filter(axis.takes).length || 1; return group(list, (v) => v, axis).map((g) => g.length / of); };
@@ -60,7 +58,7 @@ export function Distribution({ values, noun, label, view = 'bars', against, mark
   return (
     <>
       <Strips
-        label={label} weight={weight} bins={axis.bins} ticks={axis.ticks} strips={strips} marks={marks.filter((m) => axis.takes(m.value)).map((m) => ({ x: axis.place(m.value), label: m.label }))}
+        label={label} bins={axis.bins} ticks={axis.ticks} strips={strips} marks={marks.filter((m) => axis.takes(m.value)).map((m) => ({ x: axis.place(m.value), label: m.label }))}
         stretch={stretch} onStretch={onSelectionChange && ((next) => onSelectionChange(next && [axis.bins[next.from]!.low, axis.bins[next.to]!.high]))}
       />
       {left}
