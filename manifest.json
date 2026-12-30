@@ -1,0 +1,1522 @@
+{
+  "pr": "806",
+  "head": "c76d2bde770d5971a2218c1f6ccbef4ca4ade805",
+  "base": "421d6dbae408f4937593839a02d69913c0e5b1a4",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 431,
+  "baseStatus": "render-failed",
+  "changed": [],
+  "added": [],
+  "unavailable": [
+    {
+      "name": "account-flows-account-settings-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "account-flows-create-account-failed-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "account-flows-sign-in-rejected-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "admin-content-studio-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "admin-finance-console-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "appshell-default-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "appshell-footer-with-options-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "appshell-index-open-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "appshell-launcher-long-text-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "appshell-launcher-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "appshell-stepped-in-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "appshell-with-previews-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "card-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "commandpalette-default-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "dataview-explore-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "datepicker-open-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "docs-layout-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "drawer-from-the-left-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "errorsummary-account-settings-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "menu-at-the-viewport-edge-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "mobilenav-open-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "mobilenav-with-group-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "notfoundpage-in-site-chrome-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "pageheader-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "pagination-many-pages-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "popover-at-the-viewport-edge-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "recordlist-shape-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "saas-landing-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "saas-landing-product-launch-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "saas-landing-project-site-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "servererrorpage-standalone-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "siteheader-marketing-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "smallcharts-strip-rows-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "statuspage-unauthorized-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "swatchcompare-default-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "tablepagination-default-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "tokentable-default-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "tooltip-at-the-viewport-edge-mobile",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "a11ymenu-open",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "a11ysettings-changed",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "accordion-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "accordion-disabled-item",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "accordion-multiple",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "account-flows-account-settings",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "account-flows-account-settings-failed",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "account-flows-create-account",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "account-flows-create-account-failed",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "account-flows-reset-password",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "account-flows-reset-password-mismatch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "account-flows-reset-password-sent",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "account-flows-sign-in",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "account-flows-sign-in-rejected",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "activitygrid-blog",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "activitygrid-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "admin-content-studio",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "admin-finance-console",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "alertdialog-destructive",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "alertlist-mixed",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "anchorheading-levels",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "appshell-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "appshell-dock",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "appshell-dock-raised",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "appshell-footer-in-the-corner",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "appshell-footer-with-options",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "appshell-index-open",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "appshell-index-with-everything",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "appshell-launcher",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "appshell-launcher-current",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "appshell-launcher-long-text",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "appshell-more-below",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "appshell-panes",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "appshell-sections",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "appshell-stepped-in",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "appshell-with-context",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "avatar-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "badge-emphasis",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "badge-intent",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "barchart-negative",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "barchart-negative-horizontal",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "barchart-part-way",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "barchart-responsive",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "barchart-vertical",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "beforeafter-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "beforeafter-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "blog-post-foundational",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "blogpost-custom-author-card",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "blogpost-full-metadata",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "blogpost-guest-author",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "blogpost-with-avatar",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "breadcrumbs-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "bulletchart-primary-benchmark",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "button-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "button-disabled",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "button-hover",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "button-pending",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "button-pressed",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "button-variants",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "buttongroup-danger-beside-quiet",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "card-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "card-emphasis-budget",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "changebar-shared-scale",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "changebar-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "changecount-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "changecount-with-bar",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "changeindex-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "changeindex-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "changesummary-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "changesummary-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "charttooltip-primary",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "checkbox-all-states",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "code-inspector-circle",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "code-inspector-circular-use",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "code-inspector-hotspots",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "codeblock-with-title-and-language",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "codetabs-merged",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "codeview-excerpts",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "codeview-finding",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "codeview-range",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "colophoncard-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "colorfield-nearest-role",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "colorfield-with-an-error",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "combobox-all-states",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "combobox-chosen",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "combobox-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "combobox-fetched",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "combobox-grouped",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "combobox-open",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "combobox-several",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "combobox-several-open",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "combobox-with-error",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "commandpalette-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "commandpalette-empty",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "commandpalette-from-a-button",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "commandpalette-loading",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "commitgraph-branches",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "commitgraph-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "commitgraph-stack",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "comparisonpoint-earlier-record",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "comparisonpoint-merge-base",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "comparisonpoint-not-compared",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "comparisonpoint-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "comparisonpoint-target",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "contextmenu-nested-areas",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "contextmenu-on-a-row",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "control-rows-composites",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "control-rows-composition",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "control-rows-in-context",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "control-rows-pagination",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "control-rows-sample-rows",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "control-rows-scale",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "ctasection-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "datatable-paginated",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "datatable-selectable",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "datatable-sorted-with-caption",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "datatable-virtualized",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "dataview-explore",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "dataview-loud",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "dataview-pager-charts",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "dataview-pager-counts",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "dataview-quiet",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "datepicker-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "datepicker-limited",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "datepicker-open",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "datepicker-with-a-time",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "datepicker-with-a-time-open",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "datepicker-with-error",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "daterangepicker-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "daterangepicker-disabled",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "daterangepicker-open",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "daterangepicker-with-error",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "decision-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "decision-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "deltavalue-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "deltavalue-states",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "dependencycircle-files",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "dependencycircle-selected",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "dependencylayers-broken",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "dependencylayers-next-layer-only",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "dependencylink-each-other",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "dependencylink-not-confirmed",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "dependencyneighbours-file",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "dependencyneighbours-one-side",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "dependencyneighbours-systems",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "diffview-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "diffview-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "divider-between-sections",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "docpager-both",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "docsheader-with-search",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "docslayout-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "docssidebar-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "drawer-from-the-right",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "drawingsheet-change-review",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "drawingsheet-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "emptystate-first-run",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "errorsummary-account-settings",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "experimentsview-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "featuregrid-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "field-action-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "fieldset-all-states",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "figurecompositions-editorial",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "figurecompositions-incident",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "figureframe-editorial",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "figureframe-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "filechangetree-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "filechangetree-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "filedrop-with-an-error",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "filedrop-with-staged-files",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "filestrips-findings",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "filestrips-uses",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "filterbar-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "flowdiagram-optimistic",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "flowdiagram-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "freshnessindicator-fresh",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "ganttchart-editorial",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "ganttchart-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "gauge-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "generatedbackground-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "generatedbackground-isometric",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "hero-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "icons-all",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "idchip-in-table",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "incidenttimeline-resolved",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "indexedsection-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "indexedsection-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "inline-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "inlineaction-in-table",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "input-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "input-keyboard-focus",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "keyeddiff-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "keyeddiff-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "latencyheatmap-bimodal",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "latencyhistogram-checkout",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "logviewer-tail",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "menu-actions",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "metadatagrid-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "metricstrip-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "metricstrip-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "modal-with-footer",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "noteblock-all-types",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "notfoundpage-in-site-chrome",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "observabilityconsole-checkout-incident",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "pageheader-with-children",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "pagetitle-with-subtitle",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "pagination-as-links-many-pages",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "pagination-middle-page",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "pipeline-compact",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "pipeline-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "pipeline-detail",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "pipeline-detail-horizontal",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "pipeline-fork",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "pipeline-horizontal",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "pipeline-horizontal-compact",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "pipeline-narrow",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "pipeline-nested",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "pipeline-skipped",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "popover-open",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "portal-full",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "pricinggrid-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "progress-accents",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "prose-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "provenancestrip-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "provenancestrip-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "pull-request-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "pull-request-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "radiogroup-all-states",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "recordlist-content",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "recordlist-shape",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "referencelist-folded",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "referencelist-uses",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "reportdocument-quality-gate",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "resourcestate-stale",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "review-report-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "review-report-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "runtree-waiting",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "saas-landing-midnight",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "saas-landing-product-launch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "saas-landing-project-site",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "saas-landing-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "scatterchart-hotspots",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "scatterchart-requests",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "sectioncontainer-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "segmentedcontrol-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "select-all-states",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "select-open-midnight",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "select-open-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "semantic-tokens-roles",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "servererrorpage-standalone",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "servicemap-checkout",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "severitybadge-log-levels",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "sitefooter-columns",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "siteheader-blog",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "siteheader-marketing",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "siteheader-portfolio",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "siteheader-project-site",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "siteheader-sticky-tabs",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "sitenav-with-children",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "skeleton-loading-card",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "slide-with-subtitle",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "slidedeck-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "slider-all-states",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "slider-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "slider-range",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "slider-with-error",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "smallcharts-column-summaries",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "smallcharts-distributions",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "smallcharts-ranked",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "smallcharts-share-bars",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "smallcharts-strip-rows",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "smallcharts-together",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "socialicon-brand-marks",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "sparkline-primary-trend",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "spinner-sizes",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "splitpane-horizontal",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "splitpane-stacked",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "splitpane-vertical",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "stack-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "statcard-system-health",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "statusmark-all-vocabularies",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "statusmark-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "statuspage-maintenance",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "statuspage-offline",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "statuspage-unauthorized",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "steps-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "steps-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "swatch-group",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "swatchcompare-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "swatchcompare-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "switch-all-states",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "symbolcard-class",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "symbolcard-long-signature",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "symbolpopover-in-code",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "tableofcontents-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "tablepagination-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "tablepagination-how-many",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "tabs-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "tabs-editor",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "tag-row",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "telemetrygauge-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "termgrid-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "termgrid-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "terminal-output-ansi",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "terminal-output-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "terminal-output-failure",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "terminal-output-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "terminal-running",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "terminal-session",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "theme-ladder-all-levels",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "tickertape-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "timeline-shipped",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "timeline-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "timerangepicker-last-hour",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "timeserieschart-latency",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "tldr-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "toast-all-intents",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "tokentable-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "tokentable-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "toolbar-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "toolcall-group",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "tooltip-on-an-icon-button",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "traceviewer-agent-run",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "traceviewer-checkout",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "tracewaterfall-checkout",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "trackcard-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "treediagram-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "treediagram-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "treeview-checkable",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "treeview-closed",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "treeview-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "treeview-fetched",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "treeview-loading-and-failed",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "treeview-with-details",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "type-roles-in-use",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "uptimestrip-default",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "uptimestrip-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "verdictband-all-outcomes",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "verdictband-sketch",
+      "reason": "its capture failed at the merge base"
+    },
+    {
+      "name": "workingline-states",
+      "reason": "its capture failed at the merge base"
+    }
+  ],
+  "failures": []
+}
