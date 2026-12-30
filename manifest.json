@@ -1,0 +1,19 @@
+{
+  "pr": "709",
+  "head": "a2c5fdec40dbff745b13ebb91fc6d4d68a465192",
+  "base": "480577a62a4d7a4eead9d35369f1bd88489a66e9",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 412,
+  "baseStatus": "rendered",
+  "changed": [
+    "indexshell-footer-with-options-mobile",
+    "a11ymenu-open",
+    "a11ysettings-changed",
+    "indexshell-footer-in-the-corner",
+    "indexshell-footer-with-options"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
