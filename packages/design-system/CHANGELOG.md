@@ -156,6 +156,8 @@ in [`docs/adr/`](./docs/adr/).
 
 **Tables, lists and records use the type roles.** They follow a set or a swapped setting like everything else. What moves by default: `IncidentTimeline` and `TraceViewer` titles are 20px (were 16px); the main figures in `TraceViewer` for an agent run and `RunTree` are 20px (were 18px); `MetadataGrid` values, a `TableFooter` and the code values in a trace's details are 14px (were 13px); a `RunTree` name is 14px (it took the page's size). Table headings are bold, not semibold.
 
+**Titles, headers, footers and navigation use the type roles.** `PageTitle`, `PageHeader` and `StatusPage` titles are the `title` role: 36px, or 24px on a dense page such as an `AppShell`. They grew with the window, to 48px, 60px and 30px. Set `--ds-role-title-size` on the page to have them larger. Their subtitles, and the text of an `EmptyState`, are the `body` role (16px, or 14px on a dense page), and an `EmptyState`'s title is `heading`. A long word in a title breaks, where it ran off a phone.
+
 **`LatencyHistogram`'s `slo` label is above the bars**, in a row of its own with the percentiles, and no line runs through a label that fits. A chart with more than three labels is one line taller for each extra one; with a `height` of your own, the plot gives up that room.
 
 **Charts use the type roles.** Axis and value text is `type-note`, and a chart's title and marks are `type-label`, so a swapped font or strength reaches the text inside a drawing. The titles of `LatencyHistogram` and `LatencyHeatmap` are now strong, as `TimeSeriesChart`'s is, and `BarChart`'s figures line up. The room round a plot is fixed: check a chart if you make `note` or `label` much larger.

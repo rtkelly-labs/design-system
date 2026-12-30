@@ -19,14 +19,13 @@ const statusPage = recipe({
   slots: {
     root: 'flex w-full justify-center px-4 py-16 md:py-24',
     state:
-      'w-full max-w-2xl [&_[data-slot=empty-state-title]]:uppercase '
-      + '[&_[data-slot=empty-state-title]]:text-2xl md:[&_[data-slot=empty-state-title]]:text-3xl',
+      'w-full max-w-2xl [&_[data-slot=empty-state-title]]:max-w-full [&_[data-slot=empty-state-title]]:wrap-break-word [&_[data-slot=empty-state-title]]:type-title',
     /**
      * The status code: large, and in the muted role like `EmptyState`'s own
      * glyph, because the title carries the status in words and this only
      * repeats it. Large text is gated at 3:1, which muted clears on every Level.
      */
-    code: 'font-display text-6xl font-black leading-none tracking-tight md:text-8xl',
+    code: 'type-stat text-6xl leading-none md:text-8xl',
   },
   variants: {
     standalone: {
