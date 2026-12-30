@@ -15,8 +15,7 @@ export interface StackProps extends HTMLAttributes<HTMLElement>, CompositionProp
 }
 
 const stack = recipe({
-  // Never wider than what it is in, in a column that does not stretch it: a table or a strip in it scrolls instead.
-  base: 'flex min-w-0 max-w-full flex-col',
+  base: 'flex min-w-0 flex-col',
   variants: {
     align: {
       stretch: 'items-stretch',
