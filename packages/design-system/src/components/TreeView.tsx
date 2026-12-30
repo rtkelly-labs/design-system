@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, useMemo, useRef } from 'react';
+import { forwardRef, useEffect, useMemo, useRef } from 'react';
 import type { HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, MinusIcon } from '../icons';
 import { useControllableState } from '../hooks/useControllableState';
@@ -17,7 +17,10 @@ export interface TreeViewItem {
   icon?: ReactNode;
   /** A short note at the end of the row: a count, a status. */
   detail?: ReactNode;
-  /** Shown, and cannot be chosen. A branch can still be opened. */
+  /**
+   * Shown, and cannot be chosen or ticked. A branch can still be opened, and what
+   * is in it chosen. Ticking the branch round it leaves everything in it as it was.
+   */
   disabled?: boolean;
   /** What is inside it. An empty list is a branch with nothing in it. */
   children?: readonly TreeViewItem[];
@@ -48,7 +51,10 @@ export interface TreeViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
   defaultExpandedIds?: readonly string[];
   /** Called with the ids of the open branches whenever one opens or closes. */
   onExpandedChange?: (ids: string[]) => void;
-  /** Called with the id of a branch that opens with `hasChildren` and no `children`, to fetch them. */
+  /**
+   * Called with the id of a branch with `hasChildren` and no `children` when it
+   * opens, or is open from the start, to fetch them.
+   */
   onLoadChildren?: (id: string) => void;
   /** What an open branch says while its children are being fetched. */
   loadingText?: string;
@@ -130,6 +136,10 @@ function parentsOf(items: readonly TreeViewItem[], parentId?: string, into = new
 
 /** The items a tick is kept on: those with nothing inside them that is here. */
 const ends = (item: TreeViewItem): TreeViewItem[] => (item.children?.length ? item.children.flatMap(ends) : [item]);
+
+/** The ends a tick on it reaches. What is disabled keeps its tick, and so does everything in it. */
+const canTick = (item: TreeViewItem): string[] =>
+  item.disabled ? [] : item.children?.length ? item.children.flatMap(canTick) : [item.id];
 
 /** The ticked ends, with each branch named in `ids` read as everything in it. */
 function tickedEnds(items: readonly TreeViewItem[], ids: ReadonlySet<string>, inside = false, into = new Set<string>()) {
@@ -227,6 +237,15 @@ export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeV
       ?? null,
   );
 
+  // Here and not in `toggle`, for a branch that `expandedIds` opens.
+  const asked = useRef<ReadonlySet<string>>(new Set());
+  useEffect(() => {
+    const waiting = rows.filter(({ item, note }) => !note && open.has(item.id) && isUnloaded(item)).map(({ item }) => item.id);
+    const before = asked.current;
+    asked.current = new Set(waiting);
+    for (const id of waiting) if (!before.has(id)) onLoadChildren?.(id);
+  }, [rows, open, onLoadChildren]);
+
   const toggle = (item: TreeViewItem) => {
     const { id } = item;
     if (open.has(id)) {
@@ -234,12 +253,11 @@ export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeV
       return;
     }
     setExpandedIds([...expandedIds, id]);
-    if (isUnloaded(item)) onLoadChildren?.(id);
   };
   /** Ticks everything in it that can be, or clears it when that is all ticked already. */
   const tick = (item: TreeViewItem) => {
-    const inside = ends(item).filter((end) => !end.disabled).map((end) => end.id);
-    if (item.disabled || inside.length === 0) return;
+    const inside = canTick(item);
+    if (inside.length === 0) return;
     // An id that is not here can be inside a branch that has not been fetched.
     const next = new Set([...checkedIds.filter((id) => !parents.has(id)), ...ticked]);
     const clear = inside.every((id) => ticked.has(id));
