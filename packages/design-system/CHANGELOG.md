@@ -11,10 +11,6 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
-**The theme is chosen with the reader's accessibility settings, and the panel of them is called Display.** Under both providers the theme is the first of them, in `IndexShell`, `DocsHeader` and `A11yMenu`, and `DocsHeader` no longer has a menu for it as well. What to do once you mount `A11yProvider`:
-- If you pass a theme in `IndexShell`'s `settings`, remove it, or it is there twice.
-- If you built a theme menu for a header, put `<A11yMenu />` in its place.
-
 **`AppShell` is removed, and `IndexShell` replaces it.** It has no sidebar and no top bar: the menu is one press away and the page has the whole window. `AppSidebar`, `AppSidebarNav`, `AppTopbar`, `AppMain` and `AppNavItem` are gone. To move an application:
 
 | Was | Now |
@@ -60,6 +56,10 @@ in [`docs/adr/`](./docs/adr/).
 **Segmented `Tabs` scroll when they do not fit.** The strip scrolls, as the other three variants did, and no longer widens the page on a phone. Nothing to do.
 
 **`IndexShell` cannot be scrolled out of place.** Its footer waits below its edge, and a page that scrolled something into view, or a page in a frame that did, could move the whole shell up by the footer's height. It now clips. Nothing to do.
+
+**The theme is chosen with the reader's accessibility settings, and the panel of them is called Display.** Under both providers the theme is the first of them, in `IndexShell`, `DocsHeader` and `A11yMenu`, and `DocsHeader` no longer has a menu for it as well. What to do once you mount `A11yProvider`:
+- If you pass a theme in `IndexShell`'s `settings`, remove it, or it is there twice.
+- If you built a theme menu for a header, put `<A11yMenu />` in its place.
 
 **Readers have accessibility settings.** Colours (Red-green, Blue-yellow, No colour), contrast and motion. High contrast makes every surface pure white or black. Wrap the application in `<A11yProvider>` inside `ThemeProvider`, and add `getA11yInitScript()` to the script in the head. `IndexShell` and `DocsHeader` then show the settings; in a header of your own, place `<A11yMenu />`. Where a page has both, pass `accessibility={false}` to `IndexShell`. A state you show only by changing a surface needs a `high-contrast:` outline, unless it is a `hover:bg-surface-*` or `aria-*:bg-surface-*` utility, which gets one. `motion-reduce:` now follows the setting too. A script that reads `prefers-reduced-motion` itself does not. The standard code colours change with it, to violet, green, orange, blue and pink. See ADR 0018.
 
