@@ -145,7 +145,6 @@ export * from './components/CommandPalette';
 
 // The application layout (#247): sidebar, topbar and main as five composable
 // pieces, with the sidebar off-canvas in a `Drawer` below desktop width.
-export * from './components/AppShell';
 // The shell with no permanent chrome: one floating icon, and a bar only on a
 // page that has something to keep on screen (DESIGN.md §10).
 export * from './components/IndexShell';
@@ -257,6 +256,14 @@ export * from './lib/serviceGraph';
 export * from './components/ServiceMap';
 export * from './lib/dependencyGraph';
 export * from './components/DependencyCircle';
+export * from './lib/code';
+export * from './components/code/CodeView';
+export * from './components/code/ReferenceList';
+export * from './components/code/DependencyLink';
+export * from './components/code/SymbolCard';
+export * from './components/code/SymbolPopover';
+export * from './components/code/DependencyNeighbours';
+export * from './components/code/FileStrips';
 export * from './components/AlertList';
 export * from './components/IncidentTimeline';
 export * from './lib/pipeline';

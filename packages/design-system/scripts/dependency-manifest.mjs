@@ -165,6 +165,10 @@ export const MANIFEST = {
     kind: 'dev',
     why: 'Lets Stryker run each mutant through the existing Vitest suite, with per-test coverage, rather than a second test runner.',
   },
+  'github-slugger': {
+    kind: 'dev',
+    why: 'What `slugify` and `Slugger` promise to match, so their tests compare with it. Only `slug.test.ts` imports it: the package keeps its own copy of the rules.',
+  },
   'fast-check': {
     kind: 'dev',
     why: 'Property and model-based tests: generated command sequences driven through Testing Library against a small model, and the parse/format round trip of the filter grammar.',

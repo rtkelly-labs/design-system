@@ -131,7 +131,7 @@ export const TickerTape = forwardRef<HTMLDivElement, TickerTapeProps>(function T
         )}
 
         {endAddon && (
-          <div data-slot="ticker-tape-addon" className="hidden shrink-0 items-stretch border-l border-edge-default @[56rem]:flex">
+          <div data-slot="ticker-tape-addon" className="hidden shrink-0 items-stretch border-l border-edge-subtle @[56rem]:flex">
             {endAddon}
           </div>
         )}

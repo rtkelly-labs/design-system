@@ -33,22 +33,17 @@ export interface SamplePathGroup {
   paths: readonly SamplePath[];
 }
 
-/**
- * Click a navigation item inside an `AppShell` sidebar on both desktop (visible
- * `<aside>`) and phone widths (where the sidebar lives in a Drawer toggled by
- * `[data-slot="app-sidebar-toggle"]`).
- */
-async function navigateAppSidebar(page: Page, itemLabel: string): Promise<void> {
-  const toggle = page.locator('[data-slot="app-sidebar-toggle"]');
-  if (await toggle.isVisible()) {
-    await toggle.click();
-    const drawer = page.getByRole('dialog');
-    await drawer.waitFor({ state: 'visible' });
-    await drawer.getByRole('button', { name: itemLabel }).click();
-    await drawer.waitFor({ state: 'hidden' });
-    return;
-  }
-  await page.locator('[data-slot="app-sidebar"]').getByRole('button', { name: itemLabel }).click();
+/** Open an `IndexShell`'s menu with its shortcut, which is the same with a dock or a corner, and choose a page. */
+async function navigateShell(page: Page, itemLabel: string): Promise<void> {
+  await page.keyboard.press('ControlOrMeta+K');
+  await page.locator('[data-slot="index-shell-nav"]').getByRole('link', { name: itemLabel }).click();
+}
+
+/** Open the same front page with another title. */
+async function tryTitle(page: Page, title: string): Promise<void> {
+  const url = new URL(page.url());
+  url.searchParams.set('title', title);
+  await page.goto(url.href);
 }
 
 /** The desktop's windows are iframes, which the page's own load does not wait for when they are added after it. */
@@ -576,6 +571,116 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     ],
   },
   {
+    slug: 'peaks',
+    paths: [
+      {
+        id: 'default',
+        label: 'The landscape',
+        description: 'A sun behind mountains that keep clear of the title.',
+        kind: 'default',
+      },
+      {
+        id: 'another',
+        label: 'Another seed',
+        description: 'The next number draws another range, another sun and another light.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('button', { name: 'Draw another' }).click();
+        },
+      },
+    ],
+  },
+  {
+    slug: 'eclipse',
+    paths: [
+      {
+        id: 'default',
+        label: 'The eclipse',
+        description: 'A disc with its light broad on one side and a sliver on the other.',
+        kind: 'default',
+      },
+      {
+        id: 'long-title',
+        label: 'A longer title',
+        description: 'The same picture with three words in it.',
+        kind: 'view',
+        drive: async (page) => tryTitle(page, 'Parquet Source Generator'),
+      },
+    ],
+  },
+  {
+    slug: 'horizon',
+    paths: [
+      {
+        id: 'default',
+        label: 'The ring',
+        description: 'The title inside the ring, on the horizon.',
+        kind: 'default',
+      },
+      {
+        id: 'long-title',
+        label: 'A longer title',
+        description: 'The same picture with three words in it.',
+        kind: 'view',
+        drive: async (page) => tryTitle(page, 'Parquet Source Generator'),
+      },
+    ],
+  },
+  {
+    slug: 'still-water',
+    paths: [
+      {
+        id: 'default',
+        label: 'The reflection',
+        description: 'The title at the edge of the water, and again under it.',
+        kind: 'default',
+      },
+      {
+        id: 'long-title',
+        label: 'A longer title',
+        description: 'The same picture with three words in it.',
+        kind: 'view',
+        drive: async (page) => tryTitle(page, 'Parquet Source Generator'),
+      },
+    ],
+  },
+  {
+    slug: 'moonrise',
+    paths: [
+      {
+        id: 'default',
+        label: 'The ring',
+        description: 'A ring behind the title, whose letters keep clear of it.',
+        kind: 'default',
+      },
+      {
+        id: 'long-title',
+        label: 'A longer title',
+        description: 'The same picture with three words in it.',
+        kind: 'view',
+        drive: async (page) => tryTitle(page, 'Parquet Source Generator'),
+      },
+    ],
+  },
+  {
+    slug: 'lines',
+    paths: [
+      {
+        id: 'default',
+        label: 'The sunset',
+        description: 'A sun, its sky and its water, all in level lines that stop short of the words.',
+        kind: 'default',
+      },
+      {
+        id: 'long-title',
+        label: 'A longer title',
+        description: 'The same picture with three words in it.',
+        kind: 'view',
+        drive: async (page) => tryTitle(page, 'Parquet Source Generator'),
+      },
+    ],
+  },
+  {
     slug: 'observability',
     paths: [
       {
@@ -590,7 +695,7 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         description: 'Logs view with active service=payments FilterBar and LogViewer.',
         kind: 'view',
         drive: async (page) => {
-          await navigateAppSidebar(page, 'Logs');
+          await navigateShell(page, 'Logs');
           await page.getByRole('region', { name: 'Checkout log lines' }).or(page.getByLabel('Filter logs')).first().waitFor({ state: 'visible' });
         },
       },
@@ -600,7 +705,7 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         description: 'Traces view with failing traces list and TraceViewer waterfall.',
         kind: 'detail',
         drive: async (page) => {
-          await navigateAppSidebar(page, 'Traces');
+          await navigateShell(page, 'Traces');
           await page.getByRole('heading', { name: 'Failing traces' }).waitFor({ state: 'visible' });
         },
       },
@@ -610,8 +715,8 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         description: 'Alerts view with firing and recent incident alerts.',
         kind: 'error',
         drive: async (page) => {
-          await navigateAppSidebar(page, 'Alerts');
-          await page.locator('[data-slot="app-main"]').waitFor({ state: 'visible' });
+          await navigateShell(page, 'Alerts');
+          await page.getByRole('main', { name: 'Alerts' }).waitFor({ state: 'visible' });
         },
       },
     ],

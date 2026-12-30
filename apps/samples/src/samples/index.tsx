@@ -15,6 +15,12 @@ import DocsHomePage from '@/apps/docs-home/page';
 import ThreeSidesPage from '@/apps/three-sides/page';
 import SpiralPage from '@/apps/spiral/page';
 import RidgelinePage from '@/apps/ridgeline/page';
+import PeaksPage from '@/apps/peaks/page';
+import EclipsePage from '@/apps/eclipse/page';
+import HorizonPage from '@/apps/horizon/page';
+import StillWaterPage from '@/apps/still-water/page';
+import MoonrisePage from '@/apps/moonrise/page';
+import LinesPage from '@/apps/lines/page';
 import KanbanBoard from '@/apps/kanban/board';
 import InboxApp from '@/apps/inbox/app';
 import RepositorySettings from '@/apps/settings/repository-settings';
@@ -65,6 +71,12 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
   'three-sides': () => <ThreeSidesPage />,
   spiral: () => <SpiralPage />,
   ridgeline: () => <RidgelinePage />,
+  peaks: () => <PeaksPage />,
+  eclipse: () => <EclipsePage />,
+  horizon: () => <HorizonPage />,
+  'still-water': () => <StillWaterPage />,
+  moonrise: () => <MoonrisePage />,
+  lines: () => <LinesPage />,
   observability: () => <ObservabilityConsole />,
   'review-report': () => (
     <main id="main-content" className="bg-surface-base text-content-primary">

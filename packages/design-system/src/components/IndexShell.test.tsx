@@ -1002,4 +1002,194 @@ describe('ShellPanel', () => {
     const { container } = render(<ShellPanel label="Alone">Content</ShellPanel>);
     expect(container.innerHTML).toBe('');
   });
+
+  describe('launcher', () => {
+    const PICTURES: IndexShellGroup[] = [{
+      label: 'Work',
+      items: [
+        { id: 'inbox', label: 'Inbox', href: '/inbox', icon: () => <svg data-testid="icon" />, note: 3, noteIntent: 'danger' },
+        { id: 'jobs', label: 'Jobs', href: '/jobs', note: 'quiet' },
+        { id: 'machine', label: 'Machine', items: [{ id: 'estate', label: 'Estate', href: '/estate' }] },
+      ],
+    }];
+
+    it('draws an icon over a name, or the first letter, and a count only where something needs acting on', () => {
+      renderShell({ menu: 'launcher', groups: PICTURES, defaultOpen: true });
+      expect(screen.getByTestId('icon')).toBeTruthy();
+      expect(screen.getByRole('link', { name: /Inbox/ }).textContent).toBe('Inbox3');
+      expect(screen.getByRole('link', { name: 'Jobs' }).textContent).toBe('JJobs');
+    });
+
+    it('moves across with left and right, and to the nearest tile with up and down', () => {
+      renderShell({ menu: 'launcher', groups: PICTURES, defaultOpen: true });
+      const place = (name: string, left: number, top: number, height = 90) => {
+        const tile = document.querySelector<HTMLElement>(`[data-id="${name}"]`)!;
+        tile.getBoundingClientRect = () => ({ left, top, bottom: top + height }) as DOMRect;
+        return tile;
+      };
+      const [inbox, jobs, machine] = [place('inbox', 0, 0), place('jobs', 100, 0), place('machine', 0, 100)];
+      act(() => inbox.focus());
+      fireEvent.keyDown(inbox, { key: 'ArrowRight' });
+      expect(document.activeElement).toBe(jobs);
+      fireEvent.keyDown(jobs, { key: 'ArrowDown' });
+      expect(document.activeElement).toBe(machine);
+      fireEvent.keyDown(machine, { key: 'ArrowUp' });
+      expect(document.activeElement).toBe(inbox);
+      fireEvent.keyDown(inbox, { key: 'ArrowUp' });
+      expect(document.activeElement).toBe(field());
+    });
+
+    it('goes down past a large tile, not to the second row beside it', () => {
+      renderShell({ menu: 'launcher', groups: PICTURES, defaultOpen: true });
+      const place = (name: string, left: number, top: number, height: number) => {
+        const tile = document.querySelector<HTMLElement>(`[data-id="${name}"]`)!;
+        tile.getBoundingClientRect = () => ({ left, top, bottom: top + height }) as DOMRect;
+        return tile;
+      };
+      const [large, , below] = [place('inbox', 0, 0, 190), place('jobs', 200, 100, 90), place('machine', 0, 200, 90)];
+      act(() => large.focus());
+      fireEvent.keyDown(large, { key: 'ArrowDown' });
+      expect(document.activeElement).toBe(below);
+      fireEvent.keyDown(below, { key: 'ArrowUp' });
+      expect(document.activeElement).toBe(large);
+    });
+
+    it('sizes a tile by what it has to say, and reads its name first', () => {
+      const [work] = PICTURES;
+      const [inbox, jobs, machine] = work!.items;
+      renderShell({
+        menu: 'launcher',
+        defaultOpen: true,
+        groups: [{ label: 'Work', items: [{ ...inbox!, live: { figure: '3 new', text: ['One', 'Two'] } }, { ...jobs!, live: { text: 'All quiet' } }, machine!] }],
+      });
+      const tile = (id: string) => document.querySelector<HTMLElement>(`[data-id="${id}"]`)!;
+      expect(['inbox', 'jobs', 'machine'].map((id) => tile(id).dataset.tile)).toEqual(['large', 'wide', 'small']);
+      expect(tile('inbox').textContent).toBe('Inbox3 newOneTwo3');
+    });
+
+    it('fills one tile: the most pressing, or the current page', () => {
+      const groups: IndexShellGroup[] = [{
+        label: 'Work',
+        items: [
+          { id: 'post', label: 'Post', href: '/post', note: 1, noteIntent: 'warning' },
+          { id: 'inbox', label: 'Inbox', href: '/inbox', note: 3, noteIntent: 'danger' },
+          { id: 'jobs', label: 'Jobs', href: '/jobs' },
+        ],
+      }];
+      const filled = () => [...document.querySelectorAll<HTMLElement>('[data-tile][data-filled]')].map((one) => one.dataset.id);
+      const props = { menu: 'launcher', groups, defaultOpen: true } as const;
+      const { unmount } = renderShell(props);
+      expect(filled()).toEqual(['inbox']);
+      unmount();
+      renderShell({ ...props, highlight: 'current' });
+      expect(filled()).toEqual(['jobs']);
+      // The count is there whatever is filled.
+      expect(screen.getByRole('link', { name: /Inbox/ }).textContent).toBe('IInbox3');
+    });
+
+    it('finds the most pressing inside a section and in what the page adds, and not in a group only a search shows', () => {
+      const warning = { id: 'post', label: 'Post', href: '/post', noteIntent: 'warning' } as const;
+      const danger = { id: 'inbox', label: 'Inbox', href: '/inbox', noteIntent: 'danger' } as const;
+      const props = { menu: 'launcher', defaultOpen: true } as const;
+      const filled = () => document.querySelector<HTMLElement>('[data-tile][data-filled]')?.dataset.id;
+      const section = { id: 'office', label: 'Office', items: [{ ...warning, id: 'later' }, danger] };
+      const { unmount } = renderShell({ ...props, groups: [{ label: 'Work', items: [warning, section] }] });
+      expect(filled()).toBe('office');
+      unmount();
+      const second = renderShell({
+        ...props,
+        groups: [{ label: 'Work', items: [warning] }],
+        children: <ShellPage title="Jobs"><ShellPanel label="Here" items={[danger]} /></ShellPage>,
+      });
+      expect(filled()).toBe('inbox');
+      second.unmount();
+      renderShell({ ...props, groups: [{ label: 'Work', items: [warning] }, { label: 'People', items: [danger], searchOnly: true }] });
+      expect(filled()).toBe('post');
+    });
+
+    it('steps into a section, which is a list', () => {
+      renderShell({ menu: 'launcher', groups: PICTURES, defaultOpen: true });
+      fireEvent.click(screen.getByRole('button', { name: /^MMachine|^Machine/ }));
+      expect(screen.getByRole('link', { name: 'Estate' }).dataset.tile).toBeUndefined();
+    });
+  });
+
+  describe('onNavigate', () => {
+    it('is told the page and the link is not followed, from the menu and from the dock', () => {
+      const onNavigate = vi.fn();
+      renderShell({ onNavigate, dock: ['jobs'], defaultOpen: true });
+      expect(fireEvent.click(entry('Jobs')!)).toBe(false);
+      expect(slot('index-shell-corner').getAttribute('aria-expanded')).toBe('false');
+      const dock = screen.getByRole('navigation', { name: 'Menu, main pages' });
+      expect(fireEvent.click(within(dock).getByRole('link', { name: /^Jobs/ }))).toBe(false);
+      expect(onNavigate.mock.calls).toEqual([['jobs'], ['jobs']]);
+    });
+
+    it('leaves a click that opens another tab to the link', () => {
+      const onNavigate = vi.fn();
+      renderShell({ onNavigate, defaultOpen: true, groups: [...GROUPS, { label: 'Out', items: [{ id: 'handbook', label: 'Handbook', href: 'https://example.com/handbook' }] }] });
+      expect(fireEvent.click(entry('Jobs')!, { ctrlKey: true })).toBe(true);
+      expect(fireEvent.click(entry('Handbook')!)).toBe(true);
+      expect(onNavigate).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('dock', () => {
+    const dock = () => screen.queryByRole('navigation', { name: 'Menu, main pages' });
+
+    it('holds the pages named, in that order, and marks the current one', () => {
+      renderShell({ dock: ['estate', 'jobs', 'nowhere'] });
+      const links = within(dock()!).getAllByRole('link');
+      expect(links.map((link) => link.getAttribute('href'))).toEqual(['/estate', '/jobs']);
+      expect(links[1]!.getAttribute('aria-current')).toBe('page');
+    });
+
+    it('is not there without pages, or while the menu is open', () => {
+      const { rerender } = renderShell({ dock: ['nowhere'] });
+      expect(dock()).toBeNull();
+      rerender(<IndexShell label="Menu" groups={GROUPS} dock={['jobs']} defaultOpen><ShellPage title="Jobs">Page</ShellPage></IndexShell>);
+      expect(dock()).not.toBeNull();
+    });
+
+    it('opens the menu from its last button', () => {
+      renderShell({ dock: ['jobs'] });
+      fireEvent.click(within(dock()!).getByRole('button', { name: 'Menu' }));
+      expect(slot('index-shell-corner').getAttribute('aria-expanded')).toBe('true');
+      expect(dock()).toBeNull();
+    });
+
+    it('keeps on its handle the count of what needs acting on', () => {
+      const [work] = GROUPS;
+      renderShell({ groups: [{ ...work!, items: [{ id: 'jobs', label: 'Jobs', href: '/jobs', note: 2, noteIntent: 'danger' }] }], dock: ['jobs'] });
+      expect(slot('index-shell-handle').textContent).toBe('2');
+    });
+
+    it('shows a problem inside a section it holds, and one in a page it does not', () => {
+      const groups: IndexShellGroup[] = [{
+        label: 'Work',
+        items: [
+          { id: 'machine', label: 'Machine', href: '/machine', items: [{ id: 'estate', label: 'Estate', href: '/estate', note: 2, noteIntent: 'warning' }] },
+          { id: 'office', label: 'Office', items: [{ id: 'jobs', label: 'Jobs', href: '/jobs', note: 5, noteIntent: 'danger' }, { id: 'post', label: 'Post', href: '/post' }] },
+        ],
+      }];
+      renderShell({ groups, dock: ['machine', 'post'] });
+      expect(within(dock()!).getByRole('link', { name: /Machine/ }).textContent).toContain('2');
+      expect(within(dock()!).getByRole('button', { name: 'Menu. Jobs: 5' }).textContent).toContain('5');
+      expect(slot('index-shell-handle').textContent).toBe('5');
+    });
+
+    it('fills the same one as the launcher', () => {
+      renderShell({ dock: ['jobs'], highlight: 'current' });
+      expect(within(dock()!).getByRole('link', { name: 'Jobs' }).dataset.filled).toBe('');
+    });
+
+    it('goes away on Escape while it is reached for, and comes back to Tab', () => {
+      renderShell({ dock: ['jobs'] });
+      act(() => within(dock()!).getByRole('link').focus());
+      fireEvent.keyDown(window, { key: 'Escape' });
+      expect(slot('index-shell-dock').dataset.dismissed).toBe('');
+      fireEvent.keyDown(window, { key: 'Tab' });
+      expect(slot('index-shell-dock').dataset.dismissed).toBeUndefined();
+    });
+  });
 });

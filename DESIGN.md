@@ -168,7 +168,8 @@ are both green, `delta.removed` and `intent.danger` both red) without sharing a 
 Role a renderer asks for says which job the colour is doing.
 
 The aliases are the same on every Level. `intent.info` is `accent.primary`, `delta.added` is
-`intent.success` and `delta.removed` is `intent.danger`. No accent shares a colour with
+`intent.success` and `delta.removed` is `intent.danger`. `delta.moved` is `text.secondary`: a move is
+neither good nor bad, so it has no hue and is told apart by its mark. No accent shares a colour with
 `intent.success`, `intent.warning` or `intent.danger`, so an accent never reads as a status.
 
 ### Reader colours — a choice, never the default
@@ -229,8 +230,8 @@ Colour is the one axis with a machine-checkable definition of correct, so it is 
 | text, `accent`, `intent` | 4.5:1 | WCAG AA |
 | **`palette`** | **5.5:1** | above AA on purpose — an editor draws selection, diff and find-match backgrounds *behind* the same tokens, and a palette solved to exactly 4.5 has no room left to tint the ground |
 | `palette.bright` | 4.5:1 | emphasis, not body text |
-| `border.strong`, `border.default` | 3:1 | non-text UI, WCAG 1.4.11 |
-| `border.subtle` | 1.4:1 | decorative hairline — must be visible, not accessible |
+| `border.strong`, `border.default` | 3:1 | non-text UI, WCAG 1.4.11: a frame, the outline of a control, a rule in a table or under a heading |
+| `border.subtle` | 1.4:1 | a plain divider between two regions, and decorative hairlines — must be visible, not accessible |
 
 **Separation is measured in OKLab ΔE, not luma.** Solving a set of hues to the same contrast
 against one ground equalises their luma by construction: on `sketch` the ten sit within 1.22:1
@@ -330,7 +331,8 @@ Four things may be strong, each by explicit opt-in:
   `HandIcon` is waiting on a person. `WarningIcon`, the triangle, is a warning and `ErrorIcon`, the circle,
   heads a message about danger.
 - **Never typed.** `×`, `✓` and `>` are not icons. A character stays one where it is part of the text: the
-  `▲` of a delta, a key on the keyboard, and what `Gauge` and `TreeDiagram` draw.
+  `▲` of a delta, a key on the keyboard, and what a figure draws in
+  characters (`Gauge`, `TreeDiagram`, `UptimeStrip`, `ActivityGrid`, `Timeline`).
 - **An icon beside words says nothing.** It is hidden from assistive technology. Give it a `label` only
   where no words say the same.
 
@@ -449,7 +451,7 @@ Dashboards are where this fails first, because they are mostly small, dense, sca
 **No terminal marks.** Components do not draw `[ ]`, `>` or `//` round their own text. The marks
 were the voice of a terminal, and on a page that is not one they read as a costume. A terminal is
 something the system can be printed on (§3), not what it looks like. The components that draw a
-terminal as their subject (`Terminal`, `Gauge`) may.
+terminal as their subject (`Terminal`) may.
 
 **A character may carry information, never decoration.** A tree's branches and a
 grid's shaded cells say something, so they stay. An edge or a rule says nothing, so it is a CSS
@@ -475,8 +477,8 @@ on that card, or a sunken well. It is not another mono label, and not a shadow o
 Section headings, card and dialog titles, buttons, tabs, links, table headers and the site's own name are
 not in the table, so they are as typed too: capitals destroy a name such as `media-transcoder`.
 
-**A page says once what it is for.** `data-type-set="dense"` is a page you work in, and `AppShell` sets
-it; `page` is one you read, and the default. The group labels follow (`type-group`), so nobody decides
+**A page says once what it is for.** `data-type-set="dense"` is a page you work in, set on the
+`IndexShell` round it; `page` is one you read, and the default. The group labels follow (`type-group`), so nobody decides
 label by label.
 
 **Type the word normally and let the component draw the capitals.** `<Badge>FAILED</Badge>` is a
@@ -607,12 +609,17 @@ screen starts in the work: no hero, no welcome, and no sentence describing itsel
 ### A front page has its own rules
 
 A front page introduces something: a landing page, or the way in to some documentation. A page people work
-in or read is not one. It has two things that no other page has:
+in or read is not one. It has three things that no other page has:
 
 - **One large picture, in flat colour.** On `sketch` a picture is normally hatched. Across half a screen that
   is all lines, and nothing in it leads. So this one is filled, under an ink outline of 1.75px, with the
   first accent at full strength, the second at 55% and the third at 25%, because three dark inks side by
-  side flatten. Where the title is cut out of the picture, all three are at full strength.
+  side flatten. Where the title is cut out of the picture, all three are at full strength. So are they in a
+  picture made of bars or lines, which has no outline: the ground between them keeps the inks apart, and
+  light fades by thinning.
+- **One light may glow, on `slate` only.** The ring of a horizon is the single thing in the system that is
+  blurred. On `sketch` the ring of a front page is plain, or filled with its accent at 25%. The one on the
+  blog and the desktop is a smaller drawing, and is hatched.
 - **A title in the statement face**: Big Shoulders Display at 900, as large as its space allows, once to a
   page and for nothing else. The package does not ship it, so the page loads it, with the display stack
   behind it.
@@ -648,9 +655,8 @@ keeps the `delta` roles. `DeltaValue` is the one implementation.
 
 ### A page declares its chrome
 
-A permanent sidebar and top bar are two bands of navigation round the work, all day. `IndexShell` is
-for an application that wants its content first; `AppShell` stays for one whose navigation should
-always be visible.
+A permanent sidebar and top bar are two bands of navigation round the work, all day. `IndexShell` has
+neither: the content comes first, and the menu is one press away.
 
 - **`IndexShell` has no setting for its chrome.** Each `ShellPage` decides, by whether it has something to
   keep on screen. With no `context` the page has only a floating icon, and the title scrolls away with
@@ -658,6 +664,18 @@ always be visible.
   width there is always a bar. So a bar with nothing in it cannot be asked for.
 - **A page gives `context` for what it is, not the state it is in.** A bar that appears when the first row
   is ticked moves every row under the pointer.
+- **The pages gone between all day can wait under the bottom edge.** `dock` names three to five of them. With a mouse on
+  a wide screen they rise when the pointer or Tab reaches the handle, and take the corner's place. The handle keeps
+  the count of what needs acting on. By touch there is the corner.
+- **The index is a list, or tiles.** `menu="launcher"` is a flat tile for each page, for some twenty at most. A
+  bigger application, or one whose pages look alike as pictures, keeps the list.
+- **A tile is as big as what it has to say.** An entry's `live` gives it a figure, which makes it large, or a few words,
+  which make it wide. There is no setting for the size, so a big tile is never an empty one.
+- **One tile is coloured, and it means one thing.** By default it is the most pressing thing there is, so with nothing to
+  act on the launcher has no colour. `highlight="current"` gives it to the page you are on instead. The dock does the
+  same. Icons keep the ink: a colour on them would say nothing.
+- **The shell is quieter than the page.** Its lines are hairlines, its entries are body text, and colour is in a word or
+  a line. Only what needs acting on is filled, or one tile. `data-weight="strong"` on it draws the lines heavier.
 - **The control never moves**, and the index opens one way: the page slides aside and stays in view.
 - **Colour is place.** Each group of destinations has one accent. The corner wears it, and it underlines the
   group's name, as wide as the word, with a hairline carrying on across the column. Intents are kept for

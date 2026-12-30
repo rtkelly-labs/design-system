@@ -75,7 +75,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
         ref={ref}
         data-slot="track-card"
         className={cn(
-          'border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base font-sans text-content-primary strong:shadow-hard-lg',
+          'border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base text-content-primary strong:shadow-hard-lg',
           className,
         )}
         {...props}
@@ -83,25 +83,25 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
         {/* Top Track Header Bar */}
         <div
           data-slot="track-card-header"
-          className="flex flex-wrap items-center justify-between gap-3 border-b strong:border-b-2 border-edge-default strong:border-edge-strong bg-surface-raised px-4 py-3"
+          className="flex flex-wrap items-center justify-between gap-3 border-b strong:border-b-2 border-edge-subtle strong:border-edge-strong bg-surface-raised px-4 py-3"
         >
           <div className="flex items-center gap-2.5">
             <span
               data-slot="track-card-badge"
-              className="px-2 py-0.5 text-xs font-black bg-accent-primary text-content-inverse"
+              className="px-2 py-0.5 type-label tabular-nums bg-accent-primary text-content-inverse"
             >
               Track {trackNumber}
             </span>
             <span
               data-slot="track-card-title"
-              className="text-xs font-bold text-content-secondary tracking-wider"
+              className="type-label text-content-secondary"
             >
               {title}
             </span>
           </div>
           <div
             data-slot="track-card-stats"
-            className="text-xs font-bold text-content-muted"
+            className="type-note type-strong tabular-nums text-content-muted"
           >
             {completedCount}/{totalCount} completed ({progressPct}%)
           </div>
@@ -110,12 +110,12 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
         {/* Description & Progress Section */}
         <div
           data-slot="track-card-summary"
-          className="border-b strong:border-b-2 border-edge-default strong:border-edge-strong bg-surface-raised/40 p-4 space-y-3"
+          className="border-b strong:border-b-2 border-edge-subtle strong:border-edge-strong bg-surface-raised/40 p-4 space-y-3"
         >
           {description && (
             <p
               data-slot="track-card-description"
-              className="font-sans text-sm text-content-secondary leading-relaxed"
+              className="type-body text-content-secondary"
             >
               {description}
             </p>
@@ -133,7 +133,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
                 style={progressStyle}
               />
             </div>
-            <div className="flex justify-between text-[length:var(--ds-type-caption)] text-content-muted font-bold">
+            <div className="flex justify-between type-note type-strong tabular-nums text-content-muted">
               <span>0% start</span>
               <span>Target: complete {totalCount} units</span>
               <span>100% ready</span>
@@ -169,7 +169,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
                   <div
                     data-slot="track-card-item-icon"
                     className={cn(
-                      'w-6 h-6 shrink-0 flex items-center justify-center font-bold text-xs border',
+                      'w-6 h-6 shrink-0 flex items-center justify-center type-note type-strong tabular-nums border',
                       isCompleted
                         ? 'bg-intent-success border-intent-success text-content-inverse'
                         : isCurrent
@@ -190,7 +190,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
                     <div className="flex items-center gap-2">
                       <span
                         className={cn(
-                          'text-xs font-bold truncate',
+                          'type-label truncate',
                           isCurrent
                             ? 'text-content-primary'
                             : isCompleted
@@ -207,7 +207,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
                       )}
                     </div>
                     {item.summary && (
-                      <p className="font-sans text-xs text-content-muted line-clamp-1 mt-0.5">
+                      <p className="type-note text-content-muted line-clamp-1 mt-0.5">
                         {item.summary}
                       </p>
                     )}
@@ -216,7 +216,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
 
                 <div className="flex items-center gap-3 shrink-0">
                   {item.duration && (
-                    <span className="text-[length:var(--ds-type-caption)] text-content-muted font-bold">
+                    <span className="type-note type-strong tabular-nums text-content-muted">
                       {item.duration}
                     </span>
                   )}
@@ -225,7 +225,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
  
  className="text-content-muted group-hover:text-accent-primary group-hover:translate-x-0.5 transition-all" />
                   ) : (
-                    <span className="text-[length:var(--ds-type-caption)] text-content-muted font-bold">
+                    <span className="type-note type-strong tabular-nums text-content-muted">
                       Coming soon
                     </span>
                   )}

@@ -10,8 +10,8 @@ import { recipe } from '../lib/recipe';
 // frames would be as many boxes as there are questions (ADR 0010).
 const accordion = recipe({
   slots: {
-    root: 'flex w-full flex-col border-b border-edge-default strong:border-b-2 strong:border-edge-strong text-content-primary',
-    item: 'border-t border-edge-default strong:border-t-2 strong:border-edge-strong',
+    root: 'flex w-full flex-col border-b border-edge-subtle strong:border-b-2 strong:border-edge-strong text-content-primary',
+    item: 'border-t border-edge-subtle strong:border-t-2 strong:border-edge-strong',
     heading: 'm-0',
     trigger:
       'group flex min-h-control w-full cursor-pointer items-center justify-between gap-3 border-0 bg-transparent px-0 py-2 text-left '

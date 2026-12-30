@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { ChartIcon, DropletIcon, InboxIcon, LayersIcon, PrinterIcon, ReceiptIcon, StampIcon, TruckIcon } from '../icons';
 import { IndexShell, ShellPage, ShellPageTitle, ShellPanel } from '../components/IndexShell';
-import type { IndexShellGroup, IndexShellPage, IndexShellSection } from '../components/IndexShell';
+import type { IndexShellGroup, IndexShellLive, IndexShellPage, IndexShellSection } from '../components/IndexShell';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { Progress } from '../components/Progress';
@@ -68,6 +68,15 @@ const GROUPS: IndexShellGroup[] = [
   },
 ];
 
+// What some of the pages have to say now. The rest have nothing, and stay small.
+const LIVE: Record<string, IndexShellLive> = {
+  presses: { figure: '1 stopped', text: ['Heidelberg 2: paper jam', 'Four running'] },
+  proofs: { text: 'Tea labels and one more' },
+  orders: { figure: 14, text: 'New since yesterday' },
+  invoices: { text: '£2,530 is due this week' },
+};
+const LIVE_GROUPS = GROUPS.map((group) => ({ ...group, items: group.items.map((item) => ({ ...item, live: LIVE[item.id] })) }));
+
 const CUSTOMERS = ['Alder Books', 'Fenwick Tea', 'Harbour Theatre', 'Marlow Museum'];
 const JOBS = ['Letterpress cards', 'Exhibition posters', 'Tea labels', 'Season programme', 'Bookplates'];
 const ORDERS = Array.from({ length: 28 }, (_, index) => ({
@@ -116,6 +125,82 @@ export const Default: Story = {
       </ShellPage>
     </IndexShell>
   ),
+};
+
+/**
+ * `menu="launcher"`: a tile for each page. One with something `live` to say is
+ * bigger: a `figure` makes it large, `text` makes it wide. It is narrower than
+ * the list, so more of the page stays in view. One tile is filled, for the most
+ * pressing thing there is. The arrow keys move across and down.
+ */
+export const Launcher: Story = {
+  args: { label: 'Works menu', groups: LIVE_GROUPS, activeId: 'orders', menu: 'launcher', defaultOpen: true },
+  render: Default.render,
+  play: async ({ canvas }) => {
+    const entry = (name: RegExp) => canvas.getByRole('link', { name });
+    entry(/^Orders/).focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(entry(/^Proofs/)).toHaveFocus();
+    // Past the large tile, and not to the row beside it.
+    entry(/^Orders/).focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(entry(/^Presses/)).toHaveFocus();
+  },
+};
+
+/** `highlight="current"`: the filled tile is the page you are on. What needs acting on has its count. */
+export const LauncherCurrent: Story = {
+  ...Launcher,
+  args: { ...Launcher.args, highlight: 'current' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('link', { name: /^Orders/ })).toHaveAttribute('data-filled');
+  },
+};
+
+/** Names and figures longer than their tiles, an entry with no icon, and nothing that needs acting on, so nothing is filled. */
+export const LauncherLongText: Story = {
+  ...Launcher,
+  args: {
+    ...Launcher.args,
+    activeId: 'terms',
+    groups: [{
+      label: 'Company',
+      items: [
+        { id: 'turnover', icon: ChartIcon, label: 'Turnover before returns and discounts', href: '#turnover', live: { figure: '£1,234,567.89', text: ['Up on the same week of last year, by a little', 'The books close on Friday'] } },
+        { id: 'terms', label: 'Internationalisation', href: '#terms' },
+        { id: 'stock', icon: LayersIcon, label: 'Stock taking and counting', href: '#stock' },
+        { id: 'fleet', icon: TruckIcon, label: 'Delivery vans and couriers', href: '#fleet', live: { text: 'Six out, two in the yard and one at the garage until the end of next week' } },
+      ],
+    }],
+  },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector('[data-filled]')).toBeNull();
+    for (const tile of canvasElement.querySelectorAll('[data-tile]')) await expect(tile.scrollWidth).toBeLessThanOrEqual(tile.clientWidth);
+  },
+};
+
+/**
+ * `dock` names the few pages people go between all day. With a mouse on a wide
+ * screen they wait under the bottom edge, and only a handle is left on the page;
+ * it keeps the count of what needs acting on. Pointing at it, or reaching it
+ * with Tab, brings them up. The last button opens the menu, so there is no
+ * corner control. Touch and narrow screens have the corner and no dock.
+ */
+export const Dock: Story = {
+  args: { label: 'Works menu', groups: LIVE_GROUPS, activeId: 'orders', menu: 'launcher', dock: ['orders', 'proofs', 'presses', 'reports'] },
+  render: Default.render,
+};
+
+/** The dock when it is reached for. Its last button opens the launcher. */
+export const DockRaised: Story = {
+  ...Dock,
+  play: async ({ canvasElement }) => {
+    const dock = canvasElement.querySelector<HTMLElement>('[data-slot="index-shell-dock"]')!;
+    // Where there is no pointer to hover with, there is the corner instead.
+    if (getComputedStyle(dock).display === 'none') return;
+    within(dock).getByRole('link', { name: /^Orders/ }).focus();
+    await waitFor(() => expect(dock.querySelector('ul')!.getBoundingClientRect().bottom).toBeLessThan(window.innerHeight));
+  },
 };
 
 /**
