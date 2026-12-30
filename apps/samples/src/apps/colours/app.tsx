@@ -37,7 +37,7 @@ export default function Colours() {
     void copy(utility);
   };
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-8 p-6">
+    <main id="main-content" className="mx-auto flex max-w-3xl flex-col gap-8 p-6">
       <header>
         <h1 className="m-0 font-display text-3xl font-bold">Which colour is this?</h1>
         <p className="m-0 mt-2 text-content-secondary">Pick or paste a colour to find the token nearest to it in {LEVELS[level].label}.</p>
@@ -78,7 +78,7 @@ export default function Colours() {
             const ratio = contrastRatio(last, under);
             const verdict = reads(ratio);
             return (
-              <li key={ground} className="flex flex-col gap-3 border-2 border-edge-default p-4" style={{ backgroundColor: under }}>
+              <li key={ground} className="flex flex-col gap-3 border strong:border-2 border-edge-default p-4" style={{ backgroundColor: under }}>
                 <span aria-hidden="true" className="font-display text-2xl font-bold" style={{ color: last }}>Aa 123</span>
                 <span className="font-mono text-sm text-content-secondary">surface-{ground}</span>
                 <span className="flex flex-wrap items-center gap-2">
