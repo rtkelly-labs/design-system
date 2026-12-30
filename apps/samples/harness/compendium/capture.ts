@@ -1,8 +1,8 @@
 /**
  * Playwright capture and Chromium A4 PDF printing for the Samples Compendium.
  *
- * Uses a single Chromium browser instance and sequential page capture to stay
- * light on shared machines. No sleeps: waits for load, fonts, semantic locator
+ * Uses a single Chromium browser instance and, by default, one page at a time to
+ * stay light on shared machines; `--workers` captures several at once. No sleeps: waits for load, fonts, semantic locator
  * visibility, and two animation frames for layout settlement.
  */
 
@@ -45,6 +45,20 @@ export interface CaptureOptions {
   outDir: string;
   /** Samples another variant registers and this checkout does not (slug → title): captured on their default path, absent where they 404. */
   otherSamples?: ReadonlyMap<string, string>;
+  /** Pages captured at once, each in its own context. Default 1. */
+  workers?: number;
+}
+
+/** One plate to capture. */
+interface Plate {
+  slug: string;
+  title: string;
+  path: SamplePath;
+  level: string;
+  variant: ServedVariant;
+  weight: WeightValue;
+  widthId: WidthPresetId;
+  isSummaryPlate: boolean;
 }
 
 /** The path for a sample this checkout does not register: the page as it opens. */
@@ -142,6 +156,12 @@ async function settlePage(page: Page): Promise<void> {
     await new Promise<void>((resolve) =>
       requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
     );
+    // A transition still playing gives the measurements a shadow or a frame
+    // halfway, a different one each run. The screenshot ends finite animations
+    // too, so the counts under a plate are of what the plate shows.
+    for (const animation of document.getAnimations()) {
+      if (Number.isFinite(Number(animation.effect?.getComputedTiming().endTime))) animation.finish();
+    }
   });
 }
 
@@ -624,7 +644,7 @@ async function clearAlignmentOverlays(page: Page): Promise<void> {
 
 /**
  * Capture every requested `(sample, path, width, weight, level, variant)` plate
- * using a single Chromium browser instance.
+ * using a single Chromium browser instance, `workers` pages at a time.
  *
  * When `edition` is `'both'`, captures each page once, measures DOM facts once,
  * and writes both the full-resolution PNG (`plates/`) and—for default-path summary
@@ -658,152 +678,167 @@ export async function captureAllPlates(browser: Browser, options: CaptureOptions
       ? options.widths.filter((w) => w === 'desktop')
       : options.widths;
 
-  // Reuse one context/page per viewport width so we never spin up dozens of contexts.
-  for (const widthId of widthsToCapture) {
+  const capturePlate = async (page: Page, plate: Plate): Promise<void> => {
+    const { slug, title, path: p, level, variant, weight, widthId, isSummaryPlate } = plate;
     const preset = WIDTH_PRESETS[widthId];
-    const context = await browser.newContext({
-      viewport: { width: preset.width, height: preset.height },
-      deviceScaleFactor: 2,
-      reducedMotion: 'reduce',
-    });
-    const page = await context.newPage();
-    page.setDefaultTimeout(10_000);
+    const weightNoOp = !variant.meta.weightSupported;
+    const baseName = `${safeSegment(variant.meta.id)}--${slug}--${p.id}--${level}--${widthId}--${weight}`;
+    const detailFile = `${baseName}.png`;
+    const summaryFile = `${baseName}.jpg`;
+    const url = buildSampleUrl(variant.origin, slug, level, weight);
+
+    const record: PlateRecord = {
+      variantId: variant.meta.id,
+      sample: slug,
+      sampleTitle: title,
+      pathId: p.id,
+      pathLabel: p.label,
+      level,
+      widthId,
+      viewportWidth: preset.width,
+      viewportHeight: preset.height,
+      weight,
+      weightNoOp,
+    };
 
     try {
-      for (const slug of options.samples) {
-        const otherTitle = options.otherSamples?.get(slug);
-        const meta = sampleMeta.get(slug) ?? (otherTitle === undefined ? undefined : { title: otherTitle });
-        if (!meta) throw new Error(`Unknown sample slug "${slug}"`);
-        const allPaths = sampleMeta.has(slug) ? pathsForSample(slug) : [OTHER_SAMPLE_PATH];
-        const paths = options.edition === 'summary' || wantReview ? allPaths.filter((p) => p.id === 'default') : allPaths;
+      const response = await page.goto(url, { waitUntil: 'load' });
+      // A commit without this sample serves its 404 page: that is an absent
+      // view, not a plate to compare.
+      if (response?.status() === 404) {
+        record.absent = true;
+        records.push(record);
+        return;
+      }
+      await settlePage(page);
+      // A source that lacks the level falls back to another one in its
+      // init script; a plate labelled with a level it does not show is
+      // worse than no plate.
+      const rendered = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+      if (rendered !== level) {
+        throw new Error(`rendered data-theme ${JSON.stringify(rendered)}, not the requested ${JSON.stringify(level)}`);
+      }
+      if (p.drive) {
+        await p.drive(page);
+        await settlePage(page);
+      }
+      record.facts = { ...(await measureDomFacts(page, p.fullPage ?? false)), strength: await measureStrength(page), shape: await measureShape(page, p.fullPage ?? false) };
+      record.alignment = await measureDomAlignment(page);
 
-        for (const p of paths) {
-          const isSummaryPlate =
-            wantSummary &&
-            p.id === 'default' &&
-            (widthId === 'desktop' || (widthId === 'phone' && summaryIncludesPhone));
+      if (wantReview) {
+        // Inventory and image come from the same settled page, before any overlay is drawn.
+        const inventory = await measureDomInventory(page, p.fullPage ?? false);
+        writeFileSync(path.join(reviewDir, 'inventory', `${baseName}.json`), JSON.stringify(inventory));
+        record.inventoryPath = path.posix.join('review', 'inventory', `${baseName}.json`);
+        await page.screenshot({
+          path: path.join(reviewDir, 'plates', summaryFile),
+          type: 'jpeg',
+          quality: 85,
+          scale: 'css',
+          fullPage: p.fullPage ?? false,
+          animations: 'disabled',
+        });
+        record.reviewImagePath = path.posix.join('review', 'plates', summaryFile);
+        // Lossless, for the pixel detectors: a JPEG's own artefacts would read as change.
+        await page.screenshot({
+          path: path.join(reviewDir, 'pixels', detailFile),
+          type: 'png',
+          scale: 'css',
+          fullPage: p.fullPage ?? false,
+          animations: 'disabled',
+        });
+        record.pixelPath = path.posix.join('review', 'pixels', detailFile);
+        // The same view with its content taken away: the framing alone (skeleton.ts).
+        await captureSkeleton(page, { path: path.join(reviewDir, 'skeleton', detailFile), fullPage: p.fullPage ?? false });
+        record.skeletonPath = path.posix.join('review', 'skeleton', detailFile);
+      }
 
-          for (const weight of options.weights) {
-            for (const level of options.levels) {
-              for (const variant of options.variants) {
-                const weightNoOp = !variant.meta.weightSupported;
-                const baseName = `${safeSegment(variant.meta.id)}--${slug}--${p.id}--${level}--${widthId}--${weight}`;
-                const detailFile = `${baseName}.png`;
-                const summaryFile = `${baseName}.jpg`;
-                const url = buildSampleUrl(variant.origin, slug, level, weight);
+      if (isSummaryPlate) {
+        await page.screenshot({
+          path: path.join(summaryPlatesDir, summaryFile),
+          type: 'jpeg',
+          quality: 75,
+          scale: 'css',
+          fullPage: p.fullPage ?? false,
+          animations: 'disabled',
+        });
+        record.summaryImagePath = path.posix.join('plates-summary', summaryFile);
+      }
 
-                const record: PlateRecord = {
-                  variantId: variant.meta.id,
-                  sample: slug,
-                  sampleTitle: meta.title,
-                  pathId: p.id,
-                  pathLabel: p.label,
-                  level,
-                  widthId,
-                  viewportWidth: preset.width,
-                  viewportHeight: preset.height,
-                  weight,
-                  weightNoOp,
-                };
+      if (wantDetail) {
+        const misalignedRows = record.alignment.worstRows.filter(
+          (r) =>
+            r.heightSpreadPx > ALIGNMENT_SPREAD_THRESHOLD_PX ||
+            r.centerSpreadPx > ALIGNMENT_SPREAD_THRESHOLD_PX,
+        );
+        try {
+          if (misalignedRows.length > 0) {
+            await applyAlignmentOverlays(page, misalignedRows);
+          }
+          await page.screenshot({
+            path: path.join(platesDir, detailFile),
+            fullPage: p.fullPage ?? false,
+            animations: 'disabled',
+          });
+          record.imagePath = path.posix.join('plates', detailFile);
+        } finally {
+          if (misalignedRows.length > 0) {
+            await clearAlignmentOverlays(page);
+          }
+        }
+      }
+    } catch (error) {
+      record.error = error instanceof Error ? error.message.split('\n')[0] : String(error);
+    }
+    records.push(record);
+  };
 
-                try {
-                  const response = await page.goto(url, { waitUntil: 'load' });
-                  // A commit without this sample serves its 404 page: that is an absent
-                  // view, not a plate to compare.
-                  if (response?.status() === 404) {
-                    record.absent = true;
-                    records.push(record);
-                    continue;
-                  }
-                  await settlePage(page);
-                  // A source that lacks the level falls back to another one in its
-                  // init script; a plate labelled with a level it does not show is
-                  // worse than no plate.
-                  const rendered = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
-                  if (rendered !== level) {
-                    throw new Error(`rendered data-theme ${JSON.stringify(rendered)}, not the requested ${JSON.stringify(level)}`);
-                  }
-                  if (p.drive) {
-                    await p.drive(page);
-                    await settlePage(page);
-                  }
-                  record.facts = { ...(await measureDomFacts(page, p.fullPage ?? false)), strength: await measureStrength(page), shape: await measureShape(page, p.fullPage ?? false) };
-                  record.alignment = await measureDomAlignment(page);
+  for (const widthId of widthsToCapture) {
+    const preset = WIDTH_PRESETS[widthId];
+    const queue: Plate[] = [];
+    for (const slug of options.samples) {
+      const otherTitle = options.otherSamples?.get(slug);
+      const meta = sampleMeta.get(slug) ?? (otherTitle === undefined ? undefined : { title: otherTitle });
+      if (!meta) throw new Error(`Unknown sample slug "${slug}"`);
+      const allPaths = sampleMeta.has(slug) ? pathsForSample(slug) : [OTHER_SAMPLE_PATH];
+      const paths = options.edition === 'summary' || wantReview ? allPaths.filter((p) => p.id === 'default') : allPaths;
 
-                  if (wantReview) {
-                    // Inventory and image come from the same settled page, before any overlay is drawn.
-                    const inventory = await measureDomInventory(page, p.fullPage ?? false);
-                    writeFileSync(path.join(reviewDir, 'inventory', `${baseName}.json`), JSON.stringify(inventory));
-                    record.inventoryPath = path.posix.join('review', 'inventory', `${baseName}.json`);
-                    await page.screenshot({
-                      path: path.join(reviewDir, 'plates', summaryFile),
-                      type: 'jpeg',
-                      quality: 85,
-                      scale: 'css',
-                      fullPage: p.fullPage ?? false,
-                      animations: 'disabled',
-                    });
-                    record.reviewImagePath = path.posix.join('review', 'plates', summaryFile);
-                    // Lossless, for the pixel detectors: a JPEG's own artefacts would read as change.
-                    await page.screenshot({
-                      path: path.join(reviewDir, 'pixels', detailFile),
-                      type: 'png',
-                      scale: 'css',
-                      fullPage: p.fullPage ?? false,
-                      animations: 'disabled',
-                    });
-                    record.pixelPath = path.posix.join('review', 'pixels', detailFile);
-                    // The same view with its content taken away: the framing alone (skeleton.ts).
-                    await captureSkeleton(page, { path: path.join(reviewDir, 'skeleton', detailFile), fullPage: p.fullPage ?? false });
-                    record.skeletonPath = path.posix.join('review', 'skeleton', detailFile);
-                  }
+      for (const p of paths) {
+        const isSummaryPlate =
+          wantSummary &&
+          p.id === 'default' &&
+          (widthId === 'desktop' || (widthId === 'phone' && summaryIncludesPhone));
 
-                  if (isSummaryPlate) {
-                    await page.screenshot({
-                      path: path.join(summaryPlatesDir, summaryFile),
-                      type: 'jpeg',
-                      quality: 75,
-                      scale: 'css',
-                      fullPage: p.fullPage ?? false,
-                      animations: 'disabled',
-                    });
-                    record.summaryImagePath = path.posix.join('plates-summary', summaryFile);
-                  }
-
-                  if (wantDetail) {
-                    const misalignedRows = record.alignment.worstRows.filter(
-                      (r) =>
-                        r.heightSpreadPx > ALIGNMENT_SPREAD_THRESHOLD_PX ||
-                        r.centerSpreadPx > ALIGNMENT_SPREAD_THRESHOLD_PX,
-                    );
-                    try {
-                      if (misalignedRows.length > 0) {
-                        await applyAlignmentOverlays(page, misalignedRows);
-                      }
-                      await page.screenshot({
-                        path: path.join(platesDir, detailFile),
-                        fullPage: p.fullPage ?? false,
-                        animations: 'disabled',
-                      });
-                      record.imagePath = path.posix.join('plates', detailFile);
-                    } finally {
-                      if (misalignedRows.length > 0) {
-                        await clearAlignmentOverlays(page);
-                      }
-                    }
-                  }
-                } catch (error) {
-                  record.error = error instanceof Error ? error.message.split('\n')[0] : String(error);
-                }
-                records.push(record);
-              }
+        for (const weight of options.weights) {
+          for (const level of options.levels) {
+            for (const variant of options.variants) {
+              queue.push({ slug, title: meta.title, path: p, level, variant, weight, widthId, isSummaryPlate });
             }
           }
         }
       }
-    } finally {
-      await context.close();
     }
+
+    // One context and page per worker and viewport width, reused for every plate it
+    // takes, so a run never holds more than `workers` contexts. Records arrive in
+    // whatever order the workers finish; the sort below restores the order.
+    const workers = Math.min(options.workers ?? 1, queue.length);
+    await Promise.all(
+      Array.from({ length: workers }, async () => {
+        const context = await browser.newContext({
+          viewport: { width: preset.width, height: preset.height },
+          deviceScaleFactor: 2,
+          reducedMotion: 'reduce',
+        });
+        try {
+          const page = await context.newPage();
+          page.setDefaultTimeout(10_000);
+          for (let plate = queue.shift(); plate; plate = queue.shift()) await capturePlate(page, plate);
+        } finally {
+          await context.close();
+        }
+      }),
+    );
   }
 
   // Reorder records into sample -> path -> width -> weight -> level -> variant order

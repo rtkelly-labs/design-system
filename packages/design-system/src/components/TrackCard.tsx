@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Lock } from 'lucide-react';
+import { ArrowRightIcon, CheckIcon, LockIcon } from '../icons';
 import { type CSSProperties, forwardRef, type HTMLAttributes } from 'react';
 import { cn } from '../lib/recipe';
 
@@ -42,7 +42,7 @@ export interface TrackCardProps extends HTMLAttributes<HTMLDivElement> {
  * ```tsx
  * <TrackCard
  *   trackNumber="01"
- *   title="MINI-KAFKA ENGINE"
+ *   title="Mini-Kafka engine"
  *   description="A comprehensive deep-dive into append-only commit logs."
  *   items={[
  *     { id: '1', number: '01', title: 'Segment Storage', status: 'completed' },
@@ -75,7 +75,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
         ref={ref}
         data-slot="track-card"
         className={cn(
-          'border-2 border-edge-default strong:border-edge-strong bg-surface-base font-sans text-content-primary strong:shadow-hard-lg',
+          'border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base font-sans text-content-primary strong:shadow-hard-lg',
           className,
         )}
         {...props}
@@ -83,7 +83,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
         {/* Top Track Header Bar */}
         <div
           data-slot="track-card-header"
-          className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-edge-default strong:border-edge-strong bg-surface-raised px-4 py-3"
+          className="flex flex-wrap items-center justify-between gap-3 border-b strong:border-b-2 border-edge-default strong:border-edge-strong bg-surface-raised px-4 py-3"
         >
           <div className="flex items-center gap-2.5">
             <span
@@ -110,7 +110,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
         {/* Description & Progress Section */}
         <div
           data-slot="track-card-summary"
-          className="border-b-2 border-edge-default strong:border-edge-strong bg-surface-raised/40 p-4 space-y-3"
+          className="border-b strong:border-b-2 border-edge-default strong:border-edge-strong bg-surface-raised/40 p-4 space-y-3"
         >
           {description && (
             <p
@@ -133,7 +133,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
                 style={progressStyle}
               />
             </div>
-            <div className="flex justify-between text-[length:var(--ds-type-caption)] text-content-muted font-bold uppercase">
+            <div className="flex justify-between text-[length:var(--ds-type-caption)] text-content-muted font-bold">
               <span>0% start</span>
               <span>Target: complete {totalCount} units</span>
               <span>100% ready</span>
@@ -178,9 +178,9 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
                     )}
                   >
                     {isCompleted ? (
-                      <Check size={14} strokeWidth={3} />
+                      <CheckIcon size="sm" />
                     ) : isUpcoming ? (
-                      <Lock size={12} strokeWidth={2} />
+                      <LockIcon />
                     ) : (
                       item.number
                     )}
@@ -201,7 +201,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
                         {item.title}
                       </span>
                       {isCurrent && (
-                        <span className="px-1.5 py-0.5 text-[length:var(--ds-type-caption)] font-black bg-accent-secondary text-content-inverse uppercase tracking-wider">
+                        <span className="px-1.5 py-0.5 type-status bg-accent-secondary text-content-inverse">
                           Active
                         </span>
                       )}
@@ -221,10 +221,9 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
                     </span>
                   )}
                   {item.href ? (
-                    <ArrowRight
-                      size={14}
-                      className="text-content-muted group-hover:text-accent-primary group-hover:translate-x-0.5 transition-all"
-                    />
+                    <ArrowRightIcon size="sm"
+ 
+ className="text-content-muted group-hover:text-accent-primary group-hover:translate-x-0.5 transition-all" />
                   ) : (
                     <span className="text-[length:var(--ds-type-caption)] text-content-muted font-bold">
                       Coming soon

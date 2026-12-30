@@ -1,7 +1,6 @@
 'use client';
 
-import { ChevronDown } from 'lucide-react';
-import { InlineAction, Tabs, TabsList, TabsPanel, TabsTab, Terminal } from '@rtkelly-labs/design-system';
+import { ChevronDownIcon, InlineAction, Tabs, TabsList, TabsPanel, TabsTab, Terminal } from '@rtkelly-labs/design-system';
 import type { TerminalRun } from '@rtkelly-labs/design-system';
 import { nameOf } from './data';
 import type { Note, NoteAction } from './data';
@@ -37,7 +36,7 @@ export function Panel({ view, onView, onHide, problems, review, runs, onCommand,
             <TabsTab value="terminal" className={TAB}>Terminal</TabsTab>
           </TabsList>
           <button type="button" aria-label="Hide the panel" onClick={onHide} className="flex size-7 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-content-secondary hover:bg-surface-raised hover:text-content-primary pointer-coarse:size-11">
-            <ChevronDown aria-hidden="true" className="size-4" />
+            <ChevronDownIcon size="sm" />
           </button>
         </div>
         <TabsPanel value="problems" className="min-h-0 flex-1 overflow-y-auto pb-2">

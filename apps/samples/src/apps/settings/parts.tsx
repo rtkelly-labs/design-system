@@ -93,7 +93,7 @@ export function SaveBar({
         <Button type="button" size="sm" onClick={onDiscard} disabled={dirtyCount === 0 || saving}>
           Discard
         </Button>
-        <Button type="submit" variant="primary" size="sm" bracketed disabled={dirtyCount === 0 || saving}>
+        <Button type="submit" variant="primary" size="sm" disabled={dirtyCount === 0 || saving}>
           {saving ? 'Saving' : 'Save changes'}
         </Button>
       </ButtonGroup>

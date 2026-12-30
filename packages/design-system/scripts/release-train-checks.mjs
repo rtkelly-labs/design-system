@@ -29,10 +29,14 @@
  * `evidence` (ci.yml's manifest job) and `archive` (evidence-archive.yml,
  * which GitHub attaches to main's head) record what CI produced; neither says
  * anything about the code, and a red or slow one must not hold a deployment.
+ *
+ * `walkthrough` (storybook-walkthrough.yml) photographs every story and asserts
+ * nothing. It takes up to seven minutes a day, and
+ * a train that finds it running waits for the next one, eight to sixteen hours.
  * Matching is by substring, so these also cover any job whose name contains
  * them — none of the gating jobs does.
  */
-const OBSERVERS = ['backup-main', 'deployment-drift', 'parity', 'evidence', 'archive'];
+const OBSERVERS = ['backup-main', 'deployment-drift', 'parity', 'evidence', 'archive', 'walkthrough'];
 
 /**
  * The train's own run, excluded by **run id** rather than by name.

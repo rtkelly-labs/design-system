@@ -14,7 +14,7 @@ export default function ConfirmDeploy() {
 
   return (
     <>
-      <Button variant="primary" bracketed onClick={() => setOpen(true)}>
+      <Button variant="primary" onClick={() => setOpen(true)}>
         Promote to production
       </Button>
       <Modal
@@ -26,7 +26,7 @@ export default function ConfirmDeploy() {
             <Button size="sm" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button size="sm" variant="primary" bracketed onClick={promote}>
+            <Button size="sm" variant="primary" onClick={promote}>
               Promote
             </Button>
           </div>
@@ -39,7 +39,7 @@ export default function ConfirmDeploy() {
           <dd className="m-0">lhr1</dd>
           <dt className="text-content-muted">Checks</dt>
           <dd className="m-0">
-            <Badge accent="success">14 / 14 PASSED</Badge>
+            <Badge accent="success">14 / 14 passed</Badge>
           </dd>
         </dl>
       </Modal>

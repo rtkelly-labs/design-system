@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
-import { Check } from 'lucide-react';
+import { CheckIcon } from '../../icons';
 import { recipe } from '../../lib/recipe';
 import { ACCENT_CLASS_MAPS, accentTextClass, canonicalAccent } from '../../lib/accentClasses';
 import { Card, type CardWeight } from '../Card';
@@ -41,7 +41,7 @@ export interface PricingGridProps
  * ```tsx
  * <PricingGrid title="Pricing" columns={2}>
  *   <PricingTier name="Solo" price="$0" period="/month" features={['One workspace']} />
- *   <PricingTier name="Team" price="$12" period="/seat" badge="POPULAR" accent="tertiary" />
+ *   <PricingTier name="Team" price="$12" period="/seat" badge="Popular" accent="tertiary" />
  * </PricingGrid>
  * ```
  */
@@ -85,7 +85,7 @@ export interface PricingTierProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   /** The plan's name, set as the tier's `<h3>`. */
   name: ReactNode;
   /**
-   * The tier's weight. Quiet by default (ADR 0010); set the recommended tier `strong`, so the plan
+   * The tier's weight. Quiet by default (DESIGN.md §6); set the recommended tier `strong`, so the plan
    * the page recommends is the one heavy object in the row.
    */
   weight?: CardWeight;
@@ -122,7 +122,7 @@ export interface PricingTierProps extends Omit<HTMLAttributes<HTMLDivElement>, '
 const pricingTier = recipe({
   slots: {
     root: 'relative flex flex-col justify-between',
-    badge: 'absolute -top-3 left-4 inline-block px-2 py-[0.15rem] font-sans text-[length:var(--ds-type-caption)] font-bold uppercase text-content-inverse',
+    badge: 'absolute -top-3 left-4 inline-block px-2 py-[0.15rem] type-status text-content-inverse',
     name: 'mb-2 font-display text-[1.1rem] font-extrabold text-content-primary',
     priceRow: 'mb-4',
     price: 'font-display text-[3rem] font-black',
@@ -153,8 +153,8 @@ const pricingTier = recipe({
  *   description="For a team that ships together."
  *   features={['Shared workspaces', 'Audit log']}
  *   accent="tertiary"
- *   badge="POPULAR"
- *   action={<Button variant="tertiary" bracketed className="w-full justify-center">Start</Button>}
+ *   badge="Popular"
+ *   action={<Button variant="tertiary" className="w-full justify-center">Start</Button>}
  * />
  * ```
  */
@@ -190,7 +190,7 @@ export const PricingTier = forwardRef<HTMLDivElement, PricingTierProps>(function
           <ul data-slot="pricing-tier-features" className={styles.features()}>
             {features.map((item, i) => (
               <li key={typeof item === 'string' ? item : i} className={styles.feature()}>
-                <Check size={14} aria-hidden="true" className={styles.tick()} />
+                <CheckIcon size="sm" className={styles.tick()} />
                 <span>{item}</span>
               </li>
             ))}

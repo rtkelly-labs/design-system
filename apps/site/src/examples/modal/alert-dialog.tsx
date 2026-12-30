@@ -9,7 +9,7 @@ export default function DeleteProject() {
 
   return (
     <div className="flex flex-wrap items-center gap-4">
-      <Button variant="danger" bracketed disabled={deleted} onClick={() => setOpen(true)}>
+      <Button variant="danger" disabled={deleted} onClick={() => setOpen(true)}>
         {deleted ? 'Deleted' : 'Delete project'}
       </Button>
       {deleted ? (

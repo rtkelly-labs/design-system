@@ -93,7 +93,7 @@ export const DeltaValue = React.forwardRef<HTMLSpanElement, DeltaValueProps>(fun
   if (before == null) {
     return (
       <span ref={ref} data-slot="delta-value" data-state="new" {...rest} className={cn(base, 'text-content-primary', className)}>
-        <span className="text-xs font-bold uppercase tracking-wider text-content-muted">new</span>
+        <span className="type-status text-content-muted">New</span>
         <span>{withUnit(after!)}</span>
       </span>
     );
@@ -102,7 +102,7 @@ export const DeltaValue = React.forwardRef<HTMLSpanElement, DeltaValueProps>(fun
     return (
       <span ref={ref} data-slot="delta-value" data-state="missing" {...rest} className={cn(base, 'text-content-secondary', className)}>
         <span className="line-through">{withUnit(before)}</span>
-        <span className="text-xs font-bold uppercase tracking-wider text-content-muted">gone</span>
+        <span className="type-status text-content-muted">Gone</span>
       </span>
     );
   }

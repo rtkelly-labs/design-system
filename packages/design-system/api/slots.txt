@@ -1,3 +1,5 @@
+a11y-menu	A11yMenu
+a11y-settings	A11ySettings
 accordion	Accordion
 accordion-item	AccordionItem
 accordion-item-body	AccordionItem
@@ -47,7 +49,6 @@ badge	Badge
 barchart	BarChart
 before-after	BeforeAfter
 blog-post	BlogPost
-bracket-text	BracketText
 breadcrumbs	Breadcrumbs
 bullet-chart	BulletChart
 button	Button
@@ -162,6 +163,7 @@ hero	Hero
 hero-actions	Hero
 hero-eyebrow	Hero
 hero-media	Hero
+icon	(shared)
 id-chip	IdChip
 id-chip-copy	IdChip
 id-chip-label	IdChip
@@ -180,8 +182,11 @@ index-shell-detail	IndexShell
 index-shell-group	IndexShell
 index-shell-index	IndexShell
 index-shell-item	IndexShell
+index-shell-landing	IndexShell
 index-shell-nav	IndexShell
 index-shell-options	IndexShell
+index-shell-part	IndexShell
+index-shell-preview	IndexShell
 index-shell-search	IndexShell
 index-shell-sheet	IndexShell
 indexed-section	IndexedSection
@@ -349,6 +354,7 @@ status-mark	StatusMark
 status-page	StatusPage
 status-page-code	StatusPage
 steps	Steps
+steps-marker	Steps
 swatch	Swatch
 swatch-compare	SwatchCompare
 swatch-group	SwatchGroup
@@ -390,8 +396,11 @@ terminal-run	Terminal
 theme-provider	(shared)
 ticker-tape	TickerTape
 ticker-tape-addon	TickerTape
+ticker-tape-controls	TickerTape
+ticker-tape-item	TickerTape
+ticker-tape-items	TickerTape
+ticker-tape-position	TickerTape
 ticker-tape-title	TickerTape
-ticker-tape-track	TickerTape
 time-range-picker	TimeRangePicker
 time-range-presets	(shared)
 time-series-chart	TimeSeriesChart

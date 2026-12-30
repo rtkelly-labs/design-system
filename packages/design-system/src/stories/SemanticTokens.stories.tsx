@@ -35,10 +35,10 @@ export const AppliedToComponents: Story = {
   render: () => (
     <div style={{ display: 'grid', gap: '1.5rem', maxWidth: '640px' }}>
       <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-        <Badge accent="primary">PRIMARY</Badge>
-        <Badge accent="secondary">SECONDARY</Badge>
-        <Badge accent="tertiary">TERTIARY</Badge>
-        <Badge accent="quiet">QUIET</Badge>
+        <Badge accent="primary">Primary</Badge>
+        <Badge accent="secondary">Secondary</Badge>
+        <Badge accent="tertiary">Tertiary</Badge>
+        <Badge accent="quiet">Quiet</Badge>
       </div>
 
       <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
