@@ -20,7 +20,6 @@ type Reason =
  * Each file with a one-sided `border-edge-default` says which of those it is.
  */
 const ONE_SIDED: Readonly<Record<string, Reason>> = {
-  'AppShell.tsx': 'frame of the page',
   'FilterBar.tsx': 'segment of a control',
   'IdChip.tsx': 'segment of a control',
   'IndexShell.tsx': 'heading rule',

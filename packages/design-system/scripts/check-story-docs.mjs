@@ -187,11 +187,6 @@ const UNSTORIED = {
   TableHead: 'Part of the `Components/Data/Table` compound. See `TableHeader`.',
   TableCell: 'Part of the `Components/Data/Table` compound. See `TableHeader`.',
   TableCaption: 'Part of the `Components/Data/Table` compound. See `TableHeader`.',
-  AppSidebar:
-    'One of the five `Components/Layout/AppShell` pieces, documented and asserted there as a subcomponent. A sidebar outside a shell has no drawer and no toggle, so a page of its own would show the half of it that does not collapse.',
-  AppSidebarNav: 'Part of the `Components/Layout/AppShell` composition. See `AppSidebar`.',
-  AppTopbar: 'Part of the `Components/Layout/AppShell` composition. See `AppSidebar`.',
-  AppMain: 'Part of the `Components/Layout/AppShell` composition. See `AppSidebar`.',
   ShellPage:
     'Documented and asserted on `Components/Layout/IndexShell` as a subcomponent. A page outside a shell leaves a corner for a control that is not there, so a page of its own would show it in a context no consumer builds.',
   ShellPageTitle: 'Part of the `Components/Layout/IndexShell` composition. See `ShellPage`.',

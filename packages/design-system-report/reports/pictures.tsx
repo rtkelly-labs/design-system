@@ -109,7 +109,7 @@ const CHOSEN: Readonly<Record<string, () => Picture[]>> = {
 };
 
 /** Whole pages, and what runs the width of one. */
-const PAGES = new Set(['AlertList', 'AppShell', 'BlogPost', 'DependencyCircle', 'DependencyNeighbours', 'FeatureGrid', 'GeneratedBackground', 'Hero', 'IndexShell', 'NotFoundPage', 'PricingGrid', 'ServerErrorPage', 'SiteFooter', 'SiteHeader', 'StatusPage', 'TraceViewer']);
+const PAGES = new Set(['AlertList', 'BlogPost', 'DependencyCircle', 'DependencyNeighbours', 'FeatureGrid', 'GeneratedBackground', 'Hero', 'IndexShell', 'NotFoundPage', 'PricingGrid', 'ServerErrorPage', 'SiteFooter', 'SiteHeader', 'StatusPage', 'TraceViewer']);
 
 /** These have a row of the compendium to themselves and read larger, and as well, without it. */
 const OWN_SIZE = new Set(['DataTable', 'Divider', 'DocPager', 'FilterBar', 'PageHeader', 'Pagination', 'SymbolCard', 'Tabs', 'TokenTable', 'ToolCall', 'VerdictBand']);
