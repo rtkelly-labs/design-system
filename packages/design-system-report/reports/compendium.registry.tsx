@@ -59,6 +59,9 @@ import * as DocsHeaderStories from '../../design-system/src/stories/DocsHeader.s
 import * as DocsSidebarStories from '../../design-system/src/stories/DocsSidebar.stories';
 import * as TableOfContentsStories from '../../design-system/src/stories/TableOfContents.stories';
 import * as DocPagerStories from '../../design-system/src/stories/DocPager.stories';
+import * as ColorFieldStories from '../../design-system/src/stories/ColorField.stories';
+import * as FileDropStories from '../../design-system/src/stories/FileDrop.stories';
+import * as ContextMenuStories from '../../design-system/src/stories/ContextMenu.stories';
 import * as A11yMenuStories from '../../design-system/src/stories/A11yMenu.stories';
 import * as A11ySettingsStories from '../../design-system/src/stories/A11ySettings.stories';
 import * as SegmentedControlStories from '../../design-system/src/stories/SegmentedControl.stories';
@@ -95,7 +98,7 @@ import * as ResourceStateStories from '../../design-system/src/stories/ResourceS
 import * as IdChipStories from '../../design-system/src/stories/IdChip.stories';
 import * as BulletChartStories from '../../design-system/src/stories/BulletChart.stories';
 import * as ActivityGridStories from '../../design-system/src/stories/ActivityGrid.stories';
-import * as AsciiGaugeStories from '../../design-system/src/stories/AsciiGauge.stories';
+import * as GaugeStories from '../../design-system/src/stories/Gauge.stories';
 import * as TelemetryGaugeStories from '../../design-system/src/stories/TelemetryGauge.stories';
 import * as TickerTapeStories from '../../design-system/src/stories/TickerTape.stories';
 import * as UptimeStripStories from '../../design-system/src/stories/UptimeStrip.stories';
@@ -109,6 +112,7 @@ import * as DecisionStories from '../../design-system/src/stories/Decision.stori
 import * as TermGridStories from '../../design-system/src/stories/TermGrid.stories';
 import * as DrawingSheetStories from '../../design-system/src/stories/DrawingSheet.stories';
 import * as FigureFrameStories from '../../design-system/src/stories/FigureFrame.stories';
+import * as CommitGraphStories from '../../design-system/src/stories/CommitGraph.stories';
 import * as GanttChartStories from '../../design-system/src/stories/GanttChart.stories';
 import * as IndexedSectionStories from '../../design-system/src/stories/IndexedSection.stories';
 import * as TreeDiagramStories from '../../design-system/src/stories/TreeDiagram.stories';
@@ -125,6 +129,7 @@ import * as SlideDeckStories from '../../design-system/src/stories/SlideDeck.sto
 import * as ReportDocumentStories from '../../design-system/src/stories/ReportDocument.stories';
 import * as StatusMarkStories from '../../design-system/src/stories/StatusMark.stories';
 import * as VerdictBandStories from '../../design-system/src/stories/VerdictBand.stories';
+import * as ComparisonPointStories from '../../design-system/src/stories/ComparisonPoint.stories';
 import * as ProvenanceStripStories from '../../design-system/src/stories/ProvenanceStrip.stories';
 import * as DeltaValueStories from '../../design-system/src/stories/DeltaValue.stories';
 import * as ChangeCountStories from '../../design-system/src/stories/ChangeCount.stories';
@@ -404,7 +409,7 @@ export const PLATES: readonly PlateSpec[] = [
       { ...s, id: 'anchor-revealed', render: () => <div className="compendium-anchor-revealed"><style>{'.compendium-anchor-revealed .docs-anchor-link { opacity: 1; }'}</style><Prose>{s.render()}</Prose></div> },
     ]),
   },
-  { component: 'Divider', group: 'Layout', height: 67, layout: 'side', states: fromStories(DividerStories, ['Default', 'Variants']) },
+  { component: 'Divider', group: 'Layout', height: 63, layout: 'stack', states: fromStories(DividerStories, ['BetweenSections']) },
   { component: 'PageHeader', group: 'Layout', height: 100, layout: 'stack', states: fromStories(PageHeaderStories, ['WithChildren']) },
   { component: 'PageTitle', group: 'Layout', height: 50, layout: 'side', states: fromStories(PageTitleStories, ['WithSubtitle']) },
   { component: 'SectionContainer', group: 'Layout', height: 38, layout: 'side', states: fromStories(SectionContainerStories, ['Default']) },
@@ -417,13 +422,17 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'SiteHeader', group: 'Navigation', height: 127, layout: 'stack', states: fromStories(SiteHeaderStories, ['Portfolio']) },
   // Its button: the open drawer portals to the page body on the client, so a static page cannot hold it.
   { component: 'MobileNav', group: 'Navigation', height: 32, layout: 'side', states: fromStories(MobileNavStories, ['Closed']) },
+  // The row alone: the menu portals to the page body on the client, so a static page cannot hold it.
+  { component: 'ContextMenu', group: 'Navigation', height: 84, layout: 'side', states: fromStories(ContextMenuStories, ['OnARow']) },
   { component: 'DocsHeader', group: 'Navigation', height: 50, layout: 'stack', states: fromStories(DocsHeaderStories, ['WithSearch']) },
   { component: 'DocsSidebar', group: 'Navigation', height: 67, layout: 'side', states: fromStories(DocsSidebarStories, ['Default']) },
   { component: 'TableOfContents', group: 'Navigation', height: 51, layout: 'side', states: fromStories(TableOfContentsStories, ['Default']) },
   { component: 'DocPager', group: 'Navigation', height: 64, layout: 'stack', states: fromStories(DocPagerStories, ['Both']) },
+  { component: 'ColorField', group: 'Forms', height: 82, layout: 'side', states: fromStories(ColorFieldStories, ['Default', 'WithAnError', 'Disabled']) },
+  { component: 'FileDrop', group: 'Forms', height: 90, layout: 'side', states: fromStories(FileDropStories, ['WithStagedFiles']) },
   { component: 'A11yMenu', group: 'Forms', height: 30, layout: 'side', states: fromStories(A11yMenuStories, ['InAHeader']) },
   { component: 'A11ySettings', group: 'Forms', height: 90, layout: 'side', states: fromStories(A11ySettingsStories, ['Changed']) },
-  { component: 'SegmentedControl', group: 'Forms', height: 42, layout: 'side', states: fromStories(SegmentedControlStories, ['Default', 'HiddenLabel']) },
+  { component: 'SegmentedControl', group: 'Forms', height: 43, layout: 'side', states: fromStories(SegmentedControlStories, ['Default', 'HiddenLabel']) },
   { component: 'Switch', group: 'Forms', height: 47, layout: 'side', states: switchStates() },
   { component: 'RadioGroup', group: 'Forms', height: 69, layout: 'side', states: radioGroupStates() },
   { component: 'Select', group: 'Forms', height: 71, layout: 'side', states: selectStates() },
@@ -461,7 +470,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'ResourceState', group: 'Feedback', height: 127, layout: 'side', states: fromStories(ResourceStateStories, ['Loading', 'Failed', 'Stale']) },
   { component: 'BulletChart', group: 'Data display', height: 24, layout: 'side', states: fromStories(BulletChartStories, ['PrimaryBenchmark']) },
   { component: 'ActivityGrid', group: 'Data display', height: 70, layout: 'side', states: fromStories(ActivityGridStories, ['Commits']) },
-  { component: 'AsciiGauge', group: 'Data display', height: 23, layout: 'side', states: fromStories(AsciiGaugeStories, ['Default']) },
+  { component: 'Gauge', group: 'Data display', height: 23, layout: 'side', states: fromStories(GaugeStories, ['Default']) },
   { component: 'TelemetryGauge', group: 'Data display', height: 24, layout: 'side', states: fromStories(TelemetryGaugeStories, ['Default']) },
   { component: 'TickerTape', group: 'Data display', height: 44, layout: 'stack', states: fromStories(TickerTapeStories, ['Default']) },
   { component: 'UptimeStrip', group: 'Figures', height: 57, layout: 'side', states: fromStories(UptimeStripStories, ['Default']) },
@@ -474,6 +483,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'TermGrid', group: 'Figures', height: 81, layout: 'side', states: fromStories(TermGridStories, ['Default']) },
   { component: 'DrawingSheet', group: 'Figures', height: 138, layout: 'side', states: [custom('sheet', () => (<DrawingSheet columns={3} rows={2}><IndexedSection index="A" title="What changed"><p>One file.</p></IndexedSection><IndexedSection index="B" title="How it was checked"><p>All tests pass.</p></IndexedSection></DrawingSheet>)), custom('strong', () => (<DrawingSheet columns={3} rows={2} weight="strong"><IndexedSection index="A" title="What changed"><p>One file.</p></IndexedSection><IndexedSection index="B" title="How it was checked"><p>All tests pass.</p></IndexedSection></DrawingSheet>))] },
   { component: 'FigureFrame', group: 'Figures', height: 91, layout: 'side', states: fromStories(FigureFrameStories, ['EditorialFigure', 'Strong']) },
+  { component: 'CommitGraph', group: 'Figures', height: 74, layout: 'side', states: fromStories(CommitGraphStories, ['BranchesAndMerges']) },
   { component: 'GanttChart', group: 'Figures', height: 108, layout: 'stack', states: fromStories(GanttChartStories, ['ReleasePlan']) },
   { component: 'IndexedSection', group: 'Figures', height: 76, layout: 'side', states: [...fromStories(IndexedSectionStories, ['Numbered']), custom('strong', () => (<IndexedSection index="02" title="Verification" weight="strong"><p className="m-0 text-content-secondary">All tests pass.</p></IndexedSection>))] },
   { component: 'TreeDiagram', group: 'Figures', height: 53, layout: 'side', states: fromStories(TreeDiagramStories, ['Default']) },
@@ -494,6 +504,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'PullRequestPage', rungs: ['sketch'], group: 'Data display', height: 220, layout: 'stack', states: [custom('trimmed', () => <PullRequestPage pullRequest={{ ...DEFAULT_PULL_REQUEST, conversation: undefined, verdict: undefined, description: DEFAULT_PULL_REQUEST.description.slice(0, 1), checks: DEFAULT_PULL_REQUEST.checks.slice(0, 1), labels: undefined, reviewers: DEFAULT_PULL_REQUEST.reviewers.slice(0, 2), files: DEFAULT_PULL_REQUEST.files.slice(1, 2).map((file) => ({ ...file, hunks: file.hunks.map((hunk) => ({ ...hunk, lines: hunk.lines.slice(3, 9) })) })) }} />)] },
   { component: 'StatusMark', group: 'Data display', height: 74, layout: 'side', states: fromStories(StatusMarkStories, ['AllVocabularies']) },
   { component: 'VerdictBand', group: 'Data display', height: 109, layout: 'stack', states: fromStories(VerdictBandStories, ['Default', 'Fail']) },
+  { component: 'ComparisonPoint', group: 'Data display', height: 137, layout: 'side', states: fromStories(ComparisonPointStories, ['MergeBase', 'EarlierRecord', 'NotCompared']) },
   { component: 'ProvenanceStrip', group: 'Data display', height: 85, layout: 'stack', states: fromStories(ProvenanceStripStories, ['Default']) },
   { component: 'DeltaValue', group: 'Data display', height: 60, layout: 'side', states: fromStories(DeltaValueStories, ['States']) },
   { component: 'ChangeCount', group: 'Data display', height: 47, layout: 'side', states: fromStories(ChangeCountStories, ['Default', 'WithBar']) },

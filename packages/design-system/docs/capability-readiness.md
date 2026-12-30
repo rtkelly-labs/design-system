@@ -11,7 +11,7 @@ This is the current source of truth for readiness, and the file 1.0 is measured 
 [`surface-readiness.md`](./surface-readiness.md) is the earlier, surface-by-surface assessment. It is
 kept as history, apart from its status-tag table, which is still live.
 
-**46 capabilities: 40 `ready`, 5 `partial`, 1 `absent`. An app outside this repository uses 19 of them.**
+**49 capabilities: 43 `ready`, 5 `partial`, 1 `absent`. An app outside this repository uses 19 of them.**
 
 Read both halves of that. `ready` is a claim about the component: it is built, tested and gated. It
 is not a claim that anyone has built with it, and for most rows nobody has. Two more things this
@@ -53,11 +53,13 @@ column is as good as its date.
 | Navigate somewhere | `Button` with `href` (renders `<a>`); inline links styled by `Prose`. **Missing:** a text link outside `Prose` | `partial` | `blog`, `rig`, a private app | #300 |
 | Primary site navigation | `SiteNav` + `SiteNavItem` — groups open in `Menu`; the current page comes from the consumer's route via `LinkProvider` | `ready` | no one yet | |
 | Mobile navigation | `MobileNav` — the same `SiteNavItem`s in a left `Drawer` | `ready` | no one yet | |
-| Context actions | `Menu` — items, a radio group, a separator | `ready` | no one yet | |
+| Context actions | `Menu` — items, a radio group, a separator; `ContextMenu` — the same, on a right click or a long press | `ready` | no one yet | |
 | Switch sections | `Tabs` | `ready` | no one yet | |
+| Give files | `FileDrop` — choose or drop; `StagedFiles` — what is waiting, being sent, sent or failed; `useFileDrop` for a whole page | `ready` | no one yet | |
 | Explain an icon/control | `Tooltip` | `ready` | `rig` | |
 | Show contextual content | `Popover` | `ready` | `rig` | |
 | Enter text | `Input` / `TextArea` | `ready` | `rig` | |
+| Give a colour | `ColorField`; `nearestColors` for the token nearest to one | `ready` | no one yet | |
 | Choose one | `Select` / `RadioGroup` | `ready` | `rig` (`Select`) | |
 | Choose how to see something | `SegmentedControl` | `ready` | no one yet | |
 | Choose many | `Checkbox` | `ready` | no one yet | |
@@ -82,7 +84,7 @@ column is as good as its date.
 | Application layout | `AppShell` + `AppSidebar` / `AppSidebarNav` / `AppTopbar` / `AppMain` — sidebar off-canvas in a `Drawer` below desktop width; `SaaS/AdminDashboard` composes two unrelated admins on it | `ready` | no one yet | |
 | Application layout, navigation hidden | `IndexShell` + `ShellPage` / `ShellPageTitle` / `ShellPanel` — one corner control opens an index of every destination; at desktop width a page gets a bar only when it passes `context` to keep on screen, and below it always; a page adds its own entries, actions and content to the index with a `ShellPanel` ([`DESIGN.md` §10](../../../DESIGN.md)) | `ready` | no one yet | |
 | General site layout | `SiteHeader` (skip link, breakpoint swap to `MobileNav`) / `SiteFooter` | `ready` | no one yet | |
-| Choose a theme | `DocsHeader` has it built in. **Missing:** one for any other header (#310); and an open tab does not follow a theme changed in another | `partial` | `docs` (inside `DocsHeader`) | #662 |
+| Choose a theme | `DocsHeader` has it built in. **Missing:** one for any other header (#310) | `partial` | `docs` (inside `DocsHeader`) | #310 |
 | Select rows | `DataTable` with `selectedKeys` and `onSelectionChange` — by key, so it survives a sort and a page change; a row can refuse and say why | `ready` | `rig` | |
 
 ### Review a change
@@ -97,6 +99,7 @@ what, and — only when a policy ran — whether that is acceptable. Every row i
 | State the outcome | `VerdictBand` — an Assessment outcome, or `none` for a report that carries no verdict | `ready` | no one yet | |
 | Name a status | `StatusMark` — the outcome, Delta, Evidence and trust vocabularies; a fixed glyph and word, colour repeating them | `ready` | no one yet | |
 | Show where it came from | `ProvenanceStrip` — subject, baseline role and commit, digest, trust, comparator | `ready` | no one yet | |
+| Show what it was compared with | `ComparisonPoint` — the change, the commit it was held against and why that one, and any commits passed over for having no record | `ready` | no one yet | |
 | Show a measured change | `DeltaValue` — before → after, signed change, unit, declared direction as success or danger colour (noise and undirected stay neutral), new / gone / ÷0 | `ready` | no one yet | |
 | Count a change | `ChangeCount` + `ChangeBar` — `delta` roles, one shared scale | `ready` | no one yet | |
 | Index changed files | `ChangeIndex` — groups, then files, each linking to its diff | `ready` | no one yet | |
@@ -175,9 +178,9 @@ Nothing below blocks 1.0 unless it has a row above. Where the answer is a stand-
 | Landmarks | `SiteHeader`, `SiteFooter`, `AppShell` |
 | Link | `Button` with `href`, `Prose`. **Not built:** a text link outside `Prose` (#300) |
 | Listbox | inside `Select`. **Not built** open on the page, or for choosing several |
-| Menu and menubar | `Menu`. **Not built:** a menubar |
+| Menu and menubar | `Menu`, `ContextMenu`. **Not built:** a menubar |
 | Menu button | `Menu` |
-| Meter | `AsciiGauge` |
+| Meter | `Gauge` |
 | Radio group | `RadioGroup` |
 | Slider | **Not built.** `Input` with `type="number"` |
 | Slider (multi-thumb) | **Not built.** Two `Input`s with `type="number"` |
@@ -204,7 +207,7 @@ Nothing below blocks 1.0 unless it has a row above. Where the answer is a stand-
 | checkbox-group | `Fieldset` round `Checkbox`es. **Not built:** one box that ticks them all, outside `DataTable` |
 | collapsible | **Not built.** The browser's own `<details>` |
 | combobox | **Not built.** `Input` takes a `list`, which is the browser's own suggestions |
-| context-menu | **Not built.** #679 is open |
+| context-menu | `ContextMenu` |
 | dialog | `Modal` |
 | drawer | `Drawer` |
 | field | built into every field |
@@ -213,7 +216,7 @@ Nothing below blocks 1.0 unless it has a row above. Where the answer is a stand-
 | input | `Input` |
 | menu | `Menu` |
 | menubar | **Not built** |
-| meter | `AsciiGauge` |
+| meter | `Gauge` |
 | navigation-menu | `SiteNav` |
 | number-field | **Not built.** `Input` with `type="number"` has the browser's own buttons |
 | otp-field | **Not built.** `Input` with `autoComplete="one-time-code"` |
@@ -239,8 +242,6 @@ Nothing below blocks 1.0 unless it has a row above. Where the answer is a stand-
 |---|---|
 | Pick a day | `Input` with `type="date"` |
 | Find and run a command | #158 |
-| Give files | #680 is open |
-| Pick a colour | #690 is open |
 | Choose several of many | `Checkbox`es, while they fit on the page |
 | Pick a range of days | two `Input`s with `type="date"`; `TimeRangePicker` is for a span that ends now |
 | Pick a time of day | `Input` with `type="time"` |
