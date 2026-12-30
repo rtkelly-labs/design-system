@@ -72,7 +72,7 @@ export const ColophonCard = forwardRef<HTMLElement, ColophonCardProps>(
         ref={ref}
         data-slot="colophon-card"
         className={cn(
-          'border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base text-content-primary p-6 strong:shadow-hard-md relative overflow-hidden',
+          '@container min-w-0 max-w-full [contain-intrinsic-inline-size:36rem] border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base text-content-primary p-6 strong:shadow-hard-md relative overflow-hidden',
           className,
         )}
         {...props}
@@ -86,7 +86,7 @@ export const ColophonCard = forwardRef<HTMLElement, ColophonCardProps>(
           {sectionMarker}
         </div>
 
-        <div className="relative z-10 flex flex-col md:flex-row gap-6 items-start">
+        <div className="relative z-10 flex flex-col @xl:flex-row gap-6 items-start">
           {/* Section glyph marker box */}
           <div
             data-slot="colophon-card-marker"

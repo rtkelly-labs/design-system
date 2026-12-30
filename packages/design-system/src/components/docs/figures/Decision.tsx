@@ -39,14 +39,14 @@ export const Decision = React.forwardRef<HTMLDivElement, DecisionProps>(function
   const options = optionsProp ?? childItems(children, Option);
   const picked = options.find((o) => o.picked);
   return (
-    <div data-slot="decision" ref={ref} role="group" aria-label={question} {...rest} className={cn('border-[3px] border-intent-warning bg-surface-raised strong:shadow-hard-md', className)}>
+    <div data-slot="decision" ref={ref} role="group" aria-label={question} {...rest} className={cn('@container min-w-0 max-w-full [contain-intrinsic-inline-size:36rem] border-[3px] border-intent-warning bg-surface-raised strong:shadow-hard-md', className)}>
       <div className="border-b-2 border-intent-warning px-4 py-3">
         <p className="m-0 font-display text-base font-extrabold text-content-primary">{question}</p>
         {context && <p className="m-0 mt-1 font-sans text-xs text-content-muted">{context}</p>}
       </div>
-      <div className="grid sm:grid-cols-2">
+      <div className="grid @xl:grid-cols-2">
         {options.map((o, i) => (
-          <div key={`${o.title}-${i}`} data-slot="decision-option" className={cn('flex flex-col gap-2 border-b border-edge-subtle px-4 py-3 sm:odd:border-r', o.picked && 'bg-surface-sunken')}>
+          <div key={`${o.title}-${i}`} data-slot="decision-option" className={cn('flex flex-col gap-2 border-b border-edge-subtle px-4 py-3 @xl:odd:border-r', o.picked && 'bg-surface-sunken')}>
             <p className="m-0 flex items-baseline justify-between gap-2 font-display text-sm font-bold text-content-primary">
               <span>{o.title}</span>
               {o.picked && <span className="border-2 border-intent-success px-1 type-status text-intent-success">Recommended</span>}
