@@ -92,7 +92,7 @@ export function Start({ running, onOpen }: StartProps) {
                   type="button"
                   onClick={() => choose(id)}
                   className={cn(
-                    'relative flex size-full cursor-pointer flex-col justify-between gap-1 border-2 border-edge-default bg-surface-raised p-3 text-left text-content-primary hover:border-edge-strong',
+                    'relative flex size-full cursor-pointer flex-col justify-between gap-1 border strong:border-2 border-edge-default bg-surface-raised p-3 text-left text-content-primary hover:border-edge-strong',
                     open && 'border-b-accent-primary hover:border-b-accent-primary',
                   )}
                 >
