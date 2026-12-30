@@ -131,7 +131,7 @@ export const SAMPLES: readonly SampleDef[] = [
   },
   {
     slug: 'desktop',
-    group: 'pages',
+    group: 'work',
     title: 'Desktop',
     lede: 'The other pages as windows on one desktop: drag them, size them, snap them to a side and link to what is open.',
     source: 'local',
