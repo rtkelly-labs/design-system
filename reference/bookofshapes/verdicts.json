@@ -1,5 +1,5 @@
 {
-  "_comment": "Every Book of Shapes pattern judged against the 17 generators in blog#138. verdict: covered = shipped | variation = a parameter away from something we have | port = a mechanism nothing has, worth building | skip = mismatch. `family` names the mechanism, which is what separates a variation from a new generator. See EVALUATION.md.",
+  "_comment": "Every Book of Shapes pattern judged against the 17 generators in blog#138. verdict: covered = shipped | variation = a parameter away from something we have | port = a mechanism nothing has, worth building | skip = mismatch. `family` names the mechanism, which is what separates a variation from a new generator. `generator` is ours, the one that draws it or would.",
   "families": {
     "iso-cubes": "iso-cubes + a height-field source, a carve mask, or a face treatment",
     "mesh-mode": "any lattice, drawn as a connected wireframe instead of as marks",
@@ -16,287 +16,344 @@
     "arcs_1": {
       "verdict": "variation",
       "family": "truchet",
-      "why": "truchet-arcs + arcs-per-tile"
+      "why": "truchet-arcs + arcs-per-tile",
+      "generator": "truchet-arcs"
     },
     "backpack-grid": {
       "verdict": "skip",
       "family": "reject",
-      "why": "aesthetic or technical mismatch"
+      "why": "aesthetic or technical mismatch",
+      "generator": "mosaic"
     },
     "brockmann_arcs": {
       "verdict": "variation",
       "family": "radial-ring",
-      "why": "Corrected: a few very thick concentric arc segments \u2014 broken-ring with 3-4 cells per band."
+      "why": "Corrected: a few very thick concentric arc segments \u2014 broken-ring with 3-4 cells per band.",
+      "generator": "broken-ring"
     },
     "chaos_circles": {
       "verdict": "skip",
       "family": "reject",
-      "why": "aesthetic or technical mismatch"
+      "why": "aesthetic or technical mismatch",
+      "generator": "sketch-circles"
     },
     "chevron_blocks": {
       "verdict": "variation",
       "family": "iso-cubes",
-      "why": "Corrected: not 'ruled hexagons' but striped-face isometric cubes. Face treatment on iso-cubes."
+      "why": "Corrected: not 'ruled hexagons' but striped-face isometric cubes. Face treatment on iso-cubes.",
+      "generator": "iso-cubes"
     },
     "concentric_arc_truchet_2": {
       "verdict": "variation",
       "family": "truchet",
-      "why": "truchet-arcs + arcs-per-tile"
+      "why": "truchet-arcs + arcs-per-tile",
+      "generator": "truchet-arcs"
     },
     "concentric_arc_truchet_3": {
       "verdict": "variation",
       "family": "truchet",
-      "why": "truchet-arcs + arcs-per-tile"
+      "why": "truchet-arcs + arcs-per-tile",
+      "generator": "truchet-arcs"
     },
     "concentric_noise_rings": {
       "verdict": "variation",
       "family": "radial-ring",
-      "why": "radial-spokes / broken-ring / modular-circle with different cell counts and weights"
+      "why": "radial-spokes / broken-ring / modular-circle with different cell counts and weights",
+      "generator": "orbit-rings"
     },
     "deformed_grid_mesh": {
       "verdict": "variation",
       "family": "mesh-mode",
-      "why": "any lattice, drawn as a connected wireframe instead of as marks"
+      "why": "any lattice, drawn as a connected wireframe instead of as marks",
+      "generator": "terrain-mesh"
     },
     "deformed_grid_mesh_2": {
       "verdict": "variation",
       "family": "mesh-mode",
-      "why": "any lattice, drawn as a connected wireframe instead of as marks"
+      "why": "any lattice, drawn as a connected wireframe instead of as marks",
+      "generator": "terrain-mesh"
     },
     "dna_helix": {
       "verdict": "variation",
       "family": "iso-cubes",
-      "why": "iso-cubes + a height-field source, a carve mask, or a face treatment"
+      "why": "iso-cubes + a height-field source, a carve mask, or a face treatment",
+      "generator": "cube-helix"
     },
     "flow_dots": {
       "verdict": "variation",
       "family": "disorder",
-      "why": "already covered \u2014 the disorder ramp on an existing lattice generator"
+      "why": "already covered \u2014 the disorder ramp on an existing lattice generator",
+      "generator": "dot-grid"
     },
     "flow_lines": {
       "verdict": "covered",
       "family": "built",
-      "why": "Shipped as `flow-lines`."
+      "why": "Shipped as `flow-lines`.",
+      "generator": "flow-lines"
     },
     "flow_poles": {
       "verdict": "variation",
       "family": "field-source",
-      "why": "Vortices and sinks rather than crossed sines. The field is the only difference."
+      "why": "Vortices and sinks rather than crossed sines. The field is the only difference.",
+      "generator": "flow-lines"
     },
     "halftone_sphere": {
       "verdict": "skip",
       "family": "reject",
-      "why": "aesthetic or technical mismatch"
+      "why": "aesthetic or technical mismatch",
+      "generator": "halftone"
     },
     "hiding-squares": {
       "verdict": "variation",
       "family": "disorder",
-      "why": "already covered \u2014 the disorder ramp on an existing lattice generator"
+      "why": "already covered \u2014 the disorder ramp on an existing lattice generator",
+      "generator": "cell-mask"
     },
     "interference-mesh": {
       "verdict": "covered",
       "family": "built",
-      "why": "Shipped as `interference`."
+      "why": "Shipped as `interference`.",
+      "generator": "interference"
     },
     "iso-cross": {
       "verdict": "variation",
       "family": "iso-cubes",
-      "why": "iso-cubes + a height-field source, a carve mask, or a face treatment"
+      "why": "iso-cubes + a height-field source, a carve mask, or a face treatment",
+      "generator": "iso-carve"
     },
     "iso-cube-wireframe": {
       "verdict": "variation",
       "family": "iso-cubes",
-      "why": "iso-cubes + a height-field source, a carve mask, or a face treatment"
+      "why": "iso-cubes + a height-field source, a carve mask, or a face treatment",
+      "generator": "iso-carve"
     },
     "iso-sphere": {
       "verdict": "variation",
       "family": "iso-cubes",
-      "why": "Carving a solid out of the cube lattice \u2014 the mask param, at 1.76 MB."
+      "why": "Carving a solid out of the cube lattice \u2014 the mask param, at 1.76 MB.",
+      "generator": "iso-carve"
     },
     "iso_test_noise_field": {
       "verdict": "variation",
       "family": "iso-cubes",
-      "why": "iso-cubes + a height-field source, a carve mask, or a face treatment"
+      "why": "iso-cubes + a height-field source, a carve mask, or a face treatment",
+      "generator": "iso-cubes"
     },
     "iso_test_noise_field_2": {
       "verdict": "variation",
       "family": "iso-cubes",
-      "why": "iso-cubes + a height-field source, a carve mask, or a face treatment"
+      "why": "iso-cubes + a height-field source, a carve mask, or a face treatment",
+      "generator": "iso-cubes"
     },
     "isometric-cube-grid": {
       "verdict": "covered",
       "family": "built",
-      "why": "Shipped as `iso-cubes`."
+      "why": "Shipped as `iso-cubes`.",
+      "generator": "iso-cubes"
     },
     "isometric_cubes": {
       "verdict": "variation",
       "family": "iso-cubes",
-      "why": "iso-cubes + a height-field source, a carve mask, or a face treatment"
+      "why": "iso-cubes + a height-field source, a carve mask, or a face treatment",
+      "generator": "iso-cubes"
     },
     "isometric_ribbon_grid": {
       "verdict": "variation",
       "family": "mesh-mode",
-      "why": "any lattice, drawn as a connected wireframe instead of as marks"
+      "why": "any lattice, drawn as a connected wireframe instead of as marks",
+      "generator": "ribbon-grid"
     },
     "jittery_squares_grid": {
       "verdict": "variation",
       "family": "disorder",
-      "why": "already covered \u2014 the disorder ramp on an existing lattice generator"
+      "why": "already covered \u2014 the disorder ramp on an existing lattice generator",
+      "generator": "scatter-blocks"
     },
     "joy_division": {
       "verdict": "covered",
       "family": "built",
-      "why": "Shipped as `ridgeline`."
+      "why": "Shipped as `ridgeline`.",
+      "generator": "ridgeline"
     },
     "joy_division_mesh": {
       "verdict": "variation",
       "family": "mesh-mode",
-      "why": "any lattice, drawn as a connected wireframe instead of as marks"
+      "why": "any lattice, drawn as a connected wireframe instead of as marks",
+      "generator": "terrain-mesh"
     },
     "line_based_circles": {
       "verdict": "variation",
       "family": "radial-ring",
-      "why": "radial-spokes / broken-ring / modular-circle with different cell counts and weights"
+      "why": "radial-spokes / broken-ring / modular-circle with different cell counts and weights",
+      "generator": "orbit-rings"
     },
     "lissajous_field": {
       "verdict": "port",
       "family": "distinct",
-      "why": "Parametric curve family whose integer frequency ratios close the loop natively."
+      "why": "Parametric curve family whose integer frequency ratios close the loop natively.",
+      "generator": "lissajous"
     },
     "masked_letter_grid": {
       "verdict": "skip",
       "family": "reject",
-      "why": "Needs font metrics a pure-string generator cannot get."
+      "why": "Needs font metrics a pure-string generator cannot get.",
+      "generator": "letter-mask"
     },
     "modular_circle": {
       "verdict": "covered",
       "family": "built",
-      "why": "Shipped as `modular-circle`."
+      "why": "Shipped as `modular-circle`.",
+      "generator": "kaleidoscope"
     },
     "nested_polygons": {
       "verdict": "variation",
       "family": "radial-ring",
-      "why": "Concentric polygons joined by swept parallel lines; the moire between them is the effect."
+      "why": "Concentric polygons joined by swept parallel lines; the moire between them is the effect.",
+      "generator": "swept-polygons"
     },
     "nested_polygons_filled": {
       "verdict": "covered",
       "family": "built",
-      "why": "Shipped as `broken-ring`."
+      "why": "Shipped as `broken-ring`.",
+      "generator": "broken-ring"
     },
     "node_garden": {
       "verdict": "covered",
       "family": "built",
-      "why": "Shipped as `node-network`."
+      "why": "Shipped as `node-network`.",
+      "generator": "node-network"
     },
     "noise_circle_1": {
       "verdict": "skip",
       "family": "reject",
-      "why": "aesthetic or technical mismatch"
+      "why": "aesthetic or technical mismatch",
+      "generator": "noise-blob"
     },
     "noise_landscape_1": {
       "verdict": "covered",
       "family": "built",
-      "why": "Shipped as `contour`."
+      "why": "Shipped as `contour`.",
+      "generator": "ridgeline"
     },
     "phyllotaxis-bloom": {
       "verdict": "port",
       "family": "distinct",
-      "why": "Golden-angle placement. Every generator we have places by lattice, scatter or ring."
+      "why": "Golden-angle placement. Every generator we have places by lattice, scatter or ring.",
+      "generator": "phyllotaxis"
     },
     "polar_mesh": {
       "verdict": "variation",
       "family": "mesh-mode",
-      "why": "The clearest case for mesh mode: a polar lattice with its neighbours joined."
+      "why": "The clearest case for mesh mode: a polar lattice with its neighbours joined.",
+      "generator": "polar-mesh"
     },
     "quarter_circles_grid": {
       "verdict": "covered",
       "family": "built",
-      "why": "Shipped as `truchet-arcs`."
+      "why": "Shipped as `truchet-arcs`.",
+      "generator": "truchet-arcs"
     },
     "radial_harmony": {
       "verdict": "variation",
       "family": "radial-ring",
-      "why": "Corrected: not circles+divisions but a ring of short radial dashes \u2014 radial-spokes with a high inner radius."
+      "why": "Corrected: not circles+divisions but a ring of short radial dashes \u2014 radial-spokes with a high inner radius.",
+      "generator": "radial-spokes"
     },
     "radial_spokes": {
       "verdict": "covered",
       "family": "built",
-      "why": "Shipped as `radial-spokes`."
+      "why": "Shipped as `radial-spokes`.",
+      "generator": "radial-spokes"
     },
     "rect_field_void": {
       "verdict": "port",
       "family": "distinct",
-      "why": "The void is the composition. Wants a cross-cutting mask, not a generator."
+      "why": "The void is the composition. Wants a cross-cutting mask, not a generator.",
+      "generator": "void-field"
     },
     "resonance_field": {
       "verdict": "variation",
       "family": "interference",
-      "why": "interference + mark type and source count"
+      "why": "interference + mark type and source count",
+      "generator": "interference"
     },
     "ripple_grid": {
       "verdict": "variation",
       "family": "interference",
-      "why": "A dot grid displaced by concentric waves \u2014 interference's mechanism, drawn as marks."
+      "why": "A dot grid displaced by concentric waves \u2014 interference's mechanism, drawn as marks.",
+      "generator": "interference"
     },
     "rose_mesh": {
       "verdict": "variation",
       "family": "mesh-mode",
-      "why": "any lattice, drawn as a connected wireframe instead of as marks"
+      "why": "any lattice, drawn as a connected wireframe instead of as marks",
+      "generator": "rose-curve"
     },
     "scattered-cube-grid": {
       "verdict": "variation",
       "family": "iso-cubes",
-      "why": "iso-cubes + a height-field source, a carve mask, or a face treatment"
+      "why": "iso-cubes + a height-field source, a carve mask, or a face treatment",
+      "generator": "iso-cubes"
     },
     "scattered-cube-grid-v3": {
       "verdict": "variation",
       "family": "iso-cubes",
-      "why": "iso-cubes + a height-field source, a carve mask, or a face treatment"
+      "why": "iso-cubes + a height-field source, a carve mask, or a face treatment",
+      "generator": "iso-cubes"
     },
     "signal_decay": {
       "verdict": "variation",
       "family": "wave-envelope",
-      "why": "Stacked oscillating rules under a lens-shaped envelope. contour already stacks them."
+      "why": "Stacked oscillating rules under a lens-shaped envelope. contour already stacks them.",
+      "generator": "signal-decay"
     },
     "sine-cube": {
       "verdict": "variation",
       "family": "iso-cubes",
-      "why": "iso-cubes + a height-field source, a carve mask, or a face treatment"
+      "why": "iso-cubes + a height-field source, a carve mask, or a face treatment",
+      "generator": "iso-cubes"
     },
     "spiral_dot_field": {
       "verdict": "port",
       "family": "distinct",
-      "why": "Same placement family as phyllotaxis; build one, get both."
+      "why": "Same placement family as phyllotaxis; build one, get both.",
+      "generator": "phyllotaxis"
     },
     "spiral_mesh": {
       "verdict": "variation",
       "family": "mesh-mode",
-      "why": "any lattice, drawn as a connected wireframe instead of as marks"
+      "why": "any lattice, drawn as a connected wireframe instead of as marks",
+      "generator": "spiral-mesh"
     },
     "spiral_morph": {
       "verdict": "variation",
       "family": "disorder",
-      "why": "already covered \u2014 the disorder ramp on an existing lattice generator"
+      "why": "already covered \u2014 the disorder ramp on an existing lattice generator",
+      "generator": "spiral-warp"
     },
     "triangular_mosaic": {
       "verdict": "covered",
       "family": "built",
-      "why": "Shipped as `triangle-grid`."
+      "why": "Shipped as `triangle-grid`.",
+      "generator": "triangle-grid"
     },
     "wave-field": {
       "verdict": "covered",
       "family": "built",
-      "why": "Shipped as `flow-field`."
+      "why": "Shipped as `flow-field`.",
+      "generator": "flow-field"
     },
     "wavy_fabric": {
       "verdict": "variation",
       "family": "mesh-mode",
-      "why": "Corrected: not over/under weaving but a quad mesh under wave displacement."
+      "why": "Corrected: not over/under weaving but a quad mesh under wave displacement.",
+      "generator": "weave"
     },
     "wavy_lines_converging": {
       "verdict": "variation",
       "family": "wave-envelope",
-      "why": "contour + an amplitude/frequency envelope across the frame"
+      "why": "contour + an amplitude/frequency envelope across the frame",
+      "generator": "signal-decay"
     }
   }
 }

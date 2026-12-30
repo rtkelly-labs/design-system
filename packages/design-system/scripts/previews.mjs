@@ -54,7 +54,7 @@ export function previewProblems({ components, exempt, catalogued, known, preview
   const paired = new Set(previews.map((p) => p.subject));
 
   for (const file of components) {
-    if (!paired.has(file) && !exempt[file]) report(file, `has no preview. Write ${file.replace(/\.tsx$/, '.preview.ts')} (docs/previews.md)`);
+    if (!paired.has(file) && !exempt[file]) report(file, `has no preview. Write ${file.replace(/\.tsx$/, '.preview.ts')} (src/lib/preview.ts)`);
   }
   for (const file of Object.keys(exempt)) {
     if (!components.includes(file)) report(file, 'is exempt from having a preview and does not exist');
@@ -85,6 +85,6 @@ export function previewProblems({ components, exempt, catalogued, known, preview
       if (!Object.keys(entry.drawing).length) report(file, `${name} has an empty drawing`);
     }
   }
-  for (const name of catalogued) if (!owner.has(name)) report(name, 'is in the catalogue and no preview describes it (docs/previews.md)');
+  for (const name of catalogued) if (!owner.has(name)) report(name, 'is in the catalogue and no preview describes it (src/lib/preview.ts)');
   return problems;
 }

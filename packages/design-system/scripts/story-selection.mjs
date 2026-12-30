@@ -6,7 +6,7 @@
  * suites do on a change re-confirms stories nothing touched. This module answers
  * which stories a change can reach, and **nothing acts on the answer**: CI ran it
  * beside the full suites until most pull requests stopped running them. See
- * `docs/ci.md`, "Per-story selection is a script, not a CI step".
+ * `docs/operations.md`.
  *
  * ## One graph, from the source
  *

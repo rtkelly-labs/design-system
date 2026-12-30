@@ -31,8 +31,8 @@ describe('opt-in strict Tailwind consumer contract', () => {
 
   it('keeps the namespaces the reset does not own', async () => {
     // `--font-*` is the family namespace only: weights, leading, tracking, the
-    // type scale and the spacing scale are retained on purpose (see the table
-    // in docs/agent-guardrails.md), and so are the fixed/system colours.
+    // type scale and the spacing scale are retained on purpose, because the
+    // components use Tailwind's own steps of them, and so are the fixed/system colours.
     const kept = ['font-medium', 'font-semibold', 'leading-tight', 'tracking-wide', 'text-xs', 'p-4', 'bg-fixed-black', 'text-content-inverse', 'bg-palette-red'];
     const css = await build('theme.strict.css', kept);
     for (const candidate of kept) expect(css, candidate).toContain(selector(candidate));

@@ -200,7 +200,7 @@ test.describe('Accessibility', () => {
          * `color-contrast` is the rule most likely to fire here and it measures
          * *rendered* text: a run that lands before the faces register measures
          * the fallback, at a different size and sometimes a different colour.
-         * `docs/deterministic-rendering.md` names this as the second of the
+         * `docs/testing.md` names this as the second of the
          * three switches, and an accessibility gate that is a race is worse than
          * no gate — it teaches people to re-run it.
          */
