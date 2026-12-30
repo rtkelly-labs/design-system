@@ -67,7 +67,7 @@ const sized = (size: number) => ({ '--split-size': `${size}%` }) as CSSPropertie
  * Two panes with a divider between them that can be dragged.
  *
  * For a tool where how much room each side needs depends on the reader: a list of files beside the
- * code, a drawing over its details. Where the layout can be decided once, use `IndexShell` or a grid.
+ * code, a drawing over its details. Where the layout can be decided once, use `AppShell` or a grid.
  *
  * The divider takes focus. The arrow keys move it by 2%, or 10% with Shift, and Home and End take
  * it to its ends. In a narrow space, panes that are side by side stack, and the divider goes. A
