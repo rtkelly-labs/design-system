@@ -15,7 +15,7 @@ export const Default: Story = {
   args: {
     children: `import { Badge } from '@rtkelly-labs/design-system';
 
-<Badge accent="success">HEALTHY</Badge>`,
+<Badge accent="success">Healthy</Badge>`,
   },
 };
 

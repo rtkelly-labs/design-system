@@ -28,7 +28,7 @@ import {
 import type { Deployment } from '@/data/fixtures';
 import { DemoPanel } from './DemoPanel';
 
-const STATUS_INTENT = { LIVE: 'success', FAILED: 'danger', 'ROLLED BACK': 'warning', BUILDING: 'info' } as const;
+const STATUS_INTENT = { Live: 'success', Failed: 'danger', 'Rolled back': 'warning', Building: 'info' } as const;
 const WINDOWS = ['24h', '7d', '30d'] as const;
 
 /**
@@ -44,29 +44,29 @@ export function Dashboard() {
   const [promoted, setPromoted] = useState<ReadonlySet<string>>(new Set());
 
   const columns: Column<Deployment>[] = [
-    { header: 'SERVICE', accessor: 'service', rowHeader: true },
+    { header: 'Service', accessor: 'service', rowHeader: true },
     {
-      header: 'STATUS',
+      header: 'Status',
       accessor: (row) => (
         <Badge accent={promoted.has(row.id) ? 'success' : STATUS_INTENT[row.status]}>
-          {promoted.has(row.id) ? 'LIVE' : row.status}
+          {promoted.has(row.id) ? 'Live' : row.status}
         </Badge>
       ),
       sortValue: (row) => row.status,
     },
-    { header: 'BRANCH', accessor: 'branch', className: 'max-w-40 truncate' },
+    { header: 'Branch', accessor: 'branch', className: 'max-w-40 truncate' },
     {
-      header: 'BUILD',
+      header: 'Build',
       accessor: (row) => (row.duration ? formatDuration(row.duration) : '—'),
       sortValue: (row) => row.duration,
       className: 'tabular-nums',
     },
-    { header: 'STARTED', accessor: (row) => formatStamp(row.startedAt), sortValue: (row) => row.startedAt },
+    { header: 'Started', accessor: (row) => formatStamp(row.startedAt), sortValue: (row) => row.startedAt },
     {
-      header: 'ACTION',
+      header: 'Action',
       enableSorting: false,
       accessor: (row) =>
-        row.environment === 'preview' && row.status === 'LIVE' && !promoted.has(row.id) ? (
+        row.environment === 'preview' && row.status === 'Live' && !promoted.has(row.id) ? (
           <Button size="sm" variant="primary" onClick={() => setPromoting(row)}>
             Promote<span className="sr-only"> {row.service} {row.commit}</span>
           </Button>
@@ -109,7 +109,7 @@ export function Dashboard() {
           <TabsList label="Traffic window">
             {WINDOWS.map((w) => (
               <TabsTab key={w} value={w}>
-                {w.toUpperCase()}
+                {w}
               </TabsTab>
             ))}
           </TabsList>

@@ -159,7 +159,7 @@ export function RecordList({ content, render = 'content' }: RecordListProps) {
                     <TableCell key={cell}>{cell}</TableCell>
                   ))}
                   <TableCell>
-                    <Badge accent={row.accent}>{row.state}</Badge>
+                    <Badge status accent={row.accent}>{row.state}</Badge>
                   </TableCell>
                 </TableRow>
               ))}

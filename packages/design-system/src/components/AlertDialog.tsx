@@ -101,6 +101,7 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function
           <BaseAlertDialog.Popup
             ref={ref}
             data-slot="alert-dialog"
+            data-framed=""
             // Narrower than `Modal`'s `max-w-lg`: a confirmation is one
             // sentence and two buttons, and a wide one reads as a workflow the
             // reader is expected to study rather than a question to answer.

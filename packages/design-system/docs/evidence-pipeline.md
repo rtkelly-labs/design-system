@@ -93,15 +93,23 @@ Blocked by nothing.
 
 **Built as stills:** `.github/workflows/pr-evidence.yml` and
 `scripts/pr-evidence.mjs`. No baseline is committed ([ADR 0009](./adr/0009-no-golden-images.md)),
-so it renders the PR's merge base in a worktree, then the head, in the same pinned
-image and job, with the visual suite's screenshot cases (`DS_EVIDENCE=1`). Every
+so "before" is the set `main` drew at the PR's merge base (`snapshots-<shard>`, fetched by
+`evidence.mjs before`), and the job renders only the head, in the same pinned image, with the
+visual suite's screenshot cases (`DS_EVIDENCE=1`). A set is used only when every shard carries a
+`run.json`, which `main` writes when all its cases rendered, naming the same image. Otherwise — a stacked
+PR, a base not archived yet, an image bump — the job renders the merge base itself in a worktree. Every
 mismatch is what the PR changes. A case with no "before" is a story it adds only if
 the merge base's run never had its test: a renamed snapshot (whose old name simply
 disappears) or a base install, build or capture that failed leaves the same gap, and
 the comment lists those as *before unavailable*, with the reason. Images go to an orphan
 `evidence/pr-<n>` branch and one sticky comment per PR is edited in place. Runs
-on every PR push, on a `/evidence` comment, and on dispatch with `pr: <n>` for
-branches that predate it. Stacked PRs compare against their lower branch.
+when the PR is labelled `ready-to-merge` and on every push while the label stays:
+`regression.yml` calls it and waits for the attempt to finish, pass or fail. That is
+not a promise of pictures: if it failed or was cancelled, `regression` can still
+pass, and its status then says so (`before/after pictures: failure`). Before that,
+on a `/evidence` comment, and on dispatch with `pr: <n>` for branches that predate
+it. It used to run on every push; two thirds of those renders were of commits
+nobody had called ready. Stacked PRs compare against their lower branch.
 
 The video version below is still the design for recordings of interaction.
 
@@ -178,7 +186,7 @@ gates, and nothing here brings a threshold back.
 | `bytes` | `ci.yml` / `package` | `bytes.json`: raw, gzip and brotli of every stylesheet the `exports` map ships; path, raw and gzip of every file under `dist/` with totals by kind; each consumer import case (the `CASES` of `scripts/import-cases.mjs`) bundled with esbuild, and the minified bytes each package left in it; each runtime dependency standalone and marginal, and each `@scope/*` marginal — the method of the retired `analyse-dep-cost.mjs` | yes |
 | `import-graph` | `ci.yml` / `package` | `import-graph.json`: what `pnpm check:import-graph --list` prints, as data — the packages each case reaches, any `export *` or side-effect-only import left in `dist/` | yes |
 | `api` | `ci.yml` / `package` | `surface/dist/**/*.d.ts` verbatim, `surface/report.d.ts` (the API report: `dist/index.d.ts` normalised by `scripts/api-report.mjs`), and on a pull request `diff.json` + `diff.md`: exports added, removed and changed, and internal declarations changed, against the merge base's report (its own `api` part, `surface/report.d.ts` in `<sha>-api.tar.gz`; a base from before that is read from its committed `api/index.d.ts`). The hash covers `surface/` only. Not a gate: the type surface is data for Diffra ([`api-surface.md`](./api-surface.md)) | yes |
-| `snapshots-<shard>` | `ci.yml` / `visual` | `tests/__snapshots__/` after that shard's run — every screenshot case, rendered on a push to `main` only. A pull request renders none and records the part `absent`, verdict-cache hit or not; its pictures are `visual` below, and the full set is its merge base's | yes |
+| `snapshots-<shard>` | `ci.yml` / `visual` | `tests/__snapshots__/` after that shard's run — every screenshot case, rendered on a push to `main` only, and `run.json`, the cases and image of a complete set. A pull request renders none and records the part `absent`, verdict-cache hit or not; its pictures are `visual` below, and the full set is its merge base's | yes |
 | `telemetry-unit`, `telemetry-visual-<shard>` | `ci.yml` / `unit`, `visual` | Vitest and Playwright JSON reports (test results, a11y and edges included) and timings | no — timings |
 | `playwright-report-<shard>` | `ci.yml` / `visual` | the HTML report, only when the shard failed | no |
 | `manifest-ci` | `ci.yml` / `evidence` | the run's manifest | — |
@@ -221,15 +229,16 @@ red run.
 - `manifest-fragment-*` (one day) and `verdict-key-*` are plumbing, not evidence.
 - A re-run uploads under the same names in its own run, so one sha can list two
   artifacts of a name. Take the newest. `mode` in a manifest is `smoke` on a pull
-  request and `full` elsewhere. `regression.yml` uploads only a failure's report,
-  `evidence-playwright-report-narrow-<sha>`, and writes no manifest.
+  request and `full` elsewhere. `regression.yml` writes no manifest.
+- A pull request that leaves the browser suites to the merge queue runs one `visual`
+  shard, so its manifest records shards 2 and 3 as `absent`.
 
 ### Two tiers: ephemeral and durable
 
 | Tier | Runs | Where | Kept |
 |---|---|---|---|
 | **Ephemeral** | `pull_request`, `merge_group` | Actions artifacts only | 14 days — a superseded push's evidence has no lasting value |
-| **Durable** | pushes to `main` | release assets on the weekly prerelease `evidence-<ISO week>`; the same artifacts for 7 days, for the run page | for good |
+| **Durable** | pushes to `main`, and the walkthrough's daily run there | release assets on the weekly prerelease `evidence-<ISO week>`; the same artifacts for 7 days, for the run page | for good |
 
 Tags and dispatches upload artifacts (7 days) and store every part, but are not
 published, and their manifests name no release asset: only `main` is the
@@ -237,6 +246,9 @@ history. `EVIDENCE_RETENTION` in each workflow is
 the switch.
 
 ### Release assets
+
+The walkthrough's run is daily, so most commits have no `manifest-walkthrough`: read the
+nearest earlier commit that has one.
 
 `evidence-archive.yml` runs after every `main` run of the three producing
 workflows (`workflow_run`; the only job with `contents: write`) and publishes
@@ -283,21 +295,23 @@ is sha256 over its sorted `path<TAB>sha256` lines.
 - **Every run compares each part with its base's manifest**, read from the base's
   weekly release: on a pull request the merge base (the compare API), in the
   queue `merge_group.base_sha`, on a push to `main` the previous main commit
-  (`before`). A part whose hash matches is **not uploaded**: the manifest records
+  (`before`). The walkthrough's base is always the commit last captured on `main` (`--base-sha`). A part whose hash matches is **not uploaded**: the manifest records
   `status: same-as`, `sameAs: <main sha>`, and the `release`, `asset` and `member`
   to fetch instead. Anything else is stored. It fails open — no base, no manifest
   yet (the base's runs may still be going), or a different hash all mean store.
 - **Tags and dispatches store every part.**
 - **Never-deduplicated parts** (telemetry, failure reports, the walkthrough index)
-  carry timings and are always stored; each is small.
+  carry timings and are always stored; each is small. On `main` the suites are not run again
+  when the merge queue passed the same commit ([`ci.md`](./ci.md)), so `ci.yml`'s telemetry is the
+  queue run's: the manifest entry's `runId` names that run, and the archive fetches it from there.
 - **The walkthrough is deduplicated by capture.** The HTML reporter names every
   capture by its own hash (`data/<sha1>.png`), so the listing is a content
   address. The identity also holds which capture each story shows on each level,
   read from the report's own data, so a renamed story is a different set even
-  when no capture changed; pruning is still by capture alone. On `main` the walkthrough looks its cache up by `render-inputs.mjs`
-  hash, so a merge that changed nothing a story renders restores the last render
-  set rather than capturing it again — and its listing then equals the previous
-  commit's, so it is `same-as`. A pull request whose listing equals its base's
+  when no capture changed; pruning is still by capture alone. On `main` the daily walkthrough looks its cache up by `render-inputs.mjs`
+  hash, so a day that changed nothing a story renders restores the last render
+  set rather than capturing it again — and its listing then equals the last
+  captured commit's, so it is `same-as`. A pull request whose listing equals its base's
   stores nothing; one that differs stores the report with only the captures its
   base lacks, marked `complementOf` with where the base's full set lives — and
   only when that set is durably stored; a base whose walkthrough is `missing` or
