@@ -105,7 +105,7 @@ export function ApiKeys() {
                       <span className="font-sans font-bold text-content-primary">{k.name}</span>
                       <Badge status accent={k.kind === 'secret' ? 'warning' : 'quiet'}>{k.kind}</Badge>
                     </div>
-                    <code className="font-mono text-sm break-all text-content-primary" aria-label={shown ? `${k.name} key value` : `${k.name} key, hidden`}>
+                    <code data-private={k.kind !== 'publishable' || undefined} className="font-mono text-sm break-all text-content-primary" aria-label={shown ? `${k.name} key value` : `${k.name} key, hidden`}>
                       {shown ? k.value : mask(k.value)}
                     </code>
                     <p className="m-0 font-sans text-sm text-content-secondary">Created {k.created}, last used {k.lastUsed}</p>
@@ -116,7 +116,7 @@ export function ApiKeys() {
                         {shown ? 'Hide' : 'Reveal'}
                       </Button>
                     ) : null}
-                    <CopyButton value={k.value} label={`${k.name} key`} />
+                    <CopyButton value={k.value} label={`${k.name} key`} secret={k.kind !== 'publishable'} />
                     <Button type="button" size="xs" onClick={() => setRolling(k)} aria-label={`Roll ${k.name}`}>
                       Roll
                     </Button>
