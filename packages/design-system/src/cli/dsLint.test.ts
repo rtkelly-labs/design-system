@@ -25,7 +25,7 @@ describe('colours', () => {
     expect(colours('a.css', '.a { color: #fff; border: 1px solid #333; background: linear-gradient(#000, #abc123) }')).toEqual(['#fff', '#333', '#000', '#abc123']);
     expect(colours('a.tsx', `<p className="bg-[#fff]" style={{ color: '#525' }} />`)).toEqual(['#fff', '#525']);
     expect(colours('a.mdx', `<p style={{ color: '#525' }} />`)).toEqual(['#525']);
-    expect(colours('a.ts', "a = '1px solid #333'; b = `0 0 ${blur}px #444`; c = 'transparent #555'")).toEqual(['#333', '#444', '#555']);
+    expect(colours('a.ts', "a = '1px solid #333'; b = `0 0 ${blur}px #444`; c = 'none #555'")).toEqual(['#333', '#444', '#555']);
   });
 
   it('leaves alone a # that is not a colour', () => {

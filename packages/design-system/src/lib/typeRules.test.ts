@@ -121,6 +121,9 @@ describe('scanTypeRules', () => {
     expect(ids('/* reset */ .a { font-size: 13px; }')).toEqual(['cssSize']);
     expect(ids('/* text-sm\n * text-lg */ .a { font-weight: 600; }')).toEqual(['cssWeight']);
     expect(ids('/** never text-sm */')).toEqual([]);
+    expect(ids('/* reset */ /* font-size: 13px; */')).toEqual([]);
+    expect(ids('/* reset */ /* text-sm */ .a { font-size: 13px; }')).toEqual(['cssSize']);
+    expect(ids('/* reset */ /* text-sm\n * text-lg */ // font-size: 13px')).toEqual([]);
     expect(ids('/* ds-allow-type: parity */ .a { font-size: 13px; }')).toEqual([]);
   });
 

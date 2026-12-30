@@ -13,9 +13,11 @@ const blank = (text: string) => text.replace(/#/g, ' ');
 const SCRIPT_COMMENT =
   /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|\/\*[\s\S]*?\*\/|(?<!:)\/\/[^\n]*/g;
 
-/** `issue #525` in a string: a number after a word that no colour follows. `px` is what is left of `${width}px`. */
-const REFERENCE =
-  /\b(?!(?:solid|dashed|dotted|double|groove|ridge|inset|outset|thin|medium|thick|transparent|currentColor|px|r?em)\b)[A-Za-z]+\s+#(?=\d+\b)/gi;
+/**
+ * `issue #525` in a string. The words are listed, rather than the ones CSS puts
+ * before a colour, so a word nobody thought of is reported and not missed.
+ */
+const REFERENCE = /\b(?:issues?|PRs?|pull(?: request)?|bugs?|tickets?|see|in|fix(?:es|ed)?|close[sd]?|resolve[sd]?|refs?)\s+#(?=\d+\b)/gi;
 
 /** The parts of an MDX file that are code. The rest is prose. */
 const MDX_CODE = /(<style\b[\s\S]*?<\/style>|<[A-Za-z](?:=>|[^>])*>|^(?:import|export)\b[\s\S]*?(?=\n\s*\n|$(?![\s\S])))|#/gm;

@@ -64,6 +64,8 @@ export interface Finding<Id extends string = string> {
   text: string;
 }
 
+const blank = (text: string) => ' '.repeat(text.length);
+
 /** `* {`, `*, *::before {`, or the first line of a selector list. */
 const SELECTOR = /^\*(?:[^{]*\{|\s*,)/;
 
@@ -98,10 +100,12 @@ export function scanRules<Id extends string>(
       const closes = line.lastIndexOf('*/');
       if (opens >= 0 || closes >= 0) open = opens > closes;
       if (!comment) return line;
-      // Code can follow a block comment that ends on this line.
+      // Code can follow the block comments that end on this line.
       const from = line.length - line.trimStart().length + (text.startsWith('/*') ? 2 : 0);
       const end = text.startsWith('//') ? -1 : line.indexOf('*/', from);
-      return end < 0 ? ' '.repeat(line.length) : ' '.repeat(end + 2) + line.slice(end + 2);
+      if (end < 0) return blank(line);
+      const rest = line.slice(end + 2).replace(/^(?:\s*\/\*.*?\*\/)+/, blank);
+      return blank(line.slice(0, end + 2)) + (/^\s*\/[/*]/.test(rest) ? blank(rest) : rest);
     })
     .join('\n');
 
