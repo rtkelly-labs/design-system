@@ -121,6 +121,7 @@ hairlines, and a shape is filled by hatching: a solid block of colour on paper r
 drawing with the lights turned up. Lines are ruled on both, never wobbly. A component may change how
 it fills or inks a shape from one Level to the other, and never its size, its timing or its
 behaviour ([`docs/adr/0007`](./packages/design-system/docs/adr/0007-drawing-varies-by-level.md) has the mechanism).
+The one picture that leads a front page is filled differently on `sketch` (§10).
 
 ## 3. Colour is addressed by job, never by appearance
 
@@ -405,6 +406,8 @@ size per line, to half a pixel.
 | Body | Barlow → symbols → system sans |
 | Mono | JetBrains Mono → symbols → Courier New |
 
+The title of a front page has a face of its own (§10).
+
 "Symbols" is the same pair of shipped faces in every stack: Symbols Nerd Font Mono (icons, the
 private-use area) then DS Symbols (arrows, box drawing, blocks, geometric shapes, dingbats, `⌘`,
 Greek; a subset of JetBrains Mono, OFL-1.1). Both are `unicode-range` bounded, so they draw only
@@ -600,6 +603,22 @@ things, in this order, and nothing competes with them:
 Everything else is below the fold and drawn quieter. **Fold what is fine**: passing checks and unchanged
 rows collapse behind a `<details>` that says how many it holds. **Say a thing once.** An application
 screen starts in the work: no hero, no welcome, and no sentence describing itself.
+
+### A front page has its own rules
+
+A front page introduces something: a landing page, or the way in to some documentation. A page people work
+in or read is not one. It has two things that no other page has:
+
+- **One large picture, in flat colour.** On `sketch` a picture is normally hatched. Across half a screen that
+  is all lines, and nothing in it leads. So this one is filled, under an ink outline of 1.75px, with the
+  first accent at full strength, the second at 55% and the third at 25%, because three dark inks side by
+  side flatten. Where the title is cut out of the picture, all three are at full strength.
+- **A title in the statement face**: Big Shoulders Display at 900, as large as its space allows, once to a
+  page and for nothing else. The package does not ship it, so the page loads it, with the display stack
+  behind it.
+
+Everything else on it follows the rest of this file. Charts, marks and smaller drawings are still hatched,
+and headings are still in Barlow.
 
 ### Composition
 
