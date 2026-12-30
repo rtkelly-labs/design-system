@@ -4,7 +4,7 @@
  *   pnpm compendium:diff <before> [<after>]
  *
  * Each side is a commit, by any name git knows it by, or the path of a compendium's `.html`. A
- * commit's compendium is read from the evidence archive (docs/evidence-pipeline.md in the design
+ * commit's compendium is read from the evidence archive (docs/operations.md in the design
  * system), which has the last one of each push to `main`; for any other, a release included, it is
  * made in a worktree, which takes about a minute. Without `<after>` it is this checkout, rendered now.
  *

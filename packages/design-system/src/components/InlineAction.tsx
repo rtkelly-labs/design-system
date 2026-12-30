@@ -76,8 +76,8 @@ export type InlineActionProps = InlineActionButtonProps | InlineActionLinkProps;
  * the pointer; `not-disabled` rather than `enabled`, because `:enabled` matches
  * form elements only and the anchor form would lose its hover. The change is
  * instant, not animated: a colour change this small does not need easing, and
- * every animated property is one more thing `docs/deterministic-rendering.md`
- * has to switch off.
+ * every animated property is one more thing a capture has to switch off
+ * (`docs/testing.md`).
  *
  * Focus is the global `:focus-visible` outline, untouched — see
  * `src/focus-ring.test.ts`.

@@ -25,7 +25,7 @@ export const MANIFEST = {
   },
   'tailwind-variants': {
     kind: 'runtime',
-    why: 'Builds the style recipes in src/lib/recipe.ts. Confined to that one file and deliberately absent from the published .d.ts, so it can be replaced without a breaking change.',
+    why: 'Builds the style recipes in src/lib/recipe.ts. Confined to that one file and deliberately absent from the published .d.ts, so it can be replaced without a breaking change. Held on 3: version 4 brings its own class merger, which doubles the size of a file every component loads.',
   },
   '@tanstack/react-hotkeys': {
     kind: 'runtime',
@@ -33,7 +33,7 @@ export const MANIFEST = {
   },
   '@tanstack/react-table': {
     kind: 'runtime',
-    why: 'Headless data table state engine for DataTable (sorting, filtering, pagination, selection). Not a counter-example to the one-primitive-library rule: it has no DOM, no focus model and no ARIA, which is why DataTable writes its own semantics — and why neither primitive library replaces it.',
+    why: 'Headless data table state engine for DataTable (sorting, filtering, pagination, selection). Not a counter-example to the one-primitive-library rule: it has no DOM, no focus model and no ARIA, which is why DataTable writes its own semantics — and why neither primitive library replaces it. Held on 8: 9 has a new API, and DataTable has to be rewritten for it.',
   },
   '@tanstack/react-virtual': {
     kind: 'runtime',
@@ -41,7 +41,7 @@ export const MANIFEST = {
   },
   '@base-ui/react': {
     kind: 'runtime',
-    why: 'The primitive layer — the one permitted focus-management implementation, per rule 4 in AGENTS.md. Chosen over Radix on maintenance rather than API; the measured comparison is docs/radix-vs-base-ui.md and the staged adoption is issue #105. Runtime rather than peer because a consumer should get working components without opting in. Brings 9 packages, all MIT (verified at 1.8.0, not just the 1.7.0 the evaluation measured).',
+    why: 'The primitive layer — the one permitted focus-management implementation, and why it is this one: docs/adr/0021-one-interaction-library.md. Runtime rather than peer because a consumer should get working components without opting in. Brings 9 packages, all MIT (verified at 1.8.0, not just the 1.7.0 the evaluation measured).',
   },
   '@visx/axis': {
     kind: 'runtime',
@@ -97,7 +97,7 @@ export const MANIFEST = {
     why: 'styles.css does `@import "tailwindcss"`, and theme.css is a v4 `@theme` contract, so a consumer must be building with Tailwind v4. Declared so that requirement is stated rather than assumed. Also dev, for Storybook.',
   },
 
-  '@playwright/test': { kind: 'dev', why: 'Visual regression suite and the screenshot walkthrough.' },
+  '@playwright/test': { kind: 'dev', why: 'Visual regression suite and the screenshot walkthrough. Moves alone, with the render image that every rendering job pins, because a new browser redraws everything.' },
   '@storybook/addon-docs': { kind: 'dev', why: 'MDX docs pages in Storybook.' },
   '@storybook/react-vite': { kind: 'dev', why: 'Storybook framework adapter for the Vite builder.' },
   '@tanstack/intent': {
@@ -134,7 +134,7 @@ export const MANIFEST = {
   },
   '@axe-core/playwright': {
     kind: 'dev',
-    why: 'Runs axe against a rendered story in `tests/a11y.spec.ts` \u2014 the runtime half of the accessibility surface, where `eslint-plugin-jsx-a11y` is the static half. Nine gates could measure colour to two decimal places and none could observe an accessibility regression until this landed.',
+    why: 'Runs axe against a rendered story in `tests/a11y.spec.ts` \u2014 the runtime half of the accessibility surface, where `eslint-plugin-jsx-a11y` is the static half. Nine gates could measure colour to two decimal places and none could observe an accessibility regression until this landed. Held on 4.13: 4.14 reports `label-content-name-mismatch` on the trace and log components, so fix those names in the change that moves it.',
   },
   '@types/node': {
     kind: 'dev',
@@ -145,8 +145,8 @@ export const MANIFEST = {
     why: 'Detects unused and unlisted dependencies, files and exports. The usage half of this check; the reason half is this script.',
   },
   storybook: { kind: 'dev', why: 'The docs and review surface, and what both visual suites screenshot.' },
-  tsup: { kind: 'dev', why: 'Bundles ESM, CJS and types. Read the TypeScript 7 note in AGENTS.md before changing it.' },
-  typescript: { kind: 'dev', why: 'Declaration output, and the compiler API that `tsup`, ESLint and the scripts read. Held on 6 — see docs/dependencies.md, "The TypeScript 7 blocker".' },
+  tsup: { kind: 'dev', why: 'Bundles ESM, CJS and types. Its declaration output needs TypeScript 6; see `typescript`.' },
+  typescript: { kind: 'dev', why: 'Declaration output, and the compiler API that `tsup`, ESLint and the scripts read. Held on 6: version 7 has no compiler API for them to read. `pnpm typecheck` runs 7, so it passes on an upgrade that breaks the build; `pnpm build` is what proves one.' },
   '@typescript/native': {
     kind: 'dev',
     why: 'TypeScript 7 (`npm:typescript@7`), for `pnpm typecheck` and nothing else: the same check in about a seventh of the time. Goes away when `typescript` itself moves to 7.',
@@ -185,5 +185,5 @@ export const MANIFEST = {
     kind: 'dev',
     why: 'Bundles consumer import sets through the package name, for `check:import-graph`. Pinned to the version `tsup` already resolves, so the measurement runs through the same bundler that produces `dist/` rather than a second one that would disagree with it.',
   },
-  jsdom: { kind: 'dev', why: 'DOM environment for the unit suite; the hooks under test read `document` and `navigator`.' },
+  jsdom: { kind: 'dev', why: 'DOM environment for the unit suite; the hooks under test read `document` and `navigator`. Held on 30: unit tests fail on 31.' },
 };

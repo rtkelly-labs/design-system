@@ -14,7 +14,7 @@ const LINTED = Object.entries(RULES).filter(([, rule]) => rule.guard === 'lint')
 export const composition = {
   meta: {
     type: 'problem',
-    docs: { description: 'Put the parts together the way they were measured to hold. See docs/composition.md.' },
+    docs: { description: 'Put the parts together the way they were measured to hold. See docs/testing.md.' },
     schema: [{ type: 'object', properties: { local: { type: 'boolean' } }, additionalProperties: false }],
   },
   create(context) {

@@ -113,7 +113,7 @@ if (storiesDrift) {
 console.log(
   '\nThe domain deploys the `production` branch, which the release train moves. Built from\n' +
     '`main`, a gap here only means a train is due. Built from `production`, it means the\n' +
-    'deploy failed or is stuck, usually the Vercel account build quota; see docs/hosting.md.',
+    'deploy failed or is stuck, usually the Vercel account build quota; see docs/operations.md.',
 );
 }
 
@@ -152,8 +152,8 @@ if (siteProblems.length) {
   console.log('  NOT served as built:');
   for (const problem of siteProblems) console.log(`    ${problem}`);
   console.log(
-    '  Storybook and the site are one deployment (docs/hosting.md, "The applied site,\n' +
-      '  embedded"). A site missing beside current stories means the assembly step or the\n' +
+    '  Storybook and the site are one deployment (docs/operations.md).\n' +
+      '  A site missing beside current stories means the assembly step or the\n' +
       '  basePath, not the quota; on a production older than the embed it means a train is due.',
   );
 } else {

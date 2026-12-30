@@ -48,7 +48,7 @@ export interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement> {
  * A row of Buttons that answer to each other: a dialog's footer, a form's
  * action bar, a danger zone.
  *
- * It renders `role="group"` and is where D3's rule lives: **a danger Button
+ * It renders `role="group"` and is where one rule lives: **a danger Button
  * never sits beside a Button of the same hue.** Colour alone must not tell a
  * destructive action from its neighbour (WCAG 1.4.1). No accent shares a hue
  * with `intent.danger` on either Level today, so the rule is a guard against a

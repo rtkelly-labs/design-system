@@ -185,7 +185,7 @@ export async function htmlToPdf(
     const page = await browser.newPage();
     await page.goto(new URL(`file://${absolute}`).href, { waitUntil: 'load' });
     await page.emulateMedia({ media: 'print' });
-    // Switch 2 of docs/deterministic-rendering.md: a family name resolves only
+    // The second switch in packages/design-system/docs/testing.md: a family name resolves only
     // once the face is registered, and printing before that puts Courier New
     // on paper. The string form keeps the page-side global out of this
     // package's Node typechecking; Playwright awaits the returned promise.
