@@ -36,7 +36,7 @@ map, as an npm consumer would.
 | `pnpm dev` | generate docs data, then `next dev` at http://localhost:8101/site |
 | `pnpm build` | generate docs data, then the static export to `out/` |
 | `pnpm start` | serve `out/` at http://localhost:8102/site the way Vercel serves it (`scripts/serve-deploy.mjs`) |
-| `pnpm generate` | rewrite `src/generated/docs-data.json` from the package (gitignored) |
+| `pnpm generate` | rewrite `src/generated/` from the package (gitignored): the docs data, and the pictures beside the index |
 | `pnpm lint` | typescript-eslint, `react-hooks` and `jsx-a11y`, with zero warnings allowed |
 | `pnpm check:tokens` | the package's published `scanTokenRules` over `src/`, budget 0 |
 | `pnpm typecheck` | generate, then `tsc --noEmit` |
@@ -59,6 +59,12 @@ map, as an npm consumer would.
    The overview's principles are `DESIGN.md` §1, parsed by the same script. When a
    table looks wrong, fix the package's JSDoc or types, not the site. The
    `SHIMS` table there is the one exception, and each entry names its issue.
+   The picture of a component beside the index is its stories, drawn by
+   `scripts/generate-pictures.mjs`, which fails when a listed component has none.
+   Which stories, and how wide, is
+   `packages/design-system-report/reports/pictures.tsx`: the compendium's, unless it
+   says otherwise. The small drawings on the components page are the package's
+   `*.preview.ts` files, and are not these.
 4. **One registry.** `src/content/registry.ts` builds the index, pager order,
    contents rail and search index from the page definitions in
    `src/content/`. Headings are rendered from the same definitions, so an id

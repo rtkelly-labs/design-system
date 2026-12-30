@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { DocsHeader, IndexShell, ShellPanel, SocialIcon, TableOfContents, useIndexShell } from '@rtkelly-labs/design-system';
 import type { IndexShellGroup, ShellPanelItem, TocEntry } from '@rtkelly-labs/design-system';
 import { isTypingTarget } from '@/components/chrome/Search';
+import { withPictures } from '@/components/docs/pictures';
 import { REPO_URL, STORYBOOK_URL, isStorybookHref } from '@/lib/links';
 
 /** The end of an entry's line: how many are in a section, or that it leaves the site. */
@@ -35,8 +36,9 @@ export function DocsShell({
   children: ReactNode;
 }) {
   const pathname = usePathname().replace(/\/$/, '') || '/';
+  const pictured = useMemo(() => withPictures(groups, '/docs/components'), [groups]);
   return (
-    <IndexShell label="Docs index" searchPlaceholder="Find a page…" groups={groups} activeId={pathname} renderDetail={detail} accessibility={false}>
+    <IndexShell label="Docs index" searchPlaceholder="Find a page…" groups={pictured} activeId={pathname} renderDetail={detail} accessibility={false}>
       <DocsPage pathname={pathname} toc={tocByPath[pathname] ?? []}>
         {children}
       </DocsPage>

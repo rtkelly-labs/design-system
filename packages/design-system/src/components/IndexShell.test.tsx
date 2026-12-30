@@ -665,6 +665,24 @@ describe('IndexShell', () => {
       expect(screen.getByText('primary')).toBeTruthy();
     });
 
+    it('shows all of the width a preview is laid out for, and stops short of that for one that names none', () => {
+      const sizes = { clientWidth: 254, clientHeight: 175, scrollWidth: 1000, scrollHeight: 2000 };
+      const spies = Object.entries(sizes).map(([name, value]) => vi.spyOn(HTMLElement.prototype, name as 'clientWidth', 'get').mockReturnValue(value));
+      const art = () => preview()!.querySelector<HTMLElement>('[inert]')!;
+      const shown = (more: object) => [{ label: 'Kit', items: [page('Site', { preview: [{ label: 'Page', content: <b>a page</b>, ...more }] })] }];
+      try {
+        const { unmount } = renderShell({ defaultOpen: true, groups: shown({ width: 1000 }) });
+        expect(art().style.width).toBe('1000px');
+        expect(art().style.transform).toBe('translate(12px, 12px) scale(0.23)');
+        unmount();
+        renderShell({ defaultOpen: true, groups: shown({}) });
+        expect(art().style.width).toBe('');
+        expect(art().style.transform).toContain('scale(0.4)');
+      } finally {
+        for (const spy of spies) spy.mockRestore();
+      }
+    });
+
     it('previews the first match of a search, and has no panel when nothing listed has a preview', () => {
       renderShell({ defaultOpen: true, groups: big });
       expect(preview()).toBeNull();
