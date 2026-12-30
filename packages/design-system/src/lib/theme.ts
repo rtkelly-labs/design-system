@@ -80,7 +80,7 @@ export type BorderTone = 'strong' | 'default' | 'subtle';
  *
  * **A Hue in component code is a defect.** Components address Roles only.
  * Ten is the ceiling rather than a comfortable middle — the tightest pair
- * already sits at deltaE 0.049. See `docs/palette-provenance.md`.
+ * already sits at deltaE 0.049.
  */
 export type Hue =
   | 'red'
@@ -122,7 +122,7 @@ export type SyntaxHueRef = HueRef | `bright.${Hue}`;
  * DECISION (owner, 2026-12): every atom and molecule has a `strong` drawing and
  * a `quiet` one. The strong drawing is the brand's device: the 2px
  * `border.strong` frame, the hard offset shadow, the filled mark. It reads as
- * emphasis only while it is rare (`docs/edge-hierarchy.md`), so it is spent
+ * emphasis only while it is rare (DESIGN.md §6), so it is spent
  * sparingly on a page: the one primary action, warning and danger (which
  * always share one treatment), and the one surface that needs attention.
  *

@@ -41,7 +41,7 @@ export default defineConfig({
   //
   // If this ever does produce a diff that a re-run does not reproduce, the fix
   // is this line back to 1, and the finding belongs in the determinism contract
-  // in `docs/visual-regression.md` — a real non-determinism found here is worth
+  // in `docs/testing.md` — a real non-determinism found here is worth
   // more than the 24 seconds.
   workers: process.env.CI ? 4 : undefined,
   // Which slice of the suite this runner takes, as `current/total` — set per

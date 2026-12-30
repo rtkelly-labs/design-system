@@ -71,8 +71,7 @@ permissions:
   contents: read
 
 env:
-  # The evidence naming rule (packages/design-system/docs/evidence-pipeline.md,
-  # "Evidence per commit"): the PR head on a pull request, not the merge commit
+  # The evidence naming rule (packages/design-system/docs/operations.md): the PR head on a pull request, not the merge commit
   # GitHub tests; `github.sha` everywhere else.
   EVIDENCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
   # Until the evidence archive (#512) publishes this part of `main`'s as a release
@@ -93,7 +92,7 @@ jobs:
     # samples' own lockfile to the same version, so the image's one Chromium is
     # the one their playwright looks for.
     container:
-      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
       options: --ipc=host --init
     defaults:
       run:
@@ -179,7 +178,7 @@ jobs:
           COMPARE: ${{ inputs.compare }}
         run: pnpm compendium --edition "${EDITION}" --variant "head=${HEAD_SOURCE}" --variant "compare=git:${COMPARE}"
 
-      # One folder, one fixed layout (the staging rule in evidence-pipeline.md):
+      # One folder, one fixed layout:
       # the compendium as written, plus what was installed and built.
       - name: Stage Evidence
         if: (success() || failure()) && github.event_name == 'workflow_dispatch'

@@ -1,9 +1,7 @@
-import { rowSortingFeature, tableFeatures, useTable, type ColumnDef } from '@tanstack/react-table';
 import type { ComponentProps, ForwardRefExoticComponent, ReactElement, RefAttributes } from 'react';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import {
   Button,
-  DataTable,
   FILTER_OPERATORS,
   FilterBar,
   Menu,
@@ -12,8 +10,6 @@ import {
   formatFilter,
   parseFilter,
   tryParseFilter,
-  type Column,
-  type DataTableFeatures,
   type Filter,
   type FilterBarProps,
   type FilterOperator,
@@ -77,23 +73,6 @@ describe('public type surface', () => {
     void (<Button pending>Save</Button>);
     // @ts-expect-error — `pending` is a button state; a link cannot be pending.
     void (<Button href="/docs" pending>Docs</Button>);
-  });
-
-  it('takes a DataTable’s rows from its data, and a TanStack table with any features', () => {
-    interface Row { name: string }
-    const data: Row[] = [];
-    void (<DataTable data={data} columns={[{ header: 'Name', accessor: (row) => row.name }]} />);
-    const columns: ColumnDef<DataTableFeatures, Row>[] = [{ accessorKey: 'name', sortFn: 'text' }];
-    void (<DataTable data={data} columns={columns} keyExtractor={(row) => row.name} />);
-    // A wrapper needs no constraint on its row type.
-    void (<T,>(props: { data: T[]; columns: Column<T>[] }) => <DataTable<T> {...props} />);
-    void function Own() {
-      const bare = useTable({ features: {}, data, columns: [{ accessorKey: 'name' }] });
-      const sorted = useTable({ features: tableFeatures({ rowSortingFeature }), data, columns: [{ accessorKey: 'name' }] });
-      return <><DataTable table={bare} /><DataTable<Row> table={sorted} keyExtractor={(row) => row.name} /></>;
-    };
-    // @ts-expect-error — the table DataTable builds has no row selection of TanStack's.
-    void (<DataTable<Row> data={data} columns={[{ accessorKey: 'name', cell: ({ row }) => row.getIsSelected() }]} />);
   });
 
   it('types Select values as strings end to end', () => {

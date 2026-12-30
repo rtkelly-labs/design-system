@@ -10,19 +10,8 @@
  *
  * The API would pull the whole of `typescript` into this process for a check
  * that is over in about a second, and it would bind this code to one compiler's
- * internals. Spawning the CLI keeps the compiler swappable — which matters,
- * because the compiler here is expected to change.
- *
- * `tsgo` (`@typescript/native-preview`, the TS 7 native compiler) is a drop-in
- * for `tsc` at the command line. Measured on `sample.tsx` it produced identical
- * diagnostics in **480ms against tsc's 1130ms**. It is *not* used: it is a
- * development preview, and a report check that silently ran on a preview
- * compiler because a consumer happened to have one installed would be a worse
- * bug than a slow check. When it ships, `CHECKERS` below is where it goes.
- *
- * Note that this is independent of the repo's own TS 7 blocker — that one is
- * `tsup`'s dts worker (see AGENTS.md § The TypeScript 7 blocker), and this
- * check is a separate program that never touches it.
+ * internals. The command line is the same in TypeScript 5, 6 and 7; the API is
+ * not.
  *
  * ## Why it extends the nearest tsconfig
  *
@@ -44,9 +33,8 @@ const require_ = createRequire(import.meta.url);
 /**
  * Compilers this will use, in order of preference.
  *
- * One entry today. `{ name: 'tsgo', pkg: '@typescript/native-preview', bin:
- * 'tsgo' }` goes at the front when that compiler is released — the rest of this
- * file needs no change, which is the point of spawning a CLI.
+ * One entry today. Another goes in this list and the rest of this file needs no
+ * change, which is the point of spawning a CLI.
  */
 const CHECKERS = [{ name: 'tsc', pkg: 'typescript', bin: 'tsc' }] as const;
 

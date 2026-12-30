@@ -39,7 +39,7 @@
  * value from a client module receives a client reference, and calling it on
  * the server throws. `serverImportsOfClientValues` finds those.
  *
- *   node scripts/client-boundary.mjs          print the census
+ *   pnpm client-boundary          print the census
  */
 
 import { readFileSync } from 'node:fs';

@@ -225,7 +225,7 @@ describe('classifyChange and selectStories', () => {
   });
 
   it('selects nothing for prose, tooling, other workflows, or a component no story renders', () => {
-    const sel = pick(P('docs/ci.md'), P('scripts/release-train.mjs'), '.github/workflows/release-train.yml', P('src/components/Orphan.tsx'));
+    const sel = pick(P('docs/operations.md'), P('scripts/release-train.mjs'), '.github/workflows/release-train.yml', P('src/components/Orphan.tsx'));
     expect(sel).toMatchObject({ all: false, ids: [] });
     expect(sel.decisions.every((d) => d.kind === 'none')).toBe(true);
   });

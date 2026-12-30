@@ -1,7 +1,7 @@
 name: PR Evidence
 
-# Before and after, as images, on the pull request itself — Piece 2 of
-# `packages/design-system/docs/evidence-pipeline.md`, built as stills.
+# Before and after, as images, on the pull request itself
+# (`packages/design-system/docs/operations.md`).
 #
 # Renders the PR's merge base in a worktree, uses those renders as "before",
 # and runs the visual suite's screenshot cases against the PR head in the same
@@ -107,7 +107,7 @@ jobs:
     # only comparable if both sides were drawn in one environment, and the
     # "before" side is the merge base, rendered in this same job.
     container:
-      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
       options: --ipc=host --init
     defaults:
       run:
@@ -156,7 +156,7 @@ jobs:
           echo "sha=$(git merge-base HEAD FETCH_HEAD)" >> "$GITHUB_OUTPUT"
 
       # `main` already drew every case at the merge base, in this same image, and
-      # keeps the set (`snapshots-<shard>`, docs/evidence-pipeline.md). Two runs of
+      # keeps the set (`snapshots-<shard>`, docs/operations.md). Two runs of
       # one tree draw the same bytes, so that set is the "before". `found` is set
       # only for a complete set from this image: a stacked pull request, a base
       # still being archived or a new image renders its own below, as before.
@@ -170,7 +170,7 @@ jobs:
         run: >-
           node "${GITHUB_WORKSPACE}/.pr-evidence-tool/packages/design-system/scripts/evidence.mjs" before
           --base-sha "${BASE_SHA}"
-          --image dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+          --image 6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
           --out "${RUNNER_TEMP}/stored" --report "${RUNNER_TEMP}/base-run.json"
 
       - name: Setup
@@ -319,7 +319,7 @@ jobs:
     needs: resolve
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
       options: --ipc=host --init
     defaults:
       run:

@@ -21,6 +21,9 @@ import {
   TableRow,
 } from '../components/Table';
 
+// Outside the component: TanStack needs the same object on every render.
+const SORTING = tableFeatures({ rowSortingFeature, sortedRowModel: createSortedRowModel(), sortFns });
+
 interface Deployment {
   id: string;
   branch: string;
@@ -98,7 +101,7 @@ export const Empty: Story = {
 /**
  * Ten thousand deployments — the dataset size where the issue #204 said
  * pagination stops being an answer. The data is generated deterministically
- * (no `Math.random`, no clock) per docs/deterministic-rendering.md, because
+ * (no `Math.random`, no clock) per docs/testing.md, because
  * this story carries a snapshot.
  */
 const bigRows: Deployment[] = Array.from({ length: 10_000 }, (_, i) => ({
@@ -173,20 +176,13 @@ export const Selectable: Story = {
   },
 };
 
-/** TanStack ships only the features a table names. This one sorts. */
-const features = tableFeatures({
-  rowSortingFeature,
-  sortedRowModel: createSortedRowModel(),
-  sortFns,
-});
-
 /** Controlled TanStack Table with multi-column sorting. */
 export const HeadlessTanStackTable: Story = {
   render: () => {
     function ControlledExample() {
       const [sorting, setSorting] = useState<SortingState>([]);
       const table = useTable({
-        features,
+        features: SORTING,
         data: rows,
         columns: [
           {
@@ -234,7 +230,7 @@ export const SortedWithCaption: Story = {
   render: () => {
     function SortedExample() {
       const table = useTable({
-        features,
+        features: SORTING,
         data: rows,
         columns: [
           { accessorKey: 'branch', header: 'Branch', meta: { rowHeader: true } },

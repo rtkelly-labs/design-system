@@ -62,23 +62,24 @@ export const PlugIcon = drawIcon('Plug', 'M8 3v6M16 3v6M5 9h14v6H5zM12 15v6');
 
 ## DataTable
 
-`columns` + `data` (legacy `Column<T>[]` or TanStack
-`ColumnDef<DataTableFeatures, T>[]`, which sort and page), or pass a fully
-controlled `table` from TanStack Table 9's `useTable`, with any features — never
-both. `pageSize` attaches pagination; `virtualize` windows the body instead;
-without either, every row is mounted.
+`columns` + `data` (`Column<T>[]`, or TanStack definitions typed
+`DataTableColumnDef<T>[]`), or pass a fully controlled `table` from TanStack
+Table 9's `useTable` — never both. A table made from `columns` sorts and
+pages; for filtering or anything else TanStack does, register the feature on
+your own `table`. `pageSize`
+attaches pagination; `virtualize` windows the body instead; without either,
+every row is mounted.
 
 The semantics are the component's, not TanStack's: every header has
 `scope="col"`, the sorted column's header has `aria-sort`, each sortable
 header is a native `<button>`, a `rowHeader` column (`meta.rowHeader` on a
-`ColumnDef`) renders `<th scope="row">`, and a windowed body reports the full
+`DataTableColumnDef`) renders `<th scope="row">`, and a windowed body reports the full
 dataset through `aria-rowcount` / `aria-rowindex`. Pass `caption` to say what
 the table is a table of — it becomes the table's accessible name.
 
 `onSelectionChange` with `selectedKeys` adds a column of checkboxes. Pass a
 `keyExtractor`, or the selection follows a row's position and not the row.
-`isRowSelectable` can refuse a row and give the reason. A sticky header is not
-built (#347).
+`isRowSelectable` can refuse a row and give the reason.
 
 ## Which field
 

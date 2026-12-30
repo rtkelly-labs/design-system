@@ -29,8 +29,6 @@
   "@types/d3-time": "MIT",
   "@types/d3-time-format": "MIT",
   "@types/geojson": "MIT",
-  "@types/react": "MIT",
-  "@types/react-dom": "MIT",
   "@visx/axis": "MIT",
   "@visx/bounds": "MIT",
   "@visx/curve": "MIT",
@@ -45,7 +43,6 @@
   "@visx/vendor": "MIT and ISC",
   "balanced-match": "MIT",
   "classnames": "MIT",
-  "csstype": "MIT",
   "d3-array": "ISC",
   "d3-color": "ISC",
   "d3-delaunay": "ISC",
@@ -69,6 +66,5 @@
   "robust-predicates": "Unlicense",
   "scheduler": "MIT",
   "tailwind-variants": "MIT",
-  "tailwindcss": "MIT",
   "use-sync-external-store": "MIT"
 }

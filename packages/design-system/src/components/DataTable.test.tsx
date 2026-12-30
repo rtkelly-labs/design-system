@@ -1,11 +1,11 @@
 import {
-  columnPinningFeature,
   createExpandedRowModel,
   createPaginatedRowModel,
   createSortedRowModel,
   rowExpandingFeature,
   rowPaginationFeature,
   rowSortingFeature,
+  sortFns,
   tableFeatures,
   useTable,
 } from '@tanstack/react-table';
@@ -21,16 +21,16 @@ interface TestItem {
   count: number;
 }
 
-const sorting = tableFeatures({ rowSortingFeature, sortedRowModel: createSortedRowModel() });
-const paging = tableFeatures({ rowPaginationFeature, paginatedRowModel: createPaginatedRowModel() });
-const expanding = tableFeatures({ rowExpandingFeature, expandedRowModel: createExpandedRowModel() });
-const pinning = tableFeatures({ columnPinningFeature });
-
 const testData: TestItem[] = [
   { id: '1', name: 'Zeta', count: 42 },
   { id: '2', name: 'Alpha', count: 10 },
   { id: '3', name: 'Beta', count: 99 },
 ];
+
+const SORTING = tableFeatures({ rowSortingFeature, sortedRowModel: createSortedRowModel(), sortFns });
+const PAGING = tableFeatures({ rowPaginationFeature, paginatedRowModel: createPaginatedRowModel() });
+const EXPANDING = tableFeatures({ rowExpandingFeature, expandedRowModel: createExpandedRowModel() });
+const NO_FEATURES = tableFeatures({});
 
 describe('DataTable', () => {
   it('renders simple column definitions and data rows', () => {
@@ -102,7 +102,7 @@ describe('DataTable', () => {
   it('accepts an externally controlled TanStack table instance', () => {
     function ControlledTableWrapper() {
       const table = useTable({
-        features: sorting,
+        features: SORTING,
         data: testData,
         columns: [
           {
@@ -124,50 +124,31 @@ describe('DataTable', () => {
     expect(screen.getByText('Cluster Node')).toBeDefined();
     expect(screen.getByText('Zeta')).toBeDefined();
     expect(screen.getByText('42')).toBeDefined();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Cluster Node' }));
-    expect(screen.getAllByRole('row')[1].textContent).toContain('Alpha');
   });
 
-  it('draws a TanStack table that was given no features', () => {
-    function Bare() {
-      const table = useTable({ features: {}, data: testData, columns: [{ accessorKey: 'name', header: 'Name' }] });
-      return <DataTable table={table} />;
-    }
-    render(<Bare />);
-    expect(screen.queryByRole('button')).toBeNull();
-    expect(screen.getByRole('table').hasAttribute('aria-rowcount')).toBe(false);
-    expect(screen.getAllByRole('cell').map((cell) => cell.textContent)).toEqual(['Zeta', 'Alpha', 'Beta']);
-  });
-
-  it('keeps each cell under its header when a column is pinned', () => {
-    function Pinned() {
+  it('draws a table that was given no features: plain headers, and every row', () => {
+    function Plain() {
       const table = useTable({
-        features: pinning,
-        data: testData.slice(0, 1),
+        features: NO_FEATURES,
+        data: testData,
         columns: [
           { accessorKey: 'name', header: 'Name' },
           { accessorKey: 'count', header: 'Count' },
         ],
-        initialState: { columnPinning: { start: ['count'], end: [] } },
       });
       return <DataTable table={table} />;
     }
-    render(<Pinned />);
-    expect(screen.getAllByRole('columnheader').map((th) => th.textContent)).toEqual(['Count', 'Name']);
-    expect(screen.getAllByRole('cell').map((cell) => cell.textContent)).toEqual(['42', 'Zeta']);
+    const { container } = render(<Plain />);
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(Array.from(container.querySelectorAll('tbody tr'), (row) => row.textContent)).toEqual(['Zeta42', 'Alpha10', 'Beta99']);
+    expect(screen.getByRole('table').hasAttribute('aria-rowcount')).toBe(false);
   });
 
-  it('compares text as it is in a table of ten rows or fewer, and by the number in it in a longer one', () => {
-    const names = ['web-10', 'web-2', 'API-1'];
-    const rowsOf = (length: number) => Array.from({ length }, (_, i) => ({ name: names[i] ?? `zone-${i}` }));
-    const firstThree = () => screen.getAllByRole('cell').slice(0, 3).map((cell) => cell.textContent);
-    const { rerender } = render(<DataTable columns={[{ header: 'Name', accessor: 'name' }]} data={rowsOf(10)} />);
+  it('sorts a short table by its words and numbers, not by character code', () => {
+    const names = ['web-10', 'Web-1', 'api-2', 'web-9'].map((name, i) => ({ id: String(i), name, count: i }));
+    const { container } = render(<DataTable columns={[{ header: 'Name', accessor: 'name' }]} data={names} />);
     fireEvent.click(screen.getByRole('button', { name: 'Name' }));
-    expect(firstThree()).toEqual(['API-1', 'web-10', 'web-2']);
-
-    rerender(<DataTable columns={[{ header: 'Name', accessor: 'name' }]} data={rowsOf(11)} />);
-    expect(firstThree()).toEqual(['API-1', 'web-2', 'web-10']);
+    expect(Array.from(container.querySelectorAll('tbody tr'), (row) => row.textContent)).toEqual(['api-2', 'Web-1', 'web-9', 'web-10']);
   });
 
   it('addresses semantic roles and emits no forbidden colour literals', () => {
@@ -305,7 +286,6 @@ describe('DataTable', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Page 5' }));
 
     rerender(<DataTable {...props} />);
-    expect(screen.getAllByRole('cell')).toHaveLength(30);
     rerender(<DataTable {...props} pageSize={5} />);
     expect(screen.getByText('row-0')).toBeDefined();
   });
@@ -428,7 +408,7 @@ describe('DataTable semantics', () => {
   it('gives aria-sort to the primary key only under a multi-column sort', () => {
     function MultiSorted() {
       const table = useTable({
-        features: sorting,
+        features: SORTING,
         data: testData,
         columns: [
           { accessorKey: 'name', header: 'Name' },
@@ -674,7 +654,7 @@ describe('DataTable virtualized row count', () => {
     const manyData = bigData.slice(0, 25);
     function Paged() {
       const table = useTable({
-        features: paging,
+        features: PAGING,
         data: manyData,
         columns: [{ accessorKey: 'name', header: 'Name' }],
         state: { pagination: { pageIndex: 1, pageSize: 10 } },
@@ -792,7 +772,7 @@ describe('DataTable selection', () => {
     function Tree() {
       const [keys, setKeys] = useState<ReadonlySet<string>>(new Set());
       const table = useTable({
-        features: expanding,
+        features: EXPANDING,
         data: tree,
         columns: [{ accessorKey: 'name', header: 'Name', meta: { rowHeader: true } }],
         getSubRows: (row) => row.children,

@@ -11,6 +11,10 @@
  * 4. AST / Code Guardrails: scans TSX/JSX for rounded-*, raw colors, arbitrary values, and unannotated inline styles.
  * 5. Escape Hatch Protocol: validates that any bypasses carry structured '-- ESCAPE_HATCH(domain): explanation' annotations.
  *
+ * A repository that needs a stylesheet of its own keeps it in src/styles/escape-hatches/ and names that folder in the
+ * ls-lint ignore list. It installs ls-lint as a devDependency and never runs it through dlx, which fetches whatever is
+ * newest. apps/guardrails-fixture holds a working config.
+ *
  * Usage:
  *   node scripts/check-design-system-guardrails.mjs [--target /path/to/repo] [--json]
  */
