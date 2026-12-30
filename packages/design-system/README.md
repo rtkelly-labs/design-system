@@ -15,7 +15,7 @@ pnpm add @rtkelly-labs/design-system tailwindcss @tailwindcss/typography
 
 ES modules only, for React and Tailwind v4, on Node 22 or later. Components that need no browser render on the server.
 Before 1.0 a minor version may break: the
-[changelog](https://github.com/rtkelly-labs/design-system/blob/main/packages/design-system/CHANGELOG.md) says what to do.
+[release notes](https://github.com/rtkelly-labs/design-system/releases) say what to do.
 
 ## Set up
 

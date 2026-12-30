@@ -29,6 +29,7 @@ usually takes `--list`. These have names that do not explain them:
 |---|---|
 | `pnpm tokens:build` | regenerate `src/theme.css`; needed after any change under `src/theme/` |
 | `pnpm tokens:design` | regenerate the token files and `machine.design.md` |
+| `pnpm changelog` | what a consumer would notice since the last release, or in one: `pnpm changelog v0.20.0` |
 | `pnpm slots:update` | record an intended change to the public `data-slot` names |
 | `pnpm edges:census`, then `pnpm edges:baseline` | record an intended change to how many heavy frames a story has |
 | `pnpm test:leaks` | find which test left something behind, when one passes alone and fails in the suite |
@@ -55,6 +56,9 @@ script can.
 2. **Delete Branch on Merge.**
 3. **Linear History**: rebase onto `main`, with no merge commits.
 4. **Publishing**: CI only stages a version. A maintainer approves it with 2FA. Bump `package.json` in the pull request.
+   There is no changelog to edit: a pull request's title and first paragraph are its entry, so write them for a consumer.
+   A breaking one has `!` in its title and a paragraph that starts `**Breaking:**` and says what to do. CI refuses it
+   without.
 5. **No Golden Images**: nothing is asserted against a committed image ([ADR 0009](./docs/adr/0009-no-golden-images.md)).
 6. **Required Checks**: `ci` and `regression`. Never rename either.
 7. **New Components Are Enrolled**: each has a row in `tests/visual.spec.ts`.

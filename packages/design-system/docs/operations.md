@@ -59,6 +59,8 @@ relationship allows staging only, so a workflow edited to run `npm publish` is r
 
 - **Stable**: bump `package.json` in the pull request, and the merge stages it. The tag is made by a run of that
   version's own commit, after the approval.
+- **The release notes are made from the pull requests**, by `pnpm changelog`, when the tag is made. Nobody keeps a file: it
+  was a second account of each change, and nearly every pull request conflicted on it.
 - **Prerelease**: comment `/publish-dev` on a pull request. It needs the same approval.
 
 ## Deployment

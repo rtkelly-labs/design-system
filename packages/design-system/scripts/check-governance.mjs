@@ -388,7 +388,7 @@ const isScript = (name) => scripts.includes(name) || ROOT_SCRIPTS.includes(name)
 const NAMESPACES = new Set(scripts.map((s) => s.split(':')[0]));
 
 function proseFiles() {
-  const found = ['AGENTS.md', 'README.md', '../../DESIGN.md', 'CONTEXT.md', 'CHANGELOG.md'];
+  const found = ['AGENTS.md', 'README.md', '../../DESIGN.md', 'CONTEXT.md'];
   const walk = (dir) => {
     for (const entry of readdirSync(at(dir))) {
       const rel = path.join(dir, entry);

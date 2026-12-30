@@ -43,13 +43,12 @@ concurrency:
   group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# The commit evidence is filed under (docs/evidence-pipeline.md § Evidence per
-# commit): the PR head on a pull request — not the merge commit GitHub tests,
+# The commit evidence is filed under (docs/operations.md): the PR head on a pull request — not the merge commit GitHub tests,
 # which nobody can check out — and `github.sha` everywhere else. Every
 # `evidence-<part>-<sha>` artifact below is named with it.
 env:
   EVIDENCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-  # Two tiers (docs/evidence-pipeline.md): a pull request's or the merge
+  # Two tiers (docs/operations.md): a pull request's or the merge
   # queue's artifacts are the only copy, kept 14 days; main's are a convenience
   # on the run page for 7, because `evidence-archive.yml` publishes them as
   # release assets that do not expire.
@@ -208,6 +207,15 @@ jobs:
             chore
             revert
 
+      # The changelog is made from the pull requests, so a breaking one has to
+      # say what to do in its own description. It is read again on a re-run.
+      - name: Changelog Entry
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: node scripts/changelog.mjs --pr "$PR"
+
       - name: Setup
         uses: ./.github/actions/setup
 
@@ -339,10 +347,8 @@ jobs:
 
       # Last, because it audits everything above it: that every action is pinned
       # to a SHA, every job has a ceiling, every gate in package.json is wired
-      # into a workflow, the rosters in `docs/ci.md` and rule 6 match what this
-      # file runs, and a `rule N` citation resolves to the same rule in both
-      # AGENTS.md and docs/workflow.md. Rule 14 was violated at 24 of 25 sites
-      # when this was written; nothing had ever looked.
+      # into a workflow, every command a document names exists, and a `rule N`
+      # citation resolves to a rule in AGENTS.md.
       - name: Governance
         run: pnpm check:governance
 
@@ -473,7 +479,7 @@ jobs:
 
       # Evidence, from the dist/ this job just built — none of it builds again,
       # and none of it gates: every step is `continue-on-error`, and sizes are
-      # data, never a ceiling (#510). See docs/evidence-pipeline.md.
+      # data, never a ceiling (#510). See docs/operations.md.
       #
       # `bytes`: shipped CSS, every dist/ file, each consumer import case and
       # each runtime dependency, raw/gzip/brotli. `api`: every declaration file
@@ -582,7 +588,7 @@ jobs:
     # library it links, so nothing is installed at run time. Every job that
     # renders names this exact reference, and `check:governance` holds them
     # equal: a baseline written in one environment and checked in another is
-    # the thing this suite can least afford. See docs/visual-regression.md.
+    # the thing this suite can least afford. See docs/testing.md.
     #
     # `--ipc=host` because Docker's default 64MB `/dev/shm` is what Chromium
     # renders into, and a full-page capture can exhaust it — Playwright's own
@@ -822,7 +828,7 @@ jobs:
 
       # Edge hierarchy (`tests/edges.spec.ts`): heavy panels and box nesting per asserted
       # story, as a ratchet against `tests/edges.baseline.json`, with limits for a new story
-      # taken from the GOV.UK / Primer / Carbon benchmark in `docs/edge-hierarchy.md`. Same
+      # taken from the GOV.UK / Primer / Carbon benchmark (`pnpm edges:benchmark`). Same
       # build, same browser, one `page.evaluate` a story, so it rides along with the suites.
       - name: Run Edge Hierarchy Tests
         if: steps.verdict.outputs.cache-hit != 'true' && needs.queue.outputs.passed != 'true' && needs.scope.outputs.defer-browser != 'true'
@@ -997,7 +1003,7 @@ jobs:
           path: packages/design-system/telemetry/verdict
           key: ${{ needs.visual.outputs.key }}
 
-  # The run's evidence manifest (docs/evidence-pipeline.md): which parts this
+  # The run's evidence manifest (docs/operations.md): which parts this
   # run produced, which it pointed at its merge base for instead (`sameAs`),
   # and which are absent, with each artifact's name. Built from the fragments
   # `package` and the `visual` shards wrote, and checked against the run's
@@ -1065,8 +1071,8 @@ jobs:
   # change that builds and passes every gate above but breaks a real consumer
   # fails here instead of in the blog.
   #
-  # Its own job rather than a step in `unit`, which has about twenty seconds
-  # of headroom (docs/ci.md): the package build plus a docgen pass and a Next
+  # Its own job rather than a step in `unit`, which has little headroom
+  # under its ceiling: the package build plus a docgen pass and a Next
   # build is a minute or more. It needs the package built first because the
   # site depends on it by `workspace:*` through the exports map, exactly as an
   # npm consumer resolves it.

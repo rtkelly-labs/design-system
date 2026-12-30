@@ -85,6 +85,7 @@ ignore:
   # Whitelisted design-system entrypoints:
   - packages/design-system/.storybook/docs.css
   - packages/design-system/src/theme.css
+  - packages/design-system/src/theme.strict.css
   - packages/design-system/src/styles.css
   - packages/design-system/src/prose.css
   - apps/site/src/app/globals.css
@@ -104,7 +105,6 @@ ignore:
   - packages/design-system-report/AGENTS.md
   - packages/design-system-report/README.md
   - packages/design-system/AGENTS.md
-  - packages/design-system/CHANGELOG.md
   - packages/design-system/CONTEXT.md
   - packages/design-system/README.md
   - packages/design-system/docs/adr/0001-hues-declared-below-roles.md

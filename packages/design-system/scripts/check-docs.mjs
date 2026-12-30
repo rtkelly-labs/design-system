@@ -9,7 +9,7 @@
  * And a document named in the root `.ls-lint.yml`, which refuses every other Markdown file: an entry for one that was
  * deleted would let it come back unseen.
  *
- * Not read: the changelog's past, which may name what is gone; other people's skills; and tests, whose paths are often
+ * Not read: other people's skills; and tests, whose paths are often
  * made up.
  *
  *   node scripts/check-docs.mjs           fail on a reference to nothing
@@ -23,7 +23,7 @@ import path from 'node:path';
 import { REPO_ROOT } from './repo-root.mjs';
 
 const PACKAGE = 'packages/design-system';
-const SKIPPED = /^(\.claude\/skills\/|\.agents\/|packages\/design-system\/(CHANGELOG\.md|api\/))|\.test\.[a-z]+$|\.stories\.tsx$/;
+const SKIPPED = /^(\.claude\/skills\/|\.agents\/|packages\/design-system\/api\/)|\.test\.[a-z]+$|\.stories\.tsx$/;
 const READ = /\.(md|mdx|mjs|mts|ts|tsx|css|yml|yaml|py)$|(^|\/)\.gitignore$/;
 
 const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: REPO_ROOT, encoding: 'utf8' })

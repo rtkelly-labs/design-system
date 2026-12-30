@@ -26,7 +26,6 @@
     "./terminal/sketch.ghostty.conf": "./terminal/sketch.ghostty.conf"
   },
   "files": [
-    "CHANGELOG.md",
     "dist",
     "tokens",
     "terminal",
@@ -79,6 +78,7 @@
     "check:component-contract": "node scripts/check-component-contract.mjs",
     "check:component-contract:list": "node scripts/check-component-contract.mjs --list",
     "check:deployed": "node scripts/check-deployed.mjs",
+    "changelog": "node scripts/changelog.mjs",
     "release:train": "node scripts/release-train.mjs",
     "ci:history": "node scripts/ci-telemetry.mjs history",
     "stories:replay": "node scripts/select-stories.mjs replay",
