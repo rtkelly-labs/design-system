@@ -36,6 +36,8 @@ function Pressed(props: ComponentProps<'p'>) {
  */
 const PROPS: Record<string, Props> = {
   ActivityGrid: { data: [{ date: '2026-01-05', count: 2 }] },
+  ComparisonPoint: { kind: 'merge-base', commit: { id: 'b' }, base: { id: 'a' } },
+  CommitGraph: { commits: [{ id: 'b', parents: ['a'], subject: 'Second' }, { id: 'a', subject: 'First' }] },
   GanttChart: { items: [{ label: 'Build', start: '2026-01-05', end: '2026-01-09' }] },
   TextArea: { label: 'Notes' },
   ContextMenu: { label: 'Row', trigger: <Pressed />, children: 'x' },
