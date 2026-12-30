@@ -1,0 +1,19 @@
+{
+  "pr": "650",
+  "head": "7a3dbf44c6af0f0efb3b002bf61abe6c828649dc",
+  "base": "0f7ad8cac1139e779edba344c4694babfbb57032",
+  "baseRef": "claude/clever-galileo-rkyxhu-6-commit-graph",
+  "status": "rendered",
+  "total": 315,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "comparisonpoint-earlier-record",
+    "comparisonpoint-merge-base",
+    "comparisonpoint-not-compared",
+    "comparisonpoint-sketch",
+    "comparisonpoint-target"
+  ],
+  "unavailable": [],
+  "failures": []
+}
