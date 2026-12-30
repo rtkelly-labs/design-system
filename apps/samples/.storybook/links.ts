@@ -1,7 +1,7 @@
 import { SELECT_STORY, SET_CURRENT_STORY, STORY_RENDERED } from 'storybook/internal/core-events';
 import { addons } from 'storybook/preview-api';
 import { SAMPLES } from '../src/samples/registry';
-import { NO_STORY, storyId } from '../src/stories/names';
+import { storyId, storyPage } from '../src/stories/names';
 
 /**
  * The samples link to each other by address, and here each of them is a story. A link opens the story, with the
@@ -10,6 +10,11 @@ import { NO_STORY, storyId } from '../src/stories/names';
 const channel = addons.getChannel();
 /** The link last followed, until its story is drawn. */
 let link: URL | undefined;
+
+/** What a page the samples put in a frame of their own is given, and `null` outside one. The sidebar is not told where such a page goes. */
+const framed = new URLSearchParams(location.search).has('embed')
+  ? ['embed', 'level', 'weight'].flatMap((key) => new URLSearchParams(location.search).getAll(key).map((value): [string, string] => [key, value]))
+  : null;
 
 const shown = () => new URLSearchParams(location.search).get('id');
 
@@ -27,13 +32,19 @@ function goToSection() {
   link = undefined;
 }
 
-document.addEventListener('click', (event) => {
+// On the window, so after a sample that deals with its own link, and after the desktop when this is in a window of it.
+window.addEventListener('click', (event) => {
+  if (event.defaultPrevented) return;
   const anchor = (event.target as Element).closest<HTMLAnchorElement>('a[href^="/"]');
   if (!anchor) return;
   event.preventDefault();
   const url = new URL(anchor.href);
   const sample = SAMPLES.find(({ slug }) => slug === url.pathname.split('/')[1]);
-  if (!sample || NO_STORY.includes(sample.slug)) return;
+  if (!sample) return;
+  if (framed) {
+    location.href = `${storyPage(sample)}&${new URLSearchParams([...framed, ...url.searchParams])}${url.hash}`;
+    return;
+  }
   link = url;
   if (storyId(sample) === shown()) goToSection();
   else channel.emit(SELECT_STORY, { storyId: storyId(sample) });

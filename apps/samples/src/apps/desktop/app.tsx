@@ -65,12 +65,17 @@ const focus = (id: string) => document.getElementById(id)?.focus();
  * dialog cannot be larger than its window. What crosses over is messages, so
  * an app can be on another site: `src/samples/bridge.ts` is all of them.
  */
-export default function DesktopSample() {
+export default function DesktopSample({ pageOf = addressOf }: DesktopProps) {
   const hydrated = useSyncExternalStore(never, () => true, () => false);
-  return <Desktop key={String(hydrated)} hydrated={hydrated} />;
+  return <Desktop key={String(hydrated)} hydrated={hydrated} pageOf={pageOf} />;
 }
 
-function Desktop({ hydrated }: { hydrated: boolean }) {
+interface DesktopProps {
+  /** What a window loads for an app, where that is not the address links to it have. */
+  pageOf?: (app: DesktopApp) => string;
+}
+
+function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: boolean }) {
   const area = useRef<HTMLDivElement>(null);
   const [windows, send] = useWindows(hydrated);
   const [notifications, notify] = useReducer(reduceNotifications, EARLIER);
@@ -286,6 +291,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
                   >
                     <App
                       app={app}
+                      page={pageOf(app)}
                       asked={asked[w.id]}
                       onCopied={(copy) => setCopies((all) => keep(all, copy))}
                       onFiles={(files) => addFiles(files)}
@@ -382,6 +388,8 @@ interface Asked {
 
 interface AppProps {
   app: DesktopApp;
+  /** What its window loads. */
+  page: string;
   asked?: Asked;
   onCopied: (copy: Copy) => void;
   /** Files dropped on it that it had no use for. */
@@ -395,7 +403,7 @@ interface AppProps {
 }
 
 /** One app, on its own. */
-function App({ app, asked, onCopied, onFiles, onTakes, onSaid, onOpen, onRefused, onPlace }: AppProps) {
+function App({ app, page, asked, onCopied, onFiles, onTakes, onSaid, onOpen, onRefused, onPlace }: AppProps) {
   const frame = useRef<HTMLIFrameElement>(null);
   const started = useRef(false);
   const { level } = useTheme();
@@ -405,7 +413,7 @@ function App({ app, asked, onCopied, onFiles, onTakes, onSaid, onOpen, onRefused
   // Kept from the first render: a new `src` would load the app again and lose what is in it.
   const [src] = useState(() => {
     const { theme, weight: drawn } = document.documentElement.dataset;
-    const url = new URL(addressOf(app));
+    const url = new URL(page);
     for (const [name, value] of Object.entries({ embed: '1', level: theme, weight: drawn })) if (value) url.searchParams.set(name, value);
     return url.href;
   });
