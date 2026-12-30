@@ -41,6 +41,13 @@ export interface BarChartProps extends Omit<SVGProps<SVGSVGElement>, 'data'> {
   showGrid?: boolean;
   /** Whether to render numeric value labels beside or above bars (default true). */
   showValues?: boolean;
+  /**
+   * What the value axis runs between, as given. Without it the axis fits the data, so it changes when the data does;
+   * set it when the bars move, or when two charts are compared. Zero is always on it, because bars leave from there.
+   */
+  valueDomain?: readonly [min: number, max: number];
+  /** How a value is printed on its bar and read out (default as it is, with a true minus). */
+  formatValue?: (value: number) => string;
   /** Custom fallback message when dataset is empty (default 'NO DATA'). */
   emptyMessage?: string;
   /** Screen reader accessibility label. */
@@ -72,7 +79,7 @@ const LABEL_HEIGHT = 14;
 const LABEL_DIGIT = 8;
 
 /** A leading hyphen as a true minus, which is how the axis prints it. */
-const printed = (value: number) => String(value).replace(/^-/, '−');
+const withMinus = (text: string) => text.replace(/^-/, '−');
 
 interface InternalCanvasProps extends Omit<BarChartProps, 'responsive'> {
   svgRef?: ForwardedRef<SVGSVGElement>;
@@ -86,6 +93,8 @@ function BarChartCanvas({
   accent = 'primary',
   showGrid = true,
   showValues = true,
+  valueDomain,
+  formatValue = String,
   emptyMessage = 'No data',
   ariaLabel,
   margin: customMargin,
@@ -137,15 +146,16 @@ function BarChartCanvas({
   }
 
   const values = data.map((d) => d.value);
-  const minValue = Math.min(0, ...values);
+  const printed = (value: number) => withMinus(formatValue(value));
+  const minValue = Math.min(0, ...(valueDomain ?? values));
   const signed = minValue < 0;
   // Without negatives the scale never tops out below 1, so a row of zeros still has an axis.
-  const maxValue = Math.max(signed ? 0 : 1, ...values);
+  const maxValue = valueDomain ? Math.max(0, ...valueDomain) : Math.max(signed ? 0 : 1, ...values);
   // Room past the last tick for the values printed under, or left of, the negative bars. A plot
   // that would lose more than half of itself to it prints them across the zero line instead,
   // where a negative bar leaves its row empty.
   const labelSize = isHorizontal
-    ? LABEL_DIGIT * Math.max(0, ...values.filter((v) => v < 0).map((v) => printed(v).length))
+    ? LABEL_DIGIT * Math.max(0, ...(valueDomain ?? values).filter((v) => v < 0).map((v) => printed(v).length))
     : LABEL_HEIGHT;
   const labelsBeyond = LABEL_GAP + labelSize <= (isHorizontal ? xMax : yMax) / 2;
   const labelRoom = signed && showValues && labelsBeyond ? LABEL_GAP + labelSize : 0;
@@ -198,7 +208,7 @@ function BarChartCanvas({
           },
           role: 'button',
           tabIndex: index === stop ? 0 : -1,
-          'aria-label': `${d.label}: ${d.value}`,
+          'aria-label': `${d.label}: ${formatValue(d.value)}`,
           className: INTERACTIVE_BAR,
           onClick: () => {
             setActive(index);
@@ -211,7 +221,7 @@ function BarChartCanvas({
   const valueScale = scaleLinear<number>({
     domain: [minValue, maxValue],
     range: isHorizontal ? [labelRoom, xMax] : [yMax - labelRoom, 0],
-    nice: true,
+    nice: !valueDomain,
   });
   const zero = valueScale(0);
 

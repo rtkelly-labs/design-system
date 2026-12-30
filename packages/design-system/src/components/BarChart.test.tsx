@@ -9,6 +9,29 @@ const SAMPLE_DATA: BarChartDatum[] = [
 ];
 
 describe('BarChart', () => {
+  const heights = (container: HTMLElement) => [...container.querySelectorAll('rect')].map((bar) => Number(bar.getAttribute('height')));
+
+  it('keeps its axis when the data moves, given a valueDomain', () => {
+    const half = SAMPLE_DATA.map((bar) => ({ ...bar, value: bar.value / 2 }));
+    const at = (data: BarChartDatum[], valueDomain?: [number, number]) => heights(render(<BarChart data={data} valueDomain={valueDomain} />).container);
+    const whole = at(SAMPLE_DATA, [0, 100]);
+    at(half, [0, 100]).forEach((height, i) => expect(height).toBeCloseTo(whole[i]! / 2));
+    // Without one the axis fits the data, and half as much is drawn nearly as tall.
+    expect(at(half)[1]!).toBeGreaterThan(at(SAMPLE_DATA)[1]! * 0.8);
+  });
+
+  it('keeps zero on the axis, and the plot where it is, whatever the values are', () => {
+    const zeroAt = (value: number) => render(<BarChart orientation="horizontal" data={[{ label: 'A', value }]} valueDomain={[-200, -50]} />).container.querySelector('line[stroke-width="2"]')?.getAttribute('x1');
+    expect(zeroAt(-7)).toBe(zeroAt(-150.25));
+    expect(Number(zeroAt(-7))).toBeGreaterThan(0);
+  });
+
+  it('prints and reads out values as formatValue gives them', () => {
+    render(<BarChart data={[{ label: 'A', value: -36.700000001 }]} formatValue={(value) => value.toFixed(1)} onBarClick={() => {}} />);
+    expect(screen.getByText('−36.7')).toBeDefined();
+    expect(screen.getByRole('button', { name: 'A: -36.7' })).toBeDefined();
+  });
+
   it('renders SVG with bars and categorical labels', () => {
     const { container } = render(<BarChart data={SAMPLE_DATA} />);
 
