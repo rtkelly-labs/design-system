@@ -25,6 +25,7 @@ import {
   ButtonGroup,
   DragIcon,
   EmptyState,
+  InlineAction,
   Input,
   Menu,
   MenuItem,
@@ -40,6 +41,8 @@ import {
   Toolbar,
   useToast,
 } from '@rtkelly-labs/design-system';
+import { refused, shown } from '../../samples/useDesktop';
+import { useLinkedItem } from '../../samples/useLinkedItem';
 import {
   ASSIGNEES,
   COLUMNS,
@@ -292,20 +295,22 @@ export default function KanbanBoard() {
 
   /* --------------------------------------------------------------- mutations */
 
-  const openDraft = (id: string | 'new', column: ColumnId = 'backlog') => {
-    if (id === 'new') {
-      setDraft({ id, title: '', description: '', column, priority: 'P2', assignee: 'none' });
-      return;
-    }
+  const draftOf = (id: string | 'new', column: ColumnId = 'backlog'): Draft => {
+    if (id === 'new') return { id, title: '', description: '', column, priority: 'P2', assignee: 'none' };
     const t = stateRef.current.tasks[id];
-    setDraft({
+    return {
       id,
       title: t.title,
       description: t.description,
       column: columnOf(stateRef.current, id),
       priority: t.priority,
       assignee: t.assignee ?? 'none',
-    });
+    };
+  };
+  const openDraft = (id: string | 'new', column?: ColumnId) => {
+    const next = draftOf(id, column);
+    setDraft(next);
+    if (id !== 'new') shown(id, next.title);
   };
 
   const saveDraft = () => {
@@ -334,6 +339,20 @@ export default function KanbanBoard() {
     }
     setDraft(null);
   };
+
+  useLinkedItem((id) => {
+    // A deleted card is still a task, for Undo, but is in no column.
+    if (draft?.id === id || !COLUMNS.some((col) => stateRef.current.order[col.id].includes(id))) return;
+    if (draft) {
+      const saved = draftOf(draft.id, draft.column);
+      if ((Object.keys(saved) as (keyof Draft)[]).some((key) => saved[key] !== draft[key])) {
+        toast.show({ title: `${id} not opened`, description: 'Save or cancel the card that is open first.', intent: 'warning' });
+        refused(id);
+        return;
+      }
+    }
+    openDraft(id);
+  });
 
   const remove = (id: string) => {
     const before = stateRef.current;
@@ -645,6 +664,11 @@ export default function KanbanBoard() {
               value={draft.description}
               onChange={(e) => setDraft({ ...draft, description: e.target.value })}
             />
+            {state.tasks[draft.id]?.issue && (
+              <p className="m-0 text-sm text-content-secondary">
+                Made from <InlineAction href={`/inbox/?item=${state.tasks[draft.id].issue}`}>{state.tasks[draft.id].issue}</InlineAction> in the inbox
+              </p>
+            )}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <Select
                 label="Column"
