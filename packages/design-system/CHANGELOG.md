@@ -21,7 +21,7 @@ in [`docs/adr/`](./docs/adr/).
 
 **A moved change is neutral, not violet.** `--ds-delta-moved` is the colour of `text.secondary` on both themes, so a moved line no longer looks like a keyword. Nothing to do if you show a mark beside it, as `ChangeCount` does; if you told a move apart by colour alone, add one.
 
-**A plain divider is lighter.** The rules inside `TrackCard`, `Accordion`, `AlertList`, `RunTree`, `TickerTape`, `DiffView` and `DrawingSheet` are drawn in `border.subtle`, as `Divider` is. Outlines, table rules and the rule under a heading stay in `border.default`. Nothing to do.
+**A plain divider is lighter.** The rules inside `TrackCard`, `Accordion`, `AlertList`, `RunTree`, `TickerTape`, `DiffView`, `CodeView` and `DrawingSheet` are drawn in `border.subtle`, as `Divider` is. Outlines, table rules and the rule under a heading stay in `border.default`. Nothing to do.
 
 **`FileDrop` and `StagedFiles` are new.** `FileDrop` is a field to choose files in or drop them on; it holds a drop to `accept` and `maxBytes` and names what it did not take. `StagedFiles` lists what was given while it waits, is sent or fails. `useFileDrop` makes anything else, such as a whole page, somewhere to drop files. Neither sends anything. `UploadIcon` is new too. Nothing to do.
 
