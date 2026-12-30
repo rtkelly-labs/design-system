@@ -25,6 +25,7 @@ describe('colours', () => {
     expect(colours('a.css', '.a { color: #fff; border: 1px solid #333; background: linear-gradient(#000, #abc123) }')).toEqual(['#fff', '#333', '#000', '#abc123']);
     expect(colours('a.tsx', `<p className="bg-[#fff]" style={{ color: '#525' }} />`)).toEqual(['#fff', '#525']);
     expect(colours('a.mdx', `<p style={{ color: '#525' }} />`)).toEqual(['#525']);
+    expect(colours('a.ts', "a = '1px solid #333'; b = `0 0 ${blur}px #444`; c = 'transparent #555'")).toEqual(['#333', '#444', '#555']);
   });
 
   it('leaves alone a # that is not a colour', () => {
@@ -33,6 +34,7 @@ describe('colours', () => {
     expect(colours('a.ts', 'const x = 1; // see #525\nconst y = 2; /* #526 */')).toEqual([]);
     expect(colours('a.css', '#add { margin: 0 }\n#add-item, .b { margin: 0 }')).toEqual([]);
     expect(colours('a.mdx', 'Fixed in #525 (and #526).')).toEqual([]);
+    expect(colours('a.tsx', `<a aria-label="See issue #525" />; toast('Fixed in #526')`)).toEqual([]);
   });
 
   it('still reads the code before a comment, and a link in a string', () => {

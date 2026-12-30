@@ -114,7 +114,14 @@ describe('scanTypeRules', () => {
   });
 
   it('ignores comment lines, which name the forbidden patterns in prose', () => {
-    expect(ids('// never write text-sm here\n/**\n * or font-size: 13px\n */')).toEqual([]);
+    expect(ids('// never write text-sm here\n * or font-size: 13px')).toEqual([]);
+  });
+
+  it('reads the code after a comment that ends on the same line', () => {
+    expect(ids('/* reset */ .a { font-size: 13px; }')).toEqual(['cssSize']);
+    expect(ids('/* text-sm\n * text-lg */ .a { font-weight: 600; }')).toEqual(['cssWeight']);
+    expect(ids('/** never text-sm */')).toEqual([]);
+    expect(ids('/* ds-allow-type: parity */ .a { font-size: 13px; }')).toEqual([]);
   });
 
   it('skips a line that claims an exception, and lists it with its reason', () => {

@@ -64,14 +64,17 @@ export interface Finding<Id extends string = string> {
   text: string;
 }
 
+/** `* {`, `*, *::before {`, or the first line of a selector list. */
+const SELECTOR = /^\*(?:[^{]*\{|\s*,)/;
+
 /**
  * Rule matching, shared by the ratchet, `ds-lint` and the report linter.
  *
  * Comment lines are skipped, and that is not a loophole being left open: this
  * very file, `AGENTS.md`'s examples and the rules' own `fix` strings all name
  * the forbidden patterns in prose. Without the skip the checker's first finding
- * would be itself. A line that starts with `*` is a comment only inside an open
- * block comment, because in CSS it is the universal selector.
+ * would be itself. A line that starts with `*` is a comment too, unless it is
+ * outside a block comment and reads as CSS's universal selector.
  *
  * Each pattern is matched against the whole source, so one that allows
  * whitespace after a colon also finds a value written on the next line.
@@ -89,11 +92,16 @@ export function scanRules<Id extends string>(
       starts.push(offset);
       offset += line.length + 1;
       const text = line.trim();
-      const comment = text.startsWith('//') || text.startsWith('/*') || (open && text.startsWith('*'));
+      const starred = text.startsWith('*') && (open || !SELECTOR.test(text));
+      const comment = starred || text.startsWith('//') || text.startsWith('/*');
       const opens = line.lastIndexOf('/*');
       const closes = line.lastIndexOf('*/');
       if (opens >= 0 || closes >= 0) open = opens > closes;
-      return comment ? ' '.repeat(line.length) : line;
+      if (!comment) return line;
+      // Code can follow a block comment that ends on this line.
+      const from = line.length - line.trimStart().length + (text.startsWith('/*') ? 2 : 0);
+      const end = text.startsWith('//') ? -1 : line.indexOf('*/', from);
+      return end < 0 ? ' '.repeat(line.length) : ' '.repeat(end + 2) + line.slice(end + 2);
     })
     .join('\n');
 

@@ -13,6 +13,10 @@ const blank = (text: string) => text.replace(/#/g, ' ');
 const SCRIPT_COMMENT =
   /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|\/\*[\s\S]*?\*\/|(?<!:)\/\/[^\n]*/g;
 
+/** `issue #525` in a string: a number after a word that no colour follows. `px` is what is left of `${width}px`. */
+const REFERENCE =
+  /\b(?!(?:solid|dashed|dotted|double|groove|ridge|inset|outset|thin|medium|thick|transparent|currentColor|px|r?em)\b)[A-Za-z]+\s+#(?=\d+\b)/gi;
+
 /** The parts of an MDX file that are code. The rest is prose. */
 const MDX_CODE = /(<style\b[\s\S]*?<\/style>|<[A-Za-z](?:=>|[^>])*>|^(?:import|export)\b[\s\S]*?(?=\n\s*\n|$(?![\s\S])))|#/gm;
 
@@ -32,6 +36,7 @@ export function withoutNonColours(file: string, source: string): string {
     // A fragment, alone in an `href` or after a path.
     .replace(/\bhref\s*[:=]\s*\{?\s*['"`]#/gi, blank)
     .replace(/(?<=[A-Za-z0-9/.])#/g, ' ')
+    .replace(REFERENCE, blank)
     // Text between two tags. A colour in code there would be in quotes or braces.
     .replace(/>[^<>{}'"`=;]*</g, blank);
 }
