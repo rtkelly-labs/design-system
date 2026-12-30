@@ -329,7 +329,8 @@ Four things may be strong, each by explicit opt-in:
   `HandIcon` is waiting on a person. `WarningIcon`, the triangle, is a warning and `ErrorIcon`, the circle,
   heads a message about danger.
 - **Never typed.** `×`, `✓` and `>` are not icons. A character stays one where it is part of the text: the
-  `▲` of a delta, a key on the keyboard, and what `Gauge` and `TreeDiagram` draw.
+  `▲` of a delta, a key on the keyboard, and what a figure draws in
+  characters (`Gauge`, `TreeDiagram`, `UptimeStrip`, `ActivityGrid`, `Timeline`).
 - **An icon beside words says nothing.** It is hidden from assistive technology. Give it a `label` only
   where no words say the same.
 
@@ -446,7 +447,7 @@ Dashboards are where this fails first, because they are mostly small, dense, sca
 **No terminal marks.** Components do not draw `[ ]`, `>` or `//` round their own text. The marks
 were the voice of a terminal, and on a page that is not one they read as a costume. A terminal is
 something the system can be printed on (§3), not what it looks like. The components that draw a
-terminal as their subject (`Terminal`, `Gauge`) may.
+terminal as their subject (`Terminal`) may.
 
 **A character may carry information, never decoration.** A tree's branches and a
 grid's shaded cells say something, so they stay. An edge or a rule says nothing, so it is a CSS

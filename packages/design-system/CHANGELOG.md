@@ -104,6 +104,8 @@ in [`docs/adr/`](./docs/adr/).
 
 **`Card`'s `asciiArt` is `art`.** Rename the prop.
 
+**A gauge has no brackets unless you ask.** For the old look of `Gauge`, pass `brackets={['[', ']']}`. `TelemetryGauge` has none. `UptimeStrip` and `ActivityGrid` no longer take `glyphs="hash"`: use the default shading, or pass your own list of characters.
+
 **A divider is a line, not characters.** `Divider` and `---` in `Prose` are one hairline, dashed on `sketch`. What to do:
 - Remove `variant` and `pattern` from `Divider`. `DIVIDER_PATTERNS`, `DIVIDER_MARKS` and `DividerVariant` are gone.
 - `AsciiDivider` is gone, from MDX too. Write `<Divider />`, and `DividerProps` for `AsciiDividerProps`.
