@@ -1,0 +1,17 @@
+{
+  "pr": "765",
+  "head": "8e62b0adb12653dfb1c6e143884d64f0ff458885",
+  "base": "bd07fd7dd835da4cc7b0b3d05ff8a8da56b6f8d0",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 421,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "code-inspector-circle",
+    "code-inspector-circular-use",
+    "code-inspector-hotspots"
+  ],
+  "unavailable": [],
+  "failures": []
+}
