@@ -15,9 +15,10 @@ const SCRIPT_COMMENT =
 
 /**
  * `issue #525` in a string. The words are listed, rather than the ones CSS puts
- * before a colour, so a word nobody thought of is reported and not missed.
+ * before a colour, so a word nobody thought of is reported and not missed. Not
+ * `fixed`: `background: fixed #123` is a colour.
  */
-const REFERENCE = /\b(?:issues?|PRs?|pull(?: request)?|bugs?|tickets?|see|in|fix(?:es|ed)?|close[sd]?|resolve[sd]?|refs?)\s+#(?=\d+\b)/gi;
+const REFERENCE = /\b(?:issues?|PRs?|pull(?: request)?|bugs?|tickets?|see|in|fix(?:es)?|close[sd]?|resolve[sd]?|refs?)\s+#(?=\d+\b)/gi;
 
 /** The parts of an MDX file that are code. The rest is prose. */
 const MDX_CODE = /(<style\b[\s\S]*?<\/style>|<[A-Za-z](?:=>|[^>])*>|^(?:import|export)\b[\s\S]*?(?=\n\s*\n|$(?![\s\S])))|#/gm;
