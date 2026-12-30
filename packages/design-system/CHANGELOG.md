@@ -96,10 +96,12 @@ in [`docs/adr/`](./docs/adr/).
 
 **A long name stays inside a `StatCard`.** A label or value with no space to break at, such as a resource name, ran past the card's edge. It now breaks. Nothing to do.
 
-**Seven controls are new.** Nothing to do. They are first versions, and nothing outside this repository has used them yet: tell us what does not fit.
+**Nine controls are new.** Nothing to do. They are first versions, and nothing outside this repository has used them yet: tell us what does not fit.
 - `Combobox`: one of a long list, found by typing. It takes the `options` `Select` does, and an option can name a `group`. For a list too long to send, `onSearch` says what was typed and `loading` says you are fetching.
 - `MultiCombobox`: the same for several answers, listed under the field with a button to take each away.
 - `DatePicker`: a day, typed in the browser's own date field or picked from a calendar. The value is `YYYY-MM-DD` text. `min`, `max` and `isDateDisabled` rule days out.
+- `DateTimePicker`: the same with a time, as `YYYY-MM-DDTHH:mm`, a wall-clock time with no zone.
+- `DateRangePicker`: a first and a last day, typed or picked from one calendar.
 - `Slider`, and `RangeSlider` with two ends. `onValueCommit` is for work too slow to do on every step.
 - `CommandPalette`: `commands`, grouped and found by typing. It binds no key, so open it from your own `⌘K` handler and from a button.
 - `Accordion` and `AccordionItem`: sections that open and close. Closed text stays in the page, where the browser can find it.
@@ -207,6 +209,8 @@ in [`docs/adr/`](./docs/adr/).
 **Labels on code are plain.** A `CodeBlock`'s file name is `text.primary` and the language is `text.muted`; inline code in `Prose` takes the colour of its sentence. They were accents. Nothing to do unless you matched those colours.
 
 **A button in a field row goes in a `FieldAction`.** `<Inline align="field">` no longer moves items that have no label. Wrap the submit button, `<FieldAction><Button>Add</Button></FieldAction>`, or it sits level with the labels instead of the controls. In development, a `Button` there without one is warned about once.
+
+**`DESIGN.md` says how parts go together.** §6 and §10 have six new rules: a field on a line has a width, a line of words may wrap, a button is about twenty characters, an inner `Stack` is tighter, one frame deep, and columns fit their container. The examples of `Inline`, `Toolbar` and `FieldAction` put a bare `Input` on a line, where it takes all of it. If you copied one, give the field a box with a width.
 
 **`Modal`, `AlertDialog` and `Drawer` take `open` and `onOpenChange`.** They replace `isOpen` and `onClose`, and match `Popover`, `Menu` and `Tooltip`. Write `<Modal open={open} onOpenChange={setOpen}>`. `onOpenChange` is given `false` on every dismissal, so a handler that clears something else is `(next) => { if (!next) clear(); }`.
 

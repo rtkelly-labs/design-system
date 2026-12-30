@@ -118,6 +118,7 @@ export * from './components/Select';
 export * from './components/Combobox';
 // A day, typed or picked. Days are `YYYY-MM-DD` text, never a `Date`.
 export * from './components/DatePicker';
+export * from './components/DateRangePicker';
 export * from './components/Slider';
 // The booleans, added together: one capability in two presentations,
 // composing the same Field as the text controls above.
