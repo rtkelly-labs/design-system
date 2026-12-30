@@ -1,0 +1,17 @@
+{
+  "pr": "759",
+  "head": "a775676fb3587627168596693f016c0fe51cbea1",
+  "base": "4486694f03d633aa9de764d36bdcaab6a60b4a30",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 377,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "symbolcard-class",
+    "symbolcard-long-signature",
+    "symbolpopover-in-code"
+  ],
+  "unavailable": [],
+  "failures": []
+}
