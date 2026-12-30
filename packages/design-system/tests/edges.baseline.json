@@ -291,14 +291,6 @@
     "heavyPanels": 1,
     "maxDepth": 0
   },
-  "components-layout-appshell--default": {
-    "heavyPanels": 0,
-    "maxDepth": 1
-  },
-  "components-layout-appshell--sidebar-open": {
-    "heavyPanels": 0,
-    "maxDepth": 1
-  },
   "components-layout-divider--between-sections": {
     "heavyPanels": 0,
     "maxDepth": 0

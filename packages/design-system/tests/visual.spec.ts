@@ -94,7 +94,6 @@ const CASES: readonly VisualCase[] = [
   // width where it must not: the persistent column, no drawer. The same story
   // is in `MOBILE_CASES` below with the drawer open, so the pair asserts the
   // desktop and off-canvas layouts as one component.
-  { id: 'components-layout-appshell--sidebar-open', snapshot: 'appshell-sidebar-open.png' },
   // The shell with no permanent chrome (DESIGN.md §10): a page with nothing to keep
   // on screen, one with a bar for what it does, one that fills the window, and
   // the index itself.
@@ -625,7 +624,7 @@ const INTERACTIONS: readonly InteractionCase[] = [
  * The narrow viewport, where behaviour exists that the desktop set cannot reach.
  *
  * Every other case in this file is Desktop Chrome at 1280x720, so the docs
- * sidebar toggle, its scrim, the app-shell drawer and the responsive type and
+ * sidebar toggle, its scrim, the bar every `ShellPage` has there and the responsive type and
  * padding steps were asserted nowhere. `walkthrough` captures them, and
  * `AGENTS.md` says plainly that it is not a gate and its report is "nobody's job
  * to look" at.
@@ -658,12 +657,6 @@ const MOBILE_CASES: readonly VisualCase[] = [
   // column, the toggle at the head of the topbar. Open: the desktop row's
   // story again, where the same request now puts the sidebar in a left
   // drawer — `onScreen` asserts the panel is actually in the viewport.
-  { id: 'components-layout-appshell--default', snapshot: 'appshell-default-mobile.png' },
-  {
-    id: 'components-layout-appshell--sidebar-open',
-    snapshot: 'appshell-sidebar-open-mobile.png',
-    onScreen: '[data-slot="drawer"]',
-  },
   // The index shell where every page has the bar (DESIGN.md §10), and its index in
   // one column with the page's edge still in view.
   { id: 'components-layout-indexshell--default', snapshot: 'indexshell-default-mobile.png' },
