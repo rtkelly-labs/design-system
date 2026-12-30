@@ -1,4 +1,4 @@
-import type { CodeExcerpt } from '../lib/code';
+import type { CodeExcerpt, CodeReference } from '../lib/code';
 
 /**
  * Lines of `rtkelly-labs/Parquet.SourceGenerator` (MIT) at commit 348590d, the C# source generator
@@ -83,3 +83,19 @@ export const returnLines: CodeExcerpt = {
     [{ text: '    ' }, { text: ')', role: 'punctuation' }],
   ],
 };
+
+/** Every use of `LeafColumn` in four of the eight files that use it. */
+export const leafColumnUses: CodeReference[] = [
+  { path: 'Emitter/Compound/CompoundBuffers.cs', line: 38, text: '        foreach (LeafColumn col in EmissionPlan.For(model).Columns)', columns: [17, 27] },
+  { path: 'Emitter/Compound/CompoundBuffers.cs', line: 102, text: '        LeafColumn col,', columns: [8, 18] },
+  { path: 'Emitter/Compound/CompoundBuffers.cs', line: 134, text: '        LeafColumn col,', columns: [8, 18] },
+  { path: 'Emitter/Compound/CompoundBuffers.cs', line: 155, text: '        foreach (LeafColumn col in EmissionPlan.For(model).Columns)', columns: [17, 27] },
+  { path: 'Emitter/Compound/CompoundBuffers.cs', line: 199, text: '        foreach (LeafColumn col in EmissionPlan.For(model).Columns)', columns: [17, 27] },
+  { path: 'Emitter/Compound/CompoundBuffers.cs', line: 248, text: '        foreach (LeafColumn col in EmissionPlan.For(model).Columns)', columns: [17, 27] },
+  { path: 'Emitter/ColumnHelpersComponent.cs', line: 55, text: '    private static bool IsPackedString(LeafColumn col) =>', columns: [39, 49] },
+  { path: 'Emitter/ColumnHelpersComponent.cs', line: 59, text: '    private static bool IsFlatNullable(LeafColumn col) =>', columns: [39, 49] },
+  { path: 'Emitter/ColumnHelpersComponent.cs', line: 62, text: '    private static bool AnyNullable(LeafColumn[] columns, NullableReadShape shape) =>', columns: [36, 46] },
+  { path: 'Emitter/ColumnHelpersComponent.cs', line: 82, text: '        LeafColumn[] columns = EmissionPlan.For(model).Columns;', columns: [8, 18] },
+  { path: 'Emitter/ReadBudget.cs', line: 23, text: '        foreach (LeafColumn col in plan.Columns)', columns: [17, 27] },
+  { path: 'Emitter/Compound/CompoundSchema.cs', line: 78, text: '        foreach (LeafColumn col in EmissionPlan.For(model).Columns)', columns: [17, 27] },
+];

@@ -81,3 +81,57 @@ export function codePieces({ text, tokens }: Pick<CodeLine, 'text' | 'tokens'>, 
   }
   return pieces;
 }
+
+/** One place a name is used. */
+export interface CodeReference {
+  path: string;
+  line: number;
+  /** The line's text. The space at its start is left out when it is shown in a list. */
+  text: string;
+  /** The line as a highlighter cut it up. */
+  tokens?: readonly CodeToken[];
+  /** Where the name is in the line. */
+  columns?: CodeColumns;
+}
+
+/** The references in one file. */
+export interface CodeReferenceGroup {
+  path: string;
+  /** How many references there are, which is more than the lines when one line has two. */
+  count: number;
+  /** One line each, first to last, without the space at its start. */
+  lines: { number: number; text: string; tokens?: readonly CodeToken[]; columns: CodeColumns[] }[];
+}
+
+/** References by file, the files in the order they first appear. */
+export function groupReferences(references: readonly CodeReference[]): CodeReferenceGroup[] {
+  const files = new Map<string, Map<number, CodeReference[]>>();
+  for (const reference of references) {
+    const lines = files.get(reference.path) ?? new Map<number, CodeReference[]>();
+    files.set(reference.path, lines);
+    lines.set(reference.line, [...(lines.get(reference.line) ?? []), reference]);
+  }
+  return [...files].map(([path, byLine]) => ({
+    path,
+    count: [...byLine.values()].reduce((sum, on) => sum + on.length, 0),
+    lines: [...byLine].sort(([a], [b]) => a - b).map(([number, on]) => {
+      const { text, tokens } = on.find((reference) => reference.tokens) ?? on[0]!;
+      const indent = text.length - text.trimStart().length;
+      return {
+        number,
+        text: text.slice(indent),
+        ...(tokens ? { tokens: withoutStart(tokens, indent) } : {}),
+        columns: on.flatMap(({ columns }) => (columns ? [[columns[0] - indent, columns[1] - indent] as const] : [])).sort((a, b) => a[0] - b[0]),
+      };
+    }),
+  }));
+}
+
+function withoutStart(tokens: readonly CodeToken[], length: number): CodeToken[] {
+  let left = length;
+  return tokens.flatMap((token) => {
+    const cut = Math.min(left, token.text.length);
+    left -= cut;
+    return cut === token.text.length ? [] : [cut ? { ...token, text: token.text.slice(cut) } : token];
+  });
+}
