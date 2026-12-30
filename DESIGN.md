@@ -707,6 +707,8 @@ neither: the content comes first, and the menu is one press away.
   in an entry make a section, `groups` in a section list its parts with the pages of one beside them, and a
   `preview` gives the list a panel that shows what an entry looks like. An index does not rearrange itself
   because a page was added.
+- **By touch the pictures are on the entries.** On a phone or a touch screen there is no pointer to rest on a name and
+  no room for a panel, so a list with previews is tiles, two or more to a row, each with its picture over its name.
 - **A section is stepped into**, as deep as it goes, and never folded out in place: that moves the list under
   the reader. The index opens in the section you are in.
 - **A list that goes on says so.** Where the index is longer than the window, a line at its end names the groups
