@@ -25,7 +25,7 @@ import {
 import { cn } from '../lib/recipe';
 import { Checkbox } from './Checkbox';
 import { NerdIcon } from './NerdIcon';
-import { Pagination } from './Pagination';
+import { TablePagination } from './TablePagination';
 import {
   Table,
   TableBody,
@@ -649,17 +649,19 @@ export function DataTable<T>({
   );
 
   // A paginated body needs a way to the other pages, or every row past the
-  // first page is unreachable. It is the system's own `Pagination`, in its
-  // callback mode, rather than a second pager written here. Only for the
+  // first page is unreachable. It is the system's own `TablePagination`
+  // rather than a second pager written here. Only for the
   // table this component builds: a caller passing `table` owns its state.
   const pageCount = activeTable.getPageCount();
   if (paginated && !providedTable && pageCount > 1) {
     return (
-      <div data-slot="datatable-paginated" className="flex flex-col gap-4">
+      <div data-slot="datatable-paginated" className="flex flex-col">
         {table}
-        <Pagination
-          totalPages={pageCount}
+        <TablePagination
+          className="-mt-px"
           currentPage={pageIndex + 1}
+          pageSize={pageSize}
+          rowCount={activeTable.getRowCount()}
           onPageChange={(page) => activeTable.setPageIndex(page - 1)}
         />
       </div>

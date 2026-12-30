@@ -164,9 +164,10 @@ export function DocsHeader({
           * Cycling made the choice a guess: nothing said what the next press
           * would pick, and reaching the last of N levels took N-1 presses.
           * The menu names every level, marks the current one, and closes on
-          * a choice — the choice is the whole point of opening it.
+          * a choice — the choice is the whole point of opening it. The accessibility
+          * settings hold the theme too, so with them there is no menu.
           */}
-        {theme && (
+        {theme && !a11y && (
           <Menu
             align="end"
             trigger={
@@ -196,11 +197,11 @@ export function DocsHeader({
         )}
         {a11y && (
           <Popover
-            title="Accessibility"
+            title="Display"
             align="end"
             className={A11Y_PANEL}
             trigger={
-              <button type="button" className="docs-header-icon-btn" aria-label="Accessibility">
+              <button type="button" className="docs-header-icon-btn" aria-label="Display">
                 <AccessibilityIcon size="md" />
               </button>
             }

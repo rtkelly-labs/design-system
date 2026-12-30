@@ -11,7 +11,7 @@ This is the current source of truth for readiness, and the file 1.0 is measured 
 [`surface-readiness.md`](./surface-readiness.md) is the earlier, surface-by-surface assessment. It is
 kept as history, apart from its status-tag table, which is still live.
 
-**63 capabilities: 54 `ready`, 8 `partial`, 1 `absent`. An app outside this repository uses 19 of them.**
+**63 capabilities: 55 `ready`, 7 `partial`, 1 `absent`. An app outside this repository uses 19 of them.**
 
 Read both halves of that. `ready` is a claim about the component: it is built, tested and gated. It
 is not a claim that anyone has built with it, and for most rows nobody has. Two more things this
@@ -75,7 +75,7 @@ column is as good as its date.
 | No content | `EmptyState` | `ready` | `rig` | |
 | System & error pages | `NotFoundPage` / `ServerErrorPage`; maintenance, offline and unauthorized as `StatusPage` recipes — each inside the site chrome or `standalone` | `ready` | no one yet | |
 | Validation | field `error` + `ErrorSummary` — links to each invalid field, focus moves to the summary when it appears; a field error is described, not announced | `ready` | no one yet | |
-| Paginate | `Pagination` — numbered pages, callback or `href` mode | `ready` | `blog` | |
+| Paginate | `Pagination` — numbered pages, callback or `href` mode; `TablePagination` — the foot of a table, with the rows shown, the page size and a page to go to | `ready` | `blog` | |
 | Display records | `Table` / `DataTable` — sorting, virtualisation, `caption`, row headers. **Missing:** a header that stays in view, and hiding or resizing columns | `partial` | `blog`, `rig`, `docs` | #347 |
 | Display metrics | `StatCard` and the chart family | `ready` | `rig`, a private app (`StatCard`; the charts, no one) | |
 | Long-form content | `Prose` / `BlogPost` — the author card from a `BlogAuthor` (name, initials, `Avatar`, link, description) or the `authorCard` slot | `ready` | `rig` (`Prose`) | |
@@ -89,7 +89,7 @@ column is as good as its date.
 | Open and close sections | `Accordion` + `AccordionItem` — closed text stays findable in the page | `ready` | no one yet | |
 | Browse things inside things | `TreeView` — one tab stop, one item chosen. **Missing:** choosing several, children fetched on opening, windowing for thousands of rows | `partial` | no one yet | #346 |
 | Find and run a command | `CommandPalette` — grouped commands found by typing; the consumer binds the key. **Missing:** the parts #158 asks for, to compose one from children | `partial` | no one yet | #158 |
-| Choose a theme | `DocsHeader` has it built in. **Missing:** one for any other header (#310) | `partial` | `docs` (inside `DocsHeader`) | #310 |
+| Choose a theme | with the reader's accessibility settings — in `DocsHeader` and `IndexShell` already, and `A11yMenu` for any other header | `ready` | `docs` (inside `DocsHeader`) | |
 | Select rows | `DataTable` with `selectedKeys` and `onSelectionChange` — by key, so it survives a sort and a page change; a row can refuse and say why | `ready` | `rig` | |
 
 ### Review a change
@@ -214,7 +214,7 @@ Nothing below blocks 1.0 unless it has a row above. Where the answer is a stand-
 | Tooltip | `Tooltip` |
 | Tree view | `TreeView` |
 | Treegrid | **Not built.** `RunTree`, for the agents of a run only |
-| Window splitter | **Not built** |
+| Window splitter | `SplitPane` |
 
 ### Base UI components
 
@@ -236,12 +236,14 @@ Nothing below blocks 1.0 unless it has a row above. Where the answer is a stand-
 | fieldset | `Fieldset` |
 | form | a plain `<form>`, with `ErrorSummary` |
 | input | `Input` |
+| listbox | inside `Select` and `Combobox`. **Not built** open on the page, or for choosing several |
 | menu | `Menu` |
 | menubar | **Not built** |
 | meter | `Gauge` |
 | navigation-menu | `SiteNav` |
 | number-field | **Not built.** `Input` with `type="number"` has the browser's own buttons |
 | otp-field | **Not built.** `Input` with `autoComplete="one-time-code"` |
+| password-field | **Not built.** `Input` with `type="password"`, which has no button to show what was typed |
 | popover | `Popover` |
 | preview-card | **Not built.** `Popover`, on a press and not on hover |
 | progress | `Progress` |

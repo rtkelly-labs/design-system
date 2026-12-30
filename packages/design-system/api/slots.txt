@@ -376,6 +376,10 @@ sparkline	Sparkline
 spinner	Spinner
 spinner-mark	Spinner
 spinner-quarter	Spinner
+split-pane	SplitPane
+split-pane-divider	SplitPane
+split-pane-end	SplitPane
+split-pane-start	SplitPane
 stack	Stack
 staged-file	(shared)
 staged-files	StagedFiles
@@ -411,6 +415,8 @@ table-footer	TableFooter
 table-head	TableHead
 table-header	TableHeader
 table-of-contents	TableOfContents
+table-pagination	TablePagination
+table-pagination-status	TablePagination
 table-row	TableRow
 table-virtual-scroll	Table
 tabs	Tabs

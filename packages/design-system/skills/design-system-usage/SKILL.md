@@ -16,8 +16,11 @@ metadata:
 React-only. Import components and the `cn`/`recipe` helpers from the package
 root; styles ship as one stylesheet you must import once:
 
-```tsx
+```tsx no-check
 import '@rtkelly-labs/design-system/styles.css';
+```
+
+```tsx
 import { Button, DataTable, ThemeProvider } from '@rtkelly-labs/design-system';
 ```
 

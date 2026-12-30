@@ -732,7 +732,8 @@ export interface IndexShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
   children: ReactNode;
   /**
    * Small choices about the application itself: theme, density, text size. They
-   * and `facts` are the menu's footer; `footer` says how it is shown.
+   * and `facts` are the menu's footer; `footer` says how it is shown. Leave
+   * the theme out under an `A11yProvider`: `accessibility` offers it.
    */
   settings?: readonly IndexShellSetting[];
   /** What is so about the application: the version, the connection, who is signed in. */
@@ -745,8 +746,8 @@ export interface IndexShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
    */
   footer?: 'bar' | 'corner';
   /**
-   * Offer the reader's accessibility settings in the footer, under an
-   * `A11yProvider`. On by default. Turn it off where the page already offers
+   * Offer the reader's accessibility settings in the footer, the theme with
+   * them, under an `A11yProvider`. On by default. Turn it off where the page already offers
    * them, as `DocsHeader` does, so that they are in one place.
    */
   accessibility?: boolean;
@@ -878,11 +879,11 @@ function FooterBar({ settings, facts, a11y, open }: FooterProps & { open: boolea
       {a11y && (
         <Popover
           side="top"
-          title="Accessibility"
+          title="Display"
           className={A11Y_PANEL}
           trigger={(
             <button type="button" className={styles.segment({ class: styles.opens() })}>
-              Accessibility
+              Display
               {' '}
               <strong>{describeA11y(a11y.state)}</strong>
             </button>
@@ -948,8 +949,8 @@ function FooterCorner({ settings, facts, a11y, always }: FooterProps & { always:
           <SegmentedControl key={setting.label} {...setting} data-control-size="sm" className="flex-wrap justify-between text-base" />
         ))}
         {a11y && (
-          <section aria-label="Accessibility" className={cn(settings.length > 0 && 'border-t-2 border-edge-subtle pt-4')}>
-            <h4 className="m-0 mb-4 text-base font-bold">Accessibility</h4>
+          <section aria-label="Display" className={cn(settings.length > 0 && 'border-t-2 border-edge-subtle pt-4')}>
+            <h4 className="m-0 mb-4 text-base font-bold">Display</h4>
             <A11ySettings />
           </section>
         )}
@@ -1110,7 +1111,7 @@ function MoreBelow({ scroller }: { scroller: HTMLElement | null }) {
  * `settings` and `facts` are given once. With a wide screen and a mouse they
  * are a status bar; by touch, or with `footer="corner"`, one control in the
  * bottom left opens them all. Under an `A11yProvider` the reader's
- * accessibility settings are there too, unless `accessibility` is off.
+ * accessibility settings and theme are there too, unless `accessibility` is off.
  *
  * ## A section is stepped into
  *
@@ -1826,7 +1827,8 @@ const page = recipe({
     title: 'min-w-0 truncate type-heading-3 text-content-primary',
     count: 'ml-2 type-body text-content-muted tabular-nums',
     // One line, scrolled sideways when it does not fit: a second line would cover the page.
-    context: 'flex min-w-0 flex-1 items-center gap-3 self-stretch overflow-x-auto whitespace-nowrap *:shrink-0',
+    // Its focus ring is drawn inside, because the window's edge would cut it off.
+    context: 'flex min-w-0 flex-1 items-center gap-3 self-stretch overflow-x-auto whitespace-nowrap focus-visible:-outline-offset-2! *:shrink-0',
     actions: 'ml-auto flex shrink-0 items-center gap-2',
     body: '',
   },
@@ -1923,6 +1925,19 @@ export const ShellPage = forwardRef<HTMLElement, ShellPageProps>(function ShellP
     () => ({ title, count, actions, titleInContent }),
     [title, count, actions, titleInContent],
   );
+  const strip = useRef<HTMLDivElement>(null);
+  const [scrolls, setScrolls] = useState(false);
+  // On every render, because what the bar holds is the page's and can change.
+  useMeasure(() => {
+    const box = strip.current;
+    if (!box) return;
+    const measure = () => setScrolls(box.scrollWidth > box.clientWidth);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const watcher = new ResizeObserver(measure);
+    for (const one of [box, ...box.children]) watcher.observe(one);
+    return () => watcher.disconnect();
+  });
 
   return (
     <ShellPageContext.Provider value={value}>
@@ -1940,7 +1955,17 @@ export const ShellPage = forwardRef<HTMLElement, ShellPageProps>(function ShellP
             <span data-shape="title" className={shapeClass('title')}>{title}</span>
             {count !== undefined && <span className={styles.count()}>{count}</span>}
           </h1>
-          {hasContext && <div data-slot="shell-page-context" className={styles.context()}>{context}</div>}
+          {hasContext && (
+            // Focus is how a keyboard scrolls it, so it is a tab stop only while there is something to scroll.
+            <div
+              ref={strip}
+              data-slot="shell-page-context"
+              {...(scrolls && { role: 'region', tabIndex: 0, 'aria-label': `${title} bar` })}
+              className={styles.context()}
+            >
+              {context}
+            </div>
+          )}
           {actions != null && <div data-slot="shell-page-actions" className={styles.actions()}>{actions}</div>}
         </header>
         <div data-slot="shell-page-body" className={styles.body()}>{children}</div>
