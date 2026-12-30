@@ -321,3 +321,44 @@ test('a drag is one pointer\'s, and a second does not move it or end it', () => 
   drag.onPointerMove(at(4, 120));
   assert.deepEqual(said, ['start', 'move 20']);
 });
+
+test('nothing marked private is kept, by a button or by hand', async () => {
+  // As much of an element as the listener asks about.
+  class Element {
+    inPrivate: boolean;
+    constructor(inPrivate: boolean) { this.inPrivate = inPrivate; }
+    closest() { return this.inPrivate ? this : null; }
+  }
+  class HTMLInputElement extends Element {
+    value = 'sk_live_1';
+    selectionStart = 0;
+    selectionEnd = 9;
+  }
+  class HTMLTextAreaElement extends Element {}
+  const before = Object.fromEntries(['Element', 'HTMLInputElement', 'HTMLTextAreaElement'].map((key) => [key, Reflect.get(globalThis, key)]));
+  Object.assign(globalThis, { Element, HTMLInputElement, HTMLTextAreaElement });
+  try {
+    const clipboard = { writeText: (_text: string) => Promise.resolve() };
+    // Whether the text that is selected takes in something private.
+    let selectsPrivate = true;
+    const page = Object.assign(new EventTarget(), {
+      defaultView: { navigator: { clipboard } },
+      querySelectorAll: () => [new Element(true)],
+      getSelection: () => ({ containsNode: () => selectsPrivate, toString: () => 'sk_live_1' }),
+    });
+    const kept: string[] = [];
+    listenForCopies(page as unknown as Document, () => (text) => kept.push(text));
+    const send = (type: string, target: Element) => page.dispatchEvent(Object.defineProperty(new Event(type), 'target', { value: target }));
+
+    for (const inPrivate of [true, false]) {
+      selectsPrivate = inPrivate;
+      send('click', new Element(inPrivate));
+      await clipboard.writeText('sk_live_1');
+      send('copy', new HTMLInputElement(inPrivate));
+      send('copy', new Element(inPrivate));
+      assert.equal(kept.length, inPrivate ? 0 : 3, inPrivate ? 'a secret was kept' : 'and what is not marked still is');
+    }
+  } finally {
+    Object.assign(globalThis, before);
+  }
+});
