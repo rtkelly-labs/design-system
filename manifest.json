@@ -1,0 +1,16 @@
+{
+  "pr": "679",
+  "head": "5ac4c30b2d7e9b936a7cd1c46c6c5aedd5669d73",
+  "base": "37c1f6fac43edc1bbd361d394dd35256b7c5bf95",
+  "baseRef": "claude/segmented-sizes",
+  "status": "rendered",
+  "total": 327,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "contextmenu-nested-areas",
+    "contextmenu-on-a-row"
+  ],
+  "unavailable": [],
+  "failures": []
+}
