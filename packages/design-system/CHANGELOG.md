@@ -48,6 +48,7 @@ in [`docs/adr/`](./docs/adr/).
 - `FileStrips`: files as bars, each as long as its code, marked where something is.
 - `DependencyLayers`: layers in order, counted between, with only the links that break the rule drawn and named.
 - `ScatterChart`: things measured two ways, to find the ones that are high on both. For code, size against how often a file changes.
+- `SplitPane`: two panes with a divider that can be dragged or moved with the arrow keys.
 
 **`AppsIcon`, `ClipboardIcon` and `DesktopIcon` are new.** Nothing to do.
 
