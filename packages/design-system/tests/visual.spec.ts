@@ -1322,6 +1322,21 @@ test.describe('Tab strips', () => {
   }
 });
 
+test('A Stack keeps wide content inside a narrow pane', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'foundations-stack--wide-content-in-a-narrow-pane';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const past = await page.getByTestId('pane').evaluate((pane) => {
+    const edge = pane.getBoundingClientRect().right;
+    return ['table-container', 'empty-state', 'tabs'].map((slot) => {
+      const item = pane.querySelector(`[data-slot="${slot}"]`);
+      return item ? Math.max(0, Math.round(item.getBoundingClientRect().right - edge)) : `no ${slot}`;
+    });
+  });
+  expect(past).toEqual([0, 0, 0]);
+});
+
 test.describe('Page shells', () => {
   // The footer waits below the shell's edge. A page's own script, or a page in a
   // frame, that scrolled something into view would bring it up and leave it there.
