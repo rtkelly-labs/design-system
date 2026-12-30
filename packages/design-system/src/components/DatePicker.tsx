@@ -5,9 +5,9 @@ import type { InputHTMLAttributes, KeyboardEvent, RefObject } from 'react';
 import { Field as BaseField } from '@base-ui/react/field';
 import { mergeProps } from '@base-ui/react/merge-props';
 import { Popover as BasePopover } from '@base-ui/react/popover';
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useControllableState } from '../hooks/useControllableState';
-import { addDays, addMonths, clampDate, formatDate, isCalendarDate, monthWeeks, startOfWeek, todayHere } from '../lib/calendarDate';
+import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from '../icons';
+import { addDays, addMonths, clampDate, dayOfMonth, formatDate, isCalendarDate, monthWeeks, startOfWeek, todayHere } from '../lib/calendarDate';
 import { recipe } from '../lib/recipe';
 import { Button } from './Button';
 import { usePopupRef } from './dialogPopupRef';
@@ -152,13 +152,13 @@ function Calendar({ value, min, max, isDateDisabled, weekStartsOn = 1, locale, t
     <>
       <div data-slot="date-picker-header" className={styles.header()}>
         <Button variant="bare" size="sm" square aria-label="Previous month" {...turn(-1)}>
-          <ChevronLeft aria-hidden="true" className="size-4" />
+          <ChevronLeftIcon size="sm" />
         </Button>
         <span id={monthId} aria-live="polite" data-slot="date-picker-month" className={styles.month()}>
           {formatDate(cursor, { month: 'long', year: 'numeric' }, locale)}
         </span>
         <Button variant="bare" size="sm" square aria-label="Next month" {...turn(1)}>
-          <ChevronRight aria-hidden="true" className="size-4" />
+          <ChevronRightIcon size="sm" />
         </Button>
       </div>
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- the ARIA practices' date grid is a table, which keeps its row and column semantics */}
@@ -193,7 +193,7 @@ function Calendar({ value, min, max, isDateDisabled, weekStartsOn = 1, locale, t
                       else onChoose(day);
                     }}
                   >
-                    {Number(day.slice(8))}
+                    {dayOfMonth(day)}
                   </button>
                 </td>
               ))}
@@ -292,13 +292,16 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(function
             value={value}
             onValueChange={setValue}
             style={accentStyle(accent, style)}
-            // One calendar, not two: the browser's own is hidden here and refused below.
+            // One calendar, not two: the browser's own is hidden here and refused below, but for a finger.
             className={fieldControl({ invalid: Boolean(error), size: step }).control({
               class: [field.input(), 'tabular-nums [&::-webkit-calendar-picker-indicator]:hidden', className],
             })}
             {...mergeProps<'input'>(
               {
-                onClick: (event) => event.preventDefault(),
+                // A phone opens its own picker on a tap, and it is the better one there.
+                onClick: (event) => {
+                  if ((event.nativeEvent as PointerEvent).pointerType !== 'touch') event.preventDefault();
+                },
                 onKeyDown: (event) => {
                   const opens = event.altKey && event.key === 'ArrowDown';
                   if (opens || event.key === ' ' || event.key === 'F4') event.preventDefault();
@@ -310,7 +313,7 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(function
           />
           <div className={field.buttons()}>
             <BasePopover.Trigger data-slot="date-picker-trigger" aria-label="Choose a date" disabled={locked} className={field.button()}>
-              <CalendarDays aria-hidden="true" className={GLYPH[step]} />
+              <CalendarIcon className={GLYPH[step]} />
             </BasePopover.Trigger>
           </div>
         </div>

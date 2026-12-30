@@ -3,7 +3,7 @@
 import { createContext, forwardRef, useContext } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Accordion as BaseAccordion } from '@base-ui/react/accordion';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDownIcon } from '../icons';
 import { recipe } from '../lib/recipe';
 
 // Ruled, not boxed: a rule above each item and one under the last. A stack of
@@ -117,7 +117,7 @@ export const AccordionItem = forwardRef<HTMLDivElement, AccordionItemProps>(func
       <BaseAccordion.Header data-slot="accordion-item-heading" className={styles.heading()} render={<Heading />}>
         <BaseAccordion.Trigger data-slot="accordion-item-trigger" className={styles.trigger()}>
           {title}
-          <ChevronDown aria-hidden="true" strokeWidth={2.5} className={styles.icon()} />
+          <ChevronDownIcon className={styles.icon()} />
         </BaseAccordion.Trigger>
       </BaseAccordion.Header>
       <BaseAccordion.Panel data-slot="accordion-item-panel">

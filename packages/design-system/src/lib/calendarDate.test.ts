@@ -39,6 +39,17 @@ describe('calendarDate', () => {
     expect(monthWeeks('2027-02-10', 1)).toHaveLength(4);
   });
 
+  it('draws the last month of four digits, and goes no further', () => {
+    for (const weekStartsOn of [0, 1, 5]) {
+      const days = monthWeeks('9999-12-31', weekStartsOn).flat();
+      expect(days).toContain('9999-12-01');
+      expect(days).toContain('9999-12-31');
+      expect(new Set(days).size).toBe(days.length);
+    }
+    expect(clampDate(addMonths('9999-12-05', 1))).toBe('9999-12-31');
+    expect(clampDate(addDays('9999-12-31', 1), undefined, '2030-01-01')).toBe('2030-01-01');
+  });
+
   it('keeps a day inside the limits', () => {
     expect(clampDate('2026-01-01', '2026-02-01', '2026-03-01')).toBe('2026-02-01');
     expect(clampDate('2026-04-01', '2026-02-01', '2026-03-01')).toBe('2026-03-01');

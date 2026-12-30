@@ -332,7 +332,7 @@ export function mdxCodepoints(source) {
 /**
  * Font stacks written outside the role tokens. The census proves every glyph is
  * in the four `--ds-font-*` stacks; that proof is only about rendering if text
- * actually uses them. A component writing `'"IBM Plex Mono", monospace'` itself
+ * actually uses them. A component writing `'"JetBrains Mono", monospace'` itself
  * inherits none of the symbol faces, and two of the three literal stacks this
  * gate first found named families nothing declares (`"Inter"`, `"Space
  * Grotesk"` — the shipped builds are the `Variable` ones), so that text was in

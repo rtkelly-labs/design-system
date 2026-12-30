@@ -394,17 +394,15 @@ export function logDomain(values: Iterable<number>, thresholds: Iterable<number>
 }
 
 /**
- * Rows for marker labels left to right: a label that would overlap the one
- * before it on row 0 drops to row 1, and back. `spans` are `[x, width]` in
- * pixels, sorted by `x`.
+ * Rows for marker labels left to right: row 0 where there is room, row 1 where
+ * there is only room there, and the row that ends sooner where there is none.
+ * `spans` are `[x, width]` in pixels, sorted by `x`.
  */
 export function labelRows(spans: ReadonlyArray<readonly [x: number, width: number]>): Array<0 | 1> {
-  let lastEnd = -Infinity;
-  let lastRow: 0 | 1 = 1;
+  const ends: [number, number] = [-Infinity, -Infinity];
   return spans.map(([x, width]) => {
-    const row: 0 | 1 = x < lastEnd ? (lastRow === 0 ? 1 : 0) : 0;
-    if (row === 0) lastEnd = x + width;
-    lastRow = row;
+    const row: 0 | 1 = x >= ends[0] || ends[0] <= ends[1] ? 0 : 1;
+    ends[row] = Math.max(ends[row], x + width);
     return row;
   });
 }

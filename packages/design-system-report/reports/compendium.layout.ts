@@ -12,6 +12,8 @@
  * plates backfill gaps and a group is still a run of pages the contents can name.
  */
 
+import { TOUR_SHEETS } from './compendium.tour';
+
 /** Usable body height of one sheet, and the gap between two plates on it. `FULL` is a plate that keeps a sheet. */
 export const BODY_MM = 255;
 export const FULL = BODY_MM;
@@ -22,8 +24,8 @@ export const SLACK_MM = 25;
 /** Index rows per sheet: entries and their letter headings, over four columns. The strict overflow check fails the build if the rows stop fitting. */
 export const INDEX_ROWS = 168;
 
-/** Sheets before the first plate: the contents, then the typefaces (compendium.faces.tsx). */
-export const FRONT_SHEETS = 2;
+/** Sheets before the first plate: the tour, the contents, then the typefaces (compendium.faces.tsx). */
+export const FRONT_SHEETS = 1 + TOUR_SHEETS.length + 1;
 
 export interface Packable {
   /** Unique per block: the component, or `component#rung` for a plate split across sheets. */
@@ -46,7 +48,7 @@ export interface ContentsEntry<P extends Packable> {
 export type IndexRow<P extends Packable> = { kind: 'letter'; letter: string } | { kind: 'plate'; plate: P };
 
 export interface Pagination<P extends Packable> {
-  /** The groups in document order. Always sheet 1. */
+  /** The groups in document order. */
   contents: ContentsEntry<P>[];
   /** Plate sheets, after FRONT_SHEETS, each in registry order. */
   sheets: P[][];
