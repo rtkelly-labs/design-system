@@ -66,6 +66,8 @@ const pageItemClasses = STEP + ' min-w-control px-2 type-strong border-2 border-
  * three-digit pages measure 582px.
  */
 const endClasses = 'whitespace-nowrap px-control-sm @[38rem]:px-control';
+// `Prev` where the whole word would push NEXT onto a second line.
+const PREVIOUS = <>Prev<span className="hidden @[24rem]:inline">ious</span></>;
 const pageClasses = cn(activeBtnClasses, pageItemClasses, 'bg-surface-base text-content-primary');
 const currentPageClasses = cn(
   pageItemClasses,
@@ -188,13 +190,14 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
       className={cn('@container min-w-0 max-w-full [contain-intrinsic-inline-size:38rem] pt-6 pb-8', className)}
       {...props}
     >
-      {/* The compact row is about 375px at the `lg` step on a phone; under 38rem its gap is 8px, and
-          when it still runs out NEXT wraps under the row rather than past the container's edge. */}
+      {/* Under 24rem PREV is short and the gap is 8px, which fits a phone at the `lg` step and a 240px pane.
+          Where the row still runs out, NEXT wraps under it rather than past the container's edge. */}
       <nav data-slot="pagination-nav" className="flex flex-wrap justify-between items-center gap-x-2 gap-y-2 @[38rem]:gap-x-4 type-body text-control tabular-nums" aria-label="Pagination Navigation">
         {hasPrev
-          ? renderEnd(prevPageNum, 'prev', 'Previous Page', 'Previous', 'bg-accent-primary')
-          : renderDisabledEnd('Previous Page', 'Previous')}
-        <span data-slot="pagination-status" className="inline-flex h-control items-center text-control @[38rem]:hidden whitespace-nowrap text-content-primary type-strong border-2 border-edge-strong px-control-sm bg-surface-base">
+          ? renderEnd(prevPageNum, 'prev', 'Previous Page', PREVIOUS, 'bg-accent-primary')
+          : renderDisabledEnd('Previous Page', PREVIOUS)}
+        {/* As wide as it is on the last page, from `::after`, so that paging does not move what is beside it. */}
+        <span data-slot="pagination-status" data-widest={`${totalPages} / ${totalPages}`} className="inline-flex h-control flex-col justify-center text-center after:invisible after:h-0 after:overflow-hidden after:content-[attr(data-widest)] text-control @[38rem]:hidden whitespace-nowrap text-content-primary type-strong border-2 border-edge-strong px-control-sm bg-surface-base">
           {current} / {totalPages}
         </span>
         <ul data-slot="pagination-list" className="hidden @[38rem]:flex items-center gap-3">

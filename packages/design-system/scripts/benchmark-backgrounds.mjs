@@ -70,7 +70,7 @@ const files = {
         const worker = new Worker('/worker.js', { type: 'module' });
         hosts.forEach((host, id) => {
           const canvas = host.appendChild(document.createElement('canvas')).transferControlToOffscreen();
-          worker.postMessage({ type: 'open', id, canvas, show: { name, options, roles, duration: 12000 / background.pace } }, [canvas]);
+          worker.postMessage({ type: 'open', id, canvas, show: { name, options, roles, duration: 12000 / background.pace, loops: true, moment: 0, fluid: null } }, [canvas]);
           worker.postMessage({ type: 'size', id, width: host.clientWidth * devicePixelRatio, height: host.clientHeight * devicePixelRatio });
         });
         count = () => new Promise((done) => { worker.onmessage = (e) => done(e.data); worker.postMessage('count'); });

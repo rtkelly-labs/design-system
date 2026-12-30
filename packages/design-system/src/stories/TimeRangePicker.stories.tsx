@@ -68,3 +68,9 @@ export const SharedCursor: Story = {
   render: () => <CursorDemo />,
   parameters: { docs: { description: { story: 'Hover or focus a time to set the shared cursor that every chart, heatmap and log list on the page draws. It is a separate context, so moving it never re-renders the picker.' } } },
 };
+
+/** In a 240px sidebar the presets close up, and all five stay inside the pane. */
+export const InASidebar: Story = {
+  render: () => <div data-testid="pane" className="w-60"><TimeRangePicker /></div>,
+  parameters: { docs: { description: { story: 'The presets need about 255px at the `md` step. With less room the space around each one shrinks first.' } } },
+};

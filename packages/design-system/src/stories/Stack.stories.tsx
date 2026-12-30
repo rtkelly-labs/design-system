@@ -1,8 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '../components/Button';
+import { EmptyState } from '../components/EmptyState';
 import { Inline } from '../components/Inline';
 import { Input } from '../components/Input';
 import { Stack } from '../components/Stack';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/Table';
+import { Tabs, TabsList, TabsPanel, TabsTab } from '../components/Tabs';
 
 const meta: Meta<typeof Stack> = {
   title: 'Foundations/Stack',
@@ -59,5 +62,44 @@ export const Nested: Story = {
         <Button>Mine</Button>
       </Inline>
     </Stack>
+  ),
+};
+
+/**
+ * A wide table and a tab strip in a 240px pane, in a column that does not
+ * stretch its items. The column stays inside the pane and they scroll in it.
+ */
+export const WideContentInANarrowPane: Story = {
+  render: () => (
+    <div data-testid="pane" className="w-60">
+      <Stack align="start">
+        <Stack>
+          <Table label="Runs">
+            <TableHeader>
+              <TableRow><TableHead>Statement</TableHead><TableHead>Territory</TableHead><TableHead>Royalties</TableHead></TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow><TableCell>September</TableCell><TableCell>Netherlands</TableCell><TableCell>1,284,003</TableCell></TableRow>
+            </TableBody>
+          </Table>
+        </Stack>
+        <EmptyState
+          title="No runs"
+          description="A run appears here when it starts."
+          action={(
+            <Tabs defaultValue="month">
+              <TabsList label="Period">
+                <TabsTab value="month">Month</TabsTab>
+                <TabsTab value="quarter">Quarter</TabsTab>
+                <TabsTab value="year">Year</TabsTab>
+              </TabsList>
+              <TabsPanel value="month" className="pt-2 type-note">By month</TabsPanel>
+              <TabsPanel value="quarter" className="pt-2 type-note">By quarter</TabsPanel>
+              <TabsPanel value="year" className="pt-2 type-note">By year</TabsPanel>
+            </Tabs>
+          )}
+        />
+      </Stack>
+    </div>
   ),
 };
