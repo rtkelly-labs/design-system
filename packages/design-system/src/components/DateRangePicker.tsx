@@ -8,7 +8,7 @@ import { CalendarIcon } from '../icons';
 import { isCalendarDate, todayHere } from '../lib/calendarDate';
 import { Button } from './Button';
 import { Calendar, calendar, inOrder } from './calendar';
-import { DATE_INPUT, dateInputProps } from './dateInput';
+import { DATE_INPUT, dateInputProps, useFocusBack } from './dateInput';
 import { accentStyle } from './fieldFrame';
 import { Fieldset } from './Fieldset';
 import { fieldControl } from './Input';
@@ -100,6 +100,7 @@ export const DateRangePicker = forwardRef<HTMLFieldSetElement, DateRangePickerPr
   const portalTheme = usePortalThemeAttribute();
   const { trigger, root, sync } = usePortalType();
   const popup = useRef<HTMLDivElement>(null);
+  useFocusBack(open && !locked, trigger, popup);
   const styles = calendar();
   const [first, last] = value;
   const whole: DateRange = [isCalendarDate(first) ? first : '', isCalendarDate(last) ? last : ''];

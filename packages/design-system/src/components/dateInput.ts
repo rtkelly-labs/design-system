@@ -1,4 +1,5 @@
-import type { KeyboardEvent, MouseEvent } from 'react';
+import { useLayoutEffect, useRef } from 'react';
+import type { KeyboardEvent, MouseEvent, RefObject } from 'react';
 
 /**
  * Hides the browser's own calendar button: there is one calendar, not two.
@@ -27,4 +28,21 @@ export function dateInputProps(openCalendar: () => void) {
       if (opens) openCalendar();
     },
   };
+}
+
+/**
+ * Gives focus back to what opened the calendar, in the commit that closes it.
+ *
+ * Base UI gives it back once the calendar has faded out. Until then the next key goes to a calendar
+ * that is leaving, and opening it again before it has left loses focus to the page.
+ */
+export function useFocusBack(open: boolean, field: RefObject<HTMLElement | null>, popup: RefObject<HTMLElement | null>) {
+  const opener = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    const focused = field.current?.ownerDocument.activeElement as HTMLElement | null | undefined;
+    if (!focused) return;
+    if (open) opener.current = field.current!.contains(focused) ? focused : null;
+    // Safari does not focus a button that is clicked, so nothing in the field may have had it.
+    else if (popup.current?.contains(focused)) (opener.current ?? field.current!.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true });
+  }, [open, field, popup]);
 }

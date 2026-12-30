@@ -69,6 +69,13 @@ describe('DatePicker', () => {
     expect(document.activeElement).toBe(button());
   });
 
+  it('gives focus back as it closes, not once it has faded out', async () => {
+    render(<Start />);
+    await click(button());
+    fireEvent.click(day('Friday, 13 March 2026'));
+    expect(document.activeElement).toBe(button());
+  });
+
   it('opens from the field with Alt and the down arrow', async () => {
     render(<Start />);
     field().focus();
