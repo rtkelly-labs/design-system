@@ -11,7 +11,7 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
-**`DESIGN.md` says how parts go together.** §6 and §10 have six new rules: a field on a line has a width, a line of words may wrap, a button is about twenty characters, an inner `Stack` is tighter, one frame deep, and columns fit their container. The examples of `Inline`, `Toolbar` and `FieldAction` put a bare `Input` on a line, where it takes all of it. If you copied one, give the field a box with a width.
+**`IndexShell` cannot be scrolled out of place.** Its footer waits below its edge, and a page that scrolled something into view, or a page in a frame that did, could move the whole shell up by the footer's height. It now clips. Nothing to do.
 
 **Readers have accessibility settings.** Colours (Red-green, Blue-yellow, No colour), contrast and motion. High contrast makes every surface pure white or black. Wrap the application in `<A11yProvider>` inside `ThemeProvider`, and add `getA11yInitScript()` to the script in the head. `IndexShell` and `DocsHeader` then show the settings; in a header of your own, place `<A11yMenu />`. Where a page has both, pass `accessibility={false}` to `IndexShell`. A state you show only by changing a surface needs a `high-contrast:` outline, unless it is a `hover:bg-surface-*` or `aria-*:bg-surface-*` utility, which gets one. `motion-reduce:` now follows the setting too. A script that reads `prefers-reduced-motion` itself does not. The standard code colours change with it, to violet, green, orange, blue and pink. See ADR 0018.
 
@@ -43,6 +43,7 @@ in [`docs/adr/`](./docs/adr/).
 **Capitals are signposts** ([`DESIGN.md` §1](../../DESIGN.md)): the page title, a status, and a group label on a page you work in. Everything else is as you typed it. What to do:
 - A page you work in says so: `data-type-set="dense"` on it, or on `<body>` so that menus and dialogs have it too. `AppShell` sets it for you. Without it, the group labels of `Fieldset`, `FilterBar`, `AlertList`, `ServiceMap` and menus are as typed.
 - `Badge` draws its label in capitals when `accent` is an intent. For a state in another accent add `status`; for something that is not a state, such as a version, use an emphasis accent or `status={false}`. Type the label normally: `Failed`, not `FAILED`.
+- `Card` draws its `badge` as a `Badge`, where it had a look of its own: info and success are framed and not filled, and warning is yellow on paper. For a label that is not a state, pass one: `badge={<Badge status={false}>v2</Badge>}`.
 - `Tag`, `MetadataGrid`'s tags, `Tabs` captions, `SiteHeader`'s brand, `TLDR`, `Avatar`'s initials, table heads and captions are no longer changed to capitals.
 - `SeverityBadge`, `StatusMark`, `DeltaValue`, `TelemetryGauge` and `NoteBlock` hold their words in sentence case and draw the capitals. A test that looks for `WARN` looks for `Warn`.
 
@@ -106,6 +107,8 @@ in [`docs/adr/`](./docs/adr/).
 **Labels on code are plain.** A `CodeBlock`'s file name is `text.primary` and the language is `text.muted`; inline code in `Prose` takes the colour of its sentence. They were accents. Nothing to do unless you matched those colours.
 
 **A button in a field row goes in a `FieldAction`.** `<Inline align="field">` no longer moves items that have no label. Wrap the submit button, `<FieldAction><Button>Add</Button></FieldAction>`, or it sits level with the labels instead of the controls. In development, a `Button` there without one is warned about once.
+
+**`DESIGN.md` says how parts go together.** §6 and §10 have six new rules: a field on a line has a width, a line of words may wrap, a button is about twenty characters, an inner `Stack` is tighter, one frame deep, and columns fit their container. The examples of `Inline`, `Toolbar` and `FieldAction` put a bare `Input` on a line, where it takes all of it. If you copied one, give the field a box with a width.
 
 **`Modal`, `AlertDialog` and `Drawer` take `open` and `onOpenChange`.** They replace `isOpen` and `onClose`, and match `Popover`, `Menu` and `Tooltip`. Write `<Modal open={open} onOpenChange={setOpen}>`. `onOpenChange` is given `false` on every dismissal, so a handler that clears something else is `(next) => { if (!next) clear(); }`.
 

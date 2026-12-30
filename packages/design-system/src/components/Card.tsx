@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 import type { ReactNode, HTMLAttributes, CSSProperties } from 'react';
+import { Badge } from './Badge';
 import { cn } from '../lib/recipe';
 import { DEFAULT_WEIGHT, accentVar, semanticTokens } from '../lib/theme';
 import type { AccentToken, Weight } from '../lib/theme';
@@ -74,8 +75,11 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   className?: string;
   /** Semantic accent for the left border highlight. */
   accent?: AccentToken;
-  /** Badge text shown in the card header */
-  badge?: string;
+  /**
+   * A mark above the title. Text is drawn as a `Badge` in the card's accent, so it is in capitals
+   * when that accent is an intent; write it in sentence case. For any other `Badge`, pass one.
+   */
+  badge?: ReactNode;
   /**
    * Render the plain panel.
    *
@@ -198,20 +202,9 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
         {...props}
       >
         {badge && (
-          <span
-            style={{
-              display: 'inline-block',
-              padding: '0.15rem 0.5rem',
-              fontSize: 'var(--ds-type-caption)',
-              fontFamily: semanticTokens.font.body,
-              fontWeight: 700,
-              color: 'var(--ds-text-inverse)',
-              backgroundColor: accentColor ?? semanticTokens.accent.tertiary,
-              marginBottom: '0.75rem',
-            }}
-          >
-            {badge}
-          </span>
+          <div className="mb-3">
+            {typeof badge === 'string' ? <Badge accent={accent ?? 'tertiary'}>{badge}</Badge> : badge}
+          </div>
         )}
         {title && (
           <h3
