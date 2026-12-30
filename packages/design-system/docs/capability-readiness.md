@@ -11,7 +11,7 @@ This is the current source of truth for readiness, and the file 1.0 is measured 
 [`surface-readiness.md`](./surface-readiness.md) is the earlier, surface-by-surface assessment. It is
 kept as history, apart from its status-tag table, which is still live.
 
-**63 capabilities: 55 `ready`, 7 `partial`, 1 `absent`. An app outside this repository uses 19 of them.**
+**63 capabilities: 56 `ready`, 6 `partial`, 1 `absent`. An app outside this repository uses 19 of them.**
 
 Read both halves of that. `ready` is a claim about the component: it is built, tested and gated. It
 is not a claim that anyone has built with it, and for most rows nobody has. Two more things this
@@ -84,7 +84,7 @@ column is as good as its date.
 | Application layout | `IndexShell` + `ShellPage` / `ShellPageTitle` / `ShellPanel` — one corner control opens an index of every destination, as a list or as tiles (`menu="launcher"`, with `live` figures on them and one coloured by `highlight`), and `dock` keeps a few pages under the bottom edge for a mouse; at desktop width a page gets a bar only when it passes `context` to keep on screen, and below it always; `SaaS/AdminDashboard` composes two unrelated admins on it; a page adds its own entries, actions and content to the index with a `ShellPanel` ([`DESIGN.md` §10](../../../DESIGN.md)) | `ready` | no one yet | |
 | General site layout | `SiteHeader` (skip link, breakpoint swap to `MobileNav`) / `SiteFooter` | `ready` | no one yet | |
 | Find one of many, or several | `Combobox` / `MultiCombobox` — typing narrows the list, which can be in groups; `onSearch` for options fetched as you type | `ready` | no one yet | |
-| Pick a day | `DatePicker` — typed in the browser's date field or picked from a calendar; `min`, `max` and days ruled out. **Missing:** a range of days, a time | `partial` | no one yet | none filed |
+| Pick a day, a time or a range of days | `DatePicker` / `DateTimePicker` / `DateRangePicker` — typed in the browser's date fields or picked from a calendar; `min`, `max` and days ruled out | `ready` | no one yet | |
 | Set a number by feel | `Slider` / `RangeSlider` | `ready` | no one yet | |
 | Open and close sections | `Accordion` + `AccordionItem` — closed text stays findable in the page | `ready` | no one yet | |
 | Browse things inside things | `TreeView` — one tab stop, one item chosen. **Missing:** choosing several, children fetched on opening, windowing for thousands of rows | `partial` | no one yet | #346 |
@@ -264,8 +264,7 @@ Nothing below blocks 1.0 unless it has a row above. Where the answer is a stand-
 
 | To | Instead |
 |---|---|
-| Pick a range of days | two `DatePicker`s; `TimeRangePicker` is for a span that ends now |
-| Pick a time of day | `Input` with `type="time"` |
+| Pick a time of day, with no day | `Input` with `type="time"` |
 | Work through a list from the keyboard, as in an inbox | #432 |
 | Rich text | bring an editor |
 | Move things by dragging | nothing; Base UI has nothing either |
