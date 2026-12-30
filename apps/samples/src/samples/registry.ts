@@ -200,6 +200,13 @@ export const SAMPLES: readonly SampleDef[] = [
     source: 'local',
   },
   {
+    slug: 'sandbox',
+    group: 'system',
+    title: 'Sandbox',
+    lede: 'Combinations of the components drawn from a number: toolbars, forms, tables and whole pages, with what to hold and the code of each.',
+    source: 'local',
+  },
+  {
     slug: 'atomic-ladder',
     group: 'system',
     title: 'Atomic ladder',
