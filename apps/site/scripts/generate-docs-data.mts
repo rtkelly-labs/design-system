@@ -7,7 +7,9 @@
  *      story declares (`Components/Data/BarChart`) and ordered by the closed
  *      vocabulary in `.storybook/sidebar.ts`. The site's navigation is this
  *      list filtered to the pages that exist, so a component recategorised in
- *      Storybook moves in the site's sidebar with no edit here.
+ *      Storybook moves in the site's sidebar with no edit here. What the
+ *      catalogue says and draws for each comes from the `.preview.ts` file
+ *      beside it (`pnpm check:previews` in the package keeps those current).
  *   2. **The props** — `react-docgen-typescript`, with the exact options
  *      `.storybook/main.ts` hands it (including the `propFilter` that keeps
  *      inherited `HTMLAttributes` out). The same extractor, so the props table
@@ -28,11 +30,12 @@
 
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import docgen from 'react-docgen-typescript';
 
 import { slugify } from '@rtkelly-labs/design-system';
-import { CATEGORIES, GROUPS } from '../../../packages/design-system/.storybook/sidebar.ts';
+import { CATALOGUED, CATEGORIES, GROUPS } from '../../../packages/design-system/.storybook/sidebar.ts';
+import { MARKS, type Drawing, type Preview } from '../../../packages/design-system/src/lib/preview.ts';
 import { parseManifesto } from '../../../packages/design-system/src/stories/manifesto/parse.ts';
 import { POSTS } from '../src/content/posts.ts';
 
@@ -67,11 +70,13 @@ interface CatalogueEntry {
   category: string | null;
   title: string;
   storyId: string;
-  description: string;
+  /** Null for an entry with no preview, which is only ever one the catalogue does not list. */
+  summary: string | null;
+  drawing: Drawing | null;
 }
 
 const stories = walk(path.join(PKG, 'src'), /\.stories\.tsx$/);
-const titled: Omit<CatalogueEntry, 'description'>[] = [];
+const titled: Omit<CatalogueEntry, 'summary' | 'drawing'>[] = [];
 for (const file of stories) {
   const source = readFileSync(file, 'utf8');
   // The meta object's title is the first `title:` naming a declared group.
@@ -191,13 +196,17 @@ for (const doc of parsed) {
   };
 }
 
-/** The first paragraph of a JSDoc, flattened to one line — the catalogue blurb. */
-const lede = (text: string) =>
-  (text.split(/\n\s*\n/)[0] ?? '').replace(/\s+/g, ' ').replace(/[`*]/g, '').trim();
+const previews: Preview['entries'] = Object.assign(
+  {},
+  ...(await Promise.all(
+    walk(path.join(PKG, 'src'), /\.preview\.ts$/).map(async (file) => ((await import(pathToFileURL(file).href)) as { preview: Preview }).preview.entries),
+  )),
+);
 
 const catalogue: CatalogueEntry[] = titled.map((entry) => ({
   ...entry,
-  description: lede(docs[entry.name]?.description ?? ''),
+  summary: previews[entry.name]?.summary ?? null,
+  drawing: previews[entry.name]?.drawing ?? null,
 }));
 
 /* ------------------------------------------------------------------ */
@@ -279,6 +288,8 @@ writeFileSync(
   `${JSON.stringify(
     {
       groups: GROUPS,
+      catalogued: CATALOGUED,
+      marks: MARKS,
       categories: CATEGORIES,
       catalogue,
       manifesto: parseManifesto(readFileSync(path.join(PKG, '../../DESIGN.md'), 'utf8')),

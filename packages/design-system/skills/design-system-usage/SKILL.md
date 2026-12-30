@@ -76,6 +76,15 @@ the table is a table of — it becomes the table's accessible name.
 `isRowSelectable` can refuse a row and give the reason. A sticky header is not
 built (#347).
 
+## Which field
+
+One of a few that fit on screen: `RadioGroup`. One of up to about fifteen:
+`Select`. More than that: `Combobox`, which holds only one of its options. A
+day: `DatePicker`, which takes and gives `YYYY-MM-DD` text, never a `Date`. A
+number where near enough is good enough: `Slider`; an exact one: `Input` with
+`type="number"`. `CommandPalette` runs commands and is not a form field, and it
+binds no key: open it from your own `⌘K` handler and from a button.
+
 ## SlideDeck keyboard
 
 Deck bindings live in the exported `SLIDE_DECK_HOTKEYS` table (←/→/Space page,

@@ -113,6 +113,11 @@ export type { BooleanFieldProps, FieldProps } from './components/fieldFrame';
 // platform picker when that is the better phone experience.
 export * from './components/SegmentedControl';
 export * from './components/Select';
+// `Select` with a text field in it, for a list too long to read.
+export * from './components/Combobox';
+// A day, typed or picked. Days are `YYYY-MM-DD` text, never a `Date`.
+export * from './components/DatePicker';
+export * from './components/Slider';
 // The booleans, added together: one capability in two presentations,
 // composing the same Field as the text controls above.
 export * from './components/Checkbox';
@@ -135,6 +140,8 @@ export * from './components/DataTable';
 export * from './components/Modal';
 export * from './components/AlertDialog';
 export * from './components/Drawer';
+// Everything the reader can do, found by typing: a `Modal` round one list (#158).
+export * from './components/CommandPalette';
 
 // The application layout (#247): sidebar, topbar and main as five composable
 // pieces, with the sidebar off-canvas in a `Drawer` below desktop width.
@@ -163,6 +170,10 @@ export * from './components/Tooltip';
 export * from './components/Popover';
 export * from './components/Menu';
 export * from './components/ContextMenu';
+
+// Content opened a section at a time, and things inside things.
+export * from './components/Accordion';
+export * from './components/TreeView';
 
 // Site chrome (issue 246): the banner, the navigation in its two widths, and
 // the footer — layouts and landmarks that hold no items of their own. The
@@ -244,6 +255,8 @@ export * from './components/FilterBar';
 export * from './lib/commitGraph';
 export * from './lib/serviceGraph';
 export * from './components/ServiceMap';
+export * from './lib/dependencyGraph';
+export * from './components/DependencyCircle';
 export * from './components/AlertList';
 export * from './components/IncidentTimeline';
 export * from './lib/pipeline';

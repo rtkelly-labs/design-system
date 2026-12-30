@@ -36,7 +36,7 @@ trigger is the post-merge signal for the default branch specifically.
 
 | Job | What it runs | Roughly | Ceiling |
 | --- | --- | --- | --- |
-| `gates` | `tokens:check`, `tokens:design:check`, `check:contrast`, `check:docs`, `check:skills`, `check:component-docs`, `check:story-docs`, `check:component-contract`, `check:slots`, `check:licences`, `check:reference-material`, `check:lint-budget`, `check:css`, `check:tokens`, `ansi:check`, `check:fonts`, `check:deps`, `check:governance` | 55s | 10m |
+| `gates` | `tokens:check`, `tokens:design:check`, `check:contrast`, `check:docs`, `check:skills`, `check:component-docs`, `check:story-docs`, `check:component-contract`, `check:slots`, `check:previews`, `check:licences`, `check:reference-material`, `check:lint-budget`, `check:css`, `check:tokens`, `ansi:check`, `check:fonts`, `check:deps`, `check:governance` | 55s | 10m |
 | `queue` | nothing — on a push to `main`, asks whether the merge queue passed this commit (see *`main` does not repeat the queue*); skipped on every other event | 10s | 5m |
 | `scope` | nothing — on a pull request, says which suites wait for the merge queue (see *Most suites wait for the queue*); skipped on every other event | 10s | 5m |
 | `unit` | `typecheck`, `test:coverage` | 95s | 10m |

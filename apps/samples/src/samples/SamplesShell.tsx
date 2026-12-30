@@ -35,7 +35,7 @@ const section = (group: SampleGroup, overview?: ReactNode): IndexShellSection =>
 const GROUPS: IndexShellGroup[] = [
   { label: titleOf('work'), items: pagesIn('work') },
   { label: titleOf('operate'), items: pagesIn('operate') },
-  { label: titleOf('publish'), items: [...pagesIn('publish'), section('blog')] },
+  { label: titleOf('publish'), items: [...pagesIn('publish'), section('fronts'), section('blog')] },
   {
     label: titleOf('system'),
     items: [

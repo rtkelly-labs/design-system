@@ -477,6 +477,105 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     ],
   },
   {
+    slug: 'docs-home',
+    paths: [
+      {
+        id: 'default',
+        label: 'Three places',
+        description: 'Three links in a grid of squares, which grow towards the nearest link and wear its accent.',
+        kind: 'default',
+      },
+      {
+        id: 'pointed',
+        label: 'A place pointed at',
+        description: 'The squares round Components have spread, and the rest have shrunk.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('navigation', { name: 'Places' }).getByRole('link', { name: 'Components' }).focus();
+        },
+      },
+      {
+        id: 'components',
+        label: 'Finding a component',
+        description: 'The component index narrowed to what was typed.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('searchbox', { name: 'Find a component' }).fill('nav');
+          await scrollToHeading(page, 'Components');
+        },
+      },
+    ],
+  },
+  {
+    slug: 'three-sides',
+    paths: [
+      {
+        id: 'default',
+        label: 'The cube',
+        description: 'One cube, cropped by the page. Each face is a link, and carries a component from the package.',
+        kind: 'default',
+      },
+      {
+        id: 'face',
+        label: 'A face pointed at',
+        description: 'The panel on the left face has lifted.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('navigation', { name: 'Places' }).getByRole('link', { name: 'Components' }).focus();
+        },
+      },
+      {
+        id: 'components',
+        label: 'Components',
+        description: 'Six controls that work where they stand.',
+        kind: 'view',
+        drive: async (page) => scrollToHeading(page, 'Components'),
+      },
+    ],
+  },
+  {
+    slug: 'spiral',
+    paths: [
+      {
+        id: 'default',
+        label: 'The spiral',
+        description: 'Three arms, one for each accent, that run off the page.',
+        kind: 'default',
+      },
+      {
+        id: 'ways',
+        label: 'The ways in',
+        description: 'Three links under the picture, each in the colour of one arm.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('navigation', { name: 'Ways in' }).evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
+        },
+      },
+    ],
+  },
+  {
+    slug: 'ridgeline',
+    paths: [
+      {
+        id: 'default',
+        label: 'The landscape',
+        description: 'The title cut out of the sky, standing behind the nearest hills.',
+        kind: 'default',
+      },
+      {
+        id: 'focus',
+        label: 'The button in focus',
+        description: 'The focus ring on an accent at full strength.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('main').getByRole('link', { name: 'Get started' }).focus();
+          // The ring eases in with the rest of the button.
+          await page.waitForTimeout(300);
+        },
+      },
+    ],
+  },
+  {
     slug: 'observability',
     paths: [
       {

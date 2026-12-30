@@ -23,6 +23,7 @@ describe('deferred', () => {
 
   it('runs the site and the samples for their own files, beside any others', () => {
     expect(deferred(['apps/site/src/app/page.tsx', 'README.md'])).toEqual({ ...ALL, site: false });
+    expect(deferred(['packages/design-system/src/components/Button.preview.ts'])).toEqual({ ...ALL, site: false });
     expect(deferred(['apps/samples/harness/cli.ts'])).toEqual({ ...ALL, samples: false });
     expect(deferred(['.github/workflows/samples.yml'])).toEqual({ ...ALL, samples: false });
   });
