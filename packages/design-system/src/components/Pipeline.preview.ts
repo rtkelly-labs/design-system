@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '3b57f2a95b4b',
+  reviewed: '76c5450d161d',
   entries: {
     Pipeline: {
       summary: 'Work moving through stages, and where it has stopped.',
