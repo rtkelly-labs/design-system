@@ -1,0 +1,19 @@
+{
+  "pr": "695",
+  "head": "94a93713b58dd38f5156ed658a922b73fbf0d3cc",
+  "base": "c6b63fb3ef69e08b87c9c0616ccea5295a5e354f",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 367,
+  "baseStatus": "rendered",
+  "changed": [
+    "diffview-sketch",
+    "drawingsheet-sketch",
+    "pull-request-sketch",
+    "referencelist-folded",
+    "review-report-sketch"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
