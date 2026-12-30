@@ -1022,9 +1022,9 @@ describe('ShellPanel', () => {
 
     it('moves across with left and right, and to the nearest tile with up and down', () => {
       renderShell({ menu: 'launcher', groups: PICTURES, defaultOpen: true });
-      const place = (name: string, left: number, top: number) => {
+      const place = (name: string, left: number, top: number, height = 90) => {
         const tile = document.querySelector<HTMLElement>(`[data-id="${name}"]`)!;
-        tile.getBoundingClientRect = () => ({ left, top }) as DOMRect;
+        tile.getBoundingClientRect = () => ({ left, top, bottom: top + height }) as DOMRect;
         return tile;
       };
       const [inbox, jobs, machine] = [place('inbox', 0, 0), place('jobs', 100, 0), place('machine', 0, 100)];
@@ -1037,6 +1037,54 @@ describe('ShellPanel', () => {
       expect(document.activeElement).toBe(inbox);
       fireEvent.keyDown(inbox, { key: 'ArrowUp' });
       expect(document.activeElement).toBe(field());
+    });
+
+    it('goes down past a large tile, not to the second row beside it', () => {
+      renderShell({ menu: 'launcher', groups: PICTURES, defaultOpen: true });
+      const place = (name: string, left: number, top: number, height: number) => {
+        const tile = document.querySelector<HTMLElement>(`[data-id="${name}"]`)!;
+        tile.getBoundingClientRect = () => ({ left, top, bottom: top + height }) as DOMRect;
+        return tile;
+      };
+      const [large, , below] = [place('inbox', 0, 0, 190), place('jobs', 200, 100, 90), place('machine', 0, 200, 90)];
+      act(() => large.focus());
+      fireEvent.keyDown(large, { key: 'ArrowDown' });
+      expect(document.activeElement).toBe(below);
+      fireEvent.keyDown(below, { key: 'ArrowUp' });
+      expect(document.activeElement).toBe(large);
+    });
+
+    it('sizes a tile by what it has to say, and reads its name first', () => {
+      const [work] = PICTURES;
+      const [inbox, jobs, machine] = work!.items;
+      renderShell({
+        menu: 'launcher',
+        defaultOpen: true,
+        groups: [{ label: 'Work', items: [{ ...inbox!, live: { figure: '3 new', text: ['One', 'Two'] } }, { ...jobs!, live: { text: 'All quiet' } }, machine!] }],
+      });
+      const tile = (id: string) => document.querySelector<HTMLElement>(`[data-id="${id}"]`)!;
+      expect(['inbox', 'jobs', 'machine'].map((id) => tile(id).dataset.tile)).toEqual(['large', 'wide', 'small']);
+      expect(tile('inbox').textContent).toBe('Inbox3 newOneTwo3');
+    });
+
+    it('fills one tile: the most pressing, or the current page', () => {
+      const groups: IndexShellGroup[] = [{
+        label: 'Work',
+        items: [
+          { id: 'post', label: 'Post', href: '/post', note: 1, noteIntent: 'warning' },
+          { id: 'inbox', label: 'Inbox', href: '/inbox', note: 3, noteIntent: 'danger' },
+          { id: 'jobs', label: 'Jobs', href: '/jobs' },
+        ],
+      }];
+      const filled = () => [...document.querySelectorAll<HTMLElement>('[data-tile][data-filled]')].map((one) => one.dataset.id);
+      const props = { menu: 'launcher', groups, defaultOpen: true } as const;
+      const { unmount } = renderShell(props);
+      expect(filled()).toEqual(['inbox']);
+      unmount();
+      renderShell({ ...props, highlight: 'current' });
+      expect(filled()).toEqual(['jobs']);
+      // The count is there whatever is filled.
+      expect(screen.getByRole('link', { name: /Inbox/ }).textContent).toBe('IInbox3');
     });
 
     it('steps into a section, which is a list', () => {
@@ -1088,6 +1136,11 @@ describe('ShellPanel', () => {
       expect(within(dock()!).getByRole('link', { name: /Machine/ }).textContent).toContain('2');
       expect(within(dock()!).getByRole('button', { name: 'Menu. Jobs: 5' }).textContent).toContain('5');
       expect(slot('index-shell-handle').textContent).toBe('5');
+    });
+
+    it('fills the same one as the launcher', () => {
+      renderShell({ dock: ['jobs'], highlight: 'current' });
+      expect(within(dock()!).getByRole('link', { name: 'Jobs' }).dataset.filled).toBe('');
     });
 
     it('goes away on Escape while it is reached for, and comes back to Tab', () => {

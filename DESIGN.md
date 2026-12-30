@@ -661,10 +661,15 @@ always be visible.
 - **The pages gone between all day can wait under the bottom edge.** `dock` names three to five of them. With a mouse on
   a wide screen they rise when the pointer or Tab reaches the handle, and take the corner's place. The handle keeps
   the count of what needs acting on. By touch there is the corner.
-- **The index is a list, or icons.** `menu="launcher"` is an icon over each name, for some twenty pages at most. A
+- **The index is a list, or tiles.** `menu="launcher"` is a flat tile for each page, for some twenty at most. A
   bigger application, or one whose pages look alike as pictures, keeps the list.
+- **A tile is as big as what it has to say.** An entry's `live` gives it a figure, which makes it large, or a few words,
+  which make it wide. There is no setting for the size, so a big tile is never an empty one.
+- **One tile is coloured, and it means one thing.** By default it is the most pressing thing there is, so with nothing to
+  act on the launcher has no colour. `highlight="current"` gives it to the page you are on instead. The dock does the
+  same. Icons keep the ink: a colour on them would say nothing.
 - **The shell is quieter than the page.** Its lines are hairlines, its entries are body text, and colour is in a word or
-  a line and never a fill. Only what needs acting on is filled. `data-weight="strong"` on it draws the lines heavier.
+  a line. Only what needs acting on is filled, or one tile. `data-weight="strong"` on it draws the lines heavier.
 - **The control never moves**, and the index opens one way: the page slides aside and stays in view.
 - **Colour is place.** Each group of destinations has one accent. The corner wears it, and it underlines the
   group's name, as wide as the word, with a hairline carrying on across the column. Intents are kept for

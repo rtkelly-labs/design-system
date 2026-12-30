@@ -106,6 +106,8 @@ const CASES: readonly VisualCase[] = [
   // Longer than its window, so the line that says there is more is showing.
   { id: 'components-layout-indexshell--more-below', snapshot: 'indexshell-more-below.png' },
   { id: 'components-layout-indexshell--launcher', snapshot: 'indexshell-launcher.png' },
+  { id: 'components-layout-indexshell--launcher-current', snapshot: 'indexshell-launcher-current.png' },
+  { id: 'components-layout-indexshell--launcher-long-text', snapshot: 'indexshell-launcher-long-text.png' },
   { id: 'components-layout-indexshell--dock', snapshot: 'indexshell-dock.png' },
   { id: 'components-layout-indexshell--dock-raised', snapshot: 'indexshell-dock-raised.png' },
   { id: 'components-layout-indexshell--sections', snapshot: 'indexshell-sections.png' },
@@ -645,6 +647,7 @@ const MOBILE_CASES: readonly VisualCase[] = [
   { id: 'components-layout-indexshell--default', snapshot: 'indexshell-default-mobile.png' },
   { id: 'components-layout-indexshell--index-open', snapshot: 'indexshell-index-open-mobile.png' },
   { id: 'components-layout-indexshell--launcher', snapshot: 'indexshell-launcher-mobile.png' },
+  { id: 'components-layout-indexshell--launcher-long-text', snapshot: 'indexshell-launcher-long-text-mobile.png' },
   { id: 'components-layout-indexshell--stepped-in', snapshot: 'indexshell-stepped-in-mobile.png' },
   { id: 'components-layout-indexshell--footer-with-options', snapshot: 'indexshell-footer-with-options-mobile.png' },
   // Pagination's degraded form. At this width the seven-slot page list gives
