@@ -336,7 +336,7 @@ const shell = recipe({
       'flex min-h-11 shrink-0 cursor-pointer items-center gap-2 self-start border-0 bg-transparent px-3 type-body '
       + 'text-content-secondary underline-offset-4 hover:text-content-primary hover:underline',
     landingTitle:
-      'mx-3 mt-2 mb-2 flex border-b border-edge-default type-heading text-content-primary',
+      'mx-3 mt-2 mb-2 flex border-b border-edge-default type-heading-3 text-content-primary',
     landingLink: 'flex min-w-0 flex-1 items-center justify-between gap-3 text-content-primary no-underline',
     // One column with a rule to a row, so a note at the far end stays with its page.
     landingList: 'm-0 list-none p-0 [&>li]:mx-3 [&>li]:border-b [&>li]:border-edge-subtle [&_a]:-mx-3 [&_a]:w-auto',
@@ -352,7 +352,7 @@ const shell = recipe({
       + 'aria-selected:bg-surface-base aria-selected:type-strong',
     partCount: 'type-data text-content-muted',
     // In a narrow index the parts give way to the pages of the one chosen.
-    partTitle: 'mx-3 mb-2 type-heading sm:hidden',
+    partTitle: 'mx-3 mb-2 type-heading-3 sm:hidden',
     overview: 'mt-8 px-3',
     // Pages a search finds inside a section, under it.
     inside: 'mt-1 mb-3 ml-3 list-none border-l-2 p-0',
@@ -367,7 +367,7 @@ const shell = recipe({
       'flex size-8 shrink-0 cursor-pointer items-center justify-center border-0 border-l border-edge-default bg-transparent p-0 '
       + 'text-content-primary hover:bg-content-primary hover:text-surface-base',
     about: 'p-3',
-    aboutLabel: 'm-0 type-heading',
+    aboutLabel: 'm-0 type-heading-3',
     aboutText: 'm-0 mt-1 type-note text-content-secondary',
     // The groups follow the sheet across, one after another.
     group:
@@ -601,7 +601,7 @@ const FILL: Record<IndexShellAccent | NonNullable<IndexShellPage['noteIntent']>,
 /** An entry's icon, or its first letter if it has none. */
 function Picture({ item, className }: { item: ShellPanelItem; className: string }) {
   if (item.icon) return <item.icon className={cn('shrink-0', className)} />;
-  return <span aria-hidden="true" className={cn('flex shrink-0 items-center justify-center type-heading', className)}>{item.label.charAt(0)}</span>;
+  return <span aria-hidden="true" className={cn('flex shrink-0 items-center justify-center type-heading-3', className)}>{item.label.charAt(0)}</span>;
 }
 
 /**
@@ -1823,7 +1823,7 @@ const page = recipe({
     header: 'z-raised flex h-14 shrink-0 items-center gap-4 border-b strong:border-b-2 border-edge-default strong:border-edge-strong bg-surface-base pr-6 pl-18 print:static print:pl-6 '
       // With a dock there is no corner to leave room for.
       + 'group-data-docked/shell:lg:[@media(hover:hover)]:pl-6',
-    title: 'min-w-0 truncate type-heading text-content-primary',
+    title: 'min-w-0 truncate type-heading-3 text-content-primary',
     count: 'ml-2 type-body text-content-muted tabular-nums',
     // One line, scrolled sideways when it does not fit: a second line would cover the page.
     context: 'flex min-w-0 flex-1 items-center gap-3 self-stretch overflow-x-auto whitespace-nowrap *:shrink-0',
@@ -1854,11 +1854,11 @@ const page = recipe({
         // under; without it the icon would cover whatever passed.
         header: 'lg:static lg:pl-20',
         // Large, it is the page's one statement, so it is in capitals (DESIGN.md §7). In a bar it is a label.
-        title: 'lg:type-title',
+        title: 'lg:type-heading-1',
         body: 'lg:ml-14 group-data-docked/shell:lg:[@media(hover:hover)]:ml-0',
       },
     },
-    { chrome: 'icon', layout: 'panes', class: { title: 'lg:type-heading' } },
+    { chrome: 'icon', layout: 'panes', class: { title: 'lg:type-heading-3' } },
   ],
 });
 
