@@ -1,4 +1,4 @@
-import type { AccentToken, FilledIntent } from './theme';
+import type { AccentToken, FilledIntent, Intent } from './theme';
 
 /**
  * Warning and danger, drawn as a ground with the word printed on it (DESIGN.md §6), for
@@ -14,6 +14,11 @@ export const STATUS_FILL: Readonly<Record<FilledIntent, string>> = {
   danger:
     'border-status-ground-danger bg-status-ground-danger text-status-ink-danger strong:border-edge-strong strong:shadow-hard-sm',
 };
+
+/** Whether an accent says how something is, and not only how much it stands out. */
+export function isIntent(accent: AccentToken | string | undefined): accent is Intent {
+  return accent === 'info' || accent === 'success' || accent === 'warning' || accent === 'danger';
+}
 
 /** The intent a mark is filled in, or `undefined` when it is drawn as an ink. */
 export function filledIntent(accent: AccentToken | string | undefined): FilledIntent | undefined {
