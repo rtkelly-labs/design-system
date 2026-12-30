@@ -30,4 +30,9 @@ describe('FileStrips', () => {
     render(<FileStrips files={[]} />);
     expect(screen.getByText('No files to show.')).toBeTruthy();
   });
+
+  it('still marks one line of a very long file', () => {
+    const { container } = render(<FileStrips files={[{ path: 'big.ts', lines: 100_000, marks: [{ line: 1 }] }]} />);
+    expect(container.querySelector('rect')!.getAttribute('width')).toBe('0.01%');
+  });
 });

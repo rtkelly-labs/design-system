@@ -98,8 +98,8 @@ export const FileStrips = forwardRef<HTMLDivElement, FileStripsProps>(function F
                       .map((mark, index) => {
                         const from = percent(mark.line - 1, file.lines);
                         const to = percent(Math.max(mark.line, mark.to ?? mark.line), file.lines);
-                        // The outline keeps one line of a long file from being too thin to see.
-                        return <rect key={index} x={`${from}%`} width={`${percent(to - from, 100)}%`} y={0} height="100%" strokeWidth={1.5} className={FILL[mark.tone ?? 'selected']} />;
+                        // The outline keeps one line of a long file from being too thin to see. A mark of no width has none.
+                        return <rect key={index} x={`${from}%`} width={`${Math.max(percent(to - from, 100), 0.01)}%`} y={0} height="100%" strokeWidth={1.5} className={FILL[mark.tone ?? 'selected']} />;
                       })}
                   </svg>
                   <span className={styles.count()}>
