@@ -202,10 +202,15 @@ function jobsOf(file) {
 const ALL_JOBS = WORKFLOWS.flatMap(jobsOf);
 
 for (const job of ALL_JOBS) {
-  // A job that calls a reusable workflow in this repo cannot carry a ceiling:
-  // GitHub rejects `timeout-minutes` beside `uses:`. Its ceilings are the
-  // called workflow's jobs, which this same loop holds to the rule.
-  const calls = job.body.find(({ text }) => /^\s{4}uses:\s*\.\/\.github\/workflows\/\S+\.ya?ml\s*$/.test(text));
+  // A job that calls a reusable workflow cannot carry a ceiling: GitHub rejects
+  // `timeout-minutes` beside `uses:`. For a workflow in this repo the ceilings
+  // are the called jobs', which this same loop holds to the rule. For one in
+  // another rtkelly-labs repo they are out of this loop's reach, so the call
+  // has to be pinned to a SHA: read the ceilings there when the pin is added or
+  // bumped. Any other owner's reusable workflow still fails.
+  const calls = job.body.find(({ text }) =>
+    /^\s{4}uses:\s*\.\/\.github\/workflows\/\S+\.ya?ml\s*$/.test(text) ||
+    /^\s{4}uses:\s*rtkelly-labs\/[\w.-]+\/\.github\/workflows\/\S+\.ya?ml@[0-9a-f]{40}\s*(?:#.*)?$/.test(text));
   const hasCeiling = Boolean(calls) || job.body.some(({ text }) => /^\s{4}timeout-minutes:\s*\d+/.test(text));
   if (!hasCeiling) {
     problems.push(
@@ -798,10 +803,10 @@ for (const job of ALL_JOBS) {
   }
   images.set(image, [...(images.get(image) ?? []), `${job.file} ${job.id}`]);
   for (const text of texts) {
-    if (/key=(?:visual-verdict|walkthrough-report)-/.test(text) && !text.includes(parsed[2])) {
+    if (/key=(?:visual-verdict|walkthrough-report)-|\s--image\s/.test(text) && !text.includes(parsed[2])) {
       problems.push(
-        `${at}: job \`${job.id}\` builds a cache key from render-inputs.mjs without the image ` +
-          `digest. The hash covers tracked files; the image is the one input none records.`,
+        `${at}: job \`${job.id}\` names a verdict, a report or stored renders without the digest of the ` +
+          `image it runs in. Tracked files are hashed; the image is the one input none records.`,
       );
     }
   }
@@ -821,7 +826,7 @@ if (images.size > 1) {
  * A gate that can be skipped is a gate that can be skipped by accident, and
  * the roster above only checks that a command is *written* in a job. So the
  * exception is pinned here instead: only `visual` reads the verdict, only a
- * pull request looks it up (so `main` always runs in full), and the key is the
+ * pull request looks it up (so the merge queue always runs in full), and the key is the
  * input hash plus the runner image — the one input no tracked file records.
  * ------------------------------------------------------------------ */
 
@@ -847,7 +852,7 @@ for (const job of jobsOf('.github/workflows/ci.yml')) {
   if (readsVerdict && !lookup) {
     problems.push(
       'ci.yml `visual`: the `Previous Verdict` lookup must be `if: github.event_name == ' +
-        "'pull_request'`. A push to `main` has to run in full — it is what checks the key.",
+        "'pull_request'`. The merge queue has to run in full — it is what checks the key.",
     );
   }
   if (readsVerdict && !key) {
@@ -859,6 +864,61 @@ for (const job of jobsOf('.github/workflows/ci.yml')) {
     );
   }
   note('verdict', !readsVerdict || (lookup && key), `ci.yml visual — ${readsVerdict ? 'reuses a verdict; PR-only lookup, keyed on inputs and image' : 'no verdict reuse'}`);
+}
+
+/*
+ * The other way a suite is not run: on a push to `main`, when the merge queue
+ * already passed that commit. Held to its shape for the same reason. Only a push
+ * may ask, only a `merge_group` run of this exact sha may answer, only the jobs
+ * below may skip on the answer, and `ci` accepts a skip from no other job.
+ */
+{
+  // `package` skips one step on it, the report generator, and never the job.
+  const REUSERS = ['unit', 'package', 'site', 'samples', 'visual', 'evidence', 'verify'];
+  const jobs = jobsOf('.github/workflows/ci.yml').map((job) => ({
+    id: job.id,
+    body: job.body.map(({ text }) => text).join('\n'),
+  }));
+  const queue = jobs.find((job) => job.id === 'queue');
+  const readers = jobs.filter((job) => /needs\.queue\.outputs\./.test(job.body));
+  if (readers.length) {
+    const wrong = [];
+    if (!queue || !/^ {4}if: github\.event_name == 'push'$/m.test(queue.body)) wrong.push('`queue` must be `if: github.event_name == \'push\'`');
+    if (!queue || !/runs\?event=merge_group&head_sha=\$\{GITHUB_SHA\}/.test(queue.body)) wrong.push('`queue` must look up a `merge_group` run of `${GITHUB_SHA}`');
+    if (!queue || !/if \[ "\$\{ci\}" != "success" \]/.test(queue.body)) wrong.push('`queue` must require that run\'s `ci` job to be `success`');
+    for (const { id } of readers) if (!REUSERS.includes(id)) wrong.push(`\`${id}\` may not read the queue's verdict: \`main\` still needs what it makes`);
+    const verify = jobs.find((job) => job.id === 'verify');
+    if (!verify || !/"\$\{QUEUE_PASSED\}" = "true" \] \\\n\s+&& \[\[ "\$\{job\}" =~ \^\(UNIT\|SITE\|SAMPLES\)\$ \]\]/.test(verify.body)) {
+      wrong.push('`verify` must accept `skipped` only from UNIT, SITE and SAMPLES, and only when the queue passed');
+    }
+    for (const problem of wrong) problems.push(`ci.yml: ${problem}. See docs/ci.md, "main does not repeat the queue".`);
+    note('verdict', !wrong.length, 'ci.yml queue — a push to main reuses only a merge-queue pass of the same commit');
+  }
+}
+
+/*
+ * The third way: on a pull request, a suite `scope` leaves to the merge queue.
+ * Only a pull request may leave one out, the queue must run what it left, and
+ * `ci` accepts a skip from no job but the two `scope` can skip.
+ */
+{
+  const jobs = jobsOf('.github/workflows/ci.yml').map((job) => ({
+    id: job.id,
+    body: job.body.map(({ text }) => text).join('\n'),
+  }));
+  const scope = jobs.find((job) => job.id === 'scope');
+  const readers = jobs.filter((job) => /needs\.scope\.outputs\./.test(job.body));
+  if (readers.length) {
+    const wrong = [];
+    if (!scope || !/^ {4}if: github\.event_name == 'pull_request'$/m.test(scope.body)) wrong.push("`scope` must be `if: github.event_name == 'pull_request'`, or the queue could skip what a pull request left to it");
+    for (const { id } of readers) if (!['visual', 'site', 'samples', 'verify'].includes(id)) wrong.push(`\`${id}\` may not be left to the queue: it is what fails on pull requests`);
+    const verify = jobs.find((job) => job.id === 'verify');
+    if (!verify || !/"\$\{GITHUB_EVENT_NAME\}" = "pull_request" \] \\\n\s+&& \{ \[ "\$\{job\}=\$\{DEFER_SITE\}" = "SITE=true" \] \|\| \[ "\$\{job\}=\$\{DEFER_SAMPLES\}" = "SAMPLES=true" \]; \}/.test(verify.body)) {
+      wrong.push('`verify` must accept a skip `scope` asked for only on a pull request, and only from SITE and SAMPLES');
+    }
+    for (const problem of wrong) problems.push(`ci.yml: ${problem}. See docs/ci.md, "Most suites wait for the queue".`);
+    note('verdict', !wrong.length, 'ci.yml scope — only a pull request leaves a suite out, and the merge queue runs it');
+  }
 }
 
 /*
@@ -924,8 +984,7 @@ for (const job of jobsOf('.github/workflows/ci.yml')) {
     }
     const needs = /^\s{4}needs:\s*\[?[^\n]*\bvisual\b/m.test(job.body);
     const gated = /^\s{4}if:[^\n]*needs\.visual\.result == 'success'/m.test(job.body);
-    // A pull request scans a fraction of the narrow viewport here, and the rest
-    // in `regression.yml`. The key means "the full matrix passed", so no
+    // A pull request leaves most of the browser suites to the merge queue. The key means "the full matrix passed", so no
     // pull-request run may write it.
     const fullOnly = /^\s{4}if:[^\n|]* && github\.event_name != 'pull_request'$/m.test(job.body);
     if (!fullOnly) {

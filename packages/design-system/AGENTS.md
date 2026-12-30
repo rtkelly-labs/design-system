@@ -35,7 +35,7 @@ Everything is a `pnpm` script; these are the ones whose names do not give them a
 | `pnpm check:visual-coverage` | every component has an asserted story, or a stated reason |
 | `pnpm check:docgen-props` | every documented component publishes its props, and the components manifest carries them |
 | `pnpm check:story-conventions` | story title vocabulary, and an autodocs decision per component |
-| `pnpm check:story-docs` | what a component page actually tells a reader — docs page, description, three samples, story captions, prop docs. A ratchet, ceiling **43** |
+| `pnpm check:story-docs` | what a component page actually tells a reader — docs page, description, three samples, story captions, prop docs. A ratchet, ceiling **42** |
 | `pnpm check:deployed` | the live Storybook against this build — deliberately **not** a PR gate |
 | `pnpm ci:history` | where CI's minutes go: p50/p90 per job and step over recent runs, from GitHub's own timings — not a gate |
 | `pnpm release:train --dry-run` | why the last train did or did not depart — assessment only, moves nothing |
@@ -168,7 +168,7 @@ citation names a rule that does not exist.
 3. **Linear History**: rebase onto `main` before merging; no merge commits.
 4. **Publishing**: CI only stages. A push to `main` stages the release via npm Trusted Publishing — no tokens — and it becomes public when a maintainer approves it with 2FA (`npm stage approve <stage-id>`). Bump `package.json` in the PR. Comment `/publish-dev` to stage a prerelease; it needs the same approval before anyone can install it.
 5. **No Golden Images**: nothing is asserted against a committed image. A visual change is shown as before/after evidence on the PR — the merge base and the head rendered in one pinned image, in one job (`pr-evidence.yml`) — and gates nothing. Colour is gated by arithmetic, structure by text. See [`docs/adr/0009-no-golden-images.md`](./docs/adr/0009-no-golden-images.md).
-6. **Required Checks**: branch protection requires the aggregate check named **`ci`** (the smoke suite, every push) and the status **`regression`** (what the smoke suite leaves out, once the PR is labelled **`ready-to-merge`**; pending until then). Both names are content-free and **must stay that way** — `shared-utilities` governance matches on the strings.
+6. **Required Checks**: branch protection requires the aggregate check named **`ci`** (the smoke suite, every push) and the status **`regression`** (the printed reports, once the PR is labelled **`ready-to-merge`**; pending until then). The merge queue runs the suites a PR's `ci` left out (`docs/ci.md`). Both names are content-free and **must stay that way** — `shared-utilities` governance matches on the strings.
 7. **New Components Are Enrolled**: every component has a row in the `tests/visual.spec.ts` tables, which enrols it in the a11y and edge suites and in PR evidence. `pnpm check:visual-coverage` is the gate, and its budget is **0**.
 8. **Nothing Is Re-baselined**: a PR that changes rendering merges with its evidence. There is no approval step and no image to update; never commit anything under `tests/__snapshots__/`.
 9. **Every CI Job Has A Ceiling**: every job carries `timeout-minutes`, a job that drives a browser runs in the pinned Playwright image and installs none, and an upload step uses `if: success() || failure()`, never `always()`.

@@ -87,6 +87,7 @@ what, and — only when a policy ran — whether that is acceptable. Every row i
 | State the outcome | `VerdictBand` — an Assessment outcome, or `none` for a report that carries no verdict | `ready` | |
 | Name a status | `StatusMark` — the outcome, Delta, Evidence and trust vocabularies; a fixed glyph and word, colour repeating them | `ready` | |
 | Show where it came from | `ProvenanceStrip` — subject, baseline role and commit, digest, trust, comparator | `ready` | |
+| Show what it was compared with | `ComparisonPoint` — the change, the commit it was held against and why that one, and any commits passed over for having no record | `ready` | |
 | Show a measured change | `DeltaValue` — before → after, signed change, unit, declared direction as success or danger colour (noise and undirected stay neutral), new / gone / ÷0 | `ready` | |
 | Count a change | `ChangeCount` + `ChangeBar` — `delta` roles, one shared scale | `ready` | |
 | Index changed files | `ChangeIndex` — groups, then files, each linking to its diff | `ready` | |
