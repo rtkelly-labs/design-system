@@ -82,10 +82,10 @@ export function normalise(source) {
 /**
  * One exported name per line.
  *
- * `tsup` emits the entrypoint's re-exports as a single `export { … };` holding
- * every name in the package — currently over 200 on one line. Diffed as a line,
- * removing one export reports the whole list as removed and the whole list as
- * added, which buries the one name that actually changed. Exploding it means a
+ * A name a module exports is exported where it is declared. The rest, such as a
+ * renamed or passed-on export, share a single `export { … };` line. Diffed as a
+ * line, removing one of them reports the whole list as removed and the whole list
+ * as added, which buries the one name that actually changed. Exploding it means a
  * deleted export is a single `- Badge,` and a renamed one is a pair.
  *
  * The list has no nested braces — an export specifier is a name, optionally

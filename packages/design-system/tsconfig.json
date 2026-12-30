@@ -5,9 +5,9 @@
     "moduleResolution": "bundler",
     /* Explicit `.ts` extensions on a *value* import.
      *
-     * `tsup` emits; `tsc` only typechecks (`pnpm typecheck` is `tsc --noEmit`),
-     * so nothing here needs to rewrite a specifier and this option costs
-     * nothing.
+     * `tsup` emits the JavaScript, and TypeScript only typechecks and emits
+     * declarations, which are bundled into one file. So nothing here needs to
+     * rewrite a specifier and this option costs nothing.
      *
      * It exists because three modules now have to be importable by a plain
      * `.mjs` script — `scripts/check-contrast.mjs`, `build-tokens.mjs`,
@@ -39,10 +39,6 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
-    // tsup's dts worker injects its own `baseUrl`, which TS 6 deprecates. Remove
-    // once tsup ships a rollup-plugin-dts that no longer sets it (also what
-    // currently blocks TS 7 here).
-    "ignoreDeprecations": "6.0",
     "paths": {
       "@/*": ["./src/*"]
     }

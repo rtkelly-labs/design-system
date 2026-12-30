@@ -84,7 +84,9 @@ function pack(cwd, dest, spec = []) {
 
 /** Build the package as the publish workflow does, then pack it. */
 function buildAndPack(checkout, dest) {
-  run('pnpm', ['install', '--frozen-lockfile', '--filter', `${PACKAGE}...`], checkout);
+  // A commit from before pnpm 11 does not say what pnpm-workspace.yaml says now:
+  // that a skipped install script and a day-old version are both fine.
+  run('pnpm', ['install', '--frozen-lockfile', '--config.strict-dep-builds=false', '--config.minimum-release-age=0', '--filter', `${PACKAGE}...`], checkout);
   run('pnpm', ['--filter', PACKAGE, 'build'], checkout);
   return pack(path.join(checkout, PACKAGE_DIR), dest);
 }
