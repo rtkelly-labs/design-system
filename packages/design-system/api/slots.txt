@@ -399,6 +399,8 @@ swatch-label	Swatch
 swatch-well	Swatch
 switch	Switch
 switch-thumb	Switch
+symbol-card	SymbolCard
+symbol-popover	SymbolPopover
 table	Table
 table-body	TableBody
 table-caption	TableCaption

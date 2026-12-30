@@ -1,25 +1,7 @@
-import { Fragment, type ReactNode } from 'react';
-import { codeLines, codePieces, type CodeColumns, type CodeExcerpt } from './code';
+import { Fragment } from 'react';
+import { codeLines, codePieces, type CodeExcerpt, type CodeMark, type CodeMarkTone } from './code';
 import { cn } from './recipe';
 import type { Syntax } from './theme';
-
-/** `selected` is what the reader asked for. `finding` is something wrong. */
-export type CodeMarkTone = 'selected' | 'finding';
-
-interface CodeMarkPlace {
-  /** The line it starts on. */
-  line: number;
-  /** The last line it covers. Default: the same line. */
-  to?: number;
-  /** The part of that one line it is about. Without it, the whole line. */
-  columns?: CodeColumns;
-}
-
-/** A finding has to have a note, because a colour alone does not say what is wrong. */
-export type CodeMark = CodeMarkPlace & (
-  | { tone?: 'selected'; /** Said under the last line it covers. */ note?: ReactNode }
-  | { tone: 'finding'; /** What is wrong, said under the last line it covers. */ note: ReactNode }
-);
 
 const ROLE: Record<Syntax, string> = {
   keyword: 'text-syntax-keyword',
@@ -30,8 +12,10 @@ const ROLE: Record<Syntax, string> = {
   comment: 'text-syntax-comment',
   punctuation: 'text-syntax-punctuation',
 };
-const BAR: Record<CodeMarkTone, string> = { selected: 'border-l-accent-primary', finding: 'border-l-intent-danger' };
-const PICK: Record<CodeMarkTone, string> = {
+type DrawnTone = Exclude<CodeMarkTone, 'plain'>;
+const BAR: Record<DrawnTone, string> = { selected: 'border-l-accent-primary', finding: 'border-l-intent-danger' };
+const ORDER: Record<CodeMarkTone, number> = { finding: 0, selected: 1, plain: 2 };
+const PICK: Record<DrawnTone, string> = {
   selected: 'font-bold text-accent-primary underline decoration-2 underline-offset-4',
   finding: 'font-bold text-intent-danger underline decoration-2 underline-offset-4',
 };
@@ -79,10 +63,11 @@ export function CodeLines({ label, excerpts, marks = [], wrap = false, picksOnly
               ) : null}
               {lines.map((line) => {
                 const on = marks.filter((mark) => line.number >= mark.line && line.number <= Math.max(mark.line, mark.to ?? mark.line));
-                const tone = on.some((mark) => mark.tone === 'finding') ? 'finding' : on.length && !picksOnly ? 'selected' : null;
-                // Where two cover the same text the first one is drawn, so a finding goes before a selection.
-                const picked = on.filter((mark) => mark.columns && line.number === mark.line)
-                  .sort((a, b) => Number(b.tone === 'finding') - Number(a.tone === 'finding'));
+                const tone = on.some((mark) => mark.tone === 'finding') ? 'finding' : on.some((mark) => mark.tone !== 'plain') && !picksOnly ? 'selected' : null;
+                // Where two cover the same text the first one is drawn, so a finding goes before a selection and a plain mark last.
+                // One about whole lines is only here to render them, behind any that is about a part.
+                const picked = on.filter((mark) => (mark.columns ? line.number === mark.line : mark.render))
+                  .sort((a, b) => Number(!a.columns) - Number(!b.columns) || ORDER[a.tone ?? 'selected'] - ORDER[b.tone ?? 'selected']);
                 const notes = on.filter((mark) => mark.note != null && line.number === Math.max(mark.line, mark.to ?? mark.line));
                 const ground = tone && 'bg-surface-sunken';
                 return (
@@ -94,16 +79,17 @@ export function CodeLines({ label, excerpts, marks = [], wrap = false, picksOnly
                         {line.number}
                       </td>
                       <td className={cn('px-2.5 align-top text-content-primary', wrap ? 'whitespace-pre-wrap wrap-anywhere' : 'whitespace-pre', ground)}>
-                        {line.text === '' ? ' ' : codePieces(line, picked.map((mark) => mark.columns!)).map((piece, at) => {
+                        {line.text === '' ? ' ' : codePieces(line, picked.map((mark) => mark.columns ?? [0, line.text.length])).map((piece, at) => {
                           const pick = piece.pick === undefined ? undefined : picked[piece.pick]!;
-                          if (pick) return <mark key={at} className={cn('bg-transparent', PICK[pick.tone ?? 'selected'])}>{piece.text}</mark>;
-                          return piece.role ? <span key={at} className={ROLE[piece.role]}>{piece.text}</span> : piece.text;
+                          const text = pick?.render ? pick.render(piece.text) : piece.text;
+                          if (pick?.columns && pick.tone !== 'plain') return <mark key={at} className={cn('bg-transparent', PICK[pick.tone ?? 'selected'])}>{text}</mark>;
+                          return piece.role ? <span key={at} className={ROLE[piece.role]}>{text}</span> : <Fragment key={at}>{text}</Fragment>;
                         })}
                       </td>
                     </tr>
                     {notes.map((mark, at) => (
                       <tr key={`note-${at}`} data-part="note" data-tone={mark.tone ?? 'selected'}>
-                        <td colSpan={2} className={cn('border-l-3 bg-surface-sunken p-0', BAR[mark.tone ?? 'selected'])}>
+                        <td colSpan={2} className={cn('border-l-3 bg-surface-sunken p-0', mark.tone === 'plain' ? 'border-l-transparent' : BAR[mark.tone ?? 'selected'])}>
                           {/* Held at the left edge, so a note can be read while the long lines beside it scroll. */}
                           <div className={cn('sticky left-0 w-[calc(100cqw-3px)] whitespace-normal px-2.5 py-1.5 type-note', mark.tone === 'finding' ? 'text-intent-danger' : 'text-content-secondary')}>{mark.note}</div>
                         </td>
