@@ -4,8 +4,8 @@ import { recipe } from '../lib/recipe';
 //
 // A module of its own for the reason `dialogSurface.ts` is one: `src/index.ts`
 // re-exports each component file wholesale, and a `recipe` in the published
-// surface would put `tailwind-variants`' types into the `.d.ts`. Nothing
-// exports this file.
+// surface would put its slots and variants into the `.d.ts`. Nothing exports
+// this file.
 //
 // The three are one module because they are one kind of thing — an element
 // anchored to another, positioned by the same Floating UI engine Base UI

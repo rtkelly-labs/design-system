@@ -103,7 +103,7 @@ disables the bindings entirely — a page owning its keyboard should pass it.
 
 - **Wrong:** styling components with a second CSS-in-JS layer or Tailwind
   config overrides. **Correct:** compose classes with the exported `cn`
-  (tailwind-variants based); variants go through `recipe`.
+  (`tailwind-merge` based); variants go through `recipe`.
 - **Wrong:** rendering `DataTable` with thousands of rows and no `pageSize`.
   **Correct:** paginate or `virtualize` — the default mounts every row.
 - **Wrong:** assuming the package themes itself. **Correct:** wrap the app in

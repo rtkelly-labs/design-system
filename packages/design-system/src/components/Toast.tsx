@@ -118,8 +118,8 @@ interface ToastData {
 
 /**
  * The surface. A recipe in this file rather than a shared module because
- * nothing else wears it — and nothing exports it, so `tailwind-variants`' types
- * stay out of the `.d.ts`.
+ * nothing else wears it — and nothing exports it, so its slots and variants stay
+ * out of the `.d.ts`.
  *
  * The intent classes are the same `--ds-intent-*` custom properties
  * `semanticTokens.intent` names and `NoteBlock` paints inline: a toast and the

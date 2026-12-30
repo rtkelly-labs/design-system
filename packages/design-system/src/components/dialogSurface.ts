@@ -5,9 +5,8 @@ import { recipe } from '../lib/recipe';
  *
  * A module of its own, not a shared export from `Modal.tsx`: `src/index.ts`
  * re-exports that file wholesale, and a `recipe` in the published surface puts
- * `tailwind-variants`' types back into the `.d.ts` — which `lib/recipe.ts`
- * exists to prevent, since it would make swapping the engine a breaking
- * change. Nothing exports this one, so the types stay in.
+ * its slots and variants into the `.d.ts`, where renaming one is a breaking
+ * change. Nothing exports this one, so they stay in.
  *
  * `Modal` and `AlertDialog` are the same surface with different dismissal
  * contracts, so the surface is declared once. Two recipes would drift, and the
