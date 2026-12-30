@@ -5,6 +5,7 @@ import { ChartIcon, DropletIcon, InboxIcon, LayersIcon, PrinterIcon, ReceiptIcon
 import { IndexShell, ShellPage, ShellPageTitle, ShellPanel } from '../components/IndexShell';
 import type { IndexShellGroup, IndexShellLive, IndexShellPage, IndexShellSection } from '../components/IndexShell';
 import { Badge } from '../components/Badge';
+import { A11yProvider } from '../components/A11yProvider';
 import { Button } from '../components/Button';
 import { Progress } from '../components/Progress';
 import { LinkProvider } from '../components/LinkProvider';
@@ -303,23 +304,23 @@ const FACTS = [
  */
 export const FooterWithOptions: Story = {
   args: { label: 'Works menu', groups: GROUPS, activeId: 'orders', defaultOpen: true, facts: FACTS },
-  // Held here so the story changes nothing outside itself. An application reads
-  // and sets its theme with `useTheme`.
+  // The theme is not passed: it is in the reader's settings, which the shell offers
+  // under an `A11yProvider`. `persist` off, so the story writes nothing.
   render: function WithSettings(args) {
-    const [theme, setTheme] = useState('sketch');
     const [rows, setRows] = useState('roomy');
     return (
-      <IndexShell
-        {...args}
-        settings={[
-          { label: 'Theme', value: theme, onValueChange: setTheme, choices: [{ value: 'slate', label: 'Slate' }, { value: 'sketch', label: 'Sketch' }] },
-          { label: 'Rows', value: rows, onValueChange: setRows, choices: [{ value: 'roomy', label: 'Roomy' }, { value: 'snug', label: 'Snug' }, { value: 'tight', label: 'Tight' }] },
-        ]}
-      >
-        <ShellPage title="Orders" count={ORDERS.length} actions={<Button size="sm">New order</Button>}>
-          <Orders />
-        </ShellPage>
-      </IndexShell>
+      <A11yProvider persist={false}>
+        <IndexShell
+          {...args}
+          settings={[
+            { label: 'Rows', value: rows, onValueChange: setRows, choices: [{ value: 'roomy', label: 'Roomy' }, { value: 'snug', label: 'Snug' }, { value: 'tight', label: 'Tight' }] },
+          ]}
+        >
+          <ShellPage title="Orders" count={ORDERS.length} actions={<Button size="sm">New order</Button>}>
+            <Orders />
+          </ShellPage>
+        </IndexShell>
+      </A11yProvider>
     );
   },
 };
