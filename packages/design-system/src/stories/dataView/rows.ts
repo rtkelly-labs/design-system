@@ -53,7 +53,7 @@ export interface Run extends Row {
   duration: number; cost: number; started: number;
 }
 
-const TOPICS = ['icons', 'pager', 'query-box', 'trace-view', 'pdf-export', 'theme-tokens', 'flaky-focus-test', 'cache-keys', 'node-24', 'slots', 'type-scale', 'retry-uploads', 'print-css', 'search-index'];
+const TOPICS = ['icons', 'pager', 'query-box', 'trace-view', 'pdf-export', 'theme-tokens', 'flaky-focus-test', 'cache-keys', 'node-24', 'slots', 'text-sizes', 'retry-uploads', 'print-css', 'search-index'];
 const KINDS = ['feat', 'fix', 'chore', 'docs'];
 
 /** A fixed sequence, so the sample is the same every time. */
