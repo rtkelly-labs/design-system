@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { cn } from '../../lib/recipe';
 import { STATUS_FILL, filledIntent } from '../../lib/statusFill';
-import { STATUS_TONE_TEXT, statusAppearance, type StatusVocabularies, type StatusVocabulary } from './vocabulary';
+import { STATUS_TONE_TEXT, statusAppearance, type StatusVocabularies, type StatusVocabulary, drawGlyph } from './vocabulary';
 
 type StatusMarkOwnProps = {
   [V in StatusVocabulary]: {
@@ -29,7 +29,7 @@ export type StatusMarkProps = StatusMarkOwnProps &
  * `unavailable` share one dashed, muted treatment and are told apart by their words.
  *
  * A warning or danger status is a filled mark — its word on a `statusGround` — at every weight
- * (ADR 0010). Inside a strong molecule it is also framed in `border.strong` with the small offset
+ * (DESIGN.md §6). Inside a strong molecule it is also framed in `border.strong` with the small offset
  * shadow. Success, info and the neutral tones stay an ink in a hairline.
  */
 export const StatusMark = React.forwardRef<HTMLSpanElement, StatusMarkProps>(function StatusMark(
@@ -47,13 +47,13 @@ export const StatusMark = React.forwardRef<HTMLSpanElement, StatusMarkProps>(fun
       data-filled={filled ? '' : undefined}
       {...rest}
       className={cn(
-        'inline-flex items-center gap-1.5 whitespace-nowrap border px-1.5 py-0.5 font-sans text-xs font-bold uppercase leading-none tracking-wider',
+        'inline-flex items-center gap-1.5 whitespace-nowrap border px-1.5 py-0.5 type-status leading-none',
         look.tone === 'hollow' && 'border-dashed',
         filled ? STATUS_FILL[filled] : ['border-current', STATUS_TONE_TEXT[look.tone]],
         className,
       )}
     >
-      <span aria-hidden="true">{look.glyph}</span>
+      {drawGlyph(look.glyph)}
       <span>{label ?? look.word}</span>
     </span>
   );

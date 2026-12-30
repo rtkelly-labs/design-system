@@ -12,8 +12,9 @@
  *   node scripts/check-contrast.mjs --report   print the full matrix, always exit 0
  */
 
-import { auditContrast, auditHueAgreement, auditRestraint, auditSelectionDevices, auditTextHierarchy } from '../src/theme/contrast.ts';
-import { LEVELS, THEME_LEVELS } from '../src/theme/levels.ts';
+import { auditContrast, auditHueAgreement, auditReaderColors, auditRestraint, auditSelectionDevices, auditTextHierarchy } from '../src/theme/contrast.ts';
+import { LEVELS, READER_COLOR_SETS, THEME_LEVELS } from '../src/theme/levels.ts';
+import { readerLadder } from '../src/theme/preferences.ts';
 import { CSS_MEDIUM, MEDIA_DEFINITIONS, isMedium } from '../src/theme/media.ts';
 
 const report = process.argv.includes('--report');
@@ -26,6 +27,20 @@ const floor = MEDIA_DEFINITIONS[medium].contrastFloor;
 
 const results = auditContrast(LEVELS, floor);
 const failures = results.filter((r) => !r.passes);
+
+// Every combination of settings a reader can choose, held to the same floors, and
+// each colour set seen through the vision it is for (ADR 0018).
+const readerFailures = [undefined, ...READER_COLOR_SETS].flatMap((colors) =>
+  [undefined, 'high'].flatMap((contrast) =>
+    colors || contrast
+      ? auditContrast(readerLadder(LEVELS, { colors, contrast }), floor)
+        .filter((r) => !r.passes)
+        .map((r) => ({ ...r, setting: [colors, contrast && 'high contrast'].filter(Boolean).join(' + ') }))
+      : [],
+  ),
+);
+const readerColors = auditReaderColors(LEVELS);
+const readerColorFailures = readerColors.filter((r) => !r.passes);
 
 // The state rule: a selected tab is marked with an accent fill or edge, never
 // with one surface against another. The devices must clear 3:1 on every level;
@@ -87,6 +102,8 @@ if (report) {
   }
   console.log('\nrestraint — ceilings and distances, the opposite of a floor');
   for (const r of restraint) console.log(`  ${r.passes ? ' ' : '!'} ${r.level.padEnd(9)} ${r.rule.padEnd(17)} ${r.detail}`);
+  console.log('\nreader colour sets — the closest pair, as that reader sees it');
+  for (const r of readerColors) console.log(`  ${r.passes ? ' ' : '!'} ${r.level.padEnd(9)} ${`${r.set} ${r.what}`.padEnd(19)} ${r.detail}`);
   console.log('\nsurface pairs — NOT a selection device (shown so nobody has to rediscover why)');
   for (const r of surfacePairs) {
     console.log(`  ${r.passes ? '!' : ' '} ${r.level.padEnd(9)} ${fmt(r)}`);
@@ -98,6 +115,14 @@ if (restraintFailures.length > 0) {
   console.error(`Restraint check failed — ${restraintFailures.length} of ${restraint.length}:\n`);
   for (const r of restraintFailures) console.error(`  ${r.level.padEnd(9)} ${r.rule}: ${r.detail}`);
   console.error('\nA Level can clear every minimum and still be too loud. Adjust it in src/theme/levels.ts.');
+  process.exit(1);
+}
+
+if (readerFailures.length > 0 || readerColorFailures.length > 0) {
+  console.error('Reader settings check failed:\n');
+  for (const r of readerFailures) console.error(`  ${r.level.padEnd(9)} ${r.setting}: ${fmt(r)}`);
+  for (const r of readerColorFailures) console.error(`  ${r.level.padEnd(9)} ${r.set} ${r.what}: ${r.detail}`);
+  console.error('\nEach set is READER_COLORS in src/theme/levels.ts; contrast is applyHighContrast in src/theme/preferences.ts.');
   process.exit(1);
 }
 

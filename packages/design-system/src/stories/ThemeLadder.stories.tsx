@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import React from 'react';
 import { ThemeProvider } from '../components/ThemeProvider';
 import { Button } from '../components/Button';
@@ -53,7 +53,7 @@ function LevelPanel({ level }: { level: ThemeLevel }) {
 
       <div className="flex gap-2 flex-wrap">
         <Badge>v1.1.0</Badge>
-        <Button size="sm" bracketed>
+        <Button size="sm">
           Action
         </Button>
       </div>

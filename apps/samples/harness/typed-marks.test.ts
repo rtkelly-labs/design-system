@@ -19,8 +19,8 @@ const ROOT = path.join(import.meta.dirname, '../src/apps');
 
 /** Marks that stay, by file. Remove an entry when its marks go. */
 const ALLOWED: Record<string, readonly string[]> = {
-  // The previous, next and continues-over controls wait for icons (#561). `[WK]` is a calendar's key.
-  'calendar/app.tsx': ['<', '>', '[', ']'],
+  // `[WK]` is a calendar's key.
+  'calendar/app.tsx': ['[', ']'],
 };
 
 /** Attributes and properties that hold code, an address or a key, not words. */

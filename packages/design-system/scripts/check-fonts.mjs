@@ -48,7 +48,7 @@ const imported = [
   ),
 ].map((m) => m[1]);
 
-/** `@fontsource/ibm-plex-mono/400.css` -> `@fontsource/ibm-plex-mono` */
+/** `@fontsource/jetbrains-mono/400.css` -> `@fontsource/jetbrains-mono` */
 const packageOf = (spec) => spec.split('/').slice(0, 2).join('/');
 
 /** Families a package declares, read from every `@font-face` in its CSS. */
