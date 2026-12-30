@@ -8,6 +8,7 @@ import { cn, recipe } from '../lib/recipe';
 
 /** Width used before (or without) a measurement: jsdom, a server render. */
 const FALLBACK_WIDTH = 640;
+/** The least there is around the plot. Long numbers on an axis take more at its sides. */
 const MARGIN = { top: 26, right: 20, bottom: 42, left: 52 };
 const POINT = 8;
 /** How near the pointer has to be to a point, in pixels. */
@@ -61,7 +62,25 @@ export interface ScatterChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   title?: string;
 }
 
-const format = (value: number) => value.toLocaleString('en');
+/** A value under one keeps three digits that say something, or a small one would read as 0. */
+const format = (value: number) => value.toLocaleString('en', Math.abs(value) < 1 ? { maximumSignificantDigits: 3 } : undefined);
+
+/** About how wide the widest of some labels is. */
+const widest = (labels: readonly string[]) => Math.max(0, ...labels.map((label) => label.length)) * CHAR;
+
+/** A point's square, larger for one that stands out. */
+const square = (cx: number, cy: number, large: boolean) => {
+  const size = large ? POINT + 3 : POINT;
+  return { x: cx - size / 2, y: cy - size / 2, width: size, height: size };
+};
+
+/** From zero to the values, or past zero to the ones on its other side. */
+const extent = (values: readonly number[]): [number, number] => {
+  let low = 0;
+  let high = 0;
+  for (const value of values) { if (value < low) low = value; if (value > high) high = value; }
+  return [low, high === low ? low + 1 : high];
+};
 
 /**
  * Things measured two ways, one on each axis, to find the ones that are high on both.
@@ -113,29 +132,66 @@ export const ScatterChart = forwardRef<HTMLDivElement, ScatterChartProps>(functi
   const [activeId, setActiveId] = useState<string | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
+  // The keyboard goes on from the selected point, whoever selected it.
+  const [followed, setFollowed] = useState(selectedId);
+  if (selectedId !== followed) {
+    setFollowed(selectedId);
+    if (selectedId !== null) setActiveId(selectedId);
+  }
 
   // The order the keyboard goes in.
   const points = useMemo(
     () => given.filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y)).sort((a, b) => a.x - b.x || a.y - b.y),
     [given],
   );
-  const innerWidth = Math.max(10, width - MARGIN.left - MARGIN.right);
+  const domains = useMemo(() => ({ x: extent(points.map((point) => point.x)), y: extent(points.map((point) => point.y)) }), [points]);
   const innerHeight = Math.max(10, height - MARGIN.top - MARGIN.bottom);
-  // The scales end on a tick, so a line or a number is always at the far end.
-  const xCount = Math.max(2, Math.floor(innerWidth / 70));
-  const yCount = Math.max(2, Math.floor(innerHeight / 50));
-  const { x, y } = useMemo(() => {
-    const scale = (values: readonly number[], range: [number, number], ticks: number) => {
-      let low = 0;
-      let high = 0;
-      for (const value of values) { if (value < low) low = value; if (value > high) high = value; }
-      return scaleLinear<number>({ domain: [low, high === low ? low + 1 : high], range, nice: ticks });
+  const { x, y, xTicks, yTicks, left, innerWidth } = useMemo(() => {
+    // The scales end on a tick, so a line or a number is always at the far end.
+    const axis = (domain: [number, number], count: number, write: (value: number) => string) => {
+      const scale = scaleLinear<number>({ domain, nice: count });
+      const ticks = scale.ticks(count).map((value) => ({ value, label: write(value) }));
+      return { scale, ticks, widest: widest(ticks.map((tick) => tick.label)) };
     };
-    return {
-      x: scale(points.map((point) => point.x), [0, innerWidth], xCount),
-      y: scale(points.map((point) => point.y), [innerHeight, 0], yCount),
-    };
-  }, [points, innerWidth, innerHeight, xCount, yCount]);
+    const up = axis(domains.y, Math.max(2, Math.floor(innerHeight / 50)), formatY);
+    const leftSide = Math.max(MARGIN.left, up.widest + 12);
+    // As many numbers across as there is room to write.
+    const room = (label: number) => Math.max(10, width - leftSide - Math.max(MARGIN.right, label / 2));
+    let count = Math.max(2, Math.floor(room(0) / 70));
+    let across = axis(domains.x, count, formatX);
+    while (count > 1 && across.ticks.length > 1 && (across.widest + CHAR) * (across.ticks.length - 1) > room(across.widest)) {
+      count -= 1;
+      across = axis(domains.x, count, formatX);
+    }
+    const inner = room(across.widest);
+    return { x: across.scale.range([0, inner]), y: up.scale.range([innerHeight, 0]), xTicks: across.ticks, yTicks: up.ticks, left: leftSide, innerWidth: inner };
+  }, [domains, width, innerHeight, formatX, formatY]);
+
+  const describe = (point: ScatterPoint) => `${point.label ?? point.id}. ${xLabel}: ${formatX(point.x)}. ${yLabel}: ${formatY(point.y)}`;
+  const selected = points.find((point) => point.id === selectedId);
+  // Kept while the pointer moves, because there can be thousands. The one it is at is drawn over them.
+  const marks = useMemo(
+    () => points
+      .map((point, index) => ({ point, index }))
+      // Painted last, so nothing covers the one that matters.
+      .sort((a, b) => Number(a.point === selected) - Number(b.point === selected))
+      .map(({ point, index }) => (
+        <rect
+          key={point.id}
+          id={`${id}-p${index}`}
+          role="gridcell"
+          aria-label={describe(point)}
+          aria-selected={point === selected}
+          data-id={point.id}
+          {...square(x(point.x), y(point.y), point === selected)}
+          // Seen through, so that several in one place are darker than one.
+          fillOpacity={point === selected ? 1 : 0.55}
+          className={point === selected ? 'fill-accent-primary' : 'fill-content-secondary'}
+        />
+      )),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `describe` is made from the last four
+    [points, selected, x, y, id, xLabel, yLabel, formatX, formatY],
+  );
 
   if (!points.length) {
     return (
@@ -146,16 +202,14 @@ export const ScatterChart = forwardRef<HTMLDivElement, ScatterChartProps>(functi
   }
 
   const indexOf = (pointId: string | null) => points.findIndex((point) => point.id === pointId);
-  const selected = points[indexOf(selectedId)];
   const active = points[indexOf(activeId)] ?? selected ?? points[points.length - 1]!;
   const shown = points[indexOf(hoverId)] ?? (focused ? active : selected);
-  const describe = (point: ScatterPoint) => `${point.label ?? point.id}. ${xLabel}: ${formatX(point.x)}. ${yLabel}: ${formatY(point.y)}`;
   const many = `${format(points.length)} ${points.length === 1 ? noun[0] : noun[1]}`;
 
   const nearest = (event: MouseEvent<SVGSVGElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     const ratio = box.width > 0 ? width / box.width : 1;
-    const px = (event.clientX - box.left) * ratio - MARGIN.left;
+    const px = (event.clientX - box.left) * ratio - left;
     const py = (event.clientY - box.top) * ratio - MARGIN.top;
     let best: ScatterPoint | undefined;
     let least = REACH;
@@ -178,6 +232,8 @@ export const ScatterChart = forwardRef<HTMLDivElement, ScatterChartProps>(functi
       case ' ': setSelectedId(active.id); break;
       case 'Escape':
         if (!selected) return;
+        // The keyboard stays where it is.
+        setActiveId(active.id);
         setSelectedId(null);
         break;
       default: return;
@@ -186,10 +242,6 @@ export const ScatterChart = forwardRef<HTMLDivElement, ScatterChartProps>(functi
   };
 
   const labelled = points.filter((point) => point === selected || named.includes(point.id));
-  // Painted last, so nothing covers the ones that matter.
-  const painted = [...points].sort((a, b) => Number(a === selected) - Number(b === selected));
-  const xTicks = x.ticks(xCount);
-  const yTicks = y.ticks(yCount);
 
   return (
     <div ref={ref} data-slot="scatter-chart" {...props} className={styles.root({ className })}>
@@ -217,50 +269,37 @@ export const ScatterChart = forwardRef<HTMLDivElement, ScatterChartProps>(functi
             setSelectedId(point.id);
           }}
         >
-          <g aria-hidden="true" transform={`translate(${MARGIN.left},${MARGIN.top})`}>
-            <text x={-MARGIN.left} y={-14} className="fill-content-secondary">{yLabel}</text>
+          <g aria-hidden="true" transform={`translate(${left},${MARGIN.top})`}>
+            <text x={-left} y={-14} className="fill-content-secondary">{yLabel}</text>
             <text x={innerWidth} y={innerHeight + 36} textAnchor="end" className="fill-content-secondary">{xLabel}</text>
             {yTicks.map((tick) => (
-              <g key={tick}>
-                <line x1={0} x2={innerWidth} y1={y(tick)} y2={y(tick)} className="stroke-edge-subtle" />
-                <text x={-8} y={y(tick)} textAnchor="end" dominantBaseline="central" className="fill-content-muted">{formatY(tick)}</text>
+              <g key={tick.value}>
+                <line x1={0} x2={innerWidth} y1={y(tick.value)} y2={y(tick.value)} className="stroke-edge-subtle" />
+                <text x={-8} y={y(tick.value)} textAnchor="end" dominantBaseline="central" className="fill-content-muted">{tick.label}</text>
               </g>
             ))}
             {xTicks.map((tick) => (
-              <g key={tick} transform={`translate(${x(tick)},${innerHeight})`}>
+              <g key={tick.value} transform={`translate(${x(tick.value)},${innerHeight})`}>
                 <line y2={4} className="stroke-edge-default" />
-                <text y={18} textAnchor="middle" className="fill-content-muted">{formatX(tick)}</text>
+                <text y={18} textAnchor="middle" className="fill-content-muted">{tick.label}</text>
               </g>
             ))}
             <path d={`M0 0V${innerHeight}H${innerWidth}`} fill="none" className="stroke-edge-default" />
           </g>
-          <g role="row" transform={`translate(${MARGIN.left},${MARGIN.top})`}>
-            {painted.map((point) => {
-              const isSelected = point === selected;
-              const lit = point === shown;
-              const size = isSelected || lit ? POINT + 3 : POINT;
-              return (
-                <rect
-                  key={point.id}
-                  id={`${id}-p${points.indexOf(point)}`}
-                  role="gridcell"
-                  aria-label={describe(point)}
-                  aria-selected={isSelected}
-                  data-id={point.id}
-                  data-active={lit || undefined}
-                  x={x(point.x) - size / 2}
-                  y={y(point.y) - size / 2}
-                  width={size}
-                  height={size}
-                  // Seen through, so that several in one place are darker than one.
-                  fillOpacity={isSelected || lit ? 1 : 0.55}
-                  strokeWidth={lit ? 1.5 : 0}
-                  className={cn(isSelected ? 'fill-accent-primary' : 'fill-content-secondary', lit && 'stroke-content-primary')}
-                />
-              );
-            })}
+          <g role="row" transform={`translate(${left},${MARGIN.top})`}>
+            {marks}
           </g>
-          <g aria-hidden="true" data-part="names" transform={`translate(${MARGIN.left},${MARGIN.top})`}>
+          {shown ? (
+            <rect
+              aria-hidden="true"
+              data-part="active"
+              transform={`translate(${left},${MARGIN.top})`}
+              {...square(x(shown.x), y(shown.y), true)}
+              strokeWidth={1.5}
+              className={cn('stroke-content-primary', shown === selected ? 'fill-accent-primary' : 'fill-content-secondary')}
+            />
+          ) : null}
+          <g aria-hidden="true" data-part="names" transform={`translate(${left},${MARGIN.top})`}>
             {labelled.map((point) => {
               const text = point.label ?? point.id;
               // To the left of a point that has no room for its name on the right.
