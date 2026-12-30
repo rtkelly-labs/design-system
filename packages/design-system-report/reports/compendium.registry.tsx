@@ -149,6 +149,7 @@ import * as SymbolCardStories from '../../design-system/src/stories/SymbolCard.s
 import * as SymbolPopoverStories from '../../design-system/src/stories/SymbolPopover.stories';
 import * as DependencyNeighboursStories from '../../design-system/src/stories/DependencyNeighbours.stories';
 import * as FileStripsStories from '../../design-system/src/stories/FileStrips.stories';
+import * as DependencyLayersStories from '../../design-system/src/stories/DependencyLayers.stories';
 import * as TreeViewStories from '../../design-system/src/stories/TreeView.stories';
 import {
   Table,
@@ -177,7 +178,7 @@ import { Glyph } from '../../design-system/src/components/Glyph';
 import { SiteLink } from '../../design-system/src/components/LinkProvider';
 import { DocsLink } from '../../design-system/src/components/docs/DocsLinkProvider';
 
-export const GROUPS = ['Foundations', 'Primitives', 'Content', 'Layout', 'Navigation', 'Forms', 'Feedback', 'Data display', 'Figures', 'Marketing', 'Blog', 'Presentation', 'Icons'] as const;
+export const GROUPS = ['Foundations', 'Primitives', 'Content', 'Layout', 'Navigation', 'Forms', 'Feedback', 'Data display', 'Code', 'Figures', 'Marketing', 'Blog', 'Presentation', 'Icons'] as const;
 export type Group = (typeof GROUPS)[number];
 
 export interface PlateState {
@@ -480,7 +481,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'LogViewer', clips: 'a fixed-height log window: the tail scrolls inside it by design', rungs: ['sketch'], group: 'Data display', height: 81, layout: 'stack', states: fromStories(LogViewerStories, ['Tail']) },
   { component: 'FilterBar', group: 'Data display', height: 43, layout: 'stack', states: fromStories(FilterBarStories, ['Default']) },
   { component: 'ServiceMap', rungs: ['sketch'], group: 'Data display', height: 59, layout: 'stack', states: fromStories(ServiceMapStories, ['Checkout']) },
-  { component: 'DependencyCircle', rungs: ['sketch'], group: 'Data display', height: 152, layout: 'stack', states: fromStories(DependencyCircleStories, ['Selected']) },
+  { component: 'DependencyCircle', rungs: ['sketch'], group: 'Code', height: 152, layout: 'stack', states: fromStories(DependencyCircleStories, ['Selected']) },
   { component: 'AlertList', rungs: ['sketch'], group: 'Data display', height: 94, layout: 'stack', states: fromStories(AlertListStories, ['Mixed']) },
   { component: 'IncidentTimeline', rungs: ['sketch'], group: 'Data display', height: 163, layout: 'stack', states: fromStories(IncidentTimelineStories, ['Resolved']) },
   { component: 'IdChip', group: 'Data display', height: 75, layout: 'stack', states: fromStories(IdChipStories, ['InTable']) },
@@ -529,13 +530,14 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'ChangeCount', group: 'Data display', height: 47, layout: 'side', states: fromStories(ChangeCountStories, ['Default', 'WithBar']) },
   { component: 'ChangeBar', group: 'Data display', height: 26, layout: 'side', states: fromStories(ChangeBarStories, ['SharedScale']) },
   { component: 'ChangeIndex', group: 'Data display', height: 149, layout: 'stack', states: fromStories(ChangeIndexStories, ['Default']) },
-  { component: 'CodeView', group: 'Data display', height: 104, layout: 'stack', states: fromStories(CodeViewStories, ['Finding']) },
-  { component: 'ReferenceList', rungs: ['sketch'], group: 'Data display', height: 92, layout: 'stack', states: fromStories(ReferenceListStories, ['Uses']) },
-  { component: 'DependencyLink', rungs: ['sketch'], group: 'Data display', height: 66, layout: 'stack', states: fromStories(DependencyLinkStories, ['OneWay']) },
-  { component: 'SymbolCard', rungs: ['sketch'], group: 'Data display', height: 50, layout: 'stack', states: fromStories(SymbolCardStories, ['Class']) },
-  { component: 'SymbolPopover', rungs: ['sketch'], group: 'Data display', height: 74, layout: 'stack', states: fromStories(SymbolPopoverStories, ['InText']) },
-  { component: 'DependencyNeighbours', rungs: ['sketch'], group: 'Data display', height: 110, layout: 'stack', states: fromStories(DependencyNeighboursStories, ['File']) },
-  { component: 'FileStrips', rungs: ['sketch'], group: 'Data display', height: 62, layout: 'stack', states: fromStories(FileStripsStories, ['Uses']) },
+  { component: 'CodeView', group: 'Code', height: 104, layout: 'stack', states: fromStories(CodeViewStories, ['Finding']) },
+  { component: 'ReferenceList', rungs: ['sketch'], group: 'Code', height: 92, layout: 'stack', states: fromStories(ReferenceListStories, ['Uses']) },
+  { component: 'DependencyLink', rungs: ['sketch'], group: 'Code', height: 66, layout: 'stack', states: fromStories(DependencyLinkStories, ['OneWay']) },
+  { component: 'SymbolCard', rungs: ['sketch'], group: 'Code', height: 50, layout: 'stack', states: fromStories(SymbolCardStories, ['Class']) },
+  { component: 'SymbolPopover', rungs: ['sketch'], group: 'Code', height: 74, layout: 'stack', states: fromStories(SymbolPopoverStories, ['InText']) },
+  { component: 'DependencyNeighbours', rungs: ['sketch'], group: 'Code', height: 110, layout: 'stack', states: fromStories(DependencyNeighboursStories, ['File']) },
+  { component: 'FileStrips', rungs: ['sketch'], group: 'Code', height: 62, layout: 'stack', states: fromStories(FileStripsStories, ['Uses']) },
+  { component: 'DependencyLayers', rungs: ['sketch'], group: 'Code', height: 66, layout: 'stack', states: fromStories(DependencyLayersStories, ['Broken']) },
   { component: 'DiffView', group: 'Data display', height: 173, layout: 'stack', states: fromStories(DiffViewStories, ['Default']) },
   { component: 'KeyedDiff', group: 'Data display', height: 119, layout: 'stack', states: fromStories(KeyedDiffStories, ['Default']) },
 
