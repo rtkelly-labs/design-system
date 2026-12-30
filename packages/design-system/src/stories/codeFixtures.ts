@@ -129,5 +129,17 @@ export const leafColumn: CodeSymbol = {
   path: LEAF_COLUMNS_PATH,
   line: 24,
   href: `${sourceUrl(LEAF_COLUMNS_PATH)}#L24`,
-  uses: { count: 91, files: 8 },
+  uses: { count: 98, files: 8 },
 };
+
+/** Every line that uses `LeafColumn`, and how long each file is. A line that uses it twice is there twice. */
+export const leafColumnPlaces: { path: string; lines: number; at: number[] }[] = [
+  { path: 'Emitter/Compound/CompoundMapping.cs', lines: 872, at: [63, 76, 103, 141, 207, 260, 285, 359, 359, 364, 385, 385, 385, 388, 388, 402, 402, 419, 420, 439, 439, 441, 463, 463, 473, 526, 527, 541, 547, 576, 584, 690, 700, 720, 727, 742, 754, 794, 815] },
+  { path: 'Emitter/CodeEmitter.cs', lines: 2397, at: [406, 446, 555, 562, 584, 689, 720, 953, 954, 1206, 1246, 1351, 1384, 1575, 1607, 1871, 1914, 1984, 2016, 2078, 2149] },
+  { path: 'Emitter/Columnar/BatchReadComponent.cs', lines: 579, at: [40, 43, 46, 54, 88, 126, 127, 172, 185, 217, 399, 486, 525, 532] },
+  { path: 'Emitter/RowGroupPruningComponent.cs', lines: 423, at: [48, 50, 52, 101, 257, 281, 292, 324, 349, 374, 387, 410] },
+  { path: 'Emitter/Compound/CompoundBuffers.cs', lines: 289, at: [38, 102, 134, 155, 199, 248] },
+  { path: 'Emitter/ColumnHelpersComponent.cs', lines: 503, at: [55, 59, 62, 82] },
+  { path: 'Emitter/Compound/CompoundSchema.cs', lines: 85, at: [78] },
+  { path: 'Emitter/ReadBudget.cs', lines: 44, at: [23] },
+];
