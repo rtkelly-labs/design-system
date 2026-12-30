@@ -1137,11 +1137,15 @@ describe('ShellPanel', () => {
       expect(onNavigate.mock.calls).toEqual([['jobs'], ['jobs']]);
     });
 
-    it('leaves a click that opens another tab to the link', () => {
+    it('leaves a link that opens another tab, an email or a call to the browser', () => {
       const onNavigate = vi.fn();
-      renderShell({ onNavigate, defaultOpen: true, groups: [...GROUPS, { label: 'Out', items: [{ id: 'handbook', label: 'Handbook', href: 'https://example.com/handbook' }] }] });
+      renderShell({ onNavigate, defaultOpen: true, groups: [...GROUPS, { label: 'Out', items: [
+        { id: 'handbook', label: 'Handbook', href: 'https://example.com/handbook' },
+        { id: 'help', label: 'Help', href: 'mailto:help@example.com' },
+        { id: 'desk', label: 'Front desk', href: 'tel:+441632960000' },
+      ] }] });
       expect(fireEvent.click(entry('Jobs')!, { ctrlKey: true })).toBe(true);
-      expect(fireEvent.click(entry('Handbook')!)).toBe(true);
+      for (const out of ['Handbook', 'Help', 'Front desk']) expect(fireEvent.click(entry(out)!)).toBe(true);
       expect(onNavigate).not.toHaveBeenCalled();
     });
   });

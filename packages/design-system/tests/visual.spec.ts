@@ -408,6 +408,8 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-code-dependencyneighbours--one-side', snapshot: 'dependencyneighbours-one-side.png' },
   { id: 'components-code-filestrips--uses', snapshot: 'filestrips-uses.png' },
   { id: 'components-code-filestrips--findings', snapshot: 'filestrips-findings.png' },
+  { id: 'components-code-dependencylayers--broken', snapshot: 'dependencylayers-broken.png' },
+  { id: 'components-code-dependencylayers--next-layer-only', snapshot: 'dependencylayers-next-layer-only.png' },
   { id: 'components-data-alertlist--mixed', snapshot: 'alertlist-mixed.png' },
   { id: 'components-data-incidenttimeline--resolved', snapshot: 'incidenttimeline-resolved.png' },
   { id: 'components-feedback-freshnessindicator--fresh', snapshot: 'freshnessindicator-fresh.png' },
@@ -931,6 +933,16 @@ test.describe('Application shapes', () => {
 });
 
 /** Read from the rendered page: jsdom has no stylesheet, so a unit test could only match class names. */
+test('FreshnessIndicator stays on its line when it goes stale', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-feedback-freshnessindicator--going-stale-in-a-narrow-pane';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const heights = await page.getByTestId('row').evaluateAll((rows) => rows.map((row) => Math.round(row.getBoundingClientRect().height)));
+  expect(heights).toHaveLength(2);
+  expect(heights[1]).toBe(heights[0]);
+});
+
 test.describe('Dividers', () => {
   for (const [level, style] of [['slate', 'solid'], ['sketch', 'dashed']] as const) {
     test(`a divider is a hairline, ${style} on ${level}`, { tag: '@chromium-only' }, async ({ page }) => {
@@ -1263,6 +1275,21 @@ test.describe('Tab strips', () => {
       expect(found).toMatchObject({ scrolls: true, overflow: 'auto' });
     });
   }
+});
+
+test('A Stack keeps wide content inside a narrow pane', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'foundations-stack--wide-content-in-a-narrow-pane';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const past = await page.getByTestId('pane').evaluate((pane) => {
+    const edge = pane.getBoundingClientRect().right;
+    return ['table-container', 'empty-state', 'tabs'].map((slot) => {
+      const item = pane.querySelector(`[data-slot="${slot}"]`);
+      return item ? Math.max(0, Math.round(item.getBoundingClientRect().right - edge)) : `no ${slot}`;
+    });
+  });
+  expect(past).toEqual([0, 0, 0]);
 });
 
 test.describe('Page shells', () => {
