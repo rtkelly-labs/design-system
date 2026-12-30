@@ -4,7 +4,6 @@ import { useTraceClock } from './useTraceClock';
 
 describe('useTraceClock', () => {
   beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
 
   it('ticks while running and holds its last value once stopped', () => {
     let time = 1000;

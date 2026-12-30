@@ -18,8 +18,8 @@ metadata:
 
 These come before the rules below. (Added here; the rest is Vercel's, see `../README.md`.)
 
-- `packages/design-system` supports React 18 and 19, so keep `forwardRef` and `useContext` there and skip
-  `react19-no-forwardref`. `pnpm check:component-contract` counts the components without one.
+- `packages/design-system` supports React 19 only, but keep `forwardRef` there and skip `react19-no-forwardref`:
+  `pnpm check:component-contract` looks for it, so moving off it is one change for the whole package.
 - Do not turn an existing component's props into a compound component in passing. That is an API change: it needs its
   own pull request and a line in the changelog.
 

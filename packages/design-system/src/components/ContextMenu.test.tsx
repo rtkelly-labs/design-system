@@ -23,6 +23,7 @@ function longPress(element: Element) {
     fireEvent.touchStart(element, { touches: [{ clientX: 40, clientY: 30 }] });
     act(() => { vi.advanceTimersByTime(1000); });
   } finally {
+    act(() => { vi.runOnlyPendingTimers(); });
     vi.useRealTimers();
   }
 }

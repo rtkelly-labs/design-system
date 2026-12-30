@@ -72,7 +72,6 @@ describe('TraceViewer', () => {
   });
 
   describe('replay', () => {
-    afterEach(() => vi.useRealTimers());
     const rows = () => screen.queryAllByRole('treeitem').map((row) => row.getAttribute('data-span-id'));
 
     it('shows the whole trace until played, then draws spans as they start', () => {
