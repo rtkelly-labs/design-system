@@ -625,8 +625,6 @@ screen starts in the work: no hero, no welcome, and no sentence describing itsel
   closer.
 - **Columns fit what they are in, not the window.** Allow about 18rem to each and ask the container:
   `@container` on the parent, `@xl:grid-cols-2` on the grid. A window's breakpoint says nothing about a pane.
-- **A figure is given its width.** `StatCard` and `MetadataGrid` draw themselves for the room they have. They
-  go in a grid or a column, never on a line of controls, where nothing says how wide to be.
 - **Evidence gets the width.** Tables and diffs span their container, with tabular figures. Figures go in
   a `StatCard` or a dense grid, not a hero.
 
