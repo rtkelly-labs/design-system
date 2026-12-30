@@ -11,6 +11,20 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**`AppsIcon`, `ClipboardIcon` and `DesktopIcon` are new.** Nothing to do.
+
+**`ColorField` is new.** A colour to type, to choose in the browser's picker, or to pick off the screen where the browser can. `toHex` says whether what was typed is a colour, and `nearestColors(value, LEVELS.sketch.accent)` finds the tokens that look most like one. `PipetteIcon` is new too. Nothing to do.
+
+**`FileDrop` and `StagedFiles` are new.** `FileDrop` is a field to choose files in or drop them on; it holds a drop to `accept` and `maxBytes` and names what it did not take. `StagedFiles` lists what was given while it waits, is sent or fails. `useFileDrop` makes anything else, such as a whole page, somewhere to drop files. Neither sends anything. `UploadIcon` is new too. Nothing to do.
+
+**`ContextMenu` is new.** A `Menu` for the thing under the pointer, on a right click, a long press or the keyboard's menu key: `<ContextMenu label="Actions for billing" trigger={<TableRow>…</TableRow>}>` with `MenuItem`s inside. Keep each action somewhere visible as well. A field inside keeps the browser's menu, and so does an area with `disabled`. `TableRow` now takes a ref, which React 18 needs for this. Nothing to do.
+
+**`SegmentedControl` takes its size from its row.** It was 36px high everywhere, so it stood level with no button or field. In an `Inline`, a `Toolbar` or anything with `data-control-size` it is now that step, and `md` (40px, 16px text) in none. Put it in `<Inline controlSize="sm">` for about the size it was. On a touch screen each choice is still at least 44px high, so there it can be taller than its row.
+
+**Segmented `Tabs` scroll when they do not fit.** The strip scrolls, as the other three variants did, and no longer widens the page on a phone. Nothing to do.
+
+**`IndexShell` cannot be scrolled out of place.** Its footer waits below its edge, and a page that scrolled something into view, or a page in a frame that did, could move the whole shell up by the footer's height. It now clips. Nothing to do.
+
 **Readers have accessibility settings.** Colours (Red-green, Blue-yellow, No colour), contrast and motion. High contrast makes every surface pure white or black. Wrap the application in `<A11yProvider>` inside `ThemeProvider`, and add `getA11yInitScript()` to the script in the head. `IndexShell` and `DocsHeader` then show the settings; in a header of your own, place `<A11yMenu />`. Where a page has both, pass `accessibility={false}` to `IndexShell`. A state you show only by changing a surface needs a `high-contrast:` outline, unless it is a `hover:bg-surface-*` or `aria-*:bg-surface-*` utility, which gets one. `motion-reduce:` now follows the setting too. A script that reads `prefers-reduced-motion` itself does not. The standard code colours change with it, to violet, green, orange, blue and pink. See ADR 0018.
 
 **`ThemeProvider` stores a level only when the reader picks it.** It also stored the one it took from the OS or the page, so a site stopped following the OS after the first visit. Nothing to do. A level that is already stored still counts as a choice.
@@ -45,6 +59,7 @@ in [`docs/adr/`](./docs/adr/).
 **Capitals are signposts** ([`DESIGN.md` §1](../../DESIGN.md)): the page title, a status, and a group label on a page you work in. Everything else is as you typed it. What to do:
 - A page you work in says so: `data-type-set="dense"` on it, or on `<body>` so that menus and dialogs have it too. `AppShell` sets it for you. Without it, the group labels of `Fieldset`, `FilterBar`, `AlertList`, `ServiceMap` and menus are as typed.
 - `Badge` draws its label in capitals when `accent` is an intent. For a state in another accent add `status`; for something that is not a state, such as a version, use an emphasis accent or `status={false}`. Type the label normally: `Failed`, not `FAILED`.
+- `Card` draws its `badge` as a `Badge`, where it had a look of its own: info and success are framed and not filled, and warning is yellow on paper. For a label that is not a state, pass one: `badge={<Badge status={false}>v2</Badge>}`.
 - `Tag`, `MetadataGrid`'s tags, `Tabs` captions, `SiteHeader`'s brand, `TLDR`, `Avatar`'s initials, table heads and captions are no longer changed to capitals.
 - `SeverityBadge`, `StatusMark`, `DeltaValue`, `TelemetryGauge` and `NoteBlock` hold their words in sentence case and draw the capitals. A test that looks for `WARN` looks for `Warn`.
 
@@ -101,6 +116,14 @@ in [`docs/adr/`](./docs/adr/).
 
 **`DataTable` keeps your place when `pageSize` changes.** It turns to the page that holds the first row on screen, not to page one. Nothing to do.
 
+**`AsciiGauge` is `Gauge`.** No component is named for being drawn in characters. Rename the import, and `AsciiGaugeProps` and `AsciiGaugeVariant` with it. CSS or tests that select `[data-slot^="ascii-gauge"]` select `gauge`, and the slots inside figures are `figure-*`, not `ascii-frame-*`. The `ascii` option is gone too, from `variant` on `Gauge`, `gaugeVariant` on `TelemetryGauge`, and `glyphs` on `UptimeStrip` and `ActivityGrid`: use another, or pass `glyphs` your own list of characters.
+
+**`Card`'s `asciiArt` is `art`.** Rename the prop.
+
+**A divider is a line, not characters.** `Divider` and `---` in `Prose` are one hairline, dashed on `sketch`. What to do:
+- Remove `variant` and `pattern` from `Divider`. `DIVIDER_PATTERNS`, `DIVIDER_MARKS` and `DividerVariant` are gone.
+- `AsciiDivider` is gone, from MDX too. Write `<Divider />`, and `DividerProps` for `AsciiDividerProps`.
+
 **The focus ring's colour is a setting.** Set `--ds-focus-color` on an element or a container; unset, it is `accent.primary` as before. `ErrorSummary` uses it: a focused summary has one red edge, not a blue ring round a red border. Nothing to do.
 
 **Code has its own colours.** `syntax` (`keyword`, `string`, `constant`, `function`, `type`, `comment`, `punctuation`) and `codeGround` are new: `--ds-syntax-*`, `--ds-code-ground`, `text-syntax-*` and `bg-code-ground`. Point your highlighter's theme at them instead of at `accent` and `intent`. `CodeBlock` draws on `codeGround`, which is recessed on `slate` and white on `sketch`. A `LevelDefinition` of your own needs `syntax`, `syntaxHue` and `codeGround`.
@@ -114,7 +137,6 @@ in [`docs/adr/`](./docs/adr/).
 **Interface text is set in Barlow, not in mono.** Buttons, fields, labels, messages, badges, navigation, tables and chart labels move to the text face, with tabular figures where numbers line up. Code, paths, ids, tokens, logs and span names stay in the mono face. If a table cell or a badge of yours holds code, wrap it in `<code>` or give it `font-mono`.
 
 **Components no longer draw terminal marks.** `[ ]`, `>` and `//` are gone from titles, labels, field messages, tooltips and empty states. What to do:
-- `Divider` draws a line (dashed on `sketch`). `variant="terminal"` and `variant="pencil"` draw the characters; `variant="auto"` is removed. `AsciiDivider` follows it.
 - `Slide`'s footer no longer says `BRUTALIST PRESENTATION ENGINE`.
 - A test that finds a dialog, tooltip or field message by `'[ Title ]'` or `'> Message'` finds it by its own text.
 

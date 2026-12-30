@@ -20,3 +20,6 @@ export const ExplicitNodes: Story = { args: { nodes: [{ label: 'platform', child
 
 /** A nested Markdown list draws the same branches, here on sketch. */
 export const SketchTheme: Story = { render: () => <FigureFrame title="Sketch"><TreeDiagram><ul><li>docs<ul><li>index.mdx</li></ul></li></ul></TreeDiagram></FigureFrame>, globals: { level: 'sketch' } };
+
+/** Branches line up at any depth. */
+export const Nested: Story = { render: () => <FigureFrame title="Source"><TreeDiagram nodes={[{ label: 'src', children: [{ label: 'components', children: [{ label: 'docs', children: [{ label: 'Prose.tsx' }] }, { label: 'Card.tsx' }] }, { label: 'theme' }] }]} /></FigureFrame> };
