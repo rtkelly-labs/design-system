@@ -3,8 +3,9 @@
   "private": true,
   "description": "Workspace root. The published packages live under packages/ — see README.md.",
   "type": "module",
+  "packageManager": "pnpm@11.29.1",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.13"
   },
   "scripts": {
     "build": "pnpm --filter @rtkelly-labs/design-system build && pnpm --filter @rtkelly-labs/design-system-report build",
