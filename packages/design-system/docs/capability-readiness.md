@@ -81,8 +81,7 @@ column is as good as its date.
 | Long-form content | `Prose` / `BlogPost` — the author card from a `BlogAuthor` (name, initials, `Avatar`, link, description) or the `authorCard` slot | `ready` | `rig` (`Prose`) | |
 | Documentation | the docs system (`DocsLayout`, `CodeTabs`, …) | `ready` | `docs` | |
 | Marketing | `Hero`, `FeatureGrid` + `Feature`, `PricingGrid` + `PricingTier`, `CTASection` — `SaasLandingPage` is one composition of them | `ready` | no one yet | |
-| Application layout | `AppShell` + `AppSidebar` / `AppSidebarNav` / `AppTopbar` / `AppMain` — sidebar off-canvas in a `Drawer` below desktop width | `ready` | no one yet | |
-| Application layout, navigation hidden | `IndexShell` + `ShellPage` / `ShellPageTitle` / `ShellPanel` — one corner control opens an index of every destination, as a list or as tiles (`menu="launcher"`, with `live` figures on them and one coloured by `highlight`), and `dock` keeps a few pages under the bottom edge for a mouse; at desktop width a page gets a bar only when it passes `context` to keep on screen, and below it always; `SaaS/AdminDashboard` composes two unrelated admins on it; a page adds its own entries, actions and content to the index with a `ShellPanel` ([`DESIGN.md` §10](../../../DESIGN.md)) | `ready` | no one yet | |
+| Application layout | `IndexShell` + `ShellPage` / `ShellPageTitle` / `ShellPanel` — one corner control opens an index of every destination, as a list or as tiles (`menu="launcher"`, with `live` figures on them and one coloured by `highlight`), and `dock` keeps a few pages under the bottom edge for a mouse; at desktop width a page gets a bar only when it passes `context` to keep on screen, and below it always; `SaaS/AdminDashboard` composes two unrelated admins on it; a page adds its own entries, actions and content to the index with a `ShellPanel` ([`DESIGN.md` §10](../../../DESIGN.md)) | `ready` | no one yet | |
 | General site layout | `SiteHeader` (skip link, breakpoint swap to `MobileNav`) / `SiteFooter` | `ready` | no one yet | |
 | Find one of many | `Combobox` — typing narrows the list; holds only one of its options. **Missing:** choosing several, groups, options fetched as you type | `partial` | no one yet | none filed |
 | Pick a day | `DatePicker` — typed in the browser's date field or picked from a calendar; `min`, `max` and days ruled out. **Missing:** a range of days, a time | `partial` | no one yet | none filed |
@@ -149,6 +148,7 @@ use a dash and a colour for is in [ADR 0019](./adr/0019-architecture-drawings.md
 | Read the code behind a link | `DependencyLink` — both directions, with their lines; `DependencyCircle` asks for one with `onLinkSelect` | `ready` | no one yet |  |
 | Say what a name is | `SymbolCard` — beside a drawing or a list; `SymbolPopover` — from the name itself, on a press | `ready` | no one yet |  |
 | Walk from one thing to what it touches | `DependencyNeighbours` — one step each way, readable however large the graph is | `ready` | no one yet |  |
+| See where in many files something is | `FileStrips` — bars on one scale, with marks for places and findings | `ready` | no one yet |  |
 
 ## The proof: account flows
 
@@ -195,7 +195,7 @@ Nothing below blocks 1.0 unless it has a row above. Where the answer is a stand-
 | Disclosure | `Accordion` with one item |
 | Feed | **Not built** |
 | Grid | **Not built.** `DataTable` is a table: its cells cannot be moved between or edited (#347) |
-| Landmarks | `SiteHeader`, `SiteFooter`, `AppShell` |
+| Landmarks | `SiteHeader`, `SiteFooter`, `IndexShell` |
 | Link | `Button` with `href`, `Prose`. **Not built:** a text link outside `Prose` (#300) |
 | Listbox | inside `Select` and `Combobox`. **Not built** open on the page, or for choosing several |
 | Menu and menubar | `Menu`, `ContextMenu`. **Not built:** a menubar |

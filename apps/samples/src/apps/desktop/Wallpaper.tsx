@@ -25,7 +25,7 @@ export function Wallpaper({ name }: { name: WallpaperName }) {
         <div className="absolute inset-y-0 left-1/2 w-0"><Sun className={SIZE} /></div>
       </div>
       <div className="relative flex-1 overflow-hidden">
-        <div className="absolute inset-y-0 left-1/2 w-0"><Floor sun={SIZE} /></div>
+        <div className="absolute inset-y-0 left-1/2 w-0"><Floor sunClassName={SIZE} /></div>
       </div>
     </div>
   );

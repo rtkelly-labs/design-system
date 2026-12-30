@@ -39,6 +39,13 @@ async function navigateShell(page: Page, itemLabel: string): Promise<void> {
   await page.locator('[data-slot="index-shell-nav"]').getByRole('link', { name: itemLabel }).click();
 }
 
+/** Open the same front page with another title. */
+async function tryTitle(page: Page, title: string): Promise<void> {
+  const url = new URL(page.url());
+  url.searchParams.set('title', title);
+  await page.goto(url.href);
+}
+
 /** The desktop's windows are iframes, which the page's own load does not wait for when they are added after it. */
 async function framesReady(page: Page): Promise<void> {
   for (const name of ['Console', 'Inbox', 'Editor']) {
@@ -580,6 +587,96 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         drive: async (page) => {
           await page.getByRole('button', { name: 'Draw another' }).click();
         },
+      },
+    ],
+  },
+  {
+    slug: 'eclipse',
+    paths: [
+      {
+        id: 'default',
+        label: 'The eclipse',
+        description: 'A disc with its light broad on one side and a sliver on the other.',
+        kind: 'default',
+      },
+      {
+        id: 'long-title',
+        label: 'A longer title',
+        description: 'The same picture with three words in it.',
+        kind: 'view',
+        drive: async (page) => tryTitle(page, 'Parquet Source Generator'),
+      },
+    ],
+  },
+  {
+    slug: 'horizon',
+    paths: [
+      {
+        id: 'default',
+        label: 'The ring',
+        description: 'The title inside the ring, on the horizon.',
+        kind: 'default',
+      },
+      {
+        id: 'long-title',
+        label: 'A longer title',
+        description: 'The same picture with three words in it.',
+        kind: 'view',
+        drive: async (page) => tryTitle(page, 'Parquet Source Generator'),
+      },
+    ],
+  },
+  {
+    slug: 'still-water',
+    paths: [
+      {
+        id: 'default',
+        label: 'The reflection',
+        description: 'The title at the edge of the water, and again under it.',
+        kind: 'default',
+      },
+      {
+        id: 'long-title',
+        label: 'A longer title',
+        description: 'The same picture with three words in it.',
+        kind: 'view',
+        drive: async (page) => tryTitle(page, 'Parquet Source Generator'),
+      },
+    ],
+  },
+  {
+    slug: 'moonrise',
+    paths: [
+      {
+        id: 'default',
+        label: 'The ring',
+        description: 'A ring behind the title, whose letters keep clear of it.',
+        kind: 'default',
+      },
+      {
+        id: 'long-title',
+        label: 'A longer title',
+        description: 'The same picture with three words in it.',
+        kind: 'view',
+        drive: async (page) => tryTitle(page, 'Parquet Source Generator'),
+      },
+    ],
+  },
+  {
+    slug: 'lines',
+    paths: [
+      {
+        id: 'default',
+        label: 'The sunset',
+        description: 'A sun, its sky and its water, all in level lines that stop short of the words.',
+        kind: 'default',
+      },
+      {
+        id: 'long-title',
+        label: 'A longer title',
+        description: 'The same picture with three words in it.',
+        kind: 'view',
+        drive: async (page) => tryTitle(page, 'Parquet Source Generator'),
       },
     ],
   },

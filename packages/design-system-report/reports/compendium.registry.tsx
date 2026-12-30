@@ -25,7 +25,6 @@ import * as SparklineStories from '../../design-system/src/stories/Sparkline.sto
 import * as FlowDiagramStories from '../../design-system/src/stories/FlowDiagram.stories';
 import * as TimelineStories from '../../design-system/src/stories/Timeline.stories';
 import * as TabsStories from '../../design-system/src/stories/Tabs.stories';
-import * as AppShellStories from '../../design-system/src/stories/AppShell.stories';
 import * as GeneratedBackgroundStories from '../../design-system/src/stories/GeneratedBackground.stories';
 import * as IndexShellStories from '../../design-system/src/stories/IndexShell.stories';
 import * as AvatarStories from '../../design-system/src/stories/Avatar.stories';
@@ -149,6 +148,7 @@ import * as DependencyLinkStories from '../../design-system/src/stories/Dependen
 import * as SymbolCardStories from '../../design-system/src/stories/SymbolCard.stories';
 import * as SymbolPopoverStories from '../../design-system/src/stories/SymbolPopover.stories';
 import * as DependencyNeighboursStories from '../../design-system/src/stories/DependencyNeighbours.stories';
+import * as FileStripsStories from '../../design-system/src/stories/FileStrips.stories';
 import * as TreeViewStories from '../../design-system/src/stories/TreeView.stories';
 import {
   Table,
@@ -535,6 +535,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'SymbolCard', rungs: ['sketch'], group: 'Data display', height: 50, layout: 'stack', states: fromStories(SymbolCardStories, ['Class']) },
   { component: 'SymbolPopover', rungs: ['sketch'], group: 'Data display', height: 74, layout: 'stack', states: fromStories(SymbolPopoverStories, ['InText']) },
   { component: 'DependencyNeighbours', rungs: ['sketch'], group: 'Data display', height: 110, layout: 'stack', states: fromStories(DependencyNeighboursStories, ['File']) },
+  { component: 'FileStrips', rungs: ['sketch'], group: 'Data display', height: 62, layout: 'stack', states: fromStories(FileStripsStories, ['Uses']) },
   { component: 'DiffView', group: 'Data display', height: 173, layout: 'stack', states: fromStories(DiffViewStories, ['Default']) },
   { component: 'KeyedDiff', group: 'Data display', height: 119, layout: 'stack', states: fromStories(KeyedDiffStories, ['Default']) },
 
@@ -545,7 +546,6 @@ export const PLATES: readonly PlateSpec[] = [
   // DocsLink is a bare anchor too: external only adds target="_blank" and rel, with no icon or class, so it looks the same as internal.
   { component: 'DocsLink', group: 'Navigation', height: 23, layout: 'side', states: [custom('internal', () => <DocsLink href="/guide">Guide</DocsLink>)] },
 
-  { component: 'AppShell', rungs: ['sketch'], group: 'Layout', height: 133, layout: 'stack', states: fromStories(AppShellStories, ['Default']) },
   // A box of its own: the shell is as tall as the window, and on paper there is none.
   { component: 'IndexShell', clips: 'the page scrolls inside the shell by design', rungs: ['sketch'], group: 'Layout', height: 110, layout: 'stack', states: [custom('open', () => <IndexShellPlate open />), custom('page', () => <IndexShellPlate />)] },
 

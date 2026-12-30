@@ -25,6 +25,13 @@ describe('ObservabilityConsole', () => {
     expect(screen.getByText('INC-482 · Checkout payments failing')).toBeTruthy();
   });
 
+  it('opens the view its address names, as a link opened in another tab does', () => {
+    window.location.hash = '#traces';
+    render(<ObservabilityConsole />);
+    expect(screen.getByRole('heading', { level: 1, name: 'Traces' })).toBeTruthy();
+    window.location.hash = '';
+  });
+
   it('filters logs with the filter bar', () => {
     render(<ObservabilityConsole defaultView="logs" />);
     const payments = OBSERVABILITY_LOGS.filter((entry) => entry.service === 'payments').length;
