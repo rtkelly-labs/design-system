@@ -60,37 +60,55 @@ export interface Finding<Id extends string = string> {
   ruleId: Id;
   line: number;
   match: string;
-  /** The trimmed source line, for pointing at the offence. */
+  /** The trimmed source line, or lines when the match runs over several, for pointing at the offence. */
   text: string;
 }
 
 /**
- * Line-by-line rule matching, shared by the ratchet and the report linter.
+ * Rule matching, shared by the ratchet, `ds-lint` and the report linter.
  *
  * Comment lines are skipped, and that is not a loophole being left open: this
  * very file, `AGENTS.md`'s examples and the rules' own `fix` strings all name
  * the forbidden patterns in prose. Without the skip the checker's first finding
- * would be itself.
+ * would be itself. A line that starts with `*` is a comment only inside an open
+ * block comment, because in CSS it is the universal selector.
  *
- * Matching against the *trimmed* line rather than the raw one is safe because no
- * rule can match leading whitespace, and it means the reported `text` is what
- * gets printed under the finding.
+ * Each pattern is matched against the whole source, so one that allows
+ * whitespace after a colon also finds a value written on the next line.
  */
 export function scanRules<Id extends string>(
   source: string,
   rules: readonly { id: Id; pattern: RegExp }[],
 ): Finding<Id>[] {
-  const findings: Finding<Id>[] = [];
-  source.split('\n').forEach((line, index) => {
-    const text = line.trim();
-    if (text.startsWith('*') || text.startsWith('//') || text.startsWith('/*')) return;
-    for (const rule of rules) {
-      for (const match of text.match(rule.pattern) ?? []) {
-        findings.push({ ruleId: rule.id, line: index + 1, match, text });
-      }
-    }
+  const lines = source.split('\n');
+  const starts: number[] = [];
+  let offset = 0;
+  let open = false;
+  const code = lines
+    .map((line) => {
+      starts.push(offset);
+      offset += line.length + 1;
+      const text = line.trim();
+      const comment = text.startsWith('//') || text.startsWith('/*') || (open && text.startsWith('*'));
+      const opens = line.lastIndexOf('/*');
+      const closes = line.lastIndexOf('*/');
+      if (opens >= 0 || closes >= 0) open = opens > closes;
+      return comment ? ' '.repeat(line.length) : line;
+    })
+    .join('\n');
+
+  const found = rules.flatMap((rule) =>
+    [...code.matchAll(rule.pattern)].map((match) => ({ rule, at: match.index, match: match[0] })),
+  );
+  found.sort((a, b) => a.at - b.at);
+
+  let first = 0;
+  return found.map(({ rule, at, match }) => {
+    while (first + 1 < starts.length && starts[first + 1] <= at) first++;
+    const last = first + match.split('\n').length;
+    const text = lines.slice(first, last).join('\n').trim();
+    return { ruleId: rule.id, line: first + 1, match: match.replace(/\s*\n\s*/g, ' '), text };
   });
-  return findings;
 }
 
 /** Every colour-instead-of-role violation in one file's source. */

@@ -37,31 +37,33 @@ export const TYPE_RULES: readonly TypeRule[] = [
   {
     id: 'arbitraryType',
     label: 'Arbitrary type sizes and weights',
-    pattern: /\b(?:text-\[(?:\d|\.\d|length:|calc|clamp|min\(|max\()[^\]]*\]|font-\[\d[^\]]*\]|leading-\[[^\]]+\])/g,
+    pattern: /\b(?!(?:text|leading)-\[(?:length:)?var\(--ds-[\w-]+\)\])(?:text-\[(?:\d|\.\d|length:|calc|clamp|min\(|max\()[^\]]*\]|font-\[\d[^\]]*\]|leading-\[[^\]]+\])/g,
     fix: 'Use a role, such as type-label. If none fits, that is a design-system change, not a local value.',
   },
   {
     id: 'cssSize',
     label: 'font-size written as a value',
-    pattern: /\bfont-size:(?!\s*(?:var\(--ds-|inherit\b|0\s*(?:!important\s*)?(?:[;}]|$)))\s*[^;}]+/g,
+    pattern: /\bfont-size\s*:(?!\s*(?:var\(--ds-|inherit\b|0(?:px|r?em|%)?\s*(?:!important\s*)?(?:[;}]|$)))\s*[^;}\s][^;}\n]*/gm,
     fix: 'Put a role on the element, such as type-label. In a stylesheet, use font-size: var(--ds-type-body) with line-height: var(--ds-leading-body).',
   },
   {
     id: 'cssWeight',
     label: 'font-weight written as a value',
-    pattern: /\bfont-weight:(?!\s*(?:var\(--ds-|inherit\b))\s*[^;}]+/g,
+    pattern: /\bfont-weight\s*:(?!\s*(?:var\(--ds-|inherit\b))\s*[^;}\s][^;}\n]*/g,
     fix: 'Use font-weight: var(--ds-weight-regular), var(--ds-weight-bold) or var(--ds-weight-black).',
   },
   {
     id: 'cssShorthand',
     label: 'font shorthand with a written size or weight',
-    pattern: /\bfont:\s*(?:[^;}]*?\d(?:\.\d+)?(?:px|rem|em|pt|%)|\s*\d{3}\b|\s*(?:bold|bolder|lighter)\b)[^;}]*/g,
+    pattern: /\bfont\s*:\s*(?:[^;:{}]*?\d(?:\.\d+)?(?:px|rem|em|pt|%)|\d{3}\b|(?:bold|bolder|lighter)\b)[^;}\n]*/g,
     fix: 'Write font: var(--ds-weight-bold) var(--ds-type-body)/var(--ds-leading-body) var(--ds-font-body).',
   },
   {
     id: 'inlineStyle',
     label: 'Inline fontSize or fontWeight',
-    pattern: /\bfont(?:Size|Weight)\s*[:=]\s*\{?\s*['"`]?\d[\w.%]*/g,
+    // A keyword must be the whole string, and not one arm of a type (`'normal' | 'bold'`).
+    pattern:
+      /\bfont(?:Size(?!\s*[:=]\s*\{?\s*['"`]?0(?:px|r?em|%)?(?![\w.%]))|Weight)\s*[:=]\s*\{?\s*(?:['"`]?\d[\w.%]*|(['"`])(?:bold|bolder|lighter|normal|(?:x{1,2}-)?small|medium|(?:x{1,3}-)?large|smaller|larger)\1(?!\s*\|))/g,
     fix: "Use a role, such as type-label, or 'var(--ds-type-body)' when the value must be inline.",
   },
 ];

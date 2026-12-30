@@ -61,6 +61,29 @@ describe('scanTypeRules', () => {
     expect(ids('  font-size: 0')).toEqual([]);
   });
 
+  it('finds a declaration however it is spaced, or under a selector that starts with *', () => {
+    expect(ids('.a { font-size : 13px; font-weight : 600; }')).toEqual(['cssSize', 'cssWeight']);
+    expect(ids('.a { font : 13px serif; }')).toEqual(['cssShorthand']);
+    expect(ids('* { font-size: 13px; }')).toEqual(['cssSize']);
+    expect(ids('*, *::before { font-size: 13px; }')).toEqual(['cssSize']);
+    const broken = '.a {\n  font-size:\n    13px;\n}\n.b { font-weight: 600; }';
+    expect(scanTypeRules(broken).map((f) => [f.ruleId, f.line])).toEqual([['cssSize', 2], ['cssWeight', 5]]);
+    expect(ids('.a { font-size:\n var(--ds-type-body); }')).toEqual([]);
+  });
+
+  it('passes a token in an arbitrary utility, and only a token', () => {
+    expect(ids('<p className="text-[length:var(--ds-type-body)] leading-[var(--ds-leading-body)]" />')).toEqual([]);
+    expect(ids('<p className="text-[length:var(--mine)] leading-[calc(var(--ds-leading-body)*2)]" />')).toEqual(['arbitraryType', 'arbitraryType']);
+  });
+
+  it('reads an inline style as it reads CSS: a keyword is a value, and zero hides text', () => {
+    expect(ids("<p style={{ fontWeight: 'bold' }} />")).toEqual(['inlineStyle']);
+    expect(ids("<p style={{ fontSize: 'small' }} />")).toEqual(['inlineStyle']);
+    expect(ids("<p style={{ fontSize: 0 }} /><p style={{ fontSize: '0px' }} />")).toEqual([]);
+    expect(ids("<p style={{ fontSize: 0.5 }} />")).toEqual(['inlineStyle']);
+    expect(ids("const loud = fontWeight === 'bold';")).toEqual([]);
+  });
+
   it('finds a font shorthand that writes its size or weight', () => {
     expect(ids('.a { font: 10px var(--ds-font-mono); }')).toEqual(['cssShorthand']);
     expect(ids('.a { font: 600 var(--ds-type-body) var(--ds-font-body); }')).toEqual(['cssShorthand']);
@@ -91,7 +114,7 @@ describe('scanTypeRules', () => {
   });
 
   it('ignores comment lines, which name the forbidden patterns in prose', () => {
-    expect(ids('// never write text-sm here\n * or font-size: 13px')).toEqual([]);
+    expect(ids('// never write text-sm here\n/**\n * or font-size: 13px\n */')).toEqual([]);
   });
 
   it('skips a line that claims an exception, and lists it with its reason', () => {

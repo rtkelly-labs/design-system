@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { lintSource, main } from './dsLint';
@@ -15,6 +15,29 @@ describe('lintSource', () => {
     const [finding] = lintSource('a.css', '.a { font-weight: 650; }', ['type']).findings;
     expect(finding).toMatchObject({ file: 'a.css', line: 1, ruleId: 'cssWeight' });
     expect(finding.fix).toContain('--ds-weight-');
+  });
+});
+
+describe('colours', () => {
+  const colours = (file: string, source: string) => lintSource(file, source, ['tokens']).findings.map((f) => f.match);
+
+  it('finds a hex colour in a style, a class or a string', () => {
+    expect(colours('a.css', '.a { color: #fff; border: 1px solid #333; background: linear-gradient(#000, #abc123) }')).toEqual(['#fff', '#333', '#000', '#abc123']);
+    expect(colours('a.tsx', `<p className="bg-[#fff]" style={{ color: '#525' }} />`)).toEqual(['#fff', '#525']);
+    expect(colours('a.mdx', `<p style={{ color: '#525' }} />`)).toEqual(['#525']);
+  });
+
+  it('leaves alone a # that is not a colour', () => {
+    expect(colours('a.tsx', '<p>It&#8217;s &#169; &#x2019;</p>')).toEqual([]);
+    expect(colours('a.tsx', '<a href="#add" /><a href={"/docs#fade"} /><rect fill="url(#fade)" />')).toEqual([]);
+    expect(colours('a.ts', 'const x = 1; // see #525\nconst y = 2; /* #526 */')).toEqual([]);
+    expect(colours('a.css', '#add { margin: 0 }\n#add-item, .b { margin: 0 }')).toEqual([]);
+    expect(colours('a.mdx', 'Fixed in #525 (and #526).')).toEqual([]);
+  });
+
+  it('still reads the code before a comment, and a link in a string', () => {
+    expect(colours('a.ts', "const ink = '#fff'; // see #525")).toEqual(['#fff']);
+    expect(colours('a.ts', "const a = 'https://x.dev'; const ink = '#fff';")).toEqual(['#fff']);
   });
 });
 
@@ -109,8 +132,40 @@ describe('main', () => {
     expect(out).toContain('needs a reason');
   });
 
-  it('rejects an unknown family and a missing target', () => {
-    expect(() => run('--only', 'colour', '.')).toThrow(/--only takes/);
-    expect(run().code).toBe(2);
+  it('exits 2, with a sentence, when it was asked for something it cannot do', () => {
+    const root = tree({ 'a.css': '.a { margin: 0 }', 'bad.json': '{' });
+    const says = (text: RegExp, ...argv: string[]) => {
+      const { code, out } = run(...argv);
+      expect([code, out]).toEqual([2, expect.stringMatching(text)]);
+    };
+    says(/name at least one/);
+    says(/--only takes/, '--only', 'colour', root);
+    says(/--exceptions-file needs a path/, root, '--exceptions-file');
+    says(/--exceptions-file needs a path/, '--exceptions-file', '--exceptions', root);
+    says(/--exceptions-file needs a path/, '--exceptions-file=', root);
+    says(/--bogus/, '--bogus', root);
+    says(/nope does not exist/, path.join(root, 'nope'));
+    says(/gone\.json does not exist/, '--exceptions-file', path.join(root, 'gone.json'), root);
+    says(/bad\.json/, '--exceptions-file', path.join(root, 'bad.json'), root);
+  });
+
+  it('skips a link that leads nowhere', () => {
+    const root = tree({ 'a.css': '.a { margin: 0 }' });
+    symlinkSync(path.join(root, 'gone.css'), path.join(root, 'link.css'));
+    expect(run(root).code).toBe(0);
+  });
+
+  it('reads the same files whether one is named or its directory is', () => {
+    const root = tree({ 'NOTES.md': 'Fixed in #525, text-sm' });
+    expect(run(path.join(root, 'NOTES.md')).code).toBe(0);
+  });
+
+  it('keeps an exception for the kind it was not asked about', () => {
+    const root = tree({ 'a.css': '.a { font-size: 11px; }' });
+    const file = path.join(root, 'exceptions.json');
+    const rel = path.relative(process.cwd(), path.join(root, 'a.css')).split(path.sep).join('/');
+    writeFileSync(file, JSON.stringify([{ file: rel, match: 'font-size: 11px', reason: 'GitHub chip parity' }]));
+    expect(run('--exceptions-file', file, root).code).toBe(0);
+    expect(run('--only', 'tokens', '--exceptions-file', file, root).code).toBe(0);
   });
 });

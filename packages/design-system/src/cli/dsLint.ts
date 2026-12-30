@@ -26,7 +26,10 @@
  *
  * The exceptions file is a JSON array of `{ "file", "match", "reason" }`, where
  * `file` is the path ds-lint prints and `match` is the text it prints for the
- * finding. Line numbers are left out on purpose: they move with every edit.
+ * finding. Line numbers are left out on purpose: they move with every edit. So an
+ * entry excuses every finding in that file with the same text.
+ *
+ * Exits 0 when clean, 1 on a finding, and 2 when it could not do what was asked.
  */
 
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
@@ -35,6 +38,10 @@ import { fileURLToPath } from 'node:url';
 
 import { TOKEN_RULES, scanTokenRules } from '../lib/tokenRules.ts';
 import { TYPE_RULES, scanTypeRules, typeExceptions } from '../lib/typeRules.ts';
+import { withoutNonColours } from './colourContext.ts';
+
+/** The command was asked for something it cannot do. Exits 2, so CI can tell it from a finding. */
+const usageError = (message: string) => Object.assign(new Error(message), { name: 'UsageError' });
 
 export type RuleFamily = 'type' | 'tokens';
 
@@ -83,7 +90,7 @@ export function lintSource(
     }
   }
   if (families.includes('tokens')) {
-    for (const f of scanTokenRules(source)) {
+    for (const f of scanTokenRules(withoutNonColours(file, source))) {
       findings.push({ file, line: f.line, family: 'tokens', ruleId: f.ruleId, match: f.match, fix: FIXES[f.ruleId] });
     }
   }
@@ -106,7 +113,7 @@ export function applyExceptionsFile(
   const remaining: LintFinding[] = [];
   const excused: LintFinding[] = [];
   for (const finding of findings) {
-    const at = entries.findIndex((e) => e.file === finding.file && e.match.trim() === finding.match.trim());
+    const at = entries.findIndex((e) => e.file === finding.file && typeof e.match === 'string' && e.match.trim() === finding.match.trim());
     if (at < 0) remaining.push(finding);
     else {
       used.add(at);
@@ -127,20 +134,24 @@ export function applyExceptionsFile(
 }
 
 function readExceptionsFile(file: string): FileException[] {
-  if (!existsSync(file)) throw new Error(`--exceptions-file: ${file} does not exist.`);
-  const parsed: unknown = JSON.parse(readFileSync(file, 'utf8'));
-  if (!Array.isArray(parsed)) throw new Error(`--exceptions-file: ${file} must hold a JSON array.`);
+  if (!existsSync(file)) throw usageError(`--exceptions-file: ${file} does not exist.`);
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readFileSync(file, 'utf8'));
+  } catch (cause) {
+    throw usageError(`--exceptions-file: ${file} could not be read: ${(cause as Error).message}`);
+  }
+  if (!Array.isArray(parsed) || parsed.some((entry) => typeof entry !== 'object' || entry === null)) {
+    throw usageError(`--exceptions-file: ${file} must hold a JSON array of objects.`);
+  }
   return parsed as FileException[];
 }
 
+/** The files to read under a target that exists. A link that leads nowhere is skipped. */
 function collect(target: string): string[] {
-  const stat = statSync(target);
-  if (stat.isFile()) return [target];
-  return readdirSync(target).flatMap((name) => {
-    if (SKIPPED_DIRS.has(name)) return [];
-    const full = path.join(target, name);
-    return statSync(full).isDirectory() ? collect(full) : LINTED.test(name) ? [full] : [];
-  });
+  const stat = statSync(target, { throwIfNoEntry: false });
+  if (!stat?.isDirectory()) return stat && LINTED.test(target) ? [target] : [];
+  return readdirSync(target).flatMap((name) => (SKIPPED_DIRS.has(name) ? [] : collect(path.join(target, name))));
 }
 
 function parseFamilies(value: string | undefined): RuleFamily[] {
@@ -148,9 +159,14 @@ function parseFamilies(value: string | undefined): RuleFamily[] {
   const asked = (value ?? '').split(',').filter(Boolean);
   const unknown = asked.filter((name) => !known.includes(name as RuleFamily));
   if (unknown.length || asked.length === 0) {
-    throw new Error(`--only takes ${known.join(' or ')}, comma-separated; got "${value ?? ''}".`);
+    throw usageError(`--only takes ${known.join(' or ')}, comma-separated; got "${value ?? ''}".`);
   }
   return asked as RuleFamily[];
+}
+
+function parseExceptionsPath(value: string | undefined): string {
+  if (!value || value.startsWith('-')) throw usageError('--exceptions-file needs a path.');
+  return value;
 }
 
 const USAGE = [
@@ -160,6 +176,16 @@ const USAGE = [
 
 /** The command. Returns the exit code rather than exiting, so it can be tested. */
 export function main(argv: readonly string[], log = console.log, error = console.error): number {
+  try {
+    return lint(argv, log, error);
+  } catch (cause) {
+    if (!(cause instanceof Error && cause.name === 'UsageError')) throw cause;
+    error(`ds-lint: ${cause.message}`);
+    return 2;
+  }
+}
+
+function lint(argv: readonly string[], log: typeof console.log, error: typeof console.error): number {
   const targets: string[] = [];
   let families: RuleFamily[] = ['type', 'tokens'];
   let showExceptions = false;
@@ -171,30 +197,26 @@ export function main(argv: readonly string[], log = console.log, error = console
     else if (arg.startsWith('--only=')) families = parseFamilies(arg.slice('--only='.length));
     else if (arg === '--exceptions') showExceptions = true;
     else if (arg === '--no-inline-exceptions') inlineAllowed = false;
-    else if (arg === '--exceptions-file') exceptionsFile = argv[++i];
-    else if (arg.startsWith('--exceptions-file=')) exceptionsFile = arg.slice('--exceptions-file='.length);
+    else if (arg === '--exceptions-file') exceptionsFile = parseExceptionsPath(argv[++i]);
+    else if (arg.startsWith('--exceptions-file=')) exceptionsFile = parseExceptionsPath(arg.slice('--exceptions-file='.length));
     else if (arg === '--help' || arg === '-h') {
       for (const line of USAGE) log(line);
       return 0;
-    } else targets.push(arg);
+    } else if (arg.startsWith('-')) throw usageError(`${arg} is not an option. See ds-lint --help.`);
+    else targets.push(arg);
   }
-  if (targets.length === 0) {
-    error('ds-lint: name at least one file or directory.');
-    return 2;
-  }
-  if (exceptionsFile === '') {
-    error('ds-lint: --exceptions-file needs a path.');
-    return 2;
-  }
+  if (targets.length === 0) throw usageError('name at least one file or directory.');
+  for (const target of targets) if (!existsSync(target)) throw usageError(`${target} does not exist.`);
 
   let findings: LintFinding[] = [];
   const inline: LintException[] = [];
   for (const target of targets) {
     for (const file of collect(target)) {
       const rel = path.relative(process.cwd(), file).split(path.sep).join('/');
-      const result = lintSource(rel, readFileSync(file, 'utf8'), families);
+      // Both families are read whatever --only says, so an entry for the other one is not called stale.
+      const result = lintSource(rel, readFileSync(file, 'utf8'));
       findings.push(...result.findings);
-      inline.push(...result.exceptions);
+      if (families.includes('type')) inline.push(...result.exceptions);
     }
   }
 
@@ -206,6 +228,8 @@ export function main(argv: readonly string[], log = console.log, error = console
     excused = applied.excused;
     fileProblems = applied.problems.map((p) => `${exceptionsFile}: ${p}`);
   }
+  findings = findings.filter((f) => families.includes(f.family));
+  excused = excused.filter((f) => families.includes(f.family));
 
   // With inline exceptions off, the marker itself is the failure: removing it
   // brings back the finding it hid, which then needs a step or a file entry.
@@ -242,5 +266,10 @@ export function main(argv: readonly string[], log = console.log, error = console
 
 // A package manager runs a bin through a symlink or a shim, so compare real paths.
 if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
-  process.exitCode = main(process.argv.slice(2));
+  try {
+    process.exitCode = main(process.argv.slice(2));
+  } catch (cause) {
+    console.error(cause);
+    process.exitCode = 2;
+  }
 }
