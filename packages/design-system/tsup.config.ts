@@ -81,6 +81,10 @@ export default defineConfig({
     // Named, not `export *`, so a server component's import of the barrel
     // reaches only the client modules it uses. See the script's header.
     await expandStarExports(dist);
-    await buildTypes(dist);
+    // `pnpm dev` started on a type error prints it and waits for the fix. Anything else fails.
+    await buildTypes(dist).catch((error) => {
+      if (!process.argv.includes('--watch')) throw error;
+      console.error(error.message);
+    });
   },
 });

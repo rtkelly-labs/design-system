@@ -36,6 +36,10 @@ export default defineConfig({
   async onSuccess() {
     // The templates ship as readable source: one to copy, one to read.
     cpSync('src/templates', 'dist/templates', { recursive: true });
-    await buildTypes();
+    // `pnpm dev` started on a type error prints it and waits for the fix. Anything else fails.
+    await buildTypes().catch((error) => {
+      if (!process.argv.includes('--watch')) throw error;
+      console.error(error.message);
+    });
   },
 });
