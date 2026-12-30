@@ -230,11 +230,16 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
     if (!containerRef.current) return;
     if (!document.fullscreenElement) {
       containerRef.current.requestFullscreen().catch((err) => console.error(err));
-      setIsFullscreen(true);
     } else {
       document.exitFullscreen().catch((err) => console.error(err));
-      setIsFullscreen(false);
     }
+  }, []);
+
+  // The browser says, not the button: Escape leaves too, and a request can be refused.
+  useEffect(() => {
+    const onChange = () => setIsFullscreen(document.fullscreenElement !== null && document.fullscreenElement === containerRef.current);
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
   }, []);
 
   const deckActions = useMemo(

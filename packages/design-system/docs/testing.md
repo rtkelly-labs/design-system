@@ -119,8 +119,8 @@ action is applied twice: to the rendered component through Testing Library,
 and to a plain-data model. After every step the test checks that the DOM says
 what the model says. A failure shrinks to the shortest sequence that still
 fails and prints it, so it reads as a reproduction rather than a seed.
-`FilterBar` and `Menu` have one, and
-`useRovingFocus` has one that runs against every component built on it.
+`FilterBar`, `Menu`, the comboboxes, the date pickers and `TreeView` have one,
+and `useRovingFocus` has one that runs against every component built on it.
 
 Write one when a component is a state machine the example tests can only
 sample: several keys, an edit mode, controlled and uncontrolled ownership.
@@ -136,8 +136,15 @@ nobody thought to write.
   reaches the long lists and deep states a uniform mix keeps resetting.
 - **Check what a user can observe.** Read the DOM, ARIA state and callbacks,
   never component internals.
+- **Break the component to test the model.** A model that passes the first time
+  may be looking at nothing. Take a fix out and see it fail. If it passes, the
+  sequences do not reach the bug, or the check is inside a branch it skips.
+- **Send the events a browser sends.** Base UI reads an `input` event with no
+  `inputType` as autofill, and a `mousedown` with no `pointerdown` as the
+  keyboard's. Both hid a bug from the combobox model.
 - **`FC_NUM_RUNS`** sets sequences per property. The default (30) keeps each
-  file to a few seconds in the unit job. Scale the test timeout with it.
+  file to a few seconds in the unit job. Scale the test timeout with it. A
+  model whose steps wait for a popup runs a third as many.
   `experiments.yml` runs every model file at 1000 when a PR carries the
   `experiment:properties` label.
 
@@ -187,14 +194,17 @@ the number.
 ## 🧭 Exploration
 
 `pnpm test:explore` runs [Bombadil](https://github.com/antithesishq/bombadil) over the built Storybook. It
-presses keys, clicks and points at random in a real browser, and after every action checks the
-properties in `tests/exploration/focus.ts`: focus is never taken, an arrow key never drops it on the
-page, Tab always moves on, a tree is one tab stop, and nothing throws. There is no model or agent
-in the loop. Like mutation testing it is an instrument, not a gate, and runs in `experiments.yml` when a
+presses keys, types, clicks and points at random in a real browser, and after every action checks
+what must always hold. `tests/exploration/focus.ts` has the properties for every story: focus is never
+taken, an arrow key never drops it on the page, Tab always moves on, a tree is one tab stop, and
+nothing throws. `tests/exploration/controls.ts` adds those for the comboboxes, the date pickers and the
+tree: half a word is not kept, a calendar is whole weeks with one tab stop, and a picked day is
+allowed. There is no model or agent in the loop. Like mutation testing it is an instrument, not a gate, and runs in `experiments.yml` when a
 PR carries the `experiment:exploration` label.
 
 It sees what jsdom cannot: the order of real browser events, and what happens between two frames. A
 violation prints the property and the state, and leaves a trace to step through with `pnpm exec
 bombadil browser inspect`. **Read the trace before believing it.** The usual false alarm is a property
 that mistakes one element for another as a live story redraws. Fix that in the property. Do not
-delete the property or stop the action that found it.
+delete the property or stop the action that found it. The explorer acts every 35 ms, so repeat what it
+did at a person's speed too: some findings need a key inside one frame, and others are there all day.

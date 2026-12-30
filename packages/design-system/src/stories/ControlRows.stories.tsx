@@ -263,7 +263,7 @@ export const PaginationRow: Story = {
     <section data-theme="slate" aria-label="slate" className="bg-surface-base p-4 text-content-primary">
       <Row name="md · pagination beside a page size">
         <div className="min-w-0 flex-1">
-          <Pagination totalPages={12} currentPage={4} className="p-0" />
+          <Pagination totalPages={12} currentPage={4} />
         </div>
         <Slot>
           <Select aria-label="Page size" options={[{ value: '25', label: '25 / page' }]} defaultValue="25" />

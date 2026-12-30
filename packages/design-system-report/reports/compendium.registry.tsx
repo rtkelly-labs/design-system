@@ -26,7 +26,7 @@ import * as FlowDiagramStories from '../../design-system/src/stories/FlowDiagram
 import * as TimelineStories from '../../design-system/src/stories/Timeline.stories';
 import * as TabsStories from '../../design-system/src/stories/Tabs.stories';
 import * as GeneratedBackgroundStories from '../../design-system/src/stories/GeneratedBackground.stories';
-import * as IndexShellStories from '../../design-system/src/stories/IndexShell.stories';
+import * as AppShellStories from '../../design-system/src/stories/AppShell.stories';
 import * as AvatarStories from '../../design-system/src/stories/Avatar.stories';
 import * as NoteBlockStories from '../../design-system/src/stories/NoteBlock.stories';
 import * as TLDRStories from '../../design-system/src/stories/TLDR.stories';
@@ -50,6 +50,7 @@ import * as NerdIconStories from '../../design-system/src/stories/NerdIcon.stori
 import * as SocialIconStories from '../../design-system/src/stories/SocialIcon.stories';
 import * as BreadcrumbsStories from '../../design-system/src/stories/Breadcrumbs.stories';
 import * as PaginationStories from '../../design-system/src/stories/Pagination.stories';
+import * as TablePaginationStories from '../../design-system/src/stories/TablePagination.stories';
 import * as SiteNavStories from '../../design-system/src/stories/SiteNav.stories';
 import * as SiteFooterStories from '../../design-system/src/stories/SiteFooter.stories';
 import * as SiteHeaderStories from '../../design-system/src/stories/SiteHeader.stories';
@@ -142,6 +143,7 @@ import * as SliderStories from '../../design-system/src/stories/Slider.stories';
 import * as AccordionStories from '../../design-system/src/stories/Accordion.stories';
 import * as ComboboxStories from '../../design-system/src/stories/Combobox.stories';
 import * as DatePickerStories from '../../design-system/src/stories/DatePicker.stories';
+import * as DateRangePickerStories from '../../design-system/src/stories/DateRangePicker.stories';
 import * as CodeViewStories from '../../design-system/src/stories/CodeView.stories';
 import * as ReferenceListStories from '../../design-system/src/stories/ReferenceList.stories';
 import * as DependencyLinkStories from '../../design-system/src/stories/DependencyLink.stories';
@@ -151,6 +153,7 @@ import * as DependencyNeighboursStories from '../../design-system/src/stories/De
 import * as FileStripsStories from '../../design-system/src/stories/FileStrips.stories';
 import * as DependencyLayersStories from '../../design-system/src/stories/DependencyLayers.stories';
 import * as ScatterChartStories from '../../design-system/src/stories/ScatterChart.stories';
+import * as SplitPaneStories from '../../design-system/src/stories/SplitPane.stories';
 import * as TreeViewStories from '../../design-system/src/stories/TreeView.stories';
 import {
   Table,
@@ -162,7 +165,7 @@ import {
   TableHeader,
   TableRow,
 } from '../../design-system/src/components/Table';
-import { IndexShell, ShellPage, ShellPageTitle, ShellPanel } from '../../design-system/src/components/IndexShell';
+import { AppShell, ShellPage, ShellPageTitle, ShellPanel } from '../../design-system/src/components/AppShell';
 import { GeneratedBackground } from '../../design-system/src/components/GeneratedBackground';
 import { BACKGROUNDS } from '../../design-system/src/lib/backgrounds/registry';
 import { CodeBlock, CodeBlockAttachment } from '../../design-system/src/components/docs/CodeBlock';
@@ -295,23 +298,23 @@ function custom(id: string, render: () => ReactNode): PlateState {
   return { id, from: 'custom', render };
 }
 
-function IndexShellPlate({ open = false }: { open?: boolean }) {
+function AppShellPlate({ open = false }: { open?: boolean }) {
   return (
-    <IndexShell
+    <AppShell
       label="Works menu"
-      groups={IndexShellStories.Default.args?.groups ?? []}
+      groups={AppShellStories.Default.args?.groups ?? []}
       activeId="orders"
       open={open}
       settings={[{ label: 'Theme', value: 'sketch', choices: [{ value: 'slate', label: 'Slate' }, { value: 'sketch', label: 'Sketch' }], onValueChange: () => {} }]}
       facts={[{ label: 'Signed in', value: 'Ada' }]}
       // A closed shell prints its page alone; the plate is of the shell, so it keeps what the screen shows.
-      className={open ? 'h-80' : 'h-36 print:h-36 print:overflow-hidden print:[&>[data-slot=index-shell-corner]]:flex! print:[&_[data-slot=shell-page-header]]:pl-18'}
+      className={open ? 'h-80' : 'h-36 print:h-36 print:overflow-hidden print:[&>[data-slot=app-shell-corner]]:flex! print:[&_[data-slot=shell-page-header]]:pl-18'}
     >
       <ShellPage title="Orders" count={28} titlePlacement="content" layout="panes">
         <ShellPageTitle />
         <ShellPanel label="This order" items={[{ id: 'proof', label: 'Proof', href: '#proof' }]} />
       </ShellPage>
-    </IndexShell>
+    </AppShell>
   );
 }
 
@@ -431,7 +434,8 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'NerdIcon', group: 'Icons', height: 88, layout: 'side', states: fromStories(NerdIconStories, ['DeveloperGlyphs']) },
   { component: 'SocialIcon', group: 'Icons', height: 33, layout: 'side', states: fromStories(SocialIconStories, ['ExternalLinks']) },
   { component: 'Breadcrumbs', group: 'Navigation', height: 22, layout: 'side', states: fromStories(BreadcrumbsStories, ['WithUnlinkedGroup']) },
-  { component: 'Pagination', group: 'Navigation', height: 63, layout: 'stack', states: fromStories(PaginationStories, ['ManyPages']) },
+  { component: 'Pagination', group: 'Navigation', height: 45, layout: 'stack', states: fromStories(PaginationStories, ['ManyPages']) },
+  { component: 'TablePagination', group: 'Navigation', height: 45, layout: 'stack', states: fromStories(TablePaginationStories, ['PageSizes']) },
   { component: 'SiteNav', group: 'Navigation', height: 32, layout: 'side', states: fromStories(SiteNavStories, ['Default']) },
   { component: 'SiteFooter', group: 'Navigation', height: 111, layout: 'stack', states: fromStories(SiteFooterStories, ['Columns']) },
   { component: 'SiteHeader', group: 'Navigation', height: 127, layout: 'stack', states: fromStories(SiteHeaderStories, ['Portfolio']) },
@@ -453,7 +457,8 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'Select', group: 'Forms', height: 71, layout: 'side', states: selectStates() },
   { component: 'Slider', group: 'Forms', height: 56, layout: 'side', states: fromStories(SliderStories, ['Default', 'Range']) },
   { component: 'Combobox', group: 'Forms', height: 62, layout: 'side', states: fromStories(ComboboxStories, ['Chosen', 'Several']) },
-  { component: 'DatePicker', group: 'Forms', height: 33, layout: 'side', states: fromStories(DatePickerStories, ['Default']) },
+  { component: 'DatePicker', group: 'Forms', height: 60, layout: 'side', states: fromStories(DatePickerStories, ['Default', 'WithATime']) },
+  { component: 'DateRangePicker', group: 'Forms', height: 33, layout: 'side', states: fromStories(DateRangePickerStories, ['Default']) },
   { component: 'Fieldset', group: 'Forms', height: 44, layout: 'side', states: fromStories(FieldsetStories, ['CheckboxSet']) },
   { component: 'ErrorSummary', group: 'Forms', height: 98, layout: 'side', states: fromStories(ErrorSummaryStories, ['Default']) },
   { component: 'Progress', clips: 'the fill is clipped by its track', group: 'Feedback', height: 25, layout: 'side', states: fromStories(ProgressStories, ['Determinate']) },
@@ -540,6 +545,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'FileStrips', rungs: ['sketch'], group: 'Code', height: 62, layout: 'stack', states: fromStories(FileStripsStories, ['Uses']) },
   { component: 'DependencyLayers', rungs: ['sketch'], group: 'Code', height: 66, layout: 'stack', states: fromStories(DependencyLayersStories, ['Broken']) },
   { component: 'ScatterChart', rungs: ['sketch'], group: 'Data display', height: 90, layout: 'stack', states: fromStories(ScatterChartStories, ['Hotspots']) },
+  { component: 'SplitPane', rungs: ['sketch'], group: 'Layout', height: 64, layout: 'stack', states: fromStories(SplitPaneStories, ['Horizontal']) },
   { component: 'DiffView', group: 'Data display', height: 173, layout: 'stack', states: fromStories(DiffViewStories, ['Default']) },
   { component: 'KeyedDiff', group: 'Data display', height: 119, layout: 'stack', states: fromStories(KeyedDiffStories, ['Default']) },
 
@@ -551,7 +557,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'DocsLink', group: 'Navigation', height: 23, layout: 'side', states: [custom('internal', () => <DocsLink href="/guide">Guide</DocsLink>)] },
 
   // A box of its own: the shell is as tall as the window, and on paper there is none.
-  { component: 'IndexShell', clips: 'the page scrolls inside the shell by design', rungs: ['sketch'], group: 'Layout', height: 110, layout: 'stack', states: [custom('open', () => <IndexShellPlate open />), custom('page', () => <IndexShellPlate />)] },
+  { component: 'AppShell', clips: 'the page scrolls inside the shell by design', rungs: ['sketch'], group: 'Layout', height: 110, layout: 'stack', states: [custom('open', () => <AppShellPlate open />), custom('page', () => <AppShellPlate />)] },
 
   { component: 'GeneratedBackground', clips: 'a background is cropped to the box it fills', rungs: ['sketch'], group: 'Layout', height: 183, layout: 'stack', states: [...fromStories(GeneratedBackgroundStories, ['Default']), custom('all', () => <BackgroundCatalogue />)] },
   { component: 'Tabs', group: 'Navigation', height: 125, layout: 'stack', states: fromStories(TabsStories, ['Default', 'Underline']) },

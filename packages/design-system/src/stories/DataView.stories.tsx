@@ -4,7 +4,7 @@ import type { Weight } from '../lib/theme';
 import { DataCount, DataMenu, DataPager, DataRows, DataSearch, DataView } from './dataView/DataView';
 import type { Chart } from './dataView/DataView';
 import { TablePager } from './dataView/Pager';
-import type { Count } from './dataView/Pager';
+import type { TablePaginationProps } from '../components/TablePagination';
 import { shapeOf } from './dataView/shape';
 import type { Asked } from './dataView/shape';
 import { run } from './dataView/query';
@@ -57,15 +57,15 @@ export const Report: Story = { args: { count: 'strong', table: 'strong', sorted:
 /** A wall screen, read from across the room. */
 export const Loud: Story = { args: { search: 'strong', count: 'strong', table: 'strong', status: 'strong', sorted: 'strong', pager: 'strong', chart: 'many' } };
 
-interface FootProps { title: string; count?: Count; start: number; last?: number; busy?: boolean; order?: Pick<Asked, 'sort' | 'across'>; pager: Weight }
+interface FootProps { title: string; count?: Pick<TablePaginationProps, 'rowCount' | 'rowCountIs'>; start: number; last?: number; busy?: boolean; order?: Pick<Asked, 'sort' | 'across'>; pager: Weight }
 
-function Foot({ title, count = { rows: RUNS.length, as: 'exact' }, start, last, busy, order, pager }: FootProps) {
+function Foot({ title, count = { rowCount: RUNS.length }, start, last, busy, order, pager }: FootProps) {
   const [page, setPage] = useState(start);
   const shape = order && shapeOf(run(RUNS, { clauses: [], sort: order.sort }, FIELDS, NOW), { ...order, size: 25, fields: FIELDS, noun: 'runs' });
   return (
     <section className="flex flex-col gap-3">
       <h3 className="font-semibold">{title}</h3>
-      <TablePager weight={pager} page={page} pageSize={25} count={count} hasNext={last === undefined || page < last} busy={busy} shape={shape} noun="runs" onPageChange={setPage} label={title} />
+      <TablePager weight={pager} currentPage={page} pageSize={25} {...count} hasNext={last === undefined || page < last} busy={busy} shape={shape} noun="runs" onPageChange={setPage} label={title} />
     </section>
   );
 }
@@ -87,9 +87,9 @@ export const PagerCounts: Story = {
   render: ({ pager }) => (
     <div className="flex flex-col gap-8 font-sans text-content-primary">
       <Foot pager={pager} title="Exact" start={14} />
-      <Foot pager={pager} title="At least: the server stopped counting" count={{ rows: 10000, as: 'at-least' }} start={4} />
-      <Foot pager={pager} title="About: an estimate" count={{ rows: 48000, as: 'about' }} start={2} />
-      <Foot pager={pager} title="Unknown: a cursor that ends at page 5" count="unknown" start={3} last={5} />
+      <Foot pager={pager} title="At least: the server stopped counting" count={{ rowCount: 10000, rowCountIs: 'at-least' }} start={4} />
+      <Foot pager={pager} title="About: an estimate" count={{ rowCount: 48000, rowCountIs: 'about' }} start={2} />
+      <Foot pager={pager} title="Unknown: a cursor that ends at page 5" count={{}} start={3} last={5} />
       <Foot pager={pager} title="Loading: the old rows stay" busy start={6} />
       <div className="max-w-[24rem]"><Foot pager={pager} title="In a side panel" start={14} /></div>
     </div>

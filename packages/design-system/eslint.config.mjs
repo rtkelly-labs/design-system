@@ -160,6 +160,23 @@ export default tseslint.config(
     rules: { 'design-system/stable-subscribe': 'error' },
   },
 
+  {
+    // `fc.assert` returns a promise from fast-check 5. Left alone, the test passes before the
+    // property fails, and the failure names no test. By shape, since the lint reads no types.
+    name: 'design-system/awaited-properties',
+    files: ['src/**/*.test.{ts,tsx}'],
+    languageOptions: {
+      parser: tseslint.parser,
+      parserOptions: { ecmaFeatures: { jsx: true } },
+    },
+    rules: {
+      'no-restricted-syntax': ['error', {
+        selector: 'ExpressionStatement > CallExpression[callee.object.name="fc"][callee.property.name=/^(assert|check)$/]',
+        message: 'Await it: fast-check reports a failed property through the promise it returns.',
+      }],
+    },
+  },
+
   /**
    * The general-purpose ruleset, as **warnings**.
    *

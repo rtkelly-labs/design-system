@@ -1,16 +1,15 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'eb5278d50a62',
+  reviewed: 'a683c8a5807a',
   entries: {
     Pagination: {
       summary: 'Previous and next, with the page numbers between them.',
       drawing: {
-        box: boxes([6, 30, 22, 18], [47, 32, 10, 14], [60, 32, 10, 14]),
-        text: 'M11 39H23',
-        name: 'M50 39H54M63 39H67',
-        secondaryFill: boxes([34, 32, 10, 14], [76, 30, 22, 18]),
-        onFill: 'M37 39H41M81 39H93',
+        text: 'M6 30H98M26 41H30M74 41H78',
+        name: 'M13 37L9 41L13 45M91 37L95 41L91 45',
+        accentFill: boxes([45, 30, 14, 4]),
+        inkFill: boxes([50, 39, 4, 4]),
       },
     },
   },

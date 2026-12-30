@@ -107,7 +107,7 @@ const MIN_STORIES = 3;
  * never rise. Lower it in the same commit that documents a component. This gate
  * is finished when the number is 0 and this constant is deleted.
  */
-const CEILING = 41;
+const CEILING = 40;
 
 const EXCLUDED = {
   'Showcase/ChartLab': {
@@ -139,6 +139,10 @@ const EXCLUDED = {
   'SaaS/Account Flows': {
     propsTable:
       'Four compositions — sign in, registration, password reset, account settings — and no component of their own. The primitives they compose each have a page and a table; the fixtures\' props are story switches, not an API.',
+  },
+  'SaaS/Code Inspector': {
+    propsTable:
+      'A composition of the parts for inspecting code, to copy from, and no component of its own. Each part has a page and a table; the props of the screen are story switches, not an API.',
   },
   'Docs/Layout/Portal': {
     propsTable:
@@ -190,9 +194,9 @@ const UNSTORIED = {
   TableCell: 'Part of the `Components/Data/Table` compound. See `TableHeader`.',
   TableCaption: 'Part of the `Components/Data/Table` compound. See `TableHeader`.',
   ShellPage:
-    'Documented and asserted on `Components/Layout/IndexShell` as a subcomponent. A page outside a shell leaves a corner for a control that is not there, so a page of its own would show it in a context no consumer builds.',
-  ShellPageTitle: 'Part of the `Components/Layout/IndexShell` composition. See `ShellPage`.',
-  ShellPanel: 'Part of the `Components/Layout/IndexShell` composition: it draws nothing where it is rendered. See `ShellPage`.',
+    'Documented and asserted on `Components/Layout/AppShell` as a subcomponent. A page outside a shell leaves a corner for a control that is not there, so a page of its own would show it in a context no consumer builds.',
+  ShellPageTitle: 'Part of the `Components/Layout/AppShell` composition. See `ShellPage`.',
+  ShellPanel: 'Part of the `Components/Layout/AppShell` composition: it draws nothing where it is rendered. See `ShellPage`.',
   Feature:
     'The cell of `Components/Marketing/FeatureGrid`, documented and asserted there as a subcomponent. A feature outside its grid is a `Card` panel with an icon, which `Components/Content/Card` already shows; the grid is where its accent and spacing mean anything.',
   PricingTier:

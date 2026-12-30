@@ -1,10 +1,10 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '7cd02a241001',
+  reviewed: 'ea4b95fae746',
   entries: {
     DatePicker: {
-      summary: 'A day, typed or picked from a calendar.',
+      summary: 'A day, or a day and a time, typed or picked from a calendar.',
       drawing: {
         box: boxes([14, 6, 76, 16], [14, 26, 76, 46]),
         name: 'M20 14H48M20 33H46',

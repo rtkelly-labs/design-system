@@ -40,11 +40,11 @@ describe('Pagination', () => {
     expect(screen.getByLabelText('Previous Page').getAttribute('aria-disabled')).toBe('true');
   });
 
-  it('prints an unavailable end in the disabled roles, never faded', () => {
+  it('prints an unavailable end in the muted role, never faded', () => {
     render(<Pagination totalPages={1} currentPage={1} onPageChange={() => {}} />);
     for (const name of ['Previous Page', 'Next Page']) {
       const classes = screen.getByLabelText(name).className.split(/\s+/);
-      expect(classes).toEqual(expect.arrayContaining(['text-content-muted', 'bg-surface-sunken', 'border-edge-subtle']));
+      expect(classes).toContain('text-content-muted');
       // A fade lowers the label's contrast where the theme's audit can't see it.
       expect(classes.filter((c) => c.startsWith('opacity-'))).toEqual([]);
     }
@@ -133,7 +133,7 @@ describe('Pagination', () => {
       const { container, unmount } = render(
         <Pagination totalPages={20} currentPage={page} onPageChange={() => {}} />,
       );
-      counts.add(container.querySelectorAll('[data-slot="pagination-list"] > li').length);
+      counts.add(container.querySelectorAll('[data-slot="pagination-page"], [data-slot="pagination-ellipsis"]').length);
       unmount();
     }
     expect([...counts]).toEqual([7]);
@@ -143,7 +143,7 @@ describe('Pagination', () => {
     render(<Pagination totalPages={20} currentPage={10} onPageChange={() => {}} />);
     const gaps = document.querySelectorAll('[data-slot="pagination-ellipsis"]');
     expect(gaps).toHaveLength(2);
-    gaps.forEach((gap) => expect(gap.getAttribute('aria-hidden')).toBe('true'));
+    gaps.forEach((gap) => expect(gap.closest('[aria-hidden="true"]')).not.toBeNull());
   });
 
   it('states where you are, for the narrow layout', () => {
@@ -167,6 +167,25 @@ describe('Pagination', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Previous Page' }));
     expect(onPageChange).toHaveBeenCalledWith(2);
     expect(screen.getByRole('button', { name: 'Next Page' }).getAttribute('aria-disabled')).toBe('true');
-    expect(screen.getByText('3 / 3')).toBeTruthy();
+    expect(screen.getByText('3 of 3')).toBeTruthy();
+  });
+
+  it.each([[4, '1 2 3 4'], [5, '1 2 3 4 5'], [6, '1 … 4 5 6']])('uncounted, page %i shows %s: a gap stands for two pages or more', (page, shows) => {
+    render(<Pagination currentPage={page} hasNext onPageChange={() => {}} />);
+    expect([...document.querySelectorAll('[data-slot="pagination-page"], [data-slot="pagination-ellipsis"]')].map((item) => item.textContent || '…').join(' ')).toBe(shows);
+  });
+
+  it('ends at the current page when nobody has counted the pages', () => {
+    const onPageChange = vi.fn();
+    const { rerender } = render(<Pagination currentPage={8} hasNext onPageChange={onPageChange} renderJump={(trigger) => trigger} />);
+    expect([...document.querySelectorAll('[data-slot="pagination-page"]')].map((page) => page.textContent)).toEqual(['1', '6', '7', '8']);
+    expect(screen.getByText('Page 8')).toBeDefined();
+    // A page number to go to needs a last page to check it against.
+    expect(screen.queryByRole('button', { name: /Go to page/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Next Page' }));
+    expect(onPageChange).toHaveBeenCalledWith(9);
+
+    rerender(<Pagination currentPage={8} onPageChange={onPageChange} />);
+    expect(screen.getByRole('button', { name: 'Next Page' }).getAttribute('aria-disabled')).toBe('true');
   });
 });

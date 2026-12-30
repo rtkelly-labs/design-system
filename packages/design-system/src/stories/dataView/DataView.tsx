@@ -8,7 +8,8 @@ import type { TableDensity } from '../..';
 import { cn } from '../../lib/recipe';
 import type { Weight } from '../../lib/theme';
 import { plain as n, sayTime } from '../smallCharts/measure';
-import { TablePager, pageForSize } from './Pager';
+import { pageForSize } from '../../components/paginationRange';
+import { TablePager } from './Pager';
 import { QueryBox } from './QueryBox';
 import type { SavedView } from './QueryBox';
 import { apply, describe, format, read, run } from './query';
@@ -344,7 +345,7 @@ export function DataPager({ weight: own, chart: asked = 'none' }: DataPagerProps
   return (
     <div className={weight === 'strong' ? 'pt-8' : '-mt-px'}>
       <TablePager
-        weight={weight} shape={shape} stretch={stretch} onStretch={several ? mark : undefined} tools={tools} page={page} pageSize={size} count={{ rows: found.length, as: 'exact' }} noun="runs" label="Pages of runs"
+        weight={weight} shape={shape} stretch={stretch} onStretch={several ? mark : undefined} tools={tools} currentPage={page} pageSize={size} rowCount={found.length} noun="runs" label="Pages of runs"
         onPageChange={turn} onPageSizeChange={weight === 'strong' ? resize : undefined}
       />
       {flat && !stretch && <p className="mt-2 text-sm text-content-secondary">No other column changes along this order. Compare a part of it, or sort by another column.</p>}

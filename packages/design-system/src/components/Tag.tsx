@@ -13,7 +13,7 @@ export interface TagProps {
   href?: string;
   /** Background accent role. Defaults to `secondary`. */
   accent?: AccentToken;
-  /** Click event handler. */
+  /** Called when the tag is pressed. Without an `href` it makes the tag a `<button>`, so the keyboard can press it too. */
   onClick?: MouseEventHandler<HTMLElement>;
   /** Optional custom CSS classes. */
   className?: string;
@@ -22,7 +22,7 @@ export interface TagProps {
   children?: ReactNode;
 }
 
-export const Tag = forwardRef<HTMLAnchorElement | HTMLSpanElement, TagProps>(function Tag(
+export const Tag = forwardRef<HTMLAnchorElement | HTMLButtonElement | HTMLSpanElement, TagProps>(function Tag(
   { text, href, accent = 'secondary', onClick, className = '', prefix = '#' },
   ref,
 ) {
@@ -40,8 +40,16 @@ export const Tag = forwardRef<HTMLAnchorElement | HTMLSpanElement, TagProps>(fun
     );
   }
 
+  if (onClick) {
+    return (
+      <button type="button" data-slot="tag" ref={ref as Ref<HTMLButtonElement>} className={cn('cursor-pointer', combinedClasses)} onClick={onClick}>
+        {label}
+      </button>
+    );
+  }
+
   return (
-    <span data-slot="tag" ref={ref as Ref<HTMLSpanElement>} className={combinedClasses} onClick={onClick}>
+    <span data-slot="tag" ref={ref as Ref<HTMLSpanElement>} className={combinedClasses}>
       {label}
     </span>
   );
