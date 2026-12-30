@@ -946,6 +946,19 @@ test.describe('Dividers', () => {
   }
 });
 
+test('Pagination stays on one line in a sidebar, on the first page and the last', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-navigation-pagination--first-and-last-in-a-sidebar';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const rows = await page.locator('[data-slot="pagination-nav"]').evaluateAll((navs) => navs.map((nav) => {
+    const [status, ...ends] = ['pagination-status', 'pagination-end'].flatMap((slot) => [...nav.querySelectorAll(`[data-slot="${slot}"]`)]);
+    return { tops: new Set([status!, ...ends].map((item) => Math.round(item.getBoundingClientRect().top))).size, status: Math.round(status!.getBoundingClientRect().width) };
+  }));
+  expect(rows.map((row) => row.tops)).toEqual([1, 1]);
+  expect(rows[1]!.status).toBe(rows[0]!.status);
+});
+
 test.describe('UptimeStrip', () => {
   test('an outage is the one filled mark, in the danger colour', { tag: '@chromium-only' }, async ({ page }) => {
     const story = 'docs-figures-uptimestrip--default';
