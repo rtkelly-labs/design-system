@@ -5,6 +5,9 @@ import type { PointerEvent } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { useDrag } from '../src/apps/desktop/useDrag.ts';
 import { frontWindow, keepReachable, openAll, readOpen, reduceWindows, snapAt, spreadOut, writeOpen } from '../src/apps/desktop/windows.ts';
+import { KEYS } from '../src/apps/desktop/keys.ts';
+import { asPlaced, layout, neighbour, readWorkspaces, reduceDesktop, startWith, tilesOf, windowsHere, writeWorkspaces } from '../src/apps/desktop/workspaces.ts';
+import type { DesktopAction } from '../src/apps/desktop/workspaces.ts';
 import { NOWHERE, lastIn, leave, name, recent, refuse, step, visit } from '../src/apps/desktop/trail.ts';
 import { keep, raise } from '../src/apps/desktop/copies.ts';
 import { reduceTray, waiting } from '../src/apps/desktop/tray.ts';
@@ -31,7 +34,7 @@ test('raising a window leaves its place in the list, which an iframe would load 
 });
 
 test('no window is in front when every one is minimised', () => {
-  assert.equal(frontWindow(reduceWindows(three, { type: 'show-desktop' })), undefined);
+  assert.equal(frontWindow(reduceDesktop(startWith(three), { type: 'show-desktop' }).windows), undefined);
 });
 
 test('a snapped window goes back to its own size, and placing one lets it go', () => {
@@ -41,16 +44,92 @@ test('a snapped window goes back to its own size, and placing one lets it go', (
   assert.equal(reduceWindows(snapped, { type: 'place', id: 'a', rect })[0]!.snap, null);
 });
 
-test('tiles stay on the desktop, do not overlap, and leave a minimised window alone', () => {
-  const windows = reduceWindows(openAll(['a', 'b', 'c', 'd', 'e', 'f']), { type: 'minimise', id: 'b' });
-  const tiled = reduceWindows(windows, { type: 'tile', area });
-  assert.deepEqual(tiled[1], windows[1]);
-  const rects = tiled.filter((w) => !w.minimised).map((w) => w.rect);
-  for (const [i, r] of rects.entries()) {
-    assert.ok(r.x >= 0 && r.y >= 0 && r.x + r.width <= area.width && r.y + r.height <= area.height);
-    for (const o of rects.slice(i + 1)) {
-      assert.ok(r.x + r.width <= o.x || o.x + o.width <= r.x || r.y + r.height <= o.y || o.y + o.height <= r.y);
-    }
+const after = (...actions: DesktopAction[]) => actions.reduce(reduceDesktop, startWith(three));
+const apart = (rects: readonly { x: number; y: number; width: number; height: number }[]) => rects.every((r, i) => rects.slice(i + 1).every(
+  (o) => r.x + r.width <= o.x + 1e-9 || o.x + o.width <= r.x + 1e-9 || r.y + r.height <= o.y + 1e-9 || o.y + o.height <= r.y + 1e-9,
+));
+
+test('tiles fill the desktop and do not overlap, however many there are', () => {
+  for (let count = 1; count <= 10; count += 1) {
+    const tiles = layout(count, 0.6);
+    assert.equal(tiles.length, count);
+    assert.ok(Math.abs(tiles.reduce((sum, t) => sum + t.width * t.height, 0) - 1) < 1e-9, `${count} fill it`);
+    assert.ok(apart(tiles), `${count} overlap`);
+  }
+});
+
+test('a minimised window has no tile, and the others share its place', () => {
+  const tiled = after({ type: 'tile' }, { type: 'minimise', id: 'b' });
+  assert.deepEqual([...tilesOf(tiled).keys()], ['a', 'c']);
+  assert.deepEqual([...tilesOf(reduceDesktop(tiled, { type: 'open', id: 'b' })).keys()], ['a', 'b', 'c']);
+});
+
+test('windows let go of their tiles go back to their own places, or stay where the tiles were', () => {
+  const tiled = after({ type: 'tile' });
+  assert.deepEqual(reduceDesktop(tiled, { type: 'float' }), startWith(three));
+  const loose = reduceDesktop(tiled, { type: 'float', area });
+  assert.equal(tilesOf(loose).size, 0);
+  assert.deepEqual(asPlaced(loose, area), asPlaced(tiled, area));
+  const rects = loose.windows.map((w) => w.rect);
+  assert.ok(apart(rects) && rects.every((r) => r.x >= 0 && r.y >= 0 && r.x + r.width <= area.width && r.y + r.height <= area.height));
+});
+
+test('a window goes to another workspace with whoever sends it, and opening it again goes back there', () => {
+  const sent = after({ type: 'send', id: 'a', to: 2 });
+  assert.equal(sent.at, 2);
+  assert.deepEqual(windowsHere(sent).map((w) => w.id), ['a']);
+  assert.deepEqual(sent.windows.map((w) => w.id), ['a', 'b', 'c'], 'its place in the list is kept, or its app would load again');
+  const back = reduceDesktop(sent, { type: 'go', to: 0 });
+  assert.deepEqual(windowsHere(back).map((w) => w.id), ['b', 'c']);
+  assert.equal(reduceDesktop(back, { type: 'open', id: 'a' }).at, 2);
+  assert.deepEqual(reduceDesktop(back, { type: 'open', id: 'd' }).workspaces.map((one) => one.ids), [['b', 'c', 'd'], [], ['a'], []]);
+  assert.deepEqual(reduceDesktop(back, { type: 'show-desktop' }).windows.map((w) => w.minimised), [false, true, true]);
+  assert.deepEqual(reduceDesktop(sent, { type: 'close', id: 'a' }).workspaces[2]!.ids, []);
+  assert.equal(reduceDesktop(back, { type: 'go', to: 9 }), back);
+});
+
+test('the arrows go to the window that way and stop at the edge, among tiles and among windows that float', () => {
+  // a on the left, b over c on the right, and c is in front.
+  const tiled = after({ type: 'tile' });
+  const way = (from: string, to: 'left' | 'right' | 'up' | 'down') => neighbour(reduceDesktop(tiled, { type: 'raise', id: from }), area, to)?.id;
+  assert.deepEqual([way('c', 'up'), way('c', 'left'), way('b', 'down'), way('b', 'left')], ['b', 'a', 'c', 'a']);
+  assert.deepEqual([way('a', 'left'), way('b', 'right'), way('b', 'up')], [undefined, undefined, undefined]);
+  assert.ok(['b', 'c'].includes(way('a', 'right')!));
+  // Each a step down and across from the last.
+  assert.deepEqual([neighbour(startWith(three), area, 'left')?.id, neighbour(startWith(three), area, 'right')], ['b', undefined]);
+  assert.equal(neighbour(startWith([]), area, 'left'), undefined);
+});
+
+test('tiles change places, and the first keeps enough width to be of use', () => {
+  const swapped = after({ type: 'tile' }, { type: 'swap', id: 'c', with: 'a' });
+  assert.deepEqual(swapped.workspaces[0]!.ids, ['c', 'b', 'a']);
+  assert.equal(after({ type: 'tile' }, { type: 'split', by: 5 }).workspaces[0]!.split, 0.8);
+  assert.equal(after({ type: 'tile' }, { type: 'split', by: -5 }).workspaces[0]!.split, 0.2);
+  assert.equal(after({ type: 'split', by: 0.1 }).workspaces[0]!.split, null);
+});
+
+test('a link brings back the workspaces, and one that makes no sense loses no window', () => {
+  assert.equal(writeWorkspaces(startWith(three)), null, 'a desktop with one workspace has nothing to say');
+  const desktop = after({ type: 'tile' }, { type: 'split', by: 0.1 }, { type: 'swap', id: 'a', with: 'c' }, { type: 'send', id: 'b', to: 1 });
+  const link = writeWorkspaces(desktop)!;
+  assert.equal(link, '2.60_c_a.0_b.0.0');
+  assert.equal(new URLSearchParams({ w: link }).toString(), `w=${link}`, 'nothing in it is escaped');
+  const back = readWorkspaces(link, desktop.windows);
+  assert.deepEqual([back.at, back.workspaces], [desktop.at, desktop.workspaces]);
+  for (const junk of ['', '9', 'x.y.z', '1.50_nope_nope', '2.0_a_a.0_a', '1.99_a.1_b.-5_c', '1.0.0.0.0.0_a.0_b']) {
+    const { workspaces, at } = readWorkspaces(junk, three);
+    assert.equal(workspaces.length, 4, junk);
+    assert.ok(workspaces[at], junk);
+    assert.deepEqual(workspaces.flatMap((one) => one.ids).sort(), ['a', 'b', 'c'], junk);
+  }
+});
+
+test('no key of the desktop is given twice, or is one that a browser or a system keeps', () => {
+  assert.equal(new Set(KEYS.map((one) => one.hotkey)).size, KEYS.length);
+  assert.equal(new Set(KEYS.map((one) => one.id)).size, KEYS.length);
+  for (const { hotkey } of KEYS) {
+    assert.match(hotkey, /^Alt\+/);
+    assert.doesNotMatch(hotkey, /Tab|Space|F4|Escape/);
   }
 });
 
@@ -98,9 +177,10 @@ test('a link with a place that makes no sense opens the window anyway', () => {
 
 test('a link to many tiles keeps them as small as they were', () => {
   const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'];
-  const tiled = reduceWindows(openAll(ids), { type: 'tile', area: { width: 1024, height: 600 } });
-  const back = readOpen(writeOpen(tiled), ids)!;
-  assert.deepEqual(back.map((w) => w.rect), tiled.map((w) => ({
+  const small = { width: 1024, height: 600 };
+  const { windows } = [{ type: 'tile' }, { type: 'float', area: small } as const].reduce<ReturnType<typeof startWith>>((all, one) => reduceDesktop(all, one as DesktopAction), startWith(openAll(ids)));
+  const back = readOpen(writeOpen(windows), ids)!;
+  assert.deepEqual(back.map((w) => w.rect), windows.map((w) => ({
     x: Math.round(w.rect.x), y: Math.round(w.rect.y), width: Math.round(w.rect.width), height: Math.round(w.rect.height),
   })));
   assert.ok(back[0]!.rect.width < 360 && back[0]!.rect.height < 240);
@@ -175,6 +255,10 @@ test('a message is read only when it is one of ours and whole, and nothing else 
     null, undefined, 'ready', 7, [], {}, { type: 'ready' }, { mark, type: 'item', item: 'DS-1' }, { mark, type: 'notify', title: 'x', intent: 'loud' },
     { mark, type: 'at', item: 'DS-1' }, { mark, type: 'at', item: 'x'.repeat(2001), title: 'One' }, { mark, type: 'refused' }, { mark, type: 'done' }, { mark, type: 'open', href: 4 }, { mark, type: 'open', href: 'x'.repeat(2001) },
   ]) assert.equal(readFromApp(junk), null, JSON.stringify(junk));
+  assert.deepEqual(readFromApp({ mark, type: 'key', key: 'Alt+K', code: 'KeyK' }), { type: 'key', key: 'Alt+K' });
+  assert.deepEqual(readFromDesktop({ mark, type: 'keys', keys: ['Alt+K'] }), { type: 'keys', keys: ['Alt+K'] });
+  assert.equal(readFromApp({ mark, type: 'key' }), null);
+  assert.equal(readFromDesktop({ mark, type: 'keys', keys: [1] }), null);
   const file = new File(['x'], 'a.txt');
   assert.deepEqual(readFromDesktop({ mark, type: 'files', files: [file] }), { type: 'files', files: [file] });
   assert.deepEqual(readFromApp({ mark, type: 'takes', into: null }), { type: 'takes', into: null });
@@ -284,14 +368,6 @@ test('a copy by a button says what was open when it was pressed, and nothing onc
   await settle();
   assert.deepEqual(heard, ['one from DS-1']);
   assert.equal(clipboard.writeText, write);
-});
-
-test('on a low desktop, tiles go in fewer rows, and stay as they are when none would do', () => {
-  const windows = openAll(['a', 'b', 'c', 'd', 'e', 'f', 'g']);
-  const low = reduceWindows(windows, { type: 'tile', area: { width: 1400, height: 200 } });
-  assert.deepEqual([...new Set(low.map((w) => w.rect.height))], [82]);
-  assert.equal(new Set(low.map((w) => w.rect.y)).size, 2);
-  assert.equal(reduceWindows(windows, { type: 'tile', area: { width: 1024, height: 150 } }), windows);
 });
 
 test('a drag is one pointer\'s, and a second does not move it or end it', () => {
