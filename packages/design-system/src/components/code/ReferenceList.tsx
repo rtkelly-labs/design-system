@@ -8,8 +8,8 @@ const referenceList = recipe({
   slots: {
     root: 'min-w-0 text-content-primary',
     total: 'm-0 pb-2 type-note text-content-secondary',
-    list: 'm-0 list-none border-b border-edge-default p-0',
-    file: 'group border-t border-edge-default',
+    list: 'm-0 list-none border-b border-edge-subtle p-0',
+    file: 'group border-t border-edge-subtle',
     summary: 'flex cursor-pointer list-none items-center gap-2 py-2 pr-1 type-data font-semibold hover:bg-surface-sunken [&::-webkit-details-marker]:hidden',
     chevron: 'shrink-0 text-content-muted',
     count: 'ml-auto shrink-0 font-normal tabular-nums text-content-muted',
