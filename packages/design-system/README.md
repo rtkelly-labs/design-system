@@ -63,7 +63,8 @@ import { FigureFrame, Timeline, UptimeStrip } from '@rtkelly-labs/design-system'
 ```
 
 Use `ActivityGrid` for dated counts such as commits or blog posts, and
-`GanttChart` for work with start and end dates. `FlowDiagram`, `TreeDiagram`,
+`GanttChart` for work with start and end dates. `CommitGraph` draws commits, or
+a stack of pull requests, with their branches. `FlowDiagram`, `TreeDiagram`,
 `ChangeSummary`, and `BeforeAfter` cover relationships and comparisons.
 `SwatchCompare`, `TokenTable`, and `MetricStrip` are measured comparisons, and
 `TermGrid` is a glossary. `TypeSpecimen` shows every type role as it is drawn
