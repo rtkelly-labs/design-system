@@ -11,7 +11,7 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
-**Every component is about 3 KB smaller, gzipped.** Nothing to do. `tailwind-merge` replaces `tailwind-variants` as a dependency. In `cn` and in a `className`, `truncate` and `sr-only` now replace the classes they override (`overflow-auto truncate` is `truncate`), and `cn` ignores a number, so `count && 'mt-2'` no longer adds a class named `0`.
+**A page that uses the components is about 3 KB smaller, gzipped.** Nothing to do. The saving is in code they share, so it is the same for one component or twenty. `tailwind-merge` replaces `tailwind-variants` as a dependency. In `cn` and in a `className`, `truncate` and `sr-only` now replace the classes they override (`overflow-auto truncate` is `truncate`), and `cn` ignores a number, so `count && 'mt-2'` no longer adds a class named `0`.
 
 **A setup mistake says so.** Nothing to do. A theme level this version does not have, such as `midnight`, draws the page on `slate` and warns in development; it used to throw and leave the page blank. `ThemeProvider` also logs an error in development when the stylesheet is loaded but the Tailwind utilities are not, which used to draw every component as a bare browser element without a word.
 
