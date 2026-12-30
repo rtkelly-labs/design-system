@@ -134,7 +134,7 @@ export const MANIFEST = {
   },
   '@axe-core/playwright': {
     kind: 'dev',
-    why: 'Runs axe against a rendered story in `tests/a11y.spec.ts` \u2014 the runtime half of the accessibility surface, where `eslint-plugin-jsx-a11y` is the static half. Nine gates could measure colour to two decimal places and none could observe an accessibility regression until this landed. Held on 4.13: 4.14 reports `label-content-name-mismatch` on the trace and log components, so fix those names in the change that moves it.',
+    why: 'Runs axe against a rendered story in `tests/a11y.spec.ts` \u2014 the runtime half of the accessibility surface, where `eslint-plugin-jsx-a11y` is the static half. Nine gates could measure colour to two decimal places and none could observe an accessibility regression until this landed.',
   },
   '@types/node': {
     kind: 'dev',

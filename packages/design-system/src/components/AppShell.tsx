@@ -709,9 +709,9 @@ function Dock({ label, pages, elsewhere, activeId, highlight, onChoose, onMenu, 
             );
           })}
           <li className="border-l border-edge-default">
-            <button ref={menuRef} type="button" aria-label={elsewhere ? `${label}. ${elsewhere.label}: ${elsewhere.note ?? 'needs a look'}` : label} aria-expanded={false} className={styles.dockEntry()} onClick={onMenu}>
+            <button ref={menuRef} type="button" aria-label={elsewhere ? `All, ${elsewhere.note ?? 'needs a look'} in ${elsewhere.label}, ${label}` : `All, ${label}`} aria-expanded={false} className={styles.dockEntry()} onClick={onMenu}>
               <AppsIcon className="size-6" />
-              <span aria-hidden="true">All</span>
+              <span aria-hidden="true">All</span>{' '}
               {elsewhere && <span className="absolute top-1 right-3" aria-hidden="true"><Count item={elsewhere} /></span>}
             </button>
           </li>
