@@ -158,7 +158,7 @@ function scrollBoxStyle(height: number) {
 
 /**
  * Row virtualization is planned against a fixed row height rather than measured
- * rows: deterministic rendering is a contract here (docs/deterministic-rendering.md),
+ * rows: deterministic rendering is a contract here (docs/testing.md),
  * and a measured engine would make the snapshot of a 10k-row table depend on font
  * loading. Multi-line cell content is therefore clipped to `rowHeight`.
  */

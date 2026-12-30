@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 /**
- * Before and after, on the pull request — Piece 2 of `docs/evidence-pipeline.md`,
- * as stills rather than video.
+ * Before and after, on the pull request, as stills (`docs/operations.md`).
  *
  * The visual suite's screenshot cases render every asserted story in the pinned
  * image. No baseline is committed (ADR 0009): `pr-evidence.yml` renders the PR's

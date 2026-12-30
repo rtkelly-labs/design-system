@@ -219,13 +219,13 @@ describe('Button — pending', () => {
 });
 
 /**
- * Phase 1 decisions D1-D4. The classes are the contract here: the looks were
+ * The classes are the contract here: the looks were
  * chosen on a board as exact utility sets, and jsdom cannot measure pixels.
  */
 describe('Button variants and sizes', () => {
   const classesOf = () => screen.getByRole('button').className;
 
-  it('defaults to quiet: neutral outline, transparent fill, no shadow at rest (D1-A)', () => {
+  it('defaults to quiet: neutral outline, transparent fill, no shadow at rest', () => {
     render(<Button>Cancel</Button>);
     const cls = classesOf();
     expect(cls).toContain('border-edge-default');
@@ -237,7 +237,7 @@ describe('Button variants and sizes', () => {
     expect(cls.split(/\s+/)).not.toContain('shadow-hard-md');
   });
 
-  it('draws secondary as an edge-strong outline, with a hard shadow only when strong (D2-B)', () => {
+  it('draws secondary as an edge-strong outline, with a hard shadow only when strong', () => {
     render(<Button variant="secondary">Save draft</Button>);
     const tokens = classesOf().split(/\s+/);
     expect(tokens).toContain('border-edge-strong');
@@ -247,7 +247,7 @@ describe('Button variants and sizes', () => {
     expect(tokens).not.toContain('bg-accent-secondary');
   });
 
-  it('draws danger as an outline that fills on hover and focus (D3-B)', () => {
+  it('draws danger as an outline that fills on hover and focus', () => {
     render(<Button variant="danger">Delete</Button>);
     const cls = classesOf();
     expect(cls).toContain('border-intent-danger');
@@ -258,7 +258,7 @@ describe('Button variants and sizes', () => {
     expect(cls).toContain('focus-visible:text-content-inverse');
   });
 
-  it('sizes on the control scale: xs 28px, icon 32px, icon-touch 40px (D4, ADR 0011)', () => {
+  it('sizes on the control scale: xs 28px, icon 32px, icon-touch 40px (ADR 0011)', () => {
     // The pixel values live in `media.ts`; the class names are the contract.
     const { rerender } = render(<Button size="xs">GO</Button>);
     expect(classesOf()).toContain('h-control-xs');

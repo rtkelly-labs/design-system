@@ -115,11 +115,13 @@ jobs:
     uses: ./.github/workflows/reports.yml
     with:
       gate: true
-    # `contents: write` is for its `publish` job, which runs only on a tag. A
-    # called job may not ask for more than this grants, even one that is skipped.
+    # `contents: write` and `pull-requests: read` are for its `publish` job, which
+    # runs only on a tag. A called job may not ask for more than this grants, even
+    # one that is skipped: the whole run then fails to start.
     permissions:
       contents: write
       actions: read
+      pull-requests: read
 
   report:
     name: report
