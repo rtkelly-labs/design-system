@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { A11yMenu, A11ySettings, describeA11y } from './A11ySettings';
 import { A11yProvider } from './A11yProvider';

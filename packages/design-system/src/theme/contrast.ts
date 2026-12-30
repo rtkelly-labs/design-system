@@ -28,7 +28,10 @@ export interface Rgb {
 }
 
 const HEX = /^#([0-9a-f]{3,8})$/i;
-const RGB_FN = /^rgba?\(\s*([0-9.]+)[\s,]+([0-9.]+)[\s,]+([0-9.]+)(?:[\s,/]+([0-9.]+))?\s*\)$/i;
+// Digits can match in only one way, so a long value that is not a colour is refused as fast as a short one.
+const NUMBER = String.raw`(\d+(?:\.\d+)?|\.\d+)`;
+const RGB_COMMAS = new RegExp(String.raw`^rgba?\(\s*${NUMBER}\s*,\s*${NUMBER}\s*,\s*${NUMBER}(?:\s*,\s*${NUMBER})?\s*\)$`, 'i');
+const RGB_SPACES = new RegExp(String.raw`^rgba?\(\s*${NUMBER}\s+${NUMBER}\s+${NUMBER}(?:\s*/\s*${NUMBER})?\s*\)$`, 'i');
 
 /** Parse `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb()` and `rgba()`. */
 export function parseColor(value: string): Rgb {
@@ -56,7 +59,7 @@ export function parseColor(value: string): Rgb {
     }
   }
 
-  const fn = RGB_FN.exec(input);
+  const fn = RGB_COMMAS.exec(input) ?? RGB_SPACES.exec(input);
   if (fn) {
     return {
       r: Number(fn[1]),
@@ -533,7 +536,7 @@ export function auditContrast(
  * Reported, not gated. It is the other half of tuning `text.muted`: darkening it
  * for legibility is free until it lands so close to `text.secondary` that the
  * two stop reading as two tones. #372 measured `#4f4a3d` on sketch at 7 Lc from
- * secondary, which is why `#5c5546` was chosen instead.
+ * secondary, which is why its muted stays at the lightness it has.
  */
 export interface TextHierarchyStep {
   level: ThemeLevel;
@@ -866,4 +869,44 @@ export function auditReaderColors(
     }
   }
   return out;
+}
+
+/** A colour as `#rrggbb`, without its alpha, or `null` when it is not hex, `rgb()` or `rgba()`. */
+export function toHex(value: string): string | null {
+  let color: Rgb;
+  try {
+    color = parseColor(value);
+  } catch {
+    return null;
+  }
+  const channel = (v: number) => Math.min(255, Math.round(v)).toString(16).padStart(2, '0');
+  return `#${channel(color.r)}${channel(color.g)}${channel(color.b)}`;
+}
+
+export interface NearColor {
+  name: string;
+  value: string;
+  /** How far away it looks: 0 is the same colour, below about 0.02 few people see a difference, and black to white is 1. */
+  distance: number;
+}
+
+/**
+ * The colours in `colors` that look most like `value`, nearest first.
+ *
+ * It answers "which token is this?" about a colour from a screenshot or an old
+ * stylesheet. Give it one group of a level, such as `LEVELS.sketch.accent`:
+ * roles in different groups can share a value, and only you know which job the
+ * colour has. Nothing for a `value` that cannot be read, and an entry that
+ * cannot be is left out.
+ */
+export function nearestColors(value: string, colors: Readonly<Record<string, string>>, most = 3): NearColor[] {
+  const hex = toHex(value);
+  if (!hex) return [];
+  return Object.entries(colors)
+    .flatMap(([name, one]): NearColor[] => {
+      const other = toHex(one);
+      return other ? [{ name, value: one, distance: distance(hex, other) }] : [];
+    })
+    .sort((x, y) => x.distance - y.distance)
+    .slice(0, most);
 }

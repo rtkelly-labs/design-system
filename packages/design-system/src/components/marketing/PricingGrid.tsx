@@ -41,7 +41,7 @@ export interface PricingGridProps
  * ```tsx
  * <PricingGrid title="Pricing" columns={2}>
  *   <PricingTier name="Solo" price="$0" period="/month" features={['One workspace']} />
- *   <PricingTier name="Team" price="$12" period="/seat" badge="POPULAR" accent="tertiary" />
+ *   <PricingTier name="Team" price="$12" period="/seat" badge="Popular" accent="tertiary" />
  * </PricingGrid>
  * ```
  */
@@ -122,14 +122,14 @@ export interface PricingTierProps extends Omit<HTMLAttributes<HTMLDivElement>, '
 const pricingTier = recipe({
   slots: {
     root: 'relative flex flex-col justify-between',
-    badge: 'absolute -top-3 left-4 inline-block px-2 py-[0.15rem] font-sans text-[length:var(--ds-type-caption)] font-bold uppercase text-content-inverse',
-    name: 'mb-2 font-display text-[1.1rem] font-extrabold text-content-primary',
+    badge: 'absolute -top-3 left-4 inline-block px-2 py-[0.15rem] type-status text-content-inverse',
+    name: 'mb-2 type-body type-strong text-content-primary',
     priceRow: 'mb-4',
-    price: 'font-display text-[3rem] font-black',
-    period: 'font-sans text-[0.85rem] text-content-muted',
-    description: 'mb-6 font-sans text-[length:var(--ds-type-caption)] leading-[1.5] text-content-primary opacity-80',
+    price: 'type-stat',
+    period: 'type-note text-content-muted',
+    description: 'mb-6 type-note text-content-primary opacity-80',
     features: 'm-0 mb-6 list-none p-0',
-    feature: 'mb-[0.6rem] flex items-start gap-2 font-sans text-[length:var(--ds-type-caption)] text-content-primary opacity-90',
+    feature: 'mb-[0.6rem] flex items-start gap-2 type-note text-content-primary opacity-90',
     tick: 'mt-[2px] shrink-0 text-intent-success',
     action: 'mt-auto border-t border-edge-strong pt-4',
   },
@@ -153,7 +153,7 @@ const pricingTier = recipe({
  *   description="For a team that ships together."
  *   features={['Shared workspaces', 'Audit log']}
  *   accent="tertiary"
- *   badge="POPULAR"
+ *   badge="Popular"
  *   action={<Button variant="tertiary" className="w-full justify-center">Start</Button>}
  * />
  * ```

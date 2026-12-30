@@ -77,8 +77,7 @@ export function DocsHeader({
    * of the header renders.
    */
   const theme = useOptionalTheme();
-  // The same arrangement: offered where there is a provider to keep the choice. These
-  // settings hold the theme too, so with them the menu of levels is not drawn.
+  // The same arrangement: offered where there is a provider to keep the choice.
   const a11y = useOptionalA11y();
 
   useEffect(() => {
@@ -165,7 +164,8 @@ export function DocsHeader({
           * Cycling made the choice a guess: nothing said what the next press
           * would pick, and reaching the last of N levels took N-1 presses.
           * The menu names every level, marks the current one, and closes on
-          * a choice — the choice is the whole point of opening it.
+          * a choice — the choice is the whole point of opening it. The accessibility
+          * settings hold the theme too, so with them there is no menu.
           */}
         {theme && !a11y && (
           <Menu

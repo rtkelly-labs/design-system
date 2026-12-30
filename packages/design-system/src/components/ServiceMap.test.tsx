@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import type { ServiceGraph } from '../lib/serviceGraph';
@@ -50,6 +50,13 @@ describe('ServiceMap', () => {
     const weight = (to: string) => container.querySelector(`[data-slot="service-map-edge"][data-to="${to}"] path:last-child`)?.getAttribute('stroke-width');
     expect(weight('db')).toBe('4.5');
     expect(weight('users')).toBe('3.5');
+  });
+
+  it('dashes nothing: a link back up the graph loops underneath (ADR 0019)', () => {
+    const { container } = render(<ServiceMap {...stories.Wide.args} />);
+    act(() => node('catalog').focus());
+    expect(container.querySelector('[data-part="focus-ring"]')).toBeTruthy();
+    expect(container.querySelector('[stroke-dasharray]')).toBeNull();
   });
 
   it('labels edges with calls and error rate', () => {

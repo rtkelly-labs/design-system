@@ -25,10 +25,10 @@ import { CONTROL_SIZE_ATTRIBUTE, CSS_MEDIUM, LOOPS, LOOP_KEYFRAMES, MEDIA_DEFINI
 import { FACE_SETTING, STRENGTH_SETTING, TYPE_ROLES, TYPE_SETS, TYPE_SET_ATTRIBUTE, WORD_SPACE } from '../src/theme/type.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-// Generated straight into the file consumers already import, rather than into a
-// second file behind an @import — one fewer thing to copy at build time and one
-// fewer way for the two to disagree.
+// Both entrypoints use the same renderer; strict only resets Tailwind namespaces.
 const OUTPUT = path.join(ROOT, 'src', 'theme.css');
+const STRICT_OUTPUT = path.join(ROOT, 'src', 'theme.strict.css');
+const STRICT_RESETS = ['color', 'font', 'radius', 'shadow', 'inset-shadow', 'drop-shadow', 'text-shadow'];
 
 const BANNER = `/* GENERATED FILE — DO NOT EDIT.
  *
@@ -428,12 +428,18 @@ function mediumTheme(medium) {
   return lines.join('\n');
 }
 
-/** The sizes of each set (ADR 0017). `page` is also what a role falls back to with no set declared. */
+const roleCase = (role, set) => (role.capitals?.includes(set) ? 'uppercase' : 'none');
+const roleTracking = (role, set) => (role.tracking && (!role.capitals || role.capitals.includes(set)) ? `${role.tracking}em` : 'normal');
+
+/** The sizes of each set (ADR 0017), and the capitals of a role that has them in one set only. `page` is also what a role falls back to with no set declared. */
 function typeSets() {
   return TYPE_SETS.map((set) => {
     const body = Object.entries(TYPE_ROLES).flatMap(([name, role]) => {
       const [size, leading] = role.size[set];
-      return [`  --ds-role-${name}-size: ${size}rem;`, `  --ds-role-${name}-leading: ${leading};`];
+      const lines = [`  --ds-role-${name}-size: ${size}rem;`, `  --ds-role-${name}-leading: ${leading};`];
+      // A role whose capitals depend on the set says so in every set, so one inside another is right.
+      if (role.capitals && role.capitals.length < TYPE_SETS.length) lines.push(`  --ds-role-${name}-case: ${roleCase(role, set)};`, `  --ds-role-${name}-tracking: ${roleTracking(role, set)};`);
+      return lines;
     });
     return `[${TYPE_SET_ATTRIBUTE}="${set}"] {\n${body.join('\n')}\n}`;
   }).join('\n\n');
@@ -457,9 +463,9 @@ function typeUtilities() {
   font-size: ${own('size', `${size}rem`)};
   line-height: ${own('leading', leading)};
   font-weight: ${own('strength', `var(${STRENGTH_SETTING[role.strength]})`)};
-  letter-spacing: ${own('tracking', role.tracking ? `${role.tracking}em` : 'normal')};
+  letter-spacing: ${own('tracking', roleTracking(role, 'page'))};
   word-spacing: ${own('word', `var(--ds-word-${role.face === 'code' ? 'code' : 'text'})`)} !important;
-  text-transform: ${own('case', role.capitals ? 'uppercase' : 'none')};
+  text-transform: ${own('case', roleCase(role, 'page'))};
   font-variant-numeric: ${own('figures', role.figures ? 'tabular-nums' : 'normal')};
 }`;
   });
@@ -619,13 +625,17 @@ ${blocks('[data-a11y-contrast="high"]', (_, def) => applyHighContrast(def))}
 `;
 }
 
-function render() {
+function render(strict = false) {
+  const resets = strict
+    ? '  /* Remove Tailwind defaults before restoring the system aliases. */\n' +
+      STRICT_RESETS.map((name) => `  --${name}-*: initial;`).join('\n') + '\n\n'
+    : '';
   const [firstLevel] = THEME_LEVELS;
   const byPolarity = (polarity) => THEME_LEVELS.filter((l) => LEVELS[l].polarity === polarity);
 
   const sections = [];
 
-  sections.push(BANNER);
+  sections.push(strict ? BANNER.replace('/theme.css', '/theme.strict.css') : BANNER);
   sections.push(`
 /* Tailwind v4 skips node_modules during automatic content detection, so the
  * utilities used inside the compiled components would never be generated in a
@@ -709,7 +719,7 @@ ${['strong', 'quiet'].map((weight) => `@custom-variant ${weight} (${weightVarian
    references; the literals live in the level blocks below. */
 
 @theme {
-${TAILWIND_ALIASES}
+${resets}${TAILWIND_ALIASES}
 
   --font-sans: var(--ds-font-body);
   --font-display: var(--ds-font-display);
@@ -773,7 +783,7 @@ ${currentControlTheme()}
 
 /* Type roles (ADR 0017), declared in \`src/theme/type.ts\`. A component writes
  * \`type-label\` or \`type-code\`, and \`type-strong\` or \`type-normal\` where one
- * part differs. \`data-type-set\` on a container picks its sizes; overriding a
+ * part differs. \`data-type-set\` on a page picks its sizes and whether group labels are in capitals; overriding a
  * setting there (\`--ds-font-mono\`) or one role (\`--ds-role-label-strength\`)
  * swaps it for everything inside. The values are defaults: every one can be
  * changed, and a set of your own is a \`[data-type-set="yours"]\` rule. */
@@ -807,7 +817,7 @@ ${loopTheme()}
    * check:fonts holds every rendered character to that. */
   --ds-font-display: var(--font-barlow, "Barlow"), "Symbols Nerd Font Mono", "DS Symbols", sans-serif;
   --ds-font-body: var(--font-barlow, "Barlow"), "Symbols Nerd Font Mono", "DS Symbols", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --ds-font-mono: var(--font-ibm-plex-mono, "IBM Plex Mono"), "Symbols Nerd Font Mono", "DS Symbols", "Courier New", monospace;
+  --ds-font-mono: var(--font-jetbrains-mono, "JetBrains Mono"), "Symbols Nerd Font Mono", "DS Symbols", "Courier New", monospace;
 }`);
 
   sections.push(`
@@ -859,27 +869,29 @@ ${TAILWIND_ALIASES}
   return `${sections.join('\n')}`.replace(/\n{3,}/g, '\n\n').trimStart() + '\n';
 }
 
-const css = render();
+const outputs = [[OUTPUT, render()], [STRICT_OUTPUT, render(true)]];
 const check = process.argv.includes('--check');
 
-if (check) {
-  let existing = '';
-  try {
-    existing = readFileSync(OUTPUT, 'utf8');
-  } catch {
-    console.error(`${path.basename(OUTPUT)} is missing. Run \`pnpm tokens:build\`.`);
-    process.exit(1);
-  }
-  if (existing !== css) {
-    console.error(
-      `${path.basename(OUTPUT)} is out of date with src/theme/levels.ts.\nRun \`pnpm tokens:build\` and commit the result.`,
+for (const [output, css] of outputs) {
+  if (check) {
+    let existing = '';
+    try {
+      existing = readFileSync(output, 'utf8');
+    } catch {
+      console.error(`${path.basename(output)} is missing. Run \`pnpm tokens:build\`.`);
+      process.exit(1);
+    }
+    if (existing !== css) {
+      console.error(
+        `${path.basename(output)} is out of date with src/theme/levels.ts.\nRun \`pnpm tokens:build\` and commit the result.`,
+      );
+      process.exit(1);
+    }
+    console.log(`${path.basename(output)} is up to date (${THEME_LEVELS.length} levels).`);
+  } else {
+    writeFileSync(output, css, 'utf8');
+    console.log(
+      `Wrote src/${path.basename(output)} — ${THEME_LEVELS.length} levels: ${THEME_LEVELS.join(', ')}`,
     );
-    process.exit(1);
   }
-  console.log(`${path.basename(OUTPUT)} is up to date (${THEME_LEVELS.length} levels).`);
-} else {
-  writeFileSync(OUTPUT, css, 'utf8');
-  console.log(
-    `Wrote src/${path.basename(OUTPUT)} — ${THEME_LEVELS.length} levels: ${THEME_LEVELS.join(', ')}`,
-  );
 }

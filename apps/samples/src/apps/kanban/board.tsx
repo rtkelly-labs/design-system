@@ -23,7 +23,9 @@ import {
   Badge,
   Button,
   ButtonGroup,
+  DragIcon,
   EmptyState,
+  InlineAction,
   Input,
   Menu,
   MenuItem,
@@ -31,6 +33,7 @@ import {
   MenuRadioItem,
   MenuSeparator,
   Modal,
+  MoreIcon,
   Progress,
   Select,
   Tag,
@@ -38,6 +41,8 @@ import {
   Toolbar,
   useToast,
 } from '@rtkelly-labs/design-system';
+import { refused, shown } from '../../samples/useDesktop';
+import { useLinkedItem } from '../../samples/useLinkedItem';
 import {
   ASSIGNEES,
   COLUMNS,
@@ -290,20 +295,22 @@ export default function KanbanBoard() {
 
   /* --------------------------------------------------------------- mutations */
 
-  const openDraft = (id: string | 'new', column: ColumnId = 'backlog') => {
-    if (id === 'new') {
-      setDraft({ id, title: '', description: '', column, priority: 'P2', assignee: 'none' });
-      return;
-    }
+  const draftOf = (id: string | 'new', column: ColumnId = 'backlog'): Draft => {
+    if (id === 'new') return { id, title: '', description: '', column, priority: 'P2', assignee: 'none' };
     const t = stateRef.current.tasks[id];
-    setDraft({
+    return {
       id,
       title: t.title,
       description: t.description,
       column: columnOf(stateRef.current, id),
       priority: t.priority,
       assignee: t.assignee ?? 'none',
-    });
+    };
+  };
+  const openDraft = (id: string | 'new', column?: ColumnId) => {
+    const next = draftOf(id, column);
+    setDraft(next);
+    if (id !== 'new') shown(id, next.title);
   };
 
   const saveDraft = () => {
@@ -332,6 +339,20 @@ export default function KanbanBoard() {
     }
     setDraft(null);
   };
+
+  useLinkedItem((id) => {
+    // A deleted card is still a task, for Undo, but is in no column.
+    if (draft?.id === id || !COLUMNS.some((col) => stateRef.current.order[col.id].includes(id))) return;
+    if (draft) {
+      const saved = draftOf(draft.id, draft.column);
+      if ((Object.keys(saved) as (keyof Draft)[]).some((key) => saved[key] !== draft[key])) {
+        toast.show({ title: `${id} not opened`, description: 'Save or cancel the card that is open first.', intent: 'warning' });
+        refused(id);
+        return;
+      }
+    }
+    openDraft(id);
+  });
 
   const remove = (id: string) => {
     const before = stateRef.current;
@@ -402,11 +423,11 @@ export default function KanbanBoard() {
   );
 
   return (
-    <main className="min-h-screen bg-surface-base p-4 font-mono text-content-primary sm:p-6 print:p-0">
+    <main data-type-set="dense" className="min-h-screen bg-surface-base p-4 font-mono text-content-primary sm:p-6 print:p-0">
       <header className="mb-4 flex flex-col gap-4 print:mb-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="m-0 text-xs font-bold tracking-widest text-accent-primary uppercase">Project / DS-CORE</p>
+            <p className="m-0 font-sans text-sm font-bold text-content-secondary">DS Core</p>
             <h1 className="m-0 font-display text-3xl font-bold uppercase tracking-tight">Sprint 42 board</h1>
           </div>
           <div className="w-full max-w-xs print:max-w-[16rem]">
@@ -503,7 +524,7 @@ export default function KanbanBoard() {
                         : `${ids.length} cards`
                     }
                   >
-                    {col.wip !== undefined ? `${ids.length}/${col.wip}${wipOver ? ' OVER' : ''}` : ids.length}
+                    {col.wip !== undefined ? `${ids.length}/${col.wip}${wipOver ? ' over' : ''}` : ids.length}
                   </span>
                 </div>
                 <SortableContext id={col.id} items={vis} strategy={verticalListSortingStrategy}>
@@ -571,7 +592,7 @@ export default function KanbanBoard() {
                     </form>
                   ) : (
                     <Button size="xs" onClick={() => startAdding(col.id)}>
-                      + Add card
+                      Add card
                     </Button>
                   )}
                 </div>
@@ -643,6 +664,11 @@ export default function KanbanBoard() {
               value={draft.description}
               onChange={(e) => setDraft({ ...draft, description: e.target.value })}
             />
+            {state.tasks[draft.id]?.issue && (
+              <p className="m-0 text-sm text-content-secondary">
+                Made from <InlineAction href={`/inbox/?item=${state.tasks[draft.id].issue}`}>{state.tasks[draft.id].issue}</InlineAction> in the inbox
+              </p>
+            )}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <Select
                 label="Column"
@@ -717,7 +743,7 @@ function CardItem({ task, column, onOpen, onMove, onDelete }: CardItemProps) {
         <div className="mb-1 flex items-center justify-between gap-2">
           <span className="flex items-center gap-2 text-xs text-content-muted">
             <span className="cursor-grab px-1 font-bold" aria-hidden="true">
-              ::
+              <DragIcon />
             </span>
             {task.id}
           </span>
@@ -726,7 +752,7 @@ function CardItem({ task, column, onOpen, onMove, onDelete }: CardItemProps) {
               align="end"
               trigger={
                 <Button size="icon" className="border-transparent" aria-label={`Actions for ${task.id}`}>
-                  ...
+                  <MoreIcon />
                 </Button>
               }
             >

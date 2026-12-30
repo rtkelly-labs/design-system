@@ -17,7 +17,8 @@ export type { CompositionGap } from '../lib/composition';
  * - `field` — a stacked form row: tops aligned, so controls sit level under
  *   their labels and helper or error text under one field never moves the
  *   others. Put an item with no label (a submit button) in a `FieldAction`,
- *   which draws an empty one. Labels must stay on one line: a label that wraps
+ *   which draws an empty one; in development a bare `Button` there is warned
+ *   about. Labels must stay on one line: a label that wraps
  *   moves its own control down. Keep them short, or give the row room.
  * - `start`, `end`, `stretch` — box edges, for what is not a control.
  */
@@ -118,6 +119,8 @@ export const Inline = forwardRef<HTMLElement, InlineProps>(function Inline(
     <Element
       ref={ref as never}
       data-slot="inline"
+      // For `Button`'s development check: a server component cannot look at its children.
+      data-field-row={align === 'field' ? '' : undefined}
       {...controlSizeAttribute(controlSize)}
       {...props}
       className={inline({ align, justify, wrap, class: `${GAP_CLASS[gap ?? 'inherit']} ${className ?? ''}` })}

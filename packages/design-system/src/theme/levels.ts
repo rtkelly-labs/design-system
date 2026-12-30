@@ -272,7 +272,11 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     delta: {
       added: '#68da78',
       removed: '#ff8585', // red, the same Hue as intent.danger, as on sketch
-      moved: '#ca95fe',
+      // DECISION (owner, 2026-12): a move is neither good nor bad, so it has no
+      // hue. It is drawn in text.secondary and told apart by its mark. Was
+      // palette.violet, which is also syntax.keyword and accent.secondary, so a
+      // keyword and a moved line were one colour.
+      moved: '#b9b9bf', // text.secondary
     },
     deltaGround: {
       added: '#17321f',
@@ -325,7 +329,7 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     deltaHue: {
       added: 'green',
       removed: 'red',
-      moved: 'violet',
+      moved: 'neutral',
     },
     palette: {
       red: '#ff8585', // 16deg — levelled from #ff586e
@@ -358,7 +362,7 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
 
   sketch: {
     label: 'Sketch',
-    description: 'Warm paper and pen ink. The light half of the pair.',
+    description: 'Warm paper, pen ink and blue-grey pencil. The light half of the pair.',
     polarity: 'light',
     surface: {
       base: '#f5f3ec', // sketch paper
@@ -369,17 +373,15 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     text: {
       primary: '#23262e', // sketch ink
       secondary: '#33373f',
-      // Was #6a6252: 5.03:1 / APCA Lc 68 on `sunken`, carried by 11px labels.
-      // Now 6.16:1 / Lc 73 there. Darker still (#4f4a3d) left muted 7 Lc from
-      // `secondary`, and the two tones stopped reading as two. accent.quiet keeps
-      // the old value.
-      muted: '#5c5546',
+      // Blue-grey, like the ink: these greys were brown, at the same lightness. Darker
+      // leaves muted too close to `secondary` for the two to read as two.
+      muted: '#4b5767',
       inverse: '#f5f3ec',
     },
     border: {
       strong: '#23262e',
-      default: '#8f8672',
-      subtle: '#c8c3b4', // darker than sketch's #d8d3c4, which was 1.25:1 on a pure-white `raised`
+      default: '#778495',
+      subtle: '#bdc4cc'
     },
     accent: {
       primary: '#1450d7', // palette.blue
@@ -390,7 +392,7 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       // status colour to either is 0.118 away.
       secondary: '#7719b6', // palette.violet
       tertiary: '#b4006c', // palette.pink
-      quiet: '#6a6252',
+      quiet: '#576475',
     },
     intent: {
       info: '#1450d7',
@@ -402,7 +404,7 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     delta: {
       added: '#006b2e',
       removed: '#bd0010',
-      moved: '#7719b6',
+      moved: '#33373f', // text.secondary; see the decision on slate
     },
     deltaGround: {
       added: '#dcefdc',
@@ -416,7 +418,7 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       constant: '#974503', // palette.orange
       function: '#1450d7', // palette.blue
       type: '#b4006c', // palette.pink
-      comment: '#5c5546', // text.muted
+      comment: '#4b5767', // text.muted
       punctuation: '#33373f', // text.secondary
     },
     syntaxHue: {
@@ -456,7 +458,7 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     deltaHue: {
       added: 'green',
       removed: 'red',
-      moved: 'violet',
+      moved: 'neutral',
     },
     palette: {
       red: '#bd0010', // 16deg — was #dc2626, 4.03:1 — failed WCAG AA
@@ -578,7 +580,7 @@ export const SYSTEM_LEVEL: Readonly<Record<Polarity, ThemeLevel>> = {
  * asserted in `media.test.ts`), and this is exactly the non-colour,
  * light-vs-dark property the polarity variants exist for. Emitted per level as
  * `--ds-ink-weight` and applied in `styles.css`'s base layer, so any weight
- * utility still wins. Barlow and IBM Plex Mono ship static cuts, and both resolve
+ * utility still wins. Barlow and JetBrains Mono come as static cuts, and both resolve
  * 450 to their 500.
  */
 export const INK_WEIGHT: Readonly<Record<Polarity, number>> = {

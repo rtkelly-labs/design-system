@@ -9,6 +9,9 @@ import { recipe } from '../lib/recipe';
 import { shapeClass } from '../lib/shape';
 import { Button } from './Button';
 import { Drawer } from './Drawer';
+import { PortalTypeSetContext } from './portalTheme';
+import { TYPE_SET_ATTRIBUTE } from '../theme/type';
+import type { TypeSet } from '../theme/type';
 
 interface AppShellContextValue {
   /** Whether `AppShell` was given a sidebar, so the topbar knows to offer a toggle. */
@@ -55,6 +58,11 @@ export interface AppShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'cla
    * from inside the drawer, or the viewport widening past the breakpoint.
    */
   onSidebarOpenChange?: (open: boolean) => void;
+  /**
+   * What the pages in it are for. `dense`, the default, is a page you work in, whose group labels are
+   * in capitals. Give `page` for one that is read, such as docs.
+   */
+  'data-type-set'?: TypeSet | (string & {});
   /** Merged into the root's classes. */
   className?: string;
 }
@@ -104,6 +112,7 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
     defaultSidebarOpen = false,
     onSidebarOpenChange,
     className,
+    [TYPE_SET_ATTRIBUTE]: typeSet = 'dense',
     ...props
   },
   ref,
@@ -130,13 +139,15 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
 
   return (
     <AppShellContext.Provider value={context}>
-      <div ref={ref} data-slot="app-shell" className={styles.root({ class: className })} {...props}>
+     <PortalTypeSetContext.Provider value={typeSet}>
+      <div ref={ref} data-slot="app-shell" {...{ [TYPE_SET_ATTRIBUTE]: typeSet }} className={styles.root({ class: className })} {...props}>
         {sidebar}
         <div data-slot="app-shell-column" className={styles.column()}>
           {topbar}
           {children}
         </div>
       </div>
+     </PortalTypeSetContext.Provider>
     </AppShellContext.Provider>
   );
 });
@@ -270,16 +281,16 @@ export interface AppNavItem {
 
 const navStyles = recipe({
   slots: {
-    nav: 'font-sans text-sm',
-    heading: 'mb-2 px-3 font-sans text-xs font-bold uppercase tracking-widest text-content-muted',
+    nav: 'type-body text-control-sm',
+    heading: 'mb-2 px-3 type-group text-content-muted',
     list: 'flex flex-col gap-1.5',
     nested: 'mt-1.5 ml-3 flex flex-col gap-1.5 border-l strong:border-l-2 border-edge-default strong:border-edge-strong pl-3',
     entry:
-      'flex w-full items-center gap-2.5 border-2 px-3 py-2 text-left font-bold no-underline',
+      'flex w-full items-center gap-2.5 border-2 px-3 py-2 text-left type-strong no-underline',
     iconFrame: 'inline-flex shrink-0',
     icon: 'h-4 w-4',
     label: `min-w-0 flex-1 truncate ${shapeClass('label')}`,
-    group: 'flex items-center gap-2.5 px-3 py-2 font-bold text-content-muted',
+    group: 'flex items-center gap-2.5 px-3 py-2 type-strong text-content-muted',
   },
   variants: {
     active: {

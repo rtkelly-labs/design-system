@@ -35,15 +35,15 @@ colors:
     surface_overlay: "rgba(35, 38, 46, 0.72)"
     text_primary: "#23262e"
     text_secondary: "#33373f"
-    text_muted: "#5c5546"
+    text_muted: "#4b5767"
     text_inverse: "#f5f3ec"
     border_strong: "#23262e"
-    border_default: "#8f8672"
-    border_subtle: "#c8c3b4"
+    border_default: "#778495"
+    border_subtle: "#bdc4cc"
     accent_primary: "#1450d7" # blue
     accent_secondary: "#7719b6" # violet
     accent_tertiary: "#b4006c" # pink
-    accent_quiet: "#6a6252"
+    accent_quiet: "#576475"
     intent_info: "#1450d7" # blue
     intent_success: "#006b2e" # green
     intent_warning: "#705a00" # yellow
@@ -51,7 +51,7 @@ colors:
 typography:
   display: '"Barlow", "Symbols Nerd Font Mono", "DS Symbols", sans-serif'
   body: '"Barlow", "Symbols Nerd Font Mono", "DS Symbols", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
-  mono: '"IBM Plex Mono", "Symbols Nerd Font Mono", "DS Symbols", "Courier New", monospace'
+  mono: '"JetBrains Mono", "Symbols Nerd Font Mono", "DS Symbols", "Courier New", monospace'
 rounded:
   none: "0px"
   sm: "0px"

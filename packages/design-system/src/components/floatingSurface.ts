@@ -69,6 +69,14 @@ export const floatingSurface = recipe({
   },
 });
 
+// `Menu` and `ContextMenu` are one list, opened two ways. A minimum width so
+// short labels do not make a sliver, and the available height as a cap, so a
+// long menu scrolls inside itself.
+export const menuSurface = recipe({
+  extend: floatingSurface,
+  slots: { popup: 'min-w-48 max-h-(--available-height) overflow-y-auto py-1' },
+});
+
 // The parts only `Popover` and `Menu` render. Kept beside the surface so the
 // header a popover wears is visibly the dialogs' header at a smaller scale.
 export const floatingParts = recipe({
@@ -98,7 +106,7 @@ export const floatingParts = recipe({
     danger: 'text-intent-danger data-[highlighted]:bg-intent-danger',
     indicator: 'flex w-4 shrink-0 justify-center font-bold',
     groupLabel:
-      'px-3 pt-2 pb-1 text-xs font-bold uppercase tracking-wider text-content-secondary',
+      'px-3 pt-2 pb-1 type-group text-content-secondary',
     separator: 'my-1 h-0.5 bg-edge-strong',
   },
 });

@@ -85,6 +85,7 @@ export const A11ySettings = forwardRef<HTMLDivElement, A11ySettingsProps>(functi
         <div>
           <SegmentedControl
             label="Theme"
+            data-control-size="sm"
             value={theme.level}
             choices={theme.levels.map((level) => ({ value: level, label: LEVELS[level].label }))}
             onValueChange={(next) => {
@@ -101,6 +102,7 @@ export const A11ySettings = forwardRef<HTMLDivElement, A11ySettingsProps>(functi
           <div key={setting}>
             <SegmentedControl
               label={label}
+              data-control-size="sm"
               value={state[setting]}
               choices={A11Y_CHOICES[setting].map((value) => ({ value, label: (choices as Record<string, string>)[value]! }))}
               onValueChange={(next) => set(setting, next as A11yState[typeof setting])}
@@ -138,7 +140,7 @@ const TRIGGER =
  *
  * @example
  * ```tsx
- * <SiteHeader brand="RTK" actions={<A11yMenu />} />
+ * <SiteHeader brand="Site name" actions={<A11yMenu />} />
  * ```
  */
 export const A11yMenu = forwardRef<HTMLButtonElement, A11yMenuProps>(function A11yMenu(

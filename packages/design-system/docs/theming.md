@@ -98,7 +98,7 @@ consumers keep compiling, but they are deprecated — do not use them in new cod
 
 The ring is `accent.primary`. Set `--ds-focus-color` on an element, or on a container for everything inside,
 to draw it in another colour, and `--ds-focus-offset` to move it. Give it 3:1 against the ground. `ErrorSummary`
-sets both, so its ring joins its red border as one line.
+and a field with an `error` set both, so the ring joins the red border as one line.
 
 ## Changing the type
 
@@ -107,14 +107,14 @@ change ([ADR 0017](./adr/0017-type-is-asked-for-by-role.md)). Set these on the p
 
 | To change | Set |
 |---|---|
-| The sizes for an area | `data-type-set="dense"`, or `"page"` |
+| The sizes for an area, and whether its group labels are in capitals | `data-type-set="dense"` for a page you work in, or `"page"` for one you read |
 | One font wherever it is used | `--ds-font-body`, `--ds-font-display`, `--ds-font-mono` |
 | How strong "strong" is | `--ds-weight-bold` |
 | One role | `--ds-role-<role>-<field>` |
 
-The roles are `title`, `heading`, `body`, `label`, `note`, `data`, `stat`, `code` and `stamp`. The fields
-are `face`, `size`, `leading`, `strength`, `tracking`, `word`, `case` and `figures`. Change a label's size
-or leading on the whole row of fields, not on one field, or that field's control sits off the others' line.
+The roles are `title`, `heading`, `body`, `label`, `note`, `data`, `stat`, `code`, `status` and `group`. The fields
+are `face`, `size`, `leading`, `strength`, `tracking`, `word`, `case` and `figures`. Change a label's
+size or leading on the whole row of fields, not on one field, or that field's control sits off the others' line.
 
 A set of your own is one rule, under any name:
 

@@ -1,26 +1,28 @@
 import { useId, useState } from 'react';
 import { BellIcon, CardIcon, KeyIcon, PersonIcon } from '../../icons';
 import { AlertDialog } from '../../components/AlertDialog';
-import { AppMain, AppShell, AppSidebar, AppSidebarNav, AppTopbar } from '../../components/AppShell';
-import type { AppNavItem } from '../../components/AppShell';
-import { Badge } from '../../components/Badge';
+import { IndexShell, ShellPage } from '../../components/IndexShell';
+import type { IndexShellGroup } from '../../components/IndexShell';
 import { Button } from '../../components/Button';
 import { useOptionalToast } from '../../components/Toast';
 import { AccountSettingsForm } from './AccountSettingsForm';
 
 // Account settings (#252), in place: issue 50's form — every control, grouped,
-// with its summary — inside `AppShell`, and the one action on the page that
+// with its summary — inside `IndexShell`, and the one action on the page that
 // cannot be undone behind `AlertDialog`.
 //
 // The form is `AccountSettingsForm`, reused rather than copied; this file adds
 // only the application around it and the danger zone under it.
 
-const NAV: AppNavItem[] = [
-  { id: 'profile', label: 'Profile', href: '#profile', icon: PersonIcon },
-  { id: 'security', label: 'Sign-in & security', href: '#security', icon: KeyIcon },
-  { id: 'notifications', label: 'Notifications', href: '#notifications', icon: BellIcon },
-  { id: 'billing', label: 'Billing', href: '#billing', icon: CardIcon },
-];
+const NAV: IndexShellGroup[] = [{
+  label: 'Your account',
+  items: [
+    { id: 'profile', label: 'Profile', href: '#profile', icon: PersonIcon },
+    { id: 'security', label: 'Sign-in & security', href: '#security', icon: KeyIcon },
+    { id: 'notifications', label: 'Notifications', href: '#notifications', icon: BellIcon },
+    { id: 'billing', label: 'Billing', href: '#billing', icon: CardIcon },
+  ],
+}];
 
 export interface AccountSettingsPageProps {
   /** Open the form in the state after a failed save — see `AccountSettingsForm`. */
@@ -63,26 +65,15 @@ export function AccountSettingsPage({
   }
 
   return (
-    <AppShell
-      sidebar={
-        <AppSidebar label="Account" header={<Badge accent="secondary">YOUR ACCOUNT</Badge>}>
-          <AppSidebarNav label="Account sections" items={NAV} activeId="profile" />
-        </AppSidebar>
-      }
-      topbar={
-        <AppTopbar
-          actions={
-            <Button size="sm" variant="inverse">
-              Sign out
-            </Button>
-          }
-        >
-          <Badge accent="success">SIGNED IN AS ADA</Badge>
-        </AppTopbar>
-      }
+    <IndexShell
+      label="Account menu"
+      groups={NAV}
+      activeId="profile"
+      show={['icon']}
+      facts={[{ label: 'Signed in', value: 'Ada' }]}
     >
-      <AppMain label="Account settings">
-        <AccountSettingsForm initiallyFailed={initiallyFailed} focusOnAppear={focusOnAppear} />
+      <ShellPage title="Account settings" actions={<Button size="sm">Sign out</Button>}>
+        <AccountSettingsForm titled={false} initiallyFailed={initiallyFailed} focusOnAppear={focusOnAppear} />
 
         <section aria-labelledby={headingId} className="flex max-w-2xl flex-col gap-3">
           <h2
@@ -126,7 +117,7 @@ export function AccountSettingsPage({
         >
           Everything on this account is deleted in 14 days. After that it cannot be recovered.
         </AlertDialog>
-      </AppMain>
-    </AppShell>
+      </ShellPage>
+    </IndexShell>
   );
 }

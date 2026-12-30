@@ -15,7 +15,7 @@ const alerts: Alert[] = [
   { id: 's', name: 'Silenced', state: 'silenced', severity: 'info', since: ago(60) },
 ];
 
-const names = () => screen.getAllByRole('listitem').map((li) => li.getAttribute('data-state') + ':' + within(li).getByText(/^(Resolved|Pending|FiringWarn|FiringCrit|Silenced)$/, { ignore: '[data-slot="severity-badge"]' }).textContent);
+const names = () => screen.getAllByRole('listitem').map((li) => li.getAttribute('data-state') + ':' + li.querySelector('[data-slot=alert-list-name]')?.textContent);
 
 describe('AlertList', () => {
   it('sorts by state then severity, and formats durations', () => {
@@ -54,7 +54,7 @@ describe('AlertList', () => {
         expect(row.className).not.toContain('sm:grid-cols-');
       } else {
         expect(rule.classList.contains('sm:wrap-anywhere')).toBe(false);
-        expect(row.className).toContain('sm:grid-cols-[5.5rem_minmax(0,1fr)_auto_auto_7.5rem]');
+        expect(row.className).toContain('sm:grid-cols-[5.5rem_minmax(0,1fr)_auto_auto_8.5rem]');
       }
     } finally {
       measure.mockRestore();

@@ -51,7 +51,7 @@ export default defineConfig({
        * reassurance.
        */
       include: ['src/lib/**', 'src/hooks/**', 'src/components/**'],
-      exclude: ['**/*.test.{ts,tsx}', 'src/components/**/*.stories.tsx'],
+      exclude: ['**/*.test.{ts,tsx}', '**/*.preview.ts', 'src/components/**/*.stories.tsx'],
       reporter: ['text', 'lcov'],
       // Ratchet the measured surface from the first component-inclusive run.
       // These are floors, not an aspirational target: raise them when

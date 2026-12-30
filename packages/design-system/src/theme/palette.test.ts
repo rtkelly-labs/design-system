@@ -136,13 +136,19 @@ describe('Role -> Hue agreement', () => {
   it('proves a `neutral` Role really is neutral rather than skipping it', () => {
     const neutrals = auditHueAgreement(LEVELS).filter((r) => r.declared === 'neutral');
     expect(neutrals.map((r) => r.role).sort()).toEqual(
-      THEME_LEVELS.flatMap(() => ['accent.quiet', 'syntax.comment', 'syntax.punctuation']).sort(),
+      THEME_LEVELS.flatMap(() => ['accent.quiet', 'delta.moved', 'syntax.comment', 'syntax.punctuation']).sort(),
     );
     for (const r of neutrals) {
       expect(r.expected).toBeNull();
       expect(r.passes, `${r.level} ${r.role}: ${r.detail}`).toBe(true);
     }
     expect(MAXIMUM_NEUTRAL_CHROMA).toBeLessThan(0.05);
+  });
+
+  it.each(THEME_LEVELS)('draws a moved change in text.secondary on %s, not in an accent', (level) => {
+    const { accent, delta, text } = LEVELS[level];
+    expect(delta.moved).toBe(text.secondary);
+    expect(Object.values(accent)).not.toContain(delta.moved);
   });
 
   it('catches a Role that drifts from its Hue', () => {

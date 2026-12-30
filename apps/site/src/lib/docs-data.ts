@@ -1,4 +1,5 @@
 import data from '@/generated/docs-data.json';
+import type { Drawing, Mark } from '../../../../packages/design-system/src/lib/preview';
 
 /**
  * The package's own description of itself — story titles, the sidebar
@@ -12,7 +13,8 @@ export interface CatalogueEntry {
   category: string | null;
   title: string;
   storyId: string;
-  description: string;
+  summary: string | null;
+  drawing: Drawing | null;
 }
 
 export interface PropRow {
@@ -31,8 +33,12 @@ export interface ComponentDoc {
 }
 
 export const GROUPS = data.groups as readonly string[];
+/** The groups the catalogue lists. */
+export const CATALOGUED = data.catalogued as readonly string[];
 export const CATEGORIES = data.categories as Partial<Record<string, readonly string[]>>;
 export const CATALOGUE = data.catalogue as readonly CatalogueEntry[];
+/** The kinds of mark in a catalogue drawing, in the order they are painted. */
+export const MARKS = data.marks as readonly Mark[];
 const COMPONENTS = data.components as Record<string, ComponentDoc>;
 
 export { REPO_URL, STORYBOOK_URL } from './links';
@@ -57,7 +63,7 @@ export const sourceHref = (file: string) => `${REPO_URL}/blob/main/packages/desi
 export const MANIFESTO = data.manifesto as {
   line: string;
   lead: string;
-  beliefs: { id: string; title: string; body: string }[];
+  beliefs: { id: string; title: string; body: string; list?: { name: string; text: string }[]; rest?: string[] }[];
   not: string;
 };
 

@@ -19,9 +19,9 @@ export const MANIFEST = {
     kind: 'runtime',
     why: 'Self-hosted Barlow, for text and headings. `styles.css` imports it, so it resolves from the consumer\u2019s install \u2014 see the banner in that file for why these are not fetched from Google. No variable build exists, so each weight is imported individually.',
   },
-  '@fontsource/ibm-plex-mono': {
+  '@fontsource/jetbrains-mono': {
     kind: 'runtime',
-    why: 'Self-hosted IBM Plex Mono, the mono face. No variable build exists, so four static weights are imported individually.',
+    why: 'Self-hosted JetBrains Mono, the mono face. Four static weights, the same four as Barlow, so a weight means one thing in both faces.',
   },
   'tailwind-variants': {
     kind: 'runtime',
@@ -99,11 +99,18 @@ export const MANIFEST = {
 
   '@playwright/test': { kind: 'dev', why: 'Visual regression suite and the screenshot walkthrough.' },
   '@storybook/addon-docs': { kind: 'dev', why: 'MDX docs pages in Storybook.' },
-  '@storybook/react': { kind: 'dev', why: 'Story types (Meta, StoryObj).' },
   '@storybook/react-vite': { kind: 'dev', why: 'Storybook framework adapter for the Vite builder.' },
   '@tanstack/intent': {
     kind: 'dev',
     why: 'Validator and publisher for the skills/ tree (#206 spike). No runtime surface: it generates, validates and staleness-checks SKILL.md files at build time, and its edit-package-json wiring (files + keywords) is committed, not re-run. Its own dependencies (@clack, cac, yaml…) never ship.',
+  },
+  '@tanstack/oracles': {
+    kind: 'dev',
+    why: 'Laws of a pure function checked against a model of the answer (`*.oracle.test.ts`), over fast-check and in the unit suite. What it adds to them is `pnpm test:oracles`, which changes the owned code and lists what no law notices. A preview release, and only tests import it.',
+  },
+  '@tanstack/eslint-plugin-oracles': {
+    kind: 'dev',
+    why: 'Keeps an oracle file honest: no skipped law, no plain test in one, no inline way to switch a rule off. Covers `*.oracle.test.ts` only.',
   },
   '@tailwindcss/vite': { kind: 'dev', why: 'Compiles Tailwind inside the Storybook build.' },
   '@types/react': { kind: 'dev', why: 'Types for the react peer.' },
@@ -129,6 +136,10 @@ export const MANIFEST = {
     kind: 'dev',
     why: 'Static accessibility rules \u2014 interactive handlers on non-interactive elements, ambiguous anchor text. Complements #52\u2019s runtime axe gate rather than replacing it: this reads source, that renders the component.',
   },
+  'eslint-plugin-storybook': {
+    kind: 'dev',
+    why: 'Storybook\u2019s own rules for story files, added by its upgrade: a default export, no import from the renderer package, awaited interactions. Versioned with `storybook`.',
+  },
   '@axe-core/playwright': {
     kind: 'dev',
     why: 'Runs axe against a rendered story in `tests/a11y.spec.ts` \u2014 the runtime half of the accessibility surface, where `eslint-plugin-jsx-a11y` is the static half. Nine gates could measure colour to two decimal places and none could observe an accessibility regression until this landed.',
@@ -143,7 +154,11 @@ export const MANIFEST = {
   },
   storybook: { kind: 'dev', why: 'The docs and review surface, and what both visual suites screenshot.' },
   tsup: { kind: 'dev', why: 'Bundles ESM, CJS and types. Read the TypeScript 7 note in AGENTS.md before changing it.' },
-  typescript: { kind: 'dev', why: 'Type checking and declaration output. Pinned — see AGENTS.md.' },
+  typescript: { kind: 'dev', why: 'Declaration output, and the compiler API that `tsup`, ESLint and the scripts read. Held on 6 — see docs/dependencies.md, "The TypeScript 7 blocker".' },
+  '@typescript/native': {
+    kind: 'dev',
+    why: 'TypeScript 7 (`npm:typescript@7`), for `pnpm typecheck` and nothing else: the same check in about a seventh of the time. Goes away when `typescript` itself moves to 7.',
+  },
   vite: { kind: 'dev', why: 'Underlies the Storybook builder.' },
   vitest: {
     kind: 'dev',

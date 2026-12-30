@@ -6,6 +6,7 @@ import { useControllableState } from '../hooks/useControllableState';
 import { useRoom } from '../hooks/useRoom';
 import { useRovingFocus } from '../hooks/useRovingFocus';
 import { cn, recipe } from '../lib/recipe';
+import { sentence } from '../lib/sentence';
 import { formatRangeDuration } from '../lib/timeRange';
 import { severityAccent, type AlertSeverity, type AlertState } from '../lib/severity';
 import { SeverityBadge } from './SeverityBadge';
@@ -77,8 +78,8 @@ const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 const alertList = recipe({
   slots: {
     root: 'flex min-w-0 flex-col border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base type-data text-content-primary',
-    header: 'flex flex-wrap items-center gap-2 border-b strong:border-b-2 border-edge-default strong:border-edge-strong bg-surface-raised px-3 py-2',
-    heading: 'mr-auto type-stamp text-content-secondary',
+    header: 'flex flex-wrap items-center gap-2 border-b strong:border-b-2 border-edge-subtle strong:border-edge-strong bg-surface-raised px-3 py-2',
+    heading: 'mr-auto type-group text-content-secondary',
     filter: cn(
       'inline-flex items-center gap-1.5 border-2 border-edge-default bg-surface-base px-2 py-0.5 type-label text-content-secondary transition-colors hover:border-edge-strong motion-reduce:transition-none aria-pressed:border-edge-strong aria-pressed:bg-surface-sunken aria-pressed:text-content-primary',
       FOCUS,
@@ -95,7 +96,7 @@ const alertList = recipe({
     state: 'justify-self-start',
     body: 'flex min-w-0 flex-col gap-0.5',
     title: 'flex min-w-0 flex-wrap items-baseline gap-x-2',
-    severity: 'type-stamp',
+    severity: 'type-status',
     name: 'truncate type-strong',
     service: 'truncate type-note text-content-muted',
     summary: 'truncate type-note text-content-secondary',
@@ -111,7 +112,7 @@ const alertList = recipe({
       // A narrow panel on a desktop. A phone keeps the name on one line.
       false: { name: 'sm:whitespace-normal sm:wrap-anywhere' },
       true: {
-        main: 'sm:basis-128 sm:grid-cols-[5.5rem_minmax(0,1fr)_auto_auto_7.5rem]',
+        main: 'sm:basis-132 sm:grid-cols-[5.5rem_minmax(0,1fr)_auto_auto_8.5rem]',
         value: 'sm:wrap-normal sm:col-start-auto sm:text-right',
         trend: 'sm:block',
         duration: 'sm:col-start-auto sm:text-right',
@@ -234,7 +235,7 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
       <SeverityBadge severity={alert.state} className={styles.state()} />
       <span className={styles.body()}>
         <span className={styles.title()}>
-          <span data-slot="alert-list-severity" className={cn(styles.severity(), SEVERITY_TEXT[alert.severity])}>{alert.severity}</span>
+          <span data-slot="alert-list-severity" className={cn(styles.severity(), SEVERITY_TEXT[alert.severity])}>{sentence(alert.severity)}</span>
           <span data-slot="alert-list-name" className={styles.name()}>{alert.name}</span>
           {alert.service ? <span data-slot="alert-list-service" className={styles.service()}>{alert.service}</span> : null}
         </span>

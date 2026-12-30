@@ -37,11 +37,11 @@ function assignRef<T>(ref: ForwardedRef<T>, node: T | null) {
  * offers is the one the caller may also have asked for. Merging them here is
  * cheaper than making the caller give theirs up.
  */
-export function usePopupRef(forwarded: ForwardedRef<HTMLDivElement>) {
-  const popup = useRef<HTMLDivElement | null>(null);
+export function usePopupRef<T extends HTMLElement = HTMLDivElement>(forwarded: ForwardedRef<T>) {
+  const popup = useRef<T | null>(null);
 
   const attach = useCallback(
-    (node: HTMLDivElement | null) => {
+    (node: T | null) => {
       popup.current = node;
       assignRef(forwarded, node);
     },
