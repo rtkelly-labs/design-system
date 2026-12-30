@@ -36,6 +36,7 @@ in [`docs/adr/`](./docs/adr/).
 - `DependencyNeighbours`: one item, what uses it on the left and what it uses on the right. Press a neighbour to put it in the middle. It takes the graph `DependencyCircle` takes.
 - `FileStrips`: files as bars, each as long as its code, marked where something is.
 - `DependencyLayers`: layers in order, counted between, with only the links that break the rule drawn and named.
+- `ScatterChart`: things measured two ways, to find the ones that are high on both. For code, size against how often a file changes.
 
 **`AppsIcon`, `ClipboardIcon` and `DesktopIcon` are new.** Nothing to do.
 
