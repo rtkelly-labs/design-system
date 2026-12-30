@@ -71,6 +71,12 @@ export interface SelectProps
   native?: boolean;
 }
 
+// The closed control is as wide as its longest option, as a native `<select>` is, so that choosing one
+// does not move what is beside it. Up to 20rem: one very long option does not widen every row it is in.
+// Every label is in `::after`, one to a line, because the longest is not always the widest. It is hidden
+// and has no height, so no screen reader or text query finds a label twice.
+const RESERVE = 'after:invisible after:block after:h-0 after:max-w-80 after:overflow-hidden after:whitespace-pre after:content-[attr(data-labels)]';
+
 // Base UI's listbox lets the arrows, Home and End land on a disabled row (it
 // passes `disabledIndices: []` on purpose, after the APG), and a row that can
 // be focused but not chosen is a dead end under Enter. Native `<select>` skips
@@ -278,7 +284,12 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
           className={control.control({ class: [styles.trigger(), className] })}
           {...props}
         >
-          <BaseSelect.Value data-slot="select-value" placeholder={placeholder} className={styles.value()} />
+          <BaseSelect.Value
+            data-slot="select-value"
+            data-labels={[...options.map((option) => option.label), placeholder ?? ''].join('\n')}
+            placeholder={placeholder}
+            className={styles.value({ class: RESERVE })}
+          />
           <BaseSelect.Icon data-slot="select-icon" className={styles.icon()}>
             <ChevronDownIcon className={GLYPH[step]} />
           </BaseSelect.Icon>

@@ -1,5 +1,5 @@
 import { act, fireEvent, render } from '@testing-library/react';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import { TreeView } from './TreeView';
