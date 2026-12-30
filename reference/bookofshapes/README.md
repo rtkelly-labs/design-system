@@ -18,10 +18,16 @@ inspiration. The artwork is **not in this repository** and must never be: `svg/`
 To ask, write to `nikolaj@creasurf.net`, naming the patterns and where they would appear. Put the answer here. It
 replaces everything above.
 
+## The credit
+
+Every pattern is Nikolaj Sokolowski's work. When one directly informs something we ship, say so beside it, with the title
+and the page from `manifest.json`:
+
+> Pattern *title* by Nikolaj Sokolowski, https://bookofshapes.com/patterns/slug/
+
 ## What is here
 
 - `manifest.json`: every pattern, with its title, tags and source.
 - `verdicts.json`: what we decided about each, and which of our generators draws that kind.
-- [`ATTRIBUTION.md`](./ATTRIBUTION.md): the credit to give when one directly informs something we ship.
 - `python3 fetch.py`: downloads the artwork. It is slow on purpose, and it must never call the site's `/api/`.
 - `python3 contact_sheet.py`: makes a page for looking at them. It holds the artwork, so it is never deployed.

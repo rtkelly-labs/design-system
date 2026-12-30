@@ -25,7 +25,7 @@
  * ## Both directions
  *
  * A one-sided gate would be half the rule. The artwork must stay out, *and* the
- * catalogue — `manifest.json`, `ATTRIBUTION.md`, the READMEs, the fetch script —
+ * catalogue — `manifest.json`, with the author and page of each pattern, the README, the fetch script —
  * must stay in, because that is what keeps the directory browsable and
  * re-fetchable with the artwork absent. Deleting the catalogue to silence a
  * complaint about the artwork would satisfy a one-sided check and lose the
@@ -69,7 +69,6 @@ const BARRED = {
  * when the artwork is not there.
  */
 const REQUIRED = [
-  'reference/bookofshapes/ATTRIBUTION.md',
   'reference/bookofshapes/README.md',
   'reference/bookofshapes/manifest.json',
   'reference/bookofshapes/fetch.py',

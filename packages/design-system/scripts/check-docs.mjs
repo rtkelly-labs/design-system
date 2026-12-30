@@ -69,7 +69,7 @@ for (const file of files) {
 }
 
 // `TODO.md` is allowed and never committed.
-const allowed = readFileSync(path.join(REPO_ROOT, '.ls-lint.yml'), 'utf8').matchAll(/^ {2}- "?([^"\s]+\.md)"?$/gm);
+const allowed = readFileSync(path.join(REPO_ROOT, '.ls-lint.yml'), 'utf8').matchAll(/^ {2}- ([^"*\s]+\.md)$/gm);
 for (const [, file] of allowed) {
   if (file === 'TODO.md') continue;
   checked.push(`.ls-lint.yml  ${file}`);
