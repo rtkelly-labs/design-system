@@ -149,6 +149,7 @@ import * as DependencyLinkStories from '../../design-system/src/stories/Dependen
 import * as SymbolCardStories from '../../design-system/src/stories/SymbolCard.stories';
 import * as SymbolPopoverStories from '../../design-system/src/stories/SymbolPopover.stories';
 import * as DependencyNeighboursStories from '../../design-system/src/stories/DependencyNeighbours.stories';
+import * as FileStripsStories from '../../design-system/src/stories/FileStrips.stories';
 import * as TreeViewStories from '../../design-system/src/stories/TreeView.stories';
 import {
   Table,
@@ -534,6 +535,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'SymbolCard', rungs: ['sketch'], group: 'Data display', height: 50, layout: 'stack', states: fromStories(SymbolCardStories, ['Class']) },
   { component: 'SymbolPopover', rungs: ['sketch'], group: 'Data display', height: 74, layout: 'stack', states: fromStories(SymbolPopoverStories, ['InText']) },
   { component: 'DependencyNeighbours', rungs: ['sketch'], group: 'Data display', height: 110, layout: 'stack', states: fromStories(DependencyNeighboursStories, ['File']) },
+  { component: 'FileStrips', rungs: ['sketch'], group: 'Data display', height: 62, layout: 'stack', states: fromStories(FileStripsStories, ['Uses']) },
   { component: 'DiffView', group: 'Data display', height: 173, layout: 'stack', states: fromStories(DiffViewStories, ['Default']) },
   { component: 'KeyedDiff', group: 'Data display', height: 119, layout: 'stack', states: fromStories(KeyedDiffStories, ['Default']) },
 

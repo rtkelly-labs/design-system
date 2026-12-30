@@ -1145,8 +1145,9 @@ describe('ShellPanel', () => {
 
     it('leaves a click that opens another tab to the link', () => {
       const onNavigate = vi.fn();
-      renderShell({ onNavigate, defaultOpen: true });
+      renderShell({ onNavigate, defaultOpen: true, groups: [...GROUPS, { label: 'Out', items: [{ id: 'handbook', label: 'Handbook', href: 'https://example.com/handbook' }] }] });
       expect(fireEvent.click(entry('Jobs')!, { ctrlKey: true })).toBe(true);
+      expect(fireEvent.click(entry('Handbook')!)).toBe(true);
       expect(onNavigate).not.toHaveBeenCalled();
     });
   });
