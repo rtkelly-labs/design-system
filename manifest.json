@@ -1,0 +1,17 @@
+{
+  "pr": "760",
+  "head": "92afae46f041fc2b9a06acecbac9351bb665a458",
+  "base": "904a0137d8e64d6511a78a6bf2588d1e564c1960",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 383,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "dependencyneighbours-file",
+    "dependencyneighbours-one-side",
+    "dependencyneighbours-systems"
+  ],
+  "unavailable": [],
+  "failures": []
+}
