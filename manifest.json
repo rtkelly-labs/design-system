@@ -1,0 +1,13 @@
+{
+  "pr": "691",
+  "head": "f506e2f30b0eb24e5bac448fe58930a317672edb",
+  "base": "c9ed5acb262f3b6c89bff427258108d1cb56bb22",
+  "baseRef": "claude/desktop-clipboard",
+  "status": "rendered",
+  "total": 335,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
