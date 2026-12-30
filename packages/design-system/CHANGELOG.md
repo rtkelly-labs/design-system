@@ -85,6 +85,8 @@ in [`docs/adr/`](./docs/adr/).
 - `font-pixel`, `--ds-font-pixel`, `fontVar.pixel` and the `@fontsource/vt323` dependency are gone. Use `font-mono`, or load the face yourself.
 - `BracketText` is gone, and so is the `bracketed` prop of `Button`, `PageTitle`, `Hero`, `NerdIcon` and `Glyph`. Delete the prop.
 
+**`theme.strict.css` is new, and optional.** Import it in place of `theme.css` and Tailwind's own colours, font families, corners and shadows do nothing: `bg-slate-500`, `font-serif` and `shadow-lg` draw nothing. `styles.css` bundles the regular theme, so import `prose.css` and the fonts yourself with it. [What it removes](./docs/agent-guardrails.md). Nothing to do.
+
 **The terminal schemes are named `Slate` and `Sketch`**, not `RTK Midnight` and `RTK Sketch`. If you copied one into Windows Terminal, update `colorScheme` when you copy it again.
 
 **A card keeps its size when its weight or accent changes.** `Card` takes the width of a strong frame or an accent stripe out of its padding, so nothing around it moves. A quiet card with no accent is unchanged. A strong one is a few pixels shorter, and the text of an accented one starts 3px further left, in line with the cards beside it. Remove any padding you added to even them out.
