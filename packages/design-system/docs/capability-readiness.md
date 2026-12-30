@@ -11,7 +11,7 @@ This is the current source of truth for readiness, and the file 1.0 is measured 
 [`surface-readiness.md`](./surface-readiness.md) is the earlier, surface-by-surface assessment. It is
 kept as history, apart from its status-tag table, which is still live.
 
-**53 capabilities: 45 `ready`, 7 `partial`, 1 `absent`. An app outside this repository uses 19 of them.**
+**54 capabilities: 45 `ready`, 8 `partial`, 1 `absent`. An app outside this repository uses 19 of them.**
 
 Read both halves of that. `ready` is a claim about the component: it is built, tested and gated. It
 is not a claim that anyone has built with it, and for most rows nobody has. Two more things this
@@ -88,6 +88,7 @@ column is as good as its date.
 | Pick a day | `DatePicker` — typed in the browser's date field or picked from a calendar; `min`, `max` and days ruled out. **Missing:** a range of days, a time | `partial` | no one yet | none filed |
 | Set a number by feel | `Slider` / `RangeSlider` | `ready` | no one yet | |
 | Open and close sections | `Accordion` + `AccordionItem` — closed text stays findable in the page | `ready` | no one yet | |
+| Browse things inside things | `TreeView` — one tab stop, one item chosen. **Missing:** choosing several, children fetched on opening, windowing for thousands of rows | `partial` | no one yet | #346 |
 | Choose a theme | `DocsHeader` has it built in. **Missing:** one for any other header (#310) | `partial` | `docs` (inside `DocsHeader`) | #310 |
 | Select rows | `DataTable` with `selectedKeys` and `onSelectionChange` — by key, so it survives a sort and a page change; a row can refuse and say why | `ready` | `rig` | |
 
@@ -194,7 +195,7 @@ Nothing below blocks 1.0 unless it has a row above. Where the answer is a stand-
 | Tabs | `Tabs` |
 | Toolbar | `Toolbar` |
 | Tooltip | `Tooltip` |
-| Tree view | **Not built** (#346) |
+| Tree view | `TreeView` |
 | Treegrid | **Not built.** `RunTree`, for the agents of a run only |
 | Window splitter | **Not built** |
 

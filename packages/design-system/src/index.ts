@@ -169,8 +169,9 @@ export * from './components/Popover';
 export * from './components/Menu';
 export * from './components/ContextMenu';
 
-// Content opened a section at a time.
+// Content opened a section at a time, and things inside things.
 export * from './components/Accordion';
+export * from './components/TreeView';
 
 // Site chrome (issue 246): the banner, the navigation in its two widths, and
 // the footer — layouts and landmarks that hold no items of their own. The

@@ -225,6 +225,9 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-actions-forms-datepicker--limited', snapshot: 'datepicker-limited.png' },
   { id: 'components-actions-forms-datepicker--with-error', snapshot: 'datepicker-with-error.png' },
   { id: 'components-actions-forms-datepicker--open', snapshot: 'datepicker-open.png' },
+  { id: 'components-data-treeview--default', snapshot: 'treeview-default.png' },
+  { id: 'components-data-treeview--closed', snapshot: 'treeview-closed.png' },
+  { id: 'components-data-treeview--with-details', snapshot: 'treeview-with-details.png' },
   { id: 'components-actions-forms-fieldset--all-states', snapshot: 'fieldset-all-states.png' },
   // The form layer's proof (issue 50): one account-settings form holding every
   // control, a disabled one, required ones, helper text and field errors, in
