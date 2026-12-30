@@ -3,13 +3,12 @@ import { accentTextClass } from '../lib/accentClasses';
 import { cn } from '../lib/recipe';
 import type { AccentToken } from '../lib/theme';
 
-export type AsciiGaugeVariant =
+export type GaugeVariant =
   | 'block'
   | 'shade'
-  | 'line'
-  | 'ascii';
+  | 'line';
 
-export interface AsciiGaugeProps
+export interface GaugeProps
   extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
   /** Accessible label describing what the meter measures (default 'Progress'). */
   label?: string;
@@ -26,7 +25,7 @@ export interface AsciiGaugeProps
   /** Enclosing boundary characters (default ['[', ']']). Pass null for bare meter. */
   brackets?: [string, string] | null;
   /** Visual glyph set (default 'block'). */
-  variant?: AsciiGaugeVariant;
+  variant?: GaugeVariant;
   /** Accent role token for filled glyphs (default 'primary'). */
   accent?: AccentToken;
   /** Show numeric percentage readout after bar (default false). */
@@ -36,13 +35,12 @@ export interface AsciiGaugeProps
 }
 
 const GLYPH_SETS: Record<
-  AsciiGaugeVariant,
+  GaugeVariant,
   { fill: string; empty: string; target: string; shades?: string[] }
 > = {
   block: { fill: '█', empty: '░', target: '|' },
   shade: { fill: '▓', empty: '░', target: '|', shades: ['▓', '▒', '░'] },
   line: { fill: '=', empty: '-', target: '|' },
-  ascii: { fill: '#', empty: '-', target: '|' },
 };
 
 /**
@@ -55,11 +53,11 @@ const GLYPH_SETS: Record<
  *
  * @example
  * ```tsx
- * <AsciiGauge value={68} target={80} variant="block" accent="primary" showValue />
+ * <Gauge value={68} target={80} variant="block" accent="primary" showValue />
  * ```
  */
-export const AsciiGauge = forwardRef<HTMLSpanElement, AsciiGaugeProps>(
-  function AsciiGauge(
+export const Gauge = forwardRef<HTMLSpanElement, GaugeProps>(
+  function Gauge(
     {
       label = 'Progress',
       value,
@@ -132,7 +130,7 @@ export const AsciiGauge = forwardRef<HTMLSpanElement, AsciiGaugeProps>(
         aria-valuenow={clampedValue}
         aria-valuemin={min}
         aria-valuemax={max}
-        data-slot="ascii-gauge"
+        data-slot="gauge"
         className={cn(
           'inline-flex items-center font-mono [word-spacing:0] text-xs select-none tracking-tight',
           className,
@@ -141,7 +139,7 @@ export const AsciiGauge = forwardRef<HTMLSpanElement, AsciiGaugeProps>(
       >
         {openBracket && (
           <span
-            data-slot="ascii-gauge-bracket"
+            data-slot="gauge-bracket"
             aria-hidden="true"
             className="text-content-muted"
           >
@@ -149,7 +147,7 @@ export const AsciiGauge = forwardRef<HTMLSpanElement, AsciiGaugeProps>(
           </span>
         )}
         <span
-          data-slot="ascii-gauge-bar"
+          data-slot="gauge-bar"
           aria-hidden="true"
           className="inline-flex"
         >
@@ -170,7 +168,7 @@ export const AsciiGauge = forwardRef<HTMLSpanElement, AsciiGaugeProps>(
         </span>
         {closeBracket && (
           <span
-            data-slot="ascii-gauge-bracket"
+            data-slot="gauge-bracket"
             aria-hidden="true"
             className="text-content-muted"
           >
@@ -179,7 +177,7 @@ export const AsciiGauge = forwardRef<HTMLSpanElement, AsciiGaugeProps>(
         )}
         {showValue && (
           <span
-            data-slot="ascii-gauge-value"
+            data-slot="gauge-value"
             className="ml-1.5 font-mono text-xs font-bold text-content-primary"
           >
             {formattedValue}
@@ -190,4 +188,4 @@ export const AsciiGauge = forwardRef<HTMLSpanElement, AsciiGaugeProps>(
   },
 );
 
-AsciiGauge.displayName = 'AsciiGauge';
+Gauge.displayName = 'Gauge';
