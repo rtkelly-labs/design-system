@@ -1,0 +1,21 @@
+{
+  "pr": "768",
+  "head": "d6c96311f3b978fef1b226992dee1617a7515efe",
+  "base": "0f442569c923c33564f871d4cc3ace607582e4bf",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 375,
+  "baseStatus": "rendered",
+  "changed": [
+    "indexshell-launcher-mobile",
+    "indexshell-dock-raised",
+    "indexshell-launcher"
+  ],
+  "added": [
+    "indexshell-launcher-long-text-mobile",
+    "indexshell-launcher-current",
+    "indexshell-launcher-long-text"
+  ],
+  "unavailable": [],
+  "failures": []
+}
