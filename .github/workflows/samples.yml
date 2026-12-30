@@ -71,8 +71,7 @@ permissions:
   contents: read
 
 env:
-  # The evidence naming rule (packages/design-system/docs/evidence-pipeline.md,
-  # "Evidence per commit"): the PR head on a pull request, not the merge commit
+  # The evidence naming rule (packages/design-system/docs/operations.md): the PR head on a pull request, not the merge commit
   # GitHub tests; `github.sha` everywhere else.
   EVIDENCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
   # Until the evidence archive (#512) publishes this part of `main`'s as a release
@@ -179,7 +178,7 @@ jobs:
           COMPARE: ${{ inputs.compare }}
         run: pnpm compendium --edition "${EDITION}" --variant "head=${HEAD_SOURCE}" --variant "compare=git:${COMPARE}"
 
-      # One folder, one fixed layout (the staging rule in evidence-pipeline.md):
+      # One folder, one fixed layout:
       # the compendium as written, plus what was installed and built.
       - name: Stage Evidence
         if: (success() || failure()) && github.event_name == 'workflow_dispatch'

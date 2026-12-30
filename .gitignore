@@ -34,7 +34,7 @@ coverage/
 # CI telemetry reports (scripts/ci-telemetry.mjs)
 telemetry/
 
-# Evidence parts written in CI (scripts/evidence.mjs, docs/evidence-pipeline.md)
+# Evidence parts written in CI (scripts/evidence.mjs, docs/operations.md)
 evidence/
 .vercel
 

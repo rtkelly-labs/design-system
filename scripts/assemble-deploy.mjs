@@ -9,7 +9,7 @@
  *
  * This is `vercel.json`'s `buildCommand` (as `pnpm build:deploy`), and
  * `deploy-output/` is its `outputDirectory`. See
- * packages/design-system/docs/hosting.md, "The applied site, embedded".
+ * packages/design-system/docs/operations.md.
  *
  * It writes a directory of its own rather than copying the site into
  * `storybook-static/`, because CI and the gates read

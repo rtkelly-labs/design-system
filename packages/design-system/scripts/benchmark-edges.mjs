@@ -10,7 +10,7 @@
  *   - **Primer CSS** with `@primer/primitives`' light theme. Primer has no template layer of its
  *     own, so its pages are written from the documented class patterns (`Box`, `Box-row`,
  *     `TimelineItem`, `State`, `Label`, `branch-name`) — the one benchmark here whose markup is
- *     ours, which `docs/edge-hierarchy.md` says.
+ *     ours.
  *
  * Each system gets two pages shaped like the pages this package ships: a review or "check your
  * answers" page, and an operations page with a table, tags and notices. Every page is measured
@@ -19,8 +19,8 @@
  * Not a gate and not run in CI: it installs packages, which no CI job should do, into the
  * gitignored `temp/edge-benchmark/` (rule 11) and adds nothing to this package's dependencies.
  *
- *   node scripts/benchmark-edges.mjs            print the table
- *   node scripts/benchmark-edges.mjs --json     and write temp/edge-benchmark/results.json
+ *   pnpm edges:benchmark            print the table
+ *   pnpm edges:benchmark --json     and write temp/edge-benchmark/results.json
  */
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';

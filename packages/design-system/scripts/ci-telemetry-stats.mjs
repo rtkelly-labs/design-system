@@ -7,8 +7,7 @@
  *   - **Where does a CI run spend its time?** `summariseHistory` reads the
  *     jobs-and-steps payload GitHub already records for every run. Nothing new
  *     has to be emitted to answer it — the timings were always there, they
- *     were just never read. `docs/ci.md` said `visual` took 60s when its
- *     median was over five minutes.
+ *     were just never read.
  *   - **Inside a step, which tests?** A step is the finest grain GitHub keeps,
  *     and `Run Accessibility Tests` is one step of several hundred tests.
  *     `summarisePlaywright` and `summariseVitest` read the JSON reports those
