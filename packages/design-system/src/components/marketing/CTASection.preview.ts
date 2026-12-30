@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'ef0e066b3dc6',
+  reviewed: '29977b06905b',
   entries: {
     CTASection: {
       summary: 'A closing request: a line, the ask, and the buttons.',
