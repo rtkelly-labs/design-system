@@ -1087,6 +1087,26 @@ describe('ShellPanel', () => {
       expect(screen.getByRole('link', { name: /Inbox/ }).textContent).toBe('IInbox3');
     });
 
+    it('finds the most pressing inside a section and in what the page adds, and not in a group only a search shows', () => {
+      const warning = { id: 'post', label: 'Post', href: '/post', noteIntent: 'warning' } as const;
+      const danger = { id: 'inbox', label: 'Inbox', href: '/inbox', noteIntent: 'danger' } as const;
+      const props = { menu: 'launcher', defaultOpen: true } as const;
+      const filled = () => document.querySelector<HTMLElement>('[data-tile][data-filled]')?.dataset.id;
+      const section = { id: 'office', label: 'Office', items: [{ ...warning, id: 'later' }, danger] };
+      const { unmount } = renderShell({ ...props, groups: [{ label: 'Work', items: [warning, section] }] });
+      expect(filled()).toBe('office');
+      unmount();
+      const second = renderShell({
+        ...props,
+        groups: [{ label: 'Work', items: [warning] }],
+        children: <ShellPage title="Jobs"><ShellPanel label="Here" items={[danger]} /></ShellPage>,
+      });
+      expect(filled()).toBe('inbox');
+      second.unmount();
+      renderShell({ ...props, groups: [{ label: 'Work', items: [warning] }, { label: 'People', items: [danger], searchOnly: true }] });
+      expect(filled()).toBe('post');
+    });
+
     it('steps into a section, which is a list', () => {
       renderShell({ menu: 'launcher', groups: PICTURES, defaultOpen: true });
       fireEvent.click(screen.getByRole('button', { name: /^MMachine|^Machine/ }));

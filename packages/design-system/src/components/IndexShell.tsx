@@ -217,7 +217,7 @@ const mostUrgent = (items: readonly ShellPanelItem[]) => items.find((item) => it
 /** An entry with the note it shows. What needs acting on inside a section shows on the section, or stepping past it would hide it. */
 function told<Item extends ShellPanelItem>(item: Item): Item {
   if (!isSection(item) || item.note !== undefined) return item;
-  const urgent = innerOf(item).map((one) => one.item).find(isUrgent);
+  const urgent = mostUrgent(innerOf(item).map((one) => one.item));
   return urgent ? { ...item, note: urgent.note, noteIntent: urgent.noteIntent } : item;
 }
 
@@ -1364,8 +1364,8 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
   const elsewhere = mostUrgent(coloured
     .flatMap((group) => group.items.flatMap((item): IndexShellItem[] => [item as IndexShellItem, ...innerOf(item).map((one) => one.item)]))
     .filter((item) => !docked.some((one) => has(one.item, item.id))));
-  // Of the whole index and not of what a search has left, so the colour does not move while someone types.
-  const urgent = mostUrgent(coloured.flatMap((group) => group.items).map((item) => told(item)));
+  // Of everything listed and not of what a search has left, so the colour does not move while someone types.
+  const urgent = mostUrgent(listed.filter((group) => !group.searchOnly).flatMap((group) => group.items).map((item) => told(item)));
   const styles = shell({ open, accent, menu, docked: hasDock, previewed: looked !== undefined });
   const previews = previewsOf(looked);
   const at = looked?.id === look.id && look.at < previews.length ? look.at : 0;
