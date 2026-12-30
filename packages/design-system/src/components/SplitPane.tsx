@@ -8,8 +8,9 @@ const splitPane = recipe({
   slots: {
     root: '@container min-w-0 text-content-primary',
     panes: 'flex size-full min-w-0',
-    start: 'min-h-0 min-w-0 overflow-auto',
-    end: 'min-h-0 min-w-0 flex-1 overflow-auto',
+    // Positioned, so what is placed inside a pane scrolls with it and does not make the page longer.
+    start: 'relative min-h-0 min-w-0 overflow-auto',
+    end: 'relative min-h-0 min-w-0 flex-1 overflow-auto',
     handle:
       'group relative shrink-0 touch-none items-center justify-center bg-edge-default hover:bg-accent-primary data-[dragging]:bg-accent-primary print:hidden '
       // The line is thin and what can be pressed is not.
