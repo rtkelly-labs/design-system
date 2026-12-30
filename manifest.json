@@ -1,0 +1,19 @@
+{
+  "pr": "712",
+  "head": "4e816ac131e39aebdfc6a0f1fc8118542d8bbd7b",
+  "base": "8a76c4e1c134232a7e43c0f2fc2c73b967642d28",
+  "baseRef": "claude/fervent-meitner-kelrex-6-accordion",
+  "status": "rendered",
+  "total": 347,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "combobox-all-states",
+    "combobox-chosen",
+    "combobox-default",
+    "combobox-open",
+    "combobox-with-error"
+  ],
+  "unavailable": [],
+  "failures": []
+}
