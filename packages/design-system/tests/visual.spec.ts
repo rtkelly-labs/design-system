@@ -1309,6 +1309,23 @@ test.describe('Page shells', () => {
 });
 
 /** The dock of an `AppShell` is under the edge until it is reached for, which only a browser can tell. */
+test('TimeRangePicker keeps every preset inside a narrow pane', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-data-timerangepicker--in-a-sidebar';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const { past, clipped } = await page.getByTestId('pane').evaluate((pane) => {
+    const edge = pane.getBoundingClientRect().right;
+    const presets = [...pane.querySelectorAll('[data-slot="time-range-presets"] > button')];
+    return {
+      past: Math.max(0, Math.round(presets.at(-1)!.getBoundingClientRect().right - edge)),
+      clipped: presets.filter((preset) => preset.scrollWidth > preset.clientWidth).length,
+    };
+  });
+  expect(past).toBe(0);
+  expect(clipped).toBe(0);
+});
+
 test.describe('Dock', () => {
   const id = 'components-layout-appshell--dock';
 
