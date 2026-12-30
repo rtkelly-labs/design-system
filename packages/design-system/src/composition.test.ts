@@ -126,6 +126,9 @@ describe('the lint rule', () => {
     ['<Inline>{busy ? <Button>Stop</Button> : <Input aria-label="Filter" />}<Tag>on</Tag></Inline>', 'a-field-on-a-line-has-a-width'],
     ['<Inline><Button size="lg">Add</Button>{busy ? <Button>Stop</Button> : late ? <Button size="sm">Skip</Button> : null}</Inline>', 'one-step-a-line'],
     ['<Inline><Button size="icon-lg" aria-label="Settings" /><Button size="sm">Add</Button></Inline>', 'one-step-a-line'],
+    ['<Stack><Stack><p>A</p><p>B</p></Stack><p>C</p></Stack>', 'a-group-is-tighter'],
+    ['<Inline wrap={false}><span>Updated by the nightly run</span><Badge>new</Badge></Inline>', 'a-line-may-wrap'],
+    ['<Button>Request another review from the platform team</Button>', 'a-button-is-short'],
   ])('reports %s', (jsx, id) => { expect(lint(jsx)).toEqual([id]); });
 
   it.each([
@@ -139,6 +142,9 @@ describe('the lint rule', () => {
     '<Inline><Button size="sm">Add</Button><Button size="icon" aria-label="Settings" /></Inline>',
     // Only a run would tell, so nothing is said.
     '<Inline><Button size={size}>Add</Button><Button {...rest}>Go</Button></Inline>',
+    '<Stack gap="lg"><Stack gap="sm"><p>A</p><p>B</p></Stack><p>C</p></Stack>',
+    '<Button>Read the install guide</Button>',
+    '<Button>{label}</Button>',
   ])('leaves %s', (jsx) => { expect(lint(jsx)).toEqual([]); });
 
   it('knows a component of the same name from somewhere else', () => {

@@ -214,3 +214,20 @@ describe('scope', () => {
     expect(result?.messages ?? []).toEqual([]);
   });
 }, 30_000);
+
+describe('once-a-page', () => {
+  const second = async (jsx: string) => (await lintComponent(`import { Button } from './Button';\nimport { Card } from './Card';\n${wrap(jsx)}`)).filter((m) => m.startsWith('design-system/once-a-page'));
+
+  it.each([
+    ['two strong buttons', '<div><Button weight="strong">Publish</Button><p><Button weight="strong">Save</Button></p></div>'],
+    ['two under a fragment', '<><Card weight="strong" /><Card weight="strong" /></>'],
+    ['two titles', '<main><h1>Runs</h1><h1>Jobs</h1></main>'],
+    ['one for each item', '<ul>{[1, 2].map((n) => <Card key={n} weight="strong" />)}</ul>'],
+  ])('reports %s once', async (_name, jsx) => { expect(await second(jsx)).toHaveLength(1); });
+
+  it.each([
+    ['one of each kind', '<main><h1>Runs</h1><Card weight="strong"><Button weight="strong">Publish</Button></Card></main>'],
+    ['two that are never on screen together', '<div>{Math.random() > 0.5 ? <Button weight="strong">Stop</Button> : <Button weight="strong">Go</Button>}</div>'],
+    ['the item that was chosen', '<ul>{[1, 2].map((n) => <Card key={n} weight={n === 1 ? "strong" : "quiet"} />)}</ul>'],
+  ])('leaves %s', async (_name, jsx) => { expect(await second(jsx)).toEqual([]); });
+}, 30_000);

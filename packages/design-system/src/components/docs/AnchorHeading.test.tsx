@@ -71,13 +71,14 @@ describe('AnchorHeading copy feedback', () => {
     writeText.mockRejectedValue(new Error('denied'));
     const link = await copyLink();
     expect(screen.getByRole('status').textContent).toBe('Copy failed');
-    expect(link.textContent).toBe('✕Copy failed');
+    expect(link.textContent).toBe('Copy failed');
   });
 
   it('keeps a mark for the failure where prose.css hides the label', async () => {
     writeText.mockRejectedValue(new Error('denied'));
     const link = await copyLink();
-    expect(link.querySelector('span')?.classList.contains('inline!')).toBe(true);
+    // It hides each `span` in the link, so the mark must not be one.
+    expect(link.querySelector(':scope > svg')).not.toBeNull();
   });
 
   it.each([

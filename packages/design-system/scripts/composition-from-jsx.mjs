@@ -32,6 +32,8 @@ const COMPONENTS = {
   Tag: ['tag', {}],
 };
 const FIELDS = new Set(['Input', 'Select']);
+/** More than this and a button's words are long. `usual` in `harness/registry.tsx` is fourteen, and `long` is over forty. */
+const SHORT = 24;
 const HOLDS = { stack: ['children'], inline: ['children'], toolbar: ['children', 'actions'], card: ['children'], 'field-action': ['children'], cell: ['children'], empty: ['action'] };
 
 const nameOf = (element) => (element.openingElement.name.type === 'JSXIdentifier' ? element.openingElement.name.name : '');
@@ -45,6 +47,9 @@ function valueOf(element, name) {
   const value = at.value.type === 'JSXExpressionContainer' ? at.value.expression : at.value;
   return value.type === 'Literal' ? String(value.value) : null;
 }
+
+/** The words written in an element, as one line. What only a run would tell is left out, so this is the least they can be. */
+const wordsIn = (element) => element.children.map((one) => (one.type === 'JSXText' ? one.value : one.type === 'JSXExpressionContainer' && one.expression.type === 'Literal' ? String(one.expression.value) : '')).join('').replace(/\s+/g, ' ').trim();
 
 /** What a condition can come to, one entry for each branch of a chain. */
 const branches = (node) => (node?.type === 'ConditionalExpression' ? [...branches(node.consequent), ...branches(node.alternate)] : [node]);
@@ -108,6 +113,7 @@ function sceneOf(root, others, choose) {
       if (value === null) return part in HOLDS ? holding('cell', {}) : leaf('text');
       if (value !== undefined) props[prop] = words ? words[value] : value;
     }
+    if (name === 'Button' && wordsIn(element).length > SHORT) props.words = 'long';
     if (FIELDS.has(name)) props.label = attribute(element, 'label') ? valueOf(element, 'labelPlacement') ?? 'above' : 'none';
     const classes = valueOf(element, 'className') ?? '';
     // Its edge is taken off, which is how a part gives up being a box inside another.

@@ -6,9 +6,10 @@
  * that, and measure again. `pnpm test:compose --rules` does it on seeds the rules were not written
  * from: anything under 60,000 has been looked at. A rule earns its place when the defect is there before and gone after, and nothing new came.
  *
- * These are proposals. The rules people follow are in `DESIGN.md` §6 and §10.
+ * One with the guard `lint` is a rule people follow; the others are proposals. `pnpm rules` prints them.
  */
 
+import type { Intent } from '../../src/lib/intents.ts';
 import { PARTS, valueOf, type PartName, type Scene, type SceneNode } from './vocabulary.ts';
 import { find, placed } from './walk.ts';
 
@@ -27,6 +28,8 @@ type Guard = 'design' | 'lint' | 'judgement';
 export interface Rule {
   says: string;
   guard: Guard;
+  /** What it enforces, and so why. */
+  intent: Intent;
   /** Where it comes from: a rule already written down, which the walk had to find again, or a new one. */
   from: 'ADR 0011' | 'ADR 0012' | 'DESIGN.md §6' | 'DESIGN.md §10' | 'new';
   /** The findings it claims to prevent. */
@@ -93,6 +96,7 @@ const changesWidth = (node: SceneNode) => node.part in CHANGES_WIDTH;
 export const RULES = {
   'blocks-are-not-on-a-line': {
     guard: 'judgement',
+    intent: 'line',
     says: 'A line holds controls and marks. Blocks and Cards side by side are a grid, whose cells give them a width.',
     from: 'new',
     prevents: /^(collapse|squeeze|overlap|shift-(beside|self) (resource|table|card|stat-card)\.)/,
@@ -110,6 +114,7 @@ export const RULES = {
   },
   'one-step-a-line': {
     guard: 'lint',
+    intent: 'line',
     says: 'Controls on one line take the line\'s step. None sets a size of its own.',
     from: 'ADR 0012',
     prevents: /^row (inline|toolbar) (height|type|centre)$/,
@@ -121,6 +126,7 @@ export const RULES = {
   },
   'no-label-above-on-a-line': {
     guard: 'lint',
+    intent: 'line',
     says: 'On a centred line a field\'s label goes beside it. A label above belongs to a row that aligns on `field`.',
     from: 'ADR 0012',
     prevents: /^row (inline|toolbar) (centre|height)$/,
@@ -139,6 +145,7 @@ export const RULES = {
   },
   'nothing-bare-on-a-field-row': {
     guard: 'lint',
+    intent: 'line',
     says: 'On a `field` row, a button goes in a FieldAction, which has the empty label line it needs. A mark does not: it is not centred there.',
     from: 'ADR 0012',
     prevents: /^row (inline|toolbar) (centre|height)$/,
@@ -152,6 +159,7 @@ export const RULES = {
   },
   'a-field-on-a-line-has-a-width': {
     guard: 'lint',
+    intent: 'line',
     says: 'On a line, an Input, Select, Checkbox or Switch goes in something with a width. It fills what it is in, so without one it is the whole line.',
     from: 'new',
     prevents: /^alone/,
@@ -163,6 +171,7 @@ export const RULES = {
   },
   'a-strip-has-its-own-line': {
     guard: 'judgement',
+    intent: 'line',
     says: 'Tabs, a FilterBar and a RadioGroup have a line of their own, over what they act on. An action that belongs with tabs goes in the actions of the `TabsList`.',
     from: 'new',
     prevents: /^(row (inline|toolbar) (height|centre|label)|alone (filter-bar|radio-group))$/,
@@ -176,6 +185,7 @@ export const RULES = {
   },
   'one-frame': {
     guard: 'lint',
+    intent: 'space',
     says: 'A framed block does not go inside a framed block. The inner one is quiet, or the outer one is not a Card.',
     from: 'DESIGN.md §10',
     prevents: /^nesting/,
@@ -187,7 +197,8 @@ export const RULES = {
     },
   },
   'a-group-is-tighter': {
-    guard: 'design',
+    guard: 'lint',
+    intent: 'space',
     says: 'A Stack inside a Stack has a smaller gap than the Stack it is in. The default gives both the same, so it has to be said.',
     from: 'DESIGN.md §10',
     prevents: /^rhythm/,
@@ -209,6 +220,7 @@ export const RULES = {
   },
   'what-changes-goes-last': {
     guard: 'judgement',
+    intent: 'line',
     says: 'On a line, a part whose words change goes last in the leading cluster. Nothing before the end of the line, and nothing in a trailing cluster, changes width.',
     from: 'new',
     prevents: /^shift-(beside|self) (freshness|status-mark|delta-value|filter-bar)\./,
@@ -229,6 +241,7 @@ export const RULES = {
   },
   'columns-wait-for-the-window': {
     guard: 'judgement',
+    intent: 'space',
     says: 'A grid has one column until `sm`.',
     from: 'new',
     prevents: /^(overflow|squeeze|overlap|truncation)/,
@@ -238,6 +251,7 @@ export const RULES = {
   },
   'columns-fit-the-container': {
     guard: 'design',
+    intent: 'space',
     says: 'A grid has as many columns as its container has room for, 18rem each. It asks the container and not the window.',
     from: 'new',
     prevents: /^(overflow|squeeze|overlap|truncation)/,
@@ -245,7 +259,8 @@ export const RULES = {
     repair: (scene, id) => { set(at(scene, id), 'columns', 'fit'); },
   },
   'a-line-may-wrap': {
-    guard: 'judgement',
+    guard: 'lint',
+    intent: 'line',
     says: 'An Inline that holds words may wrap. `wrap={false}` is for marks and icon buttons.',
     from: 'new',
     prevents: /^(overflow|squeeze|overlap|truncation)/,
@@ -253,7 +268,8 @@ export const RULES = {
     repair: (scene, id) => { set(at(scene, id), 'wrap', 'yes'); },
   },
   'a-button-is-short': {
-    guard: 'judgement',
+    guard: 'lint',
+    intent: 'plain',
     says: 'A button says it in about twenty characters. Its height is fixed, so a second line is drawn over its edge.',
     from: 'new',
     prevents: /^overflow button/,
