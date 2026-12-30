@@ -1,0 +1,15 @@
+{
+  "pr": "797",
+  "head": "085f83341d648b92fbe0afdb14db68db423c6dc5",
+  "base": "5b88d274cd52674396feb89fd4413e93bf3c6f62",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 404,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "recordlist-shape-mobile"
+  ],
+  "unavailable": [],
+  "failures": []
+}
