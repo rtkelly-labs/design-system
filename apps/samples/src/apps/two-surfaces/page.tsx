@@ -59,6 +59,11 @@ function Heading({ id, title, children }: { id: string; title: string; children?
   );
 }
 
+/** Each area of the page is on the other surface from the one above it, whatever Level the reader is on. */
+const PAPER = { 'data-theme': 'sketch' } as const;
+const SLATE = { 'data-theme': 'slate' } as const;
+const AREA = 'bg-surface-base text-content-primary';
+
 /** One small screen, written once and rendered on each surface. */
 function Release() {
   return (
@@ -135,12 +140,13 @@ export default function TwoSurfacesPage({ title }: { title?: string }) {
       <main id="main-content">
         <Surfaces>{(copy) => <Opening copy={copy} title={title} />}</Surfaces>
 
-        <section aria-labelledby="twice">
+        <section aria-labelledby="twice" {...PAPER} className={AREA}>
           <div className={`${WIDTH} py-14 lg:py-20`}>
             <Heading id="twice" title="Written once, drawn twice" />
           </div>
-          <div className="grid border-y-2 border-edge-strong md:grid-cols-2">
-            {THEME_LEVELS.map((level) => (
+          {/* The other way round from the first screen, so each surface stands under the other. */}
+          <div className="grid border-t-2 border-edge-strong md:grid-cols-2">
+            {[...THEME_LEVELS].reverse().map((level) => (
               <div key={level} data-theme={level} className="bg-surface-base px-4 py-14 text-content-primary sm:px-8 lg:py-20">
                 <Release />
               </div>
@@ -148,14 +154,16 @@ export default function TwoSurfacesPage({ title }: { title?: string }) {
           </div>
         </section>
 
-        <section aria-labelledby="jobs" className={`${WIDTH} py-16 lg:py-24`}>
-          <Heading id="jobs" title="Ask for a job, not a colour">
-            Contrast is measured on every build, for all {auditContrast(LEVELS).length} pairs.
-          </Heading>
-          <Jobs />
+        <section aria-labelledby="jobs" {...SLATE} className={`border-t-2 border-edge-strong ${AREA}`}>
+          <div className={`${WIDTH} py-16 lg:py-24`}>
+            <Heading id="jobs" title="Ask for a job, not a colour">
+              Contrast is measured on every build, for all {auditContrast(LEVELS).length} pairs.
+            </Heading>
+            <Jobs />
+          </div>
         </section>
 
-        <section aria-labelledby="whole" className="border-t-2 border-edge-strong">
+        <section aria-labelledby="whole" {...PAPER} className={AREA}>
           <div className={`${WIDTH} py-16 lg:py-24`}>
             <Heading id="whole" title="Start from a whole page" />
             <ul className="m-0 mt-12 grid list-none gap-x-14 p-0 md:grid-cols-2">
@@ -170,7 +178,7 @@ export default function TwoSurfacesPage({ title }: { title?: string }) {
           </div>
         </section>
 
-        <section id="install" aria-labelledby="install-title" className="scroll-mt-4 border-t-2 border-edge-strong bg-surface-sunken">
+        <section id="install" aria-labelledby="install-title" {...SLATE} className={`scroll-mt-4 ${AREA}`}>
           <div className={`${WIDTH} grid grid-cols-[minmax(0,1fr)] items-start gap-x-16 gap-y-10 py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:py-24`}>
             <div>
               <Heading id="install-title" title="One package, one stylesheet">
