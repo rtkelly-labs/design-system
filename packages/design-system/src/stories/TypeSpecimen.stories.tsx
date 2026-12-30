@@ -48,7 +48,7 @@ function Panel({ set }: { set: TypeSet }) {
       <section className="flex flex-1 flex-col gap-4 border border-edge-default bg-surface-raised p-4">
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="m-0 type-heading">Payouts</h3>
-        <span className="type-stamp text-intent-success">Settled</span>
+        <span className="type-status text-intent-success">Settled</span>
       </header>
       <p className="m-0 type-body text-content-secondary">Each payout is retried twice before it is handed to a person.</p>
       <div>

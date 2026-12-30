@@ -68,8 +68,8 @@ start causing problems ([LogRocket][logrocket]).
 
 ### 5. Severity never rides on colour alone
 
-Every badge carries a word; the disclosure marker is `[+]`/`[-]` **text** rather
-than an icon. Similar shades are hard to tell apart under colour blindness, on a
+Every badge carries a word; the disclosure marker is a chevron that
+turns, not one that changes colour. Similar shades are hard to tell apart under colour blindness, on a
 poor screen, and in greyscale printing — which is exactly where a report ends up
 ([Eval Academy][evalacademy]).
 

@@ -46,7 +46,7 @@ const NAV: AppNavItem[] = [
 
 const DEPLOY_ANNOTATION = { time: OBSERVABILITY_INCIDENT.events.find((event) => event.kind === 'deploy')!.time, label: 'rollback payments v2.13.2', intent: 'info' as const };
 const SECTION = 'flex min-w-0 flex-col gap-3 border border-edge-default bg-surface-raised p-4';
-const HEADING = 'font-sans text-xs font-bold uppercase tracking-wide text-content-secondary';
+const HEADING = 'type-group text-content-secondary';
 
 /** The trace a log line points at, or the slowest failing one. */
 function findTrace(traceId: string | null) {
@@ -199,7 +199,7 @@ export const ObservabilityConsole = forwardRef<HTMLDivElement, ObservabilityCons
             label="Observability"
             header={
               <div className="flex flex-col gap-1">
-                <span className="flex items-center gap-2 font-display text-lg font-black uppercase text-accent-primary"><ActivityIcon size="md" /> OBSERVE</span>
+                <span className="flex items-center gap-2 font-display text-lg font-black text-accent-primary"><ActivityIcon size="md" /> Observe</span>
                 <span className="font-sans text-xs text-content-muted">checkout · eu-west-1 · prod</span>
               </div>
             }
@@ -215,7 +215,7 @@ export const ObservabilityConsole = forwardRef<HTMLDivElement, ObservabilityCons
       >
         <AppMain label={String(current.label)}>
           <div className="flex flex-col gap-4 p-4 lg:p-6">
-            <h1 className="font-display text-2xl font-black uppercase tracking-wide">{String(current.label)}</h1>
+            <h1 className="font-display text-2xl font-black uppercase">{String(current.label)}</h1>
             {view === 'overview' ? <Overview onOpenTrace={openTrace} onOpenAlerts={() => setView('alerts')} /> : null}
             {view === 'logs' ? <Logs onOpenTrace={openTrace} /> : null}
             {view === 'traces' ? <Traces traceId={traceId} onOpenTrace={openTrace} /> : null}

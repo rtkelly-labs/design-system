@@ -21,11 +21,11 @@ between words and raising the smallest size were each made that way.
 
 1. **Settings**: the heading, text and code fonts, the normal and strong weights, and the space
    between words. They are custom properties, so a level, a page or a container can swap them.
-2. **Roles**: `title`, `heading`, `body`, `label`, `note`, `data`, `stat`, `code`, `stamp`. A component
+2. **Roles**: `title`, `heading`, `body`, `label`, `note`, `data`, `stat`, `code`, `status`, `group`. A component
    writes `type-label`, never a font, a size or a weight.
 
 **A container picks the sizes.** `data-type-set="page"` is for reading and is the default; `dense` is
-for screens that are scanned. The nearest declaration wins. No set has text below 13px.
+for screens you work in, and `AppShell` declares it. The nearest declaration wins. No set has text below 13px.
 
 **Swapping is by custom property, where it is needed.** Overriding a setting (`--ds-font-mono`) moves
 every role on it. Overriding one role (`--ds-role-label-strength`) moves that role. Both apply to
@@ -54,8 +54,8 @@ role's font and word space are `!important` inside the utilities layer. Change t
 from its role. The setting says only what "strong" looks like, so this is not the page-wide weight
 switch that [DESIGN.md §6](../../../../DESIGN.md) rejects.
 
-**Capitals** stay a statement or a stamp ([DESIGN.md §7](../../../../DESIGN.md)):
-`title` and `stamp` have them and no other role does.
+**Capitals are part of a role**, and three have them ([DESIGN.md §1](../../../../DESIGN.md)): `title` and `status`
+always, and `group` in the `dense` set only. So a component never decides, and a page decides once.
 
 ## Consequences
 
