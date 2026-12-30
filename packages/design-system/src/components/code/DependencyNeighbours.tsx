@@ -92,7 +92,7 @@ export const DependencyNeighbours = forwardRef<HTMLDivElement, DependencyNeighbo
 
   const side = (heading: string, items: readonly DependencyNeighbour[], linkTo: (item: DependencyNeighbour) => { from: DependencyNeighbour | typeof node; to: DependencyNeighbour | typeof node }) => (
     <div data-part="side" className={styles.side()}>
-      <p className={styles.heading()}>{heading}</p>
+      <p className={styles.heading()}>{items.length ? `${heading} ${items.length}` : heading}</p>
       {items.length ? (
         <ul aria-label={`${heading} ${node.label}`} className={styles.list()}>
           {items.map((item) => {
