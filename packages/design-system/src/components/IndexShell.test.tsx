@@ -1114,6 +1114,25 @@ describe('ShellPanel', () => {
     });
   });
 
+  describe('onNavigate', () => {
+    it('is told the page and the link is not followed, from the menu and from the dock', () => {
+      const onNavigate = vi.fn();
+      renderShell({ onNavigate, dock: ['jobs'], defaultOpen: true });
+      expect(fireEvent.click(entry('Jobs')!)).toBe(false);
+      expect(slot('index-shell-corner').getAttribute('aria-expanded')).toBe('false');
+      const dock = screen.getByRole('navigation', { name: 'Menu, main pages' });
+      expect(fireEvent.click(within(dock).getByRole('link', { name: /^Jobs/ }))).toBe(false);
+      expect(onNavigate.mock.calls).toEqual([['jobs'], ['jobs']]);
+    });
+
+    it('leaves a click that opens another tab to the link', () => {
+      const onNavigate = vi.fn();
+      renderShell({ onNavigate, defaultOpen: true });
+      expect(fireEvent.click(entry('Jobs')!, { ctrlKey: true })).toBe(true);
+      expect(onNavigate).not.toHaveBeenCalled();
+    });
+  });
+
   describe('dock', () => {
     const dock = () => screen.queryByRole('navigation', { name: 'Menu, main pages' });
 
