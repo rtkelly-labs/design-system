@@ -35,6 +35,14 @@ describe('Input', () => {
     expect(screen.queryByText('32 characters')).toBeNull();
   });
 
+  it('draws one red outline when a field in error is focused, not a blue ring round a red border', () => {
+    render(<><Input label="Key" error="Too short" /><Input label="Name" /></>);
+    const classes = (name: string) => screen.getByLabelText(name).className.split(/\s+/);
+    expect(classes('Key')).toContain('[--ds-focus-color:var(--ds-intent-danger)]');
+    expect(classes('Key')).toContain('[--ds-focus-offset:0px]');
+    expect(classes('Name').join(' ')).not.toContain('--ds-focus');
+  });
+
   it('marks the border with the danger intent while in error', () => {
     const { container } = render(<Input label="Key" error="Too short" />);
 

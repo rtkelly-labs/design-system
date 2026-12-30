@@ -98,7 +98,7 @@ consumers keep compiling, but they are deprecated — do not use them in new cod
 
 The ring is `accent.primary`. Set `--ds-focus-color` on an element, or on a container for everything inside,
 to draw it in another colour, and `--ds-focus-offset` to move it. Give it 3:1 against the ground. `ErrorSummary`
-sets both, so its ring joins its red border as one line.
+and a field with an `error` set both, so the ring joins the red border as one line.
 
 ## Changing the type
 
