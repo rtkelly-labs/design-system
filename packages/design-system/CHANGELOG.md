@@ -52,6 +52,7 @@ in [`docs/adr/`](./docs/adr/).
 - `preview` shows what an entry looks like, beside the list, on hover and on focus. Give it several, each named, and they can be stepped through.
 - `groups` in a section lists its parts, with the pages of one beside them. `items` can hold sections.
 - Right and left go in and out of a section, and Enter goes to the entry called what was typed before one that only mentions it.
+- An index longer than its window says so on a line at its end, naming the groups that are out of view. Nothing to do.
 - Changed: the index opens in the section that holds the current page, not at the top. A test that opens it and looks for a top-level entry goes back out first.
 
 **The headings of `TableOfContents` and `DocsSidebar` are quiet**: as written, in the text colour, and not in spaced capitals in the accent. Nothing to do.

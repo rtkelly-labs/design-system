@@ -101,6 +101,8 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-layout-indexshell--panes', snapshot: 'indexshell-panes.png' },
   { id: 'components-layout-indexshell--index-open', snapshot: 'indexshell-index-open.png' },
   { id: 'components-layout-indexshell--index-with-everything', snapshot: 'indexshell-index-with-everything.png' },
+  // Longer than its window, so the line that says there is more is showing.
+  { id: 'components-layout-indexshell--more-below', snapshot: 'indexshell-more-below.png' },
   { id: 'components-layout-indexshell--sections', snapshot: 'indexshell-sections.png' },
   { id: 'components-layout-indexshell--stepped-in', snapshot: 'indexshell-stepped-in.png' },
   { id: 'components-layout-indexshell--footer-with-options', snapshot: 'indexshell-footer-with-options.png' },

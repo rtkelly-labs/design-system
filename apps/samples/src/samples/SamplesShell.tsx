@@ -5,8 +5,8 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { IndexShell, LEVELS, LinkProvider, useTheme } from '@rtkelly-labs/design-system';
-import type { IndexShellFact, IndexShellGroup, IndexShellPage, IndexShellSetting, ThemeLevel } from '@rtkelly-labs/design-system';
-import { SAMPLES } from './registry';
+import type { IndexShellFact, IndexShellGroup, IndexShellPage, IndexShellSection, IndexShellSetting, ThemeLevel } from '@rtkelly-labs/design-system';
+import { SAMPLES, SAMPLE_GROUPS } from './registry';
 import type { SampleGroup } from './registry';
 import { useBuildInfo } from './useBuildInfo';
 import { useEmbedded } from './useEmbedded';
@@ -18,33 +18,37 @@ const HOME = 'index';
 const pagesIn = (group: SampleGroup): IndexShellPage[] =>
   SAMPLES.filter((sample) => sample.group === group).map((sample) => ({
     id: sample.slug,
-    label: sample.title.replace(/^Card: (.)/, (_, first: string) => first.toUpperCase()),
+    label: sample.short ?? sample.title,
     href: `/${sample.slug}/`,
     description: sample.lede,
+    keywords: [sample.title, sample.keywords].filter(Boolean).join(' '),
   }));
 
-const PROPOSALS = pagesIn('proposals');
+const titleOf = (group: SampleGroup) => SAMPLE_GROUPS.find((one) => one.id === group)?.title ?? group;
+
+/** A group that is one thing with several pages: one line in the menu, stepped into. */
+const section = (group: SampleGroup, overview?: ReactNode): IndexShellSection => (
+  { id: `in-${group}`, label: titleOf(group), items: pagesIn(group), overview }
+);
 
 const GROUPS: IndexShellGroup[] = [
-  { label: 'Pages', items: [{ id: HOME, label: 'All samples', href: '/' }, ...pagesIn('pages')] },
+  { label: titleOf('work'), items: pagesIn('work') },
+  { label: titleOf('operate'), items: pagesIn('operate') },
+  { label: titleOf('publish'), items: [...pagesIn('publish'), section('blog')] },
   {
-    label: 'System',
+    label: titleOf('system'),
     items: [
-      ...pagesIn('tiers'),
-      {
-        id: 'cards',
-        label: 'Design choices',
-        items: pagesIn('cards'),
-        overview: (
-          <p className="m-0 max-w-prose text-content-secondary">
-            One choice to a frame, drawn by the system itself at 16:9, 4:5 and 1:1. <code>pnpm cards</code> exports them.
-          </p>
-        ),
-      },
+      { id: HOME, label: 'All samples', href: '/' },
+      ...pagesIn('system'),
+      section('cards', (
+        <p className="m-0 max-w-prose text-content-secondary">
+          One choice to a frame, drawn by the system itself at 16:9, 4:5 and 1:1. <code>pnpm cards</code> exports them.
+        </p>
+      )),
     ],
   },
-  ...(PROPOSALS.length > 0 ? [{ label: 'Proposals', items: PROPOSALS }] : []),
-];
+  { label: titleOf('proposals'), items: pagesIn('proposals') },
+].filter((group) => group.items.length > 0);
 
 /** The two axes every sample is judged on, the Level and how heavily its parts are drawn, then the open page's own setting, and what was built. */
 function useFooter(own: IndexShellSetting | null): { settings: IndexShellSetting[]; facts: IndexShellFact[] } {
