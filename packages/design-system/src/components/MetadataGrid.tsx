@@ -26,7 +26,7 @@ export interface MetadataGridProps extends HTMLAttributes<HTMLDivElement> {
   published?: string;
   /** Estimated reading time or word count (e.g. "12 MIN READ" or "~3,400 WORDS"). */
   readTime?: string;
-  /** Optional series context (e.g. { name: "DISTRIBUTED // PART 02", part: 2, totalParts: 5 }). */
+  /** Optional series context (e.g. { name: "Distributed // Part 02", part: 2, totalParts: 5 }). */
   series?: MetadataGridSeries;
   /** List of topic or technology tags. */
   tags?: string[];
@@ -46,7 +46,7 @@ export interface MetadataGridProps extends HTMLAttributes<HTMLDivElement> {
  * <MetadataGrid
  *   published="SEPTEMBER 16, 2026"
  *   readTime="14 MIN READ"
- *   series={{ name: "DISTRIBUTED SYSTEMS", part: 2, totalParts: 4 }}
+ *   series={{ name: "Distributed systems", part: 2, totalParts: 4 }}
  *   tags={["rust", "consensus", "raft"]}
  * />
  * ```
@@ -68,7 +68,9 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
       <div
         ref={ref}
         data-slot="metadata-grid"
-        className={cn('@container', className)}
+        // A query container has no width of its own, so where its parent asks for one (a flex row, a
+        // shrink-to-fit box) it answers with the width of its four columns.
+        className={cn('@container min-w-0 max-w-full [contain-intrinsic-inline-size:28rem]', className)}
         {...props}
       >
         <div className="grid grid-cols-2 @md:grid-cols-4 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base type-data text-content-primary divide-y strong:divide-y-2 @md:divide-y-0 strong:@md:divide-y-0 @md:divide-x strong:@md:divide-x-2 divide-edge-default strong:divide-edge-strong [&>*:nth-child(even)]:border-l strong:[&>*:nth-child(even)]:border-l-2 [&>*:nth-child(even)]:border-edge-default strong:[&>*:nth-child(even)]:border-edge-strong @md:[&>*:nth-child(even)]:border-l-0 strong:@md:[&>*:nth-child(even)]:border-l-0 strong:shadow-hard-sm">
@@ -196,7 +198,7 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
                       key={tag}
                       className="px-1.5 py-0.5 type-label bg-surface-sunken text-content-secondary border border-edge-subtle hover:border-accent-primary hover:text-accent-primary transition-colors"
                     >
-                      #{tag.toUpperCase()}
+                      #{tag}
                     </span>
                   ))}
                   {tags.length > 3 && (

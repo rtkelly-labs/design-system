@@ -2,7 +2,7 @@
 /**
  * Per-story selection, in shadow mode. See `story-selection.mjs` for the model.
  *
- *   node scripts/select-stories.mjs shadow     in CI, after both suites: what the
+ *   node scripts/select-stories.mjs shadow     after both suites: what the
  *                                              change reaches, and whether any
  *                                              failure fell outside it
  *   pnpm stories:replay [--prs 100]            the same selection over merged PRs

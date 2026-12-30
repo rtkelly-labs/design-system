@@ -115,8 +115,8 @@ the changes below:
 
 And the primitives that are heavy by default, which is where those pages get their weight:
 `Card`, `StatCard`, `NoteBlock`, `IndexedSection`, `PricingTier`, `Feature`, `Hero`,
-`CTASection`, `TLDR`, a grid `DataTable`, `CodeBlock`, `TerminalOutput`, and `FigureFrame` (its dashed
-edge is 2px strong, so it counts). At that census, 102 of the 180 stories carried at least one heavy panel; 78 carried
+`CTASection`, `TLDR`, a grid `DataTable`, `CodeBlock`, `TerminalOutput`, and `FigureFrame`. `FigureFrame`,
+`DrawingSheet` and `IndexedSection` are quiet since, and heavy only with `weight="strong"`. At that census, 102 of the 180 stories carried at least one heavy panel; 78 carried
 none.
 
 `VerdictBand/AllOutcomes` and `Foundations/ThemeLadder` also rank high, and are not problems:
@@ -172,13 +172,13 @@ on the thing the page sells. A and B keep a heavy hero, which suits a page whose
 headline or the demo. Which job the page has is the brand decision; the numbers only say how far
 each option moves it.
 
-**A is applied** to `SaasLandingPage`: its hero passes `framed={false}`, so the deploy terminal is
+**A is applied** to `SaasLandingPage`: its headline has no box, so the deploy terminal is
 the hero's one heavy object. Both hero buttons keep their press shadow — mocked flat, the
 secondary action looked unlike every other button on the page, which reads as a defect rather
 than as hierarchy, and controls are not heavy panels anyway. The page carries two heavy
 objects — the terminal and the recommended plan — at 0.9 a screen. The right answer depends on
-the page: `Hero` and `PageTitle` keep the frame by default, and a page whose headline is the point
-leaves it on.
+the page, but few pages are about their headline: `Hero` and `PageTitle` stand on a 2px line, and a
+page whose headline is the point passes `framed`.
 
 ## The gate
 
