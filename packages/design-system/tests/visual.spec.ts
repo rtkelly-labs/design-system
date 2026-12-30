@@ -964,6 +964,27 @@ test.describe('Narrow containers', () => {
     });
   }
 
+  // A query container has no width from its content, so in a flex row it fell to its padding. The least
+  // is the content's own width and, for StatCard, its inset and edge.
+  for (const [story, slot, least] of [
+    ['components-data-statcard--in-a-flex-row', 'stat-card', 274],
+    ['blog-metadatagrid--in-a-flex-row', 'metadata-grid', 448],
+  ] as const) {
+    test(`${story} — keeps a width, and stays inside a narrow parent`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'chromium', 'Container checks run in the chromium project');
+      await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+      await waitForStoryReady(page, story);
+      const root = page.locator(`[data-slot="${slot}"]`).first();
+      const width = () => root.evaluate((el) => Math.round(el.getBoundingClientRect().width));
+      await expect.poll(width).toBe(least);
+      // Narrower than the width it asks for: the parent's wins, in a flex row and in a grid.
+      for (const display of ['flex', 'grid']) {
+        await root.evaluate((el, value) => { el.parentElement!.style.cssText = `display: ${value}; width: 180px`; }, display);
+        await expect.poll(width).toBe(180);
+      }
+    });
+  }
+
   // All beside their rows or all under them, whatever the names, and never on the row's border.
   for (const [story, viewport, width, below] of [
     ['with-actions', 390, 358, false], ['with-actions', 390, 390, false], ['with-actions', 1280, 600, true], ['with-actions', 1280, 700, false], ['with-actions', 1280, 1248, false],

@@ -23,6 +23,21 @@ export const SystemHealth: Story = {
   },
 };
 
+/**
+ * In a flex row, where nothing gives a card a width: each takes 14rem and its inset, and the row wraps. In a grid,
+ * or with a width of its own, it fills what it is given.
+ */
+export const InAFlexRow: Story = {
+  args: { title: 'System health', value: '99.98%' },
+  render: () => (
+    <div className="flex flex-wrap gap-4">
+      <StatCard title="System health" value="99.98%" change="+0.04%" subtitle="42 nodes healthy" />
+      <StatCard title="Compute latency" value="14.2 ms" change="-3.1 ms" subtitle="Under the 20 ms target" />
+      <StatCard title="Security audit" value="100%" change="Passed" subtitle="No critical alerts" />
+    </div>
+  ),
+};
+
 export const ComputeLatency: Story = {
   args: {
     title: 'Compute latency',

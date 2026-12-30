@@ -87,6 +87,8 @@ in [`docs/adr/`](./docs/adr/).
 
 **`Pipeline` is new.** Work moving through stages, and where it has stopped. Give it `stages`, each `done`, `running`, `blocked`, `waiting` or `skipped`; a stage can have `steps`, an item with `branches` is a fork, and a stage or a step takes a `detail` and any `content`. `density="compact"` is one line a stage, with the rest in a preview on hover or press. `orientation="horizontal"` runs left to right where there is room, up to seven stops. Nothing to do.
 
+**`StatCard` and `MetadataGrid` keep a width in a flex row.** Both collapsed to their padding where nothing gave them a width. `StatCard` now asks for 14rem inside its padding and `MetadataGrid` for 28rem, and both still shrink to a narrower parent. In a grid, or with a width of their own, nothing changes. Remove a `min-w-*` you added for this, or keep it: yours wins.
+
 **Several `=` filters on one field match any of them.** `matchFilters` with `status=failed` and `status=cancelled` used to match nothing. Every other pair still narrows. If you relied on two `=` on a field that holds a list to require both, call `matchFilters` once for each; two `~` also require both, but match part of a word.
 
 **Filters compare numbers.** `FilterBar` and `parseFilter` read `duration>5`, `>=`, `<` and `<=`, which were a text search, or a field named `duration>`. `FilterOperator` has four more members: a `switch` or a `Record` over it needs them. `<` and `>` in other text, such as `List<string>`, are still text.
