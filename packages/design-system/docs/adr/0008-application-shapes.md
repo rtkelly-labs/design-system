@@ -72,8 +72,8 @@ read it back as text.**
   an empty state — needs content fixtures chosen to be extreme, and there should be few of them.
   Shape mode hides exactly those bugs, so it never replaces them.
 - **Every component that renders content owes a `data-shape`.** This change marks the ones the
-  record list uses: `PageHeader`, `StatCard`, `Badge`, `Table` and `AppSidebarNav` (whose entries
-  gain a `data-slot`, `app-sidebar-nav-item`, so the outline can count them). The rest are
+  record list uses: `PageHeader`, `StatCard`, `Badge`, `Table` and `AppSidebarNav`, since removed (whose entries
+  gained a `data-slot`, so the outline could count them). The rest are
   unmarked and draw their content in shape mode, which a shape test notices as a difference
   between two content sets. Extending the marking, and a gate that holds it as `check:slots`
   holds slots, are the follow-up.
