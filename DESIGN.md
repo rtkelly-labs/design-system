@@ -605,6 +605,8 @@ screen starts in the work: no hero, no welcome, and no sentence describing itsel
 
 ### Composition
 
+These are for new screens and for what you change. Some older ones do not follow them yet.
+
 - **Density is high.** These pages are scanned and worked in. There is less space inside a group than
   between groups, everywhere on the screen. Space does not decorate. A `Stack` in a `Stack` is told its
   smaller gap: by default the two are equal, and the group is lost.
@@ -612,7 +614,8 @@ screen starts in the work: no hero, no welcome, and no sentence describing itsel
   A box is for something that is picked up, opened or compared as a unit.
 - **One frame deep.** Nothing framed goes inside a frame: not a `Card`, a boxed `StatCard`, a `MetadataGrid`,
   an `EmptyState` or a `grid` table. Draw the inner one `appearance="quiet"` where it has that, or group with
-  space. If the inner frames are the point, drop the outer one.
+  space. If the inner frames are the point, drop the outer one. The one strong figure on a page keeps its
+  box anywhere (§6).
 - **Loudness follows importance.** Where you are is louder than how to get back. What needs a person is
   louder than a total.
 - **One accent to a region.** It marks the region once, and a chart or a bar inside wears the same accent
