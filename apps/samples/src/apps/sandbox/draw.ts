@@ -7,7 +7,7 @@
  * drawn from the seed and its own name, so holding one leaves the others as
  * they were.
  *
- * By default a drawing keeps the package's rules: one primary action (ADR 0010)
+ * By default a drawing keeps the package's rules: one primary action (DESIGN.md §6)
  * and a control size that the row sets, not the control (ADR 0012). Without
  * them every prop of every component is drawn on its own.
  */

@@ -71,8 +71,7 @@ permissions:
   contents: read
 
 env:
-  # The evidence naming rule (packages/design-system/docs/evidence-pipeline.md,
-  # "Evidence per commit"): the PR head on a pull request, not the merge commit
+  # The evidence naming rule (packages/design-system/docs/operations.md): the PR head on a pull request, not the merge commit
   # GitHub tests; `github.sha` everywhere else.
   EVIDENCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
   # Until the evidence archive (#512) publishes this part of `main`'s as a release
@@ -105,7 +104,7 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # The container is root over a runner-owned checkout: without this, git
       # refuses the workspace, and the packing script and build-info both ask it
@@ -179,7 +178,7 @@ jobs:
           COMPARE: ${{ inputs.compare }}
         run: pnpm compendium --edition "${EDITION}" --variant "head=${HEAD_SOURCE}" --variant "compare=git:${COMPARE}"
 
-      # One folder, one fixed layout (the staging rule in evidence-pipeline.md):
+      # One folder, one fixed layout:
       # the compendium as written, plus what was installed and built.
       - name: Stage Evidence
         if: (success() || failure()) && github.event_name == 'workflow_dispatch'
@@ -199,7 +198,7 @@ jobs:
         if: (success() || failure()) && github.event_name == 'workflow_dispatch'
         continue-on-error: true
         timeout-minutes: 3
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: evidence-samples-compendium-${{ env.EVIDENCE_SHA }}
           path: temp/evidence/samples-compendium

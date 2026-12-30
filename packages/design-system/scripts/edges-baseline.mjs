@@ -3,7 +3,7 @@
  * Fold an edge census into `tests/edges.baseline.json`.
  *
  *   pnpm edges:census                   clear temp/edges/, then measure asserted stories into it
- *   node scripts/edges-baseline.mjs     record heavy panels and depth per story
+ *   pnpm edges:baseline     record heavy panels and depth per story
  *
  * Re-record on purpose, in the PR that changes a story's edges, the way `/update-snapshots`
  * re-baselines pixels: the diff of the JSON is the change under review. A story the census did
