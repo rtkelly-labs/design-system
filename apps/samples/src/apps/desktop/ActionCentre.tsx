@@ -45,7 +45,8 @@ export function ActionCentre({ wallpaper, onWallpaper, notifications, onAction, 
       <Button size="sm" variant="quiet" aria-label={`Notifications, ${unread} unread. ${CLOCK}`} onClick={() => change(true)}>
         <BellIcon size="sm" />
         {unread > 0 && <span className="text-accent-primary">{unread}</span>}
-        <span className="tabular-nums">{CLOCK}</span>
+        {/* A phone has a clock of its own, and the open windows need the room. */}
+        <span className="tabular-nums max-md:hidden">{CLOCK}</span>
       </Button>
       <Drawer
         open={open}

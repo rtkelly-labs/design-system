@@ -1,15 +1,18 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import { THEME_ATTRIBUTE, WEIGHT_ATTRIBUTE, isThemeLevel, useTheme } from '@rtkelly-labs/design-system';
 import { joinDesktop } from './bridge';
 import type { Desktop } from './bridge';
+import { aboutFolders, listenForFiles } from './files';
 import { listenForLinks } from './links';
 import { listenForToasts } from './toasts';
 import { linkTo } from './useLinkedItem';
 
 /** The desktop this page is in a window of, and there is only ever one. */
 let desktop: Desktop | null = null;
+/** What this page would do with files, for as long as it would. */
+let taker: { into: string; take: (files: File[]) => void } | null = null;
 
 /**
  * Makes a sample an app of the desktop when it is in a window of one: it keeps
@@ -31,6 +34,9 @@ export function useDesktop(): void {
         case 'item':
           linkTo(message.item, () => desktop?.tell({ type: 'done', item: message.item }));
           break;
+        case 'files':
+          taker?.take(message.files);
+          break;
         case 'look':
           root.setAttribute(WEIGHT_ATTRIBUTE, message.weight);
           if (!isThemeLevel(message.theme)) break;
@@ -41,16 +47,36 @@ export function useDesktop(): void {
     });
     if (!joined) return;
     desktop = joined;
+    if (taker) joined.tell({ type: 'takes', into: taker.into });
     const stops = [
       joined.leave,
       listenForToasts(document, (said) => joined.tell({ type: 'notify', ...said })),
       listenForLinks(document, () => apps, (href) => joined.tell({ type: 'open', href })),
+      listenForFiles(document, (files, folders) => {
+        if (files.length > 0) joined.tell({ type: 'files', files });
+        const detail = aboutFolders(folders);
+        if (detail) joined.tell({ type: 'notify', title: 'Not taken', detail, intent: 'warning' });
+      }),
     ];
     return () => {
       desktop = null;
       stops.forEach((stop) => stop());
     };
   }, [setLevel]);
+}
+
+/** Lets the desktop send files here for as long as there is somewhere `into` which they would go. */
+export function useTakesFiles(into: string | null, onFiles: (files: File[]) => void): void {
+  const give = useEffectEvent(onFiles);
+  useEffect(() => {
+    if (!into) return;
+    taker = { into, take: (files) => give(files) };
+    desktop?.tell({ type: 'takes', into });
+    return () => {
+      taker = null;
+      desktop?.tell({ type: 'takes', into: null });
+    };
+  }, [into]);
 }
 
 /** Tells the desktop that this sample is staying where it is, though it was asked for `item`. */
