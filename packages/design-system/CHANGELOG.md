@@ -75,7 +75,7 @@ in [`docs/adr/`](./docs/adr/).
 - `Slider`, and `RangeSlider` with two ends. `onValueCommit` is for work too slow to do on every step.
 - `CommandPalette`: `commands`, grouped and found by typing. It binds no key, so open it from your own `⌘K` handler and from a button.
 - `Accordion` and `AccordionItem`: sections that open and close. Closed text stays in the page, where the browser can find it.
-- `TreeView`: nested `items`, opened a branch at a time, with one that can be chosen.
+- `TreeView`: nested `items`, opened a branch at a time, with one that can be chosen. `checkable` ticks any number instead, a branch with everything in it. An item with `hasChildren` calls `onLoadChildren` when it opens.
 
 **`Modal` takes `initialFocus`.** A ref to the element to focus as it opens, such as a search field. Without it, focus goes where it did. Nothing to do.
 

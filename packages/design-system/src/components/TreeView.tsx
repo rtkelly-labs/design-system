@@ -2,10 +2,11 @@
 
 import { forwardRef, useMemo, useRef } from 'react';
 import type { HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
-import { ChevronDownIcon, ChevronRightIcon } from '../icons';
+import { CheckIcon, ChevronDownIcon, ChevronRightIcon, MinusIcon } from '../icons';
 import { useControllableState } from '../hooks/useControllableState';
 import { nearestShown, useRovingFocus } from '../hooks/useRovingFocus';
 import { recipe } from '../lib/recipe';
+import { booleanControl } from './booleanControl';
 
 export interface TreeViewItem {
   /** Unique in the whole tree, not only among its siblings. */
@@ -20,6 +21,14 @@ export interface TreeViewItem {
   disabled?: boolean;
   /** What is inside it. An empty list is a branch with nothing in it. */
   children?: readonly TreeViewItem[];
+  /**
+   * There are things inside it that have not been fetched. It is drawn as a
+   * branch, `onLoadChildren` is called when it opens, and it says it is loading
+   * until it is given `children`.
+   */
+  hasChildren?: boolean;
+  /** Why they could not be fetched, said in their place. Closing and opening the branch asks again. */
+  loadError?: string;
 }
 
 export interface TreeViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'> {
@@ -39,6 +48,27 @@ export interface TreeViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
   defaultExpandedIds?: readonly string[];
   /** Called with the ids of the open branches whenever one opens or closes. */
   onExpandedChange?: (ids: string[]) => void;
+  /** Called with the id of a branch that opens with `hasChildren` and no `children`, to fetch them. */
+  onLoadChildren?: (id: string) => void;
+  /** What an open branch says while its children are being fetched. */
+  loadingText?: string;
+  /**
+   * Any number of items can be ticked, and none chosen: a checkbox on each
+   * takes the place of `selectedId`. Ticking a branch ticks everything in it.
+   */
+  checkable?: boolean;
+  /**
+   * Ids of the ticked items. Controlled when defined. The id of a branch stands
+   * for everything in it, and an id that is not in `items` is kept.
+   */
+  checkedIds?: readonly string[];
+  /** Ids of the items ticked at first, uncontrolled. */
+  defaultCheckedIds?: readonly string[];
+  /**
+   * Called with the ids of the ticked items whenever one changes. They are the
+   * items with nothing inside them, and never a branch whose children are here.
+   */
+  onCheckedChange?: (ids: string[]) => void;
   /** Merged into the root's classes. */
   className?: string;
 }
@@ -55,7 +85,11 @@ const treeView = recipe({
     guide: 'ml-2 w-2 shrink-0 self-stretch border-l border-edge-subtle',
     toggle: 'flex size-4 shrink-0 items-center justify-center text-content-secondary',
     icon: 'flex shrink-0 items-center text-content-secondary',
+    // The box is what a click on the row ticks, so it takes no press of its own.
+    check: 'pointer-events-none size-4 [--field-accent:var(--ds-accent-primary)]',
     label: 'min-w-0 flex-1 truncate',
+    note: 'min-w-0 flex-1 type-note text-content-muted',
+    failed: 'min-w-0 flex-1 type-note text-intent-danger',
     detail: 'shrink-0 type-note tabular-nums text-content-muted',
   },
 });
@@ -66,19 +100,56 @@ interface Row {
   parentId?: string;
   position: number;
   siblings: number;
+  /** Not an item: what an open branch says in place of children that are not here. */
+  note?: boolean;
 }
 
-function shownRows(items: readonly TreeViewItem[], open: ReadonlySet<string>, level = 1, parentId?: string): Row[] {
-  return items.flatMap((item, index) => [
-    { item, level, parentId, position: index + 1, siblings: items.length },
-    ...(item.children && open.has(item.id) ? shownRows(item.children, open, level + 1, item.id) : []),
-  ]);
+const isBranch = (item: TreeViewItem) => Boolean(item.children ?? item.hasChildren);
+const isUnloaded = (item: TreeViewItem) => Boolean(item.hasChildren) && !item.children;
+const noteId = (id: string) => `${id}\u0000note`;
+
+function shownRows(items: readonly TreeViewItem[], open: ReadonlySet<string>, loadingText: string, level = 1, parentId?: string): Row[] {
+  return items.flatMap((item, index) => {
+    const row = { item, level, parentId, position: index + 1, siblings: items.length };
+    if (!open.has(item.id)) return [row];
+    if (!isUnloaded(item)) return [row, ...shownRows(item.children ?? [], open, loadingText, level + 1, item.id)];
+    const note = { id: noteId(item.id), label: item.loadError ?? loadingText, loadError: item.loadError, disabled: true };
+    return [row, { item: note, level: level + 1, parentId: item.id, position: 1, siblings: 1, note: true }];
+  });
 }
 
 function parentsOf(items: readonly TreeViewItem[], parentId?: string, into = new Map<string, string | undefined>()) {
   for (const item of items) {
     into.set(item.id, parentId);
+    if (isUnloaded(item)) into.set(noteId(item.id), item.id);
     if (item.children) parentsOf(item.children, item.id, into);
+  }
+  return into;
+}
+
+/** The items a tick is kept on: those with nothing inside them that is here. */
+const ends = (item: TreeViewItem): TreeViewItem[] => (item.children?.length ? item.children.flatMap(ends) : [item]);
+
+/** The ticked ends, with each branch named in `ids` read as everything in it. */
+function tickedEnds(items: readonly TreeViewItem[], ids: ReadonlySet<string>, inside = false, into = new Set<string>()) {
+  for (const item of items) {
+    const on = inside || ids.has(item.id);
+    if (item.children?.length) tickedEnds(item.children, ids, on, into);
+    else if (on) into.add(item.id);
+  }
+  return into;
+}
+
+/** Every item's box: a branch is ticked when all of it is, and mixed when some is. */
+function boxes(items: readonly TreeViewItem[], ticked: ReadonlySet<string>, into = new Map<string, boolean | 'mixed'>()) {
+  for (const item of items) {
+    if (!item.children?.length) {
+      into.set(item.id, ticked.has(item.id));
+      continue;
+    }
+    boxes(item.children, ticked, into);
+    const states = new Set(item.children.map((child) => into.get(child.id)!));
+    into.set(item.id, states.size === 1 ? [...states][0]! : 'mixed');
   }
   return into;
 }
@@ -88,9 +159,16 @@ function parentsOf(items: readonly TreeViewItem[], parentId?: string, into = new
  * nested groups.
  *
  * One item can be chosen. A click on a branch chooses it and opens or closes
- * it; a click on its chevron does only the second. For two fixed levels an
- * `Accordion` or a grouped list is easier to read, for a site's navigation use
- * `DocsSidebar` or `IndexShell`, and for the agents of a run `RunTree`.
+ * it; a click on its chevron does only the second. With `checkable` any number
+ * can be ticked instead: a click or Space ticks an item, and a branch is ticked
+ * with everything in it.
+ *
+ * A branch too big to send at first takes `hasChildren`, and `onLoadChildren`
+ * says when to fetch what is inside it.
+ *
+ * For two fixed levels an `Accordion` or a grouped list is easier to read, for a
+ * site's navigation use `DocsSidebar` or `IndexShell`, and for the agents of
+ * a run `RunTree`.
  *
  * It is one stop in the tab order. The up and down arrows move, right opens a
  * branch and then goes into it, left closes it and then goes to its parent,
@@ -116,6 +194,12 @@ export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeV
     expandedIds: expandedProp,
     defaultExpandedIds = [],
     onExpandedChange,
+    onLoadChildren,
+    loadingText = 'Loading…',
+    checkable = false,
+    checkedIds: checkedProp,
+    defaultCheckedIds = [],
+    onCheckedChange,
     className,
     ...props
   },
@@ -124,10 +208,14 @@ export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeV
   const [selectedId, setSelectedId] = useControllableState<string | null>(selectedProp, defaultSelectedId, onSelectedChange);
   const [expandedIds, setExpandedIds] = useControllableState<readonly string[], string[]>(expandedProp, defaultExpandedIds, onExpandedChange);
   const open = useMemo(() => new Set(expandedIds), [expandedIds]);
-  const rows = useMemo(() => shownRows(items, open), [items, open]);
+  const [checkedIds, setCheckedIds] = useControllableState<readonly string[], string[]>(checkedProp, defaultCheckedIds, onCheckedChange);
+  const ticked = useMemo(() => tickedEnds(items, new Set(checkedIds)), [items, checkedIds]);
+  const ticks = useMemo(() => boxes(items, ticked), [items, ticked]);
+  const rows = useMemo(() => shownRows(items, open, loadingText), [items, open, loadingText]);
   const parents = useMemo(() => parentsOf(items), [items]);
   const typed = useRef({ text: '', at: 0 });
   const styles = treeView();
+  const box = booleanControl({ shape: 'box' });
 
   const isShown = (id: string) => rows.some((row) => row.item.id === id);
   const { tabStop, moveTo, itemProps } = useRovingFocus<HTMLDivElement>(
@@ -138,10 +226,35 @@ export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeV
       ?? null,
   );
 
-  const toggle = ({ id }: TreeViewItem) => setExpandedIds(open.has(id) ? expandedIds.filter((other) => other !== id) : [...expandedIds, id]);
+  const toggle = (item: TreeViewItem) => {
+    const { id } = item;
+    if (open.has(id)) {
+      setExpandedIds(expandedIds.filter((other) => other !== id));
+      return;
+    }
+    setExpandedIds([...expandedIds, id]);
+    if (isUnloaded(item)) onLoadChildren?.(id);
+  };
+  /** Ticks everything in it that can be, or clears it when that is all ticked already. */
+  const tick = (item: TreeViewItem) => {
+    const inside = ends(item).filter((end) => !end.disabled).map((end) => end.id);
+    if (item.disabled || inside.length === 0) return;
+    // An id that is not here can be inside a branch that has not been fetched.
+    const next = new Set([...checkedIds.filter((id) => !parents.has(id)), ...ticked]);
+    const clear = inside.every((id) => ticked.has(id));
+    for (const id of inside) {
+      if (clear) next.delete(id);
+      else next.add(id);
+    }
+    setCheckedIds([...next]);
+  };
   const activate = (item: TreeViewItem) => {
+    if (checkable) {
+      tick(item);
+      return;
+    }
     if (!item.disabled) setSelectedId(item.id);
-    if (item.children) toggle(item);
+    if (isBranch(item)) toggle(item);
   };
 
   /** The next label, going round, that starts with what was typed in the last half second. */
@@ -156,26 +269,26 @@ export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeV
     moveTo(round.find((row) => row.item.label.toLowerCase().startsWith(wanted))?.item.id);
   };
 
-  const onKeyDown = (event: KeyboardEvent, { item, parentId }: Row, index: number) => {
-    const isOpen = item.children && open.has(item.id);
+  const onKeyDown = (event: KeyboardEvent, { item, parentId, note }: Row, index: number) => {
+    const isOpen = isBranch(item) && open.has(item.id);
     switch (event.key) {
       case 'ArrowDown': moveTo(rows[index + 1]?.item.id); break;
       case 'ArrowUp': moveTo(rows[index - 1]?.item.id); break;
       case 'Home': moveTo(rows[0]?.item.id); break;
       case 'End': moveTo(rows.at(-1)?.item.id); break;
       case 'ArrowRight':
-        if (item.children && !isOpen) toggle(item);
-        else moveTo(isOpen ? item.children?.[0]?.id : undefined);
+        if (isBranch(item) && !isOpen) toggle(item);
+        else if (isOpen && rows[index + 1]?.parentId === item.id) moveTo(rows[index + 1]?.item.id);
         break;
       case 'ArrowLeft':
         if (isOpen) toggle(item);
         else moveTo(parentId);
         break;
-      case 'Enter': activate(item); break;
+      case 'Enter': if (!note) activate(item); break;
       case ' ':
         // Part of a name being typed, "read me", and otherwise a press.
         if (typed.current.text && event.timeStamp - typed.current.at < 500) typeAhead(' ', index, event.timeStamp);
-        else activate(item);
+        else if (!note) activate(item);
         break;
       default:
         if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -185,9 +298,12 @@ export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeV
   };
 
   return (
-    <div ref={ref} role="tree" aria-label={label} data-slot="tree-view" className={styles.root({ class: className })} {...props}>
+    <div ref={ref} role="tree" aria-label={label} aria-multiselectable={checkable || undefined} data-slot="tree-view" className={styles.root({ class: className })} {...props}>
       {rows.map((row, index) => {
-        const { item, level, position, siblings } = row;
+        const { item, level, position, siblings, note } = row;
+        const branch = isBranch(item);
+        const checked = checkable && !note ? ticks.get(item.id) : undefined;
+        const mark = checked === 'mixed' ? 'data-indeterminate' : checked ? 'data-checked' : 'data-unchecked';
         return (
           <div
             key={item.id}
@@ -197,25 +313,40 @@ export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeV
             aria-level={level}
             aria-posinset={position}
             aria-setsize={siblings}
-            aria-expanded={item.children ? open.has(item.id) : undefined}
-            aria-selected={item.id === selectedId}
+            aria-expanded={branch ? open.has(item.id) : undefined}
+            aria-busy={(branch && open.has(item.id) && isUnloaded(item) && !item.loadError) || undefined}
+            aria-selected={checkable || note ? undefined : item.id === selectedId}
+            aria-checked={checked}
             aria-disabled={item.disabled || undefined}
             data-slot="tree-view-item"
             className={styles.row()}
             onKeyDown={(event) => onKeyDown(event, row, index)}
             onClick={(event) => {
-              if ((event.target as Element).closest('[data-slot="tree-view-toggle"]') && item.children) toggle(item);
-              else activate(item);
+              if ((event.target as Element).closest('[data-slot="tree-view-toggle"]') && branch) toggle(item);
+              else if (!note) activate(item);
             }}
           >
             {Array.from({ length: level - 1 }, (_, depth) => (
               <span key={depth} aria-hidden="true" data-slot="tree-view-guide" className={styles.guide()} />
             ))}
             <span aria-hidden="true" data-slot="tree-view-toggle" className={styles.toggle()}>
-              {item.children ? open.has(item.id) ? <ChevronDownIcon size="sm" /> : <ChevronRightIcon size="sm" /> : null}
+              {branch ? open.has(item.id) ? <ChevronDownIcon size="sm" /> : <ChevronRightIcon size="sm" /> : null}
             </span>
+            {checked === undefined ? null : (
+              <span
+                aria-hidden="true"
+                data-slot="tree-view-check"
+                {...{ [mark]: '' }}
+                data-disabled={item.disabled ? '' : undefined}
+                className={box.control({ class: styles.check() })}
+              >
+                <span data-disabled={item.disabled ? '' : undefined} className={box.mark()}>
+                  {checked === 'mixed' ? <MinusIcon size="sm" /> : checked ? <CheckIcon size="sm" /> : null}
+                </span>
+              </span>
+            )}
             {item.icon ? <span aria-hidden="true" data-slot="tree-view-icon" className={styles.icon()}>{item.icon}</span> : null}
-            <span data-slot="tree-view-label" className={styles.label()}>{item.label}</span>
+            <span data-slot="tree-view-label" className={!note ? styles.label() : item.loadError ? styles.failed() : styles.note()}>{item.label}</span>
             {item.detail ? <span data-slot="tree-view-detail" className={styles.detail()}>{item.detail}</span> : null}
           </div>
         );

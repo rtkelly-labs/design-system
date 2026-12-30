@@ -96,3 +96,98 @@ describe('TreeView', () => {
     expect(row('readme.md').getAttribute('aria-selected')).toBe('true');
   });
 });
+
+describe('TreeView, with any number ticked', () => {
+  const tick = (name: string) => row(name).getAttribute('aria-checked');
+  const Tree = (props: Partial<TreeViewProps>) => <Files checkable defaultExpandedIds={['src', 'lib']} {...props} />;
+
+  it('ticks a branch with everything in it, and says when only some is', () => {
+    const onCheckedChange = vi.fn();
+    render(<Tree onCheckedChange={onCheckedChange} />);
+    expect(screen.getByRole('tree').getAttribute('aria-multiselectable')).toBe('true');
+    fireEvent.click(row('deep.ts'));
+    expect(['src', 'lib', 'deep.ts', 'index.ts'].map(tick)).toEqual(['mixed', 'true', 'true', 'false']);
+    fireEvent.click(row('src'));
+    expect(['src', 'index.ts'].map(tick)).toEqual(['true', 'true']);
+    fireEvent.click(row('src'));
+    expect(['src', 'lib', 'index.ts'].map(tick)).toEqual(['false', 'false', 'false']);
+    expect(onCheckedChange.mock.calls).toEqual([[['deep']], [['deep', 'index']], [[]]]);
+  });
+
+  it('ticks with Space, opens with the arrows and the chevron, and chooses nothing', () => {
+    const onSelectedChange = vi.fn();
+    render(<Tree defaultExpandedIds={[]} onSelectedChange={onSelectedChange} />);
+    row('src').focus();
+    press(' ');
+    expect(tick('src')).toBe('true');
+    expect(row('src').getAttribute('aria-expanded')).toBe('false');
+    expect(row('src').getAttribute('aria-selected')).toBeNull();
+    press('ArrowRight');
+    expect(tick('lib')).toBe('true');
+    fireEvent.click(row('src').querySelector('[data-slot="tree-view-toggle"]')!);
+    expect(row('src').getAttribute('aria-expanded')).toBe('false');
+    expect(tick('src')).toBe('true');
+    expect(onSelectedChange).not.toHaveBeenCalled();
+  });
+
+  it('leaves a disabled item as it was', () => {
+    const items = [{ id: 'all', label: 'all', children: [{ id: 'a', label: 'a' }, { id: 'b', label: 'b', disabled: true }] }];
+    render(<Files checkable items={items} defaultExpandedIds={['all']} />);
+    fireEvent.click(row('b'));
+    expect(tick('b')).toBe('false');
+    fireEvent.click(row('all'));
+    expect(['all', 'a', 'b'].map(tick)).toEqual(['mixed', 'true', 'false']);
+    fireEvent.click(row('all'));
+    expect(tick('a')).toBe('false');
+  });
+
+  it('reads the id of a branch as all of it, and keeps an id it has not got', () => {
+    const onCheckedChange = vi.fn();
+    render(<Tree checkedIds={['src', 'elsewhere']} onCheckedChange={onCheckedChange} />);
+    expect(['src', 'deep.ts', 'index.ts', 'docs'].map(tick)).toEqual(['true', 'true', 'true', 'false']);
+    fireEvent.click(row('index.ts'));
+    expect(onCheckedChange.mock.calls).toEqual([[['elsewhere', 'deep']]]);
+  });
+});
+
+describe('TreeView, with children fetched on opening', () => {
+  const far: TreeViewItem = { id: 'far', label: 'far', hasChildren: true };
+  const near: TreeViewItem = { id: 'near', label: 'near' };
+
+  it('asks for them each time it opens without them, and says it is loading', () => {
+    const onLoadChildren = vi.fn();
+    const { rerender } = render(<Files items={[far, near]} onLoadChildren={onLoadChildren} />);
+    row('far').focus();
+    press('ArrowRight');
+    expect(onLoadChildren.mock.calls).toEqual([['far']]);
+    expect(names()).toEqual(['far', 'Loading…', 'near']);
+    expect(row('far').getAttribute('aria-busy')).toBe('true');
+
+    rerender(<Files items={[{ ...far, loadError: 'The server did not answer' }, near]} onLoadChildren={onLoadChildren} />);
+    expect(names()[1]).toBe('The server did not answer');
+    expect(row('far').getAttribute('aria-busy')).toBeNull();
+    press('ArrowLeft');
+    press('ArrowRight');
+    expect(onLoadChildren).toHaveBeenCalledTimes(2);
+  });
+
+  it('hands focus back to the branch when what it said gives way to them', () => {
+    const { rerender } = render(<Files items={[far, near]} />);
+    row('far').focus();
+    press('ArrowRight');
+    press('ArrowRight');
+    expect(focused()).toBe('Loading…');
+    press('Enter');
+    rerender(<Files items={[{ ...far, children: [{ id: 'in', label: 'inside' }] }, near]} />);
+    expect(names()).toEqual(['far', 'inside', 'near']);
+    expect(focused()).toBe('far');
+  });
+
+  it('keeps a branch ticked when what is in it comes', () => {
+    const { rerender } = render(<Files checkable items={[far]} defaultExpandedIds={['far']} />);
+    fireEvent.click(row('far'));
+    expect(row('Loading…').getAttribute('aria-checked')).toBeNull();
+    rerender(<Files checkable items={[{ ...far, children: [{ id: 'in', label: 'inside' }] }]} defaultExpandedIds={['far']} />);
+    expect(row('inside').getAttribute('aria-checked')).toBe('true');
+  });
+});
