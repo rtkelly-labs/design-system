@@ -11,13 +11,17 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
-**A moved change is neutral, not violet.** `--ds-delta-moved` is the colour of `text.secondary` on both themes, so a moved line no longer looks like a keyword. Nothing to do if you show a mark beside it, as `ChangeCount` does; if you told a move apart by colour alone, add one.
-
-**A plain divider is lighter.** The rules inside `TrackCard`, `Accordion`, `AlertList`, `RunTree`, `TickerTape`, `DiffView` and `DrawingSheet` are drawn in `border.subtle`, as `Divider` is. Outlines, table rules and the rule under a heading stay in `border.default`. Nothing to do.
+**A set for inspecting code is new.** Nothing to do. These are first versions, and nothing outside this repository has used them yet: tell us what does not fit.
+- `DependencyCircle`: what uses what, on a circle, with the things that use each other in the danger role.
+- `CodeView`: a file's lines under their own numbers, with some of them picked out and what was found said underneath. It brings no highlighter; give it `tokens`.
 
 **`AppsIcon`, `ClipboardIcon` and `DesktopIcon` are new.** Nothing to do.
 
 **`ColorField` is new.** A colour to type, to choose in the browser's picker, or to pick off the screen where the browser can. `toHex` says whether what was typed is a colour, and `nearestColors(value, LEVELS.sketch.accent)` finds the tokens that look most like one. `PipetteIcon` is new too. Nothing to do.
+
+**A moved change is neutral, not violet.** `--ds-delta-moved` is the colour of `text.secondary` on both themes, so a moved line no longer looks like a keyword. Nothing to do if you show a mark beside it, as `ChangeCount` does; if you told a move apart by colour alone, add one.
+
+**A plain divider is lighter.** The rules inside `TrackCard`, `Accordion`, `AlertList`, `RunTree`, `TickerTape`, `DiffView` and `DrawingSheet` are drawn in `border.subtle`, as `Divider` is. Outlines, table rules and the rule under a heading stay in `border.default`. Nothing to do.
 
 **`FileDrop` and `StagedFiles` are new.** `FileDrop` is a field to choose files in or drop them on; it holds a drop to `accept` and `maxBytes` and names what it did not take. `StagedFiles` lists what was given while it waits, is sent or fails. `useFileDrop` makes anything else, such as a whole page, somewhere to drop files. Neither sends anything. `UploadIcon` is new too. Nothing to do.
 
@@ -159,6 +163,8 @@ in [`docs/adr/`](./docs/adr/).
 **Type roles.** `type-title`, `type-heading`, `type-body`, `type-label`, `type-note`, `type-data`, `type-stat`, `type-code`, `type-status` and `type-group` set the font, size, weight and case of a piece of text by what it is. `data-type-set="dense"` on a container draws them smaller, and group labels in capitals, on a page you work in, and overriding a setting such as `--ds-font-mono`, or one role such as `--ds-role-label-strength`, swaps it for everything inside. Every field of every role is yours to change, and a set of your own is one `[data-type-set="yours"]` rule. `TypeSpecimen` shows them all. Buttons and form controls use them for their font and strength, and keep the control scale's sizes, so text areas and a `Select`'s options now match the field at every `size` (16px at `md`, were 14px). `SegmentedControl`'s label is strong and its choices are not, and `ErrorSummary`'s title is 20px (was 18px) ([ADR 0017](./docs/adr/0017-type-is-asked-for-by-role.md)).
 
 **Tables, lists and records use the type roles.** They follow a set or a swapped setting like everything else. What moves by default: `IncidentTimeline` and `TraceViewer` titles are 20px (were 16px); the main figures in `TraceViewer` for an agent run and `RunTree` are 20px (were 18px); `MetadataGrid` values, a `TableFooter` and the code values in a trace's details are 14px (were 13px); a `RunTree` name is 14px (it took the page's size). Table headings are bold, not semibold.
+
+**Cards, notes and marketing sections use the type roles.** `Card`, `NoteBlock`, `TLDR`, `TrackCard`, `ColophonCard`, `FeatureGrid`, `PricingGrid` and `CTASection`. What moves by default: a section's heading is `heading`, 20px (was 32px); a `PricingTier`'s price is `stat`, 30px (was 48px); a full `Card`'s title is 20px (was 24px), and the title of a panel, a note or a tier is strong `body`, 16px (was 14px to 18px). Sentences are `body`, 16px (were 14px). To have larger ones, set `--ds-role-heading-size` or `--ds-role-stat-size` on the page or the section.
 
 **Titles, headers, footers and navigation use the type roles.** `PageTitle`, `PageHeader` and `StatusPage` titles are the `title` role: 36px, or 24px on a dense page such as an `AppShell`. They grew with the window, to 48px, 60px and 30px. Set `--ds-role-title-size` on the page to have them larger. Their subtitles, and the text of an `EmptyState`, are the `body` role (16px, or 14px on a dense page), and an `EmptyState`'s title is `heading`. A long word in a title breaks, where it ran off a phone.
 
