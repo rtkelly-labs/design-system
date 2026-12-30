@@ -6,3 +6,17 @@
 # never a workspace link: see AGENTS.md rule 1 and ADR 0013.
 packages:
   - '.'
+
+# No dependency runs an install script. esbuild's only makes its command start a
+# little sooner, and fsevents (macOS) ships its binary built. A new package with
+# one fails the install until it is listed here.
+allowBuilds:
+  esbuild: false
+  fsevents: false
+
+# `pnpm <script>` runs the script, and does not install first.
+verifyDepsBeforeRun: false
+
+# pnpm's default refuses a version published in the last day, also one the
+# lockfile already names, so the install of a fresh upgrade would fail.
+minimumReleaseAge: 0

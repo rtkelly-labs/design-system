@@ -28,3 +28,6 @@ pnpm samples:install   # then `pnpm samples`: the product pages, which have thei
 pnpm build
 pnpm -r test
 ```
+
+`packageManager` in `package.json` names the pnpm version, and CI reads it from there. pnpm 10 and later switch to it by
+themselves. pnpm 9 ignores it, and the settings in `pnpm-workspace.yaml` with it, so upgrade that first.
