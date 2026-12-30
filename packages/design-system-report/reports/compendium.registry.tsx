@@ -329,7 +329,8 @@ function BackgroundCatalogue() {
 }
 
 export const PLATES: readonly PlateSpec[] = [
-  { component: 'TypeSpecimen', group: 'Foundations', height: 232, layout: 'side', states: fromStories(TypeSpecimenStories, ['Sets', 'InUse']) },
+  // A row for each role, so the two themes do not fit on one sheet. Measured in print: 182.75mm a block.
+  { component: 'TypeSpecimen', group: 'Foundations', height: 195, layout: 'side', split: true, states: fromStories(TypeSpecimenStories, ['Sets', 'InUse']) },
   { component: 'Button', group: 'Primitives', height: 126, layout: 'side', states: buttonStates() },
   { component: 'ButtonGroup', group: 'Primitives', height: 25, layout: 'side', states: fromStories(ButtonGroupStories, ['Default']) },
   // The composition layer (ADR 0012). Heights measured in print: 28.55, 49.28 and 29.34mm.
@@ -504,7 +505,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'GanttChart', group: 'Figures', height: 108, layout: 'stack', states: fromStories(GanttChartStories, ['ReleasePlan']) },
   { component: 'IndexedSection', group: 'Figures', height: 76, layout: 'side', states: [...fromStories(IndexedSectionStories, ['Numbered']), custom('strong', () => (<IndexedSection index="02" title="Verification" weight="strong"><p className="m-0 text-content-secondary">All tests pass.</p></IndexedSection>))] },
   { component: 'TreeDiagram', group: 'Figures', height: 53, layout: 'side', states: fromStories(TreeDiagramStories, ['Default']) },
-  { component: 'CTASection', rungs: ['sketch'], group: 'Marketing', height: 56, layout: 'stack', states: fromStories(CTASectionStories, ['Default']) },
+  { component: 'CTASection', rungs: ['sketch'], group: 'Marketing', height: 58, layout: 'stack', states: fromStories(CTASectionStories, ['Default']) },
   { component: 'FeatureGrid', rungs: ['sketch'], group: 'Marketing', height: 84, layout: 'stack', states: fromStories(FeatureGridStories, ['Default']) },
   { component: 'Hero', rungs: ['sketch'], group: 'Marketing', height: 101, layout: 'stack', states: fromStories(HeroStories, ['WithMedia']) },
   { component: 'PricingGrid', rungs: ['sketch'], group: 'Marketing', height: 113, layout: 'stack', states: fromStories(PricingGridStories, ['TwoTiers']) },

@@ -58,9 +58,9 @@ export type TypeRole = 'heading-1' | 'heading-2' | 'heading-3' | 'heading-4' | '
  */
 export const TYPE_ROLES: Readonly<Record<TypeRole, TypeRoleDefinition>> = {
   'heading-1': { use: 'The one title of a page', face: 'heading', strength: 'strong', capitals: TYPE_SETS, size: { page: [2.25, 1.15], dense: [1.5, 1.2] } },
-  'heading-2': { use: 'The title of a section of a page', face: 'heading', strength: 'strong', size: { page: [1.75, 1.2], dense: [1.25, 1.3] } },
-  'heading-3': { use: 'The title of a dialog, a panel or a large card', face: 'heading', strength: 'strong', size: { page: [1.25, 1.3], dense: [1.125, 1.3] } },
-  'heading-4': { use: 'The title of a small card, a note or a tier', face: 'heading', strength: 'strong', size: { page: [1, 1.4], dense: [0.875, 1.4] } },
+  'heading-2': { use: 'A section title', face: 'heading', strength: 'strong', size: { page: [1.75, 1.2], dense: [1.25, 1.3] } },
+  'heading-3': { use: 'A dialog, panel or large card title', face: 'heading', strength: 'strong', size: { page: [1.25, 1.3], dense: [1.125, 1.3] } },
+  'heading-4': { use: 'A small card, note or tier title', face: 'heading', strength: 'strong', size: { page: [1, 1.4], dense: [0.875, 1.4] } },
   body: { use: 'Text that is read in sentences', face: 'text', strength: 'normal', size: { page: [1, 1.6], dense: [0.875, 1.5] } },
   label: { use: 'The name of a field, control or figure', face: 'text', strength: 'strong', size: { page: [0.8125, 1.4], dense: [0.8125, 1.4] } },
   note: { use: 'Help, captions and messages beside something', face: 'text', strength: 'normal', size: { page: [0.8125, 1.4], dense: [0.8125, 1.4] } },
