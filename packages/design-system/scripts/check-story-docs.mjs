@@ -140,6 +140,10 @@ const EXCLUDED = {
     propsTable:
       'Four compositions — sign in, registration, password reset, account settings — and no component of their own. The primitives they compose each have a page and a table; the fixtures\' props are story switches, not an API.',
   },
+  'SaaS/Code Inspector': {
+    propsTable:
+      'A composition of the parts for inspecting code, to copy from, and no component of its own. Each part has a page and a table; the props of the screen are story switches, not an API.',
+  },
   'Docs/Layout/Portal': {
     propsTable:
       'A composition of the whole docs kit — layout, header, sidebar, TOC, pager — so no single component owns the page. Each part has its own page with its own table.',
