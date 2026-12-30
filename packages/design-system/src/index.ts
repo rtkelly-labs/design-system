@@ -165,6 +165,9 @@ export * from './components/Popover';
 export * from './components/Menu';
 export * from './components/ContextMenu';
 
+// Content opened a section at a time.
+export * from './components/Accordion';
+
 // Site chrome (issue 246): the banner, the navigation in its two widths, and
 // the footer — layouts and landmarks that hold no items of their own. The
 // link adapter is the package's one, shared with the docs chrome: a router's

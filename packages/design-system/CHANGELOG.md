@@ -35,8 +35,9 @@ in [`docs/adr/`](./docs/adr/).
 
 **Violet is purpler, and calmer on paper.** `violet`, and so `accent.secondary` and `delta.moved`, is `#ca95fe` on `slate` and `#7719b6` on `sketch`. On `slate`, `orange` is `#fe9b45`, `blue` is `#47c5ff` and `pink` is `#ff8bbf`. Nothing to do unless you copied the values; reinstall the `slate` terminal scheme for its new blue.
 
-**One control is new.** Nothing to do. It is a first version, and nothing outside this repository has used it yet: tell us what does not fit.
+**Two controls are new.** Nothing to do. They are first versions, and nothing outside this repository has used them yet: tell us what does not fit.
 - `Slider`, and `RangeSlider` with two ends. `onValueCommit` is for work too slow to do on every step.
+- `Accordion` and `AccordionItem`: sections that open and close. Closed text stays in the page, where the browser can find it.
 
 **Icons are Material Symbols, Sharp, at weight 400**, and `lucide-react` is no longer a dependency. Square corners and slimmer lines, one meaning for each icon. What to do:
 - If you import from `lucide-react` and relied on this package to install it, install it yourself, or use the icons exported here: `CloseIcon`, `CheckIcon`, `SearchIcon` and 88 more. An application loads the ones it uses.
