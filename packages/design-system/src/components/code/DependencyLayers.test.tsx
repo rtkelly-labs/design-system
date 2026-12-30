@@ -46,4 +46,10 @@ describe('DependencyLayers', () => {
     rerender(<DependencyLayers graph={{ nodes: [], edges: [] }} />);
     expect(screen.getByText('No layers to draw.')).toBeTruthy();
   });
+
+  it('keeps a layer that is empty, so what goes past it still breaks the stricter rule', () => {
+    render(<DependencyLayers rule="next" graph={{ groups: graph.groups, nodes: [{ id: 'a', group: 'top' }, { id: 'c', group: 'low' }], edges: [{ from: 'a', to: 'c' }] }} />);
+    expect(layers()).toEqual(['Top1 item1 link down', 'Middle0 items1 link down', 'Low1 item']);
+    expect(screen.getByText('1 link breaks it.')).toBeTruthy();
+  });
 });

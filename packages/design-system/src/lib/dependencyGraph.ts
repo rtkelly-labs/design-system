@@ -257,7 +257,8 @@ export interface DependencyLayersResult {
 /** Checks a graph against layers, the top one first. Links inside a layer are always allowed. */
 export function dependencyLayers(graph: DependencyGraph, order?: readonly string[], rule: DependencyLayerRule = 'down'): DependencyLayersResult {
   const groups = new Map(byGroup(graph).flatMap(([id, group]) => (id === undefined ? [] : [[id, group] as const])));
-  const layers = (order ?? [...groups.keys()]).map((id): DependencyLayer => {
+  // A group with nothing in it is still a layer: leaving it out would put the ones on each side of it next to each other.
+  const layers = (order ?? [...new Set([...(graph.groups ?? []).map((group) => group.id), ...groups.keys()])]).map((id): DependencyLayer => {
     const label = groups.get(id)?.label ?? graph.groups?.find((group) => group.id === id)?.label ?? id;
     return { id, label, count: groups.get(id)?.nodes.length ?? 0, crossing: 0 };
   });
