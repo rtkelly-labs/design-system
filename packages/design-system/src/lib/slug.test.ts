@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import GithubSlugger, { slug } from 'github-slugger';
 import { createElement } from 'react';
 import { describe, expect, it } from 'vitest';
