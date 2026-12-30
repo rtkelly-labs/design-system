@@ -136,6 +136,12 @@ Anything here is **pinned below latest for a reason**. Check this list before
 | Package      | Held at  | Latest | Why, and what unblocks it |
 | ------------ | -------- | ------ | ------------------------- |
 | `typescript` | `^6.0.3` | 7.1.2  | TS 7 breaks `pnpm build` — see below. `pnpm typecheck` already runs on 7. Also keeps this package aligned with the blog, which consumes it. |
+| `tailwind-variants` | `^3.3.1` | 4.2.2 | 4 brings its own class merger. It agrees with 3 on every class string here and on all but 59 of 11.4 million pairs, and is right about those. But configured as `recipe.ts` needs it, the file goes from 13.9 to 28.3 KB gzipped, and every component loads that file. The move itself is one import, from `tailwind-variants/config`. Unblocked by a smaller configured build, or by something in 4 worth the size. |
+| `@axe-core/playwright` | `^4.13.0`, locked at 4.13.0 | 4.14.1 | 4.14 reports `label-content-name-mismatch` on `TraceWaterfall`, `TraceViewer`, `RunTree`, `LogViewer`, `ServiceMap` and `ObservabilityConsole`. Unblocked by fixing those names, in the change that moves it. |
+| `playwright`, `@playwright/test` | `^1.62.1`, locked at 1.62.1 | 1.66.1 | The version has to match the render image that every rendering job pins by digest, and a new browser redraws everything. A change of its own, with nothing else in it. |
+| `@tanstack/react-table` | `^8.21.3` | 9.3.8 | 9 has a new API. `DataTable` has to be rewritten for it. |
+| `jsdom` | `^30.0.1` | 31.3.0 | 15 unit tests fail on 31. |
+| `pdfjs-dist` | `6.3.289`, exactly | 6.5.438 | The report's print tests read which font drew each character from the PDF. 6.5 gives its own names (`g_d0_f1`) for the fonts, so every cell fails. Those tests skip without Playwright's Chromium, so a local pass can mean they did not run. |
 
 ### TypeScript 7 checks, TypeScript 6 builds
 

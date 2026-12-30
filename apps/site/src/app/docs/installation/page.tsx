@@ -110,7 +110,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <code>A11yProvider</code> gives every reader settings for colours, contrast and motion, and keeps what
         they choose. Mount it inside <code>ThemeProvider</code>, and add <code>getA11yInitScript()</code> to the script
         in the head, so a choice is there from the first paint. <code>AppShell</code> and <code>DocsHeader</code> then
-        show the settings by themselves. In a header of your own, place an <code>A11yMenu</code>.
+        show the settings by themselves, with the theme first. In a header of your own, place
+        an <code>A11yMenu</code>.
       </p>
       <Code
         title="app/providers.tsx"

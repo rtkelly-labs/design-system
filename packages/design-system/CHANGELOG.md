@@ -11,6 +11,17 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**Charts and backgrounds can be drawn at any moment**, for a video frame or a scroll position. Nothing to do. `barsBetween(from, to, moment)` and `seriesBetween` give a chart's data part of the way to its values. `BarChart` takes `valueDomain`, which holds its axis while the bars move, and `formatValue`. `GeneratedBackground` takes `moment`, from 0 to 1, for the still. `animated` still runs on a clock, so do not capture it.
+
+**`Pagination` is a strip on a rule, with no boxes.** The current page is a thicker piece of the rule, and the ends are arrows. Three things to check:
+- It has no padding of its own (it had 24px above and 32px below), so space it from outside. If you passed `className="p-0"`, drop it.
+- It starts at the left and no longer spreads to both edges. `className="text-center"` or `text-end` moves it.
+- The navigation region is named `Pagination`, not `Pagination Navigation`, and the narrow form reads `7 of 20`, not `7 / 20`, and is always as wide as on the last page. Change tests that look for either. `label` names it, for two on one page.
+
+`totalPages` can be left out when nobody has counted: give `hasNext`.
+
+**`TablePagination` is new, and `DataTable` uses it.** The foot of a table: which rows these are and how many there are, the page size if you give `onPageSizeChange`, and the pages, where a gap opens a field for a page number. A `DataTable` with a `pageSize` has it already when there is more than one page, so if you wrote your own "1–25 of 300" under one, show yours only when the rows fit on one page.
+
 **`AppShell` is a new component under the old name.** It has no sidebar and no top bar: the menu is one press away and the page has the whole window. `AppSidebar`, `AppSidebarNav`, `AppTopbar`, `AppMain` and `AppNavItem` are gone. To move an application:
 
 | Was | Now |
@@ -36,8 +47,12 @@ in [`docs/adr/`](./docs/adr/).
 - `DependencyNeighbours`: one item, what uses it on the left and what it uses on the right. Press a neighbour to put it in the middle. It takes the graph `DependencyCircle` takes.
 - `FileStrips`: files as bars, each as long as its code, marked where something is.
 - `DependencyLayers`: layers in order, counted between, with only the links that break the rule drawn and named.
+- `ScatterChart`: things measured two ways, to find the ones that are high on both. For code, size against how often a file changes.
+- `SplitPane`: two panes with a divider that can be dragged or moved with the arrow keys.
 
 **`AppsIcon`, `ClipboardIcon` and `DesktopIcon` are new.** Nothing to do.
+
+**A stale `FreshnessIndicator` says less.** It reads `Stale · 5m ago`, not `Stale · updated 5m ago`, so it takes no more room than when it was fresh, and does not wrap and move the page when the data goes stale. Update a test that looks for the old words.
 
 **Heading anchors are the ones `github-slugger` makes.** `slugify` and `Slugger` promised that and missed it three ways, so a link built from one could go nowhere on a page built by `rehype-slug`. Emoji, symbols and punctuation outside ASCII are dropped (`🚀 Getting started` is `-getting-started`). A space at an end is a hyphen, and a tab or line break is dropped: the text is no longer trimmed. A repeated heading skips a number another heading has (`Example`, `Example`, `Example 1` ends in `example-1-1`). Check links you have written by hand to such headings.
 
@@ -47,6 +62,8 @@ in [`docs/adr/`](./docs/adr/).
 
 **A plain divider is lighter.** The rules inside `TrackCard`, `Accordion`, `AlertList`, `RunTree`, `TickerTape`, `DiffView`, `CodeView`, `ReferenceList` and `DrawingSheet` are drawn in `border.subtle`, as `Divider` is. Outlines, table rules and the rule under a heading stay in `border.default`. Nothing to do.
 
+**`Select` is as wide as its longest option.** In a row it was as wide as the option chosen, so choosing another moved everything beside it. It now takes the width of its longest option, up to 20rem, as a native `<select>` does. A row of them may be wider than it was and wrap sooner: give one a width with `className` where that matters. A `Select` that fills its column is unchanged.
+
 **`FileDrop` and `StagedFiles` are new.** `FileDrop` is a field to choose files in or drop them on; it holds a drop to `accept` and `maxBytes` and names what it did not take. `StagedFiles` lists what was given while it waits, is sent or fails. `useFileDrop` makes anything else, such as a whole page, somewhere to drop files. Neither sends anything. `UploadIcon` is new too. Nothing to do.
 
 **`ContextMenu` is new.** A `Menu` for the thing under the pointer, on a right click, a long press or the keyboard's menu key: `<ContextMenu label="Actions for billing" trigger={<TableRow>…</TableRow>}>` with `MenuItem`s inside. Keep each action somewhere visible as well. A field inside keeps the browser's menu, and so does an area with `disabled`. `TableRow` now takes a ref, which React 18 needs for this. Nothing to do.
@@ -55,7 +72,13 @@ in [`docs/adr/`](./docs/adr/).
 
 **Segmented `Tabs` scroll when they do not fit.** The strip scrolls, as the other three variants did, and no longer widens the page on a phone. Nothing to do.
 
+**A `Stack` is never wider than what it is in.** Nor is an `EmptyState`, or its action. In a column that does not stretch its items (`align="start"`), a wide table or a `Tabs` strip inside pushed them past the edge; they now stay inside, and scroll. Nothing to do.
+
 **`AppShell` cannot be scrolled out of place.** Its footer waits below its edge, and a page that scrolled something into view, or a page in a frame that did, could move the whole shell up by the footer's height. It now clips. Nothing to do.
+
+**The theme is chosen with the reader's accessibility settings, and the panel of them is called Display.** Under both providers the theme is the first of them, in `AppShell`, `DocsHeader` and `A11yMenu`, and `DocsHeader` no longer has a menu for it as well. What to do once you mount `A11yProvider`:
+- If you pass a theme in `AppShell`'s `settings`, remove it, or it is there twice.
+- If you built a theme menu for a header, put `<A11yMenu />` in its place.
 
 **Readers have accessibility settings.** Colours (Red-green, Blue-yellow, No colour), contrast and motion. High contrast makes every surface pure white or black. Wrap the application in `<A11yProvider>` inside `ThemeProvider`, and add `getA11yInitScript()` to the script in the head. `AppShell` and `DocsHeader` then show the settings; in a header of your own, place `<A11yMenu />`. Where a page has both, pass `accessibility={false}` to `AppShell`. A state you show only by changing a surface needs a `high-contrast:` outline, unless it is a `hover:bg-surface-*` or `aria-*:bg-surface-*` utility, which gets one. `motion-reduce:` now follows the setting too. A script that reads `prefers-reduced-motion` itself does not. The standard code colours change with it, to violet, green, orange, blue and pink. See ADR 0018.
 
@@ -73,10 +96,12 @@ in [`docs/adr/`](./docs/adr/).
 
 **A long name stays inside a `StatCard`.** A label or value with no space to break at, such as a resource name, ran past the card's edge. It now breaks. Nothing to do.
 
-**Seven controls are new.** Nothing to do. They are first versions, and nothing outside this repository has used them yet: tell us what does not fit.
+**Nine controls are new.** Nothing to do. They are first versions, and nothing outside this repository has used them yet: tell us what does not fit.
 - `Combobox`: one of a long list, found by typing. It takes the `options` `Select` does, and an option can name a `group`. For a list too long to send, `onSearch` says what was typed and `loading` says you are fetching.
 - `MultiCombobox`: the same for several answers, listed under the field with a button to take each away.
 - `DatePicker`: a day, typed in the browser's own date field or picked from a calendar. The value is `YYYY-MM-DD` text. `min`, `max` and `isDateDisabled` rule days out.
+- `DateTimePicker`: the same with a time, as `YYYY-MM-DDTHH:mm`, a wall-clock time with no zone.
+- `DateRangePicker`: a first and a last day, typed or picked from one calendar.
 - `Slider`, and `RangeSlider` with two ends. `onValueCommit` is for work too slow to do on every step.
 - `CommandPalette`: `commands`, grouped and found by typing. It binds no key, so open it from your own `⌘K` handler and from a button.
 - `Accordion` and `AccordionItem`: sections that open and close. Closed text stays in the page, where the browser can find it.
@@ -119,7 +144,7 @@ in [`docs/adr/`](./docs/adr/).
 **`AppShell` shows one colour at a time.** Open, its close mark is no longer filled and its search field has no outline: one line under the row takes the colour of the group you are in while you type, and is the page's own line otherwise. Every focus ring in the index is in its group's colour.
 
 **`AppShell`'s index takes its form from its data.** Nothing to do unless you test it. New, on any entry and at any depth, in `groups` and in a `ShellPanel`:
-- `preview` shows what an entry looks like, beside the list, on hover and on focus. Give it several, each named, and they can be stepped through.
+- `preview` shows what an entry looks like, beside the list, on hover and on focus. Give it several, each named, and they can be stepped through. On a phone or a touch screen the list is tiles with the previews on them, all drawn at once, so keep them light.
 - `groups` in a section lists its parts, with the pages of one beside them. `items` can hold sections.
 - Right and left go in and out of a section, and Enter goes to the entry called what was typed before one that only mentions it.
 - An index longer than its window says so on a line at its end, naming the groups that are out of view. Nothing to do.
@@ -184,6 +209,8 @@ in [`docs/adr/`](./docs/adr/).
 **Labels on code are plain.** A `CodeBlock`'s file name is `text.primary` and the language is `text.muted`; inline code in `Prose` takes the colour of its sentence. They were accents. Nothing to do unless you matched those colours.
 
 **A button in a field row goes in a `FieldAction`.** `<Inline align="field">` no longer moves items that have no label. Wrap the submit button, `<FieldAction><Button>Add</Button></FieldAction>`, or it sits level with the labels instead of the controls. In development, a `Button` there without one is warned about once.
+
+**`DESIGN.md` says how parts go together.** §6 and §10 have six new rules: a field on a line has a width, a line of words may wrap, a button is about twenty characters, an inner `Stack` is tighter, one frame deep, and columns fit their container. The examples of `Inline`, `Toolbar` and `FieldAction` put a bare `Input` on a line, where it takes all of it. If you copied one, give the field a box with a width.
 
 **`Modal`, `AlertDialog` and `Drawer` take `open` and `onOpenChange`.** They replace `isOpen` and `onClose`, and match `Popover`, `Menu` and `Tooltip`. Write `<Modal open={open} onOpenChange={setOpen}>`. `onOpenChange` is given `false` on every dismissal, so a handler that clears something else is `(next) => { if (!next) clear(); }`.
 
@@ -341,6 +368,8 @@ On `sketch`, `accent.secondary` is violet (`#7d00f4`, was success green), `accen
 
 Square brackets in the display face are centred on its capitals, by a face of two glyphs (`DS Brackets`) at the head of
 `--ds-font-display`. An application that sets that variable itself should add it there.
+
+**The sizes for each Medium are no longer exported.** `MEDIA`, `MEDIA_DEFINITIONS`, `CSS_MEDIUM`, `isMedium` and the types `Medium`, `MediumDefinition`, `TypeStep`, `TypeStepName`, `Motion` and `ControlStep` are gone. Nothing outside this package drew with the `video` and `graphic` sizes. What to do: for the web's sizes use the `--ds-*` variables, such as `--ds-type-title`, and for its contrast floors `WEB_FLOOR`. For video, lay the page out at 960×540 and render it at twice the size ([`deterministic-rendering.md`](./docs/deterministic-rendering.md)).
 
 ## 0.20.0
 

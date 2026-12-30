@@ -4,12 +4,14 @@ import { forwardRef } from 'react';
 import type { ButtonHTMLAttributes, HTMLAttributes } from 'react';
 import { AccessibilityIcon } from '../icons';
 import { cn, recipe } from '../lib/recipe';
+import { LEVELS, isThemeLevel } from '../theme/levels';
 import { useA11y } from './A11yProvider';
 import { A11Y_CHOICES, A11Y_DEFAULT, A11Y_SETTINGS } from './a11yInitScript';
 import type { A11ySetting, A11yState } from './a11yInitScript';
 import { Button } from './Button';
 import { Popover } from './Popover';
 import { SegmentedControl } from './SegmentedControl';
+import { useOptionalTheme } from './ThemeProvider';
 
 /** Each setting in a reader's words: its name, what it does, its choices, and each choice where its setting is not beside it. */
 const WORDS: { readonly [S in A11ySetting]: { label: string; help: string; choices: Record<A11yState[S], string>; alone: Partial<Record<A11yState[S], string>> } } = {
@@ -66,14 +68,34 @@ export type A11ySettingsProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' 
  * The reader's accessibility settings: colours, contrast and motion,
  * each taking effect as it is chosen. Needs an `A11yProvider`.
  *
- * `AppShell` and `DocsHeader` offer it already. Use it directly on a page of
- * settings, and `A11yMenu` for a button that opens it.
+ * Under a `ThemeProvider` the theme comes first, so everything a reader can
+ * change about the look of a page is in one place. The theme is still the
+ * `ThemeProvider`'s to keep, and "Back to standard" leaves it alone.
+ *
+ * `AppShell` and `DocsHeader` offer it already, under the name "Display". Use
+ * it directly on a page of settings, and `A11yMenu` for a button that opens it.
  */
 export const A11ySettings = forwardRef<HTMLDivElement, A11ySettingsProps>(function A11ySettings({ className, ...props }, ref) {
   const { state, set, reset } = useA11y();
+  const theme = useOptionalTheme();
   const styles = settings();
   return (
     <div ref={ref} data-slot="a11y-settings" className={styles.root({ class: className })} {...props}>
+      {theme && (
+        <div>
+          <SegmentedControl
+            label="Theme"
+            data-control-size="sm"
+            value={theme.level}
+            choices={theme.levels.map((level) => ({ value: level, label: LEVELS[level].label }))}
+            onValueChange={(next) => {
+              if (isThemeLevel(next)) theme.setLevel(next);
+            }}
+            className={styles.row()}
+          />
+          <p className={styles.help()}>Light or dark, for the whole page.</p>
+        </div>
+      )}
       {A11Y_SETTINGS.map((setting) => {
         const { label, help, choices } = WORDS[setting];
         return (
@@ -113,7 +135,7 @@ const TRIGGER =
   + 'hover:bg-content-primary hover:text-surface-base';
 
 /**
- * A button that opens the {@link A11ySettings}, for a header of your own.
+ * A button that opens the {@link A11ySettings}, the theme with them, for a header of your own.
  * `DocsHeader` has one already.
  *
  * @example
@@ -127,12 +149,12 @@ export const A11yMenu = forwardRef<HTMLButtonElement, A11yMenuProps>(function A1
 ) {
   return (
     <Popover
-      title="Accessibility"
+      title="Display"
       align={align}
       defaultOpen={defaultOpen}
       className={A11Y_PANEL}
       trigger={(
-        <button ref={ref} type="button" data-slot="a11y-menu" aria-label="Accessibility" className={cn(TRIGGER, className)} {...props}>
+        <button ref={ref} type="button" data-slot="a11y-menu" aria-label="Display" className={cn(TRIGGER, className)} {...props}>
           <AccessibilityIcon size="md" />
         </button>
       )}

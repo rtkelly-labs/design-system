@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import GithubSlugger, { slug } from 'github-slugger';
 import { createElement } from 'react';
 import { describe, expect, it } from 'vitest';
@@ -117,14 +117,14 @@ describe('github-slugger', () => {
   );
   const heading = fc.constantFrom('Example', 'Example 1', 'Example 1 1', 'Example 2', '__proto__', '?');
 
-  it('makes the same slug of any heading', () => {
-    fc.assert(fc.property(fc.string({ unit: character }), (text) => {
+  it('makes the same slug of any heading', async () => {
+    await fc.assert(fc.property(fc.string({ unit: character }), (text) => {
       expect(slugify(text)).toBe(slug(text));
     }), { numRuns: 1000 });
   });
 
-  it('gives a document the same anchors, after a reset too', () => {
-    fc.assert(fc.property(fc.array(heading), fc.array(heading), (before, headings) => {
+  it('gives a document the same anchors, after a reset too', async () => {
+    await fc.assert(fc.property(fc.array(heading), fc.array(heading), (before, headings) => {
       const ours = new Slugger();
       for (const text of before) ours.slug(text);
       ours.reset();

@@ -50,6 +50,7 @@ import * as NerdIconStories from '../../design-system/src/stories/NerdIcon.stori
 import * as SocialIconStories from '../../design-system/src/stories/SocialIcon.stories';
 import * as BreadcrumbsStories from '../../design-system/src/stories/Breadcrumbs.stories';
 import * as PaginationStories from '../../design-system/src/stories/Pagination.stories';
+import * as TablePaginationStories from '../../design-system/src/stories/TablePagination.stories';
 import * as SiteNavStories from '../../design-system/src/stories/SiteNav.stories';
 import * as SiteFooterStories from '../../design-system/src/stories/SiteFooter.stories';
 import * as SiteHeaderStories from '../../design-system/src/stories/SiteHeader.stories';
@@ -142,6 +143,7 @@ import * as SliderStories from '../../design-system/src/stories/Slider.stories';
 import * as AccordionStories from '../../design-system/src/stories/Accordion.stories';
 import * as ComboboxStories from '../../design-system/src/stories/Combobox.stories';
 import * as DatePickerStories from '../../design-system/src/stories/DatePicker.stories';
+import * as DateRangePickerStories from '../../design-system/src/stories/DateRangePicker.stories';
 import * as CodeViewStories from '../../design-system/src/stories/CodeView.stories';
 import * as ReferenceListStories from '../../design-system/src/stories/ReferenceList.stories';
 import * as DependencyLinkStories from '../../design-system/src/stories/DependencyLink.stories';
@@ -150,6 +152,8 @@ import * as SymbolPopoverStories from '../../design-system/src/stories/SymbolPop
 import * as DependencyNeighboursStories from '../../design-system/src/stories/DependencyNeighbours.stories';
 import * as FileStripsStories from '../../design-system/src/stories/FileStrips.stories';
 import * as DependencyLayersStories from '../../design-system/src/stories/DependencyLayers.stories';
+import * as ScatterChartStories from '../../design-system/src/stories/ScatterChart.stories';
+import * as SplitPaneStories from '../../design-system/src/stories/SplitPane.stories';
 import * as TreeViewStories from '../../design-system/src/stories/TreeView.stories';
 import {
   Table,
@@ -430,7 +434,8 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'NerdIcon', group: 'Icons', height: 88, layout: 'side', states: fromStories(NerdIconStories, ['DeveloperGlyphs']) },
   { component: 'SocialIcon', group: 'Icons', height: 33, layout: 'side', states: fromStories(SocialIconStories, ['ExternalLinks']) },
   { component: 'Breadcrumbs', group: 'Navigation', height: 22, layout: 'side', states: fromStories(BreadcrumbsStories, ['WithUnlinkedGroup']) },
-  { component: 'Pagination', group: 'Navigation', height: 63, layout: 'stack', states: fromStories(PaginationStories, ['ManyPages']) },
+  { component: 'Pagination', group: 'Navigation', height: 45, layout: 'stack', states: fromStories(PaginationStories, ['ManyPages']) },
+  { component: 'TablePagination', group: 'Navigation', height: 45, layout: 'stack', states: fromStories(TablePaginationStories, ['PageSizes']) },
   { component: 'SiteNav', group: 'Navigation', height: 32, layout: 'side', states: fromStories(SiteNavStories, ['Default']) },
   { component: 'SiteFooter', group: 'Navigation', height: 111, layout: 'stack', states: fromStories(SiteFooterStories, ['Columns']) },
   { component: 'SiteHeader', group: 'Navigation', height: 127, layout: 'stack', states: fromStories(SiteHeaderStories, ['Portfolio']) },
@@ -452,7 +457,8 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'Select', group: 'Forms', height: 71, layout: 'side', states: selectStates() },
   { component: 'Slider', group: 'Forms', height: 56, layout: 'side', states: fromStories(SliderStories, ['Default', 'Range']) },
   { component: 'Combobox', group: 'Forms', height: 62, layout: 'side', states: fromStories(ComboboxStories, ['Chosen', 'Several']) },
-  { component: 'DatePicker', group: 'Forms', height: 33, layout: 'side', states: fromStories(DatePickerStories, ['Default']) },
+  { component: 'DatePicker', group: 'Forms', height: 60, layout: 'side', states: fromStories(DatePickerStories, ['Default', 'WithATime']) },
+  { component: 'DateRangePicker', group: 'Forms', height: 33, layout: 'side', states: fromStories(DateRangePickerStories, ['Default']) },
   { component: 'Fieldset', group: 'Forms', height: 44, layout: 'side', states: fromStories(FieldsetStories, ['CheckboxSet']) },
   { component: 'ErrorSummary', group: 'Forms', height: 98, layout: 'side', states: fromStories(ErrorSummaryStories, ['Default']) },
   { component: 'Progress', clips: 'the fill is clipped by its track', group: 'Feedback', height: 25, layout: 'side', states: fromStories(ProgressStories, ['Determinate']) },
@@ -538,6 +544,8 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'DependencyNeighbours', rungs: ['sketch'], group: 'Code', height: 110, layout: 'stack', states: fromStories(DependencyNeighboursStories, ['File']) },
   { component: 'FileStrips', rungs: ['sketch'], group: 'Code', height: 62, layout: 'stack', states: fromStories(FileStripsStories, ['Uses']) },
   { component: 'DependencyLayers', rungs: ['sketch'], group: 'Code', height: 66, layout: 'stack', states: fromStories(DependencyLayersStories, ['Broken']) },
+  { component: 'ScatterChart', rungs: ['sketch'], group: 'Data display', height: 90, layout: 'stack', states: fromStories(ScatterChartStories, ['Hotspots']) },
+  { component: 'SplitPane', rungs: ['sketch'], group: 'Layout', height: 64, layout: 'stack', states: fromStories(SplitPaneStories, ['Horizontal']) },
   { component: 'DiffView', group: 'Data display', height: 173, layout: 'stack', states: fromStories(DiffViewStories, ['Default']) },
   { component: 'KeyedDiff', group: 'Data display', height: 119, layout: 'stack', states: fromStories(KeyedDiffStories, ['Default']) },
 

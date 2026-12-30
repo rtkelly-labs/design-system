@@ -4,8 +4,8 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { AppShell, LEVELS, LinkProvider, useTheme } from '@rtkelly-labs/design-system';
-import type { AppShellFact, AppShellGroup, AppShellPage, AppShellPart, AppShellSection, AppShellSetting, ThemeLevel } from '@rtkelly-labs/design-system';
+import { AppShell, LinkProvider } from '@rtkelly-labs/design-system';
+import type { AppShellFact, AppShellGroup, AppShellPage, AppShellPart, AppShellSection, AppShellSetting } from '@rtkelly-labs/design-system';
 import { SAMPLES, SAMPLE_GROUPS } from './registry';
 import type { SampleGroup } from './registry';
 import { useBuildInfo } from './useBuildInfo';
@@ -55,19 +55,12 @@ const GROUPS: AppShellGroup[] = [
   { label: titleOf('proposals'), items: pagesIn('proposals') },
 ].filter((group) => group.items.length > 0);
 
-/** The two axes every sample is judged on, the Level and how heavily its parts are drawn, then the open page's own setting, and what was built. */
+/** How heavily a sample's parts are drawn, the open page's own setting, and what was built. The theme is in the reader's settings, which the shell offers. */
 function useFooter(own: AppShellSetting | null): { settings: AppShellSetting[]; facts: AppShellFact[] } {
-  const theme = useTheme();
   const [weight, setWeight] = useWeight();
   const build = useBuildInfo();
   return {
     settings: [
-      {
-        label: 'Theme',
-        value: theme.level,
-        choices: theme.levels.map((value) => ({ value, label: LEVELS[value].label })),
-        onValueChange: (next) => theme.setLevel(next as ThemeLevel),
-      },
       {
         label: 'Weight',
         value: weight,

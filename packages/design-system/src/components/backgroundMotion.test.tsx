@@ -45,7 +45,7 @@ describe('an animated background', () => {
     expect(openShow).not.toHaveBeenCalled();
     await see(true);
     expect(openShow).toHaveBeenCalledTimes(1);
-    expect(openShow.mock.calls[0]![1]).toMatchObject({ name: 'dot-grid', duration: 12_000 });
+    expect(openShow.mock.calls[0]![1]).toMatchObject({ name: 'dot-grid', duration: 12_000, moment: 0 });
     expect(container.firstElementChild).toHaveProperty('dataset.live', '');
   });
 

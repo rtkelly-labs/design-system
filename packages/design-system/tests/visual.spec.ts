@@ -129,6 +129,8 @@ const CASES: readonly VisualCase[] = [
     fullPage: true,
   },
   { id: 'components-navigation-pagination--middle-page', snapshot: 'pagination-middle-page.png' },
+  { id: 'components-navigation-tablepagination--default', snapshot: 'tablepagination-default.png' },
+  { id: 'components-navigation-tablepagination--how-many', snapshot: 'tablepagination-how-many.png' },
   // The ellipsis form, which `MiddlePage`'s five pages never reach: first,
   // last, a window around current and both gaps, at the fixed seven slots.
   // In navigation mode deliberately — `MiddlePage` is callback mode, so the
@@ -232,6 +234,12 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-actions-forms-datepicker--limited', snapshot: 'datepicker-limited.png' },
   { id: 'components-actions-forms-datepicker--with-error', snapshot: 'datepicker-with-error.png' },
   { id: 'components-actions-forms-datepicker--open', snapshot: 'datepicker-open.png' },
+  { id: 'components-actions-forms-datepicker--with-a-time', snapshot: 'datepicker-with-a-time.png' },
+  { id: 'components-actions-forms-datepicker--with-a-time-open', snapshot: 'datepicker-with-a-time-open.png' },
+  { id: 'components-actions-forms-daterangepicker--default', snapshot: 'daterangepicker-default.png' },
+  { id: 'components-actions-forms-daterangepicker--with-error', snapshot: 'daterangepicker-with-error.png' },
+  { id: 'components-actions-forms-daterangepicker--disabled', snapshot: 'daterangepicker-disabled.png' },
+  { id: 'components-actions-forms-daterangepicker--open', snapshot: 'daterangepicker-open.png' },
   { id: 'components-data-treeview--default', snapshot: 'treeview-default.png' },
   { id: 'components-data-treeview--closed', snapshot: 'treeview-closed.png' },
   { id: 'components-data-treeview--with-details', snapshot: 'treeview-with-details.png' },
@@ -364,6 +372,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-data-barchart--responsive', snapshot: 'barchart-responsive.png' },
   { id: 'components-data-barchart--negative-values', snapshot: 'barchart-negative.png' },
   { id: 'components-data-barchart--negative-values-horizontal', snapshot: 'barchart-negative-horizontal.png' },
+  { id: 'components-data-barchart--part-way', snapshot: 'barchart-part-way.png' },
   { id: 'components-data-sparkline--primary-trend', snapshot: 'sparkline-primary-trend.png' },
   { id: 'components-data-bulletchart--primary-benchmark', snapshot: 'bulletchart-primary-benchmark.png' },
   { id: 'components-data-charttooltip--primary', snapshot: 'charttooltip-primary.png' },
@@ -410,6 +419,11 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-code-filestrips--findings', snapshot: 'filestrips-findings.png' },
   { id: 'components-code-dependencylayers--broken', snapshot: 'dependencylayers-broken.png' },
   { id: 'components-code-dependencylayers--next-layer-only', snapshot: 'dependencylayers-next-layer-only.png' },
+  { id: 'components-data-scatterchart--hotspots', snapshot: 'scatterchart-hotspots.png' },
+  { id: 'components-data-scatterchart--requests', snapshot: 'scatterchart-requests.png' },
+  { id: 'components-layout-splitpane--horizontal', snapshot: 'splitpane-horizontal.png' },
+  { id: 'components-layout-splitpane--vertical', snapshot: 'splitpane-vertical.png' },
+  { id: 'components-layout-splitpane--stacked', snapshot: 'splitpane-stacked.png' },
   { id: 'components-data-alertlist--mixed', snapshot: 'alertlist-mixed.png' },
   { id: 'components-data-incidenttimeline--resolved', snapshot: 'incidenttimeline-resolved.png' },
   { id: 'components-feedback-freshnessindicator--fresh', snapshot: 'freshnessindicator-fresh.png' },
@@ -661,6 +675,8 @@ const MOBILE_CASES: readonly VisualCase[] = [
   { id: 'saas-admindashboard--finance-console', snapshot: 'admin-finance-console-mobile.png', fullPage: true },
   { id: 'saas-admindashboard--content-studio', snapshot: 'admin-content-studio-mobile.png', fullPage: true },
   { id: 'saas-landingpage--dark-mode', snapshot: 'saas-landing-mobile.png', fullPage: true },
+  // Its title bar holds more than a phone is wide, so the bar scrolls and has to take focus.
+  { id: 'saas-recordlist--shape', snapshot: 'recordlist-shape-mobile.png', fullPage: true },
   { id: 'components-layout-pageheader--default', snapshot: 'pageheader-mobile.png' },
   { id: 'components-content-card--default', snapshot: 'card-mobile.png' },
   // The drawer, at the width it exists for. The desktop row above captures a
@@ -680,11 +696,14 @@ const MOBILE_CASES: readonly VisualCase[] = [
   { id: 'components-layout-appshell--launcher-long-text', snapshot: 'appshell-launcher-long-text-mobile.png' },
   { id: 'components-layout-appshell--stepped-in', snapshot: 'appshell-stepped-in-mobile.png' },
   { id: 'components-layout-appshell--footer-with-options', snapshot: 'appshell-footer-with-options-mobile.png' },
+  // No room for the panel, so the pictures are on the entries.
+  { id: 'components-layout-appshell--with-previews', snapshot: 'appshell-with-previews-mobile.png' },
   // Pagination's degraded form. At this width the seven-slot page list gives
-  // way to the `[ 7 / 20 ]` status instead of wrapping onto a second line —
+  // way to `7 of 20` instead of wrapping onto a second line —
   // behaviour that exists only in a narrow container, so asserting it anywhere else
   // would be assuming it.
   { id: 'components-navigation-pagination--many-pages', snapshot: 'pagination-many-pages-mobile.png' },
+  { id: 'components-navigation-tablepagination--default', snapshot: 'tablepagination-default-mobile.png' },
   // Collision (#166). Each trigger sits hard against the right edge asking to
   // open rightward, which at 412px has no room: the positioning engine must
   // flip or shift it back on-screen, and `onScreen` asserts that it did rather
@@ -933,6 +952,16 @@ test.describe('Application shapes', () => {
 });
 
 /** Read from the rendered page: jsdom has no stylesheet, so a unit test could only match class names. */
+test('FreshnessIndicator stays on its line when it goes stale', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-feedback-freshnessindicator--going-stale-in-a-narrow-pane';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const heights = await page.getByTestId('row').evaluateAll((rows) => rows.map((row) => Math.round(row.getBoundingClientRect().height)));
+  expect(heights).toHaveLength(2);
+  expect(heights[1]).toBe(heights[0]);
+});
+
 test.describe('Dividers', () => {
   for (const [level, style] of [['slate', 'solid'], ['sketch', 'dashed']] as const) {
     test(`a divider is a hairline, ${style} on ${level}`, { tag: '@chromium-only' }, async ({ page }) => {
@@ -944,6 +973,19 @@ test.describe('Dividers', () => {
       await expect(rule).toHaveCSS('border-top-style', style);
     });
   }
+});
+
+test('Pagination stays on one line in a sidebar, on the first page and the last', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-navigation-pagination--first-and-last-in-a-sidebar';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const rows = await page.locator('[data-slot="pagination-nav"]').evaluateAll((navs) => navs.map((nav) => {
+    const [status, ...ends] = ['pagination-status', 'pagination-end'].flatMap((slot) => [...nav.querySelectorAll(`[data-slot="${slot}"]`)]);
+    return { tops: new Set([status!, ...ends].map((item) => Math.round(item.getBoundingClientRect().top))).size, status: Math.round(status!.getBoundingClientRect().width) };
+  }));
+  expect(rows.map((row) => row.tops)).toEqual([1, 1]);
+  expect(rows[1]!.status).toBe(rows[0]!.status);
 });
 
 test.describe('UptimeStrip', () => {
@@ -1045,7 +1087,7 @@ const NARROW_CASES: NarrowCase[] = [
     root: '[data-slot="pagination"]',
     width: 326,
     required: '[data-slot="pagination-status"], [data-slot="pagination-end"]',
-    minWidth: 56,
+    minWidth: 40,
   },
 ];
 
@@ -1245,6 +1287,18 @@ test.describe('Narrow containers', () => {
  * are attached as JSON whatever the verdict: the numbers are data, and the
  * findings name each control and its height.
  */
+test('Select is one width whatever is chosen', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-actions-forms-select--same-width-whatever-is-chosen';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const widths = await page.locator('[data-slot="select-trigger"]').evaluateAll((triggers) => triggers.map((trigger) => Math.round(trigger.getBoundingClientRect().width)));
+  expect(widths).toHaveLength(2);
+  expect(widths[1]).toBe(widths[0]);
+  // The longest option is whole.
+  expect(await page.locator('[data-slot="select-value"]').last().evaluate((value) => value.scrollWidth - value.clientWidth)).toBe(0);
+});
+
 test.describe('Control rows', () => {
   for (const story of CONTROL_ROW_STORIES) {
     test(`${story} — one height and one centre line per row`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
@@ -1284,6 +1338,21 @@ test.describe('Tab strips', () => {
       expect(found).toMatchObject({ scrolls: true, overflow: 'auto' });
     });
   }
+});
+
+test('A Stack keeps wide content inside a narrow pane', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'foundations-stack--wide-content-in-a-narrow-pane';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const past = await page.getByTestId('pane').evaluate((pane) => {
+    const edge = pane.getBoundingClientRect().right;
+    return ['table-container', 'empty-state', 'tabs'].map((slot) => {
+      const item = pane.querySelector(`[data-slot="${slot}"]`);
+      return item ? Math.max(0, Math.round(item.getBoundingClientRect().right - edge)) : `no ${slot}`;
+    });
+  });
+  expect(past).toEqual([0, 0, 0]);
 });
 
 test.describe('Page shells', () => {

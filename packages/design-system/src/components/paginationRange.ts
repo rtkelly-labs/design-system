@@ -72,3 +72,8 @@ export function paginationRange(
     total,
   ];
 }
+
+/** The page that holds the first row now on screen, once pages are another size. */
+export function pageForSize(page: number, from: number, to: number): number {
+  return Math.floor(((page - 1) * from) / to) + 1;
+}

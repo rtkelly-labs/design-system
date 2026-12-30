@@ -30,6 +30,11 @@ export interface GeneratedBackgroundProps extends Omit<HTMLAttributes<HTMLDivEle
    * for light, set by how strong its marks are and how much of the frame they cover.
    */
   brightness?: number;
+  /**
+   * Where in its loop it is drawn, from 0 to 1, which are the same picture (default 0). With `animated` it is where the
+   * loop starts. A video sets it from the frame number: `animated` runs on a clock, and draws a different picture each time a frame is captured.
+   */
+  moment?: number;
   /** Play the loop. Without it the background is a still that needs no script. */
   animated?: boolean;
   /**
@@ -68,6 +73,7 @@ export const GeneratedBackground = forwardRef<HTMLDivElement, GeneratedBackgroun
     ground = 'base',
     use = 'backdrop',
     brightness = 1,
+    moment = 0,
     animated = false,
     fluid = false,
     paused = false,
@@ -109,7 +115,7 @@ export const GeneratedBackground = forwardRef<HTMLDivElement, GeneratedBackgroun
         viewBox={`0 0 ${options.width} ${options.height}`}
         preserveAspectRatio="xMidYMid slice"
         className="absolute inset-0 size-full group-data-live/background:invisible"
-        dangerouslySetInnerHTML={{ __html: stillMarks(background, options, roles) }}
+        dangerouslySetInnerHTML={{ __html: stillMarks(background, options, roles, moment) }}
       />
       {animated || fluid ? (
         <GeneratedBackgroundMotion
@@ -119,6 +125,7 @@ export const GeneratedBackground = forwardRef<HTMLDivElement, GeneratedBackgroun
             ceiling,
             duration: (loopSeconds * 1000) / background.pace,
             loops: animated,
+            moment,
             fluid: fluid ? { ...FLUID, ...(fluid === true ? {} : fluid) } : null,
           }}
           paused={paused}

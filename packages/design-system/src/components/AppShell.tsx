@@ -3,6 +3,7 @@
 import {
   createContext,
   forwardRef,
+  Fragment,
   Suspense,
   useCallback,
   useContext,
@@ -93,9 +94,11 @@ export interface AppShellPage {
   live?: AppShellLive;
   /**
    * What it looks like, drawn beside the list while the entry is pointed at or
-   * has focus. Pass several, each named, and they can be stepped through. It is
-   * looked at and not used: nothing in it takes the pointer or focus. It is
-   * drawn only while it shows, so a `lazy` component is fetched when it is wanted.
+   * has focus. Pass several, each named, and they can be stepped through. On a
+   * phone or a touch screen the list is tiles, each with its first one on it, so
+   * they are all drawn at once: keep them light. It is looked at and not used:
+   * nothing in it takes the pointer or focus. It is drawn only while it shows,
+   * so a `lazy` component is fetched when it is wanted.
    */
   preview?: ReactElement | readonly AppShellPreview[];
 }
@@ -268,7 +271,7 @@ const ACCENTS: readonly AppShellAccent[] = ['primary', 'secondary', 'tertiary'];
 // Where the index shows the parts of a section or the pages of one, and not both. It is Tailwind's `max-sm`.
 const isNarrow = () => typeof window.matchMedia === 'function' && window.matchMedia('(width < 40rem)').matches;
 
-// Where a preview is not drawn: the opposite of `md:[@media(hover:hover)]`, which hides it in the styles.
+// Where there is no panel for a preview, and each is on its entry's tile: the opposite of `md:[@media(hover:hover)]`, which hides it in the styles.
 const NO_PREVIEW = '(width < 48rem), (hover: none)';
 const previewQuery = () => (typeof window.matchMedia === 'function' ? window.matchMedia(NO_PREVIEW) : undefined);
 const onPreviewRoom = (onChange: () => void) => {
@@ -360,6 +363,12 @@ const shell = recipe({
     preview: 'sticky top-0 hidden self-start border border-edge-default bg-surface-base md:[@media(hover:hover)]:block',
     frame: 'relative h-44 overflow-hidden border-b border-edge-default',
     art: 'absolute top-0 left-0 w-max max-w-104 min-w-24 origin-top-left',
+    // Where the panel has no room, a list with previews is tiles: at least two across, each with its picture over its name.
+    pictures: 'm-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(7rem,50%-0.375rem),1fr))] gap-3 p-0 px-3 max-[24rem]:gap-2',
+    // The link is the whole tile, with room kept for the picture, which lies over it: a link cannot hold what may have links in it.
+    picture:
+      'pointer-events-none absolute inset-x-px top-px flex aspect-4/3 items-center justify-center overflow-hidden border-b border-edge-default bg-surface-base '
+      + 'text-content-muted strong:inset-x-0.5 strong:top-0.5',
     options: 'flex items-center border-b border-edge-default pl-3 type-note',
     option: 'min-w-0 flex-1 truncate',
     optionCount: 'px-2 text-content-muted tabular-nums',
@@ -446,6 +455,12 @@ const shell = recipe({
   variants: {
     // Entries beside a list of parts: many, so small.
     small: { true: { entry: 'min-h-8 py-0.5 [@media(pointer:fine)]:min-h-8' } },
+    pictured: {
+      true: {
+        entry: 'h-full flex-col items-stretch gap-0 border border-edge-default px-2 pt-[75%] pb-2 leading-snug max-[24rem]:px-1.5 max-[24rem]:type-note strong:border-2 [@media(pointer:fine)]:min-h-11',
+        label: 'wrap-anywhere',
+      },
+    },
     menu: {
       index: {},
       // Four small tiles to a row, so it needs less width, and the page keeps the rest.
@@ -535,7 +550,7 @@ const shell = recipe({
     found: {
       first: {},
       yes: {},
-      no: { entry: 'opacity-30', tile: 'opacity-30' },
+      no: { entry: 'opacity-30', tile: 'opacity-30', picture: 'opacity-30' },
     },
   },
   compoundVariants: [
@@ -732,7 +747,8 @@ export interface AppShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'cla
   children: ReactNode;
   /**
    * Small choices about the application itself: theme, density, text size. They
-   * and `facts` are the menu's footer; `footer` says how it is shown.
+   * and `facts` are the menu's footer; `footer` says how it is shown. Leave
+   * the theme out under an `A11yProvider`: `accessibility` offers it.
    */
   settings?: readonly AppShellSetting[];
   /** What is so about the application: the version, the connection, who is signed in. */
@@ -745,8 +761,8 @@ export interface AppShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'cla
    */
   footer?: 'bar' | 'corner';
   /**
-   * Offer the reader's accessibility settings in the footer, under an
-   * `A11yProvider`. On by default. Turn it off where the page already offers
+   * Offer the reader's accessibility settings in the footer, the theme with
+   * them, under an `A11yProvider`. On by default. Turn it off where the page already offers
    * them, as `DocsHeader` does, so that they are in one place.
    */
   accessibility?: boolean;
@@ -878,11 +894,11 @@ function FooterBar({ settings, facts, a11y, open }: FooterProps & { open: boolea
       {a11y && (
         <Popover
           side="top"
-          title="Accessibility"
+          title="Display"
           className={A11Y_PANEL}
           trigger={(
             <button type="button" className={styles.segment({ class: styles.opens() })}>
-              Accessibility
+              Display
               {' '}
               <strong>{describeA11y(a11y.state)}</strong>
             </button>
@@ -948,8 +964,8 @@ function FooterCorner({ settings, facts, a11y, always }: FooterProps & { always:
           <SegmentedControl key={setting.label} {...setting} data-control-size="sm" className="flex-wrap justify-between text-base" />
         ))}
         {a11y && (
-          <section aria-label="Accessibility" className={cn(settings.length > 0 && 'border-t-2 border-edge-subtle pt-4')}>
-            <h4 className="m-0 mb-4 text-base font-bold">Accessibility</h4>
+          <section aria-label="Display" className={cn(settings.length > 0 && 'border-t-2 border-edge-subtle pt-4')}>
+            <h4 className="m-0 mb-4 text-base font-bold">Display</h4>
             <A11ySettings />
           </section>
         )}
@@ -975,6 +991,35 @@ const useMeasure = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 /** How long a pointer rests on an entry before it is previewed, so crossing the list on the way somewhere changes nothing. */
 const REST = 90;
 
+/** A preview, scaled down to fit its frame. `least` is as small as it may get, and what does not fit then is cut off. */
+function Fitted({ children, className, gap, least = 0 }: { children: ReactNode; className: string; gap: number; least?: number }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const art = useRef<HTMLDivElement>(null);
+  useMeasure(() => {
+    const from = art.current;
+    const into = frame.current;
+    if (!from || !into) return;
+    from.toggleAttribute('inert', true);
+    const fit = () => {
+      const scale = Math.max(least, Math.min(1, (into.clientWidth - gap * 2) / from.scrollWidth, (into.clientHeight - gap * 2) / from.scrollHeight));
+      const middle = (room: number, size: number) => Math.max(gap, (room - size * scale) / 2);
+      from.style.transform = `translate(${middle(into.clientWidth, from.scrollWidth)}px, ${middle(into.clientHeight, from.scrollHeight)}px) scale(${scale})`;
+    };
+    fit();
+    // What is drawn may arrive late, or change size once it has its data.
+    if (typeof ResizeObserver === 'undefined') return;
+    const watcher = new ResizeObserver(fit);
+    watcher.observe(from);
+    watcher.observe(into);
+    return () => watcher.disconnect();
+  }, [children, gap, least]);
+  return (
+    <div ref={frame} aria-hidden="true" className={className}>
+      <div ref={art} className={shell().art()}><Suspense>{children}</Suspense></div>
+    </div>
+  );
+}
+
 interface PreviewProps {
   item: ShellPanelItem;
   at: number;
@@ -986,34 +1031,9 @@ function Preview({ item, at, onStep }: PreviewProps) {
   const styles = shell();
   const options = previewsOf(item);
   const option = options[at];
-  const frame = useRef<HTMLDivElement>(null);
-  const art = useRef<HTMLDivElement>(null);
-  useMeasure(() => {
-    const from = art.current;
-    const into = frame.current;
-    if (!from || !into) return;
-    from.toggleAttribute('inert', true);
-    const fit = () => {
-      const gap = 12;
-      const scale = Math.max(0.4, Math.min(1, (into.clientWidth - gap * 2) / from.scrollWidth, (into.clientHeight - gap * 2) / from.scrollHeight));
-      const middle = (room: number, size: number) => Math.max(gap, (room - size * scale) / 2);
-      from.style.transform = `translate(${middle(into.clientWidth, from.scrollWidth)}px, ${middle(into.clientHeight, from.scrollHeight)}px) scale(${scale})`;
-    };
-    fit();
-    // What is drawn may arrive late, or change size once it has its data.
-    if (typeof ResizeObserver === 'undefined') return;
-    const watcher = new ResizeObserver(fit);
-    watcher.observe(from);
-    watcher.observe(into);
-    return () => watcher.disconnect();
-  }, [option]);
   return (
     <div data-slot="app-shell-preview" className={styles.preview()}>
-      {option && (
-        <div ref={frame} aria-hidden="true" className={styles.frame()}>
-          <div ref={art} className={styles.art()}><Suspense>{option.content}</Suspense></div>
-        </div>
-      )}
+      {option && <Fitted className={styles.frame()} gap={12} least={0.4}>{option.content}</Fitted>}
       {option && options.length > 1 && (
         <div className={styles.options()}>
           <span className={styles.option()}>{option.label}</span>
@@ -1110,7 +1130,7 @@ function MoreBelow({ scroller }: { scroller: HTMLElement | null }) {
  * `settings` and `facts` are given once. With a wide screen and a mouse they
  * are a status bar; by touch, or with `footer="corner"`, one control in the
  * bottom left opens them all. Under an `A11yProvider` the reader's
- * accessibility settings are there too, unless `accessibility` is off.
+ * accessibility settings and theme are there too, unless `accessibility` is off.
  *
  * ## A section is stepped into
  *
@@ -1123,7 +1143,8 @@ function MoreBelow({ scroller }: { scroller: HTMLElement | null }) {
  *
  * There is no setting for how the index is arranged. `items` in an item make it
  * a section; `groups` in one list its parts with the pages of one beside them; a
- * `preview` on any entry gives the list a panel that shows it. Each works at any
+ * `preview` on any entry gives the list a panel that shows it or, on a phone and
+ * a touch screen, makes the list tiles with the pictures on them. Each works at any
  * depth, with the others, in the application's groups and in a `ShellPanel`.
  *
  * The keys are the same in every form. Up and down walk a list, right goes
@@ -1345,11 +1366,11 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
     if (item.id === best?.id) return 'first' as const;
     return matched.has(item.id) ? ('yes' as const) : ('no' as const);
   };
-  const detailOf = (item: ShellPanelItem) => {
+  const detailOf = (item: ShellPanelItem, more = '') => {
     const content = renderDetail ? renderDetail(item) : show.includes('status') ? item.note : undefined;
     if (content == null || content === false) return null;
     const chip = !renderDetail && item.noteIntent && [styles.chip(), accentFillClass(item.noteIntent)];
-    return <span data-slot="app-shell-detail" className={styles.detail({ class: chip })}>{content}</span>;
+    return <span data-slot="app-shell-detail" className={styles.detail({ class: [chip, more] })}>{content}</span>;
   };
   const choose = (id: string) => (event: MouseEvent) => {
     // One that leaves this page as it is: a modified click, a link out to its own tab, an address or a phone number.
@@ -1405,6 +1426,8 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
     return () => clearTimeout(timer);
   }, [open]);
   const preview = looked && lingers && room && <Preview item={looked} at={at} onStep={turn} />;
+  // With no panel, the lists that have previews are tiles with the previews on them.
+  const pictured = (items: readonly ShellPanelItem[]) => looked !== undefined && lingers && !room && items.some((item) => item.preview);
   const watch = (id: string) => {
     const see = () => setLook((now) => (now.id === id ? now : { id, at: 0 }));
     return {
@@ -1474,14 +1497,18 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
     const list = tabs.includes(from) ? tabs : entries;
     const index = list.indexOf(from);
     if (index < 0) return;
+    const item = everything.find((one) => one.id === from.dataset.id);
     if (from.dataset.tile !== undefined) {
       const to = beside(list, index, event.key);
-      if (to !== undefined) {
+      // Among pictures left and right move along a row, and past its start or into a section they do as in a list.
+      const along = to?.dataset.tile === 'picture' && to !== from && Math.abs(to.getBoundingClientRect().top - from.getBoundingClientRect().top) <= 1;
+      const inAndOut = from.dataset.tile === 'picture'
+        && ((event.key === 'ArrowLeft' && !along) || (event.key === 'ArrowRight' && item && isSection(item)));
+      if (to !== undefined && !inAndOut) {
         go(to ?? field.current);
         return;
       }
     }
-    const item = everything.find((one) => one.id === from.dataset.id);
     switch (event.key) {
       case 'ArrowDown': go(list[Math.min(index + 1, list.length - 1)]); break;
       case 'ArrowUp': go(index === 0 ? field.current : list[index - 1]); break;
@@ -1494,11 +1521,11 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
           refocus.current = { id: parts.find((one) => one.label === from.dataset.part)?.items[0]?.id };
           setPart({ label: from.dataset.part, entered: true });
         } else if (item && isSection(item) && item.id !== inside) from.click();
-        else if (item && item.id === looked?.id && at < previews.length - 1) turn(1);
+        else if (room && item && item.id === looked?.id && at < previews.length - 1) turn(1);
         break;
       case 'ArrowLeft':
         event.preventDefault();
-        if (list === entries && item && item.id === looked?.id && at > 0) turn(-1);
+        if (room && list === entries && item && item.id === looked?.id && at > 0) turn(-1);
         else if (from.closest('[role="tabpanel"]')) {
           refocus.current = { part: reading?.label };
           setPart({ label: reading?.label, entered: !isNarrow() });
@@ -1513,14 +1540,14 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
   );
 
   // A page is a link. A section is a button to its landing page, whatever else is showing.
-  const renderEntry = (group: DrawnGroup, item: ShellPanelItem, siblings: DrawnGroup['items'], { small = false, via = '', tile = false } = {}) => {
+  const renderEntry = (group: DrawnGroup, item: ShellPanelItem, siblings: DrawnGroup['items'], { small = false, via = '', tile = false, picture = false } = {}) => {
     const found = foundState(item);
     const section = isSection(item);
     const shownItem = told(item);
     const size = sizeOf(item);
     const { figure, text: words = [] } = item.live ?? {};
     const filled = tile && (highlight === 'current' ? has(item, activeId) : item.id === urgent?.id);
-    const face = shell({ open, found, size, ...(filled ? { filled } : { accent: group.accent }) });
+    const face = shell({ open, found, size, small: small && !picture, pictured: picture, ...(filled ? { filled } : { accent: group.accent }) });
     const content = tile ? (
       <>
         <Picture item={item} className={face.tileIcon()} />
@@ -1533,6 +1560,20 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
         {shownItem.noteIntent && (
           <span className={filled && highlight === 'urgent' && figure !== undefined ? 'sr-only' : face.tileDetail()}><Count item={shownItem} /></span>
         )}
+      </>
+    ) : picture ? (
+      <>
+        {/* One run of text, so what follows the name is after its last word and takes no width from the others. */}
+        <span>
+          {/* A name in code has no spaces, so it may break where its next word starts. */}
+          <span data-shape="label" className={face.label({ class: shapeClass('label') })}>
+            {item.label.split(/(?=[A-Z][a-z])/).map((word, index) => <Fragment key={index}>{index > 0 && <wbr />}{word}</Fragment>)}
+          </span>
+          {detailOf(shownItem, 'ml-2')}
+          {section && <ArrowRightIcon size="sm" className="ml-2 inline-block align-middle" />}
+        </span>
+        {via && <span className={styles.via()}>{via}</span>}
+        {show.includes('description') && item.description && <span className={styles.description()}>{item.description}</span>}
       </>
     ) : (
       <>
@@ -1557,27 +1598,24 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
     const shared = {
       'data-slot': 'app-shell-item',
       'data-id': item.id,
-      'data-tile': tile ? size : undefined,
+      'data-tile': tile ? size : picture ? 'picture' : undefined,
       'data-filled': filled ? '' : undefined,
       tabIndex: found === 'no' ? -1 : undefined,
-      className: tile ? face.tile({ class: filled && FILL[highlight === 'current' ? group.accent : shownItem.noteIntent!] }) : shell({ open, found, small, accent: group.accent }).entry(),
+      className: tile ? face.tile({ class: filled && FILL[highlight === 'current' ? group.accent : shownItem.noteIntent!] }) : face.entry(),
       ...(looked && watch(item.id)),
     };
-    if (isAction(item)) {
-      return (
-        <button
-          type="button"
-          onClick={() => {
-            chosenAction.current = item.onSelect;
-            setOpen(false);
-          }}
-          {...shared}
-        >
-          {content}
-        </button>
-      );
-    }
-    return isSection(item) ? (
+    const entry = isAction(item) ? (
+      <button
+        type="button"
+        onClick={() => {
+          chosenAction.current = item.onSelect;
+          setOpen(false);
+        }}
+        {...shared}
+      >
+        {content}
+      </button>
+    ) : isSection(item) ? (
       <button
         type="button"
         aria-current={has(item, activeId) ? 'true' : undefined}
@@ -1590,6 +1628,16 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
       <SiteLink href={item.href} current={item.id === activeId} onClick={choose(item.id)} {...shared}>
         {content}
       </SiteLink>
+    );
+    if (!picture) return entry;
+    const [first] = previewsOf(item);
+    return (
+      <div data-slot="app-shell-picture" className="relative h-full">
+        {entry}
+        {first
+          ? <Fitted className={face.picture()} gap={6}>{first.content}</Fitted>
+          : <span aria-hidden="true" className={face.picture()}><Picture item={item} className="size-10" /></span>}
+      </div>
     );
   };
 
@@ -1670,9 +1718,9 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
               <div className={styles.beside({ class: parts.length > 0 && 'mt-4' })}>
                 <div className="min-w-0">
                   {landing.section.items && (
-                    <ul className={styles.landingList({ class: parts.length > 0 && ['mb-4', entered && 'max-sm:hidden'] })}>
+                    <ul className={cn(pictured(landing.section.items) ? styles.pictures() : styles.landingList(), parts.length > 0 && ['mb-4', entered && 'max-sm:hidden'])}>
                       {landing.section.items.map((page, _, list) => (
-                        <li key={page.id}>{renderEntry(landing.group, page, list)}</li>
+                        <li key={page.id}>{renderEntry(landing.group, page, list, { picture: pictured(list) })}</li>
                       ))}
                     </ul>
                   )}
@@ -1706,9 +1754,9 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
                         className={cn('min-w-0', !entered && 'max-sm:hidden')}
                       >
                         <p aria-hidden="true" className={styles.partTitle()}>{reading.label}</p>
-                        <ul className={styles.list()}>
+                        <ul className={pictured(reading.items) ? styles.pictures() : styles.list()}>
                           {reading.items.map((page) => (
-                            <li key={page.id}>{renderEntry(landing.group, page, reading.items, { small: true })}</li>
+                            <li key={page.id}>{renderEntry(landing.group, page, reading.items, { small: true, picture: pictured(reading.items) })}</li>
                           ))}
                         </ul>
                       </div>
@@ -1750,16 +1798,17 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
                       {group.label}
                     </h2>
                   </div>
-                  {group.items.length > 0 && <ul className={menu === 'launcher' ? styles.tiles() : styles.list()}>
+                  {group.items.length > 0 && <ul className={menu === 'launcher' ? styles.tiles() : pictured(group.items) ? styles.pictures() : styles.list()}>
                     {group.items.map((item) => {
                       const found = searching ? innerOf(item).filter((one) => matched.has(one.item.id)) : [];
+                      const inside = found.map((one) => one.item);
                       return (
-                        <li key={item.id} className={menu === 'launcher' ? (found.length > 0 ? 'col-span-full' : SPAN[sizeOf(item)]) : 'min-w-0'}>
-                          {renderEntry(group, item, group.items, { tile: menu === 'launcher' && found.length === 0 })}
+                        <li key={item.id} className={found.length > 0 ? 'col-span-full min-w-0' : menu === 'launcher' ? SPAN[sizeOf(item)] : 'min-w-0'}>
+                          {renderEntry(group, item, group.items, { tile: menu === 'launcher' && found.length === 0, picture: found.length === 0 && pictured(group.items) })}
                           {found.length > 0 && (
-                            <ul className={shell({ open, accent: group.accent }).inside()}>
+                            <ul className={shell({ open, accent: group.accent }).inside({ class: pictured(inside) && styles.pictures() })}>
                               {found.map(({ item: page, via }) => (
-                                <li key={page.id}>{renderEntry(group, page, found.map((one) => one.item), { via: via.join(', ') })}</li>
+                                <li key={page.id}>{renderEntry(group, page, inside, { via: via.join(', '), picture: pictured(inside) })}</li>
                               ))}
                             </ul>
                           )}
@@ -1826,7 +1875,8 @@ const page = recipe({
     title: 'min-w-0 truncate type-heading-3 text-content-primary',
     count: 'ml-2 type-body text-content-muted tabular-nums',
     // One line, scrolled sideways when it does not fit: a second line would cover the page.
-    context: 'flex min-w-0 flex-1 items-center gap-3 self-stretch overflow-x-auto whitespace-nowrap *:shrink-0',
+    // Its focus ring is drawn inside, because the window's edge would cut it off.
+    context: 'flex min-w-0 flex-1 items-center gap-3 self-stretch overflow-x-auto whitespace-nowrap focus-visible:-outline-offset-2! *:shrink-0',
     actions: 'ml-auto flex shrink-0 items-center gap-2',
     body: '',
   },
@@ -1923,6 +1973,19 @@ export const ShellPage = forwardRef<HTMLElement, ShellPageProps>(function ShellP
     () => ({ title, count, actions, titleInContent }),
     [title, count, actions, titleInContent],
   );
+  const strip = useRef<HTMLDivElement>(null);
+  const [scrolls, setScrolls] = useState(false);
+  // On every render, because what the bar holds is the page's and can change.
+  useMeasure(() => {
+    const box = strip.current;
+    if (!box) return;
+    const measure = () => setScrolls(box.scrollWidth > box.clientWidth);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const watcher = new ResizeObserver(measure);
+    for (const one of [box, ...box.children]) watcher.observe(one);
+    return () => watcher.disconnect();
+  });
 
   return (
     <ShellPageContext.Provider value={value}>
@@ -1940,7 +2003,17 @@ export const ShellPage = forwardRef<HTMLElement, ShellPageProps>(function ShellP
             <span data-shape="title" className={shapeClass('title')}>{title}</span>
             {count !== undefined && <span className={styles.count()}>{count}</span>}
           </h1>
-          {hasContext && <div data-slot="shell-page-context" className={styles.context()}>{context}</div>}
+          {hasContext && (
+            // Focus is how a keyboard scrolls it, so it is a tab stop only while there is something to scroll.
+            <div
+              ref={strip}
+              data-slot="shell-page-context"
+              {...(scrolls && { role: 'region', tabIndex: 0, 'aria-label': `${title} bar` })}
+              className={styles.context()}
+            >
+              {context}
+            </div>
+          )}
           {actions != null && <div data-slot="shell-page-actions" className={styles.actions()}>{actions}</div>}
         </header>
         <div data-slot="shell-page-body" className={styles.body()}>{children}</div>

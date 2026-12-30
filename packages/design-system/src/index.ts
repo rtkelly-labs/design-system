@@ -5,23 +5,8 @@ export * from './tokens';
 // The theme ladder — the single source for level names, level colours, and the
 // contrast arithmetic that gates them.
 export * from './theme/levels';
-export {
-  MEDIA,
-  CSS_MEDIUM,
-  MEDIA_DEFINITIONS,
-  CONTROL_SIZES,
-  CONTROL_SIZE_ATTRIBUTE,
-  isMedium,
-} from './theme/media';
-export type {
-  Medium,
-  MediumDefinition,
-  TypeStep,
-  TypeStepName,
-  Motion,
-  ControlSize,
-  ControlStep,
-} from './theme/media';
+export { CONTROL_SIZES, CONTROL_SIZE_ATTRIBUTE } from './theme/media';
+export type { ControlSize } from './theme/media';
 export { TYPE_ROLES, TYPE_ROLE_FIELDS, TYPE_SETS, TYPE_SET_ATTRIBUTE } from './theme/type';
 export type { TypeFace, TypeRole, TypeRoleDefinition, TypeSet, TypeSize, TypeStrength } from './theme/type';
 export * from './theme/contrast';
@@ -80,6 +65,7 @@ export * from './components/PageTitle';
 export * from './components/PageHeader';
 export * from './components/Tag';
 export * from './components/Pagination';
+export * from './components/TablePagination';
 // The tablist. There is exactly one in this tree: `CodeTabs` renders through
 // it rather than hand-rolling a second keyboard model — see #240, and #163 for
 // why it is first-party rather than a wrapper over Base UI.
@@ -117,6 +103,7 @@ export * from './components/Select';
 export * from './components/Combobox';
 // A day, typed or picked. Days are `YYYY-MM-DD` text, never a `Date`.
 export * from './components/DatePicker';
+export * from './components/DateRangePicker';
 export * from './components/Slider';
 // The booleans, added together: one capability in two presentations,
 // composing the same Field as the text controls above.
@@ -244,6 +231,7 @@ export * from './lib/severity';
 export * from './components/SeverityBadge';
 export * from './components/TimeSeriesChart';
 export * from './lib/latency';
+export * from './lib/between';
 export * from './components/LatencyHistogram';
 export * from './components/LatencyHeatmap';
 export * from './lib/logs';
@@ -265,6 +253,8 @@ export * from './components/code/SymbolPopover';
 export * from './components/code/DependencyNeighbours';
 export * from './components/code/FileStrips';
 export * from './components/code/DependencyLayers';
+export * from './components/ScatterChart';
+export * from './components/SplitPane';
 export * from './components/AlertList';
 export * from './components/IncidentTimeline';
 export * from './lib/pipeline';

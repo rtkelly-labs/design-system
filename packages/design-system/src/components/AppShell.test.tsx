@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { createRef, useEffect, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppShell, ShellPage, ShellPageTitle, ShellPanel, useAppShell } from './AppShell';
@@ -706,11 +706,66 @@ describe('AppShell', () => {
       expect(preview()).toBeNull();
     });
 
-    it.each(['(width < 48rem)', '(hover: none)'])('does not mount a preview where none is drawn: %s', (where) => {
-      vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes(where) }));
-      renderShell({ defaultOpen: true, groups: [{ label: 'Kit', items: [page('Table', { preview: <b>a table</b> })] }] });
-      expect(preview()).toBeNull();
-      vi.unstubAllGlobals();
+    describe('where a panel has no room', () => {
+      const tiles = () => [...document.querySelectorAll<HTMLElement>('[data-slot="app-shell-picture"]')];
+      const touch = (where: string) => vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes(where) }));
+      afterEach(() => vi.unstubAllGlobals());
+
+      it.each(['(width < 48rem)', '(hover: none)'])('puts the previews on the entries: %s', (where) => {
+        touch(where);
+        renderShell({ defaultOpen: true, groups: big, activeId: 'Table' });
+        expect(preview()).toBeNull();
+        expect(tiles().map((tile) => tile.textContent)).toEqual(['Tablea table', 'ChartC']);
+        // Looked at and not used, and no part of the name or of the link.
+        const art = screen.getByText('a table');
+        expect(art.closest('[inert]')).toBeTruthy();
+        expect(art.closest('a')).toBeNull();
+        expect(screen.getByRole('link', { name: 'Table' }).getAttribute('aria-current')).toBe('page');
+      });
+
+      it('draws the first of several, and leaves a list with none as a list', () => {
+        touch('(hover: none)');
+        renderShell({ defaultOpen: true, groups: big, activeId: 'Button' });
+        expect(tiles().map((tile) => tile.textContent)).toEqual(['Buttonplain', 'InputI']);
+        fireEvent.click(screen.getByRole('button', { name: 'Kit' }));
+        expect(tiles()).toEqual([]);
+        expect(entry('Overview')).toBeTruthy();
+      });
+
+      it('draws them for what a search finds, and says where each is', () => {
+        touch('(hover: none)');
+        renderShell({ defaultOpen: true, groups: big });
+        fireEvent.change(field(), { target: { value: 'table' } });
+        expect(tiles().map((tile) => tile.textContent)).toEqual(['TableDataa table']);
+      });
+
+      it('draws nothing until the index is open', () => {
+        touch('(hover: none)');
+        renderShell({ groups: [{ label: 'Kit', items: [page('Table', { preview: <b>a table</b> })] }] });
+        expect(tiles()).toEqual([]);
+        fireEvent.click(corner());
+        expect(tiles()).toHaveLength(1);
+      });
+
+      it('moves along a row with left and right, comes out from its start, and goes in to a section', () => {
+        touch('(hover: none)');
+        renderShell({ defaultOpen: true, groups: big, activeId: 'Button' });
+        field().focus();
+        key('ArrowDown');
+        expect(focused()).toBe('Button');
+        key('ArrowRight');
+        expect(focused()).toBe('Input');
+        key('ArrowLeft');
+        expect(focused()).toBe('Button');
+        key('ArrowLeft');
+        expect(focused()).toBe('Forms');
+        cleanup();
+        renderShell({ defaultOpen: true, groups: [{ label: 'Kit', items: [{ id: 'more', label: 'More', items: [page('Inner')] }, page('Table', { preview: <b>a table</b> })] }] });
+        field().focus();
+        key('ArrowDown');
+        key('ArrowRight');
+        expect(heading()).toBe('More');
+      });
     });
 
     describe('in a narrow index', () => {
@@ -873,6 +928,19 @@ describe('ShellPage', () => {
     rerender(<ShellPage title="Trim" context="3 selected">Body</ShellPage>);
     expect(screen.getByRole('main').dataset.chrome).toBe('bar');
     expect(slot('shell-page-header').contains(slot('shell-page-context'))).toBe(true);
+  });
+
+  it('can be reached by keyboard when its bar scrolls, and is no tab stop when it does not', () => {
+    const wide = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(300);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300);
+    const { rerender } = render(<ShellPage title="Trim" context="3 selected">Body</ShellPage>);
+    expect(slot('shell-page-context').hasAttribute('tabindex')).toBe(false);
+    expect(screen.queryByRole('region')).toBeNull();
+
+    wide.mockReturnValue(500);
+    rerender(<ShellPage title="Trim" context="3 selected, from two presses">Body</ShellPage>);
+    expect(screen.getByRole('region', { name: 'Trim bar' })).toBe(slot('shell-page-context'));
+    expect(slot('shell-page-context').tabIndex).toBe(0);
   });
 
   const panes = (context?: string) => (
