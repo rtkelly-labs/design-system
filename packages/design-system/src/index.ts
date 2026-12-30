@@ -233,6 +233,7 @@ export * from './components/LogViewer';
 export * from './components/Terminal';
 export * from './lib/filters';
 export * from './components/FilterBar';
+export * from './lib/commitGraph';
 export * from './lib/serviceGraph';
 export * from './components/ServiceMap';
 export * from './components/AlertList';
