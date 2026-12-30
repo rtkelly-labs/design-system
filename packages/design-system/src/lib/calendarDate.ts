@@ -59,12 +59,18 @@ export function monthWeeks(day: string, weekStartsOn: number): string[][] {
   return weeks;
 }
 
-/** The last day of four digits. The calendar draws the first of year 10000 beside it, which no field can hold. */
+/**
+ * The first and last days a date field can hold. The calendar draws the days beside them, of year
+ * 0 and of year 10000, and a step from one end must not come out at the other.
+ */
+const FIRST = '0001-01-01';
 const LAST = '9999-12-31';
 
-/** The nearest day inside the limits. Days in this form sort as text, up to that last one. */
+/** The nearest day inside the limits. Days in this form sort as text, between those two. */
 export function clampDate(day: string, min?: string, max?: string): string {
-  if (day.length > LAST.length) return clampDate(LAST, min, max);
+  // A year of five digits is written with a sign, which sorts before every digit.
+  if (day.startsWith('+')) return clampDate(LAST, min, max);
+  if (day < FIRST) return clampDate(FIRST, min, max);
   if (min && day < min) return min;
   if (max && day > max) return max;
   return day;

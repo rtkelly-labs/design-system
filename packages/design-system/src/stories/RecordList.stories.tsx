@@ -3,7 +3,7 @@ import { LONG, RecordList, TYPICAL } from './shapes/RecordList';
 
 /**
  * The first application shape (`docs/adr/0008-application-shapes.md`): a record-list page on
- * `IndexShell`, rendered with its content and as its shape.
+ * `AppShell`, rendered with its content and as its shape.
  *
  * `data-render="shape"` on an ancestor turns every piece of content marked `data-shape` into a
  * placeholder of a fixed size for its kind, so the page lays out the same whatever it says. The

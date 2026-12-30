@@ -44,7 +44,6 @@ describe('BarChart', () => {
     const { container } = render(<BarChart data={SAMPLE_DATA} />);
 
     const svg = container.querySelector('svg');
-    expect(svg).toBeDefined();
     expect(svg?.getAttribute('data-slot')).toBe('barchart');
 
     // Categorical labels on the axis
@@ -84,7 +83,11 @@ describe('BarChart', () => {
 
     const bars = container.querySelectorAll('rect.visx-bar');
     expect(bars.length).toBe(3);
-    expect(bars[1].getAttribute('width')).toBeDefined();
+    const [alpha, beta, gamma] = [...bars].map((bar) => Number(bar.getAttribute('width')));
+    // The bars run along the page, each as long as its value.
+    expect(alpha).toBeGreaterThan(0);
+    expect(alpha! / beta!).toBeCloseTo(45 / 90);
+    expect(gamma! / beta!).toBeCloseTo(30 / 90);
   });
 
   it('draws a negative bar from zero, away from the positive ones', () => {

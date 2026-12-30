@@ -29,8 +29,8 @@ const SPOKEN: Record<DiffLineKind, string> = { added: 'added', removed: 'removed
 
 const diffStyles = recipe({
   slots: {
-    root: 'border border-edge-default bg-surface-raised scroll-mt-3',
-    summary: 'grid cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 font-mono text-sm sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] [&::-webkit-details-marker]:hidden group-open:border-b group-open:border-edge-subtle group-open:bg-surface-sunken',
+    root: '@container min-w-0 max-w-full [contain-intrinsic-inline-size:36rem] border border-edge-default bg-surface-raised scroll-mt-3',
+    summary: 'grid cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 font-mono text-sm @xl:grid-cols-[auto_minmax(0,1fr)_auto_auto] [&::-webkit-details-marker]:hidden group-open:border-b group-open:border-edge-subtle group-open:bg-surface-sunken',
     // A container, so a comment can be as wide as what shows of the table.
     scroll: '@container overflow-x-auto bg-code-ground',
     table: 'w-full border-collapse font-mono [word-spacing:0] text-xs leading-relaxed',
@@ -125,7 +125,7 @@ export const DiffView = React.forwardRef<HTMLElement, DiffViewProps>(function Di
                       {/* As wide as the scroller and held at its left edge, so a comment stays readable
                           while the long lines beside it scroll. */}
                       <div className="sticky left-0 w-[100cqw] px-2.5 py-2">
-                        <div className="flex max-w-3xl flex-col gap-1.5 whitespace-normal border border-l-2 border-edge-default border-l-accent-primary bg-surface-raised px-3 py-2.5">
+                        <div className="flex max-w-3xl flex-col gap-1.5 whitespace-normal border-l-2 border-accent-primary bg-surface-raised px-3 py-2.5">
                           <p className="m-0 flex flex-wrap items-baseline gap-x-2 font-sans text-xs">
                             <span className="font-bold text-content-primary">{comment.author}</span>
                             {comment.meta ? <span className="text-content-muted">{comment.meta}</span> : null}
@@ -156,7 +156,7 @@ export const DiffView = React.forwardRef<HTMLElement, DiffViewProps>(function Di
       )}
       <PathLabel path={path} />
       <ChangeCount added={added} removed={removed} noun={LINES} />
-      <ChangeBar added={added} removed={removed} max={max} className="hidden sm:inline-block" />
+      <ChangeBar added={added} removed={removed} max={max} className="hidden @xl:inline-block" />
     </>
   );
 

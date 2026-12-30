@@ -85,14 +85,14 @@ export const SwatchGroup = forwardRef<HTMLElement, SwatchGroupProps>(function Sw
   ref,
 ) {
   return (
-    <section ref={ref} data-slot="swatch-group" className={cn('mb-8', className)} {...props}>
+    <section ref={ref} data-slot="swatch-group" className={cn('@container min-w-0 max-w-full [contain-intrinsic-inline-size:36rem] mb-8', className)} {...props}>
       <h3
         data-slot="swatch-group-title"
         className="mb-3 type-group text-accent-secondary"
       >
         {title}
       </h3>
-      <div data-slot="swatch-group-items" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div data-slot="swatch-group-items" className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
         {Object.entries(entries).map(([name, value]) => (
           <Swatch key={name} name={name} value={value} size={size} />
         ))}

@@ -8,7 +8,6 @@ type Reason =
   | 'table rule'
   | 'heading rule'
   | 'frame of the page'
-  | 'full outline, one side thicker'
   | 'joins two marks';
 
 /**
@@ -22,7 +21,7 @@ type Reason =
 const ONE_SIDED: Readonly<Record<string, Reason>> = {
   'FilterBar.tsx': 'segment of a control',
   'IdChip.tsx': 'segment of a control',
-  'IndexShell.tsx': 'heading rule',
+  'AppShell.tsx': 'heading rule',
   'LogViewer.tsx': 'table rule',
   'Pagination.tsx': 'segment of a control',
   'ReportDocument.tsx': 'heading rule',
@@ -35,7 +34,6 @@ const ONE_SIDED: Readonly<Record<string, Reason>> = {
   'docs/figures/FileChangeTree.tsx': 'segment of a control',
   'docs/figures/Steps.tsx': 'joins two marks',
   'docs/figures/Timeline.tsx': 'joins two marks',
-  'review/DiffView.tsx': 'full outline, one side thicker',
   'review/KeyedDiff.tsx': 'table rule',
   'review/PullRequestPage.tsx': 'heading rule',
   'review/ReviewReportPage.tsx': 'table rule',

@@ -1,20 +1,20 @@
 import { useId, useState } from 'react';
 import { BellIcon, CardIcon, KeyIcon, PersonIcon } from '../../icons';
 import { AlertDialog } from '../../components/AlertDialog';
-import { IndexShell, ShellPage } from '../../components/IndexShell';
-import type { IndexShellGroup } from '../../components/IndexShell';
+import { AppShell, ShellPage } from '../../components/AppShell';
+import type { AppShellGroup } from '../../components/AppShell';
 import { Button } from '../../components/Button';
 import { useOptionalToast } from '../../components/Toast';
 import { AccountSettingsForm } from './AccountSettingsForm';
 
 // Account settings (#252), in place: issue 50's form — every control, grouped,
-// with its summary — inside `IndexShell`, and the one action on the page that
+// with its summary — inside `AppShell`, and the one action on the page that
 // cannot be undone behind `AlertDialog`.
 //
 // The form is `AccountSettingsForm`, reused rather than copied; this file adds
 // only the application around it and the danger zone under it.
 
-const NAV: IndexShellGroup[] = [{
+const NAV: AppShellGroup[] = [{
   label: 'Your account',
   items: [
     { id: 'profile', label: 'Profile', href: '#profile', icon: PersonIcon },
@@ -65,7 +65,7 @@ export function AccountSettingsPage({
   }
 
   return (
-    <IndexShell
+    <AppShell
       label="Account menu"
       groups={NAV}
       activeId="profile"
@@ -118,6 +118,6 @@ export function AccountSettingsPage({
           Everything on this account is deleted in 14 days. After that it cannot be recovered.
         </AlertDialog>
       </ShellPage>
-    </IndexShell>
+    </AppShell>
   );
 }

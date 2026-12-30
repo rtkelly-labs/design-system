@@ -12,6 +12,6 @@ export const COMPONENTS = {
   'Show data': ['DataTable', 'Table', 'StatCard', 'MetadataGrid', 'Pagination', 'FilterBar', 'BarChart', 'TimeSeriesChart', 'Sparkline', 'LogViewer'],
   'Say what is happening': ['Badge', 'StatusMark', 'Progress', 'Spinner', 'Skeleton', 'EmptyState', 'NoteBlock', 'FreshnessIndicator'],
   'Ask or interrupt': ['Modal', 'AlertDialog', 'Drawer', 'Popover', 'Menu', 'Tooltip'],
-  'Find the way': ['IndexShell', 'SiteHeader', 'SiteNav', 'MobileNav', 'Tabs', 'Breadcrumbs', 'TableOfContents'],
+  'Find the way': ['AppShell', 'SiteHeader', 'SiteNav', 'MobileNav', 'Tabs', 'Breadcrumbs', 'TableOfContents'],
   'Compare changes': ['DiffView', 'KeyedDiff', 'VerdictBand', 'ChangeIndex', 'DeltaValue', 'CodeBlock'],
 } as const satisfies Record<string, readonly Exported[]>;

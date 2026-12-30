@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { FileIcon, FolderIcon } from '../icons';
 import { TreeView } from '../components/TreeView';
@@ -64,6 +65,42 @@ export const WithDetails: Story = {
         ],
       },
       { id: 'product', label: 'Product', detail: 14, children: [] },
+    ],
+  },
+};
+
+/** `checkable` puts a box on each item for choosing any number. A branch is ticked with everything in it, and mixed when only some is. */
+export const Checkable: Story = {
+  args: { checkable: true, defaultExpandedIds: ['src', 'src/components', 'src/hooks'], defaultCheckedIds: ['src/components', 'package.json'] },
+};
+
+/** A branch with `hasChildren` fetches what is in it when it opens. The server here is a timer, and `archive` always fails. */
+export const FetchedOnOpening: Story = {
+  render: function Fetched(args) {
+    const [items, setItems] = useState<TreeViewItem[]>([
+      { id: 'reports', label: 'reports', icon: <FolderIcon size="sm" />, hasChildren: true },
+      { id: 'archive', label: 'archive', icon: <FolderIcon size="sm" />, hasChildren: true },
+    ]);
+    const change = (id: string, next: Partial<TreeViewItem>) => setItems((now) => now.map((item) => (item.id === id ? { ...item, ...next } : item)));
+    const load = (id: string) => {
+      change(id, { loadError: undefined });
+      setTimeout(() => change(id, id === 'archive' ? { loadError: 'The server did not answer' } : { children: [file('reports/march.csv'), file('reports/april.csv')] }), 800);
+    };
+    return (
+      <div className="max-w-sm">
+        <TreeView {...args} label="Shared files" items={items} onLoadChildren={load} />
+      </div>
+    );
+  },
+};
+
+/** What an open branch says while its children come, and once they could not. */
+export const LoadingAndFailed: Story = {
+  args: {
+    defaultExpandedIds: ['reports', 'archive'],
+    items: [
+      { id: 'reports', label: 'reports', icon: <FolderIcon size="sm" />, hasChildren: true },
+      { id: 'archive', label: 'archive', icon: <FolderIcon size="sm" />, hasChildren: true, loadError: 'The server did not answer' },
     ],
   },
 };

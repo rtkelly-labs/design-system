@@ -207,6 +207,8 @@ the pieces yourself — but not both.
 `@tailwindcss/typography` if you import `prose.css`, which loads it as a
 `@plugin`. Both are optional peers: a Tailwind plugin resolves from *your*
 `node_modules` at your build time, so neither can be bundled.
+Leave Tailwind out and components are drawn as bare browser elements; in development,
+`ThemeProvider` logs an error that says so.
 
 ### 3. Semantic tokens
 
@@ -238,6 +240,32 @@ Tailwind aliases are generated too: `text-accent-primary`, `bg-surface-raised`,
 
 The legacy palette names (`'cyan' | 'pink' | 'yellow' | 'green'`) still resolve to
 identical values, so existing call sites keep working — but they are deprecated.
+
+### 4. Check your own code
+
+`ds-lint` finds type and colour written as a value, such as `text-sm`, `font-size: 13px` or `#fff`, and says what to
+use instead. Run it in CI rather than copying the rules; it fails on any finding.
+
+For colour it finds hex values, Tailwind's palette (`bg-red-500`) and `dark:` colours. It does not find `red`,
+`rgb(255 0 0)` or other CSS colour functions, so a clean run does not mean there is no literal colour.
+
+```bash
+pnpm exec ds-lint src                  # both
+pnpm exec ds-lint --only tokens src    # colour alone, or `type`
+```
+
+For a line that has to stay as it is, list it in a JSON file, which works for both kinds:
+
+```bash
+pnpm exec ds-lint --exceptions-file ds-exceptions.json src
+```
+
+```json
+[{ "file": "src/chip.css", "match": "font-size: 11px", "reason": "Matches GitHub's label chips" }]
+```
+
+An entry covers every place in that file with the same text, including one added later. An entry with no reason fails, and so does one that no longer excuses anything. A type exception can also be a comment
+on the line, `ds-allow-type: <reason>`, unless you pass `--no-inline-exceptions`.
 
 ---
 

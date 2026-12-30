@@ -73,7 +73,7 @@ describe('useActiveHeading', () => {
   });
 
   it('follows the element that scrolls when the window does not', () => {
-    // The page is exactly the window's height, as it is inside IndexShell.
+    // The page is exactly the window's height, as it is inside AppShell.
     mountHeadings({ intro: 90, usage: 900 }, 800);
     const page = document.createElement('main');
     page.style.overflowY = 'auto';
