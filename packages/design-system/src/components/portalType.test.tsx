@@ -41,8 +41,7 @@ describe('a portalled list', () => {
 
   it('carries a setting the form has reset, over the page’s own', async () => {
     document.body.style.setProperty('--ds-role-body-case', 'uppercase');
-    // On the field itself: jsdom inherits past a reset on an ancestor, which a browser does not.
-    render(<Select style={{ '--ds-role-body-case': 'initial' } as CSSProperties} label="Region" options={[{ label: 'Europe', value: 'eu' }]} />);
+    render(<div style={{ '--ds-role-body-case': 'initial' } as CSSProperties}>{region}</div>);
     expect((await open()).style.getPropertyValue('--ds-role-body-case')).toBe('initial');
     document.body.style.removeProperty('--ds-role-body-case');
   });

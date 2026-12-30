@@ -6,6 +6,8 @@ const view = (props: Partial<SplitPaneProps> = {}) => <SplitPane label="Files" s
 const divider = () => screen.getByRole('separator', { name: 'Files' });
 const now = () => Number(divider().getAttribute('aria-valuenow'));
 const press = (key: string, shiftKey = false) => fireEvent.keyDown(divider(), { key, shiftKey });
+/** The mouse, which is pointer 1. A pointer that does not exist cannot be captured. */
+const pointerDown = () => fireEvent.pointerDown(divider(), { button: 0, pointerId: 1 });
 /** jsdom lays nothing out. */
 const layOut = (width: number, height: number) => {
   divider().parentElement!.getBoundingClientRect = () => ({ left: 100, top: 0, width, height }) as DOMRect;
@@ -41,7 +43,7 @@ describe('SplitPane', () => {
     layOut(400, 100);
     fireEvent.pointerMove(divider(), { clientX: 200 });
     expect(now()).toBe(50);
-    fireEvent.pointerDown(divider(), { button: 0 });
+    pointerDown();
     fireEvent.pointerMove(divider(), { clientX: 200 });
     fireEvent.pointerMove(divider(), { clientX: 9000 });
     fireEvent.pointerUp(divider());
@@ -66,7 +68,7 @@ describe('SplitPane', () => {
     layOut(400, 100);
     press('ArrowLeft');
     expect(now()).toBe(32);
-    fireEvent.pointerDown(divider(), { button: 0 });
+    pointerDown();
     fireEvent.pointerMove(divider(), { clientX: 400 });
     expect(now()).toBe(25);
   });

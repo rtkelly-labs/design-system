@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DocsLayout } from './DocsLayout';
 import { DocsSidebar } from './DocsSidebar';
 
@@ -28,7 +28,7 @@ function Page({ onClose, sidebar = <a id="start" href="/start">Getting started</
   );
 }
 
-// jsdom ships no `matchMedia`, so without this the layout reads as narrow.
+// jsdom's viewport is 1024px, which is `lg`, and it cannot be resized.
 function mockWidth(wide: boolean) {
   const listeners = new Set<() => void>();
   let matches = wide;
@@ -57,6 +57,9 @@ async function openDrawer() {
 }
 
 describe('DocsLayout', () => {
+  beforeEach(() => {
+    mockWidth(false);
+  });
   afterEach(() => {
     delete (window as { matchMedia?: unknown }).matchMedia;
     delete (Element.prototype as { getAnimations?: unknown }).getAnimations;
@@ -161,7 +164,7 @@ describe('DocsLayout', () => {
     const { toggle, drawer } = await openDrawer();
     await waitFor(() => expect(drawer.contains(document.activeElement)).toBe(true));
 
-    // jsdom has no transitions and focuses what CSS hides. These stand in for a
+    // jsdom has no transitions and loads no stylesheet. These stand in for a
     // drawer still sliding out, and for the button the header hides at `lg`.
     Element.prototype.getAnimations = () => [{ finished: new Promise(() => {}) } as unknown as Animation];
     (toggle as HTMLButtonElement).disabled = true;

@@ -19,7 +19,7 @@ const GROUPS: AppShellGroup[] = [
 
 const originalMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');
 
-// jsdom ships no `matchMedia`.
+// jsdom's own `matchMedia` always reports a fine pointer.
 function mockPointer(touch: boolean) {
   Object.defineProperty(window, 'matchMedia', {
     configurable: true,

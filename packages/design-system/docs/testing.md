@@ -50,6 +50,7 @@ Each of those closed a leak that had been failing a shuffled run:
 | --- | --- |
 | `ThemeProvider`'s `matchMedia` stub, never removed | `SiteHeader`: `list.addEventListener is not a function` |
 | Real timers restored *before* unstubbing a rAF stubbed over fake timers | an orphaned fake `requestAnimationFrame`; Base UI moves Menu and Drawer focus in a frame, so focus stopped moving in every later file |
+| Fake timers left with jsdom's next rendering update waiting on them (it asks for one when the focused element goes) | `requestAnimationFrame` never ran again, so focus stopped moving in every later file |
 | Base UI's module-level scroll lock releasing on a `setTimeout(0)` that outlived the test | the next `Modal` never locked `<body>` |
 | A portal `cleanup()` did not own | `Input` found a second textbox |
 | A baseline captured per file, after the previous file's leaks | all of the above, re-accepted as normal |

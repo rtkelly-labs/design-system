@@ -69,12 +69,15 @@ describe('an animated background', () => {
   });
 
   it('is told when only its colours change', async () => {
+    // The stylesheet is not loaded, and a colour it does not set is the same inherited one for every Role.
+    document.documentElement.style.setProperty('--ds-accent-primary', 'rgb(1, 1, 1)');
+    document.documentElement.style.setProperty('--ds-accent-secondary', 'rgb(2, 2, 2)');
     const { rerender } = render(scene());
     await see(true);
-    const before = openShow.mock.calls[0]![1].roles;
+    expect(openShow.mock.calls[0]![1].roles.from).toBe('rgb(1, 1, 1)');
     rerender(scene({ accent: 'secondary' }));
     expect(playing.show).toHaveBeenCalledTimes(1);
-    expect(playing.show.mock.lastCall![0].roles.from).not.toBe(before.from);
+    expect(playing.show.mock.lastCall![0].roles.from).toBe('rgb(2, 2, 2)');
     rerender(scene({ accent: 'secondary' }));
     expect(playing.show).toHaveBeenCalledTimes(1);
   });
