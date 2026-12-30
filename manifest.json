@@ -1,0 +1,20 @@
+{
+  "pr": "778",
+  "head": "91096d3c132c74cf88dc812e0b4b05b9bbb30d80",
+  "base": "bd3724ce7c2d66664fa4df4a387e918d46cd5ab9",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 386,
+  "baseStatus": "rendered",
+  "changed": [
+    "combobox-all-states"
+  ],
+  "added": [
+    "combobox-fetched",
+    "combobox-grouped",
+    "combobox-several",
+    "combobox-several-open"
+  ],
+  "unavailable": [],
+  "failures": []
+}
