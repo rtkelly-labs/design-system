@@ -59,6 +59,20 @@ export const InANarrowPane: Story = {
 };
 
 /**
+ * The first and the last page in a 240px pane. The row is one line on both, and
+ * the same height, so going to the last page moves nothing under it.
+ */
+export const FirstAndLastInASidebar: Story = {
+  args: { totalPages: 12, currentPage: 1 },
+  render: (args) => (
+    <div className="flex w-60 flex-col">
+      <Pagination {...args} currentPage={1} aria-label="First page" />
+      <Pagination {...args} currentPage={12} aria-label="Last page" />
+    </div>
+  ),
+};
+
+/**
  * Navigation mode. `getPageHref` renders anchors instead of buttons, for
  * crawlable pagination that survives middle-click; PREV and NEXT carry
  * `rel="prev"` and `rel="next"`, which only mean something on a link.
