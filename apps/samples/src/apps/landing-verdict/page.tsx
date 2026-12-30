@@ -1,7 +1,8 @@
 import '@fontsource/big-shoulders-display/latin-900.css';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import {
   Button,
+  cn,
   DeltaValue,
   MobileNav,
   SiteHeader,
@@ -48,30 +49,70 @@ function Measurements() {
 }
 
 /**
- * The verdict is the page's title, and nothing above the fold is drawn as loudly. It takes the full
- * width, or on a short window whatever height leaves the button in view.
+ * How much of the new download was there before. The first screen is drawn to it: what was added is the
+ * part of the screen past this line.
+ */
+const SHARE = BEFORE / AFTER;
+
+const OUTCOME = <StatusMark vocabulary="outcome" status="needs-review" label="Worth reviewing" />;
+
+/** From the page's left margin to the line, which is `ROOM` for words. The number is sized by it. */
+const ROOM = '[--room:calc(100cqw*var(--share)-max(0rem,(100cqw-72rem)/2)-1rem)] md:[--room:calc(100cqw*var(--share)-max(0rem,(100cqw-72rem)/2)-1.5rem)]';
+
+/**
+ * Sized so that the line crosses its last character on any screen. On a short window it is smaller, to
+ * leave room for the words, and never so small that it stops before the line.
+ */
+function Statement({ className }: { className?: string }) {
+  return (
+    <span className={cn(STATEMENT, '-ml-[0.04em] block text-[clamp(var(--room)*0.555,125svh-36rem,var(--room)*0.623)] leading-[0.8] tracking-[-0.015em] whitespace-nowrap', className)}>
+      +{PERCENT}%
+    </span>
+  );
+}
+
+const PICTURE = `${WIDTH} pt-8 pb-8 lg:pb-0`;
+const STATEMENT_SPACE = 'mt-8';
+const SIZE = 'absolute top-8 text-sm leading-6 font-bold whitespace-nowrap tabular-nums';
+
+/**
+ * The verdict is the page's title, and the screen it stands on is the picture: the whole width is the
+ * new download, and what the pull request added to it is filled in. On a phone the picture ends under
+ * the number, so nothing to read has to cross it.
  */
 function Verdict() {
   return (
-    <header className={`${WIDTH} pt-8 pb-20 lg:pb-28`}>
-      <StatusMark vocabulary="outcome" status="needs-review" label="Worth reviewing" />
-      <h1 className="@container m-0 mt-8 grid gap-8 lg:mt-10">
-        <span className={`${STATEMENT} -ml-[0.04em] block text-[min(46cqw,34rem,max(10rem,125svh-34rem))] leading-[0.8] tracking-[-0.015em] whitespace-nowrap text-intent-danger`}>
-          +{PERCENT}%
-        </span>
-        <span className="font-display text-3xl leading-tight font-bold text-balance sm:text-[2rem]">
-          This pull request makes your download {PERCENT}% bigger. Every test passed.
-        </span>
-      </h1>
-      <div className="mt-6 grid items-start gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div>
-          <p className="m-0 max-w-[46ch] text-lg leading-relaxed text-content-secondary">
-            Tests tell you whether a change works. Diffra tells you what else it did, by comparing a pull request with the
-            commit it branched from.
-          </p>
-          <div className="mt-8"><Button href="#start" variant="primary" weight="strong" size="lg">Get started</Button></div>
+    <header className={cn('@container relative', ROOM)} style={{ '--share': SHARE } as CSSProperties}>
+      <span className={cn(SIZE, 'right-[calc(100%*(1-var(--share)))] pr-3 max-[22rem]:hidden')}>{grouped(BEFORE)} kB<span className="max-sm:hidden"> before</span></span>
+      <div className={PICTURE}>{OUTCOME}</div>
+      <div className={cn(WIDTH, 'max-lg:-mt-8 lg:pb-16')}>
+        <h1 className={cn(STATEMENT_SPACE, 'mb-0')}>
+          <Statement className="text-intent-danger" />
+          <span className="mt-16 block font-display text-3xl leading-tight font-bold text-balance sm:text-[2rem] lg:mt-8 lg:max-w-[calc(var(--room)-2.5rem)]">
+            Your download is {PERCENT}% bigger. Every test passed.
+          </span>
+        </h1>
+        <div className="mt-6 grid items-start gap-x-10 gap-y-10 pb-20 lg:max-w-[calc(var(--room)-2.5rem)] lg:pb-0 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div>
+            <p className="m-0 max-w-[46ch] text-lg leading-relaxed text-content-secondary">
+              Tests tell you whether a change works. Diffra tells you what else it did, by comparing a pull request with the
+              commit it branched from.
+            </p>
+            <div className="mt-6"><Button href="#start" variant="primary" weight="strong" size="lg">Get started</Button></div>
+          </div>
+          <Measurements />
         </div>
-        <Measurements />
+      </div>
+      {/* What was added. It holds a second copy of the number in the same place, so the first turns over as it crosses. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 bg-intent-danger text-surface-base [clip-path:inset(0_0_0_calc(100%*var(--share)))] lg:bottom-0"
+      >
+        <span className={cn(SIZE, 'left-[calc(100%*var(--share))] pl-3')}>+{GROWTH} kB</span>
+        <div className={PICTURE}>
+          <div className="invisible">{OUTCOME}</div>
+          <div className={STATEMENT_SPACE}><Statement /></div>
+        </div>
       </div>
     </header>
   );

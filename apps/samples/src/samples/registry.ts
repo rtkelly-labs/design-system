@@ -162,7 +162,7 @@ export const SAMPLES: readonly SampleDef[] = [
     group: 'fronts',
     title: 'Verdict landing page',
     short: 'Verdict',
-    lede: 'A landing page that opens on a result, not a promise: one number at poster size, in a face kept for statements.',
+    lede: 'A landing page that opens on a result, not a promise: one number at poster size, which changes colour as it crosses into the part of the screen that was added.',
     source: 'local',
   },
   {

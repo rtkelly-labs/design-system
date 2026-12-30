@@ -482,7 +482,7 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
       {
         id: 'default',
         label: 'The verdict',
-        description: 'The first screen: one number, what it means and what else moved.',
+        description: 'The first screen is the new download, with what was added filled in, and the number crosses into it.',
         kind: 'default',
       },
       {
