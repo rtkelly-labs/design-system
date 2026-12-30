@@ -20,16 +20,23 @@ export const lineWidth = (line: string): number =>
 /** A sign on its own goes with the word after it, not at the end of a line. */
 const joined = (title: string) => title.trim().replace(/\s+/g, ' ').replace(/(^| )([&+–—-]) /g, '$1$2\u00a0');
 
-/** The narrowest that `words` can be set in at most `lines` lines. */
-function narrowest(words: readonly string[], lines: number): number {
-  if (lines === 1 || words.length === 1) return lineWidth(words.join(' '));
-  let best = Infinity;
-  for (let first = 1; first <= words.length; first++) {
-    const width = lineWidth(words.slice(0, first).join(' '));
-    if (width >= best) break;
-    best = Math.min(best, Math.max(width, first < words.length ? narrowest(words.slice(first), lines - 1) : 0));
-  }
-  return best;
+/** The narrowest that `words` can be set in, for one line, then for up to two, and so on. */
+function narrowest(words: readonly string[], most: number): number[] {
+  const widths = words.map(lineWidth);
+  // What the words from each one on need. Past the last there is nothing left to set.
+  let rest = [...words.map(() => Infinity), 0];
+  return Array.from({ length: most }, () => {
+    rest = rest.map((_, first) => {
+      let best = first === words.length ? 0 : Infinity;
+      let width = -lineWidth(' ');
+      for (let last = first; last < words.length; last++) {
+        width += lineWidth(' ') + widths[last]!;
+        best = Math.min(best, Math.max(width, rest[last + 1]!));
+      }
+      return best;
+    });
+    return rest[0]!;
+  });
 }
 
 export interface Setting {
@@ -55,11 +62,11 @@ export function planStatement(title: string): Statement {
   const above = /\p{Mn}/u.test(capitals.normalize('NFD').replace(/\u0327/g, ''));
   const below = /[QÇ,;$()[\]{}]/.test(capitals);
   const settings: Setting[] = [];
-  for (let lines = 1; lines <= Math.min(MOST_LINES, words.length); lines++) {
-    const width = Math.ceil(narrowest(words, lines) * 102) / 100;
+  narrowest(words, Math.min(MOST_LINES, words.length)).forEach((needs, index) => {
+    const width = Math.ceil(needs * 102) / 100;
     // One more line is only worth having if it makes the title narrower.
-    if (width < (settings.at(-1)?.width ?? Infinity)) settings.push({ width, lines });
-  }
+    if (width < (settings.at(-1)?.width ?? Infinity)) settings.push({ width, lines: index + 1 });
+  });
   return { text, leading: 0.84 + (below ? 0.12 : 0) + (above ? 0.2 : 0), settings };
 }
 
