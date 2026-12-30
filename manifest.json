@@ -1,0 +1,15 @@
+{
+  "pr": "646",
+  "head": "1d77a0048be4cc3c0b2b7ba18dd9d59fb7cea8d2",
+  "base": "c4ee083d0271658da526fe96a31177aa8e2800b8",
+  "baseRef": "claude/clever-galileo-rkyxhu-2-figure-frames",
+  "status": "rendered",
+  "total": 303,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "gauge-default"
+  ],
+  "unavailable": [],
+  "failures": []
+}
