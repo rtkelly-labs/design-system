@@ -40,6 +40,11 @@ export const LATENCY_HISTOGRAM_VARIANTS = {
   cumulative: [false, true],
 } as const satisfies Record<string, readonly unknown[]>;
 
+/** How many rows of labels each layout's top margin has room for. */
+const LABEL_ROWS = 3;
+/** The least height the bars are drawn in, in pixels. */
+const MIN_PLOT = 10;
+
 /** The CDF overlay: a step-free line through each bucket's upper edge at its running share. */
 function cumulativePath(buckets: readonly LatencyBucket[], total: number, x: (value: number) => number, innerHeight: number): string {
   if (!buckets.length || !total) return '';
@@ -78,7 +83,7 @@ export interface LatencyHistogramProps extends HTMLAttributes<HTMLDivElement> {
   buckets?: readonly LatencyBucket[];
   /** Percentiles drawn as labelled markers. Default `[50, 90, 99]`; `[]` draws none. */
   percentiles?: readonly number[];
-  /** A latency objective: a dashed danger line, and the bars wholly past it tinted danger. */
+  /** A latency objective: a dashed danger line, labelled above the plot, and the bars wholly past it tinted danger. */
   slo?: LatencySlo;
   /** The x axis. Default `log` — latency spans orders of magnitude. Falls back to linear for buckets that start at 0. */
   scale?: 'log' | 'linear';
@@ -90,7 +95,7 @@ export interface LatencyHistogramProps extends HTMLAttributes<HTMLDivElement> {
   min?: number;
   /** Upper latency bound for the buckets, in milliseconds. Default the slowest sample. */
   max?: number;
-  /** Height of the chart in pixels. Default 180. */
+  /** Height of the chart in pixels. Default 189, or 138 when `compact`, and a line more for each label past three. */
   height?: number;
   /** The chart's accessible name, also shown above it. Default `Latency distribution` (not shown). */
   title?: string;
@@ -141,8 +146,6 @@ export const LatencyHistogram = forwardRef<HTMLDivElement, LatencyHistogramProps
 ) {
   const id = useId();
   const layout = LAYOUT[density] ?? LAYOUT.regular;
-  const height = heightProp ?? layout.height;
-  const MARGIN = useMemo(() => (cumulative ? { ...layout.margin, right: layout.margin.right + 34 } : layout.margin), [cumulative, layout]);
   const bucketing = binning ?? scale;
   const styles = latencyHistogram();
   const [measureRef, width] = useMeasuredWidth(FALLBACK_WIDTH);
@@ -170,6 +173,21 @@ export const LatencyHistogram = forwardRef<HTMLDivElement, LatencyHistogramProps
     const values = bucketsProp || !samples ? ps.map((p) => bucketPercentile(buckets, p)) : samplePercentiles(samples, ps);
     return ps.map((p, index) => ({ p, value: values[index]! })).filter((marker) => Number.isFinite(marker.value));
   }, [bucketsProp, samples, buckets, ps]);
+  const lo = buckets[0]?.from ?? 0;
+  const hi = buckets[buckets.length - 1]?.to ?? 1;
+  const sloShown = slo && slo.value >= lo && slo.value <= hi ? slo : null;
+  // Every label has a row of its own above the plot, so it is clear of the bars whatever the data is.
+  const drawnMarkers = markerStyle === 'none' ? [] : markers;
+  const labelRows = drawnMarkers.length + (sloShown ? 1 : 0);
+  const wantedTop = Math.max(0, labelRows - LABEL_ROWS) * layout.line;
+  const height = heightProp ?? layout.height + wantedTop;
+  // A `height` too small for every row keeps the axis inside the chart, and the rows close up instead.
+  const extraTop = Math.max(0, Math.min(wantedTop, height - layout.margin.top - layout.margin.bottom - MIN_PLOT));
+  const rowStep = extraTop < wantedTop ? (layout.margin.top + extraTop - 4) / labelRows : layout.line;
+  const MARGIN = useMemo(
+    () => ({ ...layout.margin, top: layout.margin.top + extraTop, right: layout.margin.right + (cumulative ? 34 : 0) }),
+    [cumulative, layout, extraTop],
+  );
   const overSlo = useMemo(() => {
     if (!slo || !total) return null;
     if (samples && !bucketsProp) return shareAbove(samples, slo.value);
@@ -184,9 +202,7 @@ export const LatencyHistogram = forwardRef<HTMLDivElement, LatencyHistogramProps
   const shown = hover ?? (focused ? activeIndex : null);
 
   const innerWidth = Math.max(10, width - MARGIN.left - MARGIN.right);
-  const innerHeight = Math.max(10, height - MARGIN.top - MARGIN.bottom);
-  const lo = buckets[0]?.from ?? 0;
-  const hi = buckets[buckets.length - 1]?.to ?? 1;
+  const innerHeight = Math.max(MIN_PLOT, height - MARGIN.top - MARGIN.bottom);
   const useLog = scale === 'log' && lo > 0;
   const xScale = useMemo(
     () => (useLog ? scaleLog<number>({ domain: [lo, hi], range: [0, innerWidth] }) : scaleLinear<number>({ domain: [lo, hi], range: [0, innerWidth] })),
@@ -240,7 +256,25 @@ export const LatencyHistogram = forwardRef<HTMLDivElement, LatencyHistogramProps
     slo && overSlo !== null ? `${formatShare(overSlo)} over the ${formatValue(slo.value)} objective.` : '',
   ].filter(Boolean).join(' ');
   const cdfPath = cumulativePath(buckets, total, (value) => xScale(value), innerHeight);
-  const sloX = slo && slo.value >= lo && slo.value <= hi ? xScale(slo.value) : null;
+  const sloX = sloShown ? xScale(sloShown.value) : null;
+  const sloText = sloShown ? (sloShown.label ?? `SLO ${formatValue(sloShown.value)}`) : '';
+  const labels = [
+    ...drawnMarkers.map((marker, index) => ({ key: index, text: `p${marker.p} ${formatValue(marker.value)}`, x: xScale(Math.max(lo, Math.min(hi, marker.value))) })),
+    ...(sloX === null ? [] : [{ key: -1, text: sloText, x: sloX }]),
+  ].map((entry) => ({ ...entry, flip: false })).sort((a, b) => b.x - a.x);
+  // From the right-hand edge inwards: a label opens to the left when it would run off the plot, or into a
+  // line whose own label opens to the left. It never does so where it would leave the chart on that side.
+  labels.forEach((entry, index) => {
+    const room = Math.max(72, entry.text.length * 8);
+    const next = labels[index - 1];
+    const roomLeft = entry.x + MARGIN.left >= room;
+    entry.flip = roomLeft && (entry.x > innerWidth - room || Boolean(next?.flip && next.x - entry.x < room));
+  });
+  // A line starts at its label's row. Labels that open to the left take the top rows, from the edge
+  // inwards, and the rest go lowest value first: so no line runs through another's label.
+  labels.sort((a, b) => (a.flip === b.flip ? (a.flip ? b.x - a.x : a.x - b.x) : a.flip ? -1 : 1));
+  const flips = (key: number) => labels.some((entry) => entry.key === key && entry.flip);
+  const labelTop = (key: number) => 4 + labels.findIndex((entry) => entry.key === key) * rowStep;
   const label = title ?? 'Latency distribution';
 
   return (
@@ -332,10 +366,10 @@ export const LatencyHistogram = forwardRef<HTMLDivElement, LatencyHistogramProps
             </g>
           ) : null}
           <g aria-hidden="true" transform={`translate(${MARGIN.left},0)`}>
-            {(markerStyle === 'none' ? [] : markers).map((marker, index) => {
+            {drawnMarkers.map((marker, index) => {
               const x = xScale(Math.max(lo, Math.min(hi, marker.value)));
-              const flip = x > innerWidth - 72;
-              const top = 4 + index * layout.line;
+              const flip = flips(index);
+              const top = labelTop(index);
               return (
                 <g key={marker.p} data-part="percentile" data-percentile={marker.p}>
                   <line x1={x} x2={x} y1={top} y2={markerStyle === 'labels' ? MARGIN.top : MARGIN.top + innerHeight} className="stroke-content-primary" strokeWidth={1} />
@@ -347,9 +381,9 @@ export const LatencyHistogram = forwardRef<HTMLDivElement, LatencyHistogramProps
             })}
             {slo && sloX !== null ? (
               <g data-part="slo">
-                <line x1={sloX} x2={sloX} y1={MARGIN.top} y2={MARGIN.top + innerHeight} className="stroke-intent-danger" strokeWidth={1.5} strokeDasharray="4 3" />
-                <text x={sloX > innerWidth - 72 ? sloX - 4 : sloX + 4} y={MARGIN.top + innerHeight - 4} textAnchor={sloX > innerWidth - 72 ? 'end' : 'start'} className="fill-intent-danger">
-                  {slo.label ?? `SLO ${formatValue(slo.value)}`}
+                <line x1={sloX} x2={sloX} y1={labelTop(-1)} y2={MARGIN.top + innerHeight} className="stroke-intent-danger" strokeWidth={1.5} strokeDasharray="4 3" />
+                <text x={flips(-1) ? sloX - 4 : sloX + 4} y={labelTop(-1)} dominantBaseline="hanging" textAnchor={flips(-1) ? 'end' : 'start'} className="fill-intent-danger">
+                  {sloText}
                 </text>
               </g>
             ) : null}
