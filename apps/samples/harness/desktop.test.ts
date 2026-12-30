@@ -4,10 +4,11 @@ import { createElement } from 'react';
 import type { PointerEvent } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { useDrag } from '../src/apps/desktop/useDrag.ts';
-import { frontWindow, keepReachable, openAll, readOpen, reduceWindows, snapAt, spreadOut, writeOpen } from '../src/apps/desktop/windows.ts';
+import { byHand, commandsOf } from '../src/apps/desktop/commands.ts';
+import { frontWindow, keepReachable, openAll, readOpen, snapAt, spreadOut, writeOpen } from '../src/apps/desktop/windows.ts';
 import { KEYS } from '../src/apps/desktop/keys.ts';
-import { asPlaced, layout, neighbour, readWorkspaces, reduceDesktop, startWith, tilesOf, windowsHere, writeWorkspaces } from '../src/apps/desktop/workspaces.ts';
-import type { DesktopAction } from '../src/apps/desktop/workspaces.ts';
+import { isTiled, neighbour, readWorkspaces, reduceDesktop, startWith, tilesOf, windowsHere, windowsIn, writeWorkspaces } from '../src/apps/desktop/workspaces.ts';
+import type { Desktop, DesktopAction } from '../src/apps/desktop/workspaces.ts';
 import { NOWHERE, lastIn, leave, name, recent, refuse, step, visit } from '../src/apps/desktop/trail.ts';
 import { keep, raise } from '../src/apps/desktop/copies.ts';
 import { reduceTray, waiting } from '../src/apps/desktop/tray.ts';
@@ -19,43 +20,66 @@ import { reduceNotifications } from '../src/apps/desktop/notifications.ts';
 const area = { width: 1200, height: 800 };
 const three = openAll(['a', 'b', 'c']);
 
-test('opening a window that is open raises it, minimised or not', () => {
-  const away = reduceWindows(three, { type: 'minimise', id: 'a' });
-  assert.equal(frontWindow(away)?.id, 'c');
-  const again = reduceWindows(away, { type: 'open', id: 'a' });
-  assert.equal(again.length, 3);
-  assert.equal(frontWindow(again)?.id, 'a');
-});
+const after = (...actions: DesktopAction[]) => actions.reduce(reduceDesktop, startWith(three));
+const idsIn = (desktop: Desktop) => desktop.splits.map((_, i) => windowsIn(desktop, i).map((w) => w.id));
 
-test('raising a window leaves its place in the list, which an iframe would load again for', () => {
-  const raised = reduceWindows(three, { type: 'raise', id: 'a' });
-  assert.deepEqual(raised.map((w) => w.id), ['a', 'b', 'c']);
-  assert.equal(frontWindow(raised)?.id, 'a');
+test('opening a window that is open raises it, minimised or not', () => {
+  const away = after({ type: 'minimise', id: 'a' });
+  assert.equal(frontWindow(away.windows)?.id, 'c');
+  const again = reduceDesktop(away, { type: 'open', id: 'a' });
+  assert.equal(again.windows.length, 3);
+  assert.equal(frontWindow(again.windows)?.id, 'a');
 });
 
 test('no window is in front when every one is minimised', () => {
-  assert.equal(frontWindow(reduceDesktop(startWith(three), { type: 'show-desktop' }).windows), undefined);
+  assert.equal(frontWindow(after({ type: 'show-desktop' }).windows), undefined);
+});
+
+test('a window opens where a closed one was, and not over another', () => {
+  const { windows } = after({ type: 'close', id: 'a' }, { type: 'open', id: 'd' });
+  assert.deepEqual(windows.map((w) => [w.id, w.rect.x]), [['b', 184], ['c', 232], ['d', 136]]);
 });
 
 test('a snapped window goes back to its own size, and placing one lets it go', () => {
   const { rect } = three[0]!;
-  const snapped = reduceWindows(three, { type: 'snap', id: 'a', snap: 'left' });
-  assert.deepEqual(reduceWindows(snapped, { type: 'snap', id: 'a', snap: null })[0]!.rect, rect);
-  assert.equal(reduceWindows(snapped, { type: 'place', id: 'a', rect })[0]!.snap, null);
+  const snapped = after({ type: 'snap', id: 'a', snap: 'left' });
+  assert.deepEqual(reduceDesktop(snapped, { type: 'snap', id: 'a', snap: null }).windows[0]!.rect, rect);
+  assert.equal(reduceDesktop(snapped, { type: 'place', id: 'a', rect }).windows[0]!.snap, null);
 });
 
-const after = (...actions: DesktopAction[]) => actions.reduce(reduceDesktop, startWith(three));
-const apart = (rects: readonly { x: number; y: number; width: number; height: number }[]) => rects.every((r, i) => rects.slice(i + 1).every(
-  (o) => r.x + r.width <= o.x + 1e-9 || o.x + o.width <= r.x + 1e-9 || r.y + r.height <= o.y + 1e-9 || o.y + o.height <= r.y + 1e-9,
-));
+test('each key does what the list of keys says it does', () => {
+  const does = (desktop: Desktop) => Object.fromEntries(Object.entries(commandsOf(desktop)).map(([key, command]) => [key, command(area)]));
+  const always = {
+    desktop: { type: 'show-desktop' },
+    full: { type: 'snap', id: 'c', snap: 'full' },
+    minimise: { type: 'minimise', id: 'c' },
+    close: { type: 'close', id: 'c' },
+    ...Object.fromEntries([1, 2, 3, 4].map((n) => [`go-${n}`, { type: 'go', to: n - 1 }])),
+    ...Object.fromEntries([2, 3, 4].map((n) => [`send-${n}`, { type: 'send', id: 'c', to: n - 1 }])),
+  };
+  // Each a step down and across from the last, and c is in front.
+  assert.deepEqual(does(startWith(three)), {
+    ...always,
+    tile: { type: 'tile' },
+    left: { type: 'raise', id: 'b' }, right: null, up: { type: 'raise', id: 'b' }, down: null,
+    'move-left': { type: 'snap', id: 'c', snap: 'left' }, 'move-right': { type: 'snap', id: 'c', snap: 'right' },
+    'move-up': { type: 'snap', id: 'c', snap: 'full' }, 'move-down': { type: 'snap', id: 'c', snap: null },
+  });
+  // a on the left, b over c on the right.
+  assert.deepEqual(does(after({ type: 'tile' })), {
+    ...always,
+    tile: { type: 'float' }, wider: { type: 'split', by: 0.05 }, narrower: { type: 'split', by: -0.05 },
+    left: { type: 'raise', id: 'a' }, right: null, up: { type: 'raise', id: 'b' }, down: null,
+    'move-left': { type: 'swap', id: 'c', with: 'a' }, 'move-right': null, 'move-up': { type: 'swap', id: 'c', with: 'b' }, 'move-down': null,
+  });
+  assert.deepEqual(does(after({ type: 'snap', id: 'c', snap: 'full' })).full, { type: 'snap', id: 'c', snap: null });
+  assert.deepEqual(Object.keys(does(startWith([]))), ['go-1', 'go-2', 'go-3', 'go-4'], 'with no windows there is only somewhere else to go');
+});
 
-test('tiles fill the desktop and do not overlap, however many there are', () => {
-  for (let count = 1; count <= 10; count += 1) {
-    const tiles = layout(count, 0.6);
-    assert.equal(tiles.length, count);
-    assert.ok(Math.abs(tiles.reduce((sum, t) => sum + t.width * t.height, 0) - 1) < 1e-9, `${count} fill it`);
-    assert.ok(apart(tiles), `${count} overlap`);
-  }
+test('a window that was minimised among tiles can be put to a half', () => {
+  const tiled = after({ type: 'tile' }, { type: 'minimise', id: 'a' });
+  const half = byHand(tiled, { type: 'snap', id: 'a', snap: 'left' }, area).reduce(reduceDesktop, tiled);
+  assert.deepEqual([isTiled(half), half.windows[0]!.snap], [false, 'left']);
 });
 
 test('a minimised window has no tile, and the others share its place', () => {
@@ -64,14 +88,8 @@ test('a minimised window has no tile, and the others share its place', () => {
   assert.deepEqual([...tilesOf(reduceDesktop(tiled, { type: 'open', id: 'b' })).keys()], ['a', 'b', 'c']);
 });
 
-test('windows let go of their tiles go back to their own places, or stay where the tiles were', () => {
-  const tiled = after({ type: 'tile' });
-  assert.deepEqual(reduceDesktop(tiled, { type: 'float' }), startWith(three));
-  const loose = reduceDesktop(tiled, { type: 'float', area });
-  assert.equal(tilesOf(loose).size, 0);
-  assert.deepEqual(asPlaced(loose, area), asPlaced(tiled, area));
-  const rects = loose.windows.map((w) => w.rect);
-  assert.ok(apart(rects) && rects.every((r) => r.x >= 0 && r.y >= 0 && r.x + r.width <= area.width && r.y + r.height <= area.height));
+test('windows let go of their tiles go back to their own places', () => {
+  assert.deepEqual(after({ type: 'tile' }, { type: 'float' }), startWith(three));
 });
 
 test('a window goes to another workspace with whoever sends it, and opening it again goes back there', () => {
@@ -82,9 +100,8 @@ test('a window goes to another workspace with whoever sends it, and opening it a
   const back = reduceDesktop(sent, { type: 'go', to: 0 });
   assert.deepEqual(windowsHere(back).map((w) => w.id), ['b', 'c']);
   assert.equal(reduceDesktop(back, { type: 'open', id: 'a' }).at, 2);
-  assert.deepEqual(reduceDesktop(back, { type: 'open', id: 'd' }).workspaces.map((one) => one.ids), [['b', 'c', 'd'], [], ['a'], []]);
+  assert.deepEqual(idsIn(reduceDesktop(back, { type: 'open', id: 'd' })), [['b', 'c', 'd'], [], ['a'], []]);
   assert.deepEqual(reduceDesktop(back, { type: 'show-desktop' }).windows.map((w) => w.minimised), [false, true, true]);
-  assert.deepEqual(reduceDesktop(sent, { type: 'close', id: 'a' }).workspaces[2]!.ids, []);
   assert.equal(reduceDesktop(back, { type: 'go', to: 9 }), back);
 });
 
@@ -102,26 +119,19 @@ test('the arrows go to the window that way and stop at the edge, among tiles and
 
 test('tiles change places, and the first keeps enough width to be of use', () => {
   const swapped = after({ type: 'tile' }, { type: 'swap', id: 'c', with: 'a' });
-  assert.deepEqual(swapped.workspaces[0]!.ids, ['c', 'b', 'a']);
-  assert.equal(after({ type: 'tile' }, { type: 'split', by: 5 }).workspaces[0]!.split, 0.8);
-  assert.equal(after({ type: 'tile' }, { type: 'split', by: -5 }).workspaces[0]!.split, 0.2);
-  assert.equal(after({ type: 'split', by: 0.1 }).workspaces[0]!.split, null);
+  assert.deepEqual(idsIn(swapped)[0], ['c', 'b', 'a']);
+  assert.equal(after({ type: 'tile' }, { type: 'split', by: 5 }).splits[0], 0.8);
+  assert.equal(after({ type: 'tile' }, { type: 'split', by: -5 }).splits[0], 0.2);
+  assert.equal(after({ type: 'split', by: 0.1 }).splits[0], null);
 });
 
-test('a link brings back the workspaces, and one that makes no sense loses no window', () => {
+test('a link names the workspaces when there is something to say', () => {
   assert.equal(writeWorkspaces(startWith(three)), null, 'a desktop with one workspace has nothing to say');
   const desktop = after({ type: 'tile' }, { type: 'split', by: 0.1 }, { type: 'swap', id: 'a', with: 'c' }, { type: 'send', id: 'b', to: 1 });
-  const link = writeWorkspaces(desktop)!;
-  assert.equal(link, '2.60_c_a.0_b.0.0');
-  assert.equal(new URLSearchParams({ w: link }).toString(), `w=${link}`, 'nothing in it is escaped');
-  const back = readWorkspaces(link, desktop.windows);
-  assert.deepEqual([back.at, back.workspaces], [desktop.at, desktop.workspaces]);
-  for (const junk of ['', '9', 'x.y.z', '1.50_nope_nope', '2.0_a_a.0_a', '1.99_a.1_b.-5_c', '1.0.0.0.0.0_a.0_b']) {
-    const { workspaces, at } = readWorkspaces(junk, three);
-    assert.equal(workspaces.length, 4, junk);
-    assert.ok(workspaces[at], junk);
-    assert.deepEqual(workspaces.flatMap((one) => one.ids).sort(), ['a', 'b', 'c'], junk);
-  }
+  assert.equal(writeWorkspaces(desktop), '2.60_c_a.0_b.0.0');
+  assert.deepEqual(idsIn(readWorkspaces('2.60_c_a.0_b.0.0', three)), [['c', 'a'], ['b'], [], []]);
+  assert.deepEqual(idsIn(readWorkspaces('1.0.0_b', three)), [['a', 'c'], ['b'], [], []], 'one it does not place is in the first');
+  assert.equal(writeWorkspaces(after({ type: 'raise', id: 'a' })), '1.0_a_b_c.0.0.0', 'a tile keeps its turn, whichever window is in front');
 });
 
 test('no key of the desktop is given twice, or is one that a browser or a system keeps', () => {
@@ -154,12 +164,13 @@ test('a link opens its windows from back to front, and skips what it does not kn
 });
 
 test('a link brings back what was open, where it was and how it was shown', () => {
-  let windows = reduceWindows(three, { type: 'place', id: 'a', rect: { x: -40, y: 12.4, width: 500.6, height: 300 } });
-  windows = reduceWindows(windows, { type: 'snap', id: 'b', snap: 'left' });
-  windows = reduceWindows(windows, { type: 'minimise', id: 'b' });
-  windows = reduceWindows(windows, { type: 'raise', id: 'a' });
+  const { windows } = after(
+    { type: 'place', id: 'a', rect: { x: -40, y: 12.4, width: 500.6, height: 300 } },
+    { type: 'snap', id: 'b', snap: 'left' },
+    { type: 'minimise', id: 'b' },
+    { type: 'raise', id: 'a' },
+  );
   const link = writeOpen(windows);
-  assert.equal(new URLSearchParams({ open: link }).toString(), `open=${link}`, 'nothing in it is escaped');
   const back = readOpen(link, ['a', 'b', 'c'])!;
   assert.equal(writeOpen(back), link);
   assert.equal(frontWindow(back)?.id, 'a');
@@ -184,23 +195,6 @@ test('a link to many tiles keeps them as small as they were', () => {
     x: Math.round(w.rect.x), y: Math.round(w.rect.y), width: Math.round(w.rect.width), height: Math.round(w.rect.height),
   })));
   assert.ok(back[0]!.rect.width < 360 && back[0]!.rect.height < 240);
-});
-
-test('in the overview every window is inside the desktop, in its own shape, and none covers another', () => {
-  for (const at of [area, { width: 390, height: 780 }, { width: 1200, height: 130 }]) {
-    for (let count = 1; count <= 9; count += 1) {
-      const windows = reduceWindows(openAll([...'abcdefghi'].slice(0, count)), { type: 'minimise', id: 'a' });
-      const frames = spreadOut(windows, at).map((one) => one.frame);
-      assert.equal(frames.length, count);
-      frames.forEach((f, i) => {
-        assert.ok(f.width > 0 && f.x >= 0 && f.y >= 0 && f.x + f.width <= at.width && f.y + f.height + 32 <= at.height, `${count} at ${at.width}`);
-        assert.ok(Math.abs(f.width / f.height - 840 / 560) < 0.001);
-        for (const g of frames.slice(i + 1)) {
-          assert.ok(f.x + f.width <= g.x || g.x + g.width <= f.x || f.y + f.height <= g.y || g.y + g.height <= f.y, `${count} overlap`);
-        }
-      });
-    }
-  }
 });
 
 test('in the overview of a desktop with no room for it, windows are small and not upside down', () => {

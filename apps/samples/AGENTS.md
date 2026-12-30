@@ -34,6 +34,7 @@ pnpm judge experiments/<id>.json   # blind session at http://localhost:8130
 pnpm report experiments/<id>.json  # win rates, position bias, ranking
 pnpm compendium                    # A4 summary + detail compendia + summary.json (compendium/; --edition summary|detail|both)
 pnpm test                          # harness unit tests (node --test)
+FC_NUM_RUNS=20000 node --test harness/desktop.property.test.ts   # the desktop's rules, over more made-up cases
 pnpm cards                         # every design-choice card as PNGs in temp/cards/ (needs pnpm start running)
 pnpm storybook                 # the samples as stories, http://localhost:8139
 pnpm build-storybook && pnpm check:stories   # every sample has a story, and each draws on both levels
