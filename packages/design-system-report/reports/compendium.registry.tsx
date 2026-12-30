@@ -459,7 +459,7 @@ export const PLATES: readonly PlateSpec[] = [
   // The observability set (#407). Each plate is the component's static baseline story.
   { component: 'TimeRangePicker', group: 'Data display', height: 25, layout: 'side', states: fromStories(TimeRangePickerStories, ['LastHour']) },
   { component: 'TimeSeriesChart', group: 'Data display', height: 66, layout: 'side', states: fromStories(TimeSeriesChartStories, ['Latency']) },
-  { component: 'LatencyHistogram', group: 'Data display', height: 59, layout: 'side', states: fromStories(LatencyHistogramStories, ['Checkout']) },
+  { component: 'LatencyHistogram', group: 'Data display', height: 61, layout: 'side', states: fromStories(LatencyHistogramStories, ['Checkout']) },
   { component: 'LatencyHeatmap', group: 'Data display', height: 67, layout: 'side', states: fromStories(LatencyHeatmapStories, ['Bimodal']) },
   { component: 'TraceWaterfall', group: 'Data display', height: 118, layout: 'stack', states: fromStories(TraceWaterfallStories, ['Checkout']) },
   { component: 'TraceViewer', rungs: ['sketch'], group: 'Data display', height: 150, layout: 'stack', states: fromStories(TraceViewerStories, ['Checkout']) },
