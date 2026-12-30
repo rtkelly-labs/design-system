@@ -1,0 +1,19 @@
+{
+  "pr": "715",
+  "head": "7f61ec93a649fb3c8e18959e8fb12c86d7a3af9c",
+  "base": "65bd75cf691631cfd5d57f89541b0e0e7f9fd4c2",
+  "baseRef": "claude/fervent-meitner-kelrex-9-tree-view",
+  "status": "rendered",
+  "total": 360,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "commandpalette-default-mobile",
+    "commandpalette-default",
+    "commandpalette-empty",
+    "commandpalette-from-a-button",
+    "commandpalette-loading"
+  ],
+  "unavailable": [],
+  "failures": []
+}
