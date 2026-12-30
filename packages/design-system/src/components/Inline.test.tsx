@@ -1,7 +1,9 @@
 import { render } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
-import { Inline } from './Inline';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { ReactElement } from 'react';
 import { Button } from './Button';
+import type { FieldAction } from './FieldAction';
+import { Inline } from './Inline';
 import { CONTROL_SIZE_ATTRIBUTE } from '../theme/media';
 
 const classes = (el: Element | null) => (el?.getAttribute('class') ?? '').split(/\s+/);
@@ -71,5 +73,54 @@ describe('Inline', () => {
     expect(row?.getAttribute('aria-label')).toBe('Tags');
     expect(classes(row)).toContain('mt-2');
     expect(row?.hasAttribute('data-weight')).toBe(false);
+  });
+});
+
+describe('a button in a field row', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
+
+  /** The warning is given once, so each case takes the modules afresh. */
+  async function warnings(row: (parts: { Row: typeof Inline; Go: typeof Button; Action: typeof FieldAction }) => ReactElement) {
+    vi.resetModules();
+    const parts = {
+      Row: (await import('./Inline')).Inline,
+      Go: (await import('./Button')).Button,
+      Action: (await import('./FieldAction')).FieldAction,
+    };
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    render(row(parts));
+    return warn.mock.calls.map(([message]) => String(message));
+  }
+
+  it('is warned about once when it has no FieldAction, inside another component too', async () => {
+    const said = await warnings(({ Row, Go }) => {
+      const Wrapped = () => <Go>Add</Go>;
+      return (
+        <>
+          <Row align="field"><Wrapped /></Row>
+          <Row align="field"><Go>Add</Go></Row>
+        </>
+      );
+    });
+    expect(said).toHaveLength(1);
+    expect(said[0]).toContain('FieldAction');
+  });
+
+  it('is silent in a FieldAction, and in any other row', async () => {
+    const said = await warnings(({ Row, Go, Action }) => (
+      <>
+        <Row align="field"><Action><Go>Add</Go></Action></Row>
+        <Row><Go>Add</Go></Row>
+      </>
+    ));
+    expect(said).toEqual([]);
+  });
+
+  it('is silent in production', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    expect(await warnings(({ Row, Go }) => <Row align="field"><Go>Add</Go></Row>)).toEqual([]);
   });
 });

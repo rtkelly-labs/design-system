@@ -1,5 +1,6 @@
 import tseslint from 'typescript-eslint';
 import tailwindcss from 'eslint-plugin-tailwindcss';
+import storybook from 'eslint-plugin-storybook';
 import reactHooks from 'eslint-plugin-react-hooks';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import noEffect from 'eslint-plugin-react-you-might-not-need-an-effect';
@@ -55,6 +56,9 @@ import { noColourLiterals } from './scripts/eslint-token-rule.mjs';
 const designSystem = { rules: { 'no-colour-literals': noColourLiterals, 'stable-subscribe': stableSubscribe } };
 
 export default tseslint.config(
+  // First, so that the rules below win: it switches `rules-of-hooks` off in
+  // stories, and this repo budgets those instead.
+  storybook.configs['flat/recommended'],
   {
     // Build output, reports and coverage are not source.
     ignores: [

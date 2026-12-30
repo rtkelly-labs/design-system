@@ -38,11 +38,24 @@ export const LastPage: Story = {
  * Twenty pages, on page 7: first, last, the current page with a neighbour
  * either side, and an ellipsis for each run in between. Seven slots wherever the
  * current page is, so the strip does not change width as a reader clicks along
- * it. Below the `md` breakpoint the list gives way to the `7 / 20` status
+ * it. In a container under 38rem the list gives way to the `7 / 20` status
  * instead of wrapping onto a second line.
  */
 export const ManyPages: Story = {
   args: { totalPages: 20, currentPage: 7 },
+};
+
+/**
+ * The same twenty pages in a 360px pane on a wide window. The strip measures the pane, not the
+ * window, so it shows the `7 / 20` status here too.
+ */
+export const InANarrowPane: Story = {
+  args: { totalPages: 20, currentPage: 7 },
+  render: (args) => (
+    <div className="w-[360px] border border-edge-default p-4">
+      <Pagination {...args} />
+    </div>
+  ),
 };
 
 /**

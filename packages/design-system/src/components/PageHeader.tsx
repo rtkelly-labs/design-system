@@ -13,7 +13,7 @@ export interface PageHeaderProps {
   title: string;
   /** Mono strapline under the title. */
   subtitle?: ReactNode;
-  /** Optional leading glyph — a lucide icon or SVG component. */
+  /** Optional leading icon. */
   icon?: ElementType<{ className?: string }>;
   /** Themes the icon. */
   accent?: AccentToken;
@@ -64,14 +64,14 @@ export function PageHeader({
           {Icon && <Icon className={cn('h-10 w-10', accentText)} />}
           <h1
             data-shape="title"
-            className={cn('font-display text-4xl font-bold uppercase text-content-primary md:text-6xl', shapeClass('title'))}
+            className={cn('min-w-0 wrap-break-word type-title text-content-primary', shapeClass('title'))}
           >
             {title}
           </h1>
         </Inline>
       </Toolbar>
       {subtitle && (
-        <p data-shape="phrase" className={cn('mt-4 font-sans text-lg text-content-muted', shapeClass('phrase'))}>
+        <p data-shape="phrase" className={cn('mt-4 type-body text-content-muted', shapeClass('phrase'))}>
           {subtitle}
         </p>
       )}

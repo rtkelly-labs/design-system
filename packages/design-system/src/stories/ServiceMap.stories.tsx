@@ -108,7 +108,7 @@ export const Selected: Story = {
 /** Fourteen services, a cycle, and five layers. */
 export const Wide: Story = {
   args: { graph: wideGraph, title: 'Production service map' },
-  parameters: { docs: { description: { story: 'A hand-written graph of fourteen services. `search ↔ catalog` is a cycle; the edge that closes it loops underneath, dashed. Labels show where they fit and on hover or focus otherwise.' } } },
+  parameters: { docs: { description: { story: 'A hand-written graph of fourteen services. `search ↔ catalog` is a cycle; the edge that closes it loops underneath. Labels show where they fit and on hover or focus otherwise.' } } },
 };
 
 /** Labels on every edge, whether or not they fit. */

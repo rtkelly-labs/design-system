@@ -3,7 +3,7 @@
 import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
-import { X } from 'lucide-react';
+import { CloseIcon } from '../icons';
 import { cn } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
 import { dialogSurface } from './dialogSurface';
@@ -161,6 +161,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
             // `.current` at focus time is the same intent without the race.
             initialFocus={() => popup.current}
             data-slot="drawer"
+            data-framed=""
             // The placement is on the element as well as in the classes.
             // Classes are a rendering detail that a caller's `className` may
             // legitimately override; this is what the drawer *is*, and it is
@@ -188,7 +189,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
                 className={slots.close()}
                 aria-label="Close drawer"
               >
-                <X className="size-5" aria-hidden="true" />
+                <CloseIcon size="md" />
               </Dialog.Close>
             </div>
 

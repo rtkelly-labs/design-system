@@ -3,7 +3,7 @@
 import { forwardRef, useMemo } from 'react';
 import type { AnchorHTMLAttributes, HTMLAttributes, MouseEvent, ReactNode, Ref } from 'react';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDownIcon } from '../icons';
 import { cn, recipe } from '../lib/recipe';
 import { SiteLink } from './LinkProvider';
 import { Menu } from './Menu';
@@ -46,26 +46,26 @@ export interface SiteNavProps
 // are touch targets.
 const siteNav = recipe({
   slots: {
-    root: 'font-sans',
+    root: '',
     list: 'm-0 flex list-none p-0',
-    link: 'border-transparent font-bold text-content-secondary no-underline '
+    link: 'border-transparent type-label text-control-sm text-content-secondary no-underline '
       + 'hover:text-accent-primary aria-[current=page]:border-accent-primary '
       + 'aria-[current=page]:text-accent-primary',
     trigger: 'inline-flex cursor-pointer items-center gap-1 border-transparent bg-transparent '
-      + 'font-sans font-bold text-content-secondary hover:text-accent-primary '
+      + 'type-label text-control-sm text-content-secondary hover:text-accent-primary '
       + 'data-[popup-open]:text-accent-primary',
   },
   variants: {
     orientation: {
       horizontal: {
         list: 'flex-wrap items-center gap-x-6 gap-y-2',
-        link: 'inline-block border-b-2 py-1 text-sm tracking-wide',
-        trigger: 'border-b-2 py-1 text-sm tracking-wide',
+        link: 'inline-block border-b-2 py-1',
+        trigger: 'border-b-2 py-1',
       },
       vertical: {
         list: 'flex-col gap-1',
-        link: 'block min-h-11 border-l-4 px-3 py-3 text-sm aria-[current=page]:bg-surface-base',
-        trigger: 'min-h-11 w-full border-l-4 px-3 py-3 text-left text-sm',
+        link: 'block min-h-11 border-l-4 px-3 py-3 aria-[current=page]:bg-surface-base',
+        trigger: 'min-h-11 w-full border-l-4 px-3 py-3 text-left',
       },
     },
   },
@@ -194,7 +194,7 @@ export const SiteNavItem = forwardRef<HTMLAnchorElement | HTMLButtonElement, Sit
                 className={styles.trigger({ class: className })}
               >
                 {label}
-                <ChevronDown size={14} strokeWidth={3} aria-hidden="true" />
+                <ChevronDownIcon size="sm" />
               </button>
             }
           >
@@ -267,7 +267,7 @@ const MenuLink = forwardRef<HTMLAnchorElement, MenuLinkProps>(function MenuLink(
       data-slot="site-nav-menu-link"
       className={cn(
         parts.item(),
-        'no-underline aria-[current=page]:font-bold aria-[current=page]:underline',
+        'no-underline aria-[current=page]:type-strong aria-[current=page]:underline',
         className,
       )}
       render={(renderProps) => <SiteLink {...renderProps} href={href} current={current} />}

@@ -2,7 +2,8 @@ Ninety headings, buttons and labels were in capitals, and none of them was loude
 each had to say why.
 
 <TLDR>
-  Capitals are a **statement** or a **stamp**. Everything else is in sentence case, and a test asks which one you meant.
+  Capitals are **signposts**: a page's title, a status, and a group label on a page you work in. Everything else is as it was
+  typed, and a test asks which of the three you meant.
 </TLDR>
 
 ## Nothing was louder
@@ -13,17 +14,19 @@ on every field. Each had been added on its own, for a good reason, and together 
 > Capitals are volume. When everything on a page is at the same volume, the reader has to find the first thing to read for
 > themselves.
 
-## Two jobs worth keeping
+## Three jobs worth keeping
 
-Two kinds of use survived the question.
+Three kinds of use survived the question.
 
-- **A statement** is the one title of a page, set large.
-- **A stamp** is a short word that is recognised and not read, such as a status or the heading of a column.
+- **The title** of a page, once.
+- **A status**: one or two words from a fixed list, drawn small as a mark.
+- **A group label** on a page you work in, such as settings. On a page you read, it is as typed.
 
 | Text | Was | Is now | Why |
 | --- | --- | --- | --- |
-| Page title | Capitals | Capitals | Statement |
-| Tag | Capitals | Capitals | Stamp |
+| Page title | Capitals | Capitals | It is the title |
+| Status | Capitals | Capitals | It is recognised, not read |
+| Tag | Capitals | As typed | Somebody chose the name |
 | Button | Capitals | Sentence case | It is read before it is pressed |
 | Field label | Capitals | Sentence case | It is read to be answered |
 
@@ -35,26 +38,27 @@ Every use was put through the same question, in this order.
   <FlowDiagram
     label="Deciding on capitals"
     rows={[
-      { nodes: [{ label: 'The page title?' }, { label: 'Statement', tone: 'accent' }] },
-      { nodes: [{ label: 'A fixed word?' }, { label: 'Stamp', tone: 'accent' }] },
-      { nodes: [{ label: 'Read or chosen?' }, { label: 'Sentence case' }] },
+      { nodes: [{ label: 'The page title?' }, { label: 'Capitals', tone: 'accent' }] },
+      { nodes: [{ label: 'A status?' }, { label: 'Capitals', tone: 'accent' }] },
+      { nodes: [{ label: 'A group you work in?' }, { label: 'Capitals', tone: 'accent' }] },
+      { nodes: [{ label: 'Anything else?' }, { label: 'As typed' }] },
     ]}
   />
 </FigureFrame>
 
 ### Making the question stick
 
-A rule in a document is asked once. So a test lists every file that may use `uppercase`, how many times, and which of the
-two it is. The component says what it does, and the list says why.
+A rule in a document is asked once. So a test lists every file that may use capitals, and which of the three
+each use is. The component says what it does, and the list says why.
 
 <CodeTabs label="The two halves">
   <CodeTab label="The list">
 
     ```ts
-    // How many, which of the two, and what it is.
-    const ALLOWED: Record<string, [number, Use, string]> = {
-      'PageTitle.tsx': [1, 'statement', 'the page title'],
-      'Tag.tsx': [1, 'stamp', 'a tag'],
+    // One entry for each use.
+    const ALLOWED: Record<string, Use[]> = {
+      'PageTitle.tsx': ['title'],
+      'Badge.tsx': ['status'],
     };
     ```
 
@@ -62,8 +66,8 @@ two it is. The component says what it does, and the list says why.
   <CodeTab label="The component">
 
     ```tsx
-    export function Tag({ text }: { text: string }) {
-      return <span className="font-mono uppercase">{text}</span>;
+    export function Status({ text }: { text: string }) {
+      return <span className="type-status">{text}</span>;
     }
     ```
 
@@ -78,7 +82,7 @@ A new use fails until someone answers. Adding one to a button looks like this:
     ```
     $ pnpm vitest run caps
     # Button.tsx: 1 use, 0 allowed
-    # A statement, or a stamp?
+    # A title, a status or a group label?
     Tests  1 failed
     ```
 

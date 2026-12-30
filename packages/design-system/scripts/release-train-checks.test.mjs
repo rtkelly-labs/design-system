@@ -69,6 +69,7 @@ describe('selectGatingChecks', () => {
       check('parity', { conclusion: 'failure' }),
       check('evidence', { conclusion: 'failure' }),
       check('archive', { status: 'in_progress', conclusion: null }),
+      check('Capture Screenshot Walkthrough', { status: 'in_progress', conclusion: null }),
       check('ci'),
     ];
 
