@@ -1,0 +1,17 @@
+{
+  "pr": "753",
+  "head": "5e743794fe9c10c9be8d6d13d6cb77238d532413",
+  "base": "71a2c25dd45683c76bbb40db2dbef5a877fef701",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 362,
+  "baseStatus": "rendered",
+  "changed": [
+    "gauge-default",
+    "telemetrygauge-default",
+    "tickertape-default"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
