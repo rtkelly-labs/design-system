@@ -22,7 +22,8 @@ const ROLE_CLASS: Record<TypeRole, string> = {
   data: 'type-data',
   stat: 'type-stat',
   code: 'type-code',
-  stamp: 'type-stamp',
+  status: 'type-status',
+  group: 'type-group',
 };
 
 const SAMPLES: Record<TypeRole, string> = {
@@ -34,7 +35,8 @@ const SAMPLES: Record<TypeRole, string> = {
   data: '26 Dec, 912.50',
   stat: '1,284.07',
   code: 'po_7f3a',
-  stamp: 'Settled',
+  status: 'Settled',
+  group: 'Repository',
 };
 
 const ROLES = Object.keys(TYPE_ROLES) as TypeRole[];

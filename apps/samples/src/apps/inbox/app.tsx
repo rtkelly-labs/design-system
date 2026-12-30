@@ -22,6 +22,7 @@ import {
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
+  MoreIcon,
   Select,
   Skeleton,
   Table,
@@ -58,11 +59,11 @@ import {
  */
 
 const STATUS_ACCENT: Record<Status, AccentToken> = {
-  BACKLOG: 'quiet',
-  TODO: 'secondary',
-  IN_PROGRESS: 'warning',
-  REVIEW: 'info',
-  DONE: 'success',
+  Backlog: 'quiet',
+  'To do': 'secondary',
+  'In progress': 'warning',
+  Review: 'info',
+  Done: 'success',
 };
 
 const PRIORITY_CLASS: Record<Priority, string> = {
@@ -427,13 +428,13 @@ export default function InboxApp() {
                       onCheckedChange={(on) => setSelected(on ? new Set(rows.map((r) => r.id)) : new Set())}
                     />
                   </TableHead>
-                  <TableHead className="w-10 px-1">PRI</TableHead>
+                  <TableHead className="w-10 px-1">Pri</TableHead>
                   <TableHead className="hidden w-24 md:table-cell">ID</TableHead>
-                  <TableHead>TITLE</TableHead>
-                  <TableHead className="hidden w-32 md:table-cell">STATUS</TableHead>
-                  <TableHead className="hidden w-12 text-center md:table-cell">WHO</TableHead>
-                  <TableHead className="hidden w-12 text-right lg:table-cell">CMT</TableHead>
-                  <TableHead className="hidden w-28 text-right md:table-cell">UPDATED</TableHead>
+                  <TableHead>Title</TableHead>
+                  <TableHead className="hidden w-32 md:table-cell">Status</TableHead>
+                  <TableHead className="hidden w-12 text-center md:table-cell">Who</TableHead>
+                  <TableHead className="hidden w-12 text-right lg:table-cell">Notes</TableHead>
+                  <TableHead className="hidden w-28 text-right md:table-cell">Updated</TableHead>
                   <TableHead className="w-12 pr-4 md:hidden">
                     <span className="sr-only">Actions</span>
                   </TableHead>
@@ -484,7 +485,7 @@ export default function InboxApp() {
                           <div className="min-w-0 flex-1">
                             <span className="line-clamp-2 md:block md:truncate">{r.title}</span>
                             <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-normal text-content-muted md:hidden">
-                              <Badge accent={STATUS_ACCENT[r.status]} className="border">
+                              <Badge status accent={STATUS_ACCENT[r.status]} className="whitespace-nowrap border">
                                 {r.status}
                               </Badge>
                               <span className="whitespace-nowrap">{r.id}</span>
@@ -504,7 +505,7 @@ export default function InboxApp() {
                       </TableCell>
                       <TableCell className="hidden md:table-cell">
                         {/* 1px, as quiet frames are; `Badge` still draws 2px at the quiet weight. */}
-                        <Badge accent={STATUS_ACCENT[r.status]} className="border">
+                        <Badge status accent={STATUS_ACCENT[r.status]} className="whitespace-nowrap border">
                           {r.status}
                         </Badge>
                       </TableCell>
@@ -533,7 +534,7 @@ export default function InboxApp() {
                             </MenuItem>
                           ))}
                           <MenuSeparator />
-                          <MenuItem intent="danger" onClick={() => archive([r.id])}>ARCHIVE</MenuItem>
+                          <MenuItem intent="danger" onClick={() => archive([r.id])}>Archive</MenuItem>
                         </Menu>
                       </TableCell>
                     </TableRow>
@@ -605,7 +606,7 @@ function IssueDetail({
             {issue.title}
           </h3>
         </div>
-        <Menu trigger={<Button size="icon" aria-label={`Actions for ${issue.id}`}>...</Button>} align="end">
+        <Menu trigger={<Button size="icon" aria-label={`Actions for ${issue.id}`}><MoreIcon /></Button>} align="end">
           {STATUSES.map((s) => (
             <MenuItem key={s} onClick={() => onPatch({ status: s })}>
               Set {s}
@@ -616,7 +617,7 @@ function IssueDetail({
         </Menu>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Badge accent={STATUS_ACCENT[issue.status]}>{issue.status}</Badge>
+        <Badge status accent={STATUS_ACCENT[issue.status]}>{issue.status}</Badge>
         <Badge accent="quiet">{issue.priority}</Badge>
         {issue.labels.map((l) => (
           <Badge key={l} accent="quiet">{l}</Badge>

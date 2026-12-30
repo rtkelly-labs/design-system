@@ -2,12 +2,11 @@
  * Which asserted stories can a change reach? The logic behind
  * `select-stories.mjs`, kept free of I/O so it can be tested.
  *
- * The `visual` job re-screenshots and re-scans every asserted story on every
- * pull request. Replaying merged PRs against the story graph says most of that
- * work re-confirms stories nothing touched. This module answers the narrower
- * question per change, and **nothing acts on the answer yet**: CI runs it in
- * shadow mode, beside the full suites, so the answer can be checked against
- * what the suites actually found before anything is skipped on its word.
+ * Replaying merged PRs against the story graph says most of what the browser
+ * suites do on a change re-confirms stories nothing touched. This module answers
+ * which stories a change can reach, and **nothing acts on the answer**: CI ran it
+ * beside the full suites until most pull requests stopped running them. See
+ * `docs/ci.md`, "Per-story selection is a script, not a CI step".
  *
  * ## One graph, from the source
  *

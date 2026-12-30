@@ -22,14 +22,24 @@ describe('IndexedSection', () => {
     expect(title?.textContent).toBe('Summary');
   });
 
-  it('defaults to bg-surface-base standalone, and can be overridden via surface prop', () => {
-    const { container: standalone } = render(<IndexedSection index="1" title="Standalone" />);
-    expect(standalone.firstElementChild?.classList.contains('bg-surface-base')).toBe(true);
+  it('has a box of its own, which only a quiet section gives up inside another frame', () => {
+    const { container } = render(<IndexedSection index="1" title="Standalone" />);
+    const classes = [...container.firstElementChild!.classList];
+    expect(classes).toContain('bg-surface-base');
+    expect(classes).toContain('quiet:in-data-framed:border-0');
+    expect(classes).toContain('strong:in-data-framed:bg-surface-raised');
+  });
 
-    const { container: raised } = render(<IndexedSection index="2" title="Raised" surface="raised" />);
-    expect(raised.firstElementChild?.classList.contains('bg-surface-raised')).toBe(true);
+  it('has the title inside the box when quiet, and in a bar when strong', () => {
+    const { container } = render(<IndexedSection index="1" title="Standalone" />);
+    const header = [...container.querySelector('[data-slot="indexed-section-header"]')!.classList];
+    expect(header).toContain('quiet:pt-5');
+    expect(header).toContain('strong:border-b-2');
+    expect(header.filter((name) => /^border-[bt]/.test(name))).toEqual([]);
+  });
 
-    const { container: transparent } = render(<IndexedSection index="3" title="Transparent" surface="transparent" />);
-    expect(transparent.firstElementChild?.classList.contains('bg-transparent')).toBe(true);
+  it('declares its weight for what is inside it', () => {
+    const { container } = render(<IndexedSection index="1" title="Standalone" weight="strong" />);
+    expect(container.firstElementChild!.getAttribute('data-weight')).toBe('strong');
   });
 });

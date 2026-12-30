@@ -66,6 +66,25 @@ describe('StagedFiles', () => {
     }
   });
 
+  it('keeps focus on a file that is stopped and stays in the list', () => {
+    const onRemove = vi.fn();
+    function List() {
+      const [files, setFiles] = useState(FILES);
+      const stop = (id: string) => {
+        onRemove(id);
+        setFiles(files.map((file) => (file.id === id ? { ...file, state: 'ready' as const } : file)));
+      };
+      return <StagedFiles label="Files" files={files} onRemove={stop} />;
+    }
+    render(<List />);
+    const button = screen.getByRole('button', { name: 'Stop sending february.csv' });
+    act(() => button.focus());
+    fireEvent.click(button);
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Remove february.csv');
+    fireEvent.click(document.activeElement!);
+    expect(onRemove.mock.calls).toEqual([['2'], ['2']]);
+  });
+
   it('keeps focus on the file when it is sent again and the button goes', () => {
     function List() {
       const [files, setFiles] = useState(FILES);
