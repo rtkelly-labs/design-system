@@ -1,0 +1,17 @@
+{
+  "pr": "714",
+  "head": "65bd75cf691631cfd5d57f89541b0e0e7f9fd4c2",
+  "base": "7d4d60200836346f83ab2fdaf0b1032167d6a23b",
+  "baseRef": "claude/fervent-meitner-kelrex-8-date-picker",
+  "status": "rendered",
+  "total": 355,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "treeview-closed",
+    "treeview-default",
+    "treeview-with-details"
+  ],
+  "unavailable": [],
+  "failures": []
+}
