@@ -48,6 +48,8 @@ export const ALIASES = {
   Input: { kind: 'shared-frame', slot: 'field-control', reason: 'FieldFrame owns the wrapper; the control is shared by Input, TextArea and Select triggers.' },
   TextArea: { kind: 'shared-frame', slot: 'field-control', reason: 'As Input.' },
   Select: { kind: 'shared-frame', family: 'select', reason: 'FieldFrame owns the wrapper; the trigger, popup and items are select-*.' },
+  Combobox: { kind: 'shared-frame', family: 'combobox', reason: 'FieldFrame owns the wrapper; the control, popup and items are combobox and combobox-*.' },
+  DatePicker: { kind: 'shared-frame', family: 'date-picker', reason: 'FieldFrame owns the wrapper; the control, popup and days are date-picker and date-picker-*.' },
   MobileNav: { kind: 'no-dom-root', family: 'mobile-nav', reason: 'Renders a trigger Button and a Drawer; the trigger is mobile-nav-trigger.' },
   GitHubIcon: { kind: 'delegate', slot: 'social-icon', reason: 'Renders SocialIcon.' },
   LinkedInIcon: { kind: 'delegate', slot: 'social-icon', reason: 'Renders SocialIcon.' },

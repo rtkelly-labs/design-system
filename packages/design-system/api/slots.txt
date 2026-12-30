@@ -1,5 +1,11 @@
 a11y-menu	A11yMenu
 a11y-settings	A11ySettings
+accordion	Accordion
+accordion-item	AccordionItem
+accordion-item-body	AccordionItem
+accordion-item-heading	AccordionItem
+accordion-item-panel	AccordionItem
+accordion-item-trigger	AccordionItem
 activity-grid	ActivityGrid
 alert-list	AlertList
 alert-list-actions	AlertList
@@ -64,6 +70,10 @@ colophon-card-role	ColophonCard
 colophon-card-watermark	ColophonCard
 color-field	ColorField
 color-field-well	ColorField
+combobox	Combobox
+combobox-clear	Combobox
+combobox-input	Combobox
+combobox-trigger	Combobox
 commit-graph	CommitGraph
 commit-graph-commit	CommitGraph
 commit-graph-lines	CommitGraph
@@ -76,6 +86,9 @@ cta-section-body	CTASection
 datatable-paginated	(shared)
 datatable-select	(shared)
 datatable-select-all	(shared)
+date-picker	DatePicker
+date-picker-input	DatePicker
+date-picker-trigger	DatePicker
 decision	Decision
 decision-option	Decision
 delta-value	DeltaValue
@@ -262,6 +275,7 @@ pull-request-state	(shared)
 pull-request-status	(shared)
 radio	Radio
 radio-indicator	Radio
+range-slider	RangeSlider
 report-details	ReportDetails
 report-document	ReportDocument
 report-section	ReportSection
@@ -334,6 +348,12 @@ skeleton	Skeleton
 slide	Slide
 slide-deck	SlideDeck
 slide-footer	Slide
+slider	Slider
+slider-control	Slider
+slider-fill	Slider
+slider-thumb	Slider
+slider-track	Slider
+slider-value	Slider
 social-icon	SocialIcon
 sparkline	Sparkline
 spinner	Spinner
@@ -444,6 +464,13 @@ track-card-stats	TrackCard
 track-card-summary	TrackCard
 track-card-title	TrackCard
 tree-diagram	TreeDiagram
+tree-view	TreeView
+tree-view-detail	TreeView
+tree-view-guide	TreeView
+tree-view-icon	TreeView
+tree-view-item	TreeView
+tree-view-label	TreeView
+tree-view-toggle	TreeView
 type-specimen	TypeSpecimen
 uptime-strip	UptimeStrip
 verdict-band	VerdictBand
