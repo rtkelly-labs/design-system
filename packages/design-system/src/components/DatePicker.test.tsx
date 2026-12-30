@@ -186,6 +186,17 @@ describe('DateTimePicker', () => {
     expect(new FormData(screen.getByTestId<HTMLFormElement>('form')).get('live')).toBe('2026-03-18T14:30');
   });
 
+  it('allows all of a day given as a limit with no time', async () => {
+    const onValueChange = vi.fn();
+    render(<Live min="2026-03-10" max="2026-03-20" onValueChange={onValueChange} />);
+    expect([at().min, at().max]).toEqual(['2026-03-10T00:00', '2026-03-20T23:59']);
+    await open();
+    await click(day(/20 March 2026/));
+    fireEvent.change(time(), { target: { value: '23:30' } });
+    await click(day(/10 March 2026/));
+    expect(onValueChange.mock.calls).toEqual([['2026-03-20T09:00'], ['2026-03-20T23:30'], ['2026-03-10T23:30']]);
+  });
+
   it('keeps the time when another day is picked', async () => {
     render(<Live defaultValue="2026-03-18T17:45" />);
     await open();
