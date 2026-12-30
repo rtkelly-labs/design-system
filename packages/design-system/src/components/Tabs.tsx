@@ -10,6 +10,7 @@ import type {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { useControllableState } from '../hooks/useControllableState';
+import { focusFromKey } from '../lib/focusFromKey';
 import { cn, recipe } from '../lib/recipe';
 import { accentVar } from '../lib/theme';
 import type { AccentToken } from '../lib/theme';
@@ -497,7 +498,7 @@ function moveBetweenTabs(
   if (!target) return;
   const value = target.dataset.value;
   if (value !== undefined) select(value);
-  target.focus();
+  focusFromKey(target);
 }
 
 /**

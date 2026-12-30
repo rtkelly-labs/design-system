@@ -19,6 +19,7 @@ import type { ElementType, HTMLAttributes, KeyboardEvent, MouseEvent, ReactEleme
 import { createPortal } from 'react-dom';
 import { AppsIcon, ArrowLeftIcon, ArrowRightIcon, ChevronDownIcon, CloseIcon, IndexIcon, SlidersIcon } from '../icons';
 import { accentFillClass } from '../lib/accentClasses';
+import { focusFromKey } from '../lib/focusFromKey';
 import { cn, recipe } from '../lib/recipe';
 import { shapeClass } from '../lib/shape';
 import { A11Y_PANEL, A11ySettings, a11yChanged, describeA11y } from './A11ySettings';
@@ -1481,7 +1482,7 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
     const tabs = all('[data-slot="app-shell-part"]');
     const go = (to?: HTMLElement | null) => {
       event.preventDefault();
-      to?.focus();
+      focusFromKey(to);
     };
     if (from === field.current) {
       // In a section, straight to the page you are on. A narrow index may have only its parts to go to.

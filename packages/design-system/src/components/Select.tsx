@@ -5,6 +5,7 @@ import type { HTMLAttributes, KeyboardEvent, Ref } from 'react';
 import { CheckIcon, ChevronDownIcon } from '../icons';
 import { Field as BaseField } from '@base-ui/react/field';
 import { Select as BaseSelect } from '@base-ui/react/select';
+import { focusFromKey } from '../lib/focusFromKey';
 import { FieldFrame, accentStyle } from './fieldFrame';
 import { fieldControl } from './Input';
 import { GLYPH, TYPE, optionList } from './optionList';
@@ -110,7 +111,7 @@ function skipDisabledRows(event: KeyboardEvent<HTMLElement>) {
 
   event.preventDefault();
   event.stopPropagation();
-  target?.focus();
+  focusFromKey(target);
 }
 
 /**

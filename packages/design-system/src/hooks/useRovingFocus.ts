@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { FocusEvent } from 'react';
+import { focusFromKey } from '../lib/focusFromKey';
 
 /**
  * Roving tabindex over items known by id: one item is in the tab order, and
@@ -34,9 +35,9 @@ export function useRovingFocus<E extends HTMLElement | SVGElement>(resolve: (act
     nodes.current.get(tabStop)?.focus();
   });
 
-  /** Focus an item, which takes the tab stop with it. `undefined`, a step past an end, does nothing. */
+  /** Focus an item from a key press, which takes the tab stop with it. `undefined`, a step past an end, does nothing. */
   const moveTo = (id: string | undefined) => {
-    if (id !== undefined) nodes.current.get(id)?.focus();
+    if (id !== undefined) focusFromKey(nodes.current.get(id));
   };
 
   /**
