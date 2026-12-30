@@ -11,7 +11,20 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
-**`IndexShell` has a dock and a launcher, and is quieter.** `dock={['orders', 'proofs']}` puts the few pages people go between all day under the bottom edge, where they rise to the pointer or to Tab; it takes the corner control's place on a wide screen with a mouse. `menu="launcher"` draws the index as flat tiles, so give the entries an `icon`. An entry's `live` puts a figure or a few words on its tile and makes it bigger, and `highlight` says what the one coloured tile means: the most pressing thing (`urgent`, the default) or the page you are on (`current`). Without them the shell works as before, but looks calmer: hairlines and not heavy ones, entries in body text (16px, were 24px bold), no filled corner or footer bar, and a `ShellPage` title in the `title` role (36px, was 48px, or 24px under `data-type-set="dense"`). For the heavier lines set `data-weight="strong"` on it. An application that changes view without a router passes `onNavigate`, which is given the page's `id`.
+**`AppShell` is a new component under the old name.** It has no sidebar and no top bar: the menu is one press away and the page has the whole window. `AppSidebar`, `AppSidebarNav`, `AppTopbar`, `AppMain` and `AppNavItem` are gone. To move an application:
+
+| Was | Now |
+|---|---|
+| `<AppSidebarNav items>` | `groups` on `AppShell`: `[{ label, items }]`. Every page has an `href`; a `badge` is a `note`, with a `noteIntent` if it needs acting on |
+| `activeId`, `onNavigate` | the same names, on `AppShell` |
+| `<AppMain label>` | `<ShellPage title>`, which draws the `<h1>`, so drop the page's own |
+| `<AppTopbar actions>` | `actions` on `ShellPage` |
+| what was in the top bar | `context` on `ShellPage` if it must stay on screen, or else `facts` on `AppShell` |
+| the sidebar's `footer` | `settings` and `facts` on `AppShell` |
+| `sidebarOpen`, `defaultSidebarOpen`, `onSidebarOpenChange` | `open`, `defaultOpen`, `onOpenChange` |
+| smaller titles by default | `data-type-set="dense"` on `AppShell` |
+
+`menu="launcher"` draws the menu as tiles: an entry's `live` puts a figure or a few words on its tile, and `highlight` says what the one coloured tile means. `dock={['orders', 'proofs']}` keeps a few pages under the bottom edge, for a mouse on a wide screen.
 
 **A set for inspecting code is new.** Nothing to do. These are first versions, and nothing outside this repository has used them yet: tell us what does not fit.
 - `DependencyCircle`: what uses what, on a circle, with the things that use each other in the danger role.
@@ -37,9 +50,9 @@ in [`docs/adr/`](./docs/adr/).
 
 **Segmented `Tabs` scroll when they do not fit.** The strip scrolls, as the other three variants did, and no longer widens the page on a phone. Nothing to do.
 
-**`IndexShell` cannot be scrolled out of place.** Its footer waits below its edge, and a page that scrolled something into view, or a page in a frame that did, could move the whole shell up by the footer's height. It now clips. Nothing to do.
+**`AppShell` cannot be scrolled out of place.** Its footer waits below its edge, and a page that scrolled something into view, or a page in a frame that did, could move the whole shell up by the footer's height. It now clips. Nothing to do.
 
-**Readers have accessibility settings.** Colours (Red-green, Blue-yellow, No colour), contrast and motion. High contrast makes every surface pure white or black. Wrap the application in `<A11yProvider>` inside `ThemeProvider`, and add `getA11yInitScript()` to the script in the head. `IndexShell` and `DocsHeader` then show the settings; in a header of your own, place `<A11yMenu />`. Where a page has both, pass `accessibility={false}` to `IndexShell`. A state you show only by changing a surface needs a `high-contrast:` outline, unless it is a `hover:bg-surface-*` or `aria-*:bg-surface-*` utility, which gets one. `motion-reduce:` now follows the setting too. A script that reads `prefers-reduced-motion` itself does not. The standard code colours change with it, to violet, green, orange, blue and pink. See ADR 0018.
+**Readers have accessibility settings.** Colours (Red-green, Blue-yellow, No colour), contrast and motion. High contrast makes every surface pure white or black. Wrap the application in `<A11yProvider>` inside `ThemeProvider`, and add `getA11yInitScript()` to the script in the head. `AppShell` and `DocsHeader` then show the settings; in a header of your own, place `<A11yMenu />`. Where a page has both, pass `accessibility={false}` to `AppShell`. A state you show only by changing a surface needs a `high-contrast:` outline, unless it is a `hover:bg-surface-*` or `aria-*:bg-surface-*` utility, which gets one. `motion-reduce:` now follows the setting too. A script that reads `prefers-reduced-motion` itself does not. The standard code colours change with it, to violet, green, orange, blue and pink. See ADR 0018.
 
 **`ThemeProvider` stores a level only when the reader picks it.** It also stored the one it took from the OS or the page, so a site stopped following the OS after the first visit. Nothing to do. A level that is already stored still counts as a choice.
 
@@ -81,7 +94,7 @@ in [`docs/adr/`](./docs/adr/).
 **`Steps` shows progress only when a step has a `state`.** Without one it is plain instructions; before, a step with no state counted as done. New: `marker` on a `Step`, and `stateLabels`.
 
 **Capitals are signposts** ([`DESIGN.md` §1](../../DESIGN.md)): the page title, a status, and a group label on a page you work in. Everything else is as you typed it. What to do:
-- A page you work in says so: `data-type-set="dense"` on it, or on `<body>` so that menus and dialogs have it too. `AppShell` sets it for you. Without it, the group labels of `Fieldset`, `FilterBar`, `AlertList`, `ServiceMap` and menus are as typed.
+- A page you work in says so: `data-type-set="dense"` on it, or on `<body>` so that menus and dialogs have it too. Put it on your `AppShell`. Without it, the group labels of `Fieldset`, `FilterBar`, `AlertList`, `ServiceMap` and menus are as typed.
 - `Badge` draws its label in capitals when `accent` is an intent. For a state in another accent add `status`; for something that is not a state, such as a version, use an emphasis accent or `status={false}`. Type the label normally: `Failed`, not `FAILED`.
 - `Card` draws its `badge` as a `Badge`, where it had a look of its own: info and success are framed and not filled, and warning is yellow on paper. For a label that is not a state, pass one: `badge={<Badge status={false}>v2</Badge>}`.
 - `Tag`, `MetadataGrid`'s tags, `Tabs` captions, `SiteHeader`'s brand, `TLDR`, `Avatar`'s initials, table heads and captions are no longer changed to capitals.
@@ -91,9 +104,9 @@ in [`docs/adr/`](./docs/adr/).
 
 **The lines of `SiteHeader` and `SiteFooter` are 2px**, not 4px. Nothing to do.
 
-**`IndexShell` shows one colour at a time.** Open, its close mark is no longer filled and its search field has no outline: one line under the row takes the colour of the group you are in while you type, and is the page's own line otherwise. Every focus ring in the index is in its group's colour.
+**`AppShell` shows one colour at a time.** Open, its close mark is no longer filled and its search field has no outline: one line under the row takes the colour of the group you are in while you type, and is the page's own line otherwise. Every focus ring in the index is in its group's colour.
 
-**`IndexShell`'s index takes its form from its data.** Nothing to do unless you test it. New, on any entry and at any depth, in `groups` and in a `ShellPanel`:
+**`AppShell`'s index takes its form from its data.** Nothing to do unless you test it. New, on any entry and at any depth, in `groups` and in a `ShellPanel`:
 - `preview` shows what an entry looks like, beside the list, on hover and on focus. Give it several, each named, and they can be stepped through.
 - `groups` in a section lists its parts, with the pages of one beside them. `items` can hold sections.
 - Right and left go in and out of a section, and Enter goes to the entry called what was typed before one that only mentions it.
@@ -174,7 +187,7 @@ in [`docs/adr/`](./docs/adr/).
 
 **Cards, notes and marketing sections use the type roles.** `Card`, `NoteBlock`, `TLDR`, `TrackCard`, `ColophonCard`, `FeatureGrid`, `PricingGrid` and `CTASection`. What moves by default: a section's heading is `heading`, 20px (was 32px); a `PricingTier`'s price is `stat`, 30px (was 48px); a full `Card`'s title is 20px (was 24px), and the title of a panel, a note or a tier is strong `body`, 16px (was 14px to 18px). Sentences are `body`, 16px (were 14px). To have larger ones, set `--ds-role-heading-size` or `--ds-role-stat-size` on the page or the section.
 
-**Titles, headers, footers and navigation use the type roles.** `PageTitle`, `PageHeader` and `StatusPage` titles are the `title` role: 36px, or 24px on a dense page such as an `AppShell`. They grew with the window, to 48px, 60px and 30px. Set `--ds-role-title-size` on the page to have them larger. Their subtitles, and the text of an `EmptyState`, are the `body` role (16px, or 14px on a dense page), and an `EmptyState`'s title is `heading`. A long word in a title breaks, where it ran off a phone.
+**Titles, headers, footers and navigation use the type roles.** `PageTitle`, `PageHeader` and `StatusPage` titles are the `title` role: 36px, or 24px on a dense page. They grew with the window, to 48px, 60px and 30px. Set `--ds-role-title-size` on the page to have them larger. Their subtitles, and the text of an `EmptyState`, are the `body` role (16px, or 14px on a dense page), and an `EmptyState`'s title is `heading`. A long word in a title breaks, where it ran off a phone.
 
 **`LatencyHistogram`'s `slo` label is above the bars**, in a row of its own with the percentiles, and no line runs through a label that fits. A chart with more than three labels is one line taller for each extra one; with a `height` of your own, the plot gives up that room.
 
@@ -205,8 +218,8 @@ in [`docs/adr/`](./docs/adr/).
 - Panel frames on `AlertList`, `LogViewer`, `RunTree`, `TraceViewer`, `StatCard` (boxed), `BarChart`, `ReportDocument`, `ServiceMap`, `IncidentTimeline`'s summary, `MetadataGrid`, `ColophonCard`, `TrackCard`, `VerdictBand`, `CTASection` and `ExperimentsView` draw in `border.default` unless strong. Controls keep `border.strong`.
 - `StatCard` sizes its type by its own width: a card narrower than 14rem takes a `3xl` figure and plain letter-spacing on its label, a figure that still cannot fit wraps between words, balanced, rather than overflowing the card, and the change wraps under it. Four across a page no longer wrap the label's bracket, split `363 req/s`, or squeeze `+1.9s vs 6h` against the edge.
 - `Tag` and `Avatar` draw a 1px `border.default` edge at every weight: no 2px `border.strong` frame, no hover or rest shadow, even inside a strong molecule. They are many per screen and tell items apart; a heavy frame on each made a board noisy.
-- Rest shadows on `ErrorSummary`, `NoteBlock`, `TLDR`, `ColophonCard`, `TrackCard`, `VerdictBand`, `MetadataGrid`, `CTASection`, `Pagination`, `AppShell`'s active entry and `TelemetryGauge` now apply only inside a strong molecule. Floating layers keep theirs.
-- Quiet frames are 1px, like a quiet `Card`: fields (`Input`, `TextArea`, `Select`'s trigger, `FilterBar`), the `Progress` track, the `Tabs` strip and `segmented` list, `AppShell`'s sidebar and top bar rules, the `ReportDocument` and `PullRequestPage` header rules, the `grid` `Table`'s frame and cell rules, and the `Checkbox`, `Radio` and `Switch` frames draw 1px `border.default` unless strong, where they return to 2px (4px for the shell and header rules) `border.strong`. `border.default` keeps 3:1 against every surface on both Levels, so control boundaries still meet WCAG 1.4.11. States keep their fill at every weight: `AppShell`'s current entry, a selected tab. Nothing to do unless you relied on the strong edge at the default weight: write `data-weight="strong"` on the region.
+- Rest shadows on `ErrorSummary`, `NoteBlock`, `TLDR`, `ColophonCard`, `TrackCard`, `VerdictBand`, `MetadataGrid`, `CTASection`, `Pagination` and `TelemetryGauge` now apply only inside a strong molecule. Floating layers keep theirs.
+- Quiet frames are 1px, like a quiet `Card`: fields (`Input`, `TextArea`, `Select`'s trigger, `FilterBar`), the `Progress` track, the `Tabs` strip and `segmented` list, the `ReportDocument` and `PullRequestPage` header rules, the `grid` `Table`'s frame and cell rules, and the `Checkbox`, `Radio` and `Switch` frames draw 1px `border.default` unless strong, where they return to 2px (4px for the shell and header rules) `border.strong`. `border.default` keeps 3:1 against every surface on both Levels, so control boundaries still meet WCAG 1.4.11. States keep their fill at every weight: `AppShell`'s current entry, a selected tab. Nothing to do unless you relied on the strong edge at the default weight: write `data-weight="strong"` on the region.
 - `Tabs` sit on the control scale (ADR 0011): each tab is `h-control` tall with `px-control` inset, so a tab bar inside `data-control-size="sm"` (or a `Toolbar controlSize="sm"`) is 32px. At the default `md` an `underline` tab is unchanged at 40px; a `merged` tab grows from 36px to 40px.
 - `Table` rows sit on the control scale (ADR 0011): `comfortable` rows and the header row are 40px (`md`), `compact` 32px (`sm`), measured with the 1px rule. The table writes `data-control-size` for its subtree, so a control in a cell matches its row. A comfortable row shrinks from 44px to 40px, a compact one from 36px or more (a checkbox made it 37px) to 32px; a cell's height is a minimum, so wrapped content still grows it. `DataTable`'s default virtualised `rowHeight` follows: 40, or 32 when compact (was 44 and 36).
 - A selected `Table` or `DataTable` row (`data-state="selected"`) is marked by a 4px `accent.primary` edge on its leading cell, not the `surface.raised` fill, which was under 1.1:1 against the page and broke the selection rule in docs/theming.md. Hover keeps its fill.
@@ -261,8 +274,8 @@ default brightness behind text, for dark and for light; `brightness` scales it a
 `SlideDeck` and `Slide` take a `background`, which a deck moves slowly behind every slide. See
 [ADR 0016](./docs/adr/0016-generated-backgrounds.md).
 
-New: `IndexShell`, `ShellPage`, `ShellPageTitle` and `ShellPanel`, an application layout with no permanent
-navigation. One control in the top left corner moves the page aside to show an index of every
+New: `AppShell`, `ShellPage`, `ShellPageTitle` and `ShellPanel`, the application layout with no permanent
+navigation described above. One control in the top left corner moves the page aside to show an index of every
 destination, with search. On a wide window a page floats that control on its own, and
 gets a bar only when it passes `context`: what must stay on screen while it scrolls. Below desktop
 width every page has the bar. Each group of destinations has an accent, worn by the control on its
@@ -271,10 +284,10 @@ the status with something of the application's own. An item with `items` or an `
 choosing it steps into a landing page holding its pages and whatever the application adds. `settings` and `facts`
 about the application are its footer: a status bar with a mouse on a wide screen, one control in the
 bottom left for touch or with `footer="corner"`. A page adds to the index with a `ShellPanel`: its own links,
-actions and content, for as long as it is mounted. `useIndexShell` opens and closes the index from inside. `AppShell` is unchanged.
+actions and content, for as long as it is mounted. `useAppShell` opens and closes the index from inside.
 
 `TableOfContents` and `useActiveHeading` follow the page when an element scrolls and not the window, as in
-`IndexShell`. Before, the last heading was always marked.
+`AppShell`. Before, the last heading was always marked.
 
 **Capitals are now a statement or a stamp**, and everything else is in sentence case
 ([`DESIGN.md` §7](../../DESIGN.md)). Page titles, tags, statuses, column headings outside `Table` and

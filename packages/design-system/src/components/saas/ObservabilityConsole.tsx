@@ -1,13 +1,13 @@
 'use client';
 
 import { BellIcon, DashboardIcon, FileIcon, GitBranchIcon, NetworkIcon } from '../../icons';
-import { forwardRef, useMemo, useState, type HTMLAttributes } from 'react';
+import { forwardRef, useMemo, useRef, useState, useSyncExternalStore, type HTMLAttributes } from 'react';
 import { AlertList } from '../AlertList';
 import { FilterBar } from '../FilterBar';
 import { FreshnessIndicator } from '../FreshnessIndicator';
 import { IdChip } from '../IdChip';
 import { IncidentTimeline } from '../IncidentTimeline';
-import { IndexShell, ShellPage, type IndexShellPage } from '../IndexShell';
+import { AppShell, ShellPage, type AppShellPage } from '../AppShell';
 import { LatencyHeatmap } from '../LatencyHeatmap';
 import { LatencyHistogram } from '../LatencyHistogram';
 import { LogViewer } from '../LogViewer';
@@ -35,13 +35,18 @@ import {
 
 type View = 'overview' | 'logs' | 'traces' | 'services' | 'alerts';
 
-const PAGES: IndexShellPage[] = [
+const PAGES: AppShellPage[] = [
   { id: 'alerts', label: 'Alerts', href: '#alerts', icon: BellIcon, note: 1, noteIntent: 'warning', live: { figure: '1 firing', text: OBSERVABILITY_ALERTS.find((alert) => alert.state === 'firing')?.name } },
   { id: 'traces', label: 'Traces', href: '#traces', icon: GitBranchIcon, live: { text: `${OBSERVABILITY_TRACES.filter((trace) => trace.failed).length} failed in the sample` } },
   { id: 'overview', label: 'Overview', href: '#overview', icon: DashboardIcon },
   { id: 'logs', label: 'Logs', href: '#logs', icon: FileIcon },
   { id: 'services', label: 'Service map', href: '#services', icon: NetworkIcon },
 ];
+
+const onAddress = (onChange: () => void) => {
+  window.addEventListener('hashchange', onChange);
+  return () => window.removeEventListener('hashchange', onChange);
+};
 
 const DEPLOY_ANNOTATION = { time: OBSERVABILITY_INCIDENT.events.find((event) => event.kind === 'deploy')!.time, label: 'rollback payments v2.13.2', intent: 'info' as const };
 const SECTION = 'flex min-w-0 flex-col gap-3 border border-edge-default bg-surface-raised p-4';
@@ -182,14 +187,22 @@ export interface ObservabilityConsoleProps extends Omit<HTMLAttributes<HTMLDivEl
  * test for the observability surface (#407), served at `/site/examples/observability/`.
  */
 export const ObservabilityConsole = forwardRef<HTMLDivElement, ObservabilityConsoleProps>(function ObservabilityConsole({ defaultView = 'overview', ...props }, ref) {
-  const [view, setView] = useState<View>(defaultView);
+  // A view opened in another tab is in the address. The server has none, so it renders `defaultView`.
+  const address = useSyncExternalStore(onAddress, () => window.location.hash, () => '');
+  const [chosen, setChosen] = useState<View>();
+  const view = chosen ?? (PAGES.find((one) => one.href === address)?.id as View | undefined) ?? defaultView;
+  const page = useRef<HTMLElement>(null);
+  const show = (next: View) => {
+    setChosen(next);
+    if (page.current) page.current.scrollTop = 0;
+  };
   const [traceId, setTraceId] = useState<string | null>(null);
-  const openTrace = (id: string) => { setTraceId(id); setView('traces'); };
+  const openTrace = (id: string) => { setTraceId(id); show('traces'); };
   const current = PAGES.find((item) => item.id === view)!;
 
   return (
     <TimeRangeProvider now={OBSERVABILITY_NOW} defaultPresetId="1h">
-      <IndexShell
+      <AppShell
         ref={ref}
         data-slot="observability-console"
         data-type-set="dense"
@@ -197,18 +210,18 @@ export const ObservabilityConsole = forwardRef<HTMLDivElement, ObservabilityCons
         label="Observability"
         groups={[{ label: 'Checkout', items: PAGES }]}
         activeId={view}
-        onNavigate={(id) => setView(id as View)}
+        onNavigate={(id) => show(id as View)}
         menu="launcher"
         dock={['overview', 'logs', 'traces', 'alerts']}
         facts={[{ label: 'Service', value: 'checkout' }, { label: 'Region', value: 'eu-west-1' }, { label: 'Environment', value: 'prod' }]}
       >
         {/* The range stays on screen: it is what every chart on the page is read against. */}
         <ShellPage
-          key={view}
+          ref={page}
           title={current.label}
           context={<><TimeRangePicker /><FreshnessIndicator updatedAt={OBSERVABILITY_NOW - 8_000} now={OBSERVABILITY_NOW} live /></>}
         >
-            {view === 'overview' ? <Overview onOpenTrace={openTrace} onOpenAlerts={() => setView('alerts')} /> : null}
+            {view === 'overview' ? <Overview onOpenTrace={openTrace} onOpenAlerts={() => show('alerts')} /> : null}
             {view === 'logs' ? <Logs onOpenTrace={openTrace} /> : null}
             {view === 'traces' ? <Traces traceId={traceId} onOpenTrace={openTrace} /> : null}
             {view === 'services' ? (
@@ -226,7 +239,7 @@ export const ObservabilityConsole = forwardRef<HTMLDivElement, ObservabilityCons
               </div>
             ) : null}
         </ShellPage>
-      </IndexShell>
+      </AppShell>
     </TimeRangeProvider>
   );
 });

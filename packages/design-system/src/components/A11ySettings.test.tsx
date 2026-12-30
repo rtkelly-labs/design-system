@@ -4,11 +4,11 @@ import { A11yMenu, describeA11y } from './A11ySettings';
 import { A11yProvider } from './A11yProvider';
 import { A11Y_DEFAULT } from './a11yInitScript';
 import { DocsHeader } from './docs/DocsHeader';
-import { IndexShell } from './IndexShell';
+import { AppShell } from './AppShell';
 
 describe('where the settings are offered', () => {
   const header = <DocsHeader title="Docs" />;
-  const shell = <IndexShell label="Menu" groups={[]} defaultOpen shortcut={false}>page</IndexShell>;
+  const shell = <AppShell label="Menu" groups={[]} defaultOpen shortcut={false}>page</AppShell>;
 
   it('is in a docs header and an index only where there is a provider', () => {
     const { rerender } = render(<>{header}{shell}</>);
@@ -19,9 +19,9 @@ describe('where the settings are offered', () => {
   });
 
   it('is left out of an index whose page offers it already', () => {
-    render(<A11yProvider persist={false}><IndexShell label="Menu" groups={[]} defaultOpen shortcut={false} accessibility={false}>page</IndexShell></A11yProvider>);
+    render(<A11yProvider persist={false}><AppShell label="Menu" groups={[]} defaultOpen shortcut={false} accessibility={false}>page</AppShell></A11yProvider>);
     expect(screen.queryByRole('button', { name: /Accessibility/ })).toBeNull();
-    expect(document.querySelector('[data-slot="index-shell-bar"], [data-slot="index-shell-options"]')).toBeNull();
+    expect(document.querySelector('[data-slot="app-shell-bar"], [data-slot="app-shell-options"]')).toBeNull();
   });
 
   it('opens from its button', async () => {

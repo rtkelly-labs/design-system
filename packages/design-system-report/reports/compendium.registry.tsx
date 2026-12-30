@@ -25,9 +25,8 @@ import * as SparklineStories from '../../design-system/src/stories/Sparkline.sto
 import * as FlowDiagramStories from '../../design-system/src/stories/FlowDiagram.stories';
 import * as TimelineStories from '../../design-system/src/stories/Timeline.stories';
 import * as TabsStories from '../../design-system/src/stories/Tabs.stories';
-import * as AppShellStories from '../../design-system/src/stories/AppShell.stories';
 import * as GeneratedBackgroundStories from '../../design-system/src/stories/GeneratedBackground.stories';
-import * as IndexShellStories from '../../design-system/src/stories/IndexShell.stories';
+import * as AppShellStories from '../../design-system/src/stories/AppShell.stories';
 import * as AvatarStories from '../../design-system/src/stories/Avatar.stories';
 import * as NoteBlockStories from '../../design-system/src/stories/NoteBlock.stories';
 import * as TLDRStories from '../../design-system/src/stories/TLDR.stories';
@@ -157,7 +156,7 @@ import {
   TableHeader,
   TableRow,
 } from '../../design-system/src/components/Table';
-import { IndexShell, ShellPage, ShellPageTitle, ShellPanel } from '../../design-system/src/components/IndexShell';
+import { AppShell, ShellPage, ShellPageTitle, ShellPanel } from '../../design-system/src/components/AppShell';
 import { GeneratedBackground } from '../../design-system/src/components/GeneratedBackground';
 import { BACKGROUNDS } from '../../design-system/src/lib/backgrounds/registry';
 import { CodeBlock, CodeBlockAttachment } from '../../design-system/src/components/docs/CodeBlock';
@@ -290,23 +289,23 @@ function custom(id: string, render: () => ReactNode): PlateState {
   return { id, from: 'custom', render };
 }
 
-function IndexShellPlate({ open = false }: { open?: boolean }) {
+function AppShellPlate({ open = false }: { open?: boolean }) {
   return (
-    <IndexShell
+    <AppShell
       label="Works menu"
-      groups={IndexShellStories.Default.args?.groups ?? []}
+      groups={AppShellStories.Default.args?.groups ?? []}
       activeId="orders"
       open={open}
       settings={[{ label: 'Theme', value: 'sketch', choices: [{ value: 'slate', label: 'Slate' }, { value: 'sketch', label: 'Sketch' }], onValueChange: () => {} }]}
       facts={[{ label: 'Signed in', value: 'Ada' }]}
       // A closed shell prints its page alone; the plate is of the shell, so it keeps what the screen shows.
-      className={open ? 'h-80' : 'h-36 print:h-36 print:overflow-hidden print:[&>[data-slot=index-shell-corner]]:flex! print:[&_[data-slot=shell-page-header]]:pl-18'}
+      className={open ? 'h-80' : 'h-36 print:h-36 print:overflow-hidden print:[&>[data-slot=app-shell-corner]]:flex! print:[&_[data-slot=shell-page-header]]:pl-18'}
     >
       <ShellPage title="Orders" count={28} titlePlacement="content" layout="panes">
         <ShellPageTitle />
         <ShellPanel label="This order" items={[{ id: 'proof', label: 'Proof', href: '#proof' }]} />
       </ShellPage>
-    </IndexShell>
+    </AppShell>
   );
 }
 
@@ -538,9 +537,8 @@ export const PLATES: readonly PlateSpec[] = [
   // DocsLink is a bare anchor too: external only adds target="_blank" and rel, with no icon or class, so it looks the same as internal.
   { component: 'DocsLink', group: 'Navigation', height: 23, layout: 'side', states: [custom('internal', () => <DocsLink href="/guide">Guide</DocsLink>)] },
 
-  { component: 'AppShell', rungs: ['sketch'], group: 'Layout', height: 133, layout: 'stack', states: fromStories(AppShellStories, ['Default']) },
   // A box of its own: the shell is as tall as the window, and on paper there is none.
-  { component: 'IndexShell', clips: 'the page scrolls inside the shell by design', rungs: ['sketch'], group: 'Layout', height: 110, layout: 'stack', states: [custom('open', () => <IndexShellPlate open />), custom('page', () => <IndexShellPlate />)] },
+  { component: 'AppShell', clips: 'the page scrolls inside the shell by design', rungs: ['sketch'], group: 'Layout', height: 110, layout: 'stack', states: [custom('open', () => <AppShellPlate open />), custom('page', () => <AppShellPlate />)] },
 
   { component: 'GeneratedBackground', clips: 'a background is cropped to the box it fills', rungs: ['sketch'], group: 'Layout', height: 183, layout: 'stack', states: [...fromStories(GeneratedBackgroundStories, ['Default']), custom('all', () => <BackgroundCatalogue />)] },
   { component: 'Tabs', group: 'Navigation', height: 125, layout: 'stack', states: fromStories(TabsStories, ['Default', 'Underline']) },

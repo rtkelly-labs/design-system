@@ -25,7 +25,7 @@ between words and raising the smallest size were each made that way.
    writes `type-label`, never a font, a size or a weight.
 
 **A container picks the sizes.** `data-type-set="page"` is for reading and is the default; `dense` is
-for screens you work in, and `AppShell` declares it. The nearest declaration wins. No set has text below 13px.
+for screens you work in, declared on the `AppShell` round them. The nearest declaration wins. No set has text below 13px.
 
 **Swapping is by custom property, where it is needed.** Overriding a setting (`--ds-font-mono`) moves
 every role on it. Overriding one role (`--ds-role-label-strength`) moves that role. Both apply to

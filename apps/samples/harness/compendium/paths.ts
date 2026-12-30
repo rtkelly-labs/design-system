@@ -33,10 +33,10 @@ export interface SamplePathGroup {
   paths: readonly SamplePath[];
 }
 
-/** Open an `IndexShell`'s menu with its shortcut, which is the same with a dock or a corner, and choose a page. */
+/** Open an `AppShell`'s menu with its shortcut, which is the same with a dock or a corner, and choose a page. */
 async function navigateShell(page: Page, itemLabel: string): Promise<void> {
   await page.keyboard.press('ControlOrMeta+K');
-  await page.locator('[data-slot="index-shell-nav"]').getByRole('link', { name: itemLabel }).click();
+  await page.locator('[data-slot="app-shell-nav"]').getByRole('link', { name: itemLabel }).click();
 }
 
 /** The desktop's windows are iframes, which the page's own load does not wait for when they are added after it. */

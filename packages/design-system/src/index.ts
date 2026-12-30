@@ -145,10 +145,9 @@ export * from './components/CommandPalette';
 
 // The application layout (#247): sidebar, topbar and main as five composable
 // pieces, with the sidebar off-canvas in a `Drawer` below desktop width.
-export * from './components/AppShell';
 // The shell with no permanent chrome: one floating icon, and a bar only on a
 // page that has something to keep on screen (DESIGN.md §10).
-export * from './components/IndexShell';
+export * from './components/AppShell';
 
 // System feedback — the three states an application has besides "loaded".
 // One vocabulary on purpose: the same motion tokens, the same reduced-motion

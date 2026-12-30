@@ -97,7 +97,7 @@ const onServer = () => A11Y_DEFAULT;
  *
  * Mount it once, beside `ThemeProvider`, and put `getA11yInitScript()` in the
  * head so the first paint is already right. The settings then appear by
- * themselves in `IndexShell` and `DocsHeader`; anywhere else, place an
+ * themselves in `AppShell` and `DocsHeader`; anywhere else, place an
  * `A11yMenu` or `A11ySettings`.
  *
  * It is for the whole document and has no `scoped` form: a setting is about the

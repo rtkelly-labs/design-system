@@ -66,7 +66,7 @@ export type A11ySettingsProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' 
  * The reader's accessibility settings: colours, contrast and motion,
  * each taking effect as it is chosen. Needs an `A11yProvider`.
  *
- * `IndexShell` and `DocsHeader` offer it already. Use it directly on a page of
+ * `AppShell` and `DocsHeader` offer it already. Use it directly on a page of
  * settings, and `A11yMenu` for a button that opens it.
  */
 export const A11ySettings = forwardRef<HTMLDivElement, A11ySettingsProps>(function A11ySettings({ className, ...props }, ref) {
