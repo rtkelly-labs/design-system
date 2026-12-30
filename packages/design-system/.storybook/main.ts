@@ -36,6 +36,12 @@ if (blogStorybookUrl) {
   };
 }
 
+// The whole-page samples (`apps/samples`), which `scripts/assemble-deploy.mjs` serves from the same place under `/samples/`.
+const samplesStorybookUrl = process.env.STORYBOOK_REF_SAMPLES_URL?.trim();
+if (samplesStorybookUrl) {
+  REFS.samples = { title: 'Samples', url: samplesStorybookUrl.replace(/\/$/, ''), expanded: true };
+}
+
 const config: StorybookConfig = {
   /**
    * MDX is listed first because `Manifesto.mdx` is the landing page and the

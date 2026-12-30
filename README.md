@@ -32,7 +32,7 @@ pnpm site                    # build the package, then the applied site on :8101
 pnpm samples:install         # pack the package from this checkout, install apps/samples from the tarball
 pnpm samples                 # the samples on :8131 (pnpm samples:install first)
 pnpm samples:compendium      # print the samples compendium to apps/samples/compendium/
-pnpm build:deploy            # what Vercel builds: Storybook at /, the site at /site/, in deploy-output/
+pnpm build:deploy            # what Vercel builds: Storybook at /, the site at /site/, the samples at /samples/, in deploy-output/
 pnpm serve:deploy            # serve deploy-output/ as Vercel does (cleanUrls, trailing slash, headers) on :8104
 ```
 
