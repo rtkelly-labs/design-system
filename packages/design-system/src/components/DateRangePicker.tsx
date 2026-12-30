@@ -1,0 +1,191 @@
+'use client';
+
+import { forwardRef, useRef, useState } from 'react';
+import type { HTMLAttributes, RefObject } from 'react';
+import { Popover as BasePopover } from '@base-ui/react/popover';
+import { useControllableState } from '../hooks/useControllableState';
+import { CalendarIcon } from '../icons';
+import { isCalendarDate, todayHere } from '../lib/calendarDate';
+import { Button } from './Button';
+import { Calendar, calendar, inOrder } from './calendar';
+import { DATE_INPUT, dateInputProps } from './dateInput';
+import { accentStyle } from './fieldFrame';
+import { Fieldset } from './Fieldset';
+import { fieldControl } from './Input';
+import { GLYPH } from './optionList';
+import { usePortalThemeAttribute } from './portalTheme';
+import { usePortalType } from './portalType';
+import type { CalendarOptions } from './calendar';
+import type { FieldProps } from './fieldFrame';
+import type { LineFieldProps } from './Input';
+
+/** The first and the last day, in that order, each as `YYYY-MM-DD` or `''` for none. */
+export type DateRange = readonly [first: string, last: string];
+
+const NONE: DateRange = ['', ''];
+
+export interface DateRangePickerProps
+  extends Omit<HTMLAttributes<HTMLFieldSetElement>, 'className' | 'children' | 'defaultValue' | 'onChange'>,
+    FieldProps,
+    Pick<LineFieldProps, 'size'>,
+    CalendarOptions {
+  /** Both days. Supplying it makes the field controlled; pair it with `onValueChange`. */
+  value?: DateRange;
+  /** Both days at first, for an uncontrolled field. */
+  defaultValue?: DateRange;
+  /** Called with both days when either is typed, and once when a range is picked. */
+  onValueChange?: (value: DateRange) => void;
+  /** What each day is called, read out with it. `From` and `To` by default. */
+  dayLabels?: readonly [first: string, last: string];
+  /** The names the two days are submitted under. */
+  names?: readonly [first: string, last: string];
+  /** Both days have to be given before a form is submitted. */
+  required?: boolean;
+  /** Greys the field and refuses input. */
+  disabled?: boolean;
+  /** Shows the days and refuses to change them. */
+  readOnly?: boolean;
+  /** Open on first render, uncontrolled, for a story or a walkthrough. */
+  defaultOpen?: boolean;
+}
+
+/**
+ * Two days and every day between them: a holiday, a reporting period.
+ *
+ * Two of the browser's own date fields under one label, and one calendar for
+ * both. In the calendar the first press is one end and the second is the other,
+ * in either order, and nothing changes until both are pressed. The keyboard is
+ * `DatePicker`'s.
+ *
+ * `isDateDisabled` rules out the ends. A range can still run across a day that
+ * is taken, so check for that and set `error` if it matters. For one day use
+ * `DatePicker`, and for a span of time that ends now `TimeRangePicker`.
+ *
+ * ```tsx
+ * <DateRangePicker label="Away" names={['from', 'to']} min="2026-01-01" />
+ * ```
+ */
+export const DateRangePicker = forwardRef<HTMLFieldSetElement, DateRangePickerProps>(function DateRangePicker(
+  {
+    label,
+    error,
+    helperText,
+    accent = 'primary',
+    style,
+    size,
+    value: valueProp,
+    defaultValue = NONE,
+    onValueChange,
+    dayLabels = ['From', 'To'],
+    names,
+    min,
+    max,
+    isDateDisabled,
+    weekStartsOn,
+    locale,
+    today,
+    defaultOpen = false,
+    required,
+    disabled,
+    readOnly,
+    ...props
+  },
+  ref,
+) {
+  const [value, setValue] = useControllableState(valueProp, defaultValue, onValueChange);
+  const [open, setOpen] = useState(defaultOpen);
+  // The end that has been pressed, until the other is.
+  const [anchor, setAnchor] = useState('');
+  const locked = Boolean(disabled || readOnly);
+  const portalTheme = usePortalThemeAttribute();
+  const { trigger, root, sync } = usePortalType();
+  const popup = useRef<HTMLDivElement>(null);
+  const styles = calendar();
+  const [first, last] = value;
+  const whole: DateRange = [isCalendarDate(first) ? first : '', isCalendarDate(last) ? last : ''];
+
+  const onOpenChange = (next: boolean) => {
+    if (next) sync();
+    setAnchor('');
+    setOpen(next);
+  };
+
+  const day = (end: 0 | 1) => (
+    <input
+      type="date"
+      data-slot="date-range-picker-input"
+      aria-label={dayLabels[end]}
+      aria-invalid={error ? true : undefined}
+      name={names?.[end]}
+      // The browser refuses a last day before the first on submit, as it does one outside the limits.
+      min={end === 1 && whole[0] ? whole[0] : min}
+      max={max}
+      required={required}
+      disabled={disabled}
+      readOnly={readOnly}
+      value={value[end]}
+      onChange={(event) => setValue(end === 0 ? [event.target.value, last] : [first, event.target.value])}
+      {...dateInputProps(() => {
+        if (!locked) onOpenChange(true);
+      })}
+      className={fieldControl({ invalid: Boolean(error), size: size ?? 'inherit' }).control({ class: ['min-w-36 flex-1 basis-0', DATE_INPUT] })}
+    />
+  );
+
+  return (
+    <Fieldset ref={ref} legend={label} error={error} helperText={helperText} disabled={disabled} style={accentStyle(accent, style)} {...props}>
+      <BasePopover.Root open={open && !locked} onOpenChange={onOpenChange}>
+        <div ref={trigger as RefObject<HTMLDivElement | null>} data-slot="date-range-picker" className="-mt-1.5 flex w-full flex-wrap items-center gap-2">
+          {day(0)}
+          {/* One unit, so a narrow field breaks between the two days. */}
+          <div className="flex flex-1 items-center gap-2">
+            <span aria-hidden="true" className="type-note text-content-muted">to</span>
+            {day(1)}
+            <BasePopover.Trigger
+              disabled={locked}
+              render={
+                <Button square size={size} aria-label="Choose the days" data-slot="date-range-picker-trigger">
+                  <CalendarIcon className={GLYPH[size ?? 'inherit']} />
+                </Button>
+              }
+            />
+          </div>
+        </div>
+        <BasePopover.Portal>
+          <BasePopover.Positioner ref={root} {...portalTheme} anchor={trigger} align="start" sideOffset={4} collisionPadding={8} className={styles.positioner()}>
+            <BasePopover.Popup
+              ref={popup}
+              aria-label="Choose the days"
+              data-slot="date-range-picker-popup"
+              style={accentStyle(accent)}
+              className={styles.popup()}
+              initialFocus={() => popup.current?.querySelector<HTMLElement>('[data-slot="date-picker-grid"] [tabindex="0"]')}
+            >
+              <Calendar
+                value={whole}
+                anchor={anchor}
+                min={min}
+                max={max}
+                isDateDisabled={isDateDisabled}
+                weekStartsOn={weekStartsOn}
+                locale={locale}
+                today={today ?? todayHere()}
+                onChoose={(pressed) => {
+                  if (!anchor) {
+                    setAnchor(pressed);
+                    return;
+                  }
+                  setValue(inOrder(anchor, pressed));
+                  onOpenChange(false);
+                }}
+              />
+              <p aria-live="polite" data-slot="date-range-picker-hint" className="m-0 mt-2 type-note text-content-secondary">
+                {anchor ? 'Now the other end' : 'Press the first day, then the last'}
+              </p>
+            </BasePopover.Popup>
+          </BasePopover.Positioner>
+        </BasePopover.Portal>
+      </BasePopover.Root>
+    </Fieldset>
+  );
+});

@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { DatePicker } from './DatePicker';
-import type { DatePickerProps } from './DatePicker';
+import { DatePicker, DateTimePicker } from './DatePicker';
+import type { DatePickerProps, DateTimePickerProps } from './DatePicker';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
 const field = () => document.querySelector<HTMLInputElement>('[data-slot="date-picker-input"]')!;
@@ -155,5 +155,44 @@ describe('DatePicker', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     await act(async () => { rerender(<Start />); await settle(); });
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
+describe('DateTimePicker', () => {
+  const at = () => document.querySelector<HTMLInputElement>('[data-slot="date-time-picker"] input')!;
+  const time = () => screen.getByLabelText<HTMLInputElement>('Time');
+  const Live = (props: Partial<DateTimePickerProps>) => <DateTimePicker label="Goes live" name="live" locale="en-GB" today="2026-03-11" {...props} />;
+  const open = () => click(screen.getByRole('button', { name: 'Choose a date and time' }));
+
+  it('is one field that holds both, typed or picked', async () => {
+    const onValueChange = vi.fn();
+    render(<form data-testid="form"><Live onValueChange={onValueChange} /></form>);
+    expect(at().type).toBe('datetime-local');
+    await open();
+    expect(time().disabled).toBe(true);
+    await click(day(/18 March 2026/));
+    // Still open, for the time.
+    fireEvent.change(time(), { target: { value: '14:30' } });
+    expect(onValueChange.mock.calls).toEqual([['2026-03-18T09:00'], ['2026-03-18T14:30']]);
+    await click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(new FormData(screen.getByTestId<HTMLFormElement>('form')).get('live')).toBe('2026-03-18T14:30');
+  });
+
+  it('keeps the time when another day is picked', async () => {
+    render(<Live defaultValue="2026-03-18T17:45" />);
+    await open();
+    await click(day(/20 March 2026/));
+    expect(at().value).toBe('2026-03-20T17:45');
+  });
+
+  it('moves a pick to the nearest time allowed', async () => {
+    render(<Live min="2026-03-11T15:00" max="2026-03-20T08:00" />);
+    await open();
+    await click(day(/11 March 2026/));
+    expect(at().value).toBe('2026-03-11T15:00');
+    await click(day(/20 March 2026/));
+    expect(at().value).toBe('2026-03-20T08:00');
+    expect(day(/21 March 2026/).getAttribute('aria-disabled')).toBe('true');
   });
 });
