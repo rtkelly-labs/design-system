@@ -86,4 +86,28 @@ describe('Combobox', () => {
     rerender(<Country value="ar" options={OPTIONS.map((o) => ({ ...o }))} />);
     expect(field().value).toBe('Argentina');
   });
+
+  it('shows and submits its default once options that came later have it', () => {
+    const { rerender } = render(<form data-testid="form"><Country defaultValue="ie" options={[]} /></form>);
+    expect(field().value).toBe('');
+    rerender(<form data-testid="form"><Country defaultValue="ie" /></form>);
+    expect(field().value).toBe('Ireland');
+    expect(new FormData(screen.getByTestId<HTMLFormElement>('form')).get('country')).toBe('ie');
+  });
+
+  it('closes on Escape, and on a second leaves the answer alone and the key to the dialog round it', async () => {
+    const onKeyDown = vi.fn();
+    const onValueChange = vi.fn();
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+    render(<div onKeyDown={(event) => onKeyDown(event.key)}><Country defaultValue="ie" onValueChange={onValueChange} /></div>);
+    await type('Irel');
+    expect(options()).toEqual(['Ireland']);
+    await press('Escape');
+    expect(options()).toEqual([]);
+    onKeyDown.mockClear();
+    await press('Escape');
+    expect(field().value).toBe('Ireland');
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(onKeyDown.mock.calls).toEqual([['Escape']]);
+  });
 });

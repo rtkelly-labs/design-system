@@ -28,10 +28,10 @@
  *
  * ## Why inputs, not the build output
  *
- * Hashing `storybook-static/` would be the exact answer, and it does not
- * exist: two builds of one tree differ in 79 of 313 files, because
- * `react-docgen-typescript` emits a component's props in a different order
- * each run and every chunk hash downstream moves with it.
+ * Hashing `storybook-static/` would be the exact answer, and it did not exist
+ * when this was written: two builds of one tree differed in 79 of 313 files,
+ * because the props extractor of the time emitted a component's props in a
+ * different order each run and every chunk hash downstream moved with it.
  *
  * ## Default-deny
  *
@@ -84,7 +84,7 @@ export const INERT_PATHS = [
   [new RegExp(`^${PKG}(vitest\\.config\\.mts|eslint\\.config\\.mjs|knip\\.json|licenses\\.baseline\\.json|tsup\\.config\\.ts|LICENSE)$`), 'unit, lint or package-build configuration'],
   [new RegExp(`^${PKG}playwright\\.walkthrough\\.config\\.ts$`), 'the walkthrough, which is not a gate'],
   [/^packages\/design-system-report\//, 'the second package, which depends on this one'],
-  [/^(README\.md|LICENSE|vercel\.json|reference\/|docs\/)/, 'repository metadata and prose'],
+  [/^(README\.md|DESIGN\.md|LICENSE|vercel\.json|reference\/|docs\/)/, 'repository metadata and prose'],
   // Release train, drift, walkthrough, snapshot commands: none runs the gated
   // suites, so none can change their verdict. `ci.yml` is judged by its text.
   [/^\.github\//, 'a workflow that does not run the gated suites'],

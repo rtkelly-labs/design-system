@@ -51,7 +51,7 @@
 @custom-variant light (&:where([data-theme="sketch"], [data-theme="sketch"] *):not(:where([data-theme="sketch"] [data-theme]:not([data-theme="sketch"]), [data-theme="sketch"] [data-theme]:not([data-theme="sketch"]) *)));
 
 /* Weight: how heavily a molecule is drawn. See `Weight` in lib/theme.ts and
- * ADR 0010. Quiet is the default: `quiet:` matches where no weight is declared.
+ * DESIGN.md §6. Quiet is the default: `quiet:` matches where no weight is declared.
  * Colour and shadow only: a quiet atom keeps its box. */
 @custom-variant strong (&:where([data-weight="strong"], [data-weight="strong"] *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]), [data-weight="strong"] [data-weight]:not([data-weight="strong"]) *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"], [data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"] *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"] [data-weight]:not([data-weight="strong"]), [data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"] [data-weight]:not([data-weight="strong"]) *)))));
 @custom-variant quiet (&:not(:where([data-weight="strong"], [data-weight="strong"] *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]), [data-weight="strong"] [data-weight]:not([data-weight="strong"]) *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"], [data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"] *):not(:where([data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"] [data-weight]:not([data-weight="strong"]), [data-weight="strong"] [data-weight]:not([data-weight="strong"]) [data-weight="strong"] [data-weight]:not([data-weight="strong"]) *))))));
@@ -64,6 +64,24 @@
    fixed-size placeholders (`src/lib/shape.ts`, ADR 0008). */
 
 @custom-variant shape (&:where([data-render="shape"], [data-render="shape"] *):not(:where([data-render="shape"] [data-render]:not([data-render="shape"]), [data-render="shape"] [data-render]:not([data-render="shape"]) *):not(:where([data-render="shape"] [data-render]:not([data-render="shape"]) [data-render="shape"], [data-render="shape"] [data-render]:not([data-render="shape"]) [data-render="shape"] *):not(:where([data-render="shape"] [data-render]:not([data-render="shape"]) [data-render="shape"] [data-render]:not([data-render="shape"]), [data-render="shape"] [data-render]:not([data-render="shape"]) [data-render="shape"] [data-render]:not([data-render="shape"]) *)))));
+
+/* The reader's settings, as variants (ADR 0018). `motion-reduce:` is Tailwind's
+ * own, answered by the page's setting as well as the system's: `reduced` asks
+ * for it with the system silent, and `full` declines it. `reader-colors:` is
+ * for what colour alone was telling apart, while any reader colour set is on, and
+ * `high-contrast:` for what one surface against another was. */
+@custom-variant motion-reduce {
+  @media (prefers-reduced-motion: reduce) {
+    &:where(:root:not([data-a11y-motion="full"]), :root:not([data-a11y-motion="full"]) *) {
+      @slot;
+    }
+  }
+  &:where(:root[data-a11y-motion="reduced"], :root[data-a11y-motion="reduced"] *) {
+    @slot;
+  }
+}
+@custom-variant reader-colors (&:where(:root[data-a11y-colors] *));
+@custom-variant high-contrast (&:where(:root[data-a11y-contrast="high"] *));
 
 /* ==========================================================================
    Utility surface
@@ -142,20 +160,10 @@
   --shadow-hard-intent-success: 4px 4px 0px 0px var(--ds-intent-success);
   --shadow-hard-intent-warning: 4px 4px 0px 0px var(--ds-intent-warning);
   --shadow-hard-intent-danger: 4px 4px 0px 0px var(--ds-intent-danger);
-  --shadow-glow-accent-primary: 0 0 10px color-mix(in oklab, var(--ds-accent-primary) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-primary) 30%, transparent);
-  --shadow-glow-accent-secondary: 0 0 10px color-mix(in oklab, var(--ds-accent-secondary) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-secondary) 30%, transparent);
-  --shadow-glow-accent-tertiary: 0 0 10px color-mix(in oklab, var(--ds-accent-tertiary) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-tertiary) 30%, transparent);
-  --shadow-glow-accent-quiet: 0 0 10px color-mix(in oklab, var(--ds-accent-quiet) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-quiet) 30%, transparent);
-  --shadow-glow-intent-info: 0 0 10px color-mix(in oklab, var(--ds-intent-info) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-intent-info) 30%, transparent);
-  --shadow-glow-intent-success: 0 0 10px color-mix(in oklab, var(--ds-intent-success) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-intent-success) 30%, transparent);
-  --shadow-glow-intent-warning: 0 0 10px color-mix(in oklab, var(--ds-intent-warning) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-intent-warning) 30%, transparent);
-  --shadow-glow-intent-danger: 0 0 10px color-mix(in oklab, var(--ds-intent-danger) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-intent-danger) 30%, transparent);
-  --shadow-glow-accent: 0 0 10px color-mix(in oklab, var(--ds-accent-primary) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-primary) 30%, transparent);
 
   --font-sans: var(--ds-font-body);
   --font-display: var(--ds-font-display);
   --font-mono: var(--ds-font-mono);
-  --font-pixel: var(--ds-font-pixel);
 }
 
 /* ==========================================================================
@@ -392,7 +400,7 @@
 
 /* Type roles (ADR 0017), declared in `src/theme/type.ts`. A component writes
  * `type-label` or `type-code`, and `type-strong` or `type-normal` where one
- * part differs. `data-type-set` on a container picks its sizes; overriding a
+ * part differs. `data-type-set` on a page picks its sizes and whether group labels are in capitals; overriding a
  * setting there (`--ds-font-mono`) or one role (`--ds-role-label-strength`)
  * swaps it for everything inside. The values are defaults: every one can be
  * changed, and a set of your own is a `[data-type-set="yours"]` rule. */
@@ -413,8 +421,12 @@
   --ds-role-stat-leading: 1.2;
   --ds-role-code-size: 0.875rem;
   --ds-role-code-leading: 1.5;
-  --ds-role-stamp-size: 0.8125rem;
-  --ds-role-stamp-leading: 1.3;
+  --ds-role-status-size: 0.8125rem;
+  --ds-role-status-leading: 1.3;
+  --ds-role-group-size: 0.8125rem;
+  --ds-role-group-leading: 1.3;
+  --ds-role-group-case: none;
+  --ds-role-group-tracking: normal;
 }
 
 [data-type-set="dense"] {
@@ -434,8 +446,12 @@
   --ds-role-stat-leading: 1.2;
   --ds-role-code-size: 0.8125rem;
   --ds-role-code-leading: 1.5;
-  --ds-role-stamp-size: 0.8125rem;
-  --ds-role-stamp-leading: 1.3;
+  --ds-role-status-size: 0.8125rem;
+  --ds-role-status-leading: 1.3;
+  --ds-role-group-size: 0.8125rem;
+  --ds-role-group-leading: 1.3;
+  --ds-role-group-case: uppercase;
+  --ds-role-group-tracking: 0.06em;
 }
 
 @utility type-title {
@@ -526,15 +542,26 @@
   font-variant-numeric: var(--ds-role-code-figures, normal);
 }
 
-@utility type-stamp {
-  font-family: var(--ds-role-stamp-face, var(--ds-font-body)) !important;
-  font-size: var(--ds-role-stamp-size, 0.8125rem);
-  line-height: var(--ds-role-stamp-leading, 1.3);
-  font-weight: var(--ds-role-stamp-strength, var(--ds-weight-bold));
-  letter-spacing: var(--ds-role-stamp-tracking, 0.06em);
-  word-spacing: var(--ds-role-stamp-word, var(--ds-word-text)) !important;
-  text-transform: var(--ds-role-stamp-case, uppercase);
-  font-variant-numeric: var(--ds-role-stamp-figures, normal);
+@utility type-status {
+  font-family: var(--ds-role-status-face, var(--ds-font-body)) !important;
+  font-size: var(--ds-role-status-size, 0.8125rem);
+  line-height: var(--ds-role-status-leading, 1.3);
+  font-weight: var(--ds-role-status-strength, var(--ds-weight-bold));
+  letter-spacing: var(--ds-role-status-tracking, 0.06em);
+  word-spacing: var(--ds-role-status-word, var(--ds-word-text)) !important;
+  text-transform: var(--ds-role-status-case, uppercase);
+  font-variant-numeric: var(--ds-role-status-figures, normal);
+}
+
+@utility type-group {
+  font-family: var(--ds-role-group-face, var(--ds-font-body)) !important;
+  font-size: var(--ds-role-group-size, 0.8125rem);
+  line-height: var(--ds-role-group-leading, 1.3);
+  font-weight: var(--ds-role-group-strength, var(--ds-weight-bold));
+  letter-spacing: var(--ds-role-group-tracking, normal);
+  word-spacing: var(--ds-role-group-word, var(--ds-word-text)) !important;
+  text-transform: var(--ds-role-group-case, none);
+  font-variant-numeric: var(--ds-role-group-figures, normal);
 }
 
 @utility type-normal {
@@ -638,8 +665,7 @@
    * check:fonts holds every rendered character to that. */
   --ds-font-display: var(--font-barlow, "Barlow"), "Symbols Nerd Font Mono", "DS Symbols", sans-serif;
   --ds-font-body: var(--font-barlow, "Barlow"), "Symbols Nerd Font Mono", "DS Symbols", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --ds-font-mono: var(--font-ibm-plex-mono, "IBM Plex Mono"), "Symbols Nerd Font Mono", "DS Symbols", "Courier New", monospace;
-  --ds-font-pixel: var(--font-vt323, "VT323"), "Symbols Nerd Font Mono", "DS Symbols", monospace;
+  --ds-font-mono: var(--font-jetbrains-mono, "JetBrains Mono"), "Symbols Nerd Font Mono", "DS Symbols", "Courier New", monospace;
 }
 
 /* ==========================================================================
@@ -663,7 +689,7 @@
   --ds-border-default: #737e84;
   --ds-border-subtle: #414b51;
   --ds-accent-primary: #38c8e0;
-  --ds-accent-secondary: #b9a6ff;
+  --ds-accent-secondary: #ca95fe;
   --ds-accent-tertiary: #ee92ea;
   --ds-accent-quiet: #9999b0;
   --ds-intent-info: #38c8e0;
@@ -672,7 +698,7 @@
   --ds-intent-danger: #ff8585;
   --ds-delta-added: #68da78;
   --ds-delta-removed: #ff8585;
-  --ds-delta-moved: #b9a6ff;
+  --ds-delta-moved: #ca95fe;
   --ds-delta-ground-added: #17321f;
   --ds-delta-ground-removed: #3a2329;
   --ds-delta-ground-hunk: #26303f;
@@ -680,24 +706,24 @@
   --ds-status-ground-danger: #ff8585;
   --ds-status-ink-warning: #1e2428;
   --ds-status-ink-danger: #1e2428;
-  --ds-syntax-keyword: #b9a6ff;
+  --ds-syntax-keyword: #ca95fe;
   --ds-syntax-string: #68da78;
-  --ds-syntax-constant: #ee92ea;
-  --ds-syntax-function: #88ebff;
-  --ds-syntax-type: #dcb548;
+  --ds-syntax-constant: #fe9b45;
+  --ds-syntax-function: #47c5ff;
+  --ds-syntax-type: #ff8bbf;
   --ds-syntax-comment: #9a9aa1;
   --ds-syntax-punctuation: #b9b9bf;
   --ds-code-ground: #171c20;
   --ds-palette-red: #ff8585;
-  --ds-palette-orange: #ff8c00;
+  --ds-palette-orange: #fe9b45;
   --ds-palette-yellow: #dcb548;
   --ds-palette-green: #68da78;
   --ds-palette-teal: #34d399;
   --ds-palette-cyan: #38c8e0;
-  --ds-palette-blue: #38bdf8;
-  --ds-palette-violet: #b9a6ff;
+  --ds-palette-blue: #47c5ff;
+  --ds-palette-violet: #ca95fe;
   --ds-palette-magenta: #ee92ea;
-  --ds-palette-pink: #fd81bc;
+  --ds-palette-pink: #ff8bbf;
   --ds-palette-bright-red: #ff939b;
   --ds-palette-bright-orange: #ffba85;
   --ds-palette-bright-yellow: #ffeaab;
@@ -779,15 +805,6 @@
   --shadow-hard-intent-success: 4px 4px 0px 0px var(--ds-intent-success);
   --shadow-hard-intent-warning: 4px 4px 0px 0px var(--ds-intent-warning);
   --shadow-hard-intent-danger: 4px 4px 0px 0px var(--ds-intent-danger);
-  --shadow-glow-accent-primary: 0 0 10px color-mix(in oklab, var(--ds-accent-primary) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-primary) 30%, transparent);
-  --shadow-glow-accent-secondary: 0 0 10px color-mix(in oklab, var(--ds-accent-secondary) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-secondary) 30%, transparent);
-  --shadow-glow-accent-tertiary: 0 0 10px color-mix(in oklab, var(--ds-accent-tertiary) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-tertiary) 30%, transparent);
-  --shadow-glow-accent-quiet: 0 0 10px color-mix(in oklab, var(--ds-accent-quiet) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-quiet) 30%, transparent);
-  --shadow-glow-intent-info: 0 0 10px color-mix(in oklab, var(--ds-intent-info) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-intent-info) 30%, transparent);
-  --shadow-glow-intent-success: 0 0 10px color-mix(in oklab, var(--ds-intent-success) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-intent-success) 30%, transparent);
-  --shadow-glow-intent-warning: 0 0 10px color-mix(in oklab, var(--ds-intent-warning) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-intent-warning) 30%, transparent);
-  --shadow-glow-intent-danger: 0 0 10px color-mix(in oklab, var(--ds-intent-danger) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-intent-danger) 30%, transparent);
-  --shadow-glow-accent: 0 0 10px color-mix(in oklab, var(--ds-accent-primary) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-primary) 30%, transparent);
 
 }
 
@@ -808,7 +825,7 @@
   --ds-border-default: #778495;
   --ds-border-subtle: #bdc4cc;
   --ds-accent-primary: #1450d7;
-  --ds-accent-secondary: #7d00f4;
+  --ds-accent-secondary: #7719b6;
   --ds-accent-tertiary: #b4006c;
   --ds-accent-quiet: #576475;
   --ds-intent-info: #1450d7;
@@ -817,7 +834,7 @@
   --ds-intent-danger: #bd0010;
   --ds-delta-added: #006b2e;
   --ds-delta-removed: #bd0010;
-  --ds-delta-moved: #7d00f4;
+  --ds-delta-moved: #7719b6;
   --ds-delta-ground-added: #dcefdc;
   --ds-delta-ground-removed: #f6dcd8;
   --ds-delta-ground-hunk: #e7e2d4;
@@ -825,11 +842,11 @@
   --ds-status-ground-danger: #bd0010;
   --ds-status-ink-warning: #23262e;
   --ds-status-ink-danger: #ffffff;
-  --ds-syntax-keyword: #5b0a8a;
+  --ds-syntax-keyword: #7719b6;
   --ds-syntax-string: #006b2e;
-  --ds-syntax-constant: #a300ad;
+  --ds-syntax-constant: #974503;
   --ds-syntax-function: #1450d7;
-  --ds-syntax-type: #006675;
+  --ds-syntax-type: #b4006c;
   --ds-syntax-comment: #4b5767;
   --ds-syntax-punctuation: #33373f;
   --ds-code-ground: #ffffff;
@@ -840,7 +857,7 @@
   --ds-palette-teal: #006859;
   --ds-palette-cyan: #006675;
   --ds-palette-blue: #1450d7;
-  --ds-palette-violet: #7d00f4;
+  --ds-palette-violet: #7719b6;
   --ds-palette-magenta: #a300ad;
   --ds-palette-pink: #b4006c;
   --ds-palette-bright-red: #8f002a;
@@ -924,16 +941,137 @@
   --shadow-hard-intent-success: 4px 4px 0px 0px var(--ds-intent-success);
   --shadow-hard-intent-warning: 4px 4px 0px 0px var(--ds-intent-warning);
   --shadow-hard-intent-danger: 4px 4px 0px 0px var(--ds-intent-danger);
-  --shadow-glow-accent-primary: 0 0 10px color-mix(in oklab, var(--ds-accent-primary) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-primary) 30%, transparent);
-  --shadow-glow-accent-secondary: 0 0 10px color-mix(in oklab, var(--ds-accent-secondary) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-secondary) 30%, transparent);
-  --shadow-glow-accent-tertiary: 0 0 10px color-mix(in oklab, var(--ds-accent-tertiary) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-tertiary) 30%, transparent);
-  --shadow-glow-accent-quiet: 0 0 10px color-mix(in oklab, var(--ds-accent-quiet) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-quiet) 30%, transparent);
-  --shadow-glow-intent-info: 0 0 10px color-mix(in oklab, var(--ds-intent-info) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-intent-info) 30%, transparent);
-  --shadow-glow-intent-success: 0 0 10px color-mix(in oklab, var(--ds-intent-success) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-intent-success) 30%, transparent);
-  --shadow-glow-intent-warning: 0 0 10px color-mix(in oklab, var(--ds-intent-warning) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-intent-warning) 30%, transparent);
-  --shadow-glow-intent-danger: 0 0 10px color-mix(in oklab, var(--ds-intent-danger) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-intent-danger) 30%, transparent);
-  --shadow-glow-accent: 0 0 10px color-mix(in oklab, var(--ds-accent-primary) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-primary) 30%, transparent);
 
+}
+
+/* ==========================================================================
+   The reader's settings — an override of the active Level (ADR 0018)
+   ========================================================================== */
+
+/* Colours. READER_COLORS in src/theme/levels.ts. */
+:root[data-a11y-colors="red-green"]:not([data-theme]),
+[data-a11y-colors="red-green"][data-theme="slate"],
+[data-a11y-colors="red-green"] [data-theme="slate"] {
+  --ds-delta-added: #47c5ff;
+  --ds-delta-removed: #fe9b45;
+  --ds-delta-moved: #b9b9bf;
+  --ds-delta-ground-added: #15304a;
+  --ds-delta-ground-removed: #40290f;
+  --ds-syntax-constant: #ff8c00;
+  --ds-syntax-function: #ffeaab;
+  --ds-syntax-type: #ff8ebe;
+}
+
+[data-a11y-colors="red-green"][data-theme="sketch"],
+[data-a11y-colors="red-green"] [data-theme="sketch"] {
+  --ds-delta-added: #1450d7;
+  --ds-delta-removed: #974503;
+  --ds-delta-moved: #33373f;
+  --ds-delta-ground-added: #d9e6fa;
+  --ds-delta-ground-removed: #f8e0c8;
+  --ds-syntax-keyword: #5b0a8a;
+  --ds-syntax-string: #004d34;
+  --ds-syntax-constant: #705a00;
+}
+
+:root[data-a11y-colors="blue-yellow"]:not([data-theme]),
+[data-a11y-colors="blue-yellow"][data-theme="slate"],
+[data-a11y-colors="blue-yellow"] [data-theme="slate"] {
+  --ds-syntax-string: #00f7ae;
+  --ds-syntax-constant: #ffba85;
+  --ds-syntax-type: #ff8585;
+}
+
+[data-a11y-colors="blue-yellow"][data-theme="sketch"],
+[data-a11y-colors="blue-yellow"] [data-theme="sketch"] {
+  --ds-syntax-keyword: #5b0a8a;
+  --ds-syntax-string: #024f00;
+  --ds-syntax-constant: #705a00;
+}
+
+:root[data-a11y-colors="none"]:not([data-theme]),
+[data-a11y-colors="none"][data-theme="slate"],
+[data-a11y-colors="none"] [data-theme="slate"] {
+  --ds-syntax-keyword: #e4e4e7;
+  --ds-syntax-string: #b9b9bf;
+  --ds-syntax-constant: #e4e4e7;
+  --ds-syntax-function: #e4e4e7;
+  --ds-syntax-type: #e4e4e7;
+}
+
+[data-a11y-colors="none"][data-theme="sketch"],
+[data-a11y-colors="none"] [data-theme="sketch"] {
+  --ds-syntax-keyword: #23262e;
+  --ds-syntax-string: #33373f;
+  --ds-syntax-constant: #23262e;
+  --ds-syntax-function: #23262e;
+  --ds-syntax-type: #23262e;
+}
+
+/* With no colour to tell code apart, weight and slant do it. */
+[data-a11y-colors="none"] :is(.text-syntax-keyword, [style*="--ds-syntax-keyword"]) {
+  font-weight: 700;
+}
+
+[data-a11y-colors="none"] :is(.text-syntax-type, [style*="--ds-syntax-type"]) {
+  font-style: italic;
+}
+
+/* Contrast. After the colours, so the two can be on together. */
+:root[data-a11y-contrast="high"]:not([data-theme]),
+[data-a11y-contrast="high"][data-theme="slate"],
+[data-a11y-contrast="high"] [data-theme="slate"] {
+  --ds-surface-base: #000000;
+  --ds-surface-raised: #000000;
+  --ds-surface-sunken: #000000;
+  --ds-surface-overlay: rgba(0, 0, 0, 0.8);
+  --ds-text-primary: #ffffff;
+  --ds-text-secondary: #ffffff;
+  --ds-text-muted: #b9b9bf;
+  --ds-text-inverse: #000000;
+  --ds-border-strong: #ffffff;
+  --ds-border-default: #ffffff;
+  --ds-border-subtle: #737e84;
+  --ds-accent-quiet: #b9b9bf;
+  --ds-delta-ground-hunk: #000000;
+  --ds-syntax-comment: #b9b9bf;
+  --ds-code-ground: #000000;
+}
+
+[data-a11y-contrast="high"][data-theme="sketch"],
+[data-a11y-contrast="high"] [data-theme="sketch"] {
+  --ds-surface-base: #ffffff;
+  --ds-surface-sunken: #ffffff;
+  --ds-surface-overlay: rgba(0, 0, 0, 0.8);
+  --ds-text-primary: #000000;
+  --ds-text-secondary: #000000;
+  --ds-text-muted: #33373f;
+  --ds-text-inverse: #ffffff;
+  --ds-border-strong: #000000;
+  --ds-border-default: #000000;
+  --ds-border-subtle: #778495;
+  --ds-accent-quiet: #33373f;
+  --ds-delta-ground-hunk: #ffffff;
+  --ds-syntax-comment: #33373f;
+}
+
+/* In high contrast every surface is the same colour, so a state shown by a
+ * utility such as `hover:bg-surface-raised` is outlined instead. One that a
+ * component decides for itself uses the `high-contrast:` variant. */
+[data-a11y-contrast="high"] :is(
+  [class*="hover:bg-surface-"]:hover:not(:focus-visible, :disabled, [aria-disabled="true"]),
+  [class*="[highlighted]:bg-surface-"][data-highlighted],
+  [class*="aria-selected:bg-surface-"][aria-selected="true"]:not(:focus-visible),
+  [class*="aria-pressed:bg-surface-"][aria-pressed="true"]:not(:focus-visible),
+  [class*="[current=page]:bg-surface-"][aria-current="page"]:not(:focus-visible)
+) {
+  outline: 2px solid var(--ds-border-strong);
+  outline-offset: -2px;
+}
+
+/* Motion is `motion-reduce:`, above. This is the one movement no class asks for. */
+:root[data-a11y-motion="reduced"] {
+  scroll-behavior: auto;
 }
 
 /* Native form controls, scrollbars and the caret follow `color-scheme`, which

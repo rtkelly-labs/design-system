@@ -63,7 +63,7 @@ export const REGIONS = ['lhr1', 'fra1', 'iad1', 'sfo1', 'hnd1', 'syd1', 'gru1'] 
 const AUTHORS = ['akovacs', 'mbello', 'tnakamura', 'jfischer', 'oadeyemi', 'lpereira', 'swu', 'dmoreau'];
 const BRANCHES = ['main', 'main', 'main', 'release/2026.38', 'fix/cold-start', 'feat/usage-caps'];
 
-export type DeployStatus = 'LIVE' | 'FAILED' | 'ROLLED BACK' | 'BUILDING';
+export type DeployStatus = 'Live' | 'Failed' | 'Rolled back' | 'Building';
 
 export interface Deployment {
   id: string;
@@ -88,7 +88,7 @@ function buildDeployments(count: number): Deployment[] {
     at += rng.int(6, 95) * 60_000;
     const roll = rng.next();
     const status: DeployStatus =
-      i === count - 1 ? 'BUILDING' : roll < 0.78 ? 'LIVE' : roll < 0.92 ? 'FAILED' : 'ROLLED BACK';
+      i === count - 1 ? 'Building' : roll < 0.78 ? 'Live' : roll < 0.92 ? 'Failed' : 'Rolled back';
     const branch = rng.pick(BRANCHES);
     rows.push({
       id: `dpl_${rng.hex(8)}`,
@@ -99,7 +99,7 @@ function buildDeployments(count: number): Deployment[] {
       commit: rng.hex(7),
       author: rng.pick(AUTHORS),
       status,
-      duration: status === 'BUILDING' ? 0 : rng.int(38, 540),
+      duration: status === 'Building' ? 0 : rng.int(38, 540),
       startedAt: at,
     });
   }
@@ -145,8 +145,8 @@ export const DEPLOYS_14D: readonly number[] = (() => {
 
 /** Headline figures derived from the rows above, so the cards and the table agree. */
 export const SUMMARY = (() => {
-  const finished = DEPLOYMENTS.filter((d) => d.status !== 'BUILDING');
-  const live = finished.filter((d) => d.status === 'LIVE').length;
+  const finished = DEPLOYMENTS.filter((d) => d.status !== 'Building');
+  const live = finished.filter((d) => d.status === 'Live').length;
   const median = [...finished].map((d) => d.duration).sort((a, b) => a - b)[Math.floor(finished.length / 2)] ?? 0;
   return {
     deploys: DEPLOYMENTS.length,

@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useRef } from 'react';
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { CheckIcon, CopyIcon } from '../../icons';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
 import { cn } from '../../lib/recipe';
 
@@ -97,7 +97,7 @@ export function CodeBlock({
             aria-label="Copy code"
             title="Copy code"
           >
-            {copied ? <Check size={14} /> : <Copy size={14} />}
+            {copied ? <CheckIcon size="sm" /> : <CopyIcon size="sm" />}
           </button>
         )}
         {copyable && (

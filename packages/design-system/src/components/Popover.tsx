@@ -3,7 +3,7 @@
 import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactElement, ReactNode } from 'react';
 import { Popover as BasePopover } from '@base-ui/react/popover';
-import { X } from 'lucide-react';
+import { CloseIcon } from '../icons';
 import { recipe } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
 import { floatingSurface, floatingParts } from './floatingSurface';
@@ -112,6 +112,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
           <BasePopover.Popup
             ref={ref}
             data-slot="popover"
+            data-framed=""
             className={styles.popup({ class: className })}
             {...props}
           >
@@ -128,7 +129,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
                 className={parts.close()}
                 aria-label="Close"
               >
-                <X className="size-4" aria-hidden="true" />
+                <CloseIcon size="sm" />
               </BasePopover.Close>
             </div>
             <div data-slot="popover-body" className={parts.body()}>

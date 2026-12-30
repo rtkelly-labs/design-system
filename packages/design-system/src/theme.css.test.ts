@@ -123,7 +123,6 @@ describe('indirected @theme tokens are re-declared in every level block', () => 
     expect(tokens).not.toContain('--font-sans');
     expect(tokens).not.toContain('--font-display');
     expect(tokens).not.toContain('--font-mono');
-    expect(tokens).not.toContain('--font-pixel');
     expect(levelVarying.has('--font-barlow')).toBe(false);
     expect(levelVarying.has('--ds-font-display')).toBe(false);
   });
@@ -282,7 +281,7 @@ describe('the shape variant matches the nearest data-render', () => {
 /**
  * `strong:` follows the nearest `data-weight`, as the Level variants follow the
  * nearest `data-theme`. A strong card inside a quiet section is strong, and its
- * atoms with it. `quiet:` is its complement: quiet is the default (ADR 0010),
+ * atoms with it. `quiet:` is its complement: quiet is the default (DESIGN.md §6),
  * so an element with no declaration above it is quiet, and exactly one of the
  * two variants matches every element.
  */

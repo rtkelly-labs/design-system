@@ -43,8 +43,8 @@
  * type in the component's own file, following unions, intersections and locally
  * declared aliases, and stopping at anything imported (`HTMLAttributes` and
  * friends are React's to document, not ours). That is the same set
- * `react-docgen` puts in the table — except where react-docgen gives up
- * entirely, which it does on `Button`'s discriminated union, emitting zero
+ * Storybook puts in the table. An earlier extractor, `react-docgen`, gave up
+ * entirely on `Button`'s discriminated union and emitted zero
  * props for the most-used component in the package. A props table that is
  * *empty* passes any check that trusts the generator, so this does not trust
  * it: it finds the props from the type and requires either a JSDoc on the
@@ -107,7 +107,7 @@ const MIN_STORIES = 3;
  * never rise. Lower it in the same commit that documents a component. This gate
  * is finished when the number is 0 and this constant is deleted.
  */
-const CEILING = 43;
+const CEILING = 42;
 
 const EXCLUDED = {
   'Showcase/ChartLab': {
@@ -167,6 +167,8 @@ const UNSTORIED = {
     'Same as `ReportSection`: the disclosure block belongs to the report frame and is shown in place on `Components/Reports/ReportDocument`, where its collapsed and expanded states are both visible against the surrounding document.',
   TimeRangeProvider:
     'Context only, like `ThemeProvider`: it renders its children and nothing else. `Components/Data/TimeRangePicker` documents it — every story there runs inside one, and `SharedCursor` shows the second, cursor-only context it provides.',
+  A11yProvider:
+    'Context only, like `ThemeProvider`. `Components/Overlays/A11yMenu` and `Components/Actions & Forms/A11ySettings` document it: every story on both runs inside one.',
   ThemeProvider:
     'Renders no markup of its own; what a screenshot of it would show is whatever children it is given. `Foundations/Theme Ladder` documents the behaviour, including `scoped`, which is the part with a visible consequence.',
   DocsLink:
