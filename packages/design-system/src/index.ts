@@ -261,6 +261,7 @@ export * from './lib/code';
 export type { CodeMark, CodeMarkTone } from './lib/CodeLines';
 export * from './components/code/CodeView';
 export * from './components/code/ReferenceList';
+export * from './components/code/DependencyLink';
 export * from './components/AlertList';
 export * from './components/IncidentTimeline';
 export * from './lib/pipeline';

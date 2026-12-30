@@ -391,6 +391,8 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-code-codeview--range', snapshot: 'codeview-range.png' },
   { id: 'components-code-referencelist--uses', snapshot: 'referencelist-uses.png' },
   { id: 'components-code-referencelist--folded', snapshot: 'referencelist-folded.png' },
+  { id: 'components-code-dependencylink--each-other', snapshot: 'dependencylink-each-other.png' },
+  { id: 'components-code-dependencylink--not-confirmed', snapshot: 'dependencylink-not-confirmed.png' },
   { id: 'components-data-alertlist--mixed', snapshot: 'alertlist-mixed.png' },
   { id: 'components-data-incidenttimeline--resolved', snapshot: 'incidenttimeline-resolved.png' },
   { id: 'components-feedback-freshnessindicator--fresh', snapshot: 'freshnessindicator-fresh.png' },

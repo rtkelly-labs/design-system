@@ -145,6 +145,7 @@ import * as ComboboxStories from '../../design-system/src/stories/Combobox.stori
 import * as DatePickerStories from '../../design-system/src/stories/DatePicker.stories';
 import * as CodeViewStories from '../../design-system/src/stories/CodeView.stories';
 import * as ReferenceListStories from '../../design-system/src/stories/ReferenceList.stories';
+import * as DependencyLinkStories from '../../design-system/src/stories/DependencyLink.stories';
 import * as TreeViewStories from '../../design-system/src/stories/TreeView.stories';
 import {
   Table,
@@ -526,6 +527,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'ChangeIndex', group: 'Data display', height: 149, layout: 'stack', states: fromStories(ChangeIndexStories, ['Default']) },
   { component: 'CodeView', group: 'Data display', height: 104, layout: 'stack', states: fromStories(CodeViewStories, ['Finding']) },
   { component: 'ReferenceList', rungs: ['sketch'], group: 'Data display', height: 92, layout: 'stack', states: fromStories(ReferenceListStories, ['Uses']) },
+  { component: 'DependencyLink', rungs: ['sketch'], group: 'Data display', height: 66, layout: 'stack', states: fromStories(DependencyLinkStories, ['OneWay']) },
   { component: 'DiffView', group: 'Data display', height: 173, layout: 'stack', states: fromStories(DiffViewStories, ['Default']) },
   { component: 'KeyedDiff', group: 'Data display', height: 119, layout: 'stack', states: fromStories(KeyedDiffStories, ['Default']) },
 

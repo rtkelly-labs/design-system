@@ -99,3 +99,22 @@ export const leafColumnUses: CodeReference[] = [
   { path: 'Emitter/ReadBudget.cs', line: 23, text: '        foreach (LeafColumn col in plan.Columns)', columns: [17, 27] },
   { path: 'Emitter/Compound/CompoundSchema.cs', line: 78, text: '        foreach (LeafColumn col in EmissionPlan.For(model).Columns)', columns: [17, 27] },
 ];
+
+/** Every place `LeafColumns` uses `CompoundBuffers`. There is one. */
+export const leafColumnsUseBuffers: CodeReference[] = [
+  { path: 'Emitter/Compound/LeafColumns.cs', line: 86, text: '    public string PackedType => CompoundBuffers.GetPackedType(Leaf);', columns: [32, 47] },
+];
+
+/** Every place `CompoundBuffers` uses a type that `LeafColumns` declares. */
+export const buffersUseLeafColumns: CodeReference[] = [
+  { path: 'Emitter/Compound/CompoundBuffers.cs', line: 38, text: '        foreach (LeafColumn col in EmissionPlan.For(model).Columns)', columns: [17, 27] },
+  { path: 'Emitter/Compound/CompoundBuffers.cs', line: 38, text: '        foreach (LeafColumn col in EmissionPlan.For(model).Columns)', columns: [35, 47] },
+  { path: 'Emitter/Compound/CompoundBuffers.cs', line: 102, text: '        LeafColumn col,', columns: [8, 18] },
+  { path: 'Emitter/Compound/CompoundBuffers.cs', line: 134, text: '        LeafColumn col,', columns: [8, 18] },
+  { path: 'Emitter/Compound/CompoundBuffers.cs', line: 155, text: '        foreach (LeafColumn col in EmissionPlan.For(model).Columns)', columns: [17, 27] },
+  { path: 'Emitter/Compound/CompoundBuffers.cs', line: 155, text: '        foreach (LeafColumn col in EmissionPlan.For(model).Columns)', columns: [35, 47] },
+  { path: 'Emitter/Compound/CompoundBuffers.cs', line: 199, text: '        foreach (LeafColumn col in EmissionPlan.For(model).Columns)', columns: [17, 27] },
+  { path: 'Emitter/Compound/CompoundBuffers.cs', line: 199, text: '        foreach (LeafColumn col in EmissionPlan.For(model).Columns)', columns: [35, 47] },
+  { path: 'Emitter/Compound/CompoundBuffers.cs', line: 248, text: '        foreach (LeafColumn col in EmissionPlan.For(model).Columns)', columns: [17, 27] },
+  { path: 'Emitter/Compound/CompoundBuffers.cs', line: 248, text: '        foreach (LeafColumn col in EmissionPlan.For(model).Columns)', columns: [35, 47] },
+];

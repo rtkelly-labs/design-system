@@ -31,7 +31,8 @@ const dependencyCircle = recipe({
     name: 'm-0 font-bold wrap-anywhere',
     kind: 'm-0 text-content-muted',
     list: 'm-0 flex list-none flex-col gap-1 p-0',
-    link: 'flex w-full cursor-pointer items-baseline justify-between gap-2 border border-edge-subtle bg-surface-base px-2 py-1 text-left hover:border-edge-strong hover:bg-surface-sunken',
+    link: 'flex min-w-0 flex-1 cursor-pointer items-baseline justify-between gap-2 border border-edge-subtle bg-surface-base px-2 py-1 text-left hover:border-edge-strong hover:bg-surface-sunken',
+    lines: 'shrink-0 cursor-pointer border border-edge-subtle bg-surface-base px-2 py-1 text-content-secondary hover:border-edge-strong hover:bg-surface-sunken',
     clear: 'cursor-pointer self-start border border-edge-default px-2 py-1 hover:bg-surface-sunken',
     muted: 'm-0 text-content-muted',
   },
@@ -62,6 +63,11 @@ export interface DependencyCircleProps extends Omit<HTMLAttributes<HTMLDivElemen
   defaultSelectedId?: string | null;
   /** Called with the id a click, Enter or Space selects, or `null` when Escape or the clear button clears it. */
   onSelectedChange?: (id: string | null) => void;
+  /**
+   * Called when the reader asks for the lines behind a link: `from` uses `to`. Adds a "Lines" button to each
+   * neighbour of the selection. With a group selected, the ids are groups'. Show a `DependencyLink` for it.
+   */
+  onLinkSelect?: (link: { from: string; to: string }) => void;
   /** Accessible name for the drawing. Default `Dependency circle`. */
   title?: string;
 }
@@ -81,7 +87,7 @@ export interface DependencyCircleProps extends Omit<HTMLAttributes<HTMLDivElemen
  * selects and Escape clears. It draws in full without client script, selection included.
  */
 export const DependencyCircle = forwardRef<HTMLDivElement, DependencyCircleProps>(function DependencyCircle(
-  { graph, selectedId: selectedProp, defaultSelectedId = null, onSelectedChange, title = 'Dependency circle', className, ...props },
+  { graph, selectedId: selectedProp, defaultSelectedId = null, onSelectedChange, onLinkSelect, title = 'Dependency circle', className, ...props },
   ref,
 ) {
   const layout = useMemo(() => layoutDependencyCircle(graph), [graph]);
@@ -195,19 +201,30 @@ export const DependencyCircle = forwardRef<HTMLDivElement, DependencyCircleProps
     </svg>
   );
 
-  const direction = (heading: string, items: readonly Neighbour[], none: string) => (
+  const direction = (heading: string, items: readonly Neighbour[], none: string, linkTo: (id: string) => { from: string; to: string }) => (
     <div data-part="direction" className="flex flex-col gap-1">
       <p className={styles.kind()}>{heading}</p>
       {items.length ? (
         <ul className={styles.list()}>
           {items.map((item) => (
-            <li key={item.id} className="m-0 p-0">
+            <li key={item.id} className="m-0 flex gap-1 p-0">
               <button type="button" data-slot="dependency-circle-details-link" className={styles.link()} onClick={() => setSelectedId(item.id)}>
                 <span className="min-w-0 wrap-anywhere">{item.label}</span>
                 {item.links > 1 || item.inferred ? (
                   <span className="shrink-0 text-content-muted">{[item.links > 1 && count(item.links, 'link'), item.inferred && 'inferred'].filter(Boolean).join(', ')}</span>
                 ) : null}
               </button>
+              {onLinkSelect ? (
+                <button
+                  type="button"
+                  data-slot="dependency-circle-link-lines"
+                  className={styles.lines()}
+                  aria-label={`Lines where ${label(linkTo(item.id).from)} uses ${label(linkTo(item.id).to)}`}
+                  onClick={() => onLinkSelect(linkTo(item.id))}
+                >
+                  Lines
+                </button>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -307,8 +324,8 @@ export const DependencyCircle = forwardRef<HTMLDivElement, DependencyCircleProps
                 {selected.kind === 'group' ? `Group of ${nodes.filter((node) => node.group === selected.id).length}` : selected.group !== undefined ? `In ${label(selected.group)}` : null}
               </p>
             </div>
-            {direction('Uses', neighbours(selected, 'uses'), selected.kind === 'group' ? 'Nothing outside the group.' : 'Nothing.')}
-            {direction('Used by', neighbours(selected, 'usedBy'), selected.kind === 'group' ? 'Nothing outside the group.' : 'Nothing.')}
+            {direction('Uses', neighbours(selected, 'uses'), selected.kind === 'group' ? 'Nothing outside the group.' : 'Nothing.', (id) => ({ from: selected.id, to: id }))}
+            {direction('Used by', neighbours(selected, 'usedBy'), selected.kind === 'group' ? 'Nothing outside the group.' : 'Nothing.', (id) => ({ from: id, to: selected.id }))}
             <button type="button" className={styles.clear()} onClick={() => setSelectedId(null)}>Clear selection</button>
           </section>
         ) : null}
