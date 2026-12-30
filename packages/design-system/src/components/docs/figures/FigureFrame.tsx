@@ -8,6 +8,8 @@
 import * as React from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { cn } from '../../../lib/recipe';
+import { DEFAULT_WEIGHT } from '../../../lib/theme';
+import type { Weight } from '../../../lib/theme';
 
 export type FigurePalette = 'mono' | 'duo' | 'multi';
 export type FigureTone = 'primary' | 'secondary' | 'tertiary' | 'idle' | 'empty';
@@ -15,13 +17,12 @@ export type FigureTone = 'primary' | 'secondary' | 'tertiary' | 'idle' | 'empty'
 export const DIM_OPACITY = 0.4;
 
 /** A named glyph ramp, from empty to full. */
-export type GlyphSetName = 'shade' | 'ascii' | 'hash' | 'bar';
+export type GlyphSetName = 'shade' | 'hash' | 'bar';
 
 // Spelled out above and checked here, rather than `keyof typeof GLYPH_SETS`:
 // the public type then names no internal constant.
 export const GLYPH_SETS = {
   shade: ['·', '░', '▒', '▓', '█'],
-  ascii: ['.', '-', '=', '#', '@'],
   hash: ['.', ':', '+', '#', '█'],
   bar: ['▁', '▂', '▃', '▅', '█'],
 } as const satisfies Record<GlyphSetName, readonly string[]>;
@@ -66,56 +67,79 @@ export function words<T extends string>(value: T[] | string): T[] {
   return Array.isArray(value) ? value : value.split(/[\s,]+/).filter(Boolean) as T[];
 }
 
+/** How a figure is set apart from what is round it. */
+export type FigureForm = 'box' | 'line';
+
 export interface FigureFrameProps extends Omit<React.ComponentProps<'figure'>, 'title'> {
-  /** Short caption drawn across the top edge. */
+  /** What the figure is called, drawn as written at its top left. */
   title?: string;
-  /** Character used at each frame corner. */
-  corner?: string;
+  /**
+   * `box` draws a box; `line` draws one line over the title and nothing else. Left out, the parent
+   * decides: a figure is a box, and a quiet one inside something already framed (`data-framed`) is a line.
+   * Use `line` round something that draws boxes of its own, such as `FileChangeTree`.
+   */
+  form?: FigureForm;
+  /**
+   * `quiet` is a thin box with the title inside it, and gives up the box inside another frame. `strong`
+   * is a 2px box with the title in a bar, and keeps its edges wherever it is, for the one figure a page
+   * is about. Like a `Card`, a figure is quiet until it is asked, so one inside something strong stays
+   * quiet. What it holds follows it.
+   */
+  weight?: Weight;
 }
 
+const EDGE = 'border-edge-default strong:border-edge-strong';
+// Quiet, the title is the first line inside the box. Strong, it has a bar of its own.
+const BAR = `strong:border-b-2 ${EDGE} strong:px-4 strong:py-2`;
+const FRAME = {
+  box: {
+    root: `border strong:border-2 ${EDGE} bg-surface-base`,
+    title: `quiet:px-5 quiet:pt-5 ${BAR}`,
+    body: 'p-5',
+    titled: 'quiet:pt-4',
+  },
+  line: { root: `border-t strong:border-t-2 ${EDGE}`, title: 'pt-2', body: 'py-4', titled: '' },
+  /** A box that a framed parent turns into a line, unless it is strong. */
+  auto: {
+    root: `border strong:border-2 ${EDGE} bg-surface-base quiet:in-data-framed:border-x-0 quiet:in-data-framed:border-b-0 quiet:in-data-framed:bg-transparent quiet:in-data-framed:first:border-t-0`,
+    title: `quiet:px-5 quiet:pt-5 quiet:in-data-framed:px-0 quiet:in-data-framed:pt-2 ${BAR}`,
+    body: 'p-5 quiet:in-data-framed:px-0 quiet:in-data-framed:py-4',
+    titled: 'quiet:pt-4',
+  },
+} as const;
+
 /**
- * Shared border and caption for one or more documentation renderers.
+ * Shared frame and title for one or more documentation renderers.
  * Renderers own their data and can also appear without a frame.
  */
-export const FigureFrame = React.forwardRef<HTMLElement, FigureFrameProps>(function FigureFrame({ title, corner = '+', className, children, ...rest }, ref) {
+export const FigureFrame = React.forwardRef<HTMLElement, FigureFrameProps>(function FigureFrame({ title, form, weight = DEFAULT_WEIGHT, className, children, ...rest }, ref) {
+  const resolved = form ?? 'auto';
+  const look = FRAME[resolved];
   return (
     <figure data-slot="figure-frame"
+      data-weight={weight}
       ref={ref}
       aria-label={title ?? 'Document figure'}
-      className={cn(
-        'relative mx-auto my-8 w-full max-w-5xl border-2 border-dashed border-edge-strong bg-surface-base font-sans text-sm text-content-primary',
-        className,
-      )}
+      className={cn('mx-auto my-8 w-full max-w-5xl font-sans text-sm text-content-primary in-data-framed:my-4 in-data-framed:first:mt-0 in-data-framed:last:mb-0', look.root, className)}
       {...rest}
     >
-      <span aria-hidden="true" className="pointer-events-none absolute left-0 top-0 z-10 flex size-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center bg-surface-base font-mono text-xs leading-none text-content-muted">
-        {corner}
-      </span>
-      <span aria-hidden="true" className="pointer-events-none absolute right-0 top-0 z-10 flex size-4 translate-x-1/2 -translate-y-1/2 items-center justify-center bg-surface-base font-mono text-xs leading-none text-content-muted">
-        {corner}
-      </span>
-      <span aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 z-10 flex size-4 -translate-x-1/2 translate-y-1/2 items-center justify-center bg-surface-base font-mono text-xs leading-none text-content-muted">
-        {corner}
-      </span>
-      <span aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 z-10 flex size-4 translate-x-1/2 translate-y-1/2 items-center justify-center bg-surface-base font-mono text-xs leading-none text-content-muted">
-        {corner}
-      </span>
-      {title ? <figcaption className="not-prose absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap bg-surface-base px-3 text-accent-primary">{title}</figcaption> : null}
-      <div className="flex min-w-0 flex-col gap-6 px-5 py-7 sm:px-8 sm:py-8">{children}</div>
+      {title ? <figcaption className={cn('not-prose text-sm font-bold', look.title)}>{title}</figcaption> : null}
+      {/* On the body and not the figure, so the title and the body still answer to the parent. */}
+      <div data-framed={resolved === 'line' ? undefined : ''} className={cn('flex min-w-0 flex-col gap-6', look.body, title && look.titled)}>{children}</div>
     </figure>
   );
 });
 
 /** Internal root for a renderer. The frame owns the inset. */
-export const AsciiFrameBody = React.forwardRef<HTMLDivElement, React.ComponentProps<'div'>>(function AsciiFrameBody({ className, ...props }, ref) {
+export const FigureBody = React.forwardRef<HTMLDivElement, React.ComponentProps<'div'>>(function FigureBody({ className, ...props }, ref) {
   // A figure draws its own `code` and lists, so an article's rules stop here.
-  return <div data-slot="ascii-frame-body" ref={ref} className={cn('not-prose min-w-0', className)} {...props} />;
+  return <div data-slot="figure-body" ref={ref} className={cn('not-prose min-w-0', className)} {...props} />;
 });
 
 /** Markdown children inside a documentation visual. */
-export function AsciiFrameProse({ className, ...props }: React.ComponentProps<'div'>) {
+export function FigureProse({ className, ...props }: React.ComponentProps<'div'>) {
   return (
-    <div data-slot="ascii-frame-prose"
+    <div data-slot="figure-prose"
       className={cn(
         'flex min-w-0 flex-col gap-3 leading-relaxed',
         '[&_p]:m-0 [&_p]:text-pretty',
@@ -134,45 +158,45 @@ export function AsciiFrameProse({ className, ...props }: React.ComponentProps<'d
   );
 }
 
-/** A dashed horizontal rule inside a documentation visual. */
-export function AsciiFrameRule({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div data-slot="ascii-frame-rule" aria-hidden="true" className={cn('my-1 h-px w-full border-t border-dashed border-edge-subtle', className)} {...props} />;
+/** A horizontal line inside a documentation visual. */
+export function FigureRule({ className, ...props }: React.ComponentProps<'div'>) {
+  return <div data-slot="figure-rule" aria-hidden="true" className={cn('my-1 h-px w-full border-t border-edge-subtle', className)} {...props} />;
 }
 
-/** A dashed vertical rule inside a documentation visual. */
-export function AsciiFrameRuleY({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div data-slot="ascii-frame-rule-y" aria-hidden="true" className={cn('w-px self-stretch border-l border-dashed border-edge-subtle', className)} {...props} />;
+/** A vertical line inside a documentation visual. */
+export function FigureRuleY({ className, ...props }: React.ComponentProps<'div'>) {
+  return <div data-slot="figure-rule-y" aria-hidden="true" className={cn('w-px self-stretch border-l border-edge-subtle', className)} {...props} />;
 }
 
 /** A full-width character track used by uptime and related figures. */
-export function AsciiFrameTrack({ className, ...props }: React.ComponentProps<'span'>) {
-  return <span data-slot="ascii-frame-track" aria-hidden="true" className={cn('flex w-full min-w-0 select-none', className)} {...props} />;
+export function FigureTrack({ className, ...props }: React.ComponentProps<'span'>) {
+  return <span data-slot="figure-track" aria-hidden="true" className={cn('flex w-full min-w-0 select-none', className)} {...props} />;
 }
 
 /** One flexible cell in a character track. */
-export function AsciiFrameTick({ className, ...props }: React.ComponentProps<'span'>) {
-  return <span data-slot="ascii-frame-tick" className={cn('min-w-0 flex-1 overflow-hidden text-center', className)} {...props} />;
+export function FigureTick({ className, ...props }: React.ComponentProps<'span'>) {
+  return <span data-slot="figure-tick" className={cn('min-w-0 flex-1 overflow-hidden text-center', className)} {...props} />;
 }
 
-/** ASCII arrow used by flow diagrams. */
-export function AsciiFrameArrow({ accent = false, stretch = false, className }: { accent?: boolean; stretch?: boolean; className?: string }) {
+/** An arrow between two nodes of a flow: a line that takes the room there is, and its head. */
+export function FigureArrow({ accent = false, stretch = false, className }: { accent?: boolean; stretch?: boolean; className?: string }) {
   return (
-    <span data-slot="ascii-frame-arrow" aria-hidden="true" className={cn('flex min-w-6 items-center text-content-muted', stretch && 'flex-1', className)}>
-      <span className={cn('w-full border-t border-dashed border-current', accent && 'text-accent-primary')} />
-      <span className={cn('-ml-1', accent ? 'text-accent-primary' : 'text-content-muted')}>▶</span>
+    <span data-slot="figure-arrow" aria-hidden="true" className={cn('flex min-w-8 items-center', accent ? 'text-accent-primary' : 'text-content-muted', stretch && 'flex-1', className)}>
+      <span className="flex-1 border-t border-current" />
+      <svg viewBox="0 0 8 6" className="h-1.5 w-2 shrink-0 fill-current"><path d="M0 0 8 3 0 6z" /></svg>
     </span>
   );
 }
 
 type WithChildren<P> = P & { children?: ReactNode };
-type AsciiItemComponent<P extends object> = ((props: WithChildren<P>) => null) & {
+type FigureItemComponent<P extends object> = ((props: WithChildren<P>) => null) & {
   graphItem: string;
   displayName?: string;
 };
 
 /** Defines an MDX-only data child that its parent renderer reads. */
-export function defineAsciiItem<P extends object>(name: string): AsciiItemComponent<P> {
-  const Item = (() => null) as unknown as AsciiItemComponent<P>;
+export function defineFigureItem<P extends object>(name: string): FigureItemComponent<P> {
+  const Item = (() => null) as unknown as FigureItemComponent<P>;
   Item.displayName = name;
   Item.graphItem = name;
   return Item;
@@ -248,7 +272,7 @@ export function hasHost(children: ReactNode, tags: string | readonly string[]): 
   });
 }
 
-export function childItems<P extends object>(children: ReactNode, item: AsciiItemComponent<P>): (P & { children?: ReactNode })[] {
+export function childItems<P extends object>(children: ReactNode, item: FigureItemComponent<P>): (P & { children?: ReactNode })[] {
   return elementsOf(children)
     .filter((element) => typeName(element.type) === item.graphItem)
     .map((element) => element.props as P & { children?: ReactNode });

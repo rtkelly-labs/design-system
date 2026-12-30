@@ -56,14 +56,15 @@ their own frame, so related views can share one. For example:
 ```tsx
 import { FigureFrame, Timeline, UptimeStrip } from '@rtkelly-labs/design-system';
 
-<FigureFrame title="SERVICE INCIDENT">
+<FigureFrame title="Service incident">
 	<Timeline events={[{ date: '14:02', label: 'Latency rose' }, { date: '14:11', label: 'Rolled back' }]} />
 	<UptimeStrip days="ok degraded down ok" />
 </FigureFrame>
 ```
 
 Use `ActivityGrid` for dated counts such as commits or blog posts, and
-`GanttChart` for work with start and end dates. `FlowDiagram`, `TreeDiagram`,
+`GanttChart` for work with start and end dates. `CommitGraph` draws commits, or
+a stack of pull requests, with their branches. `FlowDiagram`, `TreeDiagram`,
 `ChangeSummary`, and `BeforeAfter` cover relationships and comparisons.
 `SwatchCompare`, `TokenTable`, and `MetricStrip` are measured comparisons, and
 `TermGrid` is a glossary. `TypeSpecimen` shows every type role as it is drawn

@@ -141,7 +141,7 @@ Anything here is **pinned below latest for a reason**. Check this list before
 
 `pnpm typecheck` in this package runs TypeScript 7, installed beside 6 as `@typescript/native`
 (`npm:typescript@^7.1.2`). It reports the same result in about a seventh of the time (15s to 2s
-on four cores). Everything else — `tsup`'s declarations, ESLint, `react-docgen-typescript` and the
+on four cores). `packages/design-system-report` does the same (11s to 2s). Everything else — `tsup`'s declarations, ESLint, `react-docgen-typescript` and the
 scripts that `import ts from 'typescript'` — still loads 6.
 
 The script calls the compiler by path rather than as `tsc`, because both packages install a `tsc`

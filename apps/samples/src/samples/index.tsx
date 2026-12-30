@@ -26,6 +26,7 @@ import DocsHomePage from '@/apps/docs-home/page';
 import ThreeSidesPage from '@/apps/three-sides/page';
 import SpiralPage from '@/apps/spiral/page';
 import RidgelinePage from '@/apps/ridgeline/page';
+import Sandbox from '@/apps/sandbox/app';
 import AtomicLadder from '@/tiers/AtomicLadder';
 import { CardStage } from '@/cards/CardStage';
 
@@ -78,6 +79,7 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
       <BackgroundsApp />
     </main>
   ),
+  sandbox: () => <Sandbox />,
   'atomic-ladder': () => <AtomicLadder />,
   'card-palette': () => <CardStage card="palette" />,
   'card-type': () => <CardStage card="type" />,

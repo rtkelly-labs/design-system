@@ -202,10 +202,15 @@ function jobsOf(file) {
 const ALL_JOBS = WORKFLOWS.flatMap(jobsOf);
 
 for (const job of ALL_JOBS) {
-  // A job that calls a reusable workflow in this repo cannot carry a ceiling:
-  // GitHub rejects `timeout-minutes` beside `uses:`. Its ceilings are the
-  // called workflow's jobs, which this same loop holds to the rule.
-  const calls = job.body.find(({ text }) => /^\s{4}uses:\s*\.\/\.github\/workflows\/\S+\.ya?ml\s*$/.test(text));
+  // A job that calls a reusable workflow cannot carry a ceiling: GitHub rejects
+  // `timeout-minutes` beside `uses:`. For a workflow in this repo the ceilings
+  // are the called jobs', which this same loop holds to the rule. For one in
+  // another rtkelly-labs repo they are out of this loop's reach, so the call
+  // has to be pinned to a SHA: read the ceilings there when the pin is added or
+  // bumped. Any other owner's reusable workflow still fails.
+  const calls = job.body.find(({ text }) =>
+    /^\s{4}uses:\s*\.\/\.github\/workflows\/\S+\.ya?ml\s*$/.test(text) ||
+    /^\s{4}uses:\s*rtkelly-labs\/[\w.-]+\/\.github\/workflows\/\S+\.ya?ml@[0-9a-f]{40}\s*(?:#.*)?$/.test(text));
   const hasCeiling = Boolean(calls) || job.body.some(({ text }) => /^\s{4}timeout-minutes:\s*\d+/.test(text));
   if (!hasCeiling) {
     problems.push(
@@ -798,10 +803,10 @@ for (const job of ALL_JOBS) {
   }
   images.set(image, [...(images.get(image) ?? []), `${job.file} ${job.id}`]);
   for (const text of texts) {
-    if (/key=(?:visual-verdict|walkthrough-report)-/.test(text) && !text.includes(parsed[2])) {
+    if (/key=(?:visual-verdict|walkthrough-report)-|\s--image\s/.test(text) && !text.includes(parsed[2])) {
       problems.push(
-        `${at}: job \`${job.id}\` builds a cache key from render-inputs.mjs without the image ` +
-          `digest. The hash covers tracked files; the image is the one input none records.`,
+        `${at}: job \`${job.id}\` names a verdict, a report or stored renders without the digest of the ` +
+          `image it runs in. Tracked files are hashed; the image is the one input none records.`,
       );
     }
   }
@@ -868,7 +873,8 @@ for (const job of jobsOf('.github/workflows/ci.yml')) {
  * below may skip on the answer, and `ci` accepts a skip from no other job.
  */
 {
-  const REUSERS = ['unit', 'site', 'samples', 'visual', 'evidence', 'verify'];
+  // `package` skips one step on it, the report generator, and never the job.
+  const REUSERS = ['unit', 'package', 'site', 'samples', 'visual', 'evidence', 'verify'];
   const jobs = jobsOf('.github/workflows/ci.yml').map((job) => ({
     id: job.id,
     body: job.body.map(({ text }) => text).join('\n'),
