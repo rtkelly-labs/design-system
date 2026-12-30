@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'ca26677546d0',
+  reviewed: '742bc15b78ed',
   entries: {
     Select: {
       summary: 'One choice from a list that is too long to show at once.',
