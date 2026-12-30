@@ -14,7 +14,7 @@ in [`docs/adr/`](./docs/adr/).
 **`Pagination` is a strip on a rule, with no boxes.** The current page is a thicker piece of the rule, and the ends are arrows. Three things to check:
 - It has no padding of its own (it had 24px above and 32px below), so space it from outside. If you passed `className="p-0"`, drop it.
 - It starts at the left and no longer spreads to both edges. `className="text-center"` or `text-end` moves it.
-- The navigation region is named `Pagination`, not `Pagination Navigation`, and the narrow form reads `7 of 20`, not `7 / 20`. Change tests that look for either. `label` names it, for two on one page.
+- The navigation region is named `Pagination`, not `Pagination Navigation`, and the narrow form reads `7 of 20`, not `7 / 20`, and is always as wide as on the last page. Change tests that look for either. `label` names it, for two on one page.
 
 `totalPages` can be left out when nobody has counted: give `hasNext`.
 
@@ -44,6 +44,7 @@ in [`docs/adr/`](./docs/adr/).
 - `SymbolCard`: what a name in code is, how it is declared, where, and how much uses it. `SymbolPopover` opens the same from the name, in text or in a line of `CodeView`.
 - `DependencyNeighbours`: one item, what uses it on the left and what it uses on the right. Press a neighbour to put it in the middle. It takes the graph `DependencyCircle` takes.
 - `FileStrips`: files as bars, each as long as its code, marked where something is.
+- `DependencyLayers`: layers in order, counted between, with only the links that break the rule drawn and named.
 
 **`AppsIcon`, `ClipboardIcon` and `DesktopIcon` are new.** Nothing to do.
 
@@ -54,6 +55,8 @@ in [`docs/adr/`](./docs/adr/).
 **A moved change is neutral, not violet.** `--ds-delta-moved` is the colour of `text.secondary` on both themes, so a moved line no longer looks like a keyword. Nothing to do if you show a mark beside it, as `ChangeCount` does; if you told a move apart by colour alone, add one.
 
 **A plain divider is lighter.** The rules inside `TrackCard`, `Accordion`, `AlertList`, `RunTree`, `TickerTape`, `DiffView`, `CodeView`, `ReferenceList` and `DrawingSheet` are drawn in `border.subtle`, as `Divider` is. Outlines, table rules and the rule under a heading stay in `border.default`. Nothing to do.
+
+**`Select` is as wide as its longest option.** In a row it was as wide as the option chosen, so choosing another moved everything beside it. It now takes the width of its longest option, up to 20rem, as a native `<select>` does. A row of them may be wider than it was and wrap sooner: give one a width with `className` where that matters. A `Select` that fills its column is unchanged.
 
 **`FileDrop` and `StagedFiles` are new.** `FileDrop` is a field to choose files in or drop them on; it holds a drop to `accept` and `maxBytes` and names what it did not take. `StagedFiles` lists what was given while it waits, is sent or fails. `useFileDrop` makes anything else, such as a whole page, somewhere to drop files. Neither sends anything. `UploadIcon` is new too. Nothing to do.
 
@@ -67,16 +70,23 @@ in [`docs/adr/`](./docs/adr/).
 
 **Readers have accessibility settings.** Colours (Red-green, Blue-yellow, No colour), contrast and motion. High contrast makes every surface pure white or black. Wrap the application in `<A11yProvider>` inside `ThemeProvider`, and add `getA11yInitScript()` to the script in the head. `IndexShell` and `DocsHeader` then show the settings; in a header of your own, place `<A11yMenu />`. Where a page has both, pass `accessibility={false}` to `IndexShell`. A state you show only by changing a surface needs a `high-contrast:` outline, unless it is a `hover:bg-surface-*` or `aria-*:bg-surface-*` utility, which gets one. `motion-reduce:` now follows the setting too. A script that reads `prefers-reduced-motion` itself does not. The standard code colours change with it, to violet, green, orange, blue and pink. See ADR 0018.
 
+**`TimeRangePicker` fits a narrower pane.** Below about 255px its presets ran past the edge. They now close up first, to about 135px. Nothing to do.
+
 **`ThemeProvider` stores a level only when the reader picks it.** It also stored the one it took from the OS or the page, so a site stopped following the OS after the first visit. Nothing to do. A level that is already stored still counts as a choice.
 
 **Code and terminals share one ground.** `DiffView`, `Terminal` and `TerminalOutput` now sit on `codeGround`, as `CodeBlock` does: white on `sketch`, the darkest slate on `slate`. Give an editor or a terminal of your own `bg-code-ground`, and leave what is around it on the page.
+
+**An address stays inside a `NoteBlock`.** A web address or a path in a note, or in the error a `ResourceState` shows, ran past the frame. It now breaks. Nothing to do.
 
 **Open tabs follow a theme picked in another.** So do a page and its iframes on the same site. Nothing to do. A provider that must keep its own level takes `persist={false}` or `scoped`.
 
 **Violet is purpler, and calmer on paper.** `violet`, and so `accent.secondary`, is `#ca95fe` on `slate` and `#7719b6` on `sketch`. On `slate`, `orange` is `#fe9b45`, `blue` is `#47c5ff` and `pink` is `#ff8bbf`. Nothing to do unless you copied the values; reinstall the `slate` terminal scheme for its new blue.
 
-**Six controls are new.** Nothing to do. They are first versions, and nothing outside this repository has used them yet: tell us what does not fit.
-- `Combobox`: one of a long list, found by typing. It takes the `options` `Select` does.
+**A long name stays inside a `StatCard`.** A label or value with no space to break at, such as a resource name, ran past the card's edge. It now breaks. Nothing to do.
+
+**Seven controls are new.** Nothing to do. They are first versions, and nothing outside this repository has used them yet: tell us what does not fit.
+- `Combobox`: one of a long list, found by typing. It takes the `options` `Select` does, and an option can name a `group`. For a list too long to send, `onSearch` says what was typed and `loading` says you are fetching.
+- `MultiCombobox`: the same for several answers, listed under the field with a button to take each away.
 - `DatePicker`: a day, typed in the browser's own date field or picked from a calendar. The value is `YYYY-MM-DD` text. `min`, `max` and `isDateDisabled` rule days out.
 - `Slider`, and `RangeSlider` with two ends. `onValueCommit` is for work too slow to do on every step.
 - `CommandPalette`: `commands`, grouped and found by typing. It binds no key, so open it from your own `⌘K` handler and from a button.

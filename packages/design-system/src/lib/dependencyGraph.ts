@@ -227,3 +227,56 @@ export function dependencyNeighbours(graph: DependencyGraph, id: string): Depend
   const group = node.group === undefined ? undefined : (graph.groups?.find((entry) => entry.id === node.group)?.label ?? node.group);
   return { node: { id, label: node.label ?? id, ...(group === undefined ? {} : { group }) }, uses: side('from', 'to'), usedBy: side('to', 'from') };
 }
+
+/** `down`: a layer may use any layer under it. `next`: only the one right under it. */
+export type DependencyLayerRule = 'down' | 'next';
+
+export interface DependencyLayer {
+  id: string;
+  label: string;
+  /** How many nodes are in it. */
+  count: number;
+  /** How many links go down across the line under this layer. */
+  crossing: number;
+}
+
+/** The links from one layer to another that the rule does not allow. */
+export interface DependencyLayerBreak {
+  from: DependencyLayer;
+  to: DependencyLayer;
+  links: { from: DependencyNode; to: DependencyNode; inferred: boolean }[];
+}
+
+export interface DependencyLayersResult {
+  layers: DependencyLayer[];
+  breaks: DependencyLayerBreak[];
+  /** Nodes that are in none of the layers. Nothing is known about their links. */
+  outside: number;
+}
+
+/** Checks a graph against layers, the top one first. Links inside a layer are always allowed. */
+export function dependencyLayers(graph: DependencyGraph, order?: readonly string[], rule: DependencyLayerRule = 'down'): DependencyLayersResult {
+  const groups = new Map(byGroup(graph).flatMap(([id, group]) => (id === undefined ? [] : [[id, group] as const])));
+  // A group with nothing in it is still a layer: leaving it out would put the ones on each side of it next to each other.
+  const layers = (order ?? [...new Set([...(graph.groups ?? []).map((group) => group.id), ...groups.keys()])]).map((id): DependencyLayer => {
+    const label = groups.get(id)?.label ?? graph.groups?.find((group) => group.id === id)?.label ?? id;
+    return { id, label, count: groups.get(id)?.nodes.length ?? 0, crossing: 0 };
+  });
+  const level = new Map(layers.map((layer, index) => [layer.id, index]));
+  const nodes = new Map(graph.nodes.map((node) => [node.id, node]));
+  const levelOf = (node: DependencyNode) => (node.group === undefined ? undefined : level.get(node.group));
+  const breaks = new Map<string, DependencyLayerBreak>();
+  for (const edge of drawnEdges(graph)) {
+    const from = nodes.get(edge.from)!;
+    const to = nodes.get(edge.to)!;
+    const above = levelOf(from);
+    const below = levelOf(to);
+    if (above === undefined || below === undefined || above === below) continue;
+    for (let line = above; line < below; line += 1) layers[line]!.crossing += 1;
+    if (rule === 'next' ? below === above + 1 : below > above) continue;
+    const found = breaks.get(key(from.group!, to.group!)) ?? { from: layers[above]!, to: layers[below]!, links: [] };
+    found.links.push({ from, to, inferred: edge.inferred });
+    breaks.set(key(from.group!, to.group!), found);
+  }
+  return { layers, breaks: [...breaks.values()], outside: graph.nodes.filter((node) => levelOf(node) === undefined).length };
+}

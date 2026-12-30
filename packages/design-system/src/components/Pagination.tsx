@@ -56,6 +56,8 @@ const LIVE = 'cursor-pointer border-t-transparent text-content-secondary hover:b
 // The muted role and never a fade, which took the mark below the contrast floor on both levels.
 const OFF = 'cursor-not-allowed border-t-transparent text-content-muted';
 const CURRENT = 'border-t-accent-primary type-strong text-content-primary';
+// As wide as it is on the last page, from `::after`, so that paging does not move the arrows.
+const STATUS = 'flex-col px-control whitespace-nowrap after:invisible after:h-0 after:overflow-hidden after:content-[attr(data-widest)]';
 
 /**
  * A strip of page numbers between a previous and a next, in one of two modes.
@@ -96,6 +98,7 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
   const longest = String(totalPages ?? current + 1).length;
   const jump = known ? renderJump : undefined;
   const status = known ? `${current} of ${totalPages}` : `Page ${current}`;
+  const widest = known ? `${totalPages} of ${totalPages}` : undefined;
 
   /** A way to a page: a link where it has a URL, and a button where it has not. */
   const way = (page: number, children: ReactNode, rel: 'prev' | 'next' | undefined, props: { 'data-slot': string; 'aria-label': string; className: string; 'aria-current'?: 'page' }) =>
@@ -130,8 +133,8 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
           <li>{end(current - 1, current > 1, 'prev', 'Previous Page', <ChevronLeftIcon size="md" />)}</li>
           <li className="@[30rem]:hidden">
             {jump
-              ? jump(<button type="button" data-slot="pagination-status" className={cn(CELL, LIVE, 'px-control whitespace-nowrap')}>{status}</button>)
-              : <span data-slot="pagination-status" className={cn(CELL, 'border-t-transparent px-control whitespace-nowrap text-content-secondary')}>{status}</span>}
+              ? jump(<button type="button" data-slot="pagination-status" data-widest={widest} className={cn(CELL, LIVE, STATUS)}>{status}</button>)
+              : <span data-slot="pagination-status" data-widest={widest} className={cn(CELL, STATUS, 'border-t-transparent text-content-secondary')}>{status}</span>}
           </li>
           {items.map((item) => (
             <li key={item} aria-hidden={typeof item === 'string' && !jump ? true : undefined} className="hidden w-(--cell) min-w-control @[30rem]:block">
