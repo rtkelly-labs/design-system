@@ -72,8 +72,8 @@ const DateField = forwardRef<HTMLInputElement, DateFieldProps & { slot: string; 
     value: valueProp,
     defaultValue = '',
     onValueChange,
-    min,
-    max,
+    min: minProp,
+    max: maxProp,
     isDateDisabled,
     weekStartsOn,
     locale,
@@ -100,6 +100,9 @@ const DateField = forwardRef<HTMLInputElement, DateFieldProps & { slot: string; 
   const styles = calendar();
   const timeId = useId();
   const withTime = defaultTime !== undefined;
+  // A limit with no time is all of its day. The browser ignores one on a field with a time.
+  const min = withTime && minProp && !minProp.includes('T') ? `${minProp}T00:00` : minProp;
+  const max = withTime && maxProp && !maxProp.includes('T') ? `${maxProp}T23:59` : maxProp;
   const [day = '', time = ''] = value.split('T');
   const chosen = isCalendarDate(day) ? day : '';
   const calendarLabel = withTime ? 'Choose a date and time' : 'Choose a date';
@@ -245,8 +248,8 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(function
  *
  * `DatePicker` with a time in the same field: when a deploy starts, when an
  * embargo lifts. The calendar stays open once a day is picked, with the time
- * under it. `min` and `max` take a time too, and a pick outside them is moved to
- * the nearest one allowed.
+ * under it. `min` and `max` can have a time too, and a pick outside them is moved
+ * to the nearest one allowed. Without a time, all of that day is allowed.
  *
  * It goes in and out as `YYYY-MM-DDTHH:mm` text, a wall-clock time with no zone.
  * Say in `helperText` whose clock it is, and add the zone when you store it.
