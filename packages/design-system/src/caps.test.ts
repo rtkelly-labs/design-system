@@ -17,6 +17,7 @@ const ALLOWED: Record<string, readonly Use[]> = {
   'AlertList.tsx': ['group', 'status'],
   'AppShell.tsx': ['group'],
   'Badge.tsx': ['status'],
+  'CommandPalette.tsx': ['group'],
   'Fieldset.tsx': ['group'],
   'FilterBar.tsx': ['group'],
   'IndexShell.tsx': ['title'],

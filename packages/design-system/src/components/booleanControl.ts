@@ -25,7 +25,8 @@ import { recipe } from '../lib/recipe';
  * `dot` and `track` name system colours for that mode; `box` keeps its `X`.
  *
  * No focus class. The global `:focus-visible` outline in `styles.css` is the
- * ring, and a component-level override is exactly the #44 regression that rule
+ * ring (an invalid control only sets its colour and offset, so it joins the
+ * red border), and a component-level override is exactly the #44 regression that rule
  * exists to prevent.
  */
 export const booleanControl = recipe({
@@ -33,7 +34,8 @@ export const booleanControl = recipe({
     control:
       'flex shrink-0 border strong:border-2 border-[var(--field-edge)] [--field-edge:var(--ds-border-default)] strong:[--field-edge:var(--ds-border-strong)] bg-surface-base transition-colors duration-quick ease-brutalist '
       + 'data-[disabled]:cursor-not-allowed data-[disabled]:border-edge-subtle data-[disabled]:bg-surface-sunken '
-      + 'data-[invalid]:border-intent-danger motion-reduce:transition-none',
+      + 'data-[invalid]:border-intent-danger data-[invalid]:[--ds-focus-color:var(--ds-intent-danger)] data-[invalid]:[--ds-focus-offset:0px] '
+      + 'motion-reduce:transition-none',
     mark: 'pointer-events-none',
   },
   variants: {

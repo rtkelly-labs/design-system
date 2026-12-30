@@ -9,8 +9,8 @@ import type { ReactNode } from 'react';
 import * as React from 'react';
 import {
   childItems,
-  defineAsciiItem,
-  AsciiFrameBody,
+  defineFigureItem,
+  FigureBody,
   hasHost,
   itemText,
   listItems,
@@ -44,7 +44,7 @@ export interface TimelineProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /** MDX-only timeline item, for example `<Event date="Mar 18" state="now">Launch</Event>`. */
-export const Event = defineAsciiItem<TimelineEvent>('Event');
+export const Event = defineFigureItem<TimelineEvent>('Event');
 
 const MARK: Record<TimelineState, string> = { done: '●', now: '●', next: '○' };
 
@@ -77,25 +77,25 @@ export const Timeline = React.forwardRef<HTMLDivElement, TimelineProps>(function
   const events = eventsProp ?? eventsOf(children);
 
   return (
-      <AsciiFrameBody data-slot="timeline" ref={ref} {...rest} className={className}>
+      <FigureBody data-slot="timeline" ref={ref} {...rest} className={className}>
         <ol className="flex flex-col" aria-label={label}>
           {events.map((event, index) => {
             const state = event.state ?? 'done';
             const last = index === events.length - 1;
             const label = event.label ?? '';
             return (
-              <li className="flex flex-col" key={`${event.date}-${label}-${index}`}>
+              <li className={cn('relative flex flex-col', !last && 'pb-7')} key={`${event.date}-${label}-${index}`}>
                 <div className="grid grid-cols-[1.25rem_7rem_minmax(0,1fr)] items-baseline gap-x-4" aria-label={`${event.date}: ${label}`}>
                   <span aria-hidden="true" className={cn('select-none text-center leading-none', stateClass(palette, state))}>{MARK[state]}</span>
                   <span className={cn('tabular-nums', state === 'next' ? 'text-content-muted' : 'text-content-primary')}>{event.date}</span>
                   <span className={stateClass(palette, state)}>{label}</span>
                 </div>
-                {last ? null : <div aria-hidden="true" className="grid grid-cols-[1.25rem_7rem_minmax(0,1fr)] gap-x-4 py-1"><span className="select-none text-center text-content-muted">│</span></div>}
+                {last ? null : <span aria-hidden="true" className="absolute top-7 bottom-1 left-2.5 border-l border-edge-default" />}
               </li>
             );
           })}
         </ol>
         <span className="sr-only">{events.length === 0 ? 'Empty timeline.' : `${events.length} timeline event${events.length === 1 ? '' : 's'}.`}</span>
-      </AsciiFrameBody>
+      </FigureBody>
   );
 });

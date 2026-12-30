@@ -112,6 +112,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
           <BasePopover.Popup
             ref={ref}
             data-slot="popover"
+            data-framed=""
             className={styles.popup({ class: className })}
             {...props}
           >

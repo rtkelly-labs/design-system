@@ -103,6 +103,24 @@ export async function waitForStoryRendered(page: Page, storyId: string): Promise
     );
   }
 
+  // Storybook shows a story before it runs its `play`, which may be what opens
+  // the menu the story is about.
+  const settled = await page
+    .waitForFunction(
+      `(() => {
+        const phase = window.__STORYBOOK_PREVIEW__?.currentRender?.phase;
+        return ['played', 'completing', 'completed', 'afterEach', 'finished', 'errored', 'aborted'].includes(phase) && phase;
+      })()`,
+      undefined,
+      { timeout: 15_000 },
+    )
+    .then((handle) => handle.jsonValue())
+    .catch(() => 'still running');
+
+  if (settled === 'still running' || settled === 'errored' || settled === 'aborted') {
+    throw new Error(`Story "${storyId}" rendered, but its \`play\` did not finish: ${settled}.`);
+  }
+
   // Web fonts change text metrics enough to reflow a page after paint.
   await page.evaluate(() => document.fonts.ready);
 }

@@ -31,7 +31,7 @@
  * anything about the code, and a red or slow one must not hold a deployment.
  *
  * `walkthrough` (storybook-walkthrough.yml) photographs every story and asserts
- * nothing. It is the slowest thing on a push to `main`, up to seven minutes, and
+ * nothing. It takes up to seven minutes a day, and
  * a train that finds it running waits for the next one, eight to sixteen hours.
  * Matching is by substring, so these also cover any job whose name contains
  * them — none of the gating jobs does.

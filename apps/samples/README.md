@@ -7,7 +7,7 @@ an npm consumer gets it ([ADR 0013](../../packages/design-system/docs/adr/0013-s
 
 | Sample | Source |
 |---|---|
-| Kanban board, Inbox, Settings, Configuration, Calendar, IDE, Blog, Generated backgrounds | this app (`src/apps/`) |
+| Kanban board, Inbox, Settings, Configuration, Calendar, IDE, Desktop, Blog, Generated backgrounds | this app (`src/apps/`) |
 | SaaS landing page, Observability console, Review report, Pull request review | compositions the package exports |
 
 ## Quick start
@@ -21,6 +21,19 @@ From the repository root, `pnpm samples:install` and `pnpm samples` do the same.
 `pnpm ds git:<ref>` and `pnpm ds path:<another monorepo checkout>` switch the source; `pnpm ds` alone
 (`local`) switches back. Each one is packed into the same tarball npm would serve, so what the
 samples see is what any consumer of the package gets.
+
+## The sandbox
+
+`/sandbox/` draws the components in combinations nobody wrote down: toolbars, forms, tables and whole
+pages, each from a number, so a link to one is the same drawing for whoever opens it. Hold a value to
+keep it in every drawing after, see one in a window of a phone's width, and copy its code. By default
+it keeps the package's rules (one primary action, and the row sets the size of its controls); without
+them, every prop is drawn on its own. What can be chosen is read from the package's types: run
+`node scripts/sandbox-props.mjs` when `pnpm test` says it has moved.
+
+```bash
+pnpm build && pnpm sandbox:sweep     # 100 of each pattern at three widths: what spills, and what does not line up
+```
 
 ## Blind trials
 
@@ -43,6 +56,15 @@ already run. See [AGENTS.md](AGENTS.md#experiments).
 panes appear together. Devtools still show the URLs, and you may recognise your own variant: blinding is
 strongest when the differences are subtle, when someone (or something) else made the variants, and
 with several trials per pair.
+
+## The desktop's apps
+
+A window of `/desktop/` is an iframe, and the two talk by messages alone, so an app can be a page of
+any site. `src/samples/bridge.ts` is the whole of it and imports nothing: copy it into the app, and call
+`joinDesktop` with the origins of the desktops it may join. Then add the app to `src/apps/desktop/data.ts`
+with its `href`. The app can say what it has opened, send a notification, follow a link into another window and
+say that it takes files or that text was copied; the desktop sends it the theme, the thing to show and the files. Each side drops a message from any other
+page or origin. The app's server has to allow being framed by the desktop (`frame-ancestors`).
 
 ## Samples Compendium (A4 HTML, PDF & JSON)
 
@@ -75,8 +97,8 @@ Each plate carries its sample, path, level, width, weight axis status, design-sy
 commit, and DOM visual-weight counts. When a design-system source does not declare `data-weight`
 rules, the weight axis runs as a no-op and is labelled as such on the cover and on every plate.
 
-In CI, `samples.yml` prints both editions in the merge queue, as the `evidence-samples-compendium-<sha>`
-artifact. A pull request gets a review of the pages against its merge base instead, from
+In CI, `samples.yml` prints both editions when it is dispatched (`gh workflow run samples.yml`), as the
+`evidence-samples-compendium-<sha>` artifact. A pull request gets a review of the pages against its merge base instead, from
 `pr-evidence.yml` once it is labelled `ready-to-merge` or on a `/evidence` comment, as
 `evidence-samples-review-<sha>`.
 
