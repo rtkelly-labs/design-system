@@ -1,0 +1,24 @@
+{
+  "pr": "804",
+  "head": "69782b1dd14cc692946c87ccc95badf20f89c3ba",
+  "base": "0db12159e3d856dcf8254c4db7f136817a0f3b94",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 431,
+  "baseStatus": "rendered",
+  "changed": [
+    "pull-request-default",
+    "pull-request-sketch",
+    "reportdocument-quality-gate",
+    "semantic-tokens-roles",
+    "symbolcard-class",
+    "symbolcard-long-signature",
+    "symbolpopover-in-code",
+    "traceviewer-agent-run",
+    "traceviewer-checkout",
+    "trackcard-default"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
