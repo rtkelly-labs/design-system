@@ -1,0 +1,16 @@
+{
+  "pr": "725",
+  "head": "db7a170664920cf944b1311a42610836b7a9a476",
+  "base": "c79fcf054f28779ac9ae2a4617093d2766bad92d",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 325,
+  "baseStatus": "rendered",
+  "changed": [
+    "latencyhistogram-checkout",
+    "observabilityconsole-checkout-incident"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
