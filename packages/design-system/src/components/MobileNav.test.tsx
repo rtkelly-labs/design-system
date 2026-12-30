@@ -78,7 +78,7 @@ describe('MobileNav', () => {
   });
 
   describe("inside a SiteHeader's mobileNav slot", () => {
-    // A controllable `matchMedia`: jsdom ships none. `set` flips the width
+    // A controllable `matchMedia`: there is none by default. `set` flips the width
     // and fires the listeners, as a resize or rotation past the query does.
     function mockWidth(wide: boolean) {
       const listeners = new Set<() => void>();

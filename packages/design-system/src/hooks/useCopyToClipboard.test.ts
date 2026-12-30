@@ -27,7 +27,6 @@ describe('useCopyToClipboard', () => {
   });
 
   afterEach(() => {
-    vi.useRealTimers();
     vi.restoreAllMocks();
     stubClipboard(null);
   });

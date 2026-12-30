@@ -40,6 +40,14 @@ import { afterEach, vi } from 'vitest';
  * one — rather than trusting every test to undo itself, which is the pattern
  * that already failed. `pnpm test:leaks` is the detector that proves it holds.
  */
+/*
+ * jsdom has a `matchMedia` since 31, and it always answers for a light, 1024px
+ * wide screen. A component reads that as the reader's own settings, so a test
+ * would depend on it without saying so. Without one, components use their
+ * defaults, and a test that is about a screen says which with a stub.
+ */
+if (typeof window !== 'undefined') Reflect.deleteProperty(window, 'matchMedia');
+
 const WATCHED: Array<[object, string]> = typeof window === 'undefined' ? [] : [
   [window, 'window'],
   [document, 'document'],
@@ -126,6 +134,11 @@ afterEach(async () => {
   // to restore. Real timers first, then unstub, reinstalls that orphaned fake —
   // a rAF on a clock nothing advances — and Base UI moves Menu and Drawer
   // focus inside a frame, so focus silently stopped moving in every later file.
+  //
+  // A test must not go back to real timers itself in an `afterEach`: that runs
+  // before this, and discards the fake clock with work still on it. jsdom runs
+  // every animation frame from one timeout, so if that was on the discarded
+  // clock, no frame ever runs again in this worker.
   vi.unstubAllGlobals();
   if (vi.isFakeTimers()) vi.runOnlyPendingTimers();
   vi.useRealTimers();

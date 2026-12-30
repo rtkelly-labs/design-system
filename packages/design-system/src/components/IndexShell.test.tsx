@@ -19,7 +19,7 @@ const GROUPS: IndexShellGroup[] = [
 
 const originalMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');
 
-// jsdom ships no `matchMedia`.
+// `src/test-setup.ts` leaves no `matchMedia`.
 function mockPointer(touch: boolean) {
   Object.defineProperty(window, 'matchMedia', {
     configurable: true,
@@ -535,7 +535,6 @@ describe('IndexShell', () => {
     const focused = () => document.activeElement?.querySelector('[data-shape]')?.textContent ?? document.activeElement?.getAttribute('data-part');
     const preview = () => document.querySelector('[data-slot="index-shell-preview"]');
     const heading = () => screen.getByRole('heading', { level: 2 }).textContent;
-    afterEach(() => vi.useRealTimers());
 
     it('steps into a section in a section, and back one at a time to where each step was made', () => {
       renderShell({ defaultOpen: true, groups: deep });

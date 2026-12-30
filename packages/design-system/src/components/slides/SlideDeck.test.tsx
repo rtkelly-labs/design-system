@@ -248,17 +248,13 @@ describe('SlideDeck — announcing the slide', () => {
 
   it('is quiet while autoplay moves the deck, and speaks once it is paused', () => {
     vi.useFakeTimers();
-    try {
-      deck({ autoPlayInterval: 1000 });
-      fireEvent.click(screen.getByRole('button', { name: 'Start autoplay' }));
-      act(() => vi.advanceTimersByTime(1000));
-      expect(shown()).toBe('BETA');
-      expect(status()).toBe('');
-      fireEvent.click(screen.getByRole('button', { name: 'Pause autoplay' }));
-      expect(status()).toBe('Slide 2 of 3');
-    } finally {
-      vi.useRealTimers();
-    }
+    deck({ autoPlayInterval: 1000 });
+    fireEvent.click(screen.getByRole('button', { name: 'Start autoplay' }));
+    act(() => vi.advanceTimersByTime(1000));
+    expect(shown()).toBe('BETA');
+    expect(status()).toBe('');
+    fireEvent.click(screen.getByRole('button', { name: 'Pause autoplay' }));
+    expect(status()).toBe('Slide 2 of 3');
   });
 
   it('has no status when the page owns the navigation', () => {
