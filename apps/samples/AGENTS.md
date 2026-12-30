@@ -145,7 +145,7 @@ are deployed together (`packages/design-system/docs/hosting.md`, "Composition").
   that has to come to, and `pnpm check:stories` says what is missing.
 - **`desktop` has no story.** Its windows open the other samples by address, and a Storybook has none of those.
 - **A story is the page as `?embed=1` shows it.** The level comes from the toolbar, not the address, and a link from one
-  sample to another opens its story (`.storybook/preview.tsx`).
+  sample to another opens its story, with the query and fragment it had (`.storybook/links.ts`).
 
 ## Tiers, cards and proposals
 

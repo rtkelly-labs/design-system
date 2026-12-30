@@ -146,7 +146,9 @@ function watchLook(onChange: () => void) {
 }
 const readLook = () => {
   const { theme = '', weight = 'quiet' } = document.documentElement.dataset;
-  return `?embed=1&level=${theme}&weight=${weight}`;
+  // In Storybook every page is one file, and the story's id says which.
+  const story = new URLSearchParams(location.search).get('id');
+  return `?embed=1&level=${theme}&weight=${weight}${story ? `&id=${story}&viewMode=story` : ''}`;
 };
 /** The page's theme and weight, as the query that gives a frame the same. */
 const useLook = () => useSyncExternalStore(watchLook, readLook, () => '');
