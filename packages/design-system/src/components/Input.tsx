@@ -84,7 +84,10 @@ export const fieldControl = recipe({
     invalid: {
       true: {
         // Focused too, or the accent takes the edge's place while the error is being fixed.
-        control: 'border-intent-danger focus:border-intent-danger',
+        // The ring joins the edge in the same colour, so a focused error has one red outline.
+        control:
+          'border-intent-danger focus:border-intent-danger '
+          + '[--ds-focus-color:var(--ds-intent-danger)] [--ds-focus-offset:0px]',
       },
     },
     interactive: {
