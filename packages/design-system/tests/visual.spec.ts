@@ -1237,6 +1237,35 @@ test.describe('Page shells', () => {
 });
 
 /**
+ * A control in error has a red border, so its focus ring is red and joins it:
+ * one outline, not a blue ring round a red border. Reached with `Tab`, and read
+ * from the resolved style, so an override that brings the blue back is caught.
+ */
+test.describe('Focus on a control in error', () => {
+  for (const story of [
+    'components-actions-forms-input--input-with-error',
+    'components-actions-forms-checkbox--with-error',
+    'components-actions-forms-switch--with-error',
+    'components-actions-forms-radiogroup--with-error',
+  ]) {
+    test(`${story} — one red outline`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'chromium', 'One browser is enough for a colour');
+      await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+      await waitForStoryReady(page, story);
+      const invalid = page.locator('[data-invalid]:focus-visible, [aria-invalid="true"]:focus-visible');
+      for (let press = 0; press < 40 && !(await invalid.count()); press += 1) await page.keyboard.press('Tab');
+      await expect(invalid.first()).toBeVisible();
+      await expect
+        .poll(() => invalid.first().evaluate((element) => {
+          const style = getComputedStyle(element);
+          return { sameColour: style.outlineColor === style.borderTopColor, offset: style.outlineOffset, style: style.outlineStyle };
+        }))
+        .toEqual({ sameColour: true, offset: '0px', style: 'solid' });
+    });
+  }
+});
+
+/**
  * Forced colours (Windows High Contrast) replace every background that is not a
  * system colour, so a state drawn only as a fill vanishes. Each mark is compared
  * with what it sits on, in this run: the same colour means it cannot be seen.
