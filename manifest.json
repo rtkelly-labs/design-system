@@ -1,0 +1,17 @@
+{
+  "pr": "647",
+  "head": "dc34790b427292de660a9fa7bcc550c7e745b80a",
+  "base": "1d77a0048be4cc3c0b2b7ba18dd9d59fb7cea8d2",
+  "baseRef": "claude/clever-galileo-rkyxhu-3-gauge-names",
+  "status": "rendered",
+  "total": 304,
+  "baseStatus": "rendered",
+  "changed": [
+    "figurecompositions-incident",
+    "uptimestrip-default",
+    "uptimestrip-sketch"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
