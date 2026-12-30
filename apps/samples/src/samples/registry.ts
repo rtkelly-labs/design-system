@@ -160,6 +160,13 @@ export const SAMPLES: readonly SampleDef[] = [
     source: 'package',
   },
   {
+    slug: 'landing-verdict',
+    group: 'publish',
+    title: 'Verdict landing page',
+    lede: 'A landing page that opens on a result, not a promise: one number at poster size, which changes colour as it crosses into the part of the screen that was added.',
+    source: 'local',
+  },
+  {
     slug: 'docs-home',
     group: 'fronts',
     part: 'Shapes',

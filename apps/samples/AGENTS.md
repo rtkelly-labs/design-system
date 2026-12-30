@@ -135,6 +135,9 @@ for the title and nothing else. Try a new layout with one short word, one long w
 `src/apps/peaks/appeal.ts` marks highly, and arranges the rest round what was asked for. Change a mark only after
 looking at a sheet of pictures from many seeds: a high mark on a poor picture is a fault in the mark.
 
+`landing-verdict` follows the same rules and is under Publish, because it sells a product and its title is a result: the
+number and the picture both come from `src/apps/landing-verdict/pull-request.ts`, so it takes no `title`.
+
 ## Storybook
 
 `.storybook/` shows the samples as stories, and the package's Storybook shows them in its sidebar under **Samples**. Both

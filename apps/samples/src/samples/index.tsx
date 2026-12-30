@@ -28,6 +28,7 @@ import DeploymentConfiguration from '@/apps/configuration/deployment';
 import CalendarApp from '@/apps/calendar/app';
 import BlogFrontPage from '@/apps/blog/front-page';
 import BlogPostPage, { BlogNotePage } from '@/apps/blog/post';
+import VerdictLandingPage from '@/apps/landing-verdict/page';
 import EditorWorkbench from '@/apps/editor/workbench';
 import CodeExamples from '@/apps/code/app';
 import BackgroundsApp from '@/apps/backgrounds/app';
@@ -67,6 +68,7 @@ const SAMPLE_PAGES: Record<string, (props: { title?: string }) => ReactNode> = {
       </div>
     </main>
   ),
+  'landing-verdict': () => <VerdictLandingPage />,
   'docs-home': (props) => <DocsHomePage {...props} />,
   'three-sides': (props) => <ThreeSidesPage {...props} />,
   spiral: (props) => <SpiralPage {...props} />,

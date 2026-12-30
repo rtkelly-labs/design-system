@@ -472,6 +472,28 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     ],
   },
   {
+    slug: 'landing-verdict',
+    paths: [
+      {
+        id: 'default',
+        label: 'The verdict',
+        description: 'The first screen is the new download, with what was added filled in, and the number crosses into it.',
+        kind: 'default',
+      },
+      {
+        id: 'what-grew',
+        label: 'What grew',
+        description: 'The number explained, file by file.',
+        kind: 'view',
+        drive: async (page) => {
+          const title = page.getByRole('heading', { name: /^One new file/ });
+          await title.waitFor({ state: 'visible' });
+          await title.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+        },
+      },
+    ],
+  },
+  {
     slug: 'docs-home',
     paths: [
       {
