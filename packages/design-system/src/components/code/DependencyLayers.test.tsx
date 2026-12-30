@@ -52,4 +52,17 @@ describe('DependencyLayers', () => {
     expect(layers()).toEqual(['Top1 item1 link down', 'Middle0 items1 link down', 'Low1 item']);
     expect(screen.getByText('1 link breaks it.')).toBeTruthy();
   });
+
+  it('measures its drawings in rem, as the boxes are, and leaves the boxes room beside many pairs', () => {
+    const ids = Array.from({ length: 8 }, (_, index) => `l${index}`);
+    const { container } = render(<DependencyLayers graph={{
+      groups: ids.map((id) => ({ id })),
+      nodes: ids.map((id) => ({ id: `in-${id}`, group: id })),
+      edges: ids.flatMap((from, index) => ids.slice(0, index).map((to) => ({ from: `in-${from}`, to: `in-${to}` }))),
+    }} />);
+    const drawing = container.querySelector('[data-part="breaks"]')!;
+    expect(drawing.querySelectorAll('g')).toHaveLength(28);
+    // Eight boxes of 3rem with 2.25rem between them.
+    expect([drawing.getAttribute('width'), drawing.getAttribute('height')]).toEqual(['7.75rem', '39.75rem']);
+  });
 });

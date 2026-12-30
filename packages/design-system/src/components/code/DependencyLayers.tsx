@@ -4,11 +4,15 @@ import { forwardRef, type HTMLAttributes } from 'react';
 import { dependencyLayers, type DependencyGraph, type DependencyLayer, type DependencyLayerBreak, type DependencyLayerRule } from '../../lib/dependencyGraph';
 import { recipe } from '../../lib/recipe';
 
-/** A layer's box and the space under it, which the lines beside them are drawn to. */
+/** A layer's box and the space under it, which the lines beside them are drawn to, in sixteenths of a rem. */
 const BOX = 48;
 const SPACE = 36;
 const LANE = 14;
 const HEAD = 10;
+/** The most room the lines take. Past eight pairs they are nearer to each other, and the boxes keep their width. */
+const LANES = 8 * LANE;
+/** The boxes grow with the reader's text size, so the drawings beside them are measured in rem too. */
+const rem = (size: number) => `${size / 16}rem`;
 
 const layersRecipe = recipe({
   slots: {
@@ -97,7 +101,7 @@ export const DependencyLayers = forwardRef<HTMLDivElement, DependencyLayersProps
                 </div>
                 {index < layers.length - 1 ? (
                   <div className={styles.between()}>
-                    <svg aria-hidden="true" width={9} height={SPACE} className="shrink-0">
+                    <svg aria-hidden="true" width={rem(9)} height={rem(SPACE)} viewBox={`0 0 9 ${SPACE}`} className="shrink-0">
                       {layer.crossing ? <path d={`M4.5 0V${SPACE - 9}`} strokeWidth={1.5} className="stroke-edge-strong" /> : null}
                       {layer.crossing ? <path d={`M0 ${SPACE - 9}h9l-4.5 9Z`} className="fill-edge-strong" /> : null}
                     </svg>
@@ -150,6 +154,8 @@ function Breaks({ layers, breaks }: { layers: readonly DependencyLayer[]; breaks
   const span = (pair: DependencyLayerBreak) => Math.abs(level.get(pair.from.id)! - level.get(pair.to.id)!);
   // Short ones nearest the boxes, so that they nest and cross as little as they can.
   const drawn = [...breaks].sort((a, b) => span(a) - span(b));
+  const lane = Math.min(LANE, LANES / drawn.length);
+  const width = HEAD + drawn.length * lane + 2;
   /** Where on a box's side one end of a line is, when several share the box. */
   const y = (layer: DependencyLayer, pair: DependencyLayerBreak) => {
     const here = drawn.filter((other) => other.from === layer || other.to === layer);
@@ -157,9 +163,9 @@ function Breaks({ layers, breaks }: { layers: readonly DependencyLayer[]; breaks
     return level.get(layer.id)! * (BOX + SPACE) + BOX / 2 + (here.indexOf(pair) - (here.length - 1) / 2) * step;
   };
   return (
-    <svg aria-hidden="true" data-part="breaks" width={HEAD + drawn.length * LANE + 2} height={height} className="shrink-0">
+    <svg aria-hidden="true" data-part="breaks" width={rem(width)} height={rem(height)} viewBox={`0 0 ${width} ${height}`} className="shrink-0">
       {drawn.map((pair, index) => {
-        const x = HEAD + (index + 1) * LANE - 1;
+        const x = HEAD + (index + 1) * lane - 1;
         const end = y(pair.to, pair);
         return (
           <g key={`${pair.from.id}\u0000${pair.to.id}`} data-from={pair.from.id} data-to={pair.to.id}>
