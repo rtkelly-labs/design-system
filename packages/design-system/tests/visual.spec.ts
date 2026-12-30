@@ -194,6 +194,8 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-actions-forms-checkbox--all-states', snapshot: 'checkbox-all-states.png' },
   { id: 'components-actions-forms-a11ysettings--changed', snapshot: 'a11ysettings-changed.png' },
   { id: 'components-actions-forms-segmentedcontrol--default', snapshot: 'segmentedcontrol-default.png' },
+  { id: 'components-actions-forms-filedrop--with-staged-files', snapshot: 'filedrop-with-staged-files.png' },
+  { id: 'components-actions-forms-filedrop--with-an-error', snapshot: 'filedrop-with-an-error.png' },
   { id: 'components-actions-forms-switch--all-states', snapshot: 'switch-all-states.png' },
   // The groups (#239), on their `AllStates` stories for the same reason: the
   // legend, the group message, the invalid border and group- and option-level

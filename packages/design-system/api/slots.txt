@@ -142,6 +142,8 @@ file-change-tree-note	FileChangeTree
 file-change-tree-root	FileChangeTree
 file-change-tree-tally	FileChangeTree
 file-change-tree-views	FileChangeTree
+file-drop	FileDrop
+file-drop-input	FileDrop
 filter-bar	FilterBar
 filter-bar-chip	FilterBar
 filter-bar-field	FilterBar
@@ -336,6 +338,8 @@ spinner	Spinner
 spinner-mark	Spinner
 spinner-quarter	Spinner
 stack	Stack
+staged-file	(shared)
+staged-files	StagedFiles
 stat-card	StatCard
 statcard-change	(shared)
 statcard-detail	(shared)

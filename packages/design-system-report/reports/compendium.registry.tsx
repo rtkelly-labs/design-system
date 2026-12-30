@@ -59,6 +59,7 @@ import * as DocsHeaderStories from '../../design-system/src/stories/DocsHeader.s
 import * as DocsSidebarStories from '../../design-system/src/stories/DocsSidebar.stories';
 import * as TableOfContentsStories from '../../design-system/src/stories/TableOfContents.stories';
 import * as DocPagerStories from '../../design-system/src/stories/DocPager.stories';
+import * as FileDropStories from '../../design-system/src/stories/FileDrop.stories';
 import * as ContextMenuStories from '../../design-system/src/stories/ContextMenu.stories';
 import * as A11yMenuStories from '../../design-system/src/stories/A11yMenu.stories';
 import * as A11ySettingsStories from '../../design-system/src/stories/A11ySettings.stories';
@@ -426,6 +427,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'DocsSidebar', group: 'Navigation', height: 67, layout: 'side', states: fromStories(DocsSidebarStories, ['Default']) },
   { component: 'TableOfContents', group: 'Navigation', height: 51, layout: 'side', states: fromStories(TableOfContentsStories, ['Default']) },
   { component: 'DocPager', group: 'Navigation', height: 64, layout: 'stack', states: fromStories(DocPagerStories, ['Both']) },
+  { component: 'FileDrop', group: 'Forms', height: 90, layout: 'side', states: fromStories(FileDropStories, ['WithStagedFiles']) },
   { component: 'A11yMenu', group: 'Forms', height: 30, layout: 'side', states: fromStories(A11yMenuStories, ['InAHeader']) },
   { component: 'A11ySettings', group: 'Forms', height: 90, layout: 'side', states: fromStories(A11ySettingsStories, ['Changed']) },
   { component: 'SegmentedControl', group: 'Forms', height: 43, layout: 'side', states: fromStories(SegmentedControlStories, ['Default', 'HiddenLabel']) },

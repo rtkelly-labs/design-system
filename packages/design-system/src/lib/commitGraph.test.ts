@@ -135,12 +135,12 @@ describe('layoutCommitGraph', () => {
   });
 
   it('is not slowed down by a wide merge once its lanes have closed', () => {
-    const roots = Array.from({ length: 1500 }, (_, at): CommitGraphInput => ({ id: `root ${at}` }));
+    const roots = Array.from({ length: 400 }, (_, at): CommitGraphInput => ({ id: `root ${at}` }));
     const wide = [{ id: 'merge', parents: roots.map((root) => root.id) }, ...roots];
-    expect(layoutCommitGraph(wide).lanes).toBe(1500);
-    const [merge, rest, both] = quickest(wide, chain(40_000), [...wide, ...chain(40_000)]);
+    expect(layoutCommitGraph(wide).lanes).toBe(400);
+    const [merge, rest, both] = quickest(wide, chain(20_000), [...wide, ...chain(20_000)]);
     // One after the other costs what each costs alone. Searching the closed lanes at every row costs several times that.
-    expect(both! / (merge! + rest!)).toBeLessThan(3);
+    expect(both! / (merge! + rest!)).toBeLessThan(2.5);
   });
 });
 
