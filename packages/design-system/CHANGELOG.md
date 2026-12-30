@@ -237,6 +237,8 @@ in [`docs/adr/`](./docs/adr/).
 
 **Cards, notes and marketing sections use the type roles.** `Card`, `NoteBlock`, `TLDR`, `TrackCard`, `ColophonCard`, `FeatureGrid`, `PricingGrid` and `CTASection`. What moves by default: a section's heading is `heading-2`, 28px (was 32px); a `PricingTier`'s price is `stat`, 30px (was 48px); a full `Card`'s title is `heading-3`, 20px (was 24px), and the title of a panel, a note or a tier is `heading-4`, 16px (was 14px to 18px). Sentences are `body`, 16px (were 14px). To have larger ones, set `--ds-role-heading-2-size` or `--ds-role-stat-size` on the page or the section.
 
+**`BlogPost` uses the type roles.** Text you put in it outside a `Prose` is `body`, 16px, as it is inside one (was 18px). The byline is `note`, and the author's name is `heading-4`, 16px (was 18px). Tags wrap on a phone.
+
 **Titles, headers, footers and navigation use the type roles.** `PageTitle`, `PageHeader` and `StatusPage` titles are the `heading-1` role: 36px, or 24px on a dense page. They grew with the window, to 48px, 60px and 30px. Set `--ds-role-heading-1-size` on the page to have them larger. Their subtitles, and the text of an `EmptyState`, are the `body` role (16px, or 14px on a dense page), and an `EmptyState`'s title is `heading-3`. A long word in a title breaks, where it ran off a phone.
 
 **`LatencyHistogram`'s `slo` label is above the bars**, in a row of its own with the percentiles, and no line runs through a label that fits. A chart with more than three labels is one line taller for each extra one; with a `height` of your own, the plot gives up that room.

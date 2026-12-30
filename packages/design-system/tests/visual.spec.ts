@@ -177,6 +177,7 @@ const CASES: readonly VisualCase[] = [
   // The author card as data and as a slot (issue 250): a guest's derived
   // initials, link and bio; an `Avatar` in the initials' place; and the
   // `authorCard` slot replacing the card. The default card is the row above.
+  { id: 'blog-blogpost--long-everything', snapshot: 'blogpost-long-everything.png', fullPage: true },
   { id: 'blog-blogpost--guest-author', snapshot: 'blogpost-guest-author.png', fullPage: true },
   { id: 'blog-blogpost--with-avatar', snapshot: 'blogpost-with-avatar.png', fullPage: true },
   { id: 'blog-blogpost--custom-author-card', snapshot: 'blogpost-custom-author-card.png', fullPage: true },
