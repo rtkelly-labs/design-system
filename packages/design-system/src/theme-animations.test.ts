@@ -65,11 +65,11 @@ describe('theme.css alone generates the animations the components use', () => {
     // instead of needing it edited — but the three from #302 must be among them.
     expect(candidates).toEqual(
       expect.arrayContaining([
-        'animate-ds-spin',
-        'motion-reduce:animate-ds-spin-slow',
-        'animate-ds-pulse',
-        'data-[indeterminate]:animate-ds-track',
-        'motion-reduce:data-[indeterminate]:animate-ds-pulse',
+        'animate-ds-step',
+        'motion-reduce:animate-ds-step-slow',
+        'animate-ds-blink',
+        'data-[indeterminate]:animate-ds-march',
+        'motion-reduce:data-[indeterminate]:animate-ds-march-slow',
       ]),
     );
   });
@@ -95,10 +95,14 @@ describe('theme.css alone generates the animations the components use', () => {
     expect([...referenced].filter((name) => !declared.has(name))).toEqual([]);
   });
 
-  it('keeps the reduced-motion partners behind the media query', async () => {
-    const css = await compileConsumer(['motion-reduce:animate-ds-spin-slow']);
-    expect(css).toMatch(
-      /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.motion-reduce\\:animate-ds-spin-slow\s*\{\s*animation: var\(--animate-ds-spin-slow\)/,
-    );
+  it('keeps the reduced-motion partners behind the media query, or the page\'s own setting (ADR 0018)', async () => {
+    const css = await compileConsumer(['motion-reduce:animate-ds-step-slow']);
+    const rules = [...css.matchAll(/(@media \(prefers-reduced-motion: reduce\)\s*\{\s*)?\.motion-reduce\\:animate-ds-step-slow(\S.*?)\s*\{\s*animation: var\(--animate-ds-step-slow\)/g)];
+    expect(rules.map(([, media, where]) => [media !== undefined, where])).toEqual([
+      // The system asks, and the reader has not chosen full motion.
+      [true, ':where(:root:not([data-a11y-motion="full"]), :root:not([data-a11y-motion="full"]) *)'],
+      // The reader asks, whatever the system says.
+      [false, ':where(:root[data-a11y-motion="reduced"], :root[data-a11y-motion="reduced"] *)'],
+    ]);
   });
 });

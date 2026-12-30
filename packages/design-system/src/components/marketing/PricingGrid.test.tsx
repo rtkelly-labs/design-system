@@ -18,15 +18,6 @@ describe('PricingGrid', () => {
     ]);
     expect(region.querySelector('[data-slot="pricing-grid-items"]')?.className).toContain('md:grid-cols-2');
   });
-
-  it('forwards its ref, merges className and spreads the rest', () => {
-    const ref = createRef<HTMLElement>();
-    render(<PricingGrid ref={ref} className="mt-0" data-testid="g" />);
-    const root = screen.getByTestId('g');
-    expect(ref.current).toBe(root);
-    expect(root.dataset.slot).toBe('pricing-grid');
-    expect(root.className).toContain('mt-0');
-  });
 });
 
 describe('PricingTier', () => {

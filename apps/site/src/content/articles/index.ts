@@ -12,14 +12,14 @@ export const overview: ArticleDef = {
   title: 'Overview',
   group: 'Getting started',
   lede:
-    'A brutalist component library for React. It has two independently drawn levels, colour addressed by role, and contrast checked in CI. This site is built with it.',
+    'A component library for React. It has two independently drawn levels, colour addressed by role, and contrast checked in CI. This site is built with it.',
   sections: [
     { id: 'what-it-is', title: 'What it is', depth: 2 },
     { id: 'principles', title: 'Principles', depth: 2 },
     { id: 'this-site', title: 'How this site is built', depth: 2 },
     { id: 'where-next', title: 'Where next', depth: 2 },
   ],
-  keywords: 'introduction about principles roles levels midnight sketch',
+  keywords: 'introduction about principles roles levels slate sketch',
 };
 
 export const installation: ArticleDef = {
@@ -33,6 +33,7 @@ export const installation: ArticleDef = {
     { id: 'stylesheet', title: 'Import the stylesheet', depth: 2 },
     { id: 'provider', title: 'Mount the provider', depth: 2 },
     { id: 'flash', title: 'Prevent the theme flash', depth: 2 },
+    { id: 'accessibility', title: 'Offer the accessibility settings', depth: 2 },
     { id: 'nextjs', title: 'Next.js App Router', depth: 2 },
     { id: 'client-boundary', title: 'The client boundary', depth: 3 },
     { id: 'router-links', title: 'Router links', depth: 3 },
@@ -44,7 +45,7 @@ export const installation: ArticleDef = {
 export const catalogue: ArticleDef = {
   href: '/docs/components',
   title: 'All components',
-  group: 'Getting started',
+  group: 'Components',
   lede:
     'Every component with a story, filed exactly as Storybook files it. Components with a page here link to it. The rest link to their Storybook docs until their page is written.',
   sections: catalogueSections().map((s) => ({ id: s.id, title: s.title, depth: 2 as const })),

@@ -98,6 +98,19 @@ such file existed. Note it runs before `pnpm build`, so `dist/` is asserted to b
 *declared*, not to be present.
 
 
+## 📐 Conformance
+
+`src/conformance/` checks, once for every exported component, what a caller relies on to compose with
+it: a ref reaches the root, so do extra props, a class (which wins over the component's own) and a
+style, all on one element; React has nothing to say about it under `StrictMode`; and the server's
+markup hydrates. Components are found by `analyse()` and rendered from their own stories, so a new
+one is covered when it is exported.
+
+**Do not write those tests again in a component's file.** Its file is for what only it does. A part
+(`MenuItem`, `TabsPanel`) is not covered, because it needs its parent; test its ref and class where
+it matters. `KNOWN_GAPS` lists what does not hold yet. It only shrinks: a fixed component fails until
+its entry goes, and a new one does not get an entry.
+
 ## 🎲 Model-based tests
 
 `*.model.test.tsx` files check an interactive component against a small model
@@ -106,7 +119,8 @@ action is applied twice: to the rendered component through Testing Library,
 and to a plain-data model. After every step the test checks that the DOM says
 what the model says. A failure shrinks to the shortest sequence that still
 fails and prints it, so it reads as a reproduction rather than a seed.
-`FilterBar` and `Menu` have one.
+`FilterBar` and `Menu` have one, and
+`useRovingFocus` has one that runs against every component built on it.
 
 Write one when a component is a state machine the example tests can only
 sample: several keys, an edit mode, controlled and uncontrolled ownership.
@@ -129,49 +143,23 @@ nobody thought to write.
 
 `src/public-api.types.test.tsx` is the type-level counterpart. Its
 `expectTypeOf` assertions and `@ts-expect-error` negatives pin promises a
-consumer builds on: narrowing, ref element types, rejected props. `check:api`
-sees the text of the surface; this file sees what that text allows.
+consumer builds on: narrowing, ref element types, rejected props. The `api`
+evidence part records the text of the surface; this file sees what that text
+allows, and it is the gate of the two.
 
 ## 🔡 Type tests against the build
 
-`type-tests/*.test-d.tsx` asks the same kind of question of the **built**
-declarations. It imports `@rtkelly-labs/design-system` by name, so `exports`
-sends it to `dist/index.d.ts`, and compiles with `type-tests/tsconfig.json` — a
-consumer's settings, without this package's `paths` or
-`allowImportingTsExtensions`. `pnpm test:types` runs it in Vitest's typecheck
-mode (`vitest.types.config.mts`, `typecheck.only`), which reports a failed
-assertion against the `it` it sits in. It needs `pnpm build`, so it runs in the
-`build` job, not `test`.
+`type-tests/*.test-d.tsx` asks the same kind of question of the **built** declarations. It imports
+`@rtkelly-labs/design-system` by name, so `exports` sends it to `dist/index.d.ts`, and compiles with a
+consumer's settings (`type-tests/tsconfig.json`). `pnpm test:types` runs it, after `pnpm build`.
 
-It exists beside `src/public-api.types.test.tsx` because the two can differ:
-tsup's declaration bundler rewrites types on the way out — `ButtonProps` leaves
-as four distributed `Omit<…, "ref">` members — and a promise that holds in
-`src/` and not in `dist/` is broken for every consumer. It covers what a
-consumer leans on: closed variant unions (and roles, not hues — rule 3),
-required props, the `href` switch on `Button`, forwarded ref types, value-typed
-change handlers, and `DataTable`'s row type flowing from `data` into every
-callback. Keep it to promises; one assertion per component is not the goal.
+It exists beside `src/public-api.types.test.tsx` because the two can differ: the declaration bundler rewrites types
+on the way out, and a promise that holds in `src/` and not in `dist/` is broken for every consumer. Keep it to
+promises a consumer leans on; one assertion per component is not the goal.
 
-Two things to know when writing one:
-
-- **A ref negative only works in one direction.** DOM element types are
-  structural, and `HTMLInputElement` satisfies `HTMLDivElement` (both have
-  `align`), so `<Card ref={inputRef}>` compiles. A ref can be rejected only
-  when its element lacks members the rendered one has — a div ref on a button.
-- **Vitest's typecheck mode is a second `tsc`.** Pointed at `src/` it re-checks
-  the whole package — 15s measured, the same work `pnpm typecheck` already
-  did — which is why the source-level file stays inside `pnpm typecheck` and
-  only the consumer-level one runs through Vitest, over 156 files in ~4s.
-
-`pnpm check:type-cost` weighs what the same consumer setup pays.
-`type-tests/cost/` holds three files — the blog's twelve imports, `DataTable`
-over both column forms, and every export named once under
-`skipLibCheck: false` — and the gate compiles each with
-`tsc --extendedDiagnostics` and holds its **instantiation count** under a
-ceiling written in `scripts/check-type-cost.mjs` (measured + 5%). The count is
-deterministic for a given tree and TypeScript; check time and memory are
-printed by `--list` and never gated. A TypeScript upgrade moves every count,
-so that PR re-measures them all.
+**A ref negative only works in one direction.** DOM element types are structural, and `HTMLInputElement` satisfies
+`HTMLDivElement`, so `<Card ref={inputRef}>` compiles. A ref can be rejected only when its element lacks members the
+rendered one has, such as a div ref on a button.
 
 ## 🧬 Mutation testing
 
@@ -195,3 +183,18 @@ the number.
 - **Comparing two `mutation.json` files:** key each mutant by its start *and*
   end location. Start alone collides (`a && b` and `a` share one) and invents
   status changes.
+
+## 🧭 Exploration
+
+`pnpm test:explore` runs [Bombadil](https://github.com/antithesishq/bombadil) over the built Storybook. It
+presses keys, clicks and points at random in a real browser, and after every action checks the
+properties in `tests/exploration/focus.ts`: focus is never taken, an arrow key never drops it on the
+page, Tab always moves on, a tree is one tab stop, and nothing throws. There is no model or agent
+in the loop. Like mutation testing it is an instrument, not a gate, and runs in `experiments.yml` when a
+PR carries the `experiment:exploration` label.
+
+It sees what jsdom cannot: the order of real browser events, and what happens between two frames. A
+violation prints the property and the state, and leaves a trace to step through with `pnpm exec
+bombadil browser inspect`. **Read the trace before believing it.** The usual false alarm is a property
+that mistakes one element for another as a live story redraws. Fix that in the property. Do not
+delete the property or stop the action that found it.

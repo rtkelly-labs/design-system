@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { cn } from '../../../lib/recipe';
-import { childItems, defineAsciiItem } from './FigureFrame';
+import { childItems, defineFigureItem } from './FigureFrame';
 
 export interface TermItem {
   /** The word being defined. */
@@ -12,7 +12,7 @@ export interface TermItem {
 }
 
 /** MDX-only glossary entry, for example `<Term term="Chroma" scale="0 = grey">How colourful.</Term>`. */
-export const Term = defineAsciiItem<TermItem>('Term');
+export const Term = defineFigureItem<TermItem>('Term');
 
 export interface TermGridProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Accessible name for the glossary. */
@@ -38,7 +38,7 @@ export const TermGrid = React.forwardRef<HTMLDivElement, TermGridProps>(function
           <div key={`${t.term}-${i}`} className="flex flex-col gap-1 border-b border-edge-subtle p-4 sm:odd:border-r">
             <dt className="font-display text-sm font-bold text-content-primary">{t.term}</dt>
             {t.children && <dd className="m-0 text-sm text-content-secondary [&_p]:m-0">{t.children}</dd>}
-            {t.scale && <dd className="m-0 font-mono text-xs text-content-muted">{t.scale}</dd>}
+            {t.scale && <dd className="m-0 font-sans text-xs text-content-muted">{t.scale}</dd>}
           </div>
         ))}
       </dl>

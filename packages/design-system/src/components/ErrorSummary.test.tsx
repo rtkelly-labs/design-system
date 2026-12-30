@@ -1,7 +1,7 @@
 import { createEvent, fireEvent, render, screen, within } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { createRef } from 'react';
+import type { CSSProperties } from 'react';
 import { describe, expect, it } from 'vitest';
 import { Checkbox } from './Checkbox';
 import { ErrorSummary } from './ErrorSummary';
@@ -37,6 +37,18 @@ describe('ErrorSummary', () => {
       const { container } = render(<ErrorSummary errors={[]} />);
 
       expect(container.innerHTML).toBe('');
+    });
+
+    it('draws its focus ring as a thicker danger edge, in a colour a caller can change', () => {
+      render(<ErrorSummary errors={ERRORS} style={{ '--ds-focus-color': 'black' } as CSSProperties} />);
+
+      const classes = summary().className.split(/\s+/);
+      expect(classes).toContain('[--ds-focus-color:var(--ds-intent-danger)]');
+      // Only while the box itself is focused, so a link inside keeps the usual gap.
+      expect(classes).toContain('focus-visible:[--ds-focus-offset:0px]');
+      expect(summary().style.getPropertyValue('--ds-focus-color')).toBe('black');
+      const css = readFileSync(path.resolve(process.cwd(), 'src/styles.css'), 'utf8');
+      expect(css).toContain('solid var(--ds-focus-color, var(--ds-accent-primary))');
     });
 
     it('is a region named by its heading', () => {
@@ -290,31 +302,6 @@ describe('ErrorSummary', () => {
   });
 
   describe('component contract', () => {
-    it('forwards its ref to the region', () => {
-      const ref = createRef<HTMLElement>();
-      render(<ErrorSummary ref={ref} errors={ERRORS} />);
-
-      expect(ref.current).toBe(summary());
-    });
-
-    it('merges a caller class and style, and spreads other props', () => {
-      render(
-        <ErrorSummary
-          errors={ERRORS}
-          className="mb-8"
-          style={{ maxWidth: '40rem' }}
-          data-testid="summary"
-          id="form-errors"
-        />,
-      );
-
-      expect(summary().className).toContain('mb-8');
-      expect(summary().className).toContain('border-intent-danger');
-      expect(summary().style.maxWidth).toBe('40rem');
-      expect(summary().dataset.testid).toBe('summary');
-      expect(summary().id).toBe('form-errors');
-    });
-
     it('holds no copy of any one form in its implementation', () => {
       const source = readFileSync(path.join(__dirname, 'ErrorSummary.tsx'), 'utf8');
       const code = source

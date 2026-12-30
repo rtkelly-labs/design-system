@@ -98,7 +98,7 @@ const meta: Meta<typeof TimeSeriesChart> = {
     docs: {
       description: {
         component:
-          'The metrics chart of an observability dashboard: lines, areas or stacked areas over time, with dashed thresholds (danger tints the band above), annotations, a legend that hides series, a crosshair readout and drag-to-zoom. Inside a `TimeRangeProvider` it follows the shared window and cursor, so hovering one chart draws the same moment on all of them and a drag zooms them all. The plot is one tab stop: Left/Right step sample by sample, Home/End jump, Escape clears. Series colours are roles, cycling through five, never `accent-tertiary` — on midnight that is the danger pink. Every design choice is a prop; `TIME_SERIES_VARIANTS` lists their values.',
+          'The metrics chart of an observability dashboard: lines, areas or stacked areas over time, with dashed thresholds (danger tints the band above), annotations, a legend that hides series, a crosshair readout and drag-to-zoom. Inside a `TimeRangeProvider` it follows the shared window and cursor, so hovering one chart draws the same moment on all of them and a drag zooms them all. The plot is one tab stop: Left/Right step sample by sample, Home/End jump, Escape clears. Series colours are roles, cycling through two and a neutral, never `accent-tertiary`, the accent nearest the danger red. Every design choice is a prop; `TIME_SERIES_VARIANTS` lists their values.',
       },
     },
   },
@@ -188,7 +188,7 @@ function VariationMatrixDemo() {
     <div className="flex flex-col gap-5 font-mono text-xs text-content-primary">
       {AXES.map((axis) => (
         <section key={axis} aria-label={axis} className="flex flex-col gap-1.5">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-content-secondary">{axis}</h3>
+          <h3 className="text-xs font-bold text-content-secondary">{axis}</h3>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-3">
             {TIME_SERIES_VARIANTS[axis].map((value) => (
               <figure key={value} className="flex min-w-0 flex-col gap-1 border border-edge-subtle p-2">

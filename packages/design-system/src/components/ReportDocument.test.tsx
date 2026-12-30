@@ -1,9 +1,15 @@
-import { createRef } from 'react';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { ReportDetails, ReportDocument, ReportSection } from './ReportDocument';
 
 describe('ReportDocument', () => {
+  it('allows a project identifier to wrap within the report heading on phones', () => {
+    const title = 'Parquet.SourceGenerator review';
+    render(<ReportDocument title={title}><p>Summary</p></ReportDocument>);
+    const heading = screen.getByRole('heading', { level: 1, name: title });
+    expect(heading.classList.contains('max-sm:wrap-anywhere')).toBe(true);
+  });
+
   it('renders the title as the document heading, and the metadata as a definition list', () => {
     render(
       <ReportDocument
@@ -20,21 +26,6 @@ describe('ReportDocument', () => {
     // what a screen reader needs to read the strip as pairs.
     expect(screen.getByRole('term').textContent).toBe('Commit');
     expect(screen.getByRole('definition').textContent).toBe('abc1234');
-  });
-
-  it('forwards its ref and merges a caller className without dropping its own', () => {
-    const ref = createRef<HTMLElement>();
-    render(
-      <ReportDocument ref={ref} title="T" className="max-w-none">
-        <p>body</p>
-      </ReportDocument>,
-    );
-
-    expect(ref.current?.tagName).toBe('ARTICLE');
-    expect(ref.current?.classList.contains('max-w-none')).toBe(true);
-    // The recipe's own class survives the merge — a caller adding one must not
-    // silently replace the frame's surface.
-    expect(ref.current?.classList.contains('bg-surface-base')).toBe(true);
   });
 });
 
@@ -78,7 +69,7 @@ describe('ReportDetails', () => {
     expect(document.querySelector('details')?.open).toBe(true);
   });
 
-  it('hides the [+]/[-] marker from assistive technology, which already announces the state', () => {
+  it('hides the open and closed marker from assistive technology, which already announces the state', () => {
     render(
       <ReportDetails summary="Stack trace" note="12 frames">
         <pre>frames</pre>
@@ -86,7 +77,8 @@ describe('ReportDetails', () => {
     );
 
     const marker = document.querySelector('summary [aria-hidden="true"]');
-    expect(marker).not.toBeNull();
+    expect(marker?.querySelectorAll('svg')).toHaveLength(2);
+    expect(marker?.textContent).toBe('');
     expect(screen.getByText('12 frames')).not.toBeNull();
   });
 });

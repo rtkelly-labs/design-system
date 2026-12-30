@@ -6,36 +6,38 @@ import { ToastProvider } from '../../components/Toast';
 import { ContentStudio, FinanceConsole } from './fixtures';
 
 /**
- * Issue 249's claim is that one `AppShell` holds two unrelated admin
+ * Issue 249's claim is that one shell holds two unrelated admin
  * applications with no change to the shell between them. Pixels show the
- * layouts; these pin the parts a screenshot cannot: the landmarks each one
- * ends up with, the sync notification `AdminDashboardLayout` used to own, and
+ * layouts; these pin the parts a screenshot cannot: the one main each has
+ * and how it is moved about in, the sync notification `AdminDashboardLayout` used to own, and
  * that the finance content really did leave the package.
  */
-describe('admin applications on AppShell', () => {
+describe('admin applications on IndexShell', () => {
+  const open = (name: string) => {
+    fireEvent.click(document.querySelector('[data-slot="index-shell-corner"]')!);
+    return within(screen.getByRole('navigation', { name }));
+  };
+
   it.each([
-    ['FinanceConsole', <FinanceConsole key="f" />, 'Admin console'],
-    ['ContentStudio', <ContentStudio key="c" />, 'Content studio'],
-  ])('%s has one main, a named sidebar and a named header', (_, app, name) => {
+    ['FinanceConsole', <FinanceConsole key="f" />, 'Overview'],
+    ['ContentStudio', <ContentStudio key="c" />, 'Posts'],
+  ])('%s has one main, named for its page', (_, app, name) => {
     render(app);
     expect(screen.getAllByRole('main')).toHaveLength(1);
-    expect(screen.getByRole('complementary', { name })).toBeTruthy();
-    expect(screen.getByRole('banner', { name })).toBeTruthy();
+    expect(screen.getByRole('main', { name })).toBeTruthy();
   });
 
   it('follows the finance console navigation', () => {
     render(<FinanceConsole />);
-    const nav = screen.getByRole('navigation', { name: 'Admin' });
-    fireEvent.click(within(nav).getByRole('button', { name: /Rule engine/ }));
+    fireEvent.click(open('Admin console').getByRole('link', { name: /Rule engine/ }));
     expect(screen.getByRole('main', { name: 'Rule engine' })).toBeTruthy();
-    expect(within(nav).getByRole('button', { name: /Rule engine/ }).getAttribute('aria-current')).toBe('page');
+    expect(open('Admin console').getByRole('link', { name: /Rule engine/ }).getAttribute('aria-current')).toBe('page');
   });
 
-  it('nests the content studio tree', () => {
+  it('opens the content studio’s menu in the section it is in', () => {
     render(<ContentStudio />);
-    const nav = screen.getByRole('navigation', { name: 'Content' });
-    const posts = within(nav).getByRole('button', { name: /Posts/ });
-    expect(posts.getAttribute('aria-current')).toBe('page');
+    fireEvent.click(document.querySelector('[data-slot="index-shell-corner"]')!);
+    expect(screen.getByRole('link', { name: /^Posts/ }).getAttribute('aria-current')).toBe('page');
     expect(screen.getByRole('table', { name: 'Posts' })).toBeTruthy();
   });
 });
@@ -49,11 +51,11 @@ describe('the finance console’s sync', () => {
       </ToastProvider>,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /TRIGGER SYNC/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Trigger sync/ }));
 
     expect(onSync).toHaveBeenCalledTimes(1);
     const region = await screen.findByRole('region', { name: 'Notifications' });
-    const toast = await screen.findByRole('dialog', { name: 'SYNC REQUESTED' });
+    const toast = await screen.findByRole('dialog', { name: 'Sync requested' });
     expect(region.contains(toast)).toBe(true);
     expect(toast.getAttribute('data-intent')).toBe('info');
   });
@@ -65,19 +67,19 @@ describe('the finance console’s sync', () => {
       </ToastProvider>,
     );
 
-    const button = screen.getByRole('button', { name: /TRIGGER SYNC/ });
+    const button = screen.getByRole('button', { name: /Trigger sync/ });
     fireEvent.click(button);
     fireEvent.click(button);
 
-    await screen.findByRole('dialog', { name: 'SYNC REQUESTED' });
-    expect(screen.getAllByRole('dialog', { name: 'SYNC REQUESTED' })).toHaveLength(1);
+    await screen.findByRole('dialog', { name: 'Sync requested' });
+    expect(screen.getAllByRole('dialog', { name: 'Sync requested' })).toHaveLength(1);
   });
 
   it('still works without a provider', () => {
     const onSync = vi.fn();
     render(<FinanceConsole onSync={onSync} />);
 
-    fireEvent.click(screen.getByRole('button', { name: /TRIGGER SYNC/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Trigger sync/ }));
 
     expect(onSync).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('region', { name: 'Notifications' })).toBeNull();

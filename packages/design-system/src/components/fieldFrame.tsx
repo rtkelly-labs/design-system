@@ -16,6 +16,9 @@ import type { AccentToken } from '../lib/theme';
  * "second field implementation" #238 exists to prevent. One implementation is
  * also what makes a boolean and a text input agree about what `error` means.
  *
+ * `FieldAction` draws the same `frame` with an empty label, so a button stays
+ * level with the controls beside it. The recipe is exported for that alone.
+ *
  * It carries three arrangements of that one contract: `FieldFrame` for a
  * single control, `GroupFrame` for a set of controls that answer one question
  * together (#239), and `FieldItem` for one option inside such a set. The group
@@ -29,11 +32,11 @@ import type { AccentToken } from '../lib/theme';
  * `.d.ts`.
  */
 
-const frame = recipe({
+export const frame = recipe({
   slots: {
-    root: 'flex w-full flex-col gap-1.5 font-mono',
-    label: 'text-xs font-bold uppercase tracking-wider text-content-secondary',
-    message: 'font-mono text-xs',
+    root: 'flex w-full flex-col gap-1.5',
+    label: 'type-label text-content-secondary',
+    message: 'type-note',
     /**
      * The grouping element — a `<fieldset>`, or the `radiogroup` a `RadioGroup`
      * renders in its place. The reset is the browser's fieldset chrome: the
@@ -45,7 +48,7 @@ const frame = recipe({
   variants: {
     invalid: {
       true: {
-        message: 'font-bold text-intent-danger',
+        message: 'type-strong text-intent-danger',
       },
       false: {
         message: 'text-content-muted',
@@ -65,14 +68,29 @@ const frame = recipe({
       stack: {},
       inline: {
         label:
-          'flex w-fit cursor-pointer items-center gap-3 text-sm text-content-primary '
+          'flex w-fit cursor-pointer items-center gap-3 text-control-sm text-content-primary '
           + 'data-[disabled]:cursor-not-allowed data-[disabled]:text-content-muted',
+      },
+    },
+    /**
+     * Where a stacked field's label sits. `beside` puts it on the control's
+     * centre line, for a field in a toolbar or filter row: a two-column grid,
+     * label then control, with the message under the control. The label is
+     * one line of its own type, centred against the control's fixed height
+     * (ADR 0011), so the row's centre line runs through both.
+     */
+    placement: {
+      above: {},
+      beside: {
+        root: 'grid w-auto grid-cols-[auto_minmax(0,1fr)] items-center gap-x-control gap-y-1.5',
+        label: 'whitespace-nowrap',
       },
     },
   },
   defaultVariants: {
     invalid: false,
     layout: 'stack',
+    placement: 'above',
   },
 });
 
@@ -176,6 +194,8 @@ export interface FieldFrameProps
   disabled?: boolean;
   /** `stack` for a text control, `inline` for a boolean one. */
   layout?: 'stack' | 'inline';
+  /** For a `stack` field: the label `above` the control, or `beside` it on its centre line. */
+  labelPlacement?: 'above' | 'beside';
   /** Merged onto the wrapper. The control's own `className` is its business. */
   className?: string;
   /** Merged onto the label, for the row a boolean control lays out. */
@@ -224,6 +244,7 @@ export const FieldFrame = forwardRef<HTMLDivElement, FieldFrameProps>(function F
     helperText,
     disabled,
     layout = 'stack',
+    labelPlacement = 'above',
     className,
     labelClassName,
     nativeLabel = true,
@@ -233,7 +254,8 @@ export const FieldFrame = forwardRef<HTMLDivElement, FieldFrameProps>(function F
   },
   ref,
 ) {
-  const styles = frame({ invalid: Boolean(error), layout });
+  const placement = layout === 'stack' && label ? labelPlacement : 'above';
+  const styles = frame({ invalid: Boolean(error), layout, placement });
   // Base UI warns when a non-native label renders a `<label>`, so the element
   // follows the flag.
   const labelElement = nativeLabel ? undefined : <div />;
@@ -276,7 +298,11 @@ export const FieldFrame = forwardRef<HTMLDivElement, FieldFrameProps>(function F
           {children}
         </>
       )}
-      <FieldMessage error={error} helperText={helperText} />
+      <FieldMessage
+        error={error}
+        helperText={helperText}
+        className={placement === 'beside' ? 'col-start-2' : undefined}
+      />
     </BaseField.Root>
   );
 });
@@ -288,6 +314,8 @@ export interface FieldMessageProps {
   id?: string;
   /** `field` for a single control's message, `fieldset` for a group's. */
   slot?: 'field' | 'fieldset';
+  /** Merged onto the message — where a frame places it, never how it looks. */
+  className?: string;
 }
 
 /**
@@ -317,7 +345,7 @@ export interface FieldMessageProps {
  * error would help. No consumer does it yet. A form that needs it should own
  * one live region for the whole form, rather than every field carrying its own.
  */
-export function FieldMessage({ error, helperText, id, slot = 'field' }: FieldMessageProps) {
+export function FieldMessage({ error, helperText, id, slot = 'field', className }: FieldMessageProps) {
   const styles = frame({ invalid: Boolean(error) });
 
   if (error) {
@@ -326,17 +354,17 @@ export function FieldMessage({ error, helperText, id, slot = 'field' }: FieldMes
         match
         id={id}
         data-slot={`${slot}-error`}
-        className={styles.message()}
+        className={styles.message({ class: className })}
         render={<span />}
       >
-        &gt; {error}
+        {error}
       </BaseField.Error>
     );
   }
   if (helperText) {
     return (
-      <BaseField.Description id={id} data-slot={`${slot}-description`} className={styles.message()} render={<span />}>
-        &gt; {helperText}
+      <BaseField.Description id={id} data-slot={`${slot}-description`} className={styles.message({ class: className })} render={<span />}>
+        {helperText}
       </BaseField.Description>
     );
   }
@@ -459,14 +487,18 @@ export interface FieldItemProps {
  *
  * The label is the `inline` one `FieldFrame` gives a boolean — the control
  * inside it, so the words are the hit target.
+ *
+ * The option is a two-column grid, the control then its words. The label spans
+ * both on the item's own columns (`subgrid`), so the guidance under it starts
+ * where the words do, whatever the control's size or the gap.
  */
 export function FieldItem({ label, helperText, disabled, children }: FieldItemProps) {
   const styles = frame({ layout: 'inline' });
 
   return (
-    <BaseField.Item data-slot="field-item" className="flex flex-col gap-1" disabled={disabled}>
+    <BaseField.Item data-slot="field-item" className="grid w-fit max-w-full grid-cols-[auto_minmax(0,auto)] gap-x-3 gap-y-1" disabled={disabled}>
       {label ? (
-        <BaseField.Label data-slot="field-label" className={styles.label()}>
+        <BaseField.Label data-slot="field-label" className={styles.label({ class: 'col-span-2 grid w-auto grid-cols-subgrid' })}>
           {children}
           {label}
         </BaseField.Label>
@@ -476,11 +508,10 @@ export function FieldItem({ label, helperText, disabled, children }: FieldItemPr
       {helperText && (
         <BaseField.Description
           data-slot="field-description"
-          // Indented past the control, so the guidance sits under its words.
-          className={styles.message({ class: 'pl-9' })}
+          className={styles.message({ class: 'col-start-2' })}
           render={<span />}
         >
-          &gt; {helperText}
+          {helperText}
         </BaseField.Description>
       )}
     </BaseField.Item>

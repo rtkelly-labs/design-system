@@ -6,9 +6,9 @@ import { ThemeInitScript } from '@/components/chrome/ThemeInitScript';
 import { searchIndex } from '@/content/registry';
 
 export const metadata: Metadata = {
-  title: { default: 'RTK / DS: a brutalist design system', template: '%s · RTK / DS' },
+  title: { default: 'Design System: chalk on slate, ink on paper', template: '%s · Design System' },
   description:
-    'Components, levels and tokens for ryankelly.dev: zero radius, hard offset shadows, colour by role, contrast checked in CI.',
+    'Components, levels and tokens for ryankelly.dev: square corners, quiet by default, colour by role, contrast checked in CI.',
 };
 
 export const viewport: Viewport = {
@@ -21,13 +21,13 @@ export const viewport: Viewport = {
  * enters through `Providers`, the single client boundary at the root, and the
  * search index is built here, at build time, from the page registry.
  *
- * `data-theme="midnight"` is the no-JavaScript default; the init script
+ * `data-theme="slate"` is the no-JavaScript default; the init script
  * replaces it before first paint, which is why React is told not to warn when
  * the attribute it hydrates differs from the one it rendered.
  */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-theme="midnight" suppressHydrationWarning>
+    <html lang="en" data-theme="slate" suppressHydrationWarning>
       <head>
         <ThemeInitScript />
       </head>

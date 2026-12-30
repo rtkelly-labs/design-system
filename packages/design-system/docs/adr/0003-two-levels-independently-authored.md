@@ -9,19 +9,18 @@ Sits under [`0002`](./0002-one-source-many-emitted-surfaces.md) and alongside
 0001 says the vocabulary is layered hue-below-role. This one says **how many origins there
 are, and whether either can be computed from the other.**
 
+> **Renamed, December 2026.** `midnight` is now `slate`: its ground stopped being near-black. The
+> decision records keep the name they were written with.
+
 The ladder currently has four rungs — `midnight`, `dim`, `bright`, `white` — and #116 records
 the evidence that nothing consumes the fourth or reaches the second: `levelsByPolarity` has no
 callers, and `SYSTEM_LEVEL` maps two media states onto four rungs so half the ladder is
 unreachable from the OS preference.
 
-But collapsing to two is not the interesting part of the decision. The interesting part is
-what the two *are*. Six years of authored colour across this repo and the blog contain exactly
-**two identities**, and they are not variations of one theme:
-
-- **`midnight` — neon on ink.** A blue-black `#0a0a1a` ground with high-chroma accents. The
-  character the README leads with.
-- **`sketch` — paper and pen.** Warm paper, graphite ink, pen-coloured accents. Not the dark
-  theme lightened; a different drawing.
+But collapsing to two is not the interesting part of the decision. The authored colour across this
+repo and the blog holds two identities that are not variations of one theme. What each one is,
+and how it draws, is in [`DESIGN.md`](../../../../DESIGN.md) §2. This record is about the structure that
+follows from there being two.
 
 **The decision: the ladder is exactly two Levels, `midnight` and `sketch`. Each is an
 independently authored identity that declares its own complete set of Groups, including its own
@@ -73,7 +72,8 @@ wanted, the discipline below keeps it cheap.
   keeps the two vocabularies distinct, so `SYSTEM_LEVEL` still maps two media states onto two
   names that are neither of them. Only `levelsByPolarity` comes out, and only for having had
   zero callers since it was written. Still a **breaking change** in `0.5.0` — `THEME_LEVELS`
-  changes shape — and the `api/index.d.ts` diff is where it is reviewed.
+  changes shape — and the `api/index.d.ts` diff was where it was reviewed (today the `api`
+  evidence part's diff shows it).
 - **`palette` is a per-Level Group**, exactly like `surface`, `text` and `accent`. It is not a
   global constant with per-Level overrides, because that shape is the rejected third option.
 - **Every hue is authored twice**, once per Level, and this is the accepted cost. It is the

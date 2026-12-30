@@ -128,7 +128,7 @@ export function ApiKeys() {
                     <TableRow key={k.id}>
                       <TableCell>
                         <span className="font-bold">{k.name}</span>{' '}
-                        <Badge accent={k.kind === 'secret' ? 'tertiary' : k.kind === 'publishable' ? 'secondary' : 'primary'}>{k.kind}</Badge>
+                        <Badge status accent={k.kind === 'secret' ? 'tertiary' : k.kind === 'publishable' ? 'secondary' : 'primary'}>{k.kind}</Badge>
                       </TableCell>
                       <TableCell>
                         <code className="font-mono text-xs break-all" aria-label={shown ? `${k.name} key value` : `${k.name} key, hidden`}>
@@ -141,12 +141,12 @@ export function ApiKeys() {
                         <ButtonGroup aria-label={`${k.name} key actions`} className="justify-end gap-2">
                           {k.kind !== 'publishable' ? (
                             <Button type="button" size="xs" aria-label={`Reveal ${k.name} key`} aria-pressed={shown} onClick={() => toggle(k.id)}>
-                              {shown ? 'HIDE' : 'REVEAL'}
+                              {shown ? 'Hide' : 'Reveal'}
                             </Button>
                           ) : null}
                           <CopyButton value={k.value} label={`${k.name} key`} />
                           <Button type="button" size="xs" variant="danger" onClick={() => setRolling(k)} aria-label={`Roll ${k.name}`}>
-                            ROLL
+                            Roll
                           </Button>
                         </ButtonGroup>
                       </TableCell>
@@ -157,15 +157,15 @@ export function ApiKeys() {
             </Table>
 
             <form noValidate onSubmit={create} aria-labelledby={`${formId}-h`} className="flex max-w-xl flex-col gap-5">
-              <h3 id={`${formId}-h`} className="m-0 font-display text-lg font-bold uppercase text-content-primary">
+              <h3 id={`${formId}-h`} className="m-0 font-display text-lg font-bold text-content-primary">
                 Create a key
               </h3>
               <ErrorSummary key={attempt} errors={errors} />
               <Input id={NAME_ID} name="name" label="Name" placeholder="Nightly export" error={errorFor(NAME_ID)} helperText="Shown in the key list and in audit logs" />
               <Select id={KIND_ID} name="kind" label="Access" placeholder="Choose access" options={KINDS} error={errorFor(KIND_ID)} />
               <div>
-                <Button type="submit" variant="primary" bracketed>
-                  CREATE KEY
+                <Button type="submit" variant="primary">
+                  Create key
                 </Button>
               </div>
             </form>
@@ -189,7 +189,7 @@ export function ApiKeys() {
                     </TableCell>
                     <TableCell>{h.events}</TableCell>
                     <TableCell>
-                      <Badge accent={h.status === 'enabled' ? 'secondary' : 'quiet'}>{h.status}</Badge>
+                      <Badge status accent={h.status === 'enabled' ? 'secondary' : 'quiet'}>{h.status}</Badge>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -200,12 +200,12 @@ export function ApiKeys() {
       </Tabs>
 
       <AlertDialog
-        isOpen={rolling !== null}
-        onClose={() => setRolling(null)}
+        open={rolling !== null}
+        onOpenChange={(next) => { if (!next) setRolling(null); }}
         onConfirm={roll}
         title={`Roll ${rolling?.name ?? 'key'}?`}
-        confirmLabel="ROLL KEY"
-        cancelLabel="KEEP KEY"
+        confirmLabel="Roll key"
+        cancelLabel="Keep key"
       >
         A new value is issued now. The old one keeps working for 24 hours, then every request using it fails.
       </AlertDialog>

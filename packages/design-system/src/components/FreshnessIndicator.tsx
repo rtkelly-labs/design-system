@@ -34,7 +34,7 @@ export function formatAge(ms: number): string {
 
 const freshness = recipe({
   slots: {
-    root: 'inline-flex items-center gap-1.5 font-mono text-xs tabular-nums',
+    root: 'inline-flex items-center gap-1.5 type-note tabular-nums',
     dot: 'inline-block size-2 shrink-0',
     text: '',
   },
@@ -45,22 +45,23 @@ const freshness = recipe({
       paused: { root: 'text-content-muted', dot: 'bg-content-muted' },
     },
     pulse: {
-      true: { dot: 'animate-ds-pulse motion-reduce:animate-none' },
+      true: { dot: 'animate-ds-blink motion-reduce:animate-none' },
     },
   },
 });
 
 /**
  * How old the data on screen is: `Updated 12s ago`, `Updated 3m ago`; past
- * `staleAfter` it turns to the warning role and reads `Stale · updated 5m ago`,
- * and `paused` reads `Paused`.
+ * `staleAfter` it turns to the warning role and reads `Stale · 5m ago`,
+ * and `paused` reads `Paused`. The stale words are no longer than the fresh ones, because data goes stale
+ * while someone is reading, and a longer line could wrap and move the page under them.
  *
  * `now` is a prop: the indicator never reads the clock, so it re-renders when
  * the page's clock ticks and renders identically in a story. The age sits in
  * a `<time>` whose `dateTime` is the update's ISO instant.
  *
- * `live` adds a dot that pulses while the data is fresh, holds still in the
- * warning role once stale, and greys out when paused. The pulse stops under
+ * `live` adds a dot that blinks, in steps, while the data is fresh, holds still in the
+ * warning role once stale, and greys out when paused. The blink stops under
  * `prefers-reduced-motion`. It is decoration; the words carry the state.
  */
 export const FreshnessIndicator = forwardRef<HTMLSpanElement, FreshnessIndicatorProps>(function FreshnessIndicator(
@@ -71,7 +72,7 @@ export const FreshnessIndicator = forwardRef<HTMLSpanElement, FreshnessIndicator
   const state: FreshnessState = paused ? 'paused' : age > staleAfter ? 'stale' : 'fresh';
   const styles = freshness({ state, pulse: live && state === 'fresh' });
   const ago = formatAge(age);
-  const words = state === 'paused' ? 'Paused' : state === 'stale' ? `Stale · updated ${ago}` : `Updated ${ago}`;
+  const words = state === 'paused' ? 'Paused' : state === 'stale' ? `Stale · ${ago}` : `Updated ${ago}`;
   const iso = Number.isFinite(updatedAt) ? new Date(updatedAt).toISOString() : undefined;
   return (
     <span ref={ref} data-slot="freshness-indicator" data-state={state} {...props} className={styles.root({ className })}>

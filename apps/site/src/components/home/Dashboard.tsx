@@ -28,7 +28,7 @@ import {
 import type { Deployment } from '@/data/fixtures';
 import { DemoPanel } from './DemoPanel';
 
-const STATUS_INTENT = { LIVE: 'success', FAILED: 'danger', 'ROLLED BACK': 'warning', BUILDING: 'info' } as const;
+const STATUS_INTENT = { Live: 'success', Failed: 'danger', 'Rolled back': 'warning', Building: 'info' } as const;
 const WINDOWS = ['24h', '7d', '30d'] as const;
 
 /**
@@ -44,31 +44,31 @@ export function Dashboard() {
   const [promoted, setPromoted] = useState<ReadonlySet<string>>(new Set());
 
   const columns: Column<Deployment>[] = [
-    { header: 'SERVICE', accessor: 'service', rowHeader: true },
+    { header: 'Service', accessor: 'service', rowHeader: true },
     {
-      header: 'STATUS',
+      header: 'Status',
       accessor: (row) => (
         <Badge accent={promoted.has(row.id) ? 'success' : STATUS_INTENT[row.status]}>
-          {promoted.has(row.id) ? 'LIVE' : row.status}
+          {promoted.has(row.id) ? 'Live' : row.status}
         </Badge>
       ),
       sortValue: (row) => row.status,
     },
-    { header: 'BRANCH', accessor: 'branch', className: 'max-w-40 truncate' },
+    { header: 'Branch', accessor: 'branch', className: 'max-w-40 truncate' },
     {
-      header: 'BUILD',
+      header: 'Build',
       accessor: (row) => (row.duration ? formatDuration(row.duration) : '—'),
       sortValue: (row) => row.duration,
       className: 'tabular-nums',
     },
-    { header: 'STARTED', accessor: (row) => formatStamp(row.startedAt), sortValue: (row) => row.startedAt },
+    { header: 'Started', accessor: (row) => formatStamp(row.startedAt), sortValue: (row) => row.startedAt },
     {
-      header: 'ACTION',
+      header: 'Action',
       enableSorting: false,
       accessor: (row) =>
-        row.environment === 'preview' && row.status === 'LIVE' && !promoted.has(row.id) ? (
+        row.environment === 'preview' && row.status === 'Live' && !promoted.has(row.id) ? (
           <Button size="sm" variant="primary" onClick={() => setPromoting(row)}>
-            PROMOTE<span className="sr-only"> {row.service} {row.commit}</span>
+            Promote<span className="sr-only"> {row.service} {row.commit}</span>
           </Button>
         ) : (
           <span className="text-content-muted">—</span>
@@ -92,7 +92,7 @@ export function Dashboard() {
         />
       </DemoPanel>
       <DemoPanel label="Sparkline" docs="/docs/components" className="lg:col-span-1">
-        <div className="flex flex-col gap-4 font-mono text-xs uppercase text-content-muted">
+        <div className="flex flex-col gap-4 font-mono text-xs text-content-muted">
           <div className="flex items-center justify-between gap-4">
             <span>Deploys / day, 14d</span>
             <Sparkline data={[...DEPLOYS_14D]} width={120} height={32} accent="primary" ariaLabel="Deploys per day over 14 days" />
@@ -109,7 +109,7 @@ export function Dashboard() {
           <TabsList label="Traffic window">
             {WINDOWS.map((w) => (
               <TabsTab key={w} value={w}>
-                {w.toUpperCase()}
+                {w}
               </TabsTab>
             ))}
           </TabsList>
@@ -138,18 +138,17 @@ export function Dashboard() {
       </DemoPanel>
 
       <Modal
-        isOpen={promoting !== null}
-        onClose={() => setPromoting(null)}
+        open={promoting !== null}
+        onOpenChange={(next) => { if (!next) setPromoting(null); }}
         title={promoting ? `Promote ${promoting.service}` : 'Promote'}
         footer={
           <div className="flex flex-wrap justify-end gap-3">
             <Button size="sm" onClick={() => setPromoting(null)}>
-              CANCEL
+              Cancel
             </Button>
             <Button
               size="sm"
               variant="primary"
-              bracketed
               onClick={() => {
                 if (!promoting) return;
                 setPromoted((current) => new Set(current).add(promoting.id));
@@ -161,20 +160,20 @@ export function Dashboard() {
                 setPromoting(null);
               }}
             >
-              PROMOTE
+              Promote
             </Button>
           </div>
         }
       >
         {promoting ? (
           <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 font-mono text-sm">
-            <dt className="text-content-muted">COMMIT</dt>
+            <dt className="text-content-muted">Commit</dt>
             <dd className="m-0">{promoting.commit}</dd>
-            <dt className="text-content-muted">BRANCH</dt>
+            <dt className="text-content-muted">Branch</dt>
             <dd className="m-0">{promoting.branch}</dd>
-            <dt className="text-content-muted">REGION</dt>
+            <dt className="text-content-muted">Region</dt>
             <dd className="m-0">{promoting.region}</dd>
-            <dt className="text-content-muted">AUTHOR</dt>
+            <dt className="text-content-muted">Author</dt>
             <dd className="m-0">{promoting.author}</dd>
           </dl>
         ) : null}

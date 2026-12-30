@@ -57,7 +57,7 @@ consumer sees it without reading this file.
 | `SaaS/*` | `experimental` | ~20–25%, "screenshots of one specific product" |
 | `Showcase/*` | `experimental` | a sandbox, not a component |
 
-Twenty-nine entries depart from their group, all tagged `preview` rather than `stable` for the same
+Forty-six entries depart from their group, all tagged `preview` rather than `stable` for the same
 reason. Each is gated end to end like everything else in the group, but no consumer depends on
 it yet, so its API has not met a caller. `stable` claims a shape has survived use, and these
 have survived a story. Retag each one when something depends on it.
@@ -72,14 +72,18 @@ have survived a story. Retag each one when something depends on it.
   `IdChip`, and under `Components/Feedback`, `SeverityBadge` and `FreshnessIndicator`. Their only
   caller is the `SaaS/ObservabilityConsole` sample, and the chart props are still being evaluated
   in the chart lab (#418), so their shape is expected to move.
-- `Components/Feedback/ResourceState`, with the `usePolledResource` hook it renders: upstreamed
-  from the rig hub's panels, which have not migrated to it yet.
-- `Components/Actions & Forms/InlineAction`: written for the rig hub's job table, which has
-  not adopted it yet; until a second caller does, `tone` is the part most likely to move.
+- `Docs/Figures/CommitGraph`: drawn by its stories alone so far.
+- `Components/Layout/GeneratedBackground`: brought over from the blog, which still draws its own.
 - The review family under `Components/Reports` (#423): `StatusMark`, `VerdictBand`,
-  `ProvenanceStrip`, `DeltaValue`, `ChangeCount`, `ChangeBar`, `ChangeIndex`, `DiffView` and
-  `KeyedDiff`. Their callers are the review pages in this repository; no PR-review tool renders
+  `ProvenanceStrip`, `DeltaValue`, `ChangeCount`, `ChangeBar`, `ChangeIndex`, `DiffView`,
+  `KeyedDiff` and `ComparisonPoint`. Their callers are the review pages in this repository; no PR-review tool renders
   them yet.
+- The controls built for the readiness audit rather than for a caller: under
+  `Components/Actions & Forms`, `Slider`, `Combobox` and `DatePicker`; `Components/Content/Accordion`;
+  `Components/Data/TreeView`; and `Components/Overlays/CommandPalette`.
+- The set for inspecting code: `Components/Data/DependencyCircle`, `ScatterChart`; and under
+  `Components/Code`, `CodeView`, `ReferenceList`, `DependencyLink`, `SymbolCard`, `SymbolPopover`,
+  `DependencyNeighbours`, `FileStrips`, `DependencyLayers`. No tool draws a codebase with them yet.
 
 The vocabulary is Storybook's own feature lifecycle — `stable`, `experimental`, `preview`,
 `deprecated` — rather than a second one to maintain. A group cannot be added to the sidebar
@@ -281,7 +285,8 @@ An application shell was the thing missing underneath all of these until
 [#247](https://github.com/rtkelly-labs/design-system/issues/247) extracted `AppShell`,
 `AppSidebar`, `AppSidebarNav`, `AppTopbar` and `AppMain`: a persistent sidebar at desktop
 width that becomes a left `Drawer` below it, a consumer-supplied navigation tree, and the
-account area as a slot rather than a signed-in user.
+account area as a slot rather than a signed-in user. (`AppShell` has since been removed:
+`IndexShell` replaces it, with no fixed navigation.)
 [#249](https://github.com/rtkelly-labs/design-system/issues/249) then removed `AdminDashboardLayout`
 rather than keep a second shell model beside it. Its navigation, signed-in user, KPI values,
 bank-ingestion table and `TRIGGER SYNC` are story fixtures now (`SaaS/AdminDashboard`, *Finance

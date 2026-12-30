@@ -3,6 +3,7 @@
 import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactElement, ReactNode } from 'react';
 import { Popover as BasePopover } from '@base-ui/react/popover';
+import { CloseIcon } from '../icons';
 import { recipe } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
 import { floatingSurface, floatingParts } from './floatingSurface';
@@ -67,7 +68,7 @@ const popover = recipe({
  *
  * @example
  * ```tsx
- * <Popover trigger={<Button size="sm">DETAILS</Button>} title="Build 1482">
+ * <Popover trigger={<Button size="sm">Details</Button>} title="Build 1482">
  *   Passed 41 of 42 gates. `check:visual` is still running.
  * </Popover>
  * ```
@@ -111,6 +112,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
           <BasePopover.Popup
             ref={ref}
             data-slot="popover"
+            data-framed=""
             className={styles.popup({ class: className })}
             {...props}
           >
@@ -127,7 +129,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
                 className={parts.close()}
                 aria-label="Close"
               >
-                &times;
+                <CloseIcon size="sm" />
               </BasePopover.Close>
             </div>
             <div data-slot="popover-body" className={parts.body()}>

@@ -32,19 +32,19 @@ const sketch = [
 
 /** A month of editorial work shows overlapping drafting and review. */
 export const EditorialCalendar: Story = {
-  render: () => <FigureFrame title="EDITORIAL CALENDAR"><GanttChart items={editorial} /></FigureFrame>,
+  render: () => <FigureFrame title="Editorial calendar"><GanttChart items={editorial} /></FigureFrame>,
   parameters: { docs: { description: { story: 'Real March dates place research, drafting, and editing on a shared calendar scale.' } } },
 };
 
 /** A release plan crosses a month boundary and keeps its dates explicit. */
 export const ReleasePlan: Story = {
-  render: () => <FigureFrame title="RELEASE PLAN"><GanttChart items={release} columns={56} /></FigureFrame>,
+  render: () => <FigureFrame title="Release plan"><GanttChart items={release} columns={56} /></FigureFrame>,
   parameters: { docs: { description: { story: 'A release schedule spans April and May, with completed fractions rendered inside each date-based bar.' } } },
 };
 
 /** The sketch level presents a small illustrative schedule. */
 export const SketchTheme: Story = {
-  render: () => <FigureFrame title="SKETCH"><GanttChart items={sketch} range={{ start: '2026-05-01', end: '2026-05-31' }} columns={31} /></FigureFrame>,
+  render: () => <FigureFrame title="Sketch"><GanttChart items={sketch} range={{ start: '2026-05-01', end: '2026-05-31' }} columns={31} /></FigureFrame>,
   globals: { level: 'sketch' },
   parameters: { docs: { description: { story: 'An explicit May range reserves calendar space around a short illustration workflow.' } } },
 };

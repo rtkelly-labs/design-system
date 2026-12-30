@@ -1,8 +1,8 @@
 import type React from 'react';
-import { ArrowRight, Zap, Shield, Cpu } from 'lucide-react';
+import { ArrowRightIcon, BoltIcon, CpuIcon, ShieldIcon } from '../../icons';
 import { Button } from '../Button';
 import { Badge } from '../Badge';
-import { AsciiDivider } from '../AsciiDivider';
+import { Divider } from '../Divider';
 import { Hero } from '../marketing/Hero';
 import { FeatureGrid, Feature } from '../marketing/FeatureGrid';
 import { PricingGrid, PricingTier } from '../marketing/PricingGrid';
@@ -19,32 +19,32 @@ import type { PricingTier as PricingTierData } from '../marketing/PricingGrid';
  */
 export const DEFAULT_PRICING_TIERS: PricingTierData[] = [
   {
-    name: 'STARTER',
+    name: 'Starter',
     price: '$0',
     period: '/month',
     description: 'Local-first storage and the core workflow, for a single user',
     features: ['Single Workspace', 'Local-First Storage', 'Core Workflow', 'Community Support'],
     accent: 'primary',
-    ctaText: 'START FREE'
+    ctaText: 'Start free'
   },
   {
-    name: 'PRO ENGINE',
+    name: 'Pro engine',
     price: '$29',
     period: '/month',
     description: 'Automation, scheduled jobs, and versioned backups',
     features: ['Everything in Starter', 'Automation Rules', 'Scheduled Jobs', 'Versioned Backups', 'Usage Analytics'],
     accent: 'tertiary',
     highlighted: true,
-    ctaText: 'DEPLOY PRO ENGINE'
+    ctaText: 'Deploy Pro engine'
   },
   {
-    name: 'ENTERPRISE DECK',
+    name: 'Enterprise deck',
     price: '$99',
     period: '/month',
     description: 'Multi-workspace deployment, SSO, and a custom SLA',
     features: ['Unlimited Workspaces', 'SSO & Audit Log', 'Custom Design System Themes', 'Dedicated Support & SLAs', 'Self-Hosted Options'],
     accent: 'secondary',
-    ctaText: 'CONTACT SALES'
+    ctaText: 'Contact sales'
   }
 ];
 
@@ -71,13 +71,8 @@ export interface SaasLandingPageProps {
   deployLog?: string;
 }
 
-const MONO = 'var(--ds-font-mono)';
-
 const DIVIDER_STYLE: React.CSSProperties = {
   margin: '3rem 0',
-  color: 'var(--ds-accent-primary)',
-  fontFamily: MONO,
-  fontSize: '0.85rem',
 };
 
 // This page's feature copy. It lives here rather than in `Feature`, which holds
@@ -85,21 +80,21 @@ const DIVIDER_STYLE: React.CSSProperties = {
 // words are its own.
 const FEATURES = [
   {
-    title: 'REAL-TIME SYNC',
+    title: 'Real-time sync',
     accent: 'primary',
-    icon: <Cpu size={28} />,
+    icon: <CpuIcon size="xl" />,
     desc: 'Automatic delta reconciliation between live banking APIs and local single-player SQLite databases.',
   },
   {
-    title: 'RULE ENGINE',
+    title: 'Rule engine',
     accent: 'tertiary',
-    icon: <Zap size={28} />,
+    icon: <BoltIcon size="xl" />,
     desc: 'Custom automated regex & payee matching rules to categorize statement imports effortlessly.',
   },
   {
-    title: 'DRIVE BACKUPS',
+    title: 'Drive backups',
     accent: 'secondary',
-    icon: <Shield size={28} />,
+    icon: <ShieldIcon size="xl" />,
     desc: 'Periodic, atomic SQLite file backups synced directly to Google Drive without external vendor lock-in.',
   },
 ] as const;
@@ -115,20 +110,20 @@ function DeployPreview({ log }: { log: string }) {
         maxWidth: '800px',
         margin: '0 auto',
         border: '3px solid var(--ds-border-strong)',
-        backgroundColor: 'var(--ds-surface-base)',
-        boxShadow: '8px 8px 0px 0px var(--ds-accent-primary)',
+        backgroundColor: 'var(--ds-code-ground)',
         overflow: 'hidden',
       }}
+      // The page spends its strong drawing on the launch action and the recommended tier
+      // (DESIGN.md §6), so the terminal is framed but does not lift unless a strong region holds it.
+      className="strong:shadow-[8px_8px_0_0_var(--ds-accent-primary)]"
     >
       <div
+        className="type-code type-strong"
         style={{
           padding: '0.6rem 1rem',
           borderBottom: '2px solid var(--ds-border-strong)',
           backgroundColor: 'var(--ds-text-primary)',
           color: 'var(--ds-surface-base)',
-          fontFamily: MONO,
-          fontWeight: 800,
-          fontSize: '0.85rem',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -140,25 +135,23 @@ function DeployPreview({ log }: { log: string }) {
           whiteSpace: 'nowrap',
         }}
       >
-        <span>// TERMINAL_ENGINE_DEMO.sh</span>
+        <span>terminal_engine_demo.sh</span>
         <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <span style={{ width: '8px', height: '8px', backgroundColor: 'var(--ds-intent-success)', display: 'inline-block' }} />
-          STATUS: ACTIVE
+          Status: active
         </span>
       </div>
       <pre
+        className="type-code"
         tabIndex={0}
         role="region"
         aria-label="Deployment log"
         style={{
           padding: '1.5rem',
-          fontFamily: MONO,
-          fontSize: '0.9rem',
           color: 'var(--ds-intent-success)',
           textAlign: 'left',
           overflowX: 'auto',
           margin: 0,
-          lineHeight: 1.6,
         }}
       >
 {log}
@@ -179,13 +172,13 @@ function DeployPreview({ log }: { log: string }) {
  * parts.
  */
 export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
-  title = 'HIGH-PERFORMANCE BRUTALIST SAAS PLATFORM',
+  title = 'High-performance brutalist SaaS platform',
   subtitle = 'Ship faster with real-time sync, automated rules, and zero-compromise design',
   pricingTiers = DEFAULT_PRICING_TIERS,
   deployLog = DEFAULT_DEPLOY_LOG,
 }) => {
   return (
-    <div data-slot="saas-landing-page"
+    <div data-slot="saas-landing-page" data-weight="strong"
       style={{
         maxWidth: '1200px',
         margin: '0 auto',
@@ -195,20 +188,18 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
       }}
     >
       <Hero
-        eyebrow={<Badge accent="primary">⚡ NEXT-GEN SAAS INFRASTRUCTURE</Badge>}
+        eyebrow={<Badge accent="primary">SaaS infrastructure</Badge>}
         title={title}
         subtitle={subtitle}
-        // The deploy terminal is this hero's one heavy object, so the title is not boxed. The
-        // buttons keep their press shadow: it is every button's affordance, and a hero whose two
-        // actions differ reads as one of them broken. See docs/edge-hierarchy.md, option A.
-        framed={false}
+        // A marketing page is bold by design: the root declares strong, so both actions keep the
+        // press shadow and the terminal lifts.
         actions={
           <>
-            <Button variant="tertiary" bracketed size="lg">
-              LAUNCH APPLICATION <ArrowRight size={18} />
+            <Button variant="tertiary" weight="strong" size="lg">
+              Launch application <ArrowRightIcon size="md" />
             </Button>
-            <Button variant="default" bracketed size="lg">
-              EXPLORE ARCHITECTURE
+            <Button variant="primary" size="lg">
+              Explore architecture
             </Button>
           </>
         }
@@ -216,9 +207,9 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
         {deployLog ? <DeployPreview log={deployLog} /> : null}
       </Hero>
 
-      <AsciiDivider style={DIVIDER_STYLE} />
+      <Divider style={DIVIDER_STYLE} />
 
-      <FeatureGrid title="[ BUILT FOR EXTREME PERFORMANCE & CONTROL ]">
+      <FeatureGrid title="Built for extreme performance & control">
         {FEATURES.map((feature) => (
           <Feature key={feature.title} title={feature.title} accent={feature.accent} icon={feature.icon} weight="quiet">
             {feature.desc}
@@ -226,9 +217,9 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
         ))}
       </FeatureGrid>
 
-      <AsciiDivider style={DIVIDER_STYLE} />
+      <Divider style={DIVIDER_STYLE} />
 
-      <PricingGrid title="[ TRANSPARENT PRICING ]">
+      <PricingGrid title="Transparent pricing">
         {pricingTiers.map((tier) => (
           <PricingTier
             key={tier.name}
@@ -239,14 +230,13 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
             features={tier.features}
             accent={tier.accent}
             weight={tier.highlighted ? 'strong' : 'quiet'}
-            badge={tier.highlighted ? 'POPULAR' : undefined}
+            badge={tier.highlighted ? 'Popular' : undefined}
             action={
               <Button
                 variant={tier.accent}
-                bracketed
                 style={{ width: '100%', justifyContent: 'center', display: 'flex' }}
               >
-                {tier.ctaText || 'SELECT PLAN'}
+                {tier.ctaText || 'Select plan'}
               </Button>
             }
           />

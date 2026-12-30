@@ -35,7 +35,7 @@ afterAll(() => {
 const plot = () => screen.getByRole('slider');
 const svgOf = (container: HTMLElement) => container.querySelector('[data-part="plot"] svg') as SVGSVGElement;
 /** Plot x in pixels → clientX; jsdom rects are all zero, so only the left margin applies. */
-const atX = (x: number) => ({ clientX: 52 + x, button: 0, pointerId: 1 });
+const atX = (x: number) => ({ clientX: 62 + x, button: 0, pointerId: 1 });
 const lineD = (container: HTMLElement, id = 'p50') => container.querySelector(`[data-series="${id}"] [data-part="line"]`)?.getAttribute('d') ?? '';
 
 describe('TimeSeriesChart', () => {
@@ -140,8 +140,8 @@ describe('TimeSeriesChart', () => {
   it('follows the pointer and clears on leave', () => {
     const { container } = render(<TimeSeriesChart series={latency} range={range} />);
     const svg = svgOf(container);
-    // innerWidth = 640 - 52 - 16 = 572 over 60 minutes; 13:20 is 2/6 across.
-    fireEvent.pointerMove(svg, atX((572 * 2) / 6));
+    // innerWidth = 640 - 62 - 20 = 558 over 60 minutes; 13:20 is 2/6 across.
+    fireEvent.pointerMove(svg, atX((558 * 2) / 6));
     expect(plot().getAttribute('aria-valuenow')).toBe(String(t(40)));
     fireEvent.pointerLeave(svg);
     expect(container.querySelector('[data-part="cursor"]')).toBeNull();
@@ -155,9 +155,9 @@ describe('TimeSeriesChart', () => {
     fireEvent.pointerUp(svg, atX(102));
     expect(onRangeSelect).not.toHaveBeenCalled();
     fireEvent.pointerDown(svg, atX(0));
-    fireEvent.pointerMove(svg, atX(286));
-    expect(container.querySelector('[data-part="brush"]')?.getAttribute('width')).toBe('286');
-    fireEvent.pointerUp(svg, atX(286));
+    fireEvent.pointerMove(svg, atX(279));
+    expect(container.querySelector('[data-part="brush"]')?.getAttribute('width')).toBe('279');
+    fireEvent.pointerUp(svg, atX(279));
     expect(onRangeSelect).toHaveBeenCalledWith({ from: t(60), to: t(30) });
     expect(container.querySelector('[data-part="brush"]')).toBeNull();
   });
@@ -188,8 +188,8 @@ describe('TimeSeriesChart', () => {
 
     const svgA = a!.querySelector('svg')!;
     fireEvent.pointerDown(svgA, atX(0));
-    fireEvent.pointerMove(svgA, atX(286));
-    fireEvent.pointerUp(svgA, atX(286));
+    fireEvent.pointerMove(svgA, atX(279));
+    fireEvent.pointerUp(svgA, atX(279));
     expect(b!.getAttribute('aria-valuemin')).toBe(String(t(60)));
     expect(b!.getAttribute('aria-valuemax')).toBe(String(t(30)));
     expect(screen.getByText(/^Zoomed/)).toBeTruthy();

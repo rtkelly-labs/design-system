@@ -3,6 +3,7 @@ import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import type { TraceSpanInput } from '../lib/trace';
 import { TraceWaterfall } from './TraceWaterfall';
+import { AGENT_RUN_NOW, agentRunTrace, checkoutTrace, samplePrice } from '../stories/traceFixtures';
 
 const spans: TraceSpanInput[] = [
   { id: 'a', name: 'GET /checkout', service: 'web', start: 0, end: 400 },
@@ -119,5 +120,107 @@ describe('TraceWaterfall', () => {
   it('renders an empty state', () => {
     render(<TraceWaterfall spans={[]} />);
     expect(screen.getByText('No spans to display.')).toBeTruthy();
+  });
+
+  it('reserves a minimum bar width while fitting a 320px phone and letting the name column shrink first', () => {
+    const parseTracks = (className: string, prefix = '') => {
+      const escaped = prefix.replace(/[[\]]/g, '\\$&');
+      const re = new RegExp(`(?:^|\\s)${escaped}grid-cols-\\[minmax\\(([\\d.]+)rem,([\\d.]+)rem\\)_minmax\\(([\\d.]+)rem,1fr\\)_([\\d.]+)rem\\](?:\\s|$)`);
+      const match = className.match(re);
+      expect(match, `expected ${prefix || 'base'} constrained bar track in "${className}"`).not.toBeNull();
+      return {
+        nameMin: Number(match![1]),
+        nameMax: Number(match![2]),
+        barMin: Number(match![3]),
+        duration: Number(match![4]),
+      };
+    };
+
+    // Inner budget inside TraceViewer (p-4 + border-2 = 36px) on a 320px phone with p-4 page padding (32px):
+    // 320 - 32 - 36 = 252px (15.75rem), minus row chrome (border-l-2 + px-1 = 0.625rem) and gap-2 (1rem) = 14.125rem.
+    const narrowPhoneTrackBudgetRem = 14.125;
+
+    const { container, rerender } = render(<TraceWaterfall spans={spans} />);
+    const root = container.querySelector('[data-slot="trace-waterfall"]')!;
+    expect(root.className.split(/\s+/)).toContain('@container');
+
+    const axis = container.querySelector('[data-part="axis"]')!;
+    const row = container.querySelector('[data-span-id="c"]')!;
+    const stdNarrow = parseTracks(row.className);
+    const stdWide = parseTracks(row.className, '@[28rem]:');
+    expect(parseTracks(axis.className)).toEqual(stdNarrow);
+    expect(parseTracks(axis.className, '@[28rem]:')).toEqual(stdWide);
+    expect(stdNarrow.barMin).toBeGreaterThanOrEqual(5.5);
+    expect(stdNarrow.nameMin).toBeLessThan(stdNarrow.barMin);
+    expect(stdNarrow.nameMin + stdNarrow.barMin + stdNarrow.duration).toBeLessThanOrEqual(narrowPhoneTrackBudgetRem);
+    expect(stdWide).toEqual({ nameMin: 5, nameMax: 16, barMin: 8, duration: 4.5 });
+
+    const nameCell = within(row as HTMLElement).getByText('SELECT cart_items');
+    expect(nameCell.className.split(/\s+/)).toContain('truncate');
+    expect(nameCell.getAttribute('title')).toContain('SELECT cart_items');
+    expect(row.getAttribute('aria-label')).toContain('SELECT cart_items');
+
+    rerender(<TraceWaterfall spans={agentRunTrace} now={AGENT_RUN_NOW} price={samplePrice} />);
+    const agentAxis = container.querySelector('[data-part="axis"]')!;
+    const agentRow = container.querySelector('[data-span-id="o2"]')!;
+    const agentNarrow = parseTracks(agentRow.className);
+    const agentWide = parseTracks(agentRow.className, '@[28rem]:');
+    expect(parseTracks(agentAxis.className)).toEqual(agentNarrow);
+    expect(parseTracks(agentAxis.className, '@[28rem]:')).toEqual(agentWide);
+    expect(agentNarrow.barMin).toBeGreaterThanOrEqual(5.5);
+    expect(agentNarrow.nameMin).toBeLessThan(agentNarrow.barMin);
+    expect(agentNarrow.nameMin + agentNarrow.barMin + agentNarrow.duration).toBeLessThanOrEqual(narrowPhoneTrackBudgetRem);
+    expect(agentWide).toEqual({ nameMin: 5, nameMax: 16, barMin: 8, duration: 8.5 });
+
+    // Below 28rem the slowest/costliest badges hide so they cannot crowd out the span name;
+    // the row's accessible name keeps both facts.
+    const slowestMark = container.querySelector('[data-span-id="b1"] [data-part="mark"]')!;
+    const costliestMark = container.querySelector('[data-span-id="o2"] [data-part="mark"]')!;
+    for (const mark of [slowestMark, costliestMark]) {
+      const classes = mark.className.split(/\s+/);
+      expect(classes).toContain('hidden');
+      expect(classes).toContain('@[28rem]:inline');
+    }
+    expect(container.querySelector('[data-span-id="b1"]')!.getAttribute('aria-label')).toContain('slowest');
+    expect(agentRow.getAttribute('aria-label')).toContain('costliest');
+  });
+});
+
+describe('TraceWaterfall on an agent run', () => {
+  const row = (container: HTMLElement, id: string) => container.querySelector(`[data-span-id="${id}"]`)!;
+
+  it('names each span\'s kind, model, tokens and cost for a screen reader', () => {
+    const { container } = render(<TraceWaterfall spans={agentRunTrace} now={AGENT_RUN_NOW} price={samplePrice} />);
+    const label = row(container, 'o2').getAttribute('aria-label')!;
+    expect(label).toContain('model call');
+    expect(label).toContain('opus-5.5');
+    expect(label).toContain('42k tokens');
+    expect(label).toContain('costs $0.25');
+    expect(label).toContain('costliest');
+    expect(row(container, 'b1').getAttribute('aria-label')).toContain('slowest');
+  });
+
+  it('shows duration · cost, a kind glyph on every agent span, and marks in words', () => {
+    const { container } = render(<TraceWaterfall spans={agentRunTrace} now={AGENT_RUN_NOW} price={samplePrice} />);
+    expect(row(container, 'o2').textContent).toContain('1.3s · $0.25');
+    expect(container.querySelectorAll('[data-part="agent-kind"]')).toHaveLength(agentRunTrace.length);
+    expect(row(container, 'b1').querySelector('[data-part="mark"]')?.textContent).toBe('slowest');
+    expect(row(container, 'o2').querySelector('[data-part="mark"]')?.textContent).toBe('costliest');
+  });
+
+  it('outlines a waiting decision and says it needs you, and hatches what is still in flight', () => {
+    const { container } = render(<TraceWaterfall spans={agentRunTrace} now={AGENT_RUN_NOW} price={samplePrice} />);
+    expect(row(container, 'o3').querySelector('[data-part="waiting"]')).not.toBeNull();
+    expect(row(container, 'o3').textContent).toContain('needs you');
+    expect(row(container, 'o3').getAttribute('aria-label')).toContain('waiting on you');
+    const hatched = row(container, 'orch').querySelector('[data-part="in-flight"]');
+    expect(hatched?.getAttribute('fill')).toMatch(/^url\(#.+\)$/);
+    expect(container.querySelector(`pattern[id="${hatched!.getAttribute('fill')!.slice(5, -1)}"]`)).not.toBeNull();
+  });
+
+  it('draws a trace that is not an agent run exactly as before', () => {
+    const { container } = render(<TraceWaterfall spans={checkoutTrace} />);
+    expect(container.querySelector('[data-part="agent-kind"], [data-part="mark"], [data-part="in-flight"], [data-part="waiting"]')).toBeNull();
+    expect(container.textContent).not.toContain('·');
   });
 });

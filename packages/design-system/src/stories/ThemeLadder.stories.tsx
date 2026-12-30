@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import React from 'react';
 import { ThemeProvider } from '../components/ThemeProvider';
 import { Button } from '../components/Button';
@@ -44,17 +44,17 @@ function LevelPanel({ level }: { level: ThemeLevel }) {
       className="bg-surface-base text-content-primary border-2 border-edge-strong p-6 flex flex-col gap-4"
     >
       <div className="flex flex-col gap-1">
-        <span className="font-mono text-xs uppercase tracking-[0.18em] text-content-muted">
+        <span className="text-xs text-content-muted">
           {definition.polarity}
         </span>
-        <span className="font-display text-2xl font-bold">[ {definition.label} ]</span>
+        <span className="font-display text-2xl font-bold">{definition.label}</span>
         <span className="text-sm text-content-secondary">{definition.description}</span>
       </div>
 
       <div className="flex gap-2 flex-wrap">
         <Badge>v1.1.0</Badge>
-        <Button size="sm" bracketed>
-          ACTION
+        <Button size="sm">
+          Action
         </Button>
       </div>
 
@@ -123,7 +123,7 @@ export const ContrastMatrix: Story = {
           return (
             <div key={level} className="mb-6">
               <h3 className="font-display text-lg font-bold mb-2">
-                [ {LEVELS[level].label} ] tightest 8 of{' '}
+                {LEVELS[level].label}: tightest 8 of{' '}
                 {results.filter((r) => r.level === level).length}
               </h3>
               <table className="w-full border-collapse border-2 border-edge-strong">

@@ -11,12 +11,13 @@ import { TLDR } from '../TLDR';
 import { Badge } from '../Badge';
 import { Card } from '../Card';
 import { Tag } from '../Tag';
-import { AsciiDivider } from '../AsciiDivider';
+import { Divider } from '../Divider';
 import {
   FigureFrame,
   ActivityGrid,
   BeforeAfter,
   ChangeSummary,
+  CommitGraph,
   FlowDiagram,
   GanttChart,
   Timeline,
@@ -32,10 +33,11 @@ import {
   Slope,
   Step,
   Steps,
-  Terminal,
+  TerminalOutput,
   SwatchCompare,
   MetricStrip,
   TokenTable,
+  TypeSpecimen,
   Decision,
   Option,
   TermGrid,
@@ -105,7 +107,7 @@ export const mdxComponents = {
   Badge,
   Card,
   Tag,
-  AsciiDivider,
+  Divider,
   CodeBlock,
   CodeTabs,
   CodeTab,
@@ -113,6 +115,7 @@ export const mdxComponents = {
   ActivityGrid,
   BeforeAfter,
   ChangeSummary,
+  CommitGraph,
   FlowDiagram,
   GanttChart,
   Timeline,
@@ -121,7 +124,7 @@ export const mdxComponents = {
   DrawingSheet,
   IndexedSection,
   UptimeStrip,
-  Terminal,
+  TerminalOutput,
   Steps,
   Path,
   Event,
@@ -132,6 +135,7 @@ export const mdxComponents = {
   SwatchCompare,
   MetricStrip,
   TokenTable,
+  TypeSpecimen,
   Decision,
   Option,
   TermGrid,

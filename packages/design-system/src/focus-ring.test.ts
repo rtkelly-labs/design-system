@@ -63,9 +63,17 @@ describe('the global :focus-visible outline', () => {
       // The rationale above names the utility it is guarding against, so skip
       // the comment lines that do the naming.
       .filter(({ line }) => !line.trimStart().startsWith('*'))
-      .filter(({ line }) => new RegExp(`(^|[\\s'"\`:])${suppressor}([\\s'"\`]|$)`).test(line))
+      .filter(({ line }) => new RegExp(`(^|[\\s'"\`:!])${suppressor}!?([\\s'"\`]|$)`).test(line))
       .map(({ file, number }) => `${path.relative(ROOT, file)}:${number}`);
 
     expect(offenders).toEqual([]);
+  });
+
+  // The outline is always there, so a `ring` on focus is a second one around or inside it.
+  it('is the only ring: no component adds a `ring-*` utility on focus', () => {
+    const offenders = tsxFiles(COMPONENTS).filter((file) =>
+      /focus(?:-visible|-within)?:(?:inset-)?ring/.test(fs.readFileSync(file, 'utf8')),
+    );
+    expect(offenders.map((file) => path.relative(ROOT, file))).toEqual([]);
   });
 });

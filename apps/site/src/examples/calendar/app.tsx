@@ -18,6 +18,8 @@ import {
   Button,
   ButtonGroup,
   Checkbox,
+  ChevronLeftIcon,
+  ChevronRightIcon,
   Input,
   Menu,
   MenuItem,
@@ -39,6 +41,7 @@ import {
   SEED_EVENTS,
   TODAY,
   WEEKDAYS,
+  blockBox,
   dayLabel,
   eventsOnDay,
   hhmm,
@@ -97,6 +100,10 @@ type View = 'week' | 'day' | 'month' | 'agenda';
 type Density = 'compact' | 'cozy';
 const HOUR_PX: Record<Density, number> = { compact: 36, cozy: 52 };
 const GUTTER = 52;
+/** One line of an event's label: `leading-4`. */
+const LINE_PX = 16;
+/** The part of a line under its letters, less the block's own frame: a block may cut it without losing any. */
+const LINE_GAP = 2;
 const MAX_LANES = 3;
 
 /* ---------- the event surface: one button, three shapes ---------- */
@@ -110,10 +117,12 @@ interface EventButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   showTime?: boolean;
   /** Hide the label and keep only the coloured bar (narrow month cells). */
   glyphOnly?: boolean;
+  /** How many whole lines of label a block has room for. */
+  lines?: number;
 }
 
 const EventButton = forwardRef<HTMLButtonElement, EventButtonProps>(function EventButton(
-  { ev, shape, continuesLeft, continuesRight, showTime, glyphOnly, className = '', style, ...rest },
+  { ev, shape, continuesLeft, continuesRight, showTime, glyphOnly, lines = 1, className = '', style, ...rest },
   ref,
 ) {
   const cal = calOf(ev.cal);
@@ -135,9 +144,9 @@ const EventButton = forwardRef<HTMLButtonElement, EventButtonProps>(function Eve
         {...rest}
       >
         <span className={glyphOnly ? 'max-md:sr-only' : ''}>
-          {continuesLeft ? '< ' : ''}
+          {continuesLeft ? <ChevronLeftIcon size="sm" /> : null}
           {ev.title}
-          {continuesRight ? ' >' : ''}
+          {continuesRight ? <ChevronRightIcon size="sm" className="ml-1" /> : null}
         </span>
       </button>
     );
@@ -152,26 +161,42 @@ const EventButton = forwardRef<HTMLButtonElement, EventButtonProps>(function Eve
         style={style}
         {...rest}
       >
-        <span className="w-24 shrink-0 text-content-secondary">{ev.allDay ? 'ALL DAY' : `${time} - ${hhmm(ev.e - Math.floor((ev.e - 1) / MIN_DAY) * MIN_DAY)}`}</span>
+        <span className="w-24 shrink-0 text-content-secondary">{ev.allDay ? 'All day' : `${time} - ${hhmm(ev.e - Math.floor((ev.e - 1) / MIN_DAY) * MIN_DAY)}`}</span>
         <span className="min-w-0 flex-1 truncate font-bold">{ev.title}</span>
         <span className="shrink-0 font-bold">[{cal.code}]</span>
       </button>
     );
   }
+  const clock = showTime && time ? <span className="inline-block whitespace-nowrap text-content-secondary">{time}</span> : null;
+  // The time keeps to the title's last word (or the part after its hyphen, where a line may break too), and leaves it only where the two are wider than the block.
+  const last = Math.max(ev.title.lastIndexOf(' '), ev.title.lastIndexOf('-')) + 1;
   return (
     <button
       ref={ref}
       type="button"
       aria-label={label}
       title={`${ev.title} / ${whenLabel(ev)}`}
-      className={`${base} border border-l-4 border-edge-subtle px-1 text-content-primary ${role.block} ${className}`}
+      className={`${base} border border-l-4 border-edge-subtle pl-1 text-content-primary ${role.block} ${className}`}
       style={style}
       {...rest}
     >
-      <span className={`block ${glyphOnly ? 'max-md:sr-only' : ''}`}>
-        <span className="font-bold">{continuesLeft ? '< ' : ''}{ev.title}</span>
-        {showTime && time ? <span className="ml-1 text-content-secondary">{time}</span> : null}
-        {continuesRight ? <span className="text-content-secondary"> &gt;</span> : null}
+      {/* Whole lines only: a time wraps whole or, with no room left, out of sight. The accessible name and the
+          popover keep it. The arrow stands outside the clip, so it always shows. */}
+      <span className={`flex items-end gap-x-1 ${glyphOnly ? 'max-md:sr-only' : ''}`}>
+        <span className="block min-w-0 overflow-hidden" style={{ maxHeight: lines * LINE_PX }}>
+          {lines > 1 && clock && !continuesLeft ? (
+            <>
+              <span className="font-bold">{ev.title.slice(0, last)}</span>
+              <span className="inline-block"><span className="mr-1 font-bold">{ev.title.slice(last)}</span>{clock}</span>
+            </>
+          ) : (
+            <>
+              <span className={`mr-1 font-bold ${lines > 1 ? '' : 'inline-block max-w-full truncate align-bottom'}`}>{continuesLeft ? <ChevronLeftIcon size="sm" /> : null}{ev.title}</span>
+              {clock}
+            </>
+          )}
+        </span>
+        {continuesRight ? <ChevronRightIcon size="sm" className="shrink-0 text-content-secondary" /> : null}
       </span>
     </button>
   );
@@ -193,18 +218,18 @@ function EventPopover({
   return (
     <Popover trigger={trigger as never} title={ev.title} side="right" align="start">
       <dl className="m-0 grid grid-cols-[5.5rem_1fr] gap-x-3 gap-y-2 font-mono text-xs">
-        <dt className="text-content-muted">WHEN</dt>
+        <dt className="text-content-muted">When</dt>
         <dd className="m-0">{whenLabel(ev)}</dd>
-        <dt className="text-content-muted">CALENDAR</dt>
+        <dt className="text-content-muted">Calendar</dt>
         <dd className="m-0 flex items-center gap-2">
           <span aria-hidden className={`inline-block size-3 ${ROLE[cal.role].swatch}`} />
           [{cal.code}] {cal.label}
         </dd>
-        {ev.where ? (<><dt className="text-content-muted">WHERE</dt><dd className="m-0">{ev.where}</dd></>) : null}
-        {ev.note ? (<><dt className="text-content-muted">NOTES</dt><dd className="m-0">{ev.note}</dd></>) : null}
+        {ev.where ? (<><dt className="text-content-muted">Where</dt><dd className="m-0">{ev.where}</dd></>) : null}
+        {ev.note ? (<><dt className="text-content-muted">Notes</dt><dd className="m-0">{ev.note}</dd></>) : null}
       </dl>
       <div className="mt-4">
-        <Menu trigger={<Button size="xs">ACTIONS</Button>}>
+        <Menu trigger={<Button size="xs">Actions</Button>}>
           <MenuItem onClick={() => onDuplicate(ev)}>Duplicate to next day</MenuItem>
           <MenuSeparator />
           <MenuItem intent="danger" onClick={() => onDelete(ev.id)}>Delete</MenuItem>
@@ -246,9 +271,9 @@ function MiniMonth({ anchor, shown, onShown, onPick, weekMode }: { anchor: numbe
   return (
     <div className="border-2 border-edge-strong bg-surface-raised p-2">
       <div className="mb-2 flex items-center justify-between font-mono text-xs font-bold">
-        <button type="button" aria-label="Previous month" className="size-8 cursor-pointer border-2 border-edge-strong hover:bg-surface-sunken" onClick={() => onShown(addMonths(shown, -1))}>&lt;</button>
-        <span aria-live="polite">[ {monthLabel(shown)} ]</span>
-        <button type="button" aria-label="Next month" className="size-8 cursor-pointer border-2 border-edge-strong hover:bg-surface-sunken" onClick={() => onShown(addMonths(shown, 1))}>&gt;</button>
+        <button type="button" aria-label="Previous month" className="size-8 cursor-pointer border-2 border-edge-strong hover:bg-surface-sunken" onClick={() => onShown(addMonths(shown, -1))}><ChevronLeftIcon className="mx-auto" /></button>
+        <span aria-live="polite">{monthLabel(shown)}</span>
+        <button type="button" aria-label="Next month" className="size-8 cursor-pointer border-2 border-edge-strong hover:bg-surface-sunken" onClick={() => onShown(addMonths(shown, 1))}><ChevronRightIcon className="mx-auto" /></button>
       </div>
       <div ref={ref} role="grid" aria-label={`Date picker, ${monthLabel(shown)}`} className="font-mono text-xs">
         <div role="row" className="grid grid-cols-7">
@@ -383,7 +408,7 @@ function TimeGrid({
         </div>
         {/* all-day row */}
         <div className="grid border-b-2 border-edge-strong" style={{ gridTemplateColumns: cols }}>
-          <div className="flex items-start justify-end px-1 pt-1 font-mono text-xs text-content-muted">ALL-DAY</div>
+          <div className="flex items-start justify-end px-1 pt-1 font-mono text-xs text-content-muted">All-day</div>
           <div className="relative col-span-full col-start-2 grid [--lane:20px]" style={{ gridColumn: `2 / span ${n}`, gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`, gridAutoRows: 'calc(var(--lane) + 2px)', minHeight: `calc(${Math.max(1, laneCount)} * 22px + 4px)` }}>
             {days.map((d, i) => (
               <div key={d} aria-hidden className="border-l border-edge-subtle" style={{ gridColumn: i + 1, gridRow: `1 / span ${Math.max(1, laneCount)}` }} />
@@ -463,12 +488,13 @@ function TimeGrid({
                       <div aria-hidden className="pointer-events-none absolute inset-x-0 z-0 border-2 border-accent-primary bg-accent-primary/10" style={{ top: slot * 30 * ppm, height: 30 * ppm }} />
                     ) : null}
                     {placed.map((p) => {
-                      const overlay = p.cols >= 3;
-                      const left = overlay ? p.col * (100 / (p.cols + 2)) : (p.col / p.cols) * 100;
-                      const width = overlay ? 100 - left : (p.span / p.cols) * 100;
+                      // A week's day is too narrow for three titles side by side, so there the blocks cascade.
+                      const cascade = n > 1 && p.cols >= 3;
+                      const { left, width } = blockBox(p, cascade);
+                      const px = p.height * ppm - 1;
                       const style: CSSProperties = {
                         top: p.top * ppm,
-                        height: p.height * ppm - 1,
+                        height: px,
                         left: `calc(${left}% + 1px)`,
                         width: `calc(${width}% - 3px)`,
                         zIndex: 10 + p.col,
@@ -486,7 +512,8 @@ function TimeGrid({
                               showTime={p.height >= 30 && !p.contFrom}
                               continuesLeft={p.contFrom}
                               continuesRight={p.contTo}
-                              className={overlay && p.col > 0 ? 'shadow-hard-sm' : ''}
+                              lines={Math.max(1, Math.floor((px + LINE_GAP) / LINE_PX))}
+                              className={cascade && p.col > 0 ? 'shadow-hard-sm' : ''}
                               style={style}
                             />
                           }
@@ -568,7 +595,7 @@ function MonthGrid({ events, anchor, setAnchor, actions, openDay }: { events: Ca
                       onKeyDown={(e) => move(e, d)}
                       className={`absolute inset-0 flex cursor-pointer items-start justify-start text-left font-mono text-xs hover:bg-surface-sunken ${d === anchor ? 'outline-2 -outline-offset-2 outline-accent-primary' : ''}`}
                     >
-                      <span className={`m-1 inline-block min-w-6 px-1 text-center font-bold ${d === TODAY ? 'bg-accent-tertiary text-content-inverse' : out ? 'text-content-muted' : ''}`}>
+                      <span className={`m-1 inline-block min-w-6 whitespace-nowrap px-1 text-center font-bold ${d === TODAY ? 'bg-accent-tertiary text-content-inverse' : out ? 'text-content-muted' : ''}`}>
                         {parts(d).d === 1 ? `${MONTHS[parts(d).m - 1]} 1` : parts(d).d}
                       </span>
                     </button>
@@ -584,7 +611,7 @@ function MonthGrid({ events, anchor, setAnchor, actions, openDay }: { events: Ca
                       l.ev.allDay || l.c1 > l.c0 ? (
                         <EventButton ev={l.ev} shape="bar" continuesLeft={l.clipL} continuesRight={l.clipR} glyphOnly />
                       ) : (
-                        <EventButton ev={l.ev} shape="block" showTime className="h-[var(--lane)] truncate max-md:h-[var(--lane)]" glyphOnly />
+                        <EventButton ev={l.ev} shape="block" showTime className="h-[var(--lane)]" glyphOnly />
                       )
                     }
                   />
@@ -594,7 +621,7 @@ function MonthGrid({ events, anchor, setAnchor, actions, openDay }: { events: Ca
                 count ? (
                   <div key={c} className="z-10 px-px" style={{ gridColumn: c + 1, gridRow: MAX_LANES + 2 }}>
                     <Popover
-                      trigger={<button type="button" aria-label={`${count} more events on ${dayLabel(wk + c)}`} className="h-5 w-full cursor-pointer text-left font-mono text-xs font-bold text-content-secondary hover:bg-surface-sunken"><span className="max-md:sr-only">+{count} MORE</span><span className="md:hidden" aria-hidden>+{count}</span></button> as never}
+                      trigger={<button type="button" aria-label={`${count} more events on ${dayLabel(wk + c)}`} className="h-5 w-full cursor-pointer text-left font-mono text-xs font-bold text-content-secondary hover:bg-surface-sunken"><span className="max-md:sr-only">+{count} More</span><span className="md:hidden" aria-hidden>+{count}</span></button> as never}
                       title={dayLabel(wk + c)}
                       side="right"
                     >
@@ -605,7 +632,7 @@ function MonthGrid({ events, anchor, setAnchor, actions, openDay }: { events: Ca
                           </li>
                         ))}
                       </ul>
-                      <div className="mt-3"><Button size="xs" onClick={() => openDay(wk + c)}>OPEN DAY</Button></div>
+                      <div className="mt-3"><Button size="xs" onClick={() => openDay(wk + c)}>Open day</Button></div>
                     </Popover>
                   </div>
                 ) : null,
@@ -630,14 +657,14 @@ function Agenda({ events, anchor, actions }: { events: CalEvent[]; anchor: numbe
         return (
           <section key={d} aria-label={dayLabel(d)} className="grid gap-2 border-b border-edge-subtle p-3 last:border-b-0 md:grid-cols-[9rem_1fr]">
             <h3 className={`m-0 font-mono text-sm font-bold ${d === TODAY ? 'text-accent-tertiary' : ''}`}>
-              {d === TODAY ? '> ' : ''}{dayLabel(d)}
+              {dayLabel(d)}{d === TODAY ? <span className="block text-xs">Today</span> : null}
             </h3>
             <ul className="m-0 flex list-none flex-col gap-1 p-0">
               {list.length ? list.map((ev) => (
                 <li key={ev.id}>
                   <EventPopover ev={ev} {...actions} trigger={<EventButton ev={ev} shape="row" />} />
                 </li>
-              )) : <li className="font-mono text-xs text-content-muted">NOTHING SCHEDULED</li>}
+              )) : <li className="font-mono text-xs text-content-muted">Nothing scheduled</li>}
             </ul>
           </section>
         );
@@ -655,32 +682,32 @@ function CreateModal({ draft, setDraft, errors, onClose, onSave }: { draft: Draf
   const formId = useId();
   return (
     <Modal
-      isOpen={d !== null}
-      onClose={onClose}
+      open={d !== null}
+      onOpenChange={(next) => { if (!next) onClose(); }}
       title="New event"
       footer={
         <div className="flex justify-end gap-3">
-          <Button onClick={onClose}>CANCEL</Button>
-          <Button variant="primary" bracketed type="submit" form={formId}>SAVE</Button>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button variant="primary" type="submit" form={formId}>Save</Button>
         </div>
       }
     >
       {d ? (
         <form id={formId} className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); onSave(); }}>
-          <Input label="TITLE" value={d.title} error={errors.title} onChange={(e) => setDraft({ ...d, title: e.target.value })} />
-          <Input label="DATE" type="date" value={d.date} error={errors.date} onChange={(e) => setDraft({ ...d, date: e.target.value })} />
-          <Checkbox label="ALL DAY" checked={d.allDay} onCheckedChange={(v) => setDraft({ ...d, allDay: v })} />
+          <Input label="Title" value={d.title} error={errors.title} onChange={(e) => setDraft({ ...d, title: e.target.value })} />
+          <Input label="Date" type="date" value={d.date} error={errors.date} onChange={(e) => setDraft({ ...d, date: e.target.value })} />
+          <Checkbox label="All day" checked={d.allDay} onCheckedChange={(v) => setDraft({ ...d, allDay: v })} />
           {!d.allDay ? (
             <div className="grid grid-cols-2 gap-3">
-              <Input label="START" type="time" value={d.start} error={errors.start} onChange={(e) => setDraft({ ...d, start: e.target.value })} />
-              <Input label="END" type="time" value={d.end} error={errors.end} onChange={(e) => setDraft({ ...d, end: e.target.value })} />
+              <Input label="Start" type="time" value={d.start} error={errors.start} onChange={(e) => setDraft({ ...d, start: e.target.value })} />
+              <Input label="End" type="time" value={d.end} error={errors.end} onChange={(e) => setDraft({ ...d, end: e.target.value })} />
             </div>
           ) : null}
           <Select
-            label="CALENDAR"
+            label="Calendar"
             value={d.cal}
             onValueChange={(v) => setDraft({ ...d, cal: v as CalendarId })}
-            options={CALENDARS.map((c) => ({ value: c.id, label: `[${c.code}] ${c.label}` }))}
+            options={CALENDARS.map((c) => ({ value: c.id, label: `${c.label} (${c.code})` }))}
           />
         </form>
       ) : null}
@@ -736,20 +763,20 @@ export default function CalendarApp() {
     const id = `n${serial + 1}`;
     setSerial(serial + 1);
     const ev: CalEvent = draft.allDay
-      ? { id, title: draft.title.trim().toUpperCase(), cal: draft.cal, s: day * MIN_DAY, e: (day + 1) * MIN_DAY, allDay: true }
-      : { id, title: draft.title.trim().toUpperCase(), cal: draft.cal, s: day * MIN_DAY + (a as number), e: day * MIN_DAY + (b as number), allDay: false };
+      ? { id, title: draft.title.trim(), cal: draft.cal, s: day * MIN_DAY, e: (day + 1) * MIN_DAY, allDay: true }
+      : { id, title: draft.title.trim(), cal: draft.cal, s: day * MIN_DAY + (a as number), e: day * MIN_DAY + (b as number), allDay: false };
     setEvents((list) => [...list, ev]);
     setAnchor(day);
     setDraft(null);
-    setToast(`CREATED ${ev.title} / ${whenLabel(ev)}`);
+    setToast(`Created ${ev.title} / ${whenLabel(ev)}`);
   };
   const actions: SharedActions = {
-    onDelete: (id) => { setEvents((l) => l.filter((x) => x.id !== id)); setToast('EVENT DELETED'); },
+    onDelete: (id) => { setEvents((l) => l.filter((x) => x.id !== id)); setToast('Event deleted'); },
     onDuplicate: (ev) => {
       const id = `n${serial + 1}`;
       setSerial(serial + 1);
       setEvents((l) => [...l, { ...ev, id, s: ev.s + MIN_DAY, e: ev.e + MIN_DAY }]);
-      setToast('EVENT DUPLICATED TO NEXT DAY');
+      setToast('Event duplicated to next day');
     },
     onCreate: create,
   };
@@ -773,25 +800,25 @@ export default function CalendarApp() {
   return (
     // The shortcut layer is a progressive enhancement over the visible controls.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
-    <div className="bg-surface-base text-content-primary" onKeyDown={onRootKey}>
+    <div data-type-set="dense" className="bg-surface-base text-content-primary" onKeyDown={onRootKey}>
       <div className="flex flex-wrap items-center gap-2 border-b-2 border-edge-strong p-2 print:hidden">
         <ButtonGroup aria-label="Calendar navigation" className="gap-2">
-          <Button variant="primary" size="sm" bracketed onClick={() => create(anchor, null)}>CREATE</Button>
-          <Button size="xs" onClick={() => setAnchor(TODAY)}>TODAY</Button>
-          <Button size="icon" aria-label="Previous" onClick={() => step(-1)}>&lt;</Button>
-          <Button size="icon" aria-label="Next" onClick={() => step(1)}>&gt;</Button>
+          <Button variant="primary" size="sm" onClick={() => create(anchor, null)}>Create</Button>
+          <Button size="xs" onClick={() => setAnchor(TODAY)}>Today</Button>
+          <Button size="icon" aria-label="Previous" onClick={() => step(-1)}><ChevronLeftIcon /></Button>
+          <Button size="icon" aria-label="Next" onClick={() => step(1)}><ChevronRightIcon /></Button>
         </ButtonGroup>
         <h2 className="m-0 min-w-0 flex-1 max-sm:order-last max-sm:basis-full font-display text-xl font-bold uppercase tracking-tight sm:text-2xl" aria-live="polite">{title}</h2>
         <Tabs value={view} onValueChange={(v) => setView(v as View)} accent="primary">
           <TabsList label="Calendar view">
-            <TabsTab value="week">WEEK</TabsTab>
-            <TabsTab value="day">DAY</TabsTab>
-            <TabsTab value="month">MONTH</TabsTab>
-            <TabsTab value="agenda">AGENDA</TabsTab>
+            <TabsTab value="week">Week</TabsTab>
+            <TabsTab value="day">Day</TabsTab>
+            <TabsTab value="month">Month</TabsTab>
+            <TabsTab value="agenda">Agenda</TabsTab>
           </TabsList>
         </Tabs>
-        <Menu trigger={<Button size="xs">OPTIONS</Button>} align="end">
-          <MenuRadioGroup label="DENSITY" value={density} onValueChange={(v) => setDensity(v as Density)}>
+        <Menu trigger={<Button size="xs">Options</Button>} align="end">
+          <MenuRadioGroup label="Density" value={density} onValueChange={(v) => setDensity(v as Density)}>
             <MenuRadioItem value="compact">Compact (36px / hour)</MenuRadioItem>
             <MenuRadioItem value="cozy">Cozy (52px / hour)</MenuRadioItem>
           </MenuRadioGroup>
@@ -801,7 +828,7 @@ export default function CalendarApp() {
         </Menu>
       </div>
       <p className="m-0 hidden border-b border-edge-subtle px-3 py-1 font-mono text-xs text-content-muted print:block">
-        {title} / {view.toUpperCase()}
+        {title}, {view} view
       </p>
       <div className="grid gap-3 p-2 lg:grid-cols-[15rem_1fr]">
         <aside className="flex flex-col gap-3 print:hidden" aria-label="Calendar navigation">
@@ -815,12 +842,12 @@ export default function CalendarApp() {
             />
           </div>
           <fieldset className="m-0 border-2 border-edge-strong bg-surface-raised p-2">
-            <legend className="px-1 font-mono text-xs font-bold">[ CALENDARS ]</legend>
+            <legend className="px-1 font-mono text-xs font-bold">Calendars</legend>
             <div className="flex flex-wrap gap-x-4 gap-y-1 lg:flex-col">
               {CALENDARS.map((c) => (
                 <Checkbox
                   key={c.id}
-                  label={`[${c.code}] ${c.label}`}
+                  label={`${c.label} (${c.code})`}
                   accent={c.role}
                   checked={!off.includes(c.id)}
                   onCheckedChange={(v) => setOff((o) => (v ? o.filter((x) => x !== c.id) : [...o, c.id]))}
@@ -835,7 +862,7 @@ export default function CalendarApp() {
           ) : null}
           {view === 'month' ? <MonthGrid events={visible} anchor={anchor} setAnchor={setAnchor} actions={actions} openDay={openDay} /> : null}
           {view === 'agenda' ? <Agenda events={visible} anchor={anchor} actions={actions} /> : null}
-          <p role="status" className="m-0 mt-2 min-h-5 font-mono text-xs text-content-secondary print:hidden">{toast ? `> ${toast}` : ''}</p>
+          <p role="status" className="m-0 mt-2 min-h-5 font-mono text-xs text-content-secondary print:hidden">{toast}</p>
         </div>
       </div>
       <CreateModal draft={draft} setDraft={setDraft} errors={errors} onClose={() => setDraft(null)} onSave={save} />

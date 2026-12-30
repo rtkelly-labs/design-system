@@ -1,4 +1,4 @@
-import { createRef, forwardRef } from 'react';
+import { forwardRef } from 'react';
 import type { AnchorHTMLAttributes } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -106,17 +106,6 @@ describe('SiteNav', () => {
     expect(screen.getByRole('link', { name: 'A' }).className).toContain('border-l-4');
   });
 
-  it('merges a caller className and spreads the rest onto the <nav>', () => {
-    const ref = createRef<HTMLElement>();
-    render(
-      <SiteNav ref={ref} label="Primary" className="mt-4" data-testid="nav">
-        <SiteNavItem href="/a">A</SiteNavItem>
-      </SiteNav>,
-    );
-    expect(ref.current?.tagName).toBe('NAV');
-    expect(screen.getByTestId('nav').className).toContain('mt-4');
-  });
-
   it('still calls an item onClick', () => {
     const onClick = vi.fn();
     render(
@@ -184,7 +173,7 @@ describe('SiteNavItem with children', () => {
   });
 
   it('opens with the scoped Level, not the document one', async () => {
-    document.documentElement.setAttribute('data-theme', 'midnight');
+    document.documentElement.setAttribute('data-theme', 'slate');
     render(
       <ThemeProvider scoped defaultLevel="sketch">
         <Nav defaultOpen />

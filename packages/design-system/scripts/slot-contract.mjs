@@ -12,7 +12,7 @@
  *   2. `src/slots/slots.test.tsx`: renders every component through its stories (or a fixture) and
  *      checks the markup, the naming rule, uniqueness, and that the committed inventory is current.
  *   3. `api/slots.txt`: the committed inventory, so adding, renaming or removing a slot is a
- *      reviewable diff, the way `api/index.d.ts` is for types.
+ *      reviewable diff in the PR.
  *
  * ALIASES is the typed exemption list, and a ratchet: an entry that is no longer needed fails.
  * Adding to it is a design decision, not a way to make a check pass.
@@ -40,7 +40,6 @@ export const ACRONYM_COMPONENTS = new Set(['TLDR']);
 /** @typedef {'shared-frame'|'delegate'|'no-dom-root'|'legacy-name'|'data-carrier'} AliasKind */
 /** @type {Record<string, {kind: AliasKind, reason: string, slot?: string, family?: string}>} */
 export const ALIASES = {
-  AsciiDivider: { kind: 'delegate', slot: 'divider', reason: 'Deprecated alias; renders Divider.' },
   BarChart: { kind: 'legacy-name', slot: 'barchart', reason: 'Predates the rule; consumers and visual tests target "barchart".' },
   DataTable: { kind: 'delegate', family: 'table', reason: 'Renders Table (or a paginated / virtual-scroll wrapper); its elements are table-*, datatable-paginated, datatable-select, datatable-select-all and table-virtual-scroll.' },
   Legend: { kind: 'legacy-name', slot: 'fieldset-legend', reason: 'The legend of Fieldset; named for its parent before the rule.' },
@@ -49,6 +48,8 @@ export const ALIASES = {
   Input: { kind: 'shared-frame', slot: 'field-control', reason: 'FieldFrame owns the wrapper; the control is shared by Input, TextArea and Select triggers.' },
   TextArea: { kind: 'shared-frame', slot: 'field-control', reason: 'As Input.' },
   Select: { kind: 'shared-frame', family: 'select', reason: 'FieldFrame owns the wrapper; the trigger, popup and items are select-*.' },
+  Combobox: { kind: 'shared-frame', family: 'combobox', reason: 'FieldFrame owns the wrapper; the control, popup and items are combobox and combobox-*.' },
+  DatePicker: { kind: 'shared-frame', family: 'date-picker', reason: 'FieldFrame owns the wrapper; the control, popup and days are date-picker and date-picker-*.' },
   MobileNav: { kind: 'no-dom-root', family: 'mobile-nav', reason: 'Renders a trigger Button and a Drawer; the trigger is mobile-nav-trigger.' },
   GitHubIcon: { kind: 'delegate', slot: 'social-icon', reason: 'Renders SocialIcon.' },
   LinkedInIcon: { kind: 'delegate', slot: 'social-icon', reason: 'Renders SocialIcon.' },

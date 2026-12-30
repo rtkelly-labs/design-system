@@ -1,26 +1,28 @@
 import { useId, useState } from 'react';
-import { Bell, CreditCard, KeyRound, UserRound } from 'lucide-react';
+import { BellIcon, CardIcon, KeyIcon, PersonIcon } from '../../icons';
 import { AlertDialog } from '../../components/AlertDialog';
-import { AppMain, AppShell, AppSidebar, AppSidebarNav, AppTopbar } from '../../components/AppShell';
-import type { AppNavItem } from '../../components/AppShell';
-import { Badge } from '../../components/Badge';
+import { IndexShell, ShellPage } from '../../components/IndexShell';
+import type { IndexShellGroup } from '../../components/IndexShell';
 import { Button } from '../../components/Button';
 import { useOptionalToast } from '../../components/Toast';
 import { AccountSettingsForm } from './AccountSettingsForm';
 
 // Account settings (#252), in place: issue 50's form — every control, grouped,
-// with its summary — inside `AppShell`, and the one action on the page that
+// with its summary — inside `IndexShell`, and the one action on the page that
 // cannot be undone behind `AlertDialog`.
 //
 // The form is `AccountSettingsForm`, reused rather than copied; this file adds
 // only the application around it and the danger zone under it.
 
-const NAV: AppNavItem[] = [
-  { id: 'profile', label: 'Profile', href: '#profile', icon: UserRound },
-  { id: 'security', label: 'Sign-in & security', href: '#security', icon: KeyRound },
-  { id: 'notifications', label: 'Notifications', href: '#notifications', icon: Bell },
-  { id: 'billing', label: 'Billing', href: '#billing', icon: CreditCard },
-];
+const NAV: IndexShellGroup[] = [{
+  label: 'Your account',
+  items: [
+    { id: 'profile', label: 'Profile', href: '#profile', icon: PersonIcon },
+    { id: 'security', label: 'Sign-in & security', href: '#security', icon: KeyIcon },
+    { id: 'notifications', label: 'Notifications', href: '#notifications', icon: BellIcon },
+    { id: 'billing', label: 'Billing', href: '#billing', icon: CardIcon },
+  ],
+}];
 
 export interface AccountSettingsPageProps {
   /** Open the form in the state after a failed save — see `AccountSettingsForm`. */
@@ -63,31 +65,20 @@ export function AccountSettingsPage({
   }
 
   return (
-    <AppShell
-      sidebar={
-        <AppSidebar label="Account" header={<Badge accent="secondary">YOUR ACCOUNT</Badge>}>
-          <AppSidebarNav label="Account sections" items={NAV} activeId="profile" />
-        </AppSidebar>
-      }
-      topbar={
-        <AppTopbar
-          actions={
-            <Button size="sm" variant="inverse">
-              SIGN OUT
-            </Button>
-          }
-        >
-          <Badge accent="success">SIGNED IN AS ADA</Badge>
-        </AppTopbar>
-      }
+    <IndexShell
+      label="Account menu"
+      groups={NAV}
+      activeId="profile"
+      show={['icon']}
+      facts={[{ label: 'Signed in', value: 'Ada' }]}
     >
-      <AppMain label="Account settings">
-        <AccountSettingsForm initiallyFailed={initiallyFailed} focusOnAppear={focusOnAppear} />
+      <ShellPage title="Account settings" actions={<Button size="sm">Sign out</Button>}>
+        <AccountSettingsForm titled={false} initiallyFailed={initiallyFailed} focusOnAppear={focusOnAppear} />
 
         <section aria-labelledby={headingId} className="flex max-w-2xl flex-col gap-3">
           <h2
             id={headingId}
-            className="font-display text-lg font-bold uppercase text-content-primary"
+            className="font-display text-lg font-bold text-content-primary"
           >
             Delete account
           </h2>
@@ -96,7 +87,7 @@ export function AccountSettingsPage({
             in cancels the deletion.
           </p>
           <p role="status" className="font-mono text-sm font-bold text-intent-warning">
-            {scheduled ? '> Deletion scheduled for 14 days from now.' : ''}
+            {scheduled ? 'Deletion scheduled for 14 days from now.' : ''}
           </p>
           {/*
             One button, relabelled, rather than one swapped for another. The
@@ -106,27 +97,27 @@ export function AccountSettingsPage({
           <div>
             {scheduled ? (
               <Button type="button" onClick={cancelDelete}>
-                CANCEL DELETION
+                Cancel deletion
               </Button>
             ) : (
-              <Button type="button" variant="danger" bracketed onClick={() => setConfirming(true)}>
-                DELETE ACCOUNT
+              <Button type="button" variant="danger" onClick={() => setConfirming(true)}>
+                Delete account
               </Button>
             )}
           </div>
         </section>
 
         <AlertDialog
-          isOpen={confirming}
-          onClose={() => setConfirming(false)}
+          open={confirming}
+          onOpenChange={setConfirming}
           onConfirm={confirmDelete}
           title="Delete account"
-          confirmLabel="DELETE ACCOUNT"
-          cancelLabel="KEEP ACCOUNT"
+          confirmLabel="Delete account"
+          cancelLabel="Keep account"
         >
           Everything on this account is deleted in 14 days. After that it cannot be recovered.
         </AlertDialog>
-      </AppMain>
-    </AppShell>
+      </ShellPage>
+    </IndexShell>
   );
 }

@@ -17,7 +17,7 @@
  *
  * The classes that used to live here — `.brutalist-card`, `.brutalist-btn`,
  * `.brutalist-badge`, `.ascii-divider` — are now utilities inside `Card`,
- * `Badge` and `AsciiDivider`. `.brutalist-btn` and `.brutalist-btn-pink` had no
+ * `Badge` and `Divider`. `.brutalist-btn` and `.brutalist-btn-pink` had no
  * caller anywhere in this package and are gone; use `<Button />`.
  */
 /* Fonts are self-hosted, from `@fontsource`, and that is a correctness choice
@@ -44,28 +44,28 @@
  *      are in the lockfile, pinned by the same mechanism as every other
  *      dependency.
  *
- * Variable where a variable build exists — one file spans the whole weight axis
- * instead of four to seven static files. `ibm-plex-mono` has no variable build,
- * so its four weights are imported individually.
+ * Neither family has a variable build, so each weight in use is its own import.
+ * A browser fetches only the cuts a page draws.
  *
- * Note `space-grotesk` really is a 300-700 family, while the old Google request
- * asked for 800. Whatever resolved that gap before — Google clamping to 700
- * server-side, or the browser synthesising — the outcome is unchanged: the
- * visual suite compares all 38 baselines at `maxDiffPixels: 0` and every one of
- * them is byte-identical across this change. Worth knowing that
- * `font-extrabold` on a display face is not drawn at 800 by this family, but it
- * was not before either.
+ * DECISION (owner, 2026-12): one family, Barlow, for text and for headings. It
+ * is drawn like the lettering on signs and technical drawings, and one hand
+ * letters the whole page. It replaced Inter and Space Grotesk.
+ *
+ * Barlow has 800 and 900 cuts and they are left out on purpose. Space Grotesk
+ * stopped at 700, so `font-extrabold` has always been drawn at 700; shipping the
+ * heavier cuts would make every heading louder.
  *
  * `theme.css` remains the bring-your-own-fonts path: it declares only the
- * `--ds-font-*` roles, each indirecting through `var(--font-inter, ...)` so a
+ * `--ds-font-*` roles, each indirecting through `var(--font-barlow, ...)` so a
  * consumer can substitute their own faces without touching this file. */
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/space-grotesk";
-@import "@fontsource/ibm-plex-mono/400.css";
-@import "@fontsource/ibm-plex-mono/500.css";
-@import "@fontsource/ibm-plex-mono/600.css";
-@import "@fontsource/ibm-plex-mono/700.css";
-@import "@fontsource/vt323";
+@import "@fontsource/barlow/400.css";
+@import "@fontsource/barlow/500.css";
+@import "@fontsource/barlow/600.css";
+@import "@fontsource/barlow/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/600.css";
+@import "@fontsource/jetbrains-mono/700.css";
 
 @font-face {
   font-family: "Symbols Nerd Font Mono";
@@ -78,16 +78,18 @@
 
 /* Every symbol a story renders, drawn by a font this package ships.
  *
- * None of the text faces above carry arrows, box drawing, blocks, geometric
- * shapes, dingbats or `⌘`; IBM Plex Mono is latin-only and Nerd Fonts' symbol
- * set covers none of U+2500-259F. So `→`, `✓`, `⌘` and every ASCII-art rule
- * were drawn by whatever the machine had installed — Courier New on one runner,
- * nothing at all for `⌘` there, a different font in the Playwright image. The
+ * Barlow carries no arrows, box drawing, blocks, geometric shapes, dingbats or
+ * `⌘`, and Nerd Fonts' symbol set covers none of U+2500-259F. JetBrains Mono's
+ * `extra` cut has most of them, so on screen the mono face draws its own; a
+ * report embeds the latin cuts only and uses this face. Without it `→`, `✓`, `⌘`
+ * and every ASCII-art rule were drawn by whatever the machine had installed —
+ * Courier New on one runner, nothing at all for `⌘` there, a different font in
+ * the Playwright image. The
  * visual suite could not tell a regression from a different operating system.
  *
  * A 21 KB subset of JetBrains Mono (OFL-1.1, `fonts/DSSymbols-OFL.txt`), cut to
  * these blocks only, so it never replaces a Latin glyph. Every advance is 600 of
- * 1000 units, the same as IBM Plex Mono, so box drawing keeps the mono stack's
+ * 1000 units, the same as the mono face, so box drawing keeps the mono stack's
  * column width. One weight declared across the whole axis, so bold text never
  * gets a synthesised, fattened box-drawing line. `check:fonts` fails when a
  * rendered character reaches no shipped face. */
@@ -116,6 +118,24 @@ body, html {
   color: var(--ds-text-primary);
 }
 
+/* Barlow's space is 0.20 of the em, where Inter's was 0.28, and at 12px the
+ * words of a label ran together. Set once on the body, so every size inherits
+ * the same pixel: small text gains what it needs and a heading barely moves.
+ * Code keeps its own space, because its columns have to line up. */
+body {
+  word-spacing: var(--ds-word-text);
+}
+
+pre, code, kbd, samp {
+  word-spacing: var(--ds-word-code);
+}
+
+/* Browsers reset it on form controls, and the reset layer restores only the
+ * font and letter spacing. */
+button, input, select, textarea {
+  word-spacing: inherit;
+}
+
 /* Typography defaults for bare tags. A consumer's own markup and a Markdown
  * pipeline both emit these with no class to target, so this is the one place
  * the type roles can reach them. Components state their own font.
@@ -123,7 +143,10 @@ body, html {
  * `!important` is inherited from the rule these replace, and is load-bearing
  * while prose.css still sets fonts on `.docs-prose h1` and friends: a component
  * carrying `font-mono` inside an article would otherwise lose to the more
- * specific descendant selector. It comes out with those prose rules. */
+ * specific descendant selector. It comes out with those prose rules.
+ *
+ * An element that asks for a type role (ADR 0017) gets the role's font: the
+ * role is important too, and inside a layer that wins over a rule outside one. */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--ds-font-display) !important;
 }
@@ -165,9 +188,12 @@ code, pre {
  * landed and this rule kept its own hardcoded `2px` — a token with no reader,
  * which is the same fault the palette had before `accentHue` gave the Roles
  * something to point at. A ring that has to be thicker on a 1080p frame now
- * changes in one place. */
+ * changes in one place.
+ *
+ * `--ds-focus-color` is a setting, unset by default: a container whose edge
+ * already carries a colour gives the ring the same one (`ErrorSummary`). */
 :focus-visible {
-  outline: var(--ds-focus-width) solid var(--ds-accent-primary);
+  outline: var(--ds-focus-width) solid var(--ds-focus-color, var(--ds-accent-primary));
   outline-offset: var(--ds-focus-offset);
 }
 
@@ -188,6 +214,10 @@ code, pre {
  * contrast gate onto the page instead of into a driver's ink-saving guess. */
 @media print {
   @page { margin: 16mm 14mm; }
+
+  /* Code ligatures are for the screen. Copied from a PDF in Chrome, Edge or
+   * Firefox, a joined sign gives other characters: `!==` came out as `=`. */
+  html { font-variant-ligatures: no-contextual; }
 
   *,
   *::before,

@@ -16,17 +16,17 @@ type Story = StoryObj<typeof Badge>;
  * chosen.
  */
 export const Default: Story = {
-  args: { children: 'ACTIVE' },
+  args: { children: 'Active' },
 };
 
 /** Emphasis tokens: hierarchy, not meaning — which pill should catch the eye. */
 export const Emphasis: Story = {
   render: () => (
     <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-      <Badge accent="primary">PRIMARY</Badge>
-      <Badge accent="secondary">SECONDARY</Badge>
-      <Badge accent="tertiary">TERTIARY</Badge>
-      <Badge accent="quiet">QUIET</Badge>
+      <Badge accent="primary">Primary</Badge>
+      <Badge accent="secondary">Secondary</Badge>
+      <Badge accent="tertiary">Tertiary</Badge>
+      <Badge accent="quiet">Quiet</Badge>
     </div>
   ),
 };
@@ -35,10 +35,10 @@ export const Emphasis: Story = {
 export const Intent: Story = {
   render: () => (
     <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-      <Badge accent="info">SYNCING</Badge>
-      <Badge accent="success">HEALTHY</Badge>
-      <Badge accent="warning">DEGRADED</Badge>
-      <Badge accent="danger">FAILED</Badge>
+      <Badge accent="info">Syncing</Badge>
+      <Badge accent="success">Healthy</Badge>
+      <Badge accent="warning">Degraded</Badge>
+      <Badge accent="danger">Failed</Badge>
     </div>
   ),
 };

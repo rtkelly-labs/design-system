@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react';
-import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 import { ColophonCard } from './ColophonCard';
 
@@ -35,18 +34,22 @@ describe('ColophonCard', () => {
     expect(sourceLink?.getAttribute('target')).toBe('_blank');
   });
 
-  it('forwards ref to root aside element', () => {
-    const ref = createRef<HTMLElement>();
-    render(<ColophonCard ref={ref} authorName="REF" />);
-    expect(ref.current).toBeInstanceOf(HTMLElement);
-    expect(ref.current?.tagName).toBe('ASIDE');
-  });
-
-  it('merges caller className', () => {
+  it('holds still under reduced motion', () => {
     const { container } = render(
-      <ColophonCard className="opacity-50" />,
+      <ColophonCard links={[{ label: 'SITE', href: 'https://test.dev', icon: 'globe' }]} />,
     );
-    expect(container.firstElementChild?.className).toContain('opacity-50');
+
+    const moving = [...container.querySelectorAll('[class*="animate-"], [class*="translate-"]')];
+    expect(moving).toHaveLength(2);
+    const [cursor, link] = moving.map((el) => el.getAttribute('class')!.split(/\s+/));
+    expect(cursor).toContain('motion-reduce:animate-none');
+    expect(link).toEqual(
+      expect.arrayContaining([
+        'motion-reduce:duration-0',
+        'motion-reduce:hover:translate-x-0',
+        'motion-reduce:hover:translate-y-0',
+      ]),
+    );
   });
 
   it('emits no palette-pinned class', () => {
@@ -54,7 +57,7 @@ describe('ColophonCard', () => {
       /brutalist-|--color-white|--border-color|zinc-|-red-\d|bg-black|text-white|border-white/;
     const { container } = render(
       <ColophonCard
-        authorName="AUDIT"
+        authorName="Audit"
         authorRole="TESTER"
         bio="No hue classes allowed."
       />,

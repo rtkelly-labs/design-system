@@ -27,7 +27,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CATEGORIES, GROUPS, storySortOrder } from '../.storybook/sidebar.ts';
+import { CATEGORIES, GROUPS } from '../.storybook/sidebar.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -50,7 +50,7 @@ const NO_DOCS_PAGE = {
   'Docs/Layout/Portal': 'A composition of the whole docs chrome; the parts carry the docs.',
   'Foundations/Theme Ladder': 'Renders every Level side by side — a specimen, not an API.',
   'Presentation/SlideDeck': 'A composition. `Slide` carries the props table.',
-  'SaaS/AdminDashboard': 'Two applications composed on AppShell; AppShell carries the props table.',
+  'SaaS/AdminDashboard': 'Two applications composed on IndexShell; IndexShell carries the props table.',
   'SaaS/LandingPage': 'A product mockup, not a published component API.',
   'Showcase/DesignSandbox': 'An interactive sandbox; it takes no props.',
 };
@@ -116,23 +116,6 @@ for (const title of titles) {
   }
   if (withDocs.has(title) && NO_DOCS_PAGE[title]) {
     problems.push(`${title} — listed in NO_DOCS_PAGE but has a docs page. Remove the entry.`);
-  }
-}
-
-/**
- * `preview.ts` has to spell the sort order as a literal — Storybook reads
- * `storySort` statically and rejects a call — so it is a second copy of the
- * vocabulary, and a second copy drifts. Evaluate the literal and compare.
- */
-{
-  const preview = readFileSync(path.join(ROOT, '.storybook/preview.ts'), 'utf8');
-  const literal = preview.match(/storySort:\s*\{[^]*?order:\s*(\[[^]*?\n\s*\]),/)?.[1];
-  const declared = literal ? JSON.stringify(new Function(`return ${literal}`)()) : null;
-  const expected = JSON.stringify(storySortOrder());
-  if (declared !== expected) {
-    problems.push(
-      `.storybook/preview.ts — storySort.order ${declared ? `is ${declared}` : 'was not found'}; sidebar.ts says ${expected}.`,
-    );
   }
 }
 

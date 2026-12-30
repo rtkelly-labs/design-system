@@ -57,7 +57,7 @@ describe('FieldFrame', () => {
       </FieldFrame>,
     );
 
-    expect(screen.getByText('> 32 characters')).toBeDefined();
+    expect(screen.getByText('32 characters')).toBeDefined();
   });
 
   it('replaces helper text with the error', () => {
@@ -68,8 +68,8 @@ describe('FieldFrame', () => {
     );
 
     // Described rather than announced: see the field error contract below.
-    expect(screen.getByText('> Too short').hasAttribute('role')).toBe(false);
-    expect(screen.queryByText('> 32 characters')).toBeNull();
+    expect(screen.getByText('Too short').hasAttribute('role')).toBe(false);
+    expect(screen.queryByText('32 characters')).toBeNull();
   });
 
   it('marks the field disabled so the label greys with the control', () => {
@@ -112,7 +112,7 @@ describe('GroupFrame', () => {
     );
 
     const fieldset = container.querySelector('fieldset');
-    const error = screen.getByText('> Choose one');
+    const error = screen.getByText('Choose one');
     expect(fieldset).not.toBeNull();
     expect(fieldset?.contains(error)).toBe(false);
     expect(fieldset?.getAttribute('aria-describedby')).toBe(error.id);
@@ -153,7 +153,7 @@ describe('FieldItem', () => {
     );
 
     expect(container.querySelector('label')?.querySelector('input')).not.toBeNull();
-    expect(screen.getByText('> Both')).toBeDefined();
+    expect(screen.getByText('Both')).toBeDefined();
   });
 
   it('renders the control alone when it has no label', () => {
@@ -189,8 +189,8 @@ describe('FieldMessage', () => {
       </>,
     );
 
-    expect(container.querySelector('[data-slot="field-description"]')?.textContent).toBe('> One control');
-    expect(container.querySelector('[data-slot="fieldset-description"]')?.textContent).toBe('> A set');
+    expect(container.querySelector('[data-slot="field-description"]')?.textContent).toBe('One control');
+    expect(container.querySelector('[data-slot="fieldset-description"]')?.textContent).toBe('A set');
   });
 });
 
@@ -241,7 +241,7 @@ describe('field error contract', () => {
   it.each(cases)('%s: the error is not a live region, and describes the control', (_name, ui, control) => {
     const { container } = render(ui);
 
-    const error = screen.getByText('> Broken');
+    const error = screen.getByText('Broken');
     expect(error.hasAttribute('role')).toBe(false);
     expect(error.hasAttribute('aria-live')).toBe(false);
     expect(liveAncestor(error)).toBeNull();

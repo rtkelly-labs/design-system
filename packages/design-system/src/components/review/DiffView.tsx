@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { ChevronDownIcon, ChevronRightIcon } from '../../icons';
 import { cn, recipe } from '../../lib/recipe';
 import { ChangeBar } from './ChangeBar';
 import { ChangeCount } from './ChangeCount';
@@ -29,9 +30,10 @@ const SPOKEN: Record<DiffLineKind, string> = { added: 'added', removed: 'removed
 const diffStyles = recipe({
   slots: {
     root: 'border border-edge-default bg-surface-raised scroll-mt-3',
-    summary: 'grid cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 font-mono text-sm sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] [&::-webkit-details-marker]:hidden group-open:border-b group-open:border-edge-default group-open:bg-surface-sunken',
-    scroll: 'overflow-x-auto',
-    table: 'w-full border-collapse font-mono text-xs leading-relaxed',
+    summary: 'grid cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 font-mono text-sm sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] [&::-webkit-details-marker]:hidden group-open:border-b group-open:border-edge-subtle group-open:bg-surface-sunken',
+    // A container, so a comment can be as wide as what shows of the table.
+    scroll: '@container overflow-x-auto bg-code-ground',
+    table: 'w-full border-collapse font-mono [word-spacing:0] text-xs leading-relaxed',
     gutter: 'w-px select-none whitespace-nowrap border-r border-edge-subtle px-2.5 text-right align-top tabular-nums text-content-muted',
     sign: 'w-px select-none px-2 align-top font-bold',
     text: 'px-2.5 align-top text-content-primary',
@@ -68,12 +70,21 @@ function PathLabel({ path }: { path: string }) {
 }
 
 /**
+ * A line number that says which side it belongs to. The word is in the cell and not a column header,
+ * because a hunk's header and a comment span the columns and would be read out under the wrong one.
+ */
+function LineNumber({ side, value }: { side: 'baseline' | 'candidate'; value?: number }) {
+  if (value == null) return null;
+  return <><span className="sr-only">{`${side} line `}</span>{value}</>;
+}
+
+/**
  * One file's line diff: a summary row with the path, a change count and a bar, then each hunk's
  * header and its lines with baseline and candidate line numbers in two gutters.
  *
  * A changed row is told by its sign column as well as its ground, so the diff survives
  * greyscale printing. Folds as a `<details>` by default — the one disclosure a static report
- * has — with a `[+]`/`[−]` text marker. Colours are the `delta` roles: an added line is added,
+ * has — with a chevron that points down when it is open. Colours are the `delta` roles: an added line is added,
  * not approved.
  */
 export const DiffView = React.forwardRef<HTMLElement, DiffViewProps>(function DiffView(
@@ -95,13 +106,13 @@ export const DiffView = React.forwardRef<HTMLElement, DiffViewProps>(function Di
           {hunks.map((hunk, h) => (
             <tbody key={`${hunk.header}-${h}`} data-slot="diff-view-hunk">
               <tr className="bg-delta-ground-hunk">
-                <td className={cn(styles.gutter(), 'border-r-0')} colSpan={3} aria-hidden="true" />
-                <td className="px-2.5 py-0.5 text-content-secondary whitespace-pre-wrap [overflow-wrap:anywhere]">{hunk.header}</td>
+                <td className={cn(styles.gutter(), 'border-r-0')} colSpan={3}><span className="sr-only">hunk</span></td>
+                <th scope="rowgroup" className="px-2.5 py-0.5 text-left font-normal text-content-secondary whitespace-pre-wrap [overflow-wrap:anywhere]">{hunk.header}</th>
               </tr>
               {hunk.lines.flatMap((line, l) => [
                 <tr key={l} data-kind={line.kind} className={ROW[line.kind]}>
-                  <td className={styles.gutter()}>{line.oldNumber ?? ''}</td>
-                  <td className={styles.gutter()}>{line.newNumber ?? ''}</td>
+                  <td className={styles.gutter()}><LineNumber side="baseline" value={line.oldNumber} /></td>
+                  <td className={styles.gutter()}><LineNumber side="candidate" value={line.newNumber} /></td>
                   <td className={cn(styles.sign(), SIGN_TONE[line.kind])}>
                     <span aria-hidden="true">{SIGN[line.kind]}</span>
                     {line.kind !== 'context' ? <span className="sr-only">{SPOKEN[line.kind]}</span> : null}
@@ -110,16 +121,18 @@ export const DiffView = React.forwardRef<HTMLElement, DiffViewProps>(function Di
                 </tr>,
                 ...(line.comments ?? []).map((comment, c) => (
                   <tr key={`${l}-comment-${c}`} data-slot="diff-view-comment">
-                    <td colSpan={4} className="px-2.5 py-2 font-sans">
-                      {/* Sticky to the scroller's left edge and no wider than the viewport, so a comment stays
-                          readable on a narrow screen while the long lines beside it scroll. */}
-                      <div className="sticky left-2 flex w-[min(48rem,calc(100vw-4.5rem))] flex-col sm:ml-24 gap-1.5 whitespace-normal border border-l-2 border-edge-default border-l-accent-primary bg-surface-raised px-3 py-2.5">
-                        <p className="m-0 flex flex-wrap items-baseline gap-x-2 font-mono text-xs">
-                          <span className="font-bold text-content-primary">{comment.author}</span>
-                          {comment.meta ? <span className="text-content-muted">{comment.meta}</span> : null}
-                          <span className="sr-only">{`commented on ${line.kind === 'removed' ? 'removed' : ''} line ${line.newNumber ?? line.oldNumber ?? ''}`}</span>
-                        </p>
-                        <div className="text-sm text-content-primary [overflow-wrap:anywhere]">{comment.body}</div>
+                    <td colSpan={4} className="p-0 font-sans">
+                      {/* As wide as the scroller and held at its left edge, so a comment stays readable
+                          while the long lines beside it scroll. */}
+                      <div className="sticky left-0 w-[100cqw] px-2.5 py-2">
+                        <div className="flex max-w-3xl flex-col gap-1.5 whitespace-normal border border-l-2 border-edge-default border-l-accent-primary bg-surface-raised px-3 py-2.5">
+                          <p className="m-0 flex flex-wrap items-baseline gap-x-2 font-sans text-xs">
+                            <span className="font-bold text-content-primary">{comment.author}</span>
+                            {comment.meta ? <span className="text-content-muted">{comment.meta}</span> : null}
+                            <span className="sr-only">{`commented on ${line.kind === 'removed' ? 'removed' : ''} line ${line.newNumber ?? line.oldNumber ?? ''}`}</span>
+                          </p>
+                          <div className="text-sm text-content-primary [overflow-wrap:anywhere]">{comment.body}</div>
+                        </div>
                       </div>
                     </td>
                   </tr>
@@ -134,9 +147,9 @@ export const DiffView = React.forwardRef<HTMLElement, DiffViewProps>(function Di
   const summary = (
     <>
       {collapsible ? (
-        <span aria-hidden="true" className="font-bold text-content-muted">
-          <span className="group-open:hidden">[+]</span>
-          <span className="hidden group-open:inline">[−]</span>
+        <span aria-hidden="true" className="text-content-muted">
+          <ChevronRightIcon className="group-open:hidden" />
+          <ChevronDownIcon className="hidden group-open:inline-block" />
         </span>
       ) : (
         <span aria-hidden="true" />
@@ -150,7 +163,7 @@ export const DiffView = React.forwardRef<HTMLElement, DiffViewProps>(function Di
   if (!collapsible) {
     return (
       <section ref={ref} id={anchor} aria-label={path} data-slot="diff-view" {...rest} className={cn(styles.root(), className)}>
-        <div className={cn(styles.summary(), 'cursor-auto border-b border-edge-default bg-surface-sunken')}>{summary}</div>
+        <div className={cn(styles.summary(), 'cursor-auto border-b border-edge-subtle bg-surface-sunken')}>{summary}</div>
         {body}
       </section>
     );

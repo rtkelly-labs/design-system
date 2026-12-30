@@ -16,18 +16,18 @@ type Story = StoryObj<typeof TokenTable>;
 
 const tones = ['primary', 'secondary', 'muted'] as const;
 
-/** Text tones on midnight, each with its contrast ratio against the base surface. */
+/** Text tones on slate, each with its contrast ratio against the base surface. */
 export const Default: Story = {
   args: {
-    label: 'Midnight text tones',
+    label: 'Slate text tones',
     measures: ['WCAG on base'],
     rows: tones.map((tone) => ({
       token: `text.${tone}`,
-      after: LEVELS.midnight.text[tone],
-      values: [`${contrastRatio(LEVELS.midnight.text[tone], LEVELS.midnight.surface.base).toFixed(2)}:1`],
+      after: LEVELS.slate.text[tone],
+      values: [`${contrastRatio(LEVELS.slate.text[tone], LEVELS.slate.surface.base).toFixed(2)}:1`],
     })),
   },
-  render: (args) => <FigureFrame title="TEXT TONES"><TokenTable {...args} /></FigureFrame>,
+  render: (args) => <FigureFrame title="Text tones"><TokenTable {...args} /></FigureFrame>,
 };
 
 /** A before column and a note appear only when some row supplies them. */
@@ -43,7 +43,7 @@ export const BeforeAndAfter: Story = {
       },
     ],
   },
-  render: (args) => <FigureFrame title="CHANGE"><TokenTable {...args} /></FigureFrame>,
+  render: (args) => <FigureFrame title="Change"><TokenTable {...args} /></FigureFrame>,
 };
 
 /** The page level is sketch here, and the table follows it. */

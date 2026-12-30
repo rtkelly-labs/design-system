@@ -25,9 +25,7 @@ export interface HeroProps
    * sample. Give it its own width; the hero does not constrain it.
    */
   children?: ReactNode;
-  /** Draw the headline's brackets. On by default, as `PageTitle` does. */
-  bracketed?: boolean;
-  /** Draw the title in its double-ruled box. `true` by default; `false` when the hero's media leads. */
+  /** Draw the title in a double-ruled box and not over a line, where the headline is the page's one heavy object. */
   framed?: boolean;
   /** Where the headline and actions sit — `center` (the default) or `start`. */
   align?: SectionAlign;
@@ -63,15 +61,15 @@ const hero = recipe({
  * @example
  * ```tsx
  * <Hero
- *   eyebrow={<Badge accent="primary">NEW</Badge>}
+ *   eyebrow={<Badge accent="primary">New</Badge>}
  *   title="Ship the thing"
  *   subtitle="One line on why."
- *   actions={<Button href="/start" variant="tertiary" bracketed size="lg">START</Button>}
+ *   actions={<Button href="/start" variant="tertiary" size="lg">Start</Button>}
  * />
  * ```
  */
 export const Hero = forwardRef<HTMLElement, HeroProps>(function Hero(
-  { title, subtitle, eyebrow, actions, children, bracketed = true, framed = true, align = 'center', className, ...props },
+  { title, subtitle, eyebrow, actions, children, framed = false, align = 'center', className, ...props },
   ref,
 ) {
   const styles = hero({ align });
@@ -90,7 +88,7 @@ export const Hero = forwardRef<HTMLElement, HeroProps>(function Hero(
           {eyebrow}
         </span>
       ) : null}
-      <PageTitle id={titleId} subtitle={subtitle} bracketed={bracketed} framed={framed}>
+      <PageTitle id={titleId} subtitle={subtitle} framed={framed}>
         {title}
       </PageTitle>
       {actions ? (

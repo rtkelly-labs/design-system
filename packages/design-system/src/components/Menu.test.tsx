@@ -15,7 +15,7 @@ function Actions({
   onOpenChange?: (open: boolean) => void;
 }) {
   return (
-    <Menu trigger={<Button>ACTIONS</Button>} onOpenChange={onOpenChange}>
+    <Menu trigger={<Button>Actions</Button>} onOpenChange={onOpenChange}>
       <MenuItem onClick={onRename}>Rename</MenuItem>
       <MenuItem disabled>Move</MenuItem>
       <MenuItem>Duplicate</MenuItem>
@@ -29,7 +29,7 @@ function Actions({
 
 /** Open the menu from the keyboard, the way a user without a pointer does. */
 async function openWithKeyboard(key = 'ArrowDown') {
-  const trigger = screen.getByRole('button', { name: 'ACTIONS' });
+  const trigger = screen.getByRole('button', { name: 'Actions' });
   act(() => trigger.focus());
   fireEvent.keyDown(trigger, { key });
   const menu = await screen.findByRole('menu');
@@ -43,12 +43,12 @@ function focused() {
 describe('Menu', () => {
   it('labels the menu by its trigger and reports the open state on it', async () => {
     render(<Actions />);
-    const trigger = screen.getByRole('button', { name: 'ACTIONS' });
+    const trigger = screen.getByRole('button', { name: 'Actions' });
     expect(trigger.getAttribute('aria-haspopup')).toBe('menu');
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
 
     fireEvent.click(trigger);
-    const menu = await screen.findByRole('menu', { name: 'ACTIONS' });
+    const menu = await screen.findByRole('menu', { name: 'Actions' });
     expect(menu).toBeTruthy();
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
   });
@@ -119,7 +119,7 @@ describe('Menu', () => {
   it('never activates a disabled item, from the pointer or the keyboard', async () => {
     const onMove = vi.fn();
     render(
-      <Menu trigger={<Button>ACTIONS</Button>}>
+      <Menu trigger={<Button>Actions</Button>}>
         <MenuItem>Rename</MenuItem>
         <MenuItem disabled onClick={onMove}>
           Move
@@ -160,7 +160,7 @@ describe('Menu', () => {
         <Actions />
       </>,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'ACTIONS' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Actions' }));
     await screen.findByRole('menu');
 
     const outside = screen.getByTestId('outside');
@@ -184,9 +184,9 @@ describe('Menu', () => {
 
   describe('radio group', () => {
     function LevelPicker({ onChange }: { onChange?: (value: string) => void }) {
-      const [value, setValue] = useState('midnight');
+      const [value, setValue] = useState('slate');
       return (
-        <Menu trigger={<Button>LEVEL</Button>}>
+        <Menu trigger={<Button>Level</Button>}>
           <MenuRadioGroup
             label="Level"
             value={value}
@@ -195,8 +195,8 @@ describe('Menu', () => {
               onChange?.(next);
             }}
           >
-            <MenuRadioItem value="midnight" closeOnClick>
-              Midnight
+            <MenuRadioItem value="slate" closeOnClick>
+              Slate
             </MenuRadioItem>
             <MenuRadioItem value="sketch" closeOnClick>
               Sketch
@@ -208,25 +208,25 @@ describe('Menu', () => {
 
     it('names the group on the element carrying role="group", and marks the chosen item', async () => {
       render(<LevelPicker />);
-      fireEvent.click(screen.getByRole('button', { name: 'LEVEL' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Level' }));
 
       const group = await screen.findByRole('group', { name: 'Level' });
       expect(group.getAttribute('data-slot')).toBe('menu-radio-group');
 
-      const midnight = screen.getByRole('menuitemradio', { name: 'Midnight' });
+      const slate = screen.getByRole('menuitemradio', { name: 'Slate' });
       const sketch = screen.getByRole('menuitemradio', { name: 'Sketch' });
-      expect(midnight.getAttribute('aria-checked')).toBe('true');
+      expect(slate.getAttribute('aria-checked')).toBe('true');
       expect(sketch.getAttribute('aria-checked')).toBe('false');
     });
 
     it('chooses with the keyboard and closes when the item asks to', async () => {
       const onChange = vi.fn();
       render(<LevelPicker onChange={onChange} />);
-      const trigger = screen.getByRole('button', { name: 'LEVEL' });
+      const trigger = screen.getByRole('button', { name: 'Level' });
       act(() => trigger.focus());
       fireEvent.keyDown(trigger, { key: 'ArrowDown' });
       await screen.findByRole('menu');
-      await waitFor(() => expect(focused().textContent).toBe('Midnight'));
+      await waitFor(() => expect(focused().textContent).toBe('Slate'));
 
       fireEvent.keyDown(focused(), { key: 'ArrowDown' });
       await waitFor(() => expect(focused().textContent).toBe('Sketch'));
@@ -241,14 +241,14 @@ describe('Menu', () => {
 
   describe('inside a Modal', () => {
     it('closes only the menu on Escape, and leaves the modal standing', async () => {
-      const onModalClose = vi.fn();
+      const onModalOpenChange = vi.fn();
       render(
-        <Modal isOpen onClose={onModalClose} title="Settings">
+        <Modal open onOpenChange={onModalOpenChange} title="Settings">
           <Actions />
         </Modal>,
       );
 
-      const trigger = await screen.findByRole('button', { name: 'ACTIONS' });
+      const trigger = await screen.findByRole('button', { name: 'Actions' });
       act(() => trigger.focus());
       fireEvent.keyDown(trigger, { key: 'ArrowDown' });
       const menu = await screen.findByRole('menu');
@@ -261,8 +261,8 @@ describe('Menu', () => {
       fireEvent.keyDown(focused(), { key: 'Escape' });
 
       await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
-      expect(onModalClose).not.toHaveBeenCalled();
-      expect(screen.getByRole('dialog', { name: '[ Settings ]' })).toBeTruthy();
+      expect(onModalOpenChange).not.toHaveBeenCalled();
+      expect(screen.getByRole('dialog', { name: 'Settings' })).toBeTruthy();
       await waitFor(() => expect(document.activeElement).toBe(trigger));
     });
   });
@@ -275,7 +275,7 @@ describe('Menu', () => {
       <Menu
         ref={menuRef}
         defaultOpen
-        trigger={<Button>ACTIONS</Button>}
+        trigger={<Button>Actions</Button>}
         data-testid="menu"
         className="min-w-64"
         style={{ maxWidth: '20rem' }}

@@ -43,8 +43,8 @@
  * type in the component's own file, following unions, intersections and locally
  * declared aliases, and stopping at anything imported (`HTMLAttributes` and
  * friends are React's to document, not ours). That is the same set
- * `react-docgen` puts in the table — except where react-docgen gives up
- * entirely, which it does on `Button`'s discriminated union, emitting zero
+ * Storybook puts in the table. An earlier extractor, `react-docgen`, gave up
+ * entirely on `Button`'s discriminated union and emitted zero
  * props for the most-used component in the package. A props table that is
  * *empty* passes any check that trusts the generator, so this does not trust
  * it: it finds the props from the type and requires either a JSDoc on the
@@ -107,13 +107,15 @@ const MIN_STORIES = 3;
  * never rise. Lower it in the same commit that documents a component. This gate
  * is finished when the number is 0 and this constant is deleted.
  */
-const CEILING = 44;
+const CEILING = 41;
 
 const EXCLUDED = {
   'Showcase/ChartLab': {
     propsTable:
       'A bench, not a component (issue 418): it draws `TimeSeriesChart`, `LatencyHistogram` and `LatencyHeatmap` through stress datasets. Its controls are those charts\u2019 variation props, and each chart\u2019s own page carries the props table they come from.',
   },
+  'Showcase/DataView': { propsTable: 'A prototype made of several parts. Its controls are the weight of each.' },
+  'Showcase/SmallCharts': { propsTable: 'Prototypes of six parts, none exported. Each gets a props table when it moves into `src/components`.' },
   'Showcase/DesignSandbox': {
     samples:
       'The kitchen sink — one page rendering every component at once, several screens tall. Its variants are the four theme levels, and those are the toolbar, not stories.',
@@ -129,6 +131,10 @@ const EXCLUDED = {
   'Foundations/Semantic Tokens': {
     propsTable:
       'A reference sheet for the role tokens, not a component. Same as Theme Ladder: nothing to tabulate.',
+  },
+  'Foundations/Control Rows': {
+    propsTable:
+      'The control-height scale (ADR 0011) as rows of real controls on one line, measured by the `Control rows` check. Not a component: each control on it has its own page and table.',
   },
   'SaaS/Account Flows': {
     propsTable:
@@ -151,8 +157,8 @@ const EXCLUDED = {
  * without this.
  */
 const UNSTORIED = {
-  AsciiDivider:
-    'Deprecated alias of `Divider`, kept for existing call sites. A story is a recommendation, and this is not one — `Components/Layout/Divider` documents the alias in its description.',
+  ToolCallGroup:
+    'A part of `ToolCall`, documented in place on `Components/Data/ToolCall`: its `Group` and `Live` stories show the folded header, the one live mark and the one live region against the calls it folds. A group with no calls in it has nothing to show.',
   TextArea:
     'Documented on `Components/Actions & Forms/Input` beside `Input`: the two share one label/error/helper contract and one recipe, so two pages would be one component described twice. `Select` shares them too, but has its own page since #164 — its open list is a surface the other two do not have.',
   ReportSection:
@@ -161,6 +167,8 @@ const UNSTORIED = {
     'Same as `ReportSection`: the disclosure block belongs to the report frame and is shown in place on `Components/Reports/ReportDocument`, where its collapsed and expanded states are both visible against the surrounding document.',
   TimeRangeProvider:
     'Context only, like `ThemeProvider`: it renders its children and nothing else. `Components/Data/TimeRangePicker` documents it — every story there runs inside one, and `SharedCursor` shows the second, cursor-only context it provides.',
+  A11yProvider:
+    'Context only, like `ThemeProvider`. `Components/Overlays/A11yMenu` and `Components/Actions & Forms/A11ySettings` document it: every story on both runs inside one.',
   ThemeProvider:
     'Renders no markup of its own; what a screenshot of it would show is whatever children it is given. `Foundations/Theme Ladder` documents the behaviour, including `scoped`, which is the part with a visible consequence.',
   DocsLink:
@@ -181,11 +189,10 @@ const UNSTORIED = {
   TableHead: 'Part of the `Components/Data/Table` compound. See `TableHeader`.',
   TableCell: 'Part of the `Components/Data/Table` compound. See `TableHeader`.',
   TableCaption: 'Part of the `Components/Data/Table` compound. See `TableHeader`.',
-  AppSidebar:
-    'One of the five `Components/Layout/AppShell` pieces, documented and asserted there as a subcomponent. A sidebar outside a shell has no drawer and no toggle, so a page of its own would show the half of it that does not collapse.',
-  AppSidebarNav: 'Part of the `Components/Layout/AppShell` composition. See `AppSidebar`.',
-  AppTopbar: 'Part of the `Components/Layout/AppShell` composition. See `AppSidebar`.',
-  AppMain: 'Part of the `Components/Layout/AppShell` composition. See `AppSidebar`.',
+  ShellPage:
+    'Documented and asserted on `Components/Layout/IndexShell` as a subcomponent. A page outside a shell leaves a corner for a control that is not there, so a page of its own would show it in a context no consumer builds.',
+  ShellPageTitle: 'Part of the `Components/Layout/IndexShell` composition. See `ShellPage`.',
+  ShellPanel: 'Part of the `Components/Layout/IndexShell` composition: it draws nothing where it is rendered. See `ShellPage`.',
   Feature:
     'The cell of `Components/Marketing/FeatureGrid`, documented and asserted there as a subcomponent. A feature outside its grid is a `Card` panel with an icon, which `Components/Content/Card` already shows; the grid is where its accent and spacing mean anything.',
   PricingTier:

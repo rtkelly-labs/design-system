@@ -1,18 +1,23 @@
 /**
  * Everything the site knows about the package that the package already says.
  *
- * Two outputs, both read from the design system rather than restated here:
+ * Three outputs, all read from the design system rather than restated here:
  *
  *   1. **The catalogue** — every component with a story, filed by the title its
  *      story declares (`Components/Data/BarChart`) and ordered by the closed
  *      vocabulary in `.storybook/sidebar.ts`. The site's navigation is this
  *      list filtered to the pages that exist, so a component recategorised in
- *      Storybook moves in the site's sidebar with no edit here.
+ *      Storybook moves in the site's sidebar with no edit here. What the
+ *      catalogue says and draws for each comes from the `.preview.ts` file
+ *      beside it (`pnpm check:previews` in the package keeps those current).
  *   2. **The props** — `react-docgen-typescript`, with the exact options
  *      `.storybook/main.ts` hands it (including the `propFilter` that keeps
  *      inherited `HTMLAttributes` out). The same extractor, so the props table
  *      on a site page and the one on the Storybook docs page cannot disagree;
  *      `check:docgen-props` already gates that this extractor finds them.
+ *
+ *   3. **The manifesto** — `DESIGN.md` §1, through the parser Storybook's
+ *      landing page and the manifesto PDF use.
  *
  * Why not read Storybook's `manifests/components.json`? It only exists after a
  * full `build-storybook`, which would put a Storybook build — the longest step
@@ -25,11 +30,13 @@
 
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import docgen from 'react-docgen-typescript';
 
 import { slugify } from '@rtkelly-labs/design-system';
-import { CATEGORIES, GROUPS } from '../../../packages/design-system/.storybook/sidebar.ts';
+import { CATALOGUED, CATEGORIES, GROUPS } from '../../../packages/design-system/.storybook/sidebar.ts';
+import { MARKS, type Preview } from '../../../packages/design-system/src/lib/preview.ts';
+import { parseManifesto } from '../../../packages/design-system/src/stories/manifesto/parse.ts';
 import { POSTS } from '../src/content/posts.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -63,11 +70,12 @@ interface CatalogueEntry {
   category: string | null;
   title: string;
   storyId: string;
-  description: string;
+  /** Null for an entry with no preview, which is only ever one the catalogue does not list. */
+  summary: string | null;
 }
 
 const stories = walk(path.join(PKG, 'src'), /\.stories\.tsx$/);
-const titled: Omit<CatalogueEntry, 'description'>[] = [];
+const titled: Omit<CatalogueEntry, 'summary'>[] = [];
 for (const file of stories) {
   const source = readFileSync(file, 'utf8');
   // The meta object's title is the first `title:` naming a declared group.
@@ -187,13 +195,16 @@ for (const doc of parsed) {
   };
 }
 
-/** The first paragraph of a JSDoc, flattened to one line — the catalogue blurb. */
-const lede = (text: string) =>
-  (text.split(/\n\s*\n/)[0] ?? '').replace(/\s+/g, ' ').replace(/[`*]/g, '').trim();
+const previews: Preview['entries'] = Object.assign(
+  {},
+  ...(await Promise.all(
+    walk(path.join(PKG, 'src'), /\.preview\.ts$/).map(async (file) => ((await import(pathToFileURL(file).href)) as { preview: Preview }).preview.entries),
+  )),
+);
 
 const catalogue: CatalogueEntry[] = titled.map((entry) => ({
   ...entry,
-  description: lede(docs[entry.name]?.description ?? ''),
+  summary: previews[entry.name]?.summary ?? null,
 }));
 
 /* ------------------------------------------------------------------ */
@@ -275,8 +286,10 @@ writeFileSync(
   `${JSON.stringify(
     {
       groups: GROUPS,
+      catalogued: CATALOGUED,
       categories: CATEGORIES,
       catalogue,
+      manifesto: parseManifesto(readFileSync(path.join(PKG, '../../DESIGN.md'), 'utf8')),
       posts,
       components: Object.fromEntries(Object.entries(docs).sort(([a], [b]) => a.localeCompare(b))),
     },
@@ -284,6 +297,10 @@ writeFileSync(
     2,
   )}\n`,
 );
+
+// Apart from the rest, because the index fetches them in the browser.
+const drawings = Object.fromEntries(Object.entries(previews).map(([name, { drawing }]) => [name, drawing]));
+writeFileSync(path.join(SITE, 'src/generated/drawings.json'), `${JSON.stringify({ marks: MARKS, drawings })}\n`);
 
 console.log(
   `docs-data: ${catalogue.length} catalogue entries, ${Object.keys(docs).length} components with props ` +
@@ -293,6 +310,6 @@ console.log(
 // Render the canonical admin demos against the published package entry.
 // Rewriting imports prevents a second copy of its React contexts in the site.
 const adminSource = readFileSync(path.join(PKG, 'src/stories/admin/fixtures.tsx'), 'utf8');
-const admin = adminSource.replace(/from (['"])\.\.\/\.\.\/(?:components|theme)\/[^'"]+\1/g, "from '@rtkelly-labs/design-system'");
+const admin = adminSource.replace(/from (['"])\.\.\/\.\.\/(?:icons|(?:components|theme)\/[^'"]+)\1/g, "from '@rtkelly-labs/design-system'");
 if (/from ['"]\./.test(admin)) throw new Error('Admin fixture introduced an unsupported relative import');
 writeFileSync(path.join(SITE, 'src/generated/admin.tsx'), "'use client';\n\n" + admin);

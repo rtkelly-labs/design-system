@@ -51,7 +51,7 @@ Naming, exactly:
 **Slot names are a quasi-public contract.** Renaming or removing one is a breaking change for anyone
 who selects on it. Pre-1.0 the policy is still to break freely, with no compatibility shims and no
 per-version notes; that is a deliberate choice, not an oversight. What the contract adds is
-visibility: `api/slots.txt` is the committed inventory (like `api/index.d.ts` for types), so every
+visibility: `api/slots.txt` is the committed inventory, so every
 add, rename or removal is a reviewable diff in the PR.
 
 How it is enforced, from cheapest up:
@@ -67,6 +67,15 @@ How it is enforced, from cheapest up:
 The attribute is shipped, not compiled away: it costs a few bytes and its removal would break tests
 and the compendium. A consumer who wants it stripped from production markup does that on their side.
 
+
+## A class name holds no arithmetic and reaches into no other component
+
+`mt-[calc(…)]` works out a length in a class name, and `[&_[data-slot=x]]:` styles a part that
+belongs to another component. Both copy a rule that lives somewhere else, and nothing says so when
+that rule changes. Where two things must line up, give them the same structure, as `FieldAction`
+draws a field's own frame ([ADR 0012](./adr/0012-the-container-owns-composition.md)).
+`check:component-contract` counts both (`classCalc`, `slotReach`) and fails if either rises. A
+selector on a caller's own content, such as `[&_p]:`, is not counted.
 
 ## Inline styles, and the one case that is legitimate
 
@@ -88,7 +97,7 @@ that is wrong a third of the time.
 is a rendering change, so each one wants its own baseline review. The concentration is in the
 demo surfaces — `AdminDashboardLayout` (41) and `SaasLandingPage` (26) were nearly half the
 total, and they were mockups rather than published components. `AdminDashboardLayout` is gone
-(#249); its content is story fixtures on `AppShell`.
+(#249); its content is story fixtures on `IndexShell`.
 
 
 ## 🧱 Styling Lives in TSX
@@ -163,11 +172,9 @@ That replaced ~70 declarations of hand-written reset — and it is the reason to
 prefer the plugin over `[&_h2]:…` arbitrary variants on the container, which
 would keep all of CSS's specificity gymnastics with worse ergonomics.
 
-There is deliberately **no hook-class exemption**. `AsciiDivider` used to keep a
-bare `.ascii-divider` class so the blog could attach `::after` to it — the last
-hole in the rule. `Divider` closes it: the mark differs by *polarity*, so that
-is now a `Record<Polarity, string>` in the component and the glyph is real text
-rather than generated content. When a pseudo-element seems necessary, the
+There is deliberately **no hook-class exemption**. A bare `.ascii-divider` class
+was the last hole in the rule, kept so the blog could attach `::after` to it;
+`Divider` is a border and needs none. When a pseudo-element seems necessary, the
 question to ask first is what design decision it is encoding, and whether that
 belongs in a component.
 
@@ -185,7 +192,7 @@ belongs in a component.
   string through `dangerouslySetInnerHTML` will get unstyled output.
 - **Translate faithfully, then check.** Named Tailwind sizes ship a paired
   line-height that a bare `font-size` declaration did not — `text-xs` is
-  `0.75rem` *and* a leading. `Badge` uses `text-[0.75rem]` precisely so it keeps
+  `0.8125rem` *and* a leading. `Badge` uses `text-[length:var(--ds-type-caption)]` precisely so it keeps
   inheriting the article's unitless `1.5`. This cost one round of visual-suite
   failures to find; when a migration shifts layout by a few pixels, this is why.
 

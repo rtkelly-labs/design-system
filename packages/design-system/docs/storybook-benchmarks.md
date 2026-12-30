@@ -27,7 +27,7 @@ Measured against `main` at `eb81ca2` (2026-09-09), package `0.5.0`, Storybook `1
 
 > [!NOTE]
 > An earlier draft of this document was measured against `4eda777`, when the ladder had
-> four rungs. #123 landed in between, collapsing it to `midnight` + `sketch` and
+> four rungs. #123 landed in between, collapsing it to `midnight` (now `slate`) + `sketch` and
 > repalletting the light end. Every number below has been re-derived on `eb81ca2`. One
 > finding did not survive that — a composited-contrast failure on the deleted `bright`
 > rung, filed and then closed as #126 — and its replacement is a live one of the same
@@ -231,8 +231,8 @@ would have found.
 `check:contrast` passes, and it is not wrong:
 
 ```
-Contrast OK — 296 pairs across 2 levels, all at or above minimum;
-24 selection devices clear 3:1; 22 Roles agree with their declared Hue.
+Contrast OK — 386 pairs across 2 levels, all at or above minimum;
+24 selection devices clear 3:1; 36 Roles agree with their declared Hue.
 ```
 
 axe disagrees, on a colour that is in no palette:
@@ -267,7 +267,7 @@ floor, computed rather than guessed:
 
 ```
 minimum opacity at which text.primary still clears 4.5:1 on surface.base
-  midnight  45%
+  slate  45%
   sketch    64%
 ```
 
@@ -341,10 +341,10 @@ covers, empirically, the case `check:contrast` cannot. It needs finding 2 to hav
 runner.
 
 One thing worth doing at the same time: **scan both rungs, not one.** The opacity floor is
-45% on `midnight` and 64% on `sketch`, so every finding of this class lives on the light
-rung and a `midnight`-only run understates the risk by a factor of about 1.4 in alpha. The
+45% on `slate` and 64% on `sketch`, so every finding of this class lives on the light
+rung and a `slate`-only run understates the risk by a factor of about 1.4 in alpha. The
 same argument already exists in this repo for the screenshot walkthrough — a token change
-that reads fine on `midnight` can be unusable on `sketch`. It is also the argument for
+that reads fine on `slate` can be unusable on `sketch`. It is also the argument for
 scanning *each new rung* as the ladder grows: this class of failure is a property of a
 level's headroom, not of a component.
 
@@ -471,7 +471,7 @@ Rich description, **no props at all**. So the published docs page for the most-c
 component in the package carries a paragraph of excellent prose about anchor-versus-button
 semantics, and an empty table where `variant`, `size`, `bracketed` and `href` should be.
 The long JSDoc on `variant` — the one explaining that the four names describe the colour
-they happen to be on `midnight` rather than one they guarantee, and that renaming them is
+they happen to be on `slate` rather than one they guarantee, and that renaming them is
 a breaking change deliberately not bundled with the token migration — is not published
 anywhere.
 
@@ -517,8 +517,9 @@ excludes props declared in `node_modules`, which is the conventional one-liner. 
 verify against the eight above, because the build measurement is the only way to know it
 worked — an empty props table is silent.
 
-**A gate suggests itself, and fits this repo's habits exactly.** `check:api` already
-compares the built type surface against a committed baseline. The analogous check here is
+**A gate suggests itself, and fits this repo's habits exactly.** The API-surface gate of the
+time compared the built type surface against a committed baseline (it has since become
+evidence, the `api` part). The analogous check here is
 one script over `storybook-static/assets/*.js` asserting that every component in
 `index.json` has a non-empty `props` in its docgen, or an entry in an `EXCLUDED` map with
 a reason — the same shape as `check:visual-coverage`, for the same reason. That converts
@@ -733,14 +734,14 @@ The reason to rank it here rather than dismiss it as new: **this repo is unusual
 agent-driven, and it is the repo where a manifest pays off most.** `AGENTS.md` is a
 hierarchical knowledge base with nineteen linked topic docs, each one introduced with
 *when* to load it; `CONTEXT.md` exists specifically to give an agent the domain
-vocabulary; `api/index.d.ts` is a committed machine-readable baseline of the public
-surface, gated by `check:api`; and `tokens/palette.<level>.tokens.json` is a DTCG export
+vocabulary; the public surface is recorded per commit as machine-readable evidence (the `api` part,
+which was then a committed, gated `api/index.d.ts`); and `tokens/palette.<level>.tokens.json` is a DTCG export
 of the palette, gated by `tokens:design:check`. The sibling `the-vault-system` repo takes
 the same instinct further with a whole doctrine of machine-readable command discovery.
 
 That last one is the sharpest version of the argument. **The palette is already
 queryable and the components are not.** An agent can read every colour decision as
-structured data and still has to read `api/index.d.ts` for the component names and infer
+structured data and still has to read the declaration files for the component names and infer
 usage from story source. The manifest is the missing half of a decision this repo has
 already made twice.
 
@@ -775,7 +776,7 @@ that a `Default` export exists, that only `Default` and `Playground` are exporte
 `Default` carries no `args` or `argTypes`, and that every docs file has a matching stories
 file. No rendering, no axe, no browser. Structural rules about authoring, as a gate.
 
-This repo is full of gates of exactly that kind — `tokens:check`, `check:api`,
+This repo is full of gates of exactly that kind — `tokens:check`,
 `check:css`, `check:fonts`, `check:deps`, `check:visual-coverage`, and two custom ESLint
 rules — and `src/stories/` is governed by none of them. `eslint.config.mjs` does scope the
 colour-literal rule to `src/stories/**`, so colours are covered; nothing else is. The

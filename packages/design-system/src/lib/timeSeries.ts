@@ -216,17 +216,16 @@ export function valueDomain(values: Iterable<number>, thresholds: Iterable<numbe
   return [min, max];
 }
 
-const trim = (value: number) => String(Number(value.toPrecision(3)));
-
 /** `950`, `1.25k`, `3.4M`, `0.042`: a compact value label, three significant digits. */
 export function formatMetric(value: number): string {
   if (!Number.isFinite(value)) return '—';
-  const abs = Math.abs(value);
-  if (abs >= 1e9) return `${trim(value / 1e9)}G`;
-  if (abs >= 1e6) return `${trim(value / 1e6)}M`;
-  if (abs >= 1e3) return `${trim(value / 1e3)}k`;
-  if (abs === 0) return '0';
-  return trim(value);
+  // Rounded before its unit is chosen, so 999,500 is `1M` and never `1000k`.
+  const rounded = Number(value.toPrecision(3));
+  const abs = Math.abs(rounded);
+  if (abs >= 1e9) return `${rounded / 1e9}G`;
+  if (abs >= 1e6) return `${rounded / 1e6}M`;
+  if (abs >= 1e3) return `${rounded / 1e3}k`;
+  return String(rounded);
 }
 
 /** A value with its unit: `120 ms`, `42%` — no space before `%`. */
@@ -394,17 +393,15 @@ export function logDomain(values: Iterable<number>, thresholds: Iterable<number>
 }
 
 /**
- * Rows for marker labels left to right: a label that would overlap the one
- * before it on row 0 drops to row 1, and back. `spans` are `[x, width]` in
- * pixels, sorted by `x`.
+ * Rows for marker labels left to right: row 0 where there is room, row 1 where
+ * there is only room there, and the row that ends sooner where there is none.
+ * `spans` are `[x, width]` in pixels, sorted by `x`.
  */
 export function labelRows(spans: ReadonlyArray<readonly [x: number, width: number]>): Array<0 | 1> {
-  let lastEnd = -Infinity;
-  let lastRow: 0 | 1 = 1;
+  const ends: [number, number] = [-Infinity, -Infinity];
   return spans.map(([x, width]) => {
-    const row: 0 | 1 = x < lastEnd ? (lastRow === 0 ? 1 : 0) : 0;
-    if (row === 0) lastEnd = x + width;
-    lastRow = row;
+    const row: 0 | 1 = x >= ends[0] || ends[0] <= ends[1] ? 0 : 1;
+    ends[row] = Math.max(ends[row], x + width);
     return row;
   });
 }

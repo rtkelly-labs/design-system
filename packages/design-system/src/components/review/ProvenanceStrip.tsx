@@ -38,7 +38,7 @@ export const ProvenanceStrip = React.forwardRef<HTMLElement, ProvenanceStripProp
       <dl className="m-0 grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-x-8">
         {items.map((item, index) => (
           <div key={`${item.label}-${index}`} data-slot="provenance-strip-item" className="flex min-w-0 flex-col gap-1.5 py-3">
-            <dt className="font-mono text-[0.7rem] font-bold uppercase tracking-[0.08em] text-content-muted">{item.label}</dt>
+            <dt className="font-sans text-xs font-bold text-content-muted">{item.label}</dt>
             {/* The note explains the value, so it shares its <dd>: a second <dd> would be an alternative value. */}
             <dd className="m-0 flex flex-col gap-1.5">
               <span className="font-mono text-sm text-content-primary [overflow-wrap:anywhere]">{item.value}</span>

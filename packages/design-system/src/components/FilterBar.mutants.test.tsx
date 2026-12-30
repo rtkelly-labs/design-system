@@ -130,11 +130,6 @@ describe('FilterBar rendering', () => {
     expect(container.querySelector('[data-slot="filter-bar-summary"]')).toBeNull();
   });
 
-  it('puts a caller className on the root', () => {
-    const { container } = render(<FilterBar className="mt-2" />);
-    expect(container.querySelector('[data-slot="filter-bar"]')?.classList.contains('mt-2')).toBe(true);
-  });
-
   it('turns spellcheck off on the input (incidental)', () => {
     render(<FilterBar />);
     expect(input().getAttribute('spellcheck')).toBe('false');

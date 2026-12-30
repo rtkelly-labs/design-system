@@ -43,7 +43,7 @@ export const CSS_MEDIUM: Medium = 'web';
 /**
  * A type step. `size` and `lineHeight` travel together because pinning a font
  * size without its leading is what let a badge inherit an article's unitless
- * 1.5 — recorded in `Button.tsx` and the reason `text-[0.75rem]` appears there
+ * 1.5 — recorded in `Button.tsx` and the reason an arbitrary size appears there
  * rather than `text-xs`.
  *
  * Units are the Medium's own: CSS `rem` on `web`, frame-relative `px` on
@@ -57,6 +57,45 @@ export interface TypeStep {
 
 /** The type scale's steps, smallest first. Named, not indexed, so a step can be removed. */
 export type TypeStepName = 'caption' | 'body' | 'lead' | 'title' | 'display' | 'hero';
+
+/**
+ * The control-height steps, smallest first (ADR 0011): `xs` 28px, `sm` 32px,
+ * `md` 40px, `lg` 48px at the `web` Medium, border included. Every inline
+ * control — `Button`, `Input`, `Select`, `FilterBar`, `Pagination`,
+ * `TimeRangePicker` — takes the same four, so controls that share a line share
+ * a size.
+ */
+export const CONTROL_SIZES = ['xs', 'sm', 'md', 'lg'] as const;
+
+export type ControlSize = (typeof CONTROL_SIZES)[number];
+
+/**
+ * The attribute a container declares a control step with (ADR 0012). Every
+ * control inside it given no `size` takes that step; the nearest declaration
+ * wins. Named for the scale it selects from, not bare `data-size`: `size`
+ * already means unrelated things on `Avatar`, `Spinner` and `NerdIcon`.
+ */
+export const CONTROL_SIZE_ATTRIBUTE = 'data-control-size';
+
+/** One step of the control scale. Every field is in the Medium's own unit. */
+export interface ControlStep {
+  /** The border box, edge included. */
+  readonly height: number;
+  /** Padding at the start and end of the control's content. */
+  readonly inset: number;
+  /** Font size of the control's text. */
+  readonly size: number;
+  /** Line height of that text, absolute rather than a ratio. */
+  readonly leading: number;
+  /** The side of a glyph drawn in the control — an icon, a chevron. */
+  readonly glyph: number;
+  /**
+   * The space between two items on a line of this step, and between two lines of
+   * it in a column — a step of this Medium's own spacing scale (ADR 0012). A row
+   * of `md` controls is `md`'s gap apart unless its container says another step.
+   */
+  readonly gap: number;
+}
 
 /** Motion. `graphic` has no time base, so its durations are zero rather than absent. */
 export interface Motion {
@@ -122,6 +161,20 @@ export interface MediumDefinition {
   readonly focusRing: Readonly<Record<'width' | 'offset', number>>;
 
   /**
+   * The control-height scale: one set of steps every inline control shares —
+   * `Button`, `Input`, `Select`, `FilterBar`, `Pagination`, `TimeRangePicker`
+   * — so two of them on one line are the same height and share a centre line.
+   * See `docs/adr/0011-one-control-height-scale.md`.
+   *
+   * `height` is the border box, the edge included. `leading` is an absolute
+   * line height in this Medium's unit rather than `TypeStep`'s unitless ratio,
+   * because a control's line box is fixed inside a fixed height: what has to
+   * hold is `leading + 2 × borderWidth.edge ≤ height`, which `media.test.ts`
+   * asserts, and that comparison needs one unit.
+   */
+  readonly control: Readonly<Record<ControlSize, ControlStep>>;
+
+  /**
    * The contrast floor a Gate enforces *for this Medium*.
    *
    * The asymmetry ADR 0004 says is most likely to be got wrong later: colour
@@ -149,7 +202,8 @@ export const MEDIA_DEFINITIONS: Readonly<Record<Medium, MediumDefinition>> = {
     unit: 'rem',
     spacing: [0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8],
     type: {
-      caption: { size: 0.75, lineHeight: 1.4 },
+      // 13px: Barlow is as tall here as Inter was at 12, and nothing people read is set smaller.
+      caption: { size: 0.8125, lineHeight: 1.4 },
       body: { size: 1, lineHeight: 1.6 },
       lead: { size: 1.125, lineHeight: 1.55 },
       title: { size: 1.5, lineHeight: 1.2 },
@@ -164,6 +218,16 @@ export const MEDIA_DEFINITIONS: Readonly<Record<Medium, MediumDefinition>> = {
     layer: { base: 0, raised: 10, overlay: 100, top: 1000 },
     focusRing: { width: 2, offset: 2 },
     contrastFloor: { role: 4.5, hue: 5.5, hueBright: 4.5 },
+    // 28 / 32 / 40 / 48px, all on the 4px grid. `sm` and `md` are the squares
+    // the icon buttons already were (32 and 40), and the type steps are the
+    // ones `Button` already wore at each size, so its labels do not change.
+    control: {
+      // The gap is the step's inset less 4px: 4 / 8 / 12 / 16, `space-1` to `space-4`.
+      xs: { height: 1.75, inset: 0.5, size: 0.8125, leading: 1, glyph: 0.75, gap: 0.25 },
+      sm: { height: 2, inset: 0.75, size: 0.875, leading: 1.25, glyph: 0.875, gap: 0.5 },
+      md: { height: 2.5, inset: 1, size: 1, leading: 1.5, glyph: 1, gap: 0.75 },
+      lg: { height: 3, inset: 1.25, size: 1.125, leading: 1.75, glyph: 1.25, gap: 1 },
+    },
   },
 
   video: {
@@ -199,6 +263,13 @@ export const MEDIA_DEFINITIONS: Readonly<Record<Medium, MediumDefinition>> = {
     // A projected or compressed frame loses local contrast, so every floor
     // rises. This is the per-Medium indexing ADR 0004 calls for.
     contrastFloor: { role: 5.5, hue: 7, hueBright: 5.5 },
+    // On the frame's 8px grid, sized against its own type and its 4px edge.
+    control: {
+      xs: { height: 56, inset: 16, size: 24, leading: 32, glyph: 24, gap: 8 },
+      sm: { height: 64, inset: 24, size: 28, leading: 36, glyph: 28, gap: 16 },
+      md: { height: 80, inset: 32, size: 32, leading: 44, glyph: 32, gap: 24 },
+      lg: { height: 96, inset: 40, size: 40, leading: 52, glyph: 40, gap: 32 },
+    },
   },
 
   graphic: {
@@ -228,6 +299,12 @@ export const MEDIA_DEFINITIONS: Readonly<Record<Medium, MediumDefinition>> = {
     // A diagram is often reproduced in print or at thumbnail size, and unlike
     // a video it cannot rely on motion to carry meaning.
     contrastFloor: { role: 5.5, hue: 7, hueBright: 5.5 },
+    control: {
+      xs: { height: 14, inset: 4, size: 6, leading: 8, glyph: 6, gap: 2 },
+      sm: { height: 16, inset: 6, size: 7, leading: 9, glyph: 7, gap: 4 },
+      md: { height: 20, inset: 8, size: 8, leading: 10, glyph: 8, gap: 8 },
+      lg: { height: 24, inset: 10, size: 9, leading: 12, glyph: 10, gap: 12 },
+    },
   },
 };
 
@@ -265,17 +342,39 @@ export const MEDIA_DEFINITIONS: Readonly<Record<Medium, MediumDefinition>> = {
  * loop accelerates and decelerates once per revolution, which reads as a
  * stutter rather than as work in progress. The two with a beginning and an end
  * take the Medium's easing.
+ *
+ * `step` is the quadrant `Spinner` draws (`DESIGN.md` §8): four positions held
+ * for one `considered` each and jumped between, so `steps` is its easing. Motion
+ * steps rather than glides, which is the time-domain form of zero radius.
+ * `step-slow` is its reduced-motion partner, a third of the speed, never
+ * stopped. `spin` and `spin-slow` no longer draw any component and stay only
+ * because `theme.css` is a consumer contract; §8 names them for retirement.
+ *
+ * `march` is indeterminate `Progress`: a third of the track, a cell, jumping
+ * through the track's three cells, one per `considered`. A terminal's
+ * `[■  ] [ ■ ] [  ■]`, stepped rather than swept. `march-slow` is its
+ * reduced-motion partner, a third of the speed and never stopped, because
+ * there the motion is the message.
+ *
+ * `blink` is `Skeleton` and the live `FreshnessIndicator` dot: lit for two
+ * `considered`, dimmed for two. Two held states and
+ * a jump, never a fade. Under reduced motion it is removed at the call site,
+ * because a placeholder's geometry already says what is coming (§8: motion
+ * that carries no information is removed outright).
+ *
+ * `pulse` and `track`, the eased loops those three wore before §8, no longer
+ * draw any component and stay only because `theme.css` is a consumer contract.
  */
 export interface Loop {
   /** Which entry of `LOOP_KEYFRAMES` it runs. Two loops may share one shape. */
   readonly keyframes: LoopKeyframesName;
   /** The period, as a multiple of the Medium's `motion.considered`. */
   readonly periods: number;
-  /** `linear`, or the Medium's own `motion.easing`. */
-  readonly easing: 'linear' | 'medium';
+  /** `linear`, the Medium's own `motion.easing`, or `steps`: hold each keyframe, then jump. */
+  readonly easing: 'linear' | 'medium' | 'steps';
 }
 
-export type LoopKeyframesName = 'spin' | 'pulse' | 'track';
+export type LoopKeyframesName = 'spin' | 'pulse' | 'track' | 'quadrant' | 'march' | 'blink';
 
 /** A keyframe as selector → declarations. Emitted as `@keyframes ds-<name>`. */
 export type Keyframes = Readonly<Record<string, Readonly<Record<string, string>>>>;
@@ -287,13 +386,35 @@ export const LOOP_KEYFRAMES: Readonly<Record<LoopKeyframesName, Keyframes>> = {
   // so `-100%` starts it fully off the leading edge and `400%` carries it
   // fully past the trailing one.
   track: { '0%': { transform: 'translateX(-100%)' }, '100%': { transform: 'translateX(400%)' } },
+  // One quarter of a square, clockwise round its four positions. The quarter is
+  // half the box on each side, so 100% of its own size is one position.
+  quadrant: {
+    '0%, 100%': { transform: 'translate(0, 0)' },
+    '25%': { transform: 'translate(100%, 0)' },
+    '50%': { transform: 'translate(100%, 100%)' },
+    '75%': { transform: 'translate(0, 100%)' },
+  },
+  // A cell a third of the track wide, through the track's three cells. Each
+  // keyframe is held until the next (`steps`), so each cell shows for a third.
+  march: {
+    '0%': { transform: 'translateX(0)' },
+    '33.333%': { transform: 'translateX(100%)' },
+    '66.667%, 100%': { transform: 'translateX(200%)' },
+  },
+  // Lit, then dimmed, each held for half the period: a cursor's blink.
+  blink: { '0%': { opacity: '1' }, '50%, 100%': { opacity: '0.45' } },
 };
 
-export const LOOPS: Readonly<Record<'spin' | 'spin-slow' | 'pulse' | 'track', Loop>> = {
+export const LOOPS: Readonly<Record<'spin' | 'spin-slow' | 'pulse' | 'track' | 'step' | 'step-slow' | 'march' | 'march-slow' | 'blink', Loop>> = {
   spin: { keyframes: 'spin', periods: 3, easing: 'linear' },
   'spin-slow': { keyframes: 'spin', periods: 9, easing: 'linear' },
   pulse: { keyframes: 'pulse', periods: 4, easing: 'medium' },
   track: { keyframes: 'track', periods: 5, easing: 'medium' },
+  step: { keyframes: 'quadrant', periods: 4, easing: 'steps' },
+  'step-slow': { keyframes: 'quadrant', periods: 12, easing: 'steps' },
+  march: { keyframes: 'march', periods: 3, easing: 'steps' },
+  'march-slow': { keyframes: 'march', periods: 9, easing: 'steps' },
+  blink: { keyframes: 'blink', periods: 4, easing: 'steps' },
 };
 
 /** Type guard for a Medium arriving from an emitter flag or an env var. */

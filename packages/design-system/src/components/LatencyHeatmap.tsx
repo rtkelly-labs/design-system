@@ -27,8 +27,8 @@ import { useTimeCursor, useTimeRange } from './TimeRange';
 /** Width used before (or without) a measurement — jsdom, a server render. */
 const FALLBACK_WIDTH = 640;
 const LAYOUT = {
-  regular: { margin: { top: 8, right: 16, bottom: 24, left: 48 }, font: 10, height: 240, tickGap: 16 },
-  compact: { margin: { top: 4, right: 8, bottom: 18, left: 38 }, font: 9, height: 160, tickGap: 13 },
+  regular: { margin: { top: 8, right: 20, bottom: 26, left: 58 }, height: 240, tickGap: 18 },
+  compact: { margin: { top: 8, right: 20, bottom: 21, left: 52 }, height: 160, tickGap: 16 },
 } as const;
 /** Stroke role per percentile overlay line, in order. */
 const OVERLAY_STROKES = ['stroke-content-primary', 'stroke-accent-secondary', 'stroke-accent-tertiary', 'stroke-intent-warning'] as const;
@@ -53,8 +53,8 @@ function stepOpacity(level: number, steps: number): number {
 
 const latencyHeatmap = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col gap-1 font-mono text-xs text-content-primary',
-    title: 'text-xs uppercase tracking-wide text-content-secondary',
+    root: 'flex min-w-0 flex-col gap-1 type-note tabular-nums text-content-primary',
+    title: 'type-label text-content-secondary',
     frame: 'w-full min-w-0',
     chart: 'block max-w-full cursor-crosshair select-none overflow-visible focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary',
     footer: 'flex flex-wrap items-center justify-between gap-x-4 gap-y-1',
@@ -198,7 +198,7 @@ export const LatencyHeatmap = forwardRef<HTMLDivElement, LatencyHeatmapProps>(fu
   const busiest = useMemo(() => grid?.cells.reduce<LatencyCell | null>((best, cell) => (cell.count > (best?.count ?? 0) ? cell : best), null) ?? null, [grid]);
 
   // Room on the right for the overlay labels.
-  const innerWidth = Math.max(10, width - MARGIN.left - MARGIN.right - (overlayKey ? 22 : 0));
+  const innerWidth = Math.max(10, width - MARGIN.left - MARGIN.right - (overlayKey ? 28 : 0));
   const innerHeight = Math.max(10, height - MARGIN.top - MARGIN.bottom);
   const cellWidth = innerWidth / columns;
   const cellHeight = innerHeight / rows;
@@ -393,13 +393,13 @@ export const LatencyHeatmap = forwardRef<HTMLDivElement, LatencyHeatmapProps>(fu
             {grid.edges.map((edge, index) => (index % labelEvery === 0 || index === rows ? (
               <g key={index} transform={`translate(0,${innerHeight - index * cellHeight})`}>
                 <line x1={-4} x2={0} className="stroke-edge-default" />
-                <text x={-6} textAnchor="end" dominantBaseline="central" fontSize={layout.font} className="fill-content-muted">{formatValue(edge)}</text>
+                <text x={-6} textAnchor="end" dominantBaseline="central" className="fill-content-muted">{formatValue(edge)}</text>
               </g>
             ) : null))}
             {ticks.map((tick) => (
               <g key={tick} transform={`translate(${xScale(tick)},${innerHeight})`}>
                 <line y1={0} y2={4} className="stroke-edge-default" />
-                <text y={layout.tickGap} textAnchor="middle" fontSize={layout.font} className="fill-content-muted">{formatTimeTick(tick, timeSpan)}</text>
+                <text y={layout.tickGap} textAnchor="middle" className="fill-content-muted">{formatTimeTick(tick, timeSpan)}</text>
               </g>
             ))}
           </g>
@@ -424,7 +424,7 @@ export const LatencyHeatmap = forwardRef<HTMLDivElement, LatencyHeatmapProps>(fu
                 <g key={overlay.p} data-part="percentile-overlay" data-percentile={overlay.p}>
                   <path d={d} fill="none" strokeWidth={1.5} strokeLinejoin="round" className={OVERLAY_STROKES[index % OVERLAY_STROKES.length]} />
                   {lastColumn >= 0 ? (
-                    <text x={innerWidth + 2} y={innerHeight - overlay.rows[lastColumn]! * cellHeight} dominantBaseline="central" fontSize={layout.font} className="fill-content-secondary">{`p${overlay.p}`}</text>
+                    <text x={innerWidth + 2} y={innerHeight - overlay.rows[lastColumn]! * cellHeight} dominantBaseline="central" className="fill-content-secondary">{`p${overlay.p}`}</text>
                   ) : null}
                 </g>
               );

@@ -1,13 +1,15 @@
 import type { ReactNode } from 'react';
 import * as React from 'react';
+import { CheckIcon, ChevronDownIcon, ChevronRightIcon, CloseIcon, FailedIcon, type Icon } from '../../icons';
 import { cn } from '../../lib/recipe';
+import { sentence } from '../../lib/sentence';
 import { ChangeCount } from './ChangeCount';
 import { ChangeIndex } from './ChangeIndex';
 import { DiffView } from './DiffView';
 import { StatusMark } from './StatusMark';
 import { VerdictBand } from './VerdictBand';
 import { countDiff, type DiffHunk } from './diff';
-import { STATUS_APPEARANCE, STATUS_TONE_TEXT, type AssessmentOutcome, type StatusTone } from './vocabulary';
+import { STATUS_APPEARANCE, STATUS_TONE_TEXT, type AssessmentOutcome, type StatusTone, drawGlyph } from './vocabulary';
 
 export type PullRequestState = 'open' | 'draft' | 'merged' | 'closed';
 export type ReviewerState = 'approved' | 'changes-requested' | 'commented' | 'pending';
@@ -93,21 +95,21 @@ export interface PullRequestPageProps extends React.HTMLAttributes<HTMLElement> 
   className?: string;
 }
 
-const STATE: Record<PullRequestState, { glyph: string; tone: string }> = {
+const STATE: Record<PullRequestState, { glyph: Icon | string; tone: string }> = {
   open: { glyph: '●', tone: 'border-accent-primary text-accent-primary' },
   draft: { glyph: '○', tone: 'border-dashed border-content-muted text-content-muted' },
   merged: { glyph: '◆', tone: 'border-accent-secondary text-accent-secondary' },
-  closed: { glyph: '✕', tone: 'border-content-secondary text-content-secondary' },
+  closed: { glyph: CloseIcon, tone: 'border-content-secondary text-content-secondary' },
 };
 
-const REVIEWER: Record<ReviewerState, { glyph: string; tone: StatusTone; word: string }> = {
-  approved: { glyph: '✓', tone: 'success', word: 'approved' },
-  'changes-requested': { glyph: '✕', tone: 'danger', word: 'changes requested' },
-  commented: { glyph: '●', tone: 'neutral', word: 'commented' },
-  pending: { glyph: '○', tone: 'hollow', word: 'review pending' },
+const REVIEWER: Record<ReviewerState, { glyph: Icon | string; tone: StatusTone; word: string }> = {
+  approved: { glyph: CheckIcon, tone: 'success', word: 'Approved' },
+  'changes-requested': { glyph: FailedIcon, tone: 'danger', word: 'Changes requested' },
+  commented: { glyph: '●', tone: 'neutral', word: 'Commented' },
+  pending: { glyph: '○', tone: 'hollow', word: 'Review pending' },
 };
 
-const label = 'font-mono text-xs font-bold uppercase tracking-wider text-content-muted';
+const label = 'font-sans text-xs font-bold text-content-muted';
 
 /** A section link above the header's own rule: an accent underline on hover, not a boxed tab. */
 const TAB = 'pb-3 pt-1 text-content-primary no-underline decoration-accent-primary decoration-[3px] underline-offset-[0.6rem] hover:underline focus-visible:underline';
@@ -116,7 +118,7 @@ const TAB = 'pb-3 pt-1 text-content-primary no-underline decoration-accent-prima
 function Comment({ author, meta, children }: { author: string; meta?: string; children: ReactNode }) {
   return (
     <article className="flex flex-col gap-1.5 border-l-2 border-edge-subtle pl-4">
-      <header className="flex flex-wrap items-baseline gap-x-2 font-mono text-xs">
+      <header className="flex flex-wrap items-baseline gap-x-2 font-sans text-xs">
         <span className="font-bold text-content-primary">{author}</span>
         {meta ? <span className="text-content-muted">{meta}</span> : null}
       </header>
@@ -126,14 +128,14 @@ function Comment({ author, meta, children }: { author: string; meta?: string; ch
 }
 
 /** Counts per status, worst first, each in its own tone with its glyph and word. */
-function Tally({ label: name, items }: { label: string; items: readonly { key: string; count: number; glyph: string; tone: StatusTone; word: string }[] }) {
+function Tally({ label: name, items }: { label: string; items: readonly { key: string; count: number; glyph: Icon | string; tone: StatusTone; word: string }[] }) {
   return (
     <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
       <span className={cn(label, 'w-16 shrink-0')}>{name}</span>
-      <ul aria-label={name} className="m-0 flex list-none flex-wrap gap-x-3 gap-y-1 p-0 font-mono text-xs">
+      <ul aria-label={name} className="m-0 flex list-none flex-wrap gap-x-3 gap-y-1 p-0 font-sans text-xs">
         {items.map((item) => (
           <li key={item.key} className={cn('inline-flex items-baseline gap-1', STATUS_TONE_TEXT[item.tone])}>
-            <span aria-hidden="true">{item.glyph}</span>
+            {drawGlyph(item.glyph)}
             <span className="font-bold tabular-nums">{item.count}</span>
             <span>{item.word}</span>
           </li>
@@ -175,32 +177,32 @@ export const PullRequestPage = React.forwardRef<HTMLElement, PullRequestPageProp
     if (matching.length === 0) return [];
     const look = STATUS_APPEARANCE.outcome[status];
     // A queued run is drawn `inconclusive` but labelled `pending`; the tally says what the rows say.
-    const word = matching.every((check) => check.label === matching[0]!.label) && matching[0]!.label ? matching[0]!.label : look.word;
+    const word = matching.every((check) => check.label === matching[0]!.label) && matching[0]!.label ? matching[0]!.label : look.word.toLowerCase();
     return [{ key: status, count: matching.length, glyph: look.glyph, tone: look.tone, word }];
   });
   const reviewTally = REVIEWER_ORDER.flatMap((reviewState) => {
     const count = pr.reviewers.filter((reviewer) => reviewer.state === reviewState).length;
-    return count === 0 ? [] : [{ key: reviewState, count, ...REVIEWER[reviewState], word: REVIEWER[reviewState].word.replace('review ', '') }];
+    return count === 0 ? [] : [{ key: reviewState, count, ...REVIEWER[reviewState], word: REVIEWER[reviewState].word.toLowerCase().replace('review ', '') }];
   });
   const passing = pr.checks.filter((check) => check.status === 'pass');
   const attention = pr.checks.filter((check) => check.status !== 'pass');
 
   return (
     <main ref={ref} data-slot="pull-request-page" {...rest} className={cn('mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 font-sans text-content-primary sm:px-6', className)}>
-      <header className="flex flex-col gap-3 border-b-4 border-edge-strong">
-        <p className="m-0 font-mono text-xs font-bold uppercase tracking-widest text-content-muted">
-          [ {pr.repository} · pull request #{pr.number} ]
+      <header className="flex flex-col gap-3 border-b strong:border-b-4 border-edge-default strong:border-edge-strong">
+        <p className="m-0 font-sans text-xs font-bold text-content-muted">
+          {pr.repository} · pull request #{pr.number}
         </p>
         <h1 className="m-0 font-display text-2xl font-bold leading-tight sm:text-3xl">
           {pr.title} <span className="font-normal text-content-muted">#{pr.number}</span>
         </h1>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-          <span data-slot="pull-request-state" className={cn('inline-flex items-center gap-1.5 border px-2 py-1 font-mono text-xs font-bold uppercase tracking-wider', state.tone)}>
-            <span aria-hidden="true">{state.glyph}</span>
-            {pr.state}
+          <span data-slot="pull-request-state" className={cn('inline-flex items-center gap-1.5 border px-2 py-1 type-status', state.tone)}>
+            {drawGlyph(state.glyph)}
+            {sentence(pr.state)}
           </span>
           <span className="text-xs text-content-secondary sm:text-sm">
-            <span className="font-mono font-bold text-content-primary">{pr.author}</span> wants to merge{' '}
+            <span className="font-sans font-bold text-content-primary">{pr.author}</span> wants to merge{' '}
             <code className="border border-edge-subtle bg-surface-sunken px-1.5 font-mono text-xs">{pr.head}</code> into{' '}
             <code className="border border-edge-subtle bg-surface-sunken px-1.5 font-mono text-xs">{pr.base}</code> · {pr.opened}
           </span>
@@ -215,7 +217,7 @@ export const PullRequestPage = React.forwardRef<HTMLElement, PullRequestPageProp
             </div>
           ) : null}
         </section>
-        <nav aria-label="Pull request sections" className="mt-1 flex max-w-full flex-wrap gap-x-6 font-mono text-xs font-bold uppercase tracking-wider">
+        <nav aria-label="Pull request sections" className="mt-1 flex max-w-full flex-wrap gap-x-6 font-sans text-xs font-bold">
           <a href="#conversation" className={TAB}>Conversation</a>
           <a href="#checks" className={TAB}>
             Checks <span className="text-content-muted">{pr.checks.length}</span>
@@ -246,7 +248,7 @@ export const PullRequestPage = React.forwardRef<HTMLElement, PullRequestPageProp
               {entry.body}
             </Comment>
           ))}
-          <p className="m-0 font-mono text-xs text-content-muted">
+          <p className="m-0 font-sans text-xs text-content-muted">
             {commentCount} review comment{commentCount === 1 ? '' : 's'} on the changed files.
           </p>
         </section>
@@ -259,9 +261,9 @@ export const PullRequestPage = React.forwardRef<HTMLElement, PullRequestPageProp
                 const look = REVIEWER[reviewer.state];
                 return (
                   <li key={reviewer.name} className="flex items-center justify-between gap-2">
-                    <span className="font-mono">{reviewer.name}</span>
-                    <span className={cn('inline-flex items-center gap-1 font-mono text-xs font-bold uppercase tracking-wider', STATUS_TONE_TEXT[look.tone])}>
-                      <span aria-hidden="true">{look.glyph}</span>
+                    <span className="font-sans">{reviewer.name}</span>
+                    <span className={cn('inline-flex items-center gap-1 type-status', STATUS_TONE_TEXT[look.tone])}>
+                      {drawGlyph(look.glyph)}
                       {look.word}
                     </span>
                   </li>
@@ -274,7 +276,7 @@ export const PullRequestPage = React.forwardRef<HTMLElement, PullRequestPageProp
               <h2 className={cn('m-0', label)}>Labels</h2>
               <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
                 {pr.labels.map((name) => (
-                  <li key={name} className="border border-edge-subtle bg-surface-sunken px-1.5 py-0.5 font-mono text-xs">{name}</li>
+                  <li key={name} className="border border-edge-subtle bg-surface-sunken px-1.5 py-0.5 font-sans text-xs">{name}</li>
                 ))}
               </ul>
             </section>
@@ -283,7 +285,7 @@ export const PullRequestPage = React.forwardRef<HTMLElement, PullRequestPageProp
       </div>
 
       <section id="checks" aria-labelledby="checks-heading" className="flex scroll-mt-4 flex-col gap-3">
-        <h2 id="checks-heading" className="m-0 border-b-2 border-edge-subtle pb-2 font-display text-xl font-bold uppercase">Checks</h2>
+        <h2 id="checks-heading" className="m-0 border-b-2 border-edge-subtle pb-2 font-display text-xl font-bold">Checks</h2>
         <ul className="m-0 flex list-none flex-col p-0">
           {attention.map((check) => (
             <li key={check.name} data-slot="pull-request-check" className="grid grid-cols-[minmax(7.5rem,auto)_minmax(0,1fr)] items-start gap-x-4 gap-y-1 border-b border-edge-subtle py-2.5 last:border-b-0 sm:grid-cols-[minmax(9rem,auto)_minmax(0,1fr)_auto]">
@@ -292,16 +294,16 @@ export const PullRequestPage = React.forwardRef<HTMLElement, PullRequestPageProp
                 <span className="font-mono text-sm font-bold [overflow-wrap:anywhere]">{check.name}</span>
                 {check.summary ? <span className="text-sm text-content-secondary">{check.summary}</span> : null}
               </div>
-              {check.duration ? <span className="col-start-2 font-mono text-xs tabular-nums text-content-muted sm:col-start-auto">{check.duration}</span> : null}
+              {check.duration ? <span className="col-start-2 font-sans text-xs tabular-nums text-content-muted sm:col-start-auto">{check.duration}</span> : null}
             </li>
           ))}
         </ul>
         {passing.length > 0 ? (
           <details data-slot="pull-request-passing" className="group">
-            <summary className="flex cursor-pointer list-none items-baseline gap-2 py-1 font-mono text-xs font-bold uppercase tracking-wider text-intent-success [&::-webkit-details-marker]:hidden">
-              <span aria-hidden="true" className="text-content-muted group-open:hidden">[+]</span>
-              <span aria-hidden="true" className="hidden text-content-muted group-open:inline">[−]</span>
-              ✓ {passing.length} passing
+            <summary className="flex cursor-pointer list-none items-center gap-2 py-1 font-sans text-xs font-bold text-intent-success [&::-webkit-details-marker]:hidden">
+              <ChevronRightIcon className="text-content-muted group-open:hidden" />
+              <ChevronDownIcon className="hidden text-content-muted group-open:inline-block" />
+              <span><CheckIcon /> {passing.length} passing</span>
             </summary>
             <ul className="m-0 flex list-none flex-col p-0">
               {passing.map((check) => (
@@ -311,7 +313,7 @@ export const PullRequestPage = React.forwardRef<HTMLElement, PullRequestPageProp
                 <span className="font-mono text-sm font-bold [overflow-wrap:anywhere]">{check.name}</span>
                 {check.summary ? <span className="text-sm text-content-secondary">{check.summary}</span> : null}
               </div>
-              {check.duration ? <span className="col-start-2 font-mono text-xs tabular-nums text-content-muted sm:col-start-auto">{check.duration}</span> : null}
+              {check.duration ? <span className="col-start-2 font-sans text-xs tabular-nums text-content-muted sm:col-start-auto">{check.duration}</span> : null}
             </li>
               ))}
             </ul>
@@ -320,7 +322,7 @@ export const PullRequestPage = React.forwardRef<HTMLElement, PullRequestPageProp
       </section>
 
       <section id="files" aria-labelledby="files-heading" className="flex scroll-mt-4 flex-col gap-4">
-        <h2 id="files-heading" className="m-0 flex flex-wrap items-baseline gap-3 border-b-2 border-edge-subtle pb-2 font-display text-xl font-bold uppercase">
+        <h2 id="files-heading" className="m-0 flex flex-wrap items-baseline gap-3 border-b-2 border-edge-subtle pb-2 font-display text-xl font-bold">
           Files changed <ChangeCount added={added} removed={removed} noun={['line', 'lines']} />
         </h2>
         <ChangeIndex label="Files changed" groups={[{ title: `${files.length} file${files.length === 1 ? '' : 's'}`, files: files.map(({ path, added: a, removed: r }) => ({ path, added: a, removed: r })) }]} />

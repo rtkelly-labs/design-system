@@ -4,29 +4,29 @@ import { useState } from 'react';
 import { AlertDialog, Button } from '@rtkelly-labs/design-system';
 
 export default function DeleteProject() {
-  const [isOpen, setOpen] = useState(false);
+  const [open, setOpen] = useState(false);
   const [deleted, setDeleted] = useState(false);
 
   return (
     <div className="flex flex-wrap items-center gap-4">
-      <Button variant="danger" bracketed disabled={deleted} onClick={() => setOpen(true)}>
-        {deleted ? 'DELETED' : 'DELETE PROJECT'}
+      <Button variant="danger" disabled={deleted} onClick={() => setOpen(true)}>
+        {deleted ? 'Deleted' : 'Delete project'}
       </Button>
       {deleted ? (
         <Button size="xs" onClick={() => setDeleted(false)}>
-          RESET
+          Reset
         </Button>
       ) : null}
       <AlertDialog
-        isOpen={isOpen}
-        onClose={() => setOpen(false)}
+        open={open}
+        onOpenChange={setOpen}
         onConfirm={() => {
           setDeleted(true);
           setOpen(false);
         }}
         title="Delete media-transcoder?"
-        confirmLabel="DELETE PROJECT"
-        cancelLabel="KEEP IT"
+        confirmLabel="Delete project"
+        cancelLabel="Keep it"
       >
         This removes 214 deployments, 3 domains and every environment variable. It cannot be undone.
       </AlertDialog>

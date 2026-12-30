@@ -36,8 +36,8 @@ export const SAMPLES: readonly SampleDef[] = [
   {
     slug: 'admin-dashboard',
     title: 'Finance console',
-    lede: 'An operations console: a navigation rail, status badges, summary cards, a level switch and a sync action acknowledged with a toast.',
-    components: ['AppShell', 'DataTable', 'StatCard', 'Avatar', 'Toast'],
+    lede: 'An operations console: a launcher with live tiles, a dock, summary cards, a theme setting and a sync action acknowledged with a toast.',
+    components: ['IndexShell', 'DataTable', 'StatCard', 'Toast'],
     story: storybookUrl('/story/saas-admindashboard--finance-console'),
   },
   {
@@ -50,8 +50,8 @@ export const SAMPLES: readonly SampleDef[] = [
   {
     slug: 'content-studio',
     title: 'Content studio',
-    lede: 'An editorial admin with a navigation rail, publication states and a content queue.',
-    components: ['AppShell', 'DataTable', 'Badge', 'Menu'],
+    lede: 'An editorial admin with a menu to step into, publication states and a content queue.',
+    components: ['IndexShell', 'DataTable', 'Badge'],
     story: storybookUrl('/story/saas-admindashboard--content-studio'),
   },
   {

@@ -2,7 +2,7 @@
  * A review report, the document a comparison tool emits for a pull request. Copy it, replace
  * the data with your own comparison, render it:
  *
- *   ds-report review.tsx --theme midnight,sketch
+ *   ds-report review.tsx --theme slate,sketch
  *
  * `DEFAULT_REVIEW_REPORT` is a real comparison to start from: Parquet.SourceGenerator's derived
  * outputs against their merge base. Replace it field by field — the shape is `ReviewReportData`,

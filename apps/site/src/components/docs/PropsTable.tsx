@@ -22,10 +22,10 @@ export function PropsTable({ name }: { name: string }) {
         <TableCaption className="sr-only">{name} props</TableCaption>
         <TableHeader>
           <TableRow>
-            <TableHead>PROP</TableHead>
-            <TableHead>TYPE</TableHead>
-            <TableHead>DEFAULT</TableHead>
-            <TableHead>DESCRIPTION</TableHead>
+            <TableHead>Prop</TableHead>
+            <TableHead>Type</TableHead>
+            <TableHead>Default</TableHead>
+            <TableHead>Description</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -37,7 +37,7 @@ export function PropsTable({ name }: { name: string }) {
                   <code className="font-mono text-sm text-accent-primary">{prop.name}</code>
                   {prop.required ? (
                     <span className="ml-2 align-middle">
-                      <Badge accent="warning">REQUIRED</Badge>
+                      <Badge accent="warning">Required</Badge>
                     </span>
                   ) : null}
                 </TableHead>
@@ -57,7 +57,7 @@ export function PropsTable({ name }: { name: string }) {
                   {first ? <Inline text={first.replace(/\s+/g, ' ')} /> : <span className="text-content-muted">—</span>}
                   {rest.length ? (
                     <details className="mt-2">
-                      <summary className="cursor-pointer font-mono text-xs uppercase text-content-muted">More</summary>
+                      <summary className="cursor-pointer font-mono text-xs text-content-muted">More</summary>
                       {rest.map((para, i) => (
                         <p key={i} className="mt-2">
                           <Inline text={para.replace(/\s+/g, ' ')} />

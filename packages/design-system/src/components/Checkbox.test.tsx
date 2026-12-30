@@ -102,7 +102,7 @@ describe('Checkbox', () => {
 
     expect(control().getAttribute('aria-checked')).toBe('mixed');
     expect(hiddenInput(container).indeterminate).toBe(true);
-    expect(screen.getByText('-')).toBeDefined();
+    expect(container.querySelector('[data-slot="checkbox-indicator"] [data-slot="icon"]')).toBeTruthy();
   });
 
   it('does not toggle while disabled', () => {
@@ -125,15 +125,15 @@ describe('Checkbox', () => {
   it('shows helper text, and describes the control with it', () => {
     render(<Checkbox label="Accept terms" helperText="You can withdraw consent later" />);
 
-    expect(screen.getByText('> You can withdraw consent later')).toBeDefined();
+    expect(screen.getByText('You can withdraw consent later')).toBeDefined();
     expect(control().getAttribute('aria-describedby')).toBeTruthy();
   });
 
   it('replaces helper text with the error, and marks the control invalid', () => {
     render(<Checkbox label="Accept terms" helperText="Standing guidance" error="Required to continue" />);
 
-    expect(screen.getByText(/^> /).textContent).toBe('> Required to continue');
-    expect(screen.queryByText('> Standing guidance')).toBeNull();
+    expect(screen.getByText('Required to continue')).toBeDefined();
+    expect(screen.queryByText('Standing guidance')).toBeNull();
     expect(control().hasAttribute('data-invalid')).toBe(true);
   });
 
@@ -141,27 +141,6 @@ describe('Checkbox', () => {
     const { container } = render(<Checkbox label="Accept terms" id="terms" />);
 
     expect(hiddenInput(container).id).toBe('terms');
-  });
-
-  it('forwards a ref to the control', () => {
-    const ref = { current: null as HTMLSpanElement | null };
-    render(<Checkbox label="Accept terms" ref={ref} />);
-
-    expect(ref.current).toBe(control());
-  });
-
-  it('merges a caller className without dropping its own', () => {
-    render(<Checkbox label="Accept terms" className="mt-4" />);
-
-    expect(control().className).toContain('mt-4');
-    expect(control().className).toContain('border-2');
-  });
-
-  it('spreads unrecognised props onto the control', () => {
-    render(<Checkbox label="Accept terms" data-testid="terms-box" title="Terms" />);
-
-    expect(screen.getByTestId('terms-box')).toBe(control());
-    expect(control().getAttribute('title')).toBe('Terms');
   });
 
   it('drives the accent from a role, as a custom property', () => {
@@ -244,6 +223,6 @@ describe('Checkbox in a form', () => {
     expect(control.className).toContain('data-[checked]:data-[disabled]:bg-surface-sunken');
     expect(mark.hasAttribute('data-disabled')).toBe(true);
     expect(mark.className).toContain('data-[disabled]:text-content-muted');
-    expect(mark.textContent).not.toBe('');
+    expect(mark.querySelector('[data-slot="icon"]')).toBeTruthy();
   });
 });

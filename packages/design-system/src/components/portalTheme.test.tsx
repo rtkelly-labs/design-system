@@ -30,21 +30,21 @@ describe('portalled overlays keep a scoped Level', () => {
     ],
     [
       'Popover',
-      <Popover key="p" defaultOpen title="Build" trigger={<Button>DETAILS</Button>}>
+      <Popover key="p" defaultOpen title="Build" trigger={<Button>Details</Button>}>
         Popover body
       </Popover>,
       'Popover body',
     ],
     [
       'Menu',
-      <Menu key="m" defaultOpen trigger={<Button>ACTIONS</Button>}>
+      <Menu key="m" defaultOpen trigger={<Button>Actions</Button>}>
         <MenuItem>Rename</MenuItem>
       </Menu>,
       'Rename',
     ],
     [
       'Modal',
-      <Modal key="mo" isOpen onClose={vi.fn()} title="Settings">
+      <Modal key="mo" open onOpenChange={vi.fn()} title="Settings">
         Modal body
       </Modal>,
       'Modal body',
@@ -53,11 +53,11 @@ describe('portalled overlays keep a scoped Level', () => {
       'AlertDialog',
       <AlertDialog
         key="a"
-        isOpen
-        onClose={vi.fn()}
+        open
+        onOpenChange={vi.fn()}
         onConfirm={vi.fn()}
         title="Delete domain"
-        confirmLabel="DELETE"
+        confirmLabel="Delete"
       >
         Alert body
       </AlertDialog>,
@@ -65,13 +65,13 @@ describe('portalled overlays keep a scoped Level', () => {
     ],
     [
       'Drawer',
-      <Drawer key="d" isOpen onClose={vi.fn()} title="Navigation">
+      <Drawer key="d" open onOpenChange={vi.fn()} title="Navigation">
         Drawer body
       </Drawer>,
       'Drawer body',
     ],
   ])('%s resolves its colours from the scoped provider, not the document', async (_, ui, text) => {
-    document.documentElement.setAttribute('data-theme', 'midnight');
+    document.documentElement.setAttribute('data-theme', 'slate');
     render(
       <ThemeProvider scoped defaultLevel="sketch">
         {ui}
@@ -84,7 +84,7 @@ describe('portalled overlays keep a scoped Level', () => {
   // `Select` has no `defaultOpen` to pass, so the list is opened the way a
   // reader opens it.
   it('Select resolves its colours from the scoped provider, not the document', async () => {
-    document.documentElement.setAttribute('data-theme', 'midnight');
+    document.documentElement.setAttribute('data-theme', 'slate');
     render(
       <ThemeProvider scoped defaultLevel="sketch">
         <Select label="Region" options={[{ label: 'EU West', value: 'eu-west-1' }]} />
@@ -96,7 +96,7 @@ describe('portalled overlays keep a scoped Level', () => {
   });
 
   it('Toast resolves its colours from the scoped provider, not the document', async () => {
-    document.documentElement.setAttribute('data-theme', 'midnight');
+    document.documentElement.setAttribute('data-theme', 'slate');
     function Show() {
       const toast = useToast();
       useEffect(() => {
@@ -120,7 +120,7 @@ describe('portalled overlays keep a scoped Level', () => {
   it('an unscoped provider leaves the portal to inherit the document Level', async () => {
     render(
       <ThemeProvider defaultLevel="sketch" persist={false}>
-        <Modal isOpen onClose={vi.fn()} title="Settings">
+        <Modal open onOpenChange={vi.fn()} title="Settings">
           Unscoped body
         </Modal>
       </ThemeProvider>,

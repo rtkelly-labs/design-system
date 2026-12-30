@@ -4,26 +4,26 @@ import { useState } from 'react';
 import { Button, Input, Modal, TextArea } from '@rtkelly-labs/design-system';
 
 export default function IncidentNote() {
-  const [isOpen, setOpen] = useState(false);
+  const [open, setOpen] = useState(false);
 
   return (
     <>
       <Button variant="secondary" onClick={() => setOpen(true)}>
-        LOG INCIDENT NOTE
+        Log incident note
       </Button>
       {/* A stray click outside must not throw away what someone typed. */}
       <Modal
-        isOpen={isOpen}
-        onClose={() => setOpen(false)}
+        open={open}
+        onOpenChange={setOpen}
         closeOnBackdropClick={false}
         title="Incident INC-2291"
         footer={
           <div className="flex justify-end gap-3">
             <Button size="sm" onClick={() => setOpen(false)}>
-              DISCARD
+              Discard
             </Button>
             <Button size="sm" variant="primary" onClick={() => setOpen(false)}>
-              SAVE NOTE
+              Save note
             </Button>
           </div>
         }

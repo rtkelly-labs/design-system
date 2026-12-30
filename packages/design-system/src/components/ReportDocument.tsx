@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
+import { ChevronDownIcon, ChevronRightIcon } from '../icons';
 import { cn, recipe } from '../lib/recipe';
 import { childrenToText, slugify } from '../lib/slug';
 
@@ -22,24 +23,24 @@ const document_ = recipe({
     // often ends up. Utilities rather than an `@media print` block, because a
     // stylesheet is not where styling lives here.
     root: 'mx-auto w-full max-w-4xl bg-surface-base px-6 py-12 font-sans text-content-primary sm:px-8 print:max-w-none print:px-0 print:py-0',
-    header: 'mb-10 border-b-4 border-edge-strong pb-6',
-    title: 'font-display text-3xl font-bold uppercase leading-tight tracking-tight sm:text-4xl',
+    header: 'mb-10 border-b strong:border-b-4 border-edge-default strong:border-edge-strong pb-6',
+    title: 'max-sm:wrap-anywhere font-display text-3xl font-bold uppercase leading-tight tracking-tight sm:text-4xl',
     subtitle: 'mt-3 max-w-2xl font-sans text-base text-content-secondary',
     meta: 'mt-6 flex flex-wrap gap-x-8 gap-y-3',
     metaItem: 'flex flex-col gap-0.5',
-    metaLabel: 'font-mono text-[0.6875rem] font-bold uppercase tracking-widest text-content-muted',
-    metaValue: 'font-mono text-sm text-content-secondary',
+    metaLabel: 'font-sans text-xs font-bold text-content-muted',
+    metaValue: 'font-sans text-sm text-content-secondary',
     body: 'flex flex-col gap-8',
     section: 'scroll-mt-4 break-inside-avoid',
     sectionTitle:
-      'mb-4 border-b-2 border-edge-subtle pb-2 font-display text-xl font-bold uppercase tracking-tight',
+      'mb-4 border-b-2 border-edge-subtle pb-2 font-display text-xl font-bold tracking-tight',
     sectionBody: 'flex flex-col gap-4',
-    details: 'group border-2 border-edge-strong bg-surface-raised',
+    details: 'group border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised',
     summary:
-      'flex cursor-pointer list-none items-center gap-3 px-4 py-3 font-mono text-sm font-bold '
+      'flex cursor-pointer list-none items-center gap-3 px-4 py-3 font-sans text-sm font-bold '
       + 'text-content-primary marker:content-none hover:bg-surface-sunken',
     summaryNote: 'font-normal text-content-muted',
-    detailsBody: 'border-t-2 border-edge-subtle p-4',
+    detailsBody: 'border-t border-edge-subtle p-4',
   },
 });
 
@@ -173,11 +174,10 @@ export const ReportDetails = forwardRef<HTMLDetailsElement, ReportDetailsProps>(
     return (
       <details data-slot="report-details" ref={ref} open={open} className={cn(styles.details(), className)} {...props}>
         <summary className={styles.summary()}>
-        {/* Text, not an icon: the marker has to survive greyscale printing and a
-            reader who cannot see colour. */}
-          <span aria-hidden="true" className="text-accent-primary">
-            <span className="group-open:hidden">[+]</span>
-            <span className="hidden group-open:inline">[-]</span>
+          {/* Told by its direction, not its colour, so it survives greyscale printing. */}
+          <span aria-hidden="true" className="shrink-0 text-accent-primary">
+            <ChevronRightIcon className="group-open:hidden" />
+            <ChevronDownIcon className="hidden group-open:inline-block" />
           </span>
           <span className="flex-1">{summary}</span>
           {note ? <span className={styles.summaryNote()}>{note}</span> : null}

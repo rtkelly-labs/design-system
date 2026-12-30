@@ -2,19 +2,10 @@
 
 **Parent:** [`AGENTS.md`](../AGENTS.md)
 
-The Level system's rules. Vocabulary is in [`CONTEXT.md`](../CONTEXT.md); the Group/Target matrices are in [`theme-taxonomy.md`](./theme-taxonomy.md).
+How theming works in code. The design rules, including which role to use and how a selection is
+marked, are in [`DESIGN.md`](../../../DESIGN.md). Vocabulary is in [`CONTEXT.md`](../CONTEXT.md); the Group/Target matrices are in [`theme-taxonomy.md`](./theme-taxonomy.md).
 
 ---
-
-## 🎨 Design System Principles
-
-- **Zero Border-Radius**: `0px` globally enforced.
-- **Hard Offset Shadows**: `shadow-hard-*` utilities (2px, 4px, 6px offset, no blur).
-- **Two Themes**: `midnight` and `sketch`, selected by a `data-theme` attribute. Independently authored, neither derived from the other — see Theme Ladder below.
-- **Bracketed Display Typography**: Headings render in Space Grotesk enclosed in `[ BRACKETED ]` display type.
-- **Semantic Roles Over Hues**: Components address roles, never colours. See below.
-- **Styling Lives in TSX**: Tailwind utilities on the element. CSS files declare variables and nothing else. See below.
-
 
 ## 🪜 The Theme Ladder
 
@@ -22,10 +13,7 @@ The Level system's rules. Vocabulary is in [`CONTEXT.md`](../CONTEXT.md); the Gr
 Everything else derives from it: `src/theme.css` (generated), the runtime provider, the
 Storybook toolbar, the walkthrough matrix, and the contrast gate.
 
-| Level | Polarity | Ground | For |
-|---|---|---|---|
-| `midnight` | dark | `#0a0a1a` | Neon on blue-black — the signature, and the default |
-| `sketch` | light | `#f5f3ec` | Warm paper and pen ink |
+There are two, `slate` (polarity `dark`) and `sketch` (polarity `light`).
 
 The ladder ran to four rungs — `midnight`, `dim`, `bright`, `white` — until `0.5.0`. The
 argument for four was sound: two themes can share a polarity and still want different grounds.
@@ -54,19 +42,19 @@ Four rules follow from that, and they are what keep hand-authored levels maintai
    the opposite of what the collapse is usually assumed to do. `LEVELS[x].polarity` drives
    `color-scheme`, the `dark:`/`light:` variants, and the `prefers-color-scheme` mapping in
    `SYSTEM_LEVEL`. That survives because **neither level is named for its polarity**:
-   `midnight` names a ground, `sketch` names a surface. Had they been called `dark` and
+   `slate` names a ground, `sketch` names a surface. Had they been called `dark` and
    `light`, `SYSTEM_LEVEL` would have degenerated to an identity map and
    `Record<Polarity, T>` would have become `Record<ThemeLevel, T>`. `dark:` now means
-   `midnight` and `light:` means `sketch`, and both remain for non-colour utilities.
+   `slate` and `light:` means `sketch`, and both remain for non-colour utilities.
 4. **Every level colour is a literal.** No `color-mix` derivation, because percentages tuned
    against near-black do not hold at the light end — and because literals make
-   `pnpm check:contrast` able to audit all 296 pairs without a browser — including every
+   `pnpm check:contrast` able to audit all 386 pairs without a browser — including every
    Hue in `palette` against every ground, at a 5.5:1 floor rather than 4.5:1, so an editor
    still has headroom to tint the ground behind a token.
 
 Selection is `data-theme="<level>"` on the root (the level class is mirrored for consumers
 whose own CSS selects on it). `<ThemeProvider scoped>` themes a subtree instead — a `sketch`
-panel inside a `midnight` page resolves correctly at any depth. For SSR, render
+panel inside a `slate` page resolves correctly at any depth. For SSR, render
 `getThemeInitScript()` in an inline `<script>` in `<head>`: it sets the attribute before
 first paint, which React cannot do without either a flash or a hydration mismatch.
 
@@ -87,14 +75,7 @@ one rather than a tidy-up.
 
 `src/components/Input.tsx` is the worked example of a migrated component.
 
-| Role group | Tokens | Use for |
-|---|---|---|
-| `--ds-accent-*` | `primary`, `secondary`, `tertiary`, `quiet` | Visual hierarchy — what draws the eye first |
-| `--ds-intent-*` | `info`, `success`, `warning`, `danger` | Communicated meaning the reader must act on |
-| `--ds-surface-*` | `base`, `raised`, `sunken`, `overlay` | Background elevation |
-| `--ds-text-*` | `primary`, `secondary`, `muted`, `inverse` | Text prominence |
-| `--ds-border-*` | `strong`, `default`, `subtle` | Rule weight |
-| `--ds-font-*` | `display`, `body`, `mono`, `pixel` | Typography roles |
+The roles, and what each is for, are in [`DESIGN.md`](../../../DESIGN.md) §3.
 
 From TypeScript, use `accentVar()`, `surfaceVar()`, `textVar()`, `borderVar()`, or the
 `semanticTokens` object from `src/lib/theme.ts`. From Tailwind, use the semantic aliases:
@@ -113,29 +94,36 @@ Accent-style props take an `Emphasis` or an `Intent`. The old palette names
 (`'cyan' | 'pink' | 'yellow' | 'green'`) still resolve to identical values so existing
 consumers keep compiling, but they are deprecated — do not use them in new code.
 
+## Changing the focus ring
 
-## 🎯 Selection State
+The ring is `accent.primary`. Set `--ds-focus-color` on an element, or on a container for everything inside,
+to draw it in another colour, and `--ds-focus-offset` to move it. Give it 3:1 against the ground. `ErrorSummary`
+and a field with an `error` set both, so the ring joins the red border as one line.
 
-**A selected item is marked with an accent `fill` or a 4px accent `edge`. Never
-with one surface against another.**
+## Changing the type
 
-The surfaces exist to *layer* — a strip behind its tabs, a panel over a page —
-so they are deliberately close in lightness: `surface.raised` against
-`surface.base` is under 1.1:1 on both levels, and on `sketch` it is 1.11:1. A
-widget that marks its chosen tab `bg-surface-base` among `bg-surface-raised`
-siblings therefore reads on `midnight`, where the reviewer usually is, and is
-invisible on the light rungs. That is exactly how it shipped once, in the blog.
+Text asks for a role (`type-label`, `type-code`), and every value behind a role is a default you can
+change ([ADR 0017](./adr/0017-type-is-asked-for-by-role.md)). Set these on the page or on any container:
 
-`pnpm check:contrast` now carries the rule as arithmetic
-(`auditSelectionDevices` in `src/theme/contrast.ts`): every accent fill and edge
-must clear 3:1 against `base` and `raised` on every level, and the surface pairs
-are printed in the report so the number that rules them out is in the output
-rather than in someone's memory. `src/theme/contrast.test.ts` asserts both
-halves. `CodeTabs` is the worked example — three variants, each selecting by
-fill or edge, none by surface.
+| To change | Set |
+|---|---|
+| The sizes for an area, and whether its group labels are in capitals | `data-type-set="dense"` for a page you work in, or `"page"` for one you read |
+| One font wherever it is used | `--ds-font-body`, `--ds-font-display`, `--ds-font-mono` |
+| How strong "strong" is | `--ds-weight-bold` |
+| One role | `--ds-role-<role>-<field>` |
 
-Pair either device with a text change (`text-content-muted` →
-`text-content-primary`, or `text-content-inverse` on a fill) so the state reads
-at a glance and not only in colour.
+The roles are `heading-1` to `heading-4`, `body`, `label`, `note`, `data`, `stat`, `code`, `status` and `group`. The fields
+are `face`, `size`, `leading`, `strength`, `tracking`, `word`, `case` and `figures`. Change a label's
+size or leading on the whole row of fields, not on one field, or that field's control sits off the others' line.
 
+A set of your own is one rule, under any name:
 
+```css
+[data-type-set="reading"] {
+  --ds-role-body-size: 1.125rem;
+  --ds-role-heading-1-case: none;
+}
+```
+
+A set inside another replaces only the fields it names. `page` and `dense` name every size and line
+height, so declare your changes to those on the same element or in a set of your own.

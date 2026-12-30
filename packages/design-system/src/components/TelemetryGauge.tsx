@@ -1,7 +1,7 @@
 import { forwardRef, type HTMLAttributes } from 'react';
 import { cn } from '../lib/recipe';
 import type { AccentToken } from '../lib/theme';
-import { AsciiGauge, type AsciiGaugeVariant } from './AsciiGauge';
+import { Gauge, type GaugeVariant } from './Gauge';
 
 export type TelemetryMachineState =
   | 'cruise'
@@ -14,7 +14,7 @@ export type TelemetryMachineState =
 export interface TelemetryGaugeProps extends HTMLAttributes<HTMLDivElement> {
   /** Current machine operating state. */
   state?: TelemetryMachineState;
-  /** Custom label override for state pill. Defaults to uppercase state name. */
+  /** Custom label override for state pill. Defaults to the state name. The pill draws it in capitals. */
   stateLabel?: string;
   /** Current value between min and max (0..100). */
   value: number;
@@ -22,10 +22,10 @@ export interface TelemetryGaugeProps extends HTMLAttributes<HTMLDivElement> {
   target?: number;
   /** Human-readable metric text (e.g. "52px/s", "100%", "4.2 MB/s"). */
   metricLabel?: string;
-  /** Total character length of inner ASCII meter (default 8). */
+  /** Total character length of inner meter (default 8). */
   barSegments?: number;
-  /** Visual glyph variant for underlying AsciiGauge. */
-  gaugeVariant?: AsciiGaugeVariant;
+  /** Visual glyph variant for underlying Gauge. */
+  gaugeVariant?: GaugeVariant;
   /** Responsive compact mode hiding the status pill on narrow viewports. */
   compact?: boolean;
   /** Accent role override for the meter. */
@@ -43,37 +43,37 @@ const STATE_BADGE_STYLES: Record<TelemetryMachineState, StateBadgeConfig> = {
   cruise: {
     bg: 'bg-intent-success',
     text: 'text-content-inverse',
-    label: 'CRUISE',
+    label: 'Cruise',
     accent: 'success',
   },
   braking: {
     bg: 'bg-intent-warning',
     text: 'text-content-inverse',
-    label: 'BRAKING',
+    label: 'Braking',
     accent: 'warning',
   },
   halted: {
     bg: 'bg-intent-danger',
     text: 'text-content-inverse',
-    label: 'HALTED',
+    label: 'Halted',
     accent: 'danger',
   },
   spooling: {
     bg: 'bg-accent-primary',
     text: 'text-content-inverse',
-    label: 'SPOOLING',
+    label: 'Spooling',
     accent: 'primary',
   },
   idle: {
     bg: 'bg-surface-sunken',
     text: 'text-content-muted',
-    label: 'IDLE',
+    label: 'Idle',
     accent: 'quiet',
   },
   online: {
     bg: 'bg-intent-success',
     text: 'text-content-inverse',
-    label: 'ONLINE',
+    label: 'Online',
     accent: 'success',
   },
 };
@@ -82,7 +82,7 @@ const STATE_BADGE_STYLES: Record<TelemetryMachineState, StateBadgeConfig> = {
  * Composite terminal telemetry instrument HUD.
  *
  * Combines machine operational status pills, live numeric metric readouts,
- * and an embedded AsciiGauge. Designed for header docking, ticker tape end-slots,
+ * and an embedded `Gauge`. Designed for header docking, ticker tape end-slots,
  * and real-time talk presence widgets.
  *
  * @example
@@ -116,7 +116,7 @@ export const TelemetryGauge = forwardRef<HTMLDivElement, TelemetryGaugeProps>(
         ref={ref}
         data-slot="telemetry-gauge"
         className={cn(
-          'inline-flex items-center gap-2.5 px-2.5 py-1 border border-edge-subtle bg-surface-raised font-mono text-xs select-none shadow-hard-sm',
+          'inline-flex items-center gap-2.5 px-2.5 py-1 border border-edge-subtle bg-surface-raised type-note tabular-nums select-none strong:shadow-hard-sm',
           className,
         )}
         {...props}
@@ -126,7 +126,7 @@ export const TelemetryGauge = forwardRef<HTMLDivElement, TelemetryGaugeProps>(
           <span
             data-slot="telemetry-gauge-pill"
             className={cn(
-              'px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider',
+              'px-1.5 py-0.5 type-status',
               badgeConfig.bg,
               badgeConfig.text,
             )}
@@ -138,13 +138,13 @@ export const TelemetryGauge = forwardRef<HTMLDivElement, TelemetryGaugeProps>(
         {/* Numeric readout */}
         <span
           data-slot="telemetry-gauge-metric"
-          className="font-mono text-xs font-bold text-content-primary min-w-[32px] text-right"
+          className="type-label tabular-nums text-content-primary min-w-[32px] text-right"
         >
           {displayMetric}
         </span>
 
-        {/* ASCII meter */}
-        <AsciiGauge
+        {/* Meter */}
+        <Gauge
           value={value}
           target={target}
           length={barSegments}

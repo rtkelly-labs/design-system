@@ -1,14 +1,13 @@
 'use client';
 
-import { Activity, Bell, FileText, GitBranch, LayoutDashboard, Network } from 'lucide-react';
-import { forwardRef, useMemo, useState, type HTMLAttributes } from 'react';
+import { BellIcon, DashboardIcon, FileIcon, GitBranchIcon, NetworkIcon } from '../../icons';
+import { forwardRef, useMemo, useRef, useState, useSyncExternalStore, type HTMLAttributes } from 'react';
 import { AlertList } from '../AlertList';
-import { AppMain, AppShell, AppSidebar, AppSidebarNav, AppTopbar, type AppNavItem } from '../AppShell';
-import { Badge } from '../Badge';
 import { FilterBar } from '../FilterBar';
 import { FreshnessIndicator } from '../FreshnessIndicator';
 import { IdChip } from '../IdChip';
 import { IncidentTimeline } from '../IncidentTimeline';
+import { IndexShell, ShellPage, type IndexShellPage } from '../IndexShell';
 import { LatencyHeatmap } from '../LatencyHeatmap';
 import { LatencyHistogram } from '../LatencyHistogram';
 import { LogViewer } from '../LogViewer';
@@ -36,17 +35,22 @@ import {
 
 type View = 'overview' | 'logs' | 'traces' | 'services' | 'alerts';
 
-const NAV: AppNavItem[] = [
-  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { id: 'logs', label: 'Logs', icon: FileText },
-  { id: 'traces', label: 'Traces', icon: GitBranch },
-  { id: 'services', label: 'Service map', icon: Network },
-  { id: 'alerts', label: 'Alerts', icon: Bell, badge: <Badge accent="danger">1</Badge> },
+const PAGES: IndexShellPage[] = [
+  { id: 'alerts', label: 'Alerts', href: '#alerts', icon: BellIcon, note: 1, noteIntent: 'warning', live: { figure: '1 firing', text: OBSERVABILITY_ALERTS.find((alert) => alert.state === 'firing')?.name } },
+  { id: 'traces', label: 'Traces', href: '#traces', icon: GitBranchIcon, live: { text: `${OBSERVABILITY_TRACES.filter((trace) => trace.failed).length} failed in the sample` } },
+  { id: 'overview', label: 'Overview', href: '#overview', icon: DashboardIcon },
+  { id: 'logs', label: 'Logs', href: '#logs', icon: FileIcon },
+  { id: 'services', label: 'Service map', href: '#services', icon: NetworkIcon },
 ];
 
+const onAddress = (onChange: () => void) => {
+  window.addEventListener('hashchange', onChange);
+  return () => window.removeEventListener('hashchange', onChange);
+};
+
 const DEPLOY_ANNOTATION = { time: OBSERVABILITY_INCIDENT.events.find((event) => event.kind === 'deploy')!.time, label: 'rollback payments v2.13.2', intent: 'info' as const };
-const SECTION = 'flex min-w-0 flex-col gap-3 border-2 border-edge-default bg-surface-raised p-4';
-const HEADING = 'font-mono text-xs font-bold uppercase tracking-wide text-content-secondary';
+const SECTION = 'flex min-w-0 flex-col gap-3 border border-edge-default bg-surface-raised p-4';
+const HEADING = 'type-group text-content-secondary';
 
 /** The trace a log line points at, or the slowest failing one. */
 function findTrace(traceId: string | null) {
@@ -99,7 +103,7 @@ function Overview({ onOpenTrace, onOpenAlerts }: { onOpenTrace: (id: string) => 
         <section aria-label="Alerts summary" className={SECTION}>
           <div className="flex items-baseline justify-between gap-2">
             <h2 className={HEADING}>Alerts</h2>
-            <button type="button" onClick={onOpenAlerts} className="cursor-pointer font-mono text-xs text-accent-primary underline underline-offset-2">All alerts →</button>
+            <button type="button" onClick={onOpenAlerts} className="cursor-pointer font-sans text-xs text-accent-primary underline underline-offset-2">All alerts →</button>
           </div>
           <AlertList alerts={OBSERVABILITY_ALERTS} now={OBSERVABILITY_NOW} heading="Active and recent" />
         </section>
@@ -157,7 +161,7 @@ function Traces({ traceId, onOpenTrace }: { traceId: string | null; onOpenTrace:
         </ul>
       </section>
       <div className="flex min-w-0 flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-content-secondary">
+        <div className="flex flex-wrap items-center gap-2 font-sans text-xs text-content-secondary">
           <IdChip label="trace" value={trace.traceId} />
           <span>{trace.failed ? 'failed at the payment acquirer' : 'completed'}</span>
         </div>
@@ -183,40 +187,41 @@ export interface ObservabilityConsoleProps extends Omit<HTMLAttributes<HTMLDivEl
  * test for the observability surface (#407), served at `/site/examples/observability/`.
  */
 export const ObservabilityConsole = forwardRef<HTMLDivElement, ObservabilityConsoleProps>(function ObservabilityConsole({ defaultView = 'overview', ...props }, ref) {
-  const [view, setView] = useState<View>(defaultView);
+  // A view opened in another tab is in the address. The server has none, so it renders `defaultView`.
+  const address = useSyncExternalStore(onAddress, () => window.location.hash, () => '');
+  const [chosen, setChosen] = useState<View>();
+  const view = chosen ?? (PAGES.find((one) => one.href === address)?.id as View | undefined) ?? defaultView;
+  const page = useRef<HTMLElement>(null);
+  const show = (next: View) => {
+    setChosen(next);
+    if (page.current) page.current.scrollTop = 0;
+  };
   const [traceId, setTraceId] = useState<string | null>(null);
-  const openTrace = (id: string) => { setTraceId(id); setView('traces'); };
-  const current = NAV.find((item) => item.id === view)!;
+  const openTrace = (id: string) => { setTraceId(id); show('traces'); };
+  const current = PAGES.find((item) => item.id === view)!;
 
   return (
     <TimeRangeProvider now={OBSERVABILITY_NOW} defaultPresetId="1h">
-      <AppShell
+      <IndexShell
         ref={ref}
         data-slot="observability-console"
+        data-type-set="dense"
         {...props}
-        sidebar={
-          <AppSidebar
-            label="Observability"
-            header={
-              <div className="flex flex-col gap-1">
-                <span className="flex items-center gap-2 font-display text-lg font-black uppercase text-accent-primary"><Activity aria-hidden="true" className="h-5 w-5" /> OBSERVE</span>
-                <span className="font-mono text-xs text-content-muted">checkout · eu-west-1 · prod</span>
-              </div>
-            }
-          >
-            <AppSidebarNav label="Observability" items={NAV} activeId={view} onNavigate={(id) => setView(id as View)} />
-          </AppSidebar>
-        }
-        topbar={
-          <AppTopbar label="Time range" actions={<FreshnessIndicator updatedAt={OBSERVABILITY_NOW - 8_000} now={OBSERVABILITY_NOW} live />}>
-            <TimeRangePicker />
-          </AppTopbar>
-        }
+        label="Observability"
+        groups={[{ label: 'Checkout', items: PAGES }]}
+        activeId={view}
+        onNavigate={(id) => show(id as View)}
+        menu="launcher"
+        dock={['overview', 'logs', 'traces', 'alerts']}
+        facts={[{ label: 'Service', value: 'checkout' }, { label: 'Region', value: 'eu-west-1' }, { label: 'Environment', value: 'prod' }]}
       >
-        <AppMain label={String(current.label)}>
-          <div className="flex flex-col gap-4 p-4 lg:p-6">
-            <h1 className="font-display text-2xl font-black uppercase tracking-wide">{String(current.label)}</h1>
-            {view === 'overview' ? <Overview onOpenTrace={openTrace} onOpenAlerts={() => setView('alerts')} /> : null}
+        {/* The range stays on screen: it is what every chart on the page is read against. */}
+        <ShellPage
+          ref={page}
+          title={current.label}
+          context={<><TimeRangePicker /><FreshnessIndicator updatedAt={OBSERVABILITY_NOW - 8_000} now={OBSERVABILITY_NOW} live /></>}
+        >
+            {view === 'overview' ? <Overview onOpenTrace={openTrace} onOpenAlerts={() => show('alerts')} /> : null}
             {view === 'logs' ? <Logs onOpenTrace={openTrace} /> : null}
             {view === 'traces' ? <Traces traceId={traceId} onOpenTrace={openTrace} /> : null}
             {view === 'services' ? (
@@ -233,9 +238,8 @@ export const ObservabilityConsole = forwardRef<HTMLDivElement, ObservabilityCons
                 </section>
               </div>
             ) : null}
-          </div>
-        </AppMain>
-      </AppShell>
+        </ShellPage>
+      </IndexShell>
     </TimeRangeProvider>
   );
 });

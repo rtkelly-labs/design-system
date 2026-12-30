@@ -111,7 +111,7 @@ describe('hue separation', () => {
 describe('Role -> Hue agreement', () => {
   // This is the arithmetic ADR 0001 rejects its third option for lacking. The
   // repo shipped without it for one commit and immediately grew the fault:
-  // midnight's accent.tertiary was #ec4899 while palette.pink was #f955a4 —
+  // slate's accent.tertiary was #ec4899 while palette.pink was #f955a4 —
   // both clearing their own floors, 0.036 apart in OKLab, so invisible to a
   // screenshot as well as to both gates.
   it('has every Role holding the value of the Hue it declares', () => {
@@ -135,8 +135,9 @@ describe('Role -> Hue agreement', () => {
 
   it('proves a `neutral` Role really is neutral rather than skipping it', () => {
     const neutrals = auditHueAgreement(LEVELS).filter((r) => r.declared === 'neutral');
-    // Both levels declare exactly one: accent.quiet.
-    expect(neutrals).toHaveLength(THEME_LEVELS.length);
+    expect(neutrals.map((r) => r.role).sort()).toEqual(
+      THEME_LEVELS.flatMap(() => ['accent.quiet', 'delta.moved', 'syntax.comment', 'syntax.punctuation']).sort(),
+    );
     for (const r of neutrals) {
       expect(r.expected).toBeNull();
       expect(r.passes, `${r.level} ${r.role}: ${r.detail}`).toBe(true);
@@ -144,20 +145,51 @@ describe('Role -> Hue agreement', () => {
     expect(MAXIMUM_NEUTRAL_CHROMA).toBeLessThan(0.05);
   });
 
+  it.each(THEME_LEVELS)('draws a moved change in text.secondary on %s, not in an accent', (level) => {
+    const { accent, delta, text } = LEVELS[level];
+    expect(delta.moved).toBe(text.secondary);
+    expect(Object.values(accent)).not.toContain(delta.moved);
+  });
+
   it('catches a Role that drifts from its Hue', () => {
     // The regression test for the shipped fault. Reintroduce it against a copy
     // and assert the audit names it, so nobody can quietly widen the check.
     const drifted = {
       ...LEVELS,
-      midnight: {
-        ...LEVELS.midnight,
-        accent: { ...LEVELS.midnight.accent, tertiary: '#ec4899' },
+      slate: {
+        ...LEVELS.slate,
+        accent: { ...LEVELS.slate.accent, tertiary: '#ec4899' },
       },
     };
     const failures = auditHueAgreement(drifted).filter((r) => !r.passes);
     expect(failures).toHaveLength(1);
     expect(failures[0]?.role).toBe('accent.tertiary');
     expect(failures[0]?.value).toBe('#ec4899');
-    expect(failures[0]?.expected).toBe(LEVELS.midnight.palette.pink);
+    expect(failures[0]?.expected).toBe(LEVELS.slate.palette.magenta);
+  });
+});
+
+describe('aliases match across Levels', () => {
+  // One Role borrowing another's colour is an alias. Every Level makes the
+  // same ones, so a component that looks right on one is not surprised on the
+  // other.
+  it.each(THEME_LEVELS)('%s: info is accent.primary, and the deltas follow their intents', (level) => {
+    const def = LEVELS[level];
+    expect(def.intent.info).toBe(def.accent.primary);
+    expect(def.intentHue.info).toBe(def.accentHue.primary);
+    expect(def.delta.added).toBe(def.intent.success);
+    expect(def.delta.removed).toBe(def.intent.danger);
+    // DESIGN.md §6: danger is filled in its own intent on every Level.
+    expect(def.statusGround.danger).toBe(def.intent.danger);
+  });
+
+  it.each(THEME_LEVELS)('%s: no accent shares a colour or a Hue with success, warning or danger', (level) => {
+    const def = LEVELS[level];
+    for (const accent of ['primary', 'secondary', 'tertiary', 'quiet'] as const) {
+      for (const intent of ['success', 'warning', 'danger'] as const) {
+        expect(def.accent[accent], `${accent} vs ${intent}`).not.toBe(def.intent[intent]);
+        expect(def.accentHue[accent], `${accent} vs ${intent}`).not.toBe(def.intentHue[intent]);
+      }
+    }
   });
 });

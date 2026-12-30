@@ -1,6 +1,7 @@
-import { createRef } from 'react';
+import { createRef, type ReactElement } from 'react';
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { Badge } from './Badge';
 import { Card } from './Card';
 
 /**
@@ -78,17 +79,59 @@ describe('Card ref', () => {
 });
 
 describe('Card weight', () => {
-  it('draws a 2px strong edge by default and a 1px default edge when quiet', () => {
-    const { container, rerender } = render(<Card variant="panel">x</Card>);
-    const root = () => container.querySelector('[data-slot="card"]') as HTMLElement;
-    expect(root().style.border).toContain('2px');
-    rerender(<Card variant="panel" weight="quiet">x</Card>);
-    expect(root().style.border).toContain('1px');
-    expect(root().style.border).toContain('var(--ds-border-default)');
+  const root = (container: HTMLElement) => container.querySelector('[data-slot="card"]') as HTMLElement;
+
+  it('is quiet by default (DESIGN.md §6): a 1px default edge and no shadow', () => {
+    const { container } = render(<Card variant="panel">x</Card>);
+    expect(root(container).style.borderTopWidth).toBe('1px');
+    expect(root(container).style.borderColor).toContain('var(--ds-border-default)');
+    expect(root(container).style.boxShadow).toBe('');
   });
 
-  it('keeps the accent stripe when quiet', () => {
-    const { container } = render(<Card variant="panel" weight="quiet" accent="danger">x</Card>);
-    expect((container.querySelector('[data-slot="card"]') as HTMLElement).style.borderLeftWidth).toBe('4px');
+  it('draws the attention card strong: a 2px strong edge and the hard offset shadow', () => {
+    const { container, rerender } = render(<Card variant="panel" weight="strong">x</Card>);
+    expect(root(container).style.borderTopWidth).toBe('2px');
+    expect(root(container).style.borderColor).toContain('var(--ds-border-strong)');
+    expect(root(container).style.boxShadow).toContain('var(--ds-shadow-color)');
+    rerender(<Card title="t" weight="strong" />);
+    const frame = root(container).firstElementChild as HTMLElement;
+    expect(frame.style.boxShadow).toContain('var(--ds-shadow-color)');
+  });
+
+  it('declares its weight on the root so the atoms inside follow it', () => {
+    const { container, rerender } = render(<Card variant="panel">x</Card>);
+    expect(root(container).getAttribute('data-weight')).toBe('quiet');
+    rerender(<Card variant="panel" weight="strong">x</Card>);
+    expect(root(container).getAttribute('data-weight')).toBe('strong');
+    rerender(<Card title="t" />);
+    expect(root(container).getAttribute('data-weight')).toBe('quiet');
+  });
+
+  it('keeps the accent stripe at either weight', () => {
+    const { container, rerender } = render(<Card variant="panel" accent="danger">x</Card>);
+    expect(root(container).style.borderLeftWidth).toBe('4px');
+    rerender(<Card variant="panel" weight="strong" accent="danger">x</Card>);
+    expect(root(container).style.borderLeftWidth).toBe('4px');
+  });
+});
+
+describe('Card badge', () => {
+  const badge = (node: ReactElement) => render(node).getByText('Draft').classList.contains('uppercase');
+
+  it('draws a state in capitals', () => {
+    expect(badge(<Card variant="panel" accent="info" badge="Draft" />)).toBe(true);
+  });
+
+  it('leaves a label that is not a state as typed', () => {
+    expect(badge(<Card variant="panel" accent="tertiary" badge="Draft" />)).toBe(false);
+  });
+
+  it('draws a badge it is given as it is', () => {
+    expect(badge(<Card variant="panel" accent="info" badge={<Badge accent="info" status={false}>Draft</Badge>} />)).toBe(false);
+  });
+
+  it('is the same mark as a Badge in that accent', () => {
+    const card = render(<Card variant="panel" accent="warning" badge="Draft" />).container.querySelector('[data-slot="badge"]')!;
+    expect(card.outerHTML).toBe(render(<Badge accent="warning">Draft</Badge>).container.innerHTML);
   });
 });

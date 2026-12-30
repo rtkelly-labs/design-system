@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { BarChart, type BarChartDatum } from '../components/BarChart';
+import { barsBetween } from '../lib/between';
 import { ResponsiveChartContainer } from '../components/ResponsiveChartContainer';
 import { ThemeProvider } from '../components/ThemeProvider';
 
@@ -42,12 +43,37 @@ export const Horizontal: Story = {
   },
 };
 
+const SIGNED_DATA = [
+  { label: 'Parse', value: -12 },
+  { label: 'Compile', value: 34 },
+  { label: 'Link', value: -48 },
+  { label: 'Test', value: 9 },
+];
+
+/** Changes rather than amounts: a negative bar runs the other way from the zero line. */
+export const NegativeValues: Story = {
+  args: { data: SIGNED_DATA, width: 540, height: 280, ariaLabel: 'Change in build time by step, in milliseconds' },
+};
+
+/** The same changes with the steps down the side. */
+export const NegativeValuesHorizontal: Story = {
+  args: { ...NegativeValues.args, orientation: 'horizontal' },
+};
+
+/**
+ * Part of the way to its values, on an axis that is held with `valueDomain`. `barsBetween` gives the data for any
+ * moment from 0 to 1, and whatever moves the chart gives the moment.
+ */
+export const PartWay: Story = {
+  args: { data: barsBetween([], SAMPLE_DATA, 0.4), valueDomain: [0, 4000], formatValue: (value) => value.toFixed(0), width: 540, height: 280 },
+};
+
 export const EmptyState: Story = {
   args: {
     data: [],
     width: 540,
     height: 200,
-    emptyMessage: 'NO METRICS RECORDED',
+    emptyMessage: 'No metrics recorded',
   },
 };
 

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { BookOpen, Contrast, GitBranch, Layers, Package, ShieldCheck, Ruler, Terminal, Zap } from 'lucide-react';
+import { BoltIcon, BookIcon, ContrastIcon, GitBranchIcon, LayersIcon, PackageIcon, RulerIcon, ShieldCheckIcon, TerminalIcon } from '../../icons';
 import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
 import { LinkProvider } from '../../components/LinkProvider';
@@ -17,6 +17,7 @@ import type { PricingTierAccent } from '../../components/marketing/PricingGrid';
 import type { AccentToken } from '../../lib/theme';
 import { footerNav, marketing, navItems, projectSite } from '../siteChrome/fixtures';
 import type { SiteFixture } from '../siteChrome/fixtures';
+import { PACKAGE } from '../packageInfo';
 
 // The copy for the marketing-section stories, and the two landing pages issue
 // 248 asks the sections to build.
@@ -58,19 +59,19 @@ export interface CtaFixture {
 export const launchFeatures: readonly FeatureFixture[] = [
   {
     title: 'Audited contrast',
-    icon: <Contrast size={28} />,
+    icon: <ContrastIcon size="xl" />,
     accent: 'primary',
     body: 'Every role pair on every level measured as arithmetic before it ships, not eyeballed after.',
   },
   {
     title: 'Two levels, one API',
-    icon: <Layers size={28} />,
+    icon: <LayersIcon size="xl" />,
     accent: 'tertiary',
     body: 'A dark and a light level authored independently, addressed by the same role names.',
   },
   {
     title: 'Exports everywhere',
-    icon: <Package size={28} />,
+    icon: <PackageIcon size="xl" />,
     accent: 'secondary',
     body: 'Tokens as CSS, DTCG JSON and terminal schemes, generated from one source.',
   },
@@ -85,7 +86,7 @@ export const launchTiers: readonly TierFixture[] = [
     description: 'One project, both levels, the full token export.',
     features: ['One project', 'Both levels', 'CSS and JSON tokens'],
     accent: 'primary',
-    action: 'START FREE',
+    action: 'Start free',
     href: '/signup',
   },
   {
@@ -95,8 +96,8 @@ export const launchTiers: readonly TierFixture[] = [
     description: 'For a small team theming several products.',
     features: ['Unlimited projects', 'Custom levels', 'Contrast reports', 'Terminal schemes'],
     accent: 'tertiary',
-    badge: 'POPULAR',
-    action: 'START TRIAL',
+    badge: 'Popular',
+    action: 'Start trial',
     href: '/signup?plan=studio',
   },
   {
@@ -106,7 +107,7 @@ export const launchTiers: readonly TierFixture[] = [
     description: 'Client workspaces, audit history and a support line.',
     features: ['Client workspaces', 'Audit history', 'Priority support'],
     accent: 'secondary',
-    action: 'TALK TO US',
+    action: 'Talk to us',
     href: '/contact',
   },
 ];
@@ -114,8 +115,8 @@ export const launchTiers: readonly TierFixture[] = [
 export const launchCta: CtaFixture = {
   title: 'Theme it once',
   body: 'Start on the free plan and move up when a second product needs its own level. No card required.',
-  primary: { label: 'START FREE', href: '/signup' },
-  secondary: { label: 'SEE THE DOCS', href: '/guides' },
+  primary: { label: 'Start free', href: '/signup' },
+  secondary: { label: 'See the docs', href: '/guides' },
   accent: 'tertiary',
 };
 
@@ -123,25 +124,25 @@ export const launchCta: CtaFixture = {
 export const projectPrinciples: readonly FeatureFixture[] = [
   {
     title: 'Roles, not hues',
-    icon: <Ruler size={28} />,
+    icon: <RulerIcon size="xl" />,
     accent: 'primary',
     body: 'Components ask for a job — surface, accent, danger — never a colour.',
   },
   {
     title: 'Gated',
-    icon: <ShieldCheck size={28} />,
+    icon: <ShieldCheckIcon size="xl" />,
     accent: 'success',
     body: 'Contrast, bundle size and the public API are all checked on every change.',
   },
   {
     title: 'One primitive layer',
-    icon: <GitBranch size={28} />,
+    icon: <GitBranchIcon size="xl" />,
     accent: 'tertiary',
     body: 'Focus, popups and keyboard handling come from a single library.',
   },
   {
     title: 'Fast',
-    icon: <Zap size={28} />,
+    icon: <BoltIcon size="xl" />,
     accent: 'secondary',
     body: 'Tree-shakeable exports and no runtime theme engine.',
   },
@@ -151,13 +152,13 @@ export const projectPrinciples: readonly FeatureFixture[] = [
 export const projectContents: readonly FeatureFixture[] = [
   {
     title: 'Components',
-    icon: <BookOpen size={28} />,
+    icon: <BookIcon size="xl" />,
     accent: 'primary',
     body: 'Layouts, controls, charts and the site chrome, each documented with its own page.',
   },
   {
     title: 'Terminal themes',
-    icon: <Terminal size={28} />,
+    icon: <TerminalIcon size="xl" />,
     accent: 'tertiary',
     body: 'The same palette for iTerm, Ghostty, Alacritty and Windows Terminal.',
   },
@@ -166,12 +167,12 @@ export const projectContents: readonly FeatureFixture[] = [
 export const projectCta: CtaFixture = {
   title: 'Read the docs',
   body: 'Install the package, import the stylesheet, and wrap the app in a ThemeProvider.',
-  primary: { label: 'GET STARTED', href: '/docs' },
-  secondary: { label: 'VIEW SOURCE', href: 'https://github.com/rtkelly-labs/design-system' },
+  primary: { label: 'Get started', href: '/docs' },
+  secondary: { label: 'View source', href: 'https://github.com/rtkelly-labs/design-system' },
   accent: 'secondary',
 };
 
-export const installSnippet = 'pnpm add @rtkelly-labs/design-system';
+export const installSnippet = `pnpm add ${PACKAGE.name}`;
 
 export function features(items: readonly FeatureFixture[]) {
   return items.map((item) => (
@@ -193,7 +194,7 @@ export function tiers(items: readonly TierFixture[]) {
       accent={tier.accent}
       badge={tier.badge}
       action={
-        <Button href={tier.href} variant={tier.accent} bracketed className="flex w-full">
+        <Button href={tier.href} variant={tier.accent} className="flex w-full">
           {tier.action}
         </Button>
       }
@@ -204,11 +205,11 @@ export function tiers(items: readonly TierFixture[]) {
 export function ctaActions(cta: CtaFixture) {
   return (
     <>
-      <Button href={cta.primary.href} variant={cta.accent ?? 'primary'} bracketed>
+      <Button href={cta.primary.href} variant={cta.accent ?? 'primary'}>
         {cta.primary.label}
       </Button>
       {cta.secondary ? (
-        <Button href={cta.secondary.href} variant="inverse" bracketed>
+        <Button href={cta.secondary.href} variant="inverse">
           {cta.secondary.label}
         </Button>
       ) : null}
@@ -264,16 +265,16 @@ export function ProductLaunchPage() {
   return (
     <MarketingPage site={marketing}>
       <Hero
-        eyebrow={<Badge accent="tertiary">NOW IN BETA</Badge>}
+        eyebrow={<Badge accent="tertiary">Now in beta</Badge>}
         title="Themes you can audit"
         subtitle="A contrast-checked palette, two levels and every export, from one source file."
         actions={
           <>
-            <Button href="/signup" variant="tertiary" bracketed size="lg">
-              START FREE
+            <Button href="/signup" variant="tertiary" size="lg">
+              Start free
             </Button>
-            <Button href="/features" variant="inverse" bracketed size="lg">
-              TOUR
+            <Button href="/features" variant="inverse" size="lg">
+              Tour
             </Button>
           </>
         }
@@ -298,13 +299,12 @@ export function ProjectSitePage() {
     <MarketingPage site={projectSite}>
       <Hero
         align="start"
-        bracketed={false}
-        eyebrow={<Badge accent="success">v0.9 · MIT</Badge>}
-        title="A brutalist design system"
+        eyebrow={<Badge accent="quiet">v{PACKAGE.version} · MIT</Badge>}
+        title="A design system"
         subtitle="Tokens, components and the gates that hold them."
         actions={
-          <Button href="/docs" variant="primary" bracketed>
-            READ THE DOCS
+          <Button href="/docs" variant="primary">
+            Read the docs
           </Button>
         }
       >

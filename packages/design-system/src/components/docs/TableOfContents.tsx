@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback, useMemo } from 'react';
-import type { MouseEvent } from 'react';
+import { forwardRef, useCallback, useMemo } from 'react';
+import type { HTMLAttributes, MouseEvent } from 'react';
 import { useActiveHeading } from '../../hooks/useActiveHeading';
 import { cn } from '../../lib/recipe';
 
@@ -13,7 +13,7 @@ export interface TocEntry {
   depth: number;
 }
 
-export interface TableOfContentsProps {
+export interface TableOfContentsProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'className'> {
   /** Flat, document-ordered heading list. Nesting is derived from `depth`. */
   toc: readonly TocEntry[];
   /** Shallowest heading level to include. Defaults to 2 — `h1` is the page title. */
@@ -35,14 +35,19 @@ export interface TableOfContentsProps {
  * contents list would otherwise stack a history entry per section and turn the
  * browser back button into a section-by-section rewind.
  */
-export function TableOfContents({
-  toc,
-  fromDepth = 2,
-  toDepth = 3,
-  label = 'ON THIS PAGE',
-  spy = true,
-  className = '',
-}: TableOfContentsProps) {
+export const TableOfContents = forwardRef<HTMLElement, TableOfContentsProps>(function TableOfContents(
+  {
+    toc,
+    fromDepth = 2,
+    toDepth = 3,
+    label = 'On this page',
+    spy = true,
+    className = '',
+    'aria-label': ariaLabel = 'Table of contents',
+    ...props
+  },
+  ref,
+) {
   const visible = useMemo(
     () => toc.filter((e) => e.depth >= fromDepth && e.depth <= toDepth),
     [toc, fromDepth, toDepth],
@@ -58,7 +63,9 @@ export function TableOfContents({
     const target = document.getElementById(id);
     if (!target) return;
 
-    target.scrollIntoView({ behavior: 'smooth' });
+    // No `behavior`: the page's `scroll-behavior` decides, and prose.css turns
+    // smooth scrolling off for a reader who asked for reduced motion.
+    target.scrollIntoView();
     window.history.replaceState(null, '', `#${id}`);
 
     // scrollIntoView does not move focus, so a keyboard user would stay
@@ -70,8 +77,8 @@ export function TableOfContents({
   if (visible.length === 0) return null;
 
   return (
-    <nav data-slot="table-of-contents" className={cn('not-prose', className)} aria-label="Table of contents">
-      {label && <p className="docs-toc-label">[ {label} ]</p>}
+    <nav ref={ref} {...props} data-slot="table-of-contents" className={cn('not-prose', className)} aria-label={ariaLabel}>
+      {label && <p className="docs-toc-label">{label}</p>}
       <ul className="docs-toc-list">
         {visible.map((entry) => (
           <li
@@ -92,7 +99,7 @@ export function TableOfContents({
       </ul>
     </nav>
   );
-}
+});
 
 /**
  * Build a {@link TocEntry} list by reading headings out of the rendered DOM.
@@ -112,7 +119,19 @@ export function collectHeadings(
     .filter((el) => el.id)
     .map((el) => ({
       id: el.id,
-      title: el.textContent?.replace(/COPY LINK|COPIED/g, '').trim() ?? '',
+      title: headingTitle(el),
       depth: Number(el.tagName.slice(1)),
     }));
+}
+
+/** What `AnchorHeading` adds after the title: its link, and the status that follows it. */
+const NOT_TITLE = '.docs-anchor-link, .docs-anchor-link + [role="status"]';
+
+/** The heading's text without its anchor link, whatever the link says at the time. */
+function headingTitle(heading: HTMLHeadingElement): string {
+  return Array.from(heading.childNodes)
+    .filter((node) => !(node.nodeType === Node.ELEMENT_NODE && (node as Element).matches(NOT_TITLE)))
+    .map((node) => node.textContent ?? '')
+    .join('')
+    .trim();
 }

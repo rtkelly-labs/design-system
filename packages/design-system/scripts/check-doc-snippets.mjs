@@ -3,7 +3,7 @@
  *
  * `README.md` told consumers to write `<ThemeProvider defaultTheme="dark">` for
  * months. Two bugs in one line: the prop is `defaultLevel`, and `dark` stopped
- * being a level when #123 collapsed the ladder to `midnight` and `sketch`. It
+ * being a level when #123 collapsed the ladder to `slate` and `sketch`. It
  * was the first thing a new consumer would copy, and nothing could see it —
  * `check:docs` reads these same files but compares *figures*, and a prop name is
  * not a figure.
@@ -20,21 +20,30 @@
  * literal values for closed string unions, and level names in those attributes.
  *
  * Props on host elements (`<main style=…>`) and on components from other
- * packages (`<Link to=…>`) are skipped, because the API baseline says nothing
- * about them.
+ * packages (`<Link to=…>`) are skipped, because the published declarations say
+ * nothing about them.
+ *
+ * It reads the built `dist/index.d.ts`, so it runs after `pnpm build` — in CI's
+ * `package` job. It used to read the committed `api/index.d.ts`, which no longer
+ * exists: the type surface is evidence now (the `api` part), not a golden.
  *
  *   node scripts/check-doc-snippets.mjs           verify
  *   node scripts/check-doc-snippets.mjs --list    print what it found
  */
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DOCS = ['README.md', 'DESIGN.md', 'AGENTS.md', 'CONTEXT.md'];
-const API = readFileSync(path.join(ROOT, 'api/index.d.ts'), 'utf8');
+const DOCS = ['README.md', '../../DESIGN.md', 'AGENTS.md', 'CONTEXT.md'];
+const API_PATH = path.join(ROOT, 'dist/index.d.ts');
+if (!existsSync(API_PATH)) {
+  console.error('dist/index.d.ts is missing — run `pnpm build` first. This reads the published declarations.');
+  process.exit(1);
+}
+const API = readFileSync(API_PATH, 'utf8');
 
 /** Level names, read from the source rather than repeated here. */
 const LEVELS = [
@@ -44,14 +53,12 @@ const LEVELS = [
 ].map((m) => m[1]);
 
 /**
- * Props declared for each exported component, from the API baseline.
+ * Props declared for each exported component, from the published declarations.
  *
- * The baseline is the right source: it is what a consumer installs, it is
- * already gated by `check:api`, and reading it means this check cannot disagree
- * with that one.
+ * They are the right source: what a consumer installs and compiles against.
  */
 function declaredProps() {
-  const sourceFile = ts.createSourceFile('api/index.d.ts', API, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const sourceFile = ts.createSourceFile('index.d.ts', API, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
 
   const interfaces = new Map();
   const typeAliases = new Map();
@@ -231,7 +238,7 @@ const COMPONENTS = declaredProps();
 
 /** Closed string unions, resolved through aliases and inherited props by TypeScript. */
 function declaredStringValues() {
-  const apiPath = path.join(ROOT, 'api/index.d.ts');
+  const apiPath = API_PATH;
   const program = ts.createProgram([apiPath], { skipLibCheck: true });
   const checker = program.getTypeChecker();
   const source = program.getSourceFile(apiPath);

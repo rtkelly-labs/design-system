@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeftIcon, ArrowRightIcon } from '../../icons';
 import { DocsLink } from './DocsLinkProvider';
 import { cn } from '../../lib/recipe';
 
@@ -16,7 +16,7 @@ export interface DocPagerProps {
 /**
  * Titled previous/next navigation for the foot of a documentation page.
  *
- * Distinct from {@link Pagination}, which counts numbered pages (`[ 3 / 12 ]`)
+ * Distinct from {@link Pagination}, which counts numbered pages (`3 / 12`)
  * for list views. Readers moving through docs sequentially need the *name* of
  * the adjacent page, not its index.
  *
@@ -31,7 +31,7 @@ export function DocPager({ prev, next, className = '' }: DocPagerProps) {
       {prev ? (
         <DocsLink href={prev.href} className="docs-pager-link" rel="prev">
           <span className="docs-pager-dir">
-            <ArrowLeft size={13} aria-hidden="true" /> PREVIOUS
+            <ArrowLeftIcon /> Previous
           </span>
           <span className="docs-pager-label">{prev.label}</span>
         </DocsLink>
@@ -42,7 +42,7 @@ export function DocPager({ prev, next, className = '' }: DocPagerProps) {
       {next ? (
         <DocsLink href={next.href} className="docs-pager-link docs-pager-next" rel="next">
           <span className="docs-pager-dir">
-            NEXT <ArrowRight size={13} aria-hidden="true" />
+            Next <ArrowRightIcon />
           </span>
           <span className="docs-pager-label">{next.label}</span>
         </DocsLink>

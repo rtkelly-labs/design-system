@@ -38,6 +38,7 @@ it from the same deployment, under a path, on every domain the project has — p
 | --- | --- |
 | `/` | Storybook, unchanged |
 | `/site/` | the applied site: home, `/site/docs/…`, `/site/docs/components/<slug>/` |
+| `/samples/` | the samples' own Storybook, which the one at `/` shows in its sidebar ([Composition](#composition)) |
 | `/site/examples/<slug>/` | the sample projects, full-page, with only a thin bar of site around them |
 
 **How it is built.** `vercel.json`'s `buildCommand` is `pnpm build:deploy`, which runs
@@ -159,6 +160,14 @@ latest Ready production build matches `origin/main`.
 release train and daily. That turns silence into a red mark someone owns, and catches a stuck
 deploy within one train instead of thirty merges.
 
+**A branch with no `vercel.json` is not gated.** Vercel reads the config from the commit that
+was pushed, so `"**": false` covers only branches that carry this repository's files. The
+`evidence/pr-<n>` branches are orphans holding nothing but pictures, and Vercel deployed every
+push to them: about 135 in one day in December, which used up the account's limit and left
+production unable to build. `pr-evidence.yml` now writes a `vercel.json` with
+`deploymentEnabled: false` into each one. Any other workflow that pushes an orphan branch has to
+do the same.
+
 ### The production domain tracks `production`, and the release train moves it
 
 The table above said `main` until 21 September. It was wrong, and the correction has two
@@ -167,9 +176,8 @@ halves — the second of which was missed on the first pass and is the one that 
 `shared-utilities` declares this project with **`productionBranch: 'production'`**
 ([`infra/vercel/sites.ts`](https://github.com/rtkelly13/shared-utilities/blob/main/infra/vercel/sites.ts)),
 and `design-system.ryankelly.dev` is that project's production domain. A merge to `main`
-therefore produces a *preview* deployment — which is why the GitHub deployment list shows
-`Preview – design-system-storybook` for commits on `main`, all green, while the domain does not
-move.
+therefore deploys nothing: `vercel.json` leaves `main` out. Until 27 December it was in, and
+each merge made a *preview* the domain never served, out of the same 100 deployments a day.
 
 **That is deliberate.** `.github/workflows/release-train.yml` advances `production` on a
 schedule, at 08:00 and 16:00 UTC, so a day of merges becomes two production builds rather than
@@ -196,7 +204,8 @@ Reason:     CI checks failed for 4bb0717. Release blocked.
 ```
 
 `deployment-drift` now sits with `backup-main` in the set the train ignores: both observe the
-deployment rather than judge the code.
+deployment rather than judge the code. The evidence jobs (`evidence`, `archive`) and the
+screenshot walkthrough joined them later, for the same reason: they record what CI produced.
 
 ### And a third fault behind the second
 
@@ -243,17 +252,37 @@ past that, so both projects failed on every commit — previews of `main` includ
 "Deployment failed". The branch list is now one anchored regex, and
 `scripts/vercel-config.test.mjs` pins the length and which refs build.
 
+**A blank branch name builds.** `ignoreCommand` reads `$VERCEL_GIT_COMMIT_REF`, which Vercel leaves
+out when "Automatically expose System Environment Variables" is off. A blank name used to match
+nothing and cancel the build, production included, with nothing here to show for it. Now it builds:
+`git.deploymentEnabled` has already refused every other branch by then, and does not use the variable.
+
 The train's own health check did not notice either. It read the latest deployment of every
 environment whose name contained `production` among the last 15, and the storybook project's had
 long fallen out of that window behind previews — so it saw `Production – design-system`, a
 different project that deploys `main`, report success, and read that as this site being healthy.
 
-It now reads one environment, `Production – design-system-storybook`, matched exactly and asked
+It now reads the site's own environment, matched exactly and asked
 for with the deployments API's `?environment=` filter, so no number of previews can push it out of
 view. Finding no deployment for that environment is a reason to deploy, not a quiet `SKIP`. The
 selection is a pure function in `scripts/release-train-deployment.mjs`, tested beside
 `scripts/release-train-checks.mjs`: another project's deployment is ignored, a missing one departs,
 a failed one redeploys.
+
+Vercel uses two names for that environment: `Production – design-system-storybook`, and plain
+`Production`, apparently whenever this is the only project connected to the repository. When it went
+back to the plain name in December, the train read a September record as the latest and called every
+build outdated. Both names are read now, and a plain `Production` counts only when it is served from
+the storybook project's own address.
+
+### Deploying on command
+
+- **The live site**: run the Release Train workflow by hand (Actions, Release Train, Run workflow).
+  `force` redeploys a commit that is already on `production`.
+- **A trial copy**: push a branch to `slot/1`, `slot/2` or `slot/3`, served at `p1`, `p2` and `p3`.
+
+A `[deploy]` tag in a commit message is not a third way. It passes `ignoreCommand`, but on an
+ordinary branch `deploymentEnabled` has already refused to create the deployment.
 
 ### Reading a train
 
@@ -281,7 +310,7 @@ the repository, for two independent reasons:
 
 1. **Feature branches do not deploy at all, and that is two gates, not one.**
    `git.deploymentEnabled` in `vercel.json` refuses to *create* a deployment for any
-   branch outside `main`, `production`, `preview` and `slot/N`; `ignoreCommand` is the same list
+   branch outside `production`, `preview` and `slot/N`; `ignoreCommand` is the same list
    again, as a skip for anything that reaches the build step anyway. Only the first
    one saves the quota: a skipped deployment is still created, still shows as
    canceled, and still spends one of the 100 deployments per day. Before the creation
@@ -310,18 +339,20 @@ consumer would write:
 "foundations-button": {
   "name": "Button",
   "import": "import { Button } from \"@rtkelly-labs/design-system\";",
-  "reactDocgenTypescript": { "props": { "variant": …, "size": …, "bracketed": …, "href": … } }
+  "docgen": { "$ref": "../services/core/docgen/foundations-button.json#/components/foundations-button" }
 }
 ```
 
+The props are in the file `docgen` points at, under `reactComponentMeta.props` (Storybook 11 moved
+them out of the manifest itself).
+
 It was **not being produced**. Storybook 10.4 renamed the flag and defaults it to `true`; this
-repo is on 10.5.5 and a real build emitted no `manifests/` directory at all. So the flag is
+repo was on 10.5.5 and a real build emitted no `manifests/` directory at all. So the flag is
 declared rather than relied on, and `check:docgen-props` asserts the file exists and that most
 entries carry props — a manifest from an extractor that emits nothing would describe the
 catalogue as propless and look authoritative doing it.
 
-It resolves more than the docs pages do: `Button`'s union yields five props here and two on
-its own page, so this is the surface worth pointing a tool at.
+The docs pages read the same files, so the two agree.
 
 `@storybook/addon-mcp` would expose it over MCP. Not added — that is a decision about
 exposing an endpoint, not a build setting, and belongs with whoever wants the integration.
@@ -371,6 +402,15 @@ the URL differs per environment, and an unreachable ref renders as a permanently
 erroring sidebar entry. Unset — the default for `pnpm storybook` locally — composes
 nothing.
 
+The whole-page samples (`apps/samples`) are composed too, as **`Samples`**, and served from the same deployment under
+`/samples/`. `scripts/assemble-deploy.mjs` packs the package, builds their Storybook against it, and sets
+`STORYBOOK_REF_SAMPLES_URL=/samples` for the main build. If they do not build it warns, leaves them out and deploys the
+rest. This adds about half a minute to a deployment. To see both locally, run `pnpm build:deploy` and
+`pnpm serve:deploy`.
+
+Storybook sends its toolbar's globals to its own stories only, so `.storybook/manager.ts` passes the level on to the
+samples.
+
 Composition is resolved **in the browser**, which has two consequences worth knowing
 before debugging it:
 
@@ -390,10 +430,10 @@ The blog's Storybook is deployed by a second Vercel project reading
 `blog-storybook`. That project needs **"Include source files outside of the Root
 Directory in the Build Step"** ticked by hand — the Vercel provider does not expose it.
 
-Both repos are on Storybook 10 — this one on 10.5, the blog on 10.4 — so host and
+This repo is on Storybook 11 and the blog on 10.4, so host and
 ref agree on the `index.json` v5 format the manager reads. That was not true when
 this was written: #23 aligned them precisely so composition would not depend on
-cross-major tolerance. Keep them on the same major; see
+cross-major tolerance. Keep them on the same major — the blog has still to move to 11; see
 [`docs/evaluation.md`](./evaluation.md).
 
 

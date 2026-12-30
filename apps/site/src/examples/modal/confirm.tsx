@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Badge, Button, Modal, useToast } from '@rtkelly-labs/design-system';
 
 export default function ConfirmDeploy() {
-  const [isOpen, setOpen] = useState(false);
+  const [open, setOpen] = useState(false);
   const toast = useToast();
 
   const promote = () => {
@@ -14,32 +14,32 @@ export default function ConfirmDeploy() {
 
   return (
     <>
-      <Button variant="primary" bracketed onClick={() => setOpen(true)}>
-        PROMOTE TO PRODUCTION
+      <Button variant="primary" onClick={() => setOpen(true)}>
+        Promote to production
       </Button>
       <Modal
-        isOpen={isOpen}
-        onClose={() => setOpen(false)}
+        open={open}
+        onOpenChange={setOpen}
         title="Promote billing-api"
         footer={
           <div className="flex flex-wrap justify-end gap-3">
             <Button size="sm" onClick={() => setOpen(false)}>
-              CANCEL
+              Cancel
             </Button>
-            <Button size="sm" variant="primary" bracketed onClick={promote}>
-              PROMOTE
+            <Button size="sm" variant="primary" onClick={promote}>
+              Promote
             </Button>
           </div>
         }
       >
         <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 font-mono text-sm">
-          <dt className="text-content-muted">COMMIT</dt>
+          <dt className="text-content-muted">Commit</dt>
           <dd className="m-0">3f9c2e1 · fix: retry invoices on 409</dd>
-          <dt className="text-content-muted">REGION</dt>
+          <dt className="text-content-muted">Region</dt>
           <dd className="m-0">lhr1</dd>
-          <dt className="text-content-muted">CHECKS</dt>
+          <dt className="text-content-muted">Checks</dt>
           <dd className="m-0">
-            <Badge accent="success">14 / 14 PASSED</Badge>
+            <Badge accent="success">14 / 14 passed</Badge>
           </dd>
         </dl>
       </Modal>

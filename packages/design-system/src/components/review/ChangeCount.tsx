@@ -30,7 +30,7 @@ export const ChangeCount = React.forwardRef<HTMLSpanElement, ChangeCountProps>(f
   const say = (count: number, verb: string) => (noun ? `${count} ${count === 1 ? noun[0] : noun[1]} ${verb}` : `${count} ${verb}`);
   const spoken = [say(added, 'added'), say(removed, 'removed'), ...(moved != null ? [say(moved, 'moved')] : [])].join(', ');
   return (
-    <span ref={ref} data-slot="change-count" {...rest} className={cn('inline-flex gap-2 whitespace-nowrap font-mono text-sm tabular-nums', className)}>
+    <span ref={ref} data-slot="change-count" {...rest} className={cn('inline-flex gap-2 whitespace-nowrap font-sans text-sm tabular-nums', className)}>
       <span aria-hidden="true" className="text-delta-added">+{added}</span>
       <span aria-hidden="true" className="text-delta-removed">−{removed}</span>
       {moved != null ? <span aria-hidden="true" className="text-delta-moved">→{moved}</span> : null}

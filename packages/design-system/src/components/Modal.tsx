@@ -1,8 +1,9 @@
 'use client';
 
 import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefObject } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
+import { CloseIcon } from '../icons';
 import { cn } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
 import { dialogSurface } from './dialogSurface';
@@ -12,8 +13,13 @@ import { ButtonGroup } from './ButtonGroup';
 
 export interface ModalProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children' | 'className'> {
-  isOpen: boolean;
-  onClose: () => void;
+  /** Whether the dialog is open. Controlled: the caller owns the state. */
+  open: boolean;
+  /**
+   * Called with `false` on every dismissal: Escape, the backdrop, the close
+   * control, and the default footer button. A state setter fits as it is.
+   */
+  onOpenChange: (open: boolean) => void;
   title: string;
   children: ReactNode;
   footer?: ReactNode;
@@ -22,6 +28,11 @@ export interface ModalProps
    * a dialog holding unsaved input, where a stray click should not discard it.
    */
   closeOnBackdropClick?: boolean;
+  /**
+   * What takes focus when it opens, for a dialog whose one job is typing. Left
+   * out, focus goes to the dialog itself, so its title is what is announced.
+   */
+  initialFocus?: RefObject<HTMLElement | null>;
   className?: string;
 }
 
@@ -56,10 +67,10 @@ export interface ModalProps
  *
  * ## What is deliberately kept
  *
- * `ModalProps` is unchanged, so no consumer moves. `isOpen`/`onClose` stay the
- * API rather than becoming Base UI's `open`/`onOpenChange`: this is a
- * controlled dialog in both consumers, and a compound `Dialog.Root`/`Trigger`
- * composition would be a breaking change bought for nothing they need.
+ * One component with a title, a body and a footer, not a compound
+ * `Dialog.Root`/`Trigger` composition: the parts are always the same, so a
+ * caller has nothing to compose. `open`/`onOpenChange` are Base UI's names,
+ * and the ones every other surface here that opens takes.
  *
  * Focus goes to the **popup**, not to the first tabbable element inside it.
  * Base UI's default would land on the close button, which a screen reader
@@ -69,12 +80,13 @@ export interface ModalProps
  */
 export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
   {
-    isOpen,
-    onClose,
+    open,
+    onOpenChange,
     title,
     children,
     footer,
     closeOnBackdropClick = true,
+    initialFocus,
     className,
     ...props
   },
@@ -86,10 +98,8 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
   const portalTheme = usePortalThemeAttribute();
   return (
     <Dialog.Root
-      open={isOpen}
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
+      open={open}
+      onOpenChange={(next) => onOpenChange(next)}
       // Base UI's own name for "a click outside does not dismiss this". The
       // prop is inverted because the published API asks the question the other
       // way round, and the published API is the one that stays.
@@ -108,8 +118,9 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
             // early enough that the popup is sometimes still `null`, and it
             // then silently falls back to the first tabbable element. Reading
             // `.current` at focus time is the same intent without the race.
-            initialFocus={() => popup.current}
+            initialFocus={() => initialFocus?.current ?? popup.current}
             data-slot="modal"
+            data-framed=""
             // `class`, not an appended string: a caller's `max-w-3xl` would
             // otherwise emit alongside `max-w-lg` and leave CSS source order to
             // pick one. A dialog is sized by its caller often enough that this
@@ -126,14 +137,14 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
               <Dialog.Title
                 data-slot="modal-title"
                 className={slots.title()}
-                render={<h3>[ {title} ]</h3>}
+                render={<h3>{title}</h3>}
               />
               <Dialog.Close
                 data-slot="modal-close"
                 className={slots.close()}
                 aria-label="Close dialog"
               >
-                &times;
+                <CloseIcon size="md" />
               </Dialog.Close>
             </div>
 
@@ -142,10 +153,10 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
             </div>
 
             {/* A ButtonGroup, so D3's hue rule applies to a caller's footer too. */}
-            <ButtonGroup data-slot="modal-footer" className={slots.footer()}>
+            <ButtonGroup data-slot="modal-footer" controlSize="sm" className={slots.footer()}>
               {footer || (
-                <Button onClick={onClose} bracketed size="sm">
-                  CLOSE
+                <Button onClick={() => onOpenChange(false)}>
+                  Close
                 </Button>
               )}
             </ButtonGroup>

@@ -3,6 +3,7 @@
 import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
+import { CloseIcon } from '../icons';
 import { cn } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
 import { dialogSurface } from './dialogSurface';
@@ -27,12 +28,13 @@ export type DrawerPlacement = 'left' | 'right';
 export interface DrawerProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children' | 'className'> {
   /** Whether the drawer is open. Controlled, as `Modal` is. */
-  isOpen: boolean;
+  open: boolean;
   /**
-   * Called on every dismissal — Escape, the backdrop, the close control, and
-   * the default footer button. The caller owns the state; this only reports.
+   * Called with `false` on every dismissal: Escape, the backdrop, the close
+   * control, and the default footer button. The caller owns the state; this
+   * only reports, so a state setter fits as it is.
    */
-  onClose: () => void;
+  onOpenChange: (open: boolean) => void;
   /**
    * The drawer's accessible name, rendered in the header. Required for the
    * same reason `Modal`'s is: an off-canvas surface a screen reader announces
@@ -114,16 +116,16 @@ export interface DrawerProps
  * ```tsx
  * const [open, setOpen] = useState(false);
  *
- * <Button onClick={() => setOpen(true)}>MENU</Button>
- * <Drawer isOpen={open} onClose={() => setOpen(false)} placement="left" title="Navigation">
+ * <Button onClick={() => setOpen(true)}>Menu</Button>
+ * <Drawer open={open} onOpenChange={setOpen} placement="left" title="Navigation">
  *   <nav>…</nav>
  * </Drawer>
  * ```
  */
 export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
   {
-    isOpen,
-    onClose,
+    open,
+    onOpenChange,
     title,
     children,
     placement = 'right',
@@ -140,10 +142,8 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
   const portalTheme = usePortalThemeAttribute();
   return (
     <Dialog.Root
-      open={isOpen}
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
+      open={open}
+      onOpenChange={(next) => onOpenChange(next)}
       // Base UI's own name for "a click outside does not dismiss this",
       // inverted because the published API asks the question the other way
       // round — the same inversion `Modal` makes, and for the same reason: the
@@ -161,6 +161,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
             // `.current` at focus time is the same intent without the race.
             initialFocus={() => popup.current}
             data-slot="drawer"
+            data-framed=""
             // The placement is on the element as well as in the classes.
             // Classes are a rendering detail that a caller's `className` may
             // legitimately override; this is what the drawer *is*, and it is
@@ -181,14 +182,14 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
               <Dialog.Title
                 data-slot="drawer-title"
                 className={slots.title()}
-                render={<h3>[ {title} ]</h3>}
+                render={<h3>{title}</h3>}
               />
               <Dialog.Close
                 data-slot="drawer-close"
                 className={slots.close()}
                 aria-label="Close drawer"
               >
-                &times;
+                <CloseIcon size="md" />
               </Dialog.Close>
             </div>
 
@@ -196,10 +197,10 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
               {children}
             </div>
 
-            <div data-slot="drawer-footer" className={slots.footer()}>
+            <div data-slot="drawer-footer" data-control-size="sm" className={slots.footer()}>
               {footer || (
-                <Button onClick={onClose} bracketed size="sm">
-                  CLOSE
+                <Button onClick={() => onOpenChange(false)}>
+                  Close
                 </Button>
               )}
             </div>

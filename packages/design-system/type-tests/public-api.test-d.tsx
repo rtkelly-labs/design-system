@@ -48,7 +48,7 @@ const hosts: Host[] = [{ name: 'web-1', region: 'eu', p99: 120 }];
 describe('variant props are closed unions', () => {
   it('names Button looks by job, and rejects anything else', () => {
     expectTypeOf<ButtonVariant>().toEqualTypeOf<
-      'quiet' | 'primary' | 'secondary' | 'tertiary' | 'inverse' | 'danger' | 'default'
+      'quiet' | 'primary' | 'secondary' | 'tertiary' | 'inverse' | 'danger' | 'default' | 'bare'
     >();
     // @ts-expect-error — not a variant; a closed union is what makes a typo a compile error.
     assertType(<Button variant="ghost">Go</Button>);
@@ -137,7 +137,7 @@ describe('event handlers carry values, not DOM events', () => {
       'info' | 'success' | 'warning' | 'danger' | undefined
     >();
     expectTypeOf(toast.show).returns.toBeString();
-    expectTypeOf<ThemeLevel>().toEqualTypeOf<'midnight' | 'sketch'>();
+    expectTypeOf<ThemeLevel>().toEqualTypeOf<'slate' | 'sketch'>();
     // @ts-expect-error — `dark` is a polarity, not a level.
     useTheme().setLevel('dark');
     const stored: unknown = 'sketch';

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Input, TextArea } from './Input';
 import { Select } from './Select';
@@ -25,20 +25,41 @@ describe('Input', () => {
   it('shows helper text when there is no error', () => {
     render(<Input label="Key" helperText="32 characters" />);
 
-    expect(screen.getByText('> 32 characters')).toBeDefined();
+    expect(screen.getByText('32 characters')).toBeDefined();
   });
 
   it('replaces helper text with the error', () => {
     render(<Input label="Key" helperText="32 characters" error="Too short" />);
 
-    expect(screen.getByText('> Too short')).toBeDefined();
-    expect(screen.queryByText('> 32 characters')).toBeNull();
+    expect(screen.getByText('Too short')).toBeDefined();
+    expect(screen.queryByText('32 characters')).toBeNull();
+  });
+
+  it('draws one red outline when a field in error is focused, not a blue ring round a red border', () => {
+    render(<><Input label="Key" error="Too short" /><Input label="Name" /></>);
+    const classes = (name: string) => screen.getByLabelText(name).className.split(/\s+/);
+    expect(classes('Key')).toContain('[--ds-focus-color:var(--ds-intent-danger)]');
+    expect(classes('Key')).toContain('[--ds-focus-offset:0px]');
+    expect(classes('Name').join(' ')).not.toContain('--ds-focus');
   });
 
   it('marks the border with the danger intent while in error', () => {
     const { container } = render(<Input label="Key" error="Too short" />);
 
     expect(container.querySelector('input')?.className).toContain('border-intent-danger');
+  });
+
+  // One recipe draws all four, so the accent's focus border has to be gone from each.
+  it.each([
+    ['Input', <Input key="i" label="Key" error="Too short" />],
+    ['TextArea', <TextArea key="t" label="Key" error="Too short" />],
+    ['Select', <Select key="s" label="Key" error="Too short" options={[]} />],
+    ['native Select', <Select key="n" native label="Key" error="Too short" options={[]} />],
+  ])('%s keeps the danger border while focused', (_, field) => {
+    const { container } = render(field);
+    const classes = container.querySelector('[data-slot="field-control"], [data-slot="select-trigger"]')?.className.split(' ');
+
+    expect(classes?.filter((name) => name.startsWith('focus:border'))).toEqual(['focus:border-intent-danger']);
   });
 
   it('forwards arbitrary input attributes', () => {
@@ -48,14 +69,6 @@ describe('Input', () => {
     expect(field.type).toBe('password');
     expect(field.required).toBe(true);
     expect(field.maxLength).toBe(8);
-  });
-
-  it('appends a caller className without dropping its own', () => {
-    const { container } = render(<Input label="Key" className="mt-4" />);
-    const className = container.querySelector('input')?.className ?? '';
-
-    expect(className).toContain('mt-4');
-    expect(className).toContain('border-2');
   });
 
   // The accent is a runtime value, so it cannot be a utility class: Tailwind's
@@ -70,24 +83,6 @@ describe('Input', () => {
 
     expect(container.querySelector('input')?.style.getPropertyValue('--field-accent')).toBe(
       'var(--ds-intent-danger)',
-    );
-  });
-
-  // The deprecation promise: renaming a legacy accent at a call site must not
-  // change what renders.
-  it('renders a legacy accent identically to its semantic name', () => {
-    const legacy = render(<Input label="Key" accent="primary" />);
-    const semantic = render(<Input label="Key" accent="primary" />);
-
-    const legacyInput = legacy.container.querySelector('input');
-    const semanticInput = semantic.container.querySelector('input');
-
-    expect(legacyInput?.className).toBe(semanticInput?.className);
-    expect(legacyInput?.style.getPropertyValue('--field-accent')).toBe(
-      semanticInput?.style.getPropertyValue('--field-accent'),
-    );
-    expect(legacyInput?.style.getPropertyValue('--field-accent')).toBe(
-      'var(--ds-accent-primary)',
     );
   });
 });
@@ -130,7 +125,7 @@ describe('TextArea', () => {
   it('shows the error', () => {
     render(<TextArea label="Notes" error="Required" />);
 
-    expect(screen.getByText('> Required')).toBeDefined();
+    expect(screen.getByText('Required')).toBeDefined();
   });
 
   // Regression: the element `render` returned set its own `id` after Base
@@ -147,6 +142,45 @@ describe('TextArea', () => {
     rerender(<TextArea label="Notes" id="notes" />);
     expect(container.querySelector('textarea')?.id).toBe('notes');
     expect(label().htmlFor).toBe('notes');
+  });
+
+  it('keeps the field informed when the caller listens too', () => {
+    const heard: string[] = [];
+    render(
+      <TextArea
+        label="Notes"
+        onFocus={() => heard.push('focus')}
+        onChange={(event) => heard.push(event.target.value)}
+        onBlur={() => heard.push('blur')}
+      />,
+    );
+    const field = screen.getByLabelText('Notes');
+    fireEvent.focus(field);
+    fireEvent.change(field, { target: { value: 'hello' } });
+    fireEvent.blur(field);
+
+    expect(heard).toEqual(['focus', 'hello', 'blur']);
+    for (const state of ['data-dirty', 'data-filled', 'data-touched']) expect(field.hasAttribute(state), state).toBe(true);
+    expect(field.hasAttribute('data-focused')).toBe(false);
+  });
+
+  it('is no longer dirty when a controlled value goes back', () => {
+    const ui = (value: string) => <TextArea label="Notes" value={value} onChange={() => {}} />;
+    const { rerender } = render(ui('saved'));
+    const field = screen.getByLabelText('Notes');
+    rerender(ui('edited'));
+    expect(field.hasAttribute('data-dirty')).toBe(true);
+    rerender(ui('saved'));
+    expect(field.hasAttribute('data-dirty')).toBe(false);
+    expect(field).toHaveProperty('value', 'saved');
+  });
+
+  it('starts from a default value', () => {
+    render(<TextArea label="Notes" defaultValue="draft" />);
+    const field = screen.getByLabelText('Notes');
+    expect(field).toHaveProperty('value', 'draft');
+    expect(field.hasAttribute('data-filled')).toBe(true);
+    expect(field.hasAttribute('data-dirty')).toBe(false);
   });
 
   it('forwards textarea attributes', () => {

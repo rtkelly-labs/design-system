@@ -1,4 +1,3 @@
-import { createRef } from 'react';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Progress } from './Progress';
@@ -20,6 +19,13 @@ describe('Progress', () => {
     expect(bar.getAttribute('aria-valuemax')).toBe('100');
   });
 
+  // jsdom cannot emulate forced colours; `tests/visual.spec.ts` measures the drawing.
+  it('fills with a system colour in forced colours, which drop `bg-current`', () => {
+    const { container } = render(<Progress value={40} label="Uploading evidence" />);
+
+    expect(container.querySelector('[data-slot="progress-indicator"]')?.className).toContain('forced-colors:bg-[Highlight]');
+  });
+
   it('scales a value against a non-percentage max', () => {
     render(<Progress value={3} max={4} label="Steps" />);
 
@@ -39,15 +45,14 @@ describe('Progress', () => {
     expect(bar.getAttribute('aria-valuetext')).toBe('indeterminate progress');
   });
 
-  it('sweeps the indicator while indeterminate, and pulses it in place under reduced motion', () => {
+  it('marches the indicator in steps while indeterminate, slower and never stopped under reduced motion', () => {
     const { container } = render(<Progress label="Rebuilding tokens" />);
     const indicator = container.querySelector('[data-slot="progress-indicator"]');
 
-    expect(indicator?.className).toContain('data-[indeterminate]:animate-ds-track');
-    expect(indicator?.className).toContain('motion-reduce:data-[indeterminate]:animate-ds-pulse');
-    // A third of a track standing still reads as "33% done"; the reduced-motion
-    // bar fills the track instead.
-    expect(indicator?.className).toContain('motion-reduce:data-[indeterminate]:w-full');
+    expect(indicator?.className).toContain('data-[indeterminate]:animate-ds-march');
+    expect(indicator?.className).toContain('motion-reduce:data-[indeterminate]:animate-ds-march-slow');
+    // Neither eased loop from before DESIGN.md §8 is worn any more.
+    expect(indicator?.className).not.toMatch(/animate-ds-(track|pulse)/);
   });
 
   it('marks the indeterminate state on the parts, which is what the styling keys off', () => {
@@ -86,19 +91,5 @@ describe('Progress', () => {
     expect(container.querySelector('[data-slot="progress-indicator"]')?.className).toContain(
       expected,
     );
-  });
-
-  it('forwards its ref and spreads unrecognised props onto the root', () => {
-    const ref = createRef<HTMLDivElement>();
-    render(<Progress ref={ref} value={1} label="Uploading" data-testid="bar" />);
-
-    expect(ref.current?.getAttribute('role')).toBe('progressbar');
-    expect(screen.getByTestId('bar')).toBeDefined();
-  });
-
-  it('merges a caller className onto the root', () => {
-    render(<Progress value={1} label="Uploading" className="max-w-xs" data-testid="bar" />);
-
-    expect(screen.getByTestId('bar').className).toContain('max-w-xs');
   });
 });

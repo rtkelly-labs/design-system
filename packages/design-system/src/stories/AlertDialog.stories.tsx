@@ -20,10 +20,10 @@ type Story = StoryObj<typeof AlertDialog>;
  */
 export const Destructive: Story = {
   args: {
-    isOpen: true,
+    open: true,
     title: 'Delete domain',
-    confirmLabel: 'DELETE',
-    onClose: () => {},
+    confirmLabel: 'Delete',
+    onOpenChange: () => {},
     onConfirm: () => {},
     children: 'Removing this domain unhosts the site immediately. There is no undo.',
   },
@@ -32,11 +32,11 @@ export const Destructive: Story = {
 /** The labels are the answer, so they are worth writing per question. */
 export const CustomLabels: Story = {
   args: {
-    isOpen: true,
+    open: true,
     title: 'Discard draft',
-    confirmLabel: 'DISCARD',
-    cancelLabel: 'KEEP EDITING',
-    onClose: () => {},
+    confirmLabel: 'Discard',
+    cancelLabel: 'Keep editing',
+    onOpenChange: () => {},
     onConfirm: () => {},
     children: 'This draft has unsaved changes. Discarding returns to the last saved version.',
   },
@@ -59,17 +59,17 @@ export const OverAModal: Story = {
 function StackedExample() {
   const [confirming, setConfirming] = useState(false);
   return (
-    <Modal isOpen onClose={() => {}} title="Domain settings">
+    <Modal open onOpenChange={() => {}} title="Domain settings">
       <p style={{ marginBottom: '1rem' }}>ryankelly.dev is serving the production build.</p>
-      <Button bracketed variant="danger" onClick={() => setConfirming(true)}>
-        DELETE DOMAIN
+      <Button variant="danger" onClick={() => setConfirming(true)}>
+        Delete domain
       </Button>
       <AlertDialog
-        isOpen={confirming}
-        onClose={() => setConfirming(false)}
+        open={confirming}
+        onOpenChange={setConfirming}
         onConfirm={() => setConfirming(false)}
         title="Delete domain"
-        confirmLabel="DELETE"
+        confirmLabel="Delete"
       >
         Removing this domain unhosts the site immediately. There is no undo.
       </AlertDialog>
