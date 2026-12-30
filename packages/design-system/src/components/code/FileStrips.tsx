@@ -1,0 +1,125 @@
+import { forwardRef, useId, type HTMLAttributes } from 'react';
+import { CodePath } from '../../lib/CodeLines';
+import { recipe } from '../../lib/recipe';
+
+const fileStrips = recipe({
+  slots: {
+    root: '@container min-w-0 type-data text-content-primary',
+    caption: 'm-0 pb-2 type-note text-content-secondary',
+    list: 'm-0 flex list-none flex-col gap-2 p-0 @lg:gap-1',
+    row: 'm-0 flex min-w-0 flex-col gap-1 p-0 @lg:flex-row @lg:items-center @lg:gap-3',
+    name: 'min-w-0 wrap-anywhere @lg:w-2/5 @lg:shrink-0 @lg:text-right',
+    link: 'text-content-primary underline decoration-edge-strong underline-offset-4 hover:decoration-accent-primary hover:decoration-2',
+    // The count comes after the bar, in room kept for it beside the longest one.
+    track: 'flex min-w-0 flex-1 items-center gap-2 pr-14',
+    strip: 'block h-4 min-w-1 shrink-0 overflow-hidden border border-edge-default bg-surface-raised',
+    count: 'whitespace-nowrap tabular-nums text-content-secondary',
+    findings: 'font-semibold text-intent-danger',
+  },
+  variants: {
+    findings: { true: { track: 'pr-32' } },
+  },
+});
+
+export type FileStripTone = 'selected' | 'finding';
+
+export interface FileStripMark {
+  /** The line it is on. */
+  line: number;
+  /** The last line it covers. Default: the same line. */
+  to?: number;
+  /** `selected` is what the reader asked for, and the default. `finding` is something wrong. */
+  tone?: FileStripTone;
+}
+
+export interface FileStripsFile {
+  path: string;
+  /** How many lines the file has. */
+  lines: number;
+  marks: readonly FileStripMark[];
+  /** Where to read the file. */
+  href?: string;
+}
+
+export interface FileStripsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+  /** The files, in the order to show them. */
+  files: readonly FileStripsFile[];
+  /** What a mark is, one and several. Default `place` and `places`. */
+  noun?: readonly [one: string, several: string];
+}
+
+const FILL: Record<FileStripTone, string> = { selected: 'fill-accent-primary stroke-accent-primary', finding: 'fill-intent-danger stroke-intent-danger' };
+const count = (n: number, [one, several]: readonly [string, string]) => `${n.toLocaleString('en')} ${n === 1 ? one : several}`;
+
+/**
+ * Files as bars, each as long as its code, marked where something is.
+ *
+ * It answers "where in here?" for many files at once: whether a name is used all through a file or
+ * only at the top, and whether what a check found sits together. The bars share one scale, so a
+ * long file looks long.
+ *
+ * It shows where, and not what. For the lines themselves use `ReferenceList`, and for size against
+ * another measure use a chart. It needs no client script.
+ *
+ * @example
+ * ```tsx
+ * <FileStrips noun={['use', 'uses']} files={[
+ *   { path: 'src/cart.ts', lines: 240, marks: [{ line: 12 }, { line: 80, to: 96 }] },
+ *   { path: 'src/order.ts', lines: 90, marks: [{ line: 4 }] },
+ * ]} />
+ * ```
+ */
+export const FileStrips = forwardRef<HTMLDivElement, FileStripsProps>(function FileStrips(
+  { files, noun = ['place', 'places'], className, ...props },
+  ref,
+) {
+  const id = useId();
+  const styles = fileStrips();
+  const anyFinding = files.some((file) => file.marks.some((mark) => mark.tone === 'finding'));
+  const longest = Math.max(1, ...files.map((file) => file.lines));
+  return (
+    <div ref={ref} data-slot="file-strips" {...props} className={styles.root({ className })}>
+      <p id={id} className={styles.caption()}>
+        {files.length ? `Each bar is as long as its file. The longest is ${count(longest, ['line', 'lines'])}.` : 'No files to show.'}
+      </p>
+      {files.length ? (
+        <ul aria-describedby={id} className={styles.list()}>
+          {files.map((file) => {
+            const findings = file.marks.filter((mark) => mark.tone === 'finding').length;
+            const name = <CodePath path={file.path} />;
+            return (
+              <li key={file.path} data-slot="file-strips-file" data-path={file.path} className={styles.row()}>
+                <span className={styles.name()}>{file.href ? <a href={file.href} className={styles.link()}>{name}</a> : name}</span>
+                <span className={styles.track({ findings: anyFinding })}>
+                  <svg aria-hidden="true" width={`${percent(file.lines, longest)}%`} className={styles.strip()}>
+                    {[...file.marks]
+                      // Painted last, so a finding is never under anything.
+                      .sort((a, b) => Number(a.tone === 'finding') - Number(b.tone === 'finding'))
+                      .map((mark, index) => {
+                        const from = percent(mark.line - 1, file.lines);
+                        const to = percent(Math.max(mark.line, mark.to ?? mark.line), file.lines);
+                        // The outline keeps one line of a long file from being too thin to see. A mark of no width has none.
+                        return <rect key={index} x={`${from}%`} width={`${Math.max(percent(to - from, 100), 0.01)}%`} y={0} height="100%" strokeWidth={1.5} className={FILL[mark.tone ?? 'selected']} />;
+                      })}
+                  </svg>
+                  <span className={styles.count()}>
+                    {file.marks.length}
+                    <span className="sr-only">{` ${file.marks.length === 1 ? noun[0] : noun[1]}`}</span>
+                    {findings ? <>, <span className={styles.findings()}>{count(findings, ['finding', 'findings'])}</span></> : null}
+                    <span className="sr-only">{`, in ${count(file.lines, ['line', 'lines'])}`}</span>
+                  </span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+    </div>
+  );
+});
+
+FileStrips.displayName = 'FileStrips';
+
+function percent(part: number, whole: number) {
+  return Math.round((Math.min(part, whole) / Math.max(whole, 1)) * 10000) / 100;
+}
