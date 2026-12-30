@@ -1039,6 +1039,25 @@ test('Card keeps its size and its text keeps its place at any weight or accent',
   }
 });
 
+test('NoteBlock keeps an address inside its frame', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-content-noteblock--long-address';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const notes = page.locator('[data-slot="note-block"]');
+  await expect(notes).toHaveCount(2);
+  const past = await notes.evaluateAll((all) =>
+    all.map((note) => {
+      const text = document.createRange();
+      text.selectNodeContents(note.lastElementChild!);
+      const edge = note.getBoundingClientRect().right;
+      const column = note.closest('.grid')!.getBoundingClientRect().right;
+      return Math.max(0, Math.round(text.getBoundingClientRect().right - edge), Math.round(edge - column));
+    }),
+  );
+  expect(past).toEqual([0, 0]);
+});
+
 test.describe('Narrow containers', () => {
   for (const entry of NARROW_CASES) {
     test(`${entry.story} — text fits at ${entry.width}px`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
