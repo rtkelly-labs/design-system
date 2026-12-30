@@ -12,7 +12,16 @@
  *   node scripts/check-contrast.mjs --report   print the full matrix, always exit 0
  */
 
-import { auditContrast, auditHueAgreement, auditReaderColors, auditRestraint, auditSelectionDevices, auditTextHierarchy } from '../src/theme/contrast.ts';
+import {
+  auditContrast,
+  auditHueAgreement,
+  auditReaderApca,
+  auditReaderColors,
+  auditRestraint,
+  auditSelectionDevices,
+  auditTextHierarchy,
+  isReadableTextPair,
+} from '../src/theme/contrast.ts';
 import { LEVELS, READER_COLOR_SETS, THEME_LEVELS } from '../src/theme/levels.ts';
 import { readerLadder } from '../src/theme/preferences.ts';
 import { CSS_MEDIUM, MEDIA_DEFINITIONS, isMedium } from '../src/theme/media.ts';
@@ -41,6 +50,8 @@ const readerFailures = [undefined, ...READER_COLOR_SETS].flatMap((colors) =>
 );
 const readerColors = auditReaderColors(LEVELS);
 const readerColorFailures = readerColors.filter((r) => !r.passes);
+const readerApca = auditReaderApca(LEVELS);
+const readerApcaFailures = readerApca.filter((r) => !r.passes);
 
 // The state rule: a selected tab is marked with an accent fill or edge, never
 // with one surface against another. The devices must clear 3:1 on every level;
@@ -58,9 +69,11 @@ const deviceFailures = devices.filter((r) => r.device !== 'surface pair' && !r.p
 const surfacePairs = devices.filter((r) => r.device === 'surface pair');
 const surfacePairPasses = surfacePairs.filter((r) => r.passes);
 
-// APCA alongside the WCAG ratio, reported and never gated: WCAG 2 overrates light
-// text on dark, so a pair can pass here and still be the weakest on the page (#372).
-// Selection devices and the scrim are not text, and carry no Lc.
+// APCA alongside the WCAG ratio, reported and never gated on default Levels:
+// WCAG 2 overrates light text on dark, so a pair can pass here and still be the
+// weakest on the page (#372). Selection devices and the scrim are not text, and
+// carry no Lc. Accessibility Mode ladders gate APCA and text hierarchy via
+// `auditReaderApca` (ADR 0018).
 const lc = (r) => (r.apca == null ? '       ' : `Lc ${r.apca.toFixed(0).padStart(4)}`);
 const fmt = (r) =>
   `${r.ratio.toFixed(2).padStart(5)}:1  ${lc(r)}  (min ${r.minimum})  ${r.pair}  ${r.foreground} on ${r.background}`;
@@ -69,14 +82,20 @@ const hierarchy = auditTextHierarchy(LEVELS);
 // Ceilings and distances: what a Level may not overdo. See RESTRAINT in contrast.ts.
 const restraint = auditRestraint(LEVELS);
 const restraintFailures = restraint.filter((r) => !r.passes);
-const textPairs = results.filter((r) => r.apca != null && r.pair.startsWith('text.'));
-const weakestText = textPairs.reduce((a, b) => (Math.abs(b.apca) < Math.abs(a.apca) ? b : a));
+const readablePairs = results.filter(isReadableTextPair);
+const weakestText = readablePairs.reduce((a, b) => (Math.abs(b.apca) < Math.abs(a.apca) ? b : a));
 
 if (report) {
   for (const level of THEME_LEVELS) {
     const forLevel = results.filter((r) => r.level === level);
     const worst = Math.min(...forLevel.map((r) => r.ratio));
-    console.log(`\n${level}  —  ${forLevel.length} pairs, worst ${worst.toFixed(2)}:1`);
+    const weakestReadable = forLevel
+      .filter(isReadableTextPair)
+      .reduce((a, b) => (Math.abs(b.apca) < Math.abs(a.apca) ? b : a));
+    console.log(
+      `\n${level}  —  ${forLevel.length} pairs, worst ${worst.toFixed(2)}:1, ` +
+        `weakest readable Lc ${weakestReadable.apca.toFixed(0)} (${weakestReadable.pair})`,
+    );
     for (const r of [...forLevel].sort((a, b) => a.ratio - b.ratio)) {
       console.log(`  ${r.passes ? ' ' : '!'} ${fmt(r)}`);
     }
@@ -92,7 +111,7 @@ if (report) {
     const shown = r.expected === null ? r.detail : `${r.value} vs ${r.expected}`;
     console.log(`  ${r.passes ? ' ' : '!'} ${r.level.padEnd(9)} ${r.role.padEnd(18)} -> ${String(r.declared).padEnd(8)} ${shown}`);
   }
-  console.log('\ntext hierarchy — APCA Lc of each tone, and the step from secondary down to muted (reported)');
+  console.log('\ntext hierarchy — APCA Lc of each tone, and the step from secondary down to muted (reported, not gated on default levels)');
   for (const s of hierarchy) {
     const { primary, secondary, muted } = s.lc;
     console.log(
@@ -104,6 +123,28 @@ if (report) {
   for (const r of restraint) console.log(`  ${r.passes ? ' ' : '!'} ${r.level.padEnd(9)} ${r.rule.padEnd(17)} ${r.detail}`);
   console.log('\nreader colour sets — the closest pair, as that reader sees it');
   for (const r of readerColors) console.log(`  ${r.passes ? ' ' : '!'} ${r.level.padEnd(9)} ${`${r.set} ${r.what}`.padEnd(19)} ${r.detail}`);
+  console.log('\naccessibility mode — APCA |Lc| floors and text-hierarchy monotonicity (gated, ADR 0018)');
+  const settings = [...new Set(readerApca.map((r) => r.setting))];
+  for (const setting of settings) {
+    for (const level of THEME_LEVELS) {
+      const checks = readerApca.filter((r) => r.setting === setting && r.level === level);
+      const hierarchyChecks = checks.filter((r) => r.kind === 'hierarchy');
+      const apcaChecks = checks.filter((r) => r.kind === 'apca');
+      const hierarchyOk = hierarchyChecks.every((r) => r.passes);
+      const weakest = apcaChecks.reduce((a, b) => {
+        const marginA = Math.abs(a.apca) - a.minimum;
+        const marginB = Math.abs(b.apca) - b.minimum;
+        if (marginB !== marginA) return marginB < marginA ? b : a;
+        return Math.abs(b.apca) < Math.abs(a.apca) ? b : a;
+      });
+      const allPass = checks.every((r) => r.passes);
+      console.log(
+        `  ${allPass ? ' ' : '!'} ${level.padEnd(9)} ${setting.padEnd(28)} ` +
+          `hierarchy ${hierarchyOk ? 'ok  ' : 'FAIL'}  ` +
+          `weakest Lc ${weakest.apca.toFixed(0).padStart(4)} (min ${weakest.minimum})  ${weakest.pair}`,
+      );
+    }
+  }
   console.log('\nsurface pairs — NOT a selection device (shown so nobody has to rediscover why)');
   for (const r of surfacePairs) {
     console.log(`  ${r.passes ? '!' : ' '} ${r.level.padEnd(9)} ${fmt(r)}`);
@@ -118,10 +159,11 @@ if (restraintFailures.length > 0) {
   process.exit(1);
 }
 
-if (readerFailures.length > 0 || readerColorFailures.length > 0) {
+if (readerFailures.length > 0 || readerColorFailures.length > 0 || readerApcaFailures.length > 0) {
   console.error('Reader settings check failed:\n');
   for (const r of readerFailures) console.error(`  ${r.level.padEnd(9)} ${r.setting}: ${fmt(r)}`);
   for (const r of readerColorFailures) console.error(`  ${r.level.padEnd(9)} ${r.set} ${r.what}: ${r.detail}`);
+  for (const r of readerApcaFailures) console.error(`  ${r.level.padEnd(9)} ${r.setting}: ${r.pair} — ${r.detail}`);
   console.error('\nEach set is READER_COLORS in src/theme/levels.ts; contrast is applyHighContrast in src/theme/preferences.ts.');
   process.exit(1);
 }
@@ -184,9 +226,10 @@ if (failures.length > 0) {
 console.log(
   `Contrast OK (${medium}) — ${results.length} pairs across ${THEME_LEVELS.length} levels, all at or above minimum; ` +
     `${devices.length - surfacePairs.length} selection devices clear ${devices[0].minimum}:1; ` +
-    `${agreement.length} Roles agree with their declared Hue.`,
+    `${agreement.length} Roles agree with their declared Hue; ` +
+    `Accessibility Mode clears WCAG, CVD separation, hierarchy monotonicity, and APCA |Lc| floors.`,
 );
 console.log(
-  `APCA (reported, not gated) — weakest text pair Lc ${weakestText.apca.toFixed(0)}: ` +
+  `APCA (reported, not gated on default levels) — weakest readable pair Lc ${weakestText.apca.toFixed(0)}: ` +
     `${weakestText.level} ${weakestText.pair}. \`--report\` for the full matrix and the text hierarchy.`,
 );
