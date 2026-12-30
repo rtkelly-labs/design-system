@@ -13,52 +13,33 @@
  * — so it emitted the component *with no props rather than failing*, and the
  * most-copied component in the package documented nothing.
  *
- * `.storybook/main.ts` now uses `react-docgen-typescript`. This is the gate that
- * keeps it working, since the extractor degrades silently in exactly the same
- * way if it is ever swapped back.
+ * Storybook 11 reads the props from the types itself and writes them to
+ * `storybook-static/services/core/docgen/`, one file per docs page. This is the
+ * gate that keeps that working, since an extractor degrades silently.
  *
  * ## Scope: components with a docs page
  *
- * Read from `storybook-static/index.json`, the same file `check:visual-coverage`
- * reads, so the two agree about what a component is. A specimen that renders
- * inside one page and takes no props is not a documentation failure, so
- * `EXCLUDED` carries those with a reason — the same contract
- * `check:visual-coverage` uses.
+ * Storybook writes a docgen file for every docs page, so the files are the scope:
+ * each page's component and its subcomponents. A component that takes no props is
+ * not a documentation failure, so `EXCLUDED` carries those with a reason — the
+ * same contract `check:visual-coverage` uses.
  *
  *   node scripts/check-docgen-props.mjs           verify
  *   node scripts/check-docgen-props.mjs --list    print the census
  */
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ASSETS = path.join(ROOT, 'storybook-static/assets');
-const INDEX = path.join(ROOT, 'storybook-static/index.json');
+const DOCGEN = path.join(ROOT, 'storybook-static/services/core/docgen');
 
-/**
- * Things with a docgen record that are not a documented component API. Each
- * needs a reason; an entry that stops being true shows up as an unused
- * exclusion.
- */
+/** Documented components that take no props. Each needs a reason. */
 const EXCLUDED = {
-  isExternalHref: 'A helper function, not a component.',
-  useOptionalTheme: 'A hook. Its contract is its JSDoc and the API baseline.',
-  NERD_GLYPHS: 'A glyph lookup table, not a component.',
   DesignSandbox: 'Takes no props — it reads the theme context and renders a fixed surface.',
   LoremIpsumPost: 'A fixture used by story files; takes no props by design.',
-  TLDR: 'Renders its children under a fixed heading; children is its whole API.',
 };
-
-/** Specimen components inside the manifesto and tour pages, which take no props. */
-const PAGE_SPECIMENS = [
-  'AnsiTarget', 'ContrastGate', 'EmphasisSpecimen', 'FormSpecimen', 'GraphicTarget', 'HueLadder', 'LevelDiptych',
-  'MediumTable', 'MotionSpecimen', 'RoleLookup', 'StateSpecimen', 'StepSpecimen', 'SurfaceRamp', 'TourPage', 'TypeSpecimen',
-];
-for (const name of PAGE_SPECIMENS) {
-  EXCLUDED[name] ??= 'A specimen on the manifesto or tour page: takes no props.';
-}
 
 /**
  * A prop each named component declares itself. A count cannot tell whose props
@@ -70,44 +51,39 @@ const OWN_PROP = {
 };
 
 const propNames = new Map();
+/**
+ * `Component.prop` for each documented prop a dependency declares, not this repo.
+ * A few arrive honestly, through a union or a re-exported component. Hundreds
+ * mean the extractor has stopped leaving out inherited HTML attributes.
+ */
+const inherited = [];
+const INHERITED_CEILING = 40;
 
+/** Props per component, and per subcomponent, over every docs page's docgen file. */
 function docgenProps() {
   const counts = new Map();
-  for (const file of readdirSync(ASSETS)) {
-    if (!file.endsWith('.js')) continue;
-    const source = readFileSync(path.join(ASSETS, file), 'utf8');
-    for (const match of source.matchAll(/displayName:[`"']([A-Za-z0-9_]+)[`"']/g)) {
-      const after = source.slice(match.index, match.index + 20000);
-      const at = after.indexOf('props:');
-      const names =
-        at < 0
-          ? new Set()
-          : new Set(
-              [...after.slice(at, at + 20000).matchAll(/(\w+):\{defaultValue/g)].map((m) => m[1]),
-            );
-      counts.set(match[1], Math.max(counts.get(match[1]) ?? 0, names.size));
-      const all = propNames.get(match[1]) ?? new Set();
-      for (const n of names) all.add(n);
-      propNames.set(match[1], all);
+  for (const file of readdirSync(DOCGEN)) {
+    const { components } = JSON.parse(readFileSync(path.join(DOCGEN, file), 'utf8'));
+    for (const page of Object.values(components)) {
+      for (const { reactComponentMeta: meta } of [page, ...Object.values(page.subcomponents ?? {})]) {
+        // A page that names no component (the manifesto, the token tables) has none.
+        if (!meta) continue;
+        const props = Object.entries(meta.props ?? {});
+        counts.set(meta.displayName, props.length);
+        propNames.set(meta.displayName, new Set(props.map(([name]) => name)));
+        for (const [name, prop] of props) {
+          if (prop.parent?.fileName.includes('node_modules')) inherited.push(`${meta.displayName}.${name}`);
+        }
+      }
     }
   }
   return counts;
 }
 
-let index;
-try {
-  index = JSON.parse(readFileSync(INDEX, 'utf8'));
-} catch {
-  console.error('No storybook-static/index.json. Run `pnpm build-storybook` first.');
+if (!existsSync(DOCGEN)) {
+  console.error('No storybook-static/services/core/docgen. Run `pnpm build-storybook` first.');
   process.exit(1);
 }
-
-/** Component names that own a docs page, from the story index. */
-const documented = new Set(
-  Object.values(index.entries ?? {})
-    .filter((e) => e.type === 'docs')
-    .map((e) => e.title.split('/').pop()),
-);
 
 const counts = docgenProps();
 const bare = [];
@@ -116,7 +92,7 @@ const ok = [];
 for (const [name, n] of [...counts].sort()) {
   if (EXCLUDED[name]) continue;
   if (n > 0) ok.push(`${name} (${n})`);
-  else if (documented.has(name)) bare.push(name);
+  else bare.push(name);
 }
 
 if (process.argv.includes('--list')) {
@@ -136,17 +112,24 @@ if (process.argv.includes('--list')) {
  * nothing, silently. Asserting the file exists and carries props is what stops
  * that recurring: a manifest built from an extractor that emits nothing would
  * describe the catalogue as propless and look authoritative doing it.
- *
- * It resolves more than the docs pages do — `Button`'s union gives five props
- * here and two on its page — so this is also the surface worth trusting.
  */
 const MANIFEST = path.join(ROOT, 'storybook-static/manifests/components.json');
 let manifestProblems = [];
+
+/** The props behind a manifest entry's `docgen` reference: `../services/….json#/components/<id>`. */
+function propsAt(ref) {
+  if (!ref) return 0;
+  const [file, pointer] = ref.split('#/');
+  const target = JSON.parse(readFileSync(path.resolve(path.dirname(MANIFEST), file), 'utf8'));
+  const page = pointer.split('/').reduce((at, key) => at?.[key], target);
+  return Object.keys(page?.reactComponentMeta?.props ?? {}).length;
+}
+
 try {
   const manifest = JSON.parse(readFileSync(MANIFEST, 'utf8'));
   const components = manifest.components ?? {};
   const withProps = Object.values(components).filter(
-    (c) => Object.keys(c.reactDocgenTypescript?.props ?? {}).length > 0,
+    (c) => propsAt(c.docgen?.$ref) > 0,
   );
   if (!Object.keys(components).length) {
     manifestProblems.push('The manifest lists no components.');
@@ -181,6 +164,13 @@ if (foreign.length) {
     console.error(`  - ${name} documents [${[...(propNames.get(name) ?? [])].join(', ')}], without its own \`${prop}\``);
   }
   console.error('\nUsually a second component exported from the same file. Move it to its own module.');
+  process.exit(1);
+}
+
+if (inherited.length > INHERITED_CEILING) {
+  console.error(`\nDocgen props check failed — ${inherited.length} documented props declared by a dependency, ceiling ${INHERITED_CEILING}:\n`);
+  for (const name of inherited.slice(0, 20)) console.error(`  - ${name}`);
+  console.error('\nA table of every inherited HTML attribute documents nothing. Something changed what the extractor keeps.');
   process.exit(1);
 }
 

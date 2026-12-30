@@ -316,7 +316,7 @@ function BackgroundCatalogue() {
 }
 
 export const PLATES: readonly PlateSpec[] = [
-  { component: 'TypeSpecimen', group: 'Foundations', height: 220, layout: 'side', states: fromStories(TypeSpecimenStories, ['Sets', 'InUse']) },
+  { component: 'TypeSpecimen', group: 'Foundations', height: 232, layout: 'side', states: fromStories(TypeSpecimenStories, ['Sets', 'InUse']) },
   { component: 'Button', group: 'Primitives', height: 126, layout: 'side', states: buttonStates() },
   { component: 'ButtonGroup', group: 'Primitives', height: 25, layout: 'side', states: fromStories(ButtonGroupStories, ['Default']) },
   // The composition layer (ADR 0012). Heights measured in print: 28.55, 49.28 and 29.34mm.
@@ -391,7 +391,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'CodeBlock', group: 'Content', height: 103, layout: 'side', states: [...fromStories(CodeBlockStories, ['Default', 'NotCopyable']), custom('attached', () => (<div><div className="type-label border-2 border-edge-strong px-3 py-2">A strip that draws the top edge</div><CodeBlockAttachment value={true}><CodeBlock title="app.ts" language="ts">{'export const answer = 42;'}</CodeBlock></CodeBlockAttachment></div>))] },
   { component: 'CodeTabs', group: 'Content', height: 40, layout: 'side', states: fromStories(CodeTabsStories, ['Merged']) },
   { component: 'TerminalOutput', group: 'Content', height: 64, layout: 'side', states: fromStories(TerminalOutputStories, ['Default']) },
-  { component: 'Steps', group: 'Content', height: 79, layout: 'side', states: fromStories(StepsStories, ['Default']) },
+  { component: 'Steps', group: 'Content', height: 127, layout: 'side', states: fromStories(StepsStories, ['Default', 'Strong']) },
   { component: 'Swatch', group: 'Content', height: 39, layout: 'side', states: fromStories(SwatchStories, ['Group']) },
   {
     component: 'AnchorHeading',
@@ -461,7 +461,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'FilterBar', group: 'Data display', height: 43, layout: 'stack', states: fromStories(FilterBarStories, ['Default']) },
   { component: 'ServiceMap', rungs: ['sketch'], group: 'Data display', height: 59, layout: 'stack', states: fromStories(ServiceMapStories, ['Checkout']) },
   { component: 'AlertList', rungs: ['sketch'], group: 'Data display', height: 94, layout: 'stack', states: fromStories(AlertListStories, ['Mixed']) },
-  { component: 'IncidentTimeline', rungs: ['sketch'], group: 'Data display', height: 162, layout: 'stack', states: fromStories(IncidentTimelineStories, ['Resolved']) },
+  { component: 'IncidentTimeline', rungs: ['sketch'], group: 'Data display', height: 163, layout: 'stack', states: fromStories(IncidentTimelineStories, ['Resolved']) },
   { component: 'IdChip', group: 'Data display', height: 75, layout: 'stack', states: fromStories(IdChipStories, ['InTable']) },
   { component: 'SeverityBadge', group: 'Feedback', height: 40, layout: 'side', states: fromStories(SeverityBadgeStories, ['LogLevels', 'AlertStates']) },
   { component: 'FreshnessIndicator', group: 'Feedback', height: 38, layout: 'side', states: fromStories(FreshnessIndicatorStories, ['Fresh', 'Stale']) },
@@ -476,13 +476,13 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'ChangeSummary', group: 'Figures', height: 64, layout: 'side', states: fromStories(ChangeSummaryStories, ['Default']) },
   { component: 'SwatchCompare', group: 'Figures', height: 73, layout: 'side', states: fromStories(SwatchCompareStories, ['Default']) },
   { component: 'MetricStrip', group: 'Figures', height: 54, layout: 'side', states: fromStories(MetricStripStories, ['Default']) },
-  { component: 'TokenTable', group: 'Figures', height: 128, layout: 'stack', states: fromStories(TokenTableStories, ['Default']) },
+  { component: 'TokenTable', group: 'Figures', height: 109, layout: 'stack', states: fromStories(TokenTableStories, ['Default']) },
   { component: 'Decision', group: 'Figures', height: 56, layout: 'side', states: fromStories(DecisionStories, ['Default']) },
   { component: 'TermGrid', group: 'Figures', height: 81, layout: 'side', states: fromStories(TermGridStories, ['Default']) },
-  { component: 'DrawingSheet', group: 'Figures', height: 118, layout: 'side', states: [custom('sheet', () => (<DrawingSheet columns={3} rows={2}><IndexedSection index="A" title="What changed"><p>One file.</p></IndexedSection><IndexedSection index="B" title="How it was checked"><p>All tests pass.</p></IndexedSection></DrawingSheet>)), ...fromStories(DrawingSheetStories, ['StandaloneSection'])] },
-  { component: 'FigureFrame', group: 'Figures', height: 61, layout: 'side', states: fromStories(FigureFrameStories, ['EditorialFigure']) },
-  { component: 'GanttChart', group: 'Figures', height: 127, layout: 'stack', states: fromStories(GanttChartStories, ['ReleasePlan']) },
-  { component: 'IndexedSection', group: 'Figures', height: 49, layout: 'side', states: fromStories(IndexedSectionStories, ['Numbered']) },
+  { component: 'DrawingSheet', group: 'Figures', height: 138, layout: 'side', states: [custom('sheet', () => (<DrawingSheet columns={3} rows={2}><IndexedSection index="A" title="What changed"><p>One file.</p></IndexedSection><IndexedSection index="B" title="How it was checked"><p>All tests pass.</p></IndexedSection></DrawingSheet>)), custom('strong', () => (<DrawingSheet columns={3} rows={2} weight="strong"><IndexedSection index="A" title="What changed"><p>One file.</p></IndexedSection><IndexedSection index="B" title="How it was checked"><p>All tests pass.</p></IndexedSection></DrawingSheet>))] },
+  { component: 'FigureFrame', group: 'Figures', height: 91, layout: 'side', states: fromStories(FigureFrameStories, ['EditorialFigure', 'Strong']) },
+  { component: 'GanttChart', group: 'Figures', height: 108, layout: 'stack', states: fromStories(GanttChartStories, ['ReleasePlan']) },
+  { component: 'IndexedSection', group: 'Figures', height: 76, layout: 'side', states: [...fromStories(IndexedSectionStories, ['Numbered']), custom('strong', () => (<IndexedSection index="02" title="Verification" weight="strong"><p className="m-0 text-content-secondary">All tests pass.</p></IndexedSection>))] },
   { component: 'TreeDiagram', group: 'Figures', height: 53, layout: 'side', states: fromStories(TreeDiagramStories, ['Default']) },
   { component: 'CTASection', rungs: ['sketch'], group: 'Marketing', height: 54, layout: 'stack', states: fromStories(CTASectionStories, ['Default']) },
   { component: 'FeatureGrid', rungs: ['sketch'], group: 'Marketing', height: 84, layout: 'stack', states: fromStories(FeatureGridStories, ['Default']) },

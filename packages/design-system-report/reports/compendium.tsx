@@ -13,8 +13,8 @@
  * `min-h-[297mm]`, so `ds-report --pdf --strict` fails a sheet that outgrows the paper. Every value is fixed; colours
  * are roles only.
  *
- * After the contents comes the tour: the same chapters as Storybook's `Guides/Tour`, one page of the
- * whole system before the reference. How the system should look, and why, is `DESIGN.md`; the plates
+ * It opens with the tour: the same chapters as Storybook's `Guides/Tour`, the whole system seen once
+ * before the reference. Then the contents. How the system should look, and why, is `DESIGN.md`; the plates
  * only show it. Then the typefaces (compendium.faces.tsx), large and side by side, which is the one
  * thing no component's plate shows.
  *
@@ -40,7 +40,7 @@ const REV = `Version ${PACKAGE.version}`;
 const PLATE_ZOOM = 0.65;
 
 function Kicker({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <span className={`type-stamp text-content-muted ${className}`}>{children}</span>;
+  return <span className={`type-label text-content-muted ${className}`}>{children}</span>;
 }
 
 /**
@@ -77,8 +77,9 @@ function PageBox() {
 const PLATES = orderedPlates();
 const PAGING = paginate(blocksOf(PLATES));
 const PAGES = PAGING.total;
-/** The tour follows the contents, and the typefaces the tour. */
-const TOUR_FROM = 2;
+/** The tour opens the report, the contents follow it, and the typefaces the contents. */
+const TOUR_FROM = 1;
+const CONTENTS_SHEET = TOUR_FROM + TOUR_SHEETS.length;
 const FACES_SHEET = FRONT_SHEETS;
 const INDEX_FROM = PAGES - PAGING.index.length + 1;
 /** "12", or "12–13" for a plate whose two rungs are on different sheets. */
@@ -171,35 +172,6 @@ export default function Compendium() {
   return (
     <main className="w-full bg-surface-base font-sans text-content-primary">
       <PageBox />
-      <Sheet n={1} head="Contents">
-        <div className="flex flex-col gap-3">
-          <h1 className="m-0 font-display text-[3rem] font-bold uppercase leading-[0.9] tracking-[-0.02em]">Compendium</h1>
-          <p className="m-0 font-sans text-sm leading-snug text-content-secondary">
-            The whole system seen once, then every component drawn from its own stories, most in both themes, grouped by what it is for. To find one by name, turn to the index on page {INDEX_FROM}.
-          </p>
-        </div>
-        <nav aria-label="Contents" className="flex flex-1 flex-col justify-between">
-          <a href={`#page-${TOUR_FROM}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pb-0.5 pt-1">
-            <span className="font-display text-base font-bold leading-tight">Tour</span>
-            <span className="font-display text-base font-bold leading-tight tabular-nums">{TOUR_FROM}</span>
-          </a>
-          <a href={`#page-${FACES_SHEET}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pb-0.5 pt-1">
-            <span className="font-display text-base font-bold leading-tight">Typefaces</span>
-            <span className="font-display text-base font-bold leading-tight tabular-nums">{FACES_SHEET}</span>
-          </a>
-          {PAGING.contents.map((entry) => (
-            <a key={entry.group} href={`#page-${entry.page}`} className="grid break-inside-avoid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pb-0.5 pt-1">
-              <span className="font-display text-base font-bold leading-tight">{entry.group}</span>
-              <span className="font-display text-base font-bold leading-tight tabular-nums">{entry.page}</span>
-              <span className="type-note text-content-secondary">{entry.plates.map((block) => block.component).join(', ')}</span>
-            </a>
-          ))}
-          <a href={`#page-${INDEX_FROM}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pt-1">
-            <span className="font-display text-base font-bold leading-tight">Index</span>
-            <span className="font-display text-base font-bold leading-tight tabular-nums">{INDEX_FROM}</span>
-          </a>
-        </nav>
-      </Sheet>
       {TOUR_SHEETS.map((ids, i) => (
         <Sheet key={`tour-${i}`} n={TOUR_FROM + i} head="Tour">
           {ids.map((id) => (
@@ -207,6 +179,35 @@ export default function Compendium() {
           ))}
         </Sheet>
       ))}
+      <Sheet n={CONTENTS_SHEET} head="Contents">
+        <div className="flex flex-col gap-3">
+          <h1 className="m-0 font-display text-[3rem] font-bold uppercase leading-[0.9] tracking-[-0.02em]">Compendium</h1>
+          <p className="m-0 font-sans text-sm leading-snug text-content-secondary">
+            The tour before this page shows the whole system. Next comes every component from its own stories, most in both themes, grouped by use. To find one by name, see the index on page {INDEX_FROM}.
+          </p>
+        </div>
+        <nav aria-label="Contents" className="flex flex-1 flex-col justify-between">
+          <a href={`#page-${TOUR_FROM}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pt-0.5">
+            <span className="font-display text-base font-bold leading-tight">Tour</span>
+            <span className="font-display text-base font-bold leading-tight tabular-nums">{TOUR_FROM}</span>
+          </a>
+          <a href={`#page-${FACES_SHEET}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pt-0.5">
+            <span className="font-display text-base font-bold leading-tight">Typefaces</span>
+            <span className="font-display text-base font-bold leading-tight tabular-nums">{FACES_SHEET}</span>
+          </a>
+          {PAGING.contents.map((entry) => (
+            <a key={entry.group} href={`#page-${entry.page}`} className="grid break-inside-avoid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pt-0.5">
+              <span className="font-display text-base font-bold leading-tight">{entry.group}</span>
+              <span className="font-display text-base font-bold leading-tight tabular-nums">{entry.page}</span>
+              <span className="type-note text-content-secondary">{entry.plates.map((block) => block.component).join(', ')}</span>
+            </a>
+          ))}
+          <a href={`#page-${INDEX_FROM}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pt-0.5">
+            <span className="font-display text-base font-bold leading-tight">Index</span>
+            <span className="font-display text-base font-bold leading-tight tabular-nums">{INDEX_FROM}</span>
+          </a>
+        </nav>
+      </Sheet>
       <div id="faces">
         <Sheet n={FACES_SHEET} head="Typefaces">
           <FaceSpecimen />

@@ -1,14 +1,14 @@
-import { cn, Tag } from '@rtkelly-labs/design-system';
+import { Badge, cn, Tag } from '@rtkelly-labs/design-system';
 import { CLEAR, Horizon } from './Horizon';
 import { EARLIER, LATEST } from './posts';
 import type { Post } from './posts';
 
-/** The latest post's idea, drawn: one line that shouts, one stamp, and everything else. */
+/** The latest post's idea, drawn: the title, a status, and everything else. */
 function Specimen() {
   return (
     <div aria-hidden="true" className="flex flex-col items-start gap-4 self-center border-l-8 border-accent-primary py-2 pl-8 max-lg:hidden">
-      <span className="font-display text-6xl leading-none font-black uppercase">Statement</span>
-      <Tag text="stamp" />
+      <span className="font-display text-6xl leading-none font-black uppercase">Title</span>
+      <Badge status>Status</Badge>
       <span className="font-sans text-lg text-content-secondary">and everything else</span>
     </div>
   );
@@ -43,7 +43,7 @@ export default function BlogFrontPage() {
           </h1>
         )}
       >
-        <p className="m-0 font-mono text-base font-bold text-accent-primary sm:text-lg">full_stack_engineer.exe</p>
+        <p className="m-0 text-base font-bold text-accent-primary sm:text-lg">Full-stack engineer</p>
       </Horizon>
 
       <section aria-labelledby="posts-title" className="px-6 py-12 lg:px-24 lg:py-16">

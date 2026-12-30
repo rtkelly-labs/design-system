@@ -9,7 +9,7 @@ import type { AccentToken } from '../../lib/theme';
 export interface ExperimentItem {
   /** Stable identifier, handed back by `onSelectExperiment`. */
   id: string;
-  /** Card heading, uppercased by the type scale. */
+  /** Card heading. */
   name: string;
   /** One line under the heading saying what the experiment explores. */
   description: string;
@@ -51,7 +51,7 @@ export const DEFAULT_EXPERIMENTS: ExperimentItem[] = [
   {
     id: 'typography-proposals',
     name: 'Editorial Typography Proposals',
-    description: 'Font roles (Barlow + IBM Plex Mono)',
+    description: 'Font roles (Barlow + JetBrains Mono)',
     icon: <TypeIcon size="2xl" color="var(--ds-accent-secondary)" />,
     status: 'active',
     componentCount: 4,
@@ -180,7 +180,7 @@ export const ExperimentsView: React.FC<ExperimentsViewProps> = ({
                 >
                   {exp.name}
                 </h3>
-                <Badge accent={STATUS_ACCENT[exp.status]}>{STATUS_LABEL[exp.status]}</Badge>
+                <Badge status accent={STATUS_ACCENT[exp.status]}>{STATUS_LABEL[exp.status]}</Badge>
               </div>
               <p
                 style={{

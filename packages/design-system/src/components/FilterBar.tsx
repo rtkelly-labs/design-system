@@ -51,7 +51,7 @@ const filterBar = recipe({
     bar:
       'flex min-h-control flex-wrap items-center gap-1.5 border strong:border-2 border-[var(--field-edge)] [--field-edge:var(--ds-border-default)] strong:[--field-edge:var(--ds-border-strong)] bg-surface-base px-2 py-px transition-colors motion-reduce:transition-none '
       + 'focus-within:border-accent-primary',
-    label: 'shrink-0 pr-1 text-xs font-bold uppercase tracking-wider text-content-secondary',
+    label: 'shrink-0 pr-1 type-group text-content-secondary',
     chips: 'flex flex-wrap items-center gap-1.5',
     chip: 'inline-flex max-w-full items-stretch border border-edge-default bg-surface-raised',
     chipEdit:

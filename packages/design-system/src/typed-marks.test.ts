@@ -24,9 +24,8 @@ const ALLOWED: Record<string, readonly string[]> = {
   'SocialIcon.stories.tsx': ['X'],
   'StatusPage.stories.tsx': ['[ ~ ]'],
   // `[WK]` in the calendar is a calendar's key, and `[12:4]` in the editor is a cursor position.
-  'calendar/app.tsx': ['<', '>', '[', ']'],
+  'calendar/app.tsx': ['[', ']'],
   'editor/workbench.tsx': ['[', ']'],
-  'kanban/board.tsx': ['> PROJECT / DS-CORE'],
 };
 
 /** Attributes and properties that hold code, an address or a key, not words. */
