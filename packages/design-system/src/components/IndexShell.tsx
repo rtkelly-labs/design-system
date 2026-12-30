@@ -797,8 +797,8 @@ export interface IndexShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
   /**
    * Called with a page's `id` when it is chosen, here or in the dock, and its
    * link is then not followed. For an application that changes view without a
-   * router. A click that opens another tab still follows the link, and a
-   * `LinkProvider` is the way to give every link to a router.
+   * router. A link that opens another tab, an email or a call is still
+   * followed. To give every link to a router, use a `LinkProvider`.
    */
   onNavigate?: (id: string) => void;
   /** Open and close on Ctrl+K, or Command+K on an Apple device. On by default; turn it off if the application uses it. */
@@ -1352,9 +1352,9 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     return <span data-slot="index-shell-detail" className={styles.detail({ class: chip })}>{content}</span>;
   };
   const choose = (id: string) => (event: MouseEvent) => {
-    // One that opens another tab leaves this one as it is: a modified click, or a link out.
-    const { target } = event.currentTarget as HTMLAnchorElement;
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || target === '_blank') return;
+    // One that leaves this page as it is: a modified click, a link out to its own tab, an address or a phone number.
+    const { target, protocol } = event.currentTarget as HTMLAnchorElement;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || target === '_blank' || /^(mailto|tel):$/.test(protocol)) return;
     if (onNavigate) {
       event.preventDefault();
       onNavigate(id);
