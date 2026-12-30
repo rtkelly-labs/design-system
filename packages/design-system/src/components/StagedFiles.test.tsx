@@ -33,14 +33,19 @@ describe('StagedFiles', () => {
     expect(screen.queryAllByRole('button')).toEqual([]);
   });
 
+  it('says a file was not sent when it is given an empty note', () => {
+    render(<StagedFiles label="Files" files={[{ ...FILES[2]!, note: '' }]} />);
+    expect(screen.getByText('It was not sent.')).toBeTruthy();
+  });
+
   it('offers to send again only what failed, and names every button for its file', () => {
     const onRetry = vi.fn();
     const onRemove = vi.fn();
     render(<StagedFiles label="Files" files={FILES} onRetry={onRetry} onRemove={onRemove} />);
     expect(screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
-      'Remove january.csv', 'Stop sending february.csv', 'Send march.csv again', 'Remove march.csv', 'Remove april.csv',
+      'Remove january.csv', 'Stop sending february.csv', 'Retry sending march.csv', 'Remove march.csv', 'Remove april.csv',
     ]);
-    fireEvent.click(screen.getByRole('button', { name: 'Send march.csv again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Retry sending march.csv' }));
     fireEvent.click(screen.getByRole('button', { name: 'Remove april.csv' }));
     expect([onRetry.mock.calls, onRemove.mock.calls]).toEqual([[['3']], [['4']]]);
   });
@@ -64,6 +69,17 @@ describe('StagedFiles', () => {
       fireEvent.click(button);
       expect(document.activeElement?.getAttribute('aria-label')).toBe(next);
     }
+  });
+
+  it('moves focus to a file that is still there when the next one went first', () => {
+    const { rerender } = render(<StagedFiles label="Files" files={FILES} onRemove={() => {}} />);
+    const button = screen.getByRole('button', { name: 'Remove january.csv' });
+    act(() => button.focus());
+    fireEvent.click(button);
+    rerender(<StagedFiles label="Files" files={FILES.filter(({ id }) => id !== '2')} onRemove={() => {}} />);
+    expect(document.activeElement).toBe(button);
+    rerender(<StagedFiles label="Files" files={FILES.slice(2)} onRemove={() => {}} />);
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Remove march.csv');
   });
 
   it('keeps focus on a file that is stopped and stays in the list', () => {
@@ -91,7 +107,7 @@ describe('StagedFiles', () => {
       return <StagedFiles label="Files" files={files} onRetry={(id) => setFiles(files.map((file) => (file.id === id ? { ...file, state: 'sending' } : file)))} />;
     }
     render(<List />);
-    const button = screen.getByRole('button', { name: 'Send march.csv again' });
+    const button = screen.getByRole('button', { name: 'Retry sending march.csv' });
     act(() => button.focus());
     fireEvent.click(button);
     expect(button.isConnected).toBe(false);
