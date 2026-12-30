@@ -75,7 +75,7 @@ jobs:
     steps:
       - name: Resolve
         id: pr
-        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           INPUT_PR: ${{ inputs.pr }}
         with:
@@ -124,7 +124,7 @@ jobs:
       PR_NUMBER: ${{ needs.resolve.outputs.number }}
     steps:
       - name: Checkout PR Head
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.resolve.outputs.head_sha }}
           fetch-depth: 0
@@ -133,7 +133,7 @@ jobs:
       # The collector runs from this workflow's own commit, not the PR's: a PR
       # branch that predates it has no `pr-evidence.mjs` to run.
       - name: Checkout Evidence Tooling
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.workflow_sha }}
           path: .pr-evidence-tool
@@ -258,7 +258,7 @@ jobs:
 
       - name: Upload Evidence
         if: success() || failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pr-evidence-${{ needs.resolve.outputs.number }}
           path: ${{ runner.temp }}/evidence/
@@ -300,7 +300,7 @@ jobs:
       # is nothing to stage, and `collect` already records `build-failed`.
       - name: Upload Renders
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: evidence-visual-${{ needs.resolve.outputs.head_sha }}
           path: ${{ runner.temp }}/renders/
@@ -333,7 +333,7 @@ jobs:
       BASE_REF: ${{ needs.resolve.outputs.base_ref }}
     steps:
       - name: Checkout PR Head
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.resolve.outputs.head_sha }}
           # The merge base is built beside the head, so it needs the history.
@@ -379,7 +379,7 @@ jobs:
       - name: Upload Visual Review
         if: ${{ !cancelled() && steps.review.outcome == 'success' }}
         continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: evidence-samples-review-${{ needs.resolve.outputs.head_sha }}
           path: |
@@ -402,14 +402,14 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Checkout Evidence Tooling
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.workflow_sha }}
           sparse-checkout: packages/design-system/scripts/pr-evidence.mjs
           sparse-checkout-cone-mode: false
 
       - name: Download Evidence
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: pr-evidence-${{ needs.resolve.outputs.number }}
           path: ${{ runner.temp }}/evidence

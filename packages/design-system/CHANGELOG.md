@@ -19,6 +19,8 @@ in [`docs/adr/`](./docs/adr/).
 
 A table of ten rows or fewer now sorts text as a longer one always did: `web-9` before `web-10`, and capitals beside small letters. `88 items` comes before `142 items`, and a dash for a missing value comes first going up. Version 8 sorted those by character code.
 
+**A setup mistake says so.** Nothing to do. A theme level this version does not have, such as `midnight`, draws the page on `slate` and warns in development; it used to throw and leave the page blank. `ThemeProvider` also logs an error in development when the stylesheet is loaded but the Tailwind utilities are not, which used to draw every component as a bare browser element without a word.
+
 **One frame deep, and columns that fit where they are.** The older components now follow the composition rules in
 `DESIGN.md` §10. Nothing to do unless a page restyles their inside. `TrackCard` rows, `ToolCall` payloads, the details of
 `TraceViewer`, the comments in `DiffView` and the signature in `SymbolCard` no longer have a box of their own.
