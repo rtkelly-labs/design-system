@@ -411,7 +411,7 @@ function zip(entries) {
   return Buffer.concat([...locals, directory, end]);
 }
 
-/** A walkthrough report's index.html with the reporter's embedded data, as Playwright 1.62 writes it. */
+/** A walkthrough report's index.html with the reporter's embedded data, as Playwright writes it. */
 function reportHtml(tests) {
   const file = { fileId: 'f1', fileName: 'walkthrough.spec.ts', tests: tests.map(([title, attachments], i) => ({
     testId: `t${i}`,

@@ -121,7 +121,7 @@ measurements rather than a guess:
   up, so it is the run where a wrong exclusion would show, and it records nothing, since no pull request can
   read a cache saved on a queue ref. `main` always records, so it is the source PRs hit. `record` saves from the same image `visual` looks up in,
   because a cache is matched on its compression as well as its key and the bare
-  runner's differs; `check:governance` holds the two equal. The key is inputs rather than `storybook-static/` because
+  runner's can differ; `check:governance` holds the two equal. The key is inputs rather than `storybook-static/` because
   the build was not reproducible when this was written: the props extractor then reordered props
   between runs of one tree, moving 79 of 313 files.
   The path rules are the ones story selection judges a change by, and live in

@@ -363,7 +363,7 @@ const REVIEW_SCRIPT = String.raw`(() => {
     { id: 'de2000', label: 'ΔE2000', tool: 'perceived colour, as looks-same', get: (c) => c.px?.de2000 },
     { id: 'deltaE', label: 'ΔE76', tool: 'colour distance, CIE76', get: (c) => c.px?.deltaE },
     { id: 'yiq01', label: 'YIQ 0.1', tool: 'odiff; pixelmatch 7 default (pixelmatch 8 moved to OKLab)', get: (c) => c.px?.yiq01 },
-    { id: 'yiq', label: 'YIQ 0.2', tool: 'Playwright 1.62 comparator, PR evidence today', get: (c) => c.px?.yiq },
+    { id: 'yiq', label: 'YIQ 0.2', tool: 'Playwright 1.66 comparator, PR evidence today', get: (c) => c.px?.yiq },
   ];
   const measure = () => MEASURES.find((m) => m.id === S.measure) || MEASURES[0];
   // A view with no pixel capture has no value for a pixel measure: it sorts last and says so.

@@ -971,15 +971,15 @@ for (const job of jobsOf('.github/workflows/ci.yml')) {
   const imageOf = (body) => /^ {4}container:\n {6}image:\s*(\S+)\s*$/m.exec(body)?.[1];
   for (const job of recorders) {
     // A cache is matched on its compression as well as its key, and the image
-    // and the runner compress differently. A verdict saved outside the image it
+    // and the runner can compress differently. A verdict saved outside the image it
     // is looked up in is never found, and nothing reports it: every run is green
     // and every run does the work again.
     const sameImage = Boolean(visual) && imageOf(job.body) === imageOf(visual.body);
     if (!sameImage) {
       problems.push(
         `ci.yml \`${job.id}\` saves the visual verdict in ${imageOf(job.body) ?? 'no container'}, and ` +
-          `\`visual\` looks it up in ${imageOf(visual?.body ?? '') ?? 'no container'}. The two compress caches ` +
-          'differently, so the lookup never finds it. Run both in the same image.',
+          `\`visual\` looks it up in ${imageOf(visual?.body ?? '') ?? 'no container'}. The two can compress caches ` +
+          'differently, and then the lookup never finds it. Run both in the same image.',
       );
     }
     const needs = /^\s{4}needs:\s*\[?[^\n]*\bvisual\b/m.test(job.body);

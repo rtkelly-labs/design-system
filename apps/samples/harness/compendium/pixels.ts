@@ -8,7 +8,7 @@
  *   pixelmatch's YIQ distance at threshold 0.2 without its anti-aliasing
  *   allowance. Passes hue swaps at similar luminance: the #497 miss.
  * - `yiq01` (0.1): odiff's default, and pixelmatch's up to version 7 (pixelmatch 8
- *   replaced YIQ with an OKLab distance; Playwright 1.62 still bundles the YIQ one).
+ *   replaced YIQ with an OKLab distance; Playwright 1.66 still bundles the YIQ one).
  * - `deltaE`: CIE76 distance in Lab, from one just-noticeable step (2.3).
  * - `de2000`: CIEDE2000 from the same step: looks-same's default. CIE76
  *   overstates differences between saturated colours; CIEDE2000 corrects it.
