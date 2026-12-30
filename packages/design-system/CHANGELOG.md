@@ -35,6 +35,7 @@ in [`docs/adr/`](./docs/adr/).
 - `SymbolCard`: what a name in code is, how it is declared, where, and how much uses it. `SymbolPopover` opens the same from the name, in text or in a line of `CodeView`.
 - `DependencyNeighbours`: one item, what uses it on the left and what it uses on the right. Press a neighbour to put it in the middle. It takes the graph `DependencyCircle` takes.
 - `FileStrips`: files as bars, each as long as its code, marked where something is.
+- `DependencyLayers`: layers in order, counted between, with only the links that break the rule drawn and named.
 
 **`AppsIcon`, `ClipboardIcon` and `DesktopIcon` are new.** Nothing to do.
 
