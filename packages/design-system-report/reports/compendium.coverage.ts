@@ -13,11 +13,15 @@ export type { Analysis, ExportClass, ExportInfo, PartBasis } from '../../design-
  * list is a design decision, not a way to make the test pass. Everything a spike has merely not
  * got to yet belongs in BACKLOG, not here.
  */
-export type ExemptionKind = 'kitchen-sink' | 'deprecated-alias';
+export type ExemptionKind = 'kitchen-sink' | 'deprecated-alias' | 'client-only';
 export const EXEMPT: Readonly<Record<string, { kind: ExemptionKind; reason: string }>> = {
   DesignSandbox: {
     kind: 'kitchen-sink',
     reason: 'Renders every other component several screens tall; its plate would duplicate the compendium inside itself.',
+  },
+  CommandPalette: {
+    kind: 'client-only',
+    reason: 'A dialog and nothing else: it portals to the page body on the client, so a static page has no markup of it, not even a trigger.',
   },
   ObservabilityConsole: {
     kind: 'kitchen-sink',

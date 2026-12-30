@@ -140,6 +140,8 @@ export * from './components/DataTable';
 export * from './components/Modal';
 export * from './components/AlertDialog';
 export * from './components/Drawer';
+// Everything the reader can do, found by typing: a `Modal` round one list (#158).
+export * from './components/CommandPalette';
 
 // The application layout (#247): sidebar, topbar and main as five composable
 // pieces, with the sidebar off-canvas in a `Drawer` below desktop width.

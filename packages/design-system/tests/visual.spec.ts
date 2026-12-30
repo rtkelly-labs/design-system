@@ -208,8 +208,8 @@ const CASES: readonly VisualCase[] = [
   // and a second accent. The open list is an interaction row below, since a
   // list that is open on mount would steal focus on the docs page.
   { id: 'components-actions-forms-select--all-states', snapshot: 'select-all-states.png' },
-  // The controls of the readiness audit. The date picker is open on load;
-  // the combobox's list is an interaction row, as `Select`'s is.
+  // The controls of the readiness audit. The date picker and the palette are
+  // open on load; the combobox's list is an interaction row, as `Select`'s is.
   { id: 'components-actions-forms-slider--default', snapshot: 'slider-default.png' },
   { id: 'components-actions-forms-slider--with-error', snapshot: 'slider-with-error.png' },
   { id: 'components-actions-forms-slider--range', snapshot: 'slider-range.png' },
@@ -228,6 +228,10 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-data-treeview--default', snapshot: 'treeview-default.png' },
   { id: 'components-data-treeview--closed', snapshot: 'treeview-closed.png' },
   { id: 'components-data-treeview--with-details', snapshot: 'treeview-with-details.png' },
+  { id: 'components-overlays-commandpalette--default', snapshot: 'commandpalette-default.png' },
+  { id: 'components-overlays-commandpalette--loading', snapshot: 'commandpalette-loading.png' },
+  { id: 'components-overlays-commandpalette--empty', snapshot: 'commandpalette-empty.png' },
+  { id: 'components-overlays-commandpalette--from-a-button', snapshot: 'commandpalette-from-a-button.png' },
   { id: 'components-actions-forms-fieldset--all-states', snapshot: 'fieldset-all-states.png' },
   // The form layer's proof (issue 50): one account-settings form holding every
   // control, a disabled one, required ones, helper text and field errors, in
@@ -594,7 +598,7 @@ const INTERACTIONS: readonly InteractionCase[] = [
  * `AGENTS.md` says plainly that it is not a gate and its report is "nobody's job
  * to look" at.
  *
- * Deliberately thirty-two, not forty-two. Each is a render a reviewer reads on
+ * Deliberately thirty-three, not forty-three. Each is a render a reviewer reads on
  * every change, and the point is the layout that *differs* at this width — a
  * second copy of a component that renders identically is cost without evidence.
  * `Drawer` is the seventh and the clearest case for the rule: it is the one
@@ -662,6 +666,11 @@ const MOBILE_CASES: readonly VisualCase[] = [
     id: 'components-actions-forms-datepicker--open',
     snapshot: 'datepicker-open-mobile.png',
     onScreen: '[data-slot="date-picker-popup"]',
+  },
+  {
+    id: 'components-overlays-commandpalette--default',
+    snapshot: 'commandpalette-default-mobile.png',
+    onScreen: '[data-slot="command-palette"]',
   },
   // The site chrome's breakpoint (issue 246), which is the whole point of
   // `MobileNav`: a desktop-only baseline asserts none of it. The marketing
