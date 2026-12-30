@@ -147,7 +147,8 @@ are deployed together (`packages/design-system/docs/hosting.md`, "Composition").
   change. The export is the slug in PascalCase, and the name is the one in the menu. `src/stories/names.ts` says which id
   that has to come to, and `pnpm check:stories` says what is missing.
 - **The windows of `desktop` are stories.** Its links and messages are as they are on the site, and `pageOf` gives each
-  window the address of a story to load.
+  window the address of a story to load. Its keys are Storybook's too, so while it is shown Storybook is not told of
+  any with Alt (`.storybook/keys.ts`).
 - **A story is the page as `?embed=1` shows it.** The level comes from the toolbar, not the address, and a link from one
   sample to another opens its story, with the query and fragment it had (`.storybook/links.ts`).
 

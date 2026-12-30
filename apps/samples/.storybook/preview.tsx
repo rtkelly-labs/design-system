@@ -4,6 +4,7 @@ import type { ThemeLevel } from '@rtkelly-labs/design-system';
 import type { Preview } from '@storybook/nextjs-vite';
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
+import './keys';
 import './links';
 
 // The sample alone, as `?embed=1` has it.
