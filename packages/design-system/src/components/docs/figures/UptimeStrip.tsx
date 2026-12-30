@@ -22,9 +22,9 @@ export interface UptimeStripProps extends React.HTMLAttributes<HTMLDivElement> {
   to?: string;
   /** Number of status marks per row. */
   columns?: number;
-  /** Glyph set name or custom glyph sequence. */
+  /** Glyph set name or custom glyph sequence, for `ok` and `degraded`. `down` is always a cross. */
   glyphs?: Glyphs;
-  /** Accent palette used for health states. */
+  /** Accent palette used for `ok` and `degraded`. `down` is always `intent.danger`. */
   palette?: FigurePalette;
   /** Additional classes for this strip. */
   className?: string;
@@ -33,6 +33,8 @@ export interface UptimeStripProps extends React.HTMLAttributes<HTMLDivElement> {
 function statusClass(palette: FigurePalette | undefined, status: UptimeStatus): string {
   if (status === 'ok') return 'text-accent-primary';
   if (status === 'degraded') return palette === 'multi' ? 'text-accent-secondary' : 'text-content-secondary';
+  // The reason to read the strip, so it is a filled cell and the one mark in an intent colour.
+  if (status === 'down') return 'bg-intent-danger text-content-inverse font-bold';
   return 'text-content-muted';
 }
 
@@ -41,14 +43,15 @@ export const UptimeStrip = React.forwardRef<HTMLDivElement, UptimeStripProps>(fu
   const days = words<UptimeStatus>(daysProp);
   const known = days.filter((day) => day !== 'empty');
   const ok = known.filter((day) => day === 'ok').length;
+  const down = known.filter((day) => day === 'down').length;
   const percent = known.length === 0 ? 0 : Math.round((ok / known.length) * 100);
   const cols = Math.max(1, columns);
   const set = resolveGlyphs(glyphs);
   const last = set.length - 1;
   const mark: Record<UptimeStatus, string> = {
     ok: set[last] ?? '█',
-    degraded: set[Math.min(2, last)] ?? '▒',
-    down: set[0] ?? '·',
+    degraded: set[Math.max(0, Math.min(2, last - 1))] ?? '▒',
+    down: '✕',
     empty: '-',
   };
   const rows: UptimeStatus[][] = [];
@@ -74,9 +77,10 @@ export const UptimeStrip = React.forwardRef<HTMLDivElement, UptimeStripProps>(fu
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-content-muted">
           <span><span className="text-accent-primary">{mark.ok}</span> up</span>
           <span><span className={statusClass(palette, 'degraded')}>{mark.degraded}</span> slow</span>
-          <span><span className="text-content-muted">{mark.down}</span> down</span>
+          <span><span className={statusClass(palette, 'down')}>{mark.down}</span> down</span>
+          {known.length < days.length ? <span>{mark.empty} no data</span> : null}
         </p>
-        <span className="sr-only">{percent} percent uptime over {known.length} days{from && to ? `, ${from} to ${to}` : ''}.</span>
+        <span className="sr-only">{percent} percent uptime over {known.length} days{from && to ? `, ${from} to ${to}` : ''}{down ? `, ${down} down` : ''}.</span>
       </FigureBody>
   );
 });
