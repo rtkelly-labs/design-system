@@ -83,10 +83,10 @@ function narrowViewportComponents(): Set<string> {
  * keeps. The rest are the same DOM laid out wider. Mobile went from 233 scans
  * to 58.
  *
- * The claim is kept honest rather than trusted, by `A11Y_NARROW`. `ci.yml` sets
- * `all` in the merge queue, which restores every story in both projects before
- * anything reaches `main`. A story that starts differing at the narrow viewport
- * fails there, and the fix is adding its component to `MOBILE_CASES` — which it
+ * The claim is kept honest rather than trusted, by `A11Y_NARROW`.
+ * `a11y-daily.yml` sets `all` on `main` once a day, which scans every story at
+ * this viewport. A story that starts differing at the narrow viewport fails
+ * there, up to a day after it merged, and the fix is adding its component to `MOBILE_CASES` — which it
  * then needs anyway, since a layout that breaks narrow wants a narrow case.
  */
 const NARROW_SCOPES = ['cases', 'all'] as const;

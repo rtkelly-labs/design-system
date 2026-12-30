@@ -12,9 +12,13 @@ describe('deferred', () => {
   });
 
   it('runs the browser suites for the tokens, the stylesheets, the backgrounds and the specs', () => {
-    for (const file of ['src/theme/levels.ts', 'src/theme.css', 'src/lib/backgrounds/generators/dots.ts', 'tests/visual.spec.ts', 'playwright.config.ts']) {
+    for (const file of ['src/theme/levels.ts', 'src/theme.css', 'src/lib/backgrounds/generators/dots.ts', 'tests/a11y.spec.ts', 'tests/story-ready.ts', 'tests/edges.baseline.json', 'playwright.config.ts']) {
       expect(deferred([`packages/design-system/${file}`]), file).toEqual({ ...ALL, browser: false });
     }
+  });
+
+  it('leaves them to the queue for a new component, which adds a row to the visual suite', () => {
+    expect(deferred(['packages/design-system/tests/visual.spec.ts', 'packages/design-system/src/components/Slider.tsx'])).toEqual(ALL);
   });
 
   it('runs the site and the samples for their own files, beside any others', () => {
