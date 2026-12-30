@@ -9,8 +9,8 @@ import type { ReactNode } from 'react';
 import * as React from 'react';
 import {
   childItems,
-  defineAsciiItem,
-  AsciiFrameBody,
+  defineFigureItem,
+  FigureBody,
   hasHost,
   itemText,
   listItems,
@@ -44,7 +44,7 @@ export interface TimelineProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /** MDX-only timeline item, for example `<Event date="Mar 18" state="now">Launch</Event>`. */
-export const Event = defineAsciiItem<TimelineEvent>('Event');
+export const Event = defineFigureItem<TimelineEvent>('Event');
 
 const MARK: Record<TimelineState, string> = { done: '●', now: '●', next: '○' };
 
@@ -77,7 +77,7 @@ export const Timeline = React.forwardRef<HTMLDivElement, TimelineProps>(function
   const events = eventsProp ?? eventsOf(children);
 
   return (
-      <AsciiFrameBody data-slot="timeline" ref={ref} {...rest} className={className}>
+      <FigureBody data-slot="timeline" ref={ref} {...rest} className={className}>
         <ol className="flex flex-col" aria-label={label}>
           {events.map((event, index) => {
             const state = event.state ?? 'done';
@@ -96,6 +96,6 @@ export const Timeline = React.forwardRef<HTMLDivElement, TimelineProps>(function
           })}
         </ol>
         <span className="sr-only">{events.length === 0 ? 'Empty timeline.' : `${events.length} timeline event${events.length === 1 ? '' : 's'}.`}</span>
-      </AsciiFrameBody>
+      </FigureBody>
   );
 });

@@ -248,7 +248,7 @@ const isApple = () => /Mac|iPhone|iPad/.test(navigator.platform);
 // least 72px on screen: something to come back to, and to press.
 const shell = recipe({
   slots: {
-    root: 'group/shell relative h-dvh w-full overflow-hidden bg-surface-sunken font-sans text-content-primary',
+    root: 'group/shell relative h-dvh w-full overflow-clip bg-surface-sunken font-sans text-content-primary',
     /*
      * One cell, the height of a bar, in the very corner. It is the same with
      * and without a bar, so nothing about it changes from page to page but the

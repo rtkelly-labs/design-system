@@ -310,6 +310,9 @@ Four things may be strong, each by explicit opt-in:
   `statusInk`) at every weight, so neither reads as the lesser. Success and info stay an ink.
 - **States keep their fill at every weight.** A selected tab or the current page tells the reader where
   they are, which is not emphasis.
+- **A change of state keeps the size.** A card that turns strong or takes an accent is as large as it was,
+  and its text stays where it was: the padding gives back what the frame takes. Status changes while someone
+  is reading, and nothing beside it should move.
 - **`Tag` and `Avatar` are always quiet.** There are many to a screen.
 - **Floating layers keep their shadow** (tooltip, menu, toast). That is elevation, not emphasis.
 
@@ -326,7 +329,7 @@ Four things may be strong, each by explicit opt-in:
   `HandIcon` is waiting on a person. `WarningIcon`, the triangle, is a warning and `ErrorIcon`, the circle,
   heads a message about danger.
 - **Never typed.** `×`, `✓` and `>` are not icons. A character stays one where it is part of the text: the
-  `▲` of a delta, a key on the keyboard, and the drawings of the `Ascii` components.
+  `▲` of a delta, a key on the keyboard, and what `Gauge` and `TreeDiagram` draw.
 - **An icon beside words says nothing.** It is hidden from assistive technology. Give it a `label` only
   where no words say the same.
 
@@ -411,7 +414,7 @@ Fallback chains are load-bearing: when the web font has not loaded, the next ent
 metrics, and a different fallback reflows the page.
 
 **No symbol reaches the operating system.** Barlow has no box drawing and Nerd Fonts' symbol set has
-none either, so every ASCII-art rule, `✓` and `⌘` used to be drawn by whatever font the machine had —
+none either, so every tree branch, `✓` and `⌘` used to be drawn by whatever font the machine had —
 Courier New on the CI runner, no glyph at all for `⌘` there. DS Symbols draws them now, cut from
 JetBrains Mono at the same 600/1000 advance, so box drawing keeps the mono column width. In the mono
 stack JetBrains Mono draws the ones it has itself, and DS Symbols the rest; a report embeds only the
@@ -443,7 +446,11 @@ Dashboards are where this fails first, because they are mostly small, dense, sca
 **No terminal marks.** Components do not draw `[ ]`, `>` or `//` round their own text. The marks
 were the voice of a terminal, and on a page that is not one they read as a costume. A terminal is
 something the system can be printed on (§3), not what it looks like. The components that draw a
-terminal as their subject (`Terminal`, `AsciiGauge`, `AsciiDivider`) may.
+terminal as their subject (`Terminal`, `Gauge`) may.
+
+**A character may carry information, never decoration.** A tree's branches and a
+grid's shaded cells say something, so they stay. An edge or a rule says nothing, so it is a CSS
+border: a `Divider` is a hairline in `border.subtle`, dashed on `sketch`.
 
 When a design feels too plain, the fix is the form on the one element that earns it: `weight="strong"`
 on that card, or a sunken well. It is not another mono label, and not a shadow on everything.
@@ -672,5 +679,5 @@ Read §1, then the section for the thing you are drawing. Then:
    `sketch` is the one that breaks. The `design-taste` skill says what to look for.
 
 The mistakes made most often: a hue name in a component (§3), a page of mono labels or bracketed text
-(§7), a frame and a shadow on every card (§6), a spinner on every row (§8), and controls of three heights
+(§7), a frame or divider drawn out of characters (§7), a frame and a shadow on every card (§6), a spinner on every row (§8), and controls of three heights
 on one line (§6).

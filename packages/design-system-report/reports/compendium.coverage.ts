@@ -15,10 +15,6 @@ export type { Analysis, ExportClass, ExportInfo, PartBasis } from '../../design-
  */
 export type ExemptionKind = 'kitchen-sink' | 'deprecated-alias';
 export const EXEMPT: Readonly<Record<string, { kind: ExemptionKind; reason: string }>> = {
-  AsciiDivider: {
-    kind: 'deprecated-alias',
-    reason: 'The old name for Divider, kept for existing call sites. Its plate would repeat Divider under a name nobody should start using.',
-  },
   DesignSandbox: {
     kind: 'kitchen-sink',
     reason: 'Renders every other component several screens tall; its plate would duplicate the compendium inside itself.',

@@ -133,7 +133,7 @@ function OnBothLevels({ children }: { children: ReactNode }) {
           aria-label={level}
           className="flex flex-col gap-5 bg-surface-base p-4 text-content-primary"
         >
-          <h3 className="m-0 font-display text-sm font-bold uppercase">{level}</h3>
+          <h3 className="m-0 font-display text-sm font-bold">{level}</h3>
           {children}
         </section>
       ))}
@@ -144,7 +144,7 @@ function OnBothLevels({ children }: { children: ReactNode }) {
 function RowsAt({ size }: { size: ControlSize }) {
   return (
     <>
-      <h4 className="m-0 text-xs font-bold uppercase text-content-secondary">{size}</h4>
+      <h4 className="m-0 text-xs font-bold text-content-secondary">{size}</h4>
       <Row name={`${size} · two search fields, a button and a label`}>
         <Slot wide>
           <Input size={size} label="Find" labelPlacement="beside" type="search" placeholder="title" />
@@ -589,7 +589,7 @@ export const InContext: Story = {
             </>
           }
         >
-          <span data-shape="title" className="font-display text-sm font-bold uppercase">
+          <span data-shape="title" className="font-display text-sm font-bold">
             Problems
           </span>
           <Badge accent="quiet">3</Badge>
