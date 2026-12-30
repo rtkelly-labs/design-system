@@ -683,6 +683,8 @@ const MOBILE_CASES: readonly VisualCase[] = [
   { id: 'components-layout-indexshell--launcher-long-text', snapshot: 'indexshell-launcher-long-text-mobile.png' },
   { id: 'components-layout-indexshell--stepped-in', snapshot: 'indexshell-stepped-in-mobile.png' },
   { id: 'components-layout-indexshell--footer-with-options', snapshot: 'indexshell-footer-with-options-mobile.png' },
+  // No room for the panel, so the pictures are on the entries.
+  { id: 'components-layout-indexshell--with-previews', snapshot: 'indexshell-with-previews-mobile.png' },
   // Pagination's degraded form. At this width the seven-slot page list gives
   // way to the `[ 7 / 20 ]` status instead of wrapping onto a second line —
   // behaviour that exists only in a narrow container, so asserting it anywhere else
