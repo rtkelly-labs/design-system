@@ -37,5 +37,5 @@ export const NOT_YET: readonly string[] = [
   'UptimeStrip', 'TreeDiagram', 'FileChangeTree', 'IndexedSection', 'ActivityGrid', 'GanttChart', 'TerminalOutput', 'Steps', 'SwatchCompare',
   'MetricStrip', 'TokenTable', 'TypeSpecimen', 'Decision', 'TermGrid', 'Combobox', 'DatePicker', 'Slider', 'ColorField', 'FileDrop',
   'Accordion', 'TreeView', 'ComparisonPoint', 'CommitGraph', 'DependencyCircle', 'CodeView', 'ReferenceList', 'DependencyLink',
-  'SymbolCard', 'DependencyNeighbours', 'FileStrips',
+  'SymbolCard', 'DependencyNeighbours', 'DependencyLayers', 'FileStrips',
 ];

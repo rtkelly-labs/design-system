@@ -1,15 +1,15 @@
 {
-  "blocks-are-not-on-a-line": {"verdict":"weak","walks":200,"sites":215,"had":13,"gone":6,"worse":7},
-  "one-step-a-line": {"verdict":"weak","walks":177,"sites":178,"had":52,"gone":37,"worse":0},
-  "no-label-above-on-a-line": {"verdict":"weak","walks":200,"sites":200,"had":90,"gone":68,"worse":28},
-  "nothing-bare-on-a-field-row": {"verdict":"weak","walks":135,"sites":135,"had":92,"gone":53,"worse":8},
-  "a-field-on-a-line-has-a-width": {"verdict":"default","walks":200,"sites":205,"had":48,"gone":43,"worse":17},
-  "a-strip-has-its-own-line": {"verdict":"weak","walks":200,"sites":202,"had":27,"gone":20,"worse":4},
-  "one-frame": {"verdict":"holds","walks":200,"sites":215,"had":203,"gone":190,"worse":13},
+  "blocks-are-not-on-a-line": {"verdict":"weak","walks":200,"sites":215,"had":13,"gone":6,"worse":6},
+  "one-step-a-line": {"verdict":"weak","walks":177,"sites":178,"had":46,"gone":33,"worse":0},
+  "no-label-above-on-a-line": {"verdict":"weak","walks":200,"sites":200,"had":87,"gone":66,"worse":27},
+  "nothing-bare-on-a-field-row": {"verdict":"weak","walks":135,"sites":135,"had":92,"gone":53,"worse":7},
+  "a-field-on-a-line-has-a-width": {"verdict":"default","walks":200,"sites":205,"had":44,"gone":41,"worse":16},
+  "a-strip-has-its-own-line": {"verdict":"weak","walks":200,"sites":202,"had":26,"gone":19,"worse":1},
+  "one-frame": {"verdict":"holds","walks":200,"sites":215,"had":203,"gone":190,"worse":10},
   "a-group-is-tighter": {"verdict":"holds","walks":200,"sites":225,"had":203,"gone":187,"worse":0},
-  "what-changes-goes-last": {"verdict":"weak","walks":200,"sites":208,"had":168,"gone":123,"worse":21},
-  "columns-wait-for-the-window": {"verdict":"weak","walks":200,"sites":235,"had":40,"gone":23,"worse":1},
-  "columns-fit-the-container": {"verdict":"default","walks":200,"sites":247,"had":46,"gone":43,"worse":1},
-  "a-line-may-wrap": {"verdict":"default","walks":144,"sites":146,"had":52,"gone":44,"worse":6},
-  "a-button-is-short": {"verdict":"holds","walks":200,"sites":205,"had":119,"gone":116,"worse":6}
+  "what-changes-goes-last": {"verdict":"weak","walks":200,"sites":208,"had":164,"gone":119,"worse":23},
+  "columns-wait-for-the-window": {"verdict":"weak","walks":200,"sites":235,"had":34,"gone":22,"worse":0},
+  "columns-fit-the-container": {"verdict":"default","walks":200,"sites":247,"had":39,"gone":38,"worse":3},
+  "a-line-may-wrap": {"verdict":"default","walks":144,"sites":146,"had":49,"gone":44,"worse":6},
+  "a-button-is-short": {"verdict":"holds","walks":200,"sites":205,"had":120,"gone":118,"worse":0}
 }
