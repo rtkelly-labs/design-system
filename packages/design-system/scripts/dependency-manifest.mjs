@@ -33,7 +33,7 @@ export const MANIFEST = {
   },
   '@tanstack/react-table': {
     kind: 'runtime',
-    why: 'Headless data table state engine for DataTable (sorting, filtering, pagination, selection). Not a counter-example to the one-primitive-library rule: it has no DOM, no focus model and no ARIA, which is why DataTable writes its own semantics — and why neither primitive library replaces it. Held on 8: 9 has a new API, and DataTable has to be rewritten for it.',
+    why: 'Headless data table state engine for DataTable (sorting and pagination; a caller with a table of its own can bring more). Not a counter-example to the one-primitive-library rule: it has no DOM, no focus model and no ARIA, which is why DataTable writes its own semantics — and why neither primitive library replaces it.',
   },
   '@tanstack/react-virtual': {
     kind: 'runtime',
@@ -190,5 +190,5 @@ export const MANIFEST = {
     kind: 'dev',
     why: 'Bundles consumer import sets through the package name, for `check:import-graph`. Pinned to the version `tsup` already resolves, so the measurement runs through the same bundler that produces `dist/` rather than a second one that would disagree with it.',
   },
-  jsdom: { kind: 'dev', why: 'DOM environment for the unit suite; the hooks under test read `document` and `navigator`. Held on 30: unit tests fail on 31.' },
+  jsdom: { kind: 'dev', why: 'DOM environment for the unit suite; the hooks under test read `document` and `navigator`.' },
 };
