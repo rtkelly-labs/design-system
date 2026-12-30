@@ -70,8 +70,8 @@ describe('required and optional props', () => {
   });
 
   it('requires what a Modal and a Pagination cannot work without', () => {
-    // @ts-expect-error — no `onClose`: a modal nobody can dismiss.
-    assertType(<Modal isOpen title="Delete">body</Modal>);
+    // @ts-expect-error — no `onOpenChange`: a modal nobody can dismiss.
+    assertType(<Modal open title="Delete">body</Modal>);
     // @ts-expect-error — no `currentPage`.
     assertType(<Pagination totalPages={3} />);
   });
