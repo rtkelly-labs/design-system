@@ -115,6 +115,15 @@ describe('Card weight', () => {
   });
 });
 
+describe('Card link', () => {
+  it('says what more there is to learn, after the words it shows', () => {
+    const { getByRole, rerender } = render(<Card title="Latency" href="/latency" />);
+    expect(getByRole('link', { name: 'Learn more about Latency' }).textContent).toBe('Learn more →');
+    rerender(<Card variant="card" href="/latency" />);
+    expect(getByRole('link', { name: 'Learn more' })).toBeTruthy();
+  });
+});
+
 describe('Card badge', () => {
   const badge = (node: ReactElement) => render(node).getByText('Draft').classList.contains('uppercase');
 

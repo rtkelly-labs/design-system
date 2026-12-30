@@ -81,18 +81,20 @@ function truncate(text: string, max: number): string {
   return text.length <= max ? text : `${text.slice(0, Math.max(1, max - 1))}…`;
 }
 
-/** What a screen reader hears for one node — its box, said in words. */
+/** What a screen reader hears for one node: what its box shows, in its order, then what it does not. */
 function describeNode(node: ServiceNode, inbound: number, outbound: number, overThreshold: boolean): string {
   const kind = node.kind ?? 'service';
   return [
     node.id,
-    KIND_WORD[kind],
-    plural(node.requests, 'request'),
-    plural(node.errors, 'error'),
-    `${formatServiceErrorRate(node.errors, node.requests)} error rate`,
-    `average ${formatTraceDuration(node.avgDuration)}`,
+    KIND_LABEL[kind],
+    plural(node.requests, 'req', 'req'),
+    `${formatServiceErrorRate(node.errors, node.requests)} err`,
+    `avg ${formatTraceDuration(node.avgDuration)}`,
     ...(node.p95Duration !== undefined ? [`p95 ${formatTraceDuration(node.p95Duration)}`] : []),
     ...(overThreshold ? ['over the error threshold'] : []),
+    // The box is short of room and abbreviates. These say it in full.
+    ...(KIND_WORD[kind] === KIND_LABEL[kind] ? [] : [KIND_WORD[kind]]),
+    `${plural(node.errors, 'error')} in ${plural(node.requests, 'request')}`,
     `called by ${plural(inbound, 'service')}`,
     `calls ${plural(outbound, 'service')}`,
   ].join(', ');
@@ -374,7 +376,8 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
                   onClick={() => setSelectedId(placed.id)}
                   onKeyDown={(event) => onKeyDown(event, placed)}
                 >
-                  <title>{placed.id}</title>
+                  {/* The tooltip. SVG never draws a title; hidden says so to what reads the box's text. */}
+                  <title className="hidden">{placed.id}</title>
                   {focusedId === placed.id ? (
                     <rect data-part="focus-ring" x={-5} y={-5} width={NODE_WIDTH + 10} height={NODE_HEIGHT + 10} rx={6} fill="none" strokeWidth={2} className="stroke-accent-primary" />
                   ) : null}
@@ -385,11 +388,11 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
                     strokeWidth={isSelected ? 3 : 2}
                     className={cn('fill-surface-raised', isSelected ? 'stroke-accent-primary' : flaggedNode ? 'stroke-intent-danger' : 'stroke-edge-strong')}
                   />
-                  <text x={10} y={22} className={styles.name()}>{truncate(placed.id, nameChars)}</text>
-                  <text x={NODE_WIDTH - 10} y={21} textAnchor="end" className={styles.kind()}>{KIND_LABEL[kind]}</text>
+                  <text x={10} y={22} className={styles.name()}>{truncate(placed.id, nameChars)}</text>{' '}
+                  <text x={NODE_WIDTH - 10} y={21} textAnchor="end" className={styles.kind()}>{KIND_LABEL[kind]}</text>{' '}
                   <text x={10} y={42} className={styles.stats()}>
                     {plural(node.requests, 'req', 'req')} · <tspan className={flaggedNode ? 'fill-intent-danger' : undefined}>{formatServiceErrorRate(node.errors, node.requests)} err</tspan>
-                  </text>
+                  </text>{' '}
                   <text x={10} y={60} className={styles.latency()}>
                     avg {formatTraceDuration(node.avgDuration)}{node.p95Duration !== undefined ? ` · p95 ${formatTraceDuration(node.p95Duration)}` : ''}
                   </text>

@@ -81,7 +81,7 @@ describe('nearestLogIndex', () => {
 });
 
 describe('describeLogEntry', () => {
-  it('says time, severity, service and message', () => {
-    expect(describeLogEntry(entries[1])).toBe('Oct 22 14:00:00.000 UTC, Info, web, Request started');
+  it('says what the line shows, in its order, then the time zone', () => {
+    expect(describeLogEntry(entries[1])).toBe('Oct 22 14:00:00.000, Info, web, Request started, time in UTC');
   });
 });

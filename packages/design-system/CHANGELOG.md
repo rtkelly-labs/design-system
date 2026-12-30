@@ -11,6 +11,15 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**Rows that are read out as a sentence start with what they show, in its order.** Someone who speaks to their computer can then say what they see. What is not on screen follows. Change tests that look for the old names:
+- `TraceWaterfall` and `TraceViewer`: `cart.load 120ms, cart, starts at 40ms`, not `cart.load, cart, starts at 40ms, takes 120ms`. The name is now the row's text and not an `aria-label`, so `describeTraceSpan` is gone.
+- `RunTree`: `bencher haiku-5.5 Benchmark against upstream · 1 tool call done $0.03 16.8s · 24k tokens`, not `bencher, haiku-5.5, done, Benchmark against upstream, $0.03, 16.8s, 1 tool call`. The same goes for `describeRunNode`.
+- `LogViewer`: `Oct 22 14:00:00.000, Info, web, Request started, time in UTC`. `UTC` was after the time.
+- `ServiceMap`: `auth, svc, 40 req, 0% err, avg 30ms, p95 34ms, service, 0 errors in 40 requests, called by 1 service, calls 0 services`.
+- `IndexShell`: the dock's last button is `All, Works menu`, or `All, 5 in Jobs, Works menu` when something there needs acting on.
+- `DocsHeader`: the search button is `Search ⌘K, documentation`. With no `searchShortcut` it is still `Search documentation`.
+- `Card`: the link that shows `Learn more` is `Learn more about` and the title, not `Link to` and the title.
+
 **Charts and backgrounds can be drawn at any moment**, for a video frame or a scroll position. Nothing to do. `barsBetween(from, to, moment)` and `seriesBetween` give a chart's data part of the way to its values. `BarChart` takes `valueDomain`, which holds its axis while the bars move, and `formatValue`. `GeneratedBackground` takes `moment`, from 0 to 1, for the still. `animated` still runs on a clock, so do not capture it.
 
 **`Pagination` is a strip on a rule, with no boxes.** The current page is a thicker piece of the rule, and the ends are arrows. Three things to check:

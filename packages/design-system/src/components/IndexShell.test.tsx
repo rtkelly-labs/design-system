@@ -1182,7 +1182,7 @@ describe('ShellPanel', () => {
 
     it('opens the menu from its last button', () => {
       renderShell({ dock: ['jobs'] });
-      fireEvent.click(within(dock()!).getByRole('button', { name: 'Menu' }));
+      fireEvent.click(within(dock()!).getByRole('button', { name: 'All, Menu' }));
       expect(slot('index-shell-corner').getAttribute('aria-expanded')).toBe('true');
       expect(dock()).toBeNull();
     });
@@ -1203,7 +1203,7 @@ describe('ShellPanel', () => {
       }];
       renderShell({ groups, dock: ['machine', 'post'] });
       expect(within(dock()!).getByRole('link', { name: /Machine/ }).textContent).toContain('2');
-      expect(within(dock()!).getByRole('button', { name: 'Menu. Jobs: 5' }).textContent).toContain('5');
+      expect(within(dock()!).getByRole('button', { name: 'All, 5 in Jobs, Menu' }).textContent).toContain('5');
       expect(slot('index-shell-handle').textContent).toBe('5');
     });
 
