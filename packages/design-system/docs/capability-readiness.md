@@ -144,7 +144,7 @@ component for it.
 - **Domain components** — `ProductCard`, `Calendar`, `Player` — are not rows. They compose
   capabilities; they are not one.
 - **Not yet asked for:** date picker, carousel, file upload, OTP input, tree view, resizable panels,
-  menubar, context menu, rich-text controls.
+  menubar, rich-text controls.
 
 These are **absent from the table, not marked `absent` in it**. The difference matters: an `absent`
 row blocks 1.0; a missing row is a statement that nobody needs it yet. Adding one is a proposal,
