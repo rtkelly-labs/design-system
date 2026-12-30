@@ -45,7 +45,7 @@ navigation* and *General site layout* with #246, *Long-form content* with #250, 
 | Navigate somewhere | `Button` with `href` (renders `<a>`); inline links styled by `Prose` | `ready` | |
 | Primary site navigation | `SiteNav` + `SiteNavItem` — groups open in `Menu`; the current page comes from the consumer's route via `LinkProvider` | `ready` | |
 | Mobile navigation | `MobileNav` — the same `SiteNavItem`s in a left `Drawer` | `ready` | |
-| Context actions | `Menu` — items, a radio group, a separator | `ready` | |
+| Context actions | `Menu` — items, a radio group, a separator; `ContextMenu` — the same, on a right click or a long press | `ready` | |
 | Switch sections | `Tabs` | `ready` | |
 | Explain an icon/control | `Tooltip` | `ready` | |
 | Show contextual content | `Popover` | `ready` | |
@@ -145,7 +145,7 @@ component for it.
 - **Domain components** — `ProductCard`, `Calendar`, `Player` — are not rows. They compose
   capabilities; they are not one.
 - **Not yet asked for:** date picker, carousel, file upload, OTP input, tree view, resizable panels,
-  menubar, context menu, rich-text controls.
+  menubar, rich-text controls.
 
 These are **absent from the table, not marked `absent` in it**. The difference matters: an `absent`
 row blocks 1.0; a missing row is a statement that nobody needs it yet. Adding one is a proposal,

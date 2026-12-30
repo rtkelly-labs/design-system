@@ -113,6 +113,8 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-overlays-popover--open', snapshot: 'popover-open.png' },
   { id: 'components-overlays-a11ymenu--open', snapshot: 'a11ymenu-open.png' },
   { id: 'components-overlays-menu--actions', snapshot: 'menu-actions.png' },
+  { id: 'components-overlays-contextmenu--on-a-row', snapshot: 'contextmenu-on-a-row.png' },
+  { id: 'components-overlays-contextmenu--nested-areas', snapshot: 'contextmenu-nested-areas.png' },
   // `fullPage`: the report frame is a page, and the part most likely to drift
   // — the header strip against the body rhythm — is only visible whole.
   {

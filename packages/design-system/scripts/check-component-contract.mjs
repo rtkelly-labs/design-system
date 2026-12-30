@@ -113,7 +113,6 @@ const KNOWN_GAPS = {
   TableFooter: ['ref'],
   TableHead: ['ref'],
   TableHeader: ['ref'],
-  TableRow: ['ref'],
   XIcon: ['ref'],
 
   Tag: ['spread'],
