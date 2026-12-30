@@ -3,6 +3,7 @@
 import {
   createContext,
   forwardRef,
+  Fragment,
   Suspense,
   useCallback,
   useContext,
@@ -34,7 +35,7 @@ import { SegmentedControl } from './SegmentedControl';
 import type { SegmentedControlChoice } from './SegmentedControl';
 
 /** A choice about the application itself, for the menu's footer. It takes effect at once, and the application keeps it. */
-export interface IndexShellSetting {
+export interface AppShellSetting {
   /** What is being chosen: "Theme". */
   label: string;
   /** What it can be set to, in order. Two to five, a word each. */
@@ -46,7 +47,7 @@ export interface IndexShellSetting {
 }
 
 /** Something that is so about the application, for the menu's footer. */
-export interface IndexShellFact {
+export interface AppShellFact {
   /** What it is about: "Version". */
   label: string;
   /** The fact, short: "0.21.0". */
@@ -61,14 +62,14 @@ export interface IndexShellFact {
  * What the index can show with a destination: its `icon` before the label, its
  * `description` under it, its status (`note`) at the end of the line.
  */
-export type IndexShellDetail = 'icon' | 'description' | 'status';
+export type AppShellDetail = 'icon' | 'description' | 'status';
 
 /**
- * One destination in an `IndexShell`'s index. It says what is true of the
+ * One destination in an `AppShell`'s index. It says what is true of the
  * destination; which of that is shown, and how, is the shell's, so every entry
  * is presented the same way.
  */
-export interface IndexShellPage {
+export interface AppShellPage {
   /** Unique across every group. Matched against `activeId`. */
   id: string;
   /** What the entry reads as, and what a search matches first. */
@@ -90,18 +91,20 @@ export interface IndexShellPage {
    * size, so a tile is bigger only when it has something to say: a `figure`
    * makes it large, `text` alone makes it wide. The list does not show it.
    */
-  live?: IndexShellLive;
+  live?: AppShellLive;
   /**
    * What it looks like, drawn beside the list while the entry is pointed at or
-   * has focus. Pass several, each named, and they can be stepped through. It is
-   * looked at and not used: nothing in it takes the pointer or focus. It is
-   * drawn only while it shows, so a `lazy` component is fetched when it is wanted.
+   * has focus. Pass several, each named, and they can be stepped through. On a
+   * phone or a touch screen the list is tiles, each with its first one on it, so
+   * they are all drawn at once: keep them light. It is looked at and not used:
+   * nothing in it takes the pointer or focus. It is drawn only while it shows,
+   * so a `lazy` component is fetched when it is wanted.
    */
-  preview?: ReactElement | readonly IndexShellPreview[];
+  preview?: ReactElement | readonly AppShellPreview[];
 }
 
 /** What a launcher's tile says about its page, beside the name. */
-export interface IndexShellLive {
+export interface AppShellLive {
   /** The one figure to read from across the room: "2 open", "98%". */
   figure?: string | number;
   /** A few words more, or a line for each of the latest things. */
@@ -109,10 +112,10 @@ export interface IndexShellLive {
 }
 
 /** What the one coloured tile of a launcher means. */
-export type IndexShellHighlight = 'urgent' | 'current';
+export type AppShellHighlight = 'urgent' | 'current';
 
 /** One of the ways a destination can look. */
-export interface IndexShellPreview {
+export interface AppShellPreview {
   /** What this one shows: "Primary", "Empty". */
   label: string;
   /** The picture itself. It is scaled down to fit. */
@@ -120,11 +123,11 @@ export interface IndexShellPreview {
 }
 
 /** Some of a big section's pages, under a name. */
-export interface IndexShellPart {
+export interface AppShellPart {
   /** Its name, and a word its pages are found by. Unique within the section. */
   label: string;
   /** The destinations, in order. */
-  items: readonly IndexShellItem[];
+  items: readonly AppShellItem[];
 }
 
 /**
@@ -132,16 +135,16 @@ export interface IndexShellPart {
  * way to a landing page of its own, holding its pages and its `overview`. A page
  * in it can be a section too, and is stepped into the same way.
  */
-export interface IndexShellSection extends Omit<IndexShellPage, 'href'> {
+export interface AppShellSection extends Omit<AppShellPage, 'href'> {
   /** Its own page, if it has one. The landing page's title links to it. */
   href?: string;
   /** What is in it, in one list. A note in here that needs acting on shows on the section until it has a note of its own. */
-  items?: readonly IndexShellItem[];
+  items?: readonly AppShellItem[];
   /**
    * What is in it, in named parts. For a section too long to read as one list:
    * the parts are listed, with the pages of one beside them. Any `items` come first.
    */
-  groups?: readonly IndexShellPart[];
+  groups?: readonly AppShellPart[];
   /**
    * Anything else its landing page should show, under its pages: figures, what
    * is running, what was opened last. The title, the way back and the pages
@@ -150,27 +153,27 @@ export interface IndexShellSection extends Omit<IndexShellPage, 'href'> {
    * As a function it is given the group's accent, so a chart or a bar can wear
    * the colour of the section it is in.
    */
-  overview?: ReactNode | ((accent: IndexShellAccent) => ReactNode);
+  overview?: ReactNode | ((accent: AppShellAccent) => ReactNode);
 }
 
-/** An entry in an `IndexShell`'s index: a page, or a section to step into. */
-export type IndexShellItem = IndexShellPage | IndexShellSection;
+/** An entry in an `AppShell`'s index: a page, or a section to step into. */
+export type AppShellItem = AppShellPage | AppShellSection;
 
 /** The colour of a group of destinations. Emphasis, not meaning: a status is an intent. */
-export type IndexShellAccent = 'primary' | 'secondary' | 'tertiary';
+export type AppShellAccent = 'primary' | 'secondary' | 'tertiary';
 
 /** A named group of destinations. */
-export interface IndexShellGroup {
+export interface AppShellGroup {
   /** The group's heading, and a word its entries are found by. Unique within the index. */
   label: string;
   /** The destinations, in order. */
-  items: readonly IndexShellItem[];
+  items: readonly AppShellItem[];
   /**
    * The group's colour, and the colour the corner takes on its pages. Unset,
    * groups take the three accents in turn, so set it where a group must keep
    * its colour however the list is reordered.
    */
-  accent?: IndexShellAccent;
+  accent?: AppShellAccent;
   /**
    * Leave the group out until a search matches it. For a set too long to list
    * unasked — every repository, every customer.
@@ -179,31 +182,31 @@ export interface IndexShellGroup {
 }
 
 /** Something a page can do, listed in its `ShellPanel` beside the places it links to. */
-export interface ShellPanelAction extends Omit<IndexShellPage, 'href'> {
+export interface ShellPanelAction extends Omit<AppShellPage, 'href'> {
   /** Called once the index has closed and the page can take focus again. */
   onSelect: () => void;
 }
 
 /** An entry in a `ShellPanel`: a page, a section to step into, or something to do. */
-export type ShellPanelItem = IndexShellItem | ShellPanelAction;
+export type ShellPanelItem = AppShellItem | ShellPanelAction;
 
 const isAction = (item: ShellPanelItem): item is ShellPanelAction => 'onSelect' in item;
 
-function isSection(item: ShellPanelItem): item is IndexShellSection {
+function isSection(item: ShellPanelItem): item is AppShellSection {
   return ('items' in item && item.items !== undefined) || ('groups' in item && item.groups !== undefined) || ('overview' in item && item.overview != null);
 }
 
-const partsOf = (item: ShellPanelItem): readonly IndexShellPart[] => ('groups' in item && item.groups) || [];
+const partsOf = (item: ShellPanelItem): readonly AppShellPart[] => ('groups' in item && item.groups) || [];
 
 /** An entry inside a section, and the names it is under there: "eu-west", "Checkout". */
 interface Inner {
-  item: IndexShellItem;
+  item: AppShellItem;
   via: readonly string[];
 }
 
 // Everything inside, however deep.
 function innerOf(item: ShellPanelItem, via: readonly string[] = []): Inner[] {
-  const within = (items: readonly IndexShellItem[], under: readonly string[]) => (
+  const within = (items: readonly AppShellItem[], under: readonly string[]) => (
     items.flatMap((one) => [{ item: one, via: under }, ...innerOf(one, [...under, one.label])])
   );
   return [
@@ -237,9 +240,9 @@ function trailTo(items: readonly ShellPanelItem[], id?: string): readonly string
 const sizeOf = ({ live }: ShellPanelItem) => (live?.figure !== undefined ? 'large' : live?.text !== undefined ? 'wide' : 'small');
 const SPAN = { small: 'min-w-0', wide: 'col-span-2 min-w-0', large: 'col-span-2 row-span-2 min-w-0' } as const;
 
-const isList = (preview: IndexShellPage['preview']): preview is readonly IndexShellPreview[] => Array.isArray(preview);
+const isList = (preview: AppShellPage['preview']): preview is readonly AppShellPreview[] => Array.isArray(preview);
 
-function previewsOf(item?: ShellPanelItem): readonly IndexShellPreview[] {
+function previewsOf(item?: ShellPanelItem): readonly AppShellPreview[] {
   if (!item?.preview) return [];
   return isList(item.preview) ? item.preview : [{ label: item.label, content: item.preview }];
 }
@@ -263,12 +266,12 @@ function findsInside(words: readonly string[], { item, via }: Inner, section: Sh
 
 const NO_ITEMS: readonly ShellPanelItem[] = [];
 
-const ACCENTS: readonly IndexShellAccent[] = ['primary', 'secondary', 'tertiary'];
+const ACCENTS: readonly AppShellAccent[] = ['primary', 'secondary', 'tertiary'];
 
 // Where the index shows the parts of a section or the pages of one, and not both. It is Tailwind's `max-sm`.
 const isNarrow = () => typeof window.matchMedia === 'function' && window.matchMedia('(width < 40rem)').matches;
 
-// Where a preview is not drawn: the opposite of `md:[@media(hover:hover)]`, which hides it in the styles.
+// Where there is no panel for a preview, and each is on its entry's tile: the opposite of `md:[@media(hover:hover)]`, which hides it in the styles.
 const NO_PREVIEW = '(width < 48rem), (hover: none)';
 const previewQuery = () => (typeof window.matchMedia === 'function' ? window.matchMedia(NO_PREVIEW) : undefined);
 const onPreviewRoom = (onChange: () => void) => {
@@ -360,6 +363,12 @@ const shell = recipe({
     preview: 'sticky top-0 hidden self-start border border-edge-default bg-surface-base md:[@media(hover:hover)]:block',
     frame: 'relative h-44 overflow-hidden border-b border-edge-default',
     art: 'absolute top-0 left-0 w-max max-w-104 min-w-24 origin-top-left',
+    // Where the panel has no room, a list with previews is tiles: at least two across, each with its picture over its name.
+    pictures: 'm-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(7rem,50%-0.375rem),1fr))] gap-3 p-0 px-3 max-[24rem]:gap-2',
+    // The link is the whole tile, with room kept for the picture, which lies over it: a link cannot hold what may have links in it.
+    picture:
+      'pointer-events-none absolute inset-x-px top-px flex aspect-4/3 items-center justify-center overflow-hidden border-b border-edge-default bg-surface-base '
+      + 'text-content-muted strong:inset-x-0.5 strong:top-0.5',
     options: 'flex items-center border-b border-edge-default pl-3 type-note',
     option: 'min-w-0 flex-1 truncate',
     optionCount: 'px-2 text-content-muted tabular-nums',
@@ -446,6 +455,12 @@ const shell = recipe({
   variants: {
     // Entries beside a list of parts: many, so small.
     small: { true: { entry: 'min-h-8 py-0.5 [@media(pointer:fine)]:min-h-8' } },
+    pictured: {
+      true: {
+        entry: 'h-full flex-col items-stretch gap-0 border border-edge-default px-2 pt-[75%] pb-2 leading-snug max-[24rem]:px-1.5 max-[24rem]:type-note strong:border-2 [@media(pointer:fine)]:min-h-11',
+        label: 'wrap-anywhere',
+      },
+    },
     menu: {
       index: {},
       // Four small tiles to a row, so it needs less width, and the page keeps the rest.
@@ -535,7 +550,7 @@ const shell = recipe({
     found: {
       first: {},
       yes: {},
-      no: { entry: 'opacity-30', tile: 'opacity-30' },
+      no: { entry: 'opacity-30', tile: 'opacity-30', picture: 'opacity-30' },
     },
   },
   compoundVariants: [
@@ -550,7 +565,7 @@ const shell = recipe({
 interface Panel {
   label: string;
   items: readonly ShellPanelItem[];
-  accent?: IndexShellAccent;
+  accent?: AppShellAccent;
   hasContent: boolean;
   setHost: (host: HTMLElement | null) => void;
 }
@@ -560,35 +575,35 @@ interface Panel {
 const PanelsContext = createContext<{ put: (id: string, panel: Panel) => void; remove: (id: string) => void } | null>(null);
 
 /** The shell a component is inside. */
-export interface IndexShellState {
+export interface AppShellState {
   /** Whether the index is showing. */
   open: boolean;
   /** Show or put away the index. */
   setOpen: (open: boolean) => void;
   /** The colour of the current page's group. */
-  accent: IndexShellAccent;
+  accent: AppShellAccent;
 }
 
-const ShellContext = createContext<IndexShellState | null>(null);
+const ShellContext = createContext<AppShellState | null>(null);
 
 // Its value changes only with what is in it. A page that reads it and adds a
 // panel would otherwise be drawn again by its own panel arriving, for ever.
-function ShellState({ open, setOpen, accent, children }: IndexShellState & { children: ReactNode }) {
+function ShellState({ open, setOpen, accent, children }: AppShellState & { children: ReactNode }) {
   const value = useMemo(() => ({ open, setOpen, accent }), [open, setOpen, accent]);
   return <ShellContext.Provider value={value}>{children}</ShellContext.Provider>;
 }
 
 /**
- * The `IndexShell` around a component, or `null` outside one. For content in a
+ * The `AppShell` around a component, or `null` outside one. For content in a
  * `ShellPanel` that closes the index when it is done with, for a page's own
  * button that opens it, and for a chart that wears the section's colour.
  */
-export function useIndexShell(): IndexShellState | null {
+export function useAppShell(): AppShellState | null {
   return useContext(ShellContext);
 }
 
 // Not `accentFillClass`: that turns to another colour under the pointer, and here the colour is what is said.
-const FILL: Record<IndexShellAccent | NonNullable<IndexShellPage['noteIntent']>, string> = {
+const FILL: Record<AppShellAccent | NonNullable<AppShellPage['noteIntent']>, string> = {
   primary: 'bg-accent-primary text-content-inverse',
   secondary: 'bg-accent-secondary text-content-inverse',
   tertiary: 'bg-accent-tertiary text-content-inverse',
@@ -608,7 +623,7 @@ function Picture({ item, className }: { item: ShellPanelItem; className: string 
  * What needs acting on, beside a picture: the number its note starts with, or
  * a mark alone. The words are there for a screen reader and on hover.
  */
-function Count({ item }: { item: Pick<IndexShellPage, 'note' | 'noteIntent'> }) {
+function Count({ item }: { item: Pick<AppShellPage, 'note' | 'noteIntent'> }) {
   if (!item.noteIntent) return null;
   const note = String(item.note ?? '');
   const number = /^\d+/.exec(note)?.[0];
@@ -622,11 +637,11 @@ function Count({ item }: { item: Pick<IndexShellPage, 'note' | 'noteIntent'> }) 
 
 interface DockProps {
   label: string;
-  pages: readonly { item: IndexShellPage; accent: IndexShellAccent }[];
+  pages: readonly { item: AppShellPage; accent: AppShellAccent }[];
   /** The most pressing thing in the pages that are not here. It shows on the last button. */
   elsewhere?: ShellPanelItem;
   activeId?: string;
-  highlight: IndexShellHighlight;
+  highlight: AppShellHighlight;
   onChoose: (id: string) => (event: MouseEvent) => void;
   onMenu: () => void;
   menuRef: Ref<HTMLButtonElement>;
@@ -663,9 +678,9 @@ function Dock({ label, pages, elsewhere, activeId, highlight, onChoose, onMenu, 
   }, [dismissed]);
   const urgent = mostUrgent([...pages.map(({ item }) => item), ...(elsewhere ? [elsewhere] : [])]);
   return (
-    <nav ref={nav} data-slot="index-shell-dock" data-dismissed={dismissed ? '' : undefined} aria-label={`${label}, main pages`} className={styles.dock()}>
+    <nav ref={nav} data-slot="app-shell-dock" data-dismissed={dismissed ? '' : undefined} aria-label={`${label}, main pages`} className={styles.dock()}>
       {/* What needs acting on shows on the handle too, or hiding the dock would hide it. */}
-      <span aria-hidden="true" data-slot="index-shell-handle" className={styles.handle()}>
+      <span aria-hidden="true" data-slot="app-shell-handle" className={styles.handle()}>
         <span className="h-px w-10 bg-content-secondary" />
         {urgent && <Count item={urgent} />}
       </span>
@@ -707,21 +722,21 @@ function Dock({ label, pages, elsewhere, activeId, highlight, onChoose, onMenu, 
 }
 
 /** A group as the index draws it: the application's, or a panel a page added. */
-interface DrawnGroup extends Omit<IndexShellGroup, 'items' | 'accent'> {
+interface DrawnGroup extends Omit<AppShellGroup, 'items' | 'accent'> {
   key: string;
-  accent: IndexShellAccent;
+  accent: AppShellAccent;
   items: readonly (ShellPanelItem)[];
   panel?: Panel;
 }
 
-export interface IndexShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'className'> {
+export interface AppShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'className'> {
   /**
    * What the index is called — "Rig menu". The accessible name of the corner
    * control and of the navigation it opens.
    */
   label: string;
   /** Every destination in the application. The index is its only navigation. */
-  groups: readonly IndexShellGroup[];
+  groups: readonly AppShellGroup[];
   /** The entry for the current page. Marked `aria-current="page"`, and read out with the corner control's name. */
   activeId?: string;
   /**
@@ -735,9 +750,9 @@ export interface IndexShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
    * and `facts` are the menu's footer; `footer` says how it is shown. Leave
    * the theme out under an `A11yProvider`: `accessibility` offers it.
    */
-  settings?: readonly IndexShellSetting[];
+  settings?: readonly AppShellSetting[];
   /** What is so about the application: the version, the connection, who is signed in. */
-  facts?: readonly IndexShellFact[];
+  facts?: readonly AppShellFact[];
   /**
    * How `settings` and `facts` are shown to someone with a wide screen and a
    * mouse. `bar`, the default, is a status bar across the window: dense, for
@@ -756,7 +771,7 @@ export interface IndexShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
    * labels alone. One choice for the whole index, not one per entry: an entry
    * with nothing to show for a part leaves it empty.
    */
-  show?: readonly IndexShellDetail[];
+  show?: readonly AppShellDetail[];
   /**
    * Draws the end of every entry's line instead of its status: a shortcut, an
    * owner, a sparkline. Called for each entry with the same rules, so look up
@@ -778,7 +793,7 @@ export interface IndexShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
    * to act on, nothing is filled. `current` is the page they are on. Either way
    * what needs acting on has its count, and the current page a line.
    */
-  highlight?: IndexShellHighlight;
+  highlight?: AppShellHighlight;
   /**
    * The few pages people go between all day, by `id`: three to five. With a
    * mouse on a wide screen they are a dock, hidden under the bottom edge until
@@ -845,18 +860,18 @@ const foot = recipe({
 });
 
 interface FooterProps {
-  settings: readonly IndexShellSetting[];
-  facts: readonly IndexShellFact[];
+  settings: readonly AppShellSetting[];
+  facts: readonly AppShellFact[];
   /** The reader's settings, where they are offered here. */
   a11y: A11yContextValue | undefined;
 }
 
-const chosen = ({ choices, value }: IndexShellSetting) => choices.find((choice) => choice.value === value)?.label ?? value;
+const chosen = ({ choices, value }: AppShellSetting) => choices.find((choice) => choice.value === value)?.label ?? value;
 
 function FooterBar({ settings, facts, a11y, open }: FooterProps & { open: boolean }) {
   const styles = foot({ open });
   return (
-    <div data-slot="index-shell-bar" className={styles.bar()}>
+    <div data-slot="app-shell-bar" className={styles.bar()}>
       {settings.map((setting) => (
         <Menu
           key={setting.label}
@@ -930,7 +945,7 @@ function FooterCorner({ settings, facts, a11y, always }: FooterProps & { always:
       title="Options"
       className={a11y && A11Y_PANEL}
       trigger={(
-        <button type="button" data-slot="index-shell-options" className={styles.corner()}>
+        <button type="button" data-slot="app-shell-options" className={styles.corner()}>
           <span className={styles.square()}><SlidersIcon size="md" /></span>
           <span className={styles.summary()}>
             <span>
@@ -976,6 +991,35 @@ const useMeasure = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 /** How long a pointer rests on an entry before it is previewed, so crossing the list on the way somewhere changes nothing. */
 const REST = 90;
 
+/** A preview, scaled down to fit its frame. `least` is as small as it may get, and what does not fit then is cut off. */
+function Fitted({ children, className, gap, least = 0 }: { children: ReactNode; className: string; gap: number; least?: number }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const art = useRef<HTMLDivElement>(null);
+  useMeasure(() => {
+    const from = art.current;
+    const into = frame.current;
+    if (!from || !into) return;
+    from.toggleAttribute('inert', true);
+    const fit = () => {
+      const scale = Math.max(least, Math.min(1, (into.clientWidth - gap * 2) / from.scrollWidth, (into.clientHeight - gap * 2) / from.scrollHeight));
+      const middle = (room: number, size: number) => Math.max(gap, (room - size * scale) / 2);
+      from.style.transform = `translate(${middle(into.clientWidth, from.scrollWidth)}px, ${middle(into.clientHeight, from.scrollHeight)}px) scale(${scale})`;
+    };
+    fit();
+    // What is drawn may arrive late, or change size once it has its data.
+    if (typeof ResizeObserver === 'undefined') return;
+    const watcher = new ResizeObserver(fit);
+    watcher.observe(from);
+    watcher.observe(into);
+    return () => watcher.disconnect();
+  }, [children, gap, least]);
+  return (
+    <div ref={frame} aria-hidden="true" className={className}>
+      <div ref={art} className={shell().art()}><Suspense>{children}</Suspense></div>
+    </div>
+  );
+}
+
 interface PreviewProps {
   item: ShellPanelItem;
   at: number;
@@ -987,34 +1031,9 @@ function Preview({ item, at, onStep }: PreviewProps) {
   const styles = shell();
   const options = previewsOf(item);
   const option = options[at];
-  const frame = useRef<HTMLDivElement>(null);
-  const art = useRef<HTMLDivElement>(null);
-  useMeasure(() => {
-    const from = art.current;
-    const into = frame.current;
-    if (!from || !into) return;
-    from.toggleAttribute('inert', true);
-    const fit = () => {
-      const gap = 12;
-      const scale = Math.max(0.4, Math.min(1, (into.clientWidth - gap * 2) / from.scrollWidth, (into.clientHeight - gap * 2) / from.scrollHeight));
-      const middle = (room: number, size: number) => Math.max(gap, (room - size * scale) / 2);
-      from.style.transform = `translate(${middle(into.clientWidth, from.scrollWidth)}px, ${middle(into.clientHeight, from.scrollHeight)}px) scale(${scale})`;
-    };
-    fit();
-    // What is drawn may arrive late, or change size once it has its data.
-    if (typeof ResizeObserver === 'undefined') return;
-    const watcher = new ResizeObserver(fit);
-    watcher.observe(from);
-    watcher.observe(into);
-    return () => watcher.disconnect();
-  }, [option]);
   return (
-    <div data-slot="index-shell-preview" className={styles.preview()}>
-      {option && (
-        <div ref={frame} aria-hidden="true" className={styles.frame()}>
-          <div ref={art} className={styles.art()}><Suspense>{option.content}</Suspense></div>
-        </div>
-      )}
+    <div data-slot="app-shell-preview" className={styles.preview()}>
+      {option && <Fitted className={styles.frame()} gap={12} least={0.4}>{option.content}</Fitted>}
       {option && options.length > 1 && (
         <div className={styles.options()}>
           <span className={styles.option()}>{option.label}</span>
@@ -1052,7 +1071,7 @@ function MoreBelow({ scroller }: { scroller: HTMLElement | null }) {
     const measure = () => {
       if (scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight <= SCROLL_PADDING) return setBelow(null);
       const end = scroller.getBoundingClientRect().bottom - (strip.current?.offsetHeight ?? 0);
-      const headings = [...scroller.querySelectorAll('[data-slot="index-shell-group"]')];
+      const headings = [...scroller.querySelectorAll('[data-slot="app-shell-group"]')];
       setBelow(headings.filter((one) => one.getBoundingClientRect().top >= end).map((one) => one.textContent).join(', '));
     };
     measure();
@@ -1071,7 +1090,7 @@ function MoreBelow({ scroller }: { scroller: HTMLElement | null }) {
           ref={strip}
           type="button"
           tabIndex={-1}
-          data-slot="index-shell-more"
+          data-slot="app-shell-more"
           aria-label={`More below${below && `: ${below}`}`}
           className={styles.more()}
           onClick={() => scroller?.scrollBy({ top: scroller.clientHeight * 0.8 })}
@@ -1124,7 +1143,8 @@ function MoreBelow({ scroller }: { scroller: HTMLElement | null }) {
  *
  * There is no setting for how the index is arranged. `items` in an item make it
  * a section; `groups` in one list its parts with the pages of one beside them; a
- * `preview` on any entry gives the list a panel that shows it. Each works at any
+ * `preview` on any entry gives the list a panel that shows it or, on a phone and
+ * a touch screen, makes the list tiles with the pictures on them. Each works at any
  * depth, with the others, in the application's groups and in a `ShellPanel`.
  *
  * The keys are the same in every form. Up and down walk a list, right goes
@@ -1145,12 +1165,12 @@ function MoreBelow({ scroller }: { scroller: HTMLElement | null }) {
  *
  * @example
  * ```tsx
- * <IndexShell label="Rig menu" activeId="jobs" groups={groups}>
+ * <AppShell label="Rig menu" activeId="jobs" groups={groups}>
  *   <ShellPage title="Jobs" actions={<Button size="sm">Run due jobs</Button>}>…</ShellPage>
- * </IndexShell>
+ * </AppShell>
  * ```
  */
-export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function IndexShell(
+export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppShell(
   {
     label,
     groups,
@@ -1238,9 +1258,8 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     latest.current.onOpenChange?.(next);
   }, []);
 
-  // `inert` through the DOM: React 18, which the peer range allows, does not
-  // know the boolean. The index stays visible while it slides shut, and focus
-  // that went into it then would be lost when it hides.
+  // The index stays visible while it slides shut, and focus that went into it
+  // then would be lost when it hides, so it is `inert` from the press.
   const wasOpen = useRef(false);
   useEffect(() => {
     sheet.current?.toggleAttribute('inert', open);
@@ -1304,7 +1323,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
 
   const words = text.toLowerCase().split(/\s+/).filter(Boolean);
   const searching = words.length > 0;
-  const coloured = groups.map((group, index): DrawnGroup & { items: readonly IndexShellItem[] } => (
+  const coloured = groups.map((group, index): DrawnGroup & { items: readonly AppShellItem[] } => (
     { ...group, key: group.label, accent: group.accent ?? ACCENTS[index % ACCENTS.length] ?? 'primary' }
   ));
   const here = coloured.find((group) => group.items.some((item) => has(item, activeId)));
@@ -1346,11 +1365,11 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     if (item.id === best?.id) return 'first' as const;
     return matched.has(item.id) ? ('yes' as const) : ('no' as const);
   };
-  const detailOf = (item: ShellPanelItem) => {
+  const detailOf = (item: ShellPanelItem, more = '') => {
     const content = renderDetail ? renderDetail(item) : show.includes('status') ? item.note : undefined;
     if (content == null || content === false) return null;
     const chip = !renderDetail && item.noteIntent && [styles.chip(), accentFillClass(item.noteIntent)];
-    return <span data-slot="index-shell-detail" className={styles.detail({ class: chip })}>{content}</span>;
+    return <span data-slot="app-shell-detail" className={styles.detail({ class: [chip, more] })}>{content}</span>;
   };
   const choose = (id: string) => (event: MouseEvent) => {
     // One that leaves this page as it is: a modified click, a link out to its own tab, an address or a phone number.
@@ -1380,13 +1399,13 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     : undefined;
   const docked = (dock ?? []).flatMap((wanted) => {
     const at = coloured.find((group) => group.items.some((item) => has(item, wanted)));
-    const item = at?.items.flatMap((one): IndexShellItem[] => [one as IndexShellItem, ...innerOf(one).map((inner) => inner.item)]).find((one) => one.id === wanted);
-    return at && item?.href !== undefined ? [{ item: told(item) as IndexShellPage, accent: at.accent }] : [];
+    const item = at?.items.flatMap((one): AppShellItem[] => [one as AppShellItem, ...innerOf(one).map((inner) => inner.item)]).find((one) => one.id === wanted);
+    return at && item?.href !== undefined ? [{ item: told(item) as AppShellPage, accent: at.accent }] : [];
   });
   const hasDock = docked.length > 0;
   // What needs acting on somewhere the dock does not lead.
   const elsewhere = mostUrgent(coloured
-    .flatMap((group) => group.items.flatMap((item): IndexShellItem[] => [item as IndexShellItem, ...innerOf(item).map((one) => one.item)]))
+    .flatMap((group) => group.items.flatMap((item): AppShellItem[] => [item as AppShellItem, ...innerOf(item).map((one) => one.item)]))
     .filter((item) => !docked.some((one) => has(one.item, item.id))));
   // Of everything listed and not of what a search has left, so the colour does not move while someone types.
   const urgent = mostUrgent(listed.filter((group) => !group.searchOnly).flatMap((group) => group.items).map((item) => told(item)));
@@ -1406,6 +1425,8 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     return () => clearTimeout(timer);
   }, [open]);
   const preview = looked && lingers && room && <Preview item={looked} at={at} onStep={turn} />;
+  // With no panel, the lists that have previews are tiles with the previews on them.
+  const pictured = (items: readonly ShellPanelItem[]) => looked !== undefined && lingers && !room && items.some((item) => item.preview);
   const watch = (id: string) => {
     const see = () => setLook((now) => (now.id === id ? now : { id, at: 0 }));
     return {
@@ -1418,7 +1439,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     };
   };
 
-  const stepIn = (section: IndexShellSection) => {
+  const stepIn = (section: AppShellSection) => {
     refocus.current = {};
     setSteps([...steps, { text, trail, part: reading?.label }]);
     setTrail(trailTo(listed.flatMap((group) => group.items), section.id));
@@ -1444,7 +1465,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     const to = refocus.current;
     if (!to) return;
     refocus.current = null;
-    const all = [...(nav.current?.querySelectorAll<HTMLElement>('[data-slot="index-shell-item"], [data-slot="index-shell-part"]') ?? [])];
+    const all = [...(nav.current?.querySelectorAll<HTMLElement>('[data-slot="app-shell-item"], [data-slot="app-shell-part"]') ?? [])];
     if (to.id === undefined && to.part === undefined) (all[0] ?? corner.current)?.focus({ preventScroll: true });
     else (all.find((one) => (to.part === undefined ? one.dataset.id === to.id : one.dataset.part === to.part)) ?? field.current)?.focus();
   });
@@ -1456,8 +1477,8 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     const from = event.target as HTMLElement;
     // What a narrow index has put away takes no focus.
     const all = (selector: string) => [...(nav.current?.querySelectorAll<HTMLElement>(selector) ?? [])].filter((one) => one.checkVisibility?.() ?? true);
-    const entries = all('[data-slot="index-shell-item"]:not([tabindex="-1"])');
-    const tabs = all('[data-slot="index-shell-part"]');
+    const entries = all('[data-slot="app-shell-item"]:not([tabindex="-1"])');
+    const tabs = all('[data-slot="app-shell-part"]');
     const go = (to?: HTMLElement | null) => {
       event.preventDefault();
       to?.focus();
@@ -1475,14 +1496,18 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     const list = tabs.includes(from) ? tabs : entries;
     const index = list.indexOf(from);
     if (index < 0) return;
+    const item = everything.find((one) => one.id === from.dataset.id);
     if (from.dataset.tile !== undefined) {
       const to = beside(list, index, event.key);
-      if (to !== undefined) {
+      // Among pictures left and right move along a row, and past its start or into a section they do as in a list.
+      const along = to?.dataset.tile === 'picture' && to !== from && Math.abs(to.getBoundingClientRect().top - from.getBoundingClientRect().top) <= 1;
+      const inAndOut = from.dataset.tile === 'picture'
+        && ((event.key === 'ArrowLeft' && !along) || (event.key === 'ArrowRight' && item && isSection(item)));
+      if (to !== undefined && !inAndOut) {
         go(to ?? field.current);
         return;
       }
     }
-    const item = everything.find((one) => one.id === from.dataset.id);
     switch (event.key) {
       case 'ArrowDown': go(list[Math.min(index + 1, list.length - 1)]); break;
       case 'ArrowUp': go(index === 0 ? field.current : list[index - 1]); break;
@@ -1495,11 +1520,11 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
           refocus.current = { id: parts.find((one) => one.label === from.dataset.part)?.items[0]?.id };
           setPart({ label: from.dataset.part, entered: true });
         } else if (item && isSection(item) && item.id !== inside) from.click();
-        else if (item && item.id === looked?.id && at < previews.length - 1) turn(1);
+        else if (room && item && item.id === looked?.id && at < previews.length - 1) turn(1);
         break;
       case 'ArrowLeft':
         event.preventDefault();
-        if (list === entries && item && item.id === looked?.id && at > 0) turn(-1);
+        if (room && list === entries && item && item.id === looked?.id && at > 0) turn(-1);
         else if (from.closest('[role="tabpanel"]')) {
           refocus.current = { part: reading?.label };
           setPart({ label: reading?.label, entered: !isNarrow() });
@@ -1514,14 +1539,14 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
   );
 
   // A page is a link. A section is a button to its landing page, whatever else is showing.
-  const renderEntry = (group: DrawnGroup, item: ShellPanelItem, siblings: DrawnGroup['items'], { small = false, via = '', tile = false } = {}) => {
+  const renderEntry = (group: DrawnGroup, item: ShellPanelItem, siblings: DrawnGroup['items'], { small = false, via = '', tile = false, picture = false } = {}) => {
     const found = foundState(item);
     const section = isSection(item);
     const shownItem = told(item);
     const size = sizeOf(item);
     const { figure, text: words = [] } = item.live ?? {};
     const filled = tile && (highlight === 'current' ? has(item, activeId) : item.id === urgent?.id);
-    const face = shell({ open, found, size, ...(filled ? { filled } : { accent: group.accent }) });
+    const face = shell({ open, found, size, small: small && !picture, pictured: picture, ...(filled ? { filled } : { accent: group.accent }) });
     const content = tile ? (
       <>
         <Picture item={item} className={face.tileIcon()} />
@@ -1534,6 +1559,20 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         {shownItem.noteIntent && (
           <span className={filled && highlight === 'urgent' && figure !== undefined ? 'sr-only' : face.tileDetail()}><Count item={shownItem} /></span>
         )}
+      </>
+    ) : picture ? (
+      <>
+        {/* One run of text, so what follows the name is after its last word and takes no width from the others. */}
+        <span>
+          {/* A name in code has no spaces, so it may break where its next word starts. */}
+          <span data-shape="label" className={face.label({ class: shapeClass('label') })}>
+            {item.label.split(/(?=[A-Z][a-z])/).map((word, index) => <Fragment key={index}>{index > 0 && <wbr />}{word}</Fragment>)}
+          </span>
+          {detailOf(shownItem, 'ml-2')}
+          {section && <ArrowRightIcon size="sm" className="ml-2 inline-block align-middle" />}
+        </span>
+        {via && <span className={styles.via()}>{via}</span>}
+        {show.includes('description') && item.description && <span className={styles.description()}>{item.description}</span>}
       </>
     ) : (
       <>
@@ -1556,29 +1595,26 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
       </>
     );
     const shared = {
-      'data-slot': 'index-shell-item',
+      'data-slot': 'app-shell-item',
       'data-id': item.id,
-      'data-tile': tile ? size : undefined,
+      'data-tile': tile ? size : picture ? 'picture' : undefined,
       'data-filled': filled ? '' : undefined,
       tabIndex: found === 'no' ? -1 : undefined,
-      className: tile ? face.tile({ class: filled && FILL[highlight === 'current' ? group.accent : shownItem.noteIntent!] }) : shell({ open, found, small, accent: group.accent }).entry(),
+      className: tile ? face.tile({ class: filled && FILL[highlight === 'current' ? group.accent : shownItem.noteIntent!] }) : face.entry(),
       ...(looked && watch(item.id)),
     };
-    if (isAction(item)) {
-      return (
-        <button
-          type="button"
-          onClick={() => {
-            chosenAction.current = item.onSelect;
-            setOpen(false);
-          }}
-          {...shared}
-        >
-          {content}
-        </button>
-      );
-    }
-    return isSection(item) ? (
+    const entry = isAction(item) ? (
+      <button
+        type="button"
+        onClick={() => {
+          chosenAction.current = item.onSelect;
+          setOpen(false);
+        }}
+        {...shared}
+      >
+        {content}
+      </button>
+    ) : isSection(item) ? (
       <button
         type="button"
         aria-current={has(item, activeId) ? 'true' : undefined}
@@ -1592,15 +1628,25 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         {content}
       </SiteLink>
     );
+    if (!picture) return entry;
+    const [first] = previewsOf(item);
+    return (
+      <div data-slot="app-shell-picture" className="relative h-full">
+        {entry}
+        {first
+          ? <Fitted className={face.picture()} gap={6}>{first.content}</Fitted>
+          : <span aria-hidden="true" className={face.picture()}><Picture item={item} className="size-10" /></span>}
+      </div>
+    );
   };
 
   return (
     <PortalTypeSetContext.Provider value={typeSet ?? inheritedTypeSet}>
-    <div ref={ref} data-slot="index-shell" {...{ [TYPE_SET_ATTRIBUTE]: typeSet }} data-docked={hasDock ? '' : undefined} className={styles.root({ class: className })} {...props}>
+    <div ref={ref} data-slot="app-shell" {...{ [TYPE_SET_ATTRIBUTE]: typeSet }} data-docked={hasDock ? '' : undefined} className={styles.root({ class: className })} {...props}>
       <button
         ref={corner}
         type="button"
-        data-slot="index-shell-corner"
+        data-slot="app-shell-corner"
         className={styles.corner()}
         aria-label={active ? `${label}, ${active.label}` : label}
         aria-expanded={open}
@@ -1612,13 +1658,13 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         {open ? <CloseIcon size="xl" /> : <IndexIcon size="xl" className={here ? styles.mark() : undefined} />}
       </button>
 
-      <div ref={indexRef} id={id} data-slot="index-shell-index" className={styles.index({ class: hasFooter && footer === 'bar' && 'lg:[@media(pointer:fine)]:pb-8' })}>
+      <div ref={indexRef} id={id} data-slot="app-shell-index" className={styles.index({ class: hasFooter && footer === 'bar' && 'lg:[@media(pointer:fine)]:pb-8' })}>
         <div className={styles.searchRow()}>
           {/* Not `type="search"`: there the first Escape clears the text, and one press should close the index. */}
           <input
             ref={field}
             type="text"
-            data-slot="index-shell-search"
+            data-slot="app-shell-search"
             className={styles.search()}
             aria-label={`Search ${label}`}
             placeholder={searchPlaceholder}
@@ -1633,7 +1679,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         </div>
         {/* The keys are a convenience over links that all work without them. */}
         {landing ? (
-          <div ref={setScroller} data-slot="index-shell-landing" className={styles.landing()}>
+          <div ref={setScroller} data-slot="app-shell-landing" className={styles.landing()}>
             <button type="button" className={styles.out({ class: parts.length > 0 && entered && 'max-sm:hidden' })} onClick={stepOut}>
               <ArrowLeftIcon size="md" />
               {above ?? landing.group.label}
@@ -1653,13 +1699,13 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
               </button>
             )}
             {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
-            <nav ref={nav} data-slot="index-shell-nav" aria-label={landing.section.label} onKeyDown={onKeyDown}>
+            <nav ref={nav} data-slot="app-shell-nav" aria-label={landing.section.label} onKeyDown={onKeyDown}>
               <h2 className={styles.landingTitle({ class: parts.length > 0 && entered && 'max-sm:hidden' })}>
                 {landing.section.href === undefined ? landingLabel : (
                   <SiteLink
                     href={landing.section.href}
                     current={landing.section.id === activeId}
-                    data-slot="index-shell-item"
+                    data-slot="app-shell-item"
                     className={shell({ open, accent: landing.group.accent }).landingLink()}
                     onClick={choose(landing.section.id)}
                   >
@@ -1671,9 +1717,9 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
               <div className={styles.beside({ class: parts.length > 0 && 'mt-4' })}>
                 <div className="min-w-0">
                   {landing.section.items && (
-                    <ul className={styles.landingList({ class: parts.length > 0 && ['mb-4', entered && 'max-sm:hidden'] })}>
+                    <ul className={cn(pictured(landing.section.items) ? styles.pictures() : styles.landingList(), parts.length > 0 && ['mb-4', entered && 'max-sm:hidden'])}>
                       {landing.section.items.map((page, _, list) => (
-                        <li key={page.id}>{renderEntry(landing.group, page, list)}</li>
+                        <li key={page.id}>{renderEntry(landing.group, page, list, { picture: pictured(list) })}</li>
                       ))}
                     </ul>
                   )}
@@ -1686,7 +1732,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
                             type="button"
                             role="tab"
                             id={`${id}-part-${index}`}
-                            data-slot="index-shell-part"
+                            data-slot="app-shell-part"
                             data-part={one.label}
                             aria-selected={one === reading}
                             aria-controls={`${id}-pages`}
@@ -1707,9 +1753,9 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
                         className={cn('min-w-0', !entered && 'max-sm:hidden')}
                       >
                         <p aria-hidden="true" className={styles.partTitle()}>{reading.label}</p>
-                        <ul className={styles.list()}>
+                        <ul className={pictured(reading.items) ? styles.pictures() : styles.list()}>
                           {reading.items.map((page) => (
-                            <li key={page.id}>{renderEntry(landing.group, page, reading.items, { small: true })}</li>
+                            <li key={page.id}>{renderEntry(landing.group, page, reading.items, { small: true, picture: pictured(reading.items) })}</li>
                           ))}
                         </ul>
                       </div>
@@ -1720,7 +1766,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
               </div>
             </nav>
             {landing.section.overview != null && (
-              <div data-slot="index-shell-overview" className={styles.overview()}>
+              <div data-slot="app-shell-overview" className={styles.overview()}>
                 {typeof landing.section.overview === 'function'
                   ? landing.section.overview(landing.group.accent ?? 'primary')
                   : landing.section.overview}
@@ -1731,7 +1777,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
           // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
           <nav
             ref={setNav}
-            data-slot="index-shell-nav"
+            data-slot="app-shell-nav"
             aria-label={label}
             className={styles.nav()}
             onKeyDown={onKeyDown}
@@ -1745,22 +1791,23 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
                 >
                   <div className={styles.headingRow()}>
                     <h2
-                      data-slot="index-shell-group"
+                      data-slot="app-shell-group"
                       className={styles.heading({ class: shell({ open, accent: group.accent }).underline() })}
                     >
                       {group.label}
                     </h2>
                   </div>
-                  {group.items.length > 0 && <ul className={menu === 'launcher' ? styles.tiles() : styles.list()}>
+                  {group.items.length > 0 && <ul className={menu === 'launcher' ? styles.tiles() : pictured(group.items) ? styles.pictures() : styles.list()}>
                     {group.items.map((item) => {
                       const found = searching ? innerOf(item).filter((one) => matched.has(one.item.id)) : [];
+                      const inside = found.map((one) => one.item);
                       return (
-                        <li key={item.id} className={menu === 'launcher' ? (found.length > 0 ? 'col-span-full' : SPAN[sizeOf(item)]) : 'min-w-0'}>
-                          {renderEntry(group, item, group.items, { tile: menu === 'launcher' && found.length === 0 })}
+                        <li key={item.id} className={found.length > 0 ? 'col-span-full min-w-0' : menu === 'launcher' ? SPAN[sizeOf(item)] : 'min-w-0'}>
+                          {renderEntry(group, item, group.items, { tile: menu === 'launcher' && found.length === 0, picture: found.length === 0 && pictured(group.items) })}
                           {found.length > 0 && (
-                            <ul className={shell({ open, accent: group.accent }).inside()}>
+                            <ul className={shell({ open, accent: group.accent }).inside({ class: pictured(inside) && styles.pictures() })}>
                               {found.map(({ item: page, via }) => (
-                                <li key={page.id}>{renderEntry(group, page, found.map((one) => one.item), { via: via.join(', ') })}</li>
+                                <li key={page.id}>{renderEntry(group, page, inside, { via: via.join(', '), picture: pictured(inside) })}</li>
                               ))}
                             </ul>
                           )}
@@ -1786,7 +1833,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
       )}
       {hasFooter && footer === 'bar' && <FooterBar settings={settings} facts={facts} a11y={a11y} open={open} />}
 
-      <div ref={sheet} data-slot="index-shell-sheet" className={styles.sheet()}>
+      <div ref={sheet} data-slot="app-shell-sheet" className={styles.sheet()}>
         <div aria-hidden="true" className={styles.edge()} />
         <PanelsContext.Provider value={registry}>
           <ShellState open={open} setOpen={setOpen} accent={accent}>{children}</ShellState>
@@ -1797,7 +1844,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         <button
           type="button"
           tabIndex={-1}
-          data-slot="index-shell-back"
+          data-slot="app-shell-back"
           aria-label="Back to the page"
           className={styles.back()}
           onClick={() => setOpen(false)}
@@ -1900,7 +1947,7 @@ export interface ShellPageProps extends Omit<HTMLAttributes<HTMLElement>, 'class
 }
 
 /**
- * One page of an `IndexShell`, and its `<main>` landmark.
+ * One page of an `AppShell`, and its `<main>` landmark.
  *
  * Every page has the same first line, and in it the corner is left for the
  * shell's control. What varies is said by the page: `layout` for how it fills
@@ -2012,7 +2059,7 @@ export interface ShellPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
    */
   items?: readonly ShellPanelItem[];
   /** The heading's colour. The current group's, unless it is set. */
-  accent?: IndexShellAccent;
+  accent?: AppShellAccent;
   /**
    * Anything else, under the entries. It is part of the page: it has the page's
    * context, and is gone with it. It is taken down while a section is stepped
@@ -2024,7 +2071,7 @@ export interface ShellPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
 }
 
 /**
- * What one page adds to the index of an `IndexShell`.
+ * What one page adds to the index of an `AppShell`.
  *
  * Render it anywhere inside the page, or in a feature the page uses. It draws
  * nothing there; while it is mounted, a panel with its heading, entries and

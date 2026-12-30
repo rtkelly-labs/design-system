@@ -89,7 +89,7 @@ function KeyList({ keys }: { keys: readonly Key[] }) {
       </div>
       {keys.length === 0 ? (
         <div className="p-4">
-          <EmptyState title="No keys yet" headingLevel={3} description="Create a key to call the API from a script or a build." />
+          <EmptyState className="border-0" title="No keys yet" headingLevel={3} description="Create a key to call the API from a script or a build." />
         </div>
       ) : (
         <Table label="API keys" density="compact" appearance="quiet">

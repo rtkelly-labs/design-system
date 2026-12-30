@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, fn } from 'storybook/test';
 import { ExperimentsView } from '../components/experiments/ExperimentsView';
 
 const meta: Meta<typeof ExperimentsView> = {
@@ -15,8 +16,15 @@ type Story = StoryObj<typeof ExperimentsView>;
 /** Renders its own catalogue; `onSelectExperiment` is the only input. */
 export const Default: Story = {};
 
+/** Each name is a button, and the card around it presses it too. */
 export const WithSelectionHandler: Story = {
-  args: { onSelectExperiment: () => {} },
+  args: { onSelectExperiment: fn() },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: 'Component Library' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onSelectExperiment).toHaveBeenCalledWith('component-library');
+  },
 };
 
 /**

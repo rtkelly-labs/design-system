@@ -180,6 +180,24 @@ export function useStore(one: string) {
   });
 }, 30_000);
 
+describe('awaited-properties', () => {
+  const lintTest = async (body: string) => {
+    const [result] = await eslint.lintText(`import * as fc from 'fast-check';\nit('holds', async () => { ${body} });\n`, {
+      filePath: path.join(ROOT, 'src/lib/__lint_fixture__.test.ts'),
+      warnIgnored: false,
+    });
+    return (result?.messages ?? []).map((m) => m.ruleId);
+  };
+
+  it('rejects a property nothing waits for', async () => {
+    expect(await lintTest('fc.assert(fc.property(fc.nat(), () => true));')).toEqual(['no-restricted-syntax']);
+  });
+
+  it.each(['await fc.assert(fc.property(fc.nat(), () => true));', 'return fc.assert(fc.property(fc.nat(), () => true));'])('accepts %s', async (body) => {
+    expect(await lintTest(body)).toEqual([]);
+  });
+});
+
 describe('scope', () => {
   /**
    * `src/theme/levels.ts` is all hex by design: ladder rule 4 makes every level

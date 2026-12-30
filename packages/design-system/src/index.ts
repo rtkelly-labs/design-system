@@ -5,23 +5,8 @@ export * from './tokens';
 // The theme ladder — the single source for level names, level colours, and the
 // contrast arithmetic that gates them.
 export * from './theme/levels';
-export {
-  MEDIA,
-  CSS_MEDIUM,
-  MEDIA_DEFINITIONS,
-  CONTROL_SIZES,
-  CONTROL_SIZE_ATTRIBUTE,
-  isMedium,
-} from './theme/media';
-export type {
-  Medium,
-  MediumDefinition,
-  TypeStep,
-  TypeStepName,
-  Motion,
-  ControlSize,
-  ControlStep,
-} from './theme/media';
+export { CONTROL_SIZES, CONTROL_SIZE_ATTRIBUTE } from './theme/media';
+export type { ControlSize } from './theme/media';
 export { TYPE_ROLES, TYPE_ROLE_FIELDS, TYPE_SETS, TYPE_SET_ATTRIBUTE } from './theme/type';
 export type { TypeFace, TypeRole, TypeRoleDefinition, TypeSet, TypeSize, TypeStrength } from './theme/type';
 export * from './theme/contrast';
@@ -74,6 +59,9 @@ export * from './components/review';
 // lints at budget zero with exactly these.
 export { TOKEN_RULES, scanRules, scanTokenRules } from './lib/tokenRules';
 export type { Finding, TokenRule } from './lib/tokenRules';
+// The type rules, for the same reason. `ds-lint` runs both over a consumer's files.
+export { TYPE_RULES, TYPE_EXCEPTION_MARKER, scanTypeRules, typeExceptions } from './lib/typeRules';
+export type { TypeRule } from './lib/typeRules';
 export * from './components/Avatar';
 export * from './components/PageTitle';
 export * from './components/PageHeader';
@@ -117,6 +105,7 @@ export * from './components/Select';
 export * from './components/Combobox';
 // A day, typed or picked. Days are `YYYY-MM-DD` text, never a `Date`.
 export * from './components/DatePicker';
+export * from './components/DateRangePicker';
 export * from './components/Slider';
 // The booleans, added together: one capability in two presentations,
 // composing the same Field as the text controls above.
@@ -147,7 +136,7 @@ export * from './components/CommandPalette';
 // pieces, with the sidebar off-canvas in a `Drawer` below desktop width.
 // The shell with no permanent chrome: one floating icon, and a bar only on a
 // page that has something to keep on screen (DESIGN.md §10).
-export * from './components/IndexShell';
+export * from './components/AppShell';
 
 // System feedback — the three states an application has besides "loaded".
 // One vocabulary on purpose: the same motion tokens, the same reduced-motion
@@ -267,6 +256,7 @@ export * from './components/code/DependencyNeighbours';
 export * from './components/code/FileStrips';
 export * from './components/code/DependencyLayers';
 export * from './components/ScatterChart';
+export * from './components/SplitPane';
 export * from './components/AlertList';
 export * from './components/IncidentTimeline';
 export * from './lib/pipeline';

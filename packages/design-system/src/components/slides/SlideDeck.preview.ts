@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'e759bc77c39b',
+  reviewed: 'a287b33d6e1c',
   entries: {
     SlideDeck: {
       summary: 'Slides shown one at a time, moved with the arrow keys.',

@@ -35,7 +35,7 @@ function scrollerOf(heading: Element | null): Element | null {
  * measuring them is cheap.
  *
  * The page may scroll itself rather than the window, as it does inside
- * `IndexShell`; the reading line and the end of the page are then that
+ * `AppShell`; the reading line and the end of the page are then that
  * element's.
  */
 export function useActiveHeading(
