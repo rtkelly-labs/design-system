@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef } from 'react';
+import { forwardRef, useEffect, useRef } from 'react';
 import type { HTMLAttributes, MouseEvent } from 'react';
 import { CheckIcon, CloseIcon, RefreshIcon } from '../icons';
 import { cn } from '../lib/recipe';
@@ -46,10 +46,23 @@ function summary(files: readonly StagedFile[]): string {
   return parts.join(', ');
 }
 
-/** The button that was pressed is about to go, so focus moves to the same one on the next row, or the one before. */
-function passFocusOn({ currentTarget }: MouseEvent<HTMLElement>) {
-  const row = currentTarget.closest('li');
-  (row?.nextElementSibling ?? row?.previousElementSibling)?.querySelector<HTMLElement>('[data-file-remove]')?.focus();
+/**
+ * When the file whose button was pressed goes, focus moves to the same button on the next row, or the
+ * one before. Not before it goes: a file that is stopped can stay in the list, and a second press must
+ * not land on another file.
+ */
+function usePassFocusOn() {
+  const leaving = useRef<{ row: Element | null; next: Element | null } | null>(null);
+  useEffect(() => {
+    const left = leaving.current;
+    if (!left || left.row?.isConnected) return;
+    leaving.current = null;
+    if (document.activeElement === document.body) left.next?.querySelector<HTMLElement>('[data-file-remove]')?.focus();
+  });
+  return ({ currentTarget }: MouseEvent<HTMLElement>) => {
+    const row = currentTarget.closest('li');
+    leaving.current = { row, next: row?.nextElementSibling ?? row?.previousElementSibling ?? null };
+  };
 }
 
 /** Retry goes once the file is being sent. The row and not its Stop button, which a second press of the same key would then press. */
@@ -75,6 +88,7 @@ export const StagedFiles = forwardRef<HTMLDivElement, StagedFilesProps>(function
   ref,
 ) {
   const empty = files.length === 0;
+  const passFocusOn = usePassFocusOn();
   return (
     <div ref={ref} data-slot="staged-files" className={empty ? 'sr-only' : cn('border border-edge-default strong:border-2 strong:border-edge-strong', className)} {...props}>
       {/* Here before there is anything to say, or the first file would not be announced. */}
