@@ -60,8 +60,6 @@ const BUDGET = {
   '@typescript-eslint/no-explicit-any': 7,
   'react-hooks/rules-of-hooks': 4,
   'react-hooks/set-state-in-effect': 2,
-  'jsx-a11y/no-static-element-interactions': 2,
-  'jsx-a11y/click-events-have-key-events': 2,
   'react-hooks/incompatible-library': 1,
   'jsx-a11y/anchor-ambiguous-text': 1,
   // Counted when the rules landed, not judged one by one. Some follow a value

@@ -337,39 +337,41 @@ export default function InboxApp() {
           </ButtonGroup>
         </div>
       ) : (
-        <div className="grid min-h-14 grid-cols-2 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_12rem_auto_auto]">
-          <div className="col-span-2 sm:col-span-1">
-            <Input
-              id="inbox-search"
-              aria-label="Filter issues"
-              placeholder="filter issues  (press / to focus)"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
+        <div className="@container">
+          <div className="grid min-h-14 grid-cols-2 items-center gap-3 @3xl:grid-cols-[minmax(0,1fr)_12rem_12rem_auto_auto]">
+            <div className="col-span-2 @3xl:col-span-1">
+              <Input
+                id="inbox-search"
+                aria-label="Filter issues"
+                placeholder="filter issues  (press / to focus)"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </div>
+            <Select
+              aria-label="Status"
+              value={statusFilter}
+              onValueChange={setStatusFilter}
+              options={[{ value: 'any', label: 'Status: any' }, ...STATUSES.map((s) => ({ value: s, label: s }))]}
             />
+            <Select
+              aria-label="Priority"
+              value={priorityFilter}
+              onValueChange={setPriorityFilter}
+              options={[{ value: 'any', label: 'Priority: any' }, ...PRIORITIES.map((p) => ({ value: p, label: p }))]}
+            />
+            <Menu trigger={<Button size="xs">Density</Button>} align="end">
+              <MenuRadioGroup label="Row density" value={density} onValueChange={(v) => setDensity(v as TableDensity)}>
+                <MenuRadioItem value="compact" closeOnClick>Compact</MenuRadioItem>
+                <MenuRadioItem value="comfortable" closeOnClick>Comfortable</MenuRadioItem>
+              </MenuRadioGroup>
+              <MenuSeparator />
+              <MenuItem onClick={reload}>Reload (skeleton)</MenuItem>
+            </Menu>
+            <Button size="xs" onClick={clearFilters} disabled={!filtered}>
+              Reset
+            </Button>
           </div>
-          <Select
-            aria-label="Status"
-            value={statusFilter}
-            onValueChange={setStatusFilter}
-            options={[{ value: 'any', label: 'Status: any' }, ...STATUSES.map((s) => ({ value: s, label: s }))]}
-          />
-          <Select
-            aria-label="Priority"
-            value={priorityFilter}
-            onValueChange={setPriorityFilter}
-            options={[{ value: 'any', label: 'Priority: any' }, ...PRIORITIES.map((p) => ({ value: p, label: p }))]}
-          />
-          <Menu trigger={<Button size="xs">Density</Button>} align="end">
-            <MenuRadioGroup label="Row density" value={density} onValueChange={(v) => setDensity(v as TableDensity)}>
-              <MenuRadioItem value="compact" closeOnClick>Compact</MenuRadioItem>
-              <MenuRadioItem value="comfortable" closeOnClick>Comfortable</MenuRadioItem>
-            </MenuRadioGroup>
-            <MenuSeparator />
-            <MenuItem onClick={reload}>Reload (skeleton)</MenuItem>
-          </Menu>
-          <Button size="xs" onClick={clearFilters} disabled={!filtered}>
-            Reset
-          </Button>
         </div>
       )}
 
@@ -386,7 +388,7 @@ export default function InboxApp() {
           {loading ? (
             <ListSkeleton density={density} />
           ) : rows.length === 0 ? (
-            <div className="border-2 border-edge-strong">
+            <div>
               <EmptyState
                 title={filtered ? 'No matching issues' : 'Inbox zero'}
                 description={

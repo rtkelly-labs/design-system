@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" data-theme="slate">
+  <head>
+    <meta charset="utf-8" />
+    <title>Generated compositions</title>
+    <!-- Here and not in a file: the guardrails keep stylesheets to the ones the package ships. -->
+    <style>
+      @import "tailwindcss";
+      @import "../../../src/styles.css";
+      @source "./";
+
+      /* Geometry at rest: docs/deterministic-rendering.md, switch 3. */
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+
+      /* A pressed button and the current page sit 4px into their shadow. That is a state, not a layout. */
+      [data-slot="button"], [data-slot="pagination-page"] { translate: none !important; }
+    </style>
+  </head>
+  <body><div id="root"></div><script type="module" src="./main.tsx"></script></body>
+</html>

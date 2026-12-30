@@ -34,6 +34,7 @@ pnpm judge experiments/<id>.json   # blind session at http://localhost:8130
 pnpm report experiments/<id>.json  # win rates, position bias, ranking
 pnpm compendium                    # A4 summary + detail compendia + summary.json (compendium/; --edition summary|detail|both)
 pnpm test                          # harness unit tests (node --test)
+FC_NUM_RUNS=20000 node --test harness/desktop.property.test.ts   # the desktop's rules, over more made-up cases
 pnpm cards                         # every design-choice card as PNGs in temp/cards/ (needs pnpm start running)
 pnpm storybook                 # the samples as stories, http://localhost:8139
 pnpm build-storybook && pnpm check:stories   # every sample has a story, and each draws on both levels
@@ -82,7 +83,7 @@ CI is `.github/workflows/samples.yml` (these checks, then the compendium as evid
    that also carries `data-theme`, never as classes; the file goes when the proposal does.
 6. **The harness pins the level, weight and embed mode through the URL.** `?level=<level>`,
    `?weight=<strong|quiet>` and `?embed=1` are read by the head script in `src/app/initScript.ts`
-   before first paint. The site around a sample is the package's `IndexShell` (`src/samples/SamplesShell.tsx`), and
+   before first paint. The site around a sample is the package's `AppShell` (`src/samples/SamplesShell.tsx`), and
    `embed` takes all of it away: the document, not the shell, must scroll there, or full-page captures are cut short. Keep all three working: each pane is a different origin and cannot share
    `localStorage`.
 7. **Verdicts and compendium output stay local.** `results/*.jsonl` and `compendium/` are gitignored:

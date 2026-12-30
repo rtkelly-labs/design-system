@@ -85,7 +85,8 @@ built (#347).
 One of a few that fit on screen: `RadioGroup`. One of up to about fifteen:
 `Select`. More than that: `Combobox`, which holds only one of its options, or
 `MultiCombobox` for several; both take `onSearch` for options a server finds. A
-day: `DatePicker`, which takes and gives `YYYY-MM-DD` text, never a `Date`. A
+day: `DatePicker`, which takes and gives `YYYY-MM-DD` text, never a `Date`;
+`DateTimePicker` adds a time, and `DateRangePicker` takes two days. A
 number where near enough is good enough: `Slider`; an exact one: `Input` with
 `type="number"`. `CommandPalette` runs commands and is not a form field, and it
 binds no key: open it from your own `⌘K` handler and from a button.

@@ -20,7 +20,7 @@ import {
   ShellPage,
   cn,
   useFileDrop,
-  useIndexShell,
+  useAppShell,
   useTheme,
 } from '@rtkelly-labs/design-system';
 import type { Command, ThemeLevel } from '@rtkelly-labs/design-system';
@@ -37,6 +37,7 @@ import { APPS, APP_IDS, CLOCK, EARLIER, FIRST_OPEN, addressOf } from './data';
 import type { DesktopApp } from './data';
 import { Clipboard } from './Clipboard';
 import type { ClipboardTab, Taker, Takes } from './Clipboard';
+import { byHand, commandsOf } from './commands';
 import { drop, keep, raise } from './copies';
 import type { Copy } from './copies';
 import { Dock, dockId } from './Dock';
@@ -52,9 +53,9 @@ import type { WallpaperName } from './Wallpaper';
 import { Window, titleId } from './Window';
 import { WindowItems } from './WindowItems';
 import { frontWindow, openAll, readOpen, spreadOut, writeOpen } from './windows';
-import type { Snap, Spread, WindowAction } from './windows';
-import { asPlaced, isTiled, neighbour, readWorkspaces, reduceDesktop, startWith, tilesOf, windowsHere, workspaceOf, writeWorkspaces } from './workspaces';
-import type { Desktop as Everything, DesktopAction, Direction } from './workspaces';
+import type { Snap, Spread } from './windows';
+import { asPlaced, isTiled, readWorkspaces, reduceDesktop, startWith, tilesOf, windowsHere, windowsIn, writeWorkspaces } from './workspaces';
+import type { Desktop as Everything, DesktopAction, WindowAction } from './workspaces';
 
 const never = () => () => {};
 const taskId = (id: string) => `task-${id}`;
@@ -65,9 +66,6 @@ const frameId = (id: string) => `frame-${id}`;
 const workspaceId = (at: number) => `workspace-${at + 1}`;
 /** The first of these that is on the screen: the dock and the icons stand in for each other by width. */
 const focus = (...ids: string[]) => ids.map((id) => document.getElementById(id)).find((one) => one?.checkVisibility())?.focus();
-/** One step of the first tile's width. */
-const WIDER = 0.05;
-const PLACE: Record<Direction, Snap | null> = { left: 'left', right: 'right', up: 'full', down: null };
 
 /**
  * Every sample as a window on one desktop.
@@ -96,13 +94,13 @@ interface DesktopProps {
 function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: boolean }) {
   const [area, setArea] = useState<HTMLDivElement | null>(null);
   const [desktop, send] = useEverything(hydrated);
-  const { windows, workspaces, at } = desktop;
+  const { windows, splits, at } = desktop;
   const here = windowsHere(desktop);
   const tiles = tilesOf(desktop);
   const tiled = isTiled(desktop);
   // With no site around it there is no index to open.
   const embedded = useEmbedded();
-  const site = useIndexShell();
+  const site = useAppShell();
   const shell = embedded ? null : site;
   const theme = useTheme();
   const [palette, setPalette] = useState(false);
@@ -169,17 +167,19 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
     flushSync(() => send({ type: 'minimise', id }));
     focus(dockId(id), taskId(id));
   };
-  const close = (id: string) => {
-    const next = frontWindow(here.filter((w) => w.id !== id));
-    flushSync(() => {
-      // It was laid out with this window in it.
-      setSpread(null);
-      send({ type: 'close', id });
+  /** Closes what the overview shows too, which was laid out with the windows as they were. */
+  const apply = (action: DesktopAction) => flushSync(() => {
+    setSpread(null);
+    if (action.type === 'close') {
       // Opened again it is a new page, which has not been asked for anything.
-      setAsked((all) => ({ ...all, [id]: undefined }));
-      setTakes((all) => ({ ...all, [id]: null }));
-      setTrail((now) => leave(now, id));
-    });
+      setAsked((all) => ({ ...all, [action.id]: undefined }));
+      setTakes((all) => ({ ...all, [action.id]: null }));
+      setTrail((now) => leave(now, action.id));
+    }
+    return send(action);
+  });
+  const close = (id: string) => {
+    const next = frontWindow(windowsHere(apply({ type: 'close', id })));
     if (next) focus(titleId(next.id));
     else focus(dockId(id), iconId(id));
   };
@@ -195,13 +195,7 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
     setSpread(null);
     send(action);
   };
-  /** A window that is moved by hand, or to a half, takes its workspace out of tiles. */
-  const onWindow = (action: WindowAction) => {
-    if (tiles.has(action.id) && (action.type === 'place' || (action.type === 'snap' && action.snap && action.snap !== 'full'))) {
-      send({ type: 'float', area: measure() });
-    }
-    send(action);
-  };
+  const onWindow = (action: WindowAction) => byHand(desktop, action, measure()).forEach(send);
   const snap = (id: string, to: Snap | null) => {
     show(id);
     onWindow({ type: 'snap', id, snap: to });
@@ -225,57 +219,23 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
   /** For the keyboard, which goes on into the window that is now in front, so that its app hears what is typed next. */
   const act = (action: DesktopAction | null) => {
     if (!action) return;
-    const next = flushSync(() => {
-      setSpread(null);
-      return send(action);
-    });
+    const next = apply(action);
     const to = frontWindow(windowsHere(next));
     if (to) focus(frameId(to.id));
     else focus(workspaceId(next.at), SHOW_ALL);
   };
-  const goTo = (way: Direction): DesktopAction | null => {
-    const to = neighbour(desktop, measure(), way);
-    return to ? { type: 'raise', id: to.id } : null;
-  };
-  /** Changes places with the next tile. A window that floats goes to that half, to full size or back to its own. */
-  const move = (way: Direction): DesktopAction | null => {
-    if (!front) return null;
-    if (!tiled) return { type: 'snap', id: front.id, snap: PLACE[way] };
-    const to = neighbour(desktop, measure(), way);
-    return to ? { type: 'swap', id: front.id, with: to.id } : null;
-  };
-  const ways: Direction[] = ['left', 'right', 'up', 'down'];
   /** What each key does, by its id in `KEYS`. One that is not here cannot be used now. */
-  const does: Record<string, (() => void) | false | undefined> = {
+  const does: Readonly<Record<string, (() => void) | undefined>> = {
     keys: () => setPalette(true),
-    overview: here.length > 0 && toggleSpread,
-    desktop: front && (() => act({ type: 'show-desktop' })),
     clipboard: () => setClipboard('copied'),
-    tile: here.length > 0 && (() => act({ type: tiled ? 'float' : 'tile' })),
-    wider: tiles.size > 1 && (() => act({ type: 'split', by: WIDER })),
-    narrower: tiles.size > 1 && (() => act({ type: 'split', by: -WIDER })),
-    full: front && (() => act({ type: 'snap', id: front.id, snap: front.snap === 'full' ? null : 'full' })),
-    minimise: front && (() => act({ type: 'minimise', id: front.id })),
-    close: front && (() => {
-      const next = frontWindow(here.filter((w) => w.id !== front.id));
-      close(front.id);
-      if (next) focus(frameId(next.id));
-      else focus(workspaceId(at), SHOW_ALL);
-    }),
-    ...Object.fromEntries(ways.flatMap((way) => [
-      [way, here.length > 0 && (() => act(goTo(way)))],
-      [`move-${way}`, front && (() => act(move(way)))],
-    ])),
-    ...Object.fromEntries(workspaces.flatMap((_, to) => [
-      [`go-${to + 1}`, () => act({ type: 'go', to })],
-      [`send-${to + 1}`, front && to !== at && (() => act({ type: 'send', id: front.id, to }))],
-    ])),
+    ...(here.length > 0 && { overview: toggleSpread }),
+    ...Object.fromEntries(Object.entries(commandsOf(desktop)).map(([id, command]) => [id, () => act(command(measure()))])),
   };
   // Not under a dialog or the index, whose page behind them nobody can see change.
   const listening = !palette && clipboard === null && !shell?.open;
   const press = (key: string) => {
     const id = KEYS.find((one) => one.hotkey === key)?.id;
-    if (id && listening) (does[id] || undefined)?.();
+    if (id && listening) does[id]?.();
   };
   useHotkeys(KEYS.map(({ hotkey }) => ({
     hotkey,
@@ -286,7 +246,7 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
   const command = (one: Omit<Command, 'onSelect'>, run: () => void): Command => ({ ...one, onSelect: () => void setTimeout(run) });
   const keyed = KEYS.filter(({ id }) => id !== 'keys').map(({ id, hotkey, label, group }) => command(
     { id, label, group, shortcut: [formatForDisplay(hotkey)], disabled: !does[id] },
-    () => (does[id] || undefined)?.(),
+    () => does[id]?.(),
   ));
   const commands: Command[] = [
     ...keyed.filter((one) => one.group !== 'Desktop'),
@@ -320,22 +280,25 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
             <AppsIcon size="sm" />
           </Button>
           <ul aria-label="Workspaces" className="m-0 flex list-none gap-1 p-0 max-md:hidden">
-            {workspaces.map(({ ids }, to) => (
-              <li key={to}>
-                <Button
-                  id={workspaceId(to)}
-                  size="icon"
-                  variant={to === at ? 'primary' : 'quiet'}
-                  aria-label={`Workspace ${to + 1}, ${ids.length === 1 ? '1 window' : `${ids.length} windows`}`}
-                  aria-current={to === at ? 'true' : undefined}
-                  onClick={() => arrange({ type: 'go', to })}
-                  className="relative"
-                >
-                  {to + 1}
-                  {ids.length > 0 && <span aria-hidden="true" className="absolute inset-x-2 bottom-1 h-0.5 bg-current" />}
-                </Button>
-              </li>
-            ))}
+            {splits.map((_, to) => {
+              const { length } = windowsIn(desktop, to);
+              return (
+                <li key={to}>
+                  <Button
+                    id={workspaceId(to)}
+                    size="icon"
+                    variant={to === at ? 'primary' : 'quiet'}
+                    aria-label={`Workspace ${to + 1}, ${length === 1 ? '1 window' : `${length} windows`}`}
+                    aria-current={to === at ? 'true' : undefined}
+                    onClick={() => arrange({ type: 'go', to })}
+                    className="relative"
+                  >
+                    {to + 1}
+                    {length > 0 && <span aria-hidden="true" className="absolute inset-x-2 bottom-1 h-0.5 bg-current" />}
+                  </Button>
+                </li>
+              );
+            })}
           </ul>
           {/* Where there is no room for the dock. */}
           {here.map((w) => {
@@ -371,7 +334,7 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
           <MenuSeparator />
           <MenuItem disabled={!front} onClick={tile}>{tiled ? 'Let them float' : 'Tile all'}</MenuItem>
           <MenuSeparator />
-          {workspaces.map((_, to) => (
+          {splits.map((_, to) => (
             <MenuItem key={to} disabled={!front || to === at} onClick={() => front && arrange({ type: 'send', id: front.id, to })}>{`To workspace ${to + 1}`}</MenuItem>
           ))}
         </Menu>
@@ -453,8 +416,8 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
                   windows={here}
                   front={front}
                   elsewhere={(id) => {
-                    const one = workspaceOf(desktop, id);
-                    return one === -1 || one === at ? undefined : one + 1;
+                    const one = windows.find((w) => w.id === id);
+                    return one && one.workspace !== at ? one.workspace + 1 : undefined;
                   }}
                   covered={here.some((w) => !w.minimised && (tiled || w.snap !== null))}
                   onPick={(id) => (id === front?.id ? minimise(id) : open(id))}
