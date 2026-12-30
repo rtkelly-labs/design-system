@@ -541,7 +541,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'FileStrips', rungs: ['sketch'], group: 'Code', height: 62, layout: 'stack', states: fromStories(FileStripsStories, ['Uses']) },
   { component: 'DependencyLayers', rungs: ['sketch'], group: 'Code', height: 66, layout: 'stack', states: fromStories(DependencyLayersStories, ['Broken']) },
   { component: 'ScatterChart', rungs: ['sketch'], group: 'Data display', height: 90, layout: 'stack', states: fromStories(ScatterChartStories, ['Hotspots']) },
-  { component: 'SplitPane', rungs: ['sketch'], group: 'Layout', height: 64, layout: 'stack', states: fromStories(SplitPaneStories, ['Across']) },
+  { component: 'SplitPane', rungs: ['sketch'], group: 'Layout', height: 64, layout: 'stack', states: fromStories(SplitPaneStories, ['Horizontal']) },
   { component: 'DiffView', group: 'Data display', height: 173, layout: 'stack', states: fromStories(DiffViewStories, ['Default']) },
   { component: 'KeyedDiff', group: 'Data display', height: 119, layout: 'stack', states: fromStories(KeyedDiffStories, ['Default']) },
 

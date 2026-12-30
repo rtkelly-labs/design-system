@@ -35,15 +35,15 @@ export default meta;
 type Story = StoryObj<typeof SplitPane>;
 
 /** Files beside the code. Drag the divider, or focus it and use the arrow keys. */
-export const Across: Story = {
+export const Horizontal: Story = {
   args: { label: 'Files', defaultSize: 30, start: files, end: <CodeView path={COMPOUND_BUFFERS_PATH} code={[rentalLines]} /> },
 };
 
 /** One over the other. The root has the height that they share. */
-export const Down: Story = {
+export const Vertical: Story = {
   args: {
     label: 'First excerpt',
-    direction: 'down',
+    orientation: 'vertical',
     className: 'h-96',
     start: <CodeView path={COMPOUND_BUFFERS_PATH} code={[rentalLines]} />,
     end: <CodeView path={COMPOUND_BUFFERS_PATH} code={[returnLines]} />,
@@ -53,7 +53,7 @@ export const Down: Story = {
 
 /** The keyboard moves the divider, and stops at its ends. A pointer can press it on both sides of its line. */
 export const Keyboard: Story = {
-  args: { ...Across.args, maxSize: 60 },
+  args: { ...Horizontal.args, maxSize: 60 },
   play: async ({ canvas, userEvent }) => {
     const divider = canvas.getByRole('separator', { name: 'Files' });
     divider.focus();
@@ -63,5 +63,20 @@ export const Keyboard: Story = {
     await expect(divider).toHaveAttribute('aria-valuenow', '60');
     const line = divider.getBoundingClientRect();
     for (const x of [line.left - 6, line.right + 6]) await expect(document.elementFromPoint(x, line.top + line.height / 4)).toBe(divider);
+  },
+};
+
+/** In a narrow space the panes stack. Where the root has a height, a long first pane leaves half of it to the second, and each scrolls by itself. */
+export const Stacked: Story = {
+  args: {
+    label: 'First excerpt',
+    endLabel: 'Second excerpt',
+    className: 'h-96 max-w-sm',
+    start: <ol>{Array.from({ length: 30 }, (_, index) => <li key={index}>{`Step ${index + 1}`}</li>)}</ol>,
+    end: <CodeView path={COMPOUND_BUFFERS_PATH} code={[returnLines]} />,
+  },
+  play: async ({ canvas }) => {
+    const first = await canvas.findByRole('region', { name: 'First excerpt' });
+    await expect(first.parentElement!.lastElementChild!.clientHeight).toBeGreaterThan(150);
   },
 };

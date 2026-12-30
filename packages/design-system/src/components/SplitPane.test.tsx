@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { SplitPane, type SplitPaneProps } from './SplitPane';
 
@@ -19,7 +19,7 @@ describe('SplitPane', () => {
     expect(now()).toBe(30);
   });
 
-  it('moves with the arrow keys of its direction and stops at its ends', () => {
+  it('moves with the arrow keys of its orientation and stops at its ends', () => {
     const { rerender } = render(view({ minSize: 20, maxSize: 70 }));
     press('ArrowRight');
     press('ArrowLeft', true);
@@ -30,7 +30,7 @@ describe('SplitPane', () => {
     expect(now()).toBe(20);
     press('End');
     expect(now()).toBe(70);
-    rerender(view({ direction: 'down' }));
+    rerender(view({ orientation: 'vertical' }));
     press('ArrowUp');
     expect(now()).toBe(68);
   });
@@ -69,5 +69,36 @@ describe('SplitPane', () => {
     fireEvent.pointerDown(divider(), { button: 0 });
     fireEvent.pointerMove(divider(), { clientX: 400 });
     expect(now()).toBe(25);
+  });
+
+  it('leaves an arrow with Alt, Control or Meta to the browser', () => {
+    render(view());
+    for (const held of ['altKey', 'ctrlKey', 'metaKey']) expect(fireEvent.keyDown(divider(), { key: 'ArrowLeft', [held]: true })).toBe(true);
+    expect(now()).toBe(50);
+  });
+
+  it('makes a pane a named stop for the keyboard while it scrolls, and only then', () => {
+    const measure: (() => void)[] = [];
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(callback: () => void) { measure.push(callback); }
+      observe() {}
+      disconnect() {}
+    });
+    try {
+      const { container } = render(view({ endLabel: 'Code' }));
+      const height = (pane: string, value: number) => Object.defineProperty(container.querySelector(`[data-slot="split-pane-${pane}"]`)!, 'scrollHeight', { configurable: true, value });
+      const regions = () => {
+        act(() => measure.forEach((callback) => callback()));
+        return screen.queryAllByRole('region').map((region) => `${region.getAttribute('aria-label')} ${region.tabIndex}`);
+      };
+      expect(regions()).toEqual([]);
+      height('start', 900);
+      height('end', 900);
+      expect(regions()).toEqual(['Files 0', 'Code 0']);
+      height('start', 0);
+      expect(regions()).toEqual(['Code 0']);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

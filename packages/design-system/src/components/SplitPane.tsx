@@ -1,16 +1,16 @@
 'use client';
 
-import { forwardRef, useId, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { forwardRef, useEffect, useId, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
 import { recipe } from '../lib/recipe';
 
 const splitPane = recipe({
   slots: {
-    root: '@container isolate min-w-0 text-content-primary',
+    root: '@container isolate w-full min-w-0 text-content-primary',
     panes: 'flex size-full min-w-0',
     // Positioned, so what is placed inside a pane scrolls with it and does not make the page longer.
-    start: 'relative min-h-0 min-w-0 overflow-auto',
-    end: 'relative min-h-0 min-w-0 flex-1 overflow-auto',
+    start: 'relative min-h-0 min-w-0 shrink-0 overflow-auto focus-visible:-outline-offset-2',
+    end: 'relative min-h-0 min-w-0 flex-1 overflow-auto focus-visible:-outline-offset-2',
     handle:
       'group relative z-10 shrink-0 touch-none items-center justify-center bg-edge-default hover:bg-accent-primary data-[dragging]:bg-accent-primary print:hidden '
       // The line is thin and what can be pressed is not. It is over the panes, or they would take half of it.
@@ -18,16 +18,17 @@ const splitPane = recipe({
     grip: 'pointer-events-none relative bg-edge-strong group-hover:bg-accent-primary group-data-[dragging]:bg-accent-primary',
   },
   variants: {
-    direction: {
-      across: {
+    orientation: {
+      horizontal: {
         panes: 'flex-col gap-4 @2xl:flex-row @2xl:gap-0',
-        start: '@2xl:shrink-0 @2xl:basis-(--split-size)',
+        // Stacked in a height that is set, a long first pane leaves half of it to the second.
+        start: 'max-h-1/2 @2xl:max-h-none @2xl:basis-(--split-size)',
         handle: 'mx-1 hidden w-px cursor-col-resize before:inset-y-0 before:-inset-x-2 @2xl:flex',
         grip: 'h-8 w-1 shrink-0',
       },
-      down: {
+      vertical: {
         panes: 'flex-col',
-        start: 'shrink-0 basis-(--split-size)',
+        start: 'basis-(--split-size)',
         handle: 'my-1 flex h-px cursor-row-resize before:inset-x-0 before:-inset-y-2',
         grip: 'h-1 w-8 shrink-0',
       },
@@ -43,8 +44,10 @@ export interface SplitPaneProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   end: ReactNode;
   /** What the divider resizes, such as `Files`. It is the divider's accessible name. */
   label: string;
-  /** `across`, the default, puts the panes side by side. `down` puts one over the other, and needs a height on the root. */
-  direction?: 'across' | 'down';
+  /** What the second pane holds, such as `Code`. It names that pane when it scrolls. Default: `After`, and the label. */
+  endLabel?: string;
+  /** `horizontal`, the default, puts the panes side by side. `vertical` puts one over the other, and needs a height on the root. */
+  orientation?: 'horizontal' | 'vertical';
   /** How much of the room the first pane takes, in percent. Pass it to control the size. */
   size?: number;
   /** The first pane's size at first, in percent. Default 50. A double press on the divider goes back to it. */
@@ -64,10 +67,11 @@ const sized = (size: number) => ({ '--split-size': `${size}%` }) as CSSPropertie
  * Two panes with a divider between them that can be dragged.
  *
  * For a tool where how much room each side needs depends on the reader: a list of files beside the
- * code, a drawing over its details. Where the layout can be decided once, use `AppShell` or a grid.
+ * code, a drawing over its details. Where the layout can be decided once, use `IndexShell` or a grid.
  *
  * The divider takes focus. The arrow keys move it by 2%, or 10% with Shift, and Home and End take
- * it to its ends. In a narrow space, panes that are side by side stack, and the divider goes.
+ * it to its ends. In a narrow space, panes that are side by side stack, and the divider goes. A
+ * pane with more in it than it can show takes focus too, so that the keyboard can scroll it.
  *
  * Put one inside another for three panes.
  *
@@ -77,7 +81,7 @@ const sized = (size: number) => ({ '--split-size': `${size}%` }) as CSSPropertie
  * ```
  */
 export const SplitPane = forwardRef<HTMLDivElement, SplitPaneProps>(function SplitPane(
-  { start, end, label, direction = 'across', size: sizeProp, defaultSize = 50, onSizeChange, minSize = 15, maxSize = 85, className, ...props },
+  { start, end, label, endLabel = `After ${label}`, orientation = 'horizontal', size: sizeProp, defaultSize = 50, onSizeChange, minSize = 15, maxSize = 85, className, ...props },
   ref,
 ) {
   const id = useId();
@@ -90,13 +94,15 @@ export const SplitPane = forwardRef<HTMLDivElement, SplitPaneProps>(function Spl
     const next = clamp(value);
     if (next !== size) setRaw(next);
   };
-  const styles = splitPane({ direction, dragging });
-  const across = direction === 'across';
+  const styles = splitPane({ orientation, dragging });
+  const across = orientation === 'horizontal';
 
   /** Right to left, the first pane is on the right. Read when it is needed, because it can come from any ancestor. */
   const mirrored = () => across && panesRef.current !== null && getComputedStyle(panesRef.current).direction === 'rtl';
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    // Alt and an arrow is the browser's Back, and the others have their own uses too.
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     const step = event.shiftKey ? 10 : 2;
     const [less, more] = !across ? ['ArrowUp', 'ArrowDown'] : mirrored() ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight'];
     switch (event.key) {
@@ -123,11 +129,11 @@ export const SplitPane = forwardRef<HTMLDivElement, SplitPaneProps>(function Spl
   };
 
   return (
-    <div ref={ref} data-slot="split-pane" data-direction={direction} {...props} className={styles.root({ className })}>
+    <div ref={ref} data-slot="split-pane" data-orientation={orientation} {...props} className={styles.root({ className })}>
       <div ref={panesRef} className={styles.panes()}>
-        <div id={`${id}-start`} data-slot="split-pane-start" className={styles.start()} style={sized(size)}>
+        <Pane id={`${id}-start`} data-slot="split-pane-start" label={label} className={styles.start()} style={sized(size)}>
           {start}
-        </div>
+        </Pane>
         {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a separator that takes focus is a widget, the window splitter pattern; the rule only knows the one that does not */}
         <div
           role="separator"
@@ -137,6 +143,7 @@ export const SplitPane = forwardRef<HTMLDivElement, SplitPaneProps>(function Spl
           data-dragging={dragging || undefined}
           aria-label={label}
           aria-controls={`${id}-start`}
+          // The line's own direction, which is the other one.
           aria-orientation={across ? 'vertical' : 'horizontal'}
           aria-valuenow={Math.round(size)}
           aria-valuemin={minSize}
@@ -152,10 +159,32 @@ export const SplitPane = forwardRef<HTMLDivElement, SplitPaneProps>(function Spl
         >
           <span className={styles.grip()} />
         </div>
-        <div data-slot="split-pane-end" className={styles.end()}>{end}</div>
+        <Pane data-slot="split-pane-end" label={endLabel} className={styles.end()}>{end}</Pane>
       </div>
     </div>
   );
 });
 
 SplitPane.displayName = 'SplitPane';
+
+/**
+ * A pane, which is a named region that takes focus while it scrolls. Not always, as `Table` does:
+ * a pane often holds another `SplitPane`, and one that never scrolls would be a stop for nothing.
+ */
+function Pane({ label, ...props }: HTMLAttributes<HTMLDivElement> & { label: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [scrolls, setScrolls] = useState(false);
+  useEffect(() => {
+    const pane = ref.current;
+    if (!pane || typeof ResizeObserver === 'undefined') return undefined;
+    const sizes = new ResizeObserver(() => setScrolls(pane.scrollHeight > pane.clientHeight || pane.scrollWidth > pane.clientWidth));
+    const watch = () => { for (const child of pane.children) sizes.observe(child); };
+    // What is in a pane can be replaced without the pane changing size.
+    const contents = new MutationObserver(watch);
+    sizes.observe(pane);
+    watch();
+    contents.observe(pane, { childList: true });
+    return () => { sizes.disconnect(); contents.disconnect(); };
+  }, []);
+  return <div ref={ref} {...props} {...(scrolls ? { role: 'region', tabIndex: 0, 'aria-label': label } : undefined)} />;
+}
