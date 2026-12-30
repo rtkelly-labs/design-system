@@ -65,7 +65,7 @@ export const FullCard: Story = {
       title="Where a theme stops applying"
       description="A custom property substitutes where it is declared, not where it is used."
       href="#article"
-      asciiArt="[///]"
+      art="[///]"
       accent="primary"
     />
   ),
