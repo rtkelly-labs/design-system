@@ -11,7 +11,7 @@ This is the current source of truth for readiness, and the file 1.0 is measured 
 [`surface-readiness.md`](./surface-readiness.md) is the earlier, surface-by-surface assessment. It is
 kept as history, apart from its status-tag table, which is still live.
 
-**62 capabilities: 53 `ready`, 8 `partial`, 1 `absent`. An app outside this repository uses 19 of them.**
+**63 capabilities: 54 `ready`, 8 `partial`, 1 `absent`. An app outside this repository uses 19 of them.**
 
 Read both halves of that. `ready` is a claim about the component: it is built, tested and gated. It
 is not a claim that anyone has built with it, and for most rows nobody has. Two more things this
@@ -150,6 +150,7 @@ use a dash and a colour for is in [ADR 0019](./adr/0019-architecture-drawings.md
 | Walk from one thing to what it touches | `DependencyNeighbours` — one step each way, readable however large the graph is | `ready` | no one yet |  |
 | See where in many files something is | `FileStrips` — bars on one scale, with marks for places and findings | `ready` | no one yet |  |
 | Check that layers keep their rule | `DependencyLayers` — down only, or only to the next; what breaks it is drawn and listed | `ready` | no one yet |  |
+| Find where work gets hard | `ScatterChart` — size against how often a file changes; any two measures | `ready` | no one yet |  |
 
 ## The proof: account flows
 

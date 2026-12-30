@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '60aed438cd35',
+  reviewed: '8ae4be552005',
   entries: {
     Stack: {
       summary: 'A column. It sets the gap and the control size of everything in it.',

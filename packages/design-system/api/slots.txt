@@ -322,6 +322,7 @@ run-tree-total	RunTree
 run-tree-waiting	RunTree
 run-tree-who	RunTree
 saas-landing-page	SaasLandingPage
+scatter-chart	ScatterChart
 section-container	SectionContainer
 segmented-control	SegmentedControl
 segmented-control-choices	SegmentedControl

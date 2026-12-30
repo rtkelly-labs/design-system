@@ -413,6 +413,8 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-code-filestrips--findings', snapshot: 'filestrips-findings.png' },
   { id: 'components-code-dependencylayers--broken', snapshot: 'dependencylayers-broken.png' },
   { id: 'components-code-dependencylayers--next-layer-only', snapshot: 'dependencylayers-next-layer-only.png' },
+  { id: 'components-data-scatterchart--hotspots', snapshot: 'scatterchart-hotspots.png' },
+  { id: 'components-data-scatterchart--requests', snapshot: 'scatterchart-requests.png' },
   { id: 'components-data-alertlist--mixed', snapshot: 'alertlist-mixed.png' },
   { id: 'components-data-incidenttimeline--resolved', snapshot: 'incidenttimeline-resolved.png' },
   { id: 'components-feedback-freshnessindicator--fresh', snapshot: 'freshnessindicator-fresh.png' },
@@ -664,6 +666,8 @@ const MOBILE_CASES: readonly VisualCase[] = [
   { id: 'saas-admindashboard--finance-console', snapshot: 'admin-finance-console-mobile.png', fullPage: true },
   { id: 'saas-admindashboard--content-studio', snapshot: 'admin-content-studio-mobile.png', fullPage: true },
   { id: 'saas-landingpage--dark-mode', snapshot: 'saas-landing-mobile.png', fullPage: true },
+  // Its title bar holds more than a phone is wide, so the bar scrolls and has to take focus.
+  { id: 'saas-recordlist--shape', snapshot: 'recordlist-shape-mobile.png', fullPage: true },
   { id: 'components-layout-pageheader--default', snapshot: 'pageheader-mobile.png' },
   { id: 'components-content-card--default', snapshot: 'card-mobile.png' },
   // The drawer, at the width it exists for. The desktop row above captures a
@@ -1323,6 +1327,21 @@ test.describe('Tab strips', () => {
       expect(found).toMatchObject({ scrolls: true, overflow: 'auto' });
     });
   }
+});
+
+test('A Stack keeps wide content inside a narrow pane', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'foundations-stack--wide-content-in-a-narrow-pane';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const past = await page.getByTestId('pane').evaluate((pane) => {
+    const edge = pane.getBoundingClientRect().right;
+    return ['table-container', 'empty-state', 'tabs'].map((slot) => {
+      const item = pane.querySelector(`[data-slot="${slot}"]`);
+      return item ? Math.max(0, Math.round(item.getBoundingClientRect().right - edge)) : `no ${slot}`;
+    });
+  });
+  expect(past).toEqual([0, 0, 0]);
 });
 
 test.describe('Page shells', () => {

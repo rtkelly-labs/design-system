@@ -57,7 +57,7 @@ consumer sees it without reading this file.
 | `SaaS/*` | `experimental` | ~20–25%, "screenshots of one specific product" |
 | `Showcase/*` | `experimental` | a sandbox, not a component |
 
-Forty-five entries depart from their group, all tagged `preview` rather than `stable` for the same
+Forty-six entries depart from their group, all tagged `preview` rather than `stable` for the same
 reason. Each is gated end to end like everything else in the group, but no consumer depends on
 it yet, so its API has not met a caller. `stable` claims a shape has survived use, and these
 have survived a story. Retag each one when something depends on it.
@@ -83,8 +83,8 @@ have survived a story. Retag each one when something depends on it.
 - The controls built for the readiness audit rather than for a caller: under
   `Components/Actions & Forms`, `Slider`, `Combobox` and `DatePicker`; `Components/Content/Accordion`;
   `Components/Data/TreeView`; and `Components/Overlays/CommandPalette`.
-- The set for inspecting code: `Components/Data/DependencyCircle`; and under `Components/Code`,
-  `CodeView`, `ReferenceList`, `DependencyLink`, `SymbolCard`, `SymbolPopover`,
+- The set for inspecting code: `Components/Data/DependencyCircle`, `ScatterChart`; and under
+  `Components/Code`, `CodeView`, `ReferenceList`, `DependencyLink`, `SymbolCard`, `SymbolPopover`,
   `DependencyNeighbours`, `FileStrips`, `DependencyLayers`. No tool draws a codebase with them yet.
 
 The vocabulary is Storybook's own feature lifecycle — `stable`, `experimental`, `preview`,

@@ -267,6 +267,7 @@ export * from './components/code/SymbolPopover';
 export * from './components/code/DependencyNeighbours';
 export * from './components/code/FileStrips';
 export * from './components/code/DependencyLayers';
+export * from './components/ScatterChart';
 export * from './components/AlertList';
 export * from './components/IncidentTimeline';
 export * from './lib/pipeline';
