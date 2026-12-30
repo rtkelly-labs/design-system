@@ -72,6 +72,12 @@ function nextExport(root: string): Plugin {
 
 export async function serveStatic(dir: string, port: number): Promise<Server> {
   const root = path.resolve(dir);
+  // Vite's preview sets `NODE_ENV=production` on this process and leaves it. A
+  // review serves one variant before it builds the next, and `pnpm install`
+  // under it skips the dev dependencies, the package's own build tool included.
+  // (Widened because Next's types make `NODE_ENV` read-only.)
+  const env: Record<string, string | undefined> = process.env;
+  const nodeEnv = env.NODE_ENV;
   const server = await preview({
     configFile: false,
     root,
@@ -80,6 +86,9 @@ export async function serveStatic(dir: string, port: number): Promise<Server> {
     build: { outDir: root },
     plugins: [nextExport(root)],
     preview: { host: '127.0.0.1', port, strictPort: true, open: false, headers: { 'cache-control': 'no-store' } },
+  }).finally(() => {
+    if (nodeEnv === undefined) delete env.NODE_ENV;
+    else env.NODE_ENV = nodeEnv;
   });
   return server.httpServer as Server;
 }

@@ -14,7 +14,7 @@ export default function TrafficByWindow() {
       <TabsList label="Time window">
         {WINDOWS.map((w) => (
           <TabsTab key={w} value={w}>
-            {w.toUpperCase()}
+            {w}
           </TabsTab>
         ))}
       </TabsList>

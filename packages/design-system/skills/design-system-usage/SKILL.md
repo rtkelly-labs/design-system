@@ -69,9 +69,12 @@ The semantics are the component's, not TanStack's: every header has
 header is a native `<button>`, a `rowHeader` column (`meta.rowHeader` on a
 `ColumnDef`) renders `<th scope="row">`, and a windowed body reports the full
 dataset through `aria-rowcount` / `aria-rowindex`. Pass `caption` to say what
-the table is a table of — it becomes the table's accessible name. Row
-selection and a sticky header are deliberately not built: no consumer needs
-them yet (#245).
+the table is a table of — it becomes the table's accessible name.
+
+`onSelectionChange` with `selectedKeys` adds a column of checkboxes. Pass a
+`keyExtractor`, or the selection follows a row's position and not the row.
+`isRowSelectable` can refuse a row and give the reason. A sticky header is not
+built (#347).
 
 ## SlideDeck keyboard
 
