@@ -43,7 +43,7 @@ way visual testing dies — not by being switched off, but by being disbelieved.
 
 **Pinned by the toolchain**
 
-- **Playwright version pins the browser build.** `playwright@1.62.1` resolves to
+- **Playwright version pins the browser build.** `playwright@1.66.1` resolves to
   one Chromium revision. Renders are only comparable across runs that share it,
   which is why the version is exact in `package.json`: before and after must be
   drawn by the same browser.
@@ -58,7 +58,7 @@ way visual testing dies — not by being switched off, but by being disbelieved.
   same commit), and read the next PR's evidence, whose two sides then share the
   version; or re-run `/evidence` on a PR once its merge base includes the bump.
 - **One image.** Every job that renders — `visual`, the snapshot writer, the
-  walkthrough — runs in `mcr.microsoft.com/playwright:v1.62.1-noble`, pinned by digest,
+  walkthrough — runs in `mcr.microsoft.com/playwright:v1.66.1-noble`, pinned by digest,
   at the Playwright version the lockfile pins. The fonts, the shared libraries
   and Chromium are the image's, so the environment moves only when that
   reference does, in a commit. It used to be `ubuntu-latest` plus a Chromium
@@ -179,7 +179,7 @@ and is noted below.
   stylesheet is the slowest delivery available, serialising three round trips of
   render-blocking work before text can paint.
 - **CI and local render in different environments.** Fixed in CI: every
-  rendering job runs in the official image (`mcr.microsoft.com/playwright:v1.62.1-noble`,
+  rendering job runs in the official image (`mcr.microsoft.com/playwright:v1.66.1-noble`,
   by digest). That is also what makes local re-recording possible in
   principle — the same image under `docker run` should produce the same pixels —
   but it has **not been verified** here, so evidence is rendered in CI, where

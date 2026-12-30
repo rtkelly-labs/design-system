@@ -139,7 +139,7 @@ The rules in `AGENTS.md` § *Conventions*, with the reasoning and the incidents 
    manual re-run of the identical SHA passed in two minutes. So: every job
    carries a `timeout-minutes`. The install that hung no longer exists: every
    job that drives a browser runs in the pinned Playwright image
-   (`mcr.microsoft.com/playwright:v1.62.1-noble@sha256:…`), which carries Chromium and its
+   (`mcr.microsoft.com/playwright:v1.66.1-noble@sha256:…`), which carries Chromium and its
    libraries, so nothing reaches apt or Playwright's CDN at run time. It
    replaced `install-playwright`, a bounded-and-retried install that also had to
    strip vendor apt sources after a corrupt Google index failed every run on

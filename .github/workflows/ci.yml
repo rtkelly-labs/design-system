@@ -593,7 +593,7 @@ jobs:
     # renders into, and a full-page capture can exhaust it — Playwright's own
     # Docker guidance. `--init` reaps the browser's child processes.
     container:
-      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
       options: --ipc=host --init
     # Three runners, each taking a third of both browser suites. The work is
     # ~620s of test time on a pull request and ~1,040s on `main` (the full a11y
@@ -688,7 +688,7 @@ jobs:
             echo "::error::render-inputs.mjs printed '${inputs}', not a hash. Refusing to key a verdict on it."
             exit 1
           fi
-          echo "key=visual-verdict-full-dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e-${inputs}" >> "$GITHUB_OUTPUT"
+          echo "key=visual-verdict-full-6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199-${inputs}" >> "$GITHUB_OUTPUT"
 
       - name: Previous Verdict
         id: verdict
@@ -809,7 +809,7 @@ jobs:
       - name: Mark the Renders Complete
         if: steps.evidence_render.outcome == 'success'
         continue-on-error: true
-        run: node scripts/evidence.mjs renders --report telemetry/evidence-render.json --image dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e --out tests/__snapshots__/run.json
+        run: node scripts/evidence.mjs renders --report telemetry/evidence-render.json --image 6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199 --out tests/__snapshots__/run.json
 
       # axe over every asserted story, on both Levels. Shares the visual job
       # because it needs the same Storybook build and the same browser install,
@@ -950,7 +950,7 @@ jobs:
     # invisible to every lookup made in the image, and 1,777 lookups in four
     # days of December 2026 found none. `check:governance` holds the two equal.
     container:
-      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
       options: --ipc=host --init
     # The image is pulled before the first step runs.
     timeout-minutes: 10
