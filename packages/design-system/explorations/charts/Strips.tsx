@@ -195,7 +195,7 @@ export function Strips({ label, bins, strips, ticks = [], marks = [], scale = 'o
               {!bare && (
                 <>
                   <div className={cn('min-w-0 self-end @2xl:whitespace-nowrap', !first && 'mt-1.5 @2xl:mt-0', strip.tall ? (strong ? 'pb-3' : 'pb-1') : 'text-sm @2xl:leading-7', level)}>{strip.label}</div>
-                  <div className={cn('self-end text-right @2xl:order-last @2xl:text-left', strip.tall ? (strong ? 'pb-3' : 'pb-1') : 'text-sm @2xl:leading-7', level)} style={strip.aside ? undefined : { minWidth: `${Math.min(18, widest)}ch` }}>
+                  <div className={cn('self-end text-right @2xl:order-last @2xl:text-left', strip.tall ? (strong ? 'pb-3' : 'pb-1') : 'text-sm @2xl:leading-7', level)} style={strip.aside ? undefined : { minWidth: `${Math.min(28, widest)}ch` }}>
                     {strip.aside ?? (
                       // Both are always there, so the column is as wide as the wider one.
                       <span className="grid *:[grid-area:1/1]">
