@@ -40,7 +40,7 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
    */
   description?: string;
   /**
-   * A cover image above the card's text. Mutually exclusive with `asciiArt` in
+   * A cover image above the card's text. Mutually exclusive with `art` in
    * practice rather than in types: both occupy the same slot, and a card given
    * both shows the image.
    */
@@ -56,7 +56,7 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
    * latin-only by deliberate choice: box-drawing characters must land on the
    * same advance width or the art shears.
    */
-  asciiArt?: string;
+  art?: string;
   /**
    * Shown in the card's header strip as a file name would be in an editor
    * tab. A label for the card's provenance, not a download.
@@ -141,7 +141,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
   description,
   imgSrc,
   href,
-  asciiArt,
+  art,
   filename,
   children,
   className = '',
@@ -265,9 +265,9 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
           >
             {computedFilename}
           </span>
-          {asciiArt && (
+          {art && (
             <pre style={{ fontSize: 'var(--ds-type-caption)', color: semanticTokens.accent.primary, lineHeight: 1 }}>
-              {asciiArt}
+              {art}
             </pre>
           )}
         </div>

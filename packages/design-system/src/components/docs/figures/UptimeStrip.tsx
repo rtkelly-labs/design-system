@@ -6,7 +6,7 @@
  */
 
 import * as React from 'react';
-import { AsciiFrameBody, AsciiFrameTick, AsciiFrameTrack, resolveGlyphs, words, type Glyphs, type FigurePalette } from './FigureFrame';
+import { FigureBody, FigureTick, FigureTrack, resolveGlyphs, words, type Glyphs, type FigurePalette } from './FigureFrame';
 import { cn } from '../../../lib/recipe';
 
 export type UptimeStatus = 'ok' | 'degraded' | 'down' | 'empty';
@@ -55,14 +55,14 @@ export const UptimeStrip = React.forwardRef<HTMLDivElement, UptimeStripProps>(fu
   for (let index = 0; index < days.length; index += cols) rows.push(days.slice(index, index + cols));
 
   return (
-      <AsciiFrameBody data-slot="uptime-strip" ref={ref} {...rest} className={cn('flex flex-col items-start gap-4', className)}>
+      <FigureBody data-slot="uptime-strip" ref={ref} {...rest} className={cn('flex flex-col items-start gap-4', className)}>
         <div className="flex w-fit max-w-full flex-col gap-4 overflow-x-auto" role="region" tabIndex={0} aria-label={`${label} status chart`}>
           <div aria-hidden="true" className="flex select-none flex-col gap-1">
             {rows.map((row, rowIndex) => (
               <div key={rowIndex}>
-                <AsciiFrameTrack className="w-auto justify-start gap-0.5">
-                  {row.map((day, index) => <AsciiFrameTick className={cn('flex-none', statusClass(palette, day))} key={`${rowIndex}-${index}`}>{mark[day]}</AsciiFrameTick>)}
-                </AsciiFrameTrack>
+                <FigureTrack className="w-auto justify-start gap-0.5">
+                  {row.map((day, index) => <FigureTick className={cn('flex-none', statusClass(palette, day))} key={`${rowIndex}-${index}`}>{mark[day]}</FigureTick>)}
+                </FigureTrack>
               </div>
             ))}
           </div>
@@ -77,6 +77,6 @@ export const UptimeStrip = React.forwardRef<HTMLDivElement, UptimeStripProps>(fu
           <span><span className="text-content-muted">{mark.down}</span> down</span>
         </p>
         <span className="sr-only">{percent} percent uptime over {known.length} days{from && to ? `, ${from} to ${to}` : ''}.</span>
-      </AsciiFrameBody>
+      </FigureBody>
   );
 });

@@ -174,7 +174,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'showcase-experimentsview--default', snapshot: 'experimentsview-default.png', fullPage: true },
 
   // Terminal telemetry and editorial foundations
-  { id: 'foundations-asciigauge--default', snapshot: 'asciigauge-default.png' },
+  { id: 'foundations-gauge--default', snapshot: 'gauge-default.png' },
   { id: 'foundations-telemetrygauge--default', snapshot: 'telemetrygauge-default.png' },
   { id: 'foundations-tickertape--default', snapshot: 'tickertape-default.png' },
   { id: 'blog-metadatagrid--default', snapshot: 'metadatagrid-default.png' },
