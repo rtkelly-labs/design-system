@@ -651,6 +651,37 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     ],
   },
   {
+    slug: 'sandbox',
+    paths: [
+      {
+        id: 'default',
+        label: 'Pages',
+        description: 'The first pages the sandbox draws, by the rules.',
+        kind: 'default',
+      },
+      {
+        id: 'one',
+        label: 'One drawing',
+        description: 'One drawing in a window of its own, with what was drawn beside it and its code below.',
+        kind: 'detail',
+        drive: async (page) => {
+          await page.getByRole('button', { name: 'Open drawing 2', exact: true }).click();
+          await page.frameLocator('iframe[title="Drawing 2"]').locator('html[data-found]').waitFor({ state: 'attached' });
+        },
+      },
+      {
+        id: 'component',
+        label: 'One component',
+        description: 'Every value of two of a component\'s props, against each other.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('radio', { name: 'One component' }).click();
+          await page.getByRole('table').waitFor({ state: 'visible' });
+        },
+      },
+    ],
+  },
+  {
     slug: 'atomic-ladder',
     paths: [
       {

@@ -1,5 +1,5 @@
 import { StrictMode } from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ThemeProvider, useTheme } from './ThemeProvider';
 import { getThemeInitScript, THEME_ATTRIBUTE, THEME_STORAGE_KEY } from './themeInitScript';
@@ -131,6 +131,62 @@ describe('ThemeProvider', () => {
 
     await waitFor(() => expect(document.documentElement.classList.contains('sketch')).toBe(true));
     expect(store.get(THEME_STORAGE_KEY)).toBe('slate');
+  });
+
+  describe('when another tab changes the stored level', () => {
+    const changeElsewhere = (store: Map<string, string>, level: string, key = THEME_STORAGE_KEY) =>
+      act(() => {
+        store.set(key, level);
+        window.dispatchEvent(new StorageEvent('storage', { key, newValue: level }));
+      });
+
+    it('follows it, and does not write it back', async () => {
+      const store = stubStorage('slate');
+      const setItem = vi.spyOn(window.localStorage, 'setItem');
+      render(<ThemeProvider><Probe /></ThemeProvider>);
+      await waitFor(() => expect(screen.getByTestId('level').textContent).toBe('slate'));
+
+      changeElsewhere(store, 'sketch');
+
+      expect(screen.getByTestId('level').textContent).toBe('sketch');
+      expect(document.documentElement.getAttribute(THEME_ATTRIBUTE)).toBe('sketch');
+      expect(setItem).not.toHaveBeenCalled();
+    });
+
+    it('takes what is stored now over an event that is late', async () => {
+      const store = stubStorage('sketch');
+      render(<ThemeProvider><Probe /></ThemeProvider>);
+      await waitFor(() => expect(screen.getByTestId('level').textContent).toBe('sketch'));
+
+      act(() => void window.dispatchEvent(new StorageEvent('storage', { key: THEME_STORAGE_KEY, newValue: 'slate' })));
+
+      expect(store.get(THEME_STORAGE_KEY)).toBe('sketch');
+      expect(screen.getByTestId('level').textContent).toBe('sketch');
+    });
+
+    it('ignores another key, and a value that is not a level', async () => {
+      const store = stubStorage('slate');
+      render(<ThemeProvider><Probe /></ThemeProvider>);
+      await waitFor(() => expect(screen.getByTestId('level').textContent).toBe('slate'));
+
+      // Stored without its own event, so that only reading at the wrong time would find it.
+      store.set(THEME_STORAGE_KEY, 'sketch');
+      changeElsewhere(store, 'sketch', 'something-else');
+      expect(screen.getByTestId('level').textContent).toBe('slate');
+
+      changeElsewhere(store, 'solarized');
+
+      expect(screen.getByTestId('level').textContent).toBe('slate');
+    });
+
+    it.each([['scoped', { scoped: true }], ['not persisted', { persist: false }]])('stays as it is when %s', (_, props) => {
+      const store = stubStorage();
+      render(<ThemeProvider defaultLevel="slate" followSystem={false} {...props}><Probe /></ThemeProvider>);
+
+      changeElsewhere(store, 'sketch');
+
+      expect(screen.getByTestId('level').textContent).toBe('slate');
+    });
   });
 
   it('uses the system mapping when no stored level or document level exists', async () => {
