@@ -85,8 +85,8 @@ have survived a story. Retag each one when something depends on it.
   `Components/Data/TreeView`; and `Components/Overlays/CommandPalette`.
 - The set for inspecting code: `Components/Layout/SplitPane`; `Components/Data/DependencyCircle`, `ScatterChart`; and under
   `Components/Code`, `CodeView`, `ReferenceList`, `DependencyLink`, `SymbolCard`, `SymbolPopover`,
-  `DependencyNeighbours`, `FileStrips`, `DependencyLayers`. No tool draws a codebase with
-  them yet.
+  `DependencyNeighbours`, `FileStrips`, `DependencyLayers`. `SaaS/Code Inspector` composes them, and no
+  tool draws a codebase with them yet.
 
 The vocabulary is Storybook's own feature lifecycle — `stable`, `experimental`, `preview`,
 `deprecated` — rather than a second one to maintain. A group cannot be added to the sidebar

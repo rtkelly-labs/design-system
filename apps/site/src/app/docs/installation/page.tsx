@@ -27,7 +27,7 @@ export default function InstallationPage() {
         </CodeTab>
       </CodeTabs>
       <p>
-        Peer requirements: React 18 or 19, and Tailwind v4. The interaction layer is <code>@base-ui/react</code>, installed as
+        Peer requirements: React 19, and Tailwind v4. The interaction layer is <code>@base-ui/react</code>, installed as
         a dependency. Do not add a second focus-management library alongside it.
       </p>
 

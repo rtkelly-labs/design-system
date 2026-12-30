@@ -13,6 +13,15 @@ in [`docs/adr/`](./docs/adr/).
 
 **Charts and backgrounds can be drawn at any moment**, for a video frame or a scroll position. Nothing to do. `barsBetween(from, to, moment)` and `seriesBetween` give a chart's data part of the way to its values. `BarChart` takes `valueDomain`, which holds its axis while the bars move, and `formatValue`. `GeneratedBackground` takes `moment`, from 0 to 1, for the still. `animated` still runs on a clock, so do not capture it.
 
+**React 19 is required.** `react` and `react-dom` 18 are no longer allowed: nothing tested them, and `CodeTabs` crashed there. Upgrade React first.
+
+**Five faults are fixed.**
+- A `Tag` with an `onClick` and no `href` is a `<button>`, not a `<span>`, so the keyboard can press it. Do not put one inside a link or another button, and give its ref the type `HTMLButtonElement`.
+- `ExperimentsView` has a button in each card when it has an `onSelectExperiment`, and the whole card still presses.
+- `DataTable` keeps what was typed in a cell when its simple `columns` are written inline. TanStack `ColumnDef`s still have to be defined outside the component, or memoised.
+- `SlideDeck` goes back to its own size when Escape leaves fullscreen.
+- `useCopyToClipboard` gives keyboard focus back when it has to use the older way of copying.
+
 **`Pagination` is a strip on a rule, with no boxes.** The current page is a thicker piece of the rule, and the ends are arrows. Three things to check:
 - It has no padding of its own (it had 24px above and 32px below), so space it from outside. If you passed `className="p-0"`, drop it.
 - It starts at the left and no longer spreads to both edges. `className="text-center"` or `text-end` moves it.
