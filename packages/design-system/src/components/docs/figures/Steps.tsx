@@ -9,9 +9,9 @@ import type { ReactNode } from 'react';
 import * as React from 'react';
 import {
   childItems,
-  defineAsciiItem,
-  AsciiFrameBody,
-  AsciiFrameProse,
+  defineFigureItem,
+  FigureBody,
+  FigureProse,
   hasHost,
   itemText,
   listItems,
@@ -57,7 +57,7 @@ export interface StepsProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /** MDX-only step item, for example `<Step title="Install">Run the CLI.</Step>`. */
-export const Step = defineAsciiItem<StepProps>('Step');
+export const Step = defineFigureItem<StepProps>('Step');
 
 const STATE_LABELS: Record<StepState, string> = { done: 'Done', now: 'Now', next: 'Next' };
 
@@ -89,7 +89,7 @@ export const Steps = React.forwardRef<HTMLDivElement, StepsProps>(function Steps
   const steps = stepsOf(children);
   const words = { ...STATE_LABELS, ...stateLabels };
   return (
-      <AsciiFrameBody ref={ref} {...rest} data-slot="steps" data-weight={weight} className={className}>
+      <FigureBody ref={ref} {...rest} data-slot="steps" data-weight={weight} className={className}>
         <ol className="flex flex-col" aria-label={`${label} procedure`}>
           {steps.map(({ title, state, marker, children: body }, index) => {
             const last = index === steps.length - 1;
@@ -105,12 +105,12 @@ export const Steps = React.forwardRef<HTMLDivElement, StepsProps>(function Steps
                   {title}
                   {state === 'now' ? <span className="font-bold text-accent-primary">{words.now}</span> : state ? <span className="sr-only">({words[state]})</span> : null}
                 </p>
-                {body ? <AsciiFrameProse className="text-content-secondary">{body}</AsciiFrameProse> : null}
+                {body ? <FigureProse className="text-content-secondary">{body}</FigureProse> : null}
               </div>
             </li>;
           })}
         </ol>
         <span className="sr-only">{steps.length === 0 ? 'Empty procedure.' : `${steps.length} step${steps.length === 1 ? '' : 's'}.`}</span>
-      </AsciiFrameBody>
+      </FigureBody>
   );
 });

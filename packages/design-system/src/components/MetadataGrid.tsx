@@ -68,7 +68,9 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
       <div
         ref={ref}
         data-slot="metadata-grid"
-        className={cn('@container', className)}
+        // A query container has no width of its own, so where its parent asks for one (a flex row, a
+        // shrink-to-fit box) it answers with the width of its four columns.
+        className={cn('@container min-w-0 max-w-full [contain-intrinsic-inline-size:28rem]', className)}
         {...props}
       >
         <div className="grid grid-cols-2 @md:grid-cols-4 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base type-data text-content-primary divide-y strong:divide-y-2 @md:divide-y-0 strong:@md:divide-y-0 @md:divide-x strong:@md:divide-x-2 divide-edge-default strong:divide-edge-strong [&>*:nth-child(even)]:border-l strong:[&>*:nth-child(even)]:border-l-2 [&>*:nth-child(even)]:border-edge-default strong:[&>*:nth-child(even)]:border-edge-strong @md:[&>*:nth-child(even)]:border-l-0 strong:@md:[&>*:nth-child(even)]:border-l-0 strong:shadow-hard-sm">

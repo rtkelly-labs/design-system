@@ -42,3 +42,13 @@ export const CustomColumns: Story = {
     ],
   },
 };
+
+/** In a flex row, where nothing gives it a width: it takes the 28rem its four columns need. */
+export const InAFlexRow: Story = {
+  args: CustomColumns.args,
+  render: (args) => (
+    <div className="flex flex-wrap gap-4">
+      <MetadataGrid {...args} />
+    </div>
+  ),
+};

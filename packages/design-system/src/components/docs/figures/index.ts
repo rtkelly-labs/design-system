@@ -11,6 +11,7 @@ export * from './DrawingSheet';
 export * from './IndexedSection';
 export * from './ActivityGrid';
 export * from './GanttChart';
+export * from './CommitGraph';
 export * from './TerminalOutput';
 export * from './Steps';
 export * from './SwatchCompare';
