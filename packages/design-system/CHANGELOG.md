@@ -11,16 +11,26 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**`IndexShell` has a dock and a launcher, and is quieter.** `dock={['orders', 'proofs']}` puts the few pages people go between all day under the bottom edge, where they rise to the pointer or to Tab; it takes the corner control's place on a wide screen with a mouse. `menu="launcher"` draws the index as flat tiles, so give the entries an `icon`. An entry's `live` puts a figure or a few words on its tile and makes it bigger, and `highlight` says what the one coloured tile means: the most pressing thing (`urgent`, the default) or the page you are on (`current`). Without them the shell works as before, but looks calmer: hairlines and not heavy ones, entries in body text (16px, were 24px bold), no filled corner or footer bar, and a `ShellPage` title in the `title` role (36px, was 48px, or 24px under `data-type-set="dense"`). For the heavier lines set `data-weight="strong"` on it. An application that changes view without a router passes `onNavigate`, which is given the page's `id`.
+
 **A set for inspecting code is new.** Nothing to do. These are first versions, and nothing outside this repository has used them yet: tell us what does not fit.
 - `DependencyCircle`: what uses what, on a circle, with the things that use each other in the danger role.
 - `CodeView`: a file's lines under their own numbers, with some of them picked out and what was found said underneath. It brings no highlighter; give it `tokens`.
 - `ReferenceList`: every place a name is used, as its line of code, grouped by file. Give it the places; it searches nothing.
+- `DependencyLink`: one link of a drawing, and the lines that make it. `DependencyCircle` takes `onLinkSelect`, which adds a Lines button to each neighbour of the selection.
+- `SymbolCard`: what a name in code is, how it is declared, where, and how much uses it. `SymbolPopover` opens the same from the name, in text or in a line of `CodeView`.
+- `DependencyNeighbours`: one item, what uses it on the left and what it uses on the right. Press a neighbour to put it in the middle. It takes the graph `DependencyCircle` takes.
+- `FileStrips`: files as bars, each as long as its code, marked where something is.
 
 **`AppsIcon`, `ClipboardIcon` and `DesktopIcon` are new.** Nothing to do.
 
 **Heading anchors are the ones `github-slugger` makes.** `slugify` and `Slugger` promised that and missed it three ways, so a link built from one could go nowhere on a page built by `rehype-slug`. Emoji, symbols and punctuation outside ASCII are dropped (`🚀 Getting started` is `-getting-started`). A space at an end is a hyphen, and a tab or line break is dropped: the text is no longer trimmed. A repeated heading skips a number another heading has (`Example`, `Example`, `Example 1` ends in `example-1-1`). Check links you have written by hand to such headings.
 
 **`ColorField` is new.** A colour to type, to choose in the browser's picker, or to pick off the screen where the browser can. `toHex` says whether what was typed is a colour, and `nearestColors(value, LEVELS.sketch.accent)` finds the tokens that look most like one. `PipetteIcon` is new too. Nothing to do.
+
+**A moved change is neutral, not violet.** `--ds-delta-moved` is the colour of `text.secondary` on both themes, so a moved line no longer looks like a keyword. Nothing to do if you show a mark beside it, as `ChangeCount` does; if you told a move apart by colour alone, add one.
+
+**A plain divider is lighter.** The rules inside `TrackCard`, `Accordion`, `AlertList`, `RunTree`, `TickerTape`, `DiffView`, `CodeView`, `ReferenceList` and `DrawingSheet` are drawn in `border.subtle`, as `Divider` is. Outlines, table rules and the rule under a heading stay in `border.default`. Nothing to do.
 
 **`FileDrop` and `StagedFiles` are new.** `FileDrop` is a field to choose files in or drop them on; it holds a drop to `accept` and `maxBytes` and names what it did not take. `StagedFiles` lists what was given while it waits, is sent or fails. `useFileDrop` makes anything else, such as a whole page, somewhere to drop files. Neither sends anything. `UploadIcon` is new too. Nothing to do.
 
@@ -40,7 +50,7 @@ in [`docs/adr/`](./docs/adr/).
 
 **Open tabs follow a theme picked in another.** So do a page and its iframes on the same site. Nothing to do. A provider that must keep its own level takes `persist={false}` or `scoped`.
 
-**Violet is purpler, and calmer on paper.** `violet`, and so `accent.secondary` and `delta.moved`, is `#ca95fe` on `slate` and `#7719b6` on `sketch`. On `slate`, `orange` is `#fe9b45`, `blue` is `#47c5ff` and `pink` is `#ff8bbf`. Nothing to do unless you copied the values; reinstall the `slate` terminal scheme for its new blue.
+**Violet is purpler, and calmer on paper.** `violet`, and so `accent.secondary`, is `#ca95fe` on `slate` and `#7719b6` on `sketch`. On `slate`, `orange` is `#fe9b45`, `blue` is `#47c5ff` and `pink` is `#ff8bbf`. Nothing to do unless you copied the values; reinstall the `slate` terminal scheme for its new blue.
 
 **Six controls are new.** Nothing to do. They are first versions, and nothing outside this repository has used them yet: tell us what does not fit.
 - `Combobox`: one of a long list, found by typing. It takes the `options` `Select` does.

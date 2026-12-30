@@ -1,7 +1,7 @@
 import type { Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '0d23de97803f',
+  reviewed: '81242c19f04c',
   entries: {
     Accordion: {
       summary: 'Sections under headings that open and close, for what most readers skip.',

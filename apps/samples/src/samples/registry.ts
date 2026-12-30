@@ -189,6 +189,14 @@ export const SAMPLES: readonly SampleDef[] = [
     source: 'local',
   },
   {
+    slug: 'peaks',
+    group: 'fronts',
+    title: 'Front page with peaks',
+    short: 'Peaks',
+    lede: 'A sun going down behind mountains, drawn from one number, so it can be another picture every day. Add ?seed= to the address to try one, and ?sun=, ?tallest= or ?light= to have a say in it.',
+    source: 'local',
+  },
+  {
     slug: 'observability',
     group: 'operate',
     title: 'Observability',

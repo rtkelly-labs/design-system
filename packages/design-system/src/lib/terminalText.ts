@@ -69,14 +69,15 @@ interface Style {
 /** One SGR sequence applied to the style before it. Colours past the sixteen have no role, so they are left out. */
 function restyle(before: Style, sequence: string): Style {
   let style = { ...before };
-  const codes = sequence.split(/[;:]/).map(Number);
+  const codes = sequence.split(';');
   for (let i = 0; i < codes.length; i += 1) {
-    const code = codes[i] ?? 0;
+    // What follows a colon belongs to its code: `4:3` is a wavy underline, not an underline and italics.
+    const [code = 0, ...parts] = codes[i]!.split(':').map(Number);
     if (code === 0) style = {};
     else if (code === 1) style.bold = true;
     else if (code === 2) style.dim = true;
     else if (code === 3) style.italic = true;
-    else if (code === 4) style.underline = true;
+    else if (code === 4) style.underline = parts[0] !== 0;
     else if (code === 7) style.inverse = true;
     else if (code === 9) style.strike = true;
     else if (code === 22) style = { ...style, bold: false, dim: false };
@@ -90,14 +91,16 @@ function restyle(before: Style, sequence: string): Style {
     else if (code >= 100 && code <= 107) style.ground = code - 100;
     else if (code === 39) style.ink = undefined;
     else if (code === 49) style.ground = undefined;
-    else if (code === 38 || code === 48) {
+    else if (code === 38 || code === 48 || code === 58) {
       // `5;n` is a palette entry, of which the first sixteen are the colours above; `2;r;g;b` is a colour outright.
-      const palette = codes[i + 1] === 5;
-      const entry = palette ? codes[i + 2] : undefined;
+      const colour = parts.length > 0 ? parts : codes.slice(i + 1, i + 3).map(Number);
+      const palette = colour[0] === 5;
+      const entry = palette ? colour[1] : undefined;
       const slot = entry !== undefined && entry < 16 ? entry % 8 : undefined;
       if (code === 38) style.ink = slot;
-      else style.ground = slot;
-      i += palette ? 2 : 4;
+      else if (code === 48) style.ground = slot;
+      // 58 colours the underline alone, which has no role.
+      if (parts.length === 0) i += palette ? 2 : 4;
     }
   }
   return style;

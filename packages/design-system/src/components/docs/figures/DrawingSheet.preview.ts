@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'e7a537c32264',
+  reviewed: 'aa8862f72b76',
   entries: {
     DrawingSheet: {
       summary: 'A sheet with numbered columns and lettered rows, so a review can point at a place.',

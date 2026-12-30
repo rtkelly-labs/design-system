@@ -168,7 +168,8 @@ are both green, `delta.removed` and `intent.danger` both red) without sharing a 
 Role a renderer asks for says which job the colour is doing.
 
 The aliases are the same on every Level. `intent.info` is `accent.primary`, `delta.added` is
-`intent.success` and `delta.removed` is `intent.danger`. No accent shares a colour with
+`intent.success` and `delta.removed` is `intent.danger`. `delta.moved` is `text.secondary`: a move is
+neither good nor bad, so it has no hue and is told apart by its mark. No accent shares a colour with
 `intent.success`, `intent.warning` or `intent.danger`, so an accent never reads as a status.
 
 ### Reader colours — a choice, never the default
@@ -229,8 +230,8 @@ Colour is the one axis with a machine-checkable definition of correct, so it is 
 | text, `accent`, `intent` | 4.5:1 | WCAG AA |
 | **`palette`** | **5.5:1** | above AA on purpose — an editor draws selection, diff and find-match backgrounds *behind* the same tokens, and a palette solved to exactly 4.5 has no room left to tint the ground |
 | `palette.bright` | 4.5:1 | emphasis, not body text |
-| `border.strong`, `border.default` | 3:1 | non-text UI, WCAG 1.4.11 |
-| `border.subtle` | 1.4:1 | decorative hairline — must be visible, not accessible |
+| `border.strong`, `border.default` | 3:1 | non-text UI, WCAG 1.4.11: a frame, the outline of a control, a rule in a table or under a heading |
+| `border.subtle` | 1.4:1 | a plain divider between two regions, and decorative hairlines — must be visible, not accessible |
 
 **Separation is measured in OKLab ΔE, not luma.** Solving a set of hues to the same contrast
 against one ground equalises their luma by construction: on `sketch` the ten sit within 1.22:1
@@ -659,6 +660,18 @@ always be visible.
   width there is always a bar. So a bar with nothing in it cannot be asked for.
 - **A page gives `context` for what it is, not the state it is in.** A bar that appears when the first row
   is ticked moves every row under the pointer.
+- **The pages gone between all day can wait under the bottom edge.** `dock` names three to five of them. With a mouse on
+  a wide screen they rise when the pointer or Tab reaches the handle, and take the corner's place. The handle keeps
+  the count of what needs acting on. By touch there is the corner.
+- **The index is a list, or tiles.** `menu="launcher"` is a flat tile for each page, for some twenty at most. A
+  bigger application, or one whose pages look alike as pictures, keeps the list.
+- **A tile is as big as what it has to say.** An entry's `live` gives it a figure, which makes it large, or a few words,
+  which make it wide. There is no setting for the size, so a big tile is never an empty one.
+- **One tile is coloured, and it means one thing.** By default it is the most pressing thing there is, so with nothing to
+  act on the launcher has no colour. `highlight="current"` gives it to the page you are on instead. The dock does the
+  same. Icons keep the ink: a colour on them would say nothing.
+- **The shell is quieter than the page.** Its lines are hairlines, its entries are body text, and colour is in a word or
+  a line. Only what needs acting on is filled, or one tile. `data-weight="strong"` on it draws the lines heavier.
 - **The control never moves**, and the index opens one way: the page slides aside and stays in view.
 - **Colour is place.** Each group of destinations has one accent. The corner wears it, and it underlines the
   group's name, as wide as the word, with a hairline carrying on across the column. Intents are kept for

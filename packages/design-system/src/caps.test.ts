@@ -20,7 +20,7 @@ const ALLOWED: Record<string, readonly Use[]> = {
   'CommandPalette.tsx': ['group'],
   'Fieldset.tsx': ['group'],
   'FilterBar.tsx': ['group'],
-  'IndexShell.tsx': ['title'],
+  'IndexShell.tsx': ['group', 'title'],
   'PageHeader.tsx': ['title'],
   'PageTitle.tsx': ['title'],
   'ReportDocument.tsx': ['title'],
@@ -41,7 +41,7 @@ const ALLOWED: Record<string, readonly Use[]> = {
   'review/PullRequestPage.tsx': ['status', 'status'],
   'review/StatusMark.tsx': ['status'],
   'review/VerdictBand.tsx': ['status'],
-  'saas/ObservabilityConsole.tsx': ['group', 'title'],
+  'saas/ObservabilityConsole.tsx': ['group'],
   'slides/Slide.tsx': ['title'],
 };
 

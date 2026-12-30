@@ -216,17 +216,16 @@ export function valueDomain(values: Iterable<number>, thresholds: Iterable<numbe
   return [min, max];
 }
 
-const trim = (value: number) => String(Number(value.toPrecision(3)));
-
 /** `950`, `1.25k`, `3.4M`, `0.042`: a compact value label, three significant digits. */
 export function formatMetric(value: number): string {
   if (!Number.isFinite(value)) return '—';
-  const abs = Math.abs(value);
-  if (abs >= 1e9) return `${trim(value / 1e9)}G`;
-  if (abs >= 1e6) return `${trim(value / 1e6)}M`;
-  if (abs >= 1e3) return `${trim(value / 1e3)}k`;
-  if (abs === 0) return '0';
-  return trim(value);
+  // Rounded before its unit is chosen, so 999,500 is `1M` and never `1000k`.
+  const rounded = Number(value.toPrecision(3));
+  const abs = Math.abs(rounded);
+  if (abs >= 1e9) return `${rounded / 1e9}G`;
+  if (abs >= 1e6) return `${rounded / 1e6}M`;
+  if (abs >= 1e3) return `${rounded / 1e3}k`;
+  return String(rounded);
 }
 
 /** A value with its unit: `120 ms`, `42%` — no space before `%`. */

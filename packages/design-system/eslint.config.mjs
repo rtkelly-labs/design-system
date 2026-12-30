@@ -4,7 +4,6 @@ import storybook from 'eslint-plugin-storybook';
 import reactHooks from 'eslint-plugin-react-hooks';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import noEffect from 'eslint-plugin-react-you-might-not-need-an-effect';
-import oracles from '@tanstack/eslint-plugin-oracles';
 
 import { authoredClasses } from './scripts/authored-classes.mjs';
 import { composition } from './scripts/eslint-composition-rule.mjs';
@@ -231,7 +230,4 @@ export default tseslint.config(
       'jsx-a11y/no-noninteractive-tabindex': ['warn', { roles: ['region', 'tabpanel'] }],
     },
   },
-  // Oracle files (`*.oracle.test.ts`): no skipped law, no plain test in one, no way to switch a rule off.
-  // The plugin's `production` config is left out: it checks state probes, and `src` has none.
-  oracles.configs.recommended,
 );

@@ -1,15 +1,13 @@
-import { AppMain, AppShell, AppSidebar, AppSidebarNav, AppTopbar } from '../../components/AppShell';
-import type { AppNavItem } from '../../components/AppShell';
+import { IndexShell, ShellPage } from '../../components/IndexShell';
+import type { IndexShellGroup } from '../../components/IndexShell';
 import { Badge } from '../../components/Badge';
-import { PageHeader } from '../../components/PageHeader';
 import { StatCard } from '../../components/StatCard';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/Table';
-import { cn } from '../../lib/recipe';
 import { shapeClass } from '../../lib/shape';
 import type { AccentToken } from '../../lib/theme';
 
 /**
- * The record-list archetype: a shell with navigation, a page header, a strip of figures and a
+ * The record-list archetype: a shell with its navigation put away, a title bar, a strip of figures and a
  * table of records. The commonest page in an application, and the first application shape
  * (`docs/adr/0008-application-shapes.md`).
  *
@@ -20,8 +18,7 @@ import type { AccentToken } from '../../lib/theme';
  */
 export interface RecordListContent {
   product: string;
-  version: string;
-  nav: readonly AppNavItem[];
+  nav: readonly { id: string; label: string }[];
   status: readonly { label: string; state?: boolean }[];
   title: string;
   subtitle: string;
@@ -32,7 +29,6 @@ export interface RecordListContent {
 
 export const TYPICAL: RecordListContent = {
   product: 'Ledger',
-  version: 'v2.4.0',
   nav: [
     { id: 'overview', label: 'Overview' },
     { id: 'payouts', label: 'Payouts' },
@@ -61,7 +57,6 @@ export const TYPICAL: RecordListContent = {
 
 export const LONG: RecordListContent = {
   product: 'Consolidated Ledger Operations',
-  version: 'v2.4.0-rc.11+build.20261202',
   nav: [
     { id: 'overview', label: 'Organisation-wide overview' },
     { id: 'payouts', label: 'Scheduled and historical payouts' },
@@ -100,45 +95,28 @@ export interface RecordListProps {
 
 /**
  * The page. A consumer's own markup takes part in shape mode the same way a component does: the
- * sidebar's product name below is this file's, not the package's, and it is marked with
- * `data-shape` and `shapeClass` like any component's content.
+ * line under the title is this file's, not the package's, and it is marked with `data-shape` and
+ * `shapeClass` like any component's content.
  */
 export function RecordList({ content, render = 'content' }: RecordListProps) {
   return (
     <div data-render={render}>
-      <AppShell
-        sidebar={
-          <AppSidebar
-            label={content.product}
-            header={
-              <div className="flex flex-col gap-1">
-                <span
-                  data-shape="label"
-                  className={cn('font-display text-lg font-black text-accent-primary', shapeClass('label'))}
-                >
-                  {content.product}
-                </span>
-                <span data-shape="label" className={cn('font-mono text-xs text-content-muted', shapeClass('label'))}>
-                  {content.version}
-                </span>
-              </div>
-            }
-          >
-            <AppSidebarNav label="Primary" items={content.nav} activeId={content.nav[1]?.id} />
-          </AppSidebar>
-        }
-        topbar={
-          <AppTopbar label={content.product}>
-            {content.status.map(({ label, state }) => (
-              <Badge key={label} accent="quiet" status={state}>
-                {label}
-              </Badge>
-            ))}
-          </AppTopbar>
-        }
+      <IndexShell
+        label={content.product}
+        data-type-set="dense"
+        groups={[{ label: 'Pages', items: content.nav.map((page) => ({ ...page, href: `#${page.id}` })) }]}
+        activeId={content.nav[1]?.id}
+        accessibility={false}
       >
-        <AppMain label={content.title}>
-          <PageHeader title={content.title} subtitle={content.subtitle} />
+        <ShellPage
+          title={content.title}
+          context={content.status.map(({ label, state }) => (
+            <Badge key={label} accent="quiet" status={state}>
+              {label}
+            </Badge>
+          ))}
+        >
+          <p data-shape="phrase" className={`m-0 type-body text-content-secondary ${shapeClass('phrase')}`}>{content.subtitle}</p>
           <div className="grid grid-cols-3">
             {content.figures.map((figure) => (
               <StatCard key={figure.title} appearance="quiet" {...figure} />
@@ -165,8 +143,8 @@ export function RecordList({ content, render = 'content' }: RecordListProps) {
               ))}
             </TableBody>
           </Table>
-        </AppMain>
-      </AppShell>
+        </ShellPage>
+      </IndexShell>
     </div>
   );
 }

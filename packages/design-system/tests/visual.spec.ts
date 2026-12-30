@@ -105,6 +105,11 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-layout-indexshell--index-with-everything', snapshot: 'indexshell-index-with-everything.png' },
   // Longer than its window, so the line that says there is more is showing.
   { id: 'components-layout-indexshell--more-below', snapshot: 'indexshell-more-below.png' },
+  { id: 'components-layout-indexshell--launcher', snapshot: 'indexshell-launcher.png' },
+  { id: 'components-layout-indexshell--launcher-current', snapshot: 'indexshell-launcher-current.png' },
+  { id: 'components-layout-indexshell--launcher-long-text', snapshot: 'indexshell-launcher-long-text.png' },
+  { id: 'components-layout-indexshell--dock', snapshot: 'indexshell-dock.png' },
+  { id: 'components-layout-indexshell--dock-raised', snapshot: 'indexshell-dock-raised.png' },
   { id: 'components-layout-indexshell--sections', snapshot: 'indexshell-sections.png' },
   { id: 'components-layout-indexshell--stepped-in', snapshot: 'indexshell-stepped-in.png' },
   { id: 'components-layout-indexshell--footer-with-options', snapshot: 'indexshell-footer-with-options.png' },
@@ -261,7 +266,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-actions-forms-button-group--danger-beside-quiet', snapshot: 'buttongroup-danger-beside-quiet.png' },
   // The account flows (#252), every state a reader meets on the way through:
   // each flow at rest and after a failed submit, the reset flow's middle step,
-  // and the settings page in `AppShell`. The a11y suite reads these ids, so
+  // and the settings page in `IndexShell`. The a11y suite reads these ids, so
   // this list is also what puts the error states in front of axe.
   { id: 'saas-account-flows--sign-in', snapshot: 'account-flows-sign-in.png' },
   { id: 'saas-account-flows--sign-in-rejected', snapshot: 'account-flows-sign-in-rejected.png' },
@@ -328,7 +333,7 @@ const CASES: readonly VisualCase[] = [
   // than four. `DimMode` is gone: with `dim` collapsed into `midnight` it
   // rendered exactly what `DarkMode` renders, so asserting both was asserting
   // the same pixels twice under two names.
-  // Two admin applications on one `AppShell` (issue 249), in place of
+  // Two admin applications on one `IndexShell` (issue 249), in place of
   // `AdminDashboardLayout`'s pinned-Level pair: the finance console it
   // shipped, now a story fixture, and an unrelated CMS. Neither pins a Level,
   // so the a11y suite axes both on both, at both widths.
@@ -391,6 +396,16 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-code-codeview--range', snapshot: 'codeview-range.png' },
   { id: 'components-code-referencelist--uses', snapshot: 'referencelist-uses.png' },
   { id: 'components-code-referencelist--folded', snapshot: 'referencelist-folded.png' },
+  { id: 'components-code-dependencylink--each-other', snapshot: 'dependencylink-each-other.png' },
+  { id: 'components-code-dependencylink--not-confirmed', snapshot: 'dependencylink-not-confirmed.png' },
+  { id: 'components-code-symbolcard--class', snapshot: 'symbolcard-class.png' },
+  { id: 'components-code-symbolcard--long-signature', snapshot: 'symbolcard-long-signature.png' },
+  { id: 'components-code-symbolpopover--in-code', snapshot: 'symbolpopover-in-code.png' },
+  { id: 'components-code-dependencyneighbours--file', snapshot: 'dependencyneighbours-file.png' },
+  { id: 'components-code-dependencyneighbours--systems', snapshot: 'dependencyneighbours-systems.png' },
+  { id: 'components-code-dependencyneighbours--one-side', snapshot: 'dependencyneighbours-one-side.png' },
+  { id: 'components-code-filestrips--uses', snapshot: 'filestrips-uses.png' },
+  { id: 'components-code-filestrips--findings', snapshot: 'filestrips-findings.png' },
   { id: 'components-data-alertlist--mixed', snapshot: 'alertlist-mixed.png' },
   { id: 'components-data-incidenttimeline--resolved', snapshot: 'incidenttimeline-resolved.png' },
   { id: 'components-feedback-freshnessindicator--fresh', snapshot: 'freshnessindicator-fresh.png' },
@@ -643,6 +658,8 @@ const MOBILE_CASES: readonly VisualCase[] = [
   // one column with the page's edge still in view.
   { id: 'components-layout-indexshell--default', snapshot: 'indexshell-default-mobile.png' },
   { id: 'components-layout-indexshell--index-open', snapshot: 'indexshell-index-open-mobile.png' },
+  { id: 'components-layout-indexshell--launcher', snapshot: 'indexshell-launcher-mobile.png' },
+  { id: 'components-layout-indexshell--launcher-long-text', snapshot: 'indexshell-launcher-long-text-mobile.png' },
   { id: 'components-layout-indexshell--stepped-in', snapshot: 'indexshell-stepped-in-mobile.png' },
   { id: 'components-layout-indexshell--footer-with-options', snapshot: 'indexshell-footer-with-options-mobile.png' },
   // Pagination's degraded form. At this width the seven-slot page list gives
@@ -1249,6 +1266,39 @@ test.describe('Page shells', () => {
       return 0;
     });
     expect(moved).toBe(0);
+  });
+});
+
+/** The dock of an `IndexShell` is under the edge until it is reached for, which only a browser can tell. */
+test.describe('Dock', () => {
+  const id = 'components-layout-indexshell--dock';
+
+  test('rises to the pointer and to Tab, goes on Escape, and gives focus back', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium', 'Only a wide screen with a mouse has a dock');
+    await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+    await waitForStoryReady(page, id);
+    const link = page.locator('[data-slot="index-shell-dock"] a').first();
+    const inView = () => link.evaluate((one) => one.getBoundingClientRect().bottom <= window.innerHeight);
+    const { width, height } = page.viewportSize()!;
+    await expect(page.locator('[data-slot="index-shell-corner"]')).toBeHidden();
+    expect(await inView()).toBe(false);
+    await page.mouse.move(width / 2, height - 4);
+    await expect.poll(inView).toBe(true);
+    // Off the handle and along the gap under the dock, it stays.
+    const at = (await link.boundingBox())!;
+    await page.mouse.move(at.x + 10, height - 4, { steps: 8 });
+    await page.mouse.move(at.x + 10, at.y + 10, { steps: 4 });
+    expect(await inView()).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(link).toBeHidden();
+    await page.mouse.move(20, 20);
+    await expect.poll(inView).toBe(false);
+    await link.focus();
+    await expect.poll(inView).toBe(true);
+    await page.getByRole('button', { name: 'Works menu' }).last().press('Enter');
+    await expect(page.locator('[data-slot="index-shell-corner"]')).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-slot="index-shell-dock"] button')).toBeFocused();
   });
 });
 

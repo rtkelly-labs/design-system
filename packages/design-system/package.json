@@ -102,6 +102,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:leaks": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/vitest-leaks.mjs",
+    "test:compose": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/compose.mjs",
     "storybook": "storybook dev -p 8100",
     "build-storybook": "storybook build -o storybook-static",
     "test:a11y": "playwright test tests/a11y.spec.ts",
@@ -124,9 +125,7 @@
     "ansi:build": "node scripts/build-ansi.mjs",
     "ansi:check": "node scripts/build-ansi.mjs --check",
     "test:explore": "node scripts/explore.mjs",
-    "test:compose": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/compose.mjs",
-    "test:mutation": "stryker run",
-    "test:oracles": "oracle-gaps --package . --seed 1"
+    "test:mutation": "stryker run"
   },
   "publishConfig": {
     "access": "public"
@@ -184,9 +183,7 @@
     "@stryker-mutator/vitest-runner": "^10.1.1",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.3",
-    "@tanstack/eslint-plugin-oracles": "^0.0.2",
     "@tanstack/intent": "^0.4.0",
-    "@tanstack/oracles": "^0.0.11",
     "@testing-library/react": "^16.3.2",
     "@types/node": "^26.2.0",
     "@types/react": "^19.2.18",
@@ -201,6 +198,7 @@
     "eslint-plugin-storybook": "^11.1.2",
     "eslint-plugin-tailwindcss": "4.3.0",
     "fast-check": "^4.10.2",
+    "github-slugger": "^2.0.0",
     "jsdom": "^30.0.1",
     "knip": "^6.32.2",
     "react": "^19.2.8",

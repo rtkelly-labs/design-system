@@ -102,6 +102,12 @@ dependency-circle-details-link	DependencyCircle
 dependency-circle-item	DependencyCircle
 dependency-circle-key	DependencyCircle
 dependency-circle-link	DependencyCircle
+dependency-circle-link-lines	DependencyCircle
+dependency-link	DependencyLink
+dependency-link-way	DependencyLink
+dependency-neighbours	DependencyNeighbours
+dependency-neighbours-centre	DependencyNeighbours
+dependency-neighbours-item	DependencyNeighbours
 design-sandbox	DesignSandbox
 diff-view	DiffView
 diff-view-comment	DiffView
@@ -168,6 +174,8 @@ file-change-tree-tally	FileChangeTree
 file-change-tree-views	FileChangeTree
 file-drop	FileDrop
 file-drop-input	FileDrop
+file-strips	FileStrips
+file-strips-file	FileStrips
 filter-bar	FilterBar
 filter-bar-chip	FilterBar
 filter-bar-field	FilterBar
@@ -204,7 +212,9 @@ index-shell-back	IndexShell
 index-shell-bar	IndexShell
 index-shell-corner	IndexShell
 index-shell-detail	IndexShell
+index-shell-dock	IndexShell
 index-shell-group	IndexShell
+index-shell-handle	IndexShell
 index-shell-index	IndexShell
 index-shell-item	IndexShell
 index-shell-landing	IndexShell
@@ -394,6 +404,8 @@ swatch-label	Swatch
 swatch-well	Swatch
 switch	Switch
 switch-thumb	Switch
+symbol-card	SymbolCard
+symbol-popover	SymbolPopover
 table	Table
 table-body	TableBody
 table-caption	TableCaption

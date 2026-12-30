@@ -97,7 +97,7 @@ that is wrong a third of the time.
 is a rendering change, so each one wants its own baseline review. The concentration is in the
 demo surfaces — `AdminDashboardLayout` (41) and `SaasLandingPage` (26) were nearly half the
 total, and they were mockups rather than published components. `AdminDashboardLayout` is gone
-(#249); its content is story fixtures on `AppShell`.
+(#249); its content is story fixtures on `IndexShell`.
 
 
 ## 🧱 Styling Lives in TSX

@@ -707,7 +707,7 @@
   --ds-intent-danger: #ff8585;
   --ds-delta-added: #68da78;
   --ds-delta-removed: #ff8585;
-  --ds-delta-moved: #ca95fe;
+  --ds-delta-moved: #b9b9bf;
   --ds-delta-ground-added: #17321f;
   --ds-delta-ground-removed: #3a2329;
   --ds-delta-ground-hunk: #26303f;
@@ -843,7 +843,7 @@
   --ds-intent-danger: #bd0010;
   --ds-delta-added: #006b2e;
   --ds-delta-removed: #bd0010;
-  --ds-delta-moved: #7719b6;
+  --ds-delta-moved: #33373f;
   --ds-delta-ground-added: #dcefdc;
   --ds-delta-ground-removed: #f6dcd8;
   --ds-delta-ground-hunk: #e7e2d4;
@@ -963,7 +963,6 @@
 [data-a11y-colors="red-green"] [data-theme="slate"] {
   --ds-delta-added: #47c5ff;
   --ds-delta-removed: #fe9b45;
-  --ds-delta-moved: #b9b9bf;
   --ds-delta-ground-added: #15304a;
   --ds-delta-ground-removed: #40290f;
   --ds-syntax-constant: #ff8c00;
@@ -975,7 +974,6 @@
 [data-a11y-colors="red-green"] [data-theme="sketch"] {
   --ds-delta-added: #1450d7;
   --ds-delta-removed: #974503;
-  --ds-delta-moved: #33373f;
   --ds-delta-ground-added: #d9e6fa;
   --ds-delta-ground-removed: #f8e0c8;
   --ds-syntax-keyword: #5b0a8a;
@@ -1042,6 +1040,7 @@
   --ds-border-default: #ffffff;
   --ds-border-subtle: #737e84;
   --ds-accent-quiet: #b9b9bf;
+  --ds-delta-moved: #ffffff;
   --ds-delta-ground-hunk: #000000;
   --ds-syntax-comment: #b9b9bf;
   --ds-code-ground: #000000;
@@ -1060,6 +1059,7 @@
   --ds-border-default: #000000;
   --ds-border-subtle: #778495;
   --ds-accent-quiet: #33373f;
+  --ds-delta-moved: #000000;
   --ds-delta-ground-hunk: #ffffff;
   --ds-syntax-comment: #33373f;
 }
