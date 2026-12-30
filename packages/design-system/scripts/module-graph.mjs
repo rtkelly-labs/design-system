@@ -24,12 +24,14 @@ export const ENTRY = path.join(SRC, 'index.ts');
  * file has to be in `dist/` for a consumer's bundler to find it there.
  */
 export const WORKERS = [path.join(SRC, 'lib/backgrounds/stage.worker.ts')];
+/** Commands in `package.json`'s `bin`. The index does not reach them. */
+export const COMMANDS = [path.join(SRC, 'cli/dsLint.ts')];
 export const SOURCE = /\.(?:ts|tsx)$/;
 
 /** Absolute paths of the shipped source modules, sorted. */
 export function reachableModules() {
   const { metafile } = buildSync({
-    entryPoints: [ENTRY, ...WORKERS],
+    entryPoints: [ENTRY, ...WORKERS, ...COMMANDS],
     absWorkingDir: ROOT,
     bundle: true,
     write: false,

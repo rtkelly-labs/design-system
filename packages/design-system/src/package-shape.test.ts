@@ -25,6 +25,7 @@ const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as
   sideEffects: string[];
   engines: Record<string, string>;
   exports: Record<string, unknown>;
+  bin: Record<string, string>;
 };
 
 describe('published package shape', () => {
@@ -62,6 +63,12 @@ describe('published package shape', () => {
   /** CI runs Node 22, and nothing said so where an installer would see it. */
   it('declares a supported Node range', () => {
     expect(pkg.engines.node).toBe('>=22');
+  });
+
+  /** `ds-lint` is built from this file, and a build without it would ship a command that is not there. */
+  it('ships ds-lint, from a source that exists', () => {
+    expect(pkg.bin).toEqual({ 'ds-lint': './dist/cli/dsLint.js' });
+    expect(existsSync(path.join(ROOT, 'src/cli/dsLint.ts'))).toBe(true);
   });
 
   /**
