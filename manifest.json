@@ -1,0 +1,18 @@
+{
+  "pr": "710",
+  "head": "5f4d159e9d32d4c6f3bae67c97731d7f6c011c1d",
+  "base": "d294d18b59de35dd9d75b47faf973fcbe1aa74d7",
+  "baseRef": "claude/fervent-meitner-kelrex-2-readiness",
+  "status": "rendered",
+  "total": 339,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "slider-all-states",
+    "slider-default",
+    "slider-range",
+    "slider-with-error"
+  ],
+  "unavailable": [],
+  "failures": []
+}
