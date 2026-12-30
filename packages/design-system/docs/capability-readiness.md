@@ -11,7 +11,7 @@ This is the current source of truth for readiness, and the file 1.0 is measured 
 [`surface-readiness.md`](./surface-readiness.md) is the earlier, surface-by-surface assessment. It is
 kept as history, apart from its status-tag table, which is still live.
 
-**58 capabilities: 48 `ready`, 9 `partial`, 1 `absent`. An app outside this repository uses 19 of them.**
+**59 capabilities: 49 `ready`, 9 `partial`, 1 `absent`. An app outside this repository uses 19 of them.**
 
 Read both halves of that. `ready` is a claim about the component: it is built, tested and gated. It
 is not a claim that anyone has built with it, and for most rows nobody has. Two more things this
@@ -146,6 +146,7 @@ use a dash and a colour for is in [ADR 0019](./adr/0019-architecture-drawings.md
 | See what uses what | `DependencyCircle` — up to about a hundred things, grouped, with the two directions of each listed | `ready` | no one yet | |
 | Read source, and point at a line | `CodeView` — the file's own line numbers, excerpts, marks with a note; highlighting is brought as tokens | `ready` | no one yet | |
 | Find every use of a name | `ReferenceList` — the lines themselves, by file, folding, counted; the caller does the search | `ready` | no one yet |  |
+| Read the code behind a link | `DependencyLink` — both directions, with their lines; `DependencyCircle` asks for one with `onLinkSelect` | `ready` | no one yet |  |
 
 ## The proof: account flows
 

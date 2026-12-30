@@ -145,4 +145,14 @@ describe('DependencyCircle', () => {
     render(<DependencyCircle graph={{ nodes: [], edges: [] }} />);
     expect(screen.getByText('No dependencies to draw.')).toBeTruthy();
   });
+
+  it('asks for the lines behind a link, from the one that uses to the one that is used', () => {
+    const onLinkSelect = vi.fn();
+    const { rerender } = render(<DependencyCircle graph={graph} defaultSelectedId="store" onLinkSelect={onLinkSelect} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Lines where store uses db' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Lines where page uses store' }));
+    expect(onLinkSelect.mock.calls).toEqual([[{ from: 'store', to: 'db' }], [{ from: 'page', to: 'store' }]]);
+    rerender(<DependencyCircle graph={graph} defaultSelectedId="store" />);
+    expect(screen.queryByRole('button', { name: /^Lines where/ })).toBeNull();
+  });
 });
