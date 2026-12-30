@@ -80,6 +80,7 @@ export * from './components/PageTitle';
 export * from './components/PageHeader';
 export * from './components/Tag';
 export * from './components/Pagination';
+export * from './components/TablePagination';
 // The tablist. There is exactly one in this tree: `CodeTabs` renders through
 // it rather than hand-rolling a second keyboard model — see #240, and #163 for
 // why it is first-party rather than a wrapper over Base UI.
@@ -268,6 +269,7 @@ export * from './components/code/DependencyNeighbours';
 export * from './components/code/FileStrips';
 export * from './components/code/DependencyLayers';
 export * from './components/ScatterChart';
+export * from './components/SplitPane';
 export * from './components/AlertList';
 export * from './components/IncidentTimeline';
 export * from './lib/pipeline';
