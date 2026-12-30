@@ -93,6 +93,8 @@ in [`docs/adr/`](./docs/adr/).
 
 **Filters compare numbers.** `FilterBar` and `parseFilter` read `duration>5`, `>=`, `<` and `<=`, which were a text search, or a field named `duration>`. `FilterOperator` has four more members: a `switch` or a `Record` over it needs them. `<` and `>` in other text, such as `List<string>`, are still text.
 
+**`Pagination` measures its container, not the window.** The page list shows from 38rem of room, and the `7 / 20` status below it, so a pager in a narrow pane on a wide window no longer runs out of it. Outside a pane, the list now also shows on windows of 640px to 767px. In a flex row the pager asks for 38rem; give it a width to change that.
+
 **`DataTable` keeps your place when `pageSize` changes.** It turns to the page that holds the first row on screen, not to page one. Nothing to do.
 
 **The focus ring's colour is a setting.** Set `--ds-focus-color` on an element or a container; unset, it is `accent.primary` as before. `ErrorSummary` uses it: a focused summary has one red edge, not a blue ring round a red border. Nothing to do.

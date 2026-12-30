@@ -595,7 +595,7 @@ const MOBILE_CASES: readonly VisualCase[] = [
   { id: 'components-layout-indexshell--footer-with-options', snapshot: 'indexshell-footer-with-options-mobile.png' },
   // Pagination's degraded form. At this width the seven-slot page list gives
   // way to the `[ 7 / 20 ]` status instead of wrapping onto a second line —
-  // behaviour that exists only below `md`, so asserting it anywhere else
+  // behaviour that exists only in a narrow container, so asserting it anywhere else
   // would be assuming it.
   { id: 'components-navigation-pagination--many-pages', snapshot: 'pagination-many-pages-mobile.png' },
   // Collision (#166). Each trigger sits hard against the right edge asking to
@@ -883,6 +883,14 @@ const NARROW_CASES: NarrowCase[] = [
     width: 360,
     required: '[data-slot="trace-waterfall"] [role="treeitem"] > svg',
     minWidth: 80,
+  },
+  {
+    // The pane's width decides, not the window's: here the page list would run out of it.
+    story: 'components-navigation-pagination--in-a-narrow-pane',
+    root: '[data-slot="pagination"]',
+    width: 326,
+    required: '[data-slot="pagination-status"], [data-slot="pagination-end"]',
+    minWidth: 56,
   },
 ];
 
