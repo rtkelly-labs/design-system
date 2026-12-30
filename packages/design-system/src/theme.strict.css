@@ -1040,6 +1040,7 @@
   --ds-border-default: #ffffff;
   --ds-border-subtle: #737e84;
   --ds-accent-quiet: #b9b9bf;
+  --ds-delta-moved: #ffffff;
   --ds-delta-ground-hunk: #000000;
   --ds-syntax-comment: #b9b9bf;
   --ds-code-ground: #000000;
@@ -1058,6 +1059,7 @@
   --ds-border-default: #000000;
   --ds-border-subtle: #778495;
   --ds-accent-quiet: #33373f;
+  --ds-delta-moved: #000000;
   --ds-delta-ground-hunk: #ffffff;
   --ds-syntax-comment: #33373f;
 }
