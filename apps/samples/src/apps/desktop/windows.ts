@@ -33,22 +33,18 @@ export interface DesktopWindow {
 export type WindowAction =
   | { type: 'open' | 'close' | 'raise' | 'minimise'; id: string }
   | { type: 'place'; id: string; rect: Rect }
-  | { type: 'snap'; id: string; snap: Snap | null }
-  | { type: 'tile'; area: Area }
-  | { type: 'show-desktop' };
+  | { type: 'snap'; id: string; snap: Snap | null };
 
 export const MIN_WIDTH = 360;
 export const MIN_HEIGHT = 240;
 const SIZE = { width: 840, height: 560 };
-const GAP = 12;
+export const GAP = 12;
 /** How much of a window stays on the desktop: on the left its buttons, and enough of its title to take hold of. */
 export const REACH = { x: 160, y: 40 };
-/** The lowest a tile is worth being: a title bar, and as much again of the page. */
-const TILE_HEIGHT = 2 * REACH.y;
 
 const topOf = (windows: readonly DesktopWindow[]) => Math.max(0, ...windows.map((w) => w.z));
 
-const change = (windows: readonly DesktopWindow[], id: string, next: Partial<DesktopWindow>) =>
+export const change = (windows: readonly DesktopWindow[], id: string, next: Partial<DesktopWindow>) =>
   windows.map((w) => (w.id === id ? { ...w, ...next } : w));
 
 /** The window in front, or none when every one is minimised. */
@@ -73,35 +69,11 @@ export function reduceWindows(windows: readonly DesktopWindow[], action: WindowA
       return change(windows, action.id, { minimised: false, z: topOf(windows) + 1 });
     case 'minimise':
       return change(windows, action.id, { minimised: true });
-    case 'show-desktop':
-      return windows.map((w) => ({ ...w, minimised: true }));
     case 'place':
       return change(windows, action.id, { rect: action.rect, snap: null });
     case 'snap':
       return change(windows, action.id, { snap: action.snap });
-    case 'tile':
-      return tile(windows, action.area);
   }
-}
-
-function tile(windows: readonly DesktopWindow[], area: Area): readonly DesktopWindow[] {
-  const shown = windows.filter((w) => !w.minimised);
-  if (shown.length === 0) return windows;
-  const square = Math.ceil(shown.length / Math.ceil(Math.sqrt(shown.length)));
-  const rows = Math.min(square, Math.floor((area.height - GAP) / (TILE_HEIGHT + GAP)));
-  const columns = Math.ceil(shown.length / rows);
-  // Too many for a desktop this small: they are left as they are.
-  if (rows < 1 || (area.width - GAP) / columns - GAP < REACH.x) return windows;
-  const height = (area.height - GAP * (rows + 1)) / rows;
-  return windows.map((w) => {
-    const at = shown.indexOf(w);
-    if (at === -1) return w;
-    const row = Math.floor(at / columns);
-    // The last row may be short: its windows share the whole width.
-    const inRow = Math.min(columns, shown.length - row * columns);
-    const width = (area.width - GAP * (inRow + 1)) / inRow;
-    return { ...w, snap: null, rect: { x: GAP + (at % columns) * (width + GAP), y: GAP + row * (height + GAP), width, height } };
-  });
 }
 
 /** The nearest place to `rect` where its title bar can still be reached. */

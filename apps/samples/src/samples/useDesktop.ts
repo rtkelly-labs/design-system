@@ -6,6 +6,7 @@ import { joinDesktop } from './bridge';
 import type { Desktop } from './bridge';
 import { listenForCopies } from './copies';
 import { aboutFolders, listenForFiles } from './files';
+import { listenForKeys } from './keys';
 import { listenForLinks } from './links';
 import { listenForToasts } from './toasts';
 import { linkTo } from './useLinkedItem';
@@ -28,11 +29,16 @@ export function useDesktop(): void {
   const { setLevel } = useTheme();
   useEffect(() => {
     let apps: readonly string[] = [];
+    let stopKeys = () => {};
     const joined = joinDesktop([location.origin], (message) => {
       const root = document.documentElement;
       switch (message.type) {
         case 'apps':
           apps = message.hrefs;
+          break;
+        case 'keys':
+          stopKeys();
+          stopKeys = listenForKeys(document, message.keys, (key) => desktop?.tell({ type: 'key', key }));
           break;
         case 'item':
           linkTo(message.item, () => desktop?.tell({ type: 'done', item: message.item }));
@@ -53,6 +59,7 @@ export function useDesktop(): void {
     if (taker) joined.tell({ type: 'takes', into: taker.into });
     const stops = [
       joined.leave,
+      () => stopKeys(),
       listenForToasts(document, (said) => joined.tell({ type: 'notify', ...said })),
       listenForLinks(document, () => apps, (href) => joined.tell({ type: 'open', href })),
       listenForCopies(document, () => {
