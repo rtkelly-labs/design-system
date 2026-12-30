@@ -69,7 +69,7 @@ const filterBar = recipe({
   },
   variants: {
     invalid: {
-      true: { bar: 'border-intent-danger focus-within:border-intent-danger' },
+      true: { bar: 'border-intent-danger focus-within:border-intent-danger [--ds-focus-color:var(--ds-intent-danger)]' },
     },
   },
 });
