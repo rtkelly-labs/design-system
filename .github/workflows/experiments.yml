@@ -157,7 +157,7 @@ jobs:
 
   composition:
     name: composition
-    # Scenes built one random edit at a time (`docs/composition.md`). It fails on
+    # Scenes built one random edit at a time (`docs/testing.md`). It fails on
     # a defect that is not pinned in `known.json`, then tries the rules again.
     # Same trigger rules as the jobs above.
     if: >-

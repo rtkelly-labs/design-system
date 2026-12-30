@@ -14,7 +14,7 @@
  * keeps the artifact in the space the palette was derived in, so the hue angle
  * — the part anchored on six years of authored colour — survives as a
  * first-class number instead of something a consumer recovers from three
- * bytes. See `docs/palette-provenance.md`.
+ * bytes.
  *
  * Roles reference Hues by name rather than restating hex, which is ADR 0001
  * expressed in the format's own alias syntax:

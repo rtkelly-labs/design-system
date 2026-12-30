@@ -37,7 +37,7 @@ export const CATEGORIES: Partial<Record<(typeof GROUPS)[number], readonly string
   Docs: ['Layout', 'Content', 'Figures'],
 };
 
-/** The groups the documentation site's catalogue lists. Every entry in them has a preview (`docs/previews.md`). */
+/** The groups the documentation site's catalogue lists. Every entry in them has a preview (`src/lib/preview.ts`). */
 export const CATALOGUED: readonly (typeof GROUPS)[number][] = ['Foundations', 'Components', 'Docs'];
 
 /** `storySorts` in `main.ts`: each categorised group followed by its category order. */

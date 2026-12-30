@@ -257,11 +257,11 @@ const DISABLED =
  *
  * `default` and `primary` share the same constant and render identically.
  *
- * D1-A: the quiet button has no shadow at rest; the accent border and the hard
+ * The quiet button has no shadow at rest; the accent border and the hard
  * shadow arrive on hover, and it sinks on press like the others.
- * D2-B: secondary is an `edge-strong` outline; with the hard shadow at rest
+ * Secondary is an `edge-strong` outline; with the hard shadow at rest
  * only when drawn strong (DESIGN.md §6), as every variant.
- * D3-B: danger is an outline in `intent.danger`, filled on hover or keyboard
+ * Danger is an outline in `intent.danger`, filled on hover or keyboard
  * focus, and carries no shadow — the fill is the whole signal.
  */
 const PRIMARY = `bg-accent-primary text-content-inverse border-edge-strong ${PRESS}`;
@@ -419,7 +419,7 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
   const size = recipeSize(sizeProp, square);
 
   // Tells an enclosing ButtonGroup what colour this button paints with, so it
-  // can apply D3's rule. A no-op outside a group; the group does the dev-only check.
+  // can apply its danger rule. A no-op outside a group; the group does the dev-only check.
   const group = useContext(buttonGroupContext);
   const id = useId();
   useEffect(() => {
