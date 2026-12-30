@@ -1,5 +1,5 @@
 import { fireEvent, render } from '@testing-library/react';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';

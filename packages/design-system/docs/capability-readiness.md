@@ -236,12 +236,14 @@ Nothing below blocks 1.0 unless it has a row above. Where the answer is a stand-
 | fieldset | `Fieldset` |
 | form | a plain `<form>`, with `ErrorSummary` |
 | input | `Input` |
+| listbox | inside `Select` and `Combobox`. **Not built** open on the page, or for choosing several |
 | menu | `Menu` |
 | menubar | **Not built** |
 | meter | `Gauge` |
 | navigation-menu | `SiteNav` |
 | number-field | **Not built.** `Input` with `type="number"` has the browser's own buttons |
 | otp-field | **Not built.** `Input` with `autoComplete="one-time-code"` |
+| password-field | **Not built.** `Input` with `type="password"`, which has no button to show what was typed |
 | popover | `Popover` |
 | preview-card | **Not built.** `Popover`, on a press and not on hover |
 | progress | `Progress` |
