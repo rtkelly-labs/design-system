@@ -1,0 +1,19 @@
+{
+  "pr": "713",
+  "head": "7d4d60200836346f83ab2fdaf0b1032167d6a23b",
+  "base": "4e816ac131e39aebdfc6a0f1fc8118542d8bbd7b",
+  "baseRef": "claude/fervent-meitner-kelrex-7-combobox",
+  "status": "rendered",
+  "total": 352,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "datepicker-open-mobile",
+    "datepicker-default",
+    "datepicker-limited",
+    "datepicker-open",
+    "datepicker-with-error"
+  ],
+  "unavailable": [],
+  "failures": []
+}
