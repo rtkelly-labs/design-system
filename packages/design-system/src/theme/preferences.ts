@@ -64,6 +64,7 @@ export function applyHighContrast(def: LevelDefinition): LevelDefinition {
     border: { strong: ink, default: ink, subtle: def.border.default },
     accent: { ...def.accent, quiet: def.text.secondary },
     syntax: { ...def.syntax, comment: def.text.secondary },
+    delta: { ...def.delta, moved: ink },
     deltaGround: { ...def.deltaGround, hunk: ground },
   };
 }

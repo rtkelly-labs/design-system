@@ -18,11 +18,11 @@ of those were the same idea, so they drifted, and one decision about type was an
 
 1. **Settings**: the heading, text and code fonts, the normal and strong weights, and the space
    between words. They are custom properties, so a level, a page or a container can swap them.
-2. **Roles**: `title`, `heading`, `body`, `label`, `note`, `data`, `stat`, `code`, `status`, `group`. A component
+2. **Roles**: `heading-1` to `heading-4`, `body`, `label`, `note`, `data`, `stat`, `code`, `status`, `group`. A component
    writes `type-label`, never a font, a size or a weight.
 
 **A container picks the sizes.** `data-type-set="page"` is for reading and is the default; `dense` is
-for screens you work in, and `AppShell` declares it. The nearest declaration wins. No set has text below 13px.
+for screens you work in, declared on the `AppShell` round them. The nearest declaration wins. No set has text below 13px.
 
 **Swapping is by custom property, where it is needed.** Overriding a setting (`--ds-font-mono`) moves
 every role on it. Overriding one role (`--ds-role-label-strength`) moves that role. Both apply to
@@ -35,7 +35,7 @@ what a set holds, or write one of their own under any name:
 ```css
 [data-type-set="reading"] {
   --ds-role-body-size: 1.125rem;
-  --ds-role-title-case: none;
+  --ds-role-heading-1-case: none;
 }
 ```
 
@@ -47,11 +47,16 @@ nothing is below 13px.
 role's font and word space are `!important` inside the utilities layer. Change them by variable; a
 `font-*` utility beside a role does nothing.
 
+**Headings have four levels, by where they sit.** `heading-1` titles the page, `heading-2` a section of
+it, `heading-3` a dialog, a panel or a large card, and `heading-4` a small card, a note or a tier. The
+number says how large a heading is drawn, not which tag it has: the outline picks `h2` or `h3`, so
+nobody skips a tag to get a size.
+
 **Strength still belongs to each part.** A part chooses `type-strong` or `type-normal` where it differs
 from its role. The setting says only what "strong" looks like, so this is not the page-wide weight
 switch that [DESIGN.md §6](../../../../DESIGN.md) rejects.
 
-**Capitals are part of a role**, and three have them ([DESIGN.md §1](../../../../DESIGN.md)): `title` and `status`
+**Capitals are part of a role**, and three have them ([DESIGN.md §1](../../../../DESIGN.md)): `heading-1` and `status`
 always, and `group` in the `dense` set only. So a component never decides, and a page decides once.
 
 ## Consequences

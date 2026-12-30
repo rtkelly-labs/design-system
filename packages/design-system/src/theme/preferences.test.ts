@@ -59,4 +59,11 @@ describe('high contrast', () => {
       expect(contrastRatio(border.subtle, ground)).toBeGreaterThanOrEqual(3);
     }
   });
+
+  it('keeps a moved line in the secondary ink', () => {
+    for (const level of THEME_LEVELS) {
+      const { delta, text } = applyHighContrast(LEVELS[level]);
+      expect(delta.moved, level).toBe(text.secondary);
+    }
+  });
 });

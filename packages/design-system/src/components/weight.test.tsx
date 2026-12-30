@@ -110,10 +110,7 @@ const isRestStrongFrame = (token: string): boolean =>
  * is. Everything else that frames content at rest in `border.strong` is the strong drawing.
  */
 const FRAME_EXEMPT =
-  'button, a, input, select, textarea, [role="tab"], [role="option"], [data-slot="avatar"], ' +
-  // Pagination's disabled end and its mobile "n / N" stand in the row of page controls and keep
-  // their box, so the row reads as one control.
-  '[data-slot="pagination"] span';
+  'button, a, input, select, textarea, [role="tab"], [role="option"], [data-slot="avatar"]';
 
 describe('a bare page renders nothing strong (DESIGN.md §6)', () => {
   it('quiet is the default weight', () => {

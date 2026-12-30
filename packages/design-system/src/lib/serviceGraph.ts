@@ -406,8 +406,9 @@ export function formatServiceCount(value: number): string {
   if (!finite(value)) return '—';
   const abs = Math.abs(value);
   const short = (n: number, unit: string) => `${n < 10 ? n.toFixed(1).replace(/\.0$/, '') : Math.round(n)}${unit}`;
-  if (abs < 1000) return String(Math.round(value));
-  if (abs < 1_000_000) return short(value / 1000, 'k');
+  // Each unit ends where its number would round to 1000, so 999,500 is `1M` and never `1000k`.
+  if (abs < 999.5) return String(Math.round(value));
+  if (abs < 999_500) return short(value / 1000, 'k');
   return short(value / 1_000_000, 'M');
 }
 

@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { DEFAULT_PULL_REQUEST, ShellPanel, Sparkline, cn, useIndexShell } from '@rtkelly-labs/design-system';
+import { DEFAULT_PULL_REQUEST, ShellPanel, Sparkline, cn, useAppShell } from '@rtkelly-labs/design-system';
 import { LATEST } from '../blog/posts';
 import { MIN_DAY, TODAY, hhmm } from '../calendar/model';
 import { ISSUES } from '../inbox/data';
@@ -73,7 +73,7 @@ export interface StartProps {
  * them the site's own pages still lead away from the desktop.
  */
 export function Start({ running, recent, onOpen }: StartProps) {
-  const shell = useIndexShell();
+  const shell = useAppShell();
   const items = useMemo(
     // A step later: the index calls this from an effect, where React cannot draw the window at once for focus to go to.
     () => APPS.map(({ id, name }) => ({ id: `open-${id}`, label: name, onSelect: () => queueMicrotask(() => onOpen(id)) })),
@@ -96,7 +96,7 @@ export function Start({ running, recent, onOpen }: StartProps) {
   return (
     <>
       <ShellPanel label="Start">
-        <ul className="m-0 grid list-none auto-rows-32 grid-cols-2 gap-2 p-0 sm:grid-cols-4">
+        <ul className="m-0 grid list-none auto-rows-32 grid-cols-2 gap-2 p-0">
           {TILES.map(({ id, wide, figure, line, item, urgent, chart }) => {
             const { name, Icon } = APPS.find((app) => app.id === id)!;
             const open = running.includes(id);

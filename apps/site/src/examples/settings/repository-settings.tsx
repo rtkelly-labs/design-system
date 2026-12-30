@@ -3,25 +3,25 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
-  AppMain,
-  AppShell,
-  AppSidebar,
-  AppSidebarNav,
-  AppTopbar,
-  Badge,
   Button,
   Checkbox,
+  GitBranchIcon,
+  KeyIcon,
   ErrorSummary,
   Fieldset,
+  AppShell,
   Input,
   NoteBlock,
   Radio,
   RadioGroup,
   Select,
+  ShellPage,
+  SlidersIcon,
   TextArea,
+  WarningIcon,
   useOptionalToast,
 } from '@rtkelly-labs/design-system';
-import type { AppNavItem, ErrorSummaryError } from '@rtkelly-labs/design-system';
+import type { ErrorSummaryError, AppShellPage } from '@rtkelly-labs/design-system';
 import { ApiKeys } from './api-keys';
 import { DangerZone } from './danger-zone';
 import { SaveBar, SectionHead, SettingRow } from './parts';
@@ -58,11 +58,11 @@ const SAVED: Values = {
   autoDelete: true,
 };
 
-const NAV: AppNavItem[] = [
-  { id: 'general', label: 'General' },
-  { id: 'features', label: 'Features & merging' },
-  { id: 'keys', label: 'Keys & webhooks' },
-  { id: 'danger', label: 'Danger zone' },
+const SECTIONS: AppShellPage[] = [
+  { id: 'general', label: 'General', href: '#general', icon: SlidersIcon },
+  { id: 'features', label: 'Features', href: '#features', icon: GitBranchIcon },
+  { id: 'keys', label: 'Keys', href: '#keys', icon: KeyIcon, description: 'Developer keys and webhooks' },
+  { id: 'danger', label: 'Danger zone', href: '#danger', icon: WarningIcon },
 ];
 
 const BRANCHES = ['main', 'develop', 'release/2026.10', 'legacy-ffmpeg-6'].map((b) => ({ value: b, label: b }));
@@ -87,7 +87,7 @@ const countDirty = (a: Values, b: Values) =>
   (Object.keys(a) as (keyof Values)[]).filter((k) => a[k] !== b[k]).length;
 
 /**
- * A repository settings page after GitHub's: a section rail, one long form cut
+ * A repository settings page after GitHub's: its sections in the menu, one long form cut
  * into fieldsets, a pinned save bar that appears while the form is dirty, an
  * error summary that takes focus on a failed save, and the destructive actions
  * at the foot. Developer keys (Stripe's shape) sit in their own section.
@@ -148,21 +148,19 @@ export default function RepositorySettings() {
   }
 
   return (
-    <div className="min-h-[640px] w-full overflow-hidden border-2 border-edge-strong">
+    <div className="w-full overflow-hidden border-2 border-edge-strong">
       <AppShell
-        sidebar={
-          <AppSidebar label="Repository" header={<Badge status accent="secondary">{saved.visibility}</Badge>}>
-            <AppSidebarNav label="Settings sections" items={NAV} activeId={section} onNavigate={setSection} heading="Settings" />
-          </AppSidebar>
-        }
-        topbar={
-          <AppTopbar>
-            <span className="font-mono text-sm text-content-secondary">studio / </span>
-            <span className="font-mono text-sm font-bold text-content-primary">{saved.name}</span>
-          </AppTopbar>
-        }
+        className="h-[min(48rem,90dvh)]"
+        label="Repository settings"
+        data-type-set="dense"
+        groups={[{ label: 'Settings', items: SECTIONS }]}
+        activeId={section}
+        onNavigate={setSection}
+        show={['icon']}
+        accessibility={false}
       >
-        <AppMain label="Repository settings">
+        {/* Which repository this is stays on screen: the page can delete it. */}
+        <ShellPage title="Settings" context={<span className="type-data">studio / {saved.name}</span>}>
           <div className="flex max-w-3xl flex-col gap-8">
             {section === 'keys' ? <ApiKeys /> : null}
             {section === 'danger' ? <DangerZone /> : null}
@@ -170,9 +168,12 @@ export default function RepositorySettings() {
               <form noValidate onSubmit={save} className="flex flex-col gap-8">
                 <ErrorSummary key={`${attempt}-${section}`} errors={sectionErrors} />
                 {otherErrorCount > 0 ? (
-                  <Button type="button" variant="tertiary" onClick={() => setSection(otherSection)}>
-                    {otherErrorCount} {otherErrorCount === 1 ? 'error' : 'errors'} in {otherSection === 'features' ? 'Features & merging' : 'General'} — review
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <Button type="button" variant="tertiary" onClick={() => setSection(otherSection)}>
+                      Review {otherErrorCount} {otherErrorCount === 1 ? 'error' : 'errors'}
+                    </Button>
+                    <span className="text-sm text-content-secondary">In {otherSection === 'features' ? 'Features & merging' : 'General'}</span>
+                  </div>
                 ) : null}
                 {section === 'general' ? (
                   <>
@@ -216,7 +217,7 @@ export default function RepositorySettings() {
               </form>
             ) : null}
           </div>
-        </AppMain>
+        </ShellPage>
       </AppShell>
     </div>
   );

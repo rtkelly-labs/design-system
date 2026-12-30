@@ -12,7 +12,7 @@ export interface CatalogueEntry {
   category: string | null;
   title: string;
   storyId: string;
-  description: string;
+  summary: string | null;
 }
 
 export interface PropRow {
@@ -31,6 +31,8 @@ export interface ComponentDoc {
 }
 
 export const GROUPS = data.groups as readonly string[];
+/** The groups the catalogue lists. */
+export const CATALOGUED = data.catalogued as readonly string[];
 export const CATEGORIES = data.categories as Partial<Record<string, readonly string[]>>;
 export const CATALOGUE = data.catalogue as readonly CatalogueEntry[];
 const COMPONENTS = data.components as Record<string, ComponentDoc>;

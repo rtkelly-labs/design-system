@@ -4,8 +4,8 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { IndexShell, LEVELS, LinkProvider, useTheme } from '@rtkelly-labs/design-system';
-import type { IndexShellFact, IndexShellGroup, IndexShellPage, IndexShellSection, IndexShellSetting, ThemeLevel } from '@rtkelly-labs/design-system';
+import { AppShell, LinkProvider } from '@rtkelly-labs/design-system';
+import type { AppShellFact, AppShellGroup, AppShellPage, AppShellPart, AppShellSection, AppShellSetting } from '@rtkelly-labs/design-system';
 import { SAMPLES, SAMPLE_GROUPS } from './registry';
 import type { SampleGroup } from './registry';
 import { useBuildInfo } from './useBuildInfo';
@@ -16,8 +16,8 @@ import { useWeight } from './useWeight';
 
 const HOME = 'index';
 
-const pagesIn = (group: SampleGroup): IndexShellPage[] =>
-  SAMPLES.filter((sample) => sample.group === group).map((sample) => ({
+const pagesIn = (group: SampleGroup, part?: string): AppShellPage[] =>
+  SAMPLES.filter((sample) => sample.group === group && sample.part === part).map((sample) => ({
     id: sample.slug,
     label: sample.short ?? sample.title,
     href: `/${sample.slug}/`,
@@ -27,15 +27,19 @@ const pagesIn = (group: SampleGroup): IndexShellPage[] =>
 
 const titleOf = (group: SampleGroup) => SAMPLE_GROUPS.find((one) => one.id === group)?.title ?? group;
 
+/** The parts of a group, for one whose samples name them. */
+const partsOf = (group: SampleGroup): AppShellPart[] =>
+  [...new Set(SAMPLES.filter((sample) => sample.group === group).flatMap(({ part }) => part ?? []))].map((label) => ({ label, items: pagesIn(group, label) }));
+
 /** A group that is one thing with several pages: one line in the menu, stepped into. */
-const section = (group: SampleGroup, overview?: ReactNode): IndexShellSection => (
-  { id: `in-${group}`, label: titleOf(group), items: pagesIn(group), overview }
+const section = (group: SampleGroup, overview?: ReactNode): AppShellSection => (
+  { id: `in-${group}`, label: titleOf(group), items: pagesIn(group), groups: partsOf(group), overview }
 );
 
-const GROUPS: IndexShellGroup[] = [
+const GROUPS: AppShellGroup[] = [
   { label: titleOf('work'), items: pagesIn('work') },
   { label: titleOf('operate'), items: pagesIn('operate') },
-  { label: titleOf('publish'), items: [...pagesIn('publish'), section('blog')] },
+  { label: titleOf('publish'), items: [...pagesIn('publish'), section('fronts'), section('blog')] },
   {
     label: titleOf('system'),
     items: [
@@ -51,19 +55,12 @@ const GROUPS: IndexShellGroup[] = [
   { label: titleOf('proposals'), items: pagesIn('proposals') },
 ].filter((group) => group.items.length > 0);
 
-/** The two axes every sample is judged on, the Level and how heavily its parts are drawn, then the open page's own setting, and what was built. */
-function useFooter(own: IndexShellSetting | null): { settings: IndexShellSetting[]; facts: IndexShellFact[] } {
-  const theme = useTheme();
+/** How heavily a sample's parts are drawn, the open page's own setting, and what was built. The theme is in the reader's settings, which the shell offers. */
+function useFooter(own: AppShellSetting | null): { settings: AppShellSetting[]; facts: AppShellFact[] } {
   const [weight, setWeight] = useWeight();
   const build = useBuildInfo();
   return {
     settings: [
-      {
-        label: 'Theme',
-        value: theme.level,
-        choices: theme.levels.map((value) => ({ value, label: LEVELS[value].label })),
-        onValueChange: (next) => theme.setLevel(next as ThemeLevel),
-      },
       {
         label: 'Weight',
         value: weight,
@@ -88,7 +85,7 @@ function useFooter(own: IndexShellSetting | null): { settings: IndexShellSetting
 }
 
 /**
- * The site around the samples: `IndexShell`, with the registry as its index.
+ * The site around the samples: `AppShell`, with the registry as its index.
  *
  * Under `?embed=1` (the init script sets `data-embed` on `<html>`) there is no
  * site at all: the shell's own boxes stop being boxes, so the document scrolls
@@ -103,28 +100,28 @@ export function SamplesShell({ children }: { children: ReactNode }) {
   const slug = usePathname().split('/').find(Boolean) ?? HOME;
   const embedded = useEmbedded();
   useDesktop();
-  const [own, setOwn] = useState<IndexShellSetting | null>(null);
+  const [own, setOwn] = useState<AppShellSetting | null>(null);
   return (
     <LinkProvider component={Link}>
-      <IndexShell
+      <AppShell
         label="Samples menu"
         groups={GROUPS}
         activeId={slug}
         shortcut={(slug === HOME || slug === 'desktop') && !embedded}
         {...useFooter(own)}
         className={
-          '[[data-embed]_&]:contents [[data-embed]_&]:[&>[data-slot=index-shell-sheet]]:contents '
-          + '[[data-embed]_&]:[&>[data-slot=index-shell-corner]]:hidden [[data-embed]_&]:[&>[data-slot=index-shell-index]]:hidden '
-          + '[[data-embed]_&]:[&>[data-slot=index-shell-bar]]:hidden! '
+          '[[data-embed]_&]:contents [[data-embed]_&]:[&>[data-slot=app-shell-sheet]]:contents '
+          + '[[data-embed]_&]:[&>[data-slot=app-shell-corner]]:hidden [[data-embed]_&]:[&>[data-slot=app-shell-index]]:hidden '
+          + '[[data-embed]_&]:[&>[data-slot=app-shell-bar]]:hidden! '
           // A page's own content gets the index's width, as the desktop's tiles need.
-          + '[&_[data-slot=index-shell-nav]>section:has([data-slot=shell-panel])]:col-span-full'
+          + '[&_[data-slot=app-shell-nav]>section:has([data-slot=shell-panel])]:col-span-full'
         }
       >
         {/* The samples' own links stay plain anchors: most lead nowhere, and Next would prefetch them. */}
         <LinkProvider component="a">
           <PageSettingContext value={setOwn}>{children}</PageSettingContext>
         </LinkProvider>
-      </IndexShell>
+      </AppShell>
     </LinkProvider>
   );
 }

@@ -112,11 +112,11 @@
  * `LOOPS` in `src/theme/media.ts`, and reach this sheet through the import
  * above. */
 
-/* JetBrains Mono joins `!==`, `=>` and `<>` into single signs. A reader copying code from a page has to
- * see what to type, so contextual ligatures are off for everything. Barlow's `fi` is a common ligature
- * and stays. Inherited, so one block can turn them on with `font-variant-ligatures: normal`. */
-html {
-  font-variant-ligatures: no-contextual;
+/* Says this sheet reached the page. A build without Tailwind can leave the
+ * imports above unresolved, so no token arrives to say it, and
+ * `components/stylesheetCheck.ts` reads this to report that. */
+:root {
+  --ds-stylesheet: loaded;
 }
 
 body, html {
@@ -221,6 +221,10 @@ code, pre {
  * contrast gate onto the page instead of into a driver's ink-saving guess. */
 @media print {
   @page { margin: 16mm 14mm; }
+
+  /* Code ligatures are for the screen. Copied from a PDF in Chrome, Edge or
+   * Firefox, a joined sign gives other characters: `!==` came out as `=`. */
+  html { font-variant-ligatures: no-contextual; }
 
   *,
   *::before,

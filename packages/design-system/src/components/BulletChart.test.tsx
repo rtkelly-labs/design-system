@@ -9,8 +9,7 @@ describe('BulletChart', () => {
     );
 
     const root = container.firstElementChild;
-    expect(root).toBeDefined();
     expect(root?.getAttribute('data-slot')).toBe('bullet-chart');
-    expect(container.querySelector('svg')).toBeDefined();
+    expect(root?.querySelector('svg')).not.toBeNull();
   });
 });

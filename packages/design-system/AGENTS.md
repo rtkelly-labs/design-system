@@ -32,6 +32,8 @@ usually takes `--list`. These have names that do not explain them:
 | `pnpm tokens:build` | regenerate `src/theme.css`; needed after any change under `src/theme/` |
 | `pnpm tokens:design` | regenerate the token files and `machine.design.md` |
 | `pnpm changelog` | what a consumer would notice since the last release, or in one: `pnpm changelog v0.20.0` |
+| `pnpm previews:reviewed <Name>` | record that a component's summary and drawing are still right, after its code changed |
+| `pnpm test:compose` | build layouts nobody wrote and measure them; see [`docs/testing.md`](./docs/testing.md) |
 | `pnpm slots:update` | record an intended change to the public `data-slot` names |
 | `pnpm edges:census`, then `pnpm edges:baseline` | record an intended change to how many heavy frames a story has |
 | `pnpm test:leaks` | find which test left something behind, when one passes alone and fails in the suite |
@@ -63,7 +65,8 @@ script can.
    without.
 5. **No Golden Images**: nothing is asserted against a committed image ([ADR 0009](./docs/adr/0009-no-golden-images.md)).
 6. **Required Checks**: `ci` and `regression`. Never rename either.
-7. **New Components Are Enrolled**: each has a row in `tests/visual.spec.ts`.
+7. **New Components Are Enrolled**: each has a row in `tests/visual.spec.ts`, a place in `tests/composition/enrolment.ts`
+   and an `X.preview.ts` beside it.
 8. **Nothing Is Re-baselined**: a change to how something looks merges with its evidence. Never commit anything under
    `tests/__snapshots__/`.
 9. **Every CI Job Has A Ceiling**: `timeout-minutes` on every job, the pinned Playwright image for every job that drives a

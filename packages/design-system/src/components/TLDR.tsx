@@ -26,27 +26,11 @@ export const TLDR = forwardRef<HTMLDivElement, TLDRProps>(function TLDR(
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
         <BoltIcon size="md" color="var(--ds-accent-secondary)" />
-        <span
-          style={{
-            fontFamily: 'var(--ds-font-display)',
-            fontWeight: 800,
-            fontSize: '1rem',
-            color: 'var(--ds-accent-secondary)',
-          }}
-        >
-          TL;DR
-        </span>
+        <span className="type-heading-4 text-accent-secondary">TL;DR</span>
       </div>
       {/* In an article its paragraphs have margins, which the box's padding is instead of. */}
       <div
-        className="[&>:first-child]:mt-0 [&>:last-child]:mb-0"
-        style={{
-          fontFamily: 'var(--ds-font-body)',
-          fontSize: '1rem',
-          fontWeight: 500,
-          color: 'var(--ds-text-primary)',
-          lineHeight: 1.6,
-        }}
+        className="type-body text-content-primary [&>:first-child]:mt-0 [&>:last-child]:mb-0"
       >
         {children}
       </div>

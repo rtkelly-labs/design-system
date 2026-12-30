@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { DatePicker } from '../components/DatePicker';
+import { DatePicker, DateTimePicker } from '../components/DatePicker';
 import type { DatePickerProps } from '../components/DatePicker';
 
 /** Saturdays and Sundays, by the day of the week the ISO text names. */
@@ -45,4 +45,23 @@ export const WithError: Story = {
 export const Open: Story = {
   args: { defaultValue: '2026-03-18', defaultOpen: true },
   parameters: { docs: { story: { inline: false, iframeHeight: 460 } } },
+};
+
+/** `DateTimePicker` holds a time in the same field. `min` and `max` can hold one too. */
+export const WithATime: Story = {
+  render: () => (
+    <div className="max-w-sm">
+      <DateTimePicker label="Goes live" name="live" today="2026-03-11" locale="en-GB" defaultValue="2026-03-18T14:30" helperText="London time" />
+    </div>
+  ),
+};
+
+/** Its calendar stays open once a day is pressed, with the time under it. */
+export const WithATimeOpen: Story = {
+  render: () => (
+    <div className="max-w-sm">
+      <DateTimePicker label="Goes live" name="live" today="2026-03-11" locale="en-GB" defaultValue="2026-03-18T14:30" defaultOpen />
+    </div>
+  ),
+  parameters: { docs: { story: { inline: false, iframeHeight: 520 } } },
 };

@@ -4,8 +4,8 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { Group, Panel } from 'react-resizable-panels';
-import { Button, IndexShell, LEVELS, PlayIcon, ShellPage, useTheme } from '@rtkelly-labs/design-system';
-import type { IndexShellSetting, ThemeLevel } from '@rtkelly-labs/design-system';
+import { Button, AppShell, PlayIcon, ShellPage } from '@rtkelly-labs/design-system';
+import type { AppShellSetting } from '@rtkelly-labs/design-system';
 import { useEmbedded } from '@/samples/useEmbedded';
 import { usePageSetting } from '@/samples/usePageSetting';
 import { Code } from './code';
@@ -46,7 +46,7 @@ const SIDES: Record<Side, string> = { files: 'Files', changes: 'Changes' };
 export default function EditorWorkbench() {
   const embedded = useEmbedded();
   const [wrap, setWrap] = useState(false);
-  const longLines = useMemo<IndexShellSetting>(() => ({
+  const longLines = useMemo<AppShellSetting>(() => ({
     label: 'Long lines',
     value: wrap ? 'wrap' : 'scroll',
     choices: [{ value: 'scroll', label: 'Scroll' }, { value: 'wrap', label: 'Wrap' }],
@@ -54,27 +54,21 @@ export default function EditorWorkbench() {
   }), [wrap]);
   usePageSetting(longLines);
   const page = <Workbench wrap={wrap} />;
-  // Embedded there is no site, so the page has a shell of its own for the same two options.
+  // Embedded there is no site, so the page has a shell of its own, which offers the reader's settings too.
   return embedded ? <OwnShell longLines={longLines}>{page}</OwnShell> : page;
 }
 
-function OwnShell({ longLines, children }: { longLines: IndexShellSetting; children: ReactNode }) {
-  const theme = useTheme();
+function OwnShell({ longLines, children }: { longLines: AppShellSetting; children: ReactNode }) {
   return (
-    <IndexShell
+    <AppShell
       label="Editor menu"
       groups={[]}
       shortcut={false}
       className="h-full"
-      settings={[{
-        label: 'Theme',
-        value: theme.level,
-        choices: theme.levels.map((value) => ({ value, label: LEVELS[value].label })),
-        onValueChange: (next) => theme.setLevel(next as ThemeLevel),
-      }, longLines]}
+      settings={[longLines]}
     >
       {children}
-    </IndexShell>
+    </AppShell>
   );
 }
 

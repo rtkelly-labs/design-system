@@ -94,21 +94,25 @@ const CASES: readonly VisualCase[] = [
   // width where it must not: the persistent column, no drawer. The same story
   // is in `MOBILE_CASES` below with the drawer open, so the pair asserts the
   // desktop and off-canvas layouts as one component.
-  { id: 'components-layout-appshell--sidebar-open', snapshot: 'appshell-sidebar-open.png' },
   // The shell with no permanent chrome (DESIGN.md §10): a page with nothing to keep
   // on screen, one with a bar for what it does, one that fills the window, and
   // the index itself.
-  { id: 'components-layout-indexshell--default', snapshot: 'indexshell-default.png' },
-  { id: 'components-layout-indexshell--with-context', snapshot: 'indexshell-with-context.png' },
-  { id: 'components-layout-indexshell--panes', snapshot: 'indexshell-panes.png' },
-  { id: 'components-layout-indexshell--index-open', snapshot: 'indexshell-index-open.png' },
-  { id: 'components-layout-indexshell--index-with-everything', snapshot: 'indexshell-index-with-everything.png' },
+  { id: 'components-layout-appshell--default', snapshot: 'appshell-default.png' },
+  { id: 'components-layout-appshell--with-context', snapshot: 'appshell-with-context.png' },
+  { id: 'components-layout-appshell--panes', snapshot: 'appshell-panes.png' },
+  { id: 'components-layout-appshell--index-open', snapshot: 'appshell-index-open.png' },
+  { id: 'components-layout-appshell--index-with-everything', snapshot: 'appshell-index-with-everything.png' },
   // Longer than its window, so the line that says there is more is showing.
-  { id: 'components-layout-indexshell--more-below', snapshot: 'indexshell-more-below.png' },
-  { id: 'components-layout-indexshell--sections', snapshot: 'indexshell-sections.png' },
-  { id: 'components-layout-indexshell--stepped-in', snapshot: 'indexshell-stepped-in.png' },
-  { id: 'components-layout-indexshell--footer-with-options', snapshot: 'indexshell-footer-with-options.png' },
-  { id: 'components-layout-indexshell--footer-in-the-corner', snapshot: 'indexshell-footer-in-the-corner.png' },
+  { id: 'components-layout-appshell--more-below', snapshot: 'appshell-more-below.png' },
+  { id: 'components-layout-appshell--launcher', snapshot: 'appshell-launcher.png' },
+  { id: 'components-layout-appshell--launcher-current', snapshot: 'appshell-launcher-current.png' },
+  { id: 'components-layout-appshell--launcher-long-text', snapshot: 'appshell-launcher-long-text.png' },
+  { id: 'components-layout-appshell--dock', snapshot: 'appshell-dock.png' },
+  { id: 'components-layout-appshell--dock-raised', snapshot: 'appshell-dock-raised.png' },
+  { id: 'components-layout-appshell--sections', snapshot: 'appshell-sections.png' },
+  { id: 'components-layout-appshell--stepped-in', snapshot: 'appshell-stepped-in.png' },
+  { id: 'components-layout-appshell--footer-with-options', snapshot: 'appshell-footer-with-options.png' },
+  { id: 'components-layout-appshell--footer-in-the-corner', snapshot: 'appshell-footer-in-the-corner.png' },
   // The floating set (#166), each open on load: a tooltip, popover or menu
   // asserted closed asserts nothing — the trap #132 names for press states.
   { id: 'components-overlays-tooltip--on-an-icon-button', snapshot: 'tooltip-on-an-icon-button.png' },
@@ -125,6 +129,8 @@ const CASES: readonly VisualCase[] = [
     fullPage: true,
   },
   { id: 'components-navigation-pagination--middle-page', snapshot: 'pagination-middle-page.png' },
+  { id: 'components-navigation-tablepagination--default', snapshot: 'tablepagination-default.png' },
+  { id: 'components-navigation-tablepagination--how-many', snapshot: 'tablepagination-how-many.png' },
   // The ellipsis form, which `MiddlePage`'s five pages never reach: first,
   // last, a window around current and both gaps, at the fixed seven slots.
   // In navigation mode deliberately — `MiddlePage` is callback mode, so the
@@ -219,15 +225,27 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-content-accordion--disabled-item', snapshot: 'accordion-disabled-item.png' },
   { id: 'components-actions-forms-combobox--default', snapshot: 'combobox-default.png' },
   { id: 'components-actions-forms-combobox--chosen', snapshot: 'combobox-chosen.png' },
+  { id: 'components-actions-forms-combobox--grouped', snapshot: 'combobox-grouped.png' },
+  { id: 'components-actions-forms-combobox--several', snapshot: 'combobox-several.png' },
+  { id: 'components-actions-forms-combobox--fetched-as-you-type', snapshot: 'combobox-fetched.png' },
   { id: 'components-actions-forms-combobox--with-error', snapshot: 'combobox-with-error.png' },
   { id: 'components-actions-forms-combobox--all-states', snapshot: 'combobox-all-states.png' },
   { id: 'components-actions-forms-datepicker--default', snapshot: 'datepicker-default.png' },
   { id: 'components-actions-forms-datepicker--limited', snapshot: 'datepicker-limited.png' },
   { id: 'components-actions-forms-datepicker--with-error', snapshot: 'datepicker-with-error.png' },
   { id: 'components-actions-forms-datepicker--open', snapshot: 'datepicker-open.png' },
+  { id: 'components-actions-forms-datepicker--with-a-time', snapshot: 'datepicker-with-a-time.png' },
+  { id: 'components-actions-forms-datepicker--with-a-time-open', snapshot: 'datepicker-with-a-time-open.png' },
+  { id: 'components-actions-forms-daterangepicker--default', snapshot: 'daterangepicker-default.png' },
+  { id: 'components-actions-forms-daterangepicker--with-error', snapshot: 'daterangepicker-with-error.png' },
+  { id: 'components-actions-forms-daterangepicker--disabled', snapshot: 'daterangepicker-disabled.png' },
+  { id: 'components-actions-forms-daterangepicker--open', snapshot: 'daterangepicker-open.png' },
   { id: 'components-data-treeview--default', snapshot: 'treeview-default.png' },
   { id: 'components-data-treeview--closed', snapshot: 'treeview-closed.png' },
   { id: 'components-data-treeview--with-details', snapshot: 'treeview-with-details.png' },
+  { id: 'components-data-treeview--checkable', snapshot: 'treeview-checkable.png' },
+  { id: 'components-data-treeview--fetched-on-opening', snapshot: 'treeview-fetched.png' },
+  { id: 'components-data-treeview--loading-and-failed', snapshot: 'treeview-loading-and-failed.png' },
   { id: 'components-overlays-commandpalette--default', snapshot: 'commandpalette-default.png' },
   { id: 'components-overlays-commandpalette--loading', snapshot: 'commandpalette-loading.png' },
   { id: 'components-overlays-commandpalette--empty', snapshot: 'commandpalette-empty.png' },
@@ -338,6 +356,10 @@ const CASES: readonly VisualCase[] = [
   { id: 'saas-reviewreport--sketch-theme', snapshot: 'review-report-sketch.png', fullPage: true },
   { id: 'saas-pullrequest--default', snapshot: 'pull-request-default.png', fullPage: true },
   { id: 'saas-pullrequest--sketch-theme', snapshot: 'pull-request-sketch.png', fullPage: true },
+  // The parts for inspecting code, on one selection.
+  { id: 'saas-code-inspector--circular-use', snapshot: 'code-inspector-circular-use.png', fullPage: true },
+  { id: 'saas-code-inspector--circle', snapshot: 'code-inspector-circle.png', fullPage: true },
+  { id: 'saas-code-inspector--hotspots', snapshot: 'code-inspector-hotspots.png', fullPage: true },
   { id: 'saas-admindashboard--content-studio', snapshot: 'admin-content-studio.png', fullPage: true },
   // The first application shape (docs/adr/0008-application-shapes.md): a record-list page with its
   // content, and the same page as its shape. The shape's render changes only when the page's
@@ -357,6 +379,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-data-barchart--responsive', snapshot: 'barchart-responsive.png' },
   { id: 'components-data-barchart--negative-values', snapshot: 'barchart-negative.png' },
   { id: 'components-data-barchart--negative-values-horizontal', snapshot: 'barchart-negative-horizontal.png' },
+  { id: 'components-data-barchart--part-way', snapshot: 'barchart-part-way.png' },
   { id: 'components-data-sparkline--primary-trend', snapshot: 'sparkline-primary-trend.png' },
   { id: 'components-data-bulletchart--primary-benchmark', snapshot: 'bulletchart-primary-benchmark.png' },
   { id: 'components-data-charttooltip--primary', snapshot: 'charttooltip-primary.png' },
@@ -384,6 +407,30 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-data-logviewer--tail', snapshot: 'logviewer-tail.png' },
   { id: 'components-data-filterbar--default', snapshot: 'filterbar-default.png' },
   { id: 'components-data-servicemap--checkout', snapshot: 'servicemap-checkout.png' },
+  { id: 'components-data-dependencycircle--files', snapshot: 'dependencycircle-files.png' },
+  { id: 'components-data-dependencycircle--selected', snapshot: 'dependencycircle-selected.png' },
+  { id: 'components-code-codeview--finding', snapshot: 'codeview-finding.png' },
+  { id: 'components-code-codeview--excerpts', snapshot: 'codeview-excerpts.png' },
+  { id: 'components-code-codeview--range', snapshot: 'codeview-range.png' },
+  { id: 'components-code-referencelist--uses', snapshot: 'referencelist-uses.png' },
+  { id: 'components-code-referencelist--folded', snapshot: 'referencelist-folded.png' },
+  { id: 'components-code-dependencylink--each-other', snapshot: 'dependencylink-each-other.png' },
+  { id: 'components-code-dependencylink--not-confirmed', snapshot: 'dependencylink-not-confirmed.png' },
+  { id: 'components-code-symbolcard--class', snapshot: 'symbolcard-class.png' },
+  { id: 'components-code-symbolcard--long-signature', snapshot: 'symbolcard-long-signature.png' },
+  { id: 'components-code-symbolpopover--in-code', snapshot: 'symbolpopover-in-code.png' },
+  { id: 'components-code-dependencyneighbours--file', snapshot: 'dependencyneighbours-file.png' },
+  { id: 'components-code-dependencyneighbours--systems', snapshot: 'dependencyneighbours-systems.png' },
+  { id: 'components-code-dependencyneighbours--one-side', snapshot: 'dependencyneighbours-one-side.png' },
+  { id: 'components-code-filestrips--uses', snapshot: 'filestrips-uses.png' },
+  { id: 'components-code-filestrips--findings', snapshot: 'filestrips-findings.png' },
+  { id: 'components-code-dependencylayers--broken', snapshot: 'dependencylayers-broken.png' },
+  { id: 'components-code-dependencylayers--next-layer-only', snapshot: 'dependencylayers-next-layer-only.png' },
+  { id: 'components-data-scatterchart--hotspots', snapshot: 'scatterchart-hotspots.png' },
+  { id: 'components-data-scatterchart--requests', snapshot: 'scatterchart-requests.png' },
+  { id: 'components-layout-splitpane--horizontal', snapshot: 'splitpane-horizontal.png' },
+  { id: 'components-layout-splitpane--vertical', snapshot: 'splitpane-vertical.png' },
+  { id: 'components-layout-splitpane--stacked', snapshot: 'splitpane-stacked.png' },
   { id: 'components-data-alertlist--mixed', snapshot: 'alertlist-mixed.png' },
   { id: 'components-data-incidenttimeline--resolved', snapshot: 'incidenttimeline-resolved.png' },
   { id: 'components-feedback-freshnessindicator--fresh', snapshot: 'freshnessindicator-fresh.png' },
@@ -493,6 +540,19 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-reports-diffview--sketch-theme', snapshot: 'diffview-sketch.png' },
   { id: 'components-reports-keyeddiff--default', snapshot: 'keyeddiff-default.png' },
   { id: 'components-reports-keyeddiff--sketch-theme', snapshot: 'keyeddiff-sketch.png' },
+
+  // The prototypes of table search, paging and small charts: a story for each part, since each is a component to be.
+  { id: 'showcase-dataview--quiet', snapshot: 'dataview-quiet.png' },
+  { id: 'showcase-dataview--explore', snapshot: 'dataview-explore.png', fullPage: true },
+  { id: 'showcase-dataview--loud', snapshot: 'dataview-loud.png', fullPage: true },
+  { id: 'showcase-dataview--pager-charts', snapshot: 'dataview-pager-charts.png' },
+  { id: 'showcase-dataview--pager-counts', snapshot: 'dataview-pager-counts.png', fullPage: true },
+  { id: 'showcase-smallcharts--together', snapshot: 'smallcharts-together.png', fullPage: true },
+  { id: 'showcase-smallcharts--strip-rows', snapshot: 'smallcharts-strip-rows.png', fullPage: true },
+  { id: 'showcase-smallcharts--distributions', snapshot: 'smallcharts-distributions.png', fullPage: true },
+  { id: 'showcase-smallcharts--share-bars', snapshot: 'smallcharts-share-bars.png' },
+  { id: 'showcase-smallcharts--ranked', snapshot: 'smallcharts-ranked.png', fullPage: true },
+  { id: 'showcase-smallcharts--column-summaries', snapshot: 'smallcharts-column-summaries.png', fullPage: true },
 ];
 
 /**
@@ -587,13 +647,20 @@ const INTERACTIONS: readonly InteractionCase[] = [
     target: '#storybook-root [role="combobox"]',
     keys: ['ArrowDown'],
   },
+  {
+    id: 'components-actions-forms-combobox--several',
+    snapshot: 'combobox-several-open.png',
+    act: 'open',
+    target: '#storybook-root [role="combobox"]',
+    keys: ['ArrowDown'],
+  },
 ];
 
 /**
  * The narrow viewport, where behaviour exists that the desktop set cannot reach.
  *
  * Every other case in this file is Desktop Chrome at 1280x720, so the docs
- * sidebar toggle, its scrim, the app-shell drawer and the responsive type and
+ * sidebar toggle, its scrim, the bar every `ShellPage` has there and the responsive type and
  * padding steps were asserted nowhere. `walkthrough` captures them, and
  * `AGENTS.md` says plainly that it is not a gate and its report is "nobody's job
  * to look" at.
@@ -615,6 +682,8 @@ const MOBILE_CASES: readonly VisualCase[] = [
   { id: 'saas-admindashboard--finance-console', snapshot: 'admin-finance-console-mobile.png', fullPage: true },
   { id: 'saas-admindashboard--content-studio', snapshot: 'admin-content-studio-mobile.png', fullPage: true },
   { id: 'saas-landingpage--dark-mode', snapshot: 'saas-landing-mobile.png', fullPage: true },
+  // Its title bar holds more than a phone is wide, so the bar scrolls and has to take focus.
+  { id: 'saas-recordlist--shape', snapshot: 'recordlist-shape-mobile.png', fullPage: true },
   { id: 'components-layout-pageheader--default', snapshot: 'pageheader-mobile.png' },
   { id: 'components-content-card--default', snapshot: 'card-mobile.png' },
   // The drawer, at the width it exists for. The desktop row above captures a
@@ -626,23 +695,22 @@ const MOBILE_CASES: readonly VisualCase[] = [
   // column, the toggle at the head of the topbar. Open: the desktop row's
   // story again, where the same request now puts the sidebar in a left
   // drawer — `onScreen` asserts the panel is actually in the viewport.
-  { id: 'components-layout-appshell--default', snapshot: 'appshell-default-mobile.png' },
-  {
-    id: 'components-layout-appshell--sidebar-open',
-    snapshot: 'appshell-sidebar-open-mobile.png',
-    onScreen: '[data-slot="drawer"]',
-  },
   // The index shell where every page has the bar (DESIGN.md §10), and its index in
   // one column with the page's edge still in view.
-  { id: 'components-layout-indexshell--default', snapshot: 'indexshell-default-mobile.png' },
-  { id: 'components-layout-indexshell--index-open', snapshot: 'indexshell-index-open-mobile.png' },
-  { id: 'components-layout-indexshell--stepped-in', snapshot: 'indexshell-stepped-in-mobile.png' },
-  { id: 'components-layout-indexshell--footer-with-options', snapshot: 'indexshell-footer-with-options-mobile.png' },
+  { id: 'components-layout-appshell--default', snapshot: 'appshell-default-mobile.png' },
+  { id: 'components-layout-appshell--index-open', snapshot: 'appshell-index-open-mobile.png' },
+  { id: 'components-layout-appshell--launcher', snapshot: 'appshell-launcher-mobile.png' },
+  { id: 'components-layout-appshell--launcher-long-text', snapshot: 'appshell-launcher-long-text-mobile.png' },
+  { id: 'components-layout-appshell--stepped-in', snapshot: 'appshell-stepped-in-mobile.png' },
+  { id: 'components-layout-appshell--footer-with-options', snapshot: 'appshell-footer-with-options-mobile.png' },
+  // No room for the panel, so the pictures are on the entries.
+  { id: 'components-layout-appshell--with-previews', snapshot: 'appshell-with-previews-mobile.png' },
   // Pagination's degraded form. At this width the seven-slot page list gives
-  // way to the `[ 7 / 20 ]` status instead of wrapping onto a second line —
+  // way to `7 of 20` instead of wrapping onto a second line —
   // behaviour that exists only in a narrow container, so asserting it anywhere else
   // would be assuming it.
   { id: 'components-navigation-pagination--many-pages', snapshot: 'pagination-many-pages-mobile.png' },
+  { id: 'components-navigation-tablepagination--default', snapshot: 'tablepagination-default-mobile.png' },
   // Collision (#166). Each trigger sits hard against the right edge asking to
   // open rightward, which at 412px has no room: the positioning engine must
   // flip or shift it back on-screen, and `onScreen` asserts that it did rather
@@ -732,6 +800,8 @@ const MOBILE_CASES: readonly VisualCase[] = [
   // keyboard access to that scroll failed only on `main`, nine days running.
   { id: 'docs-figures-swatchcompare--default', snapshot: 'swatchcompare-default-mobile.png' },
   { id: 'docs-figures-tokentable--default', snapshot: 'tokentable-default-mobile.png' },
+  { id: 'showcase-dataview--explore', snapshot: 'dataview-explore-mobile.png', fullPage: true },
+  { id: 'showcase-smallcharts--strip-rows', snapshot: 'smallcharts-strip-rows-mobile.png', fullPage: true },
 ];
 
 test.describe('Design System Visual Regression - Narrow viewport', () => {
@@ -889,6 +959,16 @@ test.describe('Application shapes', () => {
 });
 
 /** Read from the rendered page: jsdom has no stylesheet, so a unit test could only match class names. */
+test('FreshnessIndicator stays on its line when it goes stale', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-feedback-freshnessindicator--going-stale-in-a-narrow-pane';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const heights = await page.getByTestId('row').evaluateAll((rows) => rows.map((row) => Math.round(row.getBoundingClientRect().height)));
+  expect(heights).toHaveLength(2);
+  expect(heights[1]).toBe(heights[0]);
+});
+
 test.describe('Dividers', () => {
   for (const [level, style] of [['slate', 'solid'], ['sketch', 'dashed']] as const) {
     test(`a divider is a hairline, ${style} on ${level}`, { tag: '@chromium-only' }, async ({ page }) => {
@@ -900,6 +980,19 @@ test.describe('Dividers', () => {
       await expect(rule).toHaveCSS('border-top-style', style);
     });
   }
+});
+
+test('Pagination stays on one line in a sidebar, on the first page and the last', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-navigation-pagination--first-and-last-in-a-sidebar';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const rows = await page.locator('[data-slot="pagination-nav"]').evaluateAll((navs) => navs.map((nav) => {
+    const [status, ...ends] = ['pagination-status', 'pagination-end'].flatMap((slot) => [...nav.querySelectorAll(`[data-slot="${slot}"]`)]);
+    return { tops: new Set([status!, ...ends].map((item) => Math.round(item.getBoundingClientRect().top))).size, status: Math.round(status!.getBoundingClientRect().width) };
+  }));
+  expect(rows.map((row) => row.tops)).toEqual([1, 1]);
+  expect(rows[1]!.status).toBe(rows[0]!.status);
 });
 
 test.describe('UptimeStrip', () => {
@@ -1001,7 +1094,7 @@ const NARROW_CASES: NarrowCase[] = [
     root: '[data-slot="pagination"]',
     width: 326,
     required: '[data-slot="pagination-status"], [data-slot="pagination-end"]',
-    minWidth: 56,
+    minWidth: 40,
   },
 ];
 
@@ -1020,6 +1113,25 @@ test('Card keeps its size and its text keeps its place at any weight or accent',
     await expect.poll(async () => new Set((await measure()).map(String)).size, variant).toBe(1);
     expect(await measure()).toHaveLength(4);
   }
+});
+
+test('NoteBlock keeps an address inside its frame', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-content-noteblock--long-address';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const notes = page.locator('[data-slot="note-block"]');
+  await expect(notes).toHaveCount(2);
+  const past = await notes.evaluateAll((all) =>
+    all.map((note) => {
+      const text = document.createRange();
+      text.selectNodeContents(note.lastElementChild!);
+      const edge = note.getBoundingClientRect().right;
+      const column = note.closest('.grid')!.getBoundingClientRect().right;
+      return Math.max(0, Math.round(text.getBoundingClientRect().right - edge), Math.round(edge - column));
+    }),
+  );
+  expect(past).toEqual([0, 0]);
 });
 
 test.describe('Narrow containers', () => {
@@ -1182,6 +1294,18 @@ test.describe('Narrow containers', () => {
  * are attached as JSON whatever the verdict: the numbers are data, and the
  * findings name each control and its height.
  */
+test('Select is one width whatever is chosen', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-actions-forms-select--same-width-whatever-is-chosen';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const widths = await page.locator('[data-slot="select-trigger"]').evaluateAll((triggers) => triggers.map((trigger) => Math.round(trigger.getBoundingClientRect().width)));
+  expect(widths).toHaveLength(2);
+  expect(widths[1]).toBe(widths[0]);
+  // The longest option is whole.
+  expect(await page.locator('[data-slot="select-value"]').last().evaluate((value) => value.scrollWidth - value.clientWidth)).toBe(0);
+});
+
 test.describe('Control rows', () => {
   for (const story of CONTROL_ROW_STORIES) {
     test(`${story} — one height and one centre line per row`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
@@ -1223,18 +1347,33 @@ test.describe('Tab strips', () => {
   }
 });
 
+test('A Stack keeps wide content inside a narrow pane', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'foundations-stack--wide-content-in-a-narrow-pane';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const past = await page.getByTestId('pane').evaluate((pane) => {
+    const edge = pane.getBoundingClientRect().right;
+    return ['table-container', 'empty-state', 'tabs'].map((slot) => {
+      const item = pane.querySelector(`[data-slot="${slot}"]`);
+      return item ? Math.max(0, Math.round(item.getBoundingClientRect().right - edge)) : `no ${slot}`;
+    });
+  });
+  expect(past).toEqual([0, 0, 0]);
+});
+
 test.describe('Page shells', () => {
   // The footer waits below the shell's edge. A page's own script, or a page in a
   // frame, that scrolled something into view would bring it up and leave it there.
-  test('nothing in a page scrolls IndexShell itself', { tag: '@chromium-only' }, async ({ page }) => {
-    const id = 'components-layout-indexshell--footer-with-options';
+  test('nothing in a page scrolls AppShell itself', { tag: '@chromium-only' }, async ({ page }) => {
+    const id = 'components-layout-appshell--footer-with-options';
     await page.goto(`/iframe.html?id=${id}&viewMode=story`);
     await waitForStoryReady(page, id);
     // The story opens with the index showing, and the footer with it.
     await page.keyboard.press('Escape');
-    const footer = page.locator('[data-slot="index-shell-bar"]');
+    const footer = page.locator('[data-slot="app-shell-bar"]');
     await expect(footer).toBeHidden();
-    const moved = await page.locator('[data-slot="index-shell"]').evaluate((shell) => {
+    const moved = await page.locator('[data-slot="app-shell"]').evaluate((shell) => {
       for (const one of shell.querySelectorAll('*')) {
         one.scrollIntoView({ behavior: 'instant', block: 'start' });
         if (shell.scrollTop > 0) return shell.scrollTop;
@@ -1245,11 +1384,74 @@ test.describe('Page shells', () => {
   });
 });
 
+/** The dock of an `AppShell` is under the edge until it is reached for, which only a browser can tell. */
+test('TimeRangePicker keeps every preset inside a narrow pane', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-data-timerangepicker--in-a-sidebar';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const { past, clipped } = await page.getByTestId('pane').evaluate((pane) => {
+    const edge = pane.getBoundingClientRect().right;
+    const presets = [...pane.querySelectorAll('[data-slot="time-range-presets"] > button')];
+    return {
+      past: Math.max(0, Math.round(presets.at(-1)!.getBoundingClientRect().right - edge)),
+      clipped: presets.filter((preset) => preset.scrollWidth > preset.clientWidth).length,
+    };
+  });
+  expect(past).toBe(0);
+  expect(clipped).toBe(0);
+});
+
+test.describe('Dock', () => {
+  const id = 'components-layout-appshell--dock';
+
+  test('rises to the pointer and to Tab, goes on Escape, and gives focus back', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium', 'Only a wide screen with a mouse has a dock');
+    await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+    await waitForStoryReady(page, id);
+    const link = page.locator('[data-slot="app-shell-dock"] a').first();
+    const inView = () => link.evaluate((one) => one.getBoundingClientRect().bottom <= window.innerHeight);
+    const { width, height } = page.viewportSize()!;
+    await expect(page.locator('[data-slot="app-shell-corner"]')).toBeHidden();
+    expect(await inView()).toBe(false);
+    await page.mouse.move(width / 2, height - 4);
+    await expect.poll(inView).toBe(true);
+    // Off the handle and along the gap under the dock, it stays.
+    const at = (await link.boundingBox())!;
+    await page.mouse.move(at.x + 10, height - 4, { steps: 8 });
+    await page.mouse.move(at.x + 10, at.y + 10, { steps: 4 });
+    expect(await inView()).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(link).toBeHidden();
+    await page.mouse.move(20, 20);
+    await expect.poll(inView).toBe(false);
+    await link.focus();
+    await expect.poll(inView).toBe(true);
+    await page.getByRole('button', { name: 'Works menu' }).last().press('Enter');
+    await expect(page.locator('[data-slot="app-shell-corner"]')).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-slot="app-shell-dock"] button')).toBeFocused();
+  });
+});
+
 /**
  * A control in error has a red border, so its focus ring is red and joins it:
  * one outline, not a blue ring round a red border. Reached with `Tab`, and read
  * from the resolved style, so an override that brings the blue back is caught.
  */
+test('StatCard keeps a long name inside its edge', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-data-statcard--long-name';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const past = await page.locator('[data-slot="stat-card"]').evaluate((card) => {
+    const text = document.createRange();
+    text.selectNodeContents(card.querySelector('[data-slot="statcard-label"]')!);
+    return Math.max(0, Math.round(text.getBoundingClientRect().right - card.getBoundingClientRect().right));
+  });
+  expect(past).toBe(0);
+});
+
 test.describe('Focus on a control in error', () => {
   for (const story of [
     'components-actions-forms-input--input-with-error',

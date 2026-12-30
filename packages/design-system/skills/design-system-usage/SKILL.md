@@ -16,8 +16,11 @@ metadata:
 React-only. Import components and the `cn`/`recipe` helpers from the package
 root; styles ship as one stylesheet you must import once:
 
-```tsx
+```tsx no-check
 import '@rtkelly-labs/design-system/styles.css';
+```
+
+```tsx
 import { Button, DataTable, ThemeProvider } from '@rtkelly-labs/design-system';
 ```
 
@@ -78,8 +81,10 @@ the table is a table of — it becomes the table's accessible name.
 ## Which field
 
 One of a few that fit on screen: `RadioGroup`. One of up to about fifteen:
-`Select`. More than that: `Combobox`, which holds only one of its options. A
-day: `DatePicker`, which takes and gives `YYYY-MM-DD` text, never a `Date`. A
+`Select`. More than that: `Combobox`, which holds only one of its options, or
+`MultiCombobox` for several; both take `onSearch` for options a server finds. A
+day: `DatePicker`, which takes and gives `YYYY-MM-DD` text, never a `Date`;
+`DateTimePicker` adds a time, and `DateRangePicker` takes two days. A
 number where near enough is good enough: `Slider`; an exact one: `Input` with
 `type="number"`. `CommandPalette` runs commands and is not a form field, and it
 binds no key: open it from your own `⌘K` handler and from a button.

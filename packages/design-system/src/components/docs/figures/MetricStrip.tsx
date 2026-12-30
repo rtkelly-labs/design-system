@@ -34,10 +34,10 @@ export const MetricStrip = React.forwardRef<HTMLDivElement, MetricStripProps>(fu
   ref,
 ) {
   return (
-    <div data-slot="metric-strip" ref={ref} role="group" aria-label={label} {...rest} className={cn(className)}>
-      <dl className="m-0 grid grid-cols-2 sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none">
+    <div data-slot="metric-strip" ref={ref} role="group" aria-label={label} {...rest} className={cn('@container min-w-0 max-w-full [contain-intrinsic-inline-size:36rem]', className)}>
+      <dl className="m-0 grid grid-cols-2 @xl:grid-flow-col @xl:auto-cols-fr @xl:grid-cols-none">
         {items.map((m, i) => (
-          <div key={`${m.label}-${i}`} className="flex min-w-0 flex-col-reverse gap-1 border-b border-edge-subtle p-3 odd:border-r sm:border-r last:border-r-0">
+          <div key={`${m.label}-${i}`} className="flex min-w-0 flex-col-reverse gap-1 border-b border-edge-subtle p-3 odd:border-r @xl:border-r last:border-r-0">
             <dt className="font-sans text-xs font-bold text-content-muted">{m.label}</dt>
             <dd className={cn('m-0 font-display text-xl font-extrabold tabular-nums', TONE[m.tone ?? 'neutral'])}>{m.value}</dd>
           </div>

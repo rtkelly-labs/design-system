@@ -1,6 +1,6 @@
-import type { IndexShellGroup, IndexShellPage, TocEntry } from '@rtkelly-labs/design-system';
+import type { AppShellGroup, AppShellPage, TocEntry } from '@rtkelly-labs/design-system';
 import { CATEGORIES, POST_SECTIONS, catalogueEntry, storybookHref } from '@/lib/docs-data';
-import { REPO_URL, STORYBOOK_URL } from '@/lib/links';
+import { CATALOGUE_HREF, REPO_URL, STORYBOOK_URL } from '@/lib/links';
 import type { SearchEntry } from '@/lib/search';
 import { ARTICLES } from './articles';
 import { catalogueSections } from './catalogue';
@@ -20,9 +20,6 @@ import type { ArticleDef, ComponentPageDef, Section } from './types';
  */
 
 export const COMPONENT_PAGES: readonly ComponentPageDef[] = [button, input, modal, dataTable, barChart];
-
-/** The list of every component, which is also the index's Components section. */
-export const CATALOGUE_HREF = '/docs/components';
 
 export const componentHref = (page: ComponentPageDef) => `${CATALOGUE_HREF}/${page.slug}`;
 
@@ -61,7 +58,7 @@ export function componentSections(page: ComponentPageDef): Section[] {
 const plain = (markup: string) => markup.replace(/`/g, '');
 
 /** A page as the index lists it. Its headings are words it is found by. */
-const indexed = (href: string, label: string, lede: string, sections: readonly Section[], keywords = ''): IndexShellPage => ({
+const indexed = (href: string, label: string, lede: string, sections: readonly Section[], keywords = ''): AppShellPage => ({
   id: href,
   label,
   href,
@@ -69,7 +66,7 @@ const indexed = (href: string, label: string, lede: string, sections: readonly S
   keywords: [keywords, ...sections.map((s) => s.title)].join(' '),
 });
 
-const indexedArticles = (group: string): IndexShellPage[] =>
+const indexedArticles = (group: string): AppShellPage[] =>
   ARTICLE_PAGES()
     .filter((a) => a.group === group && a.href !== CATALOGUE_HREF)
     .map((a) => indexed(a.href, a.title, a.lede, a.sections, a.keywords));
@@ -82,17 +79,17 @@ const indexedArticles = (group: string): IndexShellPage[] =>
  * them are listed; one with no page here goes to its Storybook docs. A group
  * with nothing in it is left out.
  */
-export function buildIndex(): IndexShellGroup[] {
+export function buildIndex(): AppShellGroup[] {
   const catalogue = ARTICLES.find((a) => a.href === CATALOGUE_HREF);
   if (!catalogue) throw new Error(`No article at ${CATALOGUE_HREF}`);
   const parts = catalogueSections().map((section) => ({
     // Everything here is a component, so that group's name says nothing.
     label: section.title.replace(/^Components \/ /, ''),
-    items: section.entries.map((entry): IndexShellPage => {
+    items: section.entries.map((entry): AppShellPage => {
       const page = COMPONENT_PAGES.find((p) => p.name === entry.name);
       return page
         ? indexed(componentHref(page), page.name, page.lede, componentSections(page), page.keywords)
-        : { id: entry.storyId, label: entry.name, href: storybookHref(entry), description: plain(entry.description) };
+        : { id: entry.storyId, label: entry.name, href: storybookHref(entry), description: entry.summary ?? '' };
     }),
   }));
 

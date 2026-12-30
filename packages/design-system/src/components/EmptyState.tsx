@@ -12,15 +12,15 @@ import { recipe } from '../lib/recipe';
 const emptyState = recipe({
   slots: {
     root:
-      'flex flex-col items-center gap-3 border border-dashed border-edge-default '
+      'flex max-w-full flex-col items-center gap-3 border border-dashed border-edge-default '
       + 'bg-surface-raised px-6 py-10 text-center',
     /** The glyph sits in the muted role: it is the least load-bearing thing here. */
     icon: 'flex items-center justify-center text-content-muted',
-    title: 'type-heading text-content-primary',
+    title: 'type-heading-3 text-content-primary',
     /** `max-w-prose` because a description that runs the width of a table is unreadable. */
     description: 'max-w-prose type-body text-content-secondary',
     /** A margin rather than the root's gap: the action is a step away from the prose. */
-    action: 'mt-2 flex flex-wrap items-center justify-center gap-control',
+    action: 'mt-2 flex max-w-full flex-wrap items-center justify-center gap-control',
   },
 });
 

@@ -49,7 +49,28 @@ bundle.
 To make Tailwind's own colours, fonts, corners and shadows do nothing, import `theme.strict.css` in place of `theme.css`,
 with `prose.css` and the fonts you want, and not `styles.css`. Then `bg-slate-500` and `shadow-lg` draw nothing. So do
 `bg-white` and `text-black`: use `bg-fixed-white` or `text-content-inverse`. It says nothing when it drops a class, and an
-arbitrary value still gets past it, so keep a lint.
+arbitrary value still gets past it, so keep the lint below.
+
+Leave Tailwind out and components are drawn as bare browser elements. In development, `ThemeProvider` logs an error that
+says so.
+
+## Check your own code
+
+```bash
+pnpm exec ds-lint src
+```
+
+`ds-lint` finds type and colour written as a value, such as `text-sm`, `font-size: 13px`, `#fff` or `bg-red-500`, and says
+what to use instead. It does not find `red` or `rgb(255 0 0)`. Run it in CI rather than copying the rules: it fails on any
+finding. `--only tokens` or `--only type` checks one kind.
+
+A line that has to stay is listed in a file, with the reason, and passed with `--exceptions-file`:
+
+```json
+[{ "file": "src/chip.css", "match": "font-size: 11px", "reason": "Matches GitHub's label chips" }]
+```
+
+An entry with no reason fails, and so does one that no longer excuses anything.
 
 ## Use colours by their job
 

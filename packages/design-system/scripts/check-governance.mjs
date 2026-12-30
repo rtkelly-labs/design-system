@@ -87,7 +87,7 @@ const SHA = /^[0-9a-f]{40}$/;
  * owner/repo -> expected 40-character commit SHA.
  */
 const PINNED_ACTIONS = new Map([
-  ['amannn/action-semantic-pull-request', '0723387faaf9b38adef4775cd42cfd5155ed6017'],
+  ['amannn/action-semantic-pull-request', 'b0fd9c20aede61f407aa35cbbc880859a51ceac5'],
 ]);
 
 /** owner/repo -> the one SHA this repo pins it to. Split-brain is a finding. */

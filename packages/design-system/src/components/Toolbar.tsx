@@ -49,8 +49,8 @@ const toolbar = recipe({
  *
  * ```tsx
  * <Toolbar controlSize="sm" label="Board" actions={<Button variant="primary">New card</Button>}>
- *   <Input aria-label="Filter" type="search" placeholder="id or title" />
- *   <Select aria-label="Assignee" options={people} />
+ *   <div className="w-56"><Input aria-label="Filter" type="search" placeholder="id or title" /></div>
+ *   <div className="w-40"><Select aria-label="Assignee" options={people} /></div>
  * </Toolbar>
  * ```
  *

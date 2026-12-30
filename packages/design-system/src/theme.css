@@ -405,10 +405,14 @@
  * swaps it for everything inside. The values are defaults: every one can be
  * changed, and a set of your own is a `[data-type-set="yours"]` rule. */
 [data-type-set="page"] {
-  --ds-role-title-size: 2.25rem;
-  --ds-role-title-leading: 1.15;
-  --ds-role-heading-size: 1.25rem;
-  --ds-role-heading-leading: 1.3;
+  --ds-role-heading-1-size: 2.25rem;
+  --ds-role-heading-1-leading: 1.15;
+  --ds-role-heading-2-size: 1.75rem;
+  --ds-role-heading-2-leading: 1.2;
+  --ds-role-heading-3-size: 1.25rem;
+  --ds-role-heading-3-leading: 1.3;
+  --ds-role-heading-4-size: 1rem;
+  --ds-role-heading-4-leading: 1.4;
   --ds-role-body-size: 1rem;
   --ds-role-body-leading: 1.6;
   --ds-role-label-size: 0.8125rem;
@@ -430,10 +434,14 @@
 }
 
 [data-type-set="dense"] {
-  --ds-role-title-size: 1.5rem;
-  --ds-role-title-leading: 1.2;
-  --ds-role-heading-size: 1.125rem;
-  --ds-role-heading-leading: 1.3;
+  --ds-role-heading-1-size: 1.5rem;
+  --ds-role-heading-1-leading: 1.2;
+  --ds-role-heading-2-size: 1.25rem;
+  --ds-role-heading-2-leading: 1.3;
+  --ds-role-heading-3-size: 1.125rem;
+  --ds-role-heading-3-leading: 1.3;
+  --ds-role-heading-4-size: 0.875rem;
+  --ds-role-heading-4-leading: 1.4;
   --ds-role-body-size: 0.875rem;
   --ds-role-body-leading: 1.5;
   --ds-role-label-size: 0.8125rem;
@@ -454,26 +462,48 @@
   --ds-role-group-tracking: 0.06em;
 }
 
-@utility type-title {
-  font-family: var(--ds-role-title-face, var(--ds-font-display)) !important;
-  font-size: var(--ds-role-title-size, 2.25rem);
-  line-height: var(--ds-role-title-leading, 1.15);
-  font-weight: var(--ds-role-title-strength, var(--ds-weight-bold));
-  letter-spacing: var(--ds-role-title-tracking, normal);
-  word-spacing: var(--ds-role-title-word, var(--ds-word-text)) !important;
-  text-transform: var(--ds-role-title-case, uppercase);
-  font-variant-numeric: var(--ds-role-title-figures, normal);
+@utility type-heading-1 {
+  font-family: var(--ds-role-heading-1-face, var(--ds-font-display)) !important;
+  font-size: var(--ds-role-heading-1-size, 2.25rem);
+  line-height: var(--ds-role-heading-1-leading, 1.15);
+  font-weight: var(--ds-role-heading-1-strength, var(--ds-weight-bold));
+  letter-spacing: var(--ds-role-heading-1-tracking, normal);
+  word-spacing: var(--ds-role-heading-1-word, var(--ds-word-text)) !important;
+  text-transform: var(--ds-role-heading-1-case, uppercase);
+  font-variant-numeric: var(--ds-role-heading-1-figures, normal);
 }
 
-@utility type-heading {
-  font-family: var(--ds-role-heading-face, var(--ds-font-display)) !important;
-  font-size: var(--ds-role-heading-size, 1.25rem);
-  line-height: var(--ds-role-heading-leading, 1.3);
-  font-weight: var(--ds-role-heading-strength, var(--ds-weight-bold));
-  letter-spacing: var(--ds-role-heading-tracking, normal);
-  word-spacing: var(--ds-role-heading-word, var(--ds-word-text)) !important;
-  text-transform: var(--ds-role-heading-case, none);
-  font-variant-numeric: var(--ds-role-heading-figures, normal);
+@utility type-heading-2 {
+  font-family: var(--ds-role-heading-2-face, var(--ds-font-display)) !important;
+  font-size: var(--ds-role-heading-2-size, 1.75rem);
+  line-height: var(--ds-role-heading-2-leading, 1.2);
+  font-weight: var(--ds-role-heading-2-strength, var(--ds-weight-bold));
+  letter-spacing: var(--ds-role-heading-2-tracking, normal);
+  word-spacing: var(--ds-role-heading-2-word, var(--ds-word-text)) !important;
+  text-transform: var(--ds-role-heading-2-case, none);
+  font-variant-numeric: var(--ds-role-heading-2-figures, normal);
+}
+
+@utility type-heading-3 {
+  font-family: var(--ds-role-heading-3-face, var(--ds-font-display)) !important;
+  font-size: var(--ds-role-heading-3-size, 1.25rem);
+  line-height: var(--ds-role-heading-3-leading, 1.3);
+  font-weight: var(--ds-role-heading-3-strength, var(--ds-weight-bold));
+  letter-spacing: var(--ds-role-heading-3-tracking, normal);
+  word-spacing: var(--ds-role-heading-3-word, var(--ds-word-text)) !important;
+  text-transform: var(--ds-role-heading-3-case, none);
+  font-variant-numeric: var(--ds-role-heading-3-figures, normal);
+}
+
+@utility type-heading-4 {
+  font-family: var(--ds-role-heading-4-face, var(--ds-font-display)) !important;
+  font-size: var(--ds-role-heading-4-size, 1rem);
+  line-height: var(--ds-role-heading-4-leading, 1.4);
+  font-weight: var(--ds-role-heading-4-strength, var(--ds-weight-bold));
+  letter-spacing: var(--ds-role-heading-4-tracking, normal);
+  word-spacing: var(--ds-role-heading-4-word, var(--ds-word-text)) !important;
+  text-transform: var(--ds-role-heading-4-case, none);
+  font-variant-numeric: var(--ds-role-heading-4-figures, normal);
 }
 
 @utility type-body {
@@ -698,7 +728,7 @@
   --ds-intent-danger: #ff8585;
   --ds-delta-added: #68da78;
   --ds-delta-removed: #ff8585;
-  --ds-delta-moved: #ca95fe;
+  --ds-delta-moved: #b9b9bf;
   --ds-delta-ground-added: #17321f;
   --ds-delta-ground-removed: #3a2329;
   --ds-delta-ground-hunk: #26303f;
@@ -834,7 +864,7 @@
   --ds-intent-danger: #bd0010;
   --ds-delta-added: #006b2e;
   --ds-delta-removed: #bd0010;
-  --ds-delta-moved: #7719b6;
+  --ds-delta-moved: #33373f;
   --ds-delta-ground-added: #dcefdc;
   --ds-delta-ground-removed: #f6dcd8;
   --ds-delta-ground-hunk: #e7e2d4;
@@ -954,7 +984,6 @@
 [data-a11y-colors="red-green"] [data-theme="slate"] {
   --ds-delta-added: #47c5ff;
   --ds-delta-removed: #fe9b45;
-  --ds-delta-moved: #b9b9bf;
   --ds-delta-ground-added: #15304a;
   --ds-delta-ground-removed: #40290f;
   --ds-syntax-constant: #ff8c00;
@@ -966,7 +995,6 @@
 [data-a11y-colors="red-green"] [data-theme="sketch"] {
   --ds-delta-added: #1450d7;
   --ds-delta-removed: #974503;
-  --ds-delta-moved: #33373f;
   --ds-delta-ground-added: #d9e6fa;
   --ds-delta-ground-removed: #f8e0c8;
   --ds-syntax-keyword: #5b0a8a;
@@ -1033,6 +1061,7 @@
   --ds-border-default: #ffffff;
   --ds-border-subtle: #737e84;
   --ds-accent-quiet: #b9b9bf;
+  --ds-delta-moved: #ffffff;
   --ds-delta-ground-hunk: #000000;
   --ds-syntax-comment: #b9b9bf;
   --ds-code-ground: #000000;
@@ -1051,6 +1080,7 @@
   --ds-border-default: #000000;
   --ds-border-subtle: #778495;
   --ds-accent-quiet: #33373f;
+  --ds-delta-moved: #000000;
   --ds-delta-ground-hunk: #ffffff;
   --ds-syntax-comment: #33373f;
 }

@@ -111,6 +111,7 @@ hairlines, and a shape is filled by hatching: a solid block of colour on paper r
 drawing with the lights turned up. Lines are ruled on both, never wobbly. A component may change how
 it fills or inks a shape from one Level to the other, and never its size, its timing or its
 behaviour ([`docs/adr/0007`](./packages/design-system/docs/adr/0007-drawing-varies-by-level.md) has the mechanism).
+The one picture that leads a front page is filled differently on `sketch` (§10).
 
 ## 3. Colour is addressed by job, never by appearance
 
@@ -154,7 +155,8 @@ are both green, `delta.removed` and `intent.danger` both red) without sharing a 
 Role a renderer asks for says which job the colour is doing.
 
 The aliases are the same on every Level. `intent.info` is `accent.primary`, `delta.added` is
-`intent.success` and `delta.removed` is `intent.danger`. No accent shares a colour with
+`intent.success` and `delta.removed` is `intent.danger`. `delta.moved` is `text.secondary`: a move is
+neither good nor bad, so it has no hue and is told apart by its mark. No accent shares a colour with
 `intent.success`, `intent.warning` or `intent.danger`, so an accent never reads as a status.
 
 ### Reader colours — a choice, never the default
@@ -193,8 +195,8 @@ pair, on both themes and under every reader setting, and fails the build.
 | text, `accent`, `intent` | 4.5:1 | WCAG AA |
 | **`palette`** | **5.5:1** | above AA on purpose — an editor draws selection, diff and find-match backgrounds *behind* the same tokens, and a palette solved to exactly 4.5 has no room left to tint the ground |
 | `palette.bright` | 4.5:1 | emphasis, not body text |
-| `border.strong`, `border.default` | 3:1 | non-text UI, WCAG 1.4.11 |
-| `border.subtle` | 1.4:1 | decorative hairline — must be visible, not accessible |
+| `border.strong`, `border.default` | 3:1 | non-text UI, WCAG 1.4.11: a frame, the outline of a control, a rule in a table or under a heading |
+| `border.subtle` | 1.4:1 | a plain divider between two regions, and decorative hairlines — must be visible, not accessible |
 
 A projected or compressed frame reads worse than a browser, so `video` and `graphic` have stricter floors.
 
@@ -289,7 +291,8 @@ Four things may be strong, each by explicit opt-in:
   `HandIcon` is waiting on a person. `WarningIcon`, the triangle, is a warning and `ErrorIcon`, the circle,
   heads a message about danger.
 - **Never typed.** `×`, `✓` and `>` are not icons. A character stays one where it is part of the text: the
-  `▲` of a delta, a key on the keyboard, and what `Gauge` and `TreeDiagram` draw.
+  `▲` of a delta, a key on the keyboard, and what a figure draws in
+  characters (`Gauge`, `TreeDiagram`, `UptimeStrip`, `ActivityGrid`, `Timeline`).
 - **An icon beside words says nothing.** It is hidden from assistive technology. Give it a `label` only
   where no words say the same.
 
@@ -336,6 +339,12 @@ row. A control's own `size` is an override.
 - **Align on what lines up**: `center` for controls (the default), `baseline` for a badge or tag in
   running text, `field` for a form row whose labels sit above (an unlabelled submit goes in a
   `FieldAction`, and helper or error text never moves a neighbour).
+- **A field on a line is given a width.** An `Input` or a `Select` fills what it is in, unless its
+  label is beside it, so bare on a line it takes all of it. Put it in a box sized for its answer (`w-56`), or
+  `min-w-0 flex-1` for the one that takes what is left.
+- **A line that holds words may wrap.** `wrap={false}` is for marks and icon buttons.
+- **A button says its action in about twenty characters.** Its height is fixed, so a second line is drawn
+  over its edge. The detail goes beside it.
 - **A container never works out a child's internal measurements.** Where two things must line up,
   they share the same structure, as `FieldAction` shares a field's.
 - Layout only: a primitive draws no frame, ground, shadow or weight. The molecule still decides
@@ -347,8 +356,11 @@ Barlow for headings and reading, JetBrains Mono for code. Both ship with the pac
 **no character is ever left to the reader's operating system**, because it would draw a different one, or none.
 `pnpm check:fonts` holds that. A component uses one of the three stacks and never writes its own.
 
-**Code ligatures are off.** JetBrains Mono joins `!==` and `=>` into one sign, which a reader who is learning cannot type
-and a terminal does not print.
+The title of a front page has a face of its own (§10).
+
+**Code ligatures are on, except in print.** `!==` and `=>` are joined into one sign, as they are in an editor. The sign
+keeps the width of its characters, and what is copied is what was typed. PDF viewers copy something else, so print turns
+them off. Where a reader has to see each character, set `font-variant-ligatures: no-contextual`.
 
 **Inline code is part of its sentence.** The mono face and a light `surface.sunken` tint mark it: no border, no colour
 of its own, at 0.9em and medium weight. A code block and `TerminalOutput` are the framed ones. In high contrast,
@@ -369,7 +381,7 @@ Dashboards are where this fails first, because they are mostly small, dense, sca
 **No terminal marks.** Components do not draw `[ ]`, `>` or `//` round their own text. The marks
 were the voice of a terminal, and on a page that is not one they read as a costume. A terminal is
 something the system can be printed on (§3), not what it looks like. The components that draw a
-terminal as their subject (`Terminal`, `Gauge`) may.
+terminal as their subject (`Terminal`) may.
 
 **A character may carry information, never decoration.** A tree's branches and a
 grid's shaded cells say something, so they stay. An edge or a rule says nothing, so it is a CSS
@@ -395,8 +407,13 @@ on that card, or a sunken well. It is not another mono label, and not a shadow o
 Section headings, card and dialog titles, buttons, tabs, links, table headers and the site's own name are
 not in the table, so they are as typed too: capitals destroy a name such as `media-transcoder`.
 
-**A page says once what it is for.** `data-type-set="dense"` is a page you work in, and `AppShell` sets
-it; `page` is one you read, and the default. The group labels follow (`type-group`), so nobody decides
+**Headings have four levels, and the number is the size, not the tag.** `type-heading-1` titles the page,
+`type-heading-2` a section of it, `type-heading-3` a dialog, a panel or a large card, and
+`type-heading-4` a small card, a note or a tier. Pick the tag from the page's outline, and the level from
+where the heading sits.
+
+**A page says once what it is for.** `data-type-set="dense"` is a page you work in, set on the
+`AppShell` round it; `page` is one you read, and the default. The group labels follow (`type-group`), so nobody decides
 label by label.
 
 **Type the word normally and let the component draw the capitals.** `<Badge>FAILED</Badge>` is a
@@ -406,7 +423,8 @@ and which of the three it is.
 ### Geometry and time
 
 A theme varies colour and is picked at runtime. A **Medium** varies geometry and time and is picked at build time, by what
-is being made: `web`, `video` or `graphic`. No token varies on both
+is being made: `web`, `video` or `graphic`. The package publishes only the web's, until something is drawn with the
+others. No token varies on both
 ([ADR 0004](./packages/design-system/docs/adr/0004-two-axes-level-and-medium.md)).
 
 `video` is **not** the web scaled. Its type steps are its own, and its motion is measured in whole frames.
@@ -501,12 +519,38 @@ Everything else is below the fold and drawn quieter. **Fold what is fine**: pass
 rows collapse behind a `<details>` that says how many it holds. **Say a thing once.** An application
 screen starts in the work: no hero, no welcome, and no sentence describing itself.
 
+### A front page has its own rules
+
+A front page introduces something: a landing page, or the way in to some documentation. A page people work
+in or read is not one. It has three things that no other page has:
+
+- **One large picture, in flat colour.** On `sketch` a picture is normally hatched. Across half a screen that
+  is all lines, and nothing in it leads. So this one is filled, under an ink outline of 1.75px, with the
+  first accent at full strength, the second at 55% and the third at 25%, because three dark inks side by
+  side flatten. Where the title is cut out of the picture, all three are at full strength. So are they in a
+  picture made of bars or lines, which has no outline: the ground between them keeps the inks apart, and
+  light fades by thinning.
+- **One light may glow, on `slate` only.** The ring of a horizon is the single thing in the system that is
+  blurred. On `sketch` the ring of a front page is plain, or filled with its accent at 25%. The one on the
+  blog and the desktop is a smaller drawing, and is hatched.
+- **A title in the statement face**: Big Shoulders Display at 900, as large as its space allows, once to a
+  page and for nothing else. The package does not ship it, so the page loads it, with the display stack
+  behind it.
+
+Everything else on it follows the rest of this file. Charts, marks and smaller drawings are still hatched,
+and headings are still in Barlow.
+
 ### Composition
 
 - **Density is high.** These pages are scanned and worked in. There is less space inside a group than
-  between groups, everywhere on the screen. Space does not decorate.
+  between groups, everywhere on the screen. Space does not decorate. A `Stack` in a `Stack` is told its
+  smaller gap: by default the two are equal, and the group is lost.
 - **Boxes come last.** Try alignment and space, then a rule, then a ground (§5), and only then a frame.
   A box is for something that is picked up, opened or compared as a unit.
+- **One frame deep.** Nothing framed goes inside a frame: not a `Card`, a boxed `StatCard`, a `MetadataGrid`,
+  an `EmptyState` or a `grid` table. Draw the inner one `appearance="quiet"` where it has that, or group with
+  space. If the inner frames are the point, drop the outer one. The one strong figure on a page keeps its
+  box anywhere (§6).
 - **Loudness follows importance.** Where you are is louder than how to get back. What needs a person is
   louder than a total.
 - **One accent to a region.** It marks the region once, and a chart or a bar inside wears the same accent
@@ -517,6 +561,8 @@ screen starts in the work: no hero, no welcome, and no sentence describing itsel
 - **One reading line.** A short list is one column. Use two only when both fill, or hold different things.
 - **Tie far things together.** A value at the far end of a wide row needs a rule under the row, or to move
   closer.
+- **Columns fit what they are in, not the window.** Allow about 18rem to each and ask the container:
+  `@container` on the parent, `@xl:grid-cols-2` on the grid. A window's breakpoint says nothing about a pane.
 - **Evidence gets the width.** Tables and diffs span their container, with tabular figures.
 - **A row of figures is one strip**, not a row of boxes, and never a hero.
 - **Nothing to show is a result.** An empty list says what was looked for and that none was found.
@@ -530,16 +576,27 @@ keeps the `delta` roles. `DeltaValue` is the one implementation.
 
 ### A page declares its chrome
 
-A permanent sidebar and top bar are two bands of navigation round the work, all day. `IndexShell` is
-for an application that wants its content first; `AppShell` stays for one whose navigation should
-always be visible.
+A permanent sidebar and top bar are two bands of navigation round the work, all day. `AppShell` has
+neither: the content comes first, and the menu is one press away.
 
-- **`IndexShell` has no setting for its chrome.** Each `ShellPage` decides, by whether it has something to
+- **`AppShell` has no setting for its chrome.** Each `ShellPage` decides, by whether it has something to
   keep on screen. With no `context` the page has only a floating icon, and the title scrolls away with
   it. With `context` it has a bar holding the title, that context and the page's actions. Below desktop
   width there is always a bar. So a bar with nothing in it cannot be asked for.
 - **A page gives `context` for what it is, not the state it is in.** A bar that appears when the first row
   is ticked moves every row under the pointer.
+- **The pages gone between all day can wait under the bottom edge.** `dock` names three to five of them. With a mouse on
+  a wide screen they rise when the pointer or Tab reaches the handle, and take the corner's place. The handle keeps
+  the count of what needs acting on. By touch there is the corner.
+- **The index is a list, or tiles.** `menu="launcher"` is a flat tile for each page, for some twenty at most. A
+  bigger application, or one whose pages look alike as pictures, keeps the list.
+- **A tile is as big as what it has to say.** An entry's `live` gives it a figure, which makes it large, or a few words,
+  which make it wide. There is no setting for the size, so a big tile is never an empty one.
+- **One tile is coloured, and it means one thing.** By default it is the most pressing thing there is, so with nothing to
+  act on the launcher has no colour. `highlight="current"` gives it to the page you are on instead. The dock does the
+  same. Icons keep the ink: a colour on them would say nothing.
+- **The shell is quieter than the page.** Its lines are hairlines, its entries are body text, and colour is in a word or
+  a line. Only what needs acting on is filled, or one tile. `data-weight="strong"` on it draws the lines heavier.
 - **The control never moves**, and the index opens one way: the page slides aside and stays in view.
 - **Colour is place.** Each group of destinations has one accent. The corner wears it, and it underlines the
   group's name, as wide as the word, with a hairline carrying on across the column. Intents are kept for
@@ -549,6 +606,8 @@ always be visible.
   in an entry make a section, `groups` in a section list its parts with the pages of one beside them, and a
   `preview` gives the list a panel that shows what an entry looks like. An index does not rearrange itself
   because a page was added.
+- **By touch the pictures are on the entries.** On a phone or a touch screen there is no pointer to rest on a name and
+  no room for a panel, so a list with previews is tiles, two or more to a row, each with its picture over its name.
 - **A section is stepped into**, as deep as it goes, and never folded out in place: that moves the list under
   the reader. The index opens in the section you are in.
 - **A list that goes on says so.** Where the index is longer than the window, a line at its end names the groups

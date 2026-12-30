@@ -72,7 +72,7 @@ export const StatCard = forwardRef<HTMLDivElement, StatCardProps>(function StatC
       )}
     >
       <div data-slot="statcard-header" className="flex justify-between items-start mb-2">
-        <span data-slot="statcard-label" data-shape="label" className={cn('type-label text-balance text-content-muted', shapeClass('label'))}>
+        <span data-slot="statcard-label" data-shape="label" className={cn('min-w-0 wrap-break-word type-label text-balance text-content-muted', shapeClass('label'))}>
           {title}
         </span>
         {Icon && <Icon className={cn('h-6 w-6', accentTextClass(accent))} />}
@@ -81,7 +81,7 @@ export const StatCard = forwardRef<HTMLDivElement, StatCardProps>(function StatC
           card (`Synced 10m ago` in a third of a tablet) wraps between words, balanced, rather than
           overflowing it. */}
       <div data-slot="statcard-value-row" className="flex flex-wrap items-baseline gap-x-3 gap-y-1 my-1 type-stat">
-        <span data-slot="statcard-value" data-shape="figure" className={cn('@[14rem]:text-[1.2em] text-balance text-content-primary', shapeClass('figure'))}>
+        <span data-slot="statcard-value" data-shape="figure" className={cn('min-w-0 max-w-full wrap-break-word @[14rem]:text-[1.2em] text-balance text-content-primary', shapeClass('figure'))}>
           {value}
         </span>
         {change && (

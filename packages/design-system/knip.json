@@ -2,19 +2,23 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
     "src/stories/**/*.stories.tsx",
+    "src/**/*.preview.ts",
     "src/stories/manifesto/index.ts",
     "src/stories/tour/index.ts",
     ".storybook/{main,preview}.ts",
     "scripts/*.mjs",
     "tests/*.ts",
     "tests/exploration/*.ts",
+    "tests/composition/harness/main.tsx",
+    "type-tests/*.test-d.tsx",
     "*.config.{ts,mts,mjs}",
     "stryker-setup.ts"
   ],
   "project": [
     "src/**/*.{ts,tsx}",
     "scripts/**/*.mjs",
-    "tests/**/*.ts",
+    "tests/**/*.{ts,tsx}",
+    "type-tests/*.test-d.tsx",
     ".storybook/**/*.ts"
   ],
   "ignoreDependencies": [

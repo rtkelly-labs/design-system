@@ -1,14 +1,13 @@
 'use client';
 
-import { ActivityIcon, BellIcon, DashboardIcon, FileIcon, GitBranchIcon, NetworkIcon } from '../../icons';
-import { forwardRef, useMemo, useState, type HTMLAttributes } from 'react';
+import { BellIcon, DashboardIcon, FileIcon, GitBranchIcon, NetworkIcon } from '../../icons';
+import { forwardRef, useMemo, useRef, useState, useSyncExternalStore, type HTMLAttributes } from 'react';
 import { AlertList } from '../AlertList';
-import { AppMain, AppShell, AppSidebar, AppSidebarNav, AppTopbar, type AppNavItem } from '../AppShell';
-import { Badge } from '../Badge';
 import { FilterBar } from '../FilterBar';
 import { FreshnessIndicator } from '../FreshnessIndicator';
 import { IdChip } from '../IdChip';
 import { IncidentTimeline } from '../IncidentTimeline';
+import { AppShell, ShellPage, type AppShellPage } from '../AppShell';
 import { LatencyHeatmap } from '../LatencyHeatmap';
 import { LatencyHistogram } from '../LatencyHistogram';
 import { LogViewer } from '../LogViewer';
@@ -36,16 +35,23 @@ import {
 
 type View = 'overview' | 'logs' | 'traces' | 'services' | 'alerts';
 
-const NAV: AppNavItem[] = [
-  { id: 'overview', label: 'Overview', icon: DashboardIcon },
-  { id: 'logs', label: 'Logs', icon: FileIcon },
-  { id: 'traces', label: 'Traces', icon: GitBranchIcon },
-  { id: 'services', label: 'Service map', icon: NetworkIcon },
-  { id: 'alerts', label: 'Alerts', icon: BellIcon, badge: <Badge accent="danger">1</Badge> },
+const PAGES: AppShellPage[] = [
+  { id: 'alerts', label: 'Alerts', href: '#alerts', icon: BellIcon, note: 1, noteIntent: 'warning', live: { figure: '1 firing', text: OBSERVABILITY_ALERTS.find((alert) => alert.state === 'firing')?.name } },
+  { id: 'traces', label: 'Traces', href: '#traces', icon: GitBranchIcon, live: { text: `${OBSERVABILITY_TRACES.filter((trace) => trace.failed).length} failed in the sample` } },
+  { id: 'overview', label: 'Overview', href: '#overview', icon: DashboardIcon },
+  { id: 'logs', label: 'Logs', href: '#logs', icon: FileIcon },
+  { id: 'services', label: 'Service map', href: '#services', icon: NetworkIcon },
 ];
+
+const onAddress = (onChange: () => void) => {
+  window.addEventListener('hashchange', onChange);
+  return () => window.removeEventListener('hashchange', onChange);
+};
 
 const DEPLOY_ANNOTATION = { time: OBSERVABILITY_INCIDENT.events.find((event) => event.kind === 'deploy')!.time, label: 'rollback payments v2.13.2', intent: 'info' as const };
 const SECTION = 'flex min-w-0 flex-col gap-3 border border-edge-default bg-surface-raised p-4';
+/** For a part that draws its own frame, so that a panel is never inside a panel. */
+const OPEN_SECTION = 'flex min-w-0 flex-col gap-3';
 const HEADING = 'type-group text-content-secondary';
 
 /** The trace a log line points at, or the slowest failing one. */
@@ -96,14 +102,14 @@ function Overview({ onOpenTrace, onOpenAlerts }: { onOpenTrace: (id: string) => 
         </section>
       </div>
       <div className="flex flex-col gap-4">
-        <section aria-label="Alerts summary" className={SECTION}>
+        <section aria-label="Alerts summary" className={OPEN_SECTION}>
           <div className="flex items-baseline justify-between gap-2">
             <h2 className={HEADING}>Alerts</h2>
             <button type="button" onClick={onOpenAlerts} className="cursor-pointer font-sans text-xs text-accent-primary underline underline-offset-2">All alerts →</button>
           </div>
           <AlertList alerts={OBSERVABILITY_ALERTS} now={OBSERVABILITY_NOW} heading="Active and recent" />
         </section>
-        <section aria-label="Warnings and errors" className={SECTION}>
+        <section aria-label="Warnings and errors" className={OPEN_SECTION}>
           <h2 className={HEADING}>Warnings and errors</h2>
           <LogViewer entries={errorLogs} height={300} onTraceSelect={onOpenTrace} label="Warning and error log lines" />
         </section>
@@ -120,7 +126,7 @@ function Logs({ onOpenTrace }: { onOpenTrace: (id: string) => void }) {
   );
   const query = filters.find((filter) => filter.key === '*')?.value;
   return (
-    <section aria-label="Logs" className={SECTION}>
+    <section aria-label="Logs" className={OPEN_SECTION}>
       <FilterBar
         label="Filter logs"
         filters={filters}
@@ -183,58 +189,58 @@ export interface ObservabilityConsoleProps extends Omit<HTMLAttributes<HTMLDivEl
  * test for the observability surface (#407), served at `/site/examples/observability/`.
  */
 export const ObservabilityConsole = forwardRef<HTMLDivElement, ObservabilityConsoleProps>(function ObservabilityConsole({ defaultView = 'overview', ...props }, ref) {
-  const [view, setView] = useState<View>(defaultView);
+  // A view opened in another tab is in the address. The server has none, so it renders `defaultView`.
+  const address = useSyncExternalStore(onAddress, () => window.location.hash, () => '');
+  const [chosen, setChosen] = useState<View>();
+  const view = chosen ?? (PAGES.find((one) => one.href === address)?.id as View | undefined) ?? defaultView;
+  const page = useRef<HTMLElement>(null);
+  const show = (next: View) => {
+    setChosen(next);
+    if (page.current) page.current.scrollTop = 0;
+  };
   const [traceId, setTraceId] = useState<string | null>(null);
-  const openTrace = (id: string) => { setTraceId(id); setView('traces'); };
-  const current = NAV.find((item) => item.id === view)!;
+  const openTrace = (id: string) => { setTraceId(id); show('traces'); };
+  const current = PAGES.find((item) => item.id === view)!;
 
   return (
     <TimeRangeProvider now={OBSERVABILITY_NOW} defaultPresetId="1h">
       <AppShell
         ref={ref}
         data-slot="observability-console"
+        data-type-set="dense"
         {...props}
-        sidebar={
-          <AppSidebar
-            label="Observability"
-            header={
-              <div className="flex flex-col gap-1">
-                <span className="flex items-center gap-2 font-display text-lg font-black text-accent-primary"><ActivityIcon size="md" /> Observe</span>
-                <span className="font-sans text-xs text-content-muted">checkout · eu-west-1 · prod</span>
-              </div>
-            }
-          >
-            <AppSidebarNav label="Observability" items={NAV} activeId={view} onNavigate={(id) => setView(id as View)} />
-          </AppSidebar>
-        }
-        topbar={
-          <AppTopbar label="Time range" actions={<FreshnessIndicator updatedAt={OBSERVABILITY_NOW - 8_000} now={OBSERVABILITY_NOW} live />}>
-            <TimeRangePicker />
-          </AppTopbar>
-        }
+        label="Observability"
+        groups={[{ label: 'Checkout', items: PAGES }]}
+        activeId={view}
+        onNavigate={(id) => show(id as View)}
+        menu="launcher"
+        dock={['overview', 'logs', 'traces', 'alerts']}
+        facts={[{ label: 'Service', value: 'checkout' }, { label: 'Region', value: 'eu-west-1' }, { label: 'Environment', value: 'prod' }]}
       >
-        <AppMain label={String(current.label)}>
-          <div className="flex flex-col gap-4 p-4 lg:p-6">
-            <h1 className="font-display text-2xl font-black uppercase">{String(current.label)}</h1>
-            {view === 'overview' ? <Overview onOpenTrace={openTrace} onOpenAlerts={() => setView('alerts')} /> : null}
+        {/* The range stays on screen: it is what every chart on the page is read against. */}
+        <ShellPage
+          ref={page}
+          title={current.label}
+          context={<><TimeRangePicker /><FreshnessIndicator updatedAt={OBSERVABILITY_NOW - 8_000} now={OBSERVABILITY_NOW} live /></>}
+        >
+            {view === 'overview' ? <Overview onOpenTrace={openTrace} onOpenAlerts={() => show('alerts')} /> : null}
             {view === 'logs' ? <Logs onOpenTrace={openTrace} /> : null}
             {view === 'traces' ? <Traces traceId={traceId} onOpenTrace={openTrace} /> : null}
             {view === 'services' ? (
-              <section aria-label="Service map" className={SECTION}>
+              <section aria-label="Service map" className={OPEN_SECTION}>
                 <h2 className={HEADING}>Dependencies · {OBSERVABILITY_TRACES.length} sampled checkout traces</h2>
                 <ServiceMap title="Checkout service map" spans={OBSERVABILITY_SPANS} defaultSelectedId="payments" />
               </section>
             ) : null}
             {view === 'alerts' ? (
               <div className="grid gap-4 xl:grid-cols-2">
-                <section aria-label="Alerts" className={SECTION}><AlertList alerts={OBSERVABILITY_ALERTS} now={OBSERVABILITY_NOW} defaultSelectedId="a1" /></section>
-                <section aria-label="Incident" className={SECTION}>
+                <section aria-label="Alerts" className={OPEN_SECTION}><AlertList alerts={OBSERVABILITY_ALERTS} now={OBSERVABILITY_NOW} defaultSelectedId="a1" /></section>
+                <section aria-label="Incident" className={OPEN_SECTION}>
                   <IncidentTimeline title={OBSERVABILITY_INCIDENT.title} severity={OBSERVABILITY_INCIDENT.severity} events={OBSERVABILITY_INCIDENT.events} now={OBSERVABILITY_NOW} />
                 </section>
               </div>
             ) : null}
-          </div>
-        </AppMain>
+        </ShellPage>
       </AppShell>
     </TimeRangeProvider>
   );

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AnchorHeading } from '@rtkelly-labs/design-system';
 import { Article } from '@/components/docs/Article';
+import { Thumbnail } from '@/components/docs/Thumbnail';
 import { catalogue as article } from '@/content/articles';
 import { COMPONENT_PAGES, componentHref } from '@/content/registry';
 import { catalogueSections } from '@/content/catalogue';
@@ -13,17 +14,20 @@ export const metadata: Metadata = { title: article.title, description: article.l
 function Tile({ entry }: { entry: CatalogueEntry }) {
   const page = COMPONENT_PAGES.find((p) => p.name === entry.name);
   const body = (
-    <>
-      <span className="flex items-baseline justify-between gap-3">
-        <span className="font-display text-base font-extrabold text-content-primary">{entry.name}</span>
-        <span className={'shrink-0 type-label ' + (page ? 'text-accent-primary' : 'text-content-muted')}>
-          {page ? 'Page' : 'Storybook ↗'}
+    <span className="flex gap-4">
+      <Thumbnail name={entry.name} className="shrink-0 border border-edge-subtle" />
+      <span className="flex min-w-0 flex-1 flex-col gap-2">
+        <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <span className="font-display text-base font-extrabold text-content-primary">{entry.name}</span>
+          <span className={'shrink-0 type-label ' + (page ? 'text-accent-primary' : 'text-content-muted')}>
+            {page ? 'Page' : 'Storybook ↗'}
+          </span>
         </span>
+        {entry.summary ? (
+          <span className="font-sans text-sm leading-snug text-content-secondary">{entry.summary}</span>
+        ) : null}
       </span>
-      {entry.description ? (
-        <span className="line-clamp-2 font-sans text-sm leading-snug text-content-secondary">{entry.description}</span>
-      ) : null}
-    </>
+    </span>
   );
   const cls =
     'flex h-full flex-col gap-2 border border-edge-default bg-surface-raised p-4 no-underline transition-[box-shadow,translate] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-hard-md';

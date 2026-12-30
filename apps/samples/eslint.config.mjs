@@ -2,6 +2,7 @@ import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import noEffect from 'eslint-plugin-react-you-might-not-need-an-effect';
+import { composition } from '../../packages/design-system/scripts/eslint-composition-rule.mjs';
 import { stableSubscribe } from '../../packages/design-system/scripts/eslint-subscribe-rule.mjs';
 
 /**
@@ -10,15 +11,15 @@ import { stableSubscribe } from '../../packages/design-system/scripts/eslint-sub
  * warnings. Colour rules are `check:tokens`, the package's own scanner.
  */
 export default tseslint.config(
-  { ignores: ['.next/**', 'out/**', 'compendium/**', 'temp/**', 'next-env.d.ts'] },
+  { ignores: ['.next/**', 'out/**', 'compendium/**', 'storybook-static/**', 'temp/**', 'next-env.d.ts'] },
   {
-    files: ['src/**/*.{ts,tsx}', 'harness/**/*.{ts,js}', 'scripts/**/*.mjs', 'mdx/**/*.mjs'],
+    files: ['src/**/*.{ts,tsx}', '.storybook/*.{ts,tsx}', 'harness/**/*.{ts,js}', 'scripts/**/*.mjs', 'mdx/**/*.mjs'],
     extends: [tseslint.configs.recommended],
     plugins: {
       'react-hooks': reactHooks,
       'jsx-a11y': jsxA11y,
       'react-you-might-not-need-an-effect': noEffect,
-      'design-system': { rules: { 'stable-subscribe': stableSubscribe } },
+      'design-system': { rules: { 'stable-subscribe': stableSubscribe, composition } },
     },
     languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
     rules: {
@@ -26,6 +27,7 @@ export default tseslint.config(
       ...jsxA11y.flatConfigs.recommended.rules,
       ...noEffect.configs.recommended.rules,
       'design-system/stable-subscribe': 'error',
+      'design-system/composition': 'error',
     },
   },
 );

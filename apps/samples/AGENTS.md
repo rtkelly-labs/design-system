@@ -12,6 +12,7 @@ pnpm dev
 pnpm judge experiments/<id>.json   # a blind session
 pnpm report experiments/<id>.json  # what it found
 pnpm build && pnpm sandbox:sweep   # look for combinations of components that do not fit
+pnpm storybook                     # the samples as stories; the package's Storybook shows them too
 pnpm compendium                    # print every sample; `node harness/cli.ts` lists its options
 ```
 
@@ -23,7 +24,8 @@ pnpm compendium                    # print every sample; `node harness/cli.ts` l
    dependencies change.
 3. **Samples are deterministic.** Fake data comes from `src/data/fixtures.ts`. No `Math.random`, `Date.now` or
    `toLocaleString` in a render: in a blind trial, a difference that is not the design spoils the answer.
-4. **A sample is registered twice**: its facts in `src/samples/registry.ts`, its renderer in `src/samples/index.tsx`.
+4. **A sample is registered three times**: its facts in `src/samples/registry.ts`, its renderer in `src/samples/index.tsx`
+   and its story in `src/stories/`. `pnpm check:stories` says what is missing.
    Its `group` is what someone goes there to do. Past about six in a group, make a section rather than a longer list.
 5. **Colour by role, with no exceptions** but the colours an open proposal is comparing, in
    `src/proposals/candidates.ts`.
@@ -41,6 +43,10 @@ pnpm compendium                    # print every sample; `node harness/cli.ts` l
 **A window of the desktop is an iframe, and the two talk by messages alone**, so an app can be a page of any site.
 `src/samples/bridge.ts` is the whole of it. It imports nothing, so it can be copied, and each side drops a message from
 any other page or origin.
+
+**A front page's title is set by `src/apps/front/Title.tsx`**, as large as its box allows. Try a layout with one short word,
+one long word, three words and an accent. The drawing of `peaks` is chosen by the marks in `src/apps/peaks/appeal.ts`.
+Change a mark only after looking at pictures from many seeds: a high mark on a poor picture is a fault in the mark.
 
 **A proposal lives only while its comparison is open.** Once decided, delete it and every alternative, and put the
 question, the choices, the answer and the evidence in the commit message.

@@ -1,9 +1,9 @@
+import { useEffect, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Combobox } from '../components/Combobox';
-import type { ComboboxProps } from '../components/Combobox';
-import type { SelectOption } from '../components/Select';
+import { Combobox, MultiCombobox } from '../components/Combobox';
+import type { ComboboxOption, ComboboxProps } from '../components/Combobox';
 
-const REPOSITORIES: SelectOption[] = [
+const REPOSITORIES: ComboboxOption[] = [
   'api-gateway', 'auth-service', 'billing', 'checkout', 'data-export', 'design-system', 'email-worker', 'feature-flags',
   'image-proxy', 'ingest', 'ledger', 'notifications', 'orders', 'payments', 'reporting', 'search', 'webhooks',
 ].map((name) => ({ label: name, value: name }));
@@ -38,6 +38,49 @@ export const Chosen: Story = {
   args: { defaultValue: 'design-system' },
 };
 
+const REGIONS: ComboboxOption[] = [
+  ['Europe', 'Dublin', 'Frankfurt', 'London', 'Paris', 'Stockholm'],
+  ['Americas', 'Montreal', 'Oregon', 'São Paulo', 'Virginia'],
+  ['Asia Pacific', 'Mumbai', 'Seoul', 'Singapore', 'Sydney', 'Tokyo'],
+].flatMap(([group, ...names]) => names.map((name) => ({ label: name, value: name, group })));
+
+/** An option's `group` is the heading it is listed under. Typing narrows inside the groups, and one with nothing left goes. */
+export const Grouped: Story = {
+  args: { label: 'Region', name: 'region', options: REGIONS, placeholder: 'Search regions' },
+};
+
+/** `MultiCombobox` takes any number. What is chosen is under the field, each with a button to take it away. */
+export const Several: Story = {
+  render: () => (
+    <div className="max-w-sm">
+      <MultiCombobox label="Regions" name="region" options={REGIONS} defaultValue={['Dublin', 'Virginia', 'São Paulo']} placeholder="Add a region" helperText="Where it rolls out first" />
+    </div>
+  ),
+};
+
+/**
+ * `onSearch` says what was typed, and the caller gives the `options` that
+ * match and says when it is `loading`. The server here is a timer.
+ */
+export const FetchedAsYouType: Story = {
+  render: function Fetched() {
+    const [text, setText] = useState('');
+    const [found, setFound] = useState({ text: '', options: REPOSITORIES.slice(0, 5) });
+    useEffect(() => {
+      const wait = setTimeout(() => {
+        const matches = REPOSITORIES.filter((option) => option.label.includes(text.toLowerCase()));
+        setFound({ text, options: matches.slice(0, 5) });
+      }, 600);
+      return () => clearTimeout(wait);
+    }, [text]);
+    return (
+      <div className="max-w-sm">
+        <Combobox label="Repository" options={found.options} onSearch={setText} loading={found.text !== text} loadingText="Looking…" placeholder="Search every repository" />
+      </div>
+    );
+  },
+};
+
 /** `error` is the message and the danger edge, as on `Input`. */
 export const WithError: Story = {
   args: { error: 'Choose a repository to check', required: true },
@@ -53,6 +96,8 @@ export const AllStates: Story = {
       <Combobox label="Disabled" options={REPOSITORIES} defaultValue="orders" disabled />
       <Combobox label="Small" options={REPOSITORIES} defaultValue="ingest" size="sm" />
       <Combobox label="Accent" options={REPOSITORIES} defaultValue="ledger" accent="tertiary" />
+      <MultiCombobox label="Several" options={REPOSITORIES} defaultValue={['billing', 'checkout']} />
+      <MultiCombobox label="Several, disabled" options={REPOSITORIES} defaultValue={['orders']} disabled />
     </div>
   ),
 };

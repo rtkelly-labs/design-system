@@ -117,7 +117,7 @@ function WrongOnPurpose({ children }: { children: ReactNode }) {
   return (
     <section aria-label="Wrong on purpose" className="mt-4 flex flex-col gap-5 border-l-4 border-dashed border-intent-danger pl-4">
       <div className="flex flex-col gap-1">
-        <h4 className="m-0 type-heading text-intent-danger">Wrong on purpose</h4>
+        <h4 className="m-0 type-heading-3 text-intent-danger">Wrong on purpose</h4>
         <p className="m-0 type-note text-content-secondary">Do not copy these. They show that the alignment check catches a row that is out of line.</p>
       </div>
       {children}
@@ -263,7 +263,7 @@ export const PaginationRow: Story = {
     <section data-theme="slate" aria-label="slate" className="bg-surface-base p-4 text-content-primary">
       <Row name="md · pagination beside a page size">
         <div className="min-w-0 flex-1">
-          <Pagination totalPages={12} currentPage={4} className="p-0" />
+          <Pagination totalPages={12} currentPage={4} />
         </div>
         <Slot>
           <Select aria-label="Page size" options={[{ value: '25', label: '25 / page' }]} defaultValue="25" />

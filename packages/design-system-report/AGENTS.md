@@ -35,6 +35,8 @@ How to use it is in the [README](./README.md). How a page should look is in [`DE
 
 - **Plates are made from the stories.** A hand-written one exists only where no story does.
 - **A new export fails the test until it is classified**, and a component needs a plate or a stated reason.
+- **`pdfjs-dist` is pinned exactly.** The print tests read which font drew each character, and 6.5 gives the fonts names of its
+  own. They skip without Chromium, so a local pass can mean they did not run.
 - **Each plate declares its height**, and the print test checks it. After a change, set `height` to the measured
   millimetres, rounded up, plus one.
 - **The HTML is what gets compared, not the PDF.** `pnpm compendium:diff <before> [<after>]` lists what looks different

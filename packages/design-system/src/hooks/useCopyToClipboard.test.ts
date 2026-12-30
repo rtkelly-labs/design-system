@@ -145,6 +145,32 @@ describe('useCopyToClipboard', () => {
     expect(document.querySelectorAll('textarea')).toHaveLength(0);
   });
 
+  it.each([
+    ['works', () => true],
+    ['fails', () => { throw new Error('boom'); }],
+  ])('selects the text, and gives focus back, when the fallback %s', async (_, answer) => {
+    stubClipboard(null);
+    let selected: string | undefined;
+    Object.defineProperty(document, 'execCommand', {
+      value: () => {
+        const field = document.activeElement as HTMLTextAreaElement;
+        selected = field.value?.slice(field.selectionStart, field.selectionEnd);
+        return answer();
+      },
+      configurable: true,
+    });
+    const button = document.body.appendChild(document.createElement('button'));
+    button.focus();
+
+    const { result } = renderHook(() => useCopyToClipboard());
+    await act(async () => { await result.current.copy('the text'); });
+
+    expect(selected).toBe('the text');
+    expect(document.activeElement).toBe(button);
+    expect(document.querySelector('textarea')).toBeNull();
+    button.remove();
+  });
+
   it('reports failure when both paths fail', async () => {
     stubClipboard(null);
     Object.defineProperty(document, 'execCommand', {

@@ -12,20 +12,20 @@ const traceViewer = recipe({
   slots: {
     root: 'flex min-w-0 flex-col gap-4 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base p-4 type-data text-content-primary',
     header: 'flex flex-wrap items-baseline justify-between gap-3 border-b border-edge-subtle pb-3',
-    title: 'type-heading',
+    title: 'type-heading-3',
     stats: 'flex flex-wrap gap-x-5 gap-y-1',
     stat: 'flex items-baseline gap-1.5',
     statLabel: 'type-note text-content-muted',
     statValue: '',
     bodyFrame: '@container min-w-0',
     body: 'grid min-w-0 gap-4 lg:@[50rem]:grid-cols-[minmax(0,1fr)_18rem]',
-    details: 'flex min-w-0 flex-col gap-3 border border-edge-default bg-surface-raised p-3',
+    details: 'flex min-w-0 flex-col gap-3 border-t border-edge-subtle pt-4 lg:@[50rem]:border-t-0 lg:@[50rem]:border-l lg:@[50rem]:pt-0 lg:@[50rem]:pl-4',
     detailsTitle: 'break-words type-code type-strong',
     list: 'grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-0.5 type-note',
     term: 'text-content-muted',
     value: 'break-words type-code',
     hint: 'type-note text-content-muted',
-    transport: 'flex flex-wrap items-center gap-2 border border-edge-subtle bg-surface-sunken px-2 py-1.5',
+    transport: 'flex flex-wrap items-center gap-2 bg-surface-sunken px-2 py-1.5',
     speeds: 'flex border border-edge-default',
     speed: 'cursor-pointer border-l border-edge-default px-2 py-1 type-note tabular-nums text-content-secondary first:border-l-0 hover:bg-surface-raised hover:text-content-primary aria-pressed:bg-accent-primary aria-pressed:text-content-inverse',
     scrubber: 'min-w-32 flex-1 accent-accent-primary',
@@ -34,7 +34,7 @@ const traceViewer = recipe({
   variants: {
     // An agent run's figures are what a reader came for, so they are as
     // large as the title. Several sit in a row, so not at the size of one `type-stat`.
-    agentic: { true: { statValue: 'type-heading tabular-nums leading-none' } },
+    agentic: { true: { statValue: 'type-heading-3 tabular-nums leading-none' } },
   },
 });
 

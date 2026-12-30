@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, fn } from 'storybook/test';
 import { Tag } from '../components/Tag';
 
 const meta: Meta<typeof Tag> = {
@@ -18,6 +19,17 @@ export const Default: Story = {
 /** With `href` the tag renders as an anchor rather than a span. */
 export const AsLink: Story = {
   args: { text: 'design-systems', href: '#design-systems' },
+};
+
+/** With `onClick` and no `href` it is a button, which the keyboard can reach and press. */
+export const AsButton: Story = {
+  args: { text: 'design-systems', onClick: fn() },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: '#design-systems' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onClick).toHaveBeenCalledTimes(1);
+  },
 };
 
 export const CustomPrefix: Story = {

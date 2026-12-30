@@ -579,10 +579,10 @@ export default function KanbanBoard() {
               data-col={col.id}
               className={[
                 'w-[85vw] shrink-0 snap-start border-2 bg-surface-sunken sm:w-72 print:w-[48%] print:break-inside-avoid',
-                over ? 'border-accent-primary' : wipOver ? 'border-intent-danger' : 'border-edge-default',
+                over ? 'border-accent-primary' : wipOver ? 'border-intent-danger' : 'border-transparent',
               ].join(' ')}
             >
-              <div className="flex items-center justify-between gap-2 border-b-2 border-edge-default px-3 py-2">
+              <div className="flex items-center justify-between gap-2 border-b-2 border-edge-subtle px-3 py-2">
                 <h2 id={headId} className="m-0 font-display text-sm font-bold">
                   {col.title}
                 </h2>
@@ -644,7 +644,7 @@ export default function KanbanBoard() {
                   ),
                 )}
               </ul>
-              <div className="border-t-2 border-edge-default p-3 print:hidden">
+              <div className="border-t-2 border-edge-subtle p-3 print:hidden">
                 {adding === col.id ? (
                   <form
                     className="flex flex-col gap-2"

@@ -15,7 +15,7 @@ in this folder expect the package to be built already.
    serialised across the boundary.
 2. **Examples are files, not strings.** The page mounts the file and prints the same file as its code.
 3. **Nothing about the package is written by hand.** Props, the catalogue, the navigation and the principles are
-   generated from the package, its stories and `DESIGN.md` §1. When a table is wrong, fix the package.
+   generated from the package, its stories, its `.preview.ts` files and `DESIGN.md` §1. When a table is wrong, fix the package.
 4. **One registry**, `src/content/registry.ts`, builds the index, the pager, the contents and the search.
 5. **Fake data is seeded.** No `Math.random`, `Date.now` or `toLocaleString` in a render: each breaks hydration.
 6. **Never add `serve` to a `package.json` in the workspace.** Once it is in the lockfile, the `npx serve` that the

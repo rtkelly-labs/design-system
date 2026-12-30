@@ -8,6 +8,7 @@ What each kind of check is for, and the rules that keep its answer worth reading
 | Can a caller compose with any component? | `src/conformance/`, once for every export |
 | Does it hold in orders nobody thought of? | `*.model.test.tsx` |
 | Does it work for every reader? | `pnpm check:contrast` for colour, `pnpm test:a11y` for the rest |
+| Do parts go together in layouts nobody wrote? | `pnpm test:compose` |
 | Is anything lined up, framed or layered wrongly? | `pnpm test:visual`, `pnpm test:edges`, in the pinned image |
 | What does this change look like? | the evidence comment on the pull request, for a person to judge |
 
@@ -23,10 +24,32 @@ gate nothing ([ADR 0009](./adr/0009-no-golden-images.md)).
   every export already. A component's own file is for what only it does.
 - **Files share one environment.** `src/test-setup.ts` cleans up after every test. If one fails in the suite and passes
   alone, run `pnpm test:leaks`.
-- **A model never imports its answer from the module it tests**, or it agrees with any bug there.
+- **A model never imports its answer from the module it tests**, or it agrees with any bug there. And break the component
+  to test the model: one that passes the first time may be looking at nothing.
+- **Send the events a browser sends.** Base UI reads an `input` event with no `inputType` as autofill, and a `mousedown`
+  with no `pointerdown` as the keyboard's.
+- **The types a consumer gets are tested from the build**, with `pnpm test:types`, because the bundler rewrites them on the
+  way out. Keep it to promises a consumer leans on.
 
 Mutation testing (`pnpm test:mutation`) and random exploration (`pnpm test:explore`) are instruments, not gates. They
 run on a pull request that asks by label. Read what survived, not the score, and expect some of it not to matter.
+
+## Rules for putting parts together
+
+`pnpm test:compose` builds a layout one random edit at a time and measures it after each. A seed is a walk, so a run
+repeats exactly. It is an instrument, not a gate.
+
+**A composition rule is tried before it is written.** In `tests/composition/rules.ts` a rule is a sentence, a function that
+finds where a layout breaks it, and the smallest repair. Layouts that break it are measured, repaired in that one respect
+and measured again, on seeds the rule was not written from. One that ends the defect may be enforced, and one that stops
+mattering is retired. A decision record is not undone by a result here.
+
+**Take the first of these that can be done**: make it impossible to put the parts together wrongly; lint it, with the same
+function the trial ran; warn while developing; write it down. The rules people follow are in
+[`DESIGN.md`](../../../DESIGN.md) §6 and §10, and one joins them when the owner says so.
+
+**A known defect is pinned as its smallest layout, not as a seed**, because a seed becomes another walk when a part is
+added.
 
 ## Pictures that can be compared
 
@@ -49,3 +72,7 @@ does the other two.
 
 A component takes `now` as a prop and never reads the clock, so the rest follows from its inputs. Pixels are
 comparable on one operating system only.
+
+For video, a chart is drawn from the frame number: `barsBetween` and `seriesBetween` give the data at a moment from 0 to 1.
+Hold the axis with `valueDomain` or `yDomain`, or it grows with the data. A background takes `moment`; never capture one
+that is `animated`. Lay the frame out at half its size and render it at a scale of 2, not with CSS `zoom`.

@@ -25,7 +25,7 @@ export const MANIFEST = {
   },
   'tailwind-variants': {
     kind: 'runtime',
-    why: 'Builds the style recipes in src/lib/recipe.ts. Confined to that one file and deliberately absent from the published .d.ts, so it can be replaced without a breaking change.',
+    why: 'Builds the style recipes in src/lib/recipe.ts. Confined to that one file and deliberately absent from the published .d.ts, so it can be replaced without a breaking change. Held on 3: version 4 brings its own class merger, which doubles the size of a file every component loads.',
   },
   '@tanstack/react-hotkeys': {
     kind: 'runtime',
@@ -33,7 +33,7 @@ export const MANIFEST = {
   },
   '@tanstack/react-table': {
     kind: 'runtime',
-    why: 'Headless data table state engine for DataTable (sorting, filtering, pagination, selection). Not a counter-example to the one-primitive-library rule: it has no DOM, no focus model and no ARIA, which is why DataTable writes its own semantics — and why neither primitive library replaces it.',
+    why: 'Headless data table state engine for DataTable (sorting, filtering, pagination, selection). Not a counter-example to the one-primitive-library rule: it has no DOM, no focus model and no ARIA, which is why DataTable writes its own semantics — and why neither primitive library replaces it. Held on 8: 9 has a new API, and DataTable has to be rewritten for it.',
   },
   '@tanstack/react-virtual': {
     kind: 'runtime',
@@ -97,7 +97,7 @@ export const MANIFEST = {
     why: 'styles.css does `@import "tailwindcss"`, and theme.css is a v4 `@theme` contract, so a consumer must be building with Tailwind v4. Declared so that requirement is stated rather than assumed. Also dev, for Storybook.',
   },
 
-  '@playwright/test': { kind: 'dev', why: 'Visual regression suite and the screenshot walkthrough.' },
+  '@playwright/test': { kind: 'dev', why: 'Visual regression suite and the screenshot walkthrough. Moves alone, with the render image that every rendering job pins, because a new browser redraws everything.' },
   '@storybook/addon-docs': { kind: 'dev', why: 'MDX docs pages in Storybook.' },
   '@storybook/react-vite': { kind: 'dev', why: 'Storybook framework adapter for the Vite builder.' },
   '@tanstack/intent': {
@@ -134,7 +134,7 @@ export const MANIFEST = {
   },
   '@axe-core/playwright': {
     kind: 'dev',
-    why: 'Runs axe against a rendered story in `tests/a11y.spec.ts` \u2014 the runtime half of the accessibility surface, where `eslint-plugin-jsx-a11y` is the static half. Nine gates could measure colour to two decimal places and none could observe an accessibility regression until this landed.',
+    why: 'Runs axe against a rendered story in `tests/a11y.spec.ts` \u2014 the runtime half of the accessibility surface, where `eslint-plugin-jsx-a11y` is the static half. Nine gates could measure colour to two decimal places and none could observe an accessibility regression until this landed. Held on 4.13: 4.14 reports `label-content-name-mismatch` on the trace and log components, so fix those names in the change that moves it.',
   },
   '@types/node': {
     kind: 'dev',
@@ -165,6 +165,10 @@ export const MANIFEST = {
     kind: 'dev',
     why: 'Lets Stryker run each mutant through the existing Vitest suite, with per-test coverage, rather than a second test runner.',
   },
+  'github-slugger': {
+    kind: 'dev',
+    why: 'What `slugify` and `Slugger` promise to match, so their tests compare with it. Only `slug.test.ts` imports it: the package keeps its own copy of the rules.',
+  },
   'fast-check': {
     kind: 'dev',
     why: 'Property and model-based tests: generated command sequences driven through Testing Library against a small model, and the parse/format round trip of the filter grammar.',
@@ -181,5 +185,5 @@ export const MANIFEST = {
     kind: 'dev',
     why: 'Bundles consumer import sets through the package name, for `check:import-graph`. Pinned to the version `tsup` already resolves, so the measurement runs through the same bundler that produces `dist/` rather than a second one that would disagree with it.',
   },
-  jsdom: { kind: 'dev', why: 'DOM environment for the unit suite; the hooks under test read `document` and `navigator`.' },
+  jsdom: { kind: 'dev', why: 'DOM environment for the unit suite; the hooks under test read `document` and `navigator`. Held on 30: unit tests fail on 31.' },
 };

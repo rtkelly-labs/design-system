@@ -29,7 +29,7 @@
   },
   "blog-trackcard--default": {
     "heavyPanels": 0,
-    "maxDepth": 2
+    "maxDepth": 1
   },
   "components-actions-forms-button--default": {
     "heavyPanels": 0,
@@ -159,6 +159,14 @@
     "heavyPanels": 0,
     "maxDepth": 0
   },
+  "components-data-dependencycircle--files": {
+    "heavyPanels": 0,
+    "maxDepth": 0
+  },
+  "components-data-dependencycircle--selected": {
+    "heavyPanels": 0,
+    "maxDepth": 1
+  },
   "components-data-filterbar--default": {
     "heavyPanels": 0,
     "maxDepth": 1
@@ -283,14 +291,6 @@
     "heavyPanels": 1,
     "maxDepth": 0
   },
-  "components-layout-appshell--default": {
-    "heavyPanels": 0,
-    "maxDepth": 1
-  },
-  "components-layout-appshell--sidebar-open": {
-    "heavyPanels": 0,
-    "maxDepth": 1
-  },
   "components-layout-divider--between-sections": {
     "heavyPanels": 0,
     "maxDepth": 0
@@ -303,39 +303,39 @@
     "heavyPanels": 0,
     "maxDepth": 0
   },
-  "components-layout-indexshell--default": {
+  "components-layout-appshell--default": {
     "heavyPanels": 0,
     "maxDepth": 0
   },
-  "components-layout-indexshell--footer-in-the-corner": {
+  "components-layout-appshell--footer-in-the-corner": {
     "heavyPanels": 0,
     "maxDepth": 0
   },
-  "components-layout-indexshell--footer-with-options": {
+  "components-layout-appshell--footer-with-options": {
     "heavyPanels": 0,
     "maxDepth": 0
   },
-  "components-layout-indexshell--index-open": {
+  "components-layout-appshell--index-open": {
     "heavyPanels": 0,
     "maxDepth": 0
   },
-  "components-layout-indexshell--index-with-everything": {
+  "components-layout-appshell--index-with-everything": {
     "heavyPanels": 0,
     "maxDepth": 0
   },
-  "components-layout-indexshell--panes": {
+  "components-layout-appshell--panes": {
     "heavyPanels": 1,
     "maxDepth": 0
   },
-  "components-layout-indexshell--sections": {
+  "components-layout-appshell--sections": {
     "heavyPanels": 0,
     "maxDepth": 0
   },
-  "components-layout-indexshell--stepped-in": {
+  "components-layout-appshell--stepped-in": {
     "heavyPanels": 0,
     "maxDepth": 0
   },
-  "components-layout-indexshell--with-context": {
+  "components-layout-appshell--with-context": {
     "heavyPanels": 0,
     "maxDepth": 0
   },
@@ -525,7 +525,7 @@
   },
   "components-reports-reportdocument--quality-gate": {
     "heavyPanels": 0,
-    "maxDepth": 1
+    "maxDepth": 0
   },
   "components-reports-statusmark--all-vocabularies": {
     "heavyPanels": 0,
@@ -881,7 +881,7 @@
   },
   "saas-observabilityconsole--checkout-incident": {
     "heavyPanels": 0,
-    "maxDepth": 2
+    "maxDepth": 1
   },
   "saas-pullrequest--default": {
     "heavyPanels": 0,
