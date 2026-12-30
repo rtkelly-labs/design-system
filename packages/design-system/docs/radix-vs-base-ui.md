@@ -390,6 +390,6 @@ focus-management bug or a React incompatibility open for a quarter, with this
 system's accessibility floor underneath it.
 
 Churn is bounded by a rule this package already enforces on
-`tailwind-variants`: confine it to one wrapper per primitive, never re-export raw,
+`tailwind-merge`: confine it to one wrapper per primitive, never re-export raw,
 keep its types out of the published `.d.ts`. Stall is bounded by nothing the
 consumer controls. That asymmetry is the decision.

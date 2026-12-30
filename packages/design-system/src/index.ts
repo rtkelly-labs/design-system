@@ -31,9 +31,8 @@ export type { AnsiSlot, AnsiScheme, AnsiChrome } from './theme/ansi';
 // Semantic theming — prefer these over the raw palette in `tokens`.
 export * from './lib/theme';
 export * from './theme/recommended';
-// Only `cn` is public. `recipe`'s type comes from the library that implements
-// it, so exporting it would put that library back into the published .d.ts and
-// make replacing it a breaking change. Components import it directly.
+// Only `cn` is public. `recipe` is how the components are written, not something
+// a consumer calls. Components import it directly.
 export { cn } from './lib/recipe';
 export type { ClassInput } from './lib/recipe';
 export * from './lib/slug';
@@ -103,7 +102,7 @@ export type { A11yMenuProps, A11ySettingsProps } from './components/A11ySettings
 export * from './components/NoteBlock';
 export * from './components/TLDR';
 // Named rather than `export *`: `Input.tsx` also exports the field recipe
-// `Select` draws its trigger with, and a recipe's type is `tailwind-variants`'.
+// `Select` draws its trigger with, and a recipe's slots and variants are not API.
 export { Input, TextArea } from './components/Input';
 export type { InputProps, TextAreaProps, LineFieldProps } from './components/Input';
 // The props every field control shares. `InputProps`, `CheckboxProps` and the rest

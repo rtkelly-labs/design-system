@@ -111,7 +111,7 @@ export default tseslint.config(
       tailwindcss: {
         // Singular `src/style.css` is the plugin's default and does not exist here.
         cssConfigPath: 'src/styles.css',
-        // `recipe` is this repo's name for `tv`. Without it the plugin never looks
+        // `recipe` is this repo's own builder. Without it the plugin never looks
         // inside a recipe — which is where most class strings live.
         functions: ['classnames', 'clsx', 'cn', 'cva', 'tv', 'recipe', 'twMerge'],
       },

@@ -23,9 +23,9 @@ export const MANIFEST = {
     kind: 'runtime',
     why: 'Self-hosted JetBrains Mono, the mono face. Four static weights, the same four as Barlow, so a weight means one thing in both faces.',
   },
-  'tailwind-variants': {
+  'tailwind-merge': {
     kind: 'runtime',
-    why: 'Builds the style recipes in src/lib/recipe.ts. Confined to that one file and deliberately absent from the published .d.ts, so it can be replaced without a breaking change.',
+    why: 'Knows which Tailwind utilities conflict, so that a caller\u2019s class wins. Confined to src/lib/recipe.ts, which has its own slot and variant builder, and deliberately absent from the published .d.ts, so it can be replaced without a breaking change.',
   },
   '@tanstack/react-hotkeys': {
     kind: 'runtime',

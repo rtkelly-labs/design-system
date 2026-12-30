@@ -119,19 +119,18 @@ whichever the stylesheet emitted later won. Every `className` prop in this
 package was unreliable in exactly that way. `recipe` resolves the conflict
 before the string reaches the DOM.
 
-**Which library builds the recipes is an implementation detail of that one
-file.** `tailwind-variants` currently does, chosen because most components here
-style more than one element and the alternatives model one element per recipe.
-Nothing else in the package names it, and `recipe` is deliberately **not**
-exported from the entrypoint: its type comes from that library, so exporting it
-would put the library back into the published `.d.ts` and make swapping it a
-breaking change. `cn` is public, with a signature written out locally for the
-same reason.
+**How recipes are built is an implementation detail of that one file.** The slots
+and variants are a small builder of its own, and `tailwind-merge` decides which
+utilities conflict. Nothing else in the package names that library, and none of
+its types reach the published `.d.ts`, so it can be replaced without a breaking
+change: `cn` is public with a signature written out locally, and `recipe` is
+deliberately **not** exported from the entrypoint.
 
-Only the hard-shadow scale needs declaring to the class merger — `shadow-none`
-could not otherwise clear `shadow-hard-md`. Everything else works untouched: the
-merger classifies the semantic tokens correctly out of the box, including telling
-a colour from a size in the same `text-*` position.
+Three of our scales need declaring to the class merger: the hard shadows, the
+control sizes and the type roles. `shadow-none` could not otherwise clear
+`shadow-hard-md`. Everything else works untouched: the merger classifies the
+semantic tokens correctly out of the box, including telling a colour from a size
+in the same `text-*` position.
 
 `pnpm check:css` enforces it, and it is still a ratchet: it counts
 every declaration whose selector names a class this repo authors and fails when

@@ -11,6 +11,8 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**Every component is about 3 KB smaller, gzipped.** Nothing to do. `tailwind-merge` replaces `tailwind-variants` as a dependency. In `cn` and in a `className`, `truncate` and `sr-only` now replace the classes they override (`overflow-auto truncate` is `truncate`), and `cn` ignores a number, so `count && 'mt-2'` no longer adds a class named `0`.
+
 **Charts and backgrounds can be drawn at any moment**, for a video frame or a scroll position. Nothing to do. `barsBetween(from, to, moment)` and `seriesBetween` give a chart's data part of the way to its values. `BarChart` takes `valueDomain`, which holds its axis while the bars move, and `formatValue`. `GeneratedBackground` takes `moment`, from 0 to 1, for the still. `animated` still runs on a clock, so do not capture it.
 
 **`Pagination` is a strip on a rule, with no boxes.** The current page is a thicker piece of the rule, and the ends are arrows. Three things to check:

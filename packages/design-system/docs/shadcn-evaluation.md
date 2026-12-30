@@ -547,7 +547,7 @@ wrap your way out of an API change, and you cannot wrap your way out of an
 unfixed upstream bug.
 
 What bounds it is the rule this package already applies to
-`tailwind-variants`, and it is a condition of the decision rather than a
+`tailwind-merge`, and it is a condition of the decision rather than a
 suggestion:
 
 1. **One wrapper per primitive.** No component imports `@base-ui/react` twice,
