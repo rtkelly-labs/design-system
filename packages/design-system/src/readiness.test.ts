@@ -18,7 +18,7 @@ function table(heading: string): string[][] {
 }
 
 const matrix = table('## The matrix');
-const rows = [...matrix, ...table('### Review a change')].map(([capability, answer, status, usedBy, issue]) => ({ capability, answer, status, usedBy, issue }));
+const rows = [...matrix, ...table('### Review a change'), ...table('### Inspect code')].map(([capability, answer, status, usedBy, issue]) => ({ capability, answer, status, usedBy, issue }));
 const names = (wrong: typeof rows) => wrong.map((row) => row.capability);
 
 describe('capability-readiness.md', () => {
