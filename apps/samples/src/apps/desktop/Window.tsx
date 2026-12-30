@@ -9,6 +9,7 @@ import { WindowItems } from './WindowItems';
 import type { WindowItemsProps } from './WindowItems';
 import { MIN_HEIGHT, MIN_WIDTH, REACH, keepReachable, snapAt } from './windows';
 import type { DesktopWindow, Rect, Snap, WindowAction } from './windows';
+import { tileStyle } from './workspaces';
 
 const STEP = 24;
 
@@ -35,6 +36,10 @@ export interface WindowProps {
   Icon: IconType;
   /** In front of the others. */
   active: boolean;
+  /** Its place among the tiles, as parts of the desktop. Without one it is where its own `rect` is. */
+  tile?: Rect;
+  /** In another workspace: not seen, and not loaded again when it is. */
+  away: boolean;
   /** Set while every window is in view: what makes this one small and puts it in its place. */
   transform?: string;
   onAction: (action: WindowAction) => void;
@@ -55,7 +60,7 @@ export interface WindowProps {
  * window and raises it, where an iframe would keep the click, and Tab does not
  * go into a page that is covered. Below `md` a window is the whole desktop.
  */
-export function Window({ window: win, title, Icon, active, transform, onAction, onSnap, onMinimise, onClose, children }: WindowProps) {
+export function Window({ window: win, title, Icon, active, tile, away, transform, onAction, onSnap, onMinimise, onClose, children }: WindowProps) {
   const box = useRef<HTMLElement>(null);
   const start = useRef<Rect>(win.rect);
   const keysId = useId();
@@ -125,6 +130,7 @@ export function Window({ window: win, title, Icon, active, transform, onAction, 
     '--y': `min(${y}px, 100% - ${REACH.y}px)`,
     '--w': `${width}px`,
     '--h': `${height}px`,
+    ...(tile && tileStyle(tile)),
   } as CSSProperties;
   return (
     <>
@@ -161,7 +167,7 @@ export function Window({ window: win, title, Icon, active, transform, onAction, 
             win.snap === 'right' && 'inset-y-0 right-0 w-1/2',
             win.snap === 'full' && 'inset-0',
             'max-md:inset-0 max-md:size-auto max-md:border-0 max-md:shadow-none',
-            win.minimised && !transform && 'hidden',
+            (away || (win.minimised && !transform)) && 'hidden',
           )}
         >
           <div
