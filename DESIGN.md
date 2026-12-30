@@ -288,17 +288,21 @@ emphasis only while they are rare. When every card was framed and lifted, nothin
 **quiet is the default everywhere** (`DEFAULT_WEIGHT`): with no `data-weight` declared, nothing is
 strong, the primary button and the status marks included.
 
-Three things may be strong, each by explicit opt-in:
+Four things may be strong, each by explicit opt-in:
 
 | | Strong drawing | How it is asked for |
 |---|---|---|
 | the page's **one primary action** | keeps its frame and gains the offset shadow at rest | `<Button variant="primary" weight="strong">` |
 | a **warning or danger** mark | framed in `border.strong`, with the offset shadow | a strong molecule around it, or `data-weight="strong"` on a container |
 | the **one card that needs attention** | the 2px `border.strong` frame and the offset shadow | `<Card weight="strong">` |
+| the **one figure or procedure the page is about** | 2px lines in `border.strong`, the title in a bar, a solid reference, and each step in a box with a tick in what is done. No shadow | `weight="strong"` on `FigureFrame`, `DrawingSheet`, `IndexedSection` or `Steps` |
 
 - **Weight belongs to the molecule.** It declares `data-weight="strong"` and the atoms inside follow it
   through the `strong:` variant, because a badge does not know whether its card is the one that
-  matters. Each `Card` declares its own weight, so a strong region does not make every card in it strong.
+  matters. Each `Card` and `FigureFrame` declares its own weight, so a strong region does not make
+  every card or figure in it strong. The sections of a strong `DrawingSheet` are part of it, and are strong.
+- **A quiet figure never puts a box in a box.** It is a thin box with its title inside; inside
+  something already framed (`data-framed`), it is a line. A strong one keeps its box anywhere.
 - **There is no strong mode for an application.** If everything is louder, the one card that needs
   attention cannot stand out.
 - **Table headers are never strong**: no capitals, no accent, at any weight. There is one on every table.
@@ -306,6 +310,9 @@ Three things may be strong, each by explicit opt-in:
   `statusInk`) at every weight, so neither reads as the lesser. Success and info stay an ink.
 - **States keep their fill at every weight.** A selected tab or the current page tells the reader where
   they are, which is not emphasis.
+- **A change of state keeps the size.** A card that turns strong or takes an accent is as large as it was,
+  and its text stays where it was: the padding gives back what the frame takes. Status changes while someone
+  is reading, and nothing beside it should move.
 - **`Tag` and `Avatar` are always quiet.** There are many to a screen.
 - **Floating layers keep their shadow** (tooltip, menu, toast). That is elevation, not emphasis.
 
@@ -639,6 +646,8 @@ always be visible.
   because a page was added.
 - **A section is stepped into**, as deep as it goes, and never folded out in place: that moves the list under
   the reader. The index opens in the section you are in.
+- **A list that goes on says so.** Where the index is longer than the window, a line at its end names the groups
+  still below. A short list comes first: past about six entries, group them or make a section.
 - **The keys are the same in every form.** Up and down walk a list, right goes further in, left comes back out.
 - **The footer is for the application, the index for its pages.** Theme, density and who is signed in are
   not places. The shell shows them as a status bar with a mouse on a wide screen, and behind one

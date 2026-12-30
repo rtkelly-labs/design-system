@@ -16,7 +16,7 @@ import {
 } from 'react';
 import type { ElementType, HTMLAttributes, KeyboardEvent, MouseEvent, ReactElement, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, IndexIcon, SlidersIcon } from '../icons';
+import { ArrowLeftIcon, ArrowRightIcon, ChevronDownIcon, CloseIcon, IndexIcon, SlidersIcon } from '../icons';
 import { accentFillClass } from '../lib/accentClasses';
 import { cn, recipe } from '../lib/recipe';
 import { shapeClass } from '../lib/shape';
@@ -268,11 +268,12 @@ const shell = recipe({
     search:
       'h-full w-full border-0 bg-transparent px-2 font-display text-2xl font-bold text-content-primary '
       + 'placeholder:text-content-muted focus-visible:-outline-offset-2! focus-visible:outline-transparent!',
-    nav: 'grid min-h-0 flex-1 content-start gap-x-4 overflow-y-auto py-6 pr-6 pl-13',
+    // Both scrollers keep a focused entry clear of the line that says there is more.
+    nav: 'grid min-h-0 flex-1 scroll-pb-14 content-start gap-x-4 overflow-y-auto py-6 pr-6 pl-13',
     groups: 'grid min-w-0 grid-cols-1 content-start gap-x-4 gap-y-8 sm:grid-cols-2',
     // The landing page of a section, in the index's place.
     landing:
-      'flex min-h-0 flex-1 flex-col overflow-y-auto py-6 pr-6 pl-13 transition-transform '
+      'flex min-h-0 flex-1 scroll-pb-14 flex-col overflow-y-auto py-6 pr-6 pl-13 transition-transform '
       + 'duration-(--ds-duration-considered) ease-brutalist starting:translate-x-12 motion-reduce:transition-none',
     // The way back is quiet. Where you are is the loud part, over the group's colour.
     out:
@@ -338,6 +339,10 @@ const shell = recipe({
     description: 'basis-full font-sans text-sm font-normal',
     detail: 'shrink-0 font-sans text-sm font-medium tabular-nums',
     chip: 'px-2 py-0.5 font-bold',
+    // Laid over the last of what shows, so the list does not change length when it comes and goes.
+    more:
+      'absolute inset-x-0 bottom-0 flex min-h-11 cursor-pointer items-center gap-2 border-0 border-t border-edge-default '
+      + 'bg-surface-sunken pr-6 pl-16 text-left type-note text-content-secondary hover:text-content-primary',
     status: 'pr-12 pl-16 text-sm text-content-secondary not-empty:pb-6',
     sheet:
       'absolute inset-0 bg-surface-base transition-transform duration-(--ds-duration-considered) ease-brutalist '
@@ -761,6 +766,58 @@ function Preview({ item, at, onStep }: PreviewProps) {
   );
 }
 
+// The scrollers' padding. With no more than this out of view, nothing is.
+const SCROLL_PADDING = 24;
+
+/**
+ * Says the index goes on below what shows, and names the groups that are
+ * wholly out of view: a list cut between two groups looks like one that has
+ * ended. Pressing it moves on by most of a screen. The entries are all there
+ * for the keyboard and a screen reader, so this is no tab stop.
+ */
+function MoreBelow({ scroller }: { scroller: HTMLElement | null }) {
+  const styles = shell();
+  const strip = useRef<HTMLButtonElement>(null);
+  // `null` when everything is in view, and empty when what is below is the rest of what shows.
+  const [below, setBelow] = useState<string | null>(null);
+  // On every render, because what the shell lists changes with a search or a step.
+  useMeasure(() => {
+    if (!scroller) return;
+    const measure = () => {
+      if (scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight <= SCROLL_PADDING) return setBelow(null);
+      const end = scroller.getBoundingClientRect().bottom - (strip.current?.offsetHeight ?? 0);
+      const headings = [...scroller.querySelectorAll('[data-slot="index-shell-group"]')];
+      setBelow(headings.filter((one) => one.getBoundingClientRect().top >= end).map((one) => one.textContent).join(', '));
+    };
+    measure();
+    scroller.addEventListener('scroll', measure, { passive: true });
+    const watcher = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure);
+    for (const one of [scroller, ...scroller.children]) watcher?.observe(one);
+    return () => {
+      scroller.removeEventListener('scroll', measure);
+      watcher?.disconnect();
+    };
+  });
+  return (
+    <div className="relative">
+      {below !== null && (
+        <button
+          ref={strip}
+          type="button"
+          tabIndex={-1}
+          data-slot="index-shell-more"
+          aria-label={`More below${below && `: ${below}`}`}
+          className={styles.more()}
+          onClick={() => scroller?.scrollBy({ top: scroller.clientHeight * 0.8 })}
+        >
+          <ChevronDownIcon size="sm" />
+          <span className="truncate">{below || 'More'}</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
 /**
  * The application layout with no permanent chrome.
  *
@@ -880,6 +937,12 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
   const corner = useRef<HTMLButtonElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const nav = useRef<HTMLElement>(null);
+  // Whichever of the index and a landing page is showing: the element that scrolls.
+  const [scroller, setScroller] = useState<HTMLElement | null>(null);
+  const setNav = useCallback((element: HTMLElement | null) => {
+    nav.current = element;
+    setScroller(element);
+  }, []);
   const sheet = useRef<HTMLDivElement>(null);
 
   // Read at call time, so the listeners below keep one identity however the
@@ -1244,7 +1307,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         </div>
         {/* The keys are a convenience over links that all work without them. */}
         {landing ? (
-          <div data-slot="index-shell-landing" className={styles.landing()}>
+          <div ref={setScroller} data-slot="index-shell-landing" className={styles.landing()}>
             <button type="button" className={styles.out({ class: parts.length > 0 && entered && 'max-sm:hidden' })} onClick={stepOut}>
               <ArrowLeftIcon size="md" />
               {above ?? landing.group.label}
@@ -1340,7 +1403,13 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
           </div>
         ) : (
           // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
-          <nav ref={nav} data-slot="index-shell-nav" aria-label={label} className={styles.nav()} onKeyDown={onKeyDown}>
+          <nav
+            ref={setNav}
+            data-slot="index-shell-nav"
+            aria-label={label}
+            className={styles.nav()}
+            onKeyDown={onKeyDown}
+          >
             <div className={styles.groups()}>
               {shown.map((group) => (
                 <section
@@ -1380,6 +1449,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
             {preview}
           </nav>
         )}
+        <MoreBelow scroller={scroller} />
         <p role="status" className={styles.status()}>
           {searching && matches.length === 0 ? `Nothing matches “${text.trim()}”.` : ''}
         </p>

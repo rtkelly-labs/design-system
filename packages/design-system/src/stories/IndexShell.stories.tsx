@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { ChartIcon, DropletIcon, InboxIcon, LayersIcon, PrinterIcon, ReceiptIcon, StampIcon, TruckIcon } from '../icons';
 import { IndexShell, ShellPage, ShellPageTitle, ShellPanel } from '../components/IndexShell';
 import type { IndexShellGroup, IndexShellPage, IndexShellSection } from '../components/IndexShell';
@@ -116,6 +116,30 @@ export const Default: Story = {
       </ShellPage>
     </IndexShell>
   ),
+};
+
+/**
+ * An index longer than its window. A line at the end says there is more, and
+ * names the groups that are out of view: cut between two groups, a list looks
+ * finished. It goes when the end is reached, and pressing it moves on.
+ */
+export const MoreBelow: Story = {
+  args: { label: 'Works menu', groups: GROUPS, activeId: 'orders', defaultOpen: true, className: 'h-96' },
+  render: (args) => (
+    <IndexShell {...args}>
+      <ShellPage title="Orders">
+        <Orders />
+      </ShellPage>
+    </IndexShell>
+  ),
+  play: async ({ canvasElement }) => {
+    const more = await within(canvasElement).findByRole('button', { name: /^More below: Records/ });
+    const list = canvasElement.querySelector('[data-slot="index-shell-nav"]')!;
+    list.scrollTop = list.scrollHeight;
+    await waitFor(() => expect(more).not.toBeInTheDocument());
+    list.scrollTop = 0;
+    await within(canvasElement).findByRole('button', { name: /^More below/ });
+  },
 };
 
 /**
