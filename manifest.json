@@ -1,0 +1,18 @@
+{
+  "pr": "690",
+  "head": "98fe1890385bd26aff502fcf57cb5abf5ac737c9",
+  "base": "9e7dc8b5f972bd7cf835747058b0d1408fb64175",
+  "baseRef": "claude/file-drop",
+  "status": "rendered",
+  "total": 331,
+  "baseStatus": "rendered",
+  "changed": [
+    "icons-all"
+  ],
+  "added": [
+    "colorfield-nearest-role",
+    "colorfield-with-an-error"
+  ],
+  "unavailable": [],
+  "failures": []
+}
