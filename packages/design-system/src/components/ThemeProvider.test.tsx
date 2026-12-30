@@ -3,7 +3,8 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ThemeProvider, useTheme } from './ThemeProvider';
 import { getThemeInitScript, THEME_ATTRIBUTE, THEME_STORAGE_KEY } from './themeInitScript';
-import { SYSTEM_LEVEL, THEME_LEVELS } from '../theme/levels';
+import { DEFAULT_LEVEL, SYSTEM_LEVEL, THEME_LEVELS } from '../theme/levels';
+import type { ThemeLevel } from '../theme/levels';
 
 function Probe() {
   const { level, polarity, cycleLevel, setLevel, levels } = useTheme();
@@ -265,5 +266,56 @@ describe('ThemeProvider', () => {
         Reflect.deleteProperty(window, 'localStorage');
       }
     }
+  });
+
+  describe('given a level this version does not have', () => {
+    // What a page outside the type check does after a rename: `midnight` became `slate`.
+    const unknown = 'midnight' as ThemeLevel;
+
+    it('draws the page on the default level and says why', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      render(
+        <ThemeProvider defaultLevel={unknown} persist={false} followSystem={false}>
+          <Probe />
+        </ThemeProvider>,
+      );
+
+      expect(screen.getByTestId('level').textContent).toBe(DEFAULT_LEVEL);
+      expect(document.documentElement.getAttribute(THEME_ATTRIBUTE)).toBe(DEFAULT_LEVEL);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0]?.[0]).toContain('no theme level "midnight"');
+      warn.mockRestore();
+    });
+
+    it('falls back from setLevel too', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const Pick = () => {
+        const { setLevel } = useTheme();
+        return (
+          <button type="button" onClick={() => setLevel(unknown)}>
+            Pick
+          </button>
+        );
+      };
+      render(
+        <ThemeProvider defaultLevel="sketch" persist={false} followSystem={false}>
+          <Probe />
+          <Pick />
+        </ThemeProvider>,
+      );
+      screen.getByRole('button', { name: 'Pick' }).click();
+
+      await waitFor(() => expect(screen.getByTestId('level').textContent).toBe(DEFAULT_LEVEL));
+      warn.mockRestore();
+    });
+
+    it('never writes the unknown name into the init script', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const script = getThemeInitScript({ defaultLevel: unknown, followSystem: false });
+
+      expect(script).not.toContain('midnight');
+      expect(script).toContain(`v=${JSON.stringify(DEFAULT_LEVEL)}`);
+      warn.mockRestore();
+    });
   });
 });

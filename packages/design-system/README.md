@@ -207,6 +207,8 @@ the pieces yourself — but not both.
 `@tailwindcss/typography` if you import `prose.css`, which loads it as a
 `@plugin`. Both are optional peers: a Tailwind plugin resolves from *your*
 `node_modules` at your build time, so neither can be bundled.
+Leave Tailwind out and components are drawn as bare browser elements; in development,
+`ThemeProvider` logs an error that says so.
 
 ### 3. Semantic tokens
 
