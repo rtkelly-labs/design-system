@@ -1,4 +1,5 @@
 import { cn } from '@rtkelly-labs/design-system';
+import { chance } from '../front/chance';
 
 /** From one line to the next. The horizon is at 0, and so is the middle of the sun from side to side. */
 const PITCH = 11;
@@ -7,12 +8,6 @@ const BOTTOM = 42 * PITCH;
 const EDGE = 1600;
 
 const SUN = { y: -108, r: 262 };
-
-/** The same mess every time: a number from 0 to 1 for the `k`th thing on a line. */
-function chance(line: number, k: number) {
-  const value = Math.sin(line * 12.9898 + k * 78.233) * 43758.5453;
-  return value - Math.floor(value);
-}
 
 /** A line along `y` through these places, as thick at each as `thick` says, where 1 would touch the next line. */
 function stroke(y: number, places: number[], thick: (x: number) => number) {

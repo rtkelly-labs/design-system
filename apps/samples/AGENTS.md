@@ -120,7 +120,7 @@ CI is `.github/workflows/samples.yml` (these checks, then the compendium as evid
 
 Ten pages are led by one large picture: `docs-home`, `three-sides`, `spiral`, `ridgeline`, `peaks`, `eclipse`, `horizon`,
 `still-water`, `moonrise` and `lines`. `horizon` and `moonrise` use the ring in
-`src/apps/blog/Horizon.tsx`, and `moonrise` is `still-water` with it. What the pages share is in
+`src/apps/blog/Horizon.tsx`, and `moonrise` is `still-water` with it and rougher water. What the pages share is in
 `src/apps/front/`: the header, the three places and their accents, a hero with its words on the left, and the title.
 Each takes a `title`, and `?title=<text>` in the address stands in for it, to try one. `src/apps/front/Title.tsx` sets it
 as large as its box allows, in the statement face, from letter widths kept in `src/apps/front/statement.ts`. That face is

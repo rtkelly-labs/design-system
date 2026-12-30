@@ -217,7 +217,7 @@ export const SAMPLES: readonly SampleDef[] = [
     group: 'fronts',
     title: 'Front page on still water',
     short: 'Still water',
-    lede: 'The title and its reflection, cut into bars in the three accents. The words are the whole picture, so every title makes another one.',
+    lede: 'The title and its reflection, in bars of the three accents that ride a slow swell. The words are the whole picture, so every title makes another one.',
     source: 'local',
   },
   {
@@ -225,7 +225,7 @@ export const SAMPLES: readonly SampleDef[] = [
     group: 'fronts',
     title: 'Front page with a moonrise',
     short: 'Moonrise',
-    lede: 'Still water, with a ring of light coming up behind the title.',
+    lede: 'A ring of light coming up behind the title, whose reflection the water breaks to pieces.',
     source: 'local',
   },
   {
