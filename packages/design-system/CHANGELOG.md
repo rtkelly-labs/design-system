@@ -210,6 +210,8 @@ in [`docs/adr/`](./docs/adr/).
 
 **A button in a field row goes in a `FieldAction`.** `<Inline align="field">` no longer moves items that have no label. Wrap the submit button, `<FieldAction><Button>Add</Button></FieldAction>`, or it sits level with the labels instead of the controls. In development, a `Button` there without one is warned about once.
 
+**`DESIGN.md` says how parts go together.** §6 and §10 have six new rules: a field on a line has a width, a line of words may wrap, a button is about twenty characters, an inner `Stack` is tighter, one frame deep, and columns fit their container. The examples of `Inline`, `Toolbar` and `FieldAction` put a bare `Input` on a line, where it takes all of it. If you copied one, give the field a box with a width.
+
 **`Modal`, `AlertDialog` and `Drawer` take `open` and `onOpenChange`.** They replace `isOpen` and `onClose`, and match `Popover`, `Menu` and `Tooltip`. Write `<Modal open={open} onOpenChange={setOpen}>`. `onOpenChange` is given `false` on every dismissal, so a handler that clears something else is `(next) => { if (!next) clear(); }`.
 
 **Interface text is set in Barlow, not in mono.** Buttons, fields, labels, messages, badges, navigation, tables and chart labels move to the text face, with tabular figures where numbers line up. Code, paths, ids, tokens, logs and span names stay in the mono face. If a table cell or a badge of yours holds code, wrap it in `<code>` or give it `font-mono`.
