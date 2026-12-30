@@ -190,6 +190,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
     return (
       <div data-slot="card"
         data-weight={weight}
+        data-framed=""
         ref={ref}
         className={cn(className)}
         style={{ ...baseCardStyle, padding: '1.5rem' }}
@@ -229,6 +230,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
   return (
     <div data-slot="card" data-weight={weight} ref={ref} className={cn('p-4 md:w-1/2', className)} style={{ maxWidth: '544px' }} {...props}>
       <div
+        data-framed=""
         style={{
           height: '100%',
           ...baseCardStyle,

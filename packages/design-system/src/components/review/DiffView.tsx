@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { ChevronDownIcon, ChevronRightIcon } from '../../icons';
 import { cn, recipe } from '../../lib/recipe';
 import { ChangeBar } from './ChangeBar';
 import { ChangeCount } from './ChangeCount';
@@ -83,7 +84,7 @@ function LineNumber({ side, value }: { side: 'baseline' | 'candidate'; value?: n
  *
  * A changed row is told by its sign column as well as its ground, so the diff survives
  * greyscale printing. Folds as a `<details>` by default — the one disclosure a static report
- * has — with a `[+]`/`[−]` text marker. Colours are the `delta` roles: an added line is added,
+ * has — with a chevron that points down when it is open. Colours are the `delta` roles: an added line is added,
  * not approved.
  */
 export const DiffView = React.forwardRef<HTMLElement, DiffViewProps>(function DiffView(
@@ -146,9 +147,9 @@ export const DiffView = React.forwardRef<HTMLElement, DiffViewProps>(function Di
   const summary = (
     <>
       {collapsible ? (
-        <span aria-hidden="true" className="font-bold text-content-muted">
-          <span className="group-open:hidden">[+]</span>
-          <span className="hidden group-open:inline">[−]</span>
+        <span aria-hidden="true" className="text-content-muted">
+          <ChevronRightIcon className="group-open:hidden" />
+          <ChevronDownIcon className="hidden group-open:inline-block" />
         </span>
       ) : (
         <span aria-hidden="true" />

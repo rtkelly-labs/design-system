@@ -26,6 +26,16 @@ in [`docs/adr/`](./docs/adr/).
 - New: `MoreIcon` for a menu of actions and `DragIcon` for a handle, in place of typed `...` and `::`.
 - New: `drawIcon` draws an icon Material does not have, and `iconProblems` says what in it does not match ([`DESIGN.md` §6](../../DESIGN.md)).
 
+**A figure is quiet or strong**, like a card. `FigureFrame`, `DrawingSheet`, `IndexedSection` and `Steps` take `weight`; quiet is a thin box with the title inside it, and numbered steps; strong is 2px, with the title in a bar, and a tick in each step that is done. The dashed frame with a mark at each corner is gone. What to do:
+- Remove `corner` from `FigureFrame` and `surface` from `IndexedSection`. The type `FigureSurface` is gone.
+- For the heavier drawing you had in `DrawingSheet` and `IndexedSection`, pass `weight="strong"`, on the sheet if you have one.
+- A `FigureFrame` inside something strong stays quiet. Pass it `weight="strong"` too if you want it strong.
+- A quiet figure inside something framed is a line, not a box. If your own container has a frame, put `data-framed` on it. To choose, pass `form="box"` or `form="line"`.
+
+**Arrows, joining lines and fold marks are drawn, not typed.** `FlowDiagram`'s arrows and the lines that join `Timeline` entries are lines, and `ReportDetails` and `DiffView` open with a chevron, not `[+]`. Nothing to do.
+
+**`Steps` shows progress only when a step has a `state`.** Without one it is plain instructions; before, a step with no state counted as done. New: `marker` on a `Step`, and `stateLabels`.
+
 **Capitals are signposts** ([`DESIGN.md` §1](../../DESIGN.md)): the page title, a status, and a group label on a page you work in. Everything else is as you typed it. What to do:
 - A page you work in says so: `data-type-set="dense"` on it, or on `<body>` so that menus and dialogs have it too. `AppShell` sets it for you. Without it, the group labels of `Fieldset`, `FilterBar`, `AlertList`, `ServiceMap` and menus are as typed.
 - `Badge` draws its label in capitals when `accent` is an intent. For a state in another accent add `status`; for something that is not a state, such as a version, use an emphasis accent or `status={false}`. Type the label normally: `Failed`, not `FAILED`.
@@ -43,6 +53,7 @@ in [`docs/adr/`](./docs/adr/).
 - `preview` shows what an entry looks like, beside the list, on hover and on focus. Give it several, each named, and they can be stepped through.
 - `groups` in a section lists its parts, with the pages of one beside them. `items` can hold sections.
 - Right and left go in and out of a section, and Enter goes to the entry called what was typed before one that only mentions it.
+- An index longer than its window says so on a line at its end, naming the groups that are out of view. Nothing to do.
 - Changed: the index opens in the section that holds the current page, not at the top. A test that opens it and looks for a top-level entry goes back out first.
 
 **The headings of `TableOfContents` and `DocsSidebar` are quiet**: as written, in the text colour, and not in spaced capitals in the accent. Nothing to do.
