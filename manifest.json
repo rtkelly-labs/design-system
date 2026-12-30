@@ -1,0 +1,17 @@
+{
+  "pr": "649",
+  "head": "0f7ad8cac1139e779edba344c4694babfbb57032",
+  "base": "80b2db6adb1f58acf2f49317e916cdd268e3f263",
+  "baseRef": "claude/clever-galileo-rkyxhu-5-commit-graph-layout",
+  "status": "rendered",
+  "total": 310,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "commitgraph-branches",
+    "commitgraph-sketch",
+    "commitgraph-stack"
+  ],
+  "unavailable": [],
+  "failures": []
+}
