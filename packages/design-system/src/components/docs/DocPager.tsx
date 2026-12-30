@@ -33,7 +33,7 @@ export function DocPager({ prev, next, className = '' }: DocPagerProps) {
           <span className="docs-pager-dir type-label">
             <ArrowLeftIcon /> Previous
           </span>
-          <span className="docs-pager-label wrap-anywhere type-heading-4">{prev.label}</span>
+          <span className="wrap-anywhere type-heading-4">{prev.label}</span>
         </DocsLink>
       ) : (
         <span aria-hidden="true" />
@@ -44,7 +44,7 @@ export function DocPager({ prev, next, className = '' }: DocPagerProps) {
           <span className="docs-pager-dir type-label">
             Next <ArrowRightIcon />
           </span>
-          <span className="docs-pager-label wrap-anywhere type-heading-4">{next.label}</span>
+          <span className="wrap-anywhere type-heading-4">{next.label}</span>
         </DocsLink>
       ) : (
         <span aria-hidden="true" />
