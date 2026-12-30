@@ -119,6 +119,48 @@ export const Default: Story = {
 };
 
 /**
+ * `menu="launcher"`: an icon over each name, as on a phone. It takes half the
+ * width of the list, so more of the page stays in view. A count shows only
+ * where something needs acting on. The arrow keys move across and down.
+ */
+export const Launcher: Story = {
+  args: { label: 'Works menu', groups: GROUPS, activeId: 'orders', menu: 'launcher', defaultOpen: true },
+  render: Default.render,
+  play: async ({ canvasElement }) => {
+    const entry = (name: RegExp) => within(canvasElement).getByRole('link', { name });
+    entry(/^Orders/).focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(entry(/^Proofs/)).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(entry(/^Paper stock/)).toHaveFocus();
+  },
+};
+
+/**
+ * `dock` names the few pages people go between all day. With a mouse on a wide
+ * screen they wait under the bottom edge, and only a handle is left on the page;
+ * it keeps the count of what needs acting on. Pointing at it, or reaching it
+ * with Tab, brings them up. The last button opens the menu, so there is no
+ * corner control. Touch and narrow screens have the corner and no dock.
+ */
+export const Dock: Story = {
+  args: { label: 'Works menu', groups: GROUPS, activeId: 'orders', menu: 'launcher', dock: ['orders', 'proofs', 'presses', 'reports'] },
+  render: Default.render,
+};
+
+/** The dock when it is reached for. Its last button opens the launcher. */
+export const DockRaised: Story = {
+  ...Dock,
+  play: async ({ canvasElement }) => {
+    const dock = canvasElement.querySelector<HTMLElement>('[data-slot="index-shell-dock"]')!;
+    // Where there is no pointer to hover with, there is the corner instead.
+    if (getComputedStyle(dock).display === 'none') return;
+    within(dock).getByRole('link', { name: /^Orders/ }).focus();
+    await waitFor(() => expect(dock.querySelector('ul')!.getBoundingClientRect().bottom).toBeLessThan(window.innerHeight));
+  },
+};
+
+/**
  * An index longer than its window. A line at the end says there is more, and
  * names the groups that are out of view: cut between two groups, a list looks
  * finished. It goes when the end is reached, and pressing it moves on.

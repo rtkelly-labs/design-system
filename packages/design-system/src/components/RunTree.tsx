@@ -14,7 +14,7 @@ const STATUS_WORD: Record<RunNodeStatus, string> = { running: 'running', waiting
 const runTree = recipe({
   slots: {
     root: 'flex min-w-0 flex-col border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised text-content-primary',
-    header: 'flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b strong:border-b-2 border-edge-default strong:border-edge-strong px-3 py-2 type-data',
+    header: 'flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b strong:border-b-2 border-edge-subtle strong:border-edge-strong px-3 py-2 type-data',
     // The run's one large figure. It shares a line with the counts, so a heading's size and not a stat's.
     total: 'type-heading tabular-nums leading-none',
     count: 'text-content-muted',

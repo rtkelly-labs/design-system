@@ -1,10 +1,10 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '70fcf18ee06c',
+  reviewed: 'c2d93601ec28',
   entries: {
     IndexShell: {
-      summary: "An application's frame with no fixed navigation. One button moves the page aside to show the index.",
+      summary: "An application's frame with no fixed navigation. A corner button opens the menu, and a dock can wait under the edge.",
       drawing: {
         box: boxes([8, 8, 88, 62], [77, 11, 15, 6]),
         line: 'M8 20H96M20 8V20M11 12H17M11 16H17M14 26H90M14 35H90M14 44H90M14 53H90M14 62H90M14 26V70M90 26V70M40 26V70',

@@ -7,8 +7,10 @@ describe('slugify', () => {
     expect(slugify('Getting Started')).toBe('getting-started');
   });
 
-  it('trims surrounding whitespace before slugging', () => {
-    expect(slugify('  Spaced Out  ')).toBe('spaced-out');
+  it('keeps a hyphen for each space at the ends', () => {
+    // As github-slugger does, so the text beside an image, " Acme", lands on
+    // the id rehype-slug gave it.
+    expect(slugify('  Spaced Out  ')).toBe('--spaced-out--');
   });
 
   it('strips punctuation rather than replacing it', () => {
@@ -25,8 +27,8 @@ describe('slugify', () => {
   });
 
   it('collapses no characters: repeated spaces become repeated hyphens', () => {
-    // Faithful to github-slugger, which maps each whitespace char to one
-    // hyphen rather than collapsing runs.
+    // Faithful to github-slugger, which maps each space to one hyphen rather
+    // than collapsing runs.
     expect(slugify('a  b')).toBe('a--b');
   });
 
@@ -44,8 +46,8 @@ describe('slugify', () => {
     expect(slugify('')).toBe('');
   });
 
-  it('maps tabs and newlines to hyphens like any other whitespace', () => {
-    expect(slugify('a\tb\nc')).toBe('a-b-c');
+  it('strips tabs and newlines, as github-slugger does', () => {
+    expect(slugify('a\tb\nc')).toBe('abc');
   });
 });
 

@@ -6,7 +6,7 @@ import { recipe } from '../../lib/recipe';
 const codeView = recipe({
   slots: {
     root: 'min-w-0 border border-edge-default bg-surface-raised text-content-primary',
-    header: 'border-b border-edge-default bg-surface-sunken px-3 py-2 type-data font-semibold',
+    header: 'border-b border-edge-subtle bg-surface-sunken px-3 py-2 type-data font-semibold',
     link: 'text-inherit underline decoration-edge-default underline-offset-2 hover:decoration-current',
     empty: 'm-0 px-3 py-3 type-note text-content-muted',
   },

@@ -78,7 +78,7 @@ const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 const alertList = recipe({
   slots: {
     root: 'flex min-w-0 flex-col border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base type-data text-content-primary',
-    header: 'flex flex-wrap items-center gap-2 border-b strong:border-b-2 border-edge-default strong:border-edge-strong bg-surface-raised px-3 py-2',
+    header: 'flex flex-wrap items-center gap-2 border-b strong:border-b-2 border-edge-subtle strong:border-edge-strong bg-surface-raised px-3 py-2',
     heading: 'mr-auto type-group text-content-secondary',
     filter: cn(
       'inline-flex items-center gap-1.5 border-2 border-edge-default bg-surface-base px-2 py-0.5 type-label text-content-secondary transition-colors hover:border-edge-strong motion-reduce:transition-none aria-pressed:border-edge-strong aria-pressed:bg-surface-sunken aria-pressed:text-content-primary',

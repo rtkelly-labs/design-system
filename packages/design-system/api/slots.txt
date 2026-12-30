@@ -207,7 +207,9 @@ index-shell-back	IndexShell
 index-shell-bar	IndexShell
 index-shell-corner	IndexShell
 index-shell-detail	IndexShell
+index-shell-dock	IndexShell
 index-shell-group	IndexShell
+index-shell-handle	IndexShell
 index-shell-index	IndexShell
 index-shell-item	IndexShell
 index-shell-landing	IndexShell

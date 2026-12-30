@@ -469,7 +469,15 @@
       "$value": "{palette.red}"
     },
     "moved": {
-      "$value": "{palette.violet}"
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.3361,
+          0.0151,
+          264.35
+        ],
+        "hex": "#33373f"
+      }
     }
   },
   "deltaGround": {
