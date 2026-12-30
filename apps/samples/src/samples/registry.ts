@@ -71,6 +71,8 @@ export const SAMPLE_GROUPS: readonly { id: SampleGroup; title: string; lede: str
 export interface SampleDef {
   slug: string;
   group: SampleGroup;
+  /** Which part of its group it is in, for a group too long to read as one list. */
+  part?: string;
   title: string;
   /** Its name in the menu, where a section it is in has said the rest. */
   short?: string;
@@ -138,7 +140,7 @@ export const SAMPLES: readonly SampleDef[] = [
     slug: 'desktop',
     group: 'work',
     title: 'Desktop',
-    lede: 'The other pages as windows on one desktop: drag them, size them, snap them to a side and link to what is open.',
+    lede: 'The other pages as windows on one desktop: tile them, keep them in workspaces, and do it all from the keyboard.',
     source: 'local',
     fullHeight: true,
     bare: 'always',
@@ -158,8 +160,16 @@ export const SAMPLES: readonly SampleDef[] = [
     source: 'package',
   },
   {
+    slug: 'landing-verdict',
+    group: 'publish',
+    title: 'Verdict landing page',
+    lede: 'A landing page that opens on a result, not a promise: one number at poster size, which changes colour as it crosses into the part of the screen that was added.',
+    source: 'local',
+  },
+  {
     slug: 'docs-home',
     group: 'fronts',
+    part: 'Shapes',
     title: 'Docs home',
     lede: 'Documentation that opens on three places, each a block in a grid of squares that grow towards it. The one you point at spreads, and its colour carries on down the page.',
     source: 'local',
@@ -167,6 +177,7 @@ export const SAMPLES: readonly SampleDef[] = [
   {
     slug: 'three-sides',
     group: 'fronts',
+    part: 'Shapes',
     title: 'Front page with three sides',
     short: 'Cube',
     lede: 'A documentation front page on one large cube. Each face is a way in, and carries a component from the package.',
@@ -175,6 +186,7 @@ export const SAMPLES: readonly SampleDef[] = [
   {
     slug: 'spiral',
     group: 'fronts',
+    part: 'Shapes',
     title: 'Front page with a spiral',
     short: 'Spiral',
     lede: 'The three accents wound into one large spiral, too big for the page.',
@@ -183,6 +195,7 @@ export const SAMPLES: readonly SampleDef[] = [
   {
     slug: 'ridgeline',
     group: 'fronts',
+    part: 'Hills',
     title: 'Front page with a ridgeline',
     short: 'Ridgeline',
     lede: 'One screen of solid hills in the three accents. The title is cut out of the sky and stands behind them.',
@@ -191,6 +204,7 @@ export const SAMPLES: readonly SampleDef[] = [
   {
     slug: 'peaks',
     group: 'fronts',
+    part: 'Hills',
     title: 'Front page with peaks',
     short: 'Peaks',
     lede: 'A sun going down behind mountains, drawn from one number, so it can be another picture every day. Add ?seed= to the address to try one, and ?sun=, ?tallest= or ?light= to have a say in it.',
@@ -199,6 +213,7 @@ export const SAMPLES: readonly SampleDef[] = [
   {
     slug: 'eclipse',
     group: 'fronts',
+    part: 'Light',
     title: 'Front page with an eclipse',
     short: 'Eclipse',
     lede: 'The words on a dark disc, and the light behind it off to one side. It fades by thinning out, ring by ring, and never gets paler.',
@@ -207,6 +222,7 @@ export const SAMPLES: readonly SampleDef[] = [
   {
     slug: 'horizon',
     group: 'fronts',
+    part: 'Light',
     title: 'Front page with a horizon',
     short: 'Horizon',
     lede: 'The horizon of the blog sample, with a ring large enough for the title to stand in, and its reflection on the floor.',
@@ -215,6 +231,7 @@ export const SAMPLES: readonly SampleDef[] = [
   {
     slug: 'still-water',
     group: 'fronts',
+    part: 'Light',
     title: 'Front page on still water',
     short: 'Still water',
     lede: 'The title and its reflection, in bars of the three accents that ride a slow swell. The words are the whole picture, so every title makes another one.',
@@ -223,6 +240,7 @@ export const SAMPLES: readonly SampleDef[] = [
   {
     slug: 'moonrise',
     group: 'fronts',
+    part: 'Light',
     title: 'Front page with a moonrise',
     short: 'Moonrise',
     lede: 'A ring of light coming up behind the title, whose reflection the water breaks to pieces.',
@@ -231,6 +249,7 @@ export const SAMPLES: readonly SampleDef[] = [
   {
     slug: 'lines',
     group: 'fronts',
+    part: 'Light',
     title: 'Front page in lines',
     short: 'Lines',
     lede: 'A sunset in level lines and nothing else. Thick ones are light, thin ones are sky, and the water breaks the sun into scraps.',

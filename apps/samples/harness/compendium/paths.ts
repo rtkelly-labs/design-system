@@ -387,11 +387,12 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
       {
         id: 'raised',
         label: 'Another in front',
-        description: 'The inbox brought to the front from the bar of open windows.',
+        description: 'The inbox brought to the front from the dock, or on a phone from the bar of open windows.',
         kind: 'view',
         drive: async (page) => {
           await framesReady(page);
-          await page.getByRole('navigation', { name: 'Open windows' }).getByRole('button', { name: 'Inbox' }).click();
+          const windows = page.getByRole('navigation', { name: 'Dock' }).or(page.getByRole('navigation', { name: 'Open windows' }));
+          await windows.getByRole('button', { name: /^Inbox/ }).click();
         },
       },
       {
@@ -467,6 +468,28 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
           const pricing = page.getByText('Pro engine').first();
           await pricing.waitFor({ state: 'visible' });
           await pricing.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        },
+      },
+    ],
+  },
+  {
+    slug: 'landing-verdict',
+    paths: [
+      {
+        id: 'default',
+        label: 'The verdict',
+        description: 'The first screen is the new download, with what was added filled in, and the number crosses into it.',
+        kind: 'default',
+      },
+      {
+        id: 'what-grew',
+        label: 'What grew',
+        description: 'The number explained, file by file.',
+        kind: 'view',
+        drive: async (page) => {
+          const title = page.getByRole('heading', { name: /^One new file/ });
+          await title.waitFor({ state: 'visible' });
+          await title.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
         },
       },
     ],

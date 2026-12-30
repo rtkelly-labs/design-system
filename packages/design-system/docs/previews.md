@@ -4,7 +4,7 @@
 
 Every component has a preview file beside it: `Badge.preview.ts` for `Badge.tsx`. It holds what a reader of the catalogue
 needs and the component's code cannot say: one sentence on what it is for, and a small drawing of it. The documentation
-site's component index is made of them.
+site's list of components is made of them, and its index shows the drawing of the one you point at.
 
 ```ts
 import { boxes, type Preview } from '../lib/preview.ts';
@@ -44,7 +44,7 @@ A page about no single component, such as `Icons`, has its preview beside its st
 `pnpm check:previews` fails and names the preview:
 
 1. Read what changed. The message gives the `git diff`.
-2. Read the summary and look at the drawing (`pnpm site`, then Docs, Components). Correct what is now wrong.
+2. Read the summary and look at the drawing (`pnpm site`, then Docs, Components, or larger in the index). Correct what is now wrong.
 3. Run `pnpm previews:reviewed Badge`.
 
 Most changes need only the last step. There is no option to mark everything reviewed, because nobody has looked at

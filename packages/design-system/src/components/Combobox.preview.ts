@@ -1,10 +1,10 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '3c27ff1535be',
+  reviewed: '509c8f6e6b0b',
   entries: {
     Combobox: {
-      summary: 'One choice from a long list, found by typing.',
+      summary: 'One choice from a long list, or several, found by typing.',
       drawing: {
         name: 'M12 9H40M19 24H34',
         box: boxes([12, 15, 80, 18], [12, 37, 80, 34]),

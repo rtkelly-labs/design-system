@@ -20,6 +20,8 @@ export interface Show {
   duration: number;
   /** Whether the loop runs. A background can answer the pointer without it. */
   loops: boolean;
+  /** Where in the loop it starts, 0 to 1, and stays when the loop does not run. */
+  moment: number;
   /** How it answers the pointer, if it does. */
   fluid: FluidOptions | null;
 }
@@ -174,7 +176,7 @@ export class Stage {
         scene: background.sample(message.show.options),
         sceneKey: JSON.stringify(message.show.options),
         stir: stirFor(message.show),
-        elapsed: 0,
+        elapsed: message.show.moment * message.show.duration,
         last: 0,
         playing: true,
         width: 0,
@@ -204,6 +206,8 @@ export class Stage {
         if (!message.show.fluid || !player.stir || player.show.options.width !== message.show.options.width || player.show.options.height !== message.show.options.height) {
           player.stir = stirFor(message.show);
         }
+        // Running, it has a place of its own by now.
+        if (!message.show.loops && message.show.moment !== player.show.moment) player.elapsed = message.show.moment * message.show.duration;
         player.show = message.show;
         this.paint(message.id, player);
         this.wake();

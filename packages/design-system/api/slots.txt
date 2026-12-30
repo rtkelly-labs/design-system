@@ -60,6 +60,10 @@ colophon-card-watermark	ColophonCard
 color-field	ColorField
 color-field-well	ColorField
 combobox	Combobox
+combobox-chip	Combobox
+combobox-chip-remove	Combobox
+combobox-chips	Combobox
+combobox-chosen	Combobox
 combobox-clear	Combobox
 combobox-input	Combobox
 combobox-trigger	Combobox
@@ -90,6 +94,9 @@ dependency-circle-item	DependencyCircle
 dependency-circle-key	DependencyCircle
 dependency-circle-link	DependencyCircle
 dependency-circle-link-lines	DependencyCircle
+dependency-layers	DependencyLayers
+dependency-layers-break	DependencyLayers
+dependency-layers-layer	DependencyLayers
 dependency-link	DependencyLink
 dependency-link-way	DependencyLink
 dependency-neighbours	DependencyNeighbours
@@ -233,6 +240,7 @@ metadata-grid-label	MetadataGrid
 metadata-grid-value	MetadataGrid
 metric-strip	MetricStrip
 mobile-nav-trigger	MobileNav
+multi-combobox	MultiCombobox
 nerd-icon	NerdIcon
 note-block	NoteBlock
 observability-console	ObservabilityConsole

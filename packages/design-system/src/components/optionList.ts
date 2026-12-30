@@ -31,6 +31,7 @@ export const optionList = recipe({
       + 'data-[disabled]:cursor-not-allowed data-[disabled]:text-content-muted',
     mark: 'w-[1.25em] shrink-0 text-[var(--field-accent)] group-data-[highlighted]:text-content-inverse forced-colors:group-data-[highlighted]:text-[HighlightText]',
     empty: 'px-3 py-2 text-content-muted',
+    heading: 'px-3 pt-3 pb-1 type-label text-content-secondary',
   },
 });
 

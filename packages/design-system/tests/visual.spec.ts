@@ -223,6 +223,9 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-content-accordion--disabled-item', snapshot: 'accordion-disabled-item.png' },
   { id: 'components-actions-forms-combobox--default', snapshot: 'combobox-default.png' },
   { id: 'components-actions-forms-combobox--chosen', snapshot: 'combobox-chosen.png' },
+  { id: 'components-actions-forms-combobox--grouped', snapshot: 'combobox-grouped.png' },
+  { id: 'components-actions-forms-combobox--several', snapshot: 'combobox-several.png' },
+  { id: 'components-actions-forms-combobox--fetched-as-you-type', snapshot: 'combobox-fetched.png' },
   { id: 'components-actions-forms-combobox--with-error', snapshot: 'combobox-with-error.png' },
   { id: 'components-actions-forms-combobox--all-states', snapshot: 'combobox-all-states.png' },
   { id: 'components-actions-forms-datepicker--default', snapshot: 'datepicker-default.png' },
@@ -361,6 +364,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-data-barchart--responsive', snapshot: 'barchart-responsive.png' },
   { id: 'components-data-barchart--negative-values', snapshot: 'barchart-negative.png' },
   { id: 'components-data-barchart--negative-values-horizontal', snapshot: 'barchart-negative-horizontal.png' },
+  { id: 'components-data-barchart--part-way', snapshot: 'barchart-part-way.png' },
   { id: 'components-data-sparkline--primary-trend', snapshot: 'sparkline-primary-trend.png' },
   { id: 'components-data-bulletchart--primary-benchmark', snapshot: 'bulletchart-primary-benchmark.png' },
   { id: 'components-data-charttooltip--primary', snapshot: 'charttooltip-primary.png' },
@@ -405,6 +409,8 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-code-dependencyneighbours--one-side', snapshot: 'dependencyneighbours-one-side.png' },
   { id: 'components-code-filestrips--uses', snapshot: 'filestrips-uses.png' },
   { id: 'components-code-filestrips--findings', snapshot: 'filestrips-findings.png' },
+  { id: 'components-code-dependencylayers--broken', snapshot: 'dependencylayers-broken.png' },
+  { id: 'components-code-dependencylayers--next-layer-only', snapshot: 'dependencylayers-next-layer-only.png' },
   { id: 'components-data-alertlist--mixed', snapshot: 'alertlist-mixed.png' },
   { id: 'components-data-incidenttimeline--resolved', snapshot: 'incidenttimeline-resolved.png' },
   { id: 'components-feedback-freshnessindicator--fresh', snapshot: 'freshnessindicator-fresh.png' },
@@ -514,6 +520,19 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-reports-diffview--sketch-theme', snapshot: 'diffview-sketch.png' },
   { id: 'components-reports-keyeddiff--default', snapshot: 'keyeddiff-default.png' },
   { id: 'components-reports-keyeddiff--sketch-theme', snapshot: 'keyeddiff-sketch.png' },
+
+  // The prototypes of table search, paging and small charts: a story for each part, since each is a component to be.
+  { id: 'showcase-dataview--quiet', snapshot: 'dataview-quiet.png' },
+  { id: 'showcase-dataview--explore', snapshot: 'dataview-explore.png', fullPage: true },
+  { id: 'showcase-dataview--loud', snapshot: 'dataview-loud.png', fullPage: true },
+  { id: 'showcase-dataview--pager-charts', snapshot: 'dataview-pager-charts.png' },
+  { id: 'showcase-dataview--pager-counts', snapshot: 'dataview-pager-counts.png', fullPage: true },
+  { id: 'showcase-smallcharts--together', snapshot: 'smallcharts-together.png', fullPage: true },
+  { id: 'showcase-smallcharts--strip-rows', snapshot: 'smallcharts-strip-rows.png', fullPage: true },
+  { id: 'showcase-smallcharts--distributions', snapshot: 'smallcharts-distributions.png', fullPage: true },
+  { id: 'showcase-smallcharts--share-bars', snapshot: 'smallcharts-share-bars.png' },
+  { id: 'showcase-smallcharts--ranked', snapshot: 'smallcharts-ranked.png', fullPage: true },
+  { id: 'showcase-smallcharts--column-summaries', snapshot: 'smallcharts-column-summaries.png', fullPage: true },
 ];
 
 /**
@@ -604,6 +623,13 @@ const INTERACTIONS: readonly InteractionCase[] = [
   {
     id: 'components-actions-forms-combobox--chosen',
     snapshot: 'combobox-open.png',
+    act: 'open',
+    target: '#storybook-root [role="combobox"]',
+    keys: ['ArrowDown'],
+  },
+  {
+    id: 'components-actions-forms-combobox--several',
+    snapshot: 'combobox-several-open.png',
     act: 'open',
     target: '#storybook-root [role="combobox"]',
     keys: ['ArrowDown'],
@@ -749,6 +775,8 @@ const MOBILE_CASES: readonly VisualCase[] = [
   // keyboard access to that scroll failed only on `main`, nine days running.
   { id: 'docs-figures-swatchcompare--default', snapshot: 'swatchcompare-default-mobile.png' },
   { id: 'docs-figures-tokentable--default', snapshot: 'tokentable-default-mobile.png' },
+  { id: 'showcase-dataview--explore', snapshot: 'dataview-explore-mobile.png', fullPage: true },
+  { id: 'showcase-smallcharts--strip-rows', snapshot: 'smallcharts-strip-rows-mobile.png', fullPage: true },
 ];
 
 test.describe('Design System Visual Regression - Narrow viewport', () => {
@@ -906,6 +934,16 @@ test.describe('Application shapes', () => {
 });
 
 /** Read from the rendered page: jsdom has no stylesheet, so a unit test could only match class names. */
+test('FreshnessIndicator stays on its line when it goes stale', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-feedback-freshnessindicator--going-stale-in-a-narrow-pane';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const heights = await page.getByTestId('row').evaluateAll((rows) => rows.map((row) => Math.round(row.getBoundingClientRect().height)));
+  expect(heights).toHaveLength(2);
+  expect(heights[1]).toBe(heights[0]);
+});
+
 test.describe('Dividers', () => {
   for (const [level, style] of [['slate', 'solid'], ['sketch', 'dashed']] as const) {
     test(`a divider is a hairline, ${style} on ${level}`, { tag: '@chromium-only' }, async ({ page }) => {
@@ -917,6 +955,19 @@ test.describe('Dividers', () => {
       await expect(rule).toHaveCSS('border-top-style', style);
     });
   }
+});
+
+test('Pagination stays on one line in a sidebar, on the first page and the last', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-navigation-pagination--first-and-last-in-a-sidebar';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const rows = await page.locator('[data-slot="pagination-nav"]').evaluateAll((navs) => navs.map((nav) => {
+    const [status, ...ends] = ['pagination-status', 'pagination-end'].flatMap((slot) => [...nav.querySelectorAll(`[data-slot="${slot}"]`)]);
+    return { tops: new Set([status!, ...ends].map((item) => Math.round(item.getBoundingClientRect().top))).size, status: Math.round(status!.getBoundingClientRect().width) };
+  }));
+  expect(rows.map((row) => row.tops)).toEqual([1, 1]);
+  expect(rows[1]!.status).toBe(rows[0]!.status);
 });
 
 test.describe('UptimeStrip', () => {
@@ -1037,6 +1088,25 @@ test('Card keeps its size and its text keeps its place at any weight or accent',
     await expect.poll(async () => new Set((await measure()).map(String)).size, variant).toBe(1);
     expect(await measure()).toHaveLength(4);
   }
+});
+
+test('NoteBlock keeps an address inside its frame', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-content-noteblock--long-address';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const notes = page.locator('[data-slot="note-block"]');
+  await expect(notes).toHaveCount(2);
+  const past = await notes.evaluateAll((all) =>
+    all.map((note) => {
+      const text = document.createRange();
+      text.selectNodeContents(note.lastElementChild!);
+      const edge = note.getBoundingClientRect().right;
+      const column = note.closest('.grid')!.getBoundingClientRect().right;
+      return Math.max(0, Math.round(text.getBoundingClientRect().right - edge), Math.round(edge - column));
+    }),
+  );
+  expect(past).toEqual([0, 0]);
 });
 
 test.describe('Narrow containers', () => {
@@ -1199,6 +1269,18 @@ test.describe('Narrow containers', () => {
  * are attached as JSON whatever the verdict: the numbers are data, and the
  * findings name each control and its height.
  */
+test('Select is one width whatever is chosen', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-actions-forms-select--same-width-whatever-is-chosen';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const widths = await page.locator('[data-slot="select-trigger"]').evaluateAll((triggers) => triggers.map((trigger) => Math.round(trigger.getBoundingClientRect().width)));
+  expect(widths).toHaveLength(2);
+  expect(widths[1]).toBe(widths[0]);
+  // The longest option is whole.
+  expect(await page.locator('[data-slot="select-value"]').last().evaluate((value) => value.scrollWidth - value.clientWidth)).toBe(0);
+});
+
 test.describe('Control rows', () => {
   for (const story of CONTROL_ROW_STORIES) {
     test(`${story} — one height and one centre line per row`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
@@ -1240,6 +1322,21 @@ test.describe('Tab strips', () => {
   }
 });
 
+test('A Stack keeps wide content inside a narrow pane', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'foundations-stack--wide-content-in-a-narrow-pane';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const past = await page.getByTestId('pane').evaluate((pane) => {
+    const edge = pane.getBoundingClientRect().right;
+    return ['table-container', 'empty-state', 'tabs'].map((slot) => {
+      const item = pane.querySelector(`[data-slot="${slot}"]`);
+      return item ? Math.max(0, Math.round(item.getBoundingClientRect().right - edge)) : `no ${slot}`;
+    });
+  });
+  expect(past).toEqual([0, 0, 0]);
+});
+
 test.describe('Page shells', () => {
   // The footer waits below the shell's edge. A page's own script, or a page in a
   // frame, that scrolled something into view would bring it up and leave it there.
@@ -1263,6 +1360,23 @@ test.describe('Page shells', () => {
 });
 
 /** The dock of an `IndexShell` is under the edge until it is reached for, which only a browser can tell. */
+test('TimeRangePicker keeps every preset inside a narrow pane', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-data-timerangepicker--in-a-sidebar';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const { past, clipped } = await page.getByTestId('pane').evaluate((pane) => {
+    const edge = pane.getBoundingClientRect().right;
+    const presets = [...pane.querySelectorAll('[data-slot="time-range-presets"] > button')];
+    return {
+      past: Math.max(0, Math.round(presets.at(-1)!.getBoundingClientRect().right - edge)),
+      clipped: presets.filter((preset) => preset.scrollWidth > preset.clientWidth).length,
+    };
+  });
+  expect(past).toBe(0);
+  expect(clipped).toBe(0);
+});
+
 test.describe('Dock', () => {
   const id = 'components-layout-indexshell--dock';
 
@@ -1300,6 +1414,19 @@ test.describe('Dock', () => {
  * one outline, not a blue ring round a red border. Reached with `Tab`, and read
  * from the resolved style, so an override that brings the blue back is caught.
  */
+test('StatCard keeps a long name inside its edge', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-data-statcard--long-name';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const past = await page.locator('[data-slot="stat-card"]').evaluate((card) => {
+    const text = document.createRange();
+    text.selectNodeContents(card.querySelector('[data-slot="statcard-label"]')!);
+    return Math.max(0, Math.round(text.getBoundingClientRect().right - card.getBoundingClientRect().right));
+  });
+  expect(past).toBe(0);
+});
+
 test.describe('Focus on a control in error', () => {
   for (const story of [
     'components-actions-forms-input--input-with-error',
