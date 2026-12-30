@@ -336,7 +336,6 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
                     d={d}
                     fill="none"
                     strokeWidth={edgeWeight(edge.calls)}
-                    strokeDasharray={placed.back ? '6 4' : undefined}
                     markerEnd={`url(#${uid}-arrow${failing ? '-danger' : active ? '-active' : ''})`}
                     className={failing ? 'stroke-intent-danger' : active ? 'stroke-accent-primary' : 'stroke-edge-default'}
                   />
@@ -377,7 +376,7 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
                 >
                   <title>{placed.id}</title>
                   {focusedId === placed.id ? (
-                    <rect data-part="focus-ring" x={-5} y={-5} width={NODE_WIDTH + 10} height={NODE_HEIGHT + 10} rx={6} fill="none" strokeWidth={2} strokeDasharray="4 3" className="stroke-accent-primary" />
+                    <rect data-part="focus-ring" x={-5} y={-5} width={NODE_WIDTH + 10} height={NODE_HEIGHT + 10} rx={6} fill="none" strokeWidth={2} className="stroke-accent-primary" />
                   ) : null}
                   <rect
                     width={NODE_WIDTH}

@@ -72,6 +72,7 @@ describe('verdictEntry', () => {
     expect(entry(`${P}src/components/Orphan.tsx`)).toBe('blob');
     expect(entry(`${P}src/stories/Intro.md`)).toBe('blob');
     expect(entry(`${P}src/components/Button.test.tsx`)).toBeNull();
+    expect(entry(`${P}src/components/Button.preview.ts`)).toBeNull();
   });
 
   it('leaves out prose, other workflows, the second package and scripts the job cannot reach', () => {

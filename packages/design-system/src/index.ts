@@ -255,6 +255,8 @@ export * from './components/FilterBar';
 export * from './lib/commitGraph';
 export * from './lib/serviceGraph';
 export * from './components/ServiceMap';
+export * from './lib/dependencyGraph';
+export * from './components/DependencyCircle';
 export * from './components/AlertList';
 export * from './components/IncidentTimeline';
 export * from './lib/pipeline';

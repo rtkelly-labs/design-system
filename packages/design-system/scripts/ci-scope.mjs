@@ -40,7 +40,8 @@ export const RULES = {
     new RegExp(`^${PKG}src/[^/]+\\.css$`),
     new RegExp(`^${PKG}src/lib/backgrounds/`),
   ],
-  site: [/^apps\/site\//],
+  // The previews are the site's catalogue and nothing else.
+  site: [/^apps\/site\//, new RegExp(`^${PKG}src/(.*\\.preview|lib/preview)\\.ts$`)],
   samples: [/^apps\/samples\//, /^\.github\/workflows\/samples\.yml$/],
 };
 

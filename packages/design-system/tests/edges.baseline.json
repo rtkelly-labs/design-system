@@ -159,6 +159,14 @@
     "heavyPanels": 0,
     "maxDepth": 0
   },
+  "components-data-dependencycircle--files": {
+    "heavyPanels": 0,
+    "maxDepth": 0
+  },
+  "components-data-dependencycircle--selected": {
+    "heavyPanels": 0,
+    "maxDepth": 1
+  },
   "components-data-filterbar--default": {
     "heavyPanels": 0,
     "maxDepth": 1
