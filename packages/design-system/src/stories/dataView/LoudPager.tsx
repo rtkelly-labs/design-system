@@ -1,9 +1,10 @@
 import { useId, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { ChevronLeftIcon, ChevronRightIcon, Popover, Spinner } from '../..';
+import { ChevronLeftIcon, ChevronRightIcon, Select, Spinner } from '../..';
+import { PageJump } from '../../components/PageJump';
+import { pageForSize } from '../../components/paginationRange';
 import { cn } from '../../lib/recipe';
 import { plain as n } from '../smallCharts/measure';
-import { GoTo, PageSize, ofHowMany } from './Pager';
 import type { TablePagerProps } from './Pager';
 import { ChartNote, PagerChart } from './PagerChart';
 import { plainShape } from './shape';
@@ -30,25 +31,24 @@ function OpenTrack({ page, hasNext }: { page: number; hasNext: boolean }) {
   );
 }
 
-type LoudFootProps = TablePagerProps & { totalPages?: number; hasNext: boolean; noun: string; pageSizes: readonly number[] };
+type LoudFootProps = Omit<TablePagerProps, 'weight'> & { totalPages?: number; hasNext: boolean; label: string };
 
 /** The loud foot: the page as a figure, all of the pages as a drawing, and one filled button that goes on. */
-export function LoudFoot({ page, totalPages, hasNext, pageSize, count, noun, busy, shape, stretch, onStretch, tools, label = 'Pages', pageSizes, onPageChange, onPageSizeChange }: LoudFootProps) {
+export function LoudFoot({ currentPage: page, totalPages, hasNext, pageSize, rowCount, rowCountIs = 'exact', noun = 'rows', busy, shape, stretch, onStretch, tools, label, pageSizes = [10, 25, 50], onPageChange, onPageSizeChange }: LoudFootProps) {
   const [draft, setDraft] = useState<number | null>(null);
   const [over, setOver] = useState<number | null>(null);
   const shown = draft ?? page;
   const known = totalPages !== undefined;
-  const last = known ? Math.min(shown * pageSize, (count as { rows: number }).rows) : shown * pageSize;
-  if (count !== 'unknown' && count.rows === 0) return null;
+  const last = known ? Math.min(shown * pageSize, rowCount!) : shown * pageSize;
+  if (rowCount === 0) return null;
+  const total = rowCount === undefined ? '' : { exact: `of ${n(rowCount)} `, 'at-least': `of ${n(rowCount)}+ `, about: `of about ${n(rowCount)} ` }[rowCountIs];
   const figure = (
     <div className="flex items-end gap-2 leading-none tabular-nums @2xl:min-w-(--figure)" style={known ? { '--figure': `${String(totalPages).length * 3 + 1 + (String(totalPages).length + 3) * 0.7}rem` } as CSSProperties : undefined}>
       {known && totalPages > 1 ? (
-        <Popover
-          title="Go to page" align="start"
+        <PageJump
+          align="start" totalPages={totalPages} currentPage={page} onPageChange={onPageChange}
           trigger={<button type="button" aria-label={`Page ${page} of ${totalPages}. Go to another page`} className="cursor-pointer text-[5.5rem] leading-[4rem] font-bold tracking-tight hover:text-accent-primary aria-expanded:text-accent-primary">{shown}</button>}
-        >
-          <GoTo totalPages={totalPages} page={page} onPageChange={onPageChange} />
-        </Popover>
+        />
       ) : <span className="text-[5.5rem] leading-[4rem] font-bold tracking-tight">{shown}</span>}
       <span className="text-lg font-semibold whitespace-nowrap text-content-secondary">{known ? `of ${n(totalPages)}` : 'so far'}</span>
     </div>
@@ -77,13 +77,18 @@ export function LoudFoot({ page, totalPages, hasNext, pageSize, count, noun, bus
         <div className="flex flex-wrap items-center gap-x-3">
           <p role="status" className="flex items-center gap-x-2 tabular-nums text-content-secondary">
             {busy && <Spinner size="sm" label={`Loading page ${page}`} />}
-            <span className="whitespace-nowrap"><b className="font-bold text-content-primary">{n((shown - 1) * pageSize + 1)}–{n(last)}</b> {ofHowMany(count, noun)}</span>
+            <span className="whitespace-nowrap"><b className="font-bold text-content-primary">{n((shown - 1) * pageSize + 1)}–{n(last)}</b> {total}{noun}</span>
           </p>
           {shape && known && <ChartNote shape={shape} page={draft ?? over} />}
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3" data-control-size="sm">
           {tools}
-          <PageSize page={page} pageSize={pageSize} pageSizes={pageSizes} onPageSizeChange={onPageSizeChange} />
+          {onPageSizeChange && (
+            <Select
+              label="Per page" labelPlacement="beside" value={String(pageSize)} options={pageSizes.map((s) => ({ value: String(s), label: String(s) }))}
+              onValueChange={(v) => onPageSizeChange(Number(v), pageForSize(page, pageSize, Number(v)))}
+            />
+          )}
         </div>
       </div>
     </div>

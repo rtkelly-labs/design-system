@@ -19,7 +19,7 @@ const OUT = path.join(ROOT, 'src/apps/sandbox/props.ts');
  * What a component is doing at the time, or which element it is: not a way for it to look.
  * And `square`, which the types allow only on a button that has a name and no words.
  */
-const LEFT_OUT = /^(as|checked|copyable|defaultChecked|focusOnAppear|name|native|readOnly|required|square)$/;
+const LEFT_OUT = /^(as|checked|copyable|defaultChecked|focusOnAppear|hasNext|name|native|readOnly|required|square)$/;
 /** Longer than this is a vocabulary rather than a choice. */
 const MOST = 16;
 

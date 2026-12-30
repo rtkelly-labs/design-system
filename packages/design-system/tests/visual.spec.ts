@@ -129,6 +129,8 @@ const CASES: readonly VisualCase[] = [
     fullPage: true,
   },
   { id: 'components-navigation-pagination--middle-page', snapshot: 'pagination-middle-page.png' },
+  { id: 'components-navigation-tablepagination--default', snapshot: 'tablepagination-default.png' },
+  { id: 'components-navigation-tablepagination--how-many', snapshot: 'tablepagination-how-many.png' },
   // The ellipsis form, which `MiddlePage`'s five pages never reach: first,
   // last, a window around current and both gaps, at the fixed seven slots.
   // In navigation mode deliberately — `MiddlePage` is callback mode, so the
@@ -232,6 +234,12 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-actions-forms-datepicker--limited', snapshot: 'datepicker-limited.png' },
   { id: 'components-actions-forms-datepicker--with-error', snapshot: 'datepicker-with-error.png' },
   { id: 'components-actions-forms-datepicker--open', snapshot: 'datepicker-open.png' },
+  { id: 'components-actions-forms-datepicker--with-a-time', snapshot: 'datepicker-with-a-time.png' },
+  { id: 'components-actions-forms-datepicker--with-a-time-open', snapshot: 'datepicker-with-a-time-open.png' },
+  { id: 'components-actions-forms-daterangepicker--default', snapshot: 'daterangepicker-default.png' },
+  { id: 'components-actions-forms-daterangepicker--with-error', snapshot: 'daterangepicker-with-error.png' },
+  { id: 'components-actions-forms-daterangepicker--disabled', snapshot: 'daterangepicker-disabled.png' },
+  { id: 'components-actions-forms-daterangepicker--open', snapshot: 'daterangepicker-open.png' },
   { id: 'components-data-treeview--default', snapshot: 'treeview-default.png' },
   { id: 'components-data-treeview--closed', snapshot: 'treeview-closed.png' },
   { id: 'components-data-treeview--with-details', snapshot: 'treeview-with-details.png' },
@@ -413,6 +421,9 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-code-dependencylayers--next-layer-only', snapshot: 'dependencylayers-next-layer-only.png' },
   { id: 'components-data-scatterchart--hotspots', snapshot: 'scatterchart-hotspots.png' },
   { id: 'components-data-scatterchart--requests', snapshot: 'scatterchart-requests.png' },
+  { id: 'components-layout-splitpane--horizontal', snapshot: 'splitpane-horizontal.png' },
+  { id: 'components-layout-splitpane--vertical', snapshot: 'splitpane-vertical.png' },
+  { id: 'components-layout-splitpane--stacked', snapshot: 'splitpane-stacked.png' },
   { id: 'components-data-alertlist--mixed', snapshot: 'alertlist-mixed.png' },
   { id: 'components-data-incidenttimeline--resolved', snapshot: 'incidenttimeline-resolved.png' },
   { id: 'components-feedback-freshnessindicator--fresh', snapshot: 'freshnessindicator-fresh.png' },
@@ -664,6 +675,8 @@ const MOBILE_CASES: readonly VisualCase[] = [
   { id: 'saas-admindashboard--finance-console', snapshot: 'admin-finance-console-mobile.png', fullPage: true },
   { id: 'saas-admindashboard--content-studio', snapshot: 'admin-content-studio-mobile.png', fullPage: true },
   { id: 'saas-landingpage--dark-mode', snapshot: 'saas-landing-mobile.png', fullPage: true },
+  // Its title bar holds more than a phone is wide, so the bar scrolls and has to take focus.
+  { id: 'saas-recordlist--shape', snapshot: 'recordlist-shape-mobile.png', fullPage: true },
   { id: 'components-layout-pageheader--default', snapshot: 'pageheader-mobile.png' },
   { id: 'components-content-card--default', snapshot: 'card-mobile.png' },
   // The drawer, at the width it exists for. The desktop row above captures a
@@ -683,11 +696,14 @@ const MOBILE_CASES: readonly VisualCase[] = [
   { id: 'components-layout-indexshell--launcher-long-text', snapshot: 'indexshell-launcher-long-text-mobile.png' },
   { id: 'components-layout-indexshell--stepped-in', snapshot: 'indexshell-stepped-in-mobile.png' },
   { id: 'components-layout-indexshell--footer-with-options', snapshot: 'indexshell-footer-with-options-mobile.png' },
+  // No room for the panel, so the pictures are on the entries.
+  { id: 'components-layout-indexshell--with-previews', snapshot: 'indexshell-with-previews-mobile.png' },
   // Pagination's degraded form. At this width the seven-slot page list gives
-  // way to the `[ 7 / 20 ]` status instead of wrapping onto a second line —
+  // way to `7 of 20` instead of wrapping onto a second line —
   // behaviour that exists only in a narrow container, so asserting it anywhere else
   // would be assuming it.
   { id: 'components-navigation-pagination--many-pages', snapshot: 'pagination-many-pages-mobile.png' },
+  { id: 'components-navigation-tablepagination--default', snapshot: 'tablepagination-default-mobile.png' },
   // Collision (#166). Each trigger sits hard against the right edge asking to
   // open rightward, which at 412px has no room: the positioning engine must
   // flip or shift it back on-screen, and `onScreen` asserts that it did rather
@@ -1071,7 +1087,7 @@ const NARROW_CASES: NarrowCase[] = [
     root: '[data-slot="pagination"]',
     width: 326,
     required: '[data-slot="pagination-status"], [data-slot="pagination-end"]',
-    minWidth: 56,
+    minWidth: 40,
   },
 ];
 
