@@ -2,6 +2,11 @@
 # Estate-wide ban on shell (.sh, .bash, .zsh) and PowerShell (.ps1, .psm1) scripts,
 # and estate-wide ban on ad-hoc CSS (.css) files to guard design-system tokens.
 # Exceptions must be explicitly listed in the `ignore:` section below.
+#
+# Markdown (.md) is banned the same way. The documents hold decisions, and there are few of them, so each one is
+# named below and a new one is a visible line in this file. Before adding a line: a measurement or an evaluation
+# belongs in its pull request, a plan in an issue, the reason for a line of code beside it, and anything a command
+# can print nowhere. A new decision record is a good reason; see packages/design-system/AGENTS.md.
 
 ls:
   .sh: exists:0
@@ -10,6 +15,7 @@ ls:
   .ps1: exists:0
   .psm1: exists:0
   .css: exists:0
+  .md: exists:0
   "**":
     .sh: exists:0
     .bash: exists:0
@@ -17,9 +23,10 @@ ls:
     .ps1: exists:0
     .psm1: exists:0
     .css: exists:0
+    .md: exists:0
   scripts:
     .dir: regex:.*
-    .md: regex:.*
+    .md: exists:0
     .json: regex:.*
     .yml: regex:.*
     .yaml: regex:.*
@@ -35,7 +42,7 @@ ls:
     .*: exists:0
   "scripts/**":
     .dir: regex:.*
-    .md: regex:.*
+    .md: exists:0
     .json: regex:.*
     .yml: regex:.*
     .yaml: regex:.*
@@ -84,3 +91,61 @@ ignore:
   # Whitelisted fixture styles (for test application):
   - apps/guardrails-fixture/src/styles/app.src.css
   - apps/guardrails-fixture/src/styles/escape-hatches/canvas-3d.css
+  # The documents:
+  - .claude/skills/README.md
+  - AGENTS.md
+  - DESIGN.md
+  - README.md
+  - apps/samples/AGENTS.md
+  - apps/samples/README.md
+  - apps/samples/results/README.md
+  - apps/site/AGENTS.md
+  - machine.design.md
+  - packages/design-system-report/AGENTS.md
+  - packages/design-system-report/README.md
+  - packages/design-system/AGENTS.md
+  - packages/design-system/CHANGELOG.md
+  - packages/design-system/CONTEXT.md
+  - packages/design-system/README.md
+  - packages/design-system/docs/adr/0001-hues-declared-below-roles.md
+  - packages/design-system/docs/adr/0002-one-source-many-emitted-surfaces.md
+  - packages/design-system/docs/adr/0003-two-levels-independently-authored.md
+  - packages/design-system/docs/adr/0004-two-axes-level-and-medium.md
+  - packages/design-system/docs/adr/0005-chart-rendering-engines.md
+  - packages/design-system/docs/adr/0006-document-visual-taxonomy.md
+  - packages/design-system/docs/adr/0007-drawing-varies-by-level.md
+  - packages/design-system/docs/adr/0008-application-shapes.md
+  - packages/design-system/docs/adr/0009-no-golden-images.md
+  - packages/design-system/docs/adr/0011-one-control-height-scale.md
+  - packages/design-system/docs/adr/0012-the-container-owns-composition.md
+  - packages/design-system/docs/adr/0013-samples-live-in-the-monorepo.md
+  - packages/design-system/docs/adr/0016-generated-backgrounds.md
+  - packages/design-system/docs/adr/0017-type-is-asked-for-by-role.md
+  - packages/design-system/docs/adr/0018-accessibility-is-the-readers-choice.md
+  - packages/design-system/docs/adr/0019-what-the-package-ships.md
+  - packages/design-system/docs/adr/0020-styling-lives-in-tsx.md
+  - packages/design-system/docs/adr/0021-one-interaction-library.md
+  - packages/design-system/docs/operations.md
+  - packages/design-system/docs/testing.md
+  - packages/design-system/skills/design-system-usage/SKILL.md
+  - packages/design-system/skills/design-taste/SKILL.md
+  - reference/bookofshapes/ATTRIBUTION.md
+  - reference/bookofshapes/README.md
+  # Skills installed from elsewhere. By folder, and not by a glob rule above: where two glob rules cover one
+  # folder, ls-lint applies either of them at random.
+  - .agents/skills/component-docs
+  - .agents/skills/storybook-setup
+  - .agents/skills/storybook-upgrade
+  - .agents/skills/test-stories
+  - .agents/skills/ui-review
+  - .agents/skills/write-stories
+  - .claude/skills/component-docs
+  - .claude/skills/composition-patterns
+  - .claude/skills/react-best-practices
+  - .claude/skills/storybook-setup
+  - .claude/skills/storybook-upgrade
+  - .claude/skills/test-stories
+  - .claude/skills/ui-review
+  - .claude/skills/write-stories
+  # Yours alone, and not committed (rule 12):
+  - TODO.md
