@@ -173,9 +173,15 @@ importers:
       '@tailwindcss/vite':
         specifier: ^4.3.3
         version: 4.3.3(vite@8.2.0(@types/node@26.2.0)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.0))
+      '@tanstack/eslint-plugin-oracles':
+        specifier: ^0.0.2
+        version: 0.0.2(@tanstack/oracles@0.0.11(fast-check@4.10.2)(vitest@4.1.11))(eslint@10.8.1(jiti@2.7.0))
       '@tanstack/intent':
         specifier: ^0.4.0
         version: 0.4.0
+      '@tanstack/oracles':
+        specifier: ^0.0.11
+        version: 0.0.11(fast-check@4.10.2)(vitest@4.1.11)
       '@testing-library/react':
         specifier: ^16.3.2
         version: 16.3.2(@testing-library/dom@10.4.1)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -2295,6 +2301,13 @@ packages:
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
 
+  '@tanstack/eslint-plugin-oracles@0.0.2':
+    resolution: {integrity: sha512-Ahtae1jZc2tJgic5hvC2wX5GkWGr22+rr308hQ7Zi3aUjCQU9XSuJhtVSHVfWJNM8Z/mEsVOe89+pLSY/uNC0Q==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      '@tanstack/oracles': '>=0.0.7 <1.0.0'
+      eslint: ^9.0.0 || ^10.0.0
+
   '@tanstack/hotkeys@0.8.0':
     resolution: {integrity: sha512-vqH7X9nb0MTJ/O08++dB5bP9jgj4+BIPOUu/U+6myG86lDsirZSVSobpq5UQpE7nBuk62i8eIYeOhd+OMl/UrA==}
     engines: {node: '>=18'}
@@ -2303,6 +2316,14 @@ packages:
     resolution: {integrity: sha512-tTmNJ3+R/J+g/aTikTya39W6jVLEoLQbow1xm7j/zIbTbSY+91ypZDFaPAe9wzeHmDopsKIJxzuUSi+yJnzS4Q==}
     engines: {node: '>=20.12.0'}
     hasBin: true
+
+  '@tanstack/oracles@0.0.11':
+    resolution: {integrity: sha512-PGzjqCL+DLWbczxdS1bHztUe3sG1tJcDWByCrQCqIJXbz+Effp+UgFpc8XwgFaf0oBSVGgmwoTz93VMbhsf2iw==}
+    engines: {node: '>=20'}
+    hasBin: true
+    peerDependencies:
+      fast-check: ^4.0.0
+      vitest: ^4.1.0 || ^5.0.0
 
   '@tanstack/react-hotkeys@0.10.0':
     resolution: {integrity: sha512-GwOSndI5j3qBVYTmgP1mYyRTnlxb2MS17cwGlsavSxMQPSnmDf+m3LzMIpRMs+3zzQMjg3cYhHsFYizYlFI2tw==}
@@ -6838,6 +6859,11 @@ snapshots:
       tailwindcss: 4.3.3
       vite: 8.2.0(@types/node@26.2.0)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.0)
 
+  '@tanstack/eslint-plugin-oracles@0.0.2(@tanstack/oracles@0.0.11(fast-check@4.10.2)(vitest@4.1.11))(eslint@10.8.1(jiti@2.7.0))':
+    dependencies:
+      '@tanstack/oracles': 0.0.11(fast-check@4.10.2)(vitest@4.1.11)
+      eslint: 10.8.1(jiti@2.7.0)
+
   '@tanstack/hotkeys@0.8.0':
     dependencies:
       '@tanstack/store': 0.11.1
@@ -6850,6 +6876,11 @@ snapshots:
       semver: 7.8.5
       std-env: 4.2.0
       yaml: 2.9.0
+
+  '@tanstack/oracles@0.0.11(fast-check@4.10.2)(vitest@4.1.11)':
+    dependencies:
+      fast-check: 4.10.2
+      vitest: 4.1.11(@types/node@26.2.0)(@vitest/coverage-v8@4.1.11)(jsdom@30.0.1)(vite@8.2.0(@types/node@26.2.0)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.0))
 
   '@tanstack/react-hotkeys@0.10.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:

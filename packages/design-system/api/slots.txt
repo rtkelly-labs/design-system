@@ -287,6 +287,8 @@ pull-request-status	(shared)
 radio	Radio
 radio-indicator	Radio
 range-slider	RangeSlider
+reference-list	ReferenceList
+reference-list-file	ReferenceList
 report-details	ReportDetails
 report-document	ReportDocument
 report-section	ReportSection
