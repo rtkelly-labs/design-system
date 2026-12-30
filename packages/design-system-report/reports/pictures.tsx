@@ -108,22 +108,28 @@ const CHOSEN: Readonly<Record<string, () => Picture[]>> = {
   ThemeLadder: () => stories(ThemeLadderStories, ['AllLevels'], { width: PAGE }),
 };
 
-/** What the compendium draws across a page or a column of one, so that is how wide it is here. */
-const WIDTHS: Readonly<Record<string, number>> = {
-  ...Object.fromEntries(['AlertList', 'AppShell', 'BlogPost', 'DependencyCircle', 'FeatureGrid', 'GeneratedBackground', 'Hero', 'IndexShell', 'NotFoundPage', 'PricingGrid', 'ServerErrorPage', 'SiteFooter', 'SiteHeader', 'StatusPage', 'TraceViewer'].map((name) => [name, PAGE])),
-  ...Object.fromEntries(['ChangeIndex', 'CodeView', 'DependencyLink', 'DiffView', 'IncidentTimeline', 'KeyedDiff', 'ProvenanceStrip', 'ReferenceList', 'SwatchCompare', 'TickerTape', 'TraceWaterfall'].map((name) => [name, COLUMN])),
-};
+/** Whole pages, and what runs the width of one. */
+const PAGES = new Set(['AlertList', 'AppShell', 'BlogPost', 'DependencyCircle', 'DependencyNeighbours', 'FeatureGrid', 'GeneratedBackground', 'Hero', 'IndexShell', 'NotFoundPage', 'PricingGrid', 'ServerErrorPage', 'SiteFooter', 'SiteHeader', 'StatusPage', 'TraceViewer']);
+
+/** These have a row of the compendium to themselves and read larger, and as well, without it. */
+const OWN_SIZE = new Set(['DataTable', 'Divider', 'DocPager', 'FilterBar', 'PageHeader', 'Pagination', 'SymbolCard', 'Tabs', 'TokenTable', 'ToolCall', 'VerdictBand']);
 
 /** The compendium says what one of its drawings is by another name than the index. */
 const NAMED: Readonly<Record<string, string>> = { TypeSpecimen: 'TypeRoles' };
 
+/** The compendium gives a drawing a row to itself when it needs the width, and so it does here. */
+const widthOf = (component: string, layout: string) => {
+  if (PAGES.has(component)) return PAGE;
+  return component === 'SwatchCompare' || (layout === 'stack' && !OWN_SIZE.has(component)) ? COLUMN : undefined;
+};
+
 /** Every component's, by its name without spaces, as the index has it. */
 export function pictures(): Map<string, Picture[]> {
   const all = new Map<string, Picture[]>();
-  for (const { component, states } of orderedPlates()) {
+  for (const { component, states, layout } of orderedPlates()) {
     // Every background at once is most of a megabyte of paths; one says what it is.
     const shown = component === 'GeneratedBackground' ? states.slice(0, 1) : states;
-    all.set(NAMED[component] ?? component, shown.map((state) => ({ label: words(state.id), render: state.render, width: WIDTHS[component] })));
+    all.set(NAMED[component] ?? component, shown.map((state) => ({ label: words(state.id), render: state.render, width: widthOf(component, layout) })));
   }
   for (const [name, chosen] of Object.entries(CHOSEN)) all.set(name, chosen());
   return all;
