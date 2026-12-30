@@ -40,14 +40,15 @@ describe('DrawingSheet with IndexedSection', () => {
     expect(screen.getByText('A')).toBeTruthy();
   });
 
-  it('automatically elevates nested IndexedSection to bg-surface-raised via FigureSurfaceContext', () => {
-    render(
-      <DrawingSheet>
-        <IndexedSection index="A" title="Nested Section" />
+  it('is a frame, and hands its weight to the sections in it', () => {
+    const { container } = render(
+      <DrawingSheet weight="strong">
+        <IndexedSection index="A" title="Nested section" />
       </DrawingSheet>,
     );
-    const section = screen.getByRole('region', { name: 'Nested Section' });
-    expect(section.classList.contains('bg-surface-raised')).toBe(true);
-    expect(section.classList.contains('bg-surface-base')).toBe(false);
+    const sheet = container.firstElementChild!;
+    expect(sheet.hasAttribute('data-framed')).toBe(true);
+    expect(sheet.getAttribute('data-weight')).toBe('strong');
+    expect(screen.getByRole('region', { name: 'Nested section' }).hasAttribute('data-weight')).toBe(false);
   });
 });

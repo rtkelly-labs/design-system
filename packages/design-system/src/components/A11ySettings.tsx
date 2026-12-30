@@ -118,7 +118,7 @@ const TRIGGER =
  *
  * @example
  * ```tsx
- * <SiteHeader brand="RTK" actions={<A11yMenu />} />
+ * <SiteHeader brand="Site name" actions={<A11yMenu />} />
  * ```
  */
 export const A11yMenu = forwardRef<HTMLButtonElement, A11yMenuProps>(function A11yMenu(

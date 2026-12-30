@@ -106,7 +106,7 @@ export const floatingParts = recipe({
     danger: 'text-intent-danger data-[highlighted]:bg-intent-danger',
     indicator: 'flex w-4 shrink-0 justify-center font-bold',
     groupLabel:
-      'px-3 pt-2 pb-1 text-xs font-bold uppercase tracking-wider text-content-secondary',
+      'px-3 pt-2 pb-1 type-group text-content-secondary',
     separator: 'my-1 h-0.5 bg-edge-strong',
   },
 });

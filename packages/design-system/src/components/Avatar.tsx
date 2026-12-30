@@ -110,7 +110,6 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(function Avatar({
             fontWeight: 800,
             fontSize: size === 'sm' ? 'var(--ds-type-caption)' : size === 'lg' ? '1.2rem' : '0.95rem',
             color: accentColor,
-          textTransform: 'uppercase',
         }}
       >
         {fallback}
