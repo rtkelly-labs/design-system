@@ -62,10 +62,11 @@ export const PlugIcon = drawIcon('Plug', 'M8 3v6M16 3v6M5 9h14v6H5zM12 15v6');
 
 ## DataTable
 
-`columns` + `data` (legacy `Column<T>[]` or TanStack `ColumnDef<T>[]`), or pass
-a fully controlled `table` from `useReactTable` — never both. `pageSize`
-attaches pagination; `virtualize` windows the body instead; without either,
-every row is mounted.
+`columns` + `data` (legacy `Column<T>[]` or TanStack
+`ColumnDef<DataTableFeatures, T>[]`, which sort and page), or pass a fully
+controlled `table` from TanStack Table 9's `useTable`, with any features — never
+both. `pageSize` attaches pagination; `virtualize` windows the body instead;
+without either, every row is mounted.
 
 The semantics are the component's, not TanStack's: every header has
 `scope="col"`, the sorted column's header has `aria-sort`, each sortable

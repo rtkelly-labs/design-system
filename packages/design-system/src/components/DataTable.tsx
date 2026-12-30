@@ -1,15 +1,19 @@
 'use client';
 
 import {
+  createPaginatedRowModel,
+  createSortedRowModel,
   flexRender,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useReactTable,
+  rowPaginationFeature,
+  rowSortingFeature,
+  sortFns,
+  tableFeatures,
+  useTable,
   type ColumnDef,
+  type PaginationState,
+  type RowData,
+  type SortDirection,
   type SortingState,
-  type Table as TanStackTable,
 } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import {
@@ -38,6 +42,73 @@ import {
   type TableDensity,
 } from './Table';
 import { Tooltip } from './Tooltip';
+
+// What the table built from `columns` and `data` can do. TanStack leaves out
+// every feature not named here, and each one named is bytes for every consumer.
+const features = tableFeatures({
+  rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns,
+  rowPaginationFeature,
+  paginatedRowModel: createPaginatedRowModel(),
+});
+
+/**
+ * The TanStack features of the table `DataTable` builds: sorting and
+ * pagination. A TanStack column names them first:
+ * `ColumnDef<DataTableFeatures, Row>`.
+ */
+export type DataTableFeatures = typeof features;
+
+type TanStackColumn<T> = ColumnDef<DataTableFeatures, T & RowData, any>;
+
+/**
+ * What `DataTable` reads of a TanStack table, which any set of features meets.
+ * A method that comes with a feature is optional, because the table may have
+ * been built without it.
+ */
+interface TableInstance<T> {
+  atoms: { pagination?: { get: () => PaginationState }; [slice: string]: unknown };
+  getAllLeafColumns: () => TableInstanceColumn[];
+  getCoreRowModel: () => { flatRows: TableInstanceRow<T>[] };
+  getHeaderGroups: () => { id: string; headers: TableInstanceHeader[] }[];
+  getPrePaginatedRowModel: () => { rows: unknown[] };
+  getRowCount?: () => number;
+  getRowModel: () => { rows: TableInstanceRow<T>[] };
+}
+
+interface TableInstanceRow<T> {
+  id: string;
+  index: number;
+  original: T;
+  getAllCells: () => TableInstanceCell[];
+  getIsSelected?: () => boolean;
+  getValue: (columnId: string) => unknown;
+}
+
+interface TableInstanceCell {
+  id: string;
+  column: TableInstanceColumn;
+  getContext: () => object;
+}
+
+interface TableInstanceHeader {
+  id: string;
+  colSpan: number;
+  column: TableInstanceColumn;
+  isPlaceholder: boolean;
+  getContext: () => object;
+}
+
+interface TableInstanceColumn {
+  id: string;
+  columnDef: { cell?: any; header?: any; meta?: object };
+  getCanSort?: () => boolean;
+  getIsSorted?: () => false | SortDirection;
+  getNextSortingOrder?: () => false | SortDirection;
+  getSortIndex?: () => number;
+  getToggleSortingHandler?: () => undefined | ((event: unknown) => void);
+}
 
 // Legacy column interface for backwards-compatibility
 export interface Column<T> {
@@ -100,6 +171,10 @@ interface DataTableColumnMeta {
 // What a press on a sort button does, keyed by the column's next order so the
 // description cannot disagree with the click.
 const SORT_HINT = { asc: 'Sort ascending', desc: 'Sort descending' } as const;
+
+// TanStack picks how a column sorts from the values in its first ten rows. A
+// table no longer than that compares its values as they are, capitals first.
+const SHORT_TABLE_COLUMN = { sortFn: 'basic' } as const;
 
 // A stable default, so an unselected table does not build a new Set per render.
 const EMPTY_KEYS: ReadonlySet<string> = new Set();
@@ -208,15 +283,20 @@ export type DataTableSharedProps<T> = {
 export type DataTableProps<T> = DataTableSharedProps<T> &
   (
     | {
-        /** Pre-configured TanStack table instance */
-        table: TanStackTable<T>;
+        /**
+         * A TanStack table from `useTable`, with whichever features it was
+         * given. The component that calls `useTable` has to render again when
+         * the table's state changes: keep the default selector, or select what
+         * the table shows.
+         */
+        table: TableInstance<T>;
         columns?: never;
         data?: never;
       }
     | {
         table?: never;
-        /** Column definitions (either simple Column<T>[] or TanStack ColumnDef<T>[]) */
-        columns: Column<T>[] | ColumnDef<T, any>[];
+        /** Column definitions (either simple Column<T>[] or TanStack ColumnDef<DataTableFeatures, T>[]) */
+        columns: Column<T>[] | TanStackColumn<T>[];
         data: T[];
         /** `false` turns sorting off for every column. Defaults to `true`. */
         enableSorting?: boolean;
@@ -262,18 +342,17 @@ export function DataTable<T>({
     overscan = 8,
     scrollElementRef,
   } = virtualization ?? {};
-  const [globalFilter, setGlobalFilter] = useState('');
 
   // Normalize columns if legacy format is provided. Not from `data`: TanStack
   // renders `cell` as a component, so a new function per refresh remounts every
   // cell, and an editor in one loses what was typed.
-  const normalizedColumns = useMemo<ColumnDef<T, any>[]>(() => {
+  const normalizedColumns = useMemo<TanStackColumn<T>[]>(() => {
     if (!columns) return [];
 
     return columns.map((col: any) => {
       // Check if it's already a TanStack ColumnDef
       if ('accessorKey' in col || 'accessorFn' in col || 'id' in col) {
-        return col as ColumnDef<T, any>;
+        return col as TanStackColumn<T>;
       }
 
       // Convert legacy Column<T> to ColumnDef<T>
@@ -293,7 +372,7 @@ export function DataTable<T>({
           className: legacy.className,
           rowHeader: legacy.rowHeader,
         },
-      } as ColumnDef<T, any>;
+      } as TanStackColumn<T>;
     });
   }, [columns]);
   // Finding out draws cells, so not for a table that does not sort.
@@ -326,38 +405,36 @@ export function DataTable<T>({
     setPageIndexState(activePageSize ? Math.min(lastPage, Math.floor((pageIndexState * pageSizeSeen) / activePageSize)) : 0);
   }
   const pagination = { pageIndex: pageIndexState, pageSize: requestedPageSize };
-  const defaultTable = useReactTable<T>({
-    data: data || [],
+  const defaultTable = useTable({
+    features,
+    data: (data || []) as (T & RowData)[],
     columns: tanstackColumns,
-    state: {
-      sorting,
-      globalFilter,
-      ...(paginated ? { pagination } : {}),
-    },
+    defaultColumn: data && data.length > 10 ? undefined : SHORT_TABLE_COLUMN,
+    state: { sorting, pagination },
+    manualPagination: !paginated,
     onPaginationChange: (updater) => {
       const next = typeof updater === 'function' ? updater(pagination) : updater;
       setPageIndexState(next.pageIndex);
     },
     enableSorting: sortingEnabled,
     onSortingChange: setSorting,
-    onGlobalFilterChange: setGlobalFilter,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: paginated ? getPaginationRowModel() : undefined,
   });
 
-  const activeTable = providedTable || defaultTable;
+  const activeTable: TableInstance<T> = providedTable || defaultTable;
   const rows = activeTable.getRowModel().rows;
   const headerGroups = activeTable.getHeaderGroups();
+  const leafColumns = activeTable.getAllLeafColumns();
+  // The last header row has one header per column on screen, in order. The cells
+  // follow it, so hiding, moving or pinning a column cannot part the two.
+  const cellOrder = headerGroups.at(-1)?.headers.map((header) => leafColumns.indexOf(header.column)) ?? [];
 
   // A windowed body — virtualized, or one page of a paginated model — holds
   // fewer rows than the data, and a screen reader counts what it is given. So
   // the table states the real count and each row its real position, all from
   // one total. aria-rowcount counts every row, header rows included.
-  const totalRows = activeTable.getRowCount();
+  const totalRows = activeTable.getRowCount?.() ?? activeTable.getPrePaginatedRowModel().rows.length;
   const windowed = Boolean(virtualization) || rows.length < totalRows;
-  const { pageIndex, pageSize } = activeTable.getState().pagination;
+  const { pageIndex, pageSize } = activeTable.atoms.pagination?.get() ?? { pageIndex: 0, pageSize: totalRows };
   const pageOffset = virtualization
     ? 0
     : Math.min(pageIndex * pageSize, Math.max(0, totalRows - rows.length));
@@ -415,9 +492,9 @@ export function DataTable<T>({
     );
     onSelectionChange(new Set([...next].filter((key) => valid.has(key))));
   };
-  const rowHeaderColumn = activeTable
-    .getAllLeafColumns()
-    .find((column) => (column.columnDef.meta as DataTableColumnMeta | undefined)?.rowHeader);
+  const rowHeaderColumn = leafColumns.find(
+    (column) => (column.columnDef.meta as DataTableColumnMeta | undefined)?.rowHeader,
+  );
   const labelOf = (row: (typeof rows)[number], key: string) => {
     if (selectionLabel) return selectionLabel(row.original);
     const name = rowHeaderColumn ? row.getValue(rowHeaderColumn.id) : undefined;
@@ -470,7 +547,8 @@ export function DataTable<T>({
 
   const renderRow = (row: (typeof rows)[number], position: number) => {
     const rowKey = keyOf(row);
-    const isSelected = selectable ? selectedKeys.has(rowKey) : row.getIsSelected();
+    const cells = row.getAllCells();
+    const isSelected = selectable ? selectedKeys.has(rowKey) : (row.getIsSelected?.() ?? false);
 
     return (
       <TableRow
@@ -479,7 +557,8 @@ export function DataTable<T>({
         data-state={isSelected ? 'selected' : undefined}
       >
         {selectable && renderSelectCell(row, rowKey, isSelected)}
-        {row.getVisibleCells().map((cell) => {
+        {cellOrder.map((index) => {
+          const cell = cells[index]!;
           const meta = cell.column.columnDef.meta as DataTableColumnMeta | undefined;
           const content = flexRender(cell.column.columnDef.cell, cell.getContext());
           return meta?.rowHeader ? (
@@ -496,7 +575,7 @@ export function DataTable<T>({
     );
   };
 
-  const colSpan = activeTable.getAllLeafColumns().length + (selectable ? 1 : 0) || 1;
+  const colSpan = leafColumns.length + (selectable ? 1 : 0) || 1;
 
   const virtualItems = virtualization ? virtualizer.getVirtualItems() : [];
   // `getVirtualItems` positions are relative to the scroll element and already
@@ -552,18 +631,18 @@ export function DataTable<T>({
               </TableHead>
             )}
             {headerGroup.headers.map((header, headerIdx) => {
-              const canSort = !header.isPlaceholder && header.column.getCanSort();
-              const isSorted = !header.isPlaceholder && header.column.getIsSorted();
+              const canSort = !header.isPlaceholder && header.column.getCanSort?.();
+              const isSorted = !header.isPlaceholder && header.column.getIsSorted?.();
               const meta = header.column.columnDef.meta as DataTableColumnMeta | undefined;
               // One header carries aria-sort at a time (ARIA 1.2); under a
               // multi-column sort it is the primary key's.
               const ariaSort =
-                isSorted && header.column.getSortIndex() === 0
+                isSorted && header.column.getSortIndex?.() === 0
                   ? isSorted === 'asc'
                     ? 'ascending'
                     : 'descending'
                   : undefined;
-              const next = canSort ? header.column.getNextSortingOrder() : false;
+              const next = canSort ? header.column.getNextSortingOrder?.() : false;
               const hintId = `${uid}-sort-${groupIdx}-${headerIdx}`;
               // The icon is decorative: the state it draws is aria-sort's.
               // No brackets and no upper case: a table header is never strong (DESIGN.md §6).
@@ -605,7 +684,7 @@ export function DataTable<T>({
                     <button
                       type="button"
                       aria-describedby={hintId}
-                      onClick={header.column.getToggleSortingHandler()}
+                      onClick={header.column.getToggleSortingHandler?.()}
                       className="inline-flex cursor-pointer items-center gap-1.5 after:absolute after:inset-0"
                     >
                       {label}
@@ -652,8 +731,7 @@ export function DataTable<T>({
   // first page is unreachable. It is the system's own `TablePagination`
   // rather than a second pager written here. Only for the
   // table this component builds: a caller passing `table` owns its state.
-  const pageCount = activeTable.getPageCount();
-  if (paginated && !providedTable && pageCount > 1) {
+  if (paginated && !providedTable && defaultTable.getPageCount() > 1) {
     return (
       <div data-slot="datatable-paginated" className="flex flex-col">
         {table}
@@ -661,8 +739,8 @@ export function DataTable<T>({
           className="-mt-px"
           currentPage={pageIndex + 1}
           pageSize={pageSize}
-          rowCount={activeTable.getRowCount()}
-          onPageChange={(page) => activeTable.setPageIndex(page - 1)}
+          rowCount={totalRows}
+          onPageChange={(page) => defaultTable.setPageIndex(page - 1)}
         />
       </div>
     );

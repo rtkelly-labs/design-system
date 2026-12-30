@@ -11,6 +11,10 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**`DataTable` is built on TanStack Table 9.** With `Column` columns there is nothing to do. If you use TanStack's own types, move `@tanstack/react-table` to `^9.3.8` and check two things:
+- `columns` written as TanStack columns are `ColumnDef<DataTableFeatures, Row>[]`; they were `ColumnDef<Row>[]`. `sortingFn` is now `sortFn`. The table sorts and pages, and no longer filters, selects or hides columns from inside a cell or a header: use `onSelectionChange` to select, filter `data` first, or pass your own `table`.
+- `table` comes from `useTable`, not `useReactTable`, with the features you name in `tableFeatures`.
+
 **Charts and backgrounds can be drawn at any moment**, for a video frame or a scroll position. Nothing to do. `barsBetween(from, to, moment)` and `seriesBetween` give a chart's data part of the way to its values. `BarChart` takes `valueDomain`, which holds its axis while the bars move, and `formatValue`. `GeneratedBackground` takes `moment`, from 0 to 1, for the still. `animated` still runs on a clock, so do not capture it.
 
 **`Pagination` is a strip on a rule, with no boxes.** The current page is a thicker piece of the rule, and the ends are arrows. Three things to check:

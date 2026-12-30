@@ -1,7 +1,9 @@
 import {
-  getCoreRowModel,
-  getSortedRowModel,
-  useReactTable,
+  createSortedRowModel,
+  rowSortingFeature,
+  sortFns,
+  tableFeatures,
+  useTable,
   type SortingState,
 } from '@tanstack/react-table';
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -171,12 +173,20 @@ export const Selectable: Story = {
   },
 };
 
+/** TanStack ships only the features a table names. This one sorts. */
+const features = tableFeatures({
+  rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns,
+});
+
 /** Controlled TanStack Table with multi-column sorting. */
 export const HeadlessTanStackTable: Story = {
   render: () => {
     function ControlledExample() {
       const [sorting, setSorting] = useState<SortingState>([]);
-      const table = useReactTable({
+      const table = useTable({
+        features,
         data: rows,
         columns: [
           {
@@ -204,8 +214,6 @@ export const HeadlessTanStackTable: Story = {
           sorting,
         },
         onSortingChange: setSorting,
-        getCoreRowModel: getCoreRowModel(),
-        getSortedRowModel: getSortedRowModel(),
       });
 
       return <DataTable table={table} />;
@@ -225,7 +233,8 @@ export const HeadlessTanStackTable: Story = {
 export const SortedWithCaption: Story = {
   render: () => {
     function SortedExample() {
-      const table = useReactTable({
+      const table = useTable({
+        features,
         data: rows,
         columns: [
           { accessorKey: 'branch', header: 'Branch', meta: { rowHeader: true } },
@@ -234,8 +243,6 @@ export const SortedWithCaption: Story = {
           { accessorKey: 'duration', header: 'Duration', enableSorting: false },
         ],
         initialState: { sorting: [{ id: 'commits', desc: true }] },
-        getCoreRowModel: getCoreRowModel(),
-        getSortedRowModel: getSortedRowModel(),
       });
 
       return <DataTable table={table} caption="Deployments by commit count" />;
