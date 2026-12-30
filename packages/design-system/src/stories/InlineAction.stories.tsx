@@ -6,7 +6,7 @@ import { InlineAction } from '../components/InlineAction';
 const meta: Meta<typeof InlineAction> = {
   title: 'Components/Actions & Forms/InlineAction',
   component: InlineAction,
-  tags: ['autodocs', 'preview'],
+  tags: ['autodocs', 'stable'],
 };
 
 export default meta;
@@ -40,10 +40,10 @@ const runs: Run[] = [
 ];
 
 const runColumns: Column<Run>[] = [
-  { header: 'JOB', accessor: 'job', rowHeader: true },
-  { header: 'STATE', accessor: 'state' },
+  { header: 'Job', accessor: 'job', rowHeader: true },
+  { header: 'State', accessor: 'state' },
   {
-    header: 'OUTPUT',
+    header: 'Output',
     accessor: (row) => (
       <InlineAction className="font-mono" disabled={row.state === 'running'} onClick={() => undefined}>
         view output
@@ -51,7 +51,7 @@ const runColumns: Column<Run>[] = [
     ),
   },
   {
-    header: 'RUN',
+    header: 'Run',
     accessor: (row) => (
       <InlineAction className="font-mono" href={`#${row.id}`}>
         {row.id}

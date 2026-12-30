@@ -112,7 +112,6 @@ removing this give back".
 
 | Package | Marginal | The judgement |
 |---|---|---|
-| `lucide-react` | 4.7 KB | **The best value in the system.** One icon set, tree-shaken to the icons actually used; the observability console (#407) added six navigation icons. Nothing to revisit. |
 | `@base-ui/react` | 88.1 KB | **Keep, and it gets cheaper per component.** The largest single line — but rule 4 makes it the one interaction-primitive layer, and each surface it adds is priced against the parts already paid for. That was *not* marginal-zero for every entry point, as this row once predicted: `Drawer` (#241) was, because it is the dialog `Modal` already pays for, but `Toast` (#243) measured +17.3 KB gzip. About half of that is `@floating-ui/*` and Base UI's anchored-positioning code, which the toast entry point pulls in for its anchored `Positioner` whether or not a toast is ever anchored — the same code `Tooltip`, `Popover` and `Menu` (#166) need, so it is prepaid rather than wasted. #166 then measured **+24.2 KB gzip** for the three together — less than the +37.7 KB their separate prices sum to (`tooltip` +10.2, `popover` +9.3, `menu` +18.2, each over `main` with `Toast`), because they share the floating store, the focus manager and the dismissal hooks between them. Prepaid was therefore not free: each entry point still brings its own store, trigger and interaction hooks — hover and delay for the tooltip, list navigation and typeahead for the menu. `menu` is the dear one, and it is the one the *Context actions* row needs. `Select` (#164) then measured **+9.3 KB gzip** for `@base-ui/react/select` (78.8 → 88.1 KB): the anchored positioning and floating store were already paid for by `Toast`, `Tooltip`, `Popover` and `Menu`, so this is the select entry point's own code — less than the +12.6 KB the same entry point measured over the `main` before #166, when only `Toast` had paid for positioning. It is what the *Choose one* row needs, and a hand-rolled listbox is what rule 4 exists to prevent. |
 | `@tanstack/react-table` + `@tanstack/react-virtual` | 13.8 + 7.1 KB | **Keep, and note who pays.** 21 KB reaches only `DataTable`, and a consumer who never imports it never pays. That is the shape a dependency should have: expensive, optional, and confined to the one component that needs it. |
 | `tailwind-variants` | 12.8 KB | **Keep, but this is the one to watch.** It is confined to a single file, `src/lib/recipe.ts` — and that file is on the path of *every* component, so unlike the charting stack this is the one cost a consumer cannot decline. 12.8 KB is a lot for class composition, and most of it is the class-merging engine rather than the variant API. The wrapper and its deliberate absence from the published `.d.ts` exist precisely so it can be swapped without a breaking change; that escape hatch is now load-bearing rather than theoretical. |
@@ -136,11 +135,24 @@ Anything here is **pinned below latest for a reason**. Check this list before
 
 | Package      | Held at  | Latest | Why, and what unblocks it |
 | ------------ | -------- | ------ | ------------------------- |
-| `typescript` | `^6.0.3` | 7.0.2  | TS 7 breaks `pnpm build` — see below. Also keeps this package aligned with the blog, which consumes it. |
+| `typescript` | `^6.0.3` | 7.1.2  | TS 7 breaks `pnpm build` — see below. `pnpm typecheck` already runs on 7. Also keeps this package aligned with the blog, which consumes it. |
+
+### TypeScript 7 checks, TypeScript 6 builds
+
+`pnpm typecheck` in this package runs TypeScript 7, installed beside 6 as `@typescript/native`
+(`npm:typescript@^7.1.2`). It reports the same result in about a seventh of the time (15s to 2s
+on four cores). `packages/design-system-report` does the same (11s to 2s). Everything else — `tsup`'s declarations, ESLint, `react-docgen-typescript` and the
+scripts that `import ts from 'typescript'` — still loads 6.
+
+The script calls the compiler by path rather than as `tsc`, because both packages install a `tsc`
+and which one lands in `node_modules/.bin` is not something to rely on. When the two disagree about
+the code, 6 is what consumers' declarations are built with, so `pnpm build` has the last word.
 
 ### The TypeScript 7 blocker
 
-TS 7 does two things this repo cannot yet absorb:
+TS 7.1 has a compiler API again, but a new one, under `typescript/sync`, `typescript/async` and
+`typescript/ast`; `import ts from 'typescript'` gives only the version. Each tool has to move to
+it. TypeScript 7 does two things this repo cannot yet absorb:
 
 1. **`baseUrl` was removed** (`error TS5102`). Our own `tsconfig.json` no longer
    sets it — the `@/*` mapping is tsconfig-relative — but `tsup`'s dts worker
@@ -155,12 +167,15 @@ TS 7 does two things this repo cannot yet absorb:
        at rollup-plugin-dts.cjs
    ```
 
-   This is upstream, not a config mistake: `rollup-plugin-dts@6.4.1` (latest)
-   still declares `typescript: ^4.5 || ^5.0 || ^6.0`. Note the failure is
-   **`pnpm build` only** — `pnpm typecheck` passes fine on TS 7, so a green
-   typecheck is not evidence the upgrade works. Always run `pnpm build`.
+   This is upstream, not a config mistake: `tsup@9.0.0` still needs the old
+   API and stops with an error on 7.1.2. Note the failure is **`pnpm build`
+   only** — `pnpm typecheck` passes on TS 7, so a green typecheck is not
+   evidence the upgrade works. Always run `pnpm build`.
 
-**Unblocked when** `rollup-plugin-dts` supports TS 7, or this package moves off
+`typescript-eslint` (8.79) also declares `typescript <6.1.0`, and about twenty scripts and tests
+here read the old API, so they move in the same change.
+
+**Unblocked when** `tsup` builds declarations on TS 7, or this package moves off
 `tsup` for bundling (`tsdown`, the rolldown-era successor, is the likely
 candidate). Because the blog consumes this package, move both repos together.
 

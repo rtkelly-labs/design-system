@@ -93,7 +93,7 @@ export function SaveBar({
         <Button type="button" size="sm" onClick={onDiscard} disabled={dirtyCount === 0 || saving}>
           Discard
         </Button>
-        <Button type="submit" variant="primary" size="sm" bracketed disabled={dirtyCount === 0 || saving}>
+        <Button type="submit" variant="primary" size="sm" disabled={dirtyCount === 0 || saving}>
           {saving ? 'Saving' : 'Save changes'}
         </Button>
       </ButtonGroup>
@@ -104,8 +104,9 @@ export function SaveBar({
 /**
  * Copies `value`, then says so in a status region. The clipboard is reached
  * from the click handler only, which is the one place the browser permits it.
+ * A `secret` value is not kept in the desktop's clipboard.
  */
-export function CopyButton({ value, label }: { value: string; label: string }) {
+export function CopyButton({ value, label, secret = false }: { value: string; label: string; secret?: boolean }) {
   const [copied, setCopied] = useState(false);
   const toast = useOptionalToast();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -124,7 +125,7 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
     }
   }
   return (
-    <Button type="button" size="xs" onClick={copy} aria-label={`Copy ${label}`}>
+    <Button type="button" size="xs" data-private={secret || undefined} onClick={copy} aria-label={`Copy ${label}`}>
       {copied ? 'Copied' : 'Copy'}
     </Button>
   );

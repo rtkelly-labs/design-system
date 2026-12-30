@@ -69,6 +69,14 @@ export const floatingSurface = recipe({
   },
 });
 
+// `Menu` and `ContextMenu` are one list, opened two ways. A minimum width so
+// short labels do not make a sliver, and the available height as a cap, so a
+// long menu scrolls inside itself.
+export const menuSurface = recipe({
+  extend: floatingSurface,
+  slots: { popup: 'min-w-48 max-h-(--available-height) overflow-y-auto py-1' },
+});
+
 // The parts only `Popover` and `Menu` render. Kept beside the surface so the
 // header a popover wears is visibly the dialogs' header at a smaller scale.
 export const floatingParts = recipe({
@@ -83,7 +91,7 @@ export const floatingParts = recipe({
     body: 'px-4 py-3 font-sans text-sm leading-relaxed text-content-primary',
     // A highlighted item is marked by the accent *fill* and the inverse ink —
     // `text.inverse on accent.primary`, a pair `check:contrast` audits on
-    // every Level. Not a surface pair: `docs/theming.md` § Selection State is
+    // every Level. Not a surface pair: `DESIGN.md` §5 is
     // why a raised-against-base highlight is ruled out.
     item:
       'flex w-full cursor-default select-none items-center gap-2 px-3 py-1.5 text-left text-sm '
@@ -98,7 +106,7 @@ export const floatingParts = recipe({
     danger: 'text-intent-danger data-[highlighted]:bg-intent-danger',
     indicator: 'flex w-4 shrink-0 justify-center font-bold',
     groupLabel:
-      'px-3 pt-2 pb-1 text-xs font-bold uppercase tracking-wider text-content-secondary',
+      'px-3 pt-2 pb-1 type-group text-content-secondary',
     separator: 'my-1 h-0.5 bg-edge-strong',
   },
 });

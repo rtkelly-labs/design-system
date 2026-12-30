@@ -102,7 +102,7 @@ export const VariationMatrix: Story = {
     <div className="flex flex-col gap-6">
       {AXES.map(([axis, values]) => (
         <section key={axis} className="flex flex-col gap-2">
-          <h3 className="font-mono text-xs uppercase tracking-wide text-content-secondary">{axis}</h3>
+          <h3 className="text-xs font-bold text-content-secondary">{axis}</h3>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {values.map((value) => (
               <figure key={String(value)} className="m-0 flex min-w-0 flex-col gap-1 border border-edge-subtle p-2">
