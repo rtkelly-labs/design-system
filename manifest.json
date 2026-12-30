@@ -1,0 +1,15 @@
+{
+  "pr": "799",
+  "head": "ca233571fb7a1589cbdf24bd96bc18ac8e2bbcf0",
+  "base": "0fe21131de95ee9fcaee8c43bc4a515009d6df16",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 413,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "indexshell-with-previews-mobile"
+  ],
+  "unavailable": [],
+  "failures": []
+}
