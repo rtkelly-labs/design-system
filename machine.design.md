@@ -51,7 +51,7 @@ colors:
 typography:
   display: '"Barlow", "Symbols Nerd Font Mono", "DS Symbols", sans-serif'
   body: '"Barlow", "Symbols Nerd Font Mono", "DS Symbols", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
-  mono: '"IBM Plex Mono", "Symbols Nerd Font Mono", "DS Symbols", "Courier New", monospace'
+  mono: '"JetBrains Mono", "Symbols Nerd Font Mono", "DS Symbols", "Courier New", monospace'
 rounded:
   none: "0px"
   sm: "0px"

@@ -45,7 +45,11 @@ export interface FileDropProps
 function because({ file, reason }: RefusedFile, maxBytes?: number): string {
   switch (reason) {
     case 'type': return `${file.name} is not a type of file this takes.`;
-    case 'size': return `${file.name} is ${formatBytes(file.size)}, and the most is ${formatBytes(maxBytes ?? 0)}.`;
+    case 'size': {
+      const [size, most] = [formatBytes(file.size), formatBytes(maxBytes ?? 0)];
+      // Both are rounded, so a file just over the limit can read the same as the limit.
+      return size === most ? `${file.name} is just over ${most}, which is the most.` : `${file.name} is ${size}, and the most is ${most}.`;
+    }
     case 'count': return `Only one file at a time, so ${file.name} was left out.`;
     case 'folder': return `${file.name} is a folder. Choose the files in it.`;
   }
@@ -82,8 +86,11 @@ export const FileDrop = forwardRef<HTMLInputElement, FileDropProps>(function Fil
 ) {
   // The sentence and not the files, since the rules can change before the next ones are given.
   const [refusal, setRefusal] = useState('');
+  // Counted, so that the same refusal twice is announced twice.
+  const [given, setGiven] = useState(0);
   const give = (files: File[], left: RefusedFile[]) => {
     setRefusal(whyNot(left, maxBytes));
+    setGiven((times) => times + 1);
     onFiles(files, left);
   };
   const { over, dropProps } = useFileDrop({ accept, maxBytes, multiple, disabled, onFiles: give });
@@ -116,7 +123,7 @@ export const FileDrop = forwardRef<HTMLInputElement, FileDropProps>(function Fil
           {prompt ?? (multiple ? 'Choose files, or drop them here' : 'Choose a file, or drop it here')}
         </div>
         {/* A field's error is not announced, because a form's summary does that. This one answers a drop, which moves no focus. */}
-        <span role="status" className="sr-only">{error === undefined ? refusal : ''}</span>
+        <span role="status" className="sr-only">{error === undefined && refusal ? <span key={given}>{refusal}</span> : null}</span>
       </div>
     </FieldFrame>
   );

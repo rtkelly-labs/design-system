@@ -15,7 +15,7 @@ in [`docs/adr/`](./docs/adr/).
 
 **`ColorField` is new.** A colour to type, to choose in the browser's picker, or to pick off the screen where the browser can. `toHex` says whether what was typed is a colour, and `nearestColors(value, LEVELS.sketch.accent)` finds the tokens that look most like one. `PipetteIcon` is new too. Nothing to do.
 
-**`FileDrop` and `StagedFiles` are new.** `FileDrop` is a field to choose files in or drop them on; it holds a drop to `accept` and `maxBytes` and names what it did not take. `StagedFiles` lists what was given while it waits, is sent or fails. `useFileDrop` makes anything else, such as a whole page, somewhere to drop files. Neither sends anything. Nothing to do.
+**`FileDrop` and `StagedFiles` are new.** `FileDrop` is a field to choose files in or drop them on; it holds a drop to `accept` and `maxBytes` and names what it did not take. `StagedFiles` lists what was given while it waits, is sent or fails. `useFileDrop` makes anything else, such as a whole page, somewhere to drop files. Neither sends anything. `UploadIcon` is new too. Nothing to do.
 
 **`ContextMenu` is new.** A `Menu` for the thing under the pointer, on a right click, a long press or the keyboard's menu key: `<ContextMenu label="Actions for billing" trigger={<TableRow>…</TableRow>}>` with `MenuItem`s inside. Keep each action somewhere visible as well. A field inside keeps the browser's menu, and so does an area with `disabled`. `TableRow` now takes a ref, which React 18 needs for this. Nothing to do.
 
@@ -32,12 +32,33 @@ in [`docs/adr/`](./docs/adr/).
 **Violet is purpler, and calmer on paper.** `violet`, and so `accent.secondary` and `delta.moved`, is `#ca95fe` on `slate` and `#7719b6` on `sketch`. On `slate`, `orange` is `#fe9b45`, `blue` is `#47c5ff` and `pink` is `#ff8bbf`. Nothing to do unless you copied the values; reinstall the `slate` terminal scheme for its new blue.
 
 **Icons are Material Symbols, Sharp, at weight 400**, and `lucide-react` is no longer a dependency. Square corners and slimmer lines, one meaning for each icon. What to do:
-- If you import from `lucide-react` and relied on this package to install it, install it yourself, or use the icons exported here: `CloseIcon`, `CheckIcon`, `SearchIcon` and 83 more. An application loads the ones it uses.
+- If you import from `lucide-react` and relied on this package to install it, install it yourself, or use the icons exported here: `CloseIcon`, `CheckIcon`, `SearchIcon` and 88 more. An application loads the ones it uses.
 - An icon takes `size` (`sm` to `2xl`) or follows the text it is in. It hides itself from assistive technology unless it is given a `label`.
 - `Checkbox` is ticked with a tick, not an `X`, and a chosen `Select` option has a tick, not `>`. A test that looks for those characters looks for `[data-slot="icon"]`.
 - `Toast` draws a triangle for a warning and a circle for danger, as `NoteBlock` does. They were the other way round.
 - A status has an icon and not a character: `CheckIcon` for done, `FailedIcon` for failed, `HandIcon` for waiting on a person, `WarningIcon` for a warning. A test that looks for `✓`, `✕` or `!` looks for the word.
+- New: `MoreIcon` for a menu of actions and `DragIcon` for a handle, in place of typed `...` and `::`.
 - New: `drawIcon` draws an icon Material does not have, and `iconProblems` says what in it does not match ([`DESIGN.md` §6](../../DESIGN.md)).
+
+**A figure is quiet or strong**, like a card. `FigureFrame`, `DrawingSheet`, `IndexedSection` and `Steps` take `weight`; quiet is a thin box with the title inside it, and numbered steps; strong is 2px, with the title in a bar, and a tick in each step that is done. The dashed frame with a mark at each corner is gone. What to do:
+- Remove `corner` from `FigureFrame` and `surface` from `IndexedSection`. The type `FigureSurface` is gone.
+- For the heavier drawing you had in `DrawingSheet` and `IndexedSection`, pass `weight="strong"`, on the sheet if you have one.
+- A `FigureFrame` inside something strong stays quiet. Pass it `weight="strong"` too if you want it strong.
+- A quiet figure inside something framed is a line, not a box. If your own container has a frame, put `data-framed` on it. To choose, pass `form="box"` or `form="line"`.
+
+**Arrows, joining lines and fold marks are drawn, not typed.** `FlowDiagram`'s arrows and the lines that join `Timeline` entries are lines, and `ReportDetails` and `DiffView` open with a chevron, not `[+]`. Nothing to do.
+
+**`Steps` shows progress only when a step has a `state`.** Without one it is plain instructions; before, a step with no state counted as done. New: `marker` on a `Step`, and `stateLabels`.
+
+**Capitals are signposts** ([`DESIGN.md` §1](../../DESIGN.md)): the page title, a status, and a group label on a page you work in. Everything else is as you typed it. What to do:
+- A page you work in says so: `data-type-set="dense"` on it, or on `<body>` so that menus and dialogs have it too. `AppShell` sets it for you. Without it, the group labels of `Fieldset`, `FilterBar`, `AlertList`, `ServiceMap` and menus are as typed.
+- `Badge` draws its label in capitals when `accent` is an intent. For a state in another accent add `status`; for something that is not a state, such as a version, use an emphasis accent or `status={false}`. Type the label normally: `Failed`, not `FAILED`.
+- `Tag`, `MetadataGrid`'s tags, `Tabs` captions, `SiteHeader`'s brand, `TLDR`, `Avatar`'s initials, table heads and captions are no longer changed to capitals.
+- `SeverityBadge`, `StatusMark`, `DeltaValue`, `TelemetryGauge` and `NoteBlock` hold their words in sentence case and draw the capitals. A test that looks for `WARN` looks for `Warn`.
+
+**A page title stands on a 2px line, not in a double-ruled box.** `PageTitle`, `Hero` and the `h1` of `Prose`. For the box, pass `framed`; `framed={false}` can go.
+
+**The lines of `SiteHeader` and `SiteFooter` are 2px**, not 4px. Nothing to do.
 
 **`IndexShell` shows one colour at a time.** Open, its close mark is no longer filled and its search field has no outline: one line under the row takes the colour of the group you are in while you type, and is the page's own line otherwise. Every focus ring in the index is in its group's colour.
 
@@ -85,30 +106,38 @@ in [`docs/adr/`](./docs/adr/).
 
 **Code has its own colours.** `syntax` (`keyword`, `string`, `constant`, `function`, `type`, `comment`, `punctuation`) and `codeGround` are new: `--ds-syntax-*`, `--ds-code-ground`, `text-syntax-*` and `bg-code-ground`. Point your highlighter's theme at them instead of at `accent` and `intent`. `CodeBlock` draws on `codeGround`, which is recessed on `slate` and white on `sketch`. A `LevelDefinition` of your own needs `syntax`, `syntaxHue` and `codeGround`.
 
-**Labels on code are plain.** A `CodeBlock`'s file name and inline code in `Prose` are `text.primary`, and the language is `text.muted`. They were accents. Nothing to do unless you matched those colours.
+**Labels on code are plain.** A `CodeBlock`'s file name is `text.primary` and the language is `text.muted`; inline code in `Prose` takes the colour of its sentence. They were accents. Nothing to do unless you matched those colours.
 
-**A button in a field row goes in a `FieldAction`.** `<Inline align="field">` no longer moves items that have no label. Wrap the submit button, `<FieldAction><Button>Add</Button></FieldAction>`, or it sits level with the labels instead of the controls.
+**A button in a field row goes in a `FieldAction`.** `<Inline align="field">` no longer moves items that have no label. Wrap the submit button, `<FieldAction><Button>Add</Button></FieldAction>`, or it sits level with the labels instead of the controls. In development, a `Button` there without one is warned about once.
 
 **`Modal`, `AlertDialog` and `Drawer` take `open` and `onOpenChange`.** They replace `isOpen` and `onClose`, and match `Popover`, `Menu` and `Tooltip`. Write `<Modal open={open} onOpenChange={setOpen}>`. `onOpenChange` is given `false` on every dismissal, so a handler that clears something else is `(next) => { if (!next) clear(); }`.
 
-**Interface text is set in Barlow, not in mono.** Buttons, fields, labels, messages, badges, navigation, tables and chart labels move to the text face, with tabular figures where numbers line up. Code, paths, ids, tokens, logs and span names stay in IBM Plex Mono. If a table cell or a badge of yours holds code, wrap it in `<code>` or give it `font-mono`.
+**Interface text is set in Barlow, not in mono.** Buttons, fields, labels, messages, badges, navigation, tables and chart labels move to the text face, with tabular figures where numbers line up. Code, paths, ids, tokens, logs and span names stay in the mono face. If a table cell or a badge of yours holds code, wrap it in `<code>` or give it `font-mono`.
 
 **Components no longer draw terminal marks.** `[ ]`, `>` and `//` are gone from titles, labels, field messages, tooltips and empty states. What to do:
 - `Divider` draws a line (dashed on `sketch`). `variant="terminal"` and `variant="pencil"` draw the characters; `variant="auto"` is removed. `AsciiDivider` follows it.
 - `Slide`'s footer no longer says `BRUTALIST PRESENTATION ENGINE`.
 - A test that finds a dialog, tooltip or field message by `'[ Title ]'` or `'> Message'` finds it by its own text.
 
-**Type roles.** `type-title`, `type-heading`, `type-body`, `type-label`, `type-note`, `type-data`, `type-stat`, `type-code` and `type-stamp` set the font, size, weight and case of a piece of text by what it is. `data-type-set="dense"` on a container draws them smaller for dashboards, and overriding a setting such as `--ds-font-mono`, or one role such as `--ds-role-label-strength`, swaps it for everything inside. Every field of every role is yours to change, and a set of your own is one `[data-type-set="yours"]` rule. `TypeSpecimen` shows them all. Buttons and form controls use them for their font and strength, and keep the control scale's sizes, so text areas and a `Select`'s options now match the field at every `size` (16px at `md`, were 14px). `SegmentedControl`'s label is strong and its choices are not, and `ErrorSummary`'s title is 20px (was 18px) ([ADR 0017](./docs/adr/0017-type-is-asked-for-by-role.md)).
+**Type roles.** `type-title`, `type-heading`, `type-body`, `type-label`, `type-note`, `type-data`, `type-stat`, `type-code`, `type-status` and `type-group` set the font, size, weight and case of a piece of text by what it is. `data-type-set="dense"` on a container draws them smaller, and group labels in capitals, on a page you work in, and overriding a setting such as `--ds-font-mono`, or one role such as `--ds-role-label-strength`, swaps it for everything inside. Every field of every role is yours to change, and a set of your own is one `[data-type-set="yours"]` rule. `TypeSpecimen` shows them all. Buttons and form controls use them for their font and strength, and keep the control scale's sizes, so text areas and a `Select`'s options now match the field at every `size` (16px at `md`, were 14px). `SegmentedControl`'s label is strong and its choices are not, and `ErrorSummary`'s title is 20px (was 18px) ([ADR 0017](./docs/adr/0017-type-is-asked-for-by-role.md)).
 
 **Tables, lists and records use the type roles.** They follow a set or a swapped setting like everything else. What moves by default: `IncidentTimeline` and `TraceViewer` titles are 20px (were 16px); the main figures in `TraceViewer` for an agent run and `RunTree` are 20px (were 18px); `MetadataGrid` values, a `TableFooter` and the code values in a trace's details are 14px (were 13px); a `RunTree` name is 14px (it took the page's size). Table headings are bold, not semibold.
+
+**Charts use the type roles.** Axis and value text is `type-note`, and a chart's title and marks are `type-label`, so a swapped font or strength reaches the text inside a drawing. The titles of `LatencyHistogram` and `LatencyHeatmap` are now strong, as `TimeSeriesChart`'s is, and `BarChart`'s figures line up. The room round a plot is fixed: check a chart if you make `note` or `label` much larger.
 
 **`DocsLayout`'s `sidebarOpen` needs `onCloseSidebar`.** An open drawer holds focus, so one that could not be closed trapped the reader. If you pass `sidebarOpen`, pass both; `DocsLayoutProps` is now a type, not an interface, so extend it with `&`.
 
 **`Slide` no longer prints `RYANKELLY.DEV`.** It has no footer unless you give it one: pass `footer="your-site.dev"` to keep the line.
 
-**Severity and state words are in sentence case.** `SeverityBadge` and the label of a `LogViewer` row read `Warn`, not `WARN`, and `IncidentTimeline`'s status reads `Resolved`. `TelemetryGauge` looks the same, but its text is `Cruise`. A test that looks for the capitals looks for the word.
+**Severity and state words are in sentence case.** The label of a `LogViewer` row reads `Warn`, not `WARN`, and `IncidentTimeline`'s status is `Resolved`. A test that looks for the capitals looks for the word.
 
 **Text and headings are set in Barlow**, which replaces Inter and Space Grotesk. If you import `theme.css` and bring your own fonts, load Barlow or set `--font-barlow`; `--font-inter` and `--font-space-grotesk` are no longer read. `styles.css` widens the space between words by 0.06em on `body`, because Barlow's is narrow; if you import only `theme.css`, set it yourself. The smallest text is now 13px (was 12px, and 9 to 11px in chart ticks and small marks): `--ds-type-caption` and `text-xs` are `0.8125rem`, because Barlow is as tall at 13px as Inter was at 12px. Your own `text-xs` moves with it, and the time charts, `ServiceMap` and `BarChart` give their labels more room. `DS Brackets` is gone: Barlow's own brackets sit level with its capitals. On `sketch`, running text resolves to the 500 cut, because Barlow has no variable build.
+
+**Code is set in JetBrains Mono**, which replaces IBM Plex Mono. Both are 600/1000 wide, so columns keep their width. What to do:
+- If you import `theme.css` and bring your own fonts, load JetBrains Mono or set `--font-jetbrains-mono`; `--font-ibm-plex-mono` is no longer read.
+- Its code ligatures are off: `styles.css` sets `font-variant-ligatures: no-contextual` on `html`. With `theme.css` alone, add that rule yourself. For one block that should have them, set `font-variant-ligatures: normal`.
+
+**Inline code in `Prose` is quieter**: a `surface.sunken` tint at 0.9em and medium weight, in the colour of its sentence. It was a bordered `surface.raised` chip in `accent.secondary`, semibold. Nothing to do; `--tw-prose-code` is now `currentColor`.
 
 **`slate`'s ground is slate, not indigo.** `surface.base` is `#1e2428` (was `#12121f`), `raised` `#2a3237`, `sunken` `#171c20`; borders are the same grey, and `text.muted` and `accent.quiet` are lifted to hold 4.5:1 on `raised`. Accents and intents did not move; `palette.pink` did, by one step. Nothing to do if you address colours by role. Reinstall the terminal themes, and replace any copied hex.
 

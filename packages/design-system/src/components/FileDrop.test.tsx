@@ -62,6 +62,21 @@ describe('FileDrop', () => {
     expect(status.textContent).toBe('');
   });
 
+  it('announces the same refusal again when the same file is given again', () => {
+    render(<FileDrop label="Statements" accept=".csv" onFiles={() => {}} />);
+    drag('drop', holding([exe]));
+    const said = screen.getByRole('status').firstChild;
+    drag('drop', holding([exe]));
+    expect(screen.getByRole('status').firstChild).not.toBe(said);
+    expect(screen.getByRole('status').textContent).toBe('setup.exe is not a type of file this takes.');
+  });
+
+  it('does not give one size as both the file and the limit', () => {
+    render(<FileDrop label="Statements" maxBytes={1024 ** 2} onFiles={() => {}} />);
+    drag('drop', holding([new File([new Uint8Array(1024 ** 2 + 1)], 'march.csv')]));
+    expect(described()).toBe('march.csv is just over 1 MiB, which is the most.');
+  });
+
   it('keeps the limit a file broke when the limit changes', () => {
     const { rerender } = render(<FileDrop label="Statements" maxBytes={2} onFiles={() => {}} />);
     drag('drop', holding([csv]));
