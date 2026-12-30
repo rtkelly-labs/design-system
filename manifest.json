@@ -1,0 +1,33 @@
+{
+  "pr": "767",
+  "head": "66792946d61dd1d49243172b292ad97af0c304e5",
+  "base": "786647a9f70e72a606d06e3b83561ec925a6fbbf",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 370,
+  "baseStatus": "rendered",
+  "changed": [
+    "indexshell-default-mobile",
+    "indexshell-footer-with-options-mobile",
+    "indexshell-index-open-mobile",
+    "indexshell-stepped-in-mobile",
+    "indexshell-default",
+    "indexshell-footer-in-the-corner",
+    "indexshell-footer-with-options",
+    "indexshell-index-open",
+    "indexshell-index-with-everything",
+    "indexshell-more-below",
+    "indexshell-panes",
+    "indexshell-sections",
+    "indexshell-stepped-in",
+    "indexshell-with-context"
+  ],
+  "added": [
+    "indexshell-launcher-mobile",
+    "indexshell-dock",
+    "indexshell-dock-raised",
+    "indexshell-launcher"
+  ],
+  "unavailable": [],
+  "failures": []
+}
