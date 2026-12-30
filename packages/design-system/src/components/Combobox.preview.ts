@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '0988e9c63e18',
+  reviewed: '45e5c612e2da',
   entries: {
     Combobox: {
       summary: 'One choice from a long list, or several, found by typing.',

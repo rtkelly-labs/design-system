@@ -175,6 +175,23 @@ describe('Combobox, with options fetched as it is typed', () => {
     expect(options()).toEqual(['Argentina']);
     expect(new FormData(screen.getByTestId<HTMLFormElement>('form')).get('country')).toBe('ie');
   });
+
+  it.each([
+    ['one', Combobox, 'Ireland'],
+    ['several', MultiCombobox, ''],
+  ] as const)('keeps a choice that only the search found: %s', async (_, Kind, text) => {
+    // Clearing the search puts the first options back in the same update as the choice.
+    function People() {
+      const [found, setFound] = useState(ALL.slice(0, 1));
+      return <form data-testid="form"><Kind label="Country" name="country" options={found} onSearch={(typed) => setFound(typed ? ALL.slice(2) : ALL.slice(0, 1))} /></form>;
+    }
+    render(<People />);
+    await type('irel');
+    await press('Enter');
+    expect(field().value).toBe(text);
+    expect([...document.querySelectorAll('[data-slot="combobox-chip"]')].map((chip) => chip.textContent)).toEqual(text ? [] : ['Ireland']);
+    expect(new FormData(screen.getByTestId<HTMLFormElement>('form')).getAll('country')).toEqual(['ie']);
+  });
 });
 
 describe('MultiCombobox', () => {

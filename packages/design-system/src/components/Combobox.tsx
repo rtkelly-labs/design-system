@@ -231,6 +231,8 @@ const ComboboxFrame = forwardRef<HTMLInputElement, ComboboxFrameProps>(function 
         }}
         onValueChange={(next) => {
           const now = Array.isArray(next) ? next : next ? [next] : [];
+          // Before the list closes, which can put back options that do not hold this one.
+          setKnown((before) => new Map([...before, ...now.map((option) => [option.value, option] as const)]));
           onChoose(now.map((option) => option.value));
         }}
       >
