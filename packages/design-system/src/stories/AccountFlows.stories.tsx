@@ -121,7 +121,7 @@ export const ResetPasswordMismatch: Story = {
 };
 
 /**
- * Account settings inside `IndexShell`: issue 50's form — a `Select`, a
+ * Account settings inside `AppShell`: issue 50's form — a `Select`, a
  * `RadioGroup`, a `Switch` and a disabled field among grouped `Fieldset`s —
  * and a delete behind `AlertDialog`. Confirming reports through `Toast` and
  * turns the button into the way to cancel, so focus returns to it.

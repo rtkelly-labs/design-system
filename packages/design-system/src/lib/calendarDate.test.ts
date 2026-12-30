@@ -50,6 +50,11 @@ describe('calendarDate', () => {
     expect(clampDate(addDays('9999-12-31', 1), undefined, '2030-01-01')).toBe('2030-01-01');
   });
 
+  it('stops at the first day a field can hold, and does not come round to the last', () => {
+    expect(clampDate(addDays('0001-01-01', -1))).toBe('0001-01-01');
+    expect(clampDate(addMonths('0001-01-01', -13))).toBe('0001-01-01');
+  });
+
   it('keeps a day inside the limits', () => {
     expect(clampDate('2026-01-01', '2026-02-01', '2026-03-01')).toBe('2026-02-01');
     expect(clampDate('2026-04-01', '2026-02-01', '2026-03-01')).toBe('2026-03-01');

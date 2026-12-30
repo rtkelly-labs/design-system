@@ -7,8 +7,8 @@
  *
  * The components are found, not listed (`subjects.tsx`), so a new one is covered when it is
  * exported. `scripts/check-component-contract.mjs` asks some of the same questions of the source.
- * It stays, because it answers for React 18, where a component that only spreads its props drops
- * the ref; this suite runs on React 19, where the ref is one of the props.
+ * Its question about refs is from when the package allowed React 18, where a component that only
+ * spreads its props drops the ref. From React 19 the ref is one of the props, which is what this asks.
  */
 
 import { cleanup, render } from '@testing-library/react';

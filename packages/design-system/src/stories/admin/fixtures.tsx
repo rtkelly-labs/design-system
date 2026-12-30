@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { DashboardIcon, DatabaseIcon, EditIcon, FileIcon, ImageIcon, LineChartIcon, MessageIcon, RefreshIcon, SettingsIcon, ShieldCheckIcon, SlidersIcon, UsersIcon } from '../../icons';
-import { IndexShell, ShellPage } from '../../components/IndexShell';
-import type { IndexShellGroup } from '../../components/IndexShell';
+import { AppShell, ShellPage } from '../../components/AppShell';
+import type { AppShellGroup } from '../../components/AppShell';
 import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
 import { DataTable } from '../../components/DataTable';
@@ -29,7 +29,7 @@ const NotBuilt = () => <EmptyState title="Nothing here yet" description="This vi
 // Finance console
 // ---------------------------------------------------------------------------
 
-const FINANCE_NAV: IndexShellGroup[] = [
+const FINANCE_NAV: AppShellGroup[] = [
   {
     label: 'Money',
     items: [
@@ -138,7 +138,7 @@ export function FinanceConsole({ onSync }: FinanceConsoleProps) {
   const theme = useOptionalTheme();
   const current = FINANCE_NAV.flatMap((group) => group.items).find((item) => item.id === activeId)!;
   return (
-    <IndexShell
+    <AppShell
       label="Admin console"
       data-type-set="dense"
       groups={FINANCE_NAV}
@@ -162,7 +162,7 @@ export function FinanceConsole({ onSync }: FinanceConsoleProps) {
       <ShellPage key={activeId} title={current.label} actions={<SyncButton onSync={onSync} />}>
         {activeId === 'dashboard' ? <FinanceOverview /> : <NotBuilt />}
       </ShellPage>
-    </IndexShell>
+    </AppShell>
   );
 }
 
@@ -170,7 +170,7 @@ export function FinanceConsole({ onSync }: FinanceConsoleProps) {
 // Content studio
 // ---------------------------------------------------------------------------
 
-const STUDIO_NAV: IndexShellGroup[] = [
+const STUDIO_NAV: AppShellGroup[] = [
   {
     label: 'Write',
     items: [
@@ -244,7 +244,7 @@ export function ContentStudio() {
   const [activeId, setActiveId] = useState('posts');
   const current = STUDIO_PAGES.find((item) => item.id === activeId)!;
   return (
-    <IndexShell
+    <AppShell
       label="Content studio"
       data-type-set="dense"
       groups={STUDIO_NAV}
@@ -269,6 +269,6 @@ export function ContentStudio() {
       >
         {activeId === 'posts' ? <StudioPosts /> : <NotBuilt />}
       </ShellPage>
-    </IndexShell>
+    </AppShell>
   );
 }

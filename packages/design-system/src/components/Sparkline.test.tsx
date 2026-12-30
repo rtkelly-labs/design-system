@@ -7,7 +7,6 @@ describe('Sparkline', () => {
     const { container } = render(<Sparkline data={[10, 20, 15, 30, 25]} />);
 
     const svg = container.querySelector('svg');
-    expect(svg).toBeDefined();
     expect(svg?.getAttribute('data-slot')).toBe('sparkline');
     expect(svg?.getAttribute('width')).toBe('120');
     expect(svg?.getAttribute('height')).toBe('32');
@@ -17,7 +16,6 @@ describe('Sparkline', () => {
     const { container } = render(<Sparkline data={[]} />);
 
     const line = container.querySelector('line');
-    expect(line).toBeDefined();
     expect(line?.getAttribute('stroke')).toBe('var(--ds-border-subtle)');
   });
 

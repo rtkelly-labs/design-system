@@ -1,25 +1,33 @@
-import { GAP, change, drawnRect, frontWindow, reduceWindows } from './windows.ts';
-import type { Area, DesktopWindow, Rect, WindowAction } from './windows.ts';
+import { GAP, drawnRect, frontWindow, newWindow } from './windows.ts';
+import type { Area, DesktopWindow, Rect, Snap } from './windows.ts';
 
 /**
- * Which windows are together, and whether they are tiled: plain data over the
- * windows of `windows.ts`, in one reducer. A window is in one workspace, and
- * only the workspace somebody is at is drawn.
+ * Which windows are together, and whether they are tiled: plain data and one
+ * reducer. Each window says what workspace it is in, so it is always in one,
+ * and only the workspace somebody is at is drawn.
  */
 
-export interface Workspace {
-  /** Its windows, in the order their tiles go. */
-  ids: readonly string[];
-  /** How much of the width the first tile has, from 0 to 1. `null` is a workspace whose windows float. */
-  split: number | null;
+export interface PlacedWindow extends DesktopWindow {
+  /** Counted from 0. */
+  workspace: number;
+  /** Its turn among the tiles there, the lowest first. */
+  turn: number;
 }
 
 export interface Desktop {
-  windows: readonly DesktopWindow[];
-  workspaces: readonly Workspace[];
-  /** The one being looked at, counted from 0. */
+  /** In the order they were opened, whatever is done to them: moving an iframe in the document loads its page again. */
+  windows: readonly PlacedWindow[];
+  /** Of each workspace, how much of the width its first tile has, from 0 to 1. `null` is one whose windows float. */
+  splits: readonly (number | null)[];
+  /** The workspace being looked at, counted from 0. */
   at: number;
 }
+
+/** What is done to one window by hand. */
+export type WindowAction =
+  | { type: 'open' | 'close' | 'raise' | 'minimise'; id: string }
+  | { type: 'place'; id: string; rect: Rect }
+  | { type: 'snap'; id: string; snap: Snap | null };
 
 export type DesktopAction =
   | WindowAction
@@ -40,59 +48,69 @@ const NARROWEST = 0.2;
 /** Past this many, each window split off would be half as large as the last, so they share the desktop evenly. */
 const MOST_SPLIT = 4;
 
-const empty: Workspace = { ids: [], split: null };
+const inReach = (split: number) => Math.min(1 - NARROWEST, Math.max(NARROWEST, split));
 
-export function startWith(windows: readonly DesktopWindow[]): Desktop {
-  return { windows, at: 0, workspaces: Array.from({ length: WORKSPACES }, (_, i) => (i === 0 ? { ...empty, ids: windows.map((w) => w.id) } : empty)) };
-}
-
-export const workspaceOf = ({ workspaces }: Desktop, id: string) => workspaces.findIndex((one) => one.ids.includes(id));
-export const isTiled = ({ workspaces, at }: Desktop) => workspaces[at]!.split !== null;
-
-/** The windows of the workspace somebody is at, in its order. */
-export const windowsHere = ({ windows, workspaces, at }: Desktop): readonly DesktopWindow[] =>
-  workspaces[at]!.ids.flatMap((id) => windows.find((w) => w.id === id) ?? []);
-
-const edit = (desktop: Desktop, at: number, next: Partial<Workspace>): Desktop => ({
-  ...desktop,
-  workspaces: desktop.workspaces.map((one, i) => (i === at ? { ...one, ...next } : one)),
+export const startWith = (windows: readonly DesktopWindow[]): Desktop => ({
+  windows: windows.map((w, turn) => ({ ...w, workspace: 0, turn })),
+  splits: Array.from({ length: WORKSPACES }, () => null),
+  at: 0,
 });
 
-const without = (desktop: Desktop, id: string): Desktop => ({
-  ...desktop,
-  workspaces: desktop.workspaces.map((one) => (one.ids.includes(id) ? { ...one, ids: one.ids.filter((other) => other !== id) } : one)),
-});
+/** The windows of a workspace, or of the one somebody is at, in its order. */
+export const windowsIn = ({ windows }: Desktop, workspace: number): readonly PlacedWindow[] =>
+  windows.filter((w) => w.workspace === workspace).sort((a, b) => a.turn - b.turn);
+export const windowsHere = (desktop: Desktop) => windowsIn(desktop, desktop.at);
+export const isTiled = ({ splits, at }: Desktop) => splits[at] !== null;
+
+const last = (windows: readonly PlacedWindow[], key: 'z' | 'turn') => Math.max(0, ...windows.map((w) => w[key])) + 1;
 
 export function reduceDesktop(desktop: Desktop, action: DesktopAction): Desktop {
-  const { windows, workspaces, at } = desktop;
-  const here = workspaces[at]!;
+  const { windows, splits, at } = desktop;
+  const the = (id: string) => windows.find((w) => w.id === id);
+  const change = (id: string, next: Partial<PlacedWindow>): Desktop => ({ ...desktop, windows: windows.map((w) => (w.id === id ? { ...w, ...next } : w)) });
+  const changeHere = (next: (w: PlacedWindow) => PlacedWindow): Desktop => ({ ...desktop, windows: windows.map((w) => (w.workspace === at ? next(w) : w)) });
+  const toFront = { minimised: false, z: last(windows, 'z') };
   switch (action.type) {
     case 'open': {
-      const next = { ...desktop, windows: reduceWindows(windows, action) };
-      const there = workspaceOf(desktop, action.id);
-      return there === -1 ? edit(next, at, { ids: [...here.ids, action.id] }) : { ...next, at: there };
+      const open = the(action.id);
+      return open
+        ? { ...change(open.id, toFront), at: open.workspace }
+        : { ...desktop, windows: [...windows, { ...newWindow(action.id, windows), workspace: at, turn: last(windows, 'turn') }] };
     }
     case 'close':
-      return without({ ...desktop, windows: reduceWindows(windows, action) }, action.id);
+      return { ...desktop, windows: windows.filter((w) => w.id !== action.id) };
+    case 'raise':
+      return change(action.id, toFront);
+    case 'minimise':
+      return change(action.id, { minimised: true });
+    case 'place':
+      return change(action.id, { rect: action.rect, snap: null });
+    case 'snap':
+      return change(action.id, { snap: action.snap });
     case 'show-desktop':
-      return { ...desktop, windows: here.ids.reduce((all, id) => change(all, id, { minimised: true }), windows) };
+      return changeHere((w) => ({ ...w, minimised: true }));
     case 'tile':
-      return edit({ ...desktop, windows: here.ids.reduce((all, id) => change(all, id, { snap: null }), windows) }, at, { split: HALF });
-    case 'float':
-      return edit({ ...desktop, windows: (action.area ? asPlaced(desktop, action.area) : []).reduce((all, w) => change(all, w.id, w), windows) }, at, { split: null });
-    case 'split':
-      return here.split === null ? desktop : edit(desktop, at, { split: Math.min(1 - NARROWEST, Math.max(NARROWEST, here.split + action.by)) });
-    case 'swap':
-      return edit(desktop, at, { ids: here.ids.map((id) => (id === action.id ? action.with : id === action.with ? action.id : id)) });
-    case 'go':
-      return workspaces[action.to] ? { ...desktop, at: action.to } : desktop;
-    case 'send': {
-      const to = workspaces[action.to];
-      if (!to || to.ids.includes(action.id)) return desktop;
-      return edit({ ...without(desktop, action.id), windows: reduceWindows(windows, { type: 'raise', id: action.id }), at: action.to }, action.to, { ids: [...to.ids, action.id] });
+      return { ...changeHere((w) => ({ ...w, snap: null })), splits: splits.with(at, HALF) };
+    case 'float': {
+      const placed = action.area ? asPlaced(desktop, action.area) : [];
+      return { ...changeHere((w) => placed.find(({ id }) => id === w.id) ?? w), splits: splits.with(at, null) };
     }
-    default:
-      return { ...desktop, windows: reduceWindows(windows, action) };
+    case 'split': {
+      const split = splits[at] ?? null;
+      return split === null ? desktop : { ...desktop, splits: splits.with(at, inReach(split + action.by)) };
+    }
+    case 'swap': {
+      const [one, other] = [the(action.id), the(action.with)];
+      if (!one || !other) return desktop;
+      return { ...desktop, windows: windows.map((w) => (w === one ? { ...w, turn: other.turn } : w === other ? { ...w, turn: one.turn } : w)) };
+    }
+    case 'go':
+      return action.to in splits ? { ...desktop, at: action.to } : desktop;
+    case 'send': {
+      const sent = the(action.id);
+      if (!sent || sent.workspace === action.to || !(action.to in splits)) return desktop;
+      return { ...change(sent.id, { ...toFront, workspace: action.to, turn: last(windows, 'turn') }), at: action.to };
+    }
   }
 }
 
@@ -130,14 +148,14 @@ function grid(count: number): readonly Rect[] {
 
 /** The tile of each window that has one. None, in a workspace whose windows float. */
 export function tilesOf(desktop: Desktop): ReadonlyMap<string, Rect> {
-  const { split } = desktop.workspaces[desktop.at]!;
+  const split = desktop.splits[desktop.at] ?? null;
   const shown = windowsHere(desktop).filter((w) => !w.minimised);
   const places = split === null ? [] : layout(shown.length, split);
   return new Map(places.map((place, i) => [shown[i]!.id, place]));
 }
 
 /** The windows here with a tile's place as their own. */
-export function asPlaced(desktop: Desktop, area: Area): readonly DesktopWindow[] {
+export function asPlaced(desktop: Desktop, area: Area): readonly PlacedWindow[] {
   const tiles = tilesOf(desktop);
   const [across, down] = [area.width - GAP, area.height - GAP];
   return windowsHere(desktop).map((w) => {
@@ -179,25 +197,30 @@ export function neighbour(desktop: Desktop, area: Area, way: Direction): Desktop
  * is laid out, 0 for floating or the first tile's part of a hundred:
  * `1.50_editor_inbox.0_kanban.0.0`. `null` when there is nothing to say.
  */
-export function writeWorkspaces({ workspaces, at }: Desktop): string | null {
-  if (at === 0 && workspaces.every((one, i) => one.split === null && (i === 0 || one.ids.length === 0))) return null;
-  return [at + 1, ...workspaces.map(({ ids, split }) => [Math.round((split ?? 0) * 100), ...ids].join('_'))].join('.');
+export function writeWorkspaces(desktop: Desktop): string | null {
+  const { windows, splits, at } = desktop;
+  // `?open=` has the windows from back to front, so that is the order they come back in with nothing said.
+  const asOpened = [...windows].sort((a, b) => a.z - b.z).every((w, i, all) => w.workspace === 0 && (i === 0 || w.turn > all[i - 1]!.turn));
+  if (at === 0 && asOpened && splits.every((split) => split === null)) return null;
+  return [at + 1, ...splits.map((split, i) => [Math.round((split ?? 0) * 100), ...windowsIn(desktop, i).map((w) => w.id)].join('_'))].join('.');
 }
 
-/** The windows of a link in their workspaces. One the link does not place is in the first. */
+/** The windows of a link in their workspaces. One the link does not place is in the first, after those it does. */
 export function readWorkspaces(value: string | null, windows: readonly DesktopWindow[]): Desktop {
   const start = startWith(windows);
   if (!value) return start;
   const [at, ...parts] = value.split('.');
-  const placed = parts.slice(0, WORKSPACES).reduce((desktop, part, i) => {
-    const [split, ...ids] = part.split('_');
-    const known = [...new Set(ids)].filter((id) => windows.some((w) => w.id === id));
-    const next = known.reduce(without, desktop);
-    const percent = /^\d{1,2}$/.test(split!) ? Number(split) / 100 : 0;
-    return edit(next, i, {
-      ids: [...known, ...next.workspaces[i]!.ids],
-      split: percent ? Math.min(1 - NARROWEST, Math.max(NARROWEST, percent)) : null,
-    });
-  }, start);
-  return reduceDesktop(placed, { type: 'go', to: Number(at) - 1 });
+  const read = parts.slice(0, WORKSPACES).map((part) => part.split('_'));
+  const named = read.flatMap(([, ...ids], workspace) => ids.map((id) => ({ id, workspace })));
+  return reduceDesktop({
+    ...start,
+    windows: start.windows.map((w) => {
+      const turn = named.findIndex(({ id }) => id === w.id);
+      return turn === -1 ? { ...w, turn: named.length + w.turn } : { ...w, turn, workspace: named[turn]!.workspace };
+    }),
+    splits: start.splits.map((_, i) => {
+      const split = read[i]?.[0] ?? '';
+      return /^\d{1,2}$/.test(split) && Number(split) ? inReach(Number(split) / 100) : null;
+    }),
+  }, { type: 'go', to: Number(at) - 1 });
 }

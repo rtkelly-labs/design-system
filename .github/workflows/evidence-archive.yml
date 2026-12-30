@@ -1,6 +1,6 @@
 name: Evidence Archive
 
-# The durable tier (docs/evidence-pipeline.md § Release assets). Actions
+# The durable tier (docs/operations.md). Actions
 # artifacts expire; release assets do not. After every `main` run of `ci.yml`
 # and `reports.yml`, and the daily one of `storybook-walkthrough.yml`, this publishes the parts that
 # run *stored* — never the ones its manifest marks `same-as` — to the week's
@@ -53,7 +53,7 @@ jobs:
 
     steps:
       - name: Checkout Scripts
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: packages/design-system/scripts
           persist-credentials: false

@@ -88,7 +88,7 @@ describe('the contrast floor is Medium-keyed', () => {
 
 describe('video is not the web scaled', () => {
   it('has a type scale of its own', () => {
-    // `remotion-evaluation.md`: "the type scale a 1080p frame needs and a 16px
+    // "The type scale a 1080p frame needs and a 16px
     // web page does not". If one were a multiple of the other, a single scale
     // with a factor would have done and this axis would not be needed.
     const web = MEDIA_DEFINITIONS.web.type;

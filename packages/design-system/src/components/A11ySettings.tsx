@@ -72,7 +72,7 @@ export type A11ySettingsProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' 
  * change about the look of a page is in one place. The theme is still the
  * `ThemeProvider`'s to keep, and "Back to standard" leaves it alone.
  *
- * `IndexShell` and `DocsHeader` offer it already, under the name "Display". Use
+ * `AppShell` and `DocsHeader` offer it already, under the name "Display". Use
  * it directly on a page of settings, and `A11yMenu` for a button that opens it.
  */
 export const A11ySettings = forwardRef<HTMLDivElement, A11ySettingsProps>(function A11ySettings({ className, ...props }, ref) {

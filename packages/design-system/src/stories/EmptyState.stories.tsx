@@ -105,14 +105,14 @@ export const TitleOnly: Story = {
  *
  * The empty state replaces the rows and nothing else, so the columns stay
  * legible and the reader can see what would be listed. `className` is how it
- * loses its own edge here — the table already has one, and two nested boxes
+ * loses its own edge here: the card already has one, and two nested boxes
  * read as a mistake.
  */
 export const InATable: Story = {
   render: () => (
     <Card variant="panel" title="Statements" className="max-w-2xl">
-      <div className="border-2 border-edge-strong">
-        <div className="flex gap-4 border-b-2 border-edge-strong bg-surface-base px-4 py-3 text-xs font-bold text-content-secondary">
+      <div>
+        <div className="flex gap-4 border-b border-edge-default bg-surface-base px-4 py-3 text-xs font-bold text-content-secondary">
           <span className="w-1/2">Statement</span>
           <span className="w-1/4">Period</span>
           <span className="w-1/4">Status</span>

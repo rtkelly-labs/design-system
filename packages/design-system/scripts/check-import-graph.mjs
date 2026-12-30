@@ -36,7 +36,7 @@
  *
  * With `EVIDENCE_DIR` set (CI does), the `--list` census is also written to
  * `$EVIDENCE_DIR/import-graph.json` as an evidence part, pass or fail — see
- * docs/evidence-pipeline.md. The cases live in `scripts/import-cases.mjs`,
+ * docs/operations.md. The cases live in `scripts/import-cases.mjs`,
  * shared with `scripts/evidence-bytes.mjs`.
  */
 

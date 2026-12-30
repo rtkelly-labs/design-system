@@ -3,7 +3,13 @@
  *
  * Every component has one beside it, `Badge.preview.ts` for `Badge.tsx`. The documentation site's
  * catalogue is made of them. They hold data only, so Node reads them without a build, and nothing in
- * the package's entry point reaches one. `docs/previews.md` says how to write and review them.
+ * the package's entry point reaches one.
+ *
+ * The summary is one sentence of plain words: what it is, or when to reach for it. How it is built belongs
+ * in the component's JSDoc. The drawing is the shape that tells it from its neighbours, in a few strokes,
+ * and not a render. For a new component, copy a neighbour's, leave `reviewed: ''`, and run
+ * `pnpm previews:reviewed <Name>`. When the component's code changes, read what changed, look at the
+ * drawing and run it again. Nothing marks them all at once, because nobody has looked at them all.
  */
 
 /** Every kind of mark a drawing has, in the order they are painted: a `box` covers a `tint`. */

@@ -43,13 +43,12 @@ concurrency:
   group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# The commit evidence is filed under (docs/evidence-pipeline.md § Evidence per
-# commit): the PR head on a pull request — not the merge commit GitHub tests,
+# The commit evidence is filed under (docs/operations.md): the PR head on a pull request — not the merge commit GitHub tests,
 # which nobody can check out — and `github.sha` everywhere else. Every
 # `evidence-<part>-<sha>` artifact below is named with it.
 env:
   EVIDENCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-  # Two tiers (docs/evidence-pipeline.md): a pull request's or the merge
+  # Two tiers (docs/operations.md): a pull request's or the merge
   # queue's artifacts are the only copy, kept 14 days; main's are a convenience
   # on the run page for 7, because `evidence-archive.yml` publishes them as
   # release assets that do not expire.
@@ -151,7 +150,7 @@ jobs:
     steps:
       # GitHub's merge commit and its first parent, the base it was merged onto.
       - name: Checkout Repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
 
@@ -176,7 +175,7 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Lint file extensions and naming conventions
         uses: ls-lint/action@a87c5eb4fb26d7af1bd0adba203dd1e76f7e94eb # v2.3.2
@@ -191,7 +190,7 @@ jobs:
       # neither an install nor an API token.
       - name: Conventional PR Title
         if: github.event_name == 'pull_request'
-        uses: amannn/action-semantic-pull-request@0723387faaf9b38adef4775cd42cfd5155ed6017 # v5.5.3
+        uses: amannn/action-semantic-pull-request@b0fd9c20aede61f407aa35cbbc880859a51ceac5 # v6.1.5
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
@@ -207,6 +206,15 @@ jobs:
             ci
             chore
             revert
+
+      # The changelog is made from the pull requests, so a breaking one has to
+      # say what to do in its own description. It is read again on a re-run.
+      - name: Changelog Entry
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: node scripts/changelog.mjs --pr "$PR"
 
       - name: Setup
         uses: ./.github/actions/setup
@@ -300,7 +308,7 @@ jobs:
       # and empties the directory when it moves, so a stale restore costs a
       # cold pass, never a wrong answer.
       - name: ESLint Cache
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: packages/design-system/node_modules/.cache/eslint-ci
           key: eslint-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'packages/design-system/src/**', 'packages/design-system/eslint.config.mjs', 'packages/design-system/scripts/*.mjs') }}
@@ -344,10 +352,8 @@ jobs:
 
       # Last, because it audits everything above it: that every action is pinned
       # to a SHA, every job has a ceiling, every gate in package.json is wired
-      # into a workflow, the rosters in `docs/ci.md` and rule 6 match what this
-      # file runs, and a `rule N` citation resolves to the same rule in both
-      # AGENTS.md and docs/workflow.md. Rule 14 was violated at 24 of 25 sites
-      # when this was written; nothing had ever looked.
+      # into a workflow, every command a document names exists, and a `rule N`
+      # citation resolves to a rule in AGENTS.md.
       - name: Governance
         run: pnpm check:governance
 
@@ -371,7 +377,7 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup
         uses: ./.github/actions/setup
@@ -404,7 +410,7 @@ jobs:
       - name: Upload Telemetry
         if: success() || failure()
         continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: evidence-telemetry-unit-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/telemetry/
@@ -440,7 +446,7 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup
         uses: ./.github/actions/setup
@@ -461,6 +467,11 @@ jobs:
           EVIDENCE_DIR: evidence
         run: pnpm check:import-graph
 
+      # The public types as a consumer compiles them: `type-tests/` imports the
+      # package by name, so `exports` sends it to the dist/index.d.ts just built.
+      - name: Type Tests
+        run: pnpm test:types
+
       # `check:docs` (in `gates`) compares figures in prose; this compares the
       # props and level names in the code fences a consumer copies, against the
       # declarations a consumer installs — `dist/index.d.ts`, so it runs here,
@@ -478,7 +489,7 @@ jobs:
 
       # Evidence, from the dist/ this job just built — none of it builds again,
       # and none of it gates: every step is `continue-on-error`, and sizes are
-      # data, never a ceiling (#510). See docs/evidence-pipeline.md.
+      # data, never a ceiling (#510). See docs/operations.md.
       #
       # `bytes`: shipped CSS, every dist/ file, each consumer import case and
       # each runtime dependency, raw/gzip/brotli. `api`: every declaration file
@@ -516,7 +527,7 @@ jobs:
       - name: Upload Bytes
         if: (success() || failure()) && steps.plan.outputs.store-bytes != 'false'
         continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: evidence-bytes-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/evidence/bytes.json
@@ -527,7 +538,7 @@ jobs:
       - name: Upload Import Graph
         if: (success() || failure()) && steps.plan.outputs.store-import-graph != 'false'
         continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: evidence-import-graph-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/evidence/import-graph.json
@@ -538,7 +549,7 @@ jobs:
       - name: Upload API Surface
         if: (success() || failure()) && steps.plan.outputs.store-api != 'false'
         continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: evidence-api-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/evidence/api/
@@ -550,7 +561,7 @@ jobs:
       - name: Upload Manifest Fragments
         if: success() || failure()
         continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: manifest-fragment-${{ github.job }}
           path: packages/design-system/evidence/fragments/
@@ -587,7 +598,7 @@ jobs:
     # library it links, so nothing is installed at run time. Every job that
     # renders names this exact reference, and `check:governance` holds them
     # equal: a baseline written in one environment and checked in another is
-    # the thing this suite can least afford. See docs/visual-regression.md.
+    # the thing this suite can least afford. See docs/testing.md.
     #
     # `--ipc=host` because Docker's default 64MB `/dev/shm` is what Chromium
     # renders into, and a full-page capture can exhaust it — Playwright's own
@@ -644,7 +655,7 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # The container runs as root over a checkout the runner user owns, and
       # git refuses to read a repository owned by someone else ("dubious
@@ -693,7 +704,7 @@ jobs:
       - name: Previous Verdict
         id: verdict
         if: github.event_name == 'pull_request'
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: packages/design-system/telemetry/verdict
           key: ${{ steps.inputs.outputs.key }}
@@ -722,7 +733,7 @@ jobs:
 
       - name: Upload Shard Key
         if: success() || failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: verdict-key-${{ matrix.shard }}
           path: packages/design-system/telemetry/shard-key/
@@ -735,7 +746,7 @@ jobs:
       - name: Cache Storybook
         if: steps.verdict.outputs.cache-hit != 'true'
         id: storybook-cache
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             packages/design-system/storybook-static
@@ -827,7 +838,7 @@ jobs:
 
       # Edge hierarchy (`tests/edges.spec.ts`): heavy panels and box nesting per asserted
       # story, as a ratchet against `tests/edges.baseline.json`, with limits for a new story
-      # taken from the GOV.UK / Primer / Carbon benchmark in `docs/edge-hierarchy.md`. Same
+      # taken from the GOV.UK / Primer / Carbon benchmark (`pnpm edges:benchmark`). Same
       # build, same browser, one `page.evaluate` a story, so it rides along with the suites.
       - name: Run Edge Hierarchy Tests
         if: steps.verdict.outputs.cache-hit != 'true' && needs.queue.outputs.passed != 'true' && needs.scope.outputs.defer-browser != 'true'
@@ -861,7 +872,7 @@ jobs:
       - name: Upload Telemetry
         if: (success() || failure()) && steps.verdict.outputs.cache-hit != 'true' && needs.queue.outputs.passed != 'true'
         continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: evidence-telemetry-visual-${{ matrix.shard }}-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/telemetry/
@@ -870,7 +881,7 @@ jobs:
 
       - name: Upload Playwright Report on Failure
         if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: evidence-playwright-report-${{ matrix.shard }}-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/playwright-report/
@@ -902,7 +913,7 @@ jobs:
         # here to upload (see Render Evidence on Main).
         if: (success() || failure()) && steps.verdict.outputs.cache-hit != 'true' && steps.plan.outputs.store != 'false'
         continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: evidence-snapshots-${{ matrix.shard }}-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/tests/__snapshots__/
@@ -913,7 +924,7 @@ jobs:
       - name: Upload Manifest Fragments
         if: (success() || failure()) && steps.verdict.outputs.cache-hit != 'true'
         continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: manifest-fragment-${{ github.job }}-${{ matrix.shard }}
           path: packages/design-system/evidence/fragments/
@@ -960,7 +971,7 @@ jobs:
 
     steps:
       - name: Shard Keys
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: verdict-key-*
           merge-multiple: true
@@ -997,12 +1008,12 @@ jobs:
 
       - name: Save Verdict
         if: steps.agreed.outputs.ok == 'true'
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: packages/design-system/telemetry/verdict
           key: ${{ needs.visual.outputs.key }}
 
-  # The run's evidence manifest (docs/evidence-pipeline.md): which parts this
+  # The run's evidence manifest (docs/operations.md): which parts this
   # run produced, which it pointed at its merge base for instead (`sameAs`),
   # and which are absent, with each artifact's name. Built from the fragments
   # `package` and the `visual` shards wrote, and checked against the run's
@@ -1028,13 +1039,13 @@ jobs:
 
     steps:
       - name: Checkout Scripts
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: packages/design-system/scripts
 
       - name: Manifest Fragments
         continue-on-error: true
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: manifest-fragment-*
           merge-multiple: true
@@ -1056,7 +1067,7 @@ jobs:
       - name: Upload Manifest
         if: success() || failure()
         continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: evidence-manifest-ci-${{ env.EVIDENCE_SHA }}
           path: evidence/manifest.json
@@ -1070,8 +1081,8 @@ jobs:
   # change that builds and passes every gate above but breaks a real consumer
   # fails here instead of in the blog.
   #
-  # Its own job rather than a step in `unit`, which has about twenty seconds
-  # of headroom (docs/ci.md): the package build plus a docgen pass and a Next
+  # Its own job rather than a step in `unit`, which has little headroom
+  # under its ceiling: the package build plus a docgen pass and a Next
   # build is a minute or more. It needs the package built first because the
   # site depends on it by `workspace:*` through the exports map, exactly as an
   # npm consumer resolves it.
@@ -1090,7 +1101,7 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup
         uses: ./.github/actions/setup

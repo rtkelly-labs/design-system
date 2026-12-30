@@ -50,7 +50,7 @@ const NO_DOCS_PAGE = {
   'Docs/Layout/Portal': 'A composition of the whole docs chrome; the parts carry the docs.',
   'Foundations/Theme Ladder': 'Renders every Level side by side — a specimen, not an API.',
   'Presentation/SlideDeck': 'A composition. `Slide` carries the props table.',
-  'SaaS/AdminDashboard': 'Two applications composed on IndexShell; IndexShell carries the props table.',
+  'SaaS/AdminDashboard': 'Two applications composed on AppShell; AppShell carries the props table.',
   'SaaS/LandingPage': 'A product mockup, not a published component API.',
   'Showcase/DesignSandbox': 'An interactive sandbox; it takes no props.',
 };
@@ -58,15 +58,10 @@ const NO_DOCS_PAGE = {
 /**
  * The status vocabulary, closed — Storybook's own feature-lifecycle words.
  *
- * The maturity differences inside this package are known, measured and written
- * down in `docs/surface-readiness.md`: `Docs/*` at ~90% with "nothing
- * structural" blocking it, the SaaS mockups at ~20-25% and described there as
- * "screenshots of one specific product". A consumer browsing the sidebar saw one
- * flat list in which `Docs/Content/Prose` and `SaaS/LandingPage` looked equally
- * load-bearing.
- *
- * The gap was never that the maturity was unknown. It was that it was known and
- * not surfaced where the choice gets made.
+ * The tag is the only record of how far to trust a component, shown where the
+ * choice gets made. `stable`: the API has survived a real consumer. `preview`:
+ * fully gated, but nothing depends on it yet; retag it when something does.
+ * `experimental`: it may change or go. `deprecated`: do not start using it.
  */
 const STATUSES = ['stable', 'experimental', 'preview', 'deprecated'];
 
@@ -103,7 +98,7 @@ for (const title of titles) {
   const statuses = STATUSES.filter((status) => tags.has(status));
   if (statuses.length === 0) {
     problems.push(
-      `${title} — no status tag. Add exactly one of: ${STATUSES.join(', ')}, matching docs/surface-readiness.md.`,
+      `${title} — no status tag. Add exactly one of: ${STATUSES.join(', ')}. What each means is in scripts/check-story-conventions.mjs.`,
     );
   } else if (statuses.length > 1) {
     problems.push(`${title} — ${statuses.length} status tags (${statuses.join(', ')}); exactly one.`);

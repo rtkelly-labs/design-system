@@ -2,6 +2,11 @@
 # Estate-wide ban on shell (.sh, .bash, .zsh) and PowerShell (.ps1, .psm1) scripts,
 # and estate-wide ban on ad-hoc CSS (.css) files to guard design-system tokens.
 # Exceptions must be explicitly listed in the `ignore:` section below.
+#
+# Markdown (.md) is banned the same way, except the few documents the whole repository rests on, and the folders that
+# are there to hold documents. A decision is a record in packages/design-system/docs/adr. A measurement or an evaluation
+# belongs in its pull request, a plan in an issue, the reason for a line of code beside it, and anything a command can
+# print nowhere.
 
 ls:
   .sh: exists:0
@@ -10,6 +15,7 @@ ls:
   .ps1: exists:0
   .psm1: exists:0
   .css: exists:0
+  .md: exists:0
   "**":
     .sh: exists:0
     .bash: exists:0
@@ -17,9 +23,10 @@ ls:
     .ps1: exists:0
     .psm1: exists:0
     .css: exists:0
+    .md: exists:0
   scripts:
     .dir: regex:.*
-    .md: regex:.*
+    .md: exists:0
     .json: regex:.*
     .yml: regex:.*
     .yaml: regex:.*
@@ -35,7 +42,7 @@ ls:
     .*: exists:0
   "scripts/**":
     .dir: regex:.*
-    .md: regex:.*
+    .md: exists:0
     .json: regex:.*
     .yml: regex:.*
     .yaml: regex:.*
@@ -85,3 +92,21 @@ ignore:
   # Whitelisted fixture styles (for test application):
   - apps/guardrails-fixture/src/styles/app.src.css
   - apps/guardrails-fixture/src/styles/escape-hatches/canvas-3d.css
+  # The documents. The whole list: add to it only for something the whole repository should read.
+  - AGENTS.md
+  - DESIGN.md
+  - README.md
+  - machine.design.md
+  - packages/design-system/CONTEXT.md
+  - packages/design-system/docs/operations.md
+  - packages/design-system/docs/testing.md
+  # One of each for a package or an app, and none deeper:
+  - "*/*/AGENTS.md"
+  - "*/*/README.md"
+  # Folders that are there to hold documents:
+  - .agents/skills
+  - .claude/skills
+  - packages/design-system/docs/adr
+  - packages/design-system/skills
+  # Yours alone, and not committed (rule 12):
+  - TODO.md

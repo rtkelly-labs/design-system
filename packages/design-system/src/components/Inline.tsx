@@ -100,14 +100,15 @@ const inline = recipe({
  *
  * ```tsx
  * <Inline controlSize="sm">
- *   <Input aria-label="Filter" placeholder="id or title" />
- *   <Select aria-label="Assignee" options={people} />
+ *   <div className="w-56"><Input aria-label="Filter" placeholder="id or title" /></div>
+ *   <div className="w-40"><Select aria-label="Assignee" options={people} /></div>
  *   <Button variant="primary">Add</Button>
  *   <Button square aria-label="Settings"><NerdIcon name="settings" aria-hidden /></Button>
  * </Inline>
  * ```
  *
- * A control's own `size` is an override. Layout only: no frame, no ground, no
+ * A field fills what it is in, so on a row it goes in a box with a width; bare, it
+ * takes the whole line. A control's own `size` is an override. Layout only: no frame, no ground, no
  * shadow and no weight, so it never says how loud what it holds is. A server
  * component — it reads no context.
  */

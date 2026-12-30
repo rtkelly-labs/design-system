@@ -10,7 +10,7 @@
  * **Nothing here skips anything.** `shadow` writes its answer to the job
  * summary and `telemetry/story-selection.json` and exits 0 whatever it finds;
  * both suites still run every story. The criteria for letting it decide are
- * in `docs/ci.md`, and they are counted from the `misses` this writes.
+ * in `docs/operations.md`, and they are counted from the `misses` this writes.
  *
  * It needs `storybook-static/index.json`, for the story ids and the files they
  * import. Without a build, `shadow` reports that and stops.

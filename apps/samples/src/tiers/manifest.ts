@@ -75,6 +75,6 @@ export const COMPONENT_TIERS = {
     'SiteFooter', 'Hero', 'FeatureGrid', 'PricingGrid', 'CTASection', 'DiffView', 'KeyedDiff', 'ChangeIndex',
     'ReportSection',
   ],
-  templates: ['IndexShell', 'ReportDocument', 'StatusPage', 'SectionContainer'],
+  templates: ['AppShell', 'ReportDocument', 'StatusPage', 'SectionContainer'],
   pages: ['ReviewReportPage', 'PullRequestPage', 'SaasLandingPage', 'ObservabilityConsole', 'NotFoundPage', 'ServerErrorPage'],
 } as const satisfies Record<Exclude<TierId, 'tokens'>, readonly Exported[]>;

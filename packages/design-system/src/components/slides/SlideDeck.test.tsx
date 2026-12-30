@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { contourBackground } from '../../lib/backgrounds/generators/contour';
 import { ridgelineBackground } from '../../lib/backgrounds/generators/ridgeline';
@@ -418,6 +418,46 @@ describe('SlideDeck control hints', () => {
     await waitFor(() =>
       expect(document.querySelector('[data-slot="tooltip"]')?.textContent).toBe('Fullscreen (F)'),
     );
+  });
+});
+
+describe('SlideDeck — fullscreen', () => {
+  const deck = () => {
+    const { container } = render(<SlideDeck><Slide title="One">First</Slide><Slide title="Two">Second</Slide></SlideDeck>);
+    return container.querySelector<HTMLElement>('[data-slot="slide-deck"]')!;
+  };
+  /** The browser's part: it says what is fullscreen, whoever asked. */
+  const browserShows = (element: Element | null) => {
+    Object.defineProperty(document, 'fullscreenElement', { value: element, configurable: true });
+    act(() => { document.dispatchEvent(new Event('fullscreenchange')); });
+  };
+  afterEach(() => { Reflect.deleteProperty(document, 'fullscreenElement'); });
+
+  it('goes back to its own size when the browser leaves fullscreen, as Escape makes it do', async () => {
+    const root = deck();
+    root.requestFullscreen = vi.fn(async () => browserShows(root));
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Enter fullscreen' })); });
+    expect(root.style.maxWidth).toBe('100vw');
+    expect(screen.getByRole('button', { name: 'Exit fullscreen' }).getAttribute('aria-pressed')).toBe('true');
+
+    browserShows(null);
+    expect(root.style.maxWidth).toBe('1000px');
+    expect(screen.getByRole('button', { name: 'Enter fullscreen' }).getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('stays its own size when the browser refuses', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const root = deck();
+    root.requestFullscreen = vi.fn().mockRejectedValue(new TypeError('denied'));
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Enter fullscreen' })); });
+    expect(root.style.maxWidth).toBe('1000px');
+    error.mockRestore();
+  });
+
+  it('is not fullscreen because something else on the page is', () => {
+    const root = deck();
+    browserShows(document.body);
+    expect(root.style.maxWidth).toBe('1000px');
   });
 });
 
