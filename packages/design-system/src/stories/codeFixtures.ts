@@ -1,4 +1,4 @@
-import type { CodeExcerpt, CodeReference } from '../lib/code';
+import type { CodeExcerpt, CodeReference, CodeSymbol } from '../lib/code';
 
 /**
  * Lines of `rtkelly-labs/Parquet.SourceGenerator` (MIT) at commit 348590d, the C# source generator
@@ -118,3 +118,16 @@ export const buffersUseLeafColumns: CodeReference[] = [
   { path: 'Emitter/Compound/CompoundBuffers.cs', line: 248, text: '        foreach (LeafColumn col in EmissionPlan.For(model).Columns)', columns: [17, 27] },
   { path: 'Emitter/Compound/CompoundBuffers.cs', line: 248, text: '        foreach (LeafColumn col in EmissionPlan.For(model).Columns)', columns: [35, 47] },
 ];
+
+/** The class that every use in this file is of. */
+export const leafColumn: CodeSymbol = {
+  name: 'LeafColumn',
+  kind: 'class',
+  container: 'Emitter.Compound',
+  signature: 'internal sealed class LeafColumn',
+  summary: 'One leaf column of the flattened emission plan.',
+  path: LEAF_COLUMNS_PATH,
+  line: 24,
+  href: `${sourceUrl(LEAF_COLUMNS_PATH)}#L24`,
+  uses: { count: 91, files: 8 },
+};

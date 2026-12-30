@@ -4,6 +4,7 @@
  * Line numbers count from 1, as an editor shows them. Columns count from 0 and stop before the
  * end, as `String.slice` and the language server protocol count them.
  */
+import type { ReactNode } from 'react';
 import type { Syntax } from './theme';
 
 /** One piece of a line, from a highlighter. */
@@ -82,6 +83,26 @@ export function codePieces({ text, tokens }: Pick<CodeLine, 'text' | 'tokens'>, 
   return pieces;
 }
 
+/** `selected` is what the reader asked for. `finding` is something wrong. `plain` draws nothing of its own, for a mark with a `render`. */
+export type CodeMarkTone = 'selected' | 'finding' | 'plain';
+
+interface CodeMarkPlace {
+  /** The line it starts on. */
+  line: number;
+  /** The last line it covers. Default: the same line. */
+  to?: number;
+  /** The part of that one line it is about. Without it, the whole line. */
+  columns?: CodeColumns;
+  /** Draws that part of the line, such as a `SymbolPopover` of it. Called once for each piece where highlighting cuts it. */
+  render?: (text: string) => ReactNode;
+}
+
+/** A finding has to have a note, because a colour alone does not say what is wrong. */
+export type CodeMark = CodeMarkPlace & (
+  | { tone?: 'selected' | 'plain'; /** Said under the last line it covers. */ note?: ReactNode }
+  | { tone: 'finding'; /** What is wrong, said under the last line it covers. */ note: ReactNode }
+);
+
 /** One place a name is used. */
 export interface CodeReference {
   path: string;
@@ -134,4 +155,25 @@ function withoutStart(tokens: readonly CodeToken[], length: number): CodeToken[]
     left -= cut;
     return cut === token.text.length ? [] : [cut ? { ...token, text: token.text.slice(cut) } : token];
   });
+}
+
+/** A thing that code gives a name to: a class, a function, a type. */
+export interface CodeSymbol {
+  name: string;
+  /** What kind of thing it is, in the words of its language, such as `class` or `method`. */
+  kind: string;
+  /** What it is inside: a namespace, a module or a class. */
+  container?: string;
+  /** How it is declared, on one line or several. */
+  signature?: string;
+  /** What it is for, from its documentation. */
+  summary?: string;
+  /** The file that declares it. */
+  path?: string;
+  /** The line of that file. */
+  line?: number;
+  /** Where the declaration is, such as its line on GitHub. */
+  href?: string;
+  /** How much uses it. */
+  uses?: { count: number; files?: number };
 }

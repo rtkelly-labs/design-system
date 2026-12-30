@@ -16,6 +16,7 @@ in [`docs/adr/`](./docs/adr/).
 - `CodeView`: a file's lines under their own numbers, with some of them picked out and what was found said underneath. It brings no highlighter; give it `tokens`.
 - `ReferenceList`: every place a name is used, as its line of code, grouped by file. Give it the places; it searches nothing.
 - `DependencyLink`: one link of a drawing, and the lines that make it. `DependencyCircle` takes `onLinkSelect`, which adds a Lines button to each neighbour of the selection.
+- `SymbolCard`: what a name in code is, how it is declared, where, and how much uses it. `SymbolPopover` opens the same from the name, in text or in a line of `CodeView`.
 
 **`AppsIcon`, `ClipboardIcon` and `DesktopIcon` are new.** Nothing to do.
 

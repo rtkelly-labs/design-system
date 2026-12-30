@@ -1,6 +1,6 @@
 import { forwardRef, type HTMLAttributes } from 'react';
-import type { CodeExcerpt } from '../../lib/code';
-import { CodeLines, CodePath, type CodeMark } from '../../lib/CodeLines';
+import type { CodeExcerpt, CodeMark } from '../../lib/code';
+import { CodeLines, CodePath } from '../../lib/CodeLines';
 import { recipe } from '../../lib/recipe';
 
 const codeView = recipe({
