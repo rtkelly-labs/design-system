@@ -1,25 +1,40 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import { Button, cn } from '@rtkelly-labs/design-system';
 import { FrontPage, GUTTER, LEDE } from '../front/Front';
 import { Title } from '../front/Title';
+import { PLACES_FOR_TALLEST, SIDES } from './peaks';
+import type { Wish } from './peaks';
 import { Picture } from './Picture';
 
 const never = () => () => {};
-/** `?seed=` in the address stands in for `seed`, to try one. */
-const asked = () => new URLSearchParams(window.location.search).get('seed');
+const asked = () => window.location.search;
+
+/** `?seed=`, `?sun=`, `?tallest=` and `?light=` in the address stand in for the props, to try them. */
+function read(search: string): Wish & { seed?: number } {
+  const params = new URLSearchParams(search);
+  const number = (name: string) => {
+    const value = params.get(name);
+    return value && /^\d{1,9}(\.\d+)?$/.test(value) ? Number(value) : undefined;
+  };
+  const one = <T extends string>(name: string, of: readonly T[]) => of.find((value) => value === params.get(name));
+  const found = { seed: number('seed'), sun: number('sun'), tallest: one('tallest', PLACES_FOR_TALLEST), light: one('light', SIDES) };
+  return Object.fromEntries(Object.entries(found).filter(([, value]) => value !== undefined));
+}
 
 /**
  * A front page whose picture is never the same two days running.
  *
  * The picture is a function of `seed` and reads no clock, so a site passes the day (20261230, say)
  * and everyone sees the same one. It is still. The button draws the next.
+ *
+ * A site that wants a say sets `sun`, `tallest` or `light`, and the seed arranges the rest round it.
  */
-export default function PeaksPage({ title, seed = 20260914 }: { title?: string; seed?: number }) {
+export default function PeaksPage({ title, seed = 20260914, sun, tallest, light }: { title?: string; seed?: number } & Wish) {
   const [on, setOn] = useState(0);
-  const wanted = useSyncExternalStore(never, asked, () => null);
-  const start = wanted && /^\d{1,9}$/.test(wanted) ? Number(wanted) : seed;
+  const search = useSyncExternalStore(never, asked, () => '');
+  const { seed: start, ...wish } = useMemo(() => ({ seed, sun, tallest, light, ...read(search) }), [seed, sun, tallest, light, search]);
 
   return (
     <FrontPage path="/peaks/" places="/docs-home/">
@@ -34,7 +49,7 @@ export default function PeaksPage({ title, seed = 20260914 }: { title?: string; 
             <Button variant="secondary" size="lg" className="bg-surface-base" onClick={() => setOn((now) => now + 1)}>Draw another</Button>
           </div>
         </div>
-        <Picture seed={start + on} className="relative -z-10 mt-6 h-[max(20rem,86vw)] sm:h-[60vw] sm:landscape:absolute sm:landscape:inset-0 sm:landscape:mt-0 sm:landscape:h-auto" />
+        <Picture seed={start + on} wish={wish} className="relative -z-10 mt-6 h-[max(20rem,86vw)] sm:h-[60vw] sm:landscape:absolute sm:landscape:inset-0 sm:landscape:mt-0 sm:landscape:h-auto" />
       </main>
     </FrontPage>
   );

@@ -2,7 +2,9 @@ import { useId } from 'react';
 import type { CSSProperties } from 'react';
 import { cn } from '@rtkelly-labs/design-system';
 import { PLACES } from '../front/places';
-import { faces, LAND, landscape } from './peaks';
+import { landscape } from './appeal';
+import { faces, LAND } from './peaks';
+import type { Peak, Wish } from './peaks';
 
 const LINE = 'slate:stroke-surface-base slate:stroke-[3px] sketch:stroke-content-primary sketch:stroke-[1.75px]';
 const [SUN, SHADE, LIT] = PLACES.map(({ shape }) => shape);
@@ -10,16 +12,21 @@ const [SUN, SHADE, LIT] = PLACES.map(({ shape }) => shape);
 /** The bars cut out of the sun, each thicker than the one above. */
 const BARS = [[8, 5], [26, 8], [46, 11], [69, 14]] as const;
 
-/** A sun going down behind mountains, all of it drawn from one number. */
-export function Picture({ seed, className }: { seed: number; className?: string }) {
+const farFirst = (a: Peak, b: Peak) => b.high - a.high;
+
+/**
+ * A sun going down behind mountains, all of it drawn from one number and whatever `wish` settles.
+ * `--land` is how many times wider than its box the picture is: under the words, only the right of it shows.
+ */
+export function Picture({ seed, wish, className }: { seed: number; wish?: Wish; className?: string }) {
   const disc = useId();
-  const { peaks, sun, light } = landscape(seed);
+  const { far, near, sun, light } = landscape(seed, wish);
   return (
-    <div aria-hidden="true" className={cn('pointer-events-none overflow-hidden', className)}>
+    <div aria-hidden="true" className={cn('pointer-events-none overflow-hidden [--land:2.3] sm:[--land:1.5] sm:landscape:[--land:1]', className)}>
       <svg
         viewBox="-104 -104 208 208"
-        style={{ left: `${sun.x * 100}%`, top: `${sun.y * 100}%`, '--size': sun.size } as CSSProperties}
-        className={cn('absolute w-[calc(46vw*var(--size))] -translate-1/2 sm:w-[calc(38vw*var(--size))] sm:landscape:w-[calc(min(33vw,68svh)*var(--size))]', LINE)}
+        style={{ left: `calc(100% - ${(1 - sun.x) * 100}% * var(--land))`, top: `${sun.y * 100}%`, '--size': sun.size } as CSSProperties}
+        className={cn('absolute w-[calc(60vw*var(--size))] max-w-none -translate-1/2 sm:w-[calc(44vw*var(--size))] sm:landscape:w-[calc(min(33vw,68svh)*var(--size))]', LINE)}
       >
         <clipPath id={disc}><circle r="100" /></clipPath>
         <circle r="100" vectorEffect="non-scaling-stroke" className={SUN} />
@@ -32,9 +39,9 @@ export function Picture({ seed, className }: { seed: number; className?: string 
         viewBox={`0 0 ${LAND.width} ${LAND.height}`}
         preserveAspectRatio="none"
         strokeLinejoin="round"
-        className={cn('absolute right-0 bottom-0 h-full w-[230%] max-w-none *:*:[vector-effect:non-scaling-stroke] sm:w-[150%] sm:landscape:w-full', LINE)}
+        className={cn('absolute right-0 bottom-0 h-full w-[calc(100%*var(--land))] max-w-none *:*:[vector-effect:non-scaling-stroke]', LINE)}
       >
-        {peaks.map((peak) => {
+        {[...[...far].sort(farFirst), ...[...near].sort(farFirst)].map((peak) => {
           const { left, right, whole } = faces(peak);
           return (
             <g key={peak.at}>

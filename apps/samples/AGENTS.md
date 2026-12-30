@@ -123,7 +123,10 @@ Five pages are led by one large picture: `docs-home`, `three-sides`, `spiral`, `
 Each takes a `title`, and `?title=<text>` in the address stands in for it, to try one. `src/apps/front/Title.tsx` sets it
 as large as its box allows, in the statement face, from letter widths kept in `src/apps/front/statement.ts`. That face is
 for the title and nothing else. Try a new layout with one short word, one long word, three words and an accent.
-`peaks` also takes a `seed`, and `?seed=<number>` tries one: look at several, because no two are alike.
+`peaks` is drawn from a `seed`, and also takes `sun` (0.7 to 1.35), `tallest` (`left`, `middle` or `right`) and `light`
+(`left` or `right`). Each works in the address too, as `?seed=20261230&sun=1.2`. The seed walks at random towards what
+`src/apps/peaks/appeal.ts` marks highly, and arranges the rest round what was asked for. Change a mark only after
+looking at a sheet of pictures from many seeds: a high mark on a poor picture is a fault in the mark.
 
 ## Tiers, cards and proposals
 
