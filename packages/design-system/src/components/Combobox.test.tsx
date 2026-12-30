@@ -1,7 +1,8 @@
+import { useState } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { Combobox } from './Combobox';
-import type { ComboboxProps } from './Combobox';
+import { Combobox, MultiCombobox } from './Combobox';
+import type { ComboboxProps, MultiComboboxProps } from './Combobox';
 
 const OPTIONS = [
   { label: 'Argentina', value: 'ar' },
@@ -109,5 +110,113 @@ describe('Combobox', () => {
     expect(field().value).toBe('Ireland');
     expect(onValueChange).not.toHaveBeenCalled();
     expect(onKeyDown.mock.calls).toEqual([['Escape']]);
+  });
+
+  it('lists options under their groups, and narrows inside them', async () => {
+    render(
+      <Country
+        options={[
+          { label: 'Any', value: '*' },
+          { label: 'Argentina', value: 'ar', group: 'Americas' },
+          { label: 'Germany', value: 'de', group: 'Europe' },
+          { label: 'Aruba', value: 'aw', group: 'Americas' },
+        ]}
+      />,
+    );
+    await type('a');
+    expect(options()).toEqual(['Any', 'Argentina', 'Aruba', 'Germany']);
+    expect(screen.getAllByRole('group').map((group) => document.getElementById(group.getAttribute('aria-labelledby') ?? '')?.textContent)).toContain('Americas');
+    await type('ger');
+    expect(options()).toEqual(['Germany']);
+    expect(screen.queryByText('Americas')).toBeNull();
+  });
+});
+
+describe('Combobox, with options fetched as it is typed', () => {
+  const ALL = OPTIONS.filter((option) => !option.disabled);
+
+  it('asks for what is typed, once each, and leaves the narrowing to the caller', async () => {
+    const onSearch = vi.fn();
+    render(<Country options={ALL} onSearch={onSearch} />);
+    await type('emerald');
+    expect(onSearch.mock.calls).toEqual([['emerald']]);
+    // Not one label holds it: the caller said these match.
+    expect(options()).toHaveLength(3);
+    await press('Escape');
+    expect(onSearch.mock.calls).toEqual([['emerald'], ['']]);
+  });
+
+  it('does not search for the label of what was chosen, and starts again once it closes', async () => {
+    const onSearch = vi.fn();
+    render(<Country options={ALL} onSearch={onSearch} />);
+    await type('irel');
+    await press('ArrowDown');
+    await press('Enter');
+    expect(field().value).not.toBe('irel');
+    expect(onSearch.mock.calls).toEqual([['irel'], ['']]);
+  });
+
+  it('says it is loading, and takes nothing from the list before', async () => {
+    const onValueChange = vi.fn();
+    render(<Country options={ALL} onSearch={() => {}} loading onValueChange={onValueChange} />);
+    await type('ger');
+    expect(document.querySelector('[data-slot="combobox-status"]')?.textContent).toContain('Loading…');
+    await press('Enter');
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('keeps what is chosen when a search takes it off the list', async () => {
+    function People() {
+      const [found, setFound] = useState(ALL);
+      return <form data-testid="form"><Country defaultValue="ie" options={found} onSearch={(text) => setFound(ALL.filter((option) => option.value.startsWith(text)))} /></form>;
+    }
+    render(<People />);
+    await type('ar');
+    expect(options()).toEqual(['Argentina']);
+    expect(new FormData(screen.getByTestId<HTMLFormElement>('form')).get('country')).toBe('ie');
+  });
+});
+
+describe('MultiCombobox', () => {
+  const Countries = (props: Partial<MultiComboboxProps>) => <MultiCombobox label="Countries" name="country" options={OPTIONS} {...props} />;
+  const chosen = () => [...document.querySelectorAll('[data-slot="combobox-chip"]')].map((chip) => chip.textContent);
+
+  it('adds each one chosen, empties the field for the next, and submits them all under one name', async () => {
+    const onValueChange = vi.fn();
+    render(<form data-testid="form"><Countries onValueChange={onValueChange} /></form>);
+    await type('irel');
+    await press('Enter');
+    await type('arg');
+    await press('Enter');
+    expect(onValueChange.mock.calls).toEqual([[['ie']], [['ie', 'ar']]]);
+    expect(field().value).toBe('');
+    expect(chosen()).toEqual(['Ireland', 'Argentina']);
+    expect(new FormData(screen.getByTestId<HTMLFormElement>('form')).getAll('country')).toEqual(['ie', 'ar']);
+  });
+
+  it('takes one away with its button, with Backspace, or by choosing it again', async () => {
+    render(<Countries defaultValue={['ar', 'ci', 'ie']} />);
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Remove Côte d’Ivoire' })); await settle(); });
+    expect(chosen()).toEqual(['Argentina', 'Ireland']);
+    await act(async () => { field().focus(); await settle(); });
+    await press('Backspace');
+    expect(chosen()).toEqual(['Argentina']);
+    await type('arg');
+    await press('Enter');
+    expect(chosen()).toEqual([]);
+  });
+
+  it('shows a value whose option has not come as itself, and does not lose it', async () => {
+    const onValueChange = vi.fn();
+    render(<Countries value={['xx']} onValueChange={onValueChange} />);
+    expect(chosen()).toEqual(['xx']);
+    await type('irel');
+    await press('Enter');
+    expect(onValueChange.mock.calls).toEqual([[['xx', 'ie']]]);
+  });
+
+  it('cannot be changed while it is disabled', () => {
+    render(<Countries defaultValue={['ar']} disabled />);
+    expect(screen.getByRole('button', { name: 'Remove Argentina' }).getAttribute('aria-disabled')).toBe('true');
   });
 });
