@@ -1,0 +1,16 @@
+{
+  "pr": "749",
+  "head": "95ad69c20cd489d08c92f2c696d7818815db8ce9",
+  "base": "d1fa345c03738c60325f7d6b478a8dfff56db67b",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 362,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "dependencycircle-files",
+    "dependencycircle-selected"
+  ],
+  "unavailable": [],
+  "failures": []
+}
