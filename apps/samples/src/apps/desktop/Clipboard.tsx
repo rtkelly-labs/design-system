@@ -106,7 +106,7 @@ function Copies({ copies, onCopy, onDrop, nameOf, onOpen }: Pick<ClipboardProps,
       <p role="status" className="sr-only">{copied ? 'Copied' : failed ? 'Copy blocked' : ''}</p>
       <ul ref={list} tabIndex={-1} aria-label="Copied" className="m-0 flex list-none flex-col gap-2 p-0">
         {copies.map((one) => (
-          <li key={one.text} className="flex items-start gap-2 border-2 border-edge-default bg-surface-raised p-3">
+          <li key={one.text} className="flex items-start gap-2 border strong:border-2 border-edge-default bg-surface-raised p-3">
             <div className="min-w-0 flex-1">
               <p className="m-0 line-clamp-3 font-mono text-sm break-words whitespace-pre-wrap">{one.text.slice(0, SEEN)}</p>
               <p className="m-0 mt-1 text-sm"><InlineAction onClick={() => onOpen(one.from)}>From {nameOf(one.from)}</InlineAction></p>
