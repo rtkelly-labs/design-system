@@ -43,6 +43,9 @@ function Backed(props: GeneratedBackgroundProps) {
 /** A still behind text: an SVG in the page, with no script. */
 export const Default: Story = { render: (args) => <Backed {...args} /> };
 
+/** Another place in the same loop. A video gives each frame its own `moment`, and gets the same picture for it every time. */
+export const HalfWayRound: Story = { args: { moment: 0.5 }, render: (args) => <Backed {...args} /> };
+
 function WithPause(props: GeneratedBackgroundProps) {
   const [paused, setPaused] = useState(false);
   return (

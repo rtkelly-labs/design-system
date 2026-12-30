@@ -11,6 +11,8 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**Charts and backgrounds can be drawn at any moment**, for a video frame or a scroll position. Nothing to do. `barsBetween(from, to, moment)` and `seriesBetween` give a chart's data part of the way to its values. `BarChart` takes `valueDomain`, which holds its axis while the bars move, and `formatValue`. `GeneratedBackground` takes `moment`, from 0 to 1, for the still. `animated` still runs on a clock, so do not capture it.
+
 **`Pagination` is a strip on a rule, with no boxes.** The current page is a thicker piece of the rule, and the ends are arrows. Three things to check:
 - It has no padding of its own (it had 24px above and 32px below), so space it from outside. If you passed `className="p-0"`, drop it.
 - It starts at the left and no longer spreads to both edges. `className="text-center"` or `text-end` moves it.
@@ -47,6 +49,8 @@ in [`docs/adr/`](./docs/adr/).
 - `DependencyLayers`: layers in order, counted between, with only the links that break the rule drawn and named.
 
 **`AppsIcon`, `ClipboardIcon` and `DesktopIcon` are new.** Nothing to do.
+
+**A stale `FreshnessIndicator` says less.** It reads `Stale · 5m ago`, not `Stale · updated 5m ago`, so it takes no more room than when it was fresh, and does not wrap and move the page when the data goes stale. Update a test that looks for the old words.
 
 **Heading anchors are the ones `github-slugger` makes.** `slugify` and `Slugger` promised that and missed it three ways, so a link built from one could go nowhere on a page built by `rehype-slug`. Emoji, symbols and punctuation outside ASCII are dropped (`🚀 Getting started` is `-getting-started`). A space at an end is a hyphen, and a tab or line break is dropped: the text is no longer trimmed. A repeated heading skips a number another heading has (`Example`, `Example`, `Example 1` ends in `example-1-1`). Check links you have written by hand to such headings.
 

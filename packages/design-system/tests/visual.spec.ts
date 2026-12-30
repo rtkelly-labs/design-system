@@ -366,6 +366,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-data-barchart--responsive', snapshot: 'barchart-responsive.png' },
   { id: 'components-data-barchart--negative-values', snapshot: 'barchart-negative.png' },
   { id: 'components-data-barchart--negative-values-horizontal', snapshot: 'barchart-negative-horizontal.png' },
+  { id: 'components-data-barchart--part-way', snapshot: 'barchart-part-way.png' },
   { id: 'components-data-sparkline--primary-trend', snapshot: 'sparkline-primary-trend.png' },
   { id: 'components-data-bulletchart--primary-benchmark', snapshot: 'bulletchart-primary-benchmark.png' },
   { id: 'components-data-charttooltip--primary', snapshot: 'charttooltip-primary.png' },
@@ -936,6 +937,16 @@ test.describe('Application shapes', () => {
 });
 
 /** Read from the rendered page: jsdom has no stylesheet, so a unit test could only match class names. */
+test('FreshnessIndicator stays on its line when it goes stale', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-feedback-freshnessindicator--going-stale-in-a-narrow-pane';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const heights = await page.getByTestId('row').evaluateAll((rows) => rows.map((row) => Math.round(row.getBoundingClientRect().height)));
+  expect(heights).toHaveLength(2);
+  expect(heights[1]).toBe(heights[0]);
+});
+
 test.describe('Dividers', () => {
   for (const [level, style] of [['slate', 'solid'], ['sketch', 'dashed']] as const) {
     test(`a divider is a hairline, ${style} on ${level}`, { tag: '@chromium-only' }, async ({ page }) => {

@@ -139,6 +139,30 @@ await document.fonts.ready;
 await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' });
 ```
 
+## Moving something from a frame number
+
+A renderer that asks for one frame at a time, as Remotion does, needs a picture that is a function of
+the frame. Nothing here has to be animated to give one:
+
+- **A chart** draws its data and has no clock. `barsBetween` and `seriesBetween` give the data at a
+  moment from 0 to 1. Hold the axis, with `valueDomain` on `BarChart` and a `[min, max]` `yDomain` on
+  `TimeSeriesChart`: an axis that fits the data grows with it, and the bars stand still.
+- **A generated background** takes `moment`. Do not capture one that is `animated`: it runs on a clock.
+
+```tsx
+// A loop: the frame after the last one is the first.
+const turn = frame / durationInFrames;
+// A change from one state to another: the last frame has arrived.
+const arrived = durationInFrames > 1 ? frame / (durationInFrames - 1) : 1;
+
+<GeneratedBackground background={contourBackground} moment={turn} />
+<BarChart data={barsBetween([], data, arrived)} valueDomain={[0, 100]} formatValue={(value) => value.toFixed(0)} />
+```
+
+Lay a 1080p frame out at 960×540 and have the renderer draw it at twice the size: `scale: 2` in
+Remotion, a device pixel ratio of 2 elsewhere. The smallest text is then 26px. CSS `zoom` is not the
+same: `TimeSeriesChart` measures its width on the screen, so under `zoom` it is drawn at half size.
+
 ## What this is not
 
 - **Not a promise about pixels across platforms.** Font rasterisation and sub-pixel antialiasing

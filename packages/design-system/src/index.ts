@@ -245,6 +245,7 @@ export * from './lib/severity';
 export * from './components/SeverityBadge';
 export * from './components/TimeSeriesChart';
 export * from './lib/latency';
+export * from './lib/between';
 export * from './components/LatencyHistogram';
 export * from './components/LatencyHeatmap';
 export * from './lib/logs';
