@@ -273,10 +273,10 @@ const CASES: readonly VisualCase[] = [
   // `InlineAction` in the table cells it was made for: the button form, a
   // disabled one, and the `href` form side by side.
   { id: 'components-actions-forms-inlineaction--in-table', snapshot: 'inlineaction-in-table.png' },
-  // The weight ladder (D1-D4): quiet, secondary, primary, inverse in one row.
+  // The weight ladder: quiet, secondary, primary, inverse in one row.
   // Baseline to be generated with `/update-snapshots` on the PR.
   { id: 'components-actions-forms-button--variants', snapshot: 'button-variants.png' },
-  // D3: a quiet cancel beside a danger confirm — what a ButtonGroup asks for.
+  // A quiet cancel beside a danger confirm — what a ButtonGroup asks for.
   // Baseline to be generated with `/update-snapshots` on the PR.
   { id: 'components-actions-forms-button-group--danger-beside-quiet', snapshot: 'buttongroup-danger-beside-quiet.png' },
   // The account flows (#252), every state a reader meets on the way through:
@@ -858,7 +858,7 @@ test.describe('Design System Visual Regression - Interaction states', () => {
        * `mouse.down()` lands *mid-interpolation* — measured at rest-to-pressed
        * 23% of the way through, with a 0.93px shadow offset that is a different
        * number on every run. That is exactly the race
-       * `docs/deterministic-rendering.md` tells consumers to suppress, and this
+       * `docs/testing.md` tells consumers to suppress, and this
        * suite is one of the consumers it is written for.
        *
        * Scoped to `#storybook-root` for a related reason: the iframe carries

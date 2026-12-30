@@ -1,38 +1,18 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { contrastRatio } from './theme/contrast';
-import { LEVELS, PALETTE_HUES } from './theme/levels';
+import { expect, it } from 'vitest';
+import { LEVELS } from './theme/levels';
 
-/** DESIGN.md is copied into other tools without the code beside it, so the values it types are checked here. */
 const root = path.resolve(import.meta.dirname, '..');
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8').replace(/\s+/g, ' ');
-const design = read('../../DESIGN.md');
-/** Fails with the sentence that is missing, not with the whole file. */
-const says = (words: string) => expect(design.includes(words), `DESIGN.md should say: ${words}`).toBe(true);
 
-describe('the values DESIGN.md types', () => {
-  it.each(PALETTE_HUES)('give the declared colours of %s', (hue) => {
-    const { slate, sketch } = LEVELS;
-    const cells = [slate.palette, slate.paletteBright, sketch.palette, sketch.paletteBright].map((half) => `\`${half[hue]}\``);
-    says(`| \`${hue}\` | ${cells.join(' | ')} |`);
-  });
+/** DESIGN.md is copied into other tools without the code beside it, where a colour typed in it cannot be checked. */
+it('DESIGN.md holds no colour value', () => {
+  expect(read('../../DESIGN.md').match(/#[0-9a-f]{6}\b/gi) ?? []).toEqual([]);
+});
 
-  it('give the step from the page to a raised surface on slate', () => {
-    const { raised, base } = LEVELS.slate.surface;
-    says(`visibly lighter than the page (${contrastRatio(raised, base).toFixed(2)}:1)`);
-  });
-
-  it('give how close the sketch hues are in luma', () => {
-    const onGround = PALETTE_HUES.map((hue) => contrastRatio(LEVELS.sketch.palette[hue], LEVELS.sketch.surface.sunken));
-    const spread = Math.max(...onGround) / Math.min(...onGround);
-    says(`on \`sketch\` the ten sit within ${spread.toFixed(2)}:1 of each other`);
-  });
-
-  it('do not describe an alias the stylesheet no longer sets', () => {
-    expect(read('src/theme.css')).not.toMatch(/--color-(black|white):/);
-    says('This package no longer sets them.');
-  });
+it('the stylesheet does not set black and white', () => {
+  expect(read('src/theme.css')).not.toMatch(/--color-(black|white):/);
 });
 
 it('the glossary names no Group a Level lacks', () => {

@@ -4,14 +4,13 @@ status: accepted
 
 # Accessibility is strong, and it is the reader's choice
 
-Carries out decision D9, first built in the closed #392. Amends
-[`0004`](./0004-two-axes-level-and-medium.md), which says a token varies by Level or by Medium.
+Amends [`0004`](./0004-two-axes-level-and-medium.md), which says a token varies by Level or by Medium.
 
 ## Context
 
 The code colours were once toned down so that one set would serve every reader. That set served
-nobody well: it lost the hues that made code pleasant to read, and still put two of its colours 0.03
-apart for a reader who cannot see red. Red-green is also not the only kind of colour blindness. A
+nobody well: it lost the hues that made code pleasant to read, and two of its colours were still the same
+to a reader who cannot see red. Red-green is also not the only kind of colour blindness. A
 set solved for red-green, blue-yellow and full colour vision together is worse for each than a set
 solved for one.
 
@@ -34,7 +33,7 @@ chooses it in the page's settings, and each choice is designed and measured like
    never the reason a page passes WCAG 1.4.1.
 3. **A setting overrides the active Level; it is not a Level.** There is no
    `slate-high-contrast`. Inks are named by Hue in `READER_COLORS`. Where no Hue serves that
-   reader, `syntaxInk` gives an exact colour, as the red-green set does for constants on slate. When
+   reader, `syntaxInk` gives an exact colour. When
    a standard colour and a set pull apart, the set changes and the standard does not.
 4. **With no colour, weight and slant do it.** Keywords are bold and types italic. No choice of hue
    can help that reader.
@@ -52,8 +51,7 @@ chooses it in the page's settings, and each choice is designed and measured like
 
 ## Consequences
 
-- There is no setting for links. Links in running text are always underlined, so it changed nothing.
-- The standard code colours are violet, green, orange, blue and pink on both Levels.
+- There is no setting for links, because links in running text are always underlined.
 - Statuses do not change with the colour setting, because each has a word and a shape.
 - Choices are kept on the device. `A11yProvider` takes a `storage` to keep them with an account.
 - The sets are measured against simulations. They need trying by readers with each kind of colour

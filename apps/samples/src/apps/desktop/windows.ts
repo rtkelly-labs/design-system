@@ -1,6 +1,6 @@
 /**
- * What windows are open, where, and in what order: plain data and one reducer,
- * so the rules can be tested without a browser. It knows nothing of the samples.
+ * What a window is, where it is drawn, and how a link says so: plain data, so
+ * the rules can be tested without a browser. It knows nothing of the samples.
  */
 
 export interface Rect {
@@ -30,11 +30,6 @@ export interface DesktopWindow {
   z: number;
 }
 
-export type WindowAction =
-  | { type: 'open' | 'close' | 'raise' | 'minimise'; id: string }
-  | { type: 'place'; id: string; rect: Rect }
-  | { type: 'snap'; id: string; snap: Snap | null };
-
 export const MIN_WIDTH = 360;
 export const MIN_HEIGHT = 240;
 const SIZE = { width: 840, height: 560 };
@@ -42,39 +37,24 @@ export const GAP = 12;
 /** How much of a window stays on the desktop: on the left its buttons, and enough of its title to take hold of. */
 export const REACH = { x: 160, y: 40 };
 
-const topOf = (windows: readonly DesktopWindow[]) => Math.max(0, ...windows.map((w) => w.z));
-
-export const change = (windows: readonly DesktopWindow[], id: string, next: Partial<DesktopWindow>) =>
-  windows.map((w) => (w.id === id ? { ...w, ...next } : w));
-
 /** The window in front, or none when every one is minimised. */
 export function frontWindow(windows: readonly DesktopWindow[]): DesktopWindow | undefined {
   return windows.filter((w) => !w.minimised).sort((a, b) => b.z - a.z)[0];
 }
 
-/** A window opens clear of the icons, each a step down and across from the last. */
-function openingRect(count: number): Rect {
-  const step = count % 6;
-  return { x: 136 + step * 48, y: 24 + step * 40, ...SIZE };
+const STEPS = 6;
+
+/** Each a step down and across from the last, at the first step where no window is, or its title would be covered. */
+function openingRect(windows: readonly DesktopWindow[]): Rect {
+  const at = (step: number): Rect => ({ x: 136 + step * 48, y: 24 + step * 40, ...SIZE });
+  const steps = Array.from({ length: STEPS }, (_, step) => at(step));
+  return steps.find(({ x, y }) => !windows.some(({ rect }) => rect.x === x && rect.y === y)) ?? at(windows.length % STEPS);
 }
 
-export function reduceWindows(windows: readonly DesktopWindow[], action: WindowAction): readonly DesktopWindow[] {
-  switch (action.type) {
-    case 'open':
-      if (windows.some((w) => w.id === action.id)) return reduceWindows(windows, { type: 'raise', id: action.id });
-      return [...windows, { id: action.id, rect: openingRect(windows.length), snap: null, minimised: false, z: topOf(windows) + 1 }];
-    case 'close':
-      return windows.filter((w) => w.id !== action.id);
-    case 'raise':
-      return change(windows, action.id, { minimised: false, z: topOf(windows) + 1 });
-    case 'minimise':
-      return change(windows, action.id, { minimised: true });
-    case 'place':
-      return change(windows, action.id, { rect: action.rect, snap: null });
-    case 'snap':
-      return change(windows, action.id, { snap: action.snap });
-  }
-}
+/** A window opened over the others. */
+export const newWindow = (id: string, windows: readonly DesktopWindow[]): DesktopWindow => ({
+  id, rect: openingRect(windows), snap: null, minimised: false, z: Math.max(0, ...windows.map((w) => w.z)) + 1,
+});
 
 /** The nearest place to `rect` where its title bar can still be reached. */
 export function keepReachable(rect: Rect, area: Area): Rect {
@@ -168,11 +148,12 @@ export function readOpen(value: string | null, known: readonly string[]): readon
     if (!known.includes(id) || windows.some((w) => w.id === id)) return windows;
     const place = rest.slice(0, 4);
     const rect = place.length === 4 && place.every((n) => /^-?\d{1,5}$/.test(n)) ? toRect(place.map(Number)) : null;
-    return change(reduceWindows(windows, { type: 'open', id }), id, {
+    return [...windows, {
+      ...newWindow(id, windows),
       ...(rect && { rect }),
       snap: (rest.find((word) => SNAPS.includes(word)) as Snap | undefined) ?? null,
       minimised: rest.includes('min'),
-    });
+    }];
   }, []);
 }
 
@@ -187,5 +168,5 @@ function toRect([x, y, w, h]: number[]): Rect {
 }
 
 export function openAll(ids: readonly string[]): readonly DesktopWindow[] {
-  return ids.reduce<readonly DesktopWindow[]>((windows, id) => reduceWindows(windows, { type: 'open', id }), []);
+  return ids.reduce<readonly DesktopWindow[]>((windows, id) => [...windows, newWindow(id, windows)], []);
 }

@@ -9,7 +9,7 @@
  * `continue-on-error`: evidence that can turn a build red is evidence that
  * gets deleted. Sizes in particular are data, never a ceiling (#510).
  *
- * The contract, in docs/evidence-pipeline.md § Evidence per commit:
+ * The contract, in docs/operations.md:
  *
  *   - **A part** is one kind of evidence (`bytes`, `import-graph`, `api`,
  *     `walkthrough`, …).
@@ -975,7 +975,7 @@ async function publish(values) {
     if (existing.size + adding > RELEASE_ASSET_LIMIT) {
       console.log(
         `::error::${release} holds ${existing.size} assets; ${adding} more would cross GitHub's ${RELEASE_ASSET_LIMIT}-asset limit. ` +
-          'Shorten the release period in releaseTag() (docs/evidence-pipeline.md § Release assets).',
+          'Shorten the release period in releaseTag() (docs/operations.md).',
       );
       process.exitCode = 1;
       return;
@@ -1010,7 +1010,7 @@ function ensureRelease(gh, release, sha) {
         gh([
           'release', 'create', release, '--prerelease', '--latest=false', '--target', sha,
           '--title', `Evidence ${release.replace(/^evidence-/, '')}`,
-          '--notes', 'CI evidence for every main commit this week: `<sha>-<part>.json|.tar.gz` and `<sha>-manifest-<source>.json`. Data for comparison (Diffra), not a release of the package. See packages/design-system/docs/evidence-pipeline.md.',
+          '--notes', 'CI evidence for every main commit this week: `<sha>-<part>.json|.tar.gz` and `<sha>-manifest-<source>.json`. Data for comparison (Diffra), not a release of the package. See packages/design-system/docs/operations.md.',
         ]);
         return;
       } catch {
