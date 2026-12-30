@@ -1,0 +1,16 @@
+{
+  "pr": "763",
+  "head": "bd61afc3f867084418ccf41cebe1898c92d77a96",
+  "base": "5fe1acb82f743cee862be781bd967d136728acd0",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 403,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "scatterchart-hotspots",
+    "scatterchart-requests"
+  ],
+  "unavailable": [],
+  "failures": []
+}
