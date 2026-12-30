@@ -15,6 +15,7 @@ import DocsHomePage from '@/apps/docs-home/page';
 import ThreeSidesPage from '@/apps/three-sides/page';
 import SpiralPage from '@/apps/spiral/page';
 import RidgelinePage from '@/apps/ridgeline/page';
+import PeaksPage from '@/apps/peaks/page';
 import KanbanBoard from '@/apps/kanban/board';
 import InboxApp from '@/apps/inbox/app';
 import RepositorySettings from '@/apps/settings/repository-settings';
@@ -65,6 +66,7 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
   'three-sides': () => <ThreeSidesPage />,
   spiral: () => <SpiralPage />,
   ridgeline: () => <RidgelinePage />,
+  peaks: () => <PeaksPage />,
   observability: () => <ObservabilityConsole />,
   'review-report': () => (
     <main id="main-content" className="bg-surface-base text-content-primary">
