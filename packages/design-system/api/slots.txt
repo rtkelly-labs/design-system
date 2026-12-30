@@ -109,6 +109,9 @@ dependency-circle-link	DependencyCircle
 dependency-circle-link-lines	DependencyCircle
 dependency-link	DependencyLink
 dependency-link-way	DependencyLink
+dependency-neighbours	DependencyNeighbours
+dependency-neighbours-centre	DependencyNeighbours
+dependency-neighbours-item	DependencyNeighbours
 design-sandbox	DesignSandbox
 diff-view	DiffView
 diff-view-comment	DiffView
@@ -386,6 +389,8 @@ swatch-label	Swatch
 swatch-well	Swatch
 switch	Switch
 switch-thumb	Switch
+symbol-card	SymbolCard
+symbol-popover	SymbolPopover
 table	Table
 table-body	TableBody
 table-caption	TableCaption
