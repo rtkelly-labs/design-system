@@ -1,0 +1,13 @@
+{
+  "pr": "648",
+  "head": "80b2db6adb1f58acf2f49317e916cdd268e3f263",
+  "base": "dc34790b427292de660a9fa7bcc550c7e745b80a",
+  "baseRef": "claude/clever-galileo-rkyxhu-4-uptime-outages",
+  "status": "rendered",
+  "total": 304,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
