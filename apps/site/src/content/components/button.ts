@@ -6,7 +6,7 @@ export const button: ComponentPageDef = {
   lede:
     'A button, or a link that looks like one. Pass `href` and it renders an `<a>`; leave it out and it renders a `<button>`. The choice is about behaviour, not looks.',
   props: ['Button'],
-  keywords: 'cta action submit link anchor href variant bracketed press',
+  keywords: 'cta action submit link anchor href variant press',
   examples: [
     {
       id: 'variants',
@@ -21,13 +21,6 @@ export const button: ComponentPageDef = {
       description:
         '`size` sets padding and type scale, not how important the button is. `md` is the default. `xs` is 28px and `sm` 40px, for dense rows; both clear the 24px target of WCAG 2.5.8 but not the 44px of 2.5.5. `icon` (32px) and `icon-touch` (40px) are squares for a glyph and require an `aria-label`.',
       file: 'button/sizes.tsx',
-    },
-    {
-      id: 'bracketed',
-      title: 'Bracketed',
-      description:
-        '`bracketed` wraps the label in `[ ]`, the house cue for "this one does something". Use it on a form\'s submit or a destructive confirm. On a whole toolbar it is just noise. The brackets are `aria-hidden`, so a screen reader hears only the label.',
-      file: 'button/bracketed.tsx',
     },
     {
       id: 'as-link',
@@ -47,13 +40,13 @@ export const button: ComponentPageDef = {
       id: 'pending',
       title: 'Pending state',
       description:
-        'While publishing, `pending` preserves focus and the button label while refusing a second press. `pendingLabel` announces progress through a separate status region. The label changes to `PUBLISHED` when the work finishes.',
+        'While publishing, `pending` preserves focus and the button label while refusing a second press. `pendingLabel` announces progress through a separate status region. The label changes to `Published` when the work finishes.',
       file: 'button/pending.tsx',
     },
   ],
   accessibility: {
     notes: [
-      'Write labels in capitals at the call site, not with `text-transform`. A screen reader then gets the words, not the shouting, and an acronym that is already in capitals does not read as emphasis.',
+      'Write labels in sentence case. Capitals are for a page title, a status or a group label, and some screen readers spell out a word typed in capitals.',
       'The press effect (the offset shadow folding into the button) is decoration. Focus is shown by the global `:focus-visible` outline, which also shows under forced colours.',
       'Colour carries no meaning here. A `danger` button is also marked by its outline and by filling on hover, and its label still has to say what it destroys. Inside a `ButtonGroup` a danger button warns in development if a neighbour shares its hue.',
       'The ref goes to whichever element is rendered, so `<Tooltip>` and other Base UI compositions can position against it and return focus to it.',

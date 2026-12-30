@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { MessageSquare } from 'lucide-react';
+import { MessageIcon } from '../icons';
 import { IndexedSection } from '../components/docs/figures/IndexedSection';
 import { FileChangeTree } from '../components/docs/figures/FileChangeTree';
 import { MATH_CHANGESET } from './figures/fixtures';
@@ -12,7 +12,7 @@ const meta: Meta<typeof IndexedSection> = {
     docs: {
       description: {
         component:
-          'A boxed, referenced section container: a solid high-contrast index tab, a heading, an optional actions slot, and a hard-ruled body. Works on its own, inside articles/RFCs, or nested within a `DrawingSheet`.',
+          'A section with a reference to point at: the reference, a heading, an optional actions slot and a body. On its own it is a thin box with the title inside it; inside another frame it is a line. `weight="strong"` gives it a 2px box and a solid reference.',
       },
     },
   },
@@ -27,12 +27,12 @@ const commentButton = (
     aria-label="Comment on this section"
     className="flex size-8 items-center justify-center border-2 border-edge-default text-content-secondary hover:bg-surface-raised"
   >
-    <MessageSquare aria-hidden="true" className="size-4" />
+    <MessageIcon size="sm" />
   </button>
 );
 
 /**
- * The lettered tab: section `A` holding a `FileChangeTree` and a comment
+ * A lettered reference: section `A` holding a `FileChangeTree` and a comment
  * action — the shape a review sheet draws with.
  */
 export const Default: Story = {
@@ -45,7 +45,7 @@ export const Default: Story = {
 };
 
 /**
- * A numbered decision record: tab `01`, no actions slot — the body is the
+ * A numbered decision record: reference `01`, no actions slot — the body is the
  * prose, and the header carries only the reference and the title.
  */
 export const Numbered: Story = {
@@ -61,8 +61,7 @@ export const Numbered: Story = {
 };
 
 /**
- * Tab `02` on the `sketch` rung: the solid tab inverts against the light page,
- * and the ruling keeps its weight — the same markup the printer sees.
+ * Reference `02` on the `sketch` rung: the same thin lines, on paper.
  */
 export const SketchTheme: Story = {
   args: {
@@ -71,9 +70,17 @@ export const SketchTheme: Story = {
     actions: commentButton,
     children: (
       <p className="m-0 text-content-secondary">
-        Tabs and borders maintain contrast and alignment in both dark and light sketch theme levels.
+        References and borders maintain contrast and alignment in both dark and light sketch theme levels.
       </p>
     ),
   },
   globals: { level: 'sketch' },
+};
+
+/**
+ * `weight="strong"`, for the section that matters most: a 2px box with a solid
+ * reference. The tree inside follows it.
+ */
+export const Strong: Story = {
+  args: { ...Default.args, weight: 'strong' },
 };

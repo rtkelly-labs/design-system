@@ -19,8 +19,12 @@ describe('type roles', () => {
     for (const [name, role] of roles) for (const set of TYPE_SETS) expect(role.size[set][1], `${name} in ${set}`).toBeGreaterThanOrEqual(1.15);
   });
 
-  it('gives capitals to the statement and the stamp only', () => {
-    expect(roles.filter(([, role]) => role.capitals).map(([name]) => name)).toEqual(['title', 'stamp']);
+  it('gives capitals to a title, a status, and a group label on a page you work in', () => {
+    expect(Object.fromEntries(roles.filter(([, role]) => role.capitals).map(([name, role]) => [name, role.capitals]))).toEqual({
+      title: ['page', 'dense'],
+      status: ['page', 'dense'],
+      group: ['dense'],
+    });
   });
 });
 

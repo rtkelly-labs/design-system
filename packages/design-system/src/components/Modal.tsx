@@ -1,9 +1,9 @@
 'use client';
 
 import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefObject } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
-import { X } from 'lucide-react';
+import { CloseIcon } from '../icons';
 import { cn } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
 import { dialogSurface } from './dialogSurface';
@@ -28,6 +28,11 @@ export interface ModalProps
    * a dialog holding unsaved input, where a stray click should not discard it.
    */
   closeOnBackdropClick?: boolean;
+  /**
+   * What takes focus when it opens, for a dialog whose one job is typing. Left
+   * out, focus goes to the dialog itself, so its title is what is announced.
+   */
+  initialFocus?: RefObject<HTMLElement | null>;
   className?: string;
 }
 
@@ -81,6 +86,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
     children,
     footer,
     closeOnBackdropClick = true,
+    initialFocus,
     className,
     ...props
   },
@@ -112,8 +118,9 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
             // early enough that the popup is sometimes still `null`, and it
             // then silently falls back to the first tabbable element. Reading
             // `.current` at focus time is the same intent without the race.
-            initialFocus={() => popup.current}
+            initialFocus={() => initialFocus?.current ?? popup.current}
             data-slot="modal"
+            data-framed=""
             // `class`, not an appended string: a caller's `max-w-3xl` would
             // otherwise emit alongside `max-w-lg` and leave CSS source order to
             // pick one. A dialog is sized by its caller often enough that this
@@ -137,7 +144,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
                 className={slots.close()}
                 aria-label="Close dialog"
               >
-                <X className="size-5" aria-hidden="true" />
+                <CloseIcon size="md" />
               </Dialog.Close>
             </div>
 

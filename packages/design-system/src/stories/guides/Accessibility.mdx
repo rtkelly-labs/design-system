@@ -9,8 +9,8 @@ matters, because each is blind to what the other sees.
 
 ## Measured by arithmetic
 
-`pnpm check:contrast` computes **222 pairs across two Levels** — every text role against every
-ground it can sit on, every intent, every hue, and `text.inverse` against each accent it is
+`pnpm check:contrast` computes every text role against every
+ground it can sit on, on both Levels, plus every intent, every hue and `text.inverse` against each accent it is
 printed on. No browser, no rendering, no sampling.
 
 It is strict in places WCAG is not. The palette floor is **5.5:1** rather than 4.5, because an
@@ -19,7 +19,7 @@ solved to exactly 4.5 has one sRGB step of headroom, and at 5.5 it has twenty-tw
 
 ## Measured by rendering
 
-`pnpm test:a11y` runs axe over every asserted story, on both Levels — **162 assertions**. It
+`pnpm test:a11y` runs axe over every asserted story, on both Levels. It
 catches what arithmetic cannot: a missing accessible name, a scrollable region no keyboard can
 reach, a role that contradicts the markup around it.
 

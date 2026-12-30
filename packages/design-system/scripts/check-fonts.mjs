@@ -48,7 +48,7 @@ const imported = [
   ),
 ].map((m) => m[1]);
 
-/** `@fontsource/ibm-plex-mono/400.css` -> `@fontsource/ibm-plex-mono` */
+/** `@fontsource/jetbrains-mono/400.css` -> `@fontsource/jetbrains-mono` */
 const packageOf = (spec) => spec.split('/').slice(0, 2).join('/');
 
 /** Families a package declares, read from every `@font-face` in its CSS. */
@@ -217,8 +217,9 @@ const sourceFiles = [];
 
 const rendered = new Map();
 const bypasses = [];
-// These files *define* the stacks; everything else must use them.
-const STACK_DEFINITIONS = new Set(['src/theme.css', 'src/styles.css']);
+// These files *define* the stacks; everything else must use them. The strict
+// theme is `theme.css` from the same renderer, plus namespace resets.
+const STACK_DEFINITIONS = new Set(['src/theme.css', 'src/theme.strict.css', 'src/styles.css']);
 for (const file of sourceFiles) {
   const source = readFileSync(file, 'utf8');
   const hits = file.endsWith('.mdx')

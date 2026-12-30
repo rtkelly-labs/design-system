@@ -15,7 +15,7 @@ const alerts: Alert[] = [
   { id: 's', name: 'Silenced', state: 'silenced', severity: 'info', since: ago(60) },
 ];
 
-const names = () => screen.getAllByRole('listitem').map((li) => li.getAttribute('data-state') + ':' + within(li).getByText(/^(Resolved|Pending|FiringWarn|FiringCrit|Silenced)$/, { ignore: '[data-slot="severity-badge"]' }).textContent);
+const names = () => screen.getAllByRole('listitem').map((li) => li.getAttribute('data-state') + ':' + li.querySelector('[data-slot=alert-list-name]')?.textContent);
 
 describe('AlertList', () => {
   it('sorts by state then severity, and formats durations', () => {
@@ -86,7 +86,7 @@ describe('AlertList', () => {
 
   it('shows the all-clear and the unmatched filter in separate stories', () => {
     const { unmount } = render(<AlertList alerts={[]} {...stories.AllClear.args} now={now} />);
-    expect(screen.getByRole('status').textContent).toBe('✓No alerts firing.');
+    expect(screen.getByRole('status').textContent).toBe('No alerts firing.');
     unmount();
     render(<AlertList alerts={[]} {...stories.NoMatches.args} now={now} />);
     expect(screen.getByRole('status').textContent).toBe('No alerts match this filter.');
@@ -108,7 +108,7 @@ describe('AlertList', () => {
 
   it('shows the all-clear for no alerts at all, whatever the filter, and no matches only when it hides some', () => {
     const { rerender } = render(<AlertList alerts={[]} now={now} stateFilter={['firing']} />);
-    expect(screen.getByRole('status').textContent).toBe('✓No alerts firing.');
+    expect(screen.getByRole('status').textContent).toBe('No alerts firing.');
     rerender(<AlertList alerts={alerts.filter((a) => a.state === 'resolved')} now={now} stateFilter={['firing']} />);
     expect(screen.getByRole('status').textContent).toBe('No alerts match this filter.');
   });

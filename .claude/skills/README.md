@@ -9,6 +9,11 @@ Two things differ from the originals: each `SKILL.md` has an *In this repository
 the rules (`REFERENCE.md`, `README.md`, `metadata.json`, the rule template) are left out. To update one, copy it again
 at a newer commit, put that section back and change the commit here.
 
+`component-docs`, `storybook-setup`, `storybook-upgrade`, `test-stories`, `ui-review` and `write-stories` are Storybook's
+own ([storybookjs/skills](https://github.com/storybookjs/skills)). `storybook upgrade` writes them, here and in
+`.agents/skills`, with their versions in `skills-lock.json` and a section in the root `AGENTS.md`. Do not edit them: the
+next upgrade replaces them.
+
 What a tool can check is in the lint instead: effects that need not be effects, and a `useSyncExternalStore` that
 subscribes again on every render.
 
