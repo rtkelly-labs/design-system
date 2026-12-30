@@ -75,7 +75,7 @@ export function ActionCentre({ wallpaper, onWallpaper, notifications, onAction, 
               {notifications.map(({ key, app, item, title, detail, intent, at, unread: isNew }) => {
                 const { name, Icon } = APPS.find((one) => one.id === app)!;
                 return (
-                  <li key={key} className={cn('flex items-start border-2 border-l-8 border-edge-default bg-surface-raised', EDGE[intent])}>
+                  <li key={key} className={cn('flex items-start border border-l-8 strong:border-2 border-edge-default bg-surface-raised', EDGE[intent])}>
                     <button
                       type="button"
                       onClick={() => {
