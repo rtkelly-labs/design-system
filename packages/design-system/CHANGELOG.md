@@ -11,6 +11,8 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**A setup mistake says so.** Nothing to do. A theme level this version does not have, such as `midnight`, draws the page on `slate` and warns in development; it used to throw and leave the page blank. `ThemeProvider` also logs an error in development when the stylesheet is loaded but the Tailwind utilities are not, which used to draw every component as a bare browser element without a word.
+
 **One frame deep, and columns that fit where they are.** The older components now follow the composition rules in
 `DESIGN.md` §10. Nothing to do unless a page restyles their inside. `TrackCard` rows, `ToolCall` payloads, the details of
 `TraceViewer`, the comments in `DiffView` and the signature in `SymbolCard` no longer have a box of their own.

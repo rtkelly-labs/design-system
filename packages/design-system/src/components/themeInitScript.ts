@@ -9,6 +9,7 @@
  */
 import { DEFAULT_LEVEL, SYSTEM_LEVEL, THEME_LEVELS } from '../theme/levels';
 import type { ThemeLevel } from '../theme/levels';
+import { knownLevel } from '../lib/knownLevel';
 
 /** Where the chosen level is persisted. Shared with {@link getThemeInitScript}. */
 export const THEME_STORAGE_KEY = 'ds-theme-level';
@@ -33,7 +34,8 @@ export const THEME_ATTRIBUTE = 'data-theme';
 export function getThemeInitScript(
   options: { defaultLevel?: ThemeLevel; followSystem?: boolean } = {},
 ): string {
-  const { defaultLevel = DEFAULT_LEVEL, followSystem = true } = options;
+  const { followSystem = true } = options;
+  const defaultLevel = knownLevel(options.defaultLevel ?? DEFAULT_LEVEL, 'getThemeInitScript');
   // Serialised rather than interpolated loosely, so the level list and the
   // system mapping in this script cannot drift from levels.ts.
   const levels = JSON.stringify(THEME_LEVELS);
