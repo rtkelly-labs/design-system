@@ -9,6 +9,7 @@ import {
   useSyncExternalStore,
   type KeyboardEvent,
 } from 'react';
+import { flushSync } from 'react-dom';
 import {
   Badge,
   Button,
@@ -16,6 +17,8 @@ import {
   Checkbox,
   Drawer,
   EmptyState,
+  FileDrop,
+  InlineAction,
   Input,
   Menu,
   MenuItem,
@@ -25,6 +28,7 @@ import {
   MoreIcon,
   Select,
   Skeleton,
+  StagedFiles,
   Table,
   TableBody,
   TableCell,
@@ -37,7 +41,10 @@ import {
   TabsTab,
   useToast,
 } from '@rtkelly-labs/design-system';
-import type { AccentToken, TableDensity } from '@rtkelly-labs/design-system';
+import type { AccentToken, StagedFile, TableDensity } from '@rtkelly-labs/design-system';
+import { shown, useTakesFiles } from '../../samples/useDesktop';
+import { reveal, useLinkedItem } from '../../samples/useLinkedItem';
+import { TASKS } from '../kanban/data';
 import {
   ISSUES,
   ME,
@@ -135,7 +142,25 @@ export default function InboxApp() {
   }, [issues, query, view, statusFilter, priorityFilter]);
 
   const filtered = query.trim() !== '' || statusFilter !== 'any' || priorityFilter !== 'any' || view !== 'all';
+  /** Opened on purpose, and not passed by on the way down the list. */
+  const openIssue = ({ id, title }: Issue) => {
+    setOpenId(id);
+    shown(id, title);
+  };
   const open = openId ? (issues.find((i) => i.id === openId) ?? null) : null;
+  const [attached, setAttached] = useState<Readonly<Record<string, readonly StagedFile[]>>>({});
+  const attach = (files: readonly File[]) => {
+    if (!open || files.length === 0) return;
+    flushSync(() => setAttached((all) => {
+      const had = all[open.id] ?? [];
+      const next = Math.max(0, ...had.map((one) => Number(one.id))) + 1;
+      return { ...all, [open.id]: [...had, ...files.map((file, i): StagedFile => ({ id: String(next + i), name: file.name, bytes: file.size, state: 'ready' }))] };
+    }));
+    const list = document.getElementById(ATTACHED);
+    if (list) reveal(list);
+    toast.show({ title: `${files.length} ${files.length === 1 ? 'file' : 'files'} attached`, description: open.id, intent: 'success' });
+  };
+  useTakesFiles(open?.id ?? null, attach);
   const selectedRows = rows.filter((r) => selected.has(r.id));
   const allSelected = rows.length > 0 && selectedRows.length === rows.length;
   const someSelected = selectedRows.length > 0 && !allSelected;
@@ -258,7 +283,7 @@ export default function InboxApp() {
       case 'o':
         if (!cur) return;
         e.preventDefault();
-        setOpenId(cur.id);
+        openIssue(cur);
         break;
       case 'e':
         e.preventDefault();
@@ -279,8 +304,28 @@ export default function InboxApp() {
     setPriorityFilter('any');
   };
 
+  useLinkedItem((id) => {
+    const issue = issues.find((one) => one.id === id);
+    if (!issue) return;
+    // Whatever it was filtered to may not have it.
+    flushSync(() => {
+      clearFilters();
+      setCursor(id);
+      openIssue(issue);
+    });
+    const row = document.getElementById(`inbox-row-${id}`);
+    if (row) reveal(row);
+  });
+
   const detail = open ? (
-    <IssueDetail issue={open} onArchive={() => archive([open.id])} onPatch={(c) => patch([open.id], c)} />
+    <IssueDetail
+      issue={open}
+      onArchive={() => archive([open.id])}
+      onPatch={(c) => patch([open.id], c)}
+      attached={attached[open.id] ?? []}
+      onAttach={attach}
+      onDetach={(id) => setAttached((all) => ({ ...all, [open.id]: all[open.id]!.filter((one) => one.id !== id) }))}
+    />
   ) : (
     <div className="flex h-full min-h-48 items-center justify-center p-6 text-center font-mono text-xs text-content-muted">
       No issue open
@@ -454,7 +499,7 @@ export default function InboxApp() {
                       data-cursor={isCur ? 'true' : undefined}
                       onClick={() => {
                         setCursor(r.id);
-                        setOpenId(r.id);
+                        openIssue(r);
                       }}
                       // One mark per state. `Table` draws selection as a 4px accent edge; the cursor
                       // is an inset outline. The open row is the cursor's row wherever the reading
@@ -588,15 +633,26 @@ function ListSkeleton({ density }: { density: TableDensity }) {
   );
 }
 
+/** The id of what is attached to the open issue. */
+const ATTACHED = 'inbox-attached';
+
 function IssueDetail({
   issue,
   onArchive,
   onPatch,
+  attached,
+  onAttach,
+  onDetach,
 }: {
+  attached: readonly StagedFile[];
+  onAttach: (files: readonly File[]) => void;
+  onDetach: (id: string) => void;
   issue: Issue;
   onArchive: () => void;
   onPatch: (c: Partial<Pick<Issue, 'status' | 'priority'>>) => void;
 }) {
+  const field = useRef<HTMLInputElement>(null);
+  const card = TASKS.find((task) => task.issue === issue.id);
   return (
     <div className="flex flex-col gap-3 p-4">
       <div className="flex items-start justify-between gap-3">
@@ -637,8 +693,22 @@ function IssueDetail({
             <dd className="tabular-nums">{stamp(issue.updatedMs)} UTC</dd>
             <dt className="text-content-muted">Comments</dt>
             <dd className="tabular-nums">{issue.comments}</dd>
+            {card && (
+              <>
+                <dt className="text-content-muted">Board</dt>
+                <dd><InlineAction href={`/kanban/?item=${card.id}`}>{card.id}</InlineAction></dd>
+              </>
+            )}
           </dl>
           <p className="mt-3 font-sans text-sm leading-relaxed text-content-secondary">{issue.body}</p>
+          <div className="mt-4 grid gap-3">
+            <FileDrop ref={field} label="Attachments" multiple onFiles={onAttach} />
+            <StagedFiles id={ATTACHED} label={`Attached to ${issue.id}`} files={attached} onRemove={(id) => {
+              // The list goes with its last file, and the button that was pressed with it.
+              if (attached.length === 1) field.current?.focus();
+              onDetach(id);
+            }} />
+          </div>
         </TabsPanel>
         <TabsPanel value="activity">
           <p className="mt-3 text-sm text-content-muted">

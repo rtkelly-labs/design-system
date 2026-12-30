@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ThemeProvider, useTheme } from './ThemeProvider';
 import { getThemeInitScript, THEME_ATTRIBUTE, THEME_STORAGE_KEY } from './themeInitScript';
 import { SYSTEM_LEVEL, THEME_LEVELS } from '../theme/levels';
@@ -23,7 +23,19 @@ function Probe() {
   );
 }
 
+/** A `localStorage` of the test's own, put back by `afterEach`. */
+function stubStorage(stored?: string) {
+  const store = new Map<string, string>(stored ? [[THEME_STORAGE_KEY, stored]] : []);
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, value: string) => void store.set(key, value),
+  });
+  return store;
+}
+
 describe('ThemeProvider', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
   beforeEach(() => {
     document.documentElement.removeAttribute(THEME_ATTRIBUTE);
     document.documentElement.className = '';
@@ -86,6 +98,95 @@ describe('ThemeProvider', () => {
       if (original) Object.defineProperty(window, 'localStorage', original);
       else Reflect.deleteProperty(window, 'localStorage');
     }
+  });
+
+  it('stores a level the reader picks, and not one it resolved for them', async () => {
+    const store = stubStorage();
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    render(
+      <ThemeProvider>
+        <Probe />
+      </ThemeProvider>,
+    );
+
+    await waitFor(() => expect(document.documentElement.getAttribute(THEME_ATTRIBUTE)).toBe(SYSTEM_LEVEL.dark));
+    expect(store.has(THEME_STORAGE_KEY)).toBe(false);
+
+    // Picking the level already shown is still a choice.
+    screen.getByRole('button', { name: 'Slate' }).click();
+    await waitFor(() => expect(store.get(THEME_STORAGE_KEY)).toBe('slate'));
+
+    screen.getByRole('button', { name: 'Next' }).click();
+    await waitFor(() => expect(store.get(THEME_STORAGE_KEY)).toBe('sketch'));
+  });
+
+  it('leaves the stored level alone on a page that pins another', async () => {
+    const store = stubStorage('slate');
+    document.documentElement.setAttribute(THEME_ATTRIBUTE, 'sketch');
+    render(
+      <ThemeProvider>
+        <Probe />
+      </ThemeProvider>,
+    );
+
+    await waitFor(() => expect(document.documentElement.classList.contains('sketch')).toBe(true));
+    expect(store.get(THEME_STORAGE_KEY)).toBe('slate');
+  });
+
+  describe('when another tab changes the stored level', () => {
+    const changeElsewhere = (store: Map<string, string>, level: string, key = THEME_STORAGE_KEY) =>
+      act(() => {
+        store.set(key, level);
+        window.dispatchEvent(new StorageEvent('storage', { key, newValue: level }));
+      });
+
+    it('follows it, and does not write it back', async () => {
+      const store = stubStorage('slate');
+      const setItem = vi.spyOn(window.localStorage, 'setItem');
+      render(<ThemeProvider><Probe /></ThemeProvider>);
+      await waitFor(() => expect(screen.getByTestId('level').textContent).toBe('slate'));
+
+      changeElsewhere(store, 'sketch');
+
+      expect(screen.getByTestId('level').textContent).toBe('sketch');
+      expect(document.documentElement.getAttribute(THEME_ATTRIBUTE)).toBe('sketch');
+      expect(setItem).not.toHaveBeenCalled();
+    });
+
+    it('takes what is stored now over an event that is late', async () => {
+      const store = stubStorage('sketch');
+      render(<ThemeProvider><Probe /></ThemeProvider>);
+      await waitFor(() => expect(screen.getByTestId('level').textContent).toBe('sketch'));
+
+      act(() => void window.dispatchEvent(new StorageEvent('storage', { key: THEME_STORAGE_KEY, newValue: 'slate' })));
+
+      expect(store.get(THEME_STORAGE_KEY)).toBe('sketch');
+      expect(screen.getByTestId('level').textContent).toBe('sketch');
+    });
+
+    it('ignores another key, and a value that is not a level', async () => {
+      const store = stubStorage('slate');
+      render(<ThemeProvider><Probe /></ThemeProvider>);
+      await waitFor(() => expect(screen.getByTestId('level').textContent).toBe('slate'));
+
+      // Stored without its own event, so that only reading at the wrong time would find it.
+      store.set(THEME_STORAGE_KEY, 'sketch');
+      changeElsewhere(store, 'sketch', 'something-else');
+      expect(screen.getByTestId('level').textContent).toBe('slate');
+
+      changeElsewhere(store, 'solarized');
+
+      expect(screen.getByTestId('level').textContent).toBe('slate');
+    });
+
+    it.each([['scoped', { scoped: true }], ['not persisted', { persist: false }]])('stays as it is when %s', (_, props) => {
+      const store = stubStorage();
+      render(<ThemeProvider defaultLevel="slate" followSystem={false} {...props}><Probe /></ThemeProvider>);
+
+      changeElsewhere(store, 'sketch');
+
+      expect(screen.getByTestId('level').textContent).toBe('slate');
+    });
   });
 
   it('uses the system mapping when no stored level or document level exists', async () => {

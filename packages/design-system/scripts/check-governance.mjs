@@ -202,10 +202,15 @@ function jobsOf(file) {
 const ALL_JOBS = WORKFLOWS.flatMap(jobsOf);
 
 for (const job of ALL_JOBS) {
-  // A job that calls a reusable workflow in this repo cannot carry a ceiling:
-  // GitHub rejects `timeout-minutes` beside `uses:`. Its ceilings are the
-  // called workflow's jobs, which this same loop holds to the rule.
-  const calls = job.body.find(({ text }) => /^\s{4}uses:\s*\.\/\.github\/workflows\/\S+\.ya?ml\s*$/.test(text));
+  // A job that calls a reusable workflow cannot carry a ceiling: GitHub rejects
+  // `timeout-minutes` beside `uses:`. For a workflow in this repo the ceilings
+  // are the called jobs', which this same loop holds to the rule. For one in
+  // another rtkelly-labs repo they are out of this loop's reach, so the call
+  // has to be pinned to a SHA: read the ceilings there when the pin is added or
+  // bumped. Any other owner's reusable workflow still fails.
+  const calls = job.body.find(({ text }) =>
+    /^\s{4}uses:\s*\.\/\.github\/workflows\/\S+\.ya?ml\s*$/.test(text) ||
+    /^\s{4}uses:\s*rtkelly-labs\/[\w.-]+\/\.github\/workflows\/\S+\.ya?ml@[0-9a-f]{40}\s*(?:#.*)?$/.test(text));
   const hasCeiling = Boolean(calls) || job.body.some(({ text }) => /^\s{4}timeout-minutes:\s*\d+/.test(text));
   if (!hasCeiling) {
     problems.push(

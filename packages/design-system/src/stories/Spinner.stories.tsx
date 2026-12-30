@@ -83,7 +83,7 @@ export const InAPanel: Story = {
         className="flex min-h-32 flex-col items-center justify-center gap-4"
       >
         <Spinner size="lg" label="Loading rules" />
-        <p className="font-mono text-xs uppercase tracking-wider text-content-muted">
+        <p className="text-xs text-content-muted">
           Contacting the engine
         </p>
       </div>

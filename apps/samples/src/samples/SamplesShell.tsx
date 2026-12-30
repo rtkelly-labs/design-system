@@ -5,10 +5,11 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { IndexShell, LEVELS, LinkProvider, useTheme } from '@rtkelly-labs/design-system';
-import type { IndexShellFact, IndexShellGroup, IndexShellPage, IndexShellSetting, ThemeLevel } from '@rtkelly-labs/design-system';
-import { SAMPLES } from './registry';
+import type { IndexShellFact, IndexShellGroup, IndexShellPage, IndexShellSection, IndexShellSetting, ThemeLevel } from '@rtkelly-labs/design-system';
+import { SAMPLES, SAMPLE_GROUPS } from './registry';
 import type { SampleGroup } from './registry';
 import { useBuildInfo } from './useBuildInfo';
+import { useDesktop } from './useDesktop';
 import { useEmbedded } from './useEmbedded';
 import { PageSettingContext } from './usePageSetting';
 import { useWeight } from './useWeight';
@@ -18,33 +19,37 @@ const HOME = 'index';
 const pagesIn = (group: SampleGroup): IndexShellPage[] =>
   SAMPLES.filter((sample) => sample.group === group).map((sample) => ({
     id: sample.slug,
-    label: sample.title.replace(/^Card: (.)/, (_, first: string) => first.toUpperCase()),
+    label: sample.short ?? sample.title,
     href: `/${sample.slug}/`,
     description: sample.lede,
+    keywords: [sample.title, sample.keywords].filter(Boolean).join(' '),
   }));
 
-const PROPOSALS = pagesIn('proposals');
+const titleOf = (group: SampleGroup) => SAMPLE_GROUPS.find((one) => one.id === group)?.title ?? group;
+
+/** A group that is one thing with several pages: one line in the menu, stepped into. */
+const section = (group: SampleGroup, overview?: ReactNode): IndexShellSection => (
+  { id: `in-${group}`, label: titleOf(group), items: pagesIn(group), overview }
+);
 
 const GROUPS: IndexShellGroup[] = [
-  { label: 'Pages', items: [{ id: HOME, label: 'All samples', href: '/' }, ...pagesIn('pages')] },
+  { label: titleOf('work'), items: pagesIn('work') },
+  { label: titleOf('operate'), items: pagesIn('operate') },
+  { label: titleOf('publish'), items: [...pagesIn('publish'), section('blog')] },
   {
-    label: 'System',
+    label: titleOf('system'),
     items: [
-      ...pagesIn('tiers'),
-      {
-        id: 'cards',
-        label: 'Design choices',
-        items: pagesIn('cards'),
-        overview: (
-          <p className="m-0 max-w-prose text-content-secondary">
-            One choice to a frame, drawn by the system itself at 16:9, 4:5 and 1:1. <code>pnpm cards</code> exports them.
-          </p>
-        ),
-      },
+      { id: HOME, label: 'All samples', href: '/' },
+      ...pagesIn('system'),
+      section('cards', (
+        <p className="m-0 max-w-prose text-content-secondary">
+          One choice to a frame, drawn by the system itself at 16:9, 4:5 and 1:1. <code>pnpm cards</code> exports them.
+        </p>
+      )),
     ],
   },
-  ...(PROPOSALS.length > 0 ? [{ label: 'Proposals', items: PROPOSALS }] : []),
-];
+  { label: titleOf('proposals'), items: pagesIn('proposals') },
+].filter((group) => group.items.length > 0);
 
 /** The two axes every sample is judged on, the Level and how heavily its parts are drawn, then the open page's own setting, and what was built. */
 function useFooter(own: IndexShellSetting | null): { settings: IndexShellSetting[]; facts: IndexShellFact[] } {
@@ -90,12 +95,14 @@ function useFooter(own: IndexShellSetting | null): { settings: IndexShellSetting
  * and prints as the sample alone. In a blind trial both panes would otherwise
  * carry the same chrome, with the sample's title in it.
  *
- * The shortcut works on the index only. A sample owns its own keyboard: the
- * IDE searches its project on the same keys.
+ * The shortcut works on the index, and on the desktop, whose Start screen the
+ * index is. Any other sample owns its own keyboard: the IDE searches its
+ * project on the same keys.
  */
 export function SamplesShell({ children }: { children: ReactNode }) {
   const slug = usePathname().split('/').find(Boolean) ?? HOME;
   const embedded = useEmbedded();
+  useDesktop();
   const [own, setOwn] = useState<IndexShellSetting | null>(null);
   return (
     <LinkProvider component={Link}>
@@ -103,12 +110,14 @@ export function SamplesShell({ children }: { children: ReactNode }) {
         label="Samples menu"
         groups={GROUPS}
         activeId={slug}
-        shortcut={slug === HOME && !embedded}
+        shortcut={(slug === HOME || slug === 'desktop') && !embedded}
         {...useFooter(own)}
         className={
           '[[data-embed]_&]:contents [[data-embed]_&]:[&>[data-slot=index-shell-sheet]]:contents '
           + '[[data-embed]_&]:[&>[data-slot=index-shell-corner]]:hidden [[data-embed]_&]:[&>[data-slot=index-shell-index]]:hidden '
-          + '[[data-embed]_&]:[&>[data-slot=index-shell-bar]]:hidden!'
+          + '[[data-embed]_&]:[&>[data-slot=index-shell-bar]]:hidden! '
+          // A page's own content gets the index's width, as the desktop's tiles need.
+          + '[&_[data-slot=index-shell-nav]>section:has([data-slot=shell-panel])]:col-span-full'
         }
       >
         {/* The samples' own links stay plain anchors: most lead nowhere, and Next would prefetch them. */}

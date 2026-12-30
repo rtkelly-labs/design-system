@@ -299,7 +299,7 @@
     "heavyPanels": 0,
     "maxDepth": 1
   },
-  "components-layout-divider--patterns": {
+  "components-layout-divider--between-sections": {
     "heavyPanels": 0,
     "maxDepth": 0
   },
@@ -759,7 +759,7 @@
     "heavyPanels": 0,
     "maxDepth": 0
   },
-  "foundations-asciigauge--default": {
+  "foundations-gauge--default": {
     "heavyPanels": 0,
     "maxDepth": 0
   },
