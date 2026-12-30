@@ -16,7 +16,6 @@ const DEFAULT_GLYPHS = ['·', '░', '▒', '▓', '█'];
 
 function glyphsOf(glyphs?: Glyphs): readonly string[] {
   if (Array.isArray(glyphs)) return glyphs.length ? glyphs : DEFAULT_GLYPHS;
-  if (glyphs === 'ascii') return ['.', '-', '=', '#', '@'];
   if (glyphs === 'hash') return ['.', ':', '+', '#', '█'];
   if (glyphs === 'bar') return ['▁', '▂', '▃', '▅', '█'];
   return DEFAULT_GLYPHS;

@@ -75,7 +75,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'foundations-swatch--group', snapshot: 'swatch-group.png' },
   { id: 'components-content-badge--intent', snapshot: 'badge-intent.png' },
   { id: 'components-content-tag--row', snapshot: 'tag-row.png' },
-  { id: 'components-layout-divider--patterns', snapshot: 'divider-patterns.png' },
+  { id: 'components-layout-divider--between-sections', snapshot: 'divider-between-sections.png' },
   // Generated backgrounds: one behind text, and a gallery of a family. Stills, so
   // the pictures are the same every time.
   { id: 'components-layout-generatedbackground--default', snapshot: 'generatedbackground-default.png' },
@@ -174,7 +174,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'showcase-experimentsview--default', snapshot: 'experimentsview-default.png', fullPage: true },
 
   // Terminal telemetry and editorial foundations
-  { id: 'foundations-asciigauge--default', snapshot: 'asciigauge-default.png' },
+  { id: 'foundations-gauge--default', snapshot: 'gauge-default.png' },
   { id: 'foundations-telemetrygauge--default', snapshot: 'telemetrygauge-default.png' },
   { id: 'foundations-tickertape--default', snapshot: 'tickertape-default.png' },
   { id: 'blog-metadatagrid--default', snapshot: 'metadatagrid-default.png' },
@@ -415,6 +415,14 @@ const CASES: readonly VisualCase[] = [
   { id: 'docs-figures-activitygrid--sketch-theme', snapshot: 'activitygrid-sketch.png' },
   { id: 'docs-figures-ganttchart--editorial-calendar', snapshot: 'ganttchart-editorial.png' },
   { id: 'docs-figures-ganttchart--sketch-theme', snapshot: 'ganttchart-sketch.png' },
+  { id: 'docs-figures-commitgraph--branches-and-merges', snapshot: 'commitgraph-branches.png' },
+  { id: 'docs-figures-commitgraph--pull-request-stack', snapshot: 'commitgraph-stack.png' },
+  { id: 'docs-figures-commitgraph--sketch-theme', snapshot: 'commitgraph-sketch.png' },
+  { id: 'components-reports-comparisonpoint--merge-base', snapshot: 'comparisonpoint-merge-base.png' },
+  { id: 'components-reports-comparisonpoint--earlier-record', snapshot: 'comparisonpoint-earlier-record.png' },
+  { id: 'components-reports-comparisonpoint--target', snapshot: 'comparisonpoint-target.png' },
+  { id: 'components-reports-comparisonpoint--not-compared', snapshot: 'comparisonpoint-not-compared.png' },
+  { id: 'components-reports-comparisonpoint--sketch-theme', snapshot: 'comparisonpoint-sketch.png' },
   { id: 'docs-figures-swatchcompare--default', snapshot: 'swatchcompare-default.png' },
   { id: 'docs-figures-swatchcompare--sketch-theme', snapshot: 'swatchcompare-sketch.png' },
   { id: 'docs-figures-metricstrip--default', snapshot: 'metricstrip-default.png' },
@@ -831,6 +839,62 @@ test.describe('Application shapes', () => {
     const shapeOfLong = await capture(page, 'saas-recordlist--shape-of-long-content');
     expect(shapeOfLong.equals(shape), 'the shape of the long content is the shape of the typical content').toBe(true);
   });
+});
+
+/** Read from the rendered page: jsdom has no stylesheet, so a unit test could only match class names. */
+test.describe('Dividers', () => {
+  for (const [level, style] of [['slate', 'solid'], ['sketch', 'dashed']] as const) {
+    test(`a divider is a hairline, ${style} on ${level}`, { tag: '@chromium-only' }, async ({ page }) => {
+      const story = 'components-layout-divider--between-sections';
+      await page.goto(`/iframe.html?id=${story}&viewMode=story&globals=level:${level}`);
+      await waitForStoryReady(page, story);
+      const rule = page.locator('[data-slot="divider"]').first();
+      await expect(rule).toHaveCSS('border-top-width', '1px');
+      await expect(rule).toHaveCSS('border-top-style', style);
+    });
+  }
+});
+
+test.describe('UptimeStrip', () => {
+  test('an outage is the one filled mark, in the danger colour', { tag: '@chromium-only' }, async ({ page }) => {
+    const story = 'docs-figures-uptimestrip--default';
+    await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+    await waitForStoryReady(page, story);
+    const { danger, filled } = await page.locator('[data-slot="uptime-strip"]').evaluate((strip) => {
+      const probe = strip.appendChild(document.createElement('i'));
+      const clear = getComputedStyle(probe).backgroundColor;
+      probe.style.backgroundColor = 'var(--ds-intent-danger)';
+      const danger = getComputedStyle(probe).backgroundColor;
+      const filled = [...strip.querySelectorAll('[data-slot="figure-tick"]')]
+        .map((tick) => ({ mark: tick.textContent, fill: getComputedStyle(tick).backgroundColor }))
+        .filter(({ fill }) => fill !== clear);
+      return { danger, filled };
+    });
+    expect(filled).toEqual([{ mark: '✕', fill: danger }]);
+  });
+});
+
+test.describe('CommitGraph', () => {
+  for (const [part, story, selector] of [
+    ['branch name', 'branches-and-merges', '[data-slot="commit-graph-ref"]'],
+    ['id', 'branches-and-merges', '[data-slot="commit-graph-commit"] p > span:last-child'],
+    ['note', 'sketch-theme', '[data-slot="commit-graph-note"]'],
+  ] as const) {
+    test(`a long ${part} wraps inside a narrow figure`, { tag: '@chromium-only' }, async ({ page }) => {
+      const id = `docs-figures-commitgraph--${story}`;
+      await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+      await waitForStoryReady(page, id);
+      const past = await page.locator('[data-slot="commit-graph"]').evaluate((figure, selector) => {
+        figure.style.width = '240px';
+        const element = figure.querySelector(selector)!;
+        element.textContent = 'x'.repeat(80);
+        const text = document.createRange();
+        text.selectNodeContents(element);
+        return Math.max(0, Math.round(text.getBoundingClientRect().right - figure.getBoundingClientRect().right));
+      }, selector);
+      expect(past).toBe(0);
+    });
+  }
 });
 
 // A half-width panel on a desktop still gets a desktop viewport. Constrain
