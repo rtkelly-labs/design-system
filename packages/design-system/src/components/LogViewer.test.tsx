@@ -202,7 +202,9 @@ describe('LogViewer virtualized', () => {
   // DataTable's tests do, so the virtualizer computes a window.
   function stubViewport(height: number) {
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(height);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(height);
     vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(800);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800);
   }
   const many: LogEntry[] = Array.from({ length: 5000 }, (_, index) => ({
     id: `l${index}`,
