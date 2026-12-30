@@ -90,6 +90,9 @@ const round = (value: number) => {
   return rounded === 0 ? 0 : rounded;
 };
 
+/** How thick to draw a link. One more thing used is worth less than the one before it: 1 is 1 wide, 8 is 2.2, 64 is 3.4. */
+export const linkThickness = (weight: number) => round(1 + Math.min(3, Math.log2(Math.max(1, weight)) * 0.4));
+
 /** The point at `angle` degrees clockwise from twelve o'clock. */
 export function circlePoint(angle: number, radius: number): { x: number; y: number } {
   const radians = (angle * Math.PI) / 180;
@@ -188,4 +191,39 @@ export function layoutDependencyCircle(graph: DependencyGraph): DependencyCircle
   });
 
   return { radius, slots, arcs, links };
+}
+
+/** What is at the other end of a node's links in one direction. */
+export interface DependencyNeighbour {
+  id: string;
+  label: string;
+  weight: number;
+  inferred: boolean;
+  /** Each uses the other, so it is a neighbour on both sides. */
+  mutual: boolean;
+}
+
+export interface DependencyNeighbourhood {
+  node: { id: string; label: string; group?: string };
+  /** What the node uses, the most used first. */
+  uses: DependencyNeighbour[];
+  /** What uses the node, the most first. */
+  usedBy: DependencyNeighbour[];
+}
+
+/** One node and what is a single link away from it, or `undefined` when the graph has no such node. */
+export function dependencyNeighbours(graph: DependencyGraph, id: string): DependencyNeighbourhood | undefined {
+  const nodes = new Map(graph.nodes.map((node) => [node.id, node]));
+  const node = nodes.get(id);
+  if (!node) return undefined;
+  const edges = drawnEdges(graph);
+  const side = (near: 'from' | 'to', far: 'from' | 'to') => {
+    const across = new Set(edges.filter((edge) => edge[far] === id).map((edge) => edge[near]));
+    return edges
+      .filter((edge) => edge[near] === id)
+      .map((edge): DependencyNeighbour => ({ id: edge[far], label: nodes.get(edge[far])!.label ?? edge[far], weight: edge.weight, inferred: edge.inferred, mutual: across.has(edge[far]) }))
+      .sort((a, b) => b.weight - a.weight || a.label.localeCompare(b.label, 'en'));
+  };
+  const group = node.group === undefined ? undefined : (graph.groups?.find((entry) => entry.id === node.group)?.label ?? node.group);
+  return { node: { id, label: node.label ?? id, ...(group === undefined ? {} : { group }) }, uses: side('from', 'to'), usedBy: side('to', 'from') };
 }

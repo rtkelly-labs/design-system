@@ -3,7 +3,7 @@
 import { forwardRef, useId, useMemo, type HTMLAttributes, type KeyboardEvent } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
 import { useRovingFocus } from '../hooks/useRovingFocus';
-import { circlePoint, layoutDependencyCircle, type DependencyCircleLink, type DependencyCircleSlot, type DependencyGraph } from '../lib/dependencyGraph';
+import { circlePoint, layoutDependencyCircle, linkThickness, type DependencyCircleLink, type DependencyCircleSlot, type DependencyGraph } from '../lib/dependencyGraph';
 import { recipe } from '../lib/recipe';
 
 /** 13-unit Barlow for a node and 14-unit bold for a heading, so a character is about this wide. */
@@ -48,9 +48,6 @@ const STROKE: Record<LinkTone, string> = { plain: 'stroke-edge-default', selecte
 const FILL: Record<LinkTone, string> = { plain: 'fill-edge-default', selected: 'fill-accent-primary', mutual: 'fill-intent-danger' };
 
 const count = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
-
-/** One more thing used is worth less than the one before it: 1 is 1 wide, 8 is 2.2, 64 is 3.4. */
-const thickness = (weight: number) => Math.round((1 + Math.min(3, Math.log2(Math.max(1, weight)) * 0.4)) * 100) / 100;
 
 interface Neighbour { id: string; label: string; links: number; inferred: boolean }
 
@@ -262,7 +259,7 @@ export const DependencyCircle = forwardRef<HTMLDivElement, DependencyCircleProps
                     <path
                       d={link.path}
                       fill="none"
-                      strokeWidth={thickness(link.weight) + (tone === 'plain' ? 0 : 1)}
+                      strokeWidth={linkThickness(link.weight) + (tone === 'plain' ? 0 : 1)}
                       strokeDasharray={link.inferred ? '5 4' : undefined}
                       className={STROKE[tone]}
                     />
