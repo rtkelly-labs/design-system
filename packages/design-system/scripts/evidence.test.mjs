@@ -27,6 +27,8 @@ import {
   repoFromRemote,
   resolve,
   tarMember,
+  completeRun,
+  mergeRuns,
   storesEverything,
   publishedRun,
   tierOf,
@@ -121,6 +123,7 @@ describe('durable locations', () => {
     expect(tierOf('push')).toBe('durable');
     expect(publishedRun({ GITHUB_EVENT_NAME: 'push', GITHUB_REF: 'refs/heads/main' })).toBe(true);
     expect(publishedRun({ GITHUB_EVENT_NAME: 'push', GITHUB_REF: 'refs/tags/v1.0.0' })).toBe(false);
+    expect(publishedRun({ GITHUB_EVENT_NAME: 'schedule', GITHUB_REF: 'refs/heads/main' })).toBe(true);
     expect(publishedRun({ GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF: 'refs/heads/main' })).toBe(false);
     expect(storesEverything({ GITHUB_EVENT_NAME: 'push', GITHUB_REF: 'refs/tags/v1.0.0' })).toBe(true);
     expect(storesEverything({ GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF: 'refs/heads/main' })).toBe(true);
@@ -235,6 +238,27 @@ describe('buildManifest', () => {
     expect(checked.parts.bytes.status).toBe('missing');
     expect(checked.parts.bytes.asset).toBeUndefined();
     expect(checked.parts['playwright-report-1'].status).toBe('absent');
+  });
+
+  it('files the queue run\'s telemetry under the main commit it tested, and nothing else of its', () => {
+    const uploads = ['telemetry-unit', 'telemetry-visual-1', 'bytes', 'api'].map((part) => `evidence-${part}-${SHA}`);
+    const merged = buildManifest({
+      source: 'ci',
+      mode: 'full',
+      storage: 'durable',
+      release: WEEK,
+      meta,
+      uploaded: new Set([`evidence-bytes-${SHA}`, `evidence-telemetry-visual-1-${SHA}`]),
+      tested: { runId: '42', uploaded: new Set(uploads) },
+      fragments: [{ part: 'bytes', status: 'stored', contentHash: 'sha256:1' }],
+    });
+    expect(merged.parts['telemetry-unit']).toMatchObject({ status: 'stored', runId: '42', asset: `${SHA}-telemetry.tar.gz`, member: 'telemetry-unit/' });
+    // This run's own upload wins over the queue's.
+    expect(merged.parts['telemetry-visual-1'].runId).toBeUndefined();
+    expect(merged.parts.bytes.runId).toBeUndefined();
+    // A part this run should have produced itself stays absent: it is not hidden by the queue's.
+    expect(merged.parts.api.status).toBe('absent');
+    expect(merged.parts['telemetry-visual-2'].status).toBe('absent');
   });
 
   it("points at the other workflows' evidence for the same commit, not at itself", () => {
@@ -493,6 +517,34 @@ describe('partsLost — a publish retry never replaces more with less', () => {
     expect(partsLost(null, published)).toEqual([]);
     const earlierPartial = { parts: { ...published.parts, 'snapshots-2': { status: 'missing' } } };
     expect(partsLost(earlierPartial, published)).toEqual([]);
+  });
+});
+
+describe('stored renders as a "before"', () => {
+  const report = (status, extra = {}) => ({
+    stats: { duration: 12.5 },
+    suites: [{ title: 'visual.spec.ts', specs: [{ title: 'card', tests: [{ projectName: 'chromium', status, results: [{ duration: 3 }] }] }] }],
+    ...extra,
+  });
+  const complete = { image: 'abc', suites: [{ title: 'visual.spec.ts', suites: [], specs: [{ title: 'card', tests: [{ projectName: 'chromium', status: 'expected' }] }] }] };
+
+  it('marks a set complete with its cases and image, and nothing that differs between runs', () => {
+    expect(completeRun(report('expected'), 'abc')).toEqual(complete);
+    expect(completeRun(report('flaky'), 'abc')).toEqual(complete);
+  });
+
+  it('does not mark a set with a failed case, a failed run or no cases', () => {
+    expect(completeRun(report('unexpected'), 'abc')).toBeNull();
+    expect(completeRun(report('expected', { errors: [{ message: 'no server' }] }), 'abc')).toBeNull();
+    expect(completeRun({ suites: [] }, 'abc')).toBeNull();
+    expect(completeRun(null, 'abc')).toBeNull();
+  });
+
+  it('uses the shards together, and only when every one is complete and from this image', () => {
+    expect(mergeRuns([complete, complete], 'abc').suites).toHaveLength(2);
+    expect(mergeRuns([complete, null], 'abc')).toBeNull();
+    expect(mergeRuns([complete, complete], 'other')).toBeNull();
+    expect(mergeRuns([], 'abc')).toBeNull();
   });
 });
 

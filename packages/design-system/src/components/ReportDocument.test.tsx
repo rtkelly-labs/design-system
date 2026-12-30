@@ -69,7 +69,7 @@ describe('ReportDetails', () => {
     expect(document.querySelector('details')?.open).toBe(true);
   });
 
-  it('hides the [+]/[-] marker from assistive technology, which already announces the state', () => {
+  it('hides the open and closed marker from assistive technology, which already announces the state', () => {
     render(
       <ReportDetails summary="Stack trace" note="12 frames">
         <pre>frames</pre>
@@ -77,7 +77,8 @@ describe('ReportDetails', () => {
     );
 
     const marker = document.querySelector('summary [aria-hidden="true"]');
-    expect(marker).not.toBeNull();
+    expect(marker?.querySelectorAll('svg')).toHaveLength(2);
+    expect(marker?.textContent).toBe('');
     expect(screen.getByText('12 frames')).not.toBeNull();
   });
 });

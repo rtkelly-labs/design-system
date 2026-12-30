@@ -181,14 +181,20 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
     ...style,
   };
 
+  // The padding gives back what a heavier frame takes, so a card keeps its size and its text keeps
+  // its place when a status changes the weight or the accent. `space` is measured from a 1px edge.
+  const inset = (space: string, edgeWidth = width) => `calc(${space} + 1px - ${edgeWidth})`;
+  const insetLeft = (space: string) => inset(space, accentColor ? '4px' : width);
+
   // Simple panel mode: no filename header, no width constraints
   if (form === 'panel') {
     return (
       <div data-slot="card"
         data-weight={weight}
+        data-framed=""
         ref={ref}
         className={cn(className)}
-        style={{ ...baseCardStyle, padding: '1.5rem' }}
+        style={{ ...baseCardStyle, padding: `${inset('1.5rem')} ${inset('1.5rem')} ${inset('1.5rem')} ${insetLeft('1.5rem')}` }}
         {...props}
       >
         {badge && (
@@ -236,6 +242,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
   return (
     <div data-slot="card" data-weight={weight} ref={ref} className={cn('p-4 md:w-1/2', className)} style={{ maxWidth: '544px' }} {...props}>
       <div
+        data-framed=""
         style={{
           height: '100%',
           ...baseCardStyle,
@@ -244,7 +251,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
         <div
           style={{
             borderBottom: rule,
-            padding: '0.5rem 1rem',
+            padding: `${inset('0.5rem')} ${inset('1rem')} ${inset('0.5rem')} ${insetLeft('1rem')}`,
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -292,7 +299,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
           </div>
         )}
 
-        <div style={{ padding: '1.5rem' }}>
+        <div style={{ padding: `${imgSrc ? inset('1.5rem') : '1.5rem'} ${inset('1.5rem')} ${inset('1.5rem')} ${insetLeft('1.5rem')}` }}>
           {title && (
             <h2
               style={{

@@ -40,6 +40,10 @@ Its visual comparison is not built yet.
    before/after/diff. Both sides share one environment, so the comparison is exact without anything
    committed. It was already this for stacked PRs; it is now this for every PR.
 
+   *Amended, December 2026:* the merge base is drawn again only when it has to be. `main` renders every
+   case on each commit and keeps the set, and renders of one tree in one image are the same bytes, so that
+   set is the "before" when it is complete and from the same image. Still nothing is committed or approved.
+
 3. **The story tables stay.** `CASES`, `MOBILE_CASES` and `INTERACTIONS` in `tests/visual.spec.ts`
    remain the asserted stories, which the a11y suite, the edge hierarchy, story selection and PR
    evidence enrol from, and `check:visual-coverage` still requires every component to have one. Their
@@ -61,8 +65,8 @@ Its visual comparison is not built yet.
   catching it is the reviewer's job. That is the trade, taken deliberately while the package is
   pre-release. The checks that do gate — contrast arithmetic, a11y, the edge hierarchy, slots, the
   API surface, application-shape outlines — are unaffected.
-- **Every PR renders twice.** The evidence job builds Storybook and renders the asserted stories for
-  the merge base as well as the head, which costs a few minutes on a job that gates nothing.
+- **Every PR renders twice** (until December 2026, see 2). The evidence job builds Storybook and renders the
+  asserted stories for the merge base as well as the head, which costs a few minutes on a job that gates nothing.
 - **Evidence has no memory.** A PR comment shows one comparison and is gone when the PR closes. History
   across commits, noise handling and a summary an agent can read are what Diffra will add: the render
   step's images and manifest are the input it would record per commit.
