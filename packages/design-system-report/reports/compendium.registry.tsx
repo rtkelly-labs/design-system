@@ -274,7 +274,7 @@ function StoryNode({ mod, name }: { mod: StoryModule; name: string }): ReactNode
   return <Inner />;
 }
 
-export function fromStories(mod: StoryModule, names: readonly string[]): PlateState[] {
+function fromStories(mod: StoryModule, names: readonly string[]): PlateState[] {
   return names.map((name) => {
     if (typeof mod[name] !== 'object' || name === 'default') {
       throw new Error(`Compendium: story "${name}" no longer exists in its module (has: ${Object.keys(mod).join(', ')}).`);

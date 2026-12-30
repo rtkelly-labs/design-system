@@ -4,9 +4,6 @@
  * package's own `@source` covers the compiled components. */
 @import "@rtkelly-labs/design-system/styles.css";
 
-/* Tailwind passes over what git ignores, and the index's pictures are generated. */
-@source "../generated/pictures";
-
 /* The docs bar's height, before `DocsHeader` has measured it: a link straight
  * to a heading is scrolled to before any script runs. */
 :root {

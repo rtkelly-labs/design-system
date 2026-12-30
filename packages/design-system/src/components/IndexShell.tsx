@@ -117,12 +117,6 @@ export interface IndexShellPreview {
   label: string;
   /** The picture itself. It is scaled down to fit. */
   content: ReactNode;
-  /**
-   * For a page, or what runs the width of one: how wide a window it is laid out for, in pixels.
-   * All of that width is shown however small it gets, because a page is known by its layout.
-   * Without it a picture is no wider than it needs, and is cut off sooner than shrunk past reading.
-   */
-  width?: number;
 }
 
 /** Some of a big section's pages, under a name. */
@@ -992,7 +986,6 @@ function Preview({ item, at, onStep }: PreviewProps) {
   const styles = shell();
   const options = previewsOf(item);
   const option = options[at];
-  const width = option?.width;
   const frame = useRef<HTMLDivElement>(null);
   const art = useRef<HTMLDivElement>(null);
   useMeasure(() => {
@@ -1002,8 +995,7 @@ function Preview({ item, at, onStep }: PreviewProps) {
     from.toggleAttribute('inert', true);
     const fit = () => {
       const gap = 12;
-      const across = (into.clientWidth - gap * 2) / from.scrollWidth;
-      const scale = width ? Math.min(1, across) : Math.max(0.4, Math.min(1, across, (into.clientHeight - gap * 2) / from.scrollHeight));
+      const scale = Math.max(0.4, Math.min(1, (into.clientWidth - gap * 2) / from.scrollWidth, (into.clientHeight - gap * 2) / from.scrollHeight));
       const middle = (room: number, size: number) => Math.max(gap, (room - size * scale) / 2);
       from.style.transform = `translate(${middle(into.clientWidth, from.scrollWidth)}px, ${middle(into.clientHeight, from.scrollHeight)}px) scale(${scale})`;
     };
@@ -1014,12 +1006,12 @@ function Preview({ item, at, onStep }: PreviewProps) {
     watcher.observe(from);
     watcher.observe(into);
     return () => watcher.disconnect();
-  }, [option, width]);
+  }, [option]);
   return (
     <div data-slot="index-shell-preview" className={styles.preview()}>
       {option && (
         <div ref={frame} aria-hidden="true" className={styles.frame()}>
-          <div ref={art} className={styles.art()} style={width ? { width, maxWidth: 'none' } : undefined}><Suspense>{option.content}</Suspense></div>
+          <div ref={art} className={styles.art()}><Suspense>{option.content}</Suspense></div>
         </div>
       )}
       {option && options.length > 1 && (
