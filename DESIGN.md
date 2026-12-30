@@ -609,12 +609,17 @@ screen starts in the work: no hero, no welcome, and no sentence describing itsel
 ### A front page has its own rules
 
 A front page introduces something: a landing page, or the way in to some documentation. A page people work
-in or read is not one. It has two things that no other page has:
+in or read is not one. It has three things that no other page has:
 
 - **One large picture, in flat colour.** On `sketch` a picture is normally hatched. Across half a screen that
   is all lines, and nothing in it leads. So this one is filled, under an ink outline of 1.75px, with the
   first accent at full strength, the second at 55% and the third at 25%, because three dark inks side by
-  side flatten. Where the title is cut out of the picture, all three are at full strength.
+  side flatten. Where the title is cut out of the picture, all three are at full strength. So are they in a
+  picture made of bars or lines, which has no outline: the ground between them keeps the inks apart, and
+  light fades by thinning.
+- **One light may glow, on `slate` only.** The ring of a horizon is the single thing in the system that is
+  blurred. On `sketch` the ring of a front page is plain, or filled with its accent at 25%. The one on the
+  blog and the desktop is a smaller drawing, and is hatched.
 - **A title in the statement face**: Big Shoulders Display at 900, as large as its space allows, once to a
   page and for nothing else. The package does not ship it, so the page loads it, with the display stack
   behind it.

@@ -11,15 +11,21 @@ const RAYS = Array.from({ length: 57 }, (_, i) => (i - 28) * 165);
 const ROWS = Array.from({ length: 9 }, (_, i) => 100 / (1 + (8 - i) * 0.62));
 
 /** The reflection's bars, thinner and further apart as they come nearer. */
-const BARS: { y: number; height: number }[] = [];
-for (let y = HORIZON + 7; y < EDGE; y += BARS.at(-1)!.height + 4 + BARS.length * 1.7) {
-  BARS.push({ y, height: Math.max(3, 13 - BARS.length * 0.8) });
+function barsBelow(horizon: number) {
+  const bars: { y: number; height: number }[] = [];
+  for (let y = horizon + 7; y < EDGE; y += bars.at(-1)!.height + 4 + bars.length * 1.7) {
+    bars.push({ y, height: Math.max(3, 13 - bars.length * 0.8) });
+  }
+  return bars;
 }
 
-/** The sun down to the horizon, which is the bottom of what it is in. Centred on a parent with no width. */
-export function Sun({ className }: { className: string }) {
+/**
+ * The sun down to the horizon, which is the bottom of what it is in. Centred on a parent with no width.
+ * `horizon` is how far below its centre that is. `paper` is what fills it on Sketch.
+ */
+export function Sun({ className, horizon = HORIZON, paper = 'hatch' }: { className: string; horizon?: number; paper?: 'hatch' | 'tint' | 'none' }) {
   return (
-    <svg viewBox={`${-EDGE} ${-EDGE} ${2 * EDGE} ${EDGE + HORIZON}`} className={cn('absolute bottom-0 max-w-none -translate-x-1/2 overflow-visible', className)}>
+    <svg viewBox={`${-EDGE} ${-EDGE} ${2 * EDGE} ${EDGE + horizon}`} className={cn('absolute bottom-0 max-w-none -translate-x-1/2 overflow-visible', className)}>
       <defs>
         <pattern id="horizon-hatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <path d="M0 0V14" className="stroke-accent-primary" strokeWidth="5" />
@@ -27,14 +33,15 @@ export function Sun({ className }: { className: string }) {
       </defs>
       <circle r={R} strokeWidth="18" className="fill-none stroke-accent-primary opacity-55 blur-lg sketch:hidden" />
       <circle r={R} className="fill-surface-base" />
-      <circle r={R} fill="url(#horizon-hatch)" className="slate:hidden" />
+      {paper === 'hatch' && <circle r={R} fill="url(#horizon-hatch)" className="slate:hidden" />}
+      {paper === 'tint' && <circle r={R} className="fill-accent-primary/25 slate:hidden" />}
       <circle r={R} strokeWidth="12" className="fill-none stroke-accent-primary" />
     </svg>
   );
 }
 
-/** The floor in front of it: the grid, and the sun's reflection. `sun` is the class the sun is sized with. */
-export function Floor({ sun }: { sun: string }) {
+/** The floor in front of it: the grid, and the sun's reflection. `sunClassName` is what the sun is sized with. */
+export function Floor({ sunClassName, horizon = HORIZON }: { sunClassName: string; horizon?: number }) {
   return (
     <>
       <svg
@@ -45,9 +52,9 @@ export function Floor({ sun }: { sun: string }) {
         {RAYS.map((x) => <path key={x} d={`M0 0L${x} 100`} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />)}
         {ROWS.map((y) => <path key={y} d={`M-1600 ${y}H1600`} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />)}
       </svg>
-      <svg viewBox={`${-EDGE} ${HORIZON} ${2 * EDGE} ${EDGE - HORIZON}`} className={cn('absolute top-0 max-w-none -translate-x-1/2', sun)}>
+      <svg viewBox={`${-EDGE} ${horizon} ${2 * EDGE} ${EDGE - horizon}`} className={cn('absolute top-0 max-w-none -translate-x-1/2', sunClassName)}>
         <defs>
-          <clipPath id="horizon-bars">{BARS.map((bar) => <rect key={bar.y} x={-EDGE} width={2 * EDGE} {...bar} />)}</clipPath>
+          <clipPath id="horizon-bars">{barsBelow(horizon).map((bar) => <rect key={bar.y} x={-EDGE} width={2 * EDGE} {...bar} />)}</clipPath>
         </defs>
         <circle r={R + 6} clipPath="url(#horizon-bars)" className="fill-accent-primary opacity-65" />
       </svg>
@@ -95,7 +102,7 @@ export function Horizon({ sun, title, children }: { sun: 'middle' | 'side'; titl
         )}
       >
         <div aria-hidden="true" className={axis}>
-          <Floor sun={size} />
+          <Floor sunClassName={size} />
         </div>
         <div className="inline-block border-2 border-edge-strong bg-surface-base px-3 py-1">{children}</div>
       </div>
