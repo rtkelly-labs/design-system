@@ -1827,7 +1827,8 @@ const page = recipe({
     title: 'min-w-0 truncate type-heading-3 text-content-primary',
     count: 'ml-2 type-body text-content-muted tabular-nums',
     // One line, scrolled sideways when it does not fit: a second line would cover the page.
-    context: 'flex min-w-0 flex-1 items-center gap-3 self-stretch overflow-x-auto whitespace-nowrap *:shrink-0',
+    // Its focus ring is drawn inside, because the window's edge would cut it off.
+    context: 'flex min-w-0 flex-1 items-center gap-3 self-stretch overflow-x-auto whitespace-nowrap focus-visible:-outline-offset-2! *:shrink-0',
     actions: 'ml-auto flex shrink-0 items-center gap-2',
     body: '',
   },
@@ -1924,6 +1925,19 @@ export const ShellPage = forwardRef<HTMLElement, ShellPageProps>(function ShellP
     () => ({ title, count, actions, titleInContent }),
     [title, count, actions, titleInContent],
   );
+  const strip = useRef<HTMLDivElement>(null);
+  const [scrolls, setScrolls] = useState(false);
+  // On every render, because what the bar holds is the page's and can change.
+  useMeasure(() => {
+    const box = strip.current;
+    if (!box) return;
+    const measure = () => setScrolls(box.scrollWidth > box.clientWidth);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const watcher = new ResizeObserver(measure);
+    for (const one of [box, ...box.children]) watcher.observe(one);
+    return () => watcher.disconnect();
+  });
 
   return (
     <ShellPageContext.Provider value={value}>
@@ -1941,7 +1955,17 @@ export const ShellPage = forwardRef<HTMLElement, ShellPageProps>(function ShellP
             <span data-shape="title" className={shapeClass('title')}>{title}</span>
             {count !== undefined && <span className={styles.count()}>{count}</span>}
           </h1>
-          {hasContext && <div data-slot="shell-page-context" className={styles.context()}>{context}</div>}
+          {hasContext && (
+            // Focus is how a keyboard scrolls it, so it is a tab stop only while there is something to scroll.
+            <div
+              ref={strip}
+              data-slot="shell-page-context"
+              {...(scrolls && { role: 'region', tabIndex: 0, 'aria-label': `${title} bar` })}
+              className={styles.context()}
+            >
+              {context}
+            </div>
+          )}
           {actions != null && <div data-slot="shell-page-actions" className={styles.actions()}>{actions}</div>}
         </header>
         <div data-slot="shell-page-body" className={styles.body()}>{children}</div>
