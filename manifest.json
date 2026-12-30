@@ -1,0 +1,29 @@
+{
+  "pr": "676",
+  "head": "99b685e384e119e5481deb225a58c9c0be7c7a95",
+  "base": "17f001d8e6c6a41eb135df722268cfdc66301179",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 395,
+  "baseStatus": "rendered",
+  "changed": [
+    "icons-all"
+  ],
+  "added": [
+    "dataview-explore-mobile",
+    "smallcharts-strip-rows-mobile",
+    "dataview-explore",
+    "dataview-loud",
+    "dataview-pager-charts",
+    "dataview-pager-counts",
+    "dataview-quiet",
+    "smallcharts-column-summaries",
+    "smallcharts-distributions",
+    "smallcharts-ranked",
+    "smallcharts-share-bars",
+    "smallcharts-strip-rows",
+    "smallcharts-together"
+  ],
+  "unavailable": [],
+  "failures": []
+}
