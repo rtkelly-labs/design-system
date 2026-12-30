@@ -223,6 +223,9 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-content-accordion--disabled-item', snapshot: 'accordion-disabled-item.png' },
   { id: 'components-actions-forms-combobox--default', snapshot: 'combobox-default.png' },
   { id: 'components-actions-forms-combobox--chosen', snapshot: 'combobox-chosen.png' },
+  { id: 'components-actions-forms-combobox--grouped', snapshot: 'combobox-grouped.png' },
+  { id: 'components-actions-forms-combobox--several', snapshot: 'combobox-several.png' },
+  { id: 'components-actions-forms-combobox--fetched-as-you-type', snapshot: 'combobox-fetched.png' },
   { id: 'components-actions-forms-combobox--with-error', snapshot: 'combobox-with-error.png' },
   { id: 'components-actions-forms-combobox--all-states', snapshot: 'combobox-all-states.png' },
   { id: 'components-actions-forms-datepicker--default', snapshot: 'datepicker-default.png' },
@@ -617,6 +620,13 @@ const INTERACTIONS: readonly InteractionCase[] = [
   {
     id: 'components-actions-forms-combobox--chosen',
     snapshot: 'combobox-open.png',
+    act: 'open',
+    target: '#storybook-root [role="combobox"]',
+    keys: ['ArrowDown'],
+  },
+  {
+    id: 'components-actions-forms-combobox--several',
+    snapshot: 'combobox-several-open.png',
     act: 'open',
     target: '#storybook-root [role="combobox"]',
     keys: ['ArrowDown'],
