@@ -126,6 +126,7 @@ import * as SlideDeckStories from '../../design-system/src/stories/SlideDeck.sto
 import * as ReportDocumentStories from '../../design-system/src/stories/ReportDocument.stories';
 import * as StatusMarkStories from '../../design-system/src/stories/StatusMark.stories';
 import * as VerdictBandStories from '../../design-system/src/stories/VerdictBand.stories';
+import * as ComparisonPointStories from '../../design-system/src/stories/ComparisonPoint.stories';
 import * as ProvenanceStripStories from '../../design-system/src/stories/ProvenanceStrip.stories';
 import * as DeltaValueStories from '../../design-system/src/stories/DeltaValue.stories';
 import * as ChangeCountStories from '../../design-system/src/stories/ChangeCount.stories';
@@ -496,6 +497,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'PullRequestPage', rungs: ['sketch'], group: 'Data display', height: 220, layout: 'stack', states: [custom('trimmed', () => <PullRequestPage pullRequest={{ ...DEFAULT_PULL_REQUEST, conversation: undefined, verdict: undefined, description: DEFAULT_PULL_REQUEST.description.slice(0, 1), checks: DEFAULT_PULL_REQUEST.checks.slice(0, 1), labels: undefined, reviewers: DEFAULT_PULL_REQUEST.reviewers.slice(0, 2), files: DEFAULT_PULL_REQUEST.files.slice(1, 2).map((file) => ({ ...file, hunks: file.hunks.map((hunk) => ({ ...hunk, lines: hunk.lines.slice(3, 9) })) })) }} />)] },
   { component: 'StatusMark', group: 'Data display', height: 74, layout: 'side', states: fromStories(StatusMarkStories, ['AllVocabularies']) },
   { component: 'VerdictBand', group: 'Data display', height: 109, layout: 'stack', states: fromStories(VerdictBandStories, ['Default', 'Fail']) },
+  { component: 'ComparisonPoint', group: 'Data display', height: 137, layout: 'side', states: fromStories(ComparisonPointStories, ['MergeBase', 'EarlierRecord', 'NotCompared']) },
   { component: 'ProvenanceStrip', group: 'Data display', height: 85, layout: 'stack', states: fromStories(ProvenanceStripStories, ['Default']) },
   { component: 'DeltaValue', group: 'Data display', height: 60, layout: 'side', states: fromStories(DeltaValueStories, ['States']) },
   { component: 'ChangeCount', group: 'Data display', height: 47, layout: 'side', states: fromStories(ChangeCountStories, ['Default', 'WithBar']) },
