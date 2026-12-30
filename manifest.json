@@ -1,0 +1,26 @@
+{
+  "pr": "769",
+  "head": "8e74cb379c6b87a3c1e3f77ccbb9a95a4ae99a4e",
+  "base": "f08061a95a5ddc3abc91d662d18a0827a9914fd0",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 377,
+  "baseStatus": "rendered",
+  "changed": [
+    "account-flows-account-settings-mobile",
+    "admin-content-studio-mobile",
+    "admin-finance-console-mobile",
+    "account-flows-account-settings",
+    "account-flows-account-settings-failed",
+    "admin-content-studio",
+    "admin-finance-console",
+    "indexshell-dock",
+    "indexshell-dock-raised",
+    "observabilityconsole-checkout-incident",
+    "recordlist-content",
+    "recordlist-shape"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
