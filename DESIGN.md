@@ -121,13 +121,7 @@ hairlines, and a shape is filled by hatching: a solid block of colour on paper r
 drawing with the lights turned up. Lines are ruled on both, never wobbly. A component may change how
 it fills or inks a shape from one Level to the other, and never its size, its timing or its
 behaviour ([`docs/adr/0007`](./packages/design-system/docs/adr/0007-drawing-varies-by-level.md) has the mechanism).
-
-**The picture that leads a front page is the one exception on `sketch`.** Hatched across half a screen, a
-drawing is all lines and nothing in it leads, so that one picture is filled with flat colour under an ink
-outline of 1.75px. The first accent is at full strength, the second at 55% and the third at 25%, because
-three dark inks side by side flatten. Where the title is cut out of the picture, all three are at full
-strength. A front page introduces something; a page people work in or read has no such picture. Charts,
-marks and everything smaller are still hatched.
+The one picture that leads a front page is filled differently on `sketch` (§10).
 
 ## 3. Colour is addressed by job, never by appearance
 
@@ -411,10 +405,8 @@ size per line, to half a pixel.
 | Display | Barlow → symbols → sans-serif |
 | Body | Barlow → symbols → system sans |
 | Mono | JetBrains Mono → symbols → Courier New |
-| Statement | Big Shoulders Display, at 900 → the display stack |
 
-The package ships the first three. The statement face belongs to front pages (below), and a page that uses
-it loads it itself.
+The title of a front page has a face of its own (§10).
 
 "Symbols" is the same pair of shipped faces in every stack: Symbols Nerd Font Mono (icons, the
 private-use area) then DS Symbols (arrows, box drawing, blocks, geometric shapes, dingbats, `⌘`,
@@ -452,7 +444,6 @@ Dashboards are where this fails first, because they are mostly small, dense, sca
 |---|---|---|
 | **Body** (Barlow) | Everything people read or scan: running text, labels, descriptions, table headers and cells, captions, notes, buttons, nav | — it is the default; reach for it first |
 | **Display** (Barlow, bold) | Headings. Uppercase only at title scale | small labels, body copy |
-| **Statement** (Big Shoulders Display) | The title of a front page, as large as its space allows | anything else, and never a second time on a page |
 | **Mono** (JetBrains Mono) | Large and bold: stat values, a hero label, step numbers. And real code, paths, hashes and commands, inline or in blocks | running text, captions, table cells, kickers, form controls, anything small and dense |
 
 **No terminal marks.** Components do not draw `[ ]`, `>` or `//` round their own text. The marks
@@ -612,6 +603,22 @@ things, in this order, and nothing competes with them:
 Everything else is below the fold and drawn quieter. **Fold what is fine**: passing checks and unchanged
 rows collapse behind a `<details>` that says how many it holds. **Say a thing once.** An application
 screen starts in the work: no hero, no welcome, and no sentence describing itself.
+
+### A front page has its own rules
+
+A front page introduces something: a landing page, or the way in to some documentation. A page people work
+in or read is not one. It has two things that no other page has:
+
+- **One large picture, in flat colour.** On `sketch` a picture is normally hatched. Across half a screen that
+  is all lines, and nothing in it leads. So this one is filled, under an ink outline of 1.75px, with the
+  first accent at full strength, the second at 55% and the third at 25%, because three dark inks side by
+  side flatten. Where the title is cut out of the picture, all three are at full strength.
+- **A title in the statement face**: Big Shoulders Display at 900, as large as its space allows, once to a
+  page and for nothing else. The package does not ship it, so the page loads it, with the display stack
+  behind it.
+
+Everything else on it follows the rest of this file. Charts, marks and smaller drawings are still hatched,
+and headings are still in Barlow.
 
 ### Composition
 
