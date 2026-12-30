@@ -51,6 +51,7 @@ navigation* and *General site layout* with #246, *Long-form content* with #250, 
 | Explain an icon/control | `Tooltip` | `ready` | |
 | Show contextual content | `Popover` | `ready` | |
 | Enter text | `Input` / `TextArea` | `ready` | |
+| Give a colour | `ColorField`; `nearestColors` for the token nearest to one | `ready` | |
 | Choose one | `Select` / `RadioGroup` | `ready` | |
 | Choose how to see something | `SegmentedControl` | `ready` | |
 | Choose many | `Checkbox` | `ready` | |

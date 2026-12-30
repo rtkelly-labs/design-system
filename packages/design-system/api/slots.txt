@@ -62,6 +62,8 @@ colophon-card-marker	ColophonCard
 colophon-card-name	ColophonCard
 colophon-card-role	ColophonCard
 colophon-card-watermark	ColophonCard
+color-field	ColorField
+color-field-well	ColorField
 commit-graph	CommitGraph
 commit-graph-commit	CommitGraph
 commit-graph-lines	CommitGraph
