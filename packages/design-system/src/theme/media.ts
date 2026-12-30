@@ -50,13 +50,13 @@ export const CSS_MEDIUM: Medium = 'web';
  * `video`, `viewBox` units on `graphic`. A number here means "in this Medium's
  * unit", which is why the field is a number and not a string.
  */
-export interface TypeStep {
+interface TypeStep {
   readonly size: number;
   readonly lineHeight: number;
 }
 
 /** The type scale's steps, smallest first. Named, not indexed, so a step can be removed. */
-export type TypeStepName = 'caption' | 'body' | 'lead' | 'title' | 'display' | 'hero';
+type TypeStepName = 'caption' | 'body' | 'lead' | 'title' | 'display' | 'hero';
 
 /**
  * The control-height steps, smallest first (ADR 0011): `xs` 28px, `sm` 32px,
@@ -78,7 +78,7 @@ export type ControlSize = (typeof CONTROL_SIZES)[number];
 export const CONTROL_SIZE_ATTRIBUTE = 'data-control-size';
 
 /** One step of the control scale. Every field is in the Medium's own unit. */
-export interface ControlStep {
+interface ControlStep {
   /** The border box, edge included. */
   readonly height: number;
   /** Padding at the start and end of the control's content. */
@@ -98,7 +98,7 @@ export interface ControlStep {
 }
 
 /** Motion. `graphic` has no time base, so its durations are zero rather than absent. */
-export interface Motion {
+interface Motion {
   /** Milliseconds on `web` (wall clock); frames on `video` (frame clock). */
   readonly instant: number;
   readonly quick: number;

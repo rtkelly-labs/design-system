@@ -82,6 +82,10 @@ datatable-select-all	(shared)
 date-picker	DatePicker
 date-picker-input	DatePicker
 date-picker-trigger	DatePicker
+date-range-picker	DateRangePicker
+date-range-picker-input	DateRangePicker
+date-range-picker-trigger	DateRangePicker
+date-time-picker	DateTimePicker
 decision	Decision
 decision-option	Decision
 delta-value	DeltaValue
