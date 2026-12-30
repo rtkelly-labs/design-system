@@ -373,6 +373,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-data-barchart--responsive', snapshot: 'barchart-responsive.png' },
   { id: 'components-data-barchart--negative-values', snapshot: 'barchart-negative.png' },
   { id: 'components-data-barchart--negative-values-horizontal', snapshot: 'barchart-negative-horizontal.png' },
+  { id: 'components-data-barchart--part-way', snapshot: 'barchart-part-way.png' },
   { id: 'components-data-sparkline--primary-trend', snapshot: 'sparkline-primary-trend.png' },
   { id: 'components-data-bulletchart--primary-benchmark', snapshot: 'bulletchart-primary-benchmark.png' },
   { id: 'components-data-charttooltip--primary', snapshot: 'charttooltip-primary.png' },
@@ -419,6 +420,8 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-code-filestrips--findings', snapshot: 'filestrips-findings.png' },
   { id: 'components-code-dependencylayers--broken', snapshot: 'dependencylayers-broken.png' },
   { id: 'components-code-dependencylayers--next-layer-only', snapshot: 'dependencylayers-next-layer-only.png' },
+  { id: 'components-data-scatterchart--hotspots', snapshot: 'scatterchart-hotspots.png' },
+  { id: 'components-data-scatterchart--requests', snapshot: 'scatterchart-requests.png' },
   { id: 'components-data-alertlist--mixed', snapshot: 'alertlist-mixed.png' },
   { id: 'components-data-incidenttimeline--resolved', snapshot: 'incidenttimeline-resolved.png' },
   { id: 'components-feedback-freshnessindicator--fresh', snapshot: 'freshnessindicator-fresh.png' },
@@ -942,6 +945,16 @@ test.describe('Application shapes', () => {
 });
 
 /** Read from the rendered page: jsdom has no stylesheet, so a unit test could only match class names. */
+test('FreshnessIndicator stays on its line when it goes stale', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-feedback-freshnessindicator--going-stale-in-a-narrow-pane';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const heights = await page.getByTestId('row').evaluateAll((rows) => rows.map((row) => Math.round(row.getBoundingClientRect().height)));
+  expect(heights).toHaveLength(2);
+  expect(heights[1]).toBe(heights[0]);
+});
+
 test.describe('Dividers', () => {
   for (const [level, style] of [['slate', 'solid'], ['sketch', 'dashed']] as const) {
     test(`a divider is a hairline, ${style} on ${level}`, { tag: '@chromium-only' }, async ({ page }) => {
@@ -953,6 +966,19 @@ test.describe('Dividers', () => {
       await expect(rule).toHaveCSS('border-top-style', style);
     });
   }
+});
+
+test('Pagination stays on one line in a sidebar, on the first page and the last', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-navigation-pagination--first-and-last-in-a-sidebar';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const rows = await page.locator('[data-slot="pagination-nav"]').evaluateAll((navs) => navs.map((nav) => {
+    const [status, ...ends] = ['pagination-status', 'pagination-end'].flatMap((slot) => [...nav.querySelectorAll(`[data-slot="${slot}"]`)]);
+    return { tops: new Set([status!, ...ends].map((item) => Math.round(item.getBoundingClientRect().top))).size, status: Math.round(status!.getBoundingClientRect().width) };
+  }));
+  expect(rows.map((row) => row.tops)).toEqual([1, 1]);
+  expect(rows[1]!.status).toBe(rows[0]!.status);
 });
 
 test.describe('UptimeStrip', () => {
@@ -1254,6 +1280,18 @@ test.describe('Narrow containers', () => {
  * are attached as JSON whatever the verdict: the numbers are data, and the
  * findings name each control and its height.
  */
+test('Select is one width whatever is chosen', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-actions-forms-select--same-width-whatever-is-chosen';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const widths = await page.locator('[data-slot="select-trigger"]').evaluateAll((triggers) => triggers.map((trigger) => Math.round(trigger.getBoundingClientRect().width)));
+  expect(widths).toHaveLength(2);
+  expect(widths[1]).toBe(widths[0]);
+  // The longest option is whole.
+  expect(await page.locator('[data-slot="select-value"]').last().evaluate((value) => value.scrollWidth - value.clientWidth)).toBe(0);
+});
+
 test.describe('Control rows', () => {
   for (const story of CONTROL_ROW_STORIES) {
     test(`${story} — one height and one centre line per row`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
@@ -1295,6 +1333,21 @@ test.describe('Tab strips', () => {
   }
 });
 
+test('A Stack keeps wide content inside a narrow pane', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'foundations-stack--wide-content-in-a-narrow-pane';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const past = await page.getByTestId('pane').evaluate((pane) => {
+    const edge = pane.getBoundingClientRect().right;
+    return ['table-container', 'empty-state', 'tabs'].map((slot) => {
+      const item = pane.querySelector(`[data-slot="${slot}"]`);
+      return item ? Math.max(0, Math.round(item.getBoundingClientRect().right - edge)) : `no ${slot}`;
+    });
+  });
+  expect(past).toEqual([0, 0, 0]);
+});
+
 test.describe('Page shells', () => {
   // The footer waits below the shell's edge. A page's own script, or a page in a
   // frame, that scrolled something into view would bring it up and leave it there.
@@ -1318,6 +1371,23 @@ test.describe('Page shells', () => {
 });
 
 /** The dock of an `IndexShell` is under the edge until it is reached for, which only a browser can tell. */
+test('TimeRangePicker keeps every preset inside a narrow pane', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-data-timerangepicker--in-a-sidebar';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const { past, clipped } = await page.getByTestId('pane').evaluate((pane) => {
+    const edge = pane.getBoundingClientRect().right;
+    const presets = [...pane.querySelectorAll('[data-slot="time-range-presets"] > button')];
+    return {
+      past: Math.max(0, Math.round(presets.at(-1)!.getBoundingClientRect().right - edge)),
+      clipped: presets.filter((preset) => preset.scrollWidth > preset.clientWidth).length,
+    };
+  });
+  expect(past).toBe(0);
+  expect(clipped).toBe(0);
+});
+
 test.describe('Dock', () => {
   const id = 'components-layout-indexshell--dock';
 

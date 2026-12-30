@@ -1,0 +1,64 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect } from 'storybook/test';
+import { ScatterChart } from '../components/ScatterChart';
+import { generatorFileSizes } from './dependencyFixtures';
+
+const meta: Meta<typeof ScatterChart> = {
+  title: 'Components/Data/ScatterChart',
+  component: ScatterChart,
+  tags: ['autodocs', 'preview'],
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Things measured two ways, one on each axis, to find the ones that are high on both. For code, size against how often a file changes shows where work gets hard. Point at one, or use the arrow keys, to read it below the chart.',
+      },
+    },
+  },
+};
+export default meta;
+type Story = StoryObj<typeof ScatterChart>;
+
+const files = generatorFileSizes.map(({ id, lines, commits }) => ({ id, x: lines, y: commits }));
+
+/** The files of a source generator, and how many of its last 49 commits changed each. The one at the top right is long, and is always being changed. */
+export const Hotspots: Story = {
+  args: {
+    points: files,
+    xLabel: 'Lines',
+    yLabel: 'Commits',
+    noun: ['file', 'files'],
+    named: ['ColumnHelpersComponent', 'TargetParser'],
+    defaultSelectedId: 'CodeEmitter',
+  },
+};
+
+/** The arrow keys go through the points from left to right, and Enter selects one. */
+export const Keyboard: Story = {
+  args: { ...Hotspots.args, defaultSelectedId: null },
+  play: async ({ canvas, userEvent }) => {
+    canvas.getByRole('grid').focus();
+    await userEvent.keyboard('{End}{ArrowLeft}{Enter}');
+    await expect(canvas.getByRole('gridcell', { selected: true })).toHaveAccessibleName(/^CodeEmitter/);
+  },
+};
+
+/** Any two measures, with their own formats. */
+export const Requests: Story = {
+  args: {
+    title: 'Slow and busy routes',
+    xLabel: 'Requests a minute',
+    yLabel: 'Slowest one in twenty',
+    noun: ['route', 'routes'],
+    formatY: (value) => `${value}ms`,
+    named: ['GET /search'],
+    points: [
+      { id: 'GET /search', x: 1200, y: 840 }, { id: 'GET /cart', x: 1900, y: 120 }, { id: 'POST /order', x: 210, y: 610 },
+      { id: 'GET /item', x: 2600, y: 90 }, { id: 'POST /login', x: 480, y: 260 }, { id: 'GET /health', x: 60, y: 4 },
+    ],
+  },
+  globals: { level: 'sketch' },
+};
+
+/** None. */
+export const Empty: Story = { args: { points: [], xLabel: 'Lines', yLabel: 'Commits', noun: ['file', 'files'] } };

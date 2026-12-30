@@ -117,9 +117,11 @@ export function TimeRangeProvider({ now, defaultPresetId = '1h', range: rangePro
 
 const timeRangePicker = recipe({
   slots: {
-    root: 'inline-flex flex-wrap items-center gap-2 type-note tabular-nums text-content-primary',
-    presets: 'flex items-stretch border border-edge-default',
-    preset: 'inline-flex cursor-pointer items-center border-l border-edge-default tabular-nums text-content-secondary first:border-l-0 hover:bg-surface-raised hover:text-content-primary aria-pressed:bg-accent-primary aria-pressed:text-content-inverse',
+    root: 'inline-flex max-w-full flex-wrap items-center gap-2 type-note tabular-nums text-content-primary',
+    presets: 'flex max-w-full items-stretch border border-edge-default',
+    // The space each side of a preset is a column that can shrink, and not padding, which cannot: in a narrow pane
+    // the presets close up, to 4px each side, before any of them leaves it. `before` fills the first column.
+    preset: 'inline-grid cursor-pointer whitespace-nowrap before:content-[""] items-center border-l border-edge-default tabular-nums text-content-secondary first:border-l-0 hover:bg-surface-raised hover:text-content-primary aria-pressed:bg-accent-primary aria-pressed:text-content-inverse',
     range: 'tabular-nums text-content-secondary',
     custom: 'border border-accent-primary px-1.5 py-0.5 text-accent-primary',
     reset: 'cursor-pointer underline decoration-dotted underline-offset-2 text-content-secondary hover:text-content-primary',
@@ -133,11 +135,11 @@ const timeRangePicker = recipe({
      */
     size: {
       // No `size`: the nearest container's step (ADR 0012).
-      inherit: { presets: 'h-control', preset: 'px-control' },
-      xs: { presets: 'h-control-xs', preset: 'px-control-xs' },
-      sm: { presets: 'h-control-sm', preset: 'px-control-sm' },
-      md: { presets: 'h-control-md', preset: 'px-control-md' },
-      lg: { presets: 'h-control-lg', preset: 'px-control-lg' },
+      inherit: { presets: 'h-control', preset: 'grid-cols-[minmax(4px,var(--ds-control-inset))_auto_minmax(4px,var(--ds-control-inset))]' },
+      xs: { presets: 'h-control-xs', preset: 'grid-cols-[minmax(4px,var(--ds-control-xs-inset))_auto_minmax(4px,var(--ds-control-xs-inset))]' },
+      sm: { presets: 'h-control-sm', preset: 'grid-cols-[minmax(4px,var(--ds-control-sm-inset))_auto_minmax(4px,var(--ds-control-sm-inset))]' },
+      md: { presets: 'h-control-md', preset: 'grid-cols-[minmax(4px,var(--ds-control-md-inset))_auto_minmax(4px,var(--ds-control-md-inset))]' },
+      lg: { presets: 'h-control-lg', preset: 'grid-cols-[minmax(4px,var(--ds-control-lg-inset))_auto_minmax(4px,var(--ds-control-lg-inset))]' },
     },
   },
   defaultVariants: { size: 'inherit' },

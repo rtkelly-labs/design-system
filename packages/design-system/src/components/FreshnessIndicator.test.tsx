@@ -19,7 +19,7 @@ describe('FreshnessIndicator', () => {
 
   it('turns stale past staleAfter, in the warning role', () => {
     render(<FreshnessIndicator updatedAt={now - 5 * 60_000} now={now} />);
-    const text = screen.getByText('Stale · updated 5m ago');
+    const text = screen.getByText('Stale · 5m ago');
     expect(text.closest('[data-slot="freshness-indicator"]')?.className).toContain('text-intent-warning');
   });
 
