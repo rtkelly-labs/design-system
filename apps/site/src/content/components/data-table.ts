@@ -6,7 +6,7 @@ export const dataTable: ComponentPageDef = {
   lede:
     'A data table built on `@tanstack/react-table`. It adds the semantics TanStack leaves out: `scope` on every header, `aria-sort` on the sorted column, a real button for each sortable header, a `<caption>`, and a true row count when the body is windowed.',
   props: ['DataTable'],
-  keywords: 'table grid rows columns sort sorting pagination paging virtual virtualize tanstack caption',
+  keywords: 'table grid rows columns sort sorting pagination paging select selection checkbox bulk virtual virtualize tanstack caption',
   examples: [
     {
       id: 'basic',
@@ -33,6 +33,14 @@ export const dataTable: ComponentPageDef = {
       wide: true,
     },
     {
+      id: 'selection',
+      title: 'Selecting rows',
+      description:
+        '`onSelectionChange` adds a column of checkboxes, and `selectedKeys` holds what is ticked. Rows are kept by key, so a selection survives a sort and a change of page. `isRowSelectable` can refuse a row and say why. The box in the header acts on the page in view, not on rows the reader cannot see.',
+      file: 'data-table/selection.tsx',
+      wide: true,
+    },
+    {
       id: 'virtualized',
       title: 'Virtualized rows',
       description:
@@ -55,11 +63,13 @@ export const dataTable: ComponentPageDef = {
       'Only one header has `aria-sort` at a time, as ARIA 1.2 requires. Under a multi-column sort it is the primary key.',
       'The sort icons are decorative. The state they show is exposed through `aria-sort`, not through the icon.',
       'Choose a `rowHeader` column. Without one, a screen reader moving across a row hears values with nothing saying which row they belong to.',
+      'Each checkbox is named by its row: "Select" and the `rowHeader` value, or `selectionLabel`. A row that cannot be selected gives its reason as the checkbox\'s description.',
       'Virtualized cells are clipped to `rowHeight`. Keep multi-line content out of a virtualized table, or give it a taller fixed row.',
     ],
     keyboard: [
-      ['Tab', 'Moves through the sort buttons in the header, then the pagination controls.'],
+      ['Tab', 'Moves through the sort buttons in the header, the row checkboxes if there are any, then the pagination controls.'],
       ['Enter / Space', 'Cycles the focused column through ascending, descending and unsorted.'],
+      ['Space', 'Ticks or clears the focused row, or every row in view from the header box.'],
       ['↑ / ↓', 'Scrolls a focused virtualized body.'],
     ],
   },

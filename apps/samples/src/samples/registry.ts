@@ -13,31 +13,47 @@
  * version (or a design-system branch built and linked).
  */
 /**
- * What a sample is for, which is also how the index groups it.
+ * What a sample is for, which is also how the menu and the front page group it.
  *
- * - `pages`: a whole product page (Atomic Design's top tier).
- * - `tiers`: the ladder under the pages, from tokens to templates.
- * - `cards`: one design choice in one frame, at a size made to be shared.
+ * The first four hold product pages, by what someone goes there to do. A new
+ * page joins the one it belongs to. When a group passes about six, look for
+ * pages that are one thing and make them a group to step into, as `blog` is.
+ *
  * - `proposals`: short-lived. A proposal exists only while an A/B comparison of it
  *   is open, beside that experiment; once decided it is deleted, and the commit
  *   message records the question, the choices and the answer.
  */
-export type SampleGroup = 'pages' | 'tiers' | 'cards' | 'proposals';
+export type SampleGroup = 'work' | 'operate' | 'publish' | 'blog' | 'system' | 'cards' | 'proposals';
 
 export const SAMPLE_GROUPS: readonly { id: SampleGroup; title: string; lede: string }[] = [
   {
-    id: 'pages',
-    title: 'Pages',
-    lede: 'Whole product pages. Local pages are code in this repo; package pages are compositions the package exports.',
+    id: 'work',
+    title: 'Work',
+    lede: 'Tools someone has open all day: things to pick up, change and put down.',
   },
   {
-    id: 'tiers',
-    title: 'Tiers',
-    lede: 'The ladder under a page: tokens, atoms, molecules, organisms and templates, each built from the one below.',
+    id: 'operate',
+    title: 'Operate',
+    lede: 'Watching something that is running, and changing how it runs.',
+  },
+  {
+    id: 'publish',
+    title: 'Publish',
+    lede: 'Pages made once and read by other people.',
+  },
+  {
+    id: 'blog',
+    title: 'Blog',
+    lede: 'One personal site: its front page, and the page its posts are read on.',
+  },
+  {
+    id: 'system',
+    title: 'System',
+    lede: 'The design system on its own: how its parts stack up, its code colours and its backgrounds.',
   },
   {
     id: 'cards',
-    title: 'Design-choice cards',
+    title: 'Design choices',
     lede: 'One choice per frame, drawn by the system itself at 16:9, 4:5 and 1:1. Export them with pnpm cards.',
   },
   {
@@ -51,6 +67,10 @@ export interface SampleDef {
   slug: string;
   group: SampleGroup;
   title: string;
+  /** Its name in the menu, where a section it is in has said the rest. */
+  short?: string;
+  /** Other words a search of the menu should find it by. */
+  keywords?: string;
   /** One sentence for the index card and the page's meta description. */
   lede: string;
   source: 'local' | 'package';
@@ -66,14 +86,14 @@ export interface SampleDef {
 export const SAMPLES: readonly SampleDef[] = [
   {
     slug: 'kanban',
-    group: 'pages',
+    group: 'work',
     title: 'Kanban board',
     lede: 'A project board with draggable cards, column menus, filters and a card editor.',
     source: 'local',
   },
   {
     slug: 'inbox',
-    group: 'pages',
+    group: 'work',
     title: 'Inbox',
     lede: 'An issue inbox: saved views, a filterable list with selection and a reading pane.',
     source: 'local',
@@ -81,28 +101,28 @@ export const SAMPLES: readonly SampleDef[] = [
   },
   {
     slug: 'settings',
-    group: 'pages',
+    group: 'operate',
     title: 'Settings',
     lede: 'Repository settings, API keys and a danger zone composed from form primitives.',
     source: 'local',
   },
   {
     slug: 'configuration',
-    group: 'pages',
+    group: 'operate',
     title: 'Configuration',
     lede: 'A deployment\'s configuration without a wall of text boxes: lines to read, usual answers, paired fields and variables.',
     source: 'local',
   },
   {
     slug: 'calendar',
-    group: 'pages',
+    group: 'work',
     title: 'Calendar',
     lede: 'A month and week calendar with events and an editor.',
     source: 'local',
   },
   {
     slug: 'editor',
-    group: 'pages',
+    group: 'work',
     title: 'IDE',
     lede: 'A code editor: files, tabs, a panel of problems and a terminal around code that can be typed in, tested and committed.',
     source: 'local',
@@ -110,74 +130,101 @@ export const SAMPLES: readonly SampleDef[] = [
     bare: 'always',
   },
   {
+    slug: 'desktop',
+    group: 'work',
+    title: 'Desktop',
+    lede: 'The other pages as windows on one desktop: drag them, size them, snap them to a side and link to what is open.',
+    source: 'local',
+    fullHeight: true,
+    bare: 'always',
+  },
+  {
+    slug: 'colours',
+    group: 'system',
+    title: 'Colour finder',
+    lede: 'Pick a colour off the screen to find the token nearest to it for each job, and the grounds it can be read on.',
+    source: 'local',
+  },
+  {
     slug: 'landing-page',
-    group: 'pages',
-    title: 'SaaS landing page',
-    lede: 'A product marketing page: hero, feature grid, a deploy log, three price plans and a closing call to action.',
+    group: 'publish',
+    title: 'Landing page',
+    lede: 'A SaaS product\'s marketing page: hero, feature grid, a deploy log, three price plans and a closing call to action.',
     source: 'package',
   },
   {
     slug: 'observability',
-    group: 'pages',
-    title: 'Observability console',
+    group: 'operate',
+    title: 'Observability',
     lede: 'An ops console for a checkout service mid-incident: charts, a latency heatmap, alerts, logs, traces and a service map.',
     source: 'package',
   },
   {
     slug: 'review-report',
-    group: 'pages',
+    group: 'publish',
     title: 'Review report',
     lede: 'A comparison report: verdict, provenance, measured drift with direction, records by identity and changed files as line diffs.',
     source: 'package',
   },
   {
     slug: 'pull-request',
-    group: 'pages',
-    title: 'Pull request review',
+    group: 'work',
+    title: 'Pull request',
     lede: 'A pull request under review: checks, reviewers, a conversation led by a comparison verdict, and diffs with pinned comments.',
     source: 'package',
   },
   {
     slug: 'blog',
-    group: 'pages',
+    group: 'blog',
     title: 'Blog front page',
+    short: 'Front page',
     lede: 'A personal site: one name on a drawn horizon, then the writing, with no header between them.',
     source: 'local',
     bare: 'wide',
   },
   {
     slug: 'blog-post',
-    group: 'pages',
+    group: 'blog',
     title: 'Blog post',
+    short: 'Post',
     lede: 'An article written in MDX: the title once, a narrow column, contents in the margin, with code, a terminal and figures.',
     source: 'local',
     bare: 'wide',
   },
   {
     slug: 'blog-note',
-    group: 'pages',
+    group: 'blog',
     title: 'Blog post, short',
+    short: 'Short post',
     lede: 'The same page for a two minute article: no contents, because it is its own.',
     source: 'local',
     bare: 'wide',
   },
   {
     slug: 'code',
-    group: 'pages',
-    title: 'Code in many languages',
+    group: 'system',
+    title: 'Code colours',
+    keywords: 'code in many languages syntax highlighting',
     lede: 'Fourteen short files, from TypeScript to SQL, each written to put the code colours next to each other.',
     source: 'local',
   },
   {
     slug: 'backgrounds',
-    group: 'pages',
-    title: 'Generated backgrounds',
+    group: 'system',
+    title: 'Backgrounds',
     lede: 'Every generated background behind real text: pick one, play it, and compare the strength for reading on with the picture itself.',
     source: 'local',
   },
   {
+    slug: 'sandbox',
+    group: 'system',
+    title: 'Sandbox',
+    lede: 'Combinations of the components drawn from a number: toolbars, forms, tables and whole pages, with what to hold and the code of each.',
+    source: 'local',
+  },
+  {
     slug: 'atomic-ladder',
-    group: 'tiers',
+    group: 'system',
     title: 'Atomic ladder',
     lede: 'One API-key row followed up the tiers: the tokens it reads, its atoms, the molecule, the organism, the template and the page.',
     source: 'local',
@@ -186,6 +233,7 @@ export const SAMPLES: readonly SampleDef[] = [
     slug: 'card-palette',
     group: 'cards',
     title: 'Card: colour by role',
+    short: 'Colour by role',
     lede: 'Surfaces, text, borders, accents and status of the current Level, with measured contrast.',
     source: 'local',
   },
@@ -193,6 +241,7 @@ export const SAMPLES: readonly SampleDef[] = [
     slug: 'card-type',
     group: 'cards',
     title: 'Card: three voices',
+    short: 'Three voices',
     lede: 'Display, body and mono, and the six steps of the type scale.',
     source: 'local',
   },
@@ -200,6 +249,7 @@ export const SAMPLES: readonly SampleDef[] = [
     slug: 'card-components',
     group: 'cards',
     title: 'Card: hard edges',
+    short: 'Hard edges',
     lede: 'Buttons, badges, a field and a stat in one frame: the geometry every component shares.',
     source: 'local',
   },
@@ -207,6 +257,7 @@ export const SAMPLES: readonly SampleDef[] = [
     slug: 'card-levels',
     group: 'cards',
     title: 'Card: two Levels',
+    short: 'Two Levels',
     lede: 'The same composition on slate and on sketch, side by side.',
     source: 'local',
   },
@@ -214,6 +265,7 @@ export const SAMPLES: readonly SampleDef[] = [
     slug: 'card-status',
     group: 'cards',
     title: 'Card: accent and status',
+    short: 'Accent and status',
     lede: 'Every accent beside every status colour, with the collisions between them counted.',
     source: 'local',
   },

@@ -64,7 +64,7 @@ function FinanceAccount() {
     <div className="flex flex-col gap-3">
       {theme && (
         <Button size="sm" onClick={theme.cycleLevel}>
-          Level: {LEVELS[theme.level].label.toUpperCase()}
+          Level: {LEVELS[theme.level].label}
         </Button>
       )}
       <div className="flex items-center gap-3">
@@ -118,15 +118,15 @@ function FinanceOverview() {
         data={INGESTIONS}
         keyExtractor={(row) => row.id}
         columns={[
-          { header: 'TIMESTAMP', accessor: 'timestamp' },
-          { header: 'STATEMENT SOURCE', accessor: 'source' },
-          { header: 'COUNT', accessor: (row) => `${row.count} items` },
+          { header: 'Timestamp', accessor: 'timestamp' },
+          { header: 'Statement source', accessor: 'source' },
+          { header: 'Count', accessor: (row) => `${row.count} items` },
           {
-            header: 'STATUS',
-            accessor: (row) => <Badge accent={INGESTION_ACCENT[row.status]}>{row.status.toUpperCase()}</Badge>,
+            header: 'Status',
+            accessor: (row) => <Badge status accent={INGESTION_ACCENT[row.status]}>{row.status}</Badge>,
           },
           {
-            header: 'ACTION',
+            header: 'Action',
             accessor: (row) => (
               <Button size="sm" aria-label={`View ${row.source}`}>
                 View
@@ -159,8 +159,8 @@ export function FinanceConsole({ onSync }: FinanceConsoleProps) {
           label="Admin console"
           header={
             <div className="flex flex-col gap-1">
-              <span className="font-display text-lg font-black uppercase text-accent-primary">Admin console</span>
-              <span className="font-mono text-xs text-content-muted">v1.2.0 • SINGLE-PLAYER</span>
+              <span className="font-display text-lg font-black text-accent-primary">Admin console</span>
+              <span className="font-mono text-xs text-content-muted">v1.2.0 • Single player</span>
             </div>
           }
           footer={<FinanceAccount />}
@@ -264,10 +264,10 @@ function StudioPosts() {
         data={POSTS}
         keyExtractor={(row) => row.id}
         columns={[
-          { header: 'TITLE', accessor: 'title' },
-          { header: 'AUTHOR', accessor: 'author' },
-          { header: 'UPDATED', accessor: 'updated' },
-          { header: 'STATE', accessor: (row) => <Badge accent={POST_ACCENT[row.state]}>{row.state.toUpperCase()}</Badge> },
+          { header: 'Title', accessor: 'title' },
+          { header: 'Author', accessor: 'author' },
+          { header: 'Updated', accessor: 'updated' },
+          { header: 'State', accessor: (row) => <Badge status accent={POST_ACCENT[row.state]}>{row.state}</Badge> },
         ]}
       />
     </>
@@ -288,7 +288,7 @@ export function ContentStudio() {
       sidebar={
         <AppSidebar
           label="Content studio"
-          header={<Badge accent="secondary">FIELD NOTES · STUDIO</Badge>}
+          header={<Badge accent="secondary">Field notes · Studio</Badge>}
           footer={<StudioAccount />}
         >
           <AppSidebarNav label="Content" items={STUDIO_NAV} activeId={activeId} onNavigate={setActiveId} />
@@ -308,9 +308,9 @@ export function ContentStudio() {
             </>
           }
         >
-          <span className="font-mono text-sm font-bold uppercase">fieldnotes.example</span>
+          <span className="font-mono text-sm font-bold">fieldnotes.example</span>
           <Badge accent="tertiary" className="whitespace-nowrap">
-            3 DRAFTS
+            3 drafts
           </Badge>
         </AppTopbar>
       }

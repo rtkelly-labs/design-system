@@ -45,11 +45,13 @@ navigation* and *General site layout* with #246, *Long-form content* with #250, 
 | Navigate somewhere | `Button` with `href` (renders `<a>`); inline links styled by `Prose` | `ready` | |
 | Primary site navigation | `SiteNav` + `SiteNavItem` — groups open in `Menu`; the current page comes from the consumer's route via `LinkProvider` | `ready` | |
 | Mobile navigation | `MobileNav` — the same `SiteNavItem`s in a left `Drawer` | `ready` | |
-| Context actions | `Menu` — items, a radio group, a separator | `ready` | |
+| Context actions | `Menu` — items, a radio group, a separator; `ContextMenu` — the same, on a right click or a long press | `ready` | |
 | Switch sections | `Tabs` | `ready` | |
+| Give files | `FileDrop` — choose or drop; `StagedFiles` — what is waiting, being sent, sent or failed; `useFileDrop` for a whole page | `ready` | |
 | Explain an icon/control | `Tooltip` | `ready` | |
 | Show contextual content | `Popover` | `ready` | |
 | Enter text | `Input` / `TextArea` | `ready` | |
+| Give a colour | `ColorField`; `nearestColors` for the token nearest to one | `ready` | |
 | Choose one | `Select` / `RadioGroup` | `ready` | |
 | Choose how to see something | `SegmentedControl` | `ready` | |
 | Choose many | `Checkbox` | `ready` | |
@@ -87,6 +89,7 @@ what, and — only when a policy ran — whether that is acceptable. Every row i
 | State the outcome | `VerdictBand` — an Assessment outcome, or `none` for a report that carries no verdict | `ready` | |
 | Name a status | `StatusMark` — the outcome, Delta, Evidence and trust vocabularies; a fixed glyph and word, colour repeating them | `ready` | |
 | Show where it came from | `ProvenanceStrip` — subject, baseline role and commit, digest, trust, comparator | `ready` | |
+| Show what it was compared with | `ComparisonPoint` — the change, the commit it was held against and why that one, and any commits passed over for having no record | `ready` | |
 | Show a measured change | `DeltaValue` — before → after, signed change, unit, declared direction as success or danger colour (noise and undirected stay neutral), new / gone / ÷0 | `ready` | |
 | Count a change | `ChangeCount` + `ChangeBar` — `delta` roles, one shared scale | `ready` | |
 | Index changed files | `ChangeIndex` — groups, then files, each linking to its diff | `ready` | |
@@ -143,8 +146,8 @@ component for it.
 
 - **Domain components** — `ProductCard`, `Calendar`, `Player` — are not rows. They compose
   capabilities; they are not one.
-- **Not yet asked for:** date picker, carousel, file upload, OTP input, tree view, resizable panels,
-  menubar, context menu, rich-text controls.
+- **Not yet asked for:** date picker, carousel, OTP input, tree view, resizable panels,
+  menubar, rich-text controls.
 
 These are **absent from the table, not marked `absent` in it**. The difference matters: an `absent`
 row blocks 1.0; a missing row is a statement that nobody needs it yet. Adding one is a proposal,

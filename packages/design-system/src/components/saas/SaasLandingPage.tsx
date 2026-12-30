@@ -75,9 +75,6 @@ const MONO = 'var(--ds-font-mono)';
 
 const DIVIDER_STYLE: React.CSSProperties = {
   margin: '3rem 0',
-  color: 'var(--ds-accent-primary)',
-  fontFamily: MONO,
-  fontSize: '0.85rem',
 };
 
 // This page's feature copy. It lives here rather than in `Feature`, which holds
@@ -197,12 +194,11 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
       }}
     >
       <Hero
-        eyebrow={<Badge accent="primary">⚡ Next-gen SaaS infrastructure</Badge>}
+        eyebrow={<Badge accent="primary">SaaS infrastructure</Badge>}
         title={title}
         subtitle={subtitle}
         // A marketing page is bold by design: the root declares strong, so both actions keep the
         // press shadow and the terminal lifts.
-        framed={false}
         actions={
           <>
             <Button variant="tertiary" weight="strong" size="lg">

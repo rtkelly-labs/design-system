@@ -21,6 +21,9 @@ import BlogPostPage, { BlogNotePage } from '@/apps/blog/post';
 import EditorWorkbench from '@/apps/editor/workbench';
 import CodeExamples from '@/apps/code/app';
 import BackgroundsApp from '@/apps/backgrounds/app';
+import Colours from '@/apps/colours/app';
+import Desktop from '@/apps/desktop/app';
+import Sandbox from '@/apps/sandbox/app';
 import AtomicLadder from '@/tiers/AtomicLadder';
 import { CardStage } from '@/cards/CardStage';
 
@@ -42,6 +45,8 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
     </main>
   ),
   editor: () => <EditorWorkbench />,
+  desktop: () => <Desktop />,
+  colours: () => <Colours />,
   'landing-page': () => (
     <main id="main-content" className="relative isolate bg-surface-base text-content-primary">
       <div className="absolute inset-x-0 top-0 h-[44rem] mask-b-from-60%">
@@ -68,6 +73,7 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
       <BackgroundsApp />
     </main>
   ),
+  sandbox: () => <Sandbox />,
   'atomic-ladder': () => <AtomicLadder />,
   'card-palette': () => <CardStage card="palette" />,
   'card-type': () => <CardStage card="type" />,

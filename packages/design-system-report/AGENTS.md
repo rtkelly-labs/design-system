@@ -36,6 +36,7 @@ release of the components.
 - `pnpm manifesto`: Renders the Design Manifesto (`reports/manifesto.tsx`) — `DESIGN.md` §1 of the design system, parsed,
   with nothing written here — to HTML and `--pdf` paper. Lint-strict; output is ignored, the `.tsx` is the artefact.
 - `pnpm compendium`: Renders the Compendium (`reports/compendium.tsx`), one plate per component, packed several to an A4 sheet, to HTML and `--pdf`. See below.
+- `pnpm compendium:diff <before> [<after>]`: What looks different between two compendiums. See below.
 - **Showing the design in a Claude session**: render both with `--pdf` and send the two PDFs; they are the same files a release carries. Where the installed playwright has no browser downloaded (a cloud session ships one Chromium for every project), point at it: `DS_REPORT_CHROMIUM=/opt/pw-browsers/chromium pnpm manifesto` (and `pnpm compendium`). Build `@rtkelly-labs/design-system` first.
 - **On a release**: `reports.yml` attaches the four files to the GitHub release for the `v<version>` tag. They are never in the npm tarball.
 - `pnpm verify:report-cli`: Packs both packages, installs them into a throwaway project and drives `ds-report` as a consumer. Runs in CI.
@@ -102,7 +103,7 @@ JavaScript:
    element, so a 200-row table folds away with no script at all. This is the one
    interactive affordance a static document genuinely has.
 5. **Severity never rides on colour alone.** Every badge carries a word and the
-   disclosure marker is `[+]`/`[-]` text, so the report survives greyscale
+   disclosure marker is a chevron that turns, so the report survives greyscale
    printing and a reader who cannot distinguish the hues.
 6. **Sections are addressable.** `ReportSection` derives an `id` from its title,
    so a reader can link to one instead of describing it.
@@ -191,8 +192,8 @@ all of it and costs the agent less code than the HTML would.
 
 ### The compendium: every component, as a golden artifact
 
-`reports/compendium.tsx` is a repo-local report. After its contents comes the tour (`compendium.tour.ts`), the same
-chapters as Storybook's `Guides/Tour`, then an index and one plate per component, packed several to an A4
+`reports/compendium.tsx` is a repo-local report. It opens with the tour (`compendium.tour.ts`), the same chapters as
+Storybook's `Guides/Tour`. Then come the contents, the typefaces, one plate per component and an index. Plates are packed several to an A4
 sheet, each shown on the `sketch` and `slate` rungs (page-scale templates on `sketch` only, or one
 rung per sheet when a pair is too tall). The self-contained HTML is the golden artifact; the PDF is its human
 rendering and is never byte-compared. Every cell carries `data-component`, `data-state` and
@@ -223,7 +224,7 @@ rendering and is never byte-compared. Every cell carries `data-component`, `data
   `clipped` check sees it); transparent text next to other painted content is not flagged (a pending
   Button hides its label on purpose); icon-font glyphs are checked by pixels only.
 - **Pagination is a function of the registry.** Each plate declares a `height` in mm
-  (`compendium.layout.ts`). The contents is sheet 1, the tour and the typefaces follow it, the A to Z index comes last, and between them
+  (`compendium.layout.ts`). The tour is first, the contents and the typefaces follow it, the A to Z index comes last, and between them
   whole plates are packed best-fit decreasing, one group at a time: a group may start on the sheet the
   last one ended on and reaches no further back, so it has a page the contents can name. Both rungs of a
   plate stay on one sheet; only a plate too tall for that splits. The contents, the footer, the index and
@@ -253,6 +254,30 @@ rendering and is never byte-compared. Every cell carries `data-component`, `data
   rungs next to each other, a `stack` plate one above the other (use it for anything
   that needs more than half a sheet's width); `FIT` trims a page template's own page padding. Declared heights are mechanical: after any change that moves a plate's height, set each
   `height` to its measured mm rounded up plus one, then re-run the print test.
+
+### What changed between two compendiums
+
+`pnpm compendium:diff <before> [<after>]` compares two compendiums cell by cell. Each side is a commit, a branch or
+a release tag, or a compendium's `.html`. Without `<after>` it is this checkout, rendered now. It lists the entries that look different and writes three files:
+
+- `reports/compendium-diff.html` and `.pdf`: each of those entries, before and after.
+- `reports/compendium-changed.pdf`: the later compendium's own pages that hold one, to see the result as it will be.
+
+```bash
+pnpm compendium:diff origin/main                    # what this checkout changes
+pnpm compendium:diff v0.20.0 origin/main            # what changed since a release
+pnpm compendium:diff main.html ../other/reports/compendium.html
+```
+
+The evidence archive has the compendium of the last commit of each push to `main`, so those need no build. For any
+other commit it is made in a temporary worktree, from that commit's own code, which takes about a minute.
+
+- **It compares pixels, exactly, and not markup** (`compendium.compare.ts`). A changed token alters components whose markup
+  is the same. An entry whose markup alone changed is named in one line: it may be what a screen reader hears.
+- **There is no threshold**, so a small change of colour is found. That needs each cell to be photographed out of its
+  sheet, at a place it has in both documents: Chromium smooths curves differently at another height.
+- **The frame and the label over a cell are left out.** They are the compendium's own, and a change to them would mark
+  every component.
 
 ### Checking the thing consumers actually get
 

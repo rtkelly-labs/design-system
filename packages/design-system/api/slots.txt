@@ -28,15 +28,6 @@ app-sidebar-toggle	AppSidebar
 app-topbar	AppTopbar
 app-topbar-actions	AppTopbar
 app-topbar-lead	AppTopbar
-ascii-frame-arrow	(shared)
-ascii-frame-prose	(shared)
-ascii-frame-rule	(shared)
-ascii-frame-tick	(shared)
-ascii-frame-track	(shared)
-ascii-gauge	AsciiGauge
-ascii-gauge-bar	AsciiGauge
-ascii-gauge-bracket	AsciiGauge
-ascii-gauge-value	AsciiGauge
 avatar	Avatar
 avatar-fallback	Avatar
 badge	Badge
@@ -71,6 +62,14 @@ colophon-card-marker	ColophonCard
 colophon-card-name	ColophonCard
 colophon-card-role	ColophonCard
 colophon-card-watermark	ColophonCard
+color-field	ColorField
+color-field-well	ColorField
+commit-graph	CommitGraph
+commit-graph-commit	CommitGraph
+commit-graph-lines	CommitGraph
+commit-graph-note	CommitGraph
+commit-graph-ref	CommitGraph
+comparison-point	ComparisonPoint
 cta-section	CTASection
 cta-section-actions	CTASection
 cta-section-body	CTASection
@@ -88,7 +87,6 @@ diff-view-hunk	DiffView
 diff-view-path	DiffView
 diff-view-table	DiffView
 divider	Divider
-divider-fill	Divider
 doc-pager	DocPager
 docs-header	DocsHeader
 docs-layout	DocsLayout
@@ -129,7 +127,12 @@ fieldset-description	Fieldset
 fieldset-error	Fieldset
 fieldset-field	Fieldset
 fieldset-legend	Legend
+figure-arrow	(shared)
 figure-frame	FigureFrame
+figure-prose	(shared)
+figure-rule	(shared)
+figure-tick	(shared)
+figure-track	(shared)
 file-change-tree	FileChangeTree
 file-change-tree-column	FileChangeTree
 file-change-tree-entry	FileChangeTree
@@ -141,6 +144,8 @@ file-change-tree-note	FileChangeTree
 file-change-tree-root	FileChangeTree
 file-change-tree-tally	FileChangeTree
 file-change-tree-views	FileChangeTree
+file-drop	FileDrop
+file-drop-input	FileDrop
 filter-bar	FilterBar
 filter-bar-chip	FilterBar
 filter-bar-field	FilterBar
@@ -151,6 +156,10 @@ flow-diagram	FlowDiagram
 freshness-indicator	FreshnessIndicator
 freshness-indicator-dot	FreshnessIndicator
 gantt-chart	GanttChart
+gauge	Gauge
+gauge-bar	Gauge
+gauge-bracket	Gauge
+gauge-value	Gauge
 generated-background	GeneratedBackground
 glyph	Glyph
 hero	Hero
@@ -285,6 +294,7 @@ run-tree-who	RunTree
 saas-landing-page	SaasLandingPage
 section-container	SectionContainer
 segmented-control	SegmentedControl
+segmented-control-choices	SegmentedControl
 select-icon	Select
 select-trigger	Select
 select-value	Select
@@ -330,6 +340,8 @@ spinner	Spinner
 spinner-mark	Spinner
 spinner-quarter	Spinner
 stack	Stack
+staged-file	(shared)
+staged-files	StagedFiles
 stat-card	StatCard
 statcard-change	(shared)
 statcard-detail	(shared)
@@ -341,6 +353,7 @@ status-mark	StatusMark
 status-page	StatusPage
 status-page-code	StatusPage
 steps	Steps
+steps-marker	Steps
 swatch	Swatch
 swatch-compare	SwatchCompare
 swatch-group	SwatchGroup

@@ -313,10 +313,11 @@ export function inspectLayout(opts: InspectOptions = {}): RawViolation[] {
 // ---------------------------------------------------------------------------------------------
 // Fonts, from the PDF.
 
-export const ALLOWED_FONTS = ['IBM Plex Mono', 'Barlow', 'DS Symbols', 'Symbols Nerd Font Mono'] as const;
+export const ALLOWED_FONTS = ['JetBrains Mono', 'Barlow', 'DS Symbols', 'Symbols Nerd Font Mono'] as const;
 const squash = (s: string) => s.replace(/^[A-Z]{6}\+/, '').replace(/[^a-z0-9]/gi, '').toLowerCase();
-// pdf.js reports the Nerd Font under its PostScript name, not its family name.
-const allowedSquashed = [...ALLOWED_FONTS.map(squash), 'symbolsnfm', 'plexmono'];
+// pdf.js reports the Nerd Font under its PostScript name, not its family name. DS Symbols is cut from
+// JetBrains Mono and carries its PostScript name, so it reads as the mono face.
+const allowedSquashed = [...ALLOWED_FONTS.map(squash), 'symbolsnfm'];
 export const fontAllowed = (name: string) => allowedSquashed.some((a) => squash(name).includes(a));
 
 export interface FontFinding {
@@ -383,8 +384,6 @@ export const ALLOWLIST: readonly Allow[] = [
   { inv: 'spill', component: 'ActivityGrid', where: 'activity-grid > span', reason: 'same month labels: spill into the empty neighbouring column is the layout' },
   { inv: 'font', component: 'ColophonCard', reason: 'the section-mark watermark is set in the system serif stack on purpose (font-serif); which serif a machine has differs, so the font name is not a stable key' },
   { inv: 'spill', component: 'AnchorHeading', where: 'anchor-heading', reason: 'a heading box at tight leading: the descender of the last line sits 2px past the line box, painted and unclipped' },
-  { inv: 'escape', where: 'divider-fill', reason: "Divider's fill is a long run of its mark, sized to whole characters with CSS round() and clipped there on purpose; it renders wherever a page draws a rule" },
-  { inv: 'spill', where: 'divider-fill', reason: 'same fill: the clipped tail is the remainder past the last whole character, never text a reader needs' },
   { inv: 'overlap', component: 'IndexShell', where: 'index-shell-corner > span', reason: "the corner's mark, open: its first and last bars cross to make the close mark" },
 ];
 

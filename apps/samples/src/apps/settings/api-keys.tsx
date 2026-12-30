@@ -103,9 +103,9 @@ export function ApiKeys() {
                   <div className="flex min-w-0 flex-col gap-2">
                     <div className="flex flex-wrap items-center gap-3">
                       <span className="font-sans font-bold text-content-primary">{k.name}</span>
-                      <Badge accent={k.kind === 'secret' ? 'warning' : 'quiet'}>{k.kind.toUpperCase()}</Badge>
+                      <Badge status accent={k.kind === 'secret' ? 'warning' : 'quiet'}>{k.kind}</Badge>
                     </div>
-                    <code className="font-mono text-sm break-all text-content-primary" aria-label={shown ? `${k.name} key value` : `${k.name} key, hidden`}>
+                    <code data-private={k.kind !== 'publishable' || undefined} className="font-mono text-sm break-all text-content-primary" aria-label={shown ? `${k.name} key value` : `${k.name} key, hidden`}>
                       {shown ? k.value : mask(k.value)}
                     </code>
                     <p className="m-0 font-sans text-sm text-content-secondary">Created {k.created}, last used {k.lastUsed}</p>
@@ -116,7 +116,7 @@ export function ApiKeys() {
                         {shown ? 'Hide' : 'Reveal'}
                       </Button>
                     ) : null}
-                    <CopyButton value={k.value} label={`${k.name} key`} />
+                    <CopyButton value={k.value} label={`${k.name} key`} secret={k.kind !== 'publishable'} />
                     <Button type="button" size="xs" onClick={() => setRolling(k)} aria-label={`Roll ${k.name}`}>
                       Roll
                     </Button>
@@ -150,7 +150,7 @@ export function ApiKeys() {
                   <code className="font-mono text-sm break-all text-content-primary">{h.url}</code>
                   <p className="m-0 font-sans text-sm text-content-secondary">{h.events}</p>
                 </div>
-                <Badge accent={h.status === 'enabled' ? 'success' : 'quiet'} className="justify-self-start">{h.status.toUpperCase()}</Badge>
+                <Badge status accent={h.status === 'enabled' ? 'success' : 'quiet'} className="justify-self-start">{h.status}</Badge>
               </li>
             ))}
           </ul>

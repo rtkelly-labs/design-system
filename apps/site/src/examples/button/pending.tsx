@@ -23,9 +23,9 @@ export default function PendingButton() {
         onClick={() => setPhase(phase === 'published' ? 'idle' : 'publishing')}
       >
         {phase === 'published' ? (
-          'PUBLISHED'
+          'Published'
         ) : (
-          'PUBLISH'
+          'Publish'
         )}
       </Button>
       <span className="font-mono text-xs text-content-muted">

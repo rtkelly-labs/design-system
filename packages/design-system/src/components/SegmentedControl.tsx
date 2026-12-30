@@ -11,9 +11,11 @@ const control = recipe({
   slots: {
     root: 'flex items-center gap-3 text-content-secondary',
     label: 'type-label text-control-sm',
-    choices: 'flex border-2 border-edge-strong',
+    // The frame is the control's height, its border inside it, so it stands level with a button of its row's step (ADR 0011).
+    // `min-`, because a finger gets a taller choice than any step.
+    choices: 'flex min-h-control border-2 border-edge-strong',
     choice:
-      'flex min-h-8 cursor-pointer items-center px-3 type-body text-control-sm text-content-primary [@media(any-pointer:coarse)]:min-h-11 '
+      'flex cursor-pointer items-center px-control type-body text-control text-content-primary [@media(any-pointer:coarse)]:min-h-11 '
       + 'not-data-checked:hover:bg-surface-raised data-checked:bg-content-primary data-checked:text-surface-base '
       // Forced colours drop every fill that is not a system colour, and the fill is the only mark.
       + 'forced-colors:data-checked:bg-[Highlight] forced-colors:data-checked:text-[HighlightText]',
@@ -50,7 +52,8 @@ export interface SegmentedControlProps extends Omit<HTMLAttributes<HTMLDivElemen
  * a density. It is a radio group, so the arrow keys move between the choices.
  *
  * It is a solid mark, and the eye goes to it, so put it beside what it
- * changes. Three or more choices also say which one is current better than two
+ * changes. Its size is the row's, like a button's (`Inline`, `Toolbar`), or `md` in
+ * no row. Three or more choices also say which one is current better than two
  * do. For showing one panel of several use `Tabs`, and for on and off `Switch`.
  */
 export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps>(function SegmentedControl(
@@ -66,6 +69,7 @@ export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps
         aria-labelledby={id}
         value={value}
         onValueChange={(next) => onValueChange(String(next))}
+        data-slot="segmented-control-choices"
         className={styles.choices()}
       >
         {choices.map((choice) => (

@@ -41,7 +41,7 @@ const prose = recipe({
         // Headings: display face, heavy, the h1 alone in capitals — and a hierarchy of rules
         // rather than a hierarchy of sizes alone.
         'prose-headings:font-display prose-headings:font-extrabold',
-        'prose-h1:uppercase prose-h1:border-b-4 prose-h1:border-double prose-h1:border-edge-strong prose-h1:pb-3',
+        'prose-h1:uppercase prose-h1:w-fit prose-h1:border-b-2 prose-h1:border-edge-strong prose-h1:pb-2',
         'prose-h2:border-b-2 prose-h2:border-solid prose-h2:border-edge-strong prose-h2:pb-1.5',
         'prose-h3:text-accent-primary prose-h4:text-accent-secondary',
 
@@ -55,13 +55,17 @@ const prose = recipe({
         'prose-ul:list-[square]',
         'prose-ol:marker:font-sans prose-ol:marker:font-bold',
 
-        // Inline code as a hard-edged chip. `pre > code` is untouched — the code
-        // block owns that.
-        'prose-code:border prose-code:border-edge-default prose-code:bg-surface-raised',
-        'prose-code:px-[0.35rem] prose-code:py-[0.1rem] prose-code:before:content-none prose-code:after:content-none',
+        // Inline code belongs to its sentence: the face and a light tint mark it, with no frame and
+        // no colour of its own. Only code outside a `pre`: a code block sets its own size and ground.
+        // Inside a hovered link the tint would sit under inverse text, so it goes. High contrast has
+        // no tints, so there it is outlined.
+        'prose-code:[&:not(pre_*)]:bg-surface-sunken prose-code:[&:not(pre_*)]:text-[0.9em] prose-code:[&:not(pre_*)]:font-medium',
+        'prose-code:[&:not(pre_*)]:px-[0.3em] prose-code:[&:not(pre_*)]:py-[0.1em] [&_a:hover_code]:bg-transparent',
+        'high-contrast:prose-code:[&:not(pre_*)]:outline-1 high-contrast:prose-code:[&:not(pre_*)]:outline-edge-subtle',
+        'prose-code:before:content-none prose-code:after:content-none',
 
         'prose-blockquote:border-l-4 prose-blockquote:bg-surface-raised prose-blockquote:px-5 prose-blockquote:py-3 [&_blockquote>:first-child]:mt-0 [&_blockquote>:last-child]:mb-0',
-        'prose-hr:border-t-2 prose-hr:border-dashed prose-hr:opacity-50',
+        'prose-hr:border-t prose-hr:border-edge-subtle sketch:prose-hr:border-dashed',
         'prose-img:border-2 prose-img:border-edge-strong',
         'prose-kbd:border-2 prose-kbd:border-edge-strong prose-kbd:shadow-hard-sm',
 

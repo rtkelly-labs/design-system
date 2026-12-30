@@ -61,6 +61,7 @@ export default function BackgroundsApp() {
         <SegmentedControl
           label="Family"
           hideLabel
+          data-control-size="sm"
           value={family}
           onValueChange={(next) => setFamily(next as BackgroundFamily)}
           choices={BACKGROUND_FAMILIES.map((value) => ({ value, label: titled(value) }))}
