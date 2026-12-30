@@ -30,7 +30,7 @@ Name a renderer for its data and meaning. Make the frame optional and separate.
 | --- | --- | --- | --- |
 | Wrapper | `FigureFrame` | One caption, border, and figure landmark around one or more renderers |
 | Dated visual | `ActivityGrid`, `UptimeStrip`, `GanttChart` | Activity counts, service status, or dated work intervals |
-| Relationship visual | `FlowDiagram`, `Timeline`, `TreeDiagram` | Paths, ordered events, or hierarchy |
+| Relationship visual | `FlowDiagram`, `Timeline`, `TreeDiagram`, `CommitGraph` | Paths, ordered events, hierarchy, or history that branches and merges |
 | Comparison visual | `ChangeSummary`, `BeforeAfter` | Signed changes or paired measurements |
 | Specimen | `TypeSpecimen` | Every type role as it is drawn where the figure is placed |
 | Measured comparison | `SwatchCompare`, `TokenTable`, `MetricStrip` | Colours, token values, or headline figures read side by side |
@@ -38,11 +38,12 @@ Name a renderer for its data and meaning. Make the frame optional and separate.
 | Documentation block | `Steps`, `TerminalOutput`, `Decision` | A procedure, a command transcript, or a decision with options. `Decision` is a standalone block with its own frame, not a renderer |
 | Application chart | `BarChart`, `Sparkline`, `BulletChart` | Responsive chart geometry and application interaction |
 
-Reserve `Ascii*` for a component whose public contract requires character-cell
-rendering, or when it must distinguish itself from another renderer with the
-same semantic name. None of the current documentation visuals needs that
-prefix: even `ActivityGrid` and `GanttChart` name their data form without
-promising that their implementation always uses characters.
+No component is named for its medium. `ActivityGrid` and `GanttChart` name their
+data form without promising that their implementation always uses characters.
+
+- **Amended (December 2026): the `Ascii*` prefix is gone.** It was reserved for a
+  component whose contract is character cells, and `AsciiGauge` was the last one.
+  It is `Gauge`: what it draws with is in its documentation, not its name.
 
 Renderers do not create a `FigureFrame`. Authors can place one renderer alone
 or group related renderers under one caption. `FigureFrame` supplies the only

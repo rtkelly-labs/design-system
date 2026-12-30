@@ -15,10 +15,6 @@ export type { Analysis, ExportClass, ExportInfo, PartBasis } from '../../design-
  */
 export type ExemptionKind = 'kitchen-sink' | 'deprecated-alias';
 export const EXEMPT: Readonly<Record<string, { kind: ExemptionKind; reason: string }>> = {
-  AsciiDivider: {
-    kind: 'deprecated-alias',
-    reason: 'The old name for Divider, kept for existing call sites. Its plate would repeat Divider under a name nobody should start using.',
-  },
   DesignSandbox: {
     kind: 'kitchen-sink',
     reason: 'Renders every other component several screens tall; its plate would duplicate the compendium inside itself.',
@@ -30,10 +26,12 @@ export const EXEMPT: Readonly<Record<string, { kind: ExemptionKind; reason: stri
 };
 
 /**
- * Parts whose plate cannot show them, because a static render never draws them. The plate must
- * still use the part; only the check for its slot in the markup is waived, and an entry whose slot
+ * Parts whose plate cannot show them, because a static render never draws them, and a component
+ * whose plate shows only what it is put on. The plate must
+ * still use it; only the check for its slot in the markup is waived, and an entry whose slot
  * does turn up fails, so it comes off.
  */
 export const CLIENT_ONLY_PARTS: Readonly<Record<string, string>> = {
+  ContextMenu: 'The menu opens in a portal on a right click. Its plate shows the area it belongs to.',
   ShellPanel: 'Adds itself to the index in an effect and draws through a portal into it.',
 };

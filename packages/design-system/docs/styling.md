@@ -172,11 +172,9 @@ That replaced ~70 declarations of hand-written reset — and it is the reason to
 prefer the plugin over `[&_h2]:…` arbitrary variants on the container, which
 would keep all of CSS's specificity gymnastics with worse ergonomics.
 
-There is deliberately **no hook-class exemption**. `AsciiDivider` used to keep a
-bare `.ascii-divider` class so the blog could attach `::after` to it — the last
-hole in the rule. `Divider` closes it: the mark differs by *polarity*, so that
-is now a `Record<Polarity, string>` in the component and the glyph is real text
-rather than generated content. When a pseudo-element seems necessary, the
+There is deliberately **no hook-class exemption**. A bare `.ascii-divider` class
+was the last hole in the rule, kept so the blog could attach `::after` to it;
+`Divider` is a border and needs none. When a pseudo-element seems necessary, the
 question to ask first is what design decision it is encoding, and whether that
 belongs in a component.
 

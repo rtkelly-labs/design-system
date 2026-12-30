@@ -45,6 +45,7 @@ export const CONTROL_SLOTS = [
   'button',
   'field-control',
   'select-trigger',
+  'segmented-control-choices',
   'filter-bar-field',
   'time-range-presets',
   'pagination-end',
@@ -57,6 +58,9 @@ export const CONTROL_SLOTS = [
 
 /** Controls whose text is the control's own type step, so whose font size must agree. */
 export const TYPED_SLOTS = ['button', 'field-control', 'select-trigger'] as const;
+
+/** Controls whose text is set on a part inside the frame, so that is where its size is read. */
+export const TYPED_PARTS: Record<string, string> = { 'segmented-control-choices': '[role="radio"]' };
 
 /**
  * What sits beside controls and must share their centre line without sharing
@@ -101,7 +105,7 @@ export interface RowReport {
  */
 export async function measureControlRows(page: Page): Promise<RowReport[]> {
   return page.evaluate(
-    ({ controlSlots, typedSlots, markSlots, markSelectors, tolerance, stepPx }) => {
+    ({ controlSlots, typedSlots, typedParts, markSlots, markSelectors, tolerance, stepPx }) => {
       const controlSelector = controlSlots.map((s) => `[data-slot="${s}"]`).join(',');
       const markSelector = [...markSlots.map((s) => `[data-slot="${s}"]`), ...markSelectors].join(',');
 
@@ -145,6 +149,7 @@ export async function measureControlRows(page: Page): Promise<RowReport[]> {
       };
 
       const measure = (el: Element): Measured => {
+        const part = typedParts[el.getAttribute('data-slot') ?? ''];
         const raw = el.getBoundingClientRect();
         const dy = translatedY(el);
         const box = { top: raw.top - dy, height: raw.height };
@@ -159,7 +164,7 @@ export async function measureControlRows(page: Page): Promise<RowReport[]> {
           top: box.top,
           height: box.height,
           centre: box.top + box.height / 2,
-          fontSize: parseFloat(getComputedStyle(el).fontSize),
+          fontSize: parseFloat(getComputedStyle((part && el.querySelector(part)) || el).fontSize),
           labelCentre: childBox ? childBox.top + childBox.height / 2 : null,
         };
       };
@@ -267,7 +272,7 @@ export async function measureControlRows(page: Page): Promise<RowReport[]> {
               findings.push(`${describe(m)} is ${fmt(m.centre - centre)}px off the line's centre${at}`);
             }
           }
-          const typed = line.controls.filter((c) => typedSlots.includes(c.slot));
+          const typed = line.controls.filter((c) => typedSlots.includes(c.slot) || c.slot in typedParts);
           if (typed.length > 1 && spread(typed.map((c) => c.fontSize)) > 0) {
             findings.push(`type sizes differ${at}: ${typed.map((c) => `${describe(c)} ${c.fontSize}px`).join(', ')}`);
           }
@@ -284,6 +289,7 @@ export async function measureControlRows(page: Page): Promise<RowReport[]> {
     {
       controlSlots: [...CONTROL_SLOTS] as string[],
       typedSlots: [...TYPED_SLOTS] as string[],
+      typedParts: TYPED_PARTS,
       markSlots: [...MARK_SLOTS] as string[],
       markSelectors: [...MARK_SELECTORS] as string[],
       tolerance: TOLERANCE,

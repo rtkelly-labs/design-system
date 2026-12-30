@@ -20,6 +20,7 @@ import {
   Checkbox,
   ChevronLeftIcon,
   ChevronRightIcon,
+  InlineAction,
   Input,
   Menu,
   MenuItem,
@@ -33,6 +34,9 @@ import {
   TabsList,
   TabsTab,
 } from '@rtkelly-labs/design-system';
+import { flushSync } from 'react-dom';
+import { shown } from '../../samples/useDesktop';
+import { reveal, useLinkedItem } from '../../samples/useLinkedItem';
 import {
   CALENDARS,
   MIN_DAY,
@@ -142,6 +146,7 @@ const EventButton = forwardRef<HTMLButtonElement, EventButtonProps>(function Eve
         ref={ref}
         type="button"
         aria-label={label}
+        data-event={ev.id}
         className={`${base} ${role.bar} ${continuesLeft ? '' : 'border-l-4'} h-[var(--lane)] truncate px-1 font-bold ${className}`}
         style={style}
         {...rest}
@@ -160,6 +165,7 @@ const EventButton = forwardRef<HTMLButtonElement, EventButtonProps>(function Eve
         ref={ref}
         type="button"
         aria-label={label}
+        data-event={ev.id}
         className={`${base} flex items-center gap-3 border border-l-4 border-edge-subtle px-3 py-2 text-sm text-content-primary ${role.block} ${className}`}
         style={style}
         {...rest}
@@ -178,6 +184,7 @@ const EventButton = forwardRef<HTMLButtonElement, EventButtonProps>(function Eve
       ref={ref}
       type="button"
       aria-label={label}
+      data-event={ev.id}
       title={`${ev.title} / ${whenLabel(ev)}`}
       // No frame: the role's bar and its tint say what it is, as calendars draw events. A 1px frame
       // beside the grid's own rules read as doubled lines (shape.ts, 'nearMiss').
@@ -221,7 +228,7 @@ function EventPopover({
 }) {
   const cal = calOf(ev.cal);
   return (
-    <Popover trigger={trigger as never} title={ev.title} side="right" align="start">
+    <Popover trigger={trigger as never} title={ev.title} side="right" align="start" onOpenChange={(open) => open && shown(ev.id, ev.title)}>
       <dl className="m-0 grid grid-cols-[5.5rem_1fr] gap-x-3 gap-y-2 font-mono text-xs">
         <dt className="text-content-muted">When</dt>
         <dd className="m-0">{whenLabel(ev)}</dd>
@@ -232,6 +239,7 @@ function EventPopover({
         </dd>
         {ev.where ? (<><dt className="text-content-muted">Where</dt><dd className="m-0">{ev.where}</dd></>) : null}
         {ev.note ? (<><dt className="text-content-muted">Notes</dt><dd className="m-0">{ev.note}</dd></>) : null}
+        {ev.link ? (<><dt className="text-content-muted">About</dt><dd className="m-0"><InlineAction href={ev.link.href}>{ev.link.label}</InlineAction></dd></>) : null}
       </dl>
       <div className="mt-4">
         <Menu trigger={<Button size="xs">Actions</Button>}>
@@ -774,6 +782,21 @@ export default function CalendarApp() {
     },
     onCreate: create,
   };
+  // An event linked to from elsewhere: brought into view here, then opened from its own block once that is drawn.
+  const root = useRef<HTMLDivElement>(null);
+  useLinkedItem((id) => {
+    const ev = events.find((x) => x.id === id);
+    if (!ev) return;
+    flushSync(() => {
+      setAnchor(Math.floor(ev.s / MIN_DAY));
+      setOff((o) => o.filter((cal) => cal !== ev.cal));
+      if (view === 'month' || view === 'agenda') setView('week');
+    });
+    const block = root.current?.querySelector<HTMLElement>(`[data-event="${id}"]`);
+    if (!block) return;
+    reveal(block);
+    if (block.getAttribute('aria-expanded') !== 'true') block.click();
+  });
   const openDay = (d: number) => { setAnchor(d); setView('day'); };
 
   const onRootKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -794,7 +817,7 @@ export default function CalendarApp() {
   return (
     // The shortcut layer is a progressive enhancement over the visible controls.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
-    <div data-type-set="dense" className="bg-surface-base text-content-primary" onKeyDown={onRootKey}>
+    <div ref={root} data-type-set="dense" className="bg-surface-base text-content-primary" onKeyDown={onRootKey}>
       {/* One control step for the whole toolbar: the default md, a touch target on a phone, so buttons, view switch and menu share one height. */}
       <div className="flex flex-wrap items-center gap-2 border-b strong:border-b-2 border-edge-default strong:border-edge-strong p-2 print:hidden">
         <ButtonGroup aria-label="Calendar navigation" className="gap-2">

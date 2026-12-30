@@ -188,7 +188,7 @@ function VariationMatrixDemo() {
     <div className="flex flex-col gap-5 font-mono text-xs text-content-primary">
       {AXES.map((axis) => (
         <section key={axis} aria-label={axis} className="flex flex-col gap-1.5">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-content-secondary">{axis}</h3>
+          <h3 className="text-xs font-bold text-content-secondary">{axis}</h3>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-3">
             {TIME_SERIES_VARIANTS[axis].map((value) => (
               <figure key={value} className="flex min-w-0 flex-col gap-1 border border-edge-subtle p-2">

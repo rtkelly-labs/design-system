@@ -9,9 +9,9 @@ import type { ReactNode } from 'react';
 import * as React from 'react';
 import {
   childItems,
-  defineAsciiItem,
-  AsciiFrameArrow,
-  AsciiFrameBody,
+  defineFigureItem,
+  FigureArrow,
+  FigureBody,
   isHost,
   listItems,
   paragraphsOf,
@@ -55,7 +55,7 @@ export interface FlowDiagramProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /** MDX-only item for a flow row, for example `<Path>write → ship</Path>`. */
-export const Path = defineAsciiItem<FlowPathProps>('Path');
+export const Path = defineFigureItem<FlowPathProps>('Path');
 
 const ARROW = /\s*(?:→|->|—>|=>)\s*/;
 
@@ -118,7 +118,7 @@ export const FlowDiagram = React.forwardRef<HTMLDivElement, FlowDiagramProps>(fu
   const rows = rowsProp ?? rowsOf(children);
 
   return (
-      <AsciiFrameBody data-slot="flow-diagram" ref={ref} {...rest} className={cn('flex flex-col gap-7', className)}>
+      <FigureBody data-slot="flow-diagram" ref={ref} {...rest} className={cn('flex flex-col gap-7', className)}>
         <div className="flex flex-col gap-7" role="list" aria-label={`${label} paths`}>
           {rows.map((row, rowIndex) => (
             <div
@@ -129,7 +129,7 @@ export const FlowDiagram = React.forwardRef<HTMLDivElement, FlowDiagramProps>(fu
             >
               {row.nodes.map((node, nodeIndex) => (
                 <div className={cn('flex min-w-0 items-center gap-3', node.stretch && 'min-w-16 flex-1')} key={`${node.label}-${nodeIndex}`}>
-                  {nodeIndex > 0 ? <AsciiFrameArrow accent={node.tone === 'accent'} stretch={node.stretch} /> : null}
+                  {nodeIndex > 0 ? <FigureArrow accent={node.tone === 'accent'} stretch={node.stretch} /> : null}
                   <span className={cn('shrink-0 whitespace-nowrap', toneClass(palette, node.tone ?? 'default'))}>{node.label}</span>
                 </div>
               ))}
@@ -139,6 +139,6 @@ export const FlowDiagram = React.forwardRef<HTMLDivElement, FlowDiagramProps>(fu
         <span className="sr-only">
           {rows.length === 0 ? 'Empty flow.' : `Flow with ${rows.length} path${rows.length === 1 ? '' : 's'}: ${rows.map((row) => row.nodes.map((node) => node.label).join(' then ')).join('; ')}.`}
         </span>
-      </AsciiFrameBody>
+      </FigureBody>
   );
 });
