@@ -37,4 +37,11 @@ describe('CodeView', () => {
     expect(screen.getByText('No code to show.')).toBeTruthy();
     expect(screen.queryByRole('table')).toBeNull();
   });
+
+  it('draws a finding over a selection of the same text, whichever is given first', () => {
+    const { container } = render(<CodeView code="call(x)" marks={[{ line: 1, columns: [0, 7] }, { line: 1, columns: [0, 4], tone: 'finding', note: 'Slow.' }]} />);
+    const marks = [...container.querySelectorAll('mark')];
+    expect(marks.map((mark) => mark.textContent)).toEqual(['call', '(x)']);
+    expect(marks.map((mark) => mark.className.includes('text-intent-danger'))).toEqual([true, false]);
+  });
 });

@@ -71,7 +71,9 @@ export function CodeLines({ label, excerpts, marks = [], wrap = false }: { label
               {lines.map((line) => {
                 const on = marks.filter((mark) => line.number >= mark.line && line.number <= Math.max(mark.line, mark.to ?? mark.line));
                 const tone = on.some((mark) => mark.tone === 'finding') ? 'finding' : on.length ? 'selected' : null;
-                const picked = on.filter((mark) => mark.columns && line.number === mark.line);
+                // Where two cover the same text the first one is drawn, so a finding goes before a selection.
+                const picked = on.filter((mark) => mark.columns && line.number === mark.line)
+                  .sort((a, b) => Number(b.tone === 'finding') - Number(a.tone === 'finding'));
                 const notes = on.filter((mark) => mark.note != null && line.number === Math.max(mark.line, mark.to ?? mark.line));
                 const ground = tone && 'bg-surface-sunken';
                 return (
