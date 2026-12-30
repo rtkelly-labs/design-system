@@ -143,6 +143,8 @@ import * as SliderStories from '../../design-system/src/stories/Slider.stories';
 import * as AccordionStories from '../../design-system/src/stories/Accordion.stories';
 import * as ComboboxStories from '../../design-system/src/stories/Combobox.stories';
 import * as DatePickerStories from '../../design-system/src/stories/DatePicker.stories';
+import * as CodeViewStories from '../../design-system/src/stories/CodeView.stories';
+import * as ReferenceListStories from '../../design-system/src/stories/ReferenceList.stories';
 import * as TreeViewStories from '../../design-system/src/stories/TreeView.stories';
 import {
   Table,
@@ -392,7 +394,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'Timeline', group: 'Figures', height: 61, layout: 'side', states: fromStories(TimelineStories, ['Shipped']) },
 
   { component: 'Avatar', group: 'Content', height: 26, layout: 'side', states: fromStories(AvatarStories, ['Default']) },
-  { component: 'NoteBlock', group: 'Content', height: 118, layout: 'side', states: fromStories(NoteBlockStories, ['AllTypes']) },
+  { component: 'NoteBlock', group: 'Content', height: 123, layout: 'side', states: fromStories(NoteBlockStories, ['AllTypes']) },
   { component: 'TLDR', group: 'Content', height: 42, layout: 'side', states: fromStories(TLDRStories, ['Default']) },
   { component: 'Tag', group: 'Content', height: 23, layout: 'side', states: fromStories(TagStories, ['Row']) },
   { component: 'Prose', group: 'Content', height: 81, layout: 'side', states: fromStories(ProseStories, ['Default']) },
@@ -479,7 +481,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'IdChip', group: 'Data display', height: 75, layout: 'stack', states: fromStories(IdChipStories, ['InTable']) },
   { component: 'SeverityBadge', group: 'Feedback', height: 40, layout: 'side', states: fromStories(SeverityBadgeStories, ['LogLevels', 'AlertStates']) },
   { component: 'FreshnessIndicator', group: 'Feedback', height: 38, layout: 'side', states: fromStories(FreshnessIndicatorStories, ['Fresh', 'Stale']) },
-  { component: 'ResourceState', group: 'Feedback', height: 127, layout: 'side', states: fromStories(ResourceStateStories, ['Loading', 'Failed', 'Stale']) },
+  { component: 'ResourceState', group: 'Feedback', height: 130, layout: 'side', states: fromStories(ResourceStateStories, ['Loading', 'Failed', 'Stale']) },
   { component: 'BulletChart', group: 'Data display', height: 24, layout: 'side', states: fromStories(BulletChartStories, ['PrimaryBenchmark']) },
   { component: 'ActivityGrid', group: 'Data display', height: 70, layout: 'side', states: fromStories(ActivityGridStories, ['Commits']) },
   { component: 'Gauge', group: 'Data display', height: 23, layout: 'side', states: fromStories(GaugeStories, ['Default']) },
@@ -499,14 +501,14 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'GanttChart', group: 'Figures', height: 108, layout: 'stack', states: fromStories(GanttChartStories, ['ReleasePlan']) },
   { component: 'IndexedSection', group: 'Figures', height: 76, layout: 'side', states: [...fromStories(IndexedSectionStories, ['Numbered']), custom('strong', () => (<IndexedSection index="02" title="Verification" weight="strong"><p className="m-0 text-content-secondary">All tests pass.</p></IndexedSection>))] },
   { component: 'TreeDiagram', group: 'Figures', height: 53, layout: 'side', states: fromStories(TreeDiagramStories, ['Default']) },
-  { component: 'CTASection', rungs: ['sketch'], group: 'Marketing', height: 54, layout: 'stack', states: fromStories(CTASectionStories, ['Default']) },
+  { component: 'CTASection', rungs: ['sketch'], group: 'Marketing', height: 56, layout: 'stack', states: fromStories(CTASectionStories, ['Default']) },
   { component: 'FeatureGrid', rungs: ['sketch'], group: 'Marketing', height: 84, layout: 'stack', states: fromStories(FeatureGridStories, ['Default']) },
   { component: 'Hero', rungs: ['sketch'], group: 'Marketing', height: 101, layout: 'stack', states: fromStories(HeroStories, ['WithMedia']) },
   { component: 'PricingGrid', rungs: ['sketch'], group: 'Marketing', height: 113, layout: 'stack', states: fromStories(PricingGridStories, ['TwoTiers']) },
   { component: 'BlogPost', rungs: ['sketch'], group: 'Blog', height: 111, layout: 'stack', states: fromStories(BlogPostStories, ['Default']) },
-  { component: 'ColophonCard', clips: 'a decorative watermark glyph bleeds off the card', group: 'Blog', height: 64, layout: 'side', states: fromStories(ColophonCardStories, ['Default']) },
+  { component: 'ColophonCard', clips: 'a decorative watermark glyph bleeds off the card', group: 'Blog', height: 70, layout: 'side', states: fromStories(ColophonCardStories, ['Default']) },
   { component: 'MetadataGrid', group: 'Blog', height: 46, layout: 'side', states: fromStories(MetadataGridStories, ['Default']) },
-  { component: 'TrackCard', group: 'Blog', height: 117, layout: 'side', states: fromStories(TrackCardStories, ['Default']) },
+  { component: 'TrackCard', group: 'Blog', height: 120, layout: 'side', states: fromStories(TrackCardStories, ['Default']) },
   { component: 'Slide', group: 'Presentation', height: 84, layout: 'side', states: fromStories(SlideStories, ['Default']) },
   { component: 'SlideDeck', clips: 'chrome badges straddle the slide frame', rungs: ['sketch'], group: 'Presentation', height: 128, layout: 'stack', states: fromStories(SlideDeckStories, ['DefaultDeck']) },
   { component: 'ReportDocument', rungs: ['sketch'], group: 'Content', height: 105, layout: 'side', states: [...fromStories(ReportDocumentStories, ['Minimal', 'Disclosure']), custom('section', () => (<ReportDocument title="Link Audit"><ReportSection title="Findings"><p>None.</p></ReportSection></ReportDocument>))] },
@@ -522,6 +524,8 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'ChangeCount', group: 'Data display', height: 47, layout: 'side', states: fromStories(ChangeCountStories, ['Default', 'WithBar']) },
   { component: 'ChangeBar', group: 'Data display', height: 26, layout: 'side', states: fromStories(ChangeBarStories, ['SharedScale']) },
   { component: 'ChangeIndex', group: 'Data display', height: 149, layout: 'stack', states: fromStories(ChangeIndexStories, ['Default']) },
+  { component: 'CodeView', group: 'Data display', height: 104, layout: 'stack', states: fromStories(CodeViewStories, ['Finding']) },
+  { component: 'ReferenceList', rungs: ['sketch'], group: 'Data display', height: 92, layout: 'stack', states: fromStories(ReferenceListStories, ['Uses']) },
   { component: 'DiffView', group: 'Data display', height: 173, layout: 'stack', states: fromStories(DiffViewStories, ['Default']) },
   { component: 'KeyedDiff', group: 'Data display', height: 119, layout: 'stack', states: fromStories(KeyedDiffStories, ['Default']) },
 

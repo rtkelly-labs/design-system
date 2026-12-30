@@ -30,6 +30,7 @@ export const CATEGORIES: Partial<Record<(typeof GROUPS)[number], readonly string
     'Layout',
     'Icons',
     'Data',
+    'Code',
     'Marketing',
     'Reports',
   ],

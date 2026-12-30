@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '0692eebdc747',
+  reviewed: '375c85ded34c',
   entries: {
     NoteBlock: {
       summary: 'An aside set apart from the running text.',
