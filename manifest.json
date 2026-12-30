@@ -1,0 +1,18 @@
+{
+  "pr": "678",
+  "head": "37c1f6fac43edc1bbd361d394dd35256b7c5bf95",
+  "base": "e46cde6c60588c7339b6a03dea86ac8ad4176aca",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 325,
+  "baseStatus": "rendered",
+  "changed": [
+    "a11ymenu-open",
+    "a11ysettings-changed",
+    "control-rows-composition",
+    "segmentedcontrol-default"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
