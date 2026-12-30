@@ -387,6 +387,10 @@ export function DataTable<T extends RowData>({
   const activeTable = (providedTable || defaultTable) as unknown as TanStackTable<any, T>;
   const rows = activeTable.getRowModel().rows;
   const headerGroups = activeTable.getHeaderGroups();
+  const leafColumns = activeTable.getAllLeafColumns();
+  // The last header row has one header per column on screen, in order. The cells
+  // follow it, so hiding, moving or pinning a column cannot part the two.
+  const cellOrder = headerGroups.at(-1)?.headers.map((header) => leafColumns.indexOf(header.column)) ?? [];
 
   // A windowed body — virtualized, or one page of a paginated model — holds
   // fewer rows than the data, and a screen reader counts what it is given. So
@@ -452,9 +456,9 @@ export function DataTable<T extends RowData>({
     );
     onSelectionChange(new Set([...next].filter((key) => valid.has(key))));
   };
-  const rowHeaderColumn = activeTable
-    .getAllLeafColumns()
-    .find((column) => (column.columnDef.meta as DataTableColumnMeta | undefined)?.rowHeader);
+  const rowHeaderColumn = leafColumns.find(
+    (column) => (column.columnDef.meta as DataTableColumnMeta | undefined)?.rowHeader,
+  );
   const labelOf = (row: (typeof rows)[number], key: string) => {
     if (selectionLabel) return selectionLabel(row.original);
     const name = rowHeaderColumn ? row.getValue(rowHeaderColumn.id) : undefined;
@@ -508,6 +512,7 @@ export function DataTable<T extends RowData>({
   const renderRow = (row: (typeof rows)[number], position: number) => {
     const rowKey = keyOf(row);
     const isSelected = selectable ? selectedKeys.has(rowKey) : Boolean(row.getIsSelected?.());
+    const cells = row.getAllCells();
 
     return (
       <TableRow
@@ -516,7 +521,8 @@ export function DataTable<T extends RowData>({
         data-state={isSelected ? 'selected' : undefined}
       >
         {selectable && renderSelectCell(row, rowKey, isSelected)}
-        {(row.getVisibleCells?.() ?? row.getAllCells()).map((cell) => {
+        {cellOrder.map((index) => {
+          const cell = cells[index]!;
           const meta = cell.column.columnDef.meta as DataTableColumnMeta | undefined;
           const content = flexRender(cell.column.columnDef.cell, cell.getContext());
           return meta?.rowHeader ? (
@@ -533,7 +539,7 @@ export function DataTable<T extends RowData>({
     );
   };
 
-  const colSpan = activeTable.getAllLeafColumns().length + (selectable ? 1 : 0) || 1;
+  const colSpan = leafColumns.length + (selectable ? 1 : 0) || 1;
 
   const virtualItems = virtualization ? virtualizer.getVirtualItems() : [];
   // `getVirtualItems` positions are relative to the scroll element and already
