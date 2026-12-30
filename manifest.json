@@ -1,0 +1,19 @@
+{
+  "pr": "761",
+  "head": "1b32ebc8b58454ca00d853bd404c26839e71daac",
+  "base": "532b4acb22c5f99a6687c3627b8f8f604532e58c",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 385,
+  "baseStatus": "rendered",
+  "changed": [
+    "symbolcard-class",
+    "symbolpopover-in-code"
+  ],
+  "added": [
+    "filestrips-findings",
+    "filestrips-uses"
+  ],
+  "unavailable": [],
+  "failures": []
+}
