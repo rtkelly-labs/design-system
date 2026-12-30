@@ -1,9 +1,9 @@
 # 🎨 @rtkelly-labs/design-system
 
 The foundational visual design system for **ryankelly.dev** and every personal surface that has
-to look like it. Built around a **brutalist / neon-terminal** aesthetic: hard edges, zero
-border-radius, offset shadows, and two themes — `slate`, coloured chalk on slate, and `sketch`,
-warm paper and pen ink.
+to look like it. **Chalk on slate, ink on paper**: two themes, `slate` and `sketch`, each drawn on
+its own terms, with square corners, hard lines and very little emphasis. The manifesto and every design
+rule are in [`DESIGN.md`](https://github.com/rtkelly-labs/design-system/blob/main/DESIGN.md).
 
 ## This is a multi-surface system, and that is the foundational decision
 
@@ -56,7 +56,7 @@ their own frame, so related views can share one. For example:
 ```tsx
 import { FigureFrame, Timeline, UptimeStrip } from '@rtkelly-labs/design-system';
 
-<FigureFrame title="SERVICE INCIDENT">
+<FigureFrame title="Service incident">
 	<Timeline events={[{ date: '14:02', label: 'Latency rose' }, { date: '14:11', label: 'Rolled back' }]} />
 	<UptimeStrip days="ok degraded down ok" />
 </FigureFrame>
@@ -153,9 +153,9 @@ export function App() {
         <Card>
           <Badge accent="primary">v1.2.0 ACTIVE</Badge>
           <p style={{ margin: '1rem 0' }}>
-            Brutalist UI surface shared across all projects.
+            One UI surface shared across all projects.
           </p>
-          <Button bracketed variant="tertiary">
+          <Button variant="tertiary">
             EXECUTE ACTION
           </Button>
         </Card>

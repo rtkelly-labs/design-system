@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { FolderPlus, Palette, Settings, UserPlus } from 'lucide-react';
+import { FolderIcon, PaletteIcon, PersonIcon, SettingsIcon } from '../icons';
 import { Button } from '../components/Button';
 import { CommandPalette } from '../components/CommandPalette';
 import type { Command, CommandPaletteProps } from '../components/CommandPalette';
 
 const COMMANDS: Command[] = [
-  { id: 'new', label: 'New project', group: 'Create', icon: <FolderPlus size={16} />, shortcut: ['N'] },
-  { id: 'invite', label: 'Invite a person', group: 'Create', icon: <UserPlus size={16} />, keywords: 'member team user' },
-  { id: 'settings', label: 'Open settings', group: 'Go to', icon: <Settings size={16} />, keywords: 'preferences', shortcut: ['G', 'S'] },
-  { id: 'theme', label: 'Change the theme', group: 'Go to', icon: <Palette size={16} />, keywords: 'dark light colour' },
+  { id: 'new', label: 'New project', group: 'Create', icon: <FolderIcon size="sm" />, shortcut: ['N'] },
+  { id: 'invite', label: 'Invite a person', group: 'Create', icon: <PersonIcon size="sm" />, keywords: 'member team user' },
+  { id: 'settings', label: 'Open settings', group: 'Go to', icon: <SettingsIcon size="sm" />, keywords: 'preferences', shortcut: ['G', 'S'] },
+  { id: 'theme', label: 'Change the theme', group: 'Go to', icon: <PaletteIcon size="sm" />, keywords: 'dark light colour' },
   { id: 'billing', label: 'Billing', group: 'Go to', disabled: true },
 ];
 

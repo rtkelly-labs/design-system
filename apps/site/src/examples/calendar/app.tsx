@@ -18,6 +18,8 @@ import {
   Button,
   ButtonGroup,
   Checkbox,
+  ChevronLeftIcon,
+  ChevronRightIcon,
   Input,
   Menu,
   MenuItem,
@@ -142,9 +144,9 @@ const EventButton = forwardRef<HTMLButtonElement, EventButtonProps>(function Eve
         {...rest}
       >
         <span className={glyphOnly ? 'max-md:sr-only' : ''}>
-          {continuesLeft ? '< ' : ''}
+          {continuesLeft ? <ChevronLeftIcon size="sm" /> : null}
           {ev.title}
-          {continuesRight ? ' >' : ''}
+          {continuesRight ? <ChevronRightIcon size="sm" className="ml-1" /> : null}
         </span>
       </button>
     );
@@ -179,7 +181,7 @@ const EventButton = forwardRef<HTMLButtonElement, EventButtonProps>(function Eve
       {...rest}
     >
       {/* Whole lines only: a time wraps whole or, with no room left, out of sight. The accessible name and the
-          popover keep it. The ">" stands outside the clip, so it always shows. */}
+          popover keep it. The arrow stands outside the clip, so it always shows. */}
       <span className={`flex items-end gap-x-1 ${glyphOnly ? 'max-md:sr-only' : ''}`}>
         <span className="block min-w-0 overflow-hidden" style={{ maxHeight: lines * LINE_PX }}>
           {lines > 1 && clock && !continuesLeft ? (
@@ -189,12 +191,12 @@ const EventButton = forwardRef<HTMLButtonElement, EventButtonProps>(function Eve
             </>
           ) : (
             <>
-              <span className={`mr-1 font-bold ${lines > 1 ? '' : 'inline-block max-w-full truncate align-bottom'}`}>{continuesLeft ? '< ' : ''}{ev.title}</span>
+              <span className={`mr-1 font-bold ${lines > 1 ? '' : 'inline-block max-w-full truncate align-bottom'}`}>{continuesLeft ? <ChevronLeftIcon size="sm" /> : null}{ev.title}</span>
               {clock}
             </>
           )}
         </span>
-        {continuesRight ? <span className="shrink-0 text-content-secondary">&gt;</span> : null}
+        {continuesRight ? <ChevronRightIcon size="sm" className="shrink-0 text-content-secondary" /> : null}
       </span>
     </button>
   );
@@ -269,9 +271,9 @@ function MiniMonth({ anchor, shown, onShown, onPick, weekMode }: { anchor: numbe
   return (
     <div className="border-2 border-edge-strong bg-surface-raised p-2">
       <div className="mb-2 flex items-center justify-between font-mono text-xs font-bold">
-        <button type="button" aria-label="Previous month" className="size-8 cursor-pointer border-2 border-edge-strong hover:bg-surface-sunken" onClick={() => onShown(addMonths(shown, -1))}>&lt;</button>
-        <span aria-live="polite">[ {monthLabel(shown)} ]</span>
-        <button type="button" aria-label="Next month" className="size-8 cursor-pointer border-2 border-edge-strong hover:bg-surface-sunken" onClick={() => onShown(addMonths(shown, 1))}>&gt;</button>
+        <button type="button" aria-label="Previous month" className="size-8 cursor-pointer border-2 border-edge-strong hover:bg-surface-sunken" onClick={() => onShown(addMonths(shown, -1))}><ChevronLeftIcon className="mx-auto" /></button>
+        <span aria-live="polite">{monthLabel(shown)}</span>
+        <button type="button" aria-label="Next month" className="size-8 cursor-pointer border-2 border-edge-strong hover:bg-surface-sunken" onClick={() => onShown(addMonths(shown, 1))}><ChevronRightIcon className="mx-auto" /></button>
       </div>
       <div ref={ref} role="grid" aria-label={`Date picker, ${monthLabel(shown)}`} className="font-mono text-xs">
         <div role="row" className="grid grid-cols-7">
@@ -686,7 +688,7 @@ function CreateModal({ draft, setDraft, errors, onClose, onSave }: { draft: Draf
       footer={
         <div className="flex justify-end gap-3">
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" bracketed type="submit" form={formId}>Save</Button>
+          <Button variant="primary" type="submit" form={formId}>Save</Button>
         </div>
       }
     >
@@ -705,7 +707,7 @@ function CreateModal({ draft, setDraft, errors, onClose, onSave }: { draft: Draf
             label="Calendar"
             value={d.cal}
             onValueChange={(v) => setDraft({ ...d, cal: v as CalendarId })}
-            options={CALENDARS.map((c) => ({ value: c.id, label: `[${c.code}] ${c.label}` }))}
+            options={CALENDARS.map((c) => ({ value: c.id, label: `${c.label} (${c.code})` }))}
           />
         </form>
       ) : null}
@@ -761,8 +763,8 @@ export default function CalendarApp() {
     const id = `n${serial + 1}`;
     setSerial(serial + 1);
     const ev: CalEvent = draft.allDay
-      ? { id, title: draft.title.trim().toUpperCase(), cal: draft.cal, s: day * MIN_DAY, e: (day + 1) * MIN_DAY, allDay: true }
-      : { id, title: draft.title.trim().toUpperCase(), cal: draft.cal, s: day * MIN_DAY + (a as number), e: day * MIN_DAY + (b as number), allDay: false };
+      ? { id, title: draft.title.trim(), cal: draft.cal, s: day * MIN_DAY, e: (day + 1) * MIN_DAY, allDay: true }
+      : { id, title: draft.title.trim(), cal: draft.cal, s: day * MIN_DAY + (a as number), e: day * MIN_DAY + (b as number), allDay: false };
     setEvents((list) => [...list, ev]);
     setAnchor(day);
     setDraft(null);
@@ -798,13 +800,13 @@ export default function CalendarApp() {
   return (
     // The shortcut layer is a progressive enhancement over the visible controls.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
-    <div className="bg-surface-base text-content-primary" onKeyDown={onRootKey}>
+    <div data-type-set="dense" className="bg-surface-base text-content-primary" onKeyDown={onRootKey}>
       <div className="flex flex-wrap items-center gap-2 border-b-2 border-edge-strong p-2 print:hidden">
         <ButtonGroup aria-label="Calendar navigation" className="gap-2">
-          <Button variant="primary" size="sm" bracketed onClick={() => create(anchor, null)}>Create</Button>
+          <Button variant="primary" size="sm" onClick={() => create(anchor, null)}>Create</Button>
           <Button size="xs" onClick={() => setAnchor(TODAY)}>Today</Button>
-          <Button size="icon" aria-label="Previous" onClick={() => step(-1)}>&lt;</Button>
-          <Button size="icon" aria-label="Next" onClick={() => step(1)}>&gt;</Button>
+          <Button size="icon" aria-label="Previous" onClick={() => step(-1)}><ChevronLeftIcon /></Button>
+          <Button size="icon" aria-label="Next" onClick={() => step(1)}><ChevronRightIcon /></Button>
         </ButtonGroup>
         <h2 className="m-0 min-w-0 flex-1 max-sm:order-last max-sm:basis-full font-display text-xl font-bold uppercase tracking-tight sm:text-2xl" aria-live="polite">{title}</h2>
         <Tabs value={view} onValueChange={(v) => setView(v as View)} accent="primary">
@@ -826,7 +828,7 @@ export default function CalendarApp() {
         </Menu>
       </div>
       <p className="m-0 hidden border-b border-edge-subtle px-3 py-1 font-mono text-xs text-content-muted print:block">
-        {title} / {view.toUpperCase()}
+        {title}, {view} view
       </p>
       <div className="grid gap-3 p-2 lg:grid-cols-[15rem_1fr]">
         <aside className="flex flex-col gap-3 print:hidden" aria-label="Calendar navigation">
@@ -840,12 +842,12 @@ export default function CalendarApp() {
             />
           </div>
           <fieldset className="m-0 border-2 border-edge-strong bg-surface-raised p-2">
-            <legend className="px-1 font-mono text-xs font-bold">[ Calendars ]</legend>
+            <legend className="px-1 font-mono text-xs font-bold">Calendars</legend>
             <div className="flex flex-wrap gap-x-4 gap-y-1 lg:flex-col">
               {CALENDARS.map((c) => (
                 <Checkbox
                   key={c.id}
-                  label={`[${c.code}] ${c.label}`}
+                  label={`${c.label} (${c.code})`}
                   accent={c.role}
                   checked={!off.includes(c.id)}
                   onCheckedChange={(v) => setOff((o) => (v ? o.filter((x) => x !== c.id) : [...o, c.id]))}

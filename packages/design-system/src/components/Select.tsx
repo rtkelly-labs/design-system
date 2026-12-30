@@ -2,7 +2,7 @@
 
 import { forwardRef, useCallback, useId } from 'react';
 import type { HTMLAttributes, KeyboardEvent, Ref } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { CheckIcon, ChevronDownIcon } from '../icons';
 import { Field as BaseField } from '@base-ui/react/field';
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { FieldFrame, accentStyle } from './fieldFrame';
@@ -280,7 +280,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
         >
           <BaseSelect.Value data-slot="select-value" placeholder={placeholder} className={styles.value()} />
           <BaseSelect.Icon data-slot="select-icon" className={styles.icon()}>
-            <ChevronDown strokeWidth={2.5} className={GLYPH[step]} />
+            <ChevronDownIcon className={GLYPH[step]} />
           </BaseSelect.Icon>
         </BaseSelect.Trigger>
         <BaseSelect.Portal>
@@ -313,7 +313,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
                     className={styles.item()}
                   >
                     <span aria-hidden="true" className={styles.mark()}>
-                      <BaseSelect.ItemIndicator>&gt;</BaseSelect.ItemIndicator>
+                      <BaseSelect.ItemIndicator><CheckIcon /></BaseSelect.ItemIndicator>
                     </span>
                     <BaseSelect.ItemText data-slot="select-item-text">{opt.label}</BaseSelect.ItemText>
                   </BaseSelect.Item>

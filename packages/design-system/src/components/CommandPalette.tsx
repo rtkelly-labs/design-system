@@ -53,7 +53,7 @@ const palette = recipe({
   slots: {
     popup: 'max-w-2xl',
     list: 'mt-3 max-h-[50vh] overflow-y-auto',
-    heading: 'px-3 pt-3 pb-1 type-note text-content-muted',
+    heading: 'px-3 pt-3 pb-1 type-group text-content-muted',
     // The highlight is `Menu`'s and `Select`'s: the accent fill with the inverse ink.
     item:
       'group flex min-h-control cursor-pointer items-center gap-3 px-3 py-1.5 type-data text-content-primary select-none '

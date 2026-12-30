@@ -23,15 +23,6 @@ describe('NerdIcon', () => {
     expect(icon.textContent).toContain(NERD_GLYPHS['git-branch']);
   });
 
-  it('renders bracketed mode with monospace brackets', () => {
-    render(<NerdIcon name="terminal" bracketed data-testid="term-icon" />);
-
-    const icon = screen.getByTestId('term-icon');
-    expect(icon.textContent).toContain('[');
-    expect(icon.textContent).toContain(']');
-    expect(icon.textContent).toContain(NERD_GLYPHS['terminal']);
-  });
-
   it('sets aria-hidden by default and aria-label when label is provided', () => {
     const { rerender } = render(<NerdIcon name="search" data-testid="icon" />);
     expect(screen.getByTestId('icon').getAttribute('aria-hidden')).toBe('true');
@@ -45,7 +36,7 @@ describe('NerdIcon', () => {
       /brutalist-|--color-white|--border-color|zinc-|-red-\d|bg-black|text-white|border-white/;
 
     const { container } = render(
-      <NerdIcon name="database" accent="primary" size="lg" bracketed />,
+      <NerdIcon name="database" accent="primary" size="lg" />,
     );
 
     for (const node of container.querySelectorAll<HTMLElement>('*')) {
@@ -57,17 +48,15 @@ describe('NerdIcon', () => {
 });
 
 describe('Glyph', () => {
-  it('renders custom ASCII child glyph with brackets', () => {
+  it('renders custom ASCII child glyph', () => {
     render(
-      <Glyph bracketed accent="secondary" data-testid="ascii-glyph">
+      <Glyph accent="secondary" data-testid="ascii-glyph">
         -&gt;
       </Glyph>,
     );
 
     const glyph = screen.getByTestId('ascii-glyph');
-    expect(glyph.textContent).toContain('[');
-    expect(glyph.textContent).toContain('->');
-    expect(glyph.textContent).toContain(']');
+    expect(glyph.textContent).toBe('->');
   });
 
   it('delegates named icons to NerdIcon', () => {

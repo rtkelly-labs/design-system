@@ -5,7 +5,7 @@ status: accepted
 # The samples live in the monorepo
 
 Supersedes the line in [`0008`](./0008-application-shapes.md) that put the samples in a repository of
-their own. Its numbering skips 0010–0012, which are taken by open pull requests.
+their own.
 
 ## Context
 
@@ -60,6 +60,11 @@ exist only to judge and print these pages, and nothing else in the monorepo uses
    `evidence-samples-compendium-<sha>`, `continue-on-error` throughout. A dispatch takes another
    design-system ref, a second ref to compare plate by plate, and the edition.
 
+   *Amended, December 2026:* the evidence left the required check. A pull request no longer prints
+   the summary edition; `pr-evidence.yml` compares its pages with the merge base's when it is
+   labelled `ready-to-merge`, or on `/evidence`. The merge queue stopped
+   printing the compendium later that month, and only a dispatch prints it now.
+
 4. **The samples' Playwright is pinned to the root's.** The render image carries one Chromium, built
    for the root lockfile's Playwright. `check:governance` holds `apps/samples/pnpm-lock.yaml` to
    the same version.
@@ -76,8 +81,9 @@ exist only to judge and print these pages, and nothing else in the monorepo uses
   `verify` (the required `ci` check) fails when it does. It runs on every pull request, `main` push
   and merge-queue commit, with no path filter, because a required check that does not run leaves the
   pull request waiting.
-- **CI cost is bounded by editions.** A pull request prints only the summary edition, and a
-  superseded push is cancelled with the rest of `ci`.
+- **CI cost is bounded by when evidence runs.** A pull request prints no edition; its pages are
+  compared with the merge base's once it is ready. A superseded push is cancelled with the rest of
+  `ci`.
 - **A red samples run on `main` holds the release train**, as a red `reports.yml` does: the train
   consults every check on the commit, and a sample that no longer builds is a consumer the package
   broke. `samples-parity.yml` is the exception, excluded with the train's observers: it checks a

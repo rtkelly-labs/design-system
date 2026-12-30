@@ -1,8 +1,7 @@
 'use client';
 
 import type { RefObject } from 'react';
-import { ChevronRight } from 'lucide-react';
-import { ChangeCount, Tabs, TabsList, TabsPanel, TabsTab, cn } from '@rtkelly-labs/design-system';
+import { ChangeCount, ChevronRightIcon, Tabs, TabsList, TabsPanel, TabsTab, cn } from '@rtkelly-labs/design-system';
 import { countChange, diff, nameOf, symbolAt } from './data';
 import type { Note, NoteAction } from './data';
 import { Surface } from './surface';
@@ -55,7 +54,7 @@ export function Code({ tabs, path, onOpen, onClose, errorsIn, source, before, vi
             <p className="m-0 flex min-w-0 items-center gap-1 truncate">
               {[...path.split('/'), ...(symbol ? [symbol] : [])].map((part, i) => (
                 <span key={part} className="flex min-w-0 items-center gap-1">
-                  {i > 0 && <ChevronRight aria-hidden="true" className="size-3.5 shrink-0" />}
+                  {i > 0 && <ChevronRightIcon size="sm" />}
                   <span className="truncate">{part}</span>
                 </span>
               ))}
@@ -66,7 +65,7 @@ export function Code({ tabs, path, onOpen, onClose, errorsIn, source, before, vi
             data-scroller
             // There is nothing to type in here, so the region itself is what the keyboard scrolls.
             {...(view === 'changes' && { role: 'region', 'aria-label': `What changed in ${path}`, tabIndex: 0 })}
-            className="min-h-0 flex-1 overflow-auto -outline-offset-2 print:overflow-visible"
+            className="min-h-0 flex-1 overflow-auto bg-code-ground -outline-offset-2 print:overflow-visible"
           >
             <div className={cn('flex min-h-full', !wrap && 'w-max min-w-full')}>
               <Surface

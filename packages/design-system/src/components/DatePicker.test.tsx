@@ -109,6 +109,23 @@ describe('DatePicker', () => {
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
+  it('opens on a day that means never', async () => {
+    render(<Start defaultValue="9999-12-31" />);
+    await click(button());
+    expect(month()).toBe('December 9999');
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next month' }).disabled).toBe(true);
+    expect(day(/ 1 January 10000/).getAttribute('aria-disabled')).toBe('true');
+    await press('ArrowRight');
+    expect(focused()).toMatch(/31 December 9999/);
+  });
+
+  it('leaves a tap to the phone’s own picker, and refuses the browser’s for a mouse', () => {
+    render(<Start />);
+    const press = (pointerType: string) => fireEvent(field(), Object.assign(new MouseEvent('click', { bubbles: true, cancelable: true }), { pointerType }));
+    expect(press('touch')).toBe(true);
+    expect(press('mouse')).toBe(false);
+  });
+
   it('starts the week on Monday, or on the day it is told to', async () => {
     render(<Start weekStartsOn={0} defaultOpen />);
     expect(screen.getAllByRole('columnheader')[0]!.textContent).toBe('Sun');
