@@ -23,7 +23,7 @@
  *   is open, beside that experiment; once decided it is deleted, and the commit
  *   message records the question, the choices and the answer.
  */
-export type SampleGroup = 'work' | 'operate' | 'publish' | 'blog' | 'system' | 'cards' | 'proposals';
+export type SampleGroup = 'work' | 'operate' | 'publish' | 'fronts' | 'blog' | 'system' | 'cards' | 'proposals';
 
 export const SAMPLE_GROUPS: readonly { id: SampleGroup; title: string; lede: string }[] = [
   {
@@ -40,6 +40,11 @@ export const SAMPLE_GROUPS: readonly { id: SampleGroup; title: string; lede: str
     id: 'publish',
     title: 'Publish',
     lede: 'Pages made once and read by other people.',
+  },
+  {
+    id: 'fronts',
+    title: 'Front pages',
+    lede: 'First screens led by one large picture. Add ?title= to the address to try one with other words.',
   },
   {
     id: 'blog',
@@ -151,6 +156,37 @@ export const SAMPLES: readonly SampleDef[] = [
     title: 'Landing page',
     lede: 'A SaaS product\'s marketing page: hero, feature grid, a deploy log, three price plans and a closing call to action.',
     source: 'package',
+  },
+  {
+    slug: 'docs-home',
+    group: 'fronts',
+    title: 'Docs home',
+    lede: 'Documentation that opens on three places, each a block in a grid of squares that grow towards it. The one you point at spreads, and its colour carries on down the page.',
+    source: 'local',
+  },
+  {
+    slug: 'three-sides',
+    group: 'fronts',
+    title: 'Front page with three sides',
+    short: 'Cube',
+    lede: 'A documentation front page on one large cube. Each face is a way in, and carries a component from the package.',
+    source: 'local',
+  },
+  {
+    slug: 'spiral',
+    group: 'fronts',
+    title: 'Front page with a spiral',
+    short: 'Spiral',
+    lede: 'The three accents wound into one large spiral, too big for the page.',
+    source: 'local',
+  },
+  {
+    slug: 'ridgeline',
+    group: 'fronts',
+    title: 'Front page with a ridgeline',
+    short: 'Ridgeline',
+    lede: 'One screen of solid hills in the three accents. The title is cut out of the sky and stands behind them.',
+    source: 'local',
   },
   {
     slug: 'observability',
