@@ -1142,8 +1142,6 @@ function MoreBelow({ scroller }: { scroller: HTMLElement | null }) {
  * tiles, and an entry's `live` gives its tile a figure or a few words. `highlight`
  * says what the one coloured tile means.
  *
- * Reach for `AppShell` instead when navigation should always be visible.
- *
  * @example
  * ```tsx
  * <IndexShell label="Rig menu" activeId="jobs" groups={groups}>
@@ -1225,6 +1223,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     setScroller(element);
   }, []);
   const sheet = useRef<HTMLDivElement>(null);
+  const indexRef = useRef<HTMLDivElement>(null);
 
   // Read at call time, so the listeners below keep one identity however the
   // caller writes its callback.
@@ -1239,10 +1238,12 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
   }, []);
 
   // `inert` through the DOM: React 18, which the peer range allows, does not
-  // know the boolean.
+  // know the boolean. The index stays visible while it slides shut, and focus
+  // that went into it then would be lost when it hides.
   const wasOpen = useRef(false);
   useEffect(() => {
     sheet.current?.toggleAttribute('inert', open);
+    indexRef.current?.toggleAttribute('inert', !open);
     if (open) {
       // On a touch screen the field would raise the keyboard over the index.
       const touch = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
@@ -1610,7 +1611,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         {open ? <CloseIcon size="xl" /> : <IndexIcon size="xl" className={here ? styles.mark() : undefined} />}
       </button>
 
-      <div id={id} data-slot="index-shell-index" className={styles.index({ class: hasFooter && footer === 'bar' && 'lg:[@media(pointer:fine)]:pb-8' })}>
+      <div ref={indexRef} id={id} data-slot="index-shell-index" className={styles.index({ class: hasFooter && footer === 'bar' && 'lg:[@media(pointer:fine)]:pb-8' })}>
         <div className={styles.searchRow()}>
           {/* Not `type="search"`: there the first Escape clears the text, and one press should close the index. */}
           <input
