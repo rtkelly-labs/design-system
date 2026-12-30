@@ -1,0 +1,20 @@
+{
+  "pr": "779",
+  "head": "8e2069b7399a64927d8e0167a25430436871b558",
+  "base": "0fe21131de95ee9fcaee8c43bc4a515009d6df16",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 418,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "datepicker-with-a-time",
+    "datepicker-with-a-time-open",
+    "daterangepicker-default",
+    "daterangepicker-disabled",
+    "daterangepicker-open",
+    "daterangepicker-with-error"
+  ],
+  "unavailable": [],
+  "failures": []
+}
