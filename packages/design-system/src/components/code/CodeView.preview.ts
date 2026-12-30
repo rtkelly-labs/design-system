@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'ed04c9871023',
+  reviewed: '3a940bd56000',
   entries: {
     CodeView: {
       summary: 'Source code to read, with lines picked out and what was found said under them.',

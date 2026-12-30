@@ -168,7 +168,8 @@ are both green, `delta.removed` and `intent.danger` both red) without sharing a 
 Role a renderer asks for says which job the colour is doing.
 
 The aliases are the same on every Level. `intent.info` is `accent.primary`, `delta.added` is
-`intent.success` and `delta.removed` is `intent.danger`. No accent shares a colour with
+`intent.success` and `delta.removed` is `intent.danger`. `delta.moved` is `text.secondary`: a move is
+neither good nor bad, so it has no hue and is told apart by its mark. No accent shares a colour with
 `intent.success`, `intent.warning` or `intent.danger`, so an accent never reads as a status.
 
 ### Reader colours — a choice, never the default
@@ -229,8 +230,8 @@ Colour is the one axis with a machine-checkable definition of correct, so it is 
 | text, `accent`, `intent` | 4.5:1 | WCAG AA |
 | **`palette`** | **5.5:1** | above AA on purpose — an editor draws selection, diff and find-match backgrounds *behind* the same tokens, and a palette solved to exactly 4.5 has no room left to tint the ground |
 | `palette.bright` | 4.5:1 | emphasis, not body text |
-| `border.strong`, `border.default` | 3:1 | non-text UI, WCAG 1.4.11 |
-| `border.subtle` | 1.4:1 | decorative hairline — must be visible, not accessible |
+| `border.strong`, `border.default` | 3:1 | non-text UI, WCAG 1.4.11: a frame, the outline of a control, a rule in a table or under a heading |
+| `border.subtle` | 1.4:1 | a plain divider between two regions, and decorative hairlines — must be visible, not accessible |
 
 **Separation is measured in OKLab ΔE, not luma.** Solving a set of hues to the same contrast
 against one ground equalises their luma by construction: on `sketch` the ten sit within 1.22:1
