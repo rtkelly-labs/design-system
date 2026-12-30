@@ -1,0 +1,13 @@
+{
+  "pr": "683",
+  "head": "c9ed5acb262f3b6c89bff427258108d1cb56bb22",
+  "base": "0e467aab68ab06be3cedee4e25486c9a0010dfd6",
+  "baseRef": "claude/desktop-files",
+  "status": "rendered",
+  "total": 335,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
