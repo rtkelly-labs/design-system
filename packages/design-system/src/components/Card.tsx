@@ -316,7 +316,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
                 display: 'inline-block',
                 transition: 'transform 0.15s ease',
               }}
-              aria-label={`Link to ${title || 'details'}`}
+              aria-label={title ? `Learn more about ${title}` : 'Learn more'}
             >
               Learn more &rarr;
             </a>

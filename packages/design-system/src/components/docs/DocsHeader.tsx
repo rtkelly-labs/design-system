@@ -149,10 +149,10 @@ export function DocsHeader({
             type="button"
             onClick={onSearch}
             className="docs-header-search type-label"
-            aria-label="Search documentation"
+            aria-label={searchShortcut ? `Search ${searchShortcut}, documentation` : 'Search documentation'}
           >
             <SearchIcon size="sm" />
-            <span className="docs-header-search-label">Search</span>
+            <span className="docs-header-search-label">Search</span>{' '}
             {searchShortcut && (
               <kbd className="docs-header-kbd type-note">{searchShortcut}</kbd>
             )}

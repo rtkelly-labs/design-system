@@ -72,3 +72,86 @@ describe('the control scale through the class merger', () => {
     }
   });
 });
+
+describe('recipe', () => {
+  const card = recipe({
+    slots: { root: 'p-4 text-sm', title: 'font-bold' },
+    variants: {
+      size: { sm: { root: 'p-2' }, lg: { root: 'p-8', title: 'text-lg' } },
+      open: { true: { root: 'flex' }, false: { root: 'hidden' } },
+      columns: { 1: {}, 2: { root: 'grid-cols-2' } },
+    },
+    compoundVariants: [{ size: ['sm', 'lg'], open: true, class: { root: 'p-0' } }],
+    defaultVariants: { size: 'lg' },
+  });
+
+  it('resolves base, variants, compound variants and the caller, later over earlier', () => {
+    expect(card({ size: 'sm' }).root()).toBe('text-sm p-2 hidden');
+    expect(card({ size: 'sm', open: true }).root()).toBe('text-sm flex p-0');
+    expect(card({ size: 'sm', open: true }).root({ class: 'p-1 block' })).toBe('text-sm p-1 block');
+    expect(card().root({ className: ['p-1', false, ['m-1']] })).toBe('text-sm hidden p-1 m-1');
+  });
+
+  it('takes the default for a choice left out or undefined, and false where there is none', () => {
+    expect(card().title()).toBe('font-bold text-lg');
+    expect(card({ size: undefined }).title()).toBe('font-bold text-lg');
+    expect(card({ size: 'sm' }).root()).toContain('hidden');
+  });
+
+  it('takes a number for a numbered variant', () => {
+    expect(card({ columns: 2 }).root()).toContain('grid-cols-2');
+  });
+
+  it('lets one element differ from the choices of the rest', () => {
+    const styles = card({ size: 'sm' });
+    expect(styles.root({ open: true, class: 'm-1' })).toBe('text-sm flex p-0 m-1');
+    // Undefined is not a choice, so the component's stands.
+    expect(styles.root({ size: undefined })).toBe('text-sm p-2 hidden');
+    expect(styles.root()).toBe('text-sm p-2 hidden');
+  });
+
+  it("does not carry one caller's class over to the next", () => {
+    expect(card().title({ class: 'font-normal' })).toBe('text-lg font-normal');
+    expect(card().title()).toBe('font-bold text-lg');
+  });
+
+  it('returns a string for a recipe of one element', () => {
+    const tag = recipe({ base: 'px-2', variants: { tone: { loud: 'px-4 font-bold' } }, compoundVariants: [{ tone: 'loud', class: 'uppercase' }] });
+    expect(tag()).toBe('px-2');
+    expect(tag({ tone: 'loud', class: 'px-0' })).toBe('font-bold uppercase px-0');
+  });
+
+  it("extends another recipe's slots, variants and defaults", () => {
+    const wide = recipe({ extend: card, slots: { root: 'p-6', foot: 'mt-2' }, variants: { open: { true: { foot: 'flex' } } } });
+    expect(wide({ size: 'sm', open: true }).root()).toBe('text-sm flex p-0');
+    expect(wide({ open: true }).foot()).toBe('mt-2 flex');
+    expect(wide().title()).toBe('font-bold text-lg');
+    expect(card({ open: true }).root()).toBe('text-sm flex p-0');
+  });
+
+  it('refuses a slot, a variant or a value it does not have', () => {
+    // @ts-expect-error -- no such slot
+    recipe({ slots: { root: '' }, variants: { on: { true: { rot: '' } } } });
+    // @ts-expect-error -- no such value
+    recipe({ slots: { root: '' }, variants: { on: { true: {} } }, defaultVariants: { on: 'yes' } });
+    // @ts-expect-error -- no such value
+    card({ size: 'xl' });
+    // @ts-expect-error -- no such variant
+    card({ sise: 'sm' });
+  });
+});
+
+describe('cn', () => {
+  it('lets the last of two conflicting classes win, whatever it is given', () => {
+    expect(cn('p-2', ['p-4', [null, 'm-1']], false, undefined, 0)).toBe('p-4 m-1');
+    expect(cn()).toBe('');
+  });
+
+  it('puts each of our scales in the group it competes in', () => {
+    expect(cn('shadow-hard-md', 'shadow-none')).toBe('shadow-none');
+    expect(cn('hover:shadow-hard-accent-primary', 'hover:shadow-none')).toBe('hover:shadow-none');
+    expect(cn('text-xs font-mono uppercase type-strong', 'type-body')).toBe('type-body');
+    expect(cn('type-body', 'type-strong', 'text-content-muted')).toBe('type-body type-strong text-content-muted');
+    expect(cn('type-strong', 'font-normal')).toBe('font-normal');
+  });
+});
