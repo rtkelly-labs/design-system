@@ -1,0 +1,13 @@
+{
+  "pr": "671",
+  "head": "0eb2c362dbce3a683f3babb2a303e1ebc05c385c",
+  "base": "ba7458472aac0bb0f5f79ac16cbfa41cd73e2970",
+  "baseRef": "claude/quirky-goldberg-kuz0mw",
+  "status": "rendered",
+  "total": 335,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
