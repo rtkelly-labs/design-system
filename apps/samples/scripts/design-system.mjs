@@ -1,5 +1,5 @@
 /**
- * Installs `@rtkelly-labs/design-system` the way every consumer gets it: as the
+ * Installs `@umbound/design-system` the way every consumer gets it: as the
  * tarball `npm publish` uploads, installed by the package manager into
  * `node_modules` with its dependencies resolved here.
  *
@@ -16,14 +16,14 @@
  *
  *   node scripts/design-system.mjs               # the source in package.json `config.designSystem` (local)
  *   node scripts/design-system.mjs local         # packages/design-system in this checkout, uncommitted edits included
- *   node scripts/design-system.mjs npm:0.21.0    # a published version (any npm spec: npm:latest, npm:dev)
+ *   node scripts/design-system.mjs npm:0.1.0    # a published version (any npm spec: npm:latest, npm:dev)
  *   node scripts/design-system.mjs git:<ref>     # any design-system branch, tag or commit, as pushed
  *   node scripts/design-system.mjs path:<dir>    # another design-system checkout, uncommitted edits included
  *   node scripts/design-system.mjs --pin <spec>  # print the source pinned to what it names now; install nothing
  *   node scripts/design-system.mjs --parity [v]  # check git:v<v> packs to the registry's <v> (default: latest)
  *
  * `--pin` turns a moving name into a fixed one (`git:origin/main` into
- * `git:<sha>`, `npm:latest` into `npm:0.21.0`), so the judging harness can key
+ * `git:<sha>`, `npm:latest` into `npm:0.1.0`), so the judging harness can key
  * a cached variant build by what it was built against. `local` and `path:` do
  * not pin: the harness keys a `local` variant by its own commit instead.
  *
@@ -58,7 +58,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MONOREPO = path.resolve(ROOT, '..', '..');
 const CACHE = process.env.DS_SAMPLES_CACHE ?? path.join(homedir(), '.cache', 'design-system-samples');
 const REMOTE = 'https://github.com/rtkelly-labs/design-system.git';
-const PACKAGE = '@rtkelly-labs/design-system';
+const PACKAGE = '@umbound/design-system';
 const PACKAGE_DIR = 'packages/design-system';
 
 // Child output goes to stderr, so `--pin` can print its answer alone on stdout.

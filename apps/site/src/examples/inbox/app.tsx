@@ -36,8 +36,8 @@ import {
   TabsPanel,
   TabsTab,
   useToast,
-} from '@rtkelly-labs/design-system';
-import type { AccentToken, TableDensity } from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
+import type { AccentToken, TableDensity } from '@umbound/design-system';
 import {
   ISSUES,
   ME,

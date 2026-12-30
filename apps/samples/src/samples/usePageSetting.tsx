@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect } from 'react';
-import type { IndexShellSetting } from '@rtkelly-labs/design-system';
+import type { IndexShellSetting } from '@umbound/design-system';
 
 /** Set by `SamplesShell`. */
 export const PageSettingContext = createContext<(setting: IndexShellSetting | null) => void>(() => {});

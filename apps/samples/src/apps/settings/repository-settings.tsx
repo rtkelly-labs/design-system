@@ -19,8 +19,8 @@ import {
   TextArea,
   cn,
   useOptionalToast,
-} from '@rtkelly-labs/design-system';
-import type { ErrorSummaryError } from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
+import type { ErrorSummaryError } from '@umbound/design-system';
 import { ApiKeys } from './api-keys';
 import { DangerZone } from './danger-zone';
 import { SaveBar, SettingGroup, SettingRow } from './parts';

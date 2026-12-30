@@ -19,8 +19,8 @@ import {
   Tooltip,
   TreeDiagram,
   useOptionalTheme,
-} from '@rtkelly-labs/design-system';
-import type { NerdIconName } from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
+import type { NerdIconName } from '@umbound/design-system';
 import {
   COMMANDS,
   DIAGNOSTICS,

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import type { RefObject } from 'react';
-import { SearchIcon } from '@rtkelly-labs/design-system';
+import { SearchIcon } from '@umbound/design-system';
 import { Command } from 'cmdk';
 import { nameOf, search } from './data';
 import type { Found, Sources } from './data';

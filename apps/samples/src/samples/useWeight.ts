@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { WEIGHT_ATTRIBUTE } from '@rtkelly-labs/design-system';
+import { WEIGHT_ATTRIBUTE } from '@umbound/design-system';
 
 function subscribe(onChange: () => void) {
   const observer = new MutationObserver(onChange);

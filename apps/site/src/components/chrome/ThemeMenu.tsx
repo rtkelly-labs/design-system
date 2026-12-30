@@ -1,7 +1,7 @@
 'use client';
 
-import { LEVELS, Menu, MenuRadioGroup, MenuRadioItem, PaletteIcon, useTheme } from '@rtkelly-labs/design-system';
-import type { ThemeLevel } from '@rtkelly-labs/design-system';
+import { LEVELS, Menu, MenuRadioGroup, MenuRadioItem, PaletteIcon, useTheme } from '@umbound/design-system';
+import type { ThemeLevel } from '@umbound/design-system';
 
 /**
  * The level picker for the marketing header.

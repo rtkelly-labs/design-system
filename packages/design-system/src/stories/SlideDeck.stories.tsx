@@ -33,7 +33,7 @@ export const DefaultDeck: Story = {
 
       <Slide title="Dual-mode presentations" subtitle="Slides follow every level of the theme ladder">
         <TLDR>
-          Presentations rendered with @rtkelly/design-system read perfectly on high-brightness projectors as well as OLED terminal displays.
+          Presentations rendered with @umbound/design-system read perfectly on high-brightness projectors as well as OLED terminal displays.
         </TLDR>
       </Slide>
 

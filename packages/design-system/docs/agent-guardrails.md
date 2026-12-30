@@ -7,7 +7,7 @@ Replace the normal theme import with:
 
 ```css
 @import "tailwindcss";
-@import "@rtkelly-labs/design-system/theme.strict.css";
+@import "@umbound/design-system/theme.strict.css";
 ```
 
 Use one theme entrypoint. Import the strict theme after Tailwind, and avoid

@@ -17,7 +17,7 @@ These come before the rules below. (Added here; the rest is Vercel's, see `../RE
   `<Activity>`, `use()`, `ref` as a plain prop.
 - The apps are static exports, so the `server-` rules have nothing to act on, and no data library is installed for
   `client-swr-dedup`.
-- Import components from `@rtkelly-labs/design-system` itself, whatever `bundle-barrel-imports` says. It is built one
+- Import components from `@umbound/design-system` itself, whatever `bundle-barrel-imports` says. It is built one
   file per module, and `pnpm check:import-graph` holds what an import reaches.
 - Measure before adding `memo`, `useMemo` or `useCallback`, and say in the pull request what it saved.
 

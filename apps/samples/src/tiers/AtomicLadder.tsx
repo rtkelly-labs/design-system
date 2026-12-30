@@ -17,7 +17,7 @@ import {
   TableHeader,
   TableRow,
   useTheme,
-} from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
 import { COMPONENT_TIERS, TIERS, type TierId } from './manifest';
 
 const KEYS = [

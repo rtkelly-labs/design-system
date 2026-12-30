@@ -53,7 +53,7 @@ import {
   Tag,
   accentVar,
   type AccentToken,
-} from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
 
 /* ── data ──────────────────────────────────────────────────────────────────
    Passed in as props in a real report; inline here so the fixture is fixed. */

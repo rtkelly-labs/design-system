@@ -1,7 +1,7 @@
 'use client';
 
 import type { RefObject } from 'react';
-import { ChangeCount, ChevronRightIcon, Tabs, TabsList, TabsPanel, TabsTab, cn } from '@rtkelly-labs/design-system';
+import { ChangeCount, ChevronRightIcon, Tabs, TabsList, TabsPanel, TabsTab, cn } from '@umbound/design-system';
 import { countChange, diff, nameOf, symbolAt } from './data';
 import type { Note, NoteAction } from './data';
 import { Surface } from './surface';

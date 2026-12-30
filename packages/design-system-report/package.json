@@ -1,7 +1,7 @@
 {
-  "name": "@rtkelly-labs/design-system-report",
+  "name": "@umbound/design-system-report",
   "version": "0.1.1",
-  "description": "Render a TSX file to one self-contained HTML report, styled by @rtkelly-labs/design-system",
+  "description": "Render a TSX file to one self-contained HTML report, styled by @umbound/design-system",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -53,7 +53,7 @@
   "author": "Ryan Kelly",
   "license": "MIT",
   "peerDependencies": {
-    "@rtkelly-labs/design-system": "workspace:^",
+    "@umbound/design-system": "workspace:^",
     "@tailwindcss/typography": "^0.5.16",
     "esbuild": "^0.25.0 || ^0.26.0 || ^0.27.0 || ^0.28.0",
     "playwright": "^1.62.1",
@@ -74,7 +74,7 @@
     }
   },
   "devDependencies": {
-    "@rtkelly-labs/design-system": "workspace:*",
+    "@umbound/design-system": "workspace:*",
     "@tailwindcss/typography": "^0.5.20",
     "@types/node": "^26.2.0",
     "@types/react": "^19.2.18",

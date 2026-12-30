@@ -1,4 +1,4 @@
-# 🎨 @rtkelly-labs/design-system
+# 🎨 @umbound/design-system
 
 The foundational visual design system for **ryankelly.dev** and every personal surface that has
 to look like it. **Chalk on slate, ink on paper**: two themes, `slate` and `sketch`, each drawn on
@@ -37,7 +37,7 @@ Two decisions carry this, and they are worth reading before changing anything ab
 [`docs/theme-taxonomy.md`](./docs/theme-taxonomy.md) is the full matrix: what every Level must
 declare, which target needs which group, what is generated, and which gate covers each.
 
-Published to the public **npm registry** as `@rtkelly-labs/design-system` (via npm trusted publishing and staged publishing: CI stages a version, a maintainer approves it with 2FA — see `.github/workflows/publish-package.yml`).
+Published to the public **npm registry** as `@umbound/design-system` (via npm trusted publishing and staged publishing: CI stages a version, a maintainer approves it with 2FA — see `.github/workflows/publish-package.yml`).
 
 **📖 Browse it: [design-system.ryankelly.dev](https://design-system.ryankelly.dev)** — the
 full Storybook, with the blog's own Storybook composed into the sidebar. Unreleased work
@@ -54,7 +54,7 @@ see [AGENTS.md](./AGENTS.md#-hosted-storybook).
 their own frame, so related views can share one. For example:
 
 ```tsx
-import { FigureFrame, Timeline, UptimeStrip } from '@rtkelly-labs/design-system';
+import { FigureFrame, Timeline, UptimeStrip } from '@umbound/design-system';
 
 <FigureFrame title="Service incident">
 	<Timeline events={[{ date: '14:02', label: 'Latency rose' }, { date: '14:11', label: 'Rolled back' }]} />
@@ -107,13 +107,13 @@ pnpm evidence:render    # the screenshot cases: writes images, compares none
 ### Stable Release
 
 ```bash
-pnpm add @rtkelly-labs/design-system
+pnpm add @umbound/design-system
 ```
 
 No registry configuration needed — it's a public npm package.
 
 **ESM only, Node 22 or later.** The package is `"type": "module"` with one build. Bundlers
-(Vite, Next, webpack, esbuild) and `import` need nothing. `require('@rtkelly-labs/design-system')`
+(Vite, Next, webpack, esbuild) and `import` need nothing. `require('@umbound/design-system')`
 works on Node 22.12+, which loads ES modules from `require()`; a toolchain that needs the package
 to be CommonJS (Jest without ESM support, for one) does not. Server components can import it
 directly — see [`docs/api-surface.md`](./docs/api-surface.md) for which components render on the
@@ -127,8 +127,8 @@ PR. A staged version is not installable until a maintainer approves it with 2FA
 (`npm stage approve <stage-id>`, or the Staged Packages tab on npmjs.com). After that:
 
 ```bash
-pnpm add @rtkelly-labs/design-system@dev          # latest dev build
-pnpm view @rtkelly-labs/design-system dist-tags   # exact versions per PR
+pnpm add @umbound/design-system@dev          # latest dev build
+pnpm view @umbound/design-system dist-tags   # exact versions per PR
 ```
 
 ---
@@ -140,8 +140,8 @@ pnpm view @rtkelly-labs/design-system dist-tags   # exact versions per PR
 In your app entrypoint (`_app.tsx`, `main.tsx`, or `layout.tsx`):
 
 ```tsx
-import '@rtkelly-labs/design-system/styles.css';
-import { ThemeProvider, Button, Card, PageTitle, Badge, Divider } from '@rtkelly-labs/design-system';
+import '@umbound/design-system/styles.css';
+import { ThemeProvider, Button, Card, PageTitle, Badge, Divider } from '@umbound/design-system';
 
 export function App() {
   return (
@@ -182,14 +182,14 @@ utilities the compiled components use:
 
 ```css
 @import "tailwindcss";
-@import "@rtkelly-labs/design-system/theme.css";
+@import "@umbound/design-system/theme.css";
 ```
 
 `theme.css` is **generated** from `src/theme/levels.ts`, which is the single place
 any level name or colour is written.
 
 **Stricter surface (opt-in).** Import
-`@rtkelly-labs/design-system/theme.strict.css` instead to remove Tailwind's default colour,
+`@umbound/design-system/theme.strict.css` instead to remove Tailwind's default colour,
 font-family, radius and shadow namespaces before the system aliases are declared. `bg-slate-*`,
 `text-indigo-*`, `font-serif` and `shadow-lg` then emit no rules, while the system surface
 (`bg-surface-raised`, `shadow-hard-sm`, `bg-palette-*`, zero-radius `rounded-sm`…`rounded-4xl`)
@@ -225,7 +225,7 @@ editing the component. Every pair is contrast-audited on every level by
 | `--ds-font-*` | `display`, `body`, `mono`, `pixel` | Typography roles |
 
 ```tsx
-import { Badge, Tag, accentVar, semanticTokens } from '@rtkelly-labs/design-system';
+import { Badge, Tag, accentVar, semanticTokens } from '@umbound/design-system';
 
 <Badge accent="primary">HIERARCHY</Badge>
 <Tag text="deprecated" accent="danger" />          {/* meaning, not colour */}
@@ -250,8 +250,8 @@ import {
   DocsLayout, DocsHeader, DocsSidebar, TableOfContents,
   Breadcrumbs, DocPager, Prose, CodeBlock, CodeTabs, CodeTab, AnchorHeading,
   DocsLinkProvider, mdxComponents,
-} from '@rtkelly-labs/design-system';
-import '@rtkelly-labs/design-system/prose.css';
+} from '@umbound/design-system';
+import '@umbound/design-system/prose.css';
 ```
 
 **Every section is addressable.** Headings render through `AnchorHeading`, which gives
@@ -296,7 +296,7 @@ misconfigured `@source` would half-break a sidebar rather than fail loudly.
 ## 🛠 Repository & Publishing
 
 - **Repository**: `https://github.com/rtkelly-labs/design-system`
-- **npm**: `@rtkelly-labs/design-system` on `https://registry.npmjs.org`
+- **npm**: `@umbound/design-system` on `https://registry.npmjs.org`
 - **CI Pipelines**:
   - `ci.yml`: Typecheck, package build, Storybook build, and the Linux visual, a11y and edge suites.
   - `publish-package.yml`: npm staging (stable on main, dev prereleases via dispatch); a maintainer approves each staged version.

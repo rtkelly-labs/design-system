@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { AnchorHeading } from '@rtkelly-labs/design-system';
+import { AnchorHeading } from '@umbound/design-system';
 import { Article } from '@/components/docs/Article';
 import { Thumbnail } from '@/components/docs/Thumbnail';
 import { catalogue as article } from '@/content/articles';

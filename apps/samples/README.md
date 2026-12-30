@@ -1,6 +1,6 @@
 # Samples — `apps/samples`
 
-Whole product pages built on [`@rtkelly-labs/design-system`](../../packages/design-system),
+Whole product pages built on [`@umbound/design-system`](../../packages/design-system),
 and a harness for judging variants of them **blind, side by side**, while they run. Part of the
 design-system monorepo, but its own pnpm root: it installs the package as a packed tarball, the way
 an npm consumer gets it ([ADR 0013](../../packages/design-system/docs/adr/0013-samples-live-in-the-monorepo.md)).
@@ -17,7 +17,7 @@ pnpm ds    # in apps/samples: pack packages/design-system from this checkout, th
 pnpm dev   # http://localhost:8131
 ```
 
-From the repository root, `pnpm samples:install` and `pnpm samples` do the same. `pnpm ds npm:0.21.0`,
+From the repository root, `pnpm samples:install` and `pnpm samples` do the same. `pnpm ds npm:0.1.0`,
 `pnpm ds git:<ref>` and `pnpm ds path:<another monorepo checkout>` switch the source; `pnpm ds` alone
 (`local`) switches back. Each one is packed into the same tarball npm would serve, so what the
 samples see is what any consumer of the package gets.
@@ -72,7 +72,7 @@ page or origin. The app's server has to allow being framed by the desktop (`fram
 pnpm compendium                                            # summary + detail editions -> compendium/{summary.*,detail.*}
 pnpm compendium --edition summary                          # compact summary HTML + PDF + summary.json only
 pnpm compendium --edition detail                           # full-resolution detail HTML + PDF only
-pnpm compendium --variant git:origin/main --variant npm:0.21.0   # side-by-side comparison plate by plate
+pnpm compendium --variant git:origin/main --variant npm:0.1.0   # side-by-side comparison plate by plate
 pnpm compendium --variant a=git:origin/main --variant b=local
 pnpm compendium --samples kanban,inbox --widths phone --weights strong,quiet
 pnpm compendium --workers 4                                # four pages at once; one by default, CI uses four

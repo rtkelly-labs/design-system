@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { cn } from '@rtkelly-labs/design-system';
+import { cn } from '@umbound/design-system';
 
 /** The sun, in its own units: its centre is 0,0 and the horizon crosses it below the middle. */
 const R = 236;

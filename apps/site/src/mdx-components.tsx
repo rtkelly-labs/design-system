@@ -5,7 +5,7 @@ import {
   AnchorHeading, NoteBlock, TLDR, BeforeAfter, Slope, ChangeSummary, Line, Timeline, Event, Steps, Step,
   FigureFrame, SwatchCompare, MetricStrip, TokenTable, Decision, Option, TermGrid, Term,
   FlowDiagram, TreeDiagram, DependencyCircle,
-} from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
 import { Code } from '@/components/docs/Code';
 import type { CodeLanguage } from '@/lib/highlight';
 import { isStorybookHref } from '@/lib/links';

@@ -1,6 +1,6 @@
-# AGENTS.md — @rtkelly-labs/design-system-samples
+# AGENTS.md — @umbound/design-system-samples
 
-Whole product pages built on `@rtkelly-labs/design-system`, and a harness for judging variants of
+Whole product pages built on `@umbound/design-system`, and a harness for judging variants of
 them blind, side by side, and for printing them as the samples compendium. Next.js App Router
 (static export) in this folder; the harness is plain Node (`node` runs its TypeScript directly).
 Package manager is **pnpm**, Node **>= 22.18**.
@@ -26,7 +26,7 @@ Run these in `apps/samples`. From the repository root, `pnpm samples:install`, `
 
 ```bash
 pnpm ds                      # pack packages/design-system from this checkout, install it (config.designSystem: local)
-pnpm ds npm:0.21.0           # ... or a published version, git:<ref> (as pushed), or path:<another monorepo checkout>
+pnpm ds npm:0.1.0            # ... or a published version, git:<ref> (as pushed), or path:<another monorepo checkout>
 pnpm dev                     # http://localhost:8131
 pnpm build                   # static export to out/
 pnpm start                   # serve out/ at http://localhost:8132

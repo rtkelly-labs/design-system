@@ -1,10 +1,10 @@
 # Design System Guardrails & Agent Steering Contract
 
-> **Target Package:** `@rtkelly-labs/design-system`  
+> **Target Package:** `@umbound/design-system`  
 > **Status:** Estate Standard  
 > **Enforcement Engines:** `ls-lint` (Filesystem), `check-design-system-guardrails` (audit script, run by hand). Proposed, not installed: `@shadcn/lint` & ESLint (AST & Semantic)
 
-This document defines the automated guardrails that prevent UI erosion and style drift when autonomous coding agents (Claude Code, Cursor, Codex, Google Stitch) implement frontend features across the `@rtkelly-labs` estate (`rig`, `blog`, `hearth`, `ynab-budget-companion`, `docs`, `design-system`).
+This document defines the automated guardrails that prevent UI erosion and style drift when autonomous coding agents (Claude Code, Cursor, Codex, Google Stitch) implement frontend features across the `@umbound` estate (`rig`, `blog`, `hearth`, `ynab-budget-companion`, `docs`, `design-system`).
 
 ---
 
@@ -13,8 +13,8 @@ This document defines the automated guardrails that prevent UI erosion and style
 The design rules are in [`DESIGN.md`](../DESIGN.md) and are not repeated here.
 This page is how a repository is made to follow them. Section 5 lists what the audit script checks.
 
-A repository depends on `@rtkelly-labs/design-system` from npm. It never uses a legacy scope
-(`@rtkelly13/design-system`) or a relative link (`file:../../...`). A packed archive
+A repository depends on `@umbound/design-system` from npm. It never uses a legacy scope
+(`@rtkelly-labs/design-system`, `@rtkelly13/design-system`) or a relative link (`file:../../...`). A packed archive
 (`file:temp/design-system.tgz`) is allowed: it installs what npm would.
 
 ---
@@ -86,7 +86,7 @@ export default [
         "error",
         {
           "allow": ["layout"],
-          "message": "Do not restyle @rtkelly-labs/design-system components with custom appearance classes. Use component variants or props."
+          "message": "Do not restyle @umbound/design-system components with custom appearance classes. Use component variants or props."
         }
       ],
 
@@ -120,7 +120,7 @@ export default [
     },
     settings: {
       shadcn: {
-        ui: "@rtkelly-labs/design-system"
+        ui: "@umbound/design-system"
       }
     }
   }
@@ -182,7 +182,7 @@ node scripts/check-design-system-guardrails.mjs --target /path/to/repo
 ```
 
 ### What It Asserts:
-1. **Package Scope**: Validates `package.json` depends on `@rtkelly-labs/design-system` (and flags `@rtkelly13/*`, `link:` and `file:` directories, but not a packed `file:*.tgz`).
+1. **Package Scope**: Validates `package.json` depends on `@umbound/design-system` (and flags `@rtkelly-labs/*`, `@rtkelly13/*`, `link:` and `file:` directories, but not a packed `file:*.tgz`).
 2. **Filesystem Governance**: Validates `.ls-lint.yml` exists and declares `.css: exists:0` both at the root and under `"**"`.
 3. **CSS Confinement**: Scans the filesystem to ensure every `.css` file is named by the `.ls-lint.yml` `ignore:` list, the only allowlist.
 4. **Negative Guardrails**: Scans TSX/JSX for forbidden classes (`rounded-*`, raw hex colors, arbitrary brackets) unless accompanied by a valid `-- ESCAPE_HATCH(...)` annotation.

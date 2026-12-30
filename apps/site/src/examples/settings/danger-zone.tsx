@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertDialog, Button, Input, useOptionalToast } from '@rtkelly-labs/design-system';
+import { AlertDialog, Button, Input, useOptionalToast } from '@umbound/design-system';
 import { SectionHead } from './parts';
 
 const REPO = 'studio/media-transcoder';

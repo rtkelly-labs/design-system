@@ -19,7 +19,7 @@ import {
   cn,
   useFileDrop,
   useTheme,
-} from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
 import { post, readFromApp } from '../../samples/bridge';
 import type { FromApp, FromDesktop } from '../../samples/bridge';
 import { listenForFiles } from '../../samples/files';

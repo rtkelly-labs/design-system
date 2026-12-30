@@ -20,8 +20,8 @@ import {
   TextArea,
   WarningIcon,
   useOptionalToast,
-} from '@rtkelly-labs/design-system';
-import type { ErrorSummaryError, IndexShellPage } from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
+import type { ErrorSummaryError, IndexShellPage } from '@umbound/design-system';
 import { ApiKeys } from './api-keys';
 import { DangerZone } from './danger-zone';
 import { SaveBar, SectionHead, SettingRow } from './parts';

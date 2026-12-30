@@ -52,7 +52,7 @@ function run(command, args, cwd, allowFailure = false) {
   return { ok: result.status === 0, out };
 }
 
-const REPORT = `import { Card, ReportDocument, ReportSection, StatCard } from '@rtkelly-labs/design-system';
+const REPORT = `import { Card, ReportDocument, ReportSection, StatCard } from '@umbound/design-system';
 
 export default function Report() {
   return (
@@ -67,7 +67,7 @@ export default function Report() {
 `;
 
 /** A report the lint must refuse, to prove the rules ship and run. */
-const BAD_REPORT = `import { Card, ReportDocument } from '@rtkelly-labs/design-system';
+const BAD_REPORT = `import { Card, ReportDocument } from '@umbound/design-system';
 
 export default function Report() {
   return (
@@ -89,11 +89,11 @@ const pack = (dir) => {
 // minor, and failed this check until someone widened it.
 {
   const declared = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
-    .peerDependencies['@rtkelly-labs/design-system'];
+    .peerDependencies['@umbound/design-system'];
   check(
     `peer range ${declared} follows the design system's version`,
     declared === 'workspace:^',
-    'Declare @rtkelly-labs/design-system as "workspace:^" in packages/design-system-report/package.json.',
+    'Declare @umbound/design-system as "workspace:^" in packages/design-system-report/package.json.',
   );
 }
 

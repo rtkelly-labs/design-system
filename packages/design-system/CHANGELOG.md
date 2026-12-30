@@ -11,6 +11,12 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**The package is now `@umbound/design-system`, and its versions start again at 0.1.0.** The repository
+is moving to the Umbound organisation, and npm can't move a scoped package. `@rtkelly-labs/design-system`
+stops at 0.20.0. Swap the dependency and rewrite imports from `@rtkelly-labs/design-system` to
+`@umbound/design-system`, including the CSS, token and terminal-theme entry points. A range such as
+`^0.20.0` does not find 0.1.0, so set the version too.
+
 **`AppShell` is removed, and `IndexShell` replaces it.** It has no sidebar and no top bar: the menu is one press away and the page has the whole window. `AppSidebar`, `AppSidebarNav`, `AppTopbar`, `AppMain` and `AppNavItem` are gone. To move an application:
 
 | Was | Now |

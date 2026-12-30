@@ -2,8 +2,8 @@
 
 import { useId, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, PointerEvent, ReactNode } from 'react';
-import { Button, CloseIcon, CollapseIcon, ContextMenu, ExpandIcon, MinusIcon, cn } from '@rtkelly-labs/design-system';
-import type { Icon as IconType } from '@rtkelly-labs/design-system';
+import { Button, CloseIcon, CollapseIcon, ContextMenu, ExpandIcon, MinusIcon, cn } from '@umbound/design-system';
+import type { Icon as IconType } from '@umbound/design-system';
 import { useDrag } from './useDrag';
 import { WindowItems } from './WindowItems';
 import type { WindowItemsProps } from './WindowItems';

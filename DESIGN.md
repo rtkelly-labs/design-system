@@ -1,6 +1,6 @@
 # DESIGN.md — the manifesto, and the rules under it
 
-**@rtkelly-labs/design-system** · the foundational visual language for rtkelly labs (`@rtkelly-labs`):
+**@umbound/design-system** · the foundational visual language for Umbound (`@umbound`):
 engineering tooling (`oxbow`, `rig`, `Diffra`), documentation portals (`docs.ryankelly.dev`),
 technical publications (`ryankelly.dev`), terminal interfaces, and agent-generated presentation layers.
 
@@ -24,7 +24,7 @@ A rule found anywhere else is a mistake: move it here and leave a link.
 Paths in this file, such as `src/theme/levels.ts`, are inside [`packages/design-system/`](./packages/design-system).
 
 Machine-readable form: [`tokens/palette.<level>.tokens.json`](./packages/design-system/tokens), Design Tokens Format
-Module 2025.10, installable as `@rtkelly-labs/design-system/tokens/slate.tokens.json`.
+Module 2025.10, installable as `@umbound/design-system/tokens/slate.tokens.json`.
 
 ---
 

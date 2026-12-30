@@ -10,7 +10,7 @@ import {
   ReviewReportPage,
   SaasLandingPage,
   terrainMeshBackground,
-} from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
 import DocsHomePage from '@/apps/docs-home/page';
 import ThreeSidesPage from '@/apps/three-sides/page';
 import SpiralPage from '@/apps/spiral/page';

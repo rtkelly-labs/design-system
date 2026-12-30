@@ -3,7 +3,7 @@
 /**
  * Calendar: week, day, month and agenda views over seeded events.
  *
- * Built only from `@rtkelly-labs/design-system`: Tabs for the view switch,
+ * Built only from `@umbound/design-system`: Tabs for the view switch,
  * Popover for event detail, Modal for create, Menu for options and actions,
  * Checkbox for calendar visibility. Everything temporal (the time grid, overlap
  * columns, the now marker, all-day lanes, the month grid, the mini navigator)
@@ -33,7 +33,7 @@ import {
   Tabs,
   TabsList,
   TabsTab,
-} from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
 import { flushSync } from 'react-dom';
 import { shown } from '../../samples/useDesktop';
 import { reveal, useLinkedItem } from '../../samples/useLinkedItem';

@@ -13,7 +13,7 @@ type Story = StoryObj<typeof CodeBlock>;
 
 export const Default: Story = {
   args: {
-    children: `import { Badge } from '@rtkelly-labs/design-system';
+    children: `import { Badge } from '@umbound/design-system';
 
 <Badge accent="success">Healthy</Badge>`,
   },

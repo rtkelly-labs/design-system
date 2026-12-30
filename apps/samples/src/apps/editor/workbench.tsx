@@ -4,8 +4,8 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { Group, Panel } from 'react-resizable-panels';
-import { Button, IndexShell, LEVELS, PlayIcon, ShellPage, useTheme } from '@rtkelly-labs/design-system';
-import type { IndexShellSetting, ThemeLevel } from '@rtkelly-labs/design-system';
+import { Button, IndexShell, LEVELS, PlayIcon, ShellPage, useTheme } from '@umbound/design-system';
+import type { IndexShellSetting, ThemeLevel } from '@umbound/design-system';
 import { useEmbedded } from '@/samples/useEmbedded';
 import { usePageSetting } from '@/samples/usePageSetting';
 import { Code } from './code';

@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
-import { A11yProvider, ThemeProvider, ToastProvider, isThemeLevel } from '@rtkelly-labs/design-system';
+import { A11yProvider, ThemeProvider, ToastProvider, isThemeLevel } from '@umbound/design-system';
 
 const never = () => () => {};
 /** Only by a level there is, as the head script has it. */

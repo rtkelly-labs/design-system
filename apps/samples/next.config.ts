@@ -16,7 +16,7 @@ const config: NextConfig = {
   // The dev indicator badge would mark a live (`url`) variant in a blind trial:
   // a built variant has none, so the badge alone would say which pane is which.
   devIndicators: false,
-  experimental: { optimizePackageImports: ['@rtkelly-labs/design-system'] },
+  experimental: { optimizePackageImports: ['@umbound/design-system'] },
   // This folder is its own pnpm root inside the design-system monorepo, with its
   // own lockfile (ADR 0013). Two lockfiles up the tree would otherwise send
   // Next's root inference to the monorepo root, where nothing here is installed.

@@ -40,8 +40,8 @@ import {
   TabsPanel,
   TabsTab,
   useToast,
-} from '@rtkelly-labs/design-system';
-import type { AccentToken, StagedFile, TableDensity } from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
+import type { AccentToken, StagedFile, TableDensity } from '@umbound/design-system';
 import { shown, useTakesFiles } from '../../samples/useDesktop';
 import { reveal, useLinkedItem } from '../../samples/useLinkedItem';
 import { TASKS } from '../kanban/data';

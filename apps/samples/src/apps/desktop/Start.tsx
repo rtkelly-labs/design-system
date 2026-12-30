@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { DEFAULT_PULL_REQUEST, ShellPanel, Sparkline, cn, useIndexShell } from '@rtkelly-labs/design-system';
+import { DEFAULT_PULL_REQUEST, ShellPanel, Sparkline, cn, useIndexShell } from '@umbound/design-system';
 import { LATEST } from '../blog/posts';
 import { MIN_DAY, TODAY, hhmm } from '../calendar/model';
 import { ISSUES } from '../inbox/data';

@@ -13,7 +13,7 @@ import ts from 'typescript';
 import { DRAWN } from '../src/apps/sandbox/drawn.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ENTRY = path.join(ROOT, 'node_modules/@rtkelly-labs/design-system/dist/index.d.ts');
+const ENTRY = path.join(ROOT, 'node_modules/@umbound/design-system/dist/index.d.ts');
 const OUT = path.join(ROOT, 'src/apps/sandbox/props.ts');
 /**
  * What a component is doing at the time, or which element it is: not a way for it to look.

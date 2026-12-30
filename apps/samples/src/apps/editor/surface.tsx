@@ -2,7 +2,7 @@
 
 import { memo, useMemo } from 'react';
 import type { ReactNode, RefObject } from 'react';
-import { cn } from '@rtkelly-labs/design-system';
+import { cn } from '@umbound/design-system';
 import { diff, linesOf, tokenize } from './data';
 import type { DiffRow, Note, NoteAction, TokenKind } from './data';
 

@@ -1,6 +1,6 @@
 # Remotion evaluation — can this design system render video?
 
-An audit of `@rtkelly-labs/design-system` against a specific new consumer:
+An audit of `@umbound/design-system` against a specific new consumer:
 [Remotion](https://www.remotion.dev), which renders React to MP4 by seeking a
 headless Chromium frame by frame. The motivating case is a video explaining
 context-driven development, built around the blog's `<Terminal>` component;
@@ -474,7 +474,7 @@ tokens behind §2), and `Slide`'s hardcoded `--font-*` in §1 is already named i
 1. **Answer the licence question.** Personal-only needs nothing; Sentric
    product videos need a Company Licence before anything ships.
 2. **Prototype with no refactor at all.** A Remotion project importing
-   `@rtkelly-labs/design-system/styles.css`, `enableTailwind`, the `delayRender`
+   `@umbound/design-system/styles.css`, `enableTailwind`, the `delayRender`
    font handshake, the transition reset, and a `<Slide>` at 1.5× scale. This
    proves the token layer, the fonts, the bundler and the scale in one pass and
    touches no existing code. It is the cheapest way to find out whether §4 or

@@ -32,7 +32,7 @@ importers:
       '@next/mdx':
         specifier: ^16.5.3
         version: 16.5.3(@mdx-js/loader@3.1.1)(@mdx-js/react@3.1.1(@types/react@19.3.3)(react@19.3.1))
-      '@rtkelly-labs/design-system':
+      '@umbound/design-system':
         specifier: file:temp/design-system.tgz
         version: file:temp/design-system.tgz(@date-fns/tz@1.5.0)(@tailwindcss/typography@0.5.20(tailwindcss@4.3.5))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)
       cmdk:
@@ -930,7 +930,7 @@ packages:
   '@rolldown/pluginutils@1.1.2':
     resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
 
-  '@rtkelly-labs/design-system@file:temp/design-system.tgz':
+  '@umbound/design-system@file:temp/design-system.tgz':
     resolution: {integrity: sha512-NfiEuSqN/GJUCnR7vNpcKEj6Hmej/jPzErRNmstvOYX43lNJiNCmCHJ5hkqPMsInL9XSXvHfd7w0XGT6Q4ov/A==, tarball: file:temp/design-system.tgz}
     version: 0.20.0
     engines: {node: '>=22'}
@@ -3722,7 +3722,7 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.2': {}
 
-  '@rtkelly-labs/design-system@file:temp/design-system.tgz(@date-fns/tz@1.5.0)(@tailwindcss/typography@0.5.20(tailwindcss@4.3.5))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)':
+  '@umbound/design-system@file:temp/design-system.tgz(@date-fns/tz@1.5.0)(@tailwindcss/typography@0.5.20(tailwindcss@4.3.5))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)':
     dependencies:
       '@base-ui/react': 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fontsource-variable/inter': 5.3.0

@@ -1,4 +1,4 @@
-import { LEVELS, getA11yInitScript, getThemeInitScript } from '@rtkelly-labs/design-system';
+import { LEVELS, getA11yInitScript, getThemeInitScript } from '@umbound/design-system';
 
 /**
  * The head script, run before first paint.

@@ -10,7 +10,7 @@
  *   pnpm compendium --edition review --variant before=@abc123 --variant after=@HEAD
  *                                                                # `@<ref>`: that commit's own samples and package
  *   pnpm compendium --render-only --out compendium               # rebuild review.html from a captured review, no capture
- *   pnpm compendium --variant git:origin/main --variant npm:0.21.0
+ *   pnpm compendium --variant git:origin/main --variant npm:0.1.0
  *   pnpm compendium --variant a=git:origin/main --variant b=local
  *   pnpm compendium --samples kanban,inbox --levels sketch,slate --widths desktop,phone --weights strong,quiet
  *   pnpm compendium --out compendium --no-build

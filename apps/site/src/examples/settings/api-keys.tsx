@@ -21,8 +21,8 @@ import {
   TabsPanel,
   TabsTab,
   useOptionalToast,
-} from '@rtkelly-labs/design-system';
-import type { ErrorSummaryError } from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
+import type { ErrorSummaryError } from '@umbound/design-system';
 import { CopyButton, SectionHead } from './parts';
 
 interface Key {

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { withoutPackage } from '../scripts/lockfile.ts';
 
-const NAME = '@rtkelly-labs/design-system';
+const NAME = '@umbound/design-system';
 const lockfile = readFileSync(new URL('../pnpm-lock.yaml', import.meta.url), 'utf8');
 
 test('an install drops only the design-system entries from the lockfile', () => {

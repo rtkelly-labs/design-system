@@ -18,7 +18,7 @@ import {
   contrastRatio,
   useCopyToClipboard,
   useTheme,
-} from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
 import { GROUNDS, START, asRatio, asSeen, closeness, matches, reads } from './match';
 
 /** Which token a colour is, and where it can be read. For a colour from a screenshot, an old stylesheet or anywhere on the screen. */

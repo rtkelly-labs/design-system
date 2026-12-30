@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { cn } from '@rtkelly-labs/design-system';
+import { cn } from '@umbound/design-system';
 import { notFound } from 'next/navigation';
 import { SAMPLES } from '@/samples/registry';
 import { SamplePage } from '@/samples';

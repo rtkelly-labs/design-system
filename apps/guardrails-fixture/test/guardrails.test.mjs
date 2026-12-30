@@ -59,7 +59,7 @@ console.log('\n[Scenario 1] Compliant Test Application Baseline');
   const result = runAudit(fixtureDir);
   assert(result.passed === true, 'Baseline app passes all guardrail checks');
   assert(result.violations.length === 0, 'Zero violations in compliant app');
-  assert(result.checks.packageScope.status === 'PASS', 'Package scope is valid (@rtkelly-labs/design-system)');
+  assert(result.checks.packageScope.status === 'PASS', 'Package scope is valid (@umbound/design-system)');
   assert(result.checks.filesystemLsLint.status === 'PASS', '.ls-lint.yml enforces .css: exists:0');
   assert(result.checks.cssConfinement.status === 'PASS', 'Stylesheets confined to entrypoints or escape hatches');
   assert(result.checks.codeGuardrails.status === 'PASS', 'Zero negative guardrail violations');
@@ -246,12 +246,12 @@ console.log('\n[Scenario 11] Catch Missing Package Scope Dependency');
   const pkgPath = path.join(fixtureDir, 'package.json');
   const originalPkg = fs.readFileSync(pkgPath, 'utf8');
   const parsed = JSON.parse(originalPkg);
-  delete parsed.dependencies['@rtkelly-labs/design-system'];
+  delete parsed.dependencies['@umbound/design-system'];
   fs.writeFileSync(pkgPath, JSON.stringify(parsed, null, 2));
 
   try {
     const result = runAudit(fixtureDir);
-    assert(result.passed === false, 'Audit fails when @rtkelly-labs/design-system is missing');
+    assert(result.passed === false, 'Audit fails when @umbound/design-system is missing');
     const scopeViolation = result.violations.find((v) => v.type === 'PACKAGE_SCOPE');
     assert(!!scopeViolation, 'PACKAGE_SCOPE violation reported for missing dependency');
   } finally {
@@ -351,11 +351,16 @@ console.log('\n[Scenario 17] Dependency Declarations');
 {
   const pkg = JSON.parse(fixtureFile('package.json'));
   const withDs = (spec) => ({
-    'package.json': JSON.stringify({ ...pkg, dependencies: { '@rtkelly-labs/design-system': spec } }),
+    'package.json': JSON.stringify({ ...pkg, dependencies: { '@umbound/design-system': spec } }),
   });
   assert(auditWith(withDs('file:temp/design-system.tgz')).passed, 'Accepts a packed archive');
   assert(!auditWith(withDs('file:../design-system')).passed, 'Rejects a file: directory');
   assert(!auditWith(withDs('link:../design-system.tgz')).passed, 'Rejects a link:');
+  for (const legacy of ['@rtkelly-labs/design-system', '@rtkelly13/design-system']) {
+    const both = { ...pkg, dependencies: { ...pkg.dependencies, [legacy]: '^0.20.0' } };
+    const messages = auditWith({ 'package.json': JSON.stringify(both) }).violations.map((v) => v.message);
+    assert(messages.some((m) => m.includes(`"${legacy}"`) && m.includes('@umbound/design-system')), `Names the new package for ${legacy}`);
+  }
 
   const { devDependencies, ...rest } = pkg;
   const asPeer = { 'package.json': JSON.stringify({ ...rest, peerDependencies: devDependencies }) };

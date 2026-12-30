@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Badge, BellIcon, Button, CloseIcon, Drawer, EmptyState, LEVELS, SegmentedControl, cn, useTheme } from '@rtkelly-labs/design-system';
-import type { ThemeLevel } from '@rtkelly-labs/design-system';
+import { Badge, BellIcon, Button, CloseIcon, Drawer, EmptyState, LEVELS, SegmentedControl, cn, useTheme } from '@umbound/design-system';
+import type { ThemeLevel } from '@umbound/design-system';
 import { useWeight } from '../../samples/useWeight';
 import { APPS, CLOCK } from './data';
 import { WALLPAPERS } from './Wallpaper';

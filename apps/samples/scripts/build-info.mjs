@@ -35,7 +35,7 @@ const info = {
   // The lockfile is left out: its design-system entry changes with every source switch (`pnpm ds`), which is not an edit to the samples.
   dirty: git('status', '--porcelain', '--untracked-files=no', '--', '.', ':!pnpm-lock.yaml') !== '',
   designSystem: {
-    version: json('node_modules/@rtkelly-labs/design-system/package.json').version,
+    version: json('node_modules/@umbound/design-system/package.json').version,
     source: installed.source,
     sha: installed.sha,
     dirty: installed.dirty,

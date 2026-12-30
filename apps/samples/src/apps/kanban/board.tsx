@@ -40,7 +40,7 @@ import {
   TextArea,
   Toolbar,
   useToast,
-} from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
 import { refused, shown } from '../../samples/useDesktop';
 import { useLinkedItem } from '../../samples/useLinkedItem';
 import {

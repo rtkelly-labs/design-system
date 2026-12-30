@@ -24,7 +24,7 @@ import {
   Tag,
   TextArea,
   useToast,
-} from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
 import {
   ASSIGNEES,
   COLUMNS,

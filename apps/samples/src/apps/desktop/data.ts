@@ -1,5 +1,5 @@
-import { CalendarIcon, CodeIcon, DashboardIcon, EditIcon, FileIcon, GitBranchIcon, InboxIcon, LineChartIcon, PipetteIcon, SettingsIcon } from '@rtkelly-labs/design-system';
-import type { Icon as IconType } from '@rtkelly-labs/design-system';
+import { CalendarIcon, CodeIcon, DashboardIcon, EditIcon, FileIcon, GitBranchIcon, InboxIcon, LineChartIcon, PipetteIcon, SettingsIcon } from '@umbound/design-system';
+import type { Icon as IconType } from '@umbound/design-system';
 import { MIN_DAY, NOW_MIN, SEED_EVENTS, TODAY, hhmm } from '../calendar/model';
 import type { Notification } from './notifications';
 

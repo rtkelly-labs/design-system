@@ -14,7 +14,7 @@ importers:
 
   apps/guardrails-fixture:
     dependencies:
-      '@rtkelly-labs/design-system':
+      '@umbound/design-system':
         specifier: workspace:*
         version: link:../../packages/design-system
     devDependencies:
@@ -33,7 +33,7 @@ importers:
       '@next/mdx':
         specifier: ^16.4.2
         version: 16.4.2(@mdx-js/loader@3.1.1)(@mdx-js/react@3.1.1(@types/react@19.2.18)(react@19.2.8))
-      '@rtkelly-labs/design-system':
+      '@umbound/design-system':
         specifier: workspace:*
         version: link:../../packages/design-system
       next:
@@ -257,9 +257,6 @@ importers:
 
   packages/design-system-report:
     devDependencies:
-      '@rtkelly-labs/design-system':
-        specifier: workspace:*
-        version: link:../design-system
       '@tailwindcss/typography':
         specifier: ^0.5.20
         version: 0.5.20(tailwindcss@4.3.3)
@@ -275,6 +272,9 @@ importers:
       '@typescript/native':
         specifier: npm:typescript@^7.1.2
         version: typescript@7.1.2
+      '@umbound/design-system':
+        specifier: workspace:*
+        version: link:../design-system
       esbuild:
         specifier: ^0.27.7
         version: 0.27.7
