@@ -168,9 +168,12 @@ export default function RepositorySettings() {
               <form noValidate onSubmit={save} className="flex flex-col gap-8">
                 <ErrorSummary key={`${attempt}-${section}`} errors={sectionErrors} />
                 {otherErrorCount > 0 ? (
-                  <Button type="button" variant="tertiary" onClick={() => setSection(otherSection)}>
-                    {otherErrorCount} {otherErrorCount === 1 ? 'error' : 'errors'} in {otherSection === 'features' ? 'Features & merging' : 'General'} — review
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <Button type="button" variant="tertiary" onClick={() => setSection(otherSection)}>
+                      Review {otherErrorCount} {otherErrorCount === 1 ? 'error' : 'errors'}
+                    </Button>
+                    <span className="text-sm text-content-secondary">In {otherSection === 'features' ? 'Features & merging' : 'General'}</span>
+                  </div>
                 ) : null}
                 {section === 'general' ? (
                   <>

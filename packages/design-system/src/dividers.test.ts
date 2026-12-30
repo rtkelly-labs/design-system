@@ -8,7 +8,6 @@ type Reason =
   | 'table rule'
   | 'heading rule'
   | 'frame of the page'
-  | 'full outline, one side thicker'
   | 'joins two marks';
 
 /**
@@ -35,7 +34,6 @@ const ONE_SIDED: Readonly<Record<string, Reason>> = {
   'docs/figures/FileChangeTree.tsx': 'segment of a control',
   'docs/figures/Steps.tsx': 'joins two marks',
   'docs/figures/Timeline.tsx': 'joins two marks',
-  'review/DiffView.tsx': 'full outline, one side thicker',
   'review/KeyedDiff.tsx': 'table rule',
   'review/PullRequestPage.tsx': 'heading rule',
   'review/ReviewReportPage.tsx': 'table rule',

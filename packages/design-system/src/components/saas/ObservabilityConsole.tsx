@@ -50,6 +50,8 @@ const onAddress = (onChange: () => void) => {
 
 const DEPLOY_ANNOTATION = { time: OBSERVABILITY_INCIDENT.events.find((event) => event.kind === 'deploy')!.time, label: 'rollback payments v2.13.2', intent: 'info' as const };
 const SECTION = 'flex min-w-0 flex-col gap-3 border border-edge-default bg-surface-raised p-4';
+/** For a part that draws its own frame, so that a panel is never inside a panel. */
+const OPEN_SECTION = 'flex min-w-0 flex-col gap-3';
 const HEADING = 'type-group text-content-secondary';
 
 /** The trace a log line points at, or the slowest failing one. */
@@ -100,14 +102,14 @@ function Overview({ onOpenTrace, onOpenAlerts }: { onOpenTrace: (id: string) => 
         </section>
       </div>
       <div className="flex flex-col gap-4">
-        <section aria-label="Alerts summary" className={SECTION}>
+        <section aria-label="Alerts summary" className={OPEN_SECTION}>
           <div className="flex items-baseline justify-between gap-2">
             <h2 className={HEADING}>Alerts</h2>
             <button type="button" onClick={onOpenAlerts} className="cursor-pointer font-sans text-xs text-accent-primary underline underline-offset-2">All alerts →</button>
           </div>
           <AlertList alerts={OBSERVABILITY_ALERTS} now={OBSERVABILITY_NOW} heading="Active and recent" />
         </section>
-        <section aria-label="Warnings and errors" className={SECTION}>
+        <section aria-label="Warnings and errors" className={OPEN_SECTION}>
           <h2 className={HEADING}>Warnings and errors</h2>
           <LogViewer entries={errorLogs} height={300} onTraceSelect={onOpenTrace} label="Warning and error log lines" />
         </section>
@@ -124,7 +126,7 @@ function Logs({ onOpenTrace }: { onOpenTrace: (id: string) => void }) {
   );
   const query = filters.find((filter) => filter.key === '*')?.value;
   return (
-    <section aria-label="Logs" className={SECTION}>
+    <section aria-label="Logs" className={OPEN_SECTION}>
       <FilterBar
         label="Filter logs"
         filters={filters}
@@ -225,15 +227,15 @@ export const ObservabilityConsole = forwardRef<HTMLDivElement, ObservabilityCons
             {view === 'logs' ? <Logs onOpenTrace={openTrace} /> : null}
             {view === 'traces' ? <Traces traceId={traceId} onOpenTrace={openTrace} /> : null}
             {view === 'services' ? (
-              <section aria-label="Service map" className={SECTION}>
+              <section aria-label="Service map" className={OPEN_SECTION}>
                 <h2 className={HEADING}>Dependencies · {OBSERVABILITY_TRACES.length} sampled checkout traces</h2>
                 <ServiceMap title="Checkout service map" spans={OBSERVABILITY_SPANS} defaultSelectedId="payments" />
               </section>
             ) : null}
             {view === 'alerts' ? (
               <div className="grid gap-4 xl:grid-cols-2">
-                <section aria-label="Alerts" className={SECTION}><AlertList alerts={OBSERVABILITY_ALERTS} now={OBSERVABILITY_NOW} defaultSelectedId="a1" /></section>
-                <section aria-label="Incident" className={SECTION}>
+                <section aria-label="Alerts" className={OPEN_SECTION}><AlertList alerts={OBSERVABILITY_ALERTS} now={OBSERVABILITY_NOW} defaultSelectedId="a1" /></section>
+                <section aria-label="Incident" className={OPEN_SECTION}>
                   <IncidentTimeline title={OBSERVABILITY_INCIDENT.title} severity={OBSERVABILITY_INCIDENT.severity} events={OBSERVABILITY_INCIDENT.events} now={OBSERVABILITY_NOW} />
                 </section>
               </div>

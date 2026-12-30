@@ -643,8 +643,6 @@ and headings are still in Barlow.
 
 ### Composition
 
-These are for new screens and for what you change. Some older ones do not follow them yet.
-
 - **Density is high.** These pages are scanned and worked in. There is less space inside a group than
   between groups, everywhere on the screen. Space does not decorate. A `Stack` in a `Stack` is told its
   smaller gap: by default the two are equal, and the group is lost.
