@@ -65,8 +65,9 @@ export function CodeLines({ label, excerpts, marks = [], wrap = false, picksOnly
                 const on = marks.filter((mark) => line.number >= mark.line && line.number <= Math.max(mark.line, mark.to ?? mark.line));
                 const tone = on.some((mark) => mark.tone === 'finding') ? 'finding' : on.some((mark) => mark.tone !== 'plain') && !picksOnly ? 'selected' : null;
                 // Where two cover the same text the first one is drawn, so a finding goes before a selection and a plain mark last.
-                const picked = on.filter((mark) => mark.columns && line.number === mark.line)
-                  .sort((a, b) => ORDER[a.tone ?? 'selected'] - ORDER[b.tone ?? 'selected']);
+                // One about whole lines is only here to render them, behind any that is about a part.
+                const picked = on.filter((mark) => (mark.columns ? line.number === mark.line : mark.render))
+                  .sort((a, b) => Number(!a.columns) - Number(!b.columns) || ORDER[a.tone ?? 'selected'] - ORDER[b.tone ?? 'selected']);
                 const notes = on.filter((mark) => mark.note != null && line.number === Math.max(mark.line, mark.to ?? mark.line));
                 const ground = tone && 'bg-surface-sunken';
                 return (
@@ -78,10 +79,10 @@ export function CodeLines({ label, excerpts, marks = [], wrap = false, picksOnly
                         {line.number}
                       </td>
                       <td className={cn('px-2.5 align-top text-content-primary', wrap ? 'whitespace-pre-wrap wrap-anywhere' : 'whitespace-pre', ground)}>
-                        {line.text === '' ? ' ' : codePieces(line, picked.map((mark) => mark.columns!)).map((piece, at) => {
+                        {line.text === '' ? ' ' : codePieces(line, picked.map((mark) => mark.columns ?? [0, line.text.length])).map((piece, at) => {
                           const pick = piece.pick === undefined ? undefined : picked[piece.pick]!;
                           const text = pick?.render ? pick.render(piece.text) : piece.text;
-                          if (pick && pick.tone !== 'plain') return <mark key={at} className={cn('bg-transparent', PICK[pick.tone ?? 'selected'])}>{text}</mark>;
+                          if (pick?.columns && pick.tone !== 'plain') return <mark key={at} className={cn('bg-transparent', PICK[pick.tone ?? 'selected'])}>{text}</mark>;
                           return piece.role ? <span key={at} className={ROLE[piece.role]}>{text}</span> : <Fragment key={at}>{text}</Fragment>;
                         })}
                       </td>

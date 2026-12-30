@@ -38,4 +38,10 @@ describe('SymbolPopover', () => {
     expect(screen.getByRole('row').textContent).toBe('line 1return total(rows);');
     expect(container.querySelector('mark')).toBeNull();
   });
+
+  it('stands for a whole line when the mark names no part of it', () => {
+    const { container } = render(<CodeView code={'total(rows);\nend();'} marks={[{ line: 1, to: 2, tone: 'plain', render: (text) => <SymbolPopover symbol={total}>{text}</SymbolPopover> }]} />);
+    expect(screen.getAllByRole('button').map((name) => name.textContent)).toEqual(['total(rows);', 'end();']);
+    expect(container.querySelector('mark')).toBeNull();
+  });
 });

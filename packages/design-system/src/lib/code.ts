@@ -93,7 +93,7 @@ interface CodeMarkPlace {
   to?: number;
   /** The part of that one line it is about. Without it, the whole line. */
   columns?: CodeColumns;
-  /** Draws that part of the line, such as a `SymbolPopover` of it. Called once for each piece where highlighting cuts it. */
+  /** Draws that part of the line, or without `columns` each line it covers, such as a `SymbolPopover` of it. Called once for each piece where highlighting cuts it. */
   render?: (text: string) => ReactNode;
 }
 
