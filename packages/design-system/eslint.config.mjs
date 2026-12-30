@@ -162,7 +162,7 @@ export default tseslint.config(
   },
 
   {
-    // Parts go together the way they were measured to hold (docs/composition.md). At zero, so an
+    // Parts go together the way they were measured to hold (docs/testing.md). At zero, so an
     // error. The apps' configs use it too.
     name: 'design-system/composition',
     files: ['src/components/**/*.tsx', 'src/stories/**/*.tsx'],

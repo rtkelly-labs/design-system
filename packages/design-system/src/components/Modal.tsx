@@ -152,7 +152,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
               {children}
             </div>
 
-            {/* A ButtonGroup, so D3's hue rule applies to a caller's footer too. */}
+            {/* A ButtonGroup, so its danger rule applies to a caller's footer too. */}
             <ButtonGroup data-slot="modal-footer" controlSize="sm" className={slots.footer()}>
               {footer || (
                 <Button onClick={() => onOpenChange(false)}>

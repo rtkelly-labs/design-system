@@ -27,7 +27,7 @@ import { TYPE_ROLES } from '../theme/type';
  * Knowing which utilities conflict is `tailwind-merge`: a table of all of
  * Tailwind, which has to follow each release. Choosing the classes is the
  * builder below, which is small and rarely changes. The libraries that do both
- * cost more, on the path of every component (docs/dependencies.md).
+ * cost more, on the path of every component (`scripts/dependency-manifest.mjs`).
  *
  * The merger is not part of this package's vocabulary or its public types:
  * nothing else names it, so replacing it is an edit to this file.

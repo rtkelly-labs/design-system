@@ -7,7 +7,7 @@ import { ChevronDownIcon } from '../icons';
 import { recipe } from '../lib/recipe';
 
 // Ruled, not boxed: a rule above each item and one under the last. A stack of
-// frames would be as many boxes as there are questions (ADR 0010).
+// frames would be as many boxes as there are questions (DESIGN.md §6).
 const accordion = recipe({
   slots: {
     root: 'flex w-full flex-col border-b border-edge-subtle strong:border-b-2 strong:border-edge-strong text-content-primary',

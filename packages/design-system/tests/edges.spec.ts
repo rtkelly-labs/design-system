@@ -17,11 +17,11 @@ import { waitForStoryRendered } from './story-ready';
  *   - **depth** — boxes inside boxes. Each level is a frame the eye has to resolve.
  *
  * A story may not rise above its recorded numbers. A story with no record is held to the
- * absolute limits below, which come from the benchmark in `docs/edge-hierarchy.md`: GOV.UK
+ * absolute limits below, which come from a benchmark (`pnpm edges:benchmark`): GOV.UK
  * Frontend, Primer and Carbon, measured with this same function.
  *
  *   pnpm edges:census                  clear temp/edges/, then write each story's census there, gating nothing
- *   node scripts/edges-baseline.mjs    fold that census into edges.baseline.json
+ *   pnpm edges:baseline                fold that census into edges.baseline.json
  */
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
