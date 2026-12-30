@@ -12,7 +12,7 @@ const traceViewer = recipe({
   slots: {
     root: 'flex min-w-0 flex-col gap-4 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base p-4 type-data text-content-primary',
     header: 'flex flex-wrap items-baseline justify-between gap-3 border-b border-edge-subtle pb-3',
-    title: 'type-heading',
+    title: 'type-heading-3',
     stats: 'flex flex-wrap gap-x-5 gap-y-1',
     stat: 'flex items-baseline gap-1.5',
     statLabel: 'type-note text-content-muted',
@@ -34,7 +34,7 @@ const traceViewer = recipe({
   variants: {
     // An agent run's figures are what a reader came for, so they are as
     // large as the title. Several sit in a row, so not at the size of one `type-stat`.
-    agentic: { true: { statValue: 'type-heading tabular-nums leading-none' } },
+    agentic: { true: { statValue: 'type-heading-3 tabular-nums leading-none' } },
   },
 });
 
