@@ -1,8 +1,10 @@
 import tseslint from 'typescript-eslint';
 import tailwindcss from 'eslint-plugin-tailwindcss';
+import storybook from 'eslint-plugin-storybook';
 import reactHooks from 'eslint-plugin-react-hooks';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import noEffect from 'eslint-plugin-react-you-might-not-need-an-effect';
+import oracles from '@tanstack/eslint-plugin-oracles';
 
 import { authoredClasses } from './scripts/authored-classes.mjs';
 import { stableSubscribe } from './scripts/eslint-subscribe-rule.mjs';
@@ -54,6 +56,9 @@ import { noColourLiterals } from './scripts/eslint-token-rule.mjs';
 const designSystem = { rules: { 'no-colour-literals': noColourLiterals, 'stable-subscribe': stableSubscribe } };
 
 export default tseslint.config(
+  // First, so that the rules below win: it switches `rules-of-hooks` off in
+  // stories, and this repo budgets those instead.
+  storybook.configs['flat/recommended'],
   {
     // Build output, reports and coverage are not source.
     ignores: [
@@ -212,4 +217,7 @@ export default tseslint.config(
       'jsx-a11y/no-noninteractive-tabindex': ['warn', { roles: ['region', 'tabpanel'] }],
     },
   },
+  // Oracle files (`*.oracle.test.ts`): no skipped law, no plain test in one, no way to switch a rule off.
+  // The plugin's `production` config is left out: it checks state probes, and `src` has none.
+  oracles.configs.recommended,
 );

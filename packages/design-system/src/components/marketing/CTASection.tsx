@@ -25,12 +25,12 @@ export interface CTASectionProps
 const ctaSection = recipe({
   slots: {
     root: 'my-12 border-4 border-edge-default strong:border-edge-strong bg-surface-raised px-6 py-12 md:px-12',
-    heading: 'font-display text-[2rem] font-black leading-tight text-content-primary',
-    body: 'mt-4 max-w-2xl font-sans text-sm leading-relaxed text-content-secondary',
+    heading: 'type-heading text-content-primary',
+    body: 'mt-4 max-w-2xl text-balance type-body text-content-secondary',
     actions: 'mt-8 flex flex-wrap gap-4',
   },
   variants: {
-    // The offset shadow is the strong drawing, behind `strong:` (ADR 0010): a band that is
+    // The offset shadow is the strong drawing, behind `strong:` (DESIGN.md §6): a band that is
     // the page's one ask writes `data-weight="strong"` and lifts.
     accent: {
       primary: { root: 'strong:shadow-hard-accent-primary' },
@@ -58,7 +58,7 @@ const ctaSection = recipe({
  * ```tsx
  * <CTASection
  *   title="Ready when you are"
- *   actions={<Button href="/start" variant="primary" bracketed>Start</Button>}
+ *   actions={<Button href="/start" variant="primary">Start</Button>}
  * >
  *   No card required.
  * </CTASection>

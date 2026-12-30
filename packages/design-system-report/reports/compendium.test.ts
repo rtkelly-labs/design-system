@@ -123,12 +123,14 @@ describe('compendium coverage', () => {
     const missing: string[] = [];
     for (const plate of PLATES) {
       const all = exercised(plate);
+      // A component excused from showing its slot has only this to say its plate uses it.
+      if (plate.component in CLIENT_ONLY_PARTS && !all.has((ds as Record<string, unknown>)[plate.component])) missing.push(plate.component);
       const parts = analysis.exports.filter((e) => e.class === 'part' && e.parent === plate.component);
       for (const part of parts) {
         if (!all.has((ds as Record<string, unknown>)[part.name])) missing.push(`${plate.component} -> ${part.name} (${part.basis})`);
       }
     }
-    expect(missing, 'part not exercised in its parent plate; add it to a story or a custom state').toEqual([]);
+    expect(missing, 'part, or component excused from showing its slot, not exercised in its plate; add it to a story or a custom state').toEqual([]);
   });
 
   it('every plate renders something', () => {
@@ -148,6 +150,20 @@ describe('compendium coverage', () => {
         expect(looks.get(html), `${c.name}: "${cell.id}" looks the same as another cell`).toBeUndefined();
         looks.set(html, cell.id);
       }
+    }
+  });
+
+  it('a comparison is a table to a screen reader: every cell has a named row and a named column', () => {
+    const tables = PLATES.flatMap((p) => p.states)
+      .map((s) => renderToStaticMarkup(s.render() as never))
+      .filter((html) => html.includes('role="table"'));
+    expect(tables).toHaveLength(COMPARISONS.length);
+    for (const html of tables) {
+      const count = (role: string) => html.split(`role="${role}"`).length - 1;
+      expect(count('row')).toBe(count('rowheader') + 1);
+      // The corner above the row names is the one cell without either.
+      expect(count('cell')).toBe(count('rowheader') * count('columnheader') + 1);
+      expect(html).not.toMatch(/role="(?:row|column)header"[^>]*><\//);
     }
   });
 
@@ -173,8 +189,8 @@ describe('compendium coverage', () => {
       else if (!(name in CLIENT_ONLY_PARTS)) missing.push(`${plate.component}${name === plate.component ? '' : ` -> ${name}`}: no data-slot="${slotLabel(name)}" in the plate`);
     }
     expect(missing, 'The design system carries the slot (see scripts/slot-contract.mjs); a plate must show the component or part it claims').toEqual([]);
-    const parts = new Set(analysis.byClass.part);
-    expect(Object.keys(CLIENT_ONLY_PARTS).filter((n) => shown.has(n) || !parts.has(n)), 'CLIENT_ONLY_PARTS entry now shown, or no longer a part: delete it').toEqual([]);
+    const used = new Set([...analysis.byClass.part, ...plated]);
+    expect(Object.keys(CLIENT_ONLY_PARTS).filter((n) => shown.has(n) || !used.has(n)), 'CLIENT_ONLY_PARTS entry now shown, or no longer a part or a plated component: delete it').toEqual([]);
   });
 });
 

@@ -21,7 +21,10 @@ const WIDTH = 'mx-auto w-full max-w-6xl px-4 md:px-6';
  * and both do at this size. Big Shoulders has the same flat-topped 3 with square corners, and is
  * narrow, so a phone can draw it larger.
  */
-const STATEMENT = "font-['Big_Shoulders_Display'] font-black tabular-nums";
+const STATEMENT = "[font-family:'Big_Shoulders_Display',var(--font-display)] font-black tabular-nums";
+
+/** Thousands with a comma. Not `toLocaleString`, so the server and the browser cannot differ. */
+const grouped = (value: number) => String(value).replace(/\B(?=(\d{3})+$)/g, ',');
 
 const NAV = (
   <>
@@ -88,7 +91,7 @@ function Section({ id, title, lede, children }: { id: string; title: string; led
   );
 }
 
-/** Each file's share of the growth, on one scale. */
+/** Each file's share of the growth, on one scale: filled on `slate`, hatched in pen on `sketch`. A file that did not grow has no bar. */
 function Growth() {
   return (
     <ul className="m-0 grid list-none gap-6 p-0">
@@ -99,7 +102,7 @@ function Growth() {
             <DeltaValue before={file.before} after={file.after} unit="kB" direction="lower-is-better" />
           </div>
           <div aria-hidden="true" className="mt-2 h-4 border border-edge-default">
-            <div className="h-full bg-intent-danger" style={{ width: `${(grown(file) / GROWTH) * 100}%` }} />
+            {grown(file) > 0 && <div className="h-full border-r border-intent-danger text-intent-danger slate:bg-current sketch:bg-[repeating-linear-gradient(135deg,currentColor_0_2px,transparent_2px_6px)]" style={{ width: `${(grown(file) / GROWTH) * 100}%` }} />}
           </div>
         </li>
       ))}
@@ -154,7 +157,7 @@ export default function VerdictLandingPage() {
           title={`One new file is ${largest.after} kB of it`}
           lede={(
             <p className="m-0">
-              The download went from {BEFORE.toLocaleString('en')} to {AFTER.toLocaleString('en')} kB. Diffra keeps the size of
+              The download went from {grouped(BEFORE)} to {grouped(AFTER)} kB. Diffra keeps the size of
               every file, so the question after “how much?” is already answered.
             </p>
           )}

@@ -8,13 +8,15 @@
  * byte-compared.
  *
  * Plates are generated from the stories (see compendium.registry.tsx), each shown on the `sketch`
- * and `midnight` rungs inside scoped ThemeProviders. Several small plates share a sheet, packed by
+ * and `slate` rungs inside scoped ThemeProviders. Several small plates share a sheet, packed by
  * their declared heights (compendium.layout.ts); a big one keeps a sheet. Sheets are
  * `min-h-[297mm]`, so `ds-report --pdf --strict` fails a sheet that outgrows the paper. Every value is fixed; colours
  * are roles only.
  *
- * The sheet after the contents is the typefaces (compendium.faces.tsx), large and side by
- * side, which is the one thing no component's plate shows.
+ * It opens with the tour: the same chapters as Storybook's `Guides/Tour`, the whole system seen once
+ * before the reference. Then the contents. How the system should look, and why, is `DESIGN.md`; the plates
+ * only show it. Then the typefaces (compendium.faces.tsx), large and side by side, which is the one
+ * thing no component's plate shows.
  *
  * Coverage (every public component has a plate, an exemption or a backlog entry; every part is
  * exercised in its parent's plate) is compendium.test.ts's job, not this file's.
@@ -22,19 +24,23 @@
 
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ThemeProvider, type ThemeLevel } from '@rtkelly-labs/design-system';
+import { LEVELS, ThemeProvider, type ThemeLevel } from '@rtkelly-labs/design-system';
 import { RUNGS, blockKey, blocksOf, orderedPlates, type Block, type PlateSpec } from './compendium.registry';
 import { FRONT_SHEETS, FULL, paginate } from './compendium.layout';
 import { FaceSpecimen } from './compendium.faces';
+import { TOUR_SHEETS } from './compendium.tour';
+import { CHAPTERS, TourChapter, type ChapterId } from '../../design-system/src/stories/tour';
+import { PACKAGE } from '../../design-system/src/stories/packageInfo';
 
-/** Display only: `data-state` keeps the story export name verbatim. */
-const words = (id: string) => id.replace(/([a-z])([A-Z])/g, '$1 $2');
-const REV = 'REV 2026.10';
+/** Display only: `data-state` keeps the story export name, or the id, verbatim. */
+const words = (id: string) => id.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/-/g, ' ');
+/** What this copy describes. No date: a report is a function of the code, and the version is the part of it a reader can look up. */
+const REV = `Version ${PACKAGE.version}`;
 /** Plates print at this fraction of their natural size: a component sheet is a reference, not a proof of the real size, and the scale is what keeps ~100 components near 30 sheets. Cells are wider in CSS pixels at a lower zoom, so fewer components wrap or clip. */
 const PLATE_ZOOM = 0.65;
 
 function Kicker({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <span className={`type-stamp text-content-muted ${className}`}>{children}</span>;
+  return <span className={`type-label text-content-muted ${className}`}>{children}</span>;
 }
 
 /**
@@ -54,6 +60,14 @@ const STATIC_CSS =
   '[data-component] [class*="line-clamp-"]{display:block!important;overflow:visible!important;-webkit-line-clamp:unset!important}' +
   // The blog-grid card is `md:w-1/2` of its container, and `md` is always true at paper width: in a cell it fills the cell instead of squeezing to 40% of it.
   '[data-component="Card"] [data-slot="card"]{width:100%!important}' +
+  // The space a block keeps from the prose around it (`my-8`, the pager's `margin-top`). In a cell there is no prose, so at the edge it is an empty band. Between blocks it stays. Two deep, for a story's own wrapper.
+  '[data-component]>[data-theme]>:first-child,[data-component]>[data-theme]>:first-child>:first-child{margin-top:0!important}' +
+  '[data-component]>[data-theme]>:last-child,[data-component]>[data-theme]>:last-child>:last-child{margin-bottom:0!important}' +
+  // The same for a code block, whose fill is a child of its border: the frame again, on top, less the edge an attached block leaves to its host.
+  '[data-component] .docs-codeblock{position:relative}' +
+  '[data-component] .docs-codeblock::after{content:"";position:absolute;inset:-2px;border:2px solid var(--ds-border-strong);pointer-events:none;z-index:2}' +
+  '[data-component] .docs-codeblock[data-attached]::after{top:0;border-top-width:0}' +
+  '[data-component] .docs-codeblock-bar{position:relative;z-index:1}' +
   // A page-scale template (whole-page padding, `py-24`) shows its content, not its margins.
   '[data-fit]>*{padding-block:1.5rem!important}';
 function PageBox() {
@@ -63,8 +77,10 @@ function PageBox() {
 const PLATES = orderedPlates();
 const PAGING = paginate(blocksOf(PLATES));
 const PAGES = PAGING.total;
-/** The typefaces follow the contents. */
-const FACES_SHEET = 2;
+/** The tour opens the report, the contents follow it, and the typefaces the contents. */
+const TOUR_FROM = 1;
+const CONTENTS_SHEET = TOUR_FROM + TOUR_SHEETS.length;
+const FACES_SHEET = FRONT_SHEETS;
 const INDEX_FROM = PAGES - PAGING.index.length + 1;
 /** "12", or "12–13" for a plate whose two rungs are on different sheets. */
 const pagesOf = (block: Block) => [...new Set(RUNGS.map((r) => PAGING.pageOf.get(blockKey(block.plate, r))))].join('–');
@@ -89,16 +105,22 @@ function Sheet({ n, head, children }: { n: number; head: string; children: React
   );
 }
 
-/** Whole-page templates: their own page padding is trimmed, so the plate sizes to the content shown. */
-const FIT = new Set(['NotFoundPage', 'ServerErrorPage', 'StatusPage']);
+/** Whole-page and whole-band templates: their own page padding is trimmed, so the plate sizes to the content shown. */
+const FIT = new Set(['NotFoundPage', 'ServerErrorPage', 'StatusPage', 'Hero', 'FeatureGrid', 'PricingGrid', 'CTASection']);
 
-/** One state of one component on one rung. This is the unit a diff localises to. */
+/**
+ * One state of one component on one rung. This is the unit a diff localises to.
+ *
+ * The frame is drawn twice, the second time over its contents (`after:`). Zoomed out, some PDF viewers round a fill
+ * outwards to whole pixels, and a fill painted after a thin border then covers it: a box loses an edge.
+ */
 function Cell({ plate, state, rung, node }: { plate: PlateSpec; state: string; rung: ThemeLevel; node: ReactNode }) {
   return (
-    <div data-component={plate.component} data-state={state} data-rung={rung} className="flex min-w-0 flex-col border-2 border-edge-strong">
-      <div className="flex items-center justify-between gap-2 border-b border-edge-default bg-surface-raised px-2.5 py-1 text-content-primary">
-        <Kicker>{words(state)}</Kicker>
-        <Kicker>{rung}</Kicker>
+    <div data-component={plate.component} data-state={state} data-rung={rung} className="relative flex min-w-0 flex-col border-2 border-edge-strong after:pointer-events-none after:absolute after:-inset-0.5 after:z-2 after:border-2 after:border-edge-strong after:content-['']">
+      <div className="relative z-1 flex items-center justify-between gap-2 border-b border-edge-default bg-surface-raised px-2.5 py-1 text-content-primary">
+        <Kicker>{LEVELS[rung].label}</Kicker>
+        {/* A name tells one box from another. The only box of an entry is the entry. */}
+        {plate.states.length > 1 && <Kicker>{words(state)}</Kicker>}
       </div>
       <ThemeProvider scoped defaultLevel={rung} className="min-w-0 flex-1 bg-surface-base p-3 text-content-primary">
         {FIT.has(plate.component) ? <div data-fit>{node}</div> : node}
@@ -107,20 +129,18 @@ function Cell({ plate, state, rung, node }: { plate: PlateSpec; state: string; r
   );
 }
 
-/** The plate's cells: header, then each state on each rung, in a grid of `columns` cells. */
-function PlateBody({ block }: { block: Block }) {
+/** The plate's cells: a header, which names the group only on a sheet that holds more than one, then each state on each rung, in a grid of `columns` cells. */
+function PlateBody({ block, namesGroup }: { block: Block; namesGroup: boolean }) {
   const { plate } = block;
   // Two rungs next to each other for a `side` plate; one cell a row for a `stack` plate. A block
   // with a single rung has no twin to sit beside, so a `side` plate's states take the columns.
   const columns = plate.layout === 'side' ? 2 : 1;
+  const note = [namesGroup && plate.group, plate.split ? LEVELS[block.rungs[0]!].label : block.rungs.length === 1 && `${LEVELS[block.rungs[0]!].label} only`].filter(Boolean);
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-end justify-between gap-4 border-b border-edge-default pb-2">
         <h2 className={`m-0 font-display font-bold leading-none tracking-tight ${plate.height >= FULL ? 'text-[2.5rem]' : 'text-[1.5rem]'}`}>{plate.component}</h2>
-        <Kicker>
-          {plate.group} · {plate.states.length} state{plate.states.length === 1 ? '' : 's'}
-          {plate.split ? ` · ${block.rungs[0]}` : block.rungs.length === 1 ? ` · ${block.rungs[0]} only` : ''}
-        </Kicker>
+        {note.length > 0 && <Kicker>{note.join(' · ')}</Kicker>}
       </div>
       <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
         {plate.states.flatMap((s) => block.rungs.map((rung) => <Cell key={`${s.id}/${rung}`} plate={plate} state={s.id} rung={rung} node={s.render()} />))}
@@ -136,36 +156,53 @@ function PlateBody({ block }: { block: Block }) {
  * localising to a component. A root per plate with the component name as `identifierPrefix` makes
  * a plate's ids a function of that plate alone, wherever pagination puts it.
  */
-function Plate({ block }: { block: Block }) {
+function Plate({ block, namesGroup }: { block: Block; namesGroup: boolean }) {
   const { plate } = block;
-  const html = renderToStaticMarkup(<PlateBody block={block} />, { identifierPrefix: block.key.replace('#', '-') });
+  const html = renderToStaticMarkup(<PlateBody block={block} namesGroup={namesGroup} />, { identifierPrefix: block.key.replace('#', '-') });
   return <div data-plate={plate.component} data-block={block.key} data-group={plate.group} data-height={block.height} id={block.rungs[0] === RUNGS[0] ? `plate-${plate.component}` : undefined} className="break-inside-avoid" style={{ zoom: PLATE_ZOOM }} dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+/** A tour chapter, as its own React root for the reason a plate is one. */
+function Chapter({ id }: { id: ChapterId }) {
+  const html = renderToStaticMarkup(<TourChapter chapter={CHAPTERS.find((c) => c.id === id)!} />, { identifierPrefix: `tour-${id}` });
+  return <div data-chapter={id} className="break-inside-avoid" style={{ zoom: PLATE_ZOOM }} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 export default function Compendium() {
   return (
     <main className="w-full bg-surface-base font-sans text-content-primary">
       <PageBox />
-      <Sheet n={1} head="Contents">
+      {TOUR_SHEETS.map((ids, i) => (
+        <Sheet key={`tour-${i}`} n={TOUR_FROM + i} head="Tour">
+          {ids.map((id) => (
+            <Chapter key={id} id={id} />
+          ))}
+        </Sheet>
+      ))}
+      <Sheet n={CONTENTS_SHEET} head="Contents">
         <div className="flex flex-col gap-3">
           <h1 className="m-0 font-display text-[3rem] font-bold uppercase leading-[0.9] tracking-[-0.02em]">Compendium</h1>
-          <p className="m-0 max-w-[40rem] font-sans text-sm leading-snug text-content-secondary">
-            Every component in the design system, drawn from its own stories and shown in both themes. The components are grouped by what they are for. To find one by name, turn to the index on page {INDEX_FROM}.
+          <p className="m-0 font-sans text-sm leading-snug text-content-secondary">
+            The tour before this page shows the whole system. Next comes every component from its own stories, most in both themes, grouped by use. To find one by name, see the index on page {INDEX_FROM}.
           </p>
         </div>
         <nav aria-label="Contents" className="flex flex-1 flex-col justify-between">
-          <a href={`#page-${FACES_SHEET}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pb-1 pt-1">
+          <a href={`#page-${TOUR_FROM}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pt-0.5">
+            <span className="font-display text-base font-bold leading-tight">Tour</span>
+            <span className="font-display text-base font-bold leading-tight tabular-nums">{TOUR_FROM}</span>
+          </a>
+          <a href={`#page-${FACES_SHEET}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pt-0.5">
             <span className="font-display text-base font-bold leading-tight">Typefaces</span>
             <span className="font-display text-base font-bold leading-tight tabular-nums">{FACES_SHEET}</span>
           </a>
           {PAGING.contents.map((entry) => (
-            <a key={entry.group} href={`#page-${entry.page}`} className="grid break-inside-avoid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pb-1 pt-1">
+            <a key={entry.group} href={`#page-${entry.page}`} className="grid break-inside-avoid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pt-0.5">
               <span className="font-display text-base font-bold leading-tight">{entry.group}</span>
               <span className="font-display text-base font-bold leading-tight tabular-nums">{entry.page}</span>
               <span className="type-note text-content-secondary">{entry.plates.map((block) => block.component).join(', ')}</span>
             </a>
           ))}
-          <a href={`#page-${INDEX_FROM}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pt-1">
+          <a href={`#page-${INDEX_FROM}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pt-0.5">
             <span className="font-display text-base font-bold leading-tight">Index</span>
             <span className="font-display text-base font-bold leading-tight tabular-nums">{INDEX_FROM}</span>
           </a>
@@ -179,7 +216,7 @@ export default function Compendium() {
       {PAGING.sheets.map((plates, i) => (
         <Sheet key={`sheet-${i}`} n={FRONT_SHEETS + 1 + i} head={[...new Set(plates.map((p) => p.group))].join(' · ')}>
           {plates.map((block) => (
-            <Plate key={block.key} block={block} />
+            <Plate key={block.key} block={block} namesGroup={new Set(plates.map((p) => p.group)).size > 1} />
           ))}
         </Sheet>
       ))}

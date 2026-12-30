@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useContext, useMemo, useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRightIcon } from '../../icons';
 import { DocsLink } from './DocsLinkProvider';
 import { cn } from '../../lib/recipe';
 import { SidebarSectionsContext, type SectionOverrides } from './sidebarSections';
@@ -147,19 +147,19 @@ function NodeItem({
       <div className="docs-sidebar-group">
         <button
           type="button"
-          className="docs-sidebar-toggle"
+          // Drawn at 1.1rem; `after` is the hit area, 1.6rem, past the 24px WCAG 2.5.8 asks for.
+          className="docs-sidebar-toggle relative after:absolute after:-inset-1"
           onClick={() => onToggle(path, !expanded)}
           aria-expanded={expanded}
           aria-label={`${expanded ? 'Collapse' : 'Expand'} ${node.label}`}
         >
-          <ChevronRight
-            size={14}
-            aria-hidden="true"
-            style={{
-              transform: expanded ? 'rotate(90deg)' : 'none',
-              transition: 'transform 0.15s ease',
-            }}
-          />
+          <ChevronRightIcon size="sm"
+ 
+ 
+ style={{
+ transform: expanded ? 'rotate(90deg)' : 'none',
+ transition: 'transform 0.15s ease',
+ }} />
         </button>
 
         {node.href ? (

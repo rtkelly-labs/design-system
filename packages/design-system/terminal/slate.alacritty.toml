@@ -1,0 +1,33 @@
+# GENERATED from src/theme/ansi.ts — do not edit. Regenerate: pnpm ansi:build
+
+[colors.primary]
+background = "#1e2428"
+foreground = "#e4e4e7"
+
+[colors.cursor]
+text = "#1e2428"
+cursor = "#38c8e0"
+
+[colors.selection]
+text = "#e4e4e7"
+background = "#2a3237"
+
+[colors.normal]
+black = "#171c20"
+red = "#ff8585"
+green = "#68da78"
+yellow = "#dcb548"
+blue = "#47c5ff"
+magenta = "#ee92ea"
+cyan = "#38c8e0"
+white = "#b9b9bf"
+
+[colors.bright]
+black = "#2a3237"
+red = "#ff939b"
+green = "#c0ffb8"
+yellow = "#ffeaab"
+blue = "#8cd7ff"
+magenta = "#ff88fd"
+cyan = "#88ebff"
+white = "#e4e4e7"

@@ -51,6 +51,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFile
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { withoutPackage } from './lockfile.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 /** The monorepo checkout these samples sit in (`apps/samples` → its root). */
@@ -227,8 +228,9 @@ writeFileSync(
   JSON.stringify({ source: installed.source, version: installed.version, sha: installed.sha, dirty: installed.dirty }, null, 2) + '\n',
 );
 
-// The lockfile pins the tarball's integrity, and the tarball changes whenever
-// the source does (main moves, a variant names another ref), so the install is
-// not frozen. `pnpm install --frozen-lockfile` still guards everything else.
+// The tarball is new on every build, so its entry in the lockfile cannot match and
+// the install is not frozen. Only that entry is resolved again (./lockfile.ts).
+const lockfile = path.join(ROOT, 'pnpm-lock.yaml');
+writeFileSync(lockfile, withoutPackage(readFileSync(lockfile, 'utf8'), PACKAGE));
 run('pnpm', ['install', '--no-frozen-lockfile'], ROOT);
 console.log(`design-system: ${installed.source} -> ${installed.version}${installed.sha ? ` at ${installed.sha.slice(0, 12)}` : ''}`);

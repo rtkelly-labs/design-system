@@ -1,4 +1,4 @@
-import { LEVELS, getThemeInitScript } from '@rtkelly-labs/design-system';
+import { LEVELS, getA11yInitScript, getThemeInitScript } from '@rtkelly-labs/design-system';
 
 /**
  * The head script, run before first paint.
@@ -15,11 +15,12 @@ import { LEVELS, getThemeInitScript } from '@rtkelly-labs/design-system';
  *   no-op on sources that do not style `data-weight`.
  * - `?embed=1` sets `data-embed`, which takes the site away and leaves the sample.
  *
- * With no `level`, the package's own init script runs unchanged.
+ * With no `level`, the package's own init script runs unchanged. The reader's
+ * accessibility settings are applied either way.
  */
 export function initScript(): string {
   const levels = JSON.stringify(Object.keys(LEVELS));
   const weights = JSON.stringify(['strong', 'quiet']);
-  const fallback = getThemeInitScript({ defaultLevel: 'midnight' });
-  return `(function(){var d=document.documentElement,p=new URLSearchParams(location.search);if(p.get('embed')==='1')d.setAttribute('data-embed','');var w=p.get('weight');if(${weights}.indexOf(w)!==-1)d.setAttribute('data-weight',w);var l=p.get('level');if(${levels}.indexOf(l)!==-1){d.setAttribute('data-theme',l);d.classList.add(l);return}${fallback}})();`;
+  const fallback = getThemeInitScript({ defaultLevel: 'slate' });
+  return `${getA11yInitScript()}(function(){var d=document.documentElement,p=new URLSearchParams(location.search);if(p.get('embed')==='1')d.setAttribute('data-embed','');var w=p.get('weight');if(${weights}.indexOf(w)!==-1)d.setAttribute('data-weight',w);var l=p.get('level');if(${levels}.indexOf(l)!==-1){d.setAttribute('data-theme',l);d.classList.add(l);return}${fallback}})();`;
 }

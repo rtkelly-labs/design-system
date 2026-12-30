@@ -11,7 +11,7 @@ import { THEME_LEVELS } from './theme/levels';
  * anything checks: **custom properties substitute where they are declared, not
  * where they are used.** Tailwind emits `@theme` onto `:root`, so a token
  * declared only there resolves against the root level and descendants inherit
- * that resolved *literal*. A nested `bright` panel inside a `midnight` page
+ * that resolved *literal*. A nested `bright` panel inside a `slate` page
  * overrides `--ds-*` underneath, but an alias sitting above it has already
  * resolved — and the panel silently keeps the root level's colour.
  *
@@ -63,13 +63,13 @@ function declarations(body: string): Map<string, string> {
 }
 
 /**
- * `midnight` doubles as the default, so its block is `:root, [data-theme=…]`
+ * `slate` doubles as the default, so its block is `:root, [data-theme=…]`
  * and the selector is not uniform across levels. Derived from `THEME_LEVELS`
  * rather than hand-listed, so adding a rung widens these tests automatically —
  * the same rule the rest of the ladder follows.
  */
 const selectorFor = (level: string) =>
-  level === 'midnight' ? ':root, [data-theme="midnight"]' : `[data-theme="${level}"]`;
+  level === 'slate' ? ':root, [data-theme="slate"]' : `[data-theme="${level}"]`;
 
 const themeTokens = declarations(blockBody(css, '@theme'));
 const levelTokens = new Map(
@@ -123,7 +123,6 @@ describe('indirected @theme tokens are re-declared in every level block', () => 
     expect(tokens).not.toContain('--font-sans');
     expect(tokens).not.toContain('--font-display');
     expect(tokens).not.toContain('--font-mono');
-    expect(tokens).not.toContain('--font-pixel');
     expect(levelVarying.has('--font-barlow')).toBe(false);
     expect(levelVarying.has('--ds-font-display')).toBe(false);
   });
@@ -181,7 +180,7 @@ describe('semantic aliases resolve through the --ds-* layer', () => {
 });
 
 /**
- * The `midnight:` and `sketch:` variants must match an element's *nearest*
+ * The `slate:` and `sketch:` variants must match an element's *nearest*
  * themed ancestor, because that is the Level the element is painted in. A
  * scoped panel inside a page on the other Level is the case that matters: the
  * custom properties already resolve there (above), and a component that varies
@@ -282,7 +281,7 @@ describe('the shape variant matches the nearest data-render', () => {
 /**
  * `strong:` follows the nearest `data-weight`, as the Level variants follow the
  * nearest `data-theme`. A strong card inside a quiet section is strong, and its
- * atoms with it. `quiet:` is its complement: quiet is the default (ADR 0010),
+ * atoms with it. `quiet:` is its complement: quiet is the default (DESIGN.md §6),
  * so an element with no declaration above it is quiet, and exactly one of the
  * two variants matches every element.
  */

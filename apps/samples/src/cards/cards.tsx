@@ -18,7 +18,7 @@ export interface CardDef {
 }
 
 function Label({ children }: { children: ReactNode }) {
-  return <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-content-muted">{children}</span>;
+  return <span className="font-mono text-[10px] font-bold text-content-muted">{children}</span>;
 }
 
 /** A filled block of one role's colour, with the role and the value it resolves to on this Level. */
@@ -101,7 +101,7 @@ function TypeCard({ format }: { format: CardFormat }) {
           </p>
         </div>
         <div>
-          <Label>Mono · IBM Plex Mono</Label>
+          <Label>Mono · JetBrains Mono</Label>
           <p className="m-0 font-mono text-[12px]">pnpm add @rtkelly-labs/design-system</p>
         </div>
       </div>
@@ -244,7 +244,7 @@ export const CARDS: readonly CardDef[] = [
   {
     id: 'levels',
     statement: 'One system, two Levels.',
-    gloss: 'Midnight and Sketch change colour and nothing else. Spacing, type and geometry stay where they are.',
+    gloss: 'Slate and Sketch change colour and nothing else. Spacing, type and geometry stay where they are.',
     fixedLevel: true,
     flush: true,
     render: ({ format }) => <LevelsCard format={format} />,

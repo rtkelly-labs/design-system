@@ -108,7 +108,7 @@ html {
  * changes the foreground after `check:contrast` has read it, so a dimmed
  * `text.primary` is invisible to the gate: this rule was 0.55, which composites
  * to 3.45:1 on `sketch` and fails AA on every touch device permanently.
- * `text.muted` is a Role the gate measures — 5.90 on midnight, 5.43 on sketch.
+ * `text.muted` is a Role the gate measures — 5.90 on slate, 5.43 on sketch.
  */
 @media (hover: none) {
   .docs-anchor-link {
@@ -151,8 +151,8 @@ html {
 
    What stays in CSS is the part the styling-lives-in-TSX rule already sanctions:
    variables. `prose-ladder` maps the plugin's `--tw-prose-*` knobs onto this
-   system's role tokens. The brutalist deltas — the double rule under an h1, the
-   uppercase display headings, the mono tables — are `prose-h1:` / `prose-table:`
+   system's role tokens. Its own marks — the line under an h1, the
+   uppercase display headings, the ruled tables — are `prose-h1:` / `prose-table:`
    modifiers on the element, in `Prose.tsx`.
 
    Note there is no `--tw-prose-invert-*` block. The plugin needs one because it
@@ -176,10 +176,10 @@ html {
   --tw-prose-quote-borders: var(--ds-accent-tertiary);
   --tw-prose-captions: var(--ds-text-muted);
   --tw-prose-kbd: var(--ds-text-primary);
-  --tw-prose-code: var(--ds-text-primary);
+  --tw-prose-code: currentColor;
   --tw-prose-pre-code: var(--ds-text-primary);
   --tw-prose-pre-bg: var(--ds-code-ground);
-  --tw-prose-th-borders: var(--ds-border-strong);
+  --tw-prose-th-borders: var(--ds-border-default);
   --tw-prose-td-borders: var(--ds-border-default);
 }
 
@@ -189,7 +189,7 @@ html {
 
 .docs-codeblock {
   margin: 1.5rem 0;
-  border: 2px solid var(--ds-border-strong);
+  border: 1px solid var(--ds-border-default);
   background-color: var(--ds-surface-base);
 }
 
@@ -199,7 +199,7 @@ html {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.4rem 0.85rem;
-  border-bottom: 2px solid var(--ds-border-strong);
+  border-bottom: 1px solid var(--ds-border-default);
   font-family: var(--ds-font-mono);
   font-size: var(--ds-type-caption);
   font-weight: 700;
@@ -211,7 +211,6 @@ html {
 
 .docs-codeblock-lang {
   color: var(--ds-text-muted);
-  text-transform: uppercase;
 }
 
 .docs-codeblock-body {
@@ -270,7 +269,7 @@ html {
 }
 
 /* Skip the inverted hover fill once copied: `intent.success` on `text.primary`
- * drops to 1.39:1 on `midnight` and 2.26:1 on `sketch` while the pointer stays
+ * drops to 1.39:1 on `slate` and 2.26:1 on `sketch` while the pointer stays
  * on the button. */
 .docs-codeblock-copy:hover:not([data-copied='true']) {
   background-color: var(--ds-text-primary);
@@ -402,8 +401,6 @@ html {
   font-family: var(--ds-font-display);
   font-size: 1rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   text-decoration: none;
   color: var(--ds-text-primary);
   white-space: nowrap;
@@ -520,12 +517,10 @@ html {
 .docs-sidebar-label,
 .docs-toc-label {
   margin: 0 0 0.75rem;
-  font-family: var(--ds-font-display);
+  font-family: var(--ds-font-body);
   font-size: var(--ds-type-caption);
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ds-accent-secondary);
+  font-weight: 700;
+  color: var(--ds-text-primary);
 }
 
 .docs-sidebar-list {
@@ -595,8 +590,6 @@ html {
 
 .docs-sidebar-group-label {
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   opacity: 0.9;
 }
 

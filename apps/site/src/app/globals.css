@@ -4,13 +4,19 @@
  * package's own `@source` covers the compiled components. */
 @import "@rtkelly-labs/design-system/styles.css";
 
+/* The docs bar's height, before `DocsHeader` has measured it: a link straight
+ * to a heading is scrolled to before any script runs. */
+:root {
+  --docs-header-height: 3.5rem;
+}
+
 /* Code colours, by role.
  *
  * Shiki's css-variables theme emits `var(--shiki-token-*)`; these point each
  * slot at a design-system role. Declared on the code block rather than on
  * `:root` on purpose: a custom property holding `var()` is substituted where it
  * is declared, so a `:root` mapping would freeze every block at the page's
- * level and a block inside a scoped `sketch` panel would keep midnight's ink.
+ * level and a block inside a scoped `sketch` panel would keep slate's ink.
  * Declared here, it resolves against whatever level the block sits in.
  *
  * Shiki's own theme has no slot for a type, so types here take the function's colour. */
@@ -30,4 +36,9 @@
   --shiki-token-inserted: var(--ds-delta-added);
   --shiki-token-deleted: var(--ds-delta-removed);
   --shiki-token-changed: var(--ds-intent-warning);
+}
+
+/* Without colour, weight does it, as the system does for its own code (ADR 0018). */
+[data-a11y-colors='none'] :is(.docs-codeblock, [data-slot='inline-code']) [style*='token-keyword'] {
+  font-weight: 700;
 }

@@ -51,6 +51,13 @@ async function navigateAppSidebar(page: Page, itemLabel: string): Promise<void> 
   await page.locator('[data-slot="app-sidebar"]').getByRole('button', { name: itemLabel }).click();
 }
 
+/** The desktop's windows are iframes, which the page's own load does not wait for when they are added after it. */
+async function framesReady(page: Page): Promise<void> {
+  for (const name of ['Console', 'Inbox', 'Editor']) {
+    await page.frameLocator(`iframe[title="${name}"]`).locator('main').first().waitFor({ state: 'attached' });
+  }
+}
+
 /**
  * Scroll an element into view at the top of the viewport so a specific band of
  * a tall static page is framed cleanly.
@@ -373,6 +380,81 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     ],
   },
   {
+    slug: 'desktop',
+    paths: [
+      {
+        id: 'default',
+        label: 'Three windows',
+        description: 'The console, the inbox and the editor open over each other, with the editor in front.',
+        kind: 'default',
+        drive: framesReady,
+      },
+      {
+        id: 'raised',
+        label: 'Another in front',
+        description: 'The inbox brought to the front from the bar of open windows.',
+        kind: 'view',
+        drive: async (page) => {
+          await framesReady(page);
+          await page.getByRole('navigation', { name: 'Open windows' }).getByRole('button', { name: 'Inbox' }).click();
+        },
+      },
+      {
+        id: 'empty',
+        label: 'No windows',
+        description: 'Every window minimised, leaving the apps.',
+        kind: 'empty',
+        drive: async (page) => {
+          await page.getByRole('button', { name: 'Show the desktop' }).click();
+          await page.getByRole('region', { name: 'Editor' }).waitFor({ state: 'hidden' });
+        },
+      },
+      {
+        id: 'overview',
+        label: 'Every window at once',
+        description: 'The open windows made small and set side by side, each with its name.',
+        kind: 'view',
+        drive: async (page) => {
+          await framesReady(page);
+          await page.getByRole('button', { name: 'Show all windows' }).click();
+          await page.getByRole('list', { name: 'All windows' }).waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'notifications',
+        label: 'Notifications',
+        description: 'What the apps have said, with the theme and the weight under it.',
+        kind: 'overlay',
+        drive: async (page) => {
+          await framesReady(page);
+          await page.getByRole('button', { name: /^Notifications/ }).click();
+          await page.getByRole('dialog', { name: 'Notifications' }).waitFor({ state: 'visible' });
+        },
+      },
+    ],
+  },
+  {
+    slug: 'colours',
+    paths: [
+      {
+        id: 'default',
+        label: 'A token of the system',
+        description: 'A colour that is a token already, with the nearest one for each job and how it reads on each ground.',
+        kind: 'default',
+      },
+      {
+        id: 'unreadable',
+        label: 'Not a colour yet',
+        description: 'Half a colour typed: the field says so, and the answers stay with the last one.',
+        kind: 'error',
+        drive: async (page) => {
+          await page.getByRole('textbox', { name: 'Colour', exact: true }).fill('#1f');
+          await page.getByText('Enter hex or rgb()').waitFor({ state: 'visible' });
+        },
+      },
+    ],
+  },
+  {
     slug: 'landing-page',
     paths: [
       {
@@ -412,6 +494,125 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
           const title = page.getByRole('heading', { name: /^One new file/ });
           await title.waitFor({ state: 'visible' });
           await title.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+        },
+      },
+    ],
+  },
+  {
+    slug: 'docs-home',
+    paths: [
+      {
+        id: 'default',
+        label: 'Three places',
+        description: 'Three links in a grid of squares, which grow towards the nearest link and wear its accent.',
+        kind: 'default',
+      },
+      {
+        id: 'pointed',
+        label: 'A place pointed at',
+        description: 'The squares round Components have spread, and the rest have shrunk.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('navigation', { name: 'Places' }).getByRole('link', { name: 'Components' }).focus();
+        },
+      },
+      {
+        id: 'components',
+        label: 'Finding a component',
+        description: 'The component index narrowed to what was typed.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('searchbox', { name: 'Find a component' }).fill('nav');
+          await scrollToHeading(page, 'Components');
+        },
+      },
+    ],
+  },
+  {
+    slug: 'three-sides',
+    paths: [
+      {
+        id: 'default',
+        label: 'The cube',
+        description: 'One cube, cropped by the page. Each face is a link, and carries a component from the package.',
+        kind: 'default',
+      },
+      {
+        id: 'face',
+        label: 'A face pointed at',
+        description: 'The panel on the left face has lifted.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('navigation', { name: 'Places' }).getByRole('link', { name: 'Components' }).focus();
+        },
+      },
+      {
+        id: 'components',
+        label: 'Components',
+        description: 'Six controls that work where they stand.',
+        kind: 'view',
+        drive: async (page) => scrollToHeading(page, 'Components'),
+      },
+    ],
+  },
+  {
+    slug: 'spiral',
+    paths: [
+      {
+        id: 'default',
+        label: 'The spiral',
+        description: 'Three arms, one for each accent, that run off the page.',
+        kind: 'default',
+      },
+      {
+        id: 'ways',
+        label: 'The ways in',
+        description: 'Three links under the picture, each in the colour of one arm.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('navigation', { name: 'Ways in' }).evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
+        },
+      },
+    ],
+  },
+  {
+    slug: 'ridgeline',
+    paths: [
+      {
+        id: 'default',
+        label: 'The landscape',
+        description: 'The title cut out of the sky, standing behind the nearest hills.',
+        kind: 'default',
+      },
+      {
+        id: 'focus',
+        label: 'The button in focus',
+        description: 'The focus ring on an accent at full strength.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('main').getByRole('link', { name: 'Get started' }).focus();
+          // The ring eases in with the rest of the button.
+          await page.waitForTimeout(300);
+        },
+      },
+    ],
+  },
+  {
+    slug: 'peaks',
+    paths: [
+      {
+        id: 'default',
+        label: 'The landscape',
+        description: 'A sun behind mountains that keep clear of the title.',
+        kind: 'default',
+      },
+      {
+        id: 'another',
+        label: 'Another seed',
+        description: 'The next number draws another range, another sun and another light.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('button', { name: 'Draw another' }).click();
         },
       },
     ],
@@ -586,6 +787,37 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
           await page.getByRole('button', { name: 'Iso Terrain' }).click();
           await page.getByRole('radio', { name: 'Full strength' }).click();
           await page.getByRole('heading', { name: 'Iso Terrain' }).waitFor({ state: 'visible' });
+        },
+      },
+    ],
+  },
+  {
+    slug: 'sandbox',
+    paths: [
+      {
+        id: 'default',
+        label: 'Pages',
+        description: 'The first pages the sandbox draws, by the rules.',
+        kind: 'default',
+      },
+      {
+        id: 'one',
+        label: 'One drawing',
+        description: 'One drawing in a window of its own, with what was drawn beside it and its code below.',
+        kind: 'detail',
+        drive: async (page) => {
+          await page.getByRole('button', { name: 'Open drawing 2', exact: true }).click();
+          await page.frameLocator('iframe[title="Drawing 2"]').locator('html[data-found]').waitFor({ state: 'attached' });
+        },
+      },
+      {
+        id: 'component',
+        label: 'One component',
+        description: 'Every value of two of a component\'s props, against each other.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('radio', { name: 'One component' }).click();
+          await page.getByRole('table').waitFor({ state: 'visible' });
         },
       },
     ],

@@ -18,14 +18,14 @@ export default function Home() {
       <div className="mx-auto max-w-6xl px-4 md:px-6">
         <div className="pt-16 pb-4 sm:pt-24">
           <Hero
-            title="Design system"
-            subtitle="Brutalist components for React and Tailwind v4. Zero radius, hard shadows, colour by role, and contrast checked in CI. Everything on this page is a live component."
+            title="Design System"
+            subtitle="Chalk on slate, ink on paper. React and Tailwind v4 components with square corners, colour by role, and contrast checked in CI. Everything on this page is a live component."
             actions={
               <>
-                <Button href="/docs/installation" variant="primary" weight="strong" size="lg" bracketed>
+                <Button href="/docs/installation" variant="primary" weight="strong" size="lg">
                   Get started
                 </Button>
-                <Button href="/docs/components" variant="inverse" size="lg">
+                <Button href="/docs/components" variant="secondary" size="lg">
                   Browse components
                 </Button>
               </>
@@ -40,7 +40,7 @@ export default function Home() {
         </div>
 
         <section className="py-16" aria-labelledby="live">
-          <SectionHead id="live" eyebrow="LIVE" title="A deploy dashboard, from the box">
+          <SectionHead id="live" eyebrow="Live" title="A deploy dashboard, from the box">
             Sort the table, page through it, switch the chart&apos;s window, promote a preview deploy. It is all package
             components and seeded fake data.
           </SectionHead>
@@ -48,7 +48,7 @@ export default function Home() {
         </section>
 
         <section className="py-16" aria-labelledby="playground">
-          <SectionHead id="playground" eyebrow="PLAYGROUND" title="Every prop, and the JSX it writes" />
+          <SectionHead id="playground" eyebrow="Playground" title="Every prop, and the JSX it writes" />
           <div className="grid gap-6 lg:grid-cols-2">
             <DemoPanel label="Button" docs="/docs/components/button">
               <ButtonPlayground />
@@ -60,8 +60,8 @@ export default function Home() {
         </section>
 
         <section className="py-16" aria-labelledby="levels">
-          <SectionHead id="levels" eyebrow="LEVELS" title="One markup, two drawings">
-            Midnight is coloured chalk on slate. Sketch is warm paper and pen ink. The same classes produce both, and a scoped
+          <SectionHead id="levels" eyebrow="Levels" title="One markup, two drawings">
+            Slate is coloured chalk on a dark ground. Sketch is warm paper and pen ink. The same classes produce both, and a scoped
             provider can nest one inside the other.
           </SectionHead>
           <LevelsDemo />
@@ -75,7 +75,7 @@ export default function Home() {
           <CTASection
             title="Install it and ship something square"
             actions={
-              <Button href="/docs/installation" variant="primary" bracketed>
+              <Button href="/docs/installation" variant="primary">
                 Read the install guide
               </Button>
             }

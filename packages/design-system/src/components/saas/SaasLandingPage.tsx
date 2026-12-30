@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ArrowRight, Zap, Shield, Cpu } from 'lucide-react';
+import { ArrowRightIcon, BoltIcon, CpuIcon, ShieldIcon } from '../../icons';
 import { Button } from '../Button';
 import { Badge } from '../Badge';
 import { Divider } from '../Divider';
@@ -71,13 +71,8 @@ export interface SaasLandingPageProps {
   deployLog?: string;
 }
 
-const MONO = 'var(--ds-font-mono)';
-
 const DIVIDER_STYLE: React.CSSProperties = {
   margin: '3rem 0',
-  color: 'var(--ds-accent-primary)',
-  fontFamily: MONO,
-  fontSize: '0.85rem',
 };
 
 // This page's feature copy. It lives here rather than in `Feature`, which holds
@@ -87,19 +82,19 @@ const FEATURES = [
   {
     title: 'Real-time sync',
     accent: 'primary',
-    icon: <Cpu size={28} />,
+    icon: <CpuIcon size="xl" />,
     desc: 'Automatic delta reconciliation between live banking APIs and local single-player SQLite databases.',
   },
   {
     title: 'Rule engine',
     accent: 'tertiary',
-    icon: <Zap size={28} />,
+    icon: <BoltIcon size="xl" />,
     desc: 'Custom automated regex & payee matching rules to categorize statement imports effortlessly.',
   },
   {
     title: 'Drive backups',
     accent: 'secondary',
-    icon: <Shield size={28} />,
+    icon: <ShieldIcon size="xl" />,
     desc: 'Periodic, atomic SQLite file backups synced directly to Google Drive without external vendor lock-in.',
   },
 ] as const;
@@ -115,22 +110,20 @@ function DeployPreview({ log }: { log: string }) {
         maxWidth: '800px',
         margin: '0 auto',
         border: '3px solid var(--ds-border-strong)',
-        backgroundColor: 'var(--ds-surface-base)',
+        backgroundColor: 'var(--ds-code-ground)',
         overflow: 'hidden',
       }}
       // The page spends its strong drawing on the launch action and the recommended tier
-      // (ADR 0010), so the terminal is framed but does not lift unless a strong region holds it.
+      // (DESIGN.md §6), so the terminal is framed but does not lift unless a strong region holds it.
       className="strong:shadow-[8px_8px_0_0_var(--ds-accent-primary)]"
     >
       <div
+        className="type-code type-strong"
         style={{
           padding: '0.6rem 1rem',
           borderBottom: '2px solid var(--ds-border-strong)',
           backgroundColor: 'var(--ds-text-primary)',
           color: 'var(--ds-surface-base)',
-          fontFamily: MONO,
-          fontWeight: 800,
-          fontSize: '0.85rem',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -149,18 +142,16 @@ function DeployPreview({ log }: { log: string }) {
         </span>
       </div>
       <pre
+        className="type-code"
         tabIndex={0}
         role="region"
         aria-label="Deployment log"
         style={{
           padding: '1.5rem',
-          fontFamily: MONO,
-          fontSize: '0.9rem',
           color: 'var(--ds-intent-success)',
           textAlign: 'left',
           overflowX: 'auto',
           margin: 0,
-          lineHeight: 1.6,
         }}
       >
 {log}
@@ -197,16 +188,15 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
       }}
     >
       <Hero
-        eyebrow={<Badge accent="primary">⚡ Next-gen SaaS infrastructure</Badge>}
+        eyebrow={<Badge accent="primary">SaaS infrastructure</Badge>}
         title={title}
         subtitle={subtitle}
         // A marketing page is bold by design: the root declares strong, so both actions keep the
         // press shadow and the terminal lifts.
-        framed={false}
         actions={
           <>
             <Button variant="tertiary" weight="strong" size="lg">
-              Launch application <ArrowRight size={18} />
+              Launch application <ArrowRightIcon size="md" />
             </Button>
             <Button variant="primary" size="lg">
               Explore architecture

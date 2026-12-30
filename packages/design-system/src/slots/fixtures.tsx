@@ -8,7 +8,6 @@ import type { ReactNode } from 'react';
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '../components/Table';
 import { SiteLink } from '../components/LinkProvider';
 import { DocsLink } from '../components/docs/DocsLinkProvider';
-import { AsciiDivider } from '../components/AsciiDivider';
 import { Glyph } from '../components/Glyph';
 import { BlueskyIcon, GitHubIcon, LinkedInIcon, MailIcon, XIcon } from '../components/SocialIcon';
 
@@ -35,11 +34,10 @@ export const FIXTURES: Record<string, () => ReactNode> = {
   ),
   SiteLink: () => <SiteLink href="/docs">Docs</SiteLink>,
   DocsLink: () => <DocsLink href="/guide">Guide</DocsLink>,
-  AsciiDivider: () => <AsciiDivider variant="terminal" />,
   Glyph: () => (
     <>
       <Glyph name="git-branch" />
-      <Glyph bracketed>{'->'}</Glyph>
+      <Glyph>{'->'}</Glyph>
     </>
   ),
   GitHubIcon: () => <GitHubIcon />,

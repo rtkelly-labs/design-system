@@ -203,8 +203,8 @@ Reason:     CI checks failed for 4bb0717. Release blocked.
 ```
 
 `deployment-drift` now sits with `backup-main` in the set the train ignores: both observe the
-deployment rather than judge the code. The evidence jobs (`evidence`, `archive`) joined them
-later, for the same reason: they record what CI produced.
+deployment rather than judge the code. The evidence jobs (`evidence`, `archive`) and the
+screenshot walkthrough joined them later, for the same reason: they record what CI produced.
 
 ### And a third fault behind the second
 
@@ -251,17 +251,28 @@ past that, so both projects failed on every commit — previews of `main` includ
 "Deployment failed". The branch list is now one anchored regex, and
 `scripts/vercel-config.test.mjs` pins the length and which refs build.
 
+**A blank branch name builds.** `ignoreCommand` reads `$VERCEL_GIT_COMMIT_REF`, which Vercel leaves
+out when "Automatically expose System Environment Variables" is off. A blank name used to match
+nothing and cancel the build, production included, with nothing here to show for it. Now it builds:
+`git.deploymentEnabled` has already refused every other branch by then, and does not use the variable.
+
 The train's own health check did not notice either. It read the latest deployment of every
 environment whose name contained `production` among the last 15, and the storybook project's had
 long fallen out of that window behind previews — so it saw `Production – design-system`, a
 different project that deploys `main`, report success, and read that as this site being healthy.
 
-It now reads one environment, `Production – design-system-storybook`, matched exactly and asked
+It now reads the site's own environment, matched exactly and asked
 for with the deployments API's `?environment=` filter, so no number of previews can push it out of
 view. Finding no deployment for that environment is a reason to deploy, not a quiet `SKIP`. The
 selection is a pure function in `scripts/release-train-deployment.mjs`, tested beside
 `scripts/release-train-checks.mjs`: another project's deployment is ignored, a missing one departs,
 a failed one redeploys.
+
+Vercel uses two names for that environment: `Production – design-system-storybook`, and plain
+`Production`, apparently whenever this is the only project connected to the repository. When it went
+back to the plain name in December, the train read a September record as the latest and called every
+build outdated. Both names are read now, and a plain `Production` counts only when it is served from
+the storybook project's own address.
 
 ### Deploying on command
 
@@ -327,18 +338,20 @@ consumer would write:
 "foundations-button": {
   "name": "Button",
   "import": "import { Button } from \"@rtkelly-labs/design-system\";",
-  "reactDocgenTypescript": { "props": { "variant": …, "size": …, "bracketed": …, "href": … } }
+  "docgen": { "$ref": "../services/core/docgen/foundations-button.json#/components/foundations-button" }
 }
 ```
 
+The props are in the file `docgen` points at, under `reactComponentMeta.props` (Storybook 11 moved
+them out of the manifest itself).
+
 It was **not being produced**. Storybook 10.4 renamed the flag and defaults it to `true`; this
-repo is on 10.5.5 and a real build emitted no `manifests/` directory at all. So the flag is
+repo was on 10.5.5 and a real build emitted no `manifests/` directory at all. So the flag is
 declared rather than relied on, and `check:docgen-props` asserts the file exists and that most
 entries carry props — a manifest from an extractor that emits nothing would describe the
 catalogue as propless and look authoritative doing it.
 
-It resolves more than the docs pages do: `Button`'s union yields five props here and two on
-its own page, so this is the surface worth pointing a tool at.
+The docs pages read the same files, so the two agree.
 
 `@storybook/addon-mcp` would expose it over MCP. Not added — that is a decision about
 exposing an endpoint, not a build setting, and belongs with whoever wants the integration.
@@ -407,10 +420,10 @@ The blog's Storybook is deployed by a second Vercel project reading
 `blog-storybook`. That project needs **"Include source files outside of the Root
 Directory in the Build Step"** ticked by hand — the Vercel provider does not expose it.
 
-Both repos are on Storybook 10 — this one on 10.5, the blog on 10.4 — so host and
+This repo is on Storybook 11 and the blog on 10.4, so host and
 ref agree on the `index.json` v5 format the manager reads. That was not true when
 this was written: #23 aligned them precisely so composition would not depend on
-cross-major tolerance. Keep them on the same major; see
+cross-major tolerance. Keep them on the same major — the blog has still to move to 11; see
 [`docs/evaluation.md`](./evaluation.md).
 
 
