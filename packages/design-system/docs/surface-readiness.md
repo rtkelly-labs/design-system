@@ -85,8 +85,8 @@ have survived a story. Retag each one when something depends on it.
   `Components/Data/TreeView`; and `Components/Overlays/CommandPalette`.
 - The set for inspecting code: `Components/Layout/SplitPane`; `Components/Data/DependencyCircle`, `ScatterChart`; and under
   `Components/Code`, `CodeView`, `ReferenceList`, `DependencyLink`, `SymbolCard`, `SymbolPopover`,
-  `DependencyNeighbours`, `FileStrips`, `DependencyLayers`. No tool draws a codebase with
-  them yet.
+  `DependencyNeighbours`, `FileStrips`, `DependencyLayers`. `SaaS/Code Inspector` composes them, and no
+  tool draws a codebase with them yet.
 
 The vocabulary is Storybook's own feature lifecycle — `stable`, `experimental`, `preview`,
 `deprecated` — rather than a second one to maintain. A group cannot be added to the sidebar
@@ -288,8 +288,8 @@ An application shell was the thing missing underneath all of these until
 [#247](https://github.com/rtkelly-labs/design-system/issues/247) extracted `AppShell`,
 `AppSidebar`, `AppSidebarNav`, `AppTopbar` and `AppMain`: a persistent sidebar at desktop
 width that becomes a left `Drawer` below it, a consumer-supplied navigation tree, and the
-account area as a slot rather than a signed-in user. (`AppShell` has since been removed:
-`IndexShell` replaces it, with no fixed navigation.)
+account area as a slot rather than a signed-in user. (That `AppShell` has since been replaced by one with
+no fixed navigation, under the same name.)
 [#249](https://github.com/rtkelly-labs/design-system/issues/249) then removed `AdminDashboardLayout`
 rather than keep a second shell model beside it. Its navigation, signed-in user, KPI values,
 bank-ingestion table and `TRIGGER SYNC` are story fixtures now (`SaaS/AdminDashboard`, *Finance

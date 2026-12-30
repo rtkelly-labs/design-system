@@ -1,5 +1,5 @@
-import { IndexShell, ShellPage } from '../../components/IndexShell';
-import type { IndexShellGroup } from '../../components/IndexShell';
+import { AppShell, ShellPage } from '../../components/AppShell';
+import type { AppShellGroup } from '../../components/AppShell';
 import { Badge } from '../../components/Badge';
 import { StatCard } from '../../components/StatCard';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/Table';
@@ -101,7 +101,7 @@ export interface RecordListProps {
 export function RecordList({ content, render = 'content' }: RecordListProps) {
   return (
     <div data-render={render}>
-      <IndexShell
+      <AppShell
         label={content.product}
         data-type-set="dense"
         groups={[{ label: 'Pages', items: content.nav.map((page) => ({ ...page, href: `#${page.id}` })) }]}
@@ -144,7 +144,7 @@ export function RecordList({ content, render = 'content' }: RecordListProps) {
             </TableBody>
           </Table>
         </ShellPage>
-      </IndexShell>
+      </AppShell>
     </div>
   );
 }

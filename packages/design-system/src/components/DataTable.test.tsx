@@ -520,6 +520,28 @@ describe('DataTable semantics', () => {
       expect(field.value).toBe('draft');
     });
 
+    it('keeps it when the columns are written inline, and draws what the new ones say', () => {
+      const ui = (unit: string) => (
+        <DataTable
+          columns={[
+            { header: 'Name', accessor: (row: TestItem) => <input aria-label={row.name} /> },
+            { header: 'Count', accessor: (row: TestItem) => <span>{`${row.count} ${unit}`}</span> },
+          ]}
+          data={testData}
+          keyExtractor={(row) => row.id}
+        />
+      );
+      const { rerender } = render(ui('ms'));
+      const field = screen.getByLabelText<HTMLInputElement>('Alpha');
+      const { count } = testData.find((row) => row.name === 'Alpha')!;
+      field.value = 'draft';
+      expect(screen.getByText(`${count} ms`)).toBeTruthy();
+      rerender(ui('s'));
+      expect(screen.getByLabelText('Alpha')).toBe(field);
+      expect(field.value).toBe('draft');
+      expect(screen.getByText(`${count} s`)).toBeTruthy();
+    });
+
     it('sorts that cell by sortValue', () => {
       table((row) => <Status value={row.name} />, (row) => row.name);
       fireEvent.click(screen.getByRole('button', { name: 'Name' }));

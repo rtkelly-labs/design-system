@@ -60,6 +60,9 @@ export * from './components/review';
 // lints at budget zero with exactly these.
 export { TOKEN_RULES, scanRules, scanTokenRules } from './lib/tokenRules';
 export type { Finding, TokenRule } from './lib/tokenRules';
+// The type rules, for the same reason. `ds-lint` runs both over a consumer's files.
+export { TYPE_RULES, TYPE_EXCEPTION_MARKER, scanTypeRules, typeExceptions } from './lib/typeRules';
+export type { TypeRule } from './lib/typeRules';
 export * from './components/Avatar';
 export * from './components/PageTitle';
 export * from './components/PageHeader';
@@ -134,7 +137,7 @@ export * from './components/CommandPalette';
 // pieces, with the sidebar off-canvas in a `Drawer` below desktop width.
 // The shell with no permanent chrome: one floating icon, and a bar only on a
 // page that has something to keep on screen (DESIGN.md §10).
-export * from './components/IndexShell';
+export * from './components/AppShell';
 
 // System feedback — the three states an application has besides "loaded".
 // One vocabulary on purpose: the same motion tokens, the same reduced-motion

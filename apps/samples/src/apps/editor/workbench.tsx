@@ -4,8 +4,8 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { Group, Panel } from 'react-resizable-panels';
-import { Button, IndexShell, PlayIcon, ShellPage } from '@rtkelly-labs/design-system';
-import type { IndexShellSetting } from '@rtkelly-labs/design-system';
+import { Button, AppShell, PlayIcon, ShellPage } from '@rtkelly-labs/design-system';
+import type { AppShellSetting } from '@rtkelly-labs/design-system';
 import { useEmbedded } from '@/samples/useEmbedded';
 import { usePageSetting } from '@/samples/usePageSetting';
 import { Code } from './code';
@@ -46,7 +46,7 @@ const SIDES: Record<Side, string> = { files: 'Files', changes: 'Changes' };
 export default function EditorWorkbench() {
   const embedded = useEmbedded();
   const [wrap, setWrap] = useState(false);
-  const longLines = useMemo<IndexShellSetting>(() => ({
+  const longLines = useMemo<AppShellSetting>(() => ({
     label: 'Long lines',
     value: wrap ? 'wrap' : 'scroll',
     choices: [{ value: 'scroll', label: 'Scroll' }, { value: 'wrap', label: 'Wrap' }],
@@ -58,9 +58,9 @@ export default function EditorWorkbench() {
   return embedded ? <OwnShell longLines={longLines}>{page}</OwnShell> : page;
 }
 
-function OwnShell({ longLines, children }: { longLines: IndexShellSetting; children: ReactNode }) {
+function OwnShell({ longLines, children }: { longLines: AppShellSetting; children: ReactNode }) {
   return (
-    <IndexShell
+    <AppShell
       label="Editor menu"
       groups={[]}
       shortcut={false}
@@ -68,7 +68,7 @@ function OwnShell({ longLines, children }: { longLines: IndexShellSetting; child
       settings={[longLines]}
     >
       {children}
-    </IndexShell>
+    </AppShell>
   );
 }
 

@@ -81,15 +81,15 @@ column is as good as its date.
 | Long-form content | `Prose` / `BlogPost` — the author card from a `BlogAuthor` (name, initials, `Avatar`, link, description) or the `authorCard` slot | `ready` | `rig` (`Prose`) | |
 | Documentation | the docs system (`DocsLayout`, `CodeTabs`, …) | `ready` | `docs` | |
 | Marketing | `Hero`, `FeatureGrid` + `Feature`, `PricingGrid` + `PricingTier`, `CTASection` — `SaasLandingPage` is one composition of them | `ready` | no one yet | |
-| Application layout | `IndexShell` + `ShellPage` / `ShellPageTitle` / `ShellPanel` — one corner control opens an index of every destination, as a list or as tiles (`menu="launcher"`, with `live` figures on them and one coloured by `highlight`), and `dock` keeps a few pages under the bottom edge for a mouse; at desktop width a page gets a bar only when it passes `context` to keep on screen, and below it always; `SaaS/AdminDashboard` composes two unrelated admins on it; a page adds its own entries, actions and content to the index with a `ShellPanel` ([`DESIGN.md` §10](../../../DESIGN.md)) | `ready` | no one yet | |
+| Application layout | `AppShell` + `ShellPage` / `ShellPageTitle` / `ShellPanel` — one corner control opens an index of every destination, as a list or as tiles (`menu="launcher"`, with `live` figures on them and one coloured by `highlight`), and `dock` keeps a few pages under the bottom edge for a mouse; at desktop width a page gets a bar only when it passes `context` to keep on screen, and below it always; `SaaS/AdminDashboard` composes two unrelated admins on it; a page adds its own entries, actions and content to the index with a `ShellPanel` ([`DESIGN.md` §10](../../../DESIGN.md)) | `ready` | no one yet | |
 | General site layout | `SiteHeader` (skip link, breakpoint swap to `MobileNav`) / `SiteFooter` | `ready` | no one yet | |
 | Find one of many, or several | `Combobox` / `MultiCombobox` — typing narrows the list, which can be in groups; `onSearch` for options fetched as you type | `ready` | no one yet | |
 | Pick a day, a time or a range of days | `DatePicker` / `DateTimePicker` / `DateRangePicker` — typed in the browser's date fields or picked from a calendar; `min`, `max` and days ruled out | `ready` | no one yet | |
 | Set a number by feel | `Slider` / `RangeSlider` | `ready` | no one yet | |
 | Open and close sections | `Accordion` + `AccordionItem` — closed text stays findable in the page | `ready` | no one yet | |
-| Browse things inside things | `TreeView` — one tab stop, one item chosen. **Missing:** choosing several, children fetched on opening, windowing for thousands of rows | `partial` | no one yet | #346 |
+| Browse things inside things | `TreeView` — one tab stop; one item chosen, or any number ticked with `checkable`; a branch can fetch what is in it when it opens. **Missing:** windowing for thousands of open rows | `partial` | no one yet | #346 |
 | Find and run a command | `CommandPalette` — grouped commands found by typing; the consumer binds the key. **Missing:** the parts #158 asks for, to compose one from children | `partial` | no one yet | #158 |
-| Choose a theme | with the reader's accessibility settings — in `DocsHeader` and `IndexShell` already, and `A11yMenu` for any other header | `ready` | `docs` (inside `DocsHeader`) | |
+| Choose a theme | with the reader's accessibility settings — in `DocsHeader` and `AppShell` already, and `A11yMenu` for any other header | `ready` | `docs` (inside `DocsHeader`) | |
 | Select rows | `DataTable` with `selectedKeys` and `onSelectionChange` — by key, so it survives a sort and a page change; a row can refuse and say why | `ready` | `rig` | |
 
 ### Review a change
@@ -155,7 +155,7 @@ use a dash and a colour for is in [ADR 0019](./adr/0019-architecture-drawings.md
 ## The proof: account flows
 
 `SaaS/Account Flows` ([#252](https://github.com/rtkelly-labs/design-system/issues/252)) composes four
-flows — sign in, create an account, reset a password, account settings inside `IndexShell` — from the
+flows — sign in, create an account, reset a password, account settings inside `AppShell` — from the
 rows above, and `tests/a11y.spec.ts` completes each one from the keyboard. It is the check that the
 form rows are `ready` together and not only one at a time. What it found:
 
@@ -197,7 +197,7 @@ Nothing below blocks 1.0 unless it has a row above. Where the answer is a stand-
 | Disclosure | `Accordion` with one item |
 | Feed | **Not built** |
 | Grid | **Not built.** `DataTable` is a table: its cells cannot be moved between or edited (#347) |
-| Landmarks | `SiteHeader`, `SiteFooter`, `IndexShell` |
+| Landmarks | `SiteHeader`, `SiteFooter`, `AppShell` |
 | Link | `Button` with `href`, `Prose`. **Not built:** a text link outside `Prose` (#300) |
 | Listbox | inside `Select`, `Combobox` and `MultiCombobox`. **Not built** open on the page |
 | Menu and menubar | `Menu`, `ContextMenu`. **Not built:** a menubar |

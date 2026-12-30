@@ -9,6 +9,7 @@ import {
   sortFns,
   tableFeatures,
   useTable,
+  type CellContext,
   type ColumnDef,
   type RowData,
   type SortingState,
@@ -117,9 +118,21 @@ function isSortable<T>(column: Column<T>, rows: readonly T[] = []): boolean {
   return rows.some((row) => sortKey(column, row) !== undefined);
 }
 
-interface DataTableColumnMeta {
+interface DataTableColumnMeta<T = unknown> {
   className?: string;
   rowHeader?: boolean;
+  /** What a `Column` draws, for `SimpleCell`. */
+  accessor?: Column<T>['accessor'];
+}
+
+/**
+ * The cell of every `Column`. TanStack renders `cell` as a component, so it is one function for all
+ * of them: a new one per render, from columns written inline, would remount every cell and lose
+ * what was typed in it.
+ */
+function SimpleCell<T extends RowData>({ column, row, getValue }: CellContext<typeof FEATURES, T, unknown>): ReactNode {
+  const { accessor } = column.columnDef.meta as DataTableColumnMeta<T>;
+  return typeof accessor === 'function' ? accessor(row.original) : (getValue() as ReactNode);
 }
 
 // What a press on a sort button does, keyed by the column's next order so the
@@ -243,7 +256,11 @@ export type DataTableProps<T extends RowData> = DataTableSharedProps<T> &
       }
     | {
         table?: never;
-        /** Column definitions (either simple Column<T>[] or DataTableColumnDef<T>[]) */
+        /**
+         * Column definitions: simple `Column<T>[]`, which can be written inline, or TanStack's, typed
+         * `DataTableColumnDef<T>[]`, which cannot. TanStack renders the `cell` of one as a component, so
+         * a new one on each render remounts its cells. Define those outside the component or memoise them.
+         */
         columns: Column<T>[] | DataTableColumnDef<T>[];
         data: T[];
         /** `false` turns sorting off for every column. Defaults to `true`. */
@@ -291,9 +308,8 @@ export function DataTable<T extends RowData>({
     scrollElementRef,
   } = virtualization ?? {};
 
-  // Normalize columns if legacy format is provided. Not from `data`: TanStack
-  // renders `cell` as a component, so a new function per refresh remounts every
-  // cell, and an editor in one loses what was typed.
+  // Normalize columns if legacy format is provided. Not from `data`, which
+  // refreshes more often than the columns do.
   const normalizedColumns = useMemo<DataTableColumnDef<T>[]>(() => {
     if (!columns) return [];
 
@@ -310,13 +326,9 @@ export function DataTable<T extends RowData>({
         header: legacy.header,
         enableSorting: legacy.enableSorting ?? true,
         accessorFn: (row: T) => (readsCellText(legacy) ? sortKey(legacy, row) ?? '' : sortKey(legacy, row)),
-        cell: (info: any) => {
-          if (typeof legacy.accessor === 'function') {
-            return legacy.accessor(info.row.original);
-          }
-          return info.getValue() as ReactNode;
-        },
+        cell: SimpleCell,
         meta: {
+          accessor: legacy.accessor,
           className: legacy.className,
           rowHeader: legacy.rowHeader,
         },
