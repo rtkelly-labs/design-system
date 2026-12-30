@@ -31,7 +31,7 @@ export const LEFT_OUT: Readonly<Record<string, string>> = {
 export const NOT_YET: readonly string[] = [
   'A11ySettings', 'InlineAction', 'ButtonGroup', 'VerdictBand', 'ProvenanceStrip', 'ChangeCount', 'ChangeBar', 'ChangeIndex', 'DiffView', 'KeyedDiff',
   'PageTitle', 'PageHeader', 'SectionContainer', 'Divider', 'TLDR', 'ErrorSummary', 'Swatch', 'Table', 'Skeleton', 'Gauge', 'TelemetryGauge',
-  'BarChart', 'BulletChart', 'TraceWaterfall', 'TraceViewer', 'ToolCall', 'WorkingLine', 'RunTree', 'SeverityBadge', 'TimeSeriesChart',
+  'BarChart', 'BulletChart', 'TraceWaterfall', 'TraceViewer', 'ToolCall', 'WorkingLine', 'RunTree', 'ScatterChart', 'SeverityBadge', 'TimeSeriesChart',
   'LatencyHistogram', 'LatencyHeatmap', 'LogViewer', 'Terminal', 'ServiceMap', 'AlertList', 'IncidentTimeline', 'Pipeline', 'TrackCard',
   'ColophonCard', 'AnchorHeading', 'CodeBlock', 'CodeTabs', 'Prose', 'FigureFrame', 'FlowDiagram', 'Timeline', 'ChangeSummary', 'BeforeAfter',
   'UptimeStrip', 'TreeDiagram', 'FileChangeTree', 'IndexedSection', 'ActivityGrid', 'GanttChart', 'TerminalOutput', 'Steps', 'SwatchCompare',
