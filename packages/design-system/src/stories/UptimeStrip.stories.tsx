@@ -13,7 +13,7 @@ export default meta;
 type Story = StoryObj<typeof UptimeStrip>;
 
 /** Mixed service states show the compact status vocabulary. */
-export const Default: Story = { args: { days: 'ok ok ok degraded ok down ok empty ok', from: 'MAR 01', to: 'MAR 09' }, render: (args) => <FigureFrame title="API uptime"><UptimeStrip {...args} /></FigureFrame> };
+export const Default: Story = { args: { days: 'ok ok ok degraded ok down ok empty ok', from: '1 Mar', to: '9 Mar' }, render: (args) => <FigureFrame title="API uptime"><UptimeStrip {...args} /></FigureFrame> };
 
 /** A longer strip wraps into fixed columns and uses the ASCII glyph set. */
 export const LongRange: Story = { args: { days: ['ok', 'ok', 'degraded', 'ok', 'ok', 'ok', 'down', 'ok', 'ok', 'ok', 'ok', 'ok'], columns: 6, glyphs: 'ascii', palette: 'multi' }, render: (args) => <FigureFrame title="Worker uptime"><UptimeStrip {...args} /></FigureFrame> };

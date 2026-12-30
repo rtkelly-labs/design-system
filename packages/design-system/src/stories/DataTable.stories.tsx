@@ -300,14 +300,14 @@ export const AppearanceMatrix: Story = {
         >
           <div className="flex items-baseline justify-between gap-4 border-b border-edge-subtle pb-2">
             <h2 className="font-display text-xl font-bold">{LEVELS[level].label}</h2>
-            <span className="font-mono text-xs uppercase text-content-muted">
+            <span className="text-xs text-content-muted">
               {LEVELS[level].polarity} level
             </span>
           </div>
 
           <section className="space-y-2">
-            <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-content-secondary">
-              01 // Quiet ruled
+            <h3 className="text-xs font-bold text-content-secondary">
+              Quiet ruled
             </h3>
             <DataTable
               appearance="quiet"
@@ -320,8 +320,8 @@ export const AppearanceMatrix: Story = {
           </section>
 
           <section className="space-y-2">
-            <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-content-secondary">
-              02 // Keyline index
+            <h3 className="text-xs font-bold text-content-secondary">
+              Keyline index
             </h3>
             <DataTable
               appearance="index"
