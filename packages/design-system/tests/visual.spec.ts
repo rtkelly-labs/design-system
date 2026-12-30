@@ -64,6 +64,8 @@ interface VisualCase {
  * depth within one.
  */
 const CASES: readonly VisualCase[] = [
+  { id: 'components-actions-forms-colorfield--nearest-role', snapshot: 'colorfield-nearest-role.png' },
+  { id: 'components-actions-forms-colorfield--with-an-error', snapshot: 'colorfield-with-an-error.png' },
   { id: 'components-actions-forms-button--default', snapshot: 'button-default.png' },
   { id: 'components-content-card--default', snapshot: 'card-default.png' },
   // DESIGN.md §6: a quiet page with one strong card and one primary action.
@@ -113,6 +115,8 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-overlays-popover--open', snapshot: 'popover-open.png' },
   { id: 'components-overlays-a11ymenu--open', snapshot: 'a11ymenu-open.png' },
   { id: 'components-overlays-menu--actions', snapshot: 'menu-actions.png' },
+  { id: 'components-overlays-contextmenu--on-a-row', snapshot: 'contextmenu-on-a-row.png' },
+  { id: 'components-overlays-contextmenu--nested-areas', snapshot: 'contextmenu-nested-areas.png' },
   // `fullPage`: the report frame is a page, and the part most likely to drift
   // — the header strip against the body rhythm — is only visible whole.
   {
@@ -192,6 +196,8 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-actions-forms-checkbox--all-states', snapshot: 'checkbox-all-states.png' },
   { id: 'components-actions-forms-a11ysettings--changed', snapshot: 'a11ysettings-changed.png' },
   { id: 'components-actions-forms-segmentedcontrol--default', snapshot: 'segmentedcontrol-default.png' },
+  { id: 'components-actions-forms-filedrop--with-staged-files', snapshot: 'filedrop-with-staged-files.png' },
+  { id: 'components-actions-forms-filedrop--with-an-error', snapshot: 'filedrop-with-an-error.png' },
   { id: 'components-actions-forms-switch--all-states', snapshot: 'switch-all-states.png' },
   // The groups (#239), on their `AllStates` stories for the same reason: the
   // legend, the group message, the invalid border and group- and option-level
@@ -1151,6 +1157,27 @@ test.describe('Control rows', () => {
         if (row.expect !== 'flagged') expect.soft(row.findings, row.name).toEqual([]);
         else expect.soft(row.findings.length, `${row.name} is a known misalignment and must be flagged`).toBeGreaterThan(0);
       }
+    });
+  }
+});
+
+test.describe('Tab strips', () => {
+  // A wrapping row sizes its items by their content, so it is where a strip would push its box wider.
+  for (const story of ['default', 'controlled', 'underline', 'editor']) {
+    test(`${story} scrolls in a narrow wrapping row, and does not widen it`, { tag: '@chromium-only' }, async ({ page }) => {
+      const id = `components-navigation-tabs--${story}`;
+      await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+      await waitForStoryReady(page, id);
+      const found = await page.locator('[data-slot="tabs-list"]').first().evaluate((strip) => {
+        const tabs = strip.closest('[data-slot="tabs"]')!;
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;flex-wrap:wrap;width:150px';
+        tabs.replaceWith(row);
+        row.append(tabs);
+        return { tabs: tabs.getBoundingClientRect().width, scrolls: strip.scrollWidth > strip.clientWidth, overflow: getComputedStyle(strip).overflowX };
+      });
+      expect(found.tabs).toBeLessThanOrEqual(150);
+      expect(found).toMatchObject({ scrolls: true, overflow: 'auto' });
     });
   }
 });

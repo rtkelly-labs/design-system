@@ -51,6 +51,13 @@ async function navigateAppSidebar(page: Page, itemLabel: string): Promise<void> 
   await page.locator('[data-slot="app-sidebar"]').getByRole('button', { name: itemLabel }).click();
 }
 
+/** The desktop's windows are iframes, which the page's own load does not wait for when they are added after it. */
+async function framesReady(page: Page): Promise<void> {
+  for (const name of ['Console', 'Inbox', 'Editor']) {
+    await page.frameLocator(`iframe[title="${name}"]`).locator('main').first().waitFor({ state: 'attached' });
+  }
+}
+
 /**
  * Scroll an element into view at the top of the viewport so a specific band of
  * a tall static page is framed cleanly.
@@ -368,6 +375,81 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         drive: async (page) => {
           await page.getByRole('combobox', { name: 'Search the project' }).fill('cursor');
           await page.getByRole('listbox', { name: 'Found in the project' }).waitFor({ state: 'visible' });
+        },
+      },
+    ],
+  },
+  {
+    slug: 'desktop',
+    paths: [
+      {
+        id: 'default',
+        label: 'Three windows',
+        description: 'The console, the inbox and the editor open over each other, with the editor in front.',
+        kind: 'default',
+        drive: framesReady,
+      },
+      {
+        id: 'raised',
+        label: 'Another in front',
+        description: 'The inbox brought to the front from the bar of open windows.',
+        kind: 'view',
+        drive: async (page) => {
+          await framesReady(page);
+          await page.getByRole('navigation', { name: 'Open windows' }).getByRole('button', { name: 'Inbox' }).click();
+        },
+      },
+      {
+        id: 'empty',
+        label: 'No windows',
+        description: 'Every window minimised, leaving the apps.',
+        kind: 'empty',
+        drive: async (page) => {
+          await page.getByRole('button', { name: 'Show the desktop' }).click();
+          await page.getByRole('region', { name: 'Editor' }).waitFor({ state: 'hidden' });
+        },
+      },
+      {
+        id: 'overview',
+        label: 'Every window at once',
+        description: 'The open windows made small and set side by side, each with its name.',
+        kind: 'view',
+        drive: async (page) => {
+          await framesReady(page);
+          await page.getByRole('button', { name: 'Show all windows' }).click();
+          await page.getByRole('list', { name: 'All windows' }).waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'notifications',
+        label: 'Notifications',
+        description: 'What the apps have said, with the theme and the weight under it.',
+        kind: 'overlay',
+        drive: async (page) => {
+          await framesReady(page);
+          await page.getByRole('button', { name: /^Notifications/ }).click();
+          await page.getByRole('dialog', { name: 'Notifications' }).waitFor({ state: 'visible' });
+        },
+      },
+    ],
+  },
+  {
+    slug: 'colours',
+    paths: [
+      {
+        id: 'default',
+        label: 'A token of the system',
+        description: 'A colour that is a token already, with the nearest one for each job and how it reads on each ground.',
+        kind: 'default',
+      },
+      {
+        id: 'unreadable',
+        label: 'Not a colour yet',
+        description: 'Half a colour typed: the field says so, and the answers stay with the last one.',
+        kind: 'error',
+        drive: async (page) => {
+          await page.getByRole('textbox', { name: 'Colour', exact: true }).fill('#1f');
+          await page.getByText('Enter hex or rgb()').waitFor({ state: 'visible' });
         },
       },
     ],

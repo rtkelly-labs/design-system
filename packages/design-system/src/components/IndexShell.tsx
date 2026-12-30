@@ -680,7 +680,7 @@ function FooterCorner({ settings, facts, a11y, always }: FooterProps & { always:
     >
       <div className={styles.panel()}>
         {settings.map((setting) => (
-          <SegmentedControl key={setting.label} {...setting} className="flex-wrap justify-between text-base" />
+          <SegmentedControl key={setting.label} {...setting} data-control-size="sm" className="flex-wrap justify-between text-base" />
         ))}
         {a11y && (
           <section aria-label="Accessibility" className={cn(settings.length > 0 && 'border-t-2 border-edge-subtle pt-4')}>

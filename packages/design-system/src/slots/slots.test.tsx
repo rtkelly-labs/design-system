@@ -34,6 +34,7 @@ const OPAQUE: Record<string, string> = {
   Popover: PORTAL,
   Tooltip: PORTAL,
   Menu: PORTAL,
+  ContextMenu: PORTAL,
   MenuItem: PORTAL,
   MenuRadioGroup: PORTAL,
   MenuRadioItem: PORTAL,

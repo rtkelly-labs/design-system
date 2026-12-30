@@ -123,12 +123,14 @@ describe('compendium coverage', () => {
     const missing: string[] = [];
     for (const plate of PLATES) {
       const all = exercised(plate);
+      // A component excused from showing its slot has only this to say its plate uses it.
+      if (plate.component in CLIENT_ONLY_PARTS && !all.has((ds as Record<string, unknown>)[plate.component])) missing.push(plate.component);
       const parts = analysis.exports.filter((e) => e.class === 'part' && e.parent === plate.component);
       for (const part of parts) {
         if (!all.has((ds as Record<string, unknown>)[part.name])) missing.push(`${plate.component} -> ${part.name} (${part.basis})`);
       }
     }
-    expect(missing, 'part not exercised in its parent plate; add it to a story or a custom state').toEqual([]);
+    expect(missing, 'part, or component excused from showing its slot, not exercised in its plate; add it to a story or a custom state').toEqual([]);
   });
 
   it('every plate renders something', () => {
@@ -187,8 +189,8 @@ describe('compendium coverage', () => {
       else if (!(name in CLIENT_ONLY_PARTS)) missing.push(`${plate.component}${name === plate.component ? '' : ` -> ${name}`}: no data-slot="${slotLabel(name)}" in the plate`);
     }
     expect(missing, 'The design system carries the slot (see scripts/slot-contract.mjs); a plate must show the component or part it claims').toEqual([]);
-    const parts = new Set(analysis.byClass.part);
-    expect(Object.keys(CLIENT_ONLY_PARTS).filter((n) => shown.has(n) || !parts.has(n)), 'CLIENT_ONLY_PARTS entry now shown, or no longer a part: delete it').toEqual([]);
+    const used = new Set([...analysis.byClass.part, ...plated]);
+    expect(Object.keys(CLIENT_ONLY_PARTS).filter((n) => shown.has(n) || !used.has(n)), 'CLIENT_ONLY_PARTS entry now shown, or no longer a part or a plated component: delete it').toEqual([]);
   });
 });
 
