@@ -7,6 +7,7 @@ export const PROPS = {
   },
   Badge: {
     accent: ['danger', 'info', 'primary', 'quiet', 'secondary', 'success', 'tertiary', 'warning'],
+    status: [false, true],
   },
   Button: {
     pending: [false, true],
@@ -76,6 +77,7 @@ export const PROPS = {
   },
   SeverityBadge: {
     severity: ['critical', 'debug', 'error', 'fatal', 'firing', 'info', 'pending', 'resolved', 'silenced', 'trace', 'warn', 'warning'],
+    status: [false, true],
   },
   Skeleton: {
     shape: ['avatar', 'block', 'heading', 'text'],

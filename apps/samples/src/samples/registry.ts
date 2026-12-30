@@ -201,7 +201,7 @@ export const SAMPLES: readonly SampleDef[] = [
   },
   {
     slug: 'sandbox',
-    group: 'tiers',
+    group: 'system',
     title: 'Sandbox',
     lede: 'Combinations of the components drawn from a number: toolbars, forms, tables and whole pages, with what to hold and the code of each.',
     source: 'local',
