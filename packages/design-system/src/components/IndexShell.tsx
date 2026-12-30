@@ -787,7 +787,7 @@ function MoreBelow({ scroller }: { scroller: HTMLElement | null }) {
       if (scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight <= SCROLL_PADDING) return setBelow(null);
       const end = scroller.getBoundingClientRect().bottom - (strip.current?.offsetHeight ?? 0);
       const headings = [...scroller.querySelectorAll('[data-slot="index-shell-group"]')];
-      setBelow(headings.filter((one) => one.getBoundingClientRect().bottom > end).map((one) => one.textContent).join(', '));
+      setBelow(headings.filter((one) => one.getBoundingClientRect().top >= end).map((one) => one.textContent).join(', '));
     };
     measure();
     scroller.addEventListener('scroll', measure, { passive: true });

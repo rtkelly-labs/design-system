@@ -21,6 +21,7 @@ const pagesIn = (group: SampleGroup): IndexShellPage[] =>
     label: sample.short ?? sample.title,
     href: `/${sample.slug}/`,
     description: sample.lede,
+    keywords: [sample.title, sample.keywords].filter(Boolean).join(' '),
   }));
 
 const titleOf = (group: SampleGroup) => SAMPLE_GROUPS.find((one) => one.id === group)?.title ?? group;

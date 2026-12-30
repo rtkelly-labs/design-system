@@ -69,6 +69,8 @@ export interface SampleDef {
   title: string;
   /** Its name in the menu, where a section it is in has said the rest. */
   short?: string;
+  /** Other words a search of the menu should find it by. */
+  keywords?: string;
   /** One sentence for the index card and the page's meta description. */
   lede: string;
   source: 'local' | 'package';
@@ -186,6 +188,7 @@ export const SAMPLES: readonly SampleDef[] = [
     slug: 'code',
     group: 'system',
     title: 'Code colours',
+    keywords: 'code in many languages syntax highlighting',
     lede: 'Fourteen short files, from TypeScript to SQL, each written to put the code colours next to each other.',
     source: 'local',
   },

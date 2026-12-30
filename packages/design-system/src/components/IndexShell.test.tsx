@@ -85,6 +85,12 @@ describe('an index longer than its window', () => {
     expect(more().getAttribute('aria-label')).toBe('More below');
   });
 
+  it('does not name a group whose heading is still partly in view', () => {
+    renderShell({ defaultOpen: true });
+    cutAt(slot('index-shell-nav'), { window: 200, content: 400, headings: [30, 190] });
+    expect(more().getAttribute('aria-label')).toBe('More below');
+  });
+
   it('is gone at the end, with only the padding out of view', () => {
     renderShell({ defaultOpen: true });
     const nav = slot('index-shell-nav');
