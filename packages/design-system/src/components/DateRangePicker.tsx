@@ -129,7 +129,7 @@ export const DateRangePicker = forwardRef<HTMLFieldSetElement, DateRangePickerPr
       {...dateInputProps(() => {
         if (!locked) onOpenChange(true);
       })}
-      className={fieldControl({ invalid: Boolean(error), size: size ?? 'inherit' }).control({ class: ['min-w-36 flex-1 basis-0', DATE_INPUT] })}
+      className={fieldControl({ invalid: Boolean(error), size: size ?? 'inherit' }).control({ class: ['w-36 min-w-36 flex-auto', DATE_INPUT] })}
     />
   );
 
@@ -146,7 +146,7 @@ export const DateRangePicker = forwardRef<HTMLFieldSetElement, DateRangePickerPr
         <div ref={trigger as RefObject<HTMLDivElement | null>} data-slot="date-range-picker" className="-mt-1.5 flex w-full flex-wrap items-center gap-2">
           {day(0)}
           {/* One unit, so a narrow field breaks between the two days. */}
-          <div className="flex flex-1 items-center gap-2">
+          <div className="flex flex-auto items-center gap-2">
             <span aria-hidden="true" className="type-note text-content-muted">to</span>
             {day(1)}
             <BasePopover.Trigger
