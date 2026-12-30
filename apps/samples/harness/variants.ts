@@ -26,7 +26,10 @@ import type { VariantSpec } from './experiment.ts';
 export const CACHE = process.env.DS_SAMPLES_CACHE ?? path.join(homedir(), '.cache', 'design-system-samples');
 
 const read = (cmd: string, args: string[], cwd: string) => execFileSync(cmd, args, { cwd, encoding: 'utf8' }).trim();
-const run = (cmd: string, args: string[], cwd: string) => execFileSync(cmd, args, { cwd, stdio: 'inherit' });
+// A commit from before pnpm 11 does not say what pnpm-workspace.yaml says now: that a
+// skipped install script and a day-old version are both fine, and a script installs nothing.
+const PNPM = { PNPM_CONFIG_STRICT_DEP_BUILDS: 'false', PNPM_CONFIG_MINIMUM_RELEASE_AGE: '0', PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN: 'false' };
+const run = (cmd: string, args: string[], cwd: string) => execFileSync(cmd, args, { cwd, stdio: 'inherit', env: { ...process.env, ...PNPM } });
 
 /** What a variant reports about itself in `build-info.json` (written by `scripts/build-info.mjs`). */
 export interface BuildInfo {

@@ -4,6 +4,7 @@
   "private": true,
   "description": "Whole product pages built on @rtkelly-labs/design-system, and a harness for blind side-by-side trials of their variants.",
   "type": "module",
+  "packageManager": "pnpm@11.29.1",
   "engines": {
     "node": ">=22.18"
   },

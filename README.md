@@ -40,6 +40,10 @@ pnpm serve:deploy            # serve deploy-output/ as Vercel does (cleanUrls, t
 tarball it consumes never moves the root lockfile. `pnpm samples:install` does, and Orca's setup
 (`orca.yaml`) runs it in every new worktree.
 
+`packageManager` in `package.json` names the pnpm version, and CI reads it from there. pnpm 10 and
+later switch to it by themselves. pnpm 9 ignores it, and the settings in `pnpm-workspace.yaml` with
+it, so upgrade that first.
+
 Anything narrower is a package concern: `cd packages/design-system` and use the scripts
 documented in its `AGENTS.md`. CI does the same — every job sets
 `working-directory: packages/design-system`, so each step reads as it did when the
