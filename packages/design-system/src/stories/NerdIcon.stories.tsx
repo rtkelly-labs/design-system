@@ -95,7 +95,7 @@ export const TableSortDemo: Story = {
         Monospace table sort headers
       </h3>
       <div className="border-2 border-edge-strong bg-surface-base">
-        <div className="flex border-b-2 border-edge-strong bg-surface-raised text-xs font-bold uppercase">
+        <div className="flex border-b-2 border-edge-strong bg-surface-raised text-xs font-bold">
           <div className="px-4 py-2.5 flex-1 border-r-2 border-edge-strong flex items-center justify-between">
             <span>Repository</span>
             <NerdIcon name="sort" accent="muted" size="sm" />

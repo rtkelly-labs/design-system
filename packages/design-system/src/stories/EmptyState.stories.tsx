@@ -112,7 +112,7 @@ export const InATable: Story = {
   render: () => (
     <Card variant="panel" title="Statements" className="max-w-2xl">
       <div className="border-2 border-edge-strong">
-        <div className="flex gap-4 border-b-2 border-edge-strong bg-surface-base px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider text-content-secondary">
+        <div className="flex gap-4 border-b-2 border-edge-strong bg-surface-base px-4 py-3 text-xs font-bold text-content-secondary">
           <span className="w-1/2">Statement</span>
           <span className="w-1/4">Period</span>
           <span className="w-1/4">Status</span>
