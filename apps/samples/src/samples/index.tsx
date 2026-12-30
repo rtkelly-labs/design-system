@@ -38,7 +38,7 @@ import AtomicLadder from '@/tiers/AtomicLadder';
 import { CardStage } from '@/cards/CardStage';
 
 /** The sample pages, keyed by the slug in `./registry.ts`. */
-const SAMPLE_PAGES: Record<string, () => ReactNode> = {
+const SAMPLE_PAGES: Record<string, (props: { title?: string }) => ReactNode> = {
   kanban: () => <KanbanBoard />,
   inbox: () => (
     // Full height: the inbox's panes fill the viewport and scroll on their own. On a viewport too
@@ -67,16 +67,16 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
       </div>
     </main>
   ),
-  'docs-home': () => <DocsHomePage />,
-  'three-sides': () => <ThreeSidesPage />,
-  spiral: () => <SpiralPage />,
-  ridgeline: () => <RidgelinePage />,
-  peaks: () => <PeaksPage />,
-  eclipse: () => <EclipsePage />,
-  horizon: () => <HorizonPage />,
-  'still-water': () => <StillWaterPage />,
-  moonrise: () => <MoonrisePage />,
-  lines: () => <LinesPage />,
+  'docs-home': (props) => <DocsHomePage {...props} />,
+  'three-sides': (props) => <ThreeSidesPage {...props} />,
+  spiral: (props) => <SpiralPage {...props} />,
+  ridgeline: (props) => <RidgelinePage {...props} />,
+  peaks: (props) => <PeaksPage {...props} />,
+  eclipse: (props) => <EclipsePage {...props} />,
+  horizon: (props) => <HorizonPage {...props} />,
+  'still-water': (props) => <StillWaterPage {...props} />,
+  moonrise: (props) => <MoonrisePage {...props} />,
+  lines: (props) => <LinesPage {...props} />,
   observability: () => <ObservabilityConsole />,
   'review-report': () => (
     <main id="main-content" className="bg-surface-base text-content-primary">
@@ -102,8 +102,9 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
   'card-status': () => <CardStage card="status" />,
 };
 
-export function SamplePage({ slug }: { slug: string }) {
+/** `title` is what a front page says, in place of its own. */
+export function SamplePage({ slug, title }: { slug: string; title?: string }) {
   const render = SAMPLE_PAGES[slug];
   if (!render) throw new Error(`No sample page registered for "${slug}" in src/samples/index.tsx`);
-  return render();
+  return render({ title });
 }
