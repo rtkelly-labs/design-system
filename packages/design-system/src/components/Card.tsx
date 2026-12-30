@@ -208,10 +208,8 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
         )}
         {title && (
           <h3
+            className="type-body type-strong"
             style={{
-              fontFamily: semanticTokens.font.display,
-              fontSize: '1.1rem',
-              fontWeight: 800,
               color: accentColor || semanticTokens.text.primary,
               marginBottom: '0.75rem',
             }}
@@ -220,7 +218,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
           </h3>
         )}
         {description && (
-          <p style={{ fontFamily: semanticTokens.font.body, fontSize: '0.875rem', color: semanticTokens.text.primary, opacity: 0.9, lineHeight: 1.6 }}>
+          <p className="type-body text-content-primary opacity-90">
             {description}
           </p>
         )}
@@ -252,11 +250,9 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
           }}
         >
           <span
+            className="type-code type-strong"
             style={{
-              fontFamily: semanticTokens.font.mono,
-              fontSize: '0.85rem',
               color: semanticTokens.accent.secondary,
-              fontWeight: 700,
               // A file name is one unbreakable token: in a narrow card it must wrap inside the
               // header strip, not run out past the card border.
               minWidth: 0,
@@ -266,7 +262,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
             {computedFilename}
           </span>
           {art && (
-            <pre style={{ fontSize: 'var(--ds-type-caption)', color: semanticTokens.accent.primary, lineHeight: 1 }}>
+            <pre className="type-code leading-none text-accent-primary">
               {art}
             </pre>
           )}
@@ -294,17 +290,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
 
         <div style={{ padding: `${imgSrc ? inset('1.5rem') : '1.5rem'} ${inset('1.5rem')} ${inset('1.5rem')} ${insetLeft('1.5rem')}` }}>
           {title && (
-            <h2
-              style={{
-                marginBottom: '0.75rem',
-                fontSize: '1.5rem',
-                fontFamily: semanticTokens.font.display,
-                fontWeight: 700,
-                lineHeight: 1.3,
-                letterSpacing: '-0.01em',
-                color: semanticTokens.text.primary,
-              }}
-            >
+            <h2 className="mb-3 type-heading text-content-primary">
               {href ? (
                 <a href={href} aria-label={`Link to ${title}`} style={{ color: 'inherit', textDecoration: 'none' }}>
                   {title}
@@ -315,7 +301,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
             </h2>
           )}
           {description && (
-            <p style={{ marginBottom: '0.75rem', fontFamily: semanticTokens.font.body, fontSize: '0.9rem', color: semanticTokens.text.primary, opacity: 0.7, lineHeight: 1.6 }}>
+            <p className="mb-3 type-body text-content-primary opacity-70">
               {description}
             </p>
           )}
@@ -323,9 +309,8 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
           {href && (
             <a
               href={href}
+              className="type-body type-strong"
               style={{
-                fontFamily: semanticTokens.font.body,
-                fontWeight: 700,
                 color: semanticTokens.accent.primary,
                 textDecoration: 'none',
                 display: 'inline-block',

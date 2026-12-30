@@ -80,19 +80,14 @@ export const NoteBlock = forwardRef<HTMLDivElement, NoteBlockProps>(function Not
         <Icon size="md" color={config.color} />
         {/* DESIGN.md §6: a warning's label is a filled mark, its word on `statusGround.warning`. */}
         <span
-          className={type === 'warning' ? cn('border-2 px-1', STATUS_FILL.warning) : undefined}
-          style={{
-            fontFamily: semanticTokens.font.display,
-            fontWeight: 800,
-            fontSize: '0.875rem',
-            ...(type === 'warning' ? {} : { color: config.color }),
-          }}
+          className={cn('type-body type-strong', type === 'warning' && ['border-2 px-1', STATUS_FILL.warning])}
+          style={type === 'warning' ? undefined : { color: config.color }}
         >
           {title || config.defaultTitle}
         </span>
       </div>
       {/* In an article its paragraphs have margins, which the box's padding is instead of. */}
-      <div className="[&>:first-child]:mt-0 [&>:last-child]:mb-0" style={{ fontFamily: semanticTokens.font.body, fontSize: '0.875rem', color: semanticTokens.text.primary, lineHeight: 1.6 }}>
+      <div className="type-body text-content-primary [&>:first-child]:mt-0 [&>:last-child]:mb-0">
         {children}
       </div>
     </div>
