@@ -90,7 +90,7 @@ function DistributionBench() {
   const [scale, setScale] = useState<'linear' | 'log'>('linear');
   const [against, setAgainst] = useState(false);
   const [filter, setFilter] = useState(false);
-  const [kept, setKept] = useState<[number, number] | null>([300, 1200]);
+  const [kept, setKept] = useState<[number, number] | null>([240, 1200]);
   const inside = kept ? TIMES.filter((t) => t >= kept[0] && t < kept[1]).length : TIMES.length;
   const axis = view === 'bars' || view === 'cumulative';
   const filters = filter && axis && !against;
@@ -161,7 +161,7 @@ function RankedBench() {
         {show === 'value' && <Checkbox label="Mark the two weeks before" checked={against} onCheckedChange={setAgainst} />}
         <Checkbox label="As a filter" checked={switches} onCheckedChange={setSwitches} />
       </>}
-      written={`<RankedBars label="Runs by topic" items={topics}${show === 'change' ? ' show="change"' : ''}${against || show === 'change' ? ' againstLabel="The two weeks before"' : ''}${switches ? ' selected={topics} onSelect={toggle}' : ''} />`}
+      written={`<RankedBars label="Runs by topic" items={topics}${show === 'change' ? ' show="change"' : ''}${against || show === 'change' ? ' againstLabel="The two weeks before"' : ''}${switches ? ' selected={chosen} onSelect={toggle}' : ''} />`}
     >
       <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_14rem]">
         {['wide', 'narrow'].map((w) => (

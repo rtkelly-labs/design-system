@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DAY, axisOf, group, inOrder, middle, quantile, tally } from './measure';
+import { reach } from './Plot';
 import { valueText } from './Strips';
 import { fold } from './ShareBar';
 
@@ -24,6 +25,10 @@ describe('an axis', () => {
     }));
   });
   it('has nothing to draw for nothing', () => expect(axisOf([]).bins).toEqual([]));
+  it('puts nothing in a log bar that is not above zero', () => {
+    const values = [-1, 0, 1, 10, 100];
+    expect(group(values, (v) => v, axisOf(values, { scale: 'log' })).flat()).toEqual([1, 10, 100]);
+  });
   it('leaves out what a log scale cannot place', () => expect(axisOf([0, -1], { scale: 'log' }).bins).toEqual([]));
 });
 
@@ -44,9 +49,17 @@ it('folds the smallest parts together and loses none of them', () => {
   expect(fold(parts, 6)).toHaveLength(6);
 });
 
+it('reaches both ends of a range', () => {
+  expect(reach({ kind: 'range', values: [{ low: -10, mid: -5, high: 5 }, undefined] })).toEqual([-10, 5]);
+  expect(reach({ kind: 'range', values: [{ low: 10, mid: 20, high: 30 }] })).toEqual([0, 30]);
+});
+
 it('puts any kind of row into words', () => {
   const bin = { x0: 0.5, x1: 1, name: '' };
   expect(valueText({ key: 'a', kind: 'bars', values: [1, 0.25], say: (v) => `${v * 100}%` }, bin, 1)).toBe('25%');
+  expect(valueText({ key: 'a', kind: 'bars', values: [1, 24], against: [2, 8] }, bin, 1)).toBe('24 against 8');
+  expect(valueText({ key: 'a', kind: 'bars', values: [1, 24], against: [2, undefined] }, bin, 1)).toBe('24');
+  expect(valueText({ key: 'a', kind: 'range', values: [undefined, { low: 10, mid: 20, high: 30 }], say: (v) => `${v}s` }, bin, 1)).toBe('20s, 10s to 30s');
   expect(valueText({ key: 'a', kind: 'line', values: [1, undefined] }, bin, 1)).toBe('–');
   expect(valueText({ key: 'a', kind: 'events', marks: [{ x: 0.2, label: 'Early' }, { x: 0.6, label: 'Late' }] }, bin, 1)).toBe('Late');
   expect(valueText({ key: 'a', kind: 'spans', spans: [{ x0: 0, x1: 0.4, label: 'A' }, { x0: 0.4, x1: 1, label: 'B' }] }, bin, 1)).toBe('B');

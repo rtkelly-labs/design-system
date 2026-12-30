@@ -20,18 +20,19 @@ export const PAGES: ReadonlyArray<{ key: string; label: string; page: string; wh
   { key: 'loud', label: 'Loud', page: 'A wall screen, read from across the room', why: 'All of it', mix: loud('many', 'search', 'count', 'table', 'status', 'sorted', 'pager') },
 ];
 
-export const pageOf = (mix: Mix) => PAGES.find((p) => PARTS.every(({ key }) => p.mix[key] === mix[key]));
+export const pageOf = (mix: Mix) => PAGES.find((p) => p.mix.chart === mix.chart && PARTS.every(({ key }) => p.mix[key] === mix[key]));
 
 /** The page as it would be written. The view takes the commoner weight, and only the parts that differ say so. */
 export function markup(mix: Mix): string {
   const strong = PARTS.filter(({ key }) => mix[key] === 'strong').length;
   const base: Weight = strong > PARTS.length / 2 ? 'strong' : 'quiet';
-  const own = (part: Part, prop = 'weight') => (mix[part] === base ? '' : ` ${prop}="${mix[part]}"`);
+  // The status marks and the sorted column follow the table when nothing is said, and the rest follow the view.
+  const own = (part: Part, prop = 'weight', around = base) => (mix[part] === around ? '' : ` ${prop}="${mix[part]}"`);
   return [
     `<DataView rows={runs} fields={fields}${base === 'strong' ? ' weight="strong"' : ''}>`,
     `  <DataSearch${own('search')}><DataMenu /></DataSearch>`,
     `  <DataCount${own('count')} />`,
-    `  <DataRows${own('table')}${own('status', 'statusWeight')}${own('sorted', 'sortedWeight')} />`,
+    `  <DataRows${own('table')}${own('status', 'statusWeight', mix.table)}${own('sorted', 'sortedWeight', mix.table)} />`,
     `  <DataPager${own('pager')}${mix.chart === 'none' ? '' : ` chart="${mix.chart}"`} />`,
     '</DataView>',
   ].join('\n');

@@ -5,6 +5,8 @@
  * one table. Everything they recognise comes from the `Field`s they are given.
  */
 
+import { sayTime } from '../charts/measure';
+
 export type Operator = 'is' | 'not' | 'has' | 'lacks' | 'gt' | 'gte' | 'lt' | 'lte' | 'in';
 
 export interface Choice {
@@ -63,7 +65,8 @@ export type Part =
   | { kind: 'sort'; text: string; sort: Sort }
   | { kind: 'text'; text: string; clause: Clause }
   | { kind: 'ignored'; text: string }
-  | { kind: 'unclear'; text: string; options: readonly Clause[] }
+  /** `at` is where it starts and ends in what was typed. */
+  | { kind: 'unclear'; text: string; options: readonly Clause[]; at: readonly [number, number] }
   | { kind: 'refused'; text: string; why: string };
 
 /** The field a clause has when it searches every column. */
@@ -101,15 +104,18 @@ interface Word {
   text: string;
   low: string;
   quoted: boolean;
+  /** Where it starts and ends in what was typed. */
+  from: number;
+  to: number;
 }
 
 function words(input: string): Word[] {
-  const found = input.match(/-?[\w.-]+(?::|>=|<=|>|<)(?:"[^"]*"|[^\s"]*)+|"[^"]*"|\S+/g) ?? [];
-  return found
-    .map((raw) => {
+  const found = input.matchAll(/-?[\w.-]+(?::|>=|<=|>|<)(?:"[^"]*"|[^\s"]*)+|"[^"]*"|\S+/g);
+  return [...found]
+    .map(({ 0: raw, index: from }) => {
       const quoted = raw.length > 1 && raw.startsWith('"') && raw.endsWith('"');
       const text = quoted ? raw.slice(1, -1) : raw.replace(/[,;.?!]+$/, '');
-      return { text, low: text.toLowerCase(), quoted };
+      return { text, low: text.toLowerCase(), quoted, from, to: from + (quoted ? raw : text).length };
     })
     .filter((word) => word.text !== '');
 }
@@ -176,11 +182,14 @@ function readNumber(field: Field, text: string, next: string | undefined): { val
   return { value: amount * (units[0]?.factor ?? 1), size: 1, sure: false };
 }
 
+/** A month, a day, a minute, or an exact moment. */
+const DATE = /^\d{4}-\d{2}(-\d{2}(T\d{2}:\d{2}(:\d{2}\.\d{3})?)?)?$/i;
 function readDate(text: string): string | null {
   const low = text.toLowerCase();
   const preset = DATE_PRESETS.find((p) => p.value === low || p.words.includes(low));
   if (preset) return preset.value;
-  return /^\d{4}-\d{2}(-\d{2})?$/.test(low) ? low : null;
+  if (!DATE.test(low) || (low.includes('t') && Number.isNaN(Date.parse(`${low.toUpperCase()}Z`)))) return null;
+  return low.toUpperCase();
 }
 
 /** `status:failed,cancelled`, `-repo:docs`, `duration:>5m`, `duration>5m`. */
@@ -239,9 +248,10 @@ export function read(input: string, fields: readonly Field[]): Part[] {
   let hint: { field: Field; at: number } | null = null;
   const start = () => (not >= 0 ? not : hint ? hint.at : i);
   const settle = () => { not = -1; hint = null; };
-  const add = (size: number, part: (text: string) => Part) => {
+  const add = (size: number, part: (text: string, at: readonly [number, number]) => Part) => {
     const from = start();
-    parts.push(part(said(from, i + size - from)));
+    const to = Math.min(list.length, i + size);
+    parts.push(part(said(from, to - from), [list[from]!.from, list[to - 1]!.to]));
     i += size;
     settle();
   };
@@ -302,19 +312,26 @@ export function read(input: string, fields: readonly Field[]): Part[] {
       const pick = sure.length === 1 ? sure[0] : matches.length === 1 ? matches[0] : undefined;
       const clause = (m: (typeof matches)[number]): Clause => ({ field: m.field.key, op, values: [String(m.n!.value)] });
       if (pick) { add(size + pick.n!.size, (t) => ({ kind: 'clause', text: t, clause: clause(pick) })); continue; }
-      if (matches.length > 1) { add(size + 1, (t) => ({ kind: 'unclear', text: t, options: matches.map(clause) })); continue; }
+      if (matches.length > 1) { add(size + 1, (t, at) => ({ kind: 'unclear', text: t, at, options: matches.map(clause) })); continue; }
     }
 
     // A time: `last week`, `since 2026-12-01`, `before last month`.
     const edge = longest<Operator>(list, i, [['since', 'gte'], ['after', 'gt'], ['before', 'lt'], ['until', 'lte']]);
     const at = i + (edge?.size ?? 0);
     const preset = longest(list, at, DATE_PRESETS.flatMap((p) => p.words.map((w): [string, string] => [w, p.value])));
-    const day = preset ?? (list[at] && /^\d{4}-\d{2}(-\d{2})?$/.test(list[at]!.low) ? { size: 1, value: list[at]!.low } : null);
+    const day = preset ?? (list[at] && DATE.test(list[at]!.low) && readDate(list[at]!.low) ? { size: 1, value: readDate(list[at]!.low)! } : null);
     if (day && dates.length > 0) {
       const field = hint?.field.type === 'date' ? hint.field : dates[0]!;
       const asked = edge?.value ?? 'in';
       const op = not >= 0 ? OPPOSITE[asked] : asked;
       add((edge?.size ?? 0) + day.size, (t) => ({ kind: 'clause', text: t, clause: { field: field.key, op, values: [day.value] } }));
+      continue;
+    }
+
+    // What to look for in the field said just before: `branch failed` is about the branch.
+    if (hint?.field.type === 'text' && !FILLER.has(word.low)) {
+      const field = hint.field;
+      add(1, (t) => ({ kind: 'clause', text: t, clause: { field: field.key, op: not >= 0 ? 'lacks' : 'has', values: [word.text] } }));
       continue;
     }
 
@@ -325,8 +342,8 @@ export function read(input: string, fields: readonly Field[]): Part[] {
       const rivals = hinted ? [] : choices.filter(([phrase, c]) => spells(list, i, phrase) === known.size && c.field !== known.value.field);
       const op: Operator = not >= 0 ? 'not' : 'is';
       const one = (c: { field: Field; choice: Choice }): Clause => ({ field: c.field.key, op, values: [c.choice.value] });
-      add(known.size, (t) => rivals.length > 0
-        ? { kind: 'unclear', text: t, options: [known.value, ...rivals.map(([, c]) => c)].map(one) }
+      add(known.size, (t, at) => rivals.length > 0
+        ? { kind: 'unclear', text: t, at, options: [known.value, ...rivals.map(([, c]) => c)].map(one) }
         : { kind: 'clause', text: t, clause: one(known.value) });
       continue;
     }
@@ -334,12 +351,6 @@ export function read(input: string, fields: readonly Field[]): Part[] {
     // A field's name, which says what the next words are about.
     const named = longest(list, i, fields.flatMap((f) => fieldNames(f).map((n): [string, Field] => [n, f])));
     if (named && i + named.size < list.length) { if (!hint) hint = { field: named.value, at: not >= 0 ? not : i }; i += named.size; continue; }
-
-    if (hint?.field.type === 'text' && !FILLER.has(word.low)) {
-      const field = hint.field;
-      add(1, (t) => ({ kind: 'clause', text: t, clause: { field: field.key, op: not >= 0 ? 'lacks' : 'has', values: [word.text] } }));
-      continue;
-    }
 
     if (FILLER.has(word.low)) {
       if (hint || not >= 0) { i++; continue; }
@@ -402,14 +413,20 @@ export function apply(query: Query, parts: readonly Part[]): Query {
 
 const quote = (value: string) => (/^[\w./-]+$/.test(value) ? value : `"${value.replace(/"/g, '')}"`);
 
+/** A bare number is in the field's first unit. One that would not come back the same, such as 123s in minutes, says its unit. */
+function formatNumber(value: number, { units = [] }: Field): string {
+  const same = (factor: number) => Number(String(value / factor)) * factor === value;
+  const first = units[0]?.factor ?? 1;
+  const unit = same(first) ? undefined : units.find((u) => !u.before && same(u.factor));
+  return unit ? `${value / unit.factor}${unit.text}` : String(value / first);
+}
+
 /** A clause as it can be typed, saved or put in a URL. `read` turns it back into the same clause. */
 export function formatClause(clause: Clause, fields: readonly Field[]): string {
   if (clause.field === ANYWHERE) return `${clause.op === 'lacks' ? 'not ' : ''}"${clause.values[0]!.replace(/"/g, '')}"`;
   const minus = clause.op === 'not' || clause.op === 'lacks' ? '-' : '';
   const field = fields.find((f) => f.key === clause.field);
-  // The field's first unit is what a bare number is in.
-  const factor = field?.type === 'number' ? field.units?.[0]?.factor ?? 1 : 1;
-  const values = clause.values.map((v) => (field?.type === 'number' ? String(Number(v) / factor) : quote(v)));
+  const values = clause.values.map((v) => (field?.type === 'number' ? formatNumber(Number(v), field) : field?.type === 'date' ? v : quote(v)));
   return `${minus}${clause.field}:${SYMBOL[clause.op] ?? ''}${values.join(',')}`;
 }
 
@@ -425,7 +442,7 @@ export function describe(clause: Clause, fields: readonly Field[]): { field: str
   const many = clause.values.length > 1;
   const names = clause.values.map((value) => {
     if (field.type === 'number') return field.format?.(Number(value)) ?? value;
-    if (field.type === 'date') return DATE_PRESETS.find((p) => p.value === value)?.label ?? value;
+    if (field.type === 'date') return DATE_PRESETS.find((p) => p.value === value)?.label ?? (value.includes('T') ? sayTime(Date.parse(`${value}Z`)) : value);
     return field.choices?.find((c) => c.value === value)?.label ?? value;
   });
   const date = field.type === 'date';
@@ -458,6 +475,7 @@ export function dateRange(value: string, now: number): [number, number] {
     case 'this-month': return [month(0), month(1)];
     case 'last-month': return [month(-1), month(0)];
     default: {
+      if (value.includes('T')) { const from = Date.parse(`${value}Z`); return [from, from + (value.length === 16 ? 60_000 : 1)]; }
       const [y, m, d] = value.split('-').map(Number) as [number, number, number | undefined];
       return d ? [Date.UTC(y, m - 1, d), Date.UTC(y, m - 1, d + 1)] : [Date.UTC(y, m - 1, 1), Date.UTC(y, m, 1)];
     }

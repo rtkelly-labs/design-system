@@ -71,7 +71,9 @@ export function valueText(strip: Strip, bin: Bin, index: number): string {
   if (strip.kind === 'spans') { const x = (bin.x0 + bin.x1) / 2; return strip.spans.find((s) => x >= s.x0 && x < s.x1)?.label ?? 'None'; }
   const value: number | Middle | undefined = strip.values[index];
   if (value === undefined) return '–';
-  return typeof value === 'number' ? say(value) : say(value.mid);
+  if (typeof value !== 'number') return `${say(value.mid)}, ${say(value.low)} to ${say(value.high)}`;
+  const against = strip.kind === 'bars' ? strip.against?.[index] : undefined;
+  return against === undefined ? say(value) : `${say(value)} against ${say(against)}`;
 }
 
 /**
@@ -99,6 +101,8 @@ export function Strips({ label, bins, strips, ticks = [], marks = [], scale = 'o
   const lit = read ?? (extent && binAt(bins, extent[0] + 1e-9));
   const holds = mover?.fills === true;
 
+  // The keyboard takes over from a pointer that is only resting there. Moving the pointer takes it back.
+  const byKey = () => setOver(null);
   const place = (e: PointerEvent) => { const r = plot.current!.getBoundingClientRect(); return Math.min(0.9999, Math.max(0, (e.clientX - r.left) / r.width)); };
   const settle = (to = draft) => { setDraft(null); if (to !== null && to !== mover?.value) mover?.onMove(to); };
   const grab = (kind: 'move' | 'stretch') => (e: PointerEvent<HTMLElement>) => {
@@ -146,7 +150,8 @@ export function Strips({ label, bins, strips, ticks = [], marks = [], scale = 'o
     onStretch({ from: lit ?? 0, to: lit ?? 0 });
   };
   const drags = (i: number) => (mover && i === 0 ? 'move' : onStretch ? 'stretch' : mover ? 'move' : undefined);
-  const firstMarked = strips.findIndex((_, i) => drags(i) === 'stretch');
+  // The row whose ends can be reached by Tab. When the only row moves something, it has them too.
+  const firstMarked = Math.max(0, strips.findIndex((_, i) => drags(i) === 'stretch'));
   const edge = (which: 'from' | 'to', main: boolean) => {
     const slider = main && {
       role: 'slider', tabIndex: 0, 'aria-label': which === 'from' ? 'Start of the stretch' : 'End of the stretch', 'aria-valuemin': 1, 'aria-valuemax': bins.length,
@@ -225,20 +230,20 @@ export function Strips({ label, bins, strips, ticks = [], marks = [], scale = 'o
                   {first && mover && (
                     <input
                       type="range" min={1} max={mover.max} value={shown} aria-label={label} aria-valuetext={mover.text(shown)}
-                      onChange={(e) => setDraft(Number(e.target.value))} onKeyDown={press} onKeyUp={() => settle()} onBlur={() => settle()} aria-describedby={onStretch && help}
+                      onChange={(e) => { byKey(); setDraft(Number(e.target.value)); }} onKeyDown={press} onKeyUp={() => settle()} onBlur={() => settle()} aria-describedby={onStretch && help}
                       className="pointer-events-none absolute inset-0 m-0 size-full appearance-none opacity-0"
                     />
                   )}
                   {first && readable && (
                     <input
                       type="range" min={0} max={bins.length - 1} value={read ?? 0} aria-label={`Read ${label}`} aria-valuetext={told(read ?? 0)}
-                      onChange={(e) => { const to = Number(e.target.value); setKeyed(to); onReading?.(to, (bins[to]!.x0 + bins[to]!.x1) / 2); }}
+                      onChange={(e) => { const to = Number(e.target.value); byKey(); setKeyed(to); onReading?.(to, (bins[to]!.x0 + bins[to]!.x1) / 2); }}
                       onFocus={() => setKeyed(read ?? 0)} onBlur={() => { setKeyed(null); onReading?.(null, null); }} onKeyDown={press} aria-describedby={onStretch && help}
                       className="pointer-events-none absolute inset-0 m-0 size-full appearance-none opacity-0"
                     />
                   )}
                   {/* After the sliders above, so Tab goes on from marking a stretch to its ends. */}
-                  {stretch && drag === 'stretch' && <>{edge('from', i === firstMarked)}{edge('to', i === firstMarked)}</>}
+                  {stretch && onStretch && (drag === 'stretch' || i === firstMarked) && <>{edge('from', i === firstMarked)}{edge('to', i === firstMarked)}</>}
                 </div>
                 {first && ticks.length > 0 && (
                   <div aria-hidden="true" className={cn('relative h-5 text-xs leading-5 whitespace-nowrap text-content-secondary tabular-nums', strips.length > 1 && 'mb-2')}>

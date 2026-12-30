@@ -2,7 +2,7 @@ import { describe as group, expect, it } from 'vitest';
 import { addClause, apply, dateRange, describe as say, format, isFiller, nearly, read, run } from './query';
 import type { Part, Query } from './query';
 import { FIELDS, NOW, RUNS } from './rows';
-import { complete } from './suggest';
+import { complete, settle } from './suggest';
 
 const ask = (text: string): Query => apply({ clauses: [] }, read(text, FIELDS));
 const typed = (text: string) => format(ask(text), FIELDS);
@@ -35,6 +35,11 @@ group('read', () => {
     ['-duration:>5m', 'duration:<=5'],
     ['not status:failed', '-status:failed'],
     ['not -status:failed', 'status:failed'],
+    ['branch failed', 'branch:failed'],
+    ['branch not failed', '-branch:failed'],
+    ['duration:>123s', 'duration:>123s'],
+    ['started:>=2026-12-21t10:38', 'started:>=2026-12-21T10:38'],
+    ['since 2026-12-21T10:38', 'started:>=2026-12-21T10:38'],
   ])('%s', (text, expected) => expect(typed(text)).toBe(expected));
 
   it('corrects one wrong letter, and says so', () => {
@@ -69,12 +74,35 @@ group('complete', () => {
     const offered = (text: string) => complete(text, { clauses: [] }, FIELDS, RUNS, NOW);
     expect(offered('-started:last-w')[0]).toMatchObject({ text: '-started:last-week', label: 'Started not in last week' });
     expect(offered('-duration:')[0]!.text).toMatch(/^duration:<=/);
+    expect(offered('not fa')[0]).toMatchObject({ text: 'not status:failed', label: 'Status is not failed' });
+  });
+  it('counts what taking it would find', () => {
+    const found = (query: Query, text: string) => run(RUNS, apply(query, read(text, FIELDS)), FIELDS, NOW).length;
+    for (const query of [{ clauses: [] }, ask('oxbow')]) {
+      for (const text of ['fa', 'not fa', 'status:failed,canc', '-status:failed,canc', '-duration:', 'failed ox', 'started:']) {
+        const all = complete(text, query, FIELDS, RUNS, NOW).filter((s) => s.kind === 'value');
+        expect(all.length).toBeGreaterThan(0);
+        for (const s of all) expect([s.text, s.count]).toEqual([s.text, found(query, s.text)]);
+      }
+      for (const text of ['docs', 'failed docs', 'repo:docs docs', 'smoke   not docs, failed', 'over 5']) {
+        const all = settle(text, read(text, FIELDS), query, FIELDS, RUNS, NOW);
+        expect(all).toHaveLength(2);
+        for (const s of all) {
+          expect(kinds(s.text)).not.toContain('unclear');
+          expect(kinds(s.text)).not.toContain('refused');
+          expect([s.text, s.count]).toEqual([s.text, found(query, s.text)]);
+        }
+      }
+    }
+  });
+  it('settles the word that is unclear, and not one like it', () => {
+    expect(settle('repo:docs docs', read('repo:docs docs', FIELDS), { clauses: [] }, FIELDS, RUNS, NOW).map((s) => s.text)).toEqual(['repo:docs repo:docs', 'repo:docs workflow:docs']);
   });
 });
 
 group('format', () => {
   it('comes back as the same query', () => {
-    for (const text of ['slowest failed regression runs on oxbow last week', 'over $1.50 not cancelled flaky', 'took over 90s', 'not "main branch"', 'branch pager before 2026-11']) {
+    for (const text of ['slowest failed regression runs on oxbow last week', 'over $1.50 not cancelled flaky', 'took over 90s', 'not "main branch"', 'branch pager before 2026-11', 'duration:>123s', 'cost:<0.07', 'duration:<1h', 'since 2026-12-21T10:38']) {
       const query = ask(text);
       expect(ask(format(query, FIELDS))).toEqual(query);
     }
@@ -107,5 +135,6 @@ group('apply and run', () => {
   it('says a clause in words', () => {
     expect(say({ field: 'status', op: 'not', values: ['failed', 'needs-you'] }, FIELDS)).toEqual({ field: 'Status', op: 'is not', value: 'failed nor needs you' });
     expect(say({ field: 'duration', op: 'gt', values: ['300'] }, FIELDS).value).toBe('5m');
+    expect(say({ field: 'started', op: 'gte', values: ['2026-12-21T10:38'] }, FIELDS)).toMatchObject({ op: 'since', value: '21 Dec, 10:38' });
   });
 });

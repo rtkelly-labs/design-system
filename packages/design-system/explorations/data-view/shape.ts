@@ -1,6 +1,6 @@
 import { DAY, drift, median, percent, plain, ranks, sayDay, sayTime, stepFor } from '../charts/measure';
 import type { Drift } from '../charts/measure';
-import { describe } from './query';
+import { dateRange, describe } from './query';
 import type { Clause, Field, Row, Sort } from './query';
 
 /** A stretch of the axis: the rows in it, and where it starts and ends, from 0 to 1. It is empty when `to` equals `from`. */
@@ -254,6 +254,13 @@ export function clausesFor(rows: readonly Row[], from: number, to: number, field
   if (field.type === 'choice') return [{ field: field.key, op: 'is', values: [...new Set(part.map(String))] }];
   const low = Math.min(...part.map(Number));
   const high = Math.max(...part.map(Number));
-  const text = (value: number) => (field.type === 'date' ? new Date(value).toISOString().slice(0, 10) : String(value));
-  return [{ field: field.key, op: 'gte', values: [text(low)] }, { field: field.key, op: 'lte', values: [text(high)] }];
+  const between = (from: string, to: string): Clause[] => [{ field: field.key, op: 'gte', values: [from] }, { field: field.key, op: 'lte', values: [to] }];
+  if (field.type === 'number') return between(String(low), String(high));
+  // Whole days when they hold the same rows. Otherwise minutes, or the exact moments.
+  const ends = [10, 16, 23].map((size) => [low, high].map((time) => new Date(time).toISOString().slice(0, size)) as [string, string]);
+  const fits = ends.find(([a, b]) => {
+    const [start, end] = [dateRange(a, 0)[0], dateRange(b, 0)[1]];
+    return rows.filter((r) => Number(r[field.key]) >= start && Number(r[field.key]) < end).length === part.length;
+  });
+  return between(...(fits ?? ends[2]!));
 }

@@ -14,7 +14,7 @@ export interface ShareBarProps {
   size?: 'thin' | 'tall';
   /** `share` makes every row full width. `amount` makes a row as long as its total, so rows can be compared too. */
   width?: 'share' | 'amount';
-  /** Lines the rows up on the middle of this part, for answers that run from one opposite to the other. */
+  /** Lines the rows up on the middle of this part, for answers that run from one opposite to the other. Every part is drawn, since adding some up would move them to another side. */
   centre?: string;
   /** Names each part and gives its number. Leave it out only where the words are already beside the bar. */
   legend?: boolean;
@@ -39,7 +39,8 @@ export function fold(parts: readonly Part[], most: number, keep = new Set([...pa
 }
 
 /** How a whole divides into a few named parts. */
-export function ShareBar({ label, rows, size = 'tall', width = 'share', centre, legend = true, most = 5, format = plain }: ShareBarProps) {
+export function ShareBar({ label, rows, size = 'tall', width = 'share', centre, legend = true, most: asked = 5, format = plain }: ShareBarProps) {
+  const most = centre === undefined ? asked : Infinity;
   // The same parts are kept in every row, by their total over all of them.
   const totals = new Map<string, number>();
   for (const r of rows) for (const p of r.parts) totals.set(p.key, (totals.get(p.key) ?? 0) + p.value);

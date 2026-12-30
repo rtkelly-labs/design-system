@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { run } from './query';
+import { apply, format, read, run } from './query';
 import { FIELDS, NOW, RUNS } from './rows';
 import { drift, stepFor } from '../charts/measure';
 import { clausesFor, differences, plainShape, shapeOf } from './shape';
@@ -92,6 +92,15 @@ describe('a stretch against the rest', () => {
     expect(kept).toEqual(expect.arrayContaining(slow.slice(100, 200)));
     const started = FIELDS.find((f) => f.key === 'started')!;
     expect(clausesFor(RUNS, bad[0], bad[1], started).map((c) => c.values[0])).toEqual(['2026-12-08', '2026-12-12']);
+  });
+  it('keeps only the marked rows when a day is cut', () => {
+    const started = FIELDS.find((f) => f.key === 'started')!;
+    for (const [from, to] of [[100, 125], [0, 25], [312, 313], [1259, 1284]] as const) {
+      const clauses = clausesFor(RUNS, from, to, started);
+      expect(run(RUNS, { clauses }, FIELDS, NOW)).toEqual(RUNS.slice(from, to));
+      // And it still does once it has been copied and pasted.
+      expect(run(RUNS, apply({ clauses: [] }, read(format({ clauses }, FIELDS), FIELDS)), FIELDS, NOW)).toEqual(RUNS.slice(from, to));
+    }
   });
 });
 

@@ -25,7 +25,7 @@ export const PLOT_KINDS = ['bars', 'line', 'range', 'heat', 'events', 'spans'] a
 /** The highest and lowest a plot reaches, with zero always between them. */
 export function reach(data: PlotData): [number, number] {
   if (data.kind === 'events' || data.kind === 'spans') return [0, 1];
-  const all = data.kind === 'range' ? data.values.flatMap((v) => (v ? [v.high] : [])) : [...data.values, ...((data.kind === 'bars' && data.against) || [])].filter((v) => v !== undefined);
+  const all = data.kind === 'range' ? data.values.flatMap((v) => (v ? [v.low, v.high] : [])) : [...data.values, ...((data.kind === 'bars' && data.against) || [])].filter((v) => v !== undefined);
   return [all.reduce((a, b) => Math.min(a, b), 0), all.reduce((a, b) => Math.max(a, b), 0)];
 }
 

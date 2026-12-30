@@ -21,6 +21,10 @@ export function count(rows: readonly Row[], query: Query, clause: Clause, fields
   return run(rows, { clauses: addClause(query.clauses, clause) }, fields, now).length;
 }
 
+/** Rows left once all of these parts are added. */
+const counted = (rows: readonly Row[], query: Query, parts: readonly Part[], fields: readonly Field[], now: number) =>
+  run(rows, { clauses: apply(query, parts).clauses }, fields, now).length;
+
 function valuesOf(field: Field, part: string, rows: readonly Row[]): Clause[] {
   const clause = (op: Clause['op'], value: string): Clause => ({ field: field.key, op, values: [value] });
   if (field.choices) return field.choices.filter((c) => !part || [c.value, c.label ?? '', ...(c.words ?? [])].some((w) => starts(w, part))).map((c) => clause('is', c.value));
@@ -40,10 +44,12 @@ function valuesOf(field: Field, part: string, rows: readonly Row[]): Clause[] {
 
 /** Ways to finish the word being typed. Empty once it is finished. */
 export function complete(input: string, query: Query, fields: readonly Field[], rows: readonly Row[], now: number): Suggestion[] {
-  const value = (field: Field, clause: Clause, before: string): Suggestion => {
-    const said = describe(clause, fields);
-    const text = `${before}${formatClause(clause, fields)}`;
-    return { id: text, kind: 'value', field: field.key, label: `${said.field} ${said.op} ${said.value}`.replace(/ {2,}/g, ' '), count: count(rows, apply(query, read(before, fields)), clause, fields, now), text };
+  const value = (field: Field, clause: Clause, before: string, text = `${before}${formatClause(clause, fields)}`): Suggestion => {
+    // Said and counted as it will be once taken, with a `not` before it and the values already there.
+    const parts = read(text, fields);
+    const last = parts.at(-1);
+    const said = describe(last?.kind === 'clause' ? last.clause : clause, fields);
+    return { id: text, kind: 'value', field: field.key, label: `${said.field} ${said.op} ${said.value}`.replace(/ {2,}/g, ' '), count: counted(rows, query, parts, fields, now), text };
   };
   const inField = /^(.*?)(-?)([\w.-]+):([^\s"]*)$/s.exec(input);
   const field = inField && fields.find((f) => names(f).some((n) => n.toLowerCase() === inField[3]!.toLowerCase()));
@@ -54,10 +60,7 @@ export function complete(input: string, query: Query, fields: readonly Field[], 
     return valuesOf(field, typed.slice(cut).toLowerCase(), rows)
       .filter((c) => c.values[0] !== typed.slice(cut))
       .slice(0, 8)
-      .map((c) => {
-        const out = value(field, minus ? negate(c) : c, before);
-        return taken ? { ...out, id: `${taken}${out.id}`, text: `${before}${minus}${field.key}:${taken}${c.values[0]}` } : out;
-      });
+      .map((c) => value(field, minus ? negate(c) : c, before, taken ? `${before}${minus}${field.key}:${taken}${c.values[0]}` : undefined));
   }
   if (!input || /\s$/.test(input) || /"[^"]*$/.test(input)) return [];
   // The last two words first, so `needs y` finds `needs you`.
@@ -85,11 +88,10 @@ export function settle(input: string, parts: readonly Part[], query: Query, fiel
   return parts.flatMap((part) => part.kind !== 'unclear' ? [] : part.options.map((clause): Suggestion => {
     const said = describe(clause, fields);
     const exact = formatClause(clause, fields);
-    const at = input.toLowerCase().replace(/\s+/g, ' ').indexOf(part.text.toLowerCase());
-    const flat = input.replace(/\s+/g, ' ');
+    const text = `${input.slice(0, part.at[0])}${exact}${input.slice(part.at[1])}`;
     return {
       id: `settle ${exact}`, kind: 'choice', field: clause.field, label: `${said.field} ${said.op} ${said.value}`, hint: `for “${part.text}”`,
-      count: count(rows, query, clause, fields, now), text: at < 0 ? `${flat} ${exact}` : `${flat.slice(0, at)}${exact}${flat.slice(at + part.text.length)}`,
+      count: counted(rows, query, read(text, fields), fields, now), text,
     };
   }));
 }

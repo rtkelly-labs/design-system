@@ -28,8 +28,12 @@ export interface DistributionProps extends Scale {
 /** How the values of one column are spread. */
 export function Distribution({ values, noun, label, view = 'bars', against, marks = [], selection, onSelectionChange, weight = 'quiet', type, scale, steps, most = 40, format }: DistributionProps) {
   const say = format ?? (type === 'date' ? sayDay : plain);
-  const sorted = useMemo(() => inOrder(values), [values]);
   const axis = useMemo(() => axisOf(against ? [...values, ...against.values] : values, { type, scale, steps, most, format }), [values, against, type, scale, steps, most, format]);
+  // Only bars and the running share sit on the axis, so only they can leave a value out.
+  const sorted = useMemo(() => inOrder(view === 'bars' || view === 'cumulative' ? values.filter(axis.takes) : values), [values, axis, view]);
+  const missing = values.length - sorted.length;
+  const left = missing > 0 && <p className="mt-2 text-sm text-content-secondary">{plain(missing)} {noun} at or below zero are left out, because a log scale has no place for them.</p>;
+  if (values.length > 0 && sorted.length === 0) return left;
   if (sorted.length === 0) return <p className="text-sm text-content-secondary">No {noun}.</p>;
   if (view === 'box') return <Box sorted={sorted} say={say} label={label} noun={noun} />;
 
@@ -42,7 +46,7 @@ export function Distribution({ values, noun, label, view = 'bars', against, mark
     return <Strips label={label} weight={weight} bins={bins} ticks={ticks} strips={[{ key: 'rank', kind: 'bars', tall: true, label: 'Highest first', values: bins.map((_, i) => down[cut(i)]), say, summary: `median ${say(quantile(sorted, 0.5))}` }]} />;
   }
 
-  const share = (list: readonly number[]) => group(list, (v) => v, axis).map((g) => g.length / list.length);
+  const share = (list: readonly number[]) => { const of = list.filter(axis.takes).length || 1; return group(list, (v) => v, axis).map((g) => g.length / of); };
   const run = (list: readonly number[]) => { let sum = 0; return list.map((v) => (sum += v)); };
   const counts = group(sorted, (v) => v, axis).map((g) => g.length);
   const summary = <>median <b className="font-semibold text-content-primary">{say(quantile(sorted, 0.5))}</b></>;
@@ -54,10 +58,13 @@ export function Distribution({ values, noun, label, view = 'bars', against, mark
   const holding = (value: number) => Math.min(axis.bins.length - 1, Math.floor(axis.place(value) * axis.bins.length + 1e-9));
   const stretch = selection ? { from: holding(selection[0]), to: Math.max(holding(selection[0]), holding(selection[1]) - (selection[1] === axis.bins[holding(selection[1])]!.low ? 1 : 0)) } : null;
   return (
-    <Strips
-      label={label} weight={weight} bins={axis.bins} ticks={axis.ticks} strips={strips} marks={marks.map((m) => ({ x: axis.place(m.value), label: m.label }))}
-      stretch={stretch} onStretch={onSelectionChange && ((next) => onSelectionChange(next && [axis.bins[next.from]!.low, axis.bins[next.to]!.high]))}
-    />
+    <>
+      <Strips
+        label={label} weight={weight} bins={axis.bins} ticks={axis.ticks} strips={strips} marks={marks.filter((m) => axis.takes(m.value)).map((m) => ({ x: axis.place(m.value), label: m.label }))}
+        stretch={stretch} onStretch={onSelectionChange && ((next) => onSelectionChange(next && [axis.bins[next.from]!.low, axis.bins[next.to]!.high]))}
+      />
+      {left}
+    </>
   );
 }
 

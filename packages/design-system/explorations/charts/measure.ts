@@ -14,7 +14,13 @@ export interface Scale {
 export interface Bin { x0: number; x1: number; name: string }
 export interface ValueBin extends Bin { low: number; high: number }
 export interface Tick { x: number; label: string }
-export interface ValueAxis { bins: readonly ValueBin[]; ticks: readonly Tick[]; step: number; place: (value: number) => number }
+export interface ValueAxis {
+  bins: readonly ValueBin[]; ticks: readonly Tick[]; step: number;
+  /** Where a value goes, from 0 to 1. Past either end is that end. */
+  place: (value: number) => number;
+  /** False for a value that has no place at all: zero or less on a log scale. */
+  takes: (value: number) => boolean;
+}
 
 const HOUR = 3_600_000;
 export const DAY = 24 * HOUR;
@@ -47,8 +53,9 @@ export const median = (values: Iterable<number>) => quantile(inOrder(values), 0.
 /** Cuts the span of some values into bars of a round size. */
 export function axisOf(values: readonly number[], { type = 'number', scale = 'linear', steps, most = 40, format }: Scale = {}): ValueAxis {
   const log = scale === 'log' && type === 'number';
-  const used = log ? values.filter((v) => v > 0) : values;
-  if (used.length === 0) return { bins: [], ticks: [], step: 0, place: () => 0 };
+  const takes = (value: number) => !log || value > 0;
+  const used = values.filter(takes);
+  if (used.length === 0) return { bins: [], ticks: [], step: 0, place: () => 0, takes };
   let [low, high] = [Infinity, -Infinity];
   for (const v of used) { low = Math.min(low, v); high = Math.max(high, v); }
   const say = format ?? (type === 'date' ? sayDay : plain);
@@ -68,17 +75,17 @@ export function axisOf(values: readonly number[], { type = 'number', scale = 'li
   const name = (i: number) => (type === 'date' ? (step < DAY ? sayTime : say)(edges[i]!) : `${say(edges[i]!)} to ${say(edges[i + 1]!)}`);
   const each = Math.ceil(count / 5);
   return {
-    step,
+    step, takes,
     place: (value) => Math.min(1, Math.max(0, log ? Math.log(Math.max(value, first) / first) / Math.log(last / first) : (value - first) / (last - first))),
     bins: Array.from({ length: count }, (_, i) => ({ x0: i / count, x1: (i + 1) / count, low: edges[i]!, high: edges[i + 1]!, name: name(i) })),
     ticks: Array.from({ length: count }, (_, i) => i).filter((i) => i % each === 0 && i / count <= 0.9).map((i) => ({ x: i / count, label: (type === 'date' && step < DAY ? sayTime : say)(edges[i]!) })),
   };
 }
 
-/** Sorts items into the bars their value falls in. The last bar takes its own upper edge. */
-export function group<T>(items: readonly T[], value: (item: T) => number, { bins, place }: ValueAxis): T[][] {
+/** Sorts items into the bars their value falls in. The last bar takes its own upper edge. What the axis does not take is left out. */
+export function group<T>(items: readonly T[], value: (item: T) => number, { bins, place, takes }: ValueAxis): T[][] {
   const out: T[][] = bins.map(() => []);
-  for (const item of items) out[Math.min(bins.length - 1, Math.floor(place(value(item)) * bins.length + 1e-9))]?.push(item);
+  for (const item of items) if (takes(value(item))) out[Math.min(bins.length - 1, Math.floor(place(value(item)) * bins.length + 1e-9))]?.push(item);
   return out;
 }
 
