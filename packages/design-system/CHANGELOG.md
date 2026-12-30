@@ -193,7 +193,7 @@ in [`docs/adr/`](./docs/adr/).
 
 **Code is set in JetBrains Mono**, which replaces IBM Plex Mono. Both are 600/1000 wide, so columns keep their width. What to do:
 - If you import `theme.css` and bring your own fonts, load JetBrains Mono or set `--font-jetbrains-mono`; `--font-ibm-plex-mono` is no longer read.
-- Its code ligatures are on, so `!==` and `=>` are drawn as one sign. Columns and copied text do not change. To see each character, set `font-variant-ligatures: no-contextual`, on `html` for everything or on one block.
+- Its code ligatures are on, so `!==` and `=>` are drawn as one sign. Columns do not change, nor does text copied from a page. `styles.css` turns them off in print, because a PDF records the wrong characters for a joined sign; with `theme.css` alone, add `@media print { html { font-variant-ligatures: no-contextual; } }`. To see each character on screen, set the same property on `html` or on one block.
 
 **Inline code in `Prose` is quieter**: a `surface.sunken` tint at 0.9em and medium weight, in the colour of its sentence. It was a bordered `surface.raised` chip in `accent.secondary`, semibold. Nothing to do; `--tw-prose-code` is now `currentColor`.
 

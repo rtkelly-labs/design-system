@@ -428,9 +428,11 @@ has no shipped glyph in any of the three stacks, and when a component writes a f
 own instead of using one of the three, since that skips the symbol faces entirely. `--list` prints
 the census.
 
-**Code ligatures are on.** JetBrains Mono joins `!==`, `=>` and `<>` into one sign, as it does in an editor. That is
-how the font works by default, so nothing sets it. A joined sign keeps the width of its characters, so columns hold,
-and copied text is what was typed. Where a reader has to see each character, set `font-variant-ligatures: no-contextual`.
+**Code ligatures are on, except in print.** JetBrains Mono joins `!==`, `=>` and `<>` into one sign, as it does in an
+editor. That is how the font works by default, so nothing turns it on. A joined sign keeps the width of its characters,
+so columns hold, and text copied from a page is what was typed. A PDF records the wrong characters for a joined sign
+(`///` copies out as `<</`), so the print block in `styles.css` turns them off. Where a reader has to see each
+character on screen, set `font-variant-ligatures: no-contextual`.
 
 **Inline code is part of its sentence.** The mono face and a light `surface.sunken` tint mark it: no border, no colour
 of its own, at 0.9em and medium weight. A code block and `TerminalOutput` are the framed ones. In high contrast,
