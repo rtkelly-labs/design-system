@@ -53,9 +53,12 @@ function propsOf(name) {
   const parameter = checker.getTypeOfSymbolAtLocation(symbol, source).getCallSignatures()[0]?.parameters[0];
   const type = checker.getTypeOfSymbolAtLocation(parameter, source);
   const found = {};
-  // A union of props (`Button` is an element's or a link's) has only what they share, so each is read.
-  for (const part of type.isUnion() ? type.types : [type]) {
-    for (const prop of checker.getPropertiesOfType(part)) {
+  // A union of props (`Button` is an element's or a link's) has only what they share, so each is read, the one that
+  // asks for least first: that is the plain button, and a union's own order is only the compiler's.
+  const parts = (type.isUnion() ? type.types : [type]).map((part) => checker.getPropertiesOfType(part));
+  const required = (part) => part.filter((prop) => !(prop.flags & ts.SymbolFlags.Optional)).length;
+  for (const part of parts.sort((a, b) => required(a) - required(b))) {
+    for (const prop of part) {
       const own = prop.declarations?.some((one) => one.getSourceFile().fileName.includes('design-system/dist'));
       if (!own || LEFT_OUT.test(prop.name) || prop.name in found) continue;
       const values = choices(checker.getTypeOfSymbolAtLocation(prop, source));
