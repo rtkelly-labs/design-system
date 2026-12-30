@@ -154,6 +154,20 @@ consumer builds on: narrowing, ref element types, rejected props. The `api`
 evidence part records the text of the surface; this file sees what that text
 allows, and it is the gate of the two.
 
+## 🔡 Type tests against the build
+
+`type-tests/*.test-d.tsx` asks the same kind of question of the **built** declarations. It imports
+`@rtkelly-labs/design-system` by name, so `exports` sends it to `dist/index.d.ts`, and compiles with a
+consumer's settings (`type-tests/tsconfig.json`). `pnpm test:types` runs it, after `pnpm build`.
+
+It exists beside `src/public-api.types.test.tsx` because the two can differ: the declaration bundler rewrites types
+on the way out, and a promise that holds in `src/` and not in `dist/` is broken for every consumer. Keep it to
+promises a consumer leans on; one assertion per component is not the goal.
+
+**A ref negative only works in one direction.** DOM element types are structural, and `HTMLInputElement` satisfies
+`HTMLDivElement`, so `<Card ref={inputRef}>` compiles. A ref can be rejected only when its element lacks members the
+rendered one has, such as a div ref on a button.
+
 ## 🧬 Mutation testing
 
 `pnpm test:mutation` runs StrykerJS over the modules named in

@@ -9,6 +9,7 @@
     "scripts/*.mjs",
     "tests/*.ts",
     "tests/exploration/*.ts",
+    "type-tests/*.test-d.tsx",
     "*.config.{ts,mts,mjs}",
     "stryker-setup.ts"
   ],
@@ -16,6 +17,7 @@
     "src/**/*.{ts,tsx}",
     "scripts/**/*.mjs",
     "tests/**/*.ts",
+    "type-tests/*.test-d.tsx",
     ".storybook/**/*.ts"
   ],
   "ignoreDependencies": [

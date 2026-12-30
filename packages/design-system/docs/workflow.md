@@ -96,6 +96,7 @@ The rules in `AGENTS.md` § *Conventions*, with the reasoning and the incidents 
    - `pnpm typecheck`
    - `pnpm test:coverage` (unit and V8 coverage — see "Unit Tests" below)
    - `pnpm build`
+   - `pnpm test:types` (the public types, compiled as a consumer compiles them, against the built `dist/index.d.ts`)
    - `pnpm check:import-graph` (what a subset of imports reaches — `Button` alone, one Base UI control, the blog's twelve names — and no `export *` or side-effect-only import in `dist/`)
    - `pnpm build-storybook`
    - `pnpm test:visual` (Linux CI)

@@ -461,6 +461,11 @@ jobs:
           EVIDENCE_DIR: evidence
         run: pnpm check:import-graph
 
+      # The public types as a consumer compiles them: `type-tests/` imports the
+      # package by name, so `exports` sends it to the dist/index.d.ts just built.
+      - name: Type Tests
+        run: pnpm test:types
+
       # `check:docs` (in `gates`) compares figures in prose; this compares the
       # props and level names in the code fences a consumer copies, against the
       # declarations a consumer installs — `dist/index.d.ts`, so it runs here,

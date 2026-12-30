@@ -104,6 +104,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "test:types": "vitest run --config vitest.types.config.mts",
     "test:leaks": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/vitest-leaks.mjs",
     "storybook": "storybook dev -p 8100",
     "build-storybook": "storybook build -o storybook-static",
