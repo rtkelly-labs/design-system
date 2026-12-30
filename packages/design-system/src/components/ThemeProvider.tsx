@@ -10,6 +10,8 @@ import {
   THEME_LEVELS,
 } from '../theme/levels';
 import type { Polarity, ThemeLevel } from '../theme/levels';
+import { knownLevel } from '../lib/knownLevel';
+import { checkStylesheet } from './stylesheetCheck';
 import { THEME_ATTRIBUTE, THEME_STORAGE_KEY } from './themeInitScript';
 import { ScopedLevelContext } from './themeScope';
 
@@ -31,7 +33,8 @@ export interface ThemeProviderProps {
   /**
    * Level to use before anything persisted is read, and on the server. Must
    * match whatever {@link getThemeInitScript} was given, or the first paint
-   * disagrees with the markup.
+   * disagrees with the markup. A name this version does not have falls back to
+   * {@link DEFAULT_LEVEL}, with a warning in development.
    */
   defaultLevel?: ThemeLevel;
   /**
@@ -88,12 +91,17 @@ function readSystemLevel(): ThemeLevel | undefined {
  */
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   children,
-  defaultLevel = DEFAULT_LEVEL,
+  defaultLevel: requestedLevel = DEFAULT_LEVEL,
   persist = true,
   followSystem = true,
   scoped = false,
   className,
 }) => {
+  const defaultLevel = knownLevel(requestedLevel, '<ThemeProvider defaultLevel>');
+
+  // After the first paint, so the page's stylesheet has had its chance to load.
+  useEffect(checkStylesheet, []);
+
   // Deliberately not seeded from storage. Server and first client render must
   // agree, so both start at `defaultLevel` and the effect below reconciles.
   // `chosen` is whether the reader picked this level, which is all that is stored:
@@ -153,7 +161,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     return () => window.removeEventListener('storage', follow);
   }, [scoped, persist]);
 
-  const setLevel = useCallback((next: ThemeLevel) => setState({ level: next, chosen: true }), []);
+  const setLevel = useCallback((next: ThemeLevel) => setState({ level: knownLevel(next, 'setLevel'), chosen: true }), []);
   const cycleLevel = useCallback(() => setState((current) => ({ level: nextLevel(current.level), chosen: true })), []);
 
   const value = useMemo<ThemeContextValue>(

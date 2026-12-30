@@ -12,9 +12,9 @@ import { ContentStudio, FinanceConsole } from './fixtures';
  * and how it is moved about in, the sync notification `AdminDashboardLayout` used to own, and
  * that the finance content really did leave the package.
  */
-describe('admin applications on IndexShell', () => {
+describe('admin applications on AppShell', () => {
   const open = (name: string) => {
-    fireEvent.click(document.querySelector('[data-slot="index-shell-corner"]')!);
+    fireEvent.click(document.querySelector('[data-slot="app-shell-corner"]')!);
     return within(screen.getByRole('navigation', { name }));
   };
 
@@ -36,7 +36,7 @@ describe('admin applications on IndexShell', () => {
 
   it('opens the content studio’s menu in the section it is in', () => {
     render(<ContentStudio />);
-    fireEvent.click(document.querySelector('[data-slot="index-shell-corner"]')!);
+    fireEvent.click(document.querySelector('[data-slot="app-shell-corner"]')!);
     expect(screen.getByRole('link', { name: /^Posts/ }).getAttribute('aria-current')).toBe('page');
     expect(screen.getByRole('table', { name: 'Posts' })).toBeTruthy();
   });

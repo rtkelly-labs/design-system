@@ -391,6 +391,12 @@ the row, and tell no control its size; a control's `size` is an override.
 - **Align on what lines up**: `center` for controls (the default), `baseline` for a badge or tag in
   running text, `field` for a form row whose labels sit above (an unlabelled submit goes in a
   `FieldAction`, and helper or error text never moves a neighbour).
+- **A field on a line is given a width.** An `Input` or a `Select` fills what it is in, unless its
+  label is beside it, so bare on a line it takes all of it. Put it in a box sized for its answer (`w-56`), or
+  `min-w-0 flex-1` for the one that takes what is left.
+- **A line that holds words may wrap.** `wrap={false}` is for marks and icon buttons.
+- **A button says its action in about twenty characters.** Its height is fixed, so a second line is drawn
+  over its edge. The detail goes beside it.
 - **A container never works out a child's internal measurements.** Where two things must line up,
   they share the same structure, as `FieldAction` shares a field's.
 - Layout only: a primitive draws no frame, ground, shadow or weight. The molecule still decides
@@ -485,7 +491,7 @@ not in the table, so they are as typed too: capitals destroy a name such as `med
 where the heading sits.
 
 **A page says once what it is for.** `data-type-set="dense"` is a page you work in, set on the
-`IndexShell` round it; `page` is one you read, and the default. The group labels follow (`type-group`), so nobody decides
+`AppShell` round it; `page` is one you read, and the default. The group labels follow (`type-group`), so nobody decides
 label by label.
 
 **Type the word normally and let the component draw the capitals.** `<Badge>FAILED</Badge>` is a
@@ -498,7 +504,8 @@ and which of the three it is.
 picked at runtime; a **Medium** varies geometry and time and is picked at build time by which
 artifact is being emitted. There are three — `web` (CSS pixels, wall clock), `video` (a fixed
 1920×1080 frame, frame clock) and `graphic` (a fixed `viewBox`, no time base) — and no token
-varies on both axes.
+varies on both axes. The package publishes only the web's: the other two are working numbers until
+something is drawn with them.
 
 `theme.css` carries exactly one, the web Medium: `--ds-space-*`, `--ds-type-*`,
 `--ds-leading-*`, `--ds-weight-*`, `--ds-stroke-*`, `--ds-elev-*`, `--ds-radius-*`,
@@ -637,9 +644,14 @@ and headings are still in Barlow.
 ### Composition
 
 - **Density is high.** These pages are scanned and worked in. There is less space inside a group than
-  between groups, everywhere on the screen. Space does not decorate.
+  between groups, everywhere on the screen. Space does not decorate. A `Stack` in a `Stack` is told its
+  smaller gap: by default the two are equal, and the group is lost.
 - **Boxes come last.** Try alignment and space, then a rule, then a ground (§5), and only then a frame.
   A box is for something that is picked up, opened or compared as a unit.
+- **One frame deep.** Nothing framed goes inside a frame: not a `Card`, a boxed `StatCard`, a `MetadataGrid`,
+  an `EmptyState` or a `grid` table. Draw the inner one `appearance="quiet"` where it has that, or group with
+  space. If the inner frames are the point, drop the outer one. The one strong figure on a page keeps its
+  box anywhere (§6).
 - **Loudness follows importance.** Where you are is louder than how to get back. What needs a person is
   louder than a total.
 - **One accent to a region.** It marks the region once, and a chart or a bar inside wears the same accent
@@ -650,6 +662,8 @@ and headings are still in Barlow.
 - **One reading line.** A short list is one column. Use two only when both fill, or hold different things.
 - **Tie far things together.** A value at the far end of a wide row needs a rule under the row, or to move
   closer.
+- **Columns fit what they are in, not the window.** Allow about 18rem to each and ask the container:
+  `@container` on the parent, `@xl:grid-cols-2` on the grid. A window's breakpoint says nothing about a pane.
 - **Evidence gets the width.** Tables and diffs span their container, with tabular figures. Figures go in
   a `StatCard` or a dense grid, not a hero.
 
@@ -662,10 +676,10 @@ keeps the `delta` roles. `DeltaValue` is the one implementation.
 
 ### A page declares its chrome
 
-A permanent sidebar and top bar are two bands of navigation round the work, all day. `IndexShell` has
+A permanent sidebar and top bar are two bands of navigation round the work, all day. `AppShell` has
 neither: the content comes first, and the menu is one press away.
 
-- **`IndexShell` has no setting for its chrome.** Each `ShellPage` decides, by whether it has something to
+- **`AppShell` has no setting for its chrome.** Each `ShellPage` decides, by whether it has something to
   keep on screen. With no `context` the page has only a floating icon, and the title scrolls away with
   it. With `context` it has a bar holding the title, that context and the page's actions. Below desktop
   width there is always a bar. So a bar with nothing in it cannot be asked for.
@@ -692,6 +706,8 @@ neither: the content comes first, and the menu is one press away.
   in an entry make a section, `groups` in a section list its parts with the pages of one beside them, and a
   `preview` gives the list a panel that shows what an entry looks like. An index does not rearrange itself
   because a page was added.
+- **By touch the pictures are on the entries.** On a phone or a touch screen there is no pointer to rest on a name and
+  no room for a panel, so a list with previews is tiles, two or more to a row, each with its picture over its name.
 - **A section is stepped into**, as deep as it goes, and never folded out in place: that moves the list under
   the reader. The index opens in the section you are in.
 - **A list that goes on says so.** Where the index is longer than the window, a line at its end names the groups

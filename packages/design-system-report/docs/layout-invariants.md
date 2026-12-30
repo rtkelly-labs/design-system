@@ -1,7 +1,8 @@
 # Layout invariants
 
 Rendering defects that show up as geometry, checked in real Chromium at paper width under print media
-(`reports/layout-invariants.ts`, `reports/layout-invariants.test.ts`). The checks run over every plate cell
+(`reports/layout-invariants.ts`, `reports/layout-invariants.test.ts`; the page-side detector is
+`packages/design-system/tests/layout-invariants.ts`, which the composition walk uses too). The checks run over every plate cell
 (`[data-component][data-state][data-rung]`). Each violation names the cell, the offending element's
 `data-slot` (else a short selector path) and the measured numbers.
 

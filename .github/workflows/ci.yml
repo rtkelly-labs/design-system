@@ -151,7 +151,7 @@ jobs:
     steps:
       # GitHub's merge commit and its first parent, the base it was merged onto.
       - name: Checkout Repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
 
@@ -176,7 +176,7 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Lint file extensions and naming conventions
         uses: ls-lint/action@a87c5eb4fb26d7af1bd0adba203dd1e76f7e94eb # v2.3.2
@@ -191,7 +191,7 @@ jobs:
       # neither an install nor an API token.
       - name: Conventional PR Title
         if: github.event_name == 'pull_request'
-        uses: amannn/action-semantic-pull-request@0723387faaf9b38adef4775cd42cfd5155ed6017 # v5.5.3
+        uses: amannn/action-semantic-pull-request@b0fd9c20aede61f407aa35cbbc880859a51ceac5 # v6.1.5
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
@@ -300,7 +300,7 @@ jobs:
       # and empties the directory when it moves, so a stale restore costs a
       # cold pass, never a wrong answer.
       - name: ESLint Cache
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: packages/design-system/node_modules/.cache/eslint-ci
           key: eslint-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'packages/design-system/src/**', 'packages/design-system/eslint.config.mjs', 'packages/design-system/scripts/*.mjs') }}
@@ -371,7 +371,7 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup
         uses: ./.github/actions/setup
@@ -404,7 +404,7 @@ jobs:
       - name: Upload Telemetry
         if: success() || failure()
         continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: evidence-telemetry-unit-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/telemetry/
@@ -440,7 +440,7 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup
         uses: ./.github/actions/setup
@@ -460,6 +460,11 @@ jobs:
         env:
           EVIDENCE_DIR: evidence
         run: pnpm check:import-graph
+
+      # The public types as a consumer compiles them: `type-tests/` imports the
+      # package by name, so `exports` sends it to the dist/index.d.ts just built.
+      - name: Type Tests
+        run: pnpm test:types
 
       # `check:docs` (in `gates`) compares figures in prose; this compares the
       # props and level names in the code fences a consumer copies, against the
@@ -516,7 +521,7 @@ jobs:
       - name: Upload Bytes
         if: (success() || failure()) && steps.plan.outputs.store-bytes != 'false'
         continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: evidence-bytes-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/evidence/bytes.json
@@ -527,7 +532,7 @@ jobs:
       - name: Upload Import Graph
         if: (success() || failure()) && steps.plan.outputs.store-import-graph != 'false'
         continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: evidence-import-graph-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/evidence/import-graph.json
@@ -538,7 +543,7 @@ jobs:
       - name: Upload API Surface
         if: (success() || failure()) && steps.plan.outputs.store-api != 'false'
         continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: evidence-api-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/evidence/api/
@@ -550,7 +555,7 @@ jobs:
       - name: Upload Manifest Fragments
         if: success() || failure()
         continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: manifest-fragment-${{ github.job }}
           path: packages/design-system/evidence/fragments/
@@ -644,7 +649,7 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # The container runs as root over a checkout the runner user owns, and
       # git refuses to read a repository owned by someone else ("dubious
@@ -693,7 +698,7 @@ jobs:
       - name: Previous Verdict
         id: verdict
         if: github.event_name == 'pull_request'
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: packages/design-system/telemetry/verdict
           key: ${{ steps.inputs.outputs.key }}
@@ -722,7 +727,7 @@ jobs:
 
       - name: Upload Shard Key
         if: success() || failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: verdict-key-${{ matrix.shard }}
           path: packages/design-system/telemetry/shard-key/
@@ -735,7 +740,7 @@ jobs:
       - name: Cache Storybook
         if: steps.verdict.outputs.cache-hit != 'true'
         id: storybook-cache
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             packages/design-system/storybook-static
@@ -861,7 +866,7 @@ jobs:
       - name: Upload Telemetry
         if: (success() || failure()) && steps.verdict.outputs.cache-hit != 'true' && needs.queue.outputs.passed != 'true'
         continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: evidence-telemetry-visual-${{ matrix.shard }}-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/telemetry/
@@ -870,7 +875,7 @@ jobs:
 
       - name: Upload Playwright Report on Failure
         if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: evidence-playwright-report-${{ matrix.shard }}-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/playwright-report/
@@ -902,7 +907,7 @@ jobs:
         # here to upload (see Render Evidence on Main).
         if: (success() || failure()) && steps.verdict.outputs.cache-hit != 'true' && steps.plan.outputs.store != 'false'
         continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: evidence-snapshots-${{ matrix.shard }}-${{ env.EVIDENCE_SHA }}
           path: packages/design-system/tests/__snapshots__/
@@ -913,7 +918,7 @@ jobs:
       - name: Upload Manifest Fragments
         if: (success() || failure()) && steps.verdict.outputs.cache-hit != 'true'
         continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: manifest-fragment-${{ github.job }}-${{ matrix.shard }}
           path: packages/design-system/evidence/fragments/
@@ -960,7 +965,7 @@ jobs:
 
     steps:
       - name: Shard Keys
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: verdict-key-*
           merge-multiple: true
@@ -997,7 +1002,7 @@ jobs:
 
       - name: Save Verdict
         if: steps.agreed.outputs.ok == 'true'
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: packages/design-system/telemetry/verdict
           key: ${{ needs.visual.outputs.key }}
@@ -1028,13 +1033,13 @@ jobs:
 
     steps:
       - name: Checkout Scripts
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: packages/design-system/scripts
 
       - name: Manifest Fragments
         continue-on-error: true
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: manifest-fragment-*
           merge-multiple: true
@@ -1056,7 +1061,7 @@ jobs:
       - name: Upload Manifest
         if: success() || failure()
         continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: evidence-manifest-ci-${{ env.EVIDENCE_SHA }}
           path: evidence/manifest.json
@@ -1090,7 +1095,7 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup
         uses: ./.github/actions/setup
