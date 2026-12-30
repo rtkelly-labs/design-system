@@ -149,12 +149,21 @@ const ComboboxFrame = forwardRef<HTMLInputElement, ComboboxFrameProps>(function 
   if (news.length > 0) setKnown(new Map([...known, ...news.map((option) => [option.value, option] as const)]));
   const find = (one: string) => byValue.get(one) ?? known.get(one);
 
+  const [open, setOpen] = useState(false);
+  const tabbed = useRef(false);
+
   // What `options` were last asked for. They start as the ones for nothing typed.
   const asked = useRef('');
   const ask = (text: string) => {
     if (text === asked.current) return;
     asked.current = text;
     onSearch?.(text);
+  };
+
+  const changeOpen = (next: boolean) => {
+    setOpen(next);
+    if (next) sync();
+    else ask('');
   };
 
   const item = (option: ComboboxOption) => (
@@ -183,7 +192,7 @@ const ComboboxFrame = forwardRef<HTMLInputElement, ComboboxFrameProps>(function 
         // Base UI clears the field on Escape once the list is closed, and keeps the key from the dialog round it.
         onKeyDown={(event) => {
           props.onKeyDown?.(event);
-          const open = event.currentTarget.getAttribute('aria-expanded') === 'true';
+          tabbed.current = event.key === 'Tab';
           if (event.key === 'Escape' && !open) event.preventBaseUIHandler();
           // The options still listed answer the text before this one, and Enter would take the first of them.
           if (event.key === 'Enter' && open && loading) {
@@ -191,12 +200,28 @@ const ComboboxFrame = forwardRef<HTMLInputElement, ComboboxFrameProps>(function 
             event.preventBaseUIHandler();
           }
         }}
+        // Base UI closes the list when focus lands on something else, and Tab from the last control lands on nothing.
+        onBlur={(event) => {
+          props.onBlur?.(event);
+          if (tabbed.current && !event.relatedTarget) changeOpen(false);
+        }}
       />
       <div className={field.buttons()}>
         <BaseCombobox.Clear data-slot="combobox-clear" aria-label={multiple ? 'Clear all' : 'Clear'} className={field.button()}>
           <CloseIcon className={GLYPH[step]} />
         </BaseCombobox.Clear>
-        <BaseCombobox.Trigger data-slot="combobox-trigger" aria-label="Show options" className={field.button()}>
+        <BaseCombobox.Trigger
+          data-slot="combobox-trigger"
+          aria-label="Show options"
+          className={field.button()}
+          // Base UI leaves a list open that the arrow keys opened, and hides the field from a screen reader.
+          onMouseDown={(event) => {
+            if (!open || event.button !== 0) return;
+            event.preventBaseUIHandler();
+            event.preventDefault();
+            changeOpen(false);
+          }}
+        >
           <ChevronDownIcon className={GLYPH[step]} />
         </BaseCombobox.Trigger>
       </div>
@@ -222,10 +247,8 @@ const ComboboxFrame = forwardRef<HTMLInputElement, ComboboxFrameProps>(function 
         // A caller that builds its options as it renders gives new objects each time.
         isItemEqualToValue={(option, other) => option.value === other.value}
         autoHighlight
-        onOpenChange={(open) => {
-          if (open) sync();
-          else ask('');
-        }}
+        open={open}
+        onOpenChange={changeOpen}
         onInputValueChange={(text, { reason }) => {
           if (reason === 'input-change' || text === '') ask(text);
         }}

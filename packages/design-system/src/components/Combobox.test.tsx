@@ -112,6 +112,40 @@ describe('Combobox', () => {
     expect(onKeyDown.mock.calls).toEqual([['Escape']]);
   });
 
+  it('closes and drops half a word when Tab leaves the page', async () => {
+    render(<Country defaultValue="ie" />);
+    await type('Irelandx');
+    expect(field().getAttribute('aria-expanded')).toBe('true');
+    await press('Tab');
+    // The last control on a page: focus goes to the browser, and lands on nothing here.
+    await act(async () => {
+      field().blur();
+      await settle();
+    });
+    expect(field().getAttribute('aria-expanded')).toBe('false');
+    expect(field().value).toBe('Ireland');
+  });
+
+  it('closes when its arrow button is pressed, though the keyboard opened it', async () => {
+    render(<Country />);
+    await act(async () => field().focus());
+    await press('ArrowDown');
+    const input = field();
+    const arrow = document.querySelector('[data-slot="combobox-trigger"]')!;
+    const pressArrow = () => act(async () => {
+      fireEvent.pointerDown(arrow, { pointerType: 'mouse' });
+      fireEvent.mouseDown(arrow);
+      fireEvent.click(arrow);
+      await settle();
+    });
+    await pressArrow();
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(input);
+    expect(input.getAttribute('aria-hidden')).toBeNull();
+    await pressArrow();
+    expect(input.getAttribute('aria-expanded')).toBe('true');
+  });
+
   it('lists options under their groups, and narrows inside them', async () => {
     render(
       <Country
