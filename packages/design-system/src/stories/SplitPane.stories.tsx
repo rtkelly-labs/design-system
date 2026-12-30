@@ -51,7 +51,7 @@ export const Down: Story = {
   globals: { level: 'sketch' },
 };
 
-/** The keyboard moves the divider, and stops at its ends. */
+/** The keyboard moves the divider, and stops at its ends. A pointer can press it on both sides of its line. */
 export const Keyboard: Story = {
   args: { ...Across.args, maxSize: 60 },
   play: async ({ canvas, userEvent }) => {
@@ -61,5 +61,7 @@ export const Keyboard: Story = {
     await expect(divider).toHaveAttribute('aria-valuenow', '42');
     await userEvent.keyboard('{End}{ArrowRight}');
     await expect(divider).toHaveAttribute('aria-valuenow', '60');
+    const line = divider.getBoundingClientRect();
+    for (const x of [line.left - 6, line.right + 6]) await expect(document.elementFromPoint(x, line.top + line.height / 4)).toBe(divider);
   },
 };

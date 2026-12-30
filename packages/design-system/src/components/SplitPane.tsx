@@ -6,14 +6,14 @@ import { recipe } from '../lib/recipe';
 
 const splitPane = recipe({
   slots: {
-    root: '@container min-w-0 text-content-primary',
+    root: '@container isolate min-w-0 text-content-primary',
     panes: 'flex size-full min-w-0',
     // Positioned, so what is placed inside a pane scrolls with it and does not make the page longer.
     start: 'relative min-h-0 min-w-0 overflow-auto',
     end: 'relative min-h-0 min-w-0 flex-1 overflow-auto',
     handle:
-      'group relative shrink-0 touch-none items-center justify-center bg-edge-default hover:bg-accent-primary data-[dragging]:bg-accent-primary print:hidden '
-      // The line is thin and what can be pressed is not.
+      'group relative z-10 shrink-0 touch-none items-center justify-center bg-edge-default hover:bg-accent-primary data-[dragging]:bg-accent-primary print:hidden '
+      // The line is thin and what can be pressed is not. It is over the panes, or they would take half of it.
       + 'before:absolute before:content-[""]',
     grip: 'pointer-events-none relative bg-edge-strong group-hover:bg-accent-primary group-data-[dragging]:bg-accent-primary',
   },
