@@ -658,6 +658,13 @@ always be visible.
   width there is always a bar. So a bar with nothing in it cannot be asked for.
 - **A page gives `context` for what it is, not the state it is in.** A bar that appears when the first row
   is ticked moves every row under the pointer.
+- **The pages gone between all day can wait under the bottom edge.** `dock` names three to five of them. With a mouse on
+  a wide screen they rise when the pointer or Tab reaches the handle, and take the corner's place. The handle keeps
+  the count of what needs acting on. By touch there is the corner.
+- **The index is a list, or icons.** `menu="launcher"` is an icon over each name, for some twenty pages at most. A
+  bigger application, or one whose pages look alike as pictures, keeps the list.
+- **The shell is quieter than the page.** Its lines are hairlines, its entries are body text, and colour is in a word or
+  a line and never a fill. Only what needs acting on is filled. `data-weight="strong"` on it draws the lines heavier.
 - **The control never moves**, and the index opens one way: the page slides aside and stays in view.
 - **Colour is place.** Each group of destinations has one accent. The corner wears it, and it underlines the
   group's name, as wide as the word, with a hairline carrying on across the column. Intents are kept for

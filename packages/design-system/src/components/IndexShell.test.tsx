@@ -1002,4 +1002,87 @@ describe('ShellPanel', () => {
     const { container } = render(<ShellPanel label="Alone">Content</ShellPanel>);
     expect(container.innerHTML).toBe('');
   });
+
+  describe('launcher', () => {
+    const PICTURES: IndexShellGroup[] = [{
+      label: 'Work',
+      items: [
+        { id: 'inbox', label: 'Inbox', href: '/inbox', icon: () => <svg data-testid="icon" />, note: 3, noteIntent: 'danger' },
+        { id: 'jobs', label: 'Jobs', href: '/jobs', note: 'quiet' },
+        { id: 'machine', label: 'Machine', items: [{ id: 'estate', label: 'Estate', href: '/estate' }] },
+      ],
+    }];
+
+    it('draws an icon over a name, or the first letter, and a count only where something needs acting on', () => {
+      renderShell({ menu: 'launcher', groups: PICTURES, defaultOpen: true });
+      expect(screen.getByTestId('icon')).toBeTruthy();
+      expect(screen.getByRole('link', { name: /Inbox/ }).textContent).toBe('Inbox3');
+      expect(screen.getByRole('link', { name: 'Jobs' }).textContent).toBe('JJobs');
+    });
+
+    it('moves across with left and right, and to the nearest tile with up and down', () => {
+      renderShell({ menu: 'launcher', groups: PICTURES, defaultOpen: true });
+      const place = (name: string, left: number, top: number) => {
+        const tile = document.querySelector<HTMLElement>(`[data-id="${name}"]`)!;
+        tile.getBoundingClientRect = () => ({ left, top }) as DOMRect;
+        return tile;
+      };
+      const [inbox, jobs, machine] = [place('inbox', 0, 0), place('jobs', 100, 0), place('machine', 0, 100)];
+      act(() => inbox.focus());
+      fireEvent.keyDown(inbox, { key: 'ArrowRight' });
+      expect(document.activeElement).toBe(jobs);
+      fireEvent.keyDown(jobs, { key: 'ArrowDown' });
+      expect(document.activeElement).toBe(machine);
+      fireEvent.keyDown(machine, { key: 'ArrowUp' });
+      expect(document.activeElement).toBe(inbox);
+      fireEvent.keyDown(inbox, { key: 'ArrowUp' });
+      expect(document.activeElement).toBe(field());
+    });
+
+    it('steps into a section, which is a list', () => {
+      renderShell({ menu: 'launcher', groups: PICTURES, defaultOpen: true });
+      fireEvent.click(screen.getByRole('button', { name: /^MMachine|^Machine/ }));
+      expect(screen.getByRole('link', { name: 'Estate' }).dataset.tile).toBeUndefined();
+    });
+  });
+
+  describe('dock', () => {
+    const dock = () => screen.queryByRole('navigation', { name: 'Menu, main pages' });
+
+    it('holds the pages named, in that order, and marks the current one', () => {
+      renderShell({ dock: ['estate', 'jobs', 'nowhere'] });
+      const links = within(dock()!).getAllByRole('link');
+      expect(links.map((link) => link.getAttribute('href'))).toEqual(['/estate', '/jobs']);
+      expect(links[1]!.getAttribute('aria-current')).toBe('page');
+    });
+
+    it('is not there without pages, or while the menu is open', () => {
+      const { rerender } = renderShell({ dock: ['nowhere'] });
+      expect(dock()).toBeNull();
+      rerender(<IndexShell label="Menu" groups={GROUPS} dock={['jobs']} defaultOpen><ShellPage title="Jobs">Page</ShellPage></IndexShell>);
+      expect(dock()).not.toBeNull();
+    });
+
+    it('opens the menu from its last button', () => {
+      renderShell({ dock: ['jobs'] });
+      fireEvent.click(within(dock()!).getByRole('button', { name: 'Menu' }));
+      expect(slot('index-shell-corner').getAttribute('aria-expanded')).toBe('true');
+      expect(dock()).toBeNull();
+    });
+
+    it('keeps on its handle the count of what needs acting on', () => {
+      const [work] = GROUPS;
+      renderShell({ groups: [{ ...work!, items: [{ id: 'jobs', label: 'Jobs', href: '/jobs', note: 2, noteIntent: 'danger' }] }], dock: ['jobs'] });
+      expect(slot('index-shell-handle').textContent).toBe('2');
+    });
+
+    it('goes away on Escape while it is reached for, and comes back to Tab', () => {
+      renderShell({ dock: ['jobs'] });
+      act(() => within(dock()!).getByRole('link').focus());
+      fireEvent.keyDown(window, { key: 'Escape' });
+      expect(slot('index-shell-dock').dataset.dismissed).toBe('');
+      fireEvent.keyDown(window, { key: 'Tab' });
+      expect(slot('index-shell-dock').dataset.dismissed).toBeUndefined();
+    });
+  });
 });

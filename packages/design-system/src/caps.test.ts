@@ -20,7 +20,7 @@ const ALLOWED: Record<string, readonly Use[]> = {
   'CommandPalette.tsx': ['group'],
   'Fieldset.tsx': ['group'],
   'FilterBar.tsx': ['group'],
-  'IndexShell.tsx': ['title'],
+  'IndexShell.tsx': ['group', 'title'],
   'PageHeader.tsx': ['title'],
   'PageTitle.tsx': ['title'],
   'ReportDocument.tsx': ['title'],

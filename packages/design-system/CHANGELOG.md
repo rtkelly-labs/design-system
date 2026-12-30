@@ -11,6 +11,8 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**`IndexShell` has a dock and a launcher, and is quieter.** `dock={['orders', 'proofs']}` puts the few pages people go between all day under the bottom edge, where they rise to the pointer or to Tab; it takes the corner control's place on a wide screen with a mouse. `menu="launcher"` draws the index as icons, so give the entries an `icon`. Without them the shell works as before, but looks calmer: hairlines and not heavy ones, entries in body text (16px, were 24px bold), no filled corner or footer bar, and a `ShellPage` title in the `title` role (36px, was 48px, or 24px under `data-type-set="dense"`). For the heavier lines set `data-weight="strong"` on it.
+
 **`AppsIcon`, `ClipboardIcon` and `DesktopIcon` are new.** Nothing to do.
 
 **`ColorField` is new.** A colour to type, to choose in the browser's picker, or to pick off the screen where the browser can. `toHex` says whether what was typed is a colour, and `nearestColors(value, LEVELS.sketch.accent)` finds the tokens that look most like one. `PipetteIcon` is new too. Nothing to do.
