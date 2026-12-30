@@ -223,6 +223,9 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-content-accordion--disabled-item', snapshot: 'accordion-disabled-item.png' },
   { id: 'components-actions-forms-combobox--default', snapshot: 'combobox-default.png' },
   { id: 'components-actions-forms-combobox--chosen', snapshot: 'combobox-chosen.png' },
+  { id: 'components-actions-forms-combobox--grouped', snapshot: 'combobox-grouped.png' },
+  { id: 'components-actions-forms-combobox--several', snapshot: 'combobox-several.png' },
+  { id: 'components-actions-forms-combobox--fetched-as-you-type', snapshot: 'combobox-fetched.png' },
   { id: 'components-actions-forms-combobox--with-error', snapshot: 'combobox-with-error.png' },
   { id: 'components-actions-forms-combobox--all-states', snapshot: 'combobox-all-states.png' },
   { id: 'components-actions-forms-datepicker--default', snapshot: 'datepicker-default.png' },
@@ -405,6 +408,8 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-code-dependencyneighbours--one-side', snapshot: 'dependencyneighbours-one-side.png' },
   { id: 'components-code-filestrips--uses', snapshot: 'filestrips-uses.png' },
   { id: 'components-code-filestrips--findings', snapshot: 'filestrips-findings.png' },
+  { id: 'components-code-dependencylayers--broken', snapshot: 'dependencylayers-broken.png' },
+  { id: 'components-code-dependencylayers--next-layer-only', snapshot: 'dependencylayers-next-layer-only.png' },
   { id: 'components-data-alertlist--mixed', snapshot: 'alertlist-mixed.png' },
   { id: 'components-data-incidenttimeline--resolved', snapshot: 'incidenttimeline-resolved.png' },
   { id: 'components-feedback-freshnessindicator--fresh', snapshot: 'freshnessindicator-fresh.png' },
@@ -617,6 +622,13 @@ const INTERACTIONS: readonly InteractionCase[] = [
   {
     id: 'components-actions-forms-combobox--chosen',
     snapshot: 'combobox-open.png',
+    act: 'open',
+    target: '#storybook-root [role="combobox"]',
+    keys: ['ArrowDown'],
+  },
+  {
+    id: 'components-actions-forms-combobox--several',
+    snapshot: 'combobox-several-open.png',
     act: 'open',
     target: '#storybook-root [role="combobox"]',
     keys: ['ArrowDown'],
@@ -1056,6 +1068,25 @@ test('Card keeps its size and its text keeps its place at any weight or accent',
   }
 });
 
+test('NoteBlock keeps an address inside its frame', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-content-noteblock--long-address';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const notes = page.locator('[data-slot="note-block"]');
+  await expect(notes).toHaveCount(2);
+  const past = await notes.evaluateAll((all) =>
+    all.map((note) => {
+      const text = document.createRange();
+      text.selectNodeContents(note.lastElementChild!);
+      const edge = note.getBoundingClientRect().right;
+      const column = note.closest('.grid')!.getBoundingClientRect().right;
+      return Math.max(0, Math.round(text.getBoundingClientRect().right - edge), Math.round(edge - column));
+    }),
+  );
+  expect(past).toEqual([0, 0]);
+});
+
 test.describe('Narrow containers', () => {
   for (const entry of NARROW_CASES) {
     test(`${entry.story} — text fits at ${entry.width}px`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
@@ -1317,6 +1348,19 @@ test.describe('Dock', () => {
  * one outline, not a blue ring round a red border. Reached with `Tab`, and read
  * from the resolved style, so an override that brings the blue back is caught.
  */
+test('StatCard keeps a long name inside its edge', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-data-statcard--long-name';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const past = await page.locator('[data-slot="stat-card"]').evaluate((card) => {
+    const text = document.createRange();
+    text.selectNodeContents(card.querySelector('[data-slot="statcard-label"]')!);
+    return Math.max(0, Math.round(text.getBoundingClientRect().right - card.getBoundingClientRect().right));
+  });
+  expect(past).toBe(0);
+});
+
 test.describe('Focus on a control in error', () => {
   for (const story of [
     'components-actions-forms-input--input-with-error',

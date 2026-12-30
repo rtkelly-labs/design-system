@@ -387,11 +387,12 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
       {
         id: 'raised',
         label: 'Another in front',
-        description: 'The inbox brought to the front from the bar of open windows.',
+        description: 'The inbox brought to the front from the dock, or on a phone from the bar of open windows.',
         kind: 'view',
         drive: async (page) => {
           await framesReady(page);
-          await page.getByRole('navigation', { name: 'Open windows' }).getByRole('button', { name: 'Inbox' }).click();
+          const windows = page.getByRole('navigation', { name: 'Dock' }).or(page.getByRole('navigation', { name: 'Open windows' }));
+          await windows.getByRole('button', { name: /^Inbox/ }).click();
         },
       },
       {
