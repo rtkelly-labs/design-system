@@ -20,7 +20,7 @@ jobs:
   docs:
     permissions:
       contents: read
-    uses: rtkelly-labs/foundations/.github/workflows/docs.yml@3e38382711311adc0ea879883e39c3e83f754eb8
+    uses: rtkelly-labs/foundations/.github/workflows/docs.yml@3e38382711311adc0ea879883e39c3e83f754eb8 # main 2026-11-30
     with:
       foundations-ref: 3e38382711311adc0ea879883e39c3e83f754eb8
       strict: false
