@@ -9,11 +9,8 @@ pattern of [ADR 0012](./0012-the-container-owns-composition.md).
 
 ## Context
 
-A colour is addressed by its job. Type is not: each component picks a font, a size and a weight. In
-December 2026, 86 components did so with about 900 utilities, in 71 combinations of font, size, weight
-and capitals. Nothing says which of those are the same idea, so they drift apart, and one decision
-about type is an edit in dozens of files. Moving interface text off monospace, widening the space
-between words and raising the smallest size were each made that way.
+A colour is addressed by its job, and type was not: each component picked a font, a size and a weight. Nothing said which
+of those were the same idea, so they drifted, and one decision about type was an edit in dozens of files.
 
 ## Decision
 
@@ -64,14 +61,12 @@ always, and `group` in the `dense` set only. So a component never decides, and a
 
 ## Consequences
 
-- The roles land first, with a plate in the compendium, and no component changes. Components move over
-  in groups, each with before and after pictures where a combination merges into a role.
-- When they have moved, a check refuses a raw font, size or weight in a component.
-- Text inside a control, and the label on a checkbox, a radio or a switch, takes its font and strength
-  from a role and its size from the control scale ([ADR 0011](./0011-one-control-height-scale.md)),
-  whose sizes go with its heights: `type-body text-control`. So a form is made smaller with
-  `data-control-size`, and not with a type set.
-- The scale in `media.ts` (`caption` to `hero`) stays for the other mediums and for a consumer's own use.
+- Text in a control takes its font and strength from a role and its size from the control scale
+  ([ADR 0011](./0011-one-control-height-scale.md)), so a form is made smaller with `data-control-size`, not a type set.
+- **Change a label's size or line height on the whole row of fields**, or one control sits off the line.
+- **`page` and `dense` name every size**, so a set inside an element overrides what you changed on that element. Put the two
+  on the same one.
+- When every component has moved, a check refuses a raw font, size or weight.
 
 ## Alternatives considered
 

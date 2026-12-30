@@ -2,7 +2,7 @@
 /**
  * Unlicensed reference artwork stays out of the tree, and its catalogue stays in it.
  *
- * `docs/reference-material.md` states the position plainly: the 57 Book of Shapes
+ * `reference/bookofshapes/README.md` states the position plainly: the 57 Book of Shapes
  * SVGs are published under no licence at all, so they are all rights reserved,
  * and nothing in `reference/bookofshapes/svg/` may be committed, bundled or
  * shipped. `.gitignore` carries the rule. That doc also says what this script
@@ -25,7 +25,7 @@
  * ## Both directions
  *
  * A one-sided gate would be half the rule. The artwork must stay out, *and* the
- * catalogue — `manifest.json`, `ATTRIBUTION.md`, the READMEs, the fetch script —
+ * catalogue — `manifest.json`, with the author and page of each pattern, the README, the fetch script —
  * must stay in, because that is what keeps the directory browsable and
  * re-fetchable with the artwork absent. Deleting the catalogue to silence a
  * complaint about the artwork would satisfy a one-sided check and lose the
@@ -69,7 +69,6 @@ const BARRED = {
  * when the artwork is not there.
  */
 const REQUIRED = [
-  'reference/bookofshapes/ATTRIBUTION.md',
   'reference/bookofshapes/README.md',
   'reference/bookofshapes/manifest.json',
   'reference/bookofshapes/fetch.py',
@@ -109,7 +108,7 @@ for (const [pattern, entry] of Object.entries(BARRED)) {
   if (!ignoreRules.includes(pattern)) {
     problems.push(
       `\`.gitignore\` no longer lists \`${pattern}\`. That rule is what keeps the ` +
-        'artwork out by default — see rule 2 in docs/reference-material.md.',
+        'artwork out by default — see reference/bookofshapes/README.md.',
     );
   }
 }
