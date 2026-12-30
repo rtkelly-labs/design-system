@@ -83,6 +83,12 @@ export interface IndexShellPage {
   /** Words that also find it: what it used to be called, what else people call it. */
   keywords?: string;
   /**
+   * What is so there now, for its tile in a launcher. It decides the tile's
+   * size, so a tile is bigger only when it has something to say: a `figure`
+   * makes it large, `text` alone makes it wide. The list does not show it.
+   */
+  live?: IndexShellLive;
+  /**
    * What it looks like, drawn beside the list while the entry is pointed at or
    * has focus. Pass several, each named, and they can be stepped through. It is
    * looked at and not used: nothing in it takes the pointer or focus. It is
@@ -90,6 +96,17 @@ export interface IndexShellPage {
    */
   preview?: ReactElement | readonly IndexShellPreview[];
 }
+
+/** What a launcher's tile says about its page, beside the name. */
+export interface IndexShellLive {
+  /** The one figure to read from across the room: "2 open", "98%". */
+  figure?: string | number;
+  /** A few words more, or a line for each of the latest things. */
+  text?: string | readonly string[];
+}
+
+/** What the one coloured tile of a launcher means. */
+export type IndexShellHighlight = 'urgent' | 'current';
 
 /** One of the ways a destination can look. */
 export interface IndexShellPreview {
@@ -200,7 +217,7 @@ const mostUrgent = (items: readonly ShellPanelItem[]) => items.find((item) => it
 /** An entry with the note it shows. What needs acting on inside a section shows on the section, or stepping past it would hide it. */
 function told<Item extends ShellPanelItem>(item: Item): Item {
   if (!isSection(item) || item.note !== undefined) return item;
-  const urgent = innerOf(item).map((one) => one.item).find(isUrgent);
+  const urgent = mostUrgent(innerOf(item).map((one) => one.item));
   return urgent ? { ...item, note: urgent.note, noteIntent: urgent.noteIntent } : item;
 }
 
@@ -212,6 +229,10 @@ function trailTo(items: readonly ShellPanelItem[], id?: string): readonly string
   if (!next) return [];
   return [next.id, ...trailTo([...(('items' in next && next.items) || []), ...partsOf(next).flatMap((part) => part.items)], id)];
 }
+
+/** A tile is as big as what it has to say. */
+const sizeOf = ({ live }: ShellPanelItem) => (live?.figure !== undefined ? 'large' : live?.text !== undefined ? 'wide' : 'small');
+const SPAN = { small: 'min-w-0', wide: 'col-span-2 min-w-0', large: 'col-span-2 row-span-2 min-w-0' } as const;
 
 const isList = (preview: IndexShellPage['preview']): preview is readonly IndexShellPreview[] => Array.isArray(preview);
 
@@ -264,11 +285,12 @@ function beside(list: readonly HTMLElement[], index: number, key: string): HTMLE
   if (key !== 'ArrowUp' && key !== 'ArrowDown') return undefined;
   const down = key === 'ArrowDown';
   const from = list[index]!.getBoundingClientRect();
+  // Past its edge and not only below its top: beside a large tile there are two rows of small ones.
   const beyond = list.map((one) => ({ one, at: one.getBoundingClientRect() }))
-    .filter(({ at }) => (down ? at.top > from.top + 1 : at.top < from.top - 1));
+    .filter(({ at }) => (down ? at.top >= from.bottom - 1 : at.bottom <= from.top + 1));
   if (beyond.length === 0) return down ? list[index] : null;
-  const row = down ? Math.min(...beyond.map(({ at }) => at.top)) : Math.max(...beyond.map(({ at }) => at.top));
-  const near = beyond.filter(({ at }) => Math.abs(at.top - row) <= 1);
+  const row = down ? Math.min(...beyond.map(({ at }) => at.top)) : Math.max(...beyond.map(({ at }) => at.bottom));
+  const near = beyond.filter(({ at }) => Math.abs((down ? at.top : at.bottom) - row) <= 1);
   return near.reduce((best, now) => (Math.abs(now.at.left - from.left) < Math.abs(best.at.left - from.left) ? now : best)).one;
 }
 
@@ -359,16 +381,23 @@ const shell = recipe({
     entry:
       'flex min-h-11 w-full items-center gap-3 border-0 bg-transparent px-3 py-1 text-left type-body [@media(pointer:fine)]:min-h-9 '
       + 'cursor-pointer text-content-primary no-underline hover:bg-surface-base aria-[current=page]:type-strong aria-[current=true]:type-strong',
-    // In a launcher an entry is its picture over its name.
+    // In a launcher an entry is a flat tile. Its border is there for the hover, the search and the
+    // current page, whose line is what says so without the colour.
     tile:
-      'relative flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-2 border border-edge-default bg-surface-base p-1 '
-      + 'text-center type-note text-content-primary no-underline hover:border-current aria-[current=page]:border-current aria-[current=page]:type-strong '
-      + 'aria-[current=true]:border-current aria-[current=true]:type-strong',
-    tileIcon: 'size-7 shrink-0',
-    // An entry with no icon has its first letter in the place of one.
-    letter: 'flex size-7 shrink-0 items-center justify-center type-heading',
-    tileDetail: 'absolute top-1 right-1',
-    tiles: 'm-0 grid list-none grid-cols-3 gap-3 p-0 px-3',
+      'relative flex size-full min-w-0 cursor-pointer flex-col justify-between gap-1 overflow-hidden border-2 border-transparent bg-surface-raised p-2 '
+      + 'text-left text-content-primary no-underline hover:border-edge-default',
+    tileIcon: 'size-7',
+    // The name is first for whoever hears it, and under the figure for whoever sees it.
+    tileBody: 'flex min-w-0 flex-col gap-0.5',
+    tileName: 'line-clamp-2 max-w-full type-label wrap-anywhere',
+    figure: 'line-clamp-2 type-stat leading-tight wrap-anywhere',
+    tileText: 'line-clamp-2 type-note wrap-anywhere',
+    tileDetail: 'absolute top-1.5 right-1.5',
+    // At least two across, whatever the width and the text size, because a wide tile is two.
+    tiles:
+      'm-0 grid list-none auto-rows-[minmax(5.25rem,auto)] grid-cols-[repeat(auto-fill,minmax(min(5.25rem,50%-0.25rem),1fr))] gap-2 p-0 px-3 '
+      // A narrow launcher is touched and not tabbed through, so there a small tile may fill a gap before it.
+      + 'max-sm:grid-flow-dense',
     /*
      * The dock: hidden under the bottom edge, for a pointer that can hover. What
      * is left showing is a handle. Only the handle can be reached for, so the
@@ -388,7 +417,7 @@ const shell = recipe({
     docked: 'm-0 flex list-none border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised p-0 shadow-hard-sm',
     dockEntry:
       'relative flex h-16 w-20 cursor-pointer flex-col items-center justify-center gap-1 border-0 border-b-2 border-transparent bg-transparent px-1 '
-      + 'type-note text-content-primary no-underline [--ds-focus-offset:-4px] hover:bg-surface-sunken aria-[current=page]:border-current aria-[current=page]:type-strong',
+      + 'type-note text-content-primary no-underline [--ds-focus-offset:-4px] not-data-filled:hover:bg-surface-sunken aria-[current=page]:border-current aria-[current=page]:type-strong',
     count: 'flex h-4 min-w-4 items-center justify-center px-1 type-label leading-none tabular-nums',
     icon: 'size-5 shrink-0',
     // Where an icon would be, or the arrow of a section, so a group's columns line up.
@@ -416,9 +445,17 @@ const shell = recipe({
     small: { true: { entry: 'min-h-8 py-0.5 [@media(pointer:fine)]:min-h-8' } },
     menu: {
       index: {},
-      // Three to a row, so it needs half the width, and the page keeps the rest.
-      launcher: { root: '[--shell-aside:min(100%-4.5rem,24rem)]', nav: 'pr-3 pl-2', groups: 'sm:grid-cols-1' },
+      // Four small tiles to a row, so it needs less width, and the page keeps the rest.
+      launcher: { root: '[--shell-aside:min(100%-4.5rem,30rem)]', nav: 'pr-3 pl-2', groups: 'sm:grid-cols-1' },
     },
+    // A figure needs the room of four tiles, a few words that of two, in which the picture is beside them.
+    size: {
+      small: {},
+      wide: { tile: 'flex-row items-center justify-start gap-3', tileBody: 'flex-1' },
+      large: { tileIcon: 'size-10', tileName: 'order-last mt-1' },
+    },
+    // The one coloured tile. It has no accent, so nothing on it takes the group's colour.
+    filled: { true: { tile: 'hover:border-content-primary aria-[current]:border-b-current' } },
     // With a dock, a pointer that can hover opens the index from there, and the corner is the page's.
     docked: { true: { corner: 'lg:[@media(hover:hover)]:not-aria-expanded:hidden' } },
     previewed: {
@@ -456,7 +493,8 @@ const shell = recipe({
         landingLink: 'outline-accent-primary! hover:text-accent-primary',
         inside: 'border-accent-primary',
         part: 'outline-accent-primary! aria-selected:border-accent-primary',
-        tile: 'outline-accent-primary! hover:text-accent-primary aria-[current=page]:text-accent-primary aria-[current=true]:text-accent-primary',
+        tile: 'outline-accent-primary! aria-[current]:border-b-accent-primary',
+        tileName: 'in-aria-[current]:text-accent-primary',
         dockEntry: 'outline-accent-primary! hover:text-accent-primary aria-[current=page]:text-accent-primary',
         entry: 'outline-accent-primary! aria-[current=page]:text-accent-primary aria-[current=true]:text-accent-primary hover:text-accent-primary',
       },
@@ -470,7 +508,8 @@ const shell = recipe({
         landingLink: 'outline-accent-secondary! hover:text-accent-secondary',
         inside: 'border-accent-secondary',
         part: 'outline-accent-secondary! aria-selected:border-accent-secondary',
-        tile: 'outline-accent-secondary! hover:text-accent-secondary aria-[current=page]:text-accent-secondary aria-[current=true]:text-accent-secondary',
+        tile: 'outline-accent-secondary! aria-[current]:border-b-accent-secondary',
+        tileName: 'in-aria-[current]:text-accent-secondary',
         dockEntry: 'outline-accent-secondary! hover:text-accent-secondary aria-[current=page]:text-accent-secondary',
         entry: 'outline-accent-secondary! aria-[current=page]:text-accent-secondary aria-[current=true]:text-accent-secondary hover:text-accent-secondary',
       },
@@ -484,7 +523,8 @@ const shell = recipe({
         landingLink: 'outline-accent-tertiary! hover:text-accent-tertiary',
         inside: 'border-accent-tertiary',
         part: 'outline-accent-tertiary! aria-selected:border-accent-tertiary',
-        tile: 'outline-accent-tertiary! hover:text-accent-tertiary aria-[current=page]:text-accent-tertiary aria-[current=true]:text-accent-tertiary',
+        tile: 'outline-accent-tertiary! aria-[current]:border-b-accent-tertiary',
+        tileName: 'in-aria-[current]:text-accent-tertiary',
         dockEntry: 'outline-accent-tertiary! hover:text-accent-tertiary aria-[current=page]:text-accent-tertiary',
         entry: 'outline-accent-tertiary! aria-[current=page]:text-accent-tertiary aria-[current=true]:text-accent-tertiary hover:text-accent-tertiary',
       },
@@ -496,9 +536,10 @@ const shell = recipe({
     },
   },
   compoundVariants: [
-    { found: 'first', accent: 'primary', class: { entry: 'bg-surface-base text-accent-primary', tile: 'border-current text-accent-primary' } },
-    { found: 'first', accent: 'secondary', class: { entry: 'bg-surface-base text-accent-secondary', tile: 'border-current text-accent-secondary' } },
-    { found: 'first', accent: 'tertiary', class: { entry: 'bg-surface-base text-accent-tertiary', tile: 'border-current text-accent-tertiary' } },
+    { found: 'first', accent: 'primary', class: { entry: 'bg-surface-base text-accent-primary', tile: 'border-accent-primary!' } },
+    { found: 'first', accent: 'secondary', class: { entry: 'bg-surface-base text-accent-secondary', tile: 'border-accent-secondary!' } },
+    { found: 'first', accent: 'tertiary', class: { entry: 'bg-surface-base text-accent-tertiary', tile: 'border-accent-tertiary!' } },
+    { found: 'first', filled: true, class: { tile: 'border-content-primary!' } },
   ],
 });
 
@@ -543,6 +584,23 @@ export function useIndexShell(): IndexShellState | null {
   return useContext(ShellContext);
 }
 
+// Not `accentFillClass`: that turns to another colour under the pointer, and here the colour is what is said.
+const FILL: Record<IndexShellAccent | NonNullable<IndexShellPage['noteIntent']>, string> = {
+  primary: 'bg-accent-primary text-content-inverse',
+  secondary: 'bg-accent-secondary text-content-inverse',
+  tertiary: 'bg-accent-tertiary text-content-inverse',
+  info: 'bg-intent-info text-content-inverse',
+  success: 'bg-intent-success text-content-inverse',
+  warning: 'bg-intent-warning text-content-inverse',
+  danger: 'bg-intent-danger text-content-inverse',
+};
+
+/** An entry's icon, or its first letter if it has none. */
+function Picture({ item, className }: { item: ShellPanelItem; className: string }) {
+  if (item.icon) return <item.icon className={cn('shrink-0', className)} />;
+  return <span aria-hidden="true" className={cn('flex shrink-0 items-center justify-center type-heading', className)}>{item.label.charAt(0)}</span>;
+}
+
 /**
  * What needs acting on, beside a picture: the number its note starts with, or
  * a mark alone. The words are there for a screen reader and on hover.
@@ -552,7 +610,7 @@ function Count({ item }: { item: Pick<IndexShellPage, 'note' | 'noteIntent'> }) 
   const note = String(item.note ?? '');
   const number = /^\d+/.exec(note)?.[0];
   return (
-    <span title={note} className={shell().count({ class: accentFillClass(item.noteIntent) })}>
+    <span title={note} className={shell().count({ class: FILL[item.noteIntent] })}>
       {number}
       <span className="sr-only">{number === undefined ? note : note.slice(number.length)}</span>
     </span>
@@ -565,12 +623,13 @@ interface DockProps {
   /** The most pressing thing in the pages that are not here. It shows on the last button. */
   elsewhere?: ShellPanelItem;
   activeId?: string;
+  highlight: IndexShellHighlight;
   onMenu: () => void;
   menuRef: Ref<HTMLButtonElement>;
 }
 
 /** The pages gone between all day, under the bottom edge until they are reached for. */
-function Dock({ label, pages, elsewhere, activeId, onMenu, menuRef }: DockProps) {
+function Dock({ label, pages, elsewhere, activeId, highlight, onMenu, menuRef }: DockProps) {
   const styles = shell();
   // Escape puts it away under a pointer that is still on it, until the pointer or the focus comes back.
   const [dismissed, setDismissed] = useState(false);
@@ -608,15 +667,27 @@ function Dock({ label, pages, elsewhere, activeId, onMenu, menuRef }: DockProps)
       </span>
       <div className={styles.raise()}>
         <ul className={styles.docked()}>
-          {pages.map(({ item, accent }) => (
-            <li key={item.id}>
-              <SiteLink href={item.href} current={item.id === activeId} data-id={item.id} className={shell({ accent }).dockEntry()}>
-                {item.icon ? <item.icon className="size-6" /> : <span aria-hidden="true" className="type-heading">{item.label.charAt(0)}</span>}
-                <span className="max-w-full truncate">{item.label}</span>
-                {item.noteIntent && <span className="absolute top-1 right-3"><Count item={item} /></span>}
-              </SiteLink>
-            </li>
-          ))}
+          {pages.map(({ item, accent }) => {
+            const current = item.id === activeId;
+            const filled = highlight === 'current' ? current : item.id === urgent?.id;
+            const fill = filled && FILL[highlight === 'current' ? accent : item.noteIntent!];
+            return (
+              <li key={item.id}>
+                <SiteLink
+                  href={item.href}
+                  current={current}
+                  data-id={item.id}
+                  data-filled={filled ? '' : undefined}
+                  className={shell(filled ? {} : { accent }).dockEntry({ class: fill })}
+                >
+                  {/* The colour is the name's. The picture keeps the ink. */}
+                  <Picture item={item} className={cn('size-6', !filled && 'text-content-primary')} />
+                  <span className="max-w-full truncate">{item.label}</span>
+                  {item.noteIntent && <span className="absolute top-1 right-3"><Count item={item} /></span>}
+                </SiteLink>
+              </li>
+            );
+          })}
           <li className="border-l border-edge-default">
             <button ref={menuRef} type="button" aria-label={elsewhere ? `${label}. ${elsewhere.label}: ${elsewhere.note ?? 'needs a look'}` : label} aria-expanded={false} className={styles.dockEntry()} onClick={onMenu}>
               <AppsIcon className="size-6" />
@@ -689,11 +760,19 @@ export interface IndexShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
   renderDetail?: (item: ShellPanelItem) => ReactNode;
   /**
    * How the entries are drawn. `index`, the default, is a list, for any number
-   * of them. `launcher` is an icon over each name, three to a row, as on a
-   * phone: for an application whose pages can be told apart by a picture, some
-   * twenty at most. Sections, search and `ShellPanel` work the same in both.
+   * of them. `launcher` is a tile for each, with its icon, and bigger where the
+   * entry has something `live` to say: for an application whose pages can be
+   * told apart by a picture, some twenty at most. Sections, search and
+   * `ShellPanel` work the same in both.
    */
   menu?: 'index' | 'launcher';
+  /**
+   * What the one filled tile of a launcher, and of the dock, tells the reader.
+   * `urgent`, the default, is the most pressing thing there is: with nothing
+   * to act on, nothing is filled. `current` is the page they are on. Either way
+   * what needs acting on has its count, and the current page a line.
+   */
+  highlight?: IndexShellHighlight;
   /**
    * The few pages people go between all day, by `id`: three to five. With a
    * mouse on a wide screen they are a dock, hidden under the bottom edge until
@@ -1045,7 +1124,9 @@ function MoreBelow({ scroller }: { scroller: HTMLElement | null }) {
  *
  * `dock` names a few. With a mouse on a wide screen they lie under the bottom
  * edge and rise when the pointer reaches it. What needs acting on in them shows
- * on the handle that is left. `menu="launcher"` draws the whole index as icons.
+ * on the handle that is left. `menu="launcher"` draws the whole index as
+ * tiles, and an entry's `live` gives its tile a figure or a few words. `highlight`
+ * says what the one coloured tile means.
  *
  * Reach for `AppShell` instead when navigation should always be visible.
  *
@@ -1069,6 +1150,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     show = ['status'],
     renderDetail,
     menu = 'index',
+    highlight = 'urgent',
     dock,
     searchPlaceholder = 'Go to…',
     open: controlledOpen,
@@ -1282,6 +1364,8 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
   const elsewhere = mostUrgent(coloured
     .flatMap((group) => group.items.flatMap((item): IndexShellItem[] => [item as IndexShellItem, ...innerOf(item).map((one) => one.item)]))
     .filter((item) => !docked.some((one) => has(one.item, item.id))));
+  // Of everything listed and not of what a search has left, so the colour does not move while someone types.
+  const urgent = mostUrgent(listed.filter((group) => !group.searchOnly).flatMap((group) => group.items).map((item) => told(item)));
   const styles = shell({ open, accent, menu, docked: hasDock, previewed: looked !== undefined });
   const previews = previewsOf(looked);
   const at = looked?.id === look.id && look.at < previews.length ? look.at : 0;
@@ -1410,12 +1494,22 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     const found = foundState(item);
     const section = isSection(item);
     const shownItem = told(item);
+    const size = sizeOf(item);
+    const { figure, text: words = [] } = item.live ?? {};
+    const filled = tile && (highlight === 'current' ? has(item, activeId) : item.id === urgent?.id);
+    const face = shell({ open, found, size, ...(filled ? { filled } : { accent: group.accent }) });
     const content = tile ? (
       <>
-        {item.icon ? <item.icon className={styles.tileIcon()} /> : <span aria-hidden="true" className={styles.letter()}>{item.label.charAt(0)}</span>}
-        <span data-shape="label" className={cn('max-w-full truncate', shapeClass('label'))}>{item.label}</span>
-        {/* Only what needs acting on: the rest does not fit a tile, and is in the page. */}
-        {shownItem.noteIntent && <span className={styles.tileDetail()}><Count item={shownItem} /></span>}
+        <Picture item={item} className={face.tileIcon()} />
+        <span className={face.tileBody()}>
+          <span data-shape="label" className={face.tileName({ class: shapeClass('label') })}>{item.label}</span>
+          {figure !== undefined && <span className={face.figure()}>{figure}</span>}
+          {[words].flat().map((line) => <span key={line} className={face.tileText()}>{line}</span>)}
+        </span>
+        {/* Only what needs acting on: the rest is in the page, or in `live`. A tile filled for it has said it with its figure. */}
+        {shownItem.noteIntent && (
+          <span className={filled && highlight === 'urgent' && figure !== undefined ? 'sr-only' : face.tileDetail()}><Count item={shownItem} /></span>
+        )}
       </>
     ) : (
       <>
@@ -1440,9 +1534,10 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     const shared = {
       'data-slot': 'index-shell-item',
       'data-id': item.id,
-      'data-tile': tile ? '' : undefined,
+      'data-tile': tile ? size : undefined,
+      'data-filled': filled ? '' : undefined,
       tabIndex: found === 'no' ? -1 : undefined,
-      className: tile ? shell({ open, found, accent: group.accent }).tile() : shell({ open, found, small, accent: group.accent }).entry(),
+      className: tile ? face.tile({ class: filled && FILL[highlight === 'current' ? group.accent : shownItem.noteIntent!] }) : shell({ open, found, small, accent: group.accent }).entry(),
       ...(looked && watch(item.id)),
     };
     if (isAction(item)) {
@@ -1635,7 +1730,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
                     {group.items.map((item) => {
                       const found = searching ? innerOf(item).filter((one) => matched.has(one.item.id)) : [];
                       return (
-                        <li key={item.id} className={menu === 'launcher' && found.length > 0 ? 'col-span-full' : 'min-w-0'}>
+                        <li key={item.id} className={menu === 'launcher' ? (found.length > 0 ? 'col-span-full' : SPAN[sizeOf(item)]) : 'min-w-0'}>
                           {renderEntry(group, item, group.items, { tile: menu === 'launcher' && found.length === 0 })}
                           {found.length > 0 && (
                             <ul className={shell({ open, accent: group.accent }).inside()}>
@@ -1662,7 +1757,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         {hasFooter && <FooterCorner settings={settings} facts={facts} a11y={a11y} always={footer === 'corner'} />}
       </div>
       {hasDock && !open && (
-        <Dock label={label} pages={docked} elsewhere={elsewhere} activeId={activeId} onMenu={() => setOpen(true)} menuRef={all} />
+        <Dock label={label} pages={docked} elsewhere={elsewhere} activeId={activeId} highlight={highlight} onMenu={() => setOpen(true)} menuRef={all} />
       )}
       {hasFooter && footer === 'bar' && <FooterBar settings={settings} facts={facts} a11y={a11y} open={open} />}
 
