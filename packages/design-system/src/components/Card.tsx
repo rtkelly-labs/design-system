@@ -208,7 +208,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
         )}
         {title && (
           <h3
-            className="type-body type-strong"
+            className="type-heading-4"
             style={{
               color: accentColor || semanticTokens.text.primary,
               marginBottom: '0.75rem',
@@ -290,7 +290,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
 
         <div style={{ padding: `${imgSrc ? inset('1.5rem') : '1.5rem'} ${inset('1.5rem')} ${inset('1.5rem')} ${insetLeft('1.5rem')}` }}>
           {title && (
-            <h2 className="mb-3 type-heading text-content-primary">
+            <h2 className="mb-3 type-heading-3 text-content-primary">
               {href ? (
                 <a href={href} aria-label={`Link to ${title}`} style={{ color: 'inherit', textDecoration: 'none' }}>
                   {title}

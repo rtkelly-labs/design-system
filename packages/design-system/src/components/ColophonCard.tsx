@@ -90,7 +90,7 @@ export const ColophonCard = forwardRef<HTMLElement, ColophonCardProps>(
           {/* Section glyph marker box */}
           <div
             data-slot="colophon-card-marker"
-            className="w-12 h-12 shrink-0 border-2 border-accent-primary bg-surface-raised flex items-center justify-center type-heading text-accent-primary strong:shadow-hard-sm"
+            className="w-12 h-12 shrink-0 border-2 border-accent-primary bg-surface-raised flex items-center justify-center type-heading-3 text-accent-primary strong:shadow-hard-sm"
           >
             {sectionMarker}
           </div>
@@ -101,7 +101,7 @@ export const ColophonCard = forwardRef<HTMLElement, ColophonCardProps>(
               <div className="flex items-center gap-2">
                 <h4
                   data-slot="colophon-card-name"
-                  className="type-body type-strong text-content-primary"
+                  className="type-heading-4 text-content-primary"
                 >
                   {authorName}
                 </h4>

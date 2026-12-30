@@ -19,7 +19,7 @@ import { ScopedLevelContext } from './themeScope';
 // exported from the package.
 //
 // The type set is lost the same way, so a menu's group label would not be in
-// capitals on a page you work in. `AppShell` provides its own; a page that writes
+// capitals on a page you work in. `IndexShell` passes on the one it is given; a page that writes
 // `data-type-set` by hand puts it on `body`, where a portal inherits it.
 export const PortalTypeSetContext = createContext<string | null>(null);
 

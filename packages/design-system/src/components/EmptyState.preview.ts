@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '2b08841f7679',
+  reviewed: 'd1d99074fc3f',
   entries: {
     EmptyState: {
       summary: 'Says there is nothing to show, and what to do about it.',
