@@ -11,7 +11,7 @@ This is the current source of truth for readiness, and the file 1.0 is measured 
 [`surface-readiness.md`](./surface-readiness.md) is the earlier, surface-by-surface assessment. It is
 kept as history, apart from its status-tag table, which is still live.
 
-**49 capabilities: 43 `ready`, 5 `partial`, 1 `absent`. An app outside this repository uses 19 of them.**
+**50 capabilities: 44 `ready`, 5 `partial`, 1 `absent`. An app outside this repository uses 19 of them.**
 
 Read both halves of that. `ready` is a claim about the component: it is built, tested and gated. It
 is not a claim that anyone has built with it, and for most rows nobody has. Two more things this
@@ -84,6 +84,7 @@ column is as good as its date.
 | Application layout | `AppShell` + `AppSidebar` / `AppSidebarNav` / `AppTopbar` / `AppMain` — sidebar off-canvas in a `Drawer` below desktop width; `SaaS/AdminDashboard` composes two unrelated admins on it | `ready` | no one yet | |
 | Application layout, navigation hidden | `IndexShell` + `ShellPage` / `ShellPageTitle` / `ShellPanel` — one corner control opens an index of every destination; at desktop width a page gets a bar only when it passes `context` to keep on screen, and below it always; a page adds its own entries, actions and content to the index with a `ShellPanel` ([`DESIGN.md` §10](../../../DESIGN.md)) | `ready` | no one yet | |
 | General site layout | `SiteHeader` (skip link, breakpoint swap to `MobileNav`) / `SiteFooter` | `ready` | no one yet | |
+| Set a number by feel | `Slider` / `RangeSlider` | `ready` | no one yet | |
 | Choose a theme | `DocsHeader` has it built in. **Missing:** one for any other header (#310) | `partial` | `docs` (inside `DocsHeader`) | #310 |
 | Select rows | `DataTable` with `selectedKeys` and `onSelectionChange` — by key, so it survives a sort and a page change; a row can refuse and say why | `ready` | `rig` | |
 
@@ -182,8 +183,8 @@ Nothing below blocks 1.0 unless it has a row above. Where the answer is a stand-
 | Menu button | `Menu` |
 | Meter | `Gauge` |
 | Radio group | `RadioGroup` |
-| Slider | **Not built.** `Input` with `type="number"` |
-| Slider (multi-thumb) | **Not built.** Two `Input`s with `type="number"` |
+| Slider | `Slider` |
+| Slider (multi-thumb) | `RangeSlider` |
 | Spinbutton | **Not built.** `Input` with `type="number"` |
 | Switch | `Switch` |
 | Table | `Table`, `DataTable` |
@@ -227,7 +228,7 @@ Nothing below blocks 1.0 unless it has a row above. Where the answer is a stand-
 | scroll-area | **Not built.** The browser's own scrollbars, on purpose |
 | select | `Select` |
 | separator | `Divider` |
-| slider | **Not built.** `Input` with `type="number"` |
+| slider | `Slider`, `RangeSlider` |
 | switch | `Switch` |
 | tabs | `Tabs` |
 | toast | `ToastProvider` |
