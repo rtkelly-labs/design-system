@@ -408,6 +408,8 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-code-dependencyneighbours--one-side', snapshot: 'dependencyneighbours-one-side.png' },
   { id: 'components-code-filestrips--uses', snapshot: 'filestrips-uses.png' },
   { id: 'components-code-filestrips--findings', snapshot: 'filestrips-findings.png' },
+  { id: 'components-code-dependencylayers--broken', snapshot: 'dependencylayers-broken.png' },
+  { id: 'components-code-dependencylayers--next-layer-only', snapshot: 'dependencylayers-next-layer-only.png' },
   { id: 'components-data-alertlist--mixed', snapshot: 'alertlist-mixed.png' },
   { id: 'components-data-incidenttimeline--resolved', snapshot: 'incidenttimeline-resolved.png' },
   { id: 'components-feedback-freshnessindicator--fresh', snapshot: 'freshnessindicator-fresh.png' },
