@@ -23,6 +23,7 @@
     "src/**/*.ts",
     "src/**/*.tsx",
     "harness/**/*.ts",
+    ".storybook/*",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],

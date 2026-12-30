@@ -250,6 +250,10 @@ base's instead, when the PR is labelled `ready-to-merge` or on `/evidence`
 own with a design-system ref and a `compare` ref. `samples-parity.yml` checks weekly that the latest
 release, built from git, packs byte for byte to the registry's tarball.
 
+`samples-storybook.yml` builds the samples' Storybook and opens every story on both levels. It runs on a pull request that
+edits the samples or either Storybook's set-up, on its own and outside `ci`, so it blocks nothing. It does not run on
+`main`, where a red check would hold the release train.
+
 ### The printed reports
 
 `reports.yml` prints the Design Manifesto and the Compendium and checks the pages. It is outside `ci`,

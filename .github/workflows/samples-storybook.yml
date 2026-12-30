@@ -1,0 +1,58 @@
+name: Samples Storybook
+
+# The samples as stories (apps/samples/.storybook): that they build, that every
+# sample has one, and that each draws on both levels.
+#
+# On its own and not part of the required `ci` check, so a red run here blocks
+# nothing: the samples themselves are built and tested by `samples.yml`, which
+# is required. It does not run on `main`, because the release train waits for
+# every check on a commit there, and a deployment leaves the samples out when
+# they do not build (`scripts/assemble-deploy.mjs`).
+
+on:
+  pull_request:
+    paths:
+      - 'apps/samples/**'
+      - 'packages/design-system/.storybook/**'
+      - 'scripts/assemble-deploy.mjs'
+      - '.github/workflows/samples-storybook.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: samples-storybook-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  stories:
+    name: samples-storybook
+    runs-on: ubuntu-latest
+    # The image `samples.yml` renders in, for its Chromium.
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --ipc=host --init
+    timeout-minutes: 15
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # The container is root over a runner-owned checkout, and the packing
+      # script asks git for the commit.
+      - name: Trust the Workspace
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Install Samples
+        run: pnpm samples:install
+
+      - name: Build Storybook
+        working-directory: apps/samples
+        run: pnpm build-storybook
+
+      - name: Every sample has a story, and it draws
+        working-directory: apps/samples
+        run: pnpm check:stories
