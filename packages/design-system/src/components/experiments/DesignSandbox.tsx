@@ -21,7 +21,7 @@ import { Slide } from '../slides/Slide';
 import { LoremIpsumPost } from '../blog/LoremIpsumPost';
 import { useTheme } from '../ThemeProvider';
 import { LEVELS } from '../../theme/levels';
-import { Activity, ShieldCheck, Cpu, DollarSign, Layers, Search, ShoppingBag } from 'lucide-react';
+import { ActivityIcon, CpuIcon, DollarIcon, LayersIcon, SearchIcon, ShieldCheckIcon, ShoppingBagIcon } from '../../icons';
 
 interface UserRecord {
   id: string;
@@ -30,6 +30,12 @@ interface UserRecord {
   status: 'active' | 'pending' | 'disabled';
   usage: string;
 }
+
+const STATUS_LABEL: Record<UserRecord['status'], string> = {
+  active: 'Active',
+  pending: 'Pending',
+  disabled: 'Disabled',
+};
 
 export const DesignSandbox: React.FC = () => {
   /*
@@ -116,7 +122,7 @@ export const DesignSandbox: React.FC = () => {
             {levels.map((t, i) => (
               <React.Fragment key={t}>
                 {i > 0 && (i === levels.length - 1 ? ', and ' : ', ')}
-                <strong>{LEVELS[t].label.toUpperCase()}</strong> ({LEVELS[t].description.replace(/\.$/, '')})
+                <strong>{LEVELS[t].label}</strong> ({LEVELS[t].description.replace(/\.$/, '')})
               </React.Fragment>
             ))}
             . Every level declares its own surfaces, inks and accents; components address roles, never levels.
@@ -128,10 +134,10 @@ export const DesignSandbox: React.FC = () => {
               Badges & button variants
             </h3>
             <div className="flex gap-3 flex-wrap mb-6">
-              <Badge accent="primary">CYAN BADGE</Badge>
-              <Badge accent="tertiary">PINK BADGE</Badge>
-              <Badge accent="secondary">YELLOW BADGE</Badge>
-              <Badge accent="success">NEON GREEN</Badge>
+              <Badge accent="primary">Primary badge</Badge>
+              <Badge accent="tertiary">Tertiary badge</Badge>
+              <Badge accent="secondary">Secondary badge</Badge>
+              <Badge accent="success">Success badge</Badge>
             </div>
             <div className="flex gap-3 flex-wrap">
               <Button variant="primary">Primary cyan</Button>
@@ -187,10 +193,10 @@ export const DesignSandbox: React.FC = () => {
 
           {/* KPI Stat Cards Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <StatCard title="System health" value="99.98%" change="+0.04%" changeType="positive" icon={Activity} accent="primary" subtitle="42 Nodes Healthy" />
-            <StatCard title="Compute latency" value="14.2 ms" change="-3.1 ms" changeType="positive" icon={Cpu} accent="tertiary" subtitle="Sub-20ms SLA MET" />
-            <StatCard title="Security audit" value="100%" change="PASSED" changeType="positive" icon={ShieldCheck} accent="success" subtitle="0 Critical Alerts" />
-            <StatCard title="Est. cloud cost" value="$2,410" change="+$120" changeType="negative" icon={DollarSign} accent="secondary" subtitle="Monthly Budget" />
+            <StatCard title="System health" value="99.98%" change="+0.04%" changeType="positive" icon={ActivityIcon} accent="primary" subtitle="42 Nodes Healthy" />
+            <StatCard title="Compute latency" value="14.2 ms" change="-3.1 ms" changeType="positive" icon={CpuIcon} accent="tertiary" subtitle="Sub-20ms SLA MET" />
+            <StatCard title="Security audit" value="100%" change="PASSED" changeType="positive" icon={ShieldCheckIcon} accent="success" subtitle="0 Critical Alerts" />
+            <StatCard title="Est. cloud cost" value="$2,410" change="+$120" changeType="negative" icon={DollarIcon} accent="secondary" subtitle="Monthly Budget" />
           </div>
 
           {/* Data Table */}
@@ -201,18 +207,18 @@ export const DesignSandbox: React.FC = () => {
             <DataTable<UserRecord>
               keyExtractor={(r) => r.id}
               columns={[
-                { header: 'USER ID', accessor: 'id' },
-                { header: 'OPERATOR NAME', accessor: 'name' },
-                { header: 'ROLE ASSIGNMENT', accessor: 'role' },
+                { header: 'User ID', accessor: 'id' },
+                { header: 'Operator name', accessor: 'name' },
+                { header: 'Role assignment', accessor: 'role' },
                 {
-                  header: 'STATUS',
+                  header: 'Status',
                   accessor: (r) => (
-                    <Badge accent={r.status === 'active' ? 'success' : r.status === 'pending' ? 'secondary' : 'tertiary'}>
-                      {r.status.toUpperCase()}
+                    <Badge status accent={r.status === 'active' ? 'success' : r.status === 'pending' ? 'secondary' : 'tertiary'}>
+                      {STATUS_LABEL[r.status]}
                     </Badge>
                   ),
                 },
-                { header: 'RESOURCE USAGE', accessor: 'usage' },
+                { header: 'Resource usage', accessor: 'usage' },
               ]}
               data={filteredUsers}
             />
@@ -223,13 +229,13 @@ export const DesignSandbox: React.FC = () => {
       {/* Tab 3: E-Commerce & Product Showcase */}
       {activeTab === 'ecommerce' && (
         <div className="flex flex-col gap-6">
-          <PageHeader title="Brutalist hardware gear" subtitle="High-performance developer gear & edge modules" accent="tertiary" icon={ShoppingBag} />
+          <PageHeader title="Brutalist hardware gear" subtitle="High-performance developer gear & edge modules" accent="tertiary" icon={ShoppingBagIcon} />
 
           <div className="flex gap-2 flex-wrap mb-4">
-            <Tag text="ALL GEAR" accent="tertiary" />
-            <Tag text="EDGE NODES" accent="primary" />
-            <Tag text="TERMINAL HARDWARE" accent="secondary" />
-            <Tag text="SECURITY KEYS" accent="success" />
+            <Tag text="All gear" accent="tertiary" />
+            <Tag text="Edge nodes" accent="primary" />
+            <Tag text="Terminal hardware" accent="secondary" />
+            <Tag text="Security keys" accent="success" />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -261,11 +267,11 @@ export const DesignSandbox: React.FC = () => {
           <SlideDeck>
             <Slide title="Building singular design surfaces">
               <p className="text-xl text-content-secondary font-mono mb-4">Dual-Mode Token Remappings across Dark, Dim, and Sketch.</p>
-              <Badge accent="primary">REUSABLE ENGINE</Badge>
+              <Badge accent="primary">Reusable engine</Badge>
             </Slide>
             <Slide title="Zero token drift principle">
               <p className="text-xl text-content-secondary font-mono mb-4">Every downstream app imports @rtkelly-labs/design-system/tailwind-preset.</p>
-              <Badge accent="tertiary">SINGLE SOURCE OF TRUTH</Badge>
+              <Badge accent="tertiary">Single source of truth</Badge>
             </Slide>
           </SlideDeck>
         </div>
@@ -279,7 +285,7 @@ export const DesignSandbox: React.FC = () => {
       )}
 
       {/* Modal Dialog */}
-      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Confirm system override">
+      <Modal open={isModalOpen} onOpenChange={setIsModalOpen} title="Confirm system override">
         <p className="mb-4">Are you sure you want to execute system configuration override on node <strong>cluster-us-east-1</strong>?</p>
         <p className="text-xs font-mono text-content-muted">This action will trigger a rolling reload of active workload containers.</p>
       </Modal>

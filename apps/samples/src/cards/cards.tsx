@@ -12,6 +12,8 @@ export interface CardDef {
   gloss: string;
   /** Draws its own Levels, so the page's Level does not change it. */
   fixedLevel?: boolean;
+  /** The evidence draws its own grounds, so it meets the frame's edges. */
+  flush?: boolean;
   render: (props: { level: ThemeLevel; format: CardFormat }) => ReactNode;
 }
 
@@ -99,7 +101,7 @@ function TypeCard({ format }: { format: CardFormat }) {
           </p>
         </div>
         <div>
-          <Label>Mono · IBM Plex Mono</Label>
+          <Label>Mono · JetBrains Mono</Label>
           <p className="m-0 font-mono text-[12px]">pnpm add @rtkelly-labs/design-system</p>
         </div>
       </div>
@@ -157,7 +159,7 @@ const LEVEL_ZOOM: Record<CardFormat, string> = { landscape: '[zoom:0.62]', portr
 
 function LevelsCard({ format }: { format: CardFormat }) {
   return (
-    <div className={format === 'landscape' ? '-m-5 grid h-[calc(100%+2.5rem)] grid-cols-2' : '-m-5 flex h-[calc(100%+2.5rem)] flex-col'}>
+    <div className={format === 'landscape' ? 'grid h-full grid-cols-2' : 'flex h-full flex-col'}>
       {THEME_LEVELS.map((level) => (
         <div key={level} data-theme={level} className="min-h-0 flex-1 overflow-hidden bg-surface-base p-4 text-content-primary">
           <div className={LEVEL_ZOOM[format]}>
@@ -242,8 +244,9 @@ export const CARDS: readonly CardDef[] = [
   {
     id: 'levels',
     statement: 'One system, two Levels.',
-    gloss: 'Midnight and Sketch change colour and nothing else. Spacing, type and geometry stay where they are.',
+    gloss: 'Slate and Sketch change colour and nothing else. Spacing, type and geometry stay where they are.',
     fixedLevel: true,
+    flush: true,
     render: ({ format }) => <LevelsCard format={format} />,
   },
   {

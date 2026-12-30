@@ -10,30 +10,31 @@ import { TraceWaterfall } from './TraceWaterfall';
 
 const traceViewer = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col gap-4 border-2 border-edge-default strong:border-edge-strong bg-surface-base p-4 font-sans tabular-nums text-sm text-content-primary',
+    root: 'flex min-w-0 flex-col gap-4 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base p-4 type-data text-content-primary',
     header: 'flex flex-wrap items-baseline justify-between gap-3 border-b border-edge-subtle pb-3',
-    title: 'text-base font-bold',
+    title: 'type-heading',
     stats: 'flex flex-wrap gap-x-5 gap-y-1',
     stat: 'flex items-baseline gap-1.5',
-    statLabel: 'text-xs text-content-muted',
-    statValue: 'tabular-nums',
-    body: 'grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]',
+    statLabel: 'type-note text-content-muted',
+    statValue: '',
+    bodyFrame: '@container min-w-0',
+    body: 'grid min-w-0 gap-4 lg:@[50rem]:grid-cols-[minmax(0,1fr)_18rem]',
     details: 'flex min-w-0 flex-col gap-3 border border-edge-default bg-surface-raised p-3',
-    detailsTitle: 'break-words font-mono font-bold',
-    list: 'grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs',
+    detailsTitle: 'break-words type-code type-strong',
+    list: 'grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-0.5 type-note',
     term: 'text-content-muted',
-    value: 'break-words font-mono',
-    hint: 'text-xs text-content-muted',
+    value: 'break-words type-code',
+    hint: 'type-note text-content-muted',
     transport: 'flex flex-wrap items-center gap-2 border border-edge-subtle bg-surface-sunken px-2 py-1.5',
     speeds: 'flex border border-edge-default',
-    speed: 'cursor-pointer border-l border-edge-default px-2 py-1 text-xs tabular-nums text-content-secondary first:border-l-0 hover:bg-surface-raised hover:text-content-primary aria-pressed:bg-accent-primary aria-pressed:text-content-inverse',
+    speed: 'cursor-pointer border-l border-edge-default px-2 py-1 type-note tabular-nums text-content-secondary first:border-l-0 hover:bg-surface-raised hover:text-content-primary aria-pressed:bg-accent-primary aria-pressed:text-content-inverse',
     scrubber: 'min-w-32 flex-1 accent-accent-primary',
-    clock: 'tabular-nums text-xs text-content-secondary',
+    clock: 'type-note tabular-nums text-content-secondary',
   },
   variants: {
-    // An agent run's figures are what a reader came for, so they are set at
-    // stat scale: mono, large and bold, which is where the type budget lets mono be.
-    agentic: { true: { statValue: 'text-lg font-bold leading-none' } },
+    // An agent run's figures are what a reader came for, so they are as
+    // large as the title. Several sit in a row, so not at the size of one `type-stat`.
+    agentic: { true: { statValue: 'type-heading tabular-nums leading-none' } },
   },
 });
 
@@ -177,67 +178,72 @@ export const TraceViewer = forwardRef<HTMLElement, TraceViewerProps>(function Tr
           <span className={styles.clock()}>{formatTraceDuration(player.elapsed)} / {formatTraceDuration(full.duration)}</span>
         </div>
       ) : null}
-      <div className={styles.body()}>
-        <TraceWaterfall
-          spans={model}
-          currency={currency}
-          filter={query}
-          selectedId={selected?.id ?? null}
-          onSelectedChange={setSelectedId}
-          label={`${title} spans`}
-          range={replay ? full.duration : undefined}
-          playhead={replaying ? player.elapsed : undefined}
-          animate={replay}
-        />
-        <aside aria-label="Span details" data-part="details" className={styles.details()}>
-          {selected ? (
-            <>
-              <p className={styles.detailsTitle()}>{selected.name}</p>
-              <dl className={styles.list()}>
-                <dt className={styles.term()}>service</dt><dd className={styles.value()}>{selected.service}</dd>
-                {selected.agentKind ? <><dt className={styles.term()}>agent kind</dt><dd className={styles.value()}>{selected.agentKind}</dd></> : null}
-                {selected.model ? <><dt className={styles.term()}>model</dt><dd className={styles.value()}>{selected.model}</dd></> : null}
-                {selected.usage.inputTokens || selected.usage.outputTokens ? (
-                  <><dt className={styles.term()}>tokens</dt><dd className={styles.value()}>{formatTraceTokens(selected.usage.inputTokens)} in · {formatTraceTokens(selected.usage.outputTokens)} out</dd></>
-                ) : null}
-                {selected.usage.cost !== undefined ? <><dt className={styles.term()}>cost</dt><dd className={styles.value()}>{formatTraceCost(selected.usage.cost, currency)}</dd></> : null}
-                {selected.children.length && (selected.total.inputTokens || selected.total.outputTokens) ? (
-                  <>
-                    <dt className={styles.term()}>subtree</dt>
-                    <dd className={styles.value()}>
-                      {formatTraceTokens(selected.total.inputTokens + selected.total.outputTokens)} tokens
-                      {selected.total.cost !== undefined ? ` · ${formatTraceCost(selected.total.cost, currency)}` : ''}
-                      {selected.total.partial ? ', so far' : ''}
-                    </dd>
-                  </>
-                ) : null}
-                {selected.kind ? <><dt className={styles.term()}>kind</dt><dd className={styles.value()}>{selected.kind}</dd></> : null}
-                <dt className={styles.term()}>status</dt>
-                <dd className={selected.status === 'error' ? 'text-intent-danger' : selected.agentKind === 'decision' && selected.inFlight ? 'text-intent-warning' : styles.value()}>
-                  {selected.agentKind === 'decision' && selected.inFlight ? 'needs you' : selected.inFlight ? 'in flight' : selected.status}
-                </dd>
-                <dt className={styles.term()}>start</dt><dd className={styles.value()}>+{formatTraceDuration(selected.offset)}</dd>
-                <dt className={styles.term()}>duration</dt><dd className={styles.value()}>{formatTraceDuration(selected.duration)}</dd>
-                <dt className={styles.term()}>self time</dt><dd className={styles.value()}>{formatTraceDuration(selected.selfTime)}</dd>
-                {parent ? <><dt className={styles.term()}>parent</dt><dd className={styles.value()}>{parent.name}</dd></> : null}
-                <dt className={styles.term()}>critical</dt><dd className={styles.value()}>{selected.critical ? 'yes' : 'no'}</dd>
-                <dt className={styles.term()}>span id</dt><dd className={styles.value()}>{selected.id}</dd>
-              </dl>
-              {Object.keys(selected.attributes).length ? (
-                <dl className={styles.list()} aria-label="Attributes">
-                  {Object.entries(selected.attributes).map(([key, value]) => (
-                    <div key={key} className="contents">
-                      <dt className={styles.term()}>{key}</dt>
-                      <dd className={styles.value()}>{String(value)}</dd>
-                    </div>
-                  ))}
+      <div className={styles.bodyFrame()}>
+        <div className={styles.body()}>
+          <TraceWaterfall
+            spans={model}
+            currency={currency}
+            filter={query}
+            selectedId={selected?.id ?? null}
+            onSelectedChange={setSelectedId}
+            label={`${title} spans`}
+            range={replay ? full.duration : undefined}
+            playhead={replaying ? player.elapsed : undefined}
+            animate={replay}
+          />
+          <aside aria-label="Span details" data-part="details" className={styles.details()}>
+            {selected ? (
+              <>
+                <p className={styles.detailsTitle()}>{selected.name}</p>
+                <dl className={styles.list()}>
+                  <dt className={styles.term()}>service</dt><dd className={styles.value()}>{selected.service}</dd>
+                  {selected.agentKind ? <><dt className={styles.term()}>agent kind</dt><dd className={styles.value()}>{selected.agentKind}</dd></> : null}
+                  {selected.model ? <><dt className={styles.term()}>model</dt><dd className={styles.value()}>{selected.model}</dd></> : null}
+                  {selected.usage.inputTokens || selected.usage.outputTokens ? (
+                    <><dt className={styles.term()}>tokens</dt><dd className={styles.value()}>{formatTraceTokens(selected.usage.inputTokens)} in · {formatTraceTokens(selected.usage.outputTokens)} out</dd></>
+                  ) : null}
+                  {selected.usage.cost !== undefined ? <><dt className={styles.term()}>cost</dt><dd className={styles.value()}>{formatTraceCost(selected.usage.cost, currency)}</dd></> : null}
+                  {selected.children.length && (selected.total.inputTokens || selected.total.outputTokens) ? (
+                    <>
+                      <dt className={styles.term()}>subtree</dt>
+                      <dd className={styles.value()}>
+                        {formatTraceTokens(selected.total.inputTokens + selected.total.outputTokens)} tokens
+                        {selected.total.cost !== undefined ? ` · ${formatTraceCost(selected.total.cost, currency)}` : ''}
+                        {selected.total.partial ? ', so far' : ''}
+                      </dd>
+                    </>
+                  ) : null}
+                  {selected.kind ? <><dt className={styles.term()}>kind</dt><dd className={styles.value()}>{selected.kind}</dd></> : null}
+                  <dt className={styles.term()}>status</dt>
+                  <dd className={selected.status === 'error' ? 'text-intent-danger' : selected.agentKind === 'decision' && selected.inFlight ? 'text-intent-warning' : styles.value()}>
+                    {selected.agentKind === 'decision' && selected.inFlight ? 'needs you' : selected.inFlight ? 'in flight' : selected.status}
+                  </dd>
+                  <dt className={styles.term()}>start</dt><dd className={styles.value()}>+{formatTraceDuration(selected.offset)}</dd>
+                  <dt className={styles.term()}>duration</dt><dd className={styles.value()}>{formatTraceDuration(selected.duration)}</dd>
+                  <dt className={styles.term()}>self time</dt><dd className={styles.value()}>{formatTraceDuration(selected.selfTime)}</dd>
+                  {parent ? <><dt className={styles.term()}>parent</dt><dd className={styles.value()}>{parent.name}</dd></> : null}
+                  <dt className={styles.term()}>critical</dt><dd className={styles.value()}>{selected.critical ? 'yes' : 'no'}</dd>
+                  {/* The waterfall has no room for these marks when it is narrow. */}
+                  {selected.slowest ? <><dt className={styles.term()}>slowest</dt><dd className={styles.value()}>yes</dd></> : null}
+                  {selected.costliest ? <><dt className={styles.term()}>costliest</dt><dd className={styles.value()}>yes</dd></> : null}
+                  <dt className={styles.term()}>span id</dt><dd className={styles.value()}>{selected.id}</dd>
                 </dl>
-              ) : null}
-            </>
-          ) : (
-            <p className={styles.hint()}>Select a span to see its details.</p>
-          )}
-        </aside>
+                {Object.keys(selected.attributes).length ? (
+                  <dl className={styles.list()} aria-label="Attributes">
+                    {Object.entries(selected.attributes).map(([key, value]) => (
+                      <div key={key} className="contents">
+                        <dt className={styles.term()}>{key}</dt>
+                        <dd className={styles.value()}>{String(value)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : null}
+              </>
+            ) : (
+              <p className={styles.hint()}>Select a span to see its details.</p>
+            )}
+          </aside>
+        </div>
       </div>
     </section>
   );

@@ -6,13 +6,13 @@ export const button: ComponentPageDef = {
   lede:
     'A button, or a link that looks like one. Pass `href` and it renders an `<a>`; leave it out and it renders a `<button>`. The choice is about behaviour, not looks.',
   props: ['Button'],
-  keywords: 'cta action submit link anchor href variant bracketed press',
+  keywords: 'cta action submit link anchor href variant press',
   examples: [
     {
       id: 'variants',
       title: 'Variants',
       description:
-        'A ladder from quiet to loud. `quiet` is the default: a neutral outline whose shadow and accent border arrive on hover. `secondary` is an outline with its shadow at rest, `primary` and `tertiary` are accent fills, `inverse` is a solid ink fill, and `danger` is an `intent.danger` outline that fills on hover and focus. The accents are named for roles, not colours, so each changes with the level: `primary` is cyan on midnight and ink-blue on sketch. `tertiary` is the same hue as `danger` on both levels, so never put them side by side.',
+        'A ladder from quiet to loud. `quiet` is the default: a neutral outline whose shadow and accent border arrive on hover. `secondary` is an outline with its shadow at rest, `primary` and `tertiary` are accent fills, `inverse` is a solid ink fill, and `danger` is an `intent.danger` outline that fills on hover and focus. The accents are named for roles, not colours, so each changes with the level: `primary` is cyan on slate and ink-blue on sketch. `tertiary` is the same hue as `danger` on both levels, so never put them side by side.',
       file: 'button/variants.tsx',
     },
     {
@@ -21,13 +21,6 @@ export const button: ComponentPageDef = {
       description:
         '`size` sets padding and type scale, not how important the button is. `md` is the default. `xs` is 28px and `sm` 40px, for dense rows; both clear the 24px target of WCAG 2.5.8 but not the 44px of 2.5.5. `icon` (32px) and `icon-touch` (40px) are squares for a glyph and require an `aria-label`.',
       file: 'button/sizes.tsx',
-    },
-    {
-      id: 'bracketed',
-      title: 'Bracketed',
-      description:
-        '`bracketed` wraps the label in `[ ]`, the house cue for "this one does something". Use it on a form\'s submit or a destructive confirm. On a whole toolbar it is just noise. The brackets are `aria-hidden`, so a screen reader hears only the label.',
-      file: 'button/bracketed.tsx',
     },
     {
       id: 'as-link',

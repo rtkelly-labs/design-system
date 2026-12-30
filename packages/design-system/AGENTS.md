@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Foundational brutalist design system for ryankelly.dev and personal web applications (`@rtkelly-labs/design-system`, published to public npm).
+Foundational design system for ryankelly.dev and personal web applications (`@rtkelly-labs/design-system`, published to public npm).
 
 Package manager is **pnpm** (`node >=22`). The package is **ESM only** (`"type": "module"`, one
 build, `dist/*.js`), and `verbatimModuleSyntax` is on: a binding used only as a type is imported
@@ -24,10 +24,10 @@ Everything is a `pnpm` script; these are the ones whose names do not give them a
 | `pnpm check:skills` | the agent-facing skills tree (`skills/**/SKILL.md`) parses and its frontmatter is schema-valid |
 | `pnpm check:doc-snippets` | props and level names in documentation code fences against the built `dist/index.d.ts` — needs `pnpm build` |
 | `pnpm check:component-docs` | every component carries a JSDoc — a ratchet, budget **11** |
-| `pnpm check:component-contract` | refs, `displayName`, `recipe`, prop spreading — a per-clause ratchet |
+| `pnpm check:component-contract` | refs, `displayName`, `recipe`, prop spreading, and no arithmetic or `data-slot` selector in a class name — the first four asked of each component, with what does not hold yet named in `KNOWN_GAPS`; the rest a per-clause ratchet |
 | `pnpm check:licences` | every shipped package against `licenses.baseline.json`, default-deny |
 | `pnpm check:reference-material` | unlicensed reference artwork stays out of the tree, and its catalogue stays in it |
-| `pnpm check:lint-budget` | `react-hooks`, `jsx-a11y` and `no-explicit-any` as a per-rule ratchet |
+| `pnpm check:lint-budget` | `react-hooks`, `jsx-a11y`, effects that need not be effects and `no-explicit-any` as a per-rule ratchet |
 | `pnpm evidence:api` | the type surface as evidence, from a local build: every declaration file and the normalised API report; **not a gate** — the surface is data for Diffra, not a committed golden |
 | `pnpm evidence:bytes` | byte sizes of shipped CSS, `dist/`, each import case and each dependency, from a local build — data for comparison, **never a gate**; `--out` writes the CI evidence part |
 | `pnpm check:import-graph` | what a *subset* of imports reaches, bundled through the package name: fails on a package the subset does not use, an `export *` or a side-effect-only import left in `dist/` — `--list` for what each set reaches |
@@ -50,6 +50,8 @@ Everything is a `pnpm` script; these are the ones whose names do not give them a
 | `pnpm test:backgrounds` | every generated background, drawn by the canvas and compared with its SVG, which is the reference |
 | `pnpm test:edges` | heavy panels and box nesting per asserted story, against `tests/edges.baseline.json` — see [`docs/edge-hierarchy.md`](./docs/edge-hierarchy.md) |
 | `pnpm walkthrough` | screenshot every story on every level, for review rather than assertion |
+
+Skills for React work here are in [`.claude/skills`](../../.claude/skills/README.md); the ones in `skills/` are for the package's consumers.
 
 `pnpm lint` reports colour literals at the site that wrote them; in CI its errors are read out of `check:lint-budget`'s pass rather than a second one. `pnpm check:deps`,
 `pnpm check:css` and `pnpm check:fonts` are ratchets with stated budgets.
@@ -113,18 +115,19 @@ Load these when the task is in them, not before.
 
 | Topic | |
 |---|---|
-| **The brand outline — start here** | [`DESIGN.md`](./DESIGN.md) |
+| **The manifesto and every design rule — start here** | [`DESIGN.md`](../../DESIGN.md) |
 | **Is the system complete? The 1.0 capability matrix** | [`docs/capability-readiness.md`](./docs/capability-readiness.md) |
 | The vocabulary in plain terms, if the glossary reads as jargon | [`docs/orientation.md`](./docs/orientation.md) |
 | Domain vocabulary | [`CONTEXT.md`](./CONTEXT.md) |
-| Architectural decisions | [`docs/adr/`](./docs/adr/) |
-| Theming — the ladder, semantic roles, selection state | [`docs/theming.md`](./docs/theming.md) |
+| Technical decisions: how the system is built. A decision about how it looks goes in `DESIGN.md`, never here | [`docs/adr/`](./docs/adr/) |
+| Theming in code — the ladder, and resolving a role | [`docs/theming.md`](./docs/theming.md) |
 | What a theme declares, and what it can emit | [`docs/theme-taxonomy.md`](./docs/theme-taxonomy.md) |
 | Where the base palette came from, and how it was solved | [`docs/palette-provenance.md`](./docs/palette-provenance.md) |
 | Retired colours, and the five design eras | [`docs/colour-heritage.md`](./docs/colour-heritage.md) |
 | Styling in TSX, the CSS ratchet, and the `data-slot` contract (every component and part carries one; `pnpm check:slots`, `api/slots.txt`) | [`docs/styling.md`](./docs/styling.md) |
 | Shapes — rendering a page without its content, and its outline as text | [`docs/adr/0008-application-shapes.md`](./docs/adr/0008-application-shapes.md); `src/lib/shape.ts`; the archetype is `src/stories/shapes/` |
 | Rendering deterministically — for capture, print, video | [`docs/deterministic-rendering.md`](./docs/deterministic-rendering.md); `ds-report --pdf` in the report package applies all three switches for paper |
+| The reader's accessibility settings — colours, contrast, motion | [`docs/adr/0018-accessibility-is-the-readers-choice.md`](./docs/adr/0018-accessibility-is-the-readers-choice.md); `src/theme/preferences.ts` |
 | Generated backgrounds — the contract, the numbers, and the review of each | [`docs/adr/0016-generated-backgrounds.md`](./docs/adr/0016-generated-backgrounds.md); [`docs/generated-backgrounds.md`](./docs/generated-backgrounds.md) |
 | Edge hierarchy — the census, the gate, and the GOV.UK / Primer / Carbon benchmark | [`docs/edge-hierarchy.md`](./docs/edge-hierarchy.md) |
 | Visual regression — determinism contract, operating instructions | [`docs/visual-regression.md`](./docs/visual-regression.md) |
@@ -165,7 +168,7 @@ citation names a rule that does not exist.
 3. **Linear History**: rebase onto `main` before merging; no merge commits.
 4. **Publishing**: CI only stages. A push to `main` stages the release via npm Trusted Publishing — no tokens — and it becomes public when a maintainer approves it with 2FA (`npm stage approve <stage-id>`). Bump `package.json` in the PR. Comment `/publish-dev` to stage a prerelease; it needs the same approval before anyone can install it.
 5. **No Golden Images**: nothing is asserted against a committed image. A visual change is shown as before/after evidence on the PR — the merge base and the head rendered in one pinned image, in one job (`pr-evidence.yml`) — and gates nothing. Colour is gated by arithmetic, structure by text. See [`docs/adr/0009-no-golden-images.md`](./docs/adr/0009-no-golden-images.md).
-6. **Required Checks**: branch protection requires the aggregate check named **`ci`** (the smoke suite, every push) and the status **`regression`** (the full suite, once the PR is labelled **`ready-to-merge`**; pending until then). Both names are content-free and **must stay that way** — `shared-utilities` governance matches on the strings.
+6. **Required Checks**: branch protection requires the aggregate check named **`ci`** (the smoke suite, every push) and the status **`regression`** (the printed reports, once the PR is labelled **`ready-to-merge`**; pending until then). The merge queue runs the suites a PR's `ci` left out (`docs/ci.md`). Both names are content-free and **must stay that way** — `shared-utilities` governance matches on the strings.
 7. **New Components Are Enrolled**: every component has a row in the `tests/visual.spec.ts` tables, which enrols it in the a11y and edge suites and in PR evidence. `pnpm check:visual-coverage` is the gate, and its budget is **0**.
 8. **Nothing Is Re-baselined**: a PR that changes rendering merges with its evidence. There is no approval step and no image to update; never commit anything under `tests/__snapshots__/`.
 9. **Every CI Job Has A Ceiling**: every job carries `timeout-minutes`, a job that drives a browser runs in the pinned Playwright image and installs none, and an upload step uses `if: success() || failure()`, never `always()`.

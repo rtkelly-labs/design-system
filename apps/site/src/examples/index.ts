@@ -15,7 +15,6 @@ import BarChartInspect from './bar-chart/inspect';
 import BarChartPerBarAccent from './bar-chart/per-bar-accent';
 import BarChartResponsiveTabs from './bar-chart/responsive-tabs';
 import ButtonAsLink from './button/as-link';
-import ButtonBracketed from './button/bracketed';
 import ButtonPending from './button/pending';
 import ButtonSizes from './button/sizes';
 import ButtonVariants from './button/variants';
@@ -24,6 +23,7 @@ import DataTableBasic from './data-table/basic';
 import DataTableFiltering from './data-table/filtering';
 import DataTablePagination from './data-table/pagination';
 import DataTableRenderedCells from './data-table/rendered-cells';
+import DataTableSelection from './data-table/selection';
 import DataTableVirtualized from './data-table/virtualized';
 import InputBasic from './input/basic';
 import InputHelperAndError from './input/helper-and-error';
@@ -42,7 +42,6 @@ export const EXAMPLES: Record<string, ComponentType> = {
   'bar-chart/per-bar-accent.tsx': BarChartPerBarAccent,
   'bar-chart/responsive-tabs.tsx': BarChartResponsiveTabs,
   'button/as-link.tsx': ButtonAsLink,
-  'button/bracketed.tsx': ButtonBracketed,
   'button/pending.tsx': ButtonPending,
   'button/sizes.tsx': ButtonSizes,
   'button/variants.tsx': ButtonVariants,
@@ -51,6 +50,7 @@ export const EXAMPLES: Record<string, ComponentType> = {
   'data-table/filtering.tsx': DataTableFiltering,
   'data-table/pagination.tsx': DataTablePagination,
   'data-table/rendered-cells.tsx': DataTableRenderedCells,
+  'data-table/selection.tsx': DataTableSelection,
   'data-table/virtualized.tsx': DataTableVirtualized,
   'input/basic.tsx': InputBasic,
   'input/helper-and-error.tsx': InputHelperAndError,

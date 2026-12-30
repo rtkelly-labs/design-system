@@ -12,7 +12,7 @@ git histories rather than either docs site.
 > written rather than silently rewritten.
 >
 > - **The ladder is two rungs, not four.** #123 collapsed `midnight`/`dim`/`bright`/`white`
->   to `midnight` + `sketch`. Wherever the text says *four rungs*, or names `dim`, `bright`
+>   to `midnight` (now `slate`) + `sketch`. Wherever the text says *four rungs*, or names `dim`, `bright`
 >   or `white`, read it as the two-rung ladder; the argument it supports — that a vendored
 >   `dark:` utility is wrong on any rung that is not a light/dark flip — holds unchanged,
 >   and holds on `sketch`.
@@ -259,7 +259,7 @@ own, before there is a wrapper to argue about.
   kind: 'runtime',
   why: 'Headless primitives — focus management, ARIA wiring and collision-aware '
      + 'positioning we will not hand-roll. Runtime rather than peer so a consumer '
-     + 'gets working components without opting in, matching lucide-react. Reachable '
+     + 'gets working components without opting in. Reachable '
      + 'only through the wrapper in each component and never re-exported, so its '
      + 'types stay out of the published .d.ts and a major is not a breaking change '
      + 'for consumers.',

@@ -35,10 +35,10 @@ const rows: Deployment[] = [
 ];
 
 const appearanceColumns: Column<Deployment>[] = [
-  { header: 'BRANCH', accessor: 'branch', rowHeader: true },
-  { header: 'STATE', accessor: 'state' },
-  { header: 'DURATION', accessor: 'duration' },
-  { header: 'COMMITS', accessor: 'commits' },
+  { header: 'Branch', accessor: 'branch', rowHeader: true },
+  { header: 'State', accessor: 'state' },
+  { header: 'Duration', accessor: 'duration' },
+  { header: 'Commits', accessor: 'commits' },
 ];
 
 const STATE_ACCENT = { ready: 'success', building: 'info', error: 'danger' } as const;
@@ -57,9 +57,9 @@ export const Default: Story = {
     data: rows,
     keyExtractor: (row) => row.id,
     columns: [
-      { header: 'BRANCH', accessor: 'branch' },
-      { header: 'STATE', accessor: 'state' },
-      { header: 'DURATION', accessor: 'duration' },
+      { header: 'Branch', accessor: 'branch' },
+      { header: 'State', accessor: 'state' },
+      { header: 'Duration', accessor: 'duration' },
     ],
   },
 };
@@ -70,13 +70,13 @@ export const WithRenderedCells: Story = {
     data: rows,
     keyExtractor: (row) => row.id,
     columns: [
-      { header: 'BRANCH', accessor: 'branch' },
+      { header: 'Branch', accessor: 'branch' },
       {
-        header: 'STATE',
-        accessor: (row) => <Badge accent={STATE_ACCENT[row.state]}>{row.state.toUpperCase()}</Badge>,
+        header: 'State',
+        accessor: (row) => <Badge status accent={STATE_ACCENT[row.state]}>{row.state}</Badge>,
       },
-      { header: 'COMMITS', accessor: 'commits' },
-      { header: 'DURATION', accessor: 'duration' },
+      { header: 'Commits', accessor: 'commits' },
+      { header: 'Duration', accessor: 'duration' },
     ],
   },
 };
@@ -87,8 +87,8 @@ export const Empty: Story = {
     keyExtractor: (row) => row.id,
     emptyText: 'NO DEPLOYMENTS YET',
     columns: [
-      { header: 'BRANCH', accessor: 'branch' },
-      { header: 'STATE', accessor: 'state' },
+      { header: 'Branch', accessor: 'branch' },
+      { header: 'State', accessor: 'state' },
     ],
   },
 };
@@ -113,10 +113,10 @@ export const Virtualized: Story = {
     data: bigRows,
     keyExtractor: (row) => row.id,
     columns: [
-      { header: 'BRANCH', accessor: 'branch' },
-      { header: 'STATE', accessor: 'state' },
-      { header: 'DURATION', accessor: 'duration' },
-      { header: 'COMMITS', accessor: 'commits' },
+      { header: 'Branch', accessor: 'branch' },
+      { header: 'State', accessor: 'state' },
+      { header: 'Duration', accessor: 'duration' },
+      { header: 'Commits', accessor: 'commits' },
     ],
     virtualize: { height: 480 },
   },
@@ -132,10 +132,10 @@ export const Paginated: Story = {
     data: bigRows.slice(0, 60),
     keyExtractor: (row) => row.id,
     columns: [
-      { header: 'BRANCH', accessor: 'branch' },
-      { header: 'STATE', accessor: 'state' },
-      { header: 'DURATION', accessor: 'duration' },
-      { header: 'COMMITS', accessor: 'commits' },
+      { header: 'Branch', accessor: 'branch' },
+      { header: 'State', accessor: 'state' },
+      { header: 'Duration', accessor: 'duration' },
+      { header: 'Commits', accessor: 'commits' },
     ],
     pageSize: 8,
   },
@@ -181,23 +181,23 @@ export const HeadlessTanStackTable: Story = {
         columns: [
           {
             accessorKey: 'branch',
-            header: 'BRANCH',
+            header: 'Branch',
           },
           {
             accessorKey: 'state',
-            header: 'STATUS',
+            header: 'Status',
             cell: (info) => {
               const state = info.getValue() as Deployment['state'];
-              return <Badge accent={STATE_ACCENT[state]}>{state.toUpperCase()}</Badge>;
+              return <Badge status accent={STATE_ACCENT[state]}>{state}</Badge>;
             },
           },
           {
             accessorKey: 'commits',
-            header: 'COMMITS',
+            header: 'Commits',
           },
           {
             accessorKey: 'duration',
-            header: 'DURATION',
+            header: 'Duration',
           },
         ],
         state: {
@@ -228,10 +228,10 @@ export const SortedWithCaption: Story = {
       const table = useReactTable({
         data: rows,
         columns: [
-          { accessorKey: 'branch', header: 'BRANCH', meta: { rowHeader: true } },
-          { accessorKey: 'state', header: 'STATE' },
-          { accessorKey: 'commits', header: 'COMMITS' },
-          { accessorKey: 'duration', header: 'DURATION', enableSorting: false },
+          { accessorKey: 'branch', header: 'Branch', meta: { rowHeader: true } },
+          { accessorKey: 'state', header: 'State' },
+          { accessorKey: 'commits', header: 'Commits' },
+          { accessorKey: 'duration', header: 'Duration', enableSorting: false },
         ],
         initialState: { sorting: [{ id: 'commits', desc: true }] },
         getCoreRowModel: getCoreRowModel(),
@@ -251,20 +251,20 @@ export const CompoundTable: Story = {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>[ CLUSTER ]</TableHead>
-          <TableHead>[ HEALTH ]</TableHead>
-          <TableHead>[ LATENCY ]</TableHead>
+          <TableHead>Cluster</TableHead>
+          <TableHead>Health</TableHead>
+          <TableHead>Latency</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         <TableRow>
           <TableCell>us-east-edge-1</TableCell>
-          <TableCell><Badge accent="success">HEALTHY</Badge></TableCell>
+          <TableCell><Badge accent="success">Healthy</Badge></TableCell>
           <TableCell>12ms</TableCell>
         </TableRow>
         <TableRow>
           <TableCell>eu-west-edge-2</TableCell>
-          <TableCell><Badge accent="warning">DEGRADED</Badge></TableCell>
+          <TableCell><Badge accent="warning">Degraded</Badge></TableCell>
           <TableCell>145ms</TableCell>
         </TableRow>
       </TableBody>
@@ -299,7 +299,7 @@ export const AppearanceMatrix: Story = {
           className="flex min-w-0 flex-col gap-4 border-2 border-edge-strong bg-surface-base p-4 text-content-primary"
         >
           <div className="flex items-baseline justify-between gap-4 border-b border-edge-subtle pb-2">
-            <h2 className="font-display text-xl font-bold">[ {LEVELS[level].label} ]</h2>
+            <h2 className="font-display text-xl font-bold">{LEVELS[level].label}</h2>
             <span className="font-mono text-xs uppercase text-content-muted">
               {LEVELS[level].polarity} level
             </span>

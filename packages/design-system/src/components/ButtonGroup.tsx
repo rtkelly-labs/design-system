@@ -20,7 +20,7 @@ export interface ButtonGroupContextValue {
 export const buttonGroupContext = createContext<ButtonGroupContextValue | null>(null);
 
 /**
- * The one use of `process.env.NODE_ENV` in the package, written as the bare
+ * `process.env.NODE_ENV`, here and in `Button`, is written as the bare
  * expression so a consumer's bundler replaces it and strips the check from a
  * production build. Declared here, module-scoped, because the declaration build
  * reads no `@types/node`.
@@ -71,7 +71,7 @@ export interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement> {
  * ```tsx
  * <ButtonGroup aria-label="Danger zone">
  *   <Button variant="quiet">Cancel</Button>
- *   <Button variant="danger" bracketed>Delete account</Button>
+ *   <Button variant="danger">Delete account</Button>
  * </ButtonGroup>
  * ```
  */

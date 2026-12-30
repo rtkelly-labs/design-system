@@ -49,13 +49,7 @@ export interface ButtonBaseProps {
    */
   variant?: ButtonVariant;
   /**
-   * Wraps the label in `[ ]`. The brutalist cue for "this one does something"
-   * — worth it for a form's submit or a destructive confirm, noise on every
-   * button in a toolbar. It is punctuation in the label, not a border.
-   */
-  bracketed?: boolean;
-  /**
-   * How heavily it is drawn — see `Weight` and ADR 0010. Quiet is the default
+   * How heavily it is drawn — see `Weight` and DESIGN.md §6. Quiet is the default
    * everywhere, so with no `weight` and no strong molecule around it a button
    * carries no shadow at rest. `strong` is for **the page's one primary
    * action**: written as `data-weight` on the button, it keeps the frame and
@@ -94,7 +88,10 @@ export interface ButtonLabelledSize {
    * declares `lg` on its container.
    */
   size?: ControlSize;
-  /** Not a square: see {@link ButtonSquare}, which requires an accessible name. */
+  /**
+   * `true` draws the button as a square of its step, for a glyph with no label.
+   * That requires an `aria-label`: see {@link ButtonSquare}.
+   */
   square?: false;
 }
 
@@ -235,7 +232,7 @@ const SINK =
 
 /*
  * The hard shadow at rest is the strong drawing, so it is behind `strong:`:
- * quiet is the default (ADR 0010) and a bare button carries none. The lift on
+ * quiet is the default (DESIGN.md §6) and a bare button carries none. The lift on
  * hover is the affordance, not emphasis, and applies at either weight.
  * `strong:` is zero-specificity past the class, so `hover:`, `active:` and
  * `disabled:` — each a pseudo-class more — still win over it.
@@ -263,7 +260,7 @@ const DISABLED =
  * D1-A: the quiet button has no shadow at rest; the accent border and the hard
  * shadow arrive on hover, and it sinks on press like the others.
  * D2-B: secondary is an `edge-strong` outline; with the hard shadow at rest
- * only when drawn strong (ADR 0010), as every variant.
+ * only when drawn strong (DESIGN.md §6), as every variant.
  * D3-B: danger is an outline in `intent.danger`, filled on hover or keyboard
  * focus, and carries no shadow — the fill is the whole signal.
  */
@@ -302,7 +299,8 @@ const CENTRED = 'inline-flex items-center justify-center';
 const SQUARE = `${CENTRED} p-0`;
 
 const button = recipe({
-  base: `font-sans font-bold border-2 transition-all duration-200 ${DISABLED}`,
+  // The label's role for its font, always strong, whatever a consumer makes of labels; the size is the control's.
+  base: `type-label type-strong border-2 transition-all duration-200 ${DISABLED}`,
   variants: {
     size: {
       // No `size`: the nearest container's step (ADR 0012), `md` outside any.
@@ -389,7 +387,7 @@ function recipeSize(size: ButtonOwnProps['size'], square: boolean) {
  *
  * ```tsx
  * <Button onClick={save}>Save</Button>
- * <Button href="/pricing" variant="primary" weight="strong" bracketed size="lg">See pricing</Button>
+ * <Button href="/pricing" variant="primary" weight="strong" size="lg">See pricing</Button>
  * <Button variant="danger" onClick={remove}>Delete</Button>
  * <Button size="icon" aria-label="Close"><NerdIcon name="close" aria-hidden /></Button>
  * ```
@@ -414,7 +412,6 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
     variant = 'quiet',
     size: sizeProp,
     square = false,
-    bracketed = false,
     weight,
     className,
     ...rest
@@ -430,19 +427,11 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
     return group.register(id, BUTTON_COLOUR_ROLE[variant]);
   }, [group, id, variant]);
 
-  const label = bracketed ? (
-    <span className="inline-flex items-center justify-center gap-2">
-      <span className="select-none" aria-hidden="true">
-        [
-      </span>
-      <span className="inline-flex items-center gap-2">{children}</span>
-      <span className="select-none" aria-hidden="true">
-        ]
-      </span>
-    </span>
-  ) : (
-    <span className="inline-flex items-center justify-center gap-2">{children}</span>
-  );
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'production') checkFieldRows();
+  }, []);
+
+  const label = <span className="inline-flex items-center justify-center gap-2">{children}</span>;
 
   if (typeof props.href === 'string') {
     // `pending` is `never` here; taken out so a stray `undefined` is not spread.
@@ -534,6 +523,25 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
     </>
   );
 });
+
+/** Replaced by a consumer's bundler, so a production build has no check in it (see `ButtonGroup`). */
+declare const process: { env: { NODE_ENV?: string } };
+
+const BARE_IN_FIELD_ROW = '[data-field-row] > [data-slot="button"]';
+let warned = false;
+
+/**
+ * Says, once and in development, why a button beside labelled fields sits too high. It looks in the
+ * page, not at an `Inline`'s children, so it also finds a button drawn by another component.
+ */
+function checkFieldRows() {
+  if (warned || !document.querySelector(BARE_IN_FIELD_ROW)) return;
+  warned = true;
+  console.warn(
+    '[design-system] Button: a Button in an <Inline align="field"> has no label line above it, so it sits ' +
+      'higher than the fields. Wrap it: <FieldAction><Button>Add</Button></FieldAction>.',
+  );
+}
 
 /** A pending button's click: cancelled, so neither `onClick` nor a submit runs. */
 function preventActivation(event: MouseEvent<HTMLButtonElement>) {

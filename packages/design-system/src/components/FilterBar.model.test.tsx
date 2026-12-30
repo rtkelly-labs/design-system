@@ -231,8 +231,8 @@ const filter: fc.Arbitrary<Filter> = fc.oneof(
 );
 const text = fc.oneof(
   { weight: 5, arbitrary: filter.map(formatFilter) },
-  { weight: 2, arbitrary: fc.constantFrom('', '   ', '=x', 'a b=c', 'k=', 'k!=""', '"quoted"', 'timeout') },
-  { weight: 2, arbitrary: fc.string({ maxLength: 8, unit: fc.constantFrom('k', 'v', ' ', '=', '!', '~', '"') }) },
+  { weight: 2, arbitrary: fc.constantFrom('', '   ', '=x', 'a b=c', 'k=', 'k!=""', '"quoted"', 'timeout', 'k>5', 'k>=5', 'k>', '>5', 'a -> b') },
+  { weight: 2, arbitrary: fc.string({ maxLength: 8, unit: fc.constantFrom('k', 'v', '5', ' ', '=', '!', '~', '<', '>', '"') }) },
 );
 
 const commands: fc.Arbitrary<fc.Command<Model, Real>>[] = [
@@ -325,11 +325,16 @@ describe('filter grammar', () => {
   });
   const anyValue = fc.oneof(
     fc.string({ maxLength: 12 }),
-    fc.string({ maxLength: 12, unit: fc.constantFrom('a', ' ', '"', '\\', '=', '~', '!', '\t', '\n') }),
+    fc.string({ maxLength: 12, unit: fc.constantFrom('a', '5', ' ', '"', '\\', '=', '~', '!', '<', '>', '\t', '\n') }),
     fc.string({ maxLength: 8, unit: 'binary' }),
   );
+  // A comparison takes a number after a name, since `<` and `>` are common in plain text.
+  const compares = ['>', '>=', '<', '<='] as const;
+  const fieldKey = parserKey.map((k) => `a${k}z`);
+  const number = fc.oneof(fc.integer(), fc.double({ noNaN: true, noDefaultInfinity: true })).map(String);
   const anyFilter: fc.Arbitrary<Filter> = fc.oneof(
-    fc.record({ key: parserKey, operator: fc.constantFrom(...FILTER_OPERATORS), value: anyValue }),
+    fc.record({ key: parserKey, operator: fc.constantFrom(...FILTER_OPERATORS.filter((o) => !compares.some((c) => c === o))), value: anyValue }),
+    fc.record({ key: fieldKey, operator: fc.constantFrom(...compares), value: number }),
     fc.record({ key: fc.constant(FREE_TEXT_KEY), operator: fc.constant('~' as const), value: anyValue }),
   );
 

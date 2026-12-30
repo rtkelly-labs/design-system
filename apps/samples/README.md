@@ -7,7 +7,7 @@ an npm consumer gets it ([ADR 0013](../../packages/design-system/docs/adr/0013-s
 
 | Sample | Source |
 |---|---|
-| Kanban board, Inbox, Settings, Configuration, Calendar, Editor workbench, Blog, Generated backgrounds | this app (`src/apps/`) |
+| Kanban board, Inbox, Settings, Configuration, Calendar, IDE, Blog, Generated backgrounds | this app (`src/apps/`) |
 | SaaS landing page, Observability console, Review report, Pull request review | compositions the package exports |
 
 ## Quick start
@@ -53,6 +53,7 @@ pnpm compendium --edition detail                           # full-resolution det
 pnpm compendium --variant git:origin/main --variant npm:0.21.0   # side-by-side comparison plate by plate
 pnpm compendium --variant a=git:origin/main --variant b=local
 pnpm compendium --samples kanban,inbox --widths phone --weights strong,quiet
+pnpm compendium --workers 4                                # four pages at once; one by default, CI uses four
 ```
 
 `pnpm compendium` builds the static export (or reuses cached variant builds via `harness/variants.ts`),
@@ -61,7 +62,7 @@ captures once with a single Chromium instance across every reachable application
 1280×800 and `phone` 390×844), and emits two gitignored editions under `compendium/`:
 
 - **Summary** (`summary.html`, `summary.pdf`, `summary.json`): one compact A4 page per sample
-  (default path only, Sketch and Midnight side by side at desktop width, plus a phone row when it
+  (default path only, Sketch and Slate side by side at desktop width, plus a phone row when it
   fits the page) using compact 1x JPEG plates for a small PDF, paired with `summary.json` for agents
   (sample, path, level, width, design-system source/commit, image path, DOM visual-weight facts:
   strong elements, framed elements, offset-shadow elements, uppercase labels; and horizontal row
@@ -74,8 +75,10 @@ Each plate carries its sample, path, level, width, weight axis status, design-sy
 commit, and DOM visual-weight counts. When a design-system source does not declare `data-weight`
 rules, the weight axis runs as a no-op and is labelled as such on the cover and on every plate.
 
-In CI, `samples.yml` prints the summary edition on every pull request that touches the package or
-the samples, and both editions on `main`, as the `evidence-samples-compendium-<sha>` artifact.
+In CI, `samples.yml` prints both editions when it is dispatched (`gh workflow run samples.yml`), as the
+`evidence-samples-compendium-<sha>` artifact. A pull request gets a review of the pages against its merge base instead, from
+`pr-evidence.yml` once it is labelled `ready-to-merge` or on a `/evidence` comment, as
+`evidence-samples-review-<sha>`.
 
 ## License
 

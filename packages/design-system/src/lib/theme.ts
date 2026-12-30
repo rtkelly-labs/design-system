@@ -37,11 +37,18 @@ export type Delta = 'added' | 'removed' | 'moved';
 export type DeltaGround = 'added' | 'removed' | 'hunk';
 
 /**
- * The intents drawn as a ground rather than an ink (ADR 0010, decision 7): a
+ * The intents drawn as a ground rather than an ink (DESIGN.md §6): a
  * warning or danger mark is a fill with its word on it, so neither reads as
  * lesser. Success and info stay inks.
  */
 export type FilledIntent = Extract<Intent, 'warning' | 'danger'>;
+
+/**
+ * Source code, by what each token is. Its own group: code used to borrow the
+ * accents and `intent.success`, so moving one moved the other, and a string was
+ * drawn as something that worked. `type` includes a language's built-in types.
+ */
+export type Syntax = 'keyword' | 'string' | 'constant' | 'function' | 'type' | 'comment' | 'punctuation';
 
 /**
  * Background elevation. `base` is the page, `raised` sits above it (cards,
@@ -105,6 +112,9 @@ export type AnsiHue = Extract<Hue, 'red' | 'green' | 'yellow' | 'blue' | 'magent
  */
 export type HueRef = Hue | 'neutral';
 
+/** A {@link Syntax} Role may also point at a `bright` Hue: code needs more colours apart than a page does. */
+export type SyntaxHueRef = HueRef | `bright.${Hue}`;
+
 
 /**
  * How heavily something is drawn.
@@ -119,7 +129,7 @@ export type HueRef = Hue | 'neutral';
  * The choice is made **on the molecule**, not on each atom and not on the
  * application. A molecule writes `data-weight` on its root and the atoms inside
  * follow it through the `strong:` and `quiet:` variants, which match the
- * nearest declaration the way `midnight:` and `sketch:` match a Level. An atom
+ * nearest declaration the way `slate:` and `sketch:` match a Level. An atom
  * has no context of its own and does not decide how important it is.
  *
  * Weight changes colour, shadow and a frame's width: a quiet frame is 1px
@@ -127,7 +137,7 @@ export type HueRef = Hue | 'neutral';
  * report header rules), so a strong region is slightly larger (owner's
  * decision, December 2026, #529). Everything else about the box is the same.
  *
- * DECISION (owner, 2026-12, ADR 0010): **quiet is the default everywhere** —
+ * DECISION (owner, 2026-12, DESIGN.md §6): **quiet is the default everywhere** —
  * {@link DEFAULT_WEIGHT}. Nothing is strong unless asked: not the primary
  * Button, not a Card, not a status mark. The `quiet:` variant matches where the
  * nearest declaration is `quiet` or where there is none; `strong:` only where
@@ -187,6 +197,16 @@ const STATUS_INK_VARS: Record<FilledIntent, string> = {
   danger: 'var(--ds-status-ink-danger)',
 };
 
+const SYNTAX_VARS: Record<Syntax, string> = {
+  keyword: 'var(--ds-syntax-keyword)',
+  string: 'var(--ds-syntax-string)',
+  constant: 'var(--ds-syntax-constant)',
+  function: 'var(--ds-syntax-function)',
+  type: 'var(--ds-syntax-type)',
+  comment: 'var(--ds-syntax-comment)',
+  punctuation: 'var(--ds-syntax-punctuation)',
+};
+
 const SURFACE_VARS: Record<Surface, string> = {
   base: 'var(--ds-surface-base)',
   raised: 'var(--ds-surface-raised)',
@@ -240,7 +260,6 @@ export const fontVar = {
   display: 'var(--ds-font-display)',
   body: 'var(--ds-font-body)',
   mono: 'var(--ds-font-mono)',
-  pixel: 'var(--ds-font-pixel)',
 } as const;
 
 /**
@@ -267,6 +286,8 @@ export const semanticTokens = {
   deltaGround: DELTA_GROUND_VARS,
   statusGround: STATUS_GROUND_VARS,
   statusInk: STATUS_INK_VARS,
+  syntax: SYNTAX_VARS,
+  codeGround: 'var(--ds-code-ground)',
   surface: SURFACE_VARS,
   text: TEXT_VARS,
   border: BORDER_VARS,

@@ -30,14 +30,6 @@ export const GAP_CLASS: Record<CompositionGap | 'inherit', string> = {
 };
 
 /**
- * The label line a stacked field draws above its control: `fieldFrame`'s label
- * is `text-xs` (the caption size on a 4/3 line) and its root's gap is `gap-1.5`
- * (0.375rem), so the control's top sits the two together below the field's. `composition.test.tsx` holds
- * the two in step.
- */
-export const FIELD_LABEL_OFFSET = 'calc(var(--ds-type-caption)*4/3+0.375rem)';
-
-/**
  * The attribute that sets the control step for a subtree, or nothing when no
  * step is given — so an undeclared container inherits its parent's.
  */

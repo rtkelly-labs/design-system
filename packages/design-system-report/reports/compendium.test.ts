@@ -18,6 +18,7 @@
  *      plate, fails.
  */
 
+import { readFileSync } from 'node:fs';
 import { isValidElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -25,8 +26,9 @@ import * as ds from '../../design-system/src/index';
 import { CLIENT_ONLY_PARTS, EXEMPT, analyse, type Analysis } from './compendium.coverage';
 import { BACKLOG } from './compendium.backlog';
 import { PLATES } from './compendium.registry';
-import { MATRICES, stripStateOnlyAttrs } from './compendium.states';
+import { COMPARISONS, stripStateOnlyAttrs } from './compendium.states';
 import { showsComponent, slotLabel } from './compendium.slots';
+import { FACES } from './compendium.faces';
 
 const seen = vi.hoisted(() => new Set<unknown>());
 vi.mock('react/jsx-runtime', async (importOriginal) => {
@@ -138,24 +140,38 @@ describe('compendium coverage', () => {
     }
   });
 
-  it('every forced state changes the markup, so none is invented', () => {
-    const html = (n: unknown) => renderToStaticMarkup(n as never);
-    for (const m of MATRICES) {
-      const [resting, ...rest] = m.ids;
-      const base = html(m.render(resting!));
-      for (const id of rest) expect(html(m.render(id)), `${m.component} forced state "${id}" renders the same as "${resting}"`).not.toBe(base);
+  it('no two cells of a comparison look the same, so no state is invented', () => {
+    for (const c of COMPARISONS) {
+      const looks = new Map<string, string>();
+      for (const cell of c.cells) {
+        const html = stripStateOnlyAttrs(renderToStaticMarkup(cell.node as never));
+        expect(looks.get(html), `${c.name}: "${cell.id}" looks the same as another cell`).toBeUndefined();
+        looks.set(html, cell.id);
+      }
     }
   });
 
-  it('every plated forced state also looks different; markup-only states differ in state attributes alone', () => {
-    const html = (n: unknown) => renderToStaticMarkup(n as never);
-    for (const m of MATRICES) {
-      const [resting, ...rest] = m.ids;
-      const base = stripStateOnlyAttrs(html(m.render(resting!)));
-      for (const id of rest) {
-        const looks = stripStateOnlyAttrs(html(m.render(id)));
-        if (m.markupOnly.includes(id)) expect(looks, `${m.component} "${id}" is listed markupOnly but changes more than state attributes; plate it`).toBe(base);
-        else expect(looks, `${m.component} "${id}" differs from "${resting}" only in required/read-only attributes, which no stylesheet draws; list it in markupOnly`).not.toBe(base);
+  it('a comparison is a table to a screen reader: every cell has a named row and a named column', () => {
+    const tables = PLATES.flatMap((p) => p.states)
+      .map((s) => renderToStaticMarkup(s.render() as never))
+      .filter((html) => html.includes('role="table"'));
+    expect(tables).toHaveLength(COMPARISONS.length);
+    for (const html of tables) {
+      const count = (role: string) => html.split(`role="${role}"`).length - 1;
+      expect(count('row')).toBe(count('rowheader') + 1);
+      // The corner above the row names is the one cell without either.
+      expect(count('cell')).toBe(count('rowheader') * count('columnheader') + 1);
+      expect(html).not.toMatch(/role="(?:row|column)header"[^>]*><\//);
+    }
+  });
+
+  it('a state left out as undrawn is carried by the markup and by nothing else', () => {
+    for (const c of COMPARISONS) {
+      const resting = renderToStaticMarkup(c.cells[0]!.node as never);
+      for (const state of c.undrawn) {
+        const html = renderToStaticMarkup(state.node as never);
+        expect(html, `${c.name}: "${state.id}" changes nothing at all`).not.toBe(resting);
+        expect(stripStateOnlyAttrs(html), `${c.name}: "${state.id}" is drawn now; add it to the table`).toBe(stripStateOnlyAttrs(resting));
       }
     }
   });
@@ -173,5 +189,19 @@ describe('compendium coverage', () => {
     expect(missing, 'The design system carries the slot (see scripts/slot-contract.mjs); a plate must show the component or part it claims').toEqual([]);
     const parts = new Set(analysis.byClass.part);
     expect(Object.keys(CLIENT_ONLY_PARTS).filter((n) => shown.has(n) || !parts.has(n)), 'CLIENT_ONLY_PARTS entry now shown, or no longer a part: delete it').toEqual([]);
+  });
+});
+
+describe('compendium: the typefaces', () => {
+  const theme = readFileSync(new URL('../../design-system/src/theme.css', import.meta.url), 'utf8');
+  /** The first family each `--ds-font-*` role names: `var(--font-barlow, "Barlow"), …` is Barlow. */
+  const roles = new Map([...theme.matchAll(/--ds-font-([a-z]+):\s*var\([^,]+,\s*"([^"]+)"\)/g)].map((m) => [m[1]!, m[2]!]));
+
+  it('prints the name of the face each role draws', () => {
+    expect(Object.fromEntries(FACES.map((f) => [f.role, f.name]))).toEqual(Object.fromEntries(FACES.map((f) => [f.role, roles.get(f.role)])));
+  });
+
+  it('shows every face the theme has', () => {
+    expect(new Set(FACES.map((f) => f.name))).toEqual(new Set(roles.values()));
   });
 });

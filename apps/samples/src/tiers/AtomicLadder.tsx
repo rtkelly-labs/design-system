@@ -157,16 +157,15 @@ function SettingsTemplate() {
   );
 }
 
+const never = () => () => {};
+const isStrong = () => document.documentElement.getAttribute('data-weight') === 'strong';
+
 export default function AtomicLadder() {
   const { level } = useTheme();
   // The page weight, here to flip: it starts from `?weight=` (written on the document
   // element before paint) and is declared on <main>, so every tier follows the nearest
   // declaration — the package's atoms and this page's own frames alike.
-  const fromUrl = useSyncExternalStore(
-    () => () => {},
-    () => document.documentElement.getAttribute('data-weight') === 'strong',
-    () => false,
-  );
+  const fromUrl = useSyncExternalStore(never, isStrong, () => false);
   const [picked, setStrong] = useState<boolean | null>(null);
   const strong = picked ?? fromUrl;
   return (
@@ -238,7 +237,7 @@ export default function AtomicLadder() {
       </Tier>
 
       <Tier id="organisms">
-        <div className="grid gap-4 xl:grid-cols-[5fr_3fr]">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[5fr_3fr]">
           <KeyList keys={KEYS} />
           <KeyList keys={[]} />
         </div>

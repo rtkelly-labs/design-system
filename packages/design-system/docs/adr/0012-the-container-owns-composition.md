@@ -8,7 +8,7 @@ Sits on [`0011`](./0011-one-control-height-scale.md), which gave every inline co
 scale and said a row picks one step. This decides **who** picks it, and what else a row owns: the
 gap between its items and the line they align on. It sits beside
 [`0004`](./0004-two-axes-level-and-medium.md), [`0007`](./0007-drawing-varies-by-level.md),
-[`0008`](./0008-application-shapes.md) and 0010 (#514, emphasis is a budget), and is written to
+[`0008`](./0008-application-shapes.md) and the weight rules in [`DESIGN.md`](../../../../DESIGN.md) §6, and is written to
 change none of them.
 
 ## Context
@@ -52,6 +52,8 @@ none tied to the size of what they space.
    | `Stack` | a column: the gap between its children, the control size |
    | `Toolbar` | a row of two clusters, leading and trailing, that wraps the trailing cluster under the leading one on a narrow screen and keeps each line aligned |
 
+   `FieldAction` sits beside them: not a container, but the item a `field` row needs (decision 5).
+
    None renders a frame, a ground, a shadow or a `data-weight`. None takes `role="toolbar"`:
    that role promises roving focus by arrow key (WAI-ARIA APG), which is a client component, a
    keyboard model (AGENTS rule 4: Base UI's `Toolbar`), and a conflict with text fields that own
@@ -67,10 +69,16 @@ none tied to the size of what they space.
 
    | `align` | Lines up | For |
    |---|---|---|
-   | `center` (default) | box centres | controls, and the marks beside them (0011 rule 5) |
+   | `center` (default) | box centres | controls, and the marks beside them (`DESIGN.md` §6) |
    | `baseline` | first text baselines | a badge, a tag or a code chip inside running text |
-   | `field` | controls, under labels above them | a stacked form row: tops aligned, and an item with no label (a submit button) dropped by one label line, so helper or error text under one field never moves the others |
+   | `field` | controls, under labels above them | a stacked form row: tops aligned, so helper or error text under one field never moves the others; an item with no label (a submit button) goes in a `FieldAction` |
    | `start` / `end` / `stretch` | box edges | everything else; not for controls |
+
+   **A container never works out a child's internal measurements. Where two things must line up, they
+   share the same structure.** `field` first dropped an unlabelled item by one label line, worked out
+   in a class name from the label's size, its leading and the frame's gap. That copied `FieldFrame`'s
+   insides into `Inline`, and was wrong by a pixel as soon as the label's size changed. `FieldAction`
+   draws the field's own frame with an empty label instead, so there is no number to keep in step.
 
 6. **The touch step is a container's choice.** A surface a finger uses declares `controlSize="lg"`.
    The step is never switched by a media query: a viewport is not an input method, and a breakpoint
@@ -81,12 +89,12 @@ none tied to the size of what they space.
 - **Level (`data-theme`) and weight (`data-weight`).** Three attributes now flow down the tree and
   none reads another. A Level varies colour, a weight varies colour and shadow, a control size varies
   geometry. A composition primitive declares a size and nothing else, so it cannot imply a weight:
-  under 0010 a molecule still declares its own, and a `Toolbar` of quiet buttons is quiet.
+  a molecule still declares its own, and a `Toolbar` of quiet buttons is quiet.
 - **Medium (0004).** The attribute selects a *step within the one Medium `theme.css` carries*,
   exactly as the `size` prop already does; every value it sets is a `var(--ds-control-<step>-*)` of
   the web Medium. No attribute selects a Medium.
 - **Naming.** Not bare `data-size`: `size` already means five unrelated things (`Avatar`, `Spinner`,
-  `NerdIcon`, `Glyph`, `Swatch`), and a mark must not follow a row's step (0011 rule 5). The
+  `NerdIcon`, `Glyph`, `Swatch`), and a mark must not follow a row's step (`DESIGN.md` §6). The
   attribute and the prop say `control`, the scale they select from. Nothing here says `quiet` or
   `strong`.
 - **Shapes (0008).** A primitive renders no content, so it carries a `data-slot` and no
@@ -132,6 +140,9 @@ none tied to the size of what they space.
 - **`src/controlScale.test.tsx`** asserts an unsized control writes the current-step classes and
   no named step, and that `square` draws the current step's square.
 
+- **`check:component-contract`** counts arithmetic in class names (`classCalc`) and selectors on a
+  component's `data-slot` (`slotReach`), and fails if either rises.
+
 ## Consequences
 
 - `Button`, `Input`, `Select`, `TimeRangePicker`, `FilterBar` and `Pagination` read the current step
@@ -145,14 +156,20 @@ none tied to the size of what they space.
   so a caller's footer buttons are `sm` without being told (they were `md`, beside an `sm` default).
   `PageHeader`'s title line is a `Toolbar` with an `actions` slot; `AppShell`'s top bar,
   `EmptyState`'s actions, `ButtonGroup` and a beside-placed label take the step's gap.
+- A bare control in a `field` row sits at the top, level with the labels. TypeScript cannot require
+  the `FieldAction`; `Control rows` keeps the bare button as a flagged row.
+- A label that wraps still pushes its own control down. Subgrid would fix that, but a row that wraps
+  and fields inside width wrappers do not share grid rows, so it is not used.
 - A portalled popup (a `Select` list, a `Menu`) is outside the container and keeps its own size.
   Popups are not on the line, so this is correct, not a gap.
 - Not on the scale yet, and flagged where the check meets them: `Tabs` (a segmented strip beside
-  buttons), in-cell `DataTable` controls, `Card`'s header strip (changed by #514; migrated after it
+  buttons; on the scale since), in-cell `DataTable` controls, `Card`'s header strip (changed by #514; migrated after it
   lands).
 
 ## Alternatives considered
 
+- **A theme token for the label offset** (`mt-field-label`). It moves the arithmetic out of the class
+  name and into another file, and the copy still has to be kept in step.
 - **React context.** Every control would become a client consumer of it, and a server component
   could not declare a size. It also cannot reach a consumer's own markup.
 - **A variant per step (`xs:` … `lg:`), unrolled like `strong:`.** Four variants, each exact to a

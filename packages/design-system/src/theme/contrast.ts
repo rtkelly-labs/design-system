@@ -11,12 +11,13 @@
  * perceived contrast, but it is not yet normative and its thresholds are not
  * stable; WCAG ratios are what an audit will be run against. So APCA is
  * computed alongside and reported, never gated. It is reported because WCAG 2
- * overrates light text on a dark ground: midnight's `text.muted` passed at
+ * overrates light text on a dark ground: slate's `text.muted` passed at
  * 5.90:1 while scoring Lc -41, the weakest text pair in the system (#372).
  */
 
-import type { Delta, DeltaGround, Emphasis, FilledIntent, Hue, HueRef, Intent, TextTone } from '../lib/theme';
-import type { LevelDefinition, ThemeLevel } from './levels';
+import type { Delta, DeltaGround, Emphasis, FilledIntent, Hue, Intent, Syntax, SyntaxHueRef, TextTone } from '../lib/theme';
+import type { LevelDefinition, ReaderColorSet, ThemeLevel } from './levels';
+import { readerLadder } from './preferences.ts';
 
 export interface Rgb {
   r: number;
@@ -157,7 +158,7 @@ export function apcaContrast(foreground: string, background: string): number {
  */
 /**
  * Above this, a colour declared `'neutral'` is not one. `accent.quiet` measures
- * 0.036 on `midnight` and 0.027 on `sketch` — both warm or cool greys with a
+ * 0.036 on `slate` and 0.027 on `sketch` — both warm or cool greys with a
  * deliberate tint, which is why the bar is not zero.
  */
 export const MAXIMUM_NEUTRAL_CHROMA = 0.045;
@@ -165,7 +166,7 @@ export const MAXIMUM_NEUTRAL_CHROMA = 0.045;
 export interface HueAgreementCheck {
   readonly level: ThemeLevel;
   readonly role: string;
-  readonly declared: HueRef;
+  readonly declared: SyntaxHueRef;
   readonly value: string;
   /** The Hue's value, or null when the Role is declared `'neutral'`. */
   readonly expected: string | null;
@@ -281,7 +282,7 @@ export interface ContrastCheck {
  *   > supposed to be.
  *
  * This is that arithmetic. It exists because the repo shipped the fault: after
- * `palette` landed, `midnight`'s `accent.tertiary` sat at `#ec4899` (5.12:1,
+ * `palette` landed, `slate`'s `accent.tertiary` sat at `#ec4899` (5.12:1,
  * clearing the 4.5 Role floor) while `palette.pink` sat at `#f955a4` (5.90:1,
  * clearing the 5.5 Hue floor). Both gates passed. The two values are 0.036
  * apart in OKLab — indistinguishable, so no screenshot would have caught it
@@ -298,7 +299,7 @@ export function auditHueAgreement(
   for (const level of Object.keys(ladder) as ThemeLevel[]) {
     const def = ladder[level];
 
-    const check = (role: string, value: string, ref: HueRef) => {
+    const check = (role: string, value: string, ref: SyntaxHueRef) => {
       if (ref === 'neutral') {
         const chroma = oklabChroma(value);
         results.push({
@@ -312,7 +313,9 @@ export function auditHueAgreement(
         });
         return;
       }
-      const expected = def.palette[ref];
+      const bright = ref.startsWith('bright.');
+      const hue = (bright ? ref.slice('bright.'.length) : ref) as Hue;
+      const expected = (bright ? def.paletteBright : def.palette)[hue];
       results.push({
         level,
         role,
@@ -332,6 +335,9 @@ export function auditHueAgreement(
     }
     for (const [role, ref] of Object.entries(def.deltaHue)) {
       check(`delta.${role}`, def.delta[role as Delta], ref);
+    }
+    for (const [role, ref] of Object.entries(def.syntaxHue)) {
+      check(`syntax.${role}`, def.syntax[role as Syntax], ref);
     }
   }
 
@@ -414,6 +420,18 @@ export function auditContrast(
       check(`border.subtle on ${groundName}`, def.border.subtle, ground, MINIMUM_RATIO.borderSubtle);
     }
 
+    // Code sits on its own ground, on any surface as inline code, and on a diff's tints.
+    const codeGrounds = [
+      ['codeGround', def.codeGround],
+      ...grounds,
+      ['deltaGround.added', def.deltaGround.added],
+      ['deltaGround.removed', def.deltaGround.removed],
+    ] as const;
+    for (const [groundName, ground] of codeGrounds) {
+      for (const [role, value] of Object.entries(def.syntax)) check(`syntax.${role} on ${groundName}`, value, ground, floor.role);
+    }
+    check('text.primary on codeGround', def.text.primary, def.codeGround, floor.role);
+
     // `text.inverse` is what a filled accent button prints in, so it is measured
     // against the accents rather than against a surface.
     // `quiet` is in this list because `Tag` ships `bg-accent-quiet
@@ -450,7 +468,7 @@ export function auditContrast(
       check(`diff sign: delta.${tone} on deltaGround.${tone}`, def.delta[tone], def.deltaGround[tone], floor.role);
     }
     check('diff hunk: text.secondary on deltaGround.hunk', def.text.secondary, def.deltaGround.hunk, floor.role);
-    // ADR 0010: a warning or danger mark is its word printed on a fill.
+    // DESIGN.md §6: a warning or danger mark is its word printed on a fill.
     for (const tone of ['warning', 'danger'] as const satisfies readonly FilledIntent[]) {
       check(`status mark: statusInk.${tone} on statusGround.${tone}`, def.statusInk[tone], def.statusGround[tone], floor.role);
     }
@@ -515,7 +533,7 @@ export function auditContrast(
  * Reported, not gated. It is the other half of tuning `text.muted`: darkening it
  * for legibility is free until it lands so close to `text.secondary` that the
  * two stop reading as two tones. #372 measured `#4f4a3d` on sketch at 7 Lc from
- * secondary, which is why `#5c5546` was chosen instead.
+ * secondary, which is why its muted stays at the lightness it has.
  */
 export interface TextHierarchyStep {
   level: ThemeLevel;
@@ -565,7 +583,7 @@ export interface SelectionDeviceCheck {
  * exist to *layer* — a strip behind its tabs, a panel over a page — so they
  * are deliberately close in lightness, and on the light rungs they are a few
  * percent apart. A widget that marks its chosen tab `surface.base` among
- * `surface.raised` siblings reads acceptably on `midnight` and is invisible on
+ * `surface.raised` siblings reads acceptably on `slate` and is invisible on
  * `bright`. That is how the bug ships: it passes review on the dark rung the
  * reviewer happens to be on.
  *
@@ -626,7 +644,7 @@ export function auditSelectionDevices(
 
 /**
  * DECISION (owner, 2026-12): minimum contrast is not the only way a Level goes
- * wrong. `midnight` cleared every floor above and still drew its frames, its
+ * wrong. `slate` cleared every floor above and still drew its frames, its
  * dividers and its shadow as bright as its text, with one colour outshining
  * the rest. These are the ceilings and distances that would have caught it.
  * Each number is a regression floor set just outside the shipped values, not a
@@ -639,6 +657,13 @@ export const RESTRAINT = {
   ruleBelowMuted: 0.5,
   /** OKLab distance between any accent and any of success, warning, danger. */
   minimumAccentStatusDistance: 0.1,
+  /**
+   * OKLab distance from `syntax.keyword` to a name (`function`, `type`). They
+   * stand side by side with nothing else to tell them apart; a string has its
+   * quotes. Measured with full colour vision: a reader without it has a set of
+   * their own, held by {@link auditReaderColors}.
+   */
+  minimumSyntaxDistance: 0.1,
   /** OKLab lightness spread across accents and intents on a dark Level. */
   maximumLightnessSpread: 0.1,
   /** `surface.raised` against `surface.base` on a dark Level, where tone carries elevation. */
@@ -647,7 +672,7 @@ export const RESTRAINT = {
 
 export interface RestraintCheck {
   readonly level: ThemeLevel;
-  readonly rule: 'text ceiling' | 'quiet rules' | 'accent distance' | 'lightness band' | 'shadow direction' | 'elevation step';
+  readonly rule: 'text ceiling' | 'quiet rules' | 'accent distance' | 'syntax distance' | 'lightness band' | 'shadow direction' | 'elevation step';
   readonly detail: string;
   readonly passes: boolean;
 }
@@ -665,16 +690,40 @@ function oklab(hex: string): readonly [number, number, number] {
   ];
 }
 
+/** How far apart two colours are, in OKLab. */
+function distance(a: string, b: string): number {
+  const x = oklab(a);
+  const y = oklab(b);
+  return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
+}
+
+/** Colour blindness, complete, over linear RGB (Machado, Oliveira and Fernandes, 2009). */
+const VISION = {
+  protanopia: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+  deuteranopia: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]],
+  tritanopia: [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.3039]],
+} as const;
+
+/** The colour a reader with this vision sees, as hex. */
+export function simulateVision(hex: string, vision: keyof typeof VISION): string {
+  const { r, g, b } = parseColor(hex);
+  const [lr, lg, lb] = [r, g, b].map((v) => {
+    const c = v / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  const channels = VISION[vision].map(([x, y, z]) => {
+    const v = Math.min(1, Math.max(0, x * lr + y * lg + z * lb));
+    const c = v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055;
+    return Math.round(c * 255).toString(16).padStart(2, '0');
+  });
+  return `#${channels.join('')}`;
+}
+
 /** What a Level may not overdo. See {@link RESTRAINT}. */
 export function auditRestraint(
   levels: Readonly<Record<ThemeLevel, LevelDefinition>>,
 ): RestraintCheck[] {
   const out: RestraintCheck[] = [];
-  const distance = (a: string, b: string) => {
-    const x = oklab(a);
-    const y = oklab(b);
-    return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
-  };
   for (const level of Object.keys(levels) as ThemeLevel[]) {
     const def = levels[level];
     const base = def.surface.base;
@@ -712,6 +761,18 @@ export function auditRestraint(
       passes: nearest.d >= RESTRAINT.minimumAccentStatusDistance,
     });
 
+    let closest = { d: Number.POSITIVE_INFINITY, pair: '' };
+    for (const name of ['function', 'type'] as const) {
+      const d = distance(def.syntax.keyword, def.syntax[name]);
+      if (d < closest.d) closest = { d, pair: `syntax.keyword and syntax.${name}` };
+    }
+    out.push({
+      level,
+      rule: 'syntax distance',
+      detail: `${closest.pair} are ${closest.d.toFixed(3)} apart (min ${RESTRAINT.minimumSyntaxDistance})`,
+      passes: closest.d >= RESTRAINT.minimumSyntaxDistance,
+    });
+
     const shadowDarker = relativeLuminance(parseColor(def.shadow)) < relativeLuminance(parseColor(def.surface.raised));
     out.push({
       level,
@@ -738,6 +799,70 @@ export function auditRestraint(
         detail: `surface.raised is ${step.toFixed(2)}:1 on surface.base (min ${RESTRAINT.minimumDarkElevationStep})`,
         passes: step >= RESTRAINT.minimumDarkElevationStep,
       });
+    }
+  }
+  return out;
+}
+
+/** The colour vision each hued reader set is for. `none` has no hue to measure. */
+const READER_VISIONS = {
+  'red-green': ['protanopia', 'deuteranopia'],
+  'blue-yellow': ['tritanopia'],
+} as const satisfies Partial<Record<ReaderColorSet, readonly (keyof typeof VISION)[]>>;
+
+/** The least distance a reader set may leave, as its reader sees it. Set just outside the shipped values. */
+export const READER_DISTANCE = {
+  /** Between any two of the five code colours, and from each to plain text. */
+  syntax: 0.08,
+  /** Between a diff's added and removed inks. */
+  delta: 0.2,
+} as const;
+
+export interface ReaderColorCheck {
+  readonly level: ThemeLevel;
+  readonly set: ReaderColorSet;
+  readonly what: 'syntax' | 'delta';
+  readonly detail: string;
+  readonly distance: number;
+  readonly passes: boolean;
+}
+
+/**
+ * Whether each reader set does its job: seen through the vision it is for, are
+ * its colours still different colours? The contrast floors are asked separately,
+ * by running {@link auditContrast} over {@link readerLadder}.
+ */
+export function auditReaderColors(
+  ladder: Readonly<Record<ThemeLevel, LevelDefinition>>,
+): ReaderColorCheck[] {
+  const out: ReaderColorCheck[] = [];
+  for (const set of Object.keys(READER_VISIONS) as (keyof typeof READER_VISIONS)[]) {
+    const levels = readerLadder(ladder, { colors: set });
+    for (const level of Object.keys(levels) as ThemeLevel[]) {
+      const def = levels[level];
+      const { keyword, string, constant, function: fn, type } = def.syntax;
+      const code = Object.entries({ keyword, string, constant, function: fn, type, 'plain text': def.text.primary });
+      const groups = {
+        syntax: code.flatMap(([a, x], i) => code.slice(i + 1).map(([b, y]) => [`${a} and ${b}`, x, y] as const)),
+        delta: [['added and removed', def.delta.added, def.delta.removed] as const],
+      };
+      for (const what of ['syntax', 'delta'] as const) {
+        let closest = { d: Number.POSITIVE_INFINITY, pair: '' };
+        for (const vision of READER_VISIONS[set]) {
+          for (const [pair, a, b] of groups[what]) {
+            const d = distance(simulateVision(a, vision), simulateVision(b, vision));
+            if (d < closest.d) closest = { d, pair: `${pair}, with ${vision},` };
+          }
+        }
+        out.push({
+          level,
+          set,
+          what,
+          distance: closest.d,
+          detail: `${closest.pair} are ${closest.d.toFixed(3)} apart (min ${READER_DISTANCE[what]})`,
+          passes: closest.d >= READER_DISTANCE[what],
+        });
+      }
     }
   }
   return out;

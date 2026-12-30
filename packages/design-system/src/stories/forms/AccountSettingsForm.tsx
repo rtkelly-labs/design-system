@@ -243,14 +243,14 @@ export function AccountSettingsForm({
         />
 
         <div className="flex flex-wrap items-center gap-4">
-          <Button type="submit" variant="primary" bracketed>
+          <Button type="submit" variant="primary">
             Save changes
           </Button>
           <Button type="button" variant="inverse" onClick={discard}>
             Discard changes
           </Button>
           <p role="status" className="font-mono text-sm font-bold text-intent-success">
-            {saved ? '> Settings saved' : ''}
+            {saved ? 'Settings saved' : ''}
           </p>
         </div>
       </form>

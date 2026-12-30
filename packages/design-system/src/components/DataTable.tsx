@@ -311,15 +311,19 @@ export function DataTable<T>({
   // `pageSize` used to switch the pagination model on and nothing else, so
   // TanStack's default of 10 applied whatever was asked for (#276). It is read
   // from the prop on every render, not handed to `initialState` once, so a
-  // later change is honoured; only the page index is state. A new size starts
-  // again at page one rather than stranding the reader past the last page.
+  // later change is honoured; only the page index is state. A new size turns to
+  // the page that holds the first row on screen, so the reader keeps their
+  // place, or to the last page if the rows went with it. Without paging every
+  // row is on screen, so paging starts at page one.
   const paginated = !virtualization && 'pageSize' in rest && Boolean(rest.pageSize);
   const requestedPageSize = paginated ? (rest as { pageSize: number }).pageSize : 10;
   const [pageIndexState, setPageIndexState] = useState(0);
-  const [pageSizeSeen, setPageSizeSeen] = useState(requestedPageSize);
-  if (pageSizeSeen !== requestedPageSize) {
-    setPageSizeSeen(requestedPageSize);
-    setPageIndexState(0);
+  const activePageSize = paginated ? requestedPageSize : 0;
+  const [pageSizeSeen, setPageSizeSeen] = useState(activePageSize);
+  if (pageSizeSeen !== activePageSize) {
+    setPageSizeSeen(activePageSize);
+    const lastPage = Math.max(0, Math.ceil((data?.length ?? 0) / requestedPageSize) - 1);
+    setPageIndexState(activePageSize ? Math.min(lastPage, Math.floor((pageIndexState * pageSizeSeen) / activePageSize)) : 0);
   }
   const pagination = { pageIndex: pageIndexState, pageSize: requestedPageSize };
   const defaultTable = useReactTable<T>({
@@ -562,7 +566,7 @@ export function DataTable<T>({
               const next = canSort ? header.column.getNextSortingOrder() : false;
               const hintId = `${uid}-sort-${groupIdx}-${headerIdx}`;
               // The icon is decorative: the state it draws is aria-sort's.
-              // No brackets and no upper case: a table header is never strong (ADR 0010).
+              // No brackets and no upper case: a table header is never strong (DESIGN.md §6).
               const label = header.isPlaceholder ? null : (
                 <>
                   <span>{flexRender(header.column.columnDef.header, header.getContext())}</span>
@@ -625,7 +629,7 @@ export function DataTable<T>({
               colSpan={colSpan}
               className={cn(
                 density === 'compact' ? 'px-3 py-4' : 'px-4 py-8',
-                'text-center text-content-muted font-sans',
+                'text-center text-content-muted',
               )}
             >
               {emptyText}

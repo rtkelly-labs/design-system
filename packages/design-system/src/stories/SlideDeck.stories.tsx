@@ -20,13 +20,13 @@ type Story = StoryObj<typeof SlideDeck>;
 export const DefaultDeck: Story = {
   render: () => (
     <SlideDeck>
-      <Slide title="Welcome to the slide deck" subtitle="Brutalist presentation system for talks and decks">
+      <Slide title="Welcome to the slide deck" subtitle="For talks, reviews and lobby screens">
         <div style={{ textAlign: 'center' }}>
-          <p style={{ fontFamily: 'var(--ds-font-mono)', fontSize: '1.25rem', color: 'var(--ds-accent-secondary)' }}>
-            Use [LEFT] / [RIGHT] Arrow Keys or Spacebar to Navigate
+          <p style={{ fontSize: '1.25rem' }}>
+            Use the arrow keys or the space bar to move between slides
           </p>
           <div style={{ marginTop: '2rem' }}>
-            <Badge accent="success">FULLSCREEN SUPPORT (Press 'F')</Badge>
+            <p>Press F for full screen</p>
           </div>
         </div>
       </Slide>
@@ -91,7 +91,7 @@ export const ControlledChromeless: Story = {
             No control bar, no arrow keys, no fullscreen.
           </p>
           <div style={{ marginTop: '2rem' }}>
-            <Badge accent="primary">THE CALLER OWNS THE INDEX</Badge>
+            <Badge accent="primary">The caller owns the index</Badge>
           </div>
         </div>
       </Slide>

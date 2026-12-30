@@ -4,7 +4,7 @@ import { accentVar } from '../lib/theme';
 import type { AccentToken } from '../lib/theme';
 import { cn } from '../lib/recipe';
 import { shapeClass } from '../lib/shape';
-import { STATUS_FILL, filledIntent } from '../lib/statusFill';
+import { STATUS_FILL, filledIntent, isIntent } from '../lib/statusFill';
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   /**
@@ -19,22 +19,28 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
    * resolve to the same values.
    */
   accent?: AccentToken;
+  /**
+   * Whether the badge gives a state, which is drawn in capitals (DESIGN.md §1). Left out, it is
+   * one when `accent` is an intent, because an intent says how something is and an emphasis does
+   * not. Write the word in sentence case either way.
+   */
+  status?: boolean;
 }
 
 /**
- * A short, inline status marker — `STABLE`, `3 FAILING`, `DRAFT`.
+ * A short, inline status marker — a state, a count or a category.
  *
  * It states what something *is*, and nothing about it is interactive: no
  * click, no focus, no keyboard affordance. A badge that needs to be pressed is
  * a `Button`, and one that needs to be removed is a `Tag`.
  *
  * The accent carries the meaning, so choose it by role rather than by colour —
- * `intent.danger` for a failure, `quiet` for a neutral count. On `midnight`
+ * `intent.danger` for a failure, `quiet` for a neutral count. On `slate`
  * that is pink and grey; on another level it is whatever those roles resolve
  * to, and the badge stays correct because it never names a hue.
  *
  * `warning` and `danger` are drawn as a filled mark — the word on a
- * `statusGround` — at every weight, so neither reads as lesser (ADR 0010).
+ * `statusGround` — at every weight, so neither reads as lesser (DESIGN.md §6).
  * The other accents are an ink.
  *
  * Quiet is the default: the frame is drawn in `border.default`. Inside a
@@ -43,7 +49,7 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
  * The box does not change.
  */
 export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
-  { children, accent = 'primary', className = '', style, ...props },
+  { children, accent = 'primary', status = isIntent(accent), className = '', style, ...props },
   ref,
 ) {
   const filled = filledIntent(accent);
@@ -53,7 +59,8 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
       data-filled={filled ? '' : undefined}
       ref={ref}
       className={cn(
-        'inline-flex items-center gap-[0.4rem] border-2 px-[0.6rem] py-[0.2rem] font-sans text-[length:var(--ds-type-caption)] font-bold',
+        'inline-flex items-center gap-[0.4rem] border-2 px-[0.6rem] py-[0.2rem] type-strong font-sans text-[length:var(--ds-type-caption)]',
+        status && 'uppercase',
         filled ? STATUS_FILL[filled] : 'border-edge-default strong:border-edge-strong bg-surface-base',
         shapeClass('label'),
         className

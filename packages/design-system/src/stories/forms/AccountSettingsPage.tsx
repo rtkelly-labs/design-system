@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Bell, CreditCard, KeyRound, UserRound } from 'lucide-react';
+import { BellIcon, CardIcon, KeyIcon, PersonIcon } from '../../icons';
 import { AlertDialog } from '../../components/AlertDialog';
 import { AppMain, AppShell, AppSidebar, AppSidebarNav, AppTopbar } from '../../components/AppShell';
 import type { AppNavItem } from '../../components/AppShell';
@@ -16,10 +16,10 @@ import { AccountSettingsForm } from './AccountSettingsForm';
 // only the application around it and the danger zone under it.
 
 const NAV: AppNavItem[] = [
-  { id: 'profile', label: 'Profile', href: '#profile', icon: UserRound },
-  { id: 'security', label: 'Sign-in & security', href: '#security', icon: KeyRound },
-  { id: 'notifications', label: 'Notifications', href: '#notifications', icon: Bell },
-  { id: 'billing', label: 'Billing', href: '#billing', icon: CreditCard },
+  { id: 'profile', label: 'Profile', href: '#profile', icon: PersonIcon },
+  { id: 'security', label: 'Sign-in & security', href: '#security', icon: KeyIcon },
+  { id: 'notifications', label: 'Notifications', href: '#notifications', icon: BellIcon },
+  { id: 'billing', label: 'Billing', href: '#billing', icon: CardIcon },
 ];
 
 export interface AccountSettingsPageProps {
@@ -65,7 +65,7 @@ export function AccountSettingsPage({
   return (
     <AppShell
       sidebar={
-        <AppSidebar label="Account" header={<Badge accent="secondary">YOUR ACCOUNT</Badge>}>
+        <AppSidebar label="Account" header={<Badge accent="secondary">Your account</Badge>}>
           <AppSidebarNav label="Account sections" items={NAV} activeId="profile" />
         </AppSidebar>
       }
@@ -77,7 +77,7 @@ export function AccountSettingsPage({
             </Button>
           }
         >
-          <Badge accent="success">SIGNED IN AS ADA</Badge>
+          <Badge accent="quiet">Signed in as Ada</Badge>
         </AppTopbar>
       }
     >
@@ -96,7 +96,7 @@ export function AccountSettingsPage({
             in cancels the deletion.
           </p>
           <p role="status" className="font-mono text-sm font-bold text-intent-warning">
-            {scheduled ? '> Deletion scheduled for 14 days from now.' : ''}
+            {scheduled ? 'Deletion scheduled for 14 days from now.' : ''}
           </p>
           {/*
             One button, relabelled, rather than one swapped for another. The
@@ -109,7 +109,7 @@ export function AccountSettingsPage({
                 Cancel deletion
               </Button>
             ) : (
-              <Button type="button" variant="danger" bracketed onClick={() => setConfirming(true)}>
+              <Button type="button" variant="danger" onClick={() => setConfirming(true)}>
                 Delete account
               </Button>
             )}
@@ -117,8 +117,8 @@ export function AccountSettingsPage({
         </section>
 
         <AlertDialog
-          isOpen={confirming}
-          onClose={() => setConfirming(false)}
+          open={confirming}
+          onOpenChange={setConfirming}
           onConfirm={confirmDelete}
           title="Delete account"
           confirmLabel="Delete account"

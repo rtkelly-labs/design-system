@@ -1,9 +1,10 @@
-import type React from 'react';
+import { forwardRef } from 'react';
+import type { HTMLAttributes } from 'react';
 import type { Polarity } from '../theme/levels';
 import { cn } from '../lib/recipe';
 
 /**
- * How the rule is drawn. `rule` is a line: ruled on `midnight`, a pencil dash on `sketch`.
+ * How the rule is drawn. `rule` is a line: ruled on `slate`, a pencil dash on `sketch`.
  * `terminal` and `pencil` are the same two in characters, for a page that is about a terminal.
  */
 export type DividerVariant = 'rule' | 'terminal' | 'pencil';
@@ -55,7 +56,7 @@ const VARIANT_POLARITY: Readonly<Record<Exclude<DividerVariant, 'rule'>, Polarit
   pencil: 'light',
 };
 
-export interface DividerProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface DividerProps extends HTMLAttributes<HTMLDivElement> {
   /** How the rule is drawn. A line by default. */
   variant?: DividerVariant;
   /** An explicit mark, overriding the variant. */
@@ -66,19 +67,18 @@ export interface DividerProps extends React.HTMLAttributes<HTMLDivElement> {
  * A rule between two parts of a page. It is decoration: it says nothing to a screen reader, and
  * the headings either side carry the structure.
  */
-export const Divider: React.FC<DividerProps> = ({
-  variant = 'rule',
-  pattern,
-  className = '',
-  ...props
-}) => {
+export const Divider = forwardRef<HTMLDivElement, DividerProps>(function Divider(
+  { variant = 'rule', pattern, className = '', ...props },
+  ref,
+) {
   if (variant === 'rule' && pattern == null) {
     return (
       <div
+        ref={ref}
+        {...props}
         data-slot="divider"
         className={cn('my-6 border-t border-edge-default sketch:border-dashed', className)}
         aria-hidden="true"
-        {...props}
       />
     );
   }
@@ -89,7 +89,7 @@ export const Divider: React.FC<DividerProps> = ({
   // An explicit pattern is drawn as given and clipped, as it always was.
   if (pattern != null) {
     return (
-      <div data-slot="divider" className={cn(base, className)} aria-hidden="true" {...props}>
+      <div ref={ref} {...props} data-slot="divider" className={cn(base, className)} aria-hidden="true">
         {pattern}
       </div>
     );
@@ -100,7 +100,7 @@ export const Divider: React.FC<DividerProps> = ({
   const polarity = VARIANT_POLARITY[variant as Exclude<DividerVariant, 'rule'>];
   const mark = DIVIDER_MARKS[polarity];
   return (
-    <div data-slot="divider" className={cn(base, 'flex', className)} aria-hidden="true" {...props}>
+    <div ref={ref} {...props} data-slot="divider" className={cn(base, 'flex', className)} aria-hidden="true">
       <span className="shrink-0">{mark.start}</span>
       <span data-slot="divider-fill" className={cn('min-w-0 overflow-hidden', FILL_WIDTH[polarity])}>
         {mark.fill.repeat(FILL_REPEAT)}
@@ -108,4 +108,4 @@ export const Divider: React.FC<DividerProps> = ({
       <span className="shrink-0">{mark.end}</span>
     </div>
   );
-};
+});

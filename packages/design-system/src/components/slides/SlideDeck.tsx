@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, FileText, Maximize2, Minimize2, Play, Pause, Waves } from 'lucide-react';
+import { ChevronLeftIcon, ChevronRightIcon, CollapseIcon, ExpandIcon, FileIcon, PauseIcon, PlayIcon, WavesIcon } from '../../icons';
 import { useHotkeys, type RegisterableHotkey } from '@tanstack/react-hotkeys';
 import type { Background } from '../../lib/backgrounds/types';
 import { useControllableState } from '../../hooks/useControllableState';
@@ -38,6 +38,34 @@ function backgroundOf(node: React.ReactNode, deck: Background | undefined): Back
 function withoutBackground(node: React.ReactNode): React.ReactNode {
   if (!React.isValidElement<Partial<SlideProps>>(node) || !node.props.background) return node;
   return React.cloneElement(node, { background: undefined });
+}
+
+/** What a reader is told on reaching a slide: where it is, and its title if it has one. */
+function announcementOf(node: React.ReactNode, index: number, total: number): string {
+  const title = React.isValidElement(node) ? (node.props as Partial<SlideProps>).title : undefined;
+  return `Slide ${index + 1} of ${total}${title ? `: ${title}` : ''}`;
+}
+
+/** Roles whose widgets use keys. In a menu or a tab strip the focused one may have `tabindex="-1"`. */
+const KEYED_ROLES = new Set([
+  'checkbox', 'combobox', 'grid', 'gridcell', 'listbox', 'menu', 'menubar', 'menuitem', 'menuitemcheckbox',
+  'menuitemradio', 'option', 'radio', 'radiogroup', 'scrollbar', 'searchbox', 'slider', 'spinbutton', 'switch',
+  'tab', 'tablist', 'textbox', 'tree', 'treegrid', 'treeitem',
+]);
+
+/**
+ * Whether the focused element has its own use for a key. A plain button or link only wants Space, so
+ * the arrows still page after a click on Next. Anything else a reader can focus (tabs, a slider, a
+ * scrolling code block) keeps every key. The key library already leaves form fields alone.
+ */
+function controlKeeps(event: KeyboardEvent): boolean {
+  // Not `event.target`, which is the host when the control is inside a shadow root.
+  const focused = event.composedPath()[0];
+  if (!(focused instanceof HTMLElement) || focused === document.body) return false;
+  const role = focused.getAttribute('role');
+  const isPlain = role ? role === 'button' || role === 'link' : focused.matches('button, a[href], summary, input');
+  if (isPlain) return event.key === ' ';
+  return focused.tabIndex >= 0 || KEYED_ROLES.has(role ?? '');
 }
 
 /**
@@ -126,6 +154,9 @@ export interface SlideDeckProps {
  *
  * Keyboard: the bindings in `SLIDE_DECK_HOTKEYS` — `←`/`→` or space to page,
  * `F` for fullscreen, `N` for notes when any slide carries them, `M` to hold a background still.
+ * A focused control keeps the keys it uses itself: Space presses a button, and arrows move a slider.
+ *
+ * Moving to another slide is announced to a screen reader, except while autoplay is running.
  *
  * Slides are indexed by position, so the children must be a stable array. A
  * conditional slide that disappears shifts every index after it.
@@ -152,6 +183,14 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
   const [showNotes, setShowNotes] = useState(false);
   const [isStill, setIsStill] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  // Nothing is announced until the deck has moved: the first slide is simply the page.
+  const [lastSlide, setLastSlide] = useState(currentSlide);
+  const [hasMoved, setHasMoved] = useState(false);
+  if (lastSlide !== currentSlide) {
+    setLastSlide(currentSlide);
+    setHasMoved(true);
+  }
 
   const totalSlides = React.Children.count(children);
   const slideList = React.Children.toArray(children);
@@ -215,6 +254,8 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
   // fire and does not preventDefault, but stays visible in devtools), and
   // single-key bindings default to `ignoreInputs` — the old handler stole
   // arrows and space from any focused text field, which this no longer does.
+  // `preventDefault` is off here because the library applies it before the
+  // callback, which is where a focused control gets to keep its key.
   // `stopPropagation: false` and the per-binding `preventsDefault` keep the
   // wired behaviour identical; `conflictBehavior: 'allow'` reproduces what
   // two `window` listeners did for two mounted decks — both respond, neither
@@ -224,13 +265,17 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
   useHotkeys(
     SLIDE_DECK_HOTKEYS.map((binding) => ({
       hotkey: binding.hotkey,
-      callback: () => deckActions[binding.action](),
+      callback: (event: KeyboardEvent) => {
+        if (controlKeeps(event)) return;
+        if (binding.preventsDefault !== false) event.preventDefault();
+        deckActions[binding.action]();
+      },
       options: {
         enabled:
           chrome &&
           (binding.requires !== 'notes' || deckHasNotes) &&
           (binding.requires !== 'background' || deckHasBackground),
-        preventDefault: binding.preventsDefault !== false,
+        preventDefault: false,
         stopPropagation: false,
         conflictBehavior: 'allow',
         meta: { name: binding.label, description: binding.description },
@@ -307,12 +352,15 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
         {/* Slide Counter */}
         <div style={{ color: 'var(--ds-accent-secondary)', fontWeight: 700, fontSize: '0.9rem' }}>
           Slide {String(currentSlide + 1).padStart(2, '0')} / {String(totalSlides).padStart(2, '0')}
+          <span role="status" className="sr-only">
+            {hasMoved && !isPlaying ? announcementOf(slideList[currentSlide], currentSlide, totalSlides) : ''}
+          </span>
         </div>
 
         {/* Action Controls */}
         <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
           <Button onClick={prevSlide} style={{ padding: '0.4rem 0.8rem' }}>
-            <ChevronLeft size={16} /> Prev
+            <ChevronLeftIcon size="sm" /> Prev
           </Button>
 
           {autoPlayInterval > 0 && (
@@ -323,13 +371,13 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
                 aria-label={isPlaying ? 'Pause autoplay' : 'Start autoplay'}
                 style={{ padding: '0.4rem 0.8rem' }}
               >
-                {isPlaying ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+                {isPlaying ? <PauseIcon size="sm" /> : <PlayIcon size="sm" />}
               </Button>
             </Tooltip>
           )}
 
           <Button onClick={nextSlide} style={{ padding: '0.4rem 0.8rem' }}>
-            Next <ChevronRight size={16} />
+            Next <ChevronRightIcon size="sm" />
           </Button>
 
           {/*
@@ -346,7 +394,7 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
                 aria-label={showNotes ? 'Hide speaker notes' : 'Show speaker notes'}
                 style={{ padding: '0.4rem 0.8rem' }}
               >
-                <FileText size={16} aria-hidden="true" />
+                <FileIcon size="sm" />
               </Button>
             </Tooltip>
           )}
@@ -359,7 +407,7 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
                 aria-label="Hold background still"
                 style={{ padding: '0.4rem 0.8rem' }}
               >
-                <Waves size={16} aria-hidden="true" />
+                <WavesIcon size="sm" />
               </Button>
             </Tooltip>
           )}
@@ -371,7 +419,7 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
               aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
               style={{ padding: '0.4rem 0.8rem' }}
             >
-              {isFullscreen ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
+              {isFullscreen ? <CollapseIcon size="sm" /> : <ExpandIcon size="sm" />}
             </Button>
           </Tooltip>
         </div>
@@ -399,7 +447,6 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
           <div
             style={{
               fontWeight: 700,
-              textTransform: 'uppercase',
               fontSize: 'var(--ds-type-caption)',
               letterSpacing: '0.08em',
               color: 'var(--ds-accent-secondary)',

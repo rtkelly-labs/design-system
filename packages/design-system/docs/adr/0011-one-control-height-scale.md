@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # Controls share one height scale, and a row shares one centre line
@@ -46,12 +46,10 @@ differently.
    squares: `icon-xs`, `icon`, `icon-touch`, `icon-lg`), `Input`, `Select`, `TimeRangePicker`.
    `FilterBar` and `Pagination` sit on `md` (since 0012, on their container's step). Two controls
    that are not told a size agree.
-4. **A row picks one step.** Mixing steps on one line is a misalignment by construction, and the
-   check reports it as one. *Who* picks it — the container, with a control's `size` as an
-   override — is [`0012`](./0012-the-container-owns-composition.md).
-5. **A label beside a control sits on its centre line** (`labelPlacement="beside"`); a label
-   above stays above, in a stacked form, and the controls below it bottom-align at one height.
-   Marks — `Badge`, `Tag`, a `Checkbox` or `Switch` — keep their own sizes and centre on the line.
+
+How controls are composed on a line (one step to a row, where a label sits, what a mark does) is a
+design rule, in [`DESIGN.md`](../../../../DESIGN.md) §6. *Who* picks the step is
+[`0012`](./0012-the-container-owns-composition.md).
 
 ## How it is held
 
@@ -74,7 +72,8 @@ differently.
   `Pagination` 52 → 40px; `Button` `sm` 40 → 32px and `lg` 64 → 48px. Pre-1.0, no shims.
 - `md` is below WCAG 2.5.5's 44px (AAA); it clears 2.5.8's 24px (AA) at every step. A touch-first
   surface takes `lg` or `icon-lg`.
-- `Tabs`, `Menu` items, `SiteNav` and the in-cell controls of `DataTable` are not on the scale yet.
+- `Tabs`, `Menu` items, `SiteNav` and the in-cell controls of `DataTable` are not on the scale yet
+  (since then, `Tabs` is: a tab takes its container's step).
   A tab strip is not a control on a line, but a row that puts a button beside one (the editor
   sample's panel header) still misaligns, and the check flags it.
 - A new inline control owes a `data-slot` in `CONTROL_SLOTS` (`tests/control-rows.ts`) and a row

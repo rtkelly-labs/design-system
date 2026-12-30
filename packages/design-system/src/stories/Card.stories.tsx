@@ -22,14 +22,14 @@ type Story = StoryObj<typeof Card>;
 export const Default: Story = {
   render: () => (
     <Card style={{ maxWidth: '400px' }}>
-      <Badge accent="primary">v1.1.0 ACTIVE</Badge>
+      <Badge accent="primary">v1.1.0</Badge>
       <h3 style={{ fontFamily: 'var(--ds-font-display)', fontSize: '1.25rem', margin: '0.75rem 0' }}>
-        Brutalist container
+        Container
       </h3>
-      <p style={{ fontFamily: 'var(--ds-font-mono)', fontSize: '0.875rem', marginBottom: '1.25rem' }}>
+      <p style={{ fontSize: '0.875rem', marginBottom: '1.25rem' }}>
         Zero border-radius. Quiet by default: a 1px frame and no shadow.
       </p>
-      <Button bracketed variant="primary">Details</Button>
+      <Button variant="primary">Details</Button>
     </Card>
   ),
 };
@@ -46,8 +46,8 @@ export const Default: Story = {
 export const Panel: Story = {
   render: () => (
     <div style={{ display: 'grid', gap: '1rem', maxWidth: '420px' }}>
-      <Card variant="panel" accent="info" badge="DRAFT" title="Scoped themes" description="A panel is a box with a stripe." />
-      <Card variant="panel" accent="success" badge="SHIPPED" title="Contrast gate" description="The stripe is the whole colour budget." />
+      <Card variant="panel" accent="info" badge="Draft" title="Scoped themes" description="A panel is a box with a stripe." />
+      <Card variant="panel" accent="success" badge="Shipped" title="Contrast gate" description="The stripe is the whole colour budget." />
     </div>
   ),
 };
@@ -100,7 +100,7 @@ export const SameContentBothForms: Story = {
 };
 
 /**
- * **Emphasis is a budget** (ADR 0010). A quiet page: three cards with no `weight`, which is
+ * **Emphasis is a budget** (DESIGN.md §6). A quiet page: three cards with no `weight`, which is
  * quiet, beside the one card that needs attention, `weight="strong"` — the 2px frame and the
  * hard offset shadow, and the badge and button inside drawn strong with it. The page has one
  * primary action, `<Button variant="primary" weight="strong">`; every other button outside the strong card is quiet.
@@ -121,21 +121,21 @@ export const EmphasisBudget: Story = {
       <div style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
         <Card variant="panel" weight="strong" title="Needs you" description="prod-eu is waiting for approval.">
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginTop: '1rem', flexWrap: 'wrap' }}>
-            <Badge accent="warning">AWAITING APPROVAL</Badge>
+            <Badge accent="warning">Awaiting approval</Badge>
             <Button size="sm" variant="secondary">Review</Button>
           </div>
         </Card>
         <Card variant="panel" title="prod-us" description="Rolled out 14 minutes ago.">
-          <div style={{ marginTop: '1rem' }}><Badge accent="success">HEALTHY</Badge></div>
+          <div style={{ marginTop: '1rem' }}><Badge accent="success">Healthy</Badge></div>
         </Card>
         <Card variant="panel" title="staging" description="Build 4127 failed at step 3.">
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginTop: '1rem', flexWrap: 'wrap' }}>
-            <Badge accent="danger">FAILED</Badge>
+            <Badge accent="danger">Failed</Badge>
             <Button size="sm">Logs</Button>
           </div>
         </Card>
         <Card variant="panel" title="preview-482" description="Idle since Tuesday.">
-          <div style={{ marginTop: '1rem' }}><Badge accent="quiet">IDLE</Badge></div>
+          <div style={{ marginTop: '1rem' }}><Badge status accent="quiet">Idle</Badge></div>
         </Card>
       </div>
     </div>

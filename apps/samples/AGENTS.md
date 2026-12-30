@@ -15,10 +15,9 @@ conventions (squash merges, pinned actions, job ceilings, `/temp/`, `TODO.md`) a
 
 The package's component rules bind the package, not the samples. A sample is a consumer, and it
 uses the standard library for a solved problem rather than hand-rolling one: `cmdk` for the
-editor's command palette, `@dnd-kit/*` for kanban, `date-fns` and `react-day-picker` for the
-calendar (the owner's decision, December 2026, #525–#527). So rule 4's ban on a second interaction
-library (`cmdk` is one) does not apply here. The cost is known: the palette's list keeps its own
-keyboard model inside the package's Base UI `Modal`.
+editor's search, `react-resizable-panels` for its side bar and panel, `@dnd-kit/*` for kanban,
+`date-fns` and `react-day-picker` for the calendar (the owner's decision, December 2026,
+#525–#527). So rule 4's ban on a second interaction library (`cmdk` is one) does not apply here.
 
 ## Commands
 
@@ -57,7 +56,8 @@ CI is `.github/workflows/samples.yml` (these checks, then the compendium as evid
    `files` allow-list and brings a second React. `pnpm check:parity` (and `samples-parity.yml`)
    holds the git path to the npm path: same files, same bytes.
 2. **The lockfile's design-system entry moves.** Its integrity changes with every package change, so
-   `pnpm ds` (and CI) install without `--frozen-lockfile`. Commit `pnpm-lock.yaml` when the samples'
+   `pnpm ds` (and CI) drop that entry (`scripts/lockfile.ts`) and install without `--frozen-lockfile`.
+   Every other version stays as locked. Commit `pnpm-lock.yaml` when the samples'
    own dependencies change; a diff that only moves the design-system entry is noise, so leave it out
    of unrelated commits. The root lockfile never mentions the samples.
 3. **Samples are deterministic.** Fake data comes from `src/data/fixtures.ts` (fixed seed, fixed
@@ -67,9 +67,11 @@ CI is `.github/workflows/samples.yml` (these checks, then the compendium as evid
 4. **A sample is registered in two places, one file each.** Metadata in `src/samples/registry.ts`,
    the renderer in `src/samples/index.tsx`, keyed by the same slug. `local` samples live under
    `src/apps/<slug>/`; `package` samples render a composition the package exports and are changed in
-   `packages/design-system`, not here. Every sample has a `group`, which is how the index sorts it: `pages`
-   (whole product pages), `tiers` (`src/tiers/`), `cards` (`src/cards/`) or `proposals`
-   (`src/proposals/`, empty unless an A/B comparison is open).
+   `packages/design-system`, not here. Every sample has a `group`, which is how the menu and the front page sort it.
+   A page goes in `work`, `operate` or `publish` by what someone goes there to do; `blog` is one site and a single
+   line in the menu; `system` is the design system on its own, `cards` is `src/cards/`, and `proposals` is
+   `src/proposals/`, empty unless an A/B comparison is open. Past about six in a group, make a section of the
+   pages that belong together rather than a longer list.
 5. **Colour by role, budget zero.** `pnpm check:tokens` runs the package's own `scanTokenRules` over
    `src/`. No hex, no hue classes, no `dark:` for a level. An open proposal may hold the colours
    under comparison in `src/proposals/candidates.ts`, applied as custom properties on an element

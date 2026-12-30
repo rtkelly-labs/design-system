@@ -15,7 +15,7 @@ export const LoremIpsumPost: React.FC = () => {
       <TLDR>
         Modern web design systems often default to safe, generic rounded corners and muted colors.
         By enforcing zero border-radius, hard offset shadows, and a unified
-        dual-mode (<strong>DARK</strong> / <strong>SKETCH</strong>) token matrix,
+        dual-mode (<strong>Slate</strong> / <strong>Sketch</strong>) token matrix,
         we achieve an unmistakable visual identity that scales across every application.
       </TLDR>
 
@@ -39,7 +39,7 @@ export const LoremIpsumPost: React.FC = () => {
         Below is an example of code block rendering within the design system:
       </p>
 
-      <div style={{ margin: '1.5rem 0', border: '2px solid var(--ds-border-strong)', backgroundColor: 'var(--ds-surface-base)' }}>
+      <div style={{ margin: '1.5rem 0', border: '1px solid var(--ds-border-default)', backgroundColor: 'var(--ds-surface-base)' }}>
         <div style={{ padding: '0.75rem 1.25rem', backgroundColor: 'var(--ds-border-strong)', color: 'var(--ds-surface-base)', fontFamily: 'var(--ds-font-mono)', fontWeight: 800, fontSize: '0.875rem' }}>
           // tailwind-preset.ts
         </div>
@@ -60,7 +60,7 @@ export const LoremIpsumPost: React.FC = () => {
       </div>
 
       <NoteBlock type="tip" title="Dual-mode theme synchronization">
-        When cycling to <strong>SKETCH</strong> mode, the dark screen transforms into a warm paper sheet,
+        When cycling to <strong>Sketch</strong> mode, the dark screen transforms into a warm paper sheet,
         while cyan and pink re-map into rich blue and red pen inks.
       </NoteBlock>
 

@@ -128,7 +128,7 @@ export function ApiKeys() {
                     <TableRow key={k.id}>
                       <TableCell>
                         <span className="font-bold">{k.name}</span>{' '}
-                        <Badge accent={k.kind === 'secret' ? 'tertiary' : k.kind === 'publishable' ? 'secondary' : 'primary'}>{k.kind}</Badge>
+                        <Badge status accent={k.kind === 'secret' ? 'tertiary' : k.kind === 'publishable' ? 'secondary' : 'primary'}>{k.kind}</Badge>
                       </TableCell>
                       <TableCell>
                         <code className="font-mono text-xs break-all" aria-label={shown ? `${k.name} key value` : `${k.name} key, hidden`}>
@@ -164,7 +164,7 @@ export function ApiKeys() {
               <Input id={NAME_ID} name="name" label="Name" placeholder="Nightly export" error={errorFor(NAME_ID)} helperText="Shown in the key list and in audit logs" />
               <Select id={KIND_ID} name="kind" label="Access" placeholder="Choose access" options={KINDS} error={errorFor(KIND_ID)} />
               <div>
-                <Button type="submit" variant="primary" bracketed>
+                <Button type="submit" variant="primary">
                   Create key
                 </Button>
               </div>
@@ -189,7 +189,7 @@ export function ApiKeys() {
                     </TableCell>
                     <TableCell>{h.events}</TableCell>
                     <TableCell>
-                      <Badge accent={h.status === 'enabled' ? 'secondary' : 'quiet'}>{h.status}</Badge>
+                      <Badge status accent={h.status === 'enabled' ? 'secondary' : 'quiet'}>{h.status}</Badge>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -200,8 +200,8 @@ export function ApiKeys() {
       </Tabs>
 
       <AlertDialog
-        isOpen={rolling !== null}
-        onClose={() => setRolling(null)}
+        open={rolling !== null}
+        onOpenChange={(next) => { if (!next) setRolling(null); }}
         onConfirm={roll}
         title={`Roll ${rolling?.name ?? 'key'}?`}
         confirmLabel="Roll key"
