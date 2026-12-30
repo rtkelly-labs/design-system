@@ -61,6 +61,8 @@ chart-tooltip-title	ChartTooltip
 checkbox	Checkbox
 checkbox-indicator	Checkbox
 code-block	CodeBlock
+code-view	CodeView
+code-view-path	CodeView
 colophon-card	ColophonCard
 colophon-card-bio	ColophonCard
 colophon-card-links	ColophonCard
