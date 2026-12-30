@@ -1,4 +1,5 @@
 import { GAP, drawnRect, frontWindow, newWindow } from './windows.ts';
+import { isUpright } from './screen.ts';
 import type { Screen } from './screen.ts';
 import type { Area, DesktopWindow, Rect, Snap } from './windows.ts';
 
@@ -149,10 +150,10 @@ function grid(count: number): readonly Rect[] {
 }
 
 /** The tile of each window that has one. None, in a workspace whose windows float. */
-export function tilesOf(desktop: Desktop, { width, height }: Area): ReadonlyMap<string, Rect> {
+export function tilesOf(desktop: Desktop, area: Area): ReadonlyMap<string, Rect> {
   const split = desktop.splits[desktop.at] ?? null;
   const shown = windowsHere(desktop).filter((w) => !w.minimised);
-  const places = split === null ? [] : layout(shown.length, split, height > width);
+  const places = split === null ? [] : layout(shown.length, split, isUpright(area));
   return new Map(places.map((place, i) => [shown[i]!.id, place]));
 }
 

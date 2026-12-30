@@ -25,7 +25,7 @@ const ENTRY =
 /**
  * Every app, in the middle of the bottom edge: `AppShell`'s dock, for windows
  * in place of pages. An app with a window has a bar under it, and the one in
- * front is filled. A phone has `PhoneBar` in its place.
+ * front is filled. On a phone the shell's menu is in its place: see `Start`.
  */
 export function Dock({ windows, front, elsewhere, covered, onPick, onAll, ...items }: DockProps) {
   return (

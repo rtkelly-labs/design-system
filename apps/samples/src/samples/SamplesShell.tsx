@@ -113,10 +113,6 @@ export function SamplesShell({ children }: { children: ReactNode }) {
           '[[data-embed]_&]:contents [[data-embed]_&]:[&>[data-slot=app-shell-sheet]]:contents '
           + '[[data-embed]_&]:[&>[data-slot=app-shell-corner]]:hidden [[data-embed]_&]:[&>[data-slot=app-shell-index]]:hidden '
           + '[[data-embed]_&]:[&>[data-slot=app-shell-bar]]:hidden! '
-          // A page that has the whole of a phone's screen opens the index itself. The corner is there for
-          // the keyboard, and for focus to come back to.
-          + '[&:has([data-own-corner])>[data-slot=app-shell-corner]:not([aria-expanded=true],:focus-visible)]:opacity-0 '
-          + '[&:has([data-own-corner])>[data-slot=app-shell-corner]:not([aria-expanded=true])]:pointer-events-none '
           // A page's own content gets the index's width, as the desktop's tiles need.
           + '[&_[data-slot=app-shell-nav]>section:has([data-slot=shell-panel])]:col-span-full'
         }

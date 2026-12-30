@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import {
+  AppShell,
   AppsIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -13,7 +14,6 @@ import {
   ContextMenu,
   DesktopIcon,
   LEVELS,
-  LayersIcon,
   Menu,
   MenuItem,
   MenuRadioGroup,
@@ -25,7 +25,7 @@ import {
   useAppShell,
   useTheme,
 } from '@rtkelly-labs/design-system';
-import type { Command, ThemeLevel } from '@rtkelly-labs/design-system';
+import type { AppShellGroup, Command, ThemeLevel } from '@rtkelly-labs/design-system';
 import { formatForDisplay, useHotkeys } from '@tanstack/react-hotkeys';
 import { post, readFromApp } from '../../samples/bridge';
 import type { FromApp, FromDesktop } from '../../samples/bridge';
@@ -46,8 +46,8 @@ import { Dock, dockId } from './Dock';
 import { KEYS } from './keys';
 import { Overview } from './Overview';
 import { reduceNotifications } from './notifications';
-import { PhoneBar, PhoneBarButton } from './PhoneBar';
-import { Start } from './Start';
+import { Start, tabId } from './Start';
+import { BAR, isUpright, screenOf } from './screen';
 import { layoutNow, useScreen } from './useScreen';
 import { NOWHERE, lastIn, leave, name, recent, refuse, step, visit } from './trail';
 import type { Place, Trail } from './trail';
@@ -65,7 +65,6 @@ const never = () => () => {};
 const iconId = (id: string) => `icon-${id}`;
 const nameOf = ({ app, item, title }: Place) => title ?? item ?? APPS.find((one) => one.id === app)!.name;
 const SHOW_ALL = 'show-all';
-const HOME = 'home';
 const frameId = (id: string) => `frame-${id}`;
 const workspaceId = (at: number) => `workspace-${at + 1}`;
 /** The first of these that is on the screen: which there are goes by the layout. */
@@ -87,15 +86,27 @@ const focus = (...ids: string[]) => ids.map((id) => document.getElementById(id))
  */
 export default function DesktopSample({ pageOf = addressOf }: DesktopProps) {
   const hydrated = useSyncExternalStore(never, () => true, () => false);
-  return <Desktop key={String(hydrated)} hydrated={hydrated} pageOf={pageOf} />;
+  const embedded = useEmbedded();
+  const sited = useAppShell() !== null && !embedded;
+  const desktop = <Desktop key={String(hydrated)} hydrated={hydrated} sited={sited} pageOf={pageOf} />;
+  // On a phone the shell's menu is the dock, so with no site around it the desktop has a shell of its own.
+  return sited ? desktop : (
+    <AppShell label="Desktop menu" groups={NO_PAGES} shortcut={false} className="[&:not(:has([data-phone]))>[data-slot=app-shell-corner]]:hidden">{desktop}</AppShell>
+  );
 }
+
+/** The bar of a phone on its side, which has width to spare and no height: down the edge, under the corner. */
+const ON_ITS_SIDE = 'landscape:flex-row landscape:[&>header]:h-full landscape:[&>header]:w-14 landscape:[&>header]:flex-col landscape:[&>header]:px-0 '
+  + 'landscape:[&>header]:pt-17 landscape:[&>header]:border-b-0! landscape:[&>header]:border-r strong:landscape:[&>header]:border-r-2 landscape:[&_h1]:sr-only landscape:[&>header>*]:ml-0';
+
+const NO_PAGES: readonly AppShellGroup[] = [];
 
 interface DesktopProps {
   /** What a window loads for an app, where that is not the address links to it have. */
   pageOf?: (app: DesktopApp) => string;
 }
 
-function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: boolean }) {
+function Desktop({ hydrated, sited, pageOf }: Required<DesktopProps> & { hydrated: boolean; sited: boolean }) {
   const { layout, screen, ref: area } = useScreen();
   const phone = layout === 'phone';
   const [desktop, send] = useEverything(hydrated);
@@ -103,19 +114,14 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
   const here = windowsHere(desktop);
   const places = screen && placesOf(desktop, screen);
   const tiled = isTiled(desktop);
-  // With no site around it there is no index to open.
-  const embedded = useEmbedded();
-  const site = useAppShell();
-  const shell = embedded ? null : site;
+  const menu = useAppShell()!;
   const theme = useTheme();
   const [palette, setPalette] = useState(false);
   const [notifications, notify] = useReducer(reduceNotifications, EARLIER);
   const [wallpaper, setWallpaper] = useState(() => readWallpaper(hydrated ? new URLSearchParams(location.search).get('wallpaper') : null));
   /** Whether every window is in view at once. */
   const [overview, setOverview] = useState(false);
-  // A phone has no workspaces, so there it is all of them.
-  const shown = phone ? windows : here;
-  const spread = overview && screen && shown.length > 0 ? spreadOut(phone ? windows : asPlaced(desktop, screen), screen) : null;
+  const spread = overview && screen && !phone && here.length > 0 ? spreadOut(asPlaced(desktop, screen), screen) : null;
   // Left with nothing picked, so focus goes back to what opened it and not to the page.
   const leaveOverview = useCallback(() => {
     setOverview(false);
@@ -175,10 +181,10 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
   };
   const minimise = (id: string) => {
     flushSync(() => send({ type: 'minimise', id }));
-    focus(dockId(id), HOME);
+    focus(dockId(id), iconId(id));
   };
-  const apply = (action: DesktopAction, keepOverview = false) => flushSync(() => {
-    setOverview(overview && keepOverview);
+  const apply = (action: DesktopAction) => flushSync(() => {
+    setOverview(false);
     if (action.type === 'close') {
       // Opened again it is a new page, which has not been asked for anything.
       setAsked((all) => ({ ...all, [action.id]: undefined }));
@@ -192,10 +198,11 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
     if (next) focus(titleId(next.id), frameId(next.id));
     else focus(dockId(id), iconId(id));
   };
-  /** From the overview, which stays for the others. */
-  const closeSmall = (id: string) => {
-    apply({ type: 'close', id }, true);
-    focus(windows.length > 1 ? SHOW_ALL : HOME);
+  /** From the menu, which stays for the others, and is gone with the last. */
+  const closeTab = (id: string) => {
+    const { windows: left } = apply({ type: 'close', id });
+    if (left.length > 0) focus(tabId((frontWindow(left) ?? left[0]!).id));
+    else menu.setOpen(false);
   };
   const hang = (name: WallpaperName) => {
     setWallpaper(name);
@@ -226,7 +233,8 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
   });
   const left = waiting(tray).length;
   const filesLeft = `${left} ${left === 1 ? 'file' : 'files'} waiting`;
-  const openClipboard = () => setClipboard(left > 0 ? 'files' : 'copied');
+  const openClipboard = useCallback(() => setClipboard(waiting(tray).length > 0 ? 'files' : 'copied'), [tray, setClipboard]);
+  const showDesktop = useCallback(() => send({ type: 'show-desktop' }), [send]);
   const unread = notifications.filter((one) => one.unread).length;
   const tile = () => arrange({ type: tiled ? 'float' : 'tile' });
   const toggleOverview = () => setOverview(!spread);
@@ -237,17 +245,17 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
     const next = apply(action);
     const to = frontWindow(windowsHere(next));
     if (to) focus(frameId(to.id));
-    else focus(workspaceId(next.at), SHOW_ALL);
+    else focus(workspaceId(next.at), iconId(APPS[0]!.id));
   };
   /** What each key does, by its id in `KEYS`. One that is not here cannot be used now. */
   const does: Readonly<Record<string, (() => void) | undefined>> = {
     keys: () => setPalette(true),
     clipboard: () => setClipboard('copied'),
-    ...(shown.length > 0 && { overview: toggleOverview }),
+    ...(!phone && here.length > 0 && { overview: toggleOverview }),
     ...Object.fromEntries(Object.entries(screen ? commandsOf(desktop, screen) : {}).map(([id, command]) => [id, () => act(command())])),
   };
   // Not under a dialog or the index, whose page behind them nobody can see change.
-  const listening = !palette && clipboard === null && !shell?.open;
+  const listening = !palette && !centre && clipboard === null && !menu.open;
   const press = (key: string) => {
     const id = KEYS.find((one) => one.hotkey === key)?.id;
     if (id && listening) does[id]?.();
@@ -279,7 +287,7 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
 
   return (
     <ShellPage
-      title="Desktop"
+      title={phone && front ? nameOf({ app: front.id }) : 'Desktop'}
       layout="panes"
       context={!phone && (
         <nav aria-label="Open windows" data-control-size="sm" className="flex items-center gap-control">
@@ -317,38 +325,51 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
           </ul>
         </nav>
       )}
-      actions={!phone && (
+      actions={(
         <>
-        <Menu align="end" trigger={<Button size="sm" variant="quiet">Window</Button>}>
-          <WindowItems window={front} {...items} />
-          <MenuSeparator />
-          <MenuItem disabled={!front} onClick={tile}>{tiled ? 'Let them float' : 'Tile all'}</MenuItem>
-          <MenuSeparator />
-          {splits.map((_, to) => (
-            <MenuItem key={to} disabled={!front || to === at} onClick={() => front && arrange({ type: 'send', id: front.id, to })}>{`To workspace ${to + 1}`}</MenuItem>
-          ))}
-        </Menu>
-        <Button size="sm" variant="quiet" aria-label="Commands and keys" onClick={() => setPalette(true)}>
-          {/* Not until the browser has it: the server cannot know a Mac, which writes it another way. */}
-          {hydrated ? formatForDisplay('Alt+K') : 'Alt+K'}
-        </Button>
-        <Button size="sm" variant="quiet" aria-label={`Clipboard, ${filesLeft}`} onClick={openClipboard}>
-          <ClipboardIcon size="sm" />
-          {left > 0 && <span className="text-accent-primary">{left}</span>}
-        </Button>
-        <Button size="sm" variant="quiet" aria-label={`Notifications, ${unread} unread. ${CLOCK}`} onClick={() => setCentre(true)}>
-          <BellIcon size="sm" />
-          {unread > 0 && <span className="text-accent-primary">{unread}</span>}
-          <span className="tabular-nums">{CLOCK}</span>
-        </Button>
+          {!phone && (
+            <>
+              <Menu align="end" trigger={<Button size="sm" variant="quiet">Window</Button>}>
+                <WindowItems window={front} {...items} />
+                <MenuSeparator />
+                <MenuItem disabled={!front} onClick={tile}>{tiled ? 'Let them float' : 'Tile all'}</MenuItem>
+                <MenuSeparator />
+                {splits.map((_, to) => (
+                  <MenuItem key={to} disabled={!front || to === at} onClick={() => front && arrange({ type: 'send', id: front.id, to })}>{`To workspace ${to + 1}`}</MenuItem>
+                ))}
+              </Menu>
+              <Button size="sm" variant="quiet" aria-label="Commands and keys" onClick={() => setPalette(true)}>
+                {/* Not until the browser has it: the server cannot know a Mac, which writes it another way. */}
+                {hydrated ? formatForDisplay('Alt+K') : 'Alt+K'}
+              </Button>
+              <Button size="sm" variant="quiet" aria-label={`Clipboard, ${filesLeft}`} onClick={openClipboard}>
+                <ClipboardIcon size="sm" />
+                {left > 0 && <span className="text-accent-primary">{left}</span>}
+              </Button>
+            </>
+          )}
+          <Button size={phone ? 'md' : 'sm'} variant="quiet" className={cn(phone && 'landscape:w-11 landscape:px-0')} aria-label={`Notifications, ${unread} unread. ${CLOCK}`} onClick={() => setCentre(true)}>
+            <BellIcon size="sm" />
+            {unread > 0 && <span className="text-accent-primary">{unread}</span>}
+            {/* A phone has a clock of its own. */}
+            {!phone && <span className="tabular-nums">{CLOCK}</span>}
+          </Button>
         </>
       )}
-      // With no site around it there is no corner control to leave room for.
-      // On a phone the app has all of it, and the bar has what else there is.
-      className={cn('bg-surface-base [[data-embed]_&]:[&>header]:pl-4 [&>header]:pr-4', phone && '[&>header]:sr-only')}
-      data-own-corner={phone ? '' : undefined}
+      className={cn('bg-surface-base [&>header]:pr-4', phone ? ON_ITS_SIDE : !sited && '[&>header]:pl-4')}
+      data-phone={phone ? '' : undefined}
     >
-      <Start running={windows.map((w) => w.id)} recent={recentPlaces} onOpen={open} />
+      <Start
+        phone={phone}
+        windows={windows}
+        front={front}
+        recent={recentPlaces}
+        files={left}
+        onOpen={open}
+        onClose={closeTab}
+        onClipboard={openClipboard}
+        onDesktop={showDesktop}
+      />
       <div className="flex min-w-0 flex-1 flex-col">
         {/* `isolate`: however many windows have been raised, a menu opened over them is still on top. */}
         <ContextMenu
@@ -356,8 +377,8 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
           trigger={(
             <div ref={area} {...dropProps} className="relative isolate min-h-0 flex-1 overflow-clip">
               <Wallpaper name={wallpaper} />
-              {phone && (
-                <nav aria-label="Apps" className={cn('relative h-full overflow-y-auto p-3', spread && 'invisible')}>
+              {phone && !front && (
+                <nav aria-label="Apps" className="relative h-full overflow-y-auto p-3">
                   <ul className="m-0 grid list-none grid-cols-3 gap-1 p-0 landscape:grid-cols-5">
                     {APPS.map(({ id, name, Icon }) => (
                       <li key={id}>
@@ -421,7 +442,7 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
                   }}
                   covered={layout === 'desktop' && here.some((w) => !w.minimised && (tiled || w.snap !== null))}
                   onPick={(id) => (id === front?.id ? minimise(id) : open(id))}
-                  onAll={shell ? () => shell.setOpen(true) : undefined}
+                  onAll={sited ? () => menu.setOpen(true) : undefined}
                   {...items}
                 />
               )}
@@ -430,30 +451,25 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
                   <span className="border-2 border-edge-strong bg-surface-raised px-4 py-2 font-display font-bold">Drop to keep on the clipboard</span>
                 </div>
               )}
-              {spread && <Overview spread={spread} frontId={front?.id} onPick={open} onClose={phone ? closeSmall : undefined} onLeave={leaveOverview} />}
+              {spread && <Overview spread={spread} frontId={front?.id} onPick={open} onLeave={leaveOverview} />}
             </div>
           )}
         >
           <MenuItem onClick={() => setClipboard('copied')}>Clipboard</MenuItem>
           <MenuItem onClick={() => setClipboard('files')}>Add files</MenuItem>
           <MenuSeparator />
-          {!phone && <MenuItem disabled={!front} onClick={tile}>{tiled ? 'Let the windows float' : 'Tile all windows'}</MenuItem>}
-          <MenuItem disabled={shown.length === 0} onClick={toggleOverview}>Show all windows</MenuItem>
+          {!phone && (
+            <>
+              <MenuItem disabled={!front} onClick={tile}>{tiled ? 'Let the windows float' : 'Tile all windows'}</MenuItem>
+              <MenuItem disabled={here.length === 0} onClick={toggleOverview}>Show all windows</MenuItem>
+            </>
+          )}
           <MenuItem disabled={!front} onClick={() => arrange({ type: 'show-desktop' })}>Show the desktop</MenuItem>
           <MenuSeparator />
           <MenuRadioGroup label="Wallpaper" value={wallpaper} onValueChange={(next) => hang(next as WallpaperName)}>
             {WALLPAPERS.map(({ value, label }) => <MenuRadioItem key={value} value={value}>{label}</MenuRadioItem>)}
           </MenuRadioGroup>
         </ContextMenu>
-        {phone && (
-          <PhoneBar>
-            <PhoneBarButton id={HOME} label="Home" Icon={DesktopIcon} current={!front && !spread} onClick={() => arrange({ type: 'show-desktop' })} />
-            <PhoneBarButton id={SHOW_ALL} label="Open" Icon={LayersIcon} current={spread !== null} count={shown.length} counted={`${shown.length} ${shown.length === 1 ? 'app' : 'apps'}`} disabled={shown.length === 0} onClick={toggleOverview} />
-            <PhoneBarButton label="Clipboard" Icon={ClipboardIcon} count={left} counted={filesLeft} onClick={openClipboard} />
-            <PhoneBarButton label="Notifications" Icon={BellIcon} count={unread} counted={`${unread} unread`} onClick={() => setCentre(true)} />
-            {shell && <PhoneBarButton label="All" Icon={AppsIcon} onClick={() => shell.setOpen(true)} />}
-          </PhoneBar>
-        )}
         <ActionCentre open={centre} onOpenChange={setCentre} wallpaper={wallpaper} onWallpaper={hang} notifications={notifications} onAction={notify} onOpenApp={open} />
         <CommandPalette open={palette} onOpenChange={setPalette} commands={commands} title="Commands and keys" placeholder="Find a command, an app or a key" />
         <Clipboard
@@ -517,7 +533,7 @@ function useEverything(hydrated: boolean) {
 function fromAddress(): Everything {
   const address = new URLSearchParams(location.search);
   // An upright tablet has not the width for windows over each other, so it starts with one above another.
-  if (!address.has('open') && layoutNow() === 'tablet' && innerHeight > innerWidth) {
+  if (!address.has('open') && layoutNow() === 'tablet' && isUpright(screenOf('tablet', { width: innerWidth, height: innerHeight - BAR }))) {
     return reduceDesktop(startWith(openAll(FIRST_OPEN.slice(-2))), { type: 'tile' });
   }
   return readWorkspaces(address.get('workspaces'), readOpen(address.get('open'), APP_IDS) ?? openAll(FIRST_OPEN));

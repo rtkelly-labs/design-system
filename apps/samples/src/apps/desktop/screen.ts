@@ -5,7 +5,8 @@ import type { Area } from './windows.ts';
  *
  * `desktop` has windows, and a dock that makes way for them. `tablet` has them
  * too, but wholly on the screen and above the dock, because a finger cannot
- * point at an edge to bring it back. `phone` has one app at a time and a bar.
+ * point at an edge to bring it back. `phone` is a page of an
+ * app shell: one app, and a menu with the others in it.
  *
  * The windows themselves do not know: nothing is lost when a screen is turned.
  */
@@ -25,9 +26,13 @@ export function layoutOf({ width, height, touch }: Area & { touch: boolean }): L
 
 /** The height of the dock with the room under it. */
 const DOCK = 80;
-const LOWEST = 240;
+/** The height of the bar over the windows. */
+export const BAR = 56;
 
 /** Where the dock stays, windows have what is above it. */
 export const screenOf = (layout: Layout, { width, height }: Area): Screen => (
-  { layout, width, height: layout === 'tablet' ? Math.max(LOWEST, height - DOCK) : height }
+  { layout, width, height: layout === 'tablet' ? Math.max(1, height - DOCK) : height }
 );
+
+/** Whether what is side by side on a wide screen is one above another. */
+export const isUpright = ({ width, height }: Area) => height > width;
