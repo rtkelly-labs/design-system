@@ -8,7 +8,7 @@ import { composition } from '../scripts/eslint-composition-rule.mjs';
 import known from '../tests/composition/known.json';
 import verdicts from '../tests/composition/verdicts.json';
 import { DRAWN, LEFT_OUT, NOT_YET } from '../tests/composition/enrolment';
-import { KEPT, RULES, RULE_IDS, TOLD_THEIR_WIDTH, settle } from '../tests/composition/rules';
+import { KEPT, RULES, RULE_IDS, settle } from '../tests/composition/rules';
 import { PARTS, PART_NAMES, type Scene } from '../tests/composition/vocabulary';
 import { describe as line, placed, shrink, walk } from '../tests/composition/walk';
 import { analyse } from './slots/exports';
@@ -71,16 +71,21 @@ describe('the rules', () => {
     expect(enforced.filter((id) => !['holds', 'default'].includes(verdicts[id].verdict)), 'a trial no longer supports it: change its guard').toEqual([]);
     expect(RULE_IDS.filter((id) => verdicts[id].verdict === 'idle'), 'nothing it forbids is a defect any more: retire it').toEqual([]);
   });
+});
 
-  it('name every size container there is', () => {
+describe('a size container', () => {
+  // It never takes its width from its words, so where nothing gives it one it collapses to its padding.
+  // The three here did, and a rule kept them off a line of controls until they were given this.
+  it('has a width to fall back on', () => {
     const source = (component: string) => {
       for (const dir of ['', 'review/', 'docs/']) {
         try { return readFileSync(path.join(import.meta.dirname, 'components', `${dir}${component}.tsx`), 'utf8'); } catch { /* the next one */ }
       }
       return '';
     };
-    const containers = Object.entries(DRAWN).filter(([component]) => /['" ]@container['" ]/.test(source(component))).map(([, part]) => part);
-    expect(containers.sort()).toEqual([...TOLD_THEIR_WIDTH].sort());
+    const containers = Object.keys(DRAWN).filter((component) => /['" ]@container['" ]/.test(source(component)));
+    expect(containers).toEqual(expect.arrayContaining(['StatCard', 'MetadataGrid', 'Pagination']));
+    expect(containers.filter((component) => !/@container [^'"]*\[contain-intrinsic-inline-size:/.test(source(component)))).toEqual([]);
   });
 });
 
@@ -112,22 +117,19 @@ describe('the lint rule', () => {
   }], 'a.tsx').map(({ message }) => /\(([a-z-]+)\)$/.exec(message)?.[1] ?? message);
 
   it.each([
-    ['<Inline><StatCard title="Sent" value={1} /></Inline>', 'width-is-given'],
-    ['<Panel><Stack align="start">{runs.map((run) => <MetadataGrid key={run} />)}</Stack></Panel>', 'width-is-given'],
+    ['<Panel><Card>{runs.map((run) => <EmptyState key={run} title={run} />)}</Card></Panel>', 'one-frame'],
     ['<Inline><Button size="lg">Add</Button><Button>Go</Button></Inline>', 'one-step-a-line'],
     ['<Inline><Input aria-label="Filter" /><Button>Go</Button></Inline>', 'a-field-on-a-line-has-a-width'],
     ['<Inline><div className="w-56"><Input label="Title" /></div><Button>Go</Button></Inline>', 'no-label-above-on-a-line'],
     ['<Card><EmptyState title="No runs" /></Card>', 'one-frame'],
     // In either branch, and once when it is in both.
-    ['<Inline>{busy ? <Button>Stop</Button> : <StatCard title="Sent" value={1} />}<Tag>on</Tag></Inline>', 'width-is-given'],
-    ['<Inline>{busy ? <StatCard title="Sent" value={1} /> : late ? <StatCard title="Late" value={1} /> : null}</Inline>', 'width-is-given'],
+    ['<Inline>{busy ? <Button>Stop</Button> : <Input aria-label="Filter" />}<Tag>on</Tag></Inline>', 'a-field-on-a-line-has-a-width'],
+    ['<Inline><Button size="lg">Add</Button>{busy ? <Button>Stop</Button> : late ? <Button size="sm">Skip</Button> : null}</Inline>', 'one-step-a-line'],
     ['<Inline><Button size="icon-lg" aria-label="Settings" /><Button size="sm">Add</Button></Inline>', 'one-step-a-line'],
   ])('reports %s', (jsx, id) => { expect(lint(jsx)).toEqual([id]); });
 
   it.each([
-    '<Stack><StatCard title="Sent" value={1} /></Stack>',
-    '<Inline><StatCard className="w-64" title="Sent" value={1} /><Button>Go</Button></Inline>',
-    '<Inline><div className="w-56"><StatCard title="Sent" value={1} /></div><Button>Go</Button></Inline>',
+    '<Inline><StatCard title="Sent" value={1} /><Button>Go</Button></Inline>',
     '<Inline controlSize="sm"><div className="w-56"><Input aria-label="Filter" /></div><Button>Go</Button></Inline>',
     '<Card><EmptyState className="border-0" title="No runs" /></Card>',
     // Never on screen together.
@@ -140,8 +142,8 @@ describe('the lint rule', () => {
   ])('leaves %s', (jsx) => { expect(lint(jsx)).toEqual([]); });
 
   it('knows a component of the same name from somewhere else', () => {
-    const jsx = '<Toolbar><StatCard title="Sent" value={1} /></Toolbar>';
-    expect(lint(jsx, "import { StatCard, Toolbar } from '@rtkelly-labs/design-system';")).toEqual(['width-is-given']);
-    expect(lint(jsx, "import { StatCard } from '@rtkelly-labs/design-system'; import { Toolbar } from './OpsCommon';")).toEqual([]);
+    const jsx = '<Toolbar><Input aria-label="Filter" /><Button>Go</Button></Toolbar>';
+    expect(lint(jsx, "import { Button, Input, Toolbar } from '@rtkelly-labs/design-system';")).toEqual(['a-field-on-a-line-has-a-width']);
+    expect(lint(jsx, "import { Button, Input } from '@rtkelly-labs/design-system'; import { Toolbar } from './OpsCommon';")).toEqual([]);
   });
 });

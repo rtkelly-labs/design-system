@@ -45,8 +45,6 @@ export interface Rule {
 const nodes = (scene: Scene, test: (node: SceneNode, parent: SceneNode | null) => boolean) => placed(scene.root).filter((at) => test(at.node, at.parent)).map((at) => at.node.id);
 const held = (node: SceneNode) => Object.values(node.slots).flat();
 const under = (node: SceneNode) => placed(node).slice(1).map((at) => at.node);
-/** What takes its width from this node, so not what is in something with a width of its own. */
-const sizedBy = (node: SceneNode): SceneNode[] => held(node).filter((one) => one.part !== 'cell').flatMap((one) => [one, ...sizedBy(one)]);
 const isLine = (node: SceneNode) => node.part === 'inline' || node.part === 'toolbar';
 /** A line of controls and marks and nothing else, which is what the row check can measure. */
 const isRow = (node: SceneNode) => isLine(node) && held(node).length > 1
@@ -62,9 +60,6 @@ const set = (node: SceneNode, prop: string, value: string) => {
   if (PARTS[node.part].props[prop]![0] === value) delete node.props[prop];
   else node.props[prop] = value;
 };
-
-/** The parts that are size containers (`@container`), so are as wide as they are told and never as wide as their words. */
-export const TOLD_THEIR_WIDTH: readonly PartName[] = ['stat-card', 'metadata'];
 
 /** What has no label line of its own, and is on the control scale. Marks were tried here and it did not help them. */
 const BARE: readonly PartName[] = ['button', 'icon-button'];
@@ -96,25 +91,11 @@ const CHANGES_WIDTH = { freshness: 'state', 'status-mark': 'state', 'delta-value
 const changesWidth = (node: SceneNode) => node.part in CHANGES_WIDTH;
 
 export const RULES = {
-  'width-is-given': {
-    guard: 'lint',
-    says: 'A StatCard or a MetadataGrid goes where its container gives it a width: a stretched Stack, a grid cell, a Card in one of those. Never on an Inline or a Toolbar, or in a start-aligned Stack, however deep.',
-    from: 'new',
-    prevents: /^collapse/,
-    overlaps: ['blocks-are-not-on-a-line'],
-    breaks: (scene) => nodes(scene, (node) => (isLine(node) || (node.part === 'stack' && valueOf(node, 'align') === 'start')) && sizedBy(node).some((one) => TOLD_THEIR_WIDTH.includes(one.part))),
-    repair: (scene, id) => {
-      const node = at(scene, id);
-      if (node.part === 'stack') set(node, 'align', 'stretch');
-      else Object.assign(node, { part: 'stack', props: { gap: 'sm' }, slots: { children: held(node) } });
-    },
-  },
   'blocks-are-not-on-a-line': {
     guard: 'judgement',
     says: 'A line holds controls and marks. Blocks and Cards side by side are a grid, whose cells give them a width.',
     from: 'new',
     prevents: /^(collapse|squeeze|overlap|shift-(beside|self) (resource|table|card|stat-card)\.)/,
-    overlaps: ['width-is-given'],
     watches: ['resource.state', 'table.rows', 'card.weight', 'stat-card.value'],
     breaks: (scene) => nodes(scene, (node) => isLine(node) && held(node).some((one) => PARTS[one.part].kind === 'block' || one.part === 'card')),
     repair: (scene, id) => {
