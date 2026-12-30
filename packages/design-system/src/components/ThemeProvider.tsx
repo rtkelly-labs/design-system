@@ -35,9 +35,10 @@ export interface ThemeProviderProps {
    */
   defaultLevel?: ThemeLevel;
   /**
-   * Persist the choice to `localStorage`. Turn off for a preview surface — a
-   * Storybook decorator, an embedded demo — that should not write to the host
-   * page's storage.
+   * Persist the choice to `localStorage`: a level set with `setLevel` or
+   * `cycleLevel`, never one that came from the OS or the page. Turn off for a
+   * preview surface — a Storybook decorator, an embedded demo — that should not
+   * write to the host page's storage.
    */
   persist?: boolean;
   /**
@@ -50,7 +51,7 @@ export interface ThemeProviderProps {
    * Theme a subtree instead of the document.
    *
    * The token layer resolves by ordinary CSS inheritance, so a `bright` panel
-   * inside a `midnight` page works at any depth — this is the React API for it.
+   * inside a `slate` page works at any depth — this is the React API for it.
    * A scoped provider never touches `documentElement` and never persists.
    */
   scoped?: boolean;
@@ -94,8 +95,10 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
 }) => {
   // Deliberately not seeded from storage. Server and first client render must
   // agree, so both start at `defaultLevel` and the effect below reconciles.
-  const [level, setLevelState] = useState<ThemeLevel>(defaultLevel);
-  // Nothing is written to the document or storage until the effect below has
+  // `chosen` is whether the reader picked this level, which is all that is stored:
+  // storing one that was only resolved would stop the page following the OS.
+  const [{ level, chosen }, setState] = useState({ level: defaultLevel, chosen: false });
+  // Nothing is written to the document until the effect below has
   // resolved the level. Otherwise the first pass writes `defaultLevel`, and
   // StrictMode's remount reads that back as if the init script had chosen it,
   // losing the stored level (#395).
@@ -107,13 +110,15 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     // The init script has usually already resolved this before paint; trust it
     // over re-deriving, so the two can never disagree.
     if (isThemeLevel(applied)) {
-      setLevelState(applied);
+      setState({ level: applied, chosen: false });
     } else {
-      setLevelState(
-        (persist ? readStoredLevel() : undefined) ??
+      setState({
+        level:
+          (persist ? readStoredLevel() : undefined) ??
           (followSystem ? readSystemLevel() : undefined) ??
           defaultLevel,
-      );
+        chosen: false,
+      });
     }
     setResolved(true);
   }, [scoped, persist, followSystem, defaultLevel]);
@@ -125,16 +130,16 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     // on it. Removing every level first keeps switching idempotent.
     document.documentElement.classList.remove(...THEME_LEVELS);
     document.documentElement.classList.add(level);
-    if (!persist) return;
+    if (!persist || !chosen) return;
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, level);
     } catch {
       // See readStoredLevel.
     }
-  }, [level, persist, scoped, resolved]);
+  }, [level, chosen, persist, scoped, resolved]);
 
-  const setLevel = useCallback((next: ThemeLevel) => setLevelState(next), []);
-  const cycleLevel = useCallback(() => setLevelState((current) => nextLevel(current)), []);
+  const setLevel = useCallback((next: ThemeLevel) => setState({ level: next, chosen: true }), []);
+  const cycleLevel = useCallback(() => setState((current) => ({ level: nextLevel(current.level), chosen: true })), []);
 
   const value = useMemo<ThemeContextValue>(
     () => ({

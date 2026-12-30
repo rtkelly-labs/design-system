@@ -62,12 +62,13 @@ export const dialogSurface = recipe({
       + 'font-sans shadow-hard-lg transition-opacity duration-quick ease-brutalist '
       + 'data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 motion-reduce:transition-none',
     header:
-      'flex items-center justify-between border-b-2 border-edge-strong bg-surface-base px-6 py-4',
+      'flex items-center justify-between border-b-2 border-edge-strong bg-surface-base',
+    // The title holds the header's padding, so the close button beside it meets the header's edges.
     title:
-      'font-display text-xl font-bold text-content-primary',
-    // The header's whole corner, as on `floatingSurface`. `AlertDialog` has none, so the header keeps its own padding.
+      'px-6 py-4 font-display text-xl font-bold text-content-primary',
+    // The header's whole corner, as on `floatingSurface`.
     close:
-      '-my-4 -mr-6 flex w-15 shrink-0 cursor-pointer items-center justify-center self-stretch border-0 border-l-2 border-edge-strong bg-transparent '
+      'flex w-15 shrink-0 cursor-pointer items-center justify-center self-stretch border-0 border-l-2 border-edge-strong bg-transparent '
       + 'p-0 text-content-primary [--ds-focus-offset:-2px] hover:bg-content-primary hover:text-surface-base hover:outline-current!',
     body: 'p-6 font-sans text-sm leading-relaxed text-content-primary',
     // The footer is a row of the composition layer (ADR 0012): its step is

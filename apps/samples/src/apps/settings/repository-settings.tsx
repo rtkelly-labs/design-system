@@ -167,22 +167,22 @@ export default function RepositorySettings() {
   const saveBar = dirty > 0 ? <SaveBar dirtyCount={dirty} onDiscard={discard} saving={saving} /> : null;
 
   return (
-    <main id="main-content" aria-label="Repository settings" className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6 lg:pt-12">
+    <main data-type-set="dense" id="main-content" aria-label="Repository settings" className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6 lg:pt-12">
       <header className="mb-6 flex flex-col gap-2 lg:mb-8">
         <p className="m-0 font-mono text-sm text-content-secondary">studio /</p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <h1 className="m-0 min-w-0 font-display text-4xl leading-none font-bold break-words text-content-primary sm:text-5xl lg:text-6xl">
             {saved.name}
           </h1>
-          <Badge accent="secondary">{saved.visibility.toUpperCase()}</Badge>
+          <Badge status accent="secondary">{saved.visibility}</Badge>
         </div>
       </header>
-      {/* The section's mark: lit on `midnight`, hatched in pen on `sketch`.
+      {/* The section's mark: lit on `slate`, hatched in pen on `sketch`.
           Once on a page, and on few pages: see the design-taste skill. */}
       <div
         aria-hidden="true"
         className={cn(
-          'h-4 border-2 border-b-0 midnight:bg-current sketch:bg-[repeating-linear-gradient(135deg,currentColor_0_2px,transparent_2px_8px)]',
+          'h-4 border-2 border-b-0 slate:bg-current sketch:bg-[repeating-linear-gradient(135deg,currentColor_0_2px,transparent_2px_8px)]',
           section === 'danger' ? 'border-intent-danger text-intent-danger' : 'border-accent-primary text-accent-primary',
         )}
       />
@@ -230,7 +230,7 @@ export default function RepositorySettings() {
             <SettingGroup title="Features" lede="Switch off what the team does not use.">
               {(titleId) => (
                 <Fieldset aria-labelledby={titleId}>
-                  <div className="-mt-3 flex flex-col">
+                  <div className="flex flex-col">
                     {FEATURES.map((f) => (
                       <SettingRow key={f.key} id={id(f.key)} label={f.label} helperText={f.help} checked={values[f.key]} onCheckedChange={(v) => set(f.key, v)} />
                     ))}

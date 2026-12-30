@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useRef } from 'react';
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { CheckIcon, CopyIcon } from '../../icons';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
 import { cn } from '../../lib/recipe';
 
@@ -61,7 +61,7 @@ export function CodeBlock({
   const attachedByContext = useContext(CodeBlockAttachment);
   const isAttached = attached ?? attachedByContext;
   const preRef = useRef<HTMLPreElement>(null);
-  const { copied, copy } = useCopyToClipboard();
+  const { copied, failed, copy } = useCopyToClipboard();
 
   const onCopy = useCallback(() => {
     const text = preRef.current?.innerText ?? '';
@@ -82,18 +82,28 @@ export function CodeBlock({
         </div>
       )}
 
-      <div className="docs-codeblock-body">
+      <div className="docs-codeblock-body bg-code-ground">
         {copyable && (
           <button
             type="button"
             onClick={onCopy}
-            className="docs-codeblock-copy"
+            className={cn(
+              'docs-codeblock-copy',
+              // The mark takes the icon's place, and stays when the pointer leaves the block.
+              failed && "opacity-100! *:hidden after:content-['✕']",
+            )}
             data-copied={copied ? 'true' : undefined}
-            aria-label={copied ? 'Copied' : 'Copy code'}
-            title={copied ? 'Copied!' : 'Copy code'}
+            // Constant: the status below is the one place that says how the copy went.
+            aria-label="Copy code"
+            title="Copy code"
           >
-            {copied ? <Check size={14} /> : <Copy size={14} />}
+            {copied ? <CheckIcon size="sm" /> : <CopyIcon size="sm" />}
           </button>
+        )}
+        {copyable && (
+          <span role="status" className="sr-only">
+            {copied ? 'Code copied' : failed ? 'Copy failed' : ''}
+          </span>
         )}
         {/*
           `tabIndex={0}` because the block scrolls horizontally at narrow widths

@@ -1,11 +1,9 @@
 import { render } from '@testing-library/react';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { Inline } from './Inline';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { ReactElement } from 'react';
 import { Button } from './Button';
-import { Input } from './Input';
-import { FIELD_LABEL_OFFSET } from '../lib/composition';
+import type { FieldAction } from './FieldAction';
+import { Inline } from './Inline';
 import { CONTROL_SIZE_ATTRIBUTE } from '../theme/media';
 
 const classes = (el: Element | null) => (el?.getAttribute('class') ?? '').split(/\s+/);
@@ -54,25 +52,14 @@ describe('Inline', () => {
     const { container } = render(
       <>
         <Inline align="baseline">a</Inline>
-        <Inline align="field">
-          <Input label="Title" />
-          <Button>Add</Button>
-        </Inline>
+        <Inline align="field">b</Inline>
       </>,
     );
     const [baseline, field] = container.querySelectorAll('[data-slot="inline"]');
     expect(classes(baseline)).toContain('items-baseline');
     expect(classes(field)).toContain('items-start');
-    expect(classes(field).some((c) => c.includes('field-label') && c.endsWith(`mt-[${FIELD_LABEL_OFFSET}]`))).toBe(true);
-  });
-
-  it("keeps the field offset in step with the field's label line", () => {
-    // The offset is the label's line (`text-xs`, 4/3 of the caption size) and the frame's gap
-    // (`gap-1.5`, 0.375rem). If either changes, the offset must.
-    const frame = readFileSync(resolve(process.cwd(), 'src/components/fieldFrame.tsx'), 'utf8');
-    expect(frame).toContain("root: 'flex w-full flex-col gap-1.5 font-sans'");
-    expect(frame).toMatch(/label: 'text-xs /);
-    expect(FIELD_LABEL_OFFSET).toBe('calc(var(--ds-type-caption)*4/3+0.375rem)');
+    // Nothing about its items: a label's height is the field's business.
+    expect(field.getAttribute('class')).not.toContain('[');
   });
 
   it('renders the element asked for, passes props through, and writes no weight', () => {
@@ -86,5 +73,54 @@ describe('Inline', () => {
     expect(row?.getAttribute('aria-label')).toBe('Tags');
     expect(classes(row)).toContain('mt-2');
     expect(row?.hasAttribute('data-weight')).toBe(false);
+  });
+});
+
+describe('a button in a field row', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
+
+  /** The warning is given once, so each case takes the modules afresh. */
+  async function warnings(row: (parts: { Row: typeof Inline; Go: typeof Button; Action: typeof FieldAction }) => ReactElement) {
+    vi.resetModules();
+    const parts = {
+      Row: (await import('./Inline')).Inline,
+      Go: (await import('./Button')).Button,
+      Action: (await import('./FieldAction')).FieldAction,
+    };
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    render(row(parts));
+    return warn.mock.calls.map(([message]) => String(message));
+  }
+
+  it('is warned about once when it has no FieldAction, inside another component too', async () => {
+    const said = await warnings(({ Row, Go }) => {
+      const Wrapped = () => <Go>Add</Go>;
+      return (
+        <>
+          <Row align="field"><Wrapped /></Row>
+          <Row align="field"><Go>Add</Go></Row>
+        </>
+      );
+    });
+    expect(said).toHaveLength(1);
+    expect(said[0]).toContain('FieldAction');
+  });
+
+  it('is silent in a FieldAction, and in any other row', async () => {
+    const said = await warnings(({ Row, Go, Action }) => (
+      <>
+        <Row align="field"><Action><Go>Add</Go></Action></Row>
+        <Row><Go>Add</Go></Row>
+      </>
+    ));
+    expect(said).toEqual([]);
+  });
+
+  it('is silent in production', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    expect(await warnings(({ Row, Go }) => <Row align="field"><Go>Add</Go></Row>)).toEqual([]);
   });
 });

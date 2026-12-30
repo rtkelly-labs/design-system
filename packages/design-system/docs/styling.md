@@ -68,6 +68,15 @@ The attribute is shipped, not compiled away: it costs a few bytes and its remova
 and the compendium. A consumer who wants it stripped from production markup does that on their side.
 
 
+## A class name holds no arithmetic and reaches into no other component
+
+`mt-[calc(…)]` works out a length in a class name, and `[&_[data-slot=x]]:` styles a part that
+belongs to another component. Both copy a rule that lives somewhere else, and nothing says so when
+that rule changes. Where two things must line up, give them the same structure, as `FieldAction`
+draws a field's own frame ([ADR 0012](./adr/0012-the-container-owns-composition.md)).
+`check:component-contract` counts both (`classCalc`, `slotReach`) and fails if either rises. A
+selector on a caller's own content, such as `[&_p]:`, is not counted.
+
 ## Inline styles, and the one case that is legitimate
 
 `style={{ … }}` is unreachable by a consumer's `className`. That is #47's third idiom and the

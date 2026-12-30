@@ -60,13 +60,16 @@ const tabs_ = recipe({
     caption: 'truncate text-xs text-content-secondary',
     actions: 'ml-auto flex shrink-0 items-center gap-1 self-center pl-2',
     list: 'flex items-end',
-    tab: 'inline-flex shrink-0 items-center whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-[var(--tabs-accent)] focus-visible:ring-inset',
+    // Focus is the global outline, pulled inside: the strip scrolls, so it clips anything drawn
+    // outside a tab. `!` because the global rule is unlayered and beats a plain utility.
+    tab: 'inline-flex shrink-0 items-center whitespace-nowrap transition-colors focus-visible:-outline-offset-4!',
     // A closable tab: the tab and its close button side by side in one box, the
-    // close drawn over the tab's trailing inset so the tab's fill runs under it.
+    // close drawn over the tab's trailing inset so the tab's fill runs under it. Drawn at
+    // 20px, with a 24px hit area around it (`after`), the smallest target WCAG 2.5.8 allows.
     // Siblings, not nested: a button inside `role="tab"` is invalid HTML.
     frame: 'group/tab relative inline-flex shrink-0 items-stretch',
     // Above the tab it overlays: a selected `merged` tab is `relative z-10` on an opaque fill.
-    close: 'absolute right-1 top-1/2 z-20 flex size-5 -translate-y-1/2 items-center justify-center text-content-muted hover:bg-surface-sunken hover:text-content-primary',
+    close: 'absolute right-1 top-1/2 z-20 flex size-5 -translate-y-1/2 items-center justify-center text-content-muted after:absolute after:-inset-0.5 hover:bg-surface-sunken hover:text-content-primary',
     // Square, as every mark here is: the radius is zero everywhere (DESIGN.md).
     dirty: 'size-2 bg-content-primary',
   },
@@ -74,11 +77,11 @@ const tabs_ = recipe({
     font: {
       sans: {
         tab: 'font-sans text-sm font-semibold tracking-normal normal-case',
-        caption: 'font-sans text-xs font-semibold uppercase tracking-wider',
+        caption: 'font-sans text-xs font-semibold',
       },
       mono: {
         tab: 'font-mono text-xs font-bold',
-        caption: 'font-mono text-xs font-bold uppercase tracking-widest',
+        caption: 'font-mono text-xs font-bold',
       },
     },
     variant: {
@@ -147,7 +150,8 @@ const tabs_ = recipe({
       variant: 'merged',
       selected: true,
       class: {
-        tab: 'relative z-10 border-edge-strong border-b-0 bg-[var(--tabs-accent)] text-content-inverse',
+        // On the accent fill, the outline takes the label's ink.
+        tab: 'relative z-10 border-edge-strong border-b-0 bg-[var(--tabs-accent)] text-content-inverse focus-visible:outline-content-inverse!',
       },
     },
     {
@@ -185,7 +189,7 @@ const tabs_ = recipe({
     {
       variant: 'segmented',
       selected: true,
-      class: { tab: 'bg-[var(--tabs-accent)] text-content-inverse' },
+      class: { tab: 'bg-[var(--tabs-accent)] text-content-inverse focus-visible:outline-content-inverse!' },
     },
     {
       variant: 'segmented',
@@ -685,6 +689,12 @@ export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function Tabs
   const showClose = selected && !dirty
     ? 'opacity-100'
     : 'opacity-0 group-hover/tab:opacity-100 group-focus-within/tab:opacity-100';
+  // Out of sight it lets a tap through to the tab, which a touch screen could not tell it from.
+  // A selected tab's is always live, unsaved changes or not: touch has no hover, and iOS Safari
+  // does not focus a tapped button, so nothing else would bring it back.
+  const closeTarget = selected
+    ? undefined
+    : 'pointer-events-none group-hover/tab:pointer-events-auto group-focus-within/tab:pointer-events-auto';
   return (
     <span data-slot="tabs-tab-frame" className={styles.frame()}>
       {tab}
@@ -698,7 +708,7 @@ export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function Tabs
           event.stopPropagation();
           onClose();
         }}
-        className={styles.close()}
+        className={cn(styles.close(), closeTarget)}
       >
         {dirty ? (
           <span

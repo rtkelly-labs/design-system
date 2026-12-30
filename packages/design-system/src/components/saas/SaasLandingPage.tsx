@@ -1,5 +1,5 @@
 import type React from 'react';
-import { ArrowRight, Zap, Shield, Cpu } from 'lucide-react';
+import { ArrowRightIcon, BoltIcon, CpuIcon, ShieldIcon } from '../../icons';
 import { Button } from '../Button';
 import { Badge } from '../Badge';
 import { Divider } from '../Divider';
@@ -25,7 +25,7 @@ export const DEFAULT_PRICING_TIERS: PricingTierData[] = [
     description: 'Local-first storage and the core workflow, for a single user',
     features: ['Single Workspace', 'Local-First Storage', 'Core Workflow', 'Community Support'],
     accent: 'primary',
-    ctaText: 'START FREE'
+    ctaText: 'Start free'
   },
   {
     name: 'Pro engine',
@@ -35,7 +35,7 @@ export const DEFAULT_PRICING_TIERS: PricingTierData[] = [
     features: ['Everything in Starter', 'Automation Rules', 'Scheduled Jobs', 'Versioned Backups', 'Usage Analytics'],
     accent: 'tertiary',
     highlighted: true,
-    ctaText: 'DEPLOY PRO ENGINE'
+    ctaText: 'Deploy Pro engine'
   },
   {
     name: 'Enterprise deck',
@@ -44,7 +44,7 @@ export const DEFAULT_PRICING_TIERS: PricingTierData[] = [
     description: 'Multi-workspace deployment, SSO, and a custom SLA',
     features: ['Unlimited Workspaces', 'SSO & Audit Log', 'Custom Design System Themes', 'Dedicated Support & SLAs', 'Self-Hosted Options'],
     accent: 'secondary',
-    ctaText: 'CONTACT SALES'
+    ctaText: 'Contact sales'
   }
 ];
 
@@ -87,19 +87,19 @@ const FEATURES = [
   {
     title: 'Real-time sync',
     accent: 'primary',
-    icon: <Cpu size={28} />,
+    icon: <CpuIcon size="xl" />,
     desc: 'Automatic delta reconciliation between live banking APIs and local single-player SQLite databases.',
   },
   {
     title: 'Rule engine',
     accent: 'tertiary',
-    icon: <Zap size={28} />,
+    icon: <BoltIcon size="xl" />,
     desc: 'Custom automated regex & payee matching rules to categorize statement imports effortlessly.',
   },
   {
     title: 'Drive backups',
     accent: 'secondary',
-    icon: <Shield size={28} />,
+    icon: <ShieldIcon size="xl" />,
     desc: 'Periodic, atomic SQLite file backups synced directly to Google Drive without external vendor lock-in.',
   },
 ] as const;
@@ -115,11 +115,11 @@ function DeployPreview({ log }: { log: string }) {
         maxWidth: '800px',
         margin: '0 auto',
         border: '3px solid var(--ds-border-strong)',
-        backgroundColor: 'var(--ds-surface-base)',
+        backgroundColor: 'var(--ds-code-ground)',
         overflow: 'hidden',
       }}
       // The page spends its strong drawing on the launch action and the recommended tier
-      // (ADR 0010), so the terminal is framed but does not lift unless a strong region holds it.
+      // (DESIGN.md §6), so the terminal is framed but does not lift unless a strong region holds it.
       className="strong:shadow-[8px_8px_0_0_var(--ds-accent-primary)]"
     >
       <div
@@ -142,7 +142,7 @@ function DeployPreview({ log }: { log: string }) {
           whiteSpace: 'nowrap',
         }}
       >
-        <span>// TERMINAL_ENGINE_DEMO.sh</span>
+        <span>terminal_engine_demo.sh</span>
         <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <span style={{ width: '8px', height: '8px', backgroundColor: 'var(--ds-intent-success)', display: 'inline-block' }} />
           Status: active
@@ -197,16 +197,15 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
       }}
     >
       <Hero
-        eyebrow={<Badge accent="primary">⚡ NEXT-GEN SAAS INFRASTRUCTURE</Badge>}
+        eyebrow={<Badge accent="primary">SaaS infrastructure</Badge>}
         title={title}
         subtitle={subtitle}
         // A marketing page is bold by design: the root declares strong, so both actions keep the
         // press shadow and the terminal lifts.
-        framed={false}
         actions={
           <>
             <Button variant="tertiary" weight="strong" size="lg">
-              Launch application <ArrowRight size={18} />
+              Launch application <ArrowRightIcon size="md" />
             </Button>
             <Button variant="primary" size="lg">
               Explore architecture
@@ -240,13 +239,13 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
             features={tier.features}
             accent={tier.accent}
             weight={tier.highlighted ? 'strong' : 'quiet'}
-            badge={tier.highlighted ? 'POPULAR' : undefined}
+            badge={tier.highlighted ? 'Popular' : undefined}
             action={
               <Button
                 variant={tier.accent}
                 style={{ width: '100%', justifyContent: 'center', display: 'flex' }}
               >
-                {tier.ctaText || 'SELECT PLAN'}
+                {tier.ctaText || 'Select plan'}
               </Button>
             }
           />

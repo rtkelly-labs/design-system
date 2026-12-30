@@ -313,10 +313,11 @@ export function inspectLayout(opts: InspectOptions = {}): RawViolation[] {
 // ---------------------------------------------------------------------------------------------
 // Fonts, from the PDF.
 
-export const ALLOWED_FONTS = ['IBM Plex Mono', 'Barlow', 'VT323', 'DS Symbols', 'Symbols Nerd Font Mono'] as const;
+export const ALLOWED_FONTS = ['JetBrains Mono', 'Barlow', 'DS Symbols', 'Symbols Nerd Font Mono'] as const;
 const squash = (s: string) => s.replace(/^[A-Z]{6}\+/, '').replace(/[^a-z0-9]/gi, '').toLowerCase();
-// pdf.js reports the Nerd Font under its PostScript name, not its family name.
-const allowedSquashed = [...ALLOWED_FONTS.map(squash), 'symbolsnfm', 'plexmono'];
+// pdf.js reports the Nerd Font under its PostScript name, not its family name. DS Symbols is cut from
+// JetBrains Mono and carries its PostScript name, so it reads as the mono face.
+const allowedSquashed = [...ALLOWED_FONTS.map(squash), 'symbolsnfm'];
 export const fontAllowed = (name: string) => allowedSquashed.some((a) => squash(name).includes(a));
 
 export interface FontFinding {
@@ -379,7 +380,6 @@ export async function inspectFonts(
 
 /** Filters, with reasons. Keep this list short and every entry explained; an entry is a decision. */
 export const ALLOWLIST: readonly Allow[] = [
-  { inv: 'escape', component: 'TickerTape', where: 'ticker-tape > div', reason: 'the marquee track is wider than its overflow:hidden window by design; it is what scrolls' },
   { inv: 'escape', component: 'ActivityGrid', where: 'activity-grid > span', reason: 'month labels hang over the next, empty, week column; no other text is there to collide with (overlap still checks)' },
   { inv: 'spill', component: 'ActivityGrid', where: 'activity-grid > span', reason: 'same month labels: spill into the empty neighbouring column is the layout' },
   { inv: 'font', component: 'ColophonCard', reason: 'the section-mark watermark is set in the system serif stack on purpose (font-serif); which serif a machine has differs, so the font name is not a stable key' },
@@ -568,7 +568,13 @@ export function mutateCell(arg: { kind: MutantKind; css: string; cell: string })
     return { target: name(t), effective: eff };
   }
   if (arg.kind === 'flex-min-width') {
-    const t = els.find((e) => e.parentElement && e !== body && /flex/.test(getComputedStyle(e.parentElement).display) && !/column/.test(getComputedStyle(e.parentElement).flexDirection) && ownText(e).length + (e.textContent ?? '').length > 3);
+    // Not inside a scroll container: an item wider than one is what it scrolls, so it is no defect,
+    // and the detector leaves it alone on purpose.
+    const scrolled = (e: HTMLElement) => {
+      for (let a = e.parentElement; a && a !== body.parentElement; a = a.parentElement) if (/auto|scroll/.test(getComputedStyle(a).overflowX)) return true;
+      return false;
+    };
+    const t = els.find((e) => e.parentElement && e !== body && !scrolled(e) && /flex/.test(getComputedStyle(e.parentElement).display) && !/column/.test(getComputedStyle(e.parentElement).flexDirection) && ownText(e).length + (e.textContent ?? '').length > 3);
     if (!t) return null;
     apply(t);
     const r = t.getBoundingClientRect();

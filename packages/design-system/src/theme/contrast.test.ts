@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   apcaContrast,
@@ -8,7 +10,7 @@ import {
   contrastRatio,
   MINIMUM_RATIO,
 } from './contrast';
-import { LEVELS, THEME_LEVELS } from './levels';
+import { LEVELS, THEME_LEVELS, type LevelDefinition } from './levels';
 
 /**
  * The state rule — selected state is an accent fill or edge, never a surface
@@ -102,17 +104,17 @@ describe('restraint', () => {
   });
 
   it('catches the Level this was written for', () => {
-    // midnight as it shipped in 0.20: white text, white frame and shadow,
+    // slate as it shipped (as `midnight`) in 0.20: white text, white frame and shadow,
     // dividers in the muted ink, neon accents with pink beside red.
     const loud = {
       ...LEVELS,
-      midnight: {
-        ...LEVELS.midnight,
-        surface: { ...LEVELS.midnight.surface, base: '#0a0a1a', raised: '#14142a' },
-        text: { ...LEVELS.midnight.text, primary: '#ffffff', muted: '#9d9db4' },
-        border: { ...LEVELS.midnight.border, default: '#9d9db4' },
-        accent: { ...LEVELS.midnight.accent, primary: '#22d3ee', secondary: '#facc15', tertiary: '#f955a4' },
-        intent: { ...LEVELS.midnight.intent, success: '#39ff14', warning: '#ff8c00', danger: '#ff586e' },
+      slate: {
+        ...LEVELS.slate,
+        surface: { ...LEVELS.slate.surface, base: '#0a0a1a', raised: '#14142a' },
+        text: { ...LEVELS.slate.text, primary: '#ffffff', muted: '#9d9db4' },
+        border: { ...LEVELS.slate.border, default: '#9d9db4' },
+        accent: { ...LEVELS.slate.accent, primary: '#22d3ee', secondary: '#facc15', tertiary: '#f955a4' },
+        intent: { ...LEVELS.slate.intent, success: '#39ff14', warning: '#ff8c00', danger: '#ff586e' },
         shadow: '#ffffff',
       },
     };
@@ -128,5 +130,97 @@ describe('restraint', () => {
       'shadow direction',
       'text ceiling',
     ]);
+  });
+
+  it('catches a name that is nearly the colour of a keyword', () => {
+    const { slate } = LEVELS;
+    const close = { ...LEVELS, slate: { ...slate, syntax: { ...slate.syntax, type: slate.accent.secondary } } };
+    const failed = auditRestraint(close).filter((r) => !r.passes);
+    expect(failed.map((r) => `${r.level} ${r.rule}`)).toEqual(['slate syntax distance']);
+    expect(failed[0]!.detail).toContain('syntax.keyword and syntax.type');
+  });
+});
+
+/**
+ * Resolve a `--ds-*` colour token used by `.docs-codeblock-copy` against a Level.
+ * Keeping the map explicit ensures an unrecognised token fails the test loudly.
+ */
+function resolveCopyToken(def: LevelDefinition, value: string): string {
+  const token = value.match(/^var\((--ds-[a-z-]+)\)$/)?.[1];
+  const map: Record<string, string> = {
+    '--ds-surface-base': def.surface.base,
+    '--ds-surface-raised': def.surface.raised,
+    '--ds-surface-sunken': def.surface.sunken,
+    '--ds-text-primary': def.text.primary,
+    '--ds-text-secondary': def.text.secondary,
+    '--ds-text-muted': def.text.muted,
+    '--ds-text-inverse': def.text.inverse,
+    '--ds-intent-success': def.intent.success,
+    '--ds-accent-primary': def.accent.primary,
+  };
+  if (!token || !(token in map)) throw new Error(`Unexpected token in .docs-codeblock-copy: ${value}`);
+  return map[token]!;
+}
+
+/**
+ * Evaluate the winning `color` and `background-color` for `.docs-codeblock-copy`
+ * from `src/prose.css` under a given `{ hovered, copied }` pointer state.
+ */
+function resolveCopyButtonPair(css: string, state: { hovered: boolean; copied: boolean }): { color: string; background: string } {
+  const stripped = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@media\s*\([^{]+\)\s*\{[\s\S]*?\}\s*\}/g, '');
+  const matched: Array<{ specificity: number; order: number; body: string }> = [];
+  let order = 0;
+
+  for (const match of stripped.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const selectors = (match[1] ?? '').split(',').map((s) => s.trim());
+    const body = match[2] ?? '';
+    for (const selector of selectors) {
+      if (!selector.startsWith('.docs-codeblock-copy')) continue;
+      const rest = selector.slice('.docs-codeblock-copy'.length);
+      if (rest.includes(' ')) continue;
+      if (rest.includes(':focus-visible')) continue;
+      if (rest.includes(':hover') && !state.hovered) continue;
+      if (rest.includes(":not([data-copied='true'])") && state.copied) continue;
+      if (rest.includes("[data-copied='true']") && !rest.includes(":not([data-copied='true'])") && !state.copied) continue;
+      const specificity = 1 + (rest.match(/(:hover|\[data-copied='true'\])/g)?.length ?? 0);
+      matched.push({ specificity, order: order++, body });
+    }
+  }
+
+  matched.sort((a, b) => a.specificity - b.specificity || a.order - b.order);
+  let color = '';
+  let background = '';
+  for (const rule of matched) {
+    for (const decl of rule.body.split(';')) {
+      const [prop, val] = decl.split(':').map((s) => s.trim());
+      if (prop === 'color' && val) color = val;
+      if (prop === 'background-color' && val) background = val;
+    }
+  }
+  return { color, background };
+}
+
+describe('codeblock copy button contrast', () => {
+  const proseCss = readFileSync(path.join(import.meta.dirname, '..', 'prose.css'), 'utf8');
+
+  it('keeps readable contrast on both levels when copied and still hovered', () => {
+    const pair = resolveCopyButtonPair(proseCss, { hovered: true, copied: true });
+    expect(pair.color).toBeTruthy();
+    expect(pair.background).toBeTruthy();
+
+    for (const level of THEME_LEVELS) {
+      const def = LEVELS[level];
+      const ratio = contrastRatio(resolveCopyToken(def, pair.color), resolveCopyToken(def, pair.background));
+      expect(ratio, `${level}: ${pair.color} on ${pair.background}`).toBeGreaterThanOrEqual(MINIMUM_RATIO.text);
+    }
+  });
+
+  it('keeps readable contrast on both levels when hovered before copying', () => {
+    const pair = resolveCopyButtonPair(proseCss, { hovered: true, copied: false });
+    for (const level of THEME_LEVELS) {
+      const def = LEVELS[level];
+      const ratio = contrastRatio(resolveCopyToken(def, pair.color), resolveCopyToken(def, pair.background));
+      expect(ratio, `${level}: ${pair.color} on ${pair.background}`).toBeGreaterThanOrEqual(MINIMUM_RATIO.text);
+    }
   });
 });

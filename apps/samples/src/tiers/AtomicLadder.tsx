@@ -44,7 +44,7 @@ function Tier({ id, children }: { id: TierId; children: ReactNode }) {
   return (
     <section aria-labelledby={`tier-${id}`} className="grid gap-4 border-t-2 border-edge-default strong:border-edge-strong pt-6 lg:grid-cols-[16rem_1fr] lg:gap-8">
       <div>
-        <p className="m-0 font-mono text-xs font-bold uppercase tracking-widest text-content-muted">Tier {index}</p>
+        <p className="m-0 font-mono text-xs font-bold text-content-muted">Tier {index}</p>
         <h2 id={`tier-${id}`} className="m-0 font-display text-2xl font-extrabold">
           {tier.title}
         </h2>
@@ -141,13 +141,13 @@ function SettingsTemplate() {
         <Skeleton shape="heading" />
         <Skeleton shape="text" />
         <div className="border-2 border-dashed border-edge-default p-4">
-          <span className="font-mono text-xs font-bold uppercase tracking-widest text-content-muted">Organism slot</span>
+          <span className="font-mono text-xs font-bold text-content-muted">Organism slot</span>
           <div className="mt-3">
             <Skeleton shape="block" />
           </div>
         </div>
         <div className="border-2 border-dashed border-edge-default p-4">
-          <span className="font-mono text-xs font-bold uppercase tracking-widest text-content-muted">Organism slot</span>
+          <span className="font-mono text-xs font-bold text-content-muted">Organism slot</span>
           <div className="mt-3">
             <Skeleton shape="block" />
           </div>
@@ -157,16 +157,15 @@ function SettingsTemplate() {
   );
 }
 
+const never = () => () => {};
+const isStrong = () => document.documentElement.getAttribute('data-weight') === 'strong';
+
 export default function AtomicLadder() {
   const { level } = useTheme();
   // The page weight, here to flip: it starts from `?weight=` (written on the document
   // element before paint) and is declared on <main>, so every tier follows the nearest
   // declaration — the package's atoms and this page's own frames alike.
-  const fromUrl = useSyncExternalStore(
-    () => () => {},
-    () => document.documentElement.getAttribute('data-weight') === 'strong',
-    () => false,
-  );
+  const fromUrl = useSyncExternalStore(never, isStrong, () => false);
   const [picked, setStrong] = useState<boolean | null>(null);
   const strong = picked ?? fromUrl;
   return (
@@ -238,7 +237,7 @@ export default function AtomicLadder() {
       </Tier>
 
       <Tier id="organisms">
-        <div className="grid gap-4 xl:grid-cols-[5fr_3fr]">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[5fr_3fr]">
           <KeyList keys={KEYS} />
           <KeyList keys={[]} />
         </div>
@@ -284,7 +283,7 @@ export default function AtomicLadder() {
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
           {(Object.keys(COMPONENT_TIERS) as (keyof typeof COMPONENT_TIERS)[]).map((tier) => (
             <div key={tier}>
-              <h3 className="m-0 mb-2 font-mono text-xs font-bold uppercase tracking-widest">
+              <h3 className="m-0 mb-2 font-mono text-xs font-bold">
                 {tier} · {COMPONENT_TIERS[tier].length}
               </h3>
               <ul className="m-0 list-none p-0 font-mono text-xs leading-relaxed text-content-secondary">

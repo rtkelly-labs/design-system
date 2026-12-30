@@ -184,7 +184,7 @@ describe('Menu', () => {
 
   describe('radio group', () => {
     function LevelPicker({ onChange }: { onChange?: (value: string) => void }) {
-      const [value, setValue] = useState('midnight');
+      const [value, setValue] = useState('slate');
       return (
         <Menu trigger={<Button>Level</Button>}>
           <MenuRadioGroup
@@ -195,8 +195,8 @@ describe('Menu', () => {
               onChange?.(next);
             }}
           >
-            <MenuRadioItem value="midnight" closeOnClick>
-              Midnight
+            <MenuRadioItem value="slate" closeOnClick>
+              Slate
             </MenuRadioItem>
             <MenuRadioItem value="sketch" closeOnClick>
               Sketch
@@ -213,9 +213,9 @@ describe('Menu', () => {
       const group = await screen.findByRole('group', { name: 'Level' });
       expect(group.getAttribute('data-slot')).toBe('menu-radio-group');
 
-      const midnight = screen.getByRole('menuitemradio', { name: 'Midnight' });
+      const slate = screen.getByRole('menuitemradio', { name: 'Slate' });
       const sketch = screen.getByRole('menuitemradio', { name: 'Sketch' });
-      expect(midnight.getAttribute('aria-checked')).toBe('true');
+      expect(slate.getAttribute('aria-checked')).toBe('true');
       expect(sketch.getAttribute('aria-checked')).toBe('false');
     });
 
@@ -226,7 +226,7 @@ describe('Menu', () => {
       act(() => trigger.focus());
       fireEvent.keyDown(trigger, { key: 'ArrowDown' });
       await screen.findByRole('menu');
-      await waitFor(() => expect(focused().textContent).toBe('Midnight'));
+      await waitFor(() => expect(focused().textContent).toBe('Slate'));
 
       fireEvent.keyDown(focused(), { key: 'ArrowDown' });
       await waitFor(() => expect(focused().textContent).toBe('Sketch'));
@@ -241,9 +241,9 @@ describe('Menu', () => {
 
   describe('inside a Modal', () => {
     it('closes only the menu on Escape, and leaves the modal standing', async () => {
-      const onModalClose = vi.fn();
+      const onModalOpenChange = vi.fn();
       render(
-        <Modal isOpen onClose={onModalClose} title="Settings">
+        <Modal open onOpenChange={onModalOpenChange} title="Settings">
           <Actions />
         </Modal>,
       );
@@ -261,7 +261,7 @@ describe('Menu', () => {
       fireEvent.keyDown(focused(), { key: 'Escape' });
 
       await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
-      expect(onModalClose).not.toHaveBeenCalled();
+      expect(onModalOpenChange).not.toHaveBeenCalled();
       expect(screen.getByRole('dialog', { name: 'Settings' })).toBeTruthy();
       await waitFor(() => expect(document.activeElement).toBe(trigger));
     });

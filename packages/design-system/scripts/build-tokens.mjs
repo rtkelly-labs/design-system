@@ -19,7 +19,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { LEVELS, THEME_LEVELS, FIXED_COLOURS, INK_WEIGHT } from '../src/theme/levels.ts';
+import { LEVELS, THEME_LEVELS, FIXED_COLOURS, INK_WEIGHT, READER_COLOR_SETS } from '../src/theme/levels.ts';
+import { applyHighContrast, applyReaderColors } from '../src/theme/preferences.ts';
 import { CONTROL_SIZE_ATTRIBUTE, CSS_MEDIUM, LOOPS, LOOP_KEYFRAMES, MEDIA_DEFINITIONS } from '../src/theme/media.ts';
 import { FACE_SETTING, STRENGTH_SETTING, TYPE_ROLES, TYPE_SETS, TYPE_SET_ATTRIBUTE, WORD_SPACE } from '../src/theme/type.ts';
 
@@ -71,6 +72,8 @@ function levelVariables(definition) {
   for (const [key, value] of Object.entries(definition.deltaGround)) push(`delta-ground-${key}`, value);
   for (const [key, value] of Object.entries(definition.statusGround)) push(`status-ground-${key}`, value);
   for (const [key, value] of Object.entries(definition.statusInk)) push(`status-ink-${key}`, value);
+  for (const [key, value] of Object.entries(definition.syntax)) push(`syntax-${key}`, value);
+  push('code-ground', definition.codeGround);
   // The Hue vocabulary, declared below the Roles above. A component may not
   // read these — see `docs/adr/0001-hues-declared-below-roles.md`. They exist
   // for Targets with no notion of jobs: ANSI's sixteen slots, a diagram
@@ -112,21 +115,6 @@ const ACCENT_ROLES = [
  * Deliberately 4px, matching `hard-md`: the palette-named three are 4px too, so
  * swapping one for the other cannot move a layout.
  */
-/**
- * A glow per accent/intent role, matching `ROLE_SHADOWS`.
- *
- * There used to be exactly one glow (`--shadow-glow-accent`, pinned to
- * `accent.primary`) plus three hue-named ones in the compat layer —
- * `glow-cyan`, `glow-pink`, `glow-orange`. Removing the compat layer left a
- * consumer with a pink glow and nowhere to put it, which is a gap rather than a
- * migration: the asymmetry between hard shadows (role-named, complete) and
- * glows (one role, three hues) was itself a symptom of the hue layer.
- */
-const ROLE_GLOWS = ACCENT_ROLES.map(
-  (role) =>
-    `  --shadow-glow-${role}: 0 0 10px color-mix(in oklab, var(--ds-${role}) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-${role}) 30%, transparent);`,
-).join('\n');
-
 const ROLE_SHADOWS = ACCENT_ROLES.map(
   (role) => `  --shadow-hard-${role}: 4px 4px 0px 0px var(--ds-${role});`,
 ).join('\n');
@@ -164,6 +152,14 @@ const TAILWIND_ALIASES = `  --color-surface-base: var(--ds-surface-base);
   --color-status-ground-danger: var(--ds-status-ground-danger);
   --color-status-ink-warning: var(--ds-status-ink-warning);
   --color-status-ink-danger: var(--ds-status-ink-danger);
+  --color-syntax-keyword: var(--ds-syntax-keyword);
+  --color-syntax-string: var(--ds-syntax-string);
+  --color-syntax-constant: var(--ds-syntax-constant);
+  --color-syntax-function: var(--ds-syntax-function);
+  --color-syntax-type: var(--ds-syntax-type);
+  --color-syntax-comment: var(--ds-syntax-comment);
+  --color-syntax-punctuation: var(--ds-syntax-punctuation);
+  --color-code-ground: var(--ds-code-ground);
   --color-palette-red: var(--ds-palette-red);
   --color-palette-orange: var(--ds-palette-orange);
   --color-palette-yellow: var(--ds-palette-yellow);
@@ -187,9 +183,7 @@ const TAILWIND_ALIASES = `  --color-surface-base: var(--ds-surface-base);
   --shadow-hard-sm: var(--ds-elev-sm) var(--ds-shadow-color);
   --shadow-hard-md: var(--ds-elev-md) var(--ds-shadow-color);
   --shadow-hard-lg: var(--ds-elev-lg) var(--ds-shadow-color);
-${ROLE_SHADOWS}
-${ROLE_GLOWS}
-  --shadow-glow-accent: 0 0 10px color-mix(in oklab, var(--ds-accent-primary) 50%, transparent), 0 0 20px color-mix(in oklab, var(--ds-accent-primary) 30%, transparent);`;
+${ROLE_SHADOWS}`;
 
 
 
@@ -199,13 +193,13 @@ ${ROLE_GLOWS}
  * Reads as: inside this level (or being it), and not inside (or being) a
  * differently-themed element that is itself inside this level. The exclusion is
  * anchored to the level on purpose. Unanchored — "not inside any other level"
- * — it also excluded a sketch panel scoped inside a midnight page, so inside
+ * — it also excluded a sketch panel scoped inside a slate page, so inside
  * every nested provider neither variant matched, and nothing noticed until a
  * component varied its drawing by Level (ADR 0007). `theme.css.test.ts` pins
  * the nested cases.
  *
  * Still not handled: re-entering a level after leaving it inside itself
- * (midnight > sketch > midnight), where the innermost subtree is excluded. The
+ * (slate > sketch > slate), where the innermost subtree is excluded. The
  * variables themselves resolve correctly there; only the variant is affected.
  */
 function levelVariant(level) {
@@ -222,7 +216,7 @@ function levelVariant(level) {
  * alternation of {@link nearestVariant}, not `levelVariant`'s single exclusion,
  * which left quiet > strong > quiet matching neither variant.
  *
- * DECISION (owner, 2026-12, ADR 0010): quiet is the default everywhere. So the
+ * DECISION (owner, 2026-12, DESIGN.md §6): quiet is the default everywhere. So the
  * two variants are not symmetrical: `strong:` matches only when the nearest
  * declaration is `strong`, and `quiet:` is its exact complement — the nearest
  * declaration is `quiet`, **or there is none**. Exactly one of them matches any
@@ -434,12 +428,18 @@ function mediumTheme(medium) {
   return lines.join('\n');
 }
 
-/** The sizes of each set (ADR 0017). `page` is also what a role falls back to with no set declared. */
+const roleCase = (role, set) => (role.capitals?.includes(set) ? 'uppercase' : 'none');
+const roleTracking = (role, set) => (role.tracking && (!role.capitals || role.capitals.includes(set)) ? `${role.tracking}em` : 'normal');
+
+/** The sizes of each set (ADR 0017), and the capitals of a role that has them in one set only. `page` is also what a role falls back to with no set declared. */
 function typeSets() {
   return TYPE_SETS.map((set) => {
     const body = Object.entries(TYPE_ROLES).flatMap(([name, role]) => {
       const [size, leading] = role.size[set];
-      return [`  --ds-role-${name}-size: ${size}rem;`, `  --ds-role-${name}-leading: ${leading};`];
+      const lines = [`  --ds-role-${name}-size: ${size}rem;`, `  --ds-role-${name}-leading: ${leading};`];
+      // A role whose capitals depend on the set says so in every set, so one inside another is right.
+      if (role.capitals && role.capitals.length < TYPE_SETS.length) lines.push(`  --ds-role-${name}-case: ${roleCase(role, set)};`, `  --ds-role-${name}-tracking: ${roleTracking(role, set)};`);
+      return lines;
     });
     return `[${TYPE_SET_ATTRIBUTE}="${set}"] {\n${body.join('\n')}\n}`;
   }).join('\n\n');
@@ -463,9 +463,9 @@ function typeUtilities() {
   font-size: ${own('size', `${size}rem`)};
   line-height: ${own('leading', leading)};
   font-weight: ${own('strength', `var(${STRENGTH_SETTING[role.strength]})`)};
-  letter-spacing: ${own('tracking', role.tracking ? `${role.tracking}em` : 'normal')};
+  letter-spacing: ${own('tracking', roleTracking(role, 'page'))};
   word-spacing: ${own('word', `var(--ds-word-${role.face === 'code' ? 'code' : 'text'})`)} !important;
-  text-transform: ${own('case', role.capitals ? 'uppercase' : 'none')};
+  text-transform: ${own('case', roleCase(role, 'page'))};
   font-variant-numeric: ${own('figures', role.figures ? 'tabular-nums' : 'normal')};
 }`;
   });
@@ -558,6 +558,73 @@ function loopTheme() {
   return lines.join('\n');
 }
 
+/** The variables `changed` sets differently from `definition`: a diff, so a field a setting starts to touch is emitted without a second list. */
+function changedVariables(definition, changed) {
+  const before = new Set(levelVariables(definition).split('\n'));
+  return levelVariables(changed).split('\n').filter((line) => line && !before.has(line)).join('\n');
+}
+
+/**
+ * The reader's settings (ADR 0018): overrides of whichever Level is active,
+ * selected by a `data-a11y-*` attribute that is on the document only while the
+ * setting is. By default none is, and nothing here matches.
+ */
+function readerSettings() {
+  const [firstLevel] = THEME_LEVELS;
+  // (0,2,0) beats a level block's (0,1,0). The first selector is a document with
+  // no Level set, which the first Level draws; the second is a document with
+  // both attributes, the third a themed panel inside it.
+  const blocks = (attribute, change) =>
+    THEME_LEVELS.map((level) => {
+      const selector = [
+        ...(level === firstLevel ? [`:root${attribute}:not([data-theme])`] : []),
+        `${attribute}[data-theme="${level}"]`,
+        `${attribute} [data-theme="${level}"]`,
+      ].join(',\n');
+      return `${selector} {\n${changedVariables(LEVELS[level], change(level, LEVELS[level]))}\n}`;
+    }).join('\n\n');
+
+  return `
+/* ==========================================================================
+   The reader's settings — an override of the active Level (ADR 0018)
+   ========================================================================== */
+
+/* Colours. READER_COLORS in src/theme/levels.ts. */
+${READER_COLOR_SETS.map((set) => blocks(`[data-a11y-colors="${set}"]`, (level, def) => applyReaderColors(level, def, set))).join('\n\n')}
+
+/* With no colour to tell code apart, weight and slant do it. */
+[data-a11y-colors="none"] :is(.text-syntax-keyword, [style*="--ds-syntax-keyword"]) {
+  font-weight: 700;
+}
+
+[data-a11y-colors="none"] :is(.text-syntax-type, [style*="--ds-syntax-type"]) {
+  font-style: italic;
+}
+
+/* Contrast. After the colours, so the two can be on together. */
+${blocks('[data-a11y-contrast="high"]', (_, def) => applyHighContrast(def))}
+
+/* In high contrast every surface is the same colour, so a state shown by a
+ * utility such as \`hover:bg-surface-raised\` is outlined instead. One that a
+ * component decides for itself uses the \`high-contrast:\` variant. */
+[data-a11y-contrast="high"] :is(
+  [class*="hover:bg-surface-"]:hover:not(:focus-visible, :disabled, [aria-disabled="true"]),
+  [class*="[highlighted]:bg-surface-"][data-highlighted],
+  [class*="aria-selected:bg-surface-"][aria-selected="true"]:not(:focus-visible),
+  [class*="aria-pressed:bg-surface-"][aria-pressed="true"]:not(:focus-visible),
+  [class*="[current=page]:bg-surface-"][aria-current="page"]:not(:focus-visible)
+) {
+  outline: 2px solid var(--ds-border-strong);
+  outline-offset: -2px;
+}
+
+/* Motion is \`motion-reduce:\`, above. This is the one movement no class asks for. */
+:root[data-a11y-motion="reduced"] {
+  scroll-behavior: auto;
+}
+`;
+}
+
 function render(strict = false) {
   const resets = strict
     ? '  /* Remove Tailwind defaults before restoring the system aliases. */\n' +
@@ -599,7 +666,7 @@ ${(['dark', 'light'])
     // and silently divergent the moment it has two, with the later definition
     // winning.
     //
-    // Inert as it stands: the levels are `midnight` and `sketch`, so neither
+    // Inert as it stands: the levels are `slate` and `sketch`, so neither
     // takes `dark` or `light`. Kept because it costs one array filter and the
     // alternative is a footgun armed by a rename.
     const clash = THEME_LEVELS.includes(polarity);
@@ -609,7 +676,7 @@ ${(['dark', 'light'])
   .join('\n')}
 
 /* Weight: how heavily a molecule is drawn. See \`Weight\` in lib/theme.ts and
- * ADR 0010. Quiet is the default: \`quiet:\` matches where no weight is declared.
+ * DESIGN.md §6. Quiet is the default: \`quiet:\` matches where no weight is declared.
  * Colour and shadow only: a quiet atom keeps its box. */
 ${['strong', 'quiet'].map((weight) => `@custom-variant ${weight} (${weightVariant(weight)});`).join('\n')}
 
@@ -622,6 +689,25 @@ ${['strong', 'quiet'].map((weight) => `@custom-variant ${weight} (${weightVarian
    fixed-size placeholders (\`src/lib/shape.ts\`, ADR 0008). */
 
 @custom-variant shape (${shapeVariant()});`);
+
+  sections.push(`
+/* The reader's settings, as variants (ADR 0018). \`motion-reduce:\` is Tailwind's
+ * own, answered by the page's setting as well as the system's: \`reduced\` asks
+ * for it with the system silent, and \`full\` declines it. \`reader-colors:\` is
+ * for what colour alone was telling apart, while any reader colour set is on, and
+ * \`high-contrast:\` for what one surface against another was. */
+@custom-variant motion-reduce {
+  @media (prefers-reduced-motion: reduce) {
+    &:where(:root:not([data-a11y-motion="full"]), :root:not([data-a11y-motion="full"]) *) {
+      @slot;
+    }
+  }
+  &:where(:root[data-a11y-motion="reduced"], :root[data-a11y-motion="reduced"] *) {
+    @slot;
+  }
+}
+@custom-variant reader-colors (&:where(:root[data-a11y-colors] *));
+@custom-variant high-contrast (&:where(:root[data-a11y-contrast="high"] *));`);
 
   sections.push(`
 /* ==========================================================================
@@ -638,7 +724,6 @@ ${resets}${TAILWIND_ALIASES}
   --font-sans: var(--ds-font-body);
   --font-display: var(--ds-font-display);
   --font-mono: var(--ds-font-mono);
-  --font-pixel: var(--ds-font-pixel);
 }`);
 
   sections.push(`
@@ -698,7 +783,7 @@ ${currentControlTheme()}
 
 /* Type roles (ADR 0017), declared in \`src/theme/type.ts\`. A component writes
  * \`type-label\` or \`type-code\`, and \`type-strong\` or \`type-normal\` where one
- * part differs. \`data-type-set\` on a container picks its sizes; overriding a
+ * part differs. \`data-type-set\` on a page picks its sizes and whether group labels are in capitals; overriding a
  * setting there (\`--ds-font-mono\`) or one role (\`--ds-role-label-strength\`)
  * swaps it for everything inside. The values are defaults: every one can be
  * changed, and a set of your own is a \`[data-type-set="yours"]\` rule. */
@@ -732,8 +817,7 @@ ${loopTheme()}
    * check:fonts holds every rendered character to that. */
   --ds-font-display: var(--font-barlow, "Barlow"), "Symbols Nerd Font Mono", "DS Symbols", sans-serif;
   --ds-font-body: var(--font-barlow, "Barlow"), "Symbols Nerd Font Mono", "DS Symbols", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --ds-font-mono: var(--font-ibm-plex-mono, "IBM Plex Mono"), "Symbols Nerd Font Mono", "DS Symbols", "Courier New", monospace;
-  --ds-font-pixel: var(--font-vt323, "VT323"), "Symbols Nerd Font Mono", "DS Symbols", monospace;
+  --ds-font-mono: var(--font-jetbrains-mono, "JetBrains Mono"), "Symbols Nerd Font Mono", "DS Symbols", "Courier New", monospace;
 }`);
 
   sections.push(`
@@ -762,6 +846,8 @@ ${TAILWIND_ALIASES}
 }
 `);
   }
+
+  sections.push(readerSettings());
 
   sections.push(`/* Native form controls, scrollbars and the caret follow \`color-scheme\`, which
  * each level declares above. Without it a light level renders dark scrollbars

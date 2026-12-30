@@ -55,7 +55,7 @@ export function SettingRow({
   disabled?: boolean;
 }) {
   return (
-    <div className="border-b border-edge-subtle py-3 last:border-b-0">
+    <div className="border-b border-edge-subtle py-3 first:pt-0 last:border-b-0">
       <Switch
         id={id}
         label={label}
@@ -87,13 +87,13 @@ export function SaveBar({
       data-dirty={dirtyCount > 0}
     >
       <p role="status" className="m-0 mr-auto font-mono text-sm text-content-secondary">
-        {dirtyCount > 0 ? `> ${dirtyCount} unsaved ${dirtyCount === 1 ? 'change' : 'changes'}` : '> all changes saved'}
+        {dirtyCount > 0 ? `${dirtyCount} unsaved ${dirtyCount === 1 ? 'change' : 'changes'}` : 'All changes saved'}
       </p>
       <ButtonGroup aria-label="Save changes">
         <Button type="button" size="sm" onClick={onDiscard} disabled={dirtyCount === 0 || saving}>
           Discard
         </Button>
-        <Button type="submit" variant="primary" size="sm" bracketed disabled={dirtyCount === 0 || saving}>
+        <Button type="submit" variant="primary" size="sm" disabled={dirtyCount === 0 || saving}>
           {saving ? 'Saving' : 'Save changes'}
         </Button>
       </ButtonGroup>

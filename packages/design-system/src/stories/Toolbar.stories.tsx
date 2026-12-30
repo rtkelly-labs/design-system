@@ -34,7 +34,7 @@ export const Default: Story = {
       actions={
         <>
           <Button>Clear filter</Button>
-          <Button variant="primary" bracketed>
+          <Button variant="primary">
             New card
           </Button>
         </>
@@ -70,7 +70,7 @@ export const PanelHeader: Story = {
         </>
       }
     >
-      <span className="font-display text-sm font-bold uppercase">Problems</span>
+      <span className="font-display text-sm font-bold">Problems</span>
       <Badge accent="quiet">3</Badge>
     </Toolbar>
   ),

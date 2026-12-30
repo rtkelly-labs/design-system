@@ -24,7 +24,7 @@ import { IS_STORY_SURFACE, waitForStoryRendered } from './story-ready';
  * ## Both Levels, because half the rules are about colour
  *
  * `color-contrast` is the rule most likely to catch something here, and it can
- * only be true of a rendered Level. `midnight` and `sketch` are authored
+ * only be true of a rendered Level. `slate` and `sketch` are authored
  * independently (ADR 0003), so passing on one says nothing about the other.
  *
  * ## A ratchet, with the violations listed
@@ -53,7 +53,7 @@ function assertedStoryIds(): string[] {
  */
 const KNOWN: Record<string, number> = {};
 
-const LEVELS = ['midnight', 'sketch'] as const;
+const LEVELS = ['slate', 'sketch'] as const;
 
 /**
  * The components the visual suite asserts at a narrow viewport, read from its
@@ -83,17 +83,20 @@ function narrowViewportComponents(): Set<string> {
  * keeps. The rest are the same DOM laid out wider. Mobile went from 233 scans
  * to 58.
  *
- * The claim is kept honest rather than trusted: `A11Y_FULL_MATRIX=1` restores
- * every story in both projects, and `ci.yml` sets it on every push to `main`.
- * A story that starts differing at the narrow viewport fails there, the run
- * after it merges, and the fix is adding its component to `MOBILE_CASES` —
- * which it then needs anyway, since a layout that breaks narrow wants a
- * narrow baseline.
+ * The claim is kept honest rather than trusted, by `A11Y_NARROW`.
+ * `a11y-daily.yml` sets `all` on `main` once a day, which scans every story at
+ * this viewport. A story that starts differing at the narrow viewport fails
+ * there, up to a day after it merged, and the fix is adding its component to `MOBILE_CASES` — which it
+ * then needs anyway, since a layout that breaks narrow wants a narrow case.
  */
-const FULL_MATRIX = process.env.A11Y_FULL_MATRIX === '1';
+const NARROW_SCOPES = ['cases', 'all'] as const;
+const NARROW_SCOPE = NARROW_SCOPES.find((scope) => scope === (process.env.A11Y_NARROW ?? 'cases'));
+// A misspelt scope would scan the default and report the rest as passed.
+if (!NARROW_SCOPE) throw new Error(`A11Y_NARROW must be one of ${NARROW_SCOPES.join(', ')}, got "${process.env.A11Y_NARROW}"`);
 const NARROW = narrowViewportComponents();
 function scannedIn(project: string, id: string): boolean {
-  return FULL_MATRIX || project !== 'mobile' || NARROW.has(id.split('--')[0]);
+  if (project !== 'mobile' || NARROW_SCOPE === 'all') return true;
+  return NARROW.has(id.split('--')[0]);
 }
 
 /**
@@ -125,7 +128,7 @@ function projectTag(id: string): { tag?: string } {
  * genuine, and is fixed.
  */
 function pinsItsOwnLevel(id: string): boolean {
-  return /--(dark|sketch|midnight)-mode$|--all-levels$/.test(id);
+  return /--(dark|sketch|slate)-mode$|--all-levels$/.test(id);
 }
 
 /**
@@ -343,6 +346,14 @@ test('the focus-guard exclusion still reports a real aria-hidden-focus', { tag: 
     button.textContent = 'Hidden';
     wrapper.append(button);
     menu?.append(span, wrapper);
+    // Behind an open menu Base UI lays a backdrop, with a hole for the trigger.
+    // Where axe takes that for a dialog over the whole page it says of this rule
+    // that it cannot tell, and it takes it for one unless the hole happens to be
+    // on a point it samples. Out of its way, the answer is not up to how wide
+    // the trigger is.
+    for (const backdrop of Array.from(document.querySelectorAll<HTMLElement>('[data-base-ui-inert][role="presentation"]'))) {
+      backdrop.style.pointerEvents = 'none';
+    }
   });
   await markScope(page);
 
@@ -665,7 +676,7 @@ test.describe('Account flows — keyboard', () => {
     await page.keyboard.press('Enter');
 
     await expect(summary(page)).toHaveCount(0);
-    await expect(root(page).getByText('> Settings saved')).toBeVisible();
+    await expect(root(page).getByText('Settings saved')).toBeVisible();
 
     // The destructive half: into the confirmation, and back out with focus intact.
     const del = root(page).getByRole('button', { name: 'Delete account' });

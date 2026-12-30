@@ -20,7 +20,7 @@ async function build(entry: string, candidates: string[]) {
 
 const selector = (candidate: string) => '.' + candidate.replace(/[^a-zA-Z0-9_-]/g, (char) => `\\${char}`);
 const defaults = ['bg-slate-900', 'text-indigo-500', 'border-red-500', 'hover:bg-blue-600', 'font-serif', 'shadow-lg', 'inset-shadow-sm', 'drop-shadow-lg', 'text-shadow-lg'];
-const system = ['bg-surface-raised', 'text-content-primary', 'border-edge-subtle', 'font-sans', 'font-display', 'font-mono', 'font-pixel', 'shadow-hard-sm', 'rounded-soft', 'text-body', 'p-4', 'text-sm', 'motion-reduce:animate-ds-step-slow'];
+const system = ['bg-surface-raised', 'text-content-primary', 'border-edge-subtle', 'font-sans', 'font-display', 'font-mono', 'shadow-hard-sm', 'rounded-soft', 'text-body', 'p-4', 'text-sm', 'motion-reduce:animate-ds-step-slow'];
 
 describe('opt-in strict Tailwind consumer contract', () => {
   it('removes default utilities while preserving system aliases and component scales', async () => {

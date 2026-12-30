@@ -41,8 +41,10 @@ const STEP = 'inline-flex items-center justify-center h-control text-control';
 
 const activeBtnClasses =
   STEP + ' border-2 border-edge-strong text-content-inverse px-control font-bold strong:shadow-hard-md hover:shadow-hard-lg active:translate-x-1 active:translate-y-1 active:shadow-none transition-all';
+// The colours `Button` and `Input` use when disabled. Fading the control instead
+// took its label below the contrast floor on both levels.
 const disabledBtnClasses =
-  STEP + ' cursor-not-allowed opacity-50 border-2 border-edge-strong bg-surface-raised text-content-primary px-control font-bold';
+  STEP + ' cursor-not-allowed border-2 border-edge-subtle bg-surface-sunken text-content-muted px-control font-bold';
 
 /*
  * A page item shares the ends' press language and swaps their fill for the
@@ -56,11 +58,14 @@ const disabledBtnClasses =
 const pageItemClasses = STEP + ' min-w-control px-2 font-bold border-2 border-edge-strong';
 
 /*
- * PREV, NEXT and the status never wrap their own text. At a phone's width the
+ * PREV, NEXT and the status never wrap their own text. In a narrow container the
  * ends take the `sm` step's inset instead of the `md` one, which lets the three sit
  * on one line at 412px rather than breaking `<< PREV` over two.
+ *
+ * 38rem is the room the list needs: PREV, seven slots and NEXT at the `lg` step with
+ * three-digit pages measure 582px.
  */
-const endClasses = 'whitespace-nowrap px-control-sm md:px-control';
+const endClasses = 'whitespace-nowrap px-control-sm @[38rem]:px-control';
 const pageClasses = cn(activeBtnClasses, pageItemClasses, 'bg-surface-base text-content-primary');
 const currentPageClasses = cn(
   pageItemClasses,
@@ -78,8 +83,9 @@ const currentPageClasses = cn(
  * The page list is first, last, the current page with one neighbour either side,
  * and at most two ellipses — seven slots once there are more than seven pages,
  * whatever the current page, so the strip never changes width as the reader
- * clicks along it. Below the `md` breakpoint the list gives way to the
- * `7 / 20` status rather than wrapping onto a second line.
+ * clicks along it. In a container under 38rem the list gives way to the
+ * `7 / 20` status rather than wrapping onto a second line, whatever the width of
+ * the window.
  *
  * At the ends PREV and NEXT stay in place and in the tab order, announced as
  * unavailable with `aria-disabled` rather than vanishing from it with `disabled`.
@@ -177,19 +183,21 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
     <div
       ref={ref}
       data-slot="pagination"
-      className={cn('pt-6 pb-8 space-y-2 md:space-y-5', className)}
+      // A query container has no width of its own, so where its parent asks for one (a flex row, a
+      // shrink-to-fit box) it answers with the list's.
+      className={cn('@container min-w-0 max-w-full [contain-intrinsic-inline-size:38rem] pt-6 pb-8', className)}
       {...props}
     >
-      {/* The compact row is about 375px at the `lg` step on a phone; below `md` its gap is 8px, and
+      {/* The compact row is about 375px at the `lg` step on a phone; under 38rem its gap is 8px, and
           when it still runs out NEXT wraps under the row rather than past the container's edge. */}
-      <nav data-slot="pagination-nav" className="flex flex-wrap justify-between items-center gap-x-2 gap-y-2 md:gap-x-4 font-sans tabular-nums" aria-label="Pagination Navigation">
+      <nav data-slot="pagination-nav" className="flex flex-wrap justify-between items-center gap-x-2 gap-y-2 @[38rem]:gap-x-4 font-sans tabular-nums" aria-label="Pagination Navigation">
         {hasPrev
           ? renderEnd(prevPageNum, 'prev', 'Previous Page', 'Previous', 'bg-accent-primary')
           : renderDisabledEnd('Previous Page', 'Previous')}
-        <span data-slot="pagination-status" className="inline-flex h-control items-center text-control md:hidden whitespace-nowrap text-content-primary font-bold border-2 border-edge-strong px-control-sm bg-surface-base">
+        <span data-slot="pagination-status" className="inline-flex h-control items-center text-control @[38rem]:hidden whitespace-nowrap text-content-primary font-bold border-2 border-edge-strong px-control-sm bg-surface-base">
           {current} / {totalPages}
         </span>
-        <ul data-slot="pagination-list" className="hidden md:flex items-center gap-3">
+        <ul data-slot="pagination-list" className="hidden @[38rem]:flex items-center gap-3">
           {items.map((item) =>
             typeof item === 'number' ? (
               <li key={item}>{renderPage(item)}</li>

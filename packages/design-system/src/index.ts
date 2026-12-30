@@ -86,13 +86,17 @@ export * from './components/SectionContainer';
 export * from './components/Inline';
 export * from './components/Stack';
 export * from './components/Toolbar';
+export * from './components/FieldAction';
 export * from './components/Divider';
 export * from './components/AsciiDivider';
 export * from './components/ThemeProvider';
 // Server-safe: a root layout calls `getThemeInitScript`, and that layout is a
 // server component under the Next App Router. See the module's header.
 export * from './components/themeInitScript';
-export * from './components/BracketText';
+export * from './components/a11yInitScript';
+export * from './components/A11yProvider';
+export { A11yMenu, A11ySettings } from './components/A11ySettings';
+export type { A11yMenuProps, A11ySettingsProps } from './components/A11ySettings';
 export * from './components/NoteBlock';
 export * from './components/TLDR';
 // Named rather than `export *`: `Input.tsx` also exports the field recipe
@@ -131,7 +135,7 @@ export * from './components/Drawer';
 // pieces, with the sidebar off-canvas in a `Drawer` below desktop width.
 export * from './components/AppShell';
 // The shell with no permanent chrome: one floating icon, and a bar only on a
-// page that has something to keep on screen (ADR 0014).
+// page that has something to keep on screen (DESIGN.md §10).
 export * from './components/IndexShell';
 
 // System feedback — the three states an application has besides "loaded".
@@ -187,6 +191,8 @@ export * from './components/marketing/CTASection';
 // a live region and a lifetime (#243).
 export * from './components/Toast';
 
+// Every interface icon, and the way to draw one Material does not have (DESIGN.md §6).
+export * from './icons';
 export * from './components/NerdIcon';
 export * from './components/SocialIcon';
 export * from './components/Glyph';
@@ -225,12 +231,15 @@ export * from './components/LatencyHistogram';
 export * from './components/LatencyHeatmap';
 export * from './lib/logs';
 export * from './components/LogViewer';
+export * from './components/Terminal';
 export * from './lib/filters';
 export * from './components/FilterBar';
 export * from './lib/serviceGraph';
 export * from './components/ServiceMap';
 export * from './components/AlertList';
 export * from './components/IncidentTimeline';
+export * from './lib/pipeline';
+export * from './components/Pipeline';
 export * from './components/FreshnessIndicator';
 export * from './components/ResourceState';
 export * from './lib/ids';

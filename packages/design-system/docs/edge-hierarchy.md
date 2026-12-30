@@ -3,10 +3,9 @@
 **Siblings:** [`visual-regression.md`](./visual-regression.md) (pixels) ·
 [`storybook-benchmarks.md`](./storybook-benchmarks.md) (the other benchmark against public systems)
 
-The brand's emphasis device is the box: a 2px `border.strong` edge, often with a hard offset
-shadow. It reads as emphasis only while it is rare. Draw it on everything and a page becomes a
-stack of equally loud rectangles, which is what the first cut of the review family did — twenty
-strong boxes down one report.
+[`DESIGN.md`](../../../DESIGN.md) §6 has the rule: a heavy frame and an offset shadow read as emphasis only
+while they are rare. The first cut of the review family broke it, with twenty strong boxes down one
+report.
 
 That is a judgement a reader makes by eye, but most of it is countable. This file is the
 counting: what is measured, what three shipped design systems measure at, what this package
@@ -67,7 +66,7 @@ None of them puts more than one heavy object on a screen, and none nests deeper 
 
 ## Where this package sits
 
-The asserted stories at the first census (180; the set has grown since, and `pnpm edges:census` re-measures it), on `midnight`:
+The asserted stories at the first census (180; the set has grown since, and `pnpm edges:census` re-measures it), on `slate`:
 
 | | Median | 90th percentile | Max |
 |---|---:|---:|---:|
@@ -116,8 +115,8 @@ the changes below:
 
 And the primitives that are heavy by default, which is where those pages get their weight:
 `Card`, `StatCard`, `NoteBlock`, `IndexedSection`, `PricingTier`, `Feature`, `Hero`,
-`CTASection`, `TLDR`, a grid `DataTable`, `CodeBlock`, `Terminal`, and `FigureFrame` (its dashed
-edge is 2px strong, so it counts). At that census, 102 of the 180 stories carried at least one heavy panel; 78 carried
+`CTASection`, `TLDR`, a grid `DataTable`, `CodeBlock`, `TerminalOutput`, and `FigureFrame`. `FigureFrame`,
+`DrawingSheet` and `IndexedSection` are quiet since, and heavy only with `weight="strong"`. At that census, 102 of the 180 stories carried at least one heavy panel; 78 carried
 none.
 
 `VerdictBand/AllOutcomes` and `Foundations/ThemeLadder` also rank high, and are not problems:
@@ -144,7 +143,7 @@ figures), and `Card weight="quiet"` (a 1px `border.default` frame that keeps the
 which `Feature` and `PricingTier` pass through. Defaults are unchanged, so a consumer that does
 not opt in renders exactly as before.
 
-**Since [ADR 0010](./adr/0010-emphasis-is-a-budget.md) the default is inverted:** quiet is the
+**Since [`DESIGN.md` §6](../../../DESIGN.md) the default is inverted:** quiet is the
 default weight everywhere, and `Card weight="strong"` (the 2px frame plus the offset shadow) is the
 opt-in for the one card that needs attention.
 
@@ -173,17 +172,17 @@ on the thing the page sells. A and B keep a heavy hero, which suits a page whose
 headline or the demo. Which job the page has is the brand decision; the numbers only say how far
 each option moves it.
 
-**A is applied** to `SaasLandingPage`: its hero passes `framed={false}`, so the deploy terminal is
+**A is applied** to `SaasLandingPage`: its headline has no box, so the deploy terminal is
 the hero's one heavy object. Both hero buttons keep their press shadow — mocked flat, the
 secondary action looked unlike every other button on the page, which reads as a defect rather
 than as hierarchy, and controls are not heavy panels anyway. The page carries two heavy
 objects — the terminal and the recommended plan — at 0.9 a screen. The right answer depends on
-the page: `Hero` and `PageTitle` keep the frame by default, and a page whose headline is the point
-leaves it on.
+the page, but few pages are about their headline: `Hero` and `PageTitle` stand on a 2px line, and a
+page whose headline is the point passes `framed`.
 
 ## The gate
 
-`pnpm test:edges` (`tests/edges.spec.ts`) measures every asserted story on `midnight` and holds
+`pnpm test:edges` (`tests/edges.spec.ts`) measures every asserted story on `slate` and holds
 two numbers as a ratchet against `tests/edges.baseline.json`: heavy panels, and depth. A story may
 not rise above its record. A story with no record — a new one — is held to the benchmark's shape
 with a little room for the brand: **at most two heavy panels, and no box deeper than a box in a

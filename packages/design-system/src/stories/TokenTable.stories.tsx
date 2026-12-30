@@ -16,15 +16,15 @@ type Story = StoryObj<typeof TokenTable>;
 
 const tones = ['primary', 'secondary', 'muted'] as const;
 
-/** Text tones on midnight, each with its contrast ratio against the base surface. */
+/** Text tones on slate, each with its contrast ratio against the base surface. */
 export const Default: Story = {
   args: {
-    label: 'Midnight text tones',
+    label: 'Slate text tones',
     measures: ['WCAG on base'],
     rows: tones.map((tone) => ({
       token: `text.${tone}`,
-      after: LEVELS.midnight.text[tone],
-      values: [`${contrastRatio(LEVELS.midnight.text[tone], LEVELS.midnight.surface.base).toFixed(2)}:1`],
+      after: LEVELS.slate.text[tone],
+      values: [`${contrastRatio(LEVELS.slate.text[tone], LEVELS.slate.surface.base).toFixed(2)}:1`],
     })),
   },
   render: (args) => <FigureFrame title="Text tones"><TokenTable {...args} /></FigureFrame>,

@@ -27,19 +27,19 @@ function badgeColour(label: string) {
 describe('ExperimentsView status badges', () => {
   it('maps each status to its own role', () => {
     render(<ExperimentsView experiments={CATALOGUE} />);
-    expect(badgeColour('ACTIVE')).toBe(accentVar('success'));
-    expect(badgeColour('EXPERIMENTAL')).toBe(accentVar('info'));
-    expect(badgeColour('ARCHIVED')).toBe(accentVar('quiet'));
+    expect(badgeColour('Active')).toBe(accentVar('success'));
+    expect(badgeColour('Experimental')).toBe(accentVar('info'));
+    expect(badgeColour('Archived')).toBe(accentVar('quiet'));
   });
 
   it('gives the three states three distinct colours', () => {
     render(<ExperimentsView experiments={CATALOGUE} />);
-    const colours = ['ACTIVE', 'EXPERIMENTAL', 'ARCHIVED'].map(badgeColour);
+    const colours = ['Active', 'Experimental', 'Archived'].map(badgeColour);
     expect(new Set(colours).size).toBe(3);
   });
 
   it('no longer renders a live experiment through an emphasis role', () => {
     render(<ExperimentsView experiments={CATALOGUE} />);
-    expect(badgeColour('ACTIVE')).not.toBe(accentVar('primary'));
+    expect(badgeColour('Active')).not.toBe(accentVar('primary'));
   });
 });

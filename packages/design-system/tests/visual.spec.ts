@@ -65,9 +65,8 @@ interface VisualCase {
  */
 const CASES: readonly VisualCase[] = [
   { id: 'components-actions-forms-button--default', snapshot: 'button-default.png' },
-  { id: 'components-actions-forms-button--bracketed', snapshot: 'button-bracketed.png' },
   { id: 'components-content-card--default', snapshot: 'card-default.png' },
-  // ADR 0010: a quiet page with one strong card and one primary action.
+  // DESIGN.md §6: a quiet page with one strong card and one primary action.
   { id: 'components-content-card--emphasis-budget', snapshot: 'card-emphasis-budget.png' },
   { id: 'presentation-slidedeck--default-deck', snapshot: 'slidedeck-default.png' },
   { id: 'blog-loremipsumpost--foundational-blog-post', snapshot: 'blog-post-foundational.png', fullPage: true },
@@ -76,7 +75,6 @@ const CASES: readonly VisualCase[] = [
   { id: 'foundations-swatch--group', snapshot: 'swatch-group.png' },
   { id: 'components-content-badge--intent', snapshot: 'badge-intent.png' },
   { id: 'components-content-tag--row', snapshot: 'tag-row.png' },
-  { id: 'components-content-brackettext--emphasis', snapshot: 'brackettext-emphasis.png' },
   { id: 'components-layout-divider--patterns', snapshot: 'divider-patterns.png' },
   // Generated backgrounds: one behind text, and a gallery of a family. Stills, so
   // the pictures are the same every time.
@@ -95,7 +93,7 @@ const CASES: readonly VisualCase[] = [
   // is in `MOBILE_CASES` below with the drawer open, so the pair asserts the
   // desktop and off-canvas layouts as one component.
   { id: 'components-layout-appshell--sidebar-open', snapshot: 'appshell-sidebar-open.png' },
-  // The shell with no permanent chrome (ADR 0014): a page with nothing to keep
+  // The shell with no permanent chrome (DESIGN.md §10): a page with nothing to keep
   // on screen, one with a bar for what it does, one that fills the window, and
   // the index itself.
   { id: 'components-layout-indexshell--default', snapshot: 'indexshell-default.png' },
@@ -103,6 +101,8 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-layout-indexshell--panes', snapshot: 'indexshell-panes.png' },
   { id: 'components-layout-indexshell--index-open', snapshot: 'indexshell-index-open.png' },
   { id: 'components-layout-indexshell--index-with-everything', snapshot: 'indexshell-index-with-everything.png' },
+  // Longer than its window, so the line that says there is more is showing.
+  { id: 'components-layout-indexshell--more-below', snapshot: 'indexshell-more-below.png' },
   { id: 'components-layout-indexshell--sections', snapshot: 'indexshell-sections.png' },
   { id: 'components-layout-indexshell--stepped-in', snapshot: 'indexshell-stepped-in.png' },
   { id: 'components-layout-indexshell--footer-with-options', snapshot: 'indexshell-footer-with-options.png' },
@@ -111,6 +111,7 @@ const CASES: readonly VisualCase[] = [
   // asserted closed asserts nothing — the trap #132 names for press states.
   { id: 'components-overlays-tooltip--on-an-icon-button', snapshot: 'tooltip-on-an-icon-button.png' },
   { id: 'components-overlays-popover--open', snapshot: 'popover-open.png' },
+  { id: 'components-overlays-a11ymenu--open', snapshot: 'a11ymenu-open.png' },
   { id: 'components-overlays-menu--actions', snapshot: 'menu-actions.png' },
   // `fullPage`: the report frame is a page, and the part most likely to drift
   // — the header strip against the body rhythm — is only visible whole.
@@ -189,6 +190,7 @@ const CASES: readonly VisualCase[] = [
   // mark, track, thumb travel, disabled treatment and error border in a
   // single reviewed PNG rather than eight almost-identical ones.
   { id: 'components-actions-forms-checkbox--all-states', snapshot: 'checkbox-all-states.png' },
+  { id: 'components-actions-forms-a11ysettings--changed', snapshot: 'a11ysettings-changed.png' },
   { id: 'components-actions-forms-segmentedcontrol--default', snapshot: 'segmentedcontrol-default.png' },
   { id: 'components-actions-forms-switch--all-states', snapshot: 'switch-all-states.png' },
   // The groups (#239), on their `AllStates` stories for the same reason: the
@@ -267,7 +269,7 @@ const CASES: readonly VisualCase[] = [
 
   // The one case where a single screenshot is worth more than the others put
   // together: every rung side by side. The gated suite otherwise asserts one
-  // level, so a token change that reads well on `midnight` and is unusable on
+  // level, so a token change that reads well on `slate` and is unusable on
   // `sketch` passes everything. This is AGENTS.md rule 7's worked example and the
   // gap its own § *Screenshot Walkthrough* calls out.
   { id: 'foundations-theme-ladder--all-levels', snapshot: 'theme-ladder-all-levels.png', fullPage: true },
@@ -287,6 +289,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'foundations-inline--default', snapshot: 'inline-default.png' },
   { id: 'foundations-stack--default', snapshot: 'stack-default.png' },
   { id: 'foundations-toolbar--default', snapshot: 'toolbar-default.png' },
+  { id: 'foundations-fieldaction--default', snapshot: 'field-action-default.png' },
 
   // The type roles (ADR 0017): one panel in each set, from the same markup.
   { id: 'foundations-type-roles--in-use', snapshot: 'type-roles-in-use.png' },
@@ -322,6 +325,8 @@ const CASES: readonly VisualCase[] = [
   // Chart Primitives
   { id: 'components-data-barchart--vertical', snapshot: 'barchart-vertical.png' },
   { id: 'components-data-barchart--responsive', snapshot: 'barchart-responsive.png' },
+  { id: 'components-data-barchart--negative-values', snapshot: 'barchart-negative.png' },
+  { id: 'components-data-barchart--negative-values-horizontal', snapshot: 'barchart-negative-horizontal.png' },
   { id: 'components-data-sparkline--primary-trend', snapshot: 'sparkline-primary-trend.png' },
   { id: 'components-data-bulletchart--primary-benchmark', snapshot: 'bulletchart-primary-benchmark.png' },
   { id: 'components-data-charttooltip--primary', snapshot: 'charttooltip-primary.png' },
@@ -331,6 +336,16 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-data-toolcall--group', snapshot: 'toolcall-group.png' },
   { id: 'components-feedback-workingline--states', snapshot: 'workingline-states.png' },
   { id: 'components-data-runtree--waiting', snapshot: 'runtree-waiting.png' },
+  { id: 'components-data-pipeline--default', snapshot: 'pipeline-default.png' },
+  { id: 'components-data-pipeline--fork', snapshot: 'pipeline-fork.png' },
+  { id: 'components-data-pipeline--narrow', snapshot: 'pipeline-narrow.png' },
+  { id: 'components-data-pipeline--compact', snapshot: 'pipeline-compact.png' },
+  { id: 'components-data-pipeline--detail', snapshot: 'pipeline-detail.png' },
+  { id: 'components-data-pipeline--detail-horizontal', snapshot: 'pipeline-detail-horizontal.png' },
+  { id: 'components-data-pipeline--nested', snapshot: 'pipeline-nested.png' },
+  { id: 'components-data-pipeline--skipped', snapshot: 'pipeline-skipped.png' },
+  { id: 'components-data-pipeline--horizontal', snapshot: 'pipeline-horizontal.png' },
+  { id: 'components-data-pipeline--horizontal-compact', snapshot: 'pipeline-horizontal-compact.png' },
   { id: 'components-data-timerangepicker--last-hour', snapshot: 'timerangepicker-last-hour.png' },
   { id: 'components-feedback-severitybadge--log-levels', snapshot: 'severitybadge-log-levels.png' },
   { id: 'components-data-timeserieschart--latency', snapshot: 'timeserieschart-latency.png' },
@@ -344,6 +359,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-feedback-freshnessindicator--fresh', snapshot: 'freshnessindicator-fresh.png' },
   { id: 'components-data-idchip--in-table', snapshot: 'idchip-in-table.png' },
   { id: 'saas-observabilityconsole--checkout-incident', snapshot: 'observabilityconsole-checkout-incident.png', fullPage: true },
+  { id: 'components-icons-icons--all', snapshot: 'icons-all.png' },
   { id: 'components-icons-socialicon--brand-marks', snapshot: 'socialicon-brand-marks.png' },
 
   // System feedback. Each row is the state that rots unseen — a loading card
@@ -411,8 +427,12 @@ const CASES: readonly VisualCase[] = [
   { id: 'docs-figures-termgrid--sketch-theme', snapshot: 'termgrid-sketch.png' },
   { id: 'docs-figures-figurecompositions--incident-report', snapshot: 'figurecompositions-incident.png' },
   { id: 'docs-figures-figurecompositions--editorial-plan', snapshot: 'figurecompositions-editorial.png' },
-  { id: 'docs-content-terminal--default', snapshot: 'terminal-default.png' },
-  { id: 'docs-content-terminal--sketch-theme', snapshot: 'terminal-sketch.png' },
+  { id: 'components-data-terminal--session', snapshot: 'terminal-session.png' },
+  { id: 'components-data-terminal--running', snapshot: 'terminal-running.png' },
+  { id: 'docs-content-terminaloutput--default', snapshot: 'terminal-output-default.png' },
+  { id: 'docs-content-terminaloutput--failure', snapshot: 'terminal-output-failure.png' },
+  { id: 'docs-content-terminaloutput--ansi-colours', snapshot: 'terminal-output-ansi.png' },
+  { id: 'docs-content-terminaloutput--sketch-theme', snapshot: 'terminal-output-sketch.png' },
   { id: 'docs-content-steps--default', snapshot: 'steps-default.png' },
   { id: 'docs-content-steps--sketch-theme', snapshot: 'steps-sketch.png' },
   // The review family. Each has its main story and its `sketch` twin, which is the level
@@ -478,7 +498,7 @@ interface InteractionCase extends VisualCase {
   keys?: readonly string[];
   /**
    * The Level to render on, for a surface whose whole point is that it is
-   * painted by the Level. Omitted, the story's default (`midnight`).
+   * painted by the Level. Omitted, the story's default (`slate`).
    */
   level?: 'sketch';
 }
@@ -544,7 +564,7 @@ const INTERACTIONS: readonly InteractionCase[] = [
  * avoided renaming 44 existing baselines to add a segment.
  */
 const MOBILE_CASES: readonly VisualCase[] = [
-  { id: 'docs-layout-docslayout--mobile-drawer', snapshot: 'docs-layout-mobile.png', fullPage: true },
+  { id: 'docs-layout-docslayout--mobile-drawer', snapshot: 'docs-layout-mobile.png', fullPage: true, onScreen: '[data-slot="drawer"]' },
   // The two admin applications collapsed (issue 249): no sidebar column, the
   // toggle at the head of the topbar, the stat row in one column.
   { id: 'saas-admindashboard--finance-console', snapshot: 'admin-finance-console-mobile.png', fullPage: true },
@@ -567,7 +587,7 @@ const MOBILE_CASES: readonly VisualCase[] = [
     snapshot: 'appshell-sidebar-open-mobile.png',
     onScreen: '[data-slot="drawer"]',
   },
-  // The index shell where every page has the bar (ADR 0014), and its index in
+  // The index shell where every page has the bar (DESIGN.md §10), and its index in
   // one column with the page's edge still in view.
   { id: 'components-layout-indexshell--default', snapshot: 'indexshell-default-mobile.png' },
   { id: 'components-layout-indexshell--index-open', snapshot: 'indexshell-index-open-mobile.png' },
@@ -575,7 +595,7 @@ const MOBILE_CASES: readonly VisualCase[] = [
   { id: 'components-layout-indexshell--footer-with-options', snapshot: 'indexshell-footer-with-options-mobile.png' },
   // Pagination's degraded form. At this width the seven-slot page list gives
   // way to the `[ 7 / 20 ]` status instead of wrapping onto a second line —
-  // behaviour that exists only below `md`, so asserting it anywhere else
+  // behaviour that exists only in a narrow container, so asserting it anywhere else
   // would be assuming it.
   { id: 'components-navigation-pagination--many-pages', snapshot: 'pagination-many-pages-mobile.png' },
   // Collision (#166). Each trigger sits hard against the right edge asking to
@@ -813,6 +833,231 @@ test.describe('Application shapes', () => {
   });
 });
 
+// A half-width panel on a desktop still gets a desktop viewport. Constrain
+// the component itself so a viewport breakpoint cannot mask a cramped column.
+interface NarrowCase {
+  story: string;
+  root: string;
+  width: number;
+  phone?: boolean;
+  required: string;
+  minWidth: number;
+  mayEllipsize?: string;
+  wideGrid?: string;
+  /** Hidden to try content that needs far less than the wide layout's 31.25rem. */
+  shorten?: string;
+}
+
+const NARROW_CASES: NarrowCase[] = [
+  {
+    story: 'components-data-alertlist--mixed',
+    root: '[data-slot="alert-list"]',
+    width: 360,
+    required: '[data-slot="alert-list-name"]',
+    minWidth: 56,
+    wideGrid: '[data-slot="alert-list-item"] > :first-child',
+    mayEllipsize: '[data-slot="alert-list-service"], [data-slot="alert-list-summary"]',
+    shorten: '[data-slot="alert-list-name"], [data-slot="alert-list-service"], [data-slot="alert-list-summary"], [data-slot="alert-list-value"]',
+  },
+  {
+    story: 'components-data-incidenttimeline--resolved',
+    root: '[data-slot="incident-timeline"]',
+    width: 360,
+    wideGrid: '[data-slot="incident-timeline-summary"]',
+    shorten: '[data-slot="incident-timeline-header"], [data-slot="incident-timeline-event"]',
+    required: '[data-slot="incident-timeline-summary"] dt, [data-slot="incident-timeline-summary"] dd',
+    minWidth: 100,
+  },
+  {
+    story: 'saas-reviewreport--default',
+    root: '[data-slot="review-report-page"]',
+    width: 390,
+    phone: true,
+    required: 'header h1',
+    minWidth: 240,
+  },
+  {
+    // The bars, not the icons beside the names: at a phone's width they had none left (#591).
+    story: 'components-data-traceviewer--agent-run',
+    root: '[data-slot="trace-viewer"]',
+    width: 360,
+    required: '[data-slot="trace-waterfall"] [role="treeitem"] > svg',
+    minWidth: 80,
+  },
+  {
+    // The pane's width decides, not the window's: here the page list would run out of it.
+    story: 'components-navigation-pagination--in-a-narrow-pane',
+    root: '[data-slot="pagination"]',
+    width: 326,
+    required: '[data-slot="pagination-status"], [data-slot="pagination-end"]',
+    minWidth: 56,
+  },
+];
+
+test('Card keeps its size and its text keeps its place at any weight or accent', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-content-card--same-size-at-any-weight';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  for (const variant of ['panel', 'card']) {
+    // Height, then where the description starts from the card's own corner.
+    const measure = () => page.getByTestId(variant).evaluate((row) => [...row.children].map((card) => {
+      const box = card.getBoundingClientRect();
+      const text = card.querySelector('p')!.getBoundingClientRect();
+      return [box.height, text.left - box.left, text.top - box.top].map((value) => Math.round(value * 10) / 10);
+    }));
+    await expect.poll(async () => new Set((await measure()).map(String)).size, variant).toBe(1);
+    expect(await measure()).toHaveLength(4);
+  }
+});
+
+test.describe('Narrow containers', () => {
+  for (const entry of NARROW_CASES) {
+    test(`${entry.story} — text fits at ${entry.width}px`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'chromium', 'Container checks run in the chromium project');
+      if (entry.phone) await page.setViewportSize({ width: entry.width, height: 844 });
+      await page.goto(`/iframe.html?id=${entry.story}&viewMode=story`);
+      await waitForStoryReady(page, entry.story);
+      const root = page.locator(entry.root);
+      if (entry.wideGrid) {
+        // Shrink-to-fit parents must still see the child's intrinsic width.
+        await root.evaluate((el) => { el.style.width = 'fit-content'; });
+        await expect.poll(() => root.evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(500);
+        await root.evaluate((el) => { el.style.width = '600px'; });
+        const grid = root.locator(entry.wideGrid).first();
+        const fiveColumns = /^(\S+ ){4}\S+$/;
+        await expect(grid).toHaveCSS('grid-template-columns', fiveColumns);
+        // A parent sized by its content: the narrow layout must not hold it narrow.
+        const room = (width: number) => root.evaluate((el, px) => {
+          el.style.width = '';
+          el.parentElement!.style.cssText = `display: flex; flex-direction: column; align-items: flex-start; width: ${px}px`;
+        }, width);
+        await room(1000);
+        await expect(grid).toHaveCSS('grid-template-columns', fiveColumns);
+        await room(entry.width);
+        await expect(grid).toHaveCSS('grid-template-columns', /^\S+ \S+$/);
+        await room(1000);
+        await expect(grid).toHaveCSS('grid-template-columns', fiveColumns);
+        if (entry.shorten) {
+          await root.locator(entry.shorten).evaluateAll((els: HTMLElement[]) => els.forEach((el) => { el.style.display = 'none'; }));
+          await room(entry.width);
+          await expect(grid).toHaveCSS('grid-template-columns', /^\S+ \S+$/);
+          await room(1000);
+          await expect(grid).toHaveCSS('grid-template-columns', fiveColumns);
+          await root.locator(entry.shorten).evaluateAll((els: HTMLElement[]) => els.forEach((el) => { el.style.display = ''; }));
+        }
+        await root.evaluate((el) => { el.parentElement!.style.cssText = ''; });
+      }
+      if (!entry.phone) await root.evaluate((el, width) => { el.style.width = width + 'px'; }, entry.width);
+      await expect.poll(() => root.evaluate(async (el, { required, minWidth, mayEllipsize, width }) => {
+        await document.fonts.ready;
+        const issues: string[] = [];
+        const bounds = el.getBoundingClientRect();
+        if (bounds.width > width + 1) issues.push(`container grew to ${bounds.width}px`);
+        const labels = el.querySelectorAll<HTMLElement>(required);
+        if (!labels.length) issues.push(`missing ${required}`);
+        const optional = mayEllipsize ? el.querySelectorAll<HTMLElement>(mayEllipsize) : [];
+        for (const label of [...labels, ...optional]) {
+          const rect = label.getBoundingClientRect();
+          const style = getComputedStyle(label);
+          const ellipsis = !label.matches(required) && style.textOverflow === 'ellipsis' && style.overflowX === 'hidden';
+          if (rect.width < (label.matches(required) ? minWidth : 1) || !rect.height ||
+              rect.left < bounds.left - 1 || rect.right > bounds.right + 1 ||
+              (label.scrollWidth > label.clientWidth + 1 && !ellipsis) || label.scrollHeight > label.clientHeight + 1) {
+            issues.push(`${label.textContent} (${label.clientWidth} of ${label.scrollWidth}px)`);
+          }
+        }
+        return issues;
+      }, entry)).toEqual([]);
+    });
+  }
+
+  // A query container has no width from its content, so in a flex row it fell to its padding. The least
+  // is the content's own width and, for StatCard, its inset and edge.
+  for (const [story, slot, least] of [
+    ['components-data-statcard--in-a-flex-row', 'stat-card', 274],
+    ['blog-metadatagrid--in-a-flex-row', 'metadata-grid', 448],
+  ] as const) {
+    test(`${story} — keeps a width, and stays inside a narrow parent`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'chromium', 'Container checks run in the chromium project');
+      await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+      await waitForStoryReady(page, story);
+      const root = page.locator(`[data-slot="${slot}"]`).first();
+      const width = () => root.evaluate((el) => Math.round(el.getBoundingClientRect().width));
+      await expect.poll(width).toBe(least);
+      // Narrower than the width it asks for: the parent's wins, in a flex row and in a grid.
+      for (const display of ['flex', 'grid']) {
+        await root.evaluate((el, value) => { el.parentElement!.style.cssText = `display: ${value}; width: 180px`; }, display);
+        await expect.poll(width).toBe(180);
+      }
+    });
+  }
+
+  // All beside their rows or all under them, whatever the names, and never on the row's border.
+  for (const [story, viewport, width, below] of [
+    ['with-actions', 390, 358, false], ['with-actions', 390, 390, false], ['with-actions', 1280, 600, true], ['with-actions', 1280, 700, false], ['with-actions', 1280, 1248, false],
+    ['long-name-with-actions', 390, 390, false], ['long-name-with-actions', 1280, 600, true], ['long-name-with-actions', 1280, 800, false],
+  ] as const) {
+    test(`AlertList ${story} at ${width}px: actions sit ${below ? 'under' : 'beside'} the row`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'chromium', 'Container checks run in the chromium project');
+      const id = `components-data-alertlist--${story}`;
+      await page.setViewportSize({ width: viewport, height: 900 });
+      await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+      await waitForStoryReady(page, id);
+      const root = page.locator('[data-slot="alert-list"]');
+      // The width of the list itself, whatever padding the story has.
+      await root.evaluate((el, px) => { el.style.cssText = `position: absolute; left: 0; width: ${px}px`; }, width);
+      await expect.poll(() => root.evaluate((el) => [...el.querySelectorAll<HTMLElement>('[data-slot="alert-list-actions"]')].map((actions) => {
+        const row = actions.parentElement!.getBoundingClientRect();
+        const text = actions.previousElementSibling!.getBoundingClientRect();
+        const box = actions.getBoundingClientRect();
+        const below = box.top >= text.bottom - 1;
+        // Under the text: 4px clear of it for its focus outline, and 6px of the row's border, to half a pixel.
+        return { below, clear: !below || (box.top - text.bottom >= 3.5 && row.bottom - box.bottom >= 5.5) };
+      }))).toEqual([0, 1, 2].map(() => ({ below, clear: true })));
+    });
+  }
+
+  test('AlertList keeps the longest times on one line', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium', 'Container checks run in the chromium project');
+    const id = 'components-data-alertlist--mixed';
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+    await waitForStoryReady(page, id);
+    const cell = page.locator('[data-slot="alert-list-duration"]').first();
+    for (const text of ['resolved 23h 59m ago', 'silenced for 23h 59m', 'resolved 364d 23h ago']) {
+      const slack = await cell.evaluate((el, words) => {
+        el.textContent = words;
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+        // A browser that sets the words a little wider must not wrap them either.
+        el.style.whiteSpace = 'nowrap';
+        const spare = el.getBoundingClientRect().width - range.getBoundingClientRect().width;
+        el.style.whiteSpace = '';
+        return { lines, roomy: spare >= 2 };
+      }, text);
+      expect(slack, text).toEqual({ lines: 1, roomy: true });
+    }
+  });
+
+  test('AlertList counts its room in the text size', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium', 'Container checks run in the chromium project');
+    const id = 'components-data-alertlist--mixed';
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+    await waitForStoryReady(page, id);
+    const root = page.locator('[data-slot="alert-list"]');
+    const grid = root.locator('[data-slot="alert-list-item"] > :first-child').first();
+    await root.evaluate((el) => { el.style.width = '520px'; });
+    // 520px holds five columns at 16px text and not at 20px.
+    for (const [size, columns] of [['16px', /^(\S+ ){4}\S+$/], ['20px', /^\S+ \S+$/], ['16px', /^(\S+ ){4}\S+$/]] as const) {
+      await page.evaluate((px) => { document.documentElement.style.fontSize = px; }, size);
+      await expect(grid).toHaveCSS('grid-template-columns', columns);
+    }
+  });
+});
+
 /**
  * Controls that share a line share a height and a centre line
  * (docs/adr/0011-one-control-height-scale.md).
@@ -844,4 +1089,71 @@ test.describe('Control rows', () => {
       }
     });
   }
+});
+
+test.describe('Page shells', () => {
+  // The footer waits below the shell's edge. A page's own script, or a page in a
+  // frame, that scrolled something into view would bring it up and leave it there.
+  test('nothing in a page scrolls IndexShell itself', { tag: '@chromium-only' }, async ({ page }) => {
+    const id = 'components-layout-indexshell--footer-with-options';
+    await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+    await waitForStoryReady(page, id);
+    // The story opens with the index showing, and the footer with it.
+    await page.keyboard.press('Escape');
+    const footer = page.locator('[data-slot="index-shell-bar"]');
+    await expect(footer).toBeHidden();
+    const moved = await page.locator('[data-slot="index-shell"]').evaluate((shell) => {
+      for (const one of shell.querySelectorAll('*')) {
+        one.scrollIntoView({ behavior: 'instant', block: 'start' });
+        if (shell.scrollTop > 0) return shell.scrollTop;
+      }
+      return 0;
+    });
+    expect(moved).toBe(0);
+  });
+});
+
+/**
+ * Forced colours (Windows High Contrast) replace every background that is not a
+ * system colour, so a state drawn only as a fill vanishes. Each mark is compared
+ * with what it sits on, in this run: the same colour means it cannot be seen.
+ */
+test.describe('Forced colours', () => {
+  // `story`, not `id`: the edge gate counts every `id:` in this file as a visual case.
+  const MARKS = [
+    { story: 'components-actions-forms-switch--all-states', mark: '[data-slot="switch-thumb"]', count: 7 },
+    { story: 'components-actions-forms-radiogroup--all-states', mark: '[data-slot="radio-indicator"]', count: 4 },
+    { story: 'components-feedback-progress--accents', mark: '[data-slot="progress-indicator"]', count: 1 },
+    { story: 'components-actions-forms-segmentedcontrol--default', mark: '[data-slot="segmented-control"] [role="radio"][data-checked]', count: 1 },
+  ];
+  for (const { story, mark, count } of MARKS) {
+    test(`${story} — every mark can be told from its ground`, { tag: '@chromium-only' }, async ({ page }) => {
+      await page.emulateMedia({ forcedColors: 'active' });
+      await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+      await waitForStoryReady(page, story);
+      const drawn = await page.locator(mark).evaluateAll((marks) =>
+        marks.map((el) => {
+          // The ground is the nearest ancestor that paints one: a transparent parent shows what is behind it.
+          let behind = el.parentElement!;
+          while (/^rgba.*, 0\)$/.test(getComputedStyle(behind).backgroundColor)) behind = behind.parentElement!;
+          return { mark: getComputedStyle(el).backgroundColor, ground: getComputedStyle(behind).backgroundColor };
+        }),
+      );
+      expect(drawn.length, 'the story draws marks to measure').toBeGreaterThanOrEqual(count);
+      for (const { mark: fill, ground } of drawn) {
+        expect.soft(fill, 'the mark paints something').not.toMatch(/^rgba.*, 0\)$/);
+        expect.soft(fill).not.toBe(ground);
+      }
+    });
+  }
+
+  test('a switch that is on has a different track from one that is off', { tag: '@chromium-only' }, async ({ page }) => {
+    const story = 'components-actions-forms-switch--all-states';
+    await page.emulateMedia({ forcedColors: 'active' });
+    await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+    await waitForStoryReady(page, story);
+    const track = (name: string) =>
+      page.getByRole('switch', { name, exact: true }).evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(await track('On')).not.toBe(await track('Off'));
+  });
 });

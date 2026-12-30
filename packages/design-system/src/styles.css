@@ -62,11 +62,10 @@
 @import "@fontsource/barlow/500.css";
 @import "@fontsource/barlow/600.css";
 @import "@fontsource/barlow/700.css";
-@import "@fontsource/ibm-plex-mono/400.css";
-@import "@fontsource/ibm-plex-mono/500.css";
-@import "@fontsource/ibm-plex-mono/600.css";
-@import "@fontsource/ibm-plex-mono/700.css";
-@import "@fontsource/vt323";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/600.css";
+@import "@fontsource/jetbrains-mono/700.css";
 
 @font-face {
   font-family: "Symbols Nerd Font Mono";
@@ -79,16 +78,18 @@
 
 /* Every symbol a story renders, drawn by a font this package ships.
  *
- * None of the text faces above carry arrows, box drawing, blocks, geometric
- * shapes, dingbats or `⌘`; IBM Plex Mono is latin-only and Nerd Fonts' symbol
- * set covers none of U+2500-259F. So `→`, `✓`, `⌘` and every ASCII-art rule
- * were drawn by whatever the machine had installed — Courier New on one runner,
- * nothing at all for `⌘` there, a different font in the Playwright image. The
+ * Barlow carries no arrows, box drawing, blocks, geometric shapes, dingbats or
+ * `⌘`, and Nerd Fonts' symbol set covers none of U+2500-259F. JetBrains Mono's
+ * `extra` cut has most of them, so on screen the mono face draws its own; a
+ * report embeds the latin cuts only and uses this face. Without it `→`, `✓`, `⌘`
+ * and every ASCII-art rule were drawn by whatever the machine had installed —
+ * Courier New on one runner, nothing at all for `⌘` there, a different font in
+ * the Playwright image. The
  * visual suite could not tell a regression from a different operating system.
  *
  * A 21 KB subset of JetBrains Mono (OFL-1.1, `fonts/DSSymbols-OFL.txt`), cut to
  * these blocks only, so it never replaces a Latin glyph. Every advance is 600 of
- * 1000 units, the same as IBM Plex Mono, so box drawing keeps the mono stack's
+ * 1000 units, the same as the mono face, so box drawing keeps the mono stack's
  * column width. One weight declared across the whole axis, so bold text never
  * gets a synthesised, fattened box-drawing line. `check:fonts` fails when a
  * rendered character reaches no shipped face. */
@@ -110,6 +111,13 @@
  * that did not spin (#302). They are generated into `theme.css` now, from
  * `LOOPS` in `src/theme/media.ts`, and reach this sheet through the import
  * above. */
+
+/* JetBrains Mono joins `!==`, `=>` and `<>` into single signs. A reader copying code from a page has to
+ * see what to type, so contextual ligatures are off for everything. Barlow's `fi` is a common ligature
+ * and stays. Inherited, so one block can turn them on with `font-variant-ligatures: normal`. */
+html {
+  font-variant-ligatures: no-contextual;
+}
 
 body, html {
   font-family: var(--ds-font-body);
@@ -187,9 +195,12 @@ code, pre {
  * landed and this rule kept its own hardcoded `2px` — a token with no reader,
  * which is the same fault the palette had before `accentHue` gave the Roles
  * something to point at. A ring that has to be thicker on a 1080p frame now
- * changes in one place. */
+ * changes in one place.
+ *
+ * `--ds-focus-color` is a setting, unset by default: a container whose edge
+ * already carries a colour gives the ring the same one (`ErrorSummary`). */
 :focus-visible {
-  outline: var(--ds-focus-width) solid var(--ds-accent-primary);
+  outline: var(--ds-focus-width) solid var(--ds-focus-color, var(--ds-accent-primary));
   outline-offset: var(--ds-focus-offset);
 }
 

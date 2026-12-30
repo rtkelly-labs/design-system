@@ -1,0 +1,94 @@
+name: Daily Accessibility Scan
+
+# Every asserted story at the phone width, once a day on `main`.
+#
+# The required check scans every story at the desktop width and, at the phone
+# width, the components with a narrow-viewport case in `tests/visual.spec.ts`.
+# The other 380 phone-width scans ran on every merge-queue commit, four
+# runner-minutes a merge, and had found three problems in all. So a problem that
+# shows only there can sit on `main` for up to a day, and this is what finds it.
+#
+# A failure is a red run here and a failed check on `main`'s head, which the
+# release train reads: it deploys nothing from that commit. The fix is the
+# component's, plus a row in `MOBILE_CASES`, which puts it in the required check.
+
+on:
+  schedule:
+    # Before the 08:00 train, so what it finds is known when the train asks.
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: a11y-daily-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # On the bare runner, so a day with nothing new does not pull the image.
+  changed:
+    name: changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      run: ${{ steps.since.outputs.run }}
+    steps:
+      - name: Checkout Scripts
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          sparse-checkout: packages/design-system/scripts
+          persist-credentials: false
+
+      - name: Since the Last Run
+        id: since
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node packages/design-system/scripts/since-last-run.mjs --workflow a11y-daily.yml
+
+  scan:
+    name: phone width
+    needs: [changed]
+    if: needs.changed.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    # The render environment, pinned: see `visual` in ci.yml.
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --ipc=host --init
+    defaults:
+      run:
+        shell: bash
+        working-directory: packages/design-system
+    # ~2m to install and build, ~5m for about 500 scans.
+    timeout-minutes: 25
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      # See storybook-walkthrough.yml: root in the container, a runner-owned checkout.
+      - name: Trust the Workspace
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Build Storybook
+        run: pnpm build-storybook
+
+      - name: Scan Every Story
+        env:
+          A11Y_NARROW: all
+        run: pnpm test:a11y --project=mobile
+
+      - name: Upload Playwright Report on Failure
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: a11y-daily-report-${{ github.sha }}
+          path: packages/design-system/playwright-report/
+          retention-days: 14

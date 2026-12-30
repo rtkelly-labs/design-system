@@ -267,9 +267,25 @@ describe('Tabs', () => {
     );
     const monoTab = screen.getByRole('tab');
     expect(monoTab.className).toContain('font-mono');
-    // A tab is chosen, so it is in sentence case in both faces (ADR 0015).
+    // A tab is chosen, so it is in sentence case in both faces (DESIGN.md §7).
     expect(monoTab.className).not.toContain('uppercase');
   });
+
+  it.each(['merged', 'segmented', 'underline', 'editor'] as const)(
+    'draws focus inside a %s tab, in the label ink where the tab is filled',
+    (variant) => {
+      render(
+        <Tabs defaultValue="a" variant={variant}>
+          <TabsList label="Set"><TabsTab value="a">a</TabsTab><TabsTab value="b">b</TabsTab></TabsList>
+        </Tabs>,
+      );
+      const [selected, other] = screen.getAllByRole('tab').map((t) => t.className.split(/\s+/));
+      const filled = variant === 'merged' || variant === 'segmented';
+      expect(selected).toContain('focus-visible:-outline-offset-4!');
+      expect(selected?.includes('focus-visible:outline-content-inverse!')).toBe(filled);
+      expect(other).not.toContain('focus-visible:outline-content-inverse!');
+    },
+  );
 
   it('refuses to render a part outside a Tabs', () => {
     const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -454,6 +470,36 @@ describe('a closable tab', () => {
     tab.focus();
     fireEvent.keyDown(tab, { key: 'Delete' });
     expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'b.ts' }));
+  });
+
+  it('gives the 20px close button a 24px hit area that the tab\'s trailing inset clears', () => {
+    const { container } = render(<Files />);
+    const close = (container.querySelector('[data-slot="tabs-close"]') as HTMLElement).className.split(/\s+/);
+    // 20px, and 2px more on every side. `pr-7` (28px) clears it: 4px of `right-1`, less 2, plus 24.
+    expect(close).toEqual(expect.arrayContaining(['size-5', 'right-1', 'after:absolute', 'after:-inset-0.5']));
+    expect(screen.getByRole('tab', { name: 'a.ts' }).className.split(/\s+/)).toContain('pr-7');
+  });
+
+  it.each([
+    ['unselected', { value: 'b' }, false],
+    ['unselected with unsaved changes', { value: 'b', dirty: true }, false],
+    ['selected', { value: 'a' }, true],
+    ['selected with unsaved changes', { value: 'a', dirty: true }, true],
+  ])('%s tab: the close button takes a tap only when the tab is selected', (_, tab, live) => {
+    const { container } = render(
+      <Tabs defaultValue="a">
+        <TabsList label="Open files">
+          <TabsTab {...tab} onClose={vi.fn()} closeLabel="Close">file.ts</TabsTab>
+        </TabsList>
+      </Tabs>,
+    );
+    const close = (container.querySelector('[data-slot="tabs-close"]') as HTMLElement).className.split(/\s+/);
+    // Classes, because the test DOM does no hit testing.
+    expect(close.includes('pointer-events-none')).toBe(!live);
+    // A mouse or the keyboard shows an unselected tab's button, and makes it live with it.
+    for (const wake of ['group-hover/tab:pointer-events-auto', 'group-focus-within/tab:pointer-events-auto']) {
+      expect(close.includes(wake)).toBe(!live);
+    }
   });
 
   it('stacks the close button above a selected merged tab, which is raised on an opaque fill', () => {

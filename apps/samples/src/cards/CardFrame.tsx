@@ -13,6 +13,7 @@ export function CardFrame({
   levelLabel,
   statement,
   gloss,
+  flush = false,
   children,
 }: {
   format: CardFormat;
@@ -21,6 +22,8 @@ export function CardFrame({
   levelLabel: string;
   statement: string;
   gloss: string;
+  /** The evidence meets the frame's edges, for a card that draws its own grounds. */
+  flush?: boolean;
   children: ReactNode;
 }) {
   const { width, height } = CARD_FORMATS[format];
@@ -30,7 +33,7 @@ export function CardFrame({
       style={{ width, height }}
       className="flex shrink-0 flex-col overflow-hidden border-2 border-edge-strong bg-surface-base text-content-primary"
     >
-      <header className="flex items-center justify-between border-b-2 border-edge-strong px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-widest">
+      <header className="flex items-center justify-between border-b-2 border-edge-strong px-4 py-2 font-mono text-[10px] font-bold">
         <span>rtkelly-labs / design-system</span>
         <span className="text-content-muted">
           {levelLabel} · {String(index).padStart(2, '0')}/{String(total).padStart(2, '0')}
@@ -47,7 +50,7 @@ export function CardFrame({
           <h2 className="m-0 font-display text-[28px] leading-none font-extrabold uppercase">{statement}</h2>
           <p className="m-0 mt-3 text-[13px] leading-snug text-content-secondary">{gloss}</p>
         </div>
-        <div className="min-h-0 flex-1 overflow-hidden p-5">{children}</div>
+        <div className={flush ? 'min-h-0 flex-1 overflow-hidden' : 'min-h-0 flex-1 overflow-hidden p-5'}>{children}</div>
       </div>
     </article>
   );

@@ -93,7 +93,7 @@ function coverage(scheme) {
   //
   // The four achromatic slots are deliberately exempt, and working out why was
   // the useful part. They *are* the ramp, so two of them sit near the
-  // background by construction: on `midnight` that is `black` and
+  // background by construction: on `slate` that is `black` and
   // `brightBlack`, and on `sketch` it is `white` and `brightWhite`. A first
   // version excluded only the dark pair and duly failed the light Level at
   // 1.08:1 — which is not a defect in the scheme, it is a light terminal theme
@@ -168,7 +168,7 @@ ${body}
 function windowsTerminal(scheme) {
   const cap = (s) => s[0].toUpperCase() + s.slice(1);
   const out = {
-    name: `RTK ${cap(scheme.level)}`,
+    name: cap(scheme.level),
     background: scheme.chrome.background,
     foreground: scheme.chrome.foreground,
     cursorColor: scheme.chrome.cursor,
@@ -255,7 +255,7 @@ const expected = new Set();
 let stale = 0;
 for (const scheme of schemes) {
   for (const { ext, render } of ENCODINGS) {
-    const name = `rtk-${scheme.level}.${ext}`;
+    const name = `${scheme.level}.${ext}`;
     expected.add(name);
     const body = render(scheme);
     const file = path.join(OUT, name);
@@ -279,7 +279,7 @@ for (const scheme of schemes) {
 // Prune, for the reason `build-design-tokens.mjs` learned the hard way: a
 // deleted Level leaves its scheme on disk, `--check` passes because every
 // current Level matches, and the dead file keeps shipping.
-const orphans = readdirSync(OUT).filter((f) => f.startsWith('rtk-') && !expected.has(f));
+const orphans = readdirSync(OUT).filter((f) => ENCODINGS.some(({ ext }) => f.endsWith(`.${ext}`)) && !expected.has(f));
 
 if (check) {
   for (const name of orphans) {

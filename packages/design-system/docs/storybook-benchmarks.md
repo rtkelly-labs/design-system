@@ -27,7 +27,7 @@ Measured against `main` at `eb81ca2` (2026-09-09), package `0.5.0`, Storybook `1
 
 > [!NOTE]
 > An earlier draft of this document was measured against `4eda777`, when the ladder had
-> four rungs. #123 landed in between, collapsing it to `midnight` + `sketch` and
+> four rungs. #123 landed in between, collapsing it to `midnight` (now `slate`) + `sketch` and
 > repalletting the light end. Every number below has been re-derived on `eb81ca2`. One
 > finding did not survive that — a composited-contrast failure on the deleted `bright`
 > rung, filed and then closed as #126 — and its replacement is a live one of the same
@@ -231,8 +231,8 @@ would have found.
 `check:contrast` passes, and it is not wrong:
 
 ```
-Contrast OK — 300 pairs across 2 levels, all at or above minimum;
-24 selection devices clear 3:1; 22 Roles agree with their declared Hue.
+Contrast OK — 386 pairs across 2 levels, all at or above minimum;
+24 selection devices clear 3:1; 36 Roles agree with their declared Hue.
 ```
 
 axe disagrees, on a colour that is in no palette:
@@ -267,7 +267,7 @@ floor, computed rather than guessed:
 
 ```
 minimum opacity at which text.primary still clears 4.5:1 on surface.base
-  midnight  45%
+  slate  45%
   sketch    64%
 ```
 
@@ -341,10 +341,10 @@ covers, empirically, the case `check:contrast` cannot. It needs finding 2 to hav
 runner.
 
 One thing worth doing at the same time: **scan both rungs, not one.** The opacity floor is
-45% on `midnight` and 64% on `sketch`, so every finding of this class lives on the light
-rung and a `midnight`-only run understates the risk by a factor of about 1.4 in alpha. The
+45% on `slate` and 64% on `sketch`, so every finding of this class lives on the light
+rung and a `slate`-only run understates the risk by a factor of about 1.4 in alpha. The
 same argument already exists in this repo for the screenshot walkthrough — a token change
-that reads fine on `midnight` can be unusable on `sketch`. It is also the argument for
+that reads fine on `slate` can be unusable on `sketch`. It is also the argument for
 scanning *each new rung* as the ladder grows: this class of failure is a property of a
 level's headroom, not of a component.
 
@@ -471,7 +471,7 @@ Rich description, **no props at all**. So the published docs page for the most-c
 component in the package carries a paragraph of excellent prose about anchor-versus-button
 semantics, and an empty table where `variant`, `size`, `bracketed` and `href` should be.
 The long JSDoc on `variant` — the one explaining that the four names describe the colour
-they happen to be on `midnight` rather than one they guarantee, and that renaming them is
+they happen to be on `slate` rather than one they guarantee, and that renaming them is
 a breaking change deliberately not bundled with the token migration — is not published
 anywhere.
 

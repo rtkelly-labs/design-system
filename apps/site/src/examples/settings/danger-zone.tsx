@@ -58,7 +58,6 @@ export function DangerZone() {
             <Button
               type="button"
               variant="danger"
-              bracketed
               disabled={done.includes(r.id)}
               onClick={() => setAction(r.id)}
             >
@@ -69,8 +68,8 @@ export function DangerZone() {
       </ul>
 
       <AlertDialog
-        isOpen={action !== null}
-        onClose={close}
+        open={action !== null}
+        onOpenChange={(next) => { if (!next) close(); }}
         onConfirm={confirm}
         title={row ? `${row.title}?` : ''}
         footer={
@@ -78,7 +77,7 @@ export function DangerZone() {
             <Button type="button" onClick={close}>
               Keep it
             </Button>
-            <Button type="button" variant="danger" bracketed disabled={!ready} onClick={confirm}>
+            <Button type="button" variant="danger" disabled={!ready} onClick={confirm}>
               {row?.label ?? ''} {REPO.split('/')[1]}
             </Button>
           </>

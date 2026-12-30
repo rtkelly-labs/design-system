@@ -3,6 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { ReportDetails, ReportDocument, ReportSection } from './ReportDocument';
 
 describe('ReportDocument', () => {
+  it('allows a project identifier to wrap within the report heading on phones', () => {
+    const title = 'Parquet.SourceGenerator review';
+    render(<ReportDocument title={title}><p>Summary</p></ReportDocument>);
+    const heading = screen.getByRole('heading', { level: 1, name: title });
+    expect(heading.classList.contains('max-sm:wrap-anywhere')).toBe(true);
+  });
+
   it('renders the title as the document heading, and the metadata as a definition list', () => {
     render(
       <ReportDocument
@@ -62,7 +69,7 @@ describe('ReportDetails', () => {
     expect(document.querySelector('details')?.open).toBe(true);
   });
 
-  it('hides the [+]/[-] marker from assistive technology, which already announces the state', () => {
+  it('hides the open and closed marker from assistive technology, which already announces the state', () => {
     render(
       <ReportDetails summary="Stack trace" note="12 frames">
         <pre>frames</pre>
@@ -70,7 +77,8 @@ describe('ReportDetails', () => {
     );
 
     const marker = document.querySelector('summary [aria-hidden="true"]');
-    expect(marker).not.toBeNull();
+    expect(marker?.querySelectorAll('svg')).toHaveLength(2);
+    expect(marker?.textContent).toBe('');
     expect(screen.getByText('12 frames')).not.toBeNull();
   });
 });

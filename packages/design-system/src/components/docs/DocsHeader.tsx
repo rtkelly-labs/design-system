@@ -2,12 +2,15 @@
 
 import { useEffect, useRef } from 'react';
 import type { ElementType, ReactNode } from 'react';
-import { Menu as MenuIcon, Palette, Search, X } from 'lucide-react';
+import { AccessibilityIcon, CloseIcon, MenuIcon, PaletteIcon, SearchIcon } from '../../icons';
 import { DocsLink } from './DocsLinkProvider';
+import { A11Y_PANEL, A11ySettings } from '../A11ySettings';
+import { useOptionalA11y } from '../A11yProvider';
 import { useOptionalTheme } from '../ThemeProvider';
 import { LEVELS, isThemeLevel } from '../../theme/levels';
 import { cn } from '../../lib/recipe';
 import { Menu, MenuRadioGroup, MenuRadioItem } from '../Menu';
+import { Popover } from '../Popover';
 
 export interface DocsNavItem {
   label: string;
@@ -22,7 +25,7 @@ export interface DocsHeaderProps {
   title: string;
   /** Href the brand links to. Defaults to the site root. */
   titleHref?: string;
-  /** Optional glyph before the brand — a lucide icon or any SVG component. */
+  /** Optional icon before the brand. */
   icon?: ElementType<{ className?: string }>;
   /** Top-level sections, shown inline on desktop only. */
   nav?: readonly DocsNavItem[];
@@ -74,6 +77,8 @@ export function DocsHeader({
    * of the header renders.
    */
   const theme = useOptionalTheme();
+  // The same arrangement: offered where there is a provider to keep the choice.
+  const a11y = useOptionalA11y();
 
   useEffect(() => {
     const el = ref.current;
@@ -111,13 +116,13 @@ export function DocsHeader({
             aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'}
             aria-expanded={sidebarOpen}
           >
-            {sidebarOpen ? <X size={18} /> : <MenuIcon size={18} />}
+            {sidebarOpen ? <CloseIcon size="md" /> : <MenuIcon size="md" />}
           </button>
         )}
 
         <DocsLink href={titleHref} className="docs-header-brand">
           {Icon && <Icon className="docs-header-brand-icon" />}
-          <span>{title.toUpperCase()}</span>
+          <span>{title}</span>
         </DocsLink>
       </div>
 
@@ -146,7 +151,7 @@ export function DocsHeader({
             className="docs-header-search"
             aria-label="Search documentation"
           >
-            <Search size={15} aria-hidden="true" />
+            <SearchIcon size="sm" />
             <span className="docs-header-search-label">Search</span>
             {searchShortcut && (
               <kbd className="docs-header-kbd">{searchShortcut}</kbd>
@@ -170,7 +175,7 @@ export function DocsHeader({
                 className="docs-header-icon-btn"
                 aria-label={`Theme level (current: ${LEVELS[theme.level].label})`}
               >
-                <Palette size={18} aria-hidden="true" />
+                <PaletteIcon size="md" />
               </button>
             }
           >
@@ -188,6 +193,20 @@ export function DocsHeader({
               ))}
             </MenuRadioGroup>
           </Menu>
+        )}
+        {a11y && (
+          <Popover
+            title="Accessibility"
+            align="end"
+            className={A11Y_PANEL}
+            trigger={
+              <button type="button" className="docs-header-icon-btn" aria-label="Accessibility">
+                <AccessibilityIcon size="md" />
+              </button>
+            }
+          >
+            <A11ySettings />
+          </Popover>
         )}
       </div>
     </header>
