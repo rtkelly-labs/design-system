@@ -57,6 +57,15 @@ panes appear together. Devtools still show the URLs, and you may recognise your 
 strongest when the differences are subtle, when someone (or something) else made the variants, and
 with several trials per pair.
 
+## The desktop's apps
+
+A window of `/desktop/` is an iframe, and the two talk by messages alone, so an app can be a page of
+any site. `src/samples/bridge.ts` is the whole of it and imports nothing: copy it into the app, and call
+`joinDesktop` with the origins of the desktops it may join. Then add the app to `src/apps/desktop/data.ts`
+with its `href`. The app can say what it has opened, send a notification and follow a link into another
+window; the desktop sends it the theme and the thing to show. Each side drops a message from any other
+page or origin. The app's server has to allow being framed by the desktop (`frame-ancestors`).
+
 ## Samples Compendium (A4 HTML, PDF & JSON)
 
 ```bash

@@ -5,6 +5,8 @@ import { Badge, BellIcon, Button, CloseIcon, Drawer, EmptyState, LEVELS, Segment
 import type { ThemeLevel } from '@rtkelly-labs/design-system';
 import { useWeight } from '../../samples/useWeight';
 import { APPS, CLOCK } from './data';
+import { WALLPAPERS } from './Wallpaper';
+import type { WallpaperName } from './Wallpaper';
 import type { Notification, NotificationAction } from './notifications';
 
 const EDGE = {
@@ -15,9 +17,11 @@ const EDGE = {
 };
 
 export interface ActionCentreProps {
+  wallpaper: WallpaperName;
+  onWallpaper: (name: WallpaperName) => void;
   notifications: readonly Notification[];
   onAction: (action: NotificationAction) => void;
-  onOpenApp: (id: string) => void;
+  onOpenApp: (id: string, item?: string) => void;
 }
 
 /**
@@ -26,7 +30,7 @@ export interface ActionCentreProps {
  * A toast is gone in seconds and is drawn in its app's window, which may be
  * covered. Here it is kept, and leads back to the app.
  */
-export function ActionCentre({ notifications, onAction, onOpenApp }: ActionCentreProps) {
+export function ActionCentre({ wallpaper, onWallpaper, notifications, onAction, onOpenApp }: ActionCentreProps) {
   const [open, setOpen] = useState(false);
   const theme = useTheme();
   const [weight, setWeight] = useWeight();
@@ -61,13 +65,14 @@ export function ActionCentre({ notifications, onAction, onOpenApp }: ActionCentr
               choices={[{ value: 'strong', label: 'Strong' }, { value: 'quiet', label: 'Quiet' }]}
               onValueChange={setWeight}
             />
+            <SegmentedControl label="Wallpaper" value={wallpaper} choices={WALLPAPERS} onValueChange={(next) => onWallpaper(next as WallpaperName)} />
           </div>
         )}
       >
         {notifications.length === 0 ? <EmptyState title="Nothing new" description="What the apps say is kept here." /> : (
           <div className="flex flex-col gap-3">
             <ul className="m-0 flex list-none flex-col gap-2 p-0">
-              {notifications.map(({ key, app, title, detail, intent, at, unread: isNew }) => {
+              {notifications.map(({ key, app, item, title, detail, intent, at, unread: isNew }) => {
                 const { name, Icon } = APPS.find((one) => one.id === app)!;
                 return (
                   <li key={key} className={cn('flex items-start border border-l-8 strong:border-y-2 strong:border-r-2 border-edge-default bg-surface-raised', EDGE[intent])}>
@@ -75,7 +80,7 @@ export function ActionCentre({ notifications, onAction, onOpenApp }: ActionCentr
                       type="button"
                       onClick={() => {
                         change(false);
-                        onOpenApp(app);
+                        onOpenApp(app, item);
                       }}
                       className="min-w-0 flex-1 cursor-pointer border-0 bg-transparent p-3 text-left text-content-primary hover:bg-surface-sunken"
                     >

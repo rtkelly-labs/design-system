@@ -9,9 +9,9 @@ import type { IndexShellFact, IndexShellGroup, IndexShellPage, IndexShellSection
 import { SAMPLES, SAMPLE_GROUPS } from './registry';
 import type { SampleGroup } from './registry';
 import { useBuildInfo } from './useBuildInfo';
+import { useDesktop } from './useDesktop';
 import { useEmbedded } from './useEmbedded';
 import { PageSettingContext } from './usePageSetting';
-import { useParentLook } from './useParentLook';
 import { useWeight } from './useWeight';
 
 const HOME = 'index';
@@ -102,7 +102,7 @@ function useFooter(own: IndexShellSetting | null): { settings: IndexShellSetting
 export function SamplesShell({ children }: { children: ReactNode }) {
   const slug = usePathname().split('/').find(Boolean) ?? HOME;
   const embedded = useEmbedded();
-  useParentLook();
+  useDesktop();
   const [own, setOwn] = useState<IndexShellSetting | null>(null);
   return (
     <LinkProvider component={Link}>

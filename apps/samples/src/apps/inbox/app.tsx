@@ -9,6 +9,7 @@ import {
   useSyncExternalStore,
   type KeyboardEvent,
 } from 'react';
+import { flushSync } from 'react-dom';
 import {
   Badge,
   Button,
@@ -16,6 +17,7 @@ import {
   Checkbox,
   Drawer,
   EmptyState,
+  InlineAction,
   Input,
   Menu,
   MenuItem,
@@ -38,6 +40,9 @@ import {
   useToast,
 } from '@rtkelly-labs/design-system';
 import type { AccentToken, TableDensity } from '@rtkelly-labs/design-system';
+import { shown } from '../../samples/useDesktop';
+import { reveal, useLinkedItem } from '../../samples/useLinkedItem';
+import { TASKS } from '../kanban/data';
 import {
   ISSUES,
   ME,
@@ -135,6 +140,11 @@ export default function InboxApp() {
   }, [issues, query, view, statusFilter, priorityFilter]);
 
   const filtered = query.trim() !== '' || statusFilter !== 'any' || priorityFilter !== 'any' || view !== 'all';
+  /** Opened on purpose, and not passed by on the way down the list. */
+  const openIssue = ({ id, title }: Issue) => {
+    setOpenId(id);
+    shown(id, title);
+  };
   const open = openId ? (issues.find((i) => i.id === openId) ?? null) : null;
   const selectedRows = rows.filter((r) => selected.has(r.id));
   const allSelected = rows.length > 0 && selectedRows.length === rows.length;
@@ -258,7 +268,7 @@ export default function InboxApp() {
       case 'o':
         if (!cur) return;
         e.preventDefault();
-        setOpenId(cur.id);
+        openIssue(cur);
         break;
       case 'e':
         e.preventDefault();
@@ -278,6 +288,19 @@ export default function InboxApp() {
     setStatusFilter('any');
     setPriorityFilter('any');
   };
+
+  useLinkedItem((id) => {
+    const issue = issues.find((one) => one.id === id);
+    if (!issue) return;
+    // Whatever it was filtered to may not have it.
+    flushSync(() => {
+      clearFilters();
+      setCursor(id);
+      openIssue(issue);
+    });
+    const row = document.getElementById(`inbox-row-${id}`);
+    if (row) reveal(row);
+  });
 
   const detail = open ? (
     <IssueDetail issue={open} onArchive={() => archive([open.id])} onPatch={(c) => patch([open.id], c)} />
@@ -454,7 +477,7 @@ export default function InboxApp() {
                       data-cursor={isCur ? 'true' : undefined}
                       onClick={() => {
                         setCursor(r.id);
-                        setOpenId(r.id);
+                        openIssue(r);
                       }}
                       // One mark per state. `Table` draws selection as a 4px accent edge; the cursor
                       // is an inset outline. The open row is the cursor's row wherever the reading
@@ -597,6 +620,7 @@ function IssueDetail({
   onArchive: () => void;
   onPatch: (c: Partial<Pick<Issue, 'status' | 'priority'>>) => void;
 }) {
+  const card = TASKS.find((task) => task.issue === issue.id);
   return (
     <div className="flex flex-col gap-3 p-4">
       <div className="flex items-start justify-between gap-3">
@@ -637,6 +661,12 @@ function IssueDetail({
             <dd className="tabular-nums">{stamp(issue.updatedMs)} UTC</dd>
             <dt className="text-content-muted">Comments</dt>
             <dd className="tabular-nums">{issue.comments}</dd>
+            {card && (
+              <>
+                <dt className="text-content-muted">Board</dt>
+                <dd><InlineAction href={`/kanban/?item=${card.id}`}>{card.id}</InlineAction></dd>
+              </>
+            )}
           </dl>
           <p className="mt-3 font-sans text-sm leading-relaxed text-content-secondary">{issue.body}</p>
         </TabsPanel>
