@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Inline } from '../components/Inline';
 import { Select } from '../components/Select';
 import type { SelectOption, SelectProps } from '../components/Select';
 
@@ -129,6 +130,28 @@ export const AllStates: Story = {
       <Select label="Disabled" name="disabled" options={REGIONS} disabled />
       <Select label="Native" name="native" options={REGIONS} native />
       <Select label="Accent" name="accent" options={REGIONS} accent="tertiary" defaultValue="ap-south-1" />
+    </div>
+  ),
+};
+
+/**
+ * In a row the control is as wide as its longest option, whichever is chosen,
+ * as a native `<select>` is. Choosing another never moves what is beside it.
+ */
+export const SameWidthWhateverIsChosen: Story = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      {['all', 'royalties'].map((value) => (
+        <Inline key={value}>
+          <Select
+            label="Team"
+            labelPlacement="beside"
+            defaultValue={value}
+            options={[{ label: 'All', value: 'all' }, { label: 'Rights and royalties operations', value: 'royalties' }]}
+          />
+          <span className="type-body text-content-secondary">12 statements</span>
+        </Inline>
+      ))}
     </div>
   ),
 };

@@ -1206,6 +1206,18 @@ test.describe('Narrow containers', () => {
  * are attached as JSON whatever the verdict: the numbers are data, and the
  * findings name each control and its height.
  */
+test('Select is one width whatever is chosen', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-actions-forms-select--same-width-whatever-is-chosen';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const widths = await page.locator('[data-slot="select-trigger"]').evaluateAll((triggers) => triggers.map((trigger) => Math.round(trigger.getBoundingClientRect().width)));
+  expect(widths).toHaveLength(2);
+  expect(widths[1]).toBe(widths[0]);
+  // The longest option is whole.
+  expect(await page.locator('[data-slot="select-value"]').last().evaluate((value) => value.scrollWidth - value.clientWidth)).toBe(0);
+});
+
 test.describe('Control rows', () => {
   for (const story of CONTROL_ROW_STORIES) {
     test(`${story} — one height and one centre line per row`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
