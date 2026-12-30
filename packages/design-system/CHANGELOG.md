@@ -11,6 +11,14 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**`DataTable` is built on TanStack Table 9.** If you give it `columns` of `{ header, accessor }`, there is nothing to change. Otherwise:
+- `ColumnDef<T>[]` from TanStack is now `DataTableColumnDef<T>[]` from this package. In a definition, `sortingFn` is `sortFn`.
+- A `table` comes from `useTable`, not `useReactTable`, and says which features it has. TanStack's guide to migrating from 8 has the rest. `DataTable` draws plain headers for one without `rowSortingFeature`, and one page for one without `rowPaginationFeature`.
+- A table made from `columns` sorts and pages, and no longer has TanStack's filters on it. `DataTable` never drew a control for them. For those, pass a `table`.
+- If your own code imports `@tanstack/react-table`, move it to 9 in the same change.
+
+A table of ten rows or fewer now sorts text as a longer one always did: `web-9` before `web-10`, and capitals beside small letters. `88 items` comes before `142 items`, and a dash for a missing value comes first going up. Version 8 sorted those by character code.
+
 **Charts and backgrounds can be drawn at any moment**, for a video frame or a scroll position. Nothing to do. `barsBetween(from, to, moment)` and `seriesBetween` give a chart's data part of the way to its values. `BarChart` takes `valueDomain`, which holds its axis while the bars move, and `formatValue`. `GeneratedBackground` takes `moment`, from 0 to 1, for the still. `animated` still runs on a clock, so do not capture it.
 
 **`Pagination` is a strip on a rule, with no boxes.** The current page is a thicker piece of the rule, and the ends are arrows. Three things to check:

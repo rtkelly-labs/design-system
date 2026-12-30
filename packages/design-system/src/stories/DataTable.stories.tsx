@@ -1,7 +1,9 @@
 import {
-  getCoreRowModel,
-  getSortedRowModel,
-  useReactTable,
+  createSortedRowModel,
+  rowSortingFeature,
+  sortFns,
+  tableFeatures,
+  useTable,
   type SortingState,
 } from '@tanstack/react-table';
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -18,6 +20,9 @@ import {
   TableHeader,
   TableRow,
 } from '../components/Table';
+
+// Outside the component: TanStack needs the same object on every render.
+const SORTING = tableFeatures({ rowSortingFeature, sortedRowModel: createSortedRowModel(), sortFns });
 
 interface Deployment {
   id: string;
@@ -176,7 +181,8 @@ export const HeadlessTanStackTable: Story = {
   render: () => {
     function ControlledExample() {
       const [sorting, setSorting] = useState<SortingState>([]);
-      const table = useReactTable({
+      const table = useTable({
+        features: SORTING,
         data: rows,
         columns: [
           {
@@ -204,8 +210,6 @@ export const HeadlessTanStackTable: Story = {
           sorting,
         },
         onSortingChange: setSorting,
-        getCoreRowModel: getCoreRowModel(),
-        getSortedRowModel: getSortedRowModel(),
       });
 
       return <DataTable table={table} />;
@@ -225,7 +229,8 @@ export const HeadlessTanStackTable: Story = {
 export const SortedWithCaption: Story = {
   render: () => {
     function SortedExample() {
-      const table = useReactTable({
+      const table = useTable({
+        features: SORTING,
         data: rows,
         columns: [
           { accessorKey: 'branch', header: 'Branch', meta: { rowHeader: true } },
@@ -234,8 +239,6 @@ export const SortedWithCaption: Story = {
           { accessorKey: 'duration', header: 'Duration', enableSorting: false },
         ],
         initialState: { sorting: [{ id: 'commits', desc: true }] },
-        getCoreRowModel: getCoreRowModel(),
-        getSortedRowModel: getSortedRowModel(),
       });
 
       return <DataTable table={table} caption="Deployments by commit count" />;

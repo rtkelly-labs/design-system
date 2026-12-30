@@ -1,9 +1,13 @@
 import {
-  getCoreRowModel,
-  getExpandedRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useReactTable,
+  createExpandedRowModel,
+  createPaginatedRowModel,
+  createSortedRowModel,
+  rowExpandingFeature,
+  rowPaginationFeature,
+  rowSortingFeature,
+  sortFns,
+  tableFeatures,
+  useTable,
 } from '@tanstack/react-table';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
@@ -22,6 +26,11 @@ const testData: TestItem[] = [
   { id: '2', name: 'Alpha', count: 10 },
   { id: '3', name: 'Beta', count: 99 },
 ];
+
+const SORTING = tableFeatures({ rowSortingFeature, sortedRowModel: createSortedRowModel(), sortFns });
+const PAGING = tableFeatures({ rowPaginationFeature, paginatedRowModel: createPaginatedRowModel() });
+const EXPANDING = tableFeatures({ rowExpandingFeature, expandedRowModel: createExpandedRowModel() });
+const NO_FEATURES = tableFeatures({});
 
 describe('DataTable', () => {
   it('renders simple column definitions and data rows', () => {
@@ -92,7 +101,8 @@ describe('DataTable', () => {
 
   it('accepts an externally controlled TanStack table instance', () => {
     function ControlledTableWrapper() {
-      const table = useReactTable({
+      const table = useTable({
+        features: SORTING,
         data: testData,
         columns: [
           {
@@ -104,8 +114,6 @@ describe('DataTable', () => {
             header: 'Cores',
           },
         ],
-        getCoreRowModel: getCoreRowModel(),
-        getSortedRowModel: getSortedRowModel(),
       });
 
       return <DataTable table={table} />;
@@ -116,6 +124,31 @@ describe('DataTable', () => {
     expect(screen.getByText('Cluster Node')).toBeDefined();
     expect(screen.getByText('Zeta')).toBeDefined();
     expect(screen.getByText('42')).toBeDefined();
+  });
+
+  it('draws a table that was given no features: plain headers, and every row', () => {
+    function Plain() {
+      const table = useTable({
+        features: NO_FEATURES,
+        data: testData,
+        columns: [
+          { accessorKey: 'name', header: 'Name' },
+          { accessorKey: 'count', header: 'Count' },
+        ],
+      });
+      return <DataTable table={table} />;
+    }
+    const { container } = render(<Plain />);
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(Array.from(container.querySelectorAll('tbody tr'), (row) => row.textContent)).toEqual(['Zeta42', 'Alpha10', 'Beta99']);
+    expect(screen.getByRole('table').hasAttribute('aria-rowcount')).toBe(false);
+  });
+
+  it('sorts a short table by its words and numbers, not by character code', () => {
+    const names = ['web-10', 'Web-1', 'api-2', 'web-9'].map((name, i) => ({ id: String(i), name, count: i }));
+    const { container } = render(<DataTable columns={[{ header: 'Name', accessor: 'name' }]} data={names} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Name' }));
+    expect(Array.from(container.querySelectorAll('tbody tr'), (row) => row.textContent)).toEqual(['api-2', 'Web-1', 'web-9', 'web-10']);
   });
 
   it('addresses semantic roles and emits no forbidden colour literals', () => {
@@ -374,15 +407,14 @@ describe('DataTable semantics', () => {
 
   it('gives aria-sort to the primary key only under a multi-column sort', () => {
     function MultiSorted() {
-      const table = useReactTable({
+      const table = useTable({
+        features: SORTING,
         data: testData,
         columns: [
           { accessorKey: 'name', header: 'Name' },
           { accessorKey: 'count', header: 'Count' },
         ],
         state: { sorting: [{ id: 'count', desc: false }, { id: 'name', desc: true }] },
-        getCoreRowModel: getCoreRowModel(),
-        getSortedRowModel: getSortedRowModel(),
       });
       return <DataTable table={table} />;
     }
@@ -599,12 +631,11 @@ describe('DataTable virtualized row count', () => {
   it('counts a paginated window from its page offset', () => {
     const manyData = bigData.slice(0, 25);
     function Paged() {
-      const table = useReactTable({
+      const table = useTable({
+        features: PAGING,
         data: manyData,
         columns: [{ accessorKey: 'name', header: 'Name' }],
         state: { pagination: { pageIndex: 1, pageSize: 10 } },
-        getCoreRowModel: getCoreRowModel(),
-        getPaginationRowModel: getPaginationRowModel(),
       });
       return <DataTable table={table} />;
     }
@@ -718,13 +749,12 @@ describe('DataTable selection', () => {
     const onReport = vi.fn();
     function Tree() {
       const [keys, setKeys] = useState<ReadonlySet<string>>(new Set());
-      const table = useReactTable<Node>({
+      const table = useTable({
+        features: EXPANDING,
         data: tree,
         columns: [{ accessorKey: 'name', header: 'Name', meta: { rowHeader: true } }],
         getSubRows: (row) => row.children,
         state: { expanded: true },
-        getCoreRowModel: getCoreRowModel(),
-        getExpandedRowModel: getExpandedRowModel(),
       });
       return (
         <DataTable<Node>

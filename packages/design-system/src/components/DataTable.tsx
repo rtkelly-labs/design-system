@@ -1,13 +1,16 @@
 'use client';
 
 import {
+  createPaginatedRowModel,
+  createSortedRowModel,
   flexRender,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useReactTable,
+  rowPaginationFeature,
+  rowSortingFeature,
+  sortFns,
+  tableFeatures,
+  useTable,
   type ColumnDef,
+  type RowData,
   type SortingState,
   type Table as TanStackTable,
 } from '@tanstack/react-table';
@@ -39,6 +42,28 @@ import {
 } from './Table';
 import { Tooltip } from './Tooltip';
 
+/** What a table built from `columns` and `data` can do. A caller who needs more passes a `table`. */
+const FEATURES = tableFeatures({
+  rowSortingFeature,
+  rowPaginationFeature,
+  sortedRowModel: createSortedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  sortFns,
+});
+
+/** A TanStack column definition, as `DataTable` takes it in `columns`. */
+export type DataTableColumnDef<T extends RowData> = ColumnDef<typeof FEATURES, T, any>;
+
+/**
+ * Any table from TanStack's `useTable`, whichever features it was given.
+ * Described by its shape: a `Table` type names its features, and no one such
+ * type accepts them all. `atoms` is what a v8 table does not have.
+ */
+export interface DataTableInstance<T> {
+  readonly atoms: object;
+  getCoreRowModel: () => { rows: readonly { original: T }[] };
+}
+
 // Legacy column interface for backwards-compatibility
 export interface Column<T> {
   header: string;
@@ -55,7 +80,7 @@ export interface Column<T> {
   /**
    * The column that names each row — a hostname, a branch. Its body cells
    * render as `<th scope="row">`, so a screen reader announces the row by it
-   * while moving across. On a TanStack `ColumnDef`, set `meta.rowHeader`.
+   * while moving across. On a `DataTableColumnDef`, set `meta.rowHeader`.
    */
   rowHeader?: boolean;
 }
@@ -103,6 +128,9 @@ const SORT_HINT = { asc: 'Sort ascending', desc: 'Sort descending' } as const;
 
 // A stable default, so an unselected table does not build a new Set per render.
 const EMPTY_KEYS: ReadonlySet<string> = new Set();
+
+// As stable, or a table waiting for its data would rebuild its rows per render.
+const NO_ROWS: never[] = [];
 
 /** Virtualization geometry is runtime arithmetic; hoisted objects (the
  * `ATTACHED_STYLE` convention from CodeBlock) keep it off the inline-style
@@ -205,18 +233,18 @@ export type DataTableSharedProps<T> = {
   selectionLabel?: (row: T) => string;
 };
 
-export type DataTableProps<T> = DataTableSharedProps<T> &
+export type DataTableProps<T extends RowData> = DataTableSharedProps<T> &
   (
     | {
-        /** Pre-configured TanStack table instance */
-        table: TanStackTable<T>;
+        /** A table from TanStack's `useTable`, with whichever features it was given. */
+        table: DataTableInstance<T>;
         columns?: never;
         data?: never;
       }
     | {
         table?: never;
-        /** Column definitions (either simple Column<T>[] or TanStack ColumnDef<T>[]) */
-        columns: Column<T>[] | ColumnDef<T, any>[];
+        /** Column definitions (either simple Column<T>[] or DataTableColumnDef<T>[]) */
+        columns: Column<T>[] | DataTableColumnDef<T>[];
         data: T[];
         /** `false` turns sorting off for every column. Defaults to `true`. */
         enableSorting?: boolean;
@@ -230,7 +258,7 @@ export type DataTableProps<T> = DataTableSharedProps<T> &
  * column, a real sort button per sortable header, an optional `caption`, and a
  * true row count when the body is windowed.
  */
-export function DataTable<T>({
+export function DataTable<T extends RowData>({
   table: providedTable,
   columns,
   data,
@@ -262,18 +290,17 @@ export function DataTable<T>({
     overscan = 8,
     scrollElementRef,
   } = virtualization ?? {};
-  const [globalFilter, setGlobalFilter] = useState('');
 
   // Normalize columns if legacy format is provided. Not from `data`: TanStack
   // renders `cell` as a component, so a new function per refresh remounts every
   // cell, and an editor in one loses what was typed.
-  const normalizedColumns = useMemo<ColumnDef<T, any>[]>(() => {
+  const normalizedColumns = useMemo<DataTableColumnDef<T>[]>(() => {
     if (!columns) return [];
 
     return columns.map((col: any) => {
       // Check if it's already a TanStack ColumnDef
       if ('accessorKey' in col || 'accessorFn' in col || 'id' in col) {
-        return col as ColumnDef<T, any>;
+        return col as DataTableColumnDef<T>;
       }
 
       // Convert legacy Column<T> to ColumnDef<T>
@@ -293,7 +320,7 @@ export function DataTable<T>({
           className: legacy.className,
           rowHeader: legacy.rowHeader,
         },
-      } as ColumnDef<T, any>;
+      } as DataTableColumnDef<T>;
     });
   }, [columns]);
   // Finding out draws cells, so not for a table that does not sort.
@@ -302,7 +329,7 @@ export function DataTable<T>({
     () => (sortingEnabled && columns
       ? normalizedColumns.map((column, index) => {
           const source = columns[index]!;
-          return column === source || !column.enableSorting || isSortable(source as Column<T>, data) ? column : { ...column, enableSorting: false };
+          return column === source || !(column as { enableSorting?: boolean }).enableSorting || isSortable(source as Column<T>, data) ? column : { ...column, enableSorting: false };
         })
       : normalizedColumns),
     [normalizedColumns, columns, data, sortingEnabled],
@@ -326,28 +353,26 @@ export function DataTable<T>({
     setPageIndexState(activePageSize ? Math.min(lastPage, Math.floor((pageIndexState * pageSizeSeen) / activePageSize)) : 0);
   }
   const pagination = { pageIndex: pageIndexState, pageSize: requestedPageSize };
-  const defaultTable = useReactTable<T>({
-    data: data || [],
+  const defaultTable = useTable({
+    features: FEATURES,
+    data: data ?? NO_ROWS,
     columns: tanstackColumns,
-    state: {
-      sorting,
-      globalFilter,
-      ...(paginated ? { pagination } : {}),
-    },
+    state: { sorting, pagination },
+    // Without a `pageSize` the one page is the whole table.
+    manualPagination: !paginated,
     onPaginationChange: (updater) => {
       const next = typeof updater === 'function' ? updater(pagination) : updater;
       setPageIndexState(next.pageIndex);
     },
     enableSorting: sortingEnabled,
     onSortingChange: setSorting,
-    onGlobalFilterChange: setGlobalFilter,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: paginated ? getPaginationRowModel() : undefined,
   });
 
-  const activeTable = providedTable || defaultTable;
+  // A caller's table has only the methods of the features it was given, so what
+  // belongs to one is called as if it may be missing: a table without
+  // `rowSortingFeature` draws plain headers, and one without
+  // `rowPaginationFeature` is one page.
+  const activeTable = (providedTable || defaultTable) as unknown as TanStackTable<any, T>;
   const rows = activeTable.getRowModel().rows;
   const headerGroups = activeTable.getHeaderGroups();
 
@@ -355,9 +380,9 @@ export function DataTable<T>({
   // fewer rows than the data, and a screen reader counts what it is given. So
   // the table states the real count and each row its real position, all from
   // one total. aria-rowcount counts every row, header rows included.
-  const totalRows = activeTable.getRowCount();
+  const totalRows = activeTable.getRowCount?.() ?? rows.length;
   const windowed = Boolean(virtualization) || rows.length < totalRows;
-  const { pageIndex, pageSize } = activeTable.getState().pagination;
+  const { pageIndex, pageSize } = activeTable.store.state.pagination ?? { pageIndex: 0, pageSize: rows.length };
   const pageOffset = virtualization
     ? 0
     : Math.min(pageIndex * pageSize, Math.max(0, totalRows - rows.length));
@@ -470,7 +495,7 @@ export function DataTable<T>({
 
   const renderRow = (row: (typeof rows)[number], position: number) => {
     const rowKey = keyOf(row);
-    const isSelected = selectable ? selectedKeys.has(rowKey) : row.getIsSelected();
+    const isSelected = selectable ? selectedKeys.has(rowKey) : Boolean(row.getIsSelected?.());
 
     return (
       <TableRow
@@ -479,7 +504,7 @@ export function DataTable<T>({
         data-state={isSelected ? 'selected' : undefined}
       >
         {selectable && renderSelectCell(row, rowKey, isSelected)}
-        {row.getVisibleCells().map((cell) => {
+        {(row.getVisibleCells?.() ?? row.getAllCells()).map((cell) => {
           const meta = cell.column.columnDef.meta as DataTableColumnMeta | undefined;
           const content = flexRender(cell.column.columnDef.cell, cell.getContext());
           return meta?.rowHeader ? (
@@ -552,8 +577,8 @@ export function DataTable<T>({
               </TableHead>
             )}
             {headerGroup.headers.map((header, headerIdx) => {
-              const canSort = !header.isPlaceholder && header.column.getCanSort();
-              const isSorted = !header.isPlaceholder && header.column.getIsSorted();
+              const canSort = !header.isPlaceholder && Boolean(header.column.getCanSort?.());
+              const isSorted = !header.isPlaceholder && (header.column.getIsSorted?.() ?? false);
               const meta = header.column.columnDef.meta as DataTableColumnMeta | undefined;
               // One header carries aria-sort at a time (ARIA 1.2); under a
               // multi-column sort it is the primary key's.
@@ -652,8 +677,7 @@ export function DataTable<T>({
   // first page is unreachable. It is the system's own `TablePagination`
   // rather than a second pager written here. Only for the
   // table this component builds: a caller passing `table` owns its state.
-  const pageCount = activeTable.getPageCount();
-  if (paginated && !providedTable && pageCount > 1) {
+  if (paginated && !providedTable && defaultTable.getPageCount() > 1) {
     return (
       <div data-slot="datatable-paginated" className="flex flex-col">
         {table}
@@ -661,8 +685,8 @@ export function DataTable<T>({
           className="-mt-px"
           currentPage={pageIndex + 1}
           pageSize={pageSize}
-          rowCount={activeTable.getRowCount()}
-          onPageChange={(page) => activeTable.setPageIndex(page - 1)}
+          rowCount={totalRows}
+          onPageChange={(page) => defaultTable.setPageIndex(page - 1)}
         />
       </div>
     );
