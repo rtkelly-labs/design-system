@@ -22,6 +22,7 @@ import EditorWorkbench from '@/apps/editor/workbench';
 import CodeExamples from '@/apps/code/app';
 import BackgroundsApp from '@/apps/backgrounds/app';
 import Desktop from '@/apps/desktop/app';
+import Sandbox from '@/apps/sandbox/app';
 import AtomicLadder from '@/tiers/AtomicLadder';
 import { CardStage } from '@/cards/CardStage';
 
@@ -70,6 +71,7 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
       <BackgroundsApp />
     </main>
   ),
+  sandbox: () => <Sandbox />,
   'atomic-ladder': () => <AtomicLadder />,
   'card-palette': () => <CardStage card="palette" />,
   'card-type': () => <CardStage card="type" />,
