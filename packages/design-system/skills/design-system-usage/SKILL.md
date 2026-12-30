@@ -78,9 +78,10 @@ built (#347).
 
 ## Which field
 
-One of a few that fit on screen: `RadioGroup`. One of more than that:
-`Select`. A number where near enough is good enough: `Slider`; an exact one:
-`Input` with `type="number"`.
+One of a few that fit on screen: `RadioGroup`. One of up to about fifteen:
+`Select`. More than that: `Combobox`, which holds only one of its options. A
+number where near enough is good enough: `Slider`; an exact one: `Input` with
+`type="number"`.
 
 ## SlideDeck keyboard
 

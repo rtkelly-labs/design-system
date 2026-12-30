@@ -385,6 +385,7 @@ export const ALLOWLIST: readonly Allow[] = [
   { inv: 'font', component: 'ColophonCard', reason: 'the section-mark watermark is set in the system serif stack on purpose (font-serif); which serif a machine has differs, so the font name is not a stable key' },
   { inv: 'spill', component: 'AnchorHeading', where: 'anchor-heading', reason: 'a heading box at tight leading: the descender of the last line sits 2px past the line box, painted and unclipped' },
   { inv: 'overlap', component: 'IndexShell', where: 'index-shell-corner > span', reason: "the corner's mark, open: its first and last bars cross to make the close mark" },
+  { inv: 'overlap', component: 'Combobox', where: 'combobox-input', reason: "the field's buttons are drawn over the padding its input keeps for them, so the whole box is the input" },
 ];
 
 // Filtered in the page, not here (each is a general rule, not a finding to list):
