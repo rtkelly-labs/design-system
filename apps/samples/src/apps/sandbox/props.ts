@@ -30,9 +30,7 @@ export const PROPS = {
     direction: ['higher-is-better', 'lower-is-better'],
     relative: [false, true],
   },
-  Divider: {
-    variant: ['pencil', 'rule', 'terminal'],
-  },
+  Divider: {},
   EmptyState: {},
   ErrorSummary: {},
   FieldAction: {},
